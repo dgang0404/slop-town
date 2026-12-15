@@ -177,6 +177,22 @@ func (b *Town) continueEuchre(id, body string) (spatialEffect, *actionFailure) {
 		return b.finishRun(id, run), nil
 	}
 	choices := b.euchreChoices(g, seat)
+	if b.isAuto(choices, body) { // The character plays the hand out (autoplay.go).
+		run := &euchreRun{b: b, g: g.clone(), viewer: id}
+		hand := run.g.HandNo
+		for range 60 {
+			if run.g.Phase == "over" || run.g.Phase == "left" || run.g.HandNo != hand {
+				break
+			}
+			token := b.npcToken(run.g, run.g.Turn)
+			if token == "" || !run.step(run.g.Turn, token) {
+				break
+			}
+		}
+		run.playOut(id)
+		run.log = autoTold(b.autoLead(id), run.log, "")
+		return b.finishRun(id, run), nil
+	}
 	if body == "" || body == "euchre" || body == "cards" {
 		return spatialEffect{}, &actionFailure{code: "line_unavailable", message: b.euchreText(id, g, nil, choices)}
 	}
@@ -574,6 +590,7 @@ func (b *Town) euchreText(viewer string, g *EuchreTable, log []string, choices [
 		lines = append(lines, "Your hand: "+strings.Join(hand, ", ")+".")
 	}
 	if len(choices) > 0 {
+		choices = b.withAuto(choices) // autoplay.go
 		lines = append(lines, "")
 		for i, choice := range choices {
 			lines = append(lines, fmt.Sprintf("%d. %s", i+1, choice.Label))
@@ -915,7 +932,7 @@ func (b *Town) pullUpTo(g *EuchreTable, tick int64) {
 			continue
 		}
 		e := b.Entities[id]
-		e.Placement.Cell = g.Cell
+		b.toTable(&e, g.Cell)
 		if !g.WasSeated[i] && e.Fatigue == 0 && e.Strides == 0 {
 			e.Seated = true
 		}
@@ -1057,4 +1074,14 @@ func (b *Town) validCardsSkill(id string, e SpatialEntity) error {
 		return fmt.Errorf("invalid cards skill for %q", id)
 	}
 	return nil
+}
+
+// toTable brings someone to a card table's square. Coming up to the table
+// is a step taken, like any other: it goes on their walk since they last
+// rested, so the walk still adds up (endurance.go).
+func (b *Town) toTable(e *SpatialEntity, at CellPosition) {
+	if e.Placement.Cell != at && e.Placement.Cell.FloorID == at.FloorID && e.WalkedCells != 0 {
+		e.walkStep(b.ContentVersion, at, b.stridesPerLevel())
+	}
+	e.Placement.Cell = at
 }

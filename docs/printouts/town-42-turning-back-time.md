@@ -17,6 +17,10 @@ Turning back time in the cell ([law and combat, step 4](../plans/law-and-combat.
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
+Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-turning-back-time.txt](scripts/town-42-turning-back-time.txt). To play it again:
 
 ```
@@ -27,8 +31,8 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 A look at your town (seed 42)
   Present day. A working town, busy on weekdays and slow on Sundays.
   A town of 16 people on Honeysuckle Row, with the bakery, a bookshop, a greengrocer's and a police station.
-  Honeysuckle Row grew up around a chapel that became a library, then a chapel again.
-  The bakery has stood here for seventy years; the bookshop opened twenty-four years ago, the greengrocer's twelve and the police station twenty-one.
+  Honeysuckle Row was where the nets were mended, and the iron rings for drying them are still in the walls.
+  The bakery has stood here for seventy-nine years; the bookshop opened forty-three years ago, the greengrocer's twenty-five and the police station sixty-nine.
   Oskar and Marcus Haddad married three years ago.
   Kenji Moreau: the greengrocer at the greengrocer's, walking out with Priya Popescu, a trans man, lives at 2 Honeysuckle Row.
   Marcus Haddad: married to Oskar Haddad, a nonbinary person, lives at 1 Honeysuckle Row.
@@ -47,19 +51,20 @@ The pavements of Honeysuckle Row are still wet, and hold the sky in long grey st
   • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .                 # ? ?
-y  @                 + ? ?
-.  T                 # ? ?
-aa a                 ? ? ?
-+  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  c*                ? ? ?
-?  ****************c ? ? ?
-?  .                 ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+. .                 # ? ?
+y @                 + ? ?
+. T                 # ? ?
+1 2                 ? ? ?
++ .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? c*                ? ? ?
+? ****************c ? ? ?
+? .                 ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > wait until morning
@@ -140,7 +145,6 @@ My journal
 
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
-“The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1
 I was on the street. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. I saw a bakery phone inside the bakery. I saw the clerk sitting at the table to the southwest. I saw an open painted door to the east. I saw two hamburger eggs in the laying coop. I saw three meatball eggs in the laying coop. I saw two steak eggs in the laying coop. I saw a bacon egg in the laying coop. I saw five ham eggs in the laying coop. I saw a pork chop egg in the laying coop. I saw four lamb chop eggs in the laying coop. I saw an open painted food basket to the south. I saw the guest sitting at the table to the southwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the baker inside the bakery. I saw the porter to the south. I saw a prep bench inside the bakery. I saw a carrot in the painted food basket. I saw a street phone to the south. I saw the closed Haddad door to the southwest. I saw Kenji Moreau to the south.
 I waited a while.
 I heard the baker check in on the porter. She said she felt fine.

@@ -9,6 +9,7 @@ import (
 // The player's own words are said as typed, and small-talk replies come in
 // the listener's voice.
 func TestEverydayWordsAndVoices(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		said     string
 		question bool

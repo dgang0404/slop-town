@@ -12,6 +12,7 @@ import (
 // workers' strong from their work, and the others' from the seed. The crate
 // holds a sack of flour.
 func TestStrengthStarts(t *testing.T) {
+	t.Parallel()
 	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
 		b := tableTown(t, level).town
 		if got := b.Entities["town/player"].Strength; got != want {
@@ -65,6 +66,7 @@ func take(c *Coordinator, id, request string) Result {
 
 // Nobody lifts anything heavier than their strength, or carries more in all.
 func TestStrengthLimitsWhatYouCarry(t *testing.T) {
+	t.Parallel()
 	c := crateTown(t, 5)
 	if r := take(c, "town/flour", "weak"); r.Status == "accepted" || r.Message != "The sack of flour is too heavy for you to lift." {
 		t.Fatal(r)
@@ -100,6 +102,7 @@ func TestStrengthLimitsWhatYouCarry(t *testing.T) {
 // Lifting something heavy for you and kneading are practice, at most one
 // session an hour; enough sessions raise strength a level.
 func TestStrengthGrowsWithWork(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := crateTown(t, 6)
 	for i := range c.town.sessionsFor(6) {
@@ -149,6 +152,7 @@ func TestStrengthGrowsWithWork(t *testing.T) {
 
 // The mirror shows strength with the rest of your hidden numbers.
 func TestTheMirrorShowsStrength(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n")
 	if !strings.HasPrefix(reading, "Strength: 4 of 10.\n") {
@@ -158,6 +162,7 @@ func TestTheMirrorShowsStrength(t *testing.T) {
 
 // A save with an impossible strength or weight is rejected.
 func TestBrokenStrengthIsRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
 		"too strong":       func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Strength = 11 }) },
 		"weight on person": func(b *Town) { withTraits(b, "town/guest", func(e *SpatialEntity) { e.Weight = 3 }) },

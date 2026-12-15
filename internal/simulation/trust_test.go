@@ -32,6 +32,7 @@ func told(teller, listener string, source uint64, intent string) Event {
 // Telling someone what they saw themselves makes them trust your word a step
 // more. Telling someone who didn't see it proves nothing.
 func TestAMatchingAccountEarnsTrust(t *testing.T) {
+	t.Parallel()
 	const player, baker, guest, clerk = "town/player", "town/baker", "town/guest", "town/clerk"
 	b := trustTown(t)
 	b.advanceTrust([]Event{told(player, baker, 100, "share"), told(player, clerk, 100, "share")})
@@ -59,6 +60,7 @@ func TestAMatchingAccountEarnsTrust(t *testing.T) {
 // Asking the witness about an account and hearing it confirmed makes you
 // trust whoever passed it on.
 func TestACheckedLeadEarnsTrust(t *testing.T) {
+	t.Parallel()
 	const player, porter, guest = "town/player", "town/porter", "town/guest"
 	b := trustTown(t)
 	// The porter told the player they sat down, and the player passed it on
@@ -92,6 +94,7 @@ func TestACheckedLeadEarnsTrust(t *testing.T) {
 // A trusted person at the table makes someone readier to speak, on top of a
 // liked one. The shift still stops at +3.
 func TestTrustedCompany(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	b := trustTown(t)
 	circle := []string{guest, clerk, player}
@@ -122,6 +125,7 @@ func TestTrustedCompany(t *testing.T) {
 }
 
 func TestSavedTrustIsChecked(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	for _, tc := range []struct {

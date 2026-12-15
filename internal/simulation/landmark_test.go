@@ -7,6 +7,7 @@ import (
 )
 
 func TestDoorwaySightingsComeFromTheObserversView(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

@@ -11,6 +11,7 @@ import (
 // street into the bakery, stays a while and goes home again, by the player's
 // own commands; when each sets off and how long they stay come from the seed.
 func TestTownsfolkVisitTheTown(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	homes := b.townsfolkCount()
@@ -103,6 +104,7 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 
 // Only the townsfolk keep visits, and only from the outings' version.
 func TestBrokenOutingIsRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
 		"baker visiting": func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.VisitedDay = 1 }) },
 		"negative":       func(b *Town) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitUntil = -1 }) },
@@ -117,6 +119,7 @@ func TestBrokenOutingIsRejected(t *testing.T) {
 
 // Out on the street, a townsperson can be talked to and introduced to, like anyone.
 func TestMeetingATownsperson(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
@@ -135,6 +138,7 @@ func TestMeetingATownsperson(t *testing.T) {
 // Someone tired from walking only the street beyond the corner, where steps
 // aren't tracked, still loads from a save, at every minute of the day.
 func TestATownLoadsAllDay(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownCustom, 7, nil)
 	for minute := range 600 {
 		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
@@ -148,6 +152,7 @@ func TestATownLoadsAllDay(t *testing.T) {
 
 // The largest town a player can choose plays a day and loads from its save.
 func TestTheLargestTown(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownCustom, MaxPopulation, nil)
 	if len(c.town.Census()) != MaxPopulation {
 		t.Fatal(len(c.town.Census()))

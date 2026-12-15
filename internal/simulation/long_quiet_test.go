@@ -6,6 +6,7 @@ import "testing"
 // From version 236 a quiet stretch of nine hours to a day that one part
 // fills more than half of is named for it; spread across the day, it's a day.
 func TestLongQuietStretchMostlyNight(t *testing.T) {
+	t.Parallel()
 	b := &Town{ContentVersion: latestContentVersion, MinuteClock: true}
 	at := func(hour, minute int64) int64 { return (hour-7)*60 + minute } // Tick 0 is 7:00.
 	if got := b.dayPart(at(20, 50), at(31, 0)); got != QuietNight {
@@ -23,6 +24,7 @@ func TestLongQuietStretchMostlyNight(t *testing.T) {
 // From version 237 a long stretch whose largest part is the night is the
 // night, even under half of it: from the afternoon, asleep to morning.
 func TestBedtimeToMorningIsTheNight(t *testing.T) {
+	t.Parallel()
 	b := &Town{ContentVersion: latestContentVersion, MinuteClock: true}
 	at := func(hour, minute int64) int64 { return (hour-7)*60 + minute }
 	if got := b.dayPart(at(15, 6), at(31, 0)); got != QuietNight {

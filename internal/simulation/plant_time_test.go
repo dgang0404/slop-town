@@ -19,6 +19,7 @@ func unfoldedTicks(c *Coordinator, id string) []int64 {
 // On town time the mint takes four to six hours to unfold after watering and
 // as long again to regrow after a harvest, as it did on the 24-turn day.
 func TestMintGrowsOverHours(t *testing.T) {
+	t.Parallel()
 	const player, mint = "town/player", "town/mint"
 	c, err := (TownSetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -74,6 +75,7 @@ func TestMintGrowsOverHours(t *testing.T) {
 
 // The 24-turn day and earlier minute-clock saves keep four to six turns.
 func TestMintKeepsTurnsInOlderTowns(t *testing.T) {
+	t.Parallel()
 	const player, mint = "town/player", "town/mint"
 	for _, rules := range []int{-1, longActionsOnTownTime} {
 		c, err := (TownSetup{Practice: true, MinuteClock: rules >= 0}).NewCoordinator(Scope{"town", "main"}, 42)

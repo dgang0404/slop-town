@@ -1559,3 +1559,10 @@ Open: with the longer street, nobody but the player is now near enough to see a 
 Checks: `go test -timeout 60m ./...` passed (simulation 2650 s). The first run caught tests that assumed every home belonged to the townsfolk, and saves gaining an empty seat field; both were fixed. `TestEverySeedIsSolvable` passes all 300 seeds. All ten printouts were replayed and read: town-11-ordinary-day, town-15-calling, town-28-overhearing, town-28-talking, town-42-asking, town-42-base-game, town-42-magic-and-mystery, town-42-magic, town-42-watching, town-42-with-mod. `bash scripts/check-phase-0.sh` was still running at commit; its result follows with the next step.
 
 Phase 0 for 253: `scripts/check-phase-0.sh` passes (simulation 2390 s), with smoke hash 60261db1…96b5 on both runs.
+
+## The owner's answers (14 December 2026)
+
+- **"hi NAME" to someone who knows you:** refused. You don't say "nice to meet you" to someone you already know, unless you've forgotten them.
+- **Greetings:** handshakes and other personal greetings, the same for townsperson to townsperson, player to townsperson, and player to player.
+- **A known townsperson walking past during a wait:** the wait carries on, but the player sees what happens while waiting, as it happens, so nothing is missed.
+- **Grief both ways:** it can harden someone, soften them, or close them off.

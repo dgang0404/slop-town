@@ -86,3 +86,29 @@ Played live on seed 42 from 7:00 to night: wet pavements at seven, sun under the
 
 Checks (14 December 2026, with streamlining): the full suite passed (simulation 3142s), and the smoke hash was unchanged. Every printout was replayed. The 18 that changed differ only by the sky lines, in the terminal and the journal, and were read and recorded again: town-42-base-game, town-42-large-first-day, town-11-ordinary-day, town-3-the-master, town-15-calling, town-15-joining-the-law, town-28-overhearing, town-28-talking, town-28-the-funeral, town-42-a-fight, town-42-euchre, town-42-football, town-42-magic, town-42-shout-for-help, town-42-taken-away, town-42-the-constable, town-42-the-culprit-taken and town-42-turning-back-time. Still rough: the journal keeps the sky lines in the present tense ("The sun is high…") among past-tense entries.
 
+## Slots for every kind of word (owner, 14 December 2026)
+
+Reading the first batch: "the richer words are off to a good start, however I see an issue with the way it is being designed. We need a lot more {} used. I see you have it for nouns, but we need it for adjectives, adverbs and other words, or it will be the same plain old description every time. It will feel dull and not procedural. Doing it this way is pretty much hard-coding." And: "there could be several phrases that could have several words swapped in and out, using synonyms and antonyms. Conversation and text in general should work this way in Slop Town!"
+
+So the fragments become templates with slots for every kind of word:
+- **Before:** "The window boxes along {street} are green again, all at once."
+- **After:** "The {window boxes} along {street} are {green} again, {all at once}."
+- Each slot draws from a seeded list of words that fit: synonyms, near-synonyms, and antonyms where the sense flips ("{quiet}" or "{loud}", led by the moment).
+- **Slots by kind:** noun, adjective, adverb, verb, and whole phrases, each tagged by what it suits: season, weather, era, mood, place.
+- **Synonyms and antonyms from the catalog.** The catalog already holds WordNet's words. WordNet also groups words into synonym sets and records antonyms, so the lists can be built offline from it, then trimmed by hand so nothing odd slips in.
+- **The same for conversation and all text,** not just descriptions: greetings, replies, the journal, the news. The phrase table moves from fixed sentences to templates with word slots, a piece at a time.
+- **Steady, not random:** each pick comes from the seed and the moment, so a replay reads the same.
+
+The first batch is to be rewritten this way before it goes in.
+
+## The words follow the mods (owner, 14 December 2026)
+
+"The richer words plan needs to correlate with the mods. This will make everything feel more coherent, like one piece."
+- **Mods add to the same word lists.** A slot's list is data, and every pack can add words tagged for it, like any other list ([mods work together](mods.md#mods-work-together-owner-rule-14-december-2026)):
+  - hedge magic brings words for a shimmer in the air and a charm hung on a door;
+  - harsh weather brings storm-battered shutters and puddles that never quite drain;
+  - the foodie pack brings the smells from kitchens;
+  - a setting brings its era's words (gas lamps, solar tiles).
+- **Descriptions draw on everything that's on.** A street at dusk in a town with magic and harsh weather can say "the charms on the doors rattle in the wind", from one template, without either mod knowing of the other.
+- **Shared tags, not mod names.** Words are tagged by what they suit (season, weather, era, mood, place, damage, magic), and mods use the same tags. So a word added by one mod turns up wherever another's moments call for it.
+- **Packcheck checks it:** a pack's words fill real slots, use known tags, and read well with the base words.

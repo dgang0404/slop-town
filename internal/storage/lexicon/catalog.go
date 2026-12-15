@@ -20,6 +20,8 @@ import (
 var database []byte
 
 type wordIndex struct {
+	bugs             []catalog.Bug
+	bugDetails       []string
 	businessEntrance catalog.Duty
 	words            map[string][]string
 	patterns         map[string]string
@@ -35,6 +37,8 @@ type wordIndex struct {
 	identities       []catalog.CastIdentity
 	attractions      []string
 	streetBusinesses []catalog.StreetBusiness
+	settings         []catalog.Setting
+	placeRoles       map[string][]catalog.PlaceRole
 	wares            []catalog.Ware
 	lawOffices       []catalog.LawOffice
 	hands            map[string][]catalog.HandRole // Each workplace's extra roles for a big town's hands.
@@ -248,6 +252,15 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		return nil, err
 	}
 	if err := c.readWares(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.readPlaceRoles(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.readSettings(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.readBugs(ctx, conn); err != nil {
 		return nil, err
 	}
 	if err := c.readHands(ctx, conn); err != nil {
@@ -623,6 +636,47 @@ func (c *wordIndex) readWares(ctx context.Context, conn *sql.Conn) error {
 	return rows.Err()
 }
 
+func (c *wordIndex) readBugs(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT id,kind,name,place,time,seasons,rarity,wet FROM bug ORDER BY id")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var row catalog.Bug
+		if err := rows.Scan(&row.ID, &row.Kind, &row.Name, &row.Place, &row.Time, &row.Seasons, &row.Rarity, &row.Wet); err != nil {
+			return err
+		}
+		c.bugs = append(c.bugs, row)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	words, err := conn.QueryContext(ctx, "SELECT word FROM bug_detail ORDER BY list_order")
+	if err != nil {
+		return err
+	}
+	defer words.Close()
+	for words.Next() {
+		var w string
+		if err := words.Scan(&w); err != nil {
+			return err
+		}
+		c.bugDetails = append(c.bugDetails, w)
+	}
+	return words.Err()
+}
+
+// Bugs are the creatures a town may have, and the details that set a
+// town's apart (docs/plans/bug-collecting.md).
+func Bugs() ([]catalog.Bug, []string, error) {
+	c, err := load()
+	if err != nil {
+		return nil, nil, err
+	}
+	return slices.Clone(c.bugs), slices.Clone(c.bugDetails), nil
+}
+
 // Wares are what each kind of street business sells.
 func Wares() ([]catalog.Ware, error) {
 	c, err := load()
@@ -642,4 +696,109 @@ func StreetBusinesses() ([]catalog.StreetBusiness, error) {
 		return nil, fmt.Errorf("missing street businesses")
 	}
 	return slices.Clone(c.streetBusinesses), nil
+}
+
+func (c *wordIndex) readSettings(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT id,era,name,oldest_least,oldest_most FROM setting ORDER BY id")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	index := map[string]int{}
+	for rows.Next() {
+		var row catalog.Setting
+		if err := rows.Scan(&row.ID, &row.Era, &row.Name, &row.OldestLeast, &row.OldestMost); err != nil {
+			return err
+		}
+		index[row.ID] = len(c.settings)
+		c.settings = append(c.settings, row)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	places, err := conn.QueryContext(ctx, `SELECT p.setting,p.kind,COALESCE(p.name,''),COALESCE(p.job_name,'')
+		FROM place_in_setting p JOIN street_business b ON b.kind=p.kind ORDER BY p.setting,b.list_order`)
+	if err != nil {
+		return err
+	}
+	defer places.Close()
+	for places.Next() {
+		var id string
+		var p catalog.SettingPlace
+		if err := places.Scan(&id, &p.Kind, &p.Name, &p.Job); err != nil {
+			return err
+		}
+		i, ok := index[id]
+		if !ok {
+			return fmt.Errorf("place in unknown setting %q", id)
+		}
+		c.settings[i].Places = append(c.settings[i].Places, p)
+	}
+	if err := places.Err(); err != nil {
+		return err
+	}
+	flavours, err := conn.QueryContext(ctx, `SELECT s.setting,f.id,f.name,COALESCE((SELECT group_concat(kind,' ') FROM
+		(SELECT kind FROM flavour_place WHERE flavour=f.id ORDER BY list_order)),'')
+		FROM flavour_setting s JOIN town_flavour f ON f.id=s.flavour ORDER BY s.setting,f.id`)
+	if err != nil {
+		return err
+	}
+	defer flavours.Close()
+	for flavours.Next() {
+		var id, kinds string
+		var f catalog.Flavour
+		if err := flavours.Scan(&id, &f.ID, &f.Name, &kinds); err != nil {
+			return err
+		}
+		i, ok := index[id]
+		if !ok {
+			return fmt.Errorf("flavour in unknown setting %q", id)
+		}
+		f.Places = strings.Fields(kinds)
+		c.settings[i].Flavours = append(c.settings[i].Flavours, f)
+	}
+	return flavours.Err()
+}
+
+// Settings lists the eras a new town can be set in.
+func Settings() ([]catalog.Setting, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	if len(c.settings) == 0 {
+		return nil, fmt.Errorf("missing settings")
+	}
+	return slices.Clone(c.settings), nil
+}
+
+func (c *wordIndex) readPlaceRoles(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT kind,role,least,most FROM place_role ORDER BY kind,list_order")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	c.placeRoles = map[string][]catalog.PlaceRole{}
+	for rows.Next() {
+		var kind string
+		var r catalog.PlaceRole
+		if err := rows.Scan(&kind, &r.Role, &r.Least, &r.Most); err != nil {
+			return err
+		}
+		c.placeRoles[kind] = append(c.placeRoles[kind], r)
+	}
+	return rows.Err()
+}
+
+// PlaceRoles lists the roles at each kind of place besides its keeper.
+func PlaceRoles() (map[string][]catalog.PlaceRole, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	roles := make(map[string][]catalog.PlaceRole, len(c.placeRoles))
+	for k, v := range c.placeRoles {
+		roles[k] = slices.Clone(v)
+	}
+	return roles, nil
 }

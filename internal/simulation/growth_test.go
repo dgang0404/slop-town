@@ -9,6 +9,7 @@ import (
 // Experience moves the level a step at a time, each step further from the
 // middle costing more, and stops at either end of the scale.
 func TestGrowthMovesAlongTheScale(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := feelingsTown(t, 42)
 	b := c.town
@@ -100,6 +101,7 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 // At a quiet table of introverts, the readiest of them sometimes speaks up to
 // say nothing comes to mind, which counts toward outgoing.
 func TestBreakingASilence(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 1)
 	b := c.town
@@ -157,6 +159,7 @@ func TestBreakingASilence(t *testing.T) {
 // Drawn in by name, an introverted person speaks up in front of the table,
 // which counts toward outgoing. A quiet word doesn't.
 func TestBeingDrawnInCountsAsSpeakingUp(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 1)
 	walkTo(t, c, South, South)
@@ -196,6 +199,7 @@ func TestBeingDrawnInCountsAsSpeakingUp(t *testing.T) {
 
 // Gardening with nobody else in view counts toward introverted.
 func TestGardeningAloneCountsTowardIntroverted(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := feelingsTown(t, 42)
 	b := c.town

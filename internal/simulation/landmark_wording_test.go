@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestLandmarkPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["scene-landmark-on-street"] == "" {
 		t.Fatal("missing landmark phrases", b.ContentVersion)

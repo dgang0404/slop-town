@@ -13,6 +13,7 @@ import (
 // stays, the body is seen no more, and those there remember it. The
 // culprit's reckoning comes after the funeral.
 func TestTheFuneral(t *testing.T) {
+	t.Parallel()
 	played, heard := 0, 0
 	for seed := range int64(12) {
 		if played == 3 {

@@ -7,6 +7,7 @@ import (
 
 // Someone given what they asked for is pleased; a plain gift isn't a reaction.
 func TestBeingHelpedPleases(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	if rs := b.reactionsTo(Event{Kind: "item_given", ActorID: player, Payload: EventPayload{HolderID: guest}}); len(rs) != 0 {
 		t.Fatal("a gift nobody asked for pleased someone", rs)
@@ -25,6 +26,7 @@ func TestBeingHelpedPleases(t *testing.T) {
 
 // Finding out a rumor was made up irritates whoever asked, unless they're easygoing.
 func TestALieFoundOutIrritates(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	withTraits(b, player, func(e *SpatialEntity) { e.Careful, e.Warm = traitMiddle, traitMiddle })
 	rumor := NotebookEntry{Tick: 1, SourceSequence: 1 << 40, Subject: clerk, Action: ActionSpeak, Witness: guest, About: "town/porter"}
@@ -54,6 +56,7 @@ func TestALieFoundOutIrritates(t *testing.T) {
 // (death_hits.go): whoever lived with them most, someone who liked them
 // less, someone calm and indifferent not at all.
 func TestBadNews(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		b := c.town

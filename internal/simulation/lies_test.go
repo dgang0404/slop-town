@@ -39,6 +39,7 @@ func rumorDay(t *testing.T, seed int64, version int) *Coordinator {
 // so the porter trusts the guest two steps less. The player, by the table,
 // has it as an open lead.
 func TestResidentsMakeUpRumors(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk, baker, porter = "town/player", "town/guest", "town/clerk", "town/baker", "town/porter"
 	c := rumorDay(t, 3, lieVersion)
 	told, checked := rumorsIn(c)
@@ -95,6 +96,7 @@ func TestResidentsMakeUpRumors(t *testing.T) {
 // it. On seed 33 the clerk names the porter, and the porter, who saw none of
 // it, ends the day distrusting the clerk.
 func TestTheNamedWitnessKnows(t *testing.T) {
+	t.Parallel()
 	const clerk, porter = "town/clerk", "town/porter"
 	c := rumorDay(t, 33, lieVersion)
 	told, _ := rumorsIn(c)
@@ -116,6 +118,7 @@ func TestTheNamedWitnessKnows(t *testing.T) {
 // the table, the clerk didn't see the guest sit down, and the guest trusts
 // the player less.
 func TestThePlayerLies(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
@@ -179,6 +182,7 @@ func TestThePlayerLies(t *testing.T) {
 // confirms it, and the teller is trusted more; one who didn't denies it, and
 // the teller is trusted less.
 func TestThePlayerChecksARumor(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk, baker = "town/player", "town/guest", "town/clerk", "town/baker"
 	for _, saw := range []bool{false, true} {
 		b := feelingsTown(t, 42).town
@@ -220,6 +224,7 @@ func TestThePlayerChecksARumor(t *testing.T) {
 
 // Distrust lowers the company shift, and makes a resident more ready to lie.
 func TestDistrust(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	b := feelingsTown(t, 1).town
 	circle := []string{guest, clerk, player}
@@ -263,6 +268,7 @@ func TestDistrust(t *testing.T) {
 }
 
 func TestSavedRumorsAreChecked(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk, baker = "town/player", "town/guest", "town/clerk", "town/baker"
 	c := feelingsTown(t, 42)
 	waitUntilTick(t, c, 2)

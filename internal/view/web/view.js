@@ -187,7 +187,76 @@ function centerPlayer() {
   }
 }
 
+// The game window: opens when the character sits at a card game, closes
+// after. The page's columns make room for it. The words in "Around you"
+// still tell every move; the window only shows the table.
+const suits = {C: "♣", D: "♦", H: "♥", S: "♠"};
+const suitNames = {C: "clubs", D: "diamonds", H: "hearts", S: "spades"};
+const rankNames = {A: "ace", K: "king", Q: "queen", J: "jack", T: "ten"};
+function cardEl(code) {
+  const card = document.createElement("span");
+  const rank = code[0] === "T" ? "10" : code[0];
+  card.className = "card" + ("DH".includes(code[1]) ? " red" : "");
+  card.textContent = rank + (suits[code[1]] || code[1]);
+  card.setAttribute("role", "img");
+  card.setAttribute("aria-label", (rankNames[code[0]] || code[0]) + " of " + (suitNames[code[1]] || code[1]));
+  return card;
+}
+function cardRow(title, cards) {
+  const block = document.createElement("div");
+  const h = document.createElement("h3");
+  h.textContent = title;
+  const row = document.createElement("div");
+  row.className = "cards";
+  row.append(...cards.map(cardEl));
+  block.append(h, row);
+  return block;
+}
+const gameNames = {poker: "Poker table", euchre: "Euchre table", bridge: "Bridge table"};
+function drawGame(game) {
+  const panel = el("game"), main = document.querySelector("main");
+  if (!game) {
+    if (panel.hidden || panel.classList.contains("closing")) return;
+    panel.classList.add("closing");
+    el("menu-say").textContent = "The game window closes.";
+    setTimeout(() => { panel.hidden = true; panel.classList.remove("closing"); main.classList.remove("with-game"); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250);
+    return;
+  }
+  if (panel.hidden) {
+    el("menu-say").textContent = "The " + (gameNames[game.game] || "game").toLowerCase() + " opens.";
+    panel.hidden = false;
+    main.classList.add("with-game");
+  }
+  el("game-title").textContent = gameNames[game.game] || "Game";
+  const parts = [];
+  const seats = document.createElement("div");
+  seats.className = "seats";
+  for (const seat of game.seats) {
+    const s = document.createElement("span");
+    s.className = "seat" + (seat.turn ? " turn" : "") + (seat.out ? " out" : "");
+    s.textContent = seat.you ? "You" : seat.name;
+    if (seat.turn) s.title = "Their turn";
+    seats.append(s);
+  }
+  parts.push(seats);
+  if (game.hand?.length) parts.push(cardRow("Your hand", game.hand));
+  if (game.dummy?.length) parts.push(cardRow("Dummy", game.dummy));
+  if (game.table?.length) parts.push(cardRow("On the table", game.table));
+  const notes = [];
+  if (game.trumps) notes.push("Trumps: " + (suitNames[game.trumps] || "no trumps"));
+  if (game.pot) notes.push("Pot: " + game.pot);
+  if (game.score?.length === 2) notes.push("Score: " + game.score[0] + " to " + game.score[1]);
+  if (notes.length) {
+    const p = document.createElement("p");
+    p.className = "game-note";
+    p.textContent = notes.join(" · ");
+    parts.push(p);
+  }
+  el("game-board").replaceChildren(...parts);
+}
+
 function draw(view) {
+  drawGame(view.game);
   const location = view.text.split("\n", 1)[0];
   // A village observation may just say "the street". Its plan names that one street.
   const street = view.place === "street" && view.plan?.streets?.length === 1 ? view.plan.streets[0].name : "";

@@ -6,6 +6,7 @@ import "testing"
 // People name others in reports as they would anyone: townsfolk without
 // “the”, the player by their own name, and workers by what they do.
 func TestReportsNamePeopleProperly(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	guest, lina := "town/guest", b.TownsfolkID(1)

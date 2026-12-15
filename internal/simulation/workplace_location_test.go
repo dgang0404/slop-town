@@ -9,6 +9,7 @@ import (
 )
 
 func TestLegacyWorkplaceCommandReachesCatalogInterior(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownVillage, 0, -1, nil).town
 	if b.InteriorKind == "bakery" {
 		t.Fatal("test needs a non-bakery workplace")

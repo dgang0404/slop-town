@@ -11,6 +11,7 @@ import (
 // in a bigger town; the keeper minds the desk and answers the station's
 // number, and the others walk the streets on their shifts.
 func TestTheLaw(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	for _, size := range []string{TownVillage, TownTown, TownLarge} {
 		c := townWith(t, 42, size, 0, -1, nil)

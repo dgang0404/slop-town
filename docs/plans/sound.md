@@ -1,6 +1,6 @@
 # Sound
 
-Owner requests, 14 December 2026. Not designed in detail or built. The game is played in words today; sound is an addition that must never be needed to play, and must work offline with no paid dependency.
+Owner requests, 14 December 2026. The ambience steps are below; music is worked out in "Music in detail". Not built. The game is played in words today; sound is an addition that must never be needed to play, and must work offline with no paid dependency.
 
 ## Ambient sound from the seed
 
@@ -37,3 +37,93 @@ Ownership: what can be heard, and how loud, is the simulation's (`internal/simul
 4. **The town's own sounds.** The seeded bell or clock, transport fitting the era, animals; and the harsh weather pack's storms.
 
 Each step is played on seed 42 in a large town, listening at dawn, midday, evening and night, and in rain.
+
+## Music in the game window (owner, 14 December 2026)
+
+While the game window is open, a seeded classical work plays as MIDI ([pastimes](pastimes.md)).
+- **MIDI files must be openly licensed in their own right** (CC0, public domain, CC BY or CC BY-SA), or made by us from public-domain scores. The work being old isn't enough.
+- **Pieces are listed as data,** with composer, title, file, licence, credit, and mood tags (lively for the arcade, calm for cards and chess). A pack can add pieces.
+- **Controls:** `music off` and a volume control, quiet under a screen reader.
+
+## Music in detail (14 December 2026)
+
+### Where the music comes from
+
+- **Scores, not recordings.** Classical works are long out of copyright, but recordings and most MIDI files are not.
+  - We take public-domain or openly licensed scores (for example the Mutopia Project's typeset scores, each marked public domain, CC BY or CC BY-SA) and turn them into MIDI ourselves, crediting the score's licence.
+  - Or we use MIDI files that are themselves CC0 or public domain.
+  - Every piece's licence is recorded ([decision 0004](../decisions/0004-free-and-open-content.md)).
+- **A `music` table:** id, composer, title, file, licence, credit, moods (lively, calm, solemn, merry), eras, instruments.
+  - The game window, the bandstand, a showing's score, the pub piano and a funeral all pick from it by mood and era, seeded.
+  - Packs add pieces.
+
+### How it's played
+
+- **The same built-in synthesizer as the ambience** plays MIDI with simple made instruments: a plucked string, a soft organ, a brass tone, a piano-like strike. No sampled sound bank is needed, so nothing unlicensed creeps in. A pack can add an openly licensed sound bank for richer instruments.
+- **In the web view, no new dependency at all:** the page's own browser audio plays the same notes, so sound can come there first.
+- **In the terminal,** the audio library from the ambience steps (to be agreed with the owner) plays it.
+
+### Played by people
+
+- When a townsperson or the player plays music (the bandstand, the pub piano, a busker, the arts pack's sheet music), it's the same piece played by them.
+- Their skill decides how well: a beginner's timing wavers and a wrong note slips in, by a seeded chance that falls as skill grows; a skilled player adds a little expression.
+- It's heard by everyone within earshot, by the hearing rules, and told in words too ("Someone is playing the piano, haltingly").
+- **Practice** improves it, as any skill.
+
+### Where music plays
+
+| Where | What | When |
+| --- | --- | --- |
+| The game window | Lively pieces for the arcade, calm ones for cards and chess | While the window is open |
+| The bandstand | Marches and tunes, played by the band | Sunday afternoons |
+| The pub, the café, the dance hall | Whoever's at the piano, or a band, by era | Evenings |
+| A showing | A score of fitting moods, by scene | During the film or play |
+| A funeral, a wedding, a town day | Solemn, joyful or merry pieces | At the occasion |
+| At home | The player's own records (arts pack), or practising an instrument | When chosen |
+
+### The music shop, and things to play music on (owner, 14 December 2026)
+
+"There should be some kind of store where you get sheet music or records or CDs or whatever fits the era, but it's always classical MIDI unless someone has the arts mod on and people are uploading their own music that they created and own. And there could be items to play the sheet music, like an instrument, or a CD player to play the CD."
+
+- **A music shop in every town of fitting size,** named and stocked by era:
+
+  | Setting | The shop | What it sells | What plays it |
+  | --- | --- | --- | --- |
+  | The twenties | music seller's | sheet music, gramophone records | a piano, fiddle, flute; a wind-up gramophone |
+  | The fifties | music shop and record shop | sheet music, records | instruments; a record player or radiogram |
+  | Present day | music shop | sheet music, CDs, records again | instruments; a CD player, a record player |
+  | The colony | the archive kiosk | sheet music on slates, music chips | instruments; a chip player |
+  | After the floods | the swap stall | salvaged sheet music, old records | salvaged instruments; a hand-cranked player |
+  | Garden town | the music library | sheet music to borrow | instruments; a shared player at the hall |
+
+  The shop is a street business with its roles (a seller, and in a big town a tuner or repairer), wares and settings, like any other ([workplaces](workplaces-and-economy.md)).
+- **What's on them is always a classical piece from the `music` table,** played as MIDI:
+  - a record, CD or chip is a thing with a piece (or a seeded few) on it, its label in seeded words fitting the era: "a shellac record of a waltz", "a CD of piano sonatas";
+  - sheet music is a thing that holds a piece's score.
+- **Unless the arts pack is on,** and the player has added music they made and own themselves (arts pack, [mods](mods.md)):
+  - their pieces can be on records and CDs too, and in the shop if they choose;
+  - only the player's own work, with their say-so;
+  - nothing anyone else made unless it's openly licensed ([decision 0004](../decisions/0004-free-and-open-content.md)).
+- **Things to play music on:**
+  - **Instruments,** bought at the shop or made ([materials](materials.md), crafting):
+    - `play SHEET on the piano` plays the piece with the player's own skill for that instrument, wrong notes and all, getting better with practice (above, "Played by people");
+    - without sheet music, someone can only play what they've learned by heart, which grows with practice.
+  - **Players for records and CDs,** by era: gramophone, record player, CD player, chip player.
+    - `play RECORD` on one plays the piece, as recorded, so there are no wrong notes;
+    - a wind-up gramophone runs down and needs winding.
+  - Both are things with materials, condition and worth: a scratched record skips, and a worn player crackles.
+- **Who hears it:** everyone within earshot, by the hearing rules, and the words say it ("A gramophone is playing a waltz next door"). Music at home lifts the mood of those who like it, by nature. Neighbours who don't like it, at night, may knock.
+- **Townsfolk buy and play too,** by taste: a seeded liking for some moods and instruments, a few records at home, someone practising scales in the evening, the pub's piano player. A record you know someone loves is a gift that suits them.
+- **The music in the game window** (above) and the shop's stock come from the same `music` table, so a piece you hear at the arcade may be one you can buy.
+
+### Steps
+
+1. **The music table** and a first set of openly licensed pieces, each credited.
+2. **Music in the web view** through the browser's audio, starting with the game window.
+3. **The synthesizer plays MIDI** in the terminal, once the audio library is agreed.
+4. **Played by people:** skill in timing and wrong notes, heard within earshot.
+5. **Music at places and occasions:** the bandstand, the pub piano, showings, funerals.
+6. **The music shop and things to play music on:** sheet music, records and CDs by era; instruments and players; the arts pack's own music.
+   - Test: every setting's shop sells what fits it; a record plays its piece with no wrong notes; sheet music on an instrument follows the player's skill; with the arts pack off, every piece is from the `music` table.
+
+Each step keeps sound optional: with sound off, the words say what plays.

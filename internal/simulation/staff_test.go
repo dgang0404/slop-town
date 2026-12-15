@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"testing"
 )
@@ -10,6 +11,7 @@ import (
 // workplace has hands, grown-ups who live in town. Each helper comes in for their own shift and goes home
 // after it; a town of the town size has none.
 func TestHelpersAndHandsWorkShifts(t *testing.T) {
+	t.Parallel()
 	if small := townWith(t, 42, TownTown, 0, -1, nil).town; small.Businesses[0].Helpers != nil || small.Hands != nil {
 		t.Fatal("helpers or hands in a small town")
 	}
@@ -19,8 +21,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		helpers += len(bz.Helpers)
-		for _, id := range bz.Helpers {
-			if b.workplaceOf(id) != bz || b.Career(id) != b.Career(bz.Worker) || b.homeOf(id) == nil {
+		for _, id := range bz.Helpers { // Each with their own role at the place (roles.go).
+			if b.workplaceOf(id) != bz || b.Career(id) != cmp.Or(roleOf(bz, id), b.kindOf(bz).Job)+" at the "+b.kindOf(bz).Name || b.homeOf(id) == nil {
 				t.Fatal(id, b.Career(id))
 			}
 		}

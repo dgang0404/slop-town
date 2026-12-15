@@ -7,6 +7,7 @@ import (
 )
 
 func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
+	t.Parallel()
 	const player, baker, porter, doorID = "town/player", "town/baker", "town/porter", "town/door"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -48,6 +49,7 @@ func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
 }
 
 func TestAResidentCanListenAroundACorner(t *testing.T) {
+	t.Parallel()
 	const baker, porter, doorID = "town/baker", "town/porter", "town/door"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -81,6 +83,7 @@ func TestAResidentCanListenAroundACorner(t *testing.T) {
 }
 
 func TestListenMenuAndOldTimelines(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

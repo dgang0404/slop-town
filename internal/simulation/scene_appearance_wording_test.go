@@ -7,6 +7,7 @@ import (
 )
 
 func TestSceneAppearancePhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["play-line-quoted"] == "" || b.Phrases["visible-label-closed"] == "" {
 		t.Fatal("missing scene appearance phrases", b.ContentVersion)

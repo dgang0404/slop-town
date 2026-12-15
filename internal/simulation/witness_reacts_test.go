@@ -30,6 +30,7 @@ func rumorDayFond(t *testing.T, seed int64, version int, id, toward string, leve
 // the question tells them their name was used. They now trust the guest two
 // steps less, and a baker who liked the guest likes them a step less.
 func TestTheWitnessFindsOutWhenAsked(t *testing.T) {
+	t.Parallel()
 	const guest, baker, porter = "town/guest", "town/baker", "town/porter"
 	c := rumorDayFond(t, 3, latestTableVersion, baker, guest, likedLevel)
 	_, checked := rumorsIn(c)
@@ -58,6 +59,7 @@ func TestTheWitnessFindsOutWhenAsked(t *testing.T) {
 // less, as well as trusting them less. On seed 7 the guest names the player,
 // and the player cools toward the guest.
 func TestTheWitnessWhoOverhearsCools(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 7)
 	c.town.ContentVersion = latestTableVersion
@@ -75,6 +77,7 @@ func TestTheWitnessWhoOverhearsCools(t *testing.T) {
 
 // A witness asked about a telling they overheard has reacted to it already.
 func TestTheWitnessReactsOncePerTelling(t *testing.T) {
+	t.Parallel()
 	const guest, baker = "town/guest", "town/baker"
 	c := feelingsTown(t, 3)
 	c.town.ContentVersion = latestTableVersion

@@ -26,6 +26,7 @@ func workDays(t *testing.T, c *Coordinator, days int) []map[string]SpatialEntity
 // Each worker's job trains the stats it uses, one session a stat a day, and
 // a level takes as many sessions as the level.
 func TestJobsTrainTheWorkers(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	c := feelingsTown(t, 42)
 	start := map[string]SpatialEntity{"baker": c.town.Entities["town/baker"], "porter": c.town.Entities["town/porter"]}
@@ -69,6 +70,7 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 // Practice never changes the round: the workers walk the same way with the
 // rule as without it, and the 24-turn day has no job practice.
 func TestJobsDontChangeTheRound(t *testing.T) {
+	t.Parallel()
 	scenario(t)
 	round := func(version int) []CellPosition {
 		c := feelingsTown(t, 42)
@@ -96,6 +98,7 @@ func TestJobsDontChangeTheRound(t *testing.T) {
 // A worker is on duty only at their station during opening hours, standing
 // and not hiding.
 func TestOnDuty(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	b := c.town
 	door := b.Entities["town/door"].Placement.Cell

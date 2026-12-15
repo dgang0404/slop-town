@@ -12,6 +12,7 @@ import (
 // An extra post in a workplace definition counts toward the same town size,
 // takes ordinary shifts and survives a restart.
 func TestWorkplaceStaffFromDefinition(t *testing.T) {
+	t.Parallel()
 	setup := townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Town: TownCustom, Population: 12, Difficulty: Hard, BusinessesChosen: true,
 		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {

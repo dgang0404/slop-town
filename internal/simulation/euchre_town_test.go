@@ -8,6 +8,7 @@ import (
 )
 
 func TestTownsfolkStartAndFinishEuchre(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	ids := townPlayers(b, 4)
@@ -46,6 +47,7 @@ func TestTownsfolkStartAndFinishEuchre(t *testing.T) {
 }
 
 func TestTownsfolkCanRefuseEuchre(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 11, TownTown, 0, nil)
 	b := c.town
 	ids := townPlayers(b, 4)
@@ -80,6 +82,7 @@ func TestTownsfolkCanRefuseEuchre(t *testing.T) {
 }
 
 func TestPlayerWatchesWithoutAHand(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	ids := townPlayers(b, 4)
@@ -141,6 +144,7 @@ func TestPlayerWatchesWithoutAHand(t *testing.T) {
 }
 
 func TestPlayerCanBeAFourth(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 15, TownVillage, 0, nil)
 	b := c.town
 	ids := townPlayers(b, 3)
@@ -215,6 +219,7 @@ func TestPlayerCanBeAFourth(t *testing.T) {
 }
 
 func TestEuchreWarmsTheTable(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 21, TownVillage, 0, nil)
 	b := c.town
 	ids := townPlayers(b, 4)
@@ -243,6 +248,7 @@ func TestEuchreWarmsTheTable(t *testing.T) {
 }
 
 func TestTownEuchreRestoresMidGame(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 23, TownVillage, 0, nil)
 	b := c.town
 	ids := townPlayers(b, 4)
@@ -277,6 +283,7 @@ func TestTownEuchreRestoresMidGame(t *testing.T) {
 }
 
 func TestEuchreGatherFollowsNature(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 4, TownVillage, 0, nil)
 	b := c.town
 	id := b.TownsfolkID(1)

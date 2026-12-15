@@ -98,6 +98,7 @@ type Observation struct {
 	Text       string                    `json:"text"`
 	Grid       string                    `json:"grid,omitempty"`
 	Targets    []ObservedTarget          `json:"targets,omitempty"`
+	People     []MapTag                  `json:"people,omitempty"`    // Who each number on the map is (map_tags.go).
 	Heard      []PerceptionKind          `json:"heard,omitempty"`     // Sounds heard during this turn, in order.
 	Plants     map[string]PlantCondition `json:"plants,omitempty"`    // Only planters visible to this observer.
 	Landmarks  map[string]PerceptionKind `json:"landmarks,omitempty"` // Visible targets across a threshold.

@@ -15,19 +15,22 @@ import (
 )
 
 type turnNarrator struct {
-	notices  *walkNotices
-	previous simulation.Scene
-	town     *simulation.Town // Live town for catalogued narration on new saves, if available.
-	style    string
-	bold     bool
-	walking  bool                                // A live step of this command has already been narrated.
-	known    map[string]bool                     // Who has been told as someone you know, this session.
-	seen     map[string]bool                     // Everyone seen this session, for telling who's new.
-	pretty   bool                                // The tidy layout (pretty.go).
-	told     map[string]simulation.VisibleDetail // Each thing as last seen, for not retelling it unchanged.
-	keyShown bool                                // The map's key has been shown this session.
-	lastTold []string                            // The last step's lines, not repeated by the next (told_once.go).
-	skyTold  string                              // The light and weather as last told.
+	notices   *walkNotices
+	previous  simulation.Scene
+	town      *simulation.Town // Live town for catalogued narration on new saves, if available.
+	style     string
+	bold      bool
+	walking   bool                                // A live step of this command has already been narrated.
+	known     map[string]bool                     // Who has been told as someone you know, this session.
+	seen      map[string]bool                     // Everyone seen this session, for telling who's new.
+	pretty    bool                                // The tidy layout (pretty.go).
+	told      map[string]simulation.VisibleDetail // Each thing as last seen, for not retelling it unchanged.
+	keyShown  bool                                // The map's key has been shown this session.
+	lastTold  []string                            // The last step's lines, not repeated by the next (told_once.go).
+	skyTold   string                              // The light and weather as last told.
+	gameShown string                              // The game window as last drawn, or "" while it's closed (game_window.go).
+	animate   bool                                // Draw the game window in, a line at a time: a real terminal, animations on.
+	autoplay  bool                                // Card games are played by the character (autoplay on), with no window.
 }
 
 func (n *turnNarrator) narrLine(id, fallback string, vars map[string]string) string {

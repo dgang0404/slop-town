@@ -8,6 +8,7 @@ import (
 )
 
 func TestGeneratedTownAccessAndVariety(t *testing.T) {
+	t.Parallel()
 	setup := townCatalog(TownSetup{PreviousPracticeStaff: true, Generated: true})
 	locations := make(map[[4]CellPosition]bool)
 	supplies := make(map[string]bool)
@@ -71,6 +72,7 @@ func TestGeneratedTownAccessAndVariety(t *testing.T) {
 }
 
 func TestFurnishingRejectsBlockedAccessAndPreservesClockOnFailure(t *testing.T) {
+	t.Parallel()
 	setup := townCatalog(TownSetup{PreviousPracticeStaff: true, Generated: true})
 	clock := NewTimeline(42)
 	draw(t, clock, "furnishing")

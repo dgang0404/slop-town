@@ -7,6 +7,7 @@ import (
 )
 
 func TestKneadAtThePrepBench(t *testing.T) {
+	t.Parallel()
 	const player, baker = "town/player", "town/baker"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -85,6 +86,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 }
 
 func TestOlderPracticeDisallowsKneading(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

@@ -11,6 +11,7 @@ import (
 // another about it, the other was there, so it checks out and trust grows
 // (shared_events.go).
 func TestAGameBothPlayedChecksOut(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	ids := townPlayers(b, 5)

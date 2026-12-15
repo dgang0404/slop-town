@@ -37,3 +37,9 @@ Town generation would choose the place from the buildings the town has and how b
 - **The barber:** should a haircut change how the character looks to others, for example a line in their description that other people notice?
 - **The library:** should only the librarian shush people, or can other readers too? Once asked to leave, how long before someone can come back?
 - **The restaurant:** which of the three places should come first?
+
+## The owner's answers (14 December 2026)
+
+- **The barber:** yes, a haircut changes how others see your character, and they notice. So do new clothes, new furniture, everything ([clothes and furniture](clothes-and-furniture.md)).
+- **The library:** anyone can shush, not only the librarian.
+- **Coming back after being asked to leave:** a seeded while, usually the next day, shaped by the person's standing and their relationship with the librarian. Someone the librarian is fond of may be let back that evening; someone they don't care for may wait a few days.

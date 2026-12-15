@@ -11,6 +11,7 @@ import (
 // at night, and townsfolk don't choose it for an outing. Only a town with
 // too few grown-ups to spare one goes without.
 func TestTheGraveyard(t *testing.T) {
+	t.Parallel()
 	if townWith(t, 42, TownVillage, 0, -1, nil).town.graveyard() != nil {
 		t.Fatal("a graveyard in a town without death")
 	}

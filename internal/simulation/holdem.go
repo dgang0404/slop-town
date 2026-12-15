@@ -270,7 +270,7 @@ func (b *Town) pokerMenu(id string) []string {
 	g := b.Poker
 	seat := g.seatOf(id)
 	var words []string
-	for _, choice := range b.pokerChoices(g, seat) {
+	for _, choice := range b.withAuto(b.pokerChoices(g, seat)) {
 		words = append(words, choice.Token)
 	}
 	return words
@@ -355,6 +355,24 @@ func (b *Town) continuePoker(id, body string) (spatialEffect, *actionFailure) {
 		return b.pokerEffect(id, g, text), nil
 	}
 	choices := b.pokerChoices(g, seat)
+	if b.isAuto(choices, body) { // The character plays the hand out (autoplay.go).
+		var log []string
+		for range 60 {
+			if g.Phase != "bet" {
+				break
+			}
+			turn := g.Turn
+			line := b.pokerAct(g, turn, b.pokerNPC(g, turn), g.Seats[turn] == id)
+			if line == "" {
+				break
+			}
+			log = append(log, line)
+		}
+		if g.Phase == "over" {
+			log = nil // The text tells how it ended.
+		}
+		return b.pokerEffect(id, g, b.pokerText(id, g, autoTold(b.autoLead(id), log, ""), nil)), nil
+	}
 	if body == "" || body == "poker" {
 		return spatialEffect{}, &actionFailure{code: "line_unavailable", message: b.pokerText(id, g, nil, choices)}
 	}
@@ -628,6 +646,7 @@ func (b *Town) pokerText(viewer string, g *HoldemTable, log []string, choices []
 		}
 	}
 	if len(choices) > 0 {
+		choices = b.withAuto(choices) // autoplay.go
 		lines = append(lines, "")
 		for i, choice := range choices {
 			lines = append(lines, fmt.Sprintf("%d. %s", i+1, choice.Label))
@@ -731,7 +750,7 @@ func (b *Town) installPoker(g *HoldemTable, tick int64) {
 	}
 	for i, id := range saved.Seats {
 		e := b.Entities[id]
-		e.Placement.Cell = saved.Cell
+		b.toTable(&e, saved.Cell)
 		if i < len(saved.Purse) {
 			b.setPokerFunds(&e, saved.Purse[i])
 		}

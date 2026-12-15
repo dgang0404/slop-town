@@ -22,6 +22,7 @@ func visitOf(events []Event) func(func(Event) error) error {
 // Each kind of beat comes from what the character knew, once for each first,
 // in order, and keeps the events it stands for.
 func TestBeatsFromWhatTheyKnew(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, o := unrelated(t, b)
 	victim := b.TownsfolkID(3)
@@ -101,6 +102,7 @@ func TestBeatsFromWhatTheyKnew(t *testing.T) {
 // In a played mystery, every beat the player has traces to events in the
 // history that the player knew of, and the same game gives the same beats.
 func TestBeatsInAPlayedMystery(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		if !found {

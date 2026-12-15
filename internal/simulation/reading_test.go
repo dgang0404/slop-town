@@ -8,6 +8,7 @@ import (
 )
 
 func TestReadingFollowsNature(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 7, TownTown, 0, -1, nil)
 	b := c.town
 	id := b.TownsfolkID(1)
@@ -78,6 +79,7 @@ func TestReadingFollowsNature(t *testing.T) {
 }
 
 func TestReadingIsSeenSavedAndSlow(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 6, TownVillage, 0, -1, nil)
 	b := c.town
 	id := b.TownsfolkID(1)
@@ -190,6 +192,7 @@ func numberIn(s string) bool {
 // Three weeks on seed 7. A hopeful whose goal is to become learned should
 // reach it. Casual readers may gain a step. They should not all arrive with them.
 func TestReadingThreeWeeks(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 7, TownTown, 0, -1, nil)
 	b := c.town
 	type start struct {

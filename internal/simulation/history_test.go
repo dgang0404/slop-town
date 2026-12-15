@@ -11,6 +11,7 @@ import (
 // couples court and marry, and townsfolk help, quarrel and are lied to. The
 // same seed makes the same past; the town restores.
 func TestHistoryBeforeDayOne(t *testing.T) {
+	t.Parallel()
 	years := map[int]bool{}
 	kinds := map[string]bool{}
 	for seed := range int64(10) {
@@ -50,6 +51,7 @@ func TestHistoryBeforeDayOne(t *testing.T) {
 // Relationships and kept memories come from the history, and the memories
 // have settled; a wedding is remembered and told.
 func TestThePastShapesPeople(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 4, TownTown, 0, -1, nil)
 	b := c.town
 	warmed, kept, settled := 0, 0, true
@@ -100,6 +102,7 @@ func TestThePastShapesPeople(t *testing.T) {
 
 // The chronicle's past is told in seasons before the story.
 func TestPastIsTold(t *testing.T) {
+	t.Parallel()
 	if pastWhen(1) != "The year before the story, in winter" || pastWhen(4) != "The year before the story, in spring" || pastWhen(5) != "Two years before the story, in winter" {
 		t.Fatal(pastWhen(1), pastWhen(4), pastWhen(5))
 	}
@@ -112,6 +115,7 @@ func TestPastIsTold(t *testing.T) {
 
 // Broken histories, and history in older towns, are rejected.
 func TestBrokenHistoryIsRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
 		"unknown kind":    func(b *Town) { b.History[0].Kind = "duel" },
 		"too long ago":    func(b *Town) { b.History[0].Season = mostYears*seasonsPerYear + 1 },
@@ -132,6 +136,7 @@ func TestBrokenHistoryIsRejected(t *testing.T) {
 // the years the town recalls, and a married couple who share a home courted
 // and married before they moved in together.
 func TestTheFamilyPastFits(t *testing.T) {
+	t.Parallel()
 	together, parents := 0, 0
 	for seed := range int64(20) {
 		b := townWith(t, seed, TownTown, 0, -1, nil).town

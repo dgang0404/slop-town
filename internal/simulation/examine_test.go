@@ -8,6 +8,7 @@ import (
 )
 
 func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
@@ -29,6 +30,7 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 }
 
 func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
+	t.Parallel()
 	const baker, crate, door = "town/baker", "town/object-1", "town/door"
 	for _, tc := range []struct {
 		name           string
@@ -79,6 +81,7 @@ func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 }
 
 func TestEarlierPracticeSaveKeepsItsActionMenu(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {
 		t.Fatal(err)
@@ -96,6 +99,7 @@ func TestEarlierPracticeSaveKeepsItsActionMenu(t *testing.T) {
 }
 
 func TestExamineKeepsTheChosenSpoon(t *testing.T) {
+	t.Parallel()
 	const player, baker = "town/player", "town/baker"
 	const first, second = "town/object-2", "town/other-spoon"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)

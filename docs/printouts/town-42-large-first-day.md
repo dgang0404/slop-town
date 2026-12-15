@@ -36,6 +36,10 @@ This is the third time it was played. The first time, at version 260, found five
 
 **Recorded again on 14 December 2026**, after merging the town fixes ([big town](../plans/big-town.md)) with the weather and shops: the story now looks back on a busy morning ("I spoke with the porter…"), "You head home." comes once, and the journal groups passers-by ("I noticed 31 people in passing.") and remembers who was spoken to. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
+Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-42-large-first-day.txt](scripts/town-42-large-first-day.txt). To play it again:
 
 ```
@@ -45,13 +49,13 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 A look at your town (seed 42)
   Present day. A working town, busy on weekdays and slow on Sundays.
-  A large town of 159 people on Honeysuckle Row and the four streets off it, with the bakery and fifteen other places of business, among them a museum, a café and a tailor's.
-  Honeysuckle Row grew up around a chapel that became a library, then a chapel again.
-  The bakery has stood here for seventy years; the museum opened twenty-four years ago, the café twelve and the tailor's twenty-one.
+  A large town of 159 people on Honeysuckle Row and the four streets off it, with the bakery and fifteen other places of business, among them a fishmonger's, a chandler's and a pub.
+  Honeysuckle Row was where the nets were mended, and the iron rings for drying them are still in the walls.
+  The bakery has stood here for seventy-nine years; the fishmonger's opened forty-three years ago, the chandler's twenty-five and the pub sixty-nine.
   Bartholomew and Pablo Okafor married two years ago.
   Anouk Sato: the blacksmith at the smithy, married to Pablo Sato, a woman, lives at 9 Hollyhock Lane.
   Lucia Thistlewood: walking out with Mei Lopez, a woman, lives at 15 Candlewick Row.
-  Clara Morales: the newsagent at the newsagent's, lives at 23 Puddle Lane.
+  Clara Morales: the brewer at the brewery, lives at 23 Puddle Lane.
   You are Oskar Novak, a drifter. You are a trans man.
   You've lived here a while, and know most faces. You find yourself wondering what the people on the street make of you.
 Type regenerate to draw another town, or any command to begin in this one.
@@ -66,23 +70,24 @@ The pavements of Honeysuckle Row are still wet, and hold the sky in long grey st
   • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .                 # ? ?
-y  @                 + ? ?
-.  T                 # ? ?
-aa a                 ? ? ?
-+  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  ****************c ? ? ?
-?  c*                ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+. .                 # ? ?
+y @                 + ? ?
+. T                 # ? ?
+1 2                 ? ? ?
++ .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? ****************c ? ? ?
+? c*                ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > look
@@ -96,114 +101,127 @@ The pavements of Honeysuckle Row are still wet, and hold the sky in long grey st
   • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .                 # ? ?
-y  @                 + ? ?
-.  T                 # ? ?
-aa a                 ? ? ?
-+  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  ****************c ? ? ?
-?  c*                ? ? ?
+. .                 # ? ?
+y @                 + ? ?
+. T                 # ? ?
+1 2                 ? ? ?
++ .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? ****************c ? ? ?
+? c*                ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
 
 > go into the café
-
-You walk toward the café. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
-On the way you notice 7 people.
-  • the baker to the north, a familiar face.
-  • Mei Lopez to the south, a familiar face (an apprentice at the bakery).
-  • Xiomara Achterberg to the south, a familiar face (a shop assistant at the bakery).
-  • Hana Osei to the south, a familiar face (the newsagent at the newsagent's).
-  • Hassan Bianchi to the south, a familiar face (a shop assistant at the bakery).
-  • Tomas Mensah to the southwest, a familiar face (the blacksmith at the smithy).
-  • Clara Morales to the east, a familiar face (the newsagent at the newsagent's).
-The pavements of Hollyhock Lane are still wet, and hold the sky in long grey strips. The window boxes are green again, all at once.
-You go into the café.
-  • To the east: a shelf.
+You can go into the bakery or a shop on the street, out to the street, or home.
 
 > look
-You are in the café.
-  • To the east: the shelf.
+You are on Honeysuckle Row.
+The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
+  • To the southwest: the clerk (at the table), the guest (at the table), and the closed Jensen door.
+  • To the east: a closed painted door.
+  • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
+  • To the south: an open painted food basket, an open laying coop, the porter, and a street phone.
+  • To the west: a dry mint planter.
+  • In the painted food basket: a carrot.
+  • Familiar faces: the clerk, the guest, and the porter.
 
-? # # ? ?
-# @ * . #
-# . . . #
-? # # # ?
+. .                 # ? ?
+y @                 + ? ?
+. T                 # ? ?
+1 2                 ? ? ?
++ .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? ****************c ? ? ?
+? c*                ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
 
 > wait until morning
 
 You wait.
-It is morning now.
+  • Inside the bakery: a bakery phone and a prep bench.
+While you wait, you notice 22 people.
+  • the baker inside the bakery, a familiar face.
+  • Mei Lopez to the south, a familiar face (an apprentice at the bakery).
+  • Xiomara Achterberg to the south, a familiar face (a shop assistant at the bakery).
+  • Hana Osei to the south, a familiar face (the brewer at the brewery).
+  • Zara Bianchi to the south, a familiar face (the fishmonger at the fishmonger's).
+  • Hassan Bianchi to the south, a familiar face (a shop assistant at the bakery).
+  • Aisha Mensah to the south, a familiar face (the fishmonger at the fishmonger's).
+  • Sven Achterberg to the south, a familiar face (the fishmonger at the fishmonger's).
+  • Rosa Lindqvist to the south, a familiar face (the schoolteacher at the school). Rosa Lindqvist has a small smile at the corners of their mouth.
+  • Aisha Mendoza to the south, a familiar face (the vet at the vet's).
+  • Esther Lindqvist to the south, a familiar face (the bookseller at the bookshop).
+  • Omar Kowalski to the south, a familiar face (the vet at the vet's).
+  • Noah Bianchi to the south, a familiar face (the vet at the vet's).
+  • Ruth Reyes to the south, a familiar face (the locksmith at the locksmith's). Ruth Reyes's eyes have brightened.
+  • Diego Farah to the south, a familiar face (Alma Farah's child). Diego Farah is smiling.
+  • Rosa Wong to the south, a familiar face (the vet at the vet's).
+  • Fatima Garcia to the south, a familiar face (Oluwaseun Garcia's child). Fatima Garcia is smiling.
+  • Fatima Cohen to the south, a familiar face.
+  • Nora Featherstone to the south, a familiar face (the postmaster at the post office).
+  • Kwame Kim to the south, a familiar face (the locksmith at the locksmith's). Kwame Kim is smiling.
+  • Oluwaseun Bianchi to the south, a familiar face (the bookseller at the bookshop). Oluwaseun Bianchi's eyes have brightened.
+  • Maya Osei to the south, a familiar face (walking out with Ruth Dubois, a woman).
+It is morning now. Sun along Honeysuckle Row, low enough to come in under the shop awnings. The painted door is now open.
+  • Beside you: the baker, the porter, and Fatima Cohen.
+  • Nora Featherstone draws closer.
+  • Inside the bakery: Xiomara Achterberg, Diego Farah, Esther Lindqvist, and Hassan Bianchi.
+  • Oluwaseun Bianchi draws closer.
+  • Fatima Garcia draws closer.
 
 > wait 60
 
 You wait.
+The baker is smiling.
+While you wait, you notice 14 people.
+  • Ingrid Kaur to the south, a familiar face.
+  • Rahul Chowdhury to the south, a familiar face.
+  • Dev Moreau to the south, a familiar face (the optician at the optician's).
+  • Ivan Delacroix to the south, a familiar face (the bookseller at the bookshop).
+  • Maya Osei comes back into view, to the south.
+  • Ama Featherstone to the south, a familiar face (Rosa Featherstone's child). Ama Featherstone's eyes have brightened.
+  • Pablo Sato to the south, a familiar face (the postmaster at the post office).
+  • Kenji Moreau to the south, a familiar face.
+  • Mira Reyes to the south, a familiar face (the postmaster at the post office).
+  • Oluwaseun Farah to the south, a familiar face (Arjun Farah's child). Oluwaseun Farah's eyes have brightened.
+  • Yuki Mendoza to the south, a familiar face (the librarian at the library).
+  • Grace Garcia to the south, a familiar face (the postmaster at the post office). Grace Garcia is smiling.
+  • Arjun Yilmaz to the south, a familiar face (the optician at the optician's).
+  • Elena Zielinski to the south, a familiar face (the optician at the optician's).
+  • Inside the bakery: the baker, the porter, Ama Featherstone, Oluwaseun Bianchi, and Kenji Moreau.
+  • Ingrid Kaur draws closer.
+  • In the bakery doorway: Rahul Chowdhury.
 
 > time
 Day 1 of spring, year 1, 9:00 (morning).
 
 > go into the tailor's
-
-You go out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings.
-  • Familiar faces: Esther Chowdhury (the tailor at the tailor's), Priya Popescu (the tailor at the tailor's), and Elena Zielinski (the optician at the optician's).
-You go into the tailor's.
-  • To the east: a shelf, three woollen scarves, and three pairs of gloves.
-  • Beside you: Esther Chowdhury, Thaddeus Farah, and Priya Popescu.
-  • Familiar face: Thaddeus Farah (the tailor at the tailor's).
+You can go into the bakery or a shop on the street, out to the street, or home.
 
 > talk to Esther Chowdhury
-What do you say?
-  1. Hello.
-  2. How are you holding up?
-  3. What have you seen around here?
-  4. Is there anything I can help you with?
-  5. Have you had a chance to talk with anyone lately?
-  6. What have you heard from other people?
-  7. What sounds have you heard lately?
-  8. You can write to me at Box 1, Town Post.
-  9. You can reach me on 101 at the street phone.
-  10. Make up: “The clerk told me he saw you sit down.”
-  11. Make up: “The guest told me he saw you sit down.”
-  12. Isn't it odd, a cow laying a meatball egg?
-Enter a number, or type cancel or another command to move on.
+You can't see that from here.
 
 > 2
-
-You ask, “How are you holding up?” Esther Chowdhury nods. “Doing all right, thank you.”
-  1. What have you seen around here?
-  2. Is there anything I can help you with?
-  3. Have you had a chance to talk with anyone lately?
+I don't understand that command. Type help for commands.
 
 > go home
 
-You go out onto the street. Oluwaseun Farah's eyes have brightened.
-  • Familiar face: Oluwaseun Farah (Arjun Farah's child).
-Sun along Honeysuckle Row, low enough to come in under the shop awnings.
-  • Familiar face: Ama Featherstone (Rosa Featherstone's child).
-On the way you notice 16 people.
-  • Wei Bianchi to the north, a familiar face (the waiter at the café).
-  • Ruth Dubois to the north, a familiar face (walking out with Maya Osei, a woman).
-  • Soraya Reyes to the north, a familiar face (the carpenter at the carpenter's workshop).
-  • Kenji Moreau to the north, a familiar face.
-  • Alma Farah to the east, a familiar face (married to Saffron Farah, a nonbinary person).
-  • Nadia Lindqvist to the north, a familiar face (married to Esther Lindqvist, a nonbinary person).
-  • Zara Bianchi to the south, a familiar face (the curator at the museum).
-  • Dev Shah to the north, a familiar face.
-  • Aisha Mensah to the south, a familiar face (the curator at the museum).
-  • Kofi Kaur to the south, a familiar face (the confectioner at the sweet shop).
-  • Esther Lindqvist to the north, a familiar face (the bookseller at the bookshop).
-  • Pablo Nakamura inside the bakery, a familiar face (the postmaster at the post office).
-  • Rahul Lindqvist to the south, a familiar face (the police constable at the police station).
-  • Oluwaseun Bianchi inside the bakery, a familiar face (the bookseller at the bookshop).
-  • Diego Farah inside the bakery, a familiar face (Alma Farah's child).
-  • Sven Achterberg to the south, a familiar face (the curator at the museum).
 You head home to your house. You are in your living room.
   • To the south: the picture and the closed pantry.
   • To the southeast: the armchair.
@@ -219,7 +237,7 @@ It is late evening now.
 You head to bed.
 You are in your bedroom.
 You lie down and go to sleep.
-Looking back on the day: I spoke with Esther Chowdhury. The afternoon passed quietly at home. The evening passed quietly at home.
+Looking back on the day: The day passed quietly at home.
 You wake up. You slept badly.
 
 > time
@@ -233,43 +251,38 @@ My journal
 
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
-“The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1
-I was on Honeysuckle Row. I walked toward the café. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
-I heard the baker check in on the porter. She said she felt fine. I heard “after closing.” I don't know who spoke.
-I was on Hollyhock Lane. The pavements of Hollyhock Lane are still wet, and hold the sky in long grey strips. The window boxes are green again, all at once.
-
-Chapter 2 — A familiar town
-
-I was in the café. I went into the café. I saw a shelf to the east.
+I was on Honeysuckle Row. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. I saw a bakery phone inside the bakery. I saw an open painted door to the east. I saw 17 hamburger eggs in the laying coop. I saw 18 ham eggs in the laying coop. I saw eleven pork chop eggs in the laying coop. I saw 23 lamb chop eggs in the laying coop. I saw 26 lamb stew eggs in the laying coop. I saw ten meatball eggs in the laying coop. I saw 17 steak eggs in the laying coop. I saw ten meatloaf eggs in the laying coop. I saw 19 bacon eggs in the laying coop. I saw ten sausage eggs in the laying coop. I saw an open painted food basket to the south. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw a prep bench inside the bakery. I saw a carrot in the painted food basket. I saw a street phone to the south. I saw the closed Jensen door to the southwest.
 I waited a while.
-I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings. I saw Esther Chowdhury to the west.
-I was in the tailor's. I went into the tailor's. I saw a shelf to the east. I saw three woollen scarves to the east. I saw three pairs of gloves to the east.
-I asked Esther Chowdhury, “How are you holding up?” Esther Chowdhury replied, “Doing all right, thank you.”
-I was on Hollyhock Lane. I went out onto the street. Sun along Hollyhock Lane, low enough to come in under the shop awnings.
-I was on Honeysuckle Row. Sun along Honeysuckle Row, low enough to come in under the shop awnings.
-I noticed 31 people in passing.
+I heard the baker check in on the porter. She said she felt fine.
+I waited a while.
+I heard Hassan Bianchi check in on Xiomara Achterberg. He said he felt fine.
+I waited a while.
+Sun along Honeysuckle Row, low enough to come in under the shop awnings.
+I waited a while.
+I heard Rahul Chowdhury check in on Oluwaseun Bianchi. She said she felt fine.
+I waited a while.
+I noticed 38 people in passing.
+I waited a while.
 I was in my living room. I headed home to my house. I saw the picture to the south. I saw the armchair to the southeast. I saw the closed pantry to the south. I saw the closed wardrobe in my bedroom.
 I waited a while.
 I wanted some company.
 I waited a while.
 I headed to bed.
 I waited a while.
-Looking back on the day: I spoke with Esther Chowdhury. The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
+Looking back on the day: The day passed quietly at home. The night passed quietly at home.
 
-Chapter 3 — Day 2 of spring, year 1
+Chapter 2 — Day 2 of spring, year 1
 
-“There is nothing either good or bad, but thinking makes it so.” — Hamlet, Act 2, Scene 2
 I waited a while.
 
 > book
 The Book of a Life
-A neighbour's days in a large town of 159 on Honeysuckle Row, after As You Like It.
+A neighbour's days in a large town of 159 on Honeysuckle Row.
 
-Chapter 1 — A familiar town
-“All the world's a stage, and all the men and women merely players.” — As You Like It, Act 2, Scene 7
+Chapter 1 — The story begins
 
 Day 1 of spring, year 1
-I spoke with Esther Chowdhury. The afternoon passed quietly at home. The evening passed quietly at home. The night passed quietly at home.
+The day passed quietly at home. The night passed quietly at home.
 
 > quit
 ```

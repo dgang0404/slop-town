@@ -4,21 +4,22 @@ package simulation
 import (
 	"fmt"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
 func goHome(t *testing.T, c *Coordinator, action ActionKind) Result {
 	t.Helper()
-	homeRequests++
-	return c.Submit("town/player", spatialProposal(c, fmt.Sprint(action, homeRequests), action, ActionArgs{}))
+	return c.Submit("town/player", spatialProposal(c, fmt.Sprint(action, homeRequests.Add(1)), action, ActionArgs{}))
 }
 
-var homeRequests int
+var homeRequests atomic.Int64 // Tests run side by side (docs/plans/test-speed.md).
 
 // On medium the player has an apartment of their own. They go home from the
 // street and out again. Inside, they see their own room and nothing outside,
 // and nobody outside sees them.
 func TestThePlayerGoesHomeToTheirApartment(t *testing.T) {
+	t.Parallel()
 	const player, porter = "town/player", "town/porter"
 	c := townOn(t, Medium, true)
 	b := c.town
@@ -66,6 +67,7 @@ func TestThePlayerGoesHomeToTheirApartment(t *testing.T) {
 // Only a home's owner can go there. From inside the bakery the owner walks
 // home through the door.
 func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
+	t.Parallel()
 	c := townOn(t, Medium, false)
 	b := c.town
 	view, _ := b.Observe(Scope{"town", "main"}, "town/porter")
@@ -87,6 +89,7 @@ func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 // the levels above it the basement. A home on the wrong level or in the wrong
 // place is rejected.
 func TestEachLevelHasItsOwnHome(t *testing.T) {
+	t.Parallel()
 	for level, kind := range map[string]string{Easy: houseHome, Medium: apartmentHome, Hard: vanHome, SuperHard: basementHome, SuperDuperDuperDuperHard: basementHome} {
 		b := townOn(t, level, true).town
 		if b.Home == nil || b.Home.Kind != kind || b.Home.FloorID != "town/"+kind {
@@ -113,6 +116,7 @@ func TestEachLevelHasItsOwnHome(t *testing.T) {
 // On hard the player lives in a van: two squares with a storage box at the
 // back, as private as the apartment.
 func TestThePlayerLivesInAVanOnHard(t *testing.T) {
+	t.Parallel()
 	const player, porter = "town/player", "town/porter"
 	c := townOn(t, Hard, true)
 	start := c.town.Entities[player].Placement.Cell
@@ -138,6 +142,7 @@ func TestThePlayerLivesInAVanOnHard(t *testing.T) {
 // from inside the bakery, so the door has to be open first, and it is dim.
 // Going out comes up the stairs just inside the door.
 func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
+	t.Parallel()
 	const player, baker = "town/player", "town/baker"
 	c := townOn(t, SuperHard, true)
 	if h := c.town.Home; h.Host != baker {
@@ -188,6 +193,7 @@ func TestThePlayerStaysInTheBakersBasement(t *testing.T) {
 // things seen through the gap are named by their room, and the wall hides one
 // room from the other.
 func TestThePlayerHasAHouseOnEasy(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townOn(t, Easy, true)
 	start := c.town.Entities[player].Placement.Cell
@@ -220,6 +226,7 @@ func TestThePlayerHasAHouseOnEasy(t *testing.T) {
 // Each home has a bed. Its owner sleeps beside it for eight hours as one long
 // action, recovering as from a rest, and wakes when the time is up.
 func TestSleepingInYourOwnBed(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	for level, name := range map[string]string{Easy: "bed", Medium: "bed", Hard: "mattress", SuperHard: "cot"} {
 		b := townOn(t, level, true).town
@@ -269,6 +276,7 @@ func TestSleepingInYourOwnBed(t *testing.T) {
 // The host knows the player, and the player knows them. The baker's basement
 // is under the bakery; the porter's is reached from the street.
 func TestTheBasementHasAHostAndAReason(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	hosts := map[string]int64{}
 	for seed := int64(1); seed <= 12 && len(hosts) < 2; seed++ {

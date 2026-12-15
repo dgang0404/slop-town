@@ -131,10 +131,10 @@ Each step keeps the small towns working for tests, and is played in a large town
 
 ## Questions for the owner
 
-- **Where it goes in the order.** The plan order is law and combat, then the old-save clean-up, then food and sleep. Should this come with food and sleep, or before the law work?
-- **The coop on the main street.** Should it go, become the stand at the end of the chain, or stay as a free source alongside the chain?
+- **Where it goes in the order.** Answered by building it: chains, money, bread and letters are done (13 and 14 December 2026).
+- **The coop on the main street.** Answered (14 December 2026): it stays, a make-believe source of food eggs. In a vegan-only town it lays plant-food eggs ([mods](mods.md)).
 - **How hard a break bites.** Should a break leave some people hungry for a day, or only make them grumble, with food still found somewhere? This could follow the difficulty, as homes do.
-- **Money.** Shops handing things out raises the question of paying. Is food free in the base game, or does it wait for the economy? (13 December 2026: the owner chose to keep poker stakes abstract for now, then decided the game needs money: see [money](money.md). Until it is built, chains hand goods over without payment.)
+- **Money.** Answered: the game has money ([money](money.md)).
 - **Animals.** The coop's animals are part of its description now. Should keepers tend animals of their own, or does that come later?
 
 ## Results
@@ -219,3 +219,36 @@ Next, by the owner's order: money ([money](money.md)), then chains as data, brea
 Part of townsfolk doing as much as the player ([end goal](end-goal.md)). A townsperson off work who is in a shop, or passes within three squares of its door, while its keeper's request for a held-up delivery is open hears of it. Once a day the seed decides whether they offer, by how warm they are (1 in 20 for the most prickly, up to 1 in 2 for the warmest). One who offers walks to where the delivery waits at the supplier, over the streets if need be, picks it up, carries it like any carrier, and hands it to the keeper first. It counts as the keeper's errand done, with their thanks and warmth, and toward the link growing steadier. `chain_helpers.go`.
 
 `TestTownsfolkLendAHand` (seed 42, large town, the player at home): on day 6 a townsperson fetched the basket of bread for the keeper who asked, and the save restored. Passed. Found on the way: only a shop's own staff are inside it at midday, so hearing by the door matters; a helper waiting on a side street couldn't "go into" the main street, so they now walk there; and a helper gave the goods to the nearest worker rather than the keeper, so the keeper comes first.
+
+### Step 5, first part: chains as data (14 December 2026)
+
+The links between kinds of business are now a pack list, `supply_links`, like the currencies ([content packs](../content-packs.md)). Each link has an ID, the customer, the supplier (or `workplace`, the town's own bakery or its like) and the goods. A pack adds to the base game's links (48, then 53 with the bread chain below), changes them or replaces them. The finished list goes in the save with the town's other lists, so a game replays the same even if the pack changes. A town given its content from outside brings its own. The base list is the same as before, in the same order, so the seed picks the same suppliers.
+
+`TestSupplyLinksAsData` (seed 42, large town): the base list passes the pack checks. A pack that replaces the list with one link, the first chain turned round, gives the town that chain and no other, and the save restores. A link with no goods, a business supplying itself, braces in the goods, or goods named for the workplace is turned away. Passed.
+
+Checks: the full suite passed (simulation 3529s), every printout replayed the same, and the smoke hash was unchanged.
+
+### Step 5, second part: the bread chain (14 December 2026)
+
+The town's own workplace, the bakery or its like, is now supplied like any business. Five new links in the data, as the seed picks among those in town: a sack of flour from the chandler's, a tray of eggs from the greengrocer's, a jar of barm (the brewer's yeast) from the brewery, a box of baking tins from the smithy, or a crate of mixing bowls from the pottery. Only in a large town, where the workplace has hands.
+- **Taken in by the hands.** The carrier goes into the workplace and hands the delivery to one of its hands. The hand by the door keeps track of it and asks for help when it's late, by the same rules as any keeper. The player, working there or not, doesn't take it in.
+- **Knock-on.** If the workplace's delivery doesn't come, the next day it has nothing to send on. Every place it supplies with bread goes without, and its hands, asked what's up, say "We ran short today."
+- Saved: the last day the workplace went without, and nothing else.
+
+### Step 5, third part: the letters chain (14 December 2026)
+
+In a large town with a post office, a letter goes in three links: posted, taken on the round, and in its box (`post_round.go`). Elsewhere it still takes three hours.
+- **Two rounds a day.** The morning round goes a seeded half hour to two hours after the post office opens. The afternoon round goes a seeded hour and a half to three hours before it closes. A letter goes with the first round at least half an hour after it was posted.
+- **Who takes it.** The seed picks someone from the post office who is at work and on shift at the round's time. Each round has its own chance of a bad day, a seeded 5 to 15 in a hundred.
+- **A round that doesn't go.** Its letters wait for the next one. Asked what's up, the post office's people say "The morning post didn't go out today. The letters will go with the next."
+- Everything is worked out from the seed, so nothing new is saved, and a saved letter checks the same later.
+
+Not yet: the round walked in the street, with the post bag carried, and helping with a missed round.
+
+`TestBreadChain` and `TestPostRound` pass. Checks for the bread and letters chains together: the full suite passed (simulation 3770s), and the smoke hash was unchanged. The base-game printout changed, as it should: a blacksmith from the smithy carries a box of baking tins to the workplace on both days. Read through and recorded again; every other printout replayed the same.
+
+## The owner's answers (14 December 2026)
+
+- **When a food chain breaks,** the base game has the council's food rations: nobody goes hungry, but rations aren't tasty, and mood goes down. In mods and other packs, people can go hungry.
+- **Animals:** not the shopkeepers' job. Every townsperson and player can have pets and a small garden, as hobbies ([hobbies and play](hobbies-and-play.md)).
+- **The three-hands rule everywhere:** shopkeepers get their stock through the same three-part chain as the eggs. It needs to be used all over the place, for every kind of goods.

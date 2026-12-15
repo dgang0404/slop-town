@@ -18,6 +18,7 @@ func tableTown(t *testing.T, level string) *Coordinator {
 // The player's emotional endurance comes from the difficulty; residents' from
 // the seed, from 3 to 8. Towns of other kinds have none.
 func TestEmotionalEnduranceStartsByLevel(t *testing.T) {
+	t.Parallel()
 	for level, want := range map[string]int{Easy: 8, Medium: 6, Hard: 5, SuperHard: 4, SuperDuperHard: 3, SuperDuperDuperDuperHard: 3} {
 		b := tableTown(t, level).town
 		if got := b.Entities["town/player"].EmotionalEndurance; got != want {
@@ -38,6 +39,7 @@ func TestEmotionalEnduranceStartsByLevel(t *testing.T) {
 // point more. At the level, the character is worn out: they warm to nobody,
 // are a step less ready to speak, and the player is told.
 func TestPeopleWearYouOut(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := tableTown(t, Medium)
 	b := c.town
@@ -91,6 +93,7 @@ func TestPeopleWearYouOut(t *testing.T) {
 // outgoing people recover twice as fast in company. Recovering fully from
 // being worn out raises the level by one. A night's sleep clears it.
 func TestRecoveringFromPeople(t *testing.T) {
+	t.Parallel()
 	step := socialStepMinutes
 	for _, tc := range []struct {
 		name     string
@@ -133,6 +136,7 @@ func TestRecoveringFromPeople(t *testing.T) {
 // In play, an introvert sitting with company stays strained, while one on
 // their own recovers.
 func TestIntrovertsRecoverAlone(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := tableTown(t, Medium)
 	b := c.town
@@ -161,6 +165,7 @@ func TestIntrovertsRecoverAlone(t *testing.T) {
 
 // Saved strain must fit within the level, with a timer while there is any.
 func TestSavedEmotionalEnduranceIsChecked(t *testing.T) {
+	t.Parallel()
 	for name, damage := range map[string]func(*SpatialEntity){
 		"over the level":     func(e *SpatialEntity) { e.SocialWear, e.SocialWearFade = e.EmotionalEndurance+1, 5 },
 		"no timer":           func(e *SpatialEntity) { e.SocialWear = 1 },

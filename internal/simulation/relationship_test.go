@@ -9,6 +9,7 @@ import (
 )
 
 func TestShopfrontIntroduction(t *testing.T) {
+	t.Parallel()
 	const player, baker, porter = "town/player", "town/baker", "town/porter"
 	for _, leave := range []bool{false, true} {
 		c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -42,6 +43,7 @@ func TestShopfrontIntroduction(t *testing.T) {
 }
 
 func TestDirectedIntroduction(t *testing.T) {
+	t.Parallel()
 	const player, baker, porter = "town/player", "town/baker", "town/porter"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -91,6 +93,7 @@ func TestDirectedIntroduction(t *testing.T) {
 }
 
 func TestRestoreInvalidIntroduction(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

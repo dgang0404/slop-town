@@ -1,6 +1,6 @@
 # Materials
 
-Owner request, 14 December 2026: different materials that do different things, **in the base game**. Not designed in detail or built.
+Owner request, 14 December 2026: different materials that do different things, **in the base game**. Worked out in detail in "The design in detail" below. Not built. This is also the shared base that mods work together through ([mods](mods.md), "Mods work together"): damage and condition, crafting recipes and skills, all as data.
 
 ## What there is now
 
@@ -21,3 +21,82 @@ Each thing in town is made of something: a seeded pick from what fits it in the 
 
 1. **Crafting and mending are both in the base game.** Anyone can make things from materials as well as mend them: a stool from wood at the carpenter's bench, a scarf from wool, a pot from clay. A hidden skill for each craft grows with practice, as the hobbies do; the stats that fit help (coordination, strength, intellect for the plans); a beginner's work is rough and a skilled one's fine, and that shows in its words, its worth and its charm. Materials come from the shops and the supply chains (and farming, later). Things made can be kept, given or sold. Townsfolk craft by their nature and the seed, and the trades make things for a living.
 2. **Materials come before clothes and furniture**, since both are made of them.
+
+## The design in detail (14 December 2026)
+
+### What the code has now
+
+- Things have a hidden `Weight` from 1 to 10 (`strength.go`). It limits carrying, but it's set by hand per thing.
+- Wares (`shop_ware`) and room fixtures (`room_fixture`) are names and word patterns. Nothing records what a thing is made of, whether it's whole, or how it was made.
+- Kneading and the hobbies have hidden skills that grow with practice. Nothing else is made by anyone.
+
+### Materials as data
+
+| Table | Columns | What it holds |
+| --- | --- | --- |
+| `material` | id, name, family, density, hardness, brittle, warmth, worth, sound, rots, rusts, burns, wets | One row per material. `family` is wood, metal, stone, glass and china, cloth, leather, paper, clay, plant, or a pack's own. The numbers are small seeded-range bases (1 to 5), not exact physics. |
+| `material_word` | material, kind, word | Its words: adjectives ("oaken", "brass"), what age and wear look like ("worn bright", "scrubbed pale", "chipped"), and how it sounds when it falls ("clatters", "knocks", "rings", "makes no sound"). These feed [richer words](richer-words.md). |
+| `thing_kind` | id, name, size, made_of, craft | A kind of thing: a cup, a stool, a scarf, a door. `size` is 1 to 5. `made_of` lists the materials it can be, each with a weight for the seed's pick. `craft` names the trade that makes and mends it. |
+| `material_setting` | material, setting | Where a material exists: no plastic in the twenties, salvaged alloy after the floods, printed resin in the colony. |
+| `recipe` | id, makes, craft, skill_least, minutes, inputs | Crafting: what a thing needs (materials and amounts, or other things), at which bench, how long, and the skill below which it comes out rough. |
+
+A pack adds rows to all of these: a new material, a new kind of thing, a new recipe. This is how mods meet: a harsh-weather pack makes `warmth` matter, a house-fire pack makes `burns` matter, and neither knows the other exists.
+
+### In the simulation
+
+- **Every thing knows what it's made of:**
+  - `SpatialEntity` gains `Material`, `Condition` (whole, worn, damaged, broken) and `Make` (rough, plain, fine, by the skill it was made with);
+  - at a new game every ware and fixture gets a seeded material from its kind's list, fitting the setting.
+- **Weight follows** from size and density. The hand-set weights become the fallback for anything with no kind, until all are moved over.
+- **Damage and condition** (`condition.go`, new): one shared rule, the base mods use.
+  - A thing takes **harm** of a kind: a knock, a drop, wet, fire, wear from use, time.
+  - Its material says how it takes each kind: brittle things break when dropped, hard things shrug off knocks, cloth wears, paper spoils when wet, iron left out rusts, wood rots slowly in the wet.
+  - Condition moves step by step, seeded per thing, so not every dropped cup breaks.
+  - Base game harms: dropping, use, rain on things left out ([weather](town-calendar.md)), and time.
+  - Packs add their own kinds of harm (fire, frost, a brawl) by data, through the same rule.
+- **Sound** (with [sound](sound.md) and the words): a dropped thing is heard by its material, within earshot by the rules we have, and a heavy oak door keeps voices in better than a thin one, so overhearing follows the door's material.
+- **Warmth and comfort:** clothes and furniture carry warmth. The base game only has it in the words ("a wool scarf against the wind"); the harsh weather pack makes it matter.
+- **Worth:** prices in shops start from the material's worth and the make, in seeded ranges ([money](money.md)). Silver and silk cost more, tin and pine less.
+- **Charm:** fine things worn or kept at home add to how people see someone ([clothes and furniture](clothes-and-furniture.md)).
+
+### Mending
+
+- A damaged or broken thing can be taken to the trade that fits (its kind's `craft`): the carpenter, smithy, tailor, cobbler, potter or watchmaker.
+- Mending is a job for them: it takes time, costs money, and the thing comes back whole.
+- How well, and how fast, follows their hidden skill.
+- Anyone can try to mend something themselves at the right bench, by the same rules as crafting. A failure can make it worse.
+
+### Crafting
+
+- **At a bench that fits,** with the inputs in hand: `make a stool` at the carpenter's bench, `make a scarf` with wool and needles, `make a pot` at the wheel.
+- **It takes the recipe's minutes,** as a long action that can be interrupted, like kneading.
+- **The outcome:** the hidden skill for that craft and the stats that fit (coordination for the hand, strength for the heavy, intellect for the plan) give rough, plain or fine. Fine work is worth more, has nicer words, and is noticed.
+- **Practice** grows the craft skill, as the hobbies' skills do.
+- **Inputs** come from shops and supply chains: timber from the builder's yard, wool from the haberdasher, clay from the pottery. Later they also come from farming.
+- **Things made can be kept, given or sold.** A gift you made yourself warms more, by the receiver's nature.
+- **Townsfolk craft too:**
+  - the trades make their wares this way, so the carpenter's shelf is stocked by the carpenter;
+  - hobbyists make things at home, by nature and the seed.
+- **Let my character play** works here too: making something by roll, with no steps to choose ([pastimes](pastimes.md)).
+
+### Skills as data
+
+- A `skill` table lists every skill (kneading, each craft, each game, fighting) with the stats that help it. Practice and the hidden level use one rule (`skills.go`, gathering what the hobbies, cards and kneading each do now).
+- A pack adds a skill as a row, so a fishing pack's skill grows exactly like carpentry.
+
+### Steps
+
+1. **Materials and kinds of thing as data:** every ware and fixture gets a seeded material that fits the setting, the words use it, and weight follows from it.
+   - Test: across several settings, no material appears where its setting has none, and weights agree with size and density.
+   - Printouts change only in words.
+2. **Condition and harm:** dropping, use, rain and time, with seeded outcomes, heard by material.
+   - Test: china drops break sometimes, wool never does; things left in the rain spoil by material; the same seed gives the same outcome.
+3. **Mending at the trades,** as paid work.
+   - Test: a broken cup taken to the potter comes back whole, takes time, costs money, and the potter's skill shows.
+4. **Skills as data:** one skill rule, with the existing skills moved onto it without changing what they do.
+   - Test: the existing practice tests still pass, and a skill added by a test pack grows.
+5. **Crafting:** recipes, benches and rough-to-fine. Start with one craft from each family: a stool, a scarf, a pot.
+   - Test: a skilled maker makes fine things more often, inputs are used up, and a townsperson of the trade stocks their shop.
+6. **Packs meet here:** a small test pack adds a material and a kind of harm, and its things take that harm with no code of its own.
+
+**After this:** [clothes and furniture](clothes-and-furniture.md) are made of these materials, and the shared systems are ready for the packs (house fire, harsh weather, building).

@@ -167,6 +167,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.sized() {
 		offer(ActionSearch, ActionArgs{}) // look_around.go
 	}
+	if len(b.Bugs) > 0 && b.bugPlace(actorID, view) != "" {
+		offer(ActionBugs, ActionArgs{}) // bugs.go
+	}
 	if b.ContentVersion >= bakingContentVersion && (!b.sized() || view.hasTarget(url.PathEscape(b.WorldID)+"/prep-bench")) && b.atPrepBench(actorID) {
 		offer(ActionKnead, ActionArgs{})
 	}

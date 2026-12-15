@@ -10,6 +10,7 @@ import (
 // the seed, from 1 to 10; the player starts in the middle of each. Towns of
 // other kinds have none.
 func TestEveryoneHasAPersonality(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	b := c.town
 	differ := false
@@ -69,6 +70,7 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 // focused, half as long for the calm, and as before in between and
 // before this version. Being pleased is unaffected.
 func TestNervesSetHowLongFeelingsLast(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	for nerves, want := range map[int]int{1: 3 * 60, 3: 3 * 60, 5: 6 * 60, 6: 6 * 60, 7: 9 * 60, 10: 9 * 60} {
 		e := SpatialEntity{Kind: Actor, Nerves: nerves}
@@ -89,6 +91,7 @@ func TestNervesSetHowLongFeelingsLast(t *testing.T) {
 // A focused person stays irritated longer after being talked over than a
 // calm one, by the same rule in play.
 func TestAFocusedPersonStaysIrritatedLonger(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	b := c.town
 	set := func(id string, nerves int) {
@@ -115,6 +118,7 @@ func TestAFocusedPersonStaysIrritatedLonger(t *testing.T) {
 
 // Saved traits must all be set together, from 1 to 10, and only on people.
 func TestSavedTraitsAreChecked(t *testing.T) {
+	t.Parallel()
 	for name, damage := range map[string]func(*SpatialEntity){
 		"out of range": func(e *SpatialEntity) { e.Warm = 11 },
 		"missing one":  func(e *SpatialEntity) { e.Curious = 0 },
@@ -139,6 +143,7 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 // The workers' outgoing level comes from the seed, and a save that changes
 // it is rejected, as for the table's guests.
 func TestWorkersOutgoingLevelIsChecked(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	b := c.town
 	for _, post := range b.staffPosts() {

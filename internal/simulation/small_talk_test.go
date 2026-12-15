@@ -10,6 +10,7 @@ import (
 // or meet a stranger, and the same two don't chat again for hours. Coworkers
 // and near neighbours know each other without an introduction.
 func TestTownsfolkMakeSmallTalk(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownTown, 0, nil)
 	b := c.town
 	var neighbours, coworkers bool
@@ -75,6 +76,7 @@ func TestTownsfolkMakeSmallTalk(t *testing.T) {
 
 // At home, people chat with those they live with, and never with a guest.
 func TestFamiliesTalkAtHome(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownTown, 0, nil)
 	b := c.town
 	var home *Home

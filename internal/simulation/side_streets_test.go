@@ -11,6 +11,7 @@ import (
 // named, numbered and lived on; people walk between them, and nobody sees
 // from one street into another. A town that fits on one street keeps it.
 func TestSideStreets(t *testing.T) {
+	t.Parallel()
 	if v := townOf(t, 42, TownVillage, 0, nil).town; len(v.SideStreets) != 0 {
 		t.Fatal("a village got side streets")
 	}
@@ -84,6 +85,7 @@ func TestSideStreets(t *testing.T) {
 // city 250 to 420, each with side streets, shops staffed and an opening
 // that names only a few of them.
 func TestTheBigSizes(t *testing.T) {
+	t.Parallel()
 	for _, size := range []string{TownLarge, TownCity} {
 		if got, _, err := ParseTown(size); got != size || err != nil {
 			t.Fatal(size, got, err)

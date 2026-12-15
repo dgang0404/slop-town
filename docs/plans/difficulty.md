@@ -294,3 +294,9 @@ Results:
 - **Existing tests.** The super hard basement test now expects the type-in-full line between the timer and the story in `difficulty`.
 
 The `go test ./...` suite and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
+
+## The owner's answers (14 December 2026)
+
+Question 3, the timer and free commands: there's no journal hack, and looks can't be stacked.
+- **On hard and above:** one free action per turn that costs no time, such as `look`, `journal` or `help`. It doesn't restart the countdown.
+- **On easy and medium:** unlimited free actions.

@@ -40,9 +40,12 @@ func townCatalog(setup TownSetup) TownSetup {
 	}
 	if setup.StreetBusinesses == nil {
 		setup.StreetBusinesses = lexicon.StreetBusinesses
+		setup.Settings = lexicon.Settings
+		setup.PlaceRoles = lexicon.PlaceRoles
 	}
 	if setup.Wares == nil {
 		setup.Wares = lexicon.Wares
+		setup.Bugs = lexicon.Bugs
 	}
 	return setup
 }
@@ -55,4 +58,16 @@ func withoutSizedTownExtras(e SpatialEntity) SpatialEntity {
 	e.OutgoingStart = 0
 	e.IdentityName, e.PlayerRole, e.PlayerRoleID = "", "", ""
 	return e
+}
+
+// fullTown is a test's town: a full town from the seed, a village unless the
+// setup asks for another size, with the word catalog. Tests build their
+// scenes in it with people given from outside (given.go), not in the old
+// practice bakery (docs/plans/full-town-cleanup.md).
+func fullTown(setup TownSetup) TownSetup {
+	setup.SecondTable, setup.MinuteClock = true, true
+	if setup.Town == "" {
+		setup.Town = TownVillage
+	}
+	return townCatalog(setup)
 }

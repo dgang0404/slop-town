@@ -11,6 +11,7 @@ import (
 // keeping its contents to itself, several things sharing a square, and a
 // door's state as it changes.
 func TestSquaresHoldWhatIsSeen(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	check := func() SquareView {

@@ -7,6 +7,7 @@ import "testing"
 // smiles, even from someone it leaves unmoved; and someone at the bottom of
 // their spirits stays in.
 func TestATownThatHangsTogether(t *testing.T) {
+	t.Parallel()
 	if b := townWith(t, 1, TownTown, 0, -1, nil).town; b.routineLeg() != livedInLeg {
 		t.Fatal("a new town's leg:", b.routineLeg())
 	}

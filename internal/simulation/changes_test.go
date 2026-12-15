@@ -37,6 +37,7 @@ func waitMinutes(t *testing.T, c *Coordinator, minutes int, label string) {
 // Each day's baking uses a measure of flour; three days empty a sack, and it
 // is gone. A strong porter then brings another.
 func TestFlourIsUsedUp(t *testing.T) {
+	t.Parallel()
 	c := changingTown(t)
 	strong := c.town.Entities[c.town.firstWorker("porter")].Strength >= flourSackWeight
 	waitMinutes(t, c, 3*minutesPerDay+12*60, "days")
@@ -60,6 +61,7 @@ func TestFlourIsUsedUp(t *testing.T) {
 
 // A picked sprig wilts a day later, in whoever's hands, and is gone.
 func TestASprigWilts(t *testing.T) {
+	t.Parallel()
 	c := changingTown(t)
 	waitMinutes(t, c, 1, "start") // A sprig is picked on some minute of play, never before it.
 	b := c.town
@@ -89,6 +91,7 @@ func TestASprigWilts(t *testing.T) {
 // Each morning a few people may want something; asking hears it, bringing it
 // pleases them, and a request nobody brings is dropped after three days.
 func TestRequestsComeAndGo(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := changingTown(t)
 	b := c.town
@@ -152,6 +155,7 @@ func TestRequestsComeAndGo(t *testing.T) {
 
 // A tampered change is rejected.
 func TestBrokenChangeIsRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
 		"gone but here":  func(b *Town) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.Gone = true }) },
 		"measured spoon": func(b *Town) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.Measures = 2 }) },

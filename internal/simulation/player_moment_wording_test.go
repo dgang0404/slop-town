@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestPlayerMomentPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["moment-sleep-begin"] == "" || b.Phrases["moment-examine-find"] == "" {
 		t.Fatal("missing player moment phrases", b.ContentVersion)

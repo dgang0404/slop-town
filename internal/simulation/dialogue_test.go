@@ -9,6 +9,7 @@ import (
 )
 
 func TestDialogueKnowledgeAndAttribution(t *testing.T) {
+	t.Parallel()
 	const player, baker, porter = "town/player", "town/baker", "town/porter"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -108,6 +109,7 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 }
 
 func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
+	t.Parallel()
 	const player, porter = "town/player", "town/porter"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -154,6 +156,7 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 }
 
 func TestDialogueAnswersFromListenersOwnView(t *testing.T) {
+	t.Parallel()
 	const player, porter, spoon = "town/player", "town/porter", "town/object-2"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

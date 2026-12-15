@@ -1,0 +1,164 @@
+# The town's calendar, and lives that move on
+
+Proposed 14 December 2026, when the owner asked what's missing that would make the town feel broken without it. Agreed the same day (answers below), and worked out in detail in "The design in detail". Not built.
+
+Two gaps:
+1. **Every day is the same day.** People have seeded days off ([days off](../../internal/simulation/days_off.go)), but the town has no weekdays, no quiet Sunday, no market day, no festivals and no birthdays. After a week of play the days blur together.
+2. **Nobody's life moves on.** Nobody has an age that changes. Children don't grow up, nobody is born, grows old or moves in. Over a season or two the town feels frozen.
+
+## The calendar
+
+- **Named days and a week.** Seven named days. Shops keep their own hours by day, from the catalog: most shut or open late on the quiet day, and the market town's stalls come out on market day. Which day is quiet follows the setting, the seed and the faith pack if it's on.
+- **The town's own days,** seeded from a list by setting and flavour:
+  - a harvest supper, a regatta in a harbour, a well-dressing day;
+  - the colony's Landing Day, the flood town's High Water Night, the garden town's seed swap;
+  - the council's open day ([council and care](council-and-care.md)).
+  
+  Each brings stalls, bunting, music, people out of doors, and things to do, such as games and contests, joined like the sports.
+- **Seasons that are felt:** the first frost, the longest day, school holidays when the children are about all day.
+- **Birthdays.** Everyone has one, player included. Friends remember, or forget, by their nature and how close they are. A card in the post, a cake from the bakery, a small gathering.
+- **Everyone knows it:** the paper prints what's coming up ([town news](town-news.md)), people talk about it beforehand, and remember it after.
+
+## Lives that move on
+
+- **Ages.** Everyone has an age, and it grows on their birthday, once a year.
+- **Children grow up:** a child becomes a young person, finishes at the school, and looks for work (applying, as in [workplaces](workplaces-and-economy.md), step 4).
+- **New people:** babies born to couples who want them, and newcomers moving in. The town is cut off ([why nobody leaves](procedural-towns.md)), so newcomers come by the one way in: a seeded reason, and a stir when they arrive.
+- **Growing old:** the old slow down, retire from work, and in time die of old age, with the funeral the town already has.
+- **The same for the player:** their birthday, and in a long game their age.
+
+## Order
+
+Suggested: the calendar right after workplaces, because shop hours by day and market days build on it. Lives that move on after the mystery's finishing, because it uses deaths, funerals and the paper.
+
+## The owner's answers (14 December 2026)
+
+1. **The order is right:** the calendar after workplaces, lives that move on after the mystery's finishing. "As long as it will be good for development. I don't want to create roadblocks for ourselves."
+2. **Season length is chosen, not fixed** (correcting an earlier answer): "let's do a range like everything else. At the beginning of a new game the player sets it." The seven-day season came from an early default in [the town clock](town-clock.md), not from the owner.
+   - **A new-game choice:** how long a season lasts, from a range, from a week of days to about three months, in steps such as a week, a fortnight, a month or a real season. If the player doesn't choose, the seed picks within the range. A server sets it the same way.
+   - **A year is four seasons,** and people age a year each game year. So a town with month-long seasons sees children grow up over months of play, and a town with real seasons ages as life does.
+   - **A day is always 24 hours** on the minute clock.
+   - **Anything that assumes seven-day seasons is moved to the chosen length:** the dates, the bugs by season, the weather words, birthdays and festivals, and the years in the town's history.
+   - **No roadblock:** it goes in as one step with its own content version, and saves from before it keep seven-day seasons until the old-save clean-up.
+
+## A town that goes on for years (owner question, 14 December 2026)
+
+"How long can the town last? Can we go years? What if a server loves the town and wants it to keep on going?"
+- **Nothing ends a town.** It has no last day: the clock just keeps going, and people keep living. A server could keep a town for as long as people play in it.
+- **What it needs to stay healthy over years, not yet tested past a few game weeks:**
+  - **The save stays small.** Every event is recorded, so the save grows. Old events need folding into checkpoints and summaries ([the save](../architecture/README.md)), keeping what people remember and the town's history, and dropping the step-by-step detail.
+  - **Memories fade.** People's notebooks keep the important and the recent and let the rest go, as people do ([inner life](inner-life.md)).
+  - **The town renews itself:** births, newcomers, the old dying, children growing up and taking jobs. Without that, a town of years would empty out or grow stale.
+  - **Speed holds.** A turn takes as long in year five as on day one.
+- **A long-run test:** a town run headless for a game year or more, checking the save's size, the turn's speed, the population and the economy at each season's end. That shows whether a town can go on for years, and what breaks first.
+
+
+## The design in detail (14 December 2026)
+
+### What the code has now
+
+- `calendar.go` turns a day number into a date with a fixed seven days a season and four seasons a year (`daysPerSeason = 7`). About a dozen files use the date: the weather, the bugs by season, the town's history and story, the journal and lies.
+- `days_off.go` gives everyone one or two free days in each seven, but the seven days have no names.
+- Shops have one opening and closing hour for every day (`street_business.opens/closes`).
+- Nobody has an age. A child is someone with parents (`family.go`), and the oldest are known only by how long they've lived in town (`setting.oldest_least/most`).
+
+### The calendar as data
+
+Everything that names or counts days comes from the catalog, so a pack can change it. The colony may have a ten-day week named for its ships.
+
+| Table | Columns | What it holds |
+| --- | --- | --- |
+| `week` | setting, position, name, quiet | The days of the week in each setting, in order. Seven in the historical and present settings, by their own names. `quiet` marks the day most places shut. A setting with no row uses the base week. |
+| `season` | setting, position, name, light_from, light_to | The four seasons, with how long the days are, for dawn and dusk. The colony's can be named for its orbit. |
+| `season_length` | id, days_least, days_most, label | The new-game choices: "a week" (7), "a fortnight" (14), "a month" (28 to 31), "a real season" (91, so a game year is 365 days, as life is), and longer still: "half a year" (182) and "a whole year" (365), for towns meant to live slowly for a long time. The seed picks inside each choice's range. A pack or a server can add lengths. |
+| `town_day` | id, setting, flavour, season, name, kind, words | The town's own days: a harvest supper, a regatta, Landing Day. `kind` says what it brings: market, fair, supper, service, contest. |
+| `shop_day` | kind, weekday_rule, opens, closes | Hours by day for each kind of place: "quiet day: shut", "market day: opens early". A place with no row keeps its everyday hours. |
+
+### In the simulation
+
+- **The date** (`calendar.go`):
+  - `Town.SeasonDays`, set once at a new game from the chosen length, or the seed's pick. A year is four seasons.
+  - `dateAt(tick)` gives the date with the weekday's name.
+  - Every place that assumed seven days asks `seasonDays()` instead: the bugs, the weather, the history, the journal's dates.
+- **The week:**
+  - `weekday(day)` is the day's position in the setting's week; day one is seeded, so not every town starts on the same day.
+  - Days off move onto named days, so someone's free days are, say, Tuesday and the quiet day.
+  - A place's only worker keeps the quiet day off once the week has one. That ends the workaround in `days_off.go`.
+- **Shop hours by day** (`business.go`):
+  - `openAt` checks the day's row in `shop_day`, then the everyday hours;
+  - the quiet day shuts most shops, but the pub, the café and the police station stay open;
+  - market day brings stalls to the market hall or the street.
+- **The town's own days** (`town_days.go`, new):
+  - at a new game, the seed picks two to five from `town_day` by setting and flavour and places each on a seeded day in its season;
+  - on the day, the setting changes for everyone the same way: stalls, bunting and music are in the words; people's outings go to it, by nature (outgoing people stay longer, introverted ones look in and leave); shops near it do more trade;
+  - there are things to join: contests like the sports, a fair's stalls ([pastimes](pastimes.md)), a supper with seats and talk;
+  - people talk about it for days before and after, by what they heard and saw.
+- **Birthdays** (`birthdays.go`, new):
+  - everyone has a seeded birthday on a day of the year, the player included;
+  - on the day, people who know it can remember it or not, by closeness and nature: a card in the post, a cake from the baker's, a gathering at home, or nothing;
+  - being forgotten by a close friend stings a little, and being remembered warms;
+  - the player sees only what reaches them: cards they get, wishes said to them, a gathering they're invited to.
+- **Seasons that are felt:**
+  - first frost, the longest and shortest days, and school holidays when the children are about all day are lines in the day's words and in what people do;
+  - the length of daylight comes from the season's row.
+
+### New game, and the player
+
+- The new-game menu ([roadmap](roadmap.md), G1) offers season length, with "let the seed choose".
+- `calendar` (the command) shows the date, the day's name, what's on today, and anything the character knows is coming: a town day, a birthday they've been told of. It shows nothing they don't know.
+
+### Years, and thinking big (owner, 14 December 2026)
+
+"Can we do years? We don't need to think so small. I think this game will scale."
+
+- **A town counts years without end.** The year number has no limit, and nothing in the calendar, the history or the save assumes a town is young.
+- **Season length runs up to a year a season,** so on the slowest setting a game year is four real years of game days. With a real season, a game year is 365 days, and ages grow as in life.
+- **Years show in the town:**
+  - people age, children grow up and have children of their own, and a town of many years has grandparents who were children in it;
+  - shops change hands when keepers retire or die, and a shop can close and another open in its place;
+  - houses change hands as families move or end;
+  - the town's history, told in the story and the paper, grows from what really happened in it: "the winter the mill flooded, in year three".
+- **Memory over years:**
+  - people remember the big things for life (a death, a wedding, the day they met) and let the small things go;
+  - the town remembers through the paper's old copies, the graveyard and its stories;
+  - a long-past event is told as history, not as news.
+- **Built to scale:**
+  - the save folds old events into summaries, so year five isn't five times the size of year one;
+  - turn time stays within budget (roadmap G2);
+  - the long-run test runs a town headless for several game years, not one, and checks population, economy, save size and speed at each year's end.
+
+### Steps
+
+1. **Season length as a new-game choice**, and every seven-day assumption moved onto it.
+   - Test: towns of each length keep dates, bugs, weather and history consistent over a year.
+   - Saves from before it keep seven, until the old-save clean-up.
+2. **The week:** named days, days off on named days, shop hours by day, the quiet day.
+   - Test: across eight seeds, most shops are shut on the quiet day; someone's days off fall on the same named days each week; a place's only worker gets the quiet day.
+3. **The town's own days**, with one kind built fully first: the market day.
+   - Then a supper and a contest.
+   - Test: the day happens on its date, people go by nature, and it's talked about before and after.
+4. **Birthdays.**
+   - Test: everyone has one, close friends remember more often than acquaintances, and the player is told only of their own and of birthdays they've learned.
+
+Each step is played live in a large town and the base-game printout is read.
+
+### Lives that move on, in detail
+
+(After the mystery's finishing, as agreed.)
+- **Ages as data:**
+  - everyone gets an age at a new game: grown-ups from 18 to the setting's oldest, children by their parents' ages, all seeded;
+  - the age grows on their birthday;
+  - the stages and their names are in a table, so packs and settings can change them: child, young person, grown-up, older, elderly.
+- **Each stage changes what people do:**
+  - children go to school on school days;
+  - young people look for work (applying, from workplaces step 4);
+  - older people may retire, seeded by nature and work;
+  - the elderly slow down: fewer outings, shorter walks.
+- **Births:**
+  - a couple who want children may have one, with seeded chances and a seeded wait;
+  - the town hears, people call with gifts, and the child grows up over the years.
+- **Newcomers** come in by the town's one way in, at a seeded rate, more when the town is small. Each has a reason for coming and causes a stir.
+- **Old age:**
+  - the elderly may die of old age, seeded and rare, never during the mystery's own days;
+  - the funeral, the mourners and the grief are the ones the town already has.
+- **Test:** a town run for five game years keeps its population within a seeded band, with births, newcomers and deaths all occurring, shops changing hands, and the save and turn time staying within budget (G2).

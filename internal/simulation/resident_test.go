@@ -25,12 +25,14 @@ func notebookCoordinator(t *testing.T, seed int64) *Coordinator {
 }
 
 func TestNotebookTownNeedsCatalog(t *testing.T) {
+	t.Parallel()
 	if _, err := generateNotebookTown(TownSetup{}, "town", NewTimeline(42)); err == nil {
 		t.Fatal("notebook town used the v1 bakery without catalog")
 	}
 }
 
 func TestBakerWorkRoutine(t *testing.T) {
+	t.Parallel()
 	const player, baker = "town/player", "town/baker"
 	for _, seed := range []int64{42, 43} {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
@@ -102,6 +104,7 @@ func TestBakerWorkRoutine(t *testing.T) {
 }
 
 func TestBakerUsesSharedDoor(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
@@ -125,6 +128,7 @@ func TestBakerUsesSharedDoor(t *testing.T) {
 }
 
 func TestBakerWorksOutOfSight(t *testing.T) {
+	t.Parallel()
 	c := notebookCoordinator(t, 42)
 	// Walk south along the street, then stay there as the baker returns indoors.
 	var r Result
@@ -152,6 +156,7 @@ func TestBakerWorksOutOfSight(t *testing.T) {
 }
 
 func TestRestChangesTheBakersNextChoice(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

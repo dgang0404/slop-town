@@ -12,6 +12,7 @@ import (
 // teach whoever they know and like enough, out of work, once a day, and
 // never past what they know; fighting grows by nothing else.
 func TestMaster(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	b := c.town
@@ -183,6 +184,7 @@ func TestMaster(t *testing.T) {
 
 // Fighting adds to blows only once it's above 2.
 func TestFightingEdge(t *testing.T) {
+	t.Parallel()
 	b := &Town{ContentVersion: latestContentVersion}
 	for level, want := range map[int][2]int{1: {0, 0}, 2: {0, 0}, 3: {1, 0}, 6: {2, 1}, 9: {3, 2}, 10: {3, 2}} {
 		e := SpatialEntity{Fighting: level}
@@ -194,6 +196,7 @@ func TestFightingEdge(t *testing.T) {
 
 // How well a master must like or trust a pupil follows their nature.
 func TestTeacherNature(t *testing.T) {
+	t.Parallel()
 	b := &Town{ContentVersion: latestContentVersion}
 	for warm, want := range map[int]int{1: 2, 3: 2, 4: 1, 6: 1, 7: 0, 10: 0} {
 		if got := b.likedEnoughFor(SpatialEntity{Warm: warm}); got != want {
@@ -204,6 +207,7 @@ func TestTeacherNature(t *testing.T) {
 
 // The journal tells a lesson in the player's own voice.
 func TestLessonJournal(t *testing.T) {
+	t.Parallel()
 	b := &Town{ContentVersion: latestContentVersion}
 	got := JournalRemembered(b, "Julia Murphy shows you how to stand, and how to put your weight behind a blow. You go over the same few moves together, again and again.")
 	if got != "Julia Murphy showed me how to stand, and how to put my weight behind a blow. We went over the same few moves together, again and again." {

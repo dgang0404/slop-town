@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestSceneLocationPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["visible-location-to"] == "" {
 		t.Fatal("missing scene location phrases", b.ContentVersion)

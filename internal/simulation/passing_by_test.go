@@ -8,6 +8,7 @@ import (
 // Passers-by are caught by a perception roll: sharper senses catch more,
 // and someone known, or dear, is easier to catch than a stranger.
 func TestPassersByCaughtByPerception(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	someone := b.TownsfolkID(1)

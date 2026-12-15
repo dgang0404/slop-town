@@ -8,6 +8,7 @@ import (
 )
 
 func TestBridgeFollowsSuitAndTrump(t *testing.T) {
+	t.Parallel()
 	g := &BridgeTable{Phase: "play", Strain: "H", Turn: 0, Declarer: 3, Dummy: 1}
 	g.Hands[0] = []string{"2C", "AS"}
 	g.Trick = []EuchrePlay{{Seat: 3, Card: "KC"}}
@@ -23,6 +24,7 @@ func TestBridgeFollowsSuitAndTrump(t *testing.T) {
 }
 
 func TestBridgeScoresAContract(t *testing.T) {
+	t.Parallel()
 	made := func(level int, strain string, doubled, tricks int) (below, above int) {
 		g := &BridgeTable{Declarer: 0, Level: level, Strain: strain, Doubled: doubled, Tricks: [2]int{tricks, 13 - tricks}}
 		g.scoreHand()
@@ -47,6 +49,7 @@ func TestBridgeScoresAContract(t *testing.T) {
 }
 
 func TestBridgeAuctionNamesTheDeclarer(t *testing.T) {
+	t.Parallel()
 	g := &BridgeTable{Phase: "bid", Turn: 1, Declarer: -1, Dummy: -1}
 	if !g.applyBridge(1, "bid:1C") || g.applyBridge(1, "bid:1D") || g.applyBridge(2, "bid:1C") {
 		t.Fatal("a later bid was accepted")
@@ -61,6 +64,7 @@ func TestBridgeAuctionNamesTheDeclarer(t *testing.T) {
 }
 
 func TestBridgeHandStaysPrivateAndRestores(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	b.now = tickAt(1, 20*60)
@@ -113,6 +117,7 @@ func TestBridgeHandStaysPrivateAndRestores(t *testing.T) {
 }
 
 func TestABridgeGameCanFinish(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 9, TownVillage, 0, nil)
 	b := c.town
 	b.now = tickAt(1, 20*60)
@@ -149,6 +154,7 @@ func TestABridgeGameCanFinish(t *testing.T) {
 }
 
 func TestBridgeBiddingFollowsNature(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 4, TownVillage, 0, nil)
 	b := c.town
 	id := b.TownsfolkID(1)
@@ -177,6 +183,7 @@ func TestBridgeBiddingFollowsNature(t *testing.T) {
 }
 
 func TestDummyIsShownAfterTheLead(t *testing.T) {
+	t.Parallel()
 	g := &BridgeTable{Phase: "play", Strain: "S", Turn: 0, Declarer: 3, Dummy: 1, DummyShown: false}
 	g.Seats = [4]string{"a", "b", "c", "d"}
 	g.Hands[0] = []string{"2C"}
@@ -192,6 +199,7 @@ func TestDummyIsShownAfterTheLead(t *testing.T) {
 }
 
 func TestBridgeRedoubleAndAVoid(t *testing.T) {
+	t.Parallel()
 	g := &BridgeTable{Phase: "bid", Turn: 0, Declarer: -1, Dummy: -1}
 	if !g.applyBridge(0, "bid:1H") || !g.applyBridge(1, "double") {
 		t.Fatal("double")
@@ -210,6 +218,7 @@ func TestBridgeRedoubleAndAVoid(t *testing.T) {
 }
 
 func TestTheSameBridgeHandOffersTheSamePlays(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 4, TownVillage, 0, nil)
 	b := c.town
 	hand := []string{"TH", "JH", "QH", "KH", "AH", "2C", "3C", "4C", "5C", "6D", "7D", "8D", "9D"}
@@ -233,6 +242,7 @@ func TestTheSameBridgeHandOffersTheSamePlays(t *testing.T) {
 }
 
 func TestEuchreAndBridgeDoNotRunTogether(t *testing.T) {
+	t.Parallel()
 	start := func(kind ActionKind) (*Coordinator, string) {
 		c := townOf(t, 42, TownVillage, 0, nil)
 		b := c.town
@@ -261,6 +271,7 @@ func TestEuchreAndBridgeDoNotRunTogether(t *testing.T) {
 }
 
 func TestDummyIsNamedOnlyAfterTheLead(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	g := &BridgeTable{Phase: "play", Strain: "S", Turn: 0, Declarer: 3, Dummy: 1}

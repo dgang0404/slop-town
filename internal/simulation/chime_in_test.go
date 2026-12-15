@@ -9,6 +9,7 @@ import (
 
 // An outgoing person at the table answers when the person asked has nothing to say.
 func TestOutgoingNeighborAnswersFirst(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := secondTableTown(t, true)
 	if c.town.ContentVersion != latestTableVersion {

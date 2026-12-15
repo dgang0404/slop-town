@@ -268,7 +268,7 @@ func (b *Town) validTown() error {
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		e := b.Entities[id]
-		if e.Kind != Actor || !plainText(e.Name, 81) || names[e.Name] || e.Outgoing != seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))+e.Grown {
+		if e.Kind != Actor || !plainText(e.Name, 81) || names[e.Name] || (e.Outgoing != seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))+e.Grown && !b.isGiven(id)) {
 			return fmt.Errorf("invalid resident %q", id)
 		}
 		names[e.Name] = true

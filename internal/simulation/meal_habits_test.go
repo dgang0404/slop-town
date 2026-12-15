@@ -6,6 +6,7 @@ import "testing"
 // Across towns, people keep different breakfast habits, and nobody's minute
 // is the same every day.
 func TestBreakfastHabitsDiffer(t *testing.T) {
+	t.Parallel()
 	habits := map[string]int{}
 	for seed := range int64(8) {
 		b := townWith(t, seed, TownVillage, 0, -1, nil).town
@@ -34,6 +35,7 @@ func TestBreakfastHabitsDiffer(t *testing.T) {
 // Grief at a meal comes and goes: over many days a mourner has meals it
 // weighs on and meals it doesn't, and it never stops being possible.
 func TestGriefComesAndGoes(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		b := c.town
@@ -64,6 +66,7 @@ func TestGriefComesAndGoes(t *testing.T) {
 
 // Two people mourning the same person who eat together warm to each other.
 func TestGriefSharedDrawsTogether(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		b := c.town

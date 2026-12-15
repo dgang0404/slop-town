@@ -24,7 +24,7 @@ func (b *Town) TownPullLines(tick int64) []string {
 	}
 	stage := play.Stages[next]
 	day := townDay(tick)
-	pull, ok := b.townPull(day)
+	pull, ok := b.townPull(b.playerID(), day)
 	if !ok {
 		rest, _, _ := b.pullPace(play.ID, next)
 		var wants []string

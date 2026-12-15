@@ -94,12 +94,13 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 	}
 }
 
-// The journal opens each day with a line from Shakespeare in a town with a
-// narrator, and the chronicle developer tool tells the town's day.
+// The journal quotes no Shakespeare: the plays give the story its shape, not
+// its lines (owner, 14 December 2026). The chronicle developer tool tells the
+// town's day.
 func TestTheNarrator(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "told.sqlite")
 	out := playSave(t, save, strings.Repeat("wait\n", 120)+"journal\n", "-second-table", "-seed", "42", "-town", "village")
-	if !strings.Contains(out, "“The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1") {
+	if strings.Contains(out, "— As You Like It") || strings.Contains(out, ", Act ") {
 		t.Fatal(out)
 	}
 	var stdout, stderr bytes.Buffer
@@ -107,7 +108,7 @@ func TestTheNarrator(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	chronicle := stdout.String()
-	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n“The fool doth think") || !strings.Contains(chronicle, "7:01  Caspian Osei sets off from 4 Honeysuckle Row. [event ") ||
+	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n") || strings.Contains(chronicle, "“The fool doth think") || !strings.Contains(chronicle, "7:01  Caspian Osei sets off from 4 Honeysuckle Row. [event ") ||
 		!strings.Contains(chronicle, "Lina Rossi goes into the bakery.") {
 		t.Fatal(chronicle)
 	}

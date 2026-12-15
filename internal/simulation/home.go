@@ -214,15 +214,33 @@ func (b *Town) grid(floor string) [][]TownCell {
 	case b.Home != nil && floor == b.Home.FloorID:
 		return b.Home.Cells
 	}
-	for i := range b.Homes {
-		if b.Homes[i].FloorID == floor {
-			return b.Homes[i].Cells
-		}
+	if h := b.homeOnFloor(floor); h != nil {
+		return h.Cells
 	}
 	if bz := b.businessOn(floor); bz != nil {
 		return bz.Cells
 	}
 	return nil
+}
+
+// homeOnFloor is the townsperson's home on this floor, or nil. Where each
+// home sits in the list is remembered, and checked on every use, so a home
+// added or a list rebuilt only means looking again.
+func (b *Town) homeOnFloor(floor string) *Home {
+	i, ok := b.homeIndex[floor]
+	if ok && i < len(b.Homes) && b.Homes[i].FloorID == floor {
+		return &b.Homes[i]
+	}
+	if ok || len(b.homeIndex) != len(b.Homes) { // Stale, or homes added: index them again.
+		b.homeIndex = make(map[string]int, len(b.Homes))
+		for i := range b.Homes {
+			b.homeIndex[b.Homes[i].FloorID] = i
+		}
+	}
+	if i, ok := b.homeIndex[floor]; ok {
+		return &b.Homes[i]
+	}
+	return nil // Homes are only ever added, never swapped, so a miss is a miss.
 }
 
 // cellAt is the cell at this position on whichever floor it is on.

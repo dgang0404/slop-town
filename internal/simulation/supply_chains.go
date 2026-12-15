@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"slices"
+	"strings"
 )
 
 // Supply chains, the first one: jobs (docs/plans/supply-chains.md; the
@@ -65,60 +66,76 @@ var supplyChainPhraseIDs = []string{"chain-ran-short", "chain-never-came", "chai
 // the goods follow.
 const deliveryWant = "delivery:"
 
-// supplyLink is a business, one that can supply it, and what comes.
-type supplyLink struct{ customer, supplier, goods string }
+// SupplyLink is a kind of business, a kind that can supply it, and what
+// comes: one chain's three links as data. The carry is the supplier's own
+// helpers, or the workplace's hands. A pack's list adds to these or replaces
+// them (content.go), and a town given its content from outside has its own.
+type SupplyLink struct {
+	ID       string `json:"id"`
+	Customer string `json:"customer"` // The kind of business supplied, or "workplace" for the town's own.
+	Supplier string `json:"supplier"` // The kind that supplies it, or "workplace" for the town's own.
+	Goods    string `json:"goods"`    // What comes; empty from the workplace, which sends what its bench turns out.
+}
 
-// supplyLinks are the base game's links between kinds of business.
-var supplyLinks = []supplyLink{
-	{"pub", "brewery", "cask of ale"},
-	{"cafe", "pottery", "crate of cups"},
-	{"tea-room", "pottery", "crate of teacups"},
-	{"tea-room", "greengrocer", "basket of fruit"},
-	{"cafe", "greengrocer", "basket of vegetables"},
-	{"cafe", "butcher", "parcel of sausages"},
-	{"tailor", "haberdasher", "bolt of cloth"},
-	{"milliner", "haberdasher", "roll of ribbon"},
-	{"upholsterer", "haberdasher", "bolt of cloth"},
-	{"bookshop", "bindery", "parcel of books"},
-	{"library", "bindery", "parcel of books"},
-	{"bindery", "print-shop", "stack of printed sheets"},
-	{"newsagent", "print-shop", "bundle of newspapers"},
-	{"stationer", "print-shop", "box of notepaper"},
-	{"school", "stationer", "box of exercise books"},
-	{"post-office", "stationer", "box of envelopes"},
-	{"carpenter", "smithy", "box of nails"},
-	{"locksmith", "smithy", "box of key blanks"},
-	{"cobbler", "smithy", "box of tacks"},
-	{"hardware-shop", "smithy", "crate of tools"},
-	{"toyshop", "carpenter", "crate of wooden toys"},
-	{"surgery", "pharmacy", "box of medicines"},
-	{"vet", "pharmacy", "box of medicines"},
-	{"museum", "photographer", "box of photographs"},
-	{"jeweller", "watchmaker", "box of clock parts"},
-	{"sweet-shop", "chandler", "sack of sugar"},
-	{"library", "bookshop", "parcel of books"},
-	{"school", "bookshop", "box of schoolbooks"},
-	{"newsagent", "sweet-shop", "jar of sweets"},
-	{"optician", "watchmaker", "box of lenses"},
-	{"museum", "carpenter", "crate of display stands"},
-	{"upholsterer", "carpenter", "chair frame"},
-	{"pub", "fishmonger", "basket of fish"},
-	{"cafe", "florist", "bunch of flowers"},
-	{"tea-room", "florist", "bunch of flowers"},
-	{"jeweller", "pawnshop", "box of old rings"},
-	{"barber", "pharmacy", "jar of hair tonic"},
-	{"pharmacy", "chandler", "box of soap"},
-	{"hardware-shop", "chandler", "box of candles"},
-	{"milliner", "florist", "box of silk flowers"},
-	{"pawnshop", "watchmaker", "box of pocket watches"},
-	{"bank", "stationer", "box of ledgers"},
-	{"tailor", "cobbler", "box of buttons"},
-	{"vet", "greengrocer", "sack of carrots"},
+// supplyLinks are the base game's links between kinds of business. Their
+// order is the seed's: a supplier is picked by its place in the list.
+var supplyLinks = []SupplyLink{
+	{"pub-from-brewery", "pub", "brewery", "cask of ale"},
+	{"cafe-from-pottery", "cafe", "pottery", "crate of cups"},
+	{"tea-room-from-pottery", "tea-room", "pottery", "crate of teacups"},
+	{"tea-room-from-greengrocer", "tea-room", "greengrocer", "basket of fruit"},
+	{"cafe-from-greengrocer", "cafe", "greengrocer", "basket of vegetables"},
+	{"cafe-from-butcher", "cafe", "butcher", "parcel of sausages"},
+	{"tailor-from-haberdasher", "tailor", "haberdasher", "bolt of cloth"},
+	{"milliner-from-haberdasher", "milliner", "haberdasher", "roll of ribbon"},
+	{"upholsterer-from-haberdasher", "upholsterer", "haberdasher", "bolt of cloth"},
+	{"bookshop-from-bindery", "bookshop", "bindery", "parcel of books"},
+	{"library-from-bindery", "library", "bindery", "parcel of books"},
+	{"bindery-from-print-shop", "bindery", "print-shop", "stack of printed sheets"},
+	{"newsagent-from-print-shop", "newsagent", "print-shop", "bundle of newspapers"},
+	{"stationer-from-print-shop", "stationer", "print-shop", "box of notepaper"},
+	{"school-from-stationer", "school", "stationer", "box of exercise books"},
+	{"post-office-from-stationer", "post-office", "stationer", "box of envelopes"},
+	{"carpenter-from-smithy", "carpenter", "smithy", "box of nails"},
+	{"locksmith-from-smithy", "locksmith", "smithy", "box of key blanks"},
+	{"cobbler-from-smithy", "cobbler", "smithy", "box of tacks"},
+	{"hardware-shop-from-smithy", "hardware-shop", "smithy", "crate of tools"},
+	{"toyshop-from-carpenter", "toyshop", "carpenter", "crate of wooden toys"},
+	{"surgery-from-pharmacy", "surgery", "pharmacy", "box of medicines"},
+	{"vet-from-pharmacy", "vet", "pharmacy", "box of medicines"},
+	{"museum-from-photographer", "museum", "photographer", "box of photographs"},
+	{"jeweller-from-watchmaker", "jeweller", "watchmaker", "box of clock parts"},
+	{"sweet-shop-from-chandler", "sweet-shop", "chandler", "sack of sugar"},
+	{"library-from-bookshop", "library", "bookshop", "parcel of books"},
+	{"school-from-bookshop", "school", "bookshop", "box of schoolbooks"},
+	{"newsagent-from-sweet-shop", "newsagent", "sweet-shop", "jar of sweets"},
+	{"optician-from-watchmaker", "optician", "watchmaker", "box of lenses"},
+	{"museum-from-carpenter", "museum", "carpenter", "crate of display stands"},
+	{"upholsterer-from-carpenter", "upholsterer", "carpenter", "chair frame"},
+	{"pub-from-fishmonger", "pub", "fishmonger", "basket of fish"},
+	{"cafe-from-florist", "cafe", "florist", "bunch of flowers"},
+	{"tea-room-from-florist", "tea-room", "florist", "bunch of flowers"},
+	{"jeweller-from-pawnshop", "jeweller", "pawnshop", "box of old rings"},
+	{"barber-from-pharmacy", "barber", "pharmacy", "jar of hair tonic"},
+	{"pharmacy-from-chandler", "pharmacy", "chandler", "box of soap"},
+	{"hardware-shop-from-chandler", "hardware-shop", "chandler", "box of candles"},
+	{"milliner-from-florist", "milliner", "florist", "box of silk flowers"},
+	{"pawnshop-from-watchmaker", "pawnshop", "watchmaker", "box of pocket watches"},
+	{"bank-from-stationer", "bank", "stationer", "box of ledgers"},
+	{"tailor-from-cobbler", "tailor", "cobbler", "box of buttons"},
+	{"vet-from-greengrocer", "vet", "greengrocer", "sack of carrots"},
+	// The bread chain: the town's own workplace gets what it bakes with. On a
+	// day after its delivery didn't come, it has nothing to send on.
+	{"workplace-from-chandler", workplaceSource, "chandler", "sack of flour"},
+	{"workplace-from-greengrocer", workplaceSource, "greengrocer", "tray of eggs"},
+	{"workplace-from-brewery", workplaceSource, "brewery", "jar of barm"},
+	{"workplace-from-smithy", workplaceSource, "smithy", "box of baking tins"},
+	{"workplace-from-pottery", workplaceSource, "pottery", "crate of mixing bowls"},
 	// The town's own workplace sends what its bench turns out (workplace_goods.go).
-	{"cafe", workplaceSource, ""},
-	{"tea-room", workplaceSource, ""},
-	{"pub", workplaceSource, ""},
-	{"school", workplaceSource, ""},
+	{"cafe-from-workplace", "cafe", workplaceSource, ""},
+	{"tea-room-from-workplace", "tea-room", workplaceSource, ""},
+	{"pub-from-workplace", "pub", workplaceSource, ""},
+	{"school-from-workplace", "school", workplaceSource, ""},
 }
 
 // workplaceSource stands for the town's own workplace, the bakery or its like,
@@ -208,11 +225,11 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 		goods string
 	}
 	var options []option
-	for _, l := range supplyLinks {
-		if l.customer != bz.Kind {
+	for _, l := range b.supplyLinkList() {
+		if l.Customer != bz.Kind {
 			continue
 		}
-		if l.supplier == workplaceSource {
+		if l.Supplier == workplaceSource {
 			if len(b.Hands) > 0 {
 				var hands []string
 				for _, h := range b.Hands {
@@ -227,8 +244,8 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 			continue
 		}
 		for i := range b.Businesses {
-			if s := &b.Businesses[i]; s.Kind == l.supplier && s != bz && !b.townKept(s) && len(s.Helpers) > 0 {
-				options = append(options, option{supplySource{s.FloorID, s.Kind, s.Helpers}, l.goods})
+			if s := &b.Businesses[i]; s.Kind == l.Supplier && s != bz && !b.townKept(s) && len(s.Helpers) > 0 {
+				options = append(options, option{supplySource{s.FloorID, s.Kind, s.Helpers}, l.Goods})
 			}
 		}
 	}
@@ -239,26 +256,101 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 	return o.from, o.goods, true
 }
 
+// workplaceCustomer is the town's own workplace as a business supplied,
+// in a town with hands: they take in what comes, and the one by the door
+// keeps track of it. Nil without hands.
+func (b *Town) workplaceCustomer() *Business {
+	if len(b.Hands) == 0 {
+		return nil
+	}
+	door := b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell
+	w := &Business{Kind: workplaceSource, FloorID: b.InteriorID, Entry: door, Outside: door}
+	for _, h := range b.Hands {
+		if w.Worker == "" && h.Station == "front" {
+			w.Worker = h.ID
+		} else {
+			w.Helpers = append(w.Helpers, h.ID)
+		}
+	}
+	if w.Worker == "" {
+		w.Worker, w.Helpers = w.Helpers[0], w.Helpers[1:]
+	}
+	return w
+}
+
+// chainCustomer is the business a delivery to this place is for: one on
+// the street, or the town's own workplace.
+func (b *Town) chainCustomer(floor string) *Business {
+	if floor == b.InteriorID {
+		return b.workplaceCustomer()
+	}
+	return b.businessOn(floor)
+}
+
+// chainHours are the minutes of the day a business takes deliveries: its
+// hours, or for the workplace, while any of its hands is on shift.
+func (b *Town) chainHours(bz *Business) (opens, closes int64) {
+	if bz.Kind != workplaceSource {
+		k := b.kindOf(bz)
+		return int64(k.Opens * 60), int64(k.Closes * 60)
+	}
+	opens, closes = 24*60, 0
+	for i := range b.Hands {
+		start, end := b.handShift(&b.Hands[i])
+		opens, closes = min(opens, start), max(closes, end)
+	}
+	return opens, closes
+}
+
+// supplyLinkList is the town's links: its packs', or the base game's.
+func (b *Town) supplyLinkList() []SupplyLink {
+	if b.Content != nil && len(b.Content.SupplyLinks) > 0 {
+		return b.Content.SupplyLinks
+	}
+	return supplyLinks
+}
+
+// validSupplyLink checks a pack's link: kinds as IDs, and goods named
+// unless the workplace sends them.
+func validSupplyLink(l SupplyLink) bool {
+	if !ValidPackID(l.Customer) || !ValidPackID(l.Supplier) || l.Customer == l.Supplier {
+		return false
+	}
+	if l.Supplier == workplaceSource {
+		return l.Goods == ""
+	}
+	return l.Goods != "" && len(l.Goods) <= 40 && !strings.ContainsAny(l.Goods, "{}")
+}
+
 // supplyChainsOn are the day's deliveries between businesses.
 func (b *Town) supplyChainsOn(day int64) []supplyChain {
 	if !b.hasSupplyChains() {
 		return nil
 	}
 	var chains []supplyChain
+	customers := make([]*Business, 0, len(b.Businesses)+1)
 	for i := range b.Businesses {
-		bz := &b.Businesses[i]
+		customers = append(customers, &b.Businesses[i])
+	}
+	if w := b.workplaceCustomer(); w != nil {
+		customers = append(customers, w)
+	}
+	for _, bz := range customers {
 		from, goods, ok := b.supplierOf(bz)
 		if !ok {
 			continue
 		}
-		ck := b.kindOf(bz)
-		lo, end := int64(ck.Opens*60+deliveryAfterOpen), int64(ck.Closes*60)
+		opens, closes := b.chainHours(bz)
+		lo, end := opens+deliveryAfterOpen, closes
 		if s := b.businessOn(from.floor); s != nil {
 			sk := b.kindOf(s)
 			lo, end = max(lo, int64(sk.Opens*60+deliveryAfterOpen)), min(end, int64(sk.Closes*60))
 		}
 		first := seededSample(b.Seed, "chain/carrier/"+bz.FloorID, uint64(day))
 		broken, hands := b.breakOn(bz, day), b.extraHands(bz, day)
+		if from.kind == workplaceSource && day > 1 && b.WorkplaceWentWithout == day-1 {
+			broken = breakShort // Its own delivery didn't come yesterday: nothing to make it with.
+		}
 		var chain *supplyChain
 		for n := range len(from.carriers) {
 			carrier := from.carriers[(first+uint64(n))%uint64(len(from.carriers))]
@@ -331,15 +423,18 @@ func (b *Town) supplyRounds(tick int64) {
 			continue
 		}
 		d.Waiting = false
-		takenIn := holder != "" && holder != d.Carrier && worksAt(b.businessOn(d.To), holder)
+		to := b.chainCustomer(d.To)
+		takenIn := holder != "" && holder != d.Carrier && to != nil && worksAt(to, holder)
 		if holder != d.Carrier {
 			b.unload(d.Carrier, d.Item) // Handed over, or dropped.
 			d.Dropped = d.Dropped || !takenIn
 		}
 		switch {
 		case takenIn:
-			b.makeGone(d.Item)                 // Taken in by whoever works there, and into the day's work.
-			b.restock(b.businessOn(d.To), day) // And onto the counter, paid for (shops.go).
+			b.makeGone(d.Item) // Taken in by whoever works there, and into the day's work.
+			if bz := b.businessOn(d.To); bz != nil {
+				b.restock(bz, day) // And onto the counter, paid for (shops.go).
+			}
 			b.dropDeliveryRequest(d.To, day)
 		case tick <= d.Until:
 			kept = append(kept, d)
@@ -423,20 +518,20 @@ func (b *Town) deliveryTurn(id string, e SpatialEntity, act func(Proposal) spati
 	if d.DropAt > 0 && b.now >= d.DropAt && (b.inPlace(at, b.StreetID) || b.sideStreetOn(at.FloorID) != nil) {
 		return act(Proposal{Action: ActionDrop, Args: ActionArgs{Target: d.Item}}), true // A bad day: it slips (supply_chains.go).
 	}
-	if at.FloorID != d.To {
+	if !b.seekThere(d.To, at) {
 		if b.homeAt(at) != nil || b.businessAt(at) != nil {
 			return act(Proposal{Action: ActionGoOut}), true
 		}
 		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: d.To}}), true
 	}
-	bz := b.businessOn(d.To)
+	bz := b.chainCustomer(d.To)
 	staff := staffOf(bz)
 	if d.Helper == id { // A helper takes it to the keeper who asked, if they're there (chain_helpers.go).
 		staff = append([]string{bz.Worker}, staff...)
 	}
 	for _, worker := range staff {
 		w := b.Entities[worker]
-		if !w.aware() || w.Dead || w.Placement.Cell.FloorID != d.To || w.Placement.HolderID != "" {
+		if !w.aware() || w.Dead || !b.seekThere(d.To, w.Placement.Cell) || w.Placement.HolderID != "" {
 			continue
 		}
 		if inReach(at, w.Placement.Cell) {
@@ -452,6 +547,9 @@ func (b *Town) deliveryTurn(id string, e SpatialEntity, act func(Proposal) spati
 // validDeliveries checks the deliveries under way: each carried by a
 // townsperson in a town with supply chains, to a business.
 func (b *Town) validDeliveries() error {
+	if b.WorkplaceWentWithout < 0 || b.WorkplaceWentWithout > 0 && !b.hasSupplyChains() {
+		return fmt.Errorf("the workplace went without on day %d", b.WorkplaceWentWithout)
+	}
 	if len(b.Deliveries) == 0 {
 		return nil
 	}
@@ -464,7 +562,7 @@ func (b *Town) validDeliveries() error {
 		carried := !d.Dropped && carrier.Carrying == d.Item && item.Placement.HolderID == d.Carrier
 		waits := d.Waiting && !d.Dropped && (item.Placement.HolderID == "" || item.Placement.HolderID == d.Helper) && carrier.Carrying != d.Item
 		if item.Kind != Item || item.Gone || carrier.Kind != Actor || carried == (d.Dropped || d.Waiting) || d.Waiting && !waits ||
-			b.businessOn(d.To) == nil || seen[d.Item] || carried && seen[d.Carrier] || d.Helper != "" && b.Entities[d.Helper].Kind != Actor {
+			b.chainCustomer(d.To) == nil || seen[d.Item] || carried && seen[d.Carrier] || d.Helper != "" && b.Entities[d.Helper].Kind != Actor {
 			return fmt.Errorf("delivery %q", d.Item)
 		}
 		seen[d.Item] = true
@@ -624,7 +722,7 @@ func (b *Town) unload(carrier, item string) {
 // wentWithout records that a business's delivery didn't come today.
 func (b *Town) wentWithout(floor, goods string, day int64) {
 	from := ""
-	if bz := b.businessOn(floor); bz != nil {
+	if bz := b.chainCustomer(floor); bz != nil {
 		if s, _, ok := b.supplierOf(bz); ok {
 			from = s.floor
 		}
@@ -633,6 +731,9 @@ func (b *Town) wentWithout(floor, goods string, day int64) {
 		return
 	}
 	b.Shortages = append(b.Shortages, Shortage{Floor: floor, Day: day, Goods: goods, Other: from})
+	if floor == b.InteriorID {
+		b.WorkplaceWentWithout = day // Tomorrow it has nothing to send on.
+	}
 }
 
 // shortageWords is what someone who works at a business says, asked what's
@@ -640,6 +741,9 @@ func (b *Town) wentWithout(floor, goods string, day int64) {
 // notices a delivery is overdue a seeded half hour to an hour after it would
 // have come on a good day.
 func (b *Town) shortageWords(id string) (string, bool) {
+	if words, ok := b.postRoundWords(id); ok { // post_round.go
+		return words, true
+	}
 	day := townDay(b.now)
 	for _, s := range b.Shortages {
 		if s.Day != day || !b.worksOn(id, s.Floor) {

@@ -25,6 +25,34 @@ A CPU profile of the slowest test (8.3 seconds) put about 70% of the time in `Ob
 | Whole suite, full | about 17 min | about 2 min |
 | Whole suite, `-short` | — | about 5 s of test time |
 
+### Every test in parallel (A1, 14 December 2026)
+
+The suite had grown to 1,279 tests, and the simulation package took about an hour.
+- **What changed:**
+  - every top-level test in `internal/simulation` runs with `t.Parallel()`;
+  - the 300 seeds of `TestEverySeedIsSolvable` run as subtests side by side;
+  - the counters tests shared became atomic.
+- **The race detector** found nothing on a run of the seeds test.
+
+| Full check, `go test -p 1 -json ./...` | Before | After |
+| --- | --- | --- |
+| `internal/simulation`, wall time | 3,864 s | 1,314 s |
+| The whole check passed | yes | yes |
+
+The "after" run shared the machine with other work, so its time is an upper bound.
+
+The slowest single tests now set the pace:
+
+| Test | Time |
+| --- | --- |
+| `TestEverySeedIsSolvable` | 1,314 s |
+| `TestTownsfolkLendAHand` | 1,237 s |
+| `TestTheLargestTown` | 930 s |
+| `TestReadingThreeWeeks` | 506 s |
+| `TestCourtshipOverThreeWeeks` | 434 s |
+
+These are the next to split or shorten.
+
 ## Not done
 
 - **Content versions.** The review also warned against keeping every experimental content version working forever. Second-table towns are at version 57, and every checkpoint since the start can still be loaded. Choosing a release point after which older experimental saves are no longer supported is a requirement change for the owner to decide.

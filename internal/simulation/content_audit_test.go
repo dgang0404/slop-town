@@ -5,6 +5,7 @@ import "testing"
 
 // Depth item 3: a sized town should load the newest coordinator phrase slice.
 func TestSizedTownLoadsLatestContentPhrases(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if b.ContentVersion != latestContentVersion {
 		t.Fatal("content version", b.ContentVersion, latestContentVersion)

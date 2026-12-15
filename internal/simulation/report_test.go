@@ -9,6 +9,7 @@ import (
 )
 
 func TestEyewitnessReportAndRetelling(t *testing.T) {
+	t.Parallel()
 	const player, baker, porter, miller = "town/player", "town/baker", "town/porter", "town/miller"
 	const crate = "town/object-1"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -164,6 +165,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 }
 
 func TestReportSourcesAcrossSave(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

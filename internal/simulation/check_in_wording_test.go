@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestCheckInAccountPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["check-in-repeat"] == "" || b.Phrases["confront-reply-confessed"] == "" {
 		t.Fatal("missing check-in account phrases", b.ContentVersion)
@@ -17,6 +18,7 @@ func TestCheckInAccountPhrasesLoadFromCatalog(t *testing.T) {
 }
 
 func TestShakenCheckInAgreesWithSpeaker(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["check-in-state-shaken-singular"] == "" {
 		t.Fatal("missing singular shaken phrase", b.ContentVersion)
@@ -50,6 +52,7 @@ func TestShakenCheckInAgreesWithSpeaker(t *testing.T) {
 }
 
 func TestBookFramesAResidentAsANeighbour(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	twelfth := b.playList()[0]
 	if twelfth.ID != "twelfth-night" {

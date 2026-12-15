@@ -7,6 +7,7 @@ import (
 )
 
 func TestAnyoneCanEatFoodTheyCarry(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	player, clerk, food := b.playerID(), "town/clerk", "town/stand-food"

@@ -40,6 +40,7 @@ func restores(t *testing.T, b *Town, c *Coordinator) bool {
 // Being thanked for what you said pleases you. The feeling announces itself,
 // fades a step at a time, grows when it happens again, and goes in the journal.
 func TestBeingThankedPleases(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	// The README walkthrough on the 24-turn day: tell the clerk the porter sat down.
 	c := secondTableTown(t, true)
@@ -105,6 +106,7 @@ func TestBeingThankedPleases(t *testing.T) {
 // Asking a whole table of introverted people something none of them knows gets
 // silence, and silence embarrasses the asker. Being thanked later eases it.
 func TestASilentTableEmbarrasses(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 18)
 	if g, k := c.town.Entities[guest].Outgoing, c.town.Entities[clerk].Outgoing; g > introvertedLevel || k > introvertedLevel {
@@ -161,6 +163,7 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 
 // The two feelings cancel step for step, and both move readiness.
 func TestEmbarrassedAndPleasedCancelAndMoveReadiness(t *testing.T) {
+	t.Parallel()
 	const clerk = "town/clerk"
 	c := feelingsTown(t, 42)
 	b := c.town
@@ -214,6 +217,7 @@ func TestEmbarrassedAndPleasedCancelAndMoveReadiness(t *testing.T) {
 
 // A version 39 town has no feelings from being thanked.
 func TestOlderTownsFeelNothingFromThanks(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	b := c.town
 	b.ContentVersion = readinessVersion

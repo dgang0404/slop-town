@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestConnectedBeatsAreVersionedAndValid(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	porter := "town/" + b.staffPosts()[1].LocalID()

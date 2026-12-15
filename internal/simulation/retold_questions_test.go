@@ -5,6 +5,7 @@ import "testing"
 
 // In a running conversation an everyday question is told briefly.
 func TestQuestionsRetoldInARunningConversation(t *testing.T) {
+	t.Parallel()
 	b := villageAt(t, Easy, 42).town
 	porter := "town/" + b.staffPosts()[1].LocalID()
 	b.now = 10

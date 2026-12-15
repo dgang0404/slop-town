@@ -9,6 +9,7 @@ import (
 )
 
 func TestAddressesAndSealedLettersBelongToTheirRecipient(t *testing.T) {
+	t.Parallel()
 	const player, porter, baker = "town/player", "town/porter", "town/baker"
 	c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
@@ -97,6 +98,7 @@ func TestAddressesAndSealedLettersBelongToTheirRecipient(t *testing.T) {
 }
 
 func TestEarlierTownKeepsItsConversationChoices(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

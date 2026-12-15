@@ -9,6 +9,7 @@ import (
 // The bread's quality draws on the baker's strength, coordination and
 // intellect, and on whether they've learned the knead.
 func TestBreadDrawsOnTheBakersStats(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		strength, coordination, intellect, bouts, want int
 	}{
@@ -48,6 +49,7 @@ func atStation(t *testing.T, b *Town, id, want string) int64 {
 // The baker bakes once a town day at the prep bench, an excellent batch
 // pleases them, and anyone can ask how it came out.
 func TestTheBakerBakesTheDaysBread(t *testing.T) {
+	t.Parallel()
 	const baker = "town/baker"
 	b := feelingsTown(t, 42).town
 	b.now = 1
@@ -90,6 +92,7 @@ func TestTheBakerBakesTheDaysBread(t *testing.T) {
 
 // Asked in play, the baker answers about the bread.
 func TestAskTheBakerAboutTheBread(t *testing.T) {
+	t.Parallel()
 	const player, baker = "town/player", "town/baker"
 	c := feelingsTown(t, 42)
 	b := c.town
@@ -114,6 +117,7 @@ func TestAskTheBakerAboutTheBread(t *testing.T) {
 // A porter strong enough to carry a sack of flour brings one in when the
 // crate has none, once a day; a weaker porter can't.
 func TestThePorterRestocksFlour(t *testing.T) {
+	t.Parallel()
 	const porter = "town/porter"
 	for strength, restocks := range map[int]bool{flourSackWeight - 1: false, flourSackWeight: true} {
 		b := feelingsTown(t, 42).town
@@ -145,6 +149,7 @@ func TestThePorterRestocksFlour(t *testing.T) {
 
 // A save with impossible work is rejected.
 func TestBrokenWorkIsRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
 		"batch without a day": func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.Batch = goodBatch }) },
 		"batch too good":      func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.BakedDay, e.Batch = 1, 5 }) },

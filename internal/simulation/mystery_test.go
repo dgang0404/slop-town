@@ -28,6 +28,7 @@ func mysteryPack() Pack {
 // A mystery pack must bring both themes and every list; the base game has
 // none of it; and a town made with it keeps the lists.
 func TestMysteryLists(t *testing.T) {
+	t.Parallel()
 	lists, err := ComposeContent([]Pack{mysteryPack()})
 	if err != nil {
 		t.Fatal(err)
@@ -82,6 +83,7 @@ func mysteryTown(t *testing.T, seed int64) *Coordinator {
 // townsfolk, a weapon, a motive, a place and an evening. Every weapon is a
 // real thing in town; the murder weapon is kept at the culprit's home.
 func TestTheMysterySetup(t *testing.T) {
+	t.Parallel()
 	places, victims := map[string]bool{}, map[string]bool{}
 	for seed := range int64(12) {
 		c := mysteryTown(t, seed)
@@ -141,6 +143,7 @@ func TestTheMysterySetup(t *testing.T) {
 // Knocking on a home's door brings whoever is in: they let in a neighbour, or
 // someone they've been introduced to, and leave a stranger on the step.
 func TestVisiting(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
 	b := c.town

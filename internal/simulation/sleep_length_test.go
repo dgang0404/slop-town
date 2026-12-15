@@ -10,6 +10,7 @@ import (
 // How long someone sleeps: a long night leaves them groggy for the morning,
 // a short one or a nap counts partly, and a whole day awake exhausts them.
 func TestSleepLengthRules(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	id := b.TownsfolkID(1)
@@ -86,6 +87,7 @@ func TestSleepLengthRules(t *testing.T) {
 
 // The player naps and sleeps by the same rules, and feels it.
 func TestNappingAndOversleeping(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	n := 0

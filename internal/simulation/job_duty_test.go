@@ -8,6 +8,7 @@ import (
 )
 
 func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
+	t.Parallel()
 	setup := townCatalog(TownSetup{SecondTable: true, MinuteClock: true, Difficulty: Hard, Town: TownCustom, Population: 12,
 		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
@@ -94,6 +95,7 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 }
 
 func TestBusinessPracticeNeedsStaffedEntrance(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownTown, 0, 1, nil).town
 	shop := &b.Businesses[0]
 	worker := shop.Worker

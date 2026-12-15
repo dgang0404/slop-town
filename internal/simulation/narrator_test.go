@@ -23,6 +23,7 @@ func historyVisit(c *Coordinator) func(func(Event) error) error {
 // together: nobody leaves a place they didn't go into, or goes home without
 // having set off.
 func TestTheChronicle(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	waitMinutes(t, c, 2*minutesPerDay, "days")
 	b := c.town
@@ -41,7 +42,7 @@ func TestTheChronicle(t *testing.T) {
 	}
 	kinds := map[string]bool{}
 	for d, day := range days {
-		if day.Epigraph != b.DayOpening(bySequence[day.Lines[0].Sequence].Tick) || !strings.HasPrefix(day.Epigraph, "“") || !strings.Contains(day.Epigraph, "” — ") {
+		if day.Epigraph != "" { // The narration doesn't quote lines (narrator.go, quoteShakespeare).
 			t.Fatal(d, day.Epigraph)
 		}
 		inside := map[string]string{} // Who is in which place, as the chronicle tells it.
@@ -77,9 +78,10 @@ func TestTheChronicle(t *testing.T) {
 			t.Fatal("the chronicle never told a", kind, kinds)
 		}
 	}
-	// The day's line comes from the seed, and changes from day to day.
-	if days[0].Epigraph == days[1].Epigraph && b.DayOpening(1) == b.DayOpening(minutesPerDay+1) && b.DayOpening(1) == b.DayOpening(2*minutesPerDay+1) {
-		t.Fatal("every day opens the same way")
+	// The day's line would come from the seed and change from day to day, but
+	// the narration doesn't quote lines (quoteShakespeare); the pick still does.
+	if b.epigraphFor(1) == b.epigraphFor(2) && b.epigraphFor(1) == b.epigraphFor(3) {
+		t.Fatal("every day would open the same way")
 	}
 	if again := townWith(t, 42, TownVillage, 0, -1, nil).town; again.DayOpening(1) != b.DayOpening(1) {
 		t.Fatal("the same seed opened the day differently")
@@ -92,6 +94,7 @@ func TestTheChronicle(t *testing.T) {
 // The town's changes are recorded as events: flour used up, a sprig wilting,
 // requests made and dropped.
 func TestChangesAreRecorded(t *testing.T) {
+	t.Parallel()
 	c := changingTown(t)
 	waitMinutes(t, c, 1, "start")
 	c.town.Entities["town/mint/sprig-1"] = SpatialEntity{Kind: Item, Name: "mint sprig", Portable: true, PickedTick: c.clock.Tick(),
@@ -121,6 +124,7 @@ func TestChangesAreRecorded(t *testing.T) {
 // Today's bakery has no day's line and records no town changes, and a pack
 // can change the lines.
 func TestNarratorOnlyInATownThatHasOne(t *testing.T) {
+	t.Parallel()
 	plain := crateTown(t, 5)
 	waitMinutes(t, plain, minutesPerDay, "plain")
 	if plain.town.DayOpening(1) != "" {
@@ -136,7 +140,7 @@ func TestNarratorOnlyInATownThatHasOne(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b := townWith(t, 42, TownVillage, 0, 0, lists).town; b.DayOpening(5) != "“A kind heart is worth more than a full larder.” — A town saying" {
+	if b := townWith(t, 42, TownVillage, 0, 0, lists).town; b.DayOpening(5) != "" { // A pack's lines aren't shown either, for now.
 		t.Fatal(b.DayOpening(5))
 	}
 	for _, bad := range []Epigraph{{"empty", "", "Nobody"}, {"braces", "Hello {player}.", "Nobody"}, {"no-source", "Words.", ""}} {

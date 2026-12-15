@@ -8,6 +8,7 @@ import (
 )
 
 func TestCatalogPrepBenchSeed42(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	bench := c.town.Entities["town/prep-bench"]
 	if bench.Kind != Bench || bench.Name != "prep bench" {
@@ -16,6 +17,7 @@ func TestCatalogPrepBenchSeed42(t *testing.T) {
 }
 
 func TestCatalogShopFixture(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 8, 2, nil)
 	if len(c.town.Businesses) < 1 {
 		t.Fatal("expected businesses")

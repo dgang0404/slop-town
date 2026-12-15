@@ -38,16 +38,17 @@ type Source interface {
 
 type page struct {
 	simulation.SquareView
-	Terminal  bool                `json:"terminal,omitempty"`
-	Clock     string              `json:"clock,omitempty"`
-	TimeOfDay string              `json:"time_of_day,omitempty"`
-	Text      string              `json:"text"`
-	Options   []control           `json:"options"`
-	Message   string              `json:"message,omitempty"`
-	Continue  bool                `json:"continue,omitempty"`
-	Listener  string              `json:"listener,omitempty"`
-	Turns     int64               `json:"turns"`
-	Plan      simulation.TownPlan `json:"plan"`
+	Terminal  bool                  `json:"terminal,omitempty"`
+	Clock     string                `json:"clock,omitempty"`
+	TimeOfDay string                `json:"time_of_day,omitempty"`
+	Text      string                `json:"text"`
+	Options   []control             `json:"options"`
+	Message   string                `json:"message,omitempty"`
+	Continue  bool                  `json:"continue,omitempty"`
+	Listener  string                `json:"listener,omitempty"`
+	Turns     int64                 `json:"turns"`
+	Plan      simulation.TownPlan   `json:"plan"`
+	Game      *simulation.GameBoard `json:"game,omitempty"` // The card game the character sits at, for the game window.
 }
 
 func writeView(w http.ResponseWriter, src Source, result simulation.Result, listener string) {
@@ -91,7 +92,7 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	json.NewEncoder(w).Encode(page{
 		SquareView: squares, Text: scene.Text, Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk,
-		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal,
+		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game,
 	})
 }
 

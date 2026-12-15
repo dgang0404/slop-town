@@ -11,6 +11,7 @@ import (
 // out where it lay at home. Where it happened is still told the same way,
 // and the town saves and restores.
 func TestTheDeadAreLaidOut(t *testing.T) {
+	t.Parallel()
 	kinds := map[string]int{}
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)

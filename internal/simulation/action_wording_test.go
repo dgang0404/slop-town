@@ -9,6 +9,7 @@ import (
 )
 
 func TestKneadPhrasesSeed42(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	if !c.town.sized() || c.town.Phrases["knead-dense"] == "" || c.town.Phrases["long-finish-kneading"] == "" {
 		t.Fatal("missing saved action phrases", c.town.ContentVersion, c.town.Phrases)
@@ -85,8 +86,8 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 	if !c.town.sized() || c.town.Phrases["observed-verb-open"] == "" {
 		t.Fatal("missing witness wording phrases")
 	}
-	if c.town.DayOpening(60*24) == "" {
-		t.Fatal("expected day opening")
+	if c.town.DayOpening(60*24) != "" {
+		t.Fatal("a day opened with a quote") // Themes, not lines (narrator.go).
 	}
 	if !c.town.sized() || c.town.Phrases["journal-leads-title"] == "" {
 		t.Fatal("missing journal index phrases")

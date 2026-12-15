@@ -8,6 +8,7 @@ import (
 
 // After something is said, the short menu offers the few lines that fit best.
 func TestShortMenuAfterSmallTalk(t *testing.T) {
+	t.Parallel()
 	b := villageAt(t, Easy, 42).town
 	porter := "town/porter"
 	choices := []DialogueChoice{

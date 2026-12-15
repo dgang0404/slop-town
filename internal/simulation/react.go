@@ -122,14 +122,10 @@ func (b *Town) reactionsTo(e Event) []reaction {
 
 // sortedActors lists everyone who can feel, in a fixed order.
 func (b *Town) sortedActors() []string {
-	var ids []string
-	for id, e := range b.Entities {
-		if e.Kind == Actor {
-			ids = append(ids, id)
-		}
+	if ids := b.idsOfKind(Actor); len(ids) > 0 {
+		return slices.Clone(ids) // A copy: callers may change their list.
 	}
-	slices.Sort(ids)
-	return ids
+	return nil
 }
 
 // react applies one reaction and says how the feeling changed.

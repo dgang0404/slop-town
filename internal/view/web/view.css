@@ -116,3 +116,25 @@ dialog::backdrop { background: #09110ed9 }
 }
 .for-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap } /* Said to a screen reader, not shown. */
 .do-something { display: flex; flex-direction: column; gap: 6px }
+
+/* The game window (docs/plans/pastimes.md): no room taken until a game
+   starts; then it slides in and the columns make room for it. */
+main { transition: grid-template-columns .35s ease }
+main.with-game { grid-template-columns: minmax(0, 2fr) minmax(260px, 1.4fr) minmax(200px, 1.4fr) }
+main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240px, 1fr) minmax(200px, .7fr) minmax(0, 1.2fr) }
+#game { overflow: auto; animation: game-in .35s ease both }
+#game.closing { animation: game-out .25s ease both }
+@keyframes game-in { from { opacity: 0; transform: translateX(24px) scale(.97) } to { opacity: 1; transform: none } }
+@keyframes game-out { to { opacity: 0; transform: translateX(24px) scale(.97) } }
+@media (prefers-reduced-motion: reduce) { main, #game, #game.closing { transition: none; animation: none } }
+#game-board { padding: 10px 14px; display: flex; flex-direction: column; gap: 12px }
+#game-board h3 { margin: 0 0 4px; font: 13px "DM Sans", sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
+.seats { display: flex; flex-wrap: wrap; gap: 6px }
+.seat { padding: 3px 8px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px }
+.seat.turn { border-color: var(--amber); color: var(--amber) }
+.seat.out { opacity: .5; text-decoration: line-through }
+.cards { display: flex; flex-wrap: wrap; gap: 6px }
+.card { width: 46px; height: 64px; border-radius: 6px; background: #f4f0e4; color: #1d1d1d; display: grid; place-items: center; font: bold 18px Georgia, serif; box-shadow: 0 1px 3px #0008 }
+.card.red { color: #b3261e }
+.game-note { color: var(--muted); font-size: 14px }
+@media (max-width: 900px) { #game { flex: none } }

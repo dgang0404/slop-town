@@ -12,6 +12,7 @@ func withTraits(b *Town, id string, set func(*SpatialEntity)) {
 
 // A warm person is liked sooner: whoever warms to them warms an extra step.
 func TestAWarmPersonIsLikedSooner(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	for warmth, want := range map[int]int{9: 2, 5: 1, 2: 1} {
 		b := feelingsTown(t, 42).town
@@ -25,6 +26,7 @@ func TestAWarmPersonIsLikedSooner(t *testing.T) {
 
 // A prickly person is honest: they never make up a rumor, resident or player.
 func TestAPricklyPersonNeverLies(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	b := feelingsTown(t, 42).town
 	lied := func() bool {
@@ -52,6 +54,7 @@ func TestAPricklyPersonNeverLies(t *testing.T) {
 // Someone set in their ways never passes on a rumor they haven't checked;
 // someone more open does.
 func TestSomeoneSetInTheirWaysDoesntSpreadRumors(t *testing.T) {
+	t.Parallel()
 	const guest, clerk, baker, porter = "town/guest", "town/clerk", "town/baker", "town/porter"
 	b := feelingsTown(t, 42).town
 	b.Notebooks = map[string][]NotebookEntry{
@@ -69,6 +72,7 @@ func TestSomeoneSetInTheirWaysDoesntSpreadRumors(t *testing.T) {
 
 // A curious person hears a conversation from a square farther away.
 func TestACuriousPersonHearsFarther(t *testing.T) {
+	t.Parallel()
 	const porter = "town/porter"
 	b := feelingsTown(t, 42).town
 	at := b.Entities[porter].Placement.Cell
@@ -93,6 +97,7 @@ func TestACuriousPersonHearsFarther(t *testing.T) {
 // An easygoing person shrugs off conflict; a careful one gets more from
 // recovering after being worn out.
 func TestEasygoingAndCareful(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 42)
 	b := c.town
@@ -121,6 +126,7 @@ func TestEasygoingAndCareful(t *testing.T) {
 
 // None of this happens before its version.
 func TestTraitEffectsWaitForTheirVersion(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	b := feelingsTown(t, 42).town
 	b.ContentVersion = workerOutgoingVersion

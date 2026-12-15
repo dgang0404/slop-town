@@ -15,6 +15,7 @@ func warmedTo(before, after SpatialEntity, toward string) bool {
 // thinks better of the helper from what they saw or heard, unless they
 // distrust the teller. There is no town-wide score.
 func TestGoodTurnsAreSeenAndRetold(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	prefix := url.PathEscape(b.WorldID) + "/"

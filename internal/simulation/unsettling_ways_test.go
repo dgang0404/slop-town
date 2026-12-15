@@ -5,6 +5,7 @@ import "testing"
 
 // Embarrassment and irritation land, grow and last by person and the seed.
 func TestUnsettlingFeelingsDifferByPerson(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() {
 		t.Fatal("version", b.ContentVersion)

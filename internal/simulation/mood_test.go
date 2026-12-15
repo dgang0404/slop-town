@@ -19,6 +19,7 @@ func cloneTown(b *Town) *Town {
 // Feelings move the mood: pleased lifts it, embarrassed, irritated or worn
 // out lowers it, and with nothing new it drifts back a step every half day.
 func TestFeelingsMoveTheMood(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := feelingsTown(t, 42)
 	b := c.town
@@ -66,6 +67,7 @@ func TestFeelingsMoveTheMood(t *testing.T) {
 // Good spirits make someone a step readier to speak and a low mood a step
 // less ready; a low mood also makes slights last half again as long.
 func TestMoodMovesReadinessAndSlights(t *testing.T) {
+	t.Parallel()
 	const guest = "town/guest"
 	b := feelingsTown(t, 42).town
 	circle := b.tableCircle()
@@ -99,6 +101,7 @@ func TestMoodMovesReadinessAndSlights(t *testing.T) {
 
 // A saved mood must be between -3 and +3, with a drift timer while it isn't even.
 func TestSavedMoodIsChecked(t *testing.T) {
+	t.Parallel()
 	for name, damage := range map[string]func(*SpatialEntity){
 		"too high": func(e *SpatialEntity) { e.Mood, e.MoodFade = 4, 60 },
 		"no timer": func(e *SpatialEntity) { e.Mood = 1 },

@@ -31,6 +31,7 @@ func recapVoiceSuffix(id string) (string, bool) {
 
 // Voiced recap overrides only replace lines that also have plain catalog fallbacks.
 func TestRecapVoiceOverridesSubsetOfPlain(t *testing.T) {
+	t.Parallel()
 	plain := plainRecapSuffixes()
 	for id := range journalRecapVoiceFallback {
 		suffix, ok := recapVoiceSuffix(id)

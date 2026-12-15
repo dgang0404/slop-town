@@ -32,6 +32,7 @@ func workersAtBreak(t *testing.T) *Coordinator {
 }
 
 func TestPersonalityChangesTheChoice(t *testing.T) {
+	t.Parallel()
 	for _, swap := range []bool{false, true} {
 		c := workersAtBreak(t)
 		baker, porter := c.town.Entities["town/baker"], c.town.Entities["town/porter"]
@@ -87,6 +88,7 @@ func TestPersonalityChangesTheChoice(t *testing.T) {
 }
 
 func TestPersonalityDrawFailureIsAtomic(t *testing.T) {
+	t.Parallel()
 	c := workersAtBreak(t)
 	c.clock.draws["rest-place/porter"] = math.MaxUint64
 	r := submitUnchanged(t, c, "town/player", spatialProposal(c, "break", ActionWait, ActionArgs{}))
@@ -96,6 +98,7 @@ func TestPersonalityDrawFailureIsAtomic(t *testing.T) {
 }
 
 func TestRestPreferenceNeedsTwoAvailablePlaces(t *testing.T) {
+	t.Parallel()
 	for _, atBack := range []bool{false, true} {
 		c := workersAtBreak(t)
 		b := c.town
@@ -115,6 +118,7 @@ func TestRestPreferenceNeedsTwoAvailablePlaces(t *testing.T) {
 }
 
 func TestRestoreInvalidRestPreference(t *testing.T) {
+	t.Parallel()
 	c := workersAtBreak(t)
 	for _, n := range []int{0, 100} {
 		worker := c.town.Entities["town/porter"]

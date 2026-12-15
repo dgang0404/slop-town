@@ -58,6 +58,7 @@ func rejectTownAction(t *testing.T, c *Coordinator, actor string, action ActionK
 }
 
 func TestTownInventoryWalkthrough(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		seed int64
 		row  int
@@ -109,6 +110,7 @@ func TestTownInventoryWalkthrough(t *testing.T) {
 }
 
 func TestTownInventoryPutBack(t *testing.T) {
+	t.Parallel()
 	c := townCoordinator(t, 42)
 	enterWorkplace(t, c, playerID)
 	spoon, crate := ActionArgs{Target: spoonID}, ActionArgs{Target: crateID}
@@ -146,6 +148,7 @@ func TestTownInventoryPutBack(t *testing.T) {
 }
 
 func TestTownInventoryReachAndOwnership(t *testing.T) {
+	t.Parallel()
 	c := townCoordinator(t, 42)
 	const baker = "town/baker"
 	c.town.Entities[baker] = c.town.Entities[playerID]

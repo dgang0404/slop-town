@@ -7,6 +7,7 @@ import (
 )
 
 func TestPokerHandsRank(t *testing.T) {
+	t.Parallel()
 	pair := pokerBest([]string{"KH", "KD", "2C", "5S", "9H"})
 	high := pokerBest([]string{"AH", "KD", "2C", "5S", "9H"})
 	two := pokerBest([]string{"KH", "KD", "5C", "5S", "9H"})
@@ -33,6 +34,7 @@ func TestPokerHandsRank(t *testing.T) {
 }
 
 func TestCareerLeanIsSeededAndBakersStay(t *testing.T) {
+	t.Parallel()
 	var sawZero, sawExtra bool
 	for seed := int64(1); seed <= 40 && (!sawZero || !sawExtra); seed++ {
 		b := townWith(t, seed, TownVillage, 0, -1, nil).town
@@ -75,6 +77,7 @@ func TestCareerLeanIsSeededAndBakersStay(t *testing.T) {
 }
 
 func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	player := b.playerID()
@@ -158,6 +161,7 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 }
 
 func TestCricketFollowsNature(t *testing.T) {
+	t.Parallel()
 	b := townOf(t, 4, TownVillage, 0, nil).town
 	id := b.TownsfolkID(1)
 	swings := func(careful int) int {
@@ -202,6 +206,7 @@ func TestCricketFollowsNature(t *testing.T) {
 }
 
 func TestCricketSoloWicket(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	g := &CricketMatch{Sides: [2][]string{{player}, {"town/guest"}}}
@@ -222,6 +227,7 @@ func TestCricketSoloWicket(t *testing.T) {
 
 // An invitation is optional. Both answers have to be offered by the menu.
 func TestCricketMenuAnswers(t *testing.T) {
+	t.Parallel()
 	for _, answer := range []string{"yes", "no"} {
 		c := townOf(t, 42, TownVillage, 0, nil)
 		b := c.town

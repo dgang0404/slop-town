@@ -10,6 +10,7 @@ import (
 // or a town nobody shares a first name, and in the largest town a first name
 // repeats only once the list has run out.
 func TestFirstNamesRarelyRepeat(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(40) {
 		for _, size := range []string{TownVillage, TownTown} {
 			b := townWith(t, seed, size, 0, -1, nil).town

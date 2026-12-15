@@ -373,6 +373,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		b.Entities[id] = e
 		return spatialEffect{}
 	case there && tick < e.VisitUntil && b.outingOpen(place, tick):
+		if effect, ok := b.bugLookTurn(id, e, tick, act); ok {
+			return effect // On the field, a curious one looks for bugs now and then (bugs.go).
+		}
 		return spatialEffect{}
 	case b.businessAt(at) != nil || b.homeAt(at) != nil:
 		return act(Proposal{Action: ActionGoOut}) // Out of the shop or the home first, then home.

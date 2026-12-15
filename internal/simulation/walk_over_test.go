@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestOutOfReachSaysWalkOver(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	player, guest := b.playerID(), "town/guest"
 	p := b.Entities[player]

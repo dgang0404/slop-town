@@ -11,6 +11,7 @@ import (
 // Everyone starts with a charm: the player's from the difficulty, the
 // porter's from rounds spent with people, the others' from the seed.
 func TestCharmStarts(t *testing.T) {
+	t.Parallel()
 	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
 		b := tableTown(t, level).town
 		if got := b.Entities["town/player"].Charm; got != want {
@@ -29,6 +30,7 @@ func TestCharmStarts(t *testing.T) {
 
 // From charm 6 an apology to someone visibly irritated eases it a step.
 func TestAnApologySmoothsThingsOver(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c, _ := questTown(t, "wooden-spoon")
 	b := c.town
@@ -61,6 +63,7 @@ func TestAnApologySmoothsThingsOver(t *testing.T) {
 // From charm 7 a first introduction makes a friend a step sooner; once known,
 // introducing yourself again makes no difference.
 func TestCharmMakesAFirstImpression(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	for charm, want := range map[int]int{firstImpressionLvl - 1: 0, firstImpressionLvl: 1} {
 		c, _ := questTown(t, "wooden-spoon")
@@ -80,6 +83,7 @@ func TestCharmMakesAFirstImpression(t *testing.T) {
 // Friendly words are practice at charm, at most one session an hour; other
 // lines aren't.
 func TestFriendlyWordsTrainCharm(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c, _ := questTown(t, "wooden-spoon")
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Charm = 5 })
@@ -114,6 +118,7 @@ func TestFriendlyWordsTrainCharm(t *testing.T) {
 
 // The keepsake shows charm after intellect, and a broken charm is rejected.
 func TestBrokenCharmIsRejected(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.HasPrefix(reading, "Strength: 4 of 10.\nIntellect: 4 of 10.\nCharm: 4 of 10.\n") {
 		t.Fatal(reading)

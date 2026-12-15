@@ -7,6 +7,7 @@ import (
 )
 
 func TestFootballLeansFollowNature(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 4, TownVillage, 0, nil)
 	b := c.town
 	id := b.TownsfolkID(1)
@@ -113,6 +114,7 @@ func TestFootballLeansFollowNature(t *testing.T) {
 }
 
 func TestFootballIsSeenHeardSavedAndPractised(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 6, TownVillage, 0, nil)
 	b := c.town
 	other := b.TownsfolkID(1)

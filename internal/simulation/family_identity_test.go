@@ -7,6 +7,7 @@ import (
 )
 
 func TestASentenceAboutAPartnerNamesThem(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	b := c.town
 	var spouse, partner string

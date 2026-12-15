@@ -36,7 +36,7 @@ A town with magic in it. A player on super hard needs a magical reason to be sta
 
 *Started 2 December 2026 as [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists only: magical basement reasons in place of the base ones, its own street names, names added to the base lists, an apothecary and a charm shop, two keepsakes, a hope to learn the old charms, lines from The Tempest and A Midsummer Night's Dream, and A Midsummer Night's Dream as a story shape. Magic that does something needs rules, and a plan of its own first.*
 
-### A fishing and trapping pack
+### A hunting and fishing pack
 
 The owner asked for a hunting and fishing pack on 14 December 2026, then settled on fishing and trapping. It's a pack, not the base game. Not designed in detail or built.
 - **Places.** Woods, a river, a lake or the shore at the edge of town, drawn by the seed like the rest of the town, and fitting its era.
@@ -48,6 +48,23 @@ The owner asked for a hunting and fishing pack on 14 December 2026, then settled
 - **Same rules for everyone.** Townsfolk fish and trap by their nature and the seed, and tell of the one that got away.
 
 Owner's answers (14 December 2026): **fishing and trapping only**, no hunting with weapons; and it comes **after the other packs** in the order below.
+
+**Changed later the same day (owner, 14 December 2026):** hunting is back in the pack. "The fishing should have tons of salt and freshwater fish that could be seeded from. There could probably be like 20 ungulates from the seed you can hunt. This can be in the mini game window." So it's again a hunting and fishing pack, still not the base game.
+
+- **Fish, lots of them, from open lists:**
+  - a large list of real freshwater and saltwater species, with their scientific names, the waters they live in (river, lake, pond, estuary, shore, open sea), size range, seasons and a short fact;
+  - drawn from open sources: Wikidata (CC0) and GBIF (CC0 and CC BY), never from sources marked NC ([decision 0004](../decisions/0004-free-and-open-content.md)), with each entry's source recorded, as for the bug pack ([bug collecting](bug-collecting.md));
+  - each town's waters get a seeded few dozen that fit its climate and setting: a harbour town has sea fish off the quay and freshwater fish in the river, an inland town only freshwater ones.
+- **About twenty ungulates to hunt, from the seed:**
+  - from a longer list of real hoofed animals (deer of several kinds, elk, moose, wild boar, wild goats and sheep, chamois, ibex and others), each with its scientific name, habitat, size, seasons and habits, from the same open sources;
+  - the seed picks around twenty that fit the town's land and climate (woods, hills, moor, mountains), some common, some rare;
+  - the colony and other future settings have their own made-up beasts from the pack's own lists.
+- **In the game window,** like the card games ([pastimes](pastimes.md)), each a simple game that's easy to follow by ear:
+  - **Fishing:** cast, wait and listen for a bite, strike on the cue, then reel in and give line by turns as the fish pulls. The window shows the water, the line's tension and what's landed.
+  - **Stalking:** move toward the animal with the wind in your face, stop when it lifts its head, and choose when to take the shot. The window shows the ground, the wind and how wary the animal is.
+  - Every cue is also a line of words, so both work with a screen reader and two keys.
+  - **"Let my character play"** works here as everywhere: a roll on the character's skill, patience, perception and coordination, and no window.
+- **Same rules as before:** seasons and licences kept by the law, a day that can come home empty, the catch going through a supply chain to the fishmonger, the game dealer or the inn, and townsfolk who fish and hunt by their nature. The base game's coop eggs stay the base game's meat ([food](food-and-sleep.md)); this pack adds game and fish only when it's on.
 
 ### A harsh weather pack
 
@@ -90,6 +107,17 @@ Owner request, 14 December 2026: illnesses, physical and mental, with treatment,
 - **People around them.** Friends and family notice, visit, worry and help; townsfolk talk about who's poorly. An illness changes what someone can do for a while: work, hobbies, sleep.
 - **Treated with care.** Written plainly and kindly, without making illness a joke or a puzzle to win. Serious illness and death only where the town allows death (the mystery pack's rule).
 - **Same rules for everyone.** The player can fall ill and get treatment as townsfolk do.
+
+### A schooling pack
+
+Owner request, 14 December 2026: "NPCs and the player should have school learning, from high school all the way to a doctorate (PhD). For 18+ you've got to be in college for a while. This could be a way players can learn facts. This will be a mod/pack." Not designed in detail or built.
+- **The ladder:** school for the young (the base game's school already teaches the children: [town calendar](town-calendar.md)), then a high school or its era's equivalent, then for grown-ups a college or university, by era and setting (a technical college, a mechanics' institute, a night school, the colony's training deck): a certificate, a diploma, a bachelor's degree, a master's, a doctorate. A seeded list of subjects fitting the era, with seeded course names.
+- **It takes time:** terms and years on the town calendar, with lectures, classes, study, coursework and exams. A degree is years of play, so it's a long goal, and it can be part-time beside a job. Exams are passed by study and skill, never by a fixed number, and can be failed and retaken.
+- **Learning facts:** classes and books teach real, openly licensed facts the player reads and can be asked about (a short question a teacher sets, answered from the menu), from public-domain textbooks and open sources ([free and open content](../decisions/0004-free-and-open-content.md)). Facts learned show in the journal, and can be talked about with others who studied the same.
+- **What it does:** study raises a skill or intelligence a little at a time ([stats](stats.md)); a qualification opens jobs that ask for it (a doctor, a teacher, a lawyer, an engineer) ([workplaces](workplaces-and-economy.md)), and teaching jobs at the college; a doctorate can mean a title people use ("Dr."). Fees or grants, by the town's money rules ([money](money.md)): in the socialist base town, free.
+- **People:** classmates become friends or rivals, tutors become [mentors](mentors.md), a study group meets in the library; social energy and mood rise and fall with term time and exams like any work.
+- **Same rules for everyone:** townsfolk go to college by their nature, the seed and their age; some finish, some leave, some go back later. The player can enrol at any age past school, as anyone can.
+- **Works with other packs** through shared systems (skills, the calendar, books), never directly: the arts pack's books on the reading list, the health pack's medicine degree for its doctors.
 
 ### A political pack
 
@@ -156,6 +184,52 @@ With many packs, some stack better than others. Named bundles say which go toget
   - *Old town*: arts, and faith and spirit.
   - *Grown-ups only*: the grown-up pack, never in another shipped bundle.
 - **Making your own.** `newbundle ID` starts one from a template, and the [content pack guide](../content-packs.md) gets a section on bundles, so other people can make and share theirs.
+
+## Mods work together (owner rule, 14 December 2026)
+
+"All the mods need to be synergistic." A mod should make others richer when they're on together, not just sit beside them. The owner's examples:
+- **Magic** helps you gain crafting abilities, helps rebuild after harsh weather, and helps with house building and crafting.
+- **Harsh weather** damages things in town: houses, shopfronts, roads and stock. That gives the **house building and construction** mod work to do, and it **disrupts the supply chains**.
+- **A house fire** mod damages a home the same way, and building, magic and neighbours' help all play into putting it right.
+- **The foodie** mod brings many three-part supply chains. One dish could need seven of them (flour, eggs, butter, herbs, fish, salt and so on), each able to break and be mended, so a storm upstream can empty a café's menu.
+  - **A vegan option (owner, 14 December 2026):** "this mod could be popular, because it will use the supply chains a lot." Every dish can have a vegan version, with its own chains: oat milk, beans and tofu, nut butters, aquafaba for eggs. Some townsfolk and players are vegan, seeded like any other trait, never assumed. Others are curious, or don't care. A vegan's dishes wait on their own chains, so a broken oat-milk delivery empties a vegan café's menu but not the butcher's. **Vegan-only towns (owner, 14 December 2026):** in single player the player can choose a vegan-only town at the start of a new game, and in multiplayer a server can be set up that way. Then **the whole town has only vegan food**: every shop, menu, recipe, supply chain and meal at home, for everyone in it, townsfolk included. In any other town there's always a vegan option, whatever else is on. In the base game, meat comes from the food eggs, the hamburger, bacon and nugget eggs the coop's animals lay each morning ([food and sleep](food-and-sleep.md)). Nobody is slaughtered. **The coop stays wholesome (owner, 14 December 2026):**
+  - **Make-believe on purpose.** "It doesn't really have to make full sense." The animals feel better after laying an egg.
+  - **Townsfolk and players can remark on the silliness:** a seeded line now and then from someone puzzling over where a hamburger egg comes from, or someone who's stopped asking.
+  - **In a vegan-only town** the coop's animals lay plant-food eggs and vegan eggs instead.
+  - **In any other town** the coop lays hamburger eggs and the rest, as now.
+  - **Slaughter and a butcher's supply chain are a mod,** for players who want that chain in their town. The base game has none.
+  
+  The butcher's and fishmonger's stay in the base game, selling egg meat. The non-vegan foodie pack changes them to the slaughter chain (owner, 14 December 2026).
+
+How that works without mods knowing about each other:
+- **Mods talk through the base game's shared systems, never to each other directly.** The shared systems are:
+  - materials and the condition of things ([materials](materials.md));
+  - crafting and mending;
+  - supply chains as data ([supply chains](supply-chains.md));
+  - skills and stats;
+  - places and buildings;
+  - money;
+  - the council ([council and care](council-and-care.md));
+  - the town's story.
+  
+  A mod adds to these lists and rules. Another mod picks up what it added because it reads the same lists.
+- **So the base game needs those systems first**, general enough for mods to plug into:
+  - **Damage and condition** for buildings and things: worn, damaged, broken, burnt. Anything can cause it (weather, fire, a fight), and anything can fix it (mending, building, magic).
+  - **Crafting recipes as data**, so magic can add a way to make things and a foodie pack can add dishes.
+  - **Chains with more than one input**, so a dish waits on all its supplies.
+  - **Skills as data**, so a mod can add one, and another mod can speed it up or teach it.
+- **Agreed by the owner (14 December 2026):** the four shared systems above go in the base game. They belong with [materials](materials.md), which already plans condition, mending and crafting. Supply chains with several inputs follow on from chains as data ([supply chains](supply-chains.md)).
+- **Each mod says what it gives and what it uses:** for example, "causes damage", "mends", "adds chains", "adds recipes". Packcheck and the bundles list ([bundles](#bundles-owner-request-14-december-2026)) can then show which mods feed each other, and a bundle can be built around them.
+- **Every pair still works apart.** Harsh weather without the building mod still damages things, and they're mended the ordinary way. Magic without harsh weather still helps with crafting.
+
+
+
+## Servers, each with its own mods (owner, 14 December 2026)
+
+"For multiplayer there could be a vegan server. There could probably be a bunch of different private and public servers, so people can have all the different mods."
+- **A server has its own packs and settings,** set by whoever runs it: the bundle it loads, its difficulty, and choices like vegan-only food. Players see what a server runs before they join.
+- **Public and private.** Anyone can run a server, public or private, invite-only for friends. Communities gather around the mixes they like: a vegan server, a harsh-weather server, a magic-and-mystery server.
+- **The same packs as single player.** A server's packs are the ones a single-player game uses, so a player can try a mix alone before finding a server for it. Packcheck and bundles ([bundles](#bundles-owner-request-14-december-2026)) tell a server's owner the mix fits together.
 
 ## Stacking (2 December 2026)
 

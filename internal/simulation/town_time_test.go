@@ -28,6 +28,7 @@ func workerTalkTicks(c *Coordinator) []int64 {
 // On town time the workers switch stations every fifteen minutes and check in
 // with each other about every half hour, instead of every eight turns.
 func TestTheWorkersRoutineRunsOnTownTime(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
@@ -78,6 +79,7 @@ func TestTheWorkersRoutineRunsOnTownTime(t *testing.T) {
 // The baker's workroom round fills the last quarter of each shift: turns 25
 // to 32 on the 24-turn day, and the last half hour of two hours on town time.
 func TestTheWorkroomShiftRunsOnTownTime(t *testing.T) {
+	t.Parallel()
 	hours := &Town{}
 	minutes := &Town{MinuteClock: true, ClockRules: routineOnTownTime}
 	for _, tc := range []struct {
@@ -103,6 +105,7 @@ func TestTheWorkroomShiftRunsOnTownTime(t *testing.T) {
 }
 
 func TestTownTimeRulesAreChecked(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

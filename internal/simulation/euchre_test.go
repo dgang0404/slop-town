@@ -8,6 +8,7 @@ import (
 )
 
 func TestEuchreHandIsLegal(t *testing.T) {
+	t.Parallel()
 	g := &EuchreTable{Trump: "H", Maker: 0, Phase: "play", Turn: 0}
 	g.Hands = [4][]string{{"9C", "AH"}, {"KC", "9D"}, {"AC", "KS"}, {"9H", "QD"}}
 	if !g.applyEuchre(0, "play:9C") || !g.applyEuchre(1, "play:KC") || !g.applyEuchre(2, "play:AC") || !g.applyEuchre(3, "play:9H") {
@@ -34,6 +35,7 @@ func TestEuchreHandIsLegal(t *testing.T) {
 }
 
 func TestBowersAloneAndScore(t *testing.T) {
+	t.Parallel()
 	if !cardBeats("JH", "AH", "H", "H") || !cardBeats("JD", "AH", "H", "H") || cardBeats("JD", "JH", "H", "H") {
 		t.Fatal("bowers")
 	}
@@ -56,6 +58,7 @@ func TestBowersAloneAndScore(t *testing.T) {
 }
 
 func TestEuchreChoicesAreTheSameForAnyone(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	a, other := player, b.TownsfolkID(1)
@@ -83,6 +86,7 @@ func tokens(choices []euchreChoice) []string {
 }
 
 func TestEuchreTalkFollowsStats(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	g := &EuchreTable{Phase: "order", Trump: "", Passes: 0, Dealer: 1, Maker: -1, Kitty: "JH", Seats: [4]string{player, guest, clerk, b.TownsfolkID(1)}}
@@ -120,6 +124,7 @@ func TestEuchreTalkFollowsStats(t *testing.T) {
 }
 
 func TestEuchreStaysPrivateAndRestores(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	b.now = tickAt(1, 20*60)
@@ -176,6 +181,7 @@ func TestEuchreStaysPrivateAndRestores(t *testing.T) {
 }
 
 func TestAEuchreGameCanFinish(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownVillage, 0, nil)
 	b := c.town
 	b.now = tickAt(1, 20*60)
@@ -213,6 +219,7 @@ func TestAEuchreGameCanFinish(t *testing.T) {
 }
 
 func TestCardPlayFollowsIntellect(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 3, TownVillage, 0, nil)
 	b := c.town
 	id := player

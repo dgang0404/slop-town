@@ -10,6 +10,7 @@ import (
 // days become regulars, who know each other well enough to chat. Sharing a
 // home doesn't count, and each day counts once.
 func TestRegularsComeToKnowEachOther(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownTown, 0, nil)
 	for minute := range 4 * 24 * 60 {
 		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("r-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {

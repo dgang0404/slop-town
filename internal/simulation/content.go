@@ -63,11 +63,12 @@ type Pack struct {
 	Weapons          *ListEdit[Weapon]      // The mystery's (mystery.go).
 	Motives          *ListEdit[Motive]
 	MysteryNarration *ListEdit[NarrationLine]
-	Values           *ListEdit[Value]  // What people care about, and the town's culture (values.go).
-	Goals            *ListEdit[Goal]   // What people hope for in life (goals.go).
-	Plays            *ListEdit[Play]   // Shakespeare's plays as story shapes (plays.go).
-	Themes           []string          // Mod-only themes the pack switches on, such as "death".
-	Voice            map[string]string // How the pack tells catalog lines, by id (pack_voice.go).
+	Values           *ListEdit[Value]      // What people care about, and the town's culture (values.go).
+	Goals            *ListEdit[Goal]       // What people hope for in life (goals.go).
+	Plays            *ListEdit[Play]       // Shakespeare's plays as story shapes (plays.go).
+	SupplyLinks      *ListEdit[SupplyLink] // Which kinds of business supply which (supply_chains.go).
+	Themes           []string              // Mod-only themes the pack switches on, such as "death".
+	Voice            map[string]string     // How the pack tells catalog lines, by id (pack_voice.go).
 }
 
 // TownContent is the lists a town was made with, and the packs that made them.
@@ -90,6 +91,7 @@ type TownContent struct {
 	Values           []Value             `json:",omitempty"` // Empty in a practice town.
 	Goals            []Goal              `json:",omitempty"` // Empty in a practice town.
 	Plays            []Play              `json:",omitempty"` // Empty in saves made before plays; the base list then.
+	SupplyLinks      []SupplyLink        `json:",omitempty"` // The base list when empty (supply_chains.go).
 	Themes           []string            `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 	Voice            map[string]string   `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
 }
@@ -112,6 +114,7 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		Epigraphs:       slices.Clone(epigraphs),
 		Settings:        slices.Clone(settingLines),
 		Currencies:      slices.Clone(currencies),
+		SupplyLinks:     slices.Clone(supplyLinks),
 		Values:          slices.Clone(values),
 		Goals:           slices.Clone(goals),
 		Plays:           slices.Clone(plays),
@@ -156,6 +159,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.Currencies, err = applyList(c.Currencies, p.Currencies, func(m Currency) string { return m.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, currencies: %w", p.Ref.ID, err)
+		}
+		if c.SupplyLinks, err = applyList(c.SupplyLinks, p.SupplyLinks, func(l SupplyLink) string { return l.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, supply links: %w", p.Ref.ID, err)
 		}
 		if c.Weapons, err = applyList(c.Weapons, p.Weapons, func(w Weapon) string { return w.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, weapons: %w", p.Ref.ID, err)
@@ -318,6 +324,11 @@ func (c *TownContent) validate() error {
 	}
 	if len(c.Currencies) > 0 {
 		if err := checkList("currencies", c.Currencies, func(m Currency) string { return m.ID }, func(m Currency) bool { return m.One != "" && m.Many != "" }); err != nil {
+			return err
+		}
+	}
+	if len(c.SupplyLinks) > 0 {
+		if err := checkList("supply_links", c.SupplyLinks, func(l SupplyLink) string { return l.ID }, validSupplyLink); err != nil {
 			return err
 		}
 	}

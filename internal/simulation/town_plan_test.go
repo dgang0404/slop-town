@@ -9,6 +9,7 @@ import (
 // The plan shows the streets, the workplace, the businesses by name, the
 // houses with only the character's own named, and where the character is.
 func TestTheTownPlan(t *testing.T) {
+	t.Parallel()
 	for _, size := range []string{TownTown, TownLarge} {
 		c := townOf(t, 42, size, 0, nil)
 		plan, err := c.TownPlan("town/player")

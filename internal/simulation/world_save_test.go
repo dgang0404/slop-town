@@ -38,6 +38,7 @@ func usePracticeVersion(b *Town, version int) {
 }
 
 func TestTownSnapshotRoundTrip(t *testing.T) {
+	t.Parallel()
 	for _, seed := range []int64{42, 43} {
 		clock := NewTimeline(seed)
 		original := makeTown(t, "town", clock)
@@ -72,6 +73,7 @@ func TestTownSnapshotRoundTrip(t *testing.T) {
 }
 
 func TestRestoreInvalidRestState(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		id      string
 		version int
@@ -104,6 +106,7 @@ func TestRestoreInvalidRestState(t *testing.T) {
 }
 
 func TestFreshPracticeSnapshotRestores(t *testing.T) {
+	t.Parallel()
 	clock := NewTimeline(42)
 	b, err := TownSetup{Practice: true}.Generate("town", clock)
 	if err != nil {
@@ -122,6 +125,7 @@ func TestFreshPracticeSnapshotRestores(t *testing.T) {
 // townVersion up to the last before it, no longer loads; one at the
 // current version does.
 func TestSavesFromBeforeTheCleanUpDontLoad(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	data, err := c.town.Snapshot()
 	if err != nil {

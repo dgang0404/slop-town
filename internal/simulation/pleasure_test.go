@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestPleasureDiffersByPerson(t *testing.T) {
+	t.Parallel()
 	var warm, prickly []int
 	paces, joys, warmJoys := map[int]bool{}, map[int]bool{}, map[int]bool{}
 	for seed := range int64(40) {
@@ -37,6 +38,7 @@ func TestPleasureDiffersByPerson(t *testing.T) {
 }
 
 func TestThanksCanLeaveSomeoneUnmoved(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownVillage, 0, 0, nil)
 	b := c.town
 	for _, id := range []string{player, "town/guest"} {
@@ -76,6 +78,7 @@ func TestThanksCanLeaveSomeoneUnmoved(t *testing.T) {
 }
 
 func TestPleasureFadesAndRestoresAtItsOwnPace(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownVillage, 0, 0, nil)
 	b := c.town
 	b.react(reaction{who: player, feeling: feelPleased, steps: 2})

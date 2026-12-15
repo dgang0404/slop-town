@@ -7,6 +7,7 @@ import (
 )
 
 func TestResidentDropsSpoonAroundCorner(t *testing.T) {
+	t.Parallel()
 	const baker, porter, player, far = "town/baker", "town/porter", "town/player", "town/customer"
 	const doorID, spoon = "town/door", "town/object-2"
 	for _, tc := range []struct {
@@ -91,6 +92,7 @@ func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 }
 
 func TestImpactBelongsToTheDroppedItem(t *testing.T) {
+	t.Parallel()
 	const player, spoon, other = "town/player", "town/object-2", "town/other"
 	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

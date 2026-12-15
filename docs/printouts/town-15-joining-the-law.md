@@ -21,6 +21,10 @@ Joining the law ([law and combat, step 6, second part](../plans/law-and-combat.m
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
+Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
+
 Everything below is exactly what the player's terminal showed. Each command the player typed is after `>`, followed by everything the game printed back, maps included. Nothing is cut. The commands are in [scripts/town-15-joining-the-law.txt](scripts/town-15-joining-the-law.txt). To play it again:
 
 ```
@@ -29,13 +33,13 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 
 ```
 A look at your town (seed 15)
-  Present day. A town a little off the main road, where most faces are known by sight.
-  A town of 21 people on Willowbank Street, with the bakeshop, a sweet shop, a hardware shop and a police station.
-  Willowbank Street was built for the quarry workers, and the stone in its walls came from up the hill.
-  The bakeshop has stood here for ninety years; the sweet shop opened fifty-two years ago, the hardware shop fifteen and the police station three.
+  Years from now. A town so quiet that birdsong carries from one end of the high street to the other.
+  A town of 21 people on Willowbank Street, with the bakeshop, a tea room, a florist's and a police station.
+  Willowbank Street runs down to the old bridge, and the river sets the town's moods.
+  The bakeshop has stood here for forty years; the tea room opened twenty years ago, the florist's three and the police station nineteen.
   Wren and Amara Popescu married six years ago.
   Wren Popescu: married to Amara Popescu, a trans woman, lives at 6 Willowbank Street.
-  Ottilie Garcia: the shopkeeper at the hardware shop, married to Ivan Garcia, a trans man, lives at 3 Willowbank Street.
+  Ottilie Garcia: the florist at the florist's, married to Ivan Garcia, a trans man, lives at 3 Willowbank Street.
   Pablo Chowdhury: married to Ravi Chowdhury, a man, lives at 10 Willowbank Street.
   You are Elena Cohen, a traveler. You are a man.
   You've lived here a while, and know most faces. You find yourself wondering who, in this town, you might come to love.
@@ -52,18 +56,19 @@ The pavements of Willowbank Street are still wet, and hold the sky in long grey 
   • To the southwest: the closed Murphy door.
   • Familiar faces: the clerk, the guest, and the steward.
 
-aa .                 ? ? ?
-.  .                 # ? ?
-y  @                 + ? ?
-.  aT                # ? ?
-+  .                 ? ? ?
-?  .                 ? ? ?
-?  c*                ? ? ?
-?  ****************c ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-?  .                 ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+2 .                 ? ? ?
+. .                 # ? ?
+y @                 + ? ?
+. 1T                # ? ?
++ .                 ? ? ?
+? .                 ? ? ?
+? c*                ? ? ?
+? ****************c ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+? .                 ? ? ?
+Who's who: 1 the steward · 2 the clerk and the guest, sitting at the table
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > time
@@ -101,12 +106,10 @@ The police station is closed.
 
 You wait.
 You notice Ivan Garcia to the south, a familiar face (the police constable at the police station). Ivan Garcia has a small smile at the corners of their mouth.
-You notice Ottilie Garcia to the south, a familiar face (the shopkeeper at the hardware shop). Ottilie Garcia's eyes have brightened.
-  • Ivan Garcia goes out of sight.
+Ivan Garcia goes out of sight.
   • Clara Murphy goes out of sight.
 Ivan Garcia comes back into view, to the south. Ivan Garcia has a small smile at the corners of their mouth.
-Ottilie Garcia goes out of sight.
-You notice Ingrid Castillo to the south, a familiar face (the confectioner at the sweet shop).
+You notice Ingrid Castillo to the south, a familiar face (the tea maker at the tea room).
 Ingrid Castillo moves slowly through a set of practised forms, striking at the air, turning, and striking again.
 You stop waiting. Amara Popescu passes close by.
   • Inside the bakeshop: Arjun Chowdhury.
@@ -135,7 +138,9 @@ Ivan Garcia moves farther away.
 > wait 30
 
 You wait.
+You notice Ottilie Garcia to the south, a familiar face (the florist at the florist's). Ottilie Garcia's eyes have brightened.
 You notice Ravi Chowdhury to the south, a familiar face (married to Pablo Chowdhury, a trans woman). Ravi Chowdhury is smiling.
+  • Ottilie Garcia goes out of sight.
 You hear a knock.
   • Ravi Chowdhury goes out of sight.
 You notice Mei Farah to the south, a familiar face.
@@ -156,7 +161,7 @@ You notice Kai Garcia to the south, a familiar face (Ottilie Garcia's child).
 Kai Garcia's eyes have brightened.
   • To the southeast: the closed door of the police station.
   • To the southwest: the closed Garcia door.
-  • To the southwest: the closed door of the sweet shop.
+  • To the southwest: the closed door of the tea room.
   • To the southeast: the closed Popescu door at number 6.
 You go into the police station.
   • To the east: a shelf.
@@ -194,7 +199,6 @@ My journal
 
 Chapter 1 — Day 1 of spring, year 1 · The visit begins
 
-“Better three hours too soon than a minute too late.” — The Merry Wives of Windsor, Act 2, Scene 2
 I was on the street. The pavements of Willowbank Street are still wet, and hold the sky in long grey strips. I saw a bakeshop phone inside the bakeshop. I saw the clerk sitting at the table to the northwest. I saw an open painted door to the east. I saw two nugget eggs in the laying coop. I saw three drumstick eggs in the laying coop. I saw three wing eggs in the laying coop. I saw a pot pie egg in the laying coop. I saw two hamburger eggs in the laying coop. I saw a meatball egg in the laying coop. I saw two steak eggs in the laying coop. I saw two meatloaf eggs in the laying coop. I saw three turkey leg eggs in the laying coop. I saw four roast turkey eggs in the laying coop. I saw an open painted food stand to the south. I saw the guest sitting at the table to the northwest. I saw an open laying coop to the south. I saw a dry mint planter to the west. I saw the cook inside the bakeshop. I saw the steward here. I saw a prep bench inside the bakeshop. I saw a pear in the painted food stand. I saw a street phone to the south. I saw the closed Murphy door to the southwest.
 I waited a while.
 I heard the cook check in on the steward. She said she felt fine.
@@ -205,10 +209,11 @@ I saw Arjun Chowdhury to the south.
 I waited a while.
 I saw Clara Murphy to the south.
 I saw Ivan Garcia to the south.
-I saw Ottilie Garcia to the south.
 I waited a while.
 I saw Ingrid Castillo to the south.
 I saw Ingrid Castillo practising forms in the street.
+I waited a while.
+I saw Ottilie Garcia to the south.
 I waited a while.
 I saw Ravi Chowdhury to the south.
 I waited a while.
@@ -218,7 +223,7 @@ I saw Mei Farah to the south.
 I waited a while.
 I walked toward the police station. I saw a closed chest inside the bakeshop. I saw the closed Farah door to the southeast. I saw Kai Garcia to the south.
 I walked toward the police station. I saw the closed door of the police station to the southeast. I saw the closed Garcia door to the southwest.
-I walked toward the police station. I saw the closed door of the sweet shop to the southwest. I saw the closed Popescu door at number 6 to the southeast.
+I walked toward the police station. I saw the closed door of the tea room to the southwest. I saw the closed Popescu door at number 6 to the southeast.
 
 Chapter 2 — A familiar town
 

@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestActionFailurePhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["fail-target-unavailable"] == "" || b.Phrases["fail-already-inside-bakery"] == "" {
 		t.Fatal("missing action failure phrases", b.ContentVersion)

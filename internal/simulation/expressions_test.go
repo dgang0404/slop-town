@@ -22,6 +22,7 @@ func expressionsSeen(b *Town, owner string) []NotebookEntry {
 // Everyone who can see the guest notices their jaw tighten, and the player
 // keeps seeing it set while the irritation lasts.
 func TestTheGuestsJawSets(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
@@ -78,6 +79,7 @@ func TestTheGuestsJawSets(t *testing.T) {
 
 // Drawn in by name, the guest is pleased and smiles.
 func TestTheGuestSmilesWhenDrawnIn(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	walkTo(t, c, South, South)
@@ -104,6 +106,7 @@ func TestTheGuestSmilesWhenDrawnIn(t *testing.T) {
 
 // Faces show each feeling in turn, and older towns show none.
 func TestHowFacesLook(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	b := c.town
 	clerk := b.Entities["town/clerk"]
@@ -148,6 +151,7 @@ func TestHowFacesLook(t *testing.T) {
 
 // Someone who can't see the person misses the change, and it stays missed.
 func TestAMissedExpressionStaysMissed(t *testing.T) {
+	t.Parallel()
 	const player, guest, baker = "town/player", "town/guest", "town/baker"
 	c := feelingsTown(t, 42)
 	c.Submit(player, spatialProposal(c, "wait", ActionWait, ActionArgs{}))
@@ -184,6 +188,7 @@ func TestAMissedExpressionStaysMissed(t *testing.T) {
 // Asked what they've seen, someone who noticed a face change tells it in
 // words: “I saw the guest's jaw tighten.”, not a broken sentence.
 func TestNoticedFacesAreToldInWords(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	for kind, want := range map[string]string{
 		setJaw:  "I saw the guest's jaw tighten.",

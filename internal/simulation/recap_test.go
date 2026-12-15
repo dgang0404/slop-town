@@ -9,6 +9,7 @@ import (
 // six weightiest if there were more, in order, naming who and where as the
 // character would; other days and lighter beats stay out.
 func TestADaysRecap(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	a, o := unrelated(t, b)
 	beat := func(tick int64, kind, with string, weight int) StoryMoment {
@@ -52,6 +53,7 @@ func TestADaysRecap(t *testing.T) {
 // The journal looks back on each day that has ended, as the next begins, in
 // a town with a narrator; an older town's journal doesn't.
 func TestTheJournalLooksBack(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	waitMinutes(t, c, minutesPerDay+60, "days")
 	entries, err := c.Journal(player)

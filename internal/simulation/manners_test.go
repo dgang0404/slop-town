@@ -19,6 +19,7 @@ func sayTo(t *testing.T, c *Coordinator, id, request string, line SpeechLine) Re
 // An outgoing person, greeted, offers their news unasked, once; an
 // introvert just says hello.
 func TestOutgoingPeopleOfferNews(t *testing.T) {
+	t.Parallel()
 	offered := 0
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed) // The morning after a night with something to tell.
@@ -67,6 +68,7 @@ func TestOutgoingPeopleOfferNews(t *testing.T) {
 // An introvert trusts someone they know a step more for a quiet word, once
 // a day; not with someone else in earshot, and not for an outgoing person.
 func TestAQuietWord(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 3, TownVillage, 0, -1, nil)
 	b := c.town
 	var who string
@@ -129,6 +131,7 @@ func TestAQuietWord(t *testing.T) {
 // The grieving are offered a word of sympathy first, once, and answer it
 // in their own way: warmed by it, unless their grief is raw (grief.go).
 func TestSympathyForTheGrieving(t *testing.T) {
+	t.Parallel()
 	said := 0
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
@@ -182,6 +185,7 @@ func TestSympathyForTheGrieving(t *testing.T) {
 }
 
 func TestBrokenMannersAreRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(e *SpatialEntity){
 		"a quiet word with a thing": func(e *SpatialEntity) { e.QuietWord = map[string]int{"town/door": 1} },
 		"sympathy from themselves":  func(e *SpatialEntity) { e.Condoled = []string{"town/townsfolk-1"} },

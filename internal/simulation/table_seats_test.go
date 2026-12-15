@@ -9,6 +9,7 @@ import (
 // People at the second table show as sitting at the table; someone sitting
 // elsewhere is just sitting.
 func TestPeopleAtTheTableShowIt(t *testing.T) {
+	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	prefix := url.PathEscape(b.WorldID) + "/"

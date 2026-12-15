@@ -53,6 +53,7 @@ func confrontChoice(t *testing.T, c *Coordinator, who string) (DialogueChoice, b
 // The culprit answers by their nature, the confrontation is kept in both
 // notebooks and the player's story, and the town restores from its save.
 func TestConfrontingALie(t *testing.T) {
+	t.Parallel()
 	seen := map[string]bool{}
 	for seed := range int64(16) {
 		c, ok := foundAlibiLie(t, seed)
@@ -103,6 +104,7 @@ func TestConfrontingALie(t *testing.T) {
 // A nervous culprit confesses when the confronter has more on them, here
 // having seen their face slip; without it, they don't.
 func TestANervousCulpritConfesses(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(16) {
 		c, ok := foundAlibiLie(t, seed)
 		if !ok {
@@ -135,6 +137,7 @@ func TestANervousCulpritConfesses(t *testing.T) {
 // Townsfolk confront by the same rule: whoever found out a lie tells its
 // teller, and someone who made up a rumor owns up or insists by their nature.
 func TestEveryoneConfrontsAlike(t *testing.T) {
+	t.Parallel()
 	c, ok := foundAlibiLie(t, 0)
 	for seed := int64(1); !ok && seed < 16; seed++ {
 		c, ok = foundAlibiLie(t, seed)
@@ -167,6 +170,7 @@ func TestEveryoneConfrontsAlike(t *testing.T) {
 // A tampered confrontation is rejected: an unknown response, and one that
 // names a claim the person never made.
 func TestBrokenConfrontationsAreRejected(t *testing.T) {
+	t.Parallel()
 	c, ok := foundAlibiLie(t, 0)
 	for seed := int64(1); !ok && seed < 16; seed++ {
 		c, ok = foundAlibiLie(t, seed)

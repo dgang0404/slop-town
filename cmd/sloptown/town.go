@@ -128,7 +128,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if !*full {
 		file, isFile := terminalFile(stdout)
 		inTerminal := isFile && isatty.IsTerminal(file.Fd()) // A real terminal, not a pipe or a file.
-		session.narrator = &turnNarrator{bold: terminalBold(stdout), style: style, pretty: *pretty || inTerminal}
+		session.narrator = &turnNarrator{bold: terminalBold(stdout), style: style, pretty: *pretty || inTerminal, animate: inTerminal && os.Getenv("SLOPTOWN_ANIMATIONS") != "off"}
 		if *play && session.narrator.pretty {
 			input, ok := stdin.(*os.File)
 			session.narrator.notices = &walkNotices{interactive: inTerminal && ok && isatty.IsTerminal(input.Fd()) && !*echo}
@@ -298,7 +298,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		action := simulation.ActionKind(words[0])
 		count := 2
 		switch action {
-		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch, simulation.ActionKnead, simulation.ActionEmerge, simulation.ActionShout, simulation.ActionJoinLaw, simulation.ActionTurnBack, simulation.ActionRefuse, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionSleep, simulation.ActionNap:
+		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch, simulation.ActionBugs, simulation.ActionKnead, simulation.ActionEmerge, simulation.ActionShout, simulation.ActionJoinLaw, simulation.ActionTurnBack, simulation.ActionRefuse, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionSleep, simulation.ActionNap:
 			count = 1
 		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive:
 			count = 3

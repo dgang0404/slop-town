@@ -26,6 +26,7 @@ func draw(t *testing.T, timeline *Timeline, stream string) uint64 {
 }
 
 func TestTimelineAdvance(t *testing.T) {
+	t.Parallel()
 	timeline := NewTimeline(42)
 	if timeline.Tick() != 0 {
 		t.Fatal("timeline must start at tick zero")
@@ -46,6 +47,7 @@ func TestTimelineAdvance(t *testing.T) {
 }
 
 func TestIndependentStreams(t *testing.T) {
+	t.Parallel()
 	a, b := NewTimeline(42), NewTimeline(42)
 	for _, want := range []uint64{0x9b3e36a2b0e88c3e, 0xee873f3f5e94da17, 0xc06b1f68506096bd} {
 		draw(t, b, "movement")
@@ -62,6 +64,7 @@ func TestIndependentStreams(t *testing.T) {
 }
 
 func TestResumeTimeline(t *testing.T) {
+	t.Parallel()
 	live := NewTimeline(-17)
 	draw(t, live, "movement")
 	draw(t, live, "weather")
@@ -89,6 +92,7 @@ func TestResumeTimeline(t *testing.T) {
 }
 
 func TestInvalidClockSnapshots(t *testing.T) {
+	t.Parallel()
 	for _, data := range []string{
 		`{`,
 		`{"version":2,"tick":0,"seed":42,"draws":{}}`,
@@ -105,6 +109,7 @@ func TestInvalidClockSnapshots(t *testing.T) {
 }
 
 func TestRejectedDrawPreservesState(t *testing.T) {
+	t.Parallel()
 	timeline, err := RestoreTimeline([]byte(`{"version":1,"tick":3,"seed":7,"draws":{"full":18446744073709551615}}`))
 	if err != nil {
 		t.Fatal(err)

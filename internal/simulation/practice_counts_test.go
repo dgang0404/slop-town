@@ -7,6 +7,7 @@ import "testing"
 // session but never a level, a bad night loses some, strength needs the
 // day's meal, and hungry labour trains nothing.
 func TestTheNightSettlesTheDaysPractice(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	id := b.TownsfolkID(1)
@@ -64,6 +65,7 @@ func TestTheNightSettlesTheDaysPractice(t *testing.T) {
 
 // Over a played day and night, everyone wakes with their day marked.
 func TestEveryoneWakesWithTheDayMarked(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	waitMinutes(t, c, minutesPerDay, "day")
 	b := c.town

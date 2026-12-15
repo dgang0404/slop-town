@@ -20,6 +20,10 @@ The day's story keeps only the first of the four words of sympathy: “Word came
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
+Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-28-talking.txt](scripts/town-28-talking.txt). To play it again:
 
 ```
@@ -28,12 +32,12 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 
 ```
 A look at your town (seed 28)
-  Present day. An ordinary village, where everyone knows the baker's hours.
-  A village of 12 people on Marmalade Row, with the confectionery, a florist's, a bookshop, a police station and a graveyard.
-  Marmalade Row follows an old drovers' road, and still bends where the cattle once did.
-  The confectionery has stood here for a hundred and twenty years; the florist's opened seven years ago, the bookshop sixty-five, the police station a hundred and seven and the graveyard sixty-six.
+  The nineteen-twenties. A village where the hemlines are rising and the old folk are tutting about it.
+  A village of 12 people on Marmalade Row, with the confectionery, a bookshop, a library, a police station and a graveyard.
+  Marmalade Row runs past the college gates, and in term time the pavements are thick with gowns and bicycles.
+  The confectionery has stood here for eighty-four years; the bookshop opened eleven years ago, the library forty-seven, the police station thirty-nine and the graveyard twenty-six.
   Oskar Dubois: lives at 6 Marmalade Row.
-  Leila Kowalski: the bookseller at the bookshop, walking out with Leopold Fischer, a man, lives at 5 Marmalade Row.
+  Leila Kowalski: the librarian at the library, walking out with Leopold Fischer, a man, lives at 5 Marmalade Row.
   Ana Kim: the police constable at the police station, married to Pablo Kim, a nonbinary person, lives at 2 Marmalade Row.
   You are Caspian Wong, a visitor. You are a trans man.
   You've lived here a while, and know most faces. You find yourself wondering what the people on the street make of you.
@@ -50,18 +54,19 @@ The street lamps on Marmalade Row are still on, though the sky behind the roofs 
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .               ? ? ?
-.  .               # ? ?
-y  @               + ? ?
-.  aT              # ? ?
-+  .               ? ? ?
-?  .               ? ? ?
-?  c*              ? ? ?
-?  **************c ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+2 .               ? ? ?
+. .               # ? ?
+y @               + ? ?
+. 1T              # ? ?
++ .               ? ? ?
+? .               ? ? ?
+? c*              ? ? ?
+? **************c ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+Who's who: 1 the salesperson · 2 the clerk and the guest, sitting at the table
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > look
@@ -76,17 +81,18 @@ The street lamps on Marmalade Row are still on, though the sky behind the roofs 
   • To the southwest: the closed Fischer door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .               ? ? ?
-.  .               # ? ?
-y  @               + ? ?
-.  aT              # ? ?
-+  .               ? ? ?
-?  .               ? ? ?
-?  c*              ? ? ?
-?  **************c ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
-?  .               ? ? ?
+2 .               ? ? ?
+. .               # ? ?
+y @               + ? ?
+. 1T              # ? ?
++ .               ? ? ?
+? .               ? ? ?
+? c*              ? ? ?
+? **************c ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+? .               ? ? ?
+Who's who: 1 the salesperson · 2 the clerk and the guest, sitting at the table
 
 > wait until evening
 
@@ -184,7 +190,8 @@ Rain, light and patient. Umbrellas come out along Marmalade Row one by one, as i
 ? **************c ? ? ?
 + .               # ? ?
 + @               + ? ?
-+ a               # ? ?
++ 1               # ? ?
+Who's who: 1 Pablo Kim, lying still
 
 > walk to the street phone
 
@@ -217,10 +224,11 @@ You're hungry.
   • Samuel Kim has a far-off look.
   • Familiar faces: Noah Kim (Pablo Kim's child), Maya Kim (Pablo Kim's child), and Samuel Kim (Pablo Kim's child).
 
-@a    . . . .
-aa    . # ? ?
+@1    . . . .
+2     . # ? ?
 *     * # ? ?
 ****c . ? ? ?
+Who's who: 1 Samuel Kim · 2 Noah Kim and Maya Kim
 
 > talk to noah kim
 What do you say?
@@ -382,17 +390,18 @@ You're hungry.
   • The chef has a small smile at the corners of their mouth.
   • Familiar faces: the chef and the salesperson.
 
-? ? ? .    .
-. ? # C    .
-y . / @aa* T
-. ? # .    .
-? ? ? #    #
-? ? ? ?    ?
-? ? ? ?    ?
-? ? ? ?    ?
-? ? ? ?    ?
-? ? ? ?    ?
-? ? ? ?    ?
+? ? ? .   .
+. ? # C   .
+y . / @1* T
+. ? # .   .
+? ? ? #   #
+? ? ? ?   ?
+? ? ? ?   ?
+? ? ? ?   ?
+? ? ? ?   ?
+? ? ? ?   ?
+? ? ? ?   ?
+Who's who: 1 the chef and the salesperson
 
 > talk to the chef
 What do you say?

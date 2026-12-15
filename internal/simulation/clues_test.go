@@ -47,6 +47,7 @@ func nightSightings(b *Town, id string) []NotebookEntry {
 // out on the street see who passes close by, and the culprit doesn't hear
 // their own blow. Nothing is remembered on the street from afar.
 func TestEveningSightings(t *testing.T) {
+	t.Parallel()
 	sawCulprit := 0
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
@@ -84,6 +85,7 @@ func TestEveningSightings(t *testing.T) {
 // heard, one thing at a time with the time, until they have told it all; the
 // player keeps each as an account. Before the body is found, nobody is asked.
 func TestAskingAboutLastNight(t *testing.T) {
+	t.Parallel()
 	early := mysteryTown(t, 0)
 	m := early.town.Mystery
 	var someone string
@@ -137,6 +139,7 @@ func TestAskingAboutLastNight(t *testing.T) {
 // them there. Asking that person finds the lie out: the player and the
 // witness both trust the culprit less.
 func TestTheCulpritLies(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		if !found || !c.town.Entities[c.town.Mystery.Culprit].aware() {
@@ -186,6 +189,7 @@ func TestTheCulpritLies(t *testing.T) {
 // Tampered clues are rejected: an alibi from someone who isn't the culprit,
 // and an evening sighting in a town without a mystery.
 func TestBrokenCluesAreRejected(t *testing.T) {
+	t.Parallel()
 	c, _ := untilFound(t, 1)
 	b := c.town
 	m := b.Mystery

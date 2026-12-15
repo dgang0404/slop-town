@@ -7,6 +7,7 @@ import (
 )
 
 func TestPackListPhrasesLoadFromCatalog(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	if !b.sized() || b.Phrases["basement-reason-flood"] == "" || b.Phrases["keepsake-use-pocket-mirror"] == "" {
 		t.Fatal("missing pack list phrases", b.ContentVersion)

@@ -8,6 +8,7 @@ import "testing"
 // swing two steps a feeling (never the calm), and nobody's pace is the town's
 // one twelve hours (owner request, 2 December 2026).
 func TestMoodsMoveAtEachPersonsPace(t *testing.T) {
+	t.Parallel()
 	paces, swings := map[int]bool{}, map[int]int{}
 	var calmLow, nervousLow, warmGood, pricklyGood []int
 	for seed := range int64(6) {

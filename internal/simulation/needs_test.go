@@ -10,6 +10,7 @@ import (
 // Weights come from nature and values: company for the outgoing, time alone
 // for introverts, family only for those with family, work only with a job.
 func TestNeedWeights(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
@@ -35,6 +36,7 @@ func TestNeedWeights(t *testing.T) {
 // What someone's doing meets their needs: time alone at home, fresh air on
 // the street, company beside someone from outside the family.
 func TestMeetingNeeds(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	someone := ""
@@ -70,6 +72,7 @@ func TestMeetingNeeds(t *testing.T) {
 // Focus follows how well needs are met; a strong need unmet for a day lowers
 // mood in the evening; the player feels a strong need after eight hours.
 func TestFocusMoodAndFeeling(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	now := int64(3 * minutesPerDay)
@@ -106,6 +109,7 @@ func TestFocusMoodAndFeeling(t *testing.T) {
 // Townsfolk choose their outing by need: someone short of company goes to the
 // bakery; an introvert who's had their fill of the bakery but no fresh air walks.
 func TestChoosingTheDay(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	tick := int64(2*60 + 60) // 10:00 on day one: the bakery is open.
 	var outgoing, introvert string
@@ -137,6 +141,7 @@ func TestChoosingTheDay(t *testing.T) {
 
 // Broken needs are rejected.
 func TestBrokenNeedsAreRejected(t *testing.T) {
+	t.Parallel()
 	for name, breakIt := range map[string]func(*SpatialEntity){
 		"unknown need":     func(e *SpatialEntity) { e.Met = map[string]int64{"cake": 5} },
 		"unknown feeling":  func(e *SpatialEntity) { e.NeedFelt = "want_cake" },

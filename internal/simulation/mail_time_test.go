@@ -40,6 +40,7 @@ func deliveredAt(c *Coordinator) int64 {
 // On town time a letter takes three hours to arrive, as three turns did on
 // the 24-turn day. Earlier saves keep three turns.
 func TestLettersTakeThreeHours(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

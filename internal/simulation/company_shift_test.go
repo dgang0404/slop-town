@@ -9,6 +9,7 @@ import (
 // Familiar company makes someone readier to speak, and strangers beyond the
 // first make them less ready. The guest and the clerk know each other.
 func TestCompanyShiftFromFamiliarity(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk, porter = "town/player", "town/guest", "town/clerk", "town/porter"
 	c := feelingsTown(t, 42)
 	b := c.town
@@ -98,6 +99,7 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 // An introverted table that knows nothing goes quiet for a stranger. Once the player
 // has introduced themselves to both, the clerk says they don't know instead.
 func TestIntroducingYourselfDrawsAShyTableOut(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := feelingsTown(t, 12)
 	b := c.town

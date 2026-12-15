@@ -7,6 +7,7 @@ import (
 )
 
 func TestSeededPlayerIdentitySeed42(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	player := c.town.Entities[c.town.playerID()]
 	if player.IdentityName == "" || player.PlayerRole == "" || player.PronounSubject == "" {
@@ -18,6 +19,7 @@ func TestSeededPlayerIdentitySeed42(t *testing.T) {
 }
 
 func TestQuestTaskWordingSeed42(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 8, 1, nil)
 	b := c.town
 	if len(b.Quests) == 0 {

@@ -18,6 +18,7 @@ import (
 // worked, and only to them, so the town's total never changes; counting
 // gives the exact amount; and the save restores.
 func TestMoneyAndWages(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	b := c.town
 	if !slices.Contains(currencies, b.currency()) {
@@ -94,6 +95,7 @@ func TestMoneyAndWages(t *testing.T) {
 // something in an open shop, is refused taking another without paying, and
 // sees what's for sale; and the save restores.
 func TestShopsAndSales(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	total := func(b *Town) int64 { return b.moneyTotal() }
 	start := total(c.town)

@@ -68,6 +68,7 @@ type Business struct {
 	Number  int
 	Worker  string
 	Helpers []string `json:",omitempty"` // Who else works there, in a big town (staff.go).
+	Roles   []string `json:",omitempty"` // Each helper's role, in order: a nurse, a receptionist (roles.go).
 	Money   int64    `json:",omitempty"` // Its money, for wages and supplies (money.go).
 }
 
@@ -197,6 +198,7 @@ func (b *Town) addBusinesses(chosen int) error {
 		order[i] = i
 	}
 	shuffle(b.Seed, "town/business-kinds", order)
+	b.flavourFirst(kinds, order) // setting_era.go
 	shuffle(b.Seed, "town/workers", workers)
 	for i := range n {
 		k := kinds[order[i%len(order)]]
@@ -267,6 +269,9 @@ func capitalize(s string) string {
 func (b *Town) Career(id string) string {
 	if bz := b.workplaceOf(id); bz != nil {
 		k := b.kindOf(bz)
+		if role := roleOf(bz, id); role != "" {
+			return role + " at the " + k.Name // roles.go
+		}
 		return k.Job + " at the " + k.Name
 	}
 	if h := b.handOf(id); h != nil {
@@ -323,6 +328,9 @@ func (b *Town) validBusinesses() error {
 		if bz.Entry.FloorID != bz.FloorID || !b.isFloorCell(bz.Entry) || !b.isFloorCell(bz.Outside) || b.cellAt(bz.Outside).SpaceID != b.StreetID {
 			return fmt.Errorf("invalid way into %q", bz.Kind)
 		}
+	}
+	if err := b.validRoles(); err != nil { // roles.go
+		return err
 	}
 	if err := b.validHelpers(workers); err != nil {
 		return err

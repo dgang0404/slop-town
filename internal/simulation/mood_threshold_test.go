@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestSpiritLinesFollowNature(t *testing.T) {
+	t.Parallel()
 	sawLow, sawGood := map[int]bool{}, map[int]bool{}
 	for seed := int64(1); seed <= 20; seed++ {
 		c := townWith(t, seed, TownVillage, 0, -1, nil)
@@ -65,6 +66,7 @@ func TestSpiritLinesFollowNature(t *testing.T) {
 }
 
 func TestOlderTownsShareOneSpiritLine(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	b := c.town
 	const guest = "town/guest"

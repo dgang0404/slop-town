@@ -362,3 +362,18 @@ Fifteen printouts no longer matched their scripts. Most had stopped matching whe
 - **Seeing an arrest isn't a moment of the story.** In overhearing, the day's story ends with naming Leila Kowalski, not with seeing Ana Kim take her away.
 
 **Checked.** Every printout replays exactly on the finished build: the eight played again and the seven law and base-game printouts. The base-game printout was read again.
+
+## Fighting as a choice in the moment (owner, 14 December 2026)
+
+"They should be able to; it's just that the enforcement is too OP in the base game. It will not end up like a crime-sandbox game. That can be a mod where the player starts out with really high combat and the law enforcement isn't that high. I think players will think it's funny that it's an option: when losing at poker, or getting a bad day at work, deciding to hit your boss's face. Depending on the mods you have, the text could be funny. The player will have the option to turn back time anyway."
+
+- **An option in the moments that call for it,** for the player and the townsfolk alike:
+  - losing a big hand at poker;
+  - a dressing-down at work;
+  - being called out in a lie;
+  - a quarrel that turns.
+  
+  Next to the usual choices sits a seeded line such as "Punch your boss on the nose". It's never the first choice, and it doesn't come every time.
+- **Funny, by the words.** What happens is told with comic timing, and the words follow the packs that are on ([richer words](richer-words.md), the words follow the mods). In the base game the law still comes, still wins, and the cell's keepsake still offers to turn back time.
+- **Townsfolk choose it too,** rarely, by nature, mood and drink. So fights happen in town without the player, by the same rules, and the law deals with them. Today only the player ever starts one.
+- **A brawler's pack, not the base game:** the player starts with high fighting skill and the law is weaker. Fights can be won against the law, and getting away is possible. It's a mod, so the base game stays wholesome.

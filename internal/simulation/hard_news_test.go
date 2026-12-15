@@ -7,6 +7,7 @@ import "testing"
 // worded by the listener's warmth, and isn't thanks; other news still is,
 // and older towns thank for both.
 func TestHardNewsDrawsConcern(t *testing.T) {
+	t.Parallel()
 	b := &Town{ContentVersion: latestContentVersion, Seed: 42,
 		Entities: map[string]SpatialEntity{
 			"town/teller": {Kind: Actor}, "town/warm": {Kind: Actor, Warm: 9}, "town/prickly": {Kind: Actor, Warm: 2},

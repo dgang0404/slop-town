@@ -121,6 +121,75 @@ var plays = []Play{
 		{Title: "Parted", Beats: []string{BeatDeath, BeatFoundDead}, Same: true, Lines: []Epigraph{
 			{"story-of-more-woe", "For never was a story of more woe than this of Juliet and her Romeo.", "Romeo and Juliet, Act 5, Scene 3"}}},
 	}},
+	// More of the comedies, romances and problem plays (the owner, 14 December
+	// 2026: all of Shakespeare's works, so a big town's parts can tell
+	// different stories). Themes, not lines: they quote nothing.
+	{ID: "comedy-of-errors", Name: "The Comedy of Errors", Stages: []Stage{
+		{Title: "Strangers in the street", ResidentTitle: "A busy street", Beats: []string{BeatPlace}},
+		{Title: "Taken for someone else", Beats: []string{BeatRumor}},
+		{Title: "Words at cross purposes", Beats: []string{BeatConfront, BeatCalledOut, "felt:" + feelIrritated}},
+		{Title: "All made plain", Beats: []string{BeatLieFound, "felt:" + feelPleased}},
+	}},
+	{ID: "taming-of-the-shrew", Name: "The Taming of the Shrew", Stages: []Stage{
+		{Title: "A sharp first meeting", Beats: []string{BeatMet}},
+		{Title: "Crossed words", Beats: []string{"felt:" + feelIrritated}, Same: true},
+		{Title: "A kindness", Beats: []string{BeatHelped, BeatHelpedBy}, Same: true},
+		{Title: "A match after all", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Same: true},
+	}},
+	{ID: "two-gentlemen", Name: "The Two Gentlemen of Verona", Stages: []Stage{
+		{Title: "Old friends", Beats: []string{BeatLetIn, BeatMet}},
+		{Title: "A third between them", Beats: []string{BeatMet}},
+		{Title: "Friendship strained", Beats: []string{BeatRumor, BeatCalledOut, "felt:" + feelIrritated}},
+		{Title: "Friends again", Beats: []string{BeatConfessed, "felt:" + feelPleased}},
+	}},
+	{ID: "loves-labours-lost", Name: "Love's Labour's Lost", Stages: []Stage{
+		{Title: "A resolution", Beats: []string{BeatHope}},
+		{Title: "Company after all", Beats: []string{BeatMet}},
+		{Title: "Welcomed in", Beats: []string{BeatLetIn, "felt:" + feelPleased}},
+		{Title: "A year to wait", Beats: []string{"felt:" + feelLow}},
+	}},
+	{ID: "merry-wives", Name: "The Merry Wives of Windsor", Stages: []Stage{
+		{Title: "Gossip", Beats: []string{BeatRumor}},
+		{Title: "A face that slips", Beats: []string{BeatSlip}},
+		{Title: "Neighbours compare notes", Beats: []string{BeatLieFound, BeatConfront}},
+		{Title: "A laugh shared", Beats: []string{"felt:" + feelPleased, "felt:" + feelEmbarrassed}},
+	}},
+	{ID: "alls-well", Name: "All's Well That Ends Well", Stages: []Stage{
+		{Title: "A hope", Beats: []string{BeatHope}},
+		{Title: "Help given", Beats: []string{BeatHelped}},
+		{Title: "Owed thanks", Beats: []string{BeatHelpedBy, "felt:" + feelPleased}},
+		{Title: "Ends well", Beats: []string{BeatGoal}},
+	}},
+	{ID: "measure-for-measure", Name: "Measure for Measure", Stages: []Stage{
+		{Title: "Someone taken in", Beats: []string{BeatSawTaken, BeatTaken}},
+		{Title: "Talk of it", Beats: []string{BeatRumor}},
+		{Title: "Words with the one in charge", Beats: []string{BeatConfront, BeatCalledOut}},
+		{Title: "The truth owned", Beats: []string{BeatConfessed, BeatLieFound}},
+	}},
+	{ID: "pericles", Name: "Pericles", Stages: []Stage{
+		{Title: "Far from home", ResidentTitle: "Out of one's way", Beats: []string{BeatPlace}},
+		{Title: "Kindness from strangers", Beats: []string{BeatHelpedBy, BeatLetIn}},
+		{Title: "Hard times", Beats: []string{"felt:" + feelLow}},
+		{Title: "Found again", Beats: []string{"felt:" + feelPleased, BeatGoal}},
+	}},
+	{ID: "cymbeline", Name: "Cymbeline", Stages: []Stage{
+		{Title: "A slander", Beats: []string{BeatRumor}},
+		{Title: "Doubt", Beats: []string{"felt:" + feelLow, "felt:" + feelIrritated}},
+		{Title: "The lie unpicked", Beats: []string{BeatLieFound, BeatSlip}},
+		{Title: "Forgiven", Beats: []string{BeatConfessed, "felt:" + feelPleased}},
+	}},
+	{ID: "troilus-and-cressida", Name: "Troilus and Cressida", Stages: []Stage{
+		{Title: "A promise", Beats: []string{"felt:" + feelPleased, BeatLetIn}},
+		{Title: "Rumours from the other side", Beats: []string{BeatRumor}},
+		{Title: "Broken faith", Beats: []string{BeatLieFound, BeatCalledOut}},
+		{Title: "Bitter wisdom", Beats: []string{"felt:" + feelLow}},
+	}},
+	{ID: "two-noble-kinsmen", Name: "The Two Noble Kinsmen", Stages: []Stage{
+		{Title: "Two friends", Beats: []string{BeatLetIn, BeatMet}},
+		{Title: "Fond of the same one", Beats: []string{"felt:" + feelPleased}},
+		{Title: "Rivals", Beats: []string{"felt:" + feelIrritated, BeatConfront}},
+		{Title: "A hard settling", Beats: []string{BeatGoal, "felt:" + feelLow}},
+	}},
 }
 
 func (b *Town) playList() []Play {
@@ -248,7 +317,7 @@ func (p PlayProgress) stageOn(day int64) int {
 func (b *Town) playOpening(p PlayProgress, tick int64) string {
 	day := townDay(tick)
 	stage := p.stageOn(day)
-	if stage < 0 || seededSample(b.Seed, "play/line", uint64(day))%playShapeEvery != 0 {
+	if !quoteShakespeare || stage < 0 || seededSample(b.Seed, "play/line", uint64(day))%playShapeEvery != 0 {
 		return ""
 	}
 	lines := p.Play.Stages[stage].Lines

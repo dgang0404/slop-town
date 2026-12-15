@@ -9,6 +9,7 @@ import (
 // Everyone but the player holds values from the town's list, children as
 // their household does, and the town's culture shows across many towns.
 func TestValuesComeFromTheTown(t *testing.T) {
+	t.Parallel()
 	sums := map[string]int{}
 	for seed := range int64(10) {
 		c := townWith(t, seed, TownTown, 0, -1, nil)
@@ -61,6 +62,7 @@ func sameValues(a, b map[string]int) bool {
 
 // A pack sets a town's culture by changing a value's lean.
 func TestAPackSetsTheCulture(t *testing.T) {
+	t.Parallel()
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"honest-town", 1}, Values: &ListEdit[Value]{Mode: ListChange, Entries: []Value{{"honesty", "honesty", 3}}}}})
 	if err != nil {
 		t.Fatal(err)
@@ -88,6 +90,7 @@ func TestAPackSetsTheCulture(t *testing.T) {
 // Honesty makes a lie cost more; family warms faster to family; privacy tells
 // only people one knows.
 func TestValuesGuideWhatPeopleDo(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	someone := b.TownsfolkID(1)
@@ -143,6 +146,7 @@ func TestValuesGuideWhatPeopleDo(t *testing.T) {
 
 // Broken values are rejected.
 func TestBrokenValuesAreRejected(t *testing.T) {
+	t.Parallel()
 	for name, values := range map[string]map[string]int{
 		"unknown value": {"bravery": 2},
 		"zero":          {valueHonesty: 0},

@@ -27,6 +27,7 @@ func offered(c *Coordinator, to, words string) bool {
 // step, and the one consoled warms to them. Without warmth, or with nothing
 // showing, the line isn't there.
 func TestConsoling(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	withTraits(b, player, func(e *SpatialEntity) { e.Warm = traitMiddle })
@@ -54,6 +55,7 @@ func TestConsoling(t *testing.T) {
 
 // At the bakery table, a warm resident consoles the other when their feeling shows.
 func TestATableConsoles(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	withTraits(b, clerk, func(e *SpatialEntity) { e.Warm, e.Irritated = 8, 0 })
 	withTraits(b, guest, func(e *SpatialEntity) { e.Warm, e.Embarrassed, e.EmbarrassedFade, e.Irritated = 5, 2, 30, 0 })
@@ -67,6 +69,7 @@ func TestATableConsoles(t *testing.T) {
 // Someone curious can draw a person out: asked what else they've noticed,
 // they tell the next thing after the one they'd tell first.
 func TestDrawingSomeoneOut(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	if offered(c, guest, b.moreNewsWords()) {
@@ -104,6 +107,7 @@ func TestDrawingSomeoneOut(t *testing.T) {
 
 // Someone prickly speaks plainly, and a careful listener trusts them for it.
 func TestSpeakingPlainly(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	if got := b.plainly(player, "I saw the porter sit down."); got != "I saw the porter sit down." {
 		t.Fatal("a player of middling warmth spoke plainly:", got)
@@ -127,6 +131,7 @@ func TestSpeakingPlainly(t *testing.T) {
 
 // An introvert can keep it short, and it costs the listener nothing.
 func TestKeepingItShort(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	if offered(c, guest, b.shortWords()) {
@@ -151,6 +156,7 @@ func TestKeepingItShort(t *testing.T) {
 
 // Towns from before it have none of these.
 func TestWaysOnlyInNewTowns(t *testing.T) {
+	t.Parallel()
 	c := feelingsTown(t, 42)
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Warm, e.Curious, e.Outgoing = 8, 8, 2 })
 	withTraits(c.town, guest, func(e *SpatialEntity) { e.Embarrassed, e.EmbarrassedFade = 2, 3 })

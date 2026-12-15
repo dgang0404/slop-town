@@ -21,6 +21,7 @@ func secondTableTown(t *testing.T, table bool) *Coordinator {
 }
 
 func TestSecondTableIsGeneratedAroundTheCorner(t *testing.T) {
+	t.Parallel()
 	c := secondTableTown(t, true)
 	b := c.town
 	guest, clerk := b.Entities["town/guest"], b.Entities["town/clerk"]
@@ -53,6 +54,7 @@ func TestSecondTableIsGeneratedAroundTheCorner(t *testing.T) {
 
 // Both circles speak during the same turn. What each person keeps depends on where they are.
 func TestSecondTableTalksDuringTheCheckIn(t *testing.T) {
+	t.Parallel()
 	const player, baker, porter = "town/player", "town/baker", "town/porter"
 	run := func(table bool, start ...Direction) *Coordinator {
 		c := secondTableTown(t, table)
@@ -140,6 +142,7 @@ func TestSecondTableTalksDuringTheCheckIn(t *testing.T) {
 }
 
 func TestSecondTableSaveNeedsItsPeople(t *testing.T) {
+	t.Parallel()
 	c := secondTableTown(t, true)
 	data, err := c.town.Snapshot()
 	if err != nil {
@@ -169,6 +172,7 @@ func TestSecondTableSaveNeedsItsPeople(t *testing.T) {
 
 // The people at the table remember their own exchange and retell it when asked.
 func TestSecondTableRetellsItsOwnExchange(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := secondTableTown(t, true)
 	for c.clock.Tick() < 8 {
@@ -225,6 +229,7 @@ func TestSecondTableRetellsItsOwnExchange(t *testing.T) {
 
 // Sitting with the guest and the clerk makes the player part of their exchange.
 func TestJoiningTheSecondTable(t *testing.T) {
+	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := secondTableTown(t, true)
 	for i, d := range []Direction{South, South, West} {

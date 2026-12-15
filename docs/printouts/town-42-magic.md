@@ -14,6 +14,8 @@ This is one of [the printouts of mods stacking](README.md). **Recorded again on 
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
 
 ```
@@ -43,18 +45,19 @@ The pavements of Moonwell Row are still wet, and hold the sky in long grey strip
   • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .             # ? ?
-y  @             + ? ?
-.  T             # ? ?
-aa a             ? ? ?
-+  c*            ? ? ?
-?  ************c ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+. .             # ? ?
+y @             + ? ?
+. T             # ? ?
+1 2             ? ? ?
++ c*            ? ? ?
+? ************c ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > what can I do here?
@@ -67,7 +70,7 @@ Available actions
     walk to, examine: the hamburger egg, the meatball egg, the ham egg, the lamb chop egg, the painted food basket, the laying coop, the door of the greengrocer's, the carrot
     examine, water: the mint planter
     examine: the street phone
-  Your time: practise painting, practise music, wait, rest, listen, search
+  Your time: practise painting, practise music, wait, rest, listen, search, look for bugs
   Other: call the warden's lodge
 Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other.
 
@@ -123,17 +126,18 @@ You are in the bakery.
   • Beside you: the prep bench.
   • Familiar faces: the baker and the porter.
 
-. ?  # C  .
-y aa / @* T
-. ?  # .  .
-? ?  ? .  .
-? ?  ? #  #
-? ?  ? ?  ?
-? ?  ? ?  ?
-? ?  ? ?  ?
-? ?  ? ?  ?
-? ?  ? ?  ?
-? ?  ? ?  ?
+. ? # C  .
+y 1 / @* T
+. ? # .  .
+? ? ? .  .
+? ? ? #  #
+? ? ? ?  ?
+? ? ? ?  ?
+? ? ? ?  ?
+? ? ? ?  ?
+? ? ? ?  ?
+? ? ? ?  ?
+Who's who: 1 the baker and the porter
 
 > what can I do here?
 Available actions
@@ -276,17 +280,18 @@ A bright, rinsed morning. The gutters on Moonwell Row are still running from the
   • To the southeast: the closed Popescu door at number 2.
   • Familiar faces: the clerk, the guest, and Rowan Popescu.
 
-.  .             # ? ?
-y  .             ? ? ?
-.  T             # ? ?
-aa @             # ? ?
-+  c*a           + ? ?
-?  ************c ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
+. .             # ? ?
+y .             ? ? ?
+. T             # ? ?
+1 @             # ? ?
++ c*2           + ? ?
+? ************c ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 Rowan Popescu
 
 > hi rowan popescu
 
@@ -368,9 +373,10 @@ You are in the greengrocer's.
   • Familiar face: Yuki Thistlewood (the greengrocer at the greengrocer's).
 
 ? #  # ? ?
-# @a * . #
+# @1 * . #
 # .  . . #
 ? #  # # ?
+Who's who: 1 Yuki Thistlewood
 
 > hi yuki thistlewood
 
@@ -464,7 +470,7 @@ Available actions
     examine, knock on: the painted door
     examine, harvest: the mint planter
     examine: the street phone
-  Your time: practise painting, practise music, wait, rest, listen, search
+  Your time: practise painting, practise music, wait, rest, listen, search, look for bugs
   Other: call the warden's lodge
 Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other.
 
@@ -508,17 +514,18 @@ Cloud as flat and white as a sheet of paper. Everything on Moonwell Row looks dr
   • To the southeast: the closed Popescu door at number 2.
   • Familiar faces: the clerk and the guest.
 
-.  .             # ? ?
-y  .             ? ? ?
-.  T             # ? ?
-aa @             # ? ?
-+  c*            + ? ?
-?  ************c ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
+. .             # ? ?
+y .             ? ? ?
+. T             # ? ?
+1 @             # ? ?
++ c*            + ? ?
+? ************c ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table
 
 > talk to the clerk
 What do you say?
@@ -695,17 +702,18 @@ Cloud as flat and white as a sheet of paper. Everything on Moonwell Row looks dr
   • In the painted food basket: the carrot.
   • Familiar faces: the guest, the baker, and the porter.
 
-. .             #   ? .
-Y @             /aa * T
-. T             #   ? .
-a .             ?   ? ?
-+ c*            ?   ? ?
-? ************c ?   ? ?
-? .             ?   ? ?
-? .             ?   ? ?
-? .             ?   ? ?
-? .             ?   ? ?
-? .             ?   ? ?
+. .             #  ? .
+Y @             /1 * T
+. T             #  ? .
+2 .             ?  ? ?
++ c*            ?  ? ?
+? ************c ?  ? ?
+? .             ?  ? ?
+? .             ?  ? ?
+? .             ?  ? ?
+? .             ?  ? ?
+? .             ?  ? ?
+Who's who: 1 the baker and the porter · 2 the guest, sitting at the table
 
 > wait 90
 
@@ -773,7 +781,6 @@ The Book of a Life
 A neighbour's days in a village of 10 on Moonwell Row, after Twelfth Night.
 
 Chapter 1 — A familiar town
-“If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
 Day 1 of spring, year 1
 I brought the clerk what he'd asked for. The evening passed pleasantly on the street. The night passed peacefully at home.

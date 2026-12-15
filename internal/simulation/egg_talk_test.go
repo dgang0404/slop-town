@@ -9,6 +9,7 @@ import (
 // Someone who has seen the coop can remark on the eggs, and each person
 // answers in their own take, the same take every time.
 func TestTalkingAboutTheEggs(t *testing.T) {
+	t.Parallel()
 	takes := map[string]int{}
 	for seed := range int64(10) {
 		b := townWith(t, seed, TownVillage, 0, -1, nil).town
@@ -46,6 +47,7 @@ func TestTalkingAboutTheEggs(t *testing.T) {
 // The remark is offered only to someone who has seen the coop or an egg,
 // and never to the grieving.
 func TestEggTalkNeedsTheEggs(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 3, TownVillage, 0, -1, nil)
 	b := c.town
 	listener := b.TownsfolkID(1)

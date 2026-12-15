@@ -26,6 +26,10 @@ Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken
 
 **Recorded again on 14 December 2026** from the same commands, after shops were added ([money](../plans/money.md), step 2): an open shop's wares are on its counter, counted ("three bags of apples"), and `look` there says what's for sale and the prices. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
+Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
@@ -33,10 +37,10 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 ```
 ```
 A look at your town (seed 11)
-  Present day. An ordinary village, where everyone knows the baker's hours.
+  The nineteen-twenties. A village of gas lamps and new wireless sets, where everyone knows the baker's hours.
   A village of 7 people on Teacup Lane, with the confectionery, a bookshop, a sweet shop and a police station.
-  Teacup Lane runs beside a canal nobody uses any more, and the old towpath is everyone's shortcut.
-  The confectionery has stood here for a hundred and twenty years; the bookshop opened sixty-nine years ago, the sweet shop forty-seven and the police station a hundred and seventeen.
+  Teacup Lane runs down to the quay, and every door smells a little of salt and tar.
+  The confectionery has stood here for seventy-five years; the bookshop opened twenty-nine years ago, the sweet shop two and the police station seventeen.
   Aisha Delacroix: the bookseller at the bookshop, lives at 2 Teacup Lane.
   Oluwaseun Chowdhury: the police constable at the police station, lives at 4 Teacup Lane.
   Ama Lindqvist: the confectioner at the sweet shop, lives at 1 Teacup Lane.
@@ -55,16 +59,17 @@ The pavements of Teacup Lane are still wet, and hold the sky in long grey strips
   • To the southwest: the closed Lindqvist door.
   • Familiar faces: the clerk, the guest, and the salesperson.
 
-aa .          ? ? ?
-.  .          # ? ?
-y  @          + ? ?
-.  aT         # ? ?
-+  .          ? ? ?
-?  c*         ? ? ?
-?  *********c ? ? ?
-?  .          ? ? ?
-?  .          ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+2 .          ? ? ?
+. .          # ? ?
+y @          + ? ?
+. 1T         # ? ?
++ .          ? ? ?
+? c*         ? ? ?
+? *********c ? ? ?
+? .          ? ? ?
+? .          ? ? ?
+Who's who: 1 the salesperson · 2 the clerk and the guest, sitting at the table
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > what can I do here?
@@ -79,7 +84,7 @@ Available actions
     examine, water: the mint planter
     examine: the street phone
     the eggs in the laying coop…
-  Your time: practise yo-yo, practise painting, wait, rest, listen, search
+  Your time: practise yo-yo, practise painting, wait, rest, listen, search, look for bugs
   Other: ask the salesperson for their number, call the police station
 Type actions all for every command in full, or open a group: actions going, actions people, actions things, actions your time, actions other, actions eggs.
 
@@ -162,15 +167,16 @@ You are in the confectionery.
   • Beside you: the prep bench.
   • Familiar faces: the chef and the salesperson.
 
-? ?  ? .  .
-. ?  # C  .
-y aa / @* T
-. ?  # .  .
-? ?  ? #  #
-? ?  ? ?  ?
-? ?  ? ?  ?
-? ?  ? ?  ?
-? ?  ? ?  ?
+? ? ? .  .
+. ? # C  .
+y 1 / @* T
+. ? # .  .
+? ? ? #  #
+? ? ? ?  ?
+? ? ? ?  ?
+? ? ? ?  ?
+? ? ? ?  ?
+Who's who: 1 the chef and the salesperson
 
 > go out to the street
 
@@ -281,15 +287,16 @@ Rain, light and patient. Umbrellas come out along Teacup Lane one by one, as if 
   • To the southwest: the damp mint planter and the closed Lindqvist door.
   • Familiar faces: the clerk and the guest.
 
-aa @         # ? ?
-.  .         # ? ?
-y  .         ? ? ?
-.  T         # ? ?
-+  .         ? ? ?
-?  c         ? ? ?
-?  ********c ? ? ?
-?  .         ? ? ?
-?  .         ? ? ?
+1 @         # ? ?
+. .         # ? ?
+y .         ? ? ?
+. T         # ? ?
++ .         ? ? ?
+? c         ? ? ?
+? ********c ? ? ?
+? .         ? ? ?
+? .         ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table
 
 > go into the sweet shop
 
@@ -309,9 +316,10 @@ For sale here: a bag of sweets, 1 bobbin; a bar of toffee, 2 bobbins; a stick of
   • Familiar face: Ama Lindqvist (the confectioner at the sweet shop).
 
 ? #  #   ? ?
-# @a *** . #
+# @1 *** . #
 # .  .   . #
 ? #  #   # ?
+Who's who: 1 Ama Lindqvist
 
 > hi ama lindqvist
 
@@ -370,9 +378,10 @@ For sale here: a novel, 16 bobbins; a book of poems, 6 bobbins; a guidebook, 7 b
   • Familiar face: Aisha Delacroix (the bookseller at the bookshop).
 
 ? #  #   ? ?
-# @a *** . #
+# @1 *** . #
 # .  .   . #
 ? #  #   # ?
+Who's who: 1 Aisha Delacroix
 
 > hi aisha delacroix
 
@@ -440,6 +449,8 @@ It is afternoon now. Thin sun between the chimneys, and long blue shadows across
 
 > places
 Places you've been
+  the bookshop
+  the sweet shop
   the confectionery
 Type travel to NAME to fast travel to a place's entrance from anywhere.
 
@@ -457,15 +468,16 @@ Thin sun between the chimneys, and long blue shadows across Teacup Lane.
   • To the northeast: the closed Chowdhury door.
   • Familiar faces: the clerk and the guest.
 
-aa .          ? ? ?
-.  .          ? ? ?
-?  .          ? ? ?
-?  T          ? ? ?
-?  .          ? ? ?
-+  c          + ? ?
-+  @********c + ? ?
-+  .          + ? ?
-?  .          ? ? ?
+1 .          ? ? ?
+. .          ? ? ?
+? .          ? ? ?
+? T          ? ? ?
+? .          ? ? ?
++ c          + ? ?
++ @********c + ? ?
++ .          + ? ?
+? .          ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table
 
 > walk to the clerk
 
@@ -505,15 +517,16 @@ The last of the light catches a weathervane above Teacup Lane and lets it go. Yo
   • To the southwest: the closed Lindqvist door.
   • Familiar faces: the clerk, the guest, the chef, the salesperson, and Aisha Delacroix (the bookseller at the bookshop).
 
-aa .          ? ?   ?
-.  .          # ?   .
-Y  @          / aa* T
-.  T          # ?   .
-+  .          ? ?   ?
-?  c          ? ?   ?
-?  ********ca ? ?   ?
-?  .          ? ?   ?
-?  .          ? ?   ?
+1 .          ? ?  ?
+. .          # ?  .
+Y @          / 2* T
+. T          # ?  .
++ .          ? ?  ?
+? c          ? ?  ?
+? ********c3 ? ?  ?
+? .          ? ?  ?
+? .          ? ?  ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the chef and the salesperson · 3 Aisha Delacroix
 
 > wait until late evening
 
@@ -606,15 +619,16 @@ The wind has the washing out straight on every line behind Teacup Lane, and a ha
   • To the southwest: the closed Lindqvist door.
   • Familiar faces: the clerk, the guest, the chef, and the salesperson.
 
-aa .          ? ?   ?
-.  .          # ?   .
-Y  @          / aa* T
-.  T          # ?   .
-+  .          ? ?   ?
-?  c          ? ?   ?
-?  *********c ? ?   ?
-?  .          ? ?   ?
-?  .          ? ?   ?
+1 .          ? ?  ?
+. .          # ?  .
+Y @          / 2* T
+. T          # ?  .
++ .          ? ?  ?
+? c          ? ?  ?
+? *********c ? ?  ?
+? .          ? ?  ?
+? .          ? ?  ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the chef and the salesperson
 
 > walk to the clerk
 
@@ -641,7 +655,6 @@ The Book of a Life
 A neighbour's days in a village of 7 on Teacup Lane, after Twelfth Night.
 
 Chapter 1 — A familiar town
-“If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
 Day 1 of spring, year 1
 Nothing happened all morning on the street. Nothing happened all afternoon on the street. Nothing happened all night at home.

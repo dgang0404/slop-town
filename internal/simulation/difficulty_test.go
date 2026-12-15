@@ -6,10 +6,11 @@ import "testing"
 // The save records the difficulty it was started on. Medium is saved the way
 // every older save is, with nothing.
 func TestTheSaveKeepsItsDifficulty(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct{ level, saved, shown string }{
 		{"", "", Medium}, {Medium, "", Medium}, {Easy, Easy, Easy}, {Hard, Hard, Hard}, {SuperHard, SuperHard, SuperHard},
 	} {
-		c, err := (TownSetup{Practice: true, Difficulty: tc.level}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := fullTown(TownSetup{Difficulty: tc.level}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(tc.level, err)
 		}
@@ -27,10 +28,10 @@ func TestTheSaveKeepsItsDifficulty(t *testing.T) {
 			t.Fatal(tc.shown)
 		}
 	}
-	if _, err := (TownSetup{Practice: true, Difficulty: "nightmare"}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
+	if _, err := fullTown(TownSetup{Difficulty: "nightmare"}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
 		t.Fatal("accepted an unknown difficulty")
 	}
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,8 +47,9 @@ func TestTheSaveKeepsItsDifficulty(t *testing.T) {
 // still opens as the renamed level, and creating a town with a former name
 // saves the new one.
 func TestFormerLevelNamesStillWork(t *testing.T) {
+	t.Parallel()
 	for old, current := range map[string]string{"super-hard-50": SuperDuperHard, "super-hard-40": SuperDuperDuperHard, "super-hard-30": SuperDuperDuperDuperHard} {
-		c, err := (TownSetup{Practice: true, Difficulty: old}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := fullTown(TownSetup{Difficulty: old}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil || c.town.Difficulty != current {
 			t.Fatal(old, c, err)
 		}

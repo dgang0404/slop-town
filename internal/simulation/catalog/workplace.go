@@ -69,3 +69,33 @@ type Ware struct {
 	Least, Most int64
 	Food        bool `json:",omitempty"`
 }
+
+// Setting is an era a town can be set in (docs/plans/workplaces-and-economy.md):
+// present, historical or future, the kinds of place it has, in order, and what
+// they're called there. An empty Name or Job keeps the street business's words.
+type Setting struct {
+	ID, Era, Name string
+	// How long the town's oldest place has stood, in years: a seeded pick.
+	OldestLeast, OldestMost int
+	Places                  []SettingPlace
+	Flavours                []Flavour // What kind of town it can be within the setting.
+}
+
+// Flavour is what kind of town it is within its setting, such as a harbour
+// town: the places sure to be among the town's, in order.
+type Flavour struct {
+	ID, Name string
+	Places   []string
+}
+
+type SettingPlace struct {
+	Kind, Name, Job string
+}
+
+// PlaceRole is one of the roles at a kind of place besides its keeper: a
+// nurse at the surgery, say, and how many of them a large town's place has,
+// least to most, as the seed picks.
+type PlaceRole struct {
+	Role        string `json:"role"`
+	Least, Most int
+}

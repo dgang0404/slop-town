@@ -8,6 +8,7 @@ import "testing"
 // only up to trusted; strangers don't. Whoever is helped trusts the helper
 // (trust_earned.go).
 func TestTrustEarnedByTimeAndHelp(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 7, TownLarge, 0, nil) // Big enough for real strangers.
 	b := c.town
 	a, z, stranger := b.TownsfolkID(1), "", ""

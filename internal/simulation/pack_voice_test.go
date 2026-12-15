@@ -11,6 +11,7 @@ import (
 // A pack tells catalog lines in its own voice; later packs win; placeholders
 // stay; only voices and gestures can be left out.
 func TestPacksTellLinesInTheirVoice(t *testing.T) {
+	t.Parallel()
 	tense := Pack{Ref: PackRef{"tense", 1}, Voice: map[string]string{
 		"reply-no-news": "Nothing. I've kept my head down.", "gesture-reply-no-news~plain": "glances over a shoulder",
 		"reply-no-news~chatty": "", "dialogue-ask-reply": "You ask, “{words}”\n“{reply}” says the {name}.",

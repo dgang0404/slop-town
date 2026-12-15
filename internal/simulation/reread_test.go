@@ -9,6 +9,7 @@ import (
 
 // On the street, the body lies at the quiet far end, not by anyone's door.
 func TestTheStreetCrimeIsAtTheFarEnd(t *testing.T) {
+	t.Parallel()
 	street := 0
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
@@ -33,6 +34,7 @@ func TestTheStreetCrimeIsAtTheFarEnd(t *testing.T) {
 // The mystery is drawn after the town's past, and its motive fits what
 // happened between culprit and victim, or else needs no past.
 func TestTheMotiveFitsThePast(t *testing.T) {
+	t.Parallel()
 	p := mysteryPack()
 	p.Motives = &ListEdit[Motive]{Entries: []Motive{
 		{"debt", "owed {victim} money", ""},
@@ -73,6 +75,7 @@ func TestTheMotiveFitsThePast(t *testing.T) {
 // No two people ask for the same thing on the same morning, nor for what
 // someone is already asking for.
 func TestRequestsDontRepeat(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 7, TownVillage, 0, -1, nil)
 	asked := 0
 	for day := range 4 {

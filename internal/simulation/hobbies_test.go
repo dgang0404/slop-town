@@ -7,6 +7,7 @@ import (
 )
 
 func TestHobbiesInTown(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	if r := c.Submit(player, spatialProposal(c, "one-wait", ActionWait, ActionArgs{})); r.Status != "accepted" {
 		t.Fatal(r)
@@ -65,6 +66,7 @@ func TestHobbiesInTown(t *testing.T) {
 }
 
 func TestHobbiesFromSeedAndNature(t *testing.T) {
+	t.Parallel()
 	// The same external actor, supplied by a host without a generated town.
 	person := SpatialEntity{Kind: Actor, Outgoing: 1, Careful: 10, Warm: 5, Curious: 5, Nerves: 5}
 	other := person

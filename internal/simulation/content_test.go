@@ -19,6 +19,7 @@ func examplePack() Pack {
 // A pack's list adds to the base list by default, can change base entries by
 // ID, or can replace the whole list; packs apply in order.
 func TestComposeContent(t *testing.T) {
+	t.Parallel()
 	c, err := ComposeContent([]Pack{examplePack()})
 	if err != nil {
 		t.Fatal(err)
@@ -44,6 +45,7 @@ func TestComposeContent(t *testing.T) {
 
 // Every entry is checked, whatever a pack says.
 func TestComposeContentRejectsBadPacks(t *testing.T) {
+	t.Parallel()
 	for name, p := range map[string]Pack{
 		"bad pack ID":         {Ref: PackRef{"../up", 1}},
 		"no version":          {Ref: PackRef{"pack", 0}},
@@ -71,6 +73,7 @@ func TestComposeContentRejectsBadPacks(t *testing.T) {
 // A town made with packs draws from their lists, saves them with the packs
 // that made them, and replays from the save alone.
 func TestATownMadeWithPacks(t *testing.T) {
+	t.Parallel()
 	only := Pack{Ref: PackRef{"only", 1},
 		BasementReasons: &ListEdit[HardLuck]{Mode: ListReplace, Entries: []HardLuck{{"lost-bet", "You lost a bet, and the {host} took you in."}}},
 		Keepsakes:       &ListEdit[Keepsake]{Mode: ListReplace, Entries: []Keepsake{{"spyglass", "brass spyglass", "You look through the spyglass and see yourself."}}},
@@ -116,6 +119,7 @@ func TestATownMadeWithPacks(t *testing.T) {
 // Packs never change a town made without them, and a want the town can't
 // supply is never asked for.
 func TestWantsMustBeSuppliable(t *testing.T) {
+	t.Parallel()
 	setup := TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true}
 	plain, err := setup.Generate("town", NewTimeline(42))
 	if err != nil {

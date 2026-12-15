@@ -9,6 +9,7 @@ import (
 // An alibi's witness is spoken of with their own pronoun from version 229,
 // and as “they” before it.
 func TestAlibiWitnessPronoun(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		if !found {

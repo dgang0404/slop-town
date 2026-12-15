@@ -38,6 +38,8 @@ The simulation type is `Town`. A new game's world id is `town`, and the snapshot
 
 ## Generation content
 
+The word catalog's tables and how they relate are drawn in [the catalog ERD](catalog-erd.md).
+
 The offline [content catalog](../../internal/storage/lexicon/README.md) supplies WordNet vocabulary, food and furnishing choices, examination details and phrase patterns. This catalog is a separate SQLite database shared by all new games. The save tables above record the resulting instances.
 
 ## Proposed town model

@@ -11,6 +11,7 @@ import (
 // The player's home is furnished from the catalog: plain to see, with its
 // details kept for a closer look.
 func TestHomesAreFurnishedFromTheCatalog(t *testing.T) {
+	t.Parallel()
 	for _, difficulty := range []string{Easy, Medium, Hard, SuperHard} {
 		names := map[string]bool{}
 		for seed := range int64(6) {
@@ -75,6 +76,7 @@ func villageAt(t *testing.T, difficulty string, seed int64) *Coordinator {
 
 // Every townsperson's flat is furnished too, seeded per household.
 func TestTownsfolkHomesAreFurnished(t *testing.T) {
+	t.Parallel()
 	seats := map[string]bool{}
 	for seed := range int64(4) {
 		c := villageAt(t, Easy, seed)

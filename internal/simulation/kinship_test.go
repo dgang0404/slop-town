@@ -33,6 +33,7 @@ func strangers(t *testing.T, b *Town) (string, string) {
 // take two warm moments to warm one step, keeping the first as a half step;
 // and people of middling nature warm as usual. Trust is untouched.
 func TestClashesAndKinship(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 1, TownTown, 0, -1, nil)
 	b := c.town
 	a, o := strangers(t, b)
@@ -79,6 +80,7 @@ func TestClashesAndKinship(t *testing.T) {
 
 // Towns from before it warm as they did.
 func TestKinshipOnlyInNewTowns(t *testing.T) {
+	t.Parallel()
 	b := feelingsTown(t, 42).town
 	const guest, clerk = "town/guest", "town/clerk"
 	natures(b, guest, 2, 2, 5, 2)
@@ -95,6 +97,7 @@ func TestKinshipOnlyInNewTowns(t *testing.T) {
 
 // A half step toward something that isn't a person, or toward oneself, is rejected.
 func TestBrokenHalfStepsAreRejected(t *testing.T) {
+	t.Parallel()
 	for name, half := range map[string]func(string) map[string]bool{
 		"a spoon":  func(string) map[string]bool { return map[string]bool{"town/object-2": true} },
 		"oneself":  func(id string) map[string]bool { return map[string]bool{id: true} },

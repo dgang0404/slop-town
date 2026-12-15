@@ -59,6 +59,11 @@ Steps 7 to 9 come after the first five steps of [inner life](inner-life.md), sin
 
 Each step gets its tests, its results here and a commit, as the stats did.
 
+10. **Finishing the mod** (the owner, 14 December 2026: finish the mystery mod before the newspaper). Three things the plans left open:
+    1. **The body is found by whoever comes across it**, not always at seven in the morning (`foundMinute`, a leftover fixed time). Someone out early, a worker on their way, a dog walker, or the player, comes upon it where it lies, or knocks and gets no answer, by the ordinary rules of who is where. In a town where nobody passes, a seeded latest time still has someone find it. The finder's account starts the day ([food and sleep](food-and-sleep.md)).
+    2. **Mourners speak at the graveside**, a few seeded words to each other, by how they grieve.
+    3. **Visiting the grave**: the bereaved, and those who were fond of the dead, visit now and then afterwards, on an outing.
+
 ## Results
 
 ### Step 1: death, for mod towns only (1 December 2026)

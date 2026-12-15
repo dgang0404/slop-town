@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestStreetBeforeBuildings(t *testing.T) {
+	t.Parallel()
 	b, entry, err := generateStreet("town", NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)

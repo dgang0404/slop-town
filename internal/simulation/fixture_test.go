@@ -8,6 +8,7 @@ import (
 )
 
 func TestFixtureV1(t *testing.T) {
+	t.Parallel()
 	// Recorded with the original terminal runner before the package split.
 	const want = "60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5"
 	if got := FixtureHash(42, FixtureValue(42)); got != want {
@@ -16,6 +17,7 @@ func TestFixtureV1(t *testing.T) {
 }
 
 func TestSimulationDependencies(t *testing.T) {
+	t.Parallel()
 	// Inspect the production dependency graph, including simulation subpackages.
 	const format = "{{if or (not .Standard) (eq .ImportPath \"database/sql\")}}{{.ImportPath}}{{end}}"
 	out, err := exec.Command("go", "list", "-deps", "-f", format, "./...").CombinedOutput()

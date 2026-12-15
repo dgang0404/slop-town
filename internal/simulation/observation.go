@@ -34,6 +34,8 @@ type Scene struct {
 	HomeStory     string           // Why the observer lives where they do, if their home has a story.
 	HomeHost      string           // Whose place the observer stays in, if it isn't their own.
 	Places        []string         // Places the observer has been into, for fast travel.
+	TownMap       *TownMap         // The town's streets and the places on them the observer knows (town_map.go).
+	Game          *GameBoard       // The card game the observer is seated at, as they see it (game_board.go).
 	FastTravel    bool             // Whether this level allows fast travel.
 	Tasks         []string         // Requests the observer has heard and not yet done.
 	DoneTasks     []string         // Requests the observer brought what was asked for (everyday.go).
@@ -169,6 +171,8 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Observation = view
 	scene.HomeStory = s.Town.HomeStory(actorID)
 	scene.Places, scene.FastTravel = s.Town.PlaceNames(actorID), s.Town.FastTravel()
+	scene.TownMap = s.Town.townMap(actorID) // town_map.go
+	scene.Game = s.Town.gameBoard(actorID)  // game_board.go
 	for _, h := range s.Town.Entities[actorID].Hobbies {
 		scene.Hobbies = append(scene.Hobbies, s.Town.phrase("hobby-"+h.Kind, h.Kind))
 	}
@@ -269,7 +273,7 @@ func (b *Town) opaqueCells(floor string) cellMask {
 			opaque[y][x] = cell.Wall
 		}
 	}
-	for _, id := range b.idsOfKind(Door) {
+	for _, id := range b.doorsOn(floor) {
 		e := b.Entities[id]
 		if e.Kind == Door && !e.Open && e.Placement.Cell.FloorID == floor && b.isFloorCell(e.Placement.Cell) {
 			cell := e.Placement.Cell
@@ -296,9 +300,24 @@ func (b *Town) idsOfKind(kind EntityKind) []string {
 				ids = append(ids, id)
 			}
 		}
+		slices.Sort(ids) // In ID order, so a caller can rely on it (sortedActors).
 		b.kindCache[kind] = ids
 	}
 	return ids
+}
+
+// doorsOn are the doors on one floor, from the same cache as idsOfKind:
+// a door never moves, so grouping them by floor holds while the cache does.
+func (b *Town) doorsOn(floor string) []string {
+	b.idsOfKind(Door) // Renews the cache if the turn or the town has changed.
+	if b.doorCache == nil || b.doorCacheKey != b.kindCacheKey {
+		b.doorCache, b.doorCacheKey = map[string][]string{}, b.kindCacheKey
+		for _, id := range b.kindCache[Door] {
+			f := b.Entities[id].Placement.Cell.FloorID
+			b.doorCache[f] = append(b.doorCache[f], id)
+		}
+	}
+	return b.doorCache[floor]
 }
 
 type kindCacheKey struct {
@@ -448,6 +467,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		}
 	}
 	slices.Sort(nearby)
+	var people []seenPerson
 	for _, id := range nearby {
 		if id == actorID {
 			continue
@@ -552,7 +572,11 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			continue // A shop's counter: a small pile on the map (shops.go).
 		}
 		*tile = strings.TrimPrefix(*tile, ".") + glyph
+		if e.Kind == Actor {
+			people = append(people, seenPerson{id: id, state: state, at: pos})
+		}
 	}
+	view.People = b.tagPeople(tiles, at, people) // map_tags.go
 	if scene != nil {
 		scene.Self = self
 		scene.MailBook = b.contactBook(actorID, ActionPost)

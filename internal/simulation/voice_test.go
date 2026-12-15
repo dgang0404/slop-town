@@ -8,6 +8,7 @@ import (
 // Mood sets the voice first, then nature; the voice each day ended in is
 // kept for the player alone, and a day's recap in the journal is told in it.
 func TestTheVoiceOfTheStory(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	set := func(mood, warm int) {

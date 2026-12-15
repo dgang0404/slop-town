@@ -9,6 +9,7 @@ import (
 // Townsfolk eat breakfast at home with the player's actions, and close the
 // larder after; a family eats together and is pleased by it.
 func TestTownsfolkEatBreakfast(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 2, TownVillage, 0, -1, nil) // Seed 2 has a family of four.
 	b := c.town
 	waitMinutes(t, c, 3*60, "breakfast") // Until ten: some eat late (meal_habits.go).
@@ -52,6 +53,7 @@ func TestTownsfolkEatBreakfast(t *testing.T) {
 // Food in an open container within reach is eaten where it is; food in
 // someone else's hands isn't.
 func TestEatingWithinReach(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	player := b.playerID()
@@ -75,6 +77,7 @@ func TestEatingWithinReach(t *testing.T) {
 }
 
 func TestTheLarderFillsEachMorning(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	stocked := 0

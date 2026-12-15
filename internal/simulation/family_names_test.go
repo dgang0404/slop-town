@@ -11,6 +11,7 @@ import (
 // Telling what they saw, someone names their own close family by first name
 // from version 230, and everyone else in full; before it, everyone in full.
 func TestCloseFamilyByFirstName(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		c, found := untilFound(t, seed)
 		if !found {

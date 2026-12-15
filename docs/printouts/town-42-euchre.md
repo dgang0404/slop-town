@@ -8,6 +8,12 @@ The queen of clubs is turned up. Oskar and Lina play against the clerk and the g
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
+Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
+
+Recorded again on 14 December 2026: every card game's menu ends with Let my character play, and the game window opens with the first hand, draws the board after each turn, and closes after the last line.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-42-euchre.txt](scripts/town-42-euchre.txt). To play it again:
 
 ```
@@ -18,8 +24,8 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 A look at your town (seed 42)
   Present day. A working village, busy on weekdays and slow on Sundays.
   A village of 10 people on Honeysuckle Row, with the bakery, a bookshop, a greengrocer's and a police station.
-  Honeysuckle Row grew up around a chapel that became a library, then a chapel again.
-  The bakery has stood here for seventy years; the bookshop opened twenty-four years ago, the greengrocer's twelve and the police station twenty-one.
+  Honeysuckle Row was where the nets were mended, and the iron rings for drying them are still in the walls.
+  The bakery has stood here for seventy-nine years; the bookshop opened forty-three years ago, the greengrocer's twenty-five and the police station sixty-nine.
   Kenji Moreau: walking out with Julia Achterberg, a man, lives at 5 Honeysuckle Row.
   Luis Moreau: lives at 2 Honeysuckle Row.
   Julia Achterberg: the police constable at the police station, walking out with Kenji Moreau, a man, lives at 8 Honeysuckle Row.
@@ -37,18 +43,19 @@ The pavements of Honeysuckle Row are still wet, and hold the sky in long grey st
   • In the painted food basket: a carrot.
   • Familiar faces: the clerk, the guest, and the porter.
 
-.  .             # ? ?
-y  @             + ? ?
-.  T             # ? ?
-aa a             ? ? ?
-+  c*            ? ? ?
-?  ************c ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-?  .             ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+. .             # ? ?
+y @             + ? ?
+. T             # ? ?
+1 2             ? ? ?
++ c*            ? ? ?
+? ************c ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+? .             ? ? ?
+Who's who: 1 the clerk and the guest, sitting at the table · 2 the porter
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > walk to the clerk
@@ -128,8 +135,16 @@ Your hand: king of diamonds, nine of diamonds, ace of hearts, nine of hearts, ni
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
 
   • Beside you: Lina Rossi.
+The euchre table opens.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♥ 9♠ K♦ 9♦ A♥                  │
+│ score 0 to 0                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -145,6 +160,7 @@ Your hand: king of diamonds, nine of diamonds, ace of hearts, nine of hearts, ni
 3. Make it hearts.
 4. Make it spades.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -163,6 +179,13 @@ Your hand: ace of hearts, nine of hearts, king of diamonds, nine of diamonds, ni
 4. Play the nine of diamonds.
 5. Play the nine of spades.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♥ 9♠ K♦ 9♦ A♥                  │
+│ trumps ♥ · score 0 to 0                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -182,6 +205,14 @@ Your hand: nine of hearts, king of diamonds, nine of diamonds, nine of spades.
 2. Play the nine of diamonds.
 3. Nice trick.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♥ 9♠ K♦ 9♦                     │
+│ On the table: 10♦                          │
+│ trumps ♥ · score 0 to 0                    │
+└────────────────────────────────────────────┘
 
 > euchre 3
 
@@ -195,6 +226,7 @@ Your hand: nine of hearts, king of diamonds, nine of diamonds, nine of spades.
 2. Play the nine of diamonds.
 3. Nice trick.
 4. Say nothing.
+5. Let my character play.
 
 > euchre 1
 
@@ -213,6 +245,14 @@ Your hand: nine of hearts, nine of diamonds, nine of spades.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♥ 9♠ 9♦                        │
+│ On the table: J♠ A♠                        │
+│ trumps ♥ · score 0 to 0                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -231,8 +271,16 @@ Your hand: nine of hearts, nine of diamonds.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
 
 You've had enough of people for now.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♥ 9♦                           │
+│ On the table: A♣                           │
+│ trumps ♥ · score 0 to 0                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -249,6 +297,13 @@ Your hand: nine of diamonds.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♦                              │
+│ trumps ♥ · score 0 to 0                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -269,6 +324,13 @@ Your hand: king of clubs, queen of diamonds, ace of hearts, king of hearts, jack
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♥ Q♦ A♥ K♥ K♣                  │
+│ score 0 to 1                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -283,6 +345,7 @@ Your hand: king of clubs, queen of diamonds, ace of hearts, king of hearts, jack
 2. Make it diamonds.
 3. Make it spades.
 4. Say nothing.
+5. Let my character play.
 
 > euchre 1
 
@@ -301,6 +364,14 @@ Your hand: king of clubs, queen of diamonds, ace of hearts, king of hearts, jack
 4. Play the king of hearts.
 5. Play the jack of hearts.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♥ Q♦ A♥ K♥ K♣                  │
+│ On the table: 10♠ A♠ 9♠                    │
+│ trumps ♣ · score 0 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -317,6 +388,13 @@ Your hand: queen of diamonds, ace of hearts, king of hearts, jack of hearts.
 5. Nice trick.
 6. Lucky again.
 7. Say nothing.
+8. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♥ Q♦ A♥ K♥                     │
+│ trumps ♣ · score 0 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 6
 
@@ -332,6 +410,7 @@ Your hand: queen of diamonds, ace of hearts, king of hearts, jack of hearts.
 5. Nice trick.
 6. Lucky again.
 7. Say nothing.
+8. Let my character play.
 
 > euchre 1
 
@@ -352,6 +431,14 @@ Your hand: ace of hearts, king of hearts, jack of hearts.
 4. Nice trick.
 5. Lucky again.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♥ A♥ K♥                        │
+│ On the table: Q♥                           │
+│ trumps ♣ · score 0 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -372,6 +459,14 @@ Your hand: king of hearts, jack of hearts.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♥ K♥                           │
+│ On the table: J♠ A♣                        │
+│ trumps ♣ · score 0 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -390,6 +485,14 @@ Your hand: jack of hearts.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♥                              │
+│ On the table: J♣ A♦                        │
+│ trumps ♣ · score 0 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -407,6 +510,13 @@ Your hand: queen of clubs, ace of diamonds, nine of diamonds, ace of hearts, que
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♠ Q♣ A♥ 9♦ A♦                  │
+│ score 1 to 1                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -422,6 +532,7 @@ Your hand: queen of clubs, ace of diamonds, nine of diamonds, ace of hearts, que
 3. Make it diamonds.
 4. Make it hearts.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -436,6 +547,14 @@ Your hand: queen of clubs, ace of diamonds, nine of diamonds, ace of hearts, que
 
 1. Play the queen of spades.
 2. Say nothing.
+3. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♠ Q♣ A♥ 9♦ A♦                  │
+│ On the table: 9♠ 10♠                       │
+│ trumps ♣ · score 1 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -453,6 +572,14 @@ Your hand: queen of clubs, ace of diamonds, nine of diamonds, ace of hearts.
 1. Play the ace of hearts.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♣ A♥ 9♦ A♦                     │
+│ On the table: 9♥ K♣ K♥                     │
+│ trumps ♣ · score 1 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 2
 
@@ -465,6 +592,7 @@ Your hand: queen of clubs, ace of diamonds, nine of diamonds, ace of hearts.
 1. Play the ace of hearts.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
 
 > euchre 1
 
@@ -483,6 +611,14 @@ Your hand: queen of clubs, ace of diamonds, nine of diamonds.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♣ 9♦ A♦                        │
+│ On the table: 10♦ J♦                       │
+│ trumps ♣ · score 1 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -499,6 +635,13 @@ Your hand: queen of clubs, nine of diamonds.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♣ 9♦                           │
+│ trumps ♣ · score 1 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -518,6 +661,14 @@ Your hand: nine of diamonds.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♦                              │
+│ On the table: Q♦                           │
+│ trumps ♣ · score 1 to 1                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -536,6 +687,13 @@ Your hand: nine of clubs, nine of diamonds, ace of hearts, queen of spades, jack
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♣ 9♦ Q♠ J♠ A♥                  │
+│ score 1 to 2                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -551,6 +709,7 @@ Your hand: nine of clubs, nine of diamonds, ace of hearts, queen of spades, jack
 3. Make it hearts.
 4. Make it spades.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -565,6 +724,14 @@ Your hand: nine of diamonds, nine of clubs, ace of hearts, queen of spades, jack
 
 1. Play the ace of hearts.
 2. Say nothing.
+3. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♣ 9♦ Q♠ J♠ A♥                  │
+│ On the table: 10♥                          │
+│ trumps ♦ · score 1 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -584,6 +751,13 @@ Your hand: nine of diamonds, nine of clubs, queen of spades, jack of spades.
 5. Nice trick.
 6. Lucky again.
 7. Say nothing.
+8. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♣ 9♦ Q♠ J♠                     │
+│ trumps ♦ · score 1 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 6
 
@@ -599,6 +773,7 @@ Your hand: nine of diamonds, nine of clubs, queen of spades, jack of spades.
 5. Nice trick.
 6. Lucky again.
 7. Say nothing.
+8. Let my character play.
 
 > euchre 1
 
@@ -619,6 +794,14 @@ Your hand: nine of clubs, queen of spades, jack of spades.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♣ Q♠ J♠                        │
+│ On the table: 10♠                          │
+│ trumps ♦ · score 1 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -635,6 +818,13 @@ Your hand: nine of clubs, jack of spades.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♣ J♠                           │
+│ trumps ♦ · score 1 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -655,6 +845,14 @@ Your hand: jack of spades.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♠                              │
+│ On the table: A♦ Q♥                        │
+│ trumps ♦ · score 1 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -670,6 +868,13 @@ Your hand: jack of clubs, ten of diamonds, ace of hearts, king of hearts, ace of
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♣ 10♦ A♥ A♠ K♥                 │
+│ score 2 to 2                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -685,6 +890,7 @@ Your hand: jack of clubs, ten of diamonds, ace of hearts, king of hearts, ace of
 3. Make it hearts.
 4. Make it spades.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -703,6 +909,13 @@ Your hand: ace of hearts, king of hearts, jack of clubs, ten of diamonds, ace of
 4. Play the ten of diamonds.
 5. Play the ace of spades.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♣ 10♦ A♥ A♠ K♥                 │
+│ trumps ♥ · score 2 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -723,6 +936,13 @@ Your hand: king of hearts, jack of clubs, ten of diamonds, ace of spades.
 5. Nice trick.
 6. Lucky again.
 7. Say nothing.
+8. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♣ 10♦ A♠ K♥                    │
+│ trumps ♥ · score 2 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 5
 
@@ -738,6 +958,7 @@ Your hand: king of hearts, jack of clubs, ten of diamonds, ace of spades.
 5. Nice trick.
 6. Lucky again.
 7. Say nothing.
+8. Let my character play.
 
 > euchre 1
 
@@ -757,6 +978,14 @@ Your hand: jack of clubs, ten of diamonds, ace of spades.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♣ 10♦ A♠                       │
+│ On the table: 9♠                           │
+│ trumps ♥ · score 2 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -774,9 +1003,16 @@ Your hand: jack of clubs, ten of diamonds.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
 
   • In the bakery doorway: the baker and the porter.
   • The baker is smiling.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: J♣ 10♦                          │
+│ trumps ♥ · score 2 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -796,8 +1032,16 @@ Your hand: ten of diamonds.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
 
   • To the northeast: the baker and the porter.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♦                             │
+│ On the table: 10♠                          │
+│ trumps ♥ · score 2 to 2                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -817,6 +1061,13 @@ Your hand: ace of clubs, queen of clubs, king of diamonds, ten of diamonds, ten 
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: A♣ Q♣ 10♦ 10♠ K♦                │
+│ score 2 to 3                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -832,6 +1083,14 @@ Your hand: ace of clubs, queen of clubs, king of diamonds, ten of diamonds, ten 
 
 1. Play the ten of spades.
 2. Say nothing.
+3. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: A♣ Q♣ 10♦ 10♠ K♦                │
+│ On the table: 9♠ J♠ Q♠                     │
+│ trumps ♥ · score 2 to 3                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -848,6 +1107,14 @@ Your hand: ace of clubs, queen of clubs, king of diamonds, ten of diamonds.
 2. Play the queen of clubs.
 3. Nice trick.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: A♣ Q♣ 10♦ K♦                    │
+│ On the table: 10♣                          │
+│ trumps ♥ · score 2 to 3                    │
+└────────────────────────────────────────────┘
 
 > euchre 3
 
@@ -861,6 +1128,7 @@ Your hand: ace of clubs, queen of clubs, king of diamonds, ten of diamonds.
 2. Play the queen of clubs.
 3. Nice trick.
 4. Say nothing.
+5. Let my character play.
 
 > euchre 1
 
@@ -882,6 +1150,14 @@ Your hand: queen of clubs, king of diamonds, ten of diamonds.
 3. Play the ten of diamonds.
 4. Nice trick.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♣ 10♦ K♦                       │
+│ On the table: K♠ A♥ A♠                     │
+│ trumps ♥ · score 2 to 3                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -899,6 +1175,14 @@ Your hand: king of diamonds, ten of diamonds.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♦ K♦                          │
+│ On the table: A♦ 10♥                       │
+│ trumps ♥ · score 2 to 3                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -918,6 +1202,14 @@ Your hand: ten of diamonds.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♦                             │
+│ On the table: J♥ K♥ J♦                     │
+│ trumps ♥ · score 2 to 3                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -934,6 +1226,13 @@ Your hand: ace of clubs, ten of clubs, king of diamonds, ten of diamonds, ten of
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♥ 10♦ K♦ 10♣ A♣               │
+│ score 2 to 4                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -949,6 +1248,7 @@ Your hand: ace of clubs, ten of clubs, king of diamonds, ten of diamonds, ten of
 3. Make it hearts.
 4. Make it spades.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -964,6 +1264,14 @@ Your hand: ace of clubs, ten of clubs, king of diamonds, ten of diamonds, ten of
 1. Play the king of diamonds.
 2. Play the ten of diamonds.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♥ 10♦ K♦ 10♣ A♣               │
+│ On the table: 9♦ Q♦                        │
+│ trumps ♠ · score 2 to 4                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -981,6 +1289,14 @@ Your hand: ace of clubs, ten of clubs, ten of diamonds, ten of hearts.
 1. Play the ten of hearts.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♥ 10♦ 10♣ A♣                  │
+│ On the table: Q♥ K♥ J♥                     │
+│ trumps ♠ · score 2 to 4                    │
+└────────────────────────────────────────────┘
 
 > euchre 2
 
@@ -993,6 +1309,7 @@ Your hand: ace of clubs, ten of clubs, ten of diamonds, ten of hearts.
 1. Play the ten of hearts.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
 
 > euchre 1
 
@@ -1011,6 +1328,14 @@ Your hand: ace of clubs, ten of clubs, ten of diamonds.
 4. Nice trick.
 5. Lucky again.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♦ 10♣ A♣                      │
+│ On the table: 9♥ A♥                        │
+│ trumps ♠ · score 2 to 4                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1030,6 +1355,14 @@ Your hand: ten of clubs, ten of diamonds.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♦ 10♣                         │
+│ On the table: 10♠ A♠ J♠                    │
+│ trumps ♠ · score 2 to 4                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1046,6 +1379,14 @@ Your hand: ten of diamonds.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♦                             │
+│ On the table: Q♣                           │
+│ trumps ♠ · score 2 to 4                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1064,6 +1405,13 @@ Your hand: queen of clubs, jack of clubs, jack of hearts, king of spades, queen 
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♠ Q♣ K♠ J♥ J♣                  │
+│ score 2 to 5                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1079,6 +1427,7 @@ Your hand: queen of clubs, jack of clubs, jack of hearts, king of spades, queen 
 3. Make it hearts.
 4. Make it spades.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -1096,6 +1445,14 @@ Your hand: jack of hearts, queen of clubs, jack of clubs, king of spades, queen 
 4. Play the king of spades.
 5. Play the queen of spades.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♠ Q♣ K♠ J♥ J♣                  │
+│ On the table: A♥                           │
+│ trumps ♦ · score 2 to 5                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1116,6 +1473,14 @@ Your hand: queen of clubs, jack of clubs, king of spades, queen of spades.
 2. Play the queen of spades.
 3. Nice trick.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♠ Q♣ K♠ J♣                     │
+│ On the table: 10♠ A♠ K♣                    │
+│ trumps ♦ · score 2 to 5                    │
+└────────────────────────────────────────────┘
 
 > euchre 3
 
@@ -1129,6 +1494,7 @@ Your hand: queen of clubs, jack of clubs, king of spades, queen of spades.
 2. Play the queen of spades.
 3. Nice trick.
 4. Say nothing.
+5. Let my character play.
 
 > euchre 1
 
@@ -1146,6 +1512,14 @@ Your hand: queen of clubs, jack of clubs, queen of spades.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♠ Q♣ J♣                        │
+│ On the table: 10♣ A♣                       │
+│ trumps ♦ · score 2 to 5                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1164,6 +1538,14 @@ Your hand: jack of clubs, queen of spades.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♠ J♣                           │
+│ On the table: Q♦                           │
+│ trumps ♦ · score 2 to 5                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1182,6 +1564,14 @@ Your hand: queen of spades.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♠                              │
+│ On the table: K♦                           │
+│ trumps ♦ · score 2 to 5                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1198,6 +1588,13 @@ Your hand: king of clubs, nine of diamonds, ace of hearts, queen of hearts, jack
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♣ J♠ Q♥ 9♦ A♥                  │
+│ score 2 to 6                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1213,6 +1610,7 @@ Your hand: king of clubs, nine of diamonds, ace of hearts, queen of hearts, jack
 3. Make it hearts.
 4. Make it spades.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -1229,6 +1627,13 @@ Your hand: nine of diamonds, king of clubs, ace of hearts, queen of hearts, jack
 4. Play the queen of hearts.
 5. Play the jack of spades.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♣ J♠ Q♥ 9♦ A♥                  │
+│ trumps ♦ · score 2 to 6                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1249,6 +1654,14 @@ Your hand: king of clubs, ace of hearts, queen of hearts, jack of spades.
 1. Play the jack of spades.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♣ J♠ Q♥ A♥                     │
+│ On the table: 10♠ Q♠ J♥                    │
+│ trumps ♦ · score 2 to 6                    │
+└────────────────────────────────────────────┘
 
 > euchre 2
 
@@ -1261,6 +1674,7 @@ Your hand: king of clubs, ace of hearts, queen of hearts, jack of spades.
 1. Play the jack of spades.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
 
 > euchre 1
 
@@ -1276,6 +1690,14 @@ Your hand: king of clubs, ace of hearts, queen of hearts.
 1. Play the king of clubs.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♣ Q♥ A♥                        │
+│ On the table: 9♣                           │
+│ trumps ♦ · score 2 to 6                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1296,6 +1718,14 @@ Your hand: ace of hearts, queen of hearts.
 2. Play the queen of hearts.
 3. Nice trick.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♥ A♥                           │
+│ On the table: K♠ A♠ J♣                     │
+│ trumps ♦ · score 2 to 6                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1313,6 +1743,14 @@ Your hand: queen of hearts.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♥                              │
+│ On the table: K♥ Q♣                        │
+│ trumps ♦ · score 2 to 6                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1331,12 +1769,25 @@ Your hand: queen of clubs, jack of clubs, ace of hearts, ace of spades, king of 
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♠ Q♣ J♣ A♥ A♠                  │
+│ score 2 to 7                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
 You pass.
 Euchre. You and Lina Rossi against the clerk and the guest. 2 to 7.
 Your hand: queen of clubs, jack of clubs, ace of hearts, ace of spades, king of spades.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: you · ▸ the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♠ Q♣ J♣ A♥ A♠                  │
+│ score 2 to 7                               │
+└────────────────────────────────────────────┘
 
 > euchre
 
@@ -1353,6 +1804,14 @@ Your hand: jack of clubs, ace of spades, king of spades, queen of clubs, ace of 
 2. Play the ace of spades.
 3. Play the king of spades.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♠ Q♣ J♣ A♥ A♠                  │
+│ On the table: J♠ 9♥ 9♠                     │
+│ trumps ♠ · score 2 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1370,6 +1829,14 @@ Your hand: ace of spades, king of spades, queen of clubs, ace of hearts.
 1. Play the queen of clubs.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♠ Q♣ A♥ A♠                     │
+│ On the table: 9♣ 10♣ 10♥                   │
+│ trumps ♠ · score 2 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 2
 
@@ -1382,6 +1849,7 @@ Your hand: ace of spades, king of spades, queen of clubs, ace of hearts.
 1. Play the queen of clubs.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
 
 > euchre 1
 
@@ -1398,6 +1866,13 @@ Your hand: ace of spades, king of spades, ace of hearts.
 4. Nice trick.
 5. Lucky again.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♠ A♥ A♠                        │
+│ trumps ♠ · score 2 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1415,6 +1890,13 @@ Your hand: king of spades, ace of hearts.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: K♠ A♥                           │
+│ trumps ♠ · score 2 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1431,6 +1913,13 @@ Your hand: ace of hearts.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: A♥                              │
+│ trumps ♠ · score 2 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1475,6 +1964,13 @@ Your hand: queen of clubs, king of diamonds, ten of diamonds, nine of diamonds, 
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♦ Q♣ J♠ K♦ 10♦                 │
+│ score 5 to 7                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1490,6 +1986,7 @@ Your hand: queen of clubs, king of diamonds, ten of diamonds, nine of diamonds, 
 3. Make it diamonds.
 4. Make it hearts.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -1504,6 +2001,14 @@ Your hand: queen of clubs, king of diamonds, ten of diamonds, nine of diamonds, 
 
 1. Play the queen of clubs.
 2. Say nothing.
+3. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♦ Q♣ J♠ K♦ 10♦                 │
+│ On the table: 9♣                           │
+│ trumps ♥ · score 5 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1522,6 +2027,14 @@ Your hand: king of diamonds, ten of diamonds, nine of diamonds, jack of spades.
 1. Play the jack of spades.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♦ J♠ K♦ 10♦                    │
+│ On the table: K♠ 9♥ 10♠                    │
+│ trumps ♥ · score 5 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 2
 
@@ -1534,6 +2047,7 @@ Your hand: king of diamonds, ten of diamonds, nine of diamonds, jack of spades.
 1. Play the jack of spades.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
 
 > euchre 1
 
@@ -1552,6 +2066,14 @@ Your hand: king of diamonds, ten of diamonds, nine of diamonds.
 4. Nice trick.
 5. Lucky again.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♦ K♦ 10♦                       │
+│ On the table: K♣ 10♣                       │
+│ trumps ♥ · score 5 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1571,6 +2093,14 @@ Your hand: ten of diamonds, nine of diamonds.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♦ 10♦                          │
+│ On the table: Q♥ K♥                        │
+│ trumps ♥ · score 5 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1588,6 +2118,14 @@ Your hand: nine of diamonds.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♦                              │
+│ On the table: A♠                           │
+│ trumps ♥ · score 5 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1604,6 +2142,13 @@ Your hand: nine of clubs, ten of diamonds, queen of hearts, nine of hearts, nine
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♣ 10♦ 9♠ 9♥ Q♥                 │
+│ score 6 to 7                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1619,6 +2164,7 @@ Your hand: nine of clubs, ten of diamonds, queen of hearts, nine of hearts, nine
 3. Make it hearts.
 4. Make it spades.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -1634,6 +2180,13 @@ Your hand: nine of spades, nine of clubs, ten of diamonds, queen of hearts, nine
 4. Play the queen of hearts.
 5. Play the nine of hearts.
 6. Say nothing.
+7. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♣ 10♦ 9♠ 9♥ Q♥                 │
+│ trumps ♠ · score 6 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1652,6 +2205,14 @@ Your hand: nine of clubs, ten of diamonds, queen of hearts, nine of hearts.
 1. Play the nine of clubs.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♣ 10♦ 9♥ Q♥                    │
+│ On the table: 10♣                          │
+│ trumps ♠ · score 6 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 2
 
@@ -1664,6 +2225,7 @@ Your hand: nine of clubs, ten of diamonds, queen of hearts, nine of hearts.
 1. Play the nine of clubs.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
 
 > euchre 1
 
@@ -1681,6 +2243,14 @@ Your hand: ten of diamonds, queen of hearts, nine of hearts.
 1. Play the ten of diamonds.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♦ 9♥ Q♥                       │
+│ On the table: J♦                           │
+│ trumps ♠ · score 6 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1701,6 +2271,14 @@ Your hand: queen of hearts, nine of hearts.
 3. Nice trick.
 4. Lucky again.
 5. Say nothing.
+6. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♥ Q♥                           │
+│ On the table: Q♦ J♣                        │
+│ trumps ♠ · score 6 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1717,6 +2295,14 @@ Your hand: nine of hearts.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 9♥                              │
+│ On the table: K♣                           │
+│ trumps ♠ · score 6 to 7                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1736,6 +2322,13 @@ Your hand: king of clubs, queen of clubs, ten of clubs, queen of hearts, queen o
 2. Pick it up.
 3. I'll go alone.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♥ Q♣ 10♣ Q♠ K♣                 │
+│ score 6 to 8                               │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1750,6 +2343,7 @@ Your hand: king of clubs, queen of clubs, ten of clubs, queen of hearts, queen o
 2. Make it hearts.
 3. Make it spades.
 4. Say nothing.
+5. Let my character play.
 
 > euchre 1
 
@@ -1764,6 +2358,14 @@ Your hand: king of clubs, queen of clubs, ten of clubs, queen of hearts, queen o
 
 1. Play the queen of hearts.
 2. Say nothing.
+3. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♥ Q♣ 10♣ Q♠ K♣                 │
+│ On the table: A♥ 10♥ 9♥                    │
+│ trumps ♦ · score 6 to 8                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1783,8 +2385,16 @@ Your hand: king of clubs, queen of clubs, ten of clubs, queen of spades.
 3. Play the ten of clubs.
 4. Nice trick.
 5. Say nothing.
+6. Let my character play.
 
   • In the bakery doorway: the baker and the porter.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♣ 10♣ Q♠ K♣                    │
+│ On the table: J♣ 10♦ J♥                    │
+│ trumps ♦ · score 6 to 8                    │
+└────────────────────────────────────────────┘
 
 > euchre 4
 
@@ -1799,6 +2409,7 @@ Your hand: king of clubs, queen of clubs, ten of clubs, queen of spades.
 3. Play the ten of clubs.
 4. Nice trick.
 5. Say nothing.
+6. Let my character play.
 
 > euchre 1
 
@@ -1813,6 +2424,14 @@ Your hand: queen of clubs, ten of clubs, queen of spades.
 1. Play the queen of spades.
 2. Nice trick.
 3. Say nothing.
+4. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♣ 10♣ Q♠                       │
+│ On the table: 10♠                          │
+│ trumps ♦ · score 6 to 8                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1833,6 +2452,14 @@ Your hand: queen of clubs, ten of clubs.
 2. Play the ten of clubs.
 3. Nice trick.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: Q♣ 10♣                          │
+│ On the table: K♥ K♦ A♠                     │
+│ trumps ♦ · score 6 to 8                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1850,6 +2477,14 @@ Your hand: ten of clubs.
 2. Nice trick.
 3. Lucky again.
 4. Say nothing.
+5. Let my character play.
+┌─ Euchre table ─────────────────────────────┐
+│ Seats: ▸ you · the clerk · Lina Rossi ·    │
+│        the guest                           │
+│ Your hand: 10♣                             │
+│ On the table: J♠ J♦                        │
+│ trumps ♦ · score 6 to 8                    │
+└────────────────────────────────────────────┘
 
 > euchre 1
 
@@ -1861,4 +2496,5 @@ Euchre. You and Lina Rossi against the clerk and the guest. 6 to 10.
 That's the game.
 
   • To the north: Lina Rossi.
+The game window closes.
 ```

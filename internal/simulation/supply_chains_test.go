@@ -15,6 +15,7 @@ import (
 // it's for and handed to someone who works there, then leaves the world.
 // Villages have no chains.
 func TestBusinessesSupplyEachOther(t *testing.T) {
+	t.Parallel()
 	if b := townOf(t, 42, TownVillage, 0, nil).town; b.hasSupplyChains() || len(b.supplyChainsOn(1)) != 0 {
 		t.Fatal("a village has supply chains")
 	}
@@ -70,6 +71,7 @@ func TestBusinessesSupplyEachOther(t *testing.T) {
 // that it never came. A dropped delivery brought in by someone else is
 // taken in like any other.
 func TestSupplyChainsBreak(t *testing.T) {
+	t.Parallel()
 	found := map[string]bool{}
 	for seed := int64(1); seed <= 60 && len(found) < 3; seed++ {
 		c := townWith(t, seed, TownLarge, 0, -1, nil)
@@ -161,6 +163,7 @@ func TestSupplyChainsBreak(t *testing.T) {
 // supplier and gives it to the keeper, who is pleased and takes it in; the
 // carrier, when they come, has nothing to carry.
 func TestHelpWithAHeldUpDelivery(t *testing.T) {
+	t.Parallel()
 	for seed := int64(1); seed <= 60; seed++ {
 		c := townWith(t, seed, TownLarge, 0, -1, nil)
 		var chain supplyChain
@@ -215,8 +218,13 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 			t.Fatal(r)
 		}
 		b = c.town
-		if !b.Entities[id].Gone || len(b.OpenTasks(player)) != 0 || len(b.DoneTasks(player)) != 1 || b.Entities[keeper].Affection[player] <= liked {
-			t.Fatal("not taken in, or the task isn't done", b.Entities[id], b.OpenTasks(player), b.DoneTasks(player))
+		// The keeper warms to the player, at their own pace: someone who
+		// clashes with them keeps half a step for next time, and someone worn
+		// out by company warms to nobody until they've rested (affection.go).
+		k := b.Entities[keeper]
+		warmed := k.Affection[player] > liked || b.wornOut(k) || k.HalfWarm[player]
+		if !b.Entities[id].Gone || len(b.OpenTasks(player)) != 0 || len(b.DoneTasks(player)) != 1 || !warmed {
+			t.Fatal("not taken in, or the task isn't done", b.Entities[id].Gone, b.OpenTasks(player), b.DoneTasks(player), k.Affection[player], liked, b.wornOut(k))
 		}
 		if !restores(t, b, c) {
 			t.Fatal("doesn't restore:", b.Validate())
@@ -232,6 +240,7 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 // not to the helper; and a link that keeps going wrong takes on another
 // pair of hands, who carry at the usual time when the carrier is held up.
 func TestSupplyChainsStreamline(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownLarge, 0, -1, nil).town
 	chains := b.supplyChainsOn(1)
 	if len(chains) == 0 {
@@ -322,6 +331,7 @@ func TestSupplyChainsStreamline(t *testing.T) {
 // they are, fetch it from the supplier and hand it over, and are thanked
 // as the player would be (chain_helpers.go). The save restores.
 func TestTownsfolkLendAHand(t *testing.T) {
+	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	const player = "town/player"
 	offered, done := map[string]bool{}, 0
@@ -351,5 +361,111 @@ func TestTownsfolkLendAHand(t *testing.T) {
 	}
 	if !restores(t, c.town, c) {
 		t.Fatal("doesn't restore:", c.town.Validate())
+	}
+}
+
+// TestSupplyLinksAsData: a pack's list of links decides who supplies whom
+// (the plan's step 5), the base list passes its own checks, and a bad link
+// is turned away.
+func TestSupplyLinksAsData(t *testing.T) {
+	t.Parallel()
+	if err := checkList("supply_links", supplyLinks, func(l SupplyLink) string { return l.ID }, validSupplyLink); err != nil {
+		t.Fatal("the base links:", err)
+	}
+	base := townWith(t, 42, TownLarge, 0, -1, nil).town
+	chains := base.supplyChainsOn(1)
+	if len(chains) == 0 {
+		t.Fatal("no chains to start from")
+	}
+	// Turn the first chain round: its customer now supplies its supplier.
+	from, to := chains[0].customer, base.businessOn(chains[0].supplier.floor)
+	if to == nil || len(from.Helpers) == 0 {
+		t.Skip("the first chain isn't between two businesses with helpers")
+	}
+	link := SupplyLink{ID: "turned-round", Customer: to.Kind, Supplier: from.Kind, Goods: "crate of oddments"}
+	lists, err := ComposeContent([]Pack{{Ref: PackRef{"links", 1}, SupplyLinks: &ListEdit[SupplyLink]{Mode: ListReplace, Entries: []SupplyLink{link}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := townWith(t, 42, TownLarge, 0, -1, lists)
+	got := c.town.supplyChainsOn(1)
+	if len(got) == 0 {
+		t.Fatal("the pack's link made no chain")
+	}
+	for _, ch := range got {
+		if ch.customer.Kind != to.Kind || ch.supplier.kind != from.Kind || ch.goods != "crate of oddments" {
+			t.Fatalf("a chain not in the pack: %s → %s, %s", ch.supplier.kind, ch.customer.Kind, ch.goods)
+		}
+	}
+	if !restores(t, c.town, c) {
+		t.Fatal("doesn't restore:", c.town.Validate())
+	}
+	for _, bad := range []SupplyLink{
+		{ID: "no-goods", Customer: "pub", Supplier: "brewery"},
+		{ID: "itself", Customer: "pub", Supplier: "pub", Goods: "cask"},
+		{ID: "braces", Customer: "pub", Supplier: "brewery", Goods: "{cask}"},
+		{ID: "workplace-goods", Customer: "pub", Supplier: workplaceSource, Goods: "loaf"},
+	} {
+		if _, err := ComposeContent([]Pack{{Ref: PackRef{"bad", 1}, SupplyLinks: &ListEdit[SupplyLink]{Entries: []SupplyLink{bad}}}}); err == nil {
+			t.Fatal("a bad link was let in:", bad.ID)
+		}
+	}
+}
+
+// TestBreadChain: the town's own workplace gets its flour or eggs like any
+// business, taken in by its hands; on the day after it went without, it
+// has nothing to send on, and its hands say so.
+func TestBreadChain(t *testing.T) {
+	t.Parallel()
+	// A day the chain runs: a carrier with the day off means nothing comes,
+	// which TestSupplyChainsBreak checks.
+	var c *Coordinator
+	var b *Town
+	var flour *supplyChain
+	for seed := int64(42); flour == nil && seed < 52; seed++ {
+		c = townWith(t, seed, TownLarge, 0, -1, nil)
+		b = c.town
+		for _, ch := range b.supplyChainsOn(1) {
+			if ch.customer.Kind == workplaceSource && ch.broken == "" && !b.offWork(ch.carrier, 1) {
+				flour = &ch
+			}
+		}
+	}
+	if flour == nil {
+		t.Fatal("the workplace has no running supply")
+	}
+	t.Logf("%s → the workplace: %s, carried by %s at %02d:%02d", flour.supplier.kind, flour.goods, b.Entities[flour.carrier].Name, flour.minute/60, flour.minute%60)
+	id := fmt.Sprintf("%s/delivery-1-%s", url.PathEscape(b.WorldID), url.PathEscape(b.InteriorID))
+	for minute := range 12 * 60 {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("p-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		if item, ok := c.town.Entities[id]; ok && item.Gone {
+			break
+		}
+	}
+	b = c.town
+	if item, ok := b.Entities[id]; !ok || !item.Gone || slices.ContainsFunc(b.Shortages, func(s Shortage) bool { return s.Floor == b.InteriorID }) {
+		t.Fatalf("the %s never reached the workplace (sent %v, %+v, at %d), gone %v, shortages %+v, workplace %s", flour.goods, ok, b.Entities[id].Placement, b.ClockMinute(c.clock.Tick()), b.Entities[id].Gone, slices.DeleteFunc(slices.Clone(b.Shortages), func(s Shortage) bool { return s.Floor != b.InteriorID && s.Other != b.InteriorID }), b.InteriorID)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("doesn't restore:", b.Validate())
+	}
+	// Went without yesterday: nothing to send on today.
+	b.WorkplaceWentWithout = 2
+	sends := 0
+	for _, ch := range b.supplyChainsOn(3) {
+		if ch.supplier.kind == workplaceSource {
+			sends++
+			if ch.broken != breakShort {
+				t.Fatalf("the workplace sent %s to %s with nothing to make it with", ch.goods, ch.customer.Kind)
+			}
+		}
+	}
+	if sends == 0 {
+		t.Fatal("the workplace sends nothing on")
+	}
+	if !restores(t, b, c) {
+		t.Fatal("doesn't restore:", b.Validate())
 	}
 }

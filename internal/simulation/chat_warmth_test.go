@@ -7,6 +7,7 @@ import "testing"
 // it doesn't fade that day, and often warms them a step, once a day for each
 // pair. An unfriendly talk does neither.
 func TestFriendlyTalkWarmsToo(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 8, TownTown, 0, nil)
 	b := c.town
 	ids := b.townsfolkIDs()

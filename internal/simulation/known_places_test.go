@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestAResidentHasNoFirstVisitToTheShops(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	b.Difficulty = Easy
 	player := b.playerID()
@@ -26,6 +27,7 @@ func TestAResidentHasNoFirstVisitToTheShops(t *testing.T) {
 }
 
 func TestTheTempestFramesAResident(t *testing.T) {
+	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	b.Difficulty = Easy
 	var tempest Play

@@ -88,7 +88,7 @@ func (b *Town) addFamilies() error {
 			homes = append(homes, h)
 		}
 	}
-	b.Homes = homes
+	b.Homes, b.homeIndex = homes, nil // The index of homes by floor is made again (home.go).
 	return b.familyNames()
 }
 

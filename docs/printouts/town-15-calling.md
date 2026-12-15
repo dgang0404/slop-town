@@ -14,6 +14,10 @@ The player waits until evening, sleeps, and waits for the morning. Arjun was fou
 
 **Recorded again on 14 December 2026** from the same commands, after the day's weather and light were added ([richer words](../plans/richer-words.md)): out of doors, a seeded line about the sky is told when it changes and on `look`, and once a day a line about the season. The journal keeps the same lines. Nothing else changed.
 
+**Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
+
+Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-15-calling.txt](scripts/town-15-calling.txt). To play it again:
 
 ```
@@ -22,14 +26,14 @@ go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -second-table -t
 
 ```
 A look at your town (seed 15)
-  Present day. A village a little off the main road, where most faces are known by sight.
-  A village of 9 people on Willowbank Street, with the bakeshop, a sweet shop, a hardware shop, a police station and a graveyard.
-  Willowbank Street was built for the quarry workers, and the stone in its walls came from up the hill.
-  The bakeshop has stood here for ninety years; the sweet shop opened fifty-two years ago, the hardware shop fifteen, the police station three and the graveyard eighty-three.
+  Years from now. A village so quiet that birdsong carries from one end of the high street to the other.
+  A village of 9 people on Willowbank Street, with the bakeshop, a tea room, a florist's, a police station and a graveyard.
+  Willowbank Street runs down to the old bridge, and the river sets the town's moods.
+  The bakeshop has stood here for forty years; the tea room opened twenty years ago, the florist's three, the police station nineteen and the graveyard twenty-three.
   Ivan and Arjun Walsh married four years ago.
   Arjun Walsh: married to Ivan Walsh, a trans man, lives at 5 Willowbank Street.
   Ivan Walsh: the police constable at the police station, married to Arjun Walsh, a nonbinary person, lives at 5 Willowbank Street.
-  Ingrid Castillo: the confectioner at the sweet shop, married to Anouk Castillo, a woman, lives at 2 Willowbank Street.
+  Ingrid Castillo: the tea maker at the tea room, married to Anouk Castillo, a woman, lives at 2 Willowbank Street.
   You are Elena Cohen, a traveler. You are a man.
   You've lived here a while, and know most faces. You find yourself wondering who, in this town, you might come to love.
 Type regenerate to draw another town, or any command to begin in this one.
@@ -45,17 +49,18 @@ The pavements of Willowbank Street are still wet, and hold the sky in long grey 
   • To the southwest: the closed Murphy door.
   • Familiar faces: the clerk, the guest, and the steward.
 
-aa .            ? ? ?
-.  .            # ? ?
-y  @            + ? ?
-.  aT           # ? ?
-+  c*           ? ? ?
-?  ***********c ? ? ?
-?  .            ? ? ?
-?  .            ? ? ?
-?  .            ? ? ?
-?  .            ? ? ?
-Map: @ you · a someone · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
+2 .            ? ? ?
+. .            # ? ?
+y @            + ? ?
+. 1T           # ? ?
++ c*           ? ? ?
+? ***********c ? ? ?
+? .            ? ? ?
+? .            ? ? ?
+? .            ? ? ?
+? .            ? ? ?
+Who's who: 1 the steward · 2 the clerk and the guest, sitting at the table
+Map: @ you · 1 to 9 the people you can see, nearest first, named under the map · a someone further off · # wall · + closed door · / open door · . open ground · ? out of sight · T phone · C c closed/open box · y Y planter · * a thing. Several symbols on a square are all there.
 Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.
 
 > look
@@ -70,16 +75,17 @@ The pavements of Willowbank Street are still wet, and hold the sky in long grey 
   • To the southwest: the closed Murphy door.
   • Familiar faces: the clerk, the guest, and the steward.
 
-aa .            ? ? ?
-.  .            # ? ?
-y  @            + ? ?
-.  aT           # ? ?
-+  c*           ? ? ?
-?  ***********c ? ? ?
-?  .            ? ? ?
-?  .            ? ? ?
-?  .            ? ? ?
-?  .            ? ? ?
+2 .            ? ? ?
+. .            # ? ?
+y @            + ? ?
+. 1T           # ? ?
++ c*           ? ? ?
+? ***********c ? ? ?
+? .            ? ? ?
+? .            ? ? ?
+? .            ? ? ?
+? .            ? ? ?
+Who's who: 1 the steward · 2 the clerk and the guest, sitting at the table
 
 > wait until evening
 
@@ -92,7 +98,7 @@ You hear a knock. Arjun Walsh knocks on the Murphy door.
   • Arjun Walsh goes out of sight.
 You notice Ivan Walsh to the south, a familiar face (the police constable at the police station).
 Ivan Walsh goes out of sight.
-You notice Clara Murphy to the south, a familiar face (the shopkeeper at the hardware shop).
+You notice Clara Murphy to the south, a familiar face (the tool keeper at the tool share).
   • Anouk Castillo goes out of sight.
 Clara Murphy goes out of sight.
 Arjun Walsh comes back into view, to the south.
@@ -156,16 +162,17 @@ Rain, light and patient. Umbrellas come out along Willowbank Street one by one, 
   • To the southwest: the closed Murphy door.
   • Familiar faces: the clerk, the guest, the cook, and the steward.
 
-aa .            ?   ? ?
-.  .            #   ? .
-y  @            /aa * T
-.  T            #   ? .
-+  c*           ?   ? ?
-?  ***********c ?   ? ?
-?  .            ?   ? ?
-?  .            ?   ? ?
-?  .            ?   ? ?
-?  .            ?   ? ?
+2 .            ?  ? ?
+. .            #  ? .
+y @            /1 * T
+. T            #  ? .
++ c*           ?  ? ?
+? ***********c ?  ? ?
+? .            ?  ? ?
+? .            ?  ? ?
+? .            ?  ? ?
+? .            ?  ? ?
+Who's who: 1 the cook and the steward · 2 the clerk and the guest, sitting at the table
 
 > go into the police station
 
@@ -173,7 +180,7 @@ You walk toward the police station.
   • Inside the bakeshop: a closed chest.
   • To the southeast: the closed Castillo door.
   • To the southeast: the closed door of the sweet shop.
-  • To the southwest: the closed door of the hardware shop.
+  • To the southwest: the closed door of the tool share.
   • To the southeast: the closed door of the police station.
   • To the southwest: the closed Walsh door.
   • To the southwest: the closed door of number 7.

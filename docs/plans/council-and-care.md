@@ -1,6 +1,6 @@
 # The town council and the hospital
 
-Owner requests, 14 December 2026. Not designed in detail or built.
+Owner requests, 14 December 2026. Worked out in detail below ("The design in detail"). Not built.
 
 ## The council
 
@@ -28,3 +28,88 @@ Every town has somewhere to be looked after, its kind by the town's setting and 
 2. **How the council is chosen** follows a socialist society: the town's own people choose, at open meetings, by the base game's rules. Other ways of choosing, and every other form of government, are a seeded mix in the political pack, later.
 3. **Corruption** and other forms of government belong to the packs, not the base game.
 4. **Death:** in a town where people can die (the mystery mod), the hospital deals with death as a normal town's would.
+
+## The design in detail (14 December 2026)
+
+### What the code has now
+
+- Money: wages paid at the end of each shift, prices, buying, loans between people (`money.go`, `loans.go`). Nobody goes hungry yet only because nobody can run out of food.
+- Wounds: a hidden `Hurt` from 0 to 8, bruised, hurt or down, healing with time (`fight.go`). Nobody tends them.
+- The law: a station, officers and arrests (`law.go`, `arrest.go`). Nobody sets the law; it's simply there.
+
+### The council
+
+**As data:**
+
+| Table | Columns | What it holds |
+| --- | --- | --- |
+| `council_form` | setting, names, hall_names, members_least, members_most, term_days | What the council is called (the town council, the co-operative, the colony assembly), where it meets, how many sit on it by town size, and how long a seat lasts in game days. A seeded pick from the lists. |
+| `council_matter` | id, kind, words, effect | What it can decide, each tied to a rule the simulation already has (below). |
+
+**In the simulation (`council.go`, new):**
+- **Members:** at a new game, the seed seats a seeded number of grown-ups. They lean toward the trusted, the well known and the outgoing, never the player, and keep their own jobs.
+- **Meetings:**
+  - on a seeded weekday evening, every week or two, at the hall;
+  - anyone can come, sit and listen;
+  - with Up/Down + Enter, anyone can speak on a matter at a set point in the meeting.
+  
+  A meeting is a few turns of the story, like a showing: matters raised, a few voices, a show of hands.
+- **What it decides,** each a real change in the simulation, never just words:
+  - **Wages and the shared pot:** wages a seeded step up or down within the range, paid from the town's shared money.
+  - **The shelter and the free meals:** opening hours, and who runs them. Nobody is ever turned away in the base game.
+  - **A broken supply chain:** when a chain has broken often, the council can add a carrier or a second supplier, which is streamlining by decision.
+  - **Opening a new place:** when the town lacks something it could have (a second baker in a large town), a new business by the setting's list.
+  - **Town days:** which of the town's own days to hold this year, and when ([town calendar](town-calendar.md)).
+  - **The law's hours and patrols,** within what the law can do in the base game.
+  - **A matter raised by anyone:** someone at the meeting asks for something the town can do (a bench by the pond, a lamp on a dark lane). The council agrees or not.
+- **How a matter is settled:**
+  - each member votes by nature, by what they've heard in town, by whom they trust, and by who spoke;
+  - a good word from someone a member trusts can sway them;
+  - nothing is decided for the player's convenience.
+- **Afterwards:** the decision is an event; townsfolk hear of it, talk about it, and the paper prints it ([town news](town-news.md)).
+
+**Joining:**
+- When a seat comes up (term's end, a member moving, retiring or dying), anyone can stand: the player with `stand for the council`, townsfolk by nature (outgoing, caring about the town).
+- At the next meeting, the town chooses by a show of hands. Each person present votes by trust, liking, how well they know the candidates, and what they've heard.
+- A member can lose their seat the same way at their term's end.
+- Being on the council is a little standing in town and a little more to do: meetings to attend, matters brought to you by people you meet.
+- Same rules for everyone; nobody is guaranteed a seat.
+
+### The hospital
+
+**As data:**
+
+| Table | Columns | What it holds |
+| --- | --- | --- |
+| `care_place` | setting, size, names, roles | What the town has by setting and size: a cottage hospital, an infirmary, a health centre, the colony's med bay. Who works there: nurses, a doctor, porters, a matron or ward sister. |
+| `condition_state` | id, kind, words, days_least, days_most | The states someone can be in, told in words: bruised, hurt, down, feverish, tired out, and in the mystery mod, dead. How long recovery takes, seeded per person within a range. Packs add states (the health pack's illnesses). |
+
+**In the simulation (`care.go`, new):**
+- **Who goes:**
+  - someone hurt (from `Hurt`), by how bad it is and their nature: the stubborn limp home, the careful go in;
+  - someone found down is carried there by an officer or a strong passer-by;
+  - later, anyone ill from the health pack.
+- **What happens:**
+  - a bed on the ward, with care from whoever is on shift;
+  - recovery takes a seeded while, quicker with good care (the nurse's skill) and rest;
+  - the care is free.
+- **Visiting:**
+  - visiting hours; those who care come, by closeness and nature, bringing flowers ([florist](workplaces-and-economy.md)) or grapes;
+  - a visit warms the patient and counts as time together;
+  - townsfolk notice who's missing from their usual places and ask why.
+- **The player** can be the patient, a visitor, or work there (a porter, a nurse with the right stats).
+- **Supplies:** bandages and medicines come by a chain from the pharmacy and apothecary. A broken chain slows care a little, never stops it.
+- **Death:** in the mystery mod, the hospital deals with a death as a normal town's would: the doctor certifies it, the undertaker is called, and the funeral the town already has follows.
+
+### Steps
+
+(After money, and before the chains as data, as agreed.)
+1. **The council's form and members.**
+   - Test: every setting has its form; members fit the seeded range and lean toward the trusted.
+2. **Meetings and decisions:** wages, the shelter, a broken chain, a new place, each changing the simulation.
+   - Test: each kind of matter changes its rule; votes follow nature and trust; the same seed gives the same outcome.
+3. **Joining:** standing, the show of hands, losing a seat.
+   - Test: a trusted, well-known person wins more often; a stranger rarely does; the player is treated the same.
+4. **The hospital:** going in, care, recovery time, visiting.
+   - Test: someone down is taken in and recovers in their range; visitors come by closeness; care is free.
+5. **Supplies by chain, and death in the mystery mod.**

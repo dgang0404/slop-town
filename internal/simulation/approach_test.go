@@ -8,6 +8,7 @@ import (
 )
 
 func TestWalkArrivalUsesTheSelectedVisibleDestination(t *testing.T) {
+	t.Parallel()
 	const prefix = "You walk toward the spoon.\nAnother sound."
 	const message = prefix + "\nYou are within reach of the spoon."
 	second := ObservedTarget{Ref: "second", Name: "spoon"}
@@ -24,6 +25,7 @@ func TestWalkArrivalUsesTheSelectedVisibleDestination(t *testing.T) {
 }
 
 func TestWalkInterruptedAtShopfront(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
@@ -56,6 +58,7 @@ func TestWalkInterruptedAtShopfront(t *testing.T) {
 }
 
 func TestWalkStopsOnLosingSight(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

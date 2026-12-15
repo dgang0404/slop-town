@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
+	t.Parallel()
 	newTown := func() *Coordinator {
 		t.Helper()
 		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -55,6 +56,7 @@ func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
 }
 
 func TestEnterNeedsToBeAtTheDoor(t *testing.T) {
+	t.Parallel()
 	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

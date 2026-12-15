@@ -36,6 +36,7 @@ func choiceWith(choices []DialogueChoice, intent, to string) *DialogueChoice {
 // seed 5 it wears on the clerk, who complains back at 7:35, and then the
 // table is calm for the rest of the day.
 func TestResidentsComplainAtTheTable(t *testing.T) {
+	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	c, irritated := irritatedDay(t, complainVersion, 5)
 	got := complaintsIn(c)
@@ -99,6 +100,7 @@ func TestResidentsComplainAtTheTable(t *testing.T) {
 // calms, likes the player for listening and thanks them, which pleases the
 // player and warms them to the complainer.
 func TestHearingSomeoneOut(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := feelingsTown(t, 42)
 	c.town.ContentVersion = workerOutgoingVersion // The rule before Warm made the guest liked sooner.
@@ -152,6 +154,7 @@ func TestHearingSomeoneOut(t *testing.T) {
 // An irritated player can complain to someone at the table. It eases them a
 // step, or two if they like the listener, and they warm to the listener.
 func TestThePlayerComplains(t *testing.T) {
+	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	for _, liked := range []bool{false, true} {
 		c := feelingsTown(t, 42)
@@ -202,6 +205,7 @@ func TestThePlayerComplains(t *testing.T) {
 // Complaining wears on a listener more the more of it they have heard lately,
 // and more if they are irritated already. It fades on town time.
 func TestComplainingWearsOnTheListener(t *testing.T) {
+	t.Parallel()
 	const guest = "town/guest"
 	b := feelingsTown(t, 42).town
 	count := func() (n int) {

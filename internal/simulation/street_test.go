@@ -11,6 +11,7 @@ import (
 // every row, each with a numbered front door; the seed names the street and
 // decides who lives where.
 func TestHomesOnTheStreet(t *testing.T) {
+	t.Parallel()
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.town
 	homes := len(b.Homes)
@@ -50,6 +51,7 @@ func TestHomesOnTheStreet(t *testing.T) {
 // The player walks down the street, sees the front doors, and can knock on
 // one, but someone else's front door is locked.
 func TestWalkingDownTheStreet(t *testing.T) {
+	t.Parallel()
 	const player = "town/player"
 	c := townOf(t, 42, TownCustom, 9, nil)
 	b := c.town
@@ -85,6 +87,7 @@ func TestWalkingDownTheStreet(t *testing.T) {
 // A pack can name the streets; a tampered street is rejected; a town made at
 // the first step keeps its one short street.
 func TestBrokenStreetIsRejected(t *testing.T) {
+	t.Parallel()
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"lanes", 1}, StreetNames: &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"gin-lane", "Gin Lane"}}}}})
 	if err != nil {
 		t.Fatal(err)

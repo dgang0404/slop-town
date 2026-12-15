@@ -111,6 +111,22 @@ func (b *Town) continueBridge(id, body string) (spatialEffect, *actionFailure) {
 		return b.finishBridge(id, run), nil
 	}
 	choices := b.bridgeChoices(g, g.seatOf(id))
+	if b.isAuto(choices, body) { // The character plays the hand out (autoplay.go).
+		run := &bridgeRun{b: b, g: g.clone(), viewer: id}
+		hand := run.g.HandNo
+		for range 80 {
+			if run.g.Phase == "over" || run.g.Phase == "left" || run.g.Phase == "deal" || run.g.HandNo != hand {
+				break
+			}
+			token := b.bridgeNPC(run.g, run.g.Turn)
+			if token == "" || !run.step(run.g.Turn, token) {
+				break
+			}
+		}
+		run.playOut(id)
+		run.log = autoTold(b.autoLead(id), run.log, "")
+		return b.finishBridge(id, run), nil
+	}
 	if body == "" || body == "bridge" {
 		return spatialEffect{}, &actionFailure{code: "line_unavailable", message: b.bridgeText(id, g, nil, choices)}
 	}
@@ -419,6 +435,7 @@ func (b *Town) bridgeText(id string, g *BridgeTable, log []string, choices []euc
 		lines = append(lines, "You play from the dummy.")
 	}
 	lines = append(lines, "")
+	choices = b.withAuto(choices) // autoplay.go
 	for i, choice := range choices {
 		lines = append(lines, strconv.Itoa(i+1)+". "+choice.Label)
 	}
@@ -775,7 +792,7 @@ func (b *Town) installBridge(g *BridgeTable, tick int64) {
 			continue
 		}
 		e := b.Entities[id]
-		e.Placement.Cell = saved.Cell
+		b.toTable(&e, saved.Cell)
 		if !saved.WasSeated[i] && e.Fatigue == 0 && e.Strides == 0 {
 			e.Seated = true
 		}
