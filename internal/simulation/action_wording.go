@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
@@ -450,6 +452,40 @@ func (b *Town) FillPhrase(id, fallback string, vars map[string]string) string {
 
 func (b *Town) fillPhrase(id, fallback string, vars map[string]string) string {
 	return fillVars(b.phrase(id, fallback), vars)
+}
+
+// fillPeoplePhrase is fillPhrase for lines about people, where the catalog
+// says "the {name}" for "the baker": a townsperson's own name takes no "the".
+func (b *Town) fillPeoplePhrase(id, fallback string, vars map[string]string) string {
+	return fillVars(b.namesWithoutThe(b.phrase(id, fallback), vars), vars)
+}
+
+// namesWithoutThe drops "the" before a slot that holds someone's own name:
+// the catalog says "the {name}" for "the baker", which with a townsperson
+// would read "the Arjun Farah". Only a person's full name counts, so a
+// capitalised thing keeps its "the".
+func (b *Town) namesWithoutThe(text string, vars map[string]string) string {
+	if !strings.Contains(text, "he {") {
+		return text
+	}
+	for key, val := range vars {
+		if r, _ := utf8.DecodeRuneInString(val); !unicode.IsUpper(r) || !b.isPersonName(val) {
+			continue
+		}
+		text = strings.ReplaceAll(text, "the {"+key+"}", "{"+key+"}")
+		text = strings.ReplaceAll(text, "The {"+key+"}", "{"+key+"}")
+	}
+	return text
+}
+
+// isPersonName reports whether someone in town is called exactly this.
+func (b *Town) isPersonName(name string) bool {
+	for _, e := range b.Entities {
+		if e.Kind == Actor && e.Name == name {
+			return true
+		}
+	}
+	return false
 }
 
 // fillVars puts each {key} in text's place, in one pass from the left, as a
@@ -1085,7 +1121,7 @@ func (b *Town) supplySawDrawerThanks() string {
 }
 
 func (b *Town) checkInBreatherOffer(name string) string {
-	return b.fillPhrase("check-in-breather-offer", "The "+name+" is taking a breather.", map[string]string{"name": name})
+	return b.fillPeoplePhrase("check-in-breather-offer", b.theWhoCap(name)+" is taking a breather.", map[string]string{"name": name})
 }
 
 func (b *Town) checkInBreatherYes() string {

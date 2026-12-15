@@ -127,14 +127,14 @@ func (b *Town) tableWords(fact NotebookEntry, owner, asker string) string {
 	if fact.Witness != "" {
 		return b.rumorTableWords(fact, owner, asker)
 	}
-	other := "the " + b.Entities[fact.Subject].Name
+	other := b.theWho(b.Entities[fact.Subject].Name)
 	if asker == fact.Subject {
 		other = "you"
 	}
 	question := b.phrase("table-retell-question", " whether we should come back after closing.")
 	if fact.Target != owner && fact.Target != fact.Subject {
 		// This owner sat with them while one asked the other.
-		speaker, addressed := "the "+b.Entities[fact.Subject].Name, "the "+b.Entities[fact.Target].Name
+		speaker, addressed := b.theWho(b.Entities[fact.Subject].Name), b.theWho(b.Entities[fact.Target].Name)
 		if asker == fact.Subject {
 			speaker = "you"
 		}
@@ -142,18 +142,18 @@ func (b *Town) tableWords(fact NotebookEntry, owner, asker string) string {
 			addressed = "you"
 		}
 		fallback := "At the table, " + speaker + " asked " + addressed + question
-		return b.fillPhrase("table-retell-at", fallback, map[string]string{"speaker": speaker, "addressed": addressed, "question": question})
+		return b.fillPeoplePhrase("table-retell-at", fallback, map[string]string{"speaker": speaker, "addressed": addressed, "question": question})
 	}
 	if fact.Target == owner {
 		fallback := "I asked " + other + question
-		return b.fillPhrase("table-retell-i-asked", fallback, map[string]string{"other": other, "question": question})
+		return b.fillPeoplePhrase("table-retell-i-asked", fallback, map[string]string{"other": other, "question": question})
 	}
 	if other == "you" {
-		return b.fillPhrase("table-retell-you-asked-me", "You asked me"+question, map[string]string{"question": question})
+		return b.fillPeoplePhrase("table-retell-you-asked-me", "You asked me"+question, map[string]string{"question": question})
 	}
 	name := b.Entities[fact.Subject].Name
-	fallback := "The " + name + " asked me" + question
-	return b.fillPhrase("table-retell-they-asked-me", fallback, map[string]string{"name": name, "question": question})
+	fallback := b.theWhoCap(name) + " asked me" + question
+	return b.fillPeoplePhrase("table-retell-they-asked-me", fallback, map[string]string{"name": name, "question": question})
 }
 
 func (b *Town) tableTalkQuestion() string {

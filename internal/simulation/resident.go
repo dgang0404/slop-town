@@ -295,9 +295,15 @@ func (b *Town) secondCircle(primary Event) spatialEffect {
 		return spatialEffect{}
 	}
 	busy := map[string]bool{primary.ActorID: true, primary.Payload.Target: true}
+	here := b.Entities[primary.ActorID].Placement.Cell
 	var idle []string
 	for id, e := range b.Entities {
 		if !e.aware() || busy[id] {
+			continue
+		}
+		// The other table is nearby: within a murmur of the first circle, not
+		// anyone anywhere in town.
+		if b.sized() && !b.soundReaches(here, e.Placement.Cell, murmurReach) {
 			continue
 		}
 		idle = append(idle, id)

@@ -29,34 +29,34 @@ func JournalSpeechLines(b *Town, s JournalSpeech) []string {
 		for k, v := range extra {
 			openVars[k], closeVars[k] = v, v
 		}
-		opening := b.fillPhrase(openID, openFallback, openVars)
+		opening := b.fillPeoplePhrase(openID, openFallback, openVars)
 		if b.sized() && closeID == "journal-i-replied" && s.Reply == "" {
 			return []string{opening} // The visitor asked, but the player moved on.
 		}
-		return []string{opening, b.fillPhrase(closeID, closeFallback, closeVars)}
+		return []string{opening, b.fillPeoplePhrase(closeID, closeFallback, closeVars)}
 	}
 	replyWith := func() []string {
 		return pair("journal-ask-with", "I asked the "+s.With+", “"+s.Words+"”",
-			"journal-reply-with", "The "+s.With+" replied, “"+s.Reply+"”", nil)
+			"journal-reply-with", b.theWhoCap(s.With)+" replied, “"+s.Reply+"”", nil)
 	}
 	switch {
 	case s.ByPhone && s.IStarted:
-		return []string{b.fillPhrase("journal-call-out",
+		return []string{b.fillPeoplePhrase("journal-call-out",
 			"I called the "+s.With+" and asked, “"+s.Words+"” They replied, “"+s.Reply+"”", vars)}
 	case s.ByPhone:
-		return []string{b.fillPhrase("journal-call-in",
-			"The "+s.With+" called and asked, “"+s.Words+"” I replied, “"+s.Reply+"”", vars)}
+		return []string{b.fillPeoplePhrase("journal-call-in",
+			b.theWhoCap(s.With)+" called and asked, “"+s.Words+"” I replied, “"+s.Reply+"”", vars)}
 	case s.AskedFor != "":
 		return pair("journal-ask-other-open", "I asked the "+s.AskedFor+", “"+s.Words+"”",
-			"journal-answer-first", "The "+s.With+" answered first, “"+s.Reply+"”",
+			"journal-answer-first", b.theWhoCap(s.With)+" answered first, “"+s.Reply+"”",
 			map[string]string{"asked": s.AskedFor})
 	case s.TalkedOverBy != "" && s.IStarted:
 		return pair("journal-table-ask", "I asked the table, “"+s.Words+"”",
-			"journal-talked-over", "The "+s.TalkedOverBy+" talked over me.",
+			"journal-talked-over", b.theWhoCap(s.TalkedOverBy)+" talked over me.",
 			map[string]string{"over": s.TalkedOverBy})
 	case s.CutInOn != "" && s.IStarted && s.Lost:
 		return pair("journal-cutin-try", "I tried to cut in, “"+s.Words+"”",
-			"journal-talked-over", "The "+s.CutInOn+" talked over me.",
+			"journal-talked-over", b.theWhoCap(s.CutInOn)+" talked over me.",
 			map[string]string{"over": s.CutInOn})
 	case s.CutInOn != "" && s.IStarted && s.Reply == "":
 		return pair("journal-cutin-on", "I cut in on the "+s.CutInOn+", “"+s.Words+"”",
@@ -64,11 +64,11 @@ func JournalSpeechLines(b *Town, s JournalSpeech) []string {
 			map[string]string{"on": s.CutInOn})
 	case s.CutInOn != "" && s.IStarted:
 		return pair("journal-cutin-on", "I cut in on the "+s.CutInOn+", “"+s.Words+"”",
-			"journal-reply-with", "The "+s.With+" replied, “"+s.Reply+"”",
+			"journal-reply-with", b.theWhoCap(s.With)+" replied, “"+s.Reply+"”",
 			map[string]string{"on": s.CutInOn})
 	case s.Complained && s.IStarted:
 		return pair("journal-complain", "I complained to the "+s.With+", “"+s.Words+"”",
-			"journal-reply-with", "The "+s.With+" replied, “"+s.Reply+"”", nil)
+			"journal-reply-with", b.theWhoCap(s.With)+" replied, “"+s.Reply+"”", nil)
 	case s.HeardOut && s.IStarted:
 		sub := journalSubjectCap(s.Subject)
 		return pair("journal-heard-out", "I heard the "+s.With+" out. “"+s.Words+"”",
@@ -76,16 +76,16 @@ func JournalSpeechLines(b *Town, s JournalSpeech) []string {
 			map[string]string{"subject": sub})
 	case s.Quietly && s.IStarted:
 		return pair("journal-quiet-ask", "I quietly asked the "+s.With+", “"+s.Words+"”",
-			"journal-quiet-reply", "The "+s.With+" answered quietly, “"+s.Reply+"”", nil)
+			"journal-quiet-reply", b.theWhoCap(s.With)+" answered quietly, “"+s.Reply+"”", nil)
 	case s.DrewIn && s.IStarted:
 		return pair("journal-drew-in", "I drew the "+s.With+" into the talk and asked, “"+s.Words+"”",
-			"journal-reply-with", "The "+s.With+" replied, “"+s.Reply+"”", nil)
+			"journal-reply-with", b.theWhoCap(s.With)+" replied, “"+s.Reply+"”", nil)
 	case s.ToTable && s.Reply == "":
 		return pair("journal-table-ask", "I asked the table, “"+s.Words+"”",
 			"journal-table-none", "Nobody answered.", nil)
 	case s.ToTable:
 		return pair("journal-table-ask", "I asked the table, “"+s.Words+"”",
-			"journal-reply-with", "The "+s.With+" replied, “"+s.Reply+"”", nil)
+			"journal-reply-with", b.theWhoCap(s.With)+" replied, “"+s.Reply+"”", nil)
 	case s.IStarted && s.Reply == "":
 		sub := journalSubjectCap(s.Subject)
 		return pair("journal-ask-with", "I asked the "+s.With+", “"+s.Words+"”",
@@ -95,12 +95,12 @@ func JournalSpeechLines(b *Town, s JournalSpeech) []string {
 		return replyWith()
 	case s.IStarted:
 		return pair("journal-said-to", "I said to the "+s.With+", “"+s.Words+"”",
-			"journal-reply-with", "The "+s.With+" replied, “"+s.Reply+"”", nil)
+			"journal-reply-with", b.theWhoCap(s.With)+" replied, “"+s.Reply+"”", nil)
 	case s.Asked && b.sized():
-		return pair("journal-asked-me", "The "+s.With+" asked me, “"+s.Words+"”",
+		return pair("journal-asked-me", b.theWhoCap(s.With)+" asked me, “"+s.Words+"”",
 			"journal-i-replied", "I replied, “"+s.Reply+"”", nil) // An officer come to a shout (alarm.go).
 	default:
-		return pair("journal-said-to-me", "The "+s.With+" said to me, “"+s.Words+"”",
+		return pair("journal-said-to-me", b.theWhoCap(s.With)+" said to me, “"+s.Words+"”",
 			"journal-i-replied", "I replied, “"+s.Reply+"”", nil)
 	}
 }

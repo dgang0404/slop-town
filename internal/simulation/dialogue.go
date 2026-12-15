@@ -249,7 +249,7 @@ func (b *Town) sightingWordsBy(fact NotebookEntry, teller, hearer string, confir
 			return b.fillPhrase("sighting-intro-other-confirm", "So the "+name+" introduced "+self+" to you?",
 				map[string]string{"name": name, "self": self})
 		}
-		return b.fillPhrase("sighting-intro-other", "The "+name+" introduced "+self+" to me.",
+		return b.fillPeoplePhrase("sighting-intro-other", b.theWhoCap(name)+" introduced "+self+" to me.",
 			map[string]string{"name": name, "self": self})
 	}
 	if confirm {
@@ -404,7 +404,7 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 				effect.message = retold // retold_questions.go
 			}
 			if x.Open && x.Reply == "" && b.sized() {
-				effect.message += "\nThe " + b.Entities[listener].Name + " doesn't answer straight away." // A held check-in (foundation.go).
+				effect.message += "\n" + b.theWhoCap(b.Entities[listener].Name) + " doesn't answer straight away." // A held check-in (foundation.go).
 			}
 		}
 		return effect, failure

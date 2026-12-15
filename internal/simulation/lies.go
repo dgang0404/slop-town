@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/url"
 	"slices"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Lies (group-talk-feelings.md, owner decisions 13 and 14). A rumor is an
@@ -157,6 +159,22 @@ func (b *Town) theName(id string) string {
 		return b.Entities[id].Name
 	}
 	return "the " + b.Entities[id].Name
+}
+
+// theWho is a person as others speak of them: "the" and a role ("the
+// baker", "the player"), or someone's own name alone ("Arjun Farah").
+func (b *Town) theWho(name string) string {
+	if b.isPersonName(name) {
+		if r, _ := utf8.DecodeRuneInString(name); unicode.IsUpper(r) {
+			return name
+		}
+	}
+	return "the " + name
+}
+
+// theWhoCap is theWho at the start of a sentence.
+func (b *Town) theWhoCap(name string) string {
+	return capitalize(b.theWho(name))
 }
 
 // rumorQuestions ask the witness a rumor names whether it's true.
