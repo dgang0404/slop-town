@@ -35,3 +35,41 @@ func TestPeopleAtTheTableShowIt(t *testing.T) {
 	}
 
 }
+
+// The two at the table keep it until a time of their own each afternoon, then
+// go home, and are back the next morning (docs/plans/full-town-cleanup.md,
+// step 3, part 2).
+func TestTheTableEmptiesInTheAfternoon(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town // Read again after each wait: the coordinator keeps a new copy.
+	prefix := url.PathEscape(b.WorldID) + "/"
+	left := map[string]int64{}
+	for _, role := range tableRoles {
+		id := prefix + role
+		for tick := int64(0); tick < minutesPerDay; tick++ {
+			if b.tableDayOver(id, tick) {
+				left[role] = b.ClockMinute(tick)
+				break
+			}
+		}
+		if left[role] < tableLeavesFrom || left[role] >= tableLeavesFrom+tableLeavesRange {
+			t.Fatal(role, "leaves at", left[role])
+		}
+	}
+	t.Log("they leave the table at minutes", left)
+	waitUntilTick(t, c, 12*60) // Seven in the evening.
+	b = c.town
+	for _, role := range tableRoles {
+		if e := b.Entities[prefix+role]; b.atTheTable(e) || b.homeAt(e.Placement.Cell) != b.homeOf(prefix+role) {
+			t.Fatal(role, "isn't home by evening", e.Placement)
+		}
+	}
+	waitUntilTick(t, c, minutesPerDay+4*60) // Eleven the next morning.
+	b = c.town
+	for _, role := range tableRoles {
+		if e := b.Entities[prefix+role]; !b.atTheTable(e) {
+			t.Fatal(role, "isn't back at the table", e.Placement)
+		}
+	}
+}

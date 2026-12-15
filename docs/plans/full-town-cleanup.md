@@ -474,6 +474,13 @@ In parts, each one commit, smallest first:
 - **Tests:** strings that said "the guest" or "the clerk" go through `named(town, text)`, which writes whatever the town calls them. The terminal tests read the names from a fresh save (`tableNames`) and type those instead.
 - **The printout scripts still say "walk to the clerk",** which now gets "You can't see that from here." They're rewritten with the names when the printouts are played again at the end of part 5.
 
+### Step 3, part 2b: a day of their own (15 December 2026)
+
+- The two at the table no longer sit there from breakfast to bed. Each leaves at a time the seed picks for them and for that day, between one and six in the afternoon (`tableDayOver`, `cast_homes.go`), goes home, and comes back the next morning. In seed 42's village on the first day, Marcus Morales leaves at 13:11 and Ivan Okafor at 15:05.
+- **"At the table" now means the table's place,** the guest's seat, not "wherever the guest sits", so one of them still reads "at the table" after the other has left. Part 2c makes tables places of their own.
+- **Not yet:** after the table they only go home. Outings, like other townsfolk's, come with 2c, when the table is one place among the café, the pub and the street corner.
+- **Checked:** a new test, `TestTheTableEmptiesInTheAfternoon`, follows them through the day and into the next morning. Build, vet and the short tests pass.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

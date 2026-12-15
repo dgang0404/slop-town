@@ -15,6 +15,11 @@ func (b *Town) atTheTable(e SpatialEntity) bool {
 	if !e.Seated || e.Kind != Actor {
 		return false
 	}
+	// The table is where the guest's seat is, whether or not they're in it
+	// (cast_homes.go): they leave it in the afternoon.
+	if h := b.homeOf(url.PathEscape(b.WorldID) + "/guest"); h != nil && h.Post != (CellPosition{}) {
+		return e.Placement == Placement{Cell: h.Post}
+	}
 	guest := b.Entities[url.PathEscape(b.WorldID)+"/guest"]
 	return guest.Kind == Actor && guest.Seated && e.Placement == guest.Placement
 }
