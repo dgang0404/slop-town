@@ -127,6 +127,8 @@ Not built. Hardening (`hardened.go`) already blunts the blow of later deaths for
 
 It would follow the same rule for the player and show only through what they're moved to say and do, never as a number.
 
+**The owner's answer (15 December 2026): yes.** Grief can harden someone, soften them or close them off, drawn by seed and nature ([depth](depth.md), the grief answer).
+
 ## Many kinds of egg (version 249, 9 December 2026)
 
 The owner asked that the game say what egg it is, and have many of them: meat comes in eggs holding a dish already cooked, while bread is still bread and a carrot still a carrot (`egg_kinds.go`).
@@ -470,7 +472,7 @@ What was built (`laying_out.go`):
 - **Back to work.** A worker called away from work before closing, by a body or a shout for help, now goes back to it rather than home for the day (`outings.go`). Found while tracing the calling printout: the constable carried his husband home before the station opened, then sat at home all day.
 - **Saved:** the mystery keeps `Bearer`, `LaidOut` and `FellAt`, checked when a town loads.
 - **Not yet.** People paying their respects beyond being let in, the graveyard, and the funeral are the next two parts. Callers on the bereaved already find them at home, where the dead now lie.
-- **A sandbox leftover, for the owner.** The body is always found at seven in the morning (`foundMinute`), whoever is about. Someone actually coming across it would fit the rule about fixed times.
+- **A sandbox leftover, for the owner.** The body is always found at seven in the morning (`foundMinute`), whoever is about. Someone actually coming across it would fit the rule about fixed times. **The owner's answer (15 December 2026):** whoever comes across it, townsperson or player, finds it, so the time varies with who's out and where.
 
 Tests:
 - `TestTheDeadAreLaidOut` plays twelve mystery towns to the body being found. In each, the officer is due within the range, and the body is laid out at home no earlier. It shows as laid out, where it happened is told the same, where it fell is kept only for the street, any sighting is valid, and the town restores. Both kinds are seen: carried in off the street, and laid out at home.

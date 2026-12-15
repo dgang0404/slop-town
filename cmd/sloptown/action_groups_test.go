@@ -19,7 +19,7 @@ func TestGroupedActionsAndShortFollowUps(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "town.sqlite")
 	var out, diag bytes.Buffer
 	input := "actions\nactions things\nactions all\nwalk to the porter\nwhat's up, porter?\n?\n1\nquit\n"
-	if code := runTown([]string{"-play", "-echo", "-difficulty", "easy", "-second-table", "-town", "village", "-seed", "42", "-db", path}, strings.NewReader(input), &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-echo", "-difficulty", "easy", "-town", "village", "-seed", "42", "-db", path}, strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("exited %d: %s", code, diag.String())
 	}
 	s := out.String()
@@ -54,7 +54,7 @@ func TestGroupedActionsAndShortFollowUps(t *testing.T) {
 func TestLongActionListsFold(t *testing.T) {
 	var out, diag bytes.Buffer
 	input := "actions\nactions eggs\nactions people\nexamine the bacon egg\nquit\n"
-	if code := runTown([]string{"-play", "-echo", "-difficulty", "easy", "-second-table", "-town", "large", "-seed", "42"}, strings.NewReader(input), &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-echo", "-difficulty", "easy", "-town", "large", "-seed", "42"}, strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("exited %d: %s", code, diag.String())
 	}
 	s := out.String()

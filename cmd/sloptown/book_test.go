@@ -54,7 +54,7 @@ The day dragged by at the bakery.
 func TestTheBookInPlay(t *testing.T) {
 	t.Chdir(t.TempDir())
 	save := filepath.Join(t.TempDir(), "book.sqlite")
-	out := playSave(t, save, "go into the bakery\n"+strings.Repeat("wait an hour\n", 8)+"book\nexport book\n", "-second-table", "-seed", "42", "-town", "village")
+	out := playSave(t, save, "go into the bakery\n"+strings.Repeat("wait an hour\n", 8)+"book\nexport book\n", "-seed", "42", "-town", "village")
 	if !strings.Contains(out, "The Book of a Life") || !strings.Contains(out, "Saved your book to slop-town-book.txt.") {
 		t.Fatal(out)
 	}

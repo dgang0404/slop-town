@@ -10,11 +10,11 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-// The developer profile shows a character's personality: the player's in the
-// middle of every trait, and everyone's with an outgoing level.
+// The developer profile shows a character's personality, the player's and
+// everyone's, with an outgoing level.
 func TestProfileShowsPersonality(t *testing.T) {
 	town := filepath.Join(t.TempDir(), "town.sqlite")
-	playSave(t, town, "wait\n", "-second-table", "-seed", "42")
+	playSave(t, town, "wait\n", "-seed", "42")
 	profile := func(actor string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
@@ -23,7 +23,8 @@ func TestProfileShowsPersonality(t *testing.T) {
 		}
 		return out.String()
 	}
-	if out := profile("town/player"); !strings.Contains(out, "Strength: 5 of 10.\nIntellect: 5 of 10.\nCharm: 5 of 10.\nCoordination: 5 of 10.\nPerception: 5 of 10.\nPersonality: outgoing 5, curious 5, careful 5, warm 5, nerves 5 (out of 10).\nEmotional endurance: 6 of 10, with ") || !strings.Contains(out, "Mood: +0 (from -3 to +3).") {
+	// In a full town the player's character is drawn like anyone's.
+	if out := profile("town/player"); !strings.Contains(out, "Strength: ") || !strings.Contains(out, "Personality: outgoing ") || !strings.Contains(out, "Emotional endurance: ") || !strings.Contains(out, "Mood: ") {
 		t.Fatal(out)
 	}
 	if out := profile("town/person-1"); !strings.Contains(out, "Personality: outgoing ") {

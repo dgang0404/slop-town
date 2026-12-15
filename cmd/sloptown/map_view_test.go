@@ -45,6 +45,8 @@ func TestTheMapFollowsTheTerminal(t *testing.T) {
 			}
 		}
 	}
+	// The new-game screen takes the first line; reading the clock spends no turn.
+	io.WriteString(typed, "time\n")
 	address := regexp.MustCompile(`http://127\.0\.0\.1:\d+`)
 	wait("the map's address", func() bool { return address.MatchString(out.String()) })
 	base := address.FindString(out.String())

@@ -478,10 +478,17 @@ const (
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
 	latestContentVersion = 269
-	fatigueLimit         = 5 // Steps since the last rest, capped during a break.
+	// oldestSaveVersion is the oldest save that loads: a full town from the
+	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
+	// the towns before the clean-up (73 to 268) no longer do.
+	oldestSaveVersion = 269
+	fatigueLimit      = 5 // Steps since the last rest, capped during a break.
 )
 
 func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) {
+	if setup.Town == "" || setup.Resident || setup.Generated || setup.Workroom || setup.LegacyRoom || setup.PreviousPracticeStaff {
+		return nil, fmt.Errorf("a new game is a full town: choose its size (the practice games are gone)")
+	}
 	if ApplyBundledLexicon != nil && !setup.LegacyRoom {
 		ApplyBundledLexicon(&setup)
 	}

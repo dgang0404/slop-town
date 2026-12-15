@@ -53,7 +53,7 @@ func TestMinuteClockDaysStartAtSeven(t *testing.T) {
 func TestAMinuteClockTownHoldsADay(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	for _, setup := range []TownSetup{{MinuteClock: true}, {Practice: true, MinuteClock: true}, {SecondTable: true, MinuteClock: true}} {
+	for _, setup := range []TownSetup{fullTown(TownSetup{})} {
 		c, err := setup.NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)

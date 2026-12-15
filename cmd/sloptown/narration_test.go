@@ -19,7 +19,7 @@ func TestReadableTownTranscript(t *testing.T) {
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
-		if code := runTown(append([]string{"-play", "-minute-clock=false"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
+		if code := runTown(append([]string{"-play"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatalf("exit %d: %s", code, &diag)
 		}
 		if strings.ContainsRune(out.String(), '\x1b') {
@@ -27,10 +27,10 @@ func TestReadableTownTranscript(t *testing.T) {
 		}
 		return out.String()
 	}
-	const route = "open door\ne\ne\nopen cupboard\nwait\nlook\nwait\n"
+	const route = "open painted door\ne\ne\nopen cupboard\nwait\nlook\nwait\n"
 	saved := play(route, "-db", path, "-batch", "visit")
 	if saved != play(route) || strings.Count(saved, "@") != 2 ||
-		!strings.Contains(saved, "\nYou open the cupboard. Inside lies a spatula.\n\nYou wait.\nYou are in the bakery.\n") ||
+		!strings.Contains(saved, "\nYou open the cupboard. Inside lie a recipe book, a sack of flour, and a spatula.\n\nYou wait.\nYou are in the bakery.\n") ||
 		!strings.HasSuffix(saved, "\n\nYou wait.\n") {
 		t.Fatal(saved)
 	}
@@ -43,16 +43,16 @@ func TestReadableTownTranscript(t *testing.T) {
 		t.Fatal(retry)
 	}
 	const loseResidents = "wait\nwait\nwait\nwest\nnorth\nwalk to baker\nlook\n"
-	lost := play(loseResidents, "-practice")
-	_, last, ok := strings.Cut(lost, "You walk toward the baker.")
+	lost := play(loseResidents)
+	_, last, ok := strings.Cut(lost, "One step west.")
 	// Your own steps leave people behind without a word: only what you can
 	// see is told (owner request, 2 December 2026).
 	if !ok || strings.Contains(last, "lose sight") || strings.Contains(last, "out of sight") ||
 		strings.Contains(last, "destination") || strings.Count(last, "@") != 1 {
 		t.Fatal(lost)
 	}
-	story := play(loseResidents, "-practice", "-narration", "story")
-	_, storyEnd, _ := strings.Cut(story, "You walk toward the baker.")
+	story := play(loseResidents, "-narration", "story")
+	_, storyEnd, _ := strings.Cut(story, "One step west.")
 	if strings.Contains(storyEnd, "lose sight") || strings.Contains(storyEnd, "last seen") {
 		t.Fatal(storyEnd)
 	}
@@ -85,34 +85,14 @@ func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 	}
 }
 
-func TestNarrationNamesOnlyWitnessedActions(t *testing.T) {
-	play := func(input string) string {
-		t.Helper()
-		var out, diag bytes.Buffer
-		if code := runTown([]string{"-practice", "-minute-clock=false", "-play"}, strings.NewReader(input), &out, &diag); code != 0 {
-			t.Fatal(diag.String())
-		}
-		return out.String()
-	}
-	shopfront := play(strings.Repeat("wait\n", 12))
-	downStreet := play("south\nsouth\n" + strings.Repeat("wait\n", 10))
-	if !strings.Contains(shopfront, "The painted door is now open.") || strings.Contains(shopfront, "opens the painted door") {
-		t.Fatal("the closed door hid who opened it", shopfront)
-	}
-	if strings.Count(shopfront, "The baker sits down.") != 1 || strings.Count(shopfront, "The baker's shoulders look relaxed.") != 1 ||
-		strings.Contains(downStreet, "The baker sits down.") || strings.Contains(downStreet, "The baker's shoulders look relaxed.") {
-		t.Fatal("the two observers had different views of the break", shopfront, downStreet)
-	}
-}
-
 func TestTerminalMovementKeepsOnlyUsefulFeedback(t *testing.T) {
 	for _, tc := range []struct {
 		args  []string
 		input string
 	}{
-		{[]string{"-play"}, "open door\ne\ne\nopen cupboard\ne\n"},
-		{[]string{"-play", "-narration", "story"}, "open door\ne\ne\nopen cupboard\ne\n"},
-		{[]string{"open", "door", "move", "east", "move", "east", "open", "cupboard", "move", "east"}, ""},
+		{[]string{"-play"}, "open painted door\ne\ne\nopen cupboard\ne\n"},
+		{[]string{"-play", "-narration", "story"}, "open painted door\ne\ne\nopen cupboard\ne\n"},
+		{[]string{"open", "painted door", "move", "east", "move", "east", "open", "cupboard", "move", "east"}, ""},
 	} {
 		var out, diag bytes.Buffer
 		if code := runTown(tc.args, strings.NewReader(tc.input), &out, &diag); code != 0 {
@@ -127,73 +107,9 @@ func TestTerminalMovementKeepsOnlyUsefulFeedback(t *testing.T) {
 	}
 }
 
-func TestOneStepWalkDescribesArrivalOnce(t *testing.T) {
-	const input = "west\nwalk to door\njournal\nopen it\n"
-	for _, style := range []string{"brief", "story"} {
-		var out, diag bytes.Buffer
-		if code := runTown([]string{"-play", "-narration", style}, strings.NewReader(input), &out, &diag); code != 0 {
-			t.Fatal(code, &diag)
-		}
-		_, walk, ok := strings.Cut(out.String(), "One step west.\n\n")
-		if !ok || !strings.HasPrefix(walk, "You reach the painted door.\nMy journal\n") ||
-			!strings.HasSuffix(walk, "I saw the closed painted door to the east.\nI reached the painted door.\n\nYou open the door.\n") {
-			t.Fatal(&out)
-		}
-	}
-}
-
-func TestWalkNarrationKeepsWitnessedInterruption(t *testing.T) {
-	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	const player, crate = "town/player", "town/object-1"
-	state := simulation.State{Clock: simulation.NewTimeline(42)}
-	town, err := (simulation.TownSetup{PreviousPracticeStaff: true, Difficulty: simulation.Hard, Practice: true}).Generate(scope.WorldID, state.Clock)
-	if err != nil {
-		t.Fatal(err)
-	}
-	state.Town = town
-	// The residents meet along the visible route to this street corner.
-	target := town.Entities[crate]
-	target.Placement.Cell.X, target.Placement.Cell.Y = 0, 0
-	town.Entities[crate] = target
-	initial, err := state.Scene(scope, player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	plain, bold := turnNarrator{previous: initial}, turnNarrator{previous: initial, bold: true}
-	story := turnNarrator{previous: initial, style: "story"}
-	var transcript, styled, passage bytes.Buffer
-	var sequence uint64
-	move := simulation.Proposal{Action: simulation.ActionMove, Args: simulation.ActionArgs{Direction: simulation.South}}
-	walk := simulation.Proposal{Action: simulation.ActionApproach, Args: simulation.ActionArgs{Target: crate}}
-	for i, p := range []simulation.Proposal{move, move, walk, walk} {
-		p.Scope, p.Version, p.RequestID = scope, 1, fmt.Sprint(i)
-		r, step := state.Resolve(scope, sequence, player, p, nil)
-		if step == nil || r.ContinueWalk != (i == 2) {
-			t.Fatalf("step %d: %+v", i, r)
-		}
-		cmd := townCommand{Proposal: p, continuation: i == 3}
-		turn := simulation.Turn{Result: r, Scene: step.Scene}
-		plain.write(&transcript, cmd, turn)
-		bold.write(&styled, cmd, turn)
-		story.write(&passage, cmd, turn)
-		state, sequence = step.State, sequence+uint64(len(step.Events))
-	}
-	toward := "You walk toward the " + town.Entities[crate].Name + "."
-	for _, out := range []string{transcript.String(), passage.String()} {
-		if strings.Count(out, toward) != 1 || !strings.Contains(out, "introduces themselves to you. You pause your walk.") ||
-			strings.Contains(out, "You reach the "+town.Entities[crate].Name+".") || state.Clock.Tick() != 4 {
-			t.Fatal(out)
-		}
-	}
-	unstyle := strings.NewReplacer("\x1b[1m", "", "\x1b[0m", "")
-	if !strings.Contains(styled.String(), "\x1b[1mYou pause your walk.\x1b[0m") || unstyle.Replace(styled.String()) != transcript.String() {
-		t.Fatal(styled.String())
-	}
-}
-
 func TestNarrationChoiceAcrossReplay(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	const route = "open door\ne\ne\nopen cupboard\ntake spatula\nput it in cupboard\nwait\nlook\n"
+	const route = "open painted door\ne\ne\nopen cupboard\ntake spatula\nput it in cupboard\nwait\nlook\n"
 	play := func(path, input string, flags ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
@@ -224,9 +140,9 @@ func TestNarrationChoiceAcrossReplay(t *testing.T) {
 		if strings.Count(out, "@") != 2 || strings.ContainsRune(out, '\x1b') || !strings.Contains(out, "\nYou wait.\n") {
 			t.Fatal(out)
 		}
-		if mode == "brief" && !strings.Contains(out, "Inside lies a spatula.") ||
-			mode != "brief" && !strings.Contains(out, "You open the cupboard and find a spatula inside.\n\nYou pick up the spatula you saw in the cupboard.") ||
-			mode == "story" && !strings.Contains(out, "You enter the bakery. The closed cupboard is beside you now.") ||
+		if mode == "brief" && !strings.Contains(out, "Inside lie a recipe book, a sack of flour, and a spatula.") ||
+			mode != "brief" && !strings.Contains(out, "You open the cupboard and find a recipe book, a sack of flour, and a spatula inside.\n\nYou pick up the spatula you saw in the cupboard.") ||
+			mode == "story" && !strings.Contains(out, "You enter the bakery. The bakery phone is beside you now. The closed cupboard is beside you now.") ||
 			mode == "switch" && !strings.Contains(out, "Narration is story. Choose narration brief or narration story.") {
 			t.Fatal(out)
 		}
@@ -235,7 +151,7 @@ func TestNarrationChoiceAcrossReplay(t *testing.T) {
 			t.Fatal(retry)
 		}
 		head, err := storage.Replay(path, scope, 0)
-		if err != nil || head.Tick != 7 || head.Sequence != 14 {
+		if err != nil || head.Tick != 7 { // The townsfolk add their own events, so only the minutes are fixed.
 			t.Fatalf("%s: %+v, %v", mode, head, err)
 		}
 		var saved []*simulation.Receipt

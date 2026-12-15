@@ -58,7 +58,23 @@ Each step keeps the full suite and the printouts passing, and records what it re
    - **a seeded range:** it gets a least and a most.
    
    The sweep is done file by file, with a list kept in this plan.
-6. **Words swept** for the bakery and the first cast: setting lines, openings and phrase text are read for anything that assumes one workplace, and made into slots ([richer words](richer-words.md)).
+   
+   **Before the next printouts are recorded: marked printouts** (owner, 15 December 2026: "lets build this before the next printouts we make … this could help not just me but you and the other agents as well"). The printouts are a log for the owner and for the agents, not something players read. So each printout gets a marked copy beside it, such as `town-42-base-game.words.md`, written by a developer option:
+   - `{Honeysuckle Row}`: each filled slot shows its value inside braces.
+   - `⟨street-wet⟩` at the start of a sentence names the catalog line it came from. `⟨fallback⟩` means the catalog had no line for it, so the Go backup text was used. `⟨go⟩` means the text is written straight into the code.
+   - For talk, the tag also says why a line was offered or chosen: a memory it came from, or a seeded pick ("2 of 4").
+   - A word drawn by seed from a list names its list (`{Honeysuckle Row ← street-name}` or similar).
+   - The plain printout stays as it is: replays compare against it, and it's the one read for flow.
+   - There's no database query to show: the catalog is read in one go when a town is made and kept in its save. The line ID and the list are what say where a sentence came from.
+   - Every `⟨go⟩` line is a sentence still hard-coded in Go, so the marked copies list what step 6 has to sweep.
+   - Also logged (the owner, 15 December 2026: "if you think of any other logging you'd like in the printout you can add it"). Hidden numbers belong in developer tools, and this is one; none of it shows in play or in the plain printout.
+     - **Each turn's time and number,** to match a line to the save and its replays.
+     - **The pack each line came from:** base, hedge-magic, murder-mystery and so on. When packs stack, this shows whose words won.
+     - **Rolls:** each seeded chance with its odds and what came up ("warms to you: 25 in 100, rolled 61, no"). This tells bad luck apart from a bug.
+     - **Why a wait stopped or ran on:** who passed by, and which rule applied.
+     - **Feelings changing,** for the player and anyone in view, with the numbers: "Lina Rossi: liking 3 → 4 (a friendly chat)".
+     - **Slow turns:** any turn over a quarter of a second, with its time, in a list at the end. Timings change from run to run, so the rest of the file stays the same between runs.
+6. **Words swept** for the bakery and the first cast: setting lines, openings and phrase text are read for anything that assumes one workplace, and made into slots ([richer words](richer-words.md)). The marked printouts (above) list the sentences still hard-coded in Go.
 7. **Tests and printouts moved to the full town:** large towns and several seeds and settings, not one seed's bakery. The old printouts are retired once new ones cover what they showed.
 
 ## Results
@@ -311,6 +327,32 @@ The 121 tests that build a practice town through a shared helper were switched t
   - **What still makes a practice town (23 tests):**
     - **8 parked** group tests (`residentBetween`), waiting on the owner's "Ask about what they told you…" step;
     - **15 that test the practice games themselves**, to go with them: the second table (5, `secondTableTown`), the workroom (5), furnishing (2), the minute clock on the practice setups (1), a fresh practice snapshot (1), and `TestTownSizes`' check that a town without the second table is refused (1; step 2's flag removal).
+
+### Step 1: the practice games dropped (15 December 2026)
+
+- **New games:** only full towns. `Generate` refuses a setup without a size, and any of `Resident`, `Generated`, `Workroom`, `LegacyRoom` or `PreviousPracticeStaff`. The terminal refuses `-practice`, `-resident`, `-generated`, `-workroom`, `-town bakery` and `-minute-clock=false` with one line, and turns the second table on. The flags themselves go in step 2. A coordinator or storage timeline opened with no setup is a village.
+- **Old saves:** `RestoreTown` loads only generator 1 at content versions 269 (`oldestSaveVersion`) to the latest. The old version branches below that check are dead and go file by file next.
+- **Tests the owner agreed to let go** ("I'm not using the saves at all"):
+  - **Storage:** 27 files of save-and-restart tests walked the practice bakery (kneading, mint, mail, phone, knocking, cover, reports, the phase 2–7 acceptance runs and so on). They're replaced by one village test, `TestAFullTownSurvivesAFailedSaveARestartAndAReplay`. It makes a save fail partway, then reopens and retries the same batch. It checks that a repeated batch changes nothing, and that replays from the start and from the failure both end at the saved head (from 0 and 22: minute 7, sequence 39).
+  - **Simulation:** the second-table, workroom and furnishing test files went, and so did the fresh practice snapshot test. The 8 parked group tests went too. They checked: a bystander answering before the person asked; a participant confirming what a bystander heard; an unheard answer leaving the question open; a routine asker not hearing the other circle; an outsider hearing someone yield; a check-in reply leaving the outsider's account; and the split account and the check-in surviving a reopen. The owner approved "Ask about what they told you…" on 15 December 2026: ask someone about a particular person they've talked to, from a submenu, for the player and townsfolk alike. They answer from what they remember of that person. That step brings these checks back on a full town.
+  - **Terminal:** the second-table and workroom files went, and so did 17 journal and calendar tests built on the 24-turn day. Eight printouts still open the journal, and the journal is last priority. Also gone, being the practice bakery's scene: the baker's break as seen from two places, the one-step walk to the door, the witnessed walk interruption, the phase 2 walkthrough hash, the practice street's action menus, the baker's profile, the dialogue test's numbered choices and the letter test.
+  - Copies of every removed file are in `~/.cache/slop-scratch/drop/` (`storage-removed`, `cmd-removed`).
+- **Moved to a village:** home (a full town's homes have an armchair, and the super-hard host is a townsperson, Jonas Bianchi on seed 1), easy's history (everyone in the village), profile (the player's traits are drawn), the game's words (the porter already knows the player, so the greeting is a hello), clarification (the village's own baker takes the spoon, and a spoon taken away is "can't see"), the transcript, the narration choice (the townsfolk add events, so only the minutes are fixed), long waits, the map (the new-game screen takes the first line) and the new-game test (the practice options are refused).
+- **Full check (fresh copy, `GOEXPERIMENT=nojsonv2`):** every package passes, 899 tests (simulation 1106 s, terminal 1306 s, storage 13 s). All 18 printouts replay the same, and both smoke runs give `60261db1…e96b5`. Printouts checked: all 18, the base game included.
+- **Expected lines copied from seed 42's draw:** the owner asked about these. They're fixtures for one seed, which always draws the same town. The game draws everything by seed, and the tests keep the seed fixed to check the wording.
+
+### The tests that failed only in the full suite: a Go update (15 December 2026)
+
+- **What happened:** from this morning a few simulation tests failed only in the full suite, a different few each time: `TestTheLargestTown`, `TestTownsfolkCallOnTheBereaved`, `TestConfrontingALie`, `TestSeeingTheFall`, `TestTownsfolkLendAHand`, `TestSupplyChainsBreak` and `TestTheCrime`. Each failed because a save wouldn't load. With `restores` now logging why, the error always named an object carrying a person's fields: "invalid money for town/book", "invalid work for town/larder-egg-…", "invalid family for town/bed".
+- **The cause:** the Go snap updated itself to 1.27.5 at 08:05. Its `encoding/json` runs on the new JSON engine, and the engine's map writer sometimes carries one entity's fields over to the next. Once, it panicked inside `Snapshot` (`reflect: call of reflect.Value.Set on zero Value`, encoding/json/v2 arshal_default.go:903). In a probe that saved the largest town every ten minutes of play, 1 run in 6 failed. Built with `GOEXPERIMENT=nojsonv2`, 6 of 6 passed. The town in memory was always clean. The same update probably also caused the vet run that flagged a correct file once, and the compiler crash on `-race`.
+- **For now:** checks run with `GOEXPERIMENT=nojsonv2`. The lasting fix is to go back to Go 1.27.4 (still installed) and hold the snap's refresh until a fixed release. Every build of the game for players needs the same, since a corrupted save would stop loading.
+
+### The word database rebuilt from its SQL (15 December 2026)
+
+- `rebuild.py` rebuilds words.sqlite3's game tables from the `.sql` files, keeping the WordNet words; `--check` only compares. After a merge, take either side's database and run it, because git can't merge the binary file. `TestTheWordDatabaseMatchesItsSQL` fails if they drift (skipped without python3). build.py and rebuild.py share one list of files.
+- **Found:** the `.sql` files hadn't built since 6 December, and rows had been added to the database directly. The faults were two missing brackets (`journal-perception-dim_light`, `journal-people-meeting-on`), an extra one (`grief-reply-raw-2`), and three undoubled apostrophes (`examine-not-breathing-*`, `confession-heard-fragment`). All are fixed. Ten dialogue rows also spelt a line break `\n`, which SQL keeps as two characters; they now hold real line breaks, as the database did.
+- `room_fixture`'s foreign key pointed `noun_role` at WordNet, but it names a `choice` role, so it is gone. Its nine rows had never met it.
+- The rebuilt database has the same rows as before, and rebuilding twice gives the same bytes.
 
 ## Stopping it happening again
 

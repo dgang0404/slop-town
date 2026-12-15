@@ -17,7 +17,7 @@ import (
 // large town (13 December 2026).
 func TestSaveReopensAfterPassingOnAnOverheardCheckIn(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "town.sqlite")
-	out := playSave(t, path, villageBaseGame, "-difficulty", "easy", "-second-table", "-town", "village", "-seed", "42")
+	out := playSave(t, path, villageBaseGame, "-difficulty", "easy", "-town", "village", "-seed", "42")
 	if !strings.Contains(out, "The clerk told me he heard the baker check in on the porter.") {
 		t.Fatal("the script no longer passes on the clerk's account\n", out)
 	}

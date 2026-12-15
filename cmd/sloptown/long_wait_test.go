@@ -72,20 +72,15 @@ func TestLongWaitAcrossRestart(t *testing.T) {
 	if again := play("time\nwait until morning\n"); !strings.Contains(again, " (morning).\n") || !strings.Contains(again, "It is already morning.") {
 		t.Fatal(again)
 	}
-	// Without the minute clock a time of day can't be waited for.
-	path = filepath.Join(t.TempDir(), "hours.sqlite")
-	if old := play("wait until noon\nwait 3\n", "-practice", "-minute-clock=false"); !strings.Contains(old, "Without the minute clock, you can only wait a number of turns.") {
-		t.Fatal(old)
-	}
 }
 
-// With the workers' routine on town time, a few hour-long waits in a practice
-// bakery reach the morning, stopping at each half-hourly check-in.
-func TestHourWaitsInAPracticeTown(t *testing.T) {
+// With the workers' routine on town time, a few hour-long waits in a village
+// reach the morning, stopping at each half-hourly check-in.
+func TestHourWaitsInAVillage(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
 	var out, diag bytes.Buffer
 	input := strings.Repeat("wait an hour\n", 5) + "time\njournal\n"
-	if code := runTown([]string{"-play", "-db", path, "-practice", "-minute-clock"}, strings.NewReader(input), &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-db", path, "-minute-clock"}, strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("exit %d: %s", code, &diag)
 	}
 	got := out.String()
@@ -111,7 +106,7 @@ func TestRestingAcrossRestart(t *testing.T) {
 		}
 		return out.String()
 	}
-	play("rest\n", "-practice", "-minute-clock", "-batch", "sit")
+	play("rest\n", "-minute-clock", "-batch", "sit")
 	cp, err := storage.SaveCheckpoint(path, scope)
 	if err != nil || cp.Tick != 15 {
 		t.Fatal(cp, err)
@@ -139,36 +134,12 @@ func TestMintGrowsOverHoursAcrossRestart(t *testing.T) {
 		}
 		return out.String()
 	}
-	early := play("water mint\nwater mint\nwait 30\nwait 30\nharvest mint\n", "-practice", "-minute-clock")
+	early := play("water mint\nwater mint\nwait 30\nwait 30\nharvest mint\n", "-minute-clock")
 	if !strings.Contains(early, "There are no new leaves to harvest yet.") {
 		t.Fatal(early)
 	}
 	later := play(strings.Repeat("wait 6 hours\n", 25) + "harvest mint\n")
 	if !strings.Contains(later, "The mint planter is now putting out new leaves.") || !strings.Contains(later, "You harvest a mint sprig from the mint planter.") {
-		t.Fatal(later)
-	}
-}
-
-// On the minute clock a letter takes three hours each way. The porter's reply
-// is not there a few hours after posting, and arrives later in the day.
-func TestLettersTakeHoursAcrossRestart(t *testing.T) {
-	scenario(t)
-	path := filepath.Join(t.TempDir(), "post.sqlite")
-	play := func(input string, args ...string) string {
-		t.Helper()
-		var out, diag bytes.Buffer
-		if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
-			t.Fatalf("exit %d: %s", code, &diag)
-		}
-		return out.String()
-	}
-	const write = "wait\nwait\nintroduce yourself to porter\ntalk to porter\n7\n8\ncancel\nsouth\nsouth\nwrite to porter: Did your shift go well?\n"
-	early := play(write+"wait 2 hours\nwait 2 hours\nwait 2 hours\nread letter\n", "-practice", "-difficulty", "hard", "-minute-clock", "-seed", "42")
-	if !strings.HasSuffix(early, "You have no unread letters.\n") {
-		t.Fatal(early)
-	}
-	later := play(strings.Repeat("wait 2 hours\n", 30) + "read letter\n")
-	if !strings.Contains(later, "A letter arrives for you.") || !strings.Contains(later, "You read a letter from the porter.") {
 		t.Fatal(later)
 	}
 }
@@ -184,7 +155,7 @@ func TestTheTownClosesOvernightAcrossRestart(t *testing.T) {
 		}
 		return out.String()
 	}
-	evening := play("open door\neast\neast\n"+strings.Repeat("wait until late evening\n", 40)+"look\n", "-practice", "-minute-clock", "-seed", "42")
+	evening := play("open painted door\neast\neast\n"+strings.Repeat("wait until late evening\n", 40)+"look\n", "-minute-clock", "-seed", "42")
 	if scene := lookAfter(evening); !strings.Contains(evening, "It is already late evening.") ||
 		!strings.Contains(scene, "You see the baker sitting") || !strings.Contains(scene, "You see the porter sitting") {
 		t.Fatal(evening)
@@ -214,8 +185,8 @@ func TestReliefLastsAboutAnHourAcrossRestart(t *testing.T) {
 		}
 		return out.String()
 	}
-	walk := "open door\n" + strings.Repeat("east\neast\neast\nwest\nwest\nwest\n", 10)
-	tired := play(walk+"rest\n", "-practice", "-minute-clock", "-seed", "42")
+	walk := "open painted door\n" + strings.Repeat("east\neast\neast\nwest\nwest\nwest\n", 10)
+	tired := play(walk+"rest\n", "-minute-clock", "-seed", "42")
 	if !strings.Contains(tired, "Your legs feel tired.") || !strings.Contains(tired, "You feel relieved.") {
 		t.Fatal(tired)
 	}

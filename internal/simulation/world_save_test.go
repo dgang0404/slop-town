@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"bytes"
-	"reflect"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
@@ -41,21 +40,28 @@ func TestTownSnapshotRoundTrip(t *testing.T) {
 	t.Parallel()
 	for _, seed := range []int64{42, 43} {
 		clock := NewTimeline(seed)
-		original := makeTown(t, "town", clock)
+		original, err := fullTown(TownSetup{}).Generate("town", clock)
+		if err != nil {
+			t.Fatal(err)
+		}
 		data, err := original.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
 		restored, err := RestoreTown(data, "town", clock)
-		if err != nil || !reflect.DeepEqual(restored, original) {
+		if err != nil {
 			t.Fatalf("seed %d: %v", seed, err)
+		}
+		// A full town holds catalog functions that aren't saved, so the saves are compared.
+		if again, err := restored.Snapshot(); err != nil || !bytes.Equal(again, data) {
+			t.Fatalf("seed %d: the restored town saves differently: %v", seed, err)
 		}
 		for _, tc := range []struct{ old, new string }{
 			{`"version":1`, `"version":2`},
 			{`"GeneratorVersion":1`, `"GeneratorVersion":99`},
-			{`"ContentVersion":1`, `"ContentVersion":99`},
-			{`"town/spoon":`, `"town/missing":`},
-			{`"HolderID":"town/crate"`, `"HolderID":"town/missing"`},
+			{`"ContentVersion":269`, `"ContentVersion":99`},
+			{`"town/player":`, `"town/missing":`},
+			{`"HolderID":"town/object-1"`, `"HolderID":"town/missing"`},
 			{`"version":1`, `"version":1,"version":1`},
 		} {
 			damaged := bytes.Replace(data, []byte(tc.old), []byte(tc.new), 1)
@@ -105,25 +111,10 @@ func TestRestoreInvalidRestState(t *testing.T) {
 	}
 }
 
-func TestFreshPracticeSnapshotRestores(t *testing.T) {
-	t.Parallel()
-	clock := NewTimeline(42)
-	b, err := TownSetup{Practice: true}.Generate("town", clock)
-	if err != nil {
-		t.Fatal(err)
-	}
-	data, err := b.Snapshot()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err = RestoreTown(data, "town", clock); err != nil {
-		t.Fatalf("restore: %v; version=%d gen=%d", err, b.ContentVersion, b.GeneratorVersion)
-	}
-}
-
-// A sized town saved before the old-save clean-up, at any version from
-// townVersion up to the last before it, no longer loads; one at the
-// current version does.
+// Saves of the practice games (versions 1 to 72, and the furnished and
+// workroom bakeries' generator versions 2 to 4) and sized towns saved before
+// the old-save clean-up no longer load; one at the current version does.
+// New games are full towns only.
 func TestSavesFromBeforeTheCleanUpDontLoad(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
@@ -134,7 +125,7 @@ func TestSavesFromBeforeTheCleanUpDontLoad(t *testing.T) {
 	if _, err := RestoreTown(data, "town", c.clock); err != nil {
 		t.Fatal("a current town doesn't load:", err)
 	}
-	for _, version := range []int{townVersion, 200, latestContentVersion - 1} {
+	for _, version := range []int{1, personalityContentVersion, groupConversationVersion, latestTableVersion, townVersion, 200, latestContentVersion - 1} {
 		old := *c.town
 		old.ContentVersion = version
 		data, err := old.Snapshot()
@@ -143,6 +134,23 @@ func TestSavesFromBeforeTheCleanUpDontLoad(t *testing.T) {
 		}
 		if _, err := RestoreTown(data, "town", c.clock); err == nil {
 			t.Fatal("a town saved at version", version, "loaded")
+		}
+	}
+	for generator := 2; generator <= 4; generator++ {
+		old := *c.town
+		old.GeneratorVersion = generator
+		data, err := old.Snapshot()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := RestoreTown(data, "town", c.clock); err == nil {
+			t.Fatal("a town from generator", generator, "loaded")
+		}
+	}
+	for _, setup := range []TownSetup{{}, {Practice: true}, {Resident: true}, {SecondTable: true, MinuteClock: true},
+		{Town: TownVillage, SecondTable: true, MinuteClock: true, Workroom: true}, {Town: TownVillage, SecondTable: true, MinuteClock: true, Generated: true}} {
+		if _, err := setup.Generate("town", NewTimeline(42)); err == nil {
+			t.Fatalf("made a practice game: %+v", setup)
 		}
 	}
 }

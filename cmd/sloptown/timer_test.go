@@ -46,7 +46,7 @@ func TestTimeRunsOutOnSuperHard(t *testing.T) {
 		typing.Close()
 	}()
 	var out, diag bytes.Buffer
-	if code := runTown([]string{"-play", "-practice", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
 		t.Fatal(code, &diag)
 	}
 	timeouts := strings.Count(out.String(), "Time's up.")
@@ -64,7 +64,7 @@ func TestTimeRunsOutOnSuperHard(t *testing.T) {
 func TestTimedLevelsWaitForUnknownCommands(t *testing.T) {
 	shortLimits(t, 10*time.Second)
 	path := filepath.Join(t.TempDir(), "timed.sqlite")
-	out := playSave(t, path, "dance a jig\nwait 30\ndifficulty\n", "-practice", "-seed", "42", "-difficulty", "super-duper-duper-duper-hard")
+	out := playSave(t, path, "dance a jig\nwait 30\ndifficulty\n", "-seed", "42", "-difficulty", "super-duper-duper-duper-hard")
 	if !strings.Contains(out, "That isn't something you can do, so you wait.") || strings.Contains(out, "Time's up.") {
 		t.Fatal(out)
 	}
@@ -76,7 +76,7 @@ func TestTimedLevelsWaitForUnknownCommands(t *testing.T) {
 	}
 	// Without a limit an unknown command costs nothing.
 	plain := filepath.Join(t.TempDir(), "plain.sqlite")
-	if out := playSave(t, plain, "dance a jig\n", "-practice", "-seed", "42", "-difficulty", "hard"); !strings.Contains(out, "I don't understand that command.") {
+	if out := playSave(t, plain, "dance a jig\n", "-seed", "42", "-difficulty", "hard"); !strings.Contains(out, "I don't understand that command.") {
 		t.Fatal(out)
 	}
 	if got := timedTick(t, plain); got != 0 {
@@ -98,7 +98,7 @@ func TestTimeRunsOutDuringAChoice(t *testing.T) {
 		typing.Close()
 	}()
 	var out, diag bytes.Buffer
-	if code := runTown([]string{"-play", "-practice", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
 		t.Fatal(code, &diag)
 	}
 	text := out.String()

@@ -51,11 +51,11 @@ func TestTheTidyLayout(t *testing.T) {
 
 // -pretty lays a game out tidily, shows the map's key once, and key shows it again.
 func TestPrettyPlay(t *testing.T) {
-	out := playSave(t, t.TempDir()+"/pretty.sqlite", "go into the bakery\nkey\n", "-second-table", "-seed", "42", "-pretty")
+	out := playSave(t, t.TempDir()+"/pretty.sqlite", "go into the bakery\nkey\n", "-seed", "42", "-pretty")
 	if !strings.Contains(out, "  • ") || strings.Count(out, mapKey) != 2 {
 		t.Fatal(out)
 	}
-	if plain := playSave(t, t.TempDir()+"/plain.sqlite", "go into the bakery\n", "-second-table", "-seed", "42"); strings.Contains(plain, "  • ") {
+	if plain := playSave(t, t.TempDir()+"/plain.sqlite", "go into the bakery\n", "-seed", "42"); strings.Contains(plain, "  • ") {
 		t.Fatal("tidy without -pretty outside a terminal")
 	}
 }

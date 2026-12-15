@@ -27,7 +27,7 @@ func TestSaveSlotsOnMedium(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	dir := t.TempDir()
 	town := filepath.Join(dir, "town.sqlite")
-	out := playSave(t, town, "difficulty\nwait\nsave as before-walk\nsave as before-walk\nsaves\neast\neast\njournal\n", "-practice", "-seed", "42")
+	out := playSave(t, town, "difficulty\nwait\nsave as before-walk\nsave as before-walk\nsaves\neast\neast\njournal\n", "-seed", "42")
 	slot := filepath.Join(dir, "town-before-walk.sqlite")
 	for _, want := range []string{
 		"Difficulty: medium. You can keep copies of this save with save as NAME and go back to one later.",
@@ -70,7 +70,7 @@ func TestNoTakeBacksOnHard(t *testing.T) {
 	for _, level := range []string{"hard", "super-hard"} {
 		dir := t.TempDir()
 		town := filepath.Join(dir, "town.sqlite")
-		out := playSave(t, town, "difficulty\nsave as before-walk\nsaves\n", "-practice", "-seed", "42", "-difficulty", level)
+		out := playSave(t, town, "difficulty\nsave as before-walk\nsaves\n", "-seed", "42", "-difficulty", level)
 		name := strings.ReplaceAll(level, "-", " ")
 		for _, want := range []string{
 			"Difficulty: " + name + ". There are no take-backs: this save is the only one, and every visit carries it on.",
@@ -91,7 +91,7 @@ func TestNoTakeBacksOnHard(t *testing.T) {
 
 func TestSavingNeedsASaveFile(t *testing.T) {
 	var out, diag bytes.Buffer
-	if code := runTown([]string{"-play", "-practice", "-seed", "42"}, strings.NewReader("save as x\n"), &out, &diag); code != 0 {
+	if code := runTown([]string{"-play", "-seed", "42"}, strings.NewReader("save as x\n"), &out, &diag); code != 0 {
 		t.Fatal(code, &diag)
 	}
 	if !strings.Contains(out.String(), "This visit isn't being saved. Start with -db PATH to keep a save you can copy.") {
@@ -99,7 +99,7 @@ func TestSavingNeedsASaveFile(t *testing.T) {
 	}
 	out.Reset()
 	diag.Reset()
-	if code := runTown([]string{"-practice", "-seed", "42", "-difficulty", "nightmare", "wait"}, strings.NewReader(""), &out, &diag); code == 0 || !strings.Contains(diag.String(), `unknown difficulty "nightmare"`) {
+	if code := runTown([]string{"-seed", "42", "-difficulty", "nightmare", "wait"}, strings.NewReader(""), &out, &diag); code == 0 || !strings.Contains(diag.String(), `unknown difficulty "nightmare"`) {
 		t.Fatal(code, &diag)
 	}
 }

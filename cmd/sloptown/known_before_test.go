@@ -13,10 +13,11 @@ import (
 func TestEasyStartsWithAHistory(t *testing.T) {
 	dir := t.TempDir()
 	easy := filepath.Join(dir, "easy.sqlite")
-	out := playSave(t, easy, "journal people\n", "-practice", "-seed", "42", "-difficulty", "easy")
+	out := playSave(t, easy, "journal people\n", "-seed", "42", "-difficulty", "easy")
 	for _, want := range []string{
 		"The porter is a familiar face.",
-		"People I’ve met\n\nThe baker\nI’ve known them from around town for a while.\n\nThe porter\nI’ve known them from around town for a while.",
+		"People I’ve met\n\nThe clerk\nI’ve known them from around town for a while.\n\nThe guest\nI’ve known them from around town for a while.\n\nThe baker\nI’ve known them from around town for a while.\n\nThe porter\nI’ve known them from around town for a while.",
+		"Caspian Osei\nI’ve known them from around town for a while.",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatal(want, out)
@@ -25,13 +26,12 @@ func TestEasyStartsWithAHistory(t *testing.T) {
 	if out := playSave(t, easy, "journal people\n"); !strings.Contains(out, "The porter\nI’ve known them from around town for a while.") {
 		t.Fatal("the history was lost on reopening", out)
 	}
-	// On medium the workers know the player too; in the practice bakery
-	// they are everyone.
-	out = playSave(t, filepath.Join(dir, "medium.sqlite"), "journal people\n", "-practice", "-seed", "42")
+	// On medium the workers know the player too.
+	out = playSave(t, filepath.Join(dir, "medium.sqlite"), "journal people\n", "-seed", "42")
 	if !strings.Contains(out, "The baker\nI’ve known them from around town for a while.") {
 		t.Fatal(out)
 	}
-	out = playSave(t, filepath.Join(dir, "hard.sqlite"), "journal people\n", "-practice", "-seed", "42", "-difficulty", "hard")
+	out = playSave(t, filepath.Join(dir, "hard.sqlite"), "journal people\n", "-seed", "42", "-difficulty", "hard")
 	if strings.Contains(out, "around town") || strings.Contains(out, "familiar face") || !strings.Contains(out, "I haven’t exchanged introductions with anyone yet.") {
 		t.Fatal(out)
 	}

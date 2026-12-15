@@ -22,8 +22,11 @@ func restores(t *testing.T, b *Town, c *Coordinator) bool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = RestoreTown(data, "town", c.clock)
-	return err == nil
+	if _, err = RestoreTown(data, "town", c.clock); err != nil {
+		t.Log("restore:", err)
+		return false
+	}
+	return true
 }
 
 // Being thanked for what you said pleases you. The feeling announces itself,

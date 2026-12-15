@@ -15,7 +15,7 @@ import (
 func TestTheDayInAFewLines(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "day.sqlite")
 	input := "story\ngo home\nwalk to bed\n" + strings.Repeat("wait an hour\n", 4) + "sleep\nstory\n"
-	out := playSave(t, save, input, "-second-table", "-seed", "42", "-town", "village")
+	out := playSave(t, save, input, "-seed", "42", "-town", "village")
 	for _, want := range []string{
 		"Nothing much has happened today.",
 		"You lie down and go to sleep.\nLooking back on the day: The morning passed quietly at home.",
@@ -25,7 +25,7 @@ func TestTheDayInAFewLines(t *testing.T) {
 			t.Fatal(want, "\n", out)
 		}
 	}
-	out = playSave(t, save, strings.Repeat("wait an hour\n", 14)+"journal\n", "-second-table", "-seed", "42", "-town", "village")
+	out = playSave(t, save, strings.Repeat("wait an hour\n", 14)+"journal\n", "-seed", "42", "-town", "village")
 	journal := out[strings.LastIndex(out, "My journal"):]
 	recap := strings.Index(journal, "Looking back on the day: ")
 	if recap < 0 || recap > strings.Index(journal, "Day 2 of spring") {

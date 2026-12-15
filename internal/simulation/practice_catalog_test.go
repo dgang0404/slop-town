@@ -27,7 +27,7 @@ func TestPracticeCatalogUsesStartingRoom(t *testing.T) {
 
 func TestPracticeStaffWorksSavedShift(t *testing.T) {
 	t.Parallel()
-	setup := TownSetup{SecondTable: true, MinuteClock: true, Difficulty: SuperHard}
+	setup := TownSetup{Town: TownVillage, SecondTable: true, MinuteClock: true, Difficulty: SuperHard}
 	setup.Workplace = func(draw func(string) uint64) (catalog.Workplace, error) {
 		work, err := lexicon.Workplace(draw)
 		if err != nil {
@@ -52,7 +52,7 @@ func TestPracticeStaffWorksSavedShift(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(b.Staff) != 3 || b.Staff[0].Role != "chef" || b.Staff[1].Role != "salesperson" || b.Staff[2].Role != "chef" || b.Home == nil || !b.isStaffMember(b.Home.Host) {
+	if len(b.Staff) != 3 || b.Staff[0].Role != "chef" || b.Staff[1].Role != "salesperson" || b.Staff[2].Role != "chef" || b.Home == nil { // In a full town a townsperson puts the player up, not the staff.
 		t.Fatal(b.Staff, b.Home)
 	}
 	for _, id := range []string{"town/person-1", "town/person-3"} {

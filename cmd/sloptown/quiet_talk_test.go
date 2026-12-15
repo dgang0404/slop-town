@@ -11,7 +11,7 @@ import (
 // Who comes and goes waits while you talk, and is told once the talk pauses.
 func TestSceneNotesWaitDuringTalk(t *testing.T) {
 	input := "walk to the porter\nhi porter\nwhat's up, porter?\ncancel\nwait\n"
-	out := playSave(t, t.TempDir()+"/quiet.sqlite", input, "-pretty", "-echo", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
+	out := playSave(t, t.TempDir()+"/quiet.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
 	talk := between(out, "> hi porter", "> wait")
 	for _, held := range []string{"You notice the baker", "To the north: the porter.", "goes out of sight", "To the north: the baker."} {
 		if strings.Contains(talk, held) {
@@ -38,7 +38,7 @@ func between(s, from, to string) string {
 // After small talk the menu is short, with a way to see every line.
 func TestShortMenuInPlay(t *testing.T) {
 	input := "walk to the porter\nwhat's up, porter?\ncancel\ntalk to porter\ncancel\n"
-	out := playSave(t, t.TempDir()+"/short.sqlite", input, "-pretty", "-echo", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
+	out := playSave(t, t.TempDir()+"/short.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
 	short := between(out, "> what's up, porter?", "> cancel")
 	if !strings.Contains(short, "  3. ") || strings.Contains(short, "  4. ") || !strings.Contains(short, "Type “talk to the porter” for everything you could say.") {
 		t.Fatal("not a short menu\n", short)
@@ -53,7 +53,7 @@ func TestShortMenuInPlay(t *testing.T) {
 // leave, and going in doesn't list the street again.
 func TestConnectedBeats(t *testing.T) {
 	input := "walk to the porter\nhi porter\ngo into the bakery\n"
-	out := playSave(t, t.TempDir()+"/beats.sqlite", input, "-pretty", "-echo", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
+	out := playSave(t, t.TempDir()+"/beats.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
 	if walk := between(out, "> walk to the porter", "> hi porter"); !strings.Contains(walk, "The porter looks up and sees it's you.") {
 		t.Fatal("not seen coming\n", walk)
 	}
@@ -67,7 +67,7 @@ func TestConnectedBeats(t *testing.T) {
 // on a walk: the open cupboard's contents, on the way back down the street.
 func TestWalksDontRetellWhatIsUnchanged(t *testing.T) {
 	input := "go into the bakery\nopen the cupboard\ngo out to the street\nwalk to the clerk\n"
-	out := playSave(t, t.TempDir()+"/walk.sqlite", input, "-pretty", "-echo", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
+	out := playSave(t, t.TempDir()+"/walk.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
 	if !strings.Contains(between(out, "> open the cupboard", "> go out"), "recipe book") {
 		t.Fatal("opening the cupboard didn't show what's inside\n", out)
 	}

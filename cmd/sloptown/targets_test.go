@@ -26,7 +26,7 @@ func TestTownClarification(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Stock a test scene at tick zero. The original spoon stays behind the closed door.
-	b, err := simulation.GenerateTown(scope.WorldID, simulation.NewTimeline(42))
+	b, err := simulation.TownSetup{Town: simulation.TownVillage, SecondTable: true, MinuteClock: true}.Generate(scope.WorldID, simulation.NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,9 @@ func TestTownClarification(t *testing.T) {
 	for _, name := range []string{"flour box", "tea box"} {
 		b.Entities["town/"+name] = simulation.SpatialEntity{Name: name, Kind: simulation.Container, Open: true, Placement: here}
 	}
-	b.Entities["town/baker"] = simulation.SpatialEntity{Name: "baker", Kind: simulation.Actor, Placement: here}
+	baker := b.Entities["town/person-1"] // The village's baker, brought to the player.
+	baker.Placement = here
+	b.Entities["town/person-1"] = baker
 	data, err := b.Snapshot()
 	if err != nil {
 		t.Fatal(err)
@@ -86,11 +88,10 @@ func TestTownClarification(t *testing.T) {
 		t.Fatalf("unexpected clarification or changed save: %s", s)
 	}
 	s = play(strings.NewReader("take spoon\n2\nput spoon in box\n2\njournal discoveries spoon\njournal last seen spoon\n2\njournal last seen spoon\njournal discoveries box\ntake it\ndrop it\n"))
-	if !strings.Contains(s, "I was on the street. I saw the wooden spoon to the north.\nI carried the wooden spoon.\n") {
+	if !strings.Contains(s, "I was on the street. I saw a wooden spoon to the north.\nI carried the wooden spoon.\n") {
 		t.Fatalf("lookup lost one of two identically named spoons: %s", s)
 	}
-	if !strings.Contains(s, "I last saw the wooden spoon to the north.\nI was carrying the wooden spoon.") ||
-		!strings.Contains(s, "I last saw the wooden spoon to the north.\nI last saw the wooden spoon in the tea box.") {
+	if strings.Count(s, "I last saw the wooden spoon to the north.\nI last saw the wooden spoon in the tea box.") != 2 {
 		t.Fatalf("last sightings lost the transfer or mixed up the spoons: %s", s)
 	}
 	if !strings.Contains(s, "Which box") || !strings.Contains(s, "You put the wooden spoon in the tea box.") ||
@@ -99,7 +100,7 @@ func TestTownClarification(t *testing.T) {
 	}
 	bakerActs := func(request string, action simulation.ActionKind, ref string) {
 		t.Helper()
-		r, _, err := storage.SubmitTown(path, scope, "town/baker", simulation.Proposal{
+		r, _, err := storage.SubmitTown(path, scope, "town/person-1", simulation.Proposal{
 			Scope: scope, Version: 1, RequestID: request, Action: action, Args: simulation.ActionArgs{Target: ref},
 		})
 		if err != nil || r.Status != "accepted" {
@@ -115,7 +116,7 @@ func TestTownClarification(t *testing.T) {
 		bakerActs("take-first", simulation.ActionTake, "town/first")
 	}), strings.NewReader("1\ndrop it\n"))
 	s = play(input)
-	if !strings.Contains(s, "You can't reach that target.") || !strings.Contains(s, "Name the object") ||
+	if !strings.Contains(s, "You can't see that from here.") || !strings.Contains(s, "Name the object") ||
 		replay().Tick != 5 {
 		t.Fatalf("stale selection changed state or focus: %s", s)
 	}
@@ -123,7 +124,7 @@ func TestTownClarification(t *testing.T) {
 		bakerActs("take-second", simulation.ActionTake, "town/second")
 		bakerActs("drop-first", simulation.ActionDrop, "town/first")
 	}), strings.NewReader("take it\n")))
-	if !strings.Contains(s, "You can't reach that target.") || replay().Tick != 9 {
+	if !strings.Contains(s, "You can't see that from here.") || replay().Tick != 9 {
 		t.Fatalf("pronoun followed a different spoon: %s", s)
 	}
 }

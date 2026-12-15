@@ -14,7 +14,7 @@ import (
 // says what it is, and the census developer tool lists who lives there.
 func TestPlayInAChosenTown(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "village.sqlite")
-	out := playSave(t, save, "difficulty\n", "-second-table", "-seed", "42", "-town", "9")
+	out := playSave(t, save, "difficulty\n", "-seed", "42", "-town", "9")
 	if !strings.Contains(out, "Your town: a town of your own size, with 9 residents, on ") {
 		t.Fatal(out)
 	}
@@ -30,12 +30,9 @@ func TestPlayInAChosenTown(t *testing.T) {
 		!strings.Contains(census, "town/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ") != 9 {
 		t.Fatal(census)
 	}
-	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "difficulty\n", "-second-table", "-seed", "42"); strings.Contains(plain, "Your town") {
-		t.Fatal(plain)
-	}
 	stdout.Reset()
 	stderr.Reset()
-	if code := runTown([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "421"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 420 residents") {
+	if code := runTown([]string{"-play", "-db", filepath.Join(t.TempDir(), "big.sqlite"), "-town", "421"}, strings.NewReader(""), &stdout, &stderr); code == 0 || !strings.Contains(stderr.String(), "7 to 420 residents") {
 		t.Fatal(code, stderr.String())
 	}
 }
@@ -44,7 +41,7 @@ func TestPlayInAChosenTown(t *testing.T) {
 // Rossi”, never “the Lina Rossi”.
 func TestTownsfolkAreWrittenByName(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := runTown([]string{"-play", "-second-table", "-town", "village", "-seed", "42"}, strings.NewReader(strings.Repeat("wait\n", 160)), &stdout, &stderr); code != 0 {
+	if code := runTown([]string{"-play", "-town", "village", "-seed", "42"}, strings.NewReader(strings.Repeat("wait\n", 160)), &stdout, &stderr); code != 0 {
 		t.Fatal(code, stderr.String())
 	}
 	out := stdout.String()
@@ -78,7 +75,7 @@ func TestMeasureTowns(t *testing.T) {
 func TestPlayInATownWithBusinesses(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "shops.sqlite")
 	input := "difficulty\n" + strings.Repeat("wait\n", 140) + strings.Repeat("go into the bookshop\n", 12) + "look\n"
-	out := playSave(t, save, input, "-second-table", "-seed", "42", "-town", "town", "-businesses", "2")
+	out := playSave(t, save, input, "-seed", "42", "-town", "town", "-businesses", "2")
 	if !strings.Contains(out, "Besides the bakery, the town has a bookshop, a greengrocer's and a police station.") || !strings.Contains(out, "You go into the bookshop.") ||
 		!strings.Contains(out, "You see Priya Popescu here.") {
 		t.Fatal(out)
@@ -88,7 +85,7 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 		!strings.Contains(stdout.String(), "works as a greengrocer at the greengrocer's") || !strings.Contains(stdout.String(), "; married to ") {
 		t.Fatal(code, stdout.String(), stderr.String())
 	}
-	if code := runTown([]string{"-play", "-second-table", "-db", filepath.Join(t.TempDir(), "many.sqlite"), "-town", "9", "-businesses", "9"}, strings.NewReader(""), &stdout, &stderr); code == 0 ||
+	if code := runTown([]string{"-play", "-db", filepath.Join(t.TempDir(), "many.sqlite"), "-town", "9", "-businesses", "9"}, strings.NewReader(""), &stdout, &stderr); code == 0 ||
 		!strings.Contains(stderr.String(), "at most 4 businesses") {
 		t.Fatal(code, stderr.String())
 	}
@@ -99,7 +96,7 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 // town's day.
 func TestTheNarrator(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "told.sqlite")
-	out := playSave(t, save, strings.Repeat("wait\n", 120)+"journal\n", "-second-table", "-seed", "42", "-town", "village")
+	out := playSave(t, save, strings.Repeat("wait\n", 120)+"journal\n", "-seed", "42", "-town", "village")
 	if strings.Contains(out, "— As You Like It") || strings.Contains(out, ", Act ") {
 		t.Fatal(out)
 	}
@@ -112,7 +109,7 @@ func TestTheNarrator(t *testing.T) {
 		!strings.Contains(chronicle, "Lina Rossi goes into the bakery.") {
 		t.Fatal(chronicle)
 	}
-	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "wait\njournal\n", "-second-table", "-seed", "42"); strings.Contains(plain, "— As You Like It") || strings.Contains(plain, "Act ") {
+	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "wait\njournal\n", "-seed", "42"); strings.Contains(plain, "— As You Like It") || strings.Contains(plain, "Act ") {
 		t.Fatal(plain)
 	}
 }

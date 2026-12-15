@@ -133,9 +133,9 @@ Each step keeps the small towns working for tests, and is played in a large town
 
 - **Where it goes in the order.** Answered by building it: chains, money, bread and letters are done (13 and 14 December 2026).
 - **The coop on the main street.** Answered (14 December 2026): it stays, a make-believe source of food eggs. In a vegan-only town it lays plant-food eggs ([mods](mods.md)).
-- **How hard a break bites.** Should a break leave some people hungry for a day, or only make them grumble, with food still found somewhere? This could follow the difficulty, as homes do.
+- **How hard a break bites.** Should a break leave some people hungry for a day, or only make them grumble, with food still found somewhere? This could follow the difficulty, as homes do. **The owner's answer (15 December 2026):** it follows the difficulty. On easy and medium people only grumble and food is still found; from hard up some people go a day short.
 - **Money.** Answered: the game has money ([money](money.md)).
-- **Animals.** The coop's animals are part of its description now. Should keepers tend animals of their own, or does that come later?
+- **Animals.** The coop's animals are part of its description now. Should keepers tend animals of their own, or does that come later? **The owner's answer (15 December 2026):** yes, in the base game. Keepers tend the make-believe egg animals, and three people's hands are on the eggs along the chain, from the animals to the table.
 
 ## Results
 

@@ -13,7 +13,7 @@ import (
 // salesperson, not a second clerk beside the table's.
 func TestWorkplaceGoesByItsName(t *testing.T) {
 	input := "look\ngo into the confectionery\nlook\nwhat can I do here?\ngo out to the street\nenter the confectionery\ntravel to the confectionery\nquit\n"
-	out := playSave(t, filepath.Join(t.TempDir(), "town.sqlite"), input, "-pretty", "-echo", "-difficulty", "easy", "-second-table", "-town", "village", "-seed", "28")
+	out := playSave(t, filepath.Join(t.TempDir(), "town.sqlite"), input, "-pretty", "-echo", "-difficulty", "easy", "-town", "village", "-seed", "28")
 	if strings.Contains(strings.ToLower(out), "bakery") {
 		i := strings.Index(strings.ToLower(out), "bakery")
 		t.Fatal("the confectionery was called a bakery:\n", out[max(0, i-300):min(len(out), i+100)])
@@ -39,7 +39,7 @@ func TestWorkplaceGoesByItsName(t *testing.T) {
 // not its bread (TestWorkplaceGoodsIsVersioned keeps bread the default).
 func TestTalkOfWhatTheWorkplaceBakes(t *testing.T) {
 	input := "go into the confectionery\nwalk to the chef\ntalk to the chef\ncancel\nquit\n"
-	out := playSave(t, filepath.Join(t.TempDir(), "town.sqlite"), input, "-echo", "-difficulty", "easy", "-second-table", "-town", "village", "-seed", "28")
+	out := playSave(t, filepath.Join(t.TempDir(), "town.sqlite"), input, "-echo", "-difficulty", "easy", "-town", "village", "-seed", "28")
 	if !strings.Contains(out, "How's the cake today?") || strings.Contains(out, "bread today") {
 		t.Fatal("the confectionery's chef wasn't asked about cake:\n", out)
 	}

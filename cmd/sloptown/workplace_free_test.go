@@ -22,7 +22,7 @@ func TestTownFreeTownOrdinaryPlay(t *testing.T) {
 	for _, seed := range ordinaryPlaySeeds {
 		t.Run(strconv.Itoa(seed), func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), fmt.Sprintf("seed-%d.sqlite", seed))
-			args := []string{"-difficulty", "easy", "-second-table", "-town", "village", "-seed", strconv.Itoa(seed)}
+			args := []string{"-difficulty", "easy", "-town", "village", "-seed", strconv.Itoa(seed)}
 			playSave(t, path, "quit\n", args...)
 			db := openBakeDB(t, path)
 			defer db.Close()
@@ -52,7 +52,7 @@ func TestTownFreeTownOrdinaryPlay(t *testing.T) {
 
 func TestTownTownSaveStillWelcomesLegacyCommands(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery-42.sqlite")
-	args := []string{"-difficulty", "easy", "-second-table", "-town", "village", "-seed", "42"}
+	args := []string{"-difficulty", "easy", "-town", "village", "-seed", "42"}
 	playSave(t, path, "quit\n", args...)
 	db := openBakeDB(t, path)
 	defer db.Close()

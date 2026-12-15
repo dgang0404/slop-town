@@ -299,7 +299,12 @@ The owner asked whether towns could have thousands of people, or a city of 150,0
   - **Arriving.** A district a player walks into first catches up to the shared clock, then runs in full. Catching up depends only on the seed and what has happened, never on who arrives or when, so two players arriving an hour apart find the same district.
   - **Consistent, not identical.** A coarse step can't give exactly what minute-by-minute play would have; that's the trade. It must be the same for everyone, saved, and never contradict something a player saw.
   - **Far-off happenings.** A fight, a fire or a delivery due in a coarse district runs that spot in full for a while, player or not. Anything crossing districts (a call, a letter, a tram, news going round) goes as an event, which a coarse district takes in at its next step.
-  - **One clock.** On a server nobody skips ahead alone: the clock runs at a set pace, faster than real time, and a waiting player waits at that pace or sleeps. Single player keeps its free waits. Question for the owner: how waits should work with several players.
+  - **One clock.** On a server nobody skips ahead alone: the clock runs at a set pace, faster than real time, and a waiting player waits at that pace or sleeps. Single player keeps its free waits. Question for the owner: how waits should work with several players. **The owner's answers (15 December 2026):**
+    - A waiting player waits at the server's pace while everyone else plays on.
+    - Multiplayer has a time limit on each prompt, as hard mode does, so one player who is away can't hold up the town. Easy mode's helps, such as the notes after each command, can stay.
+    - Servers differ in pace, set by whoever runs them: some players want a tick every 30 seconds to a minute, others every 5 minutes.
+    - When every player has entered a command, the tick can come sooner than the set pace, because there's nobody left to wait for.
+    - With thousands of players, nobody can hold the whole town up: "if a player goes AFK, the whole town is waiting for its tick just for one person."
 
 Order: the speed work and thousands first; districts, level of detail and transport after; a city last. Small towns stay for tests.
 

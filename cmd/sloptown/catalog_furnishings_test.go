@@ -15,7 +15,7 @@ func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 	entrances := map[string]bool{}
 	for _, seed := range []int{0, 1, 2, 42} {
 		path := filepath.Join(t.TempDir(), "save.sqlite")
-		args := []string{"-difficulty", "easy", "-second-table", "-town", "village", "-seed", strconv.Itoa(seed)}
+		args := []string{"-difficulty", "easy", "-town", "village", "-seed", strconv.Itoa(seed)}
 		playSave(t, path, "quit\n", args...)
 		db, err := sql.Open("sqlite", path)
 		if err != nil {

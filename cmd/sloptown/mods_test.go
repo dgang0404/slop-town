@@ -16,14 +16,14 @@ import (
 func TestPlayWithAContentPack(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "modded.sqlite")
 	pack := filepath.Join("..", "..", "content", "example-lists")
-	out := playSave(t, save, "difficulty\n", "-second-table", "-seed", "42", "-mod", pack)
+	out := playSave(t, save, "difficulty\n", "-seed", "42", "-mod", pack)
 	if !strings.Contains(out, "Made with content packs: example-lists (version 1).") {
 		t.Fatal(out)
 	}
 	if again := playSave(t, save, "difficulty\n"); !strings.Contains(again, "Made with content packs: example-lists (version 1).") {
 		t.Fatal(again)
 	}
-	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "difficulty\n", "-second-table", "-seed", "42"); strings.Contains(plain, "content packs") {
+	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "difficulty\n", "-seed", "42"); strings.Contains(plain, "content packs") {
 		t.Fatal(plain)
 	}
 	// A pack that won't load stops the start, saying why.
@@ -58,7 +58,7 @@ func TestMakeAndPlayAMod(t *testing.T) {
 		!strings.Contains(stdout.String(), "needs example-lists: keepsakes") || !strings.Contains(stdout.String(), "example-lists (version 1") {
 		t.Fatal(stdout.String())
 	}
-	out := playSave(t, filepath.Join(t.TempDir(), "mine.sqlite"), "difficulty\n", "-second-table", "-seed", "42", "-mod", "my-town")
+	out := playSave(t, filepath.Join(t.TempDir(), "mine.sqlite"), "difficulty\n", "-seed", "42", "-mod", "my-town")
 	if !strings.Contains(out, "Made with content packs: example-lists (version 1), my-town (version 1).") {
 		t.Fatal(out)
 	}

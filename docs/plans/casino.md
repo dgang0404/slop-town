@@ -28,6 +28,8 @@ Status: the owner's idea, recorded 13 December 2026. Worked out in detail below 
 - **Does it wear off?** Lucky for good, or lucky for a seeded while and then ordinary?
 - **Only the casino?** Does the lucky item also help at poker and the other card games, or only against the house?
 
+**The owner's answers (15 December 2026):** one lucky item per town, and it can always be found: at home, in a shop, or carried by someone. It doesn't wear off. It helps only against the house, not at poker or the other card games.
+
 ## Steps
 
 1. The casino, or the inn's gaming room, as a business that fits the era.

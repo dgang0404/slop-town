@@ -25,10 +25,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 		return nil, err
 	}
 	b := saved.Town
-	if saved.Version != 1 || b == nil || b.GeneratorVersion < 1 || b.GeneratorVersion > 4 || b.ContentVersion < 1 || b.ContentVersion > latestContentVersion ||
-		b.ContentVersion > latestTableVersion && b.ContentVersion < latestContentVersion || // A town from before the clean-up.
-
-		(b.GeneratorVersion >= 3 && b.ContentVersion >= workroomRoundsVersion && b.GeneratorVersion != 4) {
+	if saved.Version != 1 || b == nil || b.GeneratorVersion != 1 || b.ContentVersion < oldestSaveVersion || b.ContentVersion > latestContentVersion {
 		return nil, fmt.Errorf("unsupported bakery snapshot or content version")
 	}
 	if clock == nil || b.WorldID != world || b.Seed != clock.seed || clock.draws["geography"] != 1 {

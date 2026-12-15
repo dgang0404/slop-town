@@ -10,7 +10,7 @@ import (
 
 func TestStartingFoodSurvivesAnOrdinaryTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "food.sqlite")
-	args := []string{"-town", "village", "-second-table", "-difficulty", "easy", "-seed", "28"}
+	args := []string{"-town", "village", "-difficulty", "easy", "-seed", "28"}
 	playSave(t, path, "quit\n", args...)
 	db, err := sql.Open("sqlite", path)
 	if err != nil {

@@ -7,7 +7,7 @@ import (
 )
 
 func TestShopHintsFollowThePlayersView(t *testing.T) {
-	out := playSave(t, t.TempDir()+"/shops.sqlite", "what can I do here?\ngo home\nwhat can I do here?\n", "-second-table", "-town", "village", "-difficulty", "easy", "-seed", "42")
+	out := playSave(t, t.TempDir()+"/shops.sqlite", "what can I do here?\ngo home\nwhat can I do here?\n", "-town", "village", "-difficulty", "easy", "-seed", "42")
 	menus := strings.Split(out, "Available actions")
 	if len(menus) != 3 {
 		t.Fatal(out)

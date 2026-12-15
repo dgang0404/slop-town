@@ -21,8 +21,8 @@ import (
 
 // runTown shows the actor view after each committed action.
 // The command is `sloptown town`. `sloptown town` is the older name and does the same thing.
-// newGameTown is the size of a new game played without -town or any of the
-// practice options. Tests keep the practice bakery (main_test.go).
+// newGameTown is the size of a new game played without -town. The tests use
+// a village, which is quicker to make (new_game_test.go).
 var newGameTown = simulation.TownLarge
 
 func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
@@ -61,7 +61,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	townChosen := false
 	flags.Func("town", fmt.Sprintf("the size of town to make a new timeline with: bakery, village, town, large, city, or a number of residents from %d to %d; a new game played with -play and none of the practice options is a large town", simulation.MinPopulation, simulation.MaxPopulation), func(choice string) error {
 		townChosen = true
-		if choice == "bakery" { // The practice bakery and its four residents.
+		if choice == "bakery" { // The practice bakery, which is gone: refused below.
 			town, population = "", 0
 			return nil
 		}
@@ -101,9 +101,14 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if style == "" {
 		style = "brief"
 	}
-	if *play && newGameTown != "" && !townChosen && !*practice && !*resident && !*generated && !*workroom && !*secondTable && *minuteClock && newGame(*path) {
-		town, *secondTable = newGameTown, true // The owner's decision of 13 December 2026: real games are big towns.
+	if *practice || *resident || *generated || *workroom || townChosen && town == "" || !*minuteClock {
+		fmt.Fprintln(stderr, "the practice games are gone: a new game is a full town (-town village, town, large, city or a number of residents)")
+		return 2
 	}
+	if !townChosen {
+		town = newGameTown // The owner's decision of 13 December 2026: real games are big towns.
+	}
+	*secondTable = true // Every full town has the street table (-second-table goes in the next step).
 	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
 	setup := simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Resident: *resident, Practice: *practice, Generated: *generated, Workroom: *workroom, SecondTable: *secondTable, MinuteClock: *minuteClock, Difficulty: *difficulty, Town: town, Population: population,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}

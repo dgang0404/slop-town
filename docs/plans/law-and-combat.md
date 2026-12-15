@@ -358,8 +358,8 @@ Fifteen printouts no longer matched their scripts. Most had stopped matching whe
 - **"a apprentice at the bakery".** A hand's role now takes "a" or "an" (observation.go, using `indefinite` from first_sight.go, as joining the law now does too). `TestHelpersAndHandsWorkShifts` checks it.
 
 **Found, for the owner.**
-- **Callers only go to the bereaved's home.** In the calling printout, Ivan Walsh grieves by keeping busy and is at the station all day, so nobody calls on him. A bereaved person who goes to work is never called on. Should callers find them at work, or should a bereaved worker stay home the day after?
-- **Seeing an arrest isn't a moment of the story.** In overhearing, the day's story ends with naming Leila Kowalski, not with seeing Ana Kim take her away.
+- **Callers only go to the bereaved's home.** In the calling printout, Ivan Walsh grieves by keeping busy and is at the station all day, so nobody calls on him. A bereaved person who goes to work is never called on. Should callers find them at work, or should a bereaved worker stay home the day after? **The owner's answer (15 December 2026):** by their nature. Some stay home and some go to work, drawn by seed and nature, and callers go wherever they are.
+- **Seeing an arrest isn't a moment of the story.** In overhearing, the day's story ends with naming Leila Kowalski, not with seeing Ana Kim take her away. **The owner's answer (15 December 2026):** yes, seeing an arrest is a story moment of its own, told and remembered by whoever sees it. And time doesn't jump for it: "the game time should not change, the tick should still happen … players and NPCs need to go through all the ticks via actions. A big event is just a series of big actions all coming together."
 
 **Checked.** Every printout replays exactly on the finished build: the eight played again and the seven law and base-game printouts. The base-game printout was read again.
 

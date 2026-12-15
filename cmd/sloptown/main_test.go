@@ -28,7 +28,7 @@ func TestTownCommand(t *testing.T) {
 		return out.String(), diag.String()
 	}
 	initial, _ := call(0)
-	if strings.Contains(initial, "crate") || strings.Contains(initial, "spoon") || !strings.Contains(initial, "@ + ?") {
+	if strings.Contains(initial, "crate") || strings.Contains(initial, "spoon") || !strings.Contains(initial, "@             + ?") {
 		t.Fatalf("unexpected street view: %s", initial)
 	}
 	_, hidden := call(1, "open", "cupboard")
