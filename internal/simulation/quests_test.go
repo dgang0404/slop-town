@@ -238,9 +238,11 @@ func TestBrokenQuestsAreRejected(t *testing.T) {
 func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 	t.Parallel()
 	scenario(t)
+	b := fullFeelingsTown(t, 42).town
+	workers := []string{workerID(t, b, 0), workerID(t, b, 1)}
 	routine := func(outgoing int, wornOut bool) []string {
-		c := feelingsTown(t, 42)
-		for _, id := range []string{"town/baker", "town/porter"} {
+		c := fullFeelingsTown(t, 42)
+		for _, id := range workers {
 			withTraits(c.town, id, func(e *SpatialEntity) {
 				e.Outgoing = outgoing
 				if wornOut {
@@ -253,7 +255,7 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 			if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 				t.Fatal(r)
 			}
-			for _, id := range []string{"town/baker", "town/porter"} {
+			for _, id := range workers {
 				e := c.town.Entities[id]
 				seen = append(seen, fmt.Sprint(id, e.Placement, e.Seated, e.BakingBouts, e.WorkroomToolUseTick))
 			}
@@ -265,7 +267,7 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 		t.Fatal("the workers' routine depends on how outgoing they are")
 	}
 	// Both walk their routine between the shopfront and the prep area.
-	for _, id := range []string{"town/baker", "town/porter"} {
+	for _, id := range workers {
 		places := map[string]bool{}
 		for _, s := range introvert {
 			if strings.HasPrefix(s, id) {

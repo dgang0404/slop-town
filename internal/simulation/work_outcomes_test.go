@@ -26,7 +26,7 @@ func TestBreadDrawsOnTheBakersStats(t *testing.T) {
 // first open minute of the first day, and reports the station and the tick.
 func atStation(t *testing.T, b *Town, id, want string) int64 {
 	t.Helper()
-	door := b.Entities["town/door"].Placement.Cell
+	door := b.Entities[b.streetDoorID()].Placement.Cell
 	for tick := int64(1); tick < minutesPerDay; tick++ {
 		if !b.workplaceOpen(tick) {
 			continue
@@ -50,8 +50,8 @@ func atStation(t *testing.T, b *Town, id, want string) int64 {
 // pleases them, and anyone can ask how it came out.
 func TestTheBakerBakesTheDaysBread(t *testing.T) {
 	t.Parallel()
-	const baker = "town/baker"
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
+	baker := workerID(t, b, 0)
 	b.now = 1
 	if got := b.breadReply(baker); got != "I haven't baked today's batch yet." {
 		t.Fatal(got)
@@ -93,9 +93,10 @@ func TestTheBakerBakesTheDaysBread(t *testing.T) {
 // Asked in play, the baker answers about the bread.
 func TestAskTheBakerAboutTheBread(t *testing.T) {
 	t.Parallel()
-	const player, baker = "town/player", "town/baker"
-	c := feelingsTown(t, 42)
+	const player = "town/player"
+	c := fullFeelingsTown(t, 42)
 	b := c.town
+	baker, porter := workerID(t, b, 0), workerID(t, b, 1)
 	at := b.Entities[baker].Placement.Cell
 	for _, step := range []CellPosition{{X: 1}, {X: -1}, {Y: 1}, {Y: -1}} {
 		next := at
@@ -109,7 +110,7 @@ func TestAskTheBakerAboutTheBread(t *testing.T) {
 	if r.Status != "accepted" || !strings.Contains(r.Message, "I haven't baked today's batch yet.") {
 		t.Fatal(r)
 	}
-	if r := c.Submit(player, spatialProposal(c, "bread-guest", ActionSpeak, ActionArgs{Target: "town/porter", Speech: BreadLine})); r.Status == "accepted" {
+	if r := c.Submit(player, spatialProposal(c, "bread-guest", ActionSpeak, ActionArgs{Target: porter, Speech: BreadLine})); r.Status == "accepted" {
 		t.Fatal("asked the porter about the bread")
 	}
 }
@@ -118,9 +119,9 @@ func TestAskTheBakerAboutTheBread(t *testing.T) {
 // crate has none, once a day; a weaker porter can't.
 func TestThePorterRestocksFlour(t *testing.T) {
 	t.Parallel()
-	const porter = "town/porter"
 	for strength, restocks := range map[int]bool{flourSackWeight - 1: false, flourSackWeight: true} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
+		porter := workerID(t, b, 1)
 		tick := atStation(t, b, porter, "prep")
 		withTraits(b, porter, func(e *SpatialEntity) { e.Strength = strength })
 		b.workOutcomes(tick)
@@ -137,7 +138,7 @@ func TestThePorterRestocksFlour(t *testing.T) {
 		if restocks {
 			moveTo(b, "town/flour-day-1", Placement{Cell: b.Entities[holder].Placement.Cell})
 			b.workOutcomes(tick + 1)
-			if len(b.Entities) != len(feelingsTown(t, 42).town.Entities)+1 {
+			if len(b.Entities) != len(fullFeelingsTown(t, 42).town.Entities)+1 {
 				t.Fatal("restocked twice in a day")
 			}
 		}

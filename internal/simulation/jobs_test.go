@@ -18,7 +18,7 @@ func workDays(t *testing.T, c *Coordinator, days int) []map[string]SpatialEntity
 				t.Fatal(r)
 			}
 		}
-		ends = append(ends, map[string]SpatialEntity{"baker": c.town.Entities["town/baker"], "porter": c.town.Entities["town/porter"]})
+		ends = append(ends, map[string]SpatialEntity{"baker": c.town.Entities[workerID(t, c.town, 0)], "porter": c.town.Entities[workerID(t, c.town, 1)]})
 	}
 	return ends
 }
@@ -28,8 +28,8 @@ func workDays(t *testing.T, c *Coordinator, days int) []map[string]SpatialEntity
 func TestJobsTrainTheWorkers(t *testing.T) {
 	t.Parallel()
 	scenario(t)
-	c := feelingsTown(t, 42)
-	start := map[string]SpatialEntity{"baker": c.town.Entities["town/baker"], "porter": c.town.Entities["town/porter"]}
+	c := fullFeelingsTown(t, 42)
+	start := map[string]SpatialEntity{"baker": c.town.Entities[workerID(t, c.town, 0)], "porter": c.town.Entities[workerID(t, c.town, 1)]}
 	const days = 4
 	ends := workDays(t, c, days)
 	// A day's round includes the day's baking. Each wait runs from 7:00 to
@@ -43,20 +43,24 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 	for role, stats := range trained {
 		for _, stat := range []string{"strength", "intellect", "charm", "coordination", "perception"} {
 			was, first, last := start[role], ends[0][role], ends[len(ends)-1][role]
-			level0, _, _ := was.statPractice(stat)
-			_, sessions1, _ := first.statPractice(stat)
+			level0, sessions0, _ := was.statPractice(stat)
+			level1, sessions1, _ := first.statPractice(stat)
 			level4, sessions4, _ := last.statPractice(stat)
 			if slices.Contains(stats, stat) {
-				// One session a day; a level takes as many sessions as the level.
-				wantLevel, wantSessions := *level0, 0
-				for range days {
-					if wantSessions++; wantSessions >= c.town.sessionsFor(wantLevel) {
-						wantLevel, wantSessions = wantLevel+1, 0
+				// Work gives one session a day (jobGap); in a full town other
+				// things a worker does may add more, never less. Count the
+				// sessions from the start to the end, through the levels.
+				progress, level, sessions := 0, *level0, *sessions0
+				for level < *level4 || (level == *level4 && sessions < *sessions4) {
+					if sessions++; sessions >= c.town.sessionsFor(level) {
+						level, sessions = level+1, 0
 					}
+					progress++
 				}
-				if *sessions1 != 1 || *level4 != wantLevel || *sessions4 != wantSessions {
-					t.Fatal(role, stat, "sessions after a day", *sessions1, "levels", *level0, *level4, "want", wantLevel, wantSessions)
+				if *sessions1+*level1 <= *sessions0+*level0 || level != *level4 || sessions != *sessions4 || progress < days {
+					t.Fatal(role, stat, "levels", *level0, *level4, "sessions", *sessions0, *sessions4, "progress", progress)
 				}
+				t.Logf("%s %s: %d sessions in %d days", role, stat, progress, days)
 			} else if *level4 != *level0 {
 				t.Fatal(role, stat, "trained by a job that doesn't use it")
 			}
@@ -71,9 +75,10 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 // and not hiding.
 func TestOnDuty(t *testing.T) {
 	t.Parallel()
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
-	door := b.Entities["town/door"].Placement.Cell
+	baker := workerID(t, b, 0)
+	door := b.Entities[b.streetDoorID()].Placement.Cell
 	tick := int64(1)
 	for !b.workplaceOpen(tick) {
 		tick++
@@ -83,20 +88,20 @@ func TestOnDuty(t *testing.T) {
 	if goal.X > door.X {
 		want = "prep"
 	}
-	moveTo(b, "town/baker", Placement{Cell: goal})
-	withTraits(b, "town/baker", func(e *SpatialEntity) { e.Seated, e.Fatigue = false, 0 })
-	if got := b.onDutyAt("town/baker", tick); got != want {
+	moveTo(b, baker, Placement{Cell: goal})
+	withTraits(b, baker, func(e *SpatialEntity) { e.Seated, e.Fatigue = false, 0 })
+	if got := b.onDutyAt(baker, tick); got != want {
 		t.Fatal(got, want)
 	}
-	withTraits(b, "town/baker", func(e *SpatialEntity) { e.Seated = true })
-	if b.onDutyAt("town/baker", tick) != "" {
+	withTraits(b, baker, func(e *SpatialEntity) { e.Seated = true })
+	if b.onDutyAt(baker, tick) != "" {
 		t.Fatal("on duty sitting down")
 	}
-	withTraits(b, "town/baker", func(e *SpatialEntity) { e.Seated = false })
+	withTraits(b, baker, func(e *SpatialEntity) { e.Seated = false })
 	away := goal
 	away.Y = (goal.Y + 1) % roomHeight
-	moveTo(b, "town/baker", Placement{Cell: away})
-	if b.onDutyAt("town/baker", tick) != "" {
+	moveTo(b, baker, Placement{Cell: away})
+	if b.onDutyAt(baker, tick) != "" {
 		t.Fatal("on duty away from the station")
 	}
 }
