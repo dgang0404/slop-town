@@ -188,7 +188,16 @@ Looking at the old tests more closely:
   - in a full town a few quiet questions don't free someone's drawn attention, but a routine check-in does;
   - the street table's guest sits back down on their own, and two voices at once are missed, so the scene has them stand before each answer;
   - people put on a square (not walked there) have their walked route cleared, or the practice bakery's walking-practice check refuses the save. That check goes with the practice games.
-- **Left in `group_test.go`:** 57 distinct tests, still on the practice town, to move next.
+- **Left in `group_test.go`:** 57 distinct tests. Moved since: 36 of them, the ones built on `residentBetween` and the scenes that follow from it (`fullResidentBetween`, group_full_test.go). Each scene names who plays the practice cast's parts (`role`): the baker and porter are the workplace's workers, "the guest" is a given asker, "the customer" and "the neighbor" are the town's own street-table clerk and guest, and the spare, the calm, the visitor and the zeal are given townsfolk. What moving them took, besides the cycle's lessons:
+  - the old tests' hand-made people never moved, but given townsfolk go about their day (home for breakfast, out on errands). So the tests move through `sceneSubmit`, which puts the scene's given people and the street-table pair back where they stood straight after each move. The workers and the player act as usual;
+  - the bystander between the circles must hear both (two squares), and the town's street table is five squares from the bakery's circle. So the scene picks the other table's square and the bystander's together, the town's own table first if it fits;
+  - bystanders by the circle are there before the check-in, so they overhear it;
+  - a heavy answer lasts four hours of town time, not a few turns. The "faded" tests set every weight to its last two minutes, standing in for the hours passing, and let the fade itself happen in play;
+  - sitting is resting: someone put in a seat has their fatigue cleared, or the save is refused;
+  - in a full town the workers check in on each other when they share a square, so the porter steps away when the baker takes their square to listen;
+  - the yield is told with the clerk's own pronoun: "The guest let him go first."
+- **Kept on the practice town, waiting on the talk menu (5):** `TestCheckInThenOutsiderSurvivesReopen`, `TestCheckInReplyLeavesTheOutsiderAccount`, `TestOutsiderHearsTheYield`, `TestSplitAccountSurvivesReopen`, `TestRoutineAskerDoesNotHearTheOtherCircle`, with their helpers renamed `practiceWeightLiftedAfterTheMiss` and `practiceNextWordsAfterTheLift`. Asked "Have you had a chance to talk with anyone lately?", a full town's baker tells the newest thing he overheard ("I heard the player ask Arjun Farah how she was holding up."), not his own check-in with the player, which these tests are about. It's the same newest-memory problem as the talk menu below.
+- **Still on the practice town, to move next (16):** the eleven tests on `separateCircle` and `separateCircleFar` (fragments, murmurs, speech beyond earshot), which need their own full-town scene, and five early check-in tests with their own setup.
 - **The terminal already drops "the" before a townsperson's name** when it prints (`withProperNames`, cmd/sloptown). The name fix above makes the simulation's own words right too (stored speech, other front ends); the rest of its lines, such as "The Ahmed Thistlewood replies", still lean on the terminal.
 
 ### Gaps the move uncovered (14 December 2026)

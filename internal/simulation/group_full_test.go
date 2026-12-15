@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -26,6 +27,13 @@ func fullCircles(t *testing.T, seed int64) circles {
 // people (keys "extra-1", "extra-2"…) waiting at home for the test to place.
 func fullCirclesWith(t *testing.T, seed int64, size string, extra ...string) circles {
 	t.Helper()
+	return fullCirclesNear(t, seed, size, nil, extra...)
+}
+
+// fullCirclesNear is fullCirclesWith with some of the given people (by key)
+// standing by the bakery's circle from the start, so they hear the check-in.
+func fullCirclesNear(t *testing.T, seed int64, size string, near []string, extra ...string) circles {
+	t.Helper()
 	given := []GivenPerson{{Key: "asker"}}
 	for _, key := range extra {
 		given = append(given, GivenPerson{Key: key})
@@ -45,6 +53,9 @@ func fullCirclesWith(t *testing.T, seed int64, size string, extra ...string) cir
 	s.place(s.porter, s.spot, false)
 	s.place(s.asker, s.spot, false)
 	s.place(s.player, s.spot, true)
+	for _, key := range near {
+		s.place(c.town.GivenID(key), s.spot, false)
+	}
 	if r := c.Submit(s.baker, spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: s.player, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
@@ -58,25 +69,46 @@ func fullCirclesWith(t *testing.T, seed int64, size string, extra ...string) cir
 	door.Open = true
 	c.town.Entities["town/door"] = door
 	s.door = door.Placement
-	// The porter stands where both circles are in sight and the street table
-	// within earshot.
-	found := false
+	// The street table's pair stand at their table if it fits the scene, or
+	// on the nearest square out of the bakery circle's sight that does; the
+	// porter stands where both circles are in sight and within earshot.
 	g := c.town.grid(s.spot.Cell.FloorID)
-	for y := 0; y < len(g) && !found; y++ {
-		for x := 0; x < len(g[y]) && !found; x++ {
+	var squares []Placement
+	for y := range g {
+		for x := range g[y] {
 			at := s.spot
 			at.Cell.X, at.Cell.Y = x, y
-			if !c.town.isFloorCell(at.Cell) || !c.town.soundReaches(s.table.Cell, at.Cell, conversationReach) {
+			if c.town.isFloorCell(at.Cell) {
+				squares = append(squares, at)
+			}
+		}
+	}
+	tables := append([]Placement{s.table}, squares...)
+	seated := c.town.Entities[s.guest].Seated
+	found := false
+	for _, table := range tables {
+		if found {
+			break
+		}
+		s.place(s.clerk, table, false)
+		s.place(s.guest, table, seated)
+		if view, err := c.town.Observe(c.scope, s.clerk); err != nil || view.hasTarget(s.baker) || view.hasTarget(s.player) {
+			continue
+		}
+		for _, at := range squares {
+			if at == table || !c.town.soundReaches(table.Cell, at.Cell, conversationReach) || !c.town.soundReaches(s.spot.Cell, at.Cell, conversationReach) {
 				continue
 			}
 			s.place(s.porter, at, false)
 			view, err := c.town.Observe(c.scope, s.porter)
-			found = err == nil && view.hasTarget(s.baker) && view.hasTarget(s.player) && view.hasTarget(s.clerk) && view.hasTarget(s.guest)
-			s.between = at
+			if err == nil && view.hasTarget(s.baker) && view.hasTarget(s.player) && view.hasTarget(s.clerk) && view.hasTarget(s.guest) {
+				s.table, s.between, found = table, at, true
+				break
+			}
 		}
 	}
 	if !found {
-		t.Fatal("nowhere sees both circles and hears the street table")
+		t.Fatal("nowhere sees and hears both circles")
 	}
 	if c.town.apartFrom(Event{Scope: c.scope, ActorID: s.asker, Payload: EventPayload{Target: s.baker}}, s.clerk, s.guest) == false {
 		t.Fatal("the street table can see the bakery's circle")
@@ -91,6 +123,9 @@ func (s circles) place(id string, at Placement, seated bool) {
 	// Put there, not walked: the practice bakery's walking practice
 	// (endurance.go) would otherwise find a route that misses the square.
 	e.WalkedCells = 0
+	if seated { // Sitting is resting.
+		e.Fatigue, e.Strides = 0, 0
+	}
 	s.c.town.Entities[id] = e
 }
 
@@ -216,4 +251,176 @@ func TestNamedPeopleTakeNoThe(t *testing.T) {
 		t.Fatal(text)
 	}
 	t.Log(name, "|", offer)
+}
+
+// sceneRoles maps each scene's coordinator to who plays the practice cast's
+// parts in it: the old group tests name "the guest" or "the spare", and in a
+// full town those are the scene's given people and the town's own street
+// table.
+var sceneRoles sync.Map
+
+// sceneExtras are the given people every group scene has waiting at home,
+// under the practice parts' names; "teller" plays the old hand-made clerk.
+var sceneExtras = []string{"spare", "teller", "calm", "visitor", "zeal", "murmur", "patron"}
+
+// role is who plays the practice part in the scene, as old tests named it.
+func role(t *testing.T, c *Coordinator, part string) string {
+	t.Helper()
+	parts, ok := sceneRoles.Load(c)
+	if !ok {
+		t.Fatal("not a group scene")
+	}
+	id, ok := parts.(map[string]string)[part]
+	if !ok {
+		t.Fatalf("no one plays %q in the scene", part)
+	}
+	return id
+}
+
+// remember records who plays each part in the scene.
+func (s circles) remember() {
+	parts := map[string]string{
+		"baker": s.baker, "porter": s.porter, "player": s.player, "guest": s.asker,
+		"customer": s.clerk, "neighbor": s.guest, "door": "town/door",
+	}
+	for _, key := range sceneExtras {
+		if id := s.c.town.GivenID(key); id != "" {
+			parts[key] = id
+		}
+	}
+	parts["clerk"] = parts["teller"]
+	sceneRoles.Store(s.c, parts)
+	sceneTables.Store(s.c, s.table)
+	sceneBetween.Store(s.c, s.between)
+}
+
+// sceneBetween is where each scene's bystander sees and hears both circles.
+var sceneBetween sync.Map
+
+// betweenCircles is the square that sees and hears both circles.
+func betweenCircles(t *testing.T, c *Coordinator) Placement {
+	t.Helper()
+	at, ok := sceneBetween.Load(c)
+	if !ok {
+		t.Fatal("not a group scene")
+	}
+	return at.(Placement)
+}
+
+// sceneTables is where each scene's other table is.
+var sceneTables sync.Map
+
+// standTable puts the street table's pair back at their table, standing, as
+// the old tests' other table stood still: in a full town the table's guest
+// rests between turns, and two voices starting at once are missed. A scene
+// made with overlap keeps the guest seated.
+func standTable(t *testing.T, c *Coordinator) {
+	t.Helper()
+	at, ok := sceneTables.Load(c)
+	if !ok {
+		t.Fatal("not a group scene")
+	}
+	_, overlap := sceneOverlap.Load(c)
+	putAt(c, role(t, c, "customer"), at.(Placement), false)
+	putAt(c, role(t, c, "neighbor"), at.(Placement), overlap)
+}
+
+// sceneSubmit is c.Submit for the old group tests. Their hand-made people
+// stood still between moves; a full town's given people go about their day.
+// So straight after each move, anyone in the scene other than the baker, the
+// porter, the player and whoever acted is put back where they stood, and the
+// street table's pair stand at their table.
+func sceneSubmit(t *testing.T, c *Coordinator, actor string, p Proposal) Result {
+	t.Helper()
+	parts, ok := sceneRoles.Load(c)
+	if !ok {
+		t.Fatal("not a group scene")
+	}
+	standTable(t, c)
+	before := map[string]SpatialEntity{}
+	for part, id := range parts.(map[string]string) {
+		switch part {
+		case "baker", "porter", "player", "door":
+		default:
+			before[id] = c.town.Entities[id]
+		}
+	}
+	r := c.Submit(actor, p)
+	for id, was := range before {
+		if now := c.town.Entities[id]; id != actor && (now.Placement != was.Placement || now.Seated != was.Seated) {
+			putAt(c, id, was.Placement, was.Seated)
+		}
+	}
+	standTable(t, c)
+	return r
+}
+
+// sceneOverlap holds the scenes whose other table starts at once.
+var sceneOverlap sync.Map
+
+// putAt puts someone on a square, standing or seated, as the old tests made
+// their hand-made people there.
+func putAt(c *Coordinator, id string, at Placement, seated bool) {
+	e := c.town.Entities[id]
+	e.Placement, e.Seated, e.WalkedCells = at, seated, 0
+	if seated { // Sitting is resting.
+		e.Fatigue, e.Strides = 0, 0
+	}
+	c.town.Entities[id] = e
+}
+
+// breatherWords is "… is taking a breather." about someone in the scene.
+func breatherWords(t *testing.T, c *Coordinator, part string) string {
+	t.Helper()
+	return c.town.theWhoCap(c.town.Entities[role(t, c, part)].Name) + " is taking a breather."
+}
+
+// fullResidentBetween is residentBetween on a full town: the baker checks in
+// on the seated player, the asker (the old guest) answers first, and the
+// street table starts talking in the same turn. The porter stands where both
+// are in sight and the street table within earshot. With overlap, the
+// table's guest is seated and both start at once; weighted, the porter is
+// already occupied, with "calm" beside them; spare, the spare sits by the
+// circle.
+func fullResidentBetween(t *testing.T, overlap, weighted, spare bool) *Coordinator {
+	t.Helper()
+	var near []string
+	if spare {
+		near = []string{"spare"}
+	}
+	s := fullCirclesNear(t, 42, TownLarge, near, sceneExtras...)
+	c := s.c
+	s.remember()
+	if spare {
+		s.place(c.town.GivenID("spare"), s.spot, false)
+	}
+	if overlap {
+		sceneOverlap.Store(c, true)
+	}
+	standTable(t, c)
+	if weighted {
+		who := c.town.Entities[s.porter]
+		who.Occupied = true
+		c.town.Entities[s.porter] = who
+		s.place(c.town.GivenID("calm"), who.Placement, false)
+	}
+	r := s.answerFirst(t)
+	t.Log(r.Message)
+	return c
+}
+
+// yieldWords is how the street table's yield is told: its guest let the
+// clerk speak first.
+func yieldWords(t *testing.T, c *Coordinator) string {
+	t.Helper()
+	return c.town.theWhoCap(c.town.Entities[role(t, c, "neighbor")].Name) + " let " + c.town.pronounObject(role(t, c, "customer")) + " go first."
+}
+
+// checkInAccount reports whether a reply is someone's own account of a
+// check-in. The old tests expected the baker's check-in with the player; in
+// a full town the workers also check in on each other between turns, and the
+// baker may tell that one, the newest.
+func checkInAccount(reply string) bool {
+	return strings.Contains(reply, "You checked in on me. I told you I felt fine.") ||
+		(strings.Contains(reply, "I checked in on") && strings.Contains(reply, " felt fine."))
 }

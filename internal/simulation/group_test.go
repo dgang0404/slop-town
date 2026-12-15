@@ -604,8 +604,8 @@ func TestRestedListenerAnswersBothCircles(t *testing.T) {
 
 func TestNoonWeighsOnTheBaker(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, false)
-	const baker, porter = "town/baker", "town/porter"
+	c := fullResidentBetween(t, false, false, false)
+	baker, porter := role(t, c, "baker"), role(t, c, "porter")
 	if c.town.Entities[porter].Occupied || !c.town.Entities[baker].Occupied {
 		t.Fatal(c.town.Entities[porter].Occupied, c.town.Entities[baker].Occupied)
 	}
@@ -616,8 +616,8 @@ func TestNoonWeighsOnTheBaker(t *testing.T) {
 
 func TestNoonMakesTheBakerMiss(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare")
 	if c.town.Entities[porter].Occupied || !c.town.Entities[baker].Occupied {
 		t.Fatal(c.town.Entities[porter].Occupied, c.town.Entities[baker].Occupied)
 	}
@@ -633,22 +633,32 @@ func TestNoonMakesTheBakerMiss(t *testing.T) {
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
+	bakerAt.WalkedCells = 0
 	c.town.Entities[baker] = bakerAt
 	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
+	porterAt.WalkedCells = 0
 	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -663,14 +673,14 @@ func TestNoonMakesTheBakerMiss(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	bakerJournal, err := c.Journal(baker)
@@ -679,7 +689,7 @@ func TestNoonMakesTheBakerMiss(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if c.town.Entities[porter].Occupied || !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -689,9 +699,9 @@ func TestNoonMakesTheBakerMiss(t *testing.T) {
 
 func TestNoonDrawsTheBakersAttention(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
-	const guestFocus = "town/guest"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare")
+	guestFocus := role(t, c, "guest")
 	if c.town.Entities[baker].Attention != guestFocus || c.town.Entities[porter].Attention != "" {
 		t.Fatal(c.town.Entities[baker].Attention, c.town.Entities[porter].Attention)
 	}
@@ -700,21 +710,30 @@ func TestNoonDrawsTheBakersAttention(t *testing.T) {
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, porter} {
 		who := c.town.Entities[id]
 		who.Placement = heard
+		who.WalkedCells = 0
 		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, guest} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -729,14 +748,14 @@ func TestNoonDrawsTheBakersAttention(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	pages, err := c.Journal(baker)
@@ -750,8 +769,8 @@ func TestNoonDrawsTheBakersAttention(t *testing.T) {
 
 func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare")
 	if c.town.Entities[baker].Attention != guest {
 		t.Fatal(c.town.Entities[baker].Attention)
 	}
@@ -760,30 +779,43 @@ func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
 	for _, id := range []string{baker, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, porter} {
 		who := c.town.Entities[id]
 		who.Placement = heard
+		who.WalkedCells = 0
 		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, guest} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -798,14 +830,14 @@ func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	pages, err := c.Journal(baker)
@@ -813,15 +845,15 @@ func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
 		t.Fatal(c.town.Entities[baker].Attention, text)
 	}
 }
 
 func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare, clerk = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/clerk"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare, clerk := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare"), role(t, c, "clerk")
 	if c.town.Entities[guest].Attention != baker || c.town.Entities[baker].Attention != guest {
 		t.Fatal(c.town.Entities[guest].Attention, c.town.Entities[baker].Attention)
 	}
@@ -830,32 +862,48 @@ func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
 	for _, id := range []string{baker, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.town.Entities[baker].Attention != "" || c.town.Entities[guest].Attention != baker {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.town.Entities[baker].Attention != "" || c.town.Entities[guest].Attention != baker {
 		t.Fatal(r, c.town.Entities[baker].Attention, c.town.Entities[guest].Attention)
 	}
-	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: station}
+	putAt(c, clerk, station, false)
 	for _, id := range []string{player, spare, clerk} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
 		who := c.town.Entities[id]
 		who.Placement = heard
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -870,14 +918,14 @@ func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." && choice.Line.Source == open.SourceSequence {
+		if choice.Words == breatherWords(t, c, "spare") && choice.Line.Source == open.SourceSequence {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(clerk, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, clerk, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	guestJournal, err := c.Journal(guest)
@@ -887,7 +935,7 @@ func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
 	}
 	guestText, bakerText := journalSpeech(guestJournal), journalSpeech(bakerJournal)
 	if !strings.Contains(guestText, "I was following another conversation. I missed what they said.") || strings.Contains(guestText, "other table") ||
-		!strings.Contains(bakerText, "I heard the customer speak from the other table.") || strings.Contains(bakerText, "I was following another conversation.") {
+		!strings.Contains(bakerText, "I heard the clerk speak from the other table.") || strings.Contains(bakerText, "I was following another conversation.") {
 		t.Fatal(guestText, bakerText)
 	}
 }
@@ -895,7 +943,7 @@ func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
 func TestReleasedAttentionSurvivesReopen(t *testing.T) {
 	t.Parallel()
 	c := releasedBringerHearsTheCircle(t)
-	const baker, guest = "town/baker", "town/guest"
+	baker, guest := role(t, c, "baker"), role(t, c, "guest")
 	beforeGuest, err := c.Journal(guest)
 	beforeBaker, err2 := c.Journal(baker)
 	if err != nil || err2 != nil {
@@ -921,8 +969,8 @@ func TestReleasedAttentionSurvivesReopen(t *testing.T) {
 	}
 	guestText, bakerText := journalSpeech(afterGuest), journalSpeech(afterBaker)
 	if journalSpeech(beforeGuest) != guestText || journalSpeech(beforeBaker) != bakerText ||
-		!strings.Contains(guestText, "I heard the customer speak from the other table.") || strings.Contains(guestText, "I was following another conversation.") ||
-		!strings.Contains(bakerText, "I heard the customer speak from the other table.") || strings.Contains(bakerText, "I was following another conversation.") ||
+		!strings.Contains(guestText, "I heard the clerk speak from the other table.") || strings.Contains(guestText, "I was following another conversation.") ||
+		!strings.Contains(bakerText, "I heard the clerk speak from the other table.") || strings.Contains(bakerText, "I was following another conversation.") ||
 		restored.Entities[guest].Attention != "" || restored.Entities[baker].Attention != "" {
 		t.Fatal(guestText, bakerText, restored.Entities[guest].Attention, restored.Entities[baker].Attention)
 	}
@@ -931,15 +979,16 @@ func TestReleasedAttentionSurvivesReopen(t *testing.T) {
 func TestBothRepeatTheHeardLine(t *testing.T) {
 	t.Parallel()
 	c := releasedBringerHearsTheCircle(t)
-	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
+	baker, guest, customer := role(t, c, "baker"), role(t, c, "guest"), role(t, c, "customer")
 	ask := func(id, name string) Result {
 		who := c.town.Entities[id]
 		who.Placement = c.town.Entities[customer].Placement
+		who.WalkedCells = 0
 		c.town.Entities[id] = who
-		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
+		return sceneSubmit(t, c, customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
-		if r := ask(id, id); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") ||
+		if r := ask(id, id); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") ||
 			strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 			t.Fatal(id, r)
 		}
@@ -949,7 +998,7 @@ func TestBothRepeatTheHeardLine(t *testing.T) {
 func TestRepeatedLineSurvivesReopen(t *testing.T) {
 	t.Parallel()
 	c := releasedBringerHearsTheCircle(t)
-	const baker, guest, customer = "town/baker", "town/guest", "town/customer"
+	baker, guest, customer := role(t, c, "baker"), role(t, c, "guest"), role(t, c, "customer")
 	raw, err := c.town.Snapshot()
 	if err != nil {
 		t.Fatal(err)
@@ -966,11 +1015,12 @@ func TestRepeatedLineSurvivesReopen(t *testing.T) {
 	ask := func(id, name string) Result {
 		who := c.town.Entities[id]
 		who.Placement = c.town.Entities[customer].Placement
+		who.WalkedCells = 0
 		c.town.Entities[id] = who
-		return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
+		return sceneSubmit(t, c, customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
-		if r := ask(id, "reopened-"+id); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") ||
+		if r := ask(id, "reopened-"+id); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") ||
 			strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 			t.Fatal(id, r)
 		}
@@ -980,14 +1030,18 @@ func TestRepeatedLineSurvivesReopen(t *testing.T) {
 func TestRoutineAnswerReleasesDrawnAttention(t *testing.T) {
 	t.Parallel()
 	c, heard, station := attentionDrawnBack(t)
-	const baker, player = "town/baker", "town/player"
+	baker, player := role(t, c, "baker"), role(t, c, "player")
 	for _, id := range []string{baker, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "release", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "release", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
 	finishDrawnAside(t, c, heard, station)
@@ -996,7 +1050,7 @@ func TestRoutineAnswerReleasesDrawnAttention(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
 		t.Fatal(c.town.Entities[baker].Attention, text)
 	}
 }
@@ -1004,7 +1058,7 @@ func TestRoutineAnswerReleasesDrawnAttention(t *testing.T) {
 func TestFadedFreshAnswerSurvivesReopen(t *testing.T) {
 	t.Parallel()
 	c := fadedFreshAnswerHearsTheCircle(t)
-	const baker = "town/baker"
+	baker := role(t, c, "baker")
 	before, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
@@ -1027,7 +1081,7 @@ func TestFadedFreshAnswerSurvivesReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(after)
-	if journalSpeech(before) != text || !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") || restored.Entities[baker].Attention != "" || restored.Entities[baker].Occupied {
+	if journalSpeech(before) != text || !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") || restored.Entities[baker].Attention != "" || restored.Entities[baker].Occupied {
 		t.Fatal(text, restored.Entities[baker].Attention, restored.Entities[baker].Occupied)
 	}
 }
@@ -1035,7 +1089,7 @@ func TestFadedFreshAnswerSurvivesReopen(t *testing.T) {
 func TestFadedBringerRepeatsTheHeardLine(t *testing.T) {
 	t.Parallel()
 	c := fadedBringerHearsTheCircle(t)
-	if r := askFadedBringer(c, "ask-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
+	if r := askFadedBringer(t, c, "ask-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
 	}
 }
@@ -1056,23 +1110,24 @@ func TestFadedBringerReplySurvivesReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.town = restored
-	if r := askFadedBringer(c, "reopened-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
+	if r := askFadedBringer(t, c, "reopened-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
 	}
 }
 
-func askFadedBringer(c *Coordinator, name string) Result {
-	const guest, customer = "town/guest", "town/customer"
+func askFadedBringer(t *testing.T, c *Coordinator, name string) Result {
+	guest, customer := role(t, c, "guest"), role(t, c, "customer")
 	who := c.town.Entities[guest]
 	who.Placement = c.town.Entities[customer].Placement
+	who.WalkedCells = 0
 	c.town.Entities[guest] = who
-	return c.Submit(customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: guest, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
+	return sceneSubmit(t, c, customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: guest, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 }
 
 func TestFadedBringerSurvivesReopen(t *testing.T) {
 	t.Parallel()
 	c := fadedBringerHearsTheCircle(t)
-	const guest = "town/guest"
+	guest := role(t, c, "guest")
 	before, err := c.Journal(guest)
 	if err != nil {
 		t.Fatal(err)
@@ -1095,7 +1150,7 @@ func TestFadedBringerSurvivesReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(after)
-	if journalSpeech(before) != text || !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") || restored.Entities[guest].Attention != "" || restored.Entities[guest].Occupied {
+	if journalSpeech(before) != text || !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") || restored.Entities[guest].Attention != "" || restored.Entities[guest].Occupied {
 		t.Fatal(text, restored.Entities[guest].Attention, restored.Entities[guest].Occupied)
 	}
 }
@@ -1108,7 +1163,7 @@ func TestFadedBringerHearsTheCircle(t *testing.T) {
 func fadedBringerHearsTheCircle(t *testing.T) *Coordinator {
 	t.Helper()
 	c := fadedFreshAnswerHearsTheCircle(t)
-	const guest = "town/guest"
+	guest := role(t, c, "guest")
 	if c.town.Entities[guest].Occupied || c.town.Entities[guest].Attention != "" {
 		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[guest].Attention)
 	}
@@ -1117,7 +1172,7 @@ func fadedBringerHearsTheCircle(t *testing.T) *Coordinator {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+	if !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
 		t.Fatal(text)
 	}
 	return c
@@ -1131,9 +1186,18 @@ func TestFadedFreshAnswerReleasesAttention(t *testing.T) {
 func fadedFreshAnswerHearsTheCircle(t *testing.T) *Coordinator {
 	t.Helper()
 	c, heard, station := attentionDrawnBack(t)
-	const baker, player = "town/baker", "town/player"
+	baker, player := role(t, c, "baker"), role(t, c, "player")
 	if c.town.Entities[baker].Attention == "" || !c.town.Entities[baker].Occupied {
 		t.Fatal(c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
+	}
+	// The heavy answer lasts four hours of town time (weightLength); the
+	// scene stands in for most of them passing with nothing to renew it, and
+	// the last quiet minutes let it fade on its own.
+	for id, e := range c.town.Entities {
+		if e.WeightTurns > 2 {
+			e.WeightTurns = 2
+			c.town.Entities[id] = e
+		}
 	}
 	for _, name := range []string{"quiet-a", "quiet-b", "quiet-c", "quiet-d"} {
 		if !c.town.Entities[baker].Occupied {
@@ -1142,10 +1206,14 @@ func fadedFreshAnswerHearsTheCircle(t *testing.T) *Coordinator {
 		for _, id := range []string{baker, player} {
 			who := c.town.Entities[id]
 			who.Placement = station
+			who.WalkedCells = 0
 			who.Seated = false
+			if who.Seated { // Sitting is resting.
+				who.Fatigue, who.Strides = 0, 0
+			}
 			c.town.Entities[id] = who
 		}
-		if r := c.Submit(player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") {
+		if r := sceneSubmit(t, c, player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") {
 			t.Fatal(r)
 		}
 	}
@@ -1158,7 +1226,7 @@ func fadedFreshAnswerHearsTheCircle(t *testing.T) *Coordinator {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if !strings.Contains(text, "I heard the customer speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+	if !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
 		t.Fatal(text)
 	}
 	return c
@@ -1168,37 +1236,45 @@ func TestFreshHeavyAnswerDrawsAttentionBack(t *testing.T) {
 	t.Parallel()
 	c, heard, station := attentionDrawnBack(t)
 	finishDrawnAside(t, c, heard, station)
-	pages, err := c.Journal("town/baker")
+	pages, err := c.Journal(role(t, c, "baker"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities["town/baker"].Attention != "" || !strings.Contains(journalSpeech(pages), "I was following another conversation. I missed what they said.") {
-		t.Fatal(c.town.Entities["town/baker"].Attention, journalSpeech(pages))
+	if c.town.Entities[role(t, c, "baker")].Attention != "" || !strings.Contains(journalSpeech(pages), "I was following another conversation. I missed what they said.") {
+		t.Fatal(c.town.Entities[role(t, c, "baker")].Attention, journalSpeech(pages))
 	}
 }
 
 func attentionDrawnBack(t *testing.T) (*Coordinator, Placement, Placement) {
 	t.Helper()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare, clerk = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/clerk"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest")
 	heard := c.town.Entities[porter].Placement
 	station := c.town.Entities[player].Placement
 	for _, id := range []string{baker, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.town.Entities[baker].Attention != "" {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.town.Entities[baker].Attention != "" {
 		t.Fatal(r, c.town.Entities[baker].Attention)
 	}
 	for _, id := range []string{baker, player, guest} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == player
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(baker, spatialProposal(c, "ask-again", ActionSpeak, ActionArgs{Target: player, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, baker, spatialProposal(c, "ask-again", ActionSpeak, ActionArgs{Target: player, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	var open NotebookEntry
@@ -1213,14 +1289,14 @@ func attentionDrawnBack(t *testing.T) (*Coordinator, Placement, Placement) {
 	}
 	var heavy SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The player is taking a breather." && choice.Line.Source == open.SourceSequence {
+		if choice.Words == breatherWords(t, c, "player") && choice.Line.Source == open.SourceSequence {
 			heavy = choice.Line
 		}
 	}
 	if heavy.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: heavy})); r.Status != "accepted" || c.town.Entities[baker].Attention != guest {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: heavy})); r.Status != "accepted" || c.town.Entities[baker].Attention != guest {
 		t.Fatal(r, c.town.Entities[baker].Attention)
 	}
 	return c, heard, station
@@ -1228,27 +1304,39 @@ func attentionDrawnBack(t *testing.T) (*Coordinator, Placement, Placement) {
 
 func finishDrawnAside(t *testing.T, c *Coordinator, heard, station Placement) {
 	t.Helper()
-	const baker, guest, player, spare, clerk = "town/baker", "town/guest", "town/player", "town/spare", "town/clerk"
-	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: station}
+	baker, guest, player, spare, clerk := role(t, c, "baker"), role(t, c, "guest"), role(t, c, "player"), role(t, c, "spare"), role(t, c, "clerk")
+	putAt(c, clerk, station, false)
 	for _, id := range []string{player, spare, clerk} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
 		who := c.town.Entities[id]
 		who.Placement = heard
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
 		person := c.town.Entities[id]
 		person.Placement = station
+		person.WalkedCells = 0
 		person.Seated = false
+		if person.Seated { // Sitting is resting.
+			person.Fatigue, person.Strides = 0, 0
+		}
 		c.town.Entities[id] = person
 	}
 	var open NotebookEntry
@@ -1263,14 +1351,14 @@ func finishDrawnAside(t *testing.T, c *Coordinator, heard, station Placement) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." && choice.Line.Source == open.SourceSequence {
+		if choice.Words == breatherWords(t, c, "spare") && choice.Line.Source == open.SourceSequence {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(clerk, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, clerk, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 }
@@ -1282,48 +1370,68 @@ func TestRoutineAnswerReleasesTheBringer(t *testing.T) {
 
 func releasedBringerHearsTheCircle(t *testing.T) *Coordinator {
 	t.Helper()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare, clerk = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/clerk"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare, clerk := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare"), role(t, c, "clerk")
 	heard := c.town.Entities[porter].Placement
 	station := c.town.Entities[player].Placement
 	for _, id := range []string{baker, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.town.Entities[guest].Attention != baker {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || c.town.Entities[guest].Attention != baker {
 		t.Fatal(r, c.town.Entities[guest].Attention)
 	}
 	for _, id := range []string{guest, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "guest-routine", ActionSpeak, ActionArgs{Target: guest, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[guest].Attention != "" || c.town.Entities[guest].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "guest-routine", ActionSpeak, ActionArgs{Target: guest, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[guest].Attention != "" || c.town.Entities[guest].Occupied {
 		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied)
 	}
-	c.town.Entities[clerk] = SpatialEntity{Name: "clerk", Kind: Actor, Placement: station}
+	putAt(c, clerk, station, false)
 	for _, id := range []string{player, spare, clerk} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, guest} {
 		who := c.town.Entities[id]
 		who.Placement = heard
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	for _, id := range []string{player, clerk} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -1338,14 +1446,14 @@ func releasedBringerHearsTheCircle(t *testing.T) *Coordinator {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." && choice.Line.Source == open.SourceSequence {
+		if choice.Words == breatherWords(t, c, "spare") && choice.Line.Source == open.SourceSequence {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(clerk, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, clerk, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	guestJournal, err := c.Journal(guest)
@@ -1354,8 +1462,8 @@ func releasedBringerHearsTheCircle(t *testing.T) *Coordinator {
 		t.Fatal(err, err2)
 	}
 	guestText, bakerText := journalSpeech(guestJournal), journalSpeech(bakerJournal)
-	if !strings.Contains(guestText, "I heard the customer speak from the other table.") || strings.Contains(guestText, "I was following another conversation.") ||
-		!strings.Contains(bakerText, "I heard the customer speak from the other table.") || strings.Contains(bakerText, "I was following another conversation.") {
+	if !strings.Contains(guestText, "I heard the clerk speak from the other table.") || strings.Contains(guestText, "I was following another conversation.") ||
+		!strings.Contains(bakerText, "I heard the clerk speak from the other table.") || strings.Contains(bakerText, "I was following another conversation.") {
 		t.Fatal(guestText, bakerText)
 	}
 	return c
@@ -1364,7 +1472,7 @@ func releasedBringerHearsTheCircle(t *testing.T) *Coordinator {
 func TestUnrestoredMissSurvivesReopen(t *testing.T) {
 	t.Parallel()
 	c := weightLiftedAfterTheMiss(t)
-	const baker, customer = "town/baker", "town/customer"
+	baker, customer := role(t, c, "baker"), role(t, c, "customer")
 	before, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
@@ -1390,7 +1498,7 @@ func TestUnrestoredMissSurvivesReopen(t *testing.T) {
 	if journalSpeech(before) != text || !strings.Contains(text, "I missed what they said.") || strings.Contains(text, "other table") || restored.Entities[baker].Occupied {
 		t.Fatal(text, restored.Entities[baker].Occupied)
 	}
-	if r := c.Submit(customer, spatialProposal(c, "reopened", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
+	if r := sceneSubmit(t, c, customer, spatialProposal(c, "reopened", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I missed what you said.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
@@ -1399,13 +1507,17 @@ func TestUnrestoredMissSurvivesReopen(t *testing.T) {
 func TestRoutineAskerStillHearsTheCheckIn(t *testing.T) {
 	t.Parallel()
 	c := weightLiftedAfterTheMiss(t)
-	const baker, player = "town/baker", "town/player"
+	baker, player := role(t, c, "baker"), role(t, c, "player")
 	who := c.town.Entities[baker]
 	who.Placement = c.town.Entities[player].Placement
+	who.WalkedCells = 0
 	who.Seated = false
+	if who.Seated { // Sitting is resting.
+		who.Fatigue, who.Strides = 0, 0
+	}
 	c.town.Entities[baker] = who
-	if r := c.Submit(player, spatialProposal(c, "own-check-in", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "You checked in on me. I told you I felt fine.") ||
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "own-check-in", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
+		!checkInAccount(r.Message) ||
 		strings.Contains(r.Message, "I missed what you said.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
@@ -1421,12 +1533,13 @@ func TestRoutineAskerStillHearsTheCheckIn(t *testing.T) {
 func TestHeardLineIsWhatGetsRepeated(t *testing.T) {
 	t.Parallel()
 	c := nextWordsAfterTheLift(t)
-	const baker, customer = "town/baker", "town/customer"
+	baker, customer := role(t, c, "baker"), role(t, c, "customer")
 	who := c.town.Entities[baker]
 	who.Placement = c.town.Entities[customer].Placement
+	who.WalkedCells = 0
 	c.town.Entities[baker] = who
-	if r := c.Submit(customer, spatialProposal(c, "retell", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "I missed what you said.") {
+	if r := sceneSubmit(t, c, customer, spatialProposal(c, "retell", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
+		!strings.Contains(r.Message, "I heard the clerk speak from the other table.") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
 	}
 	pages, err := c.Journal(baker)
@@ -1440,7 +1553,7 @@ func TestHeardLineIsWhatGetsRepeated(t *testing.T) {
 
 func TestRoutineAskerDoesNotHearTheOtherCircle(t *testing.T) {
 	t.Parallel()
-	c := nextWordsAfterTheLift(t)
+	c := practiceNextWordsAfterTheLift(t)
 	const baker, player = "town/baker", "town/player"
 	who := c.town.Entities[baker]
 	who.Placement = c.town.Entities[player].Placement
@@ -1462,7 +1575,7 @@ func TestRoutineAskerDoesNotHearTheOtherCircle(t *testing.T) {
 
 func TestSplitAccountSurvivesReopen(t *testing.T) {
 	t.Parallel()
-	c := nextWordsAfterTheLift(t)
+	c := practiceNextWordsAfterTheLift(t)
 	const baker, player, customer = "town/baker", "town/player", "town/customer"
 	before, err := c.Journal(baker)
 	if err != nil {
@@ -1509,13 +1622,14 @@ func TestSplitAccountSurvivesReopen(t *testing.T) {
 func TestYieldedListenerHearsThatTheyLetThemGoFirst(t *testing.T) {
 	t.Parallel()
 	c := nextWordsAfterTheLift(t)
-	const baker, neighbor = "town/baker", "town/neighbor"
+	baker, neighbor := role(t, c, "baker"), role(t, c, "neighbor")
 	who := c.town.Entities[baker]
 	who.Placement = c.town.Entities[neighbor].Placement
+	who.WalkedCells = 0
 	c.town.Entities[baker] = who
-	if r := c.Submit(neighbor, spatialProposal(c, "yield", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "I heard the customer speak from the other table.") ||
-		!strings.Contains(r.Message, "The neighbor let them go first.") ||
+	if r := sceneSubmit(t, c, neighbor, spatialProposal(c, "yield", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
+		!strings.Contains(r.Message, "I heard the clerk speak from the other table.") ||
+		!strings.Contains(r.Message, yieldWords(t, c)) ||
 		strings.Contains(r.Message, "felt fine") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
 	}
@@ -1531,7 +1645,7 @@ func TestYieldedListenerHearsThatTheyLetThemGoFirst(t *testing.T) {
 func TestYieldSurvivesReopen(t *testing.T) {
 	t.Parallel()
 	c := nextWordsAfterTheLift(t)
-	const baker, neighbor = "town/baker", "town/neighbor"
+	baker, neighbor := role(t, c, "baker"), role(t, c, "neighbor")
 	before, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
@@ -1554,15 +1668,16 @@ func TestYieldSurvivesReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(after)
-	if journalSpeech(before) != text || !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the customer speak from the other table.") {
+	if journalSpeech(before) != text || !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the clerk speak from the other table.") {
 		t.Fatal(text)
 	}
 	who := c.town.Entities[baker]
 	who.Placement = c.town.Entities[neighbor].Placement
+	who.WalkedCells = 0
 	c.town.Entities[baker] = who
-	if r := c.Submit(neighbor, spatialProposal(c, "yield", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "I heard the customer speak from the other table.") ||
-		!strings.Contains(r.Message, "The neighbor let them go first.") ||
+	if r := sceneSubmit(t, c, neighbor, spatialProposal(c, "yield", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
+		!strings.Contains(r.Message, "I heard the clerk speak from the other table.") ||
+		!strings.Contains(r.Message, yieldWords(t, c)) ||
 		strings.Contains(r.Message, "felt fine") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
 	}
@@ -1570,7 +1685,7 @@ func TestYieldSurvivesReopen(t *testing.T) {
 
 func TestOutsiderHearsTheYield(t *testing.T) {
 	t.Parallel()
-	c := nextWordsAfterTheLift(t)
+	c := practiceNextWordsAfterTheLift(t)
 	const baker, spare = "town/baker", "town/spare"
 	who := c.town.Entities[baker]
 	who.Placement = c.town.Entities[spare].Placement
@@ -1592,7 +1707,7 @@ func TestOutsiderHearsTheYield(t *testing.T) {
 
 func TestCheckInReplyLeavesTheOutsiderAccount(t *testing.T) {
 	t.Parallel()
-	c := nextWordsAfterTheLift(t)
+	c := practiceNextWordsAfterTheLift(t)
 	const baker, player, spare = "town/baker", "town/player", "town/spare"
 	who := c.town.Entities[baker]
 	who.Placement = c.town.Entities[player].Placement
@@ -1622,7 +1737,7 @@ func TestCheckInReplyLeavesTheOutsiderAccount(t *testing.T) {
 
 func TestCheckInThenOutsiderSurvivesReopen(t *testing.T) {
 	t.Parallel()
-	c := nextWordsAfterTheLift(t)
+	c := practiceNextWordsAfterTheLift(t)
 	const baker, player, spare = "town/baker", "town/player", "town/spare"
 	before, err := c.Journal(baker)
 	if err != nil {
@@ -1671,12 +1786,12 @@ func TestCheckInThenOutsiderSurvivesReopen(t *testing.T) {
 func TestNextWordsGetThroughAfterTheLift(t *testing.T) {
 	t.Parallel()
 	c := nextWordsAfterTheLift(t)
-	pages, err := c.Journal("town/baker")
+	pages, err := c.Journal(role(t, c, "baker"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the customer speak from the other table.") {
+	if !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the clerk speak from the other table.") {
 		t.Fatal(text)
 	}
 }
@@ -1684,39 +1799,25 @@ func TestNextWordsGetThroughAfterTheLift(t *testing.T) {
 func nextWordsAfterTheLift(t *testing.T) *Coordinator {
 	t.Helper()
 	c := weightLiftedAfterTheMiss(t)
-	const baker, player, guest, spare, customer, neighbor = "town/baker", "town/player", "town/guest", "town/spare", "town/customer", "town/neighbor"
+	baker, player, guest, spare, customer, neighbor := role(t, c, "baker"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare"), role(t, c, "customer"), role(t, c, "neighbor")
 	station := c.town.Entities[player].Placement
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-again", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-again", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
-	hide := c.town.Entities[customer].Placement
-	found := false
-	for y := 0; y < roomHeight && !found; y++ {
-		for x := 0; x < roomWidth; x++ {
-			heard := hide
-			heard.Cell.X, heard.Cell.Y = x, y
-			if heard == hide || !c.town.isFloorCell(heard.Cell) {
-				continue
-			}
-			who := c.town.Entities[baker]
-			who.Placement, who.Seated = heard, false
-			c.town.Entities[baker] = who
-			view, err := c.town.Observe(c.scope, baker)
-			if err == nil && view.hasTarget(customer) && view.hasTarget(neighbor) && view.hasTarget(player) && view.hasTarget(guest) &&
-				c.town.soundReaches(hide.Cell, heard.Cell, conversationReach) {
-				found = true
-				break
-			}
-		}
-	}
-	if !found || c.town.Entities[baker].Occupied {
-		t.Fatal(found, c.town.Entities[baker].Occupied)
+	// The baker stands where both circles are in sight and earshot.
+	putAt(c, baker, betweenCircles(t, c), false)
+	if view, err := c.town.Observe(c.scope, baker); err != nil || !view.hasTarget(customer) || !view.hasTarget(neighbor) || !view.hasTarget(player) || !view.hasTarget(guest) || c.town.Entities[baker].Occupied {
+		t.Fatal("the baker can't see both circles", err, c.town.Entities[baker].Occupied)
 	}
 	var open NotebookEntry
 	for _, note := range c.town.Notebooks[guest] {
@@ -1730,14 +1831,14 @@ func nextWordsAfterTheLift(t *testing.T) *Coordinator {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." && choice.Line.Source == open.SourceSequence {
+		if choice.Words == breatherWords(t, c, "spare") && choice.Line.Source == open.SourceSequence {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "next", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "next", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	pages, err := c.Journal(baker)
@@ -1745,7 +1846,7 @@ func nextWordsAfterTheLift(t *testing.T) *Coordinator {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the customer speak from the other table.") {
+	if !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the clerk speak from the other table.") {
 		t.Fatal(text)
 	}
 	return c
@@ -1761,26 +1862,40 @@ func TestLiftedWeightLeavesTheMiss(t *testing.T) {
 
 func weightLiftedAfterTheMiss(t *testing.T) *Coordinator {
 	t.Helper()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare, customer = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/customer"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare, customer := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare"), role(t, c, "customer")
 	heard := c.town.Entities[porter].Placement
 	station := c.town.Entities[player].Placement
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
+	bakerAt.WalkedCells = 0
 	c.town.Entities[baker] = bakerAt
+	// The baker takes the porter's square; the porter steps away down the
+	// street, or the two coworkers would check in on each other there.
+	away := heard
+	away.Cell.Y = len(c.town.grid(away.Cell.FloorID)) - 1
+	putAt(c, porter, away, false)
 	for _, id := range []string{player, guest} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -1795,14 +1910,14 @@ func weightLiftedAfterTheMiss(t *testing.T) *Coordinator {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	missed, err := c.Journal(baker)
@@ -1815,16 +1930,21 @@ func weightLiftedAfterTheMiss(t *testing.T) *Coordinator {
 	for _, id := range []string{baker, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	who := c.town.Entities[baker]
 	who.Placement = c.town.Entities[customer].Placement
+	who.WalkedCells = 0
 	c.town.Entities[baker] = who
-	if r := c.Submit(customer, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
+	if r := sceneSubmit(t, c, customer, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "I missed what you said.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
@@ -1833,8 +1953,8 @@ func weightLiftedAfterTheMiss(t *testing.T) *Coordinator {
 
 func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare")
 	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the delivery time to linger")
 	}
@@ -1843,31 +1963,45 @@ func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
 	for _, id := range []string{baker, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
+	bakerAt.WalkedCells = 0
 	c.town.Entities[baker] = bakerAt
 	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
+	porterAt.WalkedCells = 0
 	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -1882,21 +2016,21 @@ func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	pages, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the clerk speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
 		t.Fatal(c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -1906,8 +2040,8 @@ func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
 
 func TestResidentAnswersBothCircles(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, false)
-	const baker, porter, customer = "town/baker", "town/porter", "town/customer"
+	c := fullResidentBetween(t, false, false, false)
+	baker, porter, customer := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "customer")
 	var said []string
 	for _, e := range c.History() {
 		if e.ActorID == porter && e.Payload.Dialogue.Statement.Intent == "both" {
@@ -1922,13 +2056,14 @@ func TestResidentAnswersBothCircles(t *testing.T) {
 		at := c.town.Entities[who].Placement
 		listener := c.town.Entities[porter]
 		listener.Placement = at
+		listener.WalkedCells = 0
 		c.town.Entities[porter] = listener
-		return c.Submit(who, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
+		return sceneSubmit(t, c, who, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the baker ask the player how they were holding up.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	if r := ask(customer, "greeting"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the customer speak from the other table.") || strings.Contains(r.Message, "holding up") {
+	if r := ask(customer, "greeting"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") || strings.Contains(r.Message, "holding up") {
 		t.Fatal(r)
 	}
 	again := 0
@@ -1947,8 +2082,8 @@ func TestResidentAnswersBothCircles(t *testing.T) {
 
 func TestResidentAsksToRepeatOverlap(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, true, false, false)
-	const baker, porter, customer = "town/baker", "town/porter", "town/customer"
+	c := fullResidentBetween(t, true, false, false)
+	baker, porter, customer := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "customer")
 	var said []string
 	for _, e := range c.History() {
 		if e.ActorID == porter && e.Payload.Dialogue.Statement.Intent == "both" {
@@ -1964,8 +2099,9 @@ func TestResidentAsksToRepeatOverlap(t *testing.T) {
 		at := c.town.Entities[who].Placement
 		listener := c.town.Entities[porter]
 		listener.Placement = at
+		listener.WalkedCells = 0
 		c.town.Entities[porter] = listener
-		return c.Submit(who, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
+		return sceneSubmit(t, c, who, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the baker ask the player how they were holding up.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
@@ -1990,8 +2126,8 @@ func TestResidentAsksToRepeatOverlap(t *testing.T) {
 
 func TestHeavyAnswerMissesTheOtherCircle(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, true, false)
-	const baker, porter, customer, calm = "town/baker", "town/porter", "town/customer", "town/calm"
+	c := fullResidentBetween(t, false, true, false)
+	baker, porter, customer, calm := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "customer"), role(t, c, "calm")
 	var said []string
 	for _, e := range c.History() {
 		if e.ActorID == porter && e.Payload.Dialogue.Statement.Intent == "both" {
@@ -2007,14 +2143,15 @@ func TestHeavyAnswerMissesTheOtherCircle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(journalSpeech(calmJournal), "I heard the customer speak from the other table.") {
+	if !strings.Contains(journalSpeech(calmJournal), "I heard the clerk speak from the other table.") {
 		t.Fatal(journalSpeech(calmJournal))
 	}
 	at := c.town.Entities[customer].Placement
 	who := c.town.Entities[porter]
 	who.Placement = at
+	who.WalkedCells = 0
 	c.town.Entities[porter] = who
-	if r := c.Submit(customer, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
+	if r := sceneSubmit(t, c, customer, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "Could you say that again? I missed what you said.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
@@ -2025,8 +2162,8 @@ func TestHeavyAnswerMissesTheOtherCircle(t *testing.T) {
 
 func TestHeavyAnswerEases(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, true, true)
-	const baker, porter, spare = "town/baker", "town/porter", "town/spare"
+	c := fullResidentBetween(t, false, true, true)
+	baker, porter, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "spare")
 	if c.town.Entities[porter].Occupied {
 		t.Fatal("still occupied")
 	}
@@ -2037,15 +2174,16 @@ func TestHeavyAnswerEases(t *testing.T) {
 	if !strings.Contains(journalSpeech(pages), "I missed what they said.") || strings.Contains(journalSpeech(pages), "other table") {
 		t.Fatal(journalSpeech(pages))
 	}
-	station := c.town.Entities["town/player"].Placement
+	station := c.town.Entities[role(t, c, "player")].Placement
 	for _, id := range []string{baker, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
 	for _, note := range c.town.Notebooks[spare] {
-		if note.Overheard && note.Open && note.Target == "town/player" {
+		if note.Overheard && note.Open && note.Target == role(t, c, "player") {
 			open = note
 		}
 	}
@@ -2055,21 +2193,21 @@ func TestHeavyAnswerEases(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The player is taking a breather." {
+		if choice.Words == breatherWords(t, c, "player") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(spare, spatialProposal(c, "ease", ActionSpeak, ActionArgs{Target: baker, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, spare, spatialProposal(c, "ease", ActionSpeak, ActionArgs{Target: baker, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	after, err := c.Journal(porter)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[porter].Occupied || !strings.Contains(journalSpeech(after), "I heard the customer speak from the other table.") || !strings.Contains(journalSpeech(after), "I missed what they said.") {
+	if c.town.Entities[porter].Occupied || !strings.Contains(journalSpeech(after), "I heard the clerk speak from the other table.") || !strings.Contains(journalSpeech(after), "I missed what they said.") {
 		t.Fatal(journalSpeech(after))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2079,23 +2217,25 @@ func TestHeavyAnswerEases(t *testing.T) {
 
 func TestHeavyAnswerOccupiesTheSpeaker(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, guest, spare = "town/baker", "town/porter", "town/guest", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "guest"), role(t, c, "spare")
 	if !c.town.Entities[guest].Occupied || c.town.Entities[porter].Occupied {
 		t.Fatal(c.town.Entities[guest].Occupied, c.town.Entities[porter].Occupied)
 	}
 	who := c.town.Entities[guest]
 	who.Placement = c.town.Entities[porter].Placement
+	who.WalkedCells = 0
 	c.town.Entities[guest] = who
-	station := c.town.Entities["town/player"].Placement
+	station := c.town.Entities[role(t, c, "player")].Placement
 	for _, id := range []string{baker, spare} {
 		at := c.town.Entities[id]
 		at.Placement = station
+		at.WalkedCells = 0
 		c.town.Entities[id] = at
 	}
 	var open NotebookEntry
 	for _, note := range c.town.Notebooks[spare] {
-		if note.Overheard && note.Open && note.Target == "town/player" {
+		if note.Overheard && note.Open && note.Target == role(t, c, "player") {
 			open = note
 		}
 	}
@@ -2105,14 +2245,14 @@ func TestHeavyAnswerOccupiesTheSpeaker(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The player is taking a breather." {
+		if choice.Words == breatherWords(t, c, "player") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(spare, spatialProposal(c, "occupy", ActionSpeak, ActionArgs{Target: baker, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, spare, spatialProposal(c, "occupy", ActionSpeak, ActionArgs{Target: baker, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	guestJournal, err := c.Journal(guest)
@@ -2121,7 +2261,7 @@ func TestHeavyAnswerOccupiesTheSpeaker(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if c.town.Entities[guest].Occupied || !strings.Contains(journalSpeech(guestJournal), "I missed what they said.") || strings.Contains(journalSpeech(guestJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
 		t.Fatal(journalSpeech(guestJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2131,8 +2271,8 @@ func TestHeavyAnswerOccupiesTheSpeaker(t *testing.T) {
 
 func TestHeavyNewsOccupiesTheListener(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare")
 	if !c.town.Entities[baker].Occupied || c.town.Entities[porter].Occupied {
 		t.Fatal(c.town.Entities[baker].Occupied, c.town.Entities[porter].Occupied)
 	}
@@ -2140,23 +2280,32 @@ func TestHeavyNewsOccupiesTheListener(t *testing.T) {
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		if id == spare {
 			who.Seated = true
+			if who.Seated { // Sitting is resting.
+				who.Fatigue, who.Strides = 0, 0
+			}
 		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	heard := c.town.Entities[porter].Placement
 	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
+	bakerAt.WalkedCells = 0
 	c.town.Entities[baker] = bakerAt
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		if id == spare {
 			who.Seated = true
+			if who.Seated { // Sitting is resting.
+				who.Fatigue, who.Strides = 0, 0
+			}
 		}
 		c.town.Entities[id] = who
 	}
@@ -2172,14 +2321,14 @@ func TestHeavyNewsOccupiesTheListener(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "told", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "told", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	bakerJournal, err := c.Journal(baker)
@@ -2188,7 +2337,7 @@ func TestHeavyNewsOccupiesTheListener(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2198,8 +2347,8 @@ func TestHeavyNewsOccupiesTheListener(t *testing.T) {
 
 func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare")
 	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the heavy news to linger")
 	}
@@ -2208,31 +2357,45 @@ func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
 	for _, id := range []string{baker, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
+	bakerAt.WalkedCells = 0
 	c.town.Entities[baker] = bakerAt
 	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
+	porterAt.WalkedCells = 0
 	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -2247,21 +2410,21 @@ func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	pages, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the clerk speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
 		t.Fatal(c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2271,8 +2434,8 @@ func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
 
 func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare")
 	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the heavy news to linger")
 	}
@@ -2281,31 +2444,45 @@ func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 	for _, id := range []string{baker, player} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "other-subject", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") || !c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "other-subject", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") || !c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
+	bakerAt.WalkedCells = 0
 	c.town.Entities[baker] = bakerAt
 	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
+	porterAt.WalkedCells = 0
 	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -2320,14 +2497,14 @@ func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	bakerJournal, err := c.Journal(baker)
@@ -2336,7 +2513,7 @@ func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2346,13 +2523,22 @@ func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 
 func TestHeavyFeelingFades(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare")
 	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the heavy news to linger")
 	}
 	heard := c.town.Entities[porter].Placement
 	station := c.town.Entities[player].Placement
+	// The heavy answer lasts four hours of town time (weightLength); the
+	// scene stands in for most of them passing with nothing to renew it, and
+	// the last quiet minutes let it fade on its own.
+	for id, e := range c.town.Entities {
+		if e.WeightTurns > 2 {
+			e.WeightTurns = 2
+			c.town.Entities[id] = e
+		}
+	}
 	for _, name := range []string{"quiet-a", "quiet-b", "quiet-c", "quiet-d"} {
 		if !c.town.Entities[baker].Occupied {
 			break
@@ -2360,10 +2546,14 @@ func TestHeavyFeelingFades(t *testing.T) {
 		for _, id := range []string{baker, player} {
 			who := c.town.Entities[id]
 			who.Placement = station
+			who.WalkedCells = 0
 			who.Seated = false
+			if who.Seated { // Sitting is resting.
+				who.Fatigue, who.Strides = 0, 0
+			}
 			c.town.Entities[id] = who
 		}
-		if r := c.Submit(player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" {
+		if r := sceneSubmit(t, c, player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
@@ -2373,22 +2563,32 @@ func TestHeavyFeelingFades(t *testing.T) {
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
+	bakerAt.WalkedCells = 0
 	c.town.Entities[baker] = bakerAt
 	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
+	porterAt.WalkedCells = 0
 	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -2403,21 +2603,21 @@ func TestHeavyFeelingFades(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	pages, err := c.Journal(baker)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the clerk speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
 		t.Fatal(c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2427,8 +2627,8 @@ func TestHeavyFeelingFades(t *testing.T) {
 
 func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, porter, player, guest, spare = "town/baker", "town/porter", "town/player", "town/guest", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, porter, player, guest, spare := role(t, c, "baker"), role(t, c, "porter"), role(t, c, "player"), role(t, c, "guest"), role(t, c, "spare")
 	if !c.town.Entities[baker].Occupied {
 		t.Fatal("expected the heavy news to linger")
 	}
@@ -2439,10 +2639,14 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 		for _, id := range []string{baker, player} {
 			who := c.town.Entities[id]
 			who.Placement = station
+			who.WalkedCells = 0
 			who.Seated = false
+			if who.Seated { // Sitting is resting.
+				who.Fatigue, who.Strides = 0, 0
+			}
 			c.town.Entities[id] = who
 		}
-		if r := c.Submit(player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") {
+		if r := sceneSubmit(t, c, player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") {
 			t.Fatal(r)
 		}
 	}
@@ -2453,16 +2657,24 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 	for _, id := range []string{player, guest, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = id == spare
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
-	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
 		t.Fatal(r)
 	}
 	for _, id := range []string{baker, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	choices, err := c.DialogueChoices(spare, baker)
@@ -2471,14 +2683,14 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 	}
 	var reinforce SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The player is taking a breather." {
+		if choice.Words == breatherWords(t, c, "player") {
 			reinforce = choice.Line
 		}
 	}
 	if reinforce.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(spare, spatialProposal(c, "reinforce", ActionSpeak, ActionArgs{Target: baker, Speech: reinforce})); r.Status != "accepted" || !c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, spare, spatialProposal(c, "reinforce", ActionSpeak, ActionArgs{Target: baker, Speech: reinforce})); r.Status != "accepted" || !c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	news("after-a")
@@ -2488,14 +2700,20 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 	}
 	bakerAt := c.town.Entities[baker]
 	bakerAt.Placement = heard
+	bakerAt.WalkedCells = 0
 	c.town.Entities[baker] = bakerAt
 	porterAt := c.town.Entities[porter]
 	porterAt.Placement = heard
+	porterAt.WalkedCells = 0
 	c.town.Entities[porter] = porterAt
 	for _, id := range []string{player, guest} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	var open NotebookEntry
@@ -2510,14 +2728,14 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 	}
 	var answer SpeechLine
 	for _, choice := range again {
-		if choice.Words == "The spare is taking a breather." {
+		if choice.Words == breatherWords(t, c, "spare") {
 			answer = choice.Line
 		}
 	}
 	if answer.Source == 0 || answer.Source != open.SourceSequence {
 		t.Fatal(again)
 	}
-	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	bakerJournal, err := c.Journal(baker)
@@ -2526,7 +2744,7 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the customer speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2536,8 +2754,8 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 
 func TestHeavyNewsStaysWithTheAsker(t *testing.T) {
 	t.Parallel()
-	c := residentBetween(t, false, false, true)
-	const baker, player, spare = "town/baker", "town/player", "town/spare"
+	c := fullResidentBetween(t, false, false, true)
+	baker, player, spare := role(t, c, "baker"), role(t, c, "player"), role(t, c, "spare")
 	heardNews := false
 	for _, note := range c.town.Notebooks[player] {
 		if note.Heard && note.Condition == resting {
@@ -2547,16 +2765,24 @@ func TestHeavyNewsStaysWithTheAsker(t *testing.T) {
 	if !heardNews || c.town.Entities[player].Occupied || !c.town.Entities[baker].Occupied {
 		t.Fatal(heardNews, c.town.Entities[player].Occupied, c.town.Entities[baker].Occupied)
 	}
-	heard := c.town.Entities["town/porter"].Placement
+	heard := c.town.Entities[role(t, c, "porter")].Placement
 	station := c.town.Entities[player].Placement
 	playerAt := c.town.Entities[player]
 	playerAt.Placement = heard
+	playerAt.WalkedCells = 0
 	playerAt.Seated = false
+	if playerAt.Seated { // Sitting is resting.
+		playerAt.Fatigue, playerAt.Strides = 0, 0
+	}
 	c.town.Entities[player] = playerAt
 	for _, id := range []string{baker, spare} {
 		who := c.town.Entities[id]
 		who.Placement = station
+		who.WalkedCells = 0
 		who.Seated = false
+		if who.Seated { // Sitting is resting.
+			who.Fatigue, who.Strides = 0, 0
+		}
 		c.town.Entities[id] = who
 	}
 	choices, err := c.DialogueChoices(spare, baker)
@@ -2565,21 +2791,21 @@ func TestHeavyNewsStaysWithTheAsker(t *testing.T) {
 	}
 	var told SpeechLine
 	for _, choice := range choices {
-		if choice.Words == "The player is taking a breather." {
+		if choice.Words == breatherWords(t, c, "player") {
 			told = choice.Line
 		}
 	}
 	if told.Source == 0 {
 		t.Fatal(choices)
 	}
-	if r := c.Submit(spare, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: told})); r.Status != "accepted" {
+	if r := sceneSubmit(t, c, spare, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: told})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	pages, err := c.Journal(player)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[player].Occupied || !c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the customer speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+	if c.town.Entities[player].Occupied || !c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the clerk speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
 		t.Fatal(c.town.Entities[player].Occupied, c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -3166,4 +3392,150 @@ func journalSpeech(pages []JournalEntry) string {
 		}
 	}
 	return text.String()
+}
+
+// practiceNextWordsAfterTheLift is nextWordsAfterTheLift on the practice town, for the tests that wait on the
+// talk-menu fix (docs/plans/full-town-cleanup.md).
+func practiceNextWordsAfterTheLift(t *testing.T) *Coordinator {
+	t.Helper()
+	c := practiceWeightLiftedAfterTheMiss(t)
+	const baker, player, guest, spare, customer, neighbor = "town/baker", "town/player", "town/guest", "town/spare", "town/customer", "town/neighbor"
+	station := c.town.Entities[player].Placement
+	for _, id := range []string{player, guest, spare} {
+		who := c.town.Entities[id]
+		who.Placement = station
+		who.Seated = id == spare
+		c.town.Entities[id] = who
+	}
+	if r := c.Submit(player, spatialProposal(c, "ask-again", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+		t.Fatal(r)
+	}
+	hide := c.town.Entities[customer].Placement
+	found := false
+	for y := 0; y < roomHeight && !found; y++ {
+		for x := 0; x < roomWidth; x++ {
+			heard := hide
+			heard.Cell.X, heard.Cell.Y = x, y
+			if heard == hide || !c.town.isFloorCell(heard.Cell) {
+				continue
+			}
+			who := c.town.Entities[baker]
+			who.Placement, who.Seated = heard, false
+			c.town.Entities[baker] = who
+			view, err := c.town.Observe(c.scope, baker)
+			if err == nil && view.hasTarget(customer) && view.hasTarget(neighbor) && view.hasTarget(player) && view.hasTarget(guest) &&
+				c.town.soundReaches(hide.Cell, heard.Cell, conversationReach) {
+				found = true
+				break
+			}
+		}
+	}
+	if !found || c.town.Entities[baker].Occupied {
+		t.Fatal(found, c.town.Entities[baker].Occupied)
+	}
+	var open NotebookEntry
+	for _, note := range c.town.Notebooks[guest] {
+		if note.Overheard && note.Open && note.Target == spare {
+			open = note
+		}
+	}
+	choices, err := c.DialogueChoices(guest, player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var answer SpeechLine
+	for _, choice := range choices {
+		if choice.Words == "The spare is taking a breather." && choice.Line.Source == open.SourceSequence {
+			answer = choice.Line
+		}
+	}
+	if answer.Source == 0 {
+		t.Fatal(choices)
+	}
+	if r := c.Submit(guest, spatialProposal(c, "next", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	pages, err := c.Journal(baker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := journalSpeech(pages)
+	if !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the customer speak from the other table.") {
+		t.Fatal(text)
+	}
+	return c
+}
+
+// practiceWeightLiftedAfterTheMiss is weightLiftedAfterTheMiss on the practice town, for the tests that wait on the
+// talk-menu fix (docs/plans/full-town-cleanup.md).
+func practiceWeightLiftedAfterTheMiss(t *testing.T) *Coordinator {
+	t.Helper()
+	c := residentBetween(t, false, false, true)
+	const baker, porter, player, guest, spare, customer = "town/baker", "town/porter", "town/player", "town/guest", "town/spare", "town/customer"
+	heard := c.town.Entities[porter].Placement
+	station := c.town.Entities[player].Placement
+	for _, id := range []string{player, guest, spare} {
+		who := c.town.Entities[id]
+		who.Placement = station
+		who.Seated = id == spare
+		c.town.Entities[id] = who
+	}
+	if r := c.Submit(player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion})); r.Status != "accepted" || strings.Contains(r.Message, "replies") {
+		t.Fatal(r)
+	}
+	bakerAt := c.town.Entities[baker]
+	bakerAt.Placement = heard
+	c.town.Entities[baker] = bakerAt
+	for _, id := range []string{player, guest} {
+		who := c.town.Entities[id]
+		who.Placement = station
+		who.Seated = false
+		c.town.Entities[id] = who
+	}
+	var open NotebookEntry
+	for _, note := range c.town.Notebooks[guest] {
+		if note.Overheard && note.Open && note.Target == spare {
+			open = note
+		}
+	}
+	choices, err := c.DialogueChoices(guest, player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var answer SpeechLine
+	for _, choice := range choices {
+		if choice.Words == "The spare is taking a breather." {
+			answer = choice.Line
+		}
+	}
+	if answer.Source == 0 || answer.Source != open.SourceSequence {
+		t.Fatal(choices)
+	}
+	if r := c.Submit(guest, spatialProposal(c, "later", ActionSpeak, ActionArgs{Target: player, Speech: answer})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	missed, err := c.Journal(baker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(journalSpeech(missed), "I missed what they said.") || strings.Contains(journalSpeech(missed), "other table") {
+		t.Fatal(journalSpeech(missed))
+	}
+	for _, id := range []string{baker, player} {
+		who := c.town.Entities[id]
+		who.Placement = station
+		who.Seated = false
+		c.town.Entities[id] = who
+	}
+	if r := c.Submit(player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+		t.Fatal(r, c.town.Entities[baker].Occupied)
+	}
+	who := c.town.Entities[baker]
+	who.Placement = c.town.Entities[customer].Placement
+	c.town.Entities[baker] = who
+	if r := c.Submit(customer, spatialProposal(c, "again", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
+		!strings.Contains(r.Message, "I missed what you said.") || strings.Contains(r.Message, "other table") {
+		t.Fatal(r)
+	}
+	return c
 }
