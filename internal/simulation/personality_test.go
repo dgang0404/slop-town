@@ -5,94 +5,130 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"strings"
 	"testing"
 )
 
-// Both workers reach the same open doorway, equally tired, with both
-// break sites available. No choice stream should be used on the approach.
-func workersAtBreak(t *testing.T) *Coordinator {
+// workersAtBreak is a full town whose two workers are worn out on the
+// workplace's prep side during their shift: one beside the door, one two
+// squares further along it. Each can either rest where they stand or step
+// toward the resting place behind the prep area (door.X+2), and neither has
+// used their rest-place stream yet. Nobody in a full town tires on their own
+// yet (full-town-cleanup.md), so the tiredness is put on them.
+func workersAtBreak(t *testing.T) (*Coordinator, []string) {
 	t.Helper()
-	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for tick := 1; tick <= 9; tick++ {
-		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})); r.Status != "accepted" {
-			t.Fatal(r)
+	door := c.town.Entities[c.town.streetDoorID()].Placement
+	workers := []string{workerID(t, c.town, 0), workerID(t, c.town, 1)}
+	for i, id := range workers {
+		at := door
+		at.Cell.X++
+		at.Cell.Y += 2 * i
+		putAt(c, id, at, false)
+		worker := c.town.Entities[id]
+		worker.Fatigue = fatigueLimit
+		c.town.Entities[id] = worker
+		local := id[strings.LastIndex(id, "/")+1:]
+		if _, station := c.town.shiftStation(id, c.clock.Tick()+1); station == "" || c.clock.draws["rest-place/"+local] != 0 {
+			t.Fatalf("%s is off shift or has already chosen: %q", id, station)
 		}
 	}
-	door := c.town.Entities["town/door"]
-	for _, role := range []string{"baker", "porter"} {
-		worker := c.town.Entities["town/"+role]
-		if !door.Open || worker.Placement != door.Placement || worker.Fatigue != fatigueLimit || worker.Seated || worker.SeekingRestSpot || c.clock.draws["rest-place/"+role] != 0 {
-			t.Fatalf("unexpected %s before break: %+v", role, worker)
-		}
-	}
-	return c
+	return c, workers
 }
 
+func restStream(id string) string { return "rest-place/" + id[strings.LastIndex(id, "/")+1:] }
+
+// The same draw and a different nature give a different choice: each
+// worker's leaning is set just above their draw (they rest where they are)
+// and then at it (they walk to the back and rest there).
 func TestPersonalityChangesTheChoice(t *testing.T) {
 	t.Parallel()
-	for _, swap := range []bool{false, true} {
-		c := workersAtBreak(t)
-		baker, porter := c.town.Entities["town/baker"], c.town.Entities["town/porter"]
-		if baker.RestInPlacePercent != 40 || porter.RestInPlacePercent != 87 {
-			t.Fatalf("seed 42 profiles: %+v, %+v", baker, porter)
+	c, workers := workersAtBreak(t)
+	values := make(map[string]uint64)
+	first := len(c.events)
+	if r := c.Submit("town/player", spatialProposal(c, "break", ActionWait, ActionArgs{})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	for _, e := range c.events[first:] {
+		if e.Kind == "rest_place_chosen" {
+			values[e.ActorID] = e.Payload.Value
 		}
-		if swap {
-			baker.RestInPlacePercent, porter.RestInPlacePercent = porter.RestInPlacePercent, baker.RestInPlacePercent
-			c.town.Entities["town/baker"], c.town.Entities["town/porter"] = baker, porter
+	}
+	for _, id := range workers {
+		if v, ok := values[id]; !ok || v < 1 || v > 98 {
+			t.Fatalf("%s: draw %d (%v) leaves no room for both leanings", id, v, ok)
+		}
+	}
+	t.Logf("seed 42 draws: %v", values)
+	for _, sit := range []bool{true, false} {
+		c, workers := workersAtBreak(t)
+		door := c.town.Entities[c.town.streetDoorID()].Placement.Cell
+		starts := make(map[string]CellPosition)
+		for _, id := range workers {
+			worker := c.town.Entities[id]
+			worker.RestInPlacePercent = int(values[id])
+			if sit {
+				worker.RestInPlacePercent++
+			}
+			c.town.Entities[id] = worker
+			starts[id] = worker.Placement.Cell
 		}
 		first := len(c.events)
 		wait := spatialProposal(c, "break", ActionWait, ActionArgs{})
 		r := c.Submit("town/player", wait)
-		if r.Status != "accepted" || len(c.events) != first+6 {
-			t.Fatal(r, c.events[first:])
+		if r.Status != "accepted" {
+			t.Fatal(r)
 		}
-		for i, role := range []string{"baker", "porter"} {
-			choice, action := c.events[first+2+2*i], c.events[first+3+2*i]
-			id, stream := "town/"+role, "rest-place/"+role
+		for _, id := range workers {
+			var choice, action Event
+			for i, e := range c.events[first:] {
+				if e.ActorID == id && e.Kind == "rest_place_chosen" {
+					choice, action = e, c.events[first+i+1]
+				}
+			}
 			worker := c.town.Entities[id]
-			sit := (role == "porter") != swap
 			at := worker.Placement.Cell
-			if choice.ActorID != id || choice.Kind != "rest_place_chosen" || choice.Engine != "personality" || choice.Tick != 10 ||
-				choice.ParentID != c.events[first+1].ID || choice.Payload.Stream != stream || choice.Payload.Value != []uint64{58, 48}[i] ||
-				action.ParentID != choice.ID || action.ActorID != id || c.clock.draws[stream] != 1 {
-				t.Fatalf("wrong decision or effect: %+v, %+v", choice, action)
+			if choice.Engine != "personality" || choice.Payload.Stream != restStream(id) || choice.Payload.Value != values[id] ||
+				choice.ParentID != c.events[first+1].ID || action.ParentID != choice.ID || action.ActorID != id || c.clock.draws[restStream(id)] != 1 {
+				t.Fatalf("wrong decision or effect for %s: %+v, %+v", id, choice, action)
 			}
 			if sit {
-				if !worker.Seated || worker.SeekingRestSpot || worker.Fatigue != 0 || at.X != 2 || action.Kind != "actor_rested" || choice.Payload.Destination != at {
+				if !worker.Seated || worker.SeekingRestSpot || worker.Fatigue != 0 || at != starts[id] || action.Kind != "actor_rested" || choice.Payload.Destination != at {
 					t.Fatalf("%s should sit in place: %+v, %+v", id, worker, choice)
 				}
-			} else if worker.Seated || !worker.SeekingRestSpot || at.X != 3 || action.Kind != "actor_moved" || choice.Payload.Destination.X != 4 {
+			} else if worker.Seated || !worker.SeekingRestSpot || at == starts[id] || action.Kind != "actor_moved" || choice.Payload.Destination.X != door.X+2 {
 				t.Fatalf("%s should walk to the back: %+v, %+v", id, worker, choice)
 			}
 		}
 		if got := submitUnchanged(t, c, "town/player", wait); !reflect.DeepEqual(got, r) {
 			t.Fatal("retry changed the outcome")
 		}
-		for tick := 11; tick <= 12; tick++ {
-			if got := c.Submit("town/player", spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})); got.Status != "accepted" {
+		if sit {
+			continue
+		}
+		for tick := 1; tick <= 6; tick++ {
+			if got := c.Submit("town/player", spatialProposal(c, fmt.Sprint("after", tick), ActionWait, ActionArgs{})); got.Status != "accepted" {
 				t.Fatal(got)
 			}
 		}
-		traveller := "baker"
-		if swap {
-			traveller = "porter"
-		}
-		worker := c.town.Entities["town/"+traveller]
-		if !worker.Seated || worker.SeekingRestSpot || worker.Placement.Cell.X != 4 || c.clock.draws["rest-place/"+traveller] != 1 {
-			t.Fatalf("did not finish the chosen break: %+v", worker)
+		for _, id := range workers {
+			worker := c.town.Entities[id]
+			if !worker.Seated || worker.SeekingRestSpot || worker.Placement.Cell.X != door.X+2 || c.clock.draws[restStream(id)] != 1 {
+				t.Fatalf("%s did not finish the chosen break: %+v", id, worker)
+			}
 		}
 	}
 }
 
 func TestPersonalityDrawFailureIsAtomic(t *testing.T) {
 	t.Parallel()
-	c := workersAtBreak(t)
-	c.clock.draws["rest-place/porter"] = math.MaxUint64
+	c, workers := workersAtBreak(t)
+	c.clock.draws[restStream(workers[1])] = math.MaxUint64
 	r := submitUnchanged(t, c, "town/player", spatialProposal(c, "break", ActionWait, ActionArgs{}))
-	if r.Code != "resolution_failed" || c.clock.draws["rest-place/baker"] != 0 {
+	if r.Code != "resolution_failed" || c.clock.draws[restStream(workers[0])] != 0 {
 		t.Fatal(r)
 	}
 }
@@ -100,18 +136,18 @@ func TestPersonalityDrawFailureIsAtomic(t *testing.T) {
 func TestRestPreferenceNeedsTwoAvailablePlaces(t *testing.T) {
 	t.Parallel()
 	for _, atBack := range []bool{false, true} {
-		c := workersAtBreak(t)
-		b := c.town
-		actor := b.Entities["town/baker"]
+		c, workers := workersAtBreak(t)
+		b, id := c.town, workers[0]
+		actor := b.Entities[id]
 		at := actor.Placement.Cell
 		if atBack {
-			actor.Placement.Cell.X = 4
-			b.Entities["town/baker"] = actor
+			actor.Placement.Cell.X++
+			b.Entities[id] = actor
 		} else {
 			b.Cells[at.Y][at.X+1].Wall = true
 		}
-		effect, choice, err := b.residentTurn(c.scope, "baker", c.clock)
-		if err != nil || effect.kind != "actor_rested" || choice != nil || c.clock.draws["rest-place/baker"] != 0 {
+		effect, choice, err := b.residentTurn(c.scope, id[strings.LastIndex(id, "/")+1:], c.clock)
+		if err != nil || effect.kind != "actor_rested" || choice != nil || c.clock.draws[restStream(id)] != 0 {
 			t.Fatalf("expected rest without a draw, got %+v, %+v, %v", effect, choice, err)
 		}
 	}
@@ -119,11 +155,16 @@ func TestRestPreferenceNeedsTwoAvailablePlaces(t *testing.T) {
 
 func TestRestoreInvalidRestPreference(t *testing.T) {
 	t.Parallel()
-	c := workersAtBreak(t)
+	c, workers := workersAtBreak(t)
+	if data, err := c.town.Snapshot(); err != nil {
+		t.Fatal(err)
+	} else if _, err := RestoreTown(data, c.scope.WorldID, c.clock); err != nil {
+		t.Fatal("refused the tired workers themselves:", err)
+	}
 	for _, n := range []int{0, 100} {
-		worker := c.town.Entities["town/porter"]
+		worker := c.town.Entities[workers[1]]
 		worker.RestInPlacePercent = n
-		c.town.Entities["town/porter"] = worker
+		c.town.Entities[workers[1]] = worker
 		data, err := c.town.Snapshot()
 		if err != nil {
 			t.Fatal(err)
