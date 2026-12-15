@@ -355,3 +355,9 @@ On 14 December 2026, TestHopscotch, vet and both smoke runs passed. On large see
 Children compete over three turns each. A turn lasts thirty seconds or until the rope catches. Turning faster gives more chances to jump and makes a catch more likely. Only the best count matters.
 
 On 14 December 2026, TestSkipping passed for both speeds, saving between turns, rejecting a bad score and practising together. Using Down and Enter in large town 42, I watched all six turns. Oluwaseun Abebe beat Maya Featherstone 59 to 43.
+
+## Step 19 — marbles
+
+Children flick a shooter at a ring of thirteen marbles. A harder shot is likelier to knock one out, but the shooter must stay inside for another shot. First to seven wins. Nobody keeps the other child’s marbles.
+
+On 14 December 2026, TestMarbles passed for extra shots, scores, restoring play and the winning shot. I watched 37 turns through the arrow menu in large town 42. Mateo Farah took the seventh marble to beat Anya Rossi.

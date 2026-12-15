@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag"}
+var sportNames = []string{"marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -110,6 +110,8 @@ func (g Contest) validPosition() bool {
 		return g.validHops()
 	case "skipping":
 		return g.validSkipping()
+	case "marbles":
+		return g.validMarbles()
 	case "tag":
 		return g.Score[0] >= 0 && g.Score[0] <= 1 && g.Score[1] >= 5 && g.Score[1] <= 9 && g.Round < g.Score[1] && g.Turn == 0
 	case "skittles":
@@ -208,6 +210,8 @@ func (g Contest) choices() []string {
 		return []string{"toss underarm", "toss with a bounce", "leave game"}
 	case "skipping":
 		return []string{"keep a steady rhythm", "turn the rope fast", "leave game"}
+	case "marbles":
+		return []string{"flick gently", "shoot hard", "leave game"}
 	case "tag":
 		if g.Score[0] == 0 {
 			return []string{"chase straight", "cut across", "leave game"}
@@ -236,6 +240,8 @@ func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 		line += " " + b.phrase("sport-hopscotch", "Take turns tossing a marker and hopping out and back. Skip the marked square and pick up the marker on the way back.")
 	case "skipping":
 		line += " " + b.phrase("sport-skipping", "Three goes each with the rope. Count the jumps until the rope catches or thirty seconds are up. Best count wins.")
+	case "marbles":
+		line += " " + b.phrase("sport-marbles", "Thirteen marbles in a ring. Knock seven out to win. Shoot again if you score and your shooter stays in.")
 	case "tag":
 		g.Score = [2]int{int(seededSample(b.Seed, "tag/it/"+id, uint64(t)) % 2), 5 + int(seededSample(b.Seed, "tag/time/"+id, uint64(t))%5)}
 		line += " " + b.phrase("sport-tag", "One chases and one dodges. A tag swaps the roles. Whoever is it at the whistle loses.")
@@ -289,7 +295,8 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 			line = g.browse(move)
 		} else {
 			line = b.playContest(&g, move)
-			if !g.Done && g.Turn == 1 {
+			// A scoring shot in marbles can earn another shot.
+			for !g.Done && g.Turn == 1 {
 				line += "\n" + b.playContest(&g, "")
 			}
 		}
@@ -318,6 +325,8 @@ func (b *Town) playContest(g *Contest, move string) string {
 		line = b.hopTurn(g, id, who, move, skill, salt)
 	case "skipping":
 		line = b.skipTurn(g, id, who, move, skill, salt)
+	case "marbles":
+		return b.marbleShot(g, id, who, move, skill, salt)
 	case "tag":
 		return b.tagTurn(g, move, salt)
 	case "chess", "draughts":

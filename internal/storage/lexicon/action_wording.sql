@@ -1839,3 +1839,6 @@ INSERT INTO command_hint(prefix,hint) VALUES ('hopscotch','play hopscotch on the
 INSERT INTO pattern VALUES ('sport-skipping','Three goes each with the rope. Count the jumps until the rope catches or thirty seconds are up. Best count wins.');
 INSERT INTO pattern VALUES ('skipping-command-note','Take turns skipping with the other children in the street.');
 INSERT INTO command_hint(prefix,hint) VALUES ('skipping','Take turns skipping with the other children in the street.');
+INSERT INTO pattern VALUES ('sport-marbles','Thirteen marbles in a ring. Knock seven out to win. Shoot again if you score and your shooter stays in.');
+INSERT INTO pattern VALUES ('marbles-command-note','Play a game of marbles in the street.');
+INSERT INTO command_hint(prefix,hint) VALUES ('marbles','Play a game of marbles in the street.');
