@@ -179,7 +179,7 @@ Owner's answers, 15 December 2026. Not built.
   - the council finds the household somewhere to stay and helps them rebuild.
 - **What's lost:** rooms and belongings burn by their material ([materials](materials.md)). A keepsake can be lost for good, and people grieve it. Rebuilding is work for neighbours and the building pack. Without that pack, the council repairs the home over seeded days.
 - **Uses:** materials and condition, the law, care, grief, memories, talk and news.
-- **With other packs:** building (the rebuild), harsh weather (dry spells and lightning), hedge magic (misfires, and charms that help), political (how the rulers respond), explosives (to be asked).
+- **With other packs:** building (the rebuild), harsh weather (dry spells and lightning), hedge magic (misfires, and charms that help), political (how the rulers respond).
 - **Waits for:** materials (A8), the fire station (A6), care.
 
 ### A building and construction pack
@@ -203,13 +203,13 @@ Owner's answers, 15 December 2026. Not built.
 
 ### A brawler's pack (18+)
 
-Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)). It goes well with the explosives pack. Not built.
+Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)). It goes well with the expletives pack. Not built.
 - **Already agreed** ([law and combat](law-and-combat.md)): the player starts strong at fighting, the law is weaker, fights against the law can be won, and getting away is possible.
 - **A rowdier town:** it raises the bad-day dial (the base game's 2% average), so fights happen more often among townsfolk too.
 - **Fight clubs and boxing:** a boxing ring or back-room bouts, with bets, reputations and rivalries.
 - **Gangs and grudges:** groups who stick together, feuds that last, and payback.
 - **Uses:** combat and the law, trust and grudges, money and bets, memories and talk.
-- **With other packs:** explosives, political (an uprising), hard life.
+- **With other packs:** expletives, political (an uprising), hard life.
 - **Waits for:** fighting as a choice in the moment (roadmap A14).
 
 ### A hard-life pack
@@ -222,9 +222,19 @@ Owner's answer, 15 December 2026: one pack turns on all the harsher rules the ba
 
 New "a pack can change this" rules join it as they're written. Not built.
 
-### Careers, skills and adventures
+### An expletives pack (18+)
 
-Mods are also where the game can grow in new narrative directions: careers, skills, tasks, and quests and adventures. These build on the use-based skills and professions already planned ([learnable skills](phase-5.md#planned-mechanic--professions-and-learnable-skills)), and on the first [quest](quests.md), whose list of wants has stable IDs a mod can add to.
+Owner's answers, 15 December 2026. Swearing, as its own **adults-only** pack: a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)). It works with or without the grown-up pack, and goes well with the brawler's pack. Not built.
+- **By nature, seeded:** each person has a seeded habit, from never to all the time. Some swear inventively, others only ever use the one word.
+- **By mood and moment:** more when irritated, hurt, drunk, in a fight, or after stubbing a toe; less around children or the boss.
+- **Others react:** some townsfolk disapprove and think less of a swearer, some find it funny, some join in. It moves feelings and trust like any other talk.
+- **The player's options follow their character.** Playing by hand, the talk menu offers rough wording as often as the character's nature and mood would reach for it. A mild character gets few swearing options or none, and a foul-mouthed one gets plenty. Playing by roll, the character swears by their own nature. The same holds for townsfolk.
+- **The words:** seeded lists by era and setting in the pack's own word tables, from Victorian oaths to present-day swearing and made-up slang for future towns. None of them are in the base game.
+- **Uses:** the talk menu and its lines, feelings and trust, nature, mood and drink, the word catalog.
+
+### Careers, skills and adventures (dropped)
+
+Dropped by the owner, 15 December 2026: jobs, skills, mentors and quests are now in the base game ([how a shift plays](workplaces-and-economy.md), [mentors](mentors.md), [quests](quests.md)), so this pack's idea is covered there.
 
 ## Order
 
@@ -298,7 +308,7 @@ With many packs, some stack better than others. Named bundles say which go toget
   - **In any other town** the coop lays hamburger eggs and the rest, as now.
   - **Slaughter and a butcher's supply chain are a mod,** for players who want that chain in their town. The base game has none.
   
-  The butcher's and fishmonger's stay in the base game, selling egg meat. The non-vegan foodie pack changes them to the slaughter chain (owner, 14 December 2026).
+  The butcher's and fishmonger's stay in the base game, selling egg meat. The non-vegan foodie pack changes them to the slaughter chain (owner, 14 December 2026). It stays part of that pack, not a pack of its own: farm animals are raised, and a slaughterhouse and butcher's chain replace the food eggs, told plainly, not gorily (owner, 15 December 2026).
 
 How that works without mods knowing about each other:
 - **Mods talk through the base game's shared systems, never to each other directly.** The shared systems are:
