@@ -249,10 +249,7 @@ func (b *Town) TownSize() (string, int) { return b.Town, b.Population }
 
 func (b *Town) validTown() error {
 	if b.Town == "" {
-		if b.Population != 0 || len(b.Homes) != 0 {
-			return fmt.Errorf("townsfolk without a town")
-		}
-		return nil
+		return fmt.Errorf("a town needs its size") // A new game is a full town (docs/plans/full-town-cleanup.md).
 	}
 	least, most := populationRange(b.Town)
 	if least == 0 || b.Population < least || b.Population > most {

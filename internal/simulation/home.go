@@ -110,12 +110,6 @@ type Home struct {
 	Post    CellPosition `json:",omitzero"`  // Where the guest or the clerk spends the day: their seat at the table (cast_homes.go).
 }
 
-// Whose basement it is changes how it is reached and described.
-var basementHosts = map[string]homeStyle{
-	"baker":  {place: InBasement, underWorkplace: true},
-	"porter": {place: InPortersBasement},
-}
-
 // hardLuck is one reason the player is down on their luck and staying in
 // someone's basement. Its ID is what a save records, so a mod's list can
 // stand in for the base game's later (docs/plans/mods.md). “{host}” is the
@@ -396,13 +390,8 @@ func (b *Town) validHome() error {
 		return fmt.Errorf("invalid home")
 	}
 	if homeStyles[h.Kind].hosted {
-		_, known := basementHosts[b.role(h.Host)]
-		if b.hasPracticeRoster() {
-			known = b.isStaffMember(h.Host)
-		}
-
 		hostHome := b.homeOf(h.Host)
-		known = hostHome != nil && hostHome != h && hostHome.Outside == h.Outside && !b.isChild(h.Host) && b.isTownsfolk(h.Host)
+		known := hostHome != nil && hostHome != h && hostHome.Outside == h.Outside && !b.isChild(h.Host) && b.isTownsfolk(h.Host)
 
 		if !known || b.Entities[h.Host].Kind != Actor || !slices.ContainsFunc(b.reasonList(), func(r HardLuck) bool { return r.ID == h.Reason }) {
 			return fmt.Errorf("invalid host for the home")

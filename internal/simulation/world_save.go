@@ -98,23 +98,11 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 		}
 	}
 
-	if !b.usesCatalogJobs() {
-		porter := b.Entities[b.firstWorker("porter")]
-		if porter.Kind != Actor || !b.isFloorCell(porter.Placement.Cell) {
-			return nil, fmt.Errorf("invalid saved porter")
-		}
-	}
 	if err := b.validateCorrespondence(clock.Tick()); err != nil {
 		return nil, err
 	}
 	if err := b.validateNotebooks(clock.Tick()); err != nil {
 		return nil, err
-	}
-	if !b.usesCatalogJobs() {
-		baker := b.Entities[b.firstWorker("baker")]
-		if baker.Kind != Actor || !b.isFloorCell(baker.Placement.Cell) {
-			return nil, fmt.Errorf("invalid saved baker")
-		}
 	}
 	required := map[string]EntityKind{"player": Actor, "door": Door}
 	if b.SupplyHolder == "" {

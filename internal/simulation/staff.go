@@ -152,10 +152,8 @@ func (b *Town) addHands() {
 // the afternoon's half of their role's hours.
 func (b *Town) handShift(h *Hand) (start, end int64) {
 	start, end = openingMinute, closingMinute
-	if b.usesCatalogJobs() {
-		if job, ok := b.WorkJobs[h.Role]; ok {
-			start, end = job.Start, job.End
-		}
+	if job, ok := b.WorkJobs[h.Role]; ok {
+		start, end = job.Start, job.End
 	}
 	middle := (start + end) / 2
 	if seededSample(b.Seed, "work/shift/"+h.ID, 0)%2 == 0 {

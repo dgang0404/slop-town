@@ -68,15 +68,6 @@ func (b *Town) shiftStation(id string, tick int64) (at CellPosition, station str
 	door := b.Entities[b.streetDoorID()].Placement.Cell
 	goal := workStation(door, tick, b.routineLeg())
 	prep := goal.X > door.X
-	if !b.usesCatalogJobs() {
-		if !b.workplaceOpen(tick) {
-			return
-		}
-		if prep {
-			return goal, "prep"
-		}
-		return goal, "shopfront"
-	}
 	job := b.WorkJobs[b.role(id)]
 	if (b.MinuteClock || b.Town != "") && !shiftIncludes(job, b.ClockMinute(tick)) {
 		return
@@ -100,28 +91,11 @@ func (b *Town) shiftStation(id string, tick int64) (at CellPosition, station str
 }
 
 func (b *Town) assignedDuty(id, role string, tick int64) catalog.Duty {
-	station := b.onDutyAt(id, tick)
-	if b.usesCatalogJobs() {
-		switch station {
-		case "prep":
-			return b.WorkJobs[role].Prep
-		case "shopfront":
-			return b.WorkJobs[role].Front
-		}
-	} else {
-		switch station {
-		case "prep":
-			d := catalog.Duty{Practice: jobStats[role].prep}
-			switch role {
-			case "baker":
-				d.Action = "bake"
-			case "porter":
-				d.Action = "restock"
-			}
-			return d
-		case "shopfront":
-			return catalog.Duty{Practice: jobStats[role].shopfront}
-		}
+	switch b.onDutyAt(id, tick) {
+	case "prep":
+		return b.WorkJobs[role].Prep
+	case "shopfront":
+		return b.WorkJobs[role].Front
 	}
 	return catalog.Duty{}
 }
@@ -163,7 +137,7 @@ func validateStats(stats []string) error {
 func (b *Town) experiencedAt(id, stat string) bool {
 	role := b.role(id)
 	if b.WorkJobs != nil {
-		return (!b.hasPracticeRoster() || b.isStaffMember(id)) && slices.Contains(b.WorkJobs[role].Experience, stat)
+		return slices.Contains(b.WorkJobs[role].Experience, stat)
 	}
 	switch stat {
 	case "strength":

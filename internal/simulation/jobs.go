@@ -24,12 +24,6 @@ const (
 	maxStat     = 10            // Every stat's top level.
 )
 
-// jobStats are the stats each worker's stations train.
-var jobStats = map[string]struct{ prep, shopfront []string }{
-	"baker":  {prep: []string{"strength", "coordination"}, shopfront: []string{"charm"}},
-	"porter": {prep: []string{"strength"}, shopfront: []string{"perception"}},
-}
-
 // statPractice gives a stat's level, its count of sessions, and when the last
 // session was.
 func (e *SpatialEntity) statPractice(stat string) (level, sessions *int, last *int64) {

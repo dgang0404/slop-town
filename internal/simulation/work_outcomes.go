@@ -122,14 +122,8 @@ func (b *Town) breadReply(baker string) string {
 }
 
 func (b *Town) isBaker(id string) bool {
-	if b.usesCatalogJobs() {
-		if b.hasPracticeRoster() && !b.isStaffMember(id) {
-			return false
-		}
-		j := b.WorkJobs[b.role(id)]
-		return j.Prep.Action == "bake" || j.Front.Action == "bake"
-	}
-	return b.role(id) == "baker"
+	j := b.WorkJobs[b.role(id)]
+	return j.Prep.Action == "bake" || j.Front.Action == "bake"
 }
 
 func (b *Town) validWorkOutcomes(id string, e SpatialEntity) error {

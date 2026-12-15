@@ -115,10 +115,8 @@ func (b *Town) workShift(id string) (start, end, walk int64, ok bool) {
 		return 0, 0, 0, false
 	}
 	start, end = openingMinute, closingMinute
-	if b.usesCatalogJobs() {
-		job := b.WorkJobs[b.role(id)]
-		start, end = job.Start, job.End
-	}
+	job := b.WorkJobs[b.role(id)]
+	start, end = job.Start, job.End
 	door := b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell
 	walk = int64(manhattanDistance(home.Outside, door) + 2)
 	return start, end, walk, true

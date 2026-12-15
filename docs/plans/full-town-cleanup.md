@@ -459,6 +459,13 @@ In parts, each one commit, smallest first:
 
 **The printouts:** parts 2 to 5 change how every town is made, so all the printouts stop matching. They're played again once, at the end of part 5, with their marked copies (owner, 15 December 2026). In between, the replays are expected to differ, and each part's commit says so. The tests use the town's people, by role, through helpers (`workerID`, `castID`), so they move with each part.
 
+### Step 3, part 1: the practice-only staff code (15 December 2026)
+
+- `fixtureStaff`, `hasPracticeRoster` and `usesCatalogJobs` are gone. Every town's staff come from its saved roster and its job tables, so the branches for the old two-worker bakery fold away: shift times, duties, the stats work trains, who takes the flour, basement hosts, and the restore checks for the saved baker and porter.
+- So are `jobStats` and `basementHosts`, which only those branches read.
+- A saved town without a size is refused ("a town needs its size"), as `Generate` already refuses to make one.
+- **Checked:** all 261 towns are the same, and build, vet and the short tests pass. Nothing was left unused.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

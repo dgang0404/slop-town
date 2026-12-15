@@ -26,9 +26,6 @@ func (b *Town) residentIDs() []string {
 }
 
 func (b *Town) supplyContact(id string) bool {
-	if b.hasPracticeRoster() {
-		return b.isStaffMember(id) && b.startsWithBaking(b.role(id))
-	}
 
 	return b.isStaffMember(id) && b.isBaker(id)
 }

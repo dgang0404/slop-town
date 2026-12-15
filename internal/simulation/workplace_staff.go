@@ -9,13 +9,8 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
-var fixtureStaff = []catalog.StaffPost{{Role: "baker", Station: "inside"}, {Role: "porter", Station: "street"}}
-
 func (b *Town) staffPosts() []catalog.StaffPost {
-	if b.Staff != nil {
-		return b.Staff
-	}
-	return fixtureStaff
+	return b.Staff
 }
 
 func (b *Town) staffRole(localID string) bool {
@@ -32,30 +27,15 @@ func (b *Town) staffSlot(localID string) int {
 	return 0
 }
 
-// Practice modes keep their own content versions. The saved roster distinguishes
-// new practice games from existing saves that use the original two workers.
-func (b *Town) hasPracticeRoster() bool { return b.Town == "" && b.Staff != nil }
-
-func (b *Town) usesCatalogJobs() bool {
-	return true
-}
-
 func (b *Town) validateStaff() error {
-	practice := b.hasPracticeRoster()
-	if practice && (b.SupplyHolder == "") {
-		return fmt.Errorf("unexpected practice roster")
-	}
-
 	if len(b.Staff) == 0 {
 		return fmt.Errorf("missing workplace staff")
 	}
-	if b.usesCatalogJobs() {
-		if err := validateShopDuty(b.BusinessDuty); err != nil {
-			return err
-		}
-		if err := validateJobDefinitions(b.Staff, b.WorkJobs); err != nil {
-			return err
-		}
+	if err := validateShopDuty(b.BusinessDuty); err != nil {
+		return err
+	}
+	if err := validateJobDefinitions(b.Staff, b.WorkJobs); err != nil {
+		return err
 	}
 	seen := make(map[string]bool)
 	prefix := url.PathEscape(b.WorldID) + "/"

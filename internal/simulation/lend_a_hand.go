@@ -84,7 +84,7 @@ func (b *Town) canOfferHand(speaker, listener string) bool {
 func (b *Town) onShift(id string) bool {
 	e := b.Entities[id]
 	j, ok := b.WorkJobs[b.role(id)]
-	return ok && e.Kind == Actor && e.aware() && b.usesCatalogJobs() && shiftIncludes(j, b.ClockMinute(b.now))
+	return ok && e.Kind == Actor && e.aware() && shiftIncludes(j, b.ClockMinute(b.now))
 }
 
 // workReply is how a worker answers, and whether they gave the speaker work.

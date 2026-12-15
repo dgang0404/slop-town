@@ -28,15 +28,12 @@ func (b *Town) workplaceOpen(tick int64) bool {
 		return true
 	}
 	minute := b.ClockMinute(tick)
-	if b.usesCatalogJobs() {
-		for _, post := range b.Staff {
-			if shiftIncludes(b.WorkJobs[post.Role], minute) {
-				return true
-			}
+	for _, post := range b.Staff {
+		if shiftIncludes(b.WorkJobs[post.Role], minute) {
+			return true
 		}
-		return false
 	}
-	return minute >= openingMinute && minute < closingMinute
+	return false
 }
 
 // The dough needs an hour to rise before another knead teaches the hands
