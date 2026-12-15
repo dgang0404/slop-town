@@ -441,6 +441,24 @@ The developer option `-marked FILE` (with `-play`) writes a marked copy of the s
   Part 1 matches a used line to the text by its wording. A line the code changes after the catalog gives it (joined into a list, say) isn't found, and shows as `⟨go⟩`.
 - **The copies themselves** are made when the printouts are next recorded (step 3), as `NAME.words.md` beside each.
 
+### Step 3, the plan (15 December 2026)
+
+Step 3 is workplaces step 3: the cast and the furniture become ordinary. The code still has these fixed things:
+- **Two seats:** `town/guest` and `town/clerk`, always at the street corner's table (`second_table.go`, plus `death.go`, `readiness.go` and `tableTalk`).
+- **The starting workplace's staff:** posts named by role (`baker`, `porter`, or the confectionery's pair). Their rules are written for those roles: `job_duty.go`, the stats work trains (`jobs.go`), whose basement it is (`home.go`), and the day's batch (`work_outcomes.go`).
+- **The starting workplace itself:** always in the same corner of the map, with its prep bench, the crate and spoon, two phones, and the mint planter at the door.
+- **Leftovers from the practice games:** `fixtureStaff`, `hasPracticeRoster`, `usesCatalogJobs`, and the practice branch of `validateStaff`.
+
+In parts, each one commit, smallest first:
+1. **Leftovers.** Remove the practice-only staff code. Towns stay the same.
+2. **The table pair become townsfolk.** Two seeded townsfolk, with names, homes and natures, meet at a table: the café, the pub, or the street corner, by their routines. Table talk, overhearing and readiness work for any people seated at a table.
+3. **The workplace's staff become townsfolk with jobs**, hired by `place_role` like every other business. Rules written for one role (the baker's batch, the porter's flour run, the stats each job trains, the worker's basement) become data on the role, so a confectioner or a smith gets the same.
+4. **The player's workplace is any place in town.** A seeded pick among its places, with the player's role from that place's roles. The bakery is one kind among the rest, and the town's first street no longer starts at a bakery door.
+5. **Fixtures by kind.** The bench, the crate and its tool, and the phones come from each place kind's data. The planter and the street phone are street furniture, placed by the seed.
+6. **Kneading becomes a making task** in the job tables ([how a shift plays](workplaces-and-economy.md)), done by roll or by choices.
+
+**The printouts:** parts 2 to 5 change how every town is made, so all the printouts stop matching. They're played again once, at the end of part 5, with their marked copies (owner, 15 December 2026). In between, the replays are expected to differ, and each part's commit says so. The tests use the town's people, by role, through helpers (`workerID`, `castID`), so they move with each part.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.
