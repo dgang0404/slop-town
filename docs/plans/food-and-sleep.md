@@ -542,3 +542,20 @@ Players and townsfolk need to go, the same as eating and sleeping, in the base g
 - **The player feels it** ("You need the toilet."); nobody else can see it, though a friend might notice someone fidgeting.
 - **Townsfolk** go by the same rules, fitting it into their day; a long queue or a locked door is an ordinary small trouble.
 - **Commands.** "go to the toilet" where there is one, reachable from the menu with Up, Down and Enter.
+
+## Going days without food (owner, 15 December 2026)
+
+"We need to make people eat even in the base game, just one time a day. No one starves, but if you go three days without eating, maybe you keep getting prompted in different ways from a seed that you're hungry, every action you do, and you can't talk to anyone unless it's asking for food. This will give some meat to the gameplay … the mods will only help with this rule."
+
+Once a day and the hungry ailment are already in (step 6). This adds what happens when it goes on:
+- **Days count up.** Each day woken without a meal since the last one adds a day. Eating anything resets the count.
+- **From the third day, hunger is in everything.**
+  - Every action brings a line saying you're hungry. Each line is a seeded draw from a list, worded by the person's nature and the setting, never the same line twice running: a stomach that won't be quiet, thoughts drifting to bread, a smell from a window that stops you.
+  - Talk narrows to asking for food. A starving person can't question, gossip or confess: the talk menu offers only asking for something to eat. The rest comes back after a meal.
+  - Hard work still trains nothing, and they tire sooner and are weaker, as with hunger now.
+- **The same for everyone** (owner's answer). Townsfolk can go days hungry too, for example after missed suppers, no money ([money](money.md)) or a broken chain ([supply chains](supply-chains.md)). Their talk narrows the same way, and others notice: by their nature they share food, take them to a free meal, or gossip about it.
+- **Nobody starves: people and a shelter** (owner's answer). Whoever is asked answers by their nature and what they have. They might share what they carry, point to the coop, or send the person to a free meal. Every base town has somewhere free to eat: the shelter or a council kitchen ([council and care](council-and-care.md)), named for the setting. This replaces step 6's "nobody feeds the player": people may now feed anyone who asks.
+- **Being fed is remembered.** Someone fed when they asked is warmer toward the person who fed them. Those who turned them away are remembered too.
+- **Mods build on it, never against it** ([mods work together](mods.md)): a health pack can add illness from going hungry, and a harsher pack could allow starving.
+
+Not yet built. Checks when it is: a player who doesn't eat for three days gets the varied lines and only the ask-for-food talk, and is fed when they ask; a townsperson who goes hungry gets the same; no printout script goes three days without a meal by accident.
