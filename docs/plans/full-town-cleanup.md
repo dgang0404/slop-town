@@ -408,6 +408,39 @@ The 121 tests that build a practice town through a shared helper were switched t
 - **`furnished.sqlite`**, a practice save in the repository root that nothing used and that can no longer load, is removed.
 - **Left for the words sweep (step 6):** the in-game `help` text still mentions "a new practice bakery" in a few places, and some comments name the second table or the 24-turn day.
 
+### Step 1's leftovers: always-false branches (15 December 2026)
+
+The fold turned dead version checks into `X && false` and `X || true`, but left them where `X` called a function. 59 of them are now gone:
+- 45 in `phraseBodyChecked`, which reduces to "the catalog's line, or the fallback". It goes, along with the per-version cache it fed (`phraseUse`). `phraseBody` is now four lines.
+- One each in `fight.go`, `job_duty.go`, `known_places.go`, `lies.go`, `movement.go`, `mystery.go`, `resident.go`, `staff.go`, `table_ask.go` and `world.go`, and three in `notebook.go`.
+
+All 261 towns are the same, and the short simulation tests pass.
+
+### Marked printouts, part 1 (15 December 2026)
+
+The developer option `-marked FILE` (with `-play`) writes a marked copy of the session beside what the player sees. The player's output is unchanged: the base-game printout replays the same with it on, and takes about as long (1 min 52 s against 1 min 48 s).
+- **How:** the simulation tells a hook (`simulation.Trace`, `trace.go`) of every catalog line it uses: its ID, the line with its slots, and whether the code's fallback stood in. The terminal (`marked.go`) tees the output. At each prompt, it finds where each used line shows in what was just printed and marks it.
+- **What a marked copy shows:**
+  - `⟨line-id⟩` before each sentence from the catalog;
+  - `⟨fallback line-id⟩` where the catalog had no line;
+  - `{value}` round each filled slot;
+  - `⟨go⟩` before a line of prose that came from no catalog line;
+  - `⟦turn 1 · request …/1 · 7:01 early morning · 223 ms⟧` after each command that took a turn. The request ID is the one the save files the turn under.
+  - A list of the turns over a quarter of a second, at the end.
+- **The base game, seed 42:** 208 catalog tags, 11 fallbacks, 451 `⟨go⟩` lines and 49 turns, two of them slow (265 and 301 ms). Many `⟨go⟩` lines are the terminal's own words (the action lists, the map key, the preview), which come from its JSON files and not the catalog. Part 2 tags those separately.
+- **`TestMarkedCopy`** plays a village with and without marking. It checks that the output is the same both times, that taking the marks out gives back exactly what the player saw, and that it's really marked: 38 catalog tags, 25 `⟨go⟩` lines and 3 turns.
+- **Not yet (part 2):**
+  - the terminal's own word lookups;
+  - the list a seeded word came from (`{Honeysuckle Row ← street-name}`);
+  - which pack a line came from;
+  - why a talk line was offered;
+  - rolls with their odds;
+  - why a wait stopped;
+  - feelings changing.
+  
+  Part 1 matches a used line to the text by its wording. A line the code changes after the catalog gives it (joined into a list, say) isn't found, and shows as `⟨go⟩`.
+- **The copies themselves** are made when the printouts are next recorded (step 3), as `NAME.words.md` beside each.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

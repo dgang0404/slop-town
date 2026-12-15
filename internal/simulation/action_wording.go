@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"net/url"
 	"strings"
@@ -453,10 +454,11 @@ func (b *Town) phrase(id, fallback string) string {
 // phraseBody is the catalog's phrase for id, or the fallback where the
 // catalog has none.
 func (b *Town) phraseBody(id, fallback string) string {
-	if body := b.Phrases[id]; body != "" {
-		return body
+	body := b.Phrases[id]
+	if Trace != nil {
+		Trace(TraceLine{ID: id, Text: cmp.Or(body, fallback), Fallback: body == ""})
 	}
-	return fallback
+	return cmp.Or(body, fallback)
 }
 
 func (b *Town) prepBenchName() string {

@@ -1,5 +1,7 @@
 # Printouts
 
+**A marked copy** of any printout shows where each sentence came from (the catalog line, the fallback, or `⟨go⟩` for words in the code), the filled slots in braces, and each turn's request ID, time and speed. It's for developers and agents, not players. Add `-marked FILE` to the printout's command, for example `-play -marked town-42-base-game.words.md`. The plain output is unchanged ([marked printouts](../plans/full-town-cleanup.md)).
+
 ## The base game in a large town (13 December 2026)
 
 New games are now large towns of 150 to 200 people, so [the base game](town-42-base-game.md) was played again live in seed 42's large town of 159. The village and town sizes stay for the other printouts and for tests. Playing it led to quieter waits and movement on a busy street; that printout lists those changes, and what it found still to fix.

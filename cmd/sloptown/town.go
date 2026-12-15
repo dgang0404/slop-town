@@ -10,6 +10,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"github.com/mattn/go-isatty"
@@ -34,6 +35,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	timeline := flags.String("timeline", "main", "saved timeline")
 	batch := flags.String("batch", "", "repeat the same batch ID to retry its ordered requests")
 	play := flags.Bool("play", false, "read one player command per line")
+	markedPath := flags.String("marked", "", "with -play, also write a marked copy of the session to this file for developers: where each sentence came from, the filled slots, and each turn's time (docs/printouts)")
 	echo := flags.Bool("echo", false, "with -play, print each command as it's read, so the output reads as a transcript of the session")
 	mapView := flags.Bool("view", false, "with -play, also show the game as a map on a local web page that follows it, where you can play too (map_view.go)")
 	pretty := flags.Bool("pretty", false, "lay turns out tidily, grouped by place with bullets, even when not in a terminal (it's on in one)")
@@ -90,6 +92,23 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if style == "" {
 		style = "brief"
 	}
+	var marked *markedCopy
+	if *markedPath != "" {
+		if !*play {
+			fmt.Fprintln(stderr, "-marked requires -play")
+			return 2
+		}
+		file, err := os.Create(*markedPath)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		defer file.Close()
+		marked = newMarkedCopy(stdout, file)
+		stdout = marked
+		simulation.Trace = marked.record
+		defer func() { simulation.Trace = nil; marked.close() }()
+	}
 	if town == "" {
 		town = newGameTown // The owner's decision of 13 December 2026: real games are big towns.
 	}
@@ -114,6 +133,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	session.waits = &waitLeft{}
 	session.savePath, session.player = *path, player
 	session.echo = *echo
+	session.marked = marked
 	if !*full {
 		file, isFile := terminalFile(stdout)
 		inTerminal := isFile && isatty.IsTerminal(file.Fd()) // A real terminal, not a pipe or a file.
@@ -218,7 +238,11 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			p := cmd.proposal()
 			p.Scope, p.Version, p.RequestID = scope, 1, requestID()
 			var err error
+			started := time.Now()
 			turn, err = submit(p, cmd.input())
+			if marked != nil && err == nil {
+				marked.acted(p.RequestID, turn.Scene.Clock, turn.Scene.TimeOfDay, time.Since(started))
+			}
 			if err != nil || turn.Status != "accepted" {
 				return turn.Result, err
 			}

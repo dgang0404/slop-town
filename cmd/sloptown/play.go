@@ -62,6 +62,7 @@ type townSession struct {
 	words     gameWords                           // This game's everyday words (words.go).
 	book      func() (simulation.Book, error)     // The story as a book (book.go).
 	echo      bool                                // Print each command as it's read, for a transcript.
+	marked    *markedCopy                         // A marked copy for developers, or nil (marked.go).
 	accounts  func() ([]simulation.HeardAccount, error)
 	observe   func() (simulation.Scene, error)
 	available func() ([]simulation.ActionOption, error)
@@ -119,6 +120,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		events = s.web.Input
 	}
 	for {
+		if s.marked != nil {
+			s.marked.flush() // What the last command printed, marked (marked.go).
+		}
 		var input string
 		var selectedScene *simulation.Scene
 		var timeout <-chan time.Time
