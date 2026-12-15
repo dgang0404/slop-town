@@ -260,7 +260,7 @@ func (b *Town) validMysterySetup() error {
 		!ok || weapon.ID == "" || (m.Place != PlaceStreet && m.Place != PlaceHome) ||
 		!slices.ContainsFunc(b.Content.Motives, func(x Motive) bool { return x.ID == m.Motive }) ||
 		m.Evening < 0 || b.ClockMinute(m.Evening) < crimeEarliest || b.ClockMinute(m.Evening) > crimeLatest ||
-		m.Draw < 0 || m.Draw > maxDraws || m.Draw > 0 && false {
+		m.Draw < 0 || m.Draw > maxDraws {
 		return fmt.Errorf("invalid mystery")
 	}
 	return nil

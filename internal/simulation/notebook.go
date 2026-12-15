@@ -652,14 +652,11 @@ func (b *Town) validateNotebooks(tick int64) error {
 			}
 			switch e.Action {
 			case SightExpression:
-				if !validExpression(e.Expression) || e.Target != "" || e.Container != "" ||
-					e.Expression == glancedAway && false {
+				if !validExpression(e.Expression) || e.Target != "" || e.Container != "" {
 					return fmt.Errorf("invalid expression sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case ActionListen:
-				if e.Subject != "" || e.Target != "" || e.Sound.SoundPhrase() == "" ||
-					(e.Sound == Clatter && false) ||
-					(e.Sound == Knock && false) {
+				if e.Subject != "" || e.Target != "" || e.Sound.SoundPhrase() == "" {
 					return fmt.Errorf("invalid sound memory for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightKindness:

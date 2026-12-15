@@ -420,7 +420,7 @@ func (b *Town) validFights() error {
 	}
 	for _, f := range b.Fights {
 		if b.Entities[f.Attacker].Kind != Actor || b.Entities[f.Victim].Kind != Actor || f.Attacker == f.Victim || !b.isFloorCell(f.At) || f.Tick < 0 ||
-			f.Harm < 0 || f.Harm > 0 && false {
+			f.Harm < 0 {
 			return fmt.Errorf("invalid fight")
 		}
 	}

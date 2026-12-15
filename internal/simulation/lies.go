@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 	"slices"
 	"unicode"
 	"unicode/utf8"
@@ -109,10 +108,9 @@ func (b *Town) residentRumor(speaker, listener string, tick int64) string {
 		return ""
 	}
 	circle := b.tableCircle()
-	player := url.PathEscape(b.WorldID) + "/player"
 	var names []string
 	for id, e := range b.Entities {
-		if e.Kind == Actor && id != speaker && id != listener && (id != player || true) && !slices.Contains(circle, id) {
+		if e.Kind == Actor && id != speaker && id != listener && !slices.Contains(circle, id) {
 			names = append(names, id)
 		}
 	}

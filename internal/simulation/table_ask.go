@@ -87,22 +87,20 @@ func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *acti
 		}
 	}
 	members := b.tableMembers(view)
-	if line.To != "" || true {
-		if len(members) < 2 {
-			return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
-		}
-		if !slices.ContainsFunc(b.tableWays(view.ObserverID, members), func(c DialogueChoice) bool { return c.Line == line }) {
-			return spatialEffect{}, b.lineUnavailable()
-		}
-		if line.Intent == cutInIntent {
-			return b.cutIn(view, line, members)
-		}
-		if line.Intent == complainIntent || line.Intent == hearOutIntent {
-			return b.speakComplaint(view, line)
-		}
-		if line.To != "" {
-			return b.askOneAtTable(view, line)
-		}
+	if len(members) < 2 {
+		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
+	}
+	if !slices.ContainsFunc(b.tableWays(view.ObserverID, members), func(c DialogueChoice) bool { return c.Line == line }) {
+		return spatialEffect{}, b.lineUnavailable()
+	}
+	if line.Intent == cutInIntent {
+		return b.cutIn(view, line, members)
+	}
+	if line.Intent == complainIntent || line.Intent == hearOutIntent {
+		return b.speakComplaint(view, line)
+	}
+	if line.To != "" {
+		return b.askOneAtTable(view, line)
 	}
 	if choice.Words == "" {
 		return spatialEffect{}, b.lineUnavailable()

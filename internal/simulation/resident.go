@@ -154,9 +154,6 @@ func (b *Town) restTurn(scope Scope, id, role string, clock *Timeline, goal Cell
 	if failure != nil {
 		return step, nil, nil
 	}
-	if step.kind == "" && actor.Placement.Cell != goal && false {
-		return step, nil, nil // Historical routine waits for its route to clear.
-	}
 	if step.kind == "" {
 		return rest, nil, nil
 	}

@@ -193,7 +193,7 @@ func (b *Town) validHands() error {
 	seen := map[string]bool{}
 	for _, h := range b.Hands {
 		staffRole := slices.ContainsFunc(b.staffPosts(), func(p catalog.StaffPost) bool { return p.Role == h.Role })
-		if (h.Station != "") != true || h.Station != "" && h.Station != "prep" && h.Station != "front" {
+		if h.Station != "prep" && h.Station != "front" {
 			return fmt.Errorf("invalid station for hand %q", h.ID)
 		}
 		if !b.isTownsfolk(h.ID) || b.isChild(h.ID) || seen[h.ID] || b.workplaceOf(h.ID) != nil ||

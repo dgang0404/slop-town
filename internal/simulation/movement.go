@@ -273,9 +273,6 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Said: args.Said}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
-		if action == ActionDiscreetTake && false {
-			return spatialEffect{}, b.actionUnavailable("fail-discreet-unavailable", "Discreet pickups are unavailable here.")
-		}
 	default:
 		return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
 	}

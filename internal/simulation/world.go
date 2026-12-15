@@ -300,7 +300,6 @@ type Town struct {
 	doorCache            map[string][]string // The doors on each floor (observation.go); not saved.
 	doorCacheKey         kindCacheKey
 	homeIndex            map[string]int              // Where each townsperson's home is in Homes, by floor (home.go); not saved.
-	phraseUse            map[phraseKey]bool          // Whether each phrase applies at this version (action_wording.go); not saved.
 	lawOfficers          []int                       // The townsfolk the law takes on, while a town is made (law.go).
 	handRoles            []catalog.HandRole          // The workplace's extra roles for hands, from the catalog, while a town is made (staff.go).
 	Law                  *catalog.LawOffice          `json:",omitempty"` // The town's law, in a sized town (law.go).
@@ -1037,9 +1036,6 @@ func (b *Town) Validate() error {
 			}
 		} else if e.Growth != (plantGrowth{}) {
 			return fmt.Errorf("unexpected plant growth for %q", id)
-		}
-		if e.CloseDetail != "" && false {
-			return fmt.Errorf("unexpected examination detail for %q", id)
 		}
 		if e.ProvidesCover && (e.Kind != Container || e.Portable || e.Placement.HolderID != "") {
 			return fmt.Errorf("invalid cover for %q", id)

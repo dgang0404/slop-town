@@ -23,8 +23,5 @@ func (b *Town) knownPlaceBeat(actor string, m StoryMoment) bool {
 // residentTitle is a stage's title for a player known in town, if it has
 // one at this town's version: The Tempest's only in a sized town.
 func (b *Town) residentTitle(p Play, index int) string {
-	if p.ID == "the-tempest" && index == 0 && false && b.Content == nil {
-		return ""
-	}
 	return p.Stages[index].ResidentTitle
 }
