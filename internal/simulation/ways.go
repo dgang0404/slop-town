@@ -51,13 +51,13 @@ func (b *Town) wayLines(speaker, listener string) []DialogueChoice {
 	}
 	var lines []DialogueChoice
 	if b.canConsole(speaker, listener) {
-		lines = append(lines, DialogueChoice{ConsoleLine, b.consoleWords()})
+		lines = append(lines, DialogueChoice{Line: ConsoleLine, Words: b.consoleWords()})
 	}
 	if b.curious(speaker) {
-		lines = append(lines, DialogueChoice{MoreNewsLine, b.moreNewsWords()})
+		lines = append(lines, DialogueChoice{Line: MoreNewsLine, Words: b.moreNewsWords()})
 	}
 	if o := b.Entities[speaker].Outgoing; o > 0 && o <= introvertedLevel {
-		lines = append(lines, DialogueChoice{ShortLine, b.shortWords()})
+		lines = append(lines, DialogueChoice{Line: ShortLine, Words: b.shortWords()})
 	}
 	return lines
 }

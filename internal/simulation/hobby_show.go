@@ -390,8 +390,8 @@ func (b *Town) showLines(speaker, listener string) []DialogueChoice {
 		return nil
 	}
 	return []DialogueChoice{
-		{SpeechLine{Topic: o.Kind, Intent: showYesIntent, Tone: "warm"}, b.phrase("perform-yes", "Yes, I'll be there.")},
-		{SpeechLine{Topic: o.Kind, Intent: showNoIntent, Tone: "plain"}, b.phrase("perform-no", "Not this time.")},
+		{Line: SpeechLine{Topic: o.Kind, Intent: showYesIntent, Tone: "warm"}, Words: b.phrase("perform-yes", "Yes, I'll be there.")},
+		{Line: SpeechLine{Topic: o.Kind, Intent: showNoIntent, Tone: "plain"}, Words: b.phrase("perform-no", "Not this time.")},
 	}
 }
 

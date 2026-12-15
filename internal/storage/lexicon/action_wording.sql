@@ -25,6 +25,7 @@ INSERT INTO pattern VALUES
  ('help-reason-work','I can''t get away from work.'),
  ('help-reason-home','I''d rather not go out today.'),
  ('work-offer','Could I lend a hand with the work?'),
+ ('talk-tell-about','Tell them about…'),
  ('work-yes','You could knead the dough at the {bench} for me.'),
  ('work-no','Thanks, but I''ve got it in hand.'),
  ('work-too-heavy','It''s heavy work, the kneading. Maybe another time.'),

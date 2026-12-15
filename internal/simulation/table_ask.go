@@ -12,10 +12,10 @@ const askTableIntent = "ask_table"
 
 // The open questions someone can put to everyone at a table.
 var tableQuestions = []DialogueChoice{
-	{SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}, "Have you had a chance to talk with anyone lately?"},
-	{SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, "What have you seen around here?"},
-	{SpeechLine{Topic: "hearsay", Intent: "ask", Tone: "curious"}, "What have you heard from other people?"},
-	{SpeechLine{Topic: "sounds", Intent: "ask", Tone: "curious"}, "What sounds have you heard lately?"},
+	{Line: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}, Words: "Have you had a chance to talk with anyone lately?"},
+	{Line: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, Words: "What have you seen around here?"},
+	{Line: SpeechLine{Topic: "hearsay", Intent: "ask", Tone: "curious"}, Words: "What have you heard from other people?"},
+	{Line: SpeechLine{Topic: "sounds", Intent: "ask", Tone: "curious"}, Words: "What sounds have you heard lately?"},
 }
 
 func (c *Coordinator) TableChoices(actor string) ([]DialogueChoice, error) {

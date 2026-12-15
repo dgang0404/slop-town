@@ -247,8 +247,8 @@ func (b *Town) readingLines(speaker, listener string) []DialogueChoice {
 		return nil
 	}
 	return []DialogueChoice{{
-		SpeechLine{Topic: "book", Intent: mentionBook, Tone: "warm"},
-		b.phrase("reading-mention", "I've been reading a good book."),
+		Line:  SpeechLine{Topic: "book", Intent: mentionBook, Tone: "warm"},
+		Words: b.phrase("reading-mention", "I've been reading a good book."),
 	}}
 }
 

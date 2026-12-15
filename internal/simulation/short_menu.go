@@ -29,6 +29,9 @@ func (b *Town) ShortChoices(speaker, listener string, choices []DialogueChoice, 
 	}
 	var keep []ranked
 	for i, c := range choices {
+		if c.Group != "" {
+			continue // A submenu's lines stay on the full menu (dialogue.go).
+		}
 		if rank := shortRank(c.Line); rank >= 0 && !slices.Contains(said, c.Line) && !b.betweenUs(speaker, listener, c.Line) {
 			keep = append(keep, ranked{i, rank})
 		}

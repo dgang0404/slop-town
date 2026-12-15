@@ -19,6 +19,7 @@ type SpeechLine struct {
 type DialogueChoice struct {
 	Line  SpeechLine
 	Words string
+	Group string `json:",omitempty"` // A submenu the line sits under, such as “Tell them about…”; empty for the menu itself.
 }
 
 // Exchange keeps player-facing lines or the intent of a background conversation.
@@ -83,7 +84,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	seen := make(map[string]bool)
 	add := func(line SpeechLine, words string) {
 		if words != "" && len(choices) < limit && !seen[words] {
-			choices = append(choices, DialogueChoice{line, words})
+			choices = append(choices, DialogueChoice{Line: line, Words: words})
 			seen[words] = true
 		}
 	}
@@ -190,19 +191,19 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	}
 	if line, words := b.followUpLine(view.ObserverID, listener); words != "" {
 		// Following the thread of what they just said comes last too (follow_up.go).
-		choices = append(choices, DialogueChoice{line, words})
+		choices = append(choices, DialogueChoice{Line: line, Words: words})
 	}
 	if line, words := b.thingLine(view.ObserverID, listener); words != "" {
-		choices = append(choices, DialogueChoice{line, words}) // follow_up_thing.go
+		choices = append(choices, DialogueChoice{Line: line, Words: words}) // follow_up_thing.go
 	}
 	if b.canOfferHand(view.ObserverID, listener) {
 		// Offering to help comes last, past the usual limit, so it never
 		// crowds out or renumbers the other lines (lend_a_hand.go).
-		choices = append(choices, DialogueChoice{WorkLine, b.phrase("work-offer", "Could I lend a hand with the work?")})
+		choices = append(choices, DialogueChoice{Line: WorkLine, Words: b.phrase("work-offer", "Could I lend a hand with the work?")})
 	}
 	if b.eggTalk() && b.mourns(listener) == "" && b.knowsEggs(view.ObserverID) {
 		// Remarking on the eggs comes very last, so it never renumbers a line (egg_talk.go).
-		choices = append(choices, DialogueChoice{EggLine, b.eggWords(view.ObserverID)})
+		choices = append(choices, DialogueChoice{Line: EggLine, Words: b.eggWords(view.ObserverID)})
 	}
 	for _, choice := range b.hobbyLines(view.ObserverID, listener) {
 		// Asking about a hobby, or answering an invitation, comes last too (hobby_share.go).
@@ -216,6 +217,18 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	}
 	for _, choice := range b.walkOutLines(view.ObserverID, listener) {
 		choices = append(choices, choice) // courtship.go
+	}
+	if b.sized() {
+		// Every other memory, newest first, under “Tell them about…”: the
+		// menu holds only a few, and news must not be crowded off it. They
+		// come very last, so they never renumber a line.
+		group := b.phrase("talk-tell-about", "Tell them about…")
+		for i := len(entries) - 1; i >= 0; i-- {
+			if line, words := b.memoryLine(entries[i], view.ObserverID, listener); words != "" && !seen[words] {
+				choices = append(choices, DialogueChoice{Line: line, Words: words, Group: group})
+				seen[words] = true
+			}
+		}
 	}
 	return choices
 }

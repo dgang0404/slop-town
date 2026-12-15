@@ -464,6 +464,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			} else if err != nil || i < 1 || i > len(n.options) {
 				fmt.Fprintf(out, "Enter a number from 1 to %d or type cancel.\n", len(n.options))
 				continue
+			} else if n.opensGroup(i) {
+				n.opened = n.options[i-1].group // Open the submenu and show its lines (talk_groups.go).
+				n.printOptions(out)
+				continue
 			} else {
 				selected := n.options[i-1]
 				n.ref = selected.ref

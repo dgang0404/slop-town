@@ -18,6 +18,8 @@ The player waits until evening, sleeps, and waits for the morning. Arjun was fou
 
 Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
 
+Recorded again on 14 December 2026: memories that don't fit on the talk menu now come at its end, under “Tell them about…”, or on their own when there's only one.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, in the tidy layout. The player's commands are in [scripts/town-15-calling.txt](scripts/town-15-calling.txt). To play it again:
 
 ```
@@ -203,6 +205,7 @@ What do you say?
   9. What have you heard from other people?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
+  12. Tell them about…
 Enter a number, or type cancel or another command to move on.
 
 > 1

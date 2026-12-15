@@ -281,6 +281,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 		ids = append(ids, lendHandPhraseIDs...)
 	}
 	if b.sized() {
+		ids = append(ids, "talk-tell-about")
+	}
+	if b.sized() {
 		ids = append(ids, handTaskPhraseIDs...)
 	}
 	if b.sized() {

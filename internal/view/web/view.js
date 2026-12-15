@@ -296,11 +296,25 @@ function showConversation(option) {
   const heading = document.createElement("strong");
   heading.textContent = "Talk to " + option.label;
   menu.append(heading);
+  // Lines in a submenu, such as “Tell them about…”, fold under its name.
+  const groups = new Map();
   for (const choice of option.lines) {
     const button = document.createElement("button");
     button.textContent = choice.Words;
     button.onclick = () => startTurn("speak", option.target, choice.Line, "say “" + choice.Words + "” to " + option.label);
-    menu.append(button);
+    if (!choice.Group || option.lines.filter(c => c.Group === choice.Group).length < 2) {
+      menu.append(button);
+      continue;
+    }
+    if (!groups.has(choice.Group)) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = choice.Group;
+      details.append(summary);
+      menu.append(details);
+      groups.set(choice.Group, details);
+    }
+    groups.get(choice.Group).append(button);
   }
   const close = document.createElement("button");
   close.textContent = "Leave conversation";

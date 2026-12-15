@@ -16,6 +16,8 @@ This is one of [the printouts of mods stacking](README.md). **Recorded again on 
 
 **Recorded again on 14 December 2026.** The map now numbers the people the character can see, nearest first, with a "Who's who" line under it. Shakespeare quotes are gone from journals and chapters: the plays give the story its shape, not its lines. Eleven more plays can shape the story, so some chapter titles changed. Out of doors, the menu offers "look for bugs". The changed timing of events moves some people and some seeded moments; one liar in the town-28 mystery no longer glances away the first time they're questioned, but still slips later. Read through before recording.
 
+Recorded again on 14 December 2026: memories that don't fit on the talk menu now come at its end, under “Tell them about…”, or on their own when there's only one.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
 
 ```
@@ -541,6 +543,7 @@ What do you say?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
   12. Isn't it odd, a cow laying a meatball egg?
+  13. Tell them about…
 Enter a number, or type cancel or another command to move on.
 
 > 2
@@ -577,6 +580,7 @@ What do you say?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
   12. Isn't it odd, a cow laying a meatball egg?
+  13. Tell them about…
 Enter a number, or type cancel or another command to move on.
 
 > 5
@@ -761,6 +765,7 @@ What do you say?
   10. You can write to me at Box 1, Town Post.
   11. You can reach me on 101 at the street phone.
   12. Isn't it odd, a pig laying a bacon egg?
+  13. Tell them about…
 Enter a number, or type cancel or another command to move on.
 
 > 4

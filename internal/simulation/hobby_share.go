@@ -213,8 +213,8 @@ func (b *Town) hobbyLines(speaker, listener string) []DialogueChoice {
 	s := b.Entities[speaker].Share
 	if s.Open && s.Who == listener && slices.Contains(hobbyKinds[:], s.Kind) && (s.Day == 0 || s.Day == townDay(b.now)) {
 		return []DialogueChoice{
-			{SpeechLine{Topic: s.Kind, Intent: hobbyYesIntent, Tone: "warm"}, b.phrase("hobby-come", "Yes, I'll come.")},
-			{SpeechLine{Topic: s.Kind, Intent: hobbyNoIntent, Tone: "plain"}, b.phrase("hobby-decline", "No, not this time.")},
+			{Line: SpeechLine{Topic: s.Kind, Intent: hobbyYesIntent, Tone: "warm"}, Words: b.phrase("hobby-come", "Yes, I'll come.")},
+			{Line: SpeechLine{Topic: s.Kind, Intent: hobbyNoIntent, Tone: "plain"}, Words: b.phrase("hobby-decline", "No, not this time.")},
 		}
 	}
 	if s.Meet > b.now {
@@ -225,14 +225,11 @@ func (b *Town) hobbyLines(speaker, listener string) []DialogueChoice {
 		return nil
 	}
 	lines := []DialogueChoice{{
-		SpeechLine{Topic: kind, Intent: hobbyAskIntent, Tone: "curious"},
-		b.fillPhrase("hobby-ask", "I saw you practising {hobby}.", map[string]string{"hobby": kind}),
+		Line:  SpeechLine{Topic: kind, Intent: hobbyAskIntent, Tone: "curious"},
+		Words: b.fillPhrase("hobby-ask", "I saw you practising {hobby}.", map[string]string{"hobby": kind}),
 	}}
 	if b.hasHobby(speaker, kind) {
-		lines = append(lines, DialogueChoice{
-			SpeechLine{Topic: kind, Intent: hobbyInviteIntent, Tone: "warm"},
-			b.fillPhrase("hobby-invite", "Would you practise {hobby} with me a little later?", map[string]string{"hobby": kind}),
-		})
+		lines = append(lines, DialogueChoice{Line: SpeechLine{Topic: kind, Intent: hobbyInviteIntent, Tone: "warm"}, Words: b.fillPhrase("hobby-invite", "Would you practise {hobby} with me a little later?", map[string]string{"hobby": kind})})
 	}
 	return lines
 }

@@ -75,16 +75,16 @@ func (b *Town) contactChoices(actor, listener string) []DialogueChoice {
 	}
 	var lines []DialogueChoice
 	if b.addressOf(listener) != "" && b.contact(actor, listener, ActionPost).Address == "" {
-		lines = append(lines, DialogueChoice{askAddress, "Where can I write to you?"})
+		lines = append(lines, DialogueChoice{Line: askAddress, Words: "Where can I write to you?"})
 	}
 	if address := b.addressOf(actor); address != "" && b.contact(listener, actor, ActionPost).Address == "" {
-		lines = append(lines, DialogueChoice{offerAddress, "You can write to me at " + address + "."})
+		lines = append(lines, DialogueChoice{Line: offerAddress, Words: "You can write to me at " + address + "."})
 	}
 	if number, _ := b.phoneLine(listener); number != "" && b.contact(actor, listener, ActionCall).Number == "" {
-		lines = append(lines, DialogueChoice{AskPhoneNumber, "What number can I reach you on?"})
+		lines = append(lines, DialogueChoice{Line: AskPhoneNumber, Words: "What number can I reach you on?"})
 	}
 	if number, _ := b.phoneLine(actor); number != "" && b.contact(listener, actor, ActionCall).Number == "" {
-		lines = append(lines, DialogueChoice{OfferPhoneNumber, b.shareNumberWords(actor)})
+		lines = append(lines, DialogueChoice{Line: OfferPhoneNumber, Words: b.shareNumberWords(actor)})
 	}
 	return lines
 }

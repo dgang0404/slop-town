@@ -30,6 +30,8 @@ Still open, noted for the owner in the [depth plan](../plans/depth.md) and taken
 
 Recorded again on 14 December 2026: towns now have an era (the twenties, the fifties, present day, a colony, after the floods, a garden town) and a flavour within it (a harbour, a college town, a market town and others), which change the opening lines, the places on the street, which shops come first and how old they are; helpers have their own roles; places you've been into are remembered for fast travel.
 
+Recorded again on 14 December 2026: memories that don't fit on the talk menu now come at its end, under “Tell them about…”, or on their own when there's only one.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy and in the tidy layout. The player's commands are in [scripts/town-11-ordinary-day.txt](scripts/town-11-ordinary-day.txt). To play it again:
 
 ```
@@ -210,6 +212,7 @@ What do you say?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
   12. Isn't it odd, a pig laying a ham egg?
+  13. To be plain with you, I checked in on the salesperson. They said they felt fine.
 Enter a number, or type cancel or another command to move on.
 
 > 6
@@ -243,6 +246,7 @@ What do you say?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
   12. Isn't it odd, a pig laying a ham egg?
+  13. To be plain with you, I checked in on the salesperson. They said they felt fine.
 Enter a number, or type cancel or another command to move on.
 
 > 2
@@ -339,6 +343,7 @@ What do you say?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
   12. Isn't it odd, a pig laying a ham egg?
+  13. To be plain with you, I checked in on the salesperson. They said they felt fine.
 Enter a number, or type cancel or another command to move on.
 
 > 2
@@ -401,6 +406,7 @@ What do you say?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
   12. Isn't it odd, a pig laying a ham egg?
+  13. Tell them about…
 Enter a number, or type cancel or another command to move on.
 
 > 3
@@ -424,6 +430,7 @@ What do you say?
   10. What sounds have you heard lately?
   11. You can write to me at Box 1, Town Post.
   12. Isn't it odd, a pig laying a ham egg?
+  13. Tell them about…
 Enter a number, or type cancel or another command to move on.
 
 > 12

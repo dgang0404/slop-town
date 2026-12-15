@@ -290,8 +290,8 @@ func (b *Town) walkOutLines(speaker, listener string) []DialogueChoice {
 		return nil
 	}
 	return []DialogueChoice{{
-		SpeechLine{Topic: listener, Intent: walkOutIntent, Tone: "warm"},
-		b.walkOutAskWords(),
+		Line:  SpeechLine{Topic: listener, Intent: walkOutIntent, Tone: "warm"},
+		Words: b.walkOutAskWords(),
 	}}
 }
 

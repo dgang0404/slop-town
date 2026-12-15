@@ -12,6 +12,7 @@ import (
 type promptOption struct {
 	label, ref string
 	line       simulation.SpeechLine
+	group      string // The submenu the line sits under, such as “Tell them about…” (talk_groups.go).
 }
 
 type promptChoice struct {
@@ -22,6 +23,7 @@ type promptChoice struct {
 	repeatNumber int
 	more         string // How to see every line, when these are only the few that fit best.
 	told         bool   // The conversation's how-to was already given: follow-ups show only the choices (docs/plans/terminal.md, step 4).
+	opened       string // The submenu the player opened, whose lines are shown (talk_groups.go).
 }
 
 // Both nouns come from the same actor view. An answer selects the reference
@@ -191,9 +193,7 @@ func (cmd *townCommand) prompt(out io.Writer, n *promptChoice) {
 	if n == &cmd.speech && n.told {
 		// A follow-up: the reply above, then the choices, with nothing between
 		// (docs/plans/terminal.md, step 4). ? or help shows the how-to again.
-		for i, t := range n.options {
-			fmt.Fprintf(out, "  %d. %s\n", i+1, t.label)
-		}
+		n.printOptions(out)
 		return
 	}
 	if n == &cmd.speech {
@@ -216,9 +216,7 @@ func (cmd *townCommand) fullPrompt(out io.Writer, n *promptChoice) {
 	} else {
 		fmt.Fprintf(out, "Which %s do you mean?\n", n.phrase)
 	}
-	for i, t := range n.options {
-		fmt.Fprintf(out, "  %d. %s\n", i+1, t.label)
-	}
+	n.printOptions(out)
 	if n == &cmd.speech && n.more != "" {
 		fmt.Fprintln(out, n.more)
 	}
@@ -277,7 +275,7 @@ func (s townSession) loadLines(cmd *townCommand) error {
 	}
 	cmd.speech = promptChoice{phrase: "what to say"}
 	for _, choice := range choices {
-		cmd.speech.options = append(cmd.speech.options, promptOption{label: choice.Words, line: choice.Line})
+		cmd.speech.options = append(cmd.speech.options, promptOption{label: choice.Words, line: choice.Line, group: choice.Group})
 	}
 	return nil
 }
@@ -325,12 +323,12 @@ func (s townSession) nextExchange(last townCommand) (townCommand, error) {
 	if town := sessionTown(s); town != nil {
 		choices := make([]simulation.DialogueChoice, len(next.speech.options))
 		for i, o := range next.speech.options {
-			choices[i] = simulation.DialogueChoice{Line: o.line, Words: o.label}
+			choices[i] = simulation.DialogueChoice{Line: o.line, Words: o.label, Group: o.group}
 		}
 		if short := town.ShortChoices(s.player, last.target.ref, choices, next.said); len(short) < len(choices) {
 			next.speech.options = next.speech.options[:0]
 			for _, c := range short {
-				next.speech.options = append(next.speech.options, promptOption{label: c.Words, line: c.Line})
+				next.speech.options = append(next.speech.options, promptOption{label: c.Words, line: c.Line, group: c.Group})
 			}
 			// “the clerk”, or a townsperson's own name once properNames has it.
 			next.speech.more = "Type “talk to the " + town.Entities[last.target.ref].Name + "” for everything you could say."

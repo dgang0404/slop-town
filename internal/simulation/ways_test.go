@@ -98,8 +98,8 @@ func TestDrawingSomeoneOut(t *testing.T) {
 	}
 	// Asked, and then drawn out, the guest tells the first thing and then the next.
 	view, _ := c.town.Observe(c.scope, guest)
-	first := c.town.answer(player, view, DialogueChoice{SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, b.newsQuestionWords()}).ReplySource
-	more := c.town.answer(player, view, DialogueChoice{MoreNewsLine, b.moreNewsWords()}).ReplySource
+	first := c.town.answer(player, view, DialogueChoice{Line: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, Words: b.newsQuestionWords()}).ReplySource
+	more := c.town.answer(player, view, DialogueChoice{Line: MoreNewsLine, Words: b.moreNewsWords()}).ReplySource
 	if first == 0 || more == 0 || first == more {
 		t.Fatal("drawn out, the guest told the same thing", first, more)
 	}

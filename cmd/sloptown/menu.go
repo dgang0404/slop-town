@@ -20,9 +20,21 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 	var choices []menuChoice
 	leads := menuChoice{label: leadsCommand, value: leadsCommand}
 	if question := cmd.question(); question != nil {
+		groups := map[string]int{} // Where each submenu sits in the menu (talk_groups.go).
 		for i, option := range question.options {
 			n := strconv.Itoa(i + 1)
-			choices = append(choices, menuChoice{label: n + ". " + option.label, value: n})
+			c := menuChoice{label: n + ". " + option.label, value: n}
+			if option.group == "" || question.groupSize(option.group) < 2 {
+				choices = append(choices, c)
+				continue
+			}
+			at, ok := groups[option.group]
+			if !ok {
+				at = len(choices)
+				groups[option.group] = at
+				choices = append(choices, menuChoice{label: option.group})
+			}
+			choices[at].items = append(choices[at].items, c)
 		}
 		if question == &cmd.speech && question.repeatNumber == 0 {
 			choices = append(choices, leads)
