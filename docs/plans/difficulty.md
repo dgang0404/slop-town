@@ -38,6 +38,27 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 5. ~~**Who knows you on medium.**~~ Settled on 30 November 2026: the workers know you on medium.
 6. ~~**Where you live on each level.**~~ Settled on 30 November 2026: medium an apartment, hard a van, super hard a basement. The basement's host knows you, and whose basement it is and why you're there are procedurally generated (see “Whose basement, and why”).
 
+## Difficulty in parts (owner, 15 December 2026)
+
+For multiplayer, and the slop city most of all, one level for everyone doesn't work: players want some of easy and some of hard. So difficulty comes apart into its parts. The named levels stay, as presets that set every part at once. Not built.
+
+**Set by the server, the same for everyone** (one shared world can't differ):
+- no take-backs: one save, no `save as`;
+- the time limit on each prompt (already in [big town](big-town.md), "The server");
+- how often work and the supply chains go wrong;
+- whether people can die;
+- which packs are on.
+
+**Each player's own:**
+- where they start, and their history: known or a stranger; a house, a flat, a van or a basement;
+- their starting stats;
+- a default mentor ([mentors](mentors.md));
+- the notes after each command, and the quick commands;
+- fast travel;
+- how often their own work goes wrong ([how a shift plays](workplaces-and-economy.md)).
+
+**Single player gets the parts too,** under "Choose everything" in the new-game menu ([release and tools](release-and-tools.md), G1). A player can start as a stranger but keep take-backs and no time limit, for example. The same seed and choices still make the same town.
+
 ## Results
 
 ### Save rules (29 November 2026)
