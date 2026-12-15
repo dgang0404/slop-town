@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import (
-	"fmt"
-	"testing"
-)
+import "testing"
 
 // On town time relief after a tiring walk lasts about an hour, not three minutes.
 func TestReliefLastsAboutAnHour(t *testing.T) {
@@ -108,15 +105,17 @@ func TestAHeavyAnswerFadesOverHours(t *testing.T) {
 }
 
 // Readiness is outgoing level moved by feelings. At the second table a weighed-down
-// person is one step less ready to speak. Older towns use outgoing level alone.
+// person is one step less ready to speak.
 func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
 	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
-	c := secondTableTown(t, true)
+	c := fullTownCoordinator(t, 42)
 	b := c.town
-	// Since workerOutgoingVersion the baker has a level too, and with no feelings it is their readiness.
-	if b.ContentVersion != latestTableVersion || b.readiness(clerk) != 7 || b.readiness("town/baker") != b.Entities["town/baker"].Outgoing || b.Entities["town/baker"].Outgoing == 0 {
-		t.Fatal(b.ContentVersion, b.readiness(clerk))
+	// With no feelings, readiness is the outgoing level, for workers too.
+	baker := workerID(t, b, 0)
+	t.Log(b.Entities[clerk].Outgoing, b.Entities[baker].Outgoing)
+	if b.readiness(clerk) != b.Entities[clerk].Outgoing || b.readiness(baker) != b.Entities[baker].Outgoing || b.Entities[baker].Outgoing == 0 {
+		t.Fatal(b.readiness(clerk), b.readiness(baker))
 	}
 	weigh := func(id string, outgoing int, occupied bool) {
 		e := b.Entities[id]
@@ -161,11 +160,5 @@ func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
 	weigh(guest, 5, true)
 	if heavy := opens(); heavy >= even {
 		t.Fatal(heavy, even)
-	}
-	// Version 38 towns ignore feelings.
-	b.ContentVersion = tableOpenerVersion
-	weigh(clerk, 4, true)
-	if b.readiness(clerk) != 4 || speaks(clerk) == 0 {
-		t.Fatal(fmt.Sprint(b.readiness(clerk)), speaks(clerk))
 	}
 }

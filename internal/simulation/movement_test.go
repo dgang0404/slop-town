@@ -11,17 +11,7 @@ import (
 	"testing"
 )
 
-func townCoordinator(t *testing.T, seed int64) *Coordinator {
-	t.Helper()
-	c, err := (TownSetup{}).NewCoordinator(Scope{"town", "main"}, seed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c
-}
-
-// fullTownCoordinator is townCoordinator on a full town (full-town-cleanup.md); townCoordinator keeps the
-// practice town for the tests not moved yet.
+// fullTownCoordinator is the seed's full town on the default level.
 func fullTownCoordinator(t *testing.T, seed int64) *Coordinator {
 	t.Helper()
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, seed)

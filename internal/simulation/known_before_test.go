@@ -6,17 +6,8 @@ import (
 	"testing"
 )
 
-func townOn(t *testing.T, level string, secondTable bool) *Coordinator {
-	t.Helper()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, SecondTable: secondTable, MinuteClock: secondTable, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c
-}
-
-// fullTownOn is townOn on a full town (full-town-cleanup.md); townOn keeps the
-// practice town for the tests not moved yet.
+// fullTownOn is seed 42's full town on the given level. Every full town has
+// the street table, so secondTable is no longer used.
 func fullTownOn(t *testing.T, level string, secondTable bool) *Coordinator {
 	t.Helper()
 	c, err := fullTown(TownSetup{Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)

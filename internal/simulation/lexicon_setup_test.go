@@ -109,8 +109,7 @@ func workerID(t *testing.T, b *Town, i int) string {
 	return url.PathEscape(b.WorldID) + "/" + b.Staff[i].PersonID
 }
 
-// fullFeelingsTown is feelingsTown on a full town (full-town-cleanup.md); feelingsTown keeps the
-// practice town for the tests not moved yet.
+// fullFeelingsTown is the seed's full town on hard.
 func fullFeelingsTown(t *testing.T, seed int64) *Coordinator {
 	t.Helper()
 	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, seed)

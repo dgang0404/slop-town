@@ -9,6 +9,19 @@ import (
 
 // tellClerk walks seed 42's player to the second table and tells the clerk
 // something the guest does not know.
+// porterSitsBy puts the workplace's second worker on the square north of the
+// player and has them sit down there: something for the player to tell.
+func porterSitsBy(t *testing.T, c *Coordinator) {
+	t.Helper()
+	porter := workerID(t, c.town, 1)
+	at := c.town.Entities["town/player"].Placement
+	at.Cell.Y--
+	putAt(c, porter, at, false)
+	if r := c.Submit(porter, spatialProposal(c, "porter-sits", ActionRest, ActionArgs{})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+}
+
 func tellClerk(t *testing.T, c *Coordinator) {
 	t.Helper()
 	const player, clerk = "town/player", "town/clerk"
@@ -17,6 +30,7 @@ func tellClerk(t *testing.T, c *Coordinator) {
 			t.Fatal(r)
 		}
 	}
+	porterSitsBy(t, c)
 	var share DialogueChoice
 	for share.Words == "" && c.clock.Tick() < 24 {
 		choices, err := c.DialogueChoices(player, clerk)
@@ -36,6 +50,7 @@ func tellClerk(t *testing.T, c *Coordinator) {
 	if share.Words == "" {
 		t.Fatal("nothing to tell the clerk")
 	}
+	t.Log("at", c.clock.Tick(), "the player tells the clerk:", share.Words)
 	if r := c.Submit(player, spatialProposal(c, "tell-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: share.Line})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
@@ -46,16 +61,15 @@ func tellClerk(t *testing.T, c *Coordinator) {
 func TestSpeakingUpIsASeededChance(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := secondTableTown(t, true)
-	if c.town.ContentVersion != latestTableVersion || c.town.Entities[clerk].Outgoing != 7 {
-		t.Fatal(c.town.ContentVersion, c.town.Entities[clerk].Outgoing)
-	}
+	c := fullTownCoordinator(t, 42)
+	withTraits(c.town, clerk, func(e *SpatialEntity) { e.Outgoing = 7 })
 	tellClerk(t, c)
 	hearsay := tableQuestions[2].Line
 	outcomes := map[bool]int{}
 	for i := 0; i < 12; i++ {
 		tick := c.clock.Tick() + 1
-		want := int(speakUpRoll(c.town.Seed, clerk, tick)) < c.town.Entities[clerk].Outgoing
+		// Outgoing level moved by feelings and by who sits with them (table_ask.go).
+		want := int(speakUpRoll(c.town.Seed, clerk, tick)) < c.town.readinessIn(clerk, []string{guest, clerk, player})
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("ask-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay}))
 		got := strings.Contains(r.Message, "The clerk answers first")
 		if r.Status != "accepted" || got != want {
@@ -81,12 +95,15 @@ func TestSpeakingUpIsASeededChance(t *testing.T) {
 			t.Fatal(r)
 		}
 	}
-	// The most outgoing clerk always does.
-	introvert.Outgoing = maxOutgoing
-	c.town.Entities[clerk] = introvert
-	for i := 0; i < 6; i++ {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("bold-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay})); !strings.Contains(r.Message, "answers first") {
-			t.Fatal(r)
+	// The most outgoing clerk, with nothing holding them back, always does.
+	// After a dozen questions they're a little worn, so this is checked on a
+	// fresh town: feelings and company can take a step off (table_ask.go).
+	fresh := fullTownCoordinator(t, 42).town
+	withTraits(fresh, clerk, func(e *SpatialEntity) { e.Outgoing = maxOutgoing })
+	for tick := int64(1); tick <= 200; tick++ {
+		fresh.now = tick
+		if !fresh.speaksUp(clerk, []string{guest, clerk, player}) {
+			t.Fatal("the most outgoing clerk held back at", tick)
 		}
 	}
 }
@@ -96,7 +113,7 @@ func TestSpeakingUpIsTheSameForTheSameHistory(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	run := func() []string {
-		c := secondTableTown(t, true)
+		c := fullTownCoordinator(t, 42)
 		tellClerk(t, c)
 		var messages []string
 		for i := 0; i < 8; i++ {

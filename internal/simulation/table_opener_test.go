@@ -13,10 +13,7 @@ import (
 func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := secondTableTown(t, true)
-	if c.town.ContentVersion != latestTableVersion {
-		t.Fatal(c.town.ContentVersion)
-	}
+	c := fullTownCoordinator(t, 42)
 	// From version 41 the roll uses readiness: the two know each other, so
 	// each is one step readier than their outgoing level.
 	circle := c.town.tableCircle()
@@ -26,7 +23,7 @@ func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 	}
 	opened := map[string]int{}
 	lastOpener := ""
-	for c.clock.Tick() < 120 {
+	for c.clock.Tick() < 660 { // The table talks every two hours on town time.
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
@@ -85,21 +82,5 @@ func TestOpeningTheTableFollowsOutgoing(t *testing.T) {
 	// About nine in ten and one in ten.
 	if outgoing < 1700 || introvert > 300 {
 		t.Fatal(outgoing, introvert)
-	}
-}
-
-// A version 37 town keeps the guest opening every time.
-func TestTheGuestOpensInOlderTowns(t *testing.T) {
-	t.Parallel()
-	const player, guest = "town/player", "town/guest"
-	c := secondTableTown(t, true)
-	c.town.ContentVersion = speakUpChanceVersion
-	for c.clock.Tick() < 40 {
-		c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{}))
-	}
-	for _, e := range c.History() {
-		if e.Kind == "actors_conversed" && e.Payload.Dialogue.Statement.Topic == tableTopic && e.ActorID != guest {
-			t.Fatal(e)
-		}
 	}
 }

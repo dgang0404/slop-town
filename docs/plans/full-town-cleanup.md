@@ -295,6 +295,22 @@ The 121 tests that build a practice town through a shared helper were switched t
   - Lines use each person's seeded pronouns ("Did he?") instead of "they".
   - The saved-trust cases now carry a fade timer for each level, as a full town requires.
   - **Seen while probing, not fixed:** rumors naming a townsperson say "The Anouk Castillo told me…". This is the known "the {name}" gap: rumor wording adds "the" before a name instead of using `theName`.
+- **Batch 11: the last shared helpers (21 tests moved, 3 gone, 5 helpers deleted).**
+  - **Not practice towns after all:** `townWith`, `villageAt` and the tests that build a sized town themselves set `Practice: true`, but once a town has a size, the second table turns that on anyway (world.go). So the ~270 tests on those builders already ran full towns; the first count included them.
+  - **Quest town (9 tests):** `questTown` runs a full town now.
+    - In a full town the player can't introduce themselves twice (the old test did, to show it added nothing). The charm test introduces once, then checks that a second introduction is refused.
+    - Seed 42's guest has a hope in life (goals.go). With nothing pressing, the thoughtful question gets that hope ("I'd like to be someone the whole street can trust.") rather than "Nothing much, really.", so the test expects it. Embarrassment stands in for low spirits, which a hope comes before.
+  - **Second-table callers (10 tests):** speaking up, chiming in, being thanked, asking the table, who opens it and readiness all run a full town now.
+    - **Found:** in a full town the player, at the street table, sees nothing to tell anyone for hours. The practice porter sat down in view within minutes; a full town's workers stay at work. So `porterSitsBy` puts the second worker beside the player and has them sit down, and the player tells the clerk "I saw the porter sit down." It isn't a fault, just a quieter street, but it means an early player has little to share.
+    - Readiness at a table is outgoing moved by feelings **and company** (`readinessIn`). The speaking-up test now rolls against that. After a dozen questions the clerk is a little worn, so the rule that the most outgoing clerk always speaks is checked on a fresh town.
+    - The table talks every two hours on town time, so the opener test watches the whole day; both the guest and the clerk open.
+    - Gone: `TestTheGuestOpensInOlderTowns` (version 37) and `TestNoTableInAnOrdinaryTown` (every full town has the street table). The mirror-quest test also lost its "towns without the table have no quest" check.
+  - **Dead visitor (2 tests):** a crate in a full town. The visitor (not a townsperson) needs spirit lines like everyone in a full town. I logged why each broken case is refused; each is the death rule ("invalid death"), not something else.
+  - **Drop sound:** a full town's spatula clatters.
+  - **Deleted, no callers left:** `feelingsTown`, `townOn`, `tableTown`, `crateTown` and `townCoordinator`. The `full*` helpers keep their names; their comments say what they make.
+  - **What still makes a practice town (23 tests):**
+    - **8 parked** group tests (`residentBetween`), waiting on the owner's "Ask about what they told you…" step;
+    - **15 that test the practice games themselves**, to go with them: the second table (5, `secondTableTown`), the workroom (5), furnishing (2), the minute clock on the practice setups (1), a fresh practice snapshot (1), and `TestTownSizes`' check that a town without the second table is refused (1; step 2's flag removal).
 
 ## Stopping it happening again
 

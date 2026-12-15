@@ -7,17 +7,6 @@ import (
 	"testing"
 )
 
-// feelingsTown is a second-table town where the player starts as a stranger
-// to everyone, as on hard, so the seeded days these tests follow stay the same.
-func feelingsTown(t *testing.T, seed int64) *Coordinator {
-	t.Helper()
-	c, err := townCatalog(TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, seed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c
-}
-
 func walkTo(t *testing.T, c *Coordinator, dirs ...Direction) {
 	t.Helper()
 	for i, d := range dirs {
@@ -42,14 +31,11 @@ func restores(t *testing.T, b *Town, c *Coordinator) bool {
 func TestBeingThankedPleases(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	// The README walkthrough on the 24-turn day: tell the clerk the porter sat down.
-	c := secondTableTown(t, true)
-	if c.town.ContentVersion != latestTableVersion {
-		t.Fatal(c.town.ContentVersion)
-	}
+	// Tell the clerk the porter sat down.
+	c := fullTownCoordinator(t, 42)
 	tellClerk(t, c)
 	me := c.town.Entities[player]
-	if me.Pleased != 1 || me.PleasedFade != 1 {
+	if me.Pleased != 1 || me.PleasedFade != c.town.pleasedStepFor(player) {
 		t.Fatal(me.Pleased, me.PleasedFade)
 	}
 	pages, err := c.Journal(player)
@@ -63,11 +49,11 @@ func TestBeingThankedPleases(t *testing.T) {
 	if !restores(t, c.town, c) {
 		t.Fatal("rejected a pleased player")
 	}
-	// The next turn says nothing more, and on this day the step lasts one turn.
+	// The next turn says nothing more, and the glow is still there.
 	if r := c.Submit(player, spatialProposal(c, "after", ActionWait, ActionArgs{})); strings.Contains(r.Message, "pleasure") {
 		t.Fatal(r.Message)
 	}
-	if me := c.town.Entities[player]; me.Pleased != 0 {
+	if me := c.town.Entities[player]; me.Pleased != 1 {
 		t.Fatal(me.Pleased)
 	}
 

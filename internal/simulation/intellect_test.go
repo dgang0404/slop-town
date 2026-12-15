@@ -86,13 +86,19 @@ func TestTheThoughtfulQuestion(t *testing.T) {
 	if !has() {
 		t.Fatal("the thoughtful question isn't open")
 	}
+	g, ok := b.hoping(guest)
+	if _, remembers := b.strongestMemory(guest); !ok || remembers {
+		t.Fatal("seed 42's guest has no hope, or a memory before it", ok)
+	}
+	hope := g.Hope
+	t.Log(hope)
 	for i, tc := range []struct {
 		set   func(*SpatialEntity)
 		reply string
 	}{
-		{func(e *SpatialEntity) {}, "Nothing much, really."},
+		{func(e *SpatialEntity) {}, hope}, // Nothing pressing: what they hope for in life (goals.go).
 		{func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 60 }, "Honestly, something's been getting on my nerves."},
-		{func(e *SpatialEntity) { e.Irritated, e.IrritatedFade, e.Mood, e.MoodFade = 0, 0, -2, 60 }, "I've been feeling low lately."},
+		{func(e *SpatialEntity) { e.Irritated, e.IrritatedFade, e.Embarrassed, e.EmbarrassedFade = 0, 0, 1, 60 }, "I made a fool of myself earlier"},
 	} {
 		withTraits(c.town, guest, tc.set)
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("mind-", i), ActionSpeak, ActionArgs{Target: guest, Speech: MindLine}))

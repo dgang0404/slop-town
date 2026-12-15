@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -10,7 +11,7 @@ import (
 func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	t.Parallel()
 	const player, clerk = "town/player", "town/clerk"
-	c := secondTableTown(t, true)
+	c := fullTownCoordinator(t, 42)
 	ask := func(id string, line SpeechLine) Result {
 		return c.Submit(player, spatialProposal(c, id, ActionAskTable, ActionArgs{Speech: line}))
 	}
@@ -33,13 +34,13 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 			t.Fatal(r)
 		}
 	}
-	if choices, err := c.TableChoices(player); err != nil || len(choices) != len(tableQuestions) {
+	// The open questions come first; drawing in a quiet guest may follow (ways.go).
+	if choices, err := c.TableChoices(player); err != nil || len(choices) < len(tableQuestions) || !slices.EqualFunc(choices[:len(tableQuestions)], tableQuestions, func(a, b DialogueChoice) bool { return a.Line == b.Line }) {
 		t.Fatal(choices, err)
 	}
-	// Seed 42 makes the clerk a little more outgoing than the guest.
-	if g, k := c.town.Entities["town/guest"].Outgoing, c.town.Entities[clerk].Outgoing; g != 6 || k != 7 {
-		t.Fatal(g, k)
-	}
+	// The clerk a little more outgoing than the guest.
+	withTraits(c.town, "town/guest", func(e *SpatialEntity) { e.Outgoing = 6 })
+	withTraits(c.town, clerk, func(e *SpatialEntity) { e.Outgoing = 7 })
 	// Both remember the table talk. The more outgoing one answers.
 	if r := ask("conversation", conversation); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "You ask the table, “Have you had a chance to talk with anyone lately?”\nThe clerk replies, “The guest asked me whether we should come back after closing.”") {
@@ -50,8 +51,9 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 		t.Fatal(r)
 	}
 	// Tell the clerk something firsthand. Now only the clerk knows.
+	porterSitsBy(t, c)
 	var share DialogueChoice
-	for share.Words == "" && c.clock.Tick() < 24 {
+	for share.Words == "" && c.clock.Tick() < 30 {
 		choices, err := c.DialogueChoices(player, clerk)
 		if err != nil {
 			t.Fatal(err)
@@ -109,20 +111,5 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
-	}
-	// A version 34 town keeps its fixed order: the guest is asked first. Who
-	// opened the table's talk depends on the town's own version, so either
-	// retelling can follow.
-	c.town.ContentVersion = secondTableVersion
-	if r := ask("before-outgoing", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “") {
-		t.Fatal(r)
-	}
-}
-
-func TestNoTableInAnOrdinaryTown(t *testing.T) {
-	t.Parallel()
-	c := secondTableTown(t, false)
-	if choices, err := c.TableChoices("town/player"); err != nil || choices != nil {
-		t.Fatal(choices, err)
 	}
 }

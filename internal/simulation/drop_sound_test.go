@@ -102,11 +102,11 @@ func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 func TestImpactBelongsToTheDroppedItem(t *testing.T) {
 	t.Parallel()
 	const player, spoon, other = "town/player", "town/object-2", "town/other"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
+	c := fullTownCoordinator(t, 42) // town/object-2 is the bakery's spatula.
 	item := c.town.Entities[spoon]
+	if item.DropSound != Clatter {
+		t.Fatal(item.Name, item.DropSound)
+	}
 	item.Placement = Placement{HolderID: player}
 	c.town.Entities[spoon] = item
 	item.DropSound = ""

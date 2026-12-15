@@ -11,17 +11,15 @@ import (
 func TestOutgoingNeighborAnswersFirst(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := secondTableTown(t, true)
-	if c.town.ContentVersion != latestTableVersion {
-		t.Fatal(c.town.ContentVersion)
-	}
-	// This test covers the threshold rule of version 36.
-	c.town.ContentVersion = chimeInVersion
+	c := fullTownCoordinator(t, 42)
+	withTraits(c.town, clerk, func(e *SpatialEntity) { e.Outgoing = 7 })
+	withTraits(c.town, guest, func(e *SpatialEntity) { e.Outgoing = 4 })
 	for i, d := range []Direction{South, South} {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
+	porterSitsBy(t, c)
 	var share DialogueChoice
 	for share.Words == "" && c.clock.Tick() < 24 {
 		choices, err := c.DialogueChoices(player, clerk)
@@ -89,11 +87,6 @@ func TestOutgoingNeighborAnswersFirst(t *testing.T) {
 	c.town.Entities[clerk] = modest
 	if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: hearsay})); r.Status != "accepted" ||
 		!strings.Contains(r.Message, "The clerk replies, “You told me "+told) || strings.Contains(r.Message, "answers first") {
-		t.Fatal(r)
-	}
-	// A version 35 town keeps people answering for themselves.
-	c.town.ContentVersion = outgoingVersion
-	if r := askGuest("before-chime-in"); r.Status != "accepted" || strings.Contains(r.Message, "answers first") {
 		t.Fatal(r)
 	}
 }

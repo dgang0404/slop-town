@@ -18,7 +18,7 @@ func deathPack() Pack { return Pack{Ref: PackRef{"mystery", 1}, Themes: []string
 // visitor lying on a free floor cell beside the player.
 func deadVisitorTown(t *testing.T) *Coordinator {
 	t.Helper()
-	c := crateTown(t, 5)
+	c := fullCrateTown(t, 5)
 	b := c.town
 	lists, err := ComposeContent([]Pack{deathPack()})
 	if err != nil {
@@ -36,7 +36,7 @@ func deadVisitorTown(t *testing.T) *Coordinator {
 			}
 		}
 		if free {
-			b.Entities[visitor] = SpatialEntity{Name: "visitor", Kind: Actor, Dead: true, Placement: Placement{Cell: cell}}
+			b.Entities[visitor] = SpatialEntity{Name: "visitor", Kind: Actor, Dead: true, Placement: Placement{Cell: cell}, LowAt: 2, GoodAt: 2} // Spirit lines, as everyone in a full town has.
 			break
 		}
 	}

@@ -48,18 +48,22 @@ func TestAnApologySmoothsThingsOver(t *testing.T) {
 }
 
 // From charm 7 a first introduction makes a friend a step sooner; once known,
-// introducing yourself again makes no difference.
+// introducing yourself again is refused, so it can't add more.
 func TestCharmMakesAFirstImpression(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	for charm, want := range map[int]int{firstImpressionLvl - 1: 0, firstImpressionLvl: 1} {
 		c, _ := questTown(t, "wooden-spoon")
 		withTraits(c.town, player, func(e *SpatialEntity) { e.Charm = charm })
-		withTraits(c.town, guest, func(e *SpatialEntity) { e.Warm = 5 })
-		for i := range 2 {
-			if r := c.Submit(player, spatialProposal(c, fmt.Sprint("intro-", i), ActionIntroduce, ActionArgs{Target: guest})); r.Status != "accepted" {
-				t.Fatal(r)
-			}
+		withTraits(c.town, guest, func(e *SpatialEntity) {
+			e.Warm = 5
+			e.KnownBefore = slices.DeleteFunc(slices.Clone(e.KnownBefore), func(id string) bool { return id == player }) // Strangers, so the player can introduce themselves.
+		})
+		if r := c.Submit(player, spatialProposal(c, "intro", ActionIntroduce, ActionArgs{Target: guest})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+		if r := c.Submit(player, spatialProposal(c, "again", ActionIntroduce, ActionArgs{Target: guest})); r.Status != "rejected" {
+			t.Fatal(r)
 		}
 		if got := c.town.Entities[guest].Affection[player]; got != want {
 			t.Fatal(charm, got)

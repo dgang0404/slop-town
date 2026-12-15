@@ -35,36 +35,8 @@ func TestStrengthStarts(t *testing.T) {
 	}
 }
 
-// crateTown puts the player beside the open crate with a given strength.
-func crateTown(t *testing.T, strength int) *Coordinator {
-	t.Helper()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b := c.town
-	holder := b.SupplyHolder
-	if holder == "" {
-		holder = b.supplyHolderID()
-	}
-	crate := b.Entities[holder]
-	crate.Open = true
-	b.Entities[holder] = crate
-	if _, ok := b.Entities["town/flour"]; !ok {
-		b.Entities["town/flour"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight, Placement: Placement{HolderID: holder}}
-	}
-	beside := crate.Placement.Cell
-	beside.Y++
-	moveTo(b, "town/player", Placement{Cell: beside})
-	withTraits(b, "town/player", func(e *SpatialEntity) { e.Strength = strength })
-	if err := b.Validate(); err != nil {
-		t.Fatal(err)
-	}
-	return c
-}
-
-// fullCrateTown is crateTown on a full town (full-town-cleanup.md); crateTown keeps the
-// practice town for the tests not moved yet.
+// fullCrateTown is seed 42's full town with the player beside the open
+// supply holder, at the given strength.
 func fullCrateTown(t *testing.T, strength int) *Coordinator {
 	t.Helper()
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)

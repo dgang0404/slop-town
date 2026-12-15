@@ -36,17 +36,13 @@ func TestEveryTownHasTheMirrorQuest(t *testing.T) {
 	if len(givers) < 3 || len(wants) != len(questWants) || len(kinds) < 4 {
 		t.Fatal("the seed doesn't vary the quest", givers, wants, kinds)
 	}
-	// Older towns, and towns before the second table, have none.
-	if b := secondTableTown(t, false).town; len(b.Quests) != 0 || b.Entities[keepsakeID].Kind != "" {
-		t.Fatal(b.Quests)
-	}
 }
 
 // questTown seats the quest with the guest at the table and puts the player
 // beside them, carrying what the guest wants.
 func questTown(t *testing.T, want string) (*Coordinator, string) {
 	t.Helper()
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	const guest = "town/guest"
 	q := b.Quests[0]
