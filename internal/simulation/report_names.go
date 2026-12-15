@@ -6,13 +6,9 @@ package simulation
 // Lina Rossi sit down.”, not “the Lina Rossi”), the player by their own name
 // (“I saw Oskar Novak take the spatula.”, not “the player”), and anyone else
 // by what they do (“the porter”). This covers reported sightings, the
-// introductions people mention, and sightings in the journal. Older towns
-// keep their wording.
+// introductions people mention, and sightings in the journal.
 
 var reportNamePhraseIDs = []string{"sighting-intro-named", "sighting-intro-named-confirm", "journal-saw-intro-named"}
-
-// namesInReports reports whether this town names people properly in reports.
-func (b *Town) namesInReports() bool { return true }
 
 // introducedWords is “Lina Rossi introduced herself to me.”, or the confirm
 // form “So Lina Rossi introduced herself to you?”.

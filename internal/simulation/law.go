@@ -173,17 +173,6 @@ func (b *Town) patrol(id string, e SpatialEntity, tick int64, act func(Proposal)
 	return effect, true
 }
 
-// onBeat reports whether someone is an officer out walking their beat: they
-// pass by all day, so, like a busy street, they stop a wait only if they
-// matter to the one waiting (long_wait.go).
-func (b *Town) onBeat(id string) bool {
-	bz := b.station()
-	if bz == nil || !slices.Contains(bz.Helpers, id) {
-		return false
-	}
-	return b.outdoors(b.Entities[id].Placement.Cell) // On the beat, or on their way to or from it.
-}
-
 // beat is the door an officer is walking to now: the seed picks one from
 // every front on the streets for each leg.
 func (b *Town) beat(id string, tick int64) CellPosition {

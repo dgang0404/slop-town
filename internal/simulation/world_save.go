@@ -31,9 +31,6 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	if clock == nil || b.WorldID != world || b.Seed != clock.seed || clock.draws["geography"] != 1 {
 		return nil, fmt.Errorf("bakery does not match the committed world and clock")
 	}
-	if b.GeneratorVersion >= 2 && (clock.draws["furnishing"] != 5) {
-		return nil, fmt.Errorf("invalid furnished bakery version or stream")
-	}
 	if b.Mystery != nil && b.Mystery.FearTick > clock.Tick() {
 		return nil, fmt.Errorf("fear onset is in the future")
 	}
@@ -46,16 +43,6 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 		return nil, err
 	}
 	prefix := url.PathEscape(world) + "/"
-	if b.GeneratorVersion >= 3 && !b.validWorkroom(prefix) {
-		return nil, fmt.Errorf("invalid saved workroom")
-	}
-	if b.GeneratorVersion == 4 {
-		order := b.Entities[prefix+"order"]
-		tool := b.Entities[order.RequestedItem]
-		if order.Kind != Item || order.Portable || order.Placement != b.Entities[prefix+"workbench"].Placement || tool.Kind != Item || !tool.Portable {
-			return nil, fmt.Errorf("invalid workroom supply order")
-		}
-	}
 	if !b.validSecondTable(prefix) {
 		return nil, fmt.Errorf("missing second table")
 	}

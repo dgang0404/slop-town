@@ -68,33 +68,3 @@ func TestSecondMintHarvest(t *testing.T) {
 		t.Fatal("unexpected growth events", unfolds)
 	}
 }
-
-func TestOlderPracticeAllowsOneHarvest(t *testing.T) {
-	t.Parallel()
-	const planter, player = "town/mint", "town/player"
-	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	usePracticeVersion(c.town, harvestContentVersion)
-	harvest := spatialProposal(c, "pick", ActionHarvest, ActionArgs{Target: planter})
-	if r := c.Submit(player, spatialProposal(c, "water", ActionWater, ActionArgs{Target: planter})); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	for i := int64(0); i < c.town.leafDelay(planter); i++ {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint(i), ActionWait, ActionArgs{})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
-	if r := c.Submit(player, harvest); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	for range 12 {
-		if r := c.Submit(player, spatialProposal(c, "wait", ActionWait, ActionArgs{})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "pick-2", ActionHarvest, ActionArgs{Target: planter})); r.Code != "already_in_state" {
-		t.Fatal("old town allowed a second harvest", r)
-	}
-}

@@ -21,7 +21,6 @@ package simulation
 //     strength.
 //
 // The same rules hold for the player, who starts in the middle of each.
-const traitEffectsVersion = 61
 
 func (b *Town) traitHigh(level int) bool {
 	return level >= focusedLevel

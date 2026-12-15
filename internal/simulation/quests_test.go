@@ -253,7 +253,7 @@ func TestWorkersWorkWhateverTheirOutgoingLevel(t *testing.T) {
 			}
 			for _, id := range workers {
 				e := c.town.Entities[id]
-				seen = append(seen, fmt.Sprint(id, e.Placement, e.Seated, e.BakingBouts, e.WorkroomToolUseTick))
+				seen = append(seen, fmt.Sprint(id, e.Placement, e.Seated, e.BakingBouts))
 			}
 		}
 		return seen

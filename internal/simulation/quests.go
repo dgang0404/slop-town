@@ -24,9 +24,8 @@ import (
 // sight, until someone asks. A request is remembered by the person told, who
 // can list the ones still open with the tasks command.
 const (
-	questVersion = 63
-	mirrorQuest  = "mirror"
-	helpIntent   = "ask_help"
+	mirrorQuest = "mirror"
+	helpIntent  = "ask_help"
 )
 
 // HelpLine asks someone if they need a hand.
@@ -52,9 +51,6 @@ var questWants = []QuestWant{
 // which a town has (owner request, 30 November 2026: everything is
 // procedural). Its ID is what a save records, and a content pack can add its own.
 type Keepsake struct{ ID, Name, Use string }
-
-// keepsakeVersion (65): the seed picks the keepsake, instead of always a mirror.
-const keepsakeVersion = 65
 
 var keepsakes = []Keepsake{
 	{"pocket-mirror", "pocket mirror", "You spend a minute looking yourself over in the pocket mirror."},

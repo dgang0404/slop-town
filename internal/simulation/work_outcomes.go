@@ -23,8 +23,7 @@ import (
 //
 // Like job practice, outcomes run on town time only.
 const (
-	workOutcomesVersion = 71
-	breadIntent         = "ask_bread"
+	breadIntent = "ask_bread"
 )
 
 // Batches of bread, from worst to best.

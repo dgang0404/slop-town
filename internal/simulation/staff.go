@@ -33,9 +33,7 @@ func (b *Town) addHelpers() {
 		return
 	}
 	spare := b.spareGrownUps("town/helpers")
-
 	b.hireToBalance(spare)
-	return
 }
 
 // shiftOf is the part of a business's day someone works there, in minutes

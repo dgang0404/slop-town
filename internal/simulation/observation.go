@@ -607,41 +607,6 @@ func (b *Town) contentsVisible(id, actorID string) bool {
 	return true
 }
 
-func appearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
-	switch e.Kind {
-	case Telephone:
-		if e.Disconnected {
-			return e.Name, "T", "disconnected"
-		}
-		return e.Name, "T", "in working order"
-	case Planter:
-		return e.Growth.condition(regrowth).appearance(e.Name)
-	case Door:
-		if e.Open {
-			return "open " + e.Name, "/", "open"
-		}
-		return "closed " + e.Name, "+", "closed"
-	case Container:
-		if e.Open {
-			return "open " + e.Name, "c", "open"
-		}
-		return "closed " + e.Name, "C", "closed"
-	case Actor:
-		if e.Dead {
-			return e.Name + " lying still", "a", "lying still"
-		}
-		if e.HiddenBehind != "" {
-			return e.Name + " crouching", "a", "crouching"
-		}
-		if e.Seated {
-			return e.Name + " sitting", "a", "sitting"
-		}
-		return e.Name, "a", "standing"
-	default:
-		return e.Name, "*", ""
-	}
-}
-
 // Keep all symbols on a shared tile, including a spoon dropped at the observer's feet.
 func renderTiles(tiles [][]string) string {
 	widest := 0

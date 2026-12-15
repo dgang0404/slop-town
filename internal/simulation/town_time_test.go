@@ -48,14 +48,6 @@ func TestTheWorkroomShiftRunsOnTownTime(t *testing.T) {
 			t.Fatal(tc.tick, b.inWorkroomRound(tc.tick), b.workShiftIndex(tc.tick))
 		}
 	}
-	// A tool used early in a shift still counts for that shift, not the next.
-	worker := workerID(t, b, 0)
-	e := b.Entities[worker]
-	e.WorkroomToolUseTick = 40
-	b.Entities[worker] = e
-	if !b.bakerUsedToolThisShift(worker, shift) || b.bakerUsedToolThisShift(worker, shift+1) {
-		t.Fatal("tool use shift")
-	}
 	t.Log("leg", leg, "shift", shift)
 }
 

@@ -152,7 +152,7 @@ func (b *Town) rumoredWho(about, owner string) string {
 // theName is how someone is named in what people say: a townsperson by their
 // name, anyone else by their role, “the porter”.
 func (b *Town) theName(id string) string {
-	if name := b.Entities[id].IdentityName; name != "" && b.namesInReports() {
+	if name := b.Entities[id].IdentityName; name != "" {
 		return name // The player, by their own name (report_names.go).
 	}
 	if b.isTownsfolk(id) {

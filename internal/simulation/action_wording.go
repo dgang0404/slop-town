@@ -665,10 +665,6 @@ func (b *Town) kneadMessage(light bool) string {
 	return b.phrase("knead-dense", "You knead the dough into a dense loaf.")
 }
 
-func (b *Town) kneadUnavailableHere() string {
-	return b.phrase("knead-unavailable", "You can't knead dough here.")
-}
-
 func (b *Town) kneadNeedBench() string {
 	fallback := "You need to stand at the prep bench to knead dough."
 	text := b.phrase("knead-need-bench", fallback)
@@ -933,10 +929,6 @@ func (b *Town) checkInReply(c workCondition) string {
 	default:
 		return ""
 	}
-}
-
-func (b *Town) rumorSitDownAct() string {
-	return b.phrase("rumor-sit-down", " sit down")
 }
 
 func (b *Town) spokenLines(x Exchange) (string, string) {

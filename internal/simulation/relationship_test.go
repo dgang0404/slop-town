@@ -109,23 +109,27 @@ func TestRestoreInvalidIntroduction(t *testing.T) {
 	first := NotebookEntry{Tick: 1, SourceSequence: 2, Action: ActionIntroduce, Subject: player, Target: porter}
 	second := first
 	second.SourceSequence++
+	if !restores(t, c.town, c) {
+		t.Fatal("the untouched town doesn't load")
+	}
 	for _, tc := range []struct {
-		owner   string
-		version int
-		notes   []NotebookEntry
+		owner string
+		notes []NotebookEntry
 	}{
-		{"town/baker", relationshipContentVersion, []NotebookEntry{first}},
-		{porter, emotionContentVersion, []NotebookEntry{first}},
-		{porter, relationshipContentVersion, []NotebookEntry{first, second}},
+		{"town/nobody", []NotebookEntry{first}},
+		{porter, []NotebookEntry{first, second}},
 	} {
-		usePracticeVersion(c.town, tc.version)
+		saved := c.town.Notebooks
 		c.town.Notebooks = map[string][]NotebookEntry{tc.owner: tc.notes}
 		raw, err := c.town.Snapshot()
+		c.town.Notebooks = saved
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreTown(raw, c.scope.WorldID, c.clock); err == nil {
+		_, err = RestoreTown(raw, c.scope.WorldID, c.clock)
+		if err == nil {
 			t.Fatalf("invalid introduction accepted: %+v", tc)
 		}
+		t.Log(tc.owner, len(tc.notes), err)
 	}
 }

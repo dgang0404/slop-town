@@ -4,37 +4,7 @@ package simulation
 import (
 	"bytes"
 	"testing"
-
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
-
-// Use the item properties that shipped with the selected practice rules so a
-// restore test can exercise the particular invalid field it installs.
-func usePracticeVersion(b *Town, version int) {
-	b.ContentVersion = version
-	if version < bakingContentVersion {
-		b.PrepCell = CellPosition{}
-	}
-	for id, e := range b.Entities {
-		if (version < plantContentVersion && e.Kind == Planter) || (version < phoneContentVersion && e.Kind == Telephone) {
-			delete(b.Entities, id)
-			continue
-		}
-		if version < examineContentVersion {
-			e.CloseDetail = ""
-		}
-		if version < coverContentVersion {
-			e.ProvidesCover = false
-		}
-		if version < dropSoundContentVersion {
-			e.DropSound = ""
-		}
-		if version < bakingContentVersion {
-			e.BakingBouts, e.BakingKneads = 0, 0
-		}
-		b.Entities[id] = e
-	}
-}
 
 func TestTownSnapshotRoundTrip(t *testing.T) {
 	t.Parallel()
@@ -80,34 +50,33 @@ func TestTownSnapshotRoundTrip(t *testing.T) {
 
 func TestRestoreInvalidRestState(t *testing.T) {
 	t.Parallel()
+	c := fullTownCoordinator(t, 42)
+	if !restores(t, c.town, c) {
+		t.Fatal("the untouched town doesn't load")
+	}
+	worker := workerID(t, c.town, 0)
 	for _, tc := range []struct {
 		id      string
-		version int
 		fatigue int
 		seated  bool
 	}{
-		{"town/baker", restContentVersion, -1, false},
-		{"town/player", restContentVersion, fatigueLimit + 1, false},
-		{"town/baker", restContentVersion, 1, true},
-		{"town/object-2", restContentVersion, 0, true},
-		{"town/baker", residentContentVersion, 1, false},
+		{worker, -1, false},
+		{"town/player", fatigueLimit + 1, false},
+		{c.town.startingUtensilID(), 0, true},
 	} {
-		clock := NewTimeline(42)
-		b, err := generateNotebookTown(TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}, "town", clock)
-		if err != nil {
-			t.Fatal(err)
-		}
-		b.ContentVersion = tc.version
-		e := b.Entities[tc.id]
+		c := fullTownCoordinator(t, 42)
+		e := c.town.Entities[tc.id]
 		e.Fatigue, e.Seated = tc.fatigue, tc.seated
-		b.Entities[tc.id] = e
-		data, err := b.Snapshot()
+		c.town.Entities[tc.id] = e
+		data, err := c.town.Snapshot()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreTown(data, "town", clock); err == nil {
+		_, err = RestoreTown(data, "town", c.clock)
+		if err == nil {
 			t.Fatalf("accepted invalid saved state: %+v", tc)
 		}
+		t.Log(tc.id, err)
 	}
 }
 

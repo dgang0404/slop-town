@@ -123,10 +123,6 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		add(BreadLine, b.breadWords())
 	}
 
-	if b.GeneratorVersion >= 4 && b.supplyContact(listener) && !grieving {
-		add(SpeechLine{Topic: "workroom", Intent: "ask_supplies", Tone: "curious"}, "Do you need anything for the workroom?")
-	}
-
 	for _, choice := range b.correctionLines(view.ObserverID, listener) {
 		add(choice.Line, choice.Words)
 	}
@@ -238,7 +234,6 @@ func (b *Town) sightingWords(fact NotebookEntry, hearer string, confirm bool) st
 
 // sightingWordsBy is sightingWords told by teller, the one who saw it.
 func (b *Town) sightingWordsBy(fact NotebookEntry, teller, hearer string, confirm bool) string {
-	name := b.Entities[fact.Subject].Name
 	if fact.Overheard {
 		return b.overheardAccount(fact, fact.Subject == hearer, fact.Target == hearer, confirm)
 	}
@@ -252,16 +247,7 @@ func (b *Town) sightingWordsBy(fact NotebookEntry, teller, hearer string, confir
 			}
 			return b.phrase("sighting-intro-self", "You introduced yourself to me.")
 		}
-		self := b.pronounReflexive(fact.Subject)
-		if b.namesInReports() {
-			return b.introducedWords(fact.Subject, self, confirm, false) // report_names.go
-		}
-		if confirm {
-			return b.fillPhrase("sighting-intro-other-confirm", "So the "+name+" introduced "+self+" to you?",
-				map[string]string{"name": name, "self": self})
-		}
-		return b.fillPeoplePhrase("sighting-intro-other", b.theWhoCap(name)+" introduced "+self+" to me.",
-			map[string]string{"name": name, "self": self})
+		return b.introducedWords(fact.Subject, b.pronounReflexive(fact.Subject), confirm, false) // report_names.go
 	}
 	if confirm {
 		act := b.perceivedAct(fact, hearer, "")
@@ -612,9 +598,6 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			if b.cameToSee(listener, speaker, b.now) {
 				x.Reply = b.phrase("seek-greet-back", "Good to see you.") // They came looking for you (seek.go).
 			}
-			if b.GeneratorVersion >= 4 {
-				b.offerHelperNumber(&x, listener, speaker)
-			}
 		}
 		b.greetWithNews(&x, speaker, listener) // An outgoing person's news, unasked (manners.go).
 		if x.Reply == b.greetReply() || x.Reply == b.greetKnownReply() {
@@ -743,25 +726,6 @@ func (b *Town) sawSupplyDelivery(witness, helper, tool, drawer string) bool {
 		}
 	}
 	return false
-}
-
-// The baker can follow up on a favor they personally witnessed. This passes
-// one person's number to one listener through the ordinary disclosure event.
-func (b *Town) offerHelperNumber(x *Exchange, baker, helper string) {
-	prefix := url.PathEscape(b.WorldID) + "/"
-	if !b.supplyContact(baker) || b.contact(helper, baker, ActionCall).Number != "" {
-		return
-	}
-	tool := b.Entities[prefix+"order"].RequestedItem
-	if !b.sawSupplyDelivery(baker, helper, tool, prefix+"workbench") {
-		return
-	}
-	if b.Entities[tool].Placement.HolderID != baker && b.Entities[baker].WorkroomToolUseTick == 0 {
-		return
-	}
-	x.ContactGiver = baker
-	x.Number, _ = b.phoneLine(baker)
-	x.Reply += " Thanks for bringing the " + b.Entities[tool].Name + ". " + b.shareNumberWords(baker)
 }
 
 // The reply to an open question when the listener has nothing that fits.

@@ -375,7 +375,27 @@ The 121 tests that build a practice town through a shared helper were switched t
 - **A gap found:** without a town, the journal wrote "I saw the  take…" with no name. It now falls back to the name the sighting carries when the town doesn't know the person. In a real town every person is known, so nothing changes there.
 - **Found by the merge:** `TestHourWaitsInAVillage` expected five hour-long waits to end still in the morning. With passing-by merged, strangers walking past no longer stop a wait, so they run to noon. It failed on the merge commit alone, so the fold didn't cause it. The test now checks that the waits stop for the check-ins and move the clock on (300 minutes, three check-ins).
 - **Full check (fresh copy, `GOEXPERIMENT=nojsonv2`):** every package passes, 898 tests (simulation 736 s, terminal 598 s), counting the wait test after its fix. All 18 printouts replay the same, and both smoke runs give `60261db1…e96b5`. Printouts checked: all 18, the base game included.
-- **Still to go in step 1:** the old-version tests that still pass, the names gopls now reports unused (8 constants, 4 functions and methods), the generator-version checks, `generateNotebookTown`, and tidying (comments that mention versions, `namesInReports` always true).
+- **Still to go in step 1:** the old-version tests that still pass, the names gopls now reports unused (8 constants, 4 functions and methods), the generator-version checks, `generateNotebookTown`, and tidying (comments that mention versions, `namesInReports` always true). Done below, except the comments.
+
+### Step 1: the last of the practice code (15 December 2026)
+
+- **Tests that still passed at old versions:**
+  - Three restore tests passed only because the old version was refused before the bad state they set up was ever checked. They now use the current version on a village, and each logs why the save is refused: rest state (bad fatigue, a seated item), stealth practice on an item, and introductions (an unknown owner, a repeated introduction).
+  - The sightings test named `town/baker`, who doesn't exist in a full town. It now uses the town's first worker.
+  - Gone: `TestOlderPracticeAllowsOneHarvest`, which only checked an old rule; `usePracticeVersion`; the practice notebook town (`generateNotebookTown`, `notebookCoordinator`) and its catalog test.
+  - `TestSavesFromBeforeTheCleanUpDontLoad` and the "older town" case of `TestBrokenTownIsRejected` stay: they check old saves are refused.
+- **Generator versions:** every town is made by generator 1. `Generate` refuses `Generated` and `Workroom`, so the furnished (2) and workroom (3 and 4) bakeries can't be built. Their checks are folded, and the code only they reached is gone:
+  - the furnishing and workroom builders and the restore checks for them;
+  - the workroom supplies talk, the helper's number on a greeting, and the baker's workroom round;
+  - `workroom_use.go`, and the two data files only they read (`workplace-supplies.en.json`, `workroom.layout`);
+  - `WorkroomToolUseTick`, which nothing set any more.
+- **Unused names**, found by gopls, removed round by round until none were left:
+  - six version constants, three `seek` chances and `goalJoy`;
+  - `appearance` (twice: one of them the plant's English-only form, which the catalog form replaced), `kneadUnavailableHere`, `rumorSitDownAct`, `staffHostInside`, `onBeat` and `addWorkplaceInterior`;
+  - two `return`s left at the end of a function by the fold.
+- **`namesInReports`** was always true, so it's inlined: reports, lies and the journal name people with `theName`. The old "the porter introduced himself" wording for introductions is gone.
+- **Checked:** all 261 towns save byte for byte as before. Full check on a fresh copy, Go 1.27.4 without `GOEXPERIMENT`: every package passes, 896 tests (simulation 744 s, terminal 592 s); all 18 printouts replay the same, and both smoke runs give `60261db1…e96b5`. Printouts checked: all 18, the base game included.
+- **Left for the words sweep (step 6):** comments that still mention old versions.
 
 ## Stopping it happening again
 

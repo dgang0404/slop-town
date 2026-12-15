@@ -487,7 +487,7 @@ func (b *Town) setOpen(actorID string, actorCell CellPosition, target string, op
 		return spatialEffect{}, b.walkOverTo(target)
 	}
 	name := entity.Name
-	if entity.Kind == Door && b.GeneratorVersion < 3 && !b.isFrontDoor(target) {
+	if entity.Kind == Door && !b.isFrontDoor(target) {
 		name = "door"
 	}
 	if b.lockedTo(target, actorID) {

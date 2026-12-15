@@ -7,11 +7,12 @@ import (
 
 func TestNotebookRestoreChecksSightings(t *testing.T) {
 	t.Parallel()
-	const player, baker = "town/player", "town/baker"
+	const player = "town/player"
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker := workerID(t, c.town, 0)
 	if r := c.Submit(player, spatialProposal(c, "first", ActionRest, ActionArgs{})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
@@ -31,8 +32,10 @@ func TestNotebookRestoreChecksSightings(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := RestoreTown(data, "town", c.clock); err == nil {
+		_, err = RestoreTown(data, "town", c.clock)
+		if err == nil {
 			t.Fatalf("accepted invalid notebook %+v", tc)
 		}
+		t.Log(tc.owner, err)
 	}
 }

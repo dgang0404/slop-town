@@ -31,10 +31,7 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	if fact.Action == SightHandMovement {
 		return b.handMovementPhrase(sight)
 	}
-	who := "the " + sight.Actor.Name
-	if b.isTownsfolk(fact.Subject) || b.namesInReports() {
-		who = b.theName(fact.Subject) // Townsfolk go by their names, the player by theirs (report_names.go).
-	}
+	who := b.theName(fact.Subject) // Townsfolk go by their names, the player by theirs (report_names.go).
 	if first := b.closeName(teller, fact.Subject); first != "" {
 		who = first
 	}
@@ -77,10 +74,7 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 		if fact.Target == "" {
 			return b.fillPhrase("observed-fall", who+" fall", map[string]string{"who": who})
 		}
-		by := "the " + b.Entities[fact.Target].Name
-		if b.isTownsfolk(fact.Target) || b.namesInReports() {
-			by = b.theName(fact.Target)
-		}
+		by := b.theName(fact.Target)
 		if first := b.closeName(teller, fact.Target); first != "" {
 			by = first
 		}

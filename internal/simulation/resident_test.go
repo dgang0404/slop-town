@@ -3,30 +3,7 @@ package simulation
 
 import (
 	"testing"
-
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
-
-// Checkpoint 3 timelines have one scheduled worker and a stationary porter.
-func notebookCoordinator(t *testing.T, seed int64) *Coordinator {
-	t.Helper()
-	c, err := NewCoordinator(Scope{"town", "main"}, seed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	c.town, err = generateNotebookTown(TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}, c.scope.WorldID, c.clock)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return c
-}
-
-func TestNotebookTownNeedsCatalog(t *testing.T) {
-	t.Parallel()
-	if _, err := generateNotebookTown(TownSetup{}, "town", NewTimeline(42)); err == nil {
-		t.Fatal("notebook town used the v1 bakery without catalog")
-	}
-}
 
 func TestBakerUsesSharedDoor(t *testing.T) {
 	t.Parallel()

@@ -62,26 +62,26 @@ func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
 	}
 }
 
-func TestRestoreRejectsStealthPracticeOnItemsAndOldActors(t *testing.T) {
+func TestRestoreRejectsStealthPracticeOnItems(t *testing.T) {
 	t.Parallel()
-	for _, tc := range []struct {
-		id      string
-		version int
-	}{{"town/object-2", stealthPracticeContentVersion}, {"town/player", daylightContentVersion}} {
-		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 4)
-		if err != nil {
-			t.Fatal(err)
-		}
-		usePracticeVersion(c.town, tc.version)
-		entity := c.town.Entities[tc.id]
-		entity.StealthPractice.Floor = true
-		c.town.Entities[tc.id] = entity
-		data, err := c.town.Snapshot()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := RestoreTown(data, "town", c.clock); err == nil {
-			t.Fatalf("accepted unexpected practice for %s in version %d", tc.id, tc.version)
-		}
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 4)
+	if err != nil {
+		t.Fatal(err)
 	}
+	if !restores(t, c.town, c) {
+		t.Fatal("the untouched town doesn't load")
+	}
+	item := c.town.startingUtensilID()
+	entity := c.town.Entities[item]
+	entity.StealthPractice.Floor = true
+	c.town.Entities[item] = entity
+	data, err := c.town.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = RestoreTown(data, "town", c.clock)
+	if err == nil {
+		t.Fatalf("accepted stealth practice on %s", item)
+	}
+	t.Log(err)
 }

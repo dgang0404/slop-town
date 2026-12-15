@@ -19,7 +19,6 @@ import (
 // hour on town time, by the rule strength and intellect use.
 // Persuading people waits for something to persuade them of.
 const (
-	charmVersion       = 67
 	maxCharm           = 10
 	smoothingLevel     = 6 // From here, an apology eases irritation.
 	firstImpressionLvl = 7 // From here, an introduction makes a friend a step sooner.

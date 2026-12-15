@@ -145,15 +145,6 @@ func (b *Town) homeStyle() homeStyle {
 	return style
 }
 
-func (b *Town) staffHostInside(host string) bool {
-	for _, post := range b.Staff {
-		if url.PathEscape(b.WorldID)+"/"+post.LocalID() == host {
-			return post.Station == "inside"
-		}
-	}
-	return false
-}
-
 func (b *Town) hostRole() string {
 	return b.role(b.Home.Host)
 }

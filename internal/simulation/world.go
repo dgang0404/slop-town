@@ -139,7 +139,6 @@ type SpatialEntity struct {
 	TrustFade            map[string]int   `json:",omitempty"` // Minutes on town time, or turns, until each level of trust or distrust fades a step toward zero.
 	HeardComplaints      int              `json:",omitempty"` // Complaining heard lately, 1 to 3. It wears on the listener.
 	HeardComplaintsFade  int              `json:",omitempty"` // Minutes on town time, or turns, until it drops a step.
-	WorkroomToolUseTick  int64            `json:",omitempty"` // Last workroom bench use on this actor's timeline.
 	DropSound            PerceptionKind   `json:",omitempty"` // Sound made when this item hits the floor.
 	StealthPractice      stealthPractice  `json:",omitzero"`
 	ProvidesCover        bool             `json:",omitempty"`
@@ -724,28 +723,9 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 			b.Entities[prefix+"player"] = player
 			b.giveTraits()
 		}
-		if setup.Generated {
-			if setup.Workroom {
-				if err := b.addWorkroom(prefix); err != nil {
-					return nil, err
-				}
-			}
-			if err := b.furnish(&staged, prefix); err != nil {
-				return nil, err
-			}
-		}
 	}
 	*clock = staged
 	return b, nil
-}
-
-// generateNotebookTown builds a starting room with workplace staff for notebook tests.
-func generateNotebookTown(setup TownSetup, worldID string, clock *Timeline) (*Town, error) {
-	b, err := setup.generateStartingRoom(worldID, clock)
-	if err != nil {
-		return nil, err
-	}
-	return b, b.addWorkplaceStaff()
 }
 
 func (b *Town) addInteriorWalls(row int, spaceID, doorName string) {
@@ -756,19 +736,6 @@ func (b *Town) addInteriorWalls(row int, spaceID, doorName string) {
 		}
 	}
 	b.Entities[b.streetDoorID()] = SpatialEntity{Name: doorName, Kind: Door, Placement: Placement{Cell: CellPosition{b.FloorID, 2, row}}}
-}
-func (b *Town) addWorkplaceInterior(row int) {
-	prefix := url.PathEscape(b.WorldID) + "/"
-	b.addInteriorWalls(row, prefix+"bakery", "bakery door")
-	onFloor := func(x, y int) Placement {
-		return Placement{Cell: CellPosition{FloorID: b.FloorID, X: x, Y: y}}
-	}
-	for id, e := range map[string]SpatialEntity{
-		prefix + "crate": {Name: "crate", Kind: Container, Placement: onFloor(3, row-1)},
-		prefix + "spoon": {Name: "wooden spoon", Kind: Item, Portable: true, Placement: Placement{HolderID: prefix + "crate"}},
-	} {
-		b.Entities[id] = e
-	}
 }
 
 // PositionOf follows the placement chain to its floor cell, checking each
@@ -855,7 +822,7 @@ func (b *Town) Validate() error {
 	}
 	for y, row := range b.Cells {
 		for x, cell := range row {
-			if cell.SpaceID != b.StreetID && cell.SpaceID != b.InteriorID && !(b.GeneratorVersion >= 3 && cell.SpaceID == prefix+"workroom") {
+			if cell.SpaceID != b.StreetID && cell.SpaceID != b.InteriorID {
 				return fmt.Errorf("cell (%d,%d) references unknown space %q", x, y, cell.SpaceID)
 			}
 		}
@@ -941,7 +908,7 @@ func (b *Town) Validate() error {
 	}
 
 	for id, e := range b.Entities {
-		if e.RequestedItem != "" && (b.GeneratorVersion != 4 || id != prefix+"order") {
+		if e.RequestedItem != "" {
 			return fmt.Errorf("unexpected supply order on %q", id)
 		}
 		localID, inWorld := strings.CutPrefix(id, prefix)
@@ -1206,9 +1173,6 @@ func (b *Town) Validate() error {
 			}
 		} else if e.RestInPlacePercent != 0 || e.SeekingRestSpot {
 			return fmt.Errorf("unexpected rest preference for %q", id)
-		}
-		if e.WorkroomToolUseTick != 0 && (e.Kind != Actor) {
-			return fmt.Errorf("unexpected workroom tool use for %q", id)
 		}
 		if e.SeekingRestSpot && e.Fatigue != fatigueLimit {
 			return fmt.Errorf("invalid break in progress for %q", id)

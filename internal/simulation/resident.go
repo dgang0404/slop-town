@@ -113,9 +113,6 @@ func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialE
 	if actor.Fatigue < fatigueLimit {
 		// The baker checks the workbench during the last quarter of each shift.
 		// The visit happens even if nobody filled the order.
-		if b.startsWithBaking(b.role(id)) && b.GeneratorVersion >= 4 && b.inWorkroomRound(clock.Tick()) {
-			return b.workroomRound(scope, id, doorID, clock), nil, nil
-		}
 		if actor.Placement.Cell == goal && goal.X == door.X-1 && !actor.Seated {
 			return b.shopfrontIntroduction(scope, id), nil, nil
 		}
@@ -140,59 +137,6 @@ func (b *Town) afterClosing(scope Scope, id, doorID string, door CellPosition) s
 	}
 	rest, _ := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionRest})
 	return rest
-}
-
-// Approach along the main aisle before turning toward the inner door.
-func (b *Town) workroomRound(scope Scope, baker, frontDoor string, clock *Timeline) spatialEffect {
-	prefix := url.PathEscape(scope.WorldID) + "/"
-	inner := prefix + "workroom-door"
-	drawer := prefix + "workbench"
-	tool := b.Entities[prefix+"order"].RequestedItem
-	tick := clock.Tick()
-
-	if b.Entities[tool].Placement.HolderID == baker {
-		return b.workroomWithTool(scope, baker, frontDoor, inner, drawer, tool, tick)
-	}
-	if b.bakerUsedToolThisShift(baker, tick) && b.Entities[tool].Placement.HolderID == drawer {
-		if b.actorInWorkroom(baker, prefix) {
-			entry := b.Entities[inner].Placement.Cell
-			at := b.Entities[baker].Placement.Cell
-			if at != entry {
-				return b.stepToward(scope, baker, entry, inner)
-			}
-			p := Proposal{Scope: scope, Action: ActionOpen, Args: ActionArgs{Target: inner}}
-			if !b.Entities[inner].Open {
-				effect, _ := b.resolveSpatial(baker, p)
-				return effect
-			}
-			aisle := b.Entities[frontDoor].Placement.Cell
-			aisle.X = entry.X
-			if at != aisle {
-				return b.stepToward(scope, baker, aisle, frontDoor)
-			}
-		}
-		return spatialEffect{}
-	}
-
-	entry := b.Entities[inner].Placement.Cell
-	at := b.Entities[baker].Placement.Cell
-	if at.X != entry.X {
-		aisle := b.Entities[frontDoor].Placement.Cell
-		aisle.X = entry.X
-		return b.stepToward(scope, baker, aisle, frontDoor)
-	}
-	if at != entry {
-		return b.stepToward(scope, baker, entry, inner)
-	}
-	p := Proposal{Scope: scope, Action: ActionOpen, Args: ActionArgs{Target: drawer}}
-	if b.Entities[drawer].Open {
-		if b.Entities[tool].Placement.HolderID != drawer {
-			return spatialEffect{}
-		}
-		p.Action, p.Args.Target = ActionTake, tool
-	}
-	effect, _ := b.resolveSpatial(baker, p)
-	return effect
 }
 
 func workStation(door CellPosition, tick, leg int64) CellPosition {

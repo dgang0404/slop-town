@@ -21,7 +21,6 @@ import (
 // at most one an hour on town time, and four sessions raise it a level.
 // Its first book is a recipe book in the crate.
 const (
-	intellectVersion  = 66
 	maxIntellect      = 10
 	thoughtfulLevel   = 6 // From here, the thoughtful question is open.
 	quickLearnerLevel = 7 // From here, skills come in half the practice.

@@ -30,7 +30,6 @@ import (
 //     feeling and a kept memory (memories.go).
 const (
 	goalReached   = "goal_reached"
-	goalJoy       = 3 // Steps of pleasure when a goal comes true.
 	wellLikedBy   = 3
 	learnedLevel  = 9
 	memoryGoal    = "goal"

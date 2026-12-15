@@ -181,19 +181,6 @@ func (g plantGrowth) condition(regrowth bool) PlantCondition {
 	return soilDry
 }
 
-func (condition PlantCondition) appearance(name string) (label, glyph, state string) {
-	switch condition {
-	case clippedStems:
-		return name + clippedStemsLabel, "y", "cut back to short stems"
-	case newLeaves:
-		return name + newLeavesLabel, "Y", "putting out new leaves"
-	case soilDamp:
-		return "damp " + name, "y", "damp"
-	default:
-		return "dry " + name, "y", "dry"
-	}
-}
-
 func (b *Town) plantConditionAppearance(condition PlantCondition, name string) (label, glyph, state string) {
 	switch condition {
 	case clippedStems:

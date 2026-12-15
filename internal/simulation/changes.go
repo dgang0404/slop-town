@@ -109,14 +109,10 @@ func (b *Town) morningErrands(today int64) {
 	}
 	day := uint64(today)
 	shuffle(b.Seed, "errand/askers/"+strconv.FormatUint(day, 10), askers)
-
 	if food, ok := b.streetFoodWantFor(); ok {
 		wants = append(slices.Clip(wants), food) // Lunch from the stand.
 	}
 	b.needfulErrands(today, askers, b.freshWants(wants, day)) // From real needs (needful_requests.go).
-	return
-
-	// Nobody asks for what someone else is asking for (reread.go).
 }
 
 // openRequest is the request this person has out, if any: their most recent
