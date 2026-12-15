@@ -88,6 +88,9 @@ func fullCirclesWith(t *testing.T, seed int64, size string, extra ...string) cir
 func (s circles) place(id string, at Placement, seated bool) {
 	e := s.c.town.Entities[id]
 	e.Placement, e.Seated = at, seated
+	// Put there, not walked: the practice bakery's walking practice
+	// (endurance.go) would otherwise find a route that misses the square.
+	e.WalkedCells = 0
 	s.c.town.Entities[id] = e
 }
 
