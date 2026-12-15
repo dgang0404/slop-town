@@ -46,6 +46,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | A12 | A town that goes on for years: a small save, fading memories, the long-run test | [town calendar](town-calendar.md) | after A11 |
 | A13 | Food and sleep in the base game: rations when chains break, the make-believe coop, vegan-only towns | [food and sleep](food-and-sleep.md), [mods](mods.md) | after A8 |
 | A14 | Fighting as a choice in the moment, and townsfolk who start fights | [law and combat](law-and-combat.md) | after A5 |
+| A15 | Growing in the base game: farms, orchards and vineyards, home gardens, allotments, greenhouses; real produce seeded by climate. Then recipes as data and the foodie pack | [growing](growing.md) | after A5 (owner, 15 December 2026) |
 
 ## Stream B: words and story
 
@@ -90,6 +91,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | E1 | The bug collector's pack: 10,000+ species from open data, with facts as our own sentences | [bug collecting](bug-collecting.md), [decision 0004](../decisions/0004-free-and-open-content.md) | ready now |
 | E2 | Synonym and antonym lists from WordNet for the richer words | [richer words](richer-words.md) | ready now; feeds B2 |
 | E3 | Public-domain books and sheet music for the arts pack | [mods](mods.md) | anytime |
+| E4 | Produce and recipes: crops and varieties from Wikidata by climate and era; public-domain cookbooks and the Wikibooks Cookbook | [growing](growing.md) | ready now; feeds A15 |
 
 ## Gaps found 14 December 2026
 

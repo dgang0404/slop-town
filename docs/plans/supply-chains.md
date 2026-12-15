@@ -124,7 +124,7 @@ The developer tools can show every chain, its links and its breaks, for balancin
 4. **Streamlining.** Extra hands, better ways, and their effects.
 4a. **Money** (owner, 13 December 2026), right after streamlining: [money](money.md).
 5. **Chains as data.** The three links defined in packs; bread and letters as the next two chains; chains given from outside.
-5a. **Farming** (owner, 13 December 2026). The vegetables and fruit come from somewhere: farms at the edge of town, worked by farmhands, with a seeded season and harvest. Carters take the crop to the greengrocer's, and the town's baskets of fruit come from there. Farms break and are streamlined like any other source: a poor harvest, a late cart, an extra hand at harvest time.
+5a. **Farming** (owner, 13 December 2026; worked out in [growing](growing.md), 15 December 2026). The vegetables and fruit come from somewhere: farms at the edge of town, worked by farmhands, with a seeded season and harvest. Carters take the crop to the greengrocer's, and the town's baskets of fruit come from there. Farms break and are streamlined like any other source: a poor harvest, a late cart, an extra hand at harvest time.
 6. **Chains beyond goods.** Jobs first, since every worker already has a place and hours; then the law, care and games, one at a time, each played in a large town.
 
 Each step keeps the small towns working for tests, and is played in a large town with a printout read through.

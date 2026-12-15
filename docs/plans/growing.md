@@ -1,0 +1,65 @@
+# Growing: farms, orchards, gardens and the foodie pack
+
+Owner request, 15 December 2026: "Do we need to go over gardening? Do we have all the fruits and vegetables figured out, and orchards and grape vines and all of that? … The next mod should be the foodie one, where we really utilise the supply chain we made and have it everywhere. One dish could have seven different supply chains, and the dishes can have recipes and be real. There should be free food stuff somewhere; we just need words. It's nice this game is all in the terminal, so finding free open-sourced words can be done!"
+
+Not built. It comes after the job step (owner, 15 December 2026): cooks, farmhands, pickers and the greengrocer need [jobs at any place](workplaces-and-economy.md) first.
+
+## Where things stand
+
+- The food catalog is tiny: the street basket's apple, pear or carrot, and the coop's make-believe food eggs ([food and sleep](food-and-sleep.md)).
+- Farming is one step in [supply chains](supply-chains.md) (5a): farms at the edge of town, a seeded season and harvest, carters to the greengrocer's.
+- A small garden is mentioned as a hobby ([hobbies and play](hobbies-and-play.md)), and the planters grow mint.
+- The [foodie pack](mods.md) is outlined: dishes that need many chains, a vegan version of each, and vegan-only towns.
+
+## The owner's answers (15 December 2026)
+
+1. **All four kinds of growing are in the base game.** The foodie pack builds on them.
+   - **Farms and orchards** at the edge of town: fields, orchards, vineyards and soft fruit, worked by farmhands and pickers. They feed the greengrocer's, the mill and the cider or wine press through the chains.
+   - **Home gardens:** anyone, player or townsperson, can keep a garden, a yard or window boxes as a hobby. They sow, water, weed, pick, and share or swap what they grow.
+   - **Allotments:** shared plots at the edge of town. They bring neighbours, swaps, gossip and a little rivalry over the biggest marrow.
+   - **Greenhouses:** glasshouses that grow out of season. In future towns they're hydroponics bays.
+2. **Real produce, seeded by climate.** Fruit, vegetables, herbs, nuts and vines come from open data. Each town gets its own by climate, region and era, as the [birdwatching pack](mods.md) picks real birds.
+   - The seed picks a town's crops and some named varieties from that list, so one town grows Bramleys and another grows russets.
+   - Each crop has its season of sowing, flowering and harvest ([town calendar](town-calendar.md)), and keeps for a time ([materials](materials.md)).
+   - The make-believe food eggs stay as they are. The crops are real alongside them.
+3. **The foodie pack's recipes:**
+   - **Historical towns:** public-domain cookbooks, so a Victorian town cooks from Victorian books;
+   - **Present-day towns:** the Wikibooks Cookbook (CC BY-SA, credited);
+   - **Future towns:** our own.
+   
+   Each recipe's ingredients become its supply chains. Its steps become a making task at a kitchen ([how a shift plays](workplaces-and-economy.md)).
+4. **Order:** finish the [clean-up](full-town-cleanup.md) and the job step first. Then come growing in the base game, recipes as data (the shared systems, [mods](mods.md)), and the foodie pack.
+
+## How growing works
+
+- **Everything grows over real town time, tick by tick** ([no time jumps](law-and-combat.md)). A plot is sown, comes up, needs water and weeding, and is ready in its season. Weather words colour it. Weather that does damage belongs to the [harsh weather pack](mods.md).
+- **Tending is a task like any other:** by roll, by choices, or by a mini-game where one fits ([how a shift plays](workplaces-and-economy.md)). The same goes for farmhands, gardeners and the player.
+- **Things go wrong by difficulty:** slugs, a late frost, a dry week, birds at the cherries. A poor harvest breaks the chain downstream ([supply chains](supply-chains.md)).
+- **What's grown goes somewhere real:**
+  - farms and orchards go to the greengrocer's, the mill, the press, the café and the shelter's free meals ([going days without food](food-and-sleep.md));
+  - gardens go to the grower's own larder, gifts, swaps and the allotment show.
+- **Growing touches the whole person:** the calm of a garden, pride in a harvest, envy at the show. A garden draws bees and butterflies too ([bug collecting](bug-collecting.md)).
+- **Townsfolk do it too.** Some keep gardens and some don't, by seeded nature and hobbies, never everyone (the same rules for players and townsfolk, [AGENTS.md](../../AGENTS.md)).
+
+## Open data (all allowed by [decision 0004](../decisions/0004-free-and-open-content.md))
+
+| Source | Licence | What for |
+|---|---|---|
+| Wikidata | CC0 | Crops, varieties, plant families, where they grow, names in other languages |
+| USDA FoodData Central | public domain | What each food is made of, for the foodie pack's dishes |
+| Project Gutenberg cookbooks (published before 1930) | public domain | Recipes for historical towns |
+| Wikibooks Cookbook | CC BY-SA 4.0 | Recipes for present-day towns, credited |
+| WordNet (already in the catalog) | WordNet licence | The words for foods and cooking |
+
+**Avoid:** most UN farming (FAO) data, which forbids commercial use, and recipe sites without an open licence. Open Food Facts is under ODbL, a share-alike licence for databases. Ask the owner before using it.
+
+Facts and recipes are written as our own sentences in the catalog's `.sql` files, with the source credited. Lines aren't copied unless their licence allows it.
+
+## Steps (after the job step)
+
+1. **Produce as data:** crops and varieties from Wikidata, by climate and era, with seasons and keeping times. Research can start now, as no code is needed (roadmap stream E).
+2. **Farms and orchards** as places with roles (farmhands, pickers, an orchard keeper, a vintner), on the chains to the greengrocer's, the mill and the press.
+3. **Home gardens and window boxes,** as a hobby for anyone.
+4. **Allotments,** with swaps and a seeded show day ([town calendar](town-calendar.md)).
+5. **Greenhouses** and hydroponics bays.
+6. **Recipes as data** (roadmap A8), then **the foodie pack:** dishes from many chains, the vegan versions, and kitchens and menus that empty when a chain breaks.
