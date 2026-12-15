@@ -28,6 +28,8 @@ Owner request, 14 December 2026: "we need tutorials so npcs or players can expla
 
 **After all of Shakespeare's plays** ([narration engine](narration-engine.md)).
 
+**Onboarding (owner, 15 December 2026).** The master design's onboarding for new players (26.1) is done through mentors, not a separate tutorial. On easy, the seed makes the default mentor strong: skilled and patient enough to show a new player how the game works (moving about, talking, work, the menus) as well as jobs and games. It's still a townsperson with their own life, offered and never forced.
+
 ## The design in detail (14 December 2026)
 
 ### What the code has now

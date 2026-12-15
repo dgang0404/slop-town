@@ -32,21 +32,26 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 
 | # | Item | Plan | Status |
 | --- | --- | --- | --- |
-| A1 | Faster tests | [test speed](test-speed.md) | next, once the eras check is in |
-| A2 | Clear out the early test town, steps 1 and 2: drop the practice games, one way to start | [full-town clean-up](full-town-cleanup.md) | after A1 |
+| A1 | Faster tests | [test speed](test-speed.md) | done, 14 December 2026 (every test in parallel) |
+| A2 | Clear out the early test town, steps 1 and 2: drop the practice games, one way to start | [full-town clean-up](full-town-cleanup.md) | in progress, 15 December 2026: step 1 nearly done |
+| A2b | Marked printouts: each printout gets a marked copy showing where every line came from (catalog, fallback or code), the slot values, the rolls and why waits stopped. Built before any printout is recorded again | [full-town clean-up](full-town-cleanup.md), "marked printouts" | right after clean-up step 1 (owner, 15 December 2026) |
 | A3 | The player's workplace from any place; the first cast become townsfolk (clean-up step 3) | [workplaces](workplaces-and-economy.md), step 3 | after A2 |
 | A4 | Clean-up steps 4 to 7: no fixed cut-offs, fixed numbers swept, words swept, tests and printouts on the full town | [full-town clean-up](full-town-cleanup.md) | after A3 |
 | A5 | Choosing a job at the start or applying; standing at work | [workplaces](workplaces-and-economy.md), step 4 | after A4 |
-| A6 | New places, one or two at a time, each with something to do: florist and apothecary first (owner, 14 December), then fire station, builder's yard, hospital, council, job centre, undertaker's, goods yard, farms and the mill, the rest of the missing list | [workplaces](workplaces-and-economy.md), step 5 | after A5 |
+| A6 | New places, one or two at a time, each with something to do: florist and apothecary first (owner, 14 December), then fire station, builder's yard, hospital, council, job centre, undertaker's, goods yard, farms and the mill, the rest of the missing list | [workplaces](workplaces-and-economy.md), step 5; the hospital and the council (joining it) in [council and care](council-and-care.md) | after A5 |
 | A7 | The town calendar: season length chosen at a new game, weekdays and shop hours, the town's own days, birthdays | [town calendar](town-calendar.md) | after A6, or between new places |
 | A8 | The shared systems for mods: damage and condition, crafting recipes as data, chains with several inputs, skills as data | [mods work together](mods.md), [materials](materials.md) | after A7 |
-| A9 | Finish the mystery (step 10): the body found by whoever comes across it, mourners at the graveside, visiting the grave | [murder mystery](murder-mystery.md) | after A3, can slot in anywhere after |
+| A9 | Finish the mystery (step 10): the body found by whoever comes across it, mourners at the graveside, visiting the grave | [murder mystery](murder-mystery.md) | the owner thinks it's basically done (15 December 2026): check what's left of step 10 with the owner; after A3, can slot in anywhere after |
 | A10 | The newspaper: a small daily and a bigger Sunday paper | [town news](town-news.md) | after A9 |
-| A11 | Lives that move on: ages, births, newcomers, growing old | [town calendar](town-calendar.md) | after A10 |
+| A11 | Lives that move on: ages, births, newcomers, growing old; couples spending time together and children going to school ([procedural towns](procedural-towns.md), "Not yet") | [town calendar](town-calendar.md) | after A10 |
 | A12 | A town that goes on for years: a small save, fading memories, the long-run test | [town calendar](town-calendar.md) | after A11 |
-| A13 | Food and sleep in the base game: rations when chains break, the make-believe coop, vegan-only towns | [food and sleep](food-and-sleep.md), [mods](mods.md) | after A8 |
+| A13 | Food and sleep in the base game: rations when chains break, the make-believe coop, vegan-only towns, going days without food, needing the toilet | [food and sleep](food-and-sleep.md), [mods](mods.md) | after A8 |
 | A14 | Fighting as a choice in the moment, and townsfolk who start fights | [law and combat](law-and-combat.md) | after A5 |
 | A15 | Growing in the base game: farms, orchards and vineyards, home gardens, allotments, greenhouses; real produce seeded by climate. Then recipes as data and the foodie pack | [growing](growing.md) | after A5 (owner, 15 December 2026) |
+| A16 | Money, steps 5 to 7: paying for clothes, furniture, the gym and the cinema as each is built; earning from hobbies (performing, selling what you make, teaching); selling or swapping what you grow | [money](money.md) | with the features they pay for (D5, D7, A15) |
+| A17 | Chains beyond goods: jobs, the law, care and games as three-part chains | [supply chains](supply-chains.md), step 6 | after A5 |
+| A18 | The big town's later steps: level of detail, districts, transport, town shapes (hills, bridges, layered streets), then the city | [big town](big-town.md) | after G2 (speed) |
+| A19 | More than one kind of hidden purpose for a seed: the murder mystery is one; others to design, each fair to discover (master design 13.2; owner, 15 December 2026) | [murder mystery](murder-mystery.md) to start | after A9; needs design with the owner |
 
 ## Stream B: words and story
 
@@ -54,9 +59,10 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | --- | --- | --- | --- |
 | B1 | All of Shakespeare's plays, steps 2 to 4: new kinds of moment, the histories and tragedies, each part breaking ties its own way | [narration engine](narration-engine.md) | after A3 (the owner put workplaces first) |
 | B2 | Richer words with slots for every kind of word, synonym and antonym lists from WordNet, tagged so mods add to them; rewrite the first batch that way | [richer words](richer-words.md) | anytime; first the word-list tables, then a piece at a time |
-| B3 | Mentors: explaining how things work; a default mentor on easy, earned on hard | [mentors](mentors.md) | after B1 |
+| B3 | Mentors: explaining how things work; a default mentor on easy, earned on hard. On easy the seed makes the default mentor strong, so they also teach a new player the game (onboarding, master design 26.1; owner, 15 December 2026) | [mentors](mentors.md) | after B1 |
 | B4 | Dreams: seeded, easily forgotten, nightmares that hint at the truth | [dreams](dreams.md) | after A11 |
 | B5 | Greetings and the depth answers: no second introductions, handshakes, waits that show what happens, grief both ways, noticing who was there | [depth](depth.md), [narration engine](narration-engine.md) | after B2 |
+| B6 | Group talk's last parts: interrupting, waiting for a gap, listening closely to a nearby circle, a quiet word to someone you know | [group talk and feelings](group-talk-feelings.md), §5 | after B5 |
 
 ## Stream C: terminal
 
@@ -70,6 +76,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | C5c | The arcade in the base game: open-source games in the game window, by hand or by roll, high scores; seeded classical MIDI while the window is open | [pastimes](pastimes.md), [sound](sound.md) | after C5b and the first sound work |
 | C5b | The game window: hidden until a game starts, slides in and the screen reflows, free art in the client, animation can be turned off | [pastimes](pastimes.md), "The game window" | before D4b's first full game; the card games can use it at once |
 | C6 | Choosing a font | [terminal](terminal.md) | anytime |
+| C7 | The web view (`slopview`): what's next on its list, such as a grouped Walk to list | [tile view](tile-view.md) | anytime |
 
 ## Stream D: games and hobbies
 
@@ -82,7 +89,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | D4b | Pastimes, in the plan's order: bingo, draughts and dominoes; skittles and bowls; the arcade's high-score tables; the fairground week; dance hall, boating lake, pier, baths; billiards, chess, the observatory, the gallery, classes | [pastimes](pastimes.md) | after D2; bingo and draughts need no new place |
 | D5 | Films and plays to watch, the gym | [gym and entertainment](gym-and-entertainment.md) | after A6 |
 | D6 | Town places: the barber's haircut noticed, anyone shushing in the library | [town places](town-places.md) | after A6 |
-| D7 | Clothes and furniture, noticed and raising charm and mood | [clothes and furniture](clothes-and-furniture.md) | after A8 |
+| D7 | Clothes and furniture, noticed and raising charm and mood; placing and moving furniture, and townsfolk rearranging their homes over time (master design 9.7) | [clothes and furniture](clothes-and-furniture.md) | after A8 |
 
 ## Stream E: research and data
 
@@ -107,10 +114,16 @@ Found when checking the roadmap. Each is worked out in detail in [getting ready 
 | G5 | **Building for release** | Builds for Linux, Windows and Mac, a single download with the word catalog inside it, the credits file, and a check that a fresh copy starts with no network. | Before the store release |
 | G6 | **Other languages** | All words are already in the catalog, which is the hard part. A language pack is a set of the same phrases. Not soon, but it rules out new hard-coded English in Go, which the clean-up is removing anyway. | Later; the rule applies now |
 | G7 | **Error reports the player can send** | If the game hits an error, it writes a short report (seed, version, last commands, no personal details) that the player can choose to attach to an issue. | Before the store release |
+| G8 | **AI adapters** | Master design 3.2 and 3.3 and AGENTS.md: a local or cloud model may propose actions and words; the simulation checks each proposal and records the accepted ones as events. Never needed to play, and nothing leaves the machine unless the player turns it on. | After the store release, optional |
+| G9 | **The validation campaign** | Master design 39: a hundred playthroughs across seeds and difficulties, with the invariants checked on every run, a coherence report, and chronicles for the owner to read. | Before the store release |
+| G10 | **Mod safety** | Master design 25: packs are data and run no code; packcheck refuses paths outside the pack, oversized files and missing licences (with G4); a pack can't read or send the player's files. | With G4, before the store release |
+
+## Dropped (owner, 15 December 2026)
+
+From the master design, not to be built: the Storyteller, a director that steers spotlight events (16.1, 16.2, 16.4), and generated scene images (7.8). Don't raise them again unless the owner does.
 
 ## Later
 
-- Council and care (the hospital, the socialist council, joining it).
 - Sound: generated ambience and MIDI.
 - The packs: hedge magic, harsh weather, house fire, building, the foodie pack and its vegan side, the Card Room ([card room](card-room.md)), the brawler's pack, health, faith, arts, hunting and fishing, adult packs (a separate download), political.
 - Bundles, servers with their own mods, multiplayer (after single player), the store release.
