@@ -113,6 +113,81 @@ Looking at the old tests more closely:
 - **The work:** `group_test.go` alone has about 16,000 lines and most of the cases. That's many commits.
 - **Still to build before moving them:** given places, for the scenes that need two tables around a corner, plus placing a given person at a spot (by a table, seated).
 
+### Moving the tests: the first pass (14 December 2026)
+
+- **What changed:**
+  - given people can also start on someone's square (`With`, a given key or any ID in town) and seated;
+  - tests make their town with `fullTown(setup)`: a village unless they ask for another size, with the second table and the minute clock, and none of the practice switches.
+- **First pass:** each of the 61 test files that made a practice game was switched to `fullTown` and its tests run. A file was kept only if all its tests passed.
+  - **Kept (12):** `bare_town_catalog`, `business`, `difficulty`, `fear_ways`, `greetings`, `notebook`, `pack_voice`, `practice_catalog`, `regrowth`, `sight`, `town`, `workroom_catalog`. The sight test now runs in a village, a hard village and a town.
+  - **To rewrite by hand (49):** 27 files have one failing test, 13 have two to four, and `group_test.go` has 351.
+- **Why they fail:**
+  - **Acting as the old cast:** in a full town the baker and porter are `town/person-1` and `town/person-2`, and the customer, neighbour and others aren't there, so acting as them is refused.
+  - **Old rules on purpose:** tests of the 24-turn day, the plain practice town, or a rule as it was at an older version.
+  - **Bakery squares:** placing people by the bakery's door row or second table.
+  - **What the player has:** the player has a home in a full town, so "no home" tests change.
+
+
+### Moving the tests: by hand (14 December 2026)
+
+- **Checked:** given people, the first twelve converted files and the speed-ups passed the full suite (1,280 tests). The smoke hash was unchanged and every printout replayed the same.
+- **New test helpers:**
+  - `castID` finds someone by what they're called ("baker");
+  - `workerID` finds the workplace's first or second worker whatever the seed made their job;
+  - `mustTown` makes a town or fails.
+- **Rewritten to today's rules (11 files):** `strength`, `town_time`, `accounts`, `approach`, `baking`, `calendar`, `content`, `cover`, `drop_sound`, `enter`, `fast_travel`.
+- **What rewriting meant:**
+  - **Workers found by role:** on some seeds the workplace isn't a bakery, so workers are found by role, not name.
+  - **The bakery is mirrored:** in a full town it sits east of the street, so squares were mirrored.
+  - **Today's rules:**
+    - kneading is a five-minute long action;
+    - the deft set things down without a sound;
+    - shops keep hours;
+    - the player has a name, a home and a host by name;
+    - the player notices things while someone else acts.
+  - **Chance moments made deliberate:** moments that happened by luck in the practice bakery (a door opened just after a drop, the baker walking out of sight) are now done on purpose.
+- **Dropped, because they only tested old versions or the 24-turn day** (the current rule is tested elsewhere):
+  - `TestTheWorkersRoutineRunsOnTownTime`: the fifteen-minute stations; `TestATownThatHangsTogether` covers the hour;
+  - `TestOlderPracticeDisallowsKneading`;
+  - the version-10 tail of the accounts test;
+  - the older-rules tail of `TestRestoreChecksCover`.
+
+
+### Moving the tests: the second and third batches (14 December 2026)
+
+- **Status:** the moved files are in the working tree, not committed yet. A full check was interrupted by a restart; printouts and the smoke hash were unchanged and four packages had passed. The code is committed after a full check passes.
+
+- **Moved to full towns (29 more files):**
+  - **batch 2:** `travel`, `stealth_practice`, `phone`, `knock`, `minute_clock`, `opening_hours`, `movement`, `mail_time`, `home` (the basement story), `landmark`, `harvest`, `sound_account`, `plant`, `plant_time`, `fatigue_time`, `feeling_time`;
+  - **batch 3:** `check_in`, `dialogue`, `discreet_take`, `examine`, `emotional_endurance`, `emotion`, `item_witness`, `known_before`, `listen`, `long_action`, `mail`, `relationship`.
+- **What rewriting meant, besides the first batch's changes:**
+  - **The town acts too:** tests that counted every event now pick out the people they're about, and find a cause by its ID, not its place in the history.
+  - **People by pronoun:** "introduced herself" or "himself", by the person's seeded pronouns.
+  - **Rules over exact rolls:** where an outcome rested on one person's roll (who notices a discreet reach), the test checks the rule for everyone in sight; or, where one seed shows every case, it names the seed and says why.
+  - **Given people instead of made-up ones:** a neighbour, company for the player, witnesses down the street.
+  - **Town time:** letters take three hours, relief lasts an hour, the workers rest after closing at 18:00, and only someone worn out feels relieved.
+  - **Today's answers:** introducing yourself twice is refused ("The porter already knows you."); a knock may be answered; a full town's own supplies show in the cupboard; the player's stats come from the seed on every level.
+- **Dropped** (old versions, or the 24-turn day): `TestLongActionsKeepOlderRules` (its last check kept as `TestOnlyLongActionsKeepSomeoneBusy`), `TestEarlierTownKeepsItsConversationChoices`, the 24-turn check of `TestAMinuteClockTownHoldsADay`, the old-save tails of the opening-hours, letters, landmark, harvest and stealth tests, and the old-bakery case of `TestResidentPickupUsesLightAtTheTimeOfTheReach`.
+- **Left on the practice town, to go with it** (they test the practice bakery's own machinery):
+  - `furnishing` (its five furnishing draws and three supplies);
+  - `endurance`: walking practice counts squares of the practice bakery's one room, and means nothing in a full town. A full town's stamina belongs to [stats](stats.md).
+  - `personality`: the workers' choice of where to take a break happens only in the practice bakery's break routine (see the gaps below).
+  - The shared helpers `townCoordinator`, `crateTown`, `tableTown`, `townOn` and `feelingsTown` keep building the practice town for the tests not yet moved; moved tests use `fullTownCoordinator`, `fullCrateTown`, `fullTableTown`, `fullTownOn` and `fullFeelingsTown`. Changing a shared helper in place broke 11 tests in unmoved files, which the full check caught.
+- **A trap found:** a test that edits a person who doesn't exist (`town/baker` in a full town) and expects the save to be refused passes for the wrong reason. `TestRestoreInvalidRelief` was one; it now edits real people.
+- **Also moved, after the check copy was made:** `resident` (`TestRestChangesTheBakersNextChoice` became `TestRestIsEachPersonsOwn`: three copies of one town show the player's rest leaves the baker as they were and the baker's own rest refreshes them) and `long_wait` (a quiet wait is at home; a stopped wait now says why: "You stop waiting. Caspian Osei passes close by.").
+- **Also moved after the check copy:** `group_feelings` (feelings last each person's own while; the asker at the silent table is made outgoing enough to address everyone).
+- **Still to move:** `report` (waits on the talk menu, below), the rest of `home`, `group_test.go`, and the files the first pass kept on the practice town.
+
+### Gaps the move uncovered (14 December 2026)
+
+- **Townsfolk can't get letters:** only the player and the workplace's staff have a post box (`addressOf`, mail.go), so nobody else can be written to. That goes against the rule that townsfolk can do what the player can. Every townsperson should have an address at their home. This is a step of its own, not a test fix; for now the letters test writes to the porter.
+- **Memories crowded off the talk menu** (this one matters most: it stops news travelling, which the mystery runs on): the menu holds eleven lines, and a full town's fixed questions (bread, help, the odd egg, contacts) leave room for about one memory, the newest. So "So the porter introduced herself to you?" vanishes once the baker smiles, and on most seeds a fresh piece of news never shows. Fix with a "Tell them about…" or "Ask about what they told you…" submenu ([two-button play](terminal.md)), holding every memory line. A step of its own; the dialogue test checks the line directly meanwhile. The report tests show it worst: the baker, told what the porter saw, can't pass it on, because "I saw the porter's eyes brighten." takes the one slot. They stay on the practice town until the menu is fixed.
+- **Nobody in a full town has a close detail:** a close look at the practice porter found "one sleeve frayed at the seam", from a fixed list of five (workplace-close-details.en.json). None of the 11 people in seed 42's village has one. Each person should get seeded details by job, nature and era (ink on the fingers, a mended cuff, a ring worn smooth), from a list in the word catalog ([richer words](richer-words.md)). It changes town generation, so the smoke hash and printouts are recorded again. A step of its own; the examine test gives the porter one meanwhile.
+- **A leaning nobody uses:** full-town workers get `RestInPlacePercent` (sit where they are or walk somewhere to rest), but only the practice bakery's break routine reads it, so in a full town it does nothing. Either breaks in a full town use it (a worker tiring in the afternoon sits down where they are, or goes to the back room, a bench or home, by nature), or it goes with the practice games. The first fits seeded variety; a step of its own. The personality tests stay on the practice town meanwhile.
+- **Introductions ignored pronouns and names:** "The X introduces themselves to you." was fixed: it now says "The baker introduces himself to you." or "Jonas Bianchi introduces herself…", by the person's own pronouns and name (coordinator.go).
+- **"the" before a host's name:** the basement story said "and the Jonas Bianchi took you in", because the catalog's words were used before "the" was dropped. Fixed in `homeStoryText` (home.go); the packs test now fails on a stray "the".
+
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.
