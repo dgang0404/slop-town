@@ -321,6 +321,17 @@ Each is one branch with its own tests. The rules are tested like the card games:
   - Up/Down + Enter work the same with it open or closed.
 - **The simulation stays out of it.** The game's state is already an observation (hands, board, scores) that the character can see. The window only draws that observation, as the map draws the street (`cmd/sloptown` and the client, not `internal/simulation`).
 
+## Talking while you play (owner, 15 December 2026)
+
+"A tick is a tick." The town keeps going while anyone plays, and anyone can speak to a player at a game, as anywhere else. Their words show in the terminal, under the game window.
+
+- **Real-time games (the arcade and other reaction games): no pause.** The game window keeps running while the terminal does. In a real arcade, someone comes up and talks to you. If you're good, you can answer and keep playing; or you stop for a second to answer, and the game goes on without you, so you might lose a life. The owner: "real-time reaction-based games are different, but that makes this fun."
+- **Card games and other turn-based games: no pause needed either.** As at a real table, you hold your cards until your turn. Talk before, during or after a turn doesn't matter, because each player's move is settled before the next player's. The table only waits on the person whose turn it is (and, on hard or on a server, on that turn's timer).
+- **Townsfolk at the arcade** play the version without a window: the roll on their stats ("Playing any game as a roll"). They take the same time at the machine, and can be spoken to the same way. Whether they answer or keep playing is up to their nature and how the game is going.
+- **Machines are shared.** One person uses a machine at a time, or one group at a multiplayer machine. Anyone who wants a turn has to wait, or ask whether it's being used ("Are you on this one?"). The person using it can say yes, nearly done, or go ahead, by their nature. This gives the arcade queues, small courtesies and the odd quarrel.
+- **The same rule for shops:** two people after the same thing, one last loaf or one jacket on the rail, have to share, ask, or be first to it. Player or townsperson, the rules are the same.
+- **To settle when it's built:** in single player the town moves a minute when a command is entered, but a real-time game runs on the real clock. So while the window is open, ticks come from the clock at a set pace. Proposed: one real minute of play is one town minute, so three minutes at a machine is three minutes in town for everyone there. On a server the server's own pace applies.
+
 ## Built: the game window and letting the character play, for the card games (14 December 2026)
 
 **The game window:**
