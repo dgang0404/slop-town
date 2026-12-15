@@ -24,61 +24,64 @@ func rumorsIn(c *Coordinator) (told, checked []Event) {
 }
 
 // rumorDay runs a seeded day with the player standing by the table.
-func rumorDay(t *testing.T, seed int64, version int) *Coordinator {
+func rumorDay(t *testing.T, seed int64) *Coordinator {
 	t.Helper()
-	c := feelingsTown(t, seed)
-	c.town.ContentVersion = version
+	c := fullFeelingsTown(t, seed)
 	moveTo(c.town, "town/player", c.town.Entities["town/guest"].Placement)
 	waitUntilTick(t, c, 660)
 	return c
 }
 
 // Residents make up rumors at the table about the person they're talking to.
-// On seed 3 the guest tells the clerk the baker saw them sit down. The porter
-// overhears it and asks the baker half an hour later. The baker didn't see it,
-// so the porter trusts the guest two steps less. The player, by the table,
-// has it as an open lead.
+// On seed 65 the clerk tells the guest at opening that the first worker saw
+// them sit down. The second worker overhears it and asks the first two hours
+// later. The first didn't see it, so the asker trusts the clerk less. The
+// player, by the table, has it as an open lead.
 func TestResidentsMakeUpRumors(t *testing.T) {
 	t.Parallel()
-	const player, guest, clerk, baker, porter = "town/player", "town/guest", "town/clerk", "town/baker", "town/porter"
-	c := rumorDay(t, 3, lieVersion)
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
+	c := rumorDay(t, 65)
+	b := c.town
+	witness, asker := workerID(t, b, 0), workerID(t, b, 1)
+	name := b.Entities[witness].Name
 	told, checked := rumorsIn(c)
-	if len(told) != 1 || told[0].Tick != 94 || told[0].ActorID != guest || told[0].Payload.Target != clerk || told[0].Payload.Dialogue.RumorWitness != baker ||
-		told[0].Payload.Dialogue.Words != "The baker told me they saw you sit down." {
+	t.Logf("the %s, %s, is named; told at %d, checked at %d", name, witness, told[0].Tick, checked[0].Tick)
+	if len(told) != 1 || told[0].Tick != 4 || told[0].ActorID != clerk || told[0].Payload.Target != guest || told[0].Payload.Dialogue.RumorWitness != witness ||
+		told[0].Payload.Dialogue.Words != "The "+name+" told me "+b.pronounSubject(witness)+" saw you sit down." {
 		t.Fatal(told)
 	}
-	if len(checked) != 1 || checked[0].Tick != 124 || checked[0].ActorID != porter || checked[0].Payload.Target != baker ||
-		checked[0].Payload.Dialogue.Reply != c.town.witnessDeniedReply() || checked[0].Payload.Dialogue.Words != "The guest said you saw the clerk sit down. Is that right?" {
+	if len(checked) != 1 || checked[0].Tick != 124 || checked[0].ActorID != asker || checked[0].Payload.Target != witness ||
+		checked[0].Payload.Dialogue.Reply != b.witnessDeniedReply() || checked[0].Payload.Dialogue.Words != "The clerk said you saw the guest sit down. Is that right?" {
 		t.Fatal(checked)
 	}
-	b := c.town
-	if b.Entities[porter].Trust[guest] != -lieCost || b.distrusts(porter, guest) {
-		t.Fatal(b.Entities[porter].Trust)
+	if b.Entities[asker].Trust[clerk] != -b.lieCost(asker, "") || b.distrusts(asker, clerk) {
+		t.Fatal(b.Entities[asker].Trust)
 	}
-	if len(b.openRumors(porter)) != 0 {
-		t.Fatal("the checked rumor is still open", b.openRumors(porter))
+	if len(b.openRumors(asker)) != 0 {
+		t.Fatal("the checked rumor is still open", b.openRumors(asker))
 	}
 	accounts, err := b.Accounts(player)
-	if err != nil || len(accounts) != 1 || accounts[0].Witness != "baker" || accounts[0].Act != "the clerk sit down" || !accounts[0].AwaitingWitness() ||
-		accounts[0].Tellings[0].Teller != "guest" {
+	if err != nil || len(accounts) != 1 || accounts[0].Witness != name || accounts[0].Act != "the guest sit down" || !accounts[0].AwaitingWitness() ||
+		accounts[0].Tellings[0].Teller != "clerk" {
 		t.Fatal(accounts, err)
 	}
 	// Each person at the table remembers it in their own words.
-	var guestNote, clerkNote, playerNote NotebookEntry
-	for owner, note := range map[string]*NotebookEntry{guest: &guestNote, clerk: &clerkNote, player: &playerNote} {
+	var clerkNote, guestNote, playerNote NotebookEntry
+	for owner, note := range map[string]*NotebookEntry{clerk: &clerkNote, guest: &guestNote, player: &playerNote} {
 		for _, e := range b.Notebooks[owner] {
 			if e.Witness != "" {
 				*note = e
 			}
 		}
 	}
-	if w := b.tableWords(guestNote, guest, ""); w != "I told the clerk that the baker saw them sit down." {
+	them := b.pronounObject(guest)
+	if w := b.tableWords(clerkNote, clerk, ""); w != "I told the guest that the "+name+" saw "+them+" sit down." {
 		t.Fatal(w)
 	}
-	if w := b.tableWords(clerkNote, clerk, ""); w != "The guest told me that the baker saw me sit down." {
+	if w := b.tableWords(guestNote, guest, ""); w != "The clerk told me that the "+name+" saw me sit down." {
 		t.Fatal(w)
 	}
-	if w := b.asideWords(playerNote); w != "I heard the guest tell the clerk that the baker saw them sit down." {
+	if w := b.asideWords(playerNote); w != "I heard the clerk tell the guest that the "+name+" saw "+them+" sit down." {
 		t.Fatal(w)
 	}
 	if err := b.validateNotebooks(c.clock.Tick()); err != nil {
@@ -87,29 +90,29 @@ func TestResidentsMakeUpRumors(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("rejected the save")
 	}
-	if told, _ := rumorsIn(rumorDay(t, 3, trustVersion)); len(told) != 0 {
-		t.Fatal("a version 51 town lied", told)
-	}
 }
 
 // Someone who overhears a rumor naming them knows at once whether they saw
-// it. On seed 33 the clerk names the porter, and the porter, who saw none of
-// it, ends the day distrusting the clerk.
+// it. On seed 51 the guest names the second worker, who saw none of it and
+// trusts the guest less for it, though one lie isn't enough to distrust them.
 func TestTheNamedWitnessKnows(t *testing.T) {
 	t.Parallel()
-	const clerk, porter = "town/clerk", "town/porter"
-	c := rumorDay(t, 33, lieVersion)
-	told, _ := rumorsIn(c)
-	named := 0
-	for _, e := range told {
-		if e.Payload.Dialogue.RumorWitness == porter {
-			named++
-		}
+	const guest = "town/guest"
+	c := rumorDay(t, 51)
+	b := c.town
+	named := workerID(t, b, 1)
+	told, checked := rumorsIn(c)
+	if len(told) != 1 || told[0].ActorID != guest || told[0].Payload.Dialogue.RumorWitness != named || len(checked) != 0 {
+		t.Fatal(told, checked)
 	}
-	if named < 1 || c.town.Entities[porter].Trust[clerk] > -lieCost || !c.town.distrusts(porter, clerk) {
-		t.Fatal(named, c.town.Entities[porter].Trust)
+	if heard, ok := b.entryAt(named, told[0].Sequence); !ok || heard.Witness != named {
+		t.Fatal("the named worker didn't overhear it")
 	}
-	if !restores(t, c.town, c) {
+	t.Log(b.Entities[named].Trust)
+	if b.Entities[named].Trust[guest] != -b.lieCost(named, "") || b.distrusts(named, guest) {
+		t.Fatal(b.Entities[named].Trust)
+	}
+	if !restores(t, b, c) {
 		t.Fatal("rejected the save")
 	}
 }
@@ -120,7 +123,7 @@ func TestTheNamedWitnessKnows(t *testing.T) {
 func TestThePlayerLies(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	walkTo(t, c, South, South)
 	choices, err := c.DialogueChoices(player, guest)
 	if err != nil {
@@ -132,11 +135,13 @@ func TestThePlayerLies(t *testing.T) {
 			lie = &choices[i]
 		}
 	}
-	if lie == nil || lie.Words != "Make up: “The clerk told me they saw you sit down.”" {
+	// Each person's own pronouns (speech_pronouns.go).
+	said := "The clerk told me " + c.town.pronounSubject(clerk) + " saw you sit down."
+	if lie == nil || lie.Words != "Make up: “"+said+"”" {
 		t.Fatal(choices)
 	}
 	r := c.Submit(player, spatialProposal(c, "lie", ActionSpeak, ActionArgs{Target: guest, Speech: lie.Line}))
-	if r.Status != "accepted" || r.Message != "You tell the guest, “The clerk told me they saw you sit down.”\nThe guest replies, “Oh? Did they?”" {
+	if r.Status != "accepted" || r.Message != "You tell the guest, “"+said+"”\nThe guest replies, “Oh? Did "+c.town.pronounSubject(clerk)+"?”" {
 		t.Fatal(r)
 	}
 	if open := c.town.openRumors(guest); len(open) != 1 || open[0].Subject != player || open[0].Witness != clerk || open[0].About != guest {
@@ -163,7 +168,7 @@ func TestThePlayerLies(t *testing.T) {
 	}
 	found := false
 	for _, p := range pages {
-		if p.Conversation.Words == "The clerk told me they saw you sit down." && p.Conversation.IStarted {
+		if p.Conversation.Words == said && p.Conversation.IStarted {
 			found = true
 		}
 	}
@@ -183,9 +188,10 @@ func TestThePlayerLies(t *testing.T) {
 // the teller is trusted less.
 func TestThePlayerChecksARumor(t *testing.T) {
 	t.Parallel()
-	const player, guest, clerk, baker = "town/player", "town/guest", "town/clerk", "town/baker"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	for _, saw := range []bool{false, true} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
+		baker := workerID(t, b, 0)
 		b.Notebooks = map[string][]NotebookEntry{
 			player: {{Tick: 5, SourceSequence: 50, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk}},
 		}
@@ -269,8 +275,9 @@ func TestDistrust(t *testing.T) {
 
 func TestSavedRumorsAreChecked(t *testing.T) {
 	t.Parallel()
-	const player, guest, clerk, baker = "town/player", "town/guest", "town/clerk", "town/baker"
-	c := feelingsTown(t, 42)
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
+	c := fullFeelingsTown(t, 42)
+	baker := workerID(t, c.town, 0)
 	waitUntilTick(t, c, 2)
 	good := NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: player}
 	for _, tc := range []struct {
@@ -278,27 +285,26 @@ func TestSavedRumorsAreChecked(t *testing.T) {
 		notes []NotebookEntry
 		trust map[string]int
 		ok    bool
-		ver   int
 	}{
-		{"rumor", []NotebookEntry{good}, nil, true, lieVersion},
-		{"distrust", nil, map[string]int{guest: -4}, true, lieVersion},
-		{"distrust before lies", nil, map[string]int{guest: -4}, false, trustVersion},
-		{"rumor before lies", []NotebookEntry{good}, nil, false, trustVersion},
-		{"about the witness", []NotebookEntry{{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: baker}}, nil, false, lieVersion},
-		{"no witness", []NotebookEntry{{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, About: player}}, nil, false, lieVersion},
-		{"denied", []NotebookEntry{good, {Tick: 1, SourceSequence: 6, Subject: baker, Action: ActionSpeak, Checked: 5, Denied: true}}, nil, true, lieVersion},
-		{"wrong witness", []NotebookEntry{good, {Tick: 1, SourceSequence: 6, Subject: clerk, Action: ActionSpeak, Checked: 5, Denied: true}}, nil, false, lieVersion},
-		{"nothing checked", []NotebookEntry{{Tick: 1, SourceSequence: 6, Subject: baker, Action: ActionSpeak, Checked: 5, Denied: true}}, nil, false, lieVersion},
+		{"rumor", []NotebookEntry{good}, nil, true},
+		{"distrust", nil, map[string]int{guest: -4}, true},
+		{"about the witness", []NotebookEntry{{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: baker}}, nil, false},
+		{"no witness", []NotebookEntry{{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, About: player}}, nil, false},
+		{"denied", []NotebookEntry{good, {Tick: 1, SourceSequence: 6, Subject: baker, Action: ActionSpeak, Checked: 5, Denied: true}}, nil, true},
+		{"wrong witness", []NotebookEntry{good, {Tick: 1, SourceSequence: 6, Subject: clerk, Action: ActionSpeak, Checked: 5, Denied: true}}, nil, false},
+		{"nothing checked", []NotebookEntry{{Tick: 1, SourceSequence: 6, Subject: baker, Action: ActionSpeak, Checked: 5, Denied: true}}, nil, false},
 	} {
 		b := *c.town
 		b.Entities = maps.Clone(c.town.Entities)
-		b.ContentVersion = tc.ver
 		b.Notebooks = map[string][]NotebookEntry{}
 		if tc.notes != nil {
 			b.Notebooks[player] = tc.notes
 		}
 		me := b.Entities[player]
-		me.Trust = tc.trust
+		me.Trust, me.TrustFade = tc.trust, nil
+		for who := range tc.trust {
+			me.TrustFade = map[string]int{who: b.trustStepOf(player)} // Each level fades in its own time (fading.go).
+		}
 		b.Entities[player] = me
 		if got := restores(t, &b, c); got != tc.ok {
 			t.Fatal(tc.name, got)

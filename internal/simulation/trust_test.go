@@ -10,11 +10,9 @@ import (
 // the baker. The guest, who didn't see it, heard it from the player at 110.
 func trustTown(t *testing.T) *Town {
 	t.Helper()
-	const player, baker, porter, guest = "town/player", "town/baker", "town/porter", "town/guest"
-	b := feelingsTown(t, 42).town
-	if b.ContentVersion != latestTableVersion {
-		t.Fatal(b.ContentVersion)
-	}
+	const player, guest = "town/player", "town/guest"
+	b := fullFeelingsTown(t, 42).town
+	baker, porter := workerID(t, b, 0), workerID(t, b, 1)
 	sat := NotebookEntry{Tick: 3, SourceSequence: 100, Subject: porter, Action: ActionRest}
 	b.Notebooks = map[string][]NotebookEntry{
 		player: {sat},
@@ -33,8 +31,9 @@ func told(teller, listener string, source uint64, intent string) Event {
 // more. Telling someone who didn't see it proves nothing.
 func TestAMatchingAccountEarnsTrust(t *testing.T) {
 	t.Parallel()
-	const player, baker, guest, clerk = "town/player", "town/baker", "town/guest", "town/clerk"
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	b := trustTown(t)
+	baker := workerID(t, b, 0)
 	b.advanceTrust([]Event{told(player, baker, 100, "share"), told(player, clerk, 100, "share")})
 	if b.Entities[baker].Trust[player] != 1 || b.Entities[clerk].Trust != nil || b.Entities[player].Trust != nil {
 		t.Fatal(b.Entities[baker].Trust, b.Entities[clerk].Trust, b.Entities[player].Trust)
@@ -49,20 +48,15 @@ func TestAMatchingAccountEarnsTrust(t *testing.T) {
 	if b.Entities[baker].Affection != nil {
 		t.Fatal(b.Entities[baker].Affection)
 	}
-	// Not before version 51.
-	b.ContentVersion = complainVersion
-	b.advanceTrust([]Event{told(player, baker, 100, "share")})
-	if b.Entities[baker].Trust[player] != 1 || b.trusts(baker, player) {
-		t.Fatal("trust in a version 50 town")
-	}
 }
 
 // Asking the witness about an account and hearing it confirmed makes you
 // trust whoever passed it on.
 func TestACheckedLeadEarnsTrust(t *testing.T) {
 	t.Parallel()
-	const player, porter, guest = "town/player", "town/porter", "town/guest"
+	const player, guest = "town/player", "town/guest"
 	b := trustTown(t)
+	porter := workerID(t, b, 1)
 	// The porter told the player they sat down, and the player passed it on
 	// to the guest. The guest asks the porter, the witness.
 	b.Notebooks[porter] = []NotebookEntry{{Tick: 3, SourceSequence: 100, Subject: porter, Action: ActionRest}}
@@ -84,10 +78,6 @@ func TestACheckedLeadEarnsTrust(t *testing.T) {
 	b.advanceTrust([]Event{confirmed})
 	if b.Entities[guest].Trust[player] != 1 || b.Entities[guest].Trust[porter] != 0 {
 		t.Fatal(b.Entities[guest].Trust)
-	}
-	b.ContentVersion = complainVersion
-	if x := b.answer(guest, view, DialogueChoice{Line: line}); x.Statement != (SpeechLine{}) {
-		t.Fatal("version 50 changed the saved question", x.Statement)
 	}
 }
 
@@ -127,25 +117,25 @@ func TestTrustedCompany(t *testing.T) {
 func TestSavedTrustIsChecked(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	for _, tc := range []struct {
-		name    string
-		trust   map[string]int
-		version int
-		ok      bool
+		name  string
+		trust map[string]int
+		ok    bool
 	}{
-		{"trusted", map[string]int{guest: 3}, trustVersion, true},
-		{"self", map[string]int{player: 1}, trustVersion, false},
-		{"thing", map[string]int{"town/object-1": 1}, trustVersion, false},
-		{"zero", map[string]int{guest: 0}, trustVersion, false},
-		{"too much", map[string]int{guest: 11}, trustVersion, false},
-		{"old town", map[string]int{guest: 1}, complainVersion, false},
+		{"trusted", map[string]int{guest: 3}, true},
+		{"self", map[string]int{player: 1}, false},
+		{"thing", map[string]int{"town/object-1": 1}, false},
+		{"zero", map[string]int{guest: 0}, false},
+		{"too much", map[string]int{guest: 11}, false},
 	} {
 		b := *c.town
 		b.Entities = maps.Clone(c.town.Entities)
-		b.ContentVersion = tc.version
 		me := b.Entities[player]
-		me.Trust = tc.trust
+		me.Trust, me.TrustFade = tc.trust, map[string]int{}
+		for who := range tc.trust {
+			me.TrustFade[who] = b.trustStepOf(player) // Each level fades in its own time (fading.go).
+		}
 		b.Entities[player] = me
 		if got := restores(t, &b, c); got != tc.ok {
 			t.Fatal(tc.name, got)

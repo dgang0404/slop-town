@@ -9,7 +9,7 @@ import (
 func lieToTheGuest(t *testing.T, seed int64, witness string) *Coordinator {
 	t.Helper()
 	const player, guest = "town/player", "town/guest"
-	c := feelingsTown(t, seed)
+	c := fullFeelingsTown(t, seed)
 	c.Submit(player, spatialProposal(c, "s1", ActionMove, ActionArgs{Direction: South}))
 	c.Submit(player, spatialProposal(c, "s2", ActionMove, ActionArgs{Direction: South}))
 	choices, err := c.DialogueChoices(player, guest)
@@ -29,42 +29,49 @@ func lieToTheGuest(t *testing.T, seed int64, witness string) *Coordinator {
 }
 
 // The guest can't check a rumor that names the porter, so they pass it on to
-// the clerk. On seed 99 the porter is not in earshot, so repeating it does not
-// cost the guest their trust.
+// the clerk at the table's talk at noon. On seed 24 the second worker, who is
+// named, is not in earshot, so repeating it does not yet cost the guest
+// their trust.
 func TestRumorsArePassedOn(t *testing.T) {
 	t.Parallel()
-	const player, guest, clerk, porter = "town/player", "town/guest", "town/clerk", "town/porter"
-	c := lieToTheGuest(t, 99, porter)
-	waitUntilTick(t, c, 60)
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
+	porter := workerID(t, fullFeelingsTown(t, 24).town, 1) // lieToTheGuest names them before the town is made.
+	c := lieToTheGuest(t, 24, porter)
 	var passed []Event
-	for _, e := range c.History() {
-		if e.Kind == "actors_conversed" && e.Payload.Dialogue.RumorFrom != "" {
-			passed = append(passed, e)
+	for len(passed) == 0 && c.clock.Tick() < 660 {
+		waitUntilTick(t, c, c.clock.Tick()+1)
+		for _, e := range c.History() {
+			if e.Kind == "actors_conversed" && e.Payload.Dialogue.RumorFrom == player { // The clerk's own rumor goes round too.
+				passed = append(passed, e)
+			}
 		}
 	}
-	if len(passed) != 1 || passed[0].Tick != 34 || passed[0].ActorID != guest || passed[0].Payload.Target != clerk ||
-		passed[0].Payload.Dialogue.Words != "The player told me the porter saw me sit down." {
+	b := c.town
+	if len(passed) != 1 || passed[0].Tick != 364 || passed[0].ActorID != guest || passed[0].Payload.Target != clerk ||
+		passed[0].Payload.Dialogue.Words != "The player told me the "+b.Entities[porter].Name+" saw me sit down." {
 		t.Fatal(passed)
 	}
-	b := c.town
 	open := b.openRumors(clerk)
 	if len(open) != 1 || open[0].Subject != guest || open[0].From != player || open[0].Witness != porter || open[0].About != guest {
 		t.Fatal(open)
 	}
-	if w := b.tableWords(open[0], clerk, ""); w != "The guest told me that the player said the porter saw the guest sit down." {
+	if w := b.tableWords(open[0], clerk, ""); w != "The guest told me that the player said the "+b.Entities[porter].Name+" saw the guest sit down." {
 		t.Fatal(w)
 	}
 	// The player knows it's their own story, so it isn't a lead for them.
-	if len(b.openRumors(player)) != 0 {
-		t.Fatal(b.openRumors(player))
+	// (The clerk's own rumor at 13:04 is.)
+	for _, e := range b.openRumors(player) {
+		if e.Witness == porter {
+			t.Fatal(e)
+		}
 	}
 	var heard NotebookEntry
 	for _, e := range b.Notebooks[player] {
-		if e.From != "" {
+		if e.From == player {
 			heard = e
 		}
 	}
-	if w := b.asideWords(heard); w != "I heard the guest tell the clerk that the player said the porter saw the guest sit down." {
+	if w := b.asideWords(heard); w != "I heard the guest tell the clerk that the player said the "+b.Entities[porter].Name+" saw the guest sit down." {
 		t.Fatal(w)
 	}
 	if got := b.Entities[porter].Trust[guest]; got != 0 {
@@ -76,15 +83,6 @@ func TestRumorsArePassedOn(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("rejected the save")
 	}
-	// A version 52 town doesn't pass rumors on.
-	old := lieToTheGuest(t, 99, porter)
-	old.town.ContentVersion = lieVersion
-	waitUntilTick(t, old, 60)
-	for _, e := range old.History() {
-		if e.Payload.Dialogue.RumorFrom != "" {
-			t.Fatal("passed on in version 52", e)
-		}
-	}
 }
 
 // The player can pass a rumor on too, and the one who hears it can check it
@@ -92,8 +90,9 @@ func TestRumorsArePassedOn(t *testing.T) {
 // two, because they only repeated it.
 func TestThePlayerPassesARumorOn(t *testing.T) {
 	t.Parallel()
-	const player, guest, baker, porter, clerk = "town/player", "town/guest", "town/baker", "town/porter", "town/clerk"
-	b := feelingsTown(t, 42).town
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
+	b := fullFeelingsTown(t, 42).town
+	baker, porter := workerID(t, b, 0), workerID(t, b, 1)
 	b.Notebooks = map[string][]NotebookEntry{
 		player: {{Tick: 5, SourceSequence: 50, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk}},
 	}
@@ -109,7 +108,7 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 		t.Fatal(got)
 	}
 	effect, failure := b.passRumor(Observation{ObserverID: player}, porter, lines[0].Line)
-	if failure != nil || effect.message != "You tell the porter, “The guest told me the baker saw the clerk sit down.”\nThe porter replies, “Oh? Did they?”" {
+	if failure != nil || effect.message != "You tell the porter, “The guest told me the baker saw the clerk sit down.”\nThe porter replies, “Oh? Did "+b.pronounSubject(baker)+"?”" {
 		t.Fatal(effect.message, failure)
 	}
 	told := Event{Kind: effect.kind, Tick: 6, Sequence: 60, ActorID: player, Payload: effect.payload}
@@ -169,24 +168,22 @@ func TestRumorsAboutFriendsStop(t *testing.T) {
 
 func TestSavedPassedRumorsAreChecked(t *testing.T) {
 	t.Parallel()
-	const player, guest, clerk, baker = "town/player", "town/guest", "town/clerk", "town/baker"
-	c := feelingsTown(t, 42)
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
+	c := fullFeelingsTown(t, 42)
+	baker := workerID(t, c.town, 0)
 	waitUntilTick(t, c, 2)
 	for _, tc := range []struct {
 		name string
 		note NotebookEntry
-		ver  int
 		ok   bool
 	}{
-		{"passed", NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk, From: clerk}, passRumorVersion, true},
-		{"before passing", NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk, From: clerk}, lieVersion, false},
-		{"from the witness", NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk, From: baker}, passRumorVersion, false},
-		{"from the teller", NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk, From: guest}, passRumorVersion, false},
-		{"no rumor", NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, From: clerk}, passRumorVersion, false},
+		{"passed", NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk, From: clerk}, true},
+		{"from the witness", NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk, From: baker}, false},
+		{"from the teller", NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk, From: guest}, false},
+		{"no rumor", NotebookEntry{Tick: 1, SourceSequence: 5, Subject: guest, Action: ActionSpeak, From: clerk}, false},
 	} {
 		b := *c.town
 		b.Entities = maps.Clone(c.town.Entities)
-		b.ContentVersion = tc.ver
 		b.Notebooks = map[string][]NotebookEntry{player: {tc.note}}
 		if got := restores(t, &b, c); got != tc.ok {
 			t.Fatal(tc.name, got)

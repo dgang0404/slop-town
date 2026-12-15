@@ -288,6 +288,13 @@ The 121 tests that build a practice town through a shared helper were switched t
   - `TestResidentsComplainAtTheTable` moved to seed 10: the guest complains at opening and the clerk complains back two hours later.
   - The player's complaint and hearing-out tests no longer set an old version, and the player starts in the middle of the scale.
   - **A typo fixed:** the word catalog's complaint line read "Its still bothering me." In a full town, which uses the catalog, every complaint said it. The apostrophe had been dropped from the SQL row (`'It''s'` escapes it), and the Go fallback had it right. Fixed in action_wording.sql and words.sqlite3. No printout has the line.
+- **Batch 10: the rumor group (21 tests, about 6 old-version tails gone).** `rumorDay`, `rumorDayFond`, `trustTown` and `lieToTheGuest` all run a full town now, and none takes a content version. Probing 80 full-town seeds with the player at the table: rumors are made up on about a third of them, mostly at the two-hourly table talk. Workers pass them on. A worker who overhears a rumor naming the other worker asks them about it (seeds 49, 61, 65, 66, 67). So the checking works; it just needs the witness to work near someone who heard. The tests moved to seeds where each thing happens:
+  - made up and checked (seed 65): the clerk tells the guest at opening that the cook saw them sit down. The steward asks the cook two hours later, and the cook, out of earshot before, finds out from the question.
+  - the named witness overhears (seed 51), the player is named and sets the record straight (seed 76), and the player's lie is passed on out of the named worker's earshot (seed 24).
+  - A lie found out now costs each person's own `lieCost` (an honest person minds a step more). An overheard witness pays it once, and one lie no longer brings anyone to distrust. The tests expect that rather than fixed numbers.
+  - Lines use each person's seeded pronouns ("Did he?") instead of "they".
+  - The saved-trust cases now carry a fade timer for each level, as a full town requires.
+  - **Seen while probing, not fixed:** rumors naming a townsperson say "The Anouk Castillo told me…". This is the known "the {name}" gap: rumor wording adds "the" before a name instead of using `theName`.
 
 ## Stopping it happening again
 

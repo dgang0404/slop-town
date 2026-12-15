@@ -18,17 +18,15 @@ func namingThePlayer(c *Coordinator) (named, passed []Event) {
 	return named, passed
 }
 
-// A resident can now name the player in a made-up rumor. Nobody can ask the
-// player. On seed 2 the clerk tells the guest at 7:35 that the player saw them sit down.
+// A resident can name the player in a made-up rumor. Nobody can ask the
+// player. On seed 76 the clerk tells the guest at 9:04 that the player saw them sit down.
 func TestResidentsNameThePlayer(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 2)
-	c.town.ContentVersion = workerOutgoingVersion // Before a curious baker heard farther.
-	waitUntilTick(t, c, 660)
+	c := rumorDay(t, 76)
 	named, _ := namingThePlayer(c)
-	if len(named) == 0 || named[0].Tick != 35 || named[0].ActorID != clerk || named[0].Payload.Target != guest ||
-		named[0].Payload.Dialogue.Words != "The player told me they saw you sit down." {
+	if len(named) == 0 || named[0].Tick != 124 || named[0].ActorID != clerk || named[0].Payload.Target != guest ||
+		named[0].Payload.Dialogue.Words != "The player told me "+c.town.pronounSubject(player)+" saw you sit down." {
 		t.Fatal(named)
 	}
 	b := c.town
@@ -43,13 +41,6 @@ func TestResidentsNameThePlayer(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("rejected the save")
 	}
-	// Before version 54 nobody names the player.
-	old := feelingsTown(t, 2)
-	old.town.ContentVersion = passRumorVersion
-	waitUntilTick(t, old, 660)
-	if named, passed := namingThePlayer(old); len(named)+len(passed) != 0 {
-		t.Fatal("a version 53 town named the player", named, passed)
-	}
 }
 
 // A player who overhears a rumor naming them knows they saw no such thing,
@@ -58,13 +49,13 @@ func TestResidentsNameThePlayer(t *testing.T) {
 func TestThePlayerHearsTheirNameInARumor(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := rumorDay(t, 7, latestTableVersion)
+	c := rumorDay(t, 76)
 	named, _ := namingThePlayer(c)
-	if len(named) < 1 || named[0].Tick != 184 || named[0].ActorID != guest || named[0].Payload.Target != clerk {
+	if len(named) < 1 || named[0].Tick != 124 || named[0].ActorID != clerk || named[0].Payload.Target != guest {
 		t.Fatal(named)
 	}
 	b := c.town
-	if b.Entities[player].Trust[guest] != -2*lieCost {
+	if b.Entities[player].Trust[clerk] != -b.lieCost(player, "") {
 		t.Fatal(b.Entities[player].Trust)
 	}
 	for _, e := range b.openRumors(player) {

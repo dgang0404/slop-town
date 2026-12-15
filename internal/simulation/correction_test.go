@@ -21,16 +21,33 @@ func correctionLine(t *testing.T, c *Coordinator, listener string) (DialogueChoi
 	return DialogueChoice{}, false
 }
 
-// On seed 24 the player, by the table, overhears the clerk tell the guest at
-// 10:34 that the player saw them sit down. Nobody can ask the player, so the
+// namedToTheGuest plays seed 76 with the player by the table until the clerk
+// has told the guest that the player saw them sit down.
+func namedToTheGuest(t *testing.T) *Coordinator {
+	t.Helper()
+	c := fullFeelingsTown(t, 76)
+	moveTo(c.town, "town/player", c.town.Entities["town/guest"].Placement) // At the table, as in rumorDay.
+	for c.clock.Tick() < 660 {
+		for _, e := range c.town.openRumors("town/guest") {
+			if e.Witness == "town/player" && e.Subject == "town/clerk" {
+				t.Log("told by", c.clock.Tick())
+				return c
+			}
+		}
+		waitUntilTick(t, c, c.clock.Tick()+1)
+	}
+	t.Fatal("the clerk never named the player to the guest")
+	return nil
+}
+
+// On seed 76 the player, by the table, overhears the clerk tell the guest
+// that the player saw them sit down. Nobody can ask the player, so the
 // player tells the guest it isn't true. The guest takes it as the witness's
 // answer: the rumor is settled, and they trust the clerk two steps less.
 func TestThePlayerSetsTheRecordStraight(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 24)
-	walkTo(t, c, South, South)
-	waitUntilTick(t, c, 216)
+	c := namedToTheGuest(t)
 	b := c.town
 	held := b.openRumors(guest)
 	if len(held) != 1 || held[0].Witness != player || held[0].Subject != clerk {
@@ -68,9 +85,7 @@ func TestThePlayerSetsTheRecordStraight(t *testing.T) {
 func TestCorrectingASettledRumor(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 24)
-	walkTo(t, c, South, South)
-	waitUntilTick(t, c, 216)
+	c := namedToTheGuest(t)
 	b := c.town
 	held := b.openRumors(guest)[0]
 	// The guest settled it some other way: a denial already in their notebook.
@@ -94,9 +109,7 @@ func TestCorrectingASettledRumor(t *testing.T) {
 func TestCorrectionMemoryIsValidated(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := feelingsTown(t, 24)
-	walkTo(t, c, South, South)
-	waitUntilTick(t, c, 216)
+	c := namedToTheGuest(t)
 	ch, _ := correctionLine(t, c, guest)
 	c.Submit(player, spatialProposal(c, "fix", ActionSpeak, ActionArgs{Target: guest, Speech: ch.Line}))
 	b := c.town

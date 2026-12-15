@@ -8,10 +8,11 @@ import (
 
 func TestSpeechUsesSavedPronouns(t *testing.T) {
 	t.Parallel()
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	b.ContentVersion = latestContentVersion
-	const baker, clerk, guest = "town/baker", "town/clerk", "town/guest"
+	const clerk, guest = "town/clerk", "town/guest"
+	baker := workerID(t, b, 0)
 	set := func(id, subject, object, possessive string) {
 		t.Helper()
 		e := b.Entities[id]
@@ -59,9 +60,9 @@ func TestASizedTownSpeaksInItsSavedPronouns(t *testing.T) {
 
 func TestNarrationUsesSavedPronouns(t *testing.T) {
 	t.Parallel()
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
-	const baker, porter = "town/baker", "town/porter"
+	baker, porter := workerID(t, b, 0), workerID(t, b, 1)
 	set := func(id, subject, object, possessive string) {
 		t.Helper()
 		e := b.Entities[id]
