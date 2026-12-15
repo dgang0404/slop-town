@@ -308,6 +308,30 @@ The owner asked whether towns could have thousands of people, or a city of 150,0
 
 Order: the speed work and thousands first; districts, level of detail and transport after; a city last. Small towns stay for tests.
 
+### Town shapes: hills, bridges and layered streets (owner, 15 December 2026)
+
+The owner asked whether the map will have changes in height: underpasses, apartment buildings and overpasses, as in a dense city like Osaka, and whether a seed could make one. Not built.
+
+**The seed picks the town's shape** from a list, as it picks why nobody leaves, and packs add shapes:
+- flat;
+- hillside, with steep lanes and steps;
+- a river with bridges;
+- a harbour below a cliff, reached by stairs;
+- a dense layered city.
+
+**Which sizes** (owner's answer): large towns and cities can be layered when the era fits (from the railway age on, present day and future). Villages and small towns get hills, rivers, bridges and stairs down to a harbour.
+
+**How it fits the simulation.** Each place already has its own floor plan, joined by doors and stairs. The simulation reasons about places, not 3D squares, so layers are more places joined in new ways:
+- **Places on levels:** a raised walkway over a busy road, shops under the railway arches, a sunken market, an underpass, an elevated railway with its stations. Apartment blocks have a shop on the ground floor and homes stacked above.
+- **Ways between levels:** stairs, ramps, lifts that can be out of order, escalators, footbridges and tunnels. Each one takes time and can be crowded, and someone can be met on it.
+- **Seeing and hearing by height:** someone on a footbridge sees the street below, but those below don't look up unless something draws them. A train overhead drowns out talk for a moment, and rain drips from the walkway above. These are the ordinary sight and earshot rules, with height added.
+- **Missing people:** someone can be one level above you. A wait can stop for "someone crosses the footbridge overhead" (if they're someone it should stop for, [passing by](depth.md)).
+- **The map** shows one level at a time, names the level, and marks the stairs and lifts. Two-button play and screen readers work as on every other screen ([terminal](terminal.md)).
+- **Districts can differ:** a dense layered district beside a flat, quiet one.
+- **The packs use it too:** harsh weather floods an underpass, and a lift out of order is a broken link for anyone carrying goods ([supply chains](supply-chains.md)).
+
+**When** (owner's answer): with the big cities, alongside districts, transport and level of detail, since layers matter most in dense places. Hills, rivers and bridges for smaller towns can come earlier.
+
 ### New games are large towns (13 December 2026)
 
 The owner's decision: real games have 150 people or more. `town -play` with no `-town` and none of the practice options (`-practice`, `-resident`, `-generated`, `-workroom`, `-second-table`, `-minute-clock=false`) now makes a new game in a large town, 150 to 200 people. `-town bakery` gives the practice bakery that used to be the default. The village and town sizes stay for development and tests, and the tests in `cmd/sloptown` keep the bakery as their default (`new_game_test.go`). The smoke command doesn't use `town`, so its hash is unchanged.
