@@ -330,7 +330,8 @@ With many packs, some stack better than others. Named bundles say which go toget
   - *Grown-ups only*: the grown-up pack, never in another shipped bundle.
   
   **Proposed (15 December 2026), for the owner to name and agree:**
-  - *Storm and rebuild*: harsh weather, house fire, building and hedge magic. Disasters, and the town putting itself right.
+  - *Storm and rebuild*: harsh weather, house fire and hedge magic. Disasters, and the town putting itself right.
+  - **Building stays its own pack** (owner, 15 December 2026), not folded into a bundle. Other packs can name it as a dependency instead, so turning one on loads building too, the way `-mod` already loads a pack's dependencies. Which packs need it, and which only go well with it, is decided with each pack. House fire, for one, still works without it, because the council repairs.
   - *Kitchen garden*: foodie, birdwatching and arts. Growing, cooking and quiet hobbies.
   - *Civic life*: political, faith and spirit, schooling and health. A town that argues, believes, learns and gets ill.
   - *The wild edge*: hunting and fishing, harsh weather and birdwatching.
