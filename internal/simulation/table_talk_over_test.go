@@ -20,7 +20,7 @@ func tableTalkOvers(c *Coordinator) []Event {
 func TestOnlyTheIrritatedTalkOverAtTheTable(t *testing.T) {
 	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	count := func() (n int) {
 		for tick := int64(1); tick <= 600; tick++ {
@@ -108,7 +108,7 @@ func TestIrritationPassesAroundTheTable(t *testing.T) {
 func TestAnIntrovertTalkedOverIsEmbarrassed(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 1)
+	c := fullFeelingsTown(t, 1)
 	g := c.town.Entities[guest]
 	g.Irritated, g.IrritatedFade = 1, 6*60
 	c.town.Entities[guest] = g

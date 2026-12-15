@@ -246,6 +246,14 @@ Both report tests run on a full town now (`fullEyewitness`, report_test.go). The
 - Only test files changed, so the printouts and saves are unchanged.
 - **Found while counting what's left:** the first pass counted the 61 files that made a practice game themselves. It missed the tests that make one through the shared helpers (`feelingsTown`, `townOn`, `townCoordinator`, `crateTown`, `tableTown`). Counted on 15 December 2026, about 140 tests in 62 files still build a practice town, most through `feelingsTown`: for example the traits, quests, affection, lies, intellect and work-outcomes tests. A few of these may be checks that a practice game is refused, which go with it. The practice games can't be removed until the rest have moved. That is the next part of the clean-up, in batches like before.
 
+### Moving the tests: the shared-helper tests (15 December 2026)
+
+The 121 tests that build a practice town through a shared helper were switched to its full-town version, and each was run on its own (one panicking test had stopped a run of them all).
+
+- **Batch 1: 39 passed as they were.** Before keeping them I checked for tests passing for the wrong reason. `town/clerk` and `town/guest` are real people in a full town (the street table's), but six tests named `town/baker` or `town/porter`, who aren't. `withTraits` and `moveTo` on a missing ID quietly make a blank person, so for example the broken-batch check was refused because of the blank person, not the batch. Those six now use the workplace's workers (`workerID`), and the broken-work test first checks the unbroken town is accepted. The open porter in the rumor test is made curious instead of moving the town back to an older version.
+- **Dropped (old versions):** `TestNoFadingBeforeItsVersion`, `TestTraitEffectsWaitForTheirVersion`, `TestNoCorrectionsBeforeTheirVersion` and `TestJobsDontChangeTheRound` (it compared two old versions and the 24-turn day), and the "spotted before perception existed" check. They set an old content version on purpose, and the version checks go with the practice games.
+- 82 failed; they follow in batches.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

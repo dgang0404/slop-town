@@ -37,7 +37,7 @@ func TestIntellectStarts(t *testing.T) {
 func TestReadingTrainsIntellect(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := crateTown(t, 5)
+	c := fullCrateTown(t, 5)
 	if r := take(c, "town/book", "take-book"); r.Status != "accepted" {
 		t.Fatal(r)
 	}
@@ -117,10 +117,10 @@ func TestTheThoughtfulQuestion(t *testing.T) {
 func TestQuickLearnersLearnFaster(t *testing.T) {
 	t.Parallel()
 	for intellect, want := range map[int]int{quickLearnerLevel - 1: 0, quickLearnerLevel: 1} {
-		c := feelingsTown(t, 42)
+		c := fullFeelingsTown(t, 42)
 		b := c.town
 		moveTo(b, "town/player", Placement{Cell: b.PrepCell})
-		moveTo(b, "town/baker", Placement{Cell: b.Entities["town/door"].Placement.Cell})
+		moveTo(b, workerID(t, b, 0), Placement{Cell: b.Entities[b.streetDoorID()].Placement.Cell})
 		withTraits(b, "town/player", func(e *SpatialEntity) { e.Intellect = intellect })
 		if r := c.Submit("town/player", spatialProposal(c, "knead", ActionKnead, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)

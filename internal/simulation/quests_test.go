@@ -14,7 +14,7 @@ func TestEveryTownHasTheMirrorQuest(t *testing.T) {
 	t.Parallel()
 	givers, wants, kinds := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for seed := range int64(24) {
-		b := feelingsTown(t, seed).town
+		b := fullFeelingsTown(t, seed).town
 		if len(b.Quests) != 1 {
 			t.Fatal(seed, b.Quests)
 		}
@@ -224,7 +224,7 @@ func TestBrokenQuestsAreRejected(t *testing.T) {
 		"told twice":       func(b *Town) { b.Quests[0].Told = []string{"town/player", "town/player"} },
 		"mirror on a door": func(b *Town) { withTraits(b, "town/door", func(e *SpatialEntity) { e.ShowsSelf = true }) },
 	} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
 		breakIt(b)
 		if err := b.Validate(); err == nil {
 			t.Fatal(name, "was accepted")
@@ -284,7 +284,7 @@ func TestKeepsakesVary(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
 	for _, kind := range keepsakes {
-		c := feelingsTown(t, 42)
+		c := fullFeelingsTown(t, 42)
 		b := c.town
 		b.Quests[0].DoneBy, b.Quests[0].Told = player, []string{player}
 		withTraits(b, keepsakeID, func(e *SpatialEntity) {
@@ -295,12 +295,12 @@ func TestKeepsakesVary(t *testing.T) {
 			t.Fatal(kind.ID, r.Message)
 		}
 	}
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	withTraits(b, keepsakeID, func(e *SpatialEntity) { e.Keepsake = "crystal-ball" })
 	if b.Validate() == nil {
 		t.Fatal("an unknown keepsake was accepted")
 	}
-	if kind, ok := feelingsTown(t, 42).town.keepsakeOf(SpatialEntity{Name: "pocket mirror", Kind: Item, ShowsSelf: true}); !ok || kind.ID != "pocket-mirror" {
+	if kind, ok := fullFeelingsTown(t, 42).town.keepsakeOf(SpatialEntity{Name: "pocket mirror", Kind: Item, ShowsSelf: true}); !ok || kind.ID != "pocket-mirror" {
 		t.Fatal("a version 63 mirror isn't a pocket mirror", kind)
 	}
 }

@@ -226,7 +226,7 @@ func TestThePlayerChecksARumor(t *testing.T) {
 func TestDistrust(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	b := feelingsTown(t, 1).town
+	b := fullFeelingsTown(t, 1).town
 	circle := []string{guest, clerk, player}
 	count := func() (n int) {
 		for tick := int64(1); tick <= 1200; tick++ {

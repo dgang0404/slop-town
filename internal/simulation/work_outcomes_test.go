@@ -151,8 +151,8 @@ func TestThePorterRestocksFlour(t *testing.T) {
 func TestBrokenWorkIsRejected(t *testing.T) {
 	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
-		"batch without a day": func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.Batch = goodBatch }) },
-		"batch too good":      func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.BakedDay, e.Batch = 1, 5 }) },
+		"batch without a day": func(b *Town) { withTraits(b, workerID(t, b, 0), func(e *SpatialEntity) { e.Batch = goodBatch }) },
+		"batch too good":      func(b *Town) { withTraits(b, workerID(t, b, 0), func(e *SpatialEntity) { e.BakedDay, e.Batch = 1, 5 }) },
 		"baking spoon": func(b *Town) {
 			withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.BakedDay, e.Batch = 1, 2 })
 		},
@@ -160,7 +160,10 @@ func TestBrokenWorkIsRejected(t *testing.T) {
 			b.Entities["town/flour-day-x"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight, Placement: Placement{HolderID: b.SupplyHolder}}
 		},
 	} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
+		if err := b.Validate(); err != nil {
+			t.Fatal("the unbroken town was refused:", err)
+		}
 		breakIt(b)
 		if err := b.Validate(); err == nil {
 			t.Fatal(name, "was accepted")

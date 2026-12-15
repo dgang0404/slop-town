@@ -207,7 +207,7 @@ func TestThePlayerComplains(t *testing.T) {
 func TestComplainingWearsOnTheListener(t *testing.T) {
 	t.Parallel()
 	const guest = "town/guest"
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	count := func() (n int) {
 		for tick := int64(1); tick <= 400; tick++ {
 			if b.wearsOn(guest, tick) {

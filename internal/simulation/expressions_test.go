@@ -189,7 +189,7 @@ func TestAMissedExpressionStaysMissed(t *testing.T) {
 // words: “I saw the guest's jaw tighten.”, not a broken sentence.
 func TestNoticedFacesAreToldInWords(t *testing.T) {
 	t.Parallel()
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	for kind, want := range map[string]string{
 		setJaw:  "I saw the guest's jaw tighten.",
 		flushed: "I saw the guest's face redden.",

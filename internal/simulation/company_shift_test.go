@@ -101,7 +101,7 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 func TestIntroducingYourselfDrawsAShyTableOut(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 12)
+	c := fullFeelingsTown(t, 12)
 	b := c.town
 	if g, k := b.Entities[guest].Outgoing, b.Entities[clerk].Outgoing; g != 2 || k != 3 {
 		t.Fatal(g, k)

@@ -71,7 +71,7 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 // before this version. Being pleased is unaffected.
 func TestNervesSetHowLongFeelingsLast(t *testing.T) {
 	t.Parallel()
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	for nerves, want := range map[int]int{1: 3 * 60, 3: 3 * 60, 5: 6 * 60, 6: 6 * 60, 7: 9 * 60, 10: 9 * 60} {
 		e := SpatialEntity{Kind: Actor, Nerves: nerves}
 		if got := b.irritatedStepFor(e); got != want {
@@ -92,7 +92,7 @@ func TestNervesSetHowLongFeelingsLast(t *testing.T) {
 // calm one, by the same rule in play.
 func TestAFocusedPersonStaysIrritatedLonger(t *testing.T) {
 	t.Parallel()
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	set := func(id string, nerves int) {
 		e := b.Entities[id]
@@ -123,7 +123,7 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 		"out of range": func(e *SpatialEntity) { e.Warm = 11 },
 		"missing one":  func(e *SpatialEntity) { e.Curious = 0 },
 	} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
 		e := b.Entities["town/guest"]
 		damage(&e)
 		b.Entities["town/guest"] = e
@@ -131,7 +131,7 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 			t.Fatal("accepted traits", name)
 		}
 	}
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	spoon := b.Entities["town/object-2"]
 	spoon.Curious, spoon.Careful, spoon.Warm, spoon.Nerves = 5, 5, 5, 5
 	b.Entities["town/object-2"] = spoon

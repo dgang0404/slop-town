@@ -31,7 +31,7 @@ func TestPerceptionStarts(t *testing.T) {
 // From perception 7 sounds carry a square farther.
 func TestKeenEarsHearFarther(t *testing.T) {
 	t.Parallel()
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	const listener = "town/player"
 	at := b.Entities[listener].Placement.Cell
 	far := at
@@ -61,9 +61,10 @@ func TestKeenEarsHearFarther(t *testing.T) {
 // farther off, or with duller eyes, they stay hidden.
 func TestSharpEyesSpotTheHidden(t *testing.T) {
 	t.Parallel()
-	const player, porter = "town/player", "town/porter"
-	c := crateTown(t, 5)
+	const player = "town/player"
+	c := fullCrateTown(t, 5)
 	b := c.town
+	porter := workerID(t, b, 1)
 	// The crate in the middle of the shop floor, the porter crouched east of
 	// it and the player west of it, both two squares apart.
 	floor := b.Entities["town/object-1"].Placement.Cell
@@ -78,7 +79,7 @@ func TestSharpEyesSpotTheHidden(t *testing.T) {
 	moveTo(b, porter, Placement{Cell: hide})
 	withTraits(b, porter, func(e *SpatialEntity) { e.HiddenBehind = "town/object-1" })
 	moveTo(b, player, Placement{Cell: stand})
-	moveTo(b, "town/baker", Placement{Cell: CellPosition{FloorID: floor.FloorID, X: 4, Y: 3}})
+	moveTo(b, workerID(t, b, 0), Placement{Cell: CellPosition{FloorID: floor.FloorID, X: 4, Y: 3}})
 	seen := func() bool {
 		t.Helper()
 		view, err := b.sightOf(c.scope, player)
@@ -101,16 +102,13 @@ func TestSharpEyesSpotTheHidden(t *testing.T) {
 	if b.spotsHidden(player, far, hide) {
 		t.Fatal("spotting reaches past two squares")
 	}
-	if b.ContentVersion = coordinationVersion; b.spotsHidden(player, stand, hide) {
-		t.Fatal("spotted before perception existed")
-	}
 }
 
 // Listening and examining are practice, at most one session an hour.
 func TestLookingCloselyTrainsPerception(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := crateTown(t, 5)
+	c := fullCrateTown(t, 5)
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Perception = 5 })
 	for i := range c.town.sessionsFor(5) {
 		action, args := ActionListen, ActionArgs{}

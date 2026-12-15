@@ -15,7 +15,7 @@ func TestAWarmPersonIsLikedSooner(t *testing.T) {
 	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
 	for warmth, want := range map[int]int{9: 2, 5: 1, 2: 1} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
 		withTraits(b, guest, func(e *SpatialEntity) { e.Warm = warmth })
 		b.warmTo(clerk, guest)
 		if got := b.Entities[clerk].Affection[guest]; got != want {
@@ -28,7 +28,7 @@ func TestAWarmPersonIsLikedSooner(t *testing.T) {
 func TestAPricklyPersonNeverLies(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	lied := func() bool {
 		for tick := int64(1); tick <= 300; tick++ {
 			if b.residentRumor(guest, clerk, tick) != "" {
@@ -55,8 +55,9 @@ func TestAPricklyPersonNeverLies(t *testing.T) {
 // someone more open does.
 func TestSomeoneSetInTheirWaysDoesntSpreadRumors(t *testing.T) {
 	t.Parallel()
-	const guest, clerk, baker, porter = "town/guest", "town/clerk", "town/baker", "town/porter"
-	b := feelingsTown(t, 42).town
+	const guest, clerk = "town/guest", "town/clerk"
+	b := fullFeelingsTown(t, 42).town
+	baker, porter := workerID(t, b, 0), workerID(t, b, 1)
 	b.Notebooks = map[string][]NotebookEntry{
 		porter: {{Tick: 5, SourceSequence: 50, Subject: guest, Action: ActionSpeak, Witness: clerk, About: guest}},
 	}
@@ -99,7 +100,7 @@ func TestACuriousPersonHearsFarther(t *testing.T) {
 func TestEasygoingAndCareful(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	complaint := Event{Kind: "actors_conversed", ActorID: guest, Payload: EventPayload{Target: clerk, Dialogue: Exchange{Complaint: true}}}
 	withTraits(b, clerk, func(e *SpatialEntity) { e.Careful, e.SocialWear, e.SocialWearFade, e.EmotionalEndurance = 2, 0, 0, 8 })
@@ -113,7 +114,7 @@ func TestEasygoingAndCareful(t *testing.T) {
 		t.Fatal("a middling clerk didn't feel the conflict", got)
 	}
 	for careful, want := range map[int]int{8: 6, 5: 5} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
 		withTraits(b, player, func(e *SpatialEntity) {
 			e.Careful, e.EmotionalEndurance, e.SocialWear, e.SocialWearFade, e.SocialWornOut = careful, 4, 1, 1, true
 		})
@@ -121,18 +122,5 @@ func TestEasygoingAndCareful(t *testing.T) {
 		if got := b.Entities[player].EmotionalEndurance; got != want {
 			t.Fatal(careful, got, want)
 		}
-	}
-}
-
-// None of this happens before its version.
-func TestTraitEffectsWaitForTheirVersion(t *testing.T) {
-	t.Parallel()
-	const guest, clerk = "town/guest", "town/clerk"
-	b := feelingsTown(t, 42).town
-	b.ContentVersion = workerOutgoingVersion
-	withTraits(b, guest, func(e *SpatialEntity) { e.Warm = 10 })
-	b.warmTo(clerk, guest)
-	if got := b.Entities[clerk].Affection[guest]; got != 1 {
-		t.Fatal("warmth counted before its version", got)
 	}
 }

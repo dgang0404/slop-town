@@ -8,7 +8,7 @@ import "testing"
 // four sessions a level, so their saves replay the same.
 func TestHigherLevelsTakeLonger(t *testing.T) {
 	t.Parallel()
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	total := 0
 	for level := 5; level < maxStat; level++ {
 		if b.sessionsFor(level) != level {
@@ -24,7 +24,7 @@ func TestHigherLevelsTakeLonger(t *testing.T) {
 		t.Fatal("an older town's pace changed")
 	}
 	// A level 9 stat with eight sessions is valid, one with nine isn't.
-	b = feelingsTown(t, 42).town
+	b = fullFeelingsTown(t, 42).town
 	withTraits(b, "town/player", func(e *SpatialEntity) { e.Strength, e.StrengthPractice = 9, 8 })
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)

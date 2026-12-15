@@ -32,7 +32,7 @@ func TestCoordinationStarts(t *testing.T) {
 // easier; older towns are unaffected.
 func TestCoordinationHidesADiscreetTake(t *testing.T) {
 	t.Parallel()
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	for coordination, want := range map[int]int{1: -8, 5: 0, 7: 4, 10: 10} {
 		if got := b.stealthShift(SpatialEntity{Coordination: coordination}); got != want {
 			t.Fatal(coordination, got)
@@ -48,7 +48,7 @@ func TestCoordinationHidesADiscreetTake(t *testing.T) {
 func TestDeftHandsSetThingsDownQuietly(t *testing.T) {
 	t.Parallel()
 	for coordination, quiet := range map[int]bool{deftLevel - 1: false, deftLevel: true} {
-		c := crateTown(t, 5)
+		c := fullCrateTown(t, 5)
 		withTraits(c.town, "town/player", func(e *SpatialEntity) { e.Coordination = coordination })
 		if r := take(c, "town/object-2", "take"); r.Status != "accepted" {
 			t.Fatal(r)
@@ -75,7 +75,7 @@ func TestDeftHandsSetThingsDownQuietly(t *testing.T) {
 func TestFineWorkTrainsCoordination(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := crateTown(t, 5)
+	c := fullCrateTown(t, 5)
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Coordination = 5 })
 	for i := range c.town.sessionsFor(5) {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("quietly-", i), ActionDiscreetTake, ActionArgs{Target: "town/object-2"})); r.Status != "accepted" {

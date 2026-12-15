@@ -141,9 +141,10 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 // Nobody passes on a rumor about someone they like.
 func TestRumorsAboutFriendsStop(t *testing.T) {
 	t.Parallel()
-	const guest, clerk, baker, porter = "town/guest", "town/clerk", "town/baker", "town/porter"
-	b := feelingsTown(t, 42).town
-	b.ContentVersion = workerOutgoingVersion // Before the porter, set in their ways, stopped passing rumors on at all.
+	const guest, clerk = "town/guest", "town/clerk"
+	b := fullFeelingsTown(t, 42).town
+	baker, porter := workerID(t, b, 0), workerID(t, b, 1)
+	withTraits(b, porter, func(e *SpatialEntity) { e.Curious = 6 }) // Open enough to pass rumors on at all.
 	b.Notebooks = map[string][]NotebookEntry{
 		porter: {{Tick: 5, SourceSequence: 50, Subject: guest, Action: ActionSpeak, Witness: clerk, About: guest}},
 	}

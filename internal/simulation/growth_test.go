@@ -103,7 +103,7 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 func TestBreakingASilence(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 1)
+	c := fullFeelingsTown(t, 1)
 	b := c.town
 	me := b.Entities[player]
 	me.Placement = b.Entities[guest].Placement
@@ -161,7 +161,7 @@ func TestBreakingASilence(t *testing.T) {
 func TestBeingDrawnInCountsAsSpeakingUp(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := feelingsTown(t, 1)
+	c := fullFeelingsTown(t, 1)
 	walkTo(t, c, South, South)
 	me := c.town.Entities[player]
 	me.Pleased, me.PleasedFade = 3, 60

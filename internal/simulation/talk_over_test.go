@@ -27,7 +27,7 @@ func talkOvers(t *testing.T, b *Town, player string, ticks int64) (n int) {
 func TestWhoTalksOverThePlayer(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	me := b.Entities[player]
 	me.Placement = b.Entities[guest].Placement

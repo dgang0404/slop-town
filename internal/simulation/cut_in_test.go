@@ -178,7 +178,7 @@ func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
 func TestIrritationHoldsTheFloor(t *testing.T) {
 	t.Parallel()
 	const player, clerk = "town/player", "town/clerk"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	circle := []string{"town/guest", clerk, player}
 	count := func() (n int) {

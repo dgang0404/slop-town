@@ -111,7 +111,7 @@ func TestTownInventoryWalkthrough(t *testing.T) {
 
 func TestTownInventoryPutBack(t *testing.T) {
 	t.Parallel()
-	c := townCoordinator(t, 42)
+	c := fullTownCoordinator(t, 42)
 	enterWorkplace(t, c, playerID)
 	spoon, crate := ActionArgs{Target: spoonID}, ActionArgs{Target: crateID}
 	put := ActionArgs{Target: spoonID, Container: crateID}

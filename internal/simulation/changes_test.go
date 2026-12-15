@@ -52,7 +52,7 @@ func TestFlourIsUsedUp(t *testing.T) {
 		t.Fatal("doesn't restore")
 	}
 	// In today's bakery, without a town, flour lasts for ever.
-	plain := crateTown(t, 5)
+	plain := fullCrateTown(t, 5)
 	waitMinutes(t, plain, 2*minutesPerDay, "plain")
 	if plain.town.Entities["town/flour"].Gone {
 		t.Fatal("flour was used up in a town made before changes")

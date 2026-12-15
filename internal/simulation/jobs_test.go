@@ -67,34 +67,6 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 	}
 }
 
-// Practice never changes the round: the workers walk the same way with the
-// rule as without it, and the 24-turn day has no job practice.
-func TestJobsDontChangeTheRound(t *testing.T) {
-	t.Parallel()
-	scenario(t)
-	round := func(version int) []CellPosition {
-		c := feelingsTown(t, 42)
-		c.town.ContentVersion = version
-		var cells []CellPosition
-		for m := range 600 {
-			c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", m), ActionWait, ActionArgs{}))
-			cells = append(cells, c.town.Entities["town/baker"].Placement.Cell, c.town.Entities["town/porter"].Placement.Cell)
-		}
-		return cells
-	}
-	if !slices.Equal(round(jobsVersion), round(perceptionVersion)) {
-		t.Fatal("job practice changed the workers' round")
-	}
-	c := secondTableTown(t, true)
-	before := c.town.Entities["town/baker"]
-	for m := range 48 {
-		c.Submit("town/player", spatialProposal(c, fmt.Sprint("turn-", m), ActionWait, ActionArgs{}))
-	}
-	if after := c.town.Entities["town/baker"]; after.StrengthPractice != before.StrengthPractice || after.CharmPractice != before.CharmPractice {
-		t.Fatal("the 24-turn day counted job practice")
-	}
-}
-
 // A worker is on duty only at their station during opening hours, standing
 // and not hiding.
 func TestOnDuty(t *testing.T) {

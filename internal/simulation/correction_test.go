@@ -89,18 +89,6 @@ func TestCorrectingASettledRumor(t *testing.T) {
 	}
 }
 
-// Before version 55 a rumor naming the player can't be corrected.
-func TestNoCorrectionsBeforeTheirVersion(t *testing.T) {
-	t.Parallel()
-	c := feelingsTown(t, 24)
-	c.town.ContentVersion = playerWitnessVersion
-	walkTo(t, c, South, South)
-	waitUntilTick(t, c, 216)
-	if ch, ok := correctionLine(t, c, "town/guest"); ok {
-		t.Fatal(ch)
-	}
-}
-
 // A correction memory must point at a rumor naming its owner, told to the
 // person they corrected.
 func TestCorrectionMemoryIsValidated(t *testing.T) {

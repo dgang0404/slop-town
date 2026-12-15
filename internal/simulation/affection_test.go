@@ -77,7 +77,7 @@ func TestDrawingSomeoneInWarmsThem(t *testing.T) {
 func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	thanked := Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: guest, Dialogue: Exchange{Reply: "Thanks for telling me."}}}
 	plain := Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: guest, Dialogue: Exchange{Reply: "Not that I know of."}}}
 	b.advanceAffection([]Event{plain})
@@ -97,7 +97,7 @@ func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
 	if _, ok := b.Entities[player].Affection["town/object-1"]; ok {
 		t.Fatal("liked a crate")
 	}
-	old := feelingsTown(t, 42).town
+	old := fullFeelingsTown(t, 42).town
 	old.ContentVersion = calmerTalkOverVersion
 	old.advanceAffection([]Event{thanked})
 	if old.Entities[player].Affection != nil || old.likes(player, guest) {

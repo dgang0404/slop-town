@@ -80,21 +80,6 @@ func TestTrustAndDistrustFade(t *testing.T) {
 	}
 }
 
-// Before version 57 nothing fades and there are no timers.
-func TestNoFadingBeforeItsVersion(t *testing.T) {
-	t.Parallel()
-	const guest, clerk = "town/guest", "town/clerk"
-	c := feelingsTown(t, 1)
-	b := c.town
-	b.ContentVersion = witnessReactsVersion
-	b.warmTo(guest, clerk)
-	b.trustLess(guest, clerk, lieCost)
-	runFade(b, 24*60*2)
-	if e := b.Entities[guest]; e.Affection[clerk] != 1 || e.Trust[clerk] != -2 || e.AffectionFade != nil || e.TrustFade != nil {
-		t.Fatal(e.Affection, e.Trust, e.AffectionFade, e.TrustFade)
-	}
-}
-
 // A level without a timer, or a timer without a level, is rejected.
 func TestFadingIsValidated(t *testing.T) {
 	t.Parallel()

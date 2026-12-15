@@ -49,7 +49,7 @@ func TestMemoryInTheTelling(t *testing.T) {
 			t.Fatal(name, "was accepted")
 		}
 	}
-	old := feelingsTown(t, 42).town
+	old := fullFeelingsTown(t, 42).town
 	withTraits(old, player, func(e *SpatialEntity) { e.Kept = nil })
 	if lines := old.recallOnMeeting(player, scene, 600); lines != nil {
 		t.Fatal("an older town recalled", lines)
