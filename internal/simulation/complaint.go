@@ -64,13 +64,13 @@ func (b *Town) complaintLines(actor string, members []string) []DialogueChoice {
 	var lines []DialogueChoice
 	if who := b.tableComplainer(actor, members); who != "" {
 		line := SpeechLine{Topic: complaintTopic, Intent: hearOutIntent, Tone: "warm", To: who}
-		lines = append(lines, DialogueChoice{Line: line, Words: "Hear the " + b.Entities[who].Name + " out: “" + hearOutWords + "”"})
+		lines = append(lines, DialogueChoice{Line: line, Words: "Hear " + b.theWho(b.Entities[who].Name) + " out: “" + hearOutWords + "”"})
 	}
 	if b.complains(actor) {
 		for _, id := range members {
 			line := SpeechLine{Topic: complaintTopic, Intent: complainIntent, Tone: "sore", To: id}
 			body := b.complaintBody()
-			fallback := "Complain to the " + b.Entities[id].Name + ": “" + body + "”"
+			fallback := "Complain to " + b.theWho(b.Entities[id].Name) + ": “" + body + "”"
 			lines = append(lines, DialogueChoice{Line: line, Words: b.fillPhrase("complaint-prompt", fallback,
 				map[string]string{"name": b.Entities[id].Name, "body": body})})
 		}
@@ -145,7 +145,7 @@ func (b *Town) complaintTableWords(fact NotebookEntry, owner, asker string) stri
 		if id == asker {
 			return "you"
 		}
-		return "the " + b.Entities[id].Name
+		return b.theWho(b.Entities[id].Name)
 	}
 	switch {
 	case fact.Target != owner && fact.Target != fact.Subject:

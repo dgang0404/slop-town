@@ -282,7 +282,7 @@ func TestNoonMakesTheBakerMiss(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if c.town.Entities[porter].Occupied || !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), named(c.town, "I heard the clerk speak from the other table.")) {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -438,7 +438,7 @@ func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(text, "I was following another conversation.") {
 		t.Fatal(c.town.Entities[baker].Attention, text)
 	}
 }
@@ -528,7 +528,7 @@ func TestBringerStillFollowsTheHeavyAnswer(t *testing.T) {
 	}
 	guestText, bakerText := journalSpeech(guestJournal), journalSpeech(bakerJournal)
 	if !strings.Contains(guestText, "I was following another conversation. I missed what they said.") || strings.Contains(guestText, "other table") ||
-		!strings.Contains(bakerText, "I heard the clerk speak from the other table.") || strings.Contains(bakerText, "I was following another conversation.") {
+		!strings.Contains(bakerText, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(bakerText, "I was following another conversation.") {
 		t.Fatal(guestText, bakerText)
 	}
 }
@@ -562,8 +562,8 @@ func TestReleasedAttentionSurvivesReopen(t *testing.T) {
 	}
 	guestText, bakerText := journalSpeech(afterGuest), journalSpeech(afterBaker)
 	if journalSpeech(beforeGuest) != guestText || journalSpeech(beforeBaker) != bakerText ||
-		!strings.Contains(guestText, "I heard the clerk speak from the other table.") || strings.Contains(guestText, "I was following another conversation.") ||
-		!strings.Contains(bakerText, "I heard the clerk speak from the other table.") || strings.Contains(bakerText, "I was following another conversation.") ||
+		!strings.Contains(guestText, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(guestText, "I was following another conversation.") ||
+		!strings.Contains(bakerText, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(bakerText, "I was following another conversation.") ||
 		restored.Entities[guest].Attention != "" || restored.Entities[baker].Attention != "" {
 		t.Fatal(guestText, bakerText, restored.Entities[guest].Attention, restored.Entities[baker].Attention)
 	}
@@ -581,7 +581,7 @@ func TestBothRepeatTheHeardLine(t *testing.T) {
 		return sceneSubmit(t, c, customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
-		if r := ask(id, id); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") ||
+		if r := ask(id, id); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "I heard the clerk speak from the other table.")) ||
 			strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 			t.Fatal(id, r)
 		}
@@ -613,7 +613,7 @@ func TestRepeatedLineSurvivesReopen(t *testing.T) {
 		return sceneSubmit(t, c, customer, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: id, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
 	for _, id := range []string{baker, guest} {
-		if r := ask(id, "reopened-"+id); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") ||
+		if r := ask(id, "reopened-"+id); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "I heard the clerk speak from the other table.")) ||
 			strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 			t.Fatal(id, r)
 		}
@@ -643,7 +643,7 @@ func TestRoutineAnswerReleasesDrawnAttention(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+	if c.town.Entities[baker].Attention != "" || !strings.Contains(text, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(text, "I was following another conversation.") {
 		t.Fatal(c.town.Entities[baker].Attention, text)
 	}
 }
@@ -674,7 +674,7 @@ func TestFadedFreshAnswerSurvivesReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(after)
-	if journalSpeech(before) != text || !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") || restored.Entities[baker].Attention != "" || restored.Entities[baker].Occupied {
+	if journalSpeech(before) != text || !strings.Contains(text, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(text, "I was following another conversation.") || restored.Entities[baker].Attention != "" || restored.Entities[baker].Occupied {
 		t.Fatal(text, restored.Entities[baker].Attention, restored.Entities[baker].Occupied)
 	}
 }
@@ -682,7 +682,7 @@ func TestFadedFreshAnswerSurvivesReopen(t *testing.T) {
 func TestFadedBringerRepeatsTheHeardLine(t *testing.T) {
 	t.Parallel()
 	c := fadedBringerHearsTheCircle(t)
-	if r := askFadedBringer(t, c, "ask-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
+	if r := askFadedBringer(t, c, "ask-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
 	}
 }
@@ -703,7 +703,7 @@ func TestFadedBringerReplySurvivesReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.town = restored
-	if r := askFadedBringer(t, c, "reopened-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
+	if r := askFadedBringer(t, c, "reopened-bringer"); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(r.Message, "I was following another conversation.") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
 	}
 }
@@ -743,7 +743,7 @@ func TestFadedBringerSurvivesReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(after)
-	if journalSpeech(before) != text || !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") || restored.Entities[guest].Attention != "" || restored.Entities[guest].Occupied {
+	if journalSpeech(before) != text || !strings.Contains(text, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(text, "I was following another conversation.") || restored.Entities[guest].Attention != "" || restored.Entities[guest].Occupied {
 		t.Fatal(text, restored.Entities[guest].Attention, restored.Entities[guest].Occupied)
 	}
 }
@@ -765,7 +765,7 @@ func fadedBringerHearsTheCircle(t *testing.T) *Coordinator {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+	if !strings.Contains(text, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(text, "I was following another conversation.") {
 		t.Fatal(text)
 	}
 	return c
@@ -819,7 +819,7 @@ func fadedFreshAnswerHearsTheCircle(t *testing.T) *Coordinator {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if !strings.Contains(text, "I heard the clerk speak from the other table.") || strings.Contains(text, "I was following another conversation.") {
+	if !strings.Contains(text, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(text, "I was following another conversation.") {
 		t.Fatal(text)
 	}
 	return c
@@ -1055,8 +1055,8 @@ func releasedBringerHearsTheCircle(t *testing.T) *Coordinator {
 		t.Fatal(err, err2)
 	}
 	guestText, bakerText := journalSpeech(guestJournal), journalSpeech(bakerJournal)
-	if !strings.Contains(guestText, "I heard the clerk speak from the other table.") || strings.Contains(guestText, "I was following another conversation.") ||
-		!strings.Contains(bakerText, "I heard the clerk speak from the other table.") || strings.Contains(bakerText, "I was following another conversation.") {
+	if !strings.Contains(guestText, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(guestText, "I was following another conversation.") ||
+		!strings.Contains(bakerText, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(bakerText, "I was following another conversation.") {
 		t.Fatal(guestText, bakerText)
 	}
 	return c
@@ -1132,7 +1132,7 @@ func TestHeardLineIsWhatGetsRepeated(t *testing.T) {
 	who.WalkedCells = 0
 	c.town.Entities[baker] = who
 	if r := sceneSubmit(t, c, customer, spatialProposal(c, "retell", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "I heard the clerk speak from the other table.") || strings.Contains(r.Message, "I missed what you said.") {
+		!strings.Contains(r.Message, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
 	}
 	pages, err := c.Journal(baker)
@@ -1153,7 +1153,7 @@ func TestYieldedListenerHearsThatTheyLetThemGoFirst(t *testing.T) {
 	who.WalkedCells = 0
 	c.town.Entities[baker] = who
 	if r := sceneSubmit(t, c, neighbor, spatialProposal(c, "yield", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "I heard the clerk speak from the other table.") ||
+		!strings.Contains(r.Message, named(c.town, "I heard the clerk speak from the other table.")) ||
 		!strings.Contains(r.Message, yieldWords(t, c)) ||
 		strings.Contains(r.Message, "felt fine") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
@@ -1193,7 +1193,7 @@ func TestYieldSurvivesReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(after)
-	if journalSpeech(before) != text || !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the clerk speak from the other table.") {
+	if journalSpeech(before) != text || !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, named(c.town, "I heard the clerk speak from the other table.")) {
 		t.Fatal(text)
 	}
 	who := c.town.Entities[baker]
@@ -1201,7 +1201,7 @@ func TestYieldSurvivesReopen(t *testing.T) {
 	who.WalkedCells = 0
 	c.town.Entities[baker] = who
 	if r := sceneSubmit(t, c, neighbor, spatialProposal(c, "yield", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "I heard the clerk speak from the other table.") ||
+		!strings.Contains(r.Message, named(c.town, "I heard the clerk speak from the other table.")) ||
 		!strings.Contains(r.Message, yieldWords(t, c)) ||
 		strings.Contains(r.Message, "felt fine") || strings.Contains(r.Message, "I missed what you said.") {
 		t.Fatal(r)
@@ -1216,7 +1216,7 @@ func TestNextWordsGetThroughAfterTheLift(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the clerk speak from the other table.") {
+	if !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, named(c.town, "I heard the clerk speak from the other table.")) {
 		t.Fatal(text)
 	}
 }
@@ -1271,7 +1271,7 @@ func nextWordsAfterTheLift(t *testing.T) *Coordinator {
 		t.Fatal(err)
 	}
 	text := journalSpeech(pages)
-	if !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, "I heard the clerk speak from the other table.") {
+	if !strings.Contains(text, "I missed what they said.") || !strings.Contains(text, named(c.town, "I heard the clerk speak from the other table.")) {
 		t.Fatal(text)
 	}
 	return c
@@ -1455,7 +1455,7 @@ func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the clerk speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(journalSpeech(pages), "I missed what they said.") {
 		t.Fatal(c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -1488,7 +1488,7 @@ func TestResidentAnswersBothCircles(t *testing.T) {
 	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the baker ask the player how they were holding up.") || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
-	if r := ask(customer, "greeting"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the clerk speak from the other table.") || strings.Contains(r.Message, "holding up") {
+	if r := ask(customer, "greeting"); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(r.Message, "holding up") {
 		t.Fatal(r)
 	}
 	again := 0
@@ -1568,7 +1568,7 @@ func TestHeavyAnswerMissesTheOtherCircle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(journalSpeech(calmJournal), "I heard the clerk speak from the other table.") {
+	if !strings.Contains(journalSpeech(calmJournal), named(c.town, "I heard the clerk speak from the other table.")) {
 		t.Fatal(journalSpeech(calmJournal))
 	}
 	at := c.town.Entities[customer].Placement
@@ -1632,7 +1632,7 @@ func TestHeavyAnswerEases(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[porter].Occupied || !strings.Contains(journalSpeech(after), "I heard the clerk speak from the other table.") || !strings.Contains(journalSpeech(after), "I missed what they said.") {
+	if c.town.Entities[porter].Occupied || !strings.Contains(journalSpeech(after), named(c.town, "I heard the clerk speak from the other table.")) || !strings.Contains(journalSpeech(after), "I missed what they said.") {
 		t.Fatal(journalSpeech(after))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -1686,7 +1686,7 @@ func TestHeavyAnswerOccupiesTheSpeaker(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if c.town.Entities[guest].Occupied || !strings.Contains(journalSpeech(guestJournal), "I missed what they said.") || strings.Contains(journalSpeech(guestJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), named(c.town, "I heard the clerk speak from the other table.")) {
 		t.Fatal(journalSpeech(guestJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -1762,7 +1762,7 @@ func TestHeavyNewsOccupiesTheListener(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), named(c.town, "I heard the clerk speak from the other table.")) {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -1849,7 +1849,7 @@ func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the clerk speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(journalSpeech(pages), "I missed what they said.") {
 		t.Fatal(c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -1938,7 +1938,7 @@ func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), named(c.town, "I heard the clerk speak from the other table.")) {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2042,7 +2042,7 @@ func TestHeavyFeelingFades(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the clerk speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+	if c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(journalSpeech(pages), "I missed what they said.") {
 		t.Fatal(c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2169,7 +2169,7 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 		t.Fatal(err, err2)
 	}
 	if !strings.Contains(journalSpeech(bakerJournal), "I missed what they said.") || strings.Contains(journalSpeech(bakerJournal), "other table") ||
-		!strings.Contains(journalSpeech(porterJournal), "I heard the clerk speak from the other table.") {
+		!strings.Contains(journalSpeech(porterJournal), named(c.town, "I heard the clerk speak from the other table.")) {
 		t.Fatal(journalSpeech(bakerJournal), journalSpeech(porterJournal))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -2230,7 +2230,7 @@ func TestHeavyNewsStaysWithTheAsker(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.Entities[player].Occupied || !c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), "I heard the clerk speak from the other table.") || strings.Contains(journalSpeech(pages), "I missed what they said.") {
+	if c.town.Entities[player].Occupied || !c.town.Entities[baker].Occupied || !strings.Contains(journalSpeech(pages), named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(journalSpeech(pages), "I missed what they said.") {
 		t.Fatal(c.town.Entities[player].Occupied, c.town.Entities[baker].Occupied, journalSpeech(pages))
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {

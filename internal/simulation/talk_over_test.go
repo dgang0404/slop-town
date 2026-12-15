@@ -85,7 +85,7 @@ func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 			}
 			continue
 		}
-		if !strings.Contains(r.Message, "The guest talks over you, and nobody hears your question.") {
+		if !strings.Contains(r.Message, named(c.town, "The guest talks over you, and nobody hears your question.")) {
 			t.Fatal(r.Message)
 		}
 		// At 4 the player is in the middle, so being talked over leaves no feeling.
@@ -96,7 +96,7 @@ func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if speech := pages[len(pages)-1].Conversation; speech.TalkedOverBy != "guest" || speech.Reply != "" {
+		if speech := pages[len(pages)-1].Conversation; speech.TalkedOverBy != c.town.Entities["town/guest"].Name || speech.Reply != "" {
 			t.Fatal(speech)
 		}
 		if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {

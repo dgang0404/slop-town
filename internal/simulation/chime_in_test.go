@@ -37,7 +37,7 @@ func TestOutgoingNeighborAnswersFirst(t *testing.T) {
 		}
 	}
 	if share.Words == "" {
-		t.Fatal("nothing to tell the clerk")
+		t.Fatal(named(c.town, "nothing to tell the clerk"))
 	}
 	if r := c.Submit(player, spatialProposal(c, "tell-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: share.Line})); r.Status != "accepted" {
 		t.Fatal(r)
@@ -49,7 +49,7 @@ func TestOutgoingNeighborAnswersFirst(t *testing.T) {
 	told := strings.TrimSuffix(strings.Replace(share.Words, "I saw", "you saw", 1), ".")
 	// The clerk (outgoing 7) knows and the guest does not, so the clerk answers first.
 	r := askGuest("ask-guest")
-	if r.Status != "accepted" || !strings.Contains(r.Message, "You ask the guest, “What have you heard from other people?”\nThe clerk answers first, “You told me "+told) {
+	if r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "You ask the guest, “What have you heard from other people?”\nThe clerk answers first, “You told me ")+told) {
 		t.Fatal(r)
 	}
 	last := c.History()[len(c.History())-1]
@@ -67,7 +67,7 @@ func TestOutgoingNeighborAnswersFirst(t *testing.T) {
 	}
 	var found bool
 	for _, page := range pages {
-		found = found || (page.Conversation.AskedFor == "guest" && page.Conversation.With == "clerk")
+		found = found || (page.Conversation.AskedFor == c.town.Entities["town/guest"].Name && page.Conversation.With == c.town.Entities["town/clerk"].Name)
 	}
 	if !found {
 		t.Fatal("the journal lost who answered first")
@@ -79,14 +79,14 @@ func TestOutgoingNeighborAnswersFirst(t *testing.T) {
 	modest := c.town.Entities[clerk]
 	modest.Outgoing = chimeInLevel - 1
 	c.town.Entities[clerk] = modest
-	if r := askGuest("modest-clerk"); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.town.noMemoryReply("hearsay")+"”") {
+	if r := askGuest("modest-clerk"); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "The guest replies, “")+c.town.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
 	// Asking the clerk directly is unchanged.
 	modest.Outgoing = chimeInLevel
 	c.town.Entities[clerk] = modest
 	if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: hearsay})); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "The clerk replies, “You told me "+told) || strings.Contains(r.Message, "answers first") {
+		!strings.Contains(r.Message, named(c.town, "The clerk replies, “You told me ")+told) || strings.Contains(r.Message, "answers first") {
 		t.Fatal(r)
 	}
 }

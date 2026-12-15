@@ -42,7 +42,7 @@ func TestTheGuestsJawSets(t *testing.T) {
 	}
 	// Seed 42's guest shows irritation in their own way: lips pressed thin (faces.go).
 	kind := c.town.expressionKindFor(guest, setJaw)
-	if kind != "tight_lips" || !strings.Contains(r.Observation.Text, "The guest's lips are pressed thin.") {
+	if kind != "tight_lips" || !strings.Contains(r.Observation.Text, named(c.town, "The guest's lips are pressed thin.")) {
 		t.Fatal(r.Observation.Text)
 	}
 	// Who saw it depends on who could see the guest.
@@ -64,7 +64,7 @@ func TestTheGuestsJawSets(t *testing.T) {
 		t.Fatal(noticed, missed)
 	}
 	pages, err := c.Journal(player)
-	if err != nil || !strings.Contains(fmt.Sprint(pages), "I saw the guest"+expressionPhrase(kind)) {
+	if err != nil || !strings.Contains(fmt.Sprint(pages), named(c.town, "I saw the guest")+expressionPhrase(kind)) {
 		t.Fatal(pages, err)
 	}
 	if err := b.validateNotebooks(c.clock.Tick()); err != nil {
@@ -75,7 +75,7 @@ func TestTheGuestsJawSets(t *testing.T) {
 	}
 	// The face stays set while the irritation lasts, without a new memory.
 	c.Submit(player, spatialProposal(c, "after", ActionWait, ActionArgs{}))
-	if scene, err := c.Scene(player); err != nil || scene.Details[guest].Expression != "The guest's lips are pressed thin." || len(expressionsSeen(c.town, player)) != 1 {
+	if scene, err := c.Scene(player); err != nil || scene.Details[guest].Expression != named(c.town, "The guest's lips are pressed thin.") || len(expressionsSeen(c.town, player)) != 1 {
 		t.Fatal(scene.Details[guest], err)
 	}
 }
@@ -101,11 +101,11 @@ func TestTheGuestsHiddenPleasure(t *testing.T) {
 		t.Fatal("seed 42's guest shows pleasure")
 	}
 	r := c.Submit(player, spatialProposal(c, "draw", ActionAskTable, ActionArgs{Speech: choices[i].Line}))
-	if r.Status != "accepted" || choices[i].Line.To != guest || c.town.Entities[guest].Pleased == 0 || strings.Contains(r.Observation.Text, "The guest is smiling.") {
+	if r.Status != "accepted" || choices[i].Line.To != guest || c.town.Entities[guest].Pleased == 0 || strings.Contains(r.Observation.Text, named(c.town, "The guest is smiling.")) {
 		t.Fatal(r, c.town.Entities[guest].Pleased)
 	}
 	pages, err := c.Journal(player)
-	if err != nil || strings.Contains(fmt.Sprint(pages), "I saw the guest smile.") {
+	if err != nil || strings.Contains(fmt.Sprint(pages), named(c.town, "I saw the guest smile.")) {
 		t.Fatal(pages, err)
 	}
 	// The player's own feelings show in their own lines, not as an expression.
@@ -125,11 +125,11 @@ func TestHowFacesLook(t *testing.T) {
 		want string
 	}{
 		{func(e *SpatialEntity) {}, ""},
-		{func(e *SpatialEntity) { e.Occupied = true }, "The clerk looks preoccupied."},
-		{func(e *SpatialEntity) { e.Pleased = 1 }, "The clerk is smiling."},
-		{func(e *SpatialEntity) { e.Irritated = 1 }, "The clerk's lips are pressed thin."}, // The clerk's own way (faces.go).
-		{func(e *SpatialEntity) { e.Embarrassed = 1 }, "The clerk's face is flushed."},
-		{func(e *SpatialEntity) { e.Embarrassed = 2 }, "The clerk is red in the face and looking down."},
+		{func(e *SpatialEntity) { e.Occupied = true }, named(c.town, "The clerk looks preoccupied.")},
+		{func(e *SpatialEntity) { e.Pleased = 1 }, named(c.town, "The clerk is smiling.")},
+		{func(e *SpatialEntity) { e.Irritated = 1 }, named(c.town, "The clerk's lips are pressed thin.")}, // The clerk's own way (faces.go).
+		{func(e *SpatialEntity) { e.Embarrassed = 1 }, named(c.town, "The clerk's face is flushed.")},
+		{func(e *SpatialEntity) { e.Embarrassed = 2 }, named(c.town, "The clerk is red in the face and looking down.")},
 	} {
 		e := clerk
 		tc.set(&e)
@@ -164,7 +164,7 @@ func TestAMissedExpressionStaysMissed(t *testing.T) {
 	e.Placement = Placement{Cell: inside}
 	b.Entities[baker] = e
 	if mustObserve(t, b, baker).hasTarget(guest) || !mustObserve(t, b, player).hasTarget(guest) {
-		t.Fatal("set-up: the baker should not see the guest, and the player should")
+		t.Fatal(named(c.town, "set-up: the baker should not see the guest, and the player should"))
 	}
 	before := b.faces()
 	g := b.Entities[guest]
@@ -181,7 +181,7 @@ func TestAMissedExpressionStaysMissed(t *testing.T) {
 	// Coming back into view later shows the flushed face, but there is no memory of it reddening.
 	e.Placement = b.Entities[player].Placement
 	b.Entities[baker] = e
-	if got := b.sceneExpression(guest, b.Entities[guest]); got != "The guest gives a brief, uneven smile." || len(expressionsSeen(b, baker)) != 0 {
+	if got := b.sceneExpression(guest, b.Entities[guest]); got != named(c.town, "The guest gives a brief, uneven smile.") || len(expressionsSeen(b, baker)) != 0 {
 		t.Fatal(got)
 	}
 }
@@ -192,9 +192,9 @@ func TestNoticedFacesAreToldInWords(t *testing.T) {
 	t.Parallel()
 	b := fullFeelingsTown(t, 42).town
 	for kind, want := range map[string]string{
-		setJaw:  "I saw the guest's jaw tighten.",
-		flushed: "I saw the guest's face redden.",
-		smiling: "I saw the guest smile.",
+		setJaw:  named(b, "I saw the guest's jaw tighten."),
+		flushed: named(b, "I saw the guest's face redden."),
+		smiling: named(b, "I saw the guest smile."),
 	} {
 		fact := NotebookEntry{Subject: "town/guest", Action: SightExpression, Expression: kind}
 		if got := b.sightingWords(fact, "town/player", false); got != want {

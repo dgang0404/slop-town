@@ -35,12 +35,15 @@ func (p properNames) Write(b []byte) (int, error) {
 
 // terminalFile is the terminal the output goes to, if it goes to one.
 func terminalFile(out io.Writer) (*os.File, bool) {
-	if p, ok := out.(properNames); ok {
-		out = p.Writer
+	for {
+		switch w := out.(type) {
+		case properNames:
+			out = w.Writer
+		case *mapOutput:
+			out = w.physical
+		default:
+			f, ok := out.(*os.File)
+			return f, ok
+		}
 	}
-	if m, ok := out.(*mapOutput); ok {
-		out = m.physical
-	}
-	f, ok := out.(*os.File)
-	return f, ok
 }

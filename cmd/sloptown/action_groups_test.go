@@ -24,7 +24,8 @@ func TestGroupedActionsAndShortFollowUps(t *testing.T) {
 	}
 	s := out.String()
 	grouped := s[strings.Index(s, "> actions\n"):strings.Index(s, "> actions things")]
-	for _, want := range []string{"  Going: go north", "  People\n    walk to, examine: the clerk, the guest, the porter", "the hamburger egg, the meatball egg", "  Your time: practise painting", "Type actions all"} {
+	clerk, guest := tableNames(t, "-difficulty", "easy", "-town", "village", "-seed", "42")
+	for _, want := range []string{"  Going: go north", "  People\n    walk to, examine: " + clerk + ", " + guest + ", the porter", "the hamburger egg, the meatball egg", "  Your time: practise painting", "Type actions all"} {
 		if !strings.Contains(grouped, want) {
 			t.Fatalf("grouped list without %q:\n%s", want, grouped)
 		}
@@ -70,7 +71,7 @@ func TestLongActionListsFold(t *testing.T) {
 		t.Fatalf("opening the eggs:\n%s", eggs)
 	}
 	people := s[strings.Index(s, "> actions people"):strings.Index(s, "> examine")]
-	if !strings.Contains(people, "walk to the clerk") {
+	if clerk, _ := tableNames(t, "-difficulty", "easy", "-town", "large", "-seed", "42"); !strings.Contains(people, "walk to "+clerk) {
 		t.Fatalf("a short people list still opens to every command:\n%s", people)
 	}
 	examined := s[strings.Index(s, "> examine the bacon egg"):]

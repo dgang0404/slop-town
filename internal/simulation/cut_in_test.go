@@ -29,7 +29,7 @@ func TestCuttingInOnTheTable(t *testing.T) {
 		}
 		line := choices[i].Line
 		speaker := line.To
-		if !strings.HasPrefix(choices[i].Words, "Cut in on the "+c.town.Entities[speaker].Name+": “") {
+		if !strings.HasPrefix(choices[i].Words, "Cut in on "+c.town.theWho(c.town.Entities[speaker].Name)+": “") {
 			t.Fatal(choices[i])
 		}
 		// Predict the roll for the next turn.

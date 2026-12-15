@@ -166,25 +166,25 @@ func (b *Town) addTownsfolk(size string, population int) error {
 		used[e.Name] = true
 	}
 	street := b.Entities[b.playerID()].Placement.Cell
-	for n := 1; n <= b.townsfolkCount(); n++ {
-		id := b.TownsfolkID(n)
-		name := ""
+	draw := func(id string) (string, error) {
 		for try := range uint64(firstNameTries + 16) {
 			first := given[seededSample(b.Seed, "name/given/"+id, try)%uint64(len(given))]
 			last := family[seededSample(b.Seed, "name/family/"+id, try)%uint64(len(family))]
 			// A first name already in town is drawn again, unless the list
 			// runs short (owner request, 2 December 2026).
 			if full := first.Name + " " + last.Name; !used[full] && (!usedFirst[first.Name] || try >= firstNameTries) {
-				name = full
-				break
+				used[full], usedFirst[first.Name] = true, true
+				return full, nil
 			}
 		}
-		if name == "" {
-			return fmt.Errorf("the name lists are too short for a town of %d", population)
+		return "", fmt.Errorf("the name lists are too short for a town of %d", population)
+	}
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		id := b.TownsfolkID(n)
+		name, err := draw(id)
+		if err != nil {
+			return err
 		}
-		used[name] = true
-		first, _, _ := strings.Cut(name, " ")
-		usedFirst[first] = true
 		home := Home{Kind: apartmentHome, Owner: id, FloorID: id + "-home", Outside: street, Cells: newCells(roomHeight)}
 		for y, line := range homeStyles[apartmentHome].plan {
 			for x, tile := range line {
@@ -199,6 +199,22 @@ func (b *Town) addTownsfolk(size string, population int) error {
 		b.seedTraits(id, &person)
 		b.Entities[id] = person
 		b.Homes = append(b.Homes, home)
+	}
+	// The two at the table are people of the town too, with names from the
+	// same lists, drawn after everyone else's so theirs change nothing
+	// (docs/plans/full-town-cleanup.md, step 3, part 2).
+	prefix := url.PathEscape(b.WorldID) + "/"
+	for _, role := range tableRoles {
+		person, ok := b.Entities[prefix+role]
+		if !ok {
+			continue
+		}
+		name, err := draw(prefix + role)
+		if err != nil {
+			return err
+		}
+		person.Name = name
+		b.Entities[prefix+role] = person
 	}
 	return nil
 }

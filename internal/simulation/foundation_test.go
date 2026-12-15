@@ -164,7 +164,7 @@ func TestGreetingAgainAndDoneErrands(t *testing.T) {
 	if r := hi("hi"); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	if r := hi("hi-again"); r.Status == "accepted" || r.Message != "The guest already knows you." {
+	if r := hi("hi-again"); r.Status == "accepted" || r.Message != named(c.town, "The guest already knows you.") {
 		t.Fatal("a second introduction", r)
 	}
 	if done := c.town.DoneTasks(player); len(done) != 0 {

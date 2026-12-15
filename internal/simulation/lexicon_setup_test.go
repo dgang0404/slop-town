@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"net/url"
+	"slices"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
@@ -72,6 +73,9 @@ func fullTown(setup TownSetup) TownSetup {
 // them (given.go).
 func castID(t *testing.T, b *Town, name string) string {
 	t.Helper()
+	if slices.Contains(tableRoles, name) { // The two at the table have names of their own now.
+		return url.PathEscape(b.WorldID) + "/" + name
+	}
 	found := ""
 	for id, e := range b.Entities {
 		if e.Kind == Actor && e.Name == name {

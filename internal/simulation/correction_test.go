@@ -36,7 +36,7 @@ func namedToTheGuest(t *testing.T) *Coordinator {
 		}
 		waitUntilTick(t, c, c.clock.Tick()+1)
 	}
-	t.Fatal("the clerk never named the player to the guest")
+	t.Fatal(named(c.town, "the clerk never named the player to the guest"))
 	return nil
 }
 
@@ -54,12 +54,12 @@ func TestThePlayerSetsTheRecordStraight(t *testing.T) {
 		t.Fatal(held)
 	}
 	ch, ok := correctionLine(t, c, guest)
-	if !ok || ch.Words != "Set the record straight: “The clerk told you I saw you sit down. I never saw that.”" {
+	if !ok || ch.Words != named(c.town, "Set the record straight: “The clerk told you I saw you sit down. I never saw that.”") {
 		t.Fatal(ch)
 	}
 	before := b.Entities[guest].Trust[clerk]
 	r := c.Submit(player, spatialProposal(c, "fix", ActionSpeak, ActionArgs{Target: guest, Speech: ch.Line}))
-	if r.Status != "accepted" || !strings.Contains(r.Message, "“The clerk told you I saw you sit down. I never saw that.”") || !strings.Contains(r.Message, correctedReply) {
+	if r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "“The clerk told you I saw you sit down. I never saw that.”")) || !strings.Contains(r.Message, correctedReply) {
 		t.Fatal(r)
 	}
 	b = c.town
@@ -93,7 +93,7 @@ func TestCorrectingASettledRumor(t *testing.T) {
 		Subject: player, Action: ActionSpeak, Checked: held.SourceSequence, Denied: true})
 	ch, ok := correctionLine(t, c, guest)
 	if !ok {
-		t.Fatal("the player doesn't know the guest settled it")
+		t.Fatal(named(c.town, "the player doesn't know the guest settled it"))
 	}
 	before := b.Entities[guest].Trust[clerk]
 	if r := c.Submit(player, spatialProposal(c, "fix", ActionSpeak, ActionArgs{Target: guest, Speech: ch.Line})); r.Status != "accepted" || !strings.Contains(r.Message, alreadyHeardReply) {

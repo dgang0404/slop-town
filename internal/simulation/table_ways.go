@@ -45,7 +45,7 @@ func (b *Town) tableWays(actor string, members []string) []DialogueChoice {
 	switch {
 	case readiness <= introvertedLevel:
 		for _, id := range members {
-			ways = append(ways, b.oneAtTable(id, askQuietlyIntent, "quiet", "Quietly ask the ")...)
+			ways = append(ways, b.oneAtTable(id, askQuietlyIntent, "quiet", "Quietly ask ")...)
 		}
 	case readiness >= outgoingLevel:
 		quietest := ""
@@ -54,7 +54,7 @@ func (b *Town) tableWays(actor string, members []string) []DialogueChoice {
 				quietest = id
 			}
 		}
-		ways = append(ways, b.oneAtTable(quietest, drawInIntent, "warm", "Draw in the ")...)
+		ways = append(ways, b.oneAtTable(quietest, drawInIntent, "warm", "Draw in ")...)
 	}
 	return ways
 }
@@ -64,7 +64,7 @@ func (b *Town) oneAtTable(id, intent, tone, label string) []DialogueChoice {
 	for _, q := range tableQuestions {
 		line := q.Line
 		line.Intent, line.Tone, line.To = intent, tone, id
-		lines = append(lines, DialogueChoice{Line: line, Words: label + b.Entities[id].Name + ": “" + q.Words + "”"})
+		lines = append(lines, DialogueChoice{Line: line, Words: label + b.theWho(b.Entities[id].Name) + ": “" + q.Words + "”"})
 	}
 	return lines
 }

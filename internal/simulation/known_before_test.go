@@ -117,7 +117,7 @@ func TestHistoryIsValidated(t *testing.T) {
 	p.KnownBefore = []string{"town/baker", "town/guest", "town/porter"}
 	b.Entities["town/player"] = p
 	if b.Validate() == nil {
-		t.Fatal("accepted the guest in a medium history")
+		t.Fatal(named(b, "accepted the guest in a medium history"))
 	}
 	b = fullTownOn(t, Easy, false).town
 	p = b.Entities["town/player"]

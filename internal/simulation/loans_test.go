@@ -73,7 +73,7 @@ func TestLoans(t *testing.T) {
 	stranger := "town/clerk"
 	withTraits(b, stranger, func(e *SpatialEntity) { e.Money = 200 })
 	if b.likes(stranger, player) || b.trusts(stranger, player) {
-		t.Fatal("the clerk already likes the player")
+		t.Fatal(named(c.town, "the clerk already likes the player"))
 	}
 	withTraits(b, player, func(e *SpatialEntity) { e.Money = 5 })
 	moveTo(b, player, Placement{Cell: b.Entities[stranger].Placement.Cell})

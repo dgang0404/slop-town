@@ -111,7 +111,7 @@ func TestTheMirrorQuest(t *testing.T) {
 			t.Fatal(reply)
 		}
 		tasks := c.town.OpenTasks(player)
-		if len(tasks) != 1 || tasks[0] != "Bring the guest a "+thing.Item+" for their pocket mirror." {
+		if len(tasks) != 1 || tasks[0] != named(c.town, "Bring the guest a ")+thing.Item+" for their pocket mirror." {
 			t.Fatal(tasks)
 		}
 		scene, _ := c.Scene(player)
@@ -120,7 +120,7 @@ func TestTheMirrorQuest(t *testing.T) {
 		}
 		affection := c.town.Entities[guest].Affection[player]
 		r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest}))
-		if r.Status != "accepted" || !strings.Contains(r.Message, "You give the "+thing.Item+" to the guest.\nThe guest smiles and hands you the pocket mirror.") {
+		if r.Status != "accepted" || !strings.Contains(r.Message, "You give the "+thing.Item+named(c.town, " to the guest.\nThe guest smiles and hands you the pocket mirror.")) {
 			t.Fatal(r)
 		}
 		b := c.town
@@ -128,7 +128,7 @@ func TestTheMirrorQuest(t *testing.T) {
 			t.Fatal(b.Quests[0])
 		}
 		if b.Entities[guest].Pleased == 0 || b.Entities[guest].Affection[player] <= affection {
-			t.Fatal("the guest isn't glad of the help", b.Entities[guest])
+			t.Fatal(named(c.town, "the guest isn't glad of the help"), b.Entities[guest])
 		}
 		if tasks := b.OpenTasks(player); len(tasks) != 0 {
 			t.Fatal(tasks)

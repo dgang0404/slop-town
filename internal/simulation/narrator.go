@@ -162,7 +162,7 @@ func (b *Town) called(id string) string {
 	case b.isTownsfolk(id):
 		return b.Entities[id].Name
 	}
-	return "the " + b.Entities[id].Name
+	return b.theWho(b.Entities[id].Name)
 }
 
 // placeLeft is the place someone going out left, for the narrator; towns

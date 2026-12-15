@@ -153,10 +153,7 @@ func (b *Town) theName(id string) string {
 	if name := b.Entities[id].IdentityName; name != "" {
 		return name // The player, by their own name (report_names.go).
 	}
-	if b.isTownsfolk(id) {
-		return b.Entities[id].Name
-	}
-	return "the " + b.Entities[id].Name
+	return b.theWho(b.Entities[id].Name)
 }
 
 // theWho is a person as others speak of them: "the" and a role ("the
@@ -294,7 +291,7 @@ func (b *Town) rumorParty(id, asker string) string {
 	if id == asker {
 		return "you"
 	}
-	return "the " + b.Entities[id].Name
+	return b.theWho(b.Entities[id].Name)
 }
 
 func (b *Town) rumorAboutPass(about, speaker, listener string) string {
@@ -304,7 +301,7 @@ func (b *Town) rumorAboutPass(about, speaker, listener string) string {
 	case speaker:
 		return "me"
 	default:
-		return "the " + b.Entities[about].Name
+		return b.theWho(b.Entities[about].Name)
 	}
 }
 
@@ -427,7 +424,7 @@ func (b *Town) passedClaim(fact NotebookEntry, hearer string) string {
 	if fact.From != "" {
 		source = fact.From
 	}
-	who := "the " + b.Entities[fact.About].Name
+	who := b.theWho(b.Entities[fact.About].Name)
 	if fact.About == hearer {
 		who = "you"
 	}

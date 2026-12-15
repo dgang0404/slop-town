@@ -17,7 +17,9 @@ func TestDoorsCarryTheFamilyName(t *testing.T) {
 		for i := range b.Homes {
 			h := &b.Homes[i]
 			name := b.Entities[h.Door].Name
-			if b.castHome(h) { // No family name: the street cast's flats go by number (cast_homes.go).
+			// No family name: the workplace staff's flats go by number
+			// (cast_homes.go). The two at the table have names of their own.
+			if b.castHome(h) && b.familyName(h) == "" {
 				if name != fmt.Sprint("door of number ", h.Number) {
 					t.Fatal(seed, "cast door", name)
 				}

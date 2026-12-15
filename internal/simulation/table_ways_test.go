@@ -75,11 +75,11 @@ func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 		t.Fatal(got)
 	}
 	quiet := choices[7]
-	if quiet.Line.To != clerk || quiet.Words != "Quietly ask the clerk: “What sounds have you heard lately?”" {
+	if quiet.Line.To != clerk || quiet.Words != named(c.town, "Quietly ask the clerk: “What sounds have you heard lately?”") {
 		t.Fatal(quiet)
 	}
 	r := c.Submit(player, spatialProposal(c, "quiet", ActionAskTable, ActionArgs{Speech: quiet.Line}))
-	if r.Status != "accepted" || r.Message != "You quietly ask the clerk, “What sounds have you heard lately?”\nThe clerk answers quietly, “Nothing comes to mind.”" {
+	if r.Status != "accepted" || r.Message != named(c.town, "You quietly ask the clerk, “What sounds have you heard lately?”\nThe clerk answers quietly, “Nothing comes to mind.”") {
 		t.Fatal(r)
 	}
 	if me := c.town.Entities[player]; me.Embarrassed != 1 {
@@ -89,7 +89,7 @@ func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if last := pages[len(pages)-1].Conversation; !last.Quietly || last.With != "clerk" || last.Reply != "Nothing comes to mind." {
+	if last := pages[len(pages)-1].Conversation; !last.Quietly || last.With != c.town.Entities[clerk].Name || last.Reply != "Nothing comes to mind." {
 		t.Fatal(last)
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
@@ -141,11 +141,11 @@ func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	}
 	// The guest (6) is quieter than the clerk (7).
 	draw := choices[4+1]
-	if draw.Line.To != guest || draw.Words != "Draw in the guest: “What have you seen around here?”" {
+	if draw.Line.To != guest || draw.Words != named(c.town, "Draw in the guest: “What have you seen around here?”") {
 		t.Fatal(draw)
 	}
 	r := c.Submit(player, spatialProposal(c, "draw", ActionAskTable, ActionArgs{Speech: draw.Line}))
-	if r.Status != "accepted" || !strings.HasPrefix(r.Message, "You turn to the guest. “Guest, what have you seen around here?”\nThe guest replies, “") {
+	if r.Status != "accepted" || !strings.HasPrefix(r.Message, named(c.town, "You turn to the guest. “")+c.town.Entities[guest].Name+named(c.town, ", what have you seen around here?”\nThe guest replies, “")) {
 		t.Fatal(r)
 	}
 	if g := c.town.Entities[guest]; g.Pleased != 1 || g.PleasedFade != c.town.pleasedStepFor(guest) {
@@ -155,7 +155,7 @@ func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if last := pages[len(pages)-1].Conversation; !last.DrewIn || last.With != "guest" {
+	if last := pages[len(pages)-1].Conversation; !last.DrewIn || last.With != c.town.Entities[guest].Name {
 		t.Fatal(last)
 	}
 	if !restores(t, c.town, c) {

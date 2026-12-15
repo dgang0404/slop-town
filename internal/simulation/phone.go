@@ -91,7 +91,7 @@ func (b *Town) phoneCall(view Observation, p Proposal) (spatialEffect, *actionFa
 	effect.kind = "call_answered"
 	x := Exchange{Question: checkInQuestion, Condition: b.conditionOf(ref)}
 	question, reply := b.spokenLines(x)
-	x.Words, x.Reply = "It’s the "+b.Entities[caller].Name+". "+question, reply
+	x.Words, x.Reply = "It’s "+b.theWho(b.Entities[caller].Name)+". "+question, reply
 	effect.payload.Dialogue = x
 	effect.message = b.callAnsweredMessage(name, x.Words, reply)
 	return effect, nil

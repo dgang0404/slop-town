@@ -17,7 +17,7 @@ func TestPeopleAtTheTableShowIt(t *testing.T) {
 	if !clerk.Seated || !b.atTheTable(clerk) || !b.atTheTable(guest) {
 		t.Fatal("the table's people aren't at the table")
 	}
-	if label, _, state := b.catalogEntityAppearance(clerk, true); label != "clerk sitting at the table" || state != "sitting at the table" {
+	if label, _, state := b.catalogEntityAppearance(clerk, true); label != clerk.Name+" sitting at the table" || state != "sitting at the table" {
 		t.Fatal(label, state)
 	}
 	elsewhere := clerk

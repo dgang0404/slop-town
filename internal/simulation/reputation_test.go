@@ -58,7 +58,7 @@ func TestGoodTurnsAreSeenAndRetold(t *testing.T) {
 	// Told on: someone who didn't see it hears it and thinks better of the helper.
 	hearer := guest // Out on the street, they didn't see it.
 	if slicesHasKindness(b.Notebooks[hearer]) {
-		t.Fatal("the guest saw it from the street")
+		t.Fatal(named(c.town, "the guest saw it from the street"))
 	}
 	gather()
 	place(hearer, 1, 1)

@@ -20,8 +20,10 @@ func TestAThingFirstSeen(t *testing.T) {
 	if !strings.Contains(scene.Text, "You see a ") || !strings.Contains(scene.Text, "You see an ") {
 		t.Fatal("no first sights in the opening look", scene.Text)
 	}
-	// New in town on hard, the player doesn't know the clerk yet; a named door is always “the”.
-	if !strings.Contains(scene.Text, "You see a clerk") || strings.Contains(scene.Text, "You see a Lindqvist") {
+	// New in town on hard, the player doesn't know the clerk yet, but sees
+	// them as they see any townsperson, by the name they go by; a named door
+	// is always “the”.
+	if !strings.Contains(scene.Text, "You see the "+c.town.Entities["town/clerk"].Name+" ") || strings.Contains(scene.Text, "You see a Lindqvist") {
 		t.Fatal("a stranger or a named thing told wrongly", scene.Text)
 	}
 	waitMinutes(t, c, 1, "first-sight")

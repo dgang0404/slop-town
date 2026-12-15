@@ -62,7 +62,7 @@ func TestATableConsoles(t *testing.T) {
 	moveTo(b, clerk, Placement{Cell: b.Entities[guest].Placement.Cell})
 	effect := b.tableTalk(Event{ActorID: player, Tick: 100})
 	if effect.entityID != clerk || effect.payload.Target != guest || !effect.payload.Dialogue.Consoled || effect.payload.Dialogue.Words != b.consoleWords() {
-		t.Fatal("the warm clerk didn't console the guest", effect)
+		t.Fatal(named(b, "the warm clerk didn't console the guest"), effect)
 	}
 }
 
@@ -101,7 +101,7 @@ func TestDrawingSomeoneOut(t *testing.T) {
 	first := c.town.answer(player, view, DialogueChoice{Line: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}, Words: b.newsQuestionWords()}).ReplySource
 	more := c.town.answer(player, view, DialogueChoice{Line: MoreNewsLine, Words: b.moreNewsWords()}).ReplySource
 	if first == 0 || more == 0 || first == more {
-		t.Fatal("drawn out, the guest told the same thing", first, more)
+		t.Fatal(named(c.town, "drawn out, the guest told the same thing"), first, more)
 	}
 }
 

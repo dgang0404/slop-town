@@ -387,13 +387,27 @@ func (b *Town) FillPhrase(id, fallback string, vars map[string]string) string {
 }
 
 func (b *Town) fillPhrase(id, fallback string, vars map[string]string) string {
-	return fillVars(b.phrase(id, fallback), vars)
+	return b.dropTheBeforeNames(fillVars(b.phrase(id, fallback), vars), vars)
+}
+
+// dropTheBeforeNames takes "the" from before someone's own name in a filled
+// line, from the catalog or a fallback alike: "the baker" keeps it, "the
+// Marcus Morales" loses it. Only a slot's value that is a person's full name
+// counts, so a capitalised thing keeps its "the".
+func (b *Town) dropTheBeforeNames(text string, vars map[string]string) string {
+	for _, val := range vars {
+		if r, _ := utf8.DecodeRuneInString(val); !unicode.IsUpper(r) || !strings.Contains(text, "he "+val) || !b.isPersonName(val) {
+			continue
+		}
+		text = strings.ReplaceAll(strings.ReplaceAll(text, "the "+val, val), "The "+val, val)
+	}
+	return text
 }
 
 // fillPeoplePhrase is fillPhrase for lines about people, where the catalog
 // says "the {name}" for "the baker": a townsperson's own name takes no "the".
 func (b *Town) fillPeoplePhrase(id, fallback string, vars map[string]string) string {
-	return fillVars(b.namesWithoutThe(b.phrase(id, fallback), vars), vars)
+	return b.dropTheBeforeNames(fillVars(b.namesWithoutThe(b.phrase(id, fallback), vars), vars), vars)
 }
 
 // namesWithoutThe drops "the" before a slot that holds someone's own name:

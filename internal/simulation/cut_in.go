@@ -44,7 +44,7 @@ func (b *Town) cutInLines(speaker string) []DialogueChoice {
 	for _, q := range tableQuestions {
 		line := q.Line
 		line.Intent, line.Tone, line.To = cutInIntent, "firm", speaker
-		lines = append(lines, DialogueChoice{Line: line, Words: "Cut in on the " + b.Entities[speaker].Name + ": “" + q.Words + "”"})
+		lines = append(lines, DialogueChoice{Line: line, Words: "Cut in on " + b.theWho(b.Entities[speaker].Name) + ": “" + q.Words + "”"})
 	}
 	return lines
 }

@@ -317,7 +317,7 @@ func (b *Town) asideWords(fact NotebookEntry) string {
 		return b.fillPeoplePhrase("check-in-aside-missed", b.theWhoCap(one)+" and "+b.theWho(other)+" spoke at once. I missed what they said.",
 			map[string]string{"one": one, "other": other})
 	}
-	heard := b.fillPeoplePhrase("check-in-aside-other-table", "I heard the "+b.Entities[fact.Subject].Name+" speak from the other table.",
+	heard := b.fillPeoplePhrase("check-in-aside-other-table", "I heard "+b.theWho(b.Entities[fact.Subject].Name)+" speak from the other table.",
 		map[string]string{"name": b.Entities[fact.Subject].Name})
 	if fact.Complaint {
 		heard = b.complaintAsideLine(b.Entities[fact.Subject].Name)
@@ -329,7 +329,7 @@ func (b *Town) asideWords(fact NotebookEntry) string {
 			sat = fact.About
 		}
 		object := b.pronounObject(sat)
-		fallback := "I heard the " + subject + " tell the " + target + " that the " + b.Entities[fact.Witness].Name + " saw " + object + " sit down."
+		fallback := "I heard the " + subject + " tell the " + target + " that " + b.theWho(b.Entities[fact.Witness].Name) + " saw " + object + " sit down."
 		heard = b.fillPeoplePhrase("check-in-aside-witness-sit", fallback, map[string]string{
 			"subject": subject, "target": target, "witness": b.Entities[fact.Witness].Name, "object": object,
 		})

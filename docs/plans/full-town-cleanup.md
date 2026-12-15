@@ -466,6 +466,14 @@ In parts, each one commit, smallest first:
 - A saved town without a size is refused ("a town needs its size"), as `Generate` already refuses to make one.
 - **Checked:** all 261 towns are the same, and build, vet and the short tests pass. Nothing was left unused.
 
+### Step 3, part 2a: the two at the table have names (15 December 2026)
+
+- The guest and the clerk get names drawn from the same lists as everyone else's, after the rest of the town's, so no one else's name changes. In seed 42's village they're Ivan Okafor and Marcus Morales. `town/guest` and `town/clerk` stay as their keys inside the save. Their flats' doors now carry the family name, like any household's.
+- **People are named without "the" wherever Go writes the sentence,** not only in the catalog's lines: menu labels ("Draw in Marcus Morales", "Cut in on…", "Hear… out"), rumours, complaints, corrections, letters, phone calls, and the "walk over first" refusal. `fillPhrase` drops "the" before any slot holding a person's full name, so the Go fallbacks follow the same rule. The one exception is the scene's "You see the …" lines, which the journal reads back to find what was seen. The terminal still drops "the" from those.
+- **Fixed in the terminal:** it learned the townsfolk's names only after printing the first look, so a townsperson in view at the start read "You see the Lina Rossi". Nobody had stood in view at the start before.
+- **Tests:** strings that said "the guest" or "the clerk" go through `named(town, text)`, which writes whatever the town calls them. The terminal tests read the names from a fresh save (`tableNames`) and type those instead.
+- **The printout scripts still say "walk to the clerk",** which now gets "You can't see that from here." They're rewritten with the names when the printouts are played again at the end of part 5.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

@@ -18,7 +18,7 @@ func TestAnyoneCanEatFoodTheyCarry(t *testing.T) {
 	b.Entities["town/clerk-food"] = SpatialEntity{Name: "apple", Kind: Item, Portable: true, Food: true, Placement: Placement{HolderID: clerk}}
 	b.Entities[food] = SpatialEntity{Name: b.Entities[food].Name, Kind: Item, Portable: true, Food: true, Placement: Placement{HolderID: player}}
 	if scene, err := c.Scene(player); err != nil || !scene.hasTarget(clerk) {
-		t.Fatal("the player should see the clerk", err)
+		t.Fatal(named(c.town, "the player should see the clerk"), err)
 	}
 	menu, err := c.AvailableActions(player)
 	if err != nil || !slices.Contains(menu, ActionOption{ActionEat, ActionArgs{Target: b.Entities[food].Name}}) {
@@ -37,11 +37,11 @@ func TestAnyoneCanEatFoodTheyCarry(t *testing.T) {
 	if !slices.ContainsFunc(c.town.Notebooks[player], func(e NotebookEntry) bool {
 		return e.Action == ActionEat && e.Subject == clerk && e.Target == "town/clerk-food"
 	}) {
-		t.Fatal("the player didn't see the clerk eat")
+		t.Fatal(named(c.town, "the player didn't see the clerk eat"))
 	}
 	// What isn't food, or isn't carried, can't be eaten.
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "eat-clerk", ActionEat, ActionArgs{Target: clerk})); r.Code != "action_unavailable" {
-		t.Fatal("ate the clerk", r)
+		t.Fatal(named(c.town, "ate the clerk"), r)
 	}
 	if err := c.town.Validate(); err != nil {
 		t.Fatal(err)

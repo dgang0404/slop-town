@@ -51,7 +51,7 @@ func TestResidentsMakeUpRumors(t *testing.T) {
 		t.Fatal(told)
 	}
 	if len(checked) != 1 || checked[0].Tick != 124 || checked[0].ActorID != asker || checked[0].Payload.Target != witness ||
-		checked[0].Payload.Dialogue.Reply != b.witnessDeniedReply() || checked[0].Payload.Dialogue.Words != "The clerk said you saw the guest sit down. Is that right?" {
+		checked[0].Payload.Dialogue.Reply != b.witnessDeniedReply() || checked[0].Payload.Dialogue.Words != named(c.town, "The clerk said you saw the guest sit down. Is that right?") {
 		t.Fatal(checked)
 	}
 	if b.Entities[asker].Trust[clerk] != -b.lieCost(asker, "") || b.distrusts(asker, clerk) {
@@ -61,8 +61,8 @@ func TestResidentsMakeUpRumors(t *testing.T) {
 		t.Fatal("the checked rumor is still open", b.openRumors(asker))
 	}
 	accounts, err := b.Accounts(player)
-	if err != nil || len(accounts) != 1 || accounts[0].Witness != name || accounts[0].Act != "the guest sit down" || !accounts[0].AwaitingWitness() ||
-		accounts[0].Tellings[0].Teller != "clerk" {
+	if err != nil || len(accounts) != 1 || accounts[0].Witness != name || accounts[0].Act != named(c.town, "the guest sit down") || !accounts[0].AwaitingWitness() ||
+		accounts[0].Tellings[0].Teller != b.Entities[clerk].Name {
 		t.Fatal(accounts, err)
 	}
 	// Each person at the table remembers it in their own words.
@@ -75,13 +75,13 @@ func TestResidentsMakeUpRumors(t *testing.T) {
 		}
 	}
 	them := b.pronounObject(guest)
-	if w := b.tableWords(clerkNote, clerk, ""); w != "I told the guest that the "+name+" saw "+them+" sit down." {
+	if w := b.tableWords(clerkNote, clerk, ""); w != named(c.town, "I told the guest that the ")+name+" saw "+them+" sit down." {
 		t.Fatal(w)
 	}
-	if w := b.tableWords(guestNote, guest, ""); w != "The clerk told me that the "+name+" saw me sit down." {
+	if w := b.tableWords(guestNote, guest, ""); w != named(c.town, "The clerk told me that the ")+name+" saw me sit down." {
 		t.Fatal(w)
 	}
-	if w := b.asideWords(playerNote); w != "I heard the clerk tell the guest that the "+name+" saw "+them+" sit down." {
+	if w := b.asideWords(playerNote); w != named(c.town, "I heard the clerk tell the guest that the ")+name+" saw "+them+" sit down." {
 		t.Fatal(w)
 	}
 	if err := b.validateNotebooks(c.clock.Tick()); err != nil {
@@ -136,12 +136,12 @@ func TestThePlayerLies(t *testing.T) {
 		}
 	}
 	// Each person's own pronouns (speech_pronouns.go).
-	said := "The clerk told me " + c.town.pronounSubject(clerk) + " saw you sit down."
+	said := named(c.town, "The clerk told me ") + c.town.pronounSubject(clerk) + " saw you sit down."
 	if lie == nil || lie.Words != "Make up: “"+said+"”" {
 		t.Fatal(choices)
 	}
 	r := c.Submit(player, spatialProposal(c, "lie", ActionSpeak, ActionArgs{Target: guest, Speech: lie.Line}))
-	if r.Status != "accepted" || r.Message != "You tell the guest, “"+said+"”\nThe guest replies, “Oh? Did "+c.town.pronounSubject(clerk)+"?”" {
+	if r.Status != "accepted" || r.Message != named(c.town, "You tell the guest, “")+said+named(c.town, "”\nThe guest replies, “Oh? Did ")+c.town.pronounSubject(clerk)+"?”" {
 		t.Fatal(r)
 	}
 	if open := c.town.openRumors(guest); len(open) != 1 || open[0].Subject != player || open[0].Witness != clerk || open[0].About != guest {
@@ -199,14 +199,14 @@ func TestThePlayerChecksARumor(t *testing.T) {
 			b.Notebooks[baker] = []NotebookEntry{{Tick: 3, SourceSequence: 30, Subject: clerk, Action: ActionRest}}
 		}
 		questions := b.rumorQuestions(player, baker)
-		if len(questions) != 1 || questions[0].Words != "The guest said you saw the clerk sit down. Is that right?" || len(b.rumorQuestions(player, guest)) != 0 {
+		if len(questions) != 1 || questions[0].Words != named(b, "The guest said you saw the clerk sit down. Is that right?") || len(b.rumorQuestions(player, guest)) != 0 {
 			t.Fatal(questions)
 		}
 		view := Observation{ObserverID: baker, Scope: Scope{"town", "main"}}
 		x := b.answer(player, view, questions[0])
 		want, trust := b.witnessDeniedReply(), -lieCost
 		if saw {
-			want, trust = "I saw the clerk sit down.", 1
+			want, trust = named(b, "I saw the clerk sit down."), 1
 		}
 		if !strings.HasPrefix(x.Reply, strings.TrimSuffix(want, ".")) {
 			t.Fatal(saw, x.Reply)

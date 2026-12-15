@@ -48,7 +48,7 @@ func TestResidentsComplainAtTheTable(t *testing.T) {
 		t.Fatal(x)
 	}
 	if irritated[5] != [2]int{0, 1} {
-		t.Fatal("after the guest complained", irritated[5])
+		t.Fatal(named(c.town, "after the guest complained"), irritated[5])
 	}
 	for tick := int64(125); tick < 660; tick++ {
 		if irritated[tick] != [2]int{} {
@@ -75,13 +75,13 @@ func TestResidentsComplainAtTheTable(t *testing.T) {
 			clerkNote = e
 		}
 	}
-	if w := b.tableWords(guestNote, guest, ""); w != "I complained to the clerk about being talked over." {
+	if w := b.tableWords(guestNote, guest, ""); w != named(c.town, "I complained to the clerk about being talked over.") {
 		t.Fatal(w)
 	}
-	if w := b.tableWords(clerkNote, clerk, ""); w != "The guest complained to me about being talked over." {
+	if w := b.tableWords(clerkNote, clerk, ""); w != named(c.town, "The guest complained to me about being talked over.") {
 		t.Fatal(w)
 	}
-	if w := b.asideWords(NotebookEntry{Subject: guest, Target: clerk, Aside: true, Complaint: true}); w != "I heard the guest complaining at the other table." {
+	if w := b.asideWords(NotebookEntry{Subject: guest, Target: clerk, Aside: true, Complaint: true}); w != named(c.town, "I heard the guest complaining at the other table.") {
 		t.Fatal(w)
 	}
 	if err := b.validateNotebooks(c.clock.Tick()); err != nil {
@@ -112,12 +112,12 @@ func TestHearingSomeoneOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	hear := choiceWith(choices, hearOutIntent, guest)
-	if hear == nil || hear.Words != "Hear the guest out: “That sounds hard. What happened?”" || choiceWith(choices, complainIntent, "") != nil {
+	if hear == nil || hear.Words != named(c.town, "Hear the guest out: “That sounds hard. What happened?”") || choiceWith(choices, complainIntent, "") != nil {
 		t.Fatal(choices)
 	}
 	before := c.town.Entities[guest].Irritated
 	r := c.Submit(player, spatialProposal(c, "hear", ActionAskTable, ActionArgs{Speech: hear.Line}))
-	if r.Status != "accepted" || !strings.HasPrefix(r.Message, "You turn to the guest. “That sounds hard. What happened?”\nThe guest tells you about it, then says, “Thanks for listening.”") {
+	if r.Status != "accepted" || !strings.HasPrefix(r.Message, named(c.town, "You turn to the guest. “That sounds hard. What happened?”\nThe guest tells you about it, then says, “Thanks for listening.”")) {
 		t.Fatal(r)
 	}
 	b := c.town
@@ -133,7 +133,7 @@ func TestHearingSomeoneOut(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if last := pages[len(pages)-1].Conversation; !last.HeardOut || last.With != "guest" {
+	if last := pages[len(pages)-1].Conversation; !last.HeardOut || last.With != c.town.Entities["town/guest"].Name {
 		t.Fatal(last)
 	}
 	// The line is gone a turn later.
@@ -169,11 +169,11 @@ func TestThePlayerComplains(t *testing.T) {
 			t.Fatal(err)
 		}
 		line := choiceWith(choices, complainIntent, guest)
-		if line == nil || line.Words != "Complain to the guest: “Someone talked right over me earlier. It's still bothering me.”" {
+		if line == nil || line.Words != named(c.town, "Complain to the guest: “Someone talked right over me earlier. It's still bothering me.”") {
 			t.Fatal(choices)
 		}
 		r := c.Submit(player, spatialProposal(c, "complain", ActionAskTable, ActionArgs{Speech: line.Line}))
-		if r.Status != "accepted" || !strings.HasPrefix(r.Message, "You tell the guest, “Someone talked right over me earlier. It's still bothering me.”\nThe guest replies, “That sounds hard.”") {
+		if r.Status != "accepted" || !strings.HasPrefix(r.Message, named(c.town, "You tell the guest, “Someone talked right over me earlier. It's still bothering me.”\nThe guest replies, “That sounds hard.”")) {
 			t.Fatal(r)
 		}
 		me, g := c.town.Entities[player], c.town.Entities[guest]
@@ -188,7 +188,7 @@ func TestThePlayerComplains(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if last := pages[len(pages)-1].Conversation; !last.Complained || last.With != "guest" {
+		if last := pages[len(pages)-1].Conversation; !last.Complained || last.With != c.town.Entities["town/guest"].Name {
 			t.Fatal(last)
 		}
 		if !restores(t, c.town, c) {

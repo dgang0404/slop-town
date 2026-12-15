@@ -582,9 +582,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.addHome()      // Before the history: a basement's host knows the player.
 		b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
 		b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
-		if len(b.SideStreets) > 0 {
-			b.nameDoors() // Their flats can make two doors' names clash (readable.go).
-		}
+		b.nameDoors()    // Once every home is there: a family name the street shares changes its doors' names (readable.go).
 		if err := b.addHomeFurnishings(setup, clock); err != nil {
 			return nil, err
 		}

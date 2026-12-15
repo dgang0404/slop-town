@@ -12,8 +12,8 @@ func TestOutOfReachSaysWalkOver(t *testing.T) {
 	p.Placement.Cell = g.Placement.Cell
 	p.Placement.Cell.X += 4
 	b.Entities[player] = p
-	view := Observation{ObserverID: player, Targets: []ObservedTarget{{Ref: guest, Name: "guest"}}}
-	if got := b.walkOverFirst(view, guest).message; got != "You'd need to walk over to the guest first." {
+	view := Observation{ObserverID: player, Targets: []ObservedTarget{{Ref: guest, Name: g.Name}}}
+	if got := b.walkOverFirst(view, guest).message; got != named(b, "You'd need to walk over to the guest first.") {
 		t.Fatalf("out of reach: %q", got)
 	}
 	if b.Phrases["fail-walk-over-first"] == "" {

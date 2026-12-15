@@ -48,10 +48,10 @@ func TestADeathHitsEachPersonDifferently(t *testing.T) {
 			if face := b.griefFace(id); face == "" {
 				hidden++
 			} else {
-				if !strings.HasPrefix(face, "The "+b.Entities[id].Name) {
+				if !strings.HasPrefix(face, b.theWhoCap(b.Entities[id].Name)) {
 					t.Fatal(seed, face)
 				}
-				faces[strings.TrimPrefix(face, "The "+b.Entities[id].Name)] = true
+				faces[strings.TrimPrefix(face, b.theWhoCap(b.Entities[id].Name))] = true
 			}
 		}
 		if len(bottom) == 2 {

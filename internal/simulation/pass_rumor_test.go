@@ -55,7 +55,7 @@ func TestRumorsArePassedOn(t *testing.T) {
 	if len(open) != 1 || open[0].Subject != guest || open[0].From != player || open[0].Witness != porter || open[0].About != guest {
 		t.Fatal(open)
 	}
-	if w := b.tableWords(open[0], clerk, ""); w != "The guest told me that the player said the "+b.Entities[porter].Name+" saw the guest sit down." {
+	if w := b.tableWords(open[0], clerk, ""); w != named(c.town, "The guest told me that the player said the ")+b.Entities[porter].Name+named(c.town, " saw the guest sit down.") {
 		t.Fatal(w)
 	}
 	// The player knows it's their own story, so it isn't a lead for them.
@@ -71,7 +71,7 @@ func TestRumorsArePassedOn(t *testing.T) {
 			heard = e
 		}
 	}
-	if w := b.asideWords(heard); w != "I heard the guest tell the clerk that the player said the "+b.Entities[porter].Name+" saw the guest sit down." {
+	if w := b.asideWords(heard); w != named(c.town, "I heard the guest tell the clerk that the player said the ")+b.Entities[porter].Name+named(c.town, " saw the guest sit down.") {
 		t.Fatal(w)
 	}
 	if got := b.Entities[porter].Trust[guest]; got != 0 {
@@ -97,18 +97,18 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 		player: {{Tick: 5, SourceSequence: 50, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk}},
 	}
 	lines := b.passRumorLines(player, porter)
-	if len(lines) != 1 || lines[0].Words != "Pass on: “The guest told me the baker saw the clerk sit down.”" {
+	if len(lines) != 1 || lines[0].Words != named(b, "Pass on: “The guest told me the baker saw the clerk sit down.”") {
 		t.Fatal(lines)
 	}
 	// Not to the witness, who'd be asked instead, nor back to the one who told it.
 	if len(b.passRumorLines(player, baker)) != 0 || len(b.passRumorLines(player, guest)) != 0 {
 		t.Fatal("offered to the witness or the teller")
 	}
-	if got := b.passRumorLines(player, clerk); len(got) != 1 || got[0].Words != "Pass on: “The guest told me the baker saw you sit down.”" {
+	if got := b.passRumorLines(player, clerk); len(got) != 1 || got[0].Words != named(b, "Pass on: “The guest told me the baker saw you sit down.”") {
 		t.Fatal(got)
 	}
 	effect, failure := b.passRumor(Observation{ObserverID: player}, porter, lines[0].Line)
-	if failure != nil || effect.message != "You tell the porter, “The guest told me the baker saw the clerk sit down.”\nThe porter replies, “Oh? Did "+b.pronounSubject(baker)+"?”" {
+	if failure != nil || effect.message != named(b, "You tell the porter, “The guest told me the baker saw the clerk sit down.”\nThe porter replies, “Oh? Did ")+b.pronounSubject(baker)+"?”" {
 		t.Fatal(effect.message, failure)
 	}
 	told := Event{Kind: effect.kind, Tick: 6, Sequence: 60, ActorID: player, Payload: effect.payload}
@@ -120,7 +120,7 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 		t.Fatal("offered twice")
 	}
 	q := b.rumorQuestions(porter, baker)
-	if len(q) != 1 || q[0].Words != "The player said the guest told them you saw the clerk sit down. Is that right?" {
+	if len(q) != 1 || q[0].Words != named(b, "The player said the guest told them you saw the clerk sit down. Is that right?") {
 		t.Fatal(q)
 	}
 	x := b.answer(porter, Observation{ObserverID: baker, Scope: Scope{"town", "main"}}, q[0])

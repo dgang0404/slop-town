@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
 	"strings"
 )
@@ -317,6 +318,12 @@ func (b *Town) townsfolkNames() []string {
 	var names []string
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		names = append(names, b.Entities[b.TownsfolkID(n)].Name)
+	}
+	prefix := url.PathEscape(b.WorldID) + "/"
+	for _, role := range tableRoles { // The two at the table have names of their own too.
+		if e, ok := b.Entities[prefix+role]; ok && b.isPersonName(e.Name) && e.Name != role {
+			names = append(names, e.Name)
+		}
 	}
 	return names
 }

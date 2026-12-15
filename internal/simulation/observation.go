@@ -143,8 +143,10 @@ func (b *Town) objectPhrase(s WitnessedAction) string {
 }
 
 func (b *Town) sceneSeeEntityLine(label, location string) string {
+	// "the" stays before a name here: the journal reads these lines back by
+	// it (journal.go, discovery_wording.go), and the terminal drops it.
 	fallback := "You see the " + label + " " + location + "."
-	return b.fillPhrase("scene-see-entity", fallback, map[string]string{"label": label, "location": location})
+	return fillVars(b.phrase("scene-see-entity", fallback), map[string]string{"label": label, "location": location})
 }
 
 func (b *Town) sceneHolderIn(holder string) string {

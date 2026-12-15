@@ -45,7 +45,7 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 	}
 	// The same seed gives the same people; another seed, other people.
 	if again := fullFeelingsTown(t, 42).town.Traits("town/clerk"); !slices.Equal(again, b.Traits("town/clerk")) {
-		t.Fatal("the seed didn't decide the clerk's personality")
+		t.Fatal(named(c.town, "the seed didn't decide the clerk's personality"))
 	}
 	other := fullFeelingsTown(t, 7).town
 	same := true

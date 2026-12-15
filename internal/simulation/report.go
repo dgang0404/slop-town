@@ -280,11 +280,11 @@ func (b *Town) passedOverheard(report NotebookEntry) (source, fact NotebookEntry
 }
 
 func (b *Town) passedOverheardWords(report, source, fact NotebookEntry, teller, hearer string) string {
-	lead := "The " + b.Entities[report.Subject].Name + " told me "
+	lead := b.theWho(b.Entities[report.Subject].Name) + " told me "
 	if report.Subject == hearer {
 		lead = "You told me "
 	}
-	heard := "the " + b.Entities[source.Subject].Name + " heard "
+	heard := b.theWho(b.Entities[source.Subject].Name) + " heard "
 	switch source.Subject {
 	case teller:
 		heard = "I heard "
@@ -331,7 +331,7 @@ func (b *Town) namedParty(id, teller, hearer string) string {
 	case hearer:
 		return "you"
 	default:
-		return "the " + b.Entities[id].Name
+		return b.theWho(b.Entities[id].Name)
 	}
 }
 

@@ -71,11 +71,11 @@ func TestSpeakingUpIsASeededChance(t *testing.T) {
 		// Outgoing level moved by feelings and by who sits with them (table_ask.go).
 		want := int(speakUpRoll(c.town.Seed, clerk, tick)) < c.town.readinessIn(clerk, []string{guest, clerk, player})
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("ask-", i), ActionSpeak, ActionArgs{Target: guest, Speech: hearsay}))
-		got := strings.Contains(r.Message, "The clerk answers first")
+		got := strings.Contains(r.Message, named(c.town, "The clerk answers first"))
 		if r.Status != "accepted" || got != want {
 			t.Fatal(i, tick, want, r)
 		}
-		if !got && !strings.Contains(r.Message, "The guest replies, “"+c.town.noMemoryReply("hearsay")+"”") {
+		if !got && !strings.Contains(r.Message, named(c.town, "The guest replies, “")+c.town.noMemoryReply("hearsay")+"”") {
 			t.Fatal(r)
 		}
 		outcomes[got]++

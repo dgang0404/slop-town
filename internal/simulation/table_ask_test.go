@@ -43,11 +43,11 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	withTraits(c.town, clerk, func(e *SpatialEntity) { e.Outgoing = 7 })
 	// Both remember the table talk. The more outgoing one answers.
 	if r := ask("conversation", conversation); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "You ask the table, “Have you had a chance to talk with anyone lately?”\nThe clerk replies, “The guest asked me whether we should come back after closing.”") {
+		!strings.Contains(r.Message, named(c.town, "You ask the table, “Have you had a chance to talk with anyone lately?”\nThe clerk replies, “The guest asked me whether we should come back after closing.”")) {
 		t.Fatal(r)
 	}
 	// Nobody has been told anything yet, so the more outgoing one says so.
-	if r := ask("nobody-knows", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The clerk replies, “"+c.town.noMemoryReply("hearsay")+"”") {
+	if r := ask("nobody-knows", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "The clerk replies, “")+c.town.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
 	// Tell the clerk something firsthand. Now only the clerk knows.
@@ -69,14 +69,14 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 		}
 	}
 	if share.Words == "" {
-		t.Fatal("nothing to tell the clerk")
+		t.Fatal(named(c.town, "nothing to tell the clerk"))
 	}
 	if r := c.Submit(player, spatialProposal(c, "tell-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: share.Line})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	r := ask("clerk-knows", hearsay)
 	told := strings.TrimSuffix(strings.Replace(share.Words, "I saw", "you saw", 1), ".")
-	if r.Status != "accepted" || !strings.Contains(r.Message, "The clerk replies, “You told me "+told) {
+	if r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "The clerk replies, “You told me ")+told) {
 		t.Fatal(r, told)
 	}
 	// An introverted clerk who alone knows lets the guest answer for the table, but
@@ -84,15 +84,15 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	introvert := c.town.Entities[clerk]
 	introvert.Outgoing = introvertedLevel
 	c.town.Entities[clerk] = introvert
-	if r := ask("introvert-clerk", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies, “"+c.town.noMemoryReply("hearsay")+"”") {
+	if r := ask("introvert-clerk", hearsay); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "The guest replies, “")+c.town.noMemoryReply("hearsay")+"”") {
 		t.Fatal(r)
 	}
 	if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: clerk, Speech: hearsay})); r.Status != "accepted" ||
-		!strings.Contains(r.Message, "The clerk replies, “You told me "+told) {
+		!strings.Contains(r.Message, named(c.town, "The clerk replies, “You told me ")+told) {
 		t.Fatal(r)
 	}
 	// When both know, a introvert guest lets the outgoing clerk speak, and a introvert clerk lets the guest.
-	if r := ask("introvert-clerk-both", conversation); r.Status != "accepted" || !strings.Contains(r.Message, "The guest replies,") {
+	if r := ask("introvert-clerk-both", conversation); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "The guest replies,")) {
 		t.Fatal(r)
 	}
 	introvert.Outgoing = 7
@@ -102,7 +102,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 		t.Fatal(err)
 	}
 	last := pages[len(pages)-1].Conversation
-	if !last.ToTable || last.With != "guest" {
+	if !last.ToTable || last.With != c.town.Entities["town/guest"].Name {
 		t.Fatal(last)
 	}
 	// Only the open questions can go to the table.

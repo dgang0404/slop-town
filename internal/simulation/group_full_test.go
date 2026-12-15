@@ -178,7 +178,7 @@ func TestTheOtherTableIsNearby(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if text := journalSpeech(pages); !strings.Contains(text, "The clerk and the guest spoke at once. I missed what they said.") {
+	if text := journalSpeech(pages); !strings.Contains(text, named(b, "The clerk and the guest spoke at once. I missed what they said.")) {
 		t.Fatal(text)
 	}
 }
@@ -254,7 +254,7 @@ func TestNamedPeopleTakeNoThe(t *testing.T) {
 }
 
 // sceneRoles maps each scene's coordinator to who plays the practice cast's
-// parts in it: the old group tests name "the guest" or "the spare", and in a
+// parts in it: the old group tests name named(c.town, "the guest") or "the spare", and in a
 // full town those are the scene's given people and the town's own street
 // table.
 var sceneRoles sync.Map
@@ -552,7 +552,7 @@ func fullSeparateCircle(t *testing.T, scene separateScene) *Coordinator {
 }
 
 // cast puts the scene's people into a line written for the practice town's
-// cast: "the customer" becomes "the clerk", "the porter" the player, and so
+// cast: "the customer" becomes named(c.town, "the clerk"), "the porter" the player, and so
 // on, and "let them go first" takes the speaker's own pronoun.
 func cast(t *testing.T, c *Coordinator, line string) string {
 	t.Helper()

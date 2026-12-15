@@ -20,10 +20,7 @@ func (b *Town) walkOverFirst(view Observation, ref string) *actionFailure {
 		if (e.Kind == Actor && e.Dead) || inReach(b.Entities[view.ObserverID].Placement.Cell, e.Placement.Cell) {
 			break
 		}
-		name := t.Name // As the actor sees them.
-		if !b.isTownsfolk(ref) {
-			name = "the " + name
-		}
+		name := b.theWho(t.Name) // As the actor sees them.
 		return b.namedActionFail("target_unavailable", "fail-walk-over-first", "You'd need to walk over to "+name+" first.", map[string]string{"name": name})
 	}
 	return b.targetUnavailable()
@@ -35,6 +32,6 @@ func (b *Town) walkOverTo(ref string) *actionFailure {
 	if b.Entities[ref].Kind == Actor {
 		return b.targetUnavailable()
 	}
-	name := "the " + b.Entities[ref].Name
+	name := b.theWho(b.Entities[ref].Name)
 	return b.namedActionFail("target_unavailable", "fail-walk-over-first", "You'd need to walk over to "+name+" first.", map[string]string{"name": name})
 }

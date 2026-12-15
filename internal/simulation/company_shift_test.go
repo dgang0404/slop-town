@@ -116,7 +116,7 @@ func TestIntroducingYourselfDrawsAShyTableOut(t *testing.T) {
 	// Let the embarrassment fade so it plays no part.
 	waitUntilTick(t, c, c.clock.Tick()+30)
 	r = c.Submit(player, spatialProposal(c, "ask-again", ActionAskTable, ActionArgs{Speech: sounds}))
-	if r.Status != "accepted" || strings.Contains(r.Message, "Nobody") || !strings.Contains(r.Message, "The clerk replies, “") || strings.Contains(r.Message, "face") {
+	if r.Status != "accepted" || strings.Contains(r.Message, "Nobody") || !strings.Contains(r.Message, named(c.town, "The clerk replies, “")) || strings.Contains(r.Message, "face") {
 		t.Fatal(r)
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {

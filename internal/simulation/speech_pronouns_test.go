@@ -28,7 +28,7 @@ func TestSpeechUsesSavedPronouns(t *testing.T) {
 	}
 	set(clerk, "he", "him", "his")
 	fact := NotebookEntry{Joined: true, Subject: baker, Target: guest, Witness: baker, About: clerk}
-	if got := b.rumorTableWords(fact, guest, ""); got != "I told the clerk that the baker saw him sit down." {
+	if got := b.rumorTableWords(fact, guest, ""); got != named(c.town, "I told the clerk that the baker saw him sit down.") {
 		t.Fatal(got)
 	}
 	if got := b.saidOfThemselves(baker, "felt fine"); got != "She said she felt fine" {

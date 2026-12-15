@@ -55,9 +55,9 @@ func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The guest retells the latest talk from their own side of it.
-	words := "The clerk asked me whether we should come back after closing."
+	words := named(c.town, "The clerk asked me whether we should come back after closing.")
 	if lastOpener == guest {
-		words = "I asked the clerk whether we should come back after closing."
+		words = named(c.town, "I asked the clerk whether we should come back after closing.")
 	}
 	me := c.town.Entities[player]
 	me.Placement = c.town.Entities[guest].Placement

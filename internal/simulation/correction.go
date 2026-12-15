@@ -57,7 +57,7 @@ func (b *Town) heardRumorsNaming(witness, listener string) []NotebookEntry {
 
 // correctionWords is how the witness sets the record straight with the listener.
 func (b *Town) correctionWords(rumor NotebookEntry, listener string) string {
-	who := "the " + b.Entities[rumor.About].Name
+	who := b.theWho(b.Entities[rumor.About].Name)
 	if rumor.About == listener {
 		who = "you"
 	}
