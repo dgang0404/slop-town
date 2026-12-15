@@ -4,7 +4,7 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
 
 ## G1. One new-game menu
 
-**Why:** a new game's choices keep growing: size, setting, flavour, difficulty, season length, job or applying, vegan-only, autoplay, packs and bundles. Most are command-line flags a player never sees.
+**Why:** a new game's choices keep growing: size, setting, flavour, difficulty, season length, job or applying, vegan-only, packs and bundles. Most are command-line flags a player never sees.
 
 **What it is (`cmd/sloptown`, new-game screen):**
 - **Shown before a new town is made.** It's a list of choices, one per line, played with Up/Down + Enter and read by a screen reader.
@@ -12,24 +12,40 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
   - every choice has "Let the seed choose" first, and that's the default;
   - a choice the seed made is shown as "seed's choice";
   - the player can see the seed's pick without fixing it.
-- **The choices:**
-  1. the seed: a number, or "a new one";
-  2. town size: village, town, large, or a number of people;
-  3. setting: the eras and future settings, then a flavour within it;
-  4. difficulty;
-  5. how long a season lasts;
-  6. your job: a job the town has, the seed's pick, or "none, I'll apply";
-  7. food: everything, or a vegan-only town;
-  8. play games: by hand, let my character play, or ask each time;
-  9. packs and bundles, ticked or not (the arts pack ticked by default);
-  10. sound and animations.
-  11. **later, only once the web view has people drawn** (owner, 14 December 2026, and "I don't want to get distracted with art"): your look, from a seeded set of four sprites fitting the era, or "let the seed choose". Not before the art exists. Any art must be openly licensed ([decision 0004](../decisions/0004-free-and-open-content.md)).
+- **The choices** (owner, 15 December 2026). Each one can be left to the seed:
+  - **The town:**
+    1. the seed: a number, or "a new one";
+    2. size: village, town, large, city, or a number of people;
+    3. era and its flavour: present day, historical (medieval to the 1950s), future (a colony, after the floods, a garden town), then a flavour within it, such as a harbour or a mining town;
+    4. its shape: flat, hillside, river and bridges, cliff harbour, or layered city (large towns and cities only, [big town](big-town.md));
+    5. why nobody leaves;
+    6. climate and region: which crops, birds and bugs live there ([growing](growing.md));
+    7. how long a season lasts, and the season it starts in;
+    8. food: everything, or a vegan-only town;
+    9. how many stories run at once ([several stories](narration-engine.md)).
+  - **You:**
+    10. name, pronouns and identity;
+    11. age and background: a drifter, someone who grew up here, a returning local;
+    12. known or new: just arrived, or people already know you;
+    13. your nature, in seeded ranges, never shown as numbers;
+    14. work: a job, two part-time jobs, school and some work, none ("I'll apply"), or the seed's pick ([how a shift plays](workplaces-and-economy.md));
+    15. home: alone, with family, or flatmates sharing;
+    16. starting money, which follows difficulty unless picked.
+  - **How it plays:**
+    17. difficulty, which also sets fast travel, timed prompts, the default mentor and how often things go wrong;
+    18. packs and bundles, ticked or not (the arts pack ticked by default).
+  - **Later, only once the web view has people drawn** (owner, 14 December 2026, and "I don't want to get distracted with art"): your look, from a seeded set of four sprites fitting the era, or "let the seed choose". Not before the art exists. Any art must be openly licensed ([decision 0004](../decisions/0004-free-and-open-content.md)).
+- **Not in the new-game menu: settings, changed at any time while playing** (owner, 15 December 2026). They're kept with the save and can be changed again whenever the player likes:
+  - games: play them yourself, let your character play, or ask each time (`autoplay on` / `off` already works this way);
+  - narration: plain or story;
+  - the map: shown or hidden, and in a layered town which level;
+  - sound, animations, and the game window for mini-games.
+- **Always on, never a setting:** the whole game is playable by flipping through the actions with one direction key and pressing Enter, which works with a screen reader. Everything else, such as typing commands, the mouse and the map, is extra and must never be needed ([two-button play](terminal.md)).
 - **All, some or none** (owner, 15 December 2026: "we can let the player pick if they want all the parameters to be random, or only some, or pick every parameter themselves"):
   - two lines at the top: **"Surprise me"** sets every choice back to the seed's and starts, and **"Choose everything"** steps through each choice in turn;
   - any mix in between is just leaving some choices on "Let the seed choose";
   - the seed fills in what's left **to fit what was picked**. Pick the Victorian era and the seed draws Victorian places, names, jobs and words; pick a village and it won't be layered ([town shapes](big-town.md)). A pick that can't go with another isn't offered, and the menu says why in one line;
   - **the same seed and the same picks always make the same town,** so a player can share their seed and picks, and a friend gets the same town.
-- **More choices as they're built:** the town's shape ([big town](big-town.md)), why nobody leaves, who you are (name, background and the rest of the player's profile, each also "Let the seed choose"), and the [growing](growing.md) climate when it differs from the era.
 - **The preview** (the existing new-game preview, `preview.go`) shows what the seed made before the player commits: a few lines of the town's story, some of its people, the player's own life.
 - **"Start"** makes the town. The flags stay, for scripts, tests and servers, and set the same choices.
 - **A server** shows the same menu to its owner once, and players joining get the server's town.
