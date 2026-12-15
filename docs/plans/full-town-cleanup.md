@@ -177,7 +177,7 @@ Looking at the old tests more closely:
 - **Also moved, after the check copy was made:** `resident` (`TestRestChangesTheBakersNextChoice` became `TestRestIsEachPersonsOwn`: three copies of one town show the player's rest leaves the baker as they were and the baker's own rest refreshes them) and `long_wait` (a quiet wait is at home; a stopped wait now says why: "You stop waiting. Caspian Osei passes close by.").
 - **Also moved after the check copy:** `group_feelings` (feelings last each person's own while; the asker at the silent table is made outgoing enough to address everyone).
 - **Also moved after the check copy:** the rest of `home`. Every home test is on full towns, and `TestThePlayerStaysInTheBakersBasement` became `TestThePlayerStaysInAHostsBasement`: the host is whoever the seed chose, not always the baker.
-- **Still to move:** `report` (waits on the talk menu, below), the rest of `group_test.go` (below), and the files the first pass kept on the practice town.
+- **Still to move:** the rest of `group_test.go` (below), and the files the first pass kept on the practice town.
 
 ### Moving the tests: group_test.go (14 December 2026)
 
@@ -225,6 +225,15 @@ The owner approved it on 14 December. In a full town, every memory that doesn't 
 - **Printouts:** town-11-ordinary-day, town-15-calling, town-28-talking and town-42-magic were recorded again. The only change is a new last line on full talk menus: "Tell them about…", or a lone memory such as "To be plain with you, I checked in on Maya Kim. They said they were having a hard time." The rest, the base game included, replay the same. Full check: every package passes, smoke hash unchanged.
 - **Tests:** `TestCrowdedMemoriesSitUnderTellThemAbout` (a full town's crowded-off memory is listed last under the submenu and can be said; seed 42's is "I saw the porter open the painted door.") and `TestTellThemAboutFoldsAndOpens` (typed and arrow menus).
 - **What it doesn't fix:** the eight group tests kept on the practice town ask "Have you had a chance to talk with anyone lately?", and the person asked answers with the newest conversation they remember. The menu lets the asker bring up a particular memory; it doesn't change which one the other person picks to tell. That reply needs its own step: perhaps asking about a particular person or conversation, which is the "Ask about what they told you…" half of the idea. The report tests, which were waiting on the menu, come next.
+
+### Moving the tests: report_test.go (14 December 2026)
+
+Both report tests run on a full town now (`fullEyewitness`, report_test.go). The miller is a given townsperson who opens and shuts the bakery's cupboard behind the closed painted door. The porter, inside with them, sees it; the baker and the player, out on the street, don't. Then the account travels: the porter tells the baker, the baker tells the player "The porter told me she saw Marcus Haddad open the cupboard.", and the player checks it with the porter, who answers "I saw Marcus Haddad open the cupboard." The expected lines are filled in from the people's own names and pronouns.
+
+- **The talk menu fix made it possible:** the baker's line passing the account on sits under "Tell them about…" in a full town, where before it was crowded off the menu.
+- **The old menu-limit checks went:** the test checked that no menu had more than eleven lines, and that one line of a menu filled with twelve parcels still went through. A full town's menu is longer (offering a hand, the submenu), so now every line from the menu as it was before witness questions joined it must still go through (one moves on seed 42).
+- **One historical check went:** the save test also checked that a town on an old content version refused a two-link report. Full towns no longer have per-feature versions (the old-save clean-up), so it doesn't apply.
+- Neither test touches the fixture or saves, so the printouts are unchanged.
 
 ## Stopping it happening again
 

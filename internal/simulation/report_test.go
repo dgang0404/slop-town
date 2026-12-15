@@ -2,62 +2,96 @@
 package simulation
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 	"testing"
 )
 
-func TestEyewitnessReportAndRetelling(t *testing.T) {
-	t.Parallel()
-	const player, baker, porter, miller = "town/player", "town/baker", "town/porter", "town/miller"
-	const crate = "town/object-1"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+// eyewitness is a full town where the miller (a given townsperson) opens
+// and closes the bakery's cupboard behind the shut painted door. The porter,
+// inside, sees it; the baker and the player, out on the street, don't.
+type eyewitness struct {
+	c                                  *Coordinator
+	player, baker, porter, miller, box string // box is the cupboard's ID.
+	sight                              NotebookEntry
+	inside, outside                    Placement
+}
+
+func fullEyewitness(t *testing.T) eyewitness {
+	t.Helper()
+	c, err := fullTown(TownSetup{Town: TownTown, Given: []GivenPerson{{Key: "miller"}}}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := c.town
-	// A closed bakery door separates the miller and porter from the player and baker.
-	inside, outside := b.Entities[crate].Placement, b.Entities[player].Placement
-	b.Entities[miller] = SpatialEntity{Name: "miller", Kind: Actor, Placement: inside}
-	place := func(who string, at Placement) {
-		e := b.Entities[who]
-		e.Placement = at
-		b.Entities[who] = e
+	w := eyewitness{c: c, player: "town/player", baker: workerID(t, b, 0), porter: workerID(t, b, 1), miller: b.GivenID("miller"), box: b.supplyHolderID()}
+	w.inside, w.outside = b.Entities[w.box].Placement, b.Entities[w.player].Placement
+	if door := b.Entities["town/door"]; door.Open {
+		t.Fatal("the painted door starts open")
 	}
-	place(porter, inside)
-	place(baker, outside)
+	w.place(w.miller, w.inside)
+	w.place(w.porter, w.inside)
+	w.place(w.baker, w.outside)
+	for _, action := range []ActionKind{ActionOpen, ActionClose} {
+		w.place(w.miller, w.inside)
+		if r := c.Submit(w.miller, spatialProposal(c, string(action), action, ActionArgs{Target: w.box})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+	}
+	b = c.town
+	ok := false
+	for _, e := range b.Notebooks[w.porter] {
+		if e.Reported == 0 && e.Subject == w.miller && e.Action == ActionOpen && e.Target == w.box {
+			w.sight, ok = e, true
+		}
+	}
+	if !ok || b.Entities[w.box].Open {
+		t.Fatal("the porter didn't see the miller open the cupboard", b.Notebooks[w.porter])
+	}
+	if _, saw := b.firsthandAt(w.baker, w.sight.SourceSequence); saw {
+		t.Fatal("baker saw through the closed door")
+	}
+	return w
+}
+
+// place puts someone on a square, as if they had walked there.
+func (w eyewitness) place(id string, at Placement) {
+	putAt(w.c, id, at, false)
+}
+
+// words fills in a line about who saw the miller open the cupboard: {porter},
+// {they} (the porter's pronoun), {miller}, {box}, {baker}.
+func (w eyewitness) words(line string) string {
+	b := w.c.town
+	return strings.NewReplacer("{Porter}", b.theWhoCap(b.Entities[w.porter].Name), "{porter}", b.theWho(b.Entities[w.porter].Name),
+		"{Baker}", b.theWhoCap(b.Entities[w.baker].Name), "{they}", b.pronounSubject(w.porter),
+		"{miller}", b.theWho(b.Entities[w.miller].Name), "{box}", b.Entities[w.box].Name).Replace(line)
+}
+
+func TestEyewitnessReportAndRetelling(t *testing.T) {
+	t.Parallel()
+	w := fullEyewitness(t)
+	c, player, baker, porter, sight := w.c, w.player, w.baker, w.porter, w.sight
+	b := c.town
 	say := func(who, to string, line SpeechLine) Result {
 		t.Helper()
+		w.place(to, b.Entities[who].Placement)
 		p := spatialProposal(c, who+"/"+line.Intent, ActionSpeak, ActionArgs{Target: to, Speech: line})
 		r := c.Submit(who, p)
 		if r.Status != "accepted" {
 			t.Fatal(r)
 		}
+		b = c.town
 		return r
 	}
-	for _, action := range []ActionKind{ActionOpen, ActionClose} {
-		r := c.Submit(miller, spatialProposal(c, string(action), action, ActionArgs{Target: crate}))
-		if r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
-	b = c.town
-	sight, ok := b.firsthandAt(porter, 2)
-	if !ok || sight.Subject != miller || sight.Action != ActionOpen || sight.Target != crate || b.Entities[crate].Open {
-		t.Fatal(sight)
-	}
-	if _, ok := b.firsthandAt(baker, 2); ok {
-		t.Fatal("baker saw through the closed door")
-	}
-	place(baker, outside)
-	place(porter, outside)
-	box := holderName(b)
-	attributed := "The porter told me they saw the miller open the " + box + "."
+	w.place(baker, w.outside)
+	w.place(porter, w.outside)
+	attributed := w.words("{Porter} told me {they} saw {miller} open the {box}.")
 	find := func(from, to, words string) (SpeechLine, bool) {
 		t.Helper()
+		w.place(from, b.Entities[to].Placement)
 		options, err := c.DialogueChoices(from, to)
-		if err != nil || len(options) > 11 {
+		if err != nil {
 			t.Fatal(options, err)
 		}
 		for _, option := range options {
@@ -70,7 +104,7 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	if _, ok := find(baker, player, attributed); ok {
 		t.Fatal("private observation appeared before anyone spoke")
 	}
-	askWitness := "The baker said you saw the miller open the " + box + ". Is that right?"
+	askWitness := w.words("{Baker} said you saw {miller} open the {box}. Is that right?")
 	if _, ok := find(player, porter, askWitness); ok {
 		t.Fatal("witness question appeared before the account reached the player")
 	}
@@ -79,9 +113,10 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	if effect := b.residentReport(c.scope, porter, baker); effect.payload.Dialogue.SpeakerSource == sight.SourceSequence {
 		t.Fatal("repeated an observation already shared with this coworker")
 	}
+	w.place(player, b.Entities[baker].Placement)
 	news := spatialProposal(c, "own-sightings", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})
 	answer, failure := b.resolveSpatial(player, news)
-	if failure != nil || strings.Contains(answer.payload.Dialogue.Reply, "open the "+box) {
+	if failure != nil || strings.Contains(answer.payload.Dialogue.Reply, w.words("open the {box}")) {
 		t.Fatal("secondhand news appeared among firsthand sightings", answer, failure)
 	}
 	line, ok := find(baker, player, attributed)
@@ -110,10 +145,11 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	if _, ok := b.firsthandAt(player, report.SourceSequence); ok {
 		t.Fatal("retelling became a firsthand observation")
 	}
-	_, ok = find(player, baker, "Did the porter tell you they saw the miller open the "+box+"?")
+	_, ok = find(player, baker, w.words("Did {porter} tell you {they} saw {miller} open the {box}?"))
 	if !ok {
 		t.Fatal("missing source confirmation")
 	}
+	w.place(player, b.Entities[porter].Placement)
 	choices, err := c.DialogueChoices(player, porter)
 	if err != nil || slices.ContainsFunc(choices, func(o DialogueChoice) bool { return o.Line.Intent == "relay" && o.Line.Source == report.SourceSequence }) {
 		t.Fatal(choices, err)
@@ -122,35 +158,38 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 	if !ok || query.Source != report.SourceSequence {
 		t.Fatal("witness question missed the player's specific account", query)
 	}
+	w.place(player, b.Entities[baker].Placement)
 	bad := spatialProposal(c, "wrong-person", ActionSpeak, ActionArgs{Target: baker, Speech: query})
 	if r := submitUnchanged(t, c, player, bad); r.Code != "line_unavailable" {
 		t.Fatal(r)
 	}
 	bad.Args.Target, bad.Args.Speech.Source = porter, sight.SourceSequence
+	w.place(player, b.Entities[porter].Placement)
 	if r := submitUnchanged(t, c, player, bad); r.Code != "line_unavailable" {
 		t.Fatal("raw event guessed as a report", r)
 	}
-	// A saved selection from a full checkpoint-seven menu remains executable
-	// even if the new witness question now occupies one of those eleven slots.
-	for i := range 12 {
-		name := fmt.Sprintf("parcel %02d", i)
-		b.Entities["town/"+name] = SpatialEntity{Name: name, Kind: Item, Portable: true, Placement: b.Entities[player].Placement}
-	}
+	// A line from the menu as it was before witness questions joined it
+	// still goes through, though a witness question may now take its slot.
 	view, err := c.Observe(player)
 	if err != nil {
 		t.Fatal(err)
 	}
 	previous, now := b.dialogueChoices(view, porter, false), b.dialogueChoices(view, porter, true)
-	if len(previous) != 11 || len(now) != 11 || slices.Contains(now, previous[10]) {
-		t.Fatal(previous, now)
+	moved := 0
+	for _, choice := range previous {
+		if slices.Contains(now, choice) {
+			continue
+		}
+		moved++
+		old := spatialProposal(c, "saved-choice", ActionSpeak, ActionArgs{Target: porter, Speech: choice.Line})
+		if _, failure := b.resolveSpatial(player, old); failure != nil {
+			t.Fatal(choice, failure)
+		}
 	}
-	old := spatialProposal(c, "saved-choice", ActionSpeak, ActionArgs{Target: porter, Speech: previous[10].Line})
-	if _, failure := b.resolveSpatial(player, old); failure != nil {
-		t.Fatal(failure)
-	}
+	t.Log(moved, "lines moved by witness questions")
 
 	answerFromWitness := say(player, porter, query)
-	if !strings.Contains(answerFromWitness.Message, "The porter replies, “I saw the miller open the "+box+".”") ||
+	if !strings.Contains(answerFromWitness.Message, w.words("{Porter} replies, “I saw {miller} open the {box}.”")) ||
 		strings.Contains(answerFromWitness.Message, utensilName(c.town)) {
 		t.Fatal(answerFromWitness.Message)
 	}
@@ -158,6 +197,8 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 		t.Fatal("offered the same source check after the direct answer")
 	}
 	bad.Args.Speech = query
+	w.place(player, b.Entities[baker].Placement)
+	bad.Args.Target = baker
 	if r := submitUnchanged(t, c, player, bad); r.Code != "line_unavailable" {
 		t.Fatal("accepted a stale question", r)
 	}
@@ -166,23 +207,17 @@ func TestEyewitnessReportAndRetelling(t *testing.T) {
 
 func TestReportSourcesAcrossSave(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
+	w := fullEyewitness(t)
+	c, player, baker, porter := w.c, w.player, w.baker, w.porter
+	w.place(baker, w.outside)
+	w.place(porter, w.outside)
+	if r := c.Submit(porter, spatialProposal(c, "share", ActionSpeak, ActionArgs{Target: baker, Speech: w.sight.speechLine("share", "plain")})); r.Status != "accepted" {
+		t.Fatal(r)
 	}
-	const player, baker, porter = "town/player", "town/baker", "town/porter"
-	steps := []struct {
-		action ActionKind
-		args   ActionArgs
-	}{
-		{ActionRest, ActionArgs{}}, {ActionMove, ActionArgs{Direction: East}}, {ActionMove, ActionArgs{Direction: East}},
-		{ActionMove, ActionArgs{Direction: South}}, {ActionMove, ActionArgs{Direction: North}},
-		{ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "hearsay", Intent: "ask", Tone: "curious"}}},
-	}
-	for i, step := range steps {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint(i), step.action, step.args)); r.Status != "accepted" {
-			t.Fatal(r)
-		}
+	w.place(player, c.town.Entities[baker].Placement)
+	if r := c.Submit(player, spatialProposal(c, "hearsay", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "hearsay", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" ||
+		!strings.Contains(r.Message, w.words("{they} saw {miller} open the {box}")) {
+		t.Fatal(r)
 	}
 	b := c.town
 	restore := func() error {
@@ -194,25 +229,25 @@ func TestReportSourcesAcrossSave(t *testing.T) {
 		_, err = RestoreTown(raw, c.scope.WorldID, c.clock)
 		return err
 	}
-	if effect := b.residentReport(c.scope, porter, baker); effect.kind != "" {
+	if effect := b.residentReport(c.scope, porter, baker); effect.kind != "" && effect.payload.Dialogue.SpeakerSource == w.sight.SourceSequence {
 		t.Fatal("the porter repeated the same observation to the baker", effect)
 	}
 	original := slices.Clone(b.Notebooks[player])
-	if err := restore(); err != nil || len(original) != 1 || original[0].Reported == 0 {
+	i := slices.IndexFunc(original, func(e NotebookEntry) bool { return e.Reported != 0 && e.Subject == baker })
+	if err := restore(); err != nil || i < 0 {
 		t.Fatal(original, err)
 	}
-	wrongTeller, circular := original[0], original[0]
-	wrongTeller.Subject = porter
-	circular.Reported = circular.SourceSequence
-	for _, bad := range []NotebookEntry{wrongTeller, circular} {
-		b.Notebooks[player] = []NotebookEntry{bad}
+	wrongTeller, circular := slices.Clone(original), slices.Clone(original)
+	wrongTeller[i].Subject = porter
+	circular[i].Reported = circular[i].SourceSequence
+	for _, bad := range [][]NotebookEntry{wrongTeller, circular} {
+		b.Notebooks[player] = bad
 		if restore() == nil {
-			t.Fatal("restored a missing or circular source", bad)
+			t.Fatal("restored a missing or circular source", bad[i])
 		}
 	}
 	b.Notebooks[player] = original
-	usePracticeVersion(b, conversationContentVersion)
-	if restore() == nil {
-		t.Fatal("restored a two-link report under historical conversation rules")
+	if err := restore(); err != nil {
+		t.Fatal(err)
 	}
 }
