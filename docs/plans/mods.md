@@ -24,7 +24,11 @@ A town where drugs are part of how it's built. It is not the base game's whimsic
 - **Hard luck.** Its basement reasons can draw on these themes.
 - **Same rules.** Residents and the player are affected the same way.
 - **The owner's answers (15 December 2026):**
-  - **Intimacy is explicit** in this pack: adults-only text, between consenting adult characters only, which is one more reason it's a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)).
+  - **Intimacy has a setting** (owner, 15 December 2026), changeable in play like the other in-game settings:
+    - **Fade to black,** the default: it happens and matters (feelings, the relationship, talk), but the words cut away.
+    - **Explicit (XXX):** switched on in the pack's settings; fully described adults-only text.
+    
+    Either way it's between consenting adult characters only, and the pack is a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)).
   - **The base game has mild drink.** The base pub or inn serves drinks that loosen people up a little (a touch more outgoing, a merry line), never drunk and never addicted. This pack adds drunkenness, hangovers and addiction.
 
 As the Phase 6 boundary already says for realistic death and intimacy, this content belongs only in an optional mod, never in the base game.
@@ -254,13 +258,13 @@ Procedural towns and their residents come first, before every mod (owner decisio
 2. **Harsh weather, house fire and building,** together, since each gives the others work: after materials, and the fire station and builder's yard.
 3. **Arts** (on by default).
 4. **Health.**
-5. **Faith and spirit.**
-6. **Schooling.**
-7. **Birdwatching.**
-8. **Political:** after the council.
-9. **Hunting and fishing.**
-10. **The Card Room:** after the casino ([card room](card-room.md)).
-11. **The first-person fight maze:** after the base arcade's maze.
+5. **Schooling.**
+6. **Birdwatching.**
+7. **Political:** after the council.
+8. **Hunting and fishing.**
+9. **The Card Room:** after the casino ([card room](card-room.md)).
+10. **The first-person fight maze:** after the base arcade's maze.
+11. **Faith and spirit,** last (owner, 15 December 2026).
 
 **Alongside, when ready:** the adults-only packs (grown-up, brawler's and expletives) and hard life. Each is ready once what it changes exists, such as fighting as a choice for the brawler's pack.
 
