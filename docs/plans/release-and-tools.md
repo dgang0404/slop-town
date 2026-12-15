@@ -24,6 +24,12 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
   9. packs and bundles, ticked or not (the arts pack ticked by default);
   10. sound and animations.
   11. **later, only once the web view has people drawn** (owner, 14 December 2026, and "I don't want to get distracted with art"): your look, from a seeded set of four sprites fitting the era, or "let the seed choose". Not before the art exists. Any art must be openly licensed ([decision 0004](../decisions/0004-free-and-open-content.md)).
+- **All, some or none** (owner, 15 December 2026: "we can let the player pick if they want all the parameters to be random, or only some, or pick every parameter themselves"):
+  - two lines at the top: **"Surprise me"** sets every choice back to the seed's and starts, and **"Choose everything"** steps through each choice in turn;
+  - any mix in between is just leaving some choices on "Let the seed choose";
+  - the seed fills in what's left **to fit what was picked**. Pick the Victorian era and the seed draws Victorian places, names, jobs and words; pick a village and it won't be layered ([town shapes](big-town.md)). A pick that can't go with another isn't offered, and the menu says why in one line;
+  - **the same seed and the same picks always make the same town,** so a player can share their seed and picks, and a friend gets the same town.
+- **More choices as they're built:** the town's shape ([big town](big-town.md)), why nobody leaves, who you are (name, background and the rest of the player's profile, each also "Let the seed choose"), and the [growing](growing.md) climate when it differs from the era.
 - **The preview** (the existing new-game preview, `preview.go`) shows what the seed made before the player commits: a few lines of the town's story, some of its people, the player's own life.
 - **"Start"** makes the town. The flags stay, for scripts, tests and servers, and set the same choices.
 - **A server** shows the same menu to its owner once, and players joining get the server's town.
