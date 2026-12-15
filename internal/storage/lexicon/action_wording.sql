@@ -1836,3 +1836,6 @@ INSERT INTO command_hint(prefix,hint) VALUES ('tag','play tag with another child
 INSERT INTO pattern VALUES ('sport-hopscotch','Take turns tossing a marker and hopping out and back. Skip the marked square and pick up the marker on the way back.');
 INSERT INTO pattern VALUES ('hopscotch-command-note','play hopscotch on the street');
 INSERT INTO command_hint(prefix,hint) VALUES ('hopscotch','play hopscotch on the street');
+INSERT INTO pattern VALUES ('sport-skipping','Three goes each with the rope. Count the jumps until the rope catches or thirty seconds are up. Best count wins.');
+INSERT INTO pattern VALUES ('skipping-command-note','Take turns skipping with the other children in the street.');
+INSERT INTO command_hint(prefix,hint) VALUES ('skipping','Take turns skipping with the other children in the street.');

@@ -349,3 +349,9 @@ Checks on 14 December 2026 passed. Ran go vet ./..., go test -p 1 -timeout=80m .
 Children take turns on a chalk course of eight to ten squares. A missed throw or a foot on the line costs a turn. Each child keeps their place. Perception, coordination and practice help with the throw and the return.
 
 On 14 December 2026, TestHopscotch, vet and both smoke runs passed. On large seed 42 I watched 23 turns using Down and Enter. Kai Lindqvist fouled at square eight, then made it home to win. I replayed the base game and recorded changes to the bakery crowd and the evening recap. The full run was interrupted. The combined sports check below covers this step.
+
+## Step 18 — skipping
+
+Children compete over three turns each. A turn lasts thirty seconds or until the rope catches. Turning faster gives more chances to jump and makes a catch more likely. Only the best count matters.
+
+On 14 December 2026, TestSkipping passed for both speeds, saving between turns, rejecting a bad score and practising together. Using Down and Enter in large town 42, I watched all six turns. Oluwaseun Abebe beat Maya Featherstone 59 to 43.

@@ -3,7 +3,7 @@ package simulation
 
 import "fmt"
 
-func streetGame(name string) bool     { return name == "hopscotch" || name == "tag" }
+func streetGame(name string) bool     { return name == "skipping" || name == "hopscotch" || name == "tag" }
 func (b *Town) playtime(t int64) bool { m := b.ClockMinute(t); return m >= 8*60 && m < 19*60 }
 func (b *Town) seesGame(id string, g Contest) bool {
 	view, err := b.sightOf(Scope{b.WorldID, "watch"}, id)
