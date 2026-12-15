@@ -424,3 +424,181 @@ func checkInAccount(reply string) bool {
 	return strings.Contains(reply, "You checked in on me. I told you I felt fine.") ||
 		(strings.Contains(reply, "I checked in on") && strings.Contains(reply, " felt fine."))
 }
+
+// separateScene says who in a full town listens to the other table, for the
+// tests that once used the practice town's separateCircle: an overlapping
+// start, a bystander between the circles, someone who sees the table from
+// beyond earshot, someone whose attention is on the bakery's circle, someone
+// who hears words without seeing who spoke, and someone who hears only a
+// murmur.
+type separateScene struct {
+	overlap, between, far, attend, fragment, murmur bool
+}
+
+// fullSeparateCircle is the bakery's check-in and the street table starting
+// at once, as on the practice town: the person asked steps over to the
+// street table before anyone answers, and someone else answers for them.
+// The parts: "porter" is the person asked, now beside the other table;
+// "player" answers for them; "customer" and "neighbor" are the street
+// table's clerk and guest; "guest" is the bystander between the circles, and
+// "zeal", "visitor" and "murmur" the listeners further off.
+func fullSeparateCircle(t *testing.T, scene separateScene) *Coordinator {
+	t.Helper()
+	var near []string
+	if scene.between {
+		near = []string{"spare"}
+	}
+	s := fullCirclesNear(t, 42, TownLarge, near, sceneExtras...)
+	c := s.c
+	parts := map[string]string{
+		"baker": s.baker, "porter": s.player, "player": s.asker,
+		"customer": s.clerk, "neighbor": s.guest, "door": "town/door",
+	}
+	for _, key := range sceneExtras {
+		parts[key] = c.town.GivenID(key)
+	}
+	parts["guest"], parts["clerk"] = parts["spare"], parts["teller"]
+	sceneRoles.Store(c, parts)
+	sceneTables.Store(c, s.table)
+	sceneBetween.Store(c, s.between)
+	if scene.overlap {
+		sceneOverlap.Store(c, true)
+	}
+	// The bakery's porter goes to the far end of the street, out of the scene.
+	g := c.town.grid(s.spot.Cell.FloorID)
+	var squares []Placement
+	for y := range g {
+		for x := range g[y] {
+			at := s.spot
+			at.Cell.X, at.Cell.Y = x, y
+			if c.town.isFloorCell(at.Cell) {
+				squares = append(squares, at)
+			}
+		}
+	}
+	gone := squares[len(squares)-1]
+	putAt(c, s.porter, gone, false)
+	if scene.between {
+		putAt(c, parts["guest"], s.between, false)
+	}
+	// fits puts a listener on the first square that suits them.
+	fits := func(key string, table Placement, suits func(at Placement, view Observation) bool) bool {
+		id := parts[key]
+		for _, at := range squares {
+			if at == table || at == s.between || at == gone {
+				continue
+			}
+			putAt(c, id, at, false)
+			view, err := c.town.Observe(c.scope, id)
+			if err == nil && suits(at, view) {
+				return true
+			}
+		}
+		return false
+	}
+	if scene.attend {
+		who := c.town.Entities[parts["zeal"]]
+		who.Attention = s.baker
+		c.town.Entities[parts["zeal"]] = who
+	}
+	// The street table stays where it is if every listener the scene needs
+	// finds a square; if not, the next square out of the bakery circle's
+	// sight is tried as the other table.
+	tables := append([]Placement{s.table}, squares...)
+	if scene.between {
+		tables = tables[:1]
+	}
+	found := false
+	for _, table := range tables {
+		if table == s.between || table == gone {
+			continue
+		}
+		putAt(c, s.player, table, false)
+		sceneTables.Store(c, table)
+		standTable(t, c)
+		if view, err := c.town.Observe(c.scope, s.player); err != nil || view.hasTarget(s.baker) || view.hasTarget(s.asker) {
+			continue
+		}
+		sees := func(view Observation) bool { return view.hasTarget(s.clerk) && view.hasTarget(s.guest) }
+		hears := func(at Placement, reach int) bool { return c.town.soundReaches(table.Cell, at.Cell, reach) }
+		if scene.far && !fits("zeal", table, func(at Placement, view Observation) bool {
+			return sees(view) && !hears(at, conversationReach+1)
+		}) {
+			continue
+		}
+		if scene.attend && !fits("zeal", table, func(at Placement, view Observation) bool {
+			return sees(view) && hears(at, conversationReach)
+		}) {
+			continue
+		}
+		if scene.fragment && !fits("visitor", table, func(at Placement, view Observation) bool {
+			return !view.hasTarget(s.clerk) && hears(at, fragmentReach)
+		}) {
+			continue
+		}
+		if scene.murmur && !fits("murmur", table, func(at Placement, view Observation) bool {
+			return !view.hasTarget(s.clerk) && !hears(at, fragmentReach) && hears(at, murmurReach)
+		}) {
+			continue
+		}
+		found = true
+		break
+	}
+	if !found {
+		t.Fatal("no other table that suits the scene's listeners")
+	}
+	s.answerFirst(t)
+	return c
+}
+
+// cast puts the scene's people into a line written for the practice town's
+// cast: "the customer" becomes "the clerk", "the porter" the player, and so
+// on, and "let them go first" takes the speaker's own pronoun.
+func cast(t *testing.T, c *Coordinator, line string) string {
+	t.Helper()
+	parts, ok := sceneRoles.Load(c)
+	if !ok {
+		t.Fatal("not a group scene")
+	}
+	names := map[string]string{}
+	for part, id := range parts.(map[string]string) {
+		if e, ok := c.town.Entities[id]; ok && part != "door" {
+			names[part] = e.Name
+		}
+	}
+	line = strings.ReplaceAll(line, "let them go first", "let "+c.town.pronounObject(parts.(map[string]string)["customer"])+" go first")
+	var out strings.Builder
+	for i := 0; i < len(line); {
+		matched := false
+		for _, the := range []string{"the ", "The "} {
+			if !strings.HasPrefix(line[i:], the) {
+				continue
+			}
+			rest := line[i+len(the):]
+			for part, name := range names {
+				if strings.HasPrefix(rest, part) && (len(rest) == len(part) || !isWordByte(rest[len(part)])) {
+					if the == "The " {
+						out.WriteString(c.town.theWhoCap(name))
+					} else {
+						out.WriteString(c.town.theWho(name))
+					}
+					i += len(the) + len(part)
+					matched = true
+					break
+				}
+			}
+			if matched {
+				break
+			}
+		}
+		if !matched {
+			out.WriteByte(line[i])
+			i++
+		}
+	}
+	return out.String()
+}
+
+func isWordByte(b byte) bool {
+	return b == '_' || b == '-' || (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9')
+}
