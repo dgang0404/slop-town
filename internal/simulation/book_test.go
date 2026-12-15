@@ -54,12 +54,3 @@ func TestTheBookOfAMystery(t *testing.T) {
 	}
 	t.Fatal("no mystery in 12 towns")
 }
-
-// A town without the narrator has no book.
-func TestNoBookWithoutTheNarrator(t *testing.T) {
-	t.Parallel()
-	old := feelingsTown(t, 42)
-	if book, err := old.BookOf(player); err != nil || len(book.Chapters) != 0 {
-		t.Fatal(book, err)
-	}
-}

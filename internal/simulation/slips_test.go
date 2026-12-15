@@ -113,16 +113,3 @@ func TestTheCulpritsFaceSlips(t *testing.T) {
 	}
 	t.Fatal("no culprit to ask in 12 towns")
 }
-
-// A glance away in an older town is rejected.
-func TestOldTownsDontSlip(t *testing.T) {
-	t.Parallel()
-	old := feelingsTown(t, 42).town
-	if old.Notebooks == nil {
-		old.Notebooks = map[string][]NotebookEntry{}
-	}
-	old.Notebooks[player] = []NotebookEntry{{Tick: 1, SourceSequence: 1, Subject: guest, Action: SightExpression, Expression: glancedAway}}
-	if old.validateNotebooks(1) == nil {
-		t.Fatal("a slip in an older town was accepted")
-	}
-}

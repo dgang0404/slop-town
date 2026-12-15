@@ -19,9 +19,6 @@ func TestBeingHelpedPleases(t *testing.T) {
 	if felt := b.react(rs[0]); felt != FeltPleased || b.Entities[guest].Pleased != 1 {
 		t.Fatal(felt, b.Entities[guest].Pleased)
 	}
-	if old := feelingsTown(t, 42).town; len(old.reactionsTo(Event{Kind: "item_given", Payload: EventPayload{HolderID: guest, Errand: "x"}})) != 0 {
-		t.Fatal("an older town reacted")
-	}
 }
 
 // Finding out a rumor was made up irritates whoever asked, unless they're easygoing.

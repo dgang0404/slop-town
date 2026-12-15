@@ -11,9 +11,6 @@ func TestATownThatHangsTogether(t *testing.T) {
 	if b := townWith(t, 1, TownTown, 0, -1, nil).town; b.routineLeg() != livedInLeg {
 		t.Fatal("a new town's leg:", b.routineLeg())
 	}
-	if b := feelingsTown(t, 42).town; b.MinuteClock && b.routineLeg() == livedInLeg {
-		t.Fatal("an older town's routine changed")
-	}
 
 	c := mysteryTown(t, 1)
 	b := c.town

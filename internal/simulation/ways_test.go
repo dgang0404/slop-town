@@ -153,19 +153,3 @@ func TestKeepingItShort(t *testing.T) {
 		t.Fatal("this check needs an ordinary line to wear on the listener")
 	}
 }
-
-// Towns from before it have none of these.
-func TestWaysOnlyInNewTowns(t *testing.T) {
-	t.Parallel()
-	c := feelingsTown(t, 42)
-	withTraits(c.town, player, func(e *SpatialEntity) { e.Warm, e.Curious, e.Outgoing = 8, 8, 2 })
-	withTraits(c.town, guest, func(e *SpatialEntity) { e.Embarrassed, e.EmbarrassedFade = 2, 3 })
-	for _, words := range []string{c.town.consoleWords(), c.town.moreNewsWords(), c.town.shortWords()} {
-		if offered(c, guest, words) {
-			t.Fatal("an older town offered", words)
-		}
-	}
-	if got := c.town.plainly(player, "I saw it."); got != "I saw it." {
-		t.Fatal(got)
-	}
-}

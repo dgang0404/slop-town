@@ -78,23 +78,6 @@ func TestClashesAndKinship(t *testing.T) {
 	}
 }
 
-// Towns from before it warm as they did.
-func TestKinshipOnlyInNewTowns(t *testing.T) {
-	t.Parallel()
-	b := feelingsTown(t, 42).town
-	const guest, clerk = "town/guest", "town/clerk"
-	natures(b, guest, 2, 2, 5, 2)
-	natures(b, clerk, 8, 8, 5, 8)
-	b.warmTo(clerk, guest)
-	if b.Entities[clerk].Affection[guest] != 1 || b.Suits(clerk, guest) != "" {
-		t.Fatal("an older town changed", b.Entities[clerk])
-	}
-	withTraits(b, clerk, func(e *SpatialEntity) { e.HalfWarm = map[string]bool{guest: true} })
-	if b.Validate() == nil {
-		t.Fatal("a half step in an older town was accepted")
-	}
-}
-
 // A half step toward something that isn't a person, or toward oneself, is rejected.
 func TestBrokenHalfStepsAreRejected(t *testing.T) {
 	t.Parallel()

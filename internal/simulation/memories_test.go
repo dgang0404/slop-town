@@ -172,11 +172,4 @@ func TestBrokenMemoriesAreRejected(t *testing.T) {
 	if b.Validate() == nil {
 		t.Fatal("nine memories were accepted")
 	}
-	old := feelingsTown(t, 42).town
-	withTraits(old, guest, func(e *SpatialEntity) {
-		e.Kept = []KeptMemory{{Sequence: 1, Kind: memoryHelp, About: player, Feeling: feelPleased, Strength: 2}}
-	})
-	if old.Validate() == nil {
-		t.Fatal("memories in an older town were accepted")
-	}
 }

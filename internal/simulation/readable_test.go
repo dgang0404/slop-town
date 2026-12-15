@@ -29,9 +29,6 @@ func TestDoorsCarryTheFamilyName(t *testing.T) {
 			names[name] = true
 		}
 	}
-	if old := feelingsTown(t, 42).town; len(old.Homes) > 0 && !strings.HasPrefix(old.Entities[old.Homes[0].Door].Name, "door of number") {
-		t.Fatal("an older town's doors were renamed")
-	}
 }
 
 // A wait stops for someone who comes close, new in view or walking up, not

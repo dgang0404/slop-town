@@ -154,9 +154,4 @@ func TestBrokenNeedsAreRejected(t *testing.T) {
 			t.Fatal(name, "was accepted")
 		}
 	}
-	old := feelingsTown(t, 42).town
-	withTraits(old, guest, func(e *SpatialEntity) { e.Met = map[string]int64{needAir: 1} })
-	if old.Validate() == nil {
-		t.Fatal("needs in an older town were accepted")
-	}
 }

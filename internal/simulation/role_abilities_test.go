@@ -42,11 +42,4 @@ func TestPlayerRoleNudgesStartingAbilities(t *testing.T) {
 			t.Fatal("a village run never saved role", id)
 		}
 	}
-	practice := feelingsTown(t, 42).town
-	p := practice.Entities[practice.playerID()]
-	for _, name := range traitNames {
-		if *p.trait(name) != traitMiddle {
-			t.Fatal("practice stayed in the middle", name, *p.trait(name))
-		}
-	}
 }

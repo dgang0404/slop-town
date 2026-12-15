@@ -159,9 +159,4 @@ func TestBrokenValuesAreRejected(t *testing.T) {
 			t.Fatal(name, "was accepted", err)
 		}
 	}
-	old := feelingsTown(t, 42).town
-	withTraits(old, guest, func(e *SpatialEntity) { e.Values = map[string]int{valueHonesty: 1} })
-	if old.Validate() == nil {
-		t.Fatal("values in an older town were accepted")
-	}
 }

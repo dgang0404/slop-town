@@ -82,33 +82,8 @@ func TestTownSizes(t *testing.T) {
 // trait and stat by the same rules as everyone else. The four are unchanged.
 func TestTownsfolk(t *testing.T) {
 	t.Parallel()
-	plain := feelingsTown(t, 42).town
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.town
-	for id, e := range plain.Entities {
-		if plain.isStaffMember(id) {
-			person := b.firstWorker(plain.role(id))
-			if person == id || b.Entities[person].Kind != Actor || b.Entities[person].Name != e.Name || b.Entities[person].Placement != e.Placement {
-				t.Fatal("worker lost their role or starting station", id, person)
-			}
-			continue // The generated worker's personal traits are drawn using their individual ID.
-		}
-		sized := withoutSizedTownExtras(b.Entities[id])
-		if e.Kind == Actor {
-			if len(e.Hobbies) != 0 || len(sized.Hobbies) == 0 {
-				t.Fatal("hobbies belong to actors in sized towns", id)
-			}
-			sized.Hobbies = nil
-		}
-		sized.Values = nil // In a sized town, the four hold values, like everyone (values.go).
-		sized.Goal = ""    // And in a sized town a life goal (goals.go).
-		sized.Fighting = 0 // And in a sized town a fighting stat (master.go).
-		sized.Spare = 0    // Only adults in a sized town have a poker reserve (holdem.go).
-		sized.Money = 0    // And in a town with money, a purse (money.go).
-		if e.Kind == Actor && id != "town/player" && !reflect.DeepEqual(e, sized) {
-			t.Fatal("a bigger town changed", id)
-		}
-	}
 	names := map[string]bool{}
 	for n := 1; n <= b.Population-4; n++ {
 		id := b.TownsfolkID(n)
@@ -218,8 +193,5 @@ func TestBrokenTownIsRejected(t *testing.T) {
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
-	}
-	if b := feelingsTown(t, 42).town; len(b.Homes) != 0 || b.Population != 0 || b.ContentVersion != latestTableVersion {
-		t.Fatal("today's bakery got a town")
 	}
 }

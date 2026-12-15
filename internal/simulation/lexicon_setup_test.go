@@ -55,16 +55,6 @@ func townCatalog(setup TownSetup) TownSetup {
 	return setup
 }
 
-// withoutSizedTownExtras drops fields a sized town adds beyond a second-table practice bakery.
-func withoutSizedTownExtras(e SpatialEntity) SpatialEntity {
-	e.PronounSubject, e.PronounObject, e.PronounPossessive = "", "", ""
-	e.Identity, e.IdentityPhrase, e.Attraction = "", "", ""
-	e.LowAt, e.GoodAt = 0, 0
-	e.OutgoingStart = 0
-	e.IdentityName, e.PlayerRole, e.PlayerRoleID = "", "", ""
-	return e
-}
-
 // fullTown is a test's town: a full town from the seed, a village unless the
 // setup asks for another size, with the word catalog. Tests build their
 // scenes in it with people given from outside (given.go), not in the old

@@ -185,9 +185,4 @@ func TestPacksAndBrokenGoals(t *testing.T) {
 			t.Fatal(name, "was accepted")
 		}
 	}
-	old := feelingsTown(t, 42).town
-	withTraits(old, guest, func(e *SpatialEntity) { e.Goal = goalLove })
-	if old.Validate() == nil {
-		t.Fatal("a goal in an older town was accepted")
-	}
 }

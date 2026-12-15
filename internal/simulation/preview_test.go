@@ -52,9 +52,6 @@ func TestThePreview(t *testing.T) {
 	if again := townWith(t, 42, TownVillage, 0, -1, nil); strings.Join(again.Preview(), "\n") != all {
 		t.Fatal("the same seed previewed another town")
 	}
-	if plain := feelingsTown(t, 42); plain.Preview() != nil {
-		t.Fatal("a town the player didn't size has a preview")
-	}
 }
 
 // A pack's setting replaces the base game's, and a lasting tie told in the

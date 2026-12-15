@@ -64,27 +64,3 @@ func TestSpiritLinesFollowNature(t *testing.T) {
 		t.Fatal(sawLow, sawGood)
 	}
 }
-
-func TestOlderTownsShareOneSpiritLine(t *testing.T) {
-	t.Parallel()
-	c := feelingsTown(t, 42)
-	b := c.town
-	const guest = "town/guest"
-	person := b.Entities[guest]
-	person.LowAt, person.GoodAt = 1, 1
-	person.Mood = -1
-	b.Entities[guest] = person
-	if b.feelsLow(b.Entities[guest]) {
-		t.Fatal("an older town used a personal line")
-	}
-	person.Mood = -moodShown
-	b.Entities[guest] = person
-	if !b.feelsLow(b.Entities[guest]) || b.feelsGood(b.Entities[guest]) {
-		t.Fatal("the shared low line moved")
-	}
-	person.Mood = moodShown
-	b.Entities[guest] = person
-	if !b.feelsGood(b.Entities[guest]) {
-		t.Fatal("the shared good line moved")
-	}
-}

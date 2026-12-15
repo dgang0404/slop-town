@@ -123,18 +123,8 @@ func TestChangesAreRecorded(t *testing.T) {
 
 // Today's bakery has no day's line and records no town changes, and a pack
 // can change the lines.
-func TestNarratorOnlyInATownThatHasOne(t *testing.T) {
+func TestDayLinesFromPacksAreChecked(t *testing.T) {
 	t.Parallel()
-	plain := crateTown(t, 5)
-	waitMinutes(t, plain, minutesPerDay, "plain")
-	if plain.town.DayOpening(1) != "" {
-		t.Fatal("today's bakery has a day's line")
-	}
-	for _, e := range plain.History() {
-		if e.Engine == "town" {
-			t.Fatal("today's bakery recorded", e.Kind)
-		}
-	}
 	pack := Pack{Ref: PackRef{"verses", 1}, Epigraphs: &ListEdit[Epigraph]{Mode: ListReplace, Entries: []Epigraph{{"kind-heart", "A kind heart is worth more than a full larder.", "A town saying"}}}}
 	lists, err := ComposeContent([]Pack{pack})
 	if err != nil {

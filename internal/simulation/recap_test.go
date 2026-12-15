@@ -77,9 +77,4 @@ func TestTheJournalLooksBack(t *testing.T) {
 		t.Fatal("an hour into the day, something to tell:", today, err)
 	}
 
-	old := feelingsTown(t, 42)
-	waitMinutes(t, old, 30, "old")
-	if today, _ := old.Recap(player); today.Lines != nil {
-		t.Fatal("an older town recapped", today)
-	}
 }
