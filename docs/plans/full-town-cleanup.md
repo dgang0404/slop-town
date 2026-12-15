@@ -282,6 +282,12 @@ The 121 tests that build a practice town through a shared helper were switched t
 - **Batch 8: two singles.**
   - `TestACuriousPersonHearsFarther`: seed 42's porter has keen ears, which reach a step farther too, so curiosity's own step didn't show. The test gives them ordinary ears.
   - `TestGardeningAloneCountsTowardIntroverted`: a full town has more people than the four the test sent away. Everyone but the player now goes to the back of the workplace behind its shut door, and the player starts in the middle of the scale.
+- **Batch 9: complaints and an irritated table (5 tests, 1 gone).** `irritatedDay` runs a full town; it took an old content version, which it no longer does. Over 24 seeds, with the guest irritated at opening, a full town's table mostly complains rather than talking over, and every table is calm by closing.
+  - `TestIrritationPassesAroundTheTable` tested the version 47 rule (bickering until closing) and went.
+  - `TestTheTableSettles` now checks seeds 1, 5, 11 and 23, where someone talks over first, and the rules for companions and letting off steam.
+  - `TestResidentsComplainAtTheTable` moved to seed 10: the guest complains at opening and the clerk complains back two hours later.
+  - The player's complaint and hearing-out tests no longer set an old version, and the player starts in the middle of the scale.
+  - **A typo fixed:** the word catalog's complaint line read "Its still bothering me." In a full town, which uses the catalog, every complaint said it. The apostrophe had been dropped from the SQL row (`'It''s'` escapes it), and the Go fallback had it right. Fixed in action_wording.sql and words.sqlite3. No printout has the line.
 
 ## Stopping it happening again
 

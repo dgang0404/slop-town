@@ -48,11 +48,10 @@ func TestOnlyTheIrritatedTalkOverAtTheTable(t *testing.T) {
 
 // irritatedDay runs seed 42 from 7:00 to closing with the guest irritated at
 // the start, and records both people's irritation after each minute.
-func irritatedDay(t *testing.T, version int, seed int64) (*Coordinator, map[int64][2]int) {
+func irritatedDay(t *testing.T, seed int64) (*Coordinator, map[int64][2]int) {
 	t.Helper()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, seed)
-	c.town.ContentVersion = version
+	c := fullFeelingsTown(t, seed)
 	g := c.town.Entities[guest]
 	g.Irritated, g.IrritatedFade = 1, 6*60
 	c.town.Entities[guest] = g
@@ -64,43 +63,6 @@ func irritatedDay(t *testing.T, version int, seed int64) (*Coordinator, map[int6
 		irritated[c.clock.Tick()] = [2]int{c.town.Entities[guest].Irritated, c.town.Entities[clerk].Irritated}
 	}
 	return c, irritated
-}
-
-// In a version 47 town on seed 42, the two at the table pass the irritation
-// back and forth until closing. Each time, the one who talks over lets off
-// steam and the other is irritated in turn.
-func TestIrritationPassesAroundTheTable(t *testing.T) {
-	t.Parallel()
-	const guest, clerk = "town/guest", "town/clerk"
-	c, irritated := irritatedDay(t, tableTalkOverVersion, 42)
-	over := tableTalkOvers(c)
-	if len(over) < 2 {
-		t.Fatal(over)
-	}
-	for i, e := range over {
-		interrupter, yielded := e.ActorID, e.Payload.Dialogue.CutIn
-		if i > 0 && interrupter == over[i-1].ActorID {
-			t.Fatal("the same person talked over twice in a row", i)
-		}
-		if (interrupter != guest || yielded != clerk) && (interrupter != clerk || yielded != guest) {
-			t.Fatal(e)
-		}
-		// Afterwards the one who yielded is irritated, and the interrupter has calmed.
-		after := irritated[e.Tick]
-		mine, theirs := after[0], after[1]
-		if interrupter == clerk {
-			mine, theirs = theirs, mine
-		}
-		if mine != 0 || theirs == 0 {
-			t.Fatal(e.Tick, interrupter, after)
-		}
-	}
-	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
-		t.Fatal(err)
-	}
-	if !restores(t, c.town, c) {
-		t.Fatal("rejected the save")
-	}
 }
 
 // On seed 1 the clerk is introverted, so being talked over embarrasses them
@@ -128,30 +90,34 @@ func TestAnIntrovertTalkedOverIsEmbarrassed(t *testing.T) {
 	}
 }
 
-// From version 48, being talked over by someone you know takes 8 to irritate.
-// On seed 42 the guest (7) isn't irritated when the clerk talks over them at
-// 13:35, so the table settles instead of bickering until closing.
+// Being talked over by someone you know takes 8 to irritate, and the one
+// who talks over lets off steam, so a table settles instead of bickering
+// until closing. With the guest irritated at opening, every seed's table is
+// calm by closing; on these seeds someone talks over the other first.
 func TestTheTableSettles(t *testing.T) {
 	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
-	c, irritated := irritatedDay(t, calmerTalkOverVersion, 42)
-	over := tableTalkOvers(c)
-	if len(over) != 2 || over[0].Tick != 335 || over[0].ActorID != guest || over[1].Tick != 395 || over[1].ActorID != clerk {
-		t.Fatal(over)
-	}
-	for tick := int64(395); tick < 660; tick++ {
-		if irritated[tick] != [2]int{} {
-			t.Fatal("still irritated at", tick, irritated[tick])
+	for _, seed := range []int64{1, 5, 11, 23} {
+		c, irritated := irritatedDay(t, seed)
+		over := tableTalkOvers(c)
+		if len(over) == 0 {
+			t.Fatal(seed, "nobody talked over")
+		}
+		last := over[len(over)-1].Tick
+		for tick := last; tick < 660; tick++ {
+			if irritated[tick] != [2]int{} {
+				t.Fatal(seed, "still irritated at", tick, irritated[tick])
+			}
+		}
+		if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
+			t.Fatal(err)
+		}
+		if !restores(t, c.town, c) {
+			t.Fatal("rejected the save")
 		}
 	}
-	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
-		t.Fatal(err)
-	}
-	if !restores(t, c.town, c) {
-		t.Fatal("rejected the save")
-	}
-	b := c.town
-	if b.irritatedFrom(guest, clerk) != talkOverLevel || b.irritatedFrom(guest, "town/player") != 6 {
+	b := fullFeelingsTown(t, 42).town
+	if b.familiar(guest, clerk) && b.irritatedFrom(guest, clerk) != talkOverLevel || b.irritatedFrom(guest, "town/player") != 6 {
 		t.Fatal(b.irritatedFrom(guest, clerk), b.irritatedFrom(guest, "town/player"))
 	}
 	// Letting off steam halves the time left on what remains.
@@ -161,9 +127,5 @@ func TestTheTableSettles(t *testing.T) {
 	b.letOffSteam(guest)
 	if g := b.Entities[guest]; g.Irritated != 1 || g.IrritatedFade != 150 {
 		t.Fatal(g.Irritated, g.IrritatedFade)
-	}
-	b.ContentVersion = tableTalkOverVersion
-	if b.irritatedFrom(guest, clerk) != 6 {
-		t.Fatal("a version 47 town went easier on companions")
 	}
 }

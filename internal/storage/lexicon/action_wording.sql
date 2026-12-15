@@ -1336,7 +1336,7 @@ INSERT INTO pattern VALUES
  ('plant-state-damp','damp'),
  ('plant-state-new-leaves','putting out new leaves'),
  ('plant-state-clipped','cut back to short stems'),
- ('complaint-body','Someone talked right over me earlier. Its still bothering me.'),
+ ('complaint-body','Someone talked right over me earlier. It''s still bothering me.'),
  ('complaint-reply','That sounds hard.'),
  ('complaint-prompt','Complain to the {name}: “{body}”'),
  ('complaint-about',' about being talked over.'),
