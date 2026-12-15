@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"darts", "skittles", "chess", "draughts", "tag"}
+var sportNames = []string{"hopscotch", "darts", "skittles", "chess", "draughts", "tag"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -21,6 +21,7 @@ type Contest struct {
 	Players     [2]string
 	Started     int64
 	Turn, Round int
+	Goal        int `json:",omitempty"`
 	Score       [2]int
 	Done, Quit  bool
 	Moves       []string `json:",omitempty"`
@@ -95,6 +96,9 @@ func (b *Town) validContests() error {
 	return nil
 }
 func (g Contest) validPosition() bool {
+	if g.Name != "hopscotch" && g.Goal != 0 {
+		return false
+	}
 	if boardGame(g.Name) {
 		return g.validBoardGame()
 	}
@@ -102,6 +106,8 @@ func (g Contest) validPosition() bool {
 		return false
 	}
 	switch g.Name {
+	case "hopscotch":
+		return g.validHops()
 	case "tag":
 		return g.Score[0] >= 0 && g.Score[0] <= 1 && g.Score[1] >= 5 && g.Score[1] <= 9 && g.Round < g.Score[1] && g.Turn == 0
 	case "skittles":
@@ -196,6 +202,8 @@ func (g Contest) choices() []string {
 		return g.boardChoices()
 	}
 	switch g.Name {
+	case "hopscotch":
+		return []string{"toss underarm", "toss with a bounce", "leave game"}
 	case "tag":
 		if g.Score[0] == 0 {
 			return []string{"chase straight", "cut across", "leave game"}
@@ -218,6 +226,10 @@ func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 		line = capitalized(b.theName(other)) + " joins the game of " + name + "."
 	}
 	switch name {
+	case "hopscotch":
+		g.Goal = 8 + int(seededSample(b.Seed, "hopscotch/grid/"+id, uint64(t))%3)
+		line += fmt.Sprintf(" First through square %d wins.", g.Goal)
+		line += " " + b.phrase("sport-hopscotch", "Take turns tossing a marker and hopping out and back. Skip the marked square and pick up the marker on the way back.")
 	case "tag":
 		g.Score = [2]int{int(seededSample(b.Seed, "tag/it/"+id, uint64(t)) % 2), 5 + int(seededSample(b.Seed, "tag/time/"+id, uint64(t))%5)}
 		line += " " + b.phrase("sport-tag", "One chases and one dodges. A tag swaps the roles. Whoever is it at the whistle loses.")
@@ -296,6 +308,8 @@ func (b *Town) playContest(g *Contest, move string) string {
 	g.Round++
 	var line string
 	switch g.Name {
+	case "hopscotch":
+		line = b.hopTurn(g, id, who, move, skill, salt)
 	case "tag":
 		return b.tagTurn(g, move, salt)
 	case "chess", "draughts":

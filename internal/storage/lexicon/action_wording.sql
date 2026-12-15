@@ -1721,3 +1721,6 @@ INSERT INTO command_hint(prefix,hint) VALUES ('draughts','play English draughts 
 INSERT INTO pattern VALUES ('sport-tag','One chases and one dodges. A tag swaps the roles. Whoever is it at the whistle loses.');
 INSERT INTO pattern VALUES ('tag-command-note','play tag with another child in the street');
 INSERT INTO command_hint(prefix,hint) VALUES ('tag','play tag with another child in the street');
+INSERT INTO pattern VALUES ('sport-hopscotch','Take turns tossing a marker and hopping out and back. Skip the marked square and pick up the marker on the way back.');
+INSERT INTO pattern VALUES ('hopscotch-command-note','play hopscotch on the street');
+INSERT INTO command_hint(prefix,hint) VALUES ('hopscotch','play hopscotch on the street');

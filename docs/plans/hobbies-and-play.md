@@ -343,3 +343,9 @@ Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...`
 Nearby children start games in daylight by temperament and seed. A touch swaps the chaser and runner. The child still chasing at the whistle loses. Speed or a change of direction draws on strength or coordination, perception and practice. Watching requires sight of both children. The current player generator gives seed 42 an adult, so I tested both child roles with family data in the simulation. Down and Enter let the adult watch four turns through Fatima Rossi’s win. I recorded the changed bakery crowd and morning map. The first full run timed out during TestEverySeedIsSolvable. The same suite passed with GOMAXPROCS=4 and GOGC=220.
 
 Checks on 14 December 2026 passed. Ran go vet ./..., go test -p 1 -timeout=80m ./... and scripts/check-smoke.sh. Both smoke runs matched 60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5. Replayed and recorded the seed 42 base game again. Menu checks used a pseudo-terminal and I read the output as text.
+
+## Step 17 — hopscotch
+
+Children take turns on a chalk course of eight to ten squares. A missed throw or a foot on the line costs a turn. Each child keeps their place. Perception, coordination and practice help with the throw and the return.
+
+On 14 December 2026, TestHopscotch, vet and both smoke runs passed. On large seed 42 I watched 23 turns using Down and Enter. Kai Lindqvist fouled at square eight, then made it home to win. I replayed the base game and recorded changes to the bakery crowd and the evening recap. The full run was interrupted. The combined sports check below covers this step.

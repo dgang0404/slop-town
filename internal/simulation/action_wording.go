@@ -210,6 +210,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	}
 	if b.sized() {
 		ids = append(ids, journalRecapPhraseIDs...)
+		ids = append(ids, "sport-hopscotch", "hopscotch-command-note")
 		ids = append(ids, "sport-tag", "tag-command-note")
 		ids = append(ids, "sport-draughts", "draughts-command-note")
 		ids = append(ids, "sport-chess", "chess-command-note")
