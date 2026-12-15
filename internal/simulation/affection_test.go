@@ -12,10 +12,7 @@ import (
 func TestDrawingSomeoneInWarmsThem(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 42)
-	if c.town.ContentVersion != latestTableVersion {
-		t.Fatal(c.town.ContentVersion)
-	}
+	c := fullFeelingsTown(t, 42)
 	walkTo(t, c, South, South)
 	circle := []string{guest, clerk, player}
 	if c.town.companyShift(guest, circle) != 0 || c.town.companyShift(clerk, circle) != 0 {
@@ -45,20 +42,23 @@ func TestDrawingSomeoneInWarmsThem(t *testing.T) {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("draw-", i), ActionAskTable, ActionArgs{Speech: draw.Line})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
-		drawn[who]++
-		if got := c.town.Entities[who].Affection[player]; got != drawn[who] {
+		// Each draw-in warms them at least a step; a warm player, or a
+		// kindred one, more (affection.go, kinship.go).
+		got := c.town.Entities[who].Affection[player]
+		if got <= drawn[who] {
 			t.Fatal(who, drawn[who], got)
 		}
+		drawn[who] = got
 		if first == nil {
 			first = c.town
 		}
 		t.Logf("draw %d: the %s, affection %d", i, c.town.Entities[who].Name, drawn[who])
-		if drawn[who] == likedLevel {
+		if drawn[who] >= likedLevel {
 			liked = who
 		}
 	}
 	// Later turns replaced the map instead of changing the earlier state.
-	if got := first.Entities[guest].Affection[player] + first.Entities[clerk].Affection[player]; got != 1 {
+	if got := first.Entities[guest].Affection[player] + first.Entities[clerk].Affection[player]; got < 1 || got >= drawn[guest]+drawn[clerk] {
 		t.Fatal("a staged turn changed the committed state", got)
 	}
 	b := c.town
@@ -108,25 +108,25 @@ func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
 func TestSavedAffectionIsChecked(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	for _, tc := range []struct {
-		name    string
-		liking  map[string]int
-		version int
-		ok      bool
+		name   string
+		liking map[string]int
+		ok     bool
 	}{
-		{"liked", map[string]int{guest: 3}, affectionVersion, true},
-		{"self", map[string]int{player: 1}, affectionVersion, false},
-		{"thing", map[string]int{"town/object-1": 1}, affectionVersion, false},
-		{"zero", map[string]int{guest: 0}, affectionVersion, false},
-		{"too much", map[string]int{guest: maxAffection + 1}, affectionVersion, false},
-		{"old town", map[string]int{guest: 1}, calmerTalkOverVersion, false},
+		{"liked", map[string]int{guest: 3}, true},
+		{"self", map[string]int{player: 1}, false},
+		{"thing", map[string]int{"town/object-1": 1}, false},
+		{"zero", map[string]int{guest: 0}, false},
+		{"too much", map[string]int{guest: maxAffection + 1}, false},
 	} {
 		b := *c.town
 		b.Entities = maps.Clone(c.town.Entities)
-		b.ContentVersion = tc.version
 		me := b.Entities[player]
-		me.Affection = tc.liking
+		me.Affection, me.AffectionFade = tc.liking, map[string]int{}
+		for who := range tc.liking {
+			me.AffectionFade[who] = b.affectionStepOf(player) // Each level fades in its own time (fading.go).
+		}
 		b.Entities[player] = me
 		if got := restores(t, &b, c); got != tc.ok {
 			t.Fatal(tc.name, got)

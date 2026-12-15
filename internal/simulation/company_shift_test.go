@@ -10,12 +10,10 @@ import (
 // first make them less ready. The guest and the clerk know each other.
 func TestCompanyShiftFromFamiliarity(t *testing.T) {
 	t.Parallel()
-	const player, guest, clerk, porter = "town/player", "town/guest", "town/clerk", "town/porter"
-	c := feelingsTown(t, 42)
+	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
+	c := fullFeelingsTown(t, 42)
 	b := c.town
-	if b.ContentVersion != latestTableVersion {
-		t.Fatal(b.ContentVersion)
-	}
+	porter := workerID(t, b, 1)
 	if b.Notebooks == nil {
 		b.Notebooks = map[string][]NotebookEntry{}
 	}
@@ -49,7 +47,7 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 		t.Fatal(got)
 	}
 	// Five strangers still only cost two steps.
-	if got := b.companyShift(player, []string{player, guest, clerk, porter, "town/baker"}); got != -2 {
+	if got := b.companyShift(player, []string{player, guest, clerk, porter, workerID(t, b, 0)}); got != -2 {
 		t.Fatal(got)
 	}
 

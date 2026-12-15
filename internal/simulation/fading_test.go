@@ -9,37 +9,41 @@ func runFade(b *Town, turns int) {
 	}
 }
 
-// Liking someone fades a step every half day on town time unless something
-// renews it. Any change starts the timer again.
+// Liking someone fades a step at a time, each step lasting the person's own
+// seeded while (four to eight days in a full town), unless something renews
+// it. Any change starts the timer again.
 func TestAffectionFades(t *testing.T) {
 	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
-	c := feelingsTown(t, 1)
+	c := fullFeelingsTown(t, 1)
 	b := c.town
-	if b.ContentVersion != latestTableVersion || b.affectionStep() != 12*60 {
-		t.Fatal(b.ContentVersion, b.affectionStep())
+	step := b.affectionStepOf(guest)
+	if step < likingFadeMin || step > likingFadeMax {
+		t.Fatal(step)
 	}
 	b.warmTo(guest, clerk)
 	b.warmTo(guest, clerk)
-	if b.Entities[guest].Affection[clerk] != 2 || b.Entities[guest].AffectionFade[clerk] != 12*60 {
+	level := b.Entities[guest].Affection[clerk]
+	if level < 2 || b.Entities[guest].AffectionFade[clerk] != step {
 		t.Fatal(b.Entities[guest].Affection, b.Entities[guest].AffectionFade)
 	}
-	runFade(b, 12*60-1)
-	if b.Entities[guest].Affection[clerk] != 2 {
+	runFade(b, step-1)
+	if b.Entities[guest].Affection[clerk] != level {
 		t.Fatal("faded early", b.Entities[guest].Affection)
 	}
 	runFade(b, 1)
-	if b.Entities[guest].Affection[clerk] != 1 || b.Entities[guest].AffectionFade[clerk] != 12*60 {
+	if b.Entities[guest].Affection[clerk] != level-1 || b.Entities[guest].AffectionFade[clerk] != step {
 		t.Fatal(b.Entities[guest].Affection, b.Entities[guest].AffectionFade)
 	}
 	// Being pleased again starts the timer over.
-	runFade(b, 600)
+	runFade(b, step/2)
 	b.warmTo(guest, clerk)
-	runFade(b, 600)
-	if b.Entities[guest].Affection[clerk] != 2 {
+	level = b.Entities[guest].Affection[clerk]
+	runFade(b, step-1)
+	if b.Entities[guest].Affection[clerk] != level {
 		t.Fatal("renewed affection faded early", b.Entities[guest].Affection)
 	}
-	runFade(b, 120+12*60)
+	runFade(b, 1+level*step)
 	if b.Entities[guest].Affection != nil || b.Entities[guest].AffectionFade != nil {
 		t.Fatal(b.Entities[guest].Affection, b.Entities[guest].AffectionFade)
 	}
@@ -48,23 +52,29 @@ func TestAffectionFades(t *testing.T) {
 	}
 }
 
-// Trust fades a step a day, and distrust fades back toward nothing the same
-// way, so a lie is slowly forgiven.
+// Trust fades a step at a time, each step the person's own seeded while, and
+// distrust fades back toward nothing the same way, so a lie is slowly
+// forgiven.
 func TestTrustAndDistrustFade(t *testing.T) {
 	t.Parallel()
-	const guest, clerk, porter = "town/guest", "town/clerk", "town/porter"
-	c := feelingsTown(t, 1)
+	const guest, clerk = "town/guest", "town/clerk"
+	c := fullFeelingsTown(t, 1)
 	b := c.town
+	porter := workerID(t, b, 1)
+	step := b.trustStepOf(guest)
+	if step < trustFadeMin || step > trustFadeMax || step == b.affectionStepOf(guest) {
+		t.Fatal(step, b.affectionStepOf(guest))
+	}
 	b.trustMore(guest, clerk)
 	b.trustLess(guest, porter, lieCost)
-	if b.Entities[guest].Trust[porter] != -2 || b.Entities[guest].TrustFade[porter] != 24*60 {
+	if b.Entities[guest].Trust[porter] != -2 || b.Entities[guest].TrustFade[porter] != step {
 		t.Fatal(b.Entities[guest].Trust, b.Entities[guest].TrustFade)
 	}
-	runFade(b, 12*60)
+	runFade(b, step-1)
 	if b.Entities[guest].Trust[clerk] != 1 || b.Entities[guest].Trust[porter] != -2 {
-		t.Fatal("trust faded at the affection rate", b.Entities[guest].Trust)
+		t.Fatal("trust faded early", b.Entities[guest].Trust)
 	}
-	runFade(b, 12*60)
+	runFade(b, 1)
 	if b.Entities[guest].Trust[clerk] != 0 || b.Entities[guest].Trust[porter] != -1 {
 		t.Fatal(b.Entities[guest].Trust)
 	}
@@ -74,7 +84,7 @@ func TestTrustAndDistrustFade(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("rejected the save")
 	}
-	runFade(b, 24*60)
+	runFade(b, step)
 	if b.Entities[guest].Trust != nil || b.Entities[guest].TrustFade != nil {
 		t.Fatal(b.Entities[guest].Trust, b.Entities[guest].TrustFade)
 	}
@@ -88,10 +98,10 @@ func TestFadingIsValidated(t *testing.T) {
 		"level without timer": func(e *SpatialEntity) { e.Affection = map[string]int{clerk: 1} },
 		"timer without level": func(e *SpatialEntity) { e.TrustFade = map[string]int{clerk: 5} },
 		"timer too long": func(e *SpatialEntity) {
-			e.Trust, e.TrustFade = map[string]int{clerk: 1}, map[string]int{clerk: 24*60 + 1}
+			e.Trust, e.TrustFade = map[string]int{clerk: 1}, map[string]int{clerk: trustFadeMax + 1}
 		},
 	} {
-		c := feelingsTown(t, 1)
+		c := fullFeelingsTown(t, 1)
 		b := c.town
 		e := b.Entities[guest]
 		change(&e)
@@ -99,14 +109,5 @@ func TestFadingIsValidated(t *testing.T) {
 		if b.Validate() == nil {
 			t.Fatal("accepted", name)
 		}
-	}
-	c := feelingsTown(t, 1)
-	b := c.town
-	b.ContentVersion = witnessReactsVersion
-	e := b.Entities[guest]
-	e.Affection, e.AffectionFade = map[string]int{clerk: 1}, map[string]int{clerk: 5}
-	b.Entities[guest] = e
-	if b.Validate() == nil {
-		t.Fatal("accepted timers before version 57")
 	}
 }

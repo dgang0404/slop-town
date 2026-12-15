@@ -261,6 +261,12 @@ The 121 tests that build a practice town through a shared helper were switched t
   - the workers' outgoing levels are drawn by person (`confidence/person-1`), not by role.
   
   The "a practice town has no charm (coordination, intellect, perception, personalities)" checks went.
+- **Batch 4: feelings over time (8 tests).** The tests used the practice bakery's fixed lengths: liking fading a step every half day, trust every day, a mood every half day, every feeling moving a mood one step. In a full town each person has their own:
+  - liking and trust each step down in a seeded four to eight days;
+  - a mood drifts at the person's own pace (by nerves, warmth and a seeded lean);
+  - a nervous person's mood can swing two steps.
+  
+  So the tests now take the person's own length (`affectionStepOf`, `trustStepOf`, `moodStepFor`) and check the rule around it: not a minute early, then a step. The mood test makes the player calm, so their mood moves a step at a time. A low mood lengthens irritation by half, measured against the same person's even-mood length. A draw-in warms someone at least a step each time, not exactly one: on seed 42 the clerk went from nothing to 4 in one draw (warmth and kinship). The saved-liking test gives each level its fade timer, which a full town requires. The checks of older versions went.
 
 ## Stopping it happening again
 

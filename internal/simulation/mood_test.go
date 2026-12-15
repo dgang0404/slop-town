@@ -17,17 +17,22 @@ func cloneTown(b *Town) *Town {
 }
 
 // Feelings move the mood: pleased lifts it, embarrassed, irritated or worn
-// out lowers it, and with nothing new it drifts back a step every half day.
+// out lowers it, and with nothing new it drifts back a step at the person's
+// own pace. The player is made calm, whose moods never swing two steps.
 func TestFeelingsMoveTheMood(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
+	withTraits(b, player, func(e *SpatialEntity) { e.Nerves = calmLevel })
+	if b.moodSwing(player) != 1 {
+		t.Fatal("a calm player's mood swings")
+	}
 	before := cloneTown(b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 1, 60 })
 	b.advanceMood(before)
-	if p := b.Entities[player]; p.Mood != 1 || p.MoodFade != 12*60 {
-		t.Fatal(p.Mood, p.MoodFade)
+	if p := b.Entities[player]; p.Mood != 1 || p.MoodFade != b.moodStepFor(player, 1) {
+		t.Fatal(p.Mood, p.MoodFade, b.moodStepFor(player, 1))
 	}
 	before = cloneTown(b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Pleased = 2 })
@@ -39,11 +44,15 @@ func TestFeelingsMoveTheMood(t *testing.T) {
 	if scene.Self.Mood != GoodSpirits || !strings.Contains(scene.Text, "You're in good spirits.") {
 		t.Fatal(scene.Text)
 	}
-	for range 12 * 60 {
+	for range b.Entities[player].MoodFade - 1 {
 		b.advanceMood(cloneTown(b))
 	}
+	if b.Entities[player].Mood != 2 {
+		t.Fatal("the mood drifted back early", b.Entities[player].Mood)
+	}
+	b.advanceMood(cloneTown(b))
 	if b.Entities[player].Mood != 1 {
-		t.Fatal("the mood didn't drift back after half a day", b.Entities[player].Mood)
+		t.Fatal("the mood didn't drift back in its own time", b.Entities[player].Mood)
 	}
 	before = cloneTown(b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 60 })
@@ -69,7 +78,7 @@ func TestFeelingsMoveTheMood(t *testing.T) {
 func TestMoodMovesReadinessAndSlights(t *testing.T) {
 	t.Parallel()
 	const guest = "town/guest"
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
 	circle := b.tableCircle()
 	even := b.readinessIn(guest, circle)
 	withTraits(b, guest, func(e *SpatialEntity) { e.Nerves, e.Mood, e.MoodFade = 5, 2, 60 })
@@ -80,22 +89,16 @@ func TestMoodMovesReadinessAndSlights(t *testing.T) {
 	if got := b.readinessIn(guest, circle); got != max(even-1, 1) {
 		t.Fatal("low", even, got)
 	}
-	if got := b.irritatedStepFor(b.Entities[guest]); got != 9*60 {
-		t.Fatal("a low mood didn't lengthen irritation", got)
-	}
-	withTraits(b, guest, func(e *SpatialEntity) { e.Mood = -1 })
-	if got := b.irritatedStepFor(b.Entities[guest]); got != 6*60 {
-		t.Fatal(got)
+	low := b.irritatedStepFor(b.Entities[guest])
+	withTraits(b, guest, func(e *SpatialEntity) { e.Mood, e.MoodFade = 0, 0 })
+	calm := b.irritatedStepFor(b.Entities[guest])
+	if !b.feelsLow(SpatialEntity{Kind: Actor, Mood: -2, LowAt: b.Entities[guest].LowAt}) || low != calm*3/2 {
+		t.Fatal("a low mood didn't lengthen irritation", low, calm)
 	}
 	// Irritation that started while low may outlast the low mood in a save.
-	withTraits(b, guest, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 9*60 })
+	withTraits(b, guest, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, low })
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
-	}
-	old := cloneTown(b)
-	old.ContentVersion = traitEffectsVersion
-	if old.moodShift(old.Entities[guest]) != 0 {
-		t.Fatal("mood counted before its version")
 	}
 }
 
@@ -105,9 +108,9 @@ func TestSavedMoodIsChecked(t *testing.T) {
 	for name, damage := range map[string]func(*SpatialEntity){
 		"too high": func(e *SpatialEntity) { e.Mood, e.MoodFade = 4, 60 },
 		"no timer": func(e *SpatialEntity) { e.Mood = 1 },
-		"too long": func(e *SpatialEntity) { e.Mood, e.MoodFade = 1, 12*60+1 },
+		"too long": func(e *SpatialEntity) { e.Mood, e.MoodFade = 1, 12*60*150/100*120/100+1 },
 	} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
 		withTraits(b, "town/guest", damage)
 		if b.Validate() == nil {
 			t.Fatal("accepted", name)
