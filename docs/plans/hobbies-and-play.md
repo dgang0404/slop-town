@@ -337,3 +337,9 @@ Black starts. Captures are compulsory, each complete jump sequence is one number
 On large seed 42 I played the guest, asked for the position, checked both pages and won on my 23rd move. The double jump from b4 through d6 to f8 crowned a man. Tests cover the opening, compulsory multiple jumps, crowning and rejecting a backwards move by a man.
 
 Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
+
+## Step 16 — tag in the street
+
+Nearby children start games in daylight by temperament and seed. A touch swaps the chaser and runner. The child still chasing at the whistle loses. Speed or a change of direction draws on strength or coordination, perception and practice. Watching requires sight of both children. The current player generator gives seed 42 an adult, so I tested both child roles with family data in the simulation. Down and Enter let the adult watch four turns through Fatima Rossi’s win. I recorded the changed bakery crowd and morning map. The first full run timed out during TestEverySeedIsSolvable. The same suite passed with GOMAXPROCS=4 and GOGC=220.
+
+Checks on 14 December 2026 passed. Ran go vet ./..., go test -p 1 -timeout=80m ./... and scripts/check-smoke.sh. Both smoke runs matched 60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5. Replayed and recorded the seed 42 base game again. Menu checks used a pseudo-terminal and I read the output as text.

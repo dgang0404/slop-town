@@ -457,7 +457,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 					return err
 				}
 				for _, option := range choices {
-					if option.Action == simulation.ActionPoker && option.Args.Body != "" || option.Action == simulation.ActionSport && strings.Contains(option.Args.Body, " ") {
+					if option.Action == simulation.ActionPoker && option.Args.Body != "" || option.Action == simulation.ActionSport && strings.Contains(option.Args.Body, " ") && !strings.HasSuffix(option.Args.Body, " watch") {
 						n--
 						if n == 0 {
 							input, line = actionCommand(option), actionCommand(option)

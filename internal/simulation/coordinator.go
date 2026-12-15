@@ -573,6 +573,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				}
 				result.Message += "\n" + line // A game watched, or a fourth asked (cards_gather.go).
 			}
+			if game := e.Payload.Contest; game != nil && primary.kind == "sport_watched" && primary.payload.Body == game.Name && nextTown.seesGame(actorID, *game) {
+				result.Message += "\n" + e.Payload.Body
+			}
 			if e.Kind == "football_played" {
 				if e.Payload.Football != nil && e.Payload.Football.Asked == actorID {
 					interrupted = true

@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"darts", "skittles", "chess", "draughts"}
+var sportNames = []string{"darts", "skittles", "chess", "draughts", "tag"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -102,6 +102,8 @@ func (g Contest) validPosition() bool {
 		return false
 	}
 	switch g.Name {
+	case "tag":
+		return g.Score[0] >= 0 && g.Score[0] <= 1 && g.Score[1] >= 5 && g.Score[1] <= 9 && g.Round < g.Score[1] && g.Turn == 0
 	case "skittles":
 		return g.validSkittles()
 	case "darts":
@@ -122,6 +124,9 @@ func (g Contest) validPosition() bool {
 }
 func (b *Town) sportPlace(id, name string) bool {
 	at := b.Entities[id].Placement.Cell
+	if streetGame(name) {
+		return b.isChild(id) && b.inPlace(at, b.StreetID)
+	}
 	switch name {
 	case "chess", "draughts":
 		_, _, ok := b.gameTable(id)
@@ -152,6 +157,9 @@ func (b *Town) sportOffered(id, name string) bool {
 	if !b.sized() || busy || !b.sportFree(id, name, b.now) {
 		return false
 	}
+	if streetGame(name) {
+		return b.playtime(b.now)
+	}
 	return !boardGame(name) || b.tableFree(id, name)
 }
 func (b *Town) sportPartner(id, name string, t int64) string {
@@ -164,6 +172,9 @@ func (b *Town) sportPartner(id, name string, t int64) string {
 	}
 	var others []string
 	for other, e := range b.Entities {
+		if streetGame(name) && (!b.isChild(other) || !inReach(b.Entities[id].Placement.Cell, e.Placement.Cell) && e.Placement.Cell != b.Entities[id].Placement.Cell) {
+			continue
+		}
 		if boardGame(name) && (e.Kind != Actor || !view.hasTarget(other) || !b.sameTable(id, other)) {
 			continue
 		}
@@ -185,6 +196,11 @@ func (g Contest) choices() []string {
 		return g.boardChoices()
 	}
 	switch g.Name {
+	case "tag":
+		if g.Score[0] == 0 {
+			return []string{"chase straight", "cut across", "leave game"}
+		}
+		return []string{"sprint away", "change direction", "leave game"}
 	case "skittles":
 		return []string{"roll straight", "roll hard", "leave game"}
 	case "darts":
@@ -202,6 +218,14 @@ func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 		line = capitalized(b.theName(other)) + " joins the game of " + name + "."
 	}
 	switch name {
+	case "tag":
+		g.Score = [2]int{int(seededSample(b.Seed, "tag/it/"+id, uint64(t)) % 2), 5 + int(seededSample(b.Seed, "tag/time/"+id, uint64(t))%5)}
+		line += " " + b.phrase("sport-tag", "One chases and one dodges. A tag swaps the roles. Whoever is it at the whistle loses.")
+		if g.Score[0] == 0 {
+			line += " You are it."
+		} else {
+			line += " " + capitalized(b.theName(other)) + " is it."
+		}
 	case "draughts":
 		line += " " + b.phrase("sport-draughts", "You play black. Jump when you can and finish the whole sequence.")
 	case "chess":
@@ -223,13 +247,16 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, sportError()
 	}
 	g, active := b.Contests[name]
+	if move == "watch" && b.canWatchSport(id, name) {
+		return spatialEffect{kind: "sport_watched", payload: EventPayload{Body: name}, message: "You watch the game of " + name + ".", entityID: id, entity: b.Entities[id]}, nil
+	}
 	var line string
 	if !active {
 		if move != "" || !b.sportOffered(id, name) {
 			return spatialEffect{}, sportError()
 		}
 		other := b.sportPartner(id, name, b.now)
-		if boardGame(name) && other == "" {
+		if (boardGame(name) || streetGame(name)) && other == "" {
 			return spatialEffect{kind: "sport_declined", message: "Nobody takes up the offer of " + name + ".", entityID: id, entity: b.Entities[id]}, nil
 		}
 		g, line = b.startContest(id, other, name, b.now)
@@ -269,6 +296,8 @@ func (b *Town) playContest(g *Contest, move string) string {
 	g.Round++
 	var line string
 	switch g.Name {
+	case "tag":
+		return b.tagTurn(g, move, salt)
 	case "chess", "draughts":
 		line = b.boardTurn(g, move, id, skill, salt)
 	case "skittles":
@@ -302,13 +331,20 @@ func (b *Town) advanceContests(primary Event, events []Event, clock *Timeline) (
 				line = b.playContest(&g, "")
 			}
 		} else {
-			if t%5 != 0 {
+			if t%5 != 0 || streetGame(name) && !b.playtime(t) {
 				continue
 			}
 			for n := 1; n <= b.townsfolkCount(); n++ {
 				id := b.TownsfolkID(n)
+				if streetGame(name) && !b.isChild(id) {
+					continue
+				}
 				sample := int(seededSample(b.Seed, name+"/start/"+id, uint64(t)) % 1000)
-				if sample >= 36 || !b.footballTime(id, t) || sample >= b.footballGatherChance(id) || !b.sportFree(id, name, t) {
+				if streetGame(name) {
+					if sample >= 12*b.footballGatherChance(id) || !b.sportFree(id, name, t) {
+						continue
+					}
+				} else if sample >= 36 || !b.footballTime(id, t) || sample >= b.footballGatherChance(id) || !b.sportFree(id, name, t) {
 					continue
 				}
 				other := b.sportPartner(id, name, t)

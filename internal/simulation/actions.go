@@ -190,7 +190,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		add(ActionPoker, ActionArgs{})
 	}
 	for _, name := range sportNames {
-		if b.sportOffered(actorID, name) {
+		if b.canWatchSport(actorID, name) {
+			add(ActionSport, ActionArgs{Body: name + " watch"})
+		} else if b.sportOffered(actorID, name) {
 			add(ActionSport, ActionArgs{Body: name})
 		}
 	}

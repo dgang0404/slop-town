@@ -27,6 +27,8 @@ Found while playing, not yet fixed:
 
 **Recorded again on 14 December 2026**, after merging the town fixes ([big town](../plans/big-town.md)) with the weather and shops: the story now looks back on a busy morning ("I spoke with the porter…"), "You head home." comes once, and the journal groups passers-by ("I noticed 31 people in passing.") and remembers who was spoken to. Nothing else changed.
 
+**Recorded again on 14 December 2026.** Children stopping to play tag change the crowd at the bakery. Oskar notices 52 people while waiting for evening and 59 the next morning. The mint errand and breakfast are unchanged.
+
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-base-game.txt](scripts/town-42-base-game.txt). To play it again:
 
 ```
@@ -397,9 +399,7 @@ You reach the mint planter.
 
 > examine the mint planter
 
-You find the mint planter damp, a brass watering spout over the soil. Bartholomew Kim moves farther away. Pablo Nakamura moves farther away.
-  • In the bakery doorway: Elena Achterberg.
-  • Ana Blackwood draws closer.
+You find the mint planter damp, a brass watering spout over the soil. Bartholomew Kim moves farther away. Pablo Nakamura moves farther away. Ana Blackwood draws closer.
 
 > go into the café
 
@@ -489,8 +489,8 @@ While you wait, you notice 17 people.
   • Rosa Achterberg to the east, a familiar face (the librarian at the library).
   • Mei Rossi comes back into view, to the east. Mei Rossi's eyes have brightened.
   • Ana Blackwood comes back into view, to the west.
-  • Fatima Rossi comes back into view, to the east.
   • Oluwaseun Tanaka to the west, a familiar face (the confectioner at the sweet shop).
+  • Fatima Rossi comes back into view, to the east.
   • To the west: Jonas Garcia carrying a box of nails.
   • Familiar face: Jonas Garcia (the blacksmith at the smithy).
 It is afternoon now. A long grey afternoon. Lights have come on early along Hollyhock Lane. Oluwaseun Tanaka moves farther away.
@@ -559,8 +559,7 @@ While you wait, you notice 29 people.
   • Maya Kaur to the south, a familiar face (married to Marcus Kaur, a trans woman).
   • Rahul Lindqvist comes back into view, to the south.
   • Oskar Haddad to the south, a familiar face.
-  • Inside the bakery: the baker, the porter, Julia Achterberg, Maya Featherstone, Oluwaseun Garcia, and Ivan Garcia.
-  • To the south: Luis Moreau.
+  • Inside the bakery: the baker, the porter, Julia Achterberg, Oluwaseun Bianchi, Maya Featherstone, Oluwaseun Garcia, and Ivan Garcia.
   • Isolde Reyes goes out of sight.
 
 > examine the mint planter
@@ -617,7 +616,7 @@ Cancelled.
 > wait until evening
 
 You wait.
-While you wait, you notice 50 people.
+While you wait, you notice 52 people.
   • Saffron Johansson to the south, a familiar face.
   • Wei Zielinski to the south, a familiar face (Tomas Zielinski's child).
   • Isolde Farah to the south, a familiar face (Alma Farah's child).
@@ -646,11 +645,13 @@ While you wait, you notice 50 people.
   • Wei Bianchi comes back into view, to the south.
   • Aisha Featherstone to the south, a familiar face (married to Rosa Featherstone, a man).
   • Ruth Reyes comes back into view, to the south.
+  • Julia Achterberg comes back into view, to the north.
   • Malik Johansson to the south, a familiar face.
+  • Oluwaseun Bianchi comes back into view, to the north.
   • Emeka Delacroix to the south, a familiar face (the police constable at the police station).
+  • Oluwaseun Garcia comes back into view, to the north.
   • Wren Adeyemi to the south, a familiar face (married to Isolde Adeyemi, a nonbinary person).
   • Ivan Garcia comes back into view, to the north.
-  • Oluwaseun Garcia comes back into view, to the north.
   • Thaddeus Zielinski comes back into view, to the south.
   • Nadia Garcia to the south, a familiar face (Oluwaseun Garcia's child).
   • Isolde Lindqvist to the south, a familiar face (Nadia Lindqvist's child).
@@ -663,8 +664,8 @@ While you wait, you notice 50 people.
   • Lucia Reyes comes back into view, to the south.
   • Maya Castillo to the south, a familiar face (married to Saffron Castillo, a trans woman). Maya Castillo's lips are pressed thin.
   • Malik Castillo to the south, a familiar face.
-  • Julia Achterberg comes back into view, to the north.
   • Ottilie Lopez to the south, a familiar face.
+  • Luis Moreau comes back into view, to the south.
   • Diego Farah comes back into view, to the south.
   • Aisha Mensah comes back into view, to the south.
   • Noah Bianchi comes back into view, to the south.
@@ -688,12 +689,10 @@ You wait.
 While you wait, you notice 36 people.
   • Arjun Yilmaz comes back into view, to the south.
   • Zara Reyes comes back into view, to the south.
-  • Maya Featherstone comes back into view, to the north.
   • Esther Lindqvist comes back into view, to the north.
   • Lina Rossi comes back into view, to the south.
   • Samuel Rossi to the south, a familiar face (the postmaster at the post office).
   • Marcus Kaur comes back into view, to the south.
-  • Sara Bianchi comes back into view, to the north.
   • Samuel Garcia comes back into view, to the south.
   • Soraya Reyes comes back into view, to the south.
   • Dev Moreau comes back into view, to the south.
@@ -703,6 +702,7 @@ While you wait, you notice 36 people.
   • Dev Lindqvist comes back into view, to the south.
   • Nadia Garcia comes back into view, to the north.
   • Oluwaseun Tanaka comes back into view, to the south.
+  • Luis Moreau comes back into view, to the north.
   • Ottilie Lopez comes back into view, to the north.
   • Ingrid Delacroix comes back into view, to the north.
   • Daniel Reyes comes back into view, to the south.
@@ -710,6 +710,7 @@ While you wait, you notice 36 people.
   • Hana Osei to the south, a familiar face (the newsagent at the newsagent's).
   • Omar Kowalski comes back into view, to the south.
   • Isolde Reyes comes back into view, to the south.
+  • Sara Bianchi comes back into view, to the south.
   • Thaddeus Zielinski comes back into view, to the south.
   • Ruth Reyes comes back into view, to the south.
   • Bartholomew Farah to the south, a familiar face (the blacksmith at the smithy).
@@ -762,7 +763,7 @@ It is morning now.
 You go out onto the street. The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips.
   • To the south: the guest and Leila Garcia.
   • In the bakery doorway: the baker and the porter.
-  • Inside the bakery: Kai Sato, Xiomara Achterberg, Fatima Garcia, and Hassan Bianchi.
+  • Inside the bakery: Kai Sato, Xiomara Achterberg, Isolde Farah, Fatima Garcia, and Hassan Bianchi.
   • Leila Garcia's eyes have brightened.
   • Fatima Garcia is smiling.
   • Hassan Bianchi's eyes have brightened.
@@ -770,7 +771,7 @@ You go out onto the street. The pavements of Honeysuckle Row are still wet, and 
 > look
 You are on Honeysuckle Row.
 The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips. You're hungry.
-  • Inside the bakery: the bakery phone, the prep bench, Kai Sato, Xiomara Achterberg, Fatima Garcia, and Hassan Bianchi.
+  • Inside the bakery: the bakery phone, the prep bench, Kai Sato, Xiomara Achterberg, Isolde Farah, Fatima Garcia, and Hassan Bianchi.
   • To the east: the open painted door.
   • In the laying coop: 17 hamburger eggs, 18 ham eggs, eleven pork chop eggs, 23 lamb chop eggs, 26 lamb stew eggs, ten meatball eggs, 17 steak eggs, ten meatloaf eggs, 19 bacon eggs, and ten sausage eggs.
   • To the south: the open painted food basket, the guest, the open laying coop, the street phone, and Leila Garcia.
@@ -781,24 +782,24 @@ The pavements of Honeysuckle Row are still wet, and hold the sky in long grey st
   • Leila Garcia's eyes have brightened.
   • Fatima Garcia is smiling.
   • Hassan Bianchi's eyes have brightened.
-  • Familiar faces: the guest, the baker, the porter, Kai Sato, Xiomara Achterberg (a shop assistant at the bakery), Leila Garcia (Oluwaseun Garcia's child), Fatima Garcia (Oluwaseun Garcia's child), and Hassan Bianchi (a shop assistant at the bakery).
+  • Familiar faces: the guest, the baker, the porter, Kai Sato, Xiomara Achterberg (a shop assistant at the bakery), Isolde Farah (Alma Farah's child), Leila Garcia (Oluwaseun Garcia's child), Fatima Garcia (Oluwaseun Garcia's child), and Hassan Bianchi (a shop assistant at the bakery).
 
-. .                 #   ?     .
-Y @                 /aa *aaaa T
-. T                 #   ?     .
-. .                 ?   ?     ?
-+ .                 ?   ?     ?
-? a                 ?   ?     ?
-? .                 ?   ?     ?
-? .                 ?   ?     ?
-? .                 ?   ?     ?
-? .                 ?   ?     ?
-? .                 ?   ?     ?
-? .                 ?   ?     ?
-? .                 ?   ?     ?
-? .                 ?   ?     ?
-? ****************c ?   ?     ?
-? c*a               ?   ?     ?
+. .                 #   ?      .
+Y @                 /aa *aaaaa T
+. T                 #   ?      .
+. .                 ?   ?      ?
++ .                 ?   ?      ?
+? a                 ?   ?      ?
+? .                 ?   ?      ?
+? .                 ?   ?      ?
+? .                 ?   ?      ?
+? .                 ?   ?      ?
+? .                 ?   ?      ?
+? .                 ?   ?      ?
+? .                 ?   ?      ?
+? .                 ?   ?      ?
+? ****************c ?   ?      ?
+? c*a               ?   ?      ?
 
 > walk to the laying coop
 
@@ -821,8 +822,9 @@ You crack open the bacon egg and eat the rashers of bacon inside. You hear a kno
 > wait until noon
 
 You wait.
-While you wait, you notice 58 people.
+While you wait, you notice 59 people.
   • Ahmed Kim comes back into view, to the southwest. Ahmed Kim has a small smile at the corners of their mouth.
+  • Isolde Farah comes back into view, to the north.
   • Felipe Johansson comes back into view, to the southwest.
   • Fatima Cohen comes back into view, to the north.
   • Rahul Lindqvist comes back into view, to the southeast.
