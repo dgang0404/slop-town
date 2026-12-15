@@ -308,6 +308,13 @@ Every 18+ pack (the grown-up pack, and any other marked adult) never ships with 
 - **Nothing adult in the base download**: not the pack, its words or its art. packcheck refuses to bundle an adult pack into the release.
 - **Saves say so.** A save made with an adult pack names it, so a town isn't opened without it by surprise.
 
+**Gatekept as far as we can, the way stores do it** (owner, 15 December 2026):
+- **Its own store item.** Each adult pack, or one adult download holding them all, is a separate item on the store: its own page or downloadable add-on, never part of the base game's page or download.
+- **The store's own adult gates.** Its page is marked with the store's mature-content descriptors and sits behind the store's age check, so the store hides it from anyone who hasn't confirmed their age or who filters adult content out. The same goes for every other place it's offered: an age-confirmation page and nothing adult shown before it.
+- **No adult words or pictures anywhere else:** not on the base game's page, its screenshots or its trailer, and not in the base game's files, menus or help. The base game never mentions what an adult pack contains.
+- **In the game, a second check:** the first time an adult pack is ticked, the game asks the player to confirm they're 18 or over. A save with one names it, and opening that save asks again on a new machine.
+- **Multiplayer:** a server with an adult pack says so before anyone joins, and joining asks for the same confirmation ([difficulty in parts](difficulty.md)).
+
 ## Bundles (owner request, 14 December 2026)
 
 With many packs, some stack better than others. Named bundles say which go together, so a player can pick one and a modder can make their own. Not designed in detail or built.
@@ -328,7 +335,7 @@ With many packs, some stack better than others. Named bundles say which go toget
   - *Civic life*: political, faith and spirit, schooling and health. A town that argues, believes, learns and gets ill.
   - *The wild edge*: hunting and fishing, harsh weather and birdwatching.
   - *Card night*: the Card Room and the murder mystery.
-  - *After dark (18+)*: grown-up, brawler's, expletives and hard life. A separate download, like every adults-only pack.
+  - *After dark (18+)*: grown-up, brawler's, expletives and hard life. It isn't shipped with the game: it comes only inside the separate adult download, behind the same gates.
 - **Making your own.** `newbundle ID` starts one from a template, and the [content pack guide](../content-packs.md) gets a section on bundles, so other people can make and share theirs.
 
 ## Mods work together (owner rule, 14 December 2026)
