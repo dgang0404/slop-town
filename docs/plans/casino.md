@@ -123,3 +123,5 @@ Each step works in small towns for tests and is played in a large town with a pr
    - Test: the dealer's rules are always followed; the lucky item changes nothing.
 5. **The lucky item's quest,** the item in town, being given, lost, found and stolen.
 6. **Townsfolk regulars,** by nature, with talk and the paper.
+
+After these steps: [the Card Room](card-room.md), a pack of ten more card games on a shared card core, with its research prompt ready to paste (owner, 15 December 2026).

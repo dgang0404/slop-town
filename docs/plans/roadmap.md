@@ -92,6 +92,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | E2 | Synonym and antonym lists from WordNet for the richer words | [richer words](richer-words.md) | ready now; feeds B2 |
 | E3 | Public-domain books and sheet music for the arts pack | [mods](mods.md) | anytime |
 | E4 | Produce and recipes: crops and varieties from Wikidata by climate and era; public-domain cookbooks and the Wikibooks Cookbook | [growing](growing.md) | ready now; feeds A15 |
+| E5 | The Card Room: research and plan for a pack of ten card games and the shared card core; the prompt is in the plan | [card room](card-room.md) | anytime; the pack is built after the casino |
 
 ## Gaps found 14 December 2026
 
@@ -111,7 +112,7 @@ Found when checking the roadmap. Each is worked out in detail in [getting ready 
 
 - Council and care (the hospital, the socialist council, joining it).
 - Sound: generated ambience and MIDI.
-- The packs: hedge magic, harsh weather, house fire, building, the foodie pack and its vegan side, the brawler's pack, health, faith, arts, hunting and fishing, adult packs (a separate download), political.
+- The packs: hedge magic, harsh weather, house fire, building, the foodie pack and its vegan side, the Card Room ([card room](card-room.md)), the brawler's pack, health, faith, arts, hunting and fishing, adult packs (a separate download), political.
 - Bundles, servers with their own mods, multiplayer (after single player), the store release.
 
 ## Prompts
