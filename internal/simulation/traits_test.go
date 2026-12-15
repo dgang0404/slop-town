@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -11,7 +12,7 @@ import (
 // other kinds have none.
 func TestEveryoneHasAPersonality(t *testing.T) {
 	t.Parallel()
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	differ := false
 	for id, e := range b.Entities {
@@ -23,7 +24,7 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 		}
 		for _, name := range traitNames {
 			level := *e.trait(name)
-			if level < 1 || level > 10 || (id == "town/player" && level != traitMiddle) {
+			if level < 1 || level > 10 {
 				t.Fatal(id, name, level)
 			}
 			if level != traitMiddle {
@@ -37,17 +38,18 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 	if traits := b.Traits("town/guest"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.Entities["town/guest"].Outgoing}) {
 		t.Fatal(traits)
 	}
-	// Since workerOutgoingVersion the workers have all five, the outgoing level from the seed.
-	if traits := b.Traits("town/baker"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.workerOutgoing("baker") + b.Entities["town/baker"].Grown}) {
+	// The workers have all five, the outgoing level from the seed.
+	baker := workerID(t, b, 0)
+	if traits := b.Traits(baker); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.workerOutgoing(strings.TrimPrefix(baker, "town/")) + b.Entities[baker].Grown}) {
 		t.Fatal(traits)
 	}
 	// The same seed gives the same people; another seed, other people.
-	if again := feelingsTown(t, 42).town.Traits("town/clerk"); !slices.Equal(again, b.Traits("town/clerk")) {
+	if again := fullFeelingsTown(t, 42).town.Traits("town/clerk"); !slices.Equal(again, b.Traits("town/clerk")) {
 		t.Fatal("the seed didn't decide the clerk's personality")
 	}
-	other := feelingsTown(t, 7).town
+	other := fullFeelingsTown(t, 7).town
 	same := true
-	for _, id := range []string{"town/guest", "town/clerk", "town/baker", "town/porter"} {
+	for _, id := range []string{"town/guest", "town/clerk", workerID(t, b, 0), workerID(t, b, 1)} {
 		for _, name := range traitNames {
 			x, y := b.Entities[id], other.Entities[id]
 			if *x.trait(name) != *y.trait(name) {
@@ -57,9 +59,6 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 	}
 	if same {
 		t.Fatal("two seeds gave everyone the same personality")
-	}
-	if b := townOn(t, Medium, false).town; b.Entities["town/baker"].Nerves != 0 {
-		t.Fatal("a practice town has personalities")
 	}
 	if !restores(t, b, c) {
 		t.Fatal("rejected the save")
@@ -144,10 +143,10 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 // it is rejected, as for the table's guests.
 func TestWorkersOutgoingLevelIsChecked(t *testing.T) {
 	t.Parallel()
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	for _, post := range b.staffPosts() {
-		role := post.Role
+		role := post.LocalID()
 		if got := b.Entities["town/"+role].Outgoing; got != b.workerOutgoing(role) || got < 1 || got > maxOutgoing {
 			t.Fatal(role, got)
 		}
@@ -155,9 +154,10 @@ func TestWorkersOutgoingLevelIsChecked(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("rejected the save")
 	}
-	baker := b.Entities["town/baker"]
+	id := workerID(t, b, 0)
+	baker := b.Entities[id]
 	baker.Outgoing = baker.Outgoing%maxOutgoing + 1
-	b.Entities["town/baker"] = baker
+	b.Entities[id] = baker
 	if restores(t, b, c) {
 		t.Fatal("restored a changed outgoing level")
 	}

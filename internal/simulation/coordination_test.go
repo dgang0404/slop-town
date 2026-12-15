@@ -12,20 +12,7 @@ import (
 // baker's deft from shaping dough, the others' from the seed.
 func TestCoordinationStarts(t *testing.T) {
 	t.Parallel()
-	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
-		b := tableTown(t, level).town
-		if got := b.Entities["town/player"].Coordination; got != want {
-			t.Fatal(level, got)
-		}
-		for id, r := range map[string][2]int{"town/baker": {4, 8}, "town/porter": {2, 8}, "town/guest": {2, 8}, "town/clerk": {2, 8}} {
-			if got := b.Entities[id].Coordination; got < r[0] || got > r[1] {
-				t.Fatal(level, id, got)
-			}
-		}
-	}
-	if b := secondTableTown(t, false).town; b.Entities["town/player"].Coordination != 0 {
-		t.Fatal("a practice town has coordination")
-	}
+	checkStatStarts(t, "coordination", func(e SpatialEntity) int { return e.Coordination }, [2]int{4, 8})
 }
 
 // Deft hands are harder to spot taking something discreetly, and clumsy ones
@@ -106,8 +93,11 @@ func TestFineWorkTrainsCoordination(t *testing.T) {
 // The keepsake shows coordination after charm, and a broken one is rejected.
 func TestBrokenCoordinationIsRejected(t *testing.T) {
 	t.Parallel()
-	b := feelingsTown(t, 42).town
-	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.Contains(reading, "Charm: 4 of 10.\nCoordination: 4 of 10.\n") {
+	b := fullFeelingsTown(t, 42).town
+	if err := b.Validate(); err != nil {
+		t.Fatal("the unbroken town was refused:", err)
+	}
+	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.Contains(reading, fmt.Sprintf("Coordination: %d of 10.\n", b.Entities["town/player"].Coordination)) {
 		t.Fatal(reading)
 	}
 	for name, breakIt := range map[string]func(*Town){
@@ -118,7 +108,7 @@ func TestBrokenCoordinationIsRejected(t *testing.T) {
 		},
 		"negative tick": func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.CoordinationTick = -1 }) },
 	} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
 		breakIt(b)
 		if err := b.Validate(); err == nil {
 			t.Fatal(name, "was accepted")

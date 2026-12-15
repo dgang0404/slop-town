@@ -12,20 +12,7 @@ import (
 // porter's from rounds spent with people, the others' from the seed.
 func TestCharmStarts(t *testing.T) {
 	t.Parallel()
-	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
-		b := tableTown(t, level).town
-		if got := b.Entities["town/player"].Charm; got != want {
-			t.Fatal(level, got)
-		}
-		for id, r := range map[string][2]int{"town/porter": {4, 8}, "town/baker": {2, 8}, "town/guest": {2, 8}, "town/clerk": {2, 8}} {
-			if got := b.Entities[id].Charm; got < r[0] || got > r[1] {
-				t.Fatal(level, id, got)
-			}
-		}
-	}
-	if b := secondTableTown(t, false).town; b.Entities["town/player"].Charm != 0 {
-		t.Fatal("a practice town has charm")
-	}
+	checkStatStarts(t, "charm", func(e SpatialEntity) int { return e.Charm }, [2]int{4, 8})
 }
 
 // From charm 6 an apology to someone visibly irritated eases it a step.
@@ -119,8 +106,11 @@ func TestFriendlyWordsTrainCharm(t *testing.T) {
 // The keepsake shows charm after intellect, and a broken charm is rejected.
 func TestBrokenCharmIsRejected(t *testing.T) {
 	t.Parallel()
-	b := feelingsTown(t, 42).town
-	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.HasPrefix(reading, "Strength: 4 of 10.\nIntellect: 4 of 10.\nCharm: 4 of 10.\n") {
+	b := fullFeelingsTown(t, 42).town
+	if err := b.Validate(); err != nil {
+		t.Fatal("the unbroken town was refused:", err)
+	}
+	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.Contains(reading, fmt.Sprintf("Charm: %d of 10.\n", b.Entities["town/player"].Charm)) {
 		t.Fatal(reading)
 	}
 	for name, breakIt := range map[string]func(*Town){
@@ -131,10 +121,46 @@ func TestBrokenCharmIsRejected(t *testing.T) {
 		},
 		"negative tick": func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.CharmTick = -1 }) },
 	} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
 		breakIt(b)
 		if err := b.Validate(); err == nil {
 			t.Fatal(name, "was accepted")
 		}
+	}
+}
+
+// checkStatStarts checks a stat's starting values in full towns on every
+// level. The player's comes from the seed, so it's the same on every level.
+// Everyone else's is drawn: within want for someone whose job gives
+// experience in it, 2 to 8 otherwise (a career's lean never passes 8).
+func checkStatStarts(t *testing.T, stat string, get func(SpatialEntity) int, want [2]int) {
+	t.Helper()
+	player, seen := -1, map[int]bool{}
+	for _, level := range []string{Easy, Medium, Hard, SuperHard, SuperDuperDuperDuperHard} {
+		b := fullTableTown(t, level).town
+		for id, e := range b.Entities {
+			if e.Kind != Actor {
+				continue
+			}
+			got := get(e)
+			if id == b.playerID() {
+				if player != -1 && got != player {
+					t.Fatal(stat, "the player's changed with the level", level, got, player)
+				}
+				player = got
+				continue
+			}
+			r := [2]int{2, 8}
+			if b.experiencedAt(id, stat) {
+				r = want
+			}
+			if got < r[0] || got > r[1] {
+				t.Fatal(stat, level, id, got, r)
+			}
+			seen[got] = true
+		}
+	}
+	if player < 1 || len(seen) < 2 {
+		t.Fatal(stat, "nothing drawn:", player, seen)
 	}
 }

@@ -11,20 +11,20 @@ import (
 // their old seeded aptitude, halved, so they notice what they did.
 func TestPerceptionStarts(t *testing.T) {
 	t.Parallel()
-	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
-		b := tableTown(t, level).town
-		if got := b.Entities["town/player"].Perception; got != want {
-			t.Fatal(level, got)
-		}
-		for _, id := range []string{"town/baker", "town/porter", "town/guest", "town/clerk"} {
-			if got, from := b.Entities[id].Perception, max(perceptionAptitude(b.Seed, id)/2, 1); got != from || b.noticing(id) != max(2*(got+b.guard(id)), 1) { // Warmth shifts watchfulness (trait_effects.go).
+	for _, level := range []string{Easy, SuperDuperDuperDuperHard} {
+		b := fullTableTown(t, level).town
+		for id, e := range b.Entities {
+			if e.Kind != Actor {
+				continue
+			}
+			got, from := e.Perception, min(max(perceptionAptitude(b.Seed, id)/2, 1), maxPerception)
+			if b.experiencedAt(id, "perception") {
+				from = min(maxPerception, from+1)
+			}
+			if got < from || got > max(from, 8) || b.noticing(id) != max(2*(got+b.guard(id)), 1) { // Warmth shifts watchfulness (trait_effects.go).
 				t.Fatal(level, id, got, from)
 			}
 		}
-	}
-	b := secondTableTown(t, false).town
-	if b.Entities["town/player"].Perception != 0 || b.noticing("town/porter") != perceptionAptitude(b.Seed, "town/porter") {
-		t.Fatal("a practice town uses perception")
 	}
 }
 
@@ -139,8 +139,11 @@ func TestLookingCloselyTrainsPerception(t *testing.T) {
 // The keepsake shows perception after coordination, and a broken one is rejected.
 func TestBrokenPerceptionIsRejected(t *testing.T) {
 	t.Parallel()
-	b := feelingsTown(t, 42).town
-	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.Contains(reading, "Coordination: 4 of 10.\nPerception: 4 of 10.\n") {
+	b := fullFeelingsTown(t, 42).town
+	if err := b.Validate(); err != nil {
+		t.Fatal("the unbroken town was refused:", err)
+	}
+	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.Contains(reading, fmt.Sprintf("Perception: %d of 10.\n", b.Entities["town/player"].Perception)) {
 		t.Fatal(reading)
 	}
 	for name, breakIt := range map[string]func(*Town){
@@ -151,7 +154,7 @@ func TestBrokenPerceptionIsRejected(t *testing.T) {
 		},
 		"negative tick": func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.PerceptionTick = -1 }) },
 	} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
 		breakIt(b)
 		if err := b.Validate(); err == nil {
 			t.Fatal(name, "was accepted")

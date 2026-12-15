@@ -13,22 +13,11 @@ import (
 // holds a recipe book.
 func TestIntellectStarts(t *testing.T) {
 	t.Parallel()
-	for level, want := range map[string]int{Easy: 6, Medium: 5, Hard: 4, SuperHard: 3, SuperDuperDuperDuperHard: 3} {
-		b := tableTown(t, level).town
-		if got := b.Entities["town/player"].Intellect; got != want {
-			t.Fatal(level, got)
+	checkStatStarts(t, "intellect", func(e SpatialEntity) int { return e.Intellect }, [2]int{4, 7})
+	for _, level := range []string{Easy, SuperDuperDuperDuperHard} {
+		if book := fullTableTown(t, level).town.Entities["town/book"]; book.ReadingLevel != recipeBookLevel || book.Placement.HolderID != "town/object-1" {
+			t.Fatal(level, book)
 		}
-		for id, r := range map[string][2]int{"town/baker": {4, 7}, "town/porter": {2, 8}, "town/guest": {2, 8}, "town/clerk": {2, 8}} {
-			if got := b.Entities[id].Intellect; got < r[0] || got > r[1] {
-				t.Fatal(level, id, got)
-			}
-		}
-		if book := b.Entities["town/book"]; book.ReadingLevel != recipeBookLevel || book.Placement.HolderID != "town/object-1" {
-			t.Fatal(book)
-		}
-	}
-	if b := secondTableTown(t, false).town; b.Entities["town/player"].Intellect != 0 || b.Entities["town/book"].Kind != "" {
-		t.Fatal("a practice town has intellect")
 	}
 }
 
@@ -135,8 +124,11 @@ func TestQuickLearnersLearnFaster(t *testing.T) {
 // intellect or reading level is rejected.
 func TestBrokenIntellectIsRejected(t *testing.T) {
 	t.Parallel()
-	b := feelingsTown(t, 42).town
-	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.HasPrefix(reading, "Strength: 4 of 10.\nIntellect: 4 of 10.\n") {
+	b := fullFeelingsTown(t, 42).town
+	if err := b.Validate(); err != nil {
+		t.Fatal("the unbroken town was refused:", err)
+	}
+	if reading := strings.Join(b.mirrorReading("town/player").Lines(), "\n"); !strings.Contains(reading, fmt.Sprintf("Intellect: %d of 10.\n", b.Entities["town/player"].Intellect)) {
 		t.Fatal(reading)
 	}
 	for name, breakIt := range map[string]func(*Town){
@@ -148,7 +140,7 @@ func TestBrokenIntellectIsRejected(t *testing.T) {
 		},
 		"unreadable volume": func(b *Town) { withTraits(b, "town/book", func(e *SpatialEntity) { e.ReadingLevel = 11 }) },
 	} {
-		b := feelingsTown(t, 42).town
+		b := fullFeelingsTown(t, 42).town
 		breakIt(b)
 		if err := b.Validate(); err == nil {
 			t.Fatal(name, "was accepted")

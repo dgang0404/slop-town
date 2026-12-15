@@ -254,6 +254,13 @@ The 121 tests that build a practice town through a shared helper were switched t
 - **Dropped (old versions):** `TestNoFadingBeforeItsVersion`, `TestTraitEffectsWaitForTheirVersion`, `TestNoCorrectionsBeforeTheirVersion` and `TestJobsDontChangeTheRound` (it compared two old versions and the 24-turn day), and the "spotted before perception existed" check. They set an old content version on purpose, and the version checks go with the practice games.
 - 82 failed; they follow in batches.
 - **Batch 2: the practice town as "an older town".** 14 tests failed only in a last check that used the practice town to stand for an older or plain town: a goal, memory, need or value in an older town is refused; an older town doesn't react, rename doors, recap the day, narrate, preview or draw the player's stats; and the townsfolk test compared a town's workers with the practice bakery's. Those checks go with the practice games, so they were cut and the rest of each test runs as before. Five tests were only about older towns and went whole: `TestKinshipOnlyInNewTowns`, `TestOlderTownsShareOneSpiritLine`, `TestOldTownsDontSlip`, `TestWaysOnlyInNewTowns` and `TestNoBookWithoutTheNarrator`. The narrator test, left checking only the day's lines from packs, is now `TestDayLinesFromPacksAreChecked`. The test helper `withoutSizedTownExtras` lost its last use and went.
+- **Batch 3: starting stats and personality (10 tests).** The tests expected the player's stats and outgoing level to come from the difficulty, and the player's other traits to sit in the middle. In a full town all of them come from the seed, with the role's nudges. So:
+  - the charm, coordination, intellect and perception start tests now check that the player's value is the same on every level, and that everyone else's falls in their job's range: an experienced worker's own range, 2 to 8 otherwise (`checkStatStarts`);
+  - the broken-stat tests first check that the unbroken town is accepted, and that the mirror shows the player's own value;
+  - `TestThePlayerStartsMidScale` became `TestThePlayerStartsWhereTheSeedPutThem`;
+  - the workers' outgoing levels are drawn by person (`confidence/person-1`), not by role.
+  
+  The "a practice town has no charm (coordination, intellect, perception, personalities)" checks went.
 
 ## Stopping it happening again
 
