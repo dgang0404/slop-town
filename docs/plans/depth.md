@@ -1370,6 +1370,23 @@ Reading the seed-42 watching printout: while the player waited on the street, �
 
 **The owner's answer (15 December 2026):** the same rule as big towns, in every size of town. Someone passing by stops a wait only if they're family or someone the player likes. Anyone who speaks to the player or comes up to them still stops it.
 
+### Waits on the street, 15 December 2026
+
+The same rule now holds from a village to a large town. You can notice someone passing and keep waiting. A relative or someone you like can still catch your eye and stop the wait. Officers on patrol follow the same rule. A visit, a word meant for you or someone coming into your home still stops it.
+
+The tests cover strangers, people known by sight, family and friends, as well as a visit and a call from an officer. I replayed all 18 scripts. The 15 printouts below were recorded again.
+
+- Seed 3, the master. A shorter wait catches Julia before she goes inside.
+- Seed 15, calling and joining the law. The visitor’s words and the opening of the station still matter.
+- Seed 28, overhearing, talking and the funeral. The player still hears the news, names Leila in the bookshop and sees Pablo laid to rest in the funeral story.
+- Seed 42, a fight, taken away, turning back time and the constable. Short waits put Lina within reach. In the culprit taken, Caspian is still named at the greengrocer’s.
+- Seed 42, football and magic. The game ends level. Short waits catch Rowan and Yuki.
+- Seed 42, the base game and large first day. These two scripts still sent the player to shops missing from this town. The player now visits the fishmonger’s and, on the first day route, the station. I read the whole base game. Oskar walks up to Lina, greets Imani beside the bakery, gives the clerk the mint and eats breakfast the next day.
+
+The ordinary day, euchre and shout for help matched as they were. A second replay matched all 18. Both smoke runs kept `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The first full run found the same long wait in the saved rewind test. I changed it to 23 minutes, as in the printout. The test passed on its own, then `go test -p 1 -timeout=90m ./...` passed.
+
+**Earlier checks at version 234**
+
 The full offline Go suite passed (simulation 2007 s). The Phase 0 check passed (simulation 1726 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 234; each changed only by those words.
 
 Also found reading seed-28 overhearing, for the owner: a body stays where it fell for days (Pablo Kim is still in the street on day 3). Nothing takes it away yet. A laying-out or funeral would be new behaviour, and it touches the windows-of-time idea (“a trail that goes cold after the funeral”), so it's left for the owner.

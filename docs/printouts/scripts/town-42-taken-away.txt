@@ -1,5 +1,5 @@
 wait until morning
-wait 40
+wait 23
 attack lina rossi
 attack lina rossi
 go home
@@ -7,7 +7,6 @@ wait 30
 go out
 refuse
 shout for help
-wait until afternoon
 wait until afternoon
 wait until afternoon
 wait until afternoon

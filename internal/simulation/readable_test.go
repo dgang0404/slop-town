@@ -31,7 +31,7 @@ func TestDoorsCarryTheFamilyName(t *testing.T) {
 	}
 }
 
-// A wait stops for someone who comes close, new in view or walking up, not
+// A wait stops for a friend who comes close, new in view or walking up, not
 // for someone appearing far down the street.
 func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
 	t.Parallel()
@@ -40,12 +40,14 @@ func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
 	someone := b.TownsfolkID(1)
 	moveTo(b, player, Placement{Cell: b.streetEnd()})
 	sharp := b.Entities[player]
+	sharp.KnownBefore = []string{someone}
+	sharp.Affection = map[string]int{someone: likedLevel}
 	sharp.Perception = maxPerception // Sharp enough to notice everyone passing (passing_by.go).
 	b.Entities[player] = sharp
 	at := b.Entities[player].Placement.Cell
 	far, near := at, at
 	far.Y -= 6
-	near.Y -= 2
+	near.Y--
 	stops := func(before, after Placement) bool {
 		was := *b
 		was.Entities = map[string]SpatialEntity{}

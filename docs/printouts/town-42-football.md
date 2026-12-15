@@ -109,29 +109,28 @@ Kenji Moreau keeps the ball.
 > wait 10
 
 You wait.
-You stop waiting. Lina Rossi passes close by.
-  • Familiar face: Lina Rossi.
-
-> wait 10
-
-You wait.
+You notice Lina Rossi to the south, a familiar face.
 Oskar Novak tackles Kenji Moreau.
+  • To the north: Lina Rossi.
+
+> wait 10
+
+You wait.
 Lina Rossi goes out of sight.
-
-> wait 10
-
-You wait.
 Oskar Novak shoots. The shot goes wide.
-You notice Imani Kowalski to the south, a familiar face (the bookseller at the bookshop).
-You stop waiting. Imani Kowalski passes close by.
 
 > wait 10
 
 You wait.
+You notice Imani Kowalski to the south, a familiar face (the bookseller at the bookshop).
 Imani Kowalski goes out of sight.
 Kenji Moreau shoots. The shot goes wide. The game ends level. Kenji Moreau moves slowly through a set of practised forms, striking at the air, turning, and striking again.
+
+> wait 10
+
+You wait.
 Lina Rossi comes back into view, to the north.
-Lina Rossi draws closer.
+Lina Rossi goes out of sight.
 
 > quit
 ```

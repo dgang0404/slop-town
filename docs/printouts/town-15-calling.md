@@ -221,11 +221,7 @@ Cancelled.
 > wait until evening
 
 You wait.
-You stop waiting. Ingrid Castillo passes close by.
-
-> wait until evening
-
-You wait.
+Ingrid Castillo comes back into view, here.
 You stop waiting. You hear Ingrid Castillo tell Ivan Walsh, “I'm so sorry about Arjun.” Ivan Walsh answers, “There's a lot to see to. But it's kind of you.”
 
 > wait until evening

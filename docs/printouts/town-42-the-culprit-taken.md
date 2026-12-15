@@ -8,7 +8,7 @@ The mystery's outcomes with the law ([law and combat, step 5](../plans/law-and-c
 - **The first evening.** The player waits on the street. At 20:45 they see Lina Rossi, the village's sexton, fall at the far end of the street, with Caspian Osei beside her: "Lina Rossi is now lying still. Caspian Osei moves farther away."
 - **The next morning,** word spreads that Lina has been found. The player goes into the greengrocer's, where Caspian works, and names them: on the street, with the marble bookend. It all fits, and the pack's line tells why.
 - **The law comes.** A few minutes later Julia Achterberg, the village's police constable, walks in and takes Caspian away to the police station. The player sees it happen, so they're not told the news as well: anyone who didn't see it hears "Word goes round: Caspian Osei has been taken away to the police station for Lina Rossi's death."
-- **At the station,** Caspian is in the cell, to be held for good. Julia greets the player with "Oh. It's you. Good."
+- **At the station,** Caspian is in the cell, to be held for good. Julia greets the player with "Hello again."
 - **The journal** tells it in the player's own voice: "I told Caspian Osei, “It was you, …”" and "I saw Julia Achterberg take Caspian Osei away." Before this version it kept the accusation in the second person, as the terminal had said it.
 
 **Not shown.** The other two endings, which come three days after the body is found if nobody names the culprit: owning up, or getting away. Tests check both.
@@ -101,11 +101,6 @@ Imani Kowalski goes out of sight.
 Kenji Moreau comes back into view, to the south.
 Kenji Moreau goes out of sight.
 You notice Luis Moreau to the south, a familiar face.
-You stop waiting. Luis Moreau passes close by. The sun is high, and the shadows on Honeysuckle Row have gone small and close, like cats.
-
-> wait until evening
-
-You wait.
 Luis Moreau goes out of sight.
 Caspian Osei comes back into view, to the south.
 Caspian Osei goes out of sight.

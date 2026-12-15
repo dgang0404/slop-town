@@ -94,14 +94,14 @@ Caspian Achterberg comes back into view, to the south. Caspian Achterberg has a 
 It is morning now. Sun along Honeysuckle Row, low enough to come in under the shop awnings. The painted door is now open.
   • Beside you: the baker and the porter.
 
-> wait 40
+> wait 23
 
 You wait.
 The baker is smiling.
   • Imani Kowalski goes out of sight.
 You notice Lina Rossi to the south, a familiar face.
-You stop waiting. Lina Rossi passes close by.
   • Inside the bakery: the baker and the porter.
+  • Lina Rossi draws closer.
   • Caspian Achterberg moves farther away.
 
 > attack lina rossi
@@ -209,40 +209,23 @@ You ask what sounds he's heard lately. The baker replies, “I heard a scuffle.�
 > walk to lina rossi
 You can't see that from here.
 
-> wait until evening
+> wait 103
 
 You wait.
 Nadia Adeyemi goes out of sight.
 Nadia Adeyemi comes back into view, in the bakery doorway.
-You stop waiting. Nadia Adeyemi passes close by.
-  • You notice Luis Kowalski to the south, a familiar face (married to Imani Kowalski, a nonbinary person).
-  • Caspian Achterberg draws closer.
-  • To the north: Nadia Adeyemi.
-
-> wait until evening
-
-You wait.
+You notice Luis Kowalski to the south, a familiar face (married to Imani Kowalski, a nonbinary person).
 Nadia Adeyemi goes out of sight.
-You stop waiting. Luis Kowalski passes close by. Honeysuckle Row smells of warm stone and somebody's lunch.
-  • You notice Marcus Haddad to the south, a familiar face (married to Oskar Haddad, a nonbinary person).
-  • Caspian Achterberg moves farther away.
-
-> wait until evening
-
-You stop waiting. Marcus Haddad passes close by.
-  • Beside you: Luis Kowalski.
-
-> wait until evening
-
-You wait.
+You notice Marcus Haddad to the south, a familiar face (married to Oskar Haddad, a nonbinary person).
 Luis Kowalski goes out of sight.
 Marcus Haddad goes out of sight.
 Marcus Haddad comes back into view, in the bakery doorway.
 Marcus Haddad goes out of sight.
   • In the bakery doorway: the baker and the porter.
 Imani Kowalski comes back into view, to the south.
-You stop waiting. Imani Kowalski passes close by. Cloud as flat and white as a sheet of paper. Everything on Honeysuckle Row looks drawn in pencil. Someone's blossom has come down like confetti after a wedding nobody saw.
+Cloud as flat and white as a sheet of paper. Everything on Honeysuckle Row looks drawn in pencil. Someone's blossom has come down like confetti after a wedding nobody saw.
   • To the north: the baker and the porter.
+  • Imani Kowalski draws closer.
   • Caspian Achterberg draws closer.
 
 > go into the bakery

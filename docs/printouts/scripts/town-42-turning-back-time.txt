@@ -1,11 +1,10 @@
 wait until morning
-wait 40
+wait 23
 attack lina rossi
 attack lina rossi
 wait 30
 wait 30
 wait 30
-examine the brass hourglass
 turn back time
 read the folded note
 greet lina rossi

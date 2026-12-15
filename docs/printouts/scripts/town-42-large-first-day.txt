@@ -1,12 +1,14 @@
 look
-go into the café
-look
 wait until morning
+go into the police station
+look
 wait 60
 time
-go into the tailor's
-talk to Esther Chowdhury
+go into the fishmonger's
+look
+talk to Zara Bianchi
 2
+cancel
 go home
 wait until late evening
 sleep

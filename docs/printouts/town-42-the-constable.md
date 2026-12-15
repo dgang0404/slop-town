@@ -8,7 +8,7 @@ The first printout of the town's law ([law and combat, step 1](../plans/law-and-
 - **7:00.** The player rings the police station from the street phone. The station opens at 8:00, so it rings and rings. Both constables are seen heading to work.
 - **8:00.** The player rings again, and Julia answers: "Police station, Julia Achterberg speaking. What's the trouble?" There's nothing to report yet; fights and calling the law in for them come in the next steps.
 - **At the station.** The player walks in and asks Julia what she's seen. She saw Caspian close the cupboard.
-- **The street.** Caspian walks the street from door to door. As an officer on the beat, they don't stop the player's waits by passing, unless they matter to the player. Other neighbours still do in a town this size.
+- **The street.** Caspian walks the street from door to door. As an officer on the beat, they don't stop the player's waits by passing, unless they matter to the player. The same goes for the other neighbours. After a short wait the player catches Lina Rossi for a chat.
 - **Home.** The player goes home and waits until evening.
 
 **Still to fix.** The day's story says only "The afternoon passed quietly at home", leaving out the morning out. It's the same look-back problem found in the large town's printout.
@@ -170,11 +170,10 @@ You go out onto the street.
   • To the south: Caspian Achterberg.
   • Caspian Achterberg has a small smile at the corners of their mouth.
 
-> wait until noon
+> wait 9
 
 You wait.
-You stop waiting. Lina Rossi passes close by.
-  • Familiar face: Lina Rossi.
+You notice Lina Rossi to the north, a familiar face.
 
 > time
 Day 1 of spring, year 1, 8:19 (morning).
@@ -207,37 +206,35 @@ You ask, “What have you seen around here?” Lina Rossi shrugs. “Nothing com
 You wait.
 Lina Rossi goes out of sight.
 You notice Priya Popescu to the north, a familiar face (the bookseller at the bookshop).
-You stop waiting. Priya Popescu passes close by.
-  • Lina Rossi comes back into view, to the north.
+Lina Rossi comes back into view, to the north.
+Priya Popescu goes out of sight.
+Lina Rossi goes out of sight.
+  • To the north: the baker and the porter.
+  • The baker is smiling.
+You stop waiting. You catch a few words nearby, but not who said them.
   • To the north: Caspian Achterberg.
 
 > wait until noon
 
 You wait.
-Priya Popescu goes out of sight.
-You stop waiting. Lina Rossi passes close by.
-
-> wait until noon
-
-You wait.
-Lina Rossi goes out of sight.
-  • To the north: the baker and the porter.
-  • The baker is smiling.
-You stop waiting. You catch a few words nearby, but not who said them.
-
-> wait until noon
-
-You wait.
-You stop waiting. Xiomara Bianchi passes close by.
+You notice Xiomara Bianchi to the south, a familiar face.
+Xiomara Bianchi goes out of sight.
+You notice Clara Morales to the north, a familiar face.
+Clara Morales goes out of sight.
+Xiomara Bianchi comes back into view, to the north.
+Xiomara Bianchi goes out of sight.
+Clara Morales comes back into view, to the north.
+Clara Morales goes out of sight.
+It is around noon now. The sun is high, and the shadows on Honeysuckle Row have gone small and close, like cats.
   • To the south: Caspian Achterberg.
-  • Familiar face: Xiomara Bianchi.
 
 > time
-Day 1 of spring, year 1, 9:45 (morning).
+Day 1 of spring, year 1, 11:00 (around noon).
 
 > go home
 
 You head home.
+  • To the north: the baker and the porter.
   • To the northwest: the clerk (at the table) and the guest (at the table).
 You head home to your house. You are in your living room.
   • To the south: the picture and the closed pantry.

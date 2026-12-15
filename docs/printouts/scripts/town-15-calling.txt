@@ -13,6 +13,5 @@ talk to ivan walsh
 cancel
 wait until evening
 wait until evening
-wait until evening
 story
 quit

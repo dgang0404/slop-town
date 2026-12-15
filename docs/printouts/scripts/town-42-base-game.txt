@@ -25,20 +25,27 @@ wait until noon
 look
 walk to the mint planter
 examine the mint planter
-go into the café
+go into the fishmonger's
 look
-hi Mira Murphy
-talk to Mira Murphy
-4
-2
+hi Aisha Mensah
+talk to Aisha Mensah
+3
 cancel
 go out to the street
-wait until afternoon
+travel to the bakery
+wait 82
+time
+look
+walk to Lina Rossi
+hi Lina Rossi
 time
 travel to the bakery
-walk to the mint planter
+time
 examine the mint planter
-wait an hour
+wait 29
+hi Imani Kowalski
+time
+wait 28
 examine the mint planter
 harvest the mint planter
 walk to the clerk

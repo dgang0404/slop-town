@@ -35,9 +35,8 @@ func (b *Town) planWait(view Observation, p Proposal) (spatialEffect, *actionFai
 // being spoken to or introduced to, a letter, a phone call, someone coming
 // into view, or voices whose words they can make out.
 //
-// In a sized town, it also says who came, as “ Ruth Ali comes up to
-// you.”, and someone the waiter already knows stops it only by coming right
-// up to them (foundation.go).
+// In any size of town a passer-by must be noticed and matter to the waiter.
+// A visit or a greeting stops the wait in its own right (seek.go).
 func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []Event, scene Scene, tick int64) (bool, string) {
 	if b.addressed(actorID, events) {
 		return true, ""
@@ -83,8 +82,8 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 					if b.hasGrief() && b.homeAt(b.Entities[actorID].Placement.Cell) != nil && !earlier.hasTarget(t.Ref) {
 						return true, " " + capitalized(name) + " comes in." // Into the home, not necessarily to you (grief.go).
 					}
-					if b.sized() && (b.bigTown() || b.onBeat(t.Ref)) && b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
-						continue // A busy street: only someone who matters to you stops a wait (long_wait.go).
+					if b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
+						continue // This includes officers walking their beat.
 					}
 					if b.sized() && b.isTownsfolk(t.Ref) && !b.catchesPasser(actorID, t.Ref, tick) {
 						continue // Going by unnoticed (passing_by.go).
@@ -163,7 +162,7 @@ func (b *Town) addressed(actorID string, events []Event) bool {
 
 // A busy street (version 261). In a big town someone passes every few
 // minutes, and each used to end a wait: fifteen waits to get through a
-// morning. There, a townsperson passing by stops a wait only if they matter
+// morning. Now, in every town, a passer-by stops a wait only if they matter
 // to the one waiting: family, or someone they like. Anyone who speaks to
 // them, comes up to them or falls still stops it, as everywhere. From the
 // same version a look on a town of several streets says which one you're

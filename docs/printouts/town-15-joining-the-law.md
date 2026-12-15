@@ -5,7 +5,7 @@
 Joining the law ([law and combat, step 6, second part](../plans/law-and-combat.md)), at version 269. It's seed 15's town of 21 on Willowbank Street, on easy and in the tidy layout. The player, Elena Cohen, has strength 6 and coordination 6, just fit enough for the law. It was played live, a command at a time.
 
 **What happened.**
-- **Too early.** At 7:00 the player tries to go into the police station: "The police station is closed." It keeps the hours 8 till 6. The player waits on the street, sees Ingrid Castillo at the morning forms on the way, and reaches the station at about twenty to ten.
+- **Too early.** At 7:00 the player tries to go into the police station: "The police station is closed." It keeps the hours 8 till 6. The player waits on the street, sees Ingrid Castillo at the morning forms on the way, and reaches the station at about a quarter to nine.
 - **Not yet of the law.** Beside Clara Murphy, the officer at the desk, the player tries "arrest clara murphy": "You're not a police constable. Leave that to them."
 - **Joining.** "join the police": "Clara Murphy looks you over, and nods. “Right. You'll keep our hours, eight till six. When there's trouble, you'll hear of it.” You're a police constable now."
 - **Drill.** "train with clara murphy", now a drill rather than a lesson: "Clara Murphy takes you through the drill: how to hold someone who struggles, how to keep your feet, and how to take a blow and give one back." It takes half an hour: when the player next checks, it is 9:16.
@@ -81,84 +81,49 @@ Type travel to NAME to fast travel to a place's entrance from anywhere.
 > go into the police station
 The police station is closed.
 
-> wait until 8:00
-Wait until early morning, morning, noon, afternoon, evening, late evening or night.
-
-> wait an hour
+> wait until morning
 
 You wait.
   • Inside the bakeshop: a bakeshop phone and a prep bench.
   • You notice the cook inside the bakeshop, a familiar face.
 You notice Amara Popescu to the south, a familiar face (married to Wren Popescu, a man).
 You notice Arjun Chowdhury to the south, a familiar face (Pablo Chowdhury's child).
-You stop waiting. Arjun Chowdhury passes close by. The pavements of Willowbank Street are still wet, and hold the sky in long grey strips. The painted door is now open.
-  • Beside you: the cook and the steward.
-  • You notice Clara Murphy to the south, a familiar face (the police constable at the police station).
-  • Inside the bakeshop: Amara Popescu.
-
-> time
-Day 1 of spring, year 1, 7:39 (early morning).
-
-> go into the police station
-The police station is closed.
-
-> wait 30
-
-You wait.
+You notice Clara Murphy to the south, a familiar face (the police constable at the police station).
 You notice Ivan Garcia to the south, a familiar face (the police constable at the police station). Ivan Garcia has a small smile at the corners of their mouth.
 Ivan Garcia goes out of sight.
   • Clara Murphy goes out of sight.
 Ivan Garcia comes back into view, to the south. Ivan Garcia has a small smile at the corners of their mouth.
 You notice Ingrid Castillo to the south, a familiar face (the tea maker at the tea room).
 Ingrid Castillo moves slowly through a set of practised forms, striking at the air, turning, and striking again.
-You stop waiting. Amara Popescu passes close by.
+Amara Popescu goes out of sight.
+It is morning now. The pavements of Willowbank Street are still wet, and hold the sky in long grey strips. The painted door is now open.
+  • Beside you: the cook and the steward.
+  • Ivan Garcia moves farther away.
   • Inside the bakeshop: Arjun Chowdhury.
-  • In the bakeshop doorway: Amara Popescu.
 
 > time
-Day 1 of spring, year 1, 7:52 (early morning).
+Day 1 of spring, year 1, 8:00 (morning).
 
-> wait 30
+> wait 40
 
 You wait.
-Amara Popescu goes out of sight.
 The cook is smiling.
-You stop waiting. Arjun Chowdhury passes close by.
-  • Inside the bakeshop: the cook and the steward.
-  • Ivan Garcia moves farther away.
-  • In the bakeshop doorway: Arjun Chowdhury.
-
-> wait 30
-
-You wait.
 Arjun Chowdhury goes out of sight.
 Ingrid Castillo goes out of sight.
-Ivan Garcia moves farther away.
-
-> wait 30
-
-You wait.
-You notice Ottilie Garcia to the south, a familiar face (the florist at the florist's). Ottilie Garcia's eyes have brightened.
-You notice Ravi Chowdhury to the south, a familiar face (married to Pablo Chowdhury, a trans woman). Ravi Chowdhury is smiling.
-  • Ottilie Garcia goes out of sight.
-You hear a knock.
-  • Ravi Chowdhury goes out of sight.
-You notice Mei Farah to the south, a familiar face.
-Ravi Chowdhury comes back into view, to the south. Ravi Chowdhury is smiling.
-Ravi Chowdhury goes out of sight.
-  • Beside you: the cook and the steward.
-  • Mei Farah moves farther away.
+  • Inside the bakeshop: the cook and the steward.
+  • Ivan Garcia moves farther away.
 
 > time
-Day 1 of spring, year 1, 9:10 (morning).
+Day 1 of spring, year 1, 8:40 (morning).
 
 > go into the police station
 
 You walk toward the police station.
   • Inside the bakeshop: a closed chest.
+You notice Ottilie Garcia to the south, a familiar face (the florist at the florist's).
+Ottilie Garcia's eyes have brightened.
   • To the southeast: the closed Farah door.
-You notice Kai Garcia to the south, a familiar face (Ottilie Garcia's child).
-Kai Garcia's eyes have brightened.
+  • Ivan Garcia draws closer.
   • To the southeast: the closed door of the police station.
   • To the southwest: the closed Garcia door.
   • To the southwest: the closed door of the tea room.
@@ -183,7 +148,7 @@ Clara Murphy takes you through the drill: how to hold someone who struggles, how
 You wait.
 
 > time
-Day 1 of spring, year 1, 9:46 (morning).
+Day 1 of spring, year 1, 9:16 (morning).
 
 > train with clara murphy
 “One drill a shift,” says Clara Murphy. “Tomorrow.”
@@ -213,15 +178,7 @@ I waited a while.
 I saw Ingrid Castillo to the south.
 I saw Ingrid Castillo practising forms in the street.
 I waited a while.
-I saw Ottilie Garcia to the south.
-I waited a while.
-I saw Ravi Chowdhury to the south.
-I waited a while.
-I heard a knock.
-I waited a while.
-I saw Mei Farah to the south.
-I waited a while.
-I walked toward the police station. I saw a closed chest inside the bakeshop. I saw the closed Farah door to the southeast. I saw Kai Garcia to the south.
+I walked toward the police station. I saw a closed chest inside the bakeshop. I saw Ottilie Garcia to the south. I saw the closed Farah door to the southeast.
 I walked toward the police station. I saw the closed door of the police station to the southeast. I saw the closed Garcia door to the southwest.
 I walked toward the police station. I saw the closed door of the tea room to the southwest. I saw the closed Popescu door at number 6 to the southeast.
 

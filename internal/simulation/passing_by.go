@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// In a sized town, a townsperson the waiter knows, stopping a wait by
-// passing beside them, is told as what happened: “Lina Rossi passes close
-// by.”, not “Lina Rossi comes up to you.” Townsfolk walk only to a shop, to
-// work and home (outings.go), never to someone, so in the seed-42 watching
-// printout seven people “came up” to the player and none said a word. The
-// wait still stops, so a player waiting on the street can catch them; whether
-// passing by should stop a wait at all is the owner's to decide (depth.md).
+// Someone passing by is distinct from someone who came to see the waiter.
 var passingByPhraseIDs = []string{"wait-passes-by"}
 
 // Passers-by caught by perception (docs/plans/food-and-sleep.md, step 11;
 // the owner's decisions of 9 December 2026). A townsperson passing close
-// stops a wait only if the one waiting notices them: a roll on how sharp
-// their senses are (noticing, out of 20), drawn from the seed for each time
+// can be noticed without stopping a wait. A roll on how sharp
+// the senses are (noticing, out of 20) is drawn from the seed each time
 // someone comes close. Someone they know is easier to catch, by four, and
 // family or someone they like easier still, by eight. Anyone who speaks to
 // them, comes into their home, falls or fights still stops it every time.
