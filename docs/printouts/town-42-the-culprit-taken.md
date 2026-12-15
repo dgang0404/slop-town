@@ -8,7 +8,7 @@ The mystery's outcomes with the law ([law and combat, step 5](../plans/law-and-c
 - **The first evening.** The player waits on the street. At 20:45 they see Lina Rossi, the village's sexton, fall at the far end of the street, with Caspian Osei beside her: "Lina Rossi is now lying still. Caspian Osei moves farther away."
 - **The next morning,** word spreads that Lina has been found. The player goes into the greengrocer's, where Caspian works, and names them: on the street, with the marble bookend. It all fits, and the pack's line tells why.
 - **The law comes.** A few minutes later Julia Achterberg, the village's police constable, walks in and takes Caspian away to the police station. The player sees it happen, so they're not told the news as well: anyone who didn't see it hears "Word goes round: Caspian Osei has been taken away to the police station for Lina Rossi's death."
-- **At the station,** Caspian is in the cell, to be held for good. Julia greets the player with "Hello again."
+- **At the station,** Caspian is in the cell, to be held for good. The player says “I'm glad to see you.” Julia answers “Hello. I'm getting on with things.”
 - **The journal** tells it in the player's own voice: "I told Caspian Osei, “It was you, …”" and "I saw Julia Achterberg take Caspian Osei away." Before this version it kept the accusation in the second person, as the terminal had said it.
 
 **Not shown.** The other two endings, which come three days after the body is found if nobody names the culprit: owning up, or getting away. Tests check both.
@@ -243,7 +243,7 @@ Who's who: 1 Julia Achterberg · 2 Caspian Osei
 
 > greet julia achterberg
 
-You say, “Hello.” Julia Achterberg nods. “Hello again.”
+You say, “I'm glad to see you.” Julia Achterberg replies, “Hello. I'm getting on with things.”
 
 > journal
 My journal
@@ -336,7 +336,7 @@ I walked toward the police station. I saw the closed door of number 7 to the sou
 I walked toward the police station. I saw the closed door of the police station to the southwest. I saw the closed Kowalski door to the southeast.
 I walked toward the police station. I saw the closed door of number 12 to the southeast.
 I was in the police station. I went into the police station. I saw a table to the east. I saw a station phone here.
-I said to Julia Achterberg, “Hello.” Julia Achterberg replied, “Hello again.”
+I said to Julia Achterberg, “I'm glad to see you.” Julia Achterberg replied, “Hello. I'm getting on with things.”
 
 > quit
 ```

@@ -60,6 +60,7 @@ func (b *Town) chatWarmth(e Event) {
 	case b.prickly(listener):
 		readiness /= 2
 	}
+	readiness += 10 * them.Loss.level(softened)
 	if b.regulars(listener, speaker) {
 		readiness += regularWarm // A familiar face (regulars.go).
 	}

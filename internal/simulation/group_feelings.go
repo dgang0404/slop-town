@@ -89,9 +89,10 @@ func (b *Town) advanceGroupFeelings(events []Event) {
 		return
 	}
 	for id, actor := range b.Entities {
-		if actor.Embarrassed == 0 && actor.Pleased == 0 && actor.Irritated == 0 && actor.HeardComplaints == 0 {
+		if actor.Embarrassed == 0 && actor.Pleased == 0 && actor.Irritated == 0 && actor.HeardComplaints == 0 && actor.Loss.Strength == 0 {
 			continue
 		}
+		actor.Loss.fade()
 		fade(&actor.Embarrassed, &actor.EmbarrassedFade, b.embarrassedStepOf(id, actor))
 		fade(&actor.Pleased, &actor.PleasedFade, b.pleasedStepFor(id))
 		fade(&actor.Irritated, &actor.IrritatedFade, b.irritatedStepOf(id, actor))

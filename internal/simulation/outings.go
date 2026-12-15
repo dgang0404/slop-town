@@ -395,6 +395,10 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if b.grieving(id) {
 		return outingHome // Too low to go out (livedin.go).
 	}
+	if level := b.Entities[id].Loss.level(closedOff); level > 0 &&
+		int(seededSample(b.Seed, "loss/home/"+id, uint64(townDay(tick)))%100) < 25*level {
+		return outingHome
+	}
 	start := b.ClockMinute(tick)
 	type option struct {
 		place string

@@ -21,9 +21,9 @@ func (b *Town) readiness(id string) int {
 
 // feelingShift sums the person's current feelings, scaled by intensity,
 // between -3 and +3. Weighed down is one step down, each step of
-// embarrassment one more, and each step of being pleased one up.
+// embarrassment or withdrawal one more, and each step of being pleased one up.
 func (b *Town) feelingShift(person SpatialEntity) int {
-	shift := person.Pleased - person.Embarrassed
+	shift := person.Pleased - person.Embarrassed - person.Loss.level(closedOff)
 	if person.Occupied {
 		shift--
 	}

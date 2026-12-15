@@ -41,13 +41,14 @@ const (
 // how outgoing they are.
 func (b *Town) smallTalkChance(id string) int {
 	chance := 50 + int(seededSample(b.Seed, "smalltalk/chance/"+id, 0)%51) // 50 to 100.
-	switch e := b.Entities[id]; {
+	e := b.Entities[id]
+	switch {
 	case e.Outgoing >= outgoingLevel:
 		chance += chance / 2
 	case e.Outgoing > 0 && e.Outgoing <= introvertedLevel:
 		chance /= 2
 	}
-	return chance
+	return chance / (1 + e.Loss.level(closedOff))
 }
 
 // smallTalkFree reports whether this person could stop for a word now.

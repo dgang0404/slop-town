@@ -1515,7 +1515,23 @@ The owner asked that townsfolk not all eat and sleep at the same time and in the
 - **Breakfast habits.** Each person is an early riser, a regular eater, a late eater, or skips breakfast, drawn once by seed and nature. The minute varies day to day.
 - **Grief at a meal.** Whether grief weighs on someone at a meal is drawn each day. It's likelier early on and for raw or quiet grievers, and eases without ever ending. A raw griever bristles at company on a day it weighs.
 - **Shared grief.** Two people mourning the same person who eat together warm to each other.
-- **Proposed, not built:** grief softening someone or closing them off, as a counterpart to hardening. **The owner's answer (15 December 2026): yes, all three.** Grief can harden, soften (kinder and warmer after a loss) or close someone off (withdrawn), drawn by seed and each person's nature.
+- **Grief softening someone or closing them off.** **The owner's answer (15 December 2026): yes, all three.** Grief can harden, soften (kinder and warmer after a loss) or close someone off (withdrawn), drawn by seed and each person's nature.
+
+### How a loss can change someone (15 December 2026)
+
+When word of a death comes, the seed and each person’s warmth, nerves and ease with people shape how they change. The first shock and the way a family mourns still have their own rules.
+
+- Someone who hardens feels less of the next shock.
+- Someone who softens is quicker to warm to a visitor or a friendly word. They may offer comfort, ask how someone is or call on the family.
+- Someone who closes off starts fewer chats, turns down more invitations and stays home more often.
+
+The change can show in a greeting. It fades a step at a time at the person’s own pace. Another loss can deepen it. The same rules apply to the player, who still chooses what to say and where to go. Only `profile` shows the strength and time left.
+
+Tests checked the odds across 400 seeds, all three ways of changing, how they fade, saves and bad saves. A replay caught a greeting changing after the player picked it. The menu and the spoken line now agree. I checked the profile against a seed-28 save. All 18 scripts matched after I recorded the new greetings in seed 15 calling, seed 28 talking and seed 42 the culprit taken. I read the funeral through. The family still gathers and the story keeps Pablo’s burial.
+
+`go vet ./...`, `go test -p 1 -timeout=90m ./...` and the word catalog check passed. Both smoke runs kept `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+
+**Earlier checks at version 248**
 
 Two things the first full run found:
 - `TestADeathHitsEachPersonDifferently` failed. Only raw grievers still looked low at nine on the morning the body was found, because a shared breakfast had cheered the rest. Grief now weighs at every meal on the day a death comes to light, and comes and goes from the next day.

@@ -92,8 +92,8 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		if goal, err := storage.TownGoal(*path, scope, *actor); err == nil && goal != "" {
 			fmt.Fprintf(stdout, "Life goal: %s.\n", goal)
 		}
-		if hardened, err := storage.TownHardened(*path, scope, *actor); err == nil && hardened > 0 {
-			fmt.Fprintf(stdout, "Hardened by tragedy: %d of 3.\n", hardened)
+		if loss, err := storage.TownLossProfile(*path, scope, *actor); err == nil && loss != "" {
+			fmt.Fprintln(stdout, loss)
 		}
 		if low, good, swing, err := storage.TownMoodPace(*path, scope, *actor); err == nil && swing > 0 {
 			fmt.Fprintf(stdout, "Mood pace: low spirits fade a step every %d turns, good spirits every %d; each feeling moves the mood %d step(s).\n", low, good, swing)

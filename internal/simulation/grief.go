@@ -141,6 +141,7 @@ func (b *Town) callingStart(id string) int64 {
 	case b.warm(id):
 		chance = 40
 	}
+	chance += uint64(8 * b.Entities[id].Loss.level(softened))
 	if seededSample(b.Seed, "grief/call/"+id, 0)%100 >= chance {
 		return -1
 	}

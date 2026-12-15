@@ -38,10 +38,11 @@ var (
 
 func (b *Town) hasWays() bool { return b.sized() }
 
-// canConsole reports whether a warm speaker can see something to console in the listener.
+// A warm speaker, or one softened by loss, may offer comfort for visible distress.
 func (b *Town) canConsole(speaker, listener string) bool {
 	e := b.Entities[listener]
-	return b.hasWays() && speaker != listener && b.warm(speaker) && (e.Embarrassed > 0 || e.Irritated > 0) && b.sceneExpression(listener, e) != ""
+	return b.hasWays() && speaker != listener && (e.Embarrassed > 0 || e.Irritated > 0) &&
+		(b.warm(speaker) || b.Entities[speaker].Loss.Kind == softened) && b.sceneExpression(listener, e) != ""
 }
 
 // wayLines are the lines this speaker's nature opens with this listener.
@@ -56,7 +57,7 @@ func (b *Town) wayLines(speaker, listener string) []DialogueChoice {
 	if b.curious(speaker) {
 		lines = append(lines, DialogueChoice{Line: MoreNewsLine, Words: b.moreNewsWords()})
 	}
-	if o := b.Entities[speaker].Outgoing; o > 0 && o <= introvertedLevel {
+	if e := b.Entities[speaker]; e.Loss.Kind == closedOff || (e.Outgoing > 0 && e.Outgoing <= introvertedLevel) {
 		lines = append(lines, DialogueChoice{Line: ShortLine, Words: b.shortWords()})
 	}
 	return lines

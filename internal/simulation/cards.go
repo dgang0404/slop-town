@@ -109,6 +109,7 @@ func (b *Town) acceptsEuchre(id string) bool {
 	if e.Irritated > 0 {
 		chance /= 2
 	}
+	chance /= 1 + e.Loss.level(closedOff)
 	return int(seededSample(b.Seed, "euchre/join/"+id, uint64(max(b.now, 1)))%100) < chance
 }
 

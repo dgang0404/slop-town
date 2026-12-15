@@ -204,7 +204,7 @@ type SpatialEntity struct {
 	Kept                 []KeptMemory     `json:",omitempty"` // The few strongest memories this person keeps (memories.go).
 	Goal                 string           `json:",omitempty"` // What this person hopes for in life (goals.go).
 	GoalMet              int64            `json:",omitempty"` // When it came true.
-	Hardened             int              `json:",omitempty"` // Deaths this person has heard of, up to 3 (hardened.go).
+	Loss                 lossResponse     `json:",omitzero"`  // A passing change after hearing of a death (hardened.go).
 	RecalledDay          map[string]int64 `json:",omitempty"` // The town day the player last recalled a memory of each person (remember.go).
 	DayVoices            map[int64]string `json:",omitempty"` // The voice each of the player\'s days ended in, when not plain (voice.go).
 	PausedUntil          int64            `json:",omitempty"` // A townsperson spoken to stays put until this minute (talk_pause.go).
@@ -971,7 +971,7 @@ func (b *Town) Validate() error {
 		if err := b.validGoal(id, e); err != nil {
 			return err
 		}
-		if err := b.validHardened(id, e); err != nil {
+		if err := b.validLoss(id, e); err != nil {
 			return err
 		}
 		if err := b.validRecalled(id, e); err != nil {

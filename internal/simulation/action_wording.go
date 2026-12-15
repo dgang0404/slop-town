@@ -444,6 +444,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if b.sized() {
 		ids = append(ids, griefReplyPhraseIDs...)
 	}
+	if b.hasLoss() {
+		ids = append(ids, lossPhraseIDs...)
+	}
 	optional := b.optionalContentPhraseIDs()
 	b.Phrases = map[string]string{}
 	for _, id := range ids {

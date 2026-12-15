@@ -53,6 +53,7 @@ func (b *Town) visitWarmth(e Event) {
 	case b.prickly(listener):
 		readiness /= 2
 	}
+	readiness += 10 * them.Loss.level(softened)
 	them.VisitWarmed = setDay(them.VisitWarmed, speaker, max(e.Tick, 1))
 	b.Entities[listener] = them
 	if int(seededSample(b.Seed, "visit/warm/"+listener+"/"+speaker, uint64(e.Tick/visitWarmEvery))%100) < readiness {

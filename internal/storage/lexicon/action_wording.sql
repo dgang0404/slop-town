@@ -1862,3 +1862,17 @@ INSERT INTO command_hint(prefix,hint) VALUES ('athletics','run, jump and put the
 INSERT INTO pattern VALUES ('sport-rugby','Touch rugby, one against one. Two attacks each from thirty metres out. Ground the ball for a try before the sixth touch. A try is worth one point.');
 INSERT INTO pattern VALUES ('rugby-command-note','play touch rugby on the sports field');
 INSERT INTO command_hint(prefix,hint) VALUES ('rugby','play touch rugby on the sports field');
+
+INSERT INTO pattern VALUES
+ ('loss-hardened-0','Hello. I''m getting on with things.'),
+ ('loss-hardened-1','Hello. I''m keeping busy.'),
+ ('loss-hardened-2','Hello. Just taking it a day at a time.'),
+ ('loss-softened-0','I''m glad to see you.'),
+ ('loss-softened-1','Hello. I hope you''re keeping well.'),
+ ('loss-softened-2','It''s good to see you. I''ve got time if you need a word.'),
+ ('loss-closed-0','Hello. I need a little quiet today.'),
+ ('loss-closed-1','Sorry, I''m not much for talking today.'),
+ ('loss-closed-2','Hello. I''ll keep to myself for a bit.'),
+ ('profile-loss-hardened','Hardened by tragedy: {strength} of 3. Eases a step in {left} turns.'),
+ ('profile-loss-softened','Softened by loss: {strength} of 3. Eases a step in {left} turns.'),
+ ('profile-loss-closed','Closed off after loss: {strength} of 3. Eases a step in {left} turns.');

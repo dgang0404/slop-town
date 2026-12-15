@@ -8,7 +8,7 @@ The player sleeps the first day away, and in the morning word comes that Pablo K
 
 To each of the family the menu offers first a word of sympathy, “Hard news about Pablo.”, and it's gone once said. Each grieves in their own way, drawn from their nature and the seed, and it shows differently: Noah's lips are pressed thin and Samuel has a far-off look, while Maya's grief doesn't show on the face. Noah: “Sorry doesn't bring them back.”, then a curt “Mm. Hello.” and, offered help, “No. I've got it.” Maya: “It means a lot. I keep setting a place for them.”, and asked how they're holding up, “Not so good, to be honest. It's been a hard day.” Samuel: “I know. I can't say much yet.”
 
-The confectionery's chef, who isn't grieving, offers news of a knock (the player's own, at the Kims' door), and the salesperson just says hello. Then the player goes into the police station, where Ana is at the desk. She answers the sympathy as Noah did, “Sorry doesn't bring them back.” She's outgoing, so a hello brings her news unasked: “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.” Close family are told of by first name. That's the last time the family saw Pablo.
+The confectionery's chef offers news of a knock (the player's own, at the Kims' door), and the salesperson just says hello. Then the player goes into the police station, where Ana is at the desk. She answers the sympathy as Noah did, “Sorry doesn't bring them back.” She's outgoing, so a hello brings her news unasked: “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.” Close family are told of by first name. That's the last time the family saw Pablo.
 
 The day's story keeps only the first of the four words of sympathy: “Word came that Pablo Kim had died. Noah Kim let me into their home. I told Noah Kim I was sorry for their loss.”
 
@@ -321,7 +321,7 @@ You are already within reach of Maya Kim.
 > talk to maya kim
 What do you say?
   1. Hard news about Pablo.
-  2. Hello.
+  2. Hello. I'm getting on with things.
   3. How are you holding up?
   4. What have you seen around here?
   5. What did you see last night?
@@ -356,7 +356,7 @@ You are already within reach of Samuel Kim.
 > talk to samuel kim
 What do you say?
   1. Hard news about Pablo.
-  2. Hello.
+  2. Hello. Just taking it a day at a time.
   3. How are you holding up?
   4. What have you seen around here?
   5. What did you see last night?
@@ -437,7 +437,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The chef looks up sharply. “Oh. It's you. Good. Have you heard? At 8:14, I heard a knock.”
+You say, “Hello.” The chef replies, “Oh. It's you. Good. Have you heard? At 8:14, I heard a knock.”
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. Could I lend a hand with the work?
@@ -447,7 +447,7 @@ Cancelled.
 
 > talk to the salesperson
 What do you say?
-  1. Hello.
+  1. Hello. I'm keeping busy.
   2. How are you holding up?
   3. What have you seen around here?
   4. What did you see last night?
@@ -465,7 +465,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” The salesperson replies, “Hello again.”
+You say, “Hello. I'm keeping busy.” The salesperson replies, “Hello again.”
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. Could I lend a hand with the work?
@@ -514,7 +514,7 @@ You say, “Hard news about Pablo.” Ana Kim replies, “Sorry doesn't bring th
 
 > talk to ana kim
 What do you say?
-  1. Hello.
+  1. Hello. I'm getting on with things.
   2. How are you holding up?
   3. What have you seen around here?
   4. What did you see last night?
@@ -530,7 +530,7 @@ Enter a number, or type cancel or another command to move on.
 
 > 1
 
-You say, “Hello.” Ana Kim replies, “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.”
+You say, “Hello. I'm getting on with things.” Ana Kim replies, “Hello. I keep thinking about last night. At 19:19, I saw Pablo go out.”
   1. How are you holding up?
   2. Is there anything I can help you with?
   3. What's been on your mind lately?

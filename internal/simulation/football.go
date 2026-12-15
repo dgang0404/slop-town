@@ -253,6 +253,7 @@ func (b *Town) acceptsFootball(id string, tick int64) bool {
 	if chance > 92 {
 		chance = 92
 	}
+	chance /= 1 + e.Loss.level(closedOff)
 	return int(seededSample(b.Seed, "football/yes/"+id, uint64(townDay(tick)))%100) < chance
 }
 
