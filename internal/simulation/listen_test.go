@@ -8,11 +8,12 @@ import (
 
 func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
 	t.Parallel()
-	const player, baker, porter, doorID = "town/player", "town/baker", "town/porter", "town/door"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player, doorID = "town/player", "town/door"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
 	door := c.town.Entities[doorID]
 	// The baker steps up behind the closed door, then the porter opens it.
 	for id, offset := range map[string]int{baker: 2, porter: 1, player: -1} {
@@ -26,10 +27,18 @@ func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
 	if r.Status != "accepted" || !slices.Equal(r.Observation.Heard, []PerceptionKind{DoorCreak}) || !c.town.Entities[doorID].Open {
 		t.Fatal(r)
 	}
+	// The workers' events and the player's sounds; the rest of the town acts too.
+	kinds := func(events []Event) (out []string) {
+		for _, e := range events {
+			if e.ActorID == baker || e.ActorID == porter || (e.Kind == "sound_heard" && e.ActorID == player) {
+				out = append(out, e.Kind+" "+e.ActorID+" "+string(e.Payload.Sound))
+			}
+		}
+		return out
+	}
 	events := c.History()
-	if len(events) != 5 || events[2].Kind != "actor_moved" || events[2].ActorID != baker || events[3].Kind != "door_opened" ||
-		events[4].Kind != "sound_heard" || events[4].Payload.Sound != DoorCreak || events[4].ActorID != player {
-		t.Fatal(events)
+	if got := kinds(events); !slices.Equal(got, []string{"actor_moved " + baker + " ", "door_opened " + porter + " ", "sound_heard " + player + " " + string(DoorCreak)}) {
+		t.Fatal(got)
 	}
 	// Editing the client's view must not change the saved perception.
 	r.Observation.Heard[0] = Footsteps
@@ -37,11 +46,10 @@ func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
 		t.Fatal(again)
 	}
 	next := c.Submit(player, spatialProposal(c, "listen-again", ActionListen, ActionArgs{}))
-	events = c.History()[len(events):]
-	if len(events) != 5 || events[2].Kind != "actor_moved" || events[3].Kind != "actor_moved" ||
-		events[4].Kind != "sound_heard" || events[4].Payload.Sound != Footsteps ||
+	got := kinds(c.History()[len(events):])
+	if !slices.Equal(got, []string{"actor_moved " + baker + " ", "actor_moved " + porter + " ", "sound_heard " + player + " " + string(Footsteps)}) ||
 		!slices.Equal(next.Observation.Heard, []PerceptionKind{Footsteps}) {
-		t.Fatalf("two workers stepped on one turn: %v, heard %v", events, next.Observation.Heard)
+		t.Fatalf("two workers stepped on one turn: %v, heard %v", got, next.Observation.Heard)
 	}
 	if view, err := c.Observe(player); err != nil || len(view.Heard) != 0 {
 		t.Fatal("a later look repeated the earlier sound", view, err)
@@ -50,11 +58,12 @@ func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
 
 func TestAResidentCanListenAroundACorner(t *testing.T) {
 	t.Parallel()
-	const baker, porter, doorID = "town/baker", "town/porter", "town/door"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const doorID = "town/door"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
 	b := c.town
 	door := b.Entities[doorID]
 	door.Open = true
@@ -85,7 +94,7 @@ func TestAResidentCanListenAroundACorner(t *testing.T) {
 func TestListenMenuAndOldTimelines(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

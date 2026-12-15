@@ -9,14 +9,15 @@ import (
 
 func TestMintGrowsOnTownTime(t *testing.T) {
 	t.Parallel()
-	const mint, player, baker = "town/mint", "town/player", "town/baker"
+	const mint, player = "town/mint", "town/player"
 	scope := Scope{"town", "main"}
 	for _, seed := range []int64{42, 43, 44} {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
-			c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(scope, seed)
+			c, err := fullTown(TownSetup{}).NewCoordinator(scope, seed)
 			if err != nil {
 				t.Fatal(err)
 			}
+			baker := workerID(t, c.town, 0)
 			water := spatialProposal(c, "watering", ActionWater, ActionArgs{Target: mint})
 			if r := submitUnchanged(t, c, baker, water); r.Code != "target_unavailable" {
 				t.Fatal("worker watered the plant from behind the closed door", r)
@@ -90,7 +91,7 @@ func TestMintGrowsOnTownTime(t *testing.T) {
 
 func TestRestorePlantGrowth(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

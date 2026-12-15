@@ -10,12 +10,13 @@ import (
 
 func TestShopfrontIntroduction(t *testing.T) {
 	t.Parallel()
-	const player, baker, porter = "town/player", "town/baker", "town/porter"
+	const player = "town/player"
 	for _, leave := range []bool{false, true} {
-		c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
+		baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
 		for tick := 1; tick <= 4; tick++ {
 			p := spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})
 			if leave && tick <= 2 {
@@ -35,7 +36,7 @@ func TestShopfrontIntroduction(t *testing.T) {
 					t.Fatal(view, err)
 				}
 			}
-			if tick == 4 && (strings.Contains(r.Message, "The baker introduces themselves to you.") != !leave || c.town.recognizes(player, baker) != !leave) {
+			if tick == 4 && (strings.Contains(r.Message, "The baker introduces "+c.town.pronounReflexive(baker)+" to you.") != !leave || c.town.recognizes(player, baker) != !leave) {
 				t.Fatalf("player at shopfront=%t, got %+v", !leave, r)
 			}
 		}
@@ -44,11 +45,12 @@ func TestShopfrontIntroduction(t *testing.T) {
 
 func TestDirectedIntroduction(t *testing.T) {
 	t.Parallel()
-	const player, baker, porter = "town/player", "town/baker", "town/porter"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
 	intro := spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: porter})
 	for _, target := range []string{porter, baker, player, "town/door"} {
 		bad := intro
@@ -71,18 +73,19 @@ func TestDirectedIntroduction(t *testing.T) {
 		t.Fatal(r)
 	}
 	submitUnchanged(t, c, player, intro)
+	// Introducing yourself again to someone who knows you is refused.
 	intro.RequestID = "again"
-	if r := c.Submit(player, intro); r.Status != "accepted" {
+	if r := submitUnchanged(t, c, player, intro); r.Code != "already_in_state" {
 		t.Fatal(r)
 	}
-	first := NotebookEntry{Tick: 2, SourceSequence: 6, Subject: player, Target: porter, Action: ActionIntroduce}
 	var notes []NotebookEntry
 	for _, n := range c.town.Notebooks[porter] {
 		if n.Action == ActionIntroduce {
 			notes = append(notes, n)
 		}
 	}
-	if !slices.Equal(notes, []NotebookEntry{first}) || c.town.recognizes(player, porter) || c.town.recognizes(baker, player) {
+	if len(notes) != 1 || notes[0].Subject != player || notes[0].Target != porter || notes[0].Tick != 2 ||
+		c.town.recognizes(player, porter) || c.town.recognizes(baker, player) {
 		t.Fatal("unexpected familiarity after repeated introduction", notes)
 	}
 	// The porter can choose to return the introduction on a separate turn.
@@ -94,14 +97,15 @@ func TestDirectedIntroduction(t *testing.T) {
 
 func TestRestoreInvalidIntroduction(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	porter := workerID(t, c.town, 1)
 	if err := c.clock.Advance(1); err != nil {
 		t.Fatal(err)
 	}
-	const player, porter = "town/player", "town/porter"
+	const player = "town/player"
 	first := NotebookEntry{Tick: 1, SourceSequence: 2, Action: ActionIntroduce, Subject: player, Target: porter}
 	second := first
 	second.SourceSequence++

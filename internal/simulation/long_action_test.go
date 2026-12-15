@@ -29,7 +29,7 @@ func runLong(t *testing.T, c *Coordinator, actor string, action ActionKind, args
 func TestRestingTakesAQuarterHour(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func TestRestingTakesAQuarterHour(t *testing.T) {
 func TestKneadingTakesFiveMinutes(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := (TownSetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestKneadingTakesFiveMinutes(t *testing.T) {
 		t.Fatal(kneads)
 	}
 	// Watering the mint beside the start takes five minutes and waters it once.
-	w, err := (TownSetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	w, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,8 +106,7 @@ func TestKneadingTakesFiveMinutes(t *testing.T) {
 // letter. Choosing the action again within its time carries on with it.
 func TestBeingAddressedStopsALongAction(t *testing.T) {
 	t.Parallel()
-	const player, baker = "town/player", "town/baker"
-	b := &Town{}
+	const player, baker = "town/player", "town/someone" // Any other person.
 	for _, tc := range []struct {
 		e    Event
 		want bool
@@ -120,11 +119,11 @@ func TestBeingAddressedStopsALongAction(t *testing.T) {
 		{Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: baker}}, false},
 		{Event{Kind: "actor_moved", ActorID: baker}, false},
 	} {
-		if b.addressed(player, []Event{tc.e}) != tc.want {
+		if (&Town{}).addressed(player, []Event{tc.e}) != tc.want {
 			t.Fatal(tc.e.Kind, tc.e.ActorID)
 		}
 	}
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -146,15 +145,15 @@ func TestBeingAddressedStopsALongAction(t *testing.T) {
 	}
 }
 
-// The workers rest for a quarter hour too. On town time they first tire in
-// the afternoon, so the wait runs past their break.
+// The workers rest for a quarter hour too. In a full town they rest after
+// closing at 18:00, so the wait runs past that.
 func TestResidentsRestForAQuarterHour(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	waitUntilTick(t, c, 480)
+	waitUntilTick(t, c, 720) // 19:00.
 	rests := map[string][]int64{}
 	for _, e := range c.History() {
 		if e.Kind == "actor_rested" && e.ActorID != "town/player" {
@@ -176,34 +175,18 @@ func TestResidentsRestForAQuarterHour(t *testing.T) {
 	}
 }
 
-func TestLongActionsKeepOlderRules(t *testing.T) {
+// Only a long action can keep someone busy: resting can, a move can't.
+func TestOnlyLongActionsKeepSomeoneBusy(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	// A minute-clock save from the routine step rests for one turn.
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	c.town.ClockRules = routineOnTownTime
-	if r := runLong(t, c, player, ActionRest, ActionArgs{}); len(r) != 1 || r[0].Message != "You rest for a turn." {
-		t.Fatal(r)
-	}
-	if me := c.town.Entities[player]; me.BusyWith != "" {
-		t.Fatal(me)
-	}
-	// Busy state needs the long action rules.
-	b := *c.town
-	b.Entities = map[string]SpatialEntity{}
-	for id, e := range c.town.Entities {
-		b.Entities[id] = e
-	}
+	b := c.town
 	me := b.Entities[player]
 	me.BusyWith, me.BusyUntil = ActionRest, 4
 	b.Entities[player] = me
-	if err := b.Validate(); err == nil {
-		t.Fatal("accepted busy state before the long action rules")
-	}
-	b.ClockRules = longActionsOnTownTime
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}

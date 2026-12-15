@@ -9,11 +9,12 @@ import (
 
 func TestHarvestAtThePlanter(t *testing.T) {
 	t.Parallel()
-	const planter, player, baker, porter = "town/mint", "town/player", "town/baker", "town/porter"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const planter, player = "town/mint", "town/player"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
 	harvest := spatialProposal(c, "pick", ActionHarvest, ActionArgs{Target: planter})
 	checkMenu := func(actor string, want bool) {
 		t.Helper()
@@ -39,12 +40,6 @@ func TestHarvestAtThePlanter(t *testing.T) {
 			t.Fatal(r)
 		}
 	}
-	usePracticeVersion(c.town, plantContentVersion)
-	checkMenu(player, false)
-	if r := submitUnchanged(t, c, player, harvest); r.Status != "rejected" {
-		t.Fatal("old town allowed a harvest", r)
-	}
-	c.town.ContentVersion = harvestContentVersion
 	checkMenu(player, true)
 	// The player can see the baker across the open doorway. Only someone
 	// beside the planter can take the cutting. The porter is around the corner.
@@ -69,14 +64,14 @@ func TestHarvestAtThePlanter(t *testing.T) {
 		t.Fatal("expected planter to be out of sight", scene, err)
 	}
 	checkMenu(baker, true)
-	start := len(c.History())
+	start, tick := len(c.History()), c.clock.Tick()+1
 	r := c.Submit(baker, harvest)
 	yield := sprigID(planter, 1)
 	if r.Status != "accepted" || r.SelectedTarget != yield || !r.Observation.hasTarget(yield) || r.Observation.Plants[planter] != clippedStems {
 		t.Fatal(r)
 	}
 	event := c.History()[start+1]
-	if event.Kind != "plant_harvested" || event.Tick != 6 || event.Payload != (EventPayload{Target: planter, ItemID: yield, HolderID: baker}) {
+	if event.Kind != "plant_harvested" || event.Tick != tick || event.Payload != (EventPayload{Target: planter, ItemID: yield, HolderID: baker}) {
 		t.Fatal(event)
 	}
 	item := c.town.Entities[yield]
@@ -100,16 +95,18 @@ func TestHarvestAtThePlanter(t *testing.T) {
 	if r := submitUnchanged(t, c, baker, harvest); r.Status != "accepted" || r.SelectedTarget != yield {
 		t.Fatal("retry lost its original cutting", r)
 	}
-	// A save cannot have the stems without their sprig, or a sprig that the plant never yielded.
+	// A save cannot have the stems without their sprig, or clipped stems
+	// with no harvest counted. (A planter that grew back is unharvested with
+	// its earlier sprig still out, and that is fine.)
 	delete(c.town.Entities, yield)
 	if err := c.town.Validate(); err == nil {
 		t.Fatal("accepted a missing sprig")
 	}
 	c.town.Entities[yield] = item
 	plant := c.town.Entities[planter]
-	plant.Growth.Harvested = false
+	plant.Growth.HarvestCount = 0
 	c.town.Entities[planter] = plant
 	if err := c.town.Validate(); err == nil {
-		t.Fatal("accepted a sprig from an unharvested planter")
+		t.Fatal("accepted clipped stems with no harvest counted")
 	}
 }

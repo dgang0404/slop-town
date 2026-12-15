@@ -31,37 +31,37 @@ func TestTownDateBoundaries(t *testing.T) {
 
 func TestACharacterCanMissWholeDays(t *testing.T) {
 	t.Parallel()
-	const player, visitor = "town/player", "town/visitor"
-	c, err := (TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "visitor", At: "bookshop"}}}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A second actor can spend turns in the quiet bakery. Waiting gives
-	// the other character nothing to record.
-	person := c.town.Entities[player]
-	person.Name = "visitor"
-	c.town.Entities[visitor] = person
-	wait := func(who string, tick int) {
+	// Someone else spends the turns; the player acts once, then not again
+	// until the next day. What they noticed meanwhile keeps its own dates,
+	// and their next page is dated the new day.
+	visitor := c.town.GivenID("visitor")
+	wait := func(who string, tick int64) {
 		t.Helper()
-		if r := c.Submit(who, spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})); r.Status != "accepted" {
+		if r := c.Submit(who, spatialProposal(c, fmt.Sprint(who, tick), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
-	wait(player, 1)
-	for tick := 2; tick <= 168; tick++ {
-		wait(visitor, tick)
+	wait(player, c.clock.Tick())
+	start := c.town.dateAt(c.clock.Tick())
+	for c.town.dateAt(c.clock.Tick()) == start {
+		wait(visitor, c.clock.Tick())
 	}
 	scene, err := c.Scene(player)
-	if err != nil || scene.Date != (TownDate{1, "summer", 1}) {
+	if err != nil || scene.Date == start {
 		t.Fatal(scene.Date, err)
 	}
-	book, err := c.Journal(player)
-	if err != nil || len(book) != 1 || book[0].Date != (TownDate{1, "spring", 1}) {
-		t.Fatalf("journal after other actor's turns: %+v, %v", book, err)
+	before, err := c.Journal(player)
+	if err != nil || len(before) == 0 || before[0].Date != start {
+		t.Fatalf("journal after another's turns: %v", err)
 	}
-	wait(player, 169)
-	book, err = c.Journal(player)
-	if err != nil || len(book) != 2 || book[1].Date != scene.Date {
-		t.Fatalf("journal on return: %+v, %v", book, err)
+	wait(player, c.clock.Tick())
+	book, err := c.Journal(player)
+	if err != nil || len(book) <= len(before) || book[len(book)-1].Date != scene.Date {
+		t.Fatalf("journal on return: %+v, %v", book[len(book)-1].Date, err)
 	}
 }

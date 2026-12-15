@@ -9,17 +9,21 @@ import (
 
 func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player, porter = "town/player", "town/porter"
+	porter := workerID(t, c.town, 1)
+	const player = "town/player"
 	examine := spatialProposal(c, "from-street", ActionExamine, ActionArgs{Target: porter})
 	first := c.Submit(player, examine)
 	if first.Status != "accepted" || first.Message != "You find the porter standing." ||
 		!inReach(c.town.Entities[player].Placement.Cell, c.town.Entities[porter].Placement.Cell) {
 		t.Fatal(first)
 	}
+	// Up close a look finds a detail, when the person has one (full-town
+	// people don't yet: full-town-cleanup.md).
+	withTraits(c.town, porter, func(e *SpatialEntity) { e.CloseDetail = "one sleeve frayed at the seam" })
 	second := c.Submit(player, spatialProposal(c, "up-close", ActionExamine, examine.Args))
 	if second.Status != "accepted" || !strings.HasPrefix(second.Message, "You find the porter standing, one sleeve frayed at the seam.") {
 		t.Fatal(second)
@@ -31,7 +35,7 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 
 func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 	t.Parallel()
-	const baker, crate, door = "town/baker", "town/object-1", "town/door"
+	const door = "town/door"
 	for _, tc := range []struct {
 		name           string
 		daylight, open bool
@@ -42,10 +46,11 @@ func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 		{"open in dim light", false, true, "open with the flour tin and the %s inside"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+			c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
+			baker, crate := workerID(t, c.town, 0), c.town.supplyHolderID()
 			b := c.town
 			box, entrance := b.Entities[crate], b.Entities[door]
 			box.Open, entrance.Open = tc.open, tc.daylight
@@ -73,7 +78,13 @@ func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 			if strings.Contains(finding, "%s") {
 				finding = strings.ReplaceAll(finding, "%s", tool)
 			}
-			if result.Status != "accepted" || result.Message != "You find the "+holderName(b)+" "+finding+"." {
+			// The full town's own supplies are listed too, so check what must
+			// and mustn't be there.
+			want := "You find the " + holderName(b) + " " + strings.SplitN(finding, " ", 2)[0]
+			oiled := strings.HasSuffix(result.Message, ", its hinges freshly oiled.")
+			if result.Status != "accepted" || !strings.HasPrefix(result.Message, want) || oiled != strings.Contains(finding, "oiled") ||
+				strings.Contains(result.Message, "brass key") || strings.Contains(result.Message, "red pencil") ||
+				(tc.open && (!strings.Contains(result.Message, "the flour tin") || !strings.Contains(result.Message, "the "+tool))) {
 				t.Fatal(result)
 			}
 		})
@@ -82,7 +93,7 @@ func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 
 func TestEarlierPracticeSaveKeepsItsActionMenu(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,12 +111,13 @@ func TestEarlierPracticeSaveKeepsItsActionMenu(t *testing.T) {
 
 func TestExamineKeepsTheChosenSpoon(t *testing.T) {
 	t.Parallel()
-	const player, baker = "town/player", "town/baker"
-	const first, second = "town/object-2", "town/other-spoon"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
+	const player = "town/player"
+	const second = "town/other-spoon"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker, first := workerID(t, c.town, 0), c.town.startingUtensilID()
 	b := c.town
 	item, worker := b.Entities[first], b.Entities[baker]
 	worker.Placement = b.Entities[player].Placement

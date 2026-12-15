@@ -15,13 +15,25 @@ func townOn(t *testing.T, level string, secondTable bool) *Coordinator {
 	return c
 }
 
+// fullTownOn is townOn on a full town (full-town-cleanup.md); townOn keeps the
+// practice town for the tests not moved yet.
+func fullTownOn(t *testing.T, level string, secondTable bool) *Coordinator {
+	t.Helper()
+	c, err := fullTown(TownSetup{Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
 // On easy the player has a history in town: everyone knows them, and they
 // know everyone, without any introductions.
 func TestOnEasyEveryoneKnowsThePlayer(t *testing.T) {
 	t.Parallel()
-	const player, baker, guest = "town/player", "town/baker", "town/guest"
-	c := townOn(t, Easy, true)
+	const player, guest = "town/player", "town/guest"
+	c := fullTownOn(t, Easy, true)
 	b := c.town
+	baker := workerID(t, b, 0)
 	var everyone []string
 	for id, e := range b.Entities {
 		if e.Kind == Actor && id != player {
@@ -58,8 +70,8 @@ func TestOnEasyEveryoneKnowsThePlayer(t *testing.T) {
 func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	b := townOn(t, Medium, true).town
-	workers := []string{"town/baker", "town/porter"}
+	b := fullTownOn(t, Medium, true).town
+	workers := []string{workerID(t, b, 0), workerID(t, b, 1)}
 	if !slices.Equal(b.Entities[player].KnownBefore, workers) {
 		t.Fatal(b.Entities[player].KnownBefore)
 	}
@@ -80,7 +92,7 @@ func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
 func TestFromHardThePlayerIsAStranger(t *testing.T) {
 	t.Parallel()
 	for _, level := range []string{Hard, SuperHard, SuperDuperDuperDuperHard} {
-		b := townOn(t, level, true).town
+		b := fullTownOn(t, level, true).town
 		host := ""
 		if b.Home != nil {
 			host = b.Home.Host
@@ -102,21 +114,21 @@ func TestFromHardThePlayerIsAStranger(t *testing.T) {
 // A history is only valid with the people the level allows, and only with actors.
 func TestHistoryIsValidated(t *testing.T) {
 	t.Parallel()
-	b := townOn(t, Hard, false).town
+	b := fullTownOn(t, Hard, false).town
 	p := b.Entities["town/player"]
 	p.KnownBefore = []string{"town/baker"}
 	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal("accepted a history on hard")
 	}
-	b = townOn(t, Medium, true).town
+	b = fullTownOn(t, Medium, true).town
 	p = b.Entities["town/player"]
 	p.KnownBefore = []string{"town/baker", "town/guest", "town/porter"}
 	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal("accepted the guest in a medium history")
 	}
-	b = townOn(t, Easy, false).town
+	b = fullTownOn(t, Easy, false).town
 	p = b.Entities["town/player"]
 	p.KnownBefore = []string{"town/object-2"}
 	b.Entities["town/player"] = p

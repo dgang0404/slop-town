@@ -71,9 +71,11 @@ func TestBeingThankedPleases(t *testing.T) {
 		t.Fatal(me.Pleased)
 	}
 
-	// On town time each step lasts an hour, and being thanked again adds one.
-	town := feelingsTown(t, 42)
+	// On town time each step lasts the person's own while (an hour, longer
+	// for the warm, shorter for the prickly), and being thanked again adds one.
+	town := fullFeelingsTown(t, 42)
 	b := town.town
+	step := b.pleasedStepFor(player)
 	thanked := func() FeltChange {
 		events := []Event{{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Dialogue: Exchange{Reply: b.reportThanks()}}}}
 		b.advanceGroupFeelings(events)
@@ -82,20 +84,20 @@ func TestBeingThankedPleases(t *testing.T) {
 	if got := thanked(); got != FeltPleased || got.Line() != "You feel a small glow of pleasure." {
 		t.Fatal(got)
 	}
-	if got := thanked(); got != FeltMorePleased || b.Entities[player].Pleased != 2 || b.Entities[player].PleasedFade != 60 {
-		t.Fatal(got, b.Entities[player])
+	if got := thanked(); got != FeltMorePleased || b.Entities[player].Pleased != 2 || b.Entities[player].PleasedFade != step {
+		t.Fatal(got, step, b.Entities[player])
 	}
-	for range 59 {
+	for range step - 1 {
 		b.advanceGroupFeelings(nil)
 	}
 	if me := b.Entities[player]; me.Pleased != 2 || me.PleasedFade != 1 {
 		t.Fatal(me.Pleased, me.PleasedFade)
 	}
 	b.advanceGroupFeelings(nil)
-	if me := b.Entities[player]; me.Pleased != 1 || me.PleasedFade != 60 {
+	if me := b.Entities[player]; me.Pleased != 1 || me.PleasedFade != step {
 		t.Fatal(me.Pleased, me.PleasedFade)
 	}
-	for range 60 {
+	for range step {
 		b.advanceGroupFeelings(nil)
 	}
 	if me := b.Entities[player]; me.Pleased != 0 || me.PleasedFade != 0 {
@@ -108,10 +110,15 @@ func TestBeingThankedPleases(t *testing.T) {
 func TestASilentTableEmbarrasses(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := feelingsTown(t, 18)
+	c := fullFeelingsTown(t, 18)
 	if g, k := c.town.Entities[guest].Outgoing, c.town.Entities[clerk].Outgoing; g > introvertedLevel || k > introvertedLevel {
 		t.Fatal(g, k)
 	}
+	// An introverted asker only asks one person quietly, so this player is
+	// just outgoing enough to address the whole table, until embarrassed.
+	withTraits(c.town, player, func(e *SpatialEntity) { // One more among strangers.
+		e.Outgoing, e.OutgoingStart = introvertedLevel+2+e.Grown, introvertedLevel+2
+	})
 	walkTo(t, c, South, South)
 	sounds := tableQuestions[3].Line
 	r := c.Submit(player, spatialProposal(c, "ask", ActionAskTable, ActionArgs{Speech: sounds}))
@@ -119,8 +126,9 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 		t.Fatal(r)
 	}
 	me := c.town.Entities[player]
-	if me.Embarrassed != 1 || me.EmbarrassedFade != 30 {
-		t.Fatal(me.Embarrassed, me.EmbarrassedFade)
+	step := c.town.embarrassedStepOf(player, me) // About half an hour, by nature.
+	if me.Embarrassed != 1 || me.EmbarrassedFade != step {
+		t.Fatal(me.Embarrassed, me.EmbarrassedFade, step)
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
@@ -147,14 +155,14 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 	if me := c.town.Entities[player]; events[0].Payload.Felt != FeltMoreEmbarrassed || me.Embarrassed != 2 || events[0].Payload.Felt.Line() != "Your face burns." {
 		t.Fatal(events[0].Payload.Felt, me.Embarrassed)
 	}
-	// Each step fades after half an hour.
-	waitUntilTick(t, c, c.clock.Tick()+30)
+	// Each step fades after its while.
+	waitUntilTick(t, c, c.clock.Tick()+int64(step))
 	if me := c.town.Entities[player]; me.Embarrassed != 1 {
 		t.Fatal(me.Embarrassed)
 	}
 
 	// A table with someone ready to speak says it doesn't know instead.
-	outgoing := feelingsTown(t, 42)
+	outgoing := fullFeelingsTown(t, 42)
 	walkTo(t, outgoing, South, South)
 	if r := outgoing.Submit(player, spatialProposal(outgoing, "ask", ActionAskTable, ActionArgs{Speech: sounds})); strings.Contains(r.Message, "Nobody") || strings.Contains(r.Message, "face") {
 		t.Fatal(r)
@@ -165,7 +173,7 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 func TestEmbarrassedAndPleasedCancelAndMoveReadiness(t *testing.T) {
 	t.Parallel()
 	const clerk = "town/clerk"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
 	e := b.Entities[clerk]
 	if got := feel(&e.Embarrassed, &e.EmbarrassedFade, &e.Pleased, &e.PleasedFade, 30, FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed); got != FeltEmbarrassed {
@@ -185,11 +193,11 @@ func TestEmbarrassedAndPleasedCancelAndMoveReadiness(t *testing.T) {
 	if e.Pleased != maxFeeling || b.readiness(clerk) != min(e.Outgoing+3, maxOutgoing) {
 		t.Fatal(e.Pleased, b.readiness(clerk))
 	}
-	// Saves are checked: no feeling over 3, no fade longer than a step, never
-	// both at once, and none in an older town.
+	// Saves are checked: no feeling over 3, no fade longer than a step, and
+	// never both at once.
 	for _, damage := range []func(*SpatialEntity){
 		func(e *SpatialEntity) { e.Pleased = 4 },
-		func(e *SpatialEntity) { e.PleasedFade = 61 },
+		func(e *SpatialEntity) { e.PleasedFade = b.mostPleasedStep() + 1 }, // Steps vary by person; none is longer.
 		func(e *SpatialEntity) { e.Embarrassed, e.EmbarrassedFade = 1, 30 },
 		func(e *SpatialEntity) { e.PleasedFade = 0 },
 	} {
@@ -207,23 +215,5 @@ func TestEmbarrassedAndPleasedCancelAndMoveReadiness(t *testing.T) {
 	}
 	if !restores(t, b, c) {
 		t.Fatal("rejected a pleased clerk")
-	}
-	older := *b
-	older.ContentVersion = readinessVersion
-	if restores(t, &older, c) {
-		t.Fatal("an older town kept feelings")
-	}
-}
-
-// A version 39 town has no feelings from being thanked.
-func TestOlderTownsFeelNothingFromThanks(t *testing.T) {
-	t.Parallel()
-	c := feelingsTown(t, 42)
-	b := c.town
-	b.ContentVersion = readinessVersion
-	events := []Event{{Kind: "actors_conversed", ActorID: "town/player", Payload: EventPayload{Dialogue: Exchange{Reply: b.reportThanks()}}}}
-	b.advanceGroupFeelings(events)
-	if events[0].Payload.Felt != "" || b.Entities["town/player"].Pleased != 0 {
-		t.Fatal(events[0].Payload.Felt)
 	}
 }

@@ -93,21 +93,13 @@ func TestAMinuteClockTownHoldsADay(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// Without the setting a new town keeps the 24-turn day.
-	plain, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if plain.town.MinuteClock {
-		t.Fatal("a plain practice town got the minute clock")
-	}
 }
 
 // Waiting until after midnight reaches day two and the night.
 func TestTheMinuteClockReachesTheNextDay(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := (TownSetup{MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

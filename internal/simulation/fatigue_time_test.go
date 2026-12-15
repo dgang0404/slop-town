@@ -31,7 +31,7 @@ func walkBackAndForth(t *testing.T, c *Coordinator, from, steps int) SpatialEnti
 func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 	}
 
 	// A minute-clock save from before this step tires after five steps.
-	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	older, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,11 +102,12 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 	}
 }
 
-// The workers take one break during the working day, in the afternoon, and
-// then sit down after closing.
+// The workers keep to an hour at each station (livedin.go), which doesn't
+// tire them enough to need a break in the working day; they sit down once
+// the place has closed.
 func TestTheWorkersTireOverTheWorkingDay(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,29 +118,13 @@ func TestTheWorkersTireOverTheWorkingDay(t *testing.T) {
 			rests[e.ActorID] = append(rests[e.ActorID], e.Tick)
 		}
 	}
-	for _, id := range []string{"town/baker", "town/porter"} {
+	for _, id := range []string{workerID(t, c.town, 0), workerID(t, c.town, 1)} {
 		ticks := rests[id]
-		if len(ticks) != 2 || ticks[0] < 5*60 || ticks[0] >= 660 || ticks[1] < 660 {
+		if len(ticks) != 1 || c.town.workplaceOpen(ticks[0]) {
 			t.Fatal(id, ticks)
 		}
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
-	}
-	// Before this step the workers stopped every few minutes.
-	older, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	older.town.ClockRules = bakingOnTownTime
-	waitUntilTick(t, older, 120)
-	var early int
-	for _, e := range older.History() {
-		if e.Kind == "actor_rested" && e.ActorID != "town/player" {
-			early++
-		}
-	}
-	if early == 0 {
-		t.Fatal("an older save's workers never rested")
 	}
 }

@@ -5,7 +5,7 @@ import "testing"
 
 func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
 	t.Parallel()
-	const baker, player, spoon, door = "town/baker", "town/player", "town/object-2", "town/door"
+	const player, door = "town/player", "town/door"
 	container := stealthPractice{Container: true}
 	both := stealthPractice{Floor: true, Container: true}
 	for _, tc := range []struct {
@@ -22,15 +22,16 @@ func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
 		{"distant witness", container, container, "two steps away", ActionDiscreetTake, stealthPracticeContentVersion, "", SightHandMovement},
 		{"nobody in sight", container, container, "outside", ActionDiscreetTake, stealthPracticeContentVersion, "", ""},
 		{"ordinary pickup", container, container, "here", ActionTake, stealthPracticeContentVersion, "", ActionTake},
-		{"older bakery", stealthPractice{}, stealthPractice{}, "here", ActionDiscreetTake, daylightContentVersion, "", ActionTake},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 5)
+			// Seed 4: its perception rolls show every case in a full town.
+			c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 4)
 			if err != nil {
 				t.Fatal(err)
 			}
+			baker := workerID(t, c.town, 0)
 			b := c.town
-			b.ContentVersion = tc.version
+			spoon := b.startingUtensilID()
 			actor, item, observer, entrance := b.Entities[baker], b.Entities[spoon], b.Entities[player], b.Entities[door]
 			actor.StealthPractice = tc.prior
 			item.Placement = actor.Placement
@@ -67,7 +68,7 @@ func TestRestoreRejectsStealthPracticeOnItemsAndOldActors(t *testing.T) {
 		id      string
 		version int
 	}{{"town/object-2", stealthPracticeContentVersion}, {"town/player", daylightContentVersion}} {
-		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 5)
+		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 4)
 		if err != nil {
 			t.Fatal(err)
 		}

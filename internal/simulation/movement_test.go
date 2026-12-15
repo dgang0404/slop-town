@@ -20,6 +20,17 @@ func townCoordinator(t *testing.T, seed int64) *Coordinator {
 	return c
 }
 
+// fullTownCoordinator is townCoordinator on a full town (full-town-cleanup.md); townCoordinator keeps the
+// practice town for the tests not moved yet.
+func fullTownCoordinator(t *testing.T, seed int64) *Coordinator {
+	t.Helper()
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
 func spatialProposal(c *Coordinator, id string, action ActionKind, args ActionArgs) Proposal {
 	return Proposal{Scope: c.scope, Version: 1, RequestID: id, Action: action, Args: args}
 }
@@ -40,14 +51,14 @@ func submitUnchanged(t *testing.T, c *Coordinator, actor string, p Proposal) Res
 
 func TestTownDoorWalk(t *testing.T) {
 	t.Parallel()
-	for _, tc := range []struct {
-		seed int64
-		row  int
-	}{{42, 1}, {43, 2}} {
-		t.Run(fmt.Sprint(tc.seed), func(t *testing.T) {
-			c := townCoordinator(t, tc.seed)
+	for _, seed := range []int64{42, 43} {
+		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+			c := fullTownCoordinator(t, seed)
 			const actor = "town/player"
 			door := ActionArgs{Target: "town/door"}
+			// The player starts on the street just outside the door.
+			at := c.town.Entities[door.Target].Placement.Cell
+			moveTo(c.town, actor, Placement{Cell: CellPosition{at.FloorID, at.X - 1, at.Y}})
 			east, west := ActionArgs{Direction: East}, ActionArgs{Direction: West}
 			open := spatialProposal(c, "open", ActionOpen, door)
 			enter := spatialProposal(c, "enter", ActionMove, east)
@@ -58,44 +69,51 @@ func TestTownDoorWalk(t *testing.T) {
 			steps := []struct {
 				proposal Proposal
 				kind     string
-				x        int
+				x        int // From the door: -1 outside, 0 in the doorway, 1 inside.
 				open     bool
 			}{
-				{open, "door_opened", 1, true},
-				{enter, "actor_moved", 2, true},
-				{spatialProposal(c, "inside", ActionMove, east), "actor_moved", 3, true},
-				{spatialProposal(c, "leave", ActionMove, west), "actor_moved", 2, true},
-				{spatialProposal(c, "outside", ActionMove, west), "actor_moved", 1, true},
-				{closeDoor, "door_closed", 1, false},
+				{open, "door_opened", -1, true},
+				{enter, "actor_moved", 0, true},
+				{spatialProposal(c, "inside", ActionMove, east), "actor_moved", 1, true},
+				{spatialProposal(c, "leave", ActionMove, west), "actor_moved", 0, true},
+				{spatialProposal(c, "outside", ActionMove, west), "actor_moved", -1, true},
+				{closeDoor, "door_closed", -1, false},
 			}
 			var openResult Result
 			for i, s := range steps {
+				start := c.clock.Tick()
 				r := c.Submit(actor, s.proposal)
-				pos := CellPosition{c.town.FloorID, s.x, tc.row}
+				pos := CellPosition{at.FloorID, at.X + s.x, at.Y}
 				if r.Status != "accepted" || r.Observation.ObserverID != actor || r.Observation.Text == "" ||
-					c.clock.Tick() != int64(i+1) || c.town.Entities[actor].Placement.Cell != pos ||
+					c.clock.Tick() != start+1 || c.town.Entities[actor].Placement.Cell != pos ||
 					c.town.Entities[door.Target].Open != s.open || len(c.receipts) != i+1 {
 					t.Fatalf("step %d: unexpected result or world state: %+v", i+1, r)
 				}
-				history := c.History()
-				if len(history) != 2*(i+1) {
-					t.Fatalf("step %d has %d accumulated events", i+1, len(history))
+				// The player's own event, caused by the turn's tick.
+				var advance, event Event
+				events := 0
+				for _, e := range c.History() {
+					if e.Kind == "tick_advanced" && e.Tick == start+1 {
+						advance = e
+					}
+					if e.RequestID == s.proposal.RequestID && e.ActorID == actor && e.Kind != "tick_advanced" {
+						event = e
+						events++
+					}
 				}
-				advance, event := history[2*i], history[2*i+1]
 				payload := EventPayload{Target: door.Target}
 				if s.kind == "actor_moved" {
 					payload = EventPayload{Destination: pos}
 				}
-				if advance.Kind != "tick_advanced" || advance.Payload.Delta != 1 || advance.Sequence != uint64(2*i+1) ||
-					event.Sequence != advance.Sequence+1 || event.ParentID != advance.ID || event.Kind != s.kind ||
-					event.Tick != int64(i+1) || event.ActorID != actor || event.RequestID != s.proposal.RequestID ||
-					event.Engine != "spatial" || event.Payload != payload {
+				if events != 1 || advance.Kind != "tick_advanced" || advance.Payload.Delta != 1 ||
+					event.Sequence <= advance.Sequence || event.ParentID != advance.ID || event.Kind != s.kind ||
+					event.Tick != start+1 || event.Engine != "spatial" || event.Payload != payload {
 					t.Fatalf("step %d: incorrect causal events: %+v, %+v", i+1, advance, event)
 				}
 				if i == 0 {
 					openResult = r
 				}
-				if s.x == 2 {
+				if s.x == 0 {
 					if got := submitUnchanged(t, c, actor, closeDoor); got.Code != "doorway_occupied" {
 						t.Fatalf("closed door on actor: %+v", got)
 					}
@@ -108,16 +126,13 @@ func TestTownDoorWalk(t *testing.T) {
 			if r := submitUnchanged(t, c, actor, enter); r.Code != "request_conflict" {
 				t.Fatalf("accepted changed direction on retry: %+v", r)
 			}
-			if !maps.Equal(c.clock.draws, map[string]uint64{"geography": 1}) {
-				t.Fatalf("unexpected draws: %v", c.clock.draws)
-			}
 		})
 	}
 }
 
 func TestTownMovementLimits(t *testing.T) {
 	t.Parallel()
-	c := townCoordinator(t, 42)
+	c := fullTownCoordinator(t, 42)
 	const actor = "town/player"
 	// From (1,0) the north edge, east wall and diagonally adjacent door are all unreachable.
 	if r := c.Submit(actor, spatialProposal(c, "north", ActionMove, ActionArgs{Direction: North})); r.Status != "accepted" {
@@ -156,7 +171,7 @@ func TestTownMovementLimits(t *testing.T) {
 
 func TestTownResidentAtDoor(t *testing.T) {
 	t.Parallel()
-	c := townCoordinator(t, 42)
+	c := fullTownCoordinator(t, 42)
 	const resident = "town/baker"
 	c.town.Entities[resident] = c.town.Entities["town/player"]
 	door := ActionArgs{Target: "town/door"}

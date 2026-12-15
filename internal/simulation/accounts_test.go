@@ -8,13 +8,13 @@ import (
 
 func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
 	t.Parallel()
-	const player, baker, porter, other = "town/player", "town/baker", "town/porter", "town/other"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "other"}}}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := c.town
-	b.Entities[other] = b.Entities[porter] // Two witnesses with the same visible name.
+	player, baker, porter, other := "town/player", castID(t, b, "baker"), castID(t, b, "porter"), b.GivenID("other")
+	withTraits(b, other, func(e *SpatialEntity) { e.Name = "porter" }) // Two witnesses with the same visible name.
 	rest := NotebookEntry{Tick: 1, SourceSequence: 2, Action: ActionRest, Subject: player}
 	again := rest
 	again.Tick, again.SourceSequence = 2, 4
@@ -34,8 +34,8 @@ func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
 	if err := b.validateNotebooks(27); err != nil {
 		t.Fatal(err)
 	}
-	first := AccountTelling{Teller: "porter", FromWitness: true, Date: townDateAt(6)}
-	later := AccountTelling{Teller: "baker", Date: townDateAt(24)}
+	first := AccountTelling{Teller: "porter", FromWitness: true, Date: b.dateAt(6)}
+	later := AccountTelling{Teller: "baker", Date: b.dateAt(24)}
 	want := []HeardAccount{
 		{Witness: "porter", Act: "me sit down", Tellings: []AccountTelling{first, later}},
 		{Witness: "porter", Act: "me sit down", Tellings: []AccountTelling{later}},
@@ -57,11 +57,7 @@ func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
 	// Someone can repeat a witness's own account back to them.
 	b.appendSighting(porter, report(56, 28, baker, 6))
 	got, err = c.Accounts(porter)
-	if err != nil || len(got) != 1 || !got[0].OwnSighting || got[0].AwaitingWitness() || got[0].Act != "the player sit down" {
+	if err != nil || len(got) != 1 || !got[0].OwnSighting || got[0].AwaitingWitness() || got[0].Act != b.Entities[player].IdentityName+" sit down" { // The porter knows the player by name.
 		t.Fatalf("witness as reader: %+v, %v", got, err)
-	}
-	b.ContentVersion = reportContentVersion
-	if choices := b.witnessQuestions(player, porter, 11); len(choices) != 1 || choices[0].Line.Source != 54 {
-		t.Fatalf("changed the dialogue selection in a version 10 save: %+v", choices)
 	}
 }

@@ -105,11 +105,12 @@ func TestBakerWorkRoutine(t *testing.T) {
 
 func TestBakerUsesSharedDoor(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player, baker = "town/player", "town/baker"
+	baker := workerID(t, c.town, 0)
+	const player = "town/player"
 	door := ActionArgs{Target: "town/door"}
 	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, door)); r.Status != "accepted" {
 		t.Fatal(r)
@@ -120,10 +121,18 @@ func TestBakerUsesSharedDoor(t *testing.T) {
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "close", ActionClose, door)); r.Code != "doorway_occupied" {
 		t.Fatalf("player closed the door on the baker: %+v", r)
 	}
+	// The baker's own wait is their whole turn: one event of theirs, and no
+	// routine step on top. The rest of the town acts as usual.
 	before := len(c.events)
-	if r := c.Submit(baker, spatialProposal(c, "baker-wait", ActionWait, ActionArgs{})); r.Status != "accepted" ||
-		len(c.events) != before+3 || c.events[before+2].ActorID != "town/porter" || c.town.Entities[baker].Placement != c.town.Entities[door.Target].Placement {
-		t.Fatal("an explicitly acting resident should only take one turn", r)
+	r := c.Submit(baker, spatialProposal(c, "baker-wait", ActionWait, ActionArgs{}))
+	own := 0
+	for _, e := range c.events[before:] {
+		if e.ActorID == baker && e.Kind != "tick_advanced" {
+			own++
+		}
+	}
+	if r.Status != "accepted" || own != 1 || c.town.Entities[baker].Placement != c.town.Entities[door.Target].Placement {
+		t.Fatal("an explicitly acting resident should only take one turn", own, r)
 	}
 }
 
@@ -155,43 +164,43 @@ func TestBakerWorksOutOfSight(t *testing.T) {
 	}
 }
 
-func TestRestChangesTheBakersNextChoice(t *testing.T) {
+// Resting is each person's own: the player resting leaves the baker as they
+// were, and the baker resting leaves them fresher.
+func TestRestIsEachPersonsOwn(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Resident: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
+	const player = "town/player"
+	// Three copies of one town: in one the player rests, in one the baker
+	// rests too, and in one nobody does.
+	run := func(playerRests, bakerRests bool) SpatialEntity {
+		t.Helper()
+		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
+		if err != nil {
+			t.Fatal(err)
+		}
+		baker := workerID(t, c.town, 0)
+		waitUntilTick(t, c, 390) // Six and a half hours of work: the baker is tiring.
+		if playerRests {
+			runLong(t, c, player, ActionRest, ActionArgs{})
+			if r := submitUnchanged(t, c, player, spatialProposal(c, "bad-rest", ActionRest, ActionArgs{Target: baker})); r.Code != "invalid_request" {
+				t.Fatal(r)
+			}
+		}
+		if bakerRests {
+			if r := c.Submit(baker, spatialProposal(c, "baker-rest", ActionRest, ActionArgs{})); r.Status != "accepted" || !c.town.Entities[baker].Seated {
+				t.Fatal("the baker didn't sit down", r)
+			}
+		}
+		waitUntilTick(t, c, 420)
+		return c.town.Entities[baker]
 	}
-	const player, baker = "town/player", "town/baker"
-	// The baker normally leaves the route at tick 10. An early rest changes
-	// that choice on the same schedule. The player can rest independently.
-	for tick := 1; tick <= 10; tick++ {
-		p := spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})
-		actor := player
-		switch tick {
-		case 1:
-			p.Action, p.Args.Direction = ActionMove, West
-		case 2:
-			p.Action = ActionRest
-		case 8:
-			actor, p.Action = baker, ActionRest
-		}
-		r := c.Submit(actor, p)
-		if r.Status != "accepted" {
-			t.Fatal(r)
-		}
-		self := c.town.Entities[actor]
-		if p.Action == ActionRest && (self.Fatigue != 0 || !self.Seated || !strings.Contains(r.Observation.Text, "You are sitting down.")) {
-			t.Fatalf("rest did not recover %s: %+v, %+v", actor, self, r)
-		}
-		if tick == 7 && c.town.Entities[baker].Fatigue != 4 {
-			t.Fatal("the player's rest affected the baker's fatigue")
-		}
+	nobody, playerOnly, both := run(false, false), run(true, false), run(true, true)
+	if playerOnly.Fatigue != nobody.Fatigue || playerOnly.Placement != nobody.Placement {
+		t.Fatal("the player's rest changed the baker", nobody.Fatigue, playerOnly.Fatigue)
 	}
-	b := c.town.Entities[baker]
-	if b.Seated || b.Fatigue != 2 || b.Placement.Cell.X != 1 {
-		t.Fatalf("expected the rested baker at the shopfront: %+v", b)
+	if nobody.Fatigue == 0 {
+		t.Fatal("the baker isn't tired by the afternoon; this check needs them tired")
 	}
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "bad-rest", ActionRest, ActionArgs{Target: baker})); r.Code != "invalid_request" {
-		t.Fatal(r)
+	if both.Fatigue >= nobody.Fatigue {
+		t.Fatal("the baker's rest didn't refresh them", both.Fatigue, nobody.Fatigue)
 	}
 }

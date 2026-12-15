@@ -155,7 +155,7 @@ Looking at the old tests more closely:
 
 ### Moving the tests: the second and third batches (14 December 2026)
 
-- **Status:** the moved files are in the working tree, not committed yet. A full check was interrupted by a restart; printouts and the smoke hash were unchanged and four packages had passed. The code is committed after a full check passes.
+- **Status:** committed. The full check (14 December 2026) passed: 1,275 tests in every package, every printout replayed the same (base game, large first day and the other 16), and the smoke hash was unchanged (60261db1…).
 
 - **Moved to full towns (29 more files):**
   - **batch 2:** `travel`, `stealth_practice`, `phone`, `knock`, `minute_clock`, `opening_hours`, `movement`, `mail_time`, `home` (the basement story), `landmark`, `harvest`, `sound_account`, `plant`, `plant_time`, `fatigue_time`, `feeling_time`;
@@ -176,7 +176,8 @@ Looking at the old tests more closely:
 - **A trap found:** a test that edits a person who doesn't exist (`town/baker` in a full town) and expects the save to be refused passes for the wrong reason. `TestRestoreInvalidRelief` was one; it now edits real people.
 - **Also moved, after the check copy was made:** `resident` (`TestRestChangesTheBakersNextChoice` became `TestRestIsEachPersonsOwn`: three copies of one town show the player's rest leaves the baker as they were and the baker's own rest refreshes them) and `long_wait` (a quiet wait is at home; a stopped wait now says why: "You stop waiting. Caspian Osei passes close by.").
 - **Also moved after the check copy:** `group_feelings` (feelings last each person's own while; the asker at the silent table is made outgoing enough to address everyone).
-- **Still to move:** `report` (waits on the talk menu, below), the rest of `home`, `group_test.go`, and the files the first pass kept on the practice town.
+- **Also moved after the check copy:** the rest of `home`. Every home test is on full towns, and `TestThePlayerStaysInTheBakersBasement` became `TestThePlayerStaysInAHostsBasement`: the host is whoever the seed chose, not always the baker.
+- **Still to move:** `report` (waits on the talk menu, below), `group_test.go`, and the files the first pass kept on the practice town.
 
 ### Gaps the move uncovered (14 December 2026)
 
@@ -185,6 +186,8 @@ Looking at the old tests more closely:
 - **Nobody in a full town has a close detail:** a close look at the practice porter found "one sleeve frayed at the seam", from a fixed list of five (workplace-close-details.en.json). None of the 11 people in seed 42's village has one. Each person should get seeded details by job, nature and era (ink on the fingers, a mended cuff, a ring worn smooth), from a list in the word catalog ([richer words](richer-words.md)). It changes town generation, so the smoke hash and printouts are recorded again. A step of its own; the examine test gives the porter one meanwhile.
 - **A leaning nobody uses:** full-town workers get `RestInPlacePercent` (sit where they are or walk somewhere to rest), but only the practice bakery's break routine reads it, so in a full town it does nothing. Either breaks in a full town use it (a worker tiring in the afternoon sits down where they are, or goes to the back room, a bench or home, by nature), or it goes with the practice games. The first fits seeded variety; a step of its own. The personality tests stay on the practice town meanwhile.
 - **Introductions ignored pronouns and names:** "The X introduces themselves to you." was fixed: it now says "The baker introduces himself to you." or "Jonas Bianchi introduces herself…", by the person's own pronouns and name (coordinator.go).
+- **The other table was anywhere in town:** when someone answers first for another person, a second conversation starts "at the other table" in the same turn (`secondCircle`, resident.go). It took the first two people anywhere in town who couldn't see the first circle, so on seed 42 two neighbours in a house down the street said "Hello from the other table." Fixed (in the working tree, to be committed after its own full check): in a full town the other table is within a murmur of the first circle, which on seed 42 is the town's own street table (the clerk and the guest). Tests: `TestTheOtherTableIsNearby`, and `TestNoOtherTableOutOfHearing`, which fails without the fix. These are the first tests of `group_full_test.go`, where the group tests move.
+- **Names after "the" in what people overheard:** the group lines build "the " + a name ("I heard the customer speak from the other table.", "The spare is taking a breather."), about 90 places in the simulation. With the practice cast's role names that read well; with a full town's named people it would read "the Marcus Haddad". `theName` (lies.go) already drops "the" for named people. A sweep to use it is part of moving the group tests.
 - **"the" before a host's name:** the basement story said "and the Jonas Bianchi took you in", because the catalog's words were used before "the" was dropped. Fixed in `homeStoryText` (home.go); the packs test now fails on a stray "the".
 
 

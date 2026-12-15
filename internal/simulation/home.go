@@ -169,14 +169,13 @@ func (b *Town) hostRole() string {
 
 func (b *Town) homeStoryText(r HardLuck) string {
 	story := r.Story
-	host := b.Entities[b.Home.Host].Name
-	if b.isTownsfolk(b.Home.Host) {
+	if b.sized() { // The catalog's words, with the host's slot kept for now.
+		story = b.fillPhrase("basement-reason-"+r.ID, story, map[string]string{"host": "{host}"})
+	}
+	if b.isTownsfolk(b.Home.Host) { // A host with a name of their own takes no "the".
 		story = strings.NewReplacer("the {host}", "{host}", "The {host}", "{host}").Replace(story)
 	}
-	if b.sized() {
-		return b.fillPhrase("basement-reason-"+r.ID, story, map[string]string{"host": host})
-	}
-	return strings.ReplaceAll(story, "{host}", host)
+	return strings.ReplaceAll(story, "{host}", b.Entities[b.Home.Host].Name)
 }
 
 // HomeStory is why the player lives where they do, if their home has a story.

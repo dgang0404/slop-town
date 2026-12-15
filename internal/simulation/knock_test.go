@@ -3,12 +3,13 @@ package simulation
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
 func TestResidentKnocksOnEitherDoor(t *testing.T) {
 	t.Parallel()
-	const player, baker = "town/player", "town/baker"
+	const player = "town/player"
 	const front, office = "town/door", "town/office-door"
 	for _, tc := range []struct {
 		name, target           string
@@ -19,10 +20,11 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 		{"open front door between listener and office", office, true, true, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
+			c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 43)
 			if err != nil {
 				t.Fatal(err)
 			}
+			baker := workerID(t, c.town, 0)
 			b := c.town
 			door := b.Entities[front]
 			door.Open = tc.frontOpen
@@ -32,7 +34,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 			b.Entities[office] = SpatialEntity{Kind: Door, Name: "office door", Placement: Placement{Cell: cell}}
 			p := spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: tc.target})
 			result := c.Submit(baker, p)
-			if result.Status != "accepted" || result.Message != "You knock on the "+b.Entities[tc.target].Name+"." ||
+			if result.Status != "accepted" || !strings.HasPrefix(result.Message, "You knock on the "+b.Entities[tc.target].Name+".") || // Then whether anyone answers.
 				c.clock.Tick() != 1 || c.town.Entities[front].Open != tc.frontOpen || c.town.Entities[office].Open {
 				t.Fatal(result)
 			}
@@ -95,7 +97,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 func TestKnockRequiresAReachableDoorAndCurrentRules(t *testing.T) {
 	t.Parallel()
 	const player, door = "town/player", "town/door"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 43)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 43)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +122,7 @@ func TestKnockRequiresAReachableDoorAndCurrentRules(t *testing.T) {
 		t.Fatal("could knock from out of reach")
 	}
 	b.Entities[player] = old
-	if !hasKnock() || submitUnchanged(t, c, player, spatialProposal(c, "porter", ActionKnock, ActionArgs{Target: "town/porter"})).Code != "target_unavailable" {
+	if !hasKnock() || submitUnchanged(t, c, player, spatialProposal(c, "porter", ActionKnock, ActionArgs{Target: workerID(t, c.town, 1)})).Code != "target_unavailable" {
 		t.Fatal("expected only a nearby door to be eligible")
 	}
 	usePracticeVersion(b, coverContentVersion)

@@ -7,95 +7,112 @@ import (
 	"testing"
 )
 
+// Each worker, worn out by closing, feels relieved when they rest, and a
+// little of it lingers; someone who can see the baker notices, someone away doesn't.
 func TestReliefDuringResidentsBreaks(t *testing.T) {
 	t.Parallel()
+	const player = "town/player"
 	for _, leave := range []bool{false, true} {
-		c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
-		const player, porter, baker = "town/player", "town/porter", "town/baker"
-		for tick := 1; tick <= 15; tick++ {
-			p := spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})
-			if leave && tick <= 2 {
-				p.Action, p.Args.Direction = ActionMove, South
-			}
-			r := c.Submit(player, p)
+		porter, baker := workerID(t, c.town, 1), workerID(t, c.town, 0)
+		const closing = 660 // 18:00 on day one.
+		waitUntilTick(t, c, closing)
+		// The player stands inside the bakery, or far down the street.
+		at := c.town.Entities["town/door"].Placement
+		at.Cell.X++
+		if leave {
+			at.Cell.X, at.Cell.Y = 0, len(c.town.Cells)-1
+		}
+		moveTo(c.town, player, at)
+		// Relief comes from resting when worn out, so the day has worn both out.
+		for _, worker := range []string{porter, baker} {
+			withTraits(c.town, worker, func(e *SpatialEntity) { e.Fatigue, e.Strides = fatigueLimit, 0 })
+		}
+		rested := map[string]int64{}
+		sawRelaxed := false
+		length := c.town.reliefLength() // An hour on town time.
+		for c.clock.Tick() < int64(closing+length+30) {
+			r := c.Submit(player, spatialProposal(c, fmt.Sprint(c.clock.Tick()), ActionWait, ActionArgs{}))
 			if r.Status != "accepted" {
 				t.Fatal(r)
 			}
-			for _, worker := range []struct {
-				id                   string
-				restTick, preference int
-			}{{porter, 10, 87}, {baker, 12, 40}} {
-				want := 0
-				if tick >= worker.restTick {
-					want = max(0, reliefDuration-(tick-worker.restTick))
-				}
-				e := c.town.Entities[worker.id]
-				if e.ReliefTurns != want || e.RestInPlacePercent != worker.preference {
-					t.Fatalf("tick %d: %s: %+v", tick, worker.id, e)
-				}
-				obs, err := c.Observe(worker.id)
-				if err != nil || strings.Contains(obs.Text, "You feel relieved.") != (want == reliefDuration) || strings.Contains(obs.Text, "A little of that relief lingers.") != (want > 0 && want < reliefDuration) {
-					t.Fatalf("tick %d: %s: %v, %s", tick, worker.id, err, obs.Text)
+			tick := c.clock.Tick()
+			for _, e := range c.History() {
+				if e.Payload.ReliefStarted && e.Tick == tick && (e.ActorID == baker || e.ActorID == porter) {
+					rested[e.ActorID] = tick
 				}
 			}
-			if tick == 12 && strings.Contains(r.Observation.Text, "The baker's shoulders look relaxed.") == leave {
-				t.Fatalf("player view on the baker's break, left=%t: %s", leave, r.Observation.Text)
+			for _, worker := range []string{porter, baker} {
+				want := 0
+				if at, ok := rested[worker]; ok {
+					want = max(0, length-int(tick-at))
+				}
+				if got := c.town.Entities[worker].ReliefTurns; got != want {
+					t.Fatalf("tick %d: %s has %d turns of relief, want %d", tick, worker, got, want)
+				}
+				obs, err := c.Observe(worker)
+				if err != nil || strings.Contains(obs.Text, "You feel relieved.") != (want == length) || strings.Contains(obs.Text, "A little of that relief lingers.") != (want > 0 && want < length) {
+					t.Fatalf("tick %d: %s: %v, %s", tick, worker, err, obs.Text)
+				}
+			}
+			if rested[baker] == tick && strings.Contains(r.Observation.Text, "The baker's shoulders look relaxed.") {
+				sawRelaxed = true
 			}
 			if c.town.Entities[player].ReliefTurns != 0 {
 				t.Fatal("witness acquired another actor's emotion")
 			}
 		}
+		if len(rested) != 2 || sawRelaxed == leave {
+			t.Fatalf("rests %v; saw the baker relax %t, away %t", rested, sawRelaxed, leave)
+		}
 	}
 }
-
 func TestReliefFromPlayersOwnRest(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	const player = "town/player"
-	// Back-and-forth pacing produces fatigue without qualifying for endurance.
-	for i, dir := range []Direction{West, East, West, East, West} {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint(i), ActionMove, ActionArgs{Direction: dir})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
+	withTraits(c.town, player, func(e *SpatialEntity) { e.Fatigue, e.Strides = fatigueLimit, 0 }) // Worn out.
+	start := c.clock.Tick()
+	rest := runLong(t, c, player, ActionRest, ActionArgs{})
+	if !strings.Contains(rest[0].Observation.Text, "You feel relieved.") {
+		t.Fatal(rest[0])
 	}
-	p := spatialProposal(c, "recover", ActionRest, ActionArgs{})
-	r := c.Submit(player, p)
-	if r.Status != "accepted" || !strings.Contains(r.Observation.Text, "You feel relieved.") || c.town.Entities[player].EnduranceBouts != 0 {
-		t.Fatal(r)
+	length := c.town.reliefLength()
+	if got := c.town.Entities[player].ReliefTurns; got != length-int(c.clock.Tick()-start-1) {
+		t.Fatal("relief", got, "after", c.clock.Tick()-start, "minutes")
 	}
-	submitUnchanged(t, c, player, p)
 	bad := spatialProposal(c, "bad", ActionWait, ActionArgs{Target: "town/door"})
 	if r := submitUnchanged(t, c, player, bad); r.Status != "rejected" {
 		t.Fatal(r)
 	}
-	for i := 1; i <= reliefDuration; i++ {
-		p.RequestID = fmt.Sprintf("sit-%d", i)
-		if r := c.Submit(player, p); r.Status != "accepted" || c.town.Entities[player].ReliefTurns != reliefDuration-i {
-			t.Fatal("resting again renewed relief", r)
-		}
+	// Resting again, no longer worn out, doesn't renew it.
+	before := c.town.Entities[player].ReliefTurns
+	runLong(t, c, player, ActionRest, ActionArgs{})
+	if got := c.town.Entities[player].ReliefTurns; got >= before {
+		t.Fatal("resting again renewed relief", before, got)
 	}
 }
 
 func TestRestoreInvalidRelief(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Relief on a thing, below nothing, or past its length.
 	for _, tc := range []struct {
-		id             string
-		version, turns int
+		id    string
+		turns int
 	}{
-		{"town/porter", practiceContentVersion, 1}, {"town/object-1", emotionContentVersion, 1}, {"town/player", emotionContentVersion, -1}, {"town/baker", emotionContentVersion, reliefDuration + 1},
+		{c.town.supplyHolderID(), 1}, {"town/player", -1}, {workerID(t, c.town, 0), c.town.reliefLength() + 1},
 	} {
 		b := c.town
-		usePracticeVersion(b, tc.version)
 		e := b.Entities[tc.id]
 		original := e
 		e.ReliefTurns = tc.turns

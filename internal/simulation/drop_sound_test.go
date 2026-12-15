@@ -8,27 +8,28 @@ import (
 
 func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 	t.Parallel()
-	const baker, porter, player, far = "town/baker", "town/porter", "town/player", "town/customer"
-	const doorID, spoon = "town/door", "town/object-2"
+	const player, doorID = "town/player", "town/door"
 	for _, tc := range []struct {
 		name string
 		open bool
 	}{{"open doorway", true}, {"door opens after drop", false}} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+			c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "customer"}}}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}
 			b := c.town
+			baker, porter, far, spoon := workerID(t, b, 0), workerID(t, b, 1), b.GivenID("customer"), b.startingUtensilID()
 			door := b.Entities[doorID]
 			door.Open = tc.open
 			b.Entities[doorID] = door
-			b.Entities[far] = SpatialEntity{Kind: Actor, Name: "customer"}
-			for id, xy := range map[string][2]int{baker: {1, 2}, player: {3, 1}, porter: {3, 1}, far: {4, 3}} {
+			// Inside, round the corner from the door; outside by it; down the street.
+			for id, xy := range map[string][2]int{baker: {3, 2}, player: {1, 1}, porter: {1, 1}, far: {0, 3}} {
 				a := b.Entities[id]
 				a.Placement = Placement{Cell: CellPosition{FloorID: b.FloorID, X: xy[0], Y: xy[1]}}
 				b.Entities[id] = a
 			}
+			withTraits(b, baker, func(e *SpatialEntity) { e.Coordination = 1 }) // The deft set things down without a sound (coordination.go).
 			item := b.Entities[spoon]
 			item.Placement = Placement{HolderID: baker}
 			b.Entities[spoon] = item
@@ -37,8 +38,13 @@ func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 			}
 			p := spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: spoon})
 			r := c.Submit(baker, p)
-			if r.Status != "accepted" || !slices.Equal(r.Observation.Heard, []PerceptionKind{Clatter}) || !c.town.Entities[doorID].Open {
+			if r.Status != "accepted" || !slices.Equal(r.Observation.Heard, []PerceptionKind{Clatter}) || c.town.Entities[doorID].Open != tc.open {
 				t.Fatal(r)
+			}
+			if !tc.open { // The door opens just after: too late to hear the clatter through it.
+				if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: doorID})); r.Status != "accepted" {
+					t.Fatal(r)
+				}
 			}
 			drop := c.History()[1]
 			var listeners []string
@@ -59,6 +65,8 @@ func TestResidentDropsSpoonAroundCorner(t *testing.T) {
 			if tc.open {
 				want = []string{baker, player, porter}
 			}
+			slices.Sort(listeners)
+			slices.Sort(want)
 			if !slices.Equal(listeners, want) {
 				t.Fatalf("heard by %v, want %v", listeners, want)
 			}

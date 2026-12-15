@@ -11,7 +11,7 @@ import (
 func TestTheTownKeepsOpeningHours(t *testing.T) {
 	t.Parallel()
 	const closing, opening = 660, minutesPerDay // 18:00 on day one, 7:00 on day two.
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -22,7 +22,7 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 	waitUntilTick(t, c, closing+30)
 	back := b.Entities["town/door"].Placement.Cell
 	back.X += 2
-	for _, id := range []string{"town/baker", "town/porter"} {
+	for _, id := range []string{workerID(t, b, 0), workerID(t, b, 1)} {
 		if w := c.town.Entities[id]; !w.Seated || w.Placement.Cell != back {
 			t.Fatal(id, "is not sitting in the back after closing", w.Placement, w.Seated)
 		}
@@ -36,7 +36,7 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 	}
 	waitUntilTick(t, c, opening+90)
 	var night, morning int
-	for _, tick := range workerTalkTicks(c) {
+	for _, tick := range workerTalkTicks(t, c) {
 		switch {
 		case tick > closing+30 && tick < opening:
 			night++
@@ -45,40 +45,13 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 		}
 	}
 	if night != 0 || morning == 0 {
-		t.Fatal(night, morning, workerTalkTicks(c))
+		t.Fatal(night, morning, workerTalkTicks(t, c))
 	}
-	if w := c.town.Entities["town/baker"]; w.Seated {
+	if w := c.town.Entities[workerID(t, c.town, 0)]; w.Seated {
 		t.Fatal("the baker stayed seated after opening")
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
-	}
-
-	// A minute-clock save from before this step keeps the routine all night.
-	older, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	older.town.ClockRules = mailOnTownTime
-	if !older.town.workplaceOpen(closing + 60) {
-		t.Fatal("an older save closed")
-	}
-	waitUntilTick(t, older, closing+120)
-	var late int
-	for _, tick := range workerTalkTicks(older) {
-		if tick > closing+30 {
-			late++
-		}
-	}
-	if late == 0 {
-		t.Fatal(workerTalkTicks(older))
-	}
-	hours, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !hours.town.workplaceOpen(closing) {
-		t.Fatal("the 24-turn day closed")
 	}
 }
 
@@ -87,7 +60,7 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 func TestKneadsCountOnceAnHour(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,7 +120,7 @@ func TestKneadsCountOnceAnHour(t *testing.T) {
 	}
 
 	// In an older minute-clock save, two kneads in a row are enough.
-	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	older, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

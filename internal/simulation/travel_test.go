@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -25,7 +26,7 @@ func trip(t *testing.T, c *Coordinator, label string, target string) []Result {
 // goes in; another goes back out to the street. Each step is a turn.
 func TestGoIntoTheTownInOneCommand(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Practice: true, Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,14 +46,15 @@ func TestGoIntoTheTownInOneCommand(t *testing.T) {
 		t.Fatal("went into the bakery twice", again)
 	}
 	out := trip(t, c, "out", "town/street")
-	if last := out[len(out)-1]; last.Message != "You step out onto the street." || len(out) != 2 {
-		t.Fatal(out)
+	// Stepping out comes first; on hard the workers may then introduce themselves.
+	if last := out[len(out)-1]; !strings.HasPrefix(last.Message, "You step out onto the street.") || len(out) != 2 {
+		t.Fatalf("%d %q", len(out), last.Message)
 	}
 	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
 	// Somewhere that isn't a place to go into is refused.
-	if r := trip(t, c, "crate", "town/object-1"); r[0].Status == "accepted" {
+	if r := trip(t, c, "crate", c.town.supplyHolderID()); r[0].Status == "accepted" {
 		t.Fatal("went into the crate", r)
 	}
 }
@@ -61,7 +63,7 @@ func TestGoIntoTheTownInOneCommand(t *testing.T) {
 // until it arrives.
 func TestATripPausesWhenSomeoneSpeaks(t *testing.T) {
 	t.Parallel()
-	c, _ := (TownSetup{Practice: true, Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, _ := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	b := c.town
 	p := Proposal{Action: ActionGoInto, Args: ActionArgs{Target: b.InteriorID}}
 	if on, paused := b.tripGoesOn(p, "town/player", false, nil); !on || paused {

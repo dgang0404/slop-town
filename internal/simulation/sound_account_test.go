@@ -9,17 +9,24 @@ import (
 
 func TestSoundChoicesBelongToTheListener(t *testing.T) {
 	t.Parallel()
-	const player, porter = "town/player", "town/porter"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	porter := workerID(t, c.town, 1)
 	r := c.SubmitTurn(player, spatialProposal(c, "listen", ActionListen, ActionArgs{}))
 	if !slices.Equal(r.Observation.Heard, []PerceptionKind{DoorCreak, Footsteps}) {
 		t.Fatal(r)
 	}
 	choices, err := c.DialogueChoices(player, porter)
-	if err != nil || len(choices) > 11 {
+	shares := 0
+	for _, choice := range choices {
+		if choice.Line.Intent == "share" {
+			shares++
+		}
+	}
+	if err != nil || shares != 2 { // One line for each sound heard, no more.
 		t.Fatal(choices, err)
 	}
 	sources := make(map[PerceptionKind]uint64)

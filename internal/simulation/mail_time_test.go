@@ -6,19 +6,17 @@ import (
 	"testing"
 )
 
-// postToPorter introduces the player to the porter, asks for their address
-// and posts a letter, the way the mail test does on the 24-turn day.
-func postToPorter(t *testing.T, c *Coordinator) letter {
+// postTo introduces the player to someone beside them, asks for their
+// address and posts them a letter.
+func postTo(t *testing.T, c *Coordinator, porter string) letter {
 	t.Helper()
-	const player, porter = "town/player", "town/porter"
+	const player = "town/player"
 	act := func(kind ActionKind, args ActionArgs) {
 		t.Helper()
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("post-", c.clock.Tick()), kind, args)); r.Status != "accepted" {
 			t.Fatal(kind, r)
 		}
 	}
-	act(ActionWait, ActionArgs{})
-	act(ActionWait, ActionArgs{})
 	act(ActionIntroduce, ActionArgs{Target: porter})
 	act(ActionSpeak, ActionArgs{Target: porter, Speech: askAddress})
 	act(ActionPost, ActionArgs{Target: porter, Body: "Is the blue spoon yours?"})
@@ -37,18 +35,22 @@ func deliveredAt(c *Coordinator) int64 {
 	return 0
 }
 
-// On town time a letter takes three hours to arrive, as three turns did on
-// the 24-turn day. Earlier saves keep three turns.
+// On town time a letter takes three hours to arrive.
 func TestLettersTakeThreeHours(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	// On hard nobody knows the player yet. The porter, who has a post box
+	// (only the player and the workplace's staff have one so far), stands
+	// beside them.
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	porter := workerID(t, c.town, 1)
+	moveTo(c.town, porter, c.town.Entities["town/player"].Placement)
 	if c.town.ClockRules < mailOnTownTime || c.town.mailDelay() != 180 {
 		t.Fatal(c.town.ClockRules)
 	}
-	sent := postToPorter(t, c)
+	sent := postTo(t, c, porter)
 	waitUntilTick(t, c, sent.Tick+179)
 	if deliveredAt(c) != 0 || c.town.Letters[0].Delivered {
 		t.Fatal("the letter arrived early")
@@ -73,20 +75,5 @@ func TestLettersTakeThreeHours(t *testing.T) {
 	}
 	if _, err := RestoreTown(data, "town", c.clock); err != nil {
 		t.Fatal(err)
-	}
-
-	for _, rules := range []int{-1, plantsOnTownTime} {
-		older, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: rules >= 0}).NewCoordinator(Scope{"town", "main"}, 42)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if rules >= 0 {
-			older.town.ClockRules = rules
-		}
-		sent := postToPorter(t, older)
-		waitUntilTick(t, older, sent.Tick+mailTurns)
-		if got := deliveredAt(older); got != sent.Tick+mailTurns {
-			t.Fatal(rules, got)
-		}
 	}
 }

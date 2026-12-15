@@ -83,12 +83,12 @@ func TestATownMadeWithPacks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := (TownSetup{Difficulty: SuperHard, Practice: true, SecondTable: true, MinuteClock: true, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Difficulty: SuperHard, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := c.town
-	if story := b.HomeStory("town/player"); !strings.HasPrefix(story, "You lost a bet, and the ") {
+	if story := b.HomeStory("town/player"); !strings.HasPrefix(story, "You lost a bet, and ") || !strings.HasSuffix(story, " took you in.") || strings.Contains(story, "and the ") { // The host by name, with no "the".
 		t.Fatal(story)
 	}
 	q := b.Quests[0]
@@ -120,7 +120,7 @@ func TestATownMadeWithPacks(t *testing.T) {
 // supply is never asked for.
 func TestWantsMustBeSuppliable(t *testing.T) {
 	t.Parallel()
-	setup := TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true}
+	setup := fullTown(TownSetup{Difficulty: Hard})
 	plain, err := setup.Generate("town", NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
@@ -139,7 +139,7 @@ func TestWantsMustBeSuppliable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err = (TownSetup{Difficulty: Hard, Practice: true, SecondTable: true, MinuteClock: true, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err = fullTown(TownSetup{Difficulty: Hard, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil || len(c.town.Quests) != 0 {
 		t.Fatal("asked for something the town can't supply", err)
 	}

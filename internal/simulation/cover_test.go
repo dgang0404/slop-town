@@ -9,13 +9,13 @@ import (
 
 func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 	t.Parallel()
-	const player, baker, customer = "town/player", "town/baker", "town/customer"
-	const crate, door, spoon = "town/object-1", "town/door", "town/object-2"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
+	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "customer"}}}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := c.town
+	const player, door = "town/player", "town/door"
+	baker, customer, crate, spoon := workerID(t, b, 0), b.GivenID("customer"), b.supplyHolderID(), b.startingUtensilID()
 	box, entrance := b.Entities[crate], b.Entities[door]
 	entrance.Open = true
 	b.Entities[door] = entrance
@@ -27,7 +27,7 @@ func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 	b.Entities[player], b.Entities[baker], b.Entities[spoon] = across, hider, item
 	side := hider.Placement
 	side.Cell.Y++
-	b.Entities[customer] = SpatialEntity{Kind: Actor, Name: "customer", Placement: side}
+	moveTo(b, customer, side)
 	if before, err := c.Observe(player); err != nil || !before.hasTarget(baker) || !before.hasTarget(crate) {
 		t.Fatal(before, err)
 	}
@@ -86,12 +86,13 @@ func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 
 func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
 	t.Parallel()
-	const player, crate = "town/player", "town/object-1"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := c.town
+	crate := b.supplyHolderID()
 	actor, box := b.Entities[player], b.Entities[crate]
 	actor.Placement = box.Placement
 	b.Entities[player] = actor
@@ -122,12 +123,13 @@ func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
 
 func TestRestoreChecksCover(t *testing.T) {
 	t.Parallel()
-	const player, crate, spoon = "town/player", "town/object-1", "town/object-2"
-	c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 2)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := c.town
+	crate, spoon := b.supplyHolderID(), b.startingUtensilID()
 	actor := b.Entities[player]
 	actor.Placement = b.Entities[crate].Placement
 	actor.Placement.Cell.X++
@@ -156,10 +158,5 @@ func TestRestoreChecksCover(t *testing.T) {
 		if err := restore(); err == nil {
 			t.Fatal("restored invalid hiding place", e)
 		}
-	}
-	b.Entities[player] = actor
-	usePracticeVersion(b, stealthPracticeContentVersion)
-	if err := restore(); err == nil {
-		t.Fatal("restored a crouching actor under older rules")
 	}
 }

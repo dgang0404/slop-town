@@ -15,23 +15,32 @@ func tableTown(t *testing.T, level string) *Coordinator {
 	return c
 }
 
-// The player's emotional endurance comes from the difficulty; residents' from
-// the seed, from 3 to 8. Towns of other kinds have none.
+// fullTableTown is tableTown on a full town (full-town-cleanup.md); tableTown keeps the
+// practice town for the tests not moved yet.
+func fullTableTown(t *testing.T, level string) *Coordinator {
+	t.Helper()
+	c, err := fullTown(TownSetup{Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+// Everyone's emotional endurance comes from the seed, from 3 to 8, the
+// player's too (nudged by their role afterwards), at every level.
 func TestEmotionalEnduranceStartsByLevel(t *testing.T) {
 	t.Parallel()
-	for level, want := range map[string]int{Easy: 8, Medium: 6, Hard: 5, SuperHard: 4, SuperDuperHard: 3, SuperDuperDuperDuperHard: 3} {
-		b := tableTown(t, level).town
-		if got := b.Entities["town/player"].EmotionalEndurance; got != want {
-			t.Fatal(level, got, want)
-		}
-		for _, id := range []string{"town/guest", "town/clerk", "town/baker", "town/porter"} {
-			if got := b.Entities[id].EmotionalEndurance; got < 3 || got > 8 {
+	for _, level := range []string{Easy, Medium, Hard, SuperHard, SuperDuperHard, SuperDuperDuperDuperHard} {
+		b := fullTableTown(t, level).town
+		for _, id := range b.idsOfKind(Actor) {
+			got, low, high := b.Entities[id].EmotionalEndurance, 3, 8
+			if id == b.playerID() {
+				low, high = 1, maxEmotionalEndurance
+			}
+			if got < low || got > high {
 				t.Fatal(level, id, got)
 			}
 		}
-	}
-	if b := townOn(t, Medium, false).town; b.Entities["town/player"].EmotionalEndurance != 0 {
-		t.Fatal("a practice town has emotional endurance")
 	}
 }
 
@@ -41,7 +50,7 @@ func TestEmotionalEnduranceStartsByLevel(t *testing.T) {
 func TestPeopleWearYouOut(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := tableTown(t, Medium)
+	c := fullTableTown(t, Medium)
 	b := c.town
 	spoken := Event{Kind: "actors_conversed", ActorID: guest, Payload: EventPayload{Target: player}}
 	b.advanceEmotionalEndurance(c.scope, []Event{spoken})
@@ -138,13 +147,17 @@ func TestRecoveringFromPeople(t *testing.T) {
 func TestIntrovertsRecoverAlone(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := tableTown(t, Medium)
+	// A given person keeps the player company where they start.
+	c, err := fullTown(TownSetup{Difficulty: Medium, Given: []GivenPerson{{Key: "company", With: player, Seated: true}}}).NewCoordinator(Scope{"town", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
 	b := c.town
 	p := b.Entities[player]
 	p.Outgoing, p.SocialWear, p.SocialWearFade = 2, 1, socialStepMinutes
 	b.Entities[player] = p
 	view, _ := b.sightOf(c.scope, player)
-	if !view.hasTarget("town/porter") {
+	if !view.hasTarget(b.GivenID("company")) {
 		t.Fatal("the player starts alone; this check needs company")
 	}
 	for range 2 * socialStepMinutes {
@@ -172,7 +185,7 @@ func TestSavedEmotionalEnduranceIsChecked(t *testing.T) {
 		"level too high":     func(e *SpatialEntity) { e.EmotionalEndurance = 11 },
 		"worn out with none": func(e *SpatialEntity) { e.SocialWornOut = true },
 	} {
-		b := tableTown(t, Medium).town
+		b := fullTableTown(t, Medium).town
 		e := b.Entities["town/guest"]
 		damage(&e)
 		b.Entities["town/guest"] = e

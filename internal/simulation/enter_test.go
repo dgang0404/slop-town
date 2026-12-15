@@ -7,7 +7,7 @@ func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
 	t.Parallel()
 	newTown := func() *Coordinator {
 		t.Helper()
-		c, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -57,11 +57,12 @@ func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
 
 func TestEnterNeedsToBeAtTheDoor(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player, baker = "town/player", "town/baker"
+	const player = "town/player"
+	baker := workerID(t, c.town, 0)
 	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: "town/door"})); r.Status != "accepted" {
 		t.Fatal(r)
 	}

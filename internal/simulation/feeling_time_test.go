@@ -10,7 +10,7 @@ import (
 func TestReliefLastsAboutAnHour(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +52,7 @@ func TestReliefLastsAboutAnHour(t *testing.T) {
 	}
 
 	// A minute-clock save from before this step keeps three turns of relief.
-	older, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	older, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,12 +68,12 @@ func TestReliefLastsAboutAnHour(t *testing.T) {
 // save can hold that much but no more. Heavy answers come with the second table.
 func TestAHeavyAnswerFadesOverHours(t *testing.T) {
 	t.Parallel()
-	const baker = "town/baker"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, SecondTable: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := c.town
+	baker := workerID(t, b, 0)
 	set := func(minutes int) {
 		e := b.Entities[baker]
 		e.Occupied, e.WeightTurns = minutes > 0, minutes
@@ -104,11 +104,6 @@ func TestAHeavyAnswerFadesOverHours(t *testing.T) {
 	set(4*60 + 1)
 	if restores() {
 		t.Fatal("accepted more than four hours of weight")
-	}
-	b.ClockRules = fatigueOnTownTime
-	set(weightDuration + 1)
-	if restores() {
-		t.Fatal("an older save accepted minutes of weight")
 	}
 }
 

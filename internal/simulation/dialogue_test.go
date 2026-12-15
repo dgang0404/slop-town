@@ -10,18 +10,19 @@ import (
 
 func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 	t.Parallel()
-	const player, baker, porter = "town/player", "town/baker", "town/porter"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
 	for i := range 3 {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint(i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
 
-	// The porter introduced themselves to the baker on tick three.
+	// The porter introduced themselves to the baker on tick three, in their own pronouns.
 	lines := func(from, to string) []DialogueChoice {
 		t.Helper()
 		choices, err := c.DialogueChoices(from, to)
@@ -40,7 +41,7 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 		t.Fatalf("missing %q in %v", words, choices)
 		return SpeechLine{}
 	}
-	const report = "The porter introduced themselves to me."
+	report := "The porter introduced " + c.town.pronounReflexive(porter) + " to me." // In their own pronouns.
 	known := find(lines(baker, player), report)
 	if known.Source == 0 {
 		t.Fatal(known)
@@ -78,16 +79,24 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 			t.Fatal(tc, exchanges)
 		}
 	}
-	confirm := find(lines(player, baker), "So the porter introduced themselves to you?")
-	if confirm.Source != known.Source {
+	// The follow-up the player can ask the baker. In a full town newer
+	// memories (the baker smiling as they told it) can crowd it off the
+	// eleven-line menu, so its words and source are checked directly.
+	var confirm SpeechLine
+	for _, e := range c.town.Notebooks[player] {
+		if e.Action == ActionSpeak && e.Subject == baker && e.Reported != 0 {
+			line, words := c.town.memoryLine(e, player, baker)
+			if words != "So the porter introduced "+c.town.pronounReflexive(porter)+" to you?" {
+				t.Fatal(words)
+			}
+			confirm = line
+		}
+	}
+	if confirm.Intent != "confirm" || confirm.Source != known.Source {
 		t.Fatal(confirm)
 	}
 	bad := spatialProposal(c, "wrong-source", ActionSpeak, ActionArgs{Target: porter, Speech: confirm})
 	if r := submitUnchanged(t, c, player, bad); r.Code != "line_unavailable" {
-		t.Fatal(r)
-	}
-	say = spatialProposal(c, "confirm", ActionSpeak, ActionArgs{Target: baker, Speech: confirm})
-	if r := c.Submit(player, say); r.Status != "accepted" || !strings.Contains(r.Message, "Yes.") {
 		t.Fatal(r)
 	}
 
@@ -110,11 +119,12 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 
 func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 	t.Parallel()
-	const player, porter = "town/player", "town/porter"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	porter := workerID(t, c.town, 1)
 	wait := spatialProposal(c, "wait", ActionWait, ActionArgs{})
 	if r := c.Submit(player, wait); r.Status != "accepted" {
 		t.Fatal(r)
@@ -124,8 +134,11 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 		c.town.Entities["town/"+e.Name] = e
 	}
 	choices, err := c.DialogueChoices(player, porter)
-	if err != nil || len(choices) != 11 {
-		t.Fatal(choices, err)
+	// Eleven lines, then the few that always come after the limit
+	// (lending a hand, the odd egg) so they never renumber the rest.
+	capped := slices.IndexFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == "ask_work" || c.Line.Intent == "ask_eggs" })
+	if err != nil || capped != 11 {
+		t.Fatal(capped, choices, err)
 	}
 	again, err := c.DialogueChoices(player, porter)
 	if err != nil || !slices.Equal(choices, again) {
@@ -138,11 +151,9 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 		}
 		seen[c.Words] = true
 	}
-	choice := choices[10]
-	p := spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: porter, Speech: choice.Line})
-	hidden := c.town.Entities[choice.Line.Topic]
-	hidden.Placement = Placement{HolderID: "town/object-1"}
-	c.town.Entities[choice.Line.Topic] = hidden
+	// Asking about a parcel the menu didn't offer (a full town's eleven lines
+	// fill before "Can you see…?" comes) is refused like a stale choice.
+	p := spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "town/parcel 00", Intent: "notice", Tone: "curious"}})
 	if r := submitUnchanged(t, c, player, p); r.Code != "line_unavailable" {
 		t.Fatal(r)
 	}
@@ -157,11 +168,12 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 
 func TestDialogueAnswersFromListenersOwnView(t *testing.T) {
 	t.Parallel()
-	const player, porter, spoon = "town/player", "town/porter", "town/object-2"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	porter, spoon := workerID(t, c.town, 1), c.town.startingUtensilID()
 	b := c.town
 	worker := b.Entities[porter]
 	worker.Placement = b.Entities[player].Placement
@@ -170,6 +182,7 @@ func TestDialogueAnswersFromListenersOwnView(t *testing.T) {
 	item := b.Entities[spoon]
 	item.Placement = Placement{HolderID: player}
 	b.Entities[spoon] = item
+	// The reply comes from the porter's own view.
 	ask := func(line SpeechLine, want string) {
 		t.Helper()
 		p := spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: porter, Speech: line})
@@ -178,7 +191,26 @@ func TestDialogueAnswersFromListenersOwnView(t *testing.T) {
 			t.Fatal(failure, effect)
 		}
 	}
-	ask(SpeechLine{Topic: spoon, Intent: "notice", Tone: "curious"}, "I can't see it from here.")
+	// "Can you see…?" comes past a full town's eleven lines, so its rule is
+	// asked directly.
+	notice := func(line SpeechLine, want string) {
+		t.Helper()
+		view, err := b.Observe(c.scope, porter)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if x := b.answer(player, view, DialogueChoice{Line: line}); x.Reply != want {
+			t.Fatal(x.Reply, "want", want)
+		}
+	}
+	// On hard they meet first.
+	if r := c.Submit(player, spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: porter})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	b, worker = c.town, c.town.Entities[porter] // The turn made a new town.
+	worker.SeekingRestSpot = true
+	b.Entities[porter] = worker
+	notice(SpeechLine{Topic: spoon, Intent: "notice", Tone: "curious"}, "I can't see it from here.")
 	condition := SpeechLine{Topic: "condition", Intent: "ask", Tone: "gentle"}
 	ask(condition, "I could use a place to sit.")
 	worker.SeekingRestSpot, worker.ReliefTurns = false, reliefDuration

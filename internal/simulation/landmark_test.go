@@ -8,11 +8,12 @@ import (
 
 func TestDoorwaySightingsComeFromTheObserversView(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const player, porter, door, crate, spoon = "town/player", "town/porter", "town/door", "town/object-1", "town/object-2"
+	const player, door = "town/player", "town/door"
+	porter, crate, spoon := workerID(t, c.town, 1), c.town.supplyHolderID(), c.town.startingUtensilID()
 	entities := c.town.Entities
 	position := func(ref string, x, y int) {
 		e := entities[ref]
@@ -56,10 +57,5 @@ func TestDoorwaySightingsComeFromTheObserversView(t *testing.T) {
 	threshold, err := c.Scene(porter)
 	if err != nil || threshold.Landmarks[player] != InWorkplaceDoorway || threshold.hasTarget(spoon) || threshold.Landmarks[spoon] != "" {
 		t.Fatal(threshold, err)
-	}
-	usePracticeVersion(c.town, harvestContentVersion)
-	old, err := c.Scene(porter)
-	if err != nil || len(old.Landmarks) != 0 || !strings.Contains(old.Text, "You see the player to the east.") {
-		t.Fatal("earlier scene lost its bearings", old, err)
 	}
 }

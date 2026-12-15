@@ -31,11 +31,7 @@ func longWait(t *testing.T, c *Coordinator, actor string, args ActionArgs) (Resu
 func TestLongWaitsAreChecked(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	minute, err := (TownSetup{MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	hours, err := (TownSetup{Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	minute, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +46,6 @@ func TestLongWaitsAreChecked(t *testing.T) {
 		{minute, spatialProposal(minute, "target", ActionWait, ActionArgs{Target: "town/door"}), "Wait takes a number of minutes or a time of day."},
 		{minute, spatialProposal(minute, "teatime", ActionWait, ActionArgs{Until: "teatime"}), "That is not a time of day you can wait for."},
 		{minute, spatialProposal(minute, "already", ActionWait, ActionArgs{Until: "early morning"}), "It is already early morning."},
-		{hours, spatialProposal(hours, "no-clock", ActionWait, ActionArgs{Until: "morning"}), "Without the minute clock, you can only wait a number of turns."},
 	} {
 		if r := submitUnchanged(t, tc.c, player, tc.p); r.Status != "rejected" || r.Message != tc.message {
 			t.Fatal(tc.p.RequestID, r)
@@ -58,23 +53,22 @@ func TestLongWaitsAreChecked(t *testing.T) {
 	}
 }
 
-// In a quiet town a wait runs its full length, one turn per minute.
+// Somewhere quiet a wait runs its full length, one turn per minute. In a
+// full town that's at home: the street is busy.
 func TestALongWaitRunsItsLength(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := (TownSetup{MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	walkHome(t, c)
+	start := c.clock.Tick()
 	r, turns := longWait(t, c, player, ActionArgs{Minutes: 45})
-	if turns != 45 || c.clock.Tick() != 45 || strings.Contains(r.Message, "stop") {
-		t.Fatal(turns, c.clock.Tick(), r)
+	if turns != 45 || c.clock.Tick() != start+45 || strings.Contains(r.Message, "stop") {
+		t.Fatal(turns, c.clock.Tick()-start, r)
 	}
 	// Waiting until a time of day stops on the first minute of it.
-	r, turns = longWait(t, c, player, ActionArgs{Until: "morning"})
-	if c.clock.Tick() != 60 || turns != 15 || !strings.HasSuffix(r.Message, "It is morning now.") {
-		t.Fatal(turns, c.clock.Tick(), r)
-	}
 	r, _ = longWait(t, c, player, ActionArgs{Until: "around noon"})
 	if c.town.ClockMinute(c.clock.Tick()) != 11*60 || !strings.HasSuffix(r.Message, "It is around noon now.") {
 		t.Fatal(c.town.ClockMinute(c.clock.Tick()), r)
@@ -83,14 +77,6 @@ func TestALongWaitRunsItsLength(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "one", ActionWait, ActionArgs{Minutes: 1})); r.Status != "accepted" || r.ContinueWalk || r.Message != "You wait." {
 		t.Fatal(r)
 	}
-	// On the 24-turn day a long wait counts turns.
-	hours, err := (TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, turns := longWait(t, hours, player, ActionArgs{Minutes: 30}); turns != 30 || hours.clock.Tick() != 30 {
-		t.Fatal(turns)
-	}
 }
 
 // Something the character notices ends the wait early: here the workers
@@ -98,7 +84,7 @@ func TestALongWaitRunsItsLength(t *testing.T) {
 func TestNoticingSomethingEndsALongWait(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := (TownSetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +94,7 @@ func TestNoticingSomethingEndsALongWait(t *testing.T) {
 		r, turns := longWait(t, c, player, ActionArgs{Minutes: 60})
 		if turns < 60 {
 			stops++
-			if !strings.HasSuffix(r.Message, "You stop waiting.") || c.clock.Tick() != start+int64(turns) {
+			if !strings.Contains(r.Message, "You stop waiting.") || c.clock.Tick() != start+int64(turns) { // Then why.
 				t.Fatal(turns, r)
 			}
 		}

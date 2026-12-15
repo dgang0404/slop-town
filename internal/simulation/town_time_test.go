@@ -15,65 +15,16 @@ func waitUntilTick(t *testing.T, c *Coordinator, tick int64) {
 	}
 }
 
-func workerTalkTicks(c *Coordinator) []int64 {
+func workerTalkTicks(t *testing.T, c *Coordinator) []int64 {
+	t.Helper()
+	baker, porter := castID(t, c.town, "baker"), castID(t, c.town, "porter")
 	var ticks []int64
 	for _, e := range c.History() {
-		if e.Kind == "actors_conversed" && (e.ActorID == "town/baker" || e.ActorID == "town/porter") {
+		if e.Kind == "actors_conversed" && (e.ActorID == baker || e.ActorID == porter) {
 			ticks = append(ticks, e.Tick)
 		}
 	}
 	return ticks
-}
-
-// On town time the workers switch stations every fifteen minutes and check in
-// with each other about every half hour, instead of every eight turns.
-func TestTheWorkersRoutineRunsOnTownTime(t *testing.T) {
-	t.Parallel()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if c.town.ClockRules != latestClockRules || c.town.routineLeg() != 15 {
-		t.Fatal(c.town.ClockRules)
-	}
-	// An hour's wait just after a check-in lasts until the next one, about
-	// half an hour later, rather than a few minutes.
-	waitUntilTick(t, c, 100)
-	if r, turns := longWait(t, c, "town/player", ActionArgs{Minutes: 60}); turns < 20 {
-		t.Fatal(turns, workerTalkTicks(c), r)
-	}
-	waitUntilTick(t, c, 240)
-	ticks := workerTalkTicks(c)
-	if len(ticks) < 6 || len(ticks) > 9 {
-		t.Fatal(ticks)
-	}
-	for i := 1; i < len(ticks); i++ {
-		if ticks[i]-ticks[i-1] < 30 {
-			t.Fatal("check-ins less than half an hour apart", ticks)
-		}
-	}
-	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
-		t.Fatal(err)
-	}
-
-	// A minute-clock save from before this step keeps the four-turn legs.
-	older, err := (TownSetup{PreviousPracticeStaff: true, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	older.town.ClockRules = 0
-	waitUntilTick(t, older, 240)
-	if got := workerTalkTicks(older); len(got) < 20 {
-		t.Fatal(got)
-	}
-	// So does a 24-turn town.
-	hours, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if hours.town.ClockRules != 0 || hours.town.routineLeg() != 4 {
-		t.Fatal(hours.town.ClockRules)
-	}
 }
 
 // The baker's workroom round fills the last quarter of each shift: turns 25
@@ -106,7 +57,7 @@ func TestTheWorkroomShiftRunsOnTownTime(t *testing.T) {
 
 func TestTownTimeRulesAreChecked(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

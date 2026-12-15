@@ -614,7 +614,8 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + e.Payload.Body
 					result.TalkWith, result.TalkAbout = e.ActorID, greetingLine
 				} else {
-					result.Message += "\nThe " + nextTown.Entities[e.ActorID].Name + " introduces themselves to you."
+					// By name or by role, and in their own pronouns.
+					result.Message += "\n" + capitalize(nextTown.theName(e.ActorID)) + " introduces " + nextTown.pronounReflexive(e.ActorID) + " to you."
 				}
 			}
 		}

@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "github.com/dgang0404/slop-town/internal/storage/lexicon"
+import (
+	"net/url"
+	"testing"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
+)
 
 func init() {
 	if ApplyBundledLexicon == nil {
@@ -70,4 +75,57 @@ func fullTown(setup TownSetup) TownSetup {
 		setup.Town = TownVillage
 	}
 	return townCatalog(setup)
+}
+
+// castID is the ID of the one person in town called by a role's name, such
+// as the baker or the porter: in a full town they're numbered townsfolk-like
+// IDs, not town/baker. A test that needs someone the town hasn't got gives
+// them (given.go).
+func castID(t *testing.T, b *Town, name string) string {
+	t.Helper()
+	found := ""
+	for id, e := range b.Entities {
+		if e.Kind == Actor && e.Name == name {
+			if found != "" {
+				t.Fatalf("two people called %q", name)
+			}
+			found = id
+		}
+	}
+	if found == "" {
+		t.Fatalf("nobody called %q", name)
+	}
+	return found
+}
+
+// mustTown makes the setup's town on a seed, or fails the test.
+func (setup TownSetup) mustTown(t *testing.T, seed int64) *Town {
+	t.Helper()
+	c, err := setup.NewCoordinator(Scope{"town", "main"}, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c.town
+}
+
+// workerID is the workplace's i-th worker (0 for the first, where the baker
+// was, 1 for the second, where the porter was), whatever the seed made their
+// job: on some seeds the workplace isn't a bakery.
+func workerID(t *testing.T, b *Town, i int) string {
+	t.Helper()
+	if i >= len(b.Staff) || b.Staff[i].PersonID == "" {
+		t.Fatalf("the workplace has no worker %d", i)
+	}
+	return url.PathEscape(b.WorldID) + "/" + b.Staff[i].PersonID
+}
+
+// fullFeelingsTown is feelingsTown on a full town (full-town-cleanup.md); feelingsTown keeps the
+// practice town for the tests not moved yet.
+func fullFeelingsTown(t *testing.T, seed int64) *Coordinator {
+	t.Helper()
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
 }

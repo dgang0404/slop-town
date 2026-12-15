@@ -10,12 +10,14 @@ import (
 
 func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
 	t.Parallel()
-	const player, porter, baker = "town/player", "town/porter", "town/baker"
+	const player = "town/player"
 	const street, shop = "town/street-phone", "town/bakery-phone"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker := workerID(t, c.town, 0)
+	porter := workerID(t, c.town, 1)
 	act := func(who string, action ActionKind, args ActionArgs) Result {
 		t.Helper()
 		r := c.Submit(who, spatialProposal(c, fmt.Sprint(c.clock.Tick()+1), action, args))

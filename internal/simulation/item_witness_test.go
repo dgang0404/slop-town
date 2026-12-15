@@ -9,12 +9,14 @@ import (
 
 func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 	t.Parallel()
-	const player, baker, outside = "town/player", "town/baker", "town/miller"
-	const crate, spoon, other = "town/object-1", "town/object-2", "town/other-spoon"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player, other = "town/player", "town/other-spoon"
+	// A given person stands out on the street, out of sight.
+	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "outside"}}}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker, crate, spoon := workerID(t, c.town, 0), c.town.supplyHolderID(), c.town.startingUtensilID()
+	outside := c.town.GivenID("outside")
 	b := c.town
 	at := b.Entities[crate].Placement
 	for _, id := range []string{player, baker} {
@@ -22,7 +24,7 @@ func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 		actor.Placement = at
 		b.Entities[id] = actor
 	}
-	b.Entities[outside] = SpatialEntity{Name: "miller", Kind: Actor, Placement: Placement{Cell: CellPosition{FloorID: b.FloorID}}}
+	moveTo(b, outside, Placement{Cell: CellPosition{FloorID: b.FloorID, X: 0, Y: len(b.Cells) - 1}})
 	b.Entities[other] = SpatialEntity{Name: b.Entities[spoon].Name, Kind: Item, Portable: true, Placement: Placement{HolderID: baker}}
 	for i, action := range []ActionKind{ActionOpen, ActionTake, ActionPut, ActionTake, ActionDrop} {
 		args := ActionArgs{Target: spoon}
@@ -85,12 +87,13 @@ func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 
 func TestPutNeedsAVisibleActorAndDestination(t *testing.T) {
 	t.Parallel()
-	const player, baker, crate, spoon = "town/player", "town/baker", "town/object-1", "town/object-2"
+	const player = "town/player"
 	for _, atDoor := range []bool{true, false} {
-		c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
+		baker, crate, spoon := workerID(t, c.town, 0), c.town.supplyHolderID(), c.town.startingUtensilID()
 		b := c.town
 		door := b.Entities["town/door"]
 		door.Open = true

@@ -10,30 +10,26 @@ import (
 
 func TestResidentCheckInDuringWork(t *testing.T) {
 	t.Parallel()
-	const player, baker, porter = "town/player", "town/baker", "town/porter"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// At tick four the player turns the corner inside the bakery. Both
-	// workers have finished their trip to the shopfront and are out of view.
-	for i, dir := range []Direction{"", East, East, South, "", "", "", ""} {
-		p := spatialProposal(c, fmt.Sprint(i+1), ActionWait, ActionArgs{})
-		if dir != "" {
-			p.Action, p.Args.Direction = ActionMove, dir
-		}
-		r := c.Submit(player, p)
-		if r.Status != "accepted" {
-			t.Fatal(r)
-		}
-		if i == 3 && (r.Observation.hasTarget(baker) || r.Observation.hasTarget(porter) || strings.Contains(r.Message, "holding up")) {
+	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
+	// The player waits at the far end of the street, out of view.
+	far := c.town.Entities[player].Placement
+	far.Cell.X, far.Cell.Y = 0, len(c.town.Cells)-1
+	moveTo(c.town, player, far)
+	for i := range 8 {
+		r := c.Submit(player, spatialProposal(c, fmt.Sprint(i+1), ActionWait, ActionArgs{}))
+		if r.Status != "accepted" || r.Observation.hasTarget(baker) || r.Observation.hasTarget(porter) || strings.Contains(r.Message, "holding up") {
 			t.Fatal(r)
 		}
 	}
 	var meetings []Event
 	history := c.History()
 	for _, event := range history {
-		if event.Kind == "actors_conversed" {
+		if event.Kind == "actors_conversed" && (event.ActorID == baker || event.ActorID == porter) {
 			meetings = append(meetings, event)
 		}
 	}
@@ -42,7 +38,7 @@ func TestResidentCheckInDuringWork(t *testing.T) {
 	}
 	meet := meetings[0]
 	if meet.Tick != 4 || meet.ActorID != baker || meet.Payload.Target != porter || meet.Payload.Dialogue != (Exchange{Question: checkInQuestion, Condition: doingFine}) ||
-		meet.ParentID != history[meet.Sequence-2].ID || history[meet.Sequence-2].Kind != "actor_moved" {
+		!slices.ContainsFunc(history, func(e Event) bool { return e.ID == meet.ParentID && e.Sequence < meet.Sequence }) {
 		t.Fatal(meet)
 	}
 
@@ -77,11 +73,11 @@ func TestResidentCheckInDuringWork(t *testing.T) {
 
 func TestResidentCheckInRequiresBothWorkers(t *testing.T) {
 	t.Parallel()
-	const baker, porter = "town/baker", "town/porter"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
 	b := c.town
 	front := b.Entities["town/player"].Placement
 	for _, id := range []string{baker, porter} {

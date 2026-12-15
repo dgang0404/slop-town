@@ -3,18 +3,18 @@ package simulation
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 	"testing"
 )
 
 func TestAddressesAndSealedLettersBelongToTheirRecipient(t *testing.T) {
 	t.Parallel()
-	const player, porter, baker = "town/player", "town/porter", "town/baker"
-	c, err := (TownSetup{PreviousPracticeStaff: true, Difficulty: Hard, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	const player = "town/player"
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	porter, baker := workerID(t, c.town, 1), workerID(t, c.town, 0)
 	act := func(who string, kind ActionKind, args ActionArgs) Result {
 		t.Helper()
 		r := c.Submit(who, spatialProposal(c, fmt.Sprint(c.clock.Tick()+1), kind, args))
@@ -50,7 +50,7 @@ func TestAddressesAndSealedLettersBelongToTheirRecipient(t *testing.T) {
 		}
 	}
 	act(player, ActionPost, post)
-	for range mailTurns {
+	for range c.town.mailDelay() { // Three hours on town time.
 		if r := submitUnchanged(t, c, porter, spatialProposal(c, "early", ActionReadLetter, ActionArgs{})); r.Code != "no_letter" {
 			t.Fatal(r)
 		}
@@ -94,26 +94,5 @@ func TestAddressesAndSealedLettersBelongToTheirRecipient(t *testing.T) {
 		if _, err := RestoreTown(data, "town", c.clock); err == nil {
 			t.Fatal("restored impossible letter", c.town.Letters[0])
 		}
-	}
-}
-
-func TestEarlierTownKeepsItsConversationChoices(t *testing.T) {
-	t.Parallel()
-	c, err := (TownSetup{PreviousPracticeStaff: true, Practice: true}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	usePracticeVersion(c.town, landmarkContentVersion)
-	for i := range 4 {
-		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint(i), ActionWait, ActionArgs{})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
-	choices, err := c.DialogueChoices("town/player", "town/porter")
-	if err != nil || len(choices) == 0 || slices.ContainsFunc(choices, func(c DialogueChoice) bool { return c.Line == askAddress || c.Line == offerAddress }) {
-		t.Fatal(choices, err)
-	}
-	if r := submitUnchanged(t, c, "town/player", spatialProposal(c, "old", ActionReadLetter, ActionArgs{})); r.Code != "action_unavailable" {
-		t.Fatal(r)
 	}
 }

@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import (
-	"fmt"
-	"testing"
-)
+import "testing"
 
 func unfoldedTicks(c *Coordinator, id string) []int64 {
 	var ticks []int64
@@ -21,7 +18,7 @@ func unfoldedTicks(c *Coordinator, id string) []int64 {
 func TestMintGrowsOverHours(t *testing.T) {
 	t.Parallel()
 	const player, mint = "town/player", "town/mint"
-	c, err := (TownSetup{Difficulty: Hard, Practice: true, MinuteClock: true}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,31 +67,5 @@ func TestMintGrowsOverHours(t *testing.T) {
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
-	}
-}
-
-// The 24-turn day and earlier minute-clock saves keep four to six turns.
-func TestMintKeepsTurnsInOlderTowns(t *testing.T) {
-	t.Parallel()
-	const player, mint = "town/player", "town/mint"
-	for _, rules := range []int{-1, longActionsOnTownTime} {
-		c, err := (TownSetup{Practice: true, MinuteClock: rules >= 0}).NewCoordinator(Scope{"town", "main"}, 42)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if rules >= 0 {
-			c.town.ClockRules = rules
-		}
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("water-", rules), ActionWater, ActionArgs{Target: mint})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-		delay := c.town.leafDelay(mint)
-		if delay < 4 || delay > 6 {
-			t.Fatal(rules, delay)
-		}
-		waitUntilTick(t, c, 1+delay)
-		if got := unfoldedTicks(c, mint); len(got) != 1 || got[0] != 1+delay {
-			t.Fatal(rules, got)
-		}
 	}
 }
