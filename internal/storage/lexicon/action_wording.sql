@@ -488,7 +488,7 @@ The {name} replies, “{reply}”'),
  ('journal-perception-knock','I heard a knock.'),
  ('journal-perception-shout_for_help','I heard someone shout for help.'),
  ('journal-perception-scuffle','I heard a scuffle.'),
- ('journal-perception-dim_light','The light was dim.',
+ ('journal-perception-dim_light','The light was dim.'),
  ('recap-frame-journal','Looking back on the day: {lines}'),
  ('recap-frame-sleep','Looking back on the day: {lines}'),
  ('recap-frame-story','The day so far: {lines}'),
@@ -686,7 +686,7 @@ The {name} replies, “{reply}”'),
  ('journal-people-quoted','They said, “{words}”'),
  ('journal-people-address','Mailing address: {address}. Shared on {date}.'),
  ('journal-people-phone','Telephone: {number}. Shared on {date}.'),
- ('journal-people-meeting-on',' on {date}.',
+ ('journal-people-meeting-on',' on {date}.'),
  ('recap-voice-low-beat-met','I met {who}.'),
  ('recap-voice-low-beat-death','{Who} is dead.'),
  ('recap-voice-low-beat-found-dead','I found {who} dead.'),
@@ -980,16 +980,26 @@ INSERT INTO pattern VALUES
  ('spatial-call-answered','The {name} answers your call. You ask, “{question}” The {name} replies, “{reply}”'),
  ('spatial-harvest-mint','You harvest a mint sprig from the {name}.'),
  ('dialogue-say','You say, “{words}”'),
- ('dialogue-say-reply','You say, “{words}”\nThe {name} replies, “{reply}”'),
- ('dialogue-tell-reply','You tell the {name}, “{words}”\nThe {name} replies, “{reply}”'),
- ('dialogue-table-ask-silent','You ask the table, “{words}”\nNobody at the table answers.'),
- ('dialogue-table-ask-reply','You ask the table, “{words}”\nThe {name} replies, “{reply}”'),
- ('dialogue-ask-chime','You ask the {asked}, “{words}”\nThe {name} answers first, “{reply}”'),
- ('dialogue-quiet-ask','You quietly ask the {name}, “{words}”\nThe {name} answers quietly, “{reply}”'),
- ('dialogue-draw-in','You turn to the {name}. “{address}”\nThe {name} replies, “{reply}”'),
- ('dialogue-hear-out','You turn to the {name}. “{words}”\nThe {name} tells you about it, then says, “{reply}”'),
- ('dialogue-cut-in-lost','You try to cut in, “{words}”\nThe {name} talks over you, and nobody hears it.'),
- ('dialogue-table-talked-over','You ask the table, “{words}”\nThe {name} talks over you, and nobody hears your question.'),
+ ('dialogue-say-reply','You say, “{words}”
+The {name} replies, “{reply}”'),
+ ('dialogue-tell-reply','You tell the {name}, “{words}”
+The {name} replies, “{reply}”'),
+ ('dialogue-table-ask-silent','You ask the table, “{words}”
+Nobody at the table answers.'),
+ ('dialogue-table-ask-reply','You ask the table, “{words}”
+The {name} replies, “{reply}”'),
+ ('dialogue-ask-chime','You ask the {asked}, “{words}”
+The {name} answers first, “{reply}”'),
+ ('dialogue-quiet-ask','You quietly ask the {name}, “{words}”
+The {name} answers quietly, “{reply}”'),
+ ('dialogue-draw-in','You turn to the {name}. “{address}”
+The {name} replies, “{reply}”'),
+ ('dialogue-hear-out','You turn to the {name}. “{words}”
+The {name} tells you about it, then says, “{reply}”'),
+ ('dialogue-cut-in-lost','You try to cut in, “{words}”
+The {name} talks over you, and nobody hears it.'),
+ ('dialogue-table-talked-over','You ask the table, “{words}”
+The {name} talks over you, and nobody hears your question.'),
  ('moment-sleep-begin','You lie down and go to sleep.'),
  ('moment-examine-find','You find the {name} {state}'),
  ('moment-examine-not-breathing','. {breath}'),
@@ -1475,14 +1485,14 @@ INSERT INTO pattern VALUES
  ('scene-landmark-on-street','outside on the street'),
  ('scene-landmark-in-bakery','inside the bakery'),
  ('scene-landmark-in-bakery-doorway','in the bakery doorway'),
- ('examine-not-breathing-they','They aren't breathing'),
- ('examine-not-breathing-subject','{subject} isn't breathing'),
+ ('examine-not-breathing-they','They aren''t breathing'),
+ ('examine-not-breathing-subject','{subject} isn''t breathing'),
  ('cast-identity-sentence','You are {identity}.'),
  ('overhear-through-door','Through the {door}, you catch words: '),
  ('overhear-nearby','You catch words nearby: '),
  ('sympathy-heard','You hear {speaker} tell {target}, “{words}” {answerer} answers, “{answer}”'),
  ('confession-words','I have to tell someone. It was me. {victim}. I never meant it to go so far.'),
- ('confession-heard-fragment','“{words}” I couldn't tell who said it.'),
+ ('confession-heard-fragment','“{words}” I couldn''t tell who said it.'),
  ('confession-heard-full','{subject} told {target}, “{words}”'),
  ('reread-words-fragment',' You catch a few words nearby, but not who said them.'),
  ('reread-talking-with',' You hear {one} talking with {other}.'),
@@ -1503,7 +1513,7 @@ INSERT INTO pattern VALUES
  ('grief-reply-brisk-2','I''m keeping busy. It helps.'),
  ('grief-reply-raw-0','Everyone keeps saying that.'),
  ('grief-reply-raw-1','Sorry doesn''t bring them back.'),
- ('grief-reply-raw-2','I don''t want to hear it today.'));
+ ('grief-reply-raw-2','I don''t want to hear it today.');
 
 CREATE TABLE command_hint (
  prefix TEXT NOT NULL PRIMARY KEY,

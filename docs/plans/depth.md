@@ -1368,6 +1368,8 @@ Reading the seed-42 watching printout: while the player waited on the street, �
 
 **For the owner to decide:** should a known townsperson passing beside the player stop a wait at all? Version 102 meant passing by not to stop one. On a narrow street, though, passing by is the next square, so it nearly always does. I tried not stopping. That made waits run to the hour asked for, but the printouts lost the moments when the player catches someone in passing: the base game's greetings to Lina Rossi and Imani Kowalski, and the seed-42 mystery's naming of Caspian Osei, when he walks past in the afternoon. A player waiting on the street has no other way to catch someone; there's no “wait for Lina Rossi”. Options: keep stopping (as now); stop only for someone the player keeps a memory of, a liar caught out say, which kept the mysteries solved; or add a way to wait for a named person. Each changes how play feels, so I've left it as it is.
 
+**The owner's answer (15 December 2026):** the same rule as big towns, in every size of town. Someone passing by stops a wait only if they're family or someone the player likes. Anyone who speaks to the player or comes up to them still stops it.
+
 The full offline Go suite passed (simulation 2007 s). The Phase 0 check passed (simulation 1726 s), and both seed-42 smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. Printouts checked: all nine replayed against 234; each changed only by those words.
 
 Also found reading seed-28 overhearing, for the owner: a body stays where it fell for days (Pablo Kim is still in the street on day 3). Nothing takes it away yet. A laying-out or funeral would be new behaviour, and it touches the windows-of-time idea (“a trail that goes cold after the funeral”), so it's left for the owner.
@@ -1496,7 +1498,7 @@ The owner asked that townsfolk not all eat and sleep at the same time and in the
 - **Breakfast habits.** Each person is an early riser, a regular eater, a late eater, or skips breakfast, drawn once by seed and nature. The minute varies day to day.
 - **Grief at a meal.** Whether grief weighs on someone at a meal is drawn each day. It's likelier early on and for raw or quiet grievers, and eases without ever ending. A raw griever bristles at company on a day it weighs.
 - **Shared grief.** Two people mourning the same person who eat together warm to each other.
-- **Proposed, not built:** grief softening someone or closing them off, as a counterpart to hardening. This is for the owner to decide.
+- **Proposed, not built:** grief softening someone or closing them off, as a counterpart to hardening. **The owner's answer (15 December 2026): yes, all three.** Grief can harden, soften (kinder and warmer after a loss) or close someone off (withdrawn), drawn by seed and each person's nature.
 
 Two things the first full run found:
 - `TestADeathHitsEachPersonDifferently` failed. Only raw grievers still looked low at nine on the morning the body was found, because a shared breakfast had cheered the rest. Grief now weighs at every meal on the day a death comes to light, and comes and goes from the next day.

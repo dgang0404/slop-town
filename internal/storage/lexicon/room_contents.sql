@@ -21,8 +21,7 @@ CREATE TABLE room_fixture (
  pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
  subtle_pattern TEXT NOT NULL DEFAULT '', -- Found only by looking closer (version 199).
  quiet_pattern TEXT NOT NULL DEFAULT '', -- Caught only by listening closely (version 200).
- PRIMARY KEY (location, fixture_order),
- FOREIGN KEY (pos, noun_role) REFERENCES word(pos, lemma)
+ PRIMARY KEY (location, fixture_order) -- noun_role names a choice role, whose words are WordNet's.
 ) WITHOUT ROWID;
 INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_role, detail_pattern, name_pattern, placement) VALUES
  ('*workplace', 1, 'prep-bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'prep'),

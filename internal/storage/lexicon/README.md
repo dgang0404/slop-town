@@ -20,4 +20,13 @@ To reproduce the database, download [Princeton’s WordNet 3.1 dictionary](https
 python3 build.py /path/to/wn3.1.dict.tar.gz /tmp/words.sqlite3
 ```
 
+The game's own tables come from the `.sql` files here, which build.py runs in order. Change a table by changing its `.sql` file, then rebuild the database's game tables from them. The WordNet words are kept, so no download is needed:
+
+```sh
+python3 rebuild.py          # rebuild words.sqlite3 from the .sql files
+python3 rebuild.py --check  # only say whether they match
+```
+
+Git can't merge words.sqlite3, because it's a binary file, but the `.sql` files merge like code. After a merge, or a conflict on the database, take either side's words.sqlite3 and run `python3 rebuild.py`. A test fails if the database and the `.sql` files don't match.
+
 Inspect `choice` to see which words currently participate in food generation. The full vocabulary is available for subsequent content systems.

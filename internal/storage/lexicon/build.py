@@ -5,22 +5,33 @@ import sys
 import tarfile
 
 root = Path(__file__).resolve().parent
-with tarfile.open(sys.argv[1]) as source, sqlite3.connect(sys.argv[2]) as db:
-    db.execute("PRAGMA foreign_keys=ON")
-    db.execute("CREATE TABLE word(pos TEXT, lemma TEXT, PRIMARY KEY(pos,lemma)) WITHOUT ROWID")
-    for suffix, pos in [('noun','noun'), ('verb','verb'), ('adj','adjective'), ('adv','adverb')]:
-        lines = source.extractfile('dict/index.' + suffix)
-        db.executemany("INSERT INTO word VALUES (?,?)",
-                       ((pos, line.split()[0].decode('ascii')) for line in lines if not line.startswith(b' ')))
-    db.executescript((root / 'food.sql').read_text())
-    db.executescript((root / 'furnishings.sql').read_text())
-    db.executescript((root / 'workplaces.sql').read_text())
-    db.executescript((root / 'room_contents.sql').read_text())
-    db.executescript((root / 'action_wording.sql').read_text())
-    db.executescript((root / 'player_identity.sql').read_text())
-    db.executescript((root / 'identity.sql').read_text())
-    db.executescript((root / 'bugs.sql').read_text())
-    db.executescript((root / 'settings.sql').read_text())
-    db.executescript((root / 'roles.sql').read_text())
-    db.execute("CREATE TABLE attribution(notice TEXT)")
-    db.execute("INSERT INTO attribution VALUES (?)", ((root/'LICENSE-WordNet').read_text(),))
+
+# The game's own tables, in the order they're made: a later file may refer to
+# an earlier one's rows. rebuild.py runs the same list.
+SQL_FILES = ['food.sql', 'furnishings.sql', 'workplaces.sql', 'room_contents.sql', 'action_wording.sql',
+             'player_identity.sql', 'identity.sql', 'bugs.sql', 'settings.sql', 'roles.sql']
+
+# The tables that come from WordNet rather than from the SQL files.
+WORDNET_TABLES = {'word', 'attribution'}
+
+
+def add_game_tables(db):
+    for name in SQL_FILES:
+        db.executescript((root / name).read_text())
+
+
+def main(source_path, out_path):
+    with tarfile.open(source_path) as source, sqlite3.connect(out_path) as db:
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("CREATE TABLE word(pos TEXT, lemma TEXT, PRIMARY KEY(pos,lemma)) WITHOUT ROWID")
+        for suffix, pos in [('noun','noun'), ('verb','verb'), ('adj','adjective'), ('adv','adverb')]:
+            lines = source.extractfile('dict/index.' + suffix)
+            db.executemany("INSERT INTO word VALUES (?,?)",
+                           ((pos, line.split()[0].decode('ascii')) for line in lines if not line.startswith(b' ')))
+        add_game_tables(db)
+        db.execute("CREATE TABLE attribution(notice TEXT)")
+        db.execute("INSERT INTO attribution VALUES (?)", ((root/'LICENSE-WordNet').read_text(),))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])
