@@ -11,11 +11,16 @@ import (
 func TestGrowthMovesAlongTheScale(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
 	b := c.town
-	if b.ContentVersion != latestTableVersion || stepCost(5, 1) != 12 || stepCost(6, 1) != 18 || stepCost(5, -1) != 12 || stepCost(4, -1) != 18 {
-		t.Fatal(b.ContentVersion, stepCost(5, 1), stepCost(6, 1))
+	if stepCost(5, 1) != 12 || stepCost(6, 1) != 18 || stepCost(5, -1) != 12 || stepCost(4, -1) != 18 {
+		t.Fatal(stepCost(5, 1), stepCost(6, 1))
 	}
+	// The player starts where the seed put them; start them in the middle,
+	// where the steps below are the ones described.
+	withTraits(b, player, func(e *SpatialEntity) {
+		e.Outgoing, e.OutgoingStart, e.Leaning, e.Grown = middleOutgoing, middleOutgoing, 0, 0
+	})
 	level := func() (int, int, int) { e := b.Entities[player]; return e.Outgoing, e.Leaning, e.Grown }
 	b.lean(player, 11)
 	if c, l, g := level(); c != 5 || l != 11 || g != 0 {
@@ -72,29 +77,11 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 			t.Fatal("restored impossible growth", x.Outgoing, x.Leaning, x.Grown)
 		}
 	}
-	older := *b
-	older.ContentVersion = cutInVersion
-	if restores(t, &older, c) {
-		t.Fatal("an older town kept growth")
-	}
-	// Since workerOutgoingVersion the workers have a level, and it moves like anyone's.
-	b.lean("town/baker", 50)
-	if e := b.Entities["town/baker"]; e.Outgoing == 0 || (e.Leaning == 0 && e.Grown == 0) {
+	// The workers have a level too, and it moves like anyone's.
+	baker := workerID(t, b, 0)
+	b.lean(baker, 50)
+	if e := b.Entities[baker]; e.Outgoing == 0 || (e.Leaning == 0 && e.Grown == 0) {
 		t.Fatal(e.Leaning, e.Outgoing, e.Grown)
-	}
-	// Before it, a worker had no level, so nothing moved.
-	before := *b
-	before.ContentVersion = emotionalEnduranceVersion
-	before.Entities = map[string]SpatialEntity{}
-	for id, x := range b.Entities {
-		before.Entities[id] = x
-	}
-	baker := before.Entities["town/baker"]
-	baker.Outgoing, baker.Leaning, baker.Grown = 0, 0, 0
-	before.Entities["town/baker"] = baker
-	before.lean("town/baker", 50)
-	if e := before.Entities["town/baker"]; e.Leaning != 0 || e.Outgoing != 0 {
-		t.Fatal(e.Leaning, e.Outgoing)
 	}
 }
 
@@ -201,7 +188,8 @@ func TestBeingDrawnInCountsAsSpeakingUp(t *testing.T) {
 func TestGardeningAloneCountsTowardIntroverted(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c := feelingsTown(t, 42)
+	c := fullFeelingsTown(t, 42)
+	midPlayer(c)
 	b := c.town
 	water := []Event{{Scope: c.scope, Kind: "plant_watered", ActorID: player, Payload: EventPayload{Target: "town/mint"}}}
 	// At the start the workers and the table are in view.
@@ -212,13 +200,18 @@ func TestGardeningAloneCountsTowardIntroverted(t *testing.T) {
 	if b.Entities[player].Leaning != 0 {
 		t.Fatal(b.Entities[player].Leaning)
 	}
-	// Send everyone else out of sight, far inside behind the closed door.
-	inside := b.Entities["town/door"].Placement.Cell
-	inside.X += 3
-	for _, id := range []string{"town/baker", "town/porter", "town/guest", "town/clerk"} {
-		e := b.Entities[id]
-		e.Placement = Placement{Cell: inside}
-		b.Entities[id] = e
+	// Send everyone else out of sight, to the back of the workplace behind
+	// its shut door.
+	door := b.streetDoorID()
+	inside := b.Entities[door].Placement.Cell
+	inside.X += 2
+	inside.Y = 3
+	withTraits(b, door, func(e *SpatialEntity) { e.Open = false })
+	for id, e := range b.Entities {
+		if e.Kind == Actor && id != player {
+			e.Placement = Placement{Cell: inside}
+			b.Entities[id] = e
+		}
 	}
 	if !b.aloneAt(c.scope, player) {
 		t.Fatal("not alone with everyone out of sight")

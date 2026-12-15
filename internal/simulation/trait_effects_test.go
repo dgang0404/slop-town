@@ -74,8 +74,14 @@ func TestSomeoneSetInTheirWaysDoesntSpreadRumors(t *testing.T) {
 // A curious person hears a conversation from a square farther away.
 func TestACuriousPersonHearsFarther(t *testing.T) {
 	t.Parallel()
-	const porter = "town/porter"
-	b := feelingsTown(t, 42).town
+	b := fullFeelingsTown(t, 42).town
+	porter := workerID(t, b, 1)
+	// Seed 42's porter has keen ears, which reach a step farther too; give
+	// them ordinary ones, so the step is curiosity's alone.
+	withTraits(b, porter, func(e *SpatialEntity) { e.Perception = 3 })
+	if b.noticing(porter) >= 2*keenEarsLevel {
+		t.Fatal("still keen-eared")
+	}
 	at := b.Entities[porter].Placement.Cell
 	reach := 0
 	for d := 1; d <= 6; d++ {
