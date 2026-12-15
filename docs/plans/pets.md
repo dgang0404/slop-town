@@ -4,7 +4,7 @@ Owner's answers, 15 December 2026. Not built. Comes with small gardens as hobbie
 
 ## Which pets
 
-A seeded list per era and setting: cats, dogs, birds, rabbits, fish, a tortoise, and so on. A colony or other future town keeps something of its own. Packs add kinds. Each pet is a seeded individual, never one fixed name or one fixed temperament ([ranges, not fixed values](../../AGENTS.md)).
+A seeded list per era and setting: cats, dogs, birds, rabbits, fish, a tortoise, and so on. A colony or other future town keeps something of its own. Packs add kinds. Each pet is a seeded individual, never one fixed name or one fixed temperament.
 
 ## What a pet is like
 
