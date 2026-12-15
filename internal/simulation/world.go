@@ -343,6 +343,8 @@ type Town struct {
 	MinuteClock          bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
 	ClockRules           int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
 	Difficulty           string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
+	Contests             map[string]Contest         `json:",omitempty"`
+	SportSkills          map[string]map[string]int  `json:",omitempty"`
 
 	// now is the tick of the action being resolved. It is not saved; the
 	// coordinator sets it before each turn so chance rules replay the same.
@@ -1247,6 +1249,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validCricket(); err != nil { // cricket.go
+		return err
+	}
+	if err := b.validContests(); err != nil {
 		return err
 	}
 	if err := b.validPoker(); err != nil { // holdem.go

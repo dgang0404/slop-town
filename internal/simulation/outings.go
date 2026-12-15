@@ -219,6 +219,10 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if err != nil {
 		return nil, nil, err
 	}
+	events, err = b.advanceContests(primary, events, clock)
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, action := range events[before:] {
 		heard = b.soundsDuringAction(heard, primary, action)
 	}
@@ -228,6 +232,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		if id == primary.ActorID {
+			continue
+		}
+		if b.playingSport(id) != "" {
 			continue
 		}
 		effect, handled := b.mysteryTurn(primary.Scope, id, clock.Tick()) // The mystery comes first (crime.go).

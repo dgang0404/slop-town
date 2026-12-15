@@ -1818,3 +1818,37 @@ INSERT INTO pattern VALUES
  ('game-auto-1','You play on instinct.'),
  ('game-auto-2','You stop thinking it over and let your hands play.'),
  ('game-auto-3','You play the way you always do, by feel.');
+
+INSERT INTO pattern VALUES ('sport-darts','Start at 301 and reach zero exactly. A bust wipes out this visit.');
+INSERT INTO pattern VALUES ('darts-command-note','play friendly 301 at the pub');
+INSERT INTO command_hint(prefix,hint) VALUES ('darts','play friendly 301 at the pub');
+INSERT INTO pattern VALUES ('sport-skittles','Six hands of three balls each. Clear all nine pins and they go back up. Most pins wins.');
+INSERT INTO pattern VALUES ('skittles-command-note','play nine-pin skittles at the pub');
+INSERT INTO command_hint(prefix,hint) VALUES ('skittles','play nine-pin skittles at the pub');
+INSERT INTO pattern VALUES ('sport-chess','You play white. Choose a move or ask for the position.');
+INSERT INTO pattern VALUES ('chess-command-note','play chess at a free table');
+INSERT INTO command_hint(prefix,hint) VALUES ('chess','play chess at a free table');
+INSERT INTO pattern VALUES ('sport-draughts','You play black. Jump when you can and finish the whole sequence.');
+INSERT INTO pattern VALUES ('draughts-command-note','play English draughts at a free table');
+INSERT INTO command_hint(prefix,hint) VALUES ('draughts','play English draughts at a free table');
+INSERT INTO pattern VALUES ('sport-tag','One chases and one dodges. A tag swaps the roles. Whoever is it at the whistle loses.');
+INSERT INTO pattern VALUES ('tag-command-note','play tag with another child in the street');
+INSERT INTO command_hint(prefix,hint) VALUES ('tag','play tag with another child in the street');
+INSERT INTO pattern VALUES ('sport-hopscotch','Take turns tossing a marker and hopping out and back. Skip the marked square and pick up the marker on the way back.');
+INSERT INTO pattern VALUES ('hopscotch-command-note','play hopscotch on the street');
+INSERT INTO command_hint(prefix,hint) VALUES ('hopscotch','play hopscotch on the street');
+INSERT INTO pattern VALUES ('sport-skipping','Three goes each with the rope. Count the jumps until the rope catches or thirty seconds are up. Best count wins.');
+INSERT INTO pattern VALUES ('skipping-command-note','Take turns skipping with the other children in the street.');
+INSERT INTO command_hint(prefix,hint) VALUES ('skipping','Take turns skipping with the other children in the street.');
+INSERT INTO pattern VALUES ('sport-marbles','Thirteen marbles in a ring. Knock seven out to win. Shoot again if you score and your shooter stays in.');
+INSERT INTO pattern VALUES ('marbles-command-note','Play a game of marbles in the street.');
+INSERT INTO command_hint(prefix,hint) VALUES ('marbles','Play a game of marbles in the street.');
+INSERT INTO pattern VALUES ('sport-hide-and-seek','Take turns counting to ten. Spot the hider before they reach base or they score instead. Three goes each.');
+INSERT INTO pattern VALUES ('hide-and-seek-command-note','take turns hiding and seeking in the street');
+INSERT INTO command_hint(prefix,hint) VALUES ('hide-and-seek','take turns hiding and seeking in the street');
+INSERT INTO pattern VALUES ('sport-athletics','A hundred metres, then three long jumps and three puts of the shot. Best legal distance counts. One point for each event won.');
+INSERT INTO pattern VALUES ('athletics-command-note','run, jump and put the shot on the sports field');
+INSERT INTO command_hint(prefix,hint) VALUES ('athletics','run, jump and put the shot on the sports field');
+INSERT INTO pattern VALUES ('sport-rugby','Touch rugby, one against one. Two attacks each from thirty metres out. Ground the ball for a try before the sixth touch. A try is worth one point.');
+INSERT INTO pattern VALUES ('rugby-command-note','play touch rugby on the sports field');
+INSERT INTO command_hint(prefix,hint) VALUES ('rugby','play touch rugby on the sports field');

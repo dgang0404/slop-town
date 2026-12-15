@@ -212,6 +212,17 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	}
 	if b.sized() {
 		ids = append(ids, journalRecapPhraseIDs...)
+		ids = append(ids, "sport-rugby", "rugby-command-note")
+		ids = append(ids, "sport-athletics", "athletics-command-note")
+		ids = append(ids, "sport-hide-and-seek", "hide-and-seek-command-note")
+		ids = append(ids, "sport-marbles", "marbles-command-note")
+		ids = append(ids, "sport-skipping", "skipping-command-note")
+		ids = append(ids, "sport-hopscotch", "hopscotch-command-note")
+		ids = append(ids, "sport-tag", "tag-command-note")
+		ids = append(ids, "sport-draughts", "draughts-command-note")
+		ids = append(ids, "sport-chess", "chess-command-note")
+		ids = append(ids, "sport-skittles", "skittles-command-note")
+		ids = append(ids, "sport-darts")
 		ids = append(ids, "journal-outcome-verb-give", "journal-passers",
 			"recap-beat-talked", "recap-beat-noticed", "recap-beat-plant_watered", "recap-beat-plant_harvested", "recap-beat-item_given", "recap-beat-item_eaten")
 	}

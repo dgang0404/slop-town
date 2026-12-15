@@ -484,7 +484,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 					return err
 				}
 				for _, option := range choices {
-					if option.Action == simulation.ActionPoker && option.Args.Body != "" {
+					if option.Action == simulation.ActionPoker && option.Args.Body != "" || option.Action == simulation.ActionSport && strings.Contains(option.Args.Body, " ") && !strings.HasSuffix(option.Args.Body, " watch") {
 						n--
 						if n == 0 {
 							input, line = actionCommand(option), actionCommand(option)
@@ -717,6 +717,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "perform"
 	case simulation.ActionFootball:
 		return "football"
+	case simulation.ActionSport:
+		return option.Args.Body
 	case simulation.ActionCricket:
 		if option.Args.Body != "" {
 			return "cricket " + option.Args.Body
@@ -854,6 +856,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return "", args, errors.New("Enter a command or type help.")
 	}
 	verb, rest := words[0], words[1:]
+	if simulation.SportName(verb) {
+		return simulation.ActionSport, simulation.ActionArgs{Body: strings.Join(words, " ")}, nil
+	}
 	if len(rest) == 0 {
 		if d := direction(verb); d != "" {
 			return simulation.ActionMove, simulation.ActionArgs{Direction: d}, nil

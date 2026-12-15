@@ -15,7 +15,15 @@ type ActionOption struct {
 func (c *Coordinator) AvailableActions(actorID string) ([]ActionOption, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.town.AvailableActions(c.scope, actorID)
+	return c.town.AvailableActionsAt(c.scope, actorID, c.clock.Tick())
+}
+
+// AvailableActionsAt checks opening hours against the saved clock. The live
+// town's temporary action clock is normally unset between turns.
+func (b *Town) AvailableActionsAt(scope Scope, actorID string, tick int64) ([]ActionOption, error) {
+	copy := *b
+	copy.now = tick
+	return copy.AvailableActions(scope, actorID)
 }
 
 // AvailableActions lists executable commands in stable order. The caller must
@@ -49,6 +57,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		if _, failure := b.planSpatial(view, Proposal{Action: action, Args: args}); failure == nil {
 			add(action, args)
 		}
+	}
+	if name := b.playingSport(actorID); name != "" {
+		for _, move := range b.Contests[name].choices() {
+			add(ActionSport, ActionArgs{Body: name + " " + move})
+		}
+		return options, nil
 	}
 	for _, d := range []Direction{North, East, South, West} {
 		offer(ActionMove, ActionArgs{Direction: d})
@@ -177,6 +191,13 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		}
 	} else if b.pokerOffered(actorID) {
 		add(ActionPoker, ActionArgs{})
+	}
+	for _, name := range sportNames {
+		if b.canWatchSport(actorID, name) {
+			add(ActionSport, ActionArgs{Body: name + " watch"})
+		} else if b.sportOffered(actorID, name) {
+			add(ActionSport, ActionArgs{Body: name})
+		}
 	}
 	if b.cricketOffered(actorID) {
 		if b.Cricket != nil && b.Cricket.Phase == "ask" && b.Cricket.Asked == actorID {

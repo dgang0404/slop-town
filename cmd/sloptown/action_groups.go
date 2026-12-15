@@ -323,7 +323,8 @@ func actionTree(options []simulation.ActionOption, scene simulation.Scene) []men
 	targets := map[string]*target{}
 	var order []string
 	for _, option := range options {
-		if option.Action != simulation.ActionPost && option.Action != simulation.ActionCall && option.Args.Target != "" && len(scene.MatchingTargets(option.Args.Target)) == 0 ||
+		// GoInto destinations were already restricted to visible or remembered places.
+		if option.Action != simulation.ActionGoInto && option.Action != simulation.ActionPost && option.Action != simulation.ActionCall && option.Args.Target != "" && len(scene.MatchingTargets(option.Args.Target)) == 0 ||
 			option.Args.Container != "" && len(scene.MatchingTargets(option.Args.Container)) == 0 {
 			continue
 		}

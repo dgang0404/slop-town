@@ -305,3 +305,85 @@ Each one should:
 - fit the era (the gym and entertainment plan's era rule).
 
 **Order.** The questions are which ones first, and whether courts, a green and a swimming pool join the town's places. Suggested: the ones that need no new place come first (darts and skittles at the pub, chess, children's street games, athletics and rugby on the field), then courts and a green, then water.
+
+## Step 12 — friendly darts at the pub
+
+Start on 301 and finish on exactly zero. Going past zero costs the visit of up to three throws. Coordination, perception and practice affect accuracy. Townsfolk choose their own games and targets. No money changes hands. The menu checks opening hours at the current time and includes destinations the character can see or remembers.
+
+On large seed 8, Down and Enter took me to the pub on Hazelnut Street after 11. Priya Nguyen played. I won in four visits with a single two. Tests cover practice for both players, score variation, restoring the position and rejecting duplicate players and invalid scores. A town can currently have only one game of the same sport running at once.
+
+Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
+
+## Step 13 — nine-pin skittles
+
+At the pub, each player gets six hands of three balls. A cleared frame goes back up for the remaining balls. A hard roll trades accuracy for power. Strength, coordination and practice matter. Townsfolk choose by temperament and seed. As in darts, someone without a willing opponent can practise alone.
+
+On large seed 8 I used both numbered rolls and beat Mateo Patel 47 to 31. Tests cover both game lengths, resuming between hands and impossible scores.
+
+Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
+
+## Step 14 — chess at a table
+
+The player has white. The first five legal moves favour captures, checks and central squares. More moves and first moves turn the pages. Position names the pieces and squares. Both sides use the same rules. The computer’s choice depends on intellect, practice and the seed. Draws by threefold repetition or fifty moves without a pawn move or capture are automatic. The move record is checked from the opening when loading.
+
+On large seed 42 I went south twice, played the guest, read the position and turned the pages. The game ended in a draw after 74 turns. Tests counted 8,902 legal sequences through three half-moves and checked castling, en passant, promotion, mate and an invalid move. The first suite caught a helper staying at work for 55 extra minutes to play. Checking the shift roster fixed it. The initial changes to who passed the bakery disappeared and the full rerun passed.
+
+Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
+
+## Step 15 — English draughts
+
+Black starts. Captures are compulsory, each complete jump sequence is one numbered choice, and reaching the back row ends a jump and crowns the man. Kings can move either way. A blocked side loses. Repetition and forty moves each with no captures or advancing men are automatic draws. Intellect and practice influence the choice between legal moves.
+
+On large seed 42 I played the guest, asked for the position, checked both pages and won on my 23rd move. The double jump from b4 through d6 to f8 crowned a man. Tests cover the opening, compulsory multiple jumps, crowning and rejecting a backwards move by a man.
+
+Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
+
+## Step 16 — tag in the street
+
+Nearby children start games in daylight by temperament and seed. A touch swaps the chaser and runner. The child still chasing at the whistle loses. Speed or a change of direction draws on strength or coordination, perception and practice. Watching requires sight of both children. The current player generator gives seed 42 an adult, so I tested both child roles with family data in the simulation. Down and Enter let the adult watch four turns through Fatima Rossi’s win. I recorded the changed bakery crowd and morning map. The first full run timed out during TestEverySeedIsSolvable. The same suite passed with GOMAXPROCS=4 and GOGC=220.
+
+Checks on 14 December 2026 passed. Ran go vet ./..., go test -p 1 -timeout=80m ./... and scripts/check-smoke.sh. Both smoke runs matched 60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5. Replayed and recorded the seed 42 base game again. Menu checks used a pseudo-terminal and I read the output as text.
+
+## Step 17 — hopscotch
+
+Children take turns on a chalk course of eight to ten squares. A missed throw or a foot on the line costs a turn. Each child keeps their place. Perception, coordination and practice help with the throw and the return.
+
+On 14 December 2026, TestHopscotch, vet and both smoke runs passed. On large seed 42 I watched 23 turns using Down and Enter. Kai Lindqvist fouled at square eight, then made it home to win. I replayed the base game and recorded changes to the bakery crowd and the evening recap. The full run was interrupted. The combined sports check below covers this step.
+
+## Step 18 — skipping
+
+Children compete over three turns each. A turn lasts thirty seconds or until the rope catches. Turning faster gives more chances to jump and makes a catch more likely. Only the best count matters.
+
+On 14 December 2026, TestSkipping passed for both speeds, saving between turns, rejecting a bad score and practising together. Using Down and Enter in large town 42, I watched all six turns. Oluwaseun Abebe beat Maya Featherstone 59 to 43.
+
+## Step 19 — marbles
+
+Children flick a shooter at a ring of thirteen marbles. A harder shot is likelier to knock one out, but the shooter must stay inside for another shot. First to seven wins. Nobody keeps the other child’s marbles.
+
+On 14 December 2026, TestMarbles passed for extra shots, scores, restoring play and the winning shot. I watched 37 turns through the arrow menu in large town 42. Mateo Farah took the seventh marble to beat Anya Rossi.
+
+## Step 20 — hide and seek
+
+The children swap roles after each count and race back to base. A child can hide near base or farther away. The seeker chooses where to look without seeing the hiding place. Both are back at base between turns.
+
+On 14 December 2026, TestHideAndSeek passed for both roles, scoring, saving and the wording of the result. In large town 42 I watched Lucia Reyes reach base twice and spot Fatima Rossi once. On the fourth turn Fatima went out of sight and I heard no result.
+
+## Step 21 — athletics
+
+A hundred metres, the long jump and the shot put make up a short meeting. The faster time wins the race. The best legal distance in three attempts wins each field event. If nobody takes up the offer, a player or a townsperson can practise alone.
+
+On 14 December 2026, TestAthletics passed for a pair and for solo practice, including mark and score checks on restore. In large town 42 the arrow menu gave me 17.40 seconds, a best jump of 3.38 metres and a best put of 5.88 metres. The last put was a foul. The solo result now repeats the best legal mark.
+
+## Step 22 — touch rugby
+
+Two people can play on the field. Each gets two attacks from thirty metres out. Choose a straight run or a sidestep, then defend the middle or the wing when possession changes. Grounding the ball scores one point. The sixth touch ends the attack.
+
+On 14 December 2026, TestRugby passed for tries, turnovers, both roles, practice and restoring the touch count and distance. In large town 42 nobody took up the first offer. Ruth Reyes joined later and won 2 to 0 in 21 turns.
+
+### Combined check for steps 17 to 22, 14 December 2026
+
+The 13 focused sports tests and `go vet ./...` passed. The single final `go test -p 1 -timeout=90m ./...` run passed in 36 minutes 50 seconds, including 1,567.680 seconds for the simulation. Both runs of `scripts/check-smoke.sh` matched `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. SQLite passed its quick check. Every phrase ID in the wording file was present, including the new sports phrases and their command hints.
+
+I replayed and read `town-42-base-game.md`. The bakery crowd, late passers-by and bedtime account changed, so I recorded it again. A second run matched all 871 lines. The old script still tries to visit a café and talk to Mira Murphy in a town where that visit no longer works. Those replies already appear in the merged printout. I left the script and shops alone.
+
+The terminal checks used Down and Enter in a pseudo-terminal. Seed 42 gives the player an adult, so I watched the children and tested the playable roles using a seeded family in the simulation. I read the lines as text without running a screen reader.

@@ -370,7 +370,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			n.lastTold = told // A step that told nothing leaves the last one's lines as the last told.
 		}
 	}
-	if (cmd.Action == simulation.ActionCards || cmd.Action == simulation.ActionBridge || cmd.Action == simulation.ActionFootball || cmd.Action == simulation.ActionPoker || cmd.Action == simulation.ActionCricket) && strings.TrimSpace(turn.Message) != "" {
+	if (cmd.Action == simulation.ActionSport || cmd.Action == simulation.ActionCards || cmd.Action == simulation.ActionBridge || cmd.Action == simulation.ActionFootball || cmd.Action == simulation.ActionPoker || cmd.Action == simulation.ActionCricket) && strings.TrimSpace(turn.Message) != "" {
 		// A hand is a list, not one paragraph: the score, the trick, your
 		// cards and the numbered lines each stay on their own line.
 		if !continuing {
