@@ -361,3 +361,9 @@ On 14 December 2026, TestSkipping passed for both speeds, saving between turns, 
 Children flick a shooter at a ring of thirteen marbles. A harder shot is likelier to knock one out, but the shooter must stay inside for another shot. First to seven wins. Nobody keeps the other child’s marbles.
 
 On 14 December 2026, TestMarbles passed for extra shots, scores, restoring play and the winning shot. I watched 37 turns through the arrow menu in large town 42. Mateo Farah took the seventh marble to beat Anya Rossi.
+
+## Step 20 — hide and seek
+
+The children swap roles after each count and race back to base. A child can hide near base or farther away. The seeker chooses where to look without seeing the hiding place. Both are back at base between turns.
+
+On 14 December 2026, TestHideAndSeek passed for both roles, scoring, saving and the wording of the result. In large town 42 I watched Lucia Reyes reach base twice and spot Fatima Rossi once. On the fourth turn Fatima went out of sight and I heard no result.

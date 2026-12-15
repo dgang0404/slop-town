@@ -4,7 +4,7 @@ package simulation
 import "fmt"
 
 func streetGame(name string) bool {
-	return name == "skipping" || name == "marbles" || name == "hopscotch" || name == "tag"
+	return name == "skipping" || name == "marbles" || name == "hide-and-seek" || name == "hopscotch" || name == "tag"
 }
 func (b *Town) playtime(t int64) bool { m := b.ClockMinute(t); return m >= 8*60 && m < 19*60 }
 func (b *Town) seesGame(id string, g Contest) bool {

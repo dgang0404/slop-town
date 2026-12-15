@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag"}
+var sportNames = []string{"hide-and-seek", "marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -112,6 +112,8 @@ func (g Contest) validPosition() bool {
 		return g.validSkipping()
 	case "marbles":
 		return g.validMarbles()
+	case "hide-and-seek":
+		return g.Turn == 0 && g.Round < 6 && g.Score[0] >= 0 && g.Score[1] >= 0 && g.Score[0] <= g.Round && g.Score[1] == g.Round-g.Score[0]
 	case "tag":
 		return g.Score[0] >= 0 && g.Score[0] <= 1 && g.Score[1] >= 5 && g.Score[1] <= 9 && g.Round < g.Score[1] && g.Turn == 0
 	case "skittles":
@@ -212,6 +214,11 @@ func (g Contest) choices() []string {
 		return []string{"keep a steady rhythm", "turn the rope fast", "leave game"}
 	case "marbles":
 		return []string{"flick gently", "shoot hard", "leave game"}
+	case "hide-and-seek":
+		if g.Round%2 == 1 {
+			return []string{"search near base", "search farther away", "leave game"}
+		}
+		return []string{"hide near base", "hide farther away", "leave game"}
 	case "tag":
 		if g.Score[0] == 0 {
 			return []string{"chase straight", "cut across", "leave game"}
@@ -242,6 +249,8 @@ func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 		line += " " + b.phrase("sport-skipping", "Three goes each with the rope. Count the jumps until the rope catches or thirty seconds are up. Best count wins.")
 	case "marbles":
 		line += " " + b.phrase("sport-marbles", "Thirteen marbles in a ring. Knock seven out to win. Shoot again if you score and your shooter stays in.")
+	case "hide-and-seek":
+		line += " " + b.phrase("sport-hide-and-seek", "Take turns counting to ten. Spot the hider before they reach base or they score instead. Three goes each.")
 	case "tag":
 		g.Score = [2]int{int(seededSample(b.Seed, "tag/it/"+id, uint64(t)) % 2), 5 + int(seededSample(b.Seed, "tag/time/"+id, uint64(t))%5)}
 		line += " " + b.phrase("sport-tag", "One chases and one dodges. A tag swaps the roles. Whoever is it at the whistle loses.")
@@ -327,6 +336,8 @@ func (b *Town) playContest(g *Contest, move string) string {
 		line = b.skipTurn(g, id, who, move, skill, salt)
 	case "marbles":
 		return b.marbleShot(g, id, who, move, skill, salt)
+	case "hide-and-seek":
+		return b.seekTurn(g, move, salt)
 	case "tag":
 		return b.tagTurn(g, move, salt)
 	case "chess", "draughts":
