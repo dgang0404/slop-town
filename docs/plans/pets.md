@@ -1,0 +1,42 @@
+# Pets
+
+Owner's answers, 15 December 2026. Not built. Comes with small gardens as hobbies (roadmap D3), after bug collecting step 2. It builds on the master design's animals section (30): an animal's kind sets its biology and senses, and each one has its own nature on top.
+
+## Which pets
+
+A seeded list per era and setting: cats, dogs, birds, rabbits, fish, a tortoise, and so on. A colony or other future town keeps something of its own. Packs add kinds. Each pet is a seeded individual, never one fixed name or one fixed temperament ([ranges, not fixed values](../../AGENTS.md)).
+
+## What a pet is like
+
+- **Its own nature, from the seed:** shy, bold, greedy, lazy, clingy, aloof. It learns who is kind to it, who isn't, and who feeds it. It has favourite spots, and its routine changes with time.
+- **Shown only by behaviour.** A pet talks the way its kind does: posture, tail, purring or growling, coming close or keeping away, following someone, hiding. It never speaks or knows what people know. No number is shown.
+- **Memory and learning** stay within what that kind of animal could plausibly notice and learn.
+
+## Care
+
+- Feeding, walks for the kinds that need them, a place to sleep, and the vet where the era has one ([council and care](council-and-care.md)).
+- A neglected pet grows wary, thin and unhappy, and may wander off, but no pet dies of neglect in the base game. That matches nobody starving ([food and sleep](food-and-sleep.md)). A pack can change it.
+- Care is a task like any other: done by hand or by roll ([how a shift plays](workplaces-and-economy.md)). Pet food and supplies come through the [supply chains](supply-chains.md).
+
+## Pets and people
+
+- **Social glue.** Dog walkers meet in the park, neighbours talk about their pets, and a friendly pet can warm someone to its owner. A pet can also start a quarrel: a dog that digs up a neighbour's garden, or a cat after someone's fish.
+- **Going missing.** A pet can wander off. Whoever comes across it may bring it home, keep it, or pass the word on. It's a small seeded story, never forced, and never announced to the player.
+- **The same for everyone.** Townsfolk keep pets by their nature and their home, and the player keeps them the same way. Some people love animals, some are wary of them, and some are allergic.
+- Pets go through the shared systems ([pastimes](pastimes.md), "Every game, task and job touches the whole person"): mood, social energy, routine, money, memories and talk.
+
+## Getting a pet
+
+Several ways, the same for the player and townsfolk:
+- some townsfolk start with pets, by seed;
+- a stray may take to someone and follow them home;
+- a litter needs homes, offered by whoever's pet had it;
+- a pet shop or an animal shelter, where the era has one ([workplaces](workplaces-and-economy.md)).
+
+## Steps
+
+1. Pet kinds as data, by era, with what each kind needs and how it shows things.
+2. Seeded individual pets for townsfolk, with care and behaviour, and what the player sees and hears of them.
+3. Getting a pet: strays, litters, the shop or shelter.
+4. Social glue: walks and meetings, talk about pets, quarrels.
+5. Going missing and being found.

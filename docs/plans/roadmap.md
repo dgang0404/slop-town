@@ -84,7 +84,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | --- | --- | --- | --- |
 | D1 | The sports on the other agent's branch (darts and the rest) | [hobbies and play](hobbies-and-play.md) | in progress |
 | D2 | Bug collecting step 2 | [bug collecting](bug-collecting.md) | after D1 |
-| D3 | Pets and small gardens as hobbies | [supply chains](supply-chains.md) (owner's answers) | after D2 |
+| D3 | Pets and small gardens as hobbies | [pets](pets.md), [growing](growing.md), [supply chains](supply-chains.md) (owner's answers) | after D2 |
 | D4 | The casino: roulette, slots, the lucky item's quest | [casino](casino.md) | after A6 (the casino as a place) |
 | D4b | Pastimes, in the plan's order: bingo, draughts and dominoes; skittles and bowls; the arcade's high-score tables; the fairground week; dance hall, boating lake, pier, baths; billiards, chess, the observatory, the gallery, classes | [pastimes](pastimes.md) | after D2; bingo and draughts need no new place |
 | D5 | Films and plays to watch, the gym | [gym and entertainment](gym-and-entertainment.md) | after A6 |
