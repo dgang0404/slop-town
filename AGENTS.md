@@ -6,7 +6,7 @@ Keep simulation rules in `internal/simulation`. The simulation is what goes on i
 
 Apply the same rules to players and NPCs. Allow missed encounters and independent relationships. Avoid forced plots, friendships and automatic progression feedback. Player-facing views consume only observations available to the character. Hidden mechanics, character statistics and world-wide diagnostics belong in developer tools.
 
-Keep changes small and identify which package owns each behavior. Run `go test ./...` and the README smoke command when changing the fixture or persistence. Record results and blockers in the plan for the current step, and nowhere else. Discuss requirement changes or paid dependencies with the owner first.
+Keep changes small and identify which package owns each behavior. After each change, build, vet and run the tests for the part you touched. Run the full check (`go test ./...`, the printout replays and the README smoke command) once per batch of two to four related features, with each feature its own commit so a failure can be traced to it, and whenever you change the fixture or persistence. Record results and blockers in the plan for the current step, and nowhere else. Discuss requirement changes or paid dependencies with the owner first.
 
 Old saves: nothing is released yet, so old saves don't have to keep working. Until law and combat is done, new behaviour still checks the content version, as now. After it, one clean-up step removes the old version checks and the code paths only old saves used. Saves from before the clean-up then stop loading, and the printouts are recorded again. After that, keep version checks only where a change must not alter a save in progress.
 
