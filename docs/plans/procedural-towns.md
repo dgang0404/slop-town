@@ -372,6 +372,24 @@ Tests:
 
 The `go test ./...` suite (internal/simulation 141 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+## World generation, round two (owner, 16 December 2026)
+
+The owner, 16 December 2026: "looks like we still have a lot of work to do with world generation, no hard-coded item like the crate, spoon, the bakery. We are done with them old tests, we don't need it any more, it is all in git history." And: "the interior and the whole town needs a lot of work on the world generation. It needs to be this way to help other elements of the game seed, plus the game will feel stale if it's always the same."
+
+What is still fixed today:
+- **The first corner:** a room five squares by four at the top of the street, with the workplace behind a wall, its door, the bench one square east of the door and the crate at the same square in every town. It's the first test room of the game.
+- **Rooms:** every home is one of four fixed plans (`home.go`), and every shop, the police station and the graveyard share one fixed plan (`shopFloorPlan`).
+- **Things:** the crate and the spoon, the two phones, the mint planter at the door, and the bench are placed by the code, not by the place's kind.
+- **The town's shape:** one street of plots, with side streets in a big town.
+
+What round two does:
+1. **The corner goes.** Nothing of it is kept for old saves or old tests. The workplace is a building on a plot like any other ([full-town clean-up](full-town-cleanup.md), step 3, part 4).
+2. **Every inside is generated** from the seed and the place's kind: its size, its rooms and walls, and where its fixtures stand. A bakery has an oven and a counter, a library its shelves, a home its beds by household. No two of the same kind need look alike.
+3. **Nothing is placed by name in the code.** The things in a place, its fixtures, tools and stock, come from its kind's data, so a pack adds a kind of place with its own things (clean-up step 3, part 5).
+4. **The town's layout varies by seed:** street shapes, a square or a green, side streets, and in a city its layers ([big town](big-town.md)).
+
+**When (owner, 16 December 2026, by the question tool):** 1 to 3 within the clean-up, since it's the same code as parts 4 and 5. 4, the layouts, comes right after the clean-up and before the words push, so the owner's one big read is of the new towns.
+
 ## Why nobody leaves (owner request, 14 December 2026)
 
 A town or city is a whole world: nobody comes or goes. The owner's ideas were an island or a great wall with a gate; the seed picks one reason from a list, fitting the era and size, and the town's words, maps and talk follow it. Not designed in detail or built. The list so far:
