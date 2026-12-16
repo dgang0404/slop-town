@@ -74,6 +74,8 @@ type VisibleDetail struct {
 	First                          bool // Seen for the first time: “a”, not “the” (first_sight.go).
 	Label, State, Location, Holder string
 	Recognition, Expression        string
+	Mood                           PerceptionKind `json:",omitempty"` // A mood that shows, low or good (mood_words.go).
+	MoodLook                       string         `json:",omitempty"` // How it shows today, where no fresher face does.
 	Cell                           CellPosition
 }
 
@@ -561,9 +563,14 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			if detail.Expression == "" {
 				detail.Expression = b.griefFace(id) // death_hits.go
 			}
+			if detail.Expression == "" {
+				detail.Mood, detail.MoodLook = b.moodShown(id, now) // mood_words.go
+			}
 		}
 		if detail.Expression != "" {
 			lines = append(lines, detail.Expression)
+		} else if detail.MoodLook != "" {
+			lines = append(lines, detail.MoodLook)
 		}
 		if scene != nil {
 			scene.Details[id] = detail

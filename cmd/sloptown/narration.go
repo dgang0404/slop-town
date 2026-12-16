@@ -161,6 +161,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// An observed act accounts for the matching change in appearance.
 	explained := make(map[string]simulation.WitnessedAction)
 	introduced := make(map[string]bool)
+	moodsTold := 0 // A busy street tells a few moods a turn, not everyone's at once.
 	switch cmd.Action {
 	case simulation.ActionOpen, simulation.ActionClose, simulation.ActionPut, simulation.ActionDrop, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionWater:
 		explained[target] = simulation.WitnessedAction{Action: cmd.Action}
@@ -306,6 +307,17 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				n.known = map[string]bool{}
 			}
 			n.known[obj.Ref+now.Recognition] = true // Said once, not each time they come back into view.
+		}
+		if moodKey := obj.Ref + "|mood|" + string(now.Mood); now.Expression == "" && now.MoodLook != "" && !n.known[moodKey] && moodsTold < moodsATurn {
+			moodsTold++
+			// A mood is slow: told once, and again only if it swings the
+			// other way, not each time someone sits down or stands up.
+			lines = append(lines, n.mark(now.MoodLook))
+			if n.known == nil {
+				n.known = map[string]bool{}
+			}
+			n.known[moodKey] = true
+			delete(n.known, obj.Ref+"|mood|"+string(otherMood(now.Mood)))
 		}
 		if now.Expression != "" && now.Expression != was.Expression &&
 			!(strings.HasSuffix(now.Expression, " is smiling.") && strings.Contains(turn.Message, "The "+obj.Name+" smiles")) {
@@ -722,3 +734,15 @@ func (n *turnNarrator) toldUnchanged(ref string, now simulation.VisibleDetail) b
 	was, ok := n.told[ref]
 	return ok && was.Cell == now.Cell && was.Holder == now.Holder && was.Label == now.Label && was.State == now.State
 }
+
+// otherMood is the mood on the other side of even.
+func otherMood(k simulation.PerceptionKind) simulation.PerceptionKind {
+	if k == simulation.FeelingLow {
+		return simulation.GoodSpirits
+	}
+	return simulation.FeelingLow
+}
+
+// moodsATurn is how many people's moods one turn tells; the rest wait for a
+// later turn, and look tells them all.
+const moodsATurn = 2

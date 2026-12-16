@@ -955,10 +955,15 @@ The owner: "is sad or down mood always reading the same? … we should have all 
 - **The terminal** tells the mood when its words change as well as when it starts or ends. So low after embarrassment that turns to plain sadness is told twice. The journal finds each line and puts it in the first person.
 - **Played live:** the hedge-magic printout's script on seed 42. Telling Yuki Thistlewood what you'd seen gives "You feel a small glow of pleasure. You're glad of the people around you.", then "You're in a chatty mood." as the glow fades among company. The journal reads "I was glad of the people around me."
 - **Not yet:**
-  - how others show their mood, using the same states;
   - the day's recap;
   - a "proud" state, which needs something kept that says a person did well, and nothing does yet;
   - word slots inside the lines ([richer words](richer-words.md)).
+
+**Second piece, built (16 December 2026): how others show their mood** (`mood_words.go`).
+- **The same thirteen states, shown by what can be seen,** never named (the faces rule): "Hana Osei rubs at tired eyes." for weary, "Marcus Kaur glances about, quick and wary." for anxious, "Arjun Farah looks bright-eyed and full of plans." for buoyant. There are 47 lines in the catalog, at least three for each state and more for the good states seen most.
+- **Some keep it in:** seeded for each person and state, 30 in a hundred, or 55 for the careful. A fresh face (flushed, set jaw, smiling) or grief shows first, and the mood only where neither does. Which look shows is seeded for the person, the state and the day.
+- **Told quietly.** The look is in the scene, so `look` lists it. The terminal tells someone's mood once, and again only if it swings from good to low or back. It tells at most two moods a turn, and the rest come out over later turns. On the base game's script (large town, seed 42) that's 29 lines in 905. A first try that told each change gave 71, since people flicker between content and cheerful as they sit and stand.
+- **Seen in play:** most of the large town is in good spirits by midday. That's how mood runs now, not the words. Worth watching when food and sleep come in.
 
 ## The owner's answers (14 December 2026)
 

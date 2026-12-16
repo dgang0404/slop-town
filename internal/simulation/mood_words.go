@@ -226,3 +226,134 @@ func (b *Town) moodLineFor(text string) (moodLine, PerceptionKind, bool) {
 	}
 	return moodLine{}, "", false
 }
+
+// How others show a mood: what can be seen, never a name for the hidden
+// feeling (faces.go's rule). Each line is a catalog template with {name},
+// and the "The" goes before a role but not a person's own name.
+type moodLook struct{ id, look string }
+
+var moodLooks = map[string][]moodLook{
+	"grieving": {
+		{"look-grieving-1", "The {name}'s eyes are red-rimmed."},
+		{"look-grieving-2", "The {name} is staring at nothing in particular."},
+		{"look-grieving-3", "The {name} moves slowly, as if everything weighs more today."},
+	},
+	"ashamed": {
+		{"look-ashamed-1", "The {name} won't quite meet anyone's eye."},
+		{"look-ashamed-2", "The {name} is keeping to the edges, head down."},
+		{"look-ashamed-3", "The {name} has a hunted look, as if waiting to be mentioned."},
+	},
+	"frustrated": {
+		{"look-frustrated-1", "The {name} is drumming restless fingers."},
+		{"look-frustrated-2", "The {name} lets out a short, sharp sigh."},
+		{"look-frustrated-3", "The {name} gives a small shake of the head at nothing."},
+	},
+	"weary": {
+		{"look-weary-1", "The {name} looks worn thin."},
+		{"look-weary-2", "The {name}'s shoulders sag."},
+		{"look-weary-3", "The {name} rubs at tired eyes."},
+	},
+	"lonely": {
+		{"look-lonely-1", "The {name} glances up whenever someone passes."},
+		{"look-lonely-2", "The {name} lingers, as if hoping someone will stop."},
+		{"look-lonely-3", "The {name} is watching other people talk."},
+	},
+	"anxious": {
+		{"look-anxious-1", "The {name} keeps fidgeting with a button."},
+		{"look-anxious-2", "The {name} glances about, quick and wary."},
+		{"look-anxious-3", "The {name} can't seem to keep still."},
+	},
+	"sad": {
+		{"look-sad-1", "The {name} looks a little low."},
+		{"look-sad-2", "The {name}'s face has a quiet heaviness to it."},
+		{"look-sad-3", "The {name} gives a long, slow sigh."},
+	},
+	"flat": {
+		{"look-flat-1", "The {name} looks flat and far away."},
+		{"look-flat-2", "The {name}'s face is blank and tired."},
+		{"look-flat-3", "The {name} is going through the motions."},
+	},
+	"warm": {
+		{"look-warm-1", "The {name} has a soft look about the eyes."},
+		{"look-warm-2", "The {name} has a kind word ready for anyone."},
+		{"look-warm-3", "The {name} seems glad of the company."},
+		{"look-warm-4", "The {name} has a fond look for everyone."},
+	},
+	"at-ease": {
+		{"look-at-ease-1", "The {name} looks easy and unhurried."},
+		{"look-at-ease-2", "The {name} looks loose and comfortable."},
+		{"look-at-ease-3", "The {name} is humming quietly."},
+	},
+	"cheerful": {
+		{"look-cheerful-1", "The {name} looks cheerful."},
+		{"look-cheerful-2", "The {name} is quick to laugh today."},
+		{"look-cheerful-3", "The {name} has a lively look."},
+		{"look-cheerful-4", "The {name} is chatting easily with anyone nearby."},
+		{"look-cheerful-5", "The {name} has a grin that keeps coming back."},
+	},
+	"content": {
+		{"look-content-1", "The {name} looks content."},
+		{"look-content-2", "The {name} looks settled."},
+		{"look-content-3", "The {name} has a calm, pleased air."},
+		{"look-content-4", "The {name} goes about things without hurry."},
+		{"look-content-5", "The {name} wears a small, easy smile."},
+		{"look-content-6", "The {name} seems at home in the day."},
+	},
+	"buoyant": {
+		{"look-buoyant-1", "The {name} looks ready to take on the world."},
+		{"look-buoyant-2", "The {name} practically glows."},
+		{"look-buoyant-3", "The {name} has a spring in every movement."},
+		{"look-buoyant-4", "The {name} looks bright-eyed and full of plans."},
+		{"look-buoyant-5", "The {name} is whistling something cheerful."},
+	},
+}
+
+// Some keep a mood to themselves, by the seed and their nature: in a hundred.
+const (
+	moodHidden        = 30
+	moodHiddenCareful = 55 // Careful, 8 to 10: they keep more of it in.
+)
+
+func moodLookIDs() []string {
+	var ids []string
+	for _, kind := range []PerceptionKind{FeelingLow, GoodSpirits} {
+		for _, state := range moodStates[kind] {
+			for _, l := range moodLooks[state] {
+				ids = append(ids, l.id)
+			}
+		}
+	}
+	return ids
+}
+
+// moodShown is whether someone else's mood shows, low or good, and how.
+func (b *Town) moodShown(id string, tick int64) (PerceptionKind, string) {
+	look := b.moodLookOf(id, tick)
+	if look == "" {
+		return "", ""
+	}
+	if b.Entities[id].Mood < 0 {
+		return FeelingLow, look
+	}
+	return GoodSpirits, look
+}
+
+// moodLookOf is how someone else's mood shows today, or "" if no mood shows
+// or they keep it in. Which look is seeded for the person, state and day.
+func (b *Town) moodLookOf(id string, tick int64) string {
+	state := b.moodState(id)
+	looks := moodLooks[state]
+	if len(looks) == 0 {
+		return ""
+	}
+	hides := uint64(moodHidden)
+	if b.startingTrait(id, "careful") >= focusedLevel {
+		hides = moodHiddenCareful
+	}
+	if seededSample(b.Seed, "mood/hidden/"+id+"/"+state, 0)%100 < hides {
+		return ""
+	}
+	day := townDay(tick)
+	l := looks[seededSample(b.Seed, fmt.Sprintf("mood/look/%s/%s/%d", id, state, day), 0)%uint64(len(looks))]
+	return b.fillPhrase(l.id, l.look, map[string]string{"name": b.Entities[id].Name})
+}
