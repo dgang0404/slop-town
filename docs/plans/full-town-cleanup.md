@@ -650,6 +650,12 @@ Every town still starts from the first map: a room five squares wide and four de
 
 The printouts change throughout, as expected until part 5. Each piece is checked with the short suite, and the batch with the full check.
 
+**Piece 1 in detail (16 December 2026).** The first room is the root of the old game, so piece 1 goes in steps, each checked:
+- **What ties the work to the corner:** the workplace's routine is measured from its street door (`shiftStation`, `workStation`, `job_duty.go`). The shopfront post is the street square west of the door, the bench one square east (`PrepCell`), the rest spot two east, and the front duty's equipment is the entrance, so the door must be in reach. The crate (`SupplyHolder`) stands at (3, row−1), the staff's starting posts are near the door (`workplace_staff.go`), and the door is crossed square by square (`enter.go`), where a shop is stepped into from its outside square (`enterBusiness`).
+- **Step a:** the room moves to a floor of its own, laid out as it is now, and the corner on the street's floor becomes the building's wall, so the street's shape, the homes and the plots don't move. Going in and out works as for a shop. The door stays on the street.
+- **Step b:** the routine's squares come from the new floor: the counter inside the entry is the shopfront (the entrance in reach from inside), the bench and the rest spot are where they stand in the room. A worker greets callers from inside, as a shop's worker does.
+- **Step c:** whatever still finds the workplace by its square on the street's floor (`atWork`, `roomHeight` for the corner, seeing and hearing through the open door) moves to the floor, and the old paths go.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.
