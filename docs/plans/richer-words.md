@@ -128,6 +128,17 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 - **Tests** take any wording, through `saysAny` and `isAny`.
 - **A wording must not change what a reply does.** Being thanked pleases, and the game knows a thank-you by its "Thank". Two new thanks lacked it, and one warm "fine" wording from the first piece had it, so asking after someone would have pleased them. All three are reworded, and `TestWordingsKeepWhatARepliesDoes` checks every wording against its first.
 
+### Word slots, the mechanism (16 December 2026)
+
+- **A slot is `{~list}`,** beside the `{name}` slots lines already had: "The pavements of {street} are {~wet}." Any catalog line can hold them (`word_slots.go`, filled in `phraseWith`).
+- **A list is a catalog line** named `words-LIST`, its words split by `|`. Packs add to or replace a list as they do any line.
+- **A list is named by its plain word,** so a missing or empty list just says that word: `{~soft}` reads "soft". Nothing crashes and no braces show.
+- **Steady:** each pick is seeded on the line, the values in its other slots, and the day. So a replay reads the same, and the same line about the same thing reads the same all day. One list never gives the same word twice in a line.
+- **Read back:** the game can tell which words a said line's slots held (`slotsSaid`), so a feeling still counts as that feeling whatever its words. The journal remembers the words the scene said, not new ones (`fillSlotsLike`).
+- **Marked copies** show a slot's word in braces, like the other slots.
+- **Tests:** `TestWordSlots` (filling, steadiness, no repeats, the missing-list fallback, reading back) and `TestEveryWordSlotHasItsList`.
+- **Not yet:** tags on words (season, weather, era, mood, place) so a pick suits the moment. The first lists are written to suit any moment.
+
 ## The words follow the mods (owner, 14 December 2026)
 
 "The richer words plan needs to correlate with the mods. This will make everything feel more coherent, like one piece."

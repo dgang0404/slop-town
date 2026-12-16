@@ -287,6 +287,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, skyPhraseIDs()...)
 	ids = append(ids, moodPhraseIDs()...)
 	ids = append(ids, moodLookIDs()...)
+	ids = append(ids, wordListIDs()...)
 	ids = append(ids, moneyPhraseIDs...)
 	ids = append(ids, shopPhraseIDs...)
 	ids = append(ids, loanPhraseIDs...)
@@ -389,7 +390,7 @@ func (b *Town) FillPhrase(id, fallback string, vars map[string]string) string {
 }
 
 func (b *Town) fillPhrase(id, fallback string, vars map[string]string) string {
-	return b.dropTheBeforeNames(fillVars(b.phrase(id, fallback), vars), vars)
+	return b.dropTheBeforeNames(fillVars(b.phraseWith(id, fallback, vars), vars), vars)
 }
 
 // dropTheBeforeNames takes "the" from before someone's own name in a filled
@@ -409,7 +410,7 @@ func (b *Town) dropTheBeforeNames(text string, vars map[string]string) string {
 // fillPeoplePhrase is fillPhrase for lines about people, where the catalog
 // says "the {name}" for "the baker": a townsperson's own name takes no "the".
 func (b *Town) fillPeoplePhrase(id, fallback string, vars map[string]string) string {
-	return b.dropTheBeforeNames(fillVars(b.namesWithoutThe(b.phrase(id, fallback), vars), vars), vars)
+	return b.dropTheBeforeNames(fillVars(b.namesWithoutThe(b.phraseWith(id, fallback, vars), vars), vars), vars)
 }
 
 // namesWithoutThe drops "the" before a slot that holds someone's own name:
@@ -464,7 +465,17 @@ func fillVars(text string, vars map[string]string) string {
 }
 
 func (b *Town) phrase(id, fallback string) string {
-	return b.namedWorkplace(b.phraseBody(id, fallback)) // workplace_name.go
+	return b.phraseWith(id, fallback, nil)
+}
+
+// phraseWith is the catalog's line with its word slots filled (word_slots.go),
+// seeded on the line, the values going into its other slots, and the day.
+func (b *Town) phraseWith(id, fallback string, vars map[string]string) string {
+	body := b.phraseBody(id, fallback)
+	if strings.Contains(body, "{~") {
+		body = b.fillSlots(body, b.slotKey(id, vars))
+	}
+	return b.namedWorkplace(body) // workplace_name.go
 }
 
 // phraseBody is the catalog's phrase for id, or the fallback where the

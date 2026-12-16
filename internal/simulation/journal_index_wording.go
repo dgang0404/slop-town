@@ -248,8 +248,8 @@ func JournalObservationPhrase(b *Town, kind PerceptionKind, youForm string) stri
 	if body, ok := journalPerceptionFallback[kind]; ok {
 		return b.phrase("journal-perception-"+string(kind), body)
 	}
-	if l, _, ok := b.moodLineFor(youForm); ok {
-		return b.phrase("journal-"+l.id, l.me) // mood_words.go
+	if words, ok := b.moodRemembered(youForm); ok {
+		return words // mood_words.go
 	}
 	if body, ok := journalFeelingFallback[kind]; ok {
 		return b.phrase("journal-perception-"+string(kind), body)

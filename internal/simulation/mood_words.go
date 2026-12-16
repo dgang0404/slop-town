@@ -213,18 +213,39 @@ func (b *Town) moodFits(lines []moodLine, deep bool, warm int) []moodLine {
 // moodSentence is the scene's words for a mood line, from the catalog.
 func (b *Town) moodSentence(l moodLine) string { return b.phrase(l.id, l.you) }
 
-// moodLineFor finds the mood line whose scene words these are.
+// moodLineFor finds the mood line whose scene words these are, whatever
+// words its slots were given (word_slots.go).
 func (b *Town) moodLineFor(text string) (moodLine, PerceptionKind, bool) {
+	l, kind, _, ok := b.moodLineSaid(text)
+	return l, kind, ok
+}
+
+// moodLineSaid is moodLineFor with the words its slots held.
+func (b *Town) moodLineSaid(text string) (moodLine, PerceptionKind, []string, bool) {
 	for _, kind := range []PerceptionKind{FeelingLow, GoodSpirits} {
 		for _, state := range moodStates[kind] {
 			for _, l := range moodLines[state] {
-				if text == b.moodSentence(l) || text == l.you {
-					return l, kind, true
+				if words, ok := b.slotsSaid(b.Phrases[l.id], text); ok && b.Phrases[l.id] != "" {
+					return l, kind, words, true
+				}
+				if text == l.you {
+					return l, kind, nil, true
 				}
 			}
 		}
 	}
-	return moodLine{}, "", false
+	return moodLine{}, "", nil, false
+}
+
+// moodRemembered is the journal's words for a mood line the scene said,
+// with the same words in its slots.
+func (b *Town) moodRemembered(text string) (string, bool) {
+	l, _, words, ok := b.moodLineSaid(text)
+	if !ok {
+		return "", false
+	}
+	journal := b.phraseBody("journal-"+l.id, l.me)
+	return b.fillSlotsLike(journal, b.slotKey("journal-"+l.id, nil), slotNames(b.Phrases[l.id]), words), true
 }
 
 // How others show a mood: what can be seen, never a name for the hidden
