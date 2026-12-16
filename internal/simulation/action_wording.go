@@ -482,7 +482,11 @@ func (b *Town) phraseWith(id, fallback string, vars map[string]string) string {
 func (b *Town) phraseBody(id, fallback string) string {
 	body := b.Phrases[id]
 	if Trace != nil {
-		Trace(TraceLine{ID: id, Text: cmp.Or(body, fallback), Fallback: body == ""})
+		line := TraceLine{ID: id, Text: cmp.Or(body, fallback), Fallback: body == ""}
+		if b.Content != nil && body != "" {
+			line.Pack = b.Content.VoiceFrom[id] // pack_voice.go
+		}
+		Trace(line)
 	}
 	return cmp.Or(body, fallback)
 }

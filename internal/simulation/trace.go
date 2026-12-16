@@ -7,6 +7,7 @@ type TraceLine struct {
 	ID       string
 	Text     string
 	Fallback bool
+	Pack     string // The pack whose voice told it, or "" for the base game's own line.
 }
 
 // Trace, when set, is told of every catalog line the simulation uses. It's a

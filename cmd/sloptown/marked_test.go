@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
 // A marked copy changes nothing the player sees, and taking its marks out
@@ -37,7 +39,24 @@ func TestMarkedCopy(t *testing.T) {
 	tags := strings.Count(marked, "⟨") - strings.Count(marked, "⟨go⟩")
 	turns := strings.Count(marked, "⟦turn ")
 	t.Logf("%d catalog tags, %d go lines, %d turns", tags, strings.Count(marked, "⟨go⟩"), turns)
-	if tags < 5 || turns < 3 || !strings.Contains(marked, "{") {
+	if tags < 5 || turns < 3 || !strings.Contains(marked, " ← ") {
 		t.Fatalf("hardly marked:\n%.2000s", marked)
+	}
+}
+
+// A filled slot names its slot, and a line a pack told names the pack.
+func TestMarkTextNamesSlotsAndPacks(t *testing.T) {
+	text := "The pavements of Honeysuckle Row are still rain-dark.\nWell met again, old friend!\n"
+	used := []simulation.TraceLine{
+		{ID: "sky-wet", Text: "The pavements of {street} are still {~wet}."},
+		{ID: "reply-greet-known", Text: "Well met again, old friend!", Pack: "hedge-magic"},
+	}
+	got := markText(text, used)
+	want := "⟨sky-wet⟩The pavements of {Honeysuckle Row ← street} are still {rain-dark ← ~wet}.\n⟨reply-greet-known · hedge-magic⟩Well met again, old friend!\n"
+	if got != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
+	}
+	if unmark(got) != text {
+		t.Fatal("the marks don't come out:", unmark(got))
 	}
 }

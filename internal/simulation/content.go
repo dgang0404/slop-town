@@ -94,6 +94,7 @@ type TownContent struct {
 	SupplyLinks      []SupplyLink        `json:",omitempty"` // The base list when empty (supply_chains.go).
 	Themes           []string            `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 	Voice            map[string]string   `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
+	VoiceFrom        map[string]string   `json:",omitempty"` // Which pack each voice line came from, for the marked printouts (trace.go).
 }
 
 var contentID = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
@@ -191,9 +192,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		for id, line := range p.Voice {
 			if c.Voice == nil {
-				c.Voice = map[string]string{}
+				c.Voice, c.VoiceFrom = map[string]string{}, map[string]string{}
 			}
-			c.Voice[id] = line
+			c.Voice[id], c.VoiceFrom[id] = line, p.Ref.ID
 		}
 	}
 	slices.Sort(c.Themes)

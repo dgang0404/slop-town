@@ -17,8 +17,9 @@ import (
 
 // markedCopy writes everything the player sees, unchanged, and keeps a marked
 // copy beside it for the developers: before each sentence the catalog line it
-// came from, ⟨fallback ID⟩ where the code's own words stood in, ⟨go⟩ for prose
-// that came from no catalog line, each filled slot in braces, and each turn's
+// came from (and the pack, if a pack told it), ⟨fallback ID⟩ where the code's
+// own words stood in, ⟨go⟩ for prose that came from no catalog line, each
+// filled slot in braces with its slot's name, {damp ← ~wet}, and each turn's
 // number, time and how long it took. Nothing here changes play
 // (docs/plans/full-town-cleanup.md, "marked printouts").
 type markedCopy struct {
@@ -117,8 +118,15 @@ var slotPattern = regexp.MustCompile(`\{~?[a-zA-Z0-9_-]+\}`)
 type lineMatch struct {
 	start, end int
 	tag        string
-	slots      [][2]int
+	slots      []slotMatch
 	weight     int // Letters in the line's own words: longer wins an overlap.
+}
+
+// slotMatch is where a filled slot shows, and the slot's name: a word
+// list's with its ~, as in {~wet}, or a value's, as in {street}.
+type slotMatch struct {
+	start, end int
+	name       string
 }
 
 // markText puts each used line's tag before where it shows in text, and
@@ -131,15 +139,21 @@ func markText(text string, used []simulation.TraceLine) string {
 		if re == nil {
 			continue
 		}
-		tag := "⟨" + line.ID + "⟩"
+		tag := line.ID
 		if line.Fallback {
-			tag = "⟨fallback " + line.ID + "⟩"
+			tag = "fallback " + line.ID
 		}
+		if line.Pack != "" {
+			tag += " · " + line.Pack // Whose words won, when packs stack.
+		}
+		tag = "⟨" + tag + "⟩"
+		names := slotPattern.FindAllString(strings.TrimSpace(line.Text), -1)
 		for _, loc := range re.FindAllStringSubmatchIndex(text, -1) {
 			lm := lineMatch{start: loc[0], end: loc[1], tag: tag, weight: weight}
 			for i := 2; i+1 < len(loc); i += 2 {
-				if loc[i] >= 0 && loc[i+1] > loc[i] {
-					lm.slots = append(lm.slots, [2]int{loc[i], loc[i+1]})
+				if loc[i] >= 0 && loc[i+1] > loc[i] && (i-2)/2 < len(names) {
+					name := strings.Trim(names[(i-2)/2], "{}")
+					lm.slots = append(lm.slots, slotMatch{loc[i], loc[i+1], name})
 				}
 			}
 			matches = append(matches, lm)
@@ -161,7 +175,7 @@ func markText(text string, used []simulation.TraceLine) string {
 	for _, k := range kept {
 		inserts = append(inserts, insert{k.start, k.tag, 1})
 		for _, s := range k.slots {
-			inserts = append(inserts, insert{s[0], "{", 2}, insert{s[1], "}", 0})
+			inserts = append(inserts, insert{s.start, "{", 2}, insert{s.end, " ← " + s.name + "}", 0})
 		}
 	}
 	slices.SortStableFunc(inserts, func(a, b insert) int {
@@ -274,5 +288,6 @@ func unmark(marked string) string {
 	}
 	s := strings.Join(lines, "\n")
 	s = regexp.MustCompile(`⟨[^⟩]*⟩`).ReplaceAllString(s, "")
+	s = regexp.MustCompile(` ← [^{}]*\}`).ReplaceAllString(s, "}")
 	return strings.NewReplacer("{", "", "}", "").Replace(s)
 }
