@@ -674,6 +674,10 @@ The printouts change throughout, as expected until part 5. Each piece is checked
 - **One terminal fix:** a fast travel of several turns now says "You arrive outside …" at the end. The old bakery was one turn from home, so the line showed; travel to anywhere farther had been losing it (`cmd/sloptown/narration.go`).
 - **Waits are quieter:** an hour's wait in the bakery is no longer stopped by fragments of the table's talk through the corner's doorway. `TestEveryStopSaysWhy` now waits on seed 11's mystery village, where a death on the street stops it, and counts someone falling or being carried off as a reason.
 - **Results:** `go test -short ./...` passes in every package (the simulation in 417 seconds, `cmd/sloptown` in 109). The full check and the printouts follow with the next batch.
+- **What's next, and in what order:**
+  - **Piece 3 (the player's workplace is a seeded pick) waits for part 6.** The catalog has jobs, staff posts and hands for only five food places (`workplaces.sql`: bakery, bakeshop, confectionery, cookhouse, restaurant). Every job's bench task is baking, so a seeded pick of a florist's would have the player kneading dough there. Part 6 makes kneading one making task, worded and practised by the place. Then piece 3 can give every place kind its posts and tasks from `place_role` and pick among them.
+  - **Piece 2's remainder:** `Town.Staff` (a `StaffPost` per post, with its station and jobs) folds into the entry's `Worker`, `Helpers` and `Roles` with piece 3, when the posts come from `place_role` like every other business. Until then the staff keep their own list.
+  - **Part 5 still has the corner's door to remove:** generation makes `town/door` on the street's floor before the workplace has its entry (`world.go`, `streetDoorID`), and `observation.go`, `perception.go`, `perceived_actions.go`, `room_contents.go` and `world_save.go` still read it through `streetDoorID`. They go with the crate, spoon, phones and planter, and the retired tests with them.
 
 ### The full check after staff names and the first mood words (16 December 2026)
 
