@@ -69,7 +69,7 @@ Owner decisions of 11 December 2026, from re-recording the printouts:
   - **Nothing on a fixed day.** Three days felt tight and forced, for the funeral and for the trail going cold. The funeral should come naturally, on a day drawn from a range, and the culprit's reckoning shouldn't run to a fixed three days either.
 - **Seeing someone arrested is a moment of the story,** for the one taken and for whoever sees it (town-28-overhearing). A small fix, to be made alongside step 8.
 
-After food and sleep: [story pulls](narration-engine.md), [hobbies and play](hobbies-and-play.md) and [the terminal](terminal.md), in an order for the owner to choose.
+After food and sleep: [the terminal](terminal.md), then [story pulls](narration-engine.md), then [hobbies and play](hobbies-and-play.md) (the owner's order, 16 December 2026).
 
 ## Step 1 — eating (version 244, 9 December 2026)
 

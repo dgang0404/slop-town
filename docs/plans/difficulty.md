@@ -32,8 +32,8 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 ## Open questions for the owner
 
 1. ~~**Names.**~~ Settled on 30 November 2026: easy, medium, hard and super hard (one minute), then super duper hard (50 seconds), super duper duper hard (40) and super duper duper duper hard (30). See “Level names”.
-2. **Going back on easy and medium.** Should a player be able to go back to any earlier moment, or only to slots they saved themselves?
-3. **The timer and free commands.** For now the countdown also runs while choosing a numbered line, and commands that take no game time, such as `journal` or `help`, start a new countdown. Is that right?
+2. ~~**Going back on easy and medium.**~~ Answered (owner, 16 December 2026): like normal saving, with different save slots. That's what's built: `save as NAME`, and opening a slot goes back to it.
+3. ~~**The timer and free commands.**~~ Answered on 14 December 2026 (below): one free action a turn on hard and above, which doesn't restart the countdown; unlimited on easy and medium. **Not built yet:** today every free command restarts the countdown. For now the countdown also runs while choosing a numbered line, and commands that take no game time, such as `journal` or `help`, start a new countdown. Is that right?
 4. **Hard.** Can a hard player still start a completely new game in a new file, as long as they can't go back within one?
 5. ~~**Who knows you on medium.**~~ Settled on 30 November 2026: the workers know you on medium.
 6. ~~**Where you live on each level.**~~ Settled on 30 November 2026: medium an apartment, hard a van, super hard a basement. The basement's host knows you, and whose basement it is and why you're there are procedurally generated (see “Whose basement, and why”).

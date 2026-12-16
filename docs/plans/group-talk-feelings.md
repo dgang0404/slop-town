@@ -438,8 +438,8 @@ The `go test ./...` suite (internal/simulation 1006 s, run with `-timeout 45m`) 
 
 Settled on 29 November 2026: the first set of feelings in §3, the trait name, town time, the player's options, the line when a feeling starts, trust and affection, and the starting the outgoing level (see “Owner decisions”). Still open:
 
-1. **The finer clock's numbers.** The owner approved a finer clock on 29 November 2026. The design and its numbers are in [town-clock.md](town-clock.md).
-2. **Checkpoint order.** Is the order in §8 right, or should the player's part come earlier? (The owner said on 29 November 2026 to build what is needed first.)
+1. ~~**The finer clock's numbers.**~~ Settled by building (the minute clock). The owner approved a finer clock on 29 November 2026. The design and its numbers are in [town-clock.md](town-clock.md).
+2. ~~**Checkpoint order.**~~ Settled by building: the checkpoints are done. Is the order in §8 right, or should the player's part come earlier? (The owner said on 29 November 2026 to build what is needed first.)
 
 ## Checkpoint 2 results
 

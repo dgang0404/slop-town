@@ -138,7 +138,7 @@ Where the game stands:
 - **Reputation.** Each person likes or dislikes others one to one, but the town has no sense of who someone is. A reputation should come from what people saw, were told and passed on, not from a single number, so it can differ from house to house and be wrong. It would apply to residents too: someone known as reliable, someone known for a false accusation.
 - **After a failure.** When the culprit gets away, the town carries on. A wrong accusation could cost trust with the person accused and those who heard it, and steady work and kept promises could earn it back.
 
-Open questions for the owner: which comes first, and whether the owner's lost message had more to it.
+Open questions for the owner: which comes first, and whether the owner's lost message had more to it. **Answered (owner, 16 December 2026): jobs first** ([how a shift plays](workplaces-and-economy.md)).
 
 ### Windows of time (owner idea, 2 December 2026)
 

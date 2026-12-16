@@ -58,7 +58,7 @@ Not built. It comes after the job step (owner, 15 December 2026): cooks, farmhan
 | Wikibooks Cookbook | CC BY-SA 4.0 | Recipes for present-day towns, credited |
 | WordNet (already in the catalog) | WordNet licence | The words for foods and cooking |
 
-**Avoid:** most UN farming (FAO) data, which forbids commercial use, and recipe sites without an open licence. Open Food Facts is under ODbL, a share-alike licence for databases. Ask the owner before using it.
+**Avoid:** most UN farming (FAO) data, which forbids commercial use, and recipe sites without an open licence. Open Food Facts is under ODbL, a share-alike licence for databases. The owner approved using it (16 December 2026): its share-alike licence fits the open-content rule ([decision 0004](../decisions/0004-free-and-open-content.md)), as long as what we take from it stays under ODbL and is credited.
 
 Facts and recipes are written as our own sentences in the catalog's `.sql` files, with the source credited. Lines aren't copied unless their licence allows it.
 

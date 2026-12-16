@@ -33,7 +33,7 @@ Ownership: what can be heard, and how loud, is the simulation's (`internal/simul
 
 1. **What can be heard.** Each turn, the character's observation gets a short list of sounds within earshot: kind (bird, footsteps, voices, transport, animal, rain, wind, bell), how near, how many, and a seed for each. Birds by season, time and weather; footsteps from people actually walking near; voices from the people near and whether they're talking; weather from the day's weather. Tested like any observation; no sound yet. Every sound also has its line of words, shown when sound is off.
 2. **The synthesizer.** `internal/sound` makes each kind from its seed as audio: a bird call as a few seeded chirps, footsteps as soft knocks at the walker's pace, murmuring as filtered voice-like noise, rain and wind as shaped noise. Tested by rendering to files offline and checking they're repeatable and quiet enough.
-3. **Playing it.** Sound out of the speakers, from the terminal and the window, on or off and a volume in the player's settings, quiet under a screen reader. This needs one audio library (the only new dependency): a free, open-source Go one that runs on Linux, Windows and macOS without a C compiler. To be agreed with the owner before it's added.
+3. **Playing it.** Sound out of the speakers, from the terminal and the window, on or off and a volume in the player's settings, quiet under a screen reader. This needs one audio library (the only new dependency, approved by the owner on 16 December 2026): a free, open-source Go one that runs on Linux, Windows and macOS without a C compiler. To be agreed with the owner before it's added.
 4. **The town's own sounds.** The seeded bell or clock, transport fitting the era, animals; and the harsh weather pack's storms.
 
 Each step is played on seed 42 in a large town, listening at dawn, midday, evening and night, and in rain.
@@ -61,7 +61,7 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 
 - **The same built-in synthesizer as the ambience** plays MIDI with simple made instruments: a plucked string, a soft organ, a brass tone, a piano-like strike. No sampled sound bank is needed, so nothing unlicensed creeps in. A pack can add an openly licensed sound bank for richer instruments.
 - **In the web view, no new dependency at all:** the page's own browser audio plays the same notes, so sound can come there first.
-- **In the terminal,** the audio library from the ambience steps (to be agreed with the owner) plays it.
+- **In the terminal,** the audio library from the ambience steps plays it.
 
 ### Played by people
 
@@ -120,7 +120,7 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 
 1. **The music table** and a first set of openly licensed pieces, each credited.
 2. **Music in the web view** through the browser's audio, starting with the game window.
-3. **The synthesizer plays MIDI** in the terminal, once the audio library is agreed.
+3. **The synthesizer plays MIDI** in the terminal, with the audio library (approved by the owner, 16 December 2026).
 4. **Played by people:** skill in timing and wrong notes, heard within earshot.
 5. **Music at places and occasions:** the bandstand, the pub piano, showings, funerals.
 6. **The music shop and things to play music on:** sheet music, records and CDs by era; instruments and players; the arts pack's own music.

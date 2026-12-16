@@ -34,7 +34,7 @@ The rule throughout is that hand-written fragments give the beauty and the seed 
 
 ## Questions for the owner
 
-- **Who writes the fragments?** A first batch is in [richer words: a first batch](richer-words-first-batch.md) for the owner to read and cut. I can write a first batch of several hundred (light, weather, places, objects, a few verse forms) for the owner to read and cut. Or the owner can give a few examples of the tone wanted first.
+- ~~**Who writes the fragments?**~~ Answered (owner, 16 December 2026): I write them, as many as I can, with `{}` slots throughout ("add tons more words"). The owner reads them in the marked printouts, which show each slot's value and where each sentence came from ([marked printouts](full-town-cleanup.md)), and comments then. A first batch is in [richer words: a first batch](richer-words-first-batch.md) for the owner to read and cut. I can write a first batch of several hundred (light, weather, places, objects, a few verse forms) for the owner to read and cut. Or the owner can give a few examples of the tone wanted first.
 - **How much verse?** Answered (14 December 2026): both, prose and poetry in good measure.
 - **Where in the order?** Answered (14 December 2026): alongside the supply-chain and money work, a piece at a time, starting with the day's weather and light.
 

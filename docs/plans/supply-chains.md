@@ -1,6 +1,6 @@
 # Supply chains
 
-Status: a design for the owner to agree, written 13 December 2026. Nothing is built yet.
+Status: agreed with the owner and partly built (13 to 15 December 2026): chains, money, bread and letters are done; the answers are under "Questions for the owner".
 
 ## What the owner wants
 
