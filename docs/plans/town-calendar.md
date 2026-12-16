@@ -39,6 +39,7 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
    - **A year is four seasons,** and people age a year each game year. So a town with month-long seasons sees children grow up over months of play, and a town with real seasons ages as life does.
    - **A day is always 24 hours** on the minute clock.
    - **Anything that assumes seven-day seasons is moved to the chosen length:** the dates, the bugs by season, the weather words, birthdays and festivals, and the years in the town's history.
+   - **When nobody chooses** (owner, 16 December 2026): a real season, about 91 days, so a game year is a real year. Shorter or longer seasons are still a choice at the new game.
    - **No roadblock:** it goes in as one step with its own content version, and saves from before it keep seven-day seasons until the old-save clean-up.
 
 ## A town that goes on for years (owner question, 14 December 2026)

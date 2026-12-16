@@ -305,6 +305,8 @@ The `go test ./...` suite, with the 300-seed check, the phase 0 check script and
 
 ## Questions for the owner
 
+**Step 10 and after (owner, 16 December 2026):** finish step 10 as a small step after jobs: the body found by whoever comes across it, mourners speaking at the graveside, the grave visited, and callers finding the bereaved where they are. Then the mystery is done. Other hidden purposes for a seed are designed with the owner after that ([roadmap](roadmap.md), A19).
+
 1. ~~**Who dies?**~~ Settled on 1 December 2026: one of the town's own residents, not a visitor. The owner wants towns of at least seven residents, which leaves enough suspects; see [procedural towns](procedural-towns.md). The question was: the town has four residents: the baker, the porter, the guest and the clerk. If one of them is the victim, only three are suspects, and a dead baker means no bread. The proposal had been a visitor brought in by the pack.
 2. ~~**Whose rooms?**~~ Settled on 1 December 2026: the existing places first, in the pack's own words, and a new building later. “Its rooms are its own” could mean the pack names the town's existing places (the street, the shop with its tables, the workroom and the home the player stays in) in its own words, or that it brings a new building such as a manor house. A new building needs map files in packs, which is a much bigger step. Proposed: the existing places first, a new building later.
 3. ~~**How dark?**~~ Settled on 1 December 2026, as proposed: a cosy mystery. A death, not gore: the body and the harm are described plainly and briefly.

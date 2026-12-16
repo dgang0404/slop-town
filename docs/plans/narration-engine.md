@@ -354,7 +354,7 @@ The owner found the terminal hard to read. A tidy layout now arranges each turn'
 
 The `go test ./...` suite (internal/simulation 329 s, 5 min 30 s in all), the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged, `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
-### Story pulls: the story leans on the town (owner decisions, 11 December 2026; after food and sleep)
+### Story pulls: the story leans on the town (owner decisions, 11 December 2026; after food and sleep and the terminal, with the plays: owner, 16 December 2026)
 
 The owner found the stories too strict: a play only moves when its moments happen by chance, and nothing helps them happen. The narrator should influence people, never manipulate them, so the story comes out through what people choose to do. This changes the rule “Nothing scripted” above: a story shape may now pull, as a want, but never makes anything happen.
 

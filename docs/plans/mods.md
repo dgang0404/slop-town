@@ -334,7 +334,7 @@ With many packs, some stack better than others. Named bundles say which go toget
 - **A bundle is a small file:** a name, a line about what kind of town it makes, and its packs in order. It holds no content of its own. `-mod` takes a bundle's ID like a pack's, and `mods` lists bundles with their packs.
 - **Packs say how they get on.** Beside "depends on", a pack can say what it **goes well with** and what it **doesn't work with** (two governments, two harsh climates). Bundles are built from these.
 - **packcheck checks a bundle:** every pack is there and loads, the order respects dependencies, nothing it holds clashes, and a town made from it on a few seeds validates and saves. A bundle that passes can be shared.
-- **Bundles that ship with the game,** each checked on every release, for example (names to be agreed):
+- **Bundles that ship with the game,** each checked on every release (names agreed by the owner, 16 December 2026):
   - *The base game*: the arts pack only, ticked by default; untick it for the bare base game.
   - *A whodunit*: the murder mystery.
   - *Hedge and hearth*: hedge magic with the mystery (already shown to stack).
@@ -342,7 +342,7 @@ With many packs, some stack better than others. Named bundles say which go toget
   - *Old town*: arts, and faith and spirit.
   - *Grown-ups only*: the grown-up pack, never in another shipped bundle.
   
-  **Proposed (15 December 2026), for the owner to name and agree:**
+  **Proposed (15 December 2026); the owner kept these names (16 December 2026), and any can be renamed after playing:**
   - *Storm and rebuild*: harsh weather, house fire and hedge magic. Disasters, and the town putting itself right.
   - **Building stays its own pack** (owner, 15 December 2026), not folded into a bundle. Other packs can name it as a dependency instead, so turning one on loads building too, the way `-mod` already loads a pack's dependencies. Which packs need it, and which only go well with it, is decided with each pack. House fire, for one, still works without it, because the council repairs.
   - *Kitchen garden*: foodie, birdwatching and arts. Growing, cooking and quiet hobbies.

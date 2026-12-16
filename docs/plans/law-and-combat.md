@@ -99,7 +99,7 @@ Each step is its own content version, built and printed in order.
 
 ## Questions for later
 
-- What the law is called in each pack, and how many officers a village and a town have: more than one comes when called (the owner, 10 December), so a village needs a nearby station or a second officer.
+- ~~What the law is called in each pack, and how many officers a village and a town have.~~ Answered (owner, 16 December 2026): each pack names its own law. The number of officers is seeded by population: a village 1 or 2, with help from a nearby station; a town 2 to 4; a large town 4 to 8; a city a station for each district. More than one comes when called (the owner, 10 December).
 - ~~Whether a death in a fight can happen in the base game.~~ Answered (owner, 16 December 2026): in the base game nobody dies in a fight. Wounds stop at "down" and heal, as built. Death in a fight is for a pack (the brawler's pack, [mods](mods.md)).
 
 ### Step 2: rolls and wounds (version 264, 10 December 2026)

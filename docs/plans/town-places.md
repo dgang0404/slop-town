@@ -38,7 +38,7 @@ All three were answered on 14 December 2026, below; on 16 December the owner add
 
 - **The barber:** should a haircut change how the character looks to others, for example a line in their description that other people notice?
 - **The library:** should only the librarian shush people, or can other readers too? Once asked to leave, how long before someone can come back?
-- **The restaurant:** which of the three places should come first?
+- ~~**The restaurant:** which of the three places should come first?~~ Answered (owner, 16 December 2026): none first; the seed picks whichever the town's buildings allow, so towns differ.
 
 ## The owner's answers (14 December 2026)
 
