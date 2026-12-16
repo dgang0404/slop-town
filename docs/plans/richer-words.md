@@ -108,7 +108,7 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 - **The two limits are the only limits:**
   - **Never crashing.** A slot with no fitting words falls back to the line's plain word. The catalog checks that every slot has a list, and a test fills every template in many seeded towns and fails on a gap, a leftover `{…}` or an empty pick.
   - **Never incoherent.** Slots in one sentence agree with each other and with the facts: one season, one mood, one time of day; a word's tags must suit the moment; and a pick never changes what happened, only how it's said. A sampled read of filled sentences, like the printout reading, catches anything that jars before it's kept.
-- **Feelings first.** The mood buckets are the first templates built this way, then the rest a piece at a time.
+- **Feelings first, then conversation.** The mood buckets are the first templates built this way. Conversation comes next (owner, 15 December 2026: "richer-words should also extend into conversation so it's not always the same; we can add {} templating to all the conversational text as well"): greetings, questions, replies, rumours, check-ins, complaints and table talk, so the same exchange reads differently by speaker, mood and moment while saying the same thing. Then the rest, a piece at a time.
 
 ## The words follow the mods (owner, 14 December 2026)
 
