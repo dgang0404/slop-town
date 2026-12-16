@@ -723,6 +723,22 @@ Kneading is the player's one bench task, and it is baking through and through: t
 - **The save's fields** are `MakingSessions`, `MakingBouts` and `MakeTick`; older saves don't load.
 - **Tests:** the timing tests read the town's own picks (`TestMakingTakesTheTasksMinutes`, `TestMakingCountsOncePerRest`), and `TestEachWorkplaceMakesItsOwnThing` checks seeds whose workplace isn't a bakery don't knead. The short tests pass in the simulation, `cmd/sloptown`, storage and content.
 
+### Step 3, part 4, piece 3, the plan: any place, with all six kinds of work (owner, 16 December 2026)
+
+The owner chose to build all six kinds of task now ([how a shift plays](workplaces-and-economy.md#how-a-shift-plays-owner-15-december-2026)), so the seed can pick any place in town as the player's workplace, and every craft gets its making work at once. Until now only five food places had work worked out, and none of the 40 street places had any.
+
+**One machine for all six kinds.** Part 6's making task becomes the general task: a role's work at a station, with its own words, timings and stats, all as data. Making is at a bench (kneading, piping, throwing a pot); serving at a counter (through talk, as the owner said: customers are townsfolk); keeping at a desk or shelves (the ledger, the filing, the stock); tending a patient, an animal, a plant or a client in the chair; carrying a load from the supplies (the flour run is one); watching on a round (the constable's beat is one). Each is one action in the game, done by roll as making is now; the choices along the way and the mini-games stay with jobs (roadmap step 6).
+
+The pieces, each its own commit, short tests after each:
+1. **The food places join the street.** Bakery, bakeshop, confectionery, cookhouse and restaurant become street businesses like the rest, with their roles. The workplace is then one of the town's own businesses, and `Town.Staff` folds into its entry (piece 2's remainder). Nothing else changes in play.
+2. **Tasks as data.** `making_task` becomes `place_task`: for each kind of place and role, the kind of task, the station, the verb and its forms, the thing, the two results, the two ranges, and the stats it trains. The existing `make`, `restock`, `serve` and `watch` become rows. The action `make` becomes `work`, and the terminal takes each task's own verb.
+3. **Stations by kind.** Each kind of place gets its station, supplies, tool and phone in `room_fixture` (a counter, a desk, a chair, a workbench), with words by kind: a smith's tongs, a florist's shears, a librarian's date stamp.
+4. **The crafts' making work:** all of them at once (owner): florist, smithy, tailor, pottery, print shop, cobbler, carpenter, bindery, brewery, chandler, milliner, upholsterer, watchmaker, jeweller, locksmith, sweet shop, tea room, café, toyshop, photographer, pharmacy, optician.
+5. **Everyone else's work:** serving, keeping, tending, carrying and watching for every other place and role: the bank, library, school, surgery, vet, post office, museum, pub, barber, the shops that sell, and every role in `place_role`.
+6. **The player's workplace is a seeded pick** among all the town's places, and the player's role a pick among its roles. The first street no longer starts at a bakery door.
+
+**Done when:** seeds give workplaces of many kinds and roles; at each, the player's work has its own words, station and stats; no place or role in the catalog is without a task (a test checks); the short tests pass.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
