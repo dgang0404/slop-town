@@ -739,6 +739,8 @@ The pieces, each its own commit, short tests after each:
 
 **Done when:** seeds give workplaces of many kinds and roles; at each, the player's work has its own words, station and stats; no place or role in the catalog is without a task (a test checks); the short tests pass.
 
+**Order changed before starting (16 December 2026):** pieces 1 and 2 swap. The workplace's people are named by two different station words today, "inside" and "street" for the staff's posts and "prep" and "front" for a big town's hands, and the supply chains also stand in for the workplace with a kind of their own (`workplaceSource`) and name a bakery's inputs in code (flour, eggs, barm, baking tins). Tasks as data give every role its station, so they come first; folding the staff and the hands into the workplace's entry then uses those stations, and nothing is done twice. The bakery's inputs become data with the stations by kind (piece 3).
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
