@@ -144,7 +144,7 @@ func TestStrengthGrowsWithWork(t *testing.T) {
 	// Kneading at the prep bench is practice too.
 	b := c.town
 	moveTo(b, "town/player", Placement{Cell: b.PrepCell})
-	moveTo(b, castID(t, b, "baker"), Placement{Cell: b.Entities["town/door"].Placement.Cell})
+	moveTo(b, castID(t, b, "baker"), Placement{Cell: b.Entities[b.workplaceDoorID()].Placement.Cell})
 	if r := c.Submit("town/player", spatialProposal(c, "knead", ActionKnead, ActionArgs{})); r.Status != "accepted" {
 		t.Fatal(r)
 	}

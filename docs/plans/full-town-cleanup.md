@@ -736,6 +736,15 @@ Asked whether to record the printouts at the end of part 5 with part 1's marks, 
 - **`TestTheTownClosesOvernightAcrossRestart` failed for real:** it still expected the baker and the porter sitting in the bakery late in the evening, as before the staff had an evening. It runs only in the full check. It now expects the bakery empty of its staff at night, and checks every staff member by name. Checking "the baker" alone would also match "the bakery".
 - **The replays:** 18 printouts differ, as expected until part 5. The smoke run gave the same hash twice (`60261db1…`).
 
+### The full check after part 5 (16 December 2026)
+
+- **On 4fec12c** (the corner's remains gone, the workplace's things by kind, the street furniture placed by the seed), the full check ran 836 tests in 5,728 seconds. Four tests failed, all in the long tests the short run skips.
+- **`TestTurnBackTimeSaved`** was already fixed in bd6a676, after this commit.
+- **`TestStrengthGrowsWithWork`** moved the baker onto `town/door`, which went with the corner, so the save no longer restored. The baker now steps onto the workplace's door.
+- **`TestTimeRunsOutDuringAChoice`** and **`TestTheTownClosesOvernightAcrossRestart`** waited on the street, or went through the corner's painted door, to meet the staff, who now work inside. Both scripts now go into the bakery first.
+- **The replays:** 18 printouts differ, as expected until the end of the roadmap. The smoke run gave the same hash twice (`60261db1…`).
+- The three tests pass on their own after the fix.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

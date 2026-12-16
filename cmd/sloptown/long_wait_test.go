@@ -163,7 +163,7 @@ func TestTheTownClosesOvernightAcrossRestart(t *testing.T) {
 	// After the shift the workers have their evening and go home
 	// (cast_homes.go): late at night the bakery is empty of them.
 	names := castNames(t, "-seed", "42")
-	evening := play("open painted door\neast\neast\n"+strings.Repeat("wait until late evening\n", 40)+"look\n", "-seed", "42")
+	evening := play("go into the bakery\n"+strings.Repeat("wait until late evening\n", 40)+"look\n", "-seed", "42")
 	scene := lookAfter(evening)
 	if !strings.Contains(evening, "It is already late evening.") {
 		t.Fatal(evening)
