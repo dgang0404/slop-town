@@ -695,6 +695,7 @@ The printouts change throughout, as expected until part 5. Each piece is checked
 - **Tests:** they name the things by their new IDs. `TestModsStack` passes the catalog's room fixtures, since it makes a town without the bundled lexicon. Two terminal checks no longer pin the phone's word or seed 42's morning (`TestWorkplaceGoesByItsName`, `TestNarrationChoiceAcrossReplay`).
 - **Results:** `go test -short ./...` passes in every package (the simulation in about 7 minutes, `cmd/sloptown` likewise); the close-details removal came after the simulation's run and is covered by the next one.
 - **Found on the way, not caused by it:** `TestTurnBackTimeSaved` (storage, full check only) has failed since the workplace got its own floor (0259440): its script's seed-42 morning moved. It is fixed in the full check at the end of part 5, after the street furniture moves the town once more.
+  - **Fixed (16 December 2026):** the script now goes into the bakery, where Lina Rossi works, and waits there two hours for the constable to come in, then attacks. Waiting indoors, nobody passing on the street cuts the waits short, which is what kept moving the old script's moment.
 
 ### Step 3, part 5, third commit: the street phone and the planter are street furniture (16 December 2026)
 
