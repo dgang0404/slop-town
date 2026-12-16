@@ -145,7 +145,7 @@ Step numbers are those of the roadmap's numbered order as of 16 December 2026, e
 3. **Effort and degrees of success:** with jobs (roadmap step 6).
 4. **Tone in conversation:** with the words push (roadmap step 4).
 5. **Blends and content settings:** dropped. Packs and bundles already let players mix a town's feel, and anyone can make their own.
-6. **Shadow tendencies:** planned, with the words push (roadmap step 4), so the new words can show these sides of people. Graded tendencies, never a diagnosis; Enneagram and MBTI only as inspiration. The third framework stays unnamed until the owner finds it.
+6. **Shadow tendencies:** planned, with the words push (roadmap step 4), so the new words can show these sides of people. Graded tendencies, never a diagnosis; Enneagram and MBTI only as inspiration. The third framework stays unnamed until the owner finds it. Planned in [shadow sides](shadow-sides.md).
 7. **Branching saves and redo:** dropped. Turning back time is enough.
 8. **Developer tools:** yes, and with them **technical documentation** and **an in-depth game guide** (new roadmap items G11 and G12). The tools come before the campaign (G9), which needs them.
 9. **Exporting the story:** dropped.
