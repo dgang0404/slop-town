@@ -425,11 +425,12 @@ func TestBreadChain(t *testing.T) {
 	var c *Coordinator
 	var b *Town
 	var flour *supplyChain
-	for seed := int64(42); flour == nil && seed < 52; seed++ {
+	for seed := int64(42); flour == nil && seed < 72; seed++ {
 		c = townWith(t, seed, TownLarge, 0, -1, nil)
 		b = c.town
+		sendsOn := slices.ContainsFunc(b.supplyChainsOn(3), func(ch supplyChain) bool { return ch.supplier.kind == workplaceSource }) // Someone it supplies.
 		for _, ch := range b.supplyChainsOn(1) {
-			if ch.customer.Kind == workplaceSource && ch.broken == "" && !b.offWork(ch.carrier, 1) {
+			if ch.customer.Kind == workplaceSource && ch.broken == "" && !b.offWork(ch.carrier, 1) && sendsOn {
 				flour = &ch
 			}
 		}
@@ -448,7 +449,7 @@ func TestBreadChain(t *testing.T) {
 		}
 	}
 	b = c.town
-	if item, ok := b.Entities[id]; !ok || !item.Gone || slices.ContainsFunc(b.Shortages, func(s Shortage) bool { return s.Floor == b.InteriorID }) {
+	if item, ok := b.Entities[id]; !ok || !item.Gone || slices.ContainsFunc(b.Shortages, func(s Shortage) bool { return s.Floor == b.InteriorID && s.Goods == flour.goods }) {
 		t.Fatalf("the %s never reached the workplace (sent %v, %+v, at %d), gone %v, shortages %+v, workplace %s", flour.goods, ok, b.Entities[id].Placement, b.ClockMinute(c.clock.Tick()), b.Entities[id].Gone, slices.DeleteFunc(slices.Clone(b.Shortages), func(s Shortage) bool { return s.Floor != b.InteriorID && s.Other != b.InteriorID }), b.InteriorID)
 	}
 	if !restores(t, b, c) {

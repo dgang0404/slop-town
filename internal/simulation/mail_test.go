@@ -27,6 +27,7 @@ func TestAddressesAndSealedLettersBelongToTheirRecipient(t *testing.T) {
 	ask := ActionArgs{Target: porter, Speech: askAddress}
 	act(player, ActionWait, ActionArgs{})
 	act(player, ActionWait, ActionArgs{})
+	moveTo(c.town, porter, c.town.Entities[player].Placement) // Out on the street beside the player, still strangers.
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "stranger", ActionSpeak, ask)); r.Code != "line_unavailable" {
 		t.Fatal(r)
 	}

@@ -204,13 +204,9 @@ func TestGardeningAloneCountsTowardIntroverted(t *testing.T) {
 	if b.Entities[player].Leaning != 0 {
 		t.Fatal(b.Entities[player].Leaning)
 	}
-	// Send everyone else out of sight, to the back of the workplace behind
-	// its shut door.
-	door := b.streetDoorID()
-	inside := b.Entities[door].Placement.Cell
-	inside.X += 2
-	inside.Y = 3
-	withTraits(b, door, func(e *SpatialEntity) { e.Open = false })
+	// Send everyone else out of sight, to the back of the workplace, on its
+	// own floor.
+	inside := b.restCell()
 	for id, e := range b.Entities {
 		if e.Kind == Actor && id != player {
 			e.Placement = Placement{Cell: inside}

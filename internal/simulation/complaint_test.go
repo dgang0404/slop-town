@@ -33,22 +33,22 @@ func choiceWith(choices []DialogueChoice, intent, to string) *DialogueChoice {
 
 // An irritated resident complains at the table's talk instead of the usual
 // question. It eases them and they like the listener for hearing it out. On
-// seed 221 it wears on the clerk, who complains back two hours later, and
+// seed 134 it wears on the clerk, who complains back two hours later, and
 // then the table is calm for the rest of the day.
 func TestResidentsComplainAtTheTable(t *testing.T) {
 	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
-	c, irritated := irritatedDay(t, 221)
+	c, irritated := irritatedDay(t, 134) // Seed 221 until the workplace had its own floor.
 	got := complaintsIn(c)
-	if len(got) != 2 || got[0].Tick != 5 || got[0].ActorID != guest || got[0].Payload.Target != clerk ||
+	if len(got) != 2 || got[0].Tick != 2 || got[0].ActorID != guest || got[0].Payload.Target != clerk ||
 		got[1].Tick != 125 || got[1].ActorID != clerk || got[1].Payload.Target != guest {
 		t.Fatal(got)
 	}
 	if x := got[0].Payload.Dialogue; x.Words != complaintWords || x.Reply != complaintReply || x.Statement.Intent != "aside" {
 		t.Fatal(x)
 	}
-	if irritated[5] != [2]int{0, 1} {
-		t.Fatal(named(c.town, "after the guest complained"), irritated[5])
+	if irritated[2] != [2]int{0, 1} {
+		t.Fatal(named(c.town, "after the guest complained"), irritated[2])
 	}
 	for tick := int64(125); tick < 660; tick++ {
 		if irritated[tick] != [2]int{} {
@@ -66,12 +66,12 @@ func TestResidentsComplainAtTheTable(t *testing.T) {
 	// Each remembers it in their own words.
 	var guestNote, clerkNote NotebookEntry
 	for _, e := range b.Notebooks[guest] {
-		if e.Complaint && e.Tick == 5 {
+		if e.Complaint && e.Tick == 2 {
 			guestNote = e
 		}
 	}
 	for _, e := range b.Notebooks[clerk] {
-		if e.Complaint && e.Tick == 5 {
+		if e.Complaint && e.Tick == 2 {
 			clerkNote = e
 		}
 	}
@@ -98,9 +98,11 @@ func TestResidentsComplainAtTheTable(t *testing.T) {
 func TestHearingSomeoneOut(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := fullFeelingsTown(t, 42)
+	c := fullFeelingsTown(t, 2) // On seed 2 the guest opens the table's talk (seed 42 until the workplace had its own floor).
 	irritate(c, guest, 2)
-	walkTo(t, c, South, South)
+	beside := c.town.Entities[guest].Placement.Cell // By the table, east of it.
+	beside.X++
+	moveTo(c.town, player, Placement{Cell: beside})
 	for len(complaintsIn(c)) == 0 && c.clock.Tick() < 30 {
 		waitUntilTick(t, c, c.clock.Tick()+1)
 	}
@@ -122,7 +124,7 @@ func TestHearingSomeoneOut(t *testing.T) {
 	}
 	b := c.town
 	g, me := b.Entities[guest], b.Entities[player]
-	if g.Irritated != before-1 || g.Affection[player] != 1 || me.Affection[guest] != 1 || me.HeardComplaints != 1 {
+	if g.Irritated != before-1 || g.Affection[player] < 1 || me.Affection[guest] < 1 || me.HeardComplaints != 1 { // At least a step; a warm nature sooner (affection.go).
 		t.Fatal(g.Irritated, g.Affection, me.Affection, me.HeardComplaints)
 	}
 	t.Logf("tick %d: player pleased %d, irritated %d", c.clock.Tick(), me.Pleased, me.Irritated)

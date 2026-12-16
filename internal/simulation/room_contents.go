@@ -23,6 +23,9 @@ func (b *Town) addBusinessRoomFixtures(setup TownSetup, clock *Timeline) error {
 	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
+		if b.isWorkplace(bz) {
+			continue // Its own things stand on its drawn floor (workplace_floor.go).
+		}
 		stream := "room/shop/" + bz.Kind
 		fixtures, err := setup.RoomFixtures("*shop", func(role string) uint64 {
 			return seededSample(clock.seed, stream+"/"+role, 0)

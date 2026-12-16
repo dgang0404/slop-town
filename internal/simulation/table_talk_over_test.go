@@ -70,13 +70,13 @@ func TestAnIntrovertTalkedOverIsEmbarrassed(t *testing.T) {
 	g := c.town.Entities[guest]
 	g.Irritated, g.IrritatedFade = 1, 6*60
 	c.town.Entities[guest] = g
-	for c.clock.Tick() < 60 && len(tableTalkOvers(c)) == 0 {
+	for c.clock.Tick() < 180 && len(tableTalkOvers(c)) == 0 { // At 9:09 on seed 1.
 		c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{}))
 	}
 	if k := c.town.Entities[clerk]; k.Embarrassed != 1 || k.Irritated != 0 {
 		t.Fatal(k.Embarrassed, k.Irritated)
 	}
-	waitUntilTick(t, c, 60)
+	waitUntilTick(t, c, 180)
 	over := tableTalkOvers(c)
 	if len(over) != 1 || over[0].ActorID != guest || over[0].Payload.Dialogue.CutIn != clerk {
 		t.Fatal(over)
@@ -93,7 +93,7 @@ func TestAnIntrovertTalkedOverIsEmbarrassed(t *testing.T) {
 func TestTheTableSettles(t *testing.T) {
 	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
-	for _, seed := range []int64{1, 2, 11, 53} { // Seeds 5, 26 and 28 lost their talking-over, or their calm, when the staff were hired (step 3, part 3).
+	for _, seed := range []int64{1, 24, 46, 53} { // Seeds 2 and 11 lost theirs when the workplace had its own floor; 5, 26 and 28 when the staff were hired.
 		c, irritated := irritatedDay(t, seed)
 		over := tableTalkOvers(c)
 		if len(over) == 0 {

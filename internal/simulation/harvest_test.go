@@ -41,10 +41,11 @@ func TestHarvestAtThePlanter(t *testing.T) {
 		}
 	}
 	checkMenu(player, true)
-	// The player can see the baker across the open doorway. Only someone
-	// beside the planter can take the cutting. The porter is around the corner.
+	// The baker stands two squares along the street, in sight of the
+	// planter but not beside it. Only someone beside it can take the cutting.
 	worker := c.town.Entities[baker]
-	worker.Placement = c.town.Entities["town/door"].Placement
+	worker.Placement = c.town.Entities[planter].Placement
+	worker.Placement.Cell.X += 2
 	c.town.Entities[baker] = worker
 	scene, err := c.Scene(baker)
 	if err != nil || !scene.hasTarget(planter) {

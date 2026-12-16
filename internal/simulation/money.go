@@ -96,6 +96,9 @@ func (b *Town) giveMoney() {
 		b.Entities[id] = e
 	}
 	for i := range b.Businesses {
+		if b.isWorkplace(&b.Businesses[i]) {
+			continue // Its money is its own (WorkplaceMoney).
+		}
 		b.Businesses[i].Money = fundLeast + int64(seededSample(b.Seed, "money/fund/"+b.Businesses[i].FloorID, 0)%(fundMost-fundLeast+1))
 	}
 	b.WorkplaceMoney = fundLeast + int64(seededSample(b.Seed, "money/fund/"+workplaceFund, 0)%(fundMost-fundLeast+1))

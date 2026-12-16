@@ -12,7 +12,6 @@ import (
 
 func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 	seen := map[string]bool{}
-	entrances := map[string]bool{}
 	for _, seed := range []int{0, 1, 2, 42} {
 		path := filepath.Join(t.TempDir(), "save.sqlite")
 		args := []string{"-difficulty", "easy", "-town", "village", "-seed", strconv.Itoa(seed)}
@@ -43,7 +42,6 @@ func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 		if seed == 42 && save.Town.InteriorKind != "bakery" {
 			t.Fatal("seed 42 base game should keep the bakery")
 		}
-		entrances[objects["town/door"].Name] = true
 		holder := objects[save.Town.SupplyHolder]
 		tool := objects["town/object-2"]
 		if holder.Kind != simulation.Container || tool.Kind != simulation.Item || tool.Placement.HolderID != save.Town.SupplyHolder {
@@ -64,9 +62,8 @@ func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 		}
 		db.Close()
 	}
-	if len(entrances) < 2 {
-		t.Fatal("expected different entrances across seeds", entrances)
-	}
+	// The corner's door is gone; the workplace's own floor varies by seed
+	// (internal/simulation/workplace_floor_test.go).
 	if len(seen) < 2 {
 		t.Fatal("all towns generated the same furnishings", seen)
 	}

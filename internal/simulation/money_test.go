@@ -47,6 +47,9 @@ func TestMoneyAndWages(t *testing.T) {
 		}
 	}
 	for _, bz := range b.Businesses {
+		if b.isWorkplace(&bz) {
+			continue // Its money is WorkplaceMoney.
+		}
 		if bz.Money < fundLeast || bz.Money > fundMost {
 			t.Fatal("a business starts with", bz.Money)
 		}

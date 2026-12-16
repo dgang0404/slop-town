@@ -14,6 +14,7 @@ import (
 
 // One command takes the player from the open street door into the room.
 func TestEnterTheTownFromTheStreet(t *testing.T) {
+	retiredWithTheCorner(t)
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	run := func(path, input string, fail bool) string {
 		t.Helper()

@@ -57,7 +57,7 @@ func (b *Town) shiftOf(bz *Business, id string) (start, end int64) {
 func (b *Town) validHelpers(workers map[string]bool) error {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if len(bz.Helpers) == 0 || b.townKept(bz) {
+		if len(bz.Helpers) == 0 || b.notShop(bz) {
 			continue // The station's officers are checked with the law (law.go).
 		}
 		if b.Population <= townLargest || len(bz.Helpers) > mostBalancedHelpers {
@@ -172,10 +172,10 @@ func (b *Town) workShiftOf(id string) (place string, door CellPosition, start, e
 	}
 	if h := b.handOf(id); h != nil {
 		start, end = b.handShift(h)
-		return b.InteriorID, b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell, start, end, true
+		return b.InteriorID, b.workplaceDoorstep(), start, end, true
 	}
 	if start, end, _, ok := b.workShift(id); ok { // A post's own hours (cast_homes.go).
-		return b.InteriorID, b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell, start, end, true
+		return b.InteriorID, b.workplaceDoorstep(), start, end, true
 	}
 	return "", CellPosition{}, 0, 0, false
 }
@@ -244,16 +244,18 @@ func (b *Town) mostBusinesses() int {
 
 // handPost is the square where a hand works.
 func (b *Town) handPost(h *Hand) (CellPosition, bool) {
-	anchor := b.Entities[b.streetDoorID()].Placement.Cell
+	anchor := b.frontCell() // On the workplace's own floor (workplace_floor.go).
 	if bench, ok := b.Entities[url.PathEscape(b.WorldID)+"/prep-bench"]; ok && h.Station == "prep" {
 		anchor = bench.Placement.Cell
 	}
 	var spots []CellPosition
-	for y, row := range b.Cells {
-		for x := range row {
-			at := CellPosition{FloorID: b.FloorID, X: x, Y: y}
-			if at != anchor && b.isFloorCell(at) && b.inPlace(at, b.InteriorID) && inReach(at, anchor) {
-				spots = append(spots, at)
+	if bz := b.workplaceEntry(); bz != nil {
+		for y, row := range bz.Cells {
+			for x := range row {
+				at := CellPosition{FloorID: bz.FloorID, X: x, Y: y}
+				if at != anchor && b.isFloorCell(at) && inReach(at, anchor) {
+					spots = append(spots, at)
+				}
 			}
 		}
 	}
@@ -341,7 +343,7 @@ func (b *Town) hireToBalance(spare []int) {
 		hired := false
 		for _, i := range order {
 			bz := &b.Businesses[i]
-			if need == 0 || len(spare) == 0 || len(bz.Helpers) >= mostBalancedHelpers || b.townKept(bz) {
+			if need == 0 || len(spare) == 0 || len(bz.Helpers) >= mostBalancedHelpers || b.notShop(bz) {
 				continue
 			}
 			if round > 0 && seededSample(b.Seed, "town/hiring/"+bz.FloorID, round)%3 == 0 {
@@ -350,7 +352,7 @@ func (b *Town) hireToBalance(spare []int) {
 			bz.Helpers = append(bz.Helpers, b.TownsfolkID(spare[0]))
 			spare, need, hired = spare[1:], need-1, true
 		}
-		if !hired && round > 0 && !slices.ContainsFunc(b.Businesses, func(bz Business) bool { return len(bz.Helpers) < mostBalancedHelpers && !b.townKept(&bz) }) {
+		if !hired && round > 0 && !slices.ContainsFunc(b.Businesses, func(bz Business) bool { return len(bz.Helpers) < mostBalancedHelpers && !b.notShop(&bz) }) {
 			return // Every shop is full.
 		}
 		if round > 4*mostBalancedHelpers {

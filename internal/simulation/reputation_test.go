@@ -23,15 +23,19 @@ func TestGoodTurnsAreSeenAndRetold(t *testing.T) {
 	withTraits(b, baker, func(e *SpatialEntity) { e.Warm = traitMiddle })
 	withTraits(b, player, func(e *SpatialEntity) { e.Strength, e.Coordination = handNeed, handNeed })
 	bench := b.Entities[prefix+"prep-bench"].Placement.Cell
-	place := func(id string, dx, dy int) {
-		at := bench
-		at.X, at.Y = at.X+dx, at.Y+dy
-		moveTo(c.town, id, Placement{Cell: at})
+	var beside []CellPosition // The floor's squares around the bench (workplace_floor.go).
+	for _, dir := range []Direction{West, East, North, South} {
+		if at, ok := bench.neighbor(dir); ok && b.isFloorCell(at) {
+			beside = append(beside, at)
+		}
+	}
+	if len(beside) < 2 {
+		t.Fatal("no room beside the bench", bench)
 	}
 	gather := func() {
-		place(player, 0, 0)
-		place(baker, -1, 0)
-		place(porter, 0, 1)
+		moveTo(c.town, player, Placement{Cell: bench})
+		moveTo(c.town, baker, Placement{Cell: beside[0]})
+		moveTo(c.town, porter, Placement{Cell: beside[1]})
 	}
 	gather()
 	if r := c.Submit(player, spatialProposal(c, "offer", ActionSpeak, ActionArgs{Target: baker, Speech: WorkLine})); r.Status != "accepted" {
@@ -61,7 +65,7 @@ func TestGoodTurnsAreSeenAndRetold(t *testing.T) {
 		t.Fatal(named(c.town, "the guest saw it from the street"))
 	}
 	gather()
-	place(hearer, 1, 1)
+	moveTo(c.town, hearer, Placement{Cell: beside[1]})
 	before = c.town.Entities[hearer]
 	news := SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}
 	r := c.Submit(hearer, spatialProposal(c, "news", ActionSpeak, ActionArgs{Target: porter, Speech: news}))

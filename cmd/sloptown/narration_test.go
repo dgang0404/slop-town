@@ -15,6 +15,7 @@ import (
 )
 
 func TestReadableTownTranscript(t *testing.T) {
+	retiredWithTheCorner(t)
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
 	play := func(input string, args ...string) string {
 		t.Helper()
@@ -86,6 +87,7 @@ func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 }
 
 func TestTerminalMovementKeepsOnlyUsefulFeedback(t *testing.T) {
+	retiredWithTheCorner(t)
 	for _, tc := range []struct {
 		args  []string
 		input string
@@ -109,7 +111,7 @@ func TestTerminalMovementKeepsOnlyUsefulFeedback(t *testing.T) {
 
 func TestNarrationChoiceAcrossReplay(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	const route = "open painted door\ne\ne\nopen cupboard\ntake spatula\nput it in cupboard\nwait\nlook\n"
+	const route = "go into the bakery\nwalk to the cupboard\nopen cupboard\ntake spatula\nput it in cupboard\nwait\nlook\n" // On the workplace's own floor (workplace_floor.go).
 	play := func(path, input string, flags ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
@@ -142,20 +144,20 @@ func TestNarrationChoiceAcrossReplay(t *testing.T) {
 		}
 		if mode == "brief" && !strings.Contains(out, "Inside lie a recipe book, a sack of flour, and a spatula.") ||
 			mode != "brief" && !strings.Contains(out, "You open the cupboard and find a recipe book, a sack of flour, and a spatula inside.\n\nYou pick up the spatula you saw in the cupboard.") ||
-			mode == "story" && !strings.Contains(out, "You enter the bakery. The bakery phone is beside you now. The closed cupboard is beside you now.") ||
+			mode == "story" && !strings.Contains(out, "You enter the bakery. You see a bakery phone to the southeast. You see a closed cupboard to the northeast.") ||
 			mode == "switch" && !strings.Contains(out, "Narration is story. Choose narration brief or narration story.") {
 			t.Fatal(out)
 		}
-		if retry := play(path, "narration\n"+route); strings.Count(retry, "already completed") != 7 ||
+		if retry := play(path, "narration\n"+route); strings.Count(retry, "already completed") != 6 ||
 			!strings.Contains(retry, "Narration is brief.") || strings.Contains(retry, "Inside lies") {
 			t.Fatal(retry)
 		}
 		head, err := storage.Replay(path, scope, 0)
-		if err != nil || head.Tick != 7 { // The townsfolk add their own events, so only the minutes are fixed.
+		if err != nil || head.Tick != 16 { // The townsfolk add their own events, so only the minutes are fixed: the walks in and to the cupboard take ten.
 			t.Fatalf("%s: %+v, %v", mode, head, err)
 		}
 		var saved []*simulation.Receipt
-		for i := 1; i <= 7; i++ {
+		for i := 1; i <= 6; i++ {
 			r, err := storage.TownReceipt(path, scope, "town/player", fmt.Sprintf("visit/%d", i))
 			if err != nil || r == nil {
 				t.Fatalf("receipt %d: %v", i, err)

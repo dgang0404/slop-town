@@ -7,6 +7,7 @@ import (
 )
 
 func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	c := fullTownCoordinator(t, 42)
 	const streetID = "town/street-spoon"
@@ -56,6 +57,7 @@ func TestJournalRemembersWhereEachSpoonWasFirstSeen(t *testing.T) {
 }
 
 func TestLastSeenSpoonFollowsTheObserver(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	c := fullTownCoordinator(t, 42)
 	baker := workerID(t, c.town, 0)

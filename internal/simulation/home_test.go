@@ -80,13 +80,13 @@ func TestOnlyTheOwnerGoesHomeFromTheStreet(t *testing.T) {
 	if effect, failure := b.planSpatial(view, Proposal{Action: ActionGoHome}); failure == nil && effect.entity.Placement.Cell.FloorID == b.Home.Entry.FloorID {
 		t.Fatal("the porter went to the player's home", effect.entity.Placement)
 	}
-	// From inside the bakery, going home starts toward the street: a step, or
-	// opening the shut door first.
+	// From inside the bakery, going home starts toward the street: a step,
+	// or going out of its door as from a shop (workplace_floor.go).
 	p := b.Entities["town/player"]
 	p.Placement.Cell = b.Entities[workerID(t, b, 0)].Placement.Cell
 	b.Entities["town/player"] = p
 	view, _ = b.Observe(Scope{"town", "main"}, "town/player")
-	if effect, failure := b.planSpatial(view, Proposal{Action: ActionGoHome}); failure != nil || (effect.message != "You head home." && effect.message != "You open the door.") || effect.kind == "actor_went_home" {
+	if effect, failure := b.planSpatial(view, Proposal{Action: ActionGoHome}); failure != nil || (effect.message != "You head home." && effect.message != "You go out onto the street.") || effect.kind == "actor_went_home" {
 		t.Fatal("didn't walk home from inside the bakery", failure)
 	}
 }

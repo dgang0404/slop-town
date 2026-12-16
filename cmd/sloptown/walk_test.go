@@ -13,6 +13,7 @@ import (
 )
 
 func TestWalkToCrateAcrossRestart(t *testing.T) {
+	retiredWithTheCorner(t)
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	run := func(path, input string, fail bool) string {
 		t.Helper()

@@ -23,10 +23,9 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 		const wornAt = 480 // 15:00 on day one, open for three hours more.
 		waitUntilTick(t, c, wornAt)
 		// The player stands inside the bakery, or far down the street.
-		at := c.town.Entities["town/door"].Placement
-		at.Cell.X++
+		at := Placement{Cell: c.town.frontCell()}
 		if leave {
-			at.Cell.X, at.Cell.Y = 0, len(c.town.Cells)-1
+			at = Placement{Cell: CellPosition{FloorID: c.town.FloorID, X: 0, Y: len(c.town.Cells) - 1}}
 		}
 		moveTo(c.town, player, at)
 		// Relief comes from resting when worn out, so the day has worn both out.

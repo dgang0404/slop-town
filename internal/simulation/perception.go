@@ -52,7 +52,7 @@ func (b *Town) dimAt(cell CellPosition) bool {
 	if b.cellAt(cell).SpaceID == b.StreetID {
 		return false
 	}
-	door := b.Entities[url.PathEscape(b.WorldID)+"/door"]
+	door := b.Entities[b.streetDoorID()]
 	if b.visiblePlace(cell, door.Placement.Cell) == InWorkroom && !b.Entities[url.PathEscape(b.WorldID)+"/workroom-door"].Open {
 		return true
 	}
@@ -66,7 +66,9 @@ func (b *Town) visiblePlace(cell, doorway CellPosition) PerceptionKind {
 	if b.atHome(cell) {
 		return b.homePlace(cell)
 	}
-	if b.businessAt(cell) != nil {
+	if bz := b.businessAt(cell); b.isWorkplace(bz) {
+		return InWorkplace // Its own floor (workplace_floor.go).
+	} else if bz != nil {
 		return InBusiness
 	}
 	if b.cellAt(cell).SpaceID == b.StreetID {

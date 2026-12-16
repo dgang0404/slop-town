@@ -3,6 +3,7 @@ package view
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -110,8 +111,14 @@ func TestSeekerPreferredReply(t *testing.T) {
 			porter = c.Town().Entities["town/"+post.PersonID].Name
 		}
 	}
+	for i := 0; i < 40; i++ { // In at the workplace, where the porter works (workplace_floor.go).
+		in := simulation.Proposal{Scope: simulation.Scope{WorldID: "town", TimelineID: "main"}, Version: 1, RequestID: fmt.Sprint("in-", i), Action: simulation.ActionGoInto, Args: simulation.ActionArgs{Target: c.Town().InteriorID}}
+		if r := c.Submit(player, in); r.Status != "accepted" || !r.ContinueWalk {
+			break
+		}
+	}
 	p := simulation.Proposal{Scope: simulation.Scope{WorldID: "town", TimelineID: "main"}, Version: 1, RequestID: "approach", Action: simulation.ActionApproach, ByName: true, Args: simulation.ActionArgs{Target: porter}}
-	if result := c.Submit(player, p); result.Status != "accepted" {
+	if result := c.Submit(player, p); result.Status != "accepted" && !strings.HasPrefix(result.Message, "You are already within reach") {
 		t.Fatal(result.Message)
 	}
 	look := func(result simulation.Result) page {

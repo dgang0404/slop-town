@@ -64,12 +64,19 @@ func TestTheStreetCastGoHome(t *testing.T) {
 	waitMinutes(t, c, 4*60, "cast-dawn") // Seven in the morning.
 	b = c.town
 	for _, id := range cast {
-		e := b.Entities[id]
-		if b.isStaffMember(id) && (e.Asleep || !b.atWork(e.Placement.Cell)) {
-			t.Fatal(id, "isn't at work by seven")
+		if b.isStaffMember(id) && b.Entities[id].Asleep {
+			t.Fatal(id, "is still asleep at seven")
 		}
 	}
-	waitMinutes(t, c, 5*60, "cast-noon") // Noon.
+	// The workplace is a walk up the street now (workplace_floor.go).
+	waitMinutes(t, c, 30, "cast-to-work")
+	b = c.town
+	for _, id := range cast {
+		if b.isStaffMember(id) && !b.atWork(b.Entities[id].Placement.Cell) {
+			t.Fatal(id, "isn't at work by half past seven")
+		}
+	}
+	waitMinutes(t, c, 4*60+30, "cast-noon") // Noon.
 	b = c.town
 	for _, id := range cast {
 		e := b.Entities[id]

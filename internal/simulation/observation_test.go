@@ -105,6 +105,7 @@ func TestNamedActionKeepsObservedReference(t *testing.T) {
 // What the player sees, step by step, going in for the utensil and out again.
 // The town acts too, so the walk in and out waits for anyone in the way.
 func TestTownObservationWalkthrough(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	for _, seed := range []int64{42, 43} {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
@@ -157,6 +158,7 @@ func TestTownObservationWalkthrough(t *testing.T) {
 }
 
 func TestTownObservationIsActorScoped(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	c := fullTownCoordinator(t, 42)
 	bakerID := workerID(t, c.town, 0)

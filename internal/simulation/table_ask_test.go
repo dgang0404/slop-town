@@ -42,8 +42,10 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	withTraits(c.town, "town/guest", func(e *SpatialEntity) { e.Outgoing = 6 })
 	withTraits(c.town, clerk, func(e *SpatialEntity) { e.Outgoing = 7 })
 	// Both remember the table talk. The more outgoing one answers.
+	// Whoever opened the table's talk, it's told from the clerk's side.
 	if r := ask("conversation", conversation); r.Status != "accepted" ||
-		!strings.Contains(r.Message, named(c.town, "You ask the table, “Have you had a chance to talk with anyone lately?”\nThe clerk replies, “The guest asked me whether we should come back after closing.”")) {
+		!strings.Contains(r.Message, named(c.town, "You ask the table, “Have you had a chance to talk with anyone lately?”\nThe clerk replies, “The guest asked me whether we should come back after closing.”")) &&
+			!strings.Contains(r.Message, named(c.town, "You ask the table, “Have you had a chance to talk with anyone lately?”\nThe clerk replies, “I asked the guest whether we should come back after closing.”")) {
 		t.Fatal(r)
 	}
 	// Nobody has been told anything yet, so the more outgoing one says so.

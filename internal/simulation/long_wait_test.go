@@ -88,6 +88,7 @@ func TestNoticingSomethingEndsALongWait(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	moveTo(c.town, player, Placement{Cell: c.town.frontCell()}) // In at the shopfront, where the workers meet callers.
 	stops := 0
 	for c.clock.Tick() < 120 {
 		start := c.clock.Tick()

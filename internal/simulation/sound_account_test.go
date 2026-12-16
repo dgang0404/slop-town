@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -15,10 +16,19 @@ func TestSoundChoicesBelongToTheListener(t *testing.T) {
 		t.Fatal(err)
 	}
 	porter := workerID(t, c.town, 1)
-	r := c.SubmitTurn(player, spatialProposal(c, "listen", ActionListen, ActionArgs{}))
-	if !slices.Equal(r.Observation.Heard, []PerceptionKind{DoorCreak, Footsteps}) {
-		t.Fatal(r)
+	// At the workplace's door, footsteps come and go (workplace_floor.go).
+	moveTo(c.town, player, Placement{Cell: c.town.workplaceDoorstep()})
+	var heard []PerceptionKind
+	for i := 0; len(heard) == 0; i++ {
+		if i == 30 {
+			t.Fatal("nothing heard at the workplace's door")
+		}
+		heard = c.SubmitTurn(player, spatialProposal(c, fmt.Sprint("listen-", i), ActionListen, ActionArgs{})).Observation.Heard
 	}
+	if !slices.Contains(heard, Footsteps) {
+		t.Fatal(heard)
+	}
+	moveTo(c.town, porter, c.town.Entities[player].Placement) // To talk it over.
 	choices, err := c.DialogueChoices(player, porter)
 	shares := 0
 	for _, choice := range choices {
@@ -26,7 +36,7 @@ func TestSoundChoicesBelongToTheListener(t *testing.T) {
 			shares++
 		}
 	}
-	if err != nil || shares != 2 { // One line for each sound heard, no more.
+	if err != nil || shares != len(heard) { // One line for each sound heard, no more.
 		t.Fatal(choices, err)
 	}
 	sources := make(map[PerceptionKind]uint64)
@@ -41,17 +51,14 @@ func TestSoundChoicesBelongToTheListener(t *testing.T) {
 		}
 		sources[entry.Sound] = entry.SourceSequence
 	}
-	if sources[DoorCreak] == 0 || sources[DoorCreak] >= sources[Footsteps] {
-		t.Fatal("the two sounds need independent, ordered sources", sources)
-	}
 	// The porter cannot claim the player's footfalls as a firsthand sound.
 	line := SpeechLine{Topic: string(Footsteps), Intent: "share", Tone: "plain", Source: sources[Footsteps]}
 	p := spatialProposal(c, "borrowed", ActionSpeak, ActionArgs{Target: player, Speech: line})
 	if r := submitUnchanged(t, c, porter, p); r.Code != "line_unavailable" {
 		t.Fatal(r)
 	}
-	// Nor can the player substitute the creak's source for the footsteps.
-	p.Args.Target, p.Args.Speech.Source = porter, sources[DoorCreak]
+	// Nor can the player give a source they never heard.
+	p.Args.Target, p.Args.Speech.Source = porter, sources[Footsteps]-1
 	if r := submitUnchanged(t, c, player, p); r.Code != "line_unavailable" {
 		t.Fatal(r)
 	}
@@ -70,7 +77,7 @@ func TestSoundChoicesBelongToTheListener(t *testing.T) {
 	} {
 		invalid.Tick, invalid.SourceSequence = original.Tick, original.SourceSequence
 		c.town.Notebooks[player][len(c.town.Notebooks[player])-1] = invalid
-		if err := c.town.validateNotebooks(1); err == nil {
+		if err := c.town.validateNotebooks(c.clock.Tick()); err == nil {
 			t.Fatal("accepted invalid sound memory", invalid)
 		}
 	}

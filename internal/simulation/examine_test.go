@@ -14,6 +14,7 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 	}
 	porter := workerID(t, c.town, 1)
 	const player = "town/player"
+	moveTo(c.town, player, c.town.Entities[porter].Placement) // Beside them at work.
 	examine := spatialProposal(c, "from-street", ActionExamine, ActionArgs{Target: porter})
 	first := c.Submit(player, examine)
 	if first.Status != "accepted" || first.Message != named(c.town, "You find the porter standing.") ||
@@ -34,15 +35,15 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 
 func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 	t.Parallel()
-	const door = "town/door"
+	// The workplace's own floor is lit; dim light was the corner room's
+	// with its street door shut (workplace_floor.go).
 	for _, tc := range []struct {
-		name           string
-		daylight, open bool
-		finding        string
+		name    string
+		open    bool
+		finding string
 	}{
-		{"shut lid", true, false, "closed, its hinges freshly oiled"},
-		{"open in daylight", true, true, "open with the flour tin and the %s inside, its hinges freshly oiled"},
-		{"open in dim light", false, true, "open with the flour tin and the %s inside"},
+		{"shut lid", false, "closed, its hinges freshly oiled"},
+		{"open", true, "open with the flour tin and the %s inside, its hinges freshly oiled"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -51,9 +52,10 @@ func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
 			}
 			baker, crate := workerID(t, c.town, 0), c.town.supplyHolderID()
 			b := c.town
-			box, entrance := b.Entities[crate], b.Entities[door]
-			box.Open, entrance.Open = tc.open, tc.daylight
-			b.Entities[crate], b.Entities[door] = box, entrance
+			box := b.Entities[crate]
+			box.Open = tc.open
+			b.Entities[crate] = box
+			moveTo(b, baker, Placement{Cell: b.dutySpot("supplies")}) // Beside the crate.
 			b.Entities["town/flour-tin"] = SpatialEntity{Kind: Container, Name: "flour tin", Placement: Placement{HolderID: crate}}
 			b.Entities["town/key"] = SpatialEntity{Kind: Item, Name: "brass key", Placement: Placement{HolderID: "town/flour-tin"}}
 			b.Entities["town/pencil"] = SpatialEntity{Kind: Item, Name: "red pencil", Placement: Placement{HolderID: "town/player"}}

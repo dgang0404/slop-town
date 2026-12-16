@@ -25,6 +25,7 @@ func TestFreshTownCheckInIsOverheard(t *testing.T) {
 }
 
 func TestBystanderRemembersAVisibleCheckIn(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	scope := Scope{"town", "main"}
 	c, err := fullTown(TownSetup{Town: TownTown}).NewCoordinator(scope, 42)

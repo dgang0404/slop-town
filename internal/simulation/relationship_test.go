@@ -8,51 +8,48 @@ import (
 	"testing"
 )
 
+// A worker at the shopfront introduces themselves to a stranger standing
+// there: the player, if they wait at the shopfront inside the door, and
+// nobody on the street outside. The introduction goes one way: the worker
+// doesn't learn the player's name from it.
 func TestShopfrontIntroduction(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	for _, leave := range []bool{false, true} {
+	for _, inside := range []bool{false, true} {
 		c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 		if err != nil {
 			t.Fatal(err)
 		}
-		baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
+		workers := []string{workerID(t, c.town, 0), workerID(t, c.town, 1)}
+		if inside {
+			moveTo(c.town, player, Placement{Cell: c.town.frontCell()}) // workplace_floor.go
+		}
 		for tick := 1; tick <= 4; tick++ {
-			p := spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})
-			if leave && tick <= 2 {
-				p.Action, p.Args.Direction = ActionMove, South
-			}
-			r := c.Submit(player, p)
-			if r.Status != "accepted" {
+			if r := c.Submit(player, spatialProposal(c, fmt.Sprint(tick), ActionWait, ActionArgs{})); r.Status != "accepted" {
 				t.Fatal(r)
 			}
-			// On tick three the porter reaches the shopfront and introduces
-			// themselves to one stranger there: the player, if they stayed,
-			// otherwise the baker. Nobody else hears of it.
-			if tick == 3 {
-				met, other := player, baker
-				if leave {
-					met, other = baker, player
+		}
+		met := 0
+		for _, w := range workers {
+			if c.town.recognizes(player, w) {
+				met++
+				if c.town.recognizes(w, player) {
+					t.Fatal("the introduction went both ways", w)
 				}
-				if !c.town.recognizes(met, porter) || c.town.recognizes(other, porter) || c.town.recognizes(porter, met) {
-					t.Fatalf("the porter's introduction reached the wrong actor (left %t): %+v", leave, r)
-				}
-				if leave && strings.Contains(r.Message, "introduc") {
-					t.Fatalf("the player heard an introduction from down the street: %+v", r)
-				}
-				if view, err := c.Observe(met); err != nil || !strings.Contains(view.Text, named(c.town, "You recognize the porter from their introduction.")) {
+				if view, err := c.Observe(player); err != nil || !strings.Contains(view.Text, "You recognize "+c.town.Entities[w].Name) && !strings.Contains(view.Text, "from their introduction") {
 					t.Fatal(view, err)
 				}
 			}
-			// On tick four the baker, at the shopfront too, meets the player
-			// only if they're there.
-			if tick == 4 && c.town.recognizes(player, baker) != !leave {
-				t.Fatalf("player at shopfront=%t, got %+v", !leave, r)
-			}
+		}
+		if (met > 0) != inside {
+			t.Fatalf("player at the shopfront=%t, met %d workers", inside, met)
 		}
 	}
 }
 
+// The player introduces themselves to someone beside them. Someone else out
+// of sight misses it, and they don't learn the other's name in return
+// unless that one chooses to answer on a turn of their own.
 func TestDirectedIntroduction(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
@@ -62,16 +59,19 @@ func TestDirectedIntroduction(t *testing.T) {
 	}
 	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
 	intro := spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: porter})
-	for _, target := range []string{porter, baker, player, "town/door"} {
+	for _, target := range []string{porter, baker, player, c.town.streetDoorID()} {
 		bad := intro
 		bad.Args.Target = target
 		if r := submitUnchanged(t, c, player, bad); r.Status != "rejected" {
 			t.Fatal(r)
 		}
 	}
-	if r := c.Submit(player, spatialProposal(c, "south", ActionMove, ActionArgs{Direction: South})); r.Status != "accepted" {
+	if r := c.Submit(player, spatialProposal(c, "wait", ActionWait, ActionArgs{})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
+	// The porter steps out beside the player; the baker stays at work inside.
+	moveTo(c.town, porter, c.town.Entities[player].Placement)
+	moveTo(c.town, baker, Placement{Cell: c.town.PrepCell})
 	if view, err := c.Observe(baker); err != nil || view.hasTarget(player) {
 		t.Fatal("expected the baker to miss the introduction", view, err)
 	}
@@ -90,15 +90,16 @@ func TestDirectedIntroduction(t *testing.T) {
 	}
 	var notes []NotebookEntry
 	for _, n := range c.town.Notebooks[porter] {
-		if n.Action == ActionIntroduce {
+		if n.Action == ActionIntroduce && n.Subject == player {
 			notes = append(notes, n)
 		}
 	}
-	if len(notes) != 1 || notes[0].Subject != player || notes[0].Target != porter || notes[0].Tick != 2 ||
+	if len(notes) != 1 || notes[0].Target != porter || notes[0].Tick != 2 ||
 		c.town.recognizes(player, porter) || c.town.recognizes(baker, player) {
 		t.Fatal("unexpected familiarity after repeated introduction", notes)
 	}
 	// The porter can choose to return the introduction on a separate turn.
+	moveTo(c.town, porter, c.town.Entities[player].Placement)
 	back := spatialProposal(c, "reply", ActionIntroduce, ActionArgs{Target: player})
 	if r := c.Submit(porter, back); r.Status != "accepted" || !c.town.recognizes(player, porter) {
 		t.Fatal(r)

@@ -58,7 +58,7 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 }
 
 // Over a day, each worker gets there before opening, works until closing and
-// goes home; everyone else spends their outing in the bakery or an open
+// leaves, for home or out by need (outings.go, workDone); everyone else spends their outing in the bakery or an open
 // business, as the seed picks.
 func TestADayAtWork(t *testing.T) {
 	t.Parallel()
@@ -95,7 +95,7 @@ func TestADayAtWork(t *testing.T) {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		k := b.kindOf(bz)
-		if b.offWork(bz.Worker, 1) {
+		if b.isWorkplace(bz) || b.offWork(bz.Worker, 1) {
 			continue // Their day off (days_off.go).
 		}
 		// They're there for all of opening hours, except that a shop opening
@@ -104,7 +104,7 @@ func TestADayAtWork(t *testing.T) {
 		if k.Opens*60 <= dayStartMinute {
 			hours -= manhattanDistance(b.homeOf(bz.Worker).Outside, bz.Outside) + 2
 		}
-		if atWork[bz.Worker] < hours || !c.town.atHome(c.town.Entities[bz.Worker].Placement.Cell) {
+		if atWork[bz.Worker] < hours || c.town.Entities[bz.Worker].Placement.Cell.FloorID == bz.FloorID {
 			t.Fatal(bz.Worker, k.ID, atWork[bz.Worker], hours)
 		}
 	}
@@ -198,7 +198,7 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 	for i := range b.Businesses {
 		shop := &b.Businesses[i]
 		alias := "town/" + strings.ReplaceAll(b.shopName(shop), " ", "-")
-		if b.isStation(shop) {
+		if b.isStation(shop) || b.isWorkplace(shop) {
 			continue
 		}
 		if shop.Kind != "forge" || b.businessNamed(alias) != shop || b.businessNamed(shop.FloorID) != shop {
@@ -240,6 +240,9 @@ func shopCount(b *Town) int {
 	n := len(b.Businesses)
 	if b.station() != nil {
 		n--
+	}
+	if b.workplaceEntry() != nil {
+		n-- // The town's own workplace (workplace_floor.go).
 	}
 	return n
 }

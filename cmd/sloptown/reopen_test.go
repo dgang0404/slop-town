@@ -16,6 +16,7 @@ import (
 // The commands are the village base game's, from before it was played in a
 // large town (13 December 2026).
 func TestSaveReopensAfterPassingOnAnOverheardCheckIn(t *testing.T) {
+	retiredWithTheCorner(t) // The clerk overheard the workers only while they worked by the table.
 	path := filepath.Join(t.TempDir(), "town.sqlite")
 	args := []string{"-difficulty", "easy", "-town", "village", "-seed", "42"}
 	names := castNames(t, args...)

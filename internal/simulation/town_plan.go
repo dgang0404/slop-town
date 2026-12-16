@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 	"slices"
 )
 
@@ -128,14 +127,11 @@ func (b *Town) TownPlan(actorID string) (TownPlan, error) {
 		}
 		return at(outside)
 	}
-	if door, ok := b.Entities[url.PathEscape(b.WorldID)+"/door"]; ok {
-		if p, ok := at(door.Placement.Cell); ok {
-			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Kind: "workplace", Name: "the " + b.workplaceKind()})
-		}
-	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if p, ok := doorOr(bz.Door, bz.Outside); ok {
+		if p, ok := doorOr(bz.Door, bz.Outside); ok && b.isWorkplace(bz) {
+			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Kind: "workplace", Name: "the " + b.workplaceKind()})
+		} else if ok {
 			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Kind: "business", Name: "the " + b.shopName(bz)})
 		}
 	}

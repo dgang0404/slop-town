@@ -23,22 +23,13 @@ var tableRoles = []string{"guest", "clerk"}
 
 func seededOutgoing(draw uint64) int { return 1 + int(draw%maxOutgoing) }
 
-// The guest and the clerk sit around the corner from the shop, out of sight of
-// the inside station even with the door open.
+// The guest and the clerk sit at a table on a corner of the street. The
+// workplace is a building of its own now (workplace_floor.go), so no corner
+// is in sight of its inside.
 func (b *Town) addSecondTable(prefix string) error {
-	door := b.Entities[prefix+"door"].Placement
-	inside := door.Cell
-	inside.X++
-	walls := b.maskFor(b.FloorID)
-	for y, row := range b.Cells {
-		for x, cell := range row {
-			walls[y][x] = cell.Wall
-		}
-	}
 	for _, y := range []int{roomHeight - 1, 0} {
-		at := door
-		at.Cell.X, at.Cell.Y = 0, y
-		if !b.isFloorCell(at.Cell) || b.Cells[y][0].SpaceID != b.StreetID || walls.canSee(0, y, inside.X, inside.Y) {
+		at := Placement{Cell: CellPosition{FloorID: b.FloorID, X: 0, Y: y}}
+		if !b.isFloorCell(at.Cell) || b.Cells[y][0].SpaceID != b.StreetID {
 			continue
 		}
 		b.Entities[prefix+"guest"] = SpatialEntity{Name: "guest", Kind: Actor, Placement: at, Seated: true}

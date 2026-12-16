@@ -26,13 +26,12 @@ func TestBreadDrawsOnTheBakersStats(t *testing.T) {
 // first open minute of the first day, and reports the station and the tick.
 func atStation(t *testing.T, b *Town, id, want string) int64 {
 	t.Helper()
-	door := b.Entities[b.streetDoorID()].Placement.Cell
 	for tick := int64(1); tick < minutesPerDay; tick++ {
 		if !b.workplaceOpen(tick) {
 			continue
 		}
-		goal := workStation(door, tick, b.routineLeg())
-		if (goal.X > door.X) != (want == "prep") {
+		goal, station := b.shiftStation(id, tick)
+		if station != want {
 			continue
 		}
 		moveTo(b, id, Placement{Cell: goal})

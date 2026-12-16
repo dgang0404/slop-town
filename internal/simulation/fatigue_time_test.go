@@ -6,16 +6,12 @@ import (
 	"testing"
 )
 
-// walkBackAndForth walks the player east through the bakery door and back,
-// which covers four squares, carrying on from step from of the route, and returns the player afterwards.
+// walkBackAndForth walks the player three squares east along the street and
+// back, carrying on from step from of the route, and returns the player
+// afterwards.
 func walkBackAndForth(t *testing.T, c *Coordinator, from, steps int) SpatialEntity {
 	t.Helper()
 	const player = "town/player"
-	if !c.town.Entities["town/door"].Open {
-		door := c.town.Entities["town/door"]
-		door.Open = true
-		c.town.Entities["town/door"] = door
-	}
 	dirs := []Direction{East, East, East, West, West, West}
 	for i := range steps {
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", c.clock.Tick()), ActionMove, ActionArgs{Direction: dirs[(from+i)%len(dirs)]}))

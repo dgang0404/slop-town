@@ -110,6 +110,7 @@ func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
 	c := fullFeelingsTown(t, 42)
 	midPlayer(c)
 	walkTo(t, c, South, South)
+	quietTable(t, c)
 	b := c.town
 	members := b.tableMembers(mustObserve(t, b, player))
 	b.now = c.clock.Tick() + 1

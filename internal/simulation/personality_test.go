@@ -10,23 +10,31 @@ import (
 )
 
 // workersAtBreak is a full town whose two workers are worn out on the
-// workplace's prep side during their shift: one beside the door, one two
-// squares further along it. Each can either rest where they stand or step
-// toward the resting place behind the prep area (door.X+2), and neither has
-// used their rest-place stream yet. Nobody in a full town tires on their own
-// yet (full-town-cleanup.md), so the tiredness is put on them.
+// workplace's floor during their shift, two and three squares from its
+// resting place (restCell, workplace_floor.go). Each can either rest where
+// they stand or step toward it, and neither has used their rest-place
+// stream yet. The walk inside is short, so the tiredness is put on them.
 func workersAtBreak(t *testing.T) (*Coordinator, []string) {
 	t.Helper()
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
-	door := c.town.Entities[c.town.streetDoorID()].Placement
+	rest := c.town.restCell()
 	workers := []string{workerID(t, c.town, 0), workerID(t, c.town, 1)}
 	for i, id := range workers {
-		at := door
-		at.Cell.X++
-		at.Cell.Y += 2 * i
+		var at Placement
+		for y, row := range c.town.workplaceEntry().Cells {
+			for x := range row {
+				cell := CellPosition{FloorID: rest.FloorID, X: x, Y: y}
+				if at.Cell.FloorID == "" && c.town.isFloorCell(cell) && manhattanDistance(cell, rest) == 2+i {
+					at = Placement{Cell: cell}
+				}
+			}
+		}
+		if at.Cell.FloorID == "" {
+			t.Fatal("no square that far from the resting place", rest)
+		}
 		putAt(c, id, at, false)
 		worker := c.town.Entities[id]
 		worker.Fatigue = fatigueLimit
@@ -65,7 +73,7 @@ func TestPersonalityChangesTheChoice(t *testing.T) {
 	t.Logf("seed 42 draws: %v", values)
 	for _, sit := range []bool{true, false} {
 		c, workers := workersAtBreak(t)
-		door := c.town.Entities[c.town.streetDoorID()].Placement.Cell
+		rest := c.town.restCell()
 		starts := make(map[string]CellPosition)
 		for _, id := range workers {
 			worker := c.town.Entities[id]
@@ -99,7 +107,7 @@ func TestPersonalityChangesTheChoice(t *testing.T) {
 				if !worker.Seated || worker.SeekingRestSpot || worker.Fatigue != 0 || at != starts[id] || action.Kind != "actor_rested" || choice.Payload.Destination != at {
 					t.Fatalf("%s should sit in place: %+v, %+v", id, worker, choice)
 				}
-			} else if worker.Seated || !worker.SeekingRestSpot || at == starts[id] || action.Kind != "actor_moved" || choice.Payload.Destination.X != door.X+2 {
+			} else if worker.Seated || !worker.SeekingRestSpot || at == starts[id] || action.Kind != "actor_moved" || choice.Payload.Destination != rest {
 				t.Fatalf("%s should walk to the back: %+v, %+v", id, worker, choice)
 			}
 		}
@@ -116,7 +124,7 @@ func TestPersonalityChangesTheChoice(t *testing.T) {
 		}
 		for _, id := range workers {
 			worker := c.town.Entities[id]
-			if !worker.Seated || worker.SeekingRestSpot || worker.Placement.Cell.X != door.X+2 || c.clock.draws[restStream(id)] != 1 {
+			if !worker.Seated || worker.SeekingRestSpot || worker.Placement.Cell != rest || c.clock.draws[restStream(id)] != 1 {
 				t.Fatalf("%s did not finish the chosen break: %+v", id, worker)
 			}
 		}
@@ -140,11 +148,15 @@ func TestRestPreferenceNeedsTwoAvailablePlaces(t *testing.T) {
 		b, id := c.town, workers[0]
 		actor := b.Entities[id]
 		at := actor.Placement.Cell
-		if atBack {
-			actor.Placement.Cell.X++
+		if atBack { // Already at the resting place.
+			actor.Placement.Cell = b.restCell()
 			b.Entities[id] = actor
-		} else {
-			b.Cells[at.Y][at.X+1].Wall = true
+		} else { // Walled in where they stand (workplace_floor.go).
+			for _, dir := range []Direction{North, East, South, West} {
+				if next, ok := at.neighbor(dir); ok && b.isFloorCell(next) {
+					b.workplaceEntry().Cells[next.Y][next.X].Wall = true
+				}
+			}
 		}
 		effect, choice, err := b.residentTurn(c.scope, id[strings.LastIndex(id, "/")+1:], c.clock)
 		if err != nil || effect.kind != "actor_rested" || choice != nil || c.clock.draws[restStream(id)] != 0 {

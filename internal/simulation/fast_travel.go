@@ -74,9 +74,7 @@ func (b *Town) placeFront(place string) (CellPosition, string, bool) {
 		}
 		return b.Home.Outside, b.arriveOutsideHomeMessage(b.Home.Kind), true
 	case b.InteriorID:
-		front := b.Entities[prefix+"door"].Placement.Cell
-		front.X--
-		return front, b.arriveOutsideBakeryMessage(), true
+		return b.workplaceDoorstep(), b.arriveOutsideBakeryMessage(), true // workplace_floor.go
 	case prefix + "workroom":
 		door, ok := b.Entities[prefix+"workroom-door"]
 		if !ok {

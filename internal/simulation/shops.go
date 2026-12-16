@@ -126,7 +126,7 @@ func (b *Town) shopRounds(tick int64) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if minute != int64(b.kindOf(bz).Opens*60) {
+		if b.isWorkplace(bz) || minute != int64(b.kindOf(bz).Opens*60) {
 			continue
 		}
 		for _, w := range b.waresOf(bz) {
@@ -163,7 +163,7 @@ func (b *Town) shoppersBuy(tick int64) {
 	day := townDay(tick)
 	open := map[string]*Business{}
 	for i := range b.Businesses {
-		if bz := &b.Businesses[i]; b.shopOpen(bz, tick) {
+		if bz := &b.Businesses[i]; !b.isWorkplace(bz) && b.shopOpen(bz, tick) {
 			open[bz.FloorID] = bz
 		}
 	}

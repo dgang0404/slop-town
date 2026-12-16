@@ -30,7 +30,11 @@ func TestTownClarification(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	here := b.Entities[player].Placement
+	bakerID := "town/" + b.Staff[0].PersonID // The village's baker, a hired townsperson.
+	here := b.Entities[bakerID].Placement    // The scene is staged at work, where the baker stays (workplace_floor.go).
+	me := b.Entities[player]
+	me.Placement = here
+	b.Entities[player] = me
 	north := here
 	north.Cell.Y--
 	for ref, at := range map[string]simulation.Placement{"town/first": north, "town/second": here} {
@@ -39,10 +43,6 @@ func TestTownClarification(t *testing.T) {
 	for _, name := range []string{"flour box", "tea box"} {
 		b.Entities["town/"+name] = simulation.SpatialEntity{Name: name, Kind: simulation.Container, Open: true, Placement: here}
 	}
-	bakerID := "town/" + b.Staff[0].PersonID // The village's baker, a hired townsperson, brought to the player.
-	baker := b.Entities[bakerID]
-	baker.Placement = here
-	b.Entities[bakerID] = baker
 	data, err := b.Snapshot()
 	if err != nil {
 		t.Fatal(err)
@@ -89,7 +89,7 @@ func TestTownClarification(t *testing.T) {
 		t.Fatalf("unexpected clarification or changed save: %s", s)
 	}
 	s = play(strings.NewReader("take spoon\n2\nput spoon in box\n2\njournal discoveries spoon\njournal last seen spoon\n2\njournal last seen spoon\njournal discoveries box\ntake it\ndrop it\n"))
-	if !strings.Contains(s, "I was on the street. I saw a wooden spoon to the north.\nI carried the wooden spoon.\n") {
+	if !strings.Contains(s, "I was in the bakery. I saw a wooden spoon to the north.\nI carried the wooden spoon.\n") {
 		t.Fatalf("lookup lost one of two identically named spoons: %s", s)
 	}
 	if strings.Count(s, "I last saw the wooden spoon to the north.\nI last saw the wooden spoon in the tea box.") != 2 {

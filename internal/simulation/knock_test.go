@@ -8,6 +8,7 @@ import (
 )
 
 func TestResidentKnocksOnEitherDoor(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const player = "town/player"
 	const front, office = "town/door", "town/office-door"
@@ -95,6 +96,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 }
 
 func TestKnockRequiresAReachableDoor(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const player, door = "town/player", "town/door"
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 43)

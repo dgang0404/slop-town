@@ -93,16 +93,11 @@ func TestOnDuty(t *testing.T) {
 	c := fullFeelingsTown(t, 42)
 	b := c.town
 	baker := workerID(t, b, 0)
-	door := b.Entities[b.streetDoorID()].Placement.Cell
 	tick := int64(1)
 	for !b.workplaceOpen(tick) {
 		tick++
 	}
-	goal := workStation(door, tick, b.routineLeg())
-	want := "shopfront"
-	if goal.X > door.X {
-		want = "prep"
-	}
+	goal, want := b.shiftStation(baker, tick)
 	moveTo(b, baker, Placement{Cell: goal})
 	withTraits(b, baker, func(e *SpatialEntity) { e.Seated, e.Fatigue = false, 0 })
 	if got := b.onDutyAt(baker, tick); got != want {

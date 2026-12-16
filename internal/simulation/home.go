@@ -184,9 +184,7 @@ func (b *Town) HomeStory(actor string) string {
 func (b *Town) homeOutside(style homeStyle) CellPosition {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if style.underWorkplace {
-		inside := b.Entities[prefix+"door"].Placement.Cell
-		inside.X++
-		return inside
+		return b.frontCell() // Just inside the workplace's door (workplace_floor.go).
 	}
 	return b.Entities[prefix+"player"].Placement.Cell
 }

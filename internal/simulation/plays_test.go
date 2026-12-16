@@ -132,7 +132,9 @@ func TestThePlayOpensTheDays(t *testing.T) {
 		ticks[fmt.Sprint(c.town.dateAt(e.Tick))] = e.Tick
 	}
 	for _, e := range entries {
-		stageSeen = stageSeen || e.Stage == play.Play.Stages[0].Title
+		for i := range play.Reached { // Stages reached in the same minute share one chapter, the last.
+			stageSeen = stageSeen || e.Stage == play.Play.Stages[i].Title
+		}
 		tick := ticks[fmt.Sprint(e.Date)]
 		if e.Opening != c.town.DayOpening(tick) {
 			playDays++

@@ -210,7 +210,7 @@ func (b *Town) addMystery() error {
 		}
 	}
 	for _, bz := range b.Businesses {
-		if !b.townKept(&bz) { // Not under the law's nose (law.go), nor in the graveyard.
+		if !b.notShop(&bz) { // Not under the law's nose (law.go), nor in the graveyard.
 			spots = append(spots, Placement{Cell: bz.Entry})
 		}
 	}

@@ -59,11 +59,13 @@ func TestSideStreets(t *testing.T) {
 	if _, fail := b.enterBusiness(player, b.Entities[player], &b.Businesses[0]); fail != nil && fail.code == "action_unavailable" {
 		t.Fatal("can't set off for a business from a side street")
 	}
-	// From there the player can walk to the bakery, across the junction, and back.
+	// From there the player can walk to the bakery's door, across the
+	// junction, and go in (workplace_floor.go).
 	route := 0
-	for ; route < 200 && !b.inPlace(b.Entities[player].Placement.Cell, b.InteriorID); route++ {
+	doorstep := b.workplaceDoorstep()
+	for ; route < 200 && b.Entities[player].Placement.Cell != doorstep; route++ {
 		at := b.Entities[player].Placement.Cell
-		_, dir, ok := b.routeStep(at, func(c CellPosition) bool { return b.inPlace(c, b.InteriorID) })
+		_, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == doorstep })
 		if !ok {
 			t.Fatal("no way to the bakery from", at)
 		}
@@ -76,6 +78,10 @@ func TestSideStreets(t *testing.T) {
 	if route == 200 {
 		t.Fatal("the walk to the bakery never arrived")
 	}
+	if r := c.Submit(player, spatialProposal(c, "in", ActionGoInto, ActionArgs{Target: b.InteriorID})); r.Status != "accepted" || !c.town.inPlace(c.town.Entities[player].Placement.Cell, b.InteriorID) {
+		t.Fatal("didn't go into the bakery", r)
+	}
+	b = c.town
 	if !restores(t, b, c) {
 		t.Fatal("doesn't restore", b.Validate())
 	}

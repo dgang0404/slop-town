@@ -74,6 +74,11 @@ func (b *Town) isGraveyard(bz *Business) bool {
 // company, hides anything there, or helps out there.
 func (b *Town) townKept(bz *Business) bool { return b.isStation(bz) || b.isGraveyard(bz) }
 
+// notShop reports whether a business is not one of the town's shops: kept
+// by the town, or the workplace, which is listed and run on its own
+// (workplace_floor.go).
+func (b *Town) notShop(bz *Business) bool { return b.townKept(bz) || b.isWorkplace(bz) }
+
 // validGraveyard checks the graveyard: only in a town with death in it, and
 // only one.
 func (b *Town) validGraveyard() error {

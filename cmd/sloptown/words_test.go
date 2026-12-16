@@ -74,7 +74,7 @@ func TestTheGamesWordsInPlay(t *testing.T) {
 	w := wordsFor(scene.WordDraw)
 	w.QuickGreetings = scene.QuickGreetings
 	names := castNames(t, "-seed", "42")
-	input := withCastNames("help\n"+w.Wait+"\n"+w.Greet+" porter\n"+w.News+", porter?\n"+w.Greet+"\n", names)
+	input := withCastNames("help\n"+w.Wait+"\ngo into the bakery\n"+w.Greet+" porter\n"+w.News+", porter?\n"+w.Greet+"\n", names)
 	out := playSave(t, t.TempDir()+"/words.sqlite", input, "-seed", "42") // The porter already knows the player, so the greeting is a hello.
 	for _, want := range []string{w.help(), "You say, “Hi.” The porter ", "You ask, “What's up?” The porter " /* replies, or nods, by their nature */, "Say who you're greeting: " + w.Greet + " NAME."} {
 		if want = withCastNames(want, names); !strings.Contains(out, want) {
@@ -93,7 +93,7 @@ func TestGreetingWordsInNewTowns(t *testing.T) {
 		t.Fatal(action, args, err)
 	}
 	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "42")
-	out := playSave(t, t.TempDir()+"/hello.sqlite", withCastNames("south\nhi porter\nhi porter\nstory\n", names), "-town", "village", "-difficulty", "easy", "-seed", "42")
+	out := playSave(t, t.TempDir()+"/hello.sqlite", withCastNames("go into the bakery\nhi porter\nhi porter\nstory\n", names), "-town", "village", "-difficulty", "easy", "-seed", "42")
 	if strings.Count(out, "You say, “Hi.”") != 2 || strings.Contains(out, "You introduce yourself") || strings.Contains(out, "I met "+names["porter"]) {
 		t.Fatal(out)
 	}

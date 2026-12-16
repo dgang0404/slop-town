@@ -172,23 +172,28 @@ func TestThePairGoOutAfterTheTable(t *testing.T) {
 
 // Someone of the street cast dealt into a game at the table plays their
 // hands, so the game ends and nobody is kept at the table for good (step 3,
-// part 2c). In seed 11's mystery town, Ama Lindqvist deals the clerk in to
-// poker at 16:23 on the first day; she's home that evening.
+// part 2c). In seed 37's mystery town, a townsperson deals the clerk in to
+// poker at 14:52 on the first day; they're home that evening. Seed 11 until
+// the workplace had its own floor (workplace_floor.go).
 func TestTheCastPlayTheirHands(t *testing.T) {
 	t.Parallel()
-	c := mysteryTown(t, 11)
+	c := mysteryTown(t, 37)
 	awayFromIt(c)
-	dealt := false
+	dealt, dealer := false, ""
 	for c.clock.Tick() < 13*60 { // Until eight in the evening.
 		waitUntilTick(t, c, c.clock.Tick()+1)
 		if p := c.town.Poker; p != nil && slices.ContainsFunc(p.Seats, func(id string) bool { return !c.town.isTownsfolk(id) && id != c.town.playerID() }) {
 			dealt = true
+			for _, id := range p.Seats {
+				if c.town.isTownsfolk(id) && dealer == "" {
+					dealer = id
+				}
+			}
 		}
 	}
 	b := c.town
-	ama := b.TownsfolkID(1)
-	if !dealt || b.Poker != nil || b.homeAt(b.Entities[ama].Placement.Cell) != b.homeOf(ama) {
-		t.Fatal("dealt", dealt, "game", b.Poker != nil, b.Entities[ama].Placement)
+	if !dealt || dealer == "" || b.Poker != nil || b.homeAt(b.Entities[dealer].Placement.Cell) != b.homeOf(dealer) {
+		t.Fatal("dealt", dealt, "game", b.Poker != nil, dealer, b.Entities[dealer].Placement)
 	}
 }
 

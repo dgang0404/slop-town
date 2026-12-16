@@ -244,7 +244,7 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 			continue
 		}
 		for i := range b.Businesses {
-			if s := &b.Businesses[i]; s.Kind == l.Supplier && s != bz && !b.townKept(s) && len(s.Helpers) > 0 {
+			if s := &b.Businesses[i]; s.Kind == l.Supplier && s != bz && !b.notShop(s) && len(s.Helpers) > 0 {
 				options = append(options, option{supplySource{s.FloorID, s.Kind, s.Helpers}, l.Goods})
 			}
 		}
@@ -263,8 +263,10 @@ func (b *Town) workplaceCustomer() *Business {
 	if len(b.Hands) == 0 {
 		return nil
 	}
-	door := b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell
-	w := &Business{Kind: workplaceSource, FloorID: b.InteriorID, Entry: door, Outside: door}
+	w := &Business{Kind: workplaceSource, FloorID: b.InteriorID}
+	if bz := b.workplaceEntry(); bz != nil {
+		w.Entry, w.Outside = bz.Entry, bz.Outside
+	}
 	for _, h := range b.Hands {
 		if w.Worker == "" && h.Station == "front" {
 			w.Worker = h.ID
@@ -330,7 +332,9 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 	var chains []supplyChain
 	customers := make([]*Business, 0, len(b.Businesses)+1)
 	for i := range b.Businesses {
-		customers = append(customers, &b.Businesses[i])
+		if !b.isWorkplace(&b.Businesses[i]) {
+			customers = append(customers, &b.Businesses[i]) // The workplace comes in below, with its hands.
+		}
 	}
 	if w := b.workplaceCustomer(); w != nil {
 		customers = append(customers, w)

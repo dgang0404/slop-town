@@ -14,6 +14,9 @@ func (b *Town) Locations() []Location {
 		places = append(places, Location{b.InteriorID, b.workplaceKind()})
 	}
 	for _, shop := range b.Businesses {
+		if b.isWorkplace(&shop) {
+			continue // Listed above.
+		}
 		places = append(places, Location{shop.FloorID, shop.Kind})
 	}
 	if b.Home != nil {

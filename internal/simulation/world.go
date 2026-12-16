@@ -520,8 +520,12 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err != nil {
 			return nil, err
 		}
-		b.addLaw(office) // Its station after the shops, last on the list.
+		b.addLaw(office)      // Its station after the shops.
+		b.addWorkplaceEntry() // Last on the list, with a plot like theirs (workplace_floor.go).
 		b.addStreet()
+		if err := b.furnishWorkplace(); err != nil {
+			return nil, err
+		}
 		b.ContentVersion = latestContentVersion
 		b.addHands() // staff.go
 		b.addHelpers()
@@ -656,17 +660,13 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 	b.Entities[id] = holder
 	streetPhone := b.Entities[prefix+"player"].Placement
 	streetPhone.Cell.Y++
-	insidePhone := b.Entities[b.streetDoorID()].Placement
-	insidePhone.Cell.X++
-	insidePhone.Cell.X++
+	insidePhone := streetPhone // Moved onto the workplace's floor with it (workplace_floor.go).
 	b.Entities[prefix+"street-phone"] = SpatialEntity{Name: "street phone", Kind: Telephone, Placement: streetPhone}
 	b.Entities[prefix+"bakery-phone"] = SpatialEntity{Name: "bakery phone", Kind: Telephone, Placement: insidePhone}
 	at := b.Entities[prefix+"player"].Placement
 	at.Cell.X--
 	b.Entities[prefix+"mint"] = SpatialEntity{Name: "mint planter", Kind: Planter, Placement: at,
 		CloseDetail: "a brass watering spout over the soil"}
-	b.PrepCell = b.Entities[b.streetDoorID()].Placement.Cell
-	b.PrepCell.X++
 	for _, post := range b.staffPosts() {
 		if b.startsWithBaking(post.Role) {
 			id := prefix + post.LocalID()
@@ -790,7 +790,7 @@ func (b *Town) Validate() error {
 	}
 	for y, row := range b.Cells {
 		for x, cell := range row {
-			if cell.SpaceID != b.StreetID && cell.SpaceID != b.InteriorID {
+			if cell.SpaceID != b.StreetID {
 				return fmt.Errorf("cell (%d,%d) references unknown space %q", x, y, cell.SpaceID)
 			}
 		}
@@ -871,7 +871,7 @@ func (b *Town) Validate() error {
 		return err
 	}
 
-	if !b.isFloorCell(b.PrepCell) || b.Cells[b.PrepCell.Y][b.PrepCell.X].SpaceID != b.InteriorID {
+	if !b.isFloorCell(b.PrepCell) || b.PrepCell.FloorID != b.InteriorID { // On the workplace's own floor (workplace_floor.go).
 		return fmt.Errorf("invalid prep bench cell")
 	}
 
@@ -1021,7 +1021,7 @@ func (b *Town) Validate() error {
 		}
 		if e.Kind == Planter {
 			if e.Portable || e.Placement.HolderID != "" ||
-				b.Cells[e.Placement.Cell.Y][e.Placement.Cell.X].SpaceID != b.StreetID {
+				!b.inPlace(e.Placement.Cell, b.StreetID) {
 				return fmt.Errorf("invalid outdoor planter %q", id)
 			}
 

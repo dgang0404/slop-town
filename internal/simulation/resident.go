@@ -117,49 +117,37 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string)
 // of the routine (four turns, or fifteen minutes on town time) sets the destination. Opening a door costs a turn.
 func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialEffect, *EventPayload, error) {
 	id := url.PathEscape(scope.WorldID) + "/" + role
-	doorID := url.PathEscape(scope.WorldID) + "/door"
-	door := b.Entities[doorID].Placement.Cell
 	goal, station := b.shiftStation(id, clock.Tick())
 	actor := b.Entities[id]
 	if station == "" {
-		return b.afterClosing(scope, id, doorID, door), nil, nil
+		return b.afterClosing(scope, id), nil, nil
 	}
 	if actor.Fatigue < fatigueLimit {
 		// The baker checks the workbench during the last quarter of each shift.
 		// The visit happens even if nobody filled the order.
-		if actor.Placement.Cell == goal && goal.X == door.X-1 && !actor.Seated {
+		if actor.Placement.Cell == goal && goal == b.frontCell() && !actor.Seated {
 			return b.shopfrontIntroduction(scope, id), nil, nil
 		}
-		return b.stepToward(scope, id, goal, doorID), nil, nil
+		return b.stepToward(scope, id, goal), nil, nil
 	}
-	goal.X = door.X + 2 // The resting place behind the prep area.
-	return b.restTurn(scope, id, role, clock, goal, b.stepToward(scope, id, goal, doorID))
+	goal = b.restCell() // The resting place, away from the door (workplace_floor.go).
+	return b.restTurn(scope, id, role, clock, goal, b.stepToward(scope, id, goal))
 }
 
 // After closing, each worker goes to the resting place behind the prep area
 // and sits there until the bakery opens. Getting up in the morning is the
 // first step of the routine.
-func (b *Town) afterClosing(scope Scope, id, doorID string, door CellPosition) spatialEffect {
+func (b *Town) afterClosing(scope Scope, id string) spatialEffect {
 	actor := b.Entities[id]
 	if actor.Seated {
 		return spatialEffect{}
 	}
-	back := door
-	back.X += 2
+	back := b.restCell()
 	if actor.Placement.Cell != back || actor.Placement.HolderID != "" {
-		return b.stepToward(scope, id, back, doorID)
+		return b.stepToward(scope, id, back)
 	}
 	rest, _ := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionRest})
 	return rest
-}
-
-func workStation(door CellPosition, tick, leg int64) CellPosition {
-	if (tick-1)/leg%2 == 1 {
-		door.X++
-	} else {
-		door.X--
-	}
-	return door
 }
 
 func (b *Town) restTurn(scope Scope, id, role string, clock *Timeline, goal CellPosition, step spatialEffect) (spatialEffect, *EventPayload, error) {
@@ -188,29 +176,18 @@ func (b *Town) restTurn(scope Scope, id, role string, clock *Timeline, goal Cell
 	return step, choice, nil
 }
 
-func (b *Town) stepToward(scope Scope, id string, goal CellPosition, doorID string) spatialEffect {
+// stepToward is one step of a worker's way across the workplace's floor,
+// round its walls.
+func (b *Town) stepToward(scope Scope, id string, goal CellPosition) spatialEffect {
 	at := b.Entities[id].Placement.Cell
-	var dir Direction
-	switch {
-	case at.Y < goal.Y:
-		dir = South
-	case at.Y > goal.Y:
-		dir = North
-	case at.X < goal.X:
-		dir = East
-	case at.X > goal.X:
-		dir = West
-	default:
+	if at == goal {
 		return spatialEffect{}
 	}
-	p := Proposal{Scope: scope, Action: ActionMove, Args: ActionArgs{Direction: dir}}
-	effect, failure := b.resolveSpatial(id, p)
-	if failure != nil && failure.code == "movement_blocked" {
-		if next, _ := at.neighbor(dir); next == b.Entities[doorID].Placement.Cell {
-			p.Action, p.Args = ActionOpen, ActionArgs{Target: doorID}
-			effect, _ = b.resolveSpatial(id, p)
-		}
+	_, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == goal })
+	if !ok {
+		return spatialEffect{}
 	}
+	effect, _ := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionMove, Args: ActionArgs{Direction: dir}})
 	return effect
 }
 

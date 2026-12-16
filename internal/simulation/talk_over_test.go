@@ -53,25 +53,35 @@ func TestWhoTalksOverThePlayer(t *testing.T) {
 	}
 }
 
-// On seed 42 the player cuts in on the guest at 7:05, which irritates them.
-// Asking the table afterwards, the guest soon talks over the player.
+// The player cuts in on the guest at the first chance, which irritates
+// them. Asking the table afterwards, the guest soon talks over the player.
 func TestAnIrritatedGuestTalksOverThePlayer(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := fullFeelingsTown(t, 42)
+	c := fullFeelingsTown(t, 6) // On seed 6 a cut-in on the guest lands in the first minutes.
 	midPlayer(c)
-	walkTo(t, c, South, South)
-	waitUntilTick(t, c, 4)
-	choices, err := c.TableChoices(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	i := slices.IndexFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == cutInIntent && x.Line.To == guest })
-	if r := c.Submit(player, spatialProposal(c, "cut", ActionAskTable, ActionArgs{Speech: choices[i].Line})); c.town.Entities[guest].Irritated == 0 {
-		t.Fatal(r)
+	beside := c.town.Entities[guest].Placement.Cell // Standing by the table, east of it.
+	beside.X++
+	moveTo(c.town, player, Placement{Cell: beside})
+	// Cut in whenever the guest speaks, until a cut-in lands (cutInLands).
+	for tick := c.clock.Tick() + 1; c.town.Entities[guest].Irritated == 0; tick++ {
+		if tick > 120 {
+			t.Fatal("no cut-in on the guest landed")
+		}
+		waitUntilTick(t, c, tick)
+		choices, err := c.TableChoices(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i := slices.IndexFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == cutInIntent && x.Line.To == guest }); i >= 0 {
+			if r := c.Submit(player, spatialProposal(c, fmt.Sprint("cut-", tick), ActionAskTable, ActionArgs{Speech: choices[i].Line})); r.Status != "accepted" {
+				t.Fatal(r)
+			}
+			tick = c.clock.Tick()
+		}
 	}
 	question := tableQuestions[1]
-	for c.clock.Tick() < 60 {
+	for cut := c.clock.Tick(); c.clock.Tick() < cut+60; {
 		next := *c.town
 		next.now = c.clock.Tick() + 1
 		_, over := next.talkedOverAtTable(mustObserve(t, &next, player), question, next.tableMembers(mustObserve(t, &next, player)))

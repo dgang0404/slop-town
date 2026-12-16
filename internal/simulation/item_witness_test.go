@@ -86,6 +86,7 @@ func TestWitnessRemembersWhereAnItemWasPut(t *testing.T) {
 }
 
 func TestPutNeedsAVisibleActorAndDestination(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const player = "town/player"
 	for _, atDoor := range []bool{true, false} {

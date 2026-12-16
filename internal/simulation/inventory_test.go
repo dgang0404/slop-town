@@ -40,37 +40,34 @@ func enterWorkplace(t *testing.T, c *Coordinator, actor string) {
 	commitTownAction(t, c, actor, ActionMove, ActionArgs{Direction: East})
 }
 
-// fullEnterWorkplace is enterWorkplace in a full town, where the workers
-// come and go: it opens the street door if it's shut, and waits a turn when
-// someone stands in the way, until the actor is inside beside the door.
+// fullEnterWorkplace walks the actor to the workplace's door, in, and
+// beside the crate on its own floor (workplace_floor.go), waiting a turn
+// when someone stands in the way.
 func fullEnterWorkplace(t *testing.T, c *Coordinator, actor string) {
 	t.Helper()
-	fullWalkThroughDoor(t, c, actor, East)
+	fullWalkTo(t, c, actor, c.town.workplaceDoorstep())
+	commitTownAction(t, c, actor, ActionGoInto, ActionArgs{Target: c.town.InteriorID})
+	fullWalkTo(t, c, actor, c.town.dutySpot("supplies"))
 }
 
-// fullLeaveWorkplace walks back out to the street square before the door.
+// fullLeaveWorkplace walks back to the door and out onto the street.
 func fullLeaveWorkplace(t *testing.T, c *Coordinator, actor string) {
 	t.Helper()
-	fullWalkThroughDoor(t, c, actor, West)
+	fullWalkTo(t, c, actor, c.town.frontCell())
+	commitTownAction(t, c, actor, ActionGoInto, ActionArgs{Target: c.town.StreetID})
 }
 
-func fullWalkThroughDoor(t *testing.T, c *Coordinator, actor string, dir Direction) {
+// fullWalkTo walks the actor to a square on their floor, a turn at a time.
+func fullWalkTo(t *testing.T, c *Coordinator, actor string, goal CellPosition) {
 	t.Helper()
-	door := c.town.Entities[doorID].Placement.Cell
-	goal := door
-	if dir == East {
-		goal.X++
-	} else {
-		goal.X--
-	}
-	for range 20 {
+	for range 60 {
 		at := c.town.Entities[actor].Placement.Cell
 		if at == goal {
 			return
 		}
-		if next, _ := at.neighbor(dir); next == door && !c.town.Entities[doorID].Open {
-			commitTownAction(t, c, actor, ActionOpen, ActionArgs{Target: doorID})
-			continue
+		_, dir, ok := c.town.routeStep(at, func(x CellPosition) bool { return x == goal })
+		if !ok {
+			t.Fatal("no way to", goal, "from", at)
 		}
 		p := spatialProposal(c, fmt.Sprint("walk-", c.clock.Tick()+1), ActionMove, ActionArgs{Direction: dir})
 		if r := c.Submit(actor, p); r.Status != "accepted" {
@@ -80,7 +77,7 @@ func fullWalkThroughDoor(t *testing.T, c *Coordinator, actor string, dir Directi
 			commitTownAction(t, c, actor, ActionWait, ActionArgs{})
 		}
 	}
-	t.Fatalf("%s never got through the door", actor)
+	t.Fatalf("%s never got to %v", actor, goal)
 }
 
 // sameView is an action's own view against a fresh look a moment later:
@@ -116,6 +113,7 @@ func rejectTownAction(t *testing.T, c *Coordinator, actor string, action ActionK
 // out and drops it on the street. The town acts too, so the player's own
 // events are picked out.
 func TestTownInventoryWalkthrough(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	for _, seed := range []int64{42, 43} {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
@@ -174,6 +172,7 @@ func TestTownInventoryWalkthrough(t *testing.T) {
 }
 
 func TestTownInventoryPutBack(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	c := fullTownCoordinator(t, 42)
 	enterWorkplace(t, c, playerID)
@@ -212,6 +211,7 @@ func TestTownInventoryPutBack(t *testing.T) {
 }
 
 func TestTownInventoryReachAndOwnership(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	c := fullTownCoordinator(t, 42)
 	baker := workerID(t, c.town, 0)

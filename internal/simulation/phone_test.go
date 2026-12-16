@@ -26,9 +26,11 @@ func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
 		}
 		return r
 	}
+	moveTo(c.town, player, Placement{Cell: c.town.frontCell()}) // In at the shopfront, where the workers meet them (workplace_floor.go).
 	for range 4 {
 		act(player, ActionWait, ActionArgs{})
 	}
+	moveTo(c.town, player, c.town.Entities[porter].Placement)
 	p := spatialProposal(c, "ring", ActionCall, ActionArgs{Target: "101"})
 	p.ByName = true
 	if r := submitUnchanged(t, c, porter, p); r.Code != "number_unknown" {
@@ -47,20 +49,23 @@ func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
 		!slices.ContainsFunc(pages, func(e JournalEntry) bool { return e.Conversation.Number == "101" && e.Conversation.WithRef == player }) {
 		t.Fatal(pages, err)
 	}
-	setCell := func(id string, x, y int) {
+	// By a phone, on the phone's own square (the street's, or the
+	// workplace's on its own floor), or on the street's far corner.
+	setCell := func(id string, at CellPosition) {
 		e := c.town.Entities[id]
-		e.Placement.Cell.X, e.Placement.Cell.Y = x, y
+		e.Placement = Placement{Cell: at}
 		c.town.Entities[id] = e
 	}
-	setCell(porter, 1, 3)
+	byStreet, byShop := c.town.Entities[street].Placement.Cell, c.town.Entities[shop].Placement.Cell
+	setCell(porter, byStreet)
 	if r := submitUnchanged(t, c, porter, p); r.Code != "same_phone" {
 		t.Fatal(r)
 	}
-	setCell(porter, 0, 0)
+	setCell(porter, CellPosition{FloorID: byStreet.FloorID, X: 0, Y: byStreet.Y + 3})
 	if r := submitUnchanged(t, c, porter, p); r.Code != "phone_unavailable" {
 		t.Fatal(r)
 	}
-	setCell(porter, 4, 1)
+	setCell(porter, byShop)
 	switchLine := func(ref string, off bool) {
 		e := c.town.Entities[ref]
 		e.Disconnected = off
@@ -71,7 +76,7 @@ func TestAResidentCanCallOnlyANumberTheyLearned(t *testing.T) {
 		t.Fatal(r)
 	}
 	switchLine(shop, false)
-	setCell(player, 1, 3)
+	setCell(player, byStreet)
 	scene, _ := c.Scene(porter)
 	if scene.hasTarget(player) {
 		t.Fatal("expected the recipient to be out of sight", scene)

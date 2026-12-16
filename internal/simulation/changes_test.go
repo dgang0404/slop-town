@@ -126,15 +126,18 @@ func TestRequestsComeAndGo(t *testing.T) {
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
+	moveTo(b, player, b.Entities[baker].Placement) // Beside them at work (workplace_floor.go).
 	if reply := askForHelp(t, c, player, baker, "ask"); !strings.Contains(reply, "If you could bring me a spatula, I'd be ever so grateful.") {
 		t.Fatal(reply)
 	}
 	if tasks := c.town.OpenTasks(player); len(tasks) != 1 || tasks[0] != named(b, "Bring the baker a spatula.") {
 		t.Fatal(tasks)
 	}
+	moveTo(c.town, player, Placement{Cell: c.town.dutySpot("supplies")}) // Beside the crate.
 	if r := take(c, b.startingUtensilID(), "take"); r.Status != "accepted" {
 		t.Fatal(r)
 	}
+	moveTo(c.town, baker, c.town.Entities[player].Placement)
 	liked := c.town.Entities[baker].Affection[player]
 	r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: b.startingUtensilID(), Container: baker}))
 	if r.Status != "accepted" || !strings.Contains(r.Message, "smiles. “Thank you, that's just what I needed.”") {

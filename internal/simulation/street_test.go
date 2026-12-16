@@ -15,14 +15,14 @@ func TestHomesOnTheStreet(t *testing.T) {
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.town
 	homes := len(b.Homes)
-	if b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+(homes+1)/2 || b.StreetName() == "" {
+	if b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+(homes+len(b.Businesses)+1)/2 || b.StreetName() == "" { // The workplace takes a plot too (workplace_floor.go).
 		t.Fatal(b.ContentVersion, len(b.Cells), b.Street)
 	}
 	numbers := map[int]bool{}
 	for i, h := range b.Homes {
 		id := h.Owner
 		door := b.Entities[h.Door] // Named for the family (readable.go).
-		if numbers[h.Number] || h.Number < 1 || h.Number > homes+1 || door.Kind != Door || door.Open ||
+		if numbers[h.Number] || h.Number < 1 || h.Number > homes+len(b.Businesses)+1 || door.Kind != Door || door.Open ||
 			door.Name != b.doorName(&b.Homes[i]) || !strings.HasSuffix(door.Name, "door") && !strings.Contains(door.Name, " door at number ") && !b.castHome(&b.Homes[i]) ||
 			(door.Placement.Cell.X == westPlots) != (h.Number%2 == 1) ||
 			h.Outside.Y != door.Placement.Cell.Y || !b.isFloorCell(h.Outside) || !b.isFloorCell(door.Placement.Cell) {

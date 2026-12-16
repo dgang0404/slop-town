@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -46,6 +47,11 @@ func TestTheChronicle(t *testing.T) {
 			t.Fatal(d, day.Epigraph)
 		}
 		inside := map[string]string{} // Who is in which place, as the chronicle tells it.
+		if d == 0 {                   // The workplace's staff start the story at work (workplace_floor.go).
+			for _, post := range b.staffPosts() {
+				inside[b.Entities[url.PathEscape(b.WorldID)+"/"+post.LocalID()].Name] = "the " + b.workplaceKind() + "."
+			}
+		}
 		out := map[string]bool{}
 		for _, line := range day.Lines {
 			e, ok := bySequence[line.Sequence]

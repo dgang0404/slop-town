@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -129,6 +130,7 @@ func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	c := fullFeelingsTown(t, 42)
 	midPlayer(c)
 	walkTo(t, c, South, South)
+	quietTable(t, c)
 	me := c.town.Entities[player]
 	me.Pleased, me.PleasedFade = 3, 60
 	c.town.Entities[player] = me
@@ -161,4 +163,21 @@ func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	if !restores(t, c.town, c) {
 		t.Fatal("rejected the save")
 	}
+}
+
+// quietTable waits until nobody at the table spoke on the last turn, so no
+// cut-in is on offer (cut_in.go).
+func quietTable(t *testing.T, c *Coordinator) {
+	t.Helper()
+	for range 30 {
+		choices, err := c.TableChoices("town/player")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.ContainsFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == cutInIntent }) {
+			return
+		}
+		waitUntilTick(t, c, c.clock.Tick()+1)
+	}
+	t.Fatal("the table never fell quiet")
 }

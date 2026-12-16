@@ -7,6 +7,7 @@ import (
 )
 
 func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const player, doorID = "town/player", "town/door"
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -57,6 +58,7 @@ func TestListeningUsesTheDoorAtTheMomentOfTheSound(t *testing.T) {
 }
 
 func TestAResidentCanListenAroundACorner(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const doorID = "town/door"
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)

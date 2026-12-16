@@ -682,12 +682,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		if p.Action == ActionEnter {
 			result.SelectedTarget = primary.payload.Target
-			door := nextTown.Entities[nextTown.streetDoorID()]
 			switch {
 			case interrupted:
 				result.Message += "\n" + nextTown.walkPausedMessage()
-			case nextTown.Entities[actorID].Placement.Cell == door.Placement.Cell:
-				result.ContinueWalk = true
+			case nextTown.Entities[actorID].Placement.Cell.FloorID != nextTown.InteriorID:
+				result.ContinueWalk = true // On the way to its door; going in is the last step (workplace_floor.go).
 			}
 		}
 	}

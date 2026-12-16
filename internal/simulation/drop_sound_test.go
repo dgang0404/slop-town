@@ -7,6 +7,7 @@ import (
 )
 
 func TestResidentDropsSpoonAroundCorner(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const player, doorID = "town/player", "town/door"
 	for _, tc := range []struct {

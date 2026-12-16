@@ -4,6 +4,7 @@ package simulation
 import "testing"
 
 func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const player, door = "town/player", "town/door"
 	container := stealthPractice{Container: true}

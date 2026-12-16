@@ -80,19 +80,22 @@ func TestLongWaitAcrossRestart(t *testing.T) {
 func TestHourWaitsInAVillage(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bakery.sqlite")
 	var out, diag bytes.Buffer
-	input := strings.Repeat("wait an hour\n", 5) + "time\njournal\n"
+	input := "go into the bakery\n" + strings.Repeat("wait an hour\n", 5) + "time\njournal\n" // In with the workers (workplace_floor.go).
 	if code := runTown([]string{"-play", "-db", path}, strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("exit %d: %s", code, &diag)
 	}
 	got := out.String()
-	if strings.Count(got, withCastNames("I heard the baker check in on the porter.", castNames(t))) < 2 {
+	names := castNames(t)
+	checkIns := strings.Count(got, withCastNames("I heard the baker check in on the porter.", names)) + // Either may ask (check_in.go).
+		strings.Count(got, withCastNames("I heard the porter check in on the baker.", names))
+	if checkIns < 2 {
 		t.Fatal(got)
 	}
 	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "town", TimelineID: "main"})
 	if err != nil || cp.Tick < 60 {
 		t.Fatal(cp, err)
 	}
-	t.Log("tick", cp.Tick, "check-ins", strings.Count(got, withCastNames("I heard the baker check in on the porter.", castNames(t))))
+	t.Log("tick", cp.Tick, "check-ins", checkIns)
 }
 
 // Resting takes a quarter hour as one command. The journal keeps one line for

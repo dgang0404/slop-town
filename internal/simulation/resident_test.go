@@ -5,26 +5,16 @@ import (
 	"testing"
 )
 
-func TestBakerUsesSharedDoor(t *testing.T) {
+// A resident told to act takes that one turn and nothing more: one event
+// of theirs, and no routine step on top. The rest of the town acts as usual.
+func TestAnExplicitResidentActionIsOneTurn(t *testing.T) {
 	t.Parallel()
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	baker := workerID(t, c.town, 0)
-	const player = "town/player"
-	door := ActionArgs{Target: "town/door"}
-	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, door)); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	if c.town.Entities[baker].Placement != c.town.Entities[door.Target].Placement {
-		t.Fatal("the baker should step through the door the player opened")
-	}
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "close", ActionClose, door)); r.Code != "doorway_occupied" {
-		t.Fatalf("player closed the door on the baker: %+v", r)
-	}
-	// The baker's own wait is their whole turn: one event of theirs, and no
-	// routine step on top. The rest of the town acts as usual.
+	was := c.town.Entities[baker].Placement
 	before := len(c.events)
 	r := c.Submit(baker, spatialProposal(c, "baker-wait", ActionWait, ActionArgs{}))
 	own := 0
@@ -33,7 +23,7 @@ func TestBakerUsesSharedDoor(t *testing.T) {
 			own++
 		}
 	}
-	if r.Status != "accepted" || own != 1 || c.town.Entities[baker].Placement != c.town.Entities[door.Target].Placement {
+	if r.Status != "accepted" || own != 1 || c.town.Entities[baker].Placement != was {
 		t.Fatal("an explicitly acting resident should only take one turn", own, r)
 	}
 }
@@ -52,7 +42,8 @@ func TestRestIsEachPersonsOwn(t *testing.T) {
 			t.Fatal(err)
 		}
 		baker := workerID(t, c.town, 0)
-		waitUntilTick(t, c, 390) // Six and a half hours of work: the baker is tiring.
+		waitUntilTick(t, c, 390)                                                           // Six and a half hours of work.
+		withTraits(c.town, baker, func(e *SpatialEntity) { e.Fatigue = fatigueLimit - 1 }) // Tiring: the walk inside is short (workplace_floor.go).
 		if playerRests {
 			runLong(t, c, player, ActionRest, ActionArgs{})
 			if r := submitUnchanged(t, c, player, spatialProposal(c, "bad-rest", ActionRest, ActionArgs{Target: baker})); r.Code != "invalid_request" {

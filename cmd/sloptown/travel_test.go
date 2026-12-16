@@ -12,7 +12,7 @@ import (
 func TestPlacesAndFastTravel(t *testing.T) {
 	dir := t.TempDir()
 	town := filepath.Join(dir, "easy.sqlite")
-	enter := "open the painted door\nenter the bakery\nlook\n"
+	enter := "go into the bakery\nlook\n"
 	out := playSave(t, town, "places\n"+enter+"go home\nplaces\n", "-seed", "42", "-difficulty", "easy")
 	if !strings.Contains(out, "You haven't been into anywhere yet.\nType travel to NAME to fast travel to a place's entrance from anywhere.") {
 		t.Fatal("opening places", out)

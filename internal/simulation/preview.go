@@ -71,6 +71,9 @@ func (b *Town) preview() []string {
 	}
 	var shops []string
 	for i := range b.Businesses {
+		if b.isWorkplace(&b.Businesses[i]) {
+			continue // Named first, on its own.
+		}
 		name := b.shopName(&b.Businesses[i])
 		shops = append(shops, indefinite(name)+" "+name) // “an optician's” (staff.go's catalog kinds).
 	}

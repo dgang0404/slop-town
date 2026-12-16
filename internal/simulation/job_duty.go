@@ -46,8 +46,9 @@ func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
 	var id string
 	var kind EntityKind
 	switch equipment {
-	case "entrance":
-		id, kind = b.streetDoorID(), Door
+	case "entrance": // The shopfront: inside the door, where callers come in (workplace_floor.go).
+		front := b.frontCell()
+		return front != (CellPosition{}) && inReach(at, front)
 	case "bench":
 		id, kind = url.PathEscape(b.WorldID)+"/prep-bench", Bench
 	case "supplies":
@@ -62,23 +63,20 @@ func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
 // The normal round alternates stations. When one lacks its equipment,
 // staff can still do the other duty; when neither is usable the shift is idle.
 func (b *Town) shiftStation(id string, tick int64) (at CellPosition, station string) {
-	door := b.Entities[b.streetDoorID()].Placement.Cell
-	goal := workStation(door, tick, b.routineLeg())
-	prep := goal.X > door.X
+	goal := b.workGoal(tick, b.routineLeg()) // workplace_floor.go
+	prep := goal == b.PrepCell
 	job := b.WorkJobs[b.role(id)]
 	if (b.MinuteClock || b.Town != "") && !shiftIncludes(job, b.ClockMinute(tick)) {
 		return
 	}
 	for range 2 {
-		at = door
 		duty := job.Front
 		station = "shopfront"
-		at.X--
 		if prep {
-			at.X = door.X + 1
 			duty = job.Prep
 			station = "prep"
 		}
+		at = b.dutySpot(duty.Equipment) // Where its equipment stands (workplace_floor.go).
 		if b.equipmentInReach(duty.Equipment, at) {
 			return at, station
 		}

@@ -58,6 +58,9 @@ func (b *Town) Balance() Balance {
 	}
 	r.Businesses = len(b.Businesses)
 	for i := range b.Businesses {
+		if b.isWorkplace(&b.Businesses[i]) {
+			continue
+		}
 		alive := false
 		for _, id := range staffOf(&b.Businesses[i]) {
 			alive = alive || !b.Entities[id].Dead

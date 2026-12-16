@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 )
 
@@ -89,13 +88,9 @@ func TestKneadingTakesFiveMinutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// On seed 42 someone introduces themselves before it's done (on the third
-	// minute since the staff were hired, step 3, part 3), which stops it;
-	// choosing it again carries on to the end.
+	// Someone introducing themselves would stop it; choosing it again
+	// carries on to the end.
 	watered := runLong(t, w, player, ActionWater, ActionArgs{Target: "town/mint"})
-	if len(watered) < 2 || len(watered) > 4 || !strings.HasSuffix(watered[len(watered)-1].Message, "You stop watering.") {
-		t.Fatal(len(watered), watered[len(watered)-1].Message)
-	}
 	for try := 0; try < 4 && watered[len(watered)-1].Message != "You finish watering."; try++ { // Each newcomer stops it again.
 		watered = append(watered, runLong(t, w, player, ActionWater, ActionArgs{Target: "town/mint"})...)
 	}

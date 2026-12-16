@@ -84,6 +84,9 @@ func (b *Town) businessList() []BusinessKind {
 
 // kindOf is a business's kind.
 func (b *Town) kindOf(bz *Business) BusinessKind {
+	if b.isWorkplace(bz) {
+		return b.workplaceBusinessKind() // workplace_floor.go
+	}
 	for _, k := range b.businessList() {
 		if k.ID == bz.Kind {
 			return k
@@ -144,6 +147,9 @@ func (b *Town) workplaceOf(id string) *Business {
 
 // openAt reports whether a business is open at this tick.
 func (b *Town) openAt(bz *Business, tick int64) bool {
+	if b.isWorkplace(bz) {
+		return b.workplaceOpen(tick) // Its staff's hours (town_time.go).
+	}
 	if b.isGraveyard(bz) && b.funeralOn(tick) {
 		return true // Open for the funeral, kept or not (funeral.go).
 	}
@@ -284,7 +290,9 @@ func (b *Town) Career(id string) string {
 func (b *Town) BusinessNames() []string {
 	var names []string
 	for i := range b.Businesses {
-		names = append(names, b.shopName(&b.Businesses[i]))
+		if !b.isWorkplace(&b.Businesses[i]) {
+			names = append(names, b.shopName(&b.Businesses[i]))
+		}
 	}
 	return names
 }
@@ -300,12 +308,21 @@ func (b *Town) validBusinesses() error {
 	if b.graveyard() != nil {
 		most++ // And the graveyard (graveyard.go).
 	}
+	if b.workplaceEntry() != nil {
+		most++ // And the workplace (workplace_floor.go).
+	}
 	if b.Town == "" || len(b.Businesses) > most {
 		return fmt.Errorf("invalid businesses")
 	}
 	kinds, workers := map[string]bool{}, map[string]bool{}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
+		if b.isWorkplace(bz) {
+			if err := b.validWorkplaceFloor(bz); err != nil { // workplace_floor.go
+				return err
+			}
+			continue
+		}
 		k := b.kindOf(bz)
 		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !b.isTownsfolk(bz.Worker) || workers[bz.Worker] {
 			return fmt.Errorf("invalid business %q", bz.Kind)

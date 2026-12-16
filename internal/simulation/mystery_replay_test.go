@@ -65,6 +65,7 @@ func TestIndoorFloor(t *testing.T) {
 			}
 		}
 	}
+	indoor = b.frontCell() // The workplace's own floor (workplace_floor.go).
 	if street == (CellPosition{}) || indoor == (CellPosition{}) {
 		t.Fatal("no street or indoor floor", street, indoor)
 	}

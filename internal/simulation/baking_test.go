@@ -40,17 +40,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 	if r := submitUnchanged(t, c, player, knead); r.Code != "action_unavailable" {
 		t.Fatal("player kneaded from the street", r)
 	}
-	walk := func(id, label string, dir Direction) {
-		t.Helper()
-		if r := c.Submit(id, spatialProposal(c, label, ActionMove, ActionArgs{Direction: dir})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
-	if r := c.Submit(player, spatialProposal(c, "open", ActionOpen, ActionArgs{Target: "town/door"})); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	walk(player, "east", East)
-	walk(player, "east-2", East)
+	walkInTo(t, c, player, c.town.PrepCell)
 	if c.town.Entities[player].Placement.Cell != c.town.PrepCell {
 		t.Fatal("player not at prep")
 	}

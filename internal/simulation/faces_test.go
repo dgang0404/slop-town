@@ -65,9 +65,7 @@ func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
 			b := c.town
 			baker := b.firstBakingWorker()
 			moveTo(b, guest, b.Entities[player].Placement)
-			inside := b.Entities["town/door"].Placement.Cell
-			inside.X++
-			moveTo(b, baker, Placement{Cell: inside})
+			moveTo(b, baker, Placement{Cell: b.frontCell()}) // Inside, on the workplace's floor.
 			if !mustObserve(t, b, player).hasTarget(guest) || mustObserve(t, b, baker).hasTarget(guest) {
 				t.Fatal("invalid sight lines")
 			}

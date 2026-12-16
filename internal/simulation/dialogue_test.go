@@ -15,14 +15,18 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
+	// In this test "baker" is the worker who heard the introduction and
+	// "porter" the one who gave it: on the drawn floor the first worker
+	// introduces themselves to the second in the first minute.
+	porter, baker := workerID(t, c.town, 0), workerID(t, c.town, 1)
+	moveTo(c.town, player, Placement{Cell: c.town.frontCell()}) // In at the shopfront with them (workplace_floor.go).
 	for i := range 3 {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint(i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}
 
-	// The porter introduced themselves to the baker on tick three, in their own pronouns.
+	// One worker introduced themselves to the other, in their own pronouns.
 	lines := func(from, to string) []DialogueChoice {
 		t.Helper()
 		choices, err := c.DialogueChoices(from, to)
@@ -41,8 +45,8 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 		t.Fatalf("missing %q in %v", words, choices)
 		return SpeechLine{}
 	}
-	report := named(c.town, "The porter introduced ") + c.town.pronounReflexive(porter) + " to me." // In their own pronouns.
-	known := find(lines(baker, player), c.town.plainly(baker, report))                              // Bluntly, if the baker is prickly (ways.go).
+	report := named(c.town, "The baker introduced ") + c.town.pronounReflexive(porter) + " to me." // In their own pronouns.
+	known := find(lines(baker, player), c.town.plainly(baker, report))                             // Bluntly, if the baker is prickly (ways.go).
 	if known.Source == 0 {
 		t.Fatal(known)
 	}
@@ -70,8 +74,12 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 			t.Fatal(err)
 		}
 		var exchanges []JournalSpeech
+		other := player // The telling, between the player and the baker; the workers talk among themselves too.
+		if tc.actor == player {
+			other = baker
+		}
 		for _, page := range book {
-			if page.Conversation.With != "" {
+			if page.Conversation.With != "" && page.Conversation.WithRef == other {
 				exchanges = append(exchanges, page.Conversation)
 			}
 		}
@@ -86,7 +94,7 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 	for _, e := range c.town.Notebooks[player] {
 		if e.Action == ActionSpeak && e.Subject == baker && e.Reported != 0 {
 			line, words := c.town.memoryLine(e, player, baker)
-			if words != named(c.town, "So the porter introduced ")+c.town.pronounReflexive(porter)+" to you?" {
+			if words != named(c.town, "So the baker introduced ")+c.town.pronounReflexive(porter)+" to you?" {
 				t.Fatal(words)
 			}
 			confirm = line
@@ -125,6 +133,7 @@ func TestDialogueVisibleChoicesAndStaleSelection(t *testing.T) {
 		t.Fatal(err)
 	}
 	porter := workerID(t, c.town, 1)
+	moveTo(c.town, player, Placement{Cell: c.town.frontCell()}) // In at the shopfront with them (workplace_floor.go).
 	wait := spatialProposal(c, "wait", ActionWait, ActionArgs{})
 	if r := c.Submit(player, wait); r.Status != "accepted" {
 		t.Fatal(r)

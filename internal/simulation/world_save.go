@@ -97,7 +97,10 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	if err := b.validateNotebooks(clock.Tick()); err != nil {
 		return nil, err
 	}
-	required := map[string]EntityKind{"player": Actor, "door": Door}
+	required := map[string]EntityKind{"player": Actor}
+	if b.Entities[b.streetDoorID()].Kind != Door { // The workplace's own door, on its plot (workplace_floor.go).
+		return nil, fmt.Errorf("missing workplace door")
+	}
 	if b.SupplyHolder == "" {
 		return nil, fmt.Errorf("missing supply holder")
 	} else if b.SupplyHolder != prefix+"object-1" || b.Entities[b.SupplyHolder].Kind != Container || b.Entities[b.startingUtensilID()].Kind != Item {

@@ -57,7 +57,7 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	for i := range b.Staff {
 		b.Staff[i].PersonID = "person-" + strconv.Itoa(i+1)
 	}
-	b.addInteriorWalls(row, prefix+"workplace-1", work.Entrance)
+	b.InteriorID = prefix + "workplace-1" // Its floor is drawn once it has a plot (workplace_floor.go).
 	b.SupplyHolder = prefix + "object-1"
 	supply := SpatialEntity{Name: holder, Kind: Container, Placement: Placement{Cell: CellPosition{b.FloorID, 3, row - 1}}}
 	utensil := SpatialEntity{Name: tool, Kind: Item, Portable: true, Placement: Placement{HolderID: b.SupplyHolder}}

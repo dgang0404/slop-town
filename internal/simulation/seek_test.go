@@ -43,15 +43,7 @@ func TestSeekingLooksWhereSomeoneIsLikely(t *testing.T) {
 	if seeker == idle {
 		seeker = freeTownspeople(b)[1]
 	}
-	inside := b.Entities[b.WorldID+"/door"].Placement.Cell
-	for y, row := range b.grid(b.FloorID) {
-		for x := range row {
-			cell := CellPosition{FloorID: b.FloorID, X: x, Y: y}
-			if b.isFloorCell(cell) && b.inPlace(cell, b.InteriorID) {
-				inside = cell
-			}
-		}
-	}
+	inside := b.frontCell() // On the workplace's own floor (workplace_floor.go).
 	moveTo(b, seeker, Placement{Cell: inside})
 	moveTo(b, idle, Placement{Cell: b.homeOf(idle).Entry})
 	act := func(p Proposal) spatialEffect {

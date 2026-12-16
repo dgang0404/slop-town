@@ -195,8 +195,8 @@ func TestModsStack(t *testing.T) {
 			t.Fatal(seed, "the magic town's law isn't its wardens", magicTown.Law, magicTown.Population, len(magicTown.Businesses))
 		}
 		for _, bk := range magicTown.Businesses {
-			if bk.Kind == magicTown.Law.ID {
-				continue // The law's lodge.
+			if bk.Kind == magicTown.Law.ID || bk.FloorID == magicTown.InteriorID {
+				continue // The law's lodge, and the player's workplace (workplace_floor.go).
 			}
 			if !slices.ContainsFunc(magic.Businesses, func(k simulation.BusinessKind) bool { return k.ID == bk.Kind }) {
 				t.Fatal(seed, "business", bk.Kind, "isn't on the magic town's list")

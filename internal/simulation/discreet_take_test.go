@@ -8,6 +8,7 @@ import (
 )
 
 func TestDiscreetTakeWitnesses(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const player = "town/player"
 	for _, who := range []string{"player", "baker"} {
@@ -109,6 +110,7 @@ func TestDiscreetTakeWitnesses(t *testing.T) {
 	}
 }
 func TestDiscreetTakeAtTheDoorway(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const witness = "town/cobbler"
 	for _, actorAtDoor := range []bool{true, false} {
@@ -152,6 +154,7 @@ func TestDiscreetTakeAtTheDoorway(t *testing.T) {
 }
 
 func TestResidentPickupUsesLightAtTheTimeOfTheReach(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const player = "town/player"
 	const doorID = "town/door"

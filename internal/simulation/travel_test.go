@@ -22,8 +22,8 @@ func trip(t *testing.T, c *Coordinator, label string, target string) []Result {
 	return nil
 }
 
-// From the street, one trip opens the bakery door, crosses the doorway and
-// goes in; another goes back out to the street. Each step is a turn.
+// From the street, one trip walks to the bakery's door and goes in, as into
+// any shop; another goes back out to the street. Each step is a turn.
 func TestGoIntoTheTownInOneCommand(t *testing.T) {
 	t.Parallel()
 	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -33,9 +33,10 @@ func TestGoIntoTheTownInOneCommand(t *testing.T) {
 	in := trip(t, c, "in", "town/bakery")
 	var lines []string
 	for _, r := range in {
-		lines = append(lines, r.Message)
+		lines = append(lines, strings.SplitN(r.Message, "\n", 2)[0]) // A worker at the shopfront may greet them too.
 	}
-	if fmt.Sprint(lines) != "[You open the door. You walk toward the bakery. You go into the bakery.]" || c.clock.Tick() != 3 {
+	walk := strings.Repeat("You walk toward the bakery. ", len(lines)-1)
+	if fmt.Sprint(lines) != "["+walk+"You go into the bakery.]" || c.clock.Tick() != int64(len(lines)) {
 		t.Fatal(lines, c.clock.Tick())
 	}
 	if !c.town.inPlace(c.town.Entities["town/player"].Placement.Cell, c.town.InteriorID) {
@@ -46,8 +47,8 @@ func TestGoIntoTheTownInOneCommand(t *testing.T) {
 		t.Fatal("went into the bakery twice", again)
 	}
 	out := trip(t, c, "out", "town/street")
-	// Stepping out comes first; on hard the workers may then introduce themselves.
-	if last := out[len(out)-1]; !strings.HasPrefix(last.Message, "You step out onto the street.") || len(out) != 2 {
+	// Going out the door, as from any shop (workplace_floor.go).
+	if last := out[len(out)-1]; !strings.HasPrefix(last.Message, "You go out onto the street.") || len(out) != 1 {
 		t.Fatalf("%d %q", len(out), last.Message)
 	}
 	if !restores(t, c.town, c) {

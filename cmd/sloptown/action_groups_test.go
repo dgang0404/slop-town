@@ -19,14 +19,14 @@ func TestGroupedActionsAndShortFollowUps(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "town.sqlite")
 	var out, diag bytes.Buffer
 	names := castNames(t, "-difficulty", "easy", "-town", "village", "-seed", "42")
-	input := withCastNames("actions\nactions things\nactions all\nwalk to the porter\nwhat's up, porter?\n?\n1\nquit\n", names)
+	input := withCastNames("actions\nactions things\nactions all\nwalk to the clerk\nwhat's up, clerk?\n?\n1\nquit\n", names)
 	if code := runTown([]string{"-play", "-echo", "-difficulty", "easy", "-town", "village", "-seed", "42", "-db", path}, strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("exited %d: %s", code, diag.String())
 	}
 	s := out.String()
 	grouped := s[strings.Index(s, "> actions\n"):strings.Index(s, "> actions things")]
 	clerk, guest := tableNames(t, "-difficulty", "easy", "-town", "village", "-seed", "42")
-	for _, want := range []string{"  Going: go north", "  People\n    walk to, examine: " + clerk + ", " + guest + ", " + names["porter"], "the hamburger egg, the meatball egg", "  Your time: practise painting", "Type actions all"} {
+	for _, want := range []string{"  Going: go north", "  People\n    walk to, examine: " + clerk + ", " + guest, "the hamburger egg, the meatball egg", "  Your time: practise painting", "Type actions all"} {
 		if !strings.Contains(grouped, want) {
 			t.Fatalf("grouped list without %q:\n%s", want, grouped)
 		}
@@ -35,12 +35,12 @@ func TestGroupedActionsAndShortFollowUps(t *testing.T) {
 		t.Fatalf("the grouped list isn't short:\n%s", grouped)
 	}
 	things := s[strings.Index(s, "> actions things"):strings.Index(s, "> actions all")]
-	all := s[strings.Index(s, "> actions all"):strings.Index(s, withCastNames("> walk to the porter", names))]
-	if !strings.Contains(things, "  walk to the hamburger egg") || strings.Contains(things, withCastNames("walk to the porter", names)) ||
-		!strings.Contains(all, withCastNames("  walk to the porter", names)) || !strings.Contains(all, "  examine the hamburger egg") {
+	all := s[strings.Index(s, "> actions all"):strings.Index(s, withCastNames("> walk to the clerk", names))]
+	if !strings.Contains(things, "  walk to the hamburger egg") || strings.Contains(things, withCastNames("walk to the clerk", names)) ||
+		!strings.Contains(all, withCastNames("  walk to the clerk", names)) || !strings.Contains(all, "  examine the hamburger egg") {
 		t.Fatalf("a group or the full list is missing commands:\n%s\n%s", things, all)
 	}
-	talk := s[strings.Index(s, withCastNames("> what's up, porter?", names)):]
+	talk := s[strings.Index(s, withCastNames("> what's up, clerk?", names)):]
 	first := talk[:strings.Index(talk, "> ?")]
 	asked := talk[strings.Index(talk, "> ?"):strings.Index(talk, "> 1")]
 	after := talk[strings.Index(talk, "> 1"):]

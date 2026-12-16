@@ -9,17 +9,21 @@ import (
 )
 
 // Who comes and goes waits while you talk, and is told once the talk pauses.
+// On seed 4 someone at the table's end of the street goes out of sight
+// (seed 42's baker, by the corner's doorway, until the workplace had its
+// own floor).
 func TestSceneNotesWaitDuringTalk(t *testing.T) {
-	input := "walk to the porter\nhi porter\nwhat's up, porter?\ncancel\nwait\n"
-	out := playSave(t, t.TempDir()+"/quiet.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
-	talk := between(out, "> hi porter", "> wait")
-	for _, held := range []string{"You notice the baker", "To the north: the porter.", "goes out of sight", "To the north: the baker."} {
+	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "4")
+	input := withCastNames("walk to the clerk\nhi clerk\nwhat's up, clerk?\nwhat's up, clerk?\nwhat's up, clerk?\ncancel\nwait\n", names)
+	out := playSave(t, t.TempDir()+"/quiet.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "4")
+	talk := between(out, withCastNames("> hi clerk", names), "> wait")
+	for _, held := range []string{"You notice ", "goes out of sight", "draws closer", "To the north:"} {
 		if strings.Contains(talk, held) {
 			t.Fatalf("told during the talk: %q\n%s", held, talk)
 		}
 	}
-	if after := between(out, "> wait", ""); !strings.Contains(after, "the baker") {
-		t.Fatal("the baker wasn't told once the talk paused\n", after)
+	if after := between(out, "> wait", ""); !strings.Contains(after, "goes out of sight") {
+		t.Fatal("nobody was told once the talk paused\n", after)
 	}
 	var b *simulation.Town
 	if b.HoldsSceneDuringTalk() {
@@ -38,7 +42,7 @@ func between(s, from, to string) string {
 // After small talk the menu is short, with a way to see every line.
 func TestShortMenuInPlay(t *testing.T) {
 	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "42")
-	input := withCastNames("walk to the porter\nwhat's up, porter?\ncancel\ntalk to porter\ncancel\n", names)
+	input := withCastNames("go into the bakery\nwhat's up, porter?\ncancel\ntalk to porter\ncancel\n", names) // Beside you at work (workplace_floor.go).
 	out := playSave(t, t.TempDir()+"/short.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
 	short := between(out, withCastNames("> what's up, porter?", names), "> cancel")
 	if !strings.Contains(short, "  3. ") || strings.Contains(short, "  4. ") || !strings.Contains(short, withCastNames("Type “talk to the porter” for everything you could say.", names)) {
@@ -54,26 +58,28 @@ func TestShortMenuInPlay(t *testing.T) {
 // leave, and going in doesn't list the street again.
 func TestConnectedBeats(t *testing.T) {
 	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "42")
-	input := withCastNames("walk to the porter\nhi porter\ngo into the bakery\n", names)
+	input := withCastNames("walk to the clerk\nhi clerk\ngo into the bakery\nhi baker\nwalk to the cupboard\n", names)
 	out := playSave(t, t.TempDir()+"/beats.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
-	if walk := between(out, withCastNames("> walk to the porter", names), withCastNames("> hi porter", names)); !strings.Contains(walk, withCastNames("The porter looks up and sees it's you.", names)) {
+	if walk := between(out, withCastNames("> walk to the clerk", names), withCastNames("> hi clerk", names)); !strings.Contains(walk, withCastNames("The clerk looks up and sees it's you.", names)) {
 		t.Fatal("not seen coming\n", walk)
 	}
-	in := between(out, "> go into the bakery", "")
-	if !strings.Contains(in, names["porter"]+" goes back to work.") || strings.Contains(in, "Outside on the street:") {
+	if in := between(out, "> go into the bakery", withCastNames("> hi baker", names)); strings.Contains(in, "Outside on the street:") {
 		t.Fatal("going in\n", in)
+	}
+	if away := between(out, "> walk to the cupboard", ""); !strings.Contains(away, names["baker"]+" goes back to work.") {
+		t.Fatal("leaving them\n", away)
 	}
 }
 
-// Something seen before that comes back into view unchanged isn't told again
-// on a walk: the open cupboard's contents, on the way back down the street.
+// Something seen before that comes back into view unchanged isn't told again:
+// the open cupboard's contents, going back into the bakery.
 func TestWalksDontRetellWhatIsUnchanged(t *testing.T) {
-	input := "go into the bakery\nopen the cupboard\ngo out to the street\nwalk to the clerk\n"
+	input := "go into the bakery\nwalk to the cupboard\nopen the cupboard\ngo out to the street\ngo into the bakery\n"
 	out := playSave(t, t.TempDir()+"/walk.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
 	if !strings.Contains(between(out, "> open the cupboard", "> go out"), "recipe book") {
 		t.Fatal("opening the cupboard didn't show what's inside\n", out)
 	}
-	if walk := between(out, "> walk to the clerk", ""); strings.Contains(walk, "In the cupboard:") || strings.Contains(walk, "the open cupboard") {
-		t.Fatal("the cupboard was told again\n", walk)
+	if back := out[strings.LastIndex(out, "> go into the bakery"):]; strings.Contains(back, "In the cupboard:") || strings.Contains(back, "the open cupboard") || strings.Contains(back, "recipe book") {
+		t.Fatal("the cupboard was told again\n", back)
 	}
 }

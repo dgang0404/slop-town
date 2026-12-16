@@ -92,6 +92,9 @@ func (b *Town) inPlace(cell CellPosition, space string) bool {
 	if space == b.StreetID && b.sideStreetOn(cell.FloorID) != nil {
 		return true // A side street is the street too (side_streets.go).
 	}
+	if space == b.InteriorID {
+		return cell.FloorID == b.InteriorID && b.isFloorCell(cell) // Its own floor (workplace_floor.go).
+	}
 	if cell.FloorID != b.FloorID || b.cellAt(cell).SpaceID != space {
 		return false
 	}

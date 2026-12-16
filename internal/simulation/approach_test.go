@@ -26,6 +26,7 @@ func TestWalkArrivalUsesTheSelectedVisibleDestination(t *testing.T) {
 }
 
 func TestWalkInterruptedAtShopfront(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

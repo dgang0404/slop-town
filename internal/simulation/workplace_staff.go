@@ -57,8 +57,7 @@ func (b *Town) validateStaff() error {
 
 func (b *Town) addWorkplaceStaff() error {
 	prefix := url.PathEscape(b.WorldID) + "/"
-	inside := b.Entities[b.streetDoorID()].Placement
-	inside.Cell.X++
+	inside := b.Entities[b.playerID()].Placement // Until the workplace has its floor (workplace_floor.go).
 	street := b.Entities[b.playerID()].Placement
 	street.Cell.Y = roomHeight - 1
 	for _, post := range b.staffPosts() {

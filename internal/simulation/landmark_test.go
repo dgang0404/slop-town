@@ -7,6 +7,7 @@ import (
 )
 
 func TestDoorwaySightingsComeFromTheObserversView(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {

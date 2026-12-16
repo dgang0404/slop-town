@@ -10,7 +10,7 @@ const trainedKneads = 2
 // kneading works, so the actions list offers it only there.
 func (b *Town) atPrepBench(actorID string) bool {
 	cell := b.Entities[actorID].Placement.Cell
-	if !b.isFloorCell(cell) || b.Cells[cell.Y][cell.X].SpaceID != b.InteriorID {
+	if !b.inPlace(cell, b.InteriorID) {
 		return false
 	}
 

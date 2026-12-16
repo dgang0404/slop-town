@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 	"slices"
 )
 
@@ -121,7 +120,7 @@ func (b *Town) workShift(id string) (start, end, walk int64, ok bool) {
 	start, end = openingMinute, closingMinute
 	job := b.WorkJobs[b.role(id)]
 	start, end = job.Start, job.End
-	door := b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell
+	door := b.workplaceDoorstep()
 	walk = int64(manhattanDistance(home.Outside, door) + 2)
 	return start, end, walk, true
 }
@@ -278,4 +277,4 @@ func (b *Town) castAway(id string, tick int64) bool {
 
 // atWork reports whether a square is the workplace or its shopfront: the
 // town's corner, before the street of homes begins.
-func (b *Town) atWork(at CellPosition) bool { return at.FloorID == b.FloorID && at.Y < roomHeight }
+func (b *Town) atWork(at CellPosition) bool { return at.FloorID == b.InteriorID }

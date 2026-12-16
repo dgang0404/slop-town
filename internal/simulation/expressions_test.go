@@ -18,29 +18,36 @@ func expressionsSeen(b *Town, owner string) []NotebookEntry {
 	return seen
 }
 
-// On seed 42 the player's cut-in at 7:05 lands and the guest is irritated.
+// On seed 108 the player's cut-in at 7:02 lands and the guest is irritated
+// (seed 42, at 7:05, before the table kept the workers' rhythm).
 // Everyone who can see the guest notices their jaw tighten, and the player
 // keeps seeing it set while the irritation lasts.
 func TestTheGuestsJawSets(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := fullFeelingsTown(t, 42)
+	c := fullFeelingsTown(t, 108)
 	midPlayer(c)
 	walkTo(t, c, South, South)
-	waitUntilTick(t, c, 4)
-	choices, err := c.TableChoices(player)
-	if err != nil {
-		t.Fatal(err)
+	var choices []DialogueChoice
+	i := -1
+	for ; i < 0 && c.clock.Tick() < 30; waitUntilTick(t, c, c.clock.Tick()+1) { // Until the guest has just spoken.
+		var err error
+		if choices, err = c.TableChoices(player); err != nil {
+			t.Fatal(err)
+		}
+		if i = slices.IndexFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == cutInIntent && x.Line.To == guest }); i >= 0 {
+			break
+		}
 	}
-	i := slices.IndexFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == cutInIntent && x.Line.To == guest })
 	if i < 0 {
 		t.Fatal(choices)
 	}
+	t.Log("cut in at", c.clock.Tick())
 	r := c.Submit(player, spatialProposal(c, "cut", ActionAskTable, ActionArgs{Speech: choices[i].Line}))
 	if r.Status != "accepted" || !strings.Contains(r.Message, "stops to let you speak") || c.town.Entities[guest].Irritated == 0 {
 		t.Fatal(r, c.town.Entities[guest].Irritated)
 	}
-	// Seed 42's guest shows irritation in their own way: lips pressed thin (faces.go).
+	// Seed 108's guest shows irritation in their own way: lips pressed thin (faces.go).
 	kind := c.town.expressionKindFor(guest, setJaw)
 	if kind != "tight_lips" || !strings.Contains(r.Observation.Text, named(c.town, "The guest's lips are pressed thin.")) {
 		t.Fatal(r.Observation.Text)
@@ -157,11 +164,9 @@ func TestAMissedExpressionStaysMissed(t *testing.T) {
 	b := c.town
 	baker := workerID(t, b, 0)
 	kind := b.expressionKindFor(guest, flushed) // The guest's own embarrassed face (faces.go).
-	// The baker goes to the inside station, where the table is out of sight.
-	inside := b.Entities[b.streetDoorID()].Placement.Cell
-	inside.X++
+	// The baker is at work inside, where the street's table is out of sight.
 	e := b.Entities[baker]
-	e.Placement = Placement{Cell: inside}
+	e.Placement = Placement{Cell: b.frontCell()}
 	b.Entities[baker] = e
 	if mustObserve(t, b, baker).hasTarget(guest) || !mustObserve(t, b, player).hasTarget(guest) {
 		t.Fatal(named(c.town, "set-up: the baker should not see the guest, and the player should"))

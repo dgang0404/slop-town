@@ -8,6 +8,7 @@ import (
 )
 
 func TestCrateScreensAResidentFromOneSide(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "customer"}}}).NewCoordinator(Scope{"town", "main"}, 2)
 	if err != nil {
@@ -86,6 +87,7 @@ func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 }
 
 func TestCoverRequiresAnAdjacentSuitableObject(t *testing.T) {
+	retiredWithTheCorner(t)
 	t.Parallel()
 	const player = "town/player"
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 2)
