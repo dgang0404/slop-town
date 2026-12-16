@@ -28,9 +28,10 @@ import (
 // From super hard up the player stays in a resident's basement, down on
 // their luck. Whose basement it is comes from the town's seed, and so does
 // the reason the player is there. The host has known the player a while, and
-// the player knows them. The baker's basement is under the bakery, reached
-// from inside the shop, so the bakery door has to be open to get home. The
-// porter's is reached from the street. Basements are dim.
+// the player knows them. A basement under the workplace is reached from
+// inside it, so its door has to be open to get home. Anyone else's is reached
+// from the street, and named for them ("You go down to Oskar Nakamura's
+// basement."). Basements are dim.
 const (
 	apartmentHome = "apartment"
 	vanHome       = "van"
@@ -139,8 +140,19 @@ func (b *Town) homeStyle() homeStyle {
 	return style
 }
 
-func (b *Town) hostRole() string {
-	return b.role(b.Home.Host)
+// hostedIn reports whether this home is the player's, in someone else's
+// basement that isn't under the workplace.
+func (b *Town) hostedIn(home *Home) bool {
+	return home == b.Home && b.Home.Host != "" && !b.styleOf(home).underWorkplace
+}
+
+// hostName is the player's host as a sentence names them: their own name,
+// or "the …" for someone without one.
+func (b *Town) hostName() string {
+	if b.Home == nil || b.Home.Host == "" {
+		return ""
+	}
+	return b.theWho(b.Entities[b.Home.Host].Name)
 }
 
 func (b *Town) homeStoryText(r HardLuck) string {

@@ -11,7 +11,6 @@ var receiptDescriptions = map[PerceptionKind]string{
 	InVan:              "You are in your van.",
 	InBasement:         "You are in the basement under the bakery.",
 	InHostedBasement:   "You are in the basement.",
-	InPortersBasement:  "You are in the porter's basement.",
 	InHouse:            "You are in your house.",
 	InLivingRoom:       "You are in your living room.",
 	InBedroom:          "You are in your bedroom.",

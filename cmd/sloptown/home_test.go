@@ -3,6 +3,7 @@ package main
 
 import (
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -68,12 +69,16 @@ func TestGoHomeToTheApartment(t *testing.T) {
 	// From super hard the player stays in a townsperson's basement: going
 	// home walks there, and going out climbs straight up to the street.
 	out = playSave(t, filepath.Join(dir, "super.sqlite"), "go home\ngo out\njournal\n", "-seed", "42", "-difficulty", "super-hard")
+	host := regexp.MustCompile(`You go down to ([^.]+)'s basement\.`).FindStringSubmatch(out) // Named for the host (step 3, part 3).
+	if host == nil {
+		t.Fatal("no host's basement", out)
+	}
 	for _, want := range []string{
 		"You head home.",
-		"You go down to the basement. You are in the basement. The light is dim here.",
+		"You go down to " + host[1] + "'s basement. You are in the basement. The light is dim here.",
 		"You see the cot to the east. You see the closed old trunk to the southeast.\n",
 		"You climb up to the street. You step onto the street.",
-		"I was in the basement. I went down to the basement.",
+		"I was in the basement. I went down to " + host[1] + "'s basement.",
 		"I climbed up to the street.",
 	} {
 		if !strings.Contains(out, want) {
@@ -107,7 +112,7 @@ func TestTheBasementStory(t *testing.T) {
 	for _, want := range []string{
 		story + "\nEnter one command per line.",
 		"You have 60 seconds to answer each prompt, or you wait.\nType every command in full: there are no one-letter directions. The arrow-key menu of choices is still there.\nYour town: a village, with 9 residents, on Teacup Lane.\n" + story,
-		"You go down to the basement. You are in the basement. The light is dim here.",
+		"You go down to Jonas Bianchi's basement. You are in the basement. The light is dim here.",
 		"Jonas Bianchi\nThey’re putting me up in their basement.",
 	} {
 		if !strings.Contains(out, want) {

@@ -12,7 +12,7 @@ var spatialPhraseIDs = []string{
 	"spatial-arrive-outside-workroom", "spatial-arrive-outside-place", "spatial-wait",
 	"spatial-home-enter-house", "spatial-home-enter-apartment", "spatial-home-enter-van",
 	"spatial-home-exit-van", "spatial-home-enter-basement", "spatial-home-exit-bakery-stairs",
-	"spatial-home-enter-porter-basement", "spatial-home-exit-up-street", "spatial-home-exit-street",
+	"spatial-home-enter-hosted-basement", "spatial-home-exit-up-street", "spatial-home-exit-street",
 	"spatial-read-failed", "spatial-read-pages", "spatial-post-letter", "spatial-read-letter",
 	"spatial-call-no-answer", "spatial-call-answered", "spatial-harvest-mint",
 }
@@ -155,8 +155,8 @@ func homeEnterPhraseID(b *Town, home *Home, style homeStyle) string {
 		if style.underWorkplace {
 			return "spatial-home-enter-basement"
 		}
-		if b.hostRole() == "porter" {
-			return "spatial-home-enter-porter-basement"
+		if b.hostedIn(home) {
+			return "spatial-home-enter-hosted-basement" // Whoever's it is (step 3, part 3).
 		}
 		return "spatial-home-enter-basement"
 	}
@@ -173,7 +173,7 @@ func homeExitPhraseID(b *Town, home *Home, style homeStyle) string {
 		if style.underWorkplace {
 			return "spatial-home-exit-bakery-stairs"
 		}
-		if b.hostRole() == "porter" || style.place == InHostedBasement {
+		if b.hostedIn(home) || style.place == InHostedBasement {
 			return "spatial-home-exit-up-street"
 		}
 		return "spatial-home-exit-bakery-stairs"

@@ -39,10 +39,7 @@ func shiftIncludes(j catalog.Job, minute int64) bool {
 }
 
 func (b *Town) startsWithBaking(role string) bool {
-	if b.WorkJobs != nil {
-		return b.WorkJobs[role].Skill == "baking"
-	}
-	return role == "baker"
+	return b.WorkJobs[role].Skill == "baking" // From the job table (step 3, part 3).
 }
 
 func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
@@ -135,17 +132,5 @@ func validateStats(stats []string) error {
 }
 
 func (b *Town) experiencedAt(id, stat string) bool {
-	role := b.role(id)
-	if b.WorkJobs != nil {
-		return slices.Contains(b.WorkJobs[role].Experience, stat)
-	}
-	switch stat {
-	case "strength":
-		return role == "baker" || role == "porter"
-	case "intellect", "coordination":
-		return role == "baker"
-	case "charm":
-		return role == "porter"
-	}
-	return false
+	return slices.Contains(b.WorkJobs[b.role(id)].Experience, stat) // From the job table (step 3, part 3).
 }

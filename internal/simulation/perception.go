@@ -17,7 +17,6 @@ const (
 	InVan              PerceptionKind = "in_van"
 	InBasement         PerceptionKind = "in_basement"
 	InHostedBasement   PerceptionKind = "in_hosted_basement"
-	InPortersBasement  PerceptionKind = "in_porters_basement"
 	InHouse            PerceptionKind = "in_house"
 	InLivingRoom       PerceptionKind = "in_living_room"
 	InBedroom          PerceptionKind = "in_bedroom"

@@ -9,7 +9,7 @@ var homeSpatialFallbacks = map[string]string{
 	"spatial-home-exit-van":              "You climb out onto the street.",
 	"spatial-home-enter-basement":        "You go down to the basement.",
 	"spatial-home-exit-bakery-stairs":    "You climb the stairs into the bakery.",
-	"spatial-home-enter-porter-basement": "You go down to the porter's basement.",
+	"spatial-home-enter-hosted-basement": "You go down to {host}'s basement.",
 	"spatial-home-exit-up-street":        "You climb up to the street.",
 	"spatial-home-exit-street":           goOutMessage,
 }
@@ -27,7 +27,7 @@ func (b *Town) homeEnterLine(home *Home) string {
 	if id == "" {
 		return ""
 	}
-	return b.phrase(id, homeSpatialFallback(id))
+	return b.fillPhrase(id, homeSpatialFallback(id), map[string]string{"host": b.hostName()})
 }
 
 func (b *Town) homeExitLine(home *Home) string {

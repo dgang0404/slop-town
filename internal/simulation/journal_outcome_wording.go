@@ -16,8 +16,8 @@ var journalOutcomePhraseIDs = []string{
 	"journal-outcome-feel-low", "journal-outcome-enough-people", "journal-outcome-sleep",
 	"journal-outcome-head-house", "journal-outcome-in-house", "journal-outcome-in-living-room",
 	"journal-outcome-in-bedroom", "journal-outcome-down-basement", "journal-outcome-stairs-bakery",
-	"journal-outcome-in-basement", "journal-outcome-in-bakery-basement", "journal-outcome-porter-basement",
-	"journal-outcome-up-street", "journal-outcome-in-porter-basement",
+	"journal-outcome-in-basement", "journal-outcome-in-bakery-basement", "journal-outcome-hosted-basement",
+	"journal-outcome-up-street",
 }
 
 var journalOutcomeFallback = map[string]string{
@@ -44,9 +44,8 @@ var journalOutcomeFallback = map[string]string{
 	"journal-outcome-stairs-bakery":      "I climbed the stairs into the bakery.",
 	"journal-outcome-in-basement":        "I was in the basement.",
 	"journal-outcome-in-bakery-basement": "I was in the basement under the bakery.",
-	"journal-outcome-porter-basement":    "I went down to the porter's basement.",
+	"journal-outcome-hosted-basement":    "I went down to {host}'s basement.",
 	"journal-outcome-up-street":          "I climbed up to the street.",
-	"journal-outcome-in-porter-basement": "I was in the porter's basement.",
 }
 
 var journalOutcomeByYou = map[string]string{
@@ -73,9 +72,7 @@ var journalOutcomeByYou = map[string]string{
 	"You climb the stairs into the bakery.":     "journal-outcome-stairs-bakery",
 	"You are in the basement.":                  "journal-outcome-in-basement",
 	"You are in the basement under the bakery.": "journal-outcome-in-bakery-basement",
-	"You go down to the porter's basement.":     "journal-outcome-porter-basement",
 	"You climb up to the street.":               "journal-outcome-up-street",
-	"You are in the porter's basement.":         "journal-outcome-in-porter-basement",
 }
 
 // JournalRemembered turns a second-person action outcome into first-person journal prose.
@@ -85,6 +82,9 @@ func JournalRemembered(b *Town, sentence string) string {
 	}
 	if id, ok := journalOutcomeByYou[sentence]; ok {
 		return b.phrase(id, journalOutcomeFallback[id])
+	}
+	if host, ok := strings.CutPrefix(sentence, "You go down to "); ok && strings.HasSuffix(host, "'s basement.") {
+		return b.fillPhrase("journal-outcome-hosted-basement", journalOutcomeFallback["journal-outcome-hosted-basement"], map[string]string{"host": strings.TrimSuffix(host, "'s basement.")})
 	}
 	if line, ok := journalRewindLine(b, sentence); ok {
 		return line // rewind.go

@@ -16,7 +16,7 @@ func landmarkPhraseID(k PerceptionKind) string {
 		return "scene-landmark-in-apartment"
 	case InVan:
 		return "scene-landmark-in-van"
-	case InBasement, InPortersBasement, InHostedBasement:
+	case InBasement, InHostedBasement:
 		return "scene-landmark-in-basement"
 	case InHouse:
 		return "scene-landmark-in-house"
@@ -43,7 +43,7 @@ func (k PerceptionKind) landmarkFallback() string {
 		return "in your apartment"
 	case InVan:
 		return "in your van"
-	case InBasement, InPortersBasement, InHostedBasement:
+	case InBasement, InHostedBasement:
 		return "in the basement"
 	case InHouse:
 		return "in your house"

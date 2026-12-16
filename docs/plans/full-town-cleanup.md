@@ -586,6 +586,14 @@ Part 3 in four pieces, each its own commit:
 
   Each was found by trying seeds 1 to 260 for the same scene with both staff working.
 
+### Step 3, part 3, third piece: no rule names a role (16 December 2026)
+
+Most of what the plan listed was already data on the role: the job table (`workplace_job`, `job_experience`) gives each role its hours, its skill, its two duties and the stats it trains. The day's batch and the flour run follow the duty's action ("bake", "restock"), not the role's name. What still named a role:
+- **Fallbacks for a town without a job table** (`startsWithBaking`, `experiencedAt`): "baker" bakes; the baker and the porter train strength. Every town loads its job table when it's made, so these never ran. They're gone.
+- **"The porter's basement".** Going down to a host's basement said "the porter's basement" when the host was the porter, and "the basement" for anyone else, though the porter has a name now. Whoever hosts the player, it's now theirs by name: "You go down to Caspian Osei's basement." The journal remembers it ("I went down to Caspian Osei's basement."). The porter's own scene line and its kind (`InPortersBasement`) were never used, and are gone.
+- **Checked:** `TestAHostedBasementIsNamedForItsHost`. Two terminal tests expected "You go down to the basement." and now expect the host's name. The short tests pass, but for `TestTimeRunsOutOnSuperHard`, which failed under the suite's own load and passed three times in three alone. It has failed this way four times now, so it wants more time to spare.
+- **Left for later, where they belong:** every workplace kind bakes with flour (part 5, fixtures and goods by kind), and every role works 7:00 to 18:00 (the jobs step: seeded shifts and varied working weeks, [jobs and shifts](workplaces-and-economy.md)).
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.
