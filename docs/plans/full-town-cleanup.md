@@ -594,6 +594,15 @@ Most of what the plan listed was already data on the role: the job table (`workp
 - **Checked:** `TestAHostedBasementIsNamedForItsHost`. Two terminal tests expected "You go down to the basement." and now expect the host's name. The short tests pass, but for `TestTimeRunsOutOnSuperHard`, which failed under the suite's own load and passed three times in three alone. It had failed this way four times, so it now waits a second, not 150 ms, before typing `quit`: under load, making the town took longer than that, and `quit` came before the first 20 ms timer could run out.
 - **Left for later, where they belong:** every workplace kind bakes with flour (part 5, fixtures and goods by kind), and every role works 7:00 to 18:00 (the jobs step: seeded shifts and varied working weeks, [jobs and shifts](workplaces-and-economy.md)).
 
+### Step 3, part 3, fourth piece, the plan: the workplace hires townsfolk (16 December 2026)
+
+Every rule that touches the staff already reaches them through their post's person (`StaffPost.PersonID`, about 45 places in 21 files). Today that's a separate person made for the post ("person-1"), with a flat of their own built beside the street, a turn of their own (`castTurn`), and the workplace's station routine (`resident.go`). Hiring by role means the post's person is a townsperson. In three commits:
+1. **The posts are held by townsfolk.** When the town is made, each post hires a grown-up townsperson who has no other job, as businesses do (not a child, not the law's, not a business's worker), drawn by the seed. The town makes as many more townsfolk as it has posts, so its size is unchanged. They keep their own household's home: no flat is built for them. Their turn is the staff's: the townsfolk turn passes them by, and `castTurn` and the station routine take them, as now.
+2. **One day for everyone who works.** The staff's day (`castTurn`'s staff branch) and a business worker's day (`townsfolkTurn`'s shift) become one: go to work for the shift, then home or out by need, days off alike. What a worker does at work stays the workplace's: the station round here, the post at the door in a shop.
+3. **The separate list goes.** The workplace's posts are kept like a business's staff (`Worker`, `Helpers`, `Roles`), and `Staff`, `staffPosts` and `isStaffMember` fold into the business code.
+
+The printouts change throughout, as expected until part 5. The tests already find the staff by role (`workerID`, `castID`, `castNames`), so they follow.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.
