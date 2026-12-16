@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -65,7 +66,8 @@ func TestRestingTakesAQuarterHour(t *testing.T) {
 	}
 }
 
-func TestKneadingTakesFiveMinutes(t *testing.T) {
+// A session at the bench takes the town's own minutes, from its task's range.
+func TestMakingTakesTheTasksMinutes(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
 	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -75,12 +77,14 @@ func TestKneadingTakesFiveMinutes(t *testing.T) {
 	me := c.town.Entities[player]
 	me.Placement.Cell = c.town.PrepCell
 	c.town.Entities[player] = me
-	results := runLong(t, c, player, ActionKnead, ActionArgs{})
-	if len(results) != 5 || results[0].Message != "You knead the dough into a dense loaf." || results[4].Message != "You finish kneading." {
+	results := runLong(t, c, player, ActionMake, ActionArgs{})
+	m := c.town.Making
+	if n := c.town.makingMinutes(); n < m.MinutesLeast || n > m.MinutesMost || int64(len(results)) != n ||
+		results[0].Message != m.Rough || results[len(results)-1].Message != "You finish "+m.Doing+"." {
 		t.Fatal(len(results), results[0], results[len(results)-1])
 	}
-	// The knead counts once, on its first minute.
-	if kneads := c.town.Entities[player].BakingKneads; kneads != 1 {
+	// The session counts once, on its first minute.
+	if kneads := c.town.Entities[player].MakingSessions; kneads != 1 {
 		t.Fatal(kneads)
 	}
 	// Watering the mint takes five minutes and waters it once.
@@ -193,5 +197,36 @@ func TestOnlyLongActionsKeepSomeoneBusy(t *testing.T) {
 	b.Entities[player] = me
 	if err := b.Validate(); err == nil {
 		t.Fatal("accepted a move as a long action")
+	}
+}
+
+// Each kind of workplace has its own making task, in its own words: a town
+// whose workplace isn't a bakery doesn't knead (full-town-cleanup.md, step 3,
+// part 6).
+func TestEachWorkplaceMakesItsOwnThing(t *testing.T) {
+	t.Parallel()
+	seen := map[string]bool{}
+	for seed := int64(1); seed <= 60 && len(seen) < 3; seed++ {
+		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, m := c.town, c.town.Making
+		if err := validMaking(m); err != nil {
+			t.Fatal(seed, err)
+		}
+		if seen[m.Verb] {
+			continue
+		}
+		seen[m.Verb] = true
+		if b.InteriorKind == "confectionery" && m.Verb == "knead" || b.MakingWords() != m.Verb+" "+m.Thing {
+			t.Fatal(seed, b.InteriorKind, m)
+		}
+		if got := b.makeNeedBench(); !strings.Contains(got, m.Verb+" "+m.Thing) || !strings.Contains(got, b.prepBenchName()) {
+			t.Fatal(seed, got)
+		}
+	}
+	if len(seen) < 2 {
+		t.Fatal("every seed tried kneads:", seen)
 	}
 }

@@ -143,11 +143,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		actor.HiddenBehind = ""
 		message := b.restMessage()
 		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
-	case ActionKnead:
+	case ActionMake:
 		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, b.invalidRequest("fail-knead-args", "Kneading takes no arguments.")
+			return spatialEffect{}, b.namedActionFail("invalid_request", "fail-make-args", "Type "+b.MakingWords()+", or make, at the "+b.prepBenchName()+".", b.makingWords(nil))
 		}
-		return b.knead(actor, view)
+		return b.makeAtBench(actor, view)
 	case ActionStudy:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-read-now", "You can't settle to read just now.")

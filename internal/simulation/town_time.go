@@ -36,15 +36,15 @@ func (b *Town) workplaceOpen(tick int64) bool {
 	return false
 }
 
-// The dough needs an hour to rise before another knead teaches the hands
-// anything new. On the 24-turn day a turn is about an hour, so every knead counts.
-const riseMinutes = 60
-
-func (b *Town) kneadCounts(actor SpatialEntity) bool {
-	if !b.MinuteClock || b.ClockRules < bakingOnTownTime || actor.KneadTick == 0 {
+// makingCounts is whether a session at the bench teaches anything: not until
+// the task's rest has passed since the last one that did (the dough rising,
+// the icing setting). On the 24-turn day a turn is about an hour, so every
+// session counts.
+func (b *Town) makingCounts(actor SpatialEntity) bool {
+	if !b.MinuteClock || b.ClockRules < bakingOnTownTime || actor.MakeTick == 0 {
 		return true
 	}
-	return b.now-actor.KneadTick >= riseMinutes
+	return b.now-actor.MakeTick >= b.makingRest()
 }
 
 // routineLeg is how long the workers stay with one station before switching.
@@ -65,14 +65,17 @@ func (b *Town) workShiftIndex(tick int64) int64 { return (tick - 1) / (8 * b.rou
 
 // How long each long action takes on town time, and how it is described.
 var (
-	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionKnead: 5, ActionWater: 5, ActionSleep: 8 * 60, ActionNap: napShortest}
-	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionKnead: "kneading", ActionWater: "watering", ActionSleep: "sleeping", ActionNap: "napping"}
+	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionMake: 1 /* the town's own length: longMinutes */, ActionWater: 5, ActionSleep: 8 * 60, ActionNap: napShortest}
+	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionMake: "making", ActionWater: "watering", ActionSleep: "sleeping", ActionNap: "napping"}
 )
 
 // longMinutes is how many minutes an action takes, or 0 for a one-turn action.
 func (b *Town) longMinutes(action ActionKind) int64 {
 	if !b.MinuteClock || b.ClockRules < longActionsOnTownTime {
 		return 0
+	}
+	if action == ActionMake {
+		return b.makingMinutes() // The task's own length, from its range (making.go).
 	}
 	return longActionMinutes[action]
 }
@@ -164,7 +167,7 @@ func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
 }
 
 // The long action behind each resident event kind.
-var residentLongAction = map[string]ActionKind{"actor_rested": ActionRest, "dough_kneaded": ActionKnead, "plant_watered": ActionWater}
+var residentLongAction = map[string]ActionKind{"actor_rested": ActionRest, "work_made": ActionMake, "plant_watered": ActionWater}
 
 // growthHour is how many turns stand for one hour of plant growth.
 func (b *Town) growthHour() int64 {

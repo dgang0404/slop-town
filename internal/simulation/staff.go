@@ -382,7 +382,7 @@ func (b *Town) hireStaff() error {
 		post := prefix + b.Staff[i].LocalID()
 		hired := b.TownsfolkID(pool[i])
 		e, placeholder := b.Entities[hired], b.Entities[post]
-		e.Placement, e.RestInPlacePercent, e.BakingBouts = placeholder.Placement, placeholder.RestInPlacePercent, placeholder.BakingBouts
+		e.Placement, e.RestInPlacePercent, e.MakingBouts = placeholder.Placement, placeholder.RestInPlacePercent, placeholder.MakingBouts
 		b.Entities[hired] = e
 		delete(b.Entities, post)
 		b.Staff[i].PersonID = strings.TrimPrefix(hired, prefix)

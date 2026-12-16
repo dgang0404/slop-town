@@ -8,16 +8,16 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
-func TestKneadPhrasesSeed42(t *testing.T) {
+func TestMakingPhrasesSeed42(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	if !c.town.sized() || c.town.Phrases["knead-dense"] == "" || c.town.Phrases["long-finish-kneading"] == "" {
+	if !c.town.sized() || c.town.Phrases["make-need-bench"] == "" || c.town.Phrases["long-finish-making"] == "" {
 		t.Fatal("missing saved action phrases", c.town.ContentVersion, c.town.Phrases)
 	}
-	if got := c.town.longFinishMessage(ActionKnead); got != "You finish kneading." {
+	if got := c.town.longFinishMessage(ActionMake); got != "You finish kneading." {
 		t.Fatal(got)
 	}
-	if got := c.town.kneadMessage(false); got != "You knead the dough into a dense loaf." {
+	if got := c.town.makingMessage(false); got != "You knead the dough into a dense loaf." {
 		t.Fatal(got)
 	}
 	if !c.town.sized() || c.town.Phrases["talk-check-in"] == "" || c.town.checkInWords() != "How are you holding up?" {
@@ -111,7 +111,7 @@ func TestKneadPhrasesSeed42(t *testing.T) {
 		c.town.Phrases["goal-find-love-hope"] == "" || c.town.catalogGoal(Goal{ID: goalLove, Hope: "x"}).Hope != "I'd like to find someone to love, one day." {
 		t.Fatal("missing scene presence phrases", c.town.Phrases["clue-ask-last-night"])
 	}
-	if got := c.town.kneadNeedBench(); !strings.Contains(got, "prep bench") {
+	if got := c.town.makeNeedBench(); !strings.Contains(got, "prep bench") {
 		t.Fatal(got)
 	}
 	_, err := lexicon.CommandHints()

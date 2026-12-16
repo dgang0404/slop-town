@@ -48,8 +48,8 @@ func TestSleepLengthRules(t *testing.T) {
 		t.Fatal("a day awake, and not exhausted")
 	}
 	before := b.noticing(id)
-	if b.actionMinutes(id, ActionKnead, 0) != 2*longActionMinutes[ActionKnead] || b.actionMinutes(id, ActionRest, 0) != longActionMinutes[ActionRest] {
-		t.Fatal("exhausted, kneading isn't slower")
+	if b.actionMinutes(id, ActionMake, 0) != 2*b.makingMinutes() || b.actionMinutes(id, ActionRest, 0) != longActionMinutes[ActionRest] {
+		t.Fatal("exhausted, work at the bench isn't slower")
 	}
 	napper := tired
 	napper.SleptAt = base.WokeAt + minutesPerDay

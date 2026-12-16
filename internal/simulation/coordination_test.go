@@ -126,7 +126,7 @@ func TestKneadingTrainsCoordination(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := b.Entities[player]
-	effect, fail := b.knead(before, view)
+	effect, fail := b.makeAtBench(before, view)
 	if fail != nil {
 		t.Fatal(fail)
 	}

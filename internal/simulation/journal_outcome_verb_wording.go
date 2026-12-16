@@ -29,7 +29,6 @@ var journalOutcomeVerbList = []journalOutcomeVerb{
 	{"find", "found"},
 	{"water", "watered"},
 	{"harvest", "harvested"},
-	{"knead", "kneaded"},
 	{"get no answer", "got no answer"},
 	{"post", "posted"},
 	{"read", "read"},
@@ -46,6 +45,7 @@ func init() {
 	for _, verb := range journalOutcomeVerbList {
 		journalOutcomeVerbPhraseIDs = append(journalOutcomeVerbPhraseIDs, journalOutcomeVerbPhraseID(verb.present))
 	}
+	journalOutcomeVerbPhraseIDs = append(journalOutcomeVerbPhraseIDs, "journal-outcome-verb-make-task")
 }
 
 func journalOutcomeVerbPhraseID(present string) string {
@@ -53,6 +53,11 @@ func journalOutcomeVerbPhraseID(present string) string {
 }
 
 func journalRememberedVerb(b *Town, sentence string) (string, bool) {
+	if m := b.Making; m.Verb != "" {
+		if tail, ok := strings.CutPrefix(sentence, "You "+m.Verb+" "); ok { // The making task's own verb (making.go).
+			return b.fillPhrase("journal-outcome-verb-make-task", "I "+m.Done+" "+tail, map[string]string{"done": m.Done, "tail": " " + tail}), true
+		}
+	}
 	if tail, ok := strings.CutPrefix(sentence, "You give "); ok {
 		return b.fillPhrase("journal-outcome-verb-give", "I gave "+tail, map[string]string{"tail": " " + tail}), true
 	}

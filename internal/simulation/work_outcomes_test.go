@@ -15,7 +15,7 @@ func TestBreadDrawsOnTheBakersStats(t *testing.T) {
 	}{
 		{2, 3, 2, 0, denseBatch}, {4, 4, 4, 0, plainBatch}, {5, 5, 5, 1, goodBatch}, {8, 7, 6, 1, excellentBatch}, {8, 7, 6, 0, goodBatch},
 	} {
-		e := SpatialEntity{Strength: tc.strength, Coordination: tc.coordination, Intellect: tc.intellect, BakingBouts: tc.bouts}
+		e := SpatialEntity{Strength: tc.strength, Coordination: tc.coordination, Intellect: tc.intellect, MakingBouts: tc.bouts}
 		if got := batchQuality(e); got != tc.want {
 			t.Fatal(tc, got)
 		}
@@ -62,7 +62,7 @@ func TestTheBakerBakesTheDaysBread(t *testing.T) {
 	}
 	tick = atStation(t, b, baker, "prep")
 	withTraits(b, baker, func(e *SpatialEntity) {
-		e.Strength, e.Coordination, e.Intellect, e.BakingBouts, e.Pleased, e.PleasedFade = 8, 7, 6, 1, 0, 0
+		e.Strength, e.Coordination, e.Intellect, e.MakingBouts, e.Pleased, e.PleasedFade = 8, 7, 6, 1, 0, 0
 	})
 	b.workOutcomes(tick)
 	e := b.Entities[baker]

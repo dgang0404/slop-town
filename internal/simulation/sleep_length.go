@@ -73,7 +73,7 @@ func (b *Town) actionMinutes(id string, action ActionKind, asked int) int64 {
 		return 0
 	case action == ActionSleep || action == ActionNap:
 		return b.sleepMinutes(action, asked)
-	case (action == ActionKnead || action == ActionWater) && b.exhausted(b.Entities[id]):
+	case (action == ActionMake || action == ActionWater) && b.exhausted(b.Entities[id]):
 		return 2 * minutes
 	default:
 		return minutes

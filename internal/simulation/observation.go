@@ -53,6 +53,7 @@ type Scene struct {
 
 	QuickGreetings bool   // Whether greeting words distinguish familiar people from strangers.
 	WorkBench      string // Name of the workplace prep surface for command hints, if saved.
+	Making         string // The workplace's making task, as a command: "knead the dough" (making.go).
 }
 
 // ObserverDetail contains only the surroundings and sensations described to the actor.
@@ -197,6 +198,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.QuickGreetings = true
 
 	scene.WorkBench = s.Town.prepBenchName()
+	scene.Making = s.Town.MakingWords()
 
 	scene.WordDraw = seededSample(s.Town.Seed, "terminal/words", 0)
 	scene.Townsfolk = s.Town.townsfolkNames()

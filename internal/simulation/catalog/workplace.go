@@ -14,9 +14,21 @@ type Workplace struct {
 	Jobs             map[string]Job
 	Kind             string
 	Goods            string // What the bench turns out: “bread”, or “cake” at a confectionery.
+	Making           MakingTask
 	Entrance         string
 	Staff            []StaffPost
 	Hands            []HandRole // Roles a big town's workplace also hires hands for.
+}
+
+// MakingTask is a workplace kind's making task (full-town-cleanup.md, step
+// 3, part 6): its verb and the verb's forms, the thing worked, the two ways
+// it turns out, and two ranges in minutes, the seed picking within each: how
+// long a session takes, and how long before another one teaches anything.
+type MakingTask struct {
+	Verb, Doing, Done, Thing  string
+	Rough, Good               string
+	MinutesLeast, MinutesMost int64
+	RestLeast, RestMost       int64
 }
 
 // HandRole is a role a big town's workplace hires hands for, besides its

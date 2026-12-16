@@ -28,7 +28,8 @@ type wordIndex struct {
 	staff            map[string][]catalog.StaffPost
 	jobs             map[string]map[string]catalog.Job
 	workplaceKinds   []string
-	goods            map[string]string // workplace kind → what its bench turns out
+	goods            map[string]string             // workplace kind → what its bench turns out
+	making           map[string]catalog.MakingTask // workplace kind → its making task
 	fixtures         map[string][]roomFixtureRow
 	hints            map[string]string
 	playerRoles      []catalog.PlayerRole
@@ -245,6 +246,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := goods.Err(); err != nil {
 		return nil, err
 	}
+	if err := c.readMaking(ctx, conn); err != nil {
+		return nil, err
+	}
 	if err := c.readLawOffices(ctx, conn); err != nil {
 		return nil, err
 	}
@@ -436,6 +440,11 @@ func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 	}
 	work.Kind = c.workplaceKinds[draw("baking-workplace")%uint64(len(c.workplaceKinds))]
 	work.Goods = c.goods[work.Kind]
+	making, ok := c.making[work.Kind]
+	if !ok {
+		return work, fmt.Errorf("missing making task for workplace %q", work.Kind)
+	}
+	work.Making = making
 	parts := []string{}
 	for _, role := range []string{"material", "entrance"} {
 		words := c.words[role]
@@ -781,4 +790,38 @@ func PlaceRoles() (map[string][]catalog.PlaceRole, error) {
 		roles[k] = slices.Clone(v)
 	}
 	return roles, nil
+}
+
+// readMaking reads each workplace kind's making task (full-town-cleanup.md,
+// step 3, part 6).
+func (c *wordIndex) readMaking(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT workplace,verb,doing,done,thing,rough,good,minutes_least,minutes_most,rest_least,rest_most FROM making_task")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	c.making = map[string]catalog.MakingTask{}
+	for rows.Next() {
+		var kind string
+		var m catalog.MakingTask
+		if err := rows.Scan(&kind, &m.Verb, &m.Doing, &m.Done, &m.Thing, &m.Rough, &m.Good, &m.MinutesLeast, &m.MinutesMost, &m.RestLeast, &m.RestMost); err != nil {
+			return err
+		}
+		c.making[kind] = m
+	}
+	return rows.Err()
+}
+
+// MakingVerbs are the verbs of every workplace kind's making task, with the
+// thing each works, for the terminal's parser: "knead" and "the dough".
+func MakingVerbs() (map[string]string, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]string{}
+	for _, m := range c.making {
+		out[m.Verb] = m.Thing
+	}
+	return out, nil
 }

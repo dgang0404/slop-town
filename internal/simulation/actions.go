@@ -169,7 +169,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		offer(ActionBugs, ActionArgs{}) // bugs.go
 	}
 	if (view.hasTarget(b.workplaceFixtureID(benchSlot))) && b.atPrepBench(actorID) {
-		offer(ActionKnead, ActionArgs{})
+		offer(ActionMake, ActionArgs{})
 	}
 	if b.Entities[actorID].HiddenBehind != "" {
 		offer(ActionEmerge, ActionArgs{})

@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-var kneadPhraseIDs = []string{"knead-dense", "knead-springy", "knead-unavailable", "knead-need-bench"}
+var makePhraseIDs = []string{"make-unavailable", "make-need-bench"}
 
 var questPhraseIDs = []string{
 	"task-open-errand", "task-open-keepsake", "task-done-errand", "task-done-keepsake",
@@ -144,7 +144,7 @@ var dialogueMemoryPhraseIDs = []string{
 
 var longActionPhraseIDs = []string{
 	"long-keep-resting", "long-finish-resting", "long-stop-resting",
-	"long-keep-kneading", "long-finish-kneading", "long-stop-kneading",
+	"long-keep-making", "long-finish-making", "long-stop-making",
 	"long-keep-watering", "long-finish-watering", "long-stop-watering",
 	"rest-turn", "rest-begin", "water-plant", "wake-up",
 }
@@ -153,7 +153,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if setup.Phrases == nil {
 		return nil
 	}
-	ids := append([]string{}, kneadPhraseIDs...)
+	ids := append([]string{}, makePhraseIDs...)
 
 	ids = append(ids, longActionPhraseIDs...)
 
@@ -499,22 +499,29 @@ func (b *Town) prepBenchName() string {
 	return "prep bench"
 }
 
-func (b *Town) kneadMessage(light bool) string {
-	if light {
-		return b.phrase("knead-springy", "You knead the dough until it feels light and springy.")
+// makingMessage is how a session at the bench turns out, in the task's own words.
+func (b *Town) makingMessage(good bool) string {
+	if good {
+		return b.Making.Good
 	}
-	return b.phrase("knead-dense", "You knead the dough into a dense loaf.")
+	return b.Making.Rough
 }
 
-func (b *Town) kneadNeedBench() string {
-	fallback := "You need to stand at the prep bench to knead dough."
-	text := b.phrase("knead-need-bench", fallback)
-	return strings.NewReplacer("{bench}", b.prepBenchName()).Replace(text)
+func (b *Town) makeNeedBench() string {
+	return b.fillPhrase("make-need-bench", "You need to stand at the {bench} to {verb} {thing}.", b.makingWords(nil))
 }
 
 func (b *Town) longKeepMessage(action ActionKind) string {
 	verb := longActionVerb[action]
-	return b.phrase("long-keep-"+verb, "You keep "+verb+".")
+	return b.fillPhrase("long-keep-"+verb, "You keep "+b.longDoing(action)+".", b.makingWords(nil))
+}
+
+// longDoing is how a long action is told: its verb, or the making task's own.
+func (b *Town) longDoing(action ActionKind) string {
+	if action == ActionMake {
+		return b.Making.Doing
+	}
+	return longActionVerb[action]
 }
 
 func (b *Town) longFinishMessage(action ActionKind) string {
@@ -522,12 +529,12 @@ func (b *Town) longFinishMessage(action ActionKind) string {
 		return b.phrase("wake-up", wakeMessage)
 	}
 	verb := longActionVerb[action]
-	return b.phrase("long-finish-"+verb, "You finish "+verb+".")
+	return b.fillPhrase("long-finish-"+verb, "You finish "+b.longDoing(action)+".", b.makingWords(nil))
 }
 
 func (b *Town) longStopMessage(action ActionKind) string {
 	verb := longActionVerb[action]
-	return "\n" + b.phrase("long-stop-"+verb, "You stop "+verb+".")
+	return "\n" + b.fillPhrase("long-stop-"+verb, "You stop "+b.longDoing(action)+".", b.makingWords(nil))
 }
 
 func (b *Town) restMessage() string {
@@ -543,7 +550,7 @@ func (b *Town) waterPlantMessage(name string) string {
 }
 
 func (b *Town) validatePhrases() error {
-	for _, id := range kneadPhraseIDs {
+	for _, id := range makePhraseIDs {
 		if b.Phrases[id] == "" {
 			return fmt.Errorf("missing phrase %q", id)
 		}

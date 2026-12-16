@@ -5,6 +5,8 @@ INSERT INTO choice VALUES
  ('shop-counter','noun','counter'),('shop-counter','noun','shelf'),('shop-counter','noun','table');
 INSERT INTO pattern VALUES
  ('bench-detail','floury boards, worn smooth where the dough is kneaded'),
+ ('bench-detail-sugar','a cool marble slab, sugar dusted into its corners'),
+ ('bench-detail-board','a scarred chopping board, scrubbed pale'),
  ('counter-detail','its top scuffed from daily use'),
  ('bench-name','prep {noun}'),
  ('fixture-name','{noun}');
@@ -41,7 +43,7 @@ INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_
  ('bakeshop', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
  ('bakeshop', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
  ('bakeshop', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
- ('confectionery', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
+ ('confectionery', 1, 'bench', 'bench', 'work-bench', 'bench-detail-sugar', 'bench-name', 'bench'),
  ('confectionery', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
  ('confectionery', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
  ('confectionery', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
@@ -49,7 +51,7 @@ INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_
  ('cookhouse', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
  ('cookhouse', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
  ('cookhouse', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
- ('restaurant', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
+ ('restaurant', 1, 'bench', 'bench', 'work-bench', 'bench-detail-board', 'bench-name', 'bench'),
  ('restaurant', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
  ('restaurant', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
  ('restaurant', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone');

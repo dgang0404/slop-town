@@ -12,6 +12,8 @@ The `street_business` table lists the places a sized town may put on its street.
 
 The `law_office` table lists a town's possible law, of which the seed picks one: the place its officers work from, what they're called, the number that rings there, and the station's hours, each place and job a WordNet noun. The base game has one row, the police station and its police constables on 999 (version 262). A pack can bring its own list instead, such as the hedge-magic pack's warden's lodge.
 
+The `making_task` table gives each staffed workplace kind its making task, the work at its bench: the verb and its forms (knead, kneading, kneaded), the thing worked (the dough), the two ways a session turns out, and two ranges in minutes, the seed picking within each for a town: how long a session takes, and how long before another one teaches anything (the dough rising, the icing setting). The `make` task in `work_task` is that work for the staff ([full-town clean-up](../../../docs/plans/full-town-cleanup.md), step 3, part 6).
+
 The `workplace_hand` table lists roles each workplace kind hires hands for in a big town besides its staff's own, such as an apprentice or a cashier, each a WordNet noun with how it's written and its station: `prep` by the bench or `front` by the door (version 258).
 
 To reproduce the database, download [Princeton’s WordNet 3.1 dictionary](https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz). Its SHA-256 is `3f7d8be8ef6ecc7167d39b10d66954ec734280b5bdcd57f7d9eafe429d11c22a`. From this directory run the following with a fresh output path.

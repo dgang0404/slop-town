@@ -45,7 +45,7 @@ func townDay(tick int64) int64 {
 
 // batchQuality is how a baker's bread turns out, from their stats.
 func batchQuality(e SpatialEntity) int {
-	score := e.Strength + e.Coordination + e.Intellect + 3*e.BakingBouts
+	score := e.Strength + e.Coordination + e.Intellect + 3*e.MakingBouts
 	switch {
 	case score >= 24:
 		return excellentBatch
@@ -67,7 +67,7 @@ func (b *Town) workOutcomes(tick int64) {
 	for _, post := range b.staffPosts() {
 		id := prefix + post.LocalID()
 		switch b.assignedDuty(id, post.Role, tick).Action {
-		case "bake":
+		case "make":
 			baker := id
 			if e := b.Entities[baker]; e.BakedDay != today {
 				e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(baker, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
@@ -123,7 +123,7 @@ func (b *Town) breadReply(baker string) string {
 
 func (b *Town) isBaker(id string) bool {
 	j := b.WorkJobs[b.role(id)]
-	return j.Prep.Action == "bake" || j.Front.Action == "bake"
+	return j.Prep.Action == "make" || j.Front.Action == "make"
 }
 
 func (b *Town) validWorkOutcomes(id string, e SpatialEntity) error {

@@ -31,7 +31,7 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 	b := c.town
 	id := b.firstWorker("cook")
 	other := b.firstWorker("steward")
-	if b.Entities[id].BakingBouts != 1 || b.Entities[other].BakingBouts != 0 || !b.isBaker(id) {
+	if b.Entities[id].MakingBouts != 1 || b.Entities[other].MakingBouts != 0 || !b.isBaker(id) {
 		t.Fatal("experience did not follow the job")
 	}
 	// Start a real turn before saving. Neither fixture job title exists.
@@ -73,7 +73,7 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 	if _, s := b.shiftStation(id, tick); s != "shopfront" {
 		t.Fatal("expected available entrance duty", s)
 	}
-	if b.atPrepBench(id) || b.assignedDuty(id, "cook", tick).Action == "bake" {
+	if b.atPrepBench(id) || b.assignedDuty(id, "cook", tick).Action == "make" {
 		t.Fatal("used missing bench")
 	}
 	moveTo(b, b.playerID(), Placement{Cell: goal})

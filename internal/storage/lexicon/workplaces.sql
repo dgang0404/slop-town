@@ -36,18 +36,18 @@ CREATE TABLE workplace_job (
  front_action TEXT NOT NULL REFERENCES work_task(action),
  PRIMARY KEY(workplace,role)
 ) WITHOUT ROWID;
-INSERT INTO work_task VALUES ('bake','bench'),('restock','supplies'),('serve','entrance'),('watch','entrance');
-INSERT INTO task_practice VALUES ('bake','strength'),('bake','coordination'),('restock','strength'),('serve','charm'),('watch','perception');
+INSERT INTO work_task VALUES ('make','bench'),('restock','supplies'),('serve','entrance'),('watch','entrance');
+INSERT INTO task_practice VALUES ('make','strength'),('make','coordination'),('restock','strength'),('serve','charm'),('watch','perception');
 INSERT INTO workplace_job VALUES
- ('bakery','baker',420,1080,'baking','bake','serve'),
+ ('bakery','baker',420,1080,'baking','make','serve'),
  ('bakery','porter',420,1080,'','restock','watch'),
- ('bakeshop','cook',420,1080,'baking','bake','serve'),
+ ('bakeshop','cook',420,1080,'baking','make','serve'),
  ('bakeshop','steward',420,1080,'','restock','watch'),
- ('confectionery','chef',420,1080,'baking','bake','serve'),
+ ('confectionery','chef',420,1080,'baking','make','serve'),
  ('confectionery','salesperson',420,1080,'','restock','watch'),
- ('cookhouse','cook',420,1080,'baking','bake','serve'),
+ ('cookhouse','cook',420,1080,'baking','make','serve'),
  ('cookhouse','steward',420,1080,'','restock','watch'),
- ('restaurant','chef',420,1080,'baking','bake','serve'),
+ ('restaurant','chef',420,1080,'baking','make','serve'),
  ('restaurant','server',420,1080,'','restock','watch');
 
 CREATE TABLE job_experience (
@@ -71,6 +71,27 @@ INSERT INTO job_experience VALUES
 CREATE TABLE workplace_goods (workplace TEXT PRIMARY KEY, goods TEXT NOT NULL) WITHOUT ROWID;
 INSERT INTO workplace_goods VALUES
  ('bakery','bread'),('bakeshop','bread'),('confectionery','cake'),('cookhouse','bread'),('restaurant','bread');
+
+-- Each workplace kind's making task (full-town-cleanup.md, step 3, part 6):
+-- what is worked at the bench and its words, how long a session takes, and
+-- how long before another session teaches the hands anything new (the dough
+-- rising, the icing setting). Times are ranges in minutes; the seed picks
+-- within them for each town. rough and good are the two ways it turns out.
+CREATE TABLE making_task (
+ workplace TEXT PRIMARY KEY REFERENCES workplace_goods(workplace),
+ verb TEXT NOT NULL, doing TEXT NOT NULL, done TEXT NOT NULL, thing TEXT NOT NULL,
+ rough TEXT NOT NULL, good TEXT NOT NULL,
+ minutes_least INTEGER NOT NULL CHECK (minutes_least > 0),
+ minutes_most INTEGER NOT NULL CHECK (minutes_most >= minutes_least),
+ rest_least INTEGER NOT NULL CHECK (rest_least > 0),
+ rest_most INTEGER NOT NULL CHECK (rest_most >= rest_least)
+) WITHOUT ROWID;
+INSERT INTO making_task VALUES
+ ('bakery','knead','kneading','kneaded','the dough','You knead the dough into a dense loaf.','You knead the dough until it feels light and springy.',4,6,50,70),
+ ('bakeshop','knead','kneading','kneaded','the dough','You knead the dough into a dense loaf.','You knead the dough until it feels light and springy.',4,6,50,70),
+ ('cookhouse','knead','kneading','kneaded','the dough','You knead the dough, but it stays heavy and tight.','You knead the dough until it''s smooth and springs back.',4,6,50,70),
+ ('confectionery','pipe','piping','piped','the icing','You pipe the icing, but it slumps in uneven blobs.','You pipe the icing in neat, even swirls.',4,8,40,60),
+ ('restaurant','whisk','whisking','whisked','the sauce','You whisk the sauce, but it splits and turns grainy.','You whisk the sauce until it''s glossy and smooth.',3,6,30,60);
 
 -- Street businesses provide a staffed entrance during their listed hours.
 CREATE TABLE business_task (station TEXT PRIMARY KEY, action TEXT NOT NULL REFERENCES work_task(action)) WITHOUT ROWID;

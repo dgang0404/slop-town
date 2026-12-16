@@ -43,7 +43,7 @@ func TestGoodTurnsAreSeenAndRetold(t *testing.T) {
 	}
 	gather()
 	before := c.town.Entities[porter]
-	if r := c.Submit(player, spatialProposal(c, "knead", ActionKnead, ActionArgs{})); !strings.Contains(r.Message, "real help") {
+	if r := c.Submit(player, spatialProposal(c, "knead", ActionMake, ActionArgs{})); !strings.Contains(r.Message, "real help") {
 		t.Fatal(r.Message)
 	}
 	b = c.town

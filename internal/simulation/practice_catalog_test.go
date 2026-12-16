@@ -57,7 +57,7 @@ func TestPracticeStaffWorksSavedShift(t *testing.T) {
 		t.Fatal(b.Staff, b.Home)
 	}
 	for _, id := range []string{"town/" + b.Staff[0].PersonID, "town/" + b.Staff[2].PersonID} { // Hired townsfolk (staff.go).
-		if b.Entities[id].BakingBouts != 1 {
+		if b.Entities[id].MakingBouts != 1 {
 			t.Fatal("missing starting skill", id)
 		}
 		if _, s := b.shiftStation(id, 59); s != "" {

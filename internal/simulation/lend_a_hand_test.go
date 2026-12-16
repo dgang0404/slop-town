@@ -43,7 +43,7 @@ func TestLendingAHandAtWork(t *testing.T) {
 	}
 	pleased, warmth := b.Entities[baker].Pleased, b.Entities[baker].Affection[player]
 	near()
-	r = c.Submit(player, spatialProposal(c, "knead", ActionKnead, ActionArgs{}))
+	r = c.Submit(player, spatialProposal(c, "knead", ActionMake, ActionArgs{}))
 	b = c.town
 	if r.Status != "accepted" || !strings.Contains(r.Message, "real help") {
 		t.Fatal("no thanks", r)

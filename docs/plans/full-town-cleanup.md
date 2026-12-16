@@ -704,6 +704,25 @@ The printouts change throughout, as expected until part 5. Each piece is checked
 - **Tests:** a helper (`besidePlanter`) stands the player beside the planter before watering or harvesting. `TestHarvestAtThePlanter` takes its in-sight and out-of-sight squares from the town: two open squares along from the planter, and inside a townsperson's home. They used to be the corner's own squares. The long-wait script walks to the planter first, and `TestKneadingTakesFiveMinutes` stands beside it to water. `reopen_test.go` held only a script whose test went with the corner in the first commit, so it went too.
 - **Results:** `go test -short` passes in every package, the simulation and `cmd/sloptown` included. This run also covers the second commit's close-details removal.
 
+### Step 3, part 6, the plan: kneading becomes a making task (16 December 2026)
+
+Kneading is the player's one bench task, and it is baking through and through: the action `knead`, the save's `BakingKneads`, `BakingBouts` and `KneadTick`, the hour "while the dough rises", the words ("You knead the dough into a dense loaf"), the townsfolk's `bake` task and the bench's "floury boards". A confectionery or a restaurant kneads dough too. Part 6 makes it the place kind's **making task**, the first of the six kinds of task in [how a shift plays](workplaces-and-economy.md#how-a-shift-plays-owner-15-december-2026).
+
+- **The catalog:** a `making_task` row per place kind: the verb and its forms (knead, kneading, kneaded), the thing worked (the dough), the two results (rough and good), how long a session takes and how long before another teaches anything (the dough rising), each as a seeded range, never a fixed number. The five food kinds get their own: dough for the bakery, the bakeshop and the cookhouse, icing for the confectionery, a sauce for the restaurant. The bench's close detail comes by kind as well.
+- **The action:** `knead` becomes `make`. The player types the place's own verb ("knead the dough", "pipe the icing"), or "make" or "work at the bench" anywhere; the action list offers the place's wording. Every line about it (doing it, keeping at it, finishing, stopping, helping someone, the journal, the failures) takes the verb and thing from the row.
+- **The practice:** the save's fields become `MakingSessions`, `MakingBouts` and `MakeTick`. The rest between sessions that teach something is picked from the row's range by the seed for each town. Older saves don't load, as for the rest of the clean-up.
+- **The townsfolk:** the `bake` task becomes `make`, with the same row's words when they're seen at it.
+- **Not in part 6:** doing a task by a few choices along the way, or a mini-game, is built for all six kinds together with jobs (roadmap step 6), not for making alone. Part 6 keeps the task done by roll, as kneading is now.
+- **After part 6:** piece 3 (the player's workplace a seeded pick) needs a making task, or another kind of task, for every place kind it can pick. That is the next piece's first job.
+
+### Step 3, part 6, done: kneading is the making task (16 December 2026)
+
+- **The catalog** (`workplaces.sql`): `making_task` gives the five food kinds their own task: dough kneaded at the bakery, the bakeshop and the cookhouse, icing piped at the confectionery, a sauce whisked at the restaurant, each with its two results and its ranges (a session of 3 to 8 minutes, a rest of 30 to 70 before another teaches anything). The `bake` task is `make`. The bench's close detail comes by kind (`room_contents.sql`).
+- **The town keeps its task** (`Town.Making`, `making.go`), so a save replays without the catalog; the session's length and the rest are seeded picks from the ranges (`makingMinutes`, `makingRest`). The old fixed five minutes and hour are gone.
+- **The action is `make`.** The terminal takes "make", "make at the bench", or any kind's own verb ("knead the dough", "pipe the icing"), and offers the place's own words (`scene.Making`, `sceneCommand`). Every line takes the task's words from slots: the failures, keeping at it and finishing, a worker's yes and no to help, the task list, the journal.
+- **The save's fields** are `MakingSessions`, `MakingBouts` and `MakeTick`; older saves don't load.
+- **Tests:** the timing tests read the town's own picks (`TestMakingTakesTheTasksMinutes`, `TestMakingCountsOncePerRest`), and `TestEachWorkplaceMakesItsOwnThing` checks seeds whose workplace isn't a bakery don't knead. The short tests pass in the simulation, `cmd/sloptown`, storage and content.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

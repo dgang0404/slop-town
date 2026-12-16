@@ -112,9 +112,9 @@ type SpatialEntity struct {
 	SeekingRestSpot      bool             `json:",omitempty"`
 	WalkedCells          uint32           `json:",omitempty"`
 	EnduranceBouts       int              `json:",omitempty"`
-	BakingBouts          int              `json:",omitempty"`
-	BakingKneads         int              `json:",omitempty"`
-	KneadTick            int64            `json:",omitempty"` // On town time, when the last knead that counted as practice began.
+	MakingBouts          int              `json:",omitempty"`
+	MakingSessions       int              `json:",omitempty"`
+	MakeTick             int64            `json:",omitempty"` // On town time, when the last session at the bench that counted as practice began.
 	ReliefTurns          int              `json:",omitempty"` // Turns of relief left, or minutes on town time.
 	Occupied             bool             `json:",omitempty"` // A heavy answer is still on this actor's mind.
 	WeightTurns          int              `json:",omitempty"` // Turns left before that heavy answer fades, or minutes on town time.
@@ -275,8 +275,9 @@ type Town struct {
 	FlavourPlaces        []string                       `json:",omitempty"` // The flavour's places, sure to be among the town's.
 	PlaceRoles           map[string][]catalog.PlaceRole `json:",omitempty"` // Who works at each kind of place besides its keeper (roles.go).
 	InteriorID           string
-	InteriorKind         string `json:",omitempty"`
-	WorkplaceGoods       string `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
+	InteriorKind         string             `json:",omitempty"`
+	WorkplaceGoods       string             `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
+	Making               catalog.MakingTask // The workplace's making task (making.go).
 	Seed                 int64
 	GeneratorVersion     int
 	ContentVersion       int
@@ -641,7 +642,7 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 		if b.startsWithBaking(post.Role) {
 			id := prefix + post.LocalID()
 			baker := b.Entities[id]
-			baker.BakingBouts = 1
+			baker.MakingBouts = 1
 			b.Entities[id] = baker
 		}
 	}
@@ -762,6 +763,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validContent(); err != nil {
+		return err
+	}
+	if err := validMaking(b.Making); err != nil { // making.go
 		return err
 	}
 	if err := b.validateStaff(); err != nil {
@@ -1088,7 +1092,7 @@ func (b *Town) Validate() error {
 		if err := b.validatePractice(id, e); err != nil {
 			return err
 		}
-		if err := b.validateBaking(id, e); err != nil {
+		if err := b.validateMaking(id, e); err != nil {
 			return err
 		}
 		hasProfile := b.staffRole(localID)

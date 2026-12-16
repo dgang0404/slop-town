@@ -106,7 +106,7 @@ func validateDuty(d catalog.Duty) error {
 	switch d.Action {
 	case "serve", "watch":
 		equipment = "entrance"
-	case "bake":
+	case "make":
 		equipment = "bench"
 	case "restock":
 		equipment = "supplies"

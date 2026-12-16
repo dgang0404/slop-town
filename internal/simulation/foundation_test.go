@@ -139,10 +139,10 @@ func TestThePrepBench(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.ContainsFunc(options, func(o ActionOption) bool { return o.Action == ActionKnead }) {
+	if !slices.ContainsFunc(options, func(o ActionOption) bool { return o.Action == ActionMake }) {
 		t.Fatal("kneading isn't offered beside the bench")
 	}
-	if r := c.Submit(player, spatialProposal(c, "knead", ActionKnead, ActionArgs{})); r.Status != "accepted" {
+	if r := c.Submit(player, spatialProposal(c, "knead", ActionMake, ActionArgs{})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	b.Entities["town/workplace-1/bench"] = func(e SpatialEntity) SpatialEntity { e.Placement.Cell = beside; return e }(bench)

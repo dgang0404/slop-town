@@ -59,7 +59,9 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 
 // On town time a knead counts as practice only once the dough from the last
 // counted knead has had an hour to rise.
-func TestKneadsCountOnceAnHour(t *testing.T) {
+// A session teaches nothing until the task's rest has passed since the last
+// one that did (the dough rising), and the town's rest comes from its range.
+func TestMakingCountsOncePerRest(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -71,17 +73,21 @@ func TestKneadsCountOnceAnHour(t *testing.T) {
 	c.town.Entities[player] = me
 	knead := func() string {
 		t.Helper()
-		results := runLong(t, c, player, ActionKnead, ActionArgs{})
+		results := runLong(t, c, player, ActionMake, ActionArgs{})
 		return results[0].Message
 	}
 	first := knead()
-	if me := c.town.Entities[player]; me.BakingKneads != 1 || me.KneadTick != 1 || first != "You knead the dough into a dense loaf." {
-		t.Fatal(me.BakingKneads, me.KneadTick, first)
+	m, rest := c.town.Making, c.town.makingRest()
+	if rest < m.RestLeast || rest > m.RestMost {
+		t.Fatal(rest, m)
+	}
+	if me := c.town.Entities[player]; me.MakingSessions != 1 || me.MakeTick != 1 || first != m.Rough {
+		t.Fatal(me.MakingSessions, me.MakeTick, first)
 	}
 	// A second knead straight away is still dense, and teaches nothing.
 	c.Submit(player, spatialProposal(c, "pause", ActionWait, ActionArgs{}))
-	if again := knead(); again != first || c.town.Entities[player].BakingKneads != 1 {
-		t.Fatal(again, c.town.Entities[player].BakingKneads)
+	if again := knead(); again != first || c.town.Entities[player].MakingSessions != 1 {
+		t.Fatal(again, c.town.Entities[player].MakingSessions)
 	}
 	data, err := c.town.Snapshot()
 	if err != nil {
@@ -90,20 +96,20 @@ func TestKneadsCountOnceAnHour(t *testing.T) {
 	if _, err := RestoreTown(data, "town", c.clock); err != nil {
 		t.Fatal(err)
 	}
-	// An hour after the first, the next knead counts and the dough comes out light.
-	waitUntilTick(t, c, 61)
+	// Once the rest has passed, the next session counts and it comes out well.
+	waitUntilTick(t, c, 1+rest)
 	c.Submit(player, spatialProposal(c, "pause-2", ActionWait, ActionArgs{}))
 	knead()
-	if me := c.town.Entities[player]; me.BakingKneads != trainedKneads || me.BakingBouts != 1 || me.KneadTick != 63 {
-		t.Fatal(me.BakingKneads, me.BakingBouts, me.KneadTick)
+	if me := c.town.Entities[player]; me.MakingSessions != trainedSessions || me.MakingBouts != 1 || me.MakeTick != 3+rest {
+		t.Fatal(me.MakingSessions, me.MakingBouts, me.MakeTick)
 	}
 	c.Submit(player, spatialProposal(c, "light", ActionWait, ActionArgs{}))
-	if light := knead(); light != "You knead the dough until it feels light and springy." {
+	if light := knead(); light != m.Good {
 		t.Fatal(light)
 	}
 	// A save that drops the knead time, or keeps one in an older town, is rejected.
 	for _, damage := range []func(*Town){
-		func(b *Town) { e := b.Entities[player]; e.KneadTick = 0; b.Entities[player] = e },
+		func(b *Town) { e := b.Entities[player]; e.MakeTick = 0; b.Entities[player] = e },
 		func(b *Town) { b.ClockRules = openingHours },
 	} {
 		dup := *c.town
@@ -131,10 +137,10 @@ func TestKneadsCountOnceAnHour(t *testing.T) {
 	me.Placement.Cell = older.town.PrepCell
 	older.town.Entities[player] = me
 	for i := range 2 {
-		runLong(t, older, player, ActionKnead, ActionArgs{})
+		runLong(t, older, player, ActionMake, ActionArgs{})
 		older.Submit(player, spatialProposal(older, fmt.Sprint("pause-", i), ActionWait, ActionArgs{}))
 	}
-	if me := older.town.Entities[player]; me.BakingBouts != 1 || me.KneadTick != 0 {
-		t.Fatal(me.BakingBouts, me.KneadTick)
+	if me := older.town.Entities[player]; me.MakingBouts != 1 || me.MakeTick != 0 {
+		t.Fatal(me.MakingBouts, me.MakeTick)
 	}
 }

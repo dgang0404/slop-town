@@ -36,6 +36,10 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	if work.Goods != "bread" {
 		b.WorkplaceGoods = work.Goods // Bread is saved as nothing, as before (workplace_goods.go).
 	}
+	if err := validMaking(work.Making); err != nil {
+		return nil, err
+	}
+	b.Making = work.Making // making.go
 	b.BusinessDuty = &work.BusinessEntrance
 	if err := validateShopDuty(b.BusinessDuty); err != nil {
 		return nil, err

@@ -47,7 +47,7 @@ func groupActions(options []simulation.ActionOption, scene simulation.Scene) ([]
 	targets := map[string]*listedTarget{}
 	var order []string
 	for _, option := range options {
-		command := workplaceCommand(actionCommand(option), scene.Workplace)
+		command := sceneCommand(option, scene)
 		full := noted(command, scene.Difficulty, scene.WorkBench)
 		every = append(every, full)
 		name := option.Args.Target
@@ -328,7 +328,7 @@ func actionTree(options []simulation.ActionOption, scene simulation.Scene) []men
 			option.Args.Container != "" && len(scene.MatchingTargets(option.Args.Container)) == 0 {
 			continue
 		}
-		command := workplaceCommand(actionCommand(option), scene.Workplace)
+		command := sceneCommand(option, scene)
 		choice := menuChoice{label: noted(command, scene.Difficulty, scene.WorkBench), value: command}
 		name := option.Args.Target
 		switch {

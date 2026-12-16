@@ -743,8 +743,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return string(option.Action)
 	case simulation.ActionBugs:
 		return "look for bugs"
-	case simulation.ActionKnead:
-		return "knead the dough"
+	case simulation.ActionMake:
+		return "make" // In the workplace's own words where the scene has them (sceneCommand).
 	case simulation.ActionMove:
 		return "go " + string(option.Args.Direction)
 	case simulation.ActionApproach:
@@ -858,6 +858,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	var args simulation.ActionArgs
 	if len(words) == 0 {
 		return "", args, errors.New("Enter a command or type help.")
+	}
+	if thing, ok := makingVerbs[words[0]]; ok { // A making task's own verb (making.go).
+		if rest := strings.Join(words[1:], " "); rest == "" || rest == thing || "the "+rest == thing {
+			return simulation.ActionMake, args, nil
+		}
 	}
 	verb, rest := words[0], words[1:]
 	if simulation.SportName(verb) {
@@ -973,10 +978,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Type nap, or nap and a number of hours, beside your bed at home.")
 		}
 		return "", args, errors.New("Type sleep beside your bed at home, or sleep and a number of hours.")
-	case "rest", "listen", "knead", "search":
-		if verb == "knead" && (noun(rest) == "dough" || noun(rest) == "the dough") {
-			rest = nil
+	case "make":
+		if r := strings.Join(rest, " "); r == "" || r == "at bench" || r == "at the bench" {
+			return simulation.ActionMake, args, nil
 		}
+		return "", args, errors.New("Type make at the workplace's bench, or the work's own word, such as knead the dough.")
+	case "rest", "listen", "search":
 		if len(rest) != 0 {
 			return "", args, fmt.Errorf("Type %s to spend one turn here.", verb)
 		}

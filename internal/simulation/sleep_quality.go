@@ -64,7 +64,7 @@ func (b *Town) sleepTally(id string, e SpatialEntity, tick int64) (better, worse
 		worse++
 	}
 	worse += b.guilt(id, e, since)
-	for _, t := range []int64{e.StrengthTick, e.IntellectTick, e.CoordinationTick, e.FightingTick, e.PerceptionTick, e.KneadTick} {
+	for _, t := range []int64{e.StrengthTick, e.IntellectTick, e.CoordinationTick, e.FightingTick, e.PerceptionTick, e.MakeTick} {
 		if t > since {
 			better++ // A day's work that counted.
 			break
