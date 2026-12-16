@@ -72,7 +72,7 @@ A pack adds rows to all of these: a new material, a new kind of thing, a new rec
 - **It takes the recipe's minutes,** as a long action that can be interrupted, like kneading.
 - **The outcome:** the hidden skill for that craft and the stats that fit (coordination for the hand, strength for the heavy, intellect for the plan) give rough, plain or fine. Fine work is worth more, has nicer words, and is noticed.
 - **Practice** grows the craft skill, as the hobbies' skills do.
-- **Inputs** come from shops and supply chains: timber from the builder's yard, wool from the haberdasher, clay from the pottery. Later they also come from farming.
+- **Inputs** come from shops and supply chains: timber from the builder's yard, wool from the haberdasher, clay from the pottery. Where they come from first (felling, quarrying, digging, mining) is [gathering](gathering.md). Later they also come from farming.
 - **Things made can be kept, given or sold.** A gift you made yourself warms more, by the receiver's nature.
 - **Townsfolk craft too:**
   - the trades make their wares this way, so the carpenter's shelf is stocked by the carpenter;

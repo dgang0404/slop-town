@@ -51,13 +51,13 @@ Every item in the streams below has exactly one place here (owner, 16 December 2
     **Done when:** the plan's steps 2 to 4 are marked built.
 11. **Hobbies, first part: no new places needed** (stream D): the sports from the other agent's branch (D1), bug collecting step 2 (D2) with the **bug collector's pack** and its species data (E1), pets and small gardens (D3) with wild animals in the base town (master design 30), and the pastimes that need no new place: bingo, draughts, dominoes (D4b).
     **Done when:** each is marked built in its plan.
-12. **New places** (A6, [workplaces](workplaces-and-economy.md) step 5, [council and care](council-and-care.md)), a few at a time: florist and apothecary first, then the fire station, the builder's yard, the hospital, the council (joinable), the job centre, the undertaker's, the goods yard, farms and the mill, the rest of the missing list, and a restaurant wherever the town allows.
+12. **New places** (A6, [workplaces](workplaces-and-economy.md) step 5, [council and care](council-and-care.md)), a few at a time, including the places raw materials come from (a wood, a quarry, a mine, a clay pit, by the seed; [gathering](gathering.md)): florist and apothecary first, then the fire station, the builder's yard, the hospital, the council (joinable), the job centre, the undertaker's, the goods yard, farms and the mill, the rest of the missing list, and a restaurant wherever the town allows.
     **Done when:** each place on the list does something in town (people can get, make, learn or feel something there) and is marked built.
 13. **Hobbies, second part: in the new places**: the casino (D4, [casino](casino.md)), films, plays and the gym (D5), the barber's and the library (D6, [town places](town-places.md)), and the rest of the pastimes in [pastimes](pastimes.md)'s order (D4b). The Card Room's research (E5) is done by now.
     **Done when:** each is marked built in its plan.
 14. **The calendar** (A7, [town calendar](town-calendar.md)): season length, weekdays and shop hours, market days, festivals, birthdays.
     **Done when:** the plan's steps are marked built.
-15. **Shared systems for mods** (A8, [mods](mods.md), [materials](materials.md)): damage and condition, crafting recipes as data, chains with several inputs, skills as data.
+15. **Shared systems for mods** (A8, [mods](mods.md), [materials](materials.md)): damage and condition, crafting recipes as data, chains with several inputs, skills as data, and **gathering raw materials** (wood, stone, clay, ore, coal and the rest, as a seventh kind of task that starts the supply chains; [gathering](gathering.md), owner 16 December 2026).
     **Done when:** each is a pack list that a test pack adds to, without code that knows the pack.
 16. **Clothes and furniture** (D7, [clothes and furniture](clothes-and-furniture.md)), with townsfolk rearranging their homes (master design 9.7), and money's step for paying for them (A16).
     **Done when:** the plan's steps are marked built.

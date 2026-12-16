@@ -1,0 +1,44 @@
+# Gathering raw materials
+
+Owner, 16 December 2026. Not built. The [materials](materials.md) plan says crafting's inputs come from shops and [supply chains](supply-chains.md) (timber from the builder's yard, clay from the pottery), but nothing said where they come from first. Gathering is that first link: felling a tree, quarrying stone, digging clay, mining ore.
+
+## The owner's answers (16 December 2026)
+
+- **Base game,** not a pack. Crafting is base game, and it needs inputs from somewhere.
+- **What can be gathered:** wood, stone, clay, ore and coal, and any other materials that fit (the list below). The seed picks what fits the town's land, climate and era.
+- **Who gathers:** workers and anyone. Woodcutters, quarrymen and miners are jobs; anyone, the player included, can also gather a little for their own making, where it's allowed.
+- **When:** with the shared systems for mods (roadmap step 15), alongside materials and crafting recipes as data. The places themselves (a wood, a quarry, a mine, a clay pit) are added with new places (step 12).
+
+## What a town can gather
+
+Each by the seed, only where the land, climate and era fit, and named for the setting (a colony's mine is an ore dig):
+
+| Material | Where | What it's for |
+| --- | --- | --- |
+| Wood | a wood or forest at the edge of town | timber for the carpenter and the builders, firewood, charcoal |
+| Stone | a quarry | building stone, slate for roofs, flint |
+| Sand and gravel | a pit or the shore | glass, mortar, paths |
+| Lime and chalk | a lime pit or chalk cliffs | mortar, whitewash |
+| Clay | a clay pit or the riverbank | the pottery, bricks and tiles |
+| Ore | a mine | iron, copper, tin and lead for the smithy; silver and gold rarely, for the jeweller |
+| Coal | a mine or a seam | fires, forges, a mill's engine in the right era |
+| Peat | a bog or moor | fuel |
+| Reeds and rushes | the riverbank or marsh | thatch, rush mats, baskets |
+| Willow | by the river | baskets and hurdles |
+| Salt | salt pans by the sea | salting, curing, the kitchen |
+| Beeswax and honey | hives (with the beekeeper) | the chandler's candles, the sweet shop |
+| Bark and resin | the wood | tanning, varnish, glue |
+| Ice | a frozen pond in winter, kept in an ice house | in eras before refrigerators |
+
+Leather and furs come from the hunting pack, and wool and flax from farms ([growing](growing.md)), not from gathering. The base game's meat stays the make-believe coop's eggs ([food](food-and-sleep.md)).
+
+## How it works
+
+- **A seventh kind of task, gathering,** on the same machine as the other six ([full-town clean-up](full-town-cleanup.md), step 3, part 4, piece 3): done at the place, with its own words ("You swing the axe; chips fly"), timings and stats (strength and endurance most; perception to find a good seam or a straight trunk). Done by roll, or by choices once jobs (step 6) builds them.
+- **What's gathered is a material** with real weight ([materials](materials.md)), so a log or a sack of ore is heavy, and strength and carrying apply. A cart or a barrow helps.
+- **It starts a supply chain:** woodcutter → timber yard → carpenter; quarry → builder's yard → the builders; mine → smithy. A broken link (a wet week, an injured miner) is felt down the chain.
+- **The land runs out slowly and comes back:** a wood thins if overcut and regrows over years, a seam runs thin. Seeded ranges, as with everything (the owner's rule: ranges, not fixed values).
+- **The law:** some land is the council's or someone's own, so gathering there needs leave, or it's theft by the same rules as anything else ([law and combat](law-and-combat.md)).
+- **Danger:** heavy work can hurt: a strained back, a crushed hand, a fall in the quarry. Injuries heal with care. No deaths in the base game; the harsh weather and house fire packs' rules for danger by difficulty can reach a mine too.
+- **Same rules for everyone:** townsfolk gather by their job, their nature and the seed, and talk about the oak that came down.
+- **With other packs:** the building pack builds with the timber and stone; hedge magic can have a charm for a straight trunk; harsh weather closes the mine in a flood.
