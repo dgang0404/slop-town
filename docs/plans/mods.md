@@ -37,6 +37,11 @@ A town where drugs are part of how it's built. It is not the base game's whimsic
     - **Townsfolk** have intimate lives of their own by the same rules, always off screen. Only scenes the player is in are shown.
     - **Hard limits, in every setting:** adult characters only, never a child or anyone the game marks as young; consent throughout, with a no always ending it; nothing non-consensual. The words come from the pack's own catalog, never the base game's.
   - **The base game has mild drink.** The base pub or inn serves drinks that loosen people up a little (a touch more outgoing, a merry line), never drunk and never addicted. This pack adds drunkenness, hangovers and addiction.
+- **Sub-packs of the grown-up pack** (owner, 15 December 2026). The adult content splits into smaller packs that sit on top of it, so a player ticks only what they want. Each needs the grown-up pack (packcheck refuses one without it), is marked adult, and comes in the same separate download behind the age warning.
+  - **Kink.** BDSM and other kinks as kinds of intimacy, played as the same scene of choices. Two characters agree beforehand what they're up for and what's off limits. In the scene they check in, a safeword stops it at once, and there's care afterwards. Whether a character is drawn to it, and to which kinds, is seeded and fits their nature, never assumed. Other sexual interests can come as sub-packs of their own in the same way.
+  - **Burlesque and cabaret.** Shows on a stage: performers with acts, an audience, regulars, nights that go well or badly. A townsperson can take it up as a job or a pastime, and so can the player. It follows the intimacy setting: suggestive with fade to black, explicit with XXX.
+  - **Clubs and inns.** Grown-up places to go, fitting the setting: a cabaret club, a members' club, an inn with rooms upstairs. They're places like any others, with keepers, staff, hours, regulars and a table, and townsfolk choose them for an evening by their nature and needs.
+  - **The original rules of consent hold in every sub-pack:** adult characters only, never a child or anyone the game marks as young; consent throughout, agreed beforehand where the activity calls for it; a no or a safeword always ends it; nothing non-consensual, ever. A performer isn't fair game because they're on stage, and a punter at a club isn't consenting to anything by being there. Townsfolk follow the same rules as the player, off screen.
 
 As the Phase 6 boundary already says for realistic death and intimacy, this content belongs only in an optional mod, never in the base game.
 
@@ -262,7 +267,7 @@ Procedural towns and their residents come first, before every mod (owner decisio
 
 1. ~~The content loader, which every mod needs.~~ Built 30 November 2026.
 2. The murder mystery mod. Planned in [its own plan](murder-mystery.md). Step 1, death for mod towns, is built. The victim is one of the town's residents, so it builds on [procedural towns](procedural-towns.md).
-3. The grown-up mod: sex and drugs.
+3. The grown-up mod: sex and drugs. Its sub-packs (kink, burlesque and cabaret, clubs and inns) come after it, since each needs it.
 4. Hedge magic, the second example, and a check that mods stack (owner request, 2 December 2026: “top priority”). *Built (see “Stacking” below).*
 
 **The order from here** (owner, 15 December 2026). Each pack comes once the base-game work it waits for is done:
