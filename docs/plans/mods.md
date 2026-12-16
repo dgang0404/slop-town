@@ -126,6 +126,7 @@ Owner request, 14 December 2026: illnesses, physical and mental, with treatment,
 - **People around them.** Friends and family notice, visit, worry and help; townsfolk talk about who's poorly. An illness changes what someone can do for a while: work, hobbies, sleep.
 - **Treated with care.** Written plainly and kindly, without making illness a joke or a puzzle to win. Serious illness and death only where the town allows death (the mystery pack's rule).
 - **Same rules for everyone.** The player can fall ill and get treatment as townsfolk do.
+- **Death in the health pack** (owner, 15 December 2026). The base game keeps death out. With this pack, people can die of illness or old age, mostly the old, and now and then someone young. The town grieves by the weighed rules in [relationships](relationships.md), and the funeral and calling on the bereaved follow as they do for the mystery's deaths.
 
 ### A schooling pack
 

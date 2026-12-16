@@ -39,6 +39,12 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 - **The same weighing for a death.** The owner's examples cover death as well: a child, a boss someone worked under for two years, a neighbour they barely knew. Grief for a death now comes in three sizes: someone at home with the dead, someone who liked them, everyone else (`death_hits.go`). It should be weighed the same way, by the tie's kind, its length, its closeness and the seed, so a death and a breakup share one rule.
 - **How it shows** keeps each person's seeded way of grieving (`grief.go`): raw, open, quiet or brisk. The weight decides how deep and how long; the way decides how it shows.
 
+## Children, growing older, death and orientation (owner, 15 December 2026)
+
+- **Children and ageing are base game.** A couple can have a baby or adopt, by choice, by nature and seeded rolls, and nothing explicit is shown. Children grow up and grown-ups grow older as seasons and years pass in play. A long game slowly changes the town's generations: the child the player met is grown one day, with a life of their own. Years pass only by playing them, never by a jump ([no time jumps](../../AGENTS.md)). Birthdays, school years and coming of age follow the [town calendar](town-calendar.md). Children are never part of attraction or dating, and only grown-ups can be drawn to anyone.
+- **Death stays out of the base game.** In the base game the very old grow frail and slow down, but they don't die. Death comes with packs: the mystery, and the [health pack](mods.md#a-health-pack), where people die of illness or old age, mostly the old and now and then someone young.
+- **Orientation is seeded.** Each grown-up has a seeded orientation (straight, gay, bisexual, asexual and others, in a seeded ratio), and it decides who they can be drawn to. The player's is part of their seeded identity, changeable when choosing everything yourself, as their gender is. An asexual person can still date and love, by their nature, and in the grown-up pack the choices follow it.
+
 ## Still to ask the owner
 
 - Nothing yet. The weights for each kind of tie (a child, a partner of decades, a workmate, a friend) are tuned when built, on seeded ranges.
