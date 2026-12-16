@@ -554,6 +554,12 @@ Part 3 in four pieces, each its own commit:
 - **The tests** look the staff's names up by role: `named` and `castID` in the simulation tests, and `castNames` and `withCastNames` in the terminal tests, which put the names into scripts and expected lines.
 - **A check that had matched nothing.** `TestALongWaitTellsWherePeopleEndedUp` counted lines about "the baker" in seed 7's village. Since seed 7 started at a restaurant, there had been no baker, and the count was always nought. It now counts each named person on their own and fails if nobody's whereabouts are told.
 
+### The full check after staff names and the first mood words (16 December 2026)
+
+- **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.
+- **`TestTimeRunsOutDuringAChoice` failed for real:** its script typed "talk to porter", and the porter has had a name since the staff-names commit. It runs only in the full check, so the short suite missed it. The script now takes the names from the town (`withCastNames`).
+- **The replays:** 18 printouts differ, as expected until part 5. The smoke run gave the same hash twice (`60261db1…`).
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

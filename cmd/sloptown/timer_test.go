@@ -90,9 +90,10 @@ func TestTimeRunsOutDuringAChoice(t *testing.T) {
 	// Generous enough that each typed line arrives in time, even under the race detector.
 	shortLimits(t, 400*time.Millisecond)
 	path := filepath.Join(t.TempDir(), "timed.sqlite")
+	names := castNames(t, "-seed", "42", "-difficulty", "super-hard")
 	in, typing := io.Pipe()
 	go func() {
-		io.WriteString(typing, "wait\nwait\nintroduce yourself to porter\ntalk to porter\n")
+		io.WriteString(typing, withCastNames("wait\nwait\nintroduce yourself to porter\ntalk to porter\n", names))
 		time.Sleep(1200 * time.Millisecond)
 		io.WriteString(typing, "1\nquit\n")
 		typing.Close()
