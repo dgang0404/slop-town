@@ -32,7 +32,13 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 - **Family bonds.** The seed gives each family tie its own warmth: a close sister, a father someone never got on with, a cousin they barely know. In play the same rules warm or cool them: time together, help, quarrels, making up. Family can fall out and stop speaking, and can be reconciled. The tie itself (sister, father) never changes. How close it feels does.
 - **The same for everyone.** Townsfolk make friends, fall out and make up with each other, with no plot pushing them, just as the player does.
 
+## Cheating, and how hard a loss hits (owner, 15 December 2026)
+
+- **Cheating is base game.** Someone in a couple can grow drawn to someone else, by the same rules as anyone, and walk out with them in secret: dates kept quiet, excuses, being seen somewhere they shouldn't be. Nothing explicit: the base game shows it as dates, secrets and talk, and intimacy stays in the 18+ pack. It can be found out the ways the town already finds things out: being seen, a rumour passed on, a lie that doesn't hold up, a confession. Or it never is. Whether someone strays, and whether they confess, comes from their nature, how happy the couple is and seeded rolls. The player can cheat, be cheated on, or find out about someone else's affair, as can anyone.
+- **A breakup is felt like grief, weighed by the bond.** How hard it hits isn't one fixed amount. It's a seeded roll, scaled by what the bond was, in a ratio: how close they were, how long it lasted, what kind of tie it was, and how it ended. Fifty-five years together ending in finding out about an affair is a blow like a death. Walking out with someone for a fortnight before it fizzled is a passing sadness. Who ended it matters too: the one left hurts differently from the one who left, who may feel relief or guilt.
+- **The same weighing for a death.** The owner's examples cover death as well: a child, a boss someone worked under for two years, a neighbour they barely knew. Grief for a death now comes in three sizes: someone at home with the dead, someone who liked them, everyone else (`death_hits.go`). It should be weighed the same way, by the tie's kind, its length, its closeness and the seed, so a death and a breakup share one rule.
+- **How it shows** keeps each person's seeded way of grieving (`grief.go`): raw, open, quiet or brisk. The weight decides how deep and how long; the way decides how it shows.
+
 ## Still to ask the owner
 
-- **Cheating** (seeing someone else while in a couple): base game or a pack?
-- Whether a breakup's feelings should use the grief rules in a lighter form, or rules of their own.
+- Nothing yet. The weights for each kind of tie (a child, a partner of decades, a workmate, a friend) are tuned when built, on seeded ranges.
