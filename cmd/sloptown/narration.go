@@ -115,8 +115,8 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			fmt.Fprintln(out, message)
 			continuing, n.lastTold = true, nil
 		}
-	} else if (cmd.Action == simulation.ActionSleep || cmd.Action == simulation.ActionNap || cmd.Action == simulation.ActionGoHome) && !turn.ContinueWalk && message != "" {
-		lines = append(lines, n.mark(message)) // Waking up ends a night's sleep, and going in ends a walk home.
+	} else if (cmd.Action == simulation.ActionSleep || cmd.Action == simulation.ActionNap || cmd.Action == simulation.ActionGoHome || cmd.Action == simulation.ActionTravel) && !turn.ContinueWalk && message != "" {
+		lines = append(lines, n.mark(message)) // Waking up ends a night's sleep, going in ends a walk home, and arriving ends a fast travel.
 	} else if cmd.Action == simulation.ActionSleep && strings.HasPrefix(message, "You lie down") || cmd.Action == simulation.ActionNap && message == n.town.NapBeginMessage() {
 		lines = append(lines, n.mark(message)) // Having walked to bed, lying down.
 	}
