@@ -62,6 +62,7 @@ type ObserverDetail struct {
 	Place, Condition, Feeling, Light PerceptionKind
 	Social                           PerceptionKind // Worn out by people, if so.
 	Mood                             PerceptionKind // In good spirits or low, if so.
+	MoodWords                        string         `json:",omitempty"` // How that mood reads today, from where it comes from (mood_words.go).
 	Need                             PerceptionKind // A strong need felt, if any (needs.go).
 	Cover                            string         // Reference to the cover the observer is using.
 	Sky                              string         `json:",omitempty"` // Out of doors, the light and weather (weather.go).
@@ -445,7 +446,11 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		self.Mood = FeelingLow
 	}
 	if self.Mood != "" {
-		lines = append(lines, b.perceptionDescription(self.Mood))
+		self.MoodWords = b.perceptionDescription(self.Mood)
+		if l, ok := b.moodWords(actorID, now); ok {
+			self.MoodWords = b.moodSentence(l)
+		}
+		lines = append(lines, self.MoodWords)
 	}
 	if self.Need = actor.NeedFelt; self.Need != "" {
 		lines = append(lines, b.perceptionDescription(self.Need))

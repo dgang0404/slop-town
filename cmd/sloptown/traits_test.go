@@ -67,6 +67,15 @@ func TestMoodIsTold(t *testing.T) {
 			t.Fatal(tc, got)
 		}
 	}
+	// A mood worded by where it comes from is told as worded, and told again
+	// when its words change while the mood stays.
+	low := simulation.ObserverDetail{Mood: simulation.FeelingLow, MoodWords: "You feel like a fool."}
+	if got := n.describeSelf(simulation.ObserverDetail{}, low); len(got) != 1 || got[0] != low.MoodWords {
+		t.Fatal(got)
+	}
+	if got := n.describeSelf(low, simulation.ObserverDetail{Mood: simulation.FeelingLow, MoodWords: "You feel flat."}); len(got) != 1 || got[0] != "You feel flat." {
+		t.Fatal(got)
+	}
 	if simulation.JournalRemembered(nil, "You feel low.") != "I felt low." || simulation.JournalRemembered(nil, "You're in good spirits.") != "I was in good spirits." {
 		t.Fatal("the journal didn't remember the mood")
 	}

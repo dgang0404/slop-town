@@ -13,6 +13,9 @@ func (b *Town) personalObservation(text string) JournalObservation {
 	if strings.HasPrefix(text, prefix) || strings.HasPrefix(text, crouchingBehind) {
 		return JournalObservation{Kind: Crouching, Text: text}
 	}
+	if _, kind, ok := b.moodLineFor(text); ok {
+		return JournalObservation{Kind: kind, Text: text} // mood_words.go
+	}
 	for kind := range receiptDescriptions {
 		if text == b.perceptionDescription(kind) || text == receiptDescriptions[kind] {
 			return JournalObservation{Kind: kind, Text: text}

@@ -922,7 +922,7 @@ Checks after merging main through `2256501` (faces seen where people meet)
 - The first three-week courtship run (seed 7) found no couple among the six hopefuls. Each plain wait made the player available for company. The test now uses counted waits to measure courtship among townsfolk over the same three weeks. Nora Lopez and Mei Cohen found each other on day 17. The success condition and courtship rules are unchanged.
 - Ran the packages serially with `go test -p 1 -timeout=90m`. The run stopped during the 300-seed check. Resumed the 128 simulation tests without a recorded pass, including the corrected courtship test, then ran the remaining packages. All 1,035 top-level simulation tests had a passing result across the two runs, checked against `go test -list`. All other packages passed or had no tests. `go vet -p 1 ./...` passed.
 
-### Feelings worded by where they come from (owner request, 15 December 2026; not built)
+### Feelings worded by where they come from (owner request, 15 December 2026; first piece built)
 
 The owner: "is sad or down mood always reading the same? … we should have all the emotional states. We don't have to change any game mechanic, just buckets to put words in. The mood depends on what emotion table it comes from."
 
@@ -945,6 +945,20 @@ The owner: "is sad or down mood always reading the same? … we should have all 
 - **Where the words appear:** the scene's feeling lines, the journal's "I felt …" lines, and the day's recap. The voice ([step 6](#6-voice-built-1-december-2026)) still colours the telling around them.
 
 **When:** narration-engine work comes before other features (owner, 14 December 2026), so this comes right after the current clean-up piece and its full check.
+
+**First piece, built (15 December 2026): the player's own mood** (`mood_words.go`).
+- **Thirteen states with 50 lines,** each line in the catalog in two forms: the scene's ("You feel like a fool.") and the journal's ("I felt like a fool."). The low states are grieving, ashamed, frustrated, weary, lonely, anxious, sad and flat. The good states are warm, at ease, cheerful, content and buoyant. The old two lines are still among them: "You feel low." is one of sad's, and "You're in good spirits." one of cheerful's.
+- **Where the state comes from,** checked in this order, all from what's already kept:
+  - low: mourning someone (grieving), embarrassed (ashamed), talked over (frustrated), worn out by people (weary), wanting company or family (lonely), focused nerves (anxious); otherwise sad or flat, a seeded lean by warmth;
+  - good: pleased (warm), relief (at ease), seated in company (cheerful); otherwise buoyant at +3 and content at +2.
+- **Which line:** at −3 or +3 the deeper lines, otherwise the milder ones. Prickly people (warmth 1 to 3) get no soft lines and warm people (8 to 10) no blunt ones. The pick is seeded for the person, the state and the day. Days alternate between a bucket's even and odd lines, so the same line never shows two days running.
+- **The terminal** tells the mood when its words change as well as when it starts or ends. So low after embarrassment that turns to plain sadness is told twice. The journal finds each line and puts it in the first person.
+- **Played live:** the hedge-magic printout's script on seed 42. Telling Yuki Thistlewood what you'd seen gives "You feel a small glow of pleasure. You're glad of the people around you.", then "You're in a chatty mood." as the glow fades among company. The journal reads "I was glad of the people around me."
+- **Not yet:**
+  - how others show their mood, using the same states;
+  - the day's recap;
+  - a "proud" state, which needs something kept that says a person did well, and nothing does yet;
+  - word slots inside the lines ([richer words](richer-words.md)).
 
 ## The owner's answers (14 December 2026)
 

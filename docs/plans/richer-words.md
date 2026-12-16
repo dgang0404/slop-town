@@ -103,7 +103,7 @@ The first batch is to be rewritten this way before it goes in.
 
 ### As many slots as the game can take (owner, 15 December 2026)
 
-The owner, after asking for feelings to be worded by where they come from ([narration engine](narration-engine.md#feelings-worded-by-where-they-come-from-owner-request-15-december-2026-not-built)): "All big sentence words should work like this: as many {} as we can get this game [to take] without crashing and being incoherent."
+The owner, after asking for feelings to be worded by where they come from ([narration engine](narration-engine.md#feelings-worded-by-where-they-come-from-owner-request-15-december-2026-first-piece-built)): "All big sentence words should work like this: as many {} as we can get this game [to take] without crashing and being incoherent."
 - **Every longer sentence becomes a template,** with as many slots as it can hold while reading well: descriptions, feelings, people's talk, the journal, the recap, the news. A short working line ("You take the crate.") stays plain.
 - **The two limits are the only limits:**
   - **Never crashing.** A slot with no fitting words falls back to the line's plain word. The catalog checks that every slot has a list, and a test fills every template in many seeded towns and fails on a gap, a leftover `{…}` or an empty pick.

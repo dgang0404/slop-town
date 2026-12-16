@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"strings"
+	"testing"
+)
+
+// A shown mood reads as the feeling that drove it, from what the person
+// already feels, and the same mood is worded differently day to day and
+// person to person (mood_words.go).
+func TestMoodsAreWordedByWhereTheyComeFrom(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	const player = "town/player"
+	set := func(change func(e *SpatialEntity)) string {
+		withTraits(b, player, func(e *SpatialEntity) {
+			e.Mood, e.MoodFade, e.Embarrassed, e.Irritated, e.Pleased, e.ReliefTurns, e.NeedFelt = 0, 0, 0, 0, 0, 0, ""
+			e.SocialWear, e.Nerves = 0, 5
+			change(e)
+		})
+		return b.moodState(player)
+	}
+	for _, tc := range []struct {
+		want   string
+		change func(e *SpatialEntity)
+	}{
+		{"", func(e *SpatialEntity) { e.Mood = -1 }},
+		{"ashamed", func(e *SpatialEntity) { e.Mood, e.Embarrassed = -2, 1 }},
+		{"frustrated", func(e *SpatialEntity) { e.Mood, e.Irritated = -2, 1 }},
+		{"weary", func(e *SpatialEntity) { e.Mood, e.SocialWear = -2, e.EmotionalEndurance }},
+		{"lonely", func(e *SpatialEntity) { e.Mood, e.NeedFelt = -2, WantCompany }},
+		{"anxious", func(e *SpatialEntity) { e.Mood, e.Nerves = -2, moodAnxiousAt }},
+		{"warm", func(e *SpatialEntity) { e.Mood, e.Pleased = 2, 1 }},
+		{"at-ease", func(e *SpatialEntity) { e.Mood, e.ReliefTurns = 2, 1 }},
+		{"buoyant", func(e *SpatialEntity) { e.Mood = 3 }},
+	} {
+		if got := set(tc.change); got != tc.want && !(tc.want == "buoyant" && got == "cheerful") {
+			t.Errorf("want %q, got %q", tc.want, got)
+		}
+	}
+	if got := set(func(e *SpatialEntity) { e.Mood = -2 }); got != "sad" && got != "flat" {
+		t.Errorf("a low with no cause read %q", got)
+	}
+
+	// Day to day, the line never repeats, and over a month more than one shows.
+	set(func(e *SpatialEntity) { e.Mood, e.Embarrassed = -2, 1 })
+	seen := map[string]bool{}
+	last := ""
+	for day := int64(0); day < 30; day++ {
+		l, ok := b.moodWords(player, day*minutesPerDay)
+		if !ok || l.id == last || !strings.HasPrefix(l.id, "mood-ashamed-") || l.deep {
+			t.Fatalf("day %d: %+v after %q", day, l, last)
+		}
+		last, seen[l.id] = l.id, true
+	}
+	if len(seen) < 2 {
+		t.Fatal("the same words every day", seen)
+	}
+
+	// Nature leans the lines: no soft words for the prickly, no blunt for the warm.
+	for _, warm := range []int{1, 9} {
+		for state, lines := range moodLines {
+			for _, deep := range []bool{false, true} {
+				for _, l := range b.moodFits(lines, deep, warm) {
+					if (warm == 1 && l.tone == "soft" && hasTone(lines, deep, "")) || (warm == 9 && l.tone == "blunt" && hasTone(lines, deep, "")) {
+						t.Errorf("%s at warmth %d got %s", state, warm, l.id)
+					}
+				}
+			}
+		}
+	}
+
+	// The scene shows the words, and the journal puts them in the first person.
+	set(func(e *SpatialEntity) { e.Mood, e.Embarrassed = -3, 1 })
+	scene, err := c.Scene(player)
+	if err != nil || scene.Self.Mood != FeelingLow || !strings.Contains(scene.Text, scene.Self.MoodWords) {
+		t.Fatal(scene.Self, err)
+	}
+	l, kind, ok := b.moodLineFor(scene.Self.MoodWords)
+	if !ok || kind != FeelingLow || !l.deep {
+		t.Fatal("the scene's mood words aren't a deep line", scene.Self.MoodWords)
+	}
+	if o := b.personalObservation(scene.Self.MoodWords); o.Kind != FeelingLow {
+		t.Fatal(o)
+	}
+	if got := JournalObservationPhrase(b, FeelingLow, scene.Self.MoodWords); got != b.Phrases["journal-"+l.id] || !strings.Contains(got, "I") {
+		t.Fatal(got)
+	}
+}
+
+// Every line in every bucket is in the catalog, in both forms.
+func TestEveryMoodLineIsInTheCatalog(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	for _, id := range moodPhraseIDs() {
+		if b.Phrases[id] == "" {
+			t.Error("missing", id)
+		}
+	}
+	for state, lines := range moodLines {
+		for _, l := range lines {
+			if b.Phrases[l.id] != l.you || b.Phrases["journal-"+l.id] != l.me {
+				t.Errorf("%s: the catalog's %s differs from its fallback", state, l.id)
+			}
+		}
+	}
+}
+
+func hasTone(lines []moodLine, deep bool, tone string) bool {
+	for _, l := range lines {
+		if l.deep == deep && l.tone == tone {
+			return true
+		}
+	}
+	return false
+}

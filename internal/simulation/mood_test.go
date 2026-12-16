@@ -41,7 +41,8 @@ func TestFeelingsMoveTheMood(t *testing.T) {
 		t.Fatal(b.Entities[player].Mood)
 	}
 	scene, _ := c.Scene(player)
-	if scene.Self.Mood != GoodSpirits || !strings.Contains(scene.Text, "You're in good spirits.") {
+	// Pleased, the good spirits read warm (mood_words.go).
+	if l, _, ok := b.moodLineFor(scene.Self.MoodWords); scene.Self.Mood != GoodSpirits || !ok || !strings.HasPrefix(l.id, "mood-warm-") || !strings.Contains(scene.Text, scene.Self.MoodWords) {
 		t.Fatal(scene.Text)
 	}
 	for range b.Entities[player].MoodFade - 1 {
