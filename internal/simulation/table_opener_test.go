@@ -33,7 +33,7 @@ func TestOutgoingDecidesWhoOpensTheTable(t *testing.T) {
 			continue
 		}
 		want := guest
-		if !opensTable(c.town.Seed, e.Tick, g, k) {
+		if !opensTable(c.town.Seed, uint64(e.Tick), g, k) {
 			want = clerk
 		}
 		if e.ActorID != want || (e.Payload.Target != guest && e.Payload.Target != clerk) || e.Payload.Target == e.ActorID {
@@ -72,10 +72,10 @@ func TestOpeningTheTableFollowsOutgoing(t *testing.T) {
 	t.Parallel()
 	outgoing, introvert := 0, 0
 	for tick := int64(1); tick <= 2000; tick++ {
-		if opensTable(42, tick, 9, 1) {
+		if opensTable(42, uint64(tick), 9, 1) {
 			outgoing++
 		}
-		if opensTable(42, tick, 1, 9) {
+		if opensTable(42, uint64(tick), 1, 9) {
 			introvert++
 		}
 	}

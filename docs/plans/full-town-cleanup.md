@@ -509,6 +509,17 @@ Run on 21c0fa1 in a fresh copy. The smoke command matched itself, and the printo
 - **A game at the table never ended.** In seed 11's and 252's mystery towns a townsperson sat down and dealt the clerk in to poker. The street cast's turns never played cards, so when it was the clerk's bet the game waited, and went on waiting after he went home for the afternoon. The townsperson sat at the table all night, and the crime, meant for her own home, kept being put off past the test's three days. **Fixed:** the cast play their hands in poker and euchre like townsfolk (`advanceTownsfolk`). They still never start a game themselves. `TestTheCastPlayTheirHands` fails without the fix. Both seeds now pass.
 - **`TestTurnBackTimeSaved`** attacked Lina Rossi at a minute when she used to walk past on her way to the bakery. She now sits at the table one square off, out of reach. The script waits 21 minutes, not 23, and walks over to her first.
 
+### Step 3, part 2c, fourth piece: tables in the café, the tea room and the pub (15 December 2026)
+
+- **A café's, a tea room's or a pub's table is the room** (`tables`, `table_seats.go`). Anyone sitting down in one is at its table, shows as "sitting at the table", and two of them talk there during the same turn as the street's table. The street's table is still its one seat. Which kinds have a table is a list in the code for now (`tableKinds`). Part 5 moves it into each place kind's data with the other fixtures.
+- **Everything that worked on the one table now works on the table the person is at,** or standing beside: who opens the talk, talking over, the strain of a crowded table, whom a rumour can't name, and "talk to the table" (`circleOf`). Each café's and pub's table has its own draw for the turn. The street's keeps the old one, so its talk goes as before.
+- **Townsfolk sit down** when they arrive at a café, a tea room or a pub on their outing. Choosing where to go, such a place meets company like any shop. Someone who values their leisure also counts the sitting down, and anyone counts it more with someone they're fond of already sitting there (`tableMeets`). Without that, nobody chose the tea room in a large town's morning: it was one shop among nineteen.
+- **In seed 1's large town** the tea room fills from 10:56 on the first morning, and two of the people sitting there talk at 11:17.
+- **Not yet:** card games still gather only at the street's table.
+- **Checked:** `TestTeaRoomHasATable` (seed 8's village; quick) and `TestTownsfolkTalkAtTheTeaRoomTable` (seed 1's large town; skipped with `-short`). The short suite passes, apart from the two tests below.
+- **Lending a hand is as common.** `TestTownsfolkLendAHand` found nobody to help in seed 42's large town after this piece. Over six large towns' six days (seeds 42 and 1 to 5), 8 people offered and 8 fetched before it, and 8 offered and 7 fetched after: the help went to different towns. The test moves to seed 4, where a helper fetches a box of baking tins on day 1, both before and after.
+- **The three-week courtship test fails without this piece too,** on the commit before it. See the next section.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

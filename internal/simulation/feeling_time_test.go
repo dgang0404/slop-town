@@ -148,7 +148,7 @@ func TestFeelingsMoveReadinessAtTheTable(t *testing.T) {
 	// The table's opener is weighed by readiness: an occupied guest opens less often.
 	opens := func() (n int) {
 		for tick := int64(1); tick <= 400; tick++ {
-			if opensTable(b.Seed, tick, b.readiness(guest), b.readiness(clerk)) {
+			if opensTable(b.Seed, uint64(tick), b.readiness(guest), b.readiness(clerk)) {
 				n++
 			}
 		}

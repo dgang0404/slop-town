@@ -58,13 +58,14 @@ func (b *Town) validSecondTable(prefix string) bool {
 // the two who keep the table, or anyone else who sat down (step 3, part 2).
 // A seeded roll for the turn, weighted by how outgoing each is, decides who
 // opens.
-func (b *Town) tableTalk(primary Event) spatialEffect {
-	first, second, ok := b.tablePair(primary)
+func (b *Town) tableTalk(primary Event, t table) spatialEffect {
+	first, second, ok := b.tablePair(primary, t)
 	if !ok {
 		return spatialEffect{}
 	}
 	speaker, listener := first, second
-	if !opensTable(b.Seed, primary.Tick, b.readinessIn(first, b.tableCircle()), b.readinessIn(second, b.tableCircle())) {
+	circle := b.circleAt(t)
+	if !opensTable(b.Seed, b.tableKey(t, primary.Tick), b.readinessIn(first, circle), b.readinessIn(second, circle)) {
 		speaker, listener = second, first
 	}
 	x := Exchange{Words: b.tableTalkQuestion(), Statement: SpeechLine{Topic: tableTopic, Intent: "aside"}}
@@ -108,10 +109,10 @@ func (b *Town) tableTalk(primary Event) spatialEffect {
 // tablePair is the two at the table who talk this turn: of those sitting
 // there, not the player and not part of this turn's action, the two who
 // keep the table first, then the rest in a seeded order for the turn.
-func (b *Town) tablePair(primary Event) (string, string, bool) {
+func (b *Town) tablePair(primary Event, t table) (string, string, bool) {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	var keepers, others []string
-	for _, id := range b.tableCircle() {
+	for _, id := range b.circleAt(t) {
 		if id == b.playerID() || id == primary.ActorID || id == primary.Payload.Target {
 			continue
 		}
@@ -125,7 +126,7 @@ func (b *Town) tablePair(primary Event) (string, string, bool) {
 		return slices.Index(tableRoles, strings.TrimPrefix(x, prefix)) - slices.Index(tableRoles, strings.TrimPrefix(y, prefix))
 	})
 	if len(others) > 1 {
-		i := int(seededSample(b.Seed, "table-pair", uint64(primary.Tick)) % uint64(len(others)))
+		i := int(seededSample(b.Seed, "table-pair", b.tableKey(t, primary.Tick)) % uint64(len(others)))
 		others = append(others[i:], others[:i]...)
 	}
 	talkers := append(keepers, others...)
@@ -135,15 +136,24 @@ func (b *Town) tablePair(primary Event) (string, string, bool) {
 	return talkers[0], talkers[1], true
 }
 
+// tableKey is the turn's draw for one table: the street's keeps the tick, so
+// its talk goes as before; each café's and pub's has its own.
+func (b *Town) tableKey(t table, tick int64) uint64 {
+	if t.street {
+		return uint64(tick)
+	}
+	return uint64(tick) ^ seededSample(b.Seed, "table/"+t.floor, 0)
+}
+
 // opensTable reports whether the first person (outgoing first) speaks before
 // the second (outgoing second) on this tick. A person twice as outgoing is
 // twice as likely to open.
-func opensTable(seed int64, tick int64, first, second int) bool {
+func opensTable(seed int64, key uint64, first, second int) bool {
 	total := first + second
 	if first <= 0 || second <= 0 {
 		return first >= second
 	}
-	return int(seededSample(seed, "table-opener", uint64(tick))%uint64(total)) < first
+	return int(seededSample(seed, "table-opener", key)%uint64(total)) < first
 }
 
 // Someone who sat at the table retells their own exchange in the first person.

@@ -107,7 +107,7 @@ func (b *Town) residentRumor(speaker, listener string, tick int64) string {
 	if seededSample(b.Seed, "rumor/"+speaker, uint64(tick))%rumorChance >= odds {
 		return ""
 	}
-	circle := b.tableCircle()
+	circle := b.circleOf(speaker)
 	var names []string
 	for id, e := range b.Entities {
 		if e.Kind == Actor && id != speaker && id != listener && !slices.Contains(circle, id) {

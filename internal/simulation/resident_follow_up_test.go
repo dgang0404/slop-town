@@ -70,7 +70,7 @@ func TestTheTableFollowsTheThread(t *testing.T) {
 	tick := c.clock.Tick() + 1
 	for round := range 40 {
 		at := tick + int64(round)*2*b.routineLeg()
-		effect := b.tableTalk(Event{Tick: at, Scope: c.scope, ActorID: player})
+		effect := b.tableTalk(Event{Tick: at, Scope: c.scope, ActorID: player}, b.tables()[0])
 		if effect.kind != "actors_conversed" {
 			continue
 		}

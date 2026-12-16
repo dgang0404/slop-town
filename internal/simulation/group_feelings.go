@@ -108,7 +108,7 @@ func (b *Town) advanceGroupFeelings(events []Event) {
 		}
 		b.talkedOver(e)
 		if by := e.Payload.Dialogue.TalkedOverBy; by != "" && e.Kind == "actors_conversed" {
-			events[i].Payload.Felt = b.feelTalkedOver(e.ActorID, by, append(b.tableCircle(), e.ActorID), e.Sequence)
+			events[i].Payload.Felt = b.feelTalkedOver(e.ActorID, by, append(b.circleOf(e.ActorID), e.ActorID), e.Sequence)
 			continue
 		}
 		for _, r := range reactions {

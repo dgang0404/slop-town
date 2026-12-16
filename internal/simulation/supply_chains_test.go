@@ -329,10 +329,13 @@ func TestSupplyChainsStreamline(t *testing.T) {
 // TestTownsfolkLendAHand runs a large town for days, the player idle at
 // home: townsfolk who hear a keeper's delivery is held up offer, by how warm
 // they are, fetch it from the supplier and hand it over, and are thanked
-// as the player would be (chain_helpers.go). The save restores.
+// as the player would be (chain_helpers.go). The save restores. Who's in a
+// shop when its delivery is held up is luck: over six large towns as many
+// offered before tables in cafés as after, in different towns, so this
+// follows seed 4 (docs/plans/full-town-cleanup.md, step 3, part 2c).
 func TestTownsfolkLendAHand(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	c := townWith(t, 4, TownLarge, 0, -1, nil)
 	const player = "town/player"
 	offered, done := map[string]bool{}, 0
 	fate := map[string]string{}

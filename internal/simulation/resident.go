@@ -85,9 +85,13 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string)
 				return nil, nil, err
 			}
 			events = append(events, action)
-			// The other table carries on during the same turn.
-			if talk := b.tableTalk(primary); talk.kind != "" {
-				action := primary.child(primary.Sequence+2, talk.entityID, "spatial", talk.kind, talk.payload)
+			// The town's tables carry on during the same turn (table_seats.go).
+			for _, t := range b.tables() {
+				talk := b.tableTalk(primary, t)
+				if talk.kind == "" {
+					continue
+				}
+				action := primary.child(primary.Sequence+uint64(len(events))+1, talk.entityID, "spatial", talk.kind, talk.payload)
 				if err := b.applySpatial(&action, talk, clock); err != nil {
 					return nil, nil, err
 				}

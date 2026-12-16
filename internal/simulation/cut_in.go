@@ -96,7 +96,7 @@ func (b *Town) talksOverAtTable(interrupter, speaker string, tick int64) bool {
 	if seededSample(b.Seed, "table-talk-over-start", uint64(tick))%talkOverStart != 0 {
 		return false
 	}
-	circle := b.tableCircle()
+	circle := b.circleOf(speaker)
 	theirs, mine := b.readinessIn(interrupter, circle)+1, b.readinessIn(speaker, circle)
 	return int(seededSample(b.Seed, "table-talk-over", uint64(tick))%uint64(mine+theirs)) < theirs
 }
@@ -145,7 +145,7 @@ func (b *Town) talkedOver(e Event) {
 	if speaker.Kind != Actor {
 		return
 	}
-	b.feelTalkedOver(x.CutIn, e.ActorID, append(b.tableCircle(), e.ActorID), e.Sequence)
+	b.feelTalkedOver(x.CutIn, e.ActorID, append(b.circleOf(e.ActorID), e.ActorID), e.Sequence)
 }
 
 // feelTalkedOver gives someone who was talked over their feeling about it

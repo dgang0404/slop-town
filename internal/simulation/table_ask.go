@@ -51,17 +51,14 @@ func (b *Town) TableChoices(scope Scope, actor string) ([]DialogueChoice, error)
 	return b.tableWays(view.ObserverID, members), nil
 }
 
-// Everyone else sitting together at the second table, the most recent speaker
-// first. The asker must be within reach of the table and see each of them.
+// Everyone else sitting together at a table, the guest first. The asker
+// must be at the table or within reach of it, and see each of them: the
+// street's, or a café's or a pub's they're in (table_seats.go).
 func (b *Town) tableMembers(view Observation) []string {
 	guest := url.PathEscape(b.WorldID) + "/guest"
-	table, ok := b.tableSpot()
-	if !ok || !inReach(b.Entities[view.ObserverID].Placement.Cell, table.Cell) {
-		return nil
-	}
 	var members []string
-	for id, e := range b.Entities {
-		if e.Kind == Actor && id != view.ObserverID && e.Placement == table && e.Seated && view.hasTarget(id) {
+	for _, id := range b.circleOf(view.ObserverID) {
+		if id != view.ObserverID && view.hasTarget(id) {
 			members = append(members, id)
 		}
 	}

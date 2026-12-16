@@ -140,7 +140,6 @@ func (b *Town) advanceEmotionalEndurance(scope Scope, events []Event) {
 		}
 		b.Entities[id] = e
 	}
-	circle := b.tableCircle()
 	for _, ev := range events {
 		x := ev.Payload.Dialogue
 		switch ev.Kind {
@@ -160,6 +159,7 @@ func (b *Town) advanceEmotionalEndurance(scope Scope, events []Event) {
 			if x.TalkedOverBy != "" {
 				b.conflict(ev.ActorID)
 			}
+			circle := b.circleOf(ev.ActorID) // The table where it was said.
 			if len(circle) >= crowdSize && (contains(circle, ev.ActorID) || contains(circle, listener)) {
 				for _, seated := range circle {
 					if seated != ev.ActorID && seated != listener {

@@ -381,8 +381,8 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		e.VisitedDay, e.VisitUntil = day, tick+b.visitLength(id, day)
 		b.Entities[id] = e
 		return spatialEffect{}
-	case there && place == outingTable && tick < e.VisitUntil && !e.Seated:
-		return act(Proposal{Action: ActionRest}) // At the table: they sit down with whoever's there.
+	case there && (place == outingTable || b.hasTable(place)) && tick < e.VisitUntil && !e.Seated:
+		return act(Proposal{Action: ActionRest}) // At the table, or in a café or a pub: they sit down with whoever's there (table_seats.go).
 	case there && tick < e.VisitUntil && b.outingOpen(place, tick):
 		if effect, ok := b.bugLookTurn(id, e, tick, act); ok {
 			return effect // On the field, a curious one looks for bugs now and then (bugs.go).
@@ -435,7 +435,7 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		if k := b.kindOf(bz); start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) && !b.townKept(bz) {
-			options = append(options, option{bz.FloorID, []string{needCompany}})
+			options = append(options, option{bz.FloorID, b.tableMeets(id, bz.FloorID)})
 		}
 	}
 	if p := b.Entities[id].Partner; p != "" && b.homeOf(p) != nil && b.homeOf(p) != b.homeOf(id) {
@@ -467,6 +467,24 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		}
 	}
 	return best
+}
+
+// tableMeets is what a shop meets for someone: company. A café's or a pub's
+// table (table_seats.go) is somewhere to sit down too, which someone who
+// values their leisure enjoys; and anyone enjoys it more with someone there
+// they're fond of.
+func (b *Town) tableMeets(id, floor string) []string {
+	meets := []string{needCompany}
+	if !b.hasTable(floor) {
+		return meets
+	}
+	if b.holds(id, "leisure") {
+		meets = append(meets, needEasy)
+	}
+	if slices.ContainsFunc(b.circleAt(table{floor: floor}), func(other string) bool { return other != id && b.Entities[id].Affection[other] > 0 }) {
+		meets = append(meets, needCompany)
+	}
+	return meets
 }
 
 // outingOpen reports whether a chosen place can be visited now.

@@ -93,11 +93,11 @@ func TestAnyoneAtTheTableTalks(t *testing.T) {
 	n := b.Entities[neighbour]
 	n.Placement, n.Seated = spot, true
 	b.Entities[neighbour] = n
-	first, second, ok := b.tablePair(Event{ActorID: b.playerID(), Tick: 5})
+	first, second, ok := b.tablePair(Event{ActorID: b.playerID(), Tick: 5}, b.tables()[0])
 	if !ok || first != prefix+"clerk" || second != neighbour || !b.atTheTable(b.Entities[neighbour]) || b.atTheTable(b.Entities[prefix+"guest"]) {
 		t.Fatal(first, second, ok)
 	}
-	talk := b.tableTalk(Event{Scope: Scope{"town", "main"}, ActorID: b.playerID(), Tick: 5})
+	talk := b.tableTalk(Event{Scope: Scope{"town", "main"}, ActorID: b.playerID(), Tick: 5}, b.tables()[0])
 	if talk.kind != "actors_conversed" || (talk.entityID != first && talk.entityID != second) {
 		t.Fatal(talk.kind, talk.entityID)
 	}
@@ -188,5 +188,78 @@ func TestTheCastPlayTheirHands(t *testing.T) {
 	ama := b.TownsfolkID(1)
 	if !dealt || b.Poker != nil || b.homeAt(b.Entities[ama].Placement.Cell) != b.homeOf(ama) {
 		t.Fatal("dealt", dealt, "game", b.Poker != nil, b.Entities[ama].Placement)
+	}
+}
+
+// A café's, a tea room's or a pub's table is the room: anyone sitting down
+// in it is at the table, and two of them talk there as at the street's
+// (step 3, part 2c).
+func TestTeaRoomHasATable(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 8)
+	b := c.town
+	var room *Business
+	for i := range b.Businesses {
+		if b.Businesses[i].Kind == "tea-room" {
+			room = &b.Businesses[i]
+		}
+	}
+	if room == nil || !b.hasTable(room.FloorID) || len(b.tables()) != 2 {
+		t.Fatal("seed 8's village has no tea room table")
+	}
+	street := b.tableCircle()
+	first, second := b.TownsfolkID(1), b.TownsfolkID(2)
+	for _, id := range []string{first, second} {
+		e := b.Entities[id]
+		e.Placement, e.Seated = Placement{Cell: room.Entry}, true
+		b.Entities[id] = e
+	}
+	if !b.atTheTable(b.Entities[first]) || len(b.circleOf(first)) != 2 || !slices.Equal(b.tableCircle(), street) {
+		t.Fatal(b.circleOf(first), b.tableCircle())
+	}
+	if label, _, _ := b.catalogEntityAppearance(b.Entities[first], true); label != b.Entities[first].Name+" sitting at the table" {
+		t.Fatal(label)
+	}
+	tea := b.tables()[1]
+	if a, z, ok := b.tablePair(Event{ActorID: b.playerID(), Tick: 5}, tea); !ok || !slices.Equal(slices.Sorted(slices.Values([]string{a, z})), []string{first, second}) {
+		t.Fatal(a, z, ok)
+	}
+	talk := b.tableTalk(Event{Scope: Scope{"town", "main"}, ActorID: b.playerID(), Tick: 5}, tea)
+	if talk.entityID != first && talk.entityID != second {
+		t.Fatal(talk.kind, talk.entityID)
+	}
+}
+
+// Townsfolk choose a tea room for its table and talk there: in seed 1's
+// large town, by noon on the first day.
+func TestTownsfolkTalkAtTheTeaRoomTable(t *testing.T) {
+	if testing.Short() {
+		t.Skip("a large town's morning")
+	}
+	t.Parallel()
+	c, err := fullTown(TownSetup{Town: TownLarge}).NewCoordinator(Scope{"town", "main"}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sat, talked := 0, 0
+	for c.clock.Tick() < 6*60 && talked == 0 { // Until one in the afternoon.
+		before := len(c.events)
+		waitUntilTick(t, c, c.clock.Tick()+1)
+		b := c.town
+		for _, ev := range c.events[before:] {
+			e := b.Entities[ev.ActorID]
+			if t, ok := b.tableOf(e); !ok || t.street {
+				continue
+			}
+			switch ev.Kind {
+			case "actor_rested":
+				sat++
+			case "actors_conversed":
+				talked++
+			}
+		}
+	}
+	if sat == 0 || talked == 0 {
+		t.Fatal("sat", sat, "talked", talked)
 	}
 }

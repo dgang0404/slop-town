@@ -60,7 +60,7 @@ func TestATableConsoles(t *testing.T) {
 	withTraits(b, clerk, func(e *SpatialEntity) { e.Warm, e.Irritated = 8, 0 })
 	withTraits(b, guest, func(e *SpatialEntity) { e.Warm, e.Embarrassed, e.EmbarrassedFade, e.Irritated = 5, 2, 30, 0 })
 	moveTo(b, clerk, Placement{Cell: b.Entities[guest].Placement.Cell})
-	effect := b.tableTalk(Event{ActorID: player, Tick: 100})
+	effect := b.tableTalk(Event{ActorID: player, Tick: 100}, b.tables()[0])
 	if effect.entityID != clerk || effect.payload.Target != guest || !effect.payload.Dialogue.Consoled || effect.payload.Dialogue.Words != b.consoleWords() {
 		t.Fatal(named(b, "the warm clerk didn't console the guest"), effect)
 	}
