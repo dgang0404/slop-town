@@ -632,6 +632,14 @@ The printouts change throughout, as expected until part 5. The tests already fin
 - **Tests:** the short suite passes with no test changed.
 - **Still open:** nobody bakes on the baker's day off, because baking belongs to the baker's post. Another worker covering it is the next part of A3 (rules written for one role become data on the role).
 
+### Step 3, part 3, fourth piece, third commit, the plan: the workplace is a business (16 December 2026)
+
+The separate staff list (`Town.Staff`, `staffPosts`, `isStaffMember`, about 110 places) folds into the business code by making the workplace an entry in `Town.Businesses`, as the police station and the graveyard already are:
+- **The entry:** its kind is the workplace's kind (bakery, confectionery and so on), its floor is the workplace's interior, its door and outside square are the workplace's own, `Worker` is the first post's holder, and `Helpers` and `Roles` hold the other posts, in order. Each role's station comes from the workplace's catalog entry, as now.
+- **The helpers:** `isStaffMember(id)` becomes "works at the workplace" (`workplaceOf(id)` is that entry), and `staffPosts()` is read from the entry. `Town.Staff` goes from the save; the content version goes up and older saves don't load, as for the rest of this step.
+- **The 43 loops over businesses** are each checked. Those that mean "a shop to visit, stock or list" pass over the workplace with `isWorkplace(bz)`, as they pass over the graveyard, until step 3 of [workplaces](workplaces-and-economy.md) makes it one place among the rest. Those that mean "a place people work" take it in.
+- **In play nothing should change.** The printouts are compared before and after: any difference is a loop that took the workplace in by mistake.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.
