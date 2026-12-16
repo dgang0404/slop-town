@@ -64,6 +64,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | B5 | Greetings and the depth answers: no second introductions, handshakes, waits that show what happens, grief both ways, noticing who was there | [depth](depth.md), [narration engine](narration-engine.md) | after B2 |
 | B6 | Group talk's last parts: interrupting, waiting for a gap, listening closely to a nearby circle, a quiet word to someone you know | [group talk and feelings](group-talk-feelings.md), §5 | after B5 |
 | B7 | Humour: a seeded sense of humour per person, jokes that land or flop, funny moments, trying not to laugh, in-jokes, old jokes by era | [humour](humour.md) | with B6 and richer words (owner, 15 December 2026) |
+| B8 | Relationships, the same way for love, friendship and family: flirting, dates, proposals and weddings, moving in, quarrels, making up and breaking up; asking by nature and charm, liking needed unless attraction is strong, crushes cooling at a seeded pace | [relationships](relationships.md) | with B7, as flirting uses humour (owner, 15 December 2026) |
 
 ## Stream C: terminal
 

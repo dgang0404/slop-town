@@ -378,6 +378,8 @@ Finding someone to love still meant having a partner, and a partner was only eve
 
 Trust, fading and friendly-talk warmth are left alone. Regulars, seeking, and small talk each get one call into this rule. Daily cooling and townsfolk asking live in the outings loop, not in those files.
 
+**Owner's answers, 15 December 2026:** a yes needs liking too, unless the attraction is strong enough alone; when someone asks depends on outgoing, charm and nature; a crush cools at a seeded pace. Flirting, dates, weddings, moving in and breaking up are planned in [relationships](relationships.md).
+
 ### Checks
 
 A careful person grows close more slowly than an easygoing one, and neither grows nothing. The feeling is one-way. Asking someone who is not drawn is a no, not a pairing. Two people who say yes start walking out, live apart, and that save restores. Someone close enough sees them; the couple do not note themselves. The line has no numbers. A couple who started walking out in play, and have stopped meeting, can drift. A couple the seed made does not.

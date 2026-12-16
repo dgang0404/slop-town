@@ -1,0 +1,38 @@
+# Relationships
+
+Love, friendship and family. Owner's answers, 15 December 2026. Builds on the couples already forming in play ([inner life](inner-life.md#story-pull-couples-forming-13-december-2026)). Not built. Base game, the same rules for the player and the townsfolk. Intimacy stays in the 18+ download ([mods](mods.md)).
+
+## Where things stand
+
+Two single grown-ups who keep meeting can grow drawn to each other: a hidden, one-way feeling. Once both are drawn enough, either can ask to walk out (`walk out with NAME`), and either can say no. A couple who got together in play can drift apart if they stop meeting. The seed makes couples and marriages before the story starts, and people tell their wedding as a memory. Nothing in play leads to flirting, dates, weddings, moving in or breaking up.
+
+## Owner decisions (15 December 2026)
+
+- **A yes needs liking as well as attraction, unless the attraction is strong enough by itself.** How strong is enough is seeded per person: someone easily swept off their feet says yes on attraction alone sooner than someone careful.
+- **When someone asks depends on who they are,** not on one fixed level. Outgoing and charming people ask sooner. Introverted people wait longer, and their ask, when it comes, is more often a yes, because they waited until they were sure. Mood, confidence in the moment and how the last ask went count too. Both ends of every trait get a strength.
+- **How quickly a crush cools is seeded per person,** on a range, with nature shading it (a careful person already holds on longer). The owner left the numbers to the seed. There is no one fixed speed.
+- **The four steps below are all base game.**
+
+## Steps
+
+1. **Flirting.** A talk choice for someone you're drawn to or curious about: a compliment, teasing, a look held a moment too long. It's shaped by nature, mood and the seeded sense of humour ([humour](humour.md)). It can be taken well, missed, or taken badly. A flirt taken well can make the other person a little more drawn; a bad one can embarrass either of you. The player's choices follow their character, as the expletives pack does with swearing: a shy, gentle character is offered fewer bold lines, a bold one fewer timid ones.
+2. **Dates.** A couple go somewhere together: the café, the pub, a walk, the cinema or theatre ([gym and entertainment](gym-and-entertainment.md)), a game at the card room. These are shared outings, set by the townsfolk's routines and asked for by the player. A date can go well or badly, and both remember it.
+3. **Getting serious.** Asking to marry, by nature and by how long the couple has walked out. Either can say no. A wedding is an event the town hears about and some people go to. A couple can move in together, and one home is given up.
+4. **Changing and ending.** Quarrels and making up; breaking up on purpose, not only drifting; a couple the seed made can split too. Separation and divorce for married couples. Jealousy shows when someone you're with spends warm time with someone else. All of it is felt and shown through feelings and talk, never a meter.
+
+## Friendship and family bonds work the same way (owner, 15 December 2026)
+
+Every bond follows the same pattern as love: it grows, it can be offered and refused, it can be tested, and it can drift, break or mend. Each step above has a friendship and a family version, built with it.
+
+- **Where things stand.** Liking (`affection.go`) and trust are hidden and one-way, and grow from what people do. Liking never fades. Family ties are set when the town is made (`family.go`) and never change in play. Nobody becomes friends: they only like each other more.
+- **Becoming friends.** Liking grows from meetings, as attraction does. When both like each other enough, either can make it a friendship. That isn't always a question: an invitation home, a confidence shared, or "you're a good friend" can do it. When it happens depends on outgoing, charm and nature, as asking someone out does. A friendship can also be turned down or not returned.
+- **Time together.** Friends go places together, like a date's shared outing: a walk, the pub, a game of cards, a hobby trip. They seek each other out, and they turn up when one is grieving or in trouble.
+- **Getting closer.** A close friend or a best friend, by time and by what they've been through together: secrets kept, help given, a bad day sat through.
+- **Changing and ending.** Friends quarrel and make up, drift if they stop meeting, and fall out over a lie, a betrayed secret or being let down. Liking can fade when it isn't fed, at a seeded pace like a crush cooling, instead of never fading.
+- **Family bonds.** The seed gives each family tie its own warmth: a close sister, a father someone never got on with, a cousin they barely know. In play the same rules warm or cool them: time together, help, quarrels, making up. Family can fall out and stop speaking, and can be reconciled. The tie itself (sister, father) never changes. How close it feels does.
+- **The same for everyone.** Townsfolk make friends, fall out and make up with each other, with no plot pushing them, just as the player does.
+
+## Still to ask the owner
+
+- **Cheating** (seeing someone else while in a couple): base game or a pack?
+- Whether a breakup's feelings should use the grief rules in a lighter form, or rules of their own.
