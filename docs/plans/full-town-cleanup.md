@@ -520,6 +520,16 @@ Run on 21c0fa1 in a fresh copy. The smoke command matched itself, and the printo
 - **Lending a hand is as common.** `TestTownsfolkLendAHand` found nobody to help in seed 42's large town after this piece. Over six large towns' six days (seeds 42 and 1 to 5), 8 people offered and 8 fetched before it, and 8 offered and 7 fetched after: the help went to different towns. The test moves to seed 4, where a helper fetches a box of baking tins on day 1, both before and after.
 - **The three-week courtship test fails without this piece too,** on the commit before it. See the next section.
 
+### Step 3, part 2c: couples forming, measured and the owner's rules built (15 December 2026)
+
+- **What failed.** After the poker fix, seed 8's town no longer formed a couple, and the courtship test failed on main. Over 24 towns (seeds 1 to 24, `TownTown`, three weeks), no couple formed at all, before the café tables and after. Earlier measurements had about one in eight.
+- **The owner's rules, built** (owner, 15 December 2026, [relationships](relationships.md)):
+  - **How drawn someone must be before they'll ask, or say yes, is their own** (`askLevel`, `courtship.go`). The seed picks 2 to 4 for each person. Being outgoing, charming (7 or more) or easygoing each takes one off, and the opposites add one, within 2 to 5. It was a fixed 3.
+  - **A crush cools at each person's own seeded pace** (`coolWait`): easygoing 7 to 10 days apart, most people 9 to 13, careful 12 to 16. It was a fixed 5, 8 or 12.
+- **Measured over the same 24 towns:** with the asking level, one couple formed (seed 2). With seeded cooling as well, the same one. Only three pairs in the 24 towns were ever drawn enough to each other, and one of those became the couple.
+- **Why it's rare.** A town of this size has 8 to 15 grown-ups, and only 4 to 7 of them are single. Feelings grow: seed 8's singles are drawn to someone at levels 4 to 6 by the third week. But each one's crush is on someone who isn't drawn back. With so few singles, a returned crush in three weeks is unusual. Larger towns, with more singles, should see more couples. That's a measurement for a later step.
+- **The test moves to seed 2,** where Anouk Farah and Tariq Yilmaz start walking out on day 21, the last day it waits. It's a fragile seed, and the next routine change may move it again.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

@@ -15,7 +15,14 @@ import (
 const (
 	ActionWalkOut ActionKind = "walk_out"
 
-	drawnAsk      = 3 // Drawn to someone this much before either will ask. Placeholder.
+	// How drawn someone must be before they'll act on it is their own: a
+	// seeded level in this range, moved by their nature (askLevel).
+	drawnAskLeast = 2
+	drawnAskMost  = 4
+	drawnAskFloor = 2 // Never after a single meeting...
+	drawnAskCeil  = 5 // ...and never out of reach for the shy.
+	charmBold     = 7 // At or above this, someone's way with people makes them bolder.
+	charmTimid    = 3 // At or below this, less so.
 	maxDrawn      = 10
 	walkOutIntent = "walk_out"
 )
@@ -77,8 +84,25 @@ func (b *Town) growClose(id, other string, day int64) {
 	b.Entities[id] = e
 }
 
-// fadeDrawn lets a feeling that has not been met cool, one step after a few
-// days. Careful people hold on longer. This is its own rule, not liking's fade.
+// How many days apart before a crush starts to cool: a seeded pace for
+// each person, in a range by their nature (owner, 15 December 2026).
+var coolAfter = map[string][2]int{"easygoing": {7, 10}, "": {9, 13}, "careful": {12, 16}}
+
+// coolWait is how many days apart this person's crush lasts before it cools.
+func (b *Town) coolWait(id string) int {
+	nature := ""
+	if b.careful(id) {
+		nature = "careful"
+	} else if b.easygoing(id) {
+		nature = "easygoing"
+	}
+	r := coolAfter[nature]
+	return r[0] + int(seededSample(b.Seed, "close/cool/"+id, 0)%uint64(r[1]-r[0]+1))
+}
+
+// fadeDrawn lets a feeling that has not been met cool, one step after
+// someone's own while apart. Careful people hold on longer. This is its own
+// rule, not liking's fade.
 func (b *Town) fadeDrawn(tick int64) {
 	day := townDay(tick)
 	if day < 2 {
@@ -86,11 +110,9 @@ func (b *Town) fadeDrawn(tick int64) {
 	}
 	for _, id := range b.sortedActors() {
 		e := b.Entities[id]
-		wait := 8
-		if b.careful(id) {
-			wait = 12
-		} else if b.easygoing(id) {
-			wait = 5
+		wait := 0
+		if len(e.DrawnTo) > 0 {
+			wait = b.coolWait(id)
 		}
 		if len(e.DrawnTo) > 0 {
 			next := maps.Clone(e.DrawnTo)
@@ -146,7 +168,36 @@ func (b *Town) maybeDrift(id string, day int64) {
 
 func (b *Town) readyToWalkOut(id, other string) bool {
 	return b.courtshipFree(id) && b.courtshipFree(other) && !b.isFamily(id, other) &&
-		b.Entities[id].DrawnTo[other] >= drawnAsk
+		b.Entities[id].DrawnTo[other] >= b.askLevel(id)
+}
+
+// askLevel is how drawn this person must be before they'll ask someone to
+// walk out, or say yes (owner, 15 December 2026: by how outgoing, charming
+// and careful they are, never one fixed level). The seed picks a start for
+// each person; outgoing, charm and an easygoing nature bring it down, and
+// the opposites put it up.
+func (b *Town) askLevel(id string) int {
+	e := b.Entities[id]
+	level := drawnAskLeast + int(seededSample(b.Seed, "close/ask-level/"+id, 0)%(drawnAskMost-drawnAskLeast+1))
+	switch {
+	case e.Outgoing >= outgoingLevel:
+		level--
+	case e.Outgoing > 0 && e.Outgoing <= introvertedLevel:
+		level++
+	}
+	switch {
+	case e.Charm >= charmBold:
+		level--
+	case e.Charm > 0 && e.Charm <= charmTimid:
+		level++
+	}
+	switch {
+	case b.easygoing(id):
+		level--
+	case b.careful(id):
+		level++
+	}
+	return max(drawnAskFloor, min(drawnAskCeil, level))
 }
 
 func (b *Town) acceptsWalkOut(id, other string, day int64) bool {

@@ -91,7 +91,7 @@ func TestPlayerChatOpportunity(t *testing.T) {
 	id := b.TownsfolkID(1)
 	e := b.Entities[id]
 	e.Placement = p.Placement
-	e.DrawnTo = map[string]int{player: drawnAsk}
+	e.DrawnTo = map[string]int{player: b.askLevel(id)}
 	e.KnownBefore = []string{player}
 	b.Entities[id] = e
 	b.Notebooks = make(map[string][]NotebookEntry)
