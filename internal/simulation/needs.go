@@ -49,6 +49,7 @@ const (
 	strongNeed   = 5           // A weight from here counts as strong.
 	outingHome   = "stay-home" // The outing that isn't one.
 	outingWalk   = "walk"      // A walk to the far end of the street.
+	outingTable  = "table"     // A sit at the street's table, for company.
 )
 
 // needOrder lists the needs.

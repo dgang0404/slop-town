@@ -102,3 +102,24 @@ func TestAnyoneAtTheTableTalks(t *testing.T) {
 	}
 	t.Log(talk.entityID, "spoke to", talk.payload.Target, ":", talk.message)
 }
+
+// Townsfolk go to sit at the table for company, the outgoing for the street
+// air too: on seed 42's village, someone sits down with the pair in the first
+// three days (step 3, part 2).
+func TestTownsfolkSitAtTheTable(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	sat := map[string]bool{}
+	for tick := int64(1); tick < 3*minutesPerDay && len(sat) == 0; tick++ {
+		waitUntilTick(t, c, tick)
+		for _, id := range c.town.tableCircle() {
+			if c.town.isTownsfolk(id) {
+				sat[c.town.Entities[id].Name] = true
+			}
+		}
+	}
+	if len(sat) == 0 {
+		t.Fatal("nobody sat at the table in three days")
+	}
+	t.Log("sat at the table by tick", c.clock.Tick(), sat)
+}

@@ -376,6 +376,8 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		e.VisitedDay, e.VisitUntil = day, tick+b.visitLength(id, day)
 		b.Entities[id] = e
 		return spatialEffect{}
+	case there && place == outingTable && tick < e.VisitUntil && !e.Seated:
+		return act(Proposal{Action: ActionRest}) // At the table: they sit down with whoever's there.
 	case there && tick < e.VisitUntil && b.outingOpen(place, tick):
 		if effect, ok := b.bugLookTurn(id, e, tick, act); ok {
 			return effect // On the field, a curious one looks for bugs now and then (bugs.go).
@@ -409,6 +411,19 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		meets []string
 	}
 	options := []option{{outingWalk, []string{needAir}}}
+	if _, ok := b.tableSpot(); ok {
+		// Company at the table (table_seats.go). Someone outgoing enjoys
+		// sitting out in the street air too; anyone enjoys it more with
+		// someone there they're fond of.
+		meets := []string{needCompany}
+		if b.Entities[id].Outgoing >= outgoingLevel {
+			meets = append(meets, needAir)
+		}
+		if slices.ContainsFunc(b.tableCircle(), func(other string) bool { return other != id && b.Entities[id].Affection[other] > 0 }) {
+			meets = append(meets, needCompany)
+		}
+		options = append(options, option{outingTable, meets})
+	}
 	if b.workplaceOpen(tick) {
 		options = append(options, option{b.InteriorID, []string{needCompany}})
 	}
@@ -454,7 +469,7 @@ func (b *Town) outingOpen(place string, tick int64) bool {
 	if strings.HasPrefix(place, seekPrefix) {
 		return true
 	}
-	if place == outingWalk || place == outingHome || b.homeOn(place) != nil {
+	if place == outingWalk || place == outingTable || place == outingHome || b.homeOn(place) != nil {
 		return true
 	}
 	return b.placeOpen(place, tick)
@@ -477,6 +492,9 @@ func (b *Town) outingThere(place string, at CellPosition) bool {
 		return false
 	case place == outingWalk:
 		return at == b.streetEnd()
+	case place == outingTable:
+		spot, ok := b.tableSpot()
+		return ok && at == spot.Cell
 	case place == b.InteriorID:
 		return b.inPlace(at, place)
 	}
@@ -487,12 +505,14 @@ func (b *Town) outingThere(place string, at CellPosition) bool {
 func (b *Town) outingStep(id string, e SpatialEntity, place string, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	at := e.Placement.Cell
 	goal := b.streetEnd()
-	if h := b.homeOn(place); h != nil {
+	if spot, ok := b.tableSpot(); ok && place == outingTable {
+		goal = spot.Cell
+	} else if h := b.homeOn(place); h != nil {
 		if at == h.Outside {
 			return act(Proposal{Action: ActionKnock, Args: ActionArgs{Target: h.Door}}), true // Visiting (visit.go).
 		}
 		goal = h.Outside
-	} else if place != outingWalk {
+	} else if place != outingWalk && place != outingTable {
 		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: place}}), true
 	}
 	next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == goal })

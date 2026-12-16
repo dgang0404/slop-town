@@ -45,7 +45,7 @@ func TestTownsfolkAreWrittenByName(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	out := stdout.String()
-	if !strings.Contains(out, "You notice Lina Rossi to the south.") || !strings.Contains(out, "Lina Rossi is inside the bakery.") ||
+	if !strings.Contains(out, "You notice Lina Rossi to the south.") || !strings.Contains(out, "Lina Rossi sits down.") ||
 		strings.Contains(out, "the Lina") || strings.Contains(out, "The Lina") {
 		t.Fatal(out)
 	}
@@ -106,7 +106,7 @@ func TestTheNarrator(t *testing.T) {
 	}
 	chronicle := stdout.String()
 	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n") || strings.Contains(chronicle, "“The fool doth think") || !strings.Contains(chronicle, "7:01  Caspian Osei sets off from 4 Honeysuckle Row. [event ") ||
-		!strings.Contains(chronicle, "Lina Rossi goes into the bakery.") {
+		!strings.Contains(chronicle, "Lina Rossi sets off from 6 Honeysuckle Row.") {
 		t.Fatal(chronicle)
 	}
 	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "wait\njournal\n", "-seed", "42"); strings.Contains(plain, "— As You Like It") || strings.Contains(plain, "Act ") {

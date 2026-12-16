@@ -219,9 +219,12 @@ func TestNewCouplesCanDrift(t *testing.T) {
 	}
 }
 
+// Seed 8: over three weeks one couple forms in eight towns, whichever towns
+// the routines favour. It was seed 7 until townsfolk could sit at the table
+// (docs/plans/full-town-cleanup.md, step 3, part 2c).
 func TestCourtshipOverThreeWeeks(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 7, TownTown, 0, -1, nil)
+	c := townWith(t, 8, TownTown, 0, -1, nil)
 	b := c.town
 	type start struct {
 		id, name, partner string
@@ -243,7 +246,7 @@ func TestCourtshipOverThreeWeeks(t *testing.T) {
 		}
 	}
 	if hopefuls == 0 {
-		t.Fatal("seed 7 has no one hoping to find love")
+		t.Fatal("seed 8 has no one hoping to find love")
 	}
 	// Measure courtship among townsfolk. A plain wait each minute now
 	// offers the player as company, so pass the time with long waits.

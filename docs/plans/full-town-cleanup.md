@@ -488,6 +488,13 @@ In parts, each one commit, smallest first:
 - **Checked:** a new test, `TestAnyoneAtTheTableTalks`, sends the guest home, sits a neighbour at the table, and the neighbour and the clerk talk. Build, vet and the short tests pass.
 - **Next in 2c:** townsfolk choose the table as an outing for company and sit down; the pair go out after their table time, as townsfolk do; and tables in the café and the pub work the same way.
 
+### Step 3, part 2c, second piece: townsfolk sit at the table (15 December 2026)
+
+- **The table is an outing** (`outingTable`, `outings.go`). Townsfolk choosing their day's outing can go and sit at the street's table for company, walk up to it and sit down with whoever is there. Someone outgoing enjoys the street air there too. Anyone enjoys it more if someone they're fond of is already sitting there.
+- **Tuned by three tries.** Counting company and fresh air for everyone drew introverts who only wanted air, and took company-seekers out of the shops (four tests failed). Counting company alone meant nobody went in three days on three villages: the shops and the bakery won every tie. The version kept counts the air only for the outgoing. In three days, two townsfolk sat down in seed 42's village, one in seed 7's and none in seed 11's.
+- **Checked:** `TestTownsfolkSitAtTheTable` (Lina Rossi sits down at 8:25 on seed 42's first morning, for about twenty minutes). The four tests that failed on the first try pass. Two terminal tests that followed Lina into the bakery now follow her to the table.
+- **Couples still form as often.** Over three weeks in eight towns (seeds 1 to 8), one couple formed before this piece (seed 7) and one after (seed 8). The routines moved which town gets lucky, so the three-week courtship test moves from seed 7 to seed 8, where Soraya Wong and Amara Castillo start walking out on day 18.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.
