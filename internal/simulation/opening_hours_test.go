@@ -6,8 +6,9 @@ import (
 	"testing"
 )
 
-// The bakery closes at 18:00 on town time. The workers sit in the back until
-// it opens at 7:00, and nobody checks in overnight.
+// The bakery closes at 18:00 on town time and opens at 7:00. The workers
+// leave when it closes (they used to sit in the back all night, until step 3,
+// part 3 of the clean-up gave them evenings), and nobody checks in overnight.
 func TestTheTownKeepsOpeningHours(t *testing.T) {
 	t.Parallel()
 	const closing, opening = 660, minutesPerDay // 18:00 on day one, 7:00 on day two.
@@ -20,11 +21,9 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 		t.Fatal(b.ClockRules, b.ClockMinute(closing), b.ClockMinute(opening))
 	}
 	waitUntilTick(t, c, closing+30)
-	back := b.Entities["town/door"].Placement.Cell
-	back.X += 2
 	for _, id := range []string{workerID(t, b, 0), workerID(t, b, 1)} {
-		if w := c.town.Entities[id]; !w.Seated || w.Placement.Cell != back {
-			t.Fatal(id, "is not sitting in the back after closing", w.Placement, w.Seated)
+		if w := c.town.Entities[id]; b.atWork(w.Placement.Cell) {
+			t.Fatal(id, "is still at work after closing", w.Placement)
 		}
 	}
 	data, err := c.town.Snapshot()

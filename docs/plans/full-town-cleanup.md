@@ -554,6 +554,21 @@ Part 3 in four pieces, each its own commit:
 - **The tests** look the staff's names up by role: `named` and `castID` in the simulation tests, and `castNames` and `withCastNames` in the terminal tests, which put the names into scripts and expected lines.
 - **A check that had matched nothing.** `TestALongWaitTellsWherePeopleEndedUp` counted lines about "the baker" in seed 7's village. Since seed 7 started at a restaurant, there had been no baker, and the count was always nought. It now counts each named person on their own and fails if nobody's whereabouts are told.
 
+### Step 3, part 3, second piece: the staff have an evening (16 December 2026)
+
+- **When a shift ends, the staff do what the two at the table do when they get up** (`shiftOver`, `dayDone`, `cast_homes.go`). They choose an outing by what presses most, with the same choice as everyone (`chooseOuting`), stay a while, and go home. Their job no longer takes their turn once the shift is over (`castAway`). Before this, a member of the staff who wasn't at work walked back into it, and stayed until bedtime.
+- **Their outing starts when the shift ends** (`outingStart`), and the save allows their outings (`goesOutAfter`, in `validOuting` and `validNeeds`).
+- **In play, they go home.** In seeds 42, 7 and 11 all six staff are home by 19:00. At 18:00 the shops are shut, and after eleven hours among customers the need for time alone (1,318 to 6,590) dwarfs fresh air or company (56 to 280). They're all back at work between 6:17 and 6:49 the next morning.
+- **Found, for the needs tuning:** the most outgoing of the six (Arjun Osei, outgoing 8) wanted time alone more than two less outgoing ones.
+- **Checked:** `TestTheStaffHaveAnEvening` follows three villages' staff from their shift's end to the next morning, and validates the saves.
+- **Three tests described the old night in the back,** and now check what they were for without it:
+  - `TestTheTownKeepsOpeningHours`: the workers are gone from work after closing, and nobody checks in overnight.
+  - `TestTheWorkersTireOverTheWorkingDay`: nobody needs a break while the place is open.
+  - `TestReliefDuringResidentsBreaks`: the workers are worn out at three in the afternoon, not at closing, and feel the same relief when they rest.
+- **The short tests pass.** `TestTimeRunsOutOnSuperHard` failed once, while the full check ran alongside, and passed three times in three alone.
+- **Still fixed:** every staff role works 7:00 to 18:00, from the job table. Seeded shifts belong to the third piece, when one-role rules become data on the role.
+- **Next:** days off for the staff, as townsfolk with jobs have, when someone else at the workplace is working.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.

@@ -36,6 +36,9 @@ func (b *Town) outingStart(id string, day int64) int64 {
 	if b.keepsTable(id) {
 		return b.tableLeaves(id, day) // From the table, when they get up (cast_homes.go).
 	}
+	if _, end, _, ok := b.workShift(id); ok {
+		return end // From work, when the shift ends (cast_homes.go).
+	}
 	if b.Entities[id].SecondOutDay == day {
 		return b.secondOutStart(id, day) // A free day's afternoon outing (days_off.go).
 	}
@@ -311,7 +314,7 @@ func (b *Town) validOuting(id string, e SpatialEntity) error {
 	if e.VisitedDay == 0 && e.VisitUntil == 0 {
 		return nil
 	}
-	if !b.isTownsfolk(id) && !b.keepsTable(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
+	if !b.isTownsfolk(id) && !b.goesOutAfter(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
 		return fmt.Errorf("invalid outing for %q", id)
 	}
 	return nil

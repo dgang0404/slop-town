@@ -103,8 +103,8 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 }
 
 // The workers keep to an hour at each station (livedin.go), which doesn't
-// tire them enough to need a break in the working day; they sit down once
-// the place has closed.
+// tire them enough to need a break in the working day. (They used to sit
+// down in the back once the place closed; now they go home.)
 func TestTheWorkersTireOverTheWorkingDay(t *testing.T) {
 	t.Parallel()
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -120,8 +120,10 @@ func TestTheWorkersTireOverTheWorkingDay(t *testing.T) {
 	}
 	for _, id := range []string{workerID(t, c.town, 0), workerID(t, c.town, 1)} {
 		ticks := rests[id]
-		if len(ticks) != 1 || c.town.workplaceOpen(ticks[0]) {
-			t.Fatal(id, ticks)
+		for _, tick := range ticks {
+			if c.town.workplaceOpen(tick) {
+				t.Fatal(id, "needed a break in the working day", ticks)
+			}
 		}
 	}
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {

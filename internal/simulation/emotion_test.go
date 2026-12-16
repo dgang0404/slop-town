@@ -7,8 +7,10 @@ import (
 	"testing"
 )
 
-// Each worker, worn out by closing, feels relieved when they rest, and a
-// little of it lingers; someone who can see the baker notices, someone away doesn't.
+// Each worker, worn out in the afternoon, feels relieved when they rest, and
+// a little of it lingers; someone who can see the baker notices, someone away
+// doesn't. (They used to be worn out by closing and rest in the back; since
+// step 3, part 3 of the clean-up they go home when the shift ends.)
 func TestReliefDuringResidentsBreaks(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
@@ -18,8 +20,8 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 			t.Fatal(err)
 		}
 		porter, baker := workerID(t, c.town, 1), workerID(t, c.town, 0)
-		const closing = 660 // 18:00 on day one.
-		waitUntilTick(t, c, closing)
+		const wornAt = 480 // 15:00 on day one, open for three hours more.
+		waitUntilTick(t, c, wornAt)
 		// The player stands inside the bakery, or far down the street.
 		at := c.town.Entities["town/door"].Placement
 		at.Cell.X++
@@ -34,7 +36,7 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 		rested := map[string]int64{}
 		sawRelaxed := false
 		length := c.town.reliefLength() // An hour on town time.
-		for c.clock.Tick() < int64(closing+length+30) {
+		for c.clock.Tick() < int64(wornAt+length+30) {
 			r := c.Submit(player, spatialProposal(c, fmt.Sprint(c.clock.Tick()), ActionWait, ActionArgs{}))
 			if r.Status != "accepted" {
 				t.Fatal(r)

@@ -263,3 +263,46 @@ func TestTownsfolkTalkAtTheTeaRoomTable(t *testing.T) {
 		t.Fatal("sat", sat, "talked", talked)
 	}
 }
+
+// The workplace's staff, done with their shift, go out by need like anyone,
+// then home, and are back at work the next morning (step 3, part 3).
+func TestTheStaffHaveAnEvening(t *testing.T) {
+	t.Parallel()
+	left := 0
+	for _, seed := range []int64{42, 7, 11} {
+		c := villageAt(t, Easy, seed)
+		prefix := url.PathEscape(c.town.WorldID) + "/"
+		away, back := map[string]bool{}, map[string]bool{}
+		for c.clock.Tick() < 27*60 { // Until ten the next morning.
+			waitUntilTick(t, c, c.clock.Tick()+1)
+			b := c.town
+			tick := c.clock.Tick()
+			for _, post := range b.staffPosts() {
+				id := prefix + post.LocalID()
+				e := b.Entities[id]
+				_, end, _, _ := b.workShift(id)
+				minute := b.ClockMinute(tick)
+				switch {
+				case townDay(tick) == 1 && minute >= end+60 && !away[id] && !b.atWork(e.Placement.Cell):
+					away[id] = true
+					left++
+					t.Log(seed, e.Name, "away from work at", minute, "out:", e.Outing, "home:", b.homeAt(e.Placement.Cell) == b.homeOf(id))
+				case townDay(tick) == 2 && away[id] && !back[id] && b.atWork(e.Placement.Cell) && minute < 10*60:
+					back[id] = true
+					t.Log(seed, e.Name, "back at work at", minute)
+				}
+			}
+		}
+		for id := range away {
+			if !back[id] {
+				t.Error(seed, id, "never came back to work")
+			}
+		}
+		if err := c.town.Validate(); err != nil {
+			t.Fatal(seed, err)
+		}
+	}
+	if left == 0 {
+		t.Fatal("nobody left work after their shift")
+	}
+}
