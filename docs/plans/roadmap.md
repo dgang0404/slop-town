@@ -2,7 +2,7 @@
 
 Written 14 December 2026, from every plan and the owner's decisions to date. It sets the order and splits the work into streams that can run side by side, with a prompt for each item. The owner pastes a prompt into an agent to start that item. When an item is done, mark it here and move to the next in its stream.
 
-[Where this is going](end-goal.md) is the purpose. Each item's own plan has the detail. This page is only the order and the prompts.
+[Where this is going](end-goal.md) is the purpose. Each item's own plan has the detail. This page is only the order and the prompts. [The master design, checked against the plans](master-design-coverage.md) lists every section of the design, where it stands, and the gaps still to decide.
 
 ## Working rules (every prompt starts from these)
 
