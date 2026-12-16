@@ -310,17 +310,17 @@ func (b *Town) cricketEdge(id string) (coord, strength, skill int) {
 
 func (b *Town) cricketKept(id string, salt uint64) bool {
 	coord, _, skill := b.cricketEdge(id)
-	return int(seededSample(b.Seed, "cricket/keep/"+id, salt)%100) < footballChance(28, 4, coord, skill, 18, 86)
+	return b.chance("cricket/keep/"+id, salt, uint64(100), int64(footballChance(28, 4, coord, skill, 18, 86)))
 }
 
 func (b *Town) cricketBoundary(id string, salt uint64) bool {
 	_, strength, skill := b.cricketEdge(id)
-	return int(seededSample(b.Seed, "cricket/four/"+id, salt)%100) < footballChance(16, 4, strength, skill, 10, 78)
+	return b.chance("cricket/four/"+id, salt, uint64(100), int64(footballChance(16, 4, strength, skill, 10, 78)))
 }
 
 func (b *Town) cricketSix(id string, salt uint64) bool {
 	_, strength, skill := b.cricketEdge(id)
-	return int(seededSample(b.Seed, "cricket/six/"+id, salt)%100) < footballChance(8, 3, strength, skill, 4, 55)
+	return b.chance("cricket/six/"+id, salt, uint64(100), int64(footballChance(8, 3, strength, skill, 4, 55)))
 }
 
 func (b *Town) cricketEffect(id string, g *CricketMatch, message string) spatialEffect {
@@ -346,7 +346,7 @@ func (b *Town) maybeStartCricket(id string, tick int64) spatialEffect {
 	if !b.isTownsfolk(id) || !b.onField(id) || !b.footballFree(id, tick) || !b.footballTime(id, tick) {
 		return spatialEffect{}
 	}
-	if int(seededSample(b.Seed, "cricket/gather/"+id, uint64(tick))%1000) >= b.cricketGatherChance(id) {
+	if !b.chance("cricket/gather/"+id, uint64(tick), uint64(1000), int64(b.cricketGatherChance(id))) {
 		return spatialEffect{}
 	}
 	return b.gatherCricket(id, tick)

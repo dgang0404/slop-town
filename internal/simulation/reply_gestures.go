@@ -33,7 +33,7 @@ func (b *Town) replyGesture(id, voice, speaker string, tick int64) string {
 	if b.griefStillsGesture(speaker, voice) { // grief_voice.go
 		return ""
 	}
-	if voice != "curt" && int(seededSample(b.Seed, "gesture/"+speaker+"/"+id, uint64(tick))%10) >= gestureOdds+b.Entities[speaker].Outgoing/2 {
+	if voice != "curt" && !b.chance("gesture/"+speaker+"/"+id, uint64(tick), uint64(10), int64(gestureOdds+b.Entities[speaker].Outgoing/2)) {
 		return ""
 	}
 	return b.phrase("gesture-"+id+"~"+voice, "")

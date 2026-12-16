@@ -178,7 +178,7 @@ func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect
 		effect.message = b.fillPhrase("bugs-none-about", "You look "+where+" for a while. Nothing seems to be about there at this time of year, or in this weather.", map[string]string{"where": where})
 		return effect, nil
 	}
-	if int(seededSample(b.Seed, "bugs/look/"+id, uint64(b.now))%bugFindOutOf) >= score {
+	if !b.chance("bugs/look/"+id, uint64(b.now), uint64(bugFindOutOf), int64(score)) {
 		effect.message = b.fillPhrase("bugs-nothing", "You look "+where+" for a while, but find nothing this time.", map[string]string{"where": where})
 		return effect, nil
 	}

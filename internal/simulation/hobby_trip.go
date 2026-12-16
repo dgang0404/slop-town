@@ -57,7 +57,7 @@ func (b *Town) hobbyTrip(id string, e SpatialEntity, tick int64, act func(Propos
 			return spatialEffect{}, false
 		}
 		e.TripDay, e.TripKind, e.TripUntil = day, "", 0
-		if int(seededSample(b.Seed, "trip/go/"+id, uint64(day))%100) < b.tripChance(id) {
+		if b.chance("trip/go/"+id, uint64(day), uint64(100), int64(b.tripChance(id))) {
 			e.TripKind = e.Hobbies[seededSample(b.Seed, "trip/which/"+id, uint64(day))%uint64(len(e.Hobbies))].Kind
 		}
 		b.Entities[id] = e

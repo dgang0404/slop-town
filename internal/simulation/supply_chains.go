@@ -205,7 +205,7 @@ type supplyChain struct {
 func (b *Town) breakOn(bz *Business, day int64) string {
 	chance := breakLeast + int(seededSample(b.Seed, "chain/reliability/"+bz.FloorID, 0)%(breakMost-breakLeast+1))
 	chance = max(breakFloor, chance-helpSteadies*b.helpsWith(bz.FloorID, day)) // Steadier for the help it's had.
-	if int(seededSample(b.Seed, "chain/break/"+bz.FloorID, uint64(day))%100) >= chance {
+	if !b.chance("chain/break/"+bz.FloorID, uint64(day), uint64(100), int64(chance)) {
 		return ""
 	}
 	return []string{breakShort, breakLate, breakDropped}[seededSample(b.Seed, "chain/break-kind/"+bz.FloorID, uint64(day))%3]

@@ -99,7 +99,7 @@ func (b *Town) wearsOn(listener string, tick int64) bool {
 	if e.Irritated > 0 {
 		odds++
 	}
-	return int(seededSample(b.Seed, "wears-on/"+listener, uint64(tick))%wearChance) < odds
+	return b.chance("wears-on/"+listener, uint64(tick), uint64(wearChance), int64(odds))
 }
 
 // advanceComplaints applies this turn's complaints and hearing-outs. It runs

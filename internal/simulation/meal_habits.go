@@ -97,7 +97,7 @@ func (b *Town) griefWeighs(id string, tick int64) bool {
 		chance = 45
 	}
 	chance = max(chance-10*(days-2), 20) // Easing, but never gone.
-	return int64(seededSample(b.Seed, "grief-meal/"+id, uint64(townDay(tick)))%100) < chance
+	return b.chance("grief-meal/"+id, uint64(townDay(tick)), uint64(100), int64(chance))
 }
 
 // mealWith is how a meal shared with these people feels to id.

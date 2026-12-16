@@ -114,7 +114,7 @@ func (b *Town) acceptsHobby(listener, speaker, kind string) bool {
 	e := b.Entities[listener]
 	chance := 25 + 5*e.Warm + 2*e.Outgoing // 32 to 95, out of 100.
 	chance /= 1 + e.Loss.level(closedOff)
-	return int(seededSample(b.Seed, "hobby-join/"+listener+"/"+speaker+"/"+kind, uint64(townDay(b.now)))%100) < chance
+	return b.chance("hobby-join/"+listener+"/"+speaker+"/"+kind, uint64(townDay(b.now)), uint64(100), int64(chance))
 }
 
 // hobbyComing reports whether this person means to keep the meeting.
@@ -125,7 +125,7 @@ func (b *Town) hobbyComing(id, other string, meet int64) bool {
 	}
 	e := b.Entities[id]
 	chance := 45 + 5*e.Careful // 50 to 95. Careful people miss less often.
-	return int(seededSample(b.Seed, "hobby-show/"+id+"/"+other, uint64(meet))%100) < chance
+	return b.chance("hobby-show/"+id+"/"+other, uint64(meet), uint64(100), int64(chance))
 }
 
 func (b *Town) setShare(id string, s HobbyShare) {
@@ -268,7 +268,7 @@ func (b *Town) hobbyShareTurn(id string, tick int64) spatialEffect {
 	if minute < 0 || minute != 14*60+int64(seededSample(b.Seed, key+"/when", day)%360) {
 		return spatialEffect{}
 	}
-	if int(seededSample(b.Seed, key+"/chance", day)%100) >= 15+4*e.Curious {
+	if !b.chance(key+"/chance", day, uint64(100), int64(15+4*e.Curious)) {
 		return spatialEffect{}
 	}
 	var found []string

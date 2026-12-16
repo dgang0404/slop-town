@@ -151,7 +151,7 @@ func (b *Town) moodState(id string) string {
 		}
 		// Nothing in particular: the warmer feel it as sadness, the prickly as
 		// flatness, by the seed.
-		if int(seededSample(b.Seed, "mood/plain/"+id, 0)%10) < e.Warm {
+		if b.chance("mood/plain/"+id, 0, uint64(10), int64(e.Warm)) {
 			return "sad"
 		}
 		return "flat"
@@ -373,7 +373,7 @@ func (b *Town) moodLookOf(id string, tick int64) string {
 	if b.startingTrait(id, "careful") >= focusedLevel {
 		hides = moodHiddenCareful
 	}
-	if seededSample(b.Seed, "mood/hidden/"+id+"/"+state, 0)%100 < hides {
+	if b.chance("mood/hidden/"+id+"/"+state, 0, uint64(100), int64(hides)) {
 		return ""
 	}
 	day := townDay(tick)

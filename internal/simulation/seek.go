@@ -76,7 +76,7 @@ func (b *Town) tryTheirHome(id, target, looked string, tick int64) bool {
 		return false
 	}
 	chance := min(seekHomeMax, seekHomeBase+seekHomeStep*max(e.Affection[target], e.Trust[target]))
-	return int(seededSample(b.Seed, "seek/home/"+id+"/"+target, uint64(day))%100) < chance
+	return b.chance("seek/home/"+id+"/"+target, uint64(day), uint64(100), int64(chance))
 }
 
 // homeWith is the home, townsperson's or player's, on a floor, or nil.
@@ -398,7 +398,7 @@ func (b *Town) fondToSeek(id string, day int64) string {
 	if b.dayOff(id, day) {
 		chance = min(2*chance, fondSeekMost)
 	}
-	if int(seededSample(b.Seed, "seek/day/"+id, uint64(day))%100) >= chance {
+	if !b.chance("seek/day/"+id, uint64(day), uint64(100), int64(chance)) {
 		return ""
 	}
 	var fond []string

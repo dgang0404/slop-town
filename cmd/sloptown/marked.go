@@ -29,6 +29,7 @@ type markedCopy struct {
 	pending bytes.Buffer
 	used    []simulation.TraceLine
 	seen    map[simulation.TraceLine]bool
+	notes   []simulation.TraceNote // This turn's rolls and the like, once each.
 	turns   int
 	header  string
 	slow    []string
@@ -56,6 +57,32 @@ func (m *markedCopy) record(line simulation.TraceLine) {
 		m.seen[line] = true
 		m.used = append(m.used, line)
 	}
+}
+
+// note is the simulation's other trace: a roll or the like, listed under the
+// turn it happened in.
+func (m *markedCopy) note(n simulation.TraceNote) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if !slices.Contains(m.notes, n) {
+		m.notes = append(m.notes, n)
+	}
+}
+
+// mostNotes is how many notes a turn lists; a long wait can roll hundreds.
+const mostNotes = 30
+
+// noteLines are a turn's notes as the marked copy shows them.
+func (m *markedCopy) noteLines() string {
+	var out strings.Builder
+	for i, n := range m.notes {
+		if i == mostNotes {
+			fmt.Fprintf(&out, "⟦… and %d more⟧\n", len(m.notes)-mostNotes)
+			break
+		}
+		fmt.Fprintf(&out, "⟦%s · %s⟧\n", n.Kind, n.Text)
+	}
+	return out.String()
 }
 
 // acted notes a turn taken, with the town's clock after it and how long it took.
@@ -86,17 +113,19 @@ func (m *markedCopy) flush() {
 		return
 	}
 	text := m.pending.String()
+	marked := markText(text, m.used)
 	if m.header != "" { // After the command it belongs to, if it was echoed.
-		if rest, ok := strings.CutPrefix(text, "\n> "); ok {
+		header := m.header + "\n" + m.noteLines() // Rolls before the first turn are the town being made.
+		if rest, ok := strings.CutPrefix(marked, "\n> "); ok {
 			command, after, _ := strings.Cut(rest, "\n")
-			text = "\n> " + command + "\n" + m.header + "\n" + after
+			marked = "\n> " + command + "\n" + header + after
 		} else {
-			text = m.header + "\n" + text
+			marked = header + marked
 		}
 	}
-	io.WriteString(m.file, markText(text, m.used))
+	io.WriteString(m.file, marked)
 	m.pending.Reset()
-	m.used, m.header = nil, ""
+	m.used, m.header, m.notes = nil, "", nil
 	clear(m.seen)
 }
 

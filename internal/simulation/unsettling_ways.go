@@ -26,7 +26,7 @@ func (b *Town) embarrassSteps(id string, seq uint64) int {
 	case calm:
 		inFour = 0
 	}
-	if seededSample(b.Seed, "embarrass-strength/"+id, 0)%4 < inFour {
+	if b.chance("embarrass-strength/"+id, 0, uint64(4), int64(inFour)) {
 		return 2
 	}
 	return 1
@@ -44,7 +44,7 @@ func (b *Town) irritateSteps(id string, seq uint64) int {
 	case b.warm(id):
 		inFour = 0
 	}
-	if seededSample(b.Seed, "irritate-strength/"+id, 0)%4 < inFour {
+	if b.chance("irritate-strength/"+id, 0, uint64(4), int64(inFour)) {
 		return 2
 	}
 	return 1

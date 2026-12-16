@@ -55,7 +55,7 @@ func (b *Town) cutInLands(actor, speaker string, circle []string) bool {
 	if b.Entities[speaker].Irritated > 0 {
 		theirs++
 	}
-	return int(seededSample(b.Seed, "cut-in", uint64(b.now))%uint64(mine+theirs)) < mine
+	return b.chance("cut-in", uint64(b.now), uint64(uint64(mine+theirs)), int64(mine))
 }
 
 func (b *Town) cutIn(view Observation, line SpeechLine, members []string) (spatialEffect, *actionFailure) {
@@ -98,7 +98,7 @@ func (b *Town) talksOverAtTable(interrupter, speaker string, tick int64) bool {
 	}
 	circle := b.circleOf(speaker)
 	theirs, mine := b.readinessIn(interrupter, circle)+1, b.readinessIn(speaker, circle)
-	return int(seededSample(b.Seed, "table-talk-over", uint64(tick))%uint64(mine+theirs)) < theirs
+	return b.chance("table-talk-over", uint64(tick), uint64(uint64(mine+theirs)), int64(theirs))
 }
 
 // letOffSteam eases an irritated interrupter's irritation by a step, so
@@ -203,7 +203,7 @@ func (b *Town) talkedOverAtTable(view Observation, question DialogueChoice, memb
 		return spatialEffect{}, false
 	}
 	mine, theirs := max(b.readinessIn(view.ObserverID, circle), 1), weight(over)
-	if int(seededSample(b.Seed, "talk-over/"+over, uint64(b.now))%uint64(mine+theirs)) >= theirs {
+	if !b.chance("talk-over/"+over, uint64(b.now), uint64(uint64(mine+theirs)), int64(theirs)) {
 		return spatialEffect{}, false
 	}
 	x := Exchange{Words: question.Words, Statement: SpeechLine{Topic: tableTopic, Intent: askTableIntent}, Lost: true, TalkedOverBy: over}

@@ -40,7 +40,7 @@ func (b *Town) rugbyTurn(g *Contest, move string, salt uint64) string {
 		if id == b.playerID() {
 			return move == "step outside" || move == "cover the wing"
 		}
-		return int(seededSample(b.Seed, "rugby/lane/"+id, salt)%100) < 25+5*b.Entities[id].Outgoing
+		return b.chance("rugby/lane/"+id, salt, uint64(100), int64(25+5*b.Entities[id].Outgoing))
 	}
 	carry := b.Entities[runner].Strength
 	if wide(runner) {

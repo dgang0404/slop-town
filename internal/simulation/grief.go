@@ -142,7 +142,7 @@ func (b *Town) callingStart(id string) int64 {
 		chance = 40
 	}
 	chance += uint64(8 * b.Entities[id].Loss.level(softened))
-	if seededSample(b.Seed, "grief/call/"+id, 0)%100 >= chance {
+	if !b.chance("grief/call/"+id, 0, uint64(100), int64(chance)) {
 		return -1
 	}
 	return 10*60 + int64(seededSample(b.Seed, "grief/call-time/"+id, 0)%(6*60)) // Between 10:00 and 16:00.

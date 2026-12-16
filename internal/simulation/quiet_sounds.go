@@ -30,7 +30,7 @@ func (b *Town) quietSounds(listener string, tick int64) []string {
 		if e.QuietSound == "" || !b.soundReaches(e.Placement.Cell, at, quietReach) {
 			continue
 		}
-		if int(seededSample(b.Seed, "quiet/"+listener+"/"+ref, uint64(tick))%noticeOutOf) >= b.noticing(listener) {
+		if !b.chance("quiet/"+listener+"/"+ref, uint64(tick), uint64(noticeOutOf), int64(b.noticing(listener))) {
 			continue
 		}
 		lines = append(lines, b.fillPhrase("listen-quiet", "You catch "+e.QuietSound+".", map[string]string{"sound": e.QuietSound}))

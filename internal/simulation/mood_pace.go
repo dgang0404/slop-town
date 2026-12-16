@@ -63,7 +63,7 @@ func (b *Town) moodSwing(id string) int {
 	case e.Nerves > 0 && e.Nerves <= calmLevel:
 		return 1
 	}
-	if seededSample(b.Seed, "mood-swing/"+id, 0)%100 < in {
+	if b.chance("mood-swing/"+id, 0, uint64(100), int64(in)) {
 		return 2
 	}
 	return 1

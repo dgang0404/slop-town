@@ -106,8 +106,8 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		defer file.Close()
 		marked = newMarkedCopy(stdout, file)
 		stdout = marked
-		simulation.Trace = marked.record
-		defer func() { simulation.Trace = nil; marked.close() }()
+		simulation.Trace, simulation.Note = marked.record, marked.note
+		defer func() { simulation.Trace, simulation.Note = nil, nil; marked.close() }()
 	}
 	if town == "" {
 		town = newGameTown // The owner's decision of 13 December 2026: real games are big towns.

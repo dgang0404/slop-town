@@ -37,7 +37,7 @@ func (b *Town) spokeUp(id string, circle []string, answered bool) int {
 // breaksSilence is whether the readiest introvert at a quiet table speaks up
 // anyway to say nothing comes to mind. The chance is their readiness out of ten.
 func (b *Town) breaksSilence(id string, circle []string) bool {
-	return int(seededSample(b.Seed, "break-silence/"+id, uint64(b.now))%maxOutgoing) < b.readinessIn(id, circle)
+	return b.chance("break-silence/"+id, uint64(b.now), uint64(maxOutgoing), int64(b.readinessIn(id, circle)))
 }
 
 // lean adds experience and moves the level when it is enough.

@@ -40,7 +40,7 @@ func (b *Town) goalJoyFor(id string) int {
 	case b.prickly(id):
 		inFour = 1
 	}
-	if seededSample(b.Seed, "pleasure-goal/"+id, 0)%4 < inFour {
+	if b.chance("pleasure-goal/"+id, 0, uint64(4), int64(inFour)) {
 		return 3
 	}
 	return 2

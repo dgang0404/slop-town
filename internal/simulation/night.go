@@ -135,7 +135,7 @@ func (b *Town) lightSleeper(id string) bool {
 	if b.careful(id) {
 		chance = 60
 	}
-	return seededSample(b.Seed, "light-sleeper/"+id, 0)%100 < chance
+	return b.chance("light-sleeper/"+id, 0, uint64(100), int64(chance))
 }
 
 // wokenBy wakes a light sleeper at a loud sound, and reports whether it did.

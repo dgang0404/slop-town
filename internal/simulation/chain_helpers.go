@@ -50,7 +50,7 @@ func (b *Town) lendHands(d *Delivery, day int64) {
 		if !slices.Contains(b.Quests[i].Told, id) {
 			b.Quests = slices.Clone(b.Quests)
 			b.Quests[i].Told = append(slices.Clip(b.Quests[i].Told), id) // Heard the keeper's trouble.
-			if int(seededSample(b.Seed, "chain/lends-hand/"+id, uint64(day))%helperWarmthIn) < e.Warm {
+			if b.chance("chain/lends-hand/"+id, uint64(day), uint64(helperWarmthIn), int64(e.Warm)) {
 				d.Helper = id
 				return
 			}

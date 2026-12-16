@@ -39,7 +39,7 @@ func (b *Town) maybeGatherEuchre(id string, tick int64) spatialEffect {
 	if !b.isTownsfolk(id) || !b.euchreFree(id, tick) {
 		return spatialEffect{}
 	}
-	if int(seededSample(b.Seed, "euchre/gather/"+id, uint64(tick))%1000) >= b.euchreGatherChance(id) {
+	if !b.chance("euchre/gather/"+id, uint64(tick), uint64(1000), int64(b.euchreGatherChance(id))) {
 		return spatialEffect{}
 	}
 	effect, _ := b.gatherEuchre(id, tick)

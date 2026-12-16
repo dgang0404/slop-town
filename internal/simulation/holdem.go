@@ -710,7 +710,7 @@ func (b *Town) maybeGatherPoker(id string, tick int64) spatialEffect {
 			return spatialEffect{} // Leave the table to the player.
 		}
 	}
-	if int(seededSample(b.Seed, "poker/gather/"+id, uint64(tick))%1000) >= 4+int(seededSample(b.Seed, "poker/often/"+id, 0)%5) {
+	if !b.chance("poker/gather/"+id, uint64(tick), uint64(1000), int64(4+int(seededSample(b.Seed, "poker/often/"+id, 0)%5))) {
 		return spatialEffect{}
 	}
 	effect, fail := b.offerPoker(id)

@@ -67,7 +67,7 @@ func (b *Town) expressionKindFor(id, feeling string) string {
 		}
 	}
 	stream := "face/" + feeling + "/" + id
-	if seededSample(b.Seed, stream+"/hidden", 0)%100 < hides {
+	if b.chance(stream+"/hidden", 0, uint64(100), int64(hides)) {
 		return ""
 	}
 	// The fourth place weights a way of showing it by nature; the seed

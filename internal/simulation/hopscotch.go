@@ -19,7 +19,7 @@ func (g Contest) validHops() bool {
 func (b *Town) hopTurn(g *Contest, id, who, move string, skill int, salt uint64) string {
 	e := b.Entities[id]
 	square := g.Score[g.Turn] + 1
-	bounce := move == "toss with a bounce" || move == "" && int(seededSample(b.Seed, "hopscotch/aim/"+id, salt)%100) < square*8+e.Outgoing
+	bounce := move == "toss with a bounce" || move == "" && b.chance("hopscotch/aim/"+id, salt, uint64(100), int64(square*8+e.Outgoing))
 	accuracy := 55 + 3*e.Perception + e.Coordination + skill
 	if bounce == (square > 5) {
 		accuracy += 10

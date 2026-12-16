@@ -708,6 +708,8 @@ The printouts change throughout, as expected until part 5. Each piece is checked
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
 
+**Changed later the same day (owner, 16 December 2026):** the printouts are recorded once, at the very end of the roadmap, not at the end of the clean-up, and the full check runs overnight or when the owner asks ([roadmap](roadmap.md), "The printouts and the full check"). Part 2 still comes before those printouts. Its first two commits are done here; the last two (feelings and waits, talk reasons and the terminal's words) wait until just before them.
+
 **Part 2, the plan (16 December 2026).** Four commits, each its own:
 1. **Where a filled word and a line came from.** Each filled slot names its slot: `{Honeysuckle Row ← street}`, and for a word list `{damp ← ~wet}`. A line a pack tells names the pack: `⟨street-wet · hedge-magic⟩`. The composed content keeps which pack each voice line came from (`VoiceFrom`).
 2. **Notes and rolls.** The simulation gets a second developer hook, `Note`, for things that aren't words on the screen. The marked copy lists a turn's notes as `⟦…⟧` lines after its header, which the plain copy already leaves out. Rolls come first: one helper (`b.chance`) does the same sum the inline `seededSample(…)%N < x` did, and notes it as "chat/warm · Lina Rossi → you: 25 in 100, rolled 61, yes". The inline rolls are moved to it file by file, and what happens in play doesn't change.
@@ -715,6 +717,11 @@ Asked whether to record the printouts at the end of part 5 with part 1's marks, 
 4. **Why a talk line was offered** (the memory it came from, or a seeded pick, "2 of 4"), and **the terminal's own words** (its JSON files), tagged `⟨term key⟩` instead of `⟨go⟩`.
 
 **Part 2, first commit: slots and packs named (16 December 2026).** Done as planned. Seed 42's village reads `The pavements of {Honeysuckle Row ← street} are still {rain-dark ← ~wet}`, and with the hedge-magic pack a second greeting reads `⟨reply-greet-known · hedge-magic⟩Well met again!`. `unmark` takes the names out with the braces, so the plain copy is unchanged (`TestMarkedCopy`, and `TestMarkTextNamesSlotsAndPacks` for both marks). Still rough from part 1: a slot at the start of the "Who's who" line takes in the number and the comma before the name. `go test -short` passes in the simulation, `cmd/sloptown` and content.
+
+**Part 2, second commit: rolls with their odds (16 December 2026).**
+- **The hook:** `Note` (`trace.go`) is told of things that aren't words on the screen. The marked copy lists a turn's notes under its header, `⟦roll · chat/warm · Ivan Okafor → you: 57 in 100, rolled 35, yes⟧` (seed 42's village, chatting at the table). Repeats in a turn are listed once, and at most 30 a turn with a count of the rest, since a long wait can roll hundreds. Rolls before the first turn, while the town is made, aren't listed.
+- **The helper:** `b.chance(stream, index, outOf, under)` (`rolls.go`) is the inline sum `seededSample(…)%outOf < under`. It notes a roll only when the player is in its stream, with the people in it by name. A tool kept outside the repo moved the 73 inline rolls of that form (`seededSample(b.Seed, …)%N < x` or `>= x`) to it, in about 50 files: talk, chat warmth, courtship, grief, moods, hobbies, games and sports. The sums don't change, so play and the replays don't either (`TestChanceIsTheSameSumAndNotesThePlayersRolls`).
+- **Not moved yet:** rolls written other ways, a draw kept and compared later (`fear_ways.go`), or from a bare seed (`second_table.go`'s table opener). They're added by hand when a printout shows one is missing, as the owner allowed (16 December 2026).
 
 
 ### The full check after staff names and the first mood words (16 December 2026)

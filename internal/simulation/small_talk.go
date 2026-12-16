@@ -84,7 +84,7 @@ func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned s
 		}
 	}
 	// The draw is keyed by person and minute. Check it before looking around.
-	if int(seededSample(b.Seed, "smalltalk/start/"+id, uint64(tick))%1000) >= b.smallTalkChance(id) {
+	if !b.chance("smalltalk/start/"+id, uint64(tick), uint64(1000), int64(b.smallTalkChance(id))) {
 		return planned
 	}
 	var near, strangers []string

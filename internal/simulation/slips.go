@@ -28,7 +28,7 @@ const (
 func (b *Town) slips(liar string, sequence uint64) bool {
 	e := b.Entities[liar]
 	skill := e.Charm + e.Intellect
-	return int(seededSample(b.Seed, "slip/"+liar, sequence)%slipScale) >= skill
+	return !b.chance("slip/"+liar, sequence, uint64(slipScale), int64(skill))
 }
 
 // spots reports whether a listener would see a liar's face slip.

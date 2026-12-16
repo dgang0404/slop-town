@@ -16,7 +16,7 @@ func (b *Town) dartVisit(g *Contest, id, who, move string, skill int, salt uint6
 	} else if b.easygoing(id) {
 		risk = 75
 	}
-	treble := move == "aim for the treble" || move == "" && int(seededSample(b.Seed, "darts/aim/"+id, salt)%100) < risk
+	treble := move == "aim for the treble" || move == "" && b.chance("darts/aim/"+id, salt, uint64(100), int64(risk))
 	left := g.Score[g.Turn]
 	var throws []string
 	for i := range 3 {

@@ -66,7 +66,7 @@ func (b *Town) postRoundsOn(po *Business, day int64) []postRound {
 	for i := range rounds {
 		r := &rounds[i]
 		miss := roundMissLeast + int(seededSample(b.Seed, "post/reliability/"+key+"/"+r.name, 0)%(roundMissMost-roundMissLeast+1))
-		if int(seededSample(b.Seed, "post/miss/"+key+"/"+r.name, uint64(day))%100) < miss {
+		if b.chance("post/miss/"+key+"/"+r.name, uint64(day), uint64(100), int64(miss)) {
 			continue // A bad day for it.
 		}
 		first := seededSample(b.Seed, "post/carrier/"+key+"/"+r.name, uint64(day))

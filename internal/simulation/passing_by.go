@@ -28,5 +28,5 @@ func (b *Town) catchesPasser(waiter, passer string, tick int64) bool {
 	case b.recognizes(waiter, passer):
 		chance += passerKnown
 	}
-	return int(seededSample(b.Seed, "passer/"+waiter+"/"+passer, uint64(tick))%passerOutOf) < chance
+	return b.chance("passer/"+waiter+"/"+passer, uint64(tick), uint64(passerOutOf), int64(chance))
 }

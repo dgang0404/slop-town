@@ -21,7 +21,7 @@ func (b *Town) griefStillsGesture(speaker, voice string) bool {
 
 func (b *Town) checksInAfterLoss(speaker, listener string, tick int64) bool {
 	level := b.Entities[speaker].Loss.level(softened)
-	return level > 0 && int(seededSample(b.Seed, "loss/check/"+speaker+"/"+listener, uint64(tick))%100) < 20*level
+	return level > 0 && b.chance("loss/check/"+speaker+"/"+listener, uint64(tick), uint64(100), int64(20*level))
 }
 
 var lossPhraseIDs = []string{

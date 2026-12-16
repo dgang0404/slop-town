@@ -133,7 +133,7 @@ func (b *Town) showChance(id string, day int64) bool {
 	if n < 3 {
 		n = 3
 	}
-	return int(seededSample(b.Seed, "show/chance/"+id, uint64(day))%100) < n
+	return b.chance("show/chance/"+id, uint64(day), uint64(100), int64(n))
 }
 
 func (b *Town) showPrep(id string, tick int64) int {
@@ -180,7 +180,7 @@ func (b *Town) staysForShow(id string, tick int64) bool {
 	if b.easygoing(id) {
 		n = 28
 	}
-	return int(seededSample(b.Seed, "show/stay/"+id, uint64(tick))%100) < n
+	return b.chance("show/stay/"+id, uint64(tick), uint64(100), int64(n))
 }
 
 func (b *Town) acceptsShow(listener, kind string, tick int64) bool {
@@ -189,7 +189,7 @@ func (b *Town) acceptsShow(listener, kind string, tick int64) bool {
 	}
 	e := b.Entities[listener]
 	chance := 25 + 5*e.Warm + 2*e.Outgoing
-	return int(seededSample(b.Seed, "show/join/"+listener+"/"+kind, uint64(townDay(tick)))%100) < chance
+	return b.chance("show/join/"+listener+"/"+kind, uint64(townDay(tick)), uint64(100), int64(chance))
 }
 
 func (b *Town) showCompany(id, kind, place string, tick int64) []string {

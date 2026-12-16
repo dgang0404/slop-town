@@ -28,7 +28,7 @@ func (b *Town) tagTurn(g *Contest, move string, salt uint64) string {
 		if id == b.playerID() {
 			return move == "cut across" || move == "change direction"
 		}
-		return int(seededSample(b.Seed, "tag/tactic/"+id, salt)%100) < 25+5*b.Entities[id].Outgoing
+		return b.chance("tag/tactic/"+id, salt, uint64(100), int64(25+5*b.Entities[id].Outgoing))
 	}
 	edge := func(id string, turn bool) int {
 		e := b.Entities[id]
@@ -48,7 +48,7 @@ func (b *Town) tagTurn(g *Contest, move string, salt uint64) string {
 		verb = "stay"
 	}
 	line := fmt.Sprintf("%s %s out of reach of %s.", capitalized(b.sportName(dodge)), verb, b.sportName(chase))
-	if int(seededSample(b.Seed, "tag/touch/"+chase, salt)%100) < max(8, min(92, chance)) {
+	if b.chance("tag/touch/"+chase, salt, uint64(100), int64(max(8, min(92, chance)))) {
 		g.Score[0] = 1 - it
 		verb := " tags "
 		if chase == b.playerID() {

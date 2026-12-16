@@ -254,7 +254,7 @@ func (b *Town) acceptsFootball(id string, tick int64) bool {
 		chance = 92
 	}
 	chance /= 1 + e.Loss.level(closedOff)
-	return int(seededSample(b.Seed, "football/yes/"+id, uint64(townDay(tick)))%100) < chance
+	return b.chance("football/yes/"+id, uint64(townDay(tick)), uint64(100), int64(chance))
 }
 
 // footballShoots is the bold choice. A careful person usually passes, or
@@ -300,19 +300,19 @@ func footballChance(base, each, stat, skill, floor, ceil int) int {
 func (b *Town) footballPassWorks(id string, salt uint64) bool {
 	coord, _, skill := b.footballEdge(id)
 	chance := footballChance(30, 4, coord, skill, 20, 88)
-	return int(seededSample(b.Seed, "football/pass/"+id, salt)%100) < chance
+	return b.chance("football/pass/"+id, salt, uint64(100), int64(chance))
 }
 
 func (b *Town) footballShotWorks(id string, salt uint64) bool {
 	_, strength, skill := b.footballEdge(id)
 	chance := footballChance(18, 3, strength, skill, 12, 80)
-	return int(seededSample(b.Seed, "football/shot/"+id, salt)%100) < chance
+	return b.chance("football/shot/"+id, salt, uint64(100), int64(chance))
 }
 
 func (b *Town) footballSaved(id string, salt uint64) bool {
 	coord, _, skill := b.footballEdge(id)
 	chance := footballChance(12, 4, coord, skill, 10, 70)
-	return int(seededSample(b.Seed, "football/save/"+id, salt)%100) < chance
+	return b.chance("football/save/"+id, salt, uint64(100), int64(chance))
 }
 
 func (b *Town) footballLength(id string, tick int64) (minutes, exchanges int) {
@@ -565,7 +565,7 @@ func (b *Town) maybeStartFootball(id string, tick int64) spatialEffect {
 	if _, ok := b.footballPitch(b.Entities[id].Placement.Cell); !ok {
 		return spatialEffect{}
 	}
-	if int(seededSample(b.Seed, "football/gather/"+id, uint64(tick))%1000) >= b.footballGatherChance(id) {
+	if !b.chance("football/gather/"+id, uint64(tick), uint64(1000), int64(b.footballGatherChance(id))) {
 		return spatialEffect{}
 	}
 	return b.gatherFootball(id, tick)

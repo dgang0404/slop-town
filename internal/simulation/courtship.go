@@ -60,14 +60,14 @@ func (b *Town) growClose(id, other string, day int64) {
 		chance = 25 + int(seededSample(b.Seed, "close/careful/"+id, 0)%16) // 25 to 40.
 	case b.easygoing(id):
 		chance = 55 + int(seededSample(b.Seed, "close/easy/"+id, 0)%26) // 55 to 80.
-		if !b.likes(other, id) && seededSample(b.Seed, "close/misjudge/"+id, uint64(day))%100 >= 18 {
+		if !b.likes(other, id) && !b.chance("close/misjudge/"+id, uint64(day), uint64(100), int64(18)) {
 			return
 		}
 	}
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
 		chance += 25
 	}
-	if int(seededSample(b.Seed, "close/grow/"+id+"/"+other, uint64(day))%100) >= chance {
+	if !b.chance("close/grow/"+id+"/"+other, uint64(day), uint64(100), int64(chance)) {
 		e.DrawnDay = setDay(e.DrawnDay, other, day)
 		e.DrawnMet = setDay(e.DrawnMet, other, day)
 		b.Entities[id] = e
@@ -217,7 +217,7 @@ func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
 		chance += 15
 	}
-	return int(seededSample(b.Seed, "close/answer/"+id+"/"+other, uint64(day))%100) < chance
+	return b.chance("close/answer/"+id+"/"+other, uint64(day), uint64(100), int64(chance))
 }
 
 func (b *Town) beginWalkingOut(a, c string, day int64) {
@@ -312,7 +312,7 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
 		chance *= 3
 	}
-	if int(seededSample(b.Seed, "close/try/"+id, uint64(tick))%1000) >= chance {
+	if !b.chance("close/try/"+id, uint64(tick), uint64(1000), int64(chance)) {
 		return planned
 	}
 	other := ask[seededSample(b.Seed, "close/who/"+id, uint64(tick))%uint64(len(ask))]

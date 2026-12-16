@@ -56,7 +56,7 @@ func (b *Town) visitWarmth(e Event) {
 	readiness += 10 * them.Loss.level(softened)
 	them.VisitWarmed = setDay(them.VisitWarmed, speaker, max(e.Tick, 1))
 	b.Entities[listener] = them
-	if int(seededSample(b.Seed, "visit/warm/"+listener+"/"+speaker, uint64(e.Tick/visitWarmEvery))%100) < readiness {
+	if b.chance("visit/warm/"+listener+"/"+speaker, uint64(e.Tick/visitWarmEvery), uint64(100), int64(readiness)) {
 		b.warmTo(listener, speaker)
 	}
 }

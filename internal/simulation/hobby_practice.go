@@ -80,7 +80,7 @@ func (b *Town) eveningPractice(scope Scope, id string, tick int64, planned spati
 	}
 	day := uint64(townDay(tick))
 	key := "hobby-evening/" + id
-	if minute != 18*60+int64(seededSample(b.Seed, key+"/start", day)%120) || int(seededSample(b.Seed, key+"/chance", day)%100) >= 25+3*e.Curious {
+	if minute != 18*60+int64(seededSample(b.Seed, key+"/start", day)%120) || !b.chance(key+"/chance", day, uint64(100), int64(25+3*e.Curious)) {
 		return spatialEffect{}
 	}
 	h := e.Hobbies[seededSample(b.Seed, key+"/choice", day)%uint64(len(e.Hobbies))]

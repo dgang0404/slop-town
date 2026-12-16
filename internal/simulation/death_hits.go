@@ -85,7 +85,7 @@ func (b *Town) hidesGrief(id string) bool {
 	if b.careful(id) {
 		hides = 50
 	}
-	return seededSample(b.Seed, "death-hits/hides/"+id, 0)%100 < hides
+	return b.chance("death-hits/hides/"+id, 0, uint64(100), int64(hides))
 }
 
 // GriefWayOf is how someone grieves, and whether it shows on their face,

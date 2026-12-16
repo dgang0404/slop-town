@@ -188,7 +188,7 @@ func (b *Town) pullFits(id string, day int64, pull TownPull) []pullFit {
 		chance := b.pullChance(id, want, pull.Strength)
 		fits = append(fits, pullFit{want: want, targets: len(targets), chance: chance,
 			who:     targets[seededSample(b.Seed, "pull/who/"+want+"/"+id, uint64(day))%uint64(len(targets))],
-			follows: int(seededSample(b.Seed, "pull/follow/"+want+"/"+id, uint64(day))%100) < chance})
+			follows: b.chance("pull/follow/"+want+"/"+id, uint64(day), uint64(100), int64(chance))})
 	}
 	return fits
 }

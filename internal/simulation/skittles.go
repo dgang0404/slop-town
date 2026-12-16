@@ -26,7 +26,7 @@ func (g Contest) validSkittles() bool {
 // Fallen pins stay down for this hand, unless the whole frame falls.
 func (b *Town) skittleHand(g *Contest, id, who, move string, skill int, salt uint64) string {
 	e := b.Entities[id]
-	hard := move == "roll hard" || move == "" && int(seededSample(b.Seed, "skittles/pace/"+id, salt)%100) < 30+4*e.Outgoing
+	hard := move == "roll hard" || move == "" && b.chance("skittles/pace/"+id, salt, uint64(100), int64(30+4*e.Outgoing))
 	accuracy := 55 + 3*e.Coordination + skill
 	if hard {
 		accuracy -= 20

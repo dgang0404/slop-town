@@ -12,7 +12,7 @@ func (b *Town) seekTurn(g *Contest, move string, salt uint64) string {
 		if id == b.playerID() {
 			return move == "hide farther away" || move == "search farther away"
 		}
-		return int(seededSample(b.Seed, "seek/place/"+id, salt)%100) < 25+5*b.Entities[id].Outgoing
+		return b.chance("seek/place/"+id, salt, uint64(100), int64(25+5*b.Entities[id].Outgoing))
 	}
 	s, h := b.Entities[seek], b.Entities[hide]
 	chance := 27 + 2*(s.Perception+s.Intellect+b.SportSkills[g.Name][seek]-h.Coordination-h.Intellect-b.SportSkills[g.Name][hide])
@@ -24,7 +24,7 @@ func (b *Town) seekTurn(g *Contest, move string, salt uint64) string {
 	if hide == b.playerID() {
 		line = "You reach base unseen."
 	}
-	if int(seededSample(b.Seed, "seek/sight/"+seek, salt)%100) < max(5, min(95, chance)) {
+	if b.chance("seek/sight/"+seek, salt, uint64(100), int64(max(5, min(95, chance)))) {
 		winner = seeker
 		verb := " spots "
 		if seek == b.playerID() {

@@ -30,7 +30,7 @@ func (b *Town) search(view Observation, actor SpatialEntity) (spatialEffect, *ac
 			b.spaceAt(e.Placement.Cell) != here || b.dimAt(e.Placement.Cell) {
 			continue
 		}
-		if int(seededSample(b.Seed, "look-around/"+observer+"/"+target.Ref, uint64(b.now))%searchOutOf) >= b.noticing(observer) {
+		if !b.chance("look-around/"+observer+"/"+target.Ref, uint64(b.now), uint64(searchOutOf), int64(b.noticing(observer))) {
 			continue
 		}
 		actor.Noticed = append(slices.Clip(actor.Noticed), target.Ref)

@@ -64,7 +64,7 @@ func (b *Town) chatWarmth(e Event) {
 	if b.regulars(listener, speaker) {
 		readiness += regularWarm // A familiar face (regulars.go).
 	}
-	if int(seededSample(b.Seed, "chat/warm/"+listener+"/"+speaker, uint64(day))%100) < readiness {
+	if b.chance("chat/warm/"+listener+"/"+speaker, uint64(day), uint64(100), int64(readiness)) {
 		b.warmTo(listener, speaker)
 	}
 }

@@ -104,7 +104,7 @@ func (b *Town) residentRumor(speaker, listener string, tick int64) string {
 	if b.distrusts(speaker, listener) {
 		odds++
 	}
-	if seededSample(b.Seed, "rumor/"+speaker, uint64(tick))%rumorChance >= odds {
+	if !b.chance("rumor/"+speaker, uint64(tick), uint64(rumorChance), int64(odds)) {
 		return ""
 	}
 	circle := b.circleOf(speaker)

@@ -311,7 +311,7 @@ func (r *bridgeRun) remark() {
 		if out == 0 {
 			out = 5
 		}
-		if int(seededSample(r.b.Seed, "bridge/talk/"+id, uint64(max(r.b.now, 1))+uint64(len(r.g.Played)))%100) >= 12+3*out {
+		if !r.b.chance("bridge/talk/"+id, uint64(max(r.b.now, 1))+uint64(len(r.g.Played)), uint64(100), int64(12+3*out)) {
 			continue
 		}
 		line := r.b.phrase("euchre-trick", "Nice trick.")
@@ -655,7 +655,7 @@ func (b *Town) bridgeMiss(id string, salt int) bool {
 	if miss < 4 {
 		miss = 4
 	}
-	return int(seededSample(b.Seed, "bridge/miss/"+id, uint64(max(b.now, 1))+uint64(salt))%100) < miss
+	return b.chance("bridge/miss/"+id, uint64(max(b.now, 1))+uint64(salt), uint64(100), int64(miss))
 }
 
 func (b *Town) bridgeOpen(id string, hand []string) string {
@@ -724,7 +724,7 @@ func (b *Town) bridgeCardChoice(g *BridgeTable, seat int) string {
 	id := g.Seats[g.chooser()]
 	e := b.Entities[id]
 	edge := max(e.Intellect, e.CardsSkill, 1)
-	if int(seededSample(b.Seed, "bridge/play/"+id, uint64(max(b.now, 1))+uint64(len(g.Played)))%100) < 30+6*edge {
+	if b.chance("bridge/play/"+id, uint64(max(b.now, 1))+uint64(len(g.Played)), uint64(100), int64(30+6*edge)) {
 		if card := bridgeSmart(g, legal); card != "" {
 			return card
 		}

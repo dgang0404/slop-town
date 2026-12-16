@@ -217,7 +217,7 @@ func (b *Town) readingTurn(id string, tick int64, planned spatialEffect) spatial
 	if planned.kind != "" || !b.readingFree(id) || !b.readingSpot(id, b.Entities[id]) {
 		return planned
 	}
-	if int(seededSample(b.Seed, "read/start/"+id, uint64(tick))%1000) >= b.readingChance(id) {
+	if !b.chance("read/start/"+id, uint64(tick), uint64(1000), int64(b.readingChance(id))) {
 		return planned
 	}
 	effect, fail := b.planStudy(id)

@@ -108,7 +108,7 @@ func (b *Town) acceptsEuchre(id string) bool {
 		chance /= 2
 	}
 	chance /= 1 + e.Loss.level(closedOff)
-	return int(seededSample(b.Seed, "euchre/join/"+id, uint64(max(b.now, 1)))%100) < chance
+	return b.chance("euchre/join/"+id, uint64(max(b.now, 1)), uint64(100), int64(chance))
 }
 
 func (b *Town) offerEuchre(id string) (spatialEffect, *actionFailure) {
@@ -408,7 +408,7 @@ func (r *euchreRun) remark() {
 		if out == 0 {
 			out = 5
 		}
-		if int(seededSample(r.b.Seed, "euchre/talk/"+id, uint64(max(r.b.now, 1))+uint64(len(r.g.Played)))%100) >= 12+3*out {
+		if !r.b.chance("euchre/talk/"+id, uint64(max(r.b.now, 1))+uint64(len(r.g.Played)), uint64(100), int64(12+3*out)) {
 			continue
 		}
 		pick := usable[int(seededSample(r.b.Seed, "euchre/line/"+id, uint64(max(r.b.now, 1)))%uint64(len(usable)))]
@@ -682,7 +682,7 @@ func (b *Town) wantsAlone(id string, hand []string, trump string) bool {
 	if e.Careful >= euchreHigh {
 		chance /= 2
 	}
-	return int(seededSample(b.Seed, "euchre/alone/"+id, uint64(max(b.now, 1)))%100) < chance
+	return b.chance("euchre/alone/"+id, uint64(max(b.now, 1)), uint64(100), int64(chance))
 }
 
 func (b *Town) chooseCard(g *EuchreTable, seat int) string {

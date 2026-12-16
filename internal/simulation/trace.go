@@ -15,3 +15,14 @@ type TraceLine struct {
 // nothing in play reads it, and leaving it nil changes nothing. Like
 // ApplyBundledLexicon, it's set from outside the simulation.
 var Trace func(TraceLine)
+
+// TraceNote is something the marked copy lists under a turn that isn't words
+// on the screen: a roll, a feeling changing, why a wait stopped.
+type TraceNote struct {
+	Kind string // "roll" and so on.
+	Text string // As the developer reads it, with people by name.
+}
+
+// Note, when set, is told of each such thing as it happens. Like Trace, it's
+// for the marked printouts only, and leaving it nil changes nothing.
+var Note func(TraceNote)

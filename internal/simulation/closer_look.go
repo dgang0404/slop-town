@@ -29,7 +29,7 @@ func (b *Town) closerLook(observer string, actor SpatialEntity, ref string) (lin
 		return "", false
 	}
 	if !slices.Contains(actor.Noticed, ref) {
-		if int(seededSample(b.Seed, "closer-look/"+observer+"/"+ref, uint64(b.now))%noticeOutOf) >= b.noticing(observer) {
+		if !b.chance("closer-look/"+observer+"/"+ref, uint64(b.now), uint64(noticeOutOf), int64(b.noticing(observer))) {
 			return "", false
 		}
 		found = true
