@@ -641,6 +641,13 @@ The separate staff list (`Town.Staff`, `staffPosts`, `isStaffMember`, about 110 
 - **In play nothing should change.** The printouts are compared before and after: any difference is a loop that took the workplace in by mistake.
 - **Found when the loops were checked (16 December 2026):** the workplace's interior is not a floor of its own but the top rows of the street's floor (`atWork`, `roomHeight`). A business entry is found by its floor (`businessAt`), and the street's length counts the entries (`streetRows`), so an entry for the workplace would claim the whole street and move its rows. The workplace needs a floor of its own first, which is the heart of step 3 of [workplaces](workplaces-and-economy.md) (the workplace from any place). So this commit goes with that step, as its first part, not on its own.
 
+### The full check after the staff hired from the townsfolk and one day for all (16 December 2026)
+
+- **On aff8292** (4a and 4b), the full check ran 915 tests. Two long tests failed, both of them run only in the full check:
+  - **`TestTurnBackTimeSaved`** (storage) attacked Lina Rossi at 7:21 on seed 42, when the constable used to be in sight. The constable's day has moved with the staff's, so nobody saw it and nobody was taken. The script now waits until late morning, when the constable has come into the bakery where Lina Rossi works.
+  - **`TestEveryRoadSolvesItsShare`:** the weapon road solved 18 of 30 seeds alone, under its floor of 20. In all 12 misses the weapon lay in a home of two grown-ups, the culprit and their partner, so it narrowed the culprit to two. No road named the wrong person, and every seed was solved by some road. More homes have two grown-ups now that the staff are drawn from the townsfolk and households leave grown-ups for the jobs. The floor is now 16.
+- **The replays:** 18 printouts differ, as expected until part 5. The smoke run gave the same hash twice (`60261db1…`).
+
 ### Step 3, part 4, the plan: the player's workplace is any place (16 December 2026)
 
 Every town still starts from the first map: a room five squares wide and four deep, the street in its first two columns and the workplace from the third (`addInteriorWalls`, `roomWidth`, `roomHeight`). The workplace is a space on the street's own floor, where every shop has a floor of its own. In three pieces, each its own commit:
