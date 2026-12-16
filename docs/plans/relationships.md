@@ -13,6 +13,10 @@ Two single grown-ups who keep meeting can grow drawn to each other: a hidden, on
 - **How quickly a crush cools is seeded per person,** on a range, with nature shading it (a careful person already holds on longer). The owner left the numbers to the seed. There is no one fixed speed.
 - **The four steps below are all base game.**
 
+## Shadow sides in love and intimacy (owner, 16 December 2026)
+
+**Shadow sides reach love and intimacy** (owner, 16 December 2026). The shadow sides built in the words push (step 4) shape who people are drawn to, how a relationship goes and how intimate scenes play: a Controller who wants to manage a partner's day, a Drama Queen whose quarrels flare, a Criticizer who struggles to say something kind, a Gaslighter who denies a quarrel happened, someone drawn to exactly the person who isn't good for them. Graded and seeded like everything else, the same for the player and townsfolk, and a tendency, never a certainty. **Consent always wins:** a shadow side can colour how someone flirts, sulks or asks, never whether a no is heard. The adult packs' consent rules hold over every shadow side. The base game covers attraction, dates, quarrels and breaking up; the intimate scenes belong to the grown-up pack ([mods](mods.md)), which reads the same shadow sides.
+
 ## Steps
 
 1. **Flirting.** A talk choice for someone you're drawn to or curious about: a compliment, teasing, a look held a moment too long. It's shaped by nature, mood and the seeded sense of humour ([humour](humour.md)). It can be taken well, missed, or taken badly. A flirt taken well can make the other person a little more drawn; a bad one can embarrass either of you. The player's choices follow their character, as the expletives pack does with swearing: a shy, gentle character is offered fewer bold lines, a bold one fewer timid ones.
