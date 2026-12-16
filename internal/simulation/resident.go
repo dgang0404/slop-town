@@ -4,6 +4,7 @@ package simulation
 import (
 	"net/url"
 	"slices"
+	"strings"
 )
 
 // Workers take at most one spatial action in this fixed order, after the
@@ -93,7 +94,7 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string)
 		// part 3).
 		if together := b.workersWorking(primary.Tick) >= 2; effect.kind != "" || !together {
 			for _, t := range b.tables() {
-				if first, second, ok := b.tablePair(primary, t); !together && (!ok || b.recentConversation(first, second, primary.Tick) || b.recentConversation(second, first, primary.Tick)) {
+				if first, second, ok := b.tablePair(primary, t); !together && (!ok || b.recentConversation(first, second, primary.Tick) || b.recentConversation(second, first, primary.Tick) || b.talkedLately(first, second, primary.Tick) || b.talkedLately(second, first, primary.Tick)) {
 					continue
 				}
 				talk := b.tableTalk(primary, t)
@@ -458,6 +459,24 @@ func (b *Town) recentConversation(actor, other string, tick int64) bool {
 	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < 2*b.routineLeg(); i-- {
 		e := entries[i]
 		if e.Subject == other && !e.Overheard && (e.Condition != "" || e.Checked != 0 || e.Witness != "" || (e.Reported != 0)) {
+			return true
+		}
+	}
+	return false
+}
+
+// talkedLately reports whether these two have spoken together this round
+// (half an hour on town time), whatever was said: a pair sitting at a table
+// over a game doesn't go over the same ground every minute. The two who keep
+// the table have their check-ins to pace them (recentConversation).
+func (b *Town) talkedLately(actor, other string, tick int64) bool {
+	prefix := url.PathEscape(b.WorldID) + "/"
+	if slices.Contains(tableRoles, strings.TrimPrefix(actor, prefix)) || slices.Contains(tableRoles, strings.TrimPrefix(other, prefix)) {
+		return false
+	}
+	entries := b.Notebooks[actor]
+	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < 2*b.routineLeg(); i-- {
+		if e := entries[i]; e.Action == ActionSpeak && !e.Overheard && (e.Subject == other || e.Target == other) {
 			return true
 		}
 	}

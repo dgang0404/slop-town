@@ -49,8 +49,17 @@ func TestTheBeatsTool(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "beats.sqlite")
 	playSave(t, save, strings.Repeat("wait\n", 30), "-seed", "42", "-town", "village")
 	var stdout, stderr bytes.Buffer
-	if code := run([]string{"beats", "-db", save, "-actor", "town/townsfolk-5"}, &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), "Day 1 of spring, ") {
-		t.Fatal(code, stdout.String(), stderr.String())
+	found := false // Someone in the village has a moment by now; who is the seed's.
+	for n := 1; n <= 10 && !found; n++ {
+		stdout.Reset()
+		code := run([]string{"beats", "-db", save, "-actor", fmt.Sprint("town/townsfolk-", n)}, &stdout, &stderr)
+		if code != 0 {
+			t.Fatal(code, stderr.String())
+		}
+		found = strings.Contains(stdout.String(), "Day 1 of spring, ")
+	}
+	if !found {
+		t.Fatal("nobody's moments listed", stdout.String())
 	}
 	stdout.Reset()
 	if code := run([]string{"beats", "-db", save, "-actor", "town/nobody"}, &stdout, &stderr); code == 0 {

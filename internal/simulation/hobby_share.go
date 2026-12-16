@@ -359,6 +359,11 @@ func (b *Town) countSharedHobby(id, kind string) {
 	if !b.hasHobby(id, kind) {
 		return
 	}
+	if e.ReadingFrom != 0 { // Joining in closes the book (reading.go).
+		b.finishStudy(id, &e, b.now)
+		e.BusyWith, e.BusyUntil = "", 0
+		b.Entities[id] = e
+	}
 	effect, fail := b.planHobby(id, e, Proposal{Action: hobbyAction(kind)}, kind)
 	if fail != nil || effect.kind != "hobby_practised" {
 		return

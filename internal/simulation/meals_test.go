@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -12,9 +13,21 @@ func TestTownsfolkEatBreakfast(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 2, TownVillage, 0, -1, nil) // Seed 2 has a family of four.
 	b := c.town
-	waitMinutes(t, c, 3*60, "breakfast") // Until ten: some eat late (meal_habits.go).
+	// Until ten: some eat late (meal_habits.go). A family's pleasure at
+	// eating together is looked for as they eat, before it fades.
+	shared := 0
+	for minute := range 3 * 60 {
+		waitMinutes(t, c, 1, fmt.Sprint("breakfast-", minute))
+		b = c.town
+		for n := 1; n <= b.townsfolkCount(); n++ {
+			id := b.TownsfolkID(n)
+			if e := b.Entities[id]; e.AteBy == c.clock.Tick() && e.Pleased > 0 && len(b.homeOf(id).household()) > 1 {
+				shared++
+			}
+		}
+	}
 	b = c.town
-	ate, shared := 0, 0
+	ate := 0
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		e := b.Entities[id]
@@ -22,9 +35,6 @@ func TestTownsfolkEatBreakfast(t *testing.T) {
 			continue
 		}
 		ate++
-		if e.Pleased > 0 && len(b.homeOf(id).household()) > 1 {
-			shared++
-		}
 		if larder := b.larderOn(b.homeOf(id).FloorID); b.Entities[larder].Open && inReach(e.Placement.Cell, b.Entities[larder].Placement.Cell) {
 			t.Fatal(id, "left the larder open")
 		}

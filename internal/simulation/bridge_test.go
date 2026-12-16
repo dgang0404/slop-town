@@ -69,7 +69,7 @@ func TestBridgeHandStaysPrivateAndRestores(t *testing.T) {
 	b := c.town
 	b.now = tickAt(1, 20*60)
 	cell := b.Entities[guest].Placement.Cell
-	for _, id := range []string{player, guest, clerk, b.TownsfolkID(1)} {
+	for _, id := range []string{player, guest, clerk, freeTownsperson(b)} {
 		moveTo(b, id, Placement{Cell: cell})
 		willingToPlay(b, id)
 	}
@@ -122,7 +122,7 @@ func TestABridgeGameCanFinish(t *testing.T) {
 	b := c.town
 	b.now = tickAt(1, 20*60)
 	cell := b.Entities[guest].Placement.Cell
-	for _, id := range []string{player, guest, clerk, b.TownsfolkID(1)} {
+	for _, id := range []string{player, guest, clerk, freeTownsperson(b)} {
 		moveTo(b, id, Placement{Cell: cell})
 		willingToPlay(b, id)
 		withTraits(b, id, func(e *SpatialEntity) { e.Intellect, e.Careful = 8, 5 })
@@ -157,7 +157,7 @@ func TestBridgeBiddingFollowsNature(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 4, TownVillage, 0, nil)
 	b := c.town
-	id := b.TownsfolkID(1)
+	id := freeTownsperson(b)
 	withTraits(b, id, func(e *SpatialEntity) { e.Careful, e.Curious = 9, 2 })
 	high := b.bridgeOpenAt(id)
 	withTraits(b, id, func(e *SpatialEntity) { e.Careful, e.Curious = 2, 9 })
@@ -248,7 +248,7 @@ func TestEuchreAndBridgeDoNotRunTogether(t *testing.T) {
 		b := c.town
 		b.now = tickAt(1, 20*60)
 		cell := b.Entities[guest].Placement.Cell
-		for _, id := range []string{player, guest, clerk, b.TownsfolkID(1)} {
+		for _, id := range []string{player, guest, clerk, freeTownsperson(b)} {
 			moveTo(b, id, Placement{Cell: cell})
 			willingToPlay(b, id)
 		}
@@ -275,7 +275,7 @@ func TestDummyIsNamedOnlyAfterTheLead(t *testing.T) {
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	g := &BridgeTable{Phase: "play", Strain: "S", Turn: 0, Declarer: 3, Dummy: 1}
-	g.Seats = [4]string{player, guest, clerk, b.TownsfolkID(1)}
+	g.Seats = [4]string{player, guest, clerk, freeTownsperson(b)}
 	g.Hands[0] = []string{"2C"}
 	g.Hands[1] = []string{"AS", "KH"}
 	before := b.bridgeText(player, g, nil, nil)

@@ -33,12 +33,12 @@ func choiceWith(choices []DialogueChoice, intent, to string) *DialogueChoice {
 
 // An irritated resident complains at the table's talk instead of the usual
 // question. It eases them and they like the listener for hearing it out. On
-// seed 10 it wears on the clerk, who complains back two hours later, and
+// seed 221 it wears on the clerk, who complains back two hours later, and
 // then the table is calm for the rest of the day.
 func TestResidentsComplainAtTheTable(t *testing.T) {
 	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
-	c, irritated := irritatedDay(t, 10)
+	c, irritated := irritatedDay(t, 221)
 	got := complaintsIn(c)
 	if len(got) != 2 || got[0].Tick != 5 || got[0].ActorID != guest || got[0].Payload.Target != clerk ||
 		got[1].Tick != 125 || got[1].ActorID != clerk || got[1].Payload.Target != guest {

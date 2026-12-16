@@ -13,7 +13,7 @@ func TestDiscreetTakeWitnesses(t *testing.T) {
 	for _, who := range []string{"player", "baker"} {
 		t.Run(who, func(t *testing.T) {
 			// Two given people stand a step from the crate, and one far down the street.
-			c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "near"}, {Key: "nearer"}, {Key: "far"}}}).NewCoordinator(Scope{"town", "main"}, 42)
+			c, err := fullTown(TownSetup{Town: TownTown, Given: []GivenPerson{{Key: "near"}, {Key: "nearer"}, {Key: "far"}}}).NewCoordinator(Scope{"town", "main"}, 42)
 			if err != nil {
 				t.Fatal(err)
 			}

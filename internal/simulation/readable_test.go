@@ -39,7 +39,7 @@ func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
-	someone := b.TownsfolkID(1)
+	someone := freeTownsperson(b)
 	moveTo(b, player, Placement{Cell: b.streetEnd()})
 	sharp := b.Entities[player]
 	sharp.KnownBefore = []string{someone}

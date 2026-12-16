@@ -26,8 +26,9 @@ func TestHistoryBeforeDayOne(t *testing.T) {
 			if e.Kind == pastMarried && !b.Entities[e.Actor].Married {
 				t.Fatal(seed, "a wedding for someone unmarried", e)
 			}
-			if b.isTownsperson(e.Actor) || b.isTownsperson(e.Other) {
-				t.Fatal(seed, "the player or the four in the history", e)
+			// The staff are townsfolk with a past (staff.go); the player and the two at the table have none here.
+			if !b.isTownsfolk(e.Actor) || e.Kind != pastMoved && !b.isTownsfolk(e.Other) {
+				t.Fatal(seed, "the player or the two at the table in the history", e)
 			}
 		}
 		again := townWith(t, seed, TownTown, 0, -1, nil).town

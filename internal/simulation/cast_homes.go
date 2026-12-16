@@ -26,16 +26,17 @@ import (
 func (b *Town) castIDs() []string {
 	var ids []string
 	for _, id := range b.residentIDs() {
-		if !b.isTownsfolk(id) {
+		if !b.isTownsfolk(id) || b.isStaffMember(id) { // The workplace's staff are hired townsfolk.
 			ids = append(ids, id)
 		}
 	}
 	return ids
 }
 
-// castHome reports whether this home belongs to one of the street cast.
+// castHome reports whether this home is a flat built for one of the street
+// cast. The workplace's staff are townsfolk, in their households' homes.
 func (b *Town) castHome(h *Home) bool {
-	return slices.Contains(b.castIDs(), h.Owner)
+	return !b.isTownsfolk(h.Owner) && slices.Contains(b.castIDs(), h.Owner)
 }
 
 // newApartment is a flat for this person, its door not yet on the street.
@@ -69,6 +70,9 @@ func (b *Town) addCastHomes() {
 	}
 	first := len(b.Homes)
 	for _, id := range b.castIDs() {
+		if b.isStaffMember(id) {
+			continue // They live at home, with their household (staff.go).
+		}
 		home := newApartment(id, b.Entities[id].Placement.Cell)
 		if !b.isStaffMember(id) {
 			home.Post = b.Entities[id].Placement.Cell
@@ -111,7 +115,7 @@ func (b *Town) validCastHome(h *Home) error {
 // in minutes after midnight, and how far their flat is from the workplace.
 func (b *Town) workShift(id string) (start, end, walk int64, ok bool) {
 	home := b.homeOf(id)
-	if !b.isStaffMember(id) || home == nil || !b.castHome(home) {
+	if !b.isStaffMember(id) || home == nil {
 		return 0, 0, 0, false
 	}
 	start, end = openingMinute, closingMinute
@@ -212,7 +216,7 @@ func (b *Town) afterTable(scope Scope, id string, e SpatialEntity, tick int64, a
 func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 	e := b.Entities[id]
 	home := b.homeOf(id)
-	if !b.nightOn() || home == nil || !b.castHome(home) || !e.aware() {
+	if !b.nightOn() || home == nil || !b.castHome(home) && !b.isStaffMember(id) || !e.aware() {
 		return spatialEffect{}
 	}
 	act := func(p Proposal) spatialEffect {
@@ -274,8 +278,14 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 // leaving it for bed: their job doesn't take their turn.
 func (b *Town) castAway(id string, tick int64) bool {
 	e := b.Entities[id]
+	if m := b.Mystery; m != nil && id == m.Culprit && (m.OwningUp || e.HeldUntil > 0) {
+		return true // Off to own up, or in the cell: the post waits (mystery_law.go).
+	}
+	if b.Mystery != nil && b.isStaffMember(id) && b.callOn(id, tick) != "" {
+		return true // Calling on the bereaved, as any worker may (grief.go).
+	}
 	home := b.homeOf(id)
-	if !b.nightOn() || home == nil || !b.castHome(home) {
+	if !b.nightOn() || home == nil || !b.castHome(home) && !b.isStaffMember(id) {
 		return false
 	}
 	return e.Asleep || !b.atWork(e.Placement.Cell) || b.bedDue(id, e, tick) || b.shiftOver(id, tick)

@@ -71,14 +71,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	}
 	starts[prefix+"player"] = want
 
-	for _, post := range b.staffPosts() {
-		role := post.LocalID()
-		start := b.workerOutgoing(role)
-		if b.Entities[prefix+role].Outgoing != start+b.Entities[prefix+role].Grown {
-			return nil, fmt.Errorf("invalid outgoing level for the %s", role)
-		}
-		starts[prefix+role] = start
-	}
+	// The workplace's staff are townsfolk, with natures of their own (staff.go).
 
 	for id, e := range b.Entities {
 		if err := b.validateGrowth(id, e, starts[id]); err != nil {

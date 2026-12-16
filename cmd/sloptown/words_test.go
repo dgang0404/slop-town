@@ -76,7 +76,7 @@ func TestTheGamesWordsInPlay(t *testing.T) {
 	names := castNames(t, "-seed", "42")
 	input := withCastNames("help\n"+w.Wait+"\n"+w.Greet+" porter\n"+w.News+", porter?\n"+w.Greet+"\n", names)
 	out := playSave(t, t.TempDir()+"/words.sqlite", input, "-seed", "42") // The porter already knows the player, so the greeting is a hello.
-	for _, want := range []string{w.help(), "You say, “Hi.” The porter replies", "You ask, “What's up?” The porter replies", "Say who you're greeting: " + w.Greet + " NAME."} {
+	for _, want := range []string{w.help(), "You say, “Hi.” The porter ", "You ask, “What's up?” The porter " /* replies, or nods, by their nature */, "Say who you're greeting: " + w.Greet + " NAME."} {
 		if want = withCastNames(want, names); !strings.Contains(out, want) {
 			t.Fatal(want, "\n", out)
 		}

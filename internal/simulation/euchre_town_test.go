@@ -318,8 +318,13 @@ func townPlayers(b *Town, n int) []string {
 		panic("short town")
 	}
 	var ids []string
-	for i := 1; i <= n; i++ {
-		ids = append(ids, b.TownsfolkID(i))
+	for i := 1; i <= b.townsfolkCount() && len(ids) < n; i++ {
+		if id := b.TownsfolkID(i); !b.isStaffMember(id) { // The staff may be at work (staff.go).
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) < n {
+		panic("short town")
 	}
 	return ids
 }

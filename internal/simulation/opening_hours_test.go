@@ -22,7 +22,7 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 	}
 	waitUntilTick(t, c, closing+30)
 	for _, id := range []string{workerID(t, b, 0), workerID(t, b, 1)} {
-		if w := c.town.Entities[id]; b.atWork(w.Placement.Cell) {
+		if w := c.town.Entities[id]; c.town.onDutyAt(id, c.clock.Tick()) != "" { // At the table, as anyone may be, but not working.
 			t.Fatal(id, "is still at work after closing", w.Placement)
 		}
 	}
@@ -43,8 +43,11 @@ func TestTheTownKeepsOpeningHours(t *testing.T) {
 			morning++
 		}
 	}
-	if night != 0 || morning == 0 {
-		t.Fatal(night, morning, workerTalkTicks(t, c))
+	// The workers talk again in the morning, if both are working: on seed 42
+	// the baker has the second day off (days_off.go).
+	bothIn := !c.town.offWork(workerID(t, c.town, 0), 2) && !c.town.offWork(workerID(t, c.town, 1), 2)
+	if night != 0 || (morning == 0) == bothIn {
+		t.Fatal(night, morning, bothIn, workerTalkTicks(t, c))
 	}
 	if w := c.town.Entities[workerID(t, c.town, 0)]; w.Seated {
 		t.Fatal("the baker stayed seated after opening")

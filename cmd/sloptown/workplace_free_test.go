@@ -39,7 +39,7 @@ func TestTownFreeTownOrdinaryPlay(t *testing.T) {
 			food, distance := streetFoodRoute(t, db)
 			playSave(t, path, strings.Repeat("south\n", distance)+"take "+food+"\nquit\n", args...)
 			guest := save.Town.Entities["town/guest"].Name
-			out := playSave(t, path, "walk to "+guest+"\ngreet "+guest+"\ngo into the bakery\nwait\nquit\n", args...)
+			out := playSave(t, path, strings.Repeat("north\n", distance)+"walk to "+guest+"\ngreet "+guest+"\ngo into the bakery\nwait\nquit\n", args...) // Back up the street, where the table is in sight.
 			if !strings.Contains(out, "Hello.") && !strings.Contains(out, "You say") {
 				t.Fatal("expected a greeting", out)
 			}

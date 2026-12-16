@@ -233,6 +233,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if listener != "" && b.addressed(listener, events) {
 		listener = ""
 	}
+	storied := map[string]bool{} // Staff whose turn the story took.
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		if id == primary.ActorID {
@@ -251,7 +252,14 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		if !handled {
 			effect, handled = b.callingTurn(primary.Scope, id, clock.Tick()) // Calling on the bereaved (grief.go).
 		}
-		if !handled {
+		if b.isStaffMember(id) {
+			// The story reaches the staff as anyone; the rest of their day is
+			// the cast's turn (cast_homes.go).
+			if !handled {
+				continue
+			}
+			storied[id] = true
+		} else if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 			if effect.kind == "" {
@@ -282,10 +290,19 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 	}
 	for _, id := range b.castIDs() { // The street cast's own day (cast_homes.go).
-		if id == primary.ActorID || b.Entities[id].PausedUntil > clock.Tick() {
+		if id == primary.ActorID || storied[id] || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" { // A game is played out, as by the townsfolk.
 			continue
 		}
-		effect := b.castTurn(primary.Scope, id, clock.Tick())
+		var effect spatialEffect
+		if e := b.Entities[id]; e.BusyWith == ActionStudy && e.ReadingFrom != 0 {
+			// Someone reading reads on until the book is closed (reading.go).
+			effect = b.readingTurn(id, clock.Tick(), effect)
+			if b.Entities[id].BusyWith == ActionStudy && effect.kind == "" {
+				continue
+			}
+		} else {
+			effect = b.castTurn(primary.Scope, id, clock.Tick())
+		}
 		effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 		if effect.kind == "" {
 			effect = b.hobbyShareTurn(id, clock.Tick())
@@ -297,6 +314,10 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		effect = b.pokerTurn(id, clock.Tick(), effect)    // holdem.go
 		effect = b.footballTurn(id, clock.Tick(), effect) // football.go
 		effect = b.cricketTurn(id, clock.Tick(), effect)  // cricket.go
+		effect = b.readingTurn(id, clock.Tick(), effect)  // Off shift, the staff read as anyone (reading.go).
+		if !b.onShift(id) {
+			effect = b.courtshipTurn(id, clock.Tick(), effect) // And court, off shift too (courtship.go).
+		}
 		if effect.kind == "" {
 			continue
 		}
@@ -333,12 +354,7 @@ func (b *Town) townsfolkNames() []string {
 			names = append(names, e.Name)
 		}
 	}
-	for _, post := range b.staffPosts() { // And the workplace's staff.
-		if e, ok := b.Entities[prefix+post.LocalID()]; ok && b.isPersonName(e.Name) && e.Name != post.Role {
-			names = append(names, e.Name)
-		}
-	}
-	return names
+	return names // The workplace's staff are townsfolk.
 }
 
 // neededOuting is the move of a townsperson without a job whose day's outing

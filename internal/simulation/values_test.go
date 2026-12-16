@@ -112,7 +112,11 @@ func TestValuesGuideWhatPeopleDo(t *testing.T) {
 	}
 	natures(b, a, 5, 5, 5, 5)
 	natures(b, p, 5, 5, 5, 5)
-	withTraits(b, a, func(e *SpatialEntity) { e.Values = nil })
+	withTraits(b, a, func(e *SpatialEntity) {
+		e.Values = nil
+		e.Affection = map[string]int{p: 2} // Room to warm, whatever the seed's couple feels.
+		e.AffectionFade = b.renewed(nil, e.Affection, p, b.affectionStep())
+	})
 	before := b.Entities[a].Affection[p]
 	b.warmTo(a, p)
 	plain := b.Entities[a].Affection[p] - before

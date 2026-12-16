@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -38,9 +37,10 @@ func TestEveryoneHasAPersonality(t *testing.T) {
 	if traits := b.Traits("town/guest"); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.Entities["town/guest"].Outgoing}) {
 		t.Fatal(traits)
 	}
-	// The workers have all five, the outgoing level from the seed.
+	// The workers have all five, the outgoing level from the seed, drawn as
+	// any townsperson's (they're hired townsfolk, step 3, part 3).
 	baker := workerID(t, b, 0)
-	if traits := b.Traits(baker); len(traits) != 5 || traits[0] != (Trait{"outgoing", b.workerOutgoing(strings.TrimPrefix(baker, "town/")) + b.Entities[baker].Grown}) {
+	if traits := b.Traits(baker); len(traits) != 5 || traits[0] != (Trait{"outgoing", seededOutgoing(seededSample(b.Seed, "confidence/"+baker, 0)) + b.Entities[baker].Grown}) {
 		t.Fatal(traits)
 	}
 	// The same seed gives the same people; another seed, other people.
@@ -134,16 +134,16 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 	}
 }
 
-// The workers' outgoing level comes from the seed, and a save that changes
-// it is rejected, as for the table's guests.
+// The workers' outgoing level comes from the seed, as any townsperson's,
+// and a save that changes it is rejected.
 func TestWorkersOutgoingLevelIsChecked(t *testing.T) {
 	t.Parallel()
 	c := fullFeelingsTown(t, 42)
 	b := c.town
 	for _, post := range b.staffPosts() {
-		role := post.LocalID()
-		if got := b.Entities["town/"+role].Outgoing; got != b.workerOutgoing(role) || got < 1 || got > maxOutgoing {
-			t.Fatal(role, got)
+		id := "town/" + post.LocalID()
+		if got := b.Entities[id].Outgoing; got != seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))+b.Entities[id].Grown || got < 1 || got > maxOutgoing {
+			t.Fatal(id, got)
 		}
 	}
 	if !restores(t, b, c) {

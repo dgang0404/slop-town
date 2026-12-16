@@ -73,6 +73,9 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 			for _, id := range bz.Helpers {
 				start, end := now.shiftOf(bz, id)
 				in := now.Entities[id].Placement.Cell.FloorID == bz.FloorID
+				if now.offWork(id, 1) && now.Entities[id].Outing != "" {
+					continue // On their day off, in only on an outing of their own: looking for a friend there, say (seek.go).
+				}
 				if away(id, in) {
 					onShift[id]++ // Out with a delivery, and back (supply_chains.go).
 					continue

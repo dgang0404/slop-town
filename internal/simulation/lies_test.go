@@ -33,24 +33,24 @@ func rumorDay(t *testing.T, seed int64) *Coordinator {
 }
 
 // Residents make up rumors at the table about the person they're talking to.
-// On seed 65 the clerk tells the guest at opening that the first worker saw
+// On seed 48 the clerk tells the guest at nine that the first worker saw
 // them sit down. The second worker overhears it and asks the first two hours
 // later. The first didn't see it, so the asker trusts the clerk less. The
 // player, by the table, has it as an open lead.
 func TestResidentsMakeUpRumors(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := rumorDay(t, 65)
+	c := rumorDay(t, 48) // Seed 65 until the staff were hired (step 3, part 3).
 	b := c.town
 	witness, asker := workerID(t, b, 0), workerID(t, b, 1)
 	name := b.Entities[witness].Name
 	told, checked := rumorsIn(c)
 	t.Logf("%s, %s, is named; told at %d, checked at %d", name, witness, told[0].Tick, checked[0].Tick)
-	if len(told) != 1 || told[0].Tick != 4 || told[0].ActorID != clerk || told[0].Payload.Target != guest || told[0].Payload.Dialogue.RumorWitness != witness ||
+	if len(told) != 1 || told[0].Tick != 124 || told[0].ActorID != clerk || told[0].Payload.Target != guest || told[0].Payload.Dialogue.RumorWitness != witness ||
 		told[0].Payload.Dialogue.Words != name+" told me "+b.pronounSubject(witness)+" saw you sit down." {
 		t.Fatal(told)
 	}
-	if len(checked) != 1 || checked[0].Tick != 124 || checked[0].ActorID != asker || checked[0].Payload.Target != witness ||
+	if len(checked) != 1 || checked[0].Tick != 244 || checked[0].ActorID != asker || checked[0].Payload.Target != witness ||
 		!isAny(b, checked[0].Payload.Dialogue.Reply, "reply-witness-denied") || checked[0].Payload.Dialogue.Words != named(c.town, "The clerk said you saw the guest sit down. Is that right?") {
 		t.Fatal(checked)
 	}
@@ -93,12 +93,12 @@ func TestResidentsMakeUpRumors(t *testing.T) {
 }
 
 // Someone who overhears a rumor naming them knows at once whether they saw
-// it. On seed 51 the guest names the second worker, who saw none of it and
+// it. On seed 161 the guest names the second worker, who saw none of it and
 // trusts the guest less for it, though one lie isn't enough to distrust them.
 func TestTheNamedWitnessKnows(t *testing.T) {
 	t.Parallel()
 	const guest = "town/guest"
-	c := rumorDay(t, 51)
+	c := rumorDay(t, 161)
 	b := c.town
 	named := workerID(t, b, 1)
 	told, checked := rumorsIn(c)

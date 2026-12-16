@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"slices"
+	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
@@ -110,7 +111,7 @@ func (b *Town) handOf(id string) *Hand {
 func (b *Town) spareGrownUps(key string) []int {
 	var spare []int
 	for i := 1; i <= b.townsfolkCount(); i++ {
-		if id := b.TownsfolkID(i); !b.isChild(id) && b.workplaceOf(id) == nil && b.handOf(id) == nil {
+		if id := b.TownsfolkID(i); !b.isChild(id) && b.workplaceOf(id) == nil && b.handOf(id) == nil && !b.isStaffMember(id) {
 			spare = append(spare, i)
 		}
 	}
@@ -351,4 +352,33 @@ func (b *Town) hireToBalance(spare []int) {
 			return
 		}
 	}
+}
+
+// hireStaff gives each of the workplace's posts a grown-up townsperson with
+// no other work, drawn by the seed, like a business hiring
+// (docs/plans/full-town-cleanup.md, step 3, part 3). The post's placeholder,
+// made with the room, gives them their place at the start of the day and
+// goes.
+func (b *Town) hireStaff() error {
+	prefix := url.PathEscape(b.WorldID) + "/"
+	var pool []int
+	for i := 1; i <= b.townsfolkCount(); i++ {
+		if !b.isChild(b.TownsfolkID(i)) && !slices.Contains(b.lawOfficers, i) {
+			pool = append(pool, i)
+		}
+	}
+	if len(pool) < len(b.Staff) {
+		return fmt.Errorf("a town of %d hasn't enough grown-ups for the %s's %d posts", b.Population, b.InteriorKind, len(b.Staff))
+	}
+	shuffle(b.Seed, "town/staff", pool)
+	for i := range b.Staff {
+		post := prefix + b.Staff[i].LocalID()
+		hired := b.TownsfolkID(pool[i])
+		e, placeholder := b.Entities[hired], b.Entities[post]
+		e.Placement, e.RestInPlacePercent, e.BakingBouts = placeholder.Placement, placeholder.RestInPlacePercent, placeholder.BakingBouts
+		b.Entities[hired] = e
+		delete(b.Entities, post)
+		b.Staff[i].PersonID = strings.TrimPrefix(hired, prefix)
+	}
+	return nil
 }

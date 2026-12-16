@@ -24,20 +24,20 @@ func rumorDayFond(t *testing.T, seed int64, id, toward string, level int) *Coord
 	return c
 }
 
-// On seed 65 the clerk tells the guest the first worker saw them sit down, and
+// On seed 48 the clerk tells the guest the first worker saw them sit down, and
 // the second worker asks the first about it two hours later. The first didn't
 // overhear it, but the question tells them their name was used. They now
 // trust the clerk less, and if they liked the clerk they like them a step less.
 func TestTheWitnessFindsOutWhenAsked(t *testing.T) {
 	t.Parallel()
 	const player, clerk = "town/player", "town/clerk"
-	c := fullFeelingsTown(t, 65)
+	c := fullFeelingsTown(t, 48)
 	witness, asker := workerID(t, c.town, 0), workerID(t, c.town, 1)
 	fondOf(c, witness, clerk, likedLevel)
 	moveTo(c.town, player, c.town.Entities["town/guest"].Placement)
 	waitUntilTick(t, c, 660)
 	told, checked := rumorsIn(c)
-	if len(checked) != 1 || checked[0].Tick != 124 || checked[0].ActorID != asker || checked[0].Payload.Target != witness ||
+	if len(checked) != 1 || checked[0].Tick != 244 || checked[0].ActorID != asker || checked[0].Payload.Target != witness ||
 		!isAny(c.town, checked[0].Payload.Dialogue.Reply, "reply-witness-denied") {
 		t.Fatal(checked)
 	}
@@ -57,12 +57,12 @@ func TestTheWitnessFindsOutWhenAsked(t *testing.T) {
 }
 
 // A witness who overhears a rumor using their name likes the teller a step
-// less, as well as trusting them less. On seed 49 the clerk names the player,
+// less, as well as trusting them less. On seed 61 the clerk names the player,
 // and the player cools toward the clerk but not the guest.
 func TestTheWitnessWhoOverhearsCools(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := fullFeelingsTown(t, 49)
+	c := fullFeelingsTown(t, 61)
 	b := c.town
 	me := b.Entities[player]
 	me.Affection = map[string]int{clerk: 2, guest: 2}
@@ -87,7 +87,7 @@ func TestTheWitnessWhoOverhearsCools(t *testing.T) {
 // A witness asked about a telling they overheard has reacted to it already.
 func TestTheWitnessReactsOncePerTelling(t *testing.T) {
 	t.Parallel()
-	c := rumorDay(t, 65)
+	c := rumorDay(t, 48)
 	b := c.town
 	_, checked := rumorsIn(c)
 	if len(checked) == 0 {

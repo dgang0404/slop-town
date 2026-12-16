@@ -351,7 +351,7 @@ func TestTheStaffHaveDaysOff(t *testing.T) {
 			continue
 		}
 		e := c.town.Entities[who]
-		if b.ClockMinute(tick) < 18*60 && b.atWork(e.Placement.Cell) && b.workplaceOf(who) == nil && e.Outing != c.town.InteriorID {
+		if c.town.onDutyAt(who, tick) != "" { // At the table or in the shop as anyone may be, but not at their post.
 			t.Fatal(e.Name, "went to work on a day off at", b.ClockMinute(tick))
 		}
 		if b.homeAt(e.Placement.Cell) != b.homeOf(who) && !out {

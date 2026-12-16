@@ -63,7 +63,7 @@ func TestOnMediumTheWorkersKnowThePlayer(t *testing.T) {
 	const player = "town/player"
 	b := fullTownOn(t, Medium, true).town
 	workers := []string{workerID(t, b, 0), workerID(t, b, 1)}
-	if !slices.Equal(b.Entities[player].KnownBefore, workers) {
+	if known := slices.Sorted(slices.Values(b.Entities[player].KnownBefore)); !slices.Equal(known, slices.Sorted(slices.Values(workers))) {
 		t.Fatal(b.Entities[player].KnownBefore)
 	}
 	for _, id := range workers {

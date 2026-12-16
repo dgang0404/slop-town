@@ -76,7 +76,7 @@ func (b *Town) addFood() {
 	row := int64(stand.Placement.Cell.Y)
 	for _, step := range []int64{1, -1, 2, -2} {
 		r := row + step
-		if r >= roomHeight && r < roomHeight+rows && r != int64(b.streetEnd().Y) {
+		if r >= roomHeight && r < roomHeight+rows-1 { // Not the last row of homes, graveyard or none (graveyard.go).
 			row = r
 			break
 		}

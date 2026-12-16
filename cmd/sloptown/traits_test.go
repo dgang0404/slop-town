@@ -27,7 +27,13 @@ func TestProfileShowsPersonality(t *testing.T) {
 	if out := profile("town/player"); !strings.Contains(out, "Strength: ") || !strings.Contains(out, "Personality: outgoing ") || !strings.Contains(out, "Emotional endurance: ") || !strings.Contains(out, "Mood: ") {
 		t.Fatal(out)
 	}
-	if out := profile("town/person-1"); !strings.Contains(out, "Personality: outgoing ") {
+	db := openBakeDB(t, town)
+	var save struct {
+		Town simulation.Town `json:"town"`
+	}
+	loadBakeSave(t, db, &save)
+	db.Close()
+	if out := profile("town/" + save.Town.Staff[0].PersonID); !strings.Contains(out, "Personality: outgoing ") { // The workplace's first post.
 		t.Fatal(out)
 	}
 	if out := profile("town/guest"); !strings.Contains(out, "Personality: outgoing ") {

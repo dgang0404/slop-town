@@ -603,6 +603,28 @@ Every rule that touches the staff already reaches them through their post's pers
 
 The printouts change throughout, as expected until part 5. The tests already find the staff by role (`workerID`, `castID`, `castNames`), so they follow.
 
+### Step 3, part 3, fourth piece, first commit: the posts are held by townsfolk (16 December 2026)
+
+- **What changed:** each workplace post now hires a grown-up townsperson with no other job, drawn by the seed (`staff.go`, `hireStaff`). The town makes as many fewer extra people as it has posts, so its size is unchanged. The staff keep their own household's home: no flat is built for them (`cast_homes.go`). They keep the skill the post had (baking). Content version 270; older saves don't load, as agreed for this step.
+- **Bugs this found and fixed:**
+  - Small villages could be left with no shopkeeper once the staff came out of the grown-ups. Households now leave enough grown-ups for the staff, the law and a shop (`family.go`).
+  - The mystery could choose a staff member as the victim, and a staff member can't die, so the save wouldn't load. The victim is now always someone off the staff; the culprit can be anyone (`mystery.go`).
+  - A staff culprit never did the deed, and staff never went to funerals or called on the bereaved. The story's turns now reach the staff (`outings.go`). So do reading and courting, in their own time only.
+  - A game of cards or sport was cut short when a staff player took a staff turn. Someone mid-game now plays it out (`outings.go`).
+  - Two people at a table spoke every minute, which kept stopping the player's waits. A pair who spoke in the last two legs of the round waits (`resident.go`, `talkedLately`). The two who keep the table are left as they were, because their talk carries the rumour scenes.
+  - Someone who never eats breakfast kept the larder open all morning (`meals.go`).
+  - A staff member reading who joined a hobby meeting was left with the book open, and the save wouldn't load. Joining in closes the book (`hobby_share.go`), and a staff member reads on until they close it (`outings.go`).
+  - A staff culprit who chose to own up was walked back to their post every minute by the workplace's routine. The police station's door is on the workplace's corner, so they never got there. The post now waits while the culprit owns up or is held, and while a staff member calls on the bereaved, as any worker may (`cast_homes.go`, `castAway`).
+  - In a mystery town the laying coop could stand a row away from where it stands in the same town without the mystery, because "the street's last row" counted the graveyard. It now counts the homes only (`food_eggs.go`). Towns without a graveyard are unchanged (checked on 60 towns).
+  - A prickly speaker's lead-in lower-cased the name that followed ("To be plain with you, lina Rossi"). Names keep their capital (`table_ways.go`, `lowerOpening`).
+- **Tests:** about 60 tests assumed the old staff (fixed IDs, a baker always at work, a flat of their own, the ID order). They now find the staff by role, allow days off and evenings out, and skip staff where they test free townsfolk (`freeTownspeople`). Scenes tied to one seed's minute moved to new seeds found by one search over seeds 1–260: the named player (49 → 61), the asked witness (65 → 48), the complaint (10 → 221), the table settling (1, 2, 11, 53), the discreet pickup (4 → 3). Calling on the bereaved looks at 12 towns, not 8: most victims now live alone, with nobody at home to call on. The beats tool test takes anyone with a moment, not one fixed person.
+- **The short suite** (`go test -short ./...`) passes, with the three tests above fixed after its first run.
+- **Found, not fixed:**
+  - Nobody bakes on the baker's day off. The second commit (one day for everyone who works) closes it.
+  - The census doesn't show a staff member's job at the workplace. The third commit closes it.
+  - **Courtship is rare, before and after.** Over three weeks in a town, 1 of 21 hopefuls found someone before this commit (seeds 1–8), and 0 of 31 after it (seeds 1–32). On seed 2 only 3 of 24 people grew drawn to anyone at all. The courtship test passed on the one lucky seed. This is courtship's own tuning, now a roadmap item with jobs (owner, 16 December 2026), and `TestCourtshipOverThreeWeeks` is skipped until then, with the reason in the test.
+  - Reading is healthy: over three weeks most hopefuls became learned on 14 of 16 seeds. Its test moved from seed 7 (3 of 6) to seed 5. The rumour passed on by the guest now comes at the next table round, so that test no longer pins the minute.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.

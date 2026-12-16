@@ -93,7 +93,7 @@ func TestAnIntrovertTalkedOverIsEmbarrassed(t *testing.T) {
 func TestTheTableSettles(t *testing.T) {
 	t.Parallel()
 	const guest, clerk = "town/guest", "town/clerk"
-	for _, seed := range []int64{1, 5, 26, 28} { // Seeds 11 and 23 lost their talking-over to a worker's day off (step 3, part 3).
+	for _, seed := range []int64{1, 2, 11, 53} { // Seeds 5, 26 and 28 lost their talking-over, or their calm, when the staff were hired (step 3, part 3).
 		c, irritated := irritatedDay(t, seed)
 		over := tableTalkOvers(c)
 		if len(over) == 0 {

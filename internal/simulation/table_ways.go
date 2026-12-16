@@ -94,7 +94,7 @@ func (b *Town) askOneAtTable(view Observation, line SpeechLine) (spatialEffect, 
 	name := b.Entities[line.To].Name
 	message := b.quietAskMessage(name, x.Words, x.Reply)
 	if line.Intent == drawInIntent {
-		message = b.drawInMessage(name, capitalized(name)+", "+lowerFirst(x.Words), x.Reply)
+		message = b.drawInMessage(name, capitalized(name)+", "+b.lowerOpening(x.Words), x.Reply)
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: line.To, Dialogue: x},
 		message: message, entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
@@ -105,6 +105,21 @@ func capitalized(s string) string {
 		return s
 	}
 	return strings.ToUpper(s[:1]) + s[1:]
+}
+
+// lowerOpening lower-cases the first letter of words that now follow
+// something else, unless they open with "I" or with someone's name: “To be
+// plain with you, Lina Rossi introduced herself to me.”
+func (b *Town) lowerOpening(words string) string {
+	if words == "I" || strings.HasPrefix(words, "I ") || strings.HasPrefix(words, "I'") || strings.HasPrefix(words, "I’") {
+		return words
+	}
+	for _, e := range b.Entities {
+		if e.Kind == Actor && e.Name != "" && b.isPersonName(e.Name) && strings.HasPrefix(words, e.Name) {
+			return words
+		}
+	}
+	return lowerFirst(words)
 }
 
 func lowerFirst(s string) string {

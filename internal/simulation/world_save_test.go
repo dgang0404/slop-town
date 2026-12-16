@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"bytes"
+	"strconv"
 	"testing"
 )
 
@@ -29,7 +30,7 @@ func TestTownSnapshotRoundTrip(t *testing.T) {
 		for _, tc := range []struct{ old, new string }{
 			{`"version":1`, `"version":2`},
 			{`"GeneratorVersion":1`, `"GeneratorVersion":99`},
-			{`"ContentVersion":269`, `"ContentVersion":99`},
+			{`"ContentVersion":` + strconv.Itoa(latestContentVersion), `"ContentVersion":99`},
 			{`"town/player":`, `"town/missing":`},
 			{`"HolderID":"town/object-1"`, `"HolderID":"town/missing"`},
 			{`"version":1`, `"version":1,"version":1`},

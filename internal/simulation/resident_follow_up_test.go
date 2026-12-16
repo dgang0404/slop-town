@@ -12,7 +12,7 @@ func TestResidentsFollowTheThread(t *testing.T) {
 	c := villageAt(t, Easy, 42)
 	b := c.town
 	a, o := "town/"+b.staffPosts()[0].LocalID(), "town/"+b.staffPosts()[1].LocalID()
-	lina := b.TownsfolkID(1)
+	lina := freeTownsperson(b)
 	// Introduced, as coworkers come to be (they start as strangers in a village).
 	b.appendSighting(o, NotebookEntry{Tick: 1, SourceSequence: 1, Subject: a, Target: o, Action: ActionIntroduce})
 	b.appendSighting(a, NotebookEntry{Tick: 2, SourceSequence: 2, Subject: o, Target: a, Action: ActionIntroduce})
@@ -58,7 +58,7 @@ func TestTheTableFollowsTheThread(t *testing.T) {
 	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
-	guest, clerk, lina := "town/guest", "town/clerk", b.TownsfolkID(1)
+	guest, clerk, lina := "town/guest", "town/clerk", freeTownsperson(b)
 	for _, id := range []string{guest, clerk} {
 		withTraits(b, id, func(e *SpatialEntity) {
 			e.Intellect = thoughtfulLevel

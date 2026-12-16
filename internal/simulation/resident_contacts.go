@@ -20,7 +20,9 @@ func (b *Town) residentIDs() []string {
 		}
 	}
 	for n := 1; n <= b.townsfolkCount(); n++ {
-		ids = append(ids, b.TownsfolkID(n))
+		if id := b.TownsfolkID(n); !b.isStaffMember(id) { // Listed above.
+			ids = append(ids, id)
+		}
 	}
 	return ids
 }

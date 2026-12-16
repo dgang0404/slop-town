@@ -142,3 +142,18 @@ func midPlayer(c *Coordinator) {
 	e.Outgoing, e.OutgoingStart, e.Leaning, e.Grown = middleOutgoing, middleOutgoing, 0, 0
 	c.town.Entities["town/player"] = e
 }
+
+// freeTownspeople are the grown-up townsfolk outside the workplace's staff,
+// who are hired from the townsfolk and may be at work (staff.go).
+func freeTownspeople(b *Town) []string {
+	var free []string
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if id := b.TownsfolkID(n); !b.isStaffMember(id) && !b.isChild(id) {
+			free = append(free, id)
+		}
+	}
+	return free
+}
+
+// freeTownsperson is the first of them.
+func freeTownsperson(b *Town) string { return freeTownspeople(b)[0] }

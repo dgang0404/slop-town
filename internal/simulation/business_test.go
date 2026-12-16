@@ -83,7 +83,8 @@ func TestADayAtWork(t *testing.T) {
 		for n := 1; n <= now.townsfolkCount(); n++ {
 			id := now.TownsfolkID(n)
 			at := now.Entities[id].Placement.Cell
-			if now.workplaceOf(id) == nil && (now.inPlace(at, now.InteriorID) || now.businessAt(at) != nil) {
+			working := (now.workplaceOf(id) != nil || now.isStaffMember(id)) && !now.offWork(id, 1) // At work, not visiting (days_off.go, staff.go).
+			if !working && (now.inPlace(at, now.InteriorID) || now.businessAt(at) != nil) {
 				visited[id] = true
 			}
 		}
@@ -94,6 +95,9 @@ func TestADayAtWork(t *testing.T) {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		k := b.kindOf(bz)
+		if b.offWork(bz.Worker, 1) {
+			continue // Their day off (days_off.go).
+		}
 		// They're there for all of opening hours, except that a shop opening
 		// at 7:00, when the story starts, waits on the first day's walk.
 		hours := (k.Closes - k.Opens) * 60

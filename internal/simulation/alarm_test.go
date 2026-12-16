@@ -14,19 +14,23 @@ func TestShoutForHelp(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
 	c := townWith(t, 42, TownTown, 0, -1, nil)
-	for minute := range 2*60 + 20 { // To 9:20, the station open and its officers about.
+	// Until an officer is out on the street: their shifts and days off are
+	// their own (days_off.go).
+	var officer string
+	b := c.town
+	for minute := 0; officer == "" && minute < 2*minutesPerDay; minute++ {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
-	}
-	// Stand beside an officer out on the street, so they're sure to hear.
-	b := c.town
-	var officer string
-	for _, id := range staffOf(b.station()) {
-		if b.outdoors(b.Entities[id].Placement.Cell) {
-			officer = id
+		b = c.town
+		for _, id := range staffOf(b.station()) {
+			_, _, start, end, ok := b.workShiftOf(id)
+			if minute := b.ClockMinute(c.clock.Tick()); b.outdoors(b.Entities[id].Placement.Cell) && ok && !b.offWork(id, townDay(c.clock.Tick())) && minute >= start && minute < end {
+				officer = id
+			}
 		}
 	}
+	// Stand beside them, so they're sure to hear.
 	if officer == "" {
 		t.Fatal("no officer on the street")
 	}
@@ -38,12 +42,12 @@ func TestShoutForHelp(t *testing.T) {
 	if !slices.ContainsFunc(c.town.Callouts, func(o Callout) bool { return o.Officer == officer && o.Caller == player }) {
 		t.Fatal("the officer didn't hear it", c.town.Callouts)
 	}
+	// Every officer who heard comes, on duty or not (days_off.go).
 	came := false
-	for minute := range answerFor {
+	for minute := 0; minute < answerFor && (!came || len(c.town.Callouts) != 0); minute++ {
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("after-", minute), ActionWait, ActionArgs{}))
 		if strings.Contains(r.Message, "“What's the trouble?”") {
 			came = true
-			break
 		}
 	}
 	if !came || len(c.town.Callouts) != 0 {

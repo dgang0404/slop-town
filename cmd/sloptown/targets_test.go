@@ -39,9 +39,10 @@ func TestTownClarification(t *testing.T) {
 	for _, name := range []string{"flour box", "tea box"} {
 		b.Entities["town/"+name] = simulation.SpatialEntity{Name: name, Kind: simulation.Container, Open: true, Placement: here}
 	}
-	baker := b.Entities["town/person-1"] // The village's baker, brought to the player.
+	bakerID := "town/" + b.Staff[0].PersonID // The village's baker, a hired townsperson, brought to the player.
+	baker := b.Entities[bakerID]
 	baker.Placement = here
-	b.Entities["town/person-1"] = baker
+	b.Entities[bakerID] = baker
 	data, err := b.Snapshot()
 	if err != nil {
 		t.Fatal(err)
@@ -100,7 +101,7 @@ func TestTownClarification(t *testing.T) {
 	}
 	bakerActs := func(request string, action simulation.ActionKind, ref string) {
 		t.Helper()
-		r, _, err := storage.SubmitTown(path, scope, "town/person-1", simulation.Proposal{
+		r, _, err := storage.SubmitTown(path, scope, bakerID, simulation.Proposal{
 			Scope: scope, Version: 1, RequestID: request, Action: action, Args: simulation.ActionArgs{Target: ref},
 		})
 		if err != nil || r.Status != "accepted" {

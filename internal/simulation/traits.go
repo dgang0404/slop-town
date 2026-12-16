@@ -26,12 +26,6 @@ import (
 // complaints half as long again before each step fades, and a calm one
 // (3 or less) half as long. Being pleased is unaffected. Curious, Careful and
 // Warm are in place for the slices that use them.
-const workerOutgoingVersion = 60
-
-// workerOutgoing is where a worker's outgoing level starts.
-func (b *Town) workerOutgoing(role string) int {
-	return seededOutgoing(seededSample(b.Seed, "confidence/"+role, 0))
-}
 
 const (
 	traitMiddle   = 5
@@ -76,16 +70,6 @@ func (b *Town) giveTraits() {
 		return
 	}
 	player := url.PathEscape(b.WorldID) + "/player"
-	if b.ContentVersion >= workerOutgoingVersion {
-		for _, post := range b.staffPosts() {
-			role := post.LocalID()
-			id := url.PathEscape(b.WorldID) + "/" + role
-			if e := b.Entities[id]; e.Kind == Actor && e.Outgoing == 0 {
-				e.Outgoing = b.workerOutgoing(role)
-				b.Entities[id] = e
-			}
-		}
-	}
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue

@@ -136,7 +136,7 @@ func (b *Town) townsfolkCount() int {
 	if b.Population == 0 {
 		return 0
 	}
-	return b.Population - len(b.staffPosts()) - len(tableRoles)
+	return b.Population - len(tableRoles) // The workplace's staff are townsfolk, hired (staff.go).
 }
 
 // TownsfolkID is the ID of the nth of the seed's residents, counting from 1.
@@ -216,21 +216,7 @@ func (b *Town) addTownsfolk(size string, population int) error {
 		person.Name = name
 		b.Entities[prefix+role] = person
 	}
-	// So are the workplace's staff, drawn last of all (step 3, part 3).
-	for _, post := range b.staffPosts() {
-		id := prefix + post.LocalID()
-		person, ok := b.Entities[id]
-		if !ok {
-			continue
-		}
-		name, err := draw(id)
-		if err != nil {
-			return err
-		}
-		person.Name = name
-		b.Entities[id] = person
-	}
-	return nil
+	return nil // The workplace's staff are townsfolk, with names already (step 3, part 3).
 }
 
 // isTownsfolk reports whether an ID is one of the seed's residents.

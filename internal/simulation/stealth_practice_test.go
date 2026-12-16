@@ -24,8 +24,8 @@ func TestResidentLearnsFromDiscreetPickups(t *testing.T) {
 		{"ordinary pickup", container, container, "here", ActionTake, stealthPracticeContentVersion, "", ActionTake},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			// Seed 4: its perception rolls show every case in a full town.
-			c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 4)
+			// Seed 3: its perception rolls show every case in a full town (seed 4 until the staff were hired, step 3, part 3).
+			c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 3)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -18,7 +18,9 @@ func TestEasyStartsWithAHistory(t *testing.T) {
 	names := castNames(t, "-seed", "42", "-difficulty", "easy")
 	for _, want := range []string{
 		"The porter is a familiar face.",
-		"People I’ve met\n\n" + clerk + "\nI’ve known them from around town for a while.\n\n" + guest + "\nI’ve known them from around town for a while.\n\nThe baker\nI’ve known them from around town for a while.\n\nThe porter\nI’ve known them from around town for a while.",
+		"People I’ve met\n\n" + clerk + "\nI’ve known them from around town for a while.\n\n" + guest + "\nI’ve known them from around town for a while.",
+		"\n\nThe baker\nI’ve known them from around town for a while.", // Among the townsfolk, hired (staff.go).
+		"\n\nThe porter\nI’ve known them from around town for a while.",
 		"Caspian Osei\nI’ve known them from around town for a while.",
 	} {
 		if want = withCastNames(want, names); !strings.Contains(out, want) {

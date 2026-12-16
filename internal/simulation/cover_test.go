@@ -24,6 +24,7 @@ func TestCrateScreensAResidentFromOneSide(t *testing.T) {
 	hider.Placement = box.Placement
 	hider.Placement.Cell.X++
 	item.Placement = Placement{HolderID: baker}
+	hider.Coordination = middleCoordination // Ordinary hands: a deft one sets the spoon down without a sound (coordination.go).
 	b.Entities[player], b.Entities[baker], b.Entities[spoon] = across, hider, item
 	side := hider.Placement
 	side.Cell.Y++

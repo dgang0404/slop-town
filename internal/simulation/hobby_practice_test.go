@@ -16,7 +16,7 @@ func TestPracticeInAVillage(t *testing.T) {
 	me := b.Entities[player]
 	me.Hobbies = []Hobby{{Kind: "painting", Skill: 1}, {Kind: "music", Skill: 3}}
 	b.Entities[player] = me
-	neighbour := b.TownsfolkID(1)
+	neighbour := freeTownsperson(b)
 	moveTo(b, neighbour, Placement{Cell: me.Placement.Cell})
 	opts, err := c.AvailableActions(player)
 	if err != nil || !slices.Contains(opts, ActionOption{Action: hobbyAction("painting")}) || me.Hobbies[0].LastPractice != 0 {
@@ -117,7 +117,7 @@ func TestSpareEvenings(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
-	id := b.TownsfolkID(1)
+	id := freeTownsperson(b)
 	moveTo(b, id, Placement{Cell: b.homeOf(id).Entry})
 	count := func(curiosity int) int {
 		e := b.Entities[id]

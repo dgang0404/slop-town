@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -147,12 +148,16 @@ func TestVisiting(t *testing.T) {
 	const player = "town/player"
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
 	b := c.town
-	h := b.Homes[0]
+	// A home whose owner is in, not out at work (staff.go), and a neighbour.
+	i := slices.IndexFunc(b.Homes, func(h Home) bool { return !b.isStaffMember(h.Owner) && b.atHome(b.Entities[h.Owner].Placement.Cell) })
+	h := b.Homes[i]
 	host := h.Owner
 	neighbour := ""
-	for _, other := range b.Homes[1:] {
-		neighbour = other.Owner
-		break
+	for j, other := range b.Homes {
+		if j != i && !b.isStaffMember(other.Owner) {
+			neighbour = other.Owner
+			break
+		}
 	}
 	moveTo(b, player, Placement{Cell: h.Outside})
 	r := c.Submit(player, spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: h.Door}))

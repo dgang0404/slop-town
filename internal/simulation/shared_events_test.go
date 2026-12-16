@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -14,8 +15,15 @@ func TestAGameBothPlayedChecksOut(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
-	ids := townPlayers(b, 5)
-	players, away := ids[:4], ids[4]
+	players := townPlayers(b, 4)
+	// Someone at home, as far down the street from the table as anyone lives.
+	away, far := "", -1
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		id := b.TownsfolkID(n)
+		if d := manhattanDistance(b.homeOf(id).Outside, b.Entities[guest].Placement.Cell); !slices.Contains(players, id) && d > far {
+			away, far = id, d
+		}
+	}
 	seatFriends(b, players)
 	for _, id := range players {
 		e := b.Entities[id]

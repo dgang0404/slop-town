@@ -22,14 +22,15 @@ The owner settled every open priority on 16 December 2026. This is the order for
 
 **Alongside everything, from now on (stream B, words):** moods worded by where they come from (built 15 and 16 December), conversation worded several ways in every voice, then the `{}` word slots (B2, with E2's word lists), and as many new fragments as the game can take. The owner reads them in the marked printouts and comments then.
 
-1. **Finish the clean-up** (A3, then A4): the staff keep a day like everyone's, rules written for one role become data on the role, the workplace hires by role, the player's workplace is any place, fixtures come by kind, and kneading becomes a making task. Then no fixed cut-offs, the constants and words swept, and tests and printouts on full towns. The printouts are played again once, with their marked copies (A2b).
-2. **Speed at full size** (G2), right after the clean-up, so the next steps don't build on slow turns.
-3. **Jobs** (A5): choosing a job or applying, shifts, standing at work.
-4. **Finish the mystery** (A9, step 10): the body found by whoever comes across it, mourners at the graveside, the grave visited, callers finding the bereaved. Then design other hidden purposes with the owner (A19).
-5. **Food and sleep** (A13), from its step 8.
-6. **The terminal** (stream C): the free action a turn on hard and up (C3, the owner's rule of 14 December), the map and "look closer" in the menu (C1), `examine 2` (C2), then the drawn map, the mouse and the game window. **The new-game menu** (G1) comes here too.
-7. **Story pulls** ([narration engine](narration-engine.md)), with **the plays** (B1).
-8. **Hobbies and play** (stream D), with new places as each needs them (A6).
+1. **Finish the clean-up** (A3, then A4): the staff keep a day like everyone's, rules written for one role become data on the role, the workplace hires by role, the player's workplace is any place, fixtures come by kind, and kneading becomes a making task. Then no fixed cut-offs, the constants and words swept, and tests and printouts on full towns. The printouts are played again once, for the tests (the owner reads them after the words push).
+2. **A words push** (owner, 16 December 2026, "words push after clean-up"): the printouts recorded at the end of the clean-up are for the tests only, and the owner skips them. Then the rest of [richer words](richer-words.md): places with a feel (step 2), histories for objects (step 3), things to read (step 4), people in the moment (step 5), the `{}` slots through all conversation, and the synonym lists. Then the printouts are recorded again with their marked copies, for the owner's one big read.
+3. **Speed at full size** (G2), so the next steps don't build on slow turns.
+4. **Jobs** (A5): choosing a job or applying, shifts, standing at work. Courtship tuning goes here too: over three weeks almost nobody hoping for love finds someone (1 of 21 before the staff were hired, 0 of 28 after; [full-town clean-up](full-town-cleanup.md)).
+5. **Finish the mystery** (A9, step 10): the body found by whoever comes across it, mourners at the graveside, the grave visited, callers finding the bereaved. Then design other hidden purposes with the owner (A19).
+6. **Food and sleep** (A13), from its step 8.
+7. **The terminal** (stream C): the free action a turn on hard and up (C3, the owner's rule of 14 December), the map and "look closer" in the menu (C1), `examine 2` (C2), then the drawn map, the mouse and the game window. **The new-game menu** (G1) comes here too.
+8. **Story pulls** ([narration engine](narration-engine.md)), with **the plays** (B1).
+9. **Hobbies and play** (stream D), with new places as each needs them (A6).
 
 **After those, in the stream order below:** new places (A6, a restaurant wherever the town's buildings allow, seeded), the calendar (A7, real-length seasons unless chosen), shared systems for mods (A8), the newspaper (A10), lives that move on and long-lived towns (A11, A12), fighting as a choice (A14), growing (A15), money's later steps (A16), chains beyond goods (A17) and the big town's later steps (A18). Then the packs in the owner's order ([mods](mods.md)), sound, the release gaps (G3 to G10) and multiplayer.
 

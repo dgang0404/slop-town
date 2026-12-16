@@ -12,8 +12,11 @@ func TestShopHintsFollowThePlayersView(t *testing.T) {
 	if len(menus) != 3 {
 		t.Fatal(out)
 	}
-	if !strings.Contains(menus[1], "go into the greengrocer's") || strings.Contains(menus[1], "go into the bookshop") {
-		t.Fatal("street menu should offer only the shop whose door is visible", menus[1])
+	// The street menu offers a shop only when its door is in view (and it's open).
+	for _, shop := range []string{"greengrocer's", "bookshop", "police station"} {
+		if strings.Contains(menus[1], "go into the "+shop) && !strings.Contains(menus[0], "door of the "+shop) {
+			t.Fatal("street menu should offer only the shops whose doors are visible:", shop, menus[0], menus[1])
+		}
 	}
 	if strings.Contains(menus[2], "greengrocer") || strings.Contains(menus[2], "bookshop") || !strings.Contains(menus[2], "wait") {
 		t.Fatal("home menu revealed an unseen shop or omitted waiting", menus[2])

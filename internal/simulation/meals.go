@@ -284,7 +284,7 @@ func (b *Town) landmarkFor(observerID string, k PerceptionKind) string {
 func (b *Town) stillToEat(home *Home, tick int64) bool {
 	for _, id := range home.household() {
 		e := b.Entities[id]
-		if e.aware() && e.Placement.Cell.FloorID == home.FloorID && !b.ateToday(e, tick) && b.ClockMinute(tick) >= b.breakfastMinute(id, townDay(tick)) {
+		if e.aware() && e.Placement.Cell.FloorID == home.FloorID && !b.ateToday(e, tick) && !b.skipsBreakfast(id) && b.ClockMinute(tick) >= b.breakfastMinute(id, townDay(tick)) { // Not someone who never eats breakfast.
 			return true
 		}
 	}

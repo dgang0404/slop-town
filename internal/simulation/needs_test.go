@@ -23,7 +23,7 @@ func TestNeedWeights(t *testing.T) {
 			t.Fatal(id, "introvert", w)
 		case (w[needFamily] > 0) != b.hasFamily(id):
 			t.Fatal(id, "family", w)
-		case (w[needWork] > 0) != (b.workplaceOf(id) != nil):
+		case (w[needWork] > 0) != (b.workplaceOf(id) != nil || b.isStaffMember(id)): // The workplace's staff work too (staff.go).
 			t.Fatal(id, "work", w)
 		}
 	}

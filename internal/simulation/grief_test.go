@@ -61,7 +61,7 @@ func TestGriefDiffersByPerson(t *testing.T) {
 func TestTownsfolkCallOnTheBereaved(t *testing.T) {
 	t.Parallel()
 	called, replies := 0, map[string]bool{}
-	for seed := range int64(8) {
+	for seed := range int64(12) { // Most victims live alone since the staff were hired (step 3, part 3), with nobody at home to call on.
 		c, found := untilFound(t, seed)
 		if !found {
 			continue
@@ -101,7 +101,8 @@ func TestTownsfolkCallOnTheBereaved(t *testing.T) {
 		}
 		for n := 1; n <= b.townsfolkCount(); n++ {
 			id := b.TownsfolkID(n)
-			if h := b.homeAt(b.Entities[id].Placement.Cell); h != nil && h != b.homeOf(id) {
+			// Callers go on with their day; a visit of one's own, to a partner or someone sought, is another thing (seek.go).
+			if h := b.homeAt(b.Entities[id].Placement.Cell); h != nil && h != b.homeOf(id) && !h.livesIn(b.Entities[id].Partner) && !strings.HasPrefix(b.Entities[id].Outing, seekPrefix) {
 				t.Fatal(seed, b.theName(id), "never left someone else's home")
 			}
 		}

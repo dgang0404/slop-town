@@ -50,8 +50,8 @@ func TestTownSizes(t *testing.T) {
 	seen := map[int]bool{}
 	for seed := range int64(40) {
 		v := townOf(t, seed, TownVillage, 0, nil).town
-		townsfolkHomes := len(v.Homes) - len(v.castIDs()) // The four have flats too (cast_homes.go).
-		if v.Population < 7 || v.Population > 12 || len(v.Census()) != v.Population || townsfolkHomes <= 0 || townsfolkHomes > v.Population-4 {
+		townsfolkHomes := len(v.Homes) - len(tableRoles) // The two at the table have flats too (cast_homes.go); the staff are townsfolk.
+		if v.Population < 7 || v.Population > 12 || len(v.Census()) != v.Population || townsfolkHomes <= 0 || townsfolkHomes > v.townsfolkCount() {
 			t.Fatal(seed, v.Population, len(v.Census()))
 		}
 		seen[v.Population] = true
@@ -84,7 +84,7 @@ func TestTownsfolk(t *testing.T) {
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.town
 	names := map[string]bool{}
-	for n := 1; n <= b.Population-4; n++ {
+	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		e := b.Entities[id]
 		first, last, ok := strings.Cut(e.Name, " ")
@@ -93,11 +93,11 @@ func TestTownsfolk(t *testing.T) {
 		}
 		names[e.Name] = true
 		home := *b.homeOf(id)
-		if e.Placement.Cell != home.Entry || !home.livesIn(id) || e.Outgoing < 1 || e.Nerves < 1 || e.Strength < 2 || e.Intellect < 2 ||
+		if e.Placement.Cell != home.Entry && !b.isStaffMember(id) || !home.livesIn(id) || e.Outgoing < 1 || e.Nerves < 1 || e.Strength < 2 || e.Intellect < 2 ||
 			e.Charm < 2 || e.Coordination < 2 || e.Perception < 1 || e.EmotionalEndurance < 1 {
 			t.Fatal(id, e)
 		}
-		if e.PronounSubject == "" || e.PronounObject == "" || e.PronounPossessive == "" {
+		if (e.PronounSubject == "" || e.PronounObject == "" || e.PronounPossessive == "") && !b.isChild(id) { // Children have none yet.
 			t.Fatal("missing pronouns", id)
 		}
 	}
@@ -126,8 +126,11 @@ func TestTownsfolkStayHome(t *testing.T) {
 		}
 	}
 	b := c.town
-	for n := 1; n <= b.Population-4; n++ {
+	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
+		if b.isStaffMember(id) {
+			continue // At work from the start (staff.go).
+		}
 		// In a sized town, they eat breakfast at home first, and see their own cupboard and what's in it.
 		if b.Entities[id].Placement.Cell.FloorID != b.homeOf(id).FloorID {
 			t.Fatal(id, "left home")

@@ -42,7 +42,7 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 		return SpeechLine{}
 	}
 	report := named(c.town, "The porter introduced ") + c.town.pronounReflexive(porter) + " to me." // In their own pronouns.
-	known := find(lines(baker, player), report)
+	known := find(lines(baker, player), c.town.plainly(baker, report))                              // Bluntly, if the baker is prickly (ways.go).
 	if known.Source == 0 {
 		t.Fatal(known)
 	}
@@ -75,7 +75,7 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 				exchanges = append(exchanges, page.Conversation)
 			}
 		}
-		if (len(exchanges) == 1) != tc.heard || (tc.heard && (exchanges[0].IStarted != tc.started || exchanges[0].Words != report)) {
+		if (len(exchanges) == 1) != tc.heard || (tc.heard && (exchanges[0].IStarted != tc.started || exchanges[0].Words != c.town.plainly(baker, report))) {
 			t.Fatal(tc, exchanges)
 		}
 	}
@@ -187,7 +187,7 @@ func TestDialogueAnswersFromListenersOwnView(t *testing.T) {
 		t.Helper()
 		p := spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: porter, Speech: line})
 		effect, failure := b.resolveSpatial(player, p)
-		if failure != nil || effect.payload.Dialogue.Reply != want {
+		if got := effect.payload.Dialogue.Reply; failure != nil || got != want && !(want == "Nothing comes to mind." && isAny(b, got, "reply-no-news")) { // Seeded wordings (variant.go).
 			t.Fatal(failure, effect)
 		}
 	}

@@ -69,7 +69,11 @@ func TestTheFuneral(t *testing.T) {
 				there = append(there, owner)
 			}
 		}
-		if !slices.ContainsFunc(there, func(id string) bool { return b.isFamily(id, m.Victim) || b.homeOf(id) == b.homeOf(m.Victim) }) {
+		family := func(id string) bool {
+			return id != m.Victim && b.isTownsfolk(id) && (b.isFamily(id, m.Victim) || b.homeOf(id) == b.homeOf(m.Victim))
+		}
+		hasFamily := slices.ContainsFunc(b.sortedActors(), family) // Someone living alone, without a partner, has none to come.
+		if hasFamily && !slices.ContainsFunc(there, family) {
 			t.Fatal(seed, "none of the family was there", there)
 		}
 		if r := b.reckoningTick(); r < b.Mystery.Buried+reckonSoonest*minutesPerDay || r > b.Mystery.Buried+reckonLatest*minutesPerDay {

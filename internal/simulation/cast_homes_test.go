@@ -22,8 +22,8 @@ func TestTheStreetCastGoHome(t *testing.T) {
 	}
 	for _, id := range cast {
 		h := b.homeOf(id)
-		if h == nil || !b.castHome(h) || h.Door == "" || b.Entities[h.Door].Kind != Door {
-			t.Fatal(id, "has no flat on the street")
+		if h == nil || b.castHome(h) == b.isStaffMember(id) || h.Door == "" || b.Entities[h.Door].Kind != Door {
+			t.Fatal(id, "has no home on the street") // A flat for the two at the table; the staff's household's home (staff.go).
 		}
 		if (h.Post == CellPosition{}) != b.isStaffMember(id) {
 			t.Fatal(id, "has the wrong place for the day")
@@ -49,7 +49,7 @@ func TestTheStreetCastGoHome(t *testing.T) {
 					t.Fatal(id, "fell asleep away from home")
 				}
 			}
-			if b.isStaffMember(id) && b.ClockMinute(c.clock.Tick()) == 17*60 && !b.atWork(e.Placement.Cell) {
+			if b.isStaffMember(id) && b.ClockMinute(c.clock.Tick()) == 17*60 && !b.atWork(e.Placement.Cell) && !b.offWork(id, 1) { // Unless it's their day off.
 				t.Fatal(id, "left work early")
 			}
 		}

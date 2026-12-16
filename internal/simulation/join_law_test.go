@@ -22,14 +22,14 @@ func TestJoinLaw(t *testing.T) {
 		return c.Submit(player, spatialProposal(c, fmt.Sprint("join-", turn), action, args))
 	}
 	opens := int64(c.town.Law.Opens) * 60
-	for range 24 * 60 {
-		if m := c.town.ClockMinute(c.clock.Tick()); m >= opens+30 && m < opens+60 {
+	keeper := c.town.station().Worker
+	for range 8 * 24 * 60 { // The first opening the keeper works (days_off.go).
+		if m := c.town.ClockMinute(c.clock.Tick()); m >= opens+30 && m < opens+60 && !c.town.offWork(keeper, townDay(c.clock.Tick())) {
 			break
 		}
 		submit(ActionWait, ActionArgs{})
 	}
 	bz := c.town.station()
-	keeper := bz.Worker
 	beside := func() {
 		moveTo(c.town, player, Placement{Cell: c.town.Entities[keeper].Placement.Cell})
 	}
@@ -107,7 +107,10 @@ func TestJoinLaw(t *testing.T) {
 	before := cloneTown(b)
 	tick := c.clock.Tick()
 	b.now = tick
-	blow := Event{Scope: c.scope, Sequence: 9000, Tick: tick, ActorID: offender, Kind: "actor_attacked", Payload: EventPayload{Target: victim, Delta: 2, Destination: at}}
+	// The blow takes the next sequence, the one the next turn's clock event
+	// will have (coordinator.go): nobody notes that, so sightings stay in order.
+	history := c.History()
+	blow := Event{Scope: c.scope, Sequence: history[len(history)-1].Sequence + 1, Tick: tick, ActorID: offender, Kind: "actor_attacked", Payload: EventPayload{Target: victim, Delta: 2, Destination: at}}
 	b.struck(blow)
 	b.witnessFight(blow)
 	if line := b.dutyCall(before, player); !strings.HasPrefix(line, "Word comes from the police station: ") || !strings.Contains(line, "has started a fight") {

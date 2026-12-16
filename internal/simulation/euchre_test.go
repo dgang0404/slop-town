@@ -61,7 +61,7 @@ func TestEuchreChoicesAreTheSameForAnyone(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
-	a, other := player, b.TownsfolkID(1)
+	a, other := player, freeTownsperson(b)
 	for _, id := range []string{a, other} {
 		withTraits(b, id, func(e *SpatialEntity) {
 			e.Intellect, e.Charm, e.Coordination, e.Careful, e.Curious = 8, 4, 4, 5, 5
@@ -89,7 +89,7 @@ func TestEuchreTalkFollowsStats(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
-	g := &EuchreTable{Phase: "order", Trump: "", Passes: 0, Dealer: 1, Maker: -1, Kitty: "JH", Seats: [4]string{player, guest, clerk, b.TownsfolkID(1)}}
+	g := &EuchreTable{Phase: "order", Trump: "", Passes: 0, Dealer: 1, Maker: -1, Kitty: "JH", Seats: [4]string{player, guest, clerk, freeTownsperson(b)}}
 	g.Voids[2] = "H"
 	g.Shown = []string{"JH"}
 	withTraits(b, player, func(e *SpatialEntity) { e.Intellect, e.Charm, e.Coordination = 1, 1, 1 })
@@ -129,7 +129,7 @@ func TestEuchreStaysPrivateAndRestores(t *testing.T) {
 	b := c.town
 	b.now = tickAt(1, 20*60)
 	cell := b.Entities[guest].Placement.Cell
-	ids := []string{player, guest, clerk, b.TownsfolkID(1)}
+	ids := []string{player, guest, clerk, freeTownsperson(b)}
 	for _, id := range ids {
 		moveTo(b, id, Placement{Cell: cell})
 		willingToPlay(b, id)
@@ -186,7 +186,7 @@ func TestAEuchreGameCanFinish(t *testing.T) {
 	b := c.town
 	b.now = tickAt(1, 20*60)
 	cell := b.Entities[guest].Placement.Cell
-	for _, id := range []string{player, guest, clerk, b.TownsfolkID(1)} {
+	for _, id := range []string{player, guest, clerk, freeTownsperson(b)} {
 		moveTo(b, id, Placement{Cell: cell})
 		willingToPlay(b, id)
 		withTraits(b, id, func(e *SpatialEntity) { e.Intellect, e.Careful = 8, 5 })
@@ -223,7 +223,7 @@ func TestCardPlayFollowsIntellect(t *testing.T) {
 	c := townOf(t, 3, TownVillage, 0, nil)
 	b := c.town
 	id := player
-	g := &EuchreTable{Trump: "S", Phase: "play", Seats: [4]string{id, guest, clerk, b.TownsfolkID(1)}}
+	g := &EuchreTable{Trump: "S", Phase: "play", Seats: [4]string{id, guest, clerk, freeTownsperson(b)}}
 	g.Hands[0] = []string{"AH", "9C", "KD", "QC", "9D"}
 	smart := smartLead(g, g.Hands[0])
 	count := func(intellect, careful int) int {

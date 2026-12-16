@@ -39,12 +39,11 @@ func (b *Town) validateStaff() error {
 	}
 	seen := make(map[string]bool)
 	prefix := url.PathEscape(b.WorldID) + "/"
-	numbered := true
 	for _, post := range b.Staff {
 		if post.Role == "" || strings.Contains(post.Role, "/") || seen[post.LocalID()] || (post.Station != "inside" && post.Station != "street") {
 			return fmt.Errorf("invalid workplace post for %q", post.Role)
 		}
-		if (numbered && workerNumber(post.PersonID) == 0) || (!numbered && post.PersonID != "") {
+		if id := prefix + post.PersonID; !b.isTownsfolk(id) || b.isChild(id) { // Hired from the townsfolk (staff.go).
 			return fmt.Errorf("invalid staff person ID %q", post.PersonID)
 		}
 		e := b.Entities[prefix+post.LocalID()]

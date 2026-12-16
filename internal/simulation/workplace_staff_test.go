@@ -54,7 +54,7 @@ func TestWorkplaceStaffFromDefinition(t *testing.T) {
 	}
 	otherLevel := b.Entities[player].Affection[first]
 
-	if !b.hasJob(id) || len(b.Census()) != 12 || b.townsfolkCount() != 7 {
+	if !b.hasJob(id) || len(b.Census()) != 12 || b.townsfolkCount() != 10 { // The staff are among the townsfolk (staff.go).
 		t.Fatal("extra post missing from staff, starting station or population")
 	}
 	data, err := b.Snapshot()
@@ -75,7 +75,7 @@ func TestWorkplaceStaffFromDefinition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.ContainsFunc(events, func(e Event) bool { return e.ActorID == id }) {
+	if !slices.ContainsFunc(events, func(e Event) bool { return e.ActorID == id }) && !reopened.offWork(id, 1) { // Unless it's their day off (days_off.go).
 		t.Fatal("extra worker missed shift")
 	}
 }

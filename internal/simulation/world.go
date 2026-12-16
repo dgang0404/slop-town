@@ -463,11 +463,11 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 269
+	latestContentVersion = 270 // 270: the workplace's staff are hired townsfolk (step 3, part 3).
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.
-	oldestSaveVersion = 269
+	oldestSaveVersion = 270
 	fatigueLimit      = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -509,7 +509,10 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if setup.BusinessesChosen {
 			chosen = setup.Businesses
 		}
-		b.lawOfficers = b.pickOfficers() // Before the shops, which take whoever's left (law.go).
+		b.lawOfficers = b.pickOfficers()      // Before the shops, which take whoever's left (law.go).
+		if err := b.hireStaff(); err != nil { // The workplace's posts, then the shops (staff.go).
+			return nil, err
+		}
 		if err := b.addBusinesses(chosen); err != nil {
 			return nil, err
 		}

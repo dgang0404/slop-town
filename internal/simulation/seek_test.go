@@ -19,7 +19,7 @@ func TestSeekingLooksWhereSomeoneIsLikely(t *testing.T) {
 		id := b.TownsfolkID(n)
 		if _, _, _, _, ok := b.workShiftOf(id); ok && worker == "" {
 			worker = id
-		} else if !ok && idle == "" {
+		} else if !ok && idle == "" && !b.isStaffMember(id) { // The staff work too (staff.go).
 			idle = id
 		}
 	}
@@ -39,9 +39,9 @@ func TestSeekingLooksWhereSomeoneIsLikely(t *testing.T) {
 
 	// In the bakery at noon, looking for someone who's at home: missed.
 	b.now = tickAt(1, 12*60)
-	seeker := b.TownsfolkID(1)
+	seeker := freeTownsperson(b)
 	if seeker == idle {
-		seeker = b.TownsfolkID(2)
+		seeker = freeTownspeople(b)[1]
 	}
 	inside := b.Entities[b.WorldID+"/door"].Placement.Cell
 	for y, row := range b.grid(b.FloorID) {
@@ -86,14 +86,20 @@ func TestSeekingLooksWhereSomeoneIsLikely(t *testing.T) {
 // stop the player's wait, their words do, and they say why they came.
 func TestSomeoneComesToSeeThePlayer(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	b := c.town
+	// The first village from seed 42 with someone free all morning: no job,
+	// no partner, out late.
+	var c *Coordinator
+	var b *Town
 	var seeker string
-	for n := 1; n <= b.townsfolkCount(); n++ {
-		id := b.TownsfolkID(n)
-		if !b.worksShifts(id) && b.Entities[id].Partner == "" && b.outingStart(id, 1) >= 9*60+30 {
-			seeker = id
-			break
+	for seed := int64(42); seeker == "" && seed < 62; seed++ {
+		c = townWith(t, seed, TownVillage, 0, -1, nil)
+		b = c.town
+		for n := 1; n <= b.townsfolkCount(); n++ {
+			id := b.TownsfolkID(n)
+			if !b.worksShifts(id) && !b.isStaffMember(id) && !b.isChild(id) && b.Entities[id].Partner == "" && b.outingStart(id, 1) >= 9*60+30 {
+				seeker = id
+				break
+			}
 		}
 	}
 	if seeker == "" {
@@ -221,7 +227,7 @@ func TestSeekersTalkWithWhomTheySought(t *testing.T) {
 func TestSeekersTryTheHomeByCloseness(t *testing.T) {
 	t.Parallel()
 	b := townOf(t, 3, TownTown, 0, nil).town
-	seeker, target := b.TownsfolkID(1), b.TownsfolkID(2)
+	seeker, target := freeTownsperson(b), freeTownspeople(b)[1]
 	if b.homeOf(seeker) == b.homeOf(target) {
 		target = b.TownsfolkID(3)
 	}

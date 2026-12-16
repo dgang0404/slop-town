@@ -79,7 +79,11 @@ func TestGrowthMovesAlongTheScale(t *testing.T) {
 	}
 	// The workers have a level too, and it moves like anyone's.
 	baker := workerID(t, b, 0)
-	b.lean(baker, 50)
+	toward := 50
+	if b.Entities[baker].Outgoing >= 10 {
+		toward = -50 // As outgoing as anyone gets: they can only lean the other way.
+	}
+	b.lean(baker, toward)
 	if e := b.Entities[baker]; e.Outgoing == 0 || (e.Leaning == 0 && e.Grown == 0) {
 		t.Fatal(e.Leaning, e.Outgoing, e.Grown)
 	}

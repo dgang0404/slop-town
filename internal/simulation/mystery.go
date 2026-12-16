@@ -178,7 +178,15 @@ func (b *Town) addMystery() error {
 			return fmt.Errorf("a mystery needs at least two grown-ups among the townsfolk")
 		}
 		shuffle(b.Seed, stream("mystery/people"), adults)
-		victim, culprit = adults[0], adults[1]
+		// The workplace can't yet carry on without its staff (death.go), so
+		// the victim is someone else; the culprit may be anyone.
+		i := slices.IndexFunc(adults, func(id string) bool { return !b.isStaffMember(id) })
+		if i < 0 {
+			return fmt.Errorf("a mystery needs a grown-up victim outside the workplace's staff")
+		}
+		victim = adults[i]
+		adults = slices.Delete(slices.Clone(adults), i, i+1)
+		culprit = adults[0]
 		murder = weapons[seededSample(b.Seed, stream("mystery/weapon"), 0)%uint64(len(weapons))]
 		m = &Mystery{
 			Victim: victim, Culprit: culprit,
@@ -256,7 +264,7 @@ func (b *Town) validMysterySetup() error {
 		return fmt.Errorf("a mystery in a town without one")
 	}
 	weapon, ok := b.weaponKind(b.Entities[m.Weapon])
-	if !b.isTownsfolk(m.Victim) || !b.isTownsfolk(m.Culprit) || m.Victim == m.Culprit || b.isChild(m.Victim) || b.isChild(m.Culprit) ||
+	if !b.isTownsfolk(m.Victim) || b.isStaffMember(m.Victim) || !b.isTownsfolk(m.Culprit) || m.Victim == m.Culprit || b.isChild(m.Victim) || b.isChild(m.Culprit) ||
 		!ok || weapon.ID == "" || (m.Place != PlaceStreet && m.Place != PlaceHome) ||
 		!slices.ContainsFunc(b.Content.Motives, func(x Motive) bool { return x.ID == m.Motive }) ||
 		m.Evening < 0 || b.ClockMinute(m.Evening) < crimeEarliest || b.ClockMinute(m.Evening) > crimeLatest ||

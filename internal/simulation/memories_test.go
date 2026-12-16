@@ -57,7 +57,7 @@ func TestFeelingsAreKept(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// A death in the family is kept at full strength; liking someone adds a step.
+	// A death in the family is kept as hard as it hit; family or liking adds a step.
 	victim := b.TownsfolkID(1)
 	family := ""
 	for _, id := range b.homeOf(victim).household() {
@@ -69,8 +69,9 @@ func TestFeelingsAreKept(t *testing.T) {
 		if r.about != victim || r.kind != memoryDeath {
 			t.Fatal("the news isn't about the dead", r)
 		}
-		if r.who == family && b.strength(r) != maxFelt {
-			t.Fatal("a death at home kept at", b.strength(r))
+		// Each takes it in their own way (death_hits.go); family adds a step.
+		if want := min(b.deathSteps(family, victim, true)+1, maxFelt); r.who == family && b.strength(r) != want {
+			t.Fatal("a death at home kept at", b.strength(r), "not", want)
 		}
 	}
 }

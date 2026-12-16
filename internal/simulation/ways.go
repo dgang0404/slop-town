@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "strings"
-
 // Ways of talking (docs/plans/inner-life.md, step 2). Some things are said
 // only by people of a certain nature, and each has its own effect, so a
 // person's nature shows in how they talk without being announced:
@@ -68,10 +66,7 @@ func (b *Town) plainly(speaker, words string) string {
 	if !b.hasWays() || !b.prickly(speaker) || words == "" {
 		return words
 	}
-	if !strings.HasPrefix(words, "I ") {
-		words = lowerFirst(words) // “I saw …” keeps its capital.
-	}
-	return plainPrefix + words
+	return plainPrefix + b.lowerOpening(words)
 }
 
 // console eases the listener's strongest showing feeling a step, and they

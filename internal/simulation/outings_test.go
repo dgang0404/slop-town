@@ -25,6 +25,9 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 		}
 		for n := 1; n <= homes; n++ {
 			id := b.TownsfolkID(n)
+			if b.isStaffMember(id) {
+				continue // At work, then their evening (cast_homes.go).
+			}
 			at := c.town.Entities[id].Placement.Cell
 			if c.town.inPlace(at, b.InteriorID) {
 				inside[id] = true
@@ -36,7 +39,7 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 	}
 	kinds := map[string]int{}
 	for _, e := range c.History() {
-		if c.town.isTownsfolk(e.ActorID) {
+		if c.town.isTownsfolk(e.ActorID) && !c.town.isStaffMember(e.ActorID) {
 			kinds[e.Kind]++
 		}
 	}
@@ -45,6 +48,9 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 	chose, outings, seconds, looked := 0, 0, 0, 0
 	for n := 1; n <= homes; n++ {
 		id := b.TownsfolkID(n)
+		if b.isStaffMember(id) {
+			continue
+		}
 		if c.town.Entities[id].SecondOutDay > 0 {
 			seconds++ // A free day's afternoon outing, home again too (days_off.go).
 		}
@@ -70,6 +76,9 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 	for n := 1; n <= homes; n++ {
 		id := b.TownsfolkID(n)
 		e := c.town.Entities[id]
+		if b.isStaffMember(id) {
+			continue // Their evening is after the shift (cast_homes.go).
+		}
 		if e.VisitedDay != 1 || !c.town.atHome(e.Placement.Cell) {
 			t.Fatal(id, "isn't home after their visit", e.Placement.Cell, e.VisitedDay)
 		}
@@ -87,6 +96,9 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 	starts := map[int64]bool{}
 	for n := 1; n <= homes; n++ {
 		id := b.TownsfolkID(n)
+		if b.isStaffMember(id) {
+			continue // Out after their shift (cast_homes.go).
+		}
 		start, stay := b.outingStart(id, 1), b.visitLength(id, 1)
 		longest := int64(longestVisit)
 		if b.dayOff(id, 1) {

@@ -53,13 +53,18 @@ func (b *Town) addFamilies() error {
 		homeOf[h.Owner] = i
 	}
 	keep := map[int]bool{}
+	// The workplace hires its staff from the grown-ups (staff.go), so the
+	// children leave enough over for them, the law and a shop, as when the
+	// staff came on top of the townsfolk.
+	childrenLeft := len(people) - len(b.staffPosts()) - 2
 	for i, k := 0, uint64(0); i < len(people); k++ {
 		left := len(people) - i
 		roll := seededSample(b.Seed, "family/kind", k) % 100
 		switch {
-		case roll < 25 && left >= 3:
+		case roll < 25 && left >= 3 && childrenLeft > 0:
 			kids := 1 + int(seededSample(b.Seed, "family/children", k)%maxChildren)
-			kids = min(kids, left-2)
+			kids = min(kids, left-2, childrenLeft)
+			childrenLeft -= kids
 			household := people[i : i+2+kids]
 			b.marry(household[0], household[1])
 			for _, child := range household[2:] {

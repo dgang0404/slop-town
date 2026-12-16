@@ -27,7 +27,7 @@ func TestTheGraveyard(t *testing.T) {
 			if g == nil {
 				grown := 0
 				for n := 1; n <= b.townsfolkCount(); n++ {
-					if !b.isChild(b.TownsfolkID(n)) {
+					if !b.isChild(b.TownsfolkID(n)) && !b.isStaffMember(b.TownsfolkID(n)) { // The staff have work (staff.go).
 						grown++
 					}
 				}

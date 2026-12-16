@@ -22,7 +22,7 @@ func TestAskOrInviteAfterPractice(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
-	neighbour := b.TownsfolkID(1)
+	neighbour := freeTownsperson(b)
 	me := b.Entities[player]
 	me.Hobbies = []Hobby{{Kind: "painting", Skill: 1}}
 	b.Entities[player] = me
@@ -57,7 +57,7 @@ func TestAskOrInviteAfterPractice(t *testing.T) {
 
 	c = townOf(t, 42, TownVillage, 0, nil)
 	b = c.town
-	neighbour = b.TownsfolkID(1)
+	neighbour = freeTownsperson(b)
 	me = b.Entities[player]
 	me.Hobbies = []Hobby{{Kind: "painting", Skill: 1}}
 	b.Entities[player] = me
@@ -87,7 +87,7 @@ func TestAHobbyMeetingCanBeMissed(t *testing.T) {
 		t.Helper()
 		c := townOf(t, 42, TownVillage, 0, nil)
 		b := c.town
-		neighbour := b.TownsfolkID(1)
+		neighbour := freeTownsperson(b)
 		home := b.homeOf(neighbour)
 		if home == nil {
 			t.Fatal("no home")
@@ -109,7 +109,7 @@ func TestAHobbyMeetingCanBeMissed(t *testing.T) {
 			b.Entities[neighbour] = e
 		}
 		if !playerComes {
-			moveTo(b, player, Placement{Cell: b.Entities[b.TownsfolkID(2)].Placement.Cell})
+			moveTo(b, player, Placement{Cell: b.Entities[freeTownspeople(b)[1]].Placement.Cell})
 		}
 		var r Result
 		for i := range 4 {
@@ -149,7 +149,7 @@ func TestHobbyInvitationsFollowNature(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
-	id := b.TownsfolkID(1)
+	id := freeTownsperson(b)
 	countJoins := func(warm, outgoing int) int {
 		n := 0
 		for day := int64(1); day <= 40; day++ {
@@ -226,7 +226,7 @@ func TestHobbyShareRestores(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
-	neighbour := b.TownsfolkID(1)
+	neighbour := freeTownsperson(b)
 	b.setShare(player, HobbyShare{Who: neighbour, Kind: "painting", Place: b.hobbyPlace(neighbour), Meet: 40, Day: 1, Coming: true})
 	saved, err := b.Snapshot()
 	if err != nil {

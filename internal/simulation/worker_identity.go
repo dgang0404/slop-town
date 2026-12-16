@@ -3,18 +3,8 @@ package simulation
 
 import (
 	"net/url"
-	"strconv"
 	"strings"
 )
-
-func workerNumber(local string) int {
-	suffix, ok := strings.CutPrefix(local, "person-")
-	n, err := strconv.Atoi(suffix)
-	if !ok || err != nil || n < 1 || strconv.Itoa(n) != suffix {
-		return 0
-	}
-	return n
-}
 
 // Some fixture activities still designate the first worker in a particular job.
 func (b *Town) firstWorker(role string) string {

@@ -173,7 +173,7 @@ func (b *Town) addBusinesses(chosen int) error {
 	kinds := b.businessList()
 	var workers []int // Grown-ups only (family.go).
 	for i := 1; i <= b.townsfolkCount(); i++ {
-		if !b.isChild(b.TownsfolkID(i)) && !slices.Contains(b.lawOfficers, i) { // Not the law's (law.go).
+		if !b.isChild(b.TownsfolkID(i)) && !slices.Contains(b.lawOfficers, i) && !b.isStaffMember(b.TownsfolkID(i)) { // Not the law's (law.go), nor the workplace's (staff.go).
 			workers = append(workers, i)
 		}
 	}

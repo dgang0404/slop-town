@@ -34,12 +34,27 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 	ends := workDays(t, c, days)
 	// A day's round includes the day's baking. Each wait runs from 7:00 to
 	// 7:00, so a day's end has seen the next morning's batch too.
+	// On the baker's day off nobody bakes (days_off.go), so the next batch
+	// comes a day later.
+	baker := workerID(t, c.town, 0)
 	for i := 1; i < len(ends); i++ {
-		if was, now := ends[i-1]["baker"], ends[i]["baker"]; now.BakedDay != was.BakedDay+1 || now.Batch == 0 {
-			t.Fatal("the baker didn't bake on their rounds", i, was.BakedDay, now.BakedDay)
+		was, now := ends[i-1]["baker"], ends[i]["baker"]
+		off := c.town.offWork(baker, was.BakedDay+1)
+		if now.Batch == 0 || now.BakedDay != was.BakedDay+1 && !(off && (now.BakedDay == was.BakedDay || now.BakedDay == was.BakedDay+2)) {
+			t.Fatal("the baker didn't bake on their rounds", i, was.BakedDay, now.BakedDay, off)
 		}
 	}
 	trained := map[string][]string{"baker": {"strength", "coordination", "charm"}, "porter": {"strength", "perception"}}
+	// Days off train nothing (days_off.go).
+	working := map[string]int{}
+	for role, n := range map[string]int{"baker": 0, "porter": 1} {
+		for day := int64(1); day <= days; day++ {
+			if !c.town.offWork(workerID(t, c.town, n), day) {
+				working[role]++
+			}
+		}
+	}
+	firstDayOff := map[string]bool{"baker": c.town.offWork(workerID(t, c.town, 0), 1), "porter": c.town.offWork(workerID(t, c.town, 1), 1)}
 	for role, stats := range trained {
 		for _, stat := range []string{"strength", "intellect", "charm", "coordination", "perception"} {
 			was, first, last := start[role], ends[0][role], ends[len(ends)-1][role]
@@ -57,10 +72,10 @@ func TestJobsTrainTheWorkers(t *testing.T) {
 					}
 					progress++
 				}
-				if *sessions1+*level1 <= *sessions0+*level0 || level != *level4 || sessions != *sessions4 || progress < days {
+				if *sessions1+*level1 <= *sessions0+*level0 && !firstDayOff[role] || level != *level4 || sessions != *sessions4 || progress < working[role] {
 					t.Fatal(role, stat, "levels", *level0, *level4, "sessions", *sessions0, *sessions4, "progress", progress)
 				}
-				t.Logf("%s %s: %d sessions in %d days", role, stat, progress, days)
+				t.Logf("%s %s: %d sessions in %d working days", role, stat, progress, working[role])
 			} else if *level4 != *level0 {
 				t.Fatal(role, stat, "trained by a job that doesn't use it")
 			}

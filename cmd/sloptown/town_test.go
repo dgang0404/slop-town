@@ -4,6 +4,7 @@ package main
 import (
 	"bytes"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -26,7 +27,7 @@ func TestPlayInAChosenTown(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	census := stdout.String()
-	if !strings.Contains(census, "a town of your own size, with 9 residents") || !strings.Contains(census, "town/person-1: "+castNames(t, "-seed", "42", "-town", "9")["baker"]+", lives in an apartment at ") || // A flat of their own (cast_homes.go).
+	if !strings.Contains(census, "a town of your own size, with 9 residents") || !regexp.MustCompile(`town/townsfolk-[0-9]+: `+regexp.QuoteMeta(castNames(t, "-seed", "42", "-town", "9")["baker"])+`, lives in an apartment at `).MatchString(census) || // A townsperson, hired (staff.go).
 		!strings.Contains(census, "town/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ") != 9 {
 		t.Fatal(census)
 	}
@@ -45,9 +46,14 @@ func TestTownsfolkAreWrittenByName(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	out := stdout.String()
-	if !strings.Contains(out, "You notice Lina Rossi to the south.") || !strings.Contains(out, "Lina Rossi sits down.") ||
-		strings.Contains(out, "the Lina") || strings.Contains(out, "The Lina") {
+	noticed := regexp.MustCompile(`You notice ([A-Z][a-z]+ [A-Z][a-z]+) `).FindAllStringSubmatch(out, -1)
+	if len(noticed) == 0 || !regexp.MustCompile(`[A-Z][a-z]+ [A-Z][a-z]+ sits down\.`).MatchString(out) {
 		t.Fatal(out)
+	}
+	for _, m := range noticed {
+		if first, _, _ := strings.Cut(m[1], " "); strings.Contains(out, "the "+first) || strings.Contains(out, "The "+first) {
+			t.Fatal(m[1], "written with a “the”:", out)
+		}
 	}
 }
 
@@ -76,14 +82,15 @@ func TestPlayInATownWithBusinesses(t *testing.T) {
 	save := filepath.Join(t.TempDir(), "shops.sqlite")
 	input := "difficulty\n" + strings.Repeat("wait\n", 140) + strings.Repeat("go into the bookshop\n", 12) + "look\n"
 	out := playSave(t, save, input, "-seed", "42", "-town", "town", "-businesses", "2")
-	if !strings.Contains(out, "Besides the bakery, the town has a bookshop, a greengrocer's and a police station.") || !strings.Contains(out, "You go into the bookshop.") ||
-		!strings.Contains(out, "You see Priya Popescu here.") {
-		t.Fatal(out)
-	}
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"census", "-db", save}, &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), "works as a bookseller at the bookshop") ||
 		!strings.Contains(stdout.String(), "works as a greengrocer at the greengrocer's") || !strings.Contains(stdout.String(), "; married to ") {
 		t.Fatal(code, stdout.String(), stderr.String())
+	}
+	bookseller := regexp.MustCompile(`: ([^,]+), [^\n]*works as a bookseller at the bookshop`).FindStringSubmatch(stdout.String())
+	if !strings.Contains(out, "Besides the bakery, the town has a bookshop, a greengrocer's and a police station.") || !strings.Contains(out, "You go into the bookshop.") ||
+		bookseller == nil || !strings.Contains(out, "You see "+bookseller[1]+" here.") {
+		t.Fatal(out)
 	}
 	if code := runTown([]string{"-play", "-db", filepath.Join(t.TempDir(), "many.sqlite"), "-town", "9", "-businesses", "9"}, strings.NewReader(""), &stdout, &stderr); code == 0 ||
 		!strings.Contains(stderr.String(), "at most 4 businesses") {
@@ -105,8 +112,8 @@ func TestTheNarrator(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	chronicle := stdout.String()
-	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n") || strings.Contains(chronicle, "“The fool doth think") || !strings.Contains(chronicle, "7:01  Caspian Osei sets off from 4 Honeysuckle Row. [event ") ||
-		!strings.Contains(chronicle, "Lina Rossi sets off from 6 Honeysuckle Row.") {
+	if !strings.HasPrefix(chronicle, "Before the story\n") || !strings.Contains(chronicle, "\n\nDay 1 of spring, year 1\n") || strings.Contains(chronicle, "“The fool doth think") || !regexp.MustCompile(`\n7:01  [A-Z][a-z]+ [A-Z][a-z]+ sets off from [0-9]+ Honeysuckle Row\. \[event [0-9]+\]`).MatchString(chronicle) ||
+		strings.Count(chronicle, " sets off from ") < 2 {
 		t.Fatal(chronicle)
 	}
 	if plain := playSave(t, filepath.Join(t.TempDir(), "plain.sqlite"), "wait\njournal\n", "-seed", "42"); strings.Contains(plain, "— As You Like It") || strings.Contains(plain, "Act ") {

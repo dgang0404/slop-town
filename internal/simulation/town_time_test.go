@@ -20,7 +20,8 @@ func workerTalkTicks(t *testing.T, c *Coordinator) []int64 {
 	baker, porter := castID(t, c.town, "baker"), castID(t, c.town, "porter")
 	var ticks []int64
 	for _, e := range c.History() {
-		if e.Kind == "actors_conversed" && (e.ActorID == baker || e.ActorID == porter) {
+		// Their chat at work, not table talk on their evening (table_seats.go).
+		if e.Kind == "actors_conversed" && (e.ActorID == baker || e.ActorID == porter) && e.Payload.Dialogue.Statement.Topic != "table" {
 			ticks = append(ticks, e.Tick)
 		}
 	}

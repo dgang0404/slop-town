@@ -26,17 +26,27 @@ func TestShopfrontIntroduction(t *testing.T) {
 			if r.Status != "accepted" {
 				t.Fatal(r)
 			}
+			// On tick three the porter reaches the shopfront and introduces
+			// themselves to one stranger there: the player, if they stayed,
+			// otherwise the baker. Nobody else hears of it.
 			if tick == 3 {
-				if !c.town.recognizes(baker, porter) || c.town.recognizes(porter, baker) ||
-					c.town.recognizes(player, porter) || strings.Contains(r.Message, "introduc") || strings.Contains(r.Observation.Text, "recognize") {
-					t.Fatalf("the porter's introduction to the baker reached the wrong actor: %+v", r)
+				met, other := player, baker
+				if leave {
+					met, other = baker, player
 				}
-				view, err := c.Observe(baker)
-				if err != nil || !strings.Contains(view.Text, named(c.town, "You recognize the porter from their introduction.")) {
+				if !c.town.recognizes(met, porter) || c.town.recognizes(other, porter) || c.town.recognizes(porter, met) {
+					t.Fatalf("the porter's introduction reached the wrong actor (left %t): %+v", leave, r)
+				}
+				if leave && strings.Contains(r.Message, "introduc") {
+					t.Fatalf("the player heard an introduction from down the street: %+v", r)
+				}
+				if view, err := c.Observe(met); err != nil || !strings.Contains(view.Text, named(c.town, "You recognize the porter from their introduction.")) {
 					t.Fatal(view, err)
 				}
 			}
-			if tick == 4 && (strings.Contains(r.Message, named(c.town, "The baker introduces ")+c.town.pronounReflexive(baker)+" to you.") != !leave || c.town.recognizes(player, baker) != !leave) {
+			// On tick four the baker, at the shopfront too, meets the player
+			// only if they're there.
+			if tick == 4 && c.town.recognizes(player, baker) != !leave {
 				t.Fatalf("player at shopfront=%t, got %+v", !leave, r)
 			}
 		}

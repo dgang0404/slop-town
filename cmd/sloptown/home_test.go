@@ -107,13 +107,17 @@ func TestSleepAtHome(t *testing.T) {
 // On super hard the story of why the player is in a townsperson's basement opens
 // the game and comes back with difficulty, and the people book names the host.
 func TestTheBasementStory(t *testing.T) {
-	const story = "A storm blew the roof off your little house, and Jonas Bianchi took you in while it's mended."
 	out := playSave(t, filepath.Join(t.TempDir(), "super.sqlite"), "difficulty\ngo home\njournal people\n", "-seed", "1", "-difficulty", "super-hard")
+	m := regexp.MustCompile(`A storm blew the roof off your little house, and ([A-Z][a-z]+ [A-Z][a-z]+) took you in while it's mended\.`).FindStringSubmatch(out)
+	if m == nil {
+		t.Fatal("no story", out)
+	}
+	story, host := m[0], m[1] // Whoever the seed's town has (home.go).
 	for _, want := range []string{
 		story + "\nEnter one command per line.",
 		"You have 60 seconds to answer each prompt, or you wait.\nType every command in full: there are no one-letter directions. The arrow-key menu of choices is still there.\nYour town: a village, with 9 residents, on Teacup Lane.\n" + story,
-		"You go down to Jonas Bianchi's basement. You are in the basement. The light is dim here.",
-		"Jonas Bianchi\nThey’re putting me up in their basement.",
+		"You go down to " + host + "'s basement. You are in the basement. The light is dim here.",
+		host + "\nThey’re putting me up in their basement.",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatal(want, out)

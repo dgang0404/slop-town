@@ -189,11 +189,11 @@ func numberIn(s string) bool {
 	return false
 }
 
-// Three weeks on seed 7. A hopeful whose goal is to become learned should
+// Three weeks on seed 5 (seed 7 until the staff were hired, step 3, part 3). A hopeful whose goal is to become learned should
 // reach it. Casual readers may gain a step. They should not all arrive with them.
 func TestReadingThreeWeeks(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 7, TownTown, 0, -1, nil)
+	c := townWith(t, 5, TownTown, 0, -1, nil)
 	b := c.town
 	type start struct {
 		id        string
@@ -216,7 +216,7 @@ func TestReadingThreeWeeks(t *testing.T) {
 		}
 	}
 	if hopefuls == 0 {
-		t.Fatal("seed 7 has no one hoping to become learned")
+		t.Fatal("seed 5 has no one hoping to become learned")
 	}
 	waitMinutes(t, c, 21*minutesPerDay, "weeks")
 	b = c.town

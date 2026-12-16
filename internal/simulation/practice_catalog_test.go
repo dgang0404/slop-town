@@ -56,7 +56,7 @@ func TestPracticeStaffWorksSavedShift(t *testing.T) {
 	if len(b.Staff) != 3 || b.Staff[0].Role != "chef" || b.Staff[1].Role != "salesperson" || b.Staff[2].Role != "chef" || b.Home == nil { // In a full town a townsperson puts the player up, not the staff.
 		t.Fatal(b.Staff, b.Home)
 	}
-	for _, id := range []string{"town/person-1", "town/person-3"} {
+	for _, id := range []string{"town/" + b.Staff[0].PersonID, "town/" + b.Staff[2].PersonID} { // Hired townsfolk (staff.go).
 		if b.Entities[id].BakingBouts != 1 {
 			t.Fatal("missing starting skill", id)
 		}
@@ -70,7 +70,7 @@ func TestPracticeStaffWorksSavedShift(t *testing.T) {
 			t.Fatal("worked late", id, s)
 		}
 	}
-	if !strings.Contains(b.Entities["town/clerk"].Name, " ") || !strings.Contains(b.Entities["town/person-2"].Name, " ") || b.isStaffMember("town/clerk") || b.experiencedAt("town/clerk", "strength") {
+	if !strings.Contains(b.Entities["town/clerk"].Name, " ") || !strings.Contains(b.Entities["town/"+b.Staff[1].PersonID].Name, " ") || b.isStaffMember("town/clerk") || b.experiencedAt("town/clerk", "strength") {
 		t.Fatal("table clerk and workplace staff mixed up")
 	}
 }

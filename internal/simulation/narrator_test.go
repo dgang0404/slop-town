@@ -68,7 +68,7 @@ func TestTheChronicle(t *testing.T) {
 					t.Fatal(who, "left", place, "without going into it:", line)
 				}
 				delete(inside, who)
-			case rest == "goes home." && d == 0 && !out[who] && b.isTownsfolk(e.ActorID):
+			case rest == "goes home." && d == 0 && !out[who] && b.isTownsfolk(e.ActorID) && !b.isStaffMember(e.ActorID): // The staff go home from work.
 				t.Fatal(who, "went home without setting off")
 			}
 		}
@@ -108,7 +108,14 @@ func TestChangesAreRecorded(t *testing.T) {
 			lines = append(lines, c.town.chronicleLine(e))
 		}
 	}
-	if counts["bread_baked"] != 4 || counts["item_used_up"] != 1 || counts["item_wilted"] != 1 || counts["request_made"] == 0 {
+	// A batch each morning, but none on the baker's day off (days_off.go).
+	bakes := 0
+	for day := int64(1); day <= 4; day++ {
+		if !c.town.offWork(c.town.firstBakingWorker(), day) {
+			bakes++
+		}
+	}
+	if counts["bread_baked"] != bakes || counts["item_used_up"] != 1 || counts["item_wilted"] != 1 || counts["request_made"] == 0 {
 		t.Fatal(counts)
 	}
 	for _, want := range []string{named(c.town, "The baker bakes the day's bread. It turns out "), "The last of a sack of flour is used up.", "A mint sprig wilts away.", " would like a "} {

@@ -16,7 +16,7 @@ func TestShowLeansFollowNature(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 4, TownVillage, 0, nil)
 	b := c.town
-	id := b.TownsfolkID(1)
+	id := freeTownsperson(b)
 	mean := func(set func(*SpatialEntity)) (prep, size, stay int) {
 		withTraits(b, id, set)
 		for tick := int64(1); tick <= 80; tick++ {
@@ -72,8 +72,8 @@ func TestAShowIsSeenByDistanceAndHearing(t *testing.T) {
 	c := townOf(t, 42, TownVillage, 0, nil)
 	b := c.town
 	b.now = tickAt(1, 16*60)
-	lead := b.TownsfolkID(1)
-	near := b.TownsfolkID(2)
+	lead := freeTownsperson(b)
+	near := freeTownspeople(b)[1]
 	specialist(b, lead, "dancing", showSkill)
 	cell := b.Entities[player].Placement.Cell
 	moveTo(b, lead, Placement{Cell: cell})
@@ -149,8 +149,8 @@ func TestPerformSavesAndARivalCanMiss(t *testing.T) {
 	if _, err = RestoreTown(saved, "town", c.clock); err == nil {
 		t.Fatal("bad kind loaded")
 	}
-	b.Occasion = &HobbyOccasion{Kind: "music", Lead: b.TownsfolkID(1), Rival: player, Place: b.hobbyPlace(player), Size: 1, Begin: c.clock.Tick(), Until: c.clock.Tick() + 5, Coming: true}
-	moveTo(b, b.TownsfolkID(1), Placement{Cell: CellPosition{FloorID: "away"}})
+	b.Occasion = &HobbyOccasion{Kind: "music", Lead: freeTownsperson(b), Rival: player, Place: b.hobbyPlace(player), Size: 1, Begin: c.clock.Tick(), Until: c.clock.Tick() + 5, Coming: true}
+	moveTo(b, freeTownsperson(b), Placement{Cell: CellPosition{FloorID: "away"}})
 	missed := b.resolveShow(c.clock.Tick())
 	if missed.kind != "hobby_missed" || !strings.Contains(missed.message, "didn't come") {
 		t.Fatal(missed.kind, missed.message)
@@ -161,7 +161,7 @@ func TestARivalCanRefuseTheContest(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 3, TownVillage, 0, nil)
 	b := c.town
-	lead, rival := player, b.TownsfolkID(1)
+	lead, rival := player, freeTownsperson(b)
 	specialist(b, lead, "painting", 8)
 	specialist(b, rival, "painting", 4)
 	moveTo(b, rival, Placement{Cell: b.Entities[lead].Placement.Cell})
