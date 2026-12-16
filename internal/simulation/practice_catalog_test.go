@@ -70,7 +70,7 @@ func TestPracticeStaffWorksSavedShift(t *testing.T) {
 			t.Fatal("worked late", id, s)
 		}
 	}
-	if !strings.Contains(b.Entities["town/clerk"].Name, " ") || b.Entities["town/person-2"].Name != "salesperson" || b.isStaffMember("town/clerk") || b.experiencedAt("town/clerk", "strength") {
+	if !strings.Contains(b.Entities["town/clerk"].Name, " ") || !strings.Contains(b.Entities["town/person-2"].Name, " ") || b.isStaffMember("town/clerk") || b.experiencedAt("town/clerk", "strength") {
 		t.Fatal("table clerk and workplace staff mixed up")
 	}
 }

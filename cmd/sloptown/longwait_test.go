@@ -10,16 +10,29 @@ import (
 // waiting, not every step through the doorway on the way.
 func TestALongWaitTellsWherePeopleEndedUp(t *testing.T) {
 	out := playSave(t, t.TempDir()+"/wait.sqlite", "go into the bakery\n"+strings.Repeat("wait an hour\n", 12), "-seed", "7", "-town", "village")
-	waits, told := 0, 0
+	// Seed 7 starts at a restaurant, so its staff aren't a baker: each named
+	// person in the cast is counted on their own.
+	names := castNames(t, "-seed", "7", "-town", "village")
+	told := map[string]int{}
+	waits := 0
 	for _, line := range strings.Split(out, "\n") {
 		if strings.HasPrefix(line, "You wait.") || strings.HasPrefix(line, "You stop waiting.") {
 			waits++
 		}
-		told += strings.Count(line, "The baker is in the bakery doorway.") + strings.Count(line, "The baker is now here.") +
-			strings.Count(line, "The baker is now outside on the street.")
+		for _, name := range names {
+			told[name] += strings.Count(line, name+" is in the restaurant doorway.") + strings.Count(line, name+" is now here.") +
+				strings.Count(line, name+" is now outside on the street.")
+		}
 	}
-	if waits == 0 || told > waits+1 {
-		t.Fatalf("the baker's whereabouts were told %d times in %d stretches of waiting:\n%s", told, waits, out)
+	moved := 0
+	for name, n := range told {
+		moved += n
+		if waits == 0 || n > waits+1 {
+			t.Fatalf("%s's whereabouts were told %d times in %d stretches of waiting:\n%s", name, n, waits, out)
+		}
+	}
+	if moved == 0 {
+		t.Fatal("nobody's whereabouts were told:\n", out)
 	}
 }
 

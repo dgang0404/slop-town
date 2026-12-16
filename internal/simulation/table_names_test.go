@@ -9,20 +9,35 @@ import (
 
 var tableRoleWords = regexp.MustCompile(`\b([Tt])he (guest|clerk)\b`)
 
-// named writes the two at the street table as the town names them: a test's
-// "the guest" or "The clerk" becomes their own name, which the seed draws
-// (docs/plans/full-town-cleanup.md, step 3, part 2). A town that still calls
-// them by role keeps the words as they are.
+// named writes the two at the street table and the workplace's staff as the
+// town names them: a test's "the guest", "The clerk" or "the baker" becomes
+// their own name, which the seed draws (docs/plans/full-town-cleanup.md,
+// step 3, parts 2 and 3). A town that still calls them by role keeps the
+// words as they are.
 func named(b *Town, s string) string {
-	return tableRoleWords.ReplaceAllStringFunc(s, func(m string) string {
-		role := m[len("the "):]
-		e, ok := b.Entities[url.PathEscape(b.WorldID)+"/"+role]
+	prefix := url.PathEscape(b.WorldID) + "/"
+	s = tableRoleWords.ReplaceAllStringFunc(s, func(m string) string {
+		e, ok := b.Entities[prefix+m[len("the "):]]
 		if !ok {
 			return m
 		}
-		if strings.HasPrefix(m, "The") {
-			return b.theWhoCap(e.Name)
-		}
-		return b.theWho(e.Name)
+		return nameFor(b, m, e.Name)
 	})
+	for _, post := range b.staffPosts() {
+		e, ok := b.Entities[prefix+post.LocalID()]
+		if !ok || e.Name == post.Role {
+			continue
+		}
+		words := regexp.MustCompile(`\b[Tt]he ` + regexp.QuoteMeta(post.Role) + `\b`)
+		s = words.ReplaceAllStringFunc(s, func(m string) string { return nameFor(b, m, e.Name) })
+	}
+	return s
+}
+
+// nameFor writes a name where a role was, capitalised as the role was.
+func nameFor(b *Town, role, name string) string {
+	if strings.HasPrefix(role, "The") {
+		return b.theWhoCap(name)
+	}
+	return b.theWho(name)
 }

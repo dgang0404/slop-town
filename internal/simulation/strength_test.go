@@ -99,7 +99,7 @@ func TestStrengthLimitsWhatYouCarry(t *testing.T) {
 	withTraits(b, baker, func(e *SpatialEntity) { e.Strength = 1 })
 	moveTo(b, baker, b.Entities["town/player"].Placement)
 	if r := c.Submit("town/player", spatialProposal(c, "give", ActionGive, ActionArgs{Target: spoon, Container: baker})); r.Status == "accepted" ||
-		r.Message != "The baker can't carry the "+utensilName(b)+" as well as everything they have." {
+		r.Message != named(b, "The baker can't carry the ")+utensilName(b)+" as well as everything they have." {
 		t.Fatal(r)
 	}
 }

@@ -18,7 +18,8 @@ func TestWorkplaceGoesByItsName(t *testing.T) {
 		i := strings.Index(strings.ToLower(out), "bakery")
 		t.Fatal("the confectionery was called a bakery:\n", out[max(0, i-300):min(len(out), i+100)])
 	}
-	for _, want := range []string{"with the confectionery,", "You enter the confectionery.", "the confectionery phone", "the chef", "the salesperson"} {
+	names := castNames(t, "-difficulty", "easy", "-town", "village", "-seed", "28")
+	for _, want := range []string{"with the confectionery,", "You enter the confectionery.", "the confectionery phone", names["chef"], names["salesperson"]} {
 		if !strings.Contains(out, want) {
 			t.Fatal("missing ", want, "\n", out)
 		}
@@ -38,7 +39,7 @@ func TestWorkplaceGoesByItsName(t *testing.T) {
 // From version 231 the confectionery's chef is asked about the day's cake,
 // not its bread (TestWorkplaceGoodsIsVersioned keeps bread the default).
 func TestTalkOfWhatTheWorkplaceBakes(t *testing.T) {
-	input := "go into the confectionery\nwalk to the chef\ntalk to the chef\ncancel\nquit\n"
+	input := withCastNames("go into the confectionery\nwalk to the chef\ntalk to the chef\ncancel\nquit\n", castNames(t, "-echo", "-difficulty", "easy", "-town", "village", "-seed", "28"))
 	out := playSave(t, filepath.Join(t.TempDir(), "town.sqlite"), input, "-echo", "-difficulty", "easy", "-town", "village", "-seed", "28")
 	if !strings.Contains(out, "How's the cake today?") || strings.Contains(out, "bread today") {
 		t.Fatal("the confectionery's chef wasn't asked about cake:\n", out)

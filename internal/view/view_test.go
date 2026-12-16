@@ -104,7 +104,13 @@ func TestSeekerPreferredReply(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := simulation.Proposal{Scope: simulation.Scope{WorldID: "town", TimelineID: "main"}, Version: 1, RequestID: "approach", Action: simulation.ActionApproach, ByName: true, Args: simulation.ActionArgs{Target: "porter"}}
+	porter := "porter" // The workplace's porter, by the name the seed gave them.
+	for _, post := range c.Town().Staff {
+		if post.Role == "porter" {
+			porter = c.Town().Entities["town/"+post.PersonID].Name
+		}
+	}
+	p := simulation.Proposal{Scope: simulation.Scope{WorldID: "town", TimelineID: "main"}, Version: 1, RequestID: "approach", Action: simulation.ActionApproach, ByName: true, Args: simulation.ActionArgs{Target: porter}}
 	if result := c.Submit(player, p); result.Status != "accepted" {
 		t.Fatal(result.Message)
 	}

@@ -16,7 +16,7 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 	const player = "town/player"
 	examine := spatialProposal(c, "from-street", ActionExamine, ActionArgs{Target: porter})
 	first := c.Submit(player, examine)
-	if first.Status != "accepted" || first.Message != "You find the porter standing." ||
+	if first.Status != "accepted" || first.Message != named(c.town, "You find the porter standing.") ||
 		!inReach(c.town.Entities[player].Placement.Cell, c.town.Entities[porter].Placement.Cell) {
 		t.Fatal(first)
 	}
@@ -24,7 +24,7 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 	// people don't yet: full-town-cleanup.md).
 	withTraits(c.town, porter, func(e *SpatialEntity) { e.CloseDetail = "one sleeve frayed at the seam" })
 	second := c.Submit(player, spatialProposal(c, "up-close", ActionExamine, examine.Args))
-	if second.Status != "accepted" || !strings.HasPrefix(second.Message, "You find the porter standing, one sleeve frayed at the seam.") {
+	if second.Status != "accepted" || !strings.HasPrefix(second.Message, named(c.town, "You find the porter standing, one sleeve frayed at the seam.")) {
 		t.Fatal(second)
 	}
 	if retry := submitUnchanged(t, c, player, examine); retry.Message != first.Message {

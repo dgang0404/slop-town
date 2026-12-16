@@ -85,14 +85,14 @@ func TestHourWaitsInAVillage(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, &diag)
 	}
 	got := out.String()
-	if strings.Count(got, "I heard the baker check in on the porter.") < 2 {
+	if strings.Count(got, withCastNames("I heard the baker check in on the porter.", castNames(t))) < 2 {
 		t.Fatal(got)
 	}
 	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "town", TimelineID: "main"})
 	if err != nil || cp.Tick < 60 {
 		t.Fatal(cp, err)
 	}
-	t.Log("tick", cp.Tick, "check-ins", strings.Count(got, "I heard the baker check in on the porter."))
+	t.Log("tick", cp.Tick, "check-ins", strings.Count(got, withCastNames("I heard the baker check in on the porter.", castNames(t))))
 }
 
 // Resting takes a quarter hour as one command. The journal keeps one line for
@@ -159,7 +159,7 @@ func TestTheTownClosesOvernightAcrossRestart(t *testing.T) {
 	}
 	evening := play("open painted door\neast\neast\n"+strings.Repeat("wait until late evening\n", 40)+"look\n", "-seed", "42")
 	if scene := lookAfter(evening); !strings.Contains(evening, "It is already late evening.") ||
-		!strings.Contains(scene, "You see the baker sitting") || !strings.Contains(scene, "You see the porter sitting") {
+		!strings.Contains(scene, withCastNames("You see the baker sitting", castNames(t, "-seed", "42"))) || !strings.Contains(scene, withCastNames("You see the porter sitting", castNames(t, "-seed", "42"))) {
 		t.Fatal(evening)
 	}
 	morning := play(strings.Repeat("wait until morning\n", 10) + "time\nlook\n")

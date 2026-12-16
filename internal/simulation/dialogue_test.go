@@ -41,7 +41,7 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 		t.Fatalf("missing %q in %v", words, choices)
 		return SpeechLine{}
 	}
-	report := "The porter introduced " + c.town.pronounReflexive(porter) + " to me." // In their own pronouns.
+	report := named(c.town, "The porter introduced ") + c.town.pronounReflexive(porter) + " to me." // In their own pronouns.
 	known := find(lines(baker, player), report)
 	if known.Source == 0 {
 		t.Fatal(known)
@@ -86,7 +86,7 @@ func TestDialogueKnowledgeAndAttribution(t *testing.T) {
 	for _, e := range c.town.Notebooks[player] {
 		if e.Action == ActionSpeak && e.Subject == baker && e.Reported != 0 {
 			line, words := c.town.memoryLine(e, player, baker)
-			if words != "So the porter introduced "+c.town.pronounReflexive(porter)+" to you?" {
+			if words != named(c.town, "So the porter introduced ")+c.town.pronounReflexive(porter)+" to you?" {
 				t.Fatal(words)
 			}
 			confirm = line

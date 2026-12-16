@@ -129,7 +129,7 @@ func TestRequestsComeAndGo(t *testing.T) {
 	if reply := askForHelp(t, c, player, baker, "ask"); !strings.Contains(reply, "If you could bring me a spatula, I'd be ever so grateful.") {
 		t.Fatal(reply)
 	}
-	if tasks := c.town.OpenTasks(player); len(tasks) != 1 || tasks[0] != "Bring the baker a spatula." {
+	if tasks := c.town.OpenTasks(player); len(tasks) != 1 || tasks[0] != named(b, "Bring the baker a spatula.") {
 		t.Fatal(tasks)
 	}
 	if r := take(c, b.startingUtensilID(), "take"); r.Status != "accepted" {

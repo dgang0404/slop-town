@@ -35,7 +35,7 @@ func TestDoorwaySightingsComeFromTheObserversView(t *testing.T) {
 	// An interior door is not the threshold between the shop and the street.
 	entities["town/office-door"] = SpatialEntity{Kind: Door, Name: "office door", Open: true, Placement: entities[player].Placement}
 	inside, err := c.Scene(player)
-	if err != nil || inside.Self.Place != InWorkplace || inside.Landmarks[porter] != OnStreet || !strings.Contains(inside.Text, "You see the porter outside on the street.") ||
+	if err != nil || inside.Self.Place != InWorkplace || inside.Landmarks[porter] != OnStreet || !strings.Contains(inside.Text, "You see the "+c.town.Entities[porter].Name+" outside on the street.") ||
 		inside.Landmarks[crate] != "" || inside.ChoiceLocation(c.town, porter) != "outside on the street, to the west" {
 		t.Fatal(inside, err)
 	}

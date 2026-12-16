@@ -18,9 +18,10 @@ import (
 func TestSaveReopensAfterPassingOnAnOverheardCheckIn(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "town.sqlite")
 	args := []string{"-difficulty", "easy", "-town", "village", "-seed", "42"}
-	clerk, guest := tableNames(t, args...)
-	out := playSave(t, path, withTableNames(villageBaseGame, clerk, guest), args...)
-	if !strings.Contains(out, clerk+" told me he heard the baker check in on the porter.") {
+	names := castNames(t, args...)
+	clerk := names["clerk"]
+	out := playSave(t, path, withCastNames(villageBaseGame, names), args...)
+	if !strings.Contains(out, clerk+withCastNames(" told me he heard the baker check in on the porter.", names)) {
 		t.Fatal("the script no longer passes on the clerk's account\n", out)
 	}
 	if _, err := storage.ReadTown(path, simulation.Scope{WorldID: "town", TimelineID: "main"}); err != nil {

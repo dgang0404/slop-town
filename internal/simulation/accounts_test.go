@@ -14,7 +14,8 @@ func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
 	}
 	b := c.town
 	player, baker, porter, other := "town/player", castID(t, b, "baker"), castID(t, b, "porter"), b.GivenID("other")
-	withTraits(b, other, func(e *SpatialEntity) { e.Name = "porter" }) // Two witnesses with the same visible name.
+	pn, bn := b.Entities[porter].Name, b.Entities[baker].Name
+	withTraits(b, other, func(e *SpatialEntity) { e.Name = pn }) // Two witnesses with the same visible name.
 	rest := NotebookEntry{Tick: 1, SourceSequence: 2, Action: ActionRest, Subject: player}
 	again := rest
 	again.Tick, again.SourceSequence = 2, 4
@@ -34,12 +35,12 @@ func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
 	if err := b.validateNotebooks(27); err != nil {
 		t.Fatal(err)
 	}
-	first := AccountTelling{Teller: "porter", FromWitness: true, Date: b.dateAt(6)}
-	later := AccountTelling{Teller: "baker", Date: b.dateAt(24)}
+	first := AccountTelling{Teller: pn, FromWitness: true, Date: b.dateAt(6)}
+	later := AccountTelling{Teller: bn, Date: b.dateAt(24)}
 	want := []HeardAccount{
-		{Witness: "porter", Act: "me sit down", Tellings: []AccountTelling{first, later}},
-		{Witness: "porter", Act: "me sit down", Tellings: []AccountTelling{later}},
-		{Witness: "porter", Act: "me sit down", Tellings: []AccountTelling{later}},
+		{Witness: pn, Act: "me sit down", Tellings: []AccountTelling{first, later}},
+		{Witness: pn, Act: "me sit down", Tellings: []AccountTelling{later}},
+		{Witness: pn, Act: "me sit down", Tellings: []AccountTelling{later}},
 	}
 	got, err := c.Accounts(player)
 	if err != nil || !reflect.DeepEqual(got, want) {

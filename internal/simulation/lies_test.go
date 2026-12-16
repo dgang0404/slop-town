@@ -45,9 +45,9 @@ func TestResidentsMakeUpRumors(t *testing.T) {
 	witness, asker := workerID(t, b, 0), workerID(t, b, 1)
 	name := b.Entities[witness].Name
 	told, checked := rumorsIn(c)
-	t.Logf("the %s, %s, is named; told at %d, checked at %d", name, witness, told[0].Tick, checked[0].Tick)
+	t.Logf("%s, %s, is named; told at %d, checked at %d", name, witness, told[0].Tick, checked[0].Tick)
 	if len(told) != 1 || told[0].Tick != 4 || told[0].ActorID != clerk || told[0].Payload.Target != guest || told[0].Payload.Dialogue.RumorWitness != witness ||
-		told[0].Payload.Dialogue.Words != "The "+name+" told me "+b.pronounSubject(witness)+" saw you sit down." {
+		told[0].Payload.Dialogue.Words != name+" told me "+b.pronounSubject(witness)+" saw you sit down." {
 		t.Fatal(told)
 	}
 	if len(checked) != 1 || checked[0].Tick != 124 || checked[0].ActorID != asker || checked[0].Payload.Target != witness ||
@@ -75,13 +75,13 @@ func TestResidentsMakeUpRumors(t *testing.T) {
 		}
 	}
 	them := b.pronounObject(guest)
-	if w := b.tableWords(clerkNote, clerk, ""); w != named(c.town, "I told the guest that the ")+name+" saw "+them+" sit down." {
+	if w := b.tableWords(clerkNote, clerk, ""); w != named(c.town, "I told the guest that ")+name+" saw "+them+" sit down." {
 		t.Fatal(w)
 	}
-	if w := b.tableWords(guestNote, guest, ""); w != named(c.town, "The clerk told me that the ")+name+" saw me sit down." {
+	if w := b.tableWords(guestNote, guest, ""); w != named(c.town, "The clerk told me that ")+name+" saw me sit down." {
 		t.Fatal(w)
 	}
-	if w := b.asideWords(playerNote); w != named(c.town, "I heard the clerk tell the guest that the ")+name+" saw "+them+" sit down." {
+	if w := b.asideWords(playerNote); w != named(c.town, "I heard the clerk tell the guest that ")+name+" saw "+them+" sit down." {
 		t.Fatal(w)
 	}
 	if err := b.validateNotebooks(c.clock.Tick()); err != nil {

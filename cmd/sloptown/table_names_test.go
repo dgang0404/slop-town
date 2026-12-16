@@ -3,6 +3,7 @@ package main
 
 import (
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -30,4 +31,36 @@ func tableNames(t *testing.T, args ...string) (clerk, guest string) {
 func withTableNames(script, clerk, guest string) string {
 	return strings.NewReplacer("the clerk", clerk, "The clerk", clerk, "clerk", clerk,
 		"the guest", guest, "The guest", guest, "guest", guest).Replace(script)
+}
+
+// castNames are the names of everyone in the town these arguments make who
+// was once called by a role: the two at the street table and the
+// workplace's staff (docs/plans/full-town-cleanup.md, step 3, parts 2 and 3).
+func castNames(t *testing.T, args ...string) map[string]string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "names.sqlite")
+	playSave(t, path, "quit\n", args...)
+	db := openBakeDB(t, path)
+	defer db.Close()
+	var save struct {
+		Town simulation.Town `json:"town"`
+	}
+	loadBakeSave(t, db, &save)
+	names := map[string]string{}
+	for _, role := range []string{"clerk", "guest"} {
+		names[role] = save.Town.Entities["town/"+role].Name
+	}
+	for _, post := range save.Town.Staff {
+		names[post.Role] = save.Town.Entities["town/"+post.PersonID].Name
+	}
+	return names
+}
+
+// withCastNames puts their names where a script or an expected line says
+// "the porter", "The baker" or "porter", as whole words only.
+func withCastNames(s string, names map[string]string) string {
+	for role, name := range names {
+		s = regexp.MustCompile(`\b(?:[Tt]he )?`+regexp.QuoteMeta(role)+`\b`).ReplaceAllLiteralString(s, name)
+	}
+	return s
 }

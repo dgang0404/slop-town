@@ -77,6 +77,17 @@ func castID(t *testing.T, b *Town, name string) string {
 		return url.PathEscape(b.WorldID) + "/" + name
 	}
 	found := ""
+	for _, post := range b.staffPosts() { // So do the workplace's staff, found by role.
+		if post.Role == name {
+			if found != "" {
+				t.Fatalf("two people called %q", name)
+			}
+			found = url.PathEscape(b.WorldID) + "/" + post.LocalID()
+		}
+	}
+	if found != "" {
+		return found
+	}
 	for id, e := range b.Entities {
 		if e.Kind == Actor && e.Name == name {
 			if found != "" {

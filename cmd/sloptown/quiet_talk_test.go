@@ -37,13 +37,14 @@ func between(s, from, to string) string {
 
 // After small talk the menu is short, with a way to see every line.
 func TestShortMenuInPlay(t *testing.T) {
-	input := "walk to the porter\nwhat's up, porter?\ncancel\ntalk to porter\ncancel\n"
+	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "42")
+	input := withCastNames("walk to the porter\nwhat's up, porter?\ncancel\ntalk to porter\ncancel\n", names)
 	out := playSave(t, t.TempDir()+"/short.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
-	short := between(out, "> what's up, porter?", "> cancel")
-	if !strings.Contains(short, "  3. ") || strings.Contains(short, "  4. ") || !strings.Contains(short, "Type “talk to the porter” for everything you could say.") {
+	short := between(out, withCastNames("> what's up, porter?", names), "> cancel")
+	if !strings.Contains(short, "  3. ") || strings.Contains(short, "  4. ") || !strings.Contains(short, withCastNames("Type “talk to the porter” for everything you could say.", names)) {
 		t.Fatal("not a short menu\n", short)
 	}
-	full := between(between(out, "> talk to porter", ""), "", "> cancel")
+	full := between(between(out, withCastNames("> talk to porter", names), ""), "", "> cancel")
 	if !strings.Contains(full, "  10. ") || strings.Contains(full, "for everything you could say") {
 		t.Fatal("talking to them again didn't give every line\n", full)
 	}
@@ -52,13 +53,14 @@ func TestShortMenuInPlay(t *testing.T) {
 // An exchange's small beats: they see you coming, go back to work as you
 // leave, and going in doesn't list the street again.
 func TestConnectedBeats(t *testing.T) {
-	input := "walk to the porter\nhi porter\ngo into the bakery\n"
+	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "42")
+	input := withCastNames("walk to the porter\nhi porter\ngo into the bakery\n", names)
 	out := playSave(t, t.TempDir()+"/beats.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
-	if walk := between(out, "> walk to the porter", "> hi porter"); !strings.Contains(walk, "The porter looks up and sees it's you.") {
+	if walk := between(out, withCastNames("> walk to the porter", names), withCastNames("> hi porter", names)); !strings.Contains(walk, withCastNames("The porter looks up and sees it's you.", names)) {
 		t.Fatal("not seen coming\n", walk)
 	}
 	in := between(out, "> go into the bakery", "")
-	if !strings.Contains(in, "The porter goes back to work.") || strings.Contains(in, "Outside on the street:") {
+	if !strings.Contains(in, names["porter"]+" goes back to work.") || strings.Contains(in, "Outside on the street:") {
 		t.Fatal("going in\n", in)
 	}
 }

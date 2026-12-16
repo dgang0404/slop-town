@@ -65,7 +65,7 @@ func TestGoodTurnsAreSeenAndRetold(t *testing.T) {
 	before = c.town.Entities[hearer]
 	news := SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}
 	r := c.Submit(hearer, spatialProposal(c, "news", ActionSpeak, ActionArgs{Target: porter, Speech: news}))
-	if r.Status != "accepted" || !strings.Contains(r.Message, c.town.Entities[player].IdentityName+" help the "+c.town.Entities[baker].Name) {
+	if r.Status != "accepted" || !strings.Contains(r.Message, c.town.Entities[player].IdentityName+" help "+c.town.Entities[baker].Name) {
 		t.Fatal("the good turn wasn't told", r.Message)
 	}
 	if !warmedTo(before, c.town.Entities[hearer], player) {

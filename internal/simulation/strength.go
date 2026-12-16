@@ -97,13 +97,13 @@ func (b *Town) canCarry(id string, item SpatialEntity, you bool) *actionFailure 
 	person.Strength = b.strengthNow(person) // Weaker while hungry (hunger.go).
 	subject, has := "You", "you"
 	if !you {
-		subject, has = "The "+person.Name, "they"
+		subject, has = b.theWhoCap(person.Name), "they"
 	}
 	if weight > person.Strength {
 		if you {
 			return b.namedActionFail("too_heavy", "fail-too-heavy-you", "The "+item.Name+" is too heavy for you to lift.", map[string]string{"name": item.Name})
 		}
-		return b.namedActionFail("too_heavy", "fail-too-heavy-other", "The "+item.Name+" is too heavy for the "+person.Name+" to take.", map[string]string{"name": item.Name, "person": person.Name})
+		return b.namedActionFail("too_heavy", "fail-too-heavy-other", "The "+item.Name+" is too heavy for "+b.theWho(person.Name)+" to take.", map[string]string{"name": item.Name, "person": person.Name})
 	}
 	if b.load(id)+weight > person.Strength {
 		return b.namedActionFail("hands_full", "fail-hands-full", subject+" can't carry the "+item.Name+" as well as everything "+has+" have.", map[string]string{"subject": subject, "name": item.Name, "pronoun": has})

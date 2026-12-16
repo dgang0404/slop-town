@@ -534,6 +534,26 @@ Run on 21c0fa1 in a fresh copy. The smoke command matched itself, and the printo
 
 - **The player's name avoids first names already in town,** as everyone else's does unless the lists run short (`drawPlayerName`). It avoided only full names, so in seed 42's village the player, Oskar Novak, shared a first name with the porter once the staff had names. The player there is now Leopold Novak.
 
+### Step 3, part 2c: the full check at its end (15 December 2026)
+
+- **On 656b974,** the full check ran 904 tests in 6,465 seconds. Every package passed except one test in `cmd/sloptown`. The poker fix cleared the unsolvable seeds 11 and 252, and the rewind test passes.
+- **`TestTimeRunsOutOnSuperHard` failed once:** it types quit 150 milliseconds in, and under the check's load the town wasn't open by then, so no prompt timed out. It passes five times out of five on its own. It's a timing flake, not a regression. If it fails again, the wait should come from the prompt, not the clock.
+- **The replays:** 18 printouts differ, as expected until they're played again at the end of part 5. The smoke run gave the same hash twice (`60261db1…`).
+
+### Step 3, part 3, the plan (15 December 2026)
+
+Part 3 in four pieces, each its own commit:
+1. **The staff have names,** drawn from the same lists as everyone else's, last of all.
+2. **Their day is like everyone's:** a shift, then outings and home, by the same rules as the townsfolk with jobs.
+3. **Rules written for one role become data on the role:** the day's batch, the flour run, the stats a job trains, whose basement it is.
+4. **The workplace hires by role** like every other business, and the separate staff list goes.
+
+### Step 3, part 3, first piece: the staff have names (15 December 2026)
+
+- **The workplace's staff are named** in `addTownsfolk` (`town.go`), after the two at the table, so nobody else's name changes. In seed 42's village the baker is Daniel Lindqvist and the porter Oskar Nakamura. Text that put "the" before a person's name now uses `theWho`: what the strength check says when someone's hands are full, and the player introducing themselves (`strength.go`, `movement.go`).
+- **The tests** look the staff's names up by role: `named` and `castID` in the simulation tests, and `castNames` and `withCastNames` in the terminal tests, which put the names into scripts and expected lines.
+- **A check that had matched nothing.** `TestALongWaitTellsWherePeopleEndedUp` counted lines about "the baker" in seed 7's village. Since seed 7 started at a restaurant, there had been no baker, and the count was always nought. It now counts each named person on their own and fails if nobody's whereabouts are told.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

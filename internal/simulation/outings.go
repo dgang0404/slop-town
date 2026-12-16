@@ -330,6 +330,11 @@ func (b *Town) townsfolkNames() []string {
 			names = append(names, e.Name)
 		}
 	}
+	for _, post := range b.staffPosts() { // And the workplace's staff.
+		if e, ok := b.Entities[prefix+post.LocalID()]; ok && b.isPersonName(e.Name) && e.Name != post.Role {
+			names = append(names, e.Name)
+		}
+	}
 	return names
 }
 

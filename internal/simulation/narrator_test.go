@@ -111,7 +111,7 @@ func TestChangesAreRecorded(t *testing.T) {
 	if counts["bread_baked"] != 4 || counts["item_used_up"] != 1 || counts["item_wilted"] != 1 || counts["request_made"] == 0 {
 		t.Fatal(counts)
 	}
-	for _, want := range []string{"The baker bakes the day's bread. It turns out ", "The last of a sack of flour is used up.", "A mint sprig wilts away.", " would like a "} {
+	for _, want := range []string{named(c.town, "The baker bakes the day's bread. It turns out "), "The last of a sack of flour is used up.", "A mint sprig wilts away.", " would like a "} {
 		if !slices.ContainsFunc(lines, func(l string) bool { return strings.Contains(l, want) }) {
 			t.Fatal("no line with", want, lines)
 		}

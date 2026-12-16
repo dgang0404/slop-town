@@ -397,10 +397,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			b.introducedTo(args.Target, view.ObserverID) {
 			return spatialEffect{}, b.introAlreadyKnowsFailure(args.Target)
 		}
-		target := listener.Name
-		if !b.isTownsfolk(args.Target) {
-			target = "the " + listener.Name
-		}
+		target := b.theWho(listener.Name) // A name as it is, a role with "the".
 		msg := b.fillPhrase("intro-self-to", "You introduce yourself to "+target+".", map[string]string{"target": target})
 		return spatialEffect{kind: "actor_introduced", payload: EventPayload{Target: args.Target},
 			entityID: view.ObserverID, entity: actor, message: msg}, nil

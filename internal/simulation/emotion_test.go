@@ -58,7 +58,7 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 					t.Fatalf("tick %d: %s: %v, %s", tick, worker, err, obs.Text)
 				}
 			}
-			if rested[baker] == tick && strings.Contains(r.Observation.Text, "The baker's shoulders look relaxed.") {
+			if rested[baker] == tick && strings.Contains(r.Observation.Text, named(c.town, "The baker's shoulders look relaxed.")) {
 				sawRelaxed = true
 			}
 			if c.town.Entities[player].ReliefTurns != 0 {

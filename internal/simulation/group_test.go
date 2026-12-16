@@ -1485,7 +1485,7 @@ func TestResidentAnswersBothCircles(t *testing.T) {
 		c.town.Entities[porter] = listener
 		return sceneSubmit(t, c, who, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
-	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the baker ask the player how they were holding up.") || strings.Contains(r.Message, "other table") {
+	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "I heard the baker ask the player how they were holding up.")) || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
 	if r := ask(customer, "greeting"); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "I heard the clerk speak from the other table.")) || strings.Contains(r.Message, "holding up") {
@@ -1528,7 +1528,7 @@ func TestResidentAsksToRepeatOverlap(t *testing.T) {
 		c.town.Entities[porter] = listener
 		return sceneSubmit(t, c, who, spatialProposal(c, id, ActionSpeak, ActionArgs{Target: porter, Speech: SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}}))
 	}
-	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, "I heard the baker ask the player how they were holding up.") || strings.Contains(r.Message, "other table") {
+	if r := ask(baker, "check-in"); r.Status != "accepted" || !strings.Contains(r.Message, named(c.town, "I heard the baker ask the player how they were holding up.")) || strings.Contains(r.Message, "other table") {
 		t.Fatal(r)
 	}
 	if r := ask(customer, "again"); r.Status != "accepted" || !strings.Contains(r.Message, "Could you say that again? I missed what you said.") ||

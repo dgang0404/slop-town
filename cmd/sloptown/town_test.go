@@ -26,7 +26,7 @@ func TestPlayInAChosenTown(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	census := stdout.String()
-	if !strings.Contains(census, "a town of your own size, with 9 residents") || !strings.Contains(census, "town/person-1: baker, lives in an apartment at ") || // A flat of their own (cast_homes.go).
+	if !strings.Contains(census, "a town of your own size, with 9 residents") || !strings.Contains(census, "town/person-1: "+castNames(t, "-seed", "42", "-town", "9")["baker"]+", lives in an apartment at ") || // A flat of their own (cast_homes.go).
 		!strings.Contains(census, "town/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ") != 9 {
 		t.Fatal(census)
 	}

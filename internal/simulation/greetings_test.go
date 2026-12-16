@@ -40,10 +40,10 @@ func TestFamiliarGreetingsAreConversation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Contains(options, ActionOption{ActionGreet, ActionArgs{Target: "porter"}}) {
+	if !slices.Contains(options, ActionOption{ActionGreet, ActionArgs{Target: c.town.Entities[porter].Name}}) {
 		t.Fatal("quick greeting was not offered", options)
 	}
-	if slices.Contains(options, ActionOption{ActionIntroduce, ActionArgs{Target: "porter"}}) {
+	if slices.Contains(options, ActionOption{ActionIntroduce, ActionArgs{Target: c.town.Entities[porter].Name}}) {
 		t.Fatal("offered an introduction to a familiar person")
 	}
 	if !restores(t, c.town, c) {

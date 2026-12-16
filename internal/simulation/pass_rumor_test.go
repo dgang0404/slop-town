@@ -48,14 +48,14 @@ func TestRumorsArePassedOn(t *testing.T) {
 	}
 	b := c.town
 	if len(passed) != 1 || passed[0].Tick != 364 || passed[0].ActorID != guest || passed[0].Payload.Target != clerk ||
-		passed[0].Payload.Dialogue.Words != "The player told me the "+b.Entities[porter].Name+" saw me sit down." {
+		passed[0].Payload.Dialogue.Words != "The player told me "+b.Entities[porter].Name+" saw me sit down." {
 		t.Fatal(passed)
 	}
 	open := b.openRumors(clerk)
 	if len(open) != 1 || open[0].Subject != guest || open[0].From != player || open[0].Witness != porter || open[0].About != guest {
 		t.Fatal(open)
 	}
-	if w := b.tableWords(open[0], clerk, ""); w != named(c.town, "The guest told me that the player said the ")+b.Entities[porter].Name+named(c.town, " saw the guest sit down.") {
+	if w := b.tableWords(open[0], clerk, ""); w != named(c.town, "The guest told me that the player said ")+b.Entities[porter].Name+named(c.town, " saw the guest sit down.") {
 		t.Fatal(w)
 	}
 	// The player knows it's their own story, so it isn't a lead for them.
@@ -71,7 +71,7 @@ func TestRumorsArePassedOn(t *testing.T) {
 			heard = e
 		}
 	}
-	if w := b.asideWords(heard); w != named(c.town, "I heard the guest tell the clerk that the player said the ")+b.Entities[porter].Name+named(c.town, " saw the guest sit down.") {
+	if w := b.asideWords(heard); w != named(c.town, "I heard the guest tell the clerk that the player said ")+b.Entities[porter].Name+named(c.town, " saw the guest sit down.") {
 		t.Fatal(w)
 	}
 	if got := b.Entities[porter].Trust[guest]; got != 0 {

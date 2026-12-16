@@ -216,6 +216,20 @@ func (b *Town) addTownsfolk(size string, population int) error {
 		person.Name = name
 		b.Entities[prefix+role] = person
 	}
+	// So are the workplace's staff, drawn last of all (step 3, part 3).
+	for _, post := range b.staffPosts() {
+		id := prefix + post.LocalID()
+		person, ok := b.Entities[id]
+		if !ok {
+			continue
+		}
+		name, err := draw(id)
+		if err != nil {
+			return err
+		}
+		person.Name = name
+		b.Entities[id] = person
+	}
 	return nil
 }
 

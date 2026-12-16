@@ -148,22 +148,22 @@ func TestTownNamesFromPacks(t *testing.T) {
 	t.Parallel()
 	pack := Pack{Ref: PackRef{"names", 1},
 		GivenNames:  &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"ada", "Ada"}, {"bo", "Bo"}, {"cy", "Cy"}}},
-		FamilyNames: &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"stone", "Stone"}, {"brook", "Brook"}}},
+		FamilyNames: &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"stone", "Stone"}, {"brook", "Brook"}, {"hill", "Hill"}}},
 	}
 	lists, err := ComposeContent([]Pack{pack})
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Seven people: two at work, two at the table and three more. Those
-	// five and the player take all six names on the lists.
+	// Seven people: two at work, two at the table and three more. All seven
+	// and the player have names from the lists' nine.
 	b := townOf(t, 42, TownCustom, 7, lists).town
 	for n := 1; n <= 3; n++ {
 		if name := b.Entities[b.TownsfolkID(n)].Name; !strings.Contains("Ada Bo Cy", strings.Fields(name)[0]) {
 			t.Fatal(name)
 		}
 	}
-	if _, err := (TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 8, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
-		t.Fatal("six names made seven people")
+	if _, err := (TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 9, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
+		t.Fatal("nine names made ten people")
 	}
 	bad := Pack{Ref: PackRef{"bad", 1}, GivenNames: &ListEdit[NameEntry]{Entries: []NameEntry{{"two-words", "Mary Ann"}}}}
 	if _, err := ComposeContent([]Pack{bad}); err == nil {

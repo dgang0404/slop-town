@@ -32,11 +32,11 @@ func TestShopfrontIntroduction(t *testing.T) {
 					t.Fatalf("the porter's introduction to the baker reached the wrong actor: %+v", r)
 				}
 				view, err := c.Observe(baker)
-				if err != nil || !strings.Contains(view.Text, "You recognize the porter from their introduction.") {
+				if err != nil || !strings.Contains(view.Text, named(c.town, "You recognize the porter from their introduction.")) {
 					t.Fatal(view, err)
 				}
 			}
-			if tick == 4 && (strings.Contains(r.Message, "The baker introduces "+c.town.pronounReflexive(baker)+" to you.") != !leave || c.town.recognizes(player, baker) != !leave) {
+			if tick == 4 && (strings.Contains(r.Message, named(c.town, "The baker introduces ")+c.town.pronounReflexive(baker)+" to you.") != !leave || c.town.recognizes(player, baker) != !leave) {
 				t.Fatalf("player at shopfront=%t, got %+v", !leave, r)
 			}
 		}
@@ -66,7 +66,7 @@ func TestDirectedIntroduction(t *testing.T) {
 		t.Fatal("expected the baker to miss the introduction", view, err)
 	}
 	options, err := c.AvailableActions(player)
-	if err != nil || !slices.Contains(options, ActionOption{ActionIntroduce, ActionArgs{Target: "porter"}}) {
+	if err != nil || !slices.Contains(options, ActionOption{ActionIntroduce, ActionArgs{Target: c.town.Entities[porter].Name}}) {
 		t.Fatal(options, err)
 	}
 	if r := c.Submit(player, intro); r.Status != "accepted" {

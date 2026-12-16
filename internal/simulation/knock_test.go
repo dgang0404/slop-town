@@ -83,7 +83,7 @@ func TestResidentKnocksOnEitherDoor(t *testing.T) {
 			}
 			var want []string
 			if tc.sees {
-				want = []string{"baker knocked on the office door"}
+				want = []string{c.town.Entities[baker].Name + " knocked on the office door"}
 			} else if tc.hears {
 				want = []string{"You hear a knock."}
 			}
