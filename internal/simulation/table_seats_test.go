@@ -123,3 +123,47 @@ func TestTownsfolkSitAtTheTable(t *testing.T) {
 	}
 	t.Log("sat at the table by tick", c.clock.Tick(), sat)
 }
+
+// After the table, the two who keep it go out like anyone, by what presses
+// most, before they go home: a shop, the street's end, someone they're fond
+// of, or straight home (step 3, part 2c). Over a few towns' first afternoons
+// at least one goes somewhere first, and the saves stay sound.
+func TestThePairGoOutAfterTheTable(t *testing.T) {
+	t.Parallel()
+	went := 0
+	for _, seed := range []int64{42, 7, 11} {
+		c := villageAt(t, Easy, seed)
+		prefix := url.PathEscape(c.town.WorldID) + "/"
+		chose := map[string]string{}
+		for c.clock.Tick() < 12*60 { // Until seven in the evening.
+			waitUntilTick(t, c, c.clock.Tick()+1)
+			b := c.town
+			for _, role := range tableRoles {
+				id := prefix + role
+				e := b.Entities[id]
+				if e.OutingDay == 1 && chose[role] == "" {
+					chose[role] = e.Outing
+					t.Log(seed, e.Name, "chose", e.Outing, "at", b.ClockMinute(c.clock.Tick()))
+				}
+				if e.OutingDay == 1 && e.Outing != outingHome && e.VisitedDay == 1 && chose[role] != "arrived" {
+					t.Log(seed, e.Name, "got to", e.Outing, "at", b.ClockMinute(c.clock.Tick()))
+					chose[role] = "arrived"
+					went++
+				}
+			}
+		}
+		b := c.town
+		for _, role := range tableRoles {
+			id := prefix + role
+			if !b.keepsTable(id) || chose[role] == "" {
+				t.Fatal(seed, role, "chose nothing after the table")
+			}
+		}
+		if err := b.Validate(); err != nil {
+			t.Fatal(seed, err)
+		}
+	}
+	if went == 0 {
+		t.Fatal("nobody went anywhere after the table")
+	}
+}

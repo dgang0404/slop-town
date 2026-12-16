@@ -495,6 +495,14 @@ In parts, each one commit, smallest first:
 - **Checked:** `TestTownsfolkSitAtTheTable` (Lina Rossi sits down at 8:25 on seed 42's first morning, for about twenty minutes). The four tests that failed on the first try pass. Two terminal tests that followed Lina into the bakery now follow her to the table.
 - **Couples still form as often.** Over three weeks in eight towns (seeds 1 to 8), one couple formed before this piece (seed 7) and one after (seed 8). The routines moved which town gets lucky, so the three-week courtship test moves from seed 7 to seed 8, where Soraya Wong and Amara Castillo start walking out on day 18.
 
+### Step 3, part 2c, third piece: after the table, an outing (15 December 2026)
+
+- **The two who keep the table go out like anyone when they get up** (`afterTable`, `cast_homes.go`). At the minute the seed picked for them to leave, they choose by what presses most, with the same choice as townsfolk (`chooseOuting`): a shop or the bakery for company, a walk to the street's end, someone they're fond of, or home. They stay a while, then go home. The table itself isn't on their list: they've just left it.
+- **Saved outings** for the two are now valid, as they are for townsfolk (`keepsTable`, in `validOuting` and `validNeeds`).
+- **On the first afternoon:** in seed 42's village, Ivan Okafor goes to a shop at 15:05 and Marcus Morales goes home. In seed 7's, Samuel Blackwood stays on with the guest he's fond of, and Pablo Reyes goes to a shop. In seed 11's, both go home.
+- **Checked:** a new test, `TestThePairGoOutAfterTheTable`, follows three villages' first afternoons and validates the saves. The table tests pass.
+- **Next in 2c:** tables at the café and the pub work the same way.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

@@ -148,14 +148,41 @@ const (
 	tableLeavesRange = 5 * 60
 )
 
+// keepsTable reports whether someone spends their mornings at a table: one
+// of the street cast with a seat, not a member of the staff.
+func (b *Town) keepsTable(id string) bool {
+	h := b.homeOf(id)
+	return h != nil && h.Owner == id && h.Post != (CellPosition{}) && !b.isStaffMember(id)
+}
+
+// tableLeaves is the minute someone who keeps a table leaves it on this town
+// day. The seed picks it, for each of them and each day.
+func (b *Town) tableLeaves(id string, day int64) int64 {
+	return tableLeavesFrom + int64(seededSample(b.Seed, "table/leaves/"+id, uint64(day-1))%tableLeavesRange)
+}
+
 // tableDayOver reports whether someone who spends their day at a table has
-// left it for today. The seed picks the minute, for each of them and each day.
+// left it for today.
 func (b *Town) tableDayOver(id string, tick int64) bool {
 	if b.isStaffMember(id) {
 		return false
 	}
-	day, minute := minuteClockDay(tick)
-	return minute >= tableLeavesFrom+int64(seededSample(b.Seed, "table/leaves/"+id, uint64(day))%tableLeavesRange)
+	return b.ClockMinute(tick) >= b.tableLeaves(id, townDay(tick))
+}
+
+// afterTable is the move of someone who has left their table for the day.
+// Like a townsperson setting off, they choose where to go by what presses
+// most, from the minute they stand up: a shop or the bakery for company, a
+// walk to the street's end, someone they're fond of, or home (outings.go).
+func (b *Town) afterTable(scope Scope, id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) spatialEffect {
+	if day := townDay(tick); e.OutingDay != day {
+		e.Outing, e.OutingDay = b.chooseOuting(id, tick), day
+		b.Entities[id] = e
+	}
+	if e.Outing == outingHome {
+		return act(Proposal{Action: ActionGoHome})
+	}
+	return b.neededOuting(scope, id, e, tick, act)
 }
 
 // castTurn is one turn of the street cast's own day, around their work or
@@ -181,6 +208,9 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // Home to bed, at their own time (night.go).
 	}
 	at := e.Placement.Cell
+	if b.keepsTable(id) && b.tableDayOver(id, tick) && b.homeAt(at) != home {
+		return b.afterTable(scope, id, e, tick, act) // Out somewhere, then home.
+	}
 	switch {
 	case b.homeAt(at) == home:
 		if !b.readyToGo(id, e, tick) || b.tableDayOver(id, tick) {
@@ -193,8 +223,6 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 		return act(Proposal{Action: ActionGoOut})
 	case b.isStaffMember(id):
 		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: b.InteriorID}})
-	case b.tableDayOver(id, tick):
-		return act(Proposal{Action: ActionGoHome}) // Done at the table for the day.
 	case at == home.Post:
 		if !e.Seated {
 			return act(Proposal{Action: ActionRest}) // Back at the table: they sit down.

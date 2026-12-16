@@ -288,7 +288,7 @@ func (b *Town) validNeeds(id string, e SpatialEntity) error {
 	if e.NeedFelt != "" && !slices.Contains(slices.Collect(maps.Values(needFeelings)), e.NeedFelt) {
 		return fmt.Errorf("invalid felt need for %q", id)
 	}
-	if (e.Outing == "") != (e.OutingDay == 0) || e.Outing != "" && !b.isTownsfolk(id) {
+	if (e.Outing == "") != (e.OutingDay == 0) || e.Outing != "" && !b.isTownsfolk(id) && !b.keepsTable(id) {
 		return fmt.Errorf("invalid outing choice for %q", id)
 	}
 	return nil

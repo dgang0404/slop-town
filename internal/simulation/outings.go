@@ -33,6 +33,9 @@ const (
 
 // outingStart is the minute of the day this townsperson means to set off.
 func (b *Town) outingStart(id string, day int64) int64 {
+	if b.keepsTable(id) {
+		return b.tableLeaves(id, day) // From the table, when they get up (cast_homes.go).
+	}
 	if b.Entities[id].SecondOutDay == day {
 		return b.secondOutStart(id, day) // A free day's afternoon outing (days_off.go).
 	}
@@ -306,7 +309,7 @@ func (b *Town) validOuting(id string, e SpatialEntity) error {
 	if e.VisitedDay == 0 && e.VisitUntil == 0 {
 		return nil
 	}
-	if !b.isTownsfolk(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
+	if !b.isTownsfolk(id) && !b.keepsTable(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
 		return fmt.Errorf("invalid outing for %q", id)
 	}
 	return nil
@@ -411,7 +414,7 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		meets []string
 	}
 	options := []option{{outingWalk, []string{needAir}}}
-	if _, ok := b.tableSpot(); ok {
+	if _, ok := b.tableSpot(); ok && !b.keepsTable(id) {
 		// Company at the table (table_seats.go). Someone outgoing enjoys
 		// sitting out in the street air too; anyone enjoys it more with
 		// someone there they're fond of.
