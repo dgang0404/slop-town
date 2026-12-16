@@ -639,6 +639,7 @@ The separate staff list (`Town.Staff`, `staffPosts`, `isStaffMember`, about 110 
 - **The helpers:** `isStaffMember(id)` becomes "works at the workplace" (`workplaceOf(id)` is that entry), and `staffPosts()` is read from the entry. `Town.Staff` goes from the save; the content version goes up and older saves don't load, as for the rest of this step.
 - **The 43 loops over businesses** are each checked. Those that mean "a shop to visit, stock or list" pass over the workplace with `isWorkplace(bz)`, as they pass over the graveyard, until step 3 of [workplaces](workplaces-and-economy.md) makes it one place among the rest. Those that mean "a place people work" take it in.
 - **In play nothing should change.** The printouts are compared before and after: any difference is a loop that took the workplace in by mistake.
+- **Found when the loops were checked (16 December 2026):** the workplace's interior is not a floor of its own but the top rows of the street's floor (`atWork`, `roomHeight`). A business entry is found by its floor (`businessAt`), and the street's length counts the entries (`streetRows`), so an entry for the workplace would claim the whole street and move its rows. The workplace needs a floor of its own first, which is the heart of step 3 of [workplaces](workplaces-and-economy.md) (the workplace from any place). So this commit goes with that step, as its first part, not on its own.
 
 ### The full check after staff names and the first mood words (16 December 2026)
 
