@@ -154,6 +154,16 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 - **Looks aren't read back:** the narration tells a look once per person and feeling by its kind, so their lists can share words freely.
 - **In the base game** a fresh replay reads, among others, "Hana Osei rubs at bleary eyes.", "Mateo Farah looks at peace.", "Mei Rossi is whistling something chipper." and "Marcus Kaur glances about, darting and wary."
 
+### Word slots: the sky and the seasons (16 December 2026)
+
+- **34 of the 39 sky and season lines have slots,** from 41 new lists. The sentences and their pictures stay as written, and only the words inside them change:
+  - **Before:** "The pavements of Honeysuckle Row are still wet, and hold the sky in long grey strips."
+  - **After, two towns:** "…still rain-dark, and hold the sky in long pale strips." and "…still damp…"
+  - The plan's own example, the window boxes, is now "The {~window_boxes} are {~green} again, {~all_at_once}.", and reads "The window boxes are green again, overnight."
+- **A street keeps its words all day,** so the narration, which retells the sky only when it changes, doesn't retell it for a new word.
+- **Not slotted:** the few lines whose words carry the picture ("the way a held hand makes a room quiet", "like answers").
+- **Found while doing it:** some fragments belong only to some eras ("windscreens", "a television laughing"), and one names the bakery outright. They'll want tags when tags come (era, and the town's own workplaces).
+
 ## The words follow the mods (owner, 14 December 2026)
 
 "The richer words plan needs to correlate with the mods. This will make everything feel more coherent, like one piece."

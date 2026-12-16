@@ -35,6 +35,8 @@ var wordListNames = []string{
 	"quiet", "heavy", "slow", "hole", "a_little", "moment", "fool", "out_of_sorts", "jaw", "very_much", "worn", "worn_thin", "corner", "familiar", "big", "empty", "knot", "wrong", "low", "sadness", "flat", "colour", "kindness", "whole", "warmth", "at_ease", "lighter", "good", "chatty", "smile", "content", "well_enough", "fine",
 	// The mood looks (mood_words.go).
 	"red-rimmed", "staring", "slowly", "edges", "hunted", "restless", "short", "sharp", "sag", "tired", "passes", "talk", "button", "quick", "wary", "heaviness", "long", "blank", "soft", "company", "fond", "easy", "unhurried", "humming", "cheerful", "laugh", "lively", "grin", "calm", "small", "glows", "movement",
+	// The sky and season lines (weather.go).
+	"weak_tea", "dark", "thick", "salt", "wet", "grey", "come", "bright", "running", "bite", "pencil", "light", "patient", "signal", "high", "warm", "lunch", "stillness", "hard", "steams", "gold", "turns", "chimneys", "blue", "yellow", "weathervane", "cool", "halo", "laughing", "close", "sure", "blossom", "window_boxes", "green", "all_at_once", "screaming", "shiny", "gathered", "quicker", "steam", "washing",
 }
 
 func wordListIDs() []string {
