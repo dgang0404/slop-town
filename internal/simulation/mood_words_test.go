@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -85,7 +86,7 @@ func TestMoodsAreWordedByWhereTheyComeFrom(t *testing.T) {
 	if o := b.personalObservation(scene.Self.MoodWords); o.Kind != FeelingLow {
 		t.Fatal(o)
 	}
-	if got := JournalObservationPhrase(b, FeelingLow, scene.Self.MoodWords); got != b.Phrases["journal-"+l.id] || !strings.Contains(got, "I") {
+	if got := JournalObservationPhrase(b, FeelingLow, scene.Self.MoodWords); func() bool { want, _ := b.moodRemembered(scene.Self.MoodWords); return got != want }() || !strings.Contains(got, "I") {
 		t.Fatal(got)
 	}
 }
@@ -169,6 +170,68 @@ func TestOthersShowTheirMoods(t *testing.T) {
 	for _, id := range moodLookIDs() {
 		if b.Phrases[id] == "" {
 			t.Error("missing", id)
+		}
+	}
+}
+
+// A mood line's scene and journal words hold the same slots, so the journal
+// can remember the words the scene used; and a filled line is still known.
+func TestMoodLinesKeepTheirWords(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	varied := 0
+	for state, lines := range moodLines {
+		for _, l := range lines {
+			if !slices.Equal(slotNames(l.you), slotNames(l.me)) {
+				t.Errorf("%s: %s and its journal words hold different slots", state, l.id)
+			}
+			seen := map[string]bool{}
+			for _, who := range []string{"town/a", "town/b", "town/c", "town/d", "town/e", "town/f"} {
+				said := b.moodSentence(l, who)
+				seen[said] = true
+				if strings.Contains(said, "{") {
+					t.Errorf("%s: unfilled %q", l.id, said)
+				}
+				got, _, words, ok := b.moodLineSaid(said)
+				if !ok || got.id != l.id {
+					t.Errorf("%q isn't known as %s", said, l.id)
+					continue
+				}
+				if remembered, _ := b.moodRemembered(said); len(words) > 0 && !strings.Contains(remembered, words[0]) {
+					t.Errorf("%q remembered as %q", said, remembered)
+				}
+			}
+			if len(seen) > 1 {
+				varied++
+			}
+		}
+	}
+	if varied < 20 {
+		t.Error("only", varied, "mood lines vary from person to person")
+	}
+}
+
+// Every way a mood line can be filled is known as that line and no other.
+func TestEveryFilledMoodLineIsKnown(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	for _, lines := range moodLines {
+		for _, l := range lines {
+			fills := []string{b.Phrases[l.id]}
+			for _, name := range slotNames(b.Phrases[l.id]) {
+				var next []string
+				for _, f := range fills {
+					for _, w := range b.wordList(name) {
+						next = append(next, strings.Replace(f, "{~"+name+"}", w, 1))
+					}
+				}
+				fills = next
+			}
+			for _, said := range fills {
+				if got, _, _, ok := b.moodLineSaid(said); !ok || got.id != l.id {
+					t.Errorf("%q is known as %q, not %s", said, got.id, l.id)
+				}
+			}
 		}
 	}
 }

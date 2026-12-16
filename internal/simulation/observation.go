@@ -450,7 +450,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if self.Mood != "" {
 		self.MoodWords = b.perceptionDescription(self.Mood)
 		if l, ok := b.moodWords(actorID, now); ok {
-			self.MoodWords = b.moodSentence(l)
+			self.MoodWords = b.moodSentence(l, actorID)
 		}
 		lines = append(lines, self.MoodWords)
 	}

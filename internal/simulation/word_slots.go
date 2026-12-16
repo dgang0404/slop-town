@@ -30,7 +30,10 @@ const wordListPrefix = "words-"
 
 // wordListNames are the catalog's word lists (words-NAME), loaded with the
 // other phrases.
-var wordListNames []string
+var wordListNames = []string{
+	// The mood lines (mood_words.go).
+	"quiet", "heavy", "slow", "hole", "a_little", "moment", "fool", "out_of_sorts", "jaw", "very_much", "worn", "worn_thin", "corner", "familiar", "big", "empty", "knot", "wrong", "low", "sadness", "flat", "colour", "kindness", "whole", "warmth", "at_ease", "lighter", "good", "chatty", "smile", "content", "well_enough", "fine",
+}
 
 func wordListIDs() []string {
 	ids := make([]string, len(wordListNames))

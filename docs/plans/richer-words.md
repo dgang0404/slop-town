@@ -139,6 +139,15 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 - **Tests:** `TestWordSlots` (filling, steadiness, no repeats, the missing-list fallback, reading back) and `TestEveryWordSlotHasItsList`.
 - **Not yet:** tags on words (season, weather, era, mood, place) so a pick suits the moment. The first lists are written to suit any moment.
 
+### Word slots, first lines: the moods (16 December 2026)
+
+- **33 of the 50 mood lines have slots,** each drawing on its own list: 33 lists of two to five words, each named by its plain word. For example: "You're in a {~chatty} mood." gives chatty, talkative, sociable or gabby; "The loss sits with you, {~quiet} and {~heavy}."
+- **Seeded for the person and the day,** so two people low in the same way that day needn't say it alike.
+- **The journal keeps the scene's words.** "Things are going nicely." is remembered as "Things were going nicely."
+- **Lines that share a frame have no word in common.** Both "You feel {~at_ease}." and "You feel {~content}." used to offer "settled", so the game couldn't tell which feeling it was. `TestEveryFilledMoodLineIsKnown` fills every line every way it can be filled and checks that each is known as itself. `TestMoodLinesKeepTheirWords` checks that a line's scene and journal forms hold the same slots, and that the journal keeps the words.
+- **In play:** the magic printout's mood lines read "You're in a gabby mood." and "Things are going fine." The base game's player never moves far enough in mood to show it.
+- **Next:** slots in the mood looks, the replies and the weather and light lines, then tags so a word suits the moment.
+
 ## The words follow the mods (owner, 14 December 2026)
 
 "The richer words plan needs to correlate with the mods. This will make everything feel more coherent, like one piece."
