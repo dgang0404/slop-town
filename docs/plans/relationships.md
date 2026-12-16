@@ -1,6 +1,6 @@
 # Relationships
 
-Love, friendship and family. Owner's answers, 15 December 2026. Builds on the couples already forming in play ([inner life](inner-life.md#story-pull-couples-forming-13-december-2026)). Not built. Base game, the same rules for the player and the townsfolk. Intimacy stays in the 18+ download ([mods](mods.md)).
+Love, friendship and family. Owner's answers, 15 December 2026. Builds on the couples already forming in play ([inner life](inner-life.md#story-pull-couples-forming-13-december-2026)). Not built. Base game, the same rules for the player and the townsfolk. Intimacy stays in the 18+ download, where dating and intimacy go deep, with choices as it happens ([mods](mods.md#a-grown-up-mod)).
 
 ## Where things stand
 

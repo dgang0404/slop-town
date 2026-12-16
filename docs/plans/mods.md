@@ -29,6 +29,13 @@ A town where drugs are part of how it's built. It is not the base game's whimsic
     - **Explicit (XXX):** switched on in the pack's settings; fully described adults-only text.
     
     Either way it's between consenting adult characters only, and the pack is a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)).
+  - **Intimacy goes deep, with choices as it happens** (owner, 15 December 2026). Since this is a mod anyway, dating and intimacy go deep: the pack adds to the base game's dates and relationships ([relationships](relationships.md)), and intimacy itself is played, not skipped.
+    - **A scene of choices,** like a conversation: the pace, what you say, what you'd like, checking in with your partner, slowing down or stopping. In the explicit setting the choices and the text are explicit. In fade to black there are fewer, gentler choices ("stay the night", "take it slow"), and the scene cuts away.
+    - **It goes different ways.** Your partner answers by their nature, mood, attraction, how much they like and trust you, and how the night has gone, with seeded rolls. It can be tender, passionate, awkward, funny, or fall flat. Either of you can stop at any time, and stopping is always respected.
+    - **Your choices fit your character,** as swearing does in the expletives pack: a shy character gets fewer bold lines and a bold one fewer timid ones.
+    - **Afterwards** it matters: closer, embarrassed, regretful or wanting more, on both sides. It changes the relationship and what each remembers and tells, and it's never shown as a score.
+    - **Townsfolk** have intimate lives of their own by the same rules, always off screen. Only scenes the player is in are shown.
+    - **Hard limits, in every setting:** adult characters only, never a child or anyone the game marks as young; consent throughout, with a no always ending it; nothing non-consensual. The words come from the pack's own catalog, never the base game's.
   - **The base game has mild drink.** The base pub or inn serves drinks that loosen people up a little (a touch more outgoing, a merry line), never drunk and never addicted. This pack adds drunkenness, hangovers and addiction.
 
 As the Phase 6 boundary already says for realistic death and intimacy, this content belongs only in an optional mod, never in the base game.
