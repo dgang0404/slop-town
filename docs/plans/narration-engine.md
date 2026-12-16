@@ -922,6 +922,30 @@ Checks after merging main through `2256501` (faces seen where people meet)
 - The first three-week courtship run (seed 7) found no couple among the six hopefuls. Each plain wait made the player available for company. The test now uses counted waits to measure courtship among townsfolk over the same three weeks. Nora Lopez and Mei Cohen found each other on day 17. The success condition and courtship rules are unchanged.
 - Ran the packages serially with `go test -p 1 -timeout=90m`. The run stopped during the 300-seed check. Resumed the 128 simulation tests without a recorded pass, including the corrected courtship test, then ran the remaining packages. All 1,035 top-level simulation tests had a passing result across the two runs, checked against `go test -list`. All other packages passed or had no tests. `go vet -p 1 ./...` passed.
 
+### Feelings worded by where they come from (owner request, 15 December 2026; not built)
+
+The owner: "is sad or down mood always reading the same? … we should have all the emotional states. We don't have to change any game mechanic, just buckets to put words in. The mood depends on what emotion table it comes from."
+
+**Now:** each shown feeling has exactly one line. Low mood is always "You feel low.", good spirits always "You're in good spirits.", irritation always "You're irritable.", whatever caused it and whoever feels it.
+
+**The change: words only, no mechanics.** Mood and every feeling work exactly as now. What changes is which words show:
+- **A bucket for each emotional state.** A full range of states, each a list of lines in the catalog: on the low side sad, lonely, ashamed, frustrated, anxious, weary, flat, grieving; on the good side content, cheerful, warm, proud, at ease, buoyant, relieved. Packs can add states and lines, tagged as [richer words](richer-words.md) tags its words.
+- **The state comes from what's in the character's head.** Low mood reads as the feeling that pushed it there, read from what's already kept, with nothing new saved:
+  - embarrassment: ashamed;
+  - being talked over: frustrated;
+  - worn out by people: weary;
+  - company long unmet: lonely;
+  - a loss: grieving;
+  - nothing in particular: plain sad or flat.
+
+  Good spirits read the same way: pleased after a kindness is warm, after good company cheerful, after relief at ease.
+- **How strongly it shows.** A mood at its deepest (−3 or +3) draws from stronger lines than one at −2 or +2.
+- **Seeded variety.** Which line in the bucket is a seeded pick for each person and moment, leaning on their nature, as every emotion varies by seed and nature (owner rule): a prickly person's low reads blunter, a warm one's softer. The same feeling twice in a row doesn't repeat the same line.
+- **Everyone, not only the player.** How others show it (a face, a sigh, a short answer) uses the same states, as things seen rather than felt, so a townsperson's low can read as weary or ashamed too.
+- **Where the words appear:** the scene's feeling lines, the journal's "I felt …" lines, and the day's recap. The voice ([step 6](#6-voice-built-1-december-2026)) still colours the telling around them.
+
+**When:** narration-engine work comes before other features (owner, 14 December 2026), so this comes right after the current clean-up piece and its full check.
+
 ## The owner's answers (14 December 2026)
 
 - **Noticing who else was there:** yes. People notice who else was where they were, such as who was at the café this morning, as the base for trust between friends.
