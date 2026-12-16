@@ -955,7 +955,6 @@ The owner: "is sad or down mood always reading the same? … we should have all 
 - **The terminal** tells the mood when its words change as well as when it starts or ends. So low after embarrassment that turns to plain sadness is told twice. The journal finds each line and puts it in the first person.
 - **Played live:** the hedge-magic printout's script on seed 42. Telling Yuki Thistlewood what you'd seen gives "You feel a small glow of pleasure. You're glad of the people around you.", then "You're in a chatty mood." as the glow fades among company. The journal reads "I was glad of the people around me."
 - **Not yet:**
-  - the day's recap;
   - a "proud" state, which needs something kept that says a person did well, and nothing does yet;
   - word slots inside the lines ([richer words](richer-words.md)).
 
@@ -964,6 +963,11 @@ The owner: "is sad or down mood always reading the same? … we should have all 
 - **Some keep it in:** seeded for each person and state, 30 in a hundred, or 55 for the careful. A fresh face (flushed, set jaw, smiling) or grief shows first, and the mood only where neither does. Which look shows is seeded for the person, the state and the day.
 - **Told quietly.** The look is in the scene, so `look` lists it. The terminal tells someone's mood once, and again only if it swings from good to low or back. It tells at most two moods a turn, and the rest come out over later turns. On the base game's script (large town, seed 42) that's 29 lines in 905. A first try that told each change gave 71, since people flicker between content and cheerful as they sit and stand.
 - **Seen in play:** most of the large town is in good spirits by midday. That's how mood runs now, not the words. Worth watching when food and sleep come in.
+
+**Third piece, built (16 December 2026): the day's recap.**
+- **Each feeling in the recap has four wordings,** where it had one, both after a beat ("It rankled.", "It got under my skin.", "It needled me.") and about someone ("{Who} tried my patience."). That's 24 new lines in the catalog.
+- **Variants, a general rule** (`variant.go`): a phrase's other wordings sit under its id with -2, -3 and on, so a pack can add or replace them in its own catalog. The caller gives a seeded pick. This is how the conversation lines will vary next ([richer words](richer-words.md)).
+- **The pick** is seeded for the person, the day and the line, so a replay reads the same and two people's recaps of the same day differ. The voices' own lines (bright, low, blunt, warm) still come first where there is one.
 
 ## The owner's answers (14 December 2026)
 

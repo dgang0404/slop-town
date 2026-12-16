@@ -43,24 +43,30 @@ func voicedBeat(town *simulation.Town, voice, kind string) string {
 	return town.RecapPlainBeat(kind)
 }
 
-func voicedFelt(town *simulation.Town, voice, feeling string) string {
+func voicedFelt(town *simulation.Town, voice, feeling string, pick uint64) string {
 	if town == nil {
 		town = &simulation.Town{}
 	}
 	if s := town.RecapVoiceFelt(voice, feeling); s != "" {
 		return s
 	}
-	return town.RecapPlainFelt(feeling)
+	if feeling == "" {
+		return town.RecapPlainFelt(feeling)
+	}
+	return town.RecapFelt(feeling, pick)
 }
 
-func voicedFeltAfter(town *simulation.Town, voice, feeling string) string {
+func voicedFeltAfter(town *simulation.Town, voice, feeling string, pick uint64) string {
 	if town == nil {
 		town = &simulation.Town{}
 	}
 	if s := town.RecapVoiceFeltAfter(voice, feeling); s != "" {
 		return s
 	}
-	return town.RecapPlainFeltAfter(feeling)
+	if feeling == "" {
+		return town.RecapPlainFeltAfter(feeling)
+	}
+	return town.RecapFeltAfter(feeling, pick)
 }
 
 func voicedQuiet(town *simulation.Town, voice, part string) string {
@@ -83,13 +89,13 @@ func recapSentence(voice string, l simulation.RecapLine, town *simulation.Town) 
 			phrase = strings.ReplaceAll(phrase, " {where}", "")
 		}
 	case l.Kind == simulation.BeatFelt:
-		phrase = voicedFelt(town, voice, l.Feeling)
+		phrase = voicedFelt(town, voice, l.Feeling, l.Pick)
 		if l.Who == "" {
-			phrase = voicedFeltAfter(town, voice, l.Feeling)
+			phrase = voicedFeltAfter(town, voice, l.Feeling, l.Pick)
 		}
 	default:
 		phrase = voicedBeat(town, voice, l.Kind)
-		if after := voicedFeltAfter(town, voice, l.Feeling); phrase != "" && after != "" {
+		if after := voicedFeltAfter(town, voice, l.Feeling, l.Pick); phrase != "" && after != "" {
 			phrase += " " + after
 		}
 	}

@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"slices"
 )
 
@@ -27,6 +28,7 @@ type RecapLine struct {
 	Where      string // For a first visit: the place. For a quiet stretch: where they spent it, “at the bakery”, “on the street”, “at home”.
 	Feeling    string // The feeling kept about it, if any.
 	Part       string // For a quiet stretch: the part of the day.
+	Pick       uint64 // Seeded for the person, the day and the line: which of a phrase's variants words it (variant.go).
 }
 
 // RecapQuiet is the kind of a quiet stretch's line.
@@ -99,6 +101,9 @@ func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLin
 			}
 			lines = append(lines, line)
 		}
+	}
+	for i := range lines {
+		lines[i].Pick = seededSample(b.Seed, fmt.Sprintf("recap/pick/%s/%d", actor, day), uint64(i))
 	}
 	return lines
 }

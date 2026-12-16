@@ -48,6 +48,14 @@ var journalRecapPhraseIDs = []string{
 	"recap-felt-after-irritated",
 	"recap-felt-after-low",
 	"recap-felt-after-embarrassed",
+	"recap-felt-pleased-2", "recap-felt-pleased-3", "recap-felt-pleased-4",
+	"recap-felt-irritated-2", "recap-felt-irritated-3", "recap-felt-irritated-4",
+	"recap-felt-low-2", "recap-felt-low-3", "recap-felt-low-4",
+	"recap-felt-embarrassed-2", "recap-felt-embarrassed-3", "recap-felt-embarrassed-4",
+	"recap-felt-after-pleased-2", "recap-felt-after-pleased-3", "recap-felt-after-pleased-4",
+	"recap-felt-after-irritated-2", "recap-felt-after-irritated-3", "recap-felt-after-irritated-4",
+	"recap-felt-after-low-2", "recap-felt-after-low-3", "recap-felt-after-low-4",
+	"recap-felt-after-embarrassed-2", "recap-felt-after-embarrassed-3", "recap-felt-after-embarrassed-4",
 	"recap-quiet-morning",
 	"recap-quiet-afternoon",
 	"recap-quiet-evening",
@@ -119,6 +127,31 @@ var journalRecapFallback = map[string]string{
 	"recap-felt-after-irritated":   "It rankled.",
 	"recap-felt-after-low":         "It weighed on me.",
 	"recap-felt-after-embarrassed": "I felt foolish.",
+	// Variants (variant.go): the same feeling, worded another way.
+	"recap-felt-pleased-2":           "{Who} brightened my day.",
+	"recap-felt-pleased-3":           "I was glad of {who}.",
+	"recap-felt-pleased-4":           "{Who} put me in a good humour.",
+	"recap-felt-irritated-2":         "{Who} tried my patience.",
+	"recap-felt-irritated-3":         "{Who} set my teeth on edge.",
+	"recap-felt-irritated-4":         "{Who} rubbed me up the wrong way.",
+	"recap-felt-low-2":               "{Who} left me feeling low.",
+	"recap-felt-low-3":               "Thinking of {who} brought me down.",
+	"recap-felt-low-4":               "I came away from {who} heavy-hearted.",
+	"recap-felt-embarrassed-2":       "I made a fool of myself in front of {who}.",
+	"recap-felt-embarrassed-3":       "My face burned in front of {who}.",
+	"recap-felt-embarrassed-4":       "I wished {who} hadn't seen that.",
+	"recap-felt-after-pleased-2":     "It lifted me.",
+	"recap-felt-after-pleased-3":     "I was glad of it.",
+	"recap-felt-after-pleased-4":     "It put a smile on my face.",
+	"recap-felt-after-irritated-2":   "It got under my skin.",
+	"recap-felt-after-irritated-3":   "I'm still cross about it.",
+	"recap-felt-after-irritated-4":   "It needled me.",
+	"recap-felt-after-low-2":         "It stayed with me.",
+	"recap-felt-after-low-3":         "It brought me down.",
+	"recap-felt-after-low-4":         "I couldn't shake it.",
+	"recap-felt-after-embarrassed-2": "I still wince at it.",
+	"recap-felt-after-embarrassed-3": "I'd rather forget it.",
+	"recap-felt-after-embarrassed-4": "My face burns to think of it.",
 	"recap-quiet-morning":          "The morning passed quietly {where}.",
 	"recap-quiet-afternoon":        "The afternoon passed quietly {where}.",
 	"recap-quiet-evening":          "The evening passed quietly {where}.",
@@ -158,6 +191,23 @@ func (b *Town) RecapPlainBeat(kind string) string    { return b.recapPhrase("rec
 func (b *Town) RecapPlainFelt(feeling string) string { return b.recapPhrase("recap-felt-" + feeling) }
 func (b *Town) RecapPlainFeltAfter(feeling string) string {
 	return b.recapPhrase("recap-felt-after-" + feeling)
+}
+
+// RecapFelt and RecapFeltAfter word a feeling in the recap, one of the
+// phrase's variants by the line's seeded pick (variant.go), so the same
+// feeling reads differently from day to day and person to person.
+func (b *Town) RecapFelt(feeling string, pick uint64) string {
+	return b.recapVariant("recap-felt-"+feeling, pick)
+}
+func (b *Town) RecapFeltAfter(feeling string, pick uint64) string {
+	return b.recapVariant("recap-felt-after-"+feeling, pick)
+}
+
+func (b *Town) recapVariant(id string, pick uint64) string {
+	if b == nil {
+		b = &Town{}
+	}
+	return b.variant(id, pick, func(id string) string { return journalRecapFallback[id] })
 }
 func (b *Town) RecapPlainQuiet(part string) string { return b.recapPhrase("recap-quiet-" + part) }
 
