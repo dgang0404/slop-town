@@ -18,6 +18,7 @@ func TestMintGrowsOnTownTime(t *testing.T) {
 				t.Fatal(err)
 			}
 			baker := workerID(t, c.town, 0)
+			besidePlanter(t, c.town, player)
 			water := spatialProposal(c, "watering", ActionWater, ActionArgs{Target: mint})
 			if r := submitUnchanged(t, c, baker, water); r.Code != "target_unavailable" {
 				t.Fatal("worker watered the plant from behind the closed door", r)
@@ -96,6 +97,7 @@ func TestRestorePlantGrowth(t *testing.T) {
 		t.Fatal(err)
 	}
 	const mint = "town/mint"
+	besidePlanter(t, c.town, "town/player")
 	p := spatialProposal(c, "water", ActionWater, ActionArgs{Target: mint})
 	if r := c.Submit("town/player", p); r.Status != "accepted" {
 		t.Fatal(r)

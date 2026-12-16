@@ -83,11 +83,12 @@ func TestKneadingTakesFiveMinutes(t *testing.T) {
 	if kneads := c.town.Entities[player].BakingKneads; kneads != 1 {
 		t.Fatal(kneads)
 	}
-	// Watering the mint beside the start takes five minutes and waters it once.
+	// Watering the mint takes five minutes and waters it once.
 	w, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
+	besidePlanter(t, w.town, player)
 	// Someone introducing themselves would stop it; choosing it again
 	// carries on to the end.
 	watered := runLong(t, w, player, ActionWater, ActionArgs{Target: "town/mint"})

@@ -25,6 +25,7 @@ func TestMintGrowsOverHours(t *testing.T) {
 	if c.town.ClockRules != latestClockRules || c.town.growthHour() != 60 {
 		t.Fatal(c.town.ClockRules)
 	}
+	besidePlanter(t, c.town, player)
 	// Watered to the end, carrying on if someone stops it.
 	for try := 0; try < 4 && c.town.Entities[mint].Growth.WateredTick == 0; try++ {
 		runLong(t, c, player, ActionWater, ActionArgs{Target: mint})

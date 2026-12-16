@@ -15,6 +15,7 @@ func TestHarvestAtThePlanter(t *testing.T) {
 		t.Fatal(err)
 	}
 	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
+	besidePlanter(t, c.town, player)
 	harvest := spatialProposal(c, "pick", ActionHarvest, ActionArgs{Target: planter})
 	checkMenu := func(actor string, want bool) {
 		t.Helper()
@@ -44,8 +45,15 @@ func TestHarvestAtThePlanter(t *testing.T) {
 	// The baker stands two squares along the street, in sight of the
 	// planter but not beside it. Only someone beside it can take the cutting.
 	worker := c.town.Entities[baker]
-	worker.Placement = c.town.Entities[planter].Placement
-	worker.Placement.Cell.X += 2
+	at := c.town.Entities[planter].Placement.Cell
+	for _, dir := range []Direction{North, East, South, West} {
+		one, _ := at.neighbor(dir)
+		two, _ := one.neighbor(dir)
+		if c.town.isFloorCell(one) && c.town.isFloorCell(two) {
+			worker.Placement = Placement{Cell: two}
+			break
+		}
+	}
 	c.town.Entities[baker] = worker
 	scene, err := c.Scene(baker)
 	if err != nil || !scene.hasTarget(planter) {
@@ -58,7 +66,7 @@ func TestHarvestAtThePlanter(t *testing.T) {
 	worker.Placement = c.town.Entities[player].Placement
 	c.town.Entities[baker] = worker
 	other := c.town.Entities[porter]
-	other.Placement.Cell.X, other.Placement.Cell.Y = 4, 3
+	other.Placement = Placement{Cell: c.town.Homes[0].Entry} // Indoors, behind a shut door.
 	c.town.Entities[porter] = other
 	scene, err = c.Scene(porter)
 	if err != nil || scene.hasTarget(planter) {

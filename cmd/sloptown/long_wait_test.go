@@ -139,7 +139,7 @@ func TestMintGrowsOverHoursAcrossRestart(t *testing.T) {
 		}
 		return out.String()
 	}
-	early := play("water mint\nwater mint\nwait 30\nwait 30\nharvest mint\n")
+	early := play("walk to the mint planter\nwater mint\nwater mint\nwait 30\nwait 30\nharvest mint\n")
 	if !strings.Contains(early, "There are no new leaves to harvest yet.") {
 		t.Fatal(early)
 	}

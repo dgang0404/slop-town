@@ -591,6 +591,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.addFood() // food_eggs.go
+		if err := b.addStreetFurniture(); err != nil {
+			return nil, err
+		}
 		b.startKnown()
 		b.addQuests()
 	}
@@ -634,13 +637,6 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 	// other practice rules stay active because each check is >= its own version.
 	b.ContentVersion = groupConversationVersion
 	prefix := url.PathEscape(worldID) + "/"
-	streetPhone := b.Entities[prefix+"player"].Placement
-	streetPhone.Cell.Y++
-	b.Entities[prefix+"street-phone"] = SpatialEntity{Name: "street phone", Kind: Telephone, Placement: streetPhone}
-	at := b.Entities[prefix+"player"].Placement
-	at.Cell.X--
-	b.Entities[prefix+"mint"] = SpatialEntity{Name: "mint planter", Kind: Planter, Placement: at,
-		CloseDetail: "a brass watering spout over the soil"}
 	for _, post := range b.staffPosts() {
 		if b.startsWithBaking(post.Role) {
 			id := prefix + post.LocalID()

@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -301,4 +302,18 @@ func TestKeepsakesVary(t *testing.T) {
 	if kind, ok := fullFeelingsTown(t, 42).town.keepsakeOf(SpatialEntity{Name: "pocket mirror", Kind: Item, ShowsSelf: true}); !ok || kind.ID != "pocket-mirror" {
 		t.Fatal("a version 63 mirror isn't a pocket mirror", kind)
 	}
+}
+
+// besidePlanter stands someone on an open square beside the street's
+// planter, which the seed places (street_furniture.go).
+func besidePlanter(t *testing.T, b *Town, id string) {
+	t.Helper()
+	planter := b.Entities[url.PathEscape(b.WorldID)+"/mint"].Placement.Cell
+	for _, dir := range []Direction{North, East, South, West} {
+		if next, ok := planter.neighbor(dir); ok && b.isFloorCell(next) {
+			moveTo(b, id, Placement{Cell: next})
+			return
+		}
+	}
+	t.Fatal("no open square beside the planter")
 }

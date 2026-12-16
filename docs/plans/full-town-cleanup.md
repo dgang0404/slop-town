@@ -696,6 +696,17 @@ The printouts change throughout, as expected until part 5. Each piece is checked
 - **Results:** `go test -short ./...` passes in every package (the simulation in about 7 minutes, `cmd/sloptown` likewise); the close-details removal came after the simulation's run and is covered by the next one.
 - **Found on the way, not caused by it:** `TestTurnBackTimeSaved` (storage, full check only) has failed since the workplace got its own floor (0259440): its script's seed-42 morning moved. It is fixed in the full check at the end of part 5, after the street furniture moves the town once more.
 
+### Step 3, part 5, third commit: the street phone and the planter are street furniture (16 December 2026)
+
+- **Where they stand is the seed's:** the street phone and the mint planter each take a square drawn from the main street's open squares (`street_furniture.go`). A square doesn't count if it's a doorway, the player's first square, or already holds a fixed thing or someone seated: the table, the food stand, the coop. They're placed once the street and its food are laid out, not one square south and one west of the player. The graveyard's row at the far end isn't a candidate, so a pack that brings a graveyard doesn't move them (`TestModsStack`).
+- **Still fixed, for later steps:** the planter is always mint. Quests, sprigs, the notebook and the bug-collecting rules use it by name, so a seeded plant belongs with [growing](growing.md) and the words sweep (step 6). The player's first square is still the old start square, which moves with varied layouts.
+- **Tests:** a helper (`besidePlanter`) stands the player beside the planter before watering or harvesting. `TestHarvestAtThePlanter` takes its in-sight and out-of-sight squares from the town: two open squares along from the planter, and inside a townsperson's home. They used to be the corner's own squares. The long-wait script walks to the planter first, and `TestKneadingTakesFiveMinutes` stands beside it to water. `reopen_test.go` held only a script whose test went with the corner in the first commit, so it went too.
+- **Results:** `go test -short` passes in every package, the simulation and `cmd/sloptown` included. This run also covers the second commit's close-details removal.
+
+### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
+
+Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.

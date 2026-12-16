@@ -16,6 +16,7 @@ func TestSecondMintHarvest(t *testing.T) {
 	if c.town.ContentVersion < bakingContentVersion {
 		t.Fatalf("content version %d", c.town.ContentVersion)
 	}
+	besidePlanter(t, c.town, player)
 	water := spatialProposal(c, "water", ActionWater, ActionArgs{Target: planter})
 	harvest := spatialProposal(c, "pick", ActionHarvest, ActionArgs{Target: planter})
 	if r := c.Submit(player, water); r.Status != "accepted" {
