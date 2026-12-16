@@ -41,7 +41,9 @@ func TestTimeRunsOutOnSuperHard(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "timed.sqlite")
 	in, typing := io.Pipe()
 	go func() {
-		time.Sleep(150 * time.Millisecond)
+		// Long enough that the town is made and a prompt times out first, even
+		// with the rest of the suite running (it failed at 150 ms under load).
+		time.Sleep(time.Second)
 		io.WriteString(typing, "quit\n")
 		typing.Close()
 	}()
