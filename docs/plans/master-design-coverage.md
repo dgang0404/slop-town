@@ -68,7 +68,7 @@ What the words in the "Where it stands" column mean:
 | 15 | Content settings: maturity, violence, horror strength | Thin: the adult packs have an age warning. Gap 5 |
 | 16.1, 16.2, 16.4 | The opportunity generator, pivotal scenes, the Storyteller | Dropped (owner, 15 Dec) |
 | 16.3 | Hidden magic, never announced | Pack: the hedge-magic pack |
-| 16.5 | Leads and open threads | Built in part (the mystery's leads, the journal); story pulls are roadmap step 8 |
+| 16.5 | Leads and open threads | Built in part (the mystery's leads, the journal); story pulls are roadmap step 10 |
 | 16.6 | Telekinesis that obeys weight and physics | Pack: for a magic pack, using A8's shared systems |
 | 17 | The Book: narrator, chapters, journal, exporting the story | Last priority (owner, 12 Dec: the terminal is the journal). Export: gap 9 |
 | 18–19 | Events and reactions; rules engine; rumours that spread and change | Built |
@@ -132,24 +132,26 @@ Each has a suggested home. The owner's answers go under "The owner's answers".
 10. **Who the player is** (13). A background and a reason for being in town (new arrival, returning home, passing through), chosen or seeded. Suggested: in the new-game menu (G1).
 11. **Moving house and being barred** (9.5, 9.6). Townsfolk who move home, and shops that refuse someone. Suggested: moving with lives that move on (A11); being barred with jobs or the law.
 12. **World-changing conditions** (8). A flood or a hard winter that changes the town for good. Suggested: the harsh weather pack.
-13. **Buildings with floors** (7.1). Upstairs rooms, flats above shops, stairs. Suggested: with varied layouts (roadmap step 1b).
+13. **Buildings with floors** (7.1). Upstairs rooms, flats above shops, stairs. Suggested: with varied layouts (roadmap step 2).
 14. **Plants and animals in the base game** (29, 30). Trampling, seeds that spread, animals that eat gardens, wild animals in the base town. Suggested: with growing (A15) and pets (D3).
 15. **A graphical client** (50, phase 9). The design said Godot. Today's plan is the terminal, the game window and `slopview`. Suggested: owner to decide whether Godot is still wanted.
 
 ## The owner's answers (16 December 2026)
 
+Step numbers are those of the roadmap's numbered order as of 16 December 2026, evening.
+
 1. **The AI plan:** plan it now and build it **before** the store release, not after. The plan is [AI adapters](ai-adapters.md); G8 moves before the release.
 2. **Memory:** no fixed limit. Big towns need more than small ones, and the player chooses the size. Keep the game efficient. G2 notes memory use beside turn time, for information, with no limit to fail.
-3. **Effort and degrees of success:** with jobs (roadmap step 4).
-4. **Tone in conversation:** with the words push (roadmap step 3).
+3. **Effort and degrees of success:** with jobs (roadmap step 6).
+4. **Tone in conversation:** with the words push (roadmap step 4).
 5. **Blends and content settings:** dropped. Packs and bundles already let players mix a town's feel, and anyone can make their own.
-6. **Shadow tendencies:** planned, with the words push (roadmap step 3), so the new words can show these sides of people. Graded tendencies, never a diagnosis; Enneagram and MBTI only as inspiration. The third framework stays unnamed until the owner finds it.
+6. **Shadow tendencies:** planned, with the words push (roadmap step 4), so the new words can show these sides of people. Graded tendencies, never a diagnosis; Enneagram and MBTI only as inspiration. The third framework stays unnamed until the owner finds it.
 7. **Branching saves and redo:** dropped. Turning back time is enough.
 8. **Developer tools:** yes, and with them **technical documentation** and **an in-depth game guide** (new roadmap items G11 and G12). The tools come before the campaign (G9), which needs them.
 9. **Exporting the story:** dropped.
 10. **Who the player is:** a background and a reason for being in town, chosen in the new-game menu or left to the seed (G1).
 11. **Moving house and being barred:** planned. Moving house with lives that move on (A11); being barred with jobs (A5) and the law.
 12. **Lasting changes to the town:** planned, in the harsh weather pack.
-13. **Buildings with floors:** with varied layouts (roadmap step 1b).
+13. **Buildings with floors:** with varied layouts (roadmap step 2).
 14. **Plants and wild animals in the base game:** planned. Trampling, seeds that spread and animals eating gardens with growing (A15); wild animals in the base town with pets (D3).
 15. **A Godot client:** dropped. The clients are the terminal, the game window and `slopview`.
