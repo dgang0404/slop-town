@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"net/url"
+	"slices"
 	"testing"
 )
 
@@ -165,5 +166,27 @@ func TestThePairGoOutAfterTheTable(t *testing.T) {
 	}
 	if went == 0 {
 		t.Fatal("nobody went anywhere after the table")
+	}
+}
+
+// Someone of the street cast dealt into a game at the table plays their
+// hands, so the game ends and nobody is kept at the table for good (step 3,
+// part 2c). In seed 11's mystery town, Ama Lindqvist deals the clerk in to
+// poker at 16:23 on the first day; she's home that evening.
+func TestTheCastPlayTheirHands(t *testing.T) {
+	t.Parallel()
+	c := mysteryTown(t, 11)
+	awayFromIt(c)
+	dealt := false
+	for c.clock.Tick() < 13*60 { // Until eight in the evening.
+		waitUntilTick(t, c, c.clock.Tick()+1)
+		if p := c.town.Poker; p != nil && slices.ContainsFunc(p.Seats, func(id string) bool { return !c.town.isTownsfolk(id) && id != c.town.playerID() }) {
+			dealt = true
+		}
+	}
+	b := c.town
+	ama := b.TownsfolkID(1)
+	if !dealt || b.Poker != nil || b.homeAt(b.Entities[ama].Placement.Cell) != b.homeOf(ama) {
+		t.Fatal("dealt", dealt, "game", b.Poker != nil, b.Entities[ama].Placement)
 	}
 }

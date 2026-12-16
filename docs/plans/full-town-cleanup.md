@@ -503,6 +503,12 @@ In parts, each one commit, smallest first:
 - **Checked:** a new test, `TestThePairGoOutAfterTheTable`, follows three villages' first afternoons and validates the saves. The table tests pass.
 - **Next in 2c:** tables at the café and the pub work the same way.
 
+### Step 3, part 2c: the full check after the second piece (15 December 2026)
+
+Run on 21c0fa1 in a fresh copy. The smoke command matched itself, and the printout replays differ as expected until they're played again at the end of part 5. Two long tests failed, both from townsfolk now sitting at the street's table:
+- **A game at the table never ended.** In seed 11's and 252's mystery towns a townsperson sat down and dealt the clerk in to poker. The street cast's turns never played cards, so when it was the clerk's bet the game waited, and went on waiting after he went home for the afternoon. The townsperson sat at the table all night, and the crime, meant for her own home, kept being put off past the test's three days. **Fixed:** the cast play their hands in poker and euchre like townsfolk (`advanceTownsfolk`). They still never start a game themselves. `TestTheCastPlayTheirHands` fails without the fix. Both seeds now pass.
+- **`TestTurnBackTimeSaved`** attacked Lina Rossi at a minute when she used to walk past on her way to the bakery. She now sits at the table one square off, out of reach. The script waits 21 minutes, not 23, and walks over to her first.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.
