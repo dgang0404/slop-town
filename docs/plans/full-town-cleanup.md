@@ -530,6 +530,10 @@ Run on 21c0fa1 in a fresh copy. The smoke command matched itself, and the printo
 - **Why it's rare.** A town of this size has 8 to 15 grown-ups, and only 4 to 7 of them are single. Feelings grow: seed 8's singles are drawn to someone at levels 4 to 6 by the third week. But each one's crush is on someone who isn't drawn back. With so few singles, a returned crush in three weeks is unusual. Larger towns, with more singles, should see more couples. That's a measurement for a later step.
 - **The test moves to seed 2,** where Anouk Farah and Tariq Yilmaz start walking out on day 21, the last day it waits. It's a fragile seed, and the next routine change may move it again.
 
+### The player's first name (15 December 2026)
+
+- **The player's name avoids first names already in town,** as everyone else's does unless the lists run short (`drawPlayerName`). It avoided only full names, so in seed 42's village the player, Oskar Novak, shared a first name with the porter once the staff had names. The player there is now Leopold Novak.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

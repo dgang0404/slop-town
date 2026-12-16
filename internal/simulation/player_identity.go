@@ -40,19 +40,27 @@ func (setup TownSetup) addPlayerIdentity(b *Town) error {
 
 func (b *Town) drawPlayerName() (string, error) {
 	given, family := b.givenNameList(), b.familyNameList()
-	used := map[string]bool{}
+	used, usedFirst := map[string]bool{}, map[string]bool{}
 	for _, e := range b.Entities {
-		if e.IdentityName != "" {
-			used[e.IdentityName] = true
-		} else if e.Name != "" && e.Name != "player" {
-			used[e.Name] = true
+		name := e.IdentityName
+		if name == "" && e.Name != "player" {
+			name = e.Name
+		}
+		if name == "" {
+			continue
+		}
+		used[name] = true
+		if first, _, ok := strings.Cut(name, " "); ok && e.Kind == Actor {
+			usedFirst[first] = true
 		}
 	}
 	for try := range uint64(firstNameTries + 16) {
 		first := given[seededSample(b.Seed, "player/name/given", try)%uint64(len(given))]
 		last := family[seededSample(b.Seed, "player/name/family", try)%uint64(len(family))]
 		full := first.Name + " " + last.Name
-		if !used[full] {
+		// A first name already in town is drawn again, as anyone's is,
+		// unless the list runs short (town.go).
+		if !used[full] && (!usedFirst[first.Name] || try >= firstNameTries) {
 			return full, nil
 		}
 	}
