@@ -641,6 +641,15 @@ The separate staff list (`Town.Staff`, `staffPosts`, `isStaffMember`, about 110 
 - **In play nothing should change.** The printouts are compared before and after: any difference is a loop that took the workplace in by mistake.
 - **Found when the loops were checked (16 December 2026):** the workplace's interior is not a floor of its own but the top rows of the street's floor (`atWork`, `roomHeight`). A business entry is found by its floor (`businessAt`), and the street's length counts the entries (`streetRows`), so an entry for the workplace would claim the whole street and move its rows. The workplace needs a floor of its own first, which is the heart of step 3 of [workplaces](workplaces-and-economy.md) (the workplace from any place). So this commit goes with that step, as its first part, not on its own.
 
+### Step 3, part 4, the plan: the player's workplace is any place (16 December 2026)
+
+Every town still starts from the first map: a room five squares wide and four deep, the street in its first two columns and the workplace from the third (`addInteriorWalls`, `roomWidth`, `roomHeight`). The workplace is a space on the street's own floor, where every shop has a floor of its own. In three pieces, each its own commit:
+1. **The workplace gets a floor of its own,** built and entered like a shop's: its door on the street, its room behind it. The corner squares it took become street. Rules that ask "inside the workplace" already ask by place (`inPlace`), so most follow; those that ask by square (`atWork`, `roomHeight`, the prep bench's cell) move to the floor.
+2. **The workplace is a business entry** (part 3's held-back commit, above): its posts are kept as `Worker`, `Helpers` and `Roles`, and `Town.Staff` goes.
+3. **The player's workplace is a seeded pick** among the town's places, with the player's role from that place's roles. The bakery is one kind among the rest, and the first street no longer starts at a bakery door.
+
+The printouts change throughout, as expected until part 5. Each piece is checked with the short suite, and the batch with the full check.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.
