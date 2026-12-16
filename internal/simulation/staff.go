@@ -174,11 +174,16 @@ func (b *Town) workShiftOf(id string) (place string, door CellPosition, start, e
 		start, end = b.handShift(h)
 		return b.InteriorID, b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell, start, end, true
 	}
+	if start, end, _, ok := b.workShift(id); ok { // A post's own hours (cast_homes.go).
+		return b.InteriorID, b.Entities[url.PathEscape(b.WorldID)+"/door"].Placement.Cell, start, end, true
+	}
 	return "", CellPosition{}, 0, 0, false
 }
 
 // worksShifts reports whether a townsperson goes out to work.
-func (b *Town) worksShifts(id string) bool { return b.workplaceOf(id) != nil || b.handOf(id) != nil }
+func (b *Town) worksShifts(id string) bool {
+	return b.workplaceOf(id) != nil || b.handOf(id) != nil || b.isStaffMember(id)
+}
 
 // validHands checks the hands: grown-up townsfolk in the staff's roles,
 // none working anywhere else, only in a sized town in a big town.

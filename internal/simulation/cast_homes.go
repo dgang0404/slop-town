@@ -216,8 +216,8 @@ func (b *Town) afterTable(scope Scope, id string, e SpatialEntity, tick int64, a
 func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 	e := b.Entities[id]
 	home := b.homeOf(id)
-	if !b.nightOn() || home == nil || !b.castHome(home) && !b.isStaffMember(id) || !e.aware() {
-		return spatialEffect{}
+	if !b.nightOn() || home == nil || !b.castHome(home) || !e.aware() {
+		return spatialEffect{} // The staff have the townsfolk's day (outings.go).
 	}
 	act := func(p Proposal) spatialEffect {
 		p.Scope = scope
@@ -234,17 +234,6 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // Home to bed, at their own time (night.go).
 	}
 	at := e.Placement.Cell
-	if day := townDay(tick); b.isStaffMember(id) && b.offWork(id, day) {
-		if b.homeAt(at) == home {
-			return b.neededOuting(scope, id, e, tick, act) // A day off: out by need, like anyone (days_off.go).
-		}
-		if e.OutingDay != day { // At work when the day began (the town's first morning): home first.
-			if b.homeAt(at) != nil || b.businessAt(at) != nil || b.atWork(at) && at.FloorID != b.FloorID {
-				return act(Proposal{Action: ActionGoOut})
-			}
-			return act(Proposal{Action: ActionGoHome})
-		}
-	}
 	if b.dayDone(id, tick) && b.homeAt(at) != home {
 		return b.afterTable(scope, id, e, tick, act) // Out somewhere, then home.
 	}
@@ -254,12 +243,8 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 			return spatialEffect{}
 		}
 		return act(Proposal{Action: ActionGoOut})
-	case b.isStaffMember(id) && b.atWork(at):
-		return spatialEffect{} // At work: their job takes their turn (resident.go).
 	case b.homeAt(at) != nil || b.businessAt(at) != nil:
 		return act(Proposal{Action: ActionGoOut})
-	case b.isStaffMember(id):
-		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: b.InteriorID}})
 	case at == home.Post:
 		if !e.Seated {
 			return act(Proposal{Action: ActionRest}) // Back at the table: they sit down.

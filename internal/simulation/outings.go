@@ -106,7 +106,7 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.fetchTurn(id, e, act); ok {
 		return effect // Fetching a held-up delivery for a keeper (chain_helpers.go).
 	}
-	if b.hasNeeds() && (!b.worksShifts(id) || b.offWork(id, day)) { // Or a day off (days_off.go).
+	if b.hasNeeds() && (!b.worksShifts(id) || b.offWork(id, day) || b.workDone(id, tick)) { // Or a day off (days_off.go), or after work.
 		return b.neededOuting(scope, id, e, tick, act) // Chosen by need (needs.go).
 	}
 	if effect, ok := b.patrol(id, e, tick, act); ok {
@@ -154,6 +154,14 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: place}}) // Called away from work, and back to it.
 	}
 	return act(Proposal{Action: ActionGoHome})
+}
+
+// workDone reports whether a worker's shift is over for today: from then
+// they go where need takes them, as anyone: one day for everyone who
+// works (full-town clean-up, step 3, part 3).
+func (b *Town) workDone(id string, tick int64) bool {
+	_, _, _, closes, ok := b.workShiftOf(id)
+	return ok && b.ClockMinute(tick) >= closes
 }
 
 // outingPlan is where this townsperson goes today, the minute they set off,
@@ -233,7 +241,6 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if listener != "" && b.addressed(listener, events) {
 		listener = ""
 	}
-	storied := map[string]bool{} // Staff whose turn the story took.
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		if id == primary.ActorID {
@@ -252,14 +259,10 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		if !handled {
 			effect, handled = b.callingTurn(primary.Scope, id, clock.Tick()) // Calling on the bereaved (grief.go).
 		}
-		if b.isStaffMember(id) {
-			// The story reaches the staff as anyone; the rest of their day is
-			// the cast's turn (cast_homes.go).
-			if !handled {
-				continue
-			}
-			storied[id] = true
-		} else if !handled {
+		if !handled && b.isStaffMember(id) && !b.castAway(id, clock.Tick()) {
+			continue // At their post, their job takes their turn (resident.go).
+		}
+		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 			if effect.kind == "" {
@@ -290,19 +293,10 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 	}
 	for _, id := range b.castIDs() { // The street cast's own day (cast_homes.go).
-		if id == primary.ActorID || storied[id] || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" { // A game is played out, as by the townsfolk.
+		if id == primary.ActorID || b.isStaffMember(id) || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" { // The staff have the townsfolk's day; a game is played out.
 			continue
 		}
-		var effect spatialEffect
-		if e := b.Entities[id]; e.BusyWith == ActionStudy && e.ReadingFrom != 0 {
-			// Someone reading reads on until the book is closed (reading.go).
-			effect = b.readingTurn(id, clock.Tick(), effect)
-			if b.Entities[id].BusyWith == ActionStudy && effect.kind == "" {
-				continue
-			}
-		} else {
-			effect = b.castTurn(primary.Scope, id, clock.Tick())
-		}
+		effect := b.castTurn(primary.Scope, id, clock.Tick())
 		effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 		if effect.kind == "" {
 			effect = b.hobbyShareTurn(id, clock.Tick())
@@ -314,10 +308,6 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		effect = b.pokerTurn(id, clock.Tick(), effect)    // holdem.go
 		effect = b.footballTurn(id, clock.Tick(), effect) // football.go
 		effect = b.cricketTurn(id, clock.Tick(), effect)  // cricket.go
-		effect = b.readingTurn(id, clock.Tick(), effect)  // Off shift, the staff read as anyone (reading.go).
-		if !b.onShift(id) {
-			effect = b.courtshipTurn(id, clock.Tick(), effect) // And court, off shift too (courtship.go).
-		}
 		if effect.kind == "" {
 			continue
 		}

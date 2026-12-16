@@ -625,6 +625,13 @@ The printouts change throughout, as expected until part 5. The tests already fin
   - **Courtship is rare, before and after.** Over three weeks in a town, 1 of 21 hopefuls found someone before this commit (seeds 1–8), and 0 of 31 after it (seeds 1–32). On seed 2 only 3 of 24 people grew drawn to anyone at all. The courtship test passed on the one lucky seed. This is courtship's own tuning, now a roadmap item with jobs (owner, 16 December 2026), and `TestCourtshipOverThreeWeeks` is skipped until then, with the reason in the test.
   - Reading is healthy: over three weeks most hopefuls became learned on 14 of 16 seeds. Its test moved from seed 7 (3 of 6) to seed 5. The rumour passed on by the guest now comes at the next table round, so that test no longer pins the minute.
 
+### Step 3, part 3, fourth piece, second commit: one day for everyone who works (16 December 2026)
+
+- **What changed:** the staff take the townsfolk's day (`townsfolkTurn`), as the workplace's hands always have. Their shift comes from their post's hours through `workShiftOf` (`staff.go`), so they leave home before it, as any worker does. While they're at work and on shift, the workplace's station routine takes their turn (`resident.go`), as before. The staff's own branches in `castTurn` and the street cast's loop are gone, so `castTurn` is now only the table keepers'.
+- **After work, anyone goes out by need** (`outings.go`, `workDone`). Until now that was the staff's evening only, and a shop's worker went straight home. On seeds 2 and 7 the staff were on duty at 10:00, 12:00 and 16:00, and a staff member on their day off stayed home.
+- **Tests:** the short suite passes with no test changed.
+- **Still open:** nobody bakes on the baker's day off, because baking belongs to the baker's post. Another worker covering it is the next part of A3 (rules written for one role become data on the role).
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.
