@@ -116,6 +116,18 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 - **How it's picked:** the voice is drawn as before, from the speaker's mood, nature and liking for the asker. Then which wording within it is seeded for the speaker, the voice and the moment (`variant.go`). Variants number the phrase, not the voice (`reply-no-news-2~warm`), so packs can add or replace them the way they do voices. A pack that leaves a voice out leaves out its variants too.
 - **Next:** more of the conversation in the same way: replies to being told something, check-ins that aren't fine, questions, greetings to strangers, rumours and table talk. Then word slots inside the lines.
 
+### Conversation, second piece: replies kept as said (16 December 2026)
+
+- **Five more replies vary,** each with two or three more wordings: thanks for being told something, accepting an apology, not feeling like talking, a witness who didn't see what a rumour says, and "You too." at the end of a short talk. That's 13 new lines. Which one is seeded for the speaker and the moment (`saidBy`, `variant.go`).
+- **Only replies kept as said.** A line the game works out again later must read the same each time, so it can't vary by the moment yet:
+  - check-ins other than "fine": the journal words them again from the condition;
+  - the player's own lines on the talk menu: a choice is checked against its words when it's taken;
+  - a stranger's "Hello." and "I'd rather keep that to myself.": the game recognises them by their words.
+
+  Each needs its words kept with the exchange first, then it can vary like the rest.
+- **Tests** take any wording, through `saysAny` and `isAny`.
+- **A wording must not change what a reply does.** Being thanked pleases, and the game knows a thank-you by its "Thank". Two new thanks lacked it, and one warm "fine" wording from the first piece had it, so asking after someone would have pleased them. All three are reworded, and `TestWordingsKeepWhatARepliesDoes` checks every wording against its first.
+
 ## The words follow the mods (owner, 14 December 2026)
 
 "The richer words plan needs to correlate with the mods. This will make everything feel more coherent, like one piece."

@@ -38,7 +38,7 @@ func TestTheWitnessFindsOutWhenAsked(t *testing.T) {
 	waitUntilTick(t, c, 660)
 	told, checked := rumorsIn(c)
 	if len(checked) != 1 || checked[0].Tick != 124 || checked[0].ActorID != asker || checked[0].Payload.Target != witness ||
-		checked[0].Payload.Dialogue.Reply != c.town.witnessDeniedReply() {
+		!isAny(c.town, checked[0].Payload.Dialogue.Reply, "reply-witness-denied") {
 		t.Fatal(checked)
 	}
 	b := c.town

@@ -476,7 +476,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 	line := choice.Line
 	x := Exchange{Words: choice.Words}
 	if b.quietWith(speaker, listener, line) {
-		x.Reply = b.quietTalkReply()
+		x.Reply = b.quietTalkReply(listener)
 		if line == LastNightLine {
 			x.Statement = LastNightLine
 		}
@@ -525,7 +525,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 	case eggIntent:
 		x.Reply = b.eggReply(listener) // egg_talk.go
 	case apologyIntent:
-		x.Reply, x.Smoothed = b.apologyAcceptance(), true
+		x.Reply, x.Smoothed = b.apologyAcceptance(listener), true
 	case condoleIntent:
 		x.Reply, x.Statement = b.condoleReply(listener, line.Topic), line // manners.go
 		if b.hasGrief() {
@@ -534,7 +534,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 	case consoleIntent:
 		x.Reply, x.Consoled, x.Statement = b.consoleReply(), true, line
 	case shortIntent:
-		x.Reply, x.Statement = b.shortReply(), line
+		x.Reply, x.Statement = b.shortReply(listener), line
 	case "ask_supplies":
 		prefix := url.PathEscape(b.WorldID) + "/"
 		toolID := b.Entities[prefix+"order"].RequestedItem
@@ -574,7 +574,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		}
 		fact, ok := b.originalWitness(account, listener)
 		if !ok {
-			x.Reply = b.witnessDeniedReply()
+			x.Reply = b.witnessDeniedReply(listener)
 			break
 		}
 		x.Reply = b.sightingWordsBy(fact, listener, speaker, false)

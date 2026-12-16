@@ -209,7 +209,7 @@ func (b *Town) sawSitDown(witness, about string) (NotebookEntry, bool) {
 
 // answerRumor is the witness's honest answer about a rumor that names them.
 func (b *Town) answerRumor(x *Exchange, rumor NotebookEntry, speaker, listener string) {
-	x.Reply = b.witnessDeniedReply()
+	x.Reply = b.witnessDeniedReply(listener)
 	if rumor.Witness != listener || rumor.Alibi {
 		return // Nobody saw the culprit at home: they weren't there.
 	}

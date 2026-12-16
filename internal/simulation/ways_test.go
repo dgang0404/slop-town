@@ -142,7 +142,7 @@ func TestKeepingItShort(t *testing.T) {
 		t.Fatal("an introverted player wasn't offered it")
 	}
 	before := b.Entities[guest].SocialWear
-	if r := say(t, c, "short", guest, ShortLine); r.Status != "accepted" || !strings.Contains(r.Message, b.shortReply()) {
+	if r := say(t, c, "short", guest, ShortLine); r.Status != "accepted" || !saysAny(b, r.Message, "talk-short-reply") {
 		t.Fatal(r)
 	}
 	if c.town.Entities[guest].SocialWear > before {

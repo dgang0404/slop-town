@@ -26,7 +26,7 @@ func TestHardNewsDrawsConcern(t *testing.T) {
 		if got != ways[0] && got != ways[1] || thanks(got) {
 			t.Fatal(listener, "answered hard news with", got)
 		}
-		if got := b.reportReply("town/teller", listener, fine); got != b.reportThanks() {
+		if got := b.reportReply("town/teller", listener, fine); !isAny(b, got, "reply-report-thanks") {
 			t.Fatal(listener, "didn't thank for other news:", got)
 		}
 	}

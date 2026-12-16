@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -39,17 +40,58 @@ func TestVariantsAreSeededPicks(t *testing.T) {
 	}
 }
 
-// saysAny reports whether a message says one of a reply's wordings, in any
-// voice (everyday_voice.go, reply_variants.go).
-func saysAny(b *Town, message, id string) bool {
-	for key, words := range b.Phrases {
+// replyBase are the replies' first wordings, for towns made without the
+// catalog.
+var replyBase = map[string]string{
+	"reply-report-thanks": "Thanks for telling me.", "reply-apology": "No harm done.",
+	"reply-quiet": "I don't feel like talking just now.", "reply-witness-denied": "I don't remember seeing that.",
+	"talk-short-reply": "You too.", "check-in-fine": "Doing all right, thank you.", "help-no": "Not right now, thanks.",
+	"reply-no-news": "Nothing comes to mind.", "reply-greet-known": "Good to see you again.",
+}
+
+// wordingsOf are all of a reply's wordings, in any voice (everyday_voice.go,
+// reply_variants.go), from the catalog and the fallbacks.
+func wordingsOf(b *Town, id string) []string {
+	ours := func(key string) bool {
 		base, _, _ := strings.Cut(key, "~")
-		if base != id && !(strings.HasPrefix(base, id+"-") && strings.Trim(base[len(id)+1:], "0123456789") == "") {
-			continue
+		return base == id || strings.HasPrefix(base, id+"-") && strings.Trim(base[len(id)+1:], "0123456789") == ""
+	}
+	words := []string{replyBase[id]}
+	for _, m := range []map[string]string{b.Phrases, replyVariants} {
+		for key, w := range m {
+			if w != "" && ours(key) {
+				words = append(words, w)
+			}
 		}
-		if words != "" && strings.Contains(message, words) {
+	}
+	return words
+}
+
+// saysAny reports whether a message says one of a reply's wordings.
+func saysAny(b *Town, message, id string) bool {
+	for _, w := range wordingsOf(b, id) {
+		if w != "" && strings.Contains(message, w) {
 			return true
 		}
 	}
 	return false
+}
+
+// isAny reports whether text is exactly one of a reply's wordings.
+func isAny(b *Town, text, id string) bool {
+	return text != "" && slices.Contains(wordingsOf(b, id), text)
+}
+
+// A wording never changes what a reply does: thanks stay thanks, and nothing
+// else becomes one (being thanked pleases, group_feelings.go).
+func TestWordingsKeepWhatARepliesDoes(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	for id, base := range replyBase {
+		for _, w := range wordingsOf(b, id) {
+			if w != "" && thanks(w) != thanks(base) {
+				t.Errorf("%s: %q thanks %t, its first wording %t", id, w, thanks(w), thanks(base))
+			}
+		}
+	}
 }

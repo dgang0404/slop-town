@@ -46,7 +46,7 @@ func TestBeingThankedPleases(t *testing.T) {
 		t.Fatal(err)
 	}
 	last := pages[len(pages)-1]
-	if last.Conversation.Reply != c.town.reportThanks() || last.Felt != "I felt a small glow of pleasure." {
+	if !isAny(c.town, last.Conversation.Reply, "reply-report-thanks") || last.Felt != "I felt a small glow of pleasure." {
 		t.Fatal(last)
 	}
 	if !restores(t, c.town, c) {
@@ -66,7 +66,7 @@ func TestBeingThankedPleases(t *testing.T) {
 	b := town.town
 	step := b.pleasedStepFor(player)
 	thanked := func() FeltChange {
-		events := []Event{{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Dialogue: Exchange{Reply: b.reportThanks()}}}}
+		events := []Event{{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Dialogue: Exchange{Reply: b.Phrases["reply-report-thanks"]}}}}
 		b.advanceGroupFeelings(events)
 		return events[0].Payload.Felt
 	}

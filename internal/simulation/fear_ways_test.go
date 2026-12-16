@@ -177,7 +177,7 @@ func TestFearDoorsQuietAndConfiding(t *testing.T) {
 		}
 		view := Observation{ObserverID: culprit}
 		x := b.answer(player, view, DialogueChoice{Line: helloLine, Words: "Hello."})
-		if (x.Reply == "I don't feel like talking just now.") == way.shutsOut {
+		if isAny(b, x.Reply, "reply-quiet") == way.shutsOut {
 			t.Fatal("quiet response", way, x)
 		}
 		if b.quietWith("town/guest", culprit, helloLine) {

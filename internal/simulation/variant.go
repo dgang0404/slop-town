@@ -38,3 +38,14 @@ func (b *Town) variantID(id string, pick uint64, fallback func(string) string) s
 	}
 	return ids[pick%uint64(len(ids))]
 }
+
+// saidBy is a line someone says, in one of its wordings, seeded for the
+// speaker and the moment. It's for replies kept as said, in the exchange,
+// never for words worked out again later.
+func (b *Town) saidBy(id, plain, speaker string) string {
+	which := b.variantID(id, seededSample(b.Seed, "words/"+speaker+"/"+id, uint64(b.now)), func(v string) string { return replyVariants[v] })
+	if which == id {
+		return b.phrase(id, plain)
+	}
+	return b.phrase(which, replyVariants[which])
+}

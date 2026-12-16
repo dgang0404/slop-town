@@ -705,24 +705,24 @@ func (b *Town) shortWords() string {
 	return b.phrase("talk-short", "I won't keep you. Take care.")
 }
 
-func (b *Town) shortReply() string {
-	return b.phrase("talk-short-reply", "You too.")
+func (b *Town) shortReply(speaker string) string {
+	return b.saidBy("talk-short-reply", "You too.", speaker)
 }
 
 func (b *Town) privateReply() string {
 	return b.phrase("reply-private", "I'd rather keep that to myself.")
 }
 
-func (b *Town) reportThanks() string {
-	return b.phrase("reply-report-thanks", "Thanks for telling me.")
+func (b *Town) reportThanks(speaker string) string {
+	return b.saidBy("reply-report-thanks", "Thanks for telling me.", speaker)
 }
 
-func (b *Town) apologyAcceptance() string {
-	return b.phrase("reply-apology", "No harm done.")
+func (b *Town) apologyAcceptance(speaker string) string {
+	return b.saidBy("reply-apology", "No harm done.", speaker)
 }
 
-func (b *Town) quietTalkReply() string {
-	return b.phrase("reply-quiet", "I don't feel like talking just now.")
+func (b *Town) quietTalkReply(speaker string) string {
+	return b.saidBy("reply-quiet", "I don't feel like talking just now.", speaker)
 }
 
 func (b *Town) greetReply() string {
@@ -737,8 +737,8 @@ func (b *Town) allRightReply() string {
 	return b.phrase("reply-all-right", "All right.")
 }
 
-func (b *Town) witnessDeniedReply() string {
-	return b.phrase("reply-witness-denied", "I don't remember seeing that.")
+func (b *Town) witnessDeniedReply(speaker string) string {
+	return b.saidBy("reply-witness-denied", "I don't remember seeing that.", speaker)
 }
 
 func (b *Town) checkInReply(c workCondition) string {
