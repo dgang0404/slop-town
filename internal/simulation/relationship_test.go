@@ -59,7 +59,7 @@ func TestDirectedIntroduction(t *testing.T) {
 	}
 	baker, porter := workerID(t, c.town, 0), workerID(t, c.town, 1)
 	intro := spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: porter})
-	for _, target := range []string{porter, baker, player, c.town.streetDoorID()} {
+	for _, target := range []string{porter, baker, player, c.town.workplaceDoorID()} {
 		bad := intro
 		bad.Args.Target = target
 		if r := submitUnchanged(t, c, player, bad); r.Status != "rejected" {

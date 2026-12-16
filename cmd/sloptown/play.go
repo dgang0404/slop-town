@@ -987,7 +987,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionEnter, args, nil
 	case "travel", "fast":
-		// travel to the bakery, fast travel to the workroom, travel home.
+		// travel to the bakery, fast travel to the bookshop, travel home.
 		words := rest
 		if verb == "fast" {
 			if len(words) == 0 || words[0] != "travel" {
@@ -1002,7 +1002,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		switch place {
 		case "home", "my home", "my house", "house", "my apartment", "apartment", "my van", "van", "basement", "the basement":
 			return simulation.ActionTravel, simulation.ActionArgs{Target: "home"}, nil
-		case "bakery", "shop", "workroom":
+		case "bakery", "shop":
 			if place == "shop" {
 				place = "bakery"
 			}
@@ -1038,7 +1038,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			switch place {
 			case "home", "my home", "house", "my house", "apartment", "my apartment", "van", "my van", "basement":
 				return simulation.ActionGoHome, args, nil
-			case "bakery", "shop", "street", "workroom":
+			case "bakery", "shop", "street":
 				if place == "shop" {
 					place = "bakery"
 				}
@@ -1048,7 +1048,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 				// A business on the street, such as the bookshop or the tea room.
 				return simulation.ActionGoInto, simulation.ActionArgs{Target: "town/" + id}, nil
 			}
-			return "", args, errors.New("You can go into the bakery or the workroom, out to the street, or home.")
+			return "", args, errors.New("You can go into a shop, out to the street, or home.")
 		}
 		if verb != "move" && len(rest) > 0 && (rest[0] == "out" || rest[0] == "outside") && noun(rest[1:]) == "" {
 			return simulation.ActionGoOut, args, nil

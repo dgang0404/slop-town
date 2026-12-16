@@ -36,12 +36,6 @@ func TestTownCommand(t *testing.T) {
 	if hidden == "" || hidden != missing {
 		t.Fatal("name selection disclosed a hidden object")
 	}
-	retiredWithTheCorner(t)
-	out, _ := call(0, "-full", "open", "painted door", "move", "east", "move", "east", "open", "cupboard", "take", "spatula", "put", "spatula", "cupboard")
-	if !strings.Contains(out, "You carry the spatula.") || !strings.Contains(out, "You put the spatula in the cupboard.") ||
-		!strings.Contains(out, "c*") {
-		t.Fatalf("visible targets did not work through the terminal: %s", out)
-	}
 }
 
 func TestStepCommand(t *testing.T) {

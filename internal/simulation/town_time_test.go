@@ -28,9 +28,8 @@ func workerTalkTicks(t *testing.T, c *Coordinator) []int64 {
 	return ticks
 }
 
-// The workroom round fills the last quarter of each eight-hour shift: an
-// hour at each station, the round in the last two.
-func TestTheWorkroomShiftRunsOnTownTime(t *testing.T) {
+// A shift is eight legs of an hour each.
+func TestTheShiftRunsOnTownTime(t *testing.T) {
 	t.Parallel()
 	b := fullTownCoordinator(t, 42).town
 	leg := b.routineLeg()
@@ -38,15 +37,9 @@ func TestTheWorkroomShiftRunsOnTownTime(t *testing.T) {
 		t.Fatal("a full town's leg", leg)
 	}
 	shift := 8 * leg
-	for _, tc := range []struct {
-		tick  int64
-		round bool
-		shift int64
-	}{
-		{1, false, 0}, {6 * leg, false, 0}, {6*leg + 1, true, 0}, {shift, true, 0}, {shift + 1, false, 1},
-	} {
-		if b.inWorkroomRound(tc.tick) != tc.round || b.workShiftIndex(tc.tick) != tc.shift {
-			t.Fatal(tc.tick, b.inWorkroomRound(tc.tick), b.workShiftIndex(tc.tick))
+	for _, tc := range []struct{ tick, shift int64 }{{1, 0}, {6 * leg, 0}, {shift, 0}, {shift + 1, 1}} {
+		if b.workShiftIndex(tc.tick) != tc.shift {
+			t.Fatal(tc.tick, b.workShiftIndex(tc.tick))
 		}
 	}
 	t.Log("leg", leg, "shift", shift)

@@ -51,7 +51,7 @@ var dialogueAnswerPhraseIDs = []string{
 }
 
 var sceneNarrationPhraseIDs = []string{
-	"scene-in-workroom", "scene-in-apartment", "scene-in-van", "scene-in-basement", "scene-in-hosted-basement",
+	"scene-in-apartment", "scene-in-van", "scene-in-basement", "scene-in-hosted-basement",
 	"scene-in-house", "scene-in-living-room", "scene-in-bedroom", "scene-on-street",
 	"scene-in-bakery-doorway", "scene-in-bakery", "scene-sitting-down", "scene-tired-legs", "scene-feeling-relieved",
 	"scene-lingering-relief", "scene-footsteps", "scene-door-creak", "scene-clatter", "scene-knock", "scene-thud", "scene-shout-for-help", "scene-scuffle",

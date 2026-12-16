@@ -16,7 +16,7 @@ var journalIndexPhraseIDs = []string{
 	"journal-first-saw-bearing", "journal-first-saw-container", "journal-first-saw-inventory",
 	"journal-last-saw-unspecified", "journal-last-saw-landmark", "journal-last-saw-here",
 	"journal-last-saw-bearing", "journal-last-saw-container", "journal-last-saw-inventory",
-	"journal-perception-in_hosted_basement", "journal-perception-in_workroom", "journal-perception-on_street",
+	"journal-perception-in_hosted_basement", "journal-perception-on_street",
 	"journal-perception-in_bakery_doorway", "journal-perception-in_bakery", "journal-perception-sitting_down",
 	"journal-perception-tired_legs", "journal-perception-feeling_relieved", "journal-perception-lingering_relief",
 	"journal-perception-door_creak", "journal-perception-footsteps", "journal-perception-clatter",
@@ -43,7 +43,6 @@ var journalLastSawFallback = map[DiscoveryLocation]string{
 
 var journalPerceptionFallback = map[PerceptionKind]string{
 	InHostedBasement:   "I was in the basement.",
-	InWorkroom:         "I was in the bakery workroom.",
 	OnStreet:           "I was on the street.",
 	InWorkplaceDoorway: "I was in the bakery doorway.",
 	InWorkplace:        "I was in the bakery.",

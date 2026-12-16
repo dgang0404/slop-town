@@ -14,51 +14,6 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage"
 )
 
-func TestReadableTownTranscript(t *testing.T) {
-	retiredWithTheCorner(t)
-	path := filepath.Join(t.TempDir(), "bakery.sqlite")
-	play := func(input string, args ...string) string {
-		t.Helper()
-		var out, diag bytes.Buffer
-		if code := runTown(append([]string{"-play"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
-			t.Fatalf("exit %d: %s", code, &diag)
-		}
-		if strings.ContainsRune(out.String(), '\x1b') {
-			t.Fatal("redirected output contains terminal formatting")
-		}
-		return out.String()
-	}
-	const route = "open painted door\ne\ne\nopen cupboard\nwait\nlook\nwait\n"
-	saved := play(route, "-db", path, "-batch", "visit")
-	if saved != play(route) || strings.Count(saved, "@") != 2 ||
-		!strings.Contains(saved, "\nYou open the cupboard. Inside lie a recipe book, a sack of flour, and a spatula.\n\nYou wait.\nYou are in the bakery.\n") ||
-		!strings.HasSuffix(saved, "\n\nYou wait.\n") {
-		t.Fatal(saved)
-	}
-	reopened := play("wait\n", "-db", path, "-batch", "later")
-	if strings.Count(reopened, "@") != 1 || strings.Count(reopened, "spatula") != 1 || !strings.HasSuffix(reopened, "\n\nYou wait.\n") {
-		t.Fatal(reopened)
-	}
-	retry := play(route, "-db", path, "-batch", "visit")
-	if strings.Count(retry, "already completed") != 6 || strings.Contains(retry, "Inside lies") {
-		t.Fatal(retry)
-	}
-	const loseResidents = "wait\nwait\nwait\nwest\nnorth\nwalk to baker\nlook\n"
-	lost := play(loseResidents)
-	_, last, ok := strings.Cut(lost, "One step west.")
-	// Your own steps leave people behind without a word: only what you can
-	// see is told (owner request, 2 December 2026).
-	if !ok || strings.Contains(last, "lose sight") || strings.Contains(last, "out of sight") ||
-		strings.Contains(last, "destination") || strings.Count(last, "@") != 1 {
-		t.Fatal(lost)
-	}
-	story := play(loseResidents, "-narration", "story")
-	_, storyEnd, _ := strings.Cut(story, "One step west.")
-	if strings.Contains(storyEnd, "lose sight") || strings.Contains(storyEnd, "last seen") {
-		t.Fatal(storyEnd)
-	}
-}
-
 func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 	spoon := simulation.ObservedTarget{Ref: "town/object-2", Name: "wooden spoon"}
 	crate := simulation.ObservedTarget{Ref: "town/object-1", Name: "crate"}
@@ -83,29 +38,6 @@ func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 	if err := writeJournal(&book, entries, nil); err != nil || !strings.HasSuffix(book.String(),
 		"I saw the baker take the wooden spoon.\nI saw the baker put the wooden spoon in the crate.\n") {
 		t.Fatal(&book, err)
-	}
-}
-
-func TestTerminalMovementKeepsOnlyUsefulFeedback(t *testing.T) {
-	retiredWithTheCorner(t)
-	for _, tc := range []struct {
-		args  []string
-		input string
-	}{
-		{[]string{"-play"}, "open painted door\ne\ne\nopen cupboard\ne\n"},
-		{[]string{"-play", "-narration", "story"}, "open painted door\ne\ne\nopen cupboard\ne\n"},
-		{[]string{"open", "painted door", "move", "east", "move", "east", "open", "cupboard", "move", "east"}, ""},
-	} {
-		var out, diag bytes.Buffer
-		if code := runTown(tc.args, strings.NewReader(tc.input), &out, &diag); code != 0 {
-			t.Fatal(code, &diag)
-		}
-		s := out.String()
-		if strings.Count(s, "You enter the bakery.") != 1 || strings.Contains(s, "You move east.") ||
-			strings.Contains(s, "You are in the bakery.") || strings.Contains(s, "cupboard is now open") ||
-			strings.Count(s, "spatula") != 1 || !strings.HasSuffix(s, "One step east.\n") {
-			t.Fatal(s)
-		}
 	}
 }
 

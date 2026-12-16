@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "net/url"
-
 const enterMessage = "You walk toward the bakery."
 
-func (b *Town) streetDoorID() string {
-	if bz := b.workplaceEntry(); bz != nil && bz.Door != "" {
-		return bz.Door // workplace_floor.go
+// workplaceDoorID is the workplace's own door, on its plot
+// (workplace_floor.go), or "" in a town without one.
+func (b *Town) workplaceDoorID() string {
+	if bz := b.workplaceEntry(); bz != nil {
+		return bz.Door
 	}
-	return url.PathEscape(b.WorldID) + "/door"
+	return ""
 }
 
 // Entering is going into the workplace as into any shop on the street: from

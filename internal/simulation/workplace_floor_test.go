@@ -50,12 +50,3 @@ func walkInTo(t *testing.T, c *Coordinator, id string, to CellPosition) {
 		}
 	}
 }
-
-// retiredWithTheCorner marks a test of the old corner room's own things:
-// its street door and the sight and sound round it, its crate and spoon.
-// The workplace has its own floor now, and they go with the crate and spoon
-// in part 5 (full-town-cleanup.md, step 3), as the owner asked.
-func retiredWithTheCorner(t *testing.T) {
-	t.Helper()
-	t.Skip("the corner room's door, crate and spoon: retired with them in part 5 (full-town-cleanup.md, step 3)")
-}

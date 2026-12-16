@@ -679,6 +679,13 @@ The printouts change throughout, as expected until part 5. Each piece is checked
   - **Piece 2's remainder:** `Town.Staff` (a `StaffPost` per post, with its station and jobs) folds into the entry's `Worker`, `Helpers` and `Roles` with piece 3, when the posts come from `place_role` like every other business. Until then the staff keep their own list.
   - **Part 5 still has the corner's door to remove:** generation makes `town/door` on the street's floor before the workplace has its entry (`world.go`, `streetDoorID`), and `observation.go`, `perception.go`, `perceived_actions.go`, `room_contents.go` and `world_save.go` still read it through `streetDoorID`. They go with the crate, spoon, phones and planter, and the retired tests with them.
 
+### Step 3, part 5, first commit: the corner's remains go (16 December 2026)
+
+- **The note above was out of date:** generation no longer made `town/door`. `streetDoorID`'s fallback to it and `addInteriorWalls`, which built the corner, were never reached. `streetDoorID` is now `workplaceDoorID`, the workplace entry's own door or nothing.
+- **The workroom went with it:** it was the practice bakery's back room, and no town has had one since. Gone: the `InWorkroom` place and its dark-room rule, fast travel to it and its arrival line, its name in trips, the terminal's "go into the workroom", `inWorkroomRound`, two unused version numbers, and its four catalog lines (`scene-in-workroom`, `journal-perception-in_workroom`, `spatial-arrive-outside-workroom`, `scene-landmark-in-workroom`), with the word database rebuilt. Daylight is now dim only in a basement, as every other indoor place was already lit.
+- **The retired tests are deleted:** the 27 that called `retiredWithTheCorner`, the corner walk at the end of `TestTownCommand`, and the two helpers. Five test files emptied and went (`corner_test.go`, `enter_test.go`, `walk_test.go`, `knock_test.go`, `landmark_test.go`).
+- **Results:** `go test -short` passes in the simulation (433 seconds), `cmd/sloptown` and storage.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.

@@ -115,7 +115,7 @@ func TestQuickLearnersLearnFaster(t *testing.T) {
 		c := fullFeelingsTown(t, 42)
 		b := c.town
 		moveTo(b, "town/player", Placement{Cell: b.PrepCell})
-		moveTo(b, workerID(t, b, 0), Placement{Cell: b.Entities[b.streetDoorID()].Placement.Cell})
+		moveTo(b, workerID(t, b, 0), Placement{Cell: b.Entities[b.workplaceDoorID()].Placement.Cell})
 		withTraits(b, "town/player", func(e *SpatialEntity) { e.Intellect = intellect })
 		if r := c.Submit("town/player", spatialProposal(c, "knead", ActionKnead, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)

@@ -98,7 +98,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 		return nil, err
 	}
 	required := map[string]EntityKind{"player": Actor}
-	if b.Entities[b.streetDoorID()].Kind != Door { // The workplace's own door, on its plot (workplace_floor.go).
+	if b.Entities[b.workplaceDoorID()].Kind != Door { // The workplace's own door, on its plot (workplace_floor.go).
 		return nil, fmt.Errorf("missing workplace door")
 	}
 	if b.SupplyHolder == "" {

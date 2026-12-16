@@ -60,13 +60,8 @@ func (b *Town) routineLeg() int64 {
 	return 4
 }
 
-// A shift is eight legs: 32 turns, or two hours on town time. The baker's
-// workroom round fills its last two legs.
+// A shift is eight legs: 32 turns, or two hours on town time.
 func (b *Town) workShiftIndex(tick int64) int64 { return (tick - 1) / (8 * b.routineLeg()) }
-
-func (b *Town) inWorkroomRound(tick int64) bool {
-	return (tick-1)%(8*b.routineLeg()) >= 6*b.routineLeg()
-}
 
 // How long each long action takes on town time, and how it is described.
 var (

@@ -56,10 +56,10 @@ func TestTownMovementLimits(t *testing.T) {
 		{actor, ActionMove, ActionArgs{Direction: North}, "movement_blocked"},
 		{actor, ActionMove, ActionArgs{Direction: "southeast"}, "invalid_request"},
 		{actor, ActionMove, ActionArgs{Direction: West, Target: "town/object-2"}, "invalid_request"},
-		{actor, ActionOpen, ActionArgs{Target: c.town.streetDoorID()}, "target_unavailable"},
+		{actor, ActionOpen, ActionArgs{Target: c.town.workplaceDoorID()}, "target_unavailable"},
 		{actor, ActionOpen, ActionArgs{Target: "town/absent"}, "target_unavailable"},
 		{actor, ActionOpen, ActionArgs{Target: "town/object-2"}, "target_unavailable"},
-		{actor, ActionClose, ActionArgs{Target: c.town.streetDoorID(), Direction: West}, "invalid_request"},
+		{actor, ActionClose, ActionArgs{Target: c.town.workplaceDoorID(), Direction: West}, "invalid_request"},
 		{"town/object-1", ActionMove, ActionArgs{Direction: South}, "invalid_request"},
 	} {
 		r := submitUnchanged(t, c, tc.actor, spatialProposal(c, "rejected", tc.action, tc.args))
@@ -72,7 +72,7 @@ func TestTownMovementLimits(t *testing.T) {
 		t.Fatal(r)
 	}
 	c.clock.tick = math.MaxInt64
-	if r := submitUnchanged(t, c, actor, spatialProposal(c, "overflow", ActionOpen, ActionArgs{Target: c.town.streetDoorID()})); r.Code != "resolution_failed" {
+	if r := submitUnchanged(t, c, actor, spatialProposal(c, "overflow", ActionOpen, ActionArgs{Target: c.town.workplaceDoorID()})); r.Code != "resolution_failed" {
 		t.Fatalf("expected clock overflow: %+v", r)
 	}
 }

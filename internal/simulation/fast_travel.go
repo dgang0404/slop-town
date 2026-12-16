@@ -47,8 +47,6 @@ func (b *Town) notePlace(actorID string) {
 		place = homePlace
 	case b.inPlace(at, b.InteriorID):
 		place = b.InteriorID
-	case b.inPlace(at, url.PathEscape(b.WorldID)+"/workroom"):
-		place = url.PathEscape(b.WorldID) + "/workroom"
 	case b.businessOn(at.FloorID) != nil:
 		place = at.FloorID // A shop, the post office, the station (town_map.go).
 	}
@@ -63,7 +61,6 @@ func (b *Town) notePlace(actorID string) {
 // placeFront is the square in front of a place's entrance, where fast travel
 // arrives, and how arriving reads.
 func (b *Town) placeFront(place string) (CellPosition, string, bool) {
-	prefix := url.PathEscape(b.WorldID) + "/"
 	switch place {
 	case homePlace:
 		if b.Home == nil {
@@ -75,17 +72,6 @@ func (b *Town) placeFront(place string) (CellPosition, string, bool) {
 		return b.Home.Outside, b.arriveOutsideHomeMessage(b.Home.Kind), true
 	case b.InteriorID:
 		return b.workplaceDoorstep(), b.arriveOutsideBakeryMessage(), true // workplace_floor.go
-	case prefix + "workroom":
-		door, ok := b.Entities[prefix+"workroom-door"]
-		if !ok {
-			return CellPosition{}, "", false
-		}
-		for _, dir := range []Direction{North, East, South, West} {
-			front, _ := door.Placement.Cell.neighbor(dir)
-			if b.isFloorCell(front) && b.cellAt(front).SpaceID == b.InteriorID {
-				return front, b.arriveOutsideWorkroomMessage(), true
-			}
-		}
 	}
 	if bz := b.businessOn(place); bz != nil {
 		return bz.Outside, b.arriveOutsidePlaceMessage(b.placeName(place)), true

@@ -9,7 +9,7 @@ var spatialPhraseIDs = []string{
 	"spatial-walk-toward", "spatial-go-into", "spatial-head-outside", "spatial-step-onto-street",
 	"spatial-head-home-walking", "spatial-head-to-bed", "spatial-travel-making-way",
 	"spatial-arrive-outside-home", "spatial-arrive-basement-stairs", "spatial-arrive-outside-bakery",
-	"spatial-arrive-outside-workroom", "spatial-arrive-outside-place", "spatial-wait",
+	"spatial-arrive-outside-place", "spatial-wait",
 	"spatial-home-enter-house", "spatial-home-enter-apartment", "spatial-home-enter-van",
 	"spatial-home-exit-van", "spatial-home-enter-basement", "spatial-home-exit-bakery-stairs",
 	"spatial-home-enter-hosted-basement", "spatial-home-exit-up-street", "spatial-home-exit-street",
@@ -121,10 +121,6 @@ func (b *Town) arriveOutsideBakeryMessage() string {
 // post office".
 func (b *Town) arriveOutsidePlaceMessage(place string) string {
 	return b.fillPhrase("spatial-arrive-outside-place", "You arrive outside {place}.", map[string]string{"place": place})
-}
-
-func (b *Town) arriveOutsideWorkroomMessage() string {
-	return b.phrase("spatial-arrive-outside-workroom", "You arrive outside the workroom.")
 }
 
 func (b *Town) waitMessage() string {

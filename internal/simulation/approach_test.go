@@ -2,8 +2,6 @@
 package simulation
 
 import (
-	"fmt"
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -22,40 +20,6 @@ func TestWalkArrivalUsesTheSelectedVisibleDestination(t *testing.T) {
 	r.Observation.Targets = r.Observation.Targets[:1]
 	if rest, reached := r.SplitWalkArrival(); rest != message || reached.Ref != "" {
 		t.Fatal(rest, reached)
-	}
-}
-
-func TestWalkInterruptedAtShopfront(t *testing.T) {
-	retiredWithTheCorner(t)
-	t.Parallel()
-	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	const player, target = "town/player", "town/object-1"
-	// Put the destination across the street, beyond the workers' meeting.
-	crate := c.town.Entities[target]
-	crate.Placement.Cell.X, crate.Placement.Cell.Y = 0, 0
-	c.town.Entities[target] = crate
-	for i := range 2 {
-		r := c.Submit(player, spatialProposal(c, fmt.Sprint(i), ActionMove, ActionArgs{Direction: South}))
-		if r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
-	walk := func(id string) Result {
-		return c.Submit(player, spatialProposal(c, id, ActionApproach, ActionArgs{Target: target}))
-	}
-	if r := walk("first"); !r.ContinueWalk {
-		t.Fatal(r)
-	}
-	r := walk("meeting")
-	at := c.town.Entities[player].Placement.Cell
-	if r.Status != "accepted" || r.ContinueWalk || !regexp.MustCompile(`introduces (himself|herself|themselves) to you`).MatchString(r.Message) || !strings.Contains(r.Message, "pause your walk") || inReach(at, crate.Placement.Cell) || c.clock.Tick() != 4 {
-		t.Fatalf("missed encounter: %+v, at %+v", r, at)
-	}
-	if r = walk("continue"); r.Status != "accepted" || !inReach(c.town.Entities[player].Placement.Cell, crate.Placement.Cell) || c.clock.Tick() != 5 {
-		t.Fatal(r)
 	}
 }
 

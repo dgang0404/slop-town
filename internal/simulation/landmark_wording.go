@@ -2,7 +2,7 @@
 package simulation
 
 var landmarkPhraseIDs = []string{
-	"scene-landmark-in-workroom", "scene-landmark-in-apartment", "scene-landmark-in-van",
+	"scene-landmark-in-apartment", "scene-landmark-in-van",
 	"scene-landmark-in-basement", "scene-landmark-in-house", "scene-landmark-in-living-room",
 	"scene-landmark-in-bedroom", "scene-landmark-on-street", "scene-landmark-in-bakery",
 	"scene-landmark-in-bakery-doorway",
@@ -10,8 +10,6 @@ var landmarkPhraseIDs = []string{
 
 func landmarkPhraseID(k PerceptionKind) string {
 	switch k {
-	case InWorkroom:
-		return "scene-landmark-in-workroom"
 	case InApartment:
 		return "scene-landmark-in-apartment"
 	case InVan:
@@ -37,8 +35,6 @@ func landmarkPhraseID(k PerceptionKind) string {
 
 func (k PerceptionKind) landmarkFallback() string {
 	switch k {
-	case InWorkroom:
-		return "inside the bakery workroom"
 	case InApartment:
 		return "in your apartment"
 	case InVan:

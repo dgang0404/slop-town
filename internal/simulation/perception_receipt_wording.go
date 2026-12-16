@@ -6,7 +6,6 @@ import "strings"
 // Version 1 receipts save these exact sentences. Live scenes use scene-* catalog
 // phrases on new sized towns; the map remains the fallback for practice towns and gates.
 var receiptDescriptions = map[PerceptionKind]string{
-	InWorkroom:         "You are in the bakery workroom.",
 	InApartment:        "You are in your apartment.",
 	InVan:              "You are in your van.",
 	InBasement:         "You are in the basement under the bakery.",

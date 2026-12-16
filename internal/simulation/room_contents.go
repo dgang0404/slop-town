@@ -12,7 +12,7 @@ func (b *Town) ensurePrepCell() {
 	if b.PrepCell != (CellPosition{}) {
 		return
 	}
-	door := b.Entities[b.streetDoorID()].Placement.Cell
+	door := b.Entities[b.workplaceDoorID()].Placement.Cell
 	b.PrepCell = door
 	b.PrepCell.X++
 }

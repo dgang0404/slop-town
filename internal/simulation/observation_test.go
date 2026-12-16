@@ -3,11 +3,9 @@ package simulation
 
 import (
 	"bytes"
-	"fmt"
 	"maps"
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -99,90 +97,6 @@ func TestNamedActionKeepsObservedReference(t *testing.T) {
 	put.Observed = NameBindings{Target: other, Container: "town/old-crate"}
 	if r := submitUnchanged(t, c, playerID, put); r.Code != "target_unavailable" {
 		t.Fatalf("named action switched containers: %+v", r)
-	}
-}
-
-// What the player sees, step by step, going in for the utensil and out again.
-// The town acts too, so the walk in and out waits for anyone in the way.
-func TestTownObservationWalkthrough(t *testing.T) {
-	retiredWithTheCorner(t)
-	t.Parallel()
-	for _, seed := range []int64{42, 43} {
-		t.Run(fmt.Sprint(seed), func(t *testing.T) {
-			c := fullTownCoordinator(t, seed)
-			crate, spoon := ActionArgs{Target: crateID}, ActionArgs{Target: spoonID}
-			view := currentView(t, c, playerID)
-			entrance, holder, utensil := doorName(c.town), holderName(c.town), utensilName(c.town)
-			if view.hasTarget(crateID) || view.hasTarget(spoonID) || !view.hasTarget(doorID) ||
-				strings.Contains(view.Text, holder) || strings.Contains(view.Text, utensil) ||
-				!strings.Contains(view.Text, "closed "+entrance) {
-				t.Fatalf("unexpected street scene %+v", view)
-			}
-			step := func(action ActionKind, args ActionArgs) {
-				t.Helper()
-				_, r := commitTownAction(t, c, playerID, action, args)
-				view = r.Observation
-				if fresh := currentView(t, c, playerID); !sameView(view, fresh) {
-					t.Fatalf("action and observation disagree: %+v, %+v", view, fresh)
-				}
-			}
-			fullEnterWorkplace(t, c, playerID)
-			view = currentView(t, c, playerID)
-			if !view.hasTarget(crateID) || view.hasTarget(spoonID) ||
-				!strings.Contains(view.Text, "closed "+holder) || strings.Contains(view.Text, utensil) {
-				t.Fatalf("unexpected view beside the holder %+v", view)
-			}
-			step(ActionOpen, crate)
-			if !view.hasTarget(spoonID) || !strings.Contains(view.Text, utensil+" in the "+holder) {
-				t.Fatalf("opening the holder did not reveal the utensil %+v", view)
-			}
-			step(ActionTake, spoon)
-			step(ActionClose, crate)
-			fullLeaveWorkplace(t, c, playerID)
-			step(ActionClose, ActionArgs{Target: doorID})
-			if !view.hasTarget(spoonID) || !strings.Contains(view.Text, "carry the "+utensil) ||
-				view.hasTarget(crateID) || strings.Contains(view.Text, holder) {
-				t.Fatalf("unexpected return to the street %+v", view)
-			}
-			hidden := rejectTownAction(t, c, playerID, ActionOpen, crate, "target_unavailable")
-			missing := rejectTownAction(t, c, playerID, ActionOpen, ActionArgs{Target: "town/absent"}, "target_unavailable")
-			if !reflect.DeepEqual(hidden, missing) {
-				t.Fatal("stale visible reference disclosed a hidden holder")
-			}
-			step(ActionDrop, spoon)
-			if !view.hasTarget(spoonID) || !strings.Contains(view.Grid, "@*") || !strings.Contains(view.Text, utensil+" here") {
-				t.Fatalf("unexpected dropped utensil %+v", view)
-			}
-		})
-	}
-}
-
-func TestTownObservationIsActorScoped(t *testing.T) {
-	retiredWithTheCorner(t)
-	t.Parallel()
-	c := fullTownCoordinator(t, 42)
-	bakerID := workerID(t, c.town, 0)
-	spot := c.town.Entities[doorID].Placement
-	spot.Cell.X++
-	putAt(c, bakerID, spot, false)
-	_, opened := commitTownAction(t, c, bakerID, ActionOpen, ActionArgs{Target: crateID})
-	outside := currentView(t, c, playerID)
-	if !opened.Observation.hasTarget(spoonID) || outside.hasTarget(spoonID) || outside.hasTarget(bakerID) {
-		t.Fatal("actors on opposite sides of the closed door shared a view")
-	}
-	// The returned slice must not give a caller a way to rewrite the saved receipt.
-	p, taken := commitTownAction(t, c, bakerID, ActionTake, ActionArgs{Target: spoonID})
-	taken.Observation.Targets[0].Ref = "corrupt"
-	if retry := c.Submit(bakerID, p); retry.Observation.hasTarget("corrupt") {
-		t.Fatal("caller changed the original receipt")
-	}
-	fullEnterWorkplace(t, c, playerID)
-	inside := currentView(t, c, playerID)
-	if !inside.hasTarget(bakerID) || inside.hasTarget(spoonID) || strings.Contains(inside.Text, "spoon") {
-		t.Fatalf("another actor's inventory leaked %+v", inside)
-	}
-	if _, err := c.Observe(crateID); err == nil {
-		t.Fatal("a crate observed the scene")
 	}
 }
 

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "net/url"
-
 // Going into a place in one command (docs/plans/travel.md, owner decision of
 // 30 November 2026). “go into the bakery” walks to the way in, opens the door
 // if it is shut, and steps through, one turn at a time: every step is an
@@ -20,8 +18,6 @@ func (b *Town) placeName(space string) string {
 		return "the " + b.workplaceKind()
 	case b.StreetID:
 		return "the street"
-	case url.PathEscape(b.WorldID) + "/workroom":
-		return "the workroom"
 	}
 	if bz := b.businessOn(space); bz != nil {
 		return "the " + b.shopName(bz)

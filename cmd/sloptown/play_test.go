@@ -36,7 +36,6 @@ func TestParseTownAction(t *testing.T) {
 		{"go into the bakery", simulation.ActionGoInto, simulation.ActionArgs{Target: "town/bakery"}},
 		{"go into the shop", simulation.ActionGoInto, simulation.ActionArgs{Target: "town/bakery"}},
 		{"go out to the street", simulation.ActionGoInto, simulation.ActionArgs{Target: "town/street"}},
-		{"go into the workroom", simulation.ActionGoInto, simulation.ActionArgs{Target: "town/workroom"}},
 		{"go home", simulation.ActionGoHome, simulation.ActionArgs{}},
 		{"go into my apartment", simulation.ActionGoHome, simulation.ActionArgs{}},
 	} {

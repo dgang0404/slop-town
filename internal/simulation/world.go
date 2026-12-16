@@ -412,12 +412,10 @@ const (
 	landmarkContentVersion        = 23
 	mailContentVersion            = 24
 	phoneContentVersion           = 25
-	workroomRoundsVersion         = 26
 	supplyQuestionVersion         = 27
 	helperGreetingVersion         = 28
 	regrowthContentVersion        = 29
 	bakingContentVersion          = 30 // Learnable kneading at the prep bench.
-	workroomToolUseVersion        = 31 // Baker maintains the bench after collecting the order.
 	groupConversationVersion      = 32 // A bystander can remember a check-in they can see.
 	answerFirstVersion            = 33 // A bystander can answer a visible check-in before the person asked.
 	secondTableVersion            = 34 // A second table talks on its own during the check-in lulls.
@@ -694,16 +692,6 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 	b.giveTraits()
 	*clock = staged
 	return b, nil
-}
-
-func (b *Town) addInteriorWalls(row int, spaceID, doorName string) {
-	b.InteriorID = spaceID
-	for y, cells := range b.Cells {
-		for x := 2; x < len(cells); x++ {
-			cells[x] = TownCell{SpaceID: b.InteriorID, Wall: x == 2 && y != row}
-		}
-	}
-	b.Entities[b.streetDoorID()] = SpatialEntity{Name: doorName, Kind: Door, Placement: Placement{Cell: CellPosition{b.FloorID, 2, row}}}
 }
 
 // PositionOf follows the placement chain to its floor cell, checking each

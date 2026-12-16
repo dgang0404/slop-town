@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "net/url"
-
 // PerceptionKind identifies a place or sensation the character can perceive.
 type PerceptionKind string
 
@@ -12,7 +10,6 @@ func perceptionAptitude(seed int64, actor string) int {
 }
 
 const (
-	InWorkroom         PerceptionKind = "in_workroom"
 	InApartment        PerceptionKind = "in_apartment"
 	InVan              PerceptionKind = "in_van"
 	InBasement         PerceptionKind = "in_basement"
@@ -40,8 +37,7 @@ const (
 
 const crouchingBehind = "You are crouching behind the "
 
-// Daylight enters this bakery through its street door. There is enough
-// ambient light to see ordinary objects even with the door shut.
+// dimAt reports a place too dark to see ordinary things: only a basement.
 func (b *Town) dimAt(cell CellPosition) bool {
 	if h := b.homeAt(cell); h != nil {
 		return homeStyles[h.Kind].dim // Daylight doesn't reach a basement.
@@ -49,14 +45,7 @@ func (b *Town) dimAt(cell CellPosition) bool {
 	if b.businessAt(cell) != nil {
 		return false
 	}
-	if b.cellAt(cell).SpaceID == b.StreetID {
-		return false
-	}
-	door := b.Entities[b.streetDoorID()]
-	if b.visiblePlace(cell, door.Placement.Cell) == InWorkroom && !b.Entities[url.PathEscape(b.WorldID)+"/workroom-door"].Open {
-		return true
-	}
-	return !door.Open && cell != door.Placement.Cell
+	return false // Shops, the workplace and the street all have daylight.
 }
 
 func (b *Town) visiblePlace(cell, doorway CellPosition) PerceptionKind {
@@ -73,9 +62,6 @@ func (b *Town) visiblePlace(cell, doorway CellPosition) PerceptionKind {
 	}
 	if b.cellAt(cell).SpaceID == b.StreetID {
 		return OnStreet
-	}
-	if b.cellAt(cell).SpaceID != b.InteriorID {
-		return InWorkroom
 	}
 	return InWorkplace
 }

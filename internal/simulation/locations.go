@@ -28,8 +28,7 @@ func (b *Town) Locations() []Location {
 	return places
 }
 
-// LocationAt maps a valid floor cell to its containing location. The
-// workroom shares the bakery's ground floor and location.
+// LocationAt maps a valid floor cell to its containing location.
 func (b *Town) LocationAt(cell CellPosition) string {
 	if b.sideStreetOn(cell.FloorID) != nil {
 		return b.StreetID // A side street is the street too (side_streets.go).
