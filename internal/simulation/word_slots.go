@@ -33,6 +33,8 @@ const wordListPrefix = "words-"
 var wordListNames = []string{
 	// The mood lines (mood_words.go).
 	"quiet", "heavy", "slow", "hole", "a_little", "moment", "fool", "out_of_sorts", "jaw", "very_much", "worn", "worn_thin", "corner", "familiar", "big", "empty", "knot", "wrong", "low", "sadness", "flat", "colour", "kindness", "whole", "warmth", "at_ease", "lighter", "good", "chatty", "smile", "content", "well_enough", "fine",
+	// The mood looks (mood_words.go).
+	"red-rimmed", "staring", "slowly", "edges", "hunted", "restless", "short", "sharp", "sag", "tired", "passes", "talk", "button", "quick", "wary", "heaviness", "long", "blank", "soft", "company", "fond", "easy", "unhurried", "humming", "cheerful", "laugh", "lively", "grin", "calm", "small", "glows", "movement",
 }
 
 func wordListIDs() []string {

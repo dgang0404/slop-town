@@ -148,6 +148,12 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 - **In play:** the magic printout's mood lines read "You're in a gabby mood." and "Things are going fine." The base game's player never moves far enough in mood to show it.
 - **Next:** slots in the mood looks, the replies and the weather and light lines, then tags so a word suits the moment.
 
+### Word slots: the mood looks (16 December 2026)
+
+- **34 of the 47 looks have slots,** drawing on 32 new lists and five of the mood lines' lists. A look is seeded for the person and the day, through their name.
+- **Looks aren't read back:** the narration tells a look once per person and feeling by its kind, so their lists can share words freely.
+- **In the base game** a fresh replay reads, among others, "Hana Osei rubs at bleary eyes.", "Mateo Farah looks at peace.", "Mei Rossi is whistling something chipper." and "Marcus Kaur glances about, darting and wary."
+
 ## The words follow the mods (owner, 14 December 2026)
 
 "The richer words plan needs to correlate with the mods. This will make everything feel more coherent, like one piece."
