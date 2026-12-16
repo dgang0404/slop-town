@@ -390,6 +390,12 @@ What round two does:
 
 **When (owner, 16 December 2026, by the question tool):** 1 to 3 within the clean-up, since it's the same code as parts 4 and 5. 4, the layouts, comes right after the clean-up and before the words push, so the owner's one big read is of the new towns.
 
+### Round two, first piece: insides drawn by the seed (16 December 2026)
+
+- **The generator** (`interior_plan.go`, `planInterior`): from a kind's spec, a range of sizes and its rooms, each with the fixtures that stand in it, the seed draws a plan in the same marks as the fixed plans ('#' wall, 'e' arrival, a mark for each fixture) with a grid of which room each square is in. It splits the largest room along its longer side with a wall and a doorway until there are enough rooms, puts the arrival square on the first room's outer wall, and stands each fixture against a wall in its own room, off doorways and the arrival square. A draw where any square can't be walked to is drawn again; a spec that can't be laid out at all is turned away.
+- **Checked:** `TestInteriorsAreDrawnBySeed`: for a three-room house and a one-room shop over 60 seeds, each plan is the seed's alone, sizes are in range, every square is reached, and each fixture stands once against a wall in its room; there were at least 40 different insides of each. `TestImpossibleInteriorsAreTurnedAway`: no rooms, too small, a wall mark used as a fixture, a repeated room, too many fixtures, and a backwards size are all refused.
+- **Not wired in yet:** homes, shops and the workplace still use their fixed plans. They move to drawn plans with the corner's removal and fixtures by kind (clean-up step 3, parts 4 and 5).
+
 ## Why nobody leaves (owner request, 14 December 2026)
 
 A town or city is a whole world: nobody comes or goes. The owner's ideas were an island or a great wall with a gate; the seed picks one reason from a list, fitting the era and size, and the town's words, maps and talk follow it. Not designed in detail or built. The list so far:
