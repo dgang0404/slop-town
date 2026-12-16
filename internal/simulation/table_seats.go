@@ -10,16 +10,21 @@ import "net/url"
 // before. Someone sitting alone elsewhere is still just sitting.
 var tableSeatPhraseIDs = []string{"visible-label-at-table", "visible-state-at-table"}
 
-// atTheTable reports whether this person is sitting at the second table.
+// tableSpot is where the street's table stands: the seat the guest keeps
+// there, whoever is sitting at it now (docs/plans/full-town-cleanup.md,
+// step 3, part 2). A town without that seat has the table wherever the guest
+// sits.
+func (b *Town) tableSpot() (Placement, bool) {
+	guest := url.PathEscape(b.WorldID) + "/guest"
+	if h := b.homeOf(guest); h != nil && h.Post != (CellPosition{}) {
+		return Placement{Cell: h.Post}, true
+	}
+	e := b.Entities[guest]
+	return e.Placement, e.Kind == Actor && e.Seated
+}
+
+// atTheTable reports whether this person is sitting at the street's table.
 func (b *Town) atTheTable(e SpatialEntity) bool {
-	if !e.Seated || e.Kind != Actor {
-		return false
-	}
-	// The table is where the guest's seat is, whether or not they're in it
-	// (cast_homes.go): they leave it in the afternoon.
-	if h := b.homeOf(url.PathEscape(b.WorldID) + "/guest"); h != nil && h.Post != (CellPosition{}) {
-		return e.Placement == Placement{Cell: h.Post}
-	}
-	guest := b.Entities[url.PathEscape(b.WorldID)+"/guest"]
-	return guest.Kind == Actor && guest.Seated && e.Placement == guest.Placement
+	spot, ok := b.tableSpot()
+	return ok && e.Seated && e.Kind == Actor && e.Placement == spot
 }

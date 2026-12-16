@@ -55,8 +55,8 @@ func (b *Town) TableChoices(scope Scope, actor string) ([]DialogueChoice, error)
 // first. The asker must be within reach of the table and see each of them.
 func (b *Town) tableMembers(view Observation) []string {
 	guest := url.PathEscape(b.WorldID) + "/guest"
-	table := b.Entities[guest].Placement
-	if b.Entities[guest].Kind != Actor || !inReach(b.Entities[view.ObserverID].Placement.Cell, table.Cell) {
+	table, ok := b.tableSpot()
+	if !ok || !inReach(b.Entities[view.ObserverID].Placement.Cell, table.Cell) {
 		return nil
 	}
 	var members []string

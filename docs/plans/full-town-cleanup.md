@@ -481,6 +481,13 @@ In parts, each one commit, smallest first:
 - **Not yet:** after the table they only go home. Outings, like other townsfolk's, come with 2c, when the table is one place among the café, the pub and the street corner.
 - **Checked:** a new test, `TestTheTableEmptiesInTheAfternoon`, follows them through the day and into the next morning. Build, vet and the short tests pass.
 
+### Step 3, part 2c, first piece: the table is a place, and whoever sits there talks (15 December 2026)
+
+- **The table is where it stands,** the seat the guest keeps (`tableSpot`, `table_seats.go`). It's no longer wherever the guest happens to be. The table circle, who you can ask at the table, the card table and "at the table" all use it. Before this, the circle followed the guest home after they left in the afternoon.
+- **Table talk is between whichever two people are sitting there** (`tablePair`, `second_table.go`): the two who keep the table first, then anyone else in a seeded order for the turn, never the player or someone in this turn's action. With only the pair there, it plays as before.
+- **Checked:** a new test, `TestAnyoneAtTheTableTalks`, sends the guest home, sits a neighbour at the table, and the neighbour and the clerk talk. Build, vet and the short tests pass.
+- **Next in 2c:** townsfolk choose the table as an outing for company and sit down; the pair go out after their table time, as townsfolk do; and tables in the café and the pub work the same way.
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

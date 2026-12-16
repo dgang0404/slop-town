@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -59,9 +58,8 @@ func (b *Town) cardTable(id string) (CellPosition, string, bool) {
 }
 func (b *Town) gameTable(id string) (CellPosition, string, bool) {
 	here := b.Entities[id].Placement.Cell
-	guestID := url.PathEscape(b.WorldID) + "/guest"
-	if guest := b.Entities[guestID]; guest.Kind == Actor && b.atTheTable(guest) && (here == guest.Placement.Cell || inReach(here, guest.Placement.Cell)) {
-		return guest.Placement.Cell, "second", true
+	if table, ok := b.tableSpot(); ok && len(b.tableCircle()) > 0 && (here == table.Cell || inReach(here, table.Cell)) {
+		return table.Cell, "second", true
 	}
 	var at CellPosition
 	place := ""

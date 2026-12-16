@@ -73,3 +73,32 @@ func TestTheTableEmptiesInTheAfternoon(t *testing.T) {
 		}
 	}
 }
+
+// Whoever sits at the table talks there: with the guest gone home, a
+// townsperson who sat down talks with the clerk (step 3, part 2).
+func TestAnyoneAtTheTableTalks(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	prefix := url.PathEscape(b.WorldID) + "/"
+	spot, ok := b.tableSpot()
+	if !ok {
+		t.Fatal("no table")
+	}
+	guest := b.Entities[prefix+"guest"]
+	guest.Placement, guest.Seated = Placement{Cell: b.homeOf(prefix + "guest").Outside}, false
+	b.Entities[prefix+"guest"] = guest
+	neighbour := b.TownsfolkID(1)
+	n := b.Entities[neighbour]
+	n.Placement, n.Seated = spot, true
+	b.Entities[neighbour] = n
+	first, second, ok := b.tablePair(Event{ActorID: b.playerID(), Tick: 5})
+	if !ok || first != prefix+"clerk" || second != neighbour || !b.atTheTable(b.Entities[neighbour]) || b.atTheTable(b.Entities[prefix+"guest"]) {
+		t.Fatal(first, second, ok)
+	}
+	talk := b.tableTalk(Event{Scope: Scope{"town", "main"}, ActorID: b.playerID(), Tick: 5})
+	if talk.kind != "actors_conversed" || (talk.entityID != first && talk.entityID != second) {
+		t.Fatal(talk.kind, talk.entityID)
+	}
+	t.Log(talk.entityID, "spoke to", talk.payload.Target, ":", talk.message)
+}

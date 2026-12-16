@@ -91,9 +91,12 @@ func (b *Town) familiar(id, other string) bool {
 	return slices.Contains(pair, id) && slices.Contains(pair, other)
 }
 
-// tableCircle is everyone sitting at the second table.
+// tableCircle is everyone sitting at the street's table.
 func (b *Town) tableCircle() []string {
-	table := b.Entities[url.PathEscape(b.WorldID)+"/guest"].Placement
+	table, ok := b.tableSpot()
+	if !ok {
+		return nil
+	}
 	var circle []string
 	for id, e := range b.Entities {
 		if e.Kind == Actor && e.Seated && e.Placement == table {

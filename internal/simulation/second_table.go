@@ -4,6 +4,8 @@ package simulation
 import (
 	"fmt"
 	"net/url"
+	"slices"
+	"strings"
 )
 
 // The other table talks while the workers check in with each other, so a
@@ -51,21 +53,19 @@ func (b *Town) validSecondTable(prefix string) bool {
 	return guest.Kind == Actor && clerk.Kind == Actor
 }
 
-// Someone at the table speaks to the other during the workers' check-in,
-// unless either of them is busy with this turn's action. At first the guest
-// always opened. From tableOpenerVersion each might, and a seeded roll for the
-// turn weighted by their outgoing level decides who does.
+// Two of the people sitting at the table talk during the workers' check-in,
+// unless either is busy with this turn's action. Whoever sits there talks:
+// the two who keep the table, or anyone else who sat down (step 3, part 2).
+// A seeded roll for the turn, weighted by how outgoing each is, decides who
+// opens.
 func (b *Town) tableTalk(primary Event) spatialEffect {
-	prefix := url.PathEscape(b.WorldID) + "/"
-	guest, clerk := prefix+"guest", prefix+"clerk"
-	g, c := b.Entities[guest], b.Entities[clerk]
-	if g.Kind != Actor || c.Kind != Actor || g.Placement.Cell != c.Placement.Cell ||
-		primary.ActorID == guest || primary.ActorID == clerk || primary.Payload.Target == guest || primary.Payload.Target == clerk {
+	first, second, ok := b.tablePair(primary)
+	if !ok {
 		return spatialEffect{}
 	}
-	speaker, listener := guest, clerk
-	if !opensTable(b.Seed, primary.Tick, b.readinessIn(guest, b.tableCircle()), b.readinessIn(clerk, b.tableCircle())) {
-		speaker, listener = clerk, guest
+	speaker, listener := first, second
+	if !opensTable(b.Seed, primary.Tick, b.readinessIn(first, b.tableCircle()), b.readinessIn(second, b.tableCircle())) {
+		speaker, listener = second, first
 	}
 	x := Exchange{Words: b.tableTalkQuestion(), Statement: SpeechLine{Topic: tableTopic, Intent: "aside"}}
 	if b.talksOverAtTable(listener, speaker, primary.Tick) {
@@ -103,6 +103,36 @@ func (b *Town) tableTalk(primary Event) spatialEffect {
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
+}
+
+// tablePair is the two at the table who talk this turn: of those sitting
+// there, not the player and not part of this turn's action, the two who
+// keep the table first, then the rest in a seeded order for the turn.
+func (b *Town) tablePair(primary Event) (string, string, bool) {
+	prefix := url.PathEscape(b.WorldID) + "/"
+	var keepers, others []string
+	for _, id := range b.tableCircle() {
+		if id == b.playerID() || id == primary.ActorID || id == primary.Payload.Target {
+			continue
+		}
+		if slices.Contains(tableRoles, strings.TrimPrefix(id, prefix)) {
+			keepers = append(keepers, id)
+		} else {
+			others = append(others, id)
+		}
+	}
+	slices.SortFunc(keepers, func(x, y string) int { // The guest, then the clerk.
+		return slices.Index(tableRoles, strings.TrimPrefix(x, prefix)) - slices.Index(tableRoles, strings.TrimPrefix(y, prefix))
+	})
+	if len(others) > 1 {
+		i := int(seededSample(b.Seed, "table-pair", uint64(primary.Tick)) % uint64(len(others)))
+		others = append(others[i:], others[:i]...)
+	}
+	talkers := append(keepers, others...)
+	if len(talkers) < 2 {
+		return "", "", false
+	}
+	return talkers[0], talkers[1], true
 }
 
 // opensTable reports whether the first person (outgoing first) speaks before
