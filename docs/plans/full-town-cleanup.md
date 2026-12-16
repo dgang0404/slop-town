@@ -609,6 +609,12 @@ The printouts change throughout, as expected until part 5. The tests already fin
 - **`TestTimeRunsOutDuringAChoice` failed for real:** its script typed "talk to porter", and the porter has had a name since the staff-names commit. It runs only in the full check, so the short suite missed it. The script now takes the names from the town (`withCastNames`).
 - **The replays:** 18 printouts differ, as expected until part 5. The smoke run gave the same hash twice (`60261db1…`).
 
+### The full check after the staff's evening, days off and no role names (16 December 2026)
+
+- **On 401578f** (the staff's evening, their days off and the tables' own rhythm, no rule naming a role, the timer test's longer wait), the full check ran 916 tests. Every package passed but one test in `cmd/sloptown`.
+- **`TestTheTownClosesOvernightAcrossRestart` failed for real:** it still expected the baker and the porter sitting in the bakery late in the evening, as before the staff had an evening. It runs only in the full check. It now expects the bakery empty of its staff at night, and checks every staff member by name. Checking "the baker" alone would also match "the bakery".
+- **The replays:** 18 printouts differ, as expected until part 5. The smoke run gave the same hash twice (`60261db1…`).
+
 ## Stopping it happening again
 
 - **No new switches for experiments.** A new feature is part of the game, gated by a content version only while it's being built, and the gate goes once it's done.

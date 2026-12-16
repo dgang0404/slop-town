@@ -157,10 +157,18 @@ func TestTheTownClosesOvernightAcrossRestart(t *testing.T) {
 		}
 		return out.String()
 	}
+	// After the shift the workers have their evening and go home
+	// (cast_homes.go): late at night the bakery is empty of them.
+	names := castNames(t, "-seed", "42")
 	evening := play("open painted door\neast\neast\n"+strings.Repeat("wait until late evening\n", 40)+"look\n", "-seed", "42")
-	if scene := lookAfter(evening); !strings.Contains(evening, "It is already late evening.") ||
-		!strings.Contains(scene, withCastNames("You see the baker sitting", castNames(t, "-seed", "42"))) || !strings.Contains(scene, withCastNames("You see the porter sitting", castNames(t, "-seed", "42"))) {
+	scene := lookAfter(evening)
+	if !strings.Contains(evening, "It is already late evening.") {
 		t.Fatal(evening)
+	}
+	for role, name := range names {
+		if role != "clerk" && role != "guest" && strings.Contains(scene, name) {
+			t.Fatal(role, name, "still at work:", scene)
+		}
 	}
 	morning := play(strings.Repeat("wait until morning\n", 10) + "time\nlook\n")
 	if !regexp.MustCompile(`Day 2 of spring, year 1, [0-9]+:[0-9]{2} \(morning\)\.`).MatchString(morning) || strings.Contains(lookAfter(morning), "sitting") {
