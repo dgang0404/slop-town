@@ -62,6 +62,8 @@ These are turn-counted today and would run far too fast at one minute per turn. 
 
 ## For the owner to check
 
+Settled by building and playing since (the minute clock, 7:00 starts, rough times of day in the view, exact times from `time`). Kept for the record.
+
 - **The time scale:** is one minute per turn right?
 - **Starting time:** is 7:00 in the morning a good place to start?
 - **The minutes for each action:** are the numbers in the table reasonable?

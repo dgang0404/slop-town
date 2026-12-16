@@ -4,7 +4,7 @@ The owner's decisions of 9 December 2026. Food, hunger and sleep are part of the
 
 The same rules apply to the player and to every townsperson. Nothing here is shown as a number. The player learns how they slept, or that they're hungry, from how it feels and what it does.
 
-The food eggs may later reach people through a three-part supply chain instead of one coop that fills itself; see [supply chains](supply-chains.md), a design for the owner to agree (13 December 2026).
+The food eggs may later reach people through a three-part supply chain instead of one coop that fills itself; see [supply chains](supply-chains.md), agreed with the owner and partly built (13 to 15 December 2026).
 
 ## Decisions
 
