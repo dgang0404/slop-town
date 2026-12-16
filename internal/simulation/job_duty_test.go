@@ -2,15 +2,15 @@
 package simulation
 
 import (
+	"testing"
+
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
-	"testing"
 )
 
 func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 	t.Parallel()
-	setup := townCatalog(TownSetup{Difficulty: Hard, Town: TownCustom, Population: 12,
-		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
+	setup := townCatalog(TownSetup{Difficulty: Hard, Town: TownCustom, Population: 12, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
 			w, err := lexicon.Workplace(draw)
 			if err != nil {
@@ -68,7 +68,7 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 	if e := b.Entities[id]; e.BakedDay == 0 || e.CoordinationPractice == 0 {
 		t.Fatal("assigned cook missed production or practice")
 	}
-	benchID := "town/prep-bench"
+	benchID := "town/workplace-1/bench"
 	delete(b.Entities, benchID)
 	if _, s := b.shiftStation(id, tick); s != "shopfront" {
 		t.Fatal("expected available entrance duty", s)
@@ -89,7 +89,7 @@ func TestJobAssignmentUsesShiftAndEquipment(t *testing.T) {
 	if b.addressOf(id) != "Box 2, Town Post" || b.addressOf(other) != "Box 3, Town Post" {
 		t.Fatal(b.addressOf(id), b.addressOf(other))
 	}
-	if n, handset := b.phoneLine(id); n != "201" || handset != "town/bakery-phone" {
+	if n, handset := b.phoneLine(id); n != "201" || handset != "town/workplace-1/phone" {
 		t.Fatal(n, handset)
 	}
 }

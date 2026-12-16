@@ -15,7 +15,7 @@ func TestIntellectStarts(t *testing.T) {
 	t.Parallel()
 	checkStatStarts(t, "intellect", func(e SpatialEntity) int { return e.Intellect }, [2]int{4, 7})
 	for _, level := range []string{Easy, SuperDuperDuperDuperHard} {
-		if book := fullTableTown(t, level).town.Entities["town/book"]; book.ReadingLevel != recipeBookLevel || book.Placement.HolderID != "town/object-1" {
+		if book := fullTableTown(t, level).town.Entities["town/book"]; book.ReadingLevel != recipeBookLevel || book.Placement.HolderID != "town/workplace-1/supplies" {
 			t.Fatal(level, book)
 		}
 	}
@@ -56,7 +56,7 @@ func TestReadingTrainsIntellect(t *testing.T) {
 	if p := c.town.Entities[player]; p.Intellect != 6 || p.IntellectPractice != 0 {
 		t.Fatal(p.Intellect, p.IntellectPractice)
 	}
-	if r := c.Submit(player, spatialProposal(c, "read-spoon", ActionRead, ActionArgs{Target: "town/object-2"})); r.Status == "accepted" {
+	if r := c.Submit(player, spatialProposal(c, "read-spoon", ActionRead, ActionArgs{Target: "town/workplace-1/tool"})); r.Status == "accepted" {
 		t.Fatal("read a spoon in the crate")
 	}
 	if !restores(t, c.town, c) {
@@ -140,7 +140,7 @@ func TestBrokenIntellectIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Town){
 		"too clever":       func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Intellect = 11 }) },
 		"reading a person": func(b *Town) { withTraits(b, "town/guest", func(e *SpatialEntity) { e.ReadingLevel = 3 }) },
-		"clever spoon":     func(b *Town) { withTraits(b, "town/object-2", func(e *SpatialEntity) { e.Intellect = 3 }) },
+		"clever spoon":     func(b *Town) { withTraits(b, "town/workplace-1/tool", func(e *SpatialEntity) { e.Intellect = 3 }) },
 		"study full": func(b *Town) {
 			withTraits(b, "town/player", func(e *SpatialEntity) { e.IntellectPractice = b.sessionsFor(e.Intellect) })
 		},

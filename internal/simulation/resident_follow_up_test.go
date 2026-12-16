@@ -23,7 +23,7 @@ func TestResidentsFollowTheThread(t *testing.T) {
 			e.Kept = []KeptMemory{{Tick: -1, Kind: memoryHelp, About: lina, Feeling: feelPleased, Strength: 5, Item: "carrot", Why: reasonHome}}
 		})
 	}
-	bench := b.Entities["town/prep-bench"].Placement.Cell
+	bench := b.Entities["town/workplace-1/bench"].Placement.Cell
 	moveTo(b, a, Placement{Cell: bench})
 	next := bench
 	next.X--

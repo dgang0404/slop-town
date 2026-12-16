@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import (
-	"fmt"
-	"net/url"
-)
-
 // Everyday play (docs/printouts/README.md, 2 December 2026): the four things
 // left open after playing the base game alone. In a sized town:
 //   - Following. A walk to someone on the move goes on while the walker keeps
@@ -20,32 +15,6 @@ import (
 //
 // Bench is a fixed work surface, such as the bakery's prep bench.
 const Bench EntityKind = "bench"
-
-// addPrepBench puts the prep bench where the baker works.
-func (b *Town) addPrepBench(setup TownSetup, clock *Timeline) error {
-	b.ensurePrepCell()
-	id := url.PathEscape(b.WorldID) + "/prep-bench"
-	if setup.RoomFixtures != nil && clock != nil {
-		fixtures, err := setup.RoomFixtures("*workplace", func(role string) uint64 {
-			return seededSample(clock.seed, role, 0)
-		})
-		if err != nil {
-			return err
-		}
-		for _, fixture := range fixtures {
-			if fixture.Placement != "prep" {
-				return fmt.Errorf("unknown workplace fixture placement %q", fixture.Placement)
-			}
-			if err := b.placeRoomFixture(id, fixture, b.PrepCell); err != nil {
-				return err
-			}
-		}
-		return nil
-	}
-	b.Entities[id] = SpatialEntity{Name: "prep bench", Kind: Bench,
-		Placement: Placement{Cell: b.PrepCell}, CloseDetail: "floury boards, worn smooth where the dough is kneaded"}
-	return nil
-}
 
 // DoneTasks are the requests this character brought what was asked for, in
 // their own words.

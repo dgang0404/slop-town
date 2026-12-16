@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"net/url"
 	"slices"
 )
 
@@ -169,7 +168,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if len(b.Bugs) > 0 && b.bugPlace(actorID, view) != "" {
 		offer(ActionBugs, ActionArgs{}) // bugs.go
 	}
-	if (view.hasTarget(url.PathEscape(b.WorldID) + "/prep-bench")) && b.atPrepBench(actorID) {
+	if (view.hasTarget(b.workplaceFixtureID(benchSlot))) && b.atPrepBench(actorID) {
 		offer(ActionKnead, ActionArgs{})
 	}
 	if b.Entities[actorID].HiddenBehind != "" {

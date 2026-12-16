@@ -24,7 +24,7 @@ func (b *Town) phoneLine(person string) (number, handset string) {
 		return "101", prefix + "street-phone"
 	}
 	if n := b.staffSlot(role); n > 0 {
-		return strconv.Itoa(200 + n), prefix + "bakery-phone"
+		return strconv.Itoa(200 + n), b.workplaceFixtureID(phoneSlot)
 	}
 	return "", ""
 }

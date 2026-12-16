@@ -24,8 +24,35 @@ CREATE TABLE room_fixture (
  PRIMARY KEY (location, fixture_order) -- noun_role names a choice role, whose words are WordNet's.
 ) WITHOUT ROWID;
 INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_role, detail_pattern, name_pattern, placement) VALUES
- ('*workplace', 1, 'prep-bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'prep'),
  ('*shop', 1, 'counter', 'bench', 'shop-counter', 'counter-detail', 'fixture-name', 'shop-front');
+
+-- Each staffed workplace kind's own things (full-town-cleanup.md, step 3,
+-- part 5): the bench, the supplies with a tool inside, and the phone. Each
+-- placement is a slot on the workplace's drawn floor (workplace_floor.go),
+-- and a kind needs all four. A pack's workplace brings rows of its own.
+INSERT INTO choice VALUES ('workplace-phone','noun','phone'),('workplace-phone','noun','telephone');
+INSERT INTO pattern VALUES ('phone-detail','its cord coiled and kinked from use');
+INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_role, detail_pattern, name_pattern, placement) VALUES
+ ('bakery', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
+ ('bakery', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
+ ('bakery', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('bakery', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
+ ('bakeshop', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
+ ('bakeshop', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
+ ('bakeshop', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('bakeshop', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
+ ('confectionery', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
+ ('confectionery', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
+ ('confectionery', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('confectionery', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
+ ('cookhouse', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
+ ('cookhouse', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
+ ('cookhouse', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('cookhouse', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
+ ('restaurant', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
+ ('restaurant', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
+ ('restaurant', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('restaurant', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone');
 
 -- The player's home (version 198). Furniture is plain to see; its detail
 -- shows only on a closer look.
@@ -71,3 +98,4 @@ UPDATE room_fixture SET quiet_pattern = 'home-bedside-quiet' WHERE noun_role = '
 UPDATE room_fixture SET quiet_pattern = 'worn-seat-quiet' WHERE noun_role = 'worn-seat';
 UPDATE room_fixture SET quiet_pattern = 'bench-quiet' WHERE noun_role = 'work-bench';
 UPDATE room_fixture SET quiet_pattern = 'counter-quiet' WHERE noun_role = 'shop-counter';
+

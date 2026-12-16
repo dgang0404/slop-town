@@ -113,7 +113,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		town = newGameTown // The owner's decision of 13 December 2026: real games are big towns.
 	}
 	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
-	setup := simulation.TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Difficulty: *difficulty, Town: town, Population: population,
+	setup := simulation.TownSetup{Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Difficulty: *difficulty, Town: town, Population: population,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)

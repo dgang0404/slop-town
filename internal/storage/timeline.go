@@ -143,9 +143,6 @@ func OpenTownSceneWithSetup(path string, scope simulation.Scope, seed int64, act
 		if setup.Workplace == nil {
 			setup.Workplace = lexicon.Workplace
 		}
-		if setup.Furnishings == nil {
-			setup.Furnishings = lexicon.Furnishings
-		}
 		if setup.FoodCatalog == nil {
 			setup.FoodCatalog = lexicon.Food
 		}

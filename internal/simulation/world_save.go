@@ -78,7 +78,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 			return nil, err
 		}
 	}
-	if b.Entities[prefix+"street-phone"].Kind != Telephone || b.Entities[prefix+"bakery-phone"].Kind != Telephone {
+	if b.Entities[prefix+"street-phone"].Kind != Telephone || b.Entities[b.workplaceFixtureID(phoneSlot)].Kind != Telephone {
 		return nil, fmt.Errorf("missing telephone")
 	}
 
@@ -103,7 +103,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	}
 	if b.SupplyHolder == "" {
 		return nil, fmt.Errorf("missing supply holder")
-	} else if b.SupplyHolder != prefix+"object-1" || b.Entities[b.SupplyHolder].Kind != Container || b.Entities[b.startingUtensilID()].Kind != Item {
+	} else if b.SupplyHolder != b.workplaceFixtureID(suppliesSlot) || b.Entities[b.SupplyHolder].Kind != Container || b.Entities[b.startingUtensilID()].Kind != Item {
 		return nil, fmt.Errorf("invalid supply holder")
 	}
 	for name, kind := range required {

@@ -11,8 +11,8 @@ import (
 const (
 	playerID = "town/player"
 	doorID   = "town/door"
-	crateID  = "town/object-1"
-	spoonID  = "town/object-2"
+	crateID  = "town/workplace-1/supplies"
+	spoonID  = "town/workplace-1/tool"
 )
 
 func doorName(b *Town) string    { return b.Entities[b.workplaceDoorID()].Name }

@@ -686,6 +686,16 @@ The printouts change throughout, as expected until part 5. Each piece is checked
 - **The retired tests are deleted:** the 27 that called `retiredWithTheCorner`, the corner walk at the end of `TestTownCommand`, and the two helpers. Five test files emptied and went (`corner_test.go`, `enter_test.go`, `walk_test.go`, `knock_test.go`, `landmark_test.go`).
 - **Results:** `go test -short` passes in the simulation (433 seconds), `cmd/sloptown` and storage.
 
+### Step 3, part 5, second commit: the workplace's things by kind (16 December 2026)
+
+- **What the workplace has comes from its kind's rows** in `room_fixture` (`room_contents.sql`): a bench, the supplies, the tool kept in them and a phone. Each of the five staffed kinds has its own four rows, and a pack's workplace brings its own. The one `*workplace` row, the crate and tool written in Go (`generateStartingRoom`, `setup.Furnishings`, `lexicon.Furnishings`) and the separate `addPrepBench` are gone.
+- **Each placement is a slot on the workplace's drawn floor** (`workplace_floor.go`: `bench`, `supplies`, `tool`, `phone`). A kind must fill all four, once each, or the town isn't made. The things are named by their slot under the workplace's floor: `town/workplace-1/bench`, `/supplies`, `/tool` and `/phone`, in place of `town/prep-bench`, `town/object-1`, `town/object-2` and `town/bakery-phone`. They're placed when the floor is drawn, so the crate no longer starts on the street at (3, row−1) and then moves.
+- **The phone is a seeded pick** between "phone" and "telephone", named for the workplace ("the confectionery telephone"). It now has a close detail.
+- **The corner's close details went:** `workplace-close-details.en.json` gave details to `town/door`, `town/crate`, `town/spoon`, `town/baker` and `town/porter`. None of them exists in a full town.
+- **Tests:** they name the things by their new IDs. `TestModsStack` passes the catalog's room fixtures, since it makes a town without the bundled lexicon. Two terminal checks no longer pin the phone's word or seed 42's morning (`TestWorkplaceGoesByItsName`, `TestNarrationChoiceAcrossReplay`).
+- **Results:** `go test -short ./...` passes in every package (the simulation in about 7 minutes, `cmd/sloptown` likewise); the close-details removal came after the simulation's run and is covered by the next one.
+- **Found on the way, not caused by it:** `TestTurnBackTimeSaved` (storage, full check only) has failed since the workplace got its own floor (0259440): its script's seed-42 morning moved. It is fixed in the full check at the end of part 5, after the street furniture moves the town once more.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.

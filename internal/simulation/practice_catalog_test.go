@@ -11,11 +11,11 @@ import (
 
 func TestPracticeCatalogUsesStartingRoom(t *testing.T) {
 	t.Parallel()
-	b, err := fullTown(TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food}).Generate("town", NewTimeline(42))
+	b, err := fullTown(TownSetup{Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food}).Generate("town", NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b.InteriorID != "town/workplace-1" || b.InteriorKind == "" || b.SupplyHolder != "town/object-1" {
+	if b.InteriorID != "town/workplace-1" || b.InteriorKind == "" || b.SupplyHolder != "town/workplace-1/supplies" {
 		t.Fatal(b.InteriorID, b.InteriorKind, b.SupplyHolder)
 	}
 	if _, legacy := b.Entities["town/crate"]; legacy {

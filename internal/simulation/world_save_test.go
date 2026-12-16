@@ -32,7 +32,7 @@ func TestTownSnapshotRoundTrip(t *testing.T) {
 			{`"GeneratorVersion":1`, `"GeneratorVersion":99`},
 			{`"ContentVersion":` + strconv.Itoa(latestContentVersion), `"ContentVersion":99`},
 			{`"town/player":`, `"town/missing":`},
-			{`"HolderID":"town/object-1"`, `"HolderID":"town/missing"`},
+			{`"HolderID":"town/workplace-1/supplies"`, `"HolderID":"town/missing"`},
 			{`"version":1`, `"version":1,"version":1`},
 		} {
 			damaged := bytes.Replace(data, []byte(tc.old), []byte(tc.new), 1)

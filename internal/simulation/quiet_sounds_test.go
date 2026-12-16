@@ -16,7 +16,7 @@ func TestListeningCatchesQuietSounds(t *testing.T) {
 	if !b.sized() || b.Entities[seat].QuietSound == "" {
 		t.Fatal("no quiet sound", b.ContentVersion)
 	}
-	if bench := b.Entities[url.PathEscape(b.WorldID)+"/prep-bench"]; bench.QuietSound == "" {
+	if bench := b.Entities[url.PathEscape(b.WorldID)+"/workplace-1/bench"]; bench.QuietSound == "" {
 		t.Fatal("the workplace bench is silent")
 	}
 	moveTo(b, player, Placement{Cell: b.Entities[seat].Placement.Cell})

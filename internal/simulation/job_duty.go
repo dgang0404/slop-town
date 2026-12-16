@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 	"slices"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
@@ -50,7 +49,7 @@ func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
 		front := b.frontCell()
 		return front != (CellPosition{}) && inReach(at, front)
 	case "bench":
-		id, kind = url.PathEscape(b.WorldID)+"/prep-bench", Bench
+		id, kind = b.workplaceFixtureID(benchSlot), Bench
 	case "supplies":
 		id, kind = b.supplyHolderID(), Container
 	default:

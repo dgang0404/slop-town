@@ -92,9 +92,9 @@ func TestBeingThankedWarmsTheSpeaker(t *testing.T) {
 	}
 	// Not toward something that isn't a person, and not before version 49.
 	toCrate := thanked
-	toCrate.Payload.Target = "town/object-1"
+	toCrate.Payload.Target = "town/workplace-1/supplies"
 	b.advanceAffection([]Event{toCrate})
-	if _, ok := b.Entities[player].Affection["town/object-1"]; ok {
+	if _, ok := b.Entities[player].Affection["town/workplace-1/supplies"]; ok {
 		t.Fatal("liked a crate")
 	}
 }
@@ -110,7 +110,7 @@ func TestSavedAffectionIsChecked(t *testing.T) {
 	}{
 		{"liked", map[string]int{guest: 3}, true},
 		{"self", map[string]int{player: 1}, false},
-		{"thing", map[string]int{"town/object-1": 1}, false},
+		{"thing", map[string]int{"town/workplace-1/supplies": 1}, false},
 		{"zero", map[string]int{guest: 0}, false},
 		{"too much", map[string]int{guest: maxAffection + 1}, false},
 	} {

@@ -33,10 +33,10 @@ func TestDeftHandsSetThingsDownQuietly(t *testing.T) {
 	for coordination, quiet := range map[int]bool{deftLevel - 1: false, deftLevel: true} {
 		c := fullCrateTown(t, 5)
 		withTraits(c.town, "town/player", func(e *SpatialEntity) { e.Coordination = coordination })
-		if r := take(c, "town/object-2", "take"); r.Status != "accepted" {
+		if r := take(c, "town/workplace-1/tool", "take"); r.Status != "accepted" {
 			t.Fatal(r)
 		}
-		r := c.Submit("town/player", spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "town/object-2"}))
+		r := c.Submit("town/player", spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "town/workplace-1/tool"}))
 		if r.Status != "accepted" || strings.Contains(r.Message, "without a sound") != quiet {
 			t.Fatal(coordination, r.Message)
 		}
@@ -61,15 +61,15 @@ func TestFineWorkTrainsCoordination(t *testing.T) {
 	c := fullCrateTown(t, 5)
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Coordination = 5 })
 	for i := range c.town.sessionsFor(5) {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("quietly-", i), ActionDiscreetTake, ActionArgs{Target: "town/object-2"})); r.Status != "accepted" {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("quietly-", i), ActionDiscreetTake, ActionArgs{Target: "town/workplace-1/tool"})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("back-", i), ActionPut, ActionArgs{Target: "town/object-2", Container: "town/object-1"})); r.Status != "accepted" {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("back-", i), ActionPut, ActionArgs{Target: "town/workplace-1/tool", Container: "town/workplace-1/supplies"})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 		if i == 0 {
-			c.Submit(player, spatialProposal(c, "again", ActionDiscreetTake, ActionArgs{Target: "town/object-2"}))
-			c.Submit(player, spatialProposal(c, "back-again", ActionPut, ActionArgs{Target: "town/object-2", Container: "town/object-1"}))
+			c.Submit(player, spatialProposal(c, "again", ActionDiscreetTake, ActionArgs{Target: "town/workplace-1/tool"}))
+			c.Submit(player, spatialProposal(c, "back-again", ActionPut, ActionArgs{Target: "town/workplace-1/tool", Container: "town/workplace-1/supplies"}))
 			if got := c.town.Entities[player].CoordinationPractice; got != 1 {
 				t.Fatal("an hour's fine work counted twice", got)
 			}
@@ -98,7 +98,7 @@ func TestBrokenCoordinationIsRejected(t *testing.T) {
 	}
 	for name, breakIt := range map[string]func(*Town){
 		"too deft":   func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Coordination = 11 }) },
-		"deft spoon": func(b *Town) { withTraits(b, "town/object-2", func(e *SpatialEntity) { e.Coordination = 3 }) },
+		"deft spoon": func(b *Town) { withTraits(b, "town/workplace-1/tool", func(e *SpatialEntity) { e.Coordination = 3 }) },
 		"practice full": func(b *Town) {
 			withTraits(b, "town/player", func(e *SpatialEntity) { e.CoordinationPractice = b.sessionsFor(e.Coordination) })
 		},
@@ -118,7 +118,7 @@ func TestKneadingTrainsCoordination(t *testing.T) {
 	t.Parallel()
 	c := villageAt(t, Easy, 42)
 	b := c.town
-	bench := b.Entities[url.PathEscape(b.WorldID)+"/prep-bench"].Placement.Cell
+	bench := b.Entities[url.PathEscape(b.WorldID)+"/workplace-1/bench"].Placement.Cell
 	moveTo(b, player, Placement{Cell: bench})
 	b.now = c.clock.Tick()
 	view, err := b.Observe(c.scope, player)

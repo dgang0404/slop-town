@@ -3,21 +3,9 @@ package simulation
 
 import (
 	_ "embed"
-	"encoding/json"
 	"net/url"
 	"strings"
 )
-
-//go:embed workplace-close-details.en.json
-var townCloseDetailsJSON []byte
-
-var townCloseDetails map[string]string
-
-func init() {
-	if err := json.Unmarshal(townCloseDetailsJSON, &townCloseDetails); err != nil {
-		panic(err)
-	}
-}
 
 // The target has been resolved in the actor's view. Sample its appearance
 // before the workers take their turns and save the finding in the receipt.

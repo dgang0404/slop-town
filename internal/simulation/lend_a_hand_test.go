@@ -17,7 +17,7 @@ func TestLendingAHandAtWork(t *testing.T) {
 	baker, guest := prefix+b.staffPosts()[0].LocalID(), prefix+"guest"
 	withTraits(b, baker, func(e *SpatialEntity) { e.Warm = traitMiddle }) // Neither warm nor prickly.
 	withTraits(b, player, func(e *SpatialEntity) { e.Strength, e.Coordination = handNeed, handNeed })
-	bench := b.Entities[prefix+"prep-bench"].Placement.Cell
+	bench := b.Entities[prefix+"workplace-1/bench"].Placement.Cell
 	b.now = c.clock.Tick()
 	if !b.canOfferHand(player, baker) || !b.canOfferHand(guest, baker) || b.canOfferHand(baker, guest) {
 		t.Fatal("offering a hand isn't open to everyone alike, or a non-worker was asked")

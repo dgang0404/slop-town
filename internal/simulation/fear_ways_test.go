@@ -2,11 +2,12 @@
 package simulation
 
 import (
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"reflect"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 func TestFearWaysDifferByPerson(t *testing.T) {
@@ -148,7 +149,7 @@ func TestFearDoorsQuietAndConfiding(t *testing.T) {
 	t.Parallel()
 	seen, tells := map[bool]bool{}, map[bool]bool{}
 	for seed := int64(0); seed < 100 && (len(seen) < 2 || len(tells) < 2); seed++ {
-		c, err := (TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"town", "main"}, seed)
+		c, err := (TownSetup{Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"town", "main"}, seed)
 		if err != nil {
 			t.Fatal(err)
 		}

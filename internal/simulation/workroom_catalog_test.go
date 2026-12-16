@@ -9,12 +9,12 @@ import (
 
 func TestWorkroomUsesCatalogStartingRoom(t *testing.T) {
 	t.Parallel()
-	c, err := fullTown(TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := c.town
-	if b.InteriorID != "town/workplace-1" || b.SupplyHolder != "town/object-1" {
+	if b.InteriorID != "town/workplace-1" || b.SupplyHolder != "town/workplace-1/supplies" {
 		t.Fatal(b.InteriorID, b.SupplyHolder)
 	}
 	if _, ok := b.Entities["town/crate"]; ok {

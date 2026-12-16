@@ -9,30 +9,21 @@ import (
 	"strconv"
 )
 
-func (b *Town) startingUtensilID() string { return url.PathEscape(b.WorldID) + "/object-2" }
+func (b *Town) startingUtensilID() string { return b.workplaceFixtureID(toolSlot) }
 
-func (b *Town) supplyHolderID() string {
-	if b.SupplyHolder != "" {
-		return b.SupplyHolder
-	}
-	return url.PathEscape(b.WorldID) + "/crate"
-}
+func (b *Town) supplyHolderID() string { return b.SupplyHolder }
 func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Town, error) {
-	if setup.Workplace == nil || setup.Furnishings == nil {
+	if setup.Workplace == nil {
 		return nil, fmt.Errorf("missing generation context for room furnishings")
 	}
 	if clock == nil {
 		return nil, fmt.Errorf("missing generation context for room furnishings")
 	}
-	holder, tool, hd, td, err := setup.Furnishings(func(role string) uint64 { return seededSample(clock.seed, "furnishings/"+role, 0) })
-	if err != nil {
-		return nil, err
-	}
 	work, err := setup.Workplace(func(role string) uint64 { return seededSample(clock.seed, "workplace/"+role, 0) })
 	if err != nil {
 		return nil, err
 	}
-	b, row, err := generateStreet(world, clock)
+	b, _, err := generateStreet(world, clock)
 	if err != nil {
 		return nil, err
 	}
@@ -57,13 +48,7 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	for i := range b.Staff {
 		b.Staff[i].PersonID = "person-" + strconv.Itoa(i+1)
 	}
-	b.InteriorID = prefix + "workplace-1" // Its floor is drawn once it has a plot (workplace_floor.go).
-	b.SupplyHolder = prefix + "object-1"
-	supply := SpatialEntity{Name: holder, Kind: Container, Placement: Placement{Cell: CellPosition{b.FloorID, 3, row - 1}}}
-	utensil := SpatialEntity{Name: tool, Kind: Item, Portable: true, Placement: Placement{HolderID: b.SupplyHolder}}
-	supply.CloseDetail, utensil.CloseDetail = hd, td
-	utensil.DropSound = Clatter
-	b.Entities[b.SupplyHolder] = supply
-	b.Entities[b.startingUtensilID()] = utensil
+	// Its floor and its things come once it has a plot (workplace_floor.go).
+	b.InteriorID = prefix + "workplace-1"
 	return b, nil
 }

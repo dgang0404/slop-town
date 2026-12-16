@@ -43,14 +43,14 @@ func TestGeneratedRoomObjectsAcrossRestart(t *testing.T) {
 			t.Fatal("seed 42 base game should keep the bakery")
 		}
 		holder := objects[save.Town.SupplyHolder]
-		tool := objects["town/object-2"]
+		tool := objects["town/workplace-1/tool"]
 		if holder.Kind != simulation.Container || tool.Kind != simulation.Item || tool.Placement.HolderID != save.Town.SupplyHolder {
 			t.Fatal(seed, holder.Name, tool.Name)
 		}
 		seen[holder.Name+"/"+tool.Name] = true
 		playSave(t, path, "go into the "+save.Town.InteriorKind+"\nwalk to the "+holder.Name+"\nopen the "+holder.Name+"\ntake the "+tool.Name+"\nquit\n", args...)
 		playSave(t, path, "look\nquit\n", args...)
-		if got := readInt(t, db, "SELECT count(*) FROM item WHERE id='town/object-2' AND holder_id='town/player'"); got != 1 {
+		if got := readInt(t, db, "SELECT count(*) FROM item WHERE id='town/workplace-1/tool' AND holder_id='town/player'"); got != 1 {
 			t.Fatal(seed, "generated utensil missing from inventory after restart")
 		}
 		var location, kind string

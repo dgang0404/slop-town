@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"net/url"
 	"regexp"
 )
 
@@ -42,9 +41,9 @@ func (b *Town) namedWorkplace(text string) string {
 // nameWorkplacePhone names a new town's workplace phone for the workplace:
 // “the confectionery phone”.
 func (b *Town) nameWorkplacePhone() {
-	id := url.PathEscape(b.WorldID) + "/bakery-phone"
-	if e, ok := b.Entities[id]; ok && b.Workplace() != "bakery" {
-		e.Name = b.Workplace() + " phone"
+	id := b.workplaceFixtureID(phoneSlot)
+	if e, ok := b.Entities[id]; ok {
+		e.Name = b.Workplace() + " " + e.Name
 		b.Entities[id] = e
 	}
 }

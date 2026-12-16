@@ -146,7 +146,7 @@ func TestAccusationRules(t *testing.T) {
 		"solved and escaped": func(b *Town) { b.Mystery.Solved, b.Mystery.Escaped = "town/player", true },
 		"too many wrong":     func(b *Town) { b.Mystery.Wrong = map[string]int{"town/player": 3} },
 		"escaped too soon":   func(b *Town) { b.Mystery.Wrong, b.Mystery.Escaped = map[string]int{"town/player": 1}, true },
-		"a spoon solved it":  func(b *Town) { b.Mystery.Solved = "town/object-2" },
+		"a spoon solved it":  func(b *Town) { b.Mystery.Solved = "town/workplace-1/tool" },
 	} {
 		c := solvedTown(t)
 		breakIt(c.town)

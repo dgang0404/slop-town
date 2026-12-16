@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -15,8 +16,8 @@ import (
 )
 
 func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
-	spoon := simulation.ObservedTarget{Ref: "town/object-2", Name: "wooden spoon"}
-	crate := simulation.ObservedTarget{Ref: "town/object-1", Name: "crate"}
+	spoon := simulation.ObservedTarget{Ref: "town/workplace-1/tool", Name: "wooden spoon"}
+	crate := simulation.ObservedTarget{Ref: "town/workplace-1/supplies", Name: "crate"}
 	baker := simulation.ObservedTarget{Ref: "town/baker", Name: "baker"}
 	inCrate := simulation.Scene{
 		Observation: simulation.Observation{Targets: []simulation.ObservedTarget{spoon}},
@@ -76,7 +77,7 @@ func TestNarrationChoiceAcrossReplay(t *testing.T) {
 		}
 		if mode == "brief" && !strings.Contains(out, "Inside lie a recipe book, a sack of flour, and a spatula.") ||
 			mode != "brief" && !strings.Contains(out, "You open the cupboard and find a recipe book, a sack of flour, and a spatula inside.\n\nYou pick up the spatula you saw in the cupboard.") ||
-			mode == "story" && !strings.Contains(out, "You enter the bakery. You see a bakery phone to the southeast. You see a closed cupboard to the northeast.") ||
+			mode == "story" && !regexp.MustCompile(`You enter the bakery\. [^\n]*You see a bakery (tele)?phone to the southeast\. You see a closed cupboard to the northeast\.`).MatchString(out) ||
 			mode == "switch" && !strings.Contains(out, "Narration is story. Choose narration brief or narration story.") {
 			t.Fatal(out)
 		}

@@ -4,6 +4,7 @@ package simulation
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -14,7 +15,7 @@ import (
 // staff's routine, stands on that floor.
 
 // workplaceSpec is the workplace's inside: one room, with the bench ('p'),
-// the crate ('c') and the phone ('t') against its walls.
+// the supplies ('c') and the phone ('t') against its walls.
 var workplaceSpec = interiorSpec{MinWidth: 4, MaxWidth: 7, MinHeight: 3, MaxHeight: 5, Rooms: []roomSpec{
 	{Tag: 'W', Fixtures: []byte{'p', 'c', 't'}},
 }}
@@ -49,9 +50,29 @@ func (b *Town) addWorkplaceEntry() {
 	b.Businesses = append(b.Businesses, Business{Kind: workplaceSource, FloorID: b.InteriorID})
 }
 
+// The workplace's own things, by the slot each fills on its floor. What
+// fills each slot comes from the place kind's rows in the catalog
+// (room_contents.sql): a bakery's crate and spoon, a pack's florist's own.
+const (
+	benchSlot    = "bench"    // Where the making is done.
+	suppliesSlot = "supplies" // Where deliveries go, and the tool is kept.
+	toolSlot     = "tool"     // Starts inside the supplies.
+	phoneSlot    = "phone"    // The staff's extensions ring here (phone.go).
+)
+
+var workplaceSlots = []string{benchSlot, suppliesSlot, toolSlot, phoneSlot}
+
+// workplaceFixtureID is the thing filling one of the workplace's slots.
+func (b *Town) workplaceFixtureID(slot string) string {
+	if b.InteriorID == "" {
+		return ""
+	}
+	return b.InteriorID + "/" + slot
+}
+
 // furnishWorkplace draws the workplace's floor once its plot is known, and
-// stands the bench's square, the crate, its phone and the staff on it.
-func (b *Town) furnishWorkplace() error {
+// stands its kind's things and the staff on it.
+func (b *Town) furnishWorkplace(setup TownSetup, clock *Timeline) error {
 	bz := b.workplaceEntry()
 	if bz == nil {
 		return fmt.Errorf("the workplace has no place on the street")
@@ -71,19 +92,56 @@ func (b *Town) furnishWorkplace() error {
 		}
 	}
 	bz.Entry, b.PrepCell = marks['e'], marks['p']
-	prefix := url.PathEscape(b.WorldID) + "/"
-	for id, mark := range map[string]byte{b.supplyHolderID(): 'c', prefix + "bakery-phone": 't'} {
-		if e, ok := b.Entities[id]; ok {
-			e.Placement = Placement{Cell: marks[mark]}
-			b.Entities[id] = e
-		}
+	if err := b.addWorkplaceFixtures(setup, clock, map[string]CellPosition{benchSlot: marks['p'], suppliesSlot: marks['c'], phoneSlot: marks['t']}); err != nil {
+		return err
 	}
+	prefix := url.PathEscape(b.WorldID) + "/"
 	for _, post := range b.staffPosts() { // Together inside the door, for the morning's check-in.
 		id := prefix + post.LocalID()
 		e := b.Entities[id]
 		e.Placement = Placement{Cell: bz.Entry}
 		b.Entities[id] = e
 	}
+	return nil
+}
+
+// addWorkplaceFixtures puts the workplace kind's things in their slots:
+// each its own, all four filled, the tool inside the supplies.
+func (b *Town) addWorkplaceFixtures(setup TownSetup, clock *Timeline, cells map[string]CellPosition) error {
+	if setup.RoomFixtures == nil || clock == nil {
+		return fmt.Errorf("missing generation context for the workplace's things")
+	}
+	fixtures, err := setup.RoomFixtures(b.workplaceKind(), func(role string) uint64 {
+		return seededSample(clock.seed, "workplace/"+role, 0)
+	})
+	if err != nil {
+		return err
+	}
+	for _, fixture := range fixtures {
+		id := b.workplaceFixtureID(fixture.Placement)
+		if !slices.Contains(workplaceSlots, fixture.Placement) {
+			return fmt.Errorf("unknown workplace placement %q", fixture.Placement)
+		}
+		if _, ok := b.Entities[id]; ok {
+			return fmt.Errorf("two things for the workplace's %s", fixture.Placement)
+		}
+		if err := b.placeRoomFixture(id, fixture, cells[fixture.Placement]); err != nil {
+			return err
+		}
+	}
+	for _, slot := range workplaceSlots {
+		if _, ok := b.Entities[b.workplaceFixtureID(slot)]; !ok {
+			return fmt.Errorf("nothing for the workplace's %s", slot)
+		}
+	}
+	b.SupplyHolder = b.workplaceFixtureID(suppliesSlot)
+	supplies := b.Entities[b.SupplyHolder]
+	supplies.ProvidesCover = true
+	b.Entities[b.SupplyHolder] = supplies
+	tool := b.Entities[b.startingUtensilID()]
+	tool.Portable, tool.DropSound = true, Clatter // A tool is carried, and clatters when dropped.
+	tool.Placement = Placement{HolderID: b.SupplyHolder}
+	b.Entities[b.startingUtensilID()] = tool
 	return nil
 }
 

@@ -126,9 +126,9 @@ func TestSavedTraitsAreChecked(t *testing.T) {
 		}
 	}
 	b := fullFeelingsTown(t, 42).town
-	spoon := b.Entities["town/object-2"]
+	spoon := b.Entities["town/workplace-1/tool"]
 	spoon.Curious, spoon.Careful, spoon.Warm, spoon.Nerves = 5, 5, 5, 5
-	b.Entities["town/object-2"] = spoon
+	b.Entities["town/workplace-1/tool"] = spoon
 	if b.Validate() == nil {
 		t.Fatal("accepted a spoon with a personality")
 	}

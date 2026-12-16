@@ -424,26 +424,6 @@ func RoomFixtures(location string, draw func(string) uint64) ([]catalog.RoomFixt
 	return out, nil
 }
 
-func Furnishings(draw func(string) uint64) (container, utensil, containerDetail, utensilDetail string, err error) {
-	c, err := load()
-	if err != nil {
-		return "", "", "", "", err
-	}
-	pick := func(role string) string {
-		options := c.words[role]
-		if len(options) == 0 {
-			return ""
-		}
-		return options[draw(role)%uint64(len(options))]
-	}
-	container, utensil = pick("supply-container"), pick("utensil")
-	containerDetail, utensilDetail = c.patterns["container-detail"], c.patterns["utensil-detail"]
-	if container == "" || utensil == "" || containerDetail == "" || utensilDetail == "" {
-		err = fmt.Errorf("incomplete furnishing catalog")
-	}
-	return
-}
-
 // Workplace describes a seeded starting business with catalog jobs and staff.
 func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 	var work catalog.Workplace

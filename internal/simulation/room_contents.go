@@ -3,19 +3,9 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
-
-func (b *Town) ensurePrepCell() {
-	if b.PrepCell != (CellPosition{}) {
-		return
-	}
-	door := b.Entities[b.workplaceDoorID()].Placement.Cell
-	b.PrepCell = door
-	b.PrepCell.X++
-}
 
 func (b *Town) addBusinessRoomFixtures(setup TownSetup, clock *Timeline) error {
 	if setup.RoomFixtures == nil || clock == nil {
@@ -66,7 +56,7 @@ func (b *Town) validBenchPlacement(id string, e SpatialEntity) bool {
 		return true
 	}
 	if e.Placement.Cell == b.PrepCell {
-		return id == url.PathEscape(b.WorldID)+"/prep-bench"
+		return id == b.workplaceFixtureID(benchSlot)
 	}
 
 	if bz := b.businessAt(e.Placement.Cell); bz != nil {

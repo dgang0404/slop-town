@@ -13,8 +13,7 @@ import (
 // takes ordinary shifts and survives a restart.
 func TestWorkplaceStaffFromDefinition(t *testing.T) {
 	t.Parallel()
-	setup := townCatalog(TownSetup{Town: TownCustom, Population: 12, Difficulty: Hard, BusinessesChosen: true,
-		Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food,
+	setup := townCatalog(TownSetup{Town: TownCustom, Population: 12, Difficulty: Hard, BusinessesChosen: true, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
 			work, err := lexicon.Workplace(draw)
 			work.Staff = append(work.Staff, catalog.StaffPost{Role: "porter", Station: "street"})

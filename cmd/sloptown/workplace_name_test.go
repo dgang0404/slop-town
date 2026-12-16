@@ -19,7 +19,10 @@ func TestWorkplaceGoesByItsName(t *testing.T) {
 		t.Fatal("the confectionery was called a bakery:\n", out[max(0, i-300):min(len(out), i+100)])
 	}
 	names := castNames(t, "-difficulty", "easy", "-town", "village", "-seed", "28")
-	for _, want := range []string{"with the confectionery,", "You enter the confectionery.", "the confectionery phone", names["chef"], names["salesperson"]} {
+	if !strings.Contains(out, "the confectionery phone") && !strings.Contains(out, "the confectionery telephone") { // A seeded word (room_contents.sql).
+		t.Fatal("the phone isn't the confectionery's\n", out)
+	}
+	for _, want := range []string{"with the confectionery,", "You enter the confectionery.", names["chef"], names["salesperson"]} {
 		if !strings.Contains(out, want) {
 			t.Fatal("missing ", want, "\n", out)
 		}

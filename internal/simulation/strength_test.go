@@ -172,7 +172,7 @@ func TestBrokenStrengthIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Town){
 		"too strong":       func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Strength = 11 }) },
 		"weight on person": func(b *Town) { withTraits(b, "town/guest", func(e *SpatialEntity) { e.Weight = 3 }) },
-		"strong spoon":     func(b *Town) { withTraits(b, "town/object-2", func(e *SpatialEntity) { e.Strength = 3 }) },
+		"strong spoon":     func(b *Town) { withTraits(b, "town/workplace-1/tool", func(e *SpatialEntity) { e.Strength = 3 }) },
 		"overloaded":       func(b *Town) { moveTo(b, "town/flour", Placement{HolderID: "town/player"}) },
 		"practice full": func(b *Town) {
 			withTraits(b, "town/player", func(e *SpatialEntity) { e.StrengthPractice = b.sessionsFor(e.Strength) })

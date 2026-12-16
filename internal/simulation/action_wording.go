@@ -4,7 +4,6 @@ package simulation
 import (
 	"cmp"
 	"fmt"
-	"net/url"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -489,7 +488,7 @@ func (b *Town) phraseBody(id, fallback string) string {
 }
 
 func (b *Town) prepBenchName() string {
-	id := url.PathEscape(b.WorldID) + "/prep-bench"
+	id := b.workplaceFixtureID(benchSlot)
 	if e, ok := b.Entities[id]; ok && e.Name != "" {
 		return e.Name
 	}

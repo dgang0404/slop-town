@@ -125,7 +125,7 @@ func TestThePrepBench(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
-	bench := b.Entities["town/prep-bench"]
+	bench := b.Entities["town/workplace-1/bench"]
 	if bench.Kind != Bench || bench.Placement.Cell != b.PrepCell || bench.Name != "prep bench" {
 		t.Fatal("no prep bench", bench)
 	}
@@ -145,7 +145,7 @@ func TestThePrepBench(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "knead", ActionKnead, ActionArgs{})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	b.Entities["town/prep-bench"] = func(e SpatialEntity) SpatialEntity { e.Placement.Cell = beside; return e }(bench)
+	b.Entities["town/workplace-1/bench"] = func(e SpatialEntity) SpatialEntity { e.Placement.Cell = beside; return e }(bench)
 	if err := b.Validate(); err == nil {
 		t.Fatal("a bench away from the prep bench's place was accepted")
 	}

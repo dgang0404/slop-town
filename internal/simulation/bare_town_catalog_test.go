@@ -20,11 +20,11 @@ func TestPracticeTownUsesCatalogByDefault(t *testing.T) {
 
 func TestBareTownUsesCatalogStartingRoom(t *testing.T) {
 	t.Parallel()
-	b, err := fullTown(TownSetup{Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings}).Generate("town", NewTimeline(42))
+	b, err := fullTown(TownSetup{Workplace: lexicon.Workplace}).Generate("town", NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b.InteriorID != "town/workplace-1" || b.SupplyHolder != "town/object-1" {
+	if b.InteriorID != "town/workplace-1" || b.SupplyHolder != "town/workplace-1/supplies" {
 		t.Fatal(b.InteriorID, b.SupplyHolder)
 	}
 	if _, legacy := b.Entities["town/crate"]; legacy {

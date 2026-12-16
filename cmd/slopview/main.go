@@ -21,7 +21,7 @@ const player = "town/player"
 func newVillage(scope simulation.Scope, seed int64, mods ...string) (*simulation.Coordinator, error) {
 	setup := simulation.TownSetup{
 		Town: simulation.TownVillage, Difficulty: simulation.Easy,
-		Workplace: lexicon.Workplace, Furnishings: lexicon.Furnishings, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
+		Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
 		Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
 		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
 	}

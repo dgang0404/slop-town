@@ -121,7 +121,7 @@ func TestHistoryIsValidated(t *testing.T) {
 	}
 	b = fullTownOn(t, Easy, false).town
 	p = b.Entities["town/player"]
-	p.KnownBefore = []string{"town/object-2"}
+	p.KnownBefore = []string{"town/workplace-1/tool"}
 	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal("accepted a history with a spoon")

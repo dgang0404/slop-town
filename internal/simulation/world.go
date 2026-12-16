@@ -353,21 +353,20 @@ type Town struct {
 // TownSetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
 type TownSetup struct {
-	Workplace           func(func(string) uint64) (catalog.Workplace, error)              `json:"-"`
-	Furnishings         func(func(string) uint64) (string, string, string, string, error) `json:"-"`
-	FoodCatalog         func(func(string) uint64) (string, string, string, error)         `json:"-"`
-	RoomFixtures        func(string, func(string) uint64) ([]catalog.RoomFixture, error)  `json:"-"`
-	Phrases             func(string) (string, error)                                      `json:"-"`
-	Pronouns            func(func(string) uint64) (string, string, string, error)         `json:"-"`
-	PlayerProfile       func(func(string) uint64) (catalog.PlayerProfile, error)          `json:"-"`
-	PlayerRoleAbilities func(string) ([]catalog.RoleAbilityDelta, error)                  `json:"-"`
-	CastIdentity        func(func(string) uint64) (catalog.CastIdentity, error)           `json:"-"`
-	StreetBusinesses    func() ([]catalog.StreetBusiness, error)                          `json:"-"`
-	Wares               func() ([]catalog.Ware, error)                                    `json:"-"`
-	Bugs                func() ([]catalog.Bug, []string, error)                           `json:"-"`
-	Settings            func() ([]catalog.Setting, error)                                 `json:"-"`
-	PlaceRoles          func() (map[string][]catalog.PlaceRole, error)                    `json:"-"`
-	LawOffices          func() ([]catalog.LawOffice, error)                               `json:"-"`
+	Workplace           func(func(string) uint64) (catalog.Workplace, error)             `json:"-"`
+	FoodCatalog         func(func(string) uint64) (string, string, string, error)        `json:"-"`
+	RoomFixtures        func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
+	Phrases             func(string) (string, error)                                     `json:"-"`
+	Pronouns            func(func(string) uint64) (string, string, string, error)        `json:"-"`
+	PlayerProfile       func(func(string) uint64) (catalog.PlayerProfile, error)         `json:"-"`
+	PlayerRoleAbilities func(string) ([]catalog.RoleAbilityDelta, error)                 `json:"-"`
+	CastIdentity        func(func(string) uint64) (catalog.CastIdentity, error)          `json:"-"`
+	StreetBusinesses    func() ([]catalog.StreetBusiness, error)                         `json:"-"`
+	Wares               func() ([]catalog.Ware, error)                                   `json:"-"`
+	Bugs                func() ([]catalog.Bug, []string, error)                          `json:"-"`
+	Settings            func() ([]catalog.Setting, error)                                `json:"-"`
+	PlaceRoles          func() (map[string][]catalog.PlaceRole, error)                   `json:"-"`
+	LawOffices          func() ([]catalog.LawOffice, error)                              `json:"-"`
 	// Difficulty is easy, medium, hard or super-hard. Empty means medium.
 	Difficulty string
 	// Content is the lists from content packs, made by ComposeContent. Nil
@@ -521,7 +520,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.addLaw(office)      // Its station after the shops.
 		b.addWorkplaceEntry() // Last on the list, with a plot like theirs (workplace_floor.go).
 		b.addStreet()
-		if err := b.furnishWorkplace(); err != nil {
+		if err := b.furnishWorkplace(setup, clock); err != nil {
 			return nil, err
 		}
 		b.ContentVersion = latestContentVersion
@@ -531,10 +530,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := b.addBusinessRoomFixtures(setup, clock); err != nil {
 			return nil, err
 		}
-		b.nameDoors()                                        // For their households (readable.go).
-		if err := b.addPrepBench(setup, clock); err != nil { // everyday.go
-			return nil, err
-		}
+		b.nameDoors() // For their households (readable.go).
 		if err := setup.addActionPhrases(b); err != nil {
 			return nil, err
 		}
@@ -638,29 +634,9 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 	// other practice rules stay active because each check is >= its own version.
 	b.ContentVersion = groupConversationVersion
 	prefix := url.PathEscape(worldID) + "/"
-	for localID, detail := range townCloseDetails {
-		id := prefix + localID
-		entity, ok := b.Entities[id]
-		if !ok {
-			continue
-		}
-		entity.CloseDetail = detail
-		b.Entities[id] = entity
-	}
-	if b.SupplyHolder == "" {
-		utensil := b.Entities[prefix+"spoon"]
-		utensil.DropSound = Clatter
-		b.Entities[prefix+"spoon"] = utensil
-	}
-	id := b.supplyHolderID()
-	holder := b.Entities[id]
-	holder.ProvidesCover = true
-	b.Entities[id] = holder
 	streetPhone := b.Entities[prefix+"player"].Placement
 	streetPhone.Cell.Y++
-	insidePhone := streetPhone // Moved onto the workplace's floor with it (workplace_floor.go).
 	b.Entities[prefix+"street-phone"] = SpatialEntity{Name: "street phone", Kind: Telephone, Placement: streetPhone}
-	b.Entities[prefix+"bakery-phone"] = SpatialEntity{Name: "bakery phone", Kind: Telephone, Placement: insidePhone}
 	at := b.Entities[prefix+"player"].Placement
 	at.Cell.X--
 	b.Entities[prefix+"mint"] = SpatialEntity{Name: "mint planter", Kind: Planter, Placement: at,

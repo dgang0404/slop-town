@@ -10,7 +10,7 @@ import (
 func TestCatalogPrepBenchSeed42(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	bench := c.town.Entities["town/prep-bench"]
+	bench := c.town.Entities["town/workplace-1/bench"]
 	if bench.Kind != Bench || bench.Name != "prep bench" {
 		t.Fatal("unexpected prep bench", bench)
 	}

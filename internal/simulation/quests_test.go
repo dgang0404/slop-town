@@ -216,7 +216,7 @@ func TestBrokenQuestsAreRejected(t *testing.T) {
 		"unknown want":     func(b *Town) { b.Quests[0].Want = "golden-egg" },
 		"lost reward":      func(b *Town) { moveTo(b, keepsakeID, Placement{HolderID: "town/player"}) },
 		"done untold":      func(b *Town) { b.Quests[0].DoneBy = "town/player" },
-		"giver not actor":  func(b *Town) { b.Quests[0].Giver = "town/object-1" },
+		"giver not actor":  func(b *Town) { b.Quests[0].Giver = "town/workplace-1/supplies" },
 		"told twice":       func(b *Town) { b.Quests[0].Told = []string{"town/player", "town/player"} },
 		"mirror on a door": func(b *Town) { withTraits(b, "town/door", func(e *SpatialEntity) { e.ShowsSelf = true }) },
 	} {

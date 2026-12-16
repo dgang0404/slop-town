@@ -245,7 +245,7 @@ func (b *Town) mostBusinesses() int {
 // handPost is the square where a hand works.
 func (b *Town) handPost(h *Hand) (CellPosition, bool) {
 	anchor := b.frontCell() // On the workplace's own floor (workplace_floor.go).
-	if bench, ok := b.Entities[url.PathEscape(b.WorldID)+"/prep-bench"]; ok && h.Station == "prep" {
+	if bench, ok := b.Entities[b.workplaceFixtureID(benchSlot)]; ok && h.Station == "prep" {
 		anchor = bench.Placement.Cell
 	}
 	var spots []CellPosition

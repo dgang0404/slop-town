@@ -55,12 +55,12 @@ func TestTownMovementLimits(t *testing.T) {
 	}{
 		{actor, ActionMove, ActionArgs{Direction: North}, "movement_blocked"},
 		{actor, ActionMove, ActionArgs{Direction: "southeast"}, "invalid_request"},
-		{actor, ActionMove, ActionArgs{Direction: West, Target: "town/object-2"}, "invalid_request"},
+		{actor, ActionMove, ActionArgs{Direction: West, Target: "town/workplace-1/tool"}, "invalid_request"},
 		{actor, ActionOpen, ActionArgs{Target: c.town.workplaceDoorID()}, "target_unavailable"},
 		{actor, ActionOpen, ActionArgs{Target: "town/absent"}, "target_unavailable"},
-		{actor, ActionOpen, ActionArgs{Target: "town/object-2"}, "target_unavailable"},
+		{actor, ActionOpen, ActionArgs{Target: "town/workplace-1/tool"}, "target_unavailable"},
 		{actor, ActionClose, ActionArgs{Target: c.town.workplaceDoorID(), Direction: West}, "invalid_request"},
-		{"town/object-1", ActionMove, ActionArgs{Direction: South}, "invalid_request"},
+		{"town/workplace-1/supplies", ActionMove, ActionArgs{Direction: South}, "invalid_request"},
 	} {
 		r := submitUnchanged(t, c, tc.actor, spatialProposal(c, "rejected", tc.action, tc.args))
 		if r.Status != "rejected" || r.Code != tc.code {

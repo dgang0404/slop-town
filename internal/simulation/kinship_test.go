@@ -82,7 +82,7 @@ func TestClashesAndKinship(t *testing.T) {
 func TestBrokenHalfStepsAreRejected(t *testing.T) {
 	t.Parallel()
 	for name, half := range map[string]func(string) map[string]bool{
-		"a spoon":  func(string) map[string]bool { return map[string]bool{"town/object-2": true} },
+		"a spoon":  func(string) map[string]bool { return map[string]bool{"town/workplace-1/tool": true} },
 		"oneself":  func(id string) map[string]bool { return map[string]bool{id: true} },
 		"not held": func(string) map[string]bool { return map[string]bool{"town/player": false} },
 	} {

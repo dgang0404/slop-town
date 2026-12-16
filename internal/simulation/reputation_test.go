@@ -22,7 +22,7 @@ func TestGoodTurnsAreSeenAndRetold(t *testing.T) {
 	baker, porter, guest := prefix+b.staffPosts()[0].LocalID(), prefix+b.staffPosts()[1].LocalID(), prefix+"guest"
 	withTraits(b, baker, func(e *SpatialEntity) { e.Warm = traitMiddle })
 	withTraits(b, player, func(e *SpatialEntity) { e.Strength, e.Coordination = handNeed, handNeed })
-	bench := b.Entities[prefix+"prep-bench"].Placement.Cell
+	bench := b.Entities[prefix+"workplace-1/bench"].Placement.Cell
 	var beside []CellPosition // The floor's squares around the bench (workplace_floor.go).
 	for _, dir := range []Direction{West, East, North, South} {
 		if at, ok := bench.neighbor(dir); ok && b.isFloorCell(at) {
