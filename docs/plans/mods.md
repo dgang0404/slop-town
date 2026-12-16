@@ -270,7 +270,7 @@ Procedural towns and their residents come first, before every mod (owner decisio
 3. The grown-up mod: sex and drugs. Its sub-packs (kink, burlesque and cabaret, clubs and inns) come after it, since each needs it.
 4. Hedge magic, the second example, and a check that mods stack (owner request, 2 December 2026: “top priority”). *Built (see “Stacking” below).*
 
-**The order from here** (owner, 15 December 2026). Each pack comes once the base-game work it waits for is done:
+**The order from here** (owner, 15 December 2026). Each pack comes once the base-game work it waits for is done: (16 December 2026: each pack now has its place in the [roadmap's numbered order](roadmap.md#the-order-from-here-owner-16-december-2026), right after what it waits for.)
 1. **Foodie**, with its vegan side and the non-vegan slaughter chain: after growing and recipes as data ([growing](growing.md)).
 2. **Harsh weather, house fire and building,** together, since each gives the others work: after materials, and the fire station and builder's yard.
 3. **Arts** (on by default).

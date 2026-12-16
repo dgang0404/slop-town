@@ -20,7 +20,7 @@ Written 14 December 2026, from every plan and the owner's decisions to date. It 
 
 The owner settled every open priority on 16 December 2026. This is the order for the main line of work. The streams below keep their items, and this list says when each comes.
 
-**The printouts and the full check (owner, 16 December 2026, later in the day):** the printouts are recorded once, at the very end of this list, after hobbies and play, with their marked copies, for the owner's one big read. Until then their replays are expected to differ, and nobody records them on the way. While working, only the short tests for the packages touched run; the full check (every test, the replays and the smoke run) runs overnight or when the owner asks for it. This replaces the two recordings below (after the clean-up and after the words push) and the full check after every batch.
+**The printouts and the full check (owner, 16 December 2026, later in the day):** the printouts are recorded once, at the end of this list (step 23, just before the store release), with their marked copies, for the owner's one big read. Until then their replays are expected to differ, and nobody records them on the way. While working, only the short tests for the packages touched run; the full check (every test, the replays and the smoke run) runs overnight or when the owner asks for it. This replaces the two recordings below (after the clean-up and after the words push) and the full check after every batch.
 
 **Alongside everything, from now on (stream B, words):** moods worded by where they come from (built 15 and 16 December), conversation worded several ways in every voice, then the `{}` word slots (B2, with E2's word lists), and as many new fragments as the game can take. The owner reads them in the marked printouts and comments then.
 
@@ -33,10 +33,24 @@ The owner settled every open priority on 16 December 2026. This is the order for
 6. **Food and sleep** (A13), from its step 8.
 7. **The terminal** (stream C): the free action a turn on hard and up (C3, the owner's rule of 14 December), the map and "look closer" in the menu (C1), `examine 2` (C2), then the drawn map, the mouse and the game window. **The new-game menu** (G1) comes here too.
 8. **Story pulls** ([narration engine](narration-engine.md)), with **the plays** (B1).
-9. **Hobbies and play** (stream D), with new places as each needs them (A6).
-10. **The printouts**, recorded again once, with their marked copies (marked printouts part 2 finished first), for the owner's one big read.
+9. **Hobbies and play** (stream D), with new places as each needs them. The **bug collector's pack** comes here, with bug collecting's step 2 (D2) and its species data (E1).
+10. **New places** (A6), a few at a time: florist and apothecary first, then the fire station, the builder's yard, the hospital, the council, and so on; a restaurant wherever the town's buildings allow, seeded.
+11. **The calendar** (A7): season length (real-length unless chosen), weekdays, market days, festivals, birthdays.
+12. **Shared systems for mods** (A8): damage and condition, crafting recipes as data, chains with several inputs, skills as data. Most packs build on these.
+13. **Growing and money's later steps** (A15, A16), then the **foodie pack**, with its vegan side and the slaughter chain (pack 1 in the owner's order).
+14. **The harsh weather, house fire and building packs**, together (pack 2), now that materials (12), the fire station and the builder's yard (10) exist. Harsh weather brings lasting changes to the town, such as a flood or a hard winter.
+15. **The newspaper** (A10).
+16. **Lives that move on** (A11): growing up, newcomers, moving house; then **towns that last for years** (A12).
+17. **Fighting as a choice** (A14), then the **brawler's pack** (18+) when it's ready.
+18. **Chains beyond goods** (A17) and **the big town's later steps** (A18): level of detail, districts, transport, town shapes, the city.
+19. **Sound**: generated ambience and MIDI ([sound](sound.md)).
+20. **The rest of the packs, in the owner's order:** the **arts** pack (on by default), **health**, **schooling**, **birdwatching**, **political** (needs the council, money and the newspaper), **hunting and fishing**, **the Card Room** (after the casino, D4), **the first-person fight maze** (after the arcade's maze), and **faith and spirit** last.
+21. **The adults-only packs**, a separate download behind the age warning, each once what it changes exists: the **grown-up** pack (fade to black or the full setting), then its sub-packs **kink**, **burlesque and cabaret**, and **clubs and inns**; the **expletives** pack. Also the **hard life** pack. (The brawler's pack is at 17.) Any of these can come earlier, alongside the line, once ready.
+22. **Getting ready for release** (G3 to G12): the modder's guide, licence checks, builds for every system, error reports, the **AI adapters**, the 100-playthrough campaign, mod safety, developer tools and technical documentation, the in-depth game guide. **Bundles** of packs that stack well are named and checked here.
+23. **The printouts**, recorded again once, with their marked copies (marked printouts part 2 finished first), for the owner's one big read.
+24. **The store release.** Then servers with their own mods, and **multiplayer** (after single player).
 
-**After those, in the stream order below:** new places (A6, a restaurant wherever the town's buildings allow, seeded), the calendar (A7, real-length seasons unless chosen), shared systems for mods (A8), the newspaper (A10), lives that move on and long-lived towns (A11, A12), fighting as a choice (A14), growing (A15), money's later steps (A16), chains beyond goods (A17) and the big town's later steps (A18). Then the packs in the owner's order ([mods](mods.md)), sound, the release gaps (G3 to G12, the AI adapters among them) and multiplayer.
+**Already built:** the murder mystery pack and the hedge magic pack (the check that packs stack). **Dropped:** careers, skills and adventures (the base game covers it).
 
 ## Streams
 
@@ -150,9 +164,7 @@ From the master design, not to be built: the Storyteller, a director that steers
 
 ## Later
 
-- Sound: generated ambience and MIDI.
-- The packs, in the owner's order (15 December 2026, [mods](mods.md), "The order from here"): foodie; harsh weather (with lasting changes to the town, such as a flood or a hard winter, master design 8), house fire and building together; arts; health; schooling; birdwatching; political; hunting and fishing; the Card Room ([card room](card-room.md)); the fight maze; faith and spirit last. Alongside when ready: the adults-only packs (grown-up, brawler's, expletives; a separate download) and hard life.
-- Bundles, servers with their own mods, multiplayer (after single player), the store release.
+Everything that was here is now in the numbered order above (owner, 16 December 2026).
 
 ## Prompts
 
