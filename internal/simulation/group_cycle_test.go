@@ -162,7 +162,7 @@ func TestDrawnAttentionCycle(t *testing.T) {
 	// The baker's attention, drawn by that answer, is let go by a routine one.
 	s.place(s.baker, s.spot, false)
 	s.place(s.player, s.spot, false)
-	if r := s.say(s.player, s.baker, checkInQuestion); !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[s.baker].Attention != "" || c.town.Entities[s.baker].Occupied {
+	if r := s.say(s.player, s.baker, checkInQuestion); !saysAny(c.town, r.Message, "check-in-fine") || c.town.Entities[s.baker].Attention != "" || c.town.Entities[s.baker].Occupied {
 		t.Fatal(r)
 	}
 	const missed, following, again = "I missed what they said.", "I was following another conversation.", "Could you say that again? I missed what you said."

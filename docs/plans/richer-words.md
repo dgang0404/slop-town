@@ -110,6 +110,12 @@ The owner, after asking for feelings to be worded by where they come from ([narr
   - **Never incoherent.** Slots in one sentence agree with each other and with the facts: one season, one mood, one time of day; a word's tags must suit the moment; and a pick never changes what happened, only how it's said. A sampled read of filled sentences, like the printout reading, catches anything that jars before it's kept.
 - **Feelings first, then conversation.** The mood buckets are the first templates built this way. Conversation comes next (owner, 15 December 2026: "richer-words should also extend into conversation so it's not always the same; we can add {} templating to all the conversational text as well"): greetings, questions, replies, rumours, check-ins, complaints and table talk, so the same exchange reads differently by speaker, mood and moment while saying the same thing. Then the rest, a piece at a time.
 
+### Conversation, first piece: everyday replies in every voice (16 December 2026)
+
+- **The four replies that already came in voices** (knowing someone's greeting, having no news, turning down help, doing fine) now have three wordings in each voice, plain, curt, warm, chatty and brief, where each had one. That's 40 new lines (`reply_variants.go`, and the catalog).
+- **How it's picked:** the voice is drawn as before, from the speaker's mood, nature and liking for the asker. Then which wording within it is seeded for the speaker, the voice and the moment (`variant.go`). Variants number the phrase, not the voice (`reply-no-news-2~warm`), so packs can add or replace them the way they do voices. A pack that leaves a voice out leaves out its variants too.
+- **Next:** more of the conversation in the same way: replies to being told something, check-ins that aren't fine, questions, greetings to strangers, rumours and table talk. Then word slots inside the lines.
+
 ## The words follow the mods (owner, 14 December 2026)
 
 "The richer words plan needs to correlate with the mods. This will make everything feel more coherent, like one piece."

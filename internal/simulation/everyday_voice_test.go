@@ -33,16 +33,23 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 		}
 		return seen
 	}
-	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !slices.Equal(got, []string{"Nothing. I've been working."}) {
+	// Each voice is worded several ways (reply_variants.go), all of them said in time.
+	wordings := func(voice string) []string {
+		if voice == "" {
+			return []string{plain, b.Phrases["reply-no-news-2"], b.Phrases["reply-no-news-3"]}
+		}
+		return []string{b.Phrases["reply-no-news~"+voice], b.Phrases["reply-no-news-2~"+voice], b.Phrases["reply-no-news-3~"+voice]}
+	}
+	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !slices.Equal(sorted(got), sorted(wordings("curt"))) || !slices.Contains(got, "Nothing. I've been working.") {
 		t.Fatal("irritated", got)
 	}
-	if got := voices(func(e *SpatialEntity) { e.Irritated, e.Outgoing = 0, 9 }); !slices.Equal(sorted(got), sorted([]string{plain, "Not much to tell, honestly."})) {
+	if got := voices(func(e *SpatialEntity) { e.Irritated, e.Outgoing = 0, 9 }); !slices.Equal(sorted(got), sorted(append(wordings(""), wordings("chatty")...))) {
 		t.Fatal("outgoing", got)
 	}
-	if got := voices(func(e *SpatialEntity) { e.Outgoing = 2 }); !slices.Equal(sorted(got), sorted([]string{plain, "Not much."})) {
+	if got := voices(func(e *SpatialEntity) { e.Outgoing = 2 }); !slices.Equal(sorted(got), sorted(append(wordings(""), wordings("brief")...))) {
 		t.Fatal("introverted", got)
 	}
-	if got := voices(func(e *SpatialEntity) { e.Outgoing = traitMiddle }); !slices.Equal(got, []string{plain}) {
+	if got := voices(func(e *SpatialEntity) { e.Outgoing = traitMiddle }); !slices.Equal(sorted(got), sorted(wordings(""))) {
 		t.Fatal("in the middle", got)
 	}
 	for range 10 {
@@ -55,7 +62,7 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 	}
 	// A pack that leaves a voice out keeps the plain words.
 	delete(b.Phrases, "reply-no-news~curt")
-	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !slices.Equal(got, []string{plain}) {
+	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !slices.Equal(sorted(got), sorted(wordings(""))) {
 		t.Fatal("no curt row", got)
 	}
 	// Own words are allowed only on a greeting or a news question, and only in a newer town.

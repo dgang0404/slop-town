@@ -38,3 +38,18 @@ func TestVariantsAreSeededPicks(t *testing.T) {
 		t.Fatal("a pack's variant was never said")
 	}
 }
+
+// saysAny reports whether a message says one of a reply's wordings, in any
+// voice (everyday_voice.go, reply_variants.go).
+func saysAny(b *Town, message, id string) bool {
+	for key, words := range b.Phrases {
+		base, _, _ := strings.Cut(key, "~")
+		if base != id && !(strings.HasPrefix(base, id+"-") && strings.Trim(base[len(id)+1:], "0123456789") == "") {
+			continue
+		}
+		if words != "" && strings.Contains(message, words) {
+			return true
+		}
+	}
+	return false
+}

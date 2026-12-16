@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "strconv"
+import (
+	"strconv"
+	"strings"
+)
 
 // Variants (docs/plans/richer-words.md): a phrase can have others that say
 // the same thing another way, under its id with -2, -3 and so on. A pack can
@@ -12,16 +15,26 @@ import "strconv"
 const mostVariants = 32
 
 // variant is one of id's variants, by pick: id itself, then id-2, id-3 and
-// on, for as long as the catalog or the fallbacks have them.
+// on, for as long as the catalog or the fallbacks have them. A voice's
+// variants number the phrase, not the voice: reply-no-news-2~warm.
 func (b *Town) variant(id string, pick uint64, fallback func(string) string) string {
+	which := b.variantID(id, pick, fallback)
+	return b.phrase(which, fallback(which))
+}
+
+// variantID is which of id's variants the pick lands on.
+func (b *Town) variantID(id string, pick uint64, fallback func(string) string) string {
 	ids := []string{id}
+	base, voice, voiced := strings.Cut(id, "~")
 	for n := 2; n <= mostVariants; n++ {
-		next := id + "-" + strconv.Itoa(n)
+		next := base + "-" + strconv.Itoa(n)
+		if voiced {
+			next += "~" + voice
+		}
 		if b.Phrases[next] == "" && fallback(next) == "" {
 			break
 		}
 		ids = append(ids, next)
 	}
-	which := ids[pick%uint64(len(ids))]
-	return b.phrase(which, fallback(which))
+	return ids[pick%uint64(len(ids))]
 }

@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -25,6 +26,10 @@ var (
 
 var everydayVoicePhraseIDs = func() []string {
 	ids := []string{"dialogue-ask-reply", "dialogue-ask"}
+	for id := range replyVariants {
+		ids = append(ids, id)
+	}
+	slices.Sort(ids[2:])
 	for _, id := range voicedReplies {
 		for _, v := range append([]string{"curt"}, replyVoices...) {
 			ids = append(ids, id+"~"+v)
@@ -129,11 +134,23 @@ func (b *Town) voiced(id, plain, speaker, asker string, tick int64) string {
 // voicedAs is the reply and the voice it came in ("plain" for the plain words).
 func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, string) {
 	e := b.Entities[speaker]
+	// Each voice has several wordings (variant.go), drawn for this turn.
+	reworded := func(words, voice string) string {
+		vid := id
+		if voice != "plain" {
+			vid += "~" + voice
+		}
+		which := b.variantID(vid, seededSample(b.Seed, "words/"+speaker+"/"+vid, uint64(tick)), func(v string) string { return replyVariants[v] })
+		if which == vid {
+			return words // As given: the plain words may be the topic's own.
+		}
+		return b.phrase(which, replyVariants[which])
+	}
 	if e.Irritated > 0 {
 		if words := b.phrase(id+"~curt", ""); words != "" {
-			return words, "curt"
+			return reworded(words, "curt"), "curt"
 		}
-		return plain, "plain"
+		return reworded(plain, "plain"), "plain"
 	}
 	type said struct{ words, voice string }
 	choices := []said{{plain, "plain"}}
@@ -147,7 +164,7 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 	}
 	// One voice the speaker leans to, or the plain words, drawn for this turn.
 	c := choices[seededSample(b.Seed, "voice/"+speaker+"/"+id, uint64(tick))%uint64(len(choices))]
-	return c.words, c.voice
+	return reworded(c.words, c.voice), c.voice
 }
 
 // voiceReply puts a one-on-one small-talk reply in the listener's voice.

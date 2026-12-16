@@ -379,7 +379,7 @@ func TestRoutineAnswerLetsTheAttentionGo(t *testing.T) {
 		}
 		c.town.Entities[id] = who
 	}
-	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !saysAny(c.town, r.Message, "check-in-fine") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
@@ -634,7 +634,7 @@ func TestRoutineAnswerReleasesDrawnAttention(t *testing.T) {
 		}
 		c.town.Entities[id] = who
 	}
-	if r := sceneSubmit(t, c, player, spatialProposal(c, "release", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "release", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !saysAny(c.town, r.Message, "check-in-fine") || c.town.Entities[baker].Attention != "" || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Attention, c.town.Entities[baker].Occupied)
 	}
 	finishDrawnAside(t, c, heard, station)
@@ -806,7 +806,7 @@ func fadedFreshAnswerHearsTheCircle(t *testing.T) *Coordinator {
 			}
 			c.town.Entities[id] = who
 		}
-		if r := sceneSubmit(t, c, player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") {
+		if r := sceneSubmit(t, c, player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || saysAny(c.town, r.Message, "check-in-fine") {
 			t.Fatal(r)
 		}
 	}
@@ -990,7 +990,7 @@ func releasedBringerHearsTheCircle(t *testing.T) *Coordinator {
 		}
 		c.town.Entities[id] = who
 	}
-	if r := sceneSubmit(t, c, player, spatialProposal(c, "guest-routine", ActionSpeak, ActionArgs{Target: guest, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[guest].Attention != "" || c.town.Entities[guest].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "guest-routine", ActionSpeak, ActionArgs{Target: guest, Speech: checkInQuestion})); r.Status != "accepted" || !saysAny(c.town, r.Message, "check-in-fine") || c.town.Entities[guest].Attention != "" || c.town.Entities[guest].Occupied {
 		t.Fatal(r, c.town.Entities[guest].Attention, c.town.Entities[guest].Occupied)
 	}
 	putAt(c, clerk, station, false)
@@ -1362,7 +1362,7 @@ func weightLiftedAfterTheMiss(t *testing.T) *Coordinator {
 		}
 		c.town.Entities[id] = who
 	}
-	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !saysAny(c.town, r.Message, "check-in-fine") || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	who := c.town.Entities[baker]
@@ -1395,7 +1395,7 @@ func TestRoutineAnswerLiftsTheDeliveryWeight(t *testing.T) {
 		}
 		c.town.Entities[id] = who
 	}
-	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !saysAny(c.town, r.Message, "check-in-fine") || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
@@ -1789,7 +1789,7 @@ func TestRoutineAnswerLeavesTheCircleOpen(t *testing.T) {
 		}
 		c.town.Entities[id] = who
 	}
-	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !strings.Contains(r.Message, "Doing all right, thank you.") || c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "routine", ActionSpeak, ActionArgs{Target: baker, Speech: checkInQuestion})); r.Status != "accepted" || !saysAny(c.town, r.Message, "check-in-fine") || c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
@@ -1876,7 +1876,7 @@ func TestHeavyFeelingOutlastsTheSubject(t *testing.T) {
 		}
 		c.town.Entities[id] = who
 	}
-	if r := sceneSubmit(t, c, player, spatialProposal(c, "other-subject", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") || !c.town.Entities[baker].Occupied {
+	if r := sceneSubmit(t, c, player, spatialProposal(c, "other-subject", ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || saysAny(c.town, r.Message, "check-in-fine") || !c.town.Entities[baker].Occupied {
 		t.Fatal(r, c.town.Entities[baker].Occupied)
 	}
 	for _, id := range []string{player, guest, spare} {
@@ -2071,7 +2071,7 @@ func TestHeavyAnswerReinforcesTheFeeling(t *testing.T) {
 			}
 			c.town.Entities[id] = who
 		}
-		if r := sceneSubmit(t, c, player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || strings.Contains(r.Message, "Doing all right") {
+		if r := sceneSubmit(t, c, player, spatialProposal(c, name, ActionSpeak, ActionArgs{Target: baker, Speech: SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}})); r.Status != "accepted" || saysAny(c.town, r.Message, "check-in-fine") {
 			t.Fatal(r)
 		}
 	}

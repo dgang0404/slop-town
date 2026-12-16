@@ -100,7 +100,7 @@ func TestTheMirrorQuest(t *testing.T) {
 		c, item := questTown(t, want)
 		thing, _ := c.town.wantFor(want)
 		// Giving it before being asked is just a gift.
-		if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: "town/clerk", Speech: HelpLine})); r.Status != "accepted" || !strings.Contains(r.Message, "Not right now, thanks.") {
+		if r := c.Submit(player, spatialProposal(c, "ask-clerk", ActionSpeak, ActionArgs{Target: "town/clerk", Speech: HelpLine})); r.Status != "accepted" || !saysAny(c.town, r.Message, "help-no") {
 			t.Fatal(r)
 		}
 		if tasks := c.town.OpenTasks(player); len(tasks) != 0 {
