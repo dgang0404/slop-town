@@ -36,7 +36,7 @@ func (b *Town) outingStart(id string, day int64) int64 {
 	if b.keepsTable(id) {
 		return b.tableLeaves(id, day) // From the table, when they get up (cast_homes.go).
 	}
-	if _, end, _, ok := b.workShift(id); ok {
+	if _, end, _, ok := b.workShift(id); ok && !b.offWork(id, day) {
 		return end // From work, when the shift ends (cast_homes.go).
 	}
 	if b.Entities[id].SecondOutDay == day {

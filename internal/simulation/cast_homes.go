@@ -171,10 +171,11 @@ func (b *Town) tableDayOver(id string, tick int64) bool {
 }
 
 // shiftOver reports whether a member of the workplace's staff has finished
-// today's shift (docs/plans/full-town-cleanup.md, step 3, part 3).
+// today's shift, or has the day off (docs/plans/full-town-cleanup.md, step
+// 3, part 3).
 func (b *Town) shiftOver(id string, tick int64) bool {
 	_, end, _, ok := b.workShift(id)
-	return ok && b.ClockMinute(tick) >= end
+	return ok && (b.ClockMinute(tick) >= end || b.offWork(id, townDay(tick)))
 }
 
 // goesOutAfter reports whether someone of the street cast goes out after
@@ -229,6 +230,17 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // Home to bed, at their own time (night.go).
 	}
 	at := e.Placement.Cell
+	if day := townDay(tick); b.isStaffMember(id) && b.offWork(id, day) {
+		if b.homeAt(at) == home {
+			return b.neededOuting(scope, id, e, tick, act) // A day off: out by need, like anyone (days_off.go).
+		}
+		if e.OutingDay != day { // At work when the day began (the town's first morning): home first.
+			if b.homeAt(at) != nil || b.businessAt(at) != nil || b.atWork(at) && at.FloorID != b.FloorID {
+				return act(Proposal{Action: ActionGoOut})
+			}
+			return act(Proposal{Action: ActionGoHome})
+		}
+	}
 	if b.dayDone(id, tick) && b.homeAt(at) != home {
 		return b.afterTable(scope, id, e, tick, act) // Out somewhere, then home.
 	}

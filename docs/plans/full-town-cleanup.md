@@ -569,6 +569,23 @@ Part 3 in four pieces, each its own commit:
 - **Still fixed:** every staff role works 7:00 to 18:00, from the job table. Seeded shifts belong to the third piece, when one-role rules become data on the role.
 - **Next:** days off for the staff, as townsfolk with jobs have, when someone else at the workplace is working.
 
+### Step 3, part 3, second piece, continued: the staff have days off (16 December 2026)
+
+- **The workplace's staff have one or two free days a week,** seeded by the same rule as everyone's (`dayOff`, `days_off.go`). A day off happens only while someone else on the staff is working that day (`offWork`), so the workplace is never left with nobody.
+- **On a free day they stay home and go out by need,** at a seeded time, like a townsperson on theirs, with the long visits a free day gives (`castTurn`, `outingStart`). The pay at closing, the post round and the supply chains already skipped anyone off work.
+- **In seed 42's village,** the porter Oskar Nakamura is off on day 5 and goes to one of the shops at 15:54. The baker Daniel Lindqvist is off on day 6.
+- **Checked:** `TestTheStaffHaveDaysOff` checks a week of days off, that someone is always at work, and follows the first day off. `TestTheStaffHaveAnEvening` allows for a day off on the second morning: in seed 11, Luis Blackwood's is day 2.
+- **On a first morning, someone off goes home first.** The town starts with the staff at work. Someone off that day used to choose an outing on the spot at 7:00. In seed 76 the steward sat down at the street's table from 7:01, and the table's talk never began. Now they go home, then set out at their own time.
+- **Found: the tables only talked when the workers did.** Each turn, the town's tables "carried on" only if the two workers had just chatted at a station (`resident.go`). With a worker off, no table in town said a word all day, and since the first piece, none did after six in the evening either. Now:
+  - while both workers are working (in their hours, and not off), the tables keep the workers' rhythm, so a day with both of them in plays as before;
+  - otherwise each table keeps its own round: its two talk once their last talk is a round old, the same gap the workers keep (`workersWorking`, `resident.go`).
+- **Eight scene tests moved to towns where both staff work day 1.** About one town in three now has a worker off on its first day, and these tests pin one scene to the minute:
+  - the clerk naming the player to the guest: seed 76 at 9:04 becomes seed 49 at 11:04, for the two witness tests, the three correction tests and the cooling witness;
+  - a lie passed on at the table: seed 24 at noon becomes seed 41 at 11:04;
+  - a table settling after talking over: seeds 11 and 23 become 26 and 28.
+
+  Each was found by trying seeds 1 to 260 for the same scene with both staff working.
+
 ### The full check after staff names and the first mood words (16 December 2026)
 
 - **On b708056** (staff names, and three pieces of feelings worded by where they come from), the full check ran 908 tests in 9,129 seconds. Every package passed but one test in `cmd/sloptown`.

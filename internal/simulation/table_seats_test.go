@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"net/url"
 	"slices"
 	"testing"
@@ -294,7 +295,7 @@ func TestTheStaffHaveAnEvening(t *testing.T) {
 			}
 		}
 		for id := range away {
-			if !back[id] {
+			if !back[id] && !c.town.offWork(id, 2) { // Unless it's their day off.
 				t.Error(seed, id, "never came back to work")
 			}
 		}
@@ -304,5 +305,64 @@ func TestTheStaffHaveAnEvening(t *testing.T) {
 	}
 	if left == 0 {
 		t.Fatal("nobody left work after their shift")
+	}
+}
+
+// The workplace's staff have days off like anyone, while someone else there
+// is working, and spend them out by need (step 3, part 3).
+func TestTheStaffHaveDaysOff(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	prefix := url.PathEscape(b.WorldID) + "/"
+	var off []string
+	for day := int64(1); day <= 7; day++ {
+		working := 0
+		for _, post := range b.staffPosts() {
+			id := prefix + post.LocalID()
+			if b.offWork(id, day) {
+				off = append(off, fmt.Sprint(day, " ", b.Entities[id].Name))
+			} else {
+				working++
+			}
+		}
+		if working == 0 {
+			t.Fatal("nobody at work on day", day)
+		}
+	}
+	t.Log("days off:", off)
+	if len(off) == 0 {
+		t.Fatal("the staff never have a day off")
+	}
+	// Follow the first day off: never at work, and out of the house.
+	var who string
+	var day int64
+	fmt.Sscan(off[0], &day)
+	for _, post := range b.staffPosts() {
+		if id := prefix + post.LocalID(); b.offWork(id, day) {
+			who = id
+		}
+	}
+	out := false
+	for c.clock.Tick() < (day-1)*minutesPerDay+14*60 { // Until nine that evening.
+		waitUntilTick(t, c, c.clock.Tick()+1)
+		tick := c.clock.Tick()
+		if townDay(tick) != day {
+			continue
+		}
+		e := c.town.Entities[who]
+		if b.ClockMinute(tick) < 18*60 && b.atWork(e.Placement.Cell) && b.workplaceOf(who) == nil && e.Outing != c.town.InteriorID {
+			t.Fatal(e.Name, "went to work on a day off at", b.ClockMinute(tick))
+		}
+		if b.homeAt(e.Placement.Cell) != b.homeOf(who) && !out {
+			out = true
+			t.Log(e.Name, "out at", b.ClockMinute(tick), "for", e.Outing)
+		}
+	}
+	if !out {
+		t.Error("stayed in all day off")
+	}
+	if err := c.town.Validate(); err != nil {
+		t.Fatal(err)
 	}
 }

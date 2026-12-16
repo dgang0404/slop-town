@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "fmt"
+import (
+	"fmt"
+	"net/url"
+)
 
 // Days off (the owner's request, 12 December 2026). Everyone in a sized
 // town has one or two free days in each seven, picked for them by the seed,
@@ -25,8 +28,8 @@ const (
 
 // dayOff reports whether this is one of this person's free days.
 func (b *Town) dayOff(id string, day int64) bool {
-	if !b.isTownsfolk(id) || day < 1 {
-		return false
+	if !b.isTownsfolk(id) && !b.isStaffMember(id) || day < 1 {
+		return false // Townsfolk, and the workplace's staff (step 3, part 3).
 	}
 	slot := (day - 1) % weekLength
 	first := int64(seededSample(b.Seed, "dayoff/"+id, 0) % weekLength)
@@ -52,6 +55,10 @@ func (b *Town) offWork(id string, day int64) bool {
 	} else if b.handOf(id) != nil {
 		for _, h := range b.Hands {
 			staff = append(staff, h.ID)
+		}
+	} else if b.isStaffMember(id) {
+		for _, post := range b.staffPosts() { // The workplace's staff.
+			staff = append(staff, url.PathEscape(b.WorldID)+"/"+post.LocalID())
 		}
 	}
 	for _, other := range staff {
@@ -86,7 +93,7 @@ func (b *Town) validDaysOff(id string, e SpatialEntity) error {
 	if e.SecondOutDay == 0 {
 		return nil
 	}
-	if !b.isTownsfolk(id) || e.SecondOutDay < 0 {
+	if !b.isTownsfolk(id) && !b.isStaffMember(id) || e.SecondOutDay < 0 {
 		return fmt.Errorf("invalid day out for %q", id)
 	}
 	return nil

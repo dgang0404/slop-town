@@ -29,14 +29,14 @@ func lieToTheGuest(t *testing.T, seed int64, witness string) *Coordinator {
 }
 
 // The guest can't check a rumor that names the porter, so they pass it on to
-// the clerk at the table's talk at noon. On seed 24 the second worker, who is
+// the clerk at the table's talk at 11:04. On seed 41 the second worker, who is
 // named, is not in earshot, so repeating it does not yet cost the guest
 // their trust.
 func TestRumorsArePassedOn(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	porter := workerID(t, fullFeelingsTown(t, 24).town, 1) // lieToTheGuest names them before the town is made.
-	c := lieToTheGuest(t, 24, porter)
+	porter := workerID(t, fullFeelingsTown(t, 41).town, 1) // lieToTheGuest names them before the town is made.
+	c := lieToTheGuest(t, 41, porter)
 	var passed []Event
 	for len(passed) == 0 && c.clock.Tick() < 660 {
 		waitUntilTick(t, c, c.clock.Tick()+1)
@@ -47,7 +47,7 @@ func TestRumorsArePassedOn(t *testing.T) {
 		}
 	}
 	b := c.town
-	if len(passed) != 1 || passed[0].Tick != 364 || passed[0].ActorID != guest || passed[0].Payload.Target != clerk ||
+	if len(passed) != 1 || passed[0].Tick != 244 || passed[0].ActorID != guest || passed[0].Payload.Target != clerk ||
 		passed[0].Payload.Dialogue.Words != "The player told me "+b.Entities[porter].Name+" saw me sit down." {
 		t.Fatal(passed)
 	}
@@ -59,7 +59,7 @@ func TestRumorsArePassedOn(t *testing.T) {
 		t.Fatal(w)
 	}
 	// The player knows it's their own story, so it isn't a lead for them.
-	// (The clerk's own rumor at 13:04 is.)
+	// (The clerk's own rumor, later, is.)
 	for _, e := range b.openRumors(player) {
 		if e.Witness == porter {
 			t.Fatal(e)

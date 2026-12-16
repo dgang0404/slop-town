@@ -79,14 +79,23 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string)
 	// A free spell belongs to the workers only when both finished their other
 	// business. Neither gives up movement, an introduction or a needed rest.
 	if len(events) == 0 {
-		if effect := b.residentConversation(primary); effect.kind != "" {
+		effect := b.residentConversation(primary)
+		if effect.kind != "" {
 			action := primary.child(primary.Sequence+1, effect.entityID, "spatial", effect.kind, effect.payload)
 			if err := b.applySpatial(&action, effect, clock); err != nil {
 				return nil, nil, err
 			}
 			events = append(events, action)
-			// The town's tables carry on during the same turn (table_seats.go).
+		}
+		// The town's tables carry on during the same turn (table_seats.go).
+		// While both workers are on, they keep the workers' rhythm; when one
+		// is off, or the shift is over, each keeps its own round (step 3,
+		// part 3).
+		if together := b.workersWorking(primary.Tick) >= 2; effect.kind != "" || !together {
 			for _, t := range b.tables() {
+				if first, second, ok := b.tablePair(primary, t); !together && (!ok || b.recentConversation(first, second, primary.Tick) || b.recentConversation(second, first, primary.Tick)) {
+					continue
+				}
 				talk := b.tableTalk(primary, t)
 				if talk.kind == "" {
 					continue
@@ -453,4 +462,21 @@ func (b *Town) recentConversation(actor, other string, tick int64) bool {
 		}
 	}
 	return false
+}
+
+// workersWorking is how many of the workplace's staff are working now: in
+// their shift's hours, and not on a day off.
+func (b *Town) workersWorking(tick int64) int {
+	n := 0
+	for _, post := range b.staffPosts() {
+		id := url.PathEscape(b.WorldID) + "/" + post.LocalID()
+		start, end := int64(openingMinute), int64(closingMinute)
+		if job, ok := b.WorkJobs[post.Role]; ok {
+			start, end = job.Start, job.End
+		}
+		if minute := b.ClockMinute(tick); minute >= start && minute < end && !b.offWork(id, townDay(tick)) {
+			n++
+		}
+	}
+	return n
 }

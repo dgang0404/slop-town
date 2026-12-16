@@ -57,12 +57,12 @@ func TestTheWitnessFindsOutWhenAsked(t *testing.T) {
 }
 
 // A witness who overhears a rumor using their name likes the teller a step
-// less, as well as trusting them less. On seed 76 the clerk names the player,
+// less, as well as trusting them less. On seed 49 the clerk names the player,
 // and the player cools toward the clerk but not the guest.
 func TestTheWitnessWhoOverhearsCools(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := fullFeelingsTown(t, 76)
+	c := fullFeelingsTown(t, 49)
 	b := c.town
 	me := b.Entities[player]
 	me.Affection = map[string]int{clerk: 2, guest: 2}

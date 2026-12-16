@@ -21,11 +21,11 @@ func correctionLine(t *testing.T, c *Coordinator, listener string) (DialogueChoi
 	return DialogueChoice{}, false
 }
 
-// namedToTheGuest plays seed 76 with the player by the table until the clerk
+// namedToTheGuest plays seed 49 with the player by the table until the clerk
 // has told the guest that the player saw them sit down.
 func namedToTheGuest(t *testing.T) *Coordinator {
 	t.Helper()
-	c := fullFeelingsTown(t, 76)
+	c := fullFeelingsTown(t, 49)
 	moveTo(c.town, "town/player", c.town.Entities["town/guest"].Placement) // At the table, as in rumorDay.
 	for c.clock.Tick() < 660 {
 		for _, e := range c.town.openRumors("town/guest") {
@@ -40,7 +40,7 @@ func namedToTheGuest(t *testing.T) *Coordinator {
 	return nil
 }
 
-// On seed 76 the player, by the table, overhears the clerk tell the guest
+// On seed 49 the player, by the table, overhears the clerk tell the guest
 // that the player saw them sit down. Nobody can ask the player, so the
 // player tells the guest it isn't true. The guest takes it as the witness's
 // answer: the rumor is settled, and they trust the clerk two steps less.

@@ -19,13 +19,13 @@ func namingThePlayer(c *Coordinator) (named, passed []Event) {
 }
 
 // A resident can name the player in a made-up rumor. Nobody can ask the
-// player. On seed 76 the clerk tells the guest at 9:04 that the player saw them sit down.
+// player. On seed 49 the clerk tells the guest at 11:04 that the player saw them sit down.
 func TestResidentsNameThePlayer(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := rumorDay(t, 76)
+	c := rumorDay(t, 49)
 	named, _ := namingThePlayer(c)
-	if len(named) == 0 || named[0].Tick != 124 || named[0].ActorID != clerk || named[0].Payload.Target != guest ||
+	if len(named) == 0 || named[0].Tick != 244 || named[0].ActorID != clerk || named[0].Payload.Target != guest ||
 		named[0].Payload.Dialogue.Words != "The player told me "+c.town.pronounSubject(player)+" saw you sit down." {
 		t.Fatal(named)
 	}
@@ -49,9 +49,9 @@ func TestResidentsNameThePlayer(t *testing.T) {
 func TestThePlayerHearsTheirNameInARumor(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := rumorDay(t, 76)
+	c := rumorDay(t, 49)
 	named, _ := namingThePlayer(c)
-	if len(named) < 1 || named[0].Tick != 124 || named[0].ActorID != clerk || named[0].Payload.Target != guest {
+	if len(named) < 1 || named[0].Tick != 244 || named[0].ActorID != clerk || named[0].Payload.Target != guest {
 		t.Fatal(named)
 	}
 	b := c.town

@@ -154,6 +154,12 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 - **Looks aren't read back:** the narration tells a look once per person and feeling by its kind, so their lists can share words freely.
 - **In the base game** a fresh replay reads, among others, "Hana Osei rubs at bleary eyes.", "Mateo Farah looks at peace.", "Mei Rossi is whistling something chipper." and "Marcus Kaur glances about, darting and wary."
 
+### The full check after the replies, word slots, moods and looks (16 December 2026)
+
+- **On 12db95f,** 913 tests ran in 9,864 seconds. Every package passed except one test in `cmd/sloptown`.
+- **`TestTimeRunsOutOnSuperHard`** failed while short tests ran alongside the check. It passed three times in three alone. It's a timer test with fractions of a second to spare, and it fails under load (also seen on 656b974).
+- **The replays:** the 18 printouts still differ, as expected until the clean-up's part 5. The smoke run gave the same hash twice (`60261db1…`), unchanged.
+
 ### Word slots: the sky and the seasons (16 December 2026)
 
 - **34 of the 39 sky and season lines have slots,** from 41 new lists. The sentences and their pictures stay as written, and only the words inside them change:
