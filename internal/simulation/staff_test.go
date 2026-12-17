@@ -153,60 +153,59 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	}
 }
 
-// A craft's people work its station on their shift, and back by the door in
-// between, each on their own rhythm; at the station they train the craft's
-// own stats (place_work.go, full-town-cleanup.md, step 3, part 4, piece 4).
-func TestCraftsWorkTheirStations(t *testing.T) {
+// Everyone who works a shop goes to their own task's spot on their shift,
+// the bench, the desk, the chair or the supplies, and back by the door in
+// between, each on their own rhythm; at it they train their task's own stats
+// (place_work.go, full-town-cleanup.md, step 3, part 4, pieces 4 and 5).
+func TestEveryoneWorksTheirOwnSpot(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownCustom, 100, -1, nil)
 	b := c.town
-	crafters := map[string]*Business{}
+	workers := map[string]*Business{}
+	before := map[string]int{}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if _, _, ok := b.craftStation(bz); ok {
-			for _, id := range staffOf(bz) {
-				crafters[id] = bz
+		for _, id := range staffOf(bz) {
+			task, spot, ok := b.workSpot(bz, id)
+			if !ok || spot == bz.Entry {
+				continue // Serving or watching by the door, as before.
 			}
+			workers[id] = bz
+			e := b.Entities[id]
+			_, sessions, _ := e.statPractice(task.Duty.Practice[0])
+			before[id] = *sessions
 		}
 	}
-	if len(crafters) == 0 {
-		t.Fatal("no crafts in a town of 100")
-	}
-	atStation, atDoor := map[string]bool{}, map[string]bool{}
-	before := map[string]int{}
-	for id, bz := range crafters {
-		task, _, _ := b.craftStation(bz)
-		e := b.Entities[id]
-		_, sessions, _ := e.statPractice(task.Duty.Practice[0])
-		before[id] = *sessions
-	}
+	atSpot, atDoor := map[string]bool{}, map[string]bool{}
 	for minute := range 8 * 60 {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
 		now := c.town
-		for id, bz := range crafters {
-			_, station, _ := now.craftStation(bz)
+		for id, bz := range workers {
+			_, spot, _ := now.workSpot(bz, id)
 			switch now.Entities[id].Placement.Cell {
-			case station:
-				atStation[id] = true
+			case spot:
+				atSpot[id] = true
 			case bz.Entry:
 				atDoor[id] = true
 			}
 		}
 	}
-	both, trained := 0, 0
-	for id, bz := range crafters {
-		if atStation[id] && atDoor[id] {
-			both++
+	both, trained := map[string]int{}, map[string]int{}
+	for id, bz := range workers {
+		task, _, _ := c.town.workSpot(bz, id)
+		if atSpot[id] && atDoor[id] {
+			both[task.Duty.Equipment]++
 		}
-		task, _, _ := c.town.craftStation(bz)
 		e := c.town.Entities[id]
 		if _, sessions, _ := e.statPractice(task.Duty.Practice[0]); *sessions > before[id] {
-			trained++
+			trained[task.Duty.Equipment]++
 		}
 	}
-	if both == 0 || trained == 0 {
-		t.Fatal("of", len(crafters), "at a craft,", both, "worked both the station and the door, and", trained, "trained the craft's stats")
+	// This town's one desk is the post office's, whose postmaster is mostly
+	// out on the round (post_round.go), so a desk or a chair will do.
+	if both["bench"] == 0 || trained["bench"] == 0 || both["supplies"] == 0 || trained["supplies"] == 0 || both["desk"]+both["chair"] == 0 || trained["desk"]+trained["chair"] == 0 {
+		t.Fatal(len(workers), "working away from the door; at both their spot and the door:", both, "trained:", trained)
 	}
 }

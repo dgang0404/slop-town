@@ -869,12 +869,20 @@ The route, three commits:
   - tending in the chair: `tend` (the barber trims a customer's hair, the doctor or vet checks the patient or animal) and `nurse` (dress the wound);
   - carrying from the supplies: `carry` (the orders, the post, the papers, the dinners; the dray driver loads the dray);
   - the existing `serve`, `restock` and `watch` with each place's own words (serve a drinker, coach a pupil, welcome a patient, guide a visitor; fetch the clay, the paper, the barley, the tallow; watch the yard, the room).
-- 61 new word rows and 125 role rows. Each place's craft assistants learn the craft (the striker and apprentice forge with the smith); shop assistants and counter hands serve.
+- 61 new word rows and 109 role rows (written as 125 in the first commit's entry; corrected with the second). Each place's craft assistants learn the craft (the striker and apprentice forge with the smith); shop assistants and counter hands serve.
 - The verbs `help` and `examine` are game commands, so the library assistant shelves and the doctor checks.
 - The catalog's reader gives each task the roles that do it (`PlaceTask.Roles`); loading refuses a role with two tasks. `makingAt` is now the keeper's own making, so the six shops above already send their keepers to the bench with piece 4's code.
 - That moved seed 46's day in `TestTheTableSettles`: its table still settles, but a moment after its last talk-over, so the test now uses seed 59, as earlier seeds were swapped.
 - Tests: `TestEveryPlaceAndRoleHasWork` (the done-when check: every keeper and role of every street kind has exactly one whole task at a station its place has, and all six kinds of work appear); the craft test now checks the keeper's own craft; `TestTownKeepsEachPlacesWork` also refuses a role with two tasks.
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
+
+**Piece 5, second commit: everyone works their own spot (done, 16 December 2026). Piece 5 is done.**
+- `place_work.go`: piece 4's craft code becomes everyone's. `roleTask` is someone's task by their role (a helper with no role does the keeper's); `taskSpot` is where it's done: the station (bench, desk or chair), the supplies, or the door. On their shift each worker steps to it or back to the door by the half hour, on their own seeded share of the day (`workToPost`, streams `work/share/` and `work/at/`).
+- `jobs.go`: at their spot a worker trains their own task's stats; by the door, the shop's door duty as before. Servers, watchers and the guide stay by the door.
+- `TestEveryoneWorksTheirOwnSpot` replaces piece 4's craft test: in a town of 100, people are seen at both their spot and the door, and train their task's stats, at the bench, at the supplies, and at a desk or chair. This town's one desk is the post office's, and its postmaster is mostly out on the round, so the test asks for a desk or a chair.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass.
+- **Not yet:** as with piece 4, nobody is seen at their work (words push, roadmap step 4). Serving is still only the door duty; serving as talk with customers waits for jobs (roadmap step 6).
+- **Next:** piece 6, the player's workplace a seeded pick among all the town's places, and the player's role a pick among its roles.
 
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 

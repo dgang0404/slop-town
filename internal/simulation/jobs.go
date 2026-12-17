@@ -79,10 +79,12 @@ func (b *Town) workPractice(tick int64) {
 			if !b.openAt(shop, tick) || door.Kind != Door || door.Gone || e.Seated || e.Dead || e.HiddenBehind != "" || e.Fatigue >= fatigueLimit {
 				continue
 			}
-			if task, station, ok := b.craftStation(shop); ok && e.Placement.Cell == station {
-				b.trainAtWork(id, task.Duty.Practice, tick) // At the craft (place_work.go).
-			} else if inReach(e.Placement.Cell, shop.Entry) {
-				b.trainAtWork(id, b.BusinessDuty.Practice, tick)
+			task, spot, ok := b.workSpot(shop, id) // place_work.go
+			switch {
+			case ok && e.Placement.Cell == spot:
+				b.trainAtWork(id, task.Duty.Practice, tick) // At their own task.
+			case inReach(e.Placement.Cell, shop.Entry):
+				b.trainAtWork(id, b.BusinessDuty.Practice, tick) // By the door, as everyone who works a shop.
 			}
 		}
 	}

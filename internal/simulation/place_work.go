@@ -74,51 +74,72 @@ func (b *Town) validPlaceWork() error {
 	return nil
 }
 
-// makingAt is a kind of place's craft: its keeper's making work, if it has
-// any.
-func (b *Town) makingAt(kind string) (catalog.PlaceTask, bool) {
-	for _, task := range b.PlaceWork[kind] {
-		if task.Duty.Kind == "making" && slices.Contains(task.Roles, "") {
-			return task, true
+// roleTask is the task someone does at their place: their role's, or the
+// keeper's, for the keeper and for a helper with no role of their own.
+func (b *Town) roleTask(bz *Business, id string) (catalog.PlaceTask, bool) {
+	for _, role := range []string{roleOf(bz, id), ""} {
+		for _, task := range b.PlaceWork[bz.Kind] {
+			if slices.Contains(task.Roles, role) {
+				return task, true
+			}
 		}
 	}
 	return catalog.PlaceTask{}, false
 }
 
-// craftStation is the square of a craft's station in its own shop, if the
-// shop has a craft and its station still stands.
-func (b *Town) craftStation(bz *Business) (catalog.PlaceTask, CellPosition, bool) {
-	task, ok := b.makingAt(bz.Kind)
-	station := b.Entities[bz.FloorID+"/station"]
-	if !ok || b.isWorkplace(bz) || station.Kind != Bench || station.Gone || station.Placement.HolderID != "" {
+// taskSpot is where a task is done in its place: at the station, at the
+// supplies, or by the door; false when that thing is gone or moved.
+func (b *Town) taskSpot(bz *Business, task catalog.PlaceTask) (CellPosition, bool) {
+	id, kind := bz.FloorID+"/station", Bench
+	switch task.Duty.Equipment {
+	case "entrance":
+		return bz.Entry, true
+	case "supplies":
+		id, kind = bz.FloorID+"/supplies", Container
+	}
+	e := b.Entities[id]
+	if e.Kind != kind || e.Gone || e.Placement.HolderID != "" {
+		return CellPosition{}, false
+	}
+	return e.Placement.Cell, true
+}
+
+// workSpot is someone's task at the shop they work at, and where it's done.
+func (b *Town) workSpot(bz *Business, id string) (catalog.PlaceTask, CellPosition, bool) {
+	if b.isWorkplace(bz) {
+		return catalog.PlaceTask{}, CellPosition{}, false // Its staff and hands keep their own posts (staff.go).
+	}
+	task, ok := b.roleTask(bz, id)
+	if !ok {
 		return catalog.PlaceTask{}, CellPosition{}, false
 	}
-	return task, station.Placement.Cell, true
+	spot, ok := b.taskSpot(bz, task)
+	return task, spot, ok
 }
 
-// atTheCraft reports whether someone working at a craft is at its station
-// this half hour, or else by the door. Each keeps their own share of the day
-// at the bench, from a quarter to three quarters of it, by the seed.
-func (b *Town) atTheCraft(id string, tick int64) bool {
-	share := 1 + seededSample(b.Seed, "craft/share/"+id, 0)%3
+// atTheTask reports whether someone is at their task's spot this half hour,
+// or else by the door. Each keeps their own share of the day at it, from a
+// quarter to three quarters, by the seed.
+func (b *Town) atTheTask(id string, tick int64) bool {
+	share := 1 + seededSample(b.Seed, "work/share/"+id, 0)%3
 	slot := uint64(townDay(tick))*48 + uint64(b.ClockMinute(tick)/30)
-	return seededSample(b.Seed, "craft/bench/"+id, slot)%4 < share
+	return seededSample(b.Seed, "work/at/"+id, slot)%4 < share
 }
 
-// craftToStation steps a craft's worker, inside their own shop on their
-// shift, to its station or back to the door, as the half hour has it.
-func (b *Town) craftToStation(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+// workToPost steps someone, inside the shop they work at on their shift,
+// to their task's spot or back to the door, as the half hour has it.
+func (b *Town) workToPost(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	bz := b.workplaceOf(id)
 	if bz == nil || e.Seated || e.Placement.HolderID != "" || e.Placement.Cell.FloorID != bz.FloorID {
 		return spatialEffect{}, false
 	}
-	_, station, ok := b.craftStation(bz)
+	_, spot, ok := b.workSpot(bz, id)
 	if !ok {
 		return spatialEffect{}, false
 	}
 	goal := bz.Entry
-	if b.atTheCraft(id, tick) {
-		goal = station
+	if b.atTheTask(id, tick) {
+		goal = spot
 	}
 	if e.Placement.Cell == goal {
 		return spatialEffect{}, false
