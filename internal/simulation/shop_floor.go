@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import (
+	"fmt"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+)
+
 // A shop's floor is drawn by the seed, as the workplace's is (world
 // generation, round two; full-town-cleanup.md, step 3, part 4, piece 3): a
 // room the seed sizes, with a spot for its counter by the way in ('k'), its
@@ -14,7 +20,7 @@ var shopSpec = interiorSpec{MinWidth: 4, MaxWidth: 6, MinHeight: 3, MaxHeight: 4
 }}
 
 // shopPlacements are the catalog's placements on a shop's floor, by spot.
-var shopPlacements = map[string]byte{"shop-front": 'k', "station": 'p', "shop-supplies": 'c'}
+var shopPlacements = map[string]byte{"shop-front": 'k', "station": 'p', "shop-supplies": 'c'} // The tool ("shop-tool") goes in the supplies.
 
 // shopFloor draws a shop's floor: its squares, and each marked spot, the
 // way in ('e') among them.
@@ -53,4 +59,44 @@ func (b *Town) shopSpot(bz *Business, placement string) (CellPosition, bool) {
 	}
 	at, ok := marks[mark]
 	return at, ok
+}
+
+// shopStations are what a shop's station can be for (job_duty.go).
+var shopStations = []string{"bench", "desk", "chair"}
+
+// placeShopTool puts a shop's tool inside its supplies, as the workplace's
+// is: carried, and clattering when dropped.
+func (b *Town) placeShopTool(bz *Business, fixture catalog.RoomFixture) error {
+	holder := bz.FloorID + "/supplies"
+	if b.Entities[holder].Kind != Container {
+		return fmt.Errorf("no supplies for the tool in %s", bz.FloorID)
+	}
+	id := bz.FloorID + "/" + fixture.ID
+	if err := b.placeRoomFixture(id, fixture, CellPosition{}); err != nil {
+		return err
+	}
+	tool := b.Entities[id]
+	tool.Portable, tool.DropSound = true, Clatter
+	tool.Placement = Placement{HolderID: holder}
+	b.Entities[id] = tool
+	return nil
+}
+
+// shopStationAt is the station of the given use in the shop whose floor a
+// square is on, if it has one.
+func (b *Town) shopStationAt(equipment string, at CellPosition) (string, bool) {
+	bz := b.businessOn(at.FloorID)
+	if bz == nil || b.isWorkplace(bz) || b.kindOf(bz).Station != equipment {
+		return "", false
+	}
+	return bz.FloorID + "/station", true
+}
+
+// shopSuppliesAt is the supplies of the shop whose floor a square is on.
+func (b *Town) shopSuppliesAt(at CellPosition) (string, bool) {
+	bz := b.businessOn(at.FloorID)
+	if bz == nil || b.isWorkplace(bz) || b.Entities[bz.FloorID+"/supplies"].Kind != Container {
+		return "", false
+	}
+	return bz.FloorID + "/supplies", true
 }

@@ -49,10 +49,18 @@ func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
 	case "entrance": // The shopfront: inside the door, where callers come in (workplace_floor.go).
 		front := b.frontCell()
 		return front != (CellPosition{}) && inReach(at, front)
-	case "bench":
-		id, kind = b.workplaceFixtureID(benchSlot), Bench
+	case "bench", "desk", "chair": // A shop's station (shop_floor.go), or the workplace's bench.
+		station, ok := b.shopStationAt(equipment, at)
+		if !ok && equipment == "bench" {
+			station = b.workplaceFixtureID(benchSlot)
+		}
+		id, kind = station, Bench
 	case "supplies":
-		id, kind = b.supplyHolderID(), Container
+		if id, kind = b.supplyHolderID(), Container; at.FloorID != b.InteriorID {
+			if supplies, ok := b.shopSuppliesAt(at); ok {
+				id = supplies
+			}
+		}
 	default:
 		return false
 	}
@@ -102,10 +110,11 @@ func validateShopDuty(d *catalog.Duty) error {
 	return validateDuty(*d)
 }
 
-// dutyEquipment is where each kind of work is done, of the stations a
-// workplace has so far. Keeping (at a desk) and tending (a chair, a bed) wait
-// for their stations (full-town-cleanup.md, step 3, part 4, piece 3).
-var dutyEquipment = map[string]string{"making": "bench", "carrying": "supplies", "serving": "entrance", "watching": "entrance"}
+// dutyEquipment is where each kind of work is done: making at a bench,
+// keeping at a desk, tending at a chair (a shop's station says which it is,
+// shop_floor.go), carrying at the supplies, serving and watching at the
+// entrance.
+var dutyEquipment = map[string]string{"making": "bench", "keeping": "desk", "tending": "chair", "carrying": "supplies", "serving": "entrance", "watching": "entrance"}
 
 func validateDuty(d catalog.Duty) error {
 	equipment, ok := dutyEquipment[d.Kind]

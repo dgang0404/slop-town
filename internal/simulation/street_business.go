@@ -11,7 +11,7 @@ import (
 func catalogBusinessKinds(rows []catalog.StreetBusiness) []BusinessKind {
 	kinds := make([]BusinessKind, len(rows))
 	for i, row := range rows {
-		kinds[i] = BusinessKind{ID: row.ID, Name: row.Name, Job: row.Job, Opens: row.Opens, Closes: row.Closes}
+		kinds[i] = BusinessKind{ID: row.ID, Name: row.Name, Job: row.Job, Opens: row.Opens, Closes: row.Closes, Station: row.Station}
 	}
 	return kinds
 }

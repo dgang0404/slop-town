@@ -58,7 +58,7 @@ func TestSettingEras(t *testing.T) {
 		t.Fatal("few flavours:", flavours)
 	}
 	t.Log(eras, flavours)
-	kinds := []BusinessKind{{"pharmacy", "pharmacy", "pharmacist", 9, 18}, {"smithy", "smithy", "blacksmith", 7, 17}, {"photographer", "photographer's", "photographer", 9, 17}}
+	kinds := []BusinessKind{{"pharmacy", "pharmacy", "pharmacist", 9, 18, ""}, {"smithy", "smithy", "blacksmith", 7, 17, ""}, {"photographer", "photographer's", "photographer", 9, 17, ""}}
 	old := catalog.Setting{ID: "old-town", Era: eraHistorical, Name: "an old market town", OldestLeast: 60, OldestMost: 150, Places: []catalog.SettingPlace{{Kind: "smithy"}, {Kind: "pharmacy", Name: "apothecary's", Job: "apothecary"}}}
 	far := catalog.Setting{ID: "colony", Era: eraFuture, Name: "a colony town", OldestLeast: 5, OldestMost: 20, Places: []catalog.SettingPlace{{Kind: "smithy", Name: "fabricator's", Job: "fabricator"}}}
 	picked := map[string]int{}
@@ -72,7 +72,7 @@ func TestSettingEras(t *testing.T) {
 		picked[town.Setting]++
 		switch town.Setting {
 		case "old-town":
-			want := []BusinessKind{{"smithy", "smithy", "blacksmith", 7, 17}, {"pharmacy", "apothecary's", "apothecary", 9, 18}}
+			want := []BusinessKind{{"smithy", "smithy", "blacksmith", 7, 17, ""}, {"pharmacy", "apothecary's", "apothecary", 9, 18, ""}}
 			if !slices.Equal(got, want) {
 				t.Fatal(got)
 			}

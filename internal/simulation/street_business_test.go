@@ -65,7 +65,7 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 	if len(seen) < 3 {
 		t.Fatal("the seed doesn't vary street jobs", seen)
 	}
-	lists, err := ComposeContent([]Pack{{Ref: PackRef{"shops", 1}, Businesses: &ListEdit[BusinessKind]{Mode: ListReplace, Entries: []BusinessKind{{"forge", "forge", "smith", 7, 15}}}}})
+	lists, err := ComposeContent([]Pack{{Ref: PackRef{"shops", 1}, Businesses: &ListEdit[BusinessKind]{Mode: ListReplace, Entries: []BusinessKind{{"forge", "forge", "smith", 7, 15, ""}}}}})
 	if err != nil {
 		t.Fatal(err)
 	}

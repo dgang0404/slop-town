@@ -41,20 +41,24 @@ type BusinessKind struct {
 	Job    string // What its worker does, such as “bookseller”.
 	Opens  int
 	Closes int
+	// Station is what work its station is for: making at a "bench", keeping
+	// at a "desk", tending at a "chair" (job_duty.go); "" for a kind with
+	// only its counter.
+	Station string `json:",omitempty"`
 }
 
 // businessKinds are the base game's businesses.
 var businessKinds = []BusinessKind{
-	{"tea-room", "tea room", "tea maker", 8, 17},
-	{"bookshop", "bookshop", "bookseller", 9, 17},
-	{"greengrocer", "greengrocer's", "greengrocer", 7, 16},
-	{"florist", "florist's", "florist", 9, 16},
-	{"tailor", "tailor's", "tailor", 9, 17},
-	{"hardware-shop", "hardware shop", "shopkeeper", 8, 17},
-	{"sweet-shop", "sweet shop", "confectioner", 10, 18},
-	{"cobbler", "cobbler's", "cobbler", 8, 16},
-	{"barber", "barber's", "barber", 9, 17},
-	{"library", "library", "librarian", 9, 17},
+	{"tea-room", "tea room", "tea maker", 8, 17, "bench"},
+	{"bookshop", "bookshop", "bookseller", 9, 17, "desk"},
+	{"greengrocer", "greengrocer's", "greengrocer", 7, 16, "bench"},
+	{"florist", "florist's", "florist", 9, 16, "bench"},
+	{"tailor", "tailor's", "tailor", 9, 17, "bench"},
+	{"hardware-shop", "hardware shop", "shopkeeper", 8, 17, "bench"},
+	{"sweet-shop", "sweet shop", "confectioner", 10, 18, "bench"},
+	{"cobbler", "cobbler's", "cobbler", 8, 16, "bench"},
+	{"barber", "barber's", "barber", 9, 17, "chair"},
+	{"library", "library", "librarian", 9, 17, "desk"},
 }
 
 // Business is one business in town: its kind, its shop floor, its front
@@ -356,7 +360,8 @@ func (b *Town) validBusinesses() error {
 
 // validBusinessKind checks a business list from a pack or a save.
 func validBusinessKind(k BusinessKind) bool {
-	return plainText(k.Name, 40) && plainText(k.Job, 40) && k.Opens >= 5 && k.Closes <= 22 && k.Opens+2 <= k.Closes
+	return plainText(k.Name, 40) && plainText(k.Job, 40) && k.Opens >= 5 && k.Closes <= 22 && k.Opens+2 <= k.Closes &&
+		(k.Station == "" || slices.Contains(shopStations, k.Station))
 }
 
 // fixedFloor reports whether a business's floor is the fixed room the law's

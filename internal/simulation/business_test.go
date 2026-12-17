@@ -187,7 +187,7 @@ func TestGoingIntoABusiness(t *testing.T) {
 // A pack can change the businesses; a bad one, or a tampered town, is rejected.
 func TestBrokenBusinessIsRejected(t *testing.T) {
 	t.Parallel()
-	lists, err := ComposeContent([]Pack{{Ref: PackRef{"shops", 1}, Businesses: &ListEdit[BusinessKind]{Mode: ListReplace, Entries: []BusinessKind{{"forge", "forge", "smith", 7, 15}}}}})
+	lists, err := ComposeContent([]Pack{{Ref: PackRef{"shops", 1}, Businesses: &ListEdit[BusinessKind]{Mode: ListReplace, Entries: []BusinessKind{{ID: "forge", Name: "forge", Job: "smith", Opens: 7, Closes: 15}}}}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -209,7 +209,7 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 	if b.businessNamed("town/forge") != nil || !restores(t, b, c) {
 		t.Fatalf("duplicate shops: alias %v, validation %v", b.businessNamed("town/forge"), b.Validate())
 	}
-	for _, bad := range []BusinessKind{{"owl", "owlery", "", 9, 17}, {"night", "night market", "trader", 20, 23}, {"short", "kiosk", "vendor", 9, 10}} {
+	for _, bad := range []BusinessKind{{"owl", "owlery", "", 9, 17, ""}, {"night", "night market", "trader", 20, 23, ""}, {"short", "kiosk", "vendor", 9, 10, ""}} {
 		if _, err := ComposeContent([]Pack{{Ref: PackRef{"bad", 1}, Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{bad}}}}); err == nil {
 			t.Fatal(bad, "was accepted")
 		}
@@ -277,5 +277,45 @@ func TestShopFloorsAreDrawn(t *testing.T) {
 	shop.Cells[1][1].Wall = !shop.Cells[1][1].Wall
 	if b.validBusinesses() == nil {
 		t.Fatal("a changed shop floor passed")
+	}
+}
+
+// Each kind of shop has its own station, supplies and tool, from the
+// catalog, and its station is for its kind of work: a library's desk for
+// keeping, a barber's chair for tending, a smith's anvil for making
+// (full-town-cleanup.md, step 3, part 4, piece 3).
+func TestShopsHaveStationsByKind(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	uses := map[string]bool{}
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		if b.notShop(bz) {
+			continue
+		}
+		k := b.kindOf(bz)
+		station, supplies, tool := b.Entities[bz.FloorID+"/station"], b.Entities[bz.FloorID+"/supplies"], b.Entities[bz.FloorID+"/tool"]
+		if k.Station == "" || station.Kind != Bench || supplies.Kind != Container || tool.Kind != Item || !tool.Portable || tool.Placement.HolderID != bz.FloorID+"/supplies" || strings.Contains(station.Name+tool.Name, "_") {
+			t.Fatal(k.ID, k.Station, station, supplies, tool)
+		}
+		if at, _ := b.shopSpot(bz, "station"); station.Placement.Cell != at {
+			t.Fatal(k.ID, "station off its spot")
+		}
+		uses[k.Station] = true
+		if !b.equipmentInReach(k.Station, station.Placement.Cell) || !b.equipmentInReach("supplies", supplies.Placement.Cell) {
+			t.Fatal(k.ID, "its station or supplies are out of reach beside them")
+		}
+		for _, other := range shopStations {
+			if other != k.Station && other != "bench" && b.equipmentInReach(other, station.Placement.Cell) {
+				t.Fatal(k.ID, "a", k.Station, "used as a", other)
+			}
+		}
+	}
+	if len(uses) != len(shopStations) {
+		t.Fatal("not every kind of station in a large town:", uses)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("shops with stations don't restore")
 	}
 }

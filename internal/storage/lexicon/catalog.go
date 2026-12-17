@@ -396,6 +396,9 @@ func RoomFixtures(location string, draw func(string) uint64) ([]catalog.RoomFixt
 		return nil, err
 	}
 	rows := c.fixtures[location]
+	if kind, ok := strings.CutPrefix(location, "*shop/"); ok { // A shop: the shared counter, then its kind's own things, if it has any.
+		rows = append(slices.Clip(c.fixtures["*shop"]), c.fixtures["*shop/"+kind]...)
+	}
 	if len(rows) == 0 {
 		return nil, fmt.Errorf("missing room fixtures for %q", location)
 	}
@@ -564,14 +567,15 @@ func (c *wordIndex) readJobs(ctx context.Context, conn *sql.Conn) error {
 }
 
 func (c *wordIndex) readStreetBusinesses(ctx context.Context, conn *sql.Conn) error {
-	rows, err := conn.QueryContext(ctx, "SELECT kind,name,job_name,opens,closes FROM street_business ORDER BY list_order")
+	rows, err := conn.QueryContext(ctx, `SELECT b.kind,b.name,b.job_name,b.opens,b.closes,COALESCE(s.equipment,'')
+		FROM street_business b LEFT JOIN street_station s ON s.kind=b.kind ORDER BY b.list_order`)
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var row catalog.StreetBusiness
-		if err := rows.Scan(&row.ID, &row.Name, &row.Job, &row.Opens, &row.Closes); err != nil {
+		if err := rows.Scan(&row.ID, &row.Name, &row.Job, &row.Opens, &row.Closes, &row.Station); err != nil {
 			return err
 		}
 		c.streetBusinesses = append(c.streetBusinesses, row)

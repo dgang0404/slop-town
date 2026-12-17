@@ -106,7 +106,7 @@ func TestSeekerPreferredReply(t *testing.T) {
 		t.Fatal(err)
 	}
 	porter := "porter" // The workplace's porter, by the name the seed gave them.
-	for _, post := range c.Town().Staff {
+	for _, post := range c.Town().WorkplacePosts() {
 		if post.Role == "porter" {
 			porter = c.Town().Entities["town/"+post.PersonID].Name
 		}

@@ -17,13 +17,19 @@ func (b *Town) addBusinessRoomFixtures(setup TownSetup, clock *Timeline) error {
 			continue // Its own things stand on its drawn floor (workplace_floor.go).
 		}
 		stream := "room/shop/" + bz.Kind
-		fixtures, err := setup.RoomFixtures("*shop", func(role string) uint64 {
+		fixtures, err := setup.RoomFixtures("*shop/"+bz.Kind, func(role string) uint64 {
 			return seededSample(clock.seed, stream+"/"+role, 0)
 		})
 		if err != nil {
 			return err
 		}
 		for _, fixture := range fixtures {
+			if fixture.Placement == "shop-tool" {
+				if err := b.placeShopTool(bz, fixture); err != nil {
+					return err
+				}
+				continue
+			}
 			cell, ok := b.shopSpot(bz, fixture.Placement) // shop_floor.go
 			if !ok {
 				return fmt.Errorf("no placement %q in %s", fixture.Placement, bz.FloorID)
@@ -60,7 +66,7 @@ func (b *Town) validBenchPlacement(id string, e SpatialEntity) bool {
 	}
 
 	if bz := b.businessAt(e.Placement.Cell); bz != nil {
-		return id == bz.FloorID+"/counter"
+		return id == bz.FloorID+"/counter" || id == bz.FloorID+"/station"
 	}
 
 	return false

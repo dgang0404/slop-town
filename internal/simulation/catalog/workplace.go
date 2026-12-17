@@ -91,6 +91,7 @@ type LawOffice struct {
 type StreetBusiness struct {
 	ID, Name, Job string
 	Opens, Closes int
+	Station       string // What its station is for: "bench", "desk" or "chair" (job_duty.go), or "" for none.
 }
 
 // Ware is something a kind of street business sells (money step 2): its

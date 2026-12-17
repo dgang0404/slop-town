@@ -16,6 +16,8 @@ Each task in `work_task` has its kind, one of the six kinds of work (making, car
 
 The `workplace_input` table gives each workplace kind what it takes in and from which kind of place on the street (a bakery's sack of flour from the chandler, a restaurant's basket of fish from the fishmonger), and `workplace_customer` the kinds of place that take what its bench makes. Each row is a supply chain's link for a town whose workplace is that kind. A pack that replaces the supply links replaces these too.
 
+Each kind of shop on the street has its own things in `room_fixture`, at the location `*shop/<kind>`: its station (a smith's anvil, a librarian's desk, a barber's chair), its supplies, and its tool inside them (the `station-<kind>` and `tool-<kind>` choice roles). Every shop also has the shared counter at `*shop`. `street_station` says what the station is for: making at a `bench`, keeping at a `desk`, tending at a `chair`. A pack's kind with no rows has its counter alone.
+
 The `workplace_hand` table lists roles each workplace kind hires hands for in a big town besides its staff's own, such as an apprentice or a cashier, each a WordNet noun with how it's written and its station: `prep` by the bench or `front` by the door (version 258).
 
 To reproduce the database, download [Princeton’s WordNet 3.1 dictionary](https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz). Its SHA-256 is `3f7d8be8ef6ecc7167d39b10d66954ec734280b5bdcd57f7d9eafe429d11c22a`. From this directory run the following with a fresh output path.

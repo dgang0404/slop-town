@@ -828,6 +828,16 @@ The route, three commits:
 - `TestShopFloorsAreDrawn`: a large town's shops come in more than one size, each counter is on its spot, the town restores, and a changed floor is refused.
 - Short tests: `internal/simulation`, `cmd/sloptown` pass.
 
+**Second of the two: each kind's station, supplies and tool (done, 16 December 2026). Piece 3 is done.**
+- `room_contents.sql`: every one of the 40 street kinds has rows at `*shop/<kind>`: its station (`station-<kind>`: a smithy's anvil or forge, a library's desk or reading desk, a barber's barber chair or chair), its supplies (a chest, cabinet or cupboard), and its tool inside them (`tool-<kind>`: tongs are out, being only plural in WordNet, so a smithy has a hammer, punch or chisel; a library a rubber stamp, pencil or stamp; a barber a razor, comb or strop). Every word is a WordNet noun that reads well after "a", so plural-only and mass nouns (scissors, tongs, twine, chalk) were left out.
+- `street_station` says what each station is for: keeping at a `desk` (bank, bookshop, library, museum, newsagent, pawnshop, post office, school, stationer), tending at a `chair` (barber, optician, surgery, vet), making at a `bench` (the other 27). The catalog reads it into `BusinessKind.Station`; the old Go list of ten kinds carries it too; a pack's kind may leave it empty and has its counter alone.
+- The lexicon's `RoomFixtures("*shop/<kind>")` gives the shared counter, then the kind's own rows. The station stands on the floor's 'p' spot, the supplies on 'c', the tool in the supplies (carried, and clattering when dropped, as the workplace's is).
+- `dutyEquipment` gains keeping at a `desk` and tending at a `chair`. `equipmentInReach` finds a shop's station by what it is for, and the shop's own supplies, before the workplace's.
+- Found on the way: `internal/view`'s test still read `Town().Staff`, private since piece 2 (d37e3fd), because that package was not in the short tests then; it now uses `WorkplacePosts()`. Short tests now include `internal/view`.
+- `TestShopsHaveStationsByKind`: in a large town every shop has its station on its spot, supplies and a tool inside them, all three uses appear, a station isn't usable as another kind, and the town restores.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
+- **Next:** piece 4, the crafts' making work.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
