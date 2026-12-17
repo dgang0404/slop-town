@@ -4,6 +4,7 @@ package simulation
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
@@ -101,17 +102,15 @@ func validateShopDuty(d *catalog.Duty) error {
 	return validateDuty(*d)
 }
 
+// dutyEquipment is where each kind of work is done, of the stations a
+// workplace has so far. Keeping (at a desk) and tending (a chair, a bed) wait
+// for their stations (full-town-cleanup.md, step 3, part 4, piece 3).
+var dutyEquipment = map[string]string{"making": "bench", "carrying": "supplies", "serving": "entrance", "watching": "entrance"}
+
 func validateDuty(d catalog.Duty) error {
-	var equipment string
-	switch d.Action {
-	case "serve", "watch":
-		equipment = "entrance"
-	case "make":
-		equipment = "bench"
-	case "restock":
-		equipment = "supplies"
-	default:
-		return fmt.Errorf("unknown work action %q", d.Action)
+	equipment, ok := dutyEquipment[d.Kind]
+	if !ok || d.Action == "" || strings.Contains(d.Action, "/") {
+		return fmt.Errorf("unknown work %q of kind %q", d.Action, d.Kind)
 	}
 	if d.Equipment != equipment {
 		return fmt.Errorf("invalid equipment for %q", d.Action)

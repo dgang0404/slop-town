@@ -77,7 +77,7 @@ func TestMakingCountsOncePerRest(t *testing.T) {
 		return results[0].Message
 	}
 	first := knead()
-	m, rest := c.town.Making, c.town.makingRest()
+	m, rest := c.town.making(), c.town.makingRest()
 	if rest < m.RestLeast || rest > m.RestMost {
 		t.Fatal(rest, m)
 	}

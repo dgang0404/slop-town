@@ -747,6 +747,14 @@ The pieces, each its own commit, short tests after each:
 - **The player's action `make` becomes `work`**: the player does the duty whose equipment they're standing at, in its own words, with its own timing and practice, so the player can work any station, as the staff do. Typing a task's own verb still works.
 - **What stays for later pieces:** new equipment kinds need their fixtures (piece 3); the player's own role comes with piece 6; until then the player works the stations of the workplace they're in.
 
+**Piece 1, first commit: the data (done, 16 December 2026).**
+- `work_task` has each task's kind (`make` making, `restock` carrying, `serve` serving, `watch` watching). Keeping and tending get their rows with their stations (piece 3), so no row is there without a station to do it at.
+- `making_task` is now `task_words`, keyed by workplace kind and action, with rows for all four tasks at the five food places (20 rows): the flour fetched at a bakery, the sugar at a confectionery, the linen at a restaurant; a customer served, a table at a restaurant; the door watched, the room at a restaurant. Each has its own rough and good results and its own two ranges.
+- The catalog's `MakingTask` is `TaskWords`; a workplace carries `Tasks` (action → words), and the catalog refuses a workplace whose jobs do a task with no words. The town saves `Tasks` in place of `Making`, and the making task is `b.making()`, its `make` row.
+- `validateDuty` reads where a task is done from its kind, not a switch on the action's name.
+- `TestEachWorkplaceMakesItsOwnThing` also checks that every duty at the workplace has its kind's station and its own words.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage` and `internal/storage/lexicon` pass; `rebuild.py --check` matches. Nothing yet reads the new words in play: the player's `work` action does (the second commit).
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

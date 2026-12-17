@@ -28,8 +28,8 @@ type wordIndex struct {
 	staff            map[string][]catalog.StaffPost
 	jobs             map[string]map[string]catalog.Job
 	workplaceKinds   []string
-	goods            map[string]string             // workplace kind → what its bench turns out
-	making           map[string]catalog.MakingTask // workplace kind → its making task
+	goods            map[string]string                       // workplace kind → what its bench turns out
+	taskWords        map[string]map[string]catalog.TaskWords // workplace kind → action → its words there
 	fixtures         map[string][]roomFixtureRow
 	hints            map[string]string
 	playerRoles      []catalog.PlayerRole
@@ -246,7 +246,7 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := goods.Err(); err != nil {
 		return nil, err
 	}
-	if err := c.readMaking(ctx, conn); err != nil {
+	if err := c.readTaskWords(ctx, conn); err != nil {
 		return nil, err
 	}
 	if err := c.readLawOffices(ctx, conn); err != nil {
@@ -440,11 +440,10 @@ func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 	}
 	work.Kind = c.workplaceKinds[draw("baking-workplace")%uint64(len(c.workplaceKinds))]
 	work.Goods = c.goods[work.Kind]
-	making, ok := c.making[work.Kind]
-	if !ok {
-		return work, fmt.Errorf("missing making task for workplace %q", work.Kind)
+	work.Tasks = map[string]catalog.TaskWords{}
+	for action, words := range c.taskWords[work.Kind] {
+		work.Tasks[action] = words
 	}
-	work.Making = making
 	parts := []string{}
 	for _, role := range []string{"material", "entrance"} {
 		words := c.words[role]
@@ -467,6 +466,13 @@ func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 		job.Front.Practice = slices.Clone(job.Front.Practice)
 		work.Jobs[role] = job
 	}
+	for role, job := range work.Jobs { // Every task its jobs do has its words.
+		for _, duty := range []catalog.Duty{job.Prep, job.Front} {
+			if _, ok := work.Tasks[duty.Action]; !ok {
+				return work, fmt.Errorf("missing words for %q's task %q at %q", role, duty.Action, work.Kind)
+			}
+		}
+	}
 	work.Staff = slices.Clone(c.staff[work.Kind])
 	work.Hands = slices.Clone(c.hands[work.Kind])
 	if len(work.Staff) == 0 {
@@ -477,20 +483,20 @@ func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 
 // readJobs resolves catalog task and practice references once, before play.
 func (c *wordIndex) readJobs(ctx context.Context, conn *sql.Conn) error {
-	rows, err := conn.QueryContext(ctx, "SELECT t.action,t.equipment,p.stat FROM work_task t LEFT JOIN task_practice p ON p.action=t.action ORDER BY t.action,p.stat")
+	rows, err := conn.QueryContext(ctx, "SELECT t.action,t.equipment,t.kind,p.stat FROM work_task t LEFT JOIN task_practice p ON p.action=t.action ORDER BY t.action,p.stat")
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 	tasks := map[string]catalog.Duty{}
 	for rows.Next() {
-		var action, equipment string
+		var action, equipment, kind string
 		var stat sql.NullString
-		if err := rows.Scan(&action, &equipment, &stat); err != nil {
+		if err := rows.Scan(&action, &equipment, &kind, &stat); err != nil {
 			return err
 		}
 		duty := tasks[action]
-		duty.Action, duty.Equipment = action, equipment
+		duty.Action, duty.Equipment, duty.Kind = action, equipment, kind
 		if stat.Valid {
 			duty.Practice = append(duty.Practice, stat.String)
 		}
@@ -792,22 +798,25 @@ func PlaceRoles() (map[string][]catalog.PlaceRole, error) {
 	return roles, nil
 }
 
-// readMaking reads each workplace kind's making task (full-town-cleanup.md,
-// step 3, part 6).
-func (c *wordIndex) readMaking(ctx context.Context, conn *sql.Conn) error {
-	rows, err := conn.QueryContext(ctx, "SELECT workplace,verb,doing,done,thing,rough,good,minutes_least,minutes_most,rest_least,rest_most FROM making_task")
+// readTaskWords reads each task's words at each workplace kind
+// (full-town-cleanup.md, step 3, part 4, piece 3).
+func (c *wordIndex) readTaskWords(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT workplace,action,verb,doing,done,thing,rough,good,minutes_least,minutes_most,rest_least,rest_most FROM task_words")
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
-	c.making = map[string]catalog.MakingTask{}
+	c.taskWords = map[string]map[string]catalog.TaskWords{}
 	for rows.Next() {
-		var kind string
-		var m catalog.MakingTask
-		if err := rows.Scan(&kind, &m.Verb, &m.Doing, &m.Done, &m.Thing, &m.Rough, &m.Good, &m.MinutesLeast, &m.MinutesMost, &m.RestLeast, &m.RestMost); err != nil {
+		var kind, action string
+		var m catalog.TaskWords
+		if err := rows.Scan(&kind, &action, &m.Verb, &m.Doing, &m.Done, &m.Thing, &m.Rough, &m.Good, &m.MinutesLeast, &m.MinutesMost, &m.RestLeast, &m.RestMost); err != nil {
 			return err
 		}
-		c.making[kind] = m
+		if c.taskWords[kind] == nil {
+			c.taskWords[kind] = map[string]catalog.TaskWords{}
+		}
+		c.taskWords[kind][action] = m
 	}
 	return rows.Err()
 }
@@ -820,8 +829,10 @@ func MakingVerbs() (map[string]string, error) {
 		return nil, err
 	}
 	out := map[string]string{}
-	for _, m := range c.making {
-		out[m.Verb] = m.Thing
+	for _, tasks := range c.taskWords {
+		if m, ok := tasks["make"]; ok {
+			out[m.Verb] = m.Thing
+		}
 	}
 	return out, nil
 }

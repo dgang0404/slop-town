@@ -502,9 +502,9 @@ func (b *Town) prepBenchName() string {
 // makingMessage is how a session at the bench turns out, in the task's own words.
 func (b *Town) makingMessage(good bool) string {
 	if good {
-		return b.Making.Good
+		return b.making().Good
 	}
-	return b.Making.Rough
+	return b.making().Rough
 }
 
 func (b *Town) makeNeedBench() string {
@@ -519,7 +519,7 @@ func (b *Town) longKeepMessage(action ActionKind) string {
 // longDoing is how a long action is told: its verb, or the making task's own.
 func (b *Town) longDoing(action ActionKind) string {
 	if action == ActionMake {
-		return b.Making.Doing
+		return b.making().Doing
 	}
 	return longActionVerb[action]
 }

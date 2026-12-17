@@ -22,8 +22,12 @@ INSERT INTO workplace_staff(workplace, shift_order, role, station) VALUES
  ('cookhouse', 1, 'cook', 'inside'), ('cookhouse', 2, 'steward', 'street'),
  ('restaurant', 1, 'chef', 'inside'), ('restaurant', 2, 'server', 'street');
 
+-- Each task's kind is one of the six kinds of work (workplaces-and-economy.md,
+-- "How a shift plays"): making at a bench, carrying from the supplies,
+-- serving and watching at the door, keeping at a desk, tending someone.
 CREATE TABLE work_task (
- action TEXT PRIMARY KEY, equipment TEXT NOT NULL
+ action TEXT PRIMARY KEY, equipment TEXT NOT NULL,
+ kind TEXT NOT NULL CHECK (kind IN ('making','carrying','serving','keeping','tending','watching'))
 ) WITHOUT ROWID;
 CREATE TABLE task_practice (
  action TEXT REFERENCES work_task(action), stat TEXT NOT NULL,
@@ -36,7 +40,7 @@ CREATE TABLE workplace_job (
  front_action TEXT NOT NULL REFERENCES work_task(action),
  PRIMARY KEY(workplace,role)
 ) WITHOUT ROWID;
-INSERT INTO work_task VALUES ('make','bench'),('restock','supplies'),('serve','entrance'),('watch','entrance');
+INSERT INTO work_task VALUES ('make','bench','making'),('restock','supplies','carrying'),('serve','entrance','serving'),('watch','entrance','watching');
 INSERT INTO task_practice VALUES ('make','strength'),('make','coordination'),('restock','strength'),('serve','charm'),('watch','perception');
 INSERT INTO workplace_job VALUES
  ('bakery','baker',420,1080,'baking','make','serve'),
@@ -72,26 +76,44 @@ CREATE TABLE workplace_goods (workplace TEXT PRIMARY KEY, goods TEXT NOT NULL) W
 INSERT INTO workplace_goods VALUES
  ('bakery','bread'),('bakeshop','bread'),('confectionery','cake'),('cookhouse','bread'),('restaurant','bread');
 
--- Each workplace kind's making task (full-town-cleanup.md, step 3, part 6):
--- what is worked at the bench and its words, how long a session takes, and
--- how long before another session teaches the hands anything new (the dough
--- rising, the icing setting). Times are ranges in minutes; the seed picks
--- within them for each town. rough and good are the two ways it turns out.
-CREATE TABLE making_task (
- workplace TEXT PRIMARY KEY REFERENCES workplace_goods(workplace),
+-- The words of each task at each kind of workplace (full-town-cleanup.md,
+-- step 3, part 4, piece 3): the verb and its forms, the thing worked, the two
+-- ways it turns out, how long a session takes, and how long before another
+-- teaches the hands anything new (the dough rising, the icing setting). Times
+-- are ranges in minutes; the seed picks within them for each town. Every
+-- task a workplace's jobs do has a row here.
+CREATE TABLE task_words (
+ workplace TEXT NOT NULL REFERENCES workplace_goods(workplace),
+ action TEXT NOT NULL REFERENCES work_task(action),
  verb TEXT NOT NULL, doing TEXT NOT NULL, done TEXT NOT NULL, thing TEXT NOT NULL,
  rough TEXT NOT NULL, good TEXT NOT NULL,
  minutes_least INTEGER NOT NULL CHECK (minutes_least > 0),
  minutes_most INTEGER NOT NULL CHECK (minutes_most >= minutes_least),
  rest_least INTEGER NOT NULL CHECK (rest_least > 0),
- rest_most INTEGER NOT NULL CHECK (rest_most >= rest_least)
+ rest_most INTEGER NOT NULL CHECK (rest_most >= rest_least),
+ PRIMARY KEY (workplace, action)
 ) WITHOUT ROWID;
-INSERT INTO making_task VALUES
- ('bakery','knead','kneading','kneaded','the dough','You knead the dough into a dense loaf.','You knead the dough until it feels light and springy.',4,6,50,70),
- ('bakeshop','knead','kneading','kneaded','the dough','You knead the dough into a dense loaf.','You knead the dough until it feels light and springy.',4,6,50,70),
- ('cookhouse','knead','kneading','kneaded','the dough','You knead the dough, but it stays heavy and tight.','You knead the dough until it''s smooth and springs back.',4,6,50,70),
- ('confectionery','pipe','piping','piped','the icing','You pipe the icing, but it slumps in uneven blobs.','You pipe the icing in neat, even swirls.',4,8,40,60),
- ('restaurant','whisk','whisking','whisked','the sauce','You whisk the sauce, but it splits and turns grainy.','You whisk the sauce until it''s glossy and smooth.',3,6,30,60);
+INSERT INTO task_words VALUES
+ ('bakery','make','knead','kneading','kneaded','the dough','You knead the dough into a dense loaf.','You knead the dough until it feels light and springy.',4,6,50,70),
+ ('bakeshop','make','knead','kneading','kneaded','the dough','You knead the dough into a dense loaf.','You knead the dough until it feels light and springy.',4,6,50,70),
+ ('cookhouse','make','knead','kneading','kneaded','the dough','You knead the dough, but it stays heavy and tight.','You knead the dough until it''s smooth and springs back.',4,6,50,70),
+ ('confectionery','make','pipe','piping','piped','the icing','You pipe the icing, but it slumps in uneven blobs.','You pipe the icing in neat, even swirls.',4,8,40,60),
+ ('restaurant','make','whisk','whisking','whisked','the sauce','You whisk the sauce, but it splits and turns grainy.','You whisk the sauce until it''s glossy and smooth.',3,6,30,60),
+ ('bakery','restock','fetch','fetching','fetched','the flour','You fetch the flour, spilling a little on the way.','You fetch the flour and stack the sacks neatly.',5,10,50,80),
+ ('bakeshop','restock','fetch','fetching','fetched','the flour','You fetch the flour, and a sack splits at the corner.','You fetch the flour and set the sacks square by the bench.',5,10,50,80),
+ ('cookhouse','restock','fetch','fetching','fetched','the potatoes','You fetch the potatoes, and a few roll under the shelves.','You fetch the potatoes and tip them neatly into the bin.',5,10,50,80),
+ ('confectionery','restock','fetch','fetching','fetched','the sugar','You fetch the sugar, leaving a gritty trail behind you.','You fetch the sugar and line the jars up along the shelf.',4,8,40,70),
+ ('restaurant','restock','fetch','fetching','fetched','the linen','You fetch the linen, creasing half of it on the way.','You fetch the linen and fold it in crisp, even stacks.',4,8,40,70),
+ ('bakery','serve','serve','serving','served','a customer','You serve a customer, fumbling the change.','You serve a customer briskly, and they leave pleased.',2,5,20,40),
+ ('bakeshop','serve','serve','serving','served','a customer','You serve a customer, but the bag tears as you hand it over.','You serve a customer, wrapping their loaf just so.',2,5,20,40),
+ ('cookhouse','serve','serve','serving','served','a customer','You serve a customer, slopping a little over the rim.','You serve a customer a full, hot plate without a drop spilled.',2,5,20,40),
+ ('confectionery','serve','serve','serving','served','a customer','You serve a customer, but lose count of the sweets twice.','You serve a customer, and their eyes light up at the box.',2,5,20,40),
+ ('restaurant','serve','serve','serving','served','a table','You serve a table, muddling who ordered what.','You serve a table, each plate set down in its proper place.',2,5,20,40),
+ ('bakery','watch','watch','watching','watched','the door','You watch the door, but your mind keeps wandering.','You watch the door, and nothing comes or goes unnoticed.',5,15,40,70),
+ ('bakeshop','watch','watch','watching','watched','the door','You watch the door, half asleep on your feet.','You watch the door, nodding to everyone who passes.',5,15,40,70),
+ ('cookhouse','watch','watch','watching','watched','the door','You watch the door, distracted by the smell from the kitchen.','You watch the door, keeping an eye on every coming and going.',5,15,40,70),
+ ('confectionery','watch','watch','watching','watched','the door','You watch the door, but a child slips past to the jars.','You watch the door, and the little hands keep off the jars.',5,15,40,70),
+ ('restaurant','watch','watch','watching','watched','the room','You watch the room, and miss a raised hand at the back.','You watch the room, catching every glance before it becomes a call.',5,15,40,70);
 
 -- Street businesses provide a staffed entrance during their listed hours.
 CREATE TABLE business_task (station TEXT PRIMARY KEY, action TEXT NOT NULL REFERENCES work_task(action)) WITHOUT ROWID;

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // runLong submits an action the way the terminal does: the same request
@@ -78,7 +80,7 @@ func TestMakingTakesTheTasksMinutes(t *testing.T) {
 	me.Placement.Cell = c.town.PrepCell
 	c.town.Entities[player] = me
 	results := runLong(t, c, player, ActionMake, ActionArgs{})
-	m := c.town.Making
+	m := c.town.making()
 	if n := c.town.makingMinutes(); n < m.MinutesLeast || n > m.MinutesMost || int64(len(results)) != n ||
 		results[0].Message != m.Rough || results[len(results)-1].Message != "You finish "+m.Doing+"." {
 		t.Fatal(len(results), results[0], results[len(results)-1])
@@ -200,7 +202,8 @@ func TestOnlyLongActionsKeepSomeoneBusy(t *testing.T) {
 	}
 }
 
-// Each kind of workplace has its own making task, in its own words: a town
+// Each kind of workplace has its own making task, in its own words, and
+// words for every other task its jobs do: a town
 // whose workplace isn't a bakery doesn't knead (full-town-cleanup.md, step 3,
 // part 6).
 func TestEachWorkplaceMakesItsOwnThing(t *testing.T) {
@@ -211,9 +214,16 @@ func TestEachWorkplaceMakesItsOwnThing(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		b, m := c.town, c.town.Making
-		if err := validMaking(m); err != nil {
+		b, m := c.town, c.town.making()
+		if err := b.validateTasks(); err != nil { // Every duty its jobs do has its words (piece 3).
 			t.Fatal(seed, err)
+		}
+		for role, j := range b.WorkJobs {
+			for _, d := range []catalog.Duty{j.Prep, j.Front} {
+				if dutyEquipment[d.Kind] != d.Equipment || b.Tasks[d.Action].Verb == "" {
+					t.Fatal(seed, role, d)
+				}
+			}
 		}
 		if seen[m.Verb] {
 			continue

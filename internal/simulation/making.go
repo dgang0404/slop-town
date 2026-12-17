@@ -29,20 +29,20 @@ func (b *Town) atPrepBench(actorID string) bool {
 
 // makingMinutes is how long one session takes in this town, from the task's range.
 func (b *Town) makingMinutes() int64 {
-	m := b.Making
+	m := b.making()
 	return m.MinutesLeast + int64(seededSample(b.Seed, "making/minutes", 0)%uint64(m.MinutesMost-m.MinutesLeast+1))
 }
 
 // makingRest is how long before another session teaches the hands anything
 // new (the dough rising, the icing setting), from the task's range.
 func (b *Town) makingRest() int64 {
-	m := b.Making
+	m := b.making()
 	return m.RestLeast + int64(seededSample(b.Seed, "making/rest", 0)%uint64(m.RestMost-m.RestLeast+1))
 }
 
 // makingWords fills a making line's slots with the town's task.
 func (b *Town) makingWords(extra map[string]string) map[string]string {
-	m := b.Making
+	m := b.making()
 	words := map[string]string{"verb": m.Verb, "doing": m.Doing, "done": m.Done, "thing": m.Thing,
 		"Verb": capitalFirst(m.Verb), "Done": capitalFirst(m.Done), "bench": b.prepBenchName()}
 	for k, v := range extra {
@@ -53,10 +53,11 @@ func (b *Town) makingWords(extra map[string]string) map[string]string {
 
 // MakingWords is the making task as the terminal offers it: "knead the dough".
 func (b *Town) MakingWords() string {
-	if b.Making.Verb == "" {
+	m := b.making()
+	if m.Verb == "" {
 		return ""
 	}
-	return b.Making.Verb + " " + b.Making.Thing
+	return m.Verb + " " + m.Thing
 }
 
 func capitalFirst(s string) string {
@@ -66,10 +67,33 @@ func capitalFirst(s string) string {
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 
-func validMaking(m catalog.MakingTask) error {
+// making is the workplace's making task: kneading the dough at a bakery.
+func (b *Town) making() catalog.TaskWords {
+	return b.Tasks["make"]
+}
+
+func validTaskWords(m catalog.TaskWords) error {
 	if m.Verb == "" || m.Doing == "" || m.Done == "" || m.Thing == "" || m.Rough == "" || m.Good == "" ||
 		m.MinutesLeast < 1 || m.MinutesMost < m.MinutesLeast || m.RestLeast < 1 || m.RestMost < m.RestLeast {
-		return fmt.Errorf("invalid making task")
+		return fmt.Errorf("invalid task words %q", m.Verb)
+	}
+	return nil
+}
+
+// validateTasks checks the workplace's task words: every task its jobs do
+// has its own, and each is whole.
+func (b *Town) validateTasks() error {
+	for role, j := range b.WorkJobs {
+		for _, d := range []catalog.Duty{j.Prep, j.Front} {
+			if _, ok := b.Tasks[d.Action]; !ok {
+				return fmt.Errorf("missing words for %q's task %q", role, d.Action)
+			}
+		}
+	}
+	for _, m := range b.Tasks {
+		if err := validTaskWords(m); err != nil {
+			return err
+		}
 	}
 	return nil
 }

@@ -13,18 +13,19 @@ type Workplace struct {
 	BusinessEntrance Duty
 	Jobs             map[string]Job
 	Kind             string
-	Goods            string // What the bench turns out: “bread”, or “cake” at a confectionery.
-	Making           MakingTask
+	Goods            string               // What the bench turns out: “bread”, or “cake” at a confectionery.
+	Tasks            map[string]TaskWords // Each task's words here, by its action: “make” is kneading at a bakery.
 	Entrance         string
 	Staff            []StaffPost
 	Hands            []HandRole // Roles a big town's workplace also hires hands for.
 }
 
-// MakingTask is a workplace kind's making task (full-town-cleanup.md, step
-// 3, part 6): its verb and the verb's forms, the thing worked, the two ways
-// it turns out, and two ranges in minutes, the seed picking within each: how
-// long a session takes, and how long before another one teaches anything.
-type MakingTask struct {
+// TaskWords are one task's words at a workplace kind (full-town-cleanup.md,
+// step 3, part 4, piece 3): its verb and the verb's forms, the thing worked,
+// the two ways it turns out, and two ranges in minutes, the seed picking
+// within each: how long a session takes, and how long before another one
+// teaches anything.
+type TaskWords struct {
 	Verb, Doing, Done, Thing  string
 	Rough, Good               string
 	MinutesLeast, MinutesMost int64
@@ -56,6 +57,7 @@ type Job struct {
 
 type Duty struct {
 	Action, Equipment string
+	Kind              string `json:",omitempty"` // One of the six kinds of work: making, carrying, serving, keeping, tending, watching.
 	Practice          []string
 }
 

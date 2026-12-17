@@ -67,9 +67,9 @@ func (b *Town) shortFor(speaker string) string {
 func (b *Town) notUpToWords(stat string) string {
 	switch stat {
 	case "strength":
-		return b.fillPhrase("work-too-heavy", "It's heavy work, the "+b.Making.Doing+". Maybe another time.", b.makingWords(nil))
+		return b.fillPhrase("work-too-heavy", "It's heavy work, the "+b.making().Doing+". Maybe another time.", b.makingWords(nil))
 	case "coordination":
-		return b.fillPhrase("work-needs-knack", "It takes a knack, "+b.Making.Doing+" "+b.Making.Thing+". Maybe another time.", b.makingWords(nil))
+		return b.fillPhrase("work-needs-knack", "It takes a knack, "+b.making().Doing+" "+b.making().Thing+". Maybe another time.", b.makingWords(nil))
 	}
 	return b.phrase("work-not-up-to", "Thanks, but it's not work I can hand over just now.")
 }

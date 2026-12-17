@@ -275,9 +275,9 @@ type Town struct {
 	FlavourPlaces        []string                       `json:",omitempty"` // The flavour's places, sure to be among the town's.
 	PlaceRoles           map[string][]catalog.PlaceRole `json:",omitempty"` // Who works at each kind of place besides its keeper (roles.go).
 	InteriorID           string
-	InteriorKind         string             `json:",omitempty"`
-	WorkplaceGoods       string             `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
-	Making               catalog.MakingTask // The workplace's making task (making.go).
+	InteriorKind         string                       `json:",omitempty"`
+	WorkplaceGoods       string                       `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
+	Tasks                map[string]catalog.TaskWords // Each of the workplace's tasks' words, by action (making.go).
 	Seed                 int64
 	GeneratorVersion     int
 	ContentVersion       int
@@ -765,10 +765,10 @@ func (b *Town) Validate() error {
 	if err := b.validContent(); err != nil {
 		return err
 	}
-	if err := validMaking(b.Making); err != nil { // making.go
+	if err := b.validateStaff(); err != nil {
 		return err
 	}
-	if err := b.validateStaff(); err != nil {
+	if err := b.validateTasks(); err != nil { // making.go
 		return err
 	}
 	if err := b.validTown(); err != nil {
