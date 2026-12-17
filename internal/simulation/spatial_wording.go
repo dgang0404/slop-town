@@ -3,7 +3,7 @@ package simulation
 
 var spatialPhraseIDs = []string{
 	"spatial-knock-on", "spatial-knock-unanswered", "spatial-hide-behind",
-	"spatial-emerge-beside", "spatial-listen", "spatial-move", "spatial-stairs-up", "spatial-stairs-down", "spatial-set-state",
+	"spatial-emerge-beside", "spatial-listen", "spatial-move", "spatial-stairs-up", "spatial-stairs-down", "spatial-climb-steps", "spatial-climb-lane", "spatial-descend-steps", "spatial-descend-lane", "spatial-set-state",
 	"spatial-pause-walk", "spatial-lose-destination", "spatial-destination-moved",
 	"spatial-take-item", "spatial-take-discreet", "spatial-put-item", "spatial-drop-item", "spatial-drop-quiet",
 	"spatial-walk-toward", "spatial-go-into", "spatial-head-outside", "spatial-step-onto-street",

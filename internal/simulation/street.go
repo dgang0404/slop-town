@@ -285,7 +285,7 @@ func (b *Town) validStreet() error {
 			if y < roomHeight && x >= plan.head[0] && x < plan.head[0]+plan.head[1] {
 				continue // The head of the street (street_plan.go).
 			}
-			if cell.SpaceID != b.StreetID || cell.Wall != (!plan.isWalk(at) && !doors[at]) || cell.Water != plan.water(at) {
+			if cell.SpaceID != b.StreetID || cell.Wall != (!plan.isWalk(at) && !doors[at]) || cell.Water != plan.water(at) || cell.Level != plan.level(y) || cell.Steps != plan.steps(at) {
 				return fmt.Errorf("invalid street square (%d,%d)", x, y)
 			}
 		}

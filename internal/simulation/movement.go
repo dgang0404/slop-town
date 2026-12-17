@@ -445,11 +445,15 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 			return spatialEffect{}, blocked
 		}
 	}
+	from := actor.Placement.Cell
 	actor.Placement.Cell = dest
 	actor.HiddenBehind = ""
 
 	if dest.FloorID == b.FloorID { // Only the town's own floor counts: not a home or a shop.
 		actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
+		if from.FloorID == b.FloorID && b.cellAt(dest).Level > b.cellAt(from).Level {
+			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Uphill, tiring sooner (street_plan.go).
+		}
 		if actor.Hungry && b.hungerOn() {
 			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Hungry, tiring sooner (hunger.go).
 		}
@@ -460,7 +464,7 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 	actor.Seated = false
 
 	return spatialEffect{kind: "actor_moved", payload: EventPayload{Destination: dest},
-		message: b.stepMoveMessage(dir), entityID: actorID, entity: actor}, nil
+		message: b.hillStepMessage(from, dest, dir), entityID: actorID, entity: actor}, nil
 }
 
 func inReach(a, b CellPosition) bool {

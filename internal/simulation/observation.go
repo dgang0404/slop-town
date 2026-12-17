@@ -376,6 +376,8 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 				tiles[y][x] = "?"
 			case cell.Water:
 				tiles[y][x] = "~"
+			case cell.Steps:
+				tiles[y][x] = "="
 			case cell.Wall:
 				tiles[y][x] = "#"
 			default:
@@ -418,6 +420,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	if self.Place == OnStreet && at.FloorID == b.FloorID {
 		lines = append(lines, b.riverLines(at, visible)...) // street_plan.go
+		if hill := b.hillLine(at); hill != "" {
+			lines[0] = hill
+		}
 	}
 	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) {
 		if members := home.household(); len(members) > 0 {

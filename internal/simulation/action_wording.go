@@ -51,7 +51,7 @@ var dialogueAnswerPhraseIDs = []string{
 
 var sceneNarrationPhraseIDs = []string{
 	"scene-in-apartment", "scene-in-van", "scene-in-basement", "scene-in-hosted-basement",
-	"scene-in-house", "scene-in-living-room", "scene-in-bedroom", "scene-on-street", "scene-on-green", "scene-in-square", "scene-on-bridge", "scene-river-seen",
+	"scene-in-house", "scene-in-living-room", "scene-in-bedroom", "scene-on-street", "scene-on-green", "scene-in-square", "scene-on-bridge", "scene-river-seen", "scene-on-steps", "scene-on-steep-lane",
 	"scene-in-bakery-doorway", "scene-in-bakery", "scene-sitting-down", "scene-tired-legs", "scene-feeling-relieved",
 	"scene-lingering-relief", "scene-footsteps", "scene-door-creak", "scene-clatter", "scene-knock", "scene-thud", "scene-shout-for-help", "scene-scuffle",
 	"scene-dim-light", "scene-good-spirits", "scene-feeling-low", "scene-had-enough-of-people", "scene-want-company",
