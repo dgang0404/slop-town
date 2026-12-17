@@ -46,7 +46,7 @@ func (b *Town) routeStep(start CellPosition, arrived func(CellPosition) bool) (C
 	seen := map[CellPosition]bool{start: true}
 	queue := []step{{at: start}}
 	for i := 0; i < len(queue); i++ {
-		for _, dir := range []Direction{North, East, South, West} {
+		for _, dir := range []Direction{North, East, South, West, Up, Down} { // Up and down a stair too (stairs.go).
 			next, _ := b.stepFrom(queue[i].at, dir)
 			if seen[next] || !b.isFloorCell(next) || b.frontDoorway(next) && !arrived(next) {
 				continue // Nobody walks through someone's front doorway on the way somewhere else.

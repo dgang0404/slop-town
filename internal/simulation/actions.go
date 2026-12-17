@@ -63,7 +63,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		}
 		return options, nil
 	}
-	for _, d := range []Direction{North, East, South, West} {
+	for _, d := range append([]Direction{North, East, South, West}, b.stairWays(b.Entities[actorID].Placement.Cell)...) {
 		offer(ActionMove, ActionArgs{Direction: d})
 	}
 	offer(ActionEnter, ActionArgs{})

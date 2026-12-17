@@ -935,6 +935,8 @@ INSERT INTO pattern VALUES
  ('spatial-emerge-beside','You stand up beside the {name}.'),
  ('spatial-listen','You listen for a moment.'),
  ('spatial-move','You move {direction}.'),
+ ('spatial-stairs-up','You climb the stairs.'),
+ ('spatial-stairs-down','You go down the stairs.'),
  ('spatial-set-state','You {verb} the {name}.'),
  ('spatial-pause-walk','You pause your walk.'),
  ('spatial-lose-destination','You lose sight of your destination.'),

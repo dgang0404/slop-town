@@ -60,6 +60,9 @@ func (s *SideStreet) back() Direction {
 // stepFrom is the square one step away in a direction: a neighbouring
 // square, or across a junction between streets.
 func (b *Town) stepFrom(at CellPosition, dir Direction) (CellPosition, bool) {
+	if dir == Up || dir == Down {
+		return b.stairStep(at, dir) // stairs.go
+	}
 	next, ok := at.neighbor(dir)
 	if !ok {
 		return next, false

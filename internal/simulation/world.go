@@ -335,6 +335,7 @@ type Town struct {
 	Cricket              *CricketMatch               `json:",omitempty"` // A game of cricket on the sports field (cricket.go).
 	Poker                *HoldemTable                `json:",omitempty"` // A hand of poker at a table (holdem.go).
 	SideStreets          []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
+	Stairs               []Stair                     `json:",omitempty"` // Ways between floors (stairs.go).
 	ErrandsDay           int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay              int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
 	Deliveries           []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
@@ -796,6 +797,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validTown(); err != nil {
+		return err
+	}
+	if err := b.validStairs(); err != nil { // stairs.go
 		return err
 	}
 	if err := b.validStreet(); err != nil {

@@ -425,7 +425,10 @@ func (dest CellPosition) neighbor(dir Direction) (CellPosition, bool) {
 }
 
 func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatialEffect, *actionFailure) {
-	dest, ok := b.stepFrom(actor.Placement.Cell, dir) // Across a junction too (side_streets.go).
+	dest, ok := b.stepFrom(actor.Placement.Cell, dir) // Across a junction too (side_streets.go), or a stair (stairs.go).
+	if !ok && (dir == Up || dir == Down) {
+		return spatialEffect{}, b.actionFail("movement_blocked", "fail-no-stairs", "There are no stairs here.")
+	}
 	if !ok {
 		return spatialEffect{}, b.invalidRequest("fail-move-direction", "Choose north, south, east or west.")
 	}

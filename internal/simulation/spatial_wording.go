@@ -3,7 +3,7 @@ package simulation
 
 var spatialPhraseIDs = []string{
 	"spatial-knock-on", "spatial-knock-unanswered", "spatial-hide-behind",
-	"spatial-emerge-beside", "spatial-listen", "spatial-move", "spatial-set-state",
+	"spatial-emerge-beside", "spatial-listen", "spatial-move", "spatial-stairs-up", "spatial-stairs-down", "spatial-set-state",
 	"spatial-pause-walk", "spatial-lose-destination", "spatial-destination-moved",
 	"spatial-take-item", "spatial-take-discreet", "spatial-put-item", "spatial-drop-item", "spatial-drop-quiet",
 	"spatial-walk-toward", "spatial-go-into", "spatial-head-outside", "spatial-step-onto-street",
@@ -38,6 +38,12 @@ func (b *Town) listenMomentMessage() string {
 }
 
 func (b *Town) stepMoveMessage(dir Direction) string {
+	switch dir {
+	case Up:
+		return b.phrase("spatial-stairs-up", "You climb the stairs.")
+	case Down:
+		return b.phrase("spatial-stairs-down", "You go down the stairs.")
+	}
 	d := string(dir)
 	return b.fillPhrase("spatial-move", "You move "+d+".", map[string]string{"direction": d})
 }

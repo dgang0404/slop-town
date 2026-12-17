@@ -801,6 +801,10 @@ func direction(word string) simulation.Direction {
 		return simulation.East
 	case "west", "w":
 		return simulation.West
+	case "up", "u":
+		return simulation.Up
+	case "down", "d":
+		return simulation.Down
 	}
 	return ""
 }
@@ -1079,7 +1083,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionApproach, simulation.ActionArgs{Target: target}, nil
 		}
 		if len(rest) != 1 || direction(rest[0]) == "" {
-			return "", args, errors.New("Choose north, south, east or west.")
+			return "", args, errors.New("Choose north, south, east, west, up or down.")
 		}
 		return simulation.ActionMove, simulation.ActionArgs{Direction: direction(rest[0])}, nil
 	case "give", "hand":
