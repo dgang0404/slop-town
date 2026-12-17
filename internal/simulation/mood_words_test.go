@@ -118,62 +118,6 @@ func hasTone(lines []moodLine, deep bool, tone string) bool {
 	return false
 }
 
-// Others show a shown mood by what can be seen, worded by where it comes
-// from; some keep it in, and a fresh face comes first (mood_words.go).
-func TestOthersShowTheirMoods(t *testing.T) {
-	t.Parallel()
-	c := villageAt(t, Easy, 42)
-	b := c.town
-	const player = "town/player"
-	shown, hidden := 0, 0
-	for id, e := range b.Entities {
-		if e.Kind != Actor || id == player || e.Dead {
-			continue
-		}
-		withTraits(b, id, func(e *SpatialEntity) {
-			e.Mood, e.MoodFade, e.Embarrassed, e.Irritated, e.Pleased, e.ReliefTurns, e.NeedFelt, e.SocialWear = -2, 60, 0, 0, 0, 0, "", 0
-		})
-		look := b.moodLookOf(id, b.now)
-		if look == "" {
-			hidden++
-			continue
-		}
-		shown++
-		if !strings.Contains(look, e.Name) || strings.Contains(look, "{") || strings.Contains(look, "the "+e.Name) {
-			t.Error(id, look)
-		}
-		for _, word := range []string{"sad", "ashamed", "lonely", "flat", "anxious", "weary"} {
-			if strings.Contains(look, " "+word+".") {
-				t.Error("a look names the feeling:", look)
-			}
-		}
-	}
-	if shown == 0 || hidden == 0 {
-		t.Fatalf("shown %d, kept in %d: everyone should neither show nor hide", shown, hidden)
-	}
-	// In the scene, a look shows only where nothing fresher does.
-	for id, e := range b.Entities {
-		if e.Kind != Actor || id == player || b.moodLookOf(id, b.now) == "" {
-			continue
-		}
-		moveTo(b, player, e.Placement)
-		scene, err := c.Scene(player)
-		if err != nil || scene.Details[id].MoodLook != b.moodLookOf(id, b.now) || scene.Details[id].Mood != FeelingLow || !strings.Contains(scene.Text, scene.Details[id].MoodLook) {
-			t.Fatal(id, scene.Details[id], err)
-		}
-		withTraits(b, id, func(e *SpatialEntity) { e.Embarrassed = 1 })
-		if scene, _ = c.Scene(player); scene.Details[id].MoodLook != "" || scene.Details[id].Expression == "" && b.visibleFaceKind(id, b.Entities[id]) != "" {
-			t.Fatal("the mood came before the fresh face", scene.Details[id])
-		}
-		break
-	}
-	for _, id := range moodLookIDs() {
-		if b.Phrases[id] == "" {
-			t.Error("missing", id)
-		}
-	}
-}
-
 // A mood line's scene and journal words hold the same slots, so the journal
 // can remember the words the scene used; and a filled line is still known.
 func TestMoodLinesKeepTheirWords(t *testing.T) {

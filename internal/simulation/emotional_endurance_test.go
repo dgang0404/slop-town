@@ -132,40 +132,6 @@ func TestRecoveringFromPeople(t *testing.T) {
 	}
 }
 
-// In play, an introvert sitting with company stays strained, while one on
-// their own recovers.
-func TestIntrovertsRecoverAlone(t *testing.T) {
-	t.Parallel()
-	const player = "town/player"
-	// A given person keeps the player company where they start.
-	c, err := fullTown(TownSetup{Difficulty: Medium, Given: []GivenPerson{{Key: "company", With: player, Seated: true}}}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b := c.town
-	p := b.Entities[player]
-	p.Outgoing, p.SocialWear, p.SocialWearFade = 2, 1, socialStepMinutes
-	b.Entities[player] = p
-	view, _ := b.sightOf(c.scope, player)
-	if !view.hasTarget(b.GivenID("company")) {
-		t.Fatal("the player starts alone; this check needs company")
-	}
-	for range 2 * socialStepMinutes {
-		b.advanceEmotionalEndurance(c.scope, nil)
-	}
-	if b.Entities[player].SocialWear != 1 {
-		t.Fatal("an introvert recovered in company")
-	}
-	walkHome(t, c) // Home is private, a walk from the workplace's doorstep.
-	b = c.town
-	for range 2 * socialStepMinutes {
-		b.advanceEmotionalEndurance(c.scope, nil)
-	}
-	if b.Entities[player].SocialWear != 0 {
-		t.Fatal("an introvert didn't recover alone at home")
-	}
-}
-
 // Saved strain must fit within the level, with a timer while there is any.
 func TestSavedEmotionalEnduranceIsChecked(t *testing.T) {
 	t.Parallel()

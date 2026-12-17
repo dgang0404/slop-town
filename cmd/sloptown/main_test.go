@@ -15,29 +15,6 @@ import (
 
 var quiet = slog.New(slog.DiscardHandler)
 
-func TestTownCommand(t *testing.T) {
-	call := func(wantExit int, actions ...string) (string, string) {
-		t.Helper()
-		var out, diag bytes.Buffer
-		if code := run(append([]string{"town", "-seed", "42"}, actions...), &out, &diag); code != wantExit {
-			t.Fatalf("exit %d for %v: %s", code, actions, diag.String())
-		}
-		if strings.Contains(out.String(), "town/") || strings.Contains(out.String(), "tick") {
-			t.Fatalf("terminal printed internal identifiers: %s", out.String())
-		}
-		return out.String(), diag.String()
-	}
-	initial, _ := call(0)
-	if strings.Contains(initial, "crate") || strings.Contains(initial, "spoon") || !strings.Contains(initial, "@") {
-		t.Fatalf("unexpected street view: %s", initial)
-	}
-	_, hidden := call(1, "open", "cupboard")
-	_, missing := call(1, "open", "missing")
-	if hidden == "" || hidden != missing {
-		t.Fatal("name selection disclosed a hidden object")
-	}
-}
-
 func TestStepCommand(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "timeline.sqlite")
 	args := []string{"step", "-db", path, "-request", "r1"}

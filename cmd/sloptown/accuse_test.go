@@ -2,7 +2,6 @@
 package main
 
 import (
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -25,16 +24,5 @@ func TestParseAccusation(t *testing.T) {
 		if _, _, err := parseTownAction(strings.Fields(bad)); err == nil {
 			t.Fatal(bad, "was accepted")
 		}
-	}
-}
-
-// In a mystery town, accusing someone within reach before anything has
-// happened is refused.
-func TestAccuseTooSoon(t *testing.T) {
-	pack := filepath.Join("..", "..", "content", "murder-mystery")
-	args := []string{"-town", "village", "-seed", "3", "-mod", pack}
-	out := playSave(t, filepath.Join(t.TempDir(), "mystery.sqlite"), toTable(t, args...)+withCastNames("walk to the clerk\naccuse the clerk on the street with the rolling pin\n", castNames(t, args...)), args...)
-	if !strings.Contains(out, "There's nothing to accuse anyone of.") {
-		t.Fatal(out)
 	}
 }

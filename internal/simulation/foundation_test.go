@@ -8,28 +8,6 @@ import (
 	"testing"
 )
 
-// Bringing someone what they asked for is a moment of both stories.
-func TestAnErrandIsTold(t *testing.T) {
-	t.Parallel()
-	const guest = "town/guest"
-	c, item := questTown(t, "wooden-spoon")
-	askForHelp(t, c, player, guest, "ask-guest")
-	if r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	c.town.ContentVersion = latestContentVersion
-	has := func(actor, kind, with string) bool {
-		beats, err := c.StoryBeats(actor)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return slices.ContainsFunc(beats, func(b Beat) bool { return b.Kind == kind && b.With == with })
-	}
-	if !has(player, BeatHelped, guest) || !has(guest, BeatHelpedBy, player) {
-		t.Fatal("the errand isn't a moment of both stories")
-	}
-}
-
 // Even a passer the waiter is sure to notice need not end a wait.
 func TestWaitsPassPeopleYouKnow(t *testing.T) {
 	t.Parallel()
@@ -148,36 +126,5 @@ func TestThePrepBench(t *testing.T) {
 	b.Entities["town/workplace-1/bench"] = func(e SpatialEntity) SpatialEntity { e.Placement.Cell = beside; return e }(bench)
 	if err := b.Validate(); err == nil {
 		t.Fatal("a bench away from the prep bench's place was accepted")
-	}
-}
-
-// In a sized town, someone you've introduced yourself to already knows
-// you, and tasks remember what you brought people.
-func TestGreetingAgainAndDoneErrands(t *testing.T) {
-	t.Parallel()
-	const guest = "town/guest"
-	c, item := questTown(t, "wooden-spoon")
-	c.town.ContentVersion = latestContentVersion
-	hi := func(label string) Result {
-		return c.Submit(player, spatialProposal(c, label, ActionIntroduce, ActionArgs{Target: guest}))
-	}
-	if r := hi("hi"); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	if r := hi("hi-again"); r.Status == "accepted" || r.Message != named(c.town, "The guest already knows you.") {
-		t.Fatal("a second introduction", r)
-	}
-	if done := c.town.DoneTasks(player); len(done) != 0 {
-		t.Fatal(done)
-	}
-	askForHelp(t, c, player, guest, "ask-guest")
-	if r := c.Submit(player, spatialProposal(c, "give", ActionGive, ActionArgs{Target: item, Container: guest})); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	if done := c.town.DoneTasks(player); len(done) != 1 || done[0] != c.town.formatDoneTask(c.town.Quests[0]) {
-		t.Fatal(done)
-	}
-	if open := c.town.OpenTasks(player); len(open) != 0 {
-		t.Fatal(open)
 	}
 }

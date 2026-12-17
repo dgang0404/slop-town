@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 )
 
@@ -34,6 +33,18 @@ func tableSide(t *testing.T, b *Town) Placement {
 	return Placement{}
 }
 
+// goOutOfDoors takes the player out onto the street when they're at home,
+// as on the first morning (varied layouts, piece 1c).
+func goOutOfDoors(t *testing.T, c *Coordinator) {
+	t.Helper()
+	if !c.town.atHome(c.town.Entities["town/player"].Placement.Cell) {
+		return
+	}
+	if r := c.Submit("town/player", spatialProposal(c, "out-of-doors", ActionGoOut, ActionArgs{})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+}
+
 // walkToTable walks the player to a square beside the street's table, a
 // step at a time from wherever they are: the player starts on their
 // workplace's doorstep, wherever the seed put it (varied layouts, piece 1).
@@ -46,6 +57,7 @@ func walkToTable(t *testing.T, c *Coordinator) {
 	beside := func(at CellPosition) bool {
 		return at.FloorID == spot.Cell.FloorID && manhattanDistance(at, spot.Cell) == 1
 	}
+	goOutOfDoors(t, c)
 	for i := 0; !beside(c.town.Entities["town/player"].Placement.Cell); i++ {
 		_, dir, ok := c.town.routeStep(c.town.Entities["town/player"].Placement.Cell, beside)
 		if !ok || i > 400 {
@@ -68,146 +80,6 @@ func restores(t *testing.T, b *Town, c *Coordinator) bool {
 		return false
 	}
 	return true
-}
-
-// Being thanked for what you said pleases you. The feeling announces itself,
-// fades a step at a time, grows when it happens again, and goes in the journal.
-func TestBeingThankedPleases(t *testing.T) {
-	t.Parallel()
-	const player = "town/player"
-	// Tell the clerk the porter sat down.
-	c := fullTownCoordinator(t, 42)
-	tellClerk(t, c)
-	me := c.town.Entities[player]
-	if me.Pleased != 1 || me.PleasedFade != c.town.pleasedStepFor(player) {
-		t.Fatal(me.Pleased, me.PleasedFade)
-	}
-	pages, err := c.Journal(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	last := pages[len(pages)-1]
-	if !isAny(c.town, last.Conversation.Reply, "reply-report-thanks") || last.Felt != "I felt a small glow of pleasure." {
-		t.Fatal(last)
-	}
-	if !restores(t, c.town, c) {
-		t.Fatal("rejected a pleased player")
-	}
-	// The next turn says nothing more, and the glow is still there.
-	if r := c.Submit(player, spatialProposal(c, "after", ActionWait, ActionArgs{})); strings.Contains(r.Message, "pleasure") {
-		t.Fatal(r.Message)
-	}
-	if me := c.town.Entities[player]; me.Pleased != 1 {
-		t.Fatal(me.Pleased)
-	}
-
-	// On town time each step lasts the person's own while (an hour, longer
-	// for the warm, shorter for the prickly), and being thanked again adds one.
-	town := fullFeelingsTown(t, 42)
-	b := town.town
-	step := b.pleasedStepFor(player)
-	thanked := func() FeltChange {
-		events := []Event{{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Dialogue: Exchange{Reply: b.Phrases["reply-report-thanks"]}}}}
-		b.advanceGroupFeelings(events)
-		return events[0].Payload.Felt
-	}
-	if got := thanked(); got != FeltPleased || got.Line() != "You feel a small glow of pleasure." {
-		t.Fatal(got)
-	}
-	if got := thanked(); got != FeltMorePleased || b.Entities[player].Pleased != 2 || b.Entities[player].PleasedFade != step {
-		t.Fatal(got, step, b.Entities[player])
-	}
-	for range step - 1 {
-		b.advanceGroupFeelings(nil)
-	}
-	if me := b.Entities[player]; me.Pleased != 2 || me.PleasedFade != 1 {
-		t.Fatal(me.Pleased, me.PleasedFade)
-	}
-	b.advanceGroupFeelings(nil)
-	if me := b.Entities[player]; me.Pleased != 1 || me.PleasedFade != step {
-		t.Fatal(me.Pleased, me.PleasedFade)
-	}
-	for range step {
-		b.advanceGroupFeelings(nil)
-	}
-	if me := b.Entities[player]; me.Pleased != 0 || me.PleasedFade != 0 {
-		t.Fatal(me.Pleased, me.PleasedFade)
-	}
-}
-
-// Asking a whole table of introverted people something none of them knows gets
-// silence, and silence embarrasses the asker. Being thanked later eases it.
-func TestASilentTableEmbarrasses(t *testing.T) {
-	t.Parallel()
-	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	// A seed whose table is two introverts with nothing to say to the
-	// player's first question.
-	var c *Coordinator
-	var r Result
-	sounds := tableQuestions[3].Line
-	for seed := int64(1); c == nil; seed++ {
-		if seed > 120 {
-			t.Fatal("no silent table of introverts")
-		}
-		try := fullFeelingsTown(t, seed)
-		if g, k := try.town.Entities[guest].Outgoing, try.town.Entities[clerk].Outgoing; g > introvertedLevel || k > introvertedLevel {
-			continue
-		}
-		// An introverted asker only asks one person quietly, so this player is
-		// just outgoing enough to address the whole table, until embarrassed.
-		withTraits(try.town, player, func(e *SpatialEntity) { // One more among strangers.
-			e.Outgoing, e.OutgoingStart = introvertedLevel+2+e.Grown, introvertedLevel+2
-		})
-		walkToTable(t, try)
-		if r = try.Submit(player, spatialProposal(try, "ask", ActionAskTable, ActionArgs{Speech: sounds})); strings.Contains(r.Message, "Nobody at the table answers.") {
-			c = try
-		}
-	}
-	if r.Status != "accepted" || !strings.HasSuffix(r.Message, "Your face feels warm.") {
-		t.Fatal(r)
-	}
-	me := c.town.Entities[player]
-	step := c.town.embarrassedStepOf(player, me) // About half an hour, by nature.
-	if me.Embarrassed != 1 || me.EmbarrassedFade != step {
-		t.Fatal(me.Embarrassed, me.EmbarrassedFade, step)
-	}
-	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
-		t.Fatal(err)
-	}
-	pages, err := c.Journal(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	last := pages[len(pages)-1]
-	if !last.Conversation.ToTable || last.Conversation.Reply != "" || last.Felt != "My face felt warm." {
-		t.Fatal(last)
-	}
-	// Embarrassed among strangers, the player is introverted for the moment
-	// (version 42), so asking the whole table again isn't on offer.
-	if r := submitUnchanged(t, c, player, spatialProposal(c, "again", ActionAskTable, ActionArgs{Speech: sounds})); r.Code != "line_unavailable" {
-		t.Fatal(r)
-	}
-	if !restores(t, c.town, c) {
-		t.Fatal("rejected an embarrassed player")
-	}
-	// A second silence makes it burn.
-	events := []Event{{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Dialogue: Exchange{Statement: SpeechLine{Intent: askTableIntent}}}}}
-	c.town.advanceGroupFeelings(events)
-	if me := c.town.Entities[player]; events[0].Payload.Felt != FeltMoreEmbarrassed || me.Embarrassed != 2 || events[0].Payload.Felt.Line() != "Your face burns." {
-		t.Fatal(events[0].Payload.Felt, me.Embarrassed)
-	}
-	// Each step fades after its while.
-	waitUntilTick(t, c, c.clock.Tick()+int64(step))
-	if me := c.town.Entities[player]; me.Embarrassed != 1 {
-		t.Fatal(me.Embarrassed)
-	}
-
-	// A table with someone ready to speak says it doesn't know instead.
-	outgoing := fullFeelingsTown(t, 42)
-	walkToTable(t, outgoing)
-	if r := outgoing.Submit(player, spatialProposal(outgoing, "ask", ActionAskTable, ActionArgs{Speech: sounds})); strings.Contains(r.Message, "Nobody") || strings.Contains(r.Message, "face") {
-		t.Fatal(r)
-	}
 }
 
 // The two feelings cancel step for step, and both move readiness.

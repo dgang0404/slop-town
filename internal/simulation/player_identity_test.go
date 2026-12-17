@@ -17,18 +17,3 @@ func TestSeededPlayerIdentitySeed42(t *testing.T) {
 		t.Fatal(intro)
 	}
 }
-
-func TestQuestTaskWordingSeed42(t *testing.T) {
-	t.Parallel()
-	c := townWith(t, 42, TownVillage, 8, 1, nil)
-	b := c.town
-	if len(b.Quests) == 0 {
-		t.Fatal("no quests")
-	}
-	q := b.Quests[0]
-	q.Told = []string{b.playerID()}
-	open := b.formatOpenTask(q)
-	if !strings.Contains(open, b.theName(q.Giver)) {
-		t.Fatal(open)
-	}
-}

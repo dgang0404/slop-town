@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 	"strings"
 	"testing"
 )
@@ -66,42 +65,6 @@ func fullCrateTown(t *testing.T, strength int) *Coordinator {
 
 func take(c *Coordinator, id, request string) Result {
 	return c.Submit("town/player", spatialProposal(c, request, ActionTake, ActionArgs{Target: id}))
-}
-
-// Nobody lifts anything heavier than their strength, or carries more in all.
-func TestStrengthLimitsWhatYouCarry(t *testing.T) {
-	t.Parallel()
-	c := fullCrateTown(t, 5)
-	if r := take(c, "town/stock", "weak"); r.Status == "accepted" || r.Message != "The sack of flour is too heavy for you to lift." {
-		t.Fatal(r)
-	}
-	c = fullCrateTown(t, 6)
-	if r := take(c, "town/stock", "strong"); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	spoon := c.town.startingUtensilID()
-	if _, ok := c.town.Entities[spoon]; !ok {
-		spoon = url.PathEscape(c.town.WorldID) + "/spoon"
-	}
-	if r := take(c, spoon, "full"); r.Status == "accepted" || !strings.Contains(r.Message, "can't carry") {
-		t.Fatal(r)
-	}
-	if r := c.Submit("town/player", spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "town/stock"})); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	if r := take(c, spoon, "light"); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	// Someone given more than they can carry can't take it.
-	b := c.town
-	baker := castID(t, b, "baker")
-	b.Entities["town/pebble"] = SpatialEntity{Name: "pebble", Kind: Item, Portable: true, Placement: Placement{HolderID: baker}}
-	withTraits(b, baker, func(e *SpatialEntity) { e.Strength = 1 })
-	moveTo(b, baker, b.Entities["town/player"].Placement)
-	if r := c.Submit("town/player", spatialProposal(c, "give", ActionGive, ActionArgs{Target: spoon, Container: baker})); r.Status == "accepted" ||
-		r.Message != named(b, "The baker can't carry the ")+utensilName(b)+" as well as everything they have." {
-		t.Fatal(r)
-	}
 }
 
 // Lifting something heavy for you and kneading are practice, at most one

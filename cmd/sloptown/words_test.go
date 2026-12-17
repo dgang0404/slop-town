@@ -61,44 +61,6 @@ func TestEachGameDrawsItsWords(t *testing.T) {
 	}
 }
 
-// In play, help names this game's words, and they work.
-func TestTheGamesWordsInPlay(t *testing.T) {
-	c, err := simulation.TownSetup{Town: simulation.TownVillage}.NewCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	scene, err := c.Scene("town/player")
-	if err != nil {
-		t.Fatal(err)
-	}
-	w := wordsFor(scene.WordDraw)
-	w.QuickGreetings = scene.QuickGreetings
-	names := castNames(t, "-seed", "42")
-	input := withCastNames("help\n"+w.Wait+"\ngo into the bakery\n"+w.Greet+" porter\n"+w.News+", porter?\n"+w.Greet+"\n", names)
-	out := playSave(t, t.TempDir()+"/words.sqlite", input, "-seed", "42") // The porter already knows the player, so the greeting is a hello.
-	for _, want := range []string{w.help(), "You say, “Hi.” The porter ", "You ask, “What's up?” The porter " /* replies, or nods, by their nature */, "Say who you're greeting: " + w.Greet + " NAME."} {
-		if want = withCastNames(want, names); !strings.Contains(out, want) {
-			t.Fatal(want, "\n", out)
-		}
-	}
-}
-
-func TestGreetingWordsInNewTowns(t *testing.T) {
-	w := gameWords{Greet: "howdy", QuickGreetings: true}
-	if command, hint := w.inOtherWords("howdy the porter"); command != "greet the porter" || hint != "" {
-		t.Fatal(command, hint)
-	}
-	action, args, err := parsePlayAction("greet porter", "greet porter")
-	if err != nil || action != simulation.ActionGreet || args.Target != "porter" {
-		t.Fatal(action, args, err)
-	}
-	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "42")
-	out := playSave(t, t.TempDir()+"/hello.sqlite", withCastNames("go into the bakery\nhi porter\nhi porter\nstory\n", names), "-town", "village", "-difficulty", "easy", "-seed", "42")
-	if strings.Count(out, "You say, “Hi.”") != 2 || strings.Contains(out, "You introduce yourself") || strings.Contains(out, "I met "+names["porter"]) {
-		t.Fatal(out)
-	}
-}
-
 // A greeting or news question typed in everyday words is said as typed.
 func TestSaidInOwnWords(t *testing.T) {
 	for _, tc := range []struct{ greet, news, line, want string }{

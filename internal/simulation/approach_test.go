@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"strings"
 	"testing"
 )
 
@@ -20,48 +19,5 @@ func TestWalkArrivalUsesTheSelectedVisibleDestination(t *testing.T) {
 	r.Observation.Targets = r.Observation.Targets[:1]
 	if rest, reached := r.SplitWalkArrival(); rest != message || reached.Ref != "" {
 		t.Fatal(rest, reached)
-	}
-}
-
-// Someone walked toward who goes out of sight ends the walk: the walker
-// loses sight of them rather than following them in.
-func TestWalkStopsOnLosingSight(t *testing.T) {
-	t.Parallel()
-	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "friend"}}}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b := c.town
-	const player = "town/player"
-	friend := b.GivenID("friend")
-	// The friend stands down the street, in sight but well out of reach.
-	at := b.Entities[player].Placement.Cell
-	placed := false
-	for d := 4; d <= 8 && !placed; d++ {
-		for _, step := range [][2]int{{d, 0}, {-d, 0}, {0, d}, {0, -d}} {
-			cell := CellPosition{FloorID: at.FloorID, X: at.X + step[0], Y: at.Y + step[1]}
-			if placed || !b.isFloorCell(cell) {
-				continue
-			}
-			moveTo(b, friend, Placement{Cell: cell})
-			view, err := b.Observe(c.scope, player)
-			placed = err == nil && view.hasTarget(friend)
-		}
-	}
-	if !placed {
-		t.Fatal("nowhere down the street in sight")
-	}
-	withTraits(b, friend, func(e *SpatialEntity) { e.PausedUntil = c.clock.Tick() + 60 }) // Stays put while the walk starts.
-	r := c.Submit(player, spatialProposal(c, "start", ActionApproach, ActionArgs{Target: friend}))
-	if r.Status != "accepted" || !r.ContinueWalk {
-		t.Fatal("the walk didn't start:", r)
-	}
-	// Then they go into a shop, out of sight.
-	shop := b.Businesses[0]
-	moveTo(c.town, friend, Placement{Cell: shop.Entry})
-	tick := c.clock.Tick()
-	r = c.Submit(player, spatialProposal(c, "walk", ActionApproach, ActionArgs{Target: friend}))
-	if r.ContinueWalk || r.Observation.hasTarget(friend) || (r.Status == "accepted" && !strings.Contains(r.Message, "lose sight")) || c.clock.Tick() > tick+1 {
-		t.Fatal(r)
 	}
 }

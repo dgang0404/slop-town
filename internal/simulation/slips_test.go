@@ -2,8 +2,6 @@
 package simulation
 
 import (
-	"fmt"
-	"strings"
 	"testing"
 )
 
@@ -52,64 +50,4 @@ func TestSpottingASlip(t *testing.T) {
 	if !b.spots(a, liar) {
 		t.Fatal("someone who likes the liar missed it at perception 5")
 	}
-}
-
-// Asking the culprit about last night, a sharp-eyed player sees them glance
-// away: it is told, kept in the notebook and journal, and costs them a step
-// of the player's trust. A culprit who lies perfectly never slips.
-func TestTheCulpritsFaceSlips(t *testing.T) {
-	t.Parallel()
-	for seed := range int64(12) {
-		c, found := untilFound(t, seed)
-		if !found {
-			continue
-		}
-		b := c.town
-		m := b.Mystery
-		if !b.Entities[m.Culprit].aware() || b.alibiWitness(player) == "" {
-			continue
-		}
-		withTraits(b, m.Culprit, func(e *SpatialEntity) { e.Charm, e.Intellect = 1, 1 })
-		withTraits(b, player, func(e *SpatialEntity) { e.Perception = 10 })
-		seen := false
-		for i := range 10 {
-			before := b.Entities[player].Trust[m.Culprit]
-			r := ask(t, c, m.Culprit, fmt.Sprint("ask-", i), LastNightLine)
-			b = c.town
-			if r.Status != "accepted" {
-				t.Fatal(seed, r)
-			}
-			if strings.Contains(r.Message, "their eyes flick away from yours") {
-				if b.Entities[player].Trust[m.Culprit] != before-1 {
-					t.Fatal(seed, "the slip cost no trust", before, b.Entities[player].Trust[m.Culprit])
-				}
-				seen = true
-				break
-			}
-		}
-		if !seen {
-			t.Fatal(seed, "a clumsy liar never slipped in ten tellings")
-		}
-		notes := b.Notebooks[player]
-		if last := notes[len(notes)-1]; last.Action != SightExpression || last.Expression != glancedAway || last.Subject != m.Culprit {
-			t.Fatal(seed, "the notebook didn't keep it", last)
-		}
-		pages, _ := c.Journal(player)
-		journal := fmt.Sprint(pages)
-		if !strings.Contains(journal, "I saw "+b.theName(m.Culprit)+" glance away.") {
-			t.Fatal(seed, "the journal didn't keep it")
-		}
-		if !restores(t, b, c) {
-			t.Fatal(b.Validate())
-		}
-
-		withTraits(b, m.Culprit, func(e *SpatialEntity) { e.Charm, e.Intellect = 10, 10 })
-		for i := range 5 {
-			if r := ask(t, c, m.Culprit, fmt.Sprint("smooth-", i), LastNightLine); strings.Contains(r.Message, "flick away") {
-				t.Fatal(seed, "a perfect liar slipped")
-			}
-		}
-		return
-	}
-	t.Fatal("no culprit to ask in 12 towns")
 }

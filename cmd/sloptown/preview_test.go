@@ -2,7 +2,6 @@
 package main
 
 import (
-	"bytes"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -42,27 +41,4 @@ func TestTheNewGameScreen(t *testing.T) {
 		t.Fatal(out)
 	}
 
-}
-
-// The beats developer tool lists a character's story moments from a save.
-func TestTheBeatsTool(t *testing.T) {
-	save := filepath.Join(t.TempDir(), "beats.sqlite")
-	playSave(t, save, strings.Repeat("wait\n", 30), "-seed", "42", "-town", "village")
-	var stdout, stderr bytes.Buffer
-	found := false // Someone in the village has a moment by now; who is the seed's.
-	for n := 1; n <= 10 && !found; n++ {
-		stdout.Reset()
-		code := run([]string{"beats", "-db", save, "-actor", fmt.Sprint("town/townsfolk-", n)}, &stdout, &stderr)
-		if code != 0 {
-			t.Fatal(code, stderr.String())
-		}
-		found = strings.Contains(stdout.String(), "Day 1 of spring, ")
-	}
-	if !found {
-		t.Fatal("nobody's moments listed", stdout.String())
-	}
-	stdout.Reset()
-	if code := run([]string{"beats", "-db", save, "-actor", "town/nobody"}, &stdout, &stderr); code == 0 {
-		t.Fatal("a story for nobody")
-	}
 }

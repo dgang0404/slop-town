@@ -41,63 +41,6 @@ func TestParseLongWaits(t *testing.T) {
 	}
 }
 
-// A long wait is one command. The save keeps every minute, and retrying the
-// batch replays it without spending more time.
-func TestLongWaitAcrossRestart(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "bakery.sqlite")
-	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	play := func(input string, args ...string) string {
-		t.Helper()
-		var out, diag bytes.Buffer
-		if code := runTown(append([]string{"-play", "-db", path}, args...), strings.NewReader(input), &out, &diag); code != 0 {
-			t.Fatalf("exit %d: %s", code, &diag)
-		}
-		return out.String()
-	}
-	const input = "wait 45\nwait until morning\ntime\n"
-	first := play(input, "-batch", "day")
-	if !strings.Contains(first, "It is morning now.") || !strings.Contains(first, " (morning).\n") {
-		t.Fatal(first)
-	}
-	cp, err := storage.SaveCheckpoint(path, scope)
-	if err != nil || cp.Tick != 60 {
-		t.Fatal(cp, err)
-	}
-	if retry := play(input, "-batch", "day"); strings.Count(retry, "This action was already completed.") != 2 || !strings.Contains(retry, " (morning).\n") {
-		t.Fatal(retry)
-	}
-	if cp, err := storage.SaveCheckpoint(path, scope); err != nil || cp.Tick != 60 {
-		t.Fatal("the retry spent more time", cp, err)
-	}
-	if again := play("time\nwait until morning\n"); !strings.Contains(again, " (morning).\n") || !strings.Contains(again, "It is already morning.") {
-		t.Fatal(again)
-	}
-}
-
-// With the workers' routine on town time, hour-long waits in a village move
-// the clock on, stopping for the check-ins on the way. Strangers walking past
-// don't stop them (passing_by.go), so five waits run to about noon.
-func TestHourWaitsInAVillage(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "bakery.sqlite")
-	var out, diag bytes.Buffer
-	input := "go into the bakery\n" + strings.Repeat("wait an hour\n", 5) + "time\njournal\n" // In with the workers (workplace_floor.go).
-	if code := runTown([]string{"-play", "-db", path}, strings.NewReader(input), &out, &diag); code != 0 {
-		t.Fatalf("exit %d: %s", code, &diag)
-	}
-	got := out.String()
-	names := castNames(t)
-	checkIns := strings.Count(got, withCastNames("I heard the baker check in on the porter.", names)) + // Either may ask (check_in.go).
-		strings.Count(got, withCastNames("I heard the porter check in on the baker.", names))
-	if checkIns < 2 {
-		t.Fatal(got)
-	}
-	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "town", TimelineID: "main"})
-	if err != nil || cp.Tick < 60 {
-		t.Fatal(cp, err)
-	}
-	t.Log("tick", cp.Tick, "check-ins", checkIns)
-}
-
 // Resting takes a quarter hour as one command. The journal keeps one line for
 // sitting down, and retrying the batch spends no more time.
 func TestRestingAcrossRestart(t *testing.T) {

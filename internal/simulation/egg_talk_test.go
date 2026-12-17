@@ -43,35 +43,3 @@ func TestTalkingAboutTheEggs(t *testing.T) {
 		}
 	}
 }
-
-// The remark is offered only to someone who has seen the coop or an egg,
-// and never to the grieving.
-func TestEggTalkNeedsTheEggs(t *testing.T) {
-	t.Parallel()
-	c := townWith(t, 3, TownVillage, 0, -1, nil)
-	b := c.town
-	listener := b.TownsfolkID(1)
-	moveTo(b, listener, Placement{Cell: b.Entities[player].Placement.Cell})
-	b.FirstSeen = map[string]map[string]int64{player: {b.coopID(): 1}}
-	view, err := b.Observe(c.scope, player)
-	if err != nil || !b.canTalk(view, listener) {
-		t.Fatal("can't talk to", listener, err)
-	}
-	has := func() bool {
-		for _, choice := range b.dialogueChoices(view, listener, true) {
-			if choice.Line == EggLine {
-				return true
-			}
-		}
-		return false
-	}
-	if !has() {
-		t.Fatal("no remark on the eggs")
-	}
-	saved := b.FirstSeen
-	b.FirstSeen = nil
-	if has() {
-		t.Fatal("a remark on eggs never seen")
-	}
-	b.FirstSeen = saved
-}

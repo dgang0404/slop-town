@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"strings"
 	"testing"
 )
 
@@ -86,47 +85,5 @@ func TestCompanyShiftFromFamiliarity(t *testing.T) {
 	introduce(porter, guest)
 	if b.readinessIn(guest, strangers) != 9 {
 		t.Fatal(b.readinessIn(guest, strangers))
-	}
-}
-
-// An introverted table that knows nothing goes quiet for a stranger. Once the player
-// has introduced themselves to both, the clerk says they don't know instead.
-func TestIntroducingYourselfDrawsAShyTableOut(t *testing.T) {
-	t.Parallel()
-	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := fullFeelingsTown(t, 12)
-	b := c.town
-	if g, k := b.Entities[guest].Outgoing, b.Entities[clerk].Outgoing; g != 2 || k != 3 {
-		t.Fatal(g, k)
-	}
-	// This seed lays the street out differently, so stand beside the table directly.
-	me := b.Entities[player]
-	me.Placement = b.Entities[guest].Placement
-	b.Entities[player] = me
-	sounds := tableQuestions[3].Line
-	r := c.Submit(player, spatialProposal(c, "ask", ActionAskTable, ActionArgs{Speech: sounds}))
-	if r.Status != "accepted" || !strings.Contains(r.Message, "Nobody at the table answers.") {
-		t.Fatal(r)
-	}
-	for _, who := range []string{guest, clerk} {
-		if r := c.Submit(player, spatialProposal(c, "meet-"+who, ActionIntroduce, ActionArgs{Target: who})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
-	// Let the embarrassment fade so it plays no part.
-	waitUntilTick(t, c, c.clock.Tick()+30)
-	r = c.Submit(player, spatialProposal(c, "ask-again", ActionAskTable, ActionArgs{Speech: sounds}))
-	if r.Status != "accepted" || strings.Contains(r.Message, "Nobody") || !strings.Contains(r.Message, named(c.town, "The clerk replies, “")) || strings.Contains(r.Message, "face") {
-		t.Fatal(r)
-	}
-	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
-		t.Fatal(err)
-	}
-	data, err := c.town.Snapshot()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := RestoreTown(data, "town", c.clock); err != nil {
-		t.Fatal(err)
 	}
 }

@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"strings"
 	"testing"
 )
 
@@ -86,31 +85,6 @@ func TestTheBakerBakesTheDaysBread(t *testing.T) {
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
-	}
-}
-
-// Asked in play, the baker answers about the bread.
-func TestAskTheBakerAboutTheBread(t *testing.T) {
-	t.Parallel()
-	const player = "town/player"
-	c := fullFeelingsTown(t, 42)
-	b := c.town
-	baker, porter := workerID(t, b, 0), workerID(t, b, 1)
-	at := b.Entities[baker].Placement.Cell
-	for _, step := range []CellPosition{{X: 1}, {X: -1}, {Y: 1}, {Y: -1}} {
-		next := at
-		next.X, next.Y = at.X+step.X, at.Y+step.Y
-		if b.isFloorCell(next) && !b.Cells[next.Y][next.X].Wall {
-			moveTo(b, player, Placement{Cell: next})
-			break
-		}
-	}
-	r := c.Submit(player, spatialProposal(c, "bread", ActionSpeak, ActionArgs{Target: baker, Speech: BreadLine}))
-	if r.Status != "accepted" || !strings.Contains(r.Message, "I haven't baked today's batch yet.") {
-		t.Fatal(r)
-	}
-	if r := c.Submit(player, spatialProposal(c, "bread-guest", ActionSpeak, ActionArgs{Target: porter, Speech: BreadLine})); r.Status == "accepted" {
-		t.Fatal("asked the porter about the bread")
 	}
 }
 

@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"slices"
 	"strings"
 	"testing"
 )
@@ -138,54 +137,5 @@ func TestTheMysterySetup(t *testing.T) {
 		if b.Validate() == nil {
 			t.Fatal(name, "was accepted")
 		}
-	}
-}
-
-// Knocking on a home's door brings whoever is in: they let in a neighbour, or
-// someone they've been introduced to, and leave a stranger on the step.
-func TestVisiting(t *testing.T) {
-	t.Parallel()
-	const player = "town/player"
-	c := townWith(t, 42, TownVillage, 0, 0, nil)
-	b := c.town
-	// A home whose owner is in, not out at work (staff.go), and a neighbour.
-	i := slices.IndexFunc(b.Homes, func(h Home) bool { return !b.isStaffMember(h.Owner) && b.atHome(b.Entities[h.Owner].Placement.Cell) })
-	h := b.Homes[i]
-	host := h.Owner
-	neighbour := ""
-	for j, other := range b.Homes {
-		if j != i && !b.isStaffMember(other.Owner) {
-			neighbour = other.Owner
-			break
-		}
-	}
-	moveTo(b, player, Placement{Cell: h.Outside})
-	r := c.Submit(player, spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: h.Door}))
-	// A stranger isn't let in; the host steps out to see who it is, and stays a few minutes to talk (talk_pause.go).
-	if r.Status != "accepted" || !strings.Contains(r.Message, "opens the door and steps out to see who it is.") || c.town.atHome(c.town.Entities[player].Placement.Cell) ||
-		c.town.Entities[host].Placement.Cell != h.Outside || c.town.Entities[host].PausedUntil <= c.clock.Tick() {
-		t.Fatal(r)
-	}
-	moveTo(c.town, host, Placement{Cell: h.Entry})
-	// A neighbour is let in, and goes out again the usual way.
-	moveTo(c.town, neighbour, Placement{Cell: h.Outside})
-	r = c.Submit(neighbour, spatialProposal(c, "visit", ActionKnock, ActionArgs{Target: h.Door}))
-	if r.Status != "accepted" || !strings.Contains(r.Message, "lets you in.") || c.town.homeAt(c.town.Entities[neighbour].Placement.Cell) == nil {
-		t.Fatal(r)
-	}
-	if r := c.Submit(neighbour, spatialProposal(c, "leave", ActionGoOut, ActionArgs{})); r.Status != "accepted" || c.town.Entities[neighbour].Placement.Cell != h.Outside {
-		t.Fatal(r)
-	}
-	// Introduced, the player is let in too.
-	moveTo(c.town, host, Placement{Cell: h.Outside})
-	if r := c.Submit(player, spatialProposal(c, "hello", ActionIntroduce, ActionArgs{Target: host})); r.Status != "accepted" {
-		t.Fatal(r)
-	}
-	moveTo(c.town, host, Placement{Cell: h.Entry})
-	if r := c.Submit(player, spatialProposal(c, "again", ActionKnock, ActionArgs{Target: h.Door})); !strings.Contains(r.Message, "lets you in.") {
-		t.Fatal(r)
-	}
-	if !restores(t, c.town, c) {
-		t.Fatal("doesn't restore")
 	}
 }

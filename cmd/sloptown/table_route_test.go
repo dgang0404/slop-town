@@ -62,7 +62,18 @@ func twoUp(dx, dy int) bool { return twoOff(dx, dy) && dy <= 0 }
 func toThing(t *testing.T, input, id string, end func(dx, dy int) bool, args ...string) string {
 	t.Helper()
 	town := savedTown(t, input, args...)
-	return route(t, town, town.Entities["town/player"].Placement.Cell, town.Entities[id].Placement.Cell, end)
+	out, from := outOfDoors(town)
+	return out + route(t, town, from, town.Entities[id].Placement.Cell, end)
+}
+
+// outOfDoors is "go out" when the player is at home, as on the first
+// morning (varied layouts, piece 1c), and where they then stand.
+func outOfDoors(town simulation.Town) (string, simulation.CellPosition) {
+	at := town.Entities["town/player"].Placement.Cell
+	if town.Home != nil && at.FloorID == town.Home.FloorID {
+		return "go out\n", town.Home.Outside
+	}
+	return "", at
 }
 
 // toThingIn is the moves from where the player is in a save to beside a
@@ -70,7 +81,8 @@ func toThing(t *testing.T, input, id string, end func(dx, dy int) bool, args ...
 func toThingIn(t *testing.T, path, id string) string {
 	t.Helper()
 	town := townIn(t, path)
-	return route(t, town, town.Entities["town/player"].Placement.Cell, town.Entities[id].Placement.Cell, beside)
+	out, from := outOfDoors(town)
+	return out + route(t, town, from, town.Entities[id].Placement.Cell, beside)
 }
 
 // route is the moves from one square of the main street to where the end
@@ -133,14 +145,14 @@ func openSquares(town simulation.Town) func(x, y int) bool {
 func paceLine(t *testing.T, args ...string) string {
 	t.Helper()
 	town := savedTown(t, "quit\n", args...)
-	at := town.Entities["town/player"].Placement.Cell
+	out, at := outOfDoors(town)
 	if at.FloorID != town.FloorID {
 		t.Fatal("the player doesn't start on the main street", at)
 	}
 	open := openSquares(town)
 	for _, w := range ways {
 		if open(at.X+w.dx, at.Y+w.dy) && open(at.X+2*w.dx, at.Y+2*w.dy) && open(at.X+3*w.dx, at.Y+3*w.dy) {
-			return strings.Repeat(w.name+"\n", 3) + strings.Repeat(w.back+"\n", 3)
+			return out + strings.Repeat(w.name+"\n", 3) + strings.Repeat(w.back+"\n", 3)
 		}
 	}
 	t.Fatal("no three open squares in a line from", at)

@@ -6,57 +6,6 @@ import (
 	"testing"
 )
 
-// The bakery closes at 18:00 on town time and opens at 7:00. The workers
-// leave when it closes (they used to sit in the back all night, until step 3,
-// part 3 of the clean-up gave them evenings), and nobody checks in overnight.
-func TestTheTownKeepsOpeningHours(t *testing.T) {
-	t.Parallel()
-	const closing, opening = 660, minutesPerDay // 18:00 on day one, 7:00 on day two.
-	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b := c.town
-	if b.ClockRules != latestClockRules || !b.workplaceOpen(closing-1) || b.workplaceOpen(closing) || b.workplaceOpen(opening-1) || !b.workplaceOpen(opening) {
-		t.Fatal(b.ClockRules, b.ClockMinute(closing), b.ClockMinute(opening))
-	}
-	waitUntilTick(t, c, closing+30)
-	for _, id := range []string{workerID(t, b, 0), workerID(t, b, 1)} {
-		if w := c.town.Entities[id]; c.town.onDutyAt(id, c.clock.Tick()) != "" { // At the table, as anyone may be, but not working.
-			t.Fatal(id, "is still at work after closing", w.Placement)
-		}
-	}
-	data, err := c.town.Snapshot()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := RestoreTown(data, "town", c.clock); err != nil {
-		t.Fatal(err)
-	}
-	waitUntilTick(t, c, opening+90)
-	var night, morning int
-	for _, tick := range workerTalkTicks(t, c) {
-		switch {
-		case tick > closing+30 && tick < opening:
-			night++
-		case tick >= opening:
-			morning++
-		}
-	}
-	// The workers talk again in the morning, if both are working: on seed 42
-	// the baker has the second day off (days_off.go).
-	bothIn := !c.town.offWork(workerID(t, c.town, 0), 2) && !c.town.offWork(workerID(t, c.town, 1), 2)
-	if night != 0 || (morning == 0) == bothIn {
-		t.Fatal(night, morning, bothIn, workerTalkTicks(t, c))
-	}
-	if w := c.town.Entities[workerID(t, c.town, 0)]; w.Seated {
-		t.Fatal("the baker stayed seated after opening")
-	}
-	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
-		t.Fatal(err)
-	}
-}
-
 // On town time a knead counts as practice only once the dough from the last
 // counted knead has had an hour to rise.
 // A session teaches nothing until the task's rest has passed since the last

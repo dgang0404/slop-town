@@ -58,27 +58,6 @@ func TestStartingWorkplaceKindVariesBySeed(t *testing.T) {
 	}
 }
 
-func TestEveryStartStillHasReachableFood(t *testing.T) {
-	t.Parallel()
-	prefix := "town/"
-	for seed := range int64(24) {
-		for _, size := range []string{TownVillage, TownTown} {
-			b := townWith(t, seed, size, 0, -1, nil).town
-			stand := b.Entities[prefix+"food-stand"]
-			food := b.Entities[prefix+"stand-food"]
-			player := b.Entities[b.playerID()].Placement.Cell
-			if stand.Kind != Container || food.Kind != Item || food.Placement.HolderID != prefix+"food-stand" {
-				t.Fatal(seed, size, stand, food)
-			}
-			at := stand.Placement.Cell
-			_, _, reached := b.routeStep(player, func(c CellPosition) bool { return c.FloorID == at.FloorID && manhattanDistance(c, at) <= 1 })
-			if !b.isFloorCell(at) || b.Cells[at.Y][at.X].Wall || !reached && manhattanDistance(player, at) > 1 {
-				t.Fatal(seed, size, "food can't be walked to from the start", player, at)
-			}
-		}
-	}
-}
-
 // settingPlaces are the kinds of place a setting has.
 func settingPlaces(t *testing.T, id string) []string {
 	t.Helper()

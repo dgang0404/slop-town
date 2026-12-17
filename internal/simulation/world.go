@@ -606,7 +606,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := b.addStreetFurniture(); err != nil {
 			return nil, err
 		}
-		b.startOnTheDoorstep() // town_ground.go
+		b.startAtHome() // town_ground.go
 		b.startKnown()
 		b.addQuests()
 	}

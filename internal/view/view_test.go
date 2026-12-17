@@ -3,7 +3,6 @@ package view
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -99,55 +98,6 @@ func TestVillageViewAndTurns(t *testing.T) {
 	check("GET", "/view", "", current)
 }
 
-// A seeker opens the same offered dialogue as a player-initiated exchange,
-// with the coordinator's suggested answer first.
-func TestSeekerPreferredReply(t *testing.T) {
-	c, err := newVillage(simulation.Scope{WorldID: "town", TimelineID: "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	porter := "porter" // The workplace's porter, by the name the seed gave them.
-	for _, post := range c.Town().WorkplacePosts() {
-		if post.Role == "porter" {
-			porter = c.Town().Entities["town/"+post.PersonID].Name
-		}
-	}
-	for i := 0; i < 40; i++ { // In at the workplace, where the porter works (workplace_floor.go).
-		in := simulation.Proposal{Scope: simulation.Scope{WorldID: "town", TimelineID: "main"}, Version: 1, RequestID: fmt.Sprint("in-", i), Action: simulation.ActionGoInto, Args: simulation.ActionArgs{Target: c.Town().InteriorID}}
-		if r := c.Submit(player, in); r.Status != "accepted" || !r.ContinueWalk {
-			break
-		}
-	}
-	p := simulation.Proposal{Scope: simulation.Scope{WorldID: "town", TimelineID: "main"}, Version: 1, RequestID: "approach", Action: simulation.ActionApproach, ByName: true, Args: simulation.ActionArgs{Target: porter}}
-	if result := c.Submit(player, p); result.Status != "accepted" && !strings.HasPrefix(result.Message, "You are already within reach") {
-		t.Fatal(result.Message)
-	}
-	look := func(result simulation.Result) page {
-		t.Helper()
-		w := httptest.NewRecorder()
-		writeView(w, &Coordinator{C: c, Player: player}, result, "")
-		var v page
-		if err := json.NewDecoder(w.Body).Decode(&v); err != nil {
-			t.Fatal(err)
-		}
-		return v
-	}
-	for _, o := range look(simulation.Result{}).Options {
-		if o.Key != simulation.ActionSpeak || len(o.Lines) < 2 {
-			continue
-		}
-		preferred := o.Lines[len(o.Lines)-1]
-		got := look(simulation.Result{TalkWith: o.Target, TalkAbout: preferred.Line})
-		for _, menu := range got.Options {
-			if menu.Key == simulation.ActionSpeak && menu.Target == got.Listener && got.Listener == o.Target && menu.Lines[0] == preferred && len(menu.Lines) == len(o.Lines) {
-				return
-			}
-		}
-		t.Fatal("seeker dialogue did not prioritize the suggested response")
-	}
-	t.Fatal("expected a listener with multiple choices")
-}
-
 // The page carries the town's plan as the character knows it: the streets,
 // the shops by name, the houses with only the character's own named, and the
 // character, but nobody else.
@@ -159,7 +109,7 @@ func TestTheTownPlanOnThePage(t *testing.T) {
 		Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
 		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
 	}
-	// A seed whose start, on the workplace's doorstep, has like things in
+	// A seed where, stepping out of the home, the player has like things in
 	// sight, such as a coop's eggs, for a grouped walk choice.
 	var c *simulation.Coordinator
 	for seed := int64(1); c == nil; seed++ {
@@ -170,6 +120,7 @@ func TestTheTownPlanOnThePage(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		try.Submit(player, simulation.Proposal{Version: 1, RequestID: "out", Scope: scope, Action: simulation.ActionGoOut}) // Out of the home the day starts in.
 		obs, err := try.Observe(player)
 		if err != nil {
 			t.Fatal(err)

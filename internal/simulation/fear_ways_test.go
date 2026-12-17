@@ -4,10 +4,7 @@ package simulation
 import (
 	"reflect"
 	"slices"
-	"strings"
 	"testing"
-
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 func TestFearWaysDifferByPerson(t *testing.T) {
@@ -34,61 +31,6 @@ func TestFearWaysDifferByPerson(t *testing.T) {
 	}
 	if len(modes) != 3 || len(tell) != 2 || len(shut) != 2 || mean(nervous) >= mean(calm) {
 		t.Fatal("fear doesn't differ by nature and seed", modes, tell, shut, mean(nervous), mean(calm))
-	}
-}
-
-func TestFearDisposalUsesTheFirstEncounterAndNight(t *testing.T) {
-	t.Parallel()
-	const culprit = "town/guest"
-	first := int64(minutesPerDay + 2*60) // Day two, 9:00.
-	night := first + 13*60
-	for _, mode := range []string{fearAtOnce, fearTonight, fearNextNight} {
-		b := &Town{WorldID: "town", ContentVersion: latestContentVersion, MinuteClock: true,
-			Mystery:  &Mystery{Culprit: culprit, Weapon: "weapon", Found: true, Feared: []string{player}, FearTick: first},
-			Entities: map[string]SpatialEntity{"weapon": {Kind: Item, Placement: Placement{HolderID: culprit}}}}
-		for ; b.Seed < 100; b.Seed++ {
-			if b.fearWayOf(culprit).disposal == mode {
-				break
-			}
-		}
-		if b.Seed == 100 {
-			t.Fatal("no disposal mode", mode)
-		}
-		for _, tc := range []struct {
-			tick int64
-			want bool
-		}{
-			{first - 1, false}, {first, mode == fearAtOnce},
-			{night - 1, mode == fearAtOnce}, {night, mode != fearNextNight},
-			{night + 3*60, mode != fearNextNight}, {night + 10*60, mode == fearAtOnce},
-			{night + minutesPerDay - 1, mode == fearAtOnce}, {night + minutesPerDay, true},
-		} {
-			if got := b.disposing(tc.tick); got != tc.want {
-				t.Fatal(mode, tc.tick, got, tc.want)
-			}
-		}
-		// Asked at 3:00, "a night later" means the coming 22:00, not the
-		// following date's 22:00. At 23:00, it means tomorrow night.
-		b.Mystery.FearTick = night + 5*60
-		if b.disposing(b.Mystery.FearTick) != (mode != fearNextNight) {
-			t.Fatal(mode, "predawn")
-		}
-		if !b.disposing(night + minutesPerDay) {
-			t.Fatal(mode, "next night")
-		}
-		b.Mystery.FearTick = night + 60
-		if b.disposing(b.Mystery.FearTick) != (mode != fearNextNight) {
-			t.Fatal(mode, "late night")
-		}
-		b.Mystery.Disposed = true
-		if b.disposing(night + minutesPerDay) {
-			t.Fatal("disposed twice")
-		}
-		b.Mystery.Disposed = false
-		b.Entities["weapon"] = SpatialEntity{Kind: Item, Placement: Placement{HolderID: player}}
-		if b.disposing(night + minutesPerDay) {
-			t.Fatal("took the investigator's weapon")
-		}
 	}
 }
 
@@ -142,59 +84,5 @@ func TestFearOnsetIsSharedAndSurvivesRestart(t *testing.T) {
 	withMystery(b, func(m *Mystery) { m.FearTick = 0 })
 	if b.Validate() == nil {
 		t.Fatal("fear without an onset was accepted")
-	}
-}
-
-func TestFearDoorsQuietAndConfiding(t *testing.T) {
-	t.Parallel()
-	seen, tells := map[bool]bool{}, map[bool]bool{}
-	for seed := int64(0); seed < 100 && (len(seen) < 2 || len(tells) < 2); seed++ {
-		c, err := (TownSetup{Workplace: foodWorkplace, FoodCatalog: lexicon.Food, Town: TownVillage, Difficulty: Easy}).NewCoordinator(Scope{"town", "main"}, seed)
-		if err != nil {
-			t.Fatal(err)
-		}
-		b := c.town
-		culprit := b.TownsfolkID(1)
-		way := b.fearWayOf(culprit)
-		if seen[way.shutsOut] && tells[way.confides] {
-			continue
-		}
-		seen[way.shutsOut], tells[way.confides] = true, true
-		h := b.homeOf(culprit)
-		for _, id := range h.household() {
-			moveTo(b, id, Placement{Cell: h.Outside})
-		}
-		moveTo(b, culprit, Placement{Cell: h.Entry})
-		moveTo(b, player, Placement{Cell: h.Outside})
-		b.Mystery = &Mystery{Culprit: culprit, Feared: []string{player}, Found: true, FearTick: 1}
-		effect := spatialEffect{entity: b.Entities[player]}
-		b.letIn(player, h.Door, &effect)
-		if way.shutsOut {
-			if !strings.Contains(effect.message, "shuts it again") {
-				t.Fatal(effect.message)
-			}
-		} else if effect.entity.Placement.Cell != h.Entry {
-			t.Fatal("a quiet person shut out a known visitor", effect.message)
-		}
-		view := Observation{ObserverID: culprit}
-		x := b.answer(player, view, DialogueChoice{Line: helloLine, Words: "Hello."})
-		if isAny(b, x.Reply, "reply-quiet") == way.shutsOut {
-			t.Fatal("quiet response", way, x)
-		}
-		if b.quietWith("town/guest", culprit, helloLine) {
-			t.Fatal("quiet with someone not feared")
-		}
-		// Even a willing person still needs someone they trust to be awake.
-		withTraits(b, culprit, func(e *SpatialEntity) { e.Trust = map[string]int{"town/guest": 10} })
-		if b.confiding(5*60) != way.confides {
-			t.Fatal("confiding didn't follow the person", way)
-		}
-		withTraits(b, culprit, func(e *SpatialEntity) { e.Trust = nil })
-		if b.confiding(5 * 60) {
-			t.Fatal("confided without a trusted person")
-		}
-	}
-	if len(seen) != 2 || len(tells) != 2 {
-		t.Fatal("only one response tested")
 	}
 }

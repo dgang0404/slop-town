@@ -29,11 +29,14 @@ func calendarDay(day int64) TownDate {
 	}
 }
 
-// On the minute clock one turn is one minute and the town starts at 7:00 on
-// day one, so a day holds 1,440 turns.
+// On the minute clock one turn is one minute and the town starts at 5:00 on
+// day one, so a day holds 1,440 turns. Five is the night's end: nobody wakes
+// before it (night.go), and the earliest place opens at six, so on the first
+// morning everyone wakes at home and walks to work (varied layouts, piece 1c,
+// owner, 17 December 2026).
 const (
 	minutesPerDay  = 24 * 60
-	dayStartMinute = 7 * 60
+	dayStartMinute = 5 * 60
 )
 
 // minuteOfDay and the day count avoid overflow near the end of the clock.

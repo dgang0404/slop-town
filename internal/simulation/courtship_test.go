@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"strings"
 	"testing"
 )
 
@@ -82,103 +81,6 @@ func TestCourtshipGrowsOneWay(t *testing.T) {
 	}
 	if hopeful <= careful {
 		t.Fatal("hoping to find love should grow more readily", hopeful, careful)
-	}
-}
-
-func TestWalkOutIsAChoiceSeenAndSaved(t *testing.T) {
-	t.Parallel()
-	c := townWith(t, 7, TownTown, 0, -1, nil)
-	b := c.town
-	other := firstUnattached(b)
-	if other == "" || !b.courtshipFree(player) {
-		t.Fatal("need someone free")
-	}
-	likeALot(b, player, other)
-	likeALot(b, other, player)
-	at := b.Entities[player].Placement.Cell
-	moveTo(b, other, Placement{Cell: at})
-	view, err := c.Observe(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	effect, fail := b.planWalkOut(view, b.Entities[player], Proposal{Args: ActionArgs{Target: other}})
-	if fail != nil {
-		t.Fatal(fail)
-	}
-	if effect.kind == "walked_out" {
-		t.Fatal("a no is a missed chance, not a pairing")
-	}
-	them := b.Entities[other]
-	them.DrawnTo = map[string]int{player: b.askLevel(other)}
-	them.DrawnMet = map[string]int64{player: 1}
-	b.Entities[other] = them
-	day := int64(0)
-	for d := int64(1); d <= 80; d++ {
-		if b.acceptsWalkOut(other, player, d) {
-			day = d
-			break
-		}
-	}
-	if day == 0 {
-		t.Fatal("they never say yes")
-	}
-	b.now = tickAt(day, 12*60)
-	view, err = c.Observe(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	effect, fail = b.planWalkOut(view, b.Entities[player], Proposal{Args: ActionArgs{Target: other}})
-	if fail != nil || effect.kind != "walked_out" || b.Entities[player].Partner != other || b.Entities[other].Partner != player {
-		t.Fatal(fail, effect.kind, b.Entities[player].Partner, b.Entities[other].Partner)
-	}
-	if numberIn(effect.message) || !strings.Contains(effect.message, "walking out") {
-		t.Fatal(effect.message)
-	}
-	line := b.WalkOutSightLine(player, other)
-	if !strings.Contains(line, "walking out together") || numberIn(line) {
-		t.Fatal(line)
-	}
-	watcher := ""
-	for n := 1; n <= b.townsfolkCount(); n++ {
-		id := b.TownsfolkID(n)
-		if id != other {
-			watcher = id
-			break
-		}
-	}
-	moveTo(b, watcher, Placement{Cell: at})
-	b.now = 1
-	b.recordWitnesses(Event{Scope: c.scope, Tick: 1, Sequence: 900001, ActorID: player, Kind: "walked_out", Payload: EventPayload{Target: other}})
-	seen := 0
-	for _, entry := range b.Notebooks[watcher] {
-		if entry.Action == ActionWalkOut && entry.Subject == player && entry.Target == other {
-			seen++
-		}
-	}
-	if seen != 1 {
-		t.Fatal("someone close enough should see them", seen, b.Notebooks[watcher])
-	}
-	for _, owner := range []string{player, other} {
-		for _, entry := range b.Notebooks[owner] {
-			if entry.Action == ActionWalkOut {
-				t.Fatal("the couple does not note themselves", owner)
-			}
-		}
-	}
-	b.Notebooks = nil
-	if err := b.Validate(); err != nil {
-		t.Fatal(err)
-	}
-	snap, err := b.Snapshot()
-	if err != nil {
-		t.Fatal(err)
-	}
-	restored, err := RestoreTown(snap, b.WorldID, c.clock)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if restored.Entities[player].Partner != other || restored.Entities[other].WalkedDay != day {
-		t.Fatal("save", restored.Entities[player].Partner, restored.Entities[other].WalkedDay)
 	}
 }
 

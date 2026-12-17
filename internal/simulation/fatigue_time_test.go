@@ -139,6 +139,7 @@ func walkLine(t *testing.T, c *Coordinator) []Direction {
 	if dirs, ok := walkLines.Load(c); ok {
 		return dirs.([]Direction)
 	}
+	goOutOfDoors(t, c)
 	start := c.town.Entities["town/player"].Placement.Cell
 	for _, pair := range [][2]Direction{{East, West}, {West, East}, {South, North}, {North, South}} {
 		at, open := start, true

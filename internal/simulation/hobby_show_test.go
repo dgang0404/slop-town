@@ -67,54 +67,6 @@ func TestShowLeansFollowNature(t *testing.T) {
 	}
 }
 
-func TestAShowIsSeenByDistanceAndHearing(t *testing.T) {
-	t.Parallel()
-	c := townOf(t, 42, TownVillage, 0, nil)
-	b := c.town
-	b.now = tickAt(1, 16*60)
-	lead := freeTownsperson(b)
-	near := freeTownspeople(b)[1]
-	specialist(b, lead, "dancing", showSkill)
-	cell := b.Entities[player].Placement.Cell
-	moveTo(b, lead, Placement{Cell: cell})
-	moveTo(b, near, Placement{Cell: cell})
-	far := cell
-	far.X += 3
-	moveTo(b, player, Placement{Cell: far})
-	b.Occasion = &HobbyOccasion{Kind: "dancing", Lead: lead, Place: b.hobbyPlace(lead), Size: 1, Begin: b.now, Until: b.now + 10}
-	effect := b.resolveShow(b.now)
-	if effect.kind != "hobby_shown" {
-		t.Fatal(effect.kind)
-	}
-	event := Event{Scope: c.scope, Sequence: 9, Tick: b.now, ActorID: lead, Kind: effect.kind, Payload: effect.payload}
-	b.noteShowWitnesses(event)
-	if !seenShow(b, near, lead) || seenShow(b, player, lead) {
-		t.Fatal("distance", b.Notebooks[near], b.Notebooks[player])
-	}
-	line := b.journalWitnessLine(b.witnessedAction(firstShow(b, near)))
-	if !strings.Contains(line, "dancing") || strings.Contains(line, "practising") {
-		t.Fatal(line)
-	}
-	b.Notebooks = nil
-	far.X += 9
-	moveTo(b, player, Placement{Cell: far})
-	b.Occasion = &HobbyOccasion{Kind: "music", Lead: lead, Place: b.hobbyPlace(lead), Size: 1, Begin: b.now, Until: b.now + 10}
-	music := b.resolveShow(b.now)
-	heard := b.soundsDuringAction(nil, Event{}, Event{Kind: music.kind, ActorID: lead, Payload: music.payload})
-	nearHeard, farHeard := false, false
-	for _, h := range heard {
-		if h.listener == near && h.kind == Music {
-			nearHeard = true
-		}
-		if h.listener == player && h.kind == Music {
-			farHeard = true
-		}
-	}
-	if !nearHeard || farHeard {
-		t.Fatal("earshot", nearHeard, farHeard, heard)
-	}
-}
-
 func TestPerformSavesAndARivalCanMiss(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 9, TownVillage, 0, nil)

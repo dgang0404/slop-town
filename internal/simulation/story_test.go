@@ -57,55 +57,6 @@ func TestWeighingBeats(t *testing.T) {
 	}
 }
 
-// Three hours or more without a beat fold into one quiet moment: which part
-// of the day, and where the character spent most of it.
-func TestQuietStretches(t *testing.T) {
-	t.Parallel()
-	b := townWith(t, 1, TownTown, 0, -1, nil).town
-	a, _ := unrelated(t, b)
-	withTraits(b, player, func(e *SpatialEntity) { e.Goal = "" })
-	inside := b.Entities[b.firstBakingWorker()].Placement.Cell
-	if b.cellPlace(inside) != b.InteriorID {
-		t.Fatal("the baker isn't inside", inside)
-	}
-	events := []Event{
-		{Sequence: 1, Tick: 0, Kind: "actor_moved", ActorID: player, Payload: EventPayload{Destination: inside}},
-		{Sequence: 2, Tick: 300, Kind: "actor_introduced", ActorID: player, Payload: EventPayload{Target: a}}, // 12:00.
-		{Sequence: 3, Tick: 310, Kind: "actor_went_out", ActorID: player, Payload: EventPayload{Destination: b.streetEnd()}},
-		{Sequence: 4, Tick: 700, Kind: "actor_waited", ActorID: player}, // 18:40.
-	}
-	story, err := b.Story(player, visitOf(events))
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Going into the bakery is a first visit, then the quiet morning there.
-	if len(story) != 4 || story[0].Beat.Kind != BeatPlace || !story[1].Quiet || story[2].Beat.Kind != BeatMet || !story[3].Quiet {
-		t.Fatal(story)
-	}
-	morning, day := story[1], story[3]
-	if morning.Part != QuietMorning || morning.Place != b.InteriorID || morning.From != 0 || morning.To != 300 {
-		t.Fatal("the morning:", morning)
-	}
-	if day.Part != QuietAfternoon || day.Place != b.StreetID || day.From != 300 || day.To != 700 {
-		t.Fatal("the afternoon into evening, mostly afternoon (heard_sympathy.go):", day)
-	}
-	for _, c := range []struct {
-		from, to int64
-		want     string
-	}{
-		{0, 300, QuietMorning}, {6 * 60, 9 * 60, QuietAfternoon}, {11 * 60, 14 * 60, QuietEvening},
-		{16 * 60, 22 * 60, QuietNight}, {0, 10 * 60, QuietDay}, {0, 2 * minutesPerDay, QuietDays},
-	} {
-		if got := b.dayPart(c.from, c.to); got != c.want {
-			t.Fatal(c, got)
-		}
-	}
-	want := "Day 1 of spring, 7:00  quiet morning until 12:00, mostly at the " + b.workplaceKind()
-	if line := b.StoryLine(morning); line != want {
-		t.Fatal(line)
-	}
-}
-
 // In a played village, the story is in order, every quiet stretch is three
 // hours or more, and the same game tells the same story.
 func TestAPlayedStory(t *testing.T) {

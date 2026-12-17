@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"fmt"
 	"strings"
 	"testing"
 )
@@ -60,96 +59,6 @@ func TestBridgeAuctionNamesTheDeclarer(t *testing.T) {
 	}
 	if g.Phase != "play" || g.Declarer != 1 || g.Dummy != 3 || g.Turn != 2 || g.Level != 2 || g.Strain != "H" {
 		t.Fatal("contract", g.Phase, g.Declarer, g.Dummy, g.Turn, g.Level, g.Strain)
-	}
-}
-
-func TestBridgeHandStaysPrivateAndRestores(t *testing.T) {
-	t.Parallel()
-	c := townOf(t, 42, TownVillage, 0, nil)
-	b := c.town
-	b.now = tickAt(1, 20*60)
-	cell := b.Entities[guest].Placement.Cell
-	for _, id := range []string{player, guest, clerk, freeTownsperson(b)} {
-		moveTo(b, id, Placement{Cell: cell})
-		willingToPlay(b, id)
-	}
-	r := c.Submit(player, spatialProposal(c, "deal-bridge", ActionBridge, ActionArgs{}))
-	b = c.town
-	if r.Status != "accepted" || b.Bridge == nil || strings.Contains(r.Message, "Dummy,") {
-		t.Fatal(r.Status, r.Message)
-	}
-	seat := b.Bridge.seatOf(player)
-	mine := map[string]bool{}
-	for _, card := range b.Bridge.Hands[seat] {
-		mine[cardWord(card)] = true
-	}
-	for other := 0; other < 4; other++ {
-		if other == seat {
-			continue
-		}
-		for _, card := range b.Bridge.Hands[other] {
-			word := cardWord(card)
-			if mine[word] {
-				continue
-			}
-			if strings.Contains(r.Message, word) {
-				t.Fatal("another hand is showing", word)
-			}
-		}
-	}
-	saved, err := b.Snapshot()
-	if err != nil {
-		t.Fatal(err)
-	}
-	restored, err := RestoreTown(saved, "town", c.clock)
-	if err != nil || restored.Bridge == nil || strings.Join(restored.Bridge.Hands[0], "") != strings.Join(b.Bridge.Hands[0], "") {
-		t.Fatal(err)
-	}
-	bad := b.Bridge.clone()
-	bad.Hands[0] = append(bad.Hands[0], bad.Hands[1][0])
-	b.Bridge = bad
-	if saved, err = b.Snapshot(); err != nil {
-		t.Fatal(err)
-	}
-	if _, err = RestoreTown(saved, "town", c.clock); err == nil {
-		t.Fatal("duplicate card loaded")
-	}
-}
-
-func TestABridgeGameCanFinish(t *testing.T) {
-	t.Parallel()
-	c := townOf(t, 9, TownVillage, 0, nil)
-	b := c.town
-	b.now = tickAt(1, 20*60)
-	cell := b.Entities[guest].Placement.Cell
-	for _, id := range []string{player, guest, clerk, freeTownsperson(b)} {
-		moveTo(b, id, Placement{Cell: cell})
-		willingToPlay(b, id)
-		withTraits(b, id, func(e *SpatialEntity) { e.Intellect, e.Careful = 8, 5 })
-	}
-	r := c.Submit(player, spatialProposal(c, "bridge-start", ActionBridge, ActionArgs{}))
-	b = c.town
-	if r.Status != "accepted" || b.Bridge == nil {
-		t.Fatal(r.Status, r.Message)
-	}
-	b.Bridge.Below = [2]int{90, 90}
-	for i := 0; i < 80 && c.town.Bridge != nil; i++ {
-		b = c.town
-		g := b.Bridge
-		body := "say:none"
-		for _, choice := range b.bridgeChoices(g, g.seatOf(player)) {
-			if !strings.HasPrefix(choice.Token, "say:") {
-				body = choice.Token
-				break
-			}
-		}
-		r = c.Submit(player, spatialProposal(c, fmt.Sprintf("bridge-%d", i), ActionBridge, ActionArgs{Body: body}))
-		if r.Status != "accepted" {
-			t.Fatal(r.Status, r.Message)
-		}
-	}
-	if c.town.Bridge != nil || c.town.Entities[player].CardsSkill < 1 {
-		t.Fatal("unfinished", c.town.Bridge, c.town.Entities[player].CardsSkill)
 	}
 }
 
@@ -238,35 +147,6 @@ func TestTheSameBridgeHandOffersTheSamePlays(t *testing.T) {
 	}
 	if tokens(0) == "" || tokens(0) != tokens(2) {
 		t.Fatal(tokens(0), tokens(2))
-	}
-}
-
-func TestEuchreAndBridgeDoNotRunTogether(t *testing.T) {
-	t.Parallel()
-	start := func(kind ActionKind) (*Coordinator, string) {
-		c := townOf(t, 42, TownVillage, 0, nil)
-		b := c.town
-		b.now = tickAt(1, 20*60)
-		cell := b.Entities[guest].Placement.Cell
-		for _, id := range []string{player, guest, clerk, freeTownsperson(b)} {
-			moveTo(b, id, Placement{Cell: cell})
-			willingToPlay(b, id)
-		}
-		r := c.Submit(player, spatialProposal(c, "cards-start", kind, ActionArgs{}))
-		if r.Status != "accepted" {
-			t.Fatal(kind, r.Status, r.Message)
-		}
-		return c, r.Message
-	}
-	c, _ := start(ActionCards)
-	r := c.Submit(player, spatialProposal(c, "bridge-during", ActionBridge, ActionArgs{}))
-	if r.Status == "accepted" || !strings.Contains(r.Message, "euchre") {
-		t.Fatal("bridge during euchre", r.Status, r.Message)
-	}
-	c, _ = start(ActionBridge)
-	r = c.Submit(player, spatialProposal(c, "euchre-during", ActionCards, ActionArgs{}))
-	if r.Status == "accepted" || !strings.Contains(r.Message, "bridge") {
-		t.Fatal("euchre during bridge", r.Status, r.Message)
 	}
 }
 

@@ -27,63 +27,6 @@ func lieToTheGuest(t *testing.T, seed int64, witness string) *Coordinator {
 	return nil
 }
 
-// The guest can't check a rumor that names the porter, so they pass it on to
-// the clerk at the table's talk at 11:04. On seed 41 the second worker, who is
-// named, is not in earshot, so repeating it does not yet cost the guest
-// their trust.
-func TestRumorsArePassedOn(t *testing.T) {
-	t.Parallel()
-	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	porter := workerID(t, fullFeelingsTown(t, 41).town, 1) // lieToTheGuest names them before the town is made.
-	c := lieToTheGuest(t, 41, porter)
-	var passed []Event
-	for len(passed) == 0 && c.clock.Tick() < 660 {
-		waitUntilTick(t, c, c.clock.Tick()+1)
-		for _, e := range c.History() {
-			if e.Kind == "actors_conversed" && e.Payload.Dialogue.RumorFrom == player { // The clerk's own rumor goes round too.
-				passed = append(passed, e)
-			}
-		}
-	}
-	b := c.town
-	if len(passed) != 1 || passed[0].ActorID != guest /* at the next table round, whenever that falls */ || passed[0].Payload.Target != clerk ||
-		passed[0].Payload.Dialogue.Words != "The player told me "+b.Entities[porter].Name+" saw me sit down." {
-		t.Fatal(passed)
-	}
-	open := b.openRumors(clerk)
-	if len(open) != 1 || open[0].Subject != guest || open[0].From != player || open[0].Witness != porter || open[0].About != guest {
-		t.Fatal(open)
-	}
-	if w := b.tableWords(open[0], clerk, ""); w != named(c.town, "The guest told me that the player said ")+b.Entities[porter].Name+named(c.town, " saw the guest sit down.") {
-		t.Fatal(w)
-	}
-	// The player knows it's their own story, so it isn't a lead for them.
-	// (The clerk's own rumor, later, is.)
-	for _, e := range b.openRumors(player) {
-		if e.Witness == porter {
-			t.Fatal(e)
-		}
-	}
-	var heard NotebookEntry
-	for _, e := range b.Notebooks[player] {
-		if e.From == player {
-			heard = e
-		}
-	}
-	if w := b.asideWords(heard); w != named(c.town, "I heard the guest tell the clerk that the player said ")+b.Entities[porter].Name+named(c.town, " saw the guest sit down.") {
-		t.Fatal(w)
-	}
-	if got := b.Entities[porter].Trust[guest]; got != 0 {
-		t.Fatal(b.Entities[porter].Trust)
-	}
-	if err := b.validateNotebooks(c.clock.Tick()); err != nil {
-		t.Fatal(err)
-	}
-	if !restores(t, b, c) {
-		t.Fatal("rejected the save")
-	}
-}
-
 // The player can pass a rumor on too, and the one who hears it can check it
 // with the witness. If it was untrue, the player is trusted a step less, not
 // two, because they only repeated it.

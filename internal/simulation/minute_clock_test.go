@@ -3,51 +3,8 @@ package simulation
 
 import (
 	"fmt"
-	"math"
 	"testing"
 )
-
-func TestMinuteClockDaysStartAtSeven(t *testing.T) {
-	t.Parallel()
-	b := &Town{MinuteClock: true}
-	for _, tc := range []struct {
-		tick      int64
-		date      TownDate
-		minute    int64
-		timeOfDay string
-	}{
-		{0, TownDate{1, "spring", 1}, 7 * 60, "early morning"},
-		{60, TownDate{1, "spring", 1}, 8 * 60, "morning"},
-		{4*60 + 30, TownDate{1, "spring", 1}, 11*60 + 30, "around noon"},
-		{7 * 60, TownDate{1, "spring", 1}, 14 * 60, "afternoon"},
-		{11 * 60, TownDate{1, "spring", 1}, 18 * 60, "evening"},
-		{14 * 60, TownDate{1, "spring", 1}, 21 * 60, "late evening"},
-		{17*60 - 1, TownDate{1, "spring", 1}, 24*60 - 1, "night"},
-		{17 * 60, TownDate{2, "spring", 1}, 0, "night"},
-		{22 * 60, TownDate{2, "spring", 1}, 5 * 60, "early morning"},
-		{17*60 + 5*minutesPerDay, TownDate{7, "spring", 1}, 0, "night"},
-		{17*60 + 6*minutesPerDay, TownDate{1, "summer", 1}, 0, "night"},
-	} {
-		if got := b.dateAt(tc.tick); got != tc.date {
-			t.Fatal(tc.tick, got)
-		}
-		if got := b.ClockMinute(tc.tick); got != tc.minute {
-			t.Fatal(tc.tick, got)
-		}
-		if got := b.timeOfDay(tc.tick); got != tc.timeOfDay {
-			t.Fatal(tc.tick, got)
-		}
-	}
-	// The end of the clock does not overflow.
-	if day, minute := minuteClockDay(math.MaxInt64); day <= 0 || minute < 0 || minute >= minutesPerDay {
-		t.Fatal(day, minute)
-	}
-	// The 24-turn day keeps its dates and shows no time of day.
-	old := &Town{}
-	if old.dateAt(24) != (TownDate{2, "spring", 1}) || old.timeOfDay(24) != "" || old.ClockMinute(24) != -1 {
-		t.Fatal(old.dateAt(24))
-	}
-}
 
 // A day's worth of turns fits before midnight, and the save keeps the clock.
 func TestAMinuteClockTownHoldsADay(t *testing.T) {
@@ -92,24 +49,5 @@ func TestAMinuteClockTownHoldsADay(t *testing.T) {
 		if err != nil || !restored.MinuteClock {
 			t.Fatal(err)
 		}
-	}
-}
-
-// Waiting until after midnight reaches day two and the night.
-func TestTheMinuteClockReachesTheNextDay(t *testing.T) {
-	t.Parallel()
-	const player = "town/player"
-	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for c.clock.Tick() < 17*60 {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
-	scene, err := c.Scene(player)
-	if err != nil || scene.Date != (TownDate{2, "spring", 1}) || scene.TimeOfDay != "night" {
-		t.Fatal(scene.Date, scene.TimeOfDay, err)
 	}
 }

@@ -35,17 +35,26 @@ func (b *Town) validateGround() error {
 	return nil
 }
 
-// startOnTheDoorstep puts the player on their workplace's doorstep, the
-// square in front of its door, wherever the seed put it on the street
-// (varied layouts, piece 1): not the old corner's square at the head of the
-// street.
-func (b *Town) startOnTheDoorstep() {
-	bz := b.workplaceEntry()
-	if bz == nil || !b.isFloorCell(bz.Outside) {
+// startAtHome begins the first morning with everyone at home, where they
+// last slept (varied layouts, piece 1c, owner, 17 December 2026): the
+// townsfolk asleep until their own waking time, then up, breakfast and the
+// walk to work as on any morning (night.go); the player awake at home. A
+// night of unknown length leaves nobody groggy or exhausted.
+func (b *Town) startAtHome() {
+	if !b.nightOn() {
 		return
 	}
-	id := b.playerID()
-	e := b.Entities[id]
-	e.Placement = Placement{Cell: bz.Outside}
-	b.Entities[id] = e
+	for id, e := range b.Entities {
+		home := b.homeOf(id)
+		if e.Kind != Actor || e.Dead || home == nil || !b.isFloorCell(home.Entry) {
+			continue
+		}
+		e.Placement, e.HiddenBehind, e.Seated = Placement{Cell: home.Entry}, "", false
+		if id != b.playerID() {
+			b.lieDown(id, &e, 0) // sleep_quality.go
+			e.Asleep, e.WakeAt, e.SleptNight, e.SleptAt = true, b.wakeTick(id, 0), 0, 0
+		}
+		b.Entities[id] = e
+	}
+	b.wakeUp(0) // Anyone up at five.
 }

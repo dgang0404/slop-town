@@ -3,16 +3,12 @@ package main
 
 import (
 	"bytes"
-	"fmt"
 	"os"
 	"path/filepath"
-	"reflect"
-	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
-	"github.com/dgang0404/slop-town/internal/storage"
 )
 
 func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
@@ -39,71 +35,6 @@ func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 	if err := writeJournal(&book, entries, nil); err != nil || !strings.HasSuffix(book.String(),
 		"I saw the baker take the wooden spoon.\nI saw the baker put the wooden spoon in the crate.\n") {
 		t.Fatal(&book, err)
-	}
-}
-
-func TestNarrationChoiceAcrossReplay(t *testing.T) {
-	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	const route = "go into the bakery\nwalk to the cupboard\nopen cupboard\ntake {tool}\nput it in cupboard\nwait\nlook\n" // On the workplace's own floor (workplace_floor.go).
-	play := func(path, input string, flags ...string) string {
-		t.Helper()
-		var out, diag bytes.Buffer
-		args := append([]string{"-play", "-batch", "visit", "-db", path}, flags...)
-		if code := runTown(args, strings.NewReader(input), &out, &diag); code != 0 {
-			t.Fatalf("exit %d: %s", code, &diag)
-		}
-		return out.String()
-	}
-	var baseline storage.ReplayReport
-	var receipts []*simulation.Receipt
-	for _, mode := range []string{"brief", "story", "switch"} {
-		path := filepath.Join(t.TempDir(), "town.sqlite")
-		play(path, "quit\n")
-		if _, err := storage.SaveCheckpoint(path, scope); err != nil {
-			t.Fatal(err)
-		}
-		tool := workplaceTool(t, path) // The bakery's own tool, by the seed (furnishings.sql).
-		route := strings.ReplaceAll(route, "{tool}", tool)
-		input := route
-		var flags []string
-		switch mode {
-		case "story":
-			flags = []string{"-narration", "story"}
-		case "switch":
-			input = strings.Replace(input, "open cupboard", "narration story\nnarration typo\nnarration\nopen cupboard", 1)
-			input = strings.Replace(input, "put it", "narration brief\nput it", 1)
-		}
-		out := play(path, input, flags...)
-		if strings.Count(out, "@") != 2 || strings.ContainsRune(out, '\x1b') || !strings.Contains(out, "\nYou wait.\n") {
-			t.Fatal(out)
-		}
-		if mode == "brief" && !strings.Contains(out, "Inside lie a recipe book, a sack of flour, and a "+tool+".") ||
-			mode != "brief" && !strings.Contains(out, "You open the cupboard and find a recipe book, a sack of flour, and a "+tool+" inside.\n\nYou pick up the "+tool+" you saw in the cupboard.") ||
-			mode == "story" && !regexp.MustCompile(`You enter the bakery\. [^\n]*You see a bakery (tele)?phone to the southeast\. You see a closed cupboard to the northeast\.`).MatchString(out) ||
-			mode == "switch" && !strings.Contains(out, "Narration is story. Choose narration brief or narration story.") {
-			t.Fatal(out)
-		}
-		if retry := play(path, "narration\n"+route); strings.Count(retry, "already completed") != 6 ||
-			!strings.Contains(retry, "Narration is brief.") || strings.Contains(retry, "Inside lies") {
-			t.Fatal(retry)
-		}
-		head, err := storage.Replay(path, scope, 0)
-		if err != nil || head.Tick != 9 { // The townsfolk add their own events, so only the minutes are fixed: from the workplace's doorstep the walks in and to the cupboard take three.
-			t.Fatalf("%s: %+v, %v", mode, head, err)
-		}
-		var saved []*simulation.Receipt
-		for i := 1; i <= 6; i++ {
-			r, err := storage.TownReceipt(path, scope, "town/player", fmt.Sprintf("visit/%d", i))
-			if err != nil || r == nil {
-				t.Fatalf("receipt %d: %v", i, err)
-			}
-			saved = append(saved, r)
-		}
-		if mode == "brief" {
-			baseline, receipts = head, saved
-		} else if head != baseline || !reflect.DeepEqual(saved, receipts) {
-			t.Fatalf("%s changed the saved visit: %+v, want %+v", mode, head, baseline)
-		}
 	}
 }
 

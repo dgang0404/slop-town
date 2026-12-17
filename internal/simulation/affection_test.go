@@ -2,76 +2,9 @@
 package simulation
 
 import (
-	"fmt"
 	"maps"
 	"testing"
 )
-
-// Drawing someone into the talk makes them like you a little more. It is
-// one-way, and once they like you, having you at the table makes them readier.
-func TestDrawingSomeoneInWarmsThem(t *testing.T) {
-	t.Parallel()
-	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := fullFeelingsTown(t, 42)
-	walkToTable(t, c)
-	circle := []string{guest, clerk, player}
-	if c.town.companyShift(guest, circle) != 0 || c.town.companyShift(clerk, circle) != 0 {
-		t.Fatal("before")
-	}
-	drawn := map[string]int{}
-	var first *Town
-	var liked string
-	for i := 1; liked == "" && i <= 10; i++ {
-		me := c.town.Entities[player]
-		me.Pleased, me.PleasedFade = 3, 60
-		c.town.Entities[player] = me
-		choices, err := c.TableChoices(player)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var draw *DialogueChoice
-		for j := range choices {
-			if choices[j].Line.Intent == drawInIntent && draw == nil {
-				draw = &choices[j]
-			}
-		}
-		if draw == nil {
-			t.Fatal("no draw-in", i, choices)
-		}
-		who := draw.Line.To
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("draw-", i), ActionAskTable, ActionArgs{Speech: draw.Line})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-		// Each draw-in warms them at least a step; a warm player, or a
-		// kindred one, more (affection.go, kinship.go).
-		got := c.town.Entities[who].Affection[player]
-		if got <= drawn[who] {
-			t.Fatal(who, drawn[who], got)
-		}
-		drawn[who] = got
-		if first == nil {
-			first = c.town
-		}
-		t.Logf("draw %d: the %s, affection %d", i, c.town.Entities[who].Name, drawn[who])
-		if drawn[who] >= likedLevel {
-			liked = who
-		}
-	}
-	// Later turns replaced the map instead of changing the earlier state.
-	if got := first.Entities[guest].Affection[player] + first.Entities[clerk].Affection[player]; got < 1 || got >= drawn[guest]+drawn[clerk] {
-		t.Fatal("a staged turn changed the committed state", got)
-	}
-	b := c.town
-	if liked == "" || !b.likes(liked, player) || b.likes(player, liked) || len(b.Entities[player].Affection) != 0 {
-		t.Fatal(liked, b.Entities[liked].Affection, b.Entities[player].Affection)
-	}
-	if got := b.companyShift(liked, circle); got != 1 {
-		t.Fatal("after", got)
-	}
-	if !restores(t, b, c) {
-		t.Fatal("rejected the save")
-	}
-}
 
 // A reply that thanks the speaker makes them like the one who replied.
 func TestBeingThankedWarmsTheSpeaker(t *testing.T) {

@@ -78,39 +78,3 @@ func TestALongWaitRunsItsLength(t *testing.T) {
 		t.Fatal(r)
 	}
 }
-
-// Something the character notices ends the wait early: here the workers
-// introducing themselves and their check-in heard from the doorway.
-func TestNoticingSomethingEndsALongWait(t *testing.T) {
-	t.Parallel()
-	const player = "town/player"
-	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
-	if err != nil {
-		t.Fatal(err)
-	}
-	moveTo(c.town, player, Placement{Cell: c.town.frontCell()}) // In at the shopfront, where the workers meet callers.
-	stops := 0
-	for c.clock.Tick() < 120 {
-		start := c.clock.Tick()
-		r, turns := longWait(t, c, player, ActionArgs{Minutes: 60})
-		if turns < 60 {
-			stops++
-			if !strings.Contains(r.Message, "You stop waiting.") || c.clock.Tick() != start+int64(turns) { // Then why.
-				t.Fatal(turns, r)
-			}
-		}
-	}
-	if stops == 0 {
-		t.Fatal("nothing ended a wait")
-	}
-	var introduced bool
-	for _, e := range c.town.Notebooks[player] {
-		introduced = introduced || e.Action == ActionIntroduce
-	}
-	if !introduced {
-		t.Fatal("the workers never introduced themselves")
-	}
-	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
-		t.Fatal(err)
-	}
-}

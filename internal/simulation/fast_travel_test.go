@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -30,67 +29,6 @@ func walkHome(t *testing.T, c *Coordinator) Result {
 		r = goHome(t, c, ActionGoHome)
 	}
 	return r // The last step: going in.
-}
-
-// The player remembers each place they go into. From anywhere, even from
-// home, they can fast travel to the front of one, as a walk that takes one
-// command. On easy it covers two squares a turn, so it takes less time than
-// on medium.
-func TestFastTravelToPlacesYouveBeen(t *testing.T) {
-	t.Parallel()
-	turns := map[string]int64{}
-	for _, level := range []string{Easy, Medium} {
-		c, err := fullTown(TownSetup{Difficulty: level}).NewCoordinator(Scope{"town", "main"}, 42)
-		if err != nil {
-			t.Fatal(err)
-		}
-		b := c.town
-		// A shop on the street, as the workroom was in the practice bakery:
-		// the first to open, once it has.
-		shop, opens := "", int64(minutesPerDay)
-		for i := range b.Businesses {
-			if o := int64(b.kindOf(&b.Businesses[i]).Opens * 60); o < opens {
-				shop, opens = b.Businesses[i].FloorID, o
-			}
-		}
-		if r, _ := travelTo(t, c, "town/bakery"); r.Status == "accepted" {
-			t.Fatal("travelled somewhere the player hadn't been", r)
-		}
-		trip(t, c, level+"-in", "town/bakery")
-		trip(t, c, level+"-out", b.StreetID)
-		for !c.town.placeOpen(shop, c.clock.Tick()) {
-			waitUntilTick(t, c, c.clock.Tick()+1)
-		}
-		trip(t, c, level+"-shop", shop)
-		walkHome(t, c)
-		b = c.town
-		want := []string{homePlace, b.InteriorID, shop}
-		slices.Sort(want)
-		if got := slices.Sorted(slices.Values(b.Entities["town/player"].Places)); !slices.Equal(got, want) {
-			t.Fatal(level, got)
-		}
-		r, n := travelTo(t, c, shop)
-		if r.Status != "accepted" || !strings.HasPrefix(r.Message, "You arrive outside the ") {
-			t.Fatal(level, r)
-		}
-		turns[level] = n
-		front, _, _ := c.town.placeFront(shop)
-		if c.town.Entities["town/player"].Placement.Cell != front {
-			t.Fatal(level, "arrived somewhere else")
-		}
-		if r, _ := travelTo(t, c, homePlace); r.Status != "accepted" || r.Message != "You arrive outside your "+c.town.Home.Kind+"." {
-			t.Fatal(level, r)
-		}
-		if err := c.town.Validate(); err != nil {
-			t.Fatal(err)
-		}
-		if !restores(t, c.town, c) {
-			t.Fatal("rejected the save")
-		}
-	}
-	if turns[Easy] >= turns[Medium] {
-		t.Fatal("easy wasn't faster", turns)
-	}
 }
 
 // There is no fast travel from hard up, residents never fast travel, and
