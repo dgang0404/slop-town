@@ -14,8 +14,8 @@ var chroniclePhraseIDs = []string{
 	"chronicle-request-made",
 	"chronicle-request-dropped",
 	"chronicle-bread-baked",
-	"chronicle-flour-restocked",
-	"chronicle-flour-used-up",
+	"chronicle-stock-restocked",
+	"chronicle-stock-used-up",
 	"chronicle-crime-committed",
 	"chronicle-item-wilted",
 	"chronicle-accuse",
@@ -94,10 +94,10 @@ func (b *Town) chronicleEventLine(e Event) string {
 			return b.chroniclePhrase("chronicle-goods-baked", "{who} bakes the day's "+goods+". It turns out {batch}.", map[string]string{"who": who, "batch": batch, "goods": goods})
 		}
 		return b.chroniclePhrase("chronicle-bread-baked", "{who} bakes the day's bread. It turns out {batch}.", map[string]string{"who": who, "batch": batch})
-	case "flour_restocked":
-		return b.chroniclePhrase("chronicle-flour-restocked", "{who} brings in a new sack of flour.", map[string]string{"who": who})
+	case "stock_restocked":
+		return b.chroniclePhrase("chronicle-stock-restocked", "{who} brings in a new "+b.Stock.Name+".", map[string]string{"who": who, "stock": b.Stock.Name})
 	case "item_used_up":
-		return b.chroniclePhrase("chronicle-flour-used-up", "The last of a sack of flour is used up.", nil)
+		return b.chroniclePhrase("chronicle-stock-used-up", "The last of a "+b.Stock.Name+" is used up.", map[string]string{"stock": b.Stock.Name})
 	case "crime_committed":
 		return b.chroniclePhrase("chronicle-crime-committed", "{who} strikes {target} with the {weapon}. Nobody sees.", map[string]string{
 			"who": who, "target": b.called(p.Target), "weapon": b.Entities[p.ItemID].Name,

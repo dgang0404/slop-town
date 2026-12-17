@@ -118,24 +118,25 @@ func TestAskTheBakerAboutTheBread(t *testing.T) {
 // crate has none, once a day; a weaker porter can't.
 func TestThePorterRestocksFlour(t *testing.T) {
 	t.Parallel()
-	for strength, restocks := range map[int]bool{flourSackWeight - 1: false, flourSackWeight: true} {
+	weight := fullFeelingsTown(t, 42).town.stockWeight()
+	for strength, restocks := range map[int]bool{weight - 1: false, weight: true} {
 		b := fullFeelingsTown(t, 42).town
 		porter := workerID(t, b, 1)
 		tick := atStation(t, b, porter, "prep")
 		withTraits(b, porter, func(e *SpatialEntity) { e.Strength = strength })
 		b.workOutcomes(tick)
-		if b.Entities["town/flour-day-1"].Kind != "" {
+		if b.Entities["town/stock-day-1"].Kind != "" {
 			t.Fatal("restocked while the crate still had flour")
 		}
 		holder := b.SupplyHolder
-		moveTo(b, "town/flour", Placement{Cell: b.Entities[holder].Placement.Cell})
+		moveTo(b, "town/stock", Placement{Cell: b.Entities[holder].Placement.Cell})
 		b.workOutcomes(tick)
-		sack := b.Entities["town/flour-day-1"]
-		if (sack.Kind == Item) != restocks || (restocks && (sack.Placement.HolderID != holder || sack.Weight != flourSackWeight)) {
+		sack := b.Entities["town/stock-day-1"]
+		if (sack.Kind == Item) != restocks || (restocks && (sack.Placement.HolderID != holder || sack.Weight != weight)) {
 			t.Fatal(strength, sack)
 		}
 		if restocks {
-			moveTo(b, "town/flour-day-1", Placement{Cell: b.Entities[holder].Placement.Cell})
+			moveTo(b, "town/stock-day-1", Placement{Cell: b.Entities[holder].Placement.Cell})
 			b.workOutcomes(tick + 1)
 			if len(b.Entities) != len(fullFeelingsTown(t, 42).town.Entities)+1 {
 				t.Fatal("restocked twice in a day")
@@ -157,7 +158,7 @@ func TestBrokenWorkIsRejected(t *testing.T) {
 			withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.BakedDay, e.Batch = 1, 2 })
 		},
 		"odd sack": func(b *Town) {
-			b.Entities["town/flour-day-x"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight, Placement: Placement{HolderID: b.SupplyHolder}}
+			b.Entities["town/stock-day-x"] = SpatialEntity{Name: b.Stock.Name, Kind: Item, Portable: true, Weight: b.stockWeight(), Placement: Placement{HolderID: b.SupplyHolder}}
 		},
 	} {
 		b := fullFeelingsTown(t, 42).town

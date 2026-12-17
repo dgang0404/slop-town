@@ -359,3 +359,22 @@ INSERT INTO workplace_customer VALUES
  ('confectionery','sweet-shop'),('confectionery','tea-room'),('confectionery','cafe'),
  ('cookhouse','pub'),('cookhouse','school'),
  ('restaurant','pub');
+
+-- Each workplace kind's stock (full-town-cleanup.md, step 3, part 4, piece
+-- 3): what the crate starts with and a strong enough hand fetches in again
+-- once it's gone, how heavy it is, and how many days of the bench's work
+-- it lasts. Ranges; the seed picks within each for a town.
+CREATE TABLE workplace_stock (
+ workplace TEXT PRIMARY KEY REFERENCES workplace_goods(workplace),
+ name TEXT NOT NULL CHECK (length(name) <= 40),
+ weight_least INTEGER NOT NULL CHECK (weight_least > 0),
+ weight_most INTEGER NOT NULL CHECK (weight_most >= weight_least AND weight_most <= 10),
+ days_least INTEGER NOT NULL CHECK (days_least > 0),
+ days_most INTEGER NOT NULL CHECK (days_most >= days_least)
+) WITHOUT ROWID;
+INSERT INTO workplace_stock VALUES
+ ('bakery','sack of flour',5,7,2,4),
+ ('bakeshop','sack of flour',5,7,2,4),
+ ('confectionery','sack of sugar',4,6,3,5),
+ ('cookhouse','sack of potatoes',6,8,1,3),
+ ('restaurant','crate of vegetables',5,7,1,2);

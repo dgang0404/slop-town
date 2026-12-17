@@ -494,6 +494,11 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 		if len(b.WorkplaceInputs) == 0 || len(b.WorkplaceCustomers) == 0 {
 			t.Fatal(seed, b.InteriorKind, "no supplies")
 		}
+		// Its crate starts with its own stock, as heavy as its range allows (workplace_stock).
+		if st := b.Entities["town/stock"]; st.Name != b.Stock.Name || st.Weight < b.Stock.WeightLeast || st.Weight > b.Stock.WeightMost ||
+			b.InteriorKind != "bakery" && b.InteriorKind != "bakeshop" && st.Name == "sack of flour" {
+			t.Fatal(seed, b.InteriorKind, st)
+		}
 		links := b.supplyLinkList()
 		for _, in := range b.WorkplaceInputs {
 			if !slices.Contains(links, SupplyLink{"workplace-from-" + in.Supplier, workplaceSource, in.Supplier, in.Goods}) {

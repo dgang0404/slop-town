@@ -31,6 +31,7 @@ type wordIndex struct {
 	goods            map[string]string                       // workplace kind → what its bench turns out
 	inputs           map[string][]catalog.SupplyInput        // workplace kind → what it takes in
 	customers        map[string][]string                     // workplace kind → who takes what it makes
+	stock            map[string]catalog.Stock                // workplace kind → its stock
 	taskWords        map[string]map[string]catalog.TaskWords // workplace kind → action → its words there
 	fixtures         map[string][]roomFixtureRow
 	hints            map[string]string
@@ -447,6 +448,9 @@ func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 	work.Goods = c.goods[work.Kind]
 	work.Inputs = slices.Clone(c.inputs[work.Kind])
 	work.Customers = slices.Clone(c.customers[work.Kind])
+	if work.Stock = c.stock[work.Kind]; work.Stock.Name == "" {
+		return work, fmt.Errorf("missing stock for workplace %q", work.Kind)
+	}
 	work.Tasks = map[string]catalog.TaskWords{}
 	for action, words := range c.taskWords[work.Kind] {
 		work.Tasks[action] = words
@@ -838,7 +842,24 @@ func (c *wordIndex) readWorkplaceSupply(ctx context.Context, conn *sql.Conn) err
 		}
 		c.customers[kind] = append(c.customers[kind], customer)
 	}
-	return takers.Err()
+	if err := takers.Err(); err != nil {
+		return err
+	}
+	stock, err := conn.QueryContext(ctx, "SELECT workplace,name,weight_least,weight_most,days_least,days_most FROM workplace_stock")
+	if err != nil {
+		return err
+	}
+	defer stock.Close()
+	c.stock = map[string]catalog.Stock{}
+	for stock.Next() {
+		var kind string
+		var s catalog.Stock
+		if err := stock.Scan(&kind, &s.Name, &s.WeightLeast, &s.WeightMost, &s.DaysLeast, &s.DaysMost); err != nil {
+			return err
+		}
+		c.stock[kind] = s
+	}
+	return stock.Err()
 }
 
 // readTaskWords reads each task's words at each workplace kind

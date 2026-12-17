@@ -39,13 +39,13 @@ func waitMinutes(t *testing.T, c *Coordinator, minutes int, label string) {
 func TestFlourIsUsedUp(t *testing.T) {
 	t.Parallel()
 	c := changingTown(t)
-	strong := c.town.Entities[c.town.firstWorker("porter")].Strength >= flourSackWeight
+	strong := c.town.Entities[c.town.firstWorker("porter")].Strength >= c.town.stockWeight()
 	waitMinutes(t, c, 3*minutesPerDay+12*60, "days")
 	b := c.town
-	if !b.Entities["town/flour"].Gone || b.Entities[b.firstWorker("baker")].BakedDay != 4 {
-		t.Fatal("the first sack wasn't used up", b.Entities["town/flour"], b.Entities[b.firstWorker("baker")].BakedDay)
+	if !b.Entities["town/stock"].Gone || b.Entities[b.firstWorker("baker")].BakedDay != 4 {
+		t.Fatal("the first sack wasn't used up", b.Entities["town/stock"], b.Entities[b.firstWorker("baker")].BakedDay)
 	}
-	if strong != b.hasStoredFlour() {
+	if strong != b.hasStoredStock() {
 		t.Fatal("a strong porter didn't restock, or a weak one did", strong)
 	}
 	if !restores(t, b, c) {
@@ -54,7 +54,7 @@ func TestFlourIsUsedUp(t *testing.T) {
 	// In today's bakery, without a town, flour lasts for ever.
 	plain := fullCrateTown(t, 5)
 	waitMinutes(t, plain, 2*minutesPerDay, "plain")
-	if plain.town.Entities["town/flour"].Gone {
+	if plain.town.Entities["town/stock"].Gone {
 		t.Fatal("flour was used up in a town made before changes")
 	}
 }
@@ -162,7 +162,7 @@ func TestBrokenChangeIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Town){
 		"gone but here":  func(b *Town) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.Gone = true }) },
 		"measured spoon": func(b *Town) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.Measures = 2 }) },
-		"too much flour": func(b *Town) { withTraits(b, "town/flour", func(e *SpatialEntity) { e.Measures = 4 }) },
+		"too much stock": func(b *Town) { withTraits(b, "town/stock", func(e *SpatialEntity) { e.Measures = b.Stock.DaysMost + 1 }) },
 		"picked spoon":   func(b *Town) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.PickedTick = 3 }) },
 		"gone baker": func(b *Town) {
 			withTraits(b, b.firstWorker("baker"), func(e *SpatialEntity) { e.Gone, e.Placement = true, Placement{} })

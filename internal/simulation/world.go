@@ -193,7 +193,7 @@ type SpatialEntity struct {
 	PerceptionTick       int64            `json:",omitempty"` // Last session of looking and listening closely, on town time.
 	BakedDay             int64            `json:",omitempty"` // The town day this baker last baked a batch.
 	Batch                int              `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
-	RestockedDay         int64            `json:",omitempty"` // The town day this porter last brought in a sack of flour.
+	RestockedDay         int64            `json:",omitempty"` // The town day this porter last fetched in the workplace's stock.
 	Dead                 bool             `json:",omitempty"` // Mod towns only: this character has died.
 	VisitedDay           int64            `json:",omitempty"` // The town day this townsperson last came into the bakery.
 	VisitUntil           int64            `json:",omitempty"` // The last minute of that visit.
@@ -250,7 +250,7 @@ type SpatialEntity struct {
 	Egg                  string           `json:",omitempty"` // The animal that laid this food egg (food_eggs.go).
 	AteBy                int64            `json:",omitempty"` // The tick by which this person last finished eating: the meal's tick plus one, so never zero (eating.go).
 	PickedTick           int64            `json:",omitempty"` // When a sprig was picked; it wilts a day later.
-	Measures             int              `json:",omitempty"` // Measures of flour left in a sack that has been used.
+	Measures             int              `json:",omitempty"` // Days of work left in the workplace's stock once it has been used.
 	Weapon               string           `json:",omitempty"` // A mystery weapon's ID on the pack's list (mystery.go).
 	Carrying             string           `json:",omitempty"` // A delivery this townsperson is carrying to another business (supply_chains.go).
 }
@@ -280,6 +280,7 @@ type Town struct {
 	WorkplaceGoods       string                       `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
 	WorkplaceInputs      []catalog.SupplyInput        `json:",omitempty"` // What the workplace takes in, from which kind of place (supply_chains.go).
 	WorkplaceCustomers   []string                     `json:",omitempty"` // Who takes what its bench makes (supply_chains.go).
+	Stock                catalog.Stock                // The workplace's stock: a sack of flour at a bakery (work_outcomes.go).
 	Tasks                map[string]catalog.TaskWords // Each of the workplace's tasks' words, by action (making.go).
 	Seed                 int64
 	GeneratorVersion     int
@@ -775,6 +776,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validWorkplaceSupply(); err != nil { // supply_chains.go
+		return err
+	}
+	if err := validStock(b.Stock); err != nil { // work_outcomes.go
 		return err
 	}
 	if err := b.validTown(); err != nil {

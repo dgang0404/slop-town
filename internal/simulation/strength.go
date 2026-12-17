@@ -18,13 +18,12 @@ import (
 //     something heavy for you, is a session of practice, at most one an hour
 //     on town time. Enough sessions raise it a level. Nothing announces it.
 //
-// Its first heavy thing is a sack of flour in the crate.
+// Its first heavy thing is its stock in the crate: a sack of flour at a bakery.
 const (
 	strengthVersion      = 64
 	maxStrength          = 10
 	strengthSessions     = 4  // Sessions of practice to the next level before tuningVersion.
 	strengthPracticeGap  = 60 // Minutes between sessions on town time.
-	flourSackWeight      = 6
 	heavyForYouWithin    = 1 // Lifting something this close to your strength is practice.
 	lightestTrainingLift = 3
 )
@@ -62,7 +61,7 @@ func (b *Town) giveStrength() {
 		b.Entities[id] = e
 	}
 	if b.Entities[b.supplyHolderID()].Kind == Container {
-		b.Entities[prefix+"flour"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight,
+		b.Entities[prefix+"stock"] = SpatialEntity{Name: b.Stock.Name, Kind: Item, Portable: true, Weight: b.stockWeight(),
 			Placement: Placement{HolderID: b.supplyHolderID()}}
 	}
 }

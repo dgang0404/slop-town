@@ -2,6 +2,8 @@
 package simulation
 
 import (
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+
 	"fmt"
 	"net/url"
 	"strconv"
@@ -71,7 +73,7 @@ func (b *Town) workOutcomes(tick int64) {
 			baker := id
 			if e := b.Entities[baker]; e.BakedDay != today {
 				e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(baker, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
-				b.useFlour(baker)                                                                                       // In a town that changes, baking uses flour (changes.go).
+				b.useStock(baker)                                                                                       // In a town that changes, the work uses the stock (changes.go).
 				b.note(baker, "bread_baked", EventPayload{Batch: e.Batch})
 				if e.Batch == excellentBatch {
 					feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(baker), FeltPleased, FeltMorePleased, FeltEased)
@@ -80,21 +82,21 @@ func (b *Town) workOutcomes(tick int64) {
 			}
 		case "restock":
 			porter := id
-			if e := b.Entities[porter]; e.RestockedDay != today && !b.hasStoredFlour() &&
-				b.Entities[b.supplyHolderID()].Kind == Container && e.Strength >= flourSackWeight {
+			if e := b.Entities[porter]; e.RestockedDay != today && !b.hasStoredStock() &&
+				b.Entities[b.supplyHolderID()].Kind == Container && e.Strength >= b.stockWeight() {
 				e.RestockedDay = today
 				b.Entities[porter] = e
-				b.Entities[prefix+"flour-day-"+strconv.FormatInt(today, 10)] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true,
-					Weight: flourSackWeight, Placement: Placement{HolderID: b.supplyHolderID()}}
-				b.note(porter, "flour_restocked", EventPayload{Target: prefix + "flour-day-" + strconv.FormatInt(today, 10)})
+				b.Entities[prefix+"stock-day-"+strconv.FormatInt(today, 10)] = SpatialEntity{Name: b.Stock.Name, Kind: Item, Portable: true,
+					Weight: b.stockWeight(), Placement: Placement{HolderID: b.supplyHolderID()}}
+				b.note(porter, "stock_restocked", EventPayload{Target: prefix + "stock-day-" + strconv.FormatInt(today, 10)})
 			}
 		}
 	}
 }
 
-func (b *Town) hasStoredFlour() bool {
+func (b *Town) hasStoredStock() bool {
 	for _, e := range b.Entities {
-		if e.Placement.HolderID == b.supplyHolderID() && e.Name == "sack of flour" {
+		if e.Placement.HolderID == b.supplyHolderID() && e.Name == b.Stock.Name {
 			return true
 		}
 	}
@@ -133,10 +135,29 @@ func (b *Town) validWorkOutcomes(id string, e SpatialEntity) error {
 	if e.BakedDay < 0 || e.RestockedDay < 0 || (e.BakedDay == 0) != (e.Batch == 0) || e.Batch < 0 || e.Batch > excellentBatch {
 		return fmt.Errorf("invalid work for %q", id)
 	}
-	if local, ok := strings.CutPrefix(id, url.PathEscape(b.WorldID)+"/flour-day-"); ok {
-		if day, err := strconv.ParseInt(local, 10, 64); err != nil || day < 1 || e.Name != "sack of flour" || e.Kind != Item || e.Weight != flourSackWeight {
-			return fmt.Errorf("invalid sack of flour %q", id)
+	if local, ok := strings.CutPrefix(id, url.PathEscape(b.WorldID)+"/stock-day-"); ok {
+		if day, err := strconv.ParseInt(local, 10, 64); err != nil || day < 1 || e.Name != b.Stock.Name || e.Kind != Item || e.Weight != b.stockWeight() {
+			return fmt.Errorf("invalid stock %q", id)
 		}
+	}
+	return nil
+}
+
+// stockWeight is how heavy the workplace's stock is in this town, and
+// stockDays how many days of the bench's work it lasts, each from its range.
+func (b *Town) stockWeight() int {
+	s := b.Stock
+	return s.WeightLeast + int(seededSample(b.Seed, "stock/weight", 0)%uint64(max(1, s.WeightMost-s.WeightLeast+1)))
+}
+
+func (b *Town) stockDays() int {
+	s := b.Stock
+	return s.DaysLeast + int(seededSample(b.Seed, "stock/days", 0)%uint64(max(1, s.DaysMost-s.DaysLeast+1)))
+}
+
+func validStock(s catalog.Stock) error {
+	if !plainText(s.Name, 40) || s.WeightLeast < 1 || s.WeightMost < s.WeightLeast || s.WeightMost > maxStat || s.DaysLeast < 1 || s.DaysMost < s.DaysLeast {
+		return fmt.Errorf("invalid workplace stock %q", s.Name)
 	}
 	return nil
 }

@@ -26,7 +26,7 @@ func TestStrengthStarts(t *testing.T) {
 				t.Fatal(level, name, got)
 			}
 		}
-		if flour := b.Entities["town/flour"]; flour.Weight != flourSackWeight || b.Entities[flour.Placement.HolderID].Kind != Container {
+		if flour := b.Entities["town/stock"]; flour.Weight != b.stockWeight() || b.Entities[flour.Placement.HolderID].Kind != Container {
 			t.Fatal(flour)
 		}
 	}
@@ -51,8 +51,8 @@ func fullCrateTown(t *testing.T, strength int) *Coordinator {
 	crate := b.Entities[holder]
 	crate.Open = true
 	b.Entities[holder] = crate
-	if _, ok := b.Entities["town/flour"]; !ok {
-		b.Entities["town/flour"] = SpatialEntity{Name: "sack of flour", Kind: Item, Portable: true, Weight: flourSackWeight, Placement: Placement{HolderID: holder}}
+	if _, ok := b.Entities["town/stock"]; !ok {
+		b.Entities["town/stock"] = SpatialEntity{Name: b.Stock.Name, Kind: Item, Portable: true, Weight: b.stockWeight(), Placement: Placement{HolderID: holder}}
 	}
 	beside := crate.Placement.Cell
 	beside.Y++
@@ -72,11 +72,11 @@ func take(c *Coordinator, id, request string) Result {
 func TestStrengthLimitsWhatYouCarry(t *testing.T) {
 	t.Parallel()
 	c := fullCrateTown(t, 5)
-	if r := take(c, "town/flour", "weak"); r.Status == "accepted" || r.Message != "The sack of flour is too heavy for you to lift." {
+	if r := take(c, "town/stock", "weak"); r.Status == "accepted" || r.Message != "The sack of flour is too heavy for you to lift." {
 		t.Fatal(r)
 	}
 	c = fullCrateTown(t, 6)
-	if r := take(c, "town/flour", "strong"); r.Status != "accepted" {
+	if r := take(c, "town/stock", "strong"); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	spoon := c.town.startingUtensilID()
@@ -86,7 +86,7 @@ func TestStrengthLimitsWhatYouCarry(t *testing.T) {
 	if r := take(c, spoon, "full"); r.Status == "accepted" || !strings.Contains(r.Message, "can't carry") {
 		t.Fatal(r)
 	}
-	if r := c.Submit("town/player", spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "town/flour"})); r.Status != "accepted" {
+	if r := c.Submit("town/player", spatialProposal(c, "drop", ActionDrop, ActionArgs{Target: "town/stock"})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	if r := take(c, spoon, "light"); r.Status != "accepted" {
@@ -110,18 +110,18 @@ func TestStrengthGrowsWithWork(t *testing.T) {
 	t.Parallel()
 	scenario(t)
 	c := fullCrateTown(t, 6)
-	crate := c.town.Entities["town/flour"].Placement.HolderID
+	crate := c.town.Entities["town/stock"].Placement.HolderID
 	for i := range c.town.sessionsFor(6) {
-		if r := take(c, "town/flour", fmt.Sprint("lift-", i)); r.Status != "accepted" {
+		if r := take(c, "town/stock", fmt.Sprint("lift-", i)); r.Status != "accepted" {
 			t.Fatal(r)
 		}
-		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("put-", i), ActionPut, ActionArgs{Target: "town/flour", Container: crate})); r.Status != "accepted" {
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("put-", i), ActionPut, ActionArgs{Target: "town/stock", Container: crate})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 		if i == 0 {
 			// Lifting it again straight away doesn't count twice.
-			take(c, "town/flour", "again")
-			c.Submit("town/player", spatialProposal(c, "put-again", ActionPut, ActionArgs{Target: "town/flour", Container: crate}))
+			take(c, "town/stock", "again")
+			c.Submit("town/player", spatialProposal(c, "put-again", ActionPut, ActionArgs{Target: "town/stock", Container: crate}))
 			if p := c.town.Entities["town/player"]; p.StrengthPractice != 1 {
 				t.Fatal("an hour's practice counted twice", p.StrengthPractice)
 			}
@@ -173,7 +173,7 @@ func TestBrokenStrengthIsRejected(t *testing.T) {
 		"too strong":       func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Strength = 11 }) },
 		"weight on person": func(b *Town) { withTraits(b, "town/guest", func(e *SpatialEntity) { e.Weight = 3 }) },
 		"strong spoon":     func(b *Town) { withTraits(b, "town/workplace-1/tool", func(e *SpatialEntity) { e.Strength = 3 }) },
-		"overloaded":       func(b *Town) { moveTo(b, "town/flour", Placement{HolderID: "town/player"}) },
+		"overloaded":       func(b *Town) { moveTo(b, "town/stock", Placement{HolderID: "town/player"}) },
 		"practice full": func(b *Town) {
 			withTraits(b, "town/player", func(e *SpatialEntity) { e.StrengthPractice = b.sessionsFor(e.Strength) })
 		},

@@ -26,7 +26,6 @@ import (
 // Something gone stays on record, so notebooks and journals can still name
 // it, but it is nowhere in the world: nobody can see, hold or use it.
 const (
-	flourMeasures   = 3       // Days of baking in a sack of flour.
 	wiltMinutes     = 24 * 60 // A picked sprig lasts a day.
 	errandDays      = 3       // A request nobody brings is dropped after this many days.
 	errandsMorning  = 8 * 60  // Requests come at 8:00.
@@ -65,16 +64,16 @@ func (b *Town) makeGone(id string) {
 	b.Entities[id] = e
 }
 
-// useFlour takes a measure of flour from the oldest sack in the crate for the
-// day's baking. An empty sack is gone.
-func (b *Town) useFlour(baker string) {
+// useStock takes a day's worth from the oldest of the workplace's stock in
+// the crate for the day's work. Stock used up is gone.
+func (b *Town) useStock(baker string) {
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
-		if e.Placement.HolderID != b.supplyHolderID() || e.Name != "sack of flour" || e.Gone {
+		if e.Placement.HolderID != b.supplyHolderID() || e.Name != b.Stock.Name || e.Gone {
 			continue
 		}
 		if e.Measures == 0 {
-			e.Measures = flourMeasures // A sack from before it was ever used.
+			e.Measures = b.stockDays() // Stock from before it was ever used.
 		}
 		e.Measures--
 		b.Entities[id] = e
@@ -133,8 +132,8 @@ func (b *Town) validChanges(id string, e SpatialEntity) error {
 	if !e.Gone && e.PickedTick == 0 && e.Measures == 0 {
 		return nil
 	}
-	if e.Kind != Item || e.PickedTick < 0 || e.Measures < 0 || e.Measures > flourMeasures ||
-		(e.Measures != 0 && e.Name != "sack of flour") || (e.PickedTick != 0 && e.Name != "mint sprig") ||
+	if e.Kind != Item || e.PickedTick < 0 || e.Measures < 0 || e.Measures > b.Stock.DaysMost ||
+		(e.Measures != 0 && e.Name != b.Stock.Name) || (e.PickedTick != 0 && e.Name != "mint sprig") ||
 		(e.Gone && (e.Placement != Placement{} || e.Measures != 0)) {
 		return fmt.Errorf("invalid wear for %q", id)
 	}

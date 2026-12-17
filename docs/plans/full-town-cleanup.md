@@ -804,6 +804,13 @@ The route, three commits:
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `cmd/packcheck` pass; `rebuild.py --check` matches.
 - **Found on the way, next:** the workplace's stock is bread's too: the crate starts with a sack of flour, a porter fetches a new one each day, it runs out after so many days, and the chronicle says so (`strength.go`, `work_outcomes.go`, `changes.go`). That becomes the kind's first input, with its own weight and days, in the next commit, before the tools.
 
+**Piece 3, second commit: the workplace's stock by kind (done, 16 December 2026).**
+- New catalog table `workplace_stock`: each workplace kind's stock, with ranges for its weight and the days of work it lasts, the seed picking within each for a town. A bakery's or bakeshop's sack of flour (weight 5 to 7, 2 to 4 days), a confectionery's sack of sugar (4 to 6, 3 to 5), a cookhouse's sack of potatoes (6 to 8, 1 to 3), a restaurant's crate of vegetables (5 to 7, 1 to 2). It was a sack of flour of weight 6 lasting 3 days everywhere.
+- The town saves its `Stock`; `stockWeight()` and `stockDays()` give its seeded picks. The crate starts with it (`town/stock`), a strong enough porter fetches another (`stock-day-N`, event `stock_restocked`), the day's work uses it up, and the chronicle says so in its own words ("chronicle-stock-restocked", "chronicle-stock-used-up", with `{stock}`). The fixed `flourSackWeight` and `flourMeasures` are gone.
+- `TestEachWorkplaceHasItsOwnSupplies` also checks that each kind's crate starts with its own stock, as heavy as its range allows, and that only a bakery or a bakeshop starts with flour. The flour tests use the town's own stock and weight.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content` pass; `rebuild.py --check` matches.
+- **Still bread's, for later:** the event `bread_baked` and the baker's batch talk keep their names; the words already follow `WorkplaceGoods`.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
