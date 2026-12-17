@@ -69,6 +69,17 @@ Owner decisions of 11 December 2026, from re-recording the printouts:
   - **Nothing on a fixed day.** Three days felt tight and forced, for the funeral and for the trail going cold. The funeral should come naturally, on a day drawn from a range, and the culprit's reckoning shouldn't run to a fixed three days either.
 - **Seeing someone arrested is a moment of the story,** for the one taken and for whoever sees it (town-28-overhearing). A small fix, to be made alongside step 8.
 
+## Roadmap step 8: the plan (17 December 2026)
+
+Moved up by the owner to come right after varied layouts. **The owner's answers (17 December 2026, by the question tool):** the free kitchen and rations when a food chain breaks wait for the council (roadmap step 12); until then someone who has gone days without food is fed by whoever they ask, by that person's nature and what they have. Vegan-only towns are a new-game choice ([release and tools](release-and-tools.md): "food: everything, or a vegan-only town"), set in the town's setup until the new-game menu (roadmap step 9) offers it.
+
+**The parts, in order:**
+1. **Going days without food** (below): days counted up, from the third day a seeded hungry line with every action, talk narrowed to asking for food, fed by whoever is asked by their nature, and being fed or turned away remembered. The same for townsfolk.
+2. **Vegan-only towns:** the coop's animals lay plant-food eggs, worded from the catalog, and nothing in town is egg meat.
+3. **Needing the toilet** (below): after eating and drinking and on waking, on a seeded range; going at home, at work or in a café or pub; putting it off costs a point of charm and strength; the word for it a seeded pick fitting the setting.
+4. **Seeing an arrest as a moment of the story,** for the one taken and whoever sees it (town-28-overhearing).
+5. **The done-when check:** the remaining parts marked built and the short tests passing.
+
 After food and sleep: [the terminal](terminal.md), then [story pulls](narration-engine.md), then [hobbies and play](hobbies-and-play.md) (the owner's order, 16 December 2026).
 
 ## Step 1 — eating (version 244, 9 December 2026)
