@@ -7,7 +7,7 @@ import (
 
 // The bread's quality draws on the baker's strength, coordination and
 // intellect, and on whether they've learned the knead.
-func TestBreadDrawsOnTheBakersStats(t *testing.T) {
+func TestTheBatchDrawsOnTheWorkersStats(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		strength, coordination, intellect, bouts, want int
@@ -46,7 +46,7 @@ func atStation(t *testing.T, b *Town, id, want string) int64 {
 
 // The baker bakes once a town day at the prep bench, an excellent batch
 // pleases them, and anyone can ask how it came out.
-func TestTheBakerBakesTheDaysBread(t *testing.T) {
+func TestTheWorkerMakesTheDaysBatch(t *testing.T) {
 	t.Parallel()
 	b := fullFeelingsTown(t, 42).town
 	baker := workerID(t, b, 0)

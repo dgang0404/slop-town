@@ -18,7 +18,7 @@ Every printout now replays on version 269. Eight that no longer matched their sc
 - [Hedge magic](town-42-magic.md): the base game's commands again, with the mod's names, and a warden's lodge for the police station.
 - [A large town's first day](town-42-large-first-day.md): a different waiter and tailor, as jobs have moved.
 
-Two wording bugs were fixed while playing them. A sighting of someone's morning forms was told as "I saw Imani Kowalski practising_forms the ." and is now "I saw Imani Kowalski practise his forms.". One of the bakery's hands was "a apprentice", and is now "an apprentice".
+Two wording bugs were fixed while playing them. A sighting of someone's morning forms was told as "I saw Imani Kowalski practising_forms the ." and is now "I saw Imani Kowalski practise his forms.". One of the workplace's hands was "a apprentice", and is now "an apprentice".
 
 Seven printouts were retired, with their scripts, because the eight above and the newer law printouts cover what they showed: the three games of version 98, the base-game day with the mystery mod, hedge magic with the mystery, and the asking and watching ways. Their entries below are kept as history, without links; they are in the repository's history before this change.
 
@@ -44,11 +44,11 @@ Seven printouts were retired, with their scripts, because the eight above and th
 
 ## A fight (version 264, 10 December 2026)
 
-[`town-42-a-fight.md`](town-42-a-fight.md): the player attacks a townsperson, who hits back. A constable who saw it comes over, the baker heard the scuffle, and the one hit is cool to the player afterwards.
+[`town-42-a-fight.md`](town-42-a-fight.md): the player attacks a townsperson, who hits back. A constable who saw it comes over, the worker heard the scuffle, and the one hit is cool to the player afterwards.
 
 ## Shouting for help (version 263, 10 December 2026)
 
-[`town-42-shout-for-help.md`](town-42-shout-for-help.md): the player shouts for help on the street, and a constable on the beat comes to ask what the trouble is. The baker heard it too. A shout from home, behind a shut door, brings nobody.
+[`town-42-shout-for-help.md`](town-42-shout-for-help.md): the player shouts for help on the street, and a constable on the beat comes to ask what the trouble is. The worker heard it too. A shout from home, behind a shut door, brings nobody.
 
 ## The constable (version 262, 10 December 2026)
 
@@ -80,7 +80,7 @@ Every printout now has the laying coop on the street, its eggs counted (“In th
 
 ## Multi-seed village ordinary play (version 192, 7 December 2026)
 
-[`village-ordinary-play.md`](village-ordinary-play.md) records what `TestTownFreeTownOrdinaryPlay` proves on seven village seeds: catalog starting workplace (not `bakery`), street food through restart, legacy workplace entry, and greeting. Seed 42 bakery reopen stays in `TestTownTownSaveStillWelcomesLegacyCommands`. The routine seed-42 base-game transcript ([`town-42-base-game.md`](town-42-base-game.md)) was reprinted at version 194 and its book updated at version 195. Its script now speaks to the current cast. The other seed-42 printouts still show the earlier cast. Phase 0 and the seed-42 smoke hash passed on the prior push checkpoint (`60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`).
+[`village-ordinary-play.md`](village-ordinary-play.md) records what `TestTownFreeTownOrdinaryPlay` proves on seven village seeds: catalog starting workplace (not `workplace`), street food through restart, legacy workplace entry, and greeting. Seed 42 workplace reopen stays in `TestTownTownSaveStillWelcomesLegacyCommands`. The routine seed-42 base-game transcript ([`town-42-base-game.md`](town-42-base-game.md)) was reprinted at version 194 and its book updated at version 195. Its script now speaks to the current cast. The other seed-42 printouts still show the earlier cast. Phase 0 and the seed-42 smoke hash passed on the prior push checkpoint (`60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`).
 
 ## Give dialogue and profile pronouns (version 132, 6 December 2026)
 
@@ -102,13 +102,13 @@ Easy command notes, knead outcomes and long-action rest/knead/water lines are lo
 
 New towns read workplace prep surfaces and one shop fixture per street business from SQLite. Each fixture gets a seeded display name and close detail; validation allows shop counters on business floors. Seed 42 still names the workplace bench “prep bench”. The Phase 0 fixture hash is unchanged (`60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`). Routine seed-42 base-game replay is still the owner’s checkpoint before push.
 
-## Bakery-free ordinary play (version 126, 6 December 2026)
+## Ordinary play in any workplace (version 126, 6 December 2026)
 
-Ordinary play tests cover seeds 1, 3 and 5 with non-bakery workplaces. Each run takes street food, greets the guest, enters with `go into the bakery`, and keeps the food after save and restart. Seed 42 remains the routine bakery transcript check.
+Ordinary play tests cover seeds 1, 3 and 5 with non-workplace workplaces. Each run takes street food, greets the guest, enters with `go into the workplace`, and keeps the food after save and restart. Seed 42 remains the routine workplace transcript check.
 
 ## Starting workplace kinds (version 125, 6 December 2026)
 
-Five staffed workplace kinds now appear in the offline catalog. The seed picks one for each new town, with matching jobs and entrance wording. Seed 42 still starts at the bakery. Street food remains reachable across village and town seeds. The seed-42 base-game transcript was replayed unchanged.
+Five staffed workplace kinds now appear in the offline catalog. The seed picks one for each new town, with matching jobs and entrance wording. Seed 42 still starts at the workplace. Street food remains reachable across village and town seeds. The seed-42 base-game transcript was replayed unchanged.
 
 ## Hosts, coworkers and errand contacts (version 124, 6 December 2026)
 
@@ -128,7 +128,7 @@ New starting-workplace staff have stable person IDs. Each saved post links its j
 
 ## Workplace staffing (version 121, 3 December 2026)
 
-New towns read staff posts, starting stations and shift order from the offline catalog. The current bakery still employs a baker and porter. A test workplace with a third staff post generated the selected population of 12, reopened with all three posts and scheduled the extra worker. The seed-42 base-game transcript matched all 933 output lines. In 24 town and village starts the player could walk to food, take it and keep it through restart. A version-120 save produced identical travel output and resulting snapshot under both builds. The full Go suite and Phase 0 passed, including the simulation dependency check and both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+New towns read staff posts, starting stations and shift order from the offline catalog. The current workplace still employs a worker and porter. A test workplace with a third staff post generated the selected population of 12, reopened with all three posts and scheduled the extra worker. The seed-42 base-game transcript matched all 933 output lines. In 24 town and village starts the player could walk to food, take it and keep it through restart. A version-120 save produced identical travel output and resulting snapshot under both builds. The full Go suite and Phase 0 passed, including the simulation dependency check and both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 ## Starting workplace identity (version 120, 3 December 2026)
 
@@ -148,7 +148,7 @@ New towns start with a community food stand on a seeded public street square. It
 
 ## Street before buildings (3 December 2026)
 
-Street generation now creates the outdoor floor and places the player before bakery construction. A street-only generation test passed. A seed-42 play/save/reopen comparison matched the previous executable’s output, town snapshot and queryable rows. The full suite and Phase 0 passed, including both expected smoke hashes. Generating a playable town without a bakery and guaranteeing a reachable food source in every seed remain open.
+Street generation now creates the outdoor floor and places the player before workplace construction. A street-only generation test passed. A seed-42 play/save/reopen comparison matched the previous executable’s output, town snapshot and queryable rows. The full suite and Phase 0 passed, including both expected smoke hashes. Generating a playable town without a workplace and guaranteeing a reachable food source in every seed remain open.
 
 ## Town location inventory (3 December 2026)
 
@@ -164,7 +164,7 @@ SQLite schema 5 adds queryable location, person and item rows. A version-4 save 
 
 ## Town architecture roadmap (3 December 2026)
 
-The [updated plan](../plans/depth.md#current-roadmap-3-december-2026) puts a bakery-free playthrough first. This checkpoint changes documentation only. The full test suite and Phase 0 passed, including both expected smoke hashes.
+The [updated plan](../plans/depth.md#current-roadmap-3-december-2026) puts a workplace-free playthrough first. This checkpoint changes documentation only. The full test suite and Phase 0 passed, including both expected smoke hashes.
 
 ## Familiar greetings (content version 114, 3 December 2026)
 
@@ -184,7 +184,7 @@ Four player scripts and their summaries were adjusted; only four current transcr
 
 ## Faces differ (content version 112, 3 December 2026)
 
-All nine current printouts were replayed, with no script changes. Seven changed; the asking and watching ways are unchanged. The seed-15 baker now has a small smile, and the seed-28 baker's eyes brighten. Ruth Ali, Ruth Ashgrove and Marisol Silverleaf have small smiles; the seed-42 porter's pleasure does not show, and nobody remembers seeing a smile. People describe the gesture they saw when they tell it again.
+All nine current printouts were replayed, with no script changes. Seven changed; the asking and watching ways are unchanged. The seed-15 worker now has a small smile, and the seed-28 worker's eyes brighten. Ruth Ali, Ruth Ashgrove and Marisol Silverleaf have small smiles; the seed-42 porter's pleasure does not show, and nobody remembers seeing a smile. People describe the gesture they saw when they tell it again.
 
 In the same day with the mystery mod, the existing seeded lie check now lets the player see Wei's eyes flick away, and Wei confesses when confronted. The written summary has been updated to match. The culprit, evidence and final solution are unchanged. Changed passages and endings were read for coherence. The three earlier version-98 games remain historical transcripts.
 
@@ -228,7 +228,7 @@ Every printout is reprinted with the owner's changes to how a turn reads:
 
 ## Talking differs by who you talk to (2 December 2026, content version 107)
 
-Depth step 5. [Talking after a death, seed 28](town-28-talking.md): on the morning Arjun Osei is found, the player visits his family. To each of them the menu offers “I'm so sorry about Arjun.” first. His widow answers “That's kind of you. I keep expecting them to walk in.”, and his children “It doesn't feel real yet. They were here at supper.” Lucia and Lina are outgoing, so a hello brings their news unasked, said gently: “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.” At the bakery the baker's menu still has the bread.
+Depth step 5. [Talking after a death, seed 28](town-28-talking.md): on the morning Arjun Osei is found, the player visits his family. To each of them the menu offers “I'm so sorry about Arjun.” first. His widow answers “That's kind of you. I keep expecting them to walk in.”, and his children “It doesn't feel real yet. They were here at supper.” Lucia and Lina are outgoing, so a hello brings their news unasked, said gently: “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.” At the workplace the worker's menu still has the bread.
 
 - **Outgoing people** (outgoing 7 or more) offer their latest news from the last day unasked when greeted, once each.
 - **Introverts** (outgoing 3 or less) open up in a quiet word: alone with someone they know, they trust them a step more, once a day, unannounced.
@@ -258,8 +258,8 @@ Depth step 4, the culprit's part (road 7), with two bugs from step 3. All six se
 ## The open items fixed (2 December 2026, content version 104)
 
 The four things left open after playing the base game alone are fixed, and all six seed-42 printouts below were played again. Each ends as before.
-1. **Following someone.** A walk to someone on the move now keeps going while you keep pace, not only while you gain on them. In the mystery printouts, one “walk to Wei Vasquez” follows Wei to the bakery door, where four walks used to stop with “Your destination moved. You pause.”, so three came out of each script. The terminal stops a walk after 30 steps with “You stop following.”, so someone keeping ahead can't lead you on all day.
-2. **The prep bench** is a thing in the bakery. You see it (“Inside the bakery: the bakery phone and the prep bench.”), can walk to it and examine it (“floury boards, worn smooth where the dough is kneaded”), and “knead the dough” is offered beside it.
+1. **Following someone.** A walk to someone on the move now keeps going while you keep pace, not only while you gain on them. In the mystery printouts, one “walk to Wei Vasquez” follows Wei to the workplace door, where four walks used to stop with “Your destination moved. You pause.”, so three came out of each script. The terminal stops a walk after 30 steps with “You stop following.”, so someone keeping ahead can't lead you on all day.
+2. **The prep bench** is a thing in the workplace. You see it (“Inside the workplace: the workplace phone and the prep bench.”), can walk to it and examine it (“floury boards, worn smooth where the dough is kneaded”), and “knead the dough” is offered beside it.
 3. **Greeting again.** Saying hello to someone you've already introduced yourself to says “Ruth Ali already knows you.”
 4. **Done errands.** After the porter's errand, `tasks` says “Nobody is waiting on you for anything now.” and lists “What you've done for people”: “Brought the porter a mint sprig for their pocket mirror.”
 
@@ -288,10 +288,10 @@ So the mod sits on the base game without changing it. It adds a death, a questio
 **Fixed while playing the base game.** Without a mystery to carry it, the foundation showed more gaps. From version 102:
 1. **The errand wasn't in the story.** The day read only “I met… I met…”. Bringing someone what they asked for is now a moment of both stories: “I brought the porter what they'd asked for.”, and the porter's story tells it from their side.
 2. **“I met the porter. I met the clerk. I met the guest.”** Meetings told one after another are now one sentence: “I met the porter, the clerk, the guest, and Kenji Kowalski.”
-3. **Waits stopped every few minutes,** whenever anyone walked past the bakery door. Someone you know now stops a wait only by coming right up to you, and the wait says who: “You stop waiting. Kenji Kowalski comes up to you.” Reaching the hour waited for is said even if someone comes by in the same minute.
-4. **The wrong voices named** (open since step 3). When voices stop a wait, it now names the talk that stopped it, not the bakery workers' chatter heard first.
+3. **Waits stopped every few minutes,** whenever anyone walked past the workplace door. Someone you know now stops a wait only by coming right up to you, and the wait says who: “You stop waiting. Kenji Kowalski comes up to you.” Reaching the hour waited for is said even if someone comes by in the same minute.
+4. **The wrong voices named** (open since step 3). When voices stop a wait, it now names the talk that stopped it, not the workplace workers' chatter heard first.
 5. **“knead the ”** was listed in every actions list and worked only at the prep bench. It is now “knead the dough”, offered only at the bench.
-6. **Things in a box were scattered** as separate bullets: “You see the recipe book in the crate.”, “The sack of flour is in the crate inside the bakery.” They're now one bullet: “In the crate: the recipe book, the sack of flour, and the wooden spoon.”
+6. **Things in a box were scattered** as separate bullets: “You see the recipe book in the crate.”, “The sack of flour is in the crate inside the workplace.” They're now one bullet: “In the crate: the recipe book, the sack of flour, and the wooden spoon.”
 7. **Said twice:** “You reach Kenji Kowalski. Kenji Kowalski draws closer.”, and “The porter smiles and hands you the pocket mirror. … The porter is smiling.”
 8. **A question went unanswered without a word.** Asked “How are you holding up?”, the guest, seated and watched, held their answer and the terminal said nothing. It now says “The guest doesn't answer straight away.”
 
@@ -337,7 +337,7 @@ The owner found the first printouts hard to read and asked for returns, indents 
 2. **The map.** The grid under each look is a map of what you can see. Its key (`@` you, `a` someone, `#` wall, `+`/`/` closed/open door, `?` out of sight, and so on) is printed after the first map, and `key` shows it again.
 3. **The clock.** `time` now says “Day 2 of spring, year 1, 4:57 (night).” Before, it said only the part of the day, so “chill until morning” at “night” was puzzling.
 4. **“Door of number 1”.** From version 98, a front door carries the family's name: “the Mossgrove door”, and, if two households share a name, “the Briarwell door at number 5”.
-5. **“The Tansy Mossgrove is in the bakery doorway.”** The tidy layout now writes names as names there too.
+5. **“The Tansy Mossgrove is in the workplace doorway.”** The tidy layout now writes names as names there too.
 6. **Easy's notes.** “go out” was noted “step outside your home” even in a neighbour's home. It's now “step outside”.
 
 **Waiting**
@@ -347,7 +347,7 @@ The owner found the first printouts hard to read and asked for returns, indents 
 
 **Talking**
 1. **An alibi couldn't be checked.** On easy, the menu's eleven lines filled up before “Tansy Mossgrove said you saw them at home last evening. Is that right?”, so the witness could never be asked. From version 98 it comes third, after the greeting and “How are you holding up?”.
-2. **The journal wrote an empty reply,** “The baker replied, “””, when the baker hadn't answered yet. It now says “They didn't answer straight away.”
+2. **The journal wrote an empty reply,** “The worker replied, “””, when the worker hadn't answered yet. It now says “They didn't answer straight away.”
 3. **Walking to someone on the move stopped after one step.** From version 98 you follow them while you're gaining on them.
 
 **Sleeping and the story**
@@ -381,12 +381,12 @@ The owner asked that a played game hang together, so everything that didn't was 
 1. **Someone else's home was “your apartment”.** Inside a neighbour's home, you are now “in Tansy Mossgrove's home, at 4 Honeysuckle Row”.
 2. **A shop didn't say where you were.** “Look” in a shop now begins “You are in the greengrocer's.”
 3. **“Go out to the street”** from a shop or home said there was no way. It now goes out.
-4. **Said twice:** “You go out onto the street. You step onto the street.”, “You go into the sweet shop. You go into the sweet shop.”, and “You reach the baker. You reach the bakery doorway.” Each now says it once.
+4. **Said twice:** “You go out onto the street. You step onto the street.”, “You go into the sweet shop. You go into the sweet shop.”, and “You reach the worker. You reach the workplace doorway.” Each now says it once.
 5. **Opening the crate** listed each thing in its own sentence. It now reads “Inside lie a recipe book, a sack of flour, a wooden spoon, and a flat iron.”
-6. **“You know the baker from around town”** was said every time the baker came back into view. It is now said once a session.
+6. **“You know the worker from around town”** was said every time the worker came back into view. It is now said once a session.
 
 **Waiting**
-1. **The bakery's own chatter stopped every wait.** The baker and the porter's hourly check-in on each other stopped any wait in earshot. From version 97 it doesn't, though the journal still keeps what was heard. Townsfolk talking still stops a wait.
+1. **The workplace's own chatter stopped every wait.** The worker and the porter's hourly check-in on each other stopped any wait in earshot. From version 97 it doesn't, though the journal still keeps what was heard. Townsfolk talking still stops a wait.
 
 **Errands**
 1. **Giving was refused** with “Invalid observed targets.” when the thing and the person were named. It works now, and the actions list offers “give the mint sprig to the clerk” to whoever asked for it.
@@ -396,7 +396,7 @@ The owner asked that a played game hang together, so everything that didn't was 
 
 These were fixed at versions 94 to 96:
 - the town's past didn't fit its families;
-- the bakery's workers paced every fifteen minutes;
+- the workplace's workers paced every fifteen minutes;
 - people smiled at a death;
 - the widow went out the morning after;
 - the body lay by the culprit's door;
@@ -407,6 +407,6 @@ These were fixed at versions 94 to 96:
 
 ## Still open
 
-- **Characters walk away mid-conversation.** The bakery's workers keep to their routine even when you talk to them, so the porter can walk off in the middle of an exchange (game 2). Unlike townsfolk, they don't stop to talk yet.
+- **Characters walk away mid-conversation.** The workplace's workers keep to their routine even when you talk to them, so the porter can walk off in the middle of an exchange (game 2). Unlike townsfolk, they don't stop to talk yet.
 - **The body stays in the street** all through the day it's found.
 - **A few lines read oddly as things to say**, such as “I saw you smile.” to the person who smiled.

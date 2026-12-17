@@ -137,7 +137,7 @@ The owner's request: the whole game should be playable with two keys to flip thr
   - Down, Down, Enter opened Go… to "go north, 1 of 5".
   - Esc went back to "Go…, 2 of 7".
   - Your time… then "wait" sent the turn.
-  - "Do something…" opened Things… to the bakery phone, the painted door and the eggs.
+  - "Do something…" opened Things… to the workplace phone, the painted door and the eggs.
   - The page fits the window at both widths.
 - `go vet`, `go test ./internal/view/ ./cmd/sloptown/` and every printout replay passed; scripts type their commands, so no transcript changed.
 - Not tried with a real screen reader. The terminal redraws the browsed choice on one line, and some screen readers may not announce that. The page's live region is the surer route until it's tried.
@@ -152,7 +152,7 @@ More than a handful folds. Five is a handful: five names can be heard in one bre
 - Six or more people become "the people here…". `actions people` opens it to one line a person. The menu and the drop-downs open that entry to the names, and the drop-down asks "Who?".
 - A typed command is unchanged: "examine the bacon egg" still works, and `actions all` still lists every command.
 
-Read aloud, the large town on seed 42 at the bakery door is: Going, three people by name, the door, the basket and the coop and the carrot and one house door, the planter, the phone, then "the eggs in the laying coop…", then your time, then the police station. That is one phrase for the eggs instead of ten kinds. Opening the eggs is ten short lines, one kind each. The three people at the door stay named, because three is not a long list.
+Read aloud, the large town on seed 42 at the workplace door is: Going, three people by name, the door, the basket and the coop and the carrot and one house door, the planter, the phone, then "the eggs in the laying coop…", then your time, then the police station. That is one phrase for the eggs instead of ten kinds. Opening the eggs is ten short lines, one kind each. The three people at the door stay named, because three is not a long list.
 
 ### Checks
 
@@ -160,7 +160,7 @@ Read aloud, the large town on seed 42 at the bakery door is: Going, three people
 
 `go test -p 1 ./cmd/sloptown ./internal/view` passed, with `GOTMPDIR` under the home directory. The view package had nothing new to fail: the page reads the same menu tree.
 
-Every printout with a `go run` command was replayed. Seventeen matched. [town-11-ordinary-day.md](../printouts/town-11-ordinary-day.md) asks what can be done on Teacup Lane, which has seven kinds of egg, so that list now has "the eggs in the laying coop…" and was recorded again from the same script. [town-42-base-game.md](../printouts/town-42-base-game.md) matched as it stands; it is still the village script. [town-42-large-first-day.md](../printouts/town-42-large-first-day.md) does not ask for the action list, so it matched too. The list read above is that same large town, seed 42, at the bakery door.
+Every printout with a `go run` command was replayed. Seventeen matched. [town-11-ordinary-day.md](../printouts/town-11-ordinary-day.md) asks what can be done on Teacup Lane, which has seven kinds of egg, so that list now has "the eggs in the laying coop…" and was recorded again from the same script. [town-42-base-game.md](../printouts/town-42-base-game.md) matched as it stands; it is still the village script. [town-42-large-first-day.md](../printouts/town-42-large-first-day.md) does not ask for the action list, so it matched too. The list read above is that same large town, seed 42, at the workplace door.
 
 ## Choosing a font (owner request, 14 December 2026)
 

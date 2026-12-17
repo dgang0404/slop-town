@@ -1,11 +1,11 @@
 # Workplaces, services and the town's economy
 
-Owner request, 14 December 2026: "we need more than two workplaces, as many as we can get. The bakery always coming up is a bug. There should be a school and a hospital, a spot for the law enforcement, businesses that help the supply chains stay coordinated, an entire economy, a casino, a fire department. All these places will need multiple workers, and they will need to fit the town's time period and overall vibe, the setting of the town. We most likely need more data in the db, more columns, maybe another reference table or two." Not built yet.
+Owner request, 14 December 2026: "we need more than two workplaces, as many as we can get. The workplace always coming up is a bug. There should be a school and a hospital, a spot for the law enforcement, businesses that help the supply chains stay coordinated, an entire economy, a casino, a fire department. All these places will need multiple workers, and they will need to fit the town's time period and overall vibe, the setting of the town. We most likely need more data in the db, more columns, maybe another reference table or two." Not built yet.
 
 ## Where things stand (14 December 2026)
 
 - **Kinds of place.** The catalog has 40 kinds of shop and service (`street_business`), including a school, a doctor's surgery, a post office, a bank and a library. The law has its own table (`law_office`). A large town picks about 15 to 20 of them.
-- **The player's workplace is always food.** It's one of five kinds (bakery, bake shop, confectionery, cookhouse, restaurant), with its own tables (`workplace_staff`, `workplace_job`, `workplace_hand`, `workplace_goods`). Everything about it was built around the first test town: the kneading bench, the baker, the porter, the clerk and the second table. That's why the bakery keeps coming up.
+- **The player's workplace is always food.** It's one of five kinds (workplace, bake shop, confectionery, cookhouse, restaurant), with its own tables (`workplace_staff`, `workplace_job`, `workplace_hand`, `workplace_goods`). Everything about it was built around the first test town: the kneading bench, the worker, the porter, the clerk and the second table. That's why the workplace keeps coming up.
 - **Missing services:** no hospital, fire station, council or casino, and nothing that coordinates the supply chains.
 - **One keeper and helpers.** Each business has one keeper and some helpers, with no roles of their own. A hospital needs doctors, nurses and porters.
 - **No setting filter.** The town has a setting (the `setting` pack list: its world and how the street began), but nothing filters the businesses by it, so a medieval town could get a photographer.
@@ -43,10 +43,10 @@ Each job declares what it touches in data, as seeded ranges.
    - **A goods yard or market hall:** a dispatcher who keeps the supply chains coordinated. They send another carrier when one is held up, and redirect goods when a shop runs short ([supply chains](supply-chains.md)).
    - **Farms and a mill:** farming.
    - **A depot:** transport, in the big towns and cities ([big town](big-town.md)).
-4. **Any workplace for the player.** The player starts in any job the town has, by the seed or by choice, not only at a bakery. Each job's tasks come from the job tables, which already exist for the bakery (`work_task`, `task_practice`, `business_task`), filled in for every kind of place. Kneading becomes one task among many.
+4. **Any workplace for the player.** The player starts in any job the town has, by the seed or by choice, not only at a workplace. Each job's tasks come from the job tables, which already exist for the workplace (`work_task`, `task_practice`, `business_task`), filled in for every kind of place. Kneading becomes one task among many.
 5. **An economy.** Money already moves as wages, sales, supplies and loans ([money](money.md)). With every place staffed and supplied, the town's economy is these places trading through their chains, with the goods yard keeping them in step.
 
-The tests and printouts use fixed seeds (42 and others), made when the town was a bakery. They stay, but each step re-records them, and new seeds join them to cover other workplaces and settings.
+The tests and printouts use fixed seeds (42 and others), made when the town was a workplace. They stay, but each step re-records them, and new seeds join them to cover other workplaces and settings.
 
 ## Places a town is still missing (14 December 2026)
 
@@ -97,7 +97,7 @@ Each goes in as data: a `street_business` row, its roles in `place_role`, its se
 
 ## The owner's answers (14 December 2026)
 
-"We keep on bumping against this bakery stuff."
+"We keep on bumping against this workplace stuff."
 1. **Order: first.** It's foundation, so it comes before the rest of the Shakespeare work, mentors, finishing the mystery and the newspaper.
 2. **Settings: present day, historical and future.** Not one fixed era of each: "this should come from a seed, no hard-coded stuff in this game". The base game lists several eras under each, and the seed picks the town's from the list. Packs add more.
    - **Historical,** for example: a medieval market town, a Tudor town, a Georgian spa town, a Victorian market town, a 1920s town, a 1950s town.
@@ -116,7 +116,7 @@ Each step keeps the tests and printouts passing, and is played in a large town w
    The seed picks the setting, and the town's places, names and words are filtered by it. The ERD is regenerated.
 2. **Roles for each place.** `place_role`, with seeded staff numbers. Every place is staffed by its roles.
    Before step 3: [clearing out the early test town](full-town-cleanup.md), steps 1 and 2 (the old-save clean-up, and one way to start a game).
-3. **The player's workplace from any place.** The player's own workplace stops being a special food place: it's any place in town, under its roles and tasks. The bakery becomes one kind of place among the rest. This is the big step: the kneading bench, the baker, the porter, the clerk and the second table are taken apart into ordinary roles and tasks. The old test seeds are re-recorded.
+3. **The player's workplace from any place.** The player's own workplace stops being a special food place: it's any place in town, under its roles and tasks. The workplace becomes one kind of place among the rest. This is the big step: the kneading bench, the worker, the porter, the clerk and the second table are taken apart into ordinary roles and tasks. The old test seeds are re-recorded.
 4. **Choosing a job at the start, or applying.** The new-game choice, and applying for work in play, for players and townsfolk alike.
 5. **New places:** the hospital, the fire station, the council, the casino, the goods yard's dispatcher, farms and a mill, and a depot. Each comes with roles, tasks and what it does in town, one or two at a time.
 6. **The economy:** places trading through their chains, with the goods yard keeping them in step.
@@ -171,7 +171,7 @@ Openings read on seeds 1, 2, 3, 5, 8 and 42 (large). For example, seed 2: "Years
 
 `TestStreetJobsComeFromCatalogPlaces` accepts a setting's names.
 
-Still modern in every era, until phones, the law, the post and money take their words from the setting: the street phones, the police station, letters, coins, and the world lines' "baker's hours" whatever the workplace bakes.
+Still modern in every era, until phones, the law, the post and money take their words from the setting: the street phones, the police station, letters, coins, and the world lines' "worker's hours" whatever the workplace bakes.
 
 ## Step 1, part 3: flavours within a setting (14 December 2026)
 
@@ -243,7 +243,7 @@ How it works (`roles.go`):
 The town has 61 helpers in 18 roles, from shop assistants (12) and apprentices (7) to a caretaker, a dray driver and a lens grinder.
 
 Not yet:
-- roles with their own hours (a night porter, an early baker);
+- roles with their own hours (a night porter, an early worker);
 - roles named for the setting (a colony's med bay has a medic as keeper, but still "nurses");
 - roles doing different things at work.
 

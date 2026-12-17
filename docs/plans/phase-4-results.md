@@ -1,20 +1,20 @@
 # Phase 4 resident acceptance
 
-On 26 November 2026, the seed-42 player sat outside the bakery, walked two steps south, waited through the workers' breaks and came back to the shopfront. The same fourteen commands ran in two saves. One terminal session played them straight through. The other restarted before the baker's break, encountered a failed save, and retried the turn. [Acceptance test](../../internal/storage/phase4_acceptance_test.go)
+On 26 November 2026, the seed-42 player sat outside the workplace, walked two steps south, waited through the workers' breaks and came back to the shopfront. The same fourteen commands ran in two saves. One terminal session played them straight through. The other restarted before the worker's break, encountered a failed save, and retried the turn. [Acceptance test](../../internal/storage/phase4_acceptance_test.go)
 
 | Tick | Event | Who saw it |
 | ---: | ---: | --- |
-| 1 | 2 | The porter saw the player sit on the street. The closed door kept the baker from seeing it. |
-| 10 | 35 | The baker saw the porter sit in the doorway. The player was down the street. |
-| 12 | 42 | The porter saw the baker sit at the back of the bakery. The player's view showed the porter up the street and the wall blocked the view of the baker. |
+| 1 | 2 | The porter saw the player sit on the street. The closed door kept the worker from seeing it. |
+| 10 | 35 | The worker saw the porter sit in the doorway. The player was down the street. |
+| 12 | 42 | The porter saw the worker sit at the back of the workplace. The player's view showed the porter up the street and the wall blocked the view of the worker. |
 
-On tick 14 the player could see the baker again. The player's notebook was still empty. In both saves the baker had one entry and the porter had two. Each entry pointed to the witnessed action in the event history.
+On tick 14 the player could see the worker again. The player's notebook was still empty. In both saves the worker had one entry and the porter had two. Each entry pointed to the witnessed action in the event history.
 
 ## Failed save and replay
 
-The test interrupted the SQLite receipt write on tick 12. Reopening the save recovered tick 11, event 39, with the same clock, bakery state, notebooks, events and receipts as before the attempt. A fresh terminal session acknowledged the eleven completed commands and committed the break once. Repeating the full walk after the player's return acknowledged all fourteen commands.
+The test interrupted the SQLite receipt write on tick 12. Reopening the save recovered tick 11, event 39, with the same clock, workplace state, notebooks, events and receipts as before the attempt. A fresh terminal session acknowledged the eleven completed commands and committed the break once. Repeating the full walk after the player's return acknowledged all fourteen commands.
 
-The two saves finished with identical events, receipts, bakery state and views for all three characters. Replaying the interrupted save from sequence 0 or sequence 39 reached tick 14, sequence 49, with SHA-256 `785f8746f60c3184a71ba325dc40b9ee5c787aa43af0cb19701ea8a16a31dcf2`.
+The two saves finished with identical events, receipts, workplace state and views for all three characters. Replaying the interrupted save from sequence 0 or sequence 39 reached tick 14, sequence 49, with SHA-256 `785f8746f60c3184a71ba325dc40b9ee5c787aa43af0cb19701ea8a16a31dcf2`.
 
 ## Verification
 

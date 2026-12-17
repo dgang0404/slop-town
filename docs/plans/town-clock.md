@@ -4,7 +4,7 @@ Status: approved 29 November 2026. The owner approved making the clock finer (�
 
 ## The problem
 
-A day is 24 turns (`bakeryDateAt` in `internal/simulation/calendar.go`), so every action costs about an hour. On seed 42 the walkthrough reaches the next day after a few steps, a wait and one line at the bakery. Nobody can spend a day in town, and feelings that should fade in under an hour can't be expressed.
+A day is 24 turns (`bakeryDateAt` in `internal/simulation/calendar.go`), so every action costs about an hour. On seed 42 the walkthrough reaches the next day after a few steps, a wait and one line at the workplace. Nobody can spend a day in town, and feelings that should fade in under an hour can't be expressed.
 
 ## What depends on the clock today
 
@@ -33,8 +33,8 @@ So the date can change length without touching those rules. They would then run 
   | Call by phone | the length of the call |
   | Sleep | until morning (later checkpoint) |
 
-- **Waiting longer is one command.** For example, `wait 30` or `wait until the bakery opens`. It runs minute by minute and stops early when something happens that the character notices, such as someone speaking to them or a sound nearby. A day's worth of play is therefore a handful of long waits and walks, not 1,440 commands.
-- **The time of day shows the way the character would know it.** The view says “early morning”, “around noon” or “late evening”. Exact times appear only from a clock in view, a phone or the bakery's opening hours. Developer tools show the exact minute.
+- **Waiting longer is one command.** For example, `wait 30` or `wait until the workplace opens`. It runs minute by minute and stops early when something happens that the character notices, such as someone speaking to them or a sound nearby. A day's worth of play is therefore a handful of long waits and walks, not 1,440 commands.
+- **The time of day shows the way the character would know it.** The view says “early morning”, “around noon” or “late evening”. Exact times appear only from a clock in view, a phone or the workplace's opening hours. Developer tools show the exact minute.
 - **The journal** keeps its chapters by day. Within a day it can say “That morning…” or “Around noon…”.
 
 ## Rules that move onto town time
@@ -73,7 +73,7 @@ Settled by building and playing since (the minute clock, 7:00 starts, rough time
 
 ### Step 1 — the minute clock and the time of day (29 November 2026)
 
-`TownSetup.MinuteClock` and the terminal's `-minute-clock` flag create a town where each turn is one minute, starting at 7:00 on day one. It works with any town type. The bakery save keeps `MinuteClock`, so a reopened save keeps its clock whatever flags are given. `dateAt` and `timeOfDay` in `internal/simulation/calendar.go` turn a tick into the date and a rough time of day: night, early morning, morning, around noon, afternoon, evening and late evening. The scene, the journal and heard accounts use the town's own clock. `calendar` and the new `time` command print, for example, “Day 1 of spring, year 1, early morning.” `ClockMinute` gives the exact minute for developer tools. A town made without the setting keeps the 24-turn day, shows no time of day, and saves exactly as before, so the pinned replay digests did not change.
+`TownSetup.MinuteClock` and the terminal's `-minute-clock` flag create a town where each turn is one minute, starting at 7:00 on day one. It works with any town type. The workplace save keeps `MinuteClock`, so a reopened save keeps its clock whatever flags are given. `dateAt` and `timeOfDay` in `internal/simulation/calendar.go` turn a tick into the date and a rough time of day: night, early morning, morning, around noon, afternoon, evening and late evening. The scene, the journal and heard accounts use the town's own clock. `calendar` and the new `time` command print, for example, “Day 1 of spring, year 1, early morning.” `ClockMinute` gives the exact minute for developer tools. A town made without the setting keeps the 24-turn day, shows no time of day, and saves exactly as before, so the pinned replay digests did not change.
 
 This is opt-in rather than the default for now. The workers' routine, feelings and mint growth still count turns, so on the minute clock they happen every few minutes (step 4). The clock should become the default for new towns once those rules move onto town time.
 
@@ -97,7 +97,7 @@ Checks:
 - In a practice town on the minute clock, hour-long waits over the first two hours stopped early for the workers' introductions and check-ins.
 - In the terminal, a batch retry of “wait 45, wait until morning” spent no extra time, and the reopened save was still in the morning of day one.
 
-As expected, the workers' check-ins every few minutes end most long waits in a practice bakery. That is step 4. [Simulation checks](../../internal/simulation/long_wait_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
+As expected, the workers' check-ins every few minutes end most long waits in a practice workplace. That is step 4. [Simulation checks](../../internal/simulation/long_wait_test.go) · [Terminal test](../../cmd/sloptown/long_wait_test.go)
 
 The `go test ./...` suite (internal/simulation 1043 s) and the seed-42 smoke command passed for step 2. The smoke hash repeated unchanged.
 
@@ -106,7 +106,7 @@ The `go test ./...` suite (internal/simulation 1043 s) and the seed-42 smoke com
 New minute-clock towns save `ClockRules: 1`. It records which turn-counted rules have moved onto town time, so minute-clock saves made before this step (`ClockRules` absent) keep their old rules and replay unchanged. Validation rejects a level above the latest, or any level without the minute clock. `routineLeg` in `internal/simulation/town_time.go` sets how long the workers stay with one station. It is 4 turns on the 24-turn day and in older minute-clock saves, and 15 minutes on town time. Everything in the routine follows from it:
 - **Stations.** The workers switch between the shopfront and the prep area every leg, so a round takes half an hour.
 - **Check-ins.** They happen at most once per round (`recentConversation`).
-- **Shifts.** A shift is eight legs, which makes two hours. The baker's workroom round fills its last two legs, so the last half hour (`inWorkroomRound`, `workShiftIndex`).
+- **Shifts.** A shift is eight legs, which makes two hours. The worker's workroom round fills its last two legs, so the last half hour (`inWorkroomRound`, `workShiftIndex`).
 
 Fatigue still builds per step rather than per minute. Opening hours came in step 4d.
 
@@ -167,18 +167,18 @@ A post round at fixed times of day, for example morning and afternoon deliveries
 ### Step 4d — opening hours and kneading on town time (29 November 2026)
 
 New minute-clock towns now save `ClockRules: 6`. Level 5 adds opening hours and level 6 moves kneading practice onto town time (`bakeryOpen` and `kneadCounts` in `internal/simulation/town_time.go`).
-- **Opening hours.** The bakery is open from 7:00 until 18:00. After closing, each worker walks to the resting place behind the prep area and sits there (`afterClosing` in `internal/simulation/resident.go`). The first step of the routine at 7:00 gets them up. Their check-ins need both workers at a station, so there are none overnight, and the second table's talk follows the check-ins. A seated worker can still read and answer a letter.
+- **Opening hours.** The workplace is open from 7:00 until 18:00. After closing, each worker walks to the resting place behind the prep area and sits there (`afterClosing` in `internal/simulation/resident.go`). The first step of the routine at 7:00 gets them up. Their check-ins need both workers at a station, so there are none overnight, and the second table's talk follows the check-ins. A seated worker can still read and answer a letter.
 - **Kneading.** A knead still takes five minutes and still happens on its first minute. On town time it counts as practice only once the dough from the last counted knead has had an hour to rise. The actor saves `KneadTick`, the start of that knead. Two kneads an hour apart earn the light loaf, the same two kneads it took on the 24-turn day, where a turn is about an hour. A knead too soon still makes a dense loaf, so the feedback stays in the bread. Validation rejects a `KneadTick` in an older town, or a counted knead without one.
 - **Older saves.** The 24-turn day and minute-clock saves at `ClockRules` 4 or below keep the routine running all night and count every knead.
 
 Results:
-- **Closing.** In a seed-42 practice town, half an hour after 18:00 both workers were sitting in the back. The save restored. No worker spoke between then and 7:00 on day two; they checked in again in the morning, and the baker was up. A save at `ClockRules` 4 kept checking in after 18:00. [Simulation checks](../../internal/simulation/opening_hours_test.go)
+- **Closing.** In a seed-42 practice town, half an hour after 18:00 both workers were sitting in the back. The save restored. No worker spoke between then and 7:00 on day two; they checked in again in the morning, and the worker was up. A save at `ClockRules` 4 kept checking in after 18:00. [Simulation checks](../../internal/simulation/opening_hours_test.go)
 - **Kneading.** The first knead counted. A second knead a few minutes later still made a dense loaf and did not count, and the save restored in between. A knead an hour later counted and the next loaf was light and springy. A save with the knead time removed, or with `ClockRules` set back to 5, was rejected. At `ClockRules` 5 two kneads in a row were enough, as before.
-- **Terminal.** After waiting until late evening, `look` showed “the baker sitting” and “the porter sitting” in the back. After the save was reopened and the player waited until morning, it was day two and neither worker was sitting. [Terminal test](../../cmd/sloptown/long_wait_test.go)
+- **Terminal.** After waiting until late evening, `look` showed “the worker sitting” and “the porter sitting” in the back. After the save was reopened and the player waited until morning, it was day two and neither worker was sitting. [Terminal test](../../cmd/sloptown/long_wait_test.go)
 
 The `go test ./...` suite (internal/simulation 1036 s, run with `-timeout 45m`) and the seed-42 smoke command passed for step 4d, after one older letter test was changed to accept later `ClockRules` levels. The smoke hash repeated unchanged.
 
-The player can't yet read the opening hours anywhere. A sign on the door or a card in the window would be the natural place, and could also say when the bakery is closed. The front door is not locked at night.
+The player can't yet read the opening hours anywhere. A sign on the door or a card in the window would be the natural place, and could also say when the workplace is closed. The front door is not locked at night.
 
 ### Step 4e — fatigue on town time (29 November 2026)
 
@@ -202,20 +202,20 @@ Every turn-counted rule now runs on town time.
 
 The owner asked for the minute clock to become the default. In the terminal, `sloptown town` now creates a minute-clock timeline unless `-minute-clock=false` is given (`cmd/sloptown/town.go`). The save keeps its clock, so a timeline made earlier keeps its 24-turn day when reopened, and replays don't change. The simulation's `TownSetup` is unchanged: its zero value is still the 24-turn day, so the simulation tests and the pinned replay digests stay the same.
 
-The README walkthroughs with workers were written for the 24-turn day, and their turn counts depend on it, so their commands now include `-minute-clock=false`. The plain bakery has no workers and plays the same either way, so the first walkthrough keeps its command. Rewriting the walkthroughs for the minute clock is left for later. The terminal tests that follow those walkthroughs pass `-minute-clock=false` too.
+The README walkthroughs with workers were written for the 24-turn day, and their turn counts depend on it, so their commands now include `-minute-clock=false`. The plain workplace has no workers and plays the same either way, so the first walkthrough keeps its command. Rewriting the walkthroughs for the minute clock is left for later. The terminal tests that follow those walkthroughs pass `-minute-clock=false` too.
 
 Results:
 - **Default.** In the terminal, a new practice timeline with no clock flag showed “Day 1 of spring, year 1, early morning.” after 30 waits, and still did after a restart. [Terminal test](../../cmd/sloptown/calendar_test.go)
 - **Older day.** A timeline created with `-minute-clock=false` reached day two after 24 waits and showed no time of day. Reopened without the flag under the new default, it kept its 24-turn day.
 - **Walkthrough.** The first README walkthrough (open the door, enter, open the crate, take and put back the spoon) played the same on the minute clock, with “early morning” from `time`.
 
-The `go test ./...` suite (internal/simulation 1040 s, run with `-timeout 45m`) and the seed-42 smoke command passed for step 6. The smoke hash repeated unchanged. That run reused a cached internal/storage result, which hid two failures: `TestPhase2Acceptance` and `TestIntroductionAcrossRestart` build the terminal and create bakeries without a clock flag, then check replay digests pinned for the 24-turn day. They now pass `-minute-clock=false`, and internal/storage passes.
+The `go test ./...` suite (internal/simulation 1040 s, run with `-timeout 45m`) and the seed-42 smoke command passed for step 6. The smoke hash repeated unchanged. That run reused a cached internal/storage result, which hid two failures: `TestPhase2Acceptance` and `TestIntroductionAcrossRestart` build the terminal and create workplaces without a clock flag, then check replay digests pinned for the 24-turn day. They now pass `-minute-clock=false`, and internal/storage passes.
 
 ## Is one minute per turn the right size? (owner question, 29 November 2026)
 
 The owner asked whether two minutes per turn, about 450 turns between 7:00 and 22:00, would play better than 900 one-minute turns. The recommendation for now is to keep one minute, for three reasons:
 - **What a turn costs.** A turn is the cost of the smallest action: one step, one spoken line, opening a door. Two minutes for a single step or a single line makes conversations and walking across a room slow in town time.
 - **Commands.** Players don't type 900 commands. Long waits, walks to a destination and long actions already cover many minutes per command. On seed 42, repeating `wait until late evening` from 7:00 reached 20:00 in 28 commands. It stopped 27 times for the workers' check-ins and other things the player would notice.
-- **Speed.** The simulation is fast enough: 240 turns of the practice bakery run in about a hundredth of a second.
+- **Speed.** The simulation is fast enough: 240 turns of the practice workplace run in about a hundredth of a second.
 
 If playtests show days still feel long, the cheaper fixes are a `sleep` command and longer default waits, rather than a coarser turn. Changing to two minutes later is possible: the routine leg, the long-action minutes and the time of day are all written in minutes, so a minutes-per-turn setting would be one more `ClockRules` step.

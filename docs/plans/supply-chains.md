@@ -70,7 +70,7 @@ The same three links can carry other things, each defined in a pack as data: sou
 | Good | Source | Carry | Hand out |
 |---|---|---|---|
 | Food eggs | coop and keeper | carter | grocer's or stand |
-| Bread | mill (flour) | carter | bakery |
+| Bread | mill (flour) | carter | workplace |
 | Books | the post (parcels) | postmaster's round | bookshop or library |
 | Letters | writer | postmaster's round | the post box at home |
 | Mint and herbs | planters and gardens | whoever picks | the café or the table |
@@ -96,7 +96,7 @@ A worker whose link upstream breaks has a slow day and says so. A worker who hel
 
 **News and talk**: something happens, someone tells it, and it reaches whoever hears. That is how accounts already pass on ([narration engine](narration-engine.md)). The newsagent's paper could be a second chain for the same news: what happened, the newsagent who writes it up, and the paper bought or read aloud.
 
-**Care**: someone falls ill, someone notices, and the doctor or the pharmacy helps. Townsfolk who check in on each other (the baker and the porter) are the middle link today.
+**Care**: someone falls ill, someone notices, and the doctor or the pharmacy helps. Townsfolk who check in on each other (the worker and the porter) are the middle link today.
 
 **Learning**: the library's books, a teacher (the schoolteacher or the martial-arts master), and a learner. Practice and lessons already exist ([hobbies and play](hobbies-and-play.md)).
 
@@ -143,13 +143,13 @@ Each step keeps the small towns working for tests, and is played in a large town
 
 The owner chose jobs as the first chain. In a big town, one with businesses that have helpers (more than 24 people), businesses now supply each other (`supply_chains.go`):
 - **Source.** For each business, the seed picks one supplier in town from the kinds that could supply it: 48 links between kinds, such as the brewery's ale for the pub, the smithy's nails for the carpenter, the bindery's books for the library, and the sweet shop's sweets for the newsagent. The town's own workplace sends what its bench turns out (a basket of bread, or of cake) to the café, the tea room, the pub and the school. A business with no supplier in town gets none yet.
-- **Carry.** Each day the seed picks one of the supplier's helpers, or one of the bakery's hands, who is on shift while both places are open. From a seeded time, once they're at work, a delivery sets off in their hands. They walk it there, up to someone who works at the business, and hand it over, then go back to work.
+- **Carry.** Each day the seed picks one of the supplier's helpers, or one of the workplace's hands, who is on shift while both places are open. From a seeded time, once they're at work, a delivery sets off in their hands. They walk it there, up to someone who works at the business, and hand it over, then go back to work.
 - **Hand out.** Once someone who works there has taken it, it goes into the day's work and out of the world.
 - **Seen, not announced.** Anyone who sees a carrier sees what they carry: “To the north: Hassan Bianchi carrying a basket of bread.” The words are catalog phrases (`visible-label-carrying`, `visible-state-carrying`).
 - **Nothing breaks yet.** A delivery not handed over by the time either place closes, or the carrier's shift ends, is taken back out of the world. Breaks are step 2.
 - **Saved.** The chain is worked out from the seed and the businesses each day; only the deliveries under way are saved, with the carrier's load (`Deliveries`, `Carrying`).
 
-In seed 42's large town of 159, seven businesses have a supplier. On the first day, five deliveries set off and all five were handed over: the bakery's bread to the school and the café, books from the bookshop to the library, sweets to the newsagent, and nails and key blanks from the smithy. Two didn't set off because their carriers weren't at work in time.
+In seed 42's large town of 159, seven businesses have a supplier. On the first day, five deliveries set off and all five were handed over: the workplace's bread to the school and the café, books from the bookshop to the library, sweets to the newsagent, and nails and key blanks from the smithy. Two didn't set off because their carriers weren't at work in time.
 
 Villages and towns of 24 or fewer have no chains, so their printouts are unchanged. [The base game](../printouts/town-42-base-game.md), played in the large town, was recorded again: the player now sees three carriers pass during the waits.
 
@@ -222,7 +222,7 @@ Part of townsfolk doing as much as the player ([end goal](end-goal.md)). A towns
 
 ### Step 5, first part: chains as data (14 December 2026)
 
-The links between kinds of business are now a pack list, `supply_links`, like the currencies ([content packs](../content-packs.md)). Each link has an ID, the customer, the supplier (or `workplace`, the town's own bakery or its like) and the goods. A pack adds to the base game's links (48, then 53 with the bread chain below), changes them or replaces them. The finished list goes in the save with the town's other lists, so a game replays the same even if the pack changes. A town given its content from outside brings its own. The base list is the same as before, in the same order, so the seed picks the same suppliers.
+The links between kinds of business are now a pack list, `supply_links`, like the currencies ([content packs](../content-packs.md)). Each link has an ID, the customer, the supplier (or `workplace`, the town's own workplace or its like) and the goods. A pack adds to the base game's links (48, then 53 with the bread chain below), changes them or replaces them. The finished list goes in the save with the town's other lists, so a game replays the same even if the pack changes. A town given its content from outside brings its own. The base list is the same as before, in the same order, so the seed picks the same suppliers.
 
 `TestSupplyLinksAsData` (seed 42, large town): the base list passes the pack checks. A pack that replaces the list with one link, the first chain turned round, gives the town that chain and no other, and the save restores. A link with no goods, a business supplying itself, braces in the goods, or goods named for the workplace is turned away. Passed.
 
@@ -230,7 +230,7 @@ Checks: the full suite passed (simulation 3529s), every printout replayed the sa
 
 ### Step 5, second part: the bread chain (14 December 2026)
 
-The town's own workplace, the bakery or its like, is now supplied like any business. Five new links in the data, as the seed picks among those in town: a sack of flour from the chandler's, a tray of eggs from the greengrocer's, a jar of barm (the brewer's yeast) from the brewery, a box of baking tins from the smithy, or a crate of mixing bowls from the pottery. Only in a large town, where the workplace has hands.
+The town's own workplace, the workplace or its like, is now supplied like any business. Five new links in the data, as the seed picks among those in town: a sack of flour from the chandler's, a tray of eggs from the greengrocer's, a jar of barm (the brewer's yeast) from the brewery, a box of baking tins from the smithy, or a crate of mixing bowls from the pottery. Only in a large town, where the workplace has hands.
 - **Taken in by the hands.** The carrier goes into the workplace and hands the delivery to one of its hands. The hand by the door keeps track of it and asks for help when it's late, by the same rules as any keeper. The player, working there or not, doesn't take it in.
 - **Knock-on.** If the workplace's delivery doesn't come, the next day it has nothing to send on. Every place it supplies with bread goes without, and its hands, asked what's up, say "We ran short today."
 - Saved: the last day the workplace went without, and nothing else.

@@ -169,7 +169,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
   - strength games (the hammer, the tug of war) train strength;
   - games in company train charm a little.
   
-  Each game also keeps its own hidden skill. The same goes for jobs: a baker's hands get stronger and a clerk's mind sharper.
+  Each game also keeps its own hidden skill. The same goes for jobs: a worker's hands get stronger and a clerk's mind sharper.
 - **Relationships:** playing together counts as time together; friendly rivalry can warm or sour a pair, by nature; helping someone win, or beating them graciously, builds trust.
 - **Money and standing:** stakes, prizes, wages and tips go through the same money; the top of a high-score table or employee of the week is a little standing ([workplaces](workplaces-and-economy.md)).
 - **Memory and talk:** a great game, a terrible shift or a famous score goes in the notebook as something seen or done, is told and overheard, and can make the paper ([town news](town-news.md)).

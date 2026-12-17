@@ -14,7 +14,7 @@ A resident asks for help with something and gives something back. Quests follow 
 
 Every new second-table town has one:
 
-- **Who.** The seed picks the resident who keeps the keepsake: the baker, the porter, the guest or the clerk. It is in their pocket, out of sight.
+- **Who.** The seed picks the resident who keeps the keepsake: the worker, the porter, the guest or the clerk. It is in their pocket, out of sight.
 - **What it is.** The seed also picks the keepsake itself (owner request, 30 November 2026: everything is procedural, with a seed). It can be a pocket mirror, a brass compass, an old pocket watch, a silver locket or a tin kaleidoscope, and each shows its owner themselves in its own way: the compass needle swings round to point at you, the watch's hands show you instead of the time. Each has a stable ID that a save records, so a mod can add its own. Towns made on version 63 or 64 keep the pocket mirror.
 - **What they want.** The seed picks one thing from a short list. Every entry is something a new town can supply: the wooden spoon in the crate, or a mint sprig harvested from the planter. Each entry has a stable ID, which is what a save records, so a mod's list can add to or replace it later, as with the basement reasons.
 - **Asking.** Asked “Is there anything I can help you with?”, the resident says “If you could bring me a wooden spoon, I'd give you my old pocket mirror. I hardly use it.” Anyone else says “Not right now, thanks.”
@@ -24,7 +24,7 @@ Every new second-table town has one:
 
 ## The workers' jobs
 
-The owner asked on 30 November 2026 that an outgoing or introverted baker or porter can still do their job. They can: personality changes how someone talks and recovers from people, never their work routine. A test runs the workers through three hours of a working day at outgoing 1, at 10, and worn out by people, and they walk the same routine each time.
+The owner asked on 30 November 2026 that an outgoing or introverted worker or porter can still do their job. They can: personality changes how someone talks and recovers from people, never their work routine. A test runs the workers through three hours of a working day at outgoing 1, at 10, and worn out by people, and they walk the same routine each time.
 
 ## Next
 

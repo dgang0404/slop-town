@@ -7,7 +7,7 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 1. **One set of stats for everything.** There are no separate combat stats. The stats a fight uses are the same ones the rest of the game uses, and every character needs them.
 2. **Stats open actions.** Strength moves objects, because everything has weight; with enough strength, more actions become available. Intellect opens more conversation lines and other actions. Each stat should change what a character can do, not only how well they do it.
 3. **Combat is involved but not a way to progress.** Fights can happen and use the same stats, but the game never offers repeated chances to fight as a way through it.
-4. **Work needs a mix.** A baker needs strength, some intellect and good endurance. A librarian needs intellect, and some strength to move books and to walk to the library. A resident's job draws on, and trains, the stats it uses.
+4. **Work needs a mix.** A worker needs strength, some intellect and good endurance. A librarian needs intellect, and some strength to move books and to walk to the library. A resident's job draws on, and trains, the stats it uses.
 5. **Personality on a well-studied model, with our own names.** Personality uses the five-factor model (the “Big Five”) underneath, with names of Slop Town's own.
 6. **Keep references generic.** The design documents don't name other games.
 7. **The trait names.** Outgoing, Curious, Careful, Warm and Nerves are approved (30 November 2026). Later the same day the owner renamed two: the trait first called Steady (“steady and careful”) is just Careful, since endurance already covers steadiness, and the high end of Nerves is Focused rather than Easily rattled, so no end of any scale reads as a negative. Saves keep the field name `Steady`, and the seed draws under it, so existing saves open and every town generates the same people. The owner also asked that the code and documents call the first trait Outgoing throughout: the level first built as confidence is now `Outgoing` in the code (`maxOutgoing`, `seededOutgoing`, `workerOutgoing`, `outgoingVersion`, `chimeInLevel`), while saves keep the key `Confidence` and the seed keeps its `confidence/` streams.
@@ -122,7 +122,7 @@ New second-table towns use content version 58 (`traitsVersion`). The rules are i
 Results:
 - **Simulation.** In a seed-42 second-table town every character had all four traits from 1 to 10, the player at 5, and the same seed gave the same people while seed 7 gave different ones. A practice town had none, and the save restored. Irritation lasted three hours a step at Nerves 1 to 3, six hours at 5 and 6, and nine hours at 7 to 10, with embarrassment scaled the same way. A version 57 town ignored Nerves. Set side by side, a calm clerk's irritation was gone after 3 hours and a focused guest's after 9. Traits out of range, missing one, or on a spoon were rejected. [Simulation checks](../../internal/simulation/traits_test.go)
 - **Existing tests.** Two cut-in tests expected six hours of irritation for whoever was talked over; they now expect that person's own step. No other behaviour changed.
-- **Terminal.** `profile` showed the player at 5 on every trait, the guest with an outgoing level, and the baker without one. [Terminal test](../../cmd/sloptown/traits_test.go)
+- **Terminal.** `profile` showed the player at 5 on every trait, the guest with an outgoing level, and the worker without one. [Terminal test](../../cmd/sloptown/traits_test.go)
 
 The `go test ./...` suite (internal/simulation 116 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
@@ -148,12 +148,12 @@ The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke comm
 
 ### The workers' outgoing level (30 November 2026)
 
-New second-table towns use content version 60 (`workerOutgoingVersion`). The baker and the porter now have an outgoing level, seeded the same way as the table's guests (`workerOutgoing` in `internal/simulation/traits.go`), so every character has all five traits. It affects them as it does anyone: their readiness to speak, how they recover from people (introverts alone, outgoing people in company), and their growth along the scale. A save that changes a worker's starting level is rejected on restore.
+New second-table towns use content version 60 (`workerOutgoingVersion`). The worker and the porter now have an outgoing level, seeded the same way as the table's guests (`workerOutgoing` in `internal/simulation/traits.go`), so every character has all five traits. It affects them as it does anyone: their readiness to speak, how they recover from people (introverts alone, outgoing people in company), and their growth along the scale. A save that changes a worker's starting level is rejected on restore.
 
 Results:
-- **Simulation.** In a seed-42 town both workers had a level from 1 to 10 matching the seed, the save restored, and a changed level was rejected. The baker's readiness with no feelings was their level, and leaning moved it; before version 60 a worker had no level and nothing moved. [Simulation checks](../../internal/simulation/traits_test.go) · [Growth](../../internal/simulation/growth_test.go)
+- **Simulation.** In a seed-42 town both workers had a level from 1 to 10 matching the seed, the save restored, and a changed level was rejected. The worker's readiness with no feelings was their level, and leaning moved it; before version 60 a worker had no level and nothing moved. [Simulation checks](../../internal/simulation/traits_test.go) · [Growth](../../internal/simulation/growth_test.go)
 - **Existing tests.** Three tests that expected the workers to have no level now expect one.
-- **Terminal.** `profile` shows the baker with an outgoing level. [Terminal test](../../cmd/sloptown/traits_test.go)
+- **Terminal.** `profile` shows the worker with an outgoing level. [Terminal test](../../cmd/sloptown/traits_test.go)
 
 The `go test ./...` suite (internal/simulation 115 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
@@ -171,7 +171,7 @@ The same rules hold for the player, who starts at 5 on each, so none of these to
 
 Results:
 - **Simulation.** A warm guest (9) made the clerk like them 2 for one pleasing act, against 1 for a middling or prickly guest. A middling guest made up rumors at some table talks in 300, and a prickly one at none; a prickly player was offered no “Make up” lines. A porter at Curious 6 had a rumor to pass on, and at 3 none. A curious porter heard a conversation from a square beyond a middling one's reach. An easygoing clerk felt a complaint as one point, a middling one as two. A careful player rose from 4 to 6 on recovering from being worn out, a middling one to 5. Before version 61, warmth changed nothing. [Simulation checks](../../internal/simulation/trait_effects_test.go)
-- **Existing tests.** Four tests followed seeded people who now have these effects: two complaint tests where the guest is warm, the porter's rumor test where the porter is set in their ways, and the seed-2 rumor test where a curious baker overhears more. Each checks an older rule, so each now runs at version 60.
+- **Existing tests.** Four tests followed seeded people who now have these effects: two complaint tests where the guest is warm, the porter's rumor test where the porter is set in their ways, and the seed-2 rumor test where a curious worker overhears more. Each checks an older rule, so each now runs at version 60.
 
 The `go test ./...` suite (internal/simulation 120 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
@@ -196,15 +196,15 @@ The `go test ./...` suite (internal/simulation 118 s) and the seed-42 smoke comm
 
 New second-table towns use content version 64 (`strengthVersion`). The rules are in `internal/simulation/strength.go`. Strength is the first stat, and opens actions, as the owner decided:
 
-- **A level for everyone.** Every character has a strength from 1 to 10. The player's comes from the difficulty: easy 6, medium 5, hard 4, and 3 from super hard up. The baker and the porter start strong, from 5 to 8, because their work needs it. The guest and the clerk get 2 to 7 from the seed.
+- **A level for everyone.** Every character has a strength from 1 to 10. The player's comes from the difficulty: easy 6, medium 5, hard 4, and 3 from super hard up. The worker and the porter start strong, from 5 to 8, because their work needs it. The guest and the clerk get 2 to 7 from the seed.
 - **Everything has weight.** Each item has a weight from 1 to 10, and anything not given one weighs 1: the spoon, a mint sprig, the mirror. Nobody can lift anything heavier than their strength (“The sack of flour is too heavy for you to lift.”), or carry more in all than their strength (“You can't carry the wooden spoon as well as everything you have.”). Taking, harvesting and being given something all check it, for residents too.
-- **Something heavy.** New towns keep a sack of flour (weight 6) in the crate by the bakery door. A medium player can't lift it at first. An easy player can, and so can most bakers and porters.
+- **Something heavy.** New towns keep a sack of flour (weight 6) in the crate by the workplace door. A medium player can't lift it at first. An easy player can, and so can most workers and porters.
 - **Growing.** Strength trains by practice, like endurance. Kneading at the prep bench, or lifting something within a level of your strength (weight 3 or more), is a session of practice, at most one an hour on town time. Four sessions raise strength a level, up to 10. Four is a placeholder to tune. Nothing announces it.
 - **Seeing it.** `profile` shows it, for example “Strength: 5 of 10.”, and so does the mirror.
 - **Next.** Carrying something heavy could tire you faster, and other heavy things (furniture, a stuck door) could open more actions. Intellect is the next stat.
 
 Results:
-- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level. The workers had 5 to 8, the guest and clerk 2 to 7, and the flour sack weighed 6 in the crate. A plain practice town had none. At strength 5 the sack was too heavy, and at 6 it lifted, after which the spoon was too much to carry as well; with the sack put down, the spoon lifted. A baker at strength 1 already carrying something couldn't be given the spoon. Lifting the sack four times an hour apart raised strength from 6 to 7, and lifting it twice in a row counted once. The spoon was no practice, kneading was, and the save restored. The mirror listed strength first. Strength 11, a weight on a person, a strength on a spoon, carrying more than your strength, and a full count of practice were rejected. [Simulation checks](../../internal/simulation/strength_test.go)
+- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level. The workers had 5 to 8, the guest and clerk 2 to 7, and the flour sack weighed 6 in the crate. A plain practice town had none. At strength 5 the sack was too heavy, and at 6 it lifted, after which the spoon was too much to carry as well; with the sack put down, the spoon lifted. A worker at strength 1 already carrying something couldn't be given the spoon. Lifting the sack four times an hour apart raised strength from 6 to 7, and lifting it twice in a row counted once. The spoon was no practice, kneading was, and the save restored. The mirror listed strength first. Strength 11, a weight on a person, a strength on a spoon, carrying more than your strength, and a full count of practice were rejected. [Simulation checks](../../internal/simulation/strength_test.go)
 - **Existing tests.** None changed.
 - **Terminal.** `profile` showed the player's strength of 5 above their personality. [Terminal test](../../cmd/sloptown/traits_test.go)
 
@@ -214,7 +214,7 @@ The `go test ./...` suite (internal/simulation 104 s) and the seed-42 smoke comm
 
 New second-table towns use content version 66 (`intellectVersion`). The rules are in `internal/simulation/intellect.go`. It is the second stat, and opens lines and actions, as the owner decided:
 
-- **A level for everyone.** Every character has an intellect from 1 to 10. The player's comes from the difficulty, as strength's does: easy 6, medium 5, hard 4, and 3 from super hard up. The baker has some head for baking, 4 to 7; everyone else gets 2 to 8 from the seed.
+- **A level for everyone.** Every character has an intellect from 1 to 10. The player's comes from the difficulty, as strength's does: easy 6, medium 5, hard 4, and 3 from super hard up. The worker has some head for baking, 4 to 7; everyone else gets 2 to 8 from the seed.
 - **Reading.** Written things have a reading level. New towns keep a recipe book (reading level 4, weight 2) in the crate. `read book` while holding it takes a turn. Below its level, “the words won't come together”.
 - **A thoughtful question.** From intellect 6, “What's been on your mind lately?” joins the talk menu. The answer is how the other person has been feeling: embarrassed, irritated, worn out by people, pleased, in good spirits or low, or “Nothing much, really.” Their face already shows some of this, so the question puts into words what a perceptive person could guess.
 - **Learning faster.** From intellect 7, someone picks up kneading in one session instead of two.
@@ -222,7 +222,7 @@ New second-table towns use content version 66 (`intellectVersion`). The rules ar
 - **Seeing it.** `profile` and the keepsake show it after strength.
 
 Results:
-- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level, the baker at 4 to 7 and the others at 2 to 8, with the book in the crate; a plain practice town had none. At intellect 3 the book's words didn't come together and taught nothing. At 5, reading four times an hour apart raised intellect to 6, reading twice in a row counted once, a spoon couldn't be read, and the save restored. At intellect 5 the thoughtful question wasn't offered and couldn't be asked; at 6 it was, and the guest answered “Nothing much, really.”, then about being irritated, then about feeling low. At intellect 6 the first knead taught nothing lasting, and at 7 it did. The keepsake listed intellect after strength. Intellect 11, a reading level on a person or of 11, intellect on a spoon, and a full count of study were rejected. [Simulation checks](../../internal/simulation/intellect_test.go)
+- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level, the worker at 4 to 7 and the others at 2 to 8, with the book in the crate; a plain practice town had none. At intellect 3 the book's words didn't come together and taught nothing. At 5, reading four times an hour apart raised intellect to 6, reading twice in a row counted once, a spoon couldn't be read, and the save restored. At intellect 5 the thoughtful question wasn't offered and couldn't be asked; at 6 it was, and the guest answered “Nothing much, really.”, then about being irritated, then about feeling low. At intellect 6 the first knead taught nothing lasting, and at 7 it did. The keepsake listed intellect after strength. Intellect 11, a reading level on a person or of 11, intellect on a spoon, and a full count of study were rejected. [Simulation checks](../../internal/simulation/intellect_test.go)
 - **Existing tests.** The profile test now expects the intellect line between strength and personality.
 - **Terminal.** `read NAME` reads what you carry, and `read letter` still opens your next envelope. `profile` shows intellect. [Terminal tests](../../cmd/sloptown/quests_test.go)
 
@@ -250,7 +250,7 @@ The `go test ./...` suite (internal/simulation 101 s) and the seed-42 smoke comm
 
 New second-table towns use content version 68 (`coordinationVersion`). The rules are in `internal/simulation/coordination.go`. It is how deft someone's hands are:
 
-- **A level for everyone.** Every character has a coordination from 1 to 10. The player's comes from the difficulty: easy 6, medium 5, hard 4, and 3 from super hard up. The baker, whose work is shaping dough, gets 4 to 8; everyone else 2 to 8 from the seed.
+- **A level for everyone.** Every character has a coordination from 1 to 10. The player's comes from the difficulty: easy 6, medium 5, hard 4, and 3 from super hard up. The worker, whose work is shaping dough, gets 4 to 8; everyone else 2 to 8 from the seed.
 - **Discreet moves.** A discreet take is harder to spot for deft hands and easier for clumsy ones. Each level above or below the middle (5) moves the taker's stealth two points out of a hundred, from −8 at 1 to +10 at 10, alongside the seeded aptitude and the practice the take already had.
 - **Careful handling.** From coordination 7, someone sets down a thing that would clatter, such as the wooden spoon, without a sound: “You set the wooden spoon down without a sound.” Nobody hears it.
 - **Growing.** Fine work is practice: a discreet take, or harvesting a mint sprig. It follows the same rule as the other stats: at most one session an hour on town time, four sessions a level.
@@ -258,7 +258,7 @@ New second-table towns use content version 68 (`coordinationVersion`). The rules
 - **Seeing it.** `profile` and the keepsake show it after charm.
 
 Results:
-- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level, the baker at 4 to 8 and the others at 2 to 8; a plain practice town had none. The stealth shift was −8 at 1, 0 at 5, +4 at 7 and +10 at 10, and nothing before version 68. At coordination 6 the dropped spoon clattered and was heard; at 7 it went down without a sound, the event was marked quiet, and no sound reached anyone. Four discreet takes an hour apart raised coordination from 5 to 6, two in the same hour counted once, and the save restored. The keepsake listed coordination after charm. Coordination 11, coordination on a spoon, a full count of practice and a negative practice time were rejected. [Simulation checks](../../internal/simulation/coordination_test.go)
+- **Simulation.** The player started at 6, 5, 4 and 3 from easy to the hardest level, the worker at 4 to 8 and the others at 2 to 8; a plain practice town had none. The stealth shift was −8 at 1, 0 at 5, +4 at 7 and +10 at 10, and nothing before version 68. At coordination 6 the dropped spoon clattered and was heard; at 7 it went down without a sound, the event was marked quiet, and no sound reached anyone. Four discreet takes an hour apart raised coordination from 5 to 6, two in the same hour counted once, and the save restored. The keepsake listed coordination after charm. Coordination 11, coordination on a spoon, a full count of practice and a negative practice time were rejected. [Simulation checks](../../internal/simulation/coordination_test.go)
 - **Existing tests.** The profile test now expects the coordination line after charm.
 - **Terminal.** `profile` shows coordination. [Terminal test](../../cmd/sloptown/traits_test.go)
 
@@ -288,21 +288,21 @@ The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke comm
 
 New second-table towns use content version 70 (`jobsVersion`). The rules are in `internal/simulation/jobs.go`. They follow owner decision 4: a resident's job draws on, and trains, the stats it uses.
 
-- **Where the work is.** The workers' round takes them between the prep area just inside the bakery door and the shopfront just outside it. A worker is on duty when they're standing at the station of the moment, during opening hours, not resting, worn out by walking, or hiding.
+- **Where the work is.** The workers' round takes them between the prep area just inside the workplace door and the shopfront just outside it. A worker is on duty when they're standing at the station of the moment, during opening hours, not resting, worn out by walking, or hiding.
 - **What it trains.**
 
 | Worker | Prep area | Shopfront |
 | --- | --- | --- |
-| Baker | Working dough: strength and coordination | Serving: charm |
+| Worker | Working dough: strength and coordination | Serving: charm |
 | Porter | Hauling: strength | Watching the door and street: perception |
 
 - **Steady, not quick.** Work counts one session of practice a town day for each stat it uses, so a worker rises a level every four working days, up to 10. It shares each stat's session count with everything else that trains it.
 - **Town time only.** The 24-turn day has no hours to count, so it has no practice from work.
 - **The work always happens.** As the owner asked for the outgoing level, practice never decides whether a worker does their round. The round is identical with and without these rules.
-- **Draws on.** Work now has outcomes that draw on these stats; see “Work outcomes”. The baker's intellect and the porter's charm have no job practice yet.
+- **Draws on.** Work now has outcomes that draw on these stats; see “Work outcomes”. The worker's intellect and the porter's charm have no job practice yet.
 
 Results:
-- **Simulation.** Over four town days on seed 42, after the first day the baker had one session each of strength, coordination and charm and the porter one each of strength and perception; after the fourth, each of those stats had risen a level, and their other stats hadn't moved. The save restored. Over ten hours, the workers walked exactly the same cells under version 70 as under 69, and 48 turns of a 24-turn day counted no practice. A worker standing at the station was on duty there, and sitting down or standing elsewhere wasn't. [Simulation checks](../../internal/simulation/jobs_test.go)
+- **Simulation.** Over four town days on seed 42, after the first day the worker had one session each of strength, coordination and charm and the porter one each of strength and perception; after the fourth, each of those stats had risen a level, and their other stats hadn't moved. The save restored. Over ten hours, the workers walked exactly the same cells under version 70 as under 69, and 48 turns of a 24-turn day counted no practice. A worker standing at the station was on duty there, and sitting down or standing elsewhere wasn't. [Simulation checks](../../internal/simulation/jobs_test.go)
 - **Existing tests.** None changed.
 
 The `go test ./...` suite (internal/simulation 103 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
@@ -311,13 +311,13 @@ The `go test ./...` suite (internal/simulation 103 s) and the seed-42 smoke comm
 
 New second-table towns use content version 71 (`workOutcomesVersion`). The rules are in `internal/simulation/work_outcomes.go`. The workers' jobs now make something, and how it turns out draws on their stats:
 
-- **The day's bread.** The first time each town day the baker is on duty at the prep bench, they bake the day's batch. Its quality comes from strength (kneading), coordination (shaping) and intellect (timing and the recipe), plus 3 if they've learned the knead. A total of 24 or more is excellent, 18 good, 12 plain, and below that dense. A starting baker's batch is plain to excellent, and improves as their job trains them.
-- **Seeing it.** Anyone can ask the baker “How's the bread today?”: “Light and springy today, if I say so myself.”, “Good today. It came out well.”, “Plain, honest bread today.” or “A bit dense today, I'm afraid.”, and before the day's batch, “I haven't baked today's batch yet.” An excellent batch pleases the baker, which shows as a smile and lifts their mood.
+- **The day's bread.** The first time each town day the worker is on duty at the prep bench, they bake the day's batch. Its quality comes from strength (kneading), coordination (shaping) and intellect (timing and the recipe), plus 3 if they've learned the knead. A total of 24 or more is excellent, 18 good, 12 plain, and below that dense. A starting worker's batch is plain to excellent, and improves as their job trains them.
+- **Seeing it.** Anyone can ask the worker “How's the bread today?”: “Light and springy today, if I say so myself.”, “Good today. It came out well.”, “Plain, honest bread today.” or “A bit dense today, I'm afraid.”, and before the day's batch, “I haven't baked today's batch yet.” An excellent batch pleases the worker, which shows as a smile and lifts their mood.
 - **A sack of flour.** When the crate holds no sack of flour, the porter brings a new one in during their stint at the prep area, once a town day, if they're strong enough to carry it (strength 6 or more). A weaker porter can't, and the crate stays without flour until they're stronger. A brought-in sack is named for its day (`flour-day-3`).
 - **Town time only,** like job practice. The round itself is unchanged.
 
 Results:
-- **Simulation.** Batches came out dense, plain, good and excellent at the expected totals, and an excellent baker without the learned knead baked good. At the shopfront the baker didn't bake; at the prep bench an excellent baker baked an excellent batch on day 1, was pleased, and said so when asked, and didn't bake again that day even after their stats fell. The next day they hadn't baked yet. In play the baker answered the question, and the porter couldn't be asked it. Over four simulated days the baker baked on every day's rounds. With flour in the crate the porter didn't restock; with it taken out, a porter of strength 6 brought in one new sack, once that day, and a porter of strength 5 brought none. A batch with no day, a batch of 5, baking on a spoon and a misnamed sack were rejected. [Simulation checks](../../internal/simulation/work_outcomes_test.go) · [Jobs](../../internal/simulation/jobs_test.go)
+- **Simulation.** Batches came out dense, plain, good and excellent at the expected totals, and an excellent worker without the learned knead baked good. At the shopfront the worker didn't bake; at the prep bench an excellent worker baked an excellent batch on day 1, was pleased, and said so when asked, and didn't bake again that day even after their stats fell. The next day they hadn't baked yet. In play the worker answered the question, and the porter couldn't be asked it. Over four simulated days the worker baked on every day's rounds. With flour in the crate the porter didn't restock; with it taken out, a porter of strength 6 brought in one new sack, once that day, and a porter of strength 5 brought none. A batch with no day, a batch of 5, baking on a spoon and a misnamed sack were rejected. [Simulation checks](../../internal/simulation/work_outcomes_test.go) · [Jobs](../../internal/simulation/jobs_test.go)
 - **Existing tests.** None changed.
 
 The `go test ./...` suite (internal/simulation 129 s) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
@@ -346,7 +346,7 @@ What changed:
 What stayed, and why:
 
 - **The thresholds (6, 7 and 8).** About half of residents can already do the level-6 things, a third the level-7 things and one in ten the level-8 ones, so each is a real step up. Perception reaches 8 more often because it carries over the old aptitude, which went higher; sharp eyes stay uncommon enough to matter.
-- **The bread cut-offs (24, 18, 12).** Good bread is the norm, excellent the exception a baker grows into, and dense bread only comes from a weak, clumsy, untrained baker. That matches a working bakery.
+- **The bread cut-offs (24, 18, 12).** Good bread is the norm, excellent the exception a worker grows into, and dense bread only comes from a weak, clumsy, untrained worker. That matches a working workplace.
 - **The flour sack's weight (6).** Two porters in three can carry it from the start, and the rest can grow into it, which gives strength a visible job without leaving most towns without flour.
 - **The gaps.** One session an hour for the player and one a day for each stat from work still suit how long things take.
 - **Emotional endurance, mood and feelings** weren't part of this pass; their numbers need watching play, not seed statistics.
@@ -359,8 +359,8 @@ The `go test ./...` suite (internal/simulation 108 s) and the seed-42 smoke comm
 
 ### A career's starting lean (13 December 2026)
 
-Baking jobs already start a little higher, from the workplace catalog: a baker's intellect is 4 to 7, and the same catalog sets the baker's and the porter's other raised bands. That is why bakers sat above everyone else. Other careers had the ordinary band, 2 to 8.
+Baking jobs already start a little higher, from the workplace catalog: a worker's intellect is 4 to 7, and the same catalog sets the worker's and the porter's other raised bands. That is why workers sat above everyone else. Other careers had the ordinary band, 2 to 8.
 
-A new sized town now gives every other career a lean from the seed, on the stats that job draws on. The extra is none, one point, or two, and it stops at 8. The seed can add nothing, so the work does not always show. A baker does not get a second helping on top of the catalog. A child is left alone, and so is the player's difficulty in a practice town. The words never give the number.
+A new sized town now gives every other career a lean from the seed, on the stats that job draws on. The extra is none, one point, or two, and it stops at 8. The seed can add nothing, so the work does not always show. A worker does not get a second helping on top of the catalog. A child is left alone, and so is the player's difficulty in a practice town. The words never give the number.
 
-The leans live in `internal/simulation/career_lean.go`. Street jobs, the constable, the sexton and the hands a big town hires are listed there. The bakery's own posts are absent on purpose.
+The leans live in `internal/simulation/career_lean.go`. Street jobs, the constable, the sexton and the hands a big town hires are listed there. The workplace's own posts are absent on purpose.

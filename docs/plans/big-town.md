@@ -18,7 +18,7 @@ Status: planned 10 December 2026, from the owner's direction that day. It comes 
   So nothing depends on one porter being on the street, or on there being a porter at all.
 - **A balanced town.** Everything has to work together: food against mouths, jobs against workers, homes against households. The town keeps running for a long game.
 - **Develop on small towns.**
-  - Today's small towns and the bakery stay, for developing and testing each step quickly.
+  - Today's small towns and the workplace stay, for developing and testing each step quickly.
   - When the owner wants to see progress, a big town is made and its printouts read.
   - There's no full regression run after every change.
 
@@ -26,7 +26,7 @@ Status: planned 10 December 2026, from the owner's direction that day. It comes 
 
 - **Turn time.** [Procedural towns, step 4](procedural-towns.md#step-4-measuring-the-top-number-1-december-2026) measured a saved minute at about 9.5 ms with 96 residents and 17 ms with 192, against a budget of about 5 ms. Most of the cost is sight along one long street, where everyone can see everyone. That measurement is why a custom town is capped at 100.
 - **One street.** Every home and business stands on one street. With 150 people it would be about 60 rows long.
-- **Fixed roles.** The baker, the porter, the guest and the clerk are written into the rules and many tests. A big town needs them to be ordinary seeded people with jobs.
+- **Fixed roles.** The worker, the porter, the guest and the clerk are written into the rules and many tests. A big town needs them to be ordinary seeded people with jobs.
 
 ## Steps
 
@@ -42,7 +42,7 @@ Each step is its own content version. Each is developed and tested on small town
    - Packs: the street and district names, and the shape of the town, come from lists packs can change.
    - Small towns keep their single street.
 2. **Workplaces with staff.**
-   - Every workplace has a number of workers drawn from its kind and the town's size: the bakery has bakers and counter staff, and the library has a librarian and helpers. Each job has shifts, so several people share it.
+   - Every workplace has a number of workers drawn from its kind and the town's size: the workplace has workers and counter staff, and the library has a librarian and helpers. Each job has shifts, so several people share it.
    - New towns draw the workplace's staff from the townsfolk, as ordinary people with homes and families.
    - Packs can add careers.
 3. **Level of detail.**
@@ -90,8 +90,8 @@ A town too big for one street has side streets (`side_streets.go`).
 `TestSideStreets` checks that a village has none. A custom town of 100 gets side streets, which it checks for these:
 - the town validates;
 - every side street has someone living on it, and every address is unique;
-- from a side street the player sees its doors but not the bakery;
-- the player can walk from there to the bakery, across the junction;
+- from a side street the player sees its doors but not the workplace;
+- the player can walk from there to the workplace, across the junction;
 - the town restores.
 
 `TestBusinessesOnTheStreet` now allows for a 30-person town that has a side street.
@@ -118,37 +118,37 @@ In a town bigger than the town size (24), businesses have helpers (`staff.go`).
 
 Seed 42 gives 13 helpers. The ten printouts replay unchanged.
 
-### Step 2, second part: hands at the bakery (version 256, 10 December 2026)
+### Step 2, second part: hands at the workplace (version 256, 10 December 2026)
 
 In a town bigger than the town size, the workplace takes on 2 to 4 hands from the townsfolk, as the seed picks (`staff.go`).
-- **Roles.** Each hand works in one of its staff's roles, such as another baker or porter, and works a morning or afternoon shift within that role's hours.
+- **Roles.** Each hand works in one of its staff's roles, such as another worker or porter, and works a morning or afternoon shift within that role's hours.
 - **Their day.** Hands set off, eat, wake and go to bed by their shift, like the helpers.
-- **How others see them.** The census shows each one's work ("baker at the bakery"), and so does what others know of them.
+- **How others see them.** The census shows each one's work ("worker at the workplace"), and so does what others know of them.
 - **The map.** A big town's laying coop holds about a hundred eggs, and the map drew a symbol for each, making one row over 100 columns wide. From 256 a square shows at most 16 of one symbol. The printouts never show more than 14, so they are unchanged.
 
-A town of 100 on seed 42 has four streets (33, 35, 27 and 5 homes). It has two or three people in most jobs: three librarians, three tea makers, two bakers, two porters and so on.
+A town of 100 on seed 42 has four streets (33, 35, 27 and 5 homes). It has two or three people in most jobs: three librarians, three tea makers, two workers, two porters and so on.
 
 `TestHelpersAndHandsWorkShifts` also checks that the hands come in for their shift and never outside it. The ten printouts replay unchanged.
 
 ### Step 2, third part: more careers (version 257, 10 December 2026)
 
-The owner noticed the same bakery and porter in every printout and asked how many jobs the database has.
-- **What was there.** The catalog had five workplace kinds (bakery, bakeshop, confectionery, cookhouse, restaurant), each with two staff roles, and ten kinds of street business. That makes twelve careers in any one town. The seed does vary the workplace: over twelve village seeds there were two bakeries, two bakeshops, three confectioneries, four cookhouses and a restaurant. The printouts mostly use seed 42, which draws the bakery.
+The owner noticed the same workplace and porter in every printout and asked how many jobs the database has.
+- **What was there.** The catalog had five food workplace kinds from the catalog, each with two staff roles, and ten kinds of street business. That makes twelve careers in any one town. The seed does vary the workplace: over twelve village seeds the five food kinds all came up, none more than four times. The printouts mostly use seed 42, which draws the workplace.
 - **More kinds of business.** The catalog's `street_business` table now has forty kinds. The thirty new ones include the butcher's, pharmacy, post office, pub, school, doctor's surgery, café, bank, museum, smithy and more, each a WordNet place and job with opening hours.
   - A town of the town size or smaller keeps to the first ten, so small towns and printouts are unchanged.
   - A big town draws from all forty, one of each kind. It has a business for every eight to twelve people (100 people: 8 to 12).
-- **Roles for hands.** A new `workplace_hand` table gives each workplace kind roles of its own for a big town's hands, such as an apprentice, shop assistant, cashier or courier at a bakery, or a waiter or dishwasher at a restaurant. Hands draw from these and the staff's roles.
+- **Roles for hands.** A new `workplace_hand` table gives each workplace kind roles of its own for a big town's hands, such as an apprentice, shop assistant, cashier or courier at a workplace, or a waiter or dishwasher at a restaurant. Hands draw from these and the staff's roles.
 
-A town of 100 on seed 42 has 24 people in 11 different jobs, such as opticians, a vet, curators, a newsagent, and apprentices and shop assistants at the bakery. Seed 7 has 20 people in 11 jobs, including a jeweller, watchmakers, a publican, a pawnbroker and a carpenter.
+A town of 100 on seed 42 has 24 people in 11 different jobs, such as opticians, a vet, curators, a newsagent, and apprentices and shop assistants at the workplace. Seed 7 has 20 people in 11 jobs, including a jeweller, watchmakers, a publican, a pawnbroker and a carpenter.
 
 `TestBigTownCareers` (in the catalog) checks the forty kinds and each workplace's hand roles. The ten printouts replay unchanged.
 
 ### Step 2, last part: hands at their stations (version 258, 10 December 2026)
 
 A hand works at a station inside the workplace, as their role says (the `workplace_hand` table's new `station` column).
-- **The stations.** A hand works at `prep`, by the bench (an apprentice, a pastry cook, a dishwasher), or at `front`, by the door (a shop assistant, cashier, waiter or courier). Hands in a staff role work where that role does: a baker at the bench, a porter by the door.
+- **The stations.** A hand works at `prep`, by the bench (an apprentice, a pastry cook, a dishwasher), or at `front`, by the door (a shop assistant, cashier, waiter or courier). Hands in a staff role work where that role does: a worker at the bench, a porter by the door.
 - **Their post.** Arriving for their shift, each walks to a square there, which the seed picks for them, and stays until it ends.
-- **Practice.** Their work trains the stats it uses, once a town day, as the staff's does. At the bench that is the prep work's, strength and coordination at a bakery; at the door, serving's, charm.
+- **Practice.** Their work trains the stats it uses, once a town day, as the staff's does. At the bench that is the prep work's, strength and coordination at a workplace; at the door, serving's, charm.
 - **Shop helpers** already stand at the shop's entry and train like the keeper.
 
 `TestHelpersAndHandsWorkShifts` now also checks that each hand spends their shift at their post and gets practice at their work's stats.
@@ -216,7 +216,7 @@ The seed picks the number within each range. A custom town can now have up to 42
 - A large town of 159: 84 of 128 grown-ups work, 14 businesses, nobody hungry. The two days take 24 s.
 - A city of 343: 172 of 260 grown-ups work, 34 businesses, nobody hungry. The two days take 92 s, about 32 ms a game minute and far faster than real time. It uses about 300 MB of memory.
 
-**The opening** of a big town names its side streets: "on Honeysuckle Row and the nine streets off it". It names only a few of its businesses, "with the bakery and thirty-four other places of business, among them a museum, a café and a tailor's", and tells only their ages. Before, it listed all 35 in one sentence. "An optician's" now takes "an".
+**The opening** of a big town names its side streets: "on Honeysuckle Row and the nine streets off it". It names only a few of its businesses, "with the workplace and thirty-four other places of business, among them a museum, a café and a tailor's", and tells only their ages. Before, it listed all 35 in one sentence. "An optician's" now takes "an".
 
 **Street names.** A city needs up to ten, and the list had eight, so some side streets had no name ("lives at 15 ."). Side streets now also draw from 24 more names, such as Hollyhock Lane, Kettle Street and Treacle Row. The main street still draws from the first eight, so small towns are unchanged. If a pack's list runs out, a side street is named after another: "Back Puddle Lane", "Little Crumpet Street". Six city seeds have no blank addresses and nine or ten named streets each.
 
@@ -247,7 +247,7 @@ Version 261 (`busyStreetVersion`) fixes them in a town with side streets:
 - **Door names.** Where two front doors would share a name, each adds its street: "the Rossi door at 4 Hollyhock Lane". Doors are named again after the cast's flats are added.
 - **The journal.** A walk is one line plus the people seen. The feelings are in the player's own words, "I wanted some company." (all town sizes from 261).
 
-The second play found one more problem. "Go home" from inside a shop said "You can't find your way home from here." A route keeps to one floor, and every shop but the bakery is a floor of its own. Now "go home", or "go into" another place from inside a shop, steps out first and carries on, in every town from 261.
+The second play found one more problem. "Go home" from inside a shop said "You can't find your way home from here." A route keeps to one floor, and every shop but the workplace is a floor of its own. Now "go home", or "go into" another place from inside a shop, steps out first and carries on, in every town from 261.
 
 `TestBusyStreetWalks` checks that the street is named, that door names are unique, and that "go home" from a side-street shop steps out. Every printout but the large town's replays unchanged. Three tests (two terminal, one simulation) still assumed the old cap of 100 and now use 420. The whole suite passes. The 300-seed mystery check takes 14.5 minutes alongside the other tests, the same before and after 261.
 
@@ -334,14 +334,14 @@ The owner asked whether the map will have changes in height: underpasses, apartm
 
 ### New games are large towns (13 December 2026)
 
-The owner's decision: real games have 150 people or more. `town -play` with no `-town` and none of the practice options (`-practice`, `-resident`, `-generated`, `-workroom`, `-second-table`, `-minute-clock=false`) now makes a new game in a large town, 150 to 200 people. `-town bakery` gives the practice bakery that used to be the default. The village and town sizes stay for development and tests, and the tests in `cmd/sloptown` keep the bakery as their default (`new_game_test.go`). The smoke command doesn't use `town`, so its hash is unchanged.
+The owner's decision: real games have 150 people or more. `town -play` with no `-town` and none of the practice options (`-practice`, `-resident`, `-generated`, `-workroom`, `-second-table`, `-minute-clock=false`) now makes a new game in a large town, 150 to 200 people. `-town workplace` gives the practice workplace that used to be the default. The village and town sizes stay for development and tests, and the tests in `cmd/sloptown` keep the workplace as their default (`new_game_test.go`). The smoke command doesn't use `town`, so its hash is unchanged.
 
 [The base game printout](../printouts/town-42-base-game.md) was played again live in seed 42's large town of 159. Two crowd fixes in the terminal came out of it, and neither changes any other printout:
 - **Long waits.** When more than eight people pass during one wait, they're told in one line, "While you wait, you notice 54 people.", as walks already were, with each person listed once (`walk_notices.go`). Up to eight are told as before. Before, waiting from morning to noon on Honeysuckle Row gave about fifty lines of "You notice …".
 - **Movement.** When more than three people draw closer or move away in one turn, only those coming within about three squares are told (`narration.go`).
 
 Still to fix, found while playing:
-- "story" misses a whole morning out: it says "The morning passed quietly on the street" after the bakery, the café, talk and the mint.
+- "story" misses a whole morning out: it says "The morning passed quietly on the street" after the workplace, the café, talk and the mint.
 - One laying coop of 171 eggs serves the whole town from the main street.
 - "You head home." is told twice.
 - The journal gets a line for every person seen, and has slips: "I made your way there.", "You give the mint sprig to the clerk.", "I saw the Oluwaseun Farah".

@@ -18,7 +18,7 @@ The idea is to give each person more reasons of their own: who they get on with,
 | Feelings (embarrassed, pleased, irritated, relief), mood and emotional endurance | One reaction rule that decides how people feel about anything they see happen |
 | One-way affection and trust that fade | Affection that grows faster or slower with how well two people suit each other |
 | Notebooks of firsthand facts | The feeling each memory carried, and a few memories that are kept |
-| Fixed routines: everyone visits the bakery once a day | Needs that make people choose their own outings |
+| Fixed routines: everyone visits the workplace once a day | Needs that make people choose their own outings |
 | One seeded request (the mirror) | Life goals, which make requests of their own |
 
 ## The steps
@@ -67,7 +67,7 @@ A list of needs, each with a weight for each person (none, 1, 2, 5 or 10) that c
 - **Filling and draining.** Meeting a need fills it, and it drains slowly on town time.
 - **Focus.** Focus is how well someone's needs are met overall, weighted. It is separate from mood. It changes how well work goes, through the existing work outcomes.
 - **Feelings.** A need left unmet for long lowers mood.
-- **Choosing the day.** Townsfolk choose their outings by their most pressing need among what the town offers: the bakery for company, a walk down the street for fresh air, a visit to family or a neighbour. Today they visit the bakery once a day. Some outings can be cut short for work and some can't.
+- **Choosing the day.** Townsfolk choose their outings by their most pressing need among what the town offers: the workplace for company, a walk down the street for fresh air, a visit to family or a neighbour. Today they visit the workplace once a day. Some outings can be cut short for work and some can't.
 - **The player.** The player has needs too, and notices them as feelings, as with mood (“You feel restless.”), never as numbers.
 
 ### 6. ~~Kept memories~~ (built 1 December 2026)
@@ -115,13 +115,13 @@ Two more ideas belong to the mystery plan: how convincing a lie is against how r
 - **Version 83.** Towns the player sizes are made at content version 83. The base game and the smoke hash are untouched.
 
 Tests:
-- **Simulation.** Two strangers sharing four ends warmed two steps at once, and the developer list named them. At odds, the first warm moment left a half step that survived a save, and the second made one step; trust didn't move. With a middling nature they warmed one step. A practice bakery from before warmed as before and rejected a half step. Three kinds of broken half step were rejected. [Simulation checks](../../internal/simulation/kinship_test.go)
+- **Simulation.** Two strangers sharing four ends warmed two steps at once, and the developer list named them. At odds, the first warm moment left a half step that survived a save, and the second made one step; trust didn't move. With a middling nature they warmed one step. A practice workplace from before warmed as before and rejected a half step. Three kinds of broken half step were rejected. [Simulation checks](../../internal/simulation/kinship_test.go)
 
 The `go test ./...` suite (internal/simulation 134 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
 ### Step 2: ways of talking (1 December 2026)
 
-- **Console** (`ways.go`). Someone warm (7 or more) can say “Don't be hard on yourself. It happens to everyone.” to someone whose embarrassment or irritation shows on their face. It eases embarrassment a step, or irritation if there's no embarrassment. The one consoled answers “Thank you. That helps.” and warms to them. It counts as a friendly line for charm practice. At the bakery table, a warm resident consoles the other this way when the other's feeling shows, after any complaint and before rumors.
+- **Console** (`ways.go`). Someone warm (7 or more) can say “Don't be hard on yourself. It happens to everyone.” to someone whose embarrassment or irritation shows on their face. It eases embarrassment a step, or irritation if there's no embarrassment. The one consoled answers “Thank you. That helps.” and warms to them. It counts as a friendly line for charm practice. At the workplace table, a warm resident consoles the other this way when the other's feeling shows, after any complaint and before rumors.
 - **Speak plainly.** A prickly person (Warm 3 or less) tells what they saw bluntly: “To be plain with you, I saw the porter sit down.” Prickly people never make anything up, so a careful listener (Careful 7 or more) trusts them a step each time they share an account of their own. The workers' own reports to each other read the same way.
 - **Draw someone out.** Someone curious (7 or more) can ask “What else have you noticed?” The listener tells the next thing they saw after the one they'd tell first, or says “Nothing else comes to mind.”
 - **Keep it short.** An introvert (outgoing 3 or less) can say “I won't keep you. Take care.” The answer is “You too.”, and it costs the listener none of their emotional endurance.
@@ -167,7 +167,7 @@ The `go test ./...` suite (internal/simulation 135 s), the phase 0 check script 
   - each household leans the way the town does, give or take a step from the seed;
   - children hold their household's values;
   - each grown-up varies from their household by a step at most, and holds up to two values of their own, three steps from the town's lean;
-  - the bakery's four, who live outside the street's homes, start from the town's lean, and otherwise hold values like any grown-up;
+  - the workplace's four, who live outside the street's homes, start from the town's lean, and otherwise hold values like any grown-up;
   - the player starts with no leanings, as they start in the middle of every trait.
 - **First effects**, for a value held at +2 or more:
   - **Honesty.** A lie found out costs the liar a step more of this person's trust. That holds whether they find it out by asking, by overhearing their name used, or by being set straight.
@@ -176,7 +176,7 @@ The `go test ./...` suite (internal/simulation 135 s), the phase 0 check script 
   - Other values are kept for later rules: needs and life goals.
 - **Developer tool.** `profile` shows someone's values: “Values: honesty -3, family -1, hard work +1, neighbourliness -2, craft +2 (from -3 to +3).”
 - **Version 86.** Towns the player sizes are made at content version 86. Older towns, the base game and the smoke hash are untouched.
-- **One test changed.** The check that a sized town leaves the four residents as they are in the practice bakery now leaves out their values, which they now hold like everyone.
+- **One test changed.** The check that a sized town leaves the four residents as they are in the practice workplace now leaves out their values, which they now hold like everyone.
 
 Tests:
 - **Simulation.**
@@ -197,29 +197,29 @@ The `go test ./...` suite (internal/simulation 136 s), the phase 0 check script 
   - **Fresh air**, out on the street. The curious weigh it 5, everyone else 2.
   - **Family**, met by being with their partner or anyone they live with, for those who have family. Valuing family weighs it 10, disliking it 1, otherwise 5.
   - **Taking it easy**, sitting down. Valuing leisure weighs it 10, otherwise 2.
-  - **Work**, at their workplace, for those with a job, the bakery's workers included. Valuing hard work weighs it 10, otherwise 5.
+  - **Work**, at their workplace, for those with a job, the workplace's workers included. Valuing hard work weighs it 10, otherwise 5.
 
   The plan's craft, learning and helping needs wait for something in town that meets them. Needs are kept in the simulation for now, not in a pack list, because each one comes with the rule for what meets it.
 - **Met, and growing again.** Each minute, what someone is doing meets those needs, kept at most every half hour. A need presses by its weight times how long since it was last met.
-- **Focus.** Focus weighs how well someone's needs are met. A need met within half a day counts fully, and one met within a day counts by half. At 80% or more someone is focused, and at 40% or less distracted. The baker's focus tips the day's batch a grade up or down.
+- **Focus.** Focus weighs how well someone's needs are met. A need met within half a day counts fully, and one met within a day counts by half. At 80% or more someone is focused, and at 40% or less distracted. The worker's focus tips the day's batch a grade up or down.
 - **Mood.** At 21:00, anyone with a strong need (weight 5 or more) unmet for a day drops a step in mood.
 - **The player** notices their most pressing strong need after eight hours unmet, as a line about themselves: “You'd like some company.”, “You'd like some time to yourself.”, “You feel cooped up.”, “You miss your family.”, “You could do with a sit-down.” or “You feel at a loose end.” The player's nature starts in the middle, so company (5) is their only strong need until it changes.
 - **Choosing the day.** At the time they mean to set off, townsfolk without a job choose by whatever presses most:
-  - the bakery or a shop that's open, for company;
+  - the workplace or a shop that's open, for company;
   - a walk to the far end of the street, for fresh air;
   - their partner's home, if they live apart, knocking to be let in, for family and company;
   - staying in, for time to themselves, or for family if someone else is home.
 
-  Ties go to the bakery, where the town gathers, and then the seed breaks them. Workers go to work as before. In a test village, the outgoing went to the bakery, while introverts walked or visited a partner. Nobody is bound to the bakery any more, so some days a person isn't seen there at all.
+  Ties go to the workplace, where the town gathers, and then the seed breaks them. Workers go to work as before. In a test village, the outgoing went to the workplace, while introverts walked or visited a partner. Nobody is bound to the workplace any more, so some days a person isn't seen there at all.
 - **Version 87.** Towns the player sizes are made at content version 87. Older towns, the base game and the smoke hash are untouched.
-- **Two tests changed.** The checks that every townsperson visits the bakery each day, in a village and in a town with businesses, now check that everyone who chose the bakery or a shop went in, and everyone who went out came home.
+- **Two tests changed.** The checks that every townsperson visits the workplace each day, in a village and in a town with businesses, now check that everyone who chose the workplace or a shop went in, and everyone who went out came home.
 
 Tests:
 - **Simulation.**
   - Weights followed nature, family and jobs for every townsperson. The player needed company most, and had no family or work need.
   - Living alone at home met time to themselves but not fresh air. At the far end of the street beside the player, a townsperson met fresh air and company, and the town restored.
   - Focused with everything met, distracted with nothing met for days. A player without company for a day dropped a step in mood at 21:00 and saw “You'd like some company.”
-  - Someone outgoing chose the bakery or a shop. An introvert short only of fresh air chose a walk.
+  - Someone outgoing chose the workplace or a shop. An introvert short only of fresh air chose a walk.
   - An unknown need or feeling, an outing without its day, a negative time and needs in an older town were rejected.
 
   [Simulation checks](../../internal/simulation/needs_test.go)
@@ -268,10 +268,10 @@ The `go test ./...` suite (internal/simulation 147 s), the phase 0 check script 
 - **The narrator's story shape.** Each goal names the Shakespeare lines that suit its story. While the player's goal is unmet, the day's line comes from those on about half the days: love's course for love, the good deed's little candle for trust. When the goal comes true, the telling goes back to the whole list. Days already told keep their lines, because each day's shaping depends on whether the goal had come true by then.
 - **Coming true.** It is an event, which the chronicle tells (“Bramble Oakhollow's hope comes true: becoming learned.”). It brings pleasure of three steps and a kept memory of strength 3 (step 6), told later as “I keep thinking about it: I've learned so much.”
 - **Left for later.** Goals don't yet shape the requests people make; requests are still drawn from the town's wants.
-- **Seed-42 village.** In a three-day run, the player and the baker hoped for love, and three townsfolk for learning, trust and being liked. Day 3 opened with “The course of true love never did run smooth.” and the pull toward love.
+- **Seed-42 village.** In a three-day run, the player and the worker hoped for love, and three townsfolk for learning, trust and being liked. Day 3 opened with “The course of true love never did run smooth.” and the pull toward love.
 - **Developer tool.** `profile` shows someone's life goal, and whether it has come true.
 - **Version 89.** Towns the player sizes are made at content version 89. Older towns, the base game and the smoke hash are untouched.
-- **Two tests changed.** The check that the bakery's four residents are unchanged in a bigger town now leaves goals aside, as it does values. The need-weights check clears goals first.
+- **Two tests changed.** The check that the workplace's four residents are unchanged in a bigger town now leaves goals aside, as it does values. The need-weights check clears goals first.
 
 Tests:
 - **Simulation.**
@@ -313,7 +313,7 @@ The `go test ./...` suite (internal/simulation 154 s), the phase 0 check script 
 - **What comes from it.** Affection and trust beyond the family's starting bonds, a few distrusts, kept memories, and through those memories a nudge to who people are (step 6). Every memory from before the story has already settled. A falling-out leaves someone a step pricklier, which is new with this step. Being helped and a wedding make them warmer, and a lie found out makes them value honesty more. Life goals are drawn after the history, so nobody hopes for what the past already gave them.
 - **Telling old memories.** A memory from before the story has a time but no event: its time is the season before day 1, counted back. Told when someone's asked what's on their mind (“I keep thinking of the day I married Wren Briarwell.”, “I keep thinking about the falling-out I had with Bramble Oakhollow.”), its feeling comes back like any other.
 - **The chronicle** opens with “Before the story”, a line for each thing that happened, oldest first: “Two years before the story, in autumn: Wren Wickerby tells Wren Briarwell a story that isn't true, and is found out.” The player's journal doesn't show the past: the player is new in town.
-- **Who's in it.** The townsfolk only. The player is new, and the bakery's four keep their own routines, which the checks of their sameness confirm.
+- **Who's in it.** The townsfolk only. The player is new, and the workplace's four keep their own routines, which the checks of their sameness confirm.
 - **A fix on the way.** Trust that rose from distrust back to nothing left a zero in the save, which the save then rejected. The past's favours after a lie found it. Trust back at nothing is now removed, as affection already was.
 - **Fixed after the printouts (version 94).** Reading played towns ([printouts](../printouts/README.md)) showed couples' pasts that didn't fit their families: parents who started walking out after their children, and a married couple who courted after moving in together. From content version 94, the past fits the family:
   - a married couple who share a home court, then marry, before they move in together;
@@ -359,7 +359,7 @@ Tests:
   - `regenerate` showed a second town, and the game began on that town's street.
   - A save that exists opened without a preview, and a first command other than regenerate began the game and was played.
   - On kinda hard there was one preview and no offer to regenerate.
-  - A bakery without a town had no preview.
+  - A workplace without a town had no preview.
 
   [Terminal checks](../../cmd/sloptown/preview_test.go)
 
@@ -396,6 +396,6 @@ The new `pattern` rows are `walk-out-ask`, `walk-out-yes`, `walk-out-no`, `walk-
 
 1. **The player's needs and desires.** The player has needs, desires and a life goal like everyone, felt as feelings and pulls, never shown as numbers or a checklist. They guide the narrator (step 7).
 2. **The first values.** Honesty, family, hard work, neighbourliness, tradition, privacy, craft and leisure are approved.
-3. **The bakery visit.** The owner left it to the plan: “what needs done needs done”. Needs replace the fixed daily visit. The bakery meets several needs at once (company, taking it easy, bread), so most people still go most days, but because they want to, not by rule.
+3. **The workplace visit.** The owner left it to the plan: “what needs done needs done”. Needs replace the fixed daily visit. The workplace meets several needs at once (company, taking it easy, bread), so most people still go most days, but because they want to, not by rule.
 4. **How much history.** The seed decides it, like everything else.
 5. **A preview with regenerate**, except from hard up (step 10).

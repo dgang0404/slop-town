@@ -50,10 +50,10 @@ Each step works in small towns for tests and is played in a large town with a pr
 
 Built in `internal/simulation/money.go`, for every sized town on the minute clock, large or small.
 - **The currency.** The seed picks one from a list: tallies, bobbins, thimbles, pips, chits or acorns. None is a real currency. A pack adds to the list or replaces it (`currencies` in its `lists.json`). Seed 42's town uses chits.
-- **Purses.** Every adult starts with a seeded 40 to 240, and every child 0 to 12, the player by the same rule. Each business and the bakery starts with a seeded 3,000 to 8,000 for wages and supplies. Nothing is made from nothing after that.
-- **Wages.** At the end of a shift, whoever worked it is paid a day's wage by their business: a seeded 30 to 70 for each job at each place. The bakery's staff are paid at closing, and its hands at the end of their shifts. A business that can't pay in full pays what it has. Nobody is paid for a day off, and the player has no wage until they have a job.
+- **Purses.** Every adult starts with a seeded 40 to 240, and every child 0 to 12, the player by the same rule. Each business and the workplace starts with a seeded 3,000 to 8,000 for wages and supplies. Nothing is made from nothing after that.
+- **Wages.** At the end of a shift, whoever worked it is paid a day's wage by their business: a seeded 30 to 70 for each job at each place. The workplace's staff are paid at closing, and its hands at the end of their shifts. A business that can't pay in full pays what it has. Nobody is paid for a day off, and the player has no wage until they have a job.
 - **Counting.** `count money` (or `money`) takes no game time and gives the exact amount: "You count your money: 136 chits." It's in the menu under "Journal and more…", first, and in `help`. Others' money stays hidden.
-- **Saved.** People's money is saved with them, a business's with the business, and the bakery's as `WorkplaceMoney`. Validation refuses negative money, or money in a town without it.
+- **Saved.** People's money is saved with them, a business's with the business, and the workplace's as `WorkplaceMoney`. Validation refuses negative money, or money in a town without it.
 
 `TestMoneyAndWages` checks seed 42:
 - the currency is from the list;

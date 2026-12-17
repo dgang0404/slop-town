@@ -12,21 +12,21 @@ The player and residents develop through what they do and experience. The simula
 
 ## Planned mechanic — professions and learnable skills
 
-Players and residents can learn baking, reading, writing, music and woodworking through meaningful practice. A profession describes the skills a person has already had reason to develop. In a starting town, baking is the baker’s strongest skill, and the baker starts as the town’s most accomplished baker. The librarian reads fluently and writes well. The farmer has developed strength through years of lifting and hauling. Strength is a physical attribute that can help with many jobs. Knowing when dough has risen enough is learned baking skill.
+Players and residents can learn baking, reading, writing, music and woodworking through meaningful practice. A profession describes the skills a person has already had reason to develop. In a starting town, baking is the worker’s strongest skill, and the worker starts as the town’s most accomplished worker. The librarian reads fluently and writes well. The farmer has developed strength through years of lifting and hauling. Strength is a physical attribute that can help with many jobs. Knowing when dough has risen enough is learned baking skill.
 
-Anyone with ingredients and access to an oven can try baking. The librarian can bake bread badly at first, learn from a dense loaf and eventually surpass the baker. The baker can learn a tune and the farmer can take up woodworking without either having to change jobs. The same opportunities apply to the player. Practice develops the skill the action actually exercises. Reading a letter and composing a reply exercise different skills, even when both happen at the same desk.
+Anyone with ingredients and access to an oven can try baking. The librarian can bake bread badly at first, learn from a dense loaf and eventually surpass the worker. The worker can learn a tune and the farmer can take up woodworking without either having to change jobs. The same opportunities apply to the player. Practice develops the skill the action actually exercises. Reading a letter and composing a reply exercise different skills, even when both happen at the same desk.
 
-Show proficiency through the work itself. A practiced baker can judge the rise by touch, and a musician learning a tune may lose the rhythm at a difficult passage. For a future check, give the baker, the librarian and the player the same recipe and equipment. Verify that all three can attempt it, prior experience affects the outcome, and meaningful practice carries into a later attempt after a save and reload.
+Show proficiency through the work itself. A practiced worker can judge the rise by touch, and a musician learning a tune may lose the rhythm at a difficult passage. For a future check, give the worker, the librarian and the player the same recipe and equipment. Verify that all three can attempt it, prior experience affects the outcome, and meaningful practice carries into a later attempt after a save and reload.
 
 ### Baking at the prep bench — checkpoint results
 
-Fresh practice towns use content version 30. The baker starts with baking experience. The player can knead at the prep bench after walking inside. The first two kneads feel dense; a third feels light and springy. The second knead can award the one lasting improvement the prototype supports. Older practice saves keep their prior rules. A failed SQLite write on the first knead rolled back cleanly; after retry the three kneads and replay from tick zero reached tick 6, sequence 22, SHA-256 `a4e8ddfba280f92e1ff90017cafd07db6cd730d04fae3b2ddda61131ed571561`. On 27 November 2026 the focused knead checks and full offline suite passed with Go 1.27.4. [Knead and restart checks](../../internal/simulation/baking_test.go) · [SQLite walkthrough](../../internal/storage/baking_test.go)
+Fresh practice towns use content version 30. The worker starts with baking experience. The player can knead at the prep bench after walking inside. The first two kneads feel dense; a third feels light and springy. The second knead can award the one lasting improvement the prototype supports. Older practice saves keep their prior rules. A failed SQLite write on the first knead rolled back cleanly; after retry the three kneads and replay from tick zero reached tick 6, sequence 22, SHA-256 `a4e8ddfba280f92e1ff90017cafd07db6cd730d04fae3b2ddda61131ed571561`. On 27 November 2026 the focused knead checks and full offline suite passed with Go 1.27.4. [Knead and restart checks](../../internal/simulation/baking_test.go) · [SQLite walkthrough](../../internal/storage/baking_test.go)
 
 ## Checkpoint 1 results
 
-Checkpoint 1 introduced practice bakeries with both Phase 4 workers in content version 6. The seed-42 player walked west, south, east, north, south and north, then sat down. The first two walks each took the player to four distinct destinations and left them tired. On the third walk the player felt tired on step six. On the first walk that happened on step five. The baker and porter also earned practice during their ordinary work routines. [Run the walkthrough](../../README.md#play-a-game) · [Simulation checks](../../internal/simulation/endurance_test.go)
+Checkpoint 1 introduced practice workplaces with both Phase 4 workers in content version 6. The seed-42 player walked west, south, east, north, south and north, then sat down. The first two walks each took the player to four distinct destinations and left them tired. On the third walk the player felt tired on step six. On the first walk that happened on step five. The worker and porter also earned practice during their ordinary work routines. [Run the walkthrough](../../README.md#play-a-game) · [Simulation checks](../../internal/simulation/endurance_test.go)
 
-For this prototype a recovery counts after at least five steps and four distinct destinations since the last rest. The simulation marks the qualifying rest in the developer event history. After two qualifying recoveries, the first step from sitting costs no fatigue. This bakery supports one endurance improvement. Pacing back and forth between two cells and repeatedly sitting down both earned zero additional practice. Existing saves retain their original rules.
+For this prototype a recovery counts after at least five steps and four distinct destinations since the last rest. The simulation marks the qualifying rest in the developer event history. After two qualifying recoveries, the first step from sitting costs no fatigue. This workplace supports one endurance improvement. Pacing back and forth between two cells and repeatedly sitting down both earned zero additional practice. Existing saves retain their original rules.
 
 Failing the SQLite receipt write on the second recovery left the actor state and history intact. Retrying awarded the recovery once. Replay from sequence 0 and from sequence 46, immediately before that rest, reached tick 14, sequence 49, with SHA-256 `c972f354662c8587789538378f74ad13052dbb799c741fd833667c7d362a05f7`. [Restart and retry test](../../internal/storage/endurance_test.go)
 
@@ -40,11 +40,11 @@ On 26 November 2026 the full offline Linux check passed with Go 1.27.4, includin
 
 ## Checkpoint 2 results
 
-Checkpoint 2 introduced content version 7 for practice bakeries. Sitting down after reaching the existing fatigue threshold brings the acting character relief. The developer history marks the rest that caused it. The character feels relieved on that turn and feels a little relief on the following two turns. Someone who can see the character on the first turn can notice relaxed shoulders. Looking, retrying a command and reopening the save spend no time. Sitting again while rested spends a turn and lets the feeling fade. The baker and porter keep their original break preferences throughout. [Simulation checks](../../internal/simulation/emotion_test.go)
+Checkpoint 2 introduced content version 7 for practice workplaces. Sitting down after reaching the existing fatigue threshold brings the acting character relief. The developer history marks the rest that caused it. The character feels relieved on that turn and feels a little relief on the following two turns. Someone who can see the character on the first turn can notice relaxed shoulders. Looking, retrying a command and reopening the save spend no time. Sitting again while rested spends a turn and lets the feeling fade. The worker and porter keep their original break preferences throughout. [Simulation checks](../../internal/simulation/emotion_test.go)
 
-On seed 42, the porter rested in the doorway on tick 10 and the baker rested at the back on tick 12. A player waiting at the shopfront could see both expressions. A player who walked two steps south missed the baker’s expression. The workers experienced the same relief in both walks. The player could also feel relief after pacing until tired, even though that route earned no endurance practice. [Terminal walkthrough](../../README.md#play-a-game)
+On seed 42, the porter rested in the doorway on tick 10 and the worker rested at the back on tick 12. A player waiting at the shopfront could see both expressions. A player who walked two steps south missed the worker’s expression. The workers experienced the same relief in both walks. The player could also feel relief after pacing until tired, even though that route earned no endurance practice. [Terminal walkthrough](../../README.md#play-a-game)
 
-A failed SQLite receipt write on tick 12 rolled back the baker’s reaction and the fading of the porter’s earlier feeling. Retrying recorded one trigger per break. Both feelings had passed by tick 15. Replay from sequences 0, 35 and 42 reproduced sequence 51 with SHA-256 `4987e8bb6acaef449feeeb317673a2d3aab4f887b4b2c978db8978fc382d6112`. A version 6 save from the previous executable reopened at its published tick-14 digest. Both executables continued that save to the same tick-18 digest. [SQLite restart and rollback test](../../internal/storage/emotion_test.go)
+A failed SQLite receipt write on tick 12 rolled back the worker’s reaction and the fading of the porter’s earlier feeling. Retrying recorded one trigger per break. Both feelings had passed by tick 15. Replay from sequences 0, 35 and 42 reproduced sequence 51 with SHA-256 `4987e8bb6acaef449feeeb317673a2d3aab4f887b4b2c978db8978fc382d6112`. A version 6 save from the previous executable reopened at its published tick-14 digest. Both executables continued that save to the same tick-18 digest. [SQLite restart and rollback test](../../internal/storage/emotion_test.go)
 
 The full offline Linux check and three race-detector runs passed. Hosted Linux verification passed at `7b7d5e2`. [Hosted run](https://github.com/dgang0404/slop-town/actions/runs/45867590635) Repeat the focused checks with
 
@@ -54,18 +54,18 @@ go test -count=1 -v -run Relief ./internal/simulation ./internal/storage
 
 ## Checkpoint 3 results
 
-Content version 8 adds directional familiarity to fresh practice bakeries. An actor can introduce themselves to someone they can see on the same or an adjacent square. The listener’s notebook records who spoke, when, and the source event. Recognition appears in the listener’s view on seeing that person again. Repeating an introduction keeps its original source. The reverse direction requires a separate introduction. [Terminal walkthrough](../../README.md#play-a-game) · [Simulation checks](../../internal/simulation/relationship_test.go)
+Content version 8 adds directional familiarity to fresh practice workplaces. An actor can introduce themselves to someone they can see on the same or an adjacent square. The listener’s notebook records who spoke, when, and the source event. Recognition appears in the listener’s view on seeing that person again. Repeating an introduction keeps its original source. The reverse direction requires a separate introduction. [Terminal walkthrough](../../README.md#play-a-game) · [Simulation checks](../../internal/simulation/relationship_test.go)
 
 A worker with a free turn at the shopfront can introduce themselves to a person sharing the square. Travel, fatigue and scheduled work take priority. Workers skip seated people and pairs who have already had an introduction in either direction. At most one introduction uses that worker’s turn.
 
 | Seed-42 turn | Interaction | Who became familiar with whom |
 | ---: | --- | --- |
-| 2 | After walking south, the player introduced themselves to the porter. The bakery wall blocked the baker’s view. | The porter recognized the player. The baker missed it. |
-| 3 | The porter introduced themselves to the baker at the shopfront. | The baker recognized the porter. The porter still had only the player’s introduction. |
+| 2 | After walking south, the player introduced themselves to the porter. The workplace wall blocked the worker’s view. | The porter recognized the player. The worker missed it. |
+| 3 | The porter introduced themselves to the worker at the shopfront. | The worker recognized the porter. The porter still had only the player’s introduction. |
 
 Staying at the shopfront gave a different result. On turn 4 the player received separate introductions from both workers. Walking two steps south at the start still allowed the two workers to meet each other on turn 3. [Simulation checks](../../internal/simulation/relationship_test.go)
 
-The SQLite test interrupted the receipt write on turn 3. The player’s earlier introduction survived and the attempted introduction to the baker rolled back with the rest of the turn. After restarting, retrying and repeating the entire fifteen-turn transcript, both listeners retained exactly one introduction, tied to events 6 and 12 respectively. Replay from sequences 0 and 8 reached tick 15, sequence 52, with SHA-256 `3af00083bdcb72e16a28e3dc3273bd488f203e39188b39e8066c6031875b546a`. A version 7 save from checkpoint 2 reproduced its published tick-15 digest and continued to the same tick-18 state in both executables. [Restart test](../../internal/storage/relationship_test.go)
+The SQLite test interrupted the receipt write on turn 3. The player’s earlier introduction survived and the attempted introduction to the worker rolled back with the rest of the turn. After restarting, retrying and repeating the entire fifteen-turn transcript, both listeners retained exactly one introduction, tied to events 6 and 12 respectively. Replay from sequences 0 and 8 reached tick 15, sequence 52, with SHA-256 `3af00083bdcb72e16a28e3dc3273bd488f203e39188b39e8066c6031875b546a`. A version 7 save from checkpoint 2 reproduced its published tick-15 digest and continued to the same tick-18 state in both executables. [Restart test](../../internal/storage/relationship_test.go)
 
 Repeat the focused checks with
 
@@ -77,13 +77,13 @@ The full offline Linux check passed with Go 1.27.4, including both seed-42 smoke
 
 ## Checkpoint 4 demo controls
 
-This checkpoint brings the master design’s named destinations and interruptible movement into the terminal bakery. [Master design](../design/Slop_Town_Master_Design_Revised_v7.docx)
+This checkpoint brings the master design’s named destinations and interruptible movement into the terminal workplace. [Master design](../design/Slop_Town_Master_Design_Revised_v7.docx)
 
 **Browse actions.** At the interactive prompt, Up and Down cycle through actions the player can take in the current scene, including approaching a visible target. The prompt shows the selected command. Enter submits it once. Escape returns to the previous input. Browsing, cancelling and asking for actions take no game time. Use the same choices and validation as the typed prompt so a selection still refers to the person or object the player picked. Keep typed commands and plain line input for players using text-only terminals and for saved walkthroughs.
 
 **Walk to a noun.** The player can type `walk to the porter` or `walk to the crate`. Resolve names against the player’s current view and use the existing numbered choices when several visible targets match. Stop where the player can interact with the selected target. If it is already within reach, say so without advancing time. Each step uses ordinary movement rules and advances the town. A closed door, a lost target or an encounter can interrupt the walk. Report what the player can observe and leave them at the last completed step.
 
-**When directions help.** In a room or on the street, offer people, objects and landmarks by name. Prefer descriptions such as “the crate beside the bakery door” when that is enough to act. Keep compass directions where they communicate a meaningful choice, such as a forest trail leading west and a road to the library leading north. Both locations are examples for future town navigation.
+**When directions help.** In a room or on the street, offer people, objects and landmarks by name. Prefer descriptions such as “the crate beside the workplace door” when that is enough to act. Keep compass directions where they communicate a meaningful choice, such as a forest trail leading west and a road to the library leading north. Both locations are examples for future town navigation.
 
 | Acceptance walkthrough | Expected result |
 | --- | --- |
@@ -97,9 +97,9 @@ This checkpoint brings the master design’s named destinations and interruptibl
 
 A Linux terminal session used Up, Down and Escape to browse and cancel. Its tick-zero replay hash stayed the same. Enter on “walk to the porter” committed one step. On a separate three-square walk to the crate, named travel and three individual northward steps followed by opening the crate both ended at tick 10, sequence 36, SHA-256 `d790f982bcc900b02f0408bf021660595ba8cfbf561a54a499e315987426d20c`. Failing the second step’s SQLite receipt write left the first step saved. Resuming the batch finished the two outstanding steps. [Terminal and restart test](../../cmd/sloptown/walk_test.go)
 
-In a seed-42 test with the crate placed across the street, a worker at the shopfront introduced themselves on the second step. The walk paused there on tick 4. The player chose the crate again and arrived on tick 5. In the ordinary bakery a player who lost sight of the moving baker stopped on tick 6. [Simulation checks](../../internal/simulation/approach_test.go) · [Playable walkthrough](../../README.md#play-a-game)
+In a seed-42 test with the crate placed across the street, a worker at the shopfront introduced themselves on the second step. The walk paused there on tick 4. The player chose the crate again and arrived on tick 5. In the ordinary workplace a player who lost sight of the moving worker stopped on tick 6. [Simulation checks](../../internal/simulation/approach_test.go) · [Playable walkthrough](../../README.md#play-a-game)
 
-Longer travel to known town destinations, such as a bakery down the road, follows the same design. Each leg advances the simulation and an en-route event can return control to the player. The current demo covers destinations visible on the bakery map. Elapsed time in this demo is measured in simulation turns.
+Longer travel to known town destinations, such as a workplace down the road, follows the same design. Each leg advances the simulation and an en-route event can return control to the player. The current demo covers destinations visible on the workplace map. Elapsed time in this demo is measured in simulation turns.
 
 The offline Linux suite and three race-detector runs passed. The Windows amd64 and macOS arm64 executables cross-built successfully. Interactive arrow input was exercised on Linux. The hosted Linux job passed for the push containing checkpoints 3 and 4 at `aac5b0b`. [Hosted Linux job](https://github.com/dgang0404/slop-town/actions/runs/45872493285/job/140091194974)
 
@@ -109,9 +109,9 @@ A seed-42 player introduced themselves to the porter, walked to the crate, and r
 
 ## A favor remembered on the next greeting
 
-In a fresh workroom (content version 28), the baker can volunteer their phone number to a helper they recognize. The baker must have the requested tool in hand and a firsthand memory of that person putting it into the workbench drawer. The greeting uses the existing one-way contact exchange. A second greeting can be warm without repeating the number. The player can miss this exchange, and the same rule applies when the porter greets the baker. [Try the delivery and greeting](../../README.md#play-a-game)
+In a fresh workroom (content version 28), the worker can volunteer their phone number to a helper they recognize. The worker must have the requested tool in hand and a firsthand memory of that person putting it into the workbench drawer. The greeting uses the existing one-way contact exchange. A second greeting can be warm without repeating the number. The player can miss this exchange, and the same rule applies when the porter greets the worker. [Try the delivery and greeting](../../README.md#play-a-game)
 
-In the seed-42 visit the baker collected the scraper on turn 27, received the player’s introduction on turn 28 and shared extension 201 on turn 29. After retry and restart, only the player’s phone book contained the new contact. Replay from the open drawer on turn 26 reproduced the final state. Tests also cover an unwitnessed favor, an unfamiliar helper, a previously shared number and the version 27 greeting. [SQLite visit](../../cmd/sloptown/workroom_test.go) · [Greeting rules](../../internal/simulation/workroom_test.go)
+In the seed-42 visit the worker collected the scraper on turn 27, received the player’s introduction on turn 28 and shared extension 201 on turn 29. After retry and restart, only the player’s phone book contained the new contact. Replay from the open drawer on turn 26 reproduced the final state. Tests also cover an unwitnessed favor, an unfamiliar helper, a previously shared number and the version 27 greeting. [SQLite visit](../../cmd/sloptown/workroom_test.go) · [Greeting rules](../../internal/simulation/workroom_test.go)
 
 ## Per-person pleasure — version 111 (3 December 2026)
 
@@ -143,7 +143,7 @@ SQLite schema 5 adds queryable location, person and item rows. A version-4 save 
 
 ## Shop identities and perceived actions (versions 115–116, 3 December 2026)
 
-New towns give each shop an individual ID. Shops sharing a kind have distinct numbered doors. The action menu checks the observing actor’s view before naming shops or offering work at a visible prep bench. In the seed-42 bakery scene, the menu now omits the unseen greengrocer’s. All nine scripts replayed and all five mysteries reached their solutions. Different shop IDs affect seeded shop ages and the ordering of visible doors. No player scripts needed edits. Replaying seed 28 also exposed an attempted SQLite position lookup for consumed flour. Consumed items now leave the current item table when the simulation removes their placement. The full test suite and Phase 0 passed. Both seed-42 smoke runs produced `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+New towns give each shop an individual ID. Shops sharing a kind have distinct numbered doors. The action menu checks the observing actor’s view before naming shops or offering work at a visible prep bench. In the seed-42 workplace scene, the menu now omits the unseen greengrocer’s. All nine scripts replayed and all five mysteries reached their solutions. Different shop IDs affect seeded shop ages and the ordering of visible doors. No player scripts needed edits. Replaying seed 28 also exposed an attempted SQLite position lookup for consumed flour. Consumed items now leave the current item table when the simulation removes their placement. The full test suite and Phase 0 passed. Both seed-42 smoke runs produced `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 ## Town location inventory (3 December 2026)
 
@@ -151,7 +151,7 @@ SQLite saves the locations reported by the simulation. The seed-42 play/save/reo
 
 ## Street before buildings (3 December 2026)
 
-Street generation now creates the outdoor floor and places the player before bakery construction. A street-only generation test passed. A seed-42 play/save/reopen comparison matched the previous executable’s output, town snapshot and queryable rows. The full suite and Phase 0 passed, including both expected smoke hashes. Generating a playable town without a bakery and guaranteeing a reachable food source in every seed remain open.
+Street generation now creates the outdoor floor and places the player before workplace construction. A street-only generation test passed. A seed-42 play/save/reopen comparison matched the previous executable’s output, town snapshot and queryable rows. The full suite and Phase 0 passed, including both expected smoke hashes. Generating a playable town without a workplace and guaranteeing a reachable food source in every seed remain open.
 
 ## Starting food (version 117, 3 December 2026)
 
@@ -171,7 +171,7 @@ The SQLite catalog supplies the workplace kind and the words for its entrance. T
 
 ## Workplace staffing (version 121, 3 December 2026)
 
-New towns read staff posts, starting stations and shift order from the offline catalog. The current bakery still employs a baker and porter. A test workplace with a third staff post generated the selected population of 12, reopened with all three posts and scheduled the extra worker. The seed-42 base-game transcript matched all 933 output lines. In 24 town and village starts the player could walk to food, take it and keep it through restart. A version-120 save produced identical travel output and resulting snapshot under both builds. The full Go suite and Phase 0 passed, including the simulation dependency check and both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+New towns read staff posts, starting stations and shift order from the offline catalog. The current workplace still employs a worker and porter. A test workplace with a third staff post generated the selected population of 12, reopened with all three posts and scheduled the extra worker. The seed-42 base-game transcript matched all 933 output lines. In 24 town and village starts the player could walk to food, take it and keep it through restart. A version-120 save produced identical travel output and resulting snapshot under both builds. The full Go suite and Phase 0 passed, including the simulation dependency check and both smoke runs at SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 ## Worker person IDs (version 122, 4 December 2026)
 
@@ -183,13 +183,13 @@ New towns save the starting workplace’s job definitions from SQLite. Each job 
 
 In a test catalog a cook and a steward filled the two posts. The cook started with baking experience, made no batch before 08:00, and baked during the 08:00–09:00 shift after the save reopened under the regular catalog. Removing the bench in the simulation prevented baking and kneading while leaving the supply duty available. A version-122 save produced matching travel output and snapshots under both builds. All 938 lines of the seed-42 base-game transcript replayed identically. In 24 town and village starts the player could reach food and keep it through restart. The full Go suite and Phase 0 passed. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
-## Bakery-free ordinary play (version 126, 6 December 2026)
+## Workplace-free ordinary play (version 126, 6 December 2026)
 
-Legacy `go into the bakery` commands reach the catalog starting workplace for any kind. Seeds 1, 3 and 5 took street food, greeted the guest, entered with the legacy command and continued after restart. Seed 42 still behaves as a bakery town. The seed-42 smoke hash was unchanged.
+Legacy `go into the workplace` commands reach the catalog starting workplace for any kind. Seeds 1, 3 and 5 took street food, greeted the guest, entered with the legacy command and continued after restart. Seed 42 still behaves as a workplace town. The seed-42 smoke hash was unchanged.
 
 ## Starting workplace kinds (version 125, 6 December 2026)
 
-The offline catalog now lists more than one `baking-workplace` kind. A new town draws bakery or bakeshop from the seed, along with matching staff, shifts and entrance wording. Seed 42 still starts with a bakery. Across 24 village and town seeds the street food stand remains reachable south of the player. The seed-42 base-game transcript still completed the mint errand. A version-124 save kept its bakery kind and matched under both builds. The full Go suite and Phase 0 passed, including the 300-seed mystery check. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+The offline catalog now lists more than one `baking-workplace` kind. A new town draws its workplace's kind from the seed, along with matching staff, shifts and entrance wording. Seed 42 still starts with a workplace. Across 24 village and town seeds the street food stand remains reachable south of the player. The seed-42 base-game transcript still completed the mint errand. A version-124 save kept its workplace kind and matched under both builds. The full Go suite and Phase 0 passed, including the 300-seed mystery check. Both smoke runs matched SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 ## Hosts, coworkers and errand contacts (version 124, 6 December 2026)
 
@@ -331,7 +331,7 @@ A save check rejected a legitimate passed-on account of an overheard check-in, s
 
 ## The other printouts played again (versions 227 and 228, 8 December 2026)
 
-Five stale printouts are played again with their seeds' current casts, and the three version-98 games are kept as records. Fixed on the way: nine catalog lines without apostrophes, two people both called “the clerk”, a confectionery still called the bakery (227), a widow answering in a chatty voice (228), and “There's round bruises”. [Details](depth.md#the-other-printouts-played-again-apostrophes-the-workplaces-own-name-griefs-voice-versions-227-and-228-8-december-2026)
+Five stale printouts are played again with their seeds' current casts, and the three version-98 games are kept as records. Fixed on the way: nine catalog lines without apostrophes, two people both called “the clerk”, a confectionery still called the workplace (227), a widow answering in a chatty voice (228), and “There's round bruises”. [Details](depth.md#the-other-printouts-played-again-apostrophes-the-workplaces-own-name-griefs-voice-versions-227-and-228-8-december-2026)
 
 ## An alibi's witness by their own pronoun (version 229, 8 December 2026)
 
@@ -429,9 +429,9 @@ Big-town step 1: a town too big for one street gets named side streets that bran
 
 Big-town step 2, first part: in a town bigger than the town size, each business has up to three helpers from the townsfolk, working morning or afternoon shifts the seed picks. [Details](big-town.md#step-2-first-part-helpers-at-businesses-version-255-10-december-2026)
 
-## Hands at the bakery (version 256, 10 December 2026)
+## Hands at the workplace (version 256, 10 December 2026)
 
-Big-town step 2, second part: in a big town the workplace takes on two to four hands from the townsfolk, on shifts in its staff's roles. The map shows at most 16 of one symbol on a square. [Details](big-town.md#step-2-second-part-hands-at-the-bakery-version-256-10-december-2026)
+Big-town step 2, second part: in a big town the workplace takes on two to four hands from the townsfolk, on shifts in its staff's roles. The map shows at most 16 of one symbol on a square. [Details](big-town.md#step-2-second-part-hands-at-the-workplace-version-256-10-december-2026)
 
 ## More careers (version 257, 10 December 2026)
 

@@ -63,7 +63,7 @@ For multiplayer, and the slop city most of all, one level for everyone doesn't w
 
 ### Save rules (29 November 2026)
 
-The owner asked for the save rules first. `-difficulty easy|medium|hard|super-hard` chooses the level when a save is created, and the save keeps it (`Bakery.Difficulty` in `internal/simulation/difficulty.go`). Medium is the default and is saved as nothing, exactly as every older save, so older saves read as medium and the pinned replay digests didn't change. An unknown level is refused when creating a save, and validation rejects one in a save. Like the other setup flags, `-difficulty` on reopening an existing save changes nothing. The scene carries the level so the terminal can apply its rules.
+The owner asked for the save rules first. `-difficulty easy|medium|hard|super-hard` chooses the level when a save is created, and the save keeps it (`Workplace.Difficulty` in `internal/simulation/difficulty.go`). Medium is the default and is saved as nothing, exactly as every older save, so older saves read as medium and the pinned replay digests didn't change. An unknown level is refused when creating a save, and validation rejects one in a save. Like the other setup flags, `-difficulty` on reopening an existing save changes nothing. The scene carries the level so the terminal can apply its rules.
 
 The rules live in the terminal (`cmd/sloptown/saves.go`), with the copy in storage (`CopySave` in `internal/storage/copy.go`, using SQLite's `VACUUM INTO`):
 - **`difficulty`** says the level and how saving works on it. It takes no game time.
@@ -109,20 +109,20 @@ On easy the player now starts with a history in town (`KnownBefore` on each pers
 The player sees “You know the porter from around town.” where an introduction would say “You recognize the porter from their introduction.”. `journal people` lists everyone with “I’ve known them from around town for a while.”. Medium, hard and super hard start as before, with nobody knowing the player. A history in a save that isn't easy, or with something that isn't a person, is rejected. Older easy saves have no history and carry on as they were. Houses, vans, apartments and basements don't exist yet, so the place to live waits for those.
 
 Results:
-- **Easy.** In a seed-42 second-table town, the player knew all four people and all four knew the player, with no introductions. The baker greeted them with “Good to see you again.”, the guest's company shift with the clerk and the player was +1, and the save restored. [Simulation checks](../../internal/simulation/known_before_test.go)
+- **Easy.** In a seed-42 second-table town, the player knew all four people and all four knew the player, with no introductions. The worker greeted them with “Good to see you again.”, the guest's company shift with the clerk and the player was +1, and the save restored. [Simulation checks](../../internal/simulation/known_before_test.go)
 - **The other levels.** On medium, hard and super hard 30 nobody knew the player. A history on a medium save, or naming the spoon, was rejected.
-- **Terminal.** An easy practice save showed “You know the porter from around town.” on the first look, and `journal people` listed the baker and the porter as known from around town, still there after reopening. A medium save listed nobody. [Terminal test](../../cmd/sloptown/known_before_test.go)
+- **Terminal.** An easy practice save showed “You know the porter from around town.” on the first look, and `journal people` listed the worker and the porter as known from around town, still there after reopening. A medium save listed nobody. [Terminal test](../../cmd/sloptown/known_before_test.go)
 
 The `go test ./...` suite (internal/simulation 1002 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the history in town. The smoke hash repeated unchanged.
 
 ### The workers know you on medium (30 November 2026)
 
-The owner settled open question 5: on medium the workers, the baker and the porter, know the player and the player knows them, the same way everyone does on easy. The guest and the clerk are strangers on medium. From hard up nobody knows the player. `knownOnStart` in `internal/simulation/known_before.go` says who each level starts with, and a saved history naming anyone else is rejected.
+The owner settled open question 5: on medium the workers, the worker and the porter, know the player and the player knows them, the same way everyone does on easy. The guest and the clerk are strangers on medium. From hard up nobody knows the player. `knownOnStart` in `internal/simulation/known_before.go` says who each level starts with, and a saved history naming anyone else is rejected.
 
 Medium is the default, so this changes the opening of every new medium town: the workers greet the player as an acquaintance and don't introduce themselves. Saves made before the change carry on as they were.
 
 Results:
-- **Medium.** In a seed-42 second-table town the player knew the baker and the porter, both knew the player, and the guest and the clerk didn't. In the terminal, a medium practice save listed the baker and the porter in `journal people` from the start, and four waits at the shopfront brought no introductions. On hard the same waits brought both introductions, as before. A medium history naming the guest, and any history on hard, were rejected. [Simulation checks](../../internal/simulation/known_before_test.go) · [Terminal test](../../cmd/sloptown/known_before_test.go)
+- **Medium.** In a seed-42 second-table town the player knew the worker and the porter, both knew the player, and the guest and the clerk didn't. In the terminal, a medium practice save listed the worker and the porter in `journal people` from the start, and four waits at the shopfront brought no introductions. On hard the same waits brought both introductions, as before. A medium history naming the guest, and any history on hard, were rejected. [Simulation checks](../../internal/simulation/known_before_test.go) · [Terminal test](../../cmd/sloptown/known_before_test.go)
 - **Existing tests.** 27 tests in the three packages followed a medium town where the player starts as a stranger: meeting people, letters, phone numbers, the table's seeded days and the restart walkthroughs. They now start on hard, which the simulation plays exactly as medium was played before. Three storage tests pin a replay hash; their tick and sequence were unchanged, and the hashes changed only because the save now records the hard level. The old hashes stay in the phase results where they were recorded.
 - **README.** The walkthroughs that rely on the workers introducing themselves now start with `-difficulty hard`, and say why.
 
@@ -132,19 +132,19 @@ The `go test ./...` suite (internal/simulation 1002 s, run with `-timeout 45m`) 
 
 The owner asked for medium's apartment first, since medium is the default. A new medium town now gives the player an apartment of their own. The rules are in `internal/simulation/home.go`.
 
-- **Its own floor plan.** The town map is a single 5 by 4 grid: the street, the bakery and, in generated towns, the workroom. There is no room on it for a home, so a home is a floor plan of its own (`Bakery.Home`) beside the main one. Cells carry the floor they are on, so movement, sight, sound, light and walking routes look up the right grid. The apartment is a small room, three squares by two, with a cupboard in one corner. The same structure is meant to hold the van, the basement and the house later.
-- **Going home and out.** `go home` from anywhere on the street takes one turn and puts the player just inside. `go out` takes them back to the spot on the street where they started the game, as if the apartment were right there. Going home from inside the bakery is refused: “Go out to the street first.”
-- **Private.** Nobody outside can see or hear into the apartment, and nothing on the street or in the bakery can be seen or heard from inside. Talking needs both people on the same floor, so nobody can talk across.
+- **Its own floor plan.** The town map is a single 5 by 4 grid: the street, the workplace and, in generated towns, the workroom. There is no room on it for a home, so a home is a floor plan of its own (`Workplace.Home`) beside the main one. Cells carry the floor they are on, so movement, sight, sound, light and walking routes look up the right grid. The apartment is a small room, three squares by two, with a cupboard in one corner. The same structure is meant to hold the van, the basement and the house later.
+- **Going home and out.** `go home` from anywhere on the street takes one turn and puts the player just inside. `go out` takes them back to the spot on the street where they started the game, as if the apartment were right there. Going home from inside the workplace is refused: “Go out to the street first.”
+- **Private.** Nobody outside can see or hear into the apartment, and nothing on the street or in the workplace can be seen or heard from inside. Talking needs both people on the same floor, so nobody can talk across.
 - **Only its owner.** The apartment belongs to the player. A resident who tries to go home is told they have no home here, by the same rule; residents don't have homes yet.
 - **Belongings.** The cupboard works like any container: open it, put things in, take them out. Whatever is left there stays home.
-- **Walking.** A few steps around your own room don't train endurance or tire you; the walking routes track the street and the bakery only.
+- **Walking.** A few steps around your own room don't train endurance or tire you; the walking routes track the street and the workplace only.
 - **Other levels.** Easy, hard and super hard have no home yet. Saves made before this change have none either. A home on any level but medium, or with its way in on a wall, is rejected.
 
 The terminal shows “You head home to your apartment. You are in your apartment.” and the room's map, with no list of everything left behind. The journal remembers it as “I headed home to my apartment.” `help` mentions both commands.
 
 Results:
 - **Simulation.** In a seed-42 second-table town on medium, the player went home in one turn. The scene showed the apartment and the cupboard and nobody else, and the porter on the street no longer saw the player. A sound from the street didn’t reach the apartment, even with a reach of 99 squares. Going home again was refused, the save validated and restored, and going out put the player back where they started. Going out from the street was refused. [Simulation checks](../../internal/simulation/home_test.go)
-- **Who can go.** The porter couldn't go to the player's home, and the player couldn't go home from inside the bakery. Easy, hard and super hard towns had no home, and an apartment on hard, or with its entry in the wall, was rejected.
+- **Who can go.** The porter couldn't go to the player's home, and the player couldn't go home from inside the workplace. Easy, hard and super hard towns had no home, and an apartment on hard, or with its entry in the wall, was rejected.
 - **Terminal.** In a medium practice save, `go home` showed the apartment. The cupboard opened once the player walked to it. After reopening the save the player was still home with the cupboard open, `go out` returned them to the street, and the journal told both trips in the first person. On hard, `go home` said there was no home. [Terminal test](../../cmd/sloptown/home_test.go)
 
 Not yet: a bed to sleep in, residents' own homes, visitors, the easy house, the van and the basement. Going home is a single turn from anywhere on the street; once the town is bigger, it should take the walk there.
@@ -175,27 +175,27 @@ The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) 
 
 ### The basement (30 November 2026)
 
-From super hard up (`super-hard` and the 50, 40 and 30 second levels), the player stays in the baker's basement, under the bakery. It uses the same home structure as the apartment and the van, with three differences:
+From super hard up (`super-hard` and the 50, 40 and 30 second levels), the player stays in the worker's basement, under the workplace. It uses the same home structure as the apartment and the van, with three differences:
 
-- **Reached from inside the bakery.** `go home` works only from inside the shop, not from the doorway or the street: “The basement is under the bakery. Go inside first.” The bakery door has to be open to get in, which fits the hardest levels. `go out` climbs the stairs to the square just inside the door.
+- **Reached from inside the workplace.** `go home` works only from inside the shop, not from the doorway or the street: “The basement is under the workplace. Go inside first.” The workplace door has to be open to get in, which fits the hardest levels. `go out` climbs the stairs to the square just inside the door.
 - **Dim.** Daylight doesn't reach it: “The light is dim here.”
-- **A host.** The basement is the baker's (`Home.Host`). The player is the one who lives there, and only they go up and down for now.
+- **A host.** The basement is the worker's (`Home.Host`). The player is the one who lives there, and only they go up and down for now.
 
 | | Basement (super hard and up) |
 | --- | --- |
 | Floor plan | Three squares by two |
 | Container | An old trunk |
 | Going home | “You go down to the basement.” |
-| Going out | “You climb the stairs into the bakery.” |
-| Inside | “You are in the basement under the bakery.” |
+| Going out | “You climb the stairs into the workplace.” |
+| Inside | “You are in the basement under the workplace.” |
 
-It is as private as the other homes: the baker in the shop above can't see or hear the player below. A basement with no host, or whose way out isn't inside the bakery, is rejected. Easy was then the only level without a home; its house came next.
+It is as private as the other homes: the worker in the shop above can't see or hear the player below. A basement with no host, or whose way out isn't inside the workplace, is rejected. Easy was then the only level without a home; its house came next.
 
 Question 6 was settled later the same day; see “Whose basement, and why”.
 
 Results:
-- **Simulation.** In a seed-42 second-table town on super hard, `go home` from the street was refused. After opening the door and entering, `go home` gave “You go down to the basement.”, and the scene was “You are in the basement under the bakery.”, with dim light and the old trunk. The baker couldn't see the player, the save restored, and `go out` came up into the bakery. Super hard 30 had the basement too. [Simulation checks](../../internal/simulation/home_test.go)
-- **Terminal.** A super-hard practice save refused `go home` on the street, then went in, down and back up, and the journal said “I went down to the basement.” and “I climbed the stairs into the bakery.” [Terminal test](../../cmd/sloptown/home_test.go)
+- **Simulation.** In a seed-42 second-table town on super hard, `go home` from the street was refused. After opening the door and entering, `go home` gave “You go down to the basement.”, and the scene was “You are in the basement under the workplace.”, with dim light and the old trunk. The worker couldn't see the player, the save restored, and `go out` came up into the workplace. Super hard 30 had the basement too. [Simulation checks](../../internal/simulation/home_test.go)
+- **Terminal.** A super-hard practice save refused `go home` on the street, then went in, down and back up, and the journal said “I went down to the basement.” and “I climbed the stairs into the workplace.” [Terminal test](../../cmd/sloptown/home_test.go)
 
 The `go test ./...` suite (internal/simulation 1013 s, run with `-timeout 45m`) and the seed-42 smoke command passed for the basement. The smoke hash repeated unchanged.
 
@@ -212,7 +212,7 @@ On easy the player now has a house, so every level has a home. It uses the same 
 | Easy | House | The street | 5 × 4, two rooms | Pantry and wardrobe |
 | Medium | Apartment | The street | 3 × 2 | Cupboard |
 | Hard | Van | The street | 2 × 1 | Storage box |
-| Super hard and up | The baker's basement (dim) | Inside the bakery | 3 × 2 | Old trunk |
+| Super hard and up | The worker's basement (dim) | Inside the workplace | 3 × 2 | Old trunk |
 
 Results:
 - **Simulation.** In a seed-42 second-table town on easy, `go home` gave “You head home to your house.” and showed the pantry and the wardrobe. Walking east through the gap and south into the bedroom hid the pantry and left the wardrobe to the northeast. The save restored, and `go out` returned the player to their starting spot. Each level had its own kind of home. [Simulation checks](../../internal/simulation/home_test.go)
@@ -248,14 +248,14 @@ The `go test ./...` suite (internal/simulation 1020 s, run with `-timeout 45m`) 
 
 The owner settled question 6: whoever's basement the player stays in is procedurally generated, they know the player, and the player is there for a procedurally generated hard-luck reason. Mods need to be able to change those reasons; the base game, Wholesome Whimsy, keeps them gentle ([mods plan](mods.md)).
 
-- **The host.** When a super-hard town is created, its seed chooses the baker or the porter (`hostRoles` in `internal/simulation/home.go`). The baker's basement is under the bakery, reached from inside the shop, as before. The porter's is reached from the street: “You go down to the porter's basement.” and “You climb up to the street.” Both are dim.
+- **The host.** When a super-hard town is created, its seed chooses the worker or the porter (`hostRoles` in `internal/simulation/home.go`). The worker's basement is under the workplace, reached from inside the shop, as before. The porter's is reached from the street: “You go down to the porter's basement.” and “You climb up to the street.” Both are dim.
 - **Known.** The host knows the player and the player knows the host, like an introduction made before the story began. Everyone else is a stranger, as on hard. In `journal people` the host reads “They’re putting me up in their basement.”
-- **The reason.** The seed also draws one of eight reasons from `basementReasons`. They are gentle, such as “The spring floods took your old cottage, and the baker offered you their basement until you find your feet.” or “The {host} is a distant cousin who answered your letter, and their basement is the best they could offer.”
+- **The reason.** The seed also draws one of eight reasons from `basementReasons`. They are gentle, such as “The spring floods took your old cottage, and the worker offered you their basement until you find your feet.” or “The {host} is a distant cousin who answered your letter, and their basement is the best they could offer.”
 - **Seeing it.** The story is printed when a super-hard session starts, and again with `difficulty`. It comes from the save, so it is the same on every visit.
 - **For mods.** The save records the reason's ID (`Home.Reason`), not its words, so a mod's list can stand in for the base list once content packs can be loaded. A host or reason the game doesn't know is rejected.
 
 Results:
-- **Simulation.** On seeds 1 to 12 the porter was the host on seeds 1, 5, 6 and 11 and the baker on the rest, with five of the eight reasons drawn. In every town the host and the player knew each other, and the story named the host. On a porter seed, `go home` from the street led to the porter's dim basement, `go out` returned to the start, and the save restored. An unknown reason, or the guest as host, was rejected. Seed 42 still gives the baker's basement, so the earlier basement checks stand. [Simulation checks](../../internal/simulation/home_test.go)
+- **Simulation.** On seeds 1 to 12 the porter was the host on seeds 1, 5, 6 and 11 and the worker on the rest, with five of the eight reasons drawn. In every town the host and the player knew each other, and the story named the host. On a porter seed, `go home` from the street led to the porter's dim basement, `go out` returned to the start, and the save restored. An unknown reason, or the guest as host, was rejected. Seed 42 still gives the worker's basement, so the earlier basement checks stand. [Simulation checks](../../internal/simulation/home_test.go)
 - **Terminal.** On seed 1 the game opened with “A storm blew the roof off your little house, and the porter took you in while it's mended.”, `difficulty` repeated it, `go home` led to the porter's basement, and `journal people` listed the porter as the host. [Terminal test](../../cmd/sloptown/home_test.go)
 
 The `go test ./...` suite (internal/simulation 1027 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
@@ -265,7 +265,7 @@ The `go test ./...` suite (internal/simulation 1027 s, run with `-timeout 45m`) 
 The house's two rooms now say which is which. A home with several rooms has a room plan alongside its floor plan (`rooms` and `roomPlaces` in `internal/simulation/home.go`), so the room is worked out from where you stand and nothing new goes in the save.
 
 - **Where you are.** Arriving home: “You head home to your house. You are in your living room.” Walking through the gap: “You are in your bedroom.” The journal says “I was in my living room.”
-- **Where things are.** Something seen in the other room is named by its room, as things across the bakery doorway already are: from the living room, “You see the closed wardrobe in your bedroom.” The journal turns these into the first person: “I saw the closed wardrobe in my bedroom.”
+- **Where things are.** Something seen in the other room is named by its room, as things across the workplace doorway already are: from the living room, “You see the closed wardrobe in your bedroom.” The journal turns these into the first person: “I saw the closed wardrobe in my bedroom.”
 - **One-room homes.** The apartment, the van and the basement are a single room each, so they read as before.
 
 Results:
@@ -298,7 +298,7 @@ The `go test ./...` suite (internal/simulation 1008 s, run with `-timeout 45m`) 
 The owner asked for a little comment beside each command on easy. On easy, the arrow-key menu and the `actions` list now show a short note after each command, for example `look // get a description of what you see` or `talk to the table // say something to everyone sitting there`. Choosing from the menu still sends the bare command. Medium and up show commands as before. The notes are in `cmd/sloptown/command_notes.go`; the terminal owns them, and the simulation is unchanged.
 
 Results:
-- **Terminal.** On easy every command the menus can offer had a note, the most specific note won (talking to the table rather than to a person), and on hard the commands were bare. A travel option now reads “travel to the bakery”, not “travel the bakery”. [Terminal tests](../../cmd/sloptown/command_notes_test.go)
+- **Terminal.** On easy every command the menus can offer had a note, the most specific note won (talking to the table rather than to a person), and on hard the commands were bare. A travel option now reads “travel to the workplace”, not “travel the workplace”. [Terminal tests](../../cmd/sloptown/command_notes_test.go)
 
 The `go test ./...` suite and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 

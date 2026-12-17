@@ -33,7 +33,7 @@ func TestPokerHandsRank(t *testing.T) {
 	}
 }
 
-func TestCareerLeanIsSeededAndBakersStay(t *testing.T) {
+func TestCareerLeanIsSeededAndWorkersStay(t *testing.T) {
 	t.Parallel()
 	var sawZero, sawExtra bool
 	for seed := int64(1); seed <= 40 && (!sawZero || !sawExtra); seed++ {

@@ -12,14 +12,14 @@ Status: recorded 30 November 2026 from the owner's description. The one-command 
 
 Today a doorway takes at least three commands: walk up to it, open it, then go through. The owner wants one.
 
-- **One command.** From anywhere a character can see an entrance or exit, such as a door, a gap in a wall, a cave mouth or stairs, one command walks them up to it, opens it if it is closed, and takes them through to the other side. For example, “go into the bakery” from across the street, or “go through to the bedroom”.
+- **One command.** From anywhere a character can see an entrance or exit, such as a door, a gap in a wall, a cave mouth or stairs, one command walks them up to it, opens it if it is closed, and takes them through to the other side. For example, “go into the workplace” from across the street, or “go through to the bedroom”.
 - **Step by step.** It is still walking: each step takes its time, residents carry on, and the usual sight and sound rules apply on the way.
 - **Interruptions.** If something happens on the way, such as someone speaking to the character or a door turning out to be locked, the trip pauses and the player gets choices to resolve it.
   - If the choice fits the trip, such as answering someone briefly or waiting a moment, the trip carries on afterwards.
   - If the choice goes somewhere else, such as following the person who spoke or turning back, the trip is dropped.
 - **Same rules for everyone.** A resident going through a doorway uses the same steps and can be interrupted the same way.
 
-`enter the bakery` already takes the last two steps in one command once the door is open. `go home` currently moves the player straight inside, which the master design rules out; it should become a walk to the home's entrance followed by going in, by the same rules.
+`enter the workplace` already takes the last two steps in one command once the door is open. `go home` currently moves the player straight inside, which the master design rules out; it should become a walk to the home's entrance followed by going in, by the same rules.
 
 ## Fast travel
 
@@ -30,7 +30,7 @@ Today a doorway takes at least three commands: walk up to it, open it, then go t
 
 ## Owner decisions (30 November 2026)
 
-1. **Wording.** “go into NOUN”, such as “go into the bakery”.
+1. **Wording.** “go into NOUN”, such as “go into the workplace”.
 2. **Faster on easy.** Fast travel on easy takes half the walk's time. On medium it takes the full time.
 3. **`places`.** A `places` command lists the entrances the player has been through, to choose a fast-travel destination from.
 
@@ -38,15 +38,15 @@ Today a doorway takes at least three commands: walk up to it, open it, then go t
 
 ### Through a doorway in one command (30 November 2026)
 
-`go into the bakery`, `go into the workroom` and `go out to the street` each take one command (`ActionGoInto` in `internal/simulation/travel.go`). Each turn takes one step of the shortest route on the grid: open a shut door in the way, or move a square. The trip ends on the first square properly inside the place, past its doorway.
+`go into the workplace`, `go into the workroom` and `go out to the street` each take one command (`ActionGoInto` in `internal/simulation/travel.go`). Each turn takes one step of the shortest route on the grid: open a shut door in the way, or move a square. The trip ends on the first square properly inside the place, past its doorway.
 - **Like walking.** Every step is an ordinary move that takes its time and tires the walker. Residents carry on, and what the walker sees and hears changes as usual.
 - **Pauses.** If someone speaks to the walker or introduces themselves, the trip stops with “You pause your walk.” The player chooses what to do. Typing the trip again picks it up from where it stopped; doing anything else leaves it.
-- **Going home.** `go home` now walks the same way to the home's entrance, opening doors on the way, then goes in. The baker's basement is under the bakery, so from the street the walk goes through the bakery door. The refusals “Go out to the street first.” and “The basement is under the bakery. Go inside first.” are gone. `go into my home` and similar wordings mean the same.
-- **Menus.** “What can I do here?” offers “go into the bakery” or “go out to the street” wherever they would work, including in the plain fixture bakery. `enter the bakery` still works as before.
+- **Going home.** `go home` now walks the same way to the home's entrance, opening doors on the way, then goes in. The worker's basement is under the workplace, so from the street the walk goes through the workplace door. The refusals “Go out to the street first.” and “The basement is under the workplace. Go inside first.” are gone. `go into my home` and similar wordings mean the same.
+- **Menus.** “What can I do here?” offers “go into the workplace” or “go out to the street” wherever they would work, including in the plain fixture workplace. `enter the workplace` still works as before.
 
 Results:
-- **Simulation.** In a seed-42 practice town, `go into the bakery` from the street took three turns: “You open the door.”, “You walk toward the bakery.”, “You go into the bakery.” A second trip was refused as already there. `go out to the street` took two turns and ended with “You step out onto the street.”, and the save restored. A trip into the crate was refused. Someone speaking to the walker, or introducing themselves, paused the trip, and a quiet turn let it go on. On super hard, `go home` from the street opened the bakery door and walked in before going down to the basement. [Simulation checks](../../internal/simulation/travel_test.go) · [Home checks](../../internal/simulation/home_test.go)
-- **Terminal.** “go into the bakery” and “go out to the street” each ran as one command, and the menus offered them. On super hard `go home` walked through the bakery and ended with “You go down to the basement.” The parser maps “walk into the bakery”, “go into the shop” and “go into my apartment” to the right trips. [Terminal tests](../../cmd/sloptown/play_test.go) · [Home test](../../cmd/sloptown/home_test.go)
+- **Simulation.** In a seed-42 practice town, `go into the workplace` from the street took three turns: “You open the door.”, “You walk toward the workplace.”, “You go into the workplace.” A second trip was refused as already there. `go out to the street` took two turns and ended with “You step out onto the street.”, and the save restored. A trip into the crate was refused. Someone speaking to the walker, or introducing themselves, paused the trip, and a quiet turn let it go on. On super hard, `go home` from the street opened the workplace door and walked in before going down to the basement. [Simulation checks](../../internal/simulation/travel_test.go) · [Home checks](../../internal/simulation/home_test.go)
+- **Terminal.** “go into the workplace” and “go out to the street” each ran as one command, and the menus offered them. On super hard `go home` walked through the workplace and ended with “You go down to the basement.” The parser maps “walk into the workplace”, “go into the shop” and “go into my apartment” to the right trips. [Terminal tests](../../cmd/sloptown/play_test.go) · [Home test](../../cmd/sloptown/home_test.go)
 
 The `go test ./...` suite (internal/simulation 1010 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
@@ -54,16 +54,16 @@ The `go test ./...` suite (internal/simulation 1010 s, run with `-timeout 45m`) 
 
 The rules are in `internal/simulation/fast_travel.go`.
 
-- **Places.** Each time the player goes into a place, it is remembered: the bakery, the workroom where there is one, and their home (`Places` on the player). `places` lists them and says whether the level allows fast travel. It takes no game time. Only towns with fast travel keep the list, so older saves and hard towns replay exactly as before.
-- **Travelling.** `travel to the bakery`, `fast travel to the workroom` or `travel home` takes the player to the front of that place's entrance from anywhere: outside the bakery door, outside the workroom door, outside their home, or at the stairs down to the baker's basement. From inside their home the first step is going out. It needs no line of sight.
+- **Places.** Each time the player goes into a place, it is remembered: the workplace, the workroom where there is one, and their home (`Places` on the player). `places` lists them and says whether the level allows fast travel. It takes no game time. Only towns with fast travel keep the list, so older saves and hard towns replay exactly as before.
+- **Travelling.** `travel to the workplace`, `fast travel to the workroom` or `travel home` takes the player to the front of that place's entrance from anywhere: outside the workplace door, outside the workroom door, outside their home, or at the stairs down to the worker's basement. From inside their home the first step is going out. It needs no line of sight.
 - **Still a walk.** As the master design asks, every turn is a step on the grid that takes its time, doors open on the way, and someone speaking to the player pauses it with “You pause your walk.”
 - **Faster on easy.** On easy each turn covers two squares, so a trip takes about half as long. On medium it covers one.
 - **Who and where.** Only the player fast travels; a resident is refused. From hard up there is none: “There is no fast travel on hard.” A place the player hasn't been into is refused too.
-- **Lines.** “You make your way there.” on the way and “You arrive outside the workroom.” at the end. The journal says “I arrived outside the bakery.”
+- **Lines.** “You make your way there.” on the way and “You arrive outside the workroom.” at the end. The journal says “I arrived outside the workplace.”
 
 Results:
-- **Simulation.** In seed-42 workroom towns on easy and medium, travelling before going anywhere was refused. After going into the bakery, then the workroom, then home, the player's places were the bakery, the workroom and home. From home, travel to the workroom arrived in front of its door, and on easy it took fewer turns than on medium. Travel home then arrived outside the house or apartment, and the save validated and restored. On hard and super hard nothing was kept and travel was refused, the porter couldn't fast travel, and places saved on hard were rejected. [Simulation checks](../../internal/simulation/fast_travel_test.go)
-- **Terminal.** On easy, `places` first said “You haven't been into anywhere yet.”; after going into the bakery and home it listed “the bakery” and “home: your house”. After reopening the save, `fast travel to the bakery` arrived outside it, and the journal said so. On hard, `places` and `travel` both said there is no fast travel. [Terminal test](../../cmd/sloptown/travel_test.go)
+- **Simulation.** In seed-42 workroom towns on easy and medium, travelling before going anywhere was refused. After going into the workplace, then the workroom, then home, the player's places were the workplace, the workroom and home. From home, travel to the workroom arrived in front of its door, and on easy it took fewer turns than on medium. Travel home then arrived outside the house or apartment, and the save validated and restored. On hard and super hard nothing was kept and travel was refused, the porter couldn't fast travel, and places saved on hard were rejected. [Simulation checks](../../internal/simulation/fast_travel_test.go)
+- **Terminal.** On easy, `places` first said “You haven't been into anywhere yet.”; after going into the workplace and home it listed “the workplace” and “home: your house”. After reopening the save, `fast travel to the workplace` arrived outside it, and the journal said so. On hard, `places` and `travel` both said there is no fast travel. [Terminal test](../../cmd/sloptown/travel_test.go)
 
 The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
@@ -73,7 +73,7 @@ The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) 
 "The mini map of the whole town should have some tags, and we should be able to use fast travel from the mini map." First part built 14 December 2026, see below.
 
 - **The town map.** A `town map` command, and "Town map" in the Up/Down + Enter menu. It draws a small map of the town: its streets as lines, the side streets off the main one, and the sports field.
-- **Only what the character knows.** Places the player has been through carry numbers, with their names listed underneath, like the name tags on the local map ([terminal](terminal.md)). For example: "1 the bakery · 2 home · 3 the post office · 4 the field". Streets the player hasn't walked are left faint or blank. A `★` marks where the player is.
+- **Only what the character knows.** Places the player has been through carry numbers, with their names listed underneath, like the name tags on the local map ([terminal](terminal.md)). For example: "1 the workplace · 2 home · 3 the post office · 4 the field". Streets the player hasn't walked are left faint or blank. A `★` marks where the player is.
 - **Fast travel from it.** `travel to 3`, or choosing a numbered place from the map's menu, fast travels there. It follows the rules above:
   - easy and medium only;
   - half the walk's time on easy, the full time on medium;
@@ -85,12 +85,12 @@ The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) 
 
 ### The town map, first part (14 December 2026)
 
-- **`town map`** lists the town's streets: the main one first, then each side street "off it". Each street shows the numbered places the player has been into, and where the player is: "Honeysuckle Row (you're here): 1 home: your house · 2 the bakery".
+- **`town map`** lists the town's streets: the main one first, then each side street "off it". Each street shows the numbered places the player has been into, and where the player is: "Honeysuckle Row (you're here): 1 home: your house · 2 the workplace".
   - The streets are signposted, so everyone knows them.
   - Places come only from where the player has been (`town_map.go`).
 - **`travel to 2`, or `travel to the post office`,** fast travels there on easy and medium.
 - **Fast travel now knows every place the player has been into,** not only home, the workplace and its workroom: shops, the post office, the station.
-- **Arriving says the place,** "You arrive outside the post office." Before, it always said "the bakery", even when the workplace was a confectionery.
+- **Arriving says the place,** "You arrive outside the post office." Before, it always said "the workplace", even when the workplace was a confectionery.
 - **The person numbers leave travel alone.** "travel to 2" is the map's place 2, not the second person in view.
 - `TestTownMap`:
   - a shop the player went into is on the map, numbered, on its street, and marked as where they are;

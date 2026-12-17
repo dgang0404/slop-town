@@ -41,7 +41,7 @@ Each beat keeps the events it stands for, so it can always be traced. The first 
 
 ### 2. ~~What mattered~~ (built 1 December 2026)
 
-Each beat gets a weight from how strongly it was felt (the kept-memory strength), whether it touches the character's hope, and whether it's a first. The quiet stretches in between become a single line, such as “The morning passed quietly at the bakery.” This turns Phase 7's editing rule (checkpoint 12) into one rule for the journal, live play and recaps.
+Each beat gets a weight from how strongly it was felt (the kept-memory strength), whether it touches the character's hope, and whether it's a first. The quiet stretches in between become a single line, such as “The morning passed quietly at the workplace.” This turns Phase 7's editing rule (checkpoint 12) into one rule for the journal, live play and recaps.
 
 ### 3. ~~The day in a few lines~~ (built 1 December 2026)
 
@@ -115,14 +115,14 @@ The owner took every proposal:
 ### Step 1: story beats (1 December 2026)
 
 - **The beats** (`internal/simulation/beats.go`). For any character, the simulation finds the moments their story could be about, from their own events, their notebook and their kept memories, and nothing else:
-  - **Firsts.** Meeting someone (an introduction either way), going somewhere new (the bakery, a business or a home, not the street) and being let into someone's home, with who let them in.
+  - **Firsts.** Meeting someone (an introduction either way), going somewhere new (the workplace, a business or a home, not the street) and being let into someone's home, with who let them in.
   - **Turning points.** A feeling strong enough to keep (strength 2 or more), a rumor heard, a lie found out by checking with its witness (with who told it), a liar's face slipping, a death in town, their life goal coming true, and an accusation made or suffered.
   - **Hopes.** The mornings the player felt their goal's pull. These stand for a morning rather than an event.
 
   Each beat keeps the events it stands for. A first counts once. Memories from before the story belong to the town's past, not the story.
 - **Shakespeare's ingredients.** These are the beats the plays will be recognised from (step 4). A rumor heard, then found out, is Much Ado. A first arrival and new places are As You Like It. A death, a slip and an accusation are Hamlet.
 - **No new rules.** Beats read what's already recorded, so they need no content version, older towns have them as far as their rules recorded things, and the smoke hash is untouched.
-- **Developer tool.** `go run ./cmd/sloptown beats -db PATH [-actor ID]` lists a character's beats with their day, time and events. A felt beat shows its hidden strength, so the tool is for developers. In a seed-42 mystery village where the player only waited, the player's story so far was the death and a morning's pull. A townsperson's story was their first visit to the bakery, the death, and meeting the baker and the porter.
+- **Developer tool.** `go run ./cmd/sloptown beats -db PATH [-actor ID]` lists a character's beats with their day, time and events. A felt beat shows its hidden strength, so the tool is for developers. In a seed-42 mystery village where the player only waited, the player's story so far was the death and a morning's pull. A townsperson's story was their first visit to the workplace, the death, and meeting the worker and the porter.
 
 Tests:
 - **Simulation.**
@@ -154,16 +154,16 @@ The `go test ./...` suite (internal/simulation 307 s, with the mystery's 300-see
   - A beat that touches the character's life goal weighs three more, and the first of each kind two more.
   - What a goal touches is a new field of the goals list, `touches`, so packs can set it. The base goals: love and being liked touch meetings, being let in and kept feelings; trust touches rumors, lies found out, slips and accusations; learning touches new places and rumors.
 - **Mattered.** A beat weighing 5 or more mattered: the day's recap (step 3) will tell it. Lighter beats stay in the story.
-- **Quiet stretches.** Three hours or more without a beat, while the character was in the story, fold into one quiet moment. It records which part of the day it filled (a morning, an afternoon, an evening, a night, a day, or days) and where the character spent most of it, from where their own moves took them. A character who never moved spent it where they are. The terminal will word it in step 3, such as “The morning passed quietly at the bakery.”
+- **Quiet stretches.** Three hours or more without a beat, while the character was in the story, fold into one quiet moment. It records which part of the day it filled (a morning, an afternoon, an evening, a night, a day, or days) and where the character spent most of it, from where their own moves took them. A character who never moved spent it where they are. The terminal will word it in step 3, such as “The morning passed quietly at the workplace.”
 - **Still out of sight.** Players see nothing new yet. The transcripts and journal are unchanged until step 3 puts the recap in them on purpose.
-- **Developer tool.** `beats` now shows each beat's weight, whether it mattered, and the quiet stretches. In the seed-42 mystery village a waiting player's story was a quiet day, the death (weight 8, mattered), another quiet day and a morning's pull. A townsperson's story was their first bakery visit, a quiet day at home, the death, and meeting the baker (mattered) and the porter.
+- **Developer tool.** `beats` now shows each beat's weight, whether it mattered, and the quiet stretches. In the seed-42 mystery village a waiting player's story was a quiet day, the death (weight 8, mattered), another quiet day and a morning's pull. A townsperson's story was their first workplace visit, a quiet day at home, the death, and meeting the worker (mattered) and the porter.
 - **A save kept loading.** Adding `touches` to goals at first made saves from before it fail their canonical check, since an empty field was written out. It's now left out when empty, and a test holds it so.
 - **No new content version.** Weighing reads what's recorded, so older towns, the base game and the smoke hash are untouched.
 
 Tests:
 - **Simulation.**
   - A first meeting for someone hoping for love weighed its kind, its novelty and the hope, and a second meeting the kind and the hope. A rumor weighed its kind and novelty. A death carried the feeling kept about it and wasn't told twice, and a kept feeling of its own weighed its strength.
-  - A morning at the bakery and an afternoon into evening on the street folded into two quiet moments with the right parts and places, and each part of the day was named right.
+  - A morning at the workplace and an afternoon into evening on the street folded into two quiet moments with the right parts and places, and each part of the day was named right.
   - A played day was in order with quiet stretches of three hours or more, and told the same twice.
   - An unknown beat in a goal's touches was rejected, and a goal without touches encoded as before.
 
@@ -173,7 +173,7 @@ The `go test ./...` suite (internal/simulation 308 s, with the mystery's 300-see
 
 ### Step 3: the day in a few lines (1 December 2026)
 
-- **What a recap tells** (`internal/simulation/recap.go`). For one town day, the simulation picks the quiet stretches and the beats that mattered (step 2), in order. If more than four beats mattered, it keeps the four weightiest. It names who each was with as the character would (“the baker”, “Alder Teacombe”), and where a quiet stretch was spent (“at home”, “on the street”, “at the bakery”). Weights and feelings' strengths stay hidden.
+- **What a recap tells** (`internal/simulation/recap.go`). For one town day, the simulation picks the quiet stretches and the beats that mattered (step 2), in order. If more than four beats mattered, it keeps the four weightiest. It names who each was with as the character would (“the worker”, “Alder Teacombe”), and where a quiet stretch was spent (“at home”, “on the street”, “at the workplace”). Weights and feelings' strengths stay hidden.
 - **Its words** (`cmd/sloptown/recap.go`, phrases in `journal.en.json`). First person, past tense, one sentence a line: “I met Cedric Puddlefoot.”, “Word came that Alder Teacombe had died. It weighed on me.”, “The morning passed quietly at home.” A feeling kept about a beat follows it in a short sentence. A feeling kept on its own names who it was about.
 - **Where it shows** (owner decision 1):
   - **The journal** looks back on each day that has ended, at the end of that day's chapter, before the next day opens.
@@ -181,7 +181,7 @@ The `go test ./...` suite (internal/simulation 308 s, with the mystery's 300-see
   - **`story`**, any time, tells the day so far, or “Nothing much has happened today.”
 - **Only in a town with a narrator** and a minute clock, so older journals and transcripts read as they did. No content version: recaps read what's recorded.
 - **A fix from step 1.** Town days count from 1, and the mornings of a hope were counted one day too far, so the story could hold a pull on a morning that hadn't come. It now stops at the last event, and a test holds it.
-- **Seed-42 village.** A player who went into the bakery and waited out the day read “Looking back on the day: The day passed quietly at the bakery.” Going into the bakery for the first time weighs too little alone to be told. With the murder mystery, the next day's story so far began “Word came that Alder Teacombe had died.”
+- **Seed-42 village.** A player who went into the workplace and waited out the day read “Looking back on the day: The day passed quietly at the workplace.” Going into the workplace for the first time weighs too little alone to be told. With the murder mystery, the next day's story so far began “Word came that Alder Teacombe had died.”
 
 Tests:
 - **Simulation.**
@@ -217,7 +217,7 @@ The `go test ./...` suite (internal/simulation 314 s, with the mystery's 300-see
 - **In the journal.** A chapter opens at each stage reached, titled plainly from it (owner decision 2), after the day's date if the day is new: “Chapter 2 — A stranger in town”. From the morning after a stage is reached, about half the days open with that stage's line instead of the base list's. A day's line depends only on what was reached before it began, so days already told keep their lines.
 - **A mod layers a play.** The murder mystery's death theme wakes Hamlet, Othello and Romeo and Juliet. Solving a mystery follows Hamlet to its end: a death, questions, the conscience caught by a slip or a lie found out, and the truth named. Romeo and Juliet follows only when the one who dies is the one the player grew fond of. A pack adds or changes plays with the new `plays` list, so the grown-up mod can deepen Romeo and Juliet.
 - **Not yet.** Midsummer, The Winter's Tale and Macbeth need beats the story doesn't have yet: crossed affections, the town's past and the culprit's own deed. Shapes don't yet change the recap or the narration in play; that's for the voice (step 6).
-- **Seed-42 village.** A player hoping for love who went into the bakery and waited two days reached Twelfth Night's first stage. The journal titled that chapter “A stranger in town”.
+- **Seed-42 village.** A player hoping for love who went into the workplace and waited two days reached Twelfth Night's first stage. The journal titled that chapter “A stranger in town”.
 - **Developer tool.** `beats` opens with the play and the stages reached: “Play: Twelfth Night, 1 of 4 stages: A stranger in town”.
 - **No new content version.** Plays read what's recorded, and they're in the journal only for towns with the narrator. Older saves have no plays list in their content and use the base one, and the smoke hash is untouched.
 
@@ -240,7 +240,7 @@ The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-see
 - **The rule** (`internal/simulation/remember.go`). When someone the player keeps a memory about comes into view, the turn recalls it in a line. It is the player's strongest memory of that person, at most once a day for each person (owner decision 3). Only the player's own kept memories of things since the story began count. The day each person was last recalled is kept in the save (`RecalledDay`).
 - **Its words** (`journal.en.json`, `remember`), second person, as in play:
   - “You remember the day Wren Wickerby brought you what you'd asked for.”
-  - “You remember the day the baker drew you into the talk.”
+  - “You remember the day the worker drew you into the talk.”
   - “You remember the story Alder Teacombe told you that wasn't true.”
   - “You think of Alder Teacombe, and that they're gone.”
   - There are also lines for a falling-out and a wedding, for memories from before the story, if the player ever has one.
@@ -272,15 +272,15 @@ The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-see
 - **A day keeps its voice.** Each turn notes the voice the player's day is in, and the day's recap is told in the voice it ended in. That voice is kept in the save (`DayVoices`, only when not plain), so a day already told keeps its tone when the mood moves on. The story so far and the look back on going to sleep use the voice of the moment.
 - **The words** (`journal.en.json`, `recap.voices`). Each voice words only what it changes and falls back to the plain words for the rest. The facts are the same in every voice:
 
-  | Voice | A quiet morning at home | Meeting the baker |
+  | Voice | A quiet morning at home | Meeting the worker |
   | --- | --- | --- |
-  | plain | The morning passed quietly at home. | I met the baker. |
-  | low | The morning dragged by at home. | I met the baker. |
-  | bright | The morning passed pleasantly at home. | I got to know the baker. |
-  | blunt | Nothing happened all morning at home. | Met the baker. |
-  | warm | The morning passed gently at home. | I was glad to meet the baker. |
+  | plain | The morning passed quietly at home. | I met the worker. |
+  | low | The morning dragged by at home. | I met the worker. |
+  | bright | The morning passed pleasantly at home. | I got to know the worker. |
+  | blunt | Nothing happened all morning at home. | Met the worker. |
+  | warm | The morning passed gently at home. | I was glad to meet the worker. |
 
-  The low voice also says “Alder Teacombe is dead.” and “It sat heavy on me.” The blunt voice says “Wren Wickerby lied to me.” and “The baker couldn't look me in the eye.”
+  The low voice also says “Alder Teacombe is dead.” and “It sat heavy on me.” The blunt voice says “Wren Wickerby lied to me.” and “The worker couldn't look me in the eye.”
 - **Not yet voiced.** The live narration of each turn and the memories recalled on meeting someone are still told in one voice. The recap is where the voice is heard first.
 - **No new content version.** The voice reads mood and nature, which towns with a narrator already have, and older towns and the smoke hash are untouched.
 
@@ -308,7 +308,7 @@ The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-see
   - **A day that passes through several stages**, as solving a mystery can, names them all: “A death · Questions”.
   - **The current day** is told “so far”. Days with nothing to tell are left out.
 - **Reading and keeping it.** `book` reads it in play, and `export book` saves a text copy beside the game without overwriting one (`slop-town-book.txt`). The developer tool `go run ./cmd/sloptown book -db PATH [-actor ID]` prints a saved game's book: the printouts of played games the owner asked for.
-- **Seed-42 mystery village.** After going into the bakery and waiting through the murder, the book read:
+- **Seed-42 mystery village.** After going into the workplace and waiting through the murder, the book read:
 
   ```
   The Book of a Life
@@ -318,10 +318,10 @@ The `go test ./...` suite (internal/simulation 319 s, with the mystery's 300-see
   “If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
   Day 1 of spring, year 1
-  The day passed quietly at the bakery.
+  The day passed quietly at the workplace.
 
   Day 2 of spring, year 1
-  Word came that Alder Teacombe had died. The day passed quietly at the bakery.
+  Word came that Alder Teacombe had died. The day passed quietly at the workplace.
   ```
 - **Not yet.** The book is plain text; an illustrated edition with the journal's maps, and the memories recalled on meeting people (step 5), can join it later.
 - **No new content version.** The book reads what the other steps already record, only in towns with the narrator. Older towns and the smoke hash are untouched.
@@ -536,7 +536,7 @@ The owner approved three changes after the measurement above, and added a fourth
 - **Trusted by most of the street.** The goal now comes true when a seeded half to two thirds of the living townsfolk trust someone, not every one of them (`trustedShare` in `goals.go`). The words for the goal are unchanged.
 - **Watchfulness** (the owner's addition). Prickly people warm to others slowly, so they get a strength: they're on their guard, and notice, hear and spot someone hiding as if a level sharper, so they're harder to sneak past. Warm people are trusting, and notice as if a level duller (`guard` in `trait_effects.go`). Each end of warmth now has a strength and a cost.
 
-Measured again on the same town (seed 7) for three weeks: no goal came true, and the numbers matched the run before. Tracing it showed why. Of 13 outings that goal pulls sent people on, only one found whom they went to see. In the afternoon the seeker looks for someone off work at the bakery, “where the town gathers” (food and sleep, step 12), but in this town people spend their afternoons at home or a neighbour's. So the seeker finds nobody, gives up, and goes home, and the new rules hardly get a chance. The one pair that met daily had a prickly listener, whose readiness of 27 the seed's rolls never met, which is the rule working. Where a seeker looks is the owner's decision from step 12, so changing it waits for them.
+Measured again on the same town (seed 7) for three weeks: no goal came true, and the numbers matched the run before. Tracing it showed why. Of 13 outings that goal pulls sent people on, only one found whom they went to see. In the afternoon the seeker looks for someone off work at the workplace, “where the town gathers” (food and sleep, step 12), but in this town people spend their afternoons at home or a neighbour's. So the seeker finds nobody, gives up, and goes home, and the new rules hardly get a chance. The one pair that met daily had a prickly listener, whose readiness of 27 the seed's rolls never met, which is the rule working. Where a seeker looks is the owner's decision from step 12, so changing it waits for them.
 
 Tests: `TestAVisitWarmsTheVisited` (a talk that isn't a visit warms nobody this way; a visit is marked, warms some and not all, never twice a day; the town restores) and `TestFriendshipsHoldAndWatchfulness` (liking fades a day or two a step, varying by person; watchfulness follows warmth; most of the street is enough, fewer isn't). `TestPerceptionStarts` now expects warmth to shift noticing.
 
@@ -603,7 +603,7 @@ These should be fixed so the journal reads as a story. The owner will judge the 
 ### Proposed: a Shakespearean voice (not built)
 
 The owner asked whether the narration could sound like Shakespeare, as an option. It can, offline, as a voice setting beside the voices from step 6, chosen with something like `narration shakespeare`. It would rework the same lines in Early Modern English:
-- **Rules for the everyday lines.** “You see the baker to the south.” becomes “Thou seest the baker, southward.” and “You wait.” becomes “Thou tarriest.” These are word swaps (you to thou, has to hath), and a phrase table for the sentence shapes the narrator uses.
+- **Rules for the everyday lines.** “You see the worker to the south.” becomes “Thou seest the worker, southward.” and “You wait.” becomes “Thou tarriest.” These are word swaps (you to thou, has to hath), and a phrase table for the sentence shapes the narrator uses.
 - **Written lines for the moments that matter.** The recap's beats and the mod's lines, such as “Word came that {who} had died.” becoming “Ill news is come: {who} is dead.”, are written by hand in a phrase file, `journal.shakespeare.json`, as the English ones are.
 - **Unchanged underneath.** Only the wording changes. Commands, the facts told and the plays' shapes stay as they are.
 
@@ -611,27 +611,27 @@ It's an option, never the default, since plain English is easier to read. It wou
 
 ### Proposed: everyday exchanges that read naturally (owner note, 7 December 2026, low priority)
 
-The owner read the opening of the seed-42 base-game printout (version 194) and found an ordinary exchange close to real but clumsy to read. What happened was simple: the player sees the porter, walks over and says hello. The player asks what's new, and the porter says not much. The player asks how things are going, and the porter says all right. Then the player goes into the bakery and the porter goes about their work. The terminal tells it like this:
+The owner read the opening of the seed-42 base-game printout (version 194) and found an ordinary exchange close to real but clumsy to read. What happened was simple: the player sees the porter, walks over and says hello. The player asks what's new, and the porter says not much. The player asks how things are going, and the porter says all right. Then the player goes into the workplace and the porter goes about their work. The terminal tells it like this:
 
 ```
 > walk to the porter
 
 You reach the porter. The painted door is now open.
-  • Inside the bakery: the closed cupboard.
+  • Inside the workplace: the closed cupboard.
   • Beside you: the porter.
   • You notice Luis Moreau to the south, a familiar face (the greengrocer at the greengrocer's).
 
 > hi porter
 
 You say, “Hello.” The porter replies, “Good to see you again.”
-  • You notice the baker in the bakery doorway, a familiar face.
+  • You notice the worker in the workplace doorway, a familiar face.
   • To the north: the porter.
   • Luis Moreau goes out of sight.
 
 > what's up, porter?
 
 You say, “What have you seen around here?” The porter replies, “Nothing comes to mind.”
-  • To the north: the baker.
+  • To the north: the worker.
 What do you say?
   1. Hello.
   …
@@ -649,14 +649,14 @@ You say, “How are you holding up?” The porter replies, “Doing all right, t
 What do you say?
   … (eleven choices, reordered)
 
-> go into the bakery
+> go into the workplace
 
-You walk toward the bakery.
-  • Inside the bakery: the bakery phone and the prep bench.
-You reach the bakery doorway.
-  • Outside on the street: the clerk, the guest, the mint planter, the baker, the porter, and the street phone.
-  • Inside the bakery: the closed cupboard.
-You enter the bakery.
+You walk toward the workplace.
+  • Inside the workplace: the workplace phone and the prep bench.
+You reach the workplace doorway.
+  • Outside on the street: the clerk, the guest, the mint planter, the worker, the porter, and the street phone.
+  • Inside the workplace: the closed cupboard.
+You enter the workplace.
 ```
 
 What makes it read awkwardly:
@@ -690,7 +690,7 @@ Someone who keeps pace with the walking player is no longer told as “takes a s
 
 - **Walks don't retell what's unchanged** (version 223, `QuietWalks`). The terminal remembers each thing as last seen, and a walk doesn't list again something that comes back into view in the same spot and state. People are always told. [Details](depth.md#saves-reopen-after-passing-on-an-overheard-check-in-walks-dont-retell-whats-unchanged-version-223-8-december-2026)
 - **An alibi is its own story line** (version 226, `BeatAlibi`): “{Who} told me where they'd been that night.”, not “told me something about someone else”. The hint under a short menu names the person as they'd be typed (“talk to the clerk”, “talk to Lina Rossi”). [Details](depth.md#last-night-ends-at-600-things-indoors-lie-on-the-floor-an-alibi-is-its-own-beat-versions-224-to-226-8-december-2026)
-- **The workplace by its own name** (version 227, `Workplace`): a confectionery is never “the bakery”. **Grief's voice** (version 228): a mourner's small-talk replies are plain or brief, without a smile or wave. [Details](depth.md#the-other-printouts-played-again-apostrophes-the-workplaces-own-name-griefs-voice-versions-227-and-228-8-december-2026)
+- **The workplace by its own name** (version 227, `Workplace`): a confectionery is never “the workplace”. **Grief's voice** (version 228): a mourner's small-talk replies are plain or brief, without a smile or wave. [Details](depth.md#the-other-printouts-played-again-apostrophes-the-workplaces-own-name-griefs-voice-versions-227-and-228-8-december-2026)
 
 #### Story pulls: a long visit counts for more (12 December 2026)
 
@@ -722,7 +722,7 @@ The owner's decision: townsfolk free in the same place may stop for a short chat
 - **When.** In each free minute out of the house with someone they could talk to within talking reach, a townsperson may start a chat. The chance is seeded at 50 to 100 in 1000 a minute, half again for an outgoing person and half for an introvert. If the other person isn't beside them, they walk over first and give up after three minutes. The same two don't chat again for a seeded four to eight hours. What they say is what two acquaintances say (`pairConversation`), and only what the starter says on their own turn counts.
 - **Who they know.** Townsfolk start out knowing nobody but the player, so near neighbours (a house or two apart on the same street), coworkers, family, and anyone they already have liking or trust for count as known. A stranger may get an introduction instead, at half the chance. Townsfolk don't start small talk with the player yet.
 - **Trust.** A friendly talk now renews trust as well as liking, so trust holds between people who keep in touch. Only deeds build it.
-- **What the player sees.** Townsfolk small talk is heard and kept, but like the bakery's people chatting, it doesn't stop a wait (`long_wait.go`). The day's look-back notes it: "I heard Luis Moreau check in on Wei Bianchi. They said they felt fine."
+- **What the player sees.** Townsfolk small talk is heard and kept, but like the workplace's people chatting, it doesn't stop a wait (`long_wait.go`). The day's look-back notes it: "I heard Luis Moreau check in on Wei Bianchi. They said they felt fine."
 
 Found on the way:
 - Before small talk, townsfolk were free and near someone about 100 minutes a day across the whole town, and about two-thirds of their waking time was spent at home.
@@ -757,7 +757,7 @@ The owner's request (`days_off.go`): everyone in a sized town has one or two fre
 Four days on seed 7 with trips and days off: three or four townsfolk went out a second time each day, and talks among townsfolk rose to 9 to 18 a day. The share of waking minutes spent at home only fell from 88% to 86%, because ordinary days are still one errand of 10 to 30 minutes and only 2 of the 18 townsfolk have jobs (5 are children). The friendship numbers are the next question for the owner. Liking counts from level 3. A friendly talk warms someone 10 to 25 times in 100, and a step fades in one to two days, so a pair has to talk most days to climb. Family trust starts high and fades a step a day, while small talk doesn't happen at home, so nothing renews it. That is the steep fall around days 8 to 10.
 
 Printouts recorded again (with hobby trips and days off together):
-- town-42-base-game, town-42-magic and town-42-the-culprit-taken: two townsfolk practising nearby in the evening, seen once each, and Luis Moreau on his day off staying longer at the bakery;
+- town-42-base-game, town-42-magic and town-42-the-culprit-taken: two townsfolk practising nearby in the evening, seen once each, and Luis Moreau on his day off staying longer at the workplace;
 - town-42-a-fight and town-42-taken-away: Luis Kowalski on his day off;
 - town-42-large-first-day: with a changed script. Its café waiter and one tailor now have day 1 off, so the old script asked after people who weren't there. The player now looks around the empty café and talks with Esther Chowdhury at the tailor's.
 
@@ -822,7 +822,7 @@ Printouts recorded again:
 - town-15-joining-the-law: Ravi Chowdhury knocks on a door instead of passing by.
 - town-42-a-fight and town-42-large-first-day: a few people the player used to pass are out seeing friends.
 
-Checks: `go test -p 1 -timeout=60m ./...` passed except for two tests, which were taught that someone looking for a friend can go into the bakery or a shop: `TestTownsfolkVisitTheTown` and `TestADayAtWork`. Both pass on their own. The smoke hash is unchanged, and all printouts replay.
+Checks: `go test -p 1 -timeout=60m ./...` passed except for two tests, which were taught that someone looking for a friend can go into the workplace or a shop: `TestTownsfolkVisitTheTown` and `TestADayAtWork`. Both pass on their own. The smoke hash is unchanged, and all printouts replay.
 
 #### Story pulls: trust fades more slowly (13 December 2026)
 
@@ -916,7 +916,7 @@ In a sized town, a free townsperson can walk over to the player for a word. In `
 
 Checks after merging main through `2256501` (faces seen where people meet)
 
-- In the seed 42 village on easy, after going into the bakery and waiting one minute at a time, Lina Rossi came over on wait 91. In a resumed terminal session, Down, Down, Up and Enter chose “Hello.” Leaving for the street worked from the next prompt. In a large town on the same seed, ten walks eleven steps south and back on Honeysuckle Row drew no unsolicited chats in 220 steps.
+- In the seed 42 village on easy, after going into the workplace and waiting one minute at a time, Lina Rossi came over on wait 91. In a resumed terminal session, Down, Down, Up and Enter chose “Hello.” Leaving for the street worked from the next prompt. In a large town on the same seed, ten walks eleven steps south and back on Honeysuckle Row drew no unsolicited chats in 220 steps.
 - Replayed all 18 printouts from their scripts and read `town-42-base-game` through. All matched exactly, including the updated `town-28-overhearing` from main. None needed recording again.
 - The README smoke command `./sloptown -seed 42` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5` twice.
 - The first three-week courtship run (seed 7) found no couple among the six hopefuls. Each plain wait made the player available for company. The test now uses counted waits to measure courtship among townsfolk over the same three weeks. Nora Lopez and Mei Cohen found each other on day 17. The success condition and courtship rules are unchanged.

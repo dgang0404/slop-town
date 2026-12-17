@@ -18,7 +18,7 @@ So the town is accurate, but thin to read.
 
 The rule throughout is that hand-written fragments give the beauty and the seed gives the variety. Each fragment has a role and slots that are filled from WordNet roles and the town's own facts (its names, its trades, the season), so the same few hundred fragments give a different town every time.
 
-1. **The day's light and weather.** Each day has seeded weather, and each part of the day its light. A street gets one line when you first step out or look: "Low sun along Teacup Lane, and the smell of the bakery's second batch." It's said once, not every turn, and changes with the hour, the weather and the season.
+1. **The day's light and weather.** Each day has seeded weather, and each part of the day its light. A street gets one line when you first step out or look: "Low sun along Teacup Lane, and the smell of the workplace's second batch." It's said once, not every turn, and changes with the hour, the weather and the season.
 2. **Places with a feel.** Each business and home gets a seeded character from fragments: the tea room's steamed-up window, the library's ticking radiator, a house that smells of oranges. It's said on first entering, and more is found by looking closer (perception, as now).
 3. **Things with a history.** Looking closely at an object gives a seeded detail: a maker's mark, wear on a handle, a name scratched on the base. It's kept with the object, so it's the same next time.
 4. **Something to read.** Books, letters, plaques, a poem pinned up at the library, a song sung at the pub. They're composed from verse and prose fragments by the seed, with a book read a passage at a time. Short, and good enough to be worth stopping for. Townsfolk who write (hobbies, letters) write in their own voice.
@@ -168,7 +168,7 @@ The owner, after asking for feelings to be worded by where they come from ([narr
   - The plan's own example, the window boxes, is now "The {~window_boxes} are {~green} again, {~all_at_once}.", and reads "The window boxes are green again, overnight."
 - **A street keeps its words all day,** so the narration, which retells the sky only when it changes, doesn't retell it for a new word.
 - **Not slotted:** the few lines whose words carry the picture ("the way a held hand makes a room quiet", "like answers").
-- **Found while doing it:** some fragments belong only to some eras ("windscreens", "a television laughing"), and one names the bakery outright. They'll want tags when tags come (era, and the town's own workplaces).
+- **Found while doing it:** some fragments belong only to some eras ("windscreens", "a television laughing"), and one names the workplace outright. They'll want tags when tags come (era, and the town's own workplaces).
 
 ## The words follow the mods (owner, 14 December 2026)
 

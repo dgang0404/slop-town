@@ -33,7 +33,7 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 	}
 }
 
-func TestBakerExaminesOnlyVisibleContents(t *testing.T) {
+func TestWorkerExaminesOnlyVisibleContents(t *testing.T) {
 	t.Parallel()
 	// The workplace's own floor is lit; dim light was the corner room's
 	// with its street door shut (workplace_floor.go).

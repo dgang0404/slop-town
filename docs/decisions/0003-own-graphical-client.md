@@ -17,7 +17,7 @@ We looked at using an existing open-source tile-based game as the graphical fron
   - it holds no world state, hidden numbers or private knowledge;
   - it can be a Go 2D program or a web page, as Phase 9 decides.
 - **Ideas we write ourselves.** Nothing is copied, and we keep only these ideas:
-  - map layouts as rows of characters with a key to terrain and furniture, as `bakery-workroom.layout` already does, for procedural buildings;
+  - map layouts as rows of characters with a key to terrain and furniture, as `workplace-workroom.layout` already does, for procedural buildings;
   - tilesets as a small configuration file and image sheets assembled from parts, for the grid client;
   - weight and volume, containers within containers, and shortest-path walking, which build on the weight, containers and routing we already have.
 - **Art.** Free art packs, not our own drawing, as amended below.

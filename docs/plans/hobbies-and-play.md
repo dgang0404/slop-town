@@ -93,7 +93,7 @@ Most of the rule is in `internal/simulation/hobby_practice.go`. The two addition
 
 ### What was built
 
-People can play euchre at a table the town already has. The player stands at the bakery's second table, with three people free nearby, and offers a game. Each person says yes or no from how warm and outgoing they are. Townsfolk do not start a game on their own yet.
+People can play euchre at a table the town already has. The player stands at the workplace's second table, with three people free nearby, and offers a game. Each person says yes or no from how warm and outgoing they are. Townsfolk do not start a game on their own yet.
 
 Four players, two partnerships, the 24 cards from nine to ace, trump from the turned card and then by naming, the bowers, going alone, five tricks, and points to 10. If everyone passes both rounds, the dealer has to name a suit, so the hand is played. The same choices for the player and for everyone else. A careful person orders up only with more trump. A curious person goes alone more often. A higher intellect, or a higher hidden cards skill, makes a better card more likely. Shuffles and deals come from the seed.
 
@@ -141,7 +141,7 @@ The rule is in `internal/simulation/hobby_share.go`. `outings.go` calls it after
 
 ## Step 6 — townsfolk play cards
 
-Townsfolk who are free at the same time, and who know each other, can sit down to euchre at a table the town already has. That is the bakery's second table, or a table in a home when they are visiting. Whoever starts asks the others. Each says yes or no the same way they would if the player had offered. Outgoing people and curious people start a game more often. An introvert, or someone set in their ways, starts one less often, and still sometimes. A careful person usually stops after one hand. An easygoing person usually plays on until someone reaches ten. Either can still choose the other. Then they go back to their day.
+Townsfolk who are free at the same time, and who know each other, can sit down to euchre at a table the town already has. That is the workplace's second table, or a table in a home when they are visiting. Whoever starts asks the others. Each says yes or no the same way they would if the player had offered. Outgoing people and curious people start a game more often. An introvert, or someone set in their ways, starts one less often, and still sometimes. A careful person usually stops after one hand. An easygoing person usually plays on until someone reaches ten. Either can still choose the other. Then they go back to their day.
 
 They use the same choices as the player. Someone watching hears a line when they sit down, one moment from the table, and who won. They never see a hand. If only three people will play, and the player is close and is known to them, the player is asked to make a fourth, and can say yes or no.
 
@@ -263,7 +263,7 @@ In `internal/simulation/holdem.go`, replace the starting allowance in `giveSpare
 
 **Checks on 13 December 2026.** In a large seed 42 town on easy, the player walked south twice and used the Your time menu. The clerk and guest declined the first hand. The clerk joined the second. Using the arrows and Enter, Oskar checked, called and won with a straight. Separate hands covered bet, fold and answering by number. The terminal named only Oskar’s own cards and the public board. No purse balance or skill appeared. The shuffle now varies by turn, and a spectator needs sight of the speaker for the public account.
 
-The focused tests cover hand rankings, the reserve, private cards, restoring the hand and seeded career leans including the baker exception. The original poker test could skip the table or create an invalid outgoing level. It now uses the seated guest and waits for a willing turn.
+The focused tests cover hand rankings, the reserve, private cards, restoring the hand and seeded career leans including the worker exception. The original poker test could skip the table or create an invalid outgoing level. It now uses the seated guest and waits for a willing turn.
 
 ## Step 11 — cricket on the sports field
 
@@ -277,7 +277,7 @@ Townsfolk start a game in the evening or on a day off, and only when they are al
 
 **Checks on 13 December 2026.** On the same seed and size, Go → go to the field now finishes the trip. Your time → cricket started a match with Clara Morales. Waiting through the menu gave five balls and a level finish, 0 each. A catch on the first ball used to end a two-person game. The two now swap roles after a wicket. A nearby player can no longer be signed up automatically. Tests cover both menu answers to an invitation, restoring play, batting choices and match length. I reviewed the spoken lines as terminal text. I did not run a screen reader.
 
-Replayed all 18 scripts in `docs/printouts`. Recorded `town-11-ordinary-day`, `town-42-magic` and `town-42-base-game` again for the field command. The large base game also has different passers-by and a changed bakery scene after cricket. The other 15 matched. The README smoke hash stayed `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5` twice.
+Replayed all 18 scripts in `docs/printouts`. Recorded `town-11-ordinary-day`, `town-42-magic` and `town-42-base-game` again for the field command. The large base game also has different passers-by and a changed workplace scene after cricket. The other 15 matched. The README smoke hash stayed `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5` twice.
 
 The merged word list starts with main’s database. All 1,506 pattern IDs are present and SQLite’s quick check passed. Existing syntax errors in the older SQL rows prevent executing that file in one pass, so the missing patterns were imported individually.
 
@@ -326,7 +326,7 @@ Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...`
 
 The player has white. The first five legal moves favour captures, checks and central squares. More moves and first moves turn the pages. Position names the pieces and squares. Both sides use the same rules. The computer’s choice depends on intellect, practice and the seed. Draws by threefold repetition or fifty moves without a pawn move or capture are automatic. The move record is checked from the opening when loading.
 
-On large seed 42 I went south twice, played the guest, read the position and turned the pages. The game ended in a draw after 74 turns. Tests counted 8,902 legal sequences through three half-moves and checked castling, en passant, promotion, mate and an invalid move. The first suite caught a helper staying at work for 55 extra minutes to play. Checking the shift roster fixed it. The initial changes to who passed the bakery disappeared and the full rerun passed.
+On large seed 42 I went south twice, played the guest, read the position and turned the pages. The game ended in a draw after 74 turns. Tests counted 8,902 legal sequences through three half-moves and checked castling, en passant, promotion, mate and an invalid move. The first suite caught a helper staying at work for 55 extra minutes to play. Checking the shift roster fixed it. The initial changes to who passed the workplace disappeared and the full rerun passed.
 
 Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...` passed. Both runs of `scripts/check-smoke.sh` gave `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. The seed 42 base-game transcript matched all 860 lines. Menu checks used a pseudo-terminal, with the lines read as text.
 
@@ -340,7 +340,7 @@ Checks on 14 December 2026. `go vet ./...` and `go test -p 1 -timeout=80m ./...`
 
 ## Step 16 — tag in the street
 
-Nearby children start games in daylight by temperament and seed. A touch swaps the chaser and runner. The child still chasing at the whistle loses. Speed or a change of direction draws on strength or coordination, perception and practice. Watching requires sight of both children. The current player generator gives seed 42 an adult, so I tested both child roles with family data in the simulation. Down and Enter let the adult watch four turns through Fatima Rossi’s win. I recorded the changed bakery crowd and morning map. The first full run timed out during TestEverySeedIsSolvable. The same suite passed with GOMAXPROCS=4 and GOGC=220.
+Nearby children start games in daylight by temperament and seed. A touch swaps the chaser and runner. The child still chasing at the whistle loses. Speed or a change of direction draws on strength or coordination, perception and practice. Watching requires sight of both children. The current player generator gives seed 42 an adult, so I tested both child roles with family data in the simulation. Down and Enter let the adult watch four turns through Fatima Rossi’s win. I recorded the changed workplace crowd and morning map. The first full run timed out during TestEverySeedIsSolvable. The same suite passed with GOMAXPROCS=4 and GOGC=220.
 
 Checks on 14 December 2026 passed. Ran go vet ./..., go test -p 1 -timeout=80m ./... and scripts/check-smoke.sh. Both smoke runs matched 60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5. Replayed and recorded the seed 42 base game again. Menu checks used a pseudo-terminal and I read the output as text.
 
@@ -348,7 +348,7 @@ Checks on 14 December 2026 passed. Ran go vet ./..., go test -p 1 -timeout=80m .
 
 Children take turns on a chalk course of eight to ten squares. A missed throw or a foot on the line costs a turn. Each child keeps their place. Perception, coordination and practice help with the throw and the return.
 
-On 14 December 2026, TestHopscotch, vet and both smoke runs passed. On large seed 42 I watched 23 turns using Down and Enter. Kai Lindqvist fouled at square eight, then made it home to win. I replayed the base game and recorded changes to the bakery crowd and the evening recap. The full run was interrupted. The combined sports check below covers this step.
+On 14 December 2026, TestHopscotch, vet and both smoke runs passed. On large seed 42 I watched 23 turns using Down and Enter. Kai Lindqvist fouled at square eight, then made it home to win. I replayed the base game and recorded changes to the workplace crowd and the evening recap. The full run was interrupted. The combined sports check below covers this step.
 
 ## Step 18 — skipping
 
@@ -384,6 +384,6 @@ On 14 December 2026, TestRugby passed for tries, turnovers, both roles, practice
 
 The 13 focused sports tests and `go vet ./...` passed. The single final `go test -p 1 -timeout=90m ./...` run passed in 36 minutes 50 seconds, including 1,567.680 seconds for the simulation. Both runs of `scripts/check-smoke.sh` matched `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. SQLite passed its quick check. Every phrase ID in the wording file was present, including the new sports phrases and their command hints.
 
-I replayed and read `town-42-base-game.md`. The bakery crowd, late passers-by and bedtime account changed, so I recorded it again. A second run matched all 871 lines. The old script still tries to visit a café and talk to Mira Murphy in a town where that visit no longer works. Those replies already appear in the merged printout. I left the script and shops alone.
+I replayed and read `town-42-base-game.md`. The workplace crowd, late passers-by and bedtime account changed, so I recorded it again. A second run matched all 871 lines. The old script still tries to visit a café and talk to Mira Murphy in a town where that visit no longer works. Those replies already appear in the merged printout. I left the script and shops alone.
 
 The terminal checks used Down and Enter in a pseudo-terminal. Seed 42 gives the player an adult, so I watched the children and tested the playable roles using a seeded family in the simulation. I read the lines as text without running a screen reader.

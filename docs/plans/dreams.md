@@ -7,7 +7,7 @@ Owner request, 14 December 2026: "npcs and players should have a chance to have 
 - **A chance of a dream.** Each night's sleep ([food and sleep](food-and-sleep.md)) may bring a dream. The chance is seeded for each person and each night, and is a little likelier after a long or restless sleep.
 - **One to four sentences, seeded.** The words come from the word database ([richer words](richer-words.md)), not from a list of whole dreams.
   - A dream mixes the dreamer's own life: a place they know, someone they've met, something from their day or their hopes ([inner life](inner-life.md)).
-  - It mixes in dream-stuff: a door that opens onto the sea, the bakery full of snow, a letter they can't read.
+  - It mixes in dream-stuff: a door that opens onto the sea, the workplace full of snow, a letter they can't read.
   - Each dream is put together from fragments, so no two are the same. The fragments are packs' to add to.
 - **Easy to forget.** On waking, the dreamer remembers it or not, by a seeded chance. A remembered dream fades over the morning. Telling it to someone, or writing it in the journal, keeps it.
   - The player sees it once on waking, if they remember it: "You dreamed that…". After that it's in the journal only if they keep it.

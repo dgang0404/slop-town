@@ -23,7 +23,7 @@ The [master design](../design/Slop_Town_Master_Design_Revised_v7.docx) already c
 - **Generation (§6).**
   - The same configuration, seed and content versions always give the same world.
   - Separate seed streams per concern (geography, residents, objects, events) keep one change from reshuffling everything else.
-  - Generation produces geography, districts, streets, buildings and businesses, residents, professions, relationships, objects, histories and schedules, all made together so they fit: “the baker is on the street where her family has been for generations”.
+  - Generation produces geography, districts, streets, buildings and businesses, residents, professions, relationships, objects, histories and schedules, all made together so they fit: “the worker is on the street where her family has been for generations”.
   - Generation keeps records, so any fact can answer “why does this exist?”.
   - Content packs contribute rules, and ordinary lives matter.
 - **Space (§7).** Town → district → street → intersection → building → floor → room → square.
@@ -52,15 +52,15 @@ The [master design](../design/Slop_Town_Master_Design_Revised_v7.docx) already c
 | `town` | 13 to 24 | The seed picks |
 | A number | 7 to 100 | Exactly that many |
 
-The residents include the baker, the porter, the guest and the clerk. The top number, 100, is the owner's cap (1 December 2026), set from step 4's measurements.
+The residents include the worker, the porter, the guest and the clerk. The top number, 100, is the owner's cap (1 December 2026), set from step 4's measurements.
 
 ## Order
 
 1. ~~**Choose the town, and its townsfolk.**~~ Built 1 December 2026. `-town village`, `-town town` or `-town N` makes a new game whose population comes from the choice and the seed. Each resident beyond the four is a townsperson: a seeded name from name lists that packs can change, every trait and stat by the shared rules, and an apartment of their own. They stay home for now.
-2. ~~**Homes on the street.**~~ Built 1 December 2026. The street runs south past the corner, with a numbered front door for each townsperson's home on one side or the other. The seed names the street and decides who lives at which number. Counting the bakery, a village's street has 4 to 9 buildings and a town's 10 to 21; the master design's first slice of 8 to 10 is a large village or a small town.
-3. ~~**Out and about.**~~ Built 1 December 2026. Each day the bakery is open, every townsperson comes out of their front door, walks up the street into the bakery, stays a while and goes home, by the player's own commands. They are written by name: “You see Hazel Thistlewood”, not “the Hazel Thistlewood”. Defaulting new games to a village waits until later, with the other limits the owner set aside (1 December 2026).
+2. ~~**Homes on the street.**~~ Built 1 December 2026. The street runs south past the corner, with a numbered front door for each townsperson's home on one side or the other. The seed names the street and decides who lives at which number. Counting the workplace, a village's street has 4 to 9 buildings and a town's 10 to 21; the master design's first slice of 8 to 10 is a large village or a small town.
+3. ~~**Out and about.**~~ Built 1 December 2026. Each day the workplace is open, every townsperson comes out of their front door, walks up the street into the workplace, stays a while and goes home, by the player's own commands. They are written by name: “You see Hazel Thistlewood”, not “the Hazel Thistlewood”. Defaulting new games to a village waits until later, with the other limits the owner set aside (1 December 2026).
 4. ~~**Measure the top number.**~~ Built 1 December 2026. The developer tool `sloptown measure` times towns of growing size, in memory and in a save. From its numbers, a custom town can have up to 48 residents. The village and town presets stay 7 to 12 and 13 to 24.
-5. ~~**Careers and businesses.**~~ Built 1 December 2026. A town has businesses along its street besides the bakery, from a list packs can change. Each has a townsperson working there, which is their career. The player can choose how many with `-businesses N`, or the seed picks. More kinds of work, and more going on in town, can come later, all seeded.
+5. ~~**Careers and businesses.**~~ Built 1 December 2026. A town has businesses along its street besides the workplace, from a list packs can change. Each has a townsperson working there, which is their career. The player can choose how many with `-businesses N`, or the seed picks. More kinds of work, and more going on in town, can come later, all seeded.
 6. ~~**Relationships and families.**~~ Built 1 December 2026. The seed groups the townsfolk into households: people who live alone, couples dating, married couples, and families with children. Married couples and families share a home and a family name.
 7. ~~**A town that changes.**~~ Built 1 December 2026. Baking uses up flour and an empty sack is gone; a picked sprig wilts away after a day; each morning a few people may want something, and a request nobody brings is dropped after three days.
 8. ~~**The narrator.**~~ Built 1 December 2026. The town's changes are recorded as events; a developer tool, `chronicle`, tells a town's days from them with templates; and each day opens with a line from Shakespeare in the player's journal.
@@ -75,7 +75,7 @@ The owner suggested drawing on Shakespeare's works for the narration in the whim
 
 ### Step 1: choose the town, and its townsfolk (1 December 2026)
 
-- **Choosing.** `-town` with `-second-table` takes `village`, `town` or a number from 7 to 24. The town keeps its size and population, and `difficulty` says “Your town: a village, with 9 residents.” Without `-town`, a new game is today's bakery, unchanged.
+- **Choosing.** `-town` with `-second-table` takes `village`, `town` or a number from 7 to 24. The town keeps its size and population, and `difficulty` says “Your town: a village, with 9 residents.” Without `-town`, a new game is today's workplace, unchanged.
 - **Townsfolk** (`town.go`):
   - IDs run `townsfolk-1`, `townsfolk-2` and so on, and each name is a given name and a family name, never repeated in a town.
   - Their traits and stats come from seed streams of their own, by the same rules as the guest and the clerk, so a bigger town never changes the four.
@@ -92,7 +92,7 @@ The owner suggested drawing on Shakespeare's works for the narration in the whim
   - or a townsperson is dead (they live in town, so the death rule covers them too).
 
 Tests:
-- **Simulation.** Over 40 seeds, villages had 7 to 12 residents and towns 13 to 24, and the village sizes varied. A custom 9 had 9. A size of 6, 25 or “city”, or a town without the second table or the minute clock, was rejected. In a town, the four matched today's bakery exactly. Every townsperson had a unique two-word name, a home, and every trait and stat. The same seed made the same town, another seed made other people, and a town restored from its save. Through thirty minutes of play, the townsfolk stayed home and noticed nothing. A pack's name lists named the townsfolk, too few names for the town stopped it being made, and a name with a space was rejected. Nine kinds of tampering were rejected. [Simulation checks](../../internal/simulation/town_test.go)
+- **Simulation.** Over 40 seeds, villages had 7 to 12 residents and towns 13 to 24, and the village sizes varied. A custom 9 had 9. A size of 6, 25 or “city”, or a town without the second table or the minute clock, was rejected. In a town, the four matched today's workplace exactly. Every townsperson had a unique two-word name, a home, and every trait and stat. The same seed made the same town, another seed made other people, and a town restored from its save. Through thirty minutes of play, the townsfolk stayed home and noticed nothing. A pack's name lists named the townsfolk, too few names for the town stopped it being made, and a name with a space was rejected. Nine kinds of tampering were rejected. [Simulation checks](../../internal/simulation/town_test.go)
 - **Loader.** A pack's `given_names` and `family_names` composed. [Loader checks](../../internal/content/content_test.go)
 - **Terminal.** `-town 9` made a town of 9. `difficulty` said so, and still did on a later visit. `census` listed the four and five townsfolk in apartments. A plain game had no town, and `-town 99` was refused with the limits. [Terminal test](../../cmd/sloptown/town_test.go)
 
@@ -110,7 +110,7 @@ The `go test ./...` suite (internal/simulation 135 s), the phase 0 check script 
   - The townsfolk still stay home; going out through their own doors is step 3.
 - **Where to see it.** `difficulty` names the street: “Your town: a village, with 9 residents, on Honeysuckle Row.” `census` gives each townsperson's address, such as “an apartment at 3 Honeysuckle Row”.
 - **Floor plans of any size.** Floor plans used to be a fixed 5 by 4 squares; now a floor can be any length. Saves read and write them exactly as before, so older saves and the smoke hash are unchanged. A town from step 1 keeps its one short street.
-- **Endurance.** The street's squares beyond the corner don't count toward the walking that trains endurance, which still comes from the bakery's own squares. Endurance tracks squares in a fixed-size record.
+- **Endurance.** The street's squares beyond the corner don't count toward the walking that trains endurance, which still comes from the workplace's own squares. Endurance tracks squares in a fixed-size record.
 - **Checks.** A save is rejected if any of these is wrong:
   - the street's length;
   - a row's width;
@@ -143,31 +143,31 @@ The `go test ./...` suite (internal/simulation 116 s), the phase 0 check script 
 
 ### Step 3: out and about (1 December 2026)
 
-- **A daily visit** (`outings.go`). Each day the bakery is open, every townsperson goes out once:
-  - they come out of their front door, walk up the street and into the bakery;
+- **A daily visit** (`outings.go`). Each day the workplace is open, every townsperson goes out once:
+  - they come out of their front door, walk up the street and into the workplace;
   - they stay a while, then walk home and go in.
-- **From the seed.** When each person sets off (between 7:30 and 16:30) and how long they stay (10 to 30 minutes) are fresh draws from the seed, for each person each day. Someone who misses the hour they meant to set off, or finds the bakery shut, stays home that day.
-- **The same commands as the player.** The townsfolk use “go out”, “go into the bakery” and “go home”, one step a minute, so the same rules hold:
-  - they open the bakery door on their way;
+- **From the seed.** When each person sets off (between 7:30 and 16:30) and how long they stay (10 to 30 minutes) are fresh draws from the seed, for each person each day. Someone who misses the hour they meant to set off, or finds the workplace shut, stays home that day.
+- **The same commands as the player.** The townsfolk use “go out”, “go into the workplace” and “go home”, one step a minute, so the same rules hold:
+  - they open the workplace door on their way;
   - they see and hear what anyone there would, and keep notebooks;
   - they can be spoken to and introduced to.
 - **Any home.** Going home and going out work for every home now, not only the player's. A townsperson leaves their front door shut behind them.
-- **Names.** In play, a townsperson is written by name: “You see Cedric Puddlefoot to the south.”, “Cedric Puddlefoot is inside the bakery.” The simulation still writes everyone as “the …”, which suits a role, and the terminal writes the townsfolk's names without it. The `journal` export command and the developer tools still write “the”.
-- **Cost.** Someone at home who isn't due out takes no turn, so a town costs little more than the bakery. A day of a village's turns ran in well under a second in the tests. This is the master design's level of detail (§4.1) in its simplest form; step 4 measures it properly.
+- **Names.** In play, a townsperson is written by name: “You see Cedric Puddlefoot to the south.”, “Cedric Puddlefoot is inside the workplace.” The simulation still writes everyone as “the …”, which suits a role, and the terminal writes the townsfolk's names without it. The `journal` export command and the developer tools still write “the”.
+- **Cost.** Someone at home who isn't due out takes no turn, so a town costs little more than the workplace. A day of a village's turns ran in well under a second in the tests. This is the master design's level of detail (§4.1) in its simplest form; step 4 measures it properly.
 - **Checks.** Only townsfolk keep visits, from this version on, and never negative ones.
-- **Not yet.** New games still start as today's bakery without `-town`. Defaulting to a village waits with the limits the owner set aside. Townsfolk don't buy anything yet: that waits for the economy.
+- **Not yet.** New games still start as today's workplace without `-town`. Defaulting to a village waits with the limits the owner set aside. Townsfolk don't buy anything yet: that waits for the economy.
 
 Tests:
 - **Simulation.**
-  - Over a village's day, every townsperson went out once, went into the bakery, went home once and was home by evening.
+  - Over a village's day, every townsperson went out once, went into the workplace, went home once and was home by evening.
   - Some of them noticed things on the way.
   - The day restored from its save.
   - Each person's start and stay fell within the limits and changed from day to day, and they didn't all set off at once.
-  - A visit kept by the baker, a negative one, and one in an older town were rejected.
+  - A visit kept by the worker, a negative one, and one in an older town were rejected.
   - Beside the player, a townsperson offered talk lines and accepted an introduction.
 
   [Simulation checks](../../internal/simulation/outings_test.go)
-- **Terminal.** On seed 42, the village's first visitor was written “You see Cedric Puddlefoot to the south.” and “Cedric Puddlefoot is inside the bakery.”, and nowhere with “the”. [Terminal test](../../cmd/sloptown/town_test.go)
+- **Terminal.** On seed 42, the village's first visitor was written “You see Cedric Puddlefoot to the south.” and “Cedric Puddlefoot is inside the workplace.”, and nowhere with “the”. [Terminal test](../../cmd/sloptown/town_test.go)
 
 The `go test ./...` suite (internal/simulation 117 s), the phase 0 check script and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
@@ -215,7 +215,7 @@ The owner capped a custom town at 100 residents. At 96 residents a saved minute 
 
 ### Step 5: careers and businesses (1 December 2026)
 
-- **Businesses** (`business.go`). Besides the bakery, a town has a few businesses from a new list, `businesses`, which packs can change. Each entry has an ID, a name, the job of whoever works there, and opening hours on the 24-hour clock. The base game has ten:
+- **Businesses** (`business.go`). Besides the workplace, a town has a few businesses from a new list, `businesses`, which packs can change. Each entry has an ID, a name, the job of whoever works there, and opening hours on the 24-hour clock. The base game has ten:
   - a tea room, a bookshop, a greengrocer's, a florist's and a tailor's;
   - a hardware shop, a sweet shop, a cobbler's, a barber's and a library.
 - **How many.** The seed gives a village 1 or 2, and a town 2 to an eighth of its population. `-businesses N` chooses instead. A town can't have more businesses than townsfolk to work in them, or more than ten.
@@ -224,13 +224,13 @@ The owner capped a custom town at 100 residents. At 96 residents a saved minute 
   - During opening hours anyone can “go into the bookshop” (or the greengrocer's: the terminal takes the name as typed) and “go out” again.
   - Outside opening hours it's closed (“The bookshop is closed.”), and its door is locked to everyone but whoever works there.
 - **A working day.** A worker sets off early enough to walk to work, plus a few minutes the seed picks each day, and arrives before opening. They stay until closing, then go home. A shop that opens at 7:00, when the story starts, waits on its worker's walk on the first morning only.
-- **Everyone else.** Anyone who doesn't work spends their daily outing in the bakery or in a business open at the time, as the seed picks for each person each day.
+- **Everyone else.** Anyone who doesn't work spends their daily outing in the workplace or in a business open at the time, as the seed picks for each person each day.
 - **Where to see it.**
-  - `difficulty`: “Besides the bakery, the town has a bookshop and a greengrocer's.”
+  - `difficulty`: “Besides the workplace, the town has a bookshop and a greengrocer's.”
   - `census`: each worker's career, as in “works as a bookseller at the bookshop”.
   - Inside a shop: “You see Elsie Puddlefoot here.”
-- **Not yet.** Nothing is bought or sold: that waits for the economy. Workers don't yet visit the bakery on working days.
-- **Going into an unknown place.** The terminal now passes any place it doesn't know to the game, since it may be a business, and the game refuses one that isn't: “You can go into the bakery or a shop on the street, out to the street, or home.”
+- **Not yet.** Nothing is bought or sold: that waits for the economy. Workers don't yet visit the workplace on working days.
+- **Going into an unknown place.** The terminal now passes any place it doesn't know to the game, since it may be a business, and the game refuses one that isn't: “You can go into the workplace or a shop on the street, out to the street, or home.”
 - **Found along the way.** All three were fixed before this step was committed.
   - The townsfolk's turns had planned their moves against a stale clock, so a shop looked closed to visitors. Their moves are now planned at the current minute, as the player's are; the four's routines are untouched.
   - Walking inside a shop was counted toward endurance as if on the street, which made a save fail to load. Walking now counts only on the town's own floor, which is what older towns already did.
@@ -274,7 +274,7 @@ The `go test ./...` suite (internal/simulation 129 s), the phase 0 check script 
   Affection fades by the shared rule, but between people married to each other, or between parent and child, it never fades below fond (6). A dating couple's fades like anyone's.
 - **Who does what.** Children never hold jobs: workers are chosen from the grown-ups. Children go out once a day like anyone else. A home's front door opens for everyone who lives there.
 - **Where to see it.** `census` gives each person's ties: “married to Tansy Wickerby”, “dating Rowan Fernsby”, “child of … and …”, “parent of …”. Nothing about it is shown to players beyond what they see and hear, as AGENTS.md asks.
-- **The four.** The baker, the porter, the guest and the clerk keep their own stories, and none of them has a partner.
+- **The four.** The worker, the porter, the guest and the clerk keep their own stories, and none of them has a partner.
 - **Checks.** A save is rejected if:
   - a partner isn't paired back;
   - a married couple live apart, or a couple dating live together;
@@ -305,11 +305,11 @@ The `go test ./...` suite (internal/simulation 155 s), the phase 0 check script 
 - **Worn away.** A mint sprig wilts a day after it is picked, wherever it is, in someone's hands or not, and is gone.
 - **Gone, but on record.** Something used up or worn away stays in the save under its name, so notebooks and journals can still say “the mint sprig”. It is nowhere in the world: nobody can see, hold or use it.
 - **Requests come and go.** At 8:00 each morning the seed has up to two people in town want something, residents or townsfolk, chosen among those without a request out already. The want comes from the same list as the keepsake quest.
-  - Asked “Is there anything I can help you with?”, they say “If you could bring me a wooden spoon, I'd be ever so grateful.”, and `tasks` lists “Bring the baker a wooden spoon.”
-  - Bringing it pleases them (“The baker smiles. “Thank you, that's just what I needed.””), and they like whoever brought it a little more. There is no reward to hand over.
+  - Asked “Is there anything I can help you with?”, they say “If you could bring me a wooden spoon, I'd be ever so grateful.”, and `tasks` lists “Bring the worker a wooden spoon.”
+  - Bringing it pleases them (“The worker smiles. “Thank you, that's just what I needed.””), and they like whoever brought it a little more. There is no reward to hand over.
   - A request nobody brings within three days is dropped, and they say “Not right now, thanks.” again.
   - The keepsake quest stays as it was, and is never dropped.
-- **Only in a town the player sized.** Today's bakery, without `-town`, doesn't change this way, so its walkthroughs in the README hold.
+- **Only in a town the player sized.** Today's workplace, without `-town`, doesn't change this way, so its walkthroughs in the README hold.
 - **Checks.** A save is rejected if:
   - something is gone but still somewhere;
   - something other than flour has measures, or a sack has more than three;
@@ -323,9 +323,9 @@ The `go test ./...` suite (internal/simulation 155 s), the phase 0 check script 
 
 Tests:
 - **Simulation.**
-  - Flour: in a village, three and a half days of baking used up the first sack. A strong porter restocked, a weak one didn't, and the town restored. Today's bakery kept its flour.
+  - Flour: in a village, three and a half days of baking used up the first sack. A strong porter restocked, a weak one didn't, and the town restored. Today's workplace kept its flour.
   - Sprigs: a sprig in the player's hand was still there a minute before the day was out and gone a minute after, with its name on record and nothing left in view. The town restored.
-  - Requests: six mornings made requests, and the early ones nobody brought were dropped. The baker asked for the spoon; the request showed in `tasks`, and bringing it pleased the baker, raised their liking for the player, emptied `tasks` and earned thanks when asked again. The town restored.
+  - Requests: six mornings made requests, and the early ones nobody brought were dropped. The worker asked for the spoon; the request showed in `tasks`, and bringing it pleased the worker, raised their liking for the player, emptied `tasks` and earned thanks when asked again. The town restored.
   - Tampering: nine kinds were rejected.
 
   [Simulation checks](../../internal/simulation/changes_test.go)
@@ -344,29 +344,29 @@ Following the master design's narrative engine (§38): the simulation produces f
 
   Going out now also records the place left, so a home and a shop that face each other across the street can't be confused.
 - **The chronicle.** `sloptown chronicle -db PATH` tells a saved town's days from its events, one line each with the time:
-  - who set off from which address, went into the bakery or a shop, left, and went home;
+  - who set off from which address, went into the workplace or a shop, left, and went home;
   - what was asked for, brought and dropped;
   - what was baked, brought in, used up and wilted.
 
-  `-sources` ends each line with the event it stands for. The chronicle sees the whole town, so it is a developer tool, as AGENTS.md asks: “7:01 Bramble Oakhollow sets off from 2 Honeysuckle Row.”, “7:17 The baker bakes the day's bread. It turns out good.”, “8:00 Wren Briarwell would like a mint sprig.”
+  `-sources` ends each line with the event it stands for. The chronicle sees the whole town, so it is a developer tool, as AGENTS.md asks: “7:01 Bramble Oakhollow sets off from 2 Honeysuckle Row.”, “7:17 The worker bakes the day's bread. It turns out good.”, “8:00 Wren Briarwell would like a mint sprig.”
 - **A line to open each day.** Each town day opens with a line from Shakespeare, picked by the seed. The player's journal shows it at the start of each day's chapter, and the chronicle under each day's date. It states no fact, so it tells the player nothing they couldn't know.
   - The base game's list, `epigraphs`, has fourteen well-known lines from the public-domain plays: As You Like It, Romeo and Juliet, A Midsummer Night's Dream, The Merchant of Venice, The Tempest, Troilus and Cressida, Hamlet, All's Well That Ends Well, Twelfth Night and The Merry Wives of Windsor.
   - Each is in its modern-spelling form, with its play, act and scene.
   - Packs can change the list.
-- **Only in a town with a narrator.** Today's bakery has no line to open its days and records no town changes, so its journal and history are as they were.
+- **Only in a town with a narrator.** Today's workplace has no line to open its days and records no town changes, so its journal and history are as they were.
 - **Not yet.** The narrator doesn't yet write the player's moment-to-moment prose in its own voice, choose a line to suit the day's events, or find the threads in a town's story (§38.3). The hundred-seed campaign of §39 can build on the chronicle.
 
 Tests:
 - **Simulation.**
   - The chronicle: two days of a village gave two chronicle days. Each opened with that day's line, and every line matched the event it stands for. The story held together: nobody left a place the chronicle hadn't seen them go into, and nobody went home without having set off. It told townsfolk going out, going in, going home, and the bread being baked. The day's line came from the seed and changed from day to day, and the town restored.
   - Changes recorded: three and a half days in a village with a picked sprig recorded four bakes, one sack used up, one wilted sprig and the morning requests, each with its chronicle line.
-  - Only in a town with a narrator: today's bakery had no day's line and recorded no town changes. A pack's line replaced the list, and an empty line, a placeholder or a missing source was rejected. Every base line was valid and named its act.
+  - Only in a town with a narrator: today's workplace had no day's line and recorded no town changes. A pack's line replaced the list, and an empty line, a placeholder or a missing source was rejected. Every base line was valid and named its act.
 
   [Simulation checks](../../internal/simulation/narrator_test.go)
 - **Terminal.** In a village on seed 42:
   - the journal opened day 1 with “The fool doth think he is wise, but the wise man knows himself to be a fool.” — As You Like It, Act 5, Scene 1;
   - `chronicle -sources` began with the date and that line, and told “7:01 Bramble Oakhollow sets off from 2 Honeysuckle Row.” with its event;
-  - today's bakery's journal had no such line.
+  - today's workplace's journal had no such line.
 
   [Terminal test](../../cmd/sloptown/town_test.go)
 
@@ -374,7 +374,7 @@ The `go test ./...` suite (internal/simulation 141 s), the phase 0 check script 
 
 ## World generation, round two (owner, 16 December 2026)
 
-The owner, 16 December 2026: "looks like we still have a lot of work to do with world generation, no hard-coded item like the crate, spoon, the bakery. We are done with them old tests, we don't need it any more, it is all in git history." And: "the interior and the whole town needs a lot of work on the world generation. It needs to be this way to help other elements of the game seed, plus the game will feel stale if it's always the same."
+The owner, 16 December 2026: "looks like we still have a lot of work to do with world generation, no hard-coded item like the crate, spoon, the workplace. We are done with them old tests, we don't need it any more, it is all in git history." And: "the interior and the whole town needs a lot of work on the world generation. It needs to be this way to help other elements of the game seed, plus the game will feel stale if it's always the same."
 
 What is still fixed today:
 - **The first corner:** a room five squares by four at the top of the street, with the workplace behind a wall, its door, the bench one square east of the door and the crate at the same square in every town. It's the first test room of the game.
@@ -384,7 +384,7 @@ What is still fixed today:
 
 What round two does:
 1. **The corner goes.** Nothing of it is kept for old saves or old tests. The workplace is a building on a plot like any other ([full-town clean-up](full-town-cleanup.md), step 3, part 4).
-2. **Every inside is generated** from the seed and the place's kind: its size, its rooms and walls, and where its fixtures stand. A bakery has an oven and a counter, a library its shelves, a home its beds by household. No two of the same kind need look alike.
+2. **Every inside is generated** from the seed and the place's kind: its size, its rooms and walls, and where its fixtures stand. A workplace has an oven and a counter, a library its shelves, a home its beds by household. No two of the same kind need look alike.
 3. **Nothing is placed by name in the code.** The things in a place, its fixtures, tools and stock, come from its kind's data, so a pack adds a kind of place with its own things (clean-up step 3, part 5).
 4. **The town's layout varies by seed:** street shapes, a square or a green, side streets, and in a city its layers ([big town](big-town.md)).
 

@@ -16,7 +16,7 @@ Two gaps:
   
   Each brings stalls, bunting, music, people out of doors, and things to do, such as games and contests, joined like the sports.
 - **Seasons that are felt:** the first frost, the longest day, school holidays when the children are about all day.
-- **Birthdays.** Everyone has one, player included. Friends remember, or forget, by their nature and how close they are. A card in the post, a cake from the bakery, a small gathering.
+- **Birthdays.** Everyone has one, player included. Friends remember, or forget, by their nature and how close they are. A card in the post, a cake from the workplace, a small gathering.
 - **Everyone knows it:** the paper prints what's coming up ([town news](town-news.md)), people talk about it beforehand, and remember it after.
 
 ## Lives that move on
@@ -96,7 +96,7 @@ Everything that names or counts days comes from the catalog, so a pack can chang
   - people talk about it for days before and after, by what they heard and saw.
 - **Birthdays** (`birthdays.go`, new):
   - everyone has a seeded birthday on a day of the year, the player included;
-  - on the day, people who know it can remember it or not, by closeness and nature: a card in the post, a cake from the baker's, a gathering at home, or nothing;
+  - on the day, people who know it can remember it or not, by closeness and nature: a card in the post, a cake from the worker's, a gathering at home, or nothing;
   - being forgotten by a close friend stings a little, and being remembered warms;
   - the player sees only what reaches them: cards they get, wishes said to them, a gathering they're invited to.
 - **Seasons that are felt:**

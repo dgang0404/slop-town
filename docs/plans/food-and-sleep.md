@@ -65,7 +65,7 @@ Owner decisions of 11 December 2026, from re-recording the printouts:
 - **The dead (step 13), the owner's answers of 11 December 2026.**
   - **The officer and the family carry the body home.** An officer comes when a body is found, looks it over, and carries it home with the family's help, within a couple of hours. It can still be examined at home, so the mystery's clue on the body isn't lost.
   - **A graveyard.** The funeral is held at a graveyard on the street, where the grave stays afterwards. Only towns with death in them get one.
-  - **Nothing fixed from the sandbox (the owner, 11 December 2026).** In general, nothing should be fixed if it dates from early development in the bakery sandbox, which the game is past. Timings and routines come from seeded ranges, or vary by person. Leftovers found along the way are listed for the owner rather than all changed at once. One so far: a seeker looks for someone at the bakery when they're neither at work nor at home (step 12).
+  - **Nothing fixed from the sandbox (the owner, 11 December 2026).** In general, nothing should be fixed if it dates from early development in the workplace sandbox, which the game is past. Timings and routines come from seeded ranges, or vary by person. Leftovers found along the way are listed for the owner rather than all changed at once. One so far: a seeker looks for someone at the workplace when they're neither at work nor at home (step 12).
   - **Nothing on a fixed day.** Three days felt tight and forced, for the funeral and for the trail going cold. The funeral should come naturally, on a day drawn from a range, and the culprit's reckoning shouldn't run to a fixed three days either.
 - **Seeing someone arrested is a moment of the story,** for the one taken and for whoever sees it (town-28-overhearing). A small fix, to be made alongside step 8.
 
@@ -253,17 +253,17 @@ The owner's decision, asked after night came in: the older street cast get homes
 - **The table.** The guest and the clerk walk back to their table after breakfast and sit down: “The clerk sits down.” A late riser is back mid-morning, so a player out at eight may find only one of them there.
 - **Supper after midnight.** Someone home after midnight who hasn't eaten since waking has supper then. This is for anyone whose bedtime falls after midnight and who skips breakfast.
 
-The street is longer, so its far end, where the mystery's victims are found, is farther from the bakery. The coop stands by the food stand but never at the far end, so in town 11 it now stands one row south of the stand rather than north.
+The street is longer, so its far end, where the mystery's victims are found, is farther from the workplace. The coop stands by the food stand but never at the far end, so in town 11 it now stands one row south of the stand rather than north.
 
 For the owner: until now only the guest and the clerk ever saw a victim fall, from their table, between ten past seven and twenty to nine in the evening. The far end is now two rows farther from the table, beyond what they can see clearly in the evening, so over 100 seeds no townsperson sees the fall. The player still can, as in town-42-watching. `TestSeeingTheFall` now seats the pair two rows nearer, as far from the end as the table used to be, to keep testing the sighting itself. Whether someone in town should be placed to see it again is a question for a later step.
 
 Printouts: all ten scripts were checked, and seven needed changes.
 - **The clerk at breakfast.** town-42-base-game, -magic, -magic-and-mystery, -with-mod and -asking wait 90 minutes on the second morning for the clerk, a late riser, to come back to the table.
 - **The longer street.** In town-42-asking, -watching, -with-mod, -magic-and-mystery and town-28-talking, the body lies at the new far end, out of sight of the culprit's door. The player walks two steps north from the body first.
-- **Staff at the shopfront.** In -magic-and-mystery and -with-mod, the baker and the porter are out at the shopfront when the player looks into the bakery, so the player walks over to them.
-- **Asking's ending.** Caspian Osei now goes home after a morning visit to the bakery and stays in. The player examines the bookend from their doorway and names him as he comes out.
+- **Staff at the shopfront.** In -magic-and-mystery and -with-mod, the worker and the porter are out at the shopfront when the player looks into the workplace, so the player walks over to them.
+- **Asking's ending.** Caspian Osei now goes home after a morning visit to the workplace and stays in. The player examines the bookend from their doorway and names him as he comes out.
 - **Town 11's night.** At two in the morning the table is empty. The player goes back to bed and finds the clerk and the guest at the table around noon.
-- **New sightings.** On the mystery's night, the clerk, the guest and the baker saw the porter walk along the street at about 22:40, going home to bed. That is now their answer to “What did you see last night?”.
+- **New sightings.** On the mystery's night, the clerk, the guest and the worker saw the porter walk along the street at about 22:40, going home to bed. That is now their answer to “What did you see last night?”.
 - **Overhearing.** Leila Kowalski's eyes flick away as she gives her alibi, and Maya Kim comes and goes rather than coming up twice.
 - town-15-calling only gains the new doors on the walk.
 
@@ -426,12 +426,12 @@ The owner's decisions for this step, of 11 December 2026:
 - **The same rule for townsfolk.** They seek out friends and partners the same way, wherever they are.
 
 What was built (`seek.go`):
-- **Where someone is likely to be.** At work on their shift; at home before nine, from six in the evening, or while they're in mourning; otherwise at the bakery. A seeker goes there: into a shop, or to a home's front door, where they knock. Someone in sight on the way is walked up to.
+- **Where someone is likely to be.** At work on their shift; at home before nine, from six in the evening, or while they're in mourning; otherwise at the workplace. A seeker goes there: into a shop, or to a home's front door, where they knock. Someone in sight on the way is walked up to.
 - **Missed encounters.** If the person isn't there, or nobody answers the door, the seeker gives up and goes home. Nothing makes them meet.
 - **Who seeks whom.** A townsperson's daily outing may now be a person rather than a place (`outings.go`).
   - A partner living elsewhere is sought wherever they are, not only at their home.
   - Now and then someone also seeks out a person they like, the player as much as anyone. The chance on a given day is drawn from the seed: about one in four for an outgoing person, one in eight in between, one in twenty for an introvert. One person at most, a day.
-  - Found, they stay a while with that person, as they would at the bakery, and keep near them.
+  - Found, they stay a while with that person, as they would at the workplace, and keep near them.
 - **Coming up to the player.** Someone who finds the player says why they came, by their nature:
   - a favour, if they have a request the player hasn't heard: “Sorry to bother you. Could I ask a favour?” from an introvert;
   - news, if they have something to tell: “There you are! I was hoping I'd see you. Have you heard the latest?” from someone warm;
@@ -443,7 +443,7 @@ What was built (`seek.go`):
 - New saved field: `SoughtDay`, the day a caller last gave up or was done.
 
 Tests:
-- `TestSeekingLooksWhereSomeoneIsLikely` checks the likely places by shift and time of day, a seeker in the bakery missing someone at home, and finding someone right beside them.
+- `TestSeekingLooksWhereSomeoneIsLikely` checks the likely places by shift and time of day, a seeker in the workplace missing someone at home, and finding someone right beside them.
 - `TestSomeoneComesToSeeThePlayer` checks that a townsperson out to see the player finds them, that their walking up doesn't stop the player's wait, that their words do and open the talk, that they stay a while, and that the town saves and restores.
 - `TestCameToSeeSaysWhy` checks the three reasons and the answer each puts first, and that a favour already heard isn't asked again.
 - `TestTownsfolkCallOnTheBereaved` still passes, now with callers finding the bereaved where they are.

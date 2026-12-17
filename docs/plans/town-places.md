@@ -1,6 +1,6 @@
 # Town places — ideas from the owner
 
-Status: ideas, 29 November 2026. Nothing here is built. The owner suggested these places for later, so they are recorded here for when the town grows past the bakery. Each would get its own design draft and checkpoints first, like [group talk](group-talk-feelings.md).
+Status: ideas, 29 November 2026. Nothing here is built. The owner suggested these places for later, so they are recorded here for when the town grows past the workplace. Each would get its own design draft and checkpoints first, like [group talk](group-talk-feelings.md).
 
 ## A barber shop or hair salon
 
@@ -28,9 +28,9 @@ A restaurant doesn't need its own building. Depending on the town, it could be i
 
 - **A manor or mansion,** for a grand dining room.
 - **A park pavilion,** for open-air lunches in good weather.
-- **The bakery itself,** if the bakery is big enough to have room for tables.
+- **The workplace itself,** if the workplace is big enough to have room for tables.
 
-Town generation would choose the place from the buildings the town has and how big they are. This builds on the [planned restaurant scenario](phase-6.md#planned-scenario--a-restaurant-supplied-by-the-town). The second table outside the bakery is a small first step toward seated groups of diners.
+Town generation would choose the place from the buildings the town has and how big they are. This builds on the [planned restaurant scenario](phase-6.md#planned-scenario--a-restaurant-supplied-by-the-town). The second table outside the workplace is a small first step toward seated groups of diners.
 
 ## Open questions for the owner
 

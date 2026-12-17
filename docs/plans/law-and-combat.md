@@ -124,7 +124,7 @@ Each step is its own content version, built and printed in order.
   - **The rest** get away home.
   - **An officer who sees it** comes over, as to a shout.
   - Hitting back or stepping in goes on only while the attacker keeps striking. Once the attacker stops, the other stops too, a minute later at most.
-  - The bakery's own staff keep their routine and don't react yet.
+  - The workplace's own staff keep their routine and don't react yet.
 - **Heard.** A fight sounds like a scuffle, five squares off. A scuffle or a shout for help nearby stops a wait, as being hit does.
 - **The officer's visit.** If there was a fight near where they were called, the one who called tells them about it. The officer says, "Leave it with me." Nothing more comes of it until step 3.
 - **The journal** keeps blows in the player's words: "I hit X.", "I swung at X and missed.", "X hit me.", "X swung at me and missed."
@@ -137,7 +137,7 @@ Each step is its own content version, built and printed in order.
 
 **Printout.** [A fight](../printouts/town-42-a-fight.md), played live in the constable's town.
 
-**Still to do:** a way for the player to see their own wounds, and reactions from the bakery's own staff. Step 3 makes the officer end the fight and take away whoever started it.
+**Still to do:** a way for the player to see their own wounds, and reactions from the workplace's own staff. Step 3 makes the officer end the fight and take away whoever started it.
 
 ### Step 3: the law comes (version 265, 10 December 2026)
 
@@ -165,7 +165,7 @@ Each step is its own content version, built and printed in order.
 
 **Printout.** [Taken away](../printouts/town-42-taken-away.md), played live in the constable's town.
 
-**Still to do:** an officer's face shows their mood even while making an arrest. The bakery's own staff don't react to fights yet.
+**Still to do:** an officer's face shows their mood even while making an arrest. The workplace's own staff don't react to fights yet.
 
 ### Step 4: turning back time in the cell (version 266, 10 December 2026)
 
@@ -235,7 +235,7 @@ Step 6 is built in two parts, as step 1 was: the master first, then joining the 
   - Most people start at 1 or 2. The player starts at 2 on easy and 1 otherwise. Officers have 5 or 6 from their training.
   - In a fight, a third of it adds to the attack and to the defence, and a quarter adds to the damage. At 1 or 2 it adds nothing, so fights go as before until someone has trained.
   - It grows only by lessons. Fighting, or practising alone (`practise forms`), raises nothing (master design, section 28). The developer tool shows it, and says who the master is.
-- **The master** is one of the street's townsfolk, picked by the seed: anyone but an officer or a child, at 9 or 10. A practice bakery without townsfolk has none.
+- **The master** is one of the street's townsfolk, picked by the seed: anyone but an officer or a child, at 9 or 10. A practice workplace without townsfolk has none.
   - Nothing points them out. Most mornings, between 7:30 and 9:00, they step out and practise their forms in the street for half an hour. Anyone about sees it, and the journal remembers it.
   - Seeing the forms isn't news, so it isn't offered in conversation.
 - **Lessons:** `train with NAME`. Anyone can ask anyone; someone without the skill laughs it off. The master teaches only if all of these hold:
@@ -258,7 +258,7 @@ Step 6 is built in two parts, as step 1 was: the master first, then joining the 
   - The master refuses a second lesson that day. A second lesson on another day raises fighting to 2. A pupil at the master's own level is told there's nothing more to show.
   - The town validates and restores.
 - `TestTeacherNature` checks the bar by nature, `TestFightingEdge` checks what each level adds, and `TestLessonJournal` checks the journal's line.
-- Two older tests now allow for the master. `TestTownsfolkVisitTheTown` allows one more trip home, for the master's forms. `TestTownsfolk` sets aside fighting, as it already sets aside values and goals, when comparing the sized town's four with an older plain bakery's.
+- Two older tests now allow for the master. `TestTownsfolkVisitTheTown` allows one more trip home, for the master's forms. `TestTownsfolk` sets aside fighting, as it already sets aside values and goals, when comparing the sized town's four with an older plain workplace's.
 - The full suite passed, and the seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`. All six printouts above replay exactly.
 
 **Printouts.**
@@ -318,7 +318,7 @@ Law and combat is done, so old saves are dropped (owner's decision of 10 Decembe
 |---|---|
 | The plain fixture (`sloptown -seed 42`, the smoke run) | 1 |
 | `-resident` | 5 |
-| A practice bakery (`-practice`, `-generated`, `-workroom`) | 32 |
+| A practice workplace (`-practice`, `-generated`, `-workroom`) | 32 |
 | `-second-table` | 72 |
 | A sized town (`-town`) | 269 |
 
@@ -326,21 +326,21 @@ Versions 73 to 268 came only from old saves, and from two test-only ways of maki
 
 **What's done** (`internal/simulation`):
 - Every check against a version from 73 to 269 asked one thing: is this a sized town? Each is now that one check, `sized()` (town.go). The other 191 version constants from 73 to 269 are gone. `townVersion` (73) still marks where sized towns begin, and `latestContentVersion` is 269. Versions up to 72 still tell the practice games apart, so their checks stay.
-- A save from version 73 to 268 no longer loads: "unsupported bakery snapshot or content version". Saves of the plain fixture and the practice games, at 72 and below, load as before.
+- A save from version 73 to 268 no longer loads: "unsupported workplace snapshot or content version". Saves of the plain fixture and the practice games, at 72 and below, load as before.
 - The two test-only ways of making an old town are gone, and so are the steps of making a town that only they used.
 - The pronoun helpers that took a version (`subjectFrom` and the rest) are the plain ones now.
 - Comments that named a version say "in a sized town" or "in a practice town" instead. The long list of versions in world.go keeps the entries up to 72, and one line for the rest.
 
-**Checked to change nothing.** The build before the clean-up and the build after were each run on every printout script, and on 90 more games: ten seeds, each a village, a town, a town on hard, a second-table bakery, a practice bakery, a generated one, a resident one, a workroom, and a town without the minute clock. The terminal output was the same in every game, and so was the save, request IDs aside. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
+**Checked to change nothing.** The build before the clean-up and the build after were each run on every printout script, and on 90 more games: ten seeds, each a village, a town, a town on hard, a second-table workplace, a practice workplace, a generated one, a resident one, a workroom, and a town without the minute clock. The terminal output was the same in every game, and so was the save, request IDs aside. The seed-42 smoke run still prints SHA-256 `60261db115f851c52ad8e47ec6c6b787992eab8518bf7656591bd22b923e96b5`.
 
 **Tests.**
 - The checks that an older town kept its older behaviour are gone, over 70 of them. Six tests were nothing but such checks, or only ran in an old-way town, and are gone: `TestTheCulpritConfides`, `TestTheCulpritFears`, `TestOlderTownsDontEat`, `TestOlderFearRulesStayUnchanged`, `TestOlderTownsSayThe` and `TestOlderTownsKeepTheirPleasureRules`. The fear-ways tests still cover fear, confiding and getting rid of the weapon in a current town.
-- Tests that gave a practice bakery a feature's version, to try that feature, give it the current version instead.
+- Tests that gave a practice workplace a feature's version, to try that feature, give it the current version instead.
 - New: `TestSavesFromBeforeTheCleanUpDontLoad`. A current town loads, and the same town saved at 73, at 200 or at 268 doesn't.
 - The full suite passed.
 
 **Still to do.**
-- 614 `sized()` checks remain. Each tells a sized town from a practice bakery, which new games are still made as, so none can go without changing those games. Dropping the practice games would be the owner's decision.
+- 614 `sized()` checks remain. Each tells a sized town from a practice workplace, which new games are still made as, so none can go without changing those games. Dropping the practice games would be the owner's decision.
 
 ### The old-save clean-up, second part: the printouts (11 December 2026)
 
@@ -354,8 +354,8 @@ Fifteen printouts no longer matched their scripts. Most had stopped matching whe
 **Retired, with their scripts:** the three games of version 98, the base-game day with the mystery mod, hedge magic with the mystery, and the asking and watching ways. The eight above and the law printouts cover what they showed. Links to them in the printouts README and the depth plan are now plain text.
 
 **Fixed while playing** (`internal/simulation`):
-- **A sighting of someone's morning forms had no words.** The baker said "I saw Imani Kowalski practising_forms the ." It is now told "I saw Imani Kowalski practise his forms.", and asked about as "You saw Imani Kowalski practise his forms?" (report.go). `TestMaster` checks both.
-- **"a apprentice at the bakery".** A hand's role now takes "a" or "an" (observation.go, using `indefinite` from first_sight.go, as joining the law now does too). `TestHelpersAndHandsWorkShifts` checks it.
+- **A sighting of someone's morning forms had no words.** The worker said "I saw Imani Kowalski practising_forms the ." It is now told "I saw Imani Kowalski practise his forms.", and asked about as "You saw Imani Kowalski practise his forms?" (report.go). `TestMaster` checks both.
+- **"a apprentice at the workplace".** A hand's role now takes "a" or "an" (observation.go, using `indefinite` from first_sight.go, as joining the law now does too). `TestHelpersAndHandsWorkShifts` checks it.
 
 **Found, for the owner.**
 - **Callers only go to the bereaved's home.** In the calling printout, Ivan Walsh grieves by keeping busy and is at the station all day, so nobody calls on him. A bereaved person who goes to work is never called on. Should callers find them at work, or should a bereaved worker stay home the day after? **The owner's answer (15 December 2026):** by their nature. Some stay home and some go to work, drawn by seed and nature, and callers go wherever they are.

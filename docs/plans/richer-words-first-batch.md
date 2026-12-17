@@ -82,7 +82,7 @@ Each business and home gets one or two frames, picked by the seed and kept. The 
 | Sweet shop | sugar, aniseed, warm toffee | tall jars in rows, paper bags, a brass scoop | a jar lid unscrewed, the scales' bell |
 | Cobbler's | leather, glue, polish | a row of shoes each with a ticket tied on | a small hammer, tap-tap-tap |
 | Barber's | soap, bay rum, hot towels | a pole in the window, mirrors facing each other | the radio, scissors at work |
-| Bakery | warm crust, flour, yeast | flour on every surface, cooling racks | an oven door, a tray set down |
+| Workplace | warm crust, flour, yeast | flour on every surface, cooling racks | an oven door, a tray set down |
 | Police station | floor polish, stewed tea | a long counter, a bell, posters about {poster-subject} | a clock that's two minutes fast |
 | A house | oranges, floor polish, last night's dinner | coats on every hook, photographs up the stairs | a clock ticking a little too loud |
 | A flat | garlic, washing drying, a radiator warming up | everything within reach, a window onto {window-view} | a neighbour's {neighbour-sound} through the wall |
@@ -197,7 +197,7 @@ Each list has a part for each era. Only present day (P), Victorian (V) and colon
 | `pale-thing` | weak tea, thin milk, dishwater, old pewter, a pigeon's breast |
 | `first-light` | First light, Grey light, The first thin light, Half-light |
 | `distant-sound` | P: a milk float's hum, a bin lorry, a radio · V: a cart's wheels, a rag-and-bone cry · C: a recycler's whine, a hatch cycling |
-| `few` | one, two, the baker's, one at the top |
+| `few` | one, two, the worker's, one at the top |
 | `mist` | Mist, Fog, A low haze, River mist · C: Vapour from the vents |
 | `drawn` | drawn in yet, finished, decided on, painted |
 | `frost` | Frost, Rime, A white frost |
@@ -230,7 +230,7 @@ Each list has a part for each era. Only present day (P), Victorian (V) and colon
 | `scattered-thing` | confetti after a wedding nobody saw, torn paper, snow that changed its mind |
 | `summer-birds` | Swifts, Swallows, House martins (by the region's birds) |
 | `fallen-things` | The leaves, Conkers, Sycamore keys, Chestnut cases |
-| `warm-place` | the bakery, the tea room, the pub, the chip shop (from the town's own places) |
+| `warm-place` | the workplace, the tea room, the pub, the chip shop (from the town's own places) |
 | `practice-thing` | scales, the violin, the trumpet, the same hymn, a song from the radio |
 | `mistake` | one note, the same bar, the high bit, the ending |
 | `smell-1/2/3` | wet leaves, coal smoke, bread, hops, sea salt, cut grass, tar, horses (V), ozone (C) |

@@ -27,7 +27,7 @@ Status: draft, 29 November 2026. The owner answered most of the open questions t
 | Piece | In the code now | Where |
 | --- | --- | --- |
 | The outgoing level | A hidden level from 1 to 10, drawn from the seed, for the guest and the clerk only. It ranks who answers a question to the table (checkpoint 38), and it sets the chance of answering first for someone else (40) and of opening the table's talk (41). | `internal/simulation/table_ask.go`, `second_table.go` |
-| Feelings | Relief after resting while tired, which lasts 3 turns. A heavy answer (“At noon” for the baker) leaves the baker occupied for 4 turns. Neither one affects speaking. | `emotion.go`, `resident.go` |
+| Feelings | Relief after resting while tired, which lasts 3 turns. A heavy answer (“At noon” for the worker) leaves the worker occupied for 4 turns. Neither one affects speaking. | `emotion.go`, `resident.go` |
 | Relationships | Introductions only. They are one-way: the listener records who introduced themselves. | `notebook.go`, `relationship_test.go` |
 | Player | No the outgoing level, and no feelings except relief. The player always chooses what to say. | — |
 
@@ -79,7 +79,7 @@ A small subset of the §9.3 categories, chosen because group talk can trigger th
 | Embarrassed | −1 | Speaking up and being ignored. Being corrected in front of the table. | Quick, under an hour | It fades fastest (§9.3). Repeated triggers stack. |
 | Nervous | −1 | Strangers at the table. Being asked by name in a large circle. | Medium, a few hours | Fades sooner once the strangers become familiar. |
 | Irritated | −1 to yielding, +1 to interrupting | Being talked over. | Slow, most of a day | It lingers (§9.3). It makes overlaps more likely rather than less. |
-| Weighed down | −1 to readiness, and narrows attention | Heavy news (“At noon” for the baker). | Medium for everyday worries. Serious news lasts days. | This is the existing `Occupied` state, renamed. |
+| Weighed down | −1 to readiness, and narrows attention | Heavy news (“At noon” for the worker). | Medium for everyday worries. Serious news lasts days. | This is the existing `Occupied` state, renamed. |
 | Relieved | 0 to readiness | Resting while tired (exists today). | Quick | Eases nervous and embarrassed by one step when it starts. |
 
 Feelings that last much longer, such as grief or deep resentment, belong to §9.3 too. They stay until something changes them, and come in later checkpoints.
@@ -147,7 +147,7 @@ The same three layers apply to the player, and they are never shown as numbers.
 7. **Trust and affection as separate stats,** and their effect on the company shift. Built on 29 November 2026, with complaining as a way to earn affection.
 8. **Use-based growth** of outgoing level for the player and residents, across days.
 
-The workers' outgoing level (option 3) fits in at checkpoint 4, once the baker and porter can know each other both ways.
+The workers' outgoing level (option 3) fits in at checkpoint 4, once the worker and porter can know each other both ways.
 
 ## Checkpoint 6 results
 
@@ -203,7 +203,7 @@ The `go test ./...` suite (internal/simulation 1040 s, run with `-timeout 45m`) 
   | Embarrassed, 2 or 3 | “The clerk is red in the face and looking down.” |
   | Irritated | “The guest's jaw is set.” |
   | Pleased | “The guest is smiling.” |
-  | Weighed down | “The baker looks preoccupied.” |
+  | Weighed down | “The worker looks preoccupied.” |
 
   Embarrassment shows first, then irritation, then pleasure, then being weighed down. Relief keeps its relaxed shoulders on the turn it starts, as before. The terminal narrates a face when it changes. The player's own feelings stay in their own lines (“Your face feels warm.”), not as an expression.
 - **What people remember.** When a feeling starts or grows, everyone who can see that person at that moment gets a perception event (`expression_seen`) and a notebook entry for what they saw, never the feeling itself. The journal says “I saw the guest's jaw tighten.”, “I saw the guest smile.” or “I saw the clerk's face redden.” Someone who wasn't looking misses the change. If they see the person later, they see the face as it is then, but don't remember it changing. The same rule applies to residents' notebooks. Saves reject an expression memory in an older town or of an unknown kind.
@@ -211,7 +211,7 @@ The `go test ./...` suite (internal/simulation 1040 s, run with `-timeout 45m`) 
 Results:
 - **A set jaw.** On seed 42 the player's cut-in at 7:05 landed and irritated the guest. All four people could see the guest at that moment, and each remembered the jaw tightening once. The player's view showed “The guest's jaw is set.” on that turn and the next, with no second memory, and the journal kept “I saw the guest's jaw tighten.” The notebooks validated and the save restored. In the terminal, the same line followed the cut-in and showed in `look`, and the journal kept it across a restart. [Simulation checks](../../internal/simulation/expressions_test.go) · [Terminal test](../../cmd/sloptown/second_table_test.go)
 - **A smile.** Drawing the guest in made them smile, and the journal kept “I saw the guest smile.”
-- **A missed glance.** With the baker at the inside station, out of sight of the table, the guest's face reddened. The player remembered it and the baker didn't. When the baker could see the guest again, the flushed face showed, still with no memory of it reddening.
+- **A missed glance.** With the worker at the inside station, out of sight of the table, the guest's face reddened. The player remembered it and the worker didn't. When the worker could see the guest again, the flushed face showed, still with no memory of it reddening.
 - **Faces.** Each feeling gave its line in the order above, and a version 44 town showed none.
 
 Not yet: residents acting on what they saw in someone's face, more expressions for the feelings still to come (at ease, nervous, excited), and expressions for the workers' relief beyond the first turn.
@@ -290,16 +290,16 @@ The `go test ./...` suite (internal/simulation 1008 s, run with `-timeout 45m`) 
 - **A separate one-way stat.** Trust is how far one person believes another's word, from 1 to 10, as decision 5 asked. It moves independently of affection: someone can like a person they don't trust, or trust a person they don't especially like. The player has it too, under the same rules. It is hidden.
 - **Grows when someone's word checks out.**
   - **A matching account.** Someone tells you about a sight or sound you saw or heard yourself, firsthand or passed on from the witness. Their account matches, so you trust them a step more.
-  - **A checked lead.** You ask the witness about an account someone passed on to you (“Did the porter see me sit down, as the baker said?”), and the witness confirms it. You trust the one who passed it on a step more. To credit the right person, the question now keeps the account it asks about, from version 51 only, so older saves replay unchanged.
+  - **A checked lead.** You ask the witness about an account someone passed on to you (“Did the porter see me sit down, as the worker said?”), and the witness confirms it. You trust the one who passed it on a step more. To credit the right person, the question now keeps the account it asks about, from version 51 only, so older saves replay unchanged.
 - **Trusted company.** From trust 3 (`trustedLevel`, a placeholder to tune), the person counts as trusted. Having someone trusted in the circle adds +1 to the company shift, as §2 says. With familiarity and affection, the shift now reaches its full range of −2 to +3.
 - **Not yet.** Accounts in town are always true for now, so nothing lowers trust: an account that didn't check out can't happen yet. Trust doesn't fade, and nothing announces it. (Made-up rumors now lower it; see “Lies lowering trust”. Trust now fades; see “Affection and trust fading”.)
 - **Developer view.** `sloptown profile` lists trust after affection. Saves are checked the same way as affection.
 
 Results:
-- **Matching accounts.** The player told the baker about the porter sitting down, which the baker had seen. The baker then trusted the player at 1. Telling the clerk, who hadn't seen it, did nothing. When the guest passed the player's account on to the baker, the baker trusted the guest at 1. Nobody's affection changed. A version 50 town gained no trust. [Simulation checks](../../internal/simulation/trust_test.go)
+- **Matching accounts.** The player told the worker about the porter sitting down, which the worker had seen. The worker then trusted the player at 1. Telling the clerk, who hadn't seen it, did nothing. When the guest passed the player's account on to the worker, the worker trusted the guest at 1. Nobody's affection changed. A version 50 town gained no trust. [Simulation checks](../../internal/simulation/trust_test.go)
 - **A checked lead.** The porter told the player they sat down, and the player told the guest. The guest asked the porter, who confirmed it. The guest then trusted the player at 1, and not the porter, who had only confirmed their own sighting. Without a confirmation, nothing changed.
 - **Company.** With the player at the table, the guest's company shift was 0. It became +1 once the guest trusted the player at 3, +2 once the guest also liked the clerk, and +3, the most, once the player was familiar too.
-- **Residents.** On seeds 1, 7 and 42, the baker and the porter passed no reports to each other in a day of a second-table town, so for now trust comes from what the player tells people and from following up leads. These checks run on notebooks set up by hand rather than a played route.
+- **Residents.** On seeds 1, 7 and 42, the worker and the porter passed no reports to each other in a day of a second-table town, so for now trust comes from what the player tells people and from following up leads. These checks run on notebooks set up by hand rather than a played route.
 
 The `go test ./...` suite (internal/simulation 1001 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
@@ -332,8 +332,8 @@ The `go test ./...` suite (internal/simulation 990 s, run with `-timeout 45m`) a
 - **The player.** The player's own lies now cost them with the witness too, once the witness is asked. A rumor naming the player is never asked about, so the player reacts only by overhearing, as before.
 
 Results:
-- **Seed 1.** With the player by the table, the guest told the clerk the baker saw them sit down, and at 9:04 the porter asked the baker. The baker hadn't overheard it, but now trusted the guest at −2, as the porter did. A baker who started out liking the guest at 3 dropped to 2 and no longer counted them as liked. The save restored. A version 55 town left the baker's trust and affection alone. [Simulation checks](../../internal/simulation/witness_reacts_test.go)
-- **Seed 2.** The porter asked the baker about two tellings of the guest's rumor, at 7:34 and 14:04, and the baker ended at −4 with the guest.
+- **Seed 1.** With the player by the table, the guest told the clerk the worker saw them sit down, and at 9:04 the porter asked the worker. The worker hadn't overheard it, but now trusted the guest at −2, as the porter did. A worker who started out liking the guest at 3 dropped to 2 and no longer counted them as liked. The save restored. A version 55 town left the worker's trust and affection alone. [Simulation checks](../../internal/simulation/witness_reacts_test.go)
+- **Seed 2.** The porter asked the worker about two tellings of the guest's rumor, at 7:34 and 14:04, and the worker ended at −4 with the guest.
 - **Seed 7.** A player who liked the clerk at 1 and overheard the clerk name them at 10:34 ended liking them not at all, and trusting them at −2.
 - **Overheard first.** A witness asked about a telling already in their notebook didn't react a second time.
 
@@ -367,8 +367,8 @@ The `go test ./...` suite (internal/simulation 994 s, run with `-timeout 45m`) a
 - **Not yet.** The player can't set the record straight with someone who holds a rumor about them. This came next, in “Setting the record straight”.
 
 Results:
-- **Seed 2.** With the player waiting where they start, the clerk told the guest at 7:35 that the player had seen them sit down. The porter overheard. At 8:35 they told the baker, “The clerk told me the player saw the guest sit down.” The baker kept it as an open lead, and nobody asked the player. The notebooks validated and the save restored, and a version 53 town named the player in nobody's rumor. [Simulation checks](../../internal/simulation/player_witness_test.go)
-- **Seed 7.** With the player standing by the table, the clerk named the player at 10:34. The player heard it and trusted the clerk at −2, and an hour later the porter passed it on to the baker.
+- **Seed 2.** With the player waiting where they start, the clerk told the guest at 7:35 that the player had seen them sit down. The porter overheard. At 8:35 they told the worker, “The clerk told me the player saw the guest sit down.” The worker kept it as an open lead, and nobody asked the player. The notebooks validated and the save restored, and a version 53 town named the player in nobody's rumor. [Simulation checks](../../internal/simulation/player_witness_test.go)
+- **Seed 7.** With the player standing by the table, the clerk named the player at 10:34. The player heard it and trusted the clerk at −2, and an hour later the porter passed it on to the worker.
 - **How often.** On seeds 1 to 40, with the player waiting where they start, 20 seeds had a rumor naming the player, and on 9 of them a worker passed it on. Before this change, on seeds 1 to 60, no worker passed on a rumor a resident had made up.
 
 The `go test ./...` suite (internal/simulation 1182 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
@@ -386,7 +386,7 @@ The `go test ./...` suite (internal/simulation 1182 s, run with `-timeout 45m`) 
 Results:
 - **Seed 99.** At 7:03 the player told the guest the porter had seen them sit down. The guest can't check that at the table, so at 7:34 they passed it on to the clerk: “The player told me the porter saw me sit down.” The clerk kept it as a lead, and the clerk's retelling names both: “The guest told me that the player said the porter saw the guest sit down.” The porter overheard it and, having seen nothing, trusted the guest at −1. The player, who heard it from the table, had no lead about their own story. The notebooks validated and the save restored. A version 52 town didn't pass it on. [Simulation checks](../../internal/simulation/pass_rumor_test.go)
 - **Seeds 1, 7 and 42.** The same lie was passed on to the clerk at 7:34, 8:04 and 7:04. On seed 7 the porter overheard it, and on seed 1 the porter's later check of another rumor took them to −3 with the guest.
-- **The player passing one on.** With a rumor from the guest that the baker saw the clerk sit down, the player could pass it to the porter or the clerk, but not to the baker or the guest. The porter checked it with the baker, who denied it, and then trusted the player at −1 and the guest not at all.
+- **The player passing one on.** With a rumor from the guest that the worker saw the clerk sit down, the player could pass it to the porter or the clerk, but not to the worker or the guest. The porter checked it with the worker, who denied it, and then trusted the player at −1 and the guest not at all.
 - **Friends.** A porter with a rumor about the guest passed it on at some talks out of 100 and not others. Once the porter liked the guest, they never did.
 - **What doesn't happen yet.** Rumors that residents make up name the other worker, and the worker who overhears one always has that witness to ask. So, on seeds 1 to 60, no resident passed on a rumor they made up themselves. Passing happens when nobody nearby can check, as with the player's lies about someone away from the table.
 
@@ -401,15 +401,15 @@ The `go test ./...` suite (internal/simulation 1074 s, run with `-timeout 45m`) 
 - **The named witness.** Someone who overhears a rumor that names them knows at once whether they saw it. If they didn't, they trust the teller two steps less on the spot.
 - **Distrust.** Trust can now go below zero, down to −10. From −3 the person is distrusted, which takes 1 off the company shift, the first negative relationship in it. Fear and resentment are still to come.
 - **The player.** Talking to anyone, the player can pick “Make up: “The clerk told me they saw you sit down.”” for each other person they could name. The player can ask a witness about a rumor they heard, using the same follow-up questions as other accounts. Both lines go in the journal. The made-up lines come last in a crowded talk menu, so they can be left out when it's full.
-- **Residents.** At the table's talk, a resident who doesn't trust the listener makes up a rumor about them once in 12 talks, or twice in 12 if they distrust them (`rumorChance`, a placeholder to tune). They never lie to someone they trust. They name a resident away from the table, never the player. A complaint or a pending check comes first. Residents check a rumor when they next talk with its witness: the guest and the clerk at the table, the baker and the porter at their check-ins.
+- **Residents.** At the table's talk, a resident who doesn't trust the listener makes up a rumor about them once in 12 talks, or twice in 12 if they distrust them (`rumorChance`, a placeholder to tune). They never lie to someone they trust. They name a resident away from the table, never the player. A complaint or a pending check comes first. Residents check a rumor when they next talk with its witness: the guest and the clerk at the table, the worker and the porter at their check-ins.
 - **Not yet.** A rumor's only content is “saw you sit down”. A lie found out doesn't change how the witness feels about the teller, and trust still doesn't fade. (Residents now pass rumors on; see “Passing rumors on”. The witness now reacts, and trust fades; see the sections above.)
 
 Results:
-- **Seed 1.** With the player standing by the table, the guest told the clerk at 8:34 that the baker had seen them sit down. The porter overheard it from the doorway and asked the baker at 9:04. The baker denied it, so the porter trusted the guest at −2. The player had the rumor as an open lead: did the baker see the clerk sit down, as the guest said? The notebooks validated and the save restored, and a version 51 town made up nothing. [Simulation checks](../../internal/simulation/lies_test.go)
+- **Seed 1.** With the player standing by the table, the guest told the clerk at 8:34 that the worker had seen them sit down. The porter overheard it from the doorway and asked the worker at 9:04. The worker denied it, so the porter trusted the guest at −2. The player had the rumor as an open lead: did the worker see the clerk sit down, as the guest said? The notebooks validated and the save restored, and a version 51 town made up nothing. [Simulation checks](../../internal/simulation/lies_test.go)
 - **Seed 7.** The clerk named the porter three times in rumors to the guest, and the porter overheard each one. The porter had seen none of it, so they ended the day at −6, distrusting the clerk.
 - **Other seeds.** Seed 42 had three rumors in the day and seed 12 and seed 99 none. That is about one to three a day where they happen.
 - **The player lying.** On seed 42 the player told the guest the clerk had seen them sit down. The guest asked the clerk at the next table talk, and the clerk denied it. The guest then trusted the player at −2. The lie is in the player's journal.
-- **The player checking.** For a rumor that the baker saw the clerk sit down, asking the baker gave −2 trust in the teller when the baker hadn't seen it. It gave +1 and “I saw the clerk sit down.” when the baker had. The lead closed either way, and the notebooks validated.
+- **The player checking.** For a rumor that the worker saw the clerk sit down, asking the worker gave −2 trust in the teller when the worker hadn't seen it. It gave +1 and “I saw the clerk sit down.” when the worker had. The lead closed either way, and the notebooks validated.
 - **Distrust.** At −1 nothing changed. At −3 the company shift dropped by one. Over 1200 seeded ticks the guest would make up a rumor for the clerk 87 times, 185 while distrusting them, and never once trusting them.
 
 The `go test ./...` suite (internal/simulation 992 s, run with `-timeout 45m`) and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged. The first full run caught three trust tests that pinned the latest version to trust's; they now pin `latestTableVersion`. The made-up lines were also checked in the terminal game: talking to the guest on seed 42 listed one “Make up: …” line for each other person.
@@ -481,7 +481,7 @@ Next in §8 is checkpoint 4: the company shift from familiarity.
 - **−1** for each stranger beyond the first, down to −2.
 - Trust, affection, fear and resentment come with checkpoint 7.
 
-**Familiar** means the other person introduced themselves to this one, which is one-way, as introductions already are. The guest and the clerk count as familiar to each other because they came to the bakery together. **The circle** is the people at the table plus the person asking, or, for the table's own talk, everyone sitting at the table. All three second-table rolls use it: who answers a question to the table, who answers first for someone else, and who opens the table's talk. Because the guest and the clerk know each other, each is one step readier with only the other there, and with a stranger asking they are back at their outgoing level. People without an outgoing level are unchanged, and version 40 towns ignore the company.
+**Familiar** means the other person introduced themselves to this one, which is one-way, as introductions already are. The guest and the clerk count as familiar to each other because they came to the workplace together. **The circle** is the people at the table plus the person asking, or, for the table's own talk, everyone sitting at the table. All three second-table rolls use it: who answers a question to the table, who answers first for someone else, and who opens the table's talk. Because the guest and the clerk know each other, each is one step readier with only the other there, and with a stranger asking they are back at their outgoing level. People without an outgoing level are unchanged, and version 40 towns ignore the company.
 
 Results:
 - **The shift.** Alone, 0. With the familiar companion, +1. With the companion and one unintroduced player, 0. With two strangers, −1. Once the player had introduced themselves, two of three others were familiar, which is most, so +1. The clerk, who had met neither the player nor the porter, was at −1 in the same circle. Five strangers cost only two steps. [Simulation checks](../../internal/simulation/company_shift_test.go)

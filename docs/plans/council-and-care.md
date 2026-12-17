@@ -58,7 +58,7 @@ Every town has somewhere to be looked after, its kind by the town's setting and 
   - **Wages and the shared pot:** wages a seeded step up or down within the range, paid from the town's shared money.
   - **The shelter and the free meals:** opening hours, and who runs them. Nobody is ever turned away in the base game.
   - **A broken supply chain:** when a chain has broken often, the council can add a carrier or a second supplier, which is streamlining by decision.
-  - **Opening a new place:** when the town lacks something it could have (a second baker in a large town), a new business by the setting's list.
+  - **Opening a new place:** when the town lacks something it could have (a second worker in a large town), a new business by the setting's list.
   - **Town days:** which of the town's own days to hold this year, and when ([town calendar](town-calendar.md)).
   - **The law's hours and patrols,** within what the law can do in the base game.
   - **A matter raised by anyone:** someone at the meeting asks for something the town can do (a bench by the pond, a lamp on a dark lane). The council agrees or not.

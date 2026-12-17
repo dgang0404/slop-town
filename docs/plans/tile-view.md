@@ -92,7 +92,7 @@ Checks:
 - `TestTheTownPlan` (simulation) checks that every place is on a street square, only the player's home is named, and the player is on the plan, for a town and a large town.
 - `TestTheTownPlanOnThePage` (view) checks that the page's plan is the character's own, for a large town on seed 42: 11 shops named, 97 houses and one home of the player's.
 - `go vet ./...` passed, and the view and terminal tests passed.
-- The large town on seed 42 was played with `-view` and screenshotted in headless Chrome, at the bakery and after `go into the café`. The marker moved to the café's door on its side street.
+- The large town on seed 42 was played with `-view` and screenshotted in headless Chrome, at the workplace and after `go into the café`. The marker moved to the café's door on its side street.
 - The terminal's output doesn't change, so the printouts don't need replaying.
 
 

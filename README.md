@@ -22,17 +22,17 @@ See the [Phase 0 plan](docs/plans/phase-0.md) for the Go foundation milestones.
 
 The [Phase 0 acceptance report](docs/plans/phase-0-results.md) collects the foundation test evidence. The [Phase 1 plan](docs/plans/phase-1.md) covers time, events, saves and replay. Its [acceptance report](docs/plans/phase-1-results.md) gives the reproducible restart and rollback checks and the CI status.
 
-Phase 2 follows a wooden spoon from a bakery crate to the street. The runner can reopen the town and replay that journey. [Phase 2 plan](docs/plans/phase-2.md) · [Acceptance results](docs/plans/phase-2-results.md)
+Phase 2 follows a wooden spoon from a workplace crate to the street. The runner can reopen the town and replay that journey. [Phase 2 plan](docs/plans/phase-2.md) · [Acceptance results](docs/plans/phase-2-results.md)
 
 Phase 3 adds a playable text-command session, contextual actions and numbered choices for ambiguous names. Its acceptance test compares a typed walkthrough with explicit commands across restarts. [Phase 3 plan](docs/plans/phase-3.md) · [Acceptance results](docs/plans/phase-3-results.md)
 
-In Phase 4 the baker and porter follow work routines, choose where to rest and keep private notebooks. The acceptance walkthrough follows a break the porter witnesses while the player is down the street. [Phase 4 plan](docs/plans/phase-4.md) · [Acceptance results](docs/plans/phase-4-results.md)
+In Phase 4 the worker and porter follow work routines, choose where to rest and keep private notebooks. The acceptance walkthrough follows a break the porter witnesses while the player is down the street. [Phase 4 plan](docs/plans/phase-4.md) · [Acceptance results](docs/plans/phase-4-results.md)
 
 In Phase 5, the player and residents build endurance, feel relief after a tiring walk, and recognize people who have introduced themselves. [Phase 5 plan](docs/plans/phase-5.md) · [Acceptance results](docs/plans/phase-5-results.md)
 
-Phase 6 begins with a living mint plant outside the practice bakery. Its leaves can unfold while the player is elsewhere. A character can harvest a sprig, wait for clipped mint to regrow, and take a second cutting. [Phase 6 plan](docs/plans/phase-6.md)
+Phase 6 begins with a living mint plant outside the practice workplace. Its leaves can unfold while the player is elsewhere. A character can harvest a sprig, wait for clipped mint to regrow, and take a second cutting. [Phase 6 plan](docs/plans/phase-6.md)
 
-The Phase 7 bakery narrator offers brief and story settings. Both describe what your character notices, with new details in bold on supported terminals. In the practice bakery, workers can talk while you are elsewhere. Ask what someone has heard and they can tell you who witnessed it. The player journal recalls the visit and its conversations in chapters. Export it as plain text or as an illustrated book you can read offline. [Phase 7 presentation plan](docs/plans/phase-7.md)
+The Phase 7 narrator offers brief and story settings. Both describe what your character notices, with new details in bold on supported terminals. In the practice workplace, workers can talk while you are elsewhere. Ask what someone has heard and they can tell you who witnessed it. The player journal recalls the visit and its conversations in chapters. Export it as plain text or as an illustrated book you can read offline. [Phase 7 presentation plan](docs/plans/phase-7.md)
 
 The demo writes its prose locally. Phase 10 adds optional narration from a local model first and a cloud API later. Both the built-in narrator and a model will work from what the character could see, feel or hear. [Narration API roadmap](docs/plans/phase-7.md#when-will-the-game-call-a-narration-api)
 

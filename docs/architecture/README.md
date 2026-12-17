@@ -34,7 +34,7 @@ erDiagram
 
 ## Names
 
-The simulation type is `Town`. A new game's world id is `town`, and the snapshot JSON key and SQLite column are `town`. People and objects use that prefix, such as `town/player`. A workplace kind such as bakery, cookhouse or restaurant is a row in the content catalog, not the world's name. `sloptown town` starts a game. `sloptown town` is the older command name and runs the same code.
+The simulation type is `Town`. A new game's world id is `town`, and the snapshot JSON key and SQLite column are `town`. People and objects use that prefix, such as `town/player`. A workplace kind such as workplace, cookhouse or restaurant is a row in the content catalog, not the world's name. `sloptown town` starts a game. `sloptown town` is the older command name and runs the same code.
 
 ## Generation content
 
@@ -44,7 +44,7 @@ The offline [content catalog](../../internal/storage/lexicon/README.md) supplies
 
 ## Proposed town model
 
-This sketch describes the location design to test. Each location has an identity and a kind. Two places can both be bakeries, and a town can have none. People can move between places and carry objects. Schema 5 exposes location rows. Since content version 115, a new shop has an ID such as `town/location/shop-2`. The prefix identifies the world, the number identifies the individual shop, and the separate kind column can hold `bookshop` for several rows.
+This sketch describes the location design to test. Each location has an identity and a kind. Two places can be the same kind, and a town can have none. People can move between places and carry objects. Schema 5 exposes location rows. Since content version 115, a new shop has an ID such as `town/location/shop-2`. The prefix identifies the world, the number identifies the individual shop, and the separate kind column can hold `bookshop` for several rows.
 
 ```mermaid
 erDiagram
@@ -66,7 +66,7 @@ erDiagram
 | Saving and replay | [timeline.go](../../internal/storage/timeline.go), [replay.go](../../internal/storage/replay.go) |
 | Player commands | [play.go](../../cmd/sloptown/play.go) |
 
-Starting with version 120, the first workplace also has an instance ID. For example, in the seed-42 world named `town`, its `location` row has ID `town/workplace-1`. The kind column is whatever workplace the seed drew, such as `bakery` or `cookhouse`. Join people and items to the location by world, timeline and ID.
+Starting with version 120, the first workplace also has an instance ID. For example, in the seed-42 world named `town`, its `location` row has ID `town/workplace-1`. The kind column is whatever workplace the seed drew, such as `workplace` or `cookhouse`. Join people and items to the location by world, timeline and ID.
 
 Version 121 adds `workplace_staff` to the offline content catalog. Its primary key is the workplace kind and shift order. Each row names a job and its starting station. Both workplace and job are nouns in the WordNet `word` table. A new town copies the ordered rows into its saved workplace roster. See [the catalog schema](../../internal/storage/lexicon/workplaces.sql).
 
@@ -76,4 +76,4 @@ Version 123 adds job definitions to the offline catalog. `workplace_job` identif
 
 Version 193 reads street businesses from `street_business`. Each row is a place that exists in the WordNet `word` table, the job of whoever works there, and its hours. A new sized town copies those rows and assigns careers only from the places it actually generated. Content packs can still replace the list. [Catalog schema](../../internal/storage/lexicon/workplaces.sql)
 
-Version 125 adds multiple rows to the `baking-workplace` choice role. The seed picks one kind per town, such as `bakery` or `bakeshop`, and loads that kind’s staff and job rows. Each kind keeps its own entrance pattern fill and the same bench, supplies and entrance equipment the baking routine expects.
+Version 125 adds multiple rows to the `baking-workplace` choice role. The seed picks one kind per town, such as `bakeshop` or `confectionery`, and loads that kind’s staff and job rows. Each kind keeps its own entrance pattern fill and the same bench, supplies and entrance equipment the baking routine expects.
