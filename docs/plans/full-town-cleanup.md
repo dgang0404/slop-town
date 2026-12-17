@@ -787,6 +787,15 @@ Piece 6 then changes only how the entry is hired: the posts and hands become the
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon` pass.
 - **Next (piece 3):** stations by kind, with the bakery's supply inputs as data.
 
+**Piece 3 (stations by kind), the route (16 December 2026).** What I found:
+- The five food workplaces each have a bench, supplies, a tool and a phone (`room_fixture`), but every kind draws its tool from one list (a ladle, a spatula, a scoop), and the 40 street places have only a counter.
+- The supply links are a Go list of about 45 (`supply_chains.go`). The workplace's are bread's for every kind, so a restaurant takes in flour, barm and baking tins, and sends what it makes to the school. No pack edits the links. All of a pack's base lists (streets, businesses, links) are still Go lists; moving those is a larger job of its own, left for later and noted here.
+
+The route, three commits:
+1. **The workplace's supplies by kind, as data.** New catalog tables: `workplace_input` (each kind's inputs, the supplier and the goods) and `workplace_customer` (who takes what its bench makes). A restaurant takes vegetables, fish, ale, plates and candles; a confectionery sugar, fruit, cake tins and mixing bowls; a cookhouse flour, potatoes, fish and plates. No meat: the base game's meat is the coop's eggs. The workplace's links leave the Go list; the town saves its own.
+2. **Tools by kind.** Each workplace kind's tool from its own list: a bakery's dough scraper or rolling pin, a confectionery's piping bag or palette knife, a restaurant's whisk or ladle.
+3. **Stations for the street's places.** Each of the 40 kinds gets its station and supplies in `room_fixture` by kind (a smith's anvil, a librarian's desk, a barber's chair), with its tool (tongs, a date stamp, shears), and `dutyEquipment` gains keeping at a `desk` and tending at a `chair`, so piece 5 can give their roles work there.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
