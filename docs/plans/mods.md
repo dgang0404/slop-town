@@ -154,6 +154,15 @@ Owner request, 14 December 2026: "We should have a bird watching mod/pack! We co
 - **People:** townsfolk birdwatch too, by their nature; a keen birder can be a [mentor](mentors.md); sightings are talked about and can be doubted ("a hoopoe, here?").
 - **Works with other packs** through shared systems: the harsh weather pack's storms blow in strays, the arts pack's sketchbook holds bird drawings, the hunting and fishing pack shares the region's wildlife list.
 
+### A reptiles and amphibians pack
+
+Owner request, 17 December 2026: "we could add reptiles and amphibians as well … I'm thinking it will work kinda like fishing and kinda like bug collecting and kinda like bird watching." A pack, not the base game; one seeded townsperson gives the task that starts it (the owner's answers, the same day). Not designed in detail or built.
+- **The town's own creatures:** frogs, toads, newts, salamanders, lizards, snakes, tortoises and turtles, a seeded handful drawn from a long list in the word database by the town's region and climate, as the birdwatching pack's birds are. Real species with their common and scientific names and facts from open sources ([free and open content](../decisions/0004-free-and-open-content.md)), each with a few seeded details (markings, size, where it's found, when it's about). Where it lives follows the town: by the river, in ponds and gardens, under stones and logs, on warm walls; with the season, the time of day and the weather (out after rain, basking in sun, nothing in frost).
+- **How it plays, from three hobbies:** searching likely places as in [bug collecting](bug-collecting.md); watching and recording sightings, with patience and perception, as in birdwatching; and some finds caught and let go, by the player's choice, with a waiting-and-skill side like fishing in the hunting and fishing pack. Every choice is numbered, reachable with Up, Down and Enter.
+- **Starting it:** a seeded townsperson whose job or hobby fits the town (a naturalist, a teacher, a pet shop's keeper, a keen collector, the town's mentor), picked from a list, gives an easy task to anyone who knows to ask or happens to talk about it, using the base game's job and quest rules. Doing it earns the item that starts the recording (a field notebook, a jar, a survey card, whatever fits the setting, from a list). Townsfolk get started the same way.
+- **People:** townsfolk go looking by their nature, swap sightings, doubt a rare one, and a keen one can be a [mentor](mentors.md).
+- **Works with other packs** through shared systems: the birdwatching and hunting and fishing packs share the region's wildlife list, the river and ponds the fishing does, and the arts pack's sketchbook holds drawings.
+
 ### A political pack
 
 Owner request, 14 December 2026. The base game's town is socialist, run by a council of its own people ([the council](council-and-care.md)). A political pack adds the other forms of government, each a seeded pick for a town or chosen at a new game, with their own ways of choosing who rules and what townsfolk can do about it. Not built.
@@ -278,6 +287,7 @@ Procedural towns and their residents come first, before every mod (owner decisio
 4. **Health.**
 5. **Schooling.**
 6. **Birdwatching.**
+6a. **Reptiles and amphibians** (owner, 17 December 2026), right after birdwatching, sharing its region and climate lists.
 7. **Political:** after the council.
 8. **Hunting and fishing.**
 9. **The Card Room:** after the casino ([card room](card-room.md)).
@@ -348,7 +358,7 @@ With many packs, some stack better than others. Named bundles say which go toget
   - **Building stays its own pack** (owner, 15 December 2026), not folded into a bundle. Other packs can name it as a dependency instead, so turning one on loads building too, the way `-mod` already loads a pack's dependencies. Which packs need it, and which only go well with it, is decided with each pack. House fire, for one, still works without it, because the council repairs.
   - *Kitchen garden*: foodie, birdwatching and arts. Growing, cooking and quiet hobbies.
   - *Civic life*: political, faith and spirit, schooling and health. A town that argues, believes, learns and gets ill.
-  - *The wild edge*: hunting and fishing, harsh weather and birdwatching.
+  - *The wild edge*: hunting and fishing, harsh weather, birdwatching, and reptiles and amphibians (added 17 December 2026).
   - *Card night*: the Card Room and the murder mystery.
   - *After dark (18+)*: grown-up, brawler's, expletives and hard life. It isn't shipped with the game: it comes only inside the separate adult download, behind the same gates.
 - **Making your own.** `newbundle ID` starts one from a template, and the [content pack guide](../content-packs.md) gets a section on bundles, so other people can make and share theirs.
