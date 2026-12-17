@@ -174,6 +174,11 @@ func TestGoingIntoABusiness(t *testing.T) {
 		}
 		c.Submit(player, spatialProposal(c, fmt.Sprint("await-", i), ActionWait, ActionArgs{}))
 	}
+	for i := range 20 { // Across the shop to them.
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("to-worker-", i), ActionApproach, ActionArgs{Target: bz.Worker})); r.Status != "accepted" || !r.ContinueWalk {
+			break
+		}
+	}
 	if choices, err := c.town.DialogueChoices(c.scope, player, bz.Worker); err != nil || len(choices) == 0 {
 		t.Fatal("can't talk to the worker", choices, err)
 	}

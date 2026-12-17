@@ -60,7 +60,17 @@ func (b *Town) streetRows() int {
 	if len(b.SideStreets) > 0 {
 		return mainStreetRows // The rest stand on side streets (side_streets.go).
 	}
-	return (len(b.Homes) + len(b.Businesses) - b.graveyardRows() + 1) / 2 // The graveyard has a row of its own (graveyard.go).
+	return (len(b.Homes) + len(b.Businesses) + b.playerPlots() - b.graveyardRows() + 1) / 2 // The graveyard has a row of its own (graveyard.go).
+}
+
+// playerPlots is 1 when the player's home stands on a plot of its own: a
+// house, an apartment or the van's spot by the kerb. A basement is under its
+// host's home (home.go).
+func (b *Town) playerPlots() int {
+	if b.Home != nil && b.Home.Number != 0 || b.Home == nil && homeTakesPlot(b.homeKind) {
+		return 1
+	}
+	return 0
 }
 
 // plot is one place a home can stand: its door's square and its number.
@@ -131,7 +141,7 @@ func (b *Town) addStreet() {
 	b.Street = names[seededSample(b.Seed, "street/name", 0)%uint64(len(names))].ID
 	// A town too big for one street has side streets (side_streets.go).
 	var plots []plot
-	if need := len(b.Homes) + len(b.Businesses) + len(b.castIDs()); needsSideStreets(need) > 0 {
+	if need := len(b.Homes) + len(b.Businesses) + len(b.castIDs()) + b.playerPlots(); needsSideStreets(need) > 0 {
 		for range mainStreetRows {
 			b.Cells = append(b.Cells, b.streetRow())
 		}
@@ -163,6 +173,11 @@ func (b *Town) addStreet() {
 		bz.Door, bz.Number = bz.FloorID+"-door", p.number
 		bz.Outside = b.outsideOf(p)
 		b.Entities[bz.Door] = SpatialEntity{Name: b.businessDoorName(bz), Kind: Door, Placement: Placement{Cell: p.door}}
+	}
+	// The player's home takes the next (home.go).
+	if b.playerPlots() == 1 {
+		p := plots[len(b.Homes)+len(b.Businesses)]
+		b.homePlot = &p
 	}
 }
 
@@ -261,6 +276,22 @@ func (b *Town) validStreet() error {
 			return fmt.Errorf("invalid front door for %q", bz.Kind)
 		}
 		numbers[plots[i]], doors[plots[i].door] = true, true
+	}
+	if h := b.Home; h != nil && h.Number != 0 { // The player's, on a plot of its own (home.go).
+		i := plotAt(plots, h.Outside.FloorID, h.Number)
+		if i < 0 || numbers[plots[i]] || !homeTakesPlot(h.Kind) || h.Outside != b.outsideOf(plots[i]) {
+			return fmt.Errorf("invalid plot for the player's home")
+		}
+		numbers[plots[i]] = true
+		door := b.Entities[h.Door]
+		switch {
+		case h.Kind == vanHome && h.Door != "": // Parked by the kerb: no door.
+			return fmt.Errorf("invalid front door for the player's van")
+		case h.Kind != vanHome && (h.Door != h.Owner+"-door" || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) || door.Name != b.doorName(h)):
+			return fmt.Errorf("invalid front door for the player's home")
+		case h.Kind != vanHome:
+			doors[plots[i].door] = true
+		}
 	}
 	for _, s := range b.SideStreets {
 		doors[s.Corner] = true // A junction is open, like a doorway.

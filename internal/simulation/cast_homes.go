@@ -67,6 +67,9 @@ func (b *Town) addCastHomes() {
 	for _, bz := range b.Businesses {
 		used[b.Entities[bz.Door].Placement.Cell] = true
 	}
+	if b.homePlot != nil {
+		used[b.homePlot.door] = true // The player's (home.go).
+	}
 	first := len(b.Homes)
 	for _, id := range b.castIDs() {
 		if b.isStaffMember(id) {

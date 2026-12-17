@@ -18,38 +18,50 @@ func expressionsSeen(b *Town, owner string) []NotebookEntry {
 	return seen
 }
 
-// On seed 108 the player's cut-in at 7:02 lands and the guest is irritated
-// (seed 42, at 7:05, before the table kept the workers' rhythm).
-// Everyone who can see the guest notices their jaw tighten, and the player
-// keeps seeing it set while the irritation lasts.
+// On a seed where the guest speaks soon after the player reaches the table,
+// the player's cut-in lands and the guest is irritated. Everyone who can see
+// the guest notices their jaw tighten, and the player keeps seeing it set
+// while the irritation lasts.
 func TestTheGuestsJawSets(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
-	c := fullFeelingsTown(t, 108)
-	midPlayer(c)
-	walkToTable(t, c)
+	var c *Coordinator
 	var choices []DialogueChoice
+	var r Result
 	i := -1
-	for ; i < 0 && c.clock.Tick() < 30; waitUntilTick(t, c, c.clock.Tick()+1) { // Until the guest has just spoken.
-		var err error
-		if choices, err = c.TableChoices(player); err != nil {
-			t.Fatal(err)
+	for seed := int64(1); i < 0; seed++ {
+		if seed > 160 {
+			t.Fatal("no guest to cut in on", choices)
 		}
-		if i = slices.IndexFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == cutInIntent && x.Line.To == guest }); i >= 0 {
-			break
+		c = fullFeelingsTown(t, seed)
+		midPlayer(c)
+		walkToTable(t, c)
+		for ; c.clock.Tick() < 30; waitUntilTick(t, c, c.clock.Tick()+1) { // Until the guest has just spoken.
+			var err error
+			if choices, err = c.TableChoices(player); err != nil {
+				t.Fatal(err)
+			}
+			if i = slices.IndexFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == cutInIntent && x.Line.To == guest }); i >= 0 {
+				break
+			}
 		}
-	}
-	if i < 0 {
-		t.Fatal(choices)
+		if i < 0 {
+			continue
+		}
+		// The cut-in has to land and irritate the guest, which is rare.
+		r = c.Submit(player, spatialProposal(c, "cut", ActionAskTable, ActionArgs{Speech: choices[i].Line}))
+		if !strings.Contains(r.Message, "stops to let you speak") || c.town.Entities[guest].Irritated == 0 {
+			i = -1
+		}
 	}
 	t.Log("cut in at", c.clock.Tick())
-	r := c.Submit(player, spatialProposal(c, "cut", ActionAskTable, ActionArgs{Speech: choices[i].Line}))
-	if r.Status != "accepted" || !strings.Contains(r.Message, "stops to let you speak") || c.town.Entities[guest].Irritated == 0 {
+	if r.Status != "accepted" || c.town.Entities[guest].Irritated == 0 {
 		t.Fatal(r, c.town.Entities[guest].Irritated)
 	}
-	// Seed 108's guest shows irritation in their own way: lips pressed thin (faces.go).
+	// The guest shows irritation in their own way (faces.go).
 	kind := c.town.expressionKindFor(guest, setJaw)
-	if kind != "tight_lips" || !strings.Contains(r.Observation.Text, named(c.town, "The guest's lips are pressed thin.")) {
+	face, ok := personalExpression(kind)
+	if !ok || !strings.Contains(r.Observation.Text, named(c.town, "The guest"+face.look)) {
 		t.Fatal(r.Observation.Text)
 	}
 	// Who saw it depends on who could see the guest.
@@ -82,7 +94,7 @@ func TestTheGuestsJawSets(t *testing.T) {
 	}
 	// The face stays set while the irritation lasts, without a new memory.
 	c.Submit(player, spatialProposal(c, "after", ActionWait, ActionArgs{}))
-	if scene, err := c.Scene(player); err != nil || scene.Details[guest].Expression != named(c.town, "The guest's lips are pressed thin.") || len(expressionsSeen(c.town, player)) != 1 {
+	if scene, err := c.Scene(player); err != nil || scene.Details[guest].Expression != named(c.town, "The guest"+face.look) || len(expressionsSeen(c.town, player)) != 1 {
 		t.Fatal(scene.Details[guest], err)
 	}
 }

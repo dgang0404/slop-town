@@ -310,6 +310,8 @@ type Town struct {
 	doorCacheKey         kindCacheKey
 	homeIndex            map[string]int              // Where each townsperson's home is in Homes, by floor (home.go); not saved.
 	lawOfficers          []int                       // The townsfolk the law takes on, while a town is made (law.go).
+	homeKind             string                      // The player's home to come, while a town is made, so the street keeps it a plot (street.go).
+	homePlot             *plot                       // That plot, until the home is built on it (home.go).
 	handRoles            []catalog.HandRole          // The workplace's extra roles for hands, from the catalog, while a town is made (staff.go).
 	Law                  *catalog.LawOffice          `json:",omitempty"` // The town's law, in a sized town (law.go).
 	Callouts             []Callout                   `json:",omitempty"` // Officers on their way to a shout for help (alarm.go).
@@ -528,6 +530,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		}
 		b.addLaw(office)      // Its station after the shops.
 		b.addWorkplaceEntry() // Last on the list, with a plot like theirs (workplace_floor.go).
+		b.homeKind = homeFor(difficulty)
 		b.addStreet()
 		if err := b.furnishWorkplace(setup, clock); err != nil {
 			return nil, err

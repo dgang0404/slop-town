@@ -81,6 +81,11 @@ var homeStyles = map[string]homeStyle{
 }
 
 // homeFor is the kind of home a level gives the player, if any yet.
+// homeTakesPlot is whether a kind of home stands on a plot of the street.
+func homeTakesPlot(kind string) bool {
+	return kind != "" && !homeStyles[kind].hosted && !homeStyles[kind].underWorkplace
+}
+
 func homeFor(difficulty string) string {
 	switch LevelName(difficulty) {
 	case Easy:
@@ -298,6 +303,17 @@ func (b *Town) addHome() {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	home := &Home{Kind: kind, Owner: prefix + "player", FloorID: prefix + kind}
 	home.Outside = b.homeOutside(style)
+	if p := b.homePlot; p != nil && !style.hosted {
+		// A plot of its own on the street, like the townsfolk's homes
+		// (varied layouts, piece 1b). A van parks by the kerb in front of an
+		// empty one, which keeps its wall.
+		home.Number, home.Outside = p.number, b.outsideOf(*p)
+		if kind != vanHome {
+			b.openDoorway(*p)
+			home.Door = home.Owner + "-door"
+			b.Entities[home.Door] = SpatialEntity{Name: b.doorName(home), Kind: Door, Placement: Placement{Cell: p.door}}
+		}
+	}
 	if style.hosted {
 		// The seed chooses whose basement it is and why the player is there.
 		var hosts []string
