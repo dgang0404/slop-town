@@ -154,3 +154,37 @@ func TestEveryPlaceAndRoleHasWork(t *testing.T) {
 		t.Fatal("not all six kinds of work on the street:", kindsOfWork)
 	}
 }
+
+// Every kind of place can be the player's workplace: it has its posts, jobs,
+// stock and its four things (piece 6).
+func TestEveryKindCanBeTheWorkplace(t *testing.T) {
+	kinds, err := StreetBusinesses()
+	if err != nil {
+		t.Fatal(err)
+	}
+	draw := func(string) uint64 { return 0 }
+	for _, k := range kinds {
+		w, err := WorkplaceOf(k.ID, draw)
+		if err != nil || len(w.Staff) == 0 || w.Stock.Name == "" {
+			t.Fatal(k.ID, err, w.Staff, w.Stock)
+		}
+		for _, post := range w.Staff {
+			if _, ok := w.Jobs[post.Role]; !ok {
+				t.Fatal(k.ID, "has no job for its", post.Role)
+			}
+		}
+		fixtures, err := RoomFixtures(k.ID, draw)
+		placements := map[string]bool{}
+		for _, f := range fixtures {
+			placements[f.Placement] = true
+		}
+		if err != nil || len(placements) != 4 || !placements["bench"] || !placements["supplies"] || !placements["tool"] || !placements["phone"] {
+			t.Fatal(k.ID, err, placements)
+		}
+		for _, post := range w.Staff {
+			if post.Role == "clerk" || post.Role == "guest" {
+				t.Fatal(k.ID, "has a", post.Role, "like the second table's")
+			}
+		}
+	}
+}

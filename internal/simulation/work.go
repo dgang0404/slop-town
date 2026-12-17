@@ -19,7 +19,7 @@ import (
 
 // stationOrder is the order a workplace's tasks are offered in: the bench,
 // the supplies, then the door.
-var stationOrder = []string{"bench", "supplies", "entrance"}
+var stationOrder = []string{"bench", "desk", "chair", "supplies", "entrance"}
 
 // workplaceTasks are the tasks the workplace's jobs do, each once, by
 // station and then by name.
@@ -62,7 +62,7 @@ func (b *Town) tasksInReach(actorID string) []catalog.Duty {
 // supplies by their own names, the door by the catalog's word.
 func (b *Town) stationName(equipment string) string {
 	switch equipment {
-	case "bench":
+	case "bench", "desk", "chair":
 		return b.prepBenchName()
 	case "supplies":
 		if e, ok := b.Entities[b.supplyHolderID()]; ok && e.Name != "" {

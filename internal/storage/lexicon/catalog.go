@@ -380,6 +380,9 @@ func RoomFixtures(location string, draw func(string) uint64) ([]catalog.RoomFixt
 		return nil, err
 	}
 	rows := c.fixtures[location]
+	if len(rows) == 0 && len(c.fixtures["*shop/"+location]) > 0 {
+		rows = c.workplaceFixtures(location) // A kind with no workplace rows of its own.
+	}
 	if kind, ok := strings.CutPrefix(location, "*shop/"); ok { // A shop: the shared counter, then its kind's own things, if it has any.
 		rows = append(slices.Clip(c.fixtures["*shop"]), c.fixtures["*shop/"+kind]...)
 	}
@@ -751,7 +754,7 @@ func (c *wordIndex) readWorkplaceSupply(ctx context.Context, conn *sql.Conn) err
 		}
 		c.stock[kind] = s
 	}
-	c.workplaceKinds = slices.Sorted(maps.Keys(c.stock)) // The kinds the seed picks the player's workplace from.
+	c.workplaceKinds = slices.Sorted(maps.Keys(c.goods)) // The kinds the seed picks the player's workplace from, for now (piece 6).
 	return stock.Err()
 }
 
@@ -967,13 +970,35 @@ func WorkplaceOf(kind string, draw func(string) uint64) (catalog.Workplace, erro
 			}
 			continue
 		}
-		j, err := job(r.Role)
-		if err != nil {
-			return work, err
+		if _, ok := work.Jobs[r.Role]; !ok { // A barber's barber shares the keeper's job.
+			j, err := job(r.Role)
+			if err != nil {
+				return work, err
+			}
+			work.Jobs[r.Role] = j
 		}
-		work.Jobs[r.Role] = j
 		work.Staff = append(work.Staff, catalog.StaffPost{Role: r.Role, Station: "front"})
 	}
 	slices.SortFunc(work.Hands, func(a, b catalog.HandRole) int { return strings.Compare(a.Job, b.Job) })
 	return work, nil
+}
+
+// workplaceFixtures are a kind's things as the player's workplace, from its
+// own station rows (piece 6): its station in the bench's slot, its supplies,
+// its tool inside them, and the workplace's phone.
+func (c *wordIndex) workplaceFixtures(kind string) []roomFixtureRow {
+	slots := map[string]string{"station": "bench", "shop-supplies": "supplies", "shop-tool": "tool"}
+	var rows []roomFixtureRow
+	for _, row := range c.fixtures["*shop/"+kind] {
+		if slot, ok := slots[row.placement]; ok {
+			row.id, row.placement = slot, slot
+			rows = append(rows, row)
+		}
+	}
+	for _, row := range c.fixtures[c.workplaceKinds[0]] {
+		if row.placement == "phone" {
+			rows = append(rows, row)
+		}
+	}
+	return rows
 }

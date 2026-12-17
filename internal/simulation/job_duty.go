@@ -51,8 +51,8 @@ func (b *Town) equipmentInReach(equipment string, at CellPosition) bool {
 		return front != (CellPosition{}) && inReach(at, front)
 	case "bench", "desk", "chair": // A shop's station (shop_floor.go), or the workplace's bench.
 		station, ok := b.shopStationAt(equipment, at)
-		if !ok && equipment == "bench" {
-			station = b.workplaceFixtureID(benchSlot)
+		if !ok && (equipment == "bench" || at.FloorID == b.InteriorID) {
+			station = b.workplaceFixtureID(benchSlot) // The workplace's one station, whatever it's for (piece 6).
 		}
 		id, kind = station, Bench
 	case "supplies":

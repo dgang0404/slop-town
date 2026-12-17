@@ -204,6 +204,13 @@ INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens,
  (38, 'upholsterer', 'workshop', 'upholsterer', 'upholsterer''s', 'upholsterer', 9, 17),
  (39, 'bindery', 'bindery', 'bookbinder', 'bindery', 'bookbinder', 9, 17),
  (40, 'chandler', 'chandlery', 'chandler', 'chandler''s', 'chandler', 9, 17);
+-- The food places, at the end so a smaller town's first ten don't change (piece 6).
+INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens, closes) VALUES
+ (41, 'bakery', 'bakery', 'baker', 'bakery', 'baker', 7, 18),
+ (42, 'bakeshop', 'bakeshop', 'cook', 'bakeshop', 'cook', 7, 18),
+ (43, 'confectionery', 'confectionery', 'chef', 'confectionery', 'chef', 7, 18),
+ (44, 'cookhouse', 'cookhouse', 'cook', 'cookhouse', 'cook', 7, 18),
+ (45, 'restaurant', 'restaurant', 'chef', 'restaurant', 'chef', 7, 18);
 
 
 -- The town's law (version 262): the place its officers work from, what they
@@ -361,7 +368,7 @@ INSERT INTO workplace_customer VALUES
 -- once it's gone, how heavy it is, and how many days of the bench's work
 -- it lasts. Ranges; the seed picks within each for a town.
 CREATE TABLE workplace_stock (
- workplace TEXT PRIMARY KEY REFERENCES workplace_goods(workplace),
+ workplace TEXT PRIMARY KEY REFERENCES street_business(kind), -- Any kind of place, as the player's workplace (piece 6).
  name TEXT NOT NULL CHECK (length(name) <= 40),
  weight_least INTEGER NOT NULL CHECK (weight_least > 0),
  weight_most INTEGER NOT NULL CHECK (weight_most >= weight_least AND weight_most <= 10),
@@ -373,18 +380,52 @@ INSERT INTO workplace_stock VALUES
  ('bakeshop','sack of flour',5,7,2,4),
  ('confectionery','sack of sugar',4,6,3,5),
  ('cookhouse','sack of potatoes',6,8,1,3),
- ('restaurant','crate of vegetables',5,7,1,2);
+ ('restaurant','crate of vegetables',5,7,1,2),
+ ('tea-room','chest of tea',3,5,5,8),
+ ('bookshop','crate of books',5,8,5,9),
+ ('greengrocer','crate of vegetables',5,7,1,2),
+ ('florist','bucket of flowers',3,5,1,3),
+ ('tailor','bolt of cloth',3,5,4,7),
+ ('hardware-shop','crate of nails',6,8,6,10),
+ ('sweet-shop','sack of sugar',4,6,3,5),
+ ('cobbler','roll of leather',3,5,4,7),
+ ('barber','box of soap',2,3,6,10),
+ ('library','crate of books',5,8,6,10),
+ ('butcher','tray of sausages',3,5,1,2),
+ ('fishmonger','box of fish',4,6,1,2),
+ ('pharmacy','jar of powders',1,3,5,8),
+ ('post-office','sack of letters',3,6,1,2),
+ ('pub','barrel of ale',7,10,2,4),
+ ('haberdasher','box of thread',2,3,5,9),
+ ('stationer','ream of paper',3,5,4,7),
+ ('toyshop','block of wood',3,5,4,7),
+ ('watchmaker','box of springs',1,2,8,12),
+ ('jeweller','box of silver',1,3,6,10),
+ ('pottery','bag of clay',5,8,2,4),
+ ('smithy','bar of iron',6,9,2,4),
+ ('carpenter','stack of timber',7,10,3,5),
+ ('school','box of slates',3,5,6,10),
+ ('surgery','box of bandages',2,3,4,7),
+ ('cafe','sack of coffee',4,6,3,6),
+ ('milliner','bolt of felt',2,4,4,7),
+ ('bank','box of ledgers',3,5,8,12),
+ ('newsagent','bundle of papers',3,5,1,1),
+ ('photographer','box of plates',2,4,4,7),
+ ('museum','crate of finds',4,7,8,12),
+ ('locksmith','box of key blanks',2,3,6,10),
+ ('print-shop','ream of paper',3,5,2,4),
+ ('brewery','sack of barley',6,9,2,4),
+ ('optician','box of lenses',1,2,6,10),
+ ('vet','box of bandages',2,3,4,7),
+ ('pawnshop','box of tickets',1,2,8,12),
+ ('upholsterer','bolt of cloth',3,5,4,7),
+ ('bindery','roll of leather',3,5,4,7),
+ ('chandler','block of tallow',4,6,3,5);
 
 -- The food places join the street (full-town-cleanup.md, step 3, part 4,
 -- piece 6): bakery, bakeshop, confectionery, cookhouse and restaurant are
 -- street kinds like the rest, so any town can have them; the street leaves
 -- out the player's workplace's own kind.
-INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens, closes) VALUES
- (41, 'bakery', 'bakery', 'baker', 'bakery', 'baker', 7, 18),
- (42, 'bakeshop', 'bakeshop', 'cook', 'bakeshop', 'cook', 7, 18),
- (43, 'confectionery', 'confectionery', 'chef', 'confectionery', 'chef', 7, 18),
- (44, 'cookhouse', 'cookhouse', 'cook', 'cookhouse', 'cook', 7, 18),
- (45, 'restaurant', 'restaurant', 'chef', 'restaurant', 'chef', 7, 18);
 INSERT INTO shop_ware(kind, list_order, name, least, most, food) VALUES
  ('bakery', 1, 'loaf of bread', 2, 4, 1), ('bakery', 2, 'currant bun', 1, 2, 1),
  ('bakeshop', 1, 'loaf of bread', 2, 4, 1), ('bakeshop', 2, 'pasty', 3, 5, 1),

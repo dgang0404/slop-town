@@ -925,6 +925,16 @@ So three commits, short tests after each:
 - **Left for the next commits:** every kind's stock (only the five have one), the workplace's things from the kind's station rows (only the five have their own), and a desk or chair as the workplace's station.
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
 
+**Piece 6, commit 2d: any kind can be the workplace (done, 17 December 2026).**
+- Every one of the 45 kinds has its stock in `workplace_stock`, now keyed by street kind: a smithy's bar of iron, a bank's box of ledgers, a pub's barrel of ale, a newsagent's bundle of papers (it lasts a day). The food rows move up the file so the stock can refer to them.
+- A kind with no workplace things of its own takes them from its station rows (`workplaceFixtures`, lexicon): its station in the bench's slot, its supplies, its tool inside them, and the workplace's phone.
+- At the workplace, a desk's or a chair's task uses its one station (`equipmentInReach`), which is offered after the bench and named as the bench is.
+- The bank's and the pawnshop's clerk are now the bank clerk and the pawn clerk, so neither is "the clerk" of the second table.
+- A required role with the keeper's own job name (a barber's barber, a potter's potter) shares the keeper's job.
+- The seed still picks among the five food kinds (`workplaceKinds` is the kinds with goods); commit 3 opens it to every kind.
+- Tests: `TestEveryKindCanBeTheWorkplace` (lexicon: all 45 kinds have posts with jobs, stock and their four things, and no clerk or guest among their posts); `TestAnyKindCanBeTheWorkplace` (a town whose workplace is a smithy, a bank, a barber's or a pub is built and valid, the keeper's work is what the station offers, the player works it, and the town restores).
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
