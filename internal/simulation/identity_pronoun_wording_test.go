@@ -9,8 +9,8 @@ func TestIdentityPronounPhrasesLoadFromCatalog(t *testing.T) {
 	if !b.sized() || b.Phrases["overhear-nearby"] == "" {
 		t.Fatal("missing identity pronoun phrases", b.ContentVersion)
 	}
-	const baker = "town/baker"
-	want := "He isn't breathing"
+	baker := workerID(t, b, 0)
+	want := capitalize(b.pronounSubject(baker)) + " isn't breathing"
 	if b.pronounSubject(baker) == "they" {
 		want = "They aren't breathing"
 	}

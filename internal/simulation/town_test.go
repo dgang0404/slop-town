@@ -188,7 +188,7 @@ func TestBrokenTownIsRejected(t *testing.T) {
 		"outgoing": func(b *Town) {
 			withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Outgoing = e.Outgoing%10 + 1 })
 		},
-		"home's owner":  func(b *Town) { b.Homes[0].Owner = "town/baker" },
+		"home's owner":  func(b *Town) { b.Homes[0].Owner = "town/nobody" },
 		"walls":         func(b *Town) { b.Homes[0].Cells[0][0].Wall = false },
 		"extra":         func(b *Town) { b.Entities["town/townsfolk-99"] = b.Entities[b.TownsfolkID(1)] },
 		"dead resident": func(b *Town) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.Dead = true }) },

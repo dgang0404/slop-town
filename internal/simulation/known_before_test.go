@@ -107,14 +107,14 @@ func TestHistoryIsValidated(t *testing.T) {
 	t.Parallel()
 	b := fullTownOn(t, Hard, false).town
 	p := b.Entities["town/player"]
-	p.KnownBefore = []string{"town/baker"}
+	p.KnownBefore = []string{workerID(t, b, 0)}
 	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal("accepted a history on hard")
 	}
 	b = fullTownOn(t, Medium, true).town
 	p = b.Entities["town/player"]
-	p.KnownBefore = []string{"town/baker", "town/guest", "town/porter"}
+	p.KnownBefore = []string{workerID(t, b, 0), "town/guest", workerID(t, b, 1)}
 	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal(named(b, "accepted the guest in a medium history"))

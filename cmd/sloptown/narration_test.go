@@ -18,7 +18,7 @@ import (
 func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 	spoon := simulation.ObservedTarget{Ref: "town/workplace-1/tool", Name: "wooden spoon"}
 	crate := simulation.ObservedTarget{Ref: "town/workplace-1/supplies", Name: "crate"}
-	baker := simulation.ObservedTarget{Ref: "town/baker", Name: "baker"}
+	baker := simulation.ObservedTarget{Ref: "town/townsfolk-1", Name: "baker"}
 	inCrate := simulation.Scene{
 		Observation: simulation.Observation{Targets: []simulation.ObservedTarget{spoon}},
 		Details:     map[string]simulation.VisibleDetail{spoon.Ref: {Label: spoon.Name, Holder: crate.Ref, Location: "in the crate"}},

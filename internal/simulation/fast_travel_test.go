@@ -107,7 +107,10 @@ func TestFastTravelOnlyForPlayersOnEasyAndMedium(t *testing.T) {
 	}
 	c := fullTownOn(t, Medium, false)
 	trip(t, c, "in", "town/bakery")
-	view, _ := c.town.Observe(Scope{"town", "main"}, "town/porter")
+	view, err := c.town.Observe(Scope{"town", "main"}, workerID(t, c.town, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, failure := c.town.planSpatial(view, Proposal{Action: ActionTravel, Args: ActionArgs{Target: "town/bakery"}}); failure == nil {
 		t.Fatal("the porter fast travelled")
 	}

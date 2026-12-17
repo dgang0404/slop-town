@@ -10,7 +10,7 @@ import (
 func TestShortMenuAfterSmallTalk(t *testing.T) {
 	t.Parallel()
 	b := villageAt(t, Easy, 42).town
-	porter := "town/porter"
+	porter := workerID(t, b, 1)
 	choices := []DialogueChoice{
 		{Line: greetingLine, Words: "Hello."},
 		{Line: checkInQuestion, Words: "How are you holding up?"},

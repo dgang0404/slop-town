@@ -123,8 +123,9 @@ func TestEachLevelHasItsOwnHome(t *testing.T) {
 // back, as private as the apartment.
 func TestThePlayerLivesInAVanOnHard(t *testing.T) {
 	t.Parallel()
-	const player, porter = "town/player", "town/porter"
+	const player = "town/player"
 	c := fullTownOn(t, Hard, true)
+	porter := workerID(t, c.town, 1)
 	start := c.town.Entities[player].Placement.Cell
 	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You climb into your van." {
 		t.Fatal(r)

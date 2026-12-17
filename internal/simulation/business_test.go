@@ -219,7 +219,7 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 		"same worker":   func(b *Town) { b.Businesses[1].Worker = b.Businesses[0].Worker },
 		"same location": func(b *Town) { b.Businesses[1].FloorID = b.Businesses[0].FloorID },
 		"unknown kind":  func(b *Town) { b.Businesses[0].Kind = "spaceport" },
-		"worker":        func(b *Town) { b.Businesses[0].Worker = "town/baker" },
+		"worker":        func(b *Town) { b.Businesses[0].Worker = "town/nobody" },
 		"door renamed": func(b *Town) {
 			d := b.Entities[b.Businesses[0].Door]
 			d.Name = "door"

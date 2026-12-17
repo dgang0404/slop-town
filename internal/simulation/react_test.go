@@ -26,7 +26,7 @@ func TestALieFoundOutIrritates(t *testing.T) {
 	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	withTraits(b, player, func(e *SpatialEntity) { e.Careful, e.Warm = traitMiddle, traitMiddle })
-	rumor := NotebookEntry{Tick: 1, SourceSequence: 1 << 40, Subject: clerk, Action: ActionSpeak, Witness: guest, About: "town/porter"}
+	rumor := NotebookEntry{Tick: 1, SourceSequence: 1 << 40, Subject: clerk, Action: ActionSpeak, Witness: guest, About: b.TownsfolkID(1)}
 	b.Notebooks = map[string][]NotebookEntry{player: {rumor}}
 	asked := Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: guest,
 		Dialogue: Exchange{Statement: SpeechLine{Intent: "ask_witness", Source: rumor.SourceSequence}}}}

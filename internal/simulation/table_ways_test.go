@@ -101,7 +101,7 @@ func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 	}
 	// A line for someone not at the table, or an outgoing line, is refused.
 	stray := quiet.Line
-	stray.To = "town/baker"
+	stray.To = "town/nobody"
 	draw := quiet.Line
 	draw.Intent = drawInIntent
 	for _, line := range []SpeechLine{stray, draw} {

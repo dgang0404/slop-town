@@ -118,8 +118,8 @@ func TestTownsfolkVisitTheTown(t *testing.T) {
 func TestBrokenOutingIsRejected(t *testing.T) {
 	t.Parallel()
 	for name, breakIt := range map[string]func(*Town){
-		"baker visiting": func(b *Town) { withTraits(b, "town/baker", func(e *SpatialEntity) { e.VisitedDay = 1 }) },
-		"negative":       func(b *Town) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitUntil = -1 }) },
+		"player visiting": func(b *Town) { withTraits(b, b.playerID(), func(e *SpatialEntity) { e.VisitedDay = 1 }) },
+		"negative":        func(b *Town) { withTraits(b, b.TownsfolkID(1), func(e *SpatialEntity) { e.VisitUntil = -1 }) },
 	} {
 		b := townOf(t, 42, TownVillage, 0, nil).town
 		breakIt(b)

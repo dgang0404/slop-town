@@ -123,7 +123,7 @@ func TestTheMysterySetup(t *testing.T) {
 	}
 	for name, breakIt := range map[string]func(*Town){
 		"same person":   func(b *Town) { b.Mystery.Culprit = b.Mystery.Victim },
-		"the baker":     func(b *Town) { b.Mystery.Victim = "town/baker" },
+		"the baker":     func(b *Town) { b.Mystery.Victim = "town/nobody" },
 		"unknown place": func(b *Town) { b.Mystery.Place = "moon" },
 		"noon":          func(b *Town) { b.Mystery.Evening = 5 * 60 },
 		"no motive":     func(b *Town) { b.Mystery.Motive = "boredom" },

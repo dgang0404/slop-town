@@ -121,7 +121,7 @@ func TestBeingAddressedStopsALongAction(t *testing.T) {
 		{Event{Kind: "actor_introduced", ActorID: baker, Payload: EventPayload{Target: player}}, true},
 		{Event{Kind: "call_missed", ActorID: baker, Payload: EventPayload{Target: player}}, true},
 		{Event{Kind: "letter_delivered", ActorID: player}, true},
-		{Event{Kind: "actors_conversed", ActorID: baker, Payload: EventPayload{Target: "town/porter"}}, false},
+		{Event{Kind: "actors_conversed", ActorID: baker, Payload: EventPayload{Target: "town/someone-else"}}, false},
 		{Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: baker}}, false},
 		{Event{Kind: "actor_moved", ActorID: baker}, false},
 	} {

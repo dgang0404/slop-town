@@ -70,7 +70,7 @@ func TestATripPausesWhenSomeoneSpeaks(t *testing.T) {
 	if on, paused := b.tripGoesOn(p, "town/player", false, nil); !on || paused {
 		t.Fatal("a quiet trip stopped")
 	}
-	spoken := []Event{{Kind: "actors_conversed", ActorID: "town/porter", Payload: EventPayload{Target: "town/player"}}}
+	spoken := []Event{{Kind: "actors_conversed", ActorID: b.TownsfolkID(1), Payload: EventPayload{Target: "town/player"}}}
 	if on, paused := b.tripGoesOn(p, "town/player", false, spoken); on || !paused {
 		t.Fatal("a trip went on while someone spoke to the traveller")
 	}
