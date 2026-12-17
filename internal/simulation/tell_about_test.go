@@ -12,6 +12,12 @@ func TestCrowdedMemoriesSitUnderTellThemAbout(t *testing.T) {
 	t.Parallel()
 	c := fullResidentBetween(t, false, false, true)
 	baker, player := role(t, c, "baker"), role(t, c, "player")
+	// Something to tell: the spare beside them introduces themself. (In the
+	// corner room it was the porter opening the painted door; the scene is
+	// on the street now.)
+	if r := c.Submit(c.town.GivenID("spare"), spatialProposal(c, "meet", ActionIntroduce, ActionArgs{Target: player})); r.Status != "accepted" {
+		t.Fatal(r)
+	}
 	putAt(c, player, c.town.Entities[baker].Placement, false)
 	choices, err := c.DialogueChoices(player, baker)
 	if err != nil {

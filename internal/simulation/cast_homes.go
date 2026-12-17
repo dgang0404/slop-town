@@ -272,7 +272,16 @@ func (b *Town) castAway(id string, tick int64) bool {
 	if !b.nightOn() || home == nil || !b.castHome(home) && !b.isStaffMember(id) {
 		return false
 	}
-	return e.Asleep || !b.atWork(e.Placement.Cell) || b.bedDue(id, e, tick) || b.shiftOver(id, tick)
+	return e.Asleep || !b.atWork(e.Placement.Cell) && !b.inShift(id, tick) || b.bedDue(id, e, tick) || b.shiftOver(id, tick)
+}
+
+// inShift is whether it's someone's working hours today: a worker stepped
+// out onto the street in their shift is still at work, not away for the
+// night (full-town-cleanup.md: the two-circle scene meets on the street).
+func (b *Town) inShift(id string, tick int64) bool {
+	start, end, _, ok := b.workShift(id)
+	minute := b.ClockMinute(tick)
+	return ok && minute >= start && minute < end && !b.offWork(id, townDay(tick))
 }
 
 // atWork reports whether a square is the workplace or its shopfront: the

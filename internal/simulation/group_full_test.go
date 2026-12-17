@@ -34,12 +34,6 @@ func fullCirclesWith(t *testing.T, seed int64, size string, extra ...string) cir
 // standing by the bakery's circle from the start, so they hear the check-in.
 func fullCirclesNear(t *testing.T, seed int64, size string, near []string, extra ...string) circles {
 	t.Helper()
-	// The scene was the corner room's: the workers at their post, and the
-	// street's table round the corner, out of sight but within earshot. The
-	// workplace has its own floor now (workplace_floor.go), so there is no
-	// such place; the scene is rebuilt on a generated place when the table's
-	// pair become townsfolk (full-town-cleanup.md, step 3, part 4).
-	t.Skip("the two-circle scene waits for a generated place (full-town-cleanup.md, step 3, part 4)")
 	given := []GivenPerson{{Key: "asker"}}
 	for _, key := range extra {
 		given = append(given, GivenPerson{Key: key})
@@ -96,7 +90,7 @@ func fullCirclesNear(t *testing.T, seed int64, size string, near []string, extra
 			if found {
 				break
 			}
-			if table == spot || manhattanDistance(table.Cell, spot.Cell) > 2*conversationReach {
+			if table == spot || !c.town.soundReaches(spot.Cell, table.Cell, murmurReach) { // The other table is within a murmur (resident.go).
 				continue
 			}
 			s.place(s.clerk, table, false)
