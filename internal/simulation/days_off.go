@@ -53,7 +53,7 @@ func (b *Town) offWork(id string, day int64) bool {
 	if bz := b.workplaceOf(id); bz != nil {
 		staff = append([]string{bz.Worker}, bz.Helpers...)
 	} else if b.handOf(id) != nil {
-		for _, h := range b.Hands {
+		for _, h := range b.hands {
 			staff = append(staff, h.ID)
 		}
 	} else if b.isStaffMember(id) {

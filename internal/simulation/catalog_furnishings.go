@@ -50,9 +50,9 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	if err := validateJobDefinitions(work.Staff, b.WorkJobs); err != nil {
 		return nil, err
 	}
-	b.Staff = slices.Clone(work.Staff)
-	for i := range b.Staff {
-		b.Staff[i].PersonID = "person-" + strconv.Itoa(i+1)
+	b.staff = slices.Clone(work.Staff)
+	for i := range b.staff {
+		b.staff[i].PersonID = "person-" + strconv.Itoa(i+1)
 	}
 	// Its floor and its things come once it has a plot (workplace_floor.go).
 	b.InteriorID = prefix + "workplace-1"

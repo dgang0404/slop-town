@@ -50,7 +50,7 @@ func castNames(t *testing.T, args ...string) map[string]string {
 	for _, role := range []string{"clerk", "guest"} {
 		names[role] = save.Town.Entities["town/"+role].Name
 	}
-	for _, post := range save.Town.Staff {
+	for _, post := range save.Town.WorkplacePosts() {
 		names[post.Role] = save.Town.Entities["town/"+post.PersonID].Name
 	}
 	return names

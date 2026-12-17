@@ -114,10 +114,10 @@ func (setup TownSetup) mustTown(t *testing.T, seed int64) *Town {
 // job: on some seeds the workplace isn't a bakery.
 func workerID(t *testing.T, b *Town, i int) string {
 	t.Helper()
-	if i >= len(b.Staff) || b.Staff[i].PersonID == "" {
+	if i >= len(b.staff) || b.staff[i].PersonID == "" {
 		t.Fatalf("the workplace has no worker %d", i)
 	}
-	return url.PathEscape(b.WorldID) + "/" + b.Staff[i].PersonID
+	return url.PathEscape(b.WorldID) + "/" + b.staff[i].PersonID
 }
 
 // fullFeelingsTown is the seed's full town on hard.

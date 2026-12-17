@@ -12,7 +12,7 @@ import (
 // after it; a town of the town size has none.
 func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	t.Parallel()
-	if small := townWith(t, 42, TownTown, 0, -1, nil).town; small.Businesses[0].Helpers != nil || small.Hands != nil {
+	if small := townWith(t, 42, TownTown, 0, -1, nil).town; small.Businesses[0].Helpers != nil || small.hands != nil {
 		t.Fatal("helpers or hands in a small town")
 	}
 	c := townWith(t, 42, TownCustom, 100, -1, nil)
@@ -20,6 +20,9 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	helpers := 0
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
+		if b.isWorkplace(bz) {
+			continue // Its people are its posts and hands, checked below (workplace_staff.go).
+		}
 		helpers += len(bz.Helpers)
 		for _, id := range bz.Helpers { // Each with their own role at the place (roles.go).
 			if b.workplaceOf(id) != bz || b.Career(id) != cmp.Or(roleOf(bz, id), b.kindOf(bz).Job)+" at the "+b.kindOf(bz).Name || b.homeOf(id) == nil {
@@ -27,10 +30,10 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 			}
 		}
 	}
-	if helpers == 0 || len(b.Hands) < fewestHands {
-		t.Fatal("no helpers or hands in a town of 100:", helpers, len(b.Hands))
+	if helpers == 0 || len(b.hands) < fewestHands {
+		t.Fatal("no helpers or hands in a town of 100:", helpers, len(b.hands))
 	}
-	for _, h := range b.Hands {
+	for _, h := range b.hands {
 		if b.Career(h.ID) != h.Role+" at the "+b.Workplace() || b.homeOf(h.ID) == nil {
 			t.Fatal(h, b.Career(h.ID))
 		}
@@ -88,8 +91,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 				}
 			}
 		}
-		for i := range now.Hands {
-			h := &now.Hands[i]
+		for i := range now.hands {
+			h := &now.hands[i]
 			start, end := now.handShift(h)
 			in := now.inPlace(now.Entities[h.ID].Placement.Cell, now.InteriorID)
 			if away(h.ID, in) {
@@ -129,8 +132,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 			}
 		}
 	}
-	for i := range b.Hands {
-		h := &b.Hands[i]
+	for i := range b.hands {
+		h := &b.hands[i]
 		start, end := b.handShift(h)
 		if want := min(end, dayStartMinute+12*60) - max(start, dayStartMinute) - 60; start < dayStartMinute+12*60 && (int64(onShift[h.ID]) < want-30 || offShift[h.ID] > 0 || int64(atPost[h.ID]) < want-30) {
 			t.Fatal(h, "worked", onShift[h.ID], "of", want, "minutes of their shift,", atPost[h.ID], "at their post, and", offShift[h.ID], "outside it")

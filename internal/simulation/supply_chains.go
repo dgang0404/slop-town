@@ -230,9 +230,9 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 			continue
 		}
 		if l.Supplier == workplaceSource {
-			if len(b.Hands) > 0 {
+			if len(b.hands) > 0 {
 				var hands []string
-				for _, h := range b.Hands {
+				for _, h := range b.hands {
 					hands = append(hands, h.ID)
 				}
 				made := b.goods() // What its bench turns out, bread when it says nothing.
@@ -260,14 +260,14 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 // in a town with hands: they take in what comes, and the one by the door
 // keeps track of it. Nil without hands.
 func (b *Town) workplaceCustomer() *Business {
-	if len(b.Hands) == 0 {
+	if len(b.hands) == 0 {
 		return nil
 	}
 	w := &Business{Kind: workplaceSource, FloorID: b.InteriorID}
 	if bz := b.workplaceEntry(); bz != nil {
 		w.Entry, w.Outside = bz.Entry, bz.Outside
 	}
-	for _, h := range b.Hands {
+	for _, h := range b.hands {
 		if w.Worker == "" && h.Station == "front" {
 			w.Worker = h.ID
 		} else {
@@ -297,8 +297,8 @@ func (b *Town) chainHours(bz *Business) (opens, closes int64) {
 		return int64(k.Opens * 60), int64(k.Closes * 60)
 	}
 	opens, closes = 24*60, 0
-	for i := range b.Hands {
-		start, end := b.handShift(&b.Hands[i])
+	for i := range b.hands {
+		start, end := b.handShift(&b.hands[i])
 		opens, closes = min(opens, start), max(closes, end)
 	}
 	return opens, closes

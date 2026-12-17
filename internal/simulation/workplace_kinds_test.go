@@ -18,8 +18,8 @@ func TestStartingWorkplaceKindVariesBySeed(t *testing.T) {
 		}
 		kinds[b.InteriorKind] = true
 		if b.InteriorKind == "bakeshop" {
-			if len(b.Staff) != 2 || b.Staff[0].Role != "cook" || b.Staff[1].Role != "steward" {
-				t.Fatal(seed, b.Staff)
+			if len(b.staff) != 2 || b.staff[0].Role != "cook" || b.staff[1].Role != "steward" {
+				t.Fatal(seed, b.staff)
 			}
 			if !b.isBaker(b.firstWorker("cook")) {
 				t.Fatal("cook should run the baking shift")

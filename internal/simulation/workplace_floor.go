@@ -48,6 +48,7 @@ func (b *Town) workplaceBusinessKind() BusinessKind {
 // (street.go) and the shops keep their places in the list.
 func (b *Town) addWorkplaceEntry() {
 	b.Businesses = append(b.Businesses, Business{Kind: workplaceSource, FloorID: b.InteriorID})
+	b.putWorkforce() // Its people move in (workplace_staff.go).
 }
 
 // The workplace's own things, by the slot each fills on its floor. What
@@ -203,8 +204,11 @@ func (b *Town) validWorkplaceFloor(bz *Business) error {
 			entries++
 		}
 	}
-	if entries != 1 || bz.Kind != workplaceSource || bz.Worker != "" || len(bz.Helpers) != 0 || len(bz.Cells) < 3 {
+	if entries != 1 || bz.Kind != workplaceSource || len(bz.Cells) < 3 {
 		return fmt.Errorf("invalid workplace entry")
+	}
+	if err := validWorkforce(bz); err != nil { // workplace_staff.go
+		return err
 	}
 	grid := make([][]byte, len(bz.Cells))
 	for y, row := range bz.Cells {

@@ -33,7 +33,7 @@ func TestProfileShowsPersonality(t *testing.T) {
 	}
 	loadBakeSave(t, db, &save)
 	db.Close()
-	if out := profile("town/" + save.Town.Staff[0].PersonID); !strings.Contains(out, "Personality: outgoing ") { // The workplace's first post.
+	if out := profile("town/" + save.Town.WorkplacePosts()[0].PersonID); !strings.Contains(out, "Personality: outgoing ") { // The workplace's first post.
 		t.Fatal(out)
 	}
 	if out := profile("town/guest"); !strings.Contains(out, "Personality: outgoing ") {

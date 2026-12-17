@@ -98,9 +98,9 @@ type Hand struct {
 
 // handOf is someone's place among the workplace's hands, or nil.
 func (b *Town) handOf(id string) *Hand {
-	for i := range b.Hands {
-		if b.Hands[i].ID == id {
-			return &b.Hands[i]
+	for i := range b.hands {
+		if b.hands[i].ID == id {
+			return &b.hands[i]
 		}
 	}
 	return nil
@@ -141,8 +141,9 @@ func (b *Town) addHands() {
 
 		h.Station = role.Station
 
-		b.Hands = append(b.Hands, h)
+		b.hands = append(b.hands, h)
 	}
+	b.putWorkforce() // workplace_staff.go
 }
 
 // handShift is a hand's shift, in minutes from midnight: the morning's or
@@ -184,14 +185,14 @@ func (b *Town) worksShifts(id string) bool {
 // validHands checks the hands: grown-up townsfolk in the staff's roles,
 // none working anywhere else, only in a sized town in a big town.
 func (b *Town) validHands() error {
-	if len(b.Hands) == 0 {
+	if len(b.hands) == 0 {
 		return nil
 	}
-	if b.Population <= townLargest || len(b.Hands) > mostHands {
+	if b.Population <= townLargest || len(b.hands) > mostHands {
 		return fmt.Errorf("hands at the workplace")
 	}
 	seen := map[string]bool{}
-	for _, h := range b.Hands {
+	for _, h := range b.hands {
 		staffRole := slices.ContainsFunc(b.staffPosts(), func(p catalog.StaffPost) bool { return p.Role == h.Role })
 		if h.Station != "prep" && h.Station != "front" {
 			return fmt.Errorf("invalid station for hand %q", h.ID)
@@ -298,8 +299,8 @@ func (b *Town) handPractice(h *Hand) []string {
 // handsPractise lets each hand at their post during their shift train.
 func (b *Town) handsPractise(tick int64) {
 	minute := b.ClockMinute(tick)
-	for i := range b.Hands {
-		h := &b.Hands[i]
+	for i := range b.hands {
+		h := &b.hands[i]
 		e := b.Entities[h.ID]
 		start, end := b.handShift(h)
 		if h.Station == "" || e.Dead || e.Seated || e.Fatigue >= fatigueLimit || minute < start || minute >= end {
@@ -370,18 +371,18 @@ func (b *Town) hireStaff() error {
 			pool = append(pool, i)
 		}
 	}
-	if len(pool) < len(b.Staff) {
-		return fmt.Errorf("a town of %d hasn't enough grown-ups for the %s's %d posts", b.Population, b.InteriorKind, len(b.Staff))
+	if len(pool) < len(b.staff) {
+		return fmt.Errorf("a town of %d hasn't enough grown-ups for the %s's %d posts", b.Population, b.InteriorKind, len(b.staff))
 	}
 	shuffle(b.Seed, "town/staff", pool)
-	for i := range b.Staff {
-		post := prefix + b.Staff[i].LocalID()
+	for i := range b.staff {
+		post := prefix + b.staff[i].LocalID()
 		hired := b.TownsfolkID(pool[i])
 		e, placeholder := b.Entities[hired], b.Entities[post]
 		e.Placement, e.RestInPlacePercent, e.MakingBouts = placeholder.Placement, placeholder.RestInPlacePercent, placeholder.MakingBouts
 		b.Entities[hired] = e
 		delete(b.Entities, post)
-		b.Staff[i].PersonID = strings.TrimPrefix(hired, prefix)
+		b.staff[i].PersonID = strings.TrimPrefix(hired, prefix)
 	}
 	return nil
 }

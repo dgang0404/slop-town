@@ -70,6 +70,9 @@ func (b *Town) workPractice(tick int64) {
 
 	for i := range b.Businesses {
 		shop := &b.Businesses[i]
+		if b.isWorkplace(shop) {
+			continue // Its staff and hands train at their stations (staff.go).
+		}
 		for _, id := range staffOf(shop) { // Helpers too (staff.go).
 			e := b.Entities[id]
 			door := b.Entities[shop.Door]

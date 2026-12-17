@@ -778,6 +778,15 @@ Piece 6 then changes only how the entry is hired: the posts and hands become the
 
 **Piece 2, first commit: one set of station words (done, 16 December 2026).** `workplace_staff.station` is now `prep` or `front`, checked by the table, like the hands' (the baker by the bench, the porter by the door); the code reads the one pair, and a post's role becomes a hand's role without translating. Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon` pass; `rebuild.py --check` matches.
 
+**Piece 2, second commit: the entry holds its people (done, 16 December 2026).**
+- The workplace's entry among the businesses now holds its people, as a shop's does: `Worker` is its first post (the baker), `Helpers` its other posts and then its hands, `Roles` each helper's role, and new fields `Job` (the keeper's own job), `Stations` (everyone's station, keeper first) and `Posts` (how many of them hold its own posts; the rest are hands). `validWorkforce` checks them.
+- `Town.Staff` and `Town.Hands` are no longer saved. Town-making keeps the posts in an unsaved working list until the entry is added; adding the entry, and adding the hands, writes them in (`putWorkforce`); loading reads them back (`readWorkforce`, in `RestoreTown`). The code that reads the posts and hands is unchanged. `WorkplacePosts()` reads them from a save for the terminal's tests.
+- `workplaceOf` (someone's shop) and the shops' training at the door skip the workplace, whose people work by their stations.
+- **A gap closed:** the workplace's posts had no career, so asked what they do the baker had no answer, while its hands and every shopkeeper did. By the same rule now, the baker is "baker at the bakery", and the porter "porter at the bakery".
+- `TestWorkplaceEntryHoldsItsPeople`: in a town of 100, the entry's people are its posts then its hands, in order, with the keeper's job, a station each and the posts' count; the keeper isn't counted as a shop's; loading reads the same posts and hands back; a missing station is refused. `TestHelpersAndHandsWorkShifts` checks the shops' helpers without the workplace, whose people it checks below.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon` pass.
+- **Next (piece 3):** stations by kind, with the bakery's supply inputs as data.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

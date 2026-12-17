@@ -266,7 +266,7 @@ type Town struct {
 	StreetID             string
 	BusinessDuty         *catalog.Duty                  `json:",omitempty"`
 	WorkJobs             map[string]catalog.Job         `json:",omitempty"`
-	Staff                []catalog.StaffPost            `json:",omitempty"`
+	staff                []catalog.StaffPost            // The workplace's posts, keeper first; kept in its entry, read from it on loading (workplace_staff.go).
 	CatalogBusinesses    []BusinessKind                 `json:",omitempty"` // Street places and jobs from the catalog.
 	CatalogWares         []catalog.Ware                 `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
 	Bugs                 []TownBug                      `json:",omitempty"` // The town's own creatures (bugs.go).
@@ -314,7 +314,7 @@ type Town struct {
 	Master               string                      `json:",omitempty"` // The martial-arts master, in a sized town (master.go).
 	Sworn                []string                    `json:",omitempty"` // Who has joined the law since the town was made (join_law.go).
 	Note                 *RewindNote                 `json:",omitempty"` // The note kept through every turning back.
-	Hands                []Hand                      `json:",omitempty"` // Townsfolk working at the workplace, in a big town (staff.go).
+	hands                []Hand                      // Townsfolk working at the workplace besides its posts, in a big town; kept in its entry (staff.go).
 	Given                map[string]string           `json:",omitempty"` // People given from outside, by the asker's key (given.go).
 	Euchre               *EuchreTable                `json:",omitempty"` // A card game at a table, if one is being played (cards.go).
 	Bridge               *BridgeTable                `json:",omitempty"` // A game of bridge at a table, if one is being played (bridge.go).

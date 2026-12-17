@@ -58,7 +58,7 @@ func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
 	}
 	b.Home.Host = h.Host
 
-	first, second := scope.WorldID+"/"+b.Staff[0].PersonID, scope.WorldID+"/"+b.Staff[1].PersonID
+	first, second := scope.WorldID+"/"+b.staff[0].PersonID, scope.WorldID+"/"+b.staff[1].PersonID
 	tick := int64(2)
 	at, station := b.shiftStation(first, tick)
 	if station == "" {

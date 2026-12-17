@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"net/url"
 	"slices"
@@ -59,17 +60,20 @@ var businessKinds = []BusinessKind{
 // Business is one business in town: its kind, its shop floor, its front
 // door, and who works there.
 type Business struct {
-	Kind    string // The ID of its kind, from the business list.
-	FloorID string
-	Cells   [][]TownCell
-	Entry   CellPosition // Where someone arrives inside.
-	Outside CellPosition // The square on the street in front of its door.
-	Door    string
-	Number  int
-	Worker  string
-	Helpers []string `json:",omitempty"` // Who else works there, in a big town (staff.go).
-	Roles   []string `json:",omitempty"` // Each helper's role, in order: a nurse, a receptionist (roles.go).
-	Money   int64    `json:",omitempty"` // Its money, for wages and supplies (money.go).
+	Kind     string // The ID of its kind, from the business list.
+	FloorID  string
+	Cells    [][]TownCell
+	Entry    CellPosition // Where someone arrives inside.
+	Outside  CellPosition // The square on the street in front of its door.
+	Door     string
+	Number   int
+	Worker   string
+	Helpers  []string `json:",omitempty"` // Who else works there, in a big town (staff.go).
+	Roles    []string `json:",omitempty"` // Each helper's role, in order: a nurse, a receptionist (roles.go).
+	Stations []string `json:",omitempty"` // At the workplace, everyone's station, keeper first: "prep" or "front" (workplace_staff.go).
+	Job      string   `json:",omitempty"` // At the workplace, the keeper's own job: the baker.
+	Posts    int      `json:",omitempty"` // At the workplace, how many of them, keeper first, hold its own posts; the rest are hands.
+	Money    int64    `json:",omitempty"` // Its money, for wages and supplies (money.go).
 }
 
 func (b *Town) businessList() []BusinessKind {
@@ -138,7 +142,7 @@ func (b *Town) businessNamed(space string) *Business {
 // workplaceOf is where someone works, or nil.
 func (b *Town) workplaceOf(id string) *Business {
 	for i := range b.Businesses {
-		if worksAt(&b.Businesses[i], id) {
+		if worksAt(&b.Businesses[i], id) && !b.isWorkplace(&b.Businesses[i]) { // The workplace's people are its staff and hands (workplace_staff.go).
 			return &b.Businesses[i]
 		}
 	}
@@ -280,8 +284,8 @@ func (b *Town) Career(id string) string {
 		}
 		return k.Job + " at the " + k.Name
 	}
-	if h := b.handOf(id); h != nil {
-		return h.Role + " at the " + b.Workplace() // staff.go
+	if bz := b.workplaceEntry(); bz != nil && worksAt(bz, id) { // Its posts and hands, by the same rule (workplace_staff.go).
+		return cmp.Or(roleOf(bz, id), bz.Job) + " at the " + b.Workplace()
 	}
 	return ""
 }

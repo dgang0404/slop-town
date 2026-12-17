@@ -39,6 +39,9 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 			return nil, fmt.Errorf("game starts in the future")
 		}
 	}
+	if err := b.readWorkforce(); err != nil { // The workplace's people, from its entry (workplace_staff.go).
+		return nil, err
+	}
 	if err := b.Validate(); err != nil {
 		return nil, err
 	}

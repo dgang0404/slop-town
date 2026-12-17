@@ -30,8 +30,8 @@ func TestTownClarification(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bakerID := "town/" + b.Staff[0].PersonID // The village's baker, a hired townsperson.
-	here := b.Entities[bakerID].Placement    // The scene is staged at work, where the baker stays (workplace_floor.go).
+	bakerID := "town/" + b.WorkplacePosts()[0].PersonID // The village's baker, a hired townsperson.
+	here := b.Entities[bakerID].Placement               // The scene is staged at work, where the baker stays (workplace_floor.go).
 	me := b.Entities[player]
 	me.Placement = here
 	b.Entities[player] = me
