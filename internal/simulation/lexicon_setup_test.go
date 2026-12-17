@@ -165,3 +165,23 @@ func foodWorkplace(_ string, draw func(string) uint64) (catalog.Workplace, error
 	kinds := []string{"bakery", "bakeshop", "confectionery", "cookhouse", "restaurant"}
 	return lexicon.Workplace(kinds[draw("baking-workplace")%uint64(len(kinds))], draw)
 }
+
+// streetKind is a kind of place the seed's town has on its street, besides
+// its workplace and the law's: a smaller town picks its places by seed from
+// its setting (full-town-cleanup.md, step 4), so no one kind is sure to be
+// there.
+func streetKind(t *testing.T, setup TownSetup, seed int64) string {
+	t.Helper()
+	c, err := fullTown(setup).NewCoordinator(Scope{"town", "main"}, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := c.town
+	for i := range b.Businesses {
+		if !b.isStation(&b.Businesses[i]) && !b.isWorkplace(&b.Businesses[i]) {
+			return b.Businesses[i].Kind
+		}
+	}
+	t.Fatal("the town has no street places")
+	return ""
+}

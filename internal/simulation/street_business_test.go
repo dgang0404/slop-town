@@ -17,7 +17,7 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 45 { // The first ten for any town, all forty-five for a big one (staff.go), the five food places last (piece 6).
+	if len(rows) != 45 { // Any town picks from its setting's (step 4), the five food places last (piece 6).
 		t.Fatal(len(rows), len(businessKinds))
 	}
 	for i, k := range businessKinds {
@@ -45,8 +45,9 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 	seen := map[string]bool{}
 	for seed := range int64(24) {
 		b := townWith(t, seed, TownTown, 0, -1, nil).town
-		if len(b.CatalogBusinesses) != smallTownBusinesses || !b.sized() {
-			t.Fatal(seed, len(b.CatalogBusinesses), b.ContentVersion)
+		// A smaller town draws from all its setting's places but the workplace's kind (step 4).
+		if places := settingPlaces(t, b.Setting); len(b.CatalogBusinesses) != len(places)-1 || !b.sized() {
+			t.Fatal(seed, len(b.CatalogBusinesses), len(places), b.ContentVersion)
 		}
 		for i := range b.Businesses {
 			k := b.kindOf(&b.Businesses[i])
@@ -103,5 +104,27 @@ func TestFoodPlacesJoinTheStreet(t *testing.T) {
 	}
 	if onStreet == 0 { // The seed picks how many kinds a large town opens.
 		t.Fatal("no food places on a large town's street")
+	}
+}
+
+// A smaller town picks its places by seed from all its setting's, not the
+// catalog's first ten (full-town-cleanup.md, step 4).
+func TestASmallTownPicksItsPlacesBySeed(t *testing.T) {
+	t.Parallel()
+	rows, err := lexicon.StreetBusinesses()
+	if err != nil {
+		t.Fatal(err)
+	}
+	beyond := map[string]bool{}
+	for seed := range int64(24) {
+		b := townWith(t, seed, TownVillage, 0, -1, nil).town
+		for i := range b.Businesses {
+			if j := slices.IndexFunc(rows, func(r catalog.StreetBusiness) bool { return r.ID == b.Businesses[i].Kind }); j >= 10 {
+				beyond[b.Businesses[i].Kind] = true
+			}
+		}
+	}
+	if len(beyond) < 5 {
+		t.Fatal("villages keep to the catalog's first ten:", beyond)
 	}
 }

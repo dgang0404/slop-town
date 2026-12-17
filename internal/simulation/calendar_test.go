@@ -32,7 +32,7 @@ func TestTownDateBoundaries(t *testing.T) {
 func TestACharacterCanMissWholeDays(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "visitor", At: "bookshop"}}}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "visitor", At: streetKind(t, TownSetup{}, 42)}}}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)
 	}

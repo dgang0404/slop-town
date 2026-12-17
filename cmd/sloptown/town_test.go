@@ -79,18 +79,25 @@ func TestMeasureTowns(t *testing.T) {
 // -businesses sets how many businesses a town has; difficulty lists them,
 // census gives each worker's career, and the player goes into one by name.
 func TestPlayInATownWithBusinesses(t *testing.T) {
+	// The seed picks a smaller town's places from its setting (full-town
+	// clean-up, step 4), so the test reads them from the town's own list.
+	listed := regexp.MustCompile(`Besides the [^,]+, the town has an? ([^,]+), an? ([^,]+) and a police station\.`)
+	first := listed.FindStringSubmatch(playSave(t, filepath.Join(t.TempDir(), "look.sqlite"), "difficulty\n", "-seed", "42", "-town", "town", "-businesses", "2"))
+	if first == nil {
+		t.Fatal("the town's places aren't listed")
+	}
+	place := first[1]
 	save := filepath.Join(t.TempDir(), "shops.sqlite")
-	input := "difficulty\n" + strings.Repeat("wait\n", 140) + strings.Repeat("go into the bookshop\n", 12) + "look\n"
+	input := "difficulty\n" + strings.Repeat("wait\n", 140) + strings.Repeat("go into the "+place+"\n", 12) + "look\n"
 	out := playSave(t, save, input, "-seed", "42", "-town", "town", "-businesses", "2")
 	var stdout, stderr bytes.Buffer
-	if code := run([]string{"census", "-db", save}, &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), "works as a bookseller at the bookshop") ||
-		!strings.Contains(stdout.String(), "works as a greengrocer at the greengrocer's") || !strings.Contains(stdout.String(), "; married to ") {
-		t.Fatal(code, stdout.String(), stderr.String())
+	if code := run([]string{"census", "-db", save}, &stdout, &stderr); code != 0 || !strings.Contains(stdout.String(), " at the "+place) ||
+		!strings.Contains(stdout.String(), " at the "+first[2]) || !strings.Contains(stdout.String(), "; married to ") {
+		t.Fatal(code, place, first[2], stdout.String(), stderr.String())
 	}
-	bookseller := regexp.MustCompile(`: ([^,]+), [^\n]*works as a bookseller at the bookshop`).FindStringSubmatch(stdout.String())
-	if !strings.Contains(out, "Besides the bakery, the town has a bookshop, a greengrocer's and a police station.") || !strings.Contains(out, "You go into the bookshop.") ||
-		bookseller == nil || !strings.Contains(out, "You see "+bookseller[1]+" here.") {
-		t.Fatal(out)
+	keeper := regexp.MustCompile(`: ([^,]+), [^\n]*works as an? [^\n]* at the ` + regexp.QuoteMeta(place) + `\b`).FindStringSubmatch(stdout.String())
+	if !strings.Contains(out, "You go into the "+place+".") || keeper == nil || !strings.Contains(out, "You see "+keeper[1]+" here.") {
+		t.Fatal(place, out)
 	}
 	if code := runTown([]string{"-play", "-db", filepath.Join(t.TempDir(), "many.sqlite"), "-town", "9", "-businesses", "9"}, strings.NewReader(""), &stdout, &stderr); code == 0 ||
 		!strings.Contains(stderr.String(), "at most 4 businesses") {

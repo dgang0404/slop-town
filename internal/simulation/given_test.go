@@ -7,9 +7,10 @@ import "testing"
 // save and reload (docs/plans/full-town-cleanup.md, step 1).
 func TestGivenPeople(t *testing.T) {
 	t.Parallel()
+	shopKind := streetKind(t, TownSetup{Town: TownTown}, 42)
 	setup := townCatalog(TownSetup{Town: TownTown, Given: []GivenPerson{
 		{Key: "customer", Name: "Wren Ashdown", Pronouns: "they", Traits: map[string]int{"warm": 9, "outgoing": 2}, At: "street"},
-		{Key: "reader", At: "bookshop"},
+		{Key: "reader", At: shopKind},
 		{Key: "friend", With: "customer", Seated: true},
 		{Key: "by the coop", With: "town/laying-coop"},
 	}})
@@ -39,8 +40,8 @@ func TestGivenPeople(t *testing.T) {
 		t.Fatal("not beside the coop")
 	}
 	shop := b.Entities[reader].Placement.Cell
-	if bz := b.businessOn(shop.FloorID); bz == nil || bz.Kind != "bookshop" {
-		t.Fatal("the reader isn't in the bookshop:", shop)
+	if bz := b.businessOn(shop.FloorID); bz == nil || bz.Kind != shopKind {
+		t.Fatal("the reader isn't in the", shopKind, shop)
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)

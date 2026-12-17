@@ -24,6 +24,7 @@ func deadVisitorTown(t *testing.T) *Coordinator {
 	if err != nil {
 		t.Fatal(err)
 	}
+	lists.Businesses = b.businessList() // The town's own places, as a pack made with the town keeps them (street_business.go).
 	b.Content = lists
 	at := b.Entities["town/player"].Placement.Cell
 	for _, step := range []CellPosition{{X: 1}, {X: -1}, {Y: 1}, {Y: -1}} {

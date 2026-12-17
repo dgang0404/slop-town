@@ -85,8 +85,7 @@ const (
 	// than a small one, has more of them, and its workplace hires hands in
 	// roles of their own, such as an apprentice or a cashier (the catalog's
 	// street_business and workplace_hand tables).
-	smallTownBusinesses = 10 // The catalog's first ten kinds, all a smaller town draws from.
-	mostOnATile         = 16 // The most of one symbol the map shows on a square.
+	mostOnATile = 16 // The most of one symbol the map shows on a square.
 )
 
 // Hand is a townsperson who works at the workplace.
