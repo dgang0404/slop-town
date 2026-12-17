@@ -850,6 +850,14 @@ The route, three commits:
 - Tests: `TestCraftsHaveTheirMaking` (lexicon: all 22 crafts, one making task each, at a bench, worded whole) and `TestTownKeepsEachPlacesWork` (a large town keeps its crafts' work, restores, and refuses work without words or a task twice).
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
 
+**Piece 4, second commit: the crafts' people work their stations (done, 16 December 2026). Piece 4 is done.**
+- `place_work.go`: on their shift, inside their own shop, a craft's keeper and helpers step to its station or back to the door by the half hour (`craftToStation`, called beside the hands' `handToPost`). Each keeps their own share of the day at the bench, a quarter to three quarters, by the seed, so no two keep the same rhythm.
+- `jobs.go`: while the shop is open, someone at the station trains the craft's own stats; by the door, the shop's door duty as before. Buying still only needs a worker on the shop's floor, so a keeper at the bench can still take the money.
+- `TestCraftsWorkTheirStations`: over eight hours in a town of 100, craft workers are seen at both the station and the door, and the craft's stats are trained.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass.
+- **Not yet:** nobody sees a smith at the anvil. The scene doesn't word what someone at a station is doing (the workplace's staff aren't worded at the bench either). That wording goes with the words push (roadmap step 4), from each task's `doing` and `thing` ("the smith is hammering the iron at the anvil").
+- **Next:** piece 5, everyone else's work (serving, keeping, tending, carrying and watching for every other place and role).
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

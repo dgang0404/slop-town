@@ -145,6 +145,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		if effect, ok := b.handToPost(id, e, act); ok {
 			return effect // To their station (staff.go).
 		}
+		if effect, ok := b.craftToStation(id, e, tick, act); ok {
+			return effect // To the craft's station, or back to the door (place_work.go).
+		}
 		return spatialEffect{}
 	case b.businessAt(at) != nil:
 		return act(Proposal{Action: ActionGoOut}) // Out of the shop first, then home.

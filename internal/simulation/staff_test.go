@@ -152,3 +152,61 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 		t.Fatal("doesn't restore")
 	}
 }
+
+// A craft's people work its station on their shift, and back by the door in
+// between, each on their own rhythm; at the station they train the craft's
+// own stats (place_work.go, full-town-cleanup.md, step 3, part 4, piece 4).
+func TestCraftsWorkTheirStations(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownCustom, 100, -1, nil)
+	b := c.town
+	crafters := map[string]*Business{}
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		if _, _, ok := b.craftStation(bz); ok {
+			for _, id := range staffOf(bz) {
+				crafters[id] = bz
+			}
+		}
+	}
+	if len(crafters) == 0 {
+		t.Fatal("no crafts in a town of 100")
+	}
+	atStation, atDoor := map[string]bool{}, map[string]bool{}
+	before := map[string]int{}
+	for id, bz := range crafters {
+		task, _, _ := b.craftStation(bz)
+		e := b.Entities[id]
+		_, sessions, _ := e.statPractice(task.Duty.Practice[0])
+		before[id] = *sessions
+	}
+	for minute := range 8 * 60 {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		now := c.town
+		for id, bz := range crafters {
+			_, station, _ := now.craftStation(bz)
+			switch now.Entities[id].Placement.Cell {
+			case station:
+				atStation[id] = true
+			case bz.Entry:
+				atDoor[id] = true
+			}
+		}
+	}
+	both, trained := 0, 0
+	for id, bz := range crafters {
+		if atStation[id] && atDoor[id] {
+			both++
+		}
+		task, _, _ := c.town.craftStation(bz)
+		e := c.town.Entities[id]
+		if _, sessions, _ := e.statPractice(task.Duty.Practice[0]); *sessions > before[id] {
+			trained++
+		}
+	}
+	if both == 0 || trained == 0 {
+		t.Fatal("of", len(crafters), "at a craft,", both, "worked both the station and the door, and", trained, "trained the craft's stats")
+	}
+}

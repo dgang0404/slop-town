@@ -68,3 +68,57 @@ func (b *Town) validPlaceWork() error {
 	}
 	return nil
 }
+
+// makingAt is a kind of place's making work, if it has any.
+func (b *Town) makingAt(kind string) (catalog.PlaceTask, bool) {
+	for _, task := range b.PlaceWork[kind] {
+		if task.Duty.Kind == "making" {
+			return task, true
+		}
+	}
+	return catalog.PlaceTask{}, false
+}
+
+// craftStation is the square of a craft's station in its own shop, if the
+// shop has a craft and its station still stands.
+func (b *Town) craftStation(bz *Business) (catalog.PlaceTask, CellPosition, bool) {
+	task, ok := b.makingAt(bz.Kind)
+	station := b.Entities[bz.FloorID+"/station"]
+	if !ok || b.isWorkplace(bz) || station.Kind != Bench || station.Gone || station.Placement.HolderID != "" {
+		return catalog.PlaceTask{}, CellPosition{}, false
+	}
+	return task, station.Placement.Cell, true
+}
+
+// atTheCraft reports whether someone working at a craft is at its station
+// this half hour, or else by the door. Each keeps their own share of the day
+// at the bench, from a quarter to three quarters of it, by the seed.
+func (b *Town) atTheCraft(id string, tick int64) bool {
+	share := 1 + seededSample(b.Seed, "craft/share/"+id, 0)%3
+	slot := uint64(townDay(tick))*48 + uint64(b.ClockMinute(tick)/30)
+	return seededSample(b.Seed, "craft/bench/"+id, slot)%4 < share
+}
+
+// craftToStation steps a craft's worker, inside their own shop on their
+// shift, to its station or back to the door, as the half hour has it.
+func (b *Town) craftToStation(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+	bz := b.workplaceOf(id)
+	if bz == nil || e.Seated || e.Placement.HolderID != "" || e.Placement.Cell.FloorID != bz.FloorID {
+		return spatialEffect{}, false
+	}
+	_, station, ok := b.craftStation(bz)
+	if !ok {
+		return spatialEffect{}, false
+	}
+	goal := bz.Entry
+	if b.atTheCraft(id, tick) {
+		goal = station
+	}
+	if e.Placement.Cell == goal {
+		return spatialEffect{}, false
+	}
+	if _, dir, ok := b.routeStep(e.Placement.Cell, func(c CellPosition) bool { return c == goal }); ok {
+		return act(Proposal{Action: ActionMove, Args: ActionArgs{Direction: dir}}), true
+	}
+	return spatialEffect{}, false
+}

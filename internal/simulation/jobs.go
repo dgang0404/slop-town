@@ -76,7 +76,12 @@ func (b *Town) workPractice(tick int64) {
 		for _, id := range staffOf(shop) { // Helpers too (staff.go).
 			e := b.Entities[id]
 			door := b.Entities[shop.Door]
-			if b.openAt(shop, tick) && door.Kind == Door && !door.Gone && !e.Seated && !e.Dead && e.HiddenBehind == "" && e.Fatigue < fatigueLimit && inReach(e.Placement.Cell, shop.Entry) {
+			if !b.openAt(shop, tick) || door.Kind != Door || door.Gone || e.Seated || e.Dead || e.HiddenBehind != "" || e.Fatigue >= fatigueLimit {
+				continue
+			}
+			if task, station, ok := b.craftStation(shop); ok && e.Placement.Cell == station {
+				b.trainAtWork(id, task.Duty.Practice, tick) // At the craft (place_work.go).
+			} else if inReach(e.Placement.Cell, shop.Entry) {
 				b.trainAtWork(id, b.BusinessDuty.Practice, tick)
 			}
 		}
