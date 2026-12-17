@@ -1003,3 +1003,6 @@ Asked whether to record the printouts at the end of part 5 with part 1's marks, 
 ## Order
 
 The owner, 14 December 2026: "do the clean-up first." It comes straight after the current workplaces step 2, before workplaces step 3, because step 3 is much smaller once the old paths are gone.
+
+### What's left, and the order (owner, 17 December 2026)
+Asked whether the clean-up was done, the owner chose to finish the small parts first: the two-circle scene on a generated place (`group_full_test.go`'s skipped helper), the 17 test files that still name `town/baker` or `town/porter` (with a test that checks none do), and step 4 (a smaller town picks its places by seed from the setting, not the catalog's first ten). Then roadmap step 2, varied layouts. Step 5 (the ~420 constants marked) and step 7 (tests on full towns) carry over.
