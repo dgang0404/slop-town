@@ -327,6 +327,9 @@ func (b *Town) validTown() error {
 		if h.Entry.FloorID != h.FloorID || !b.isFloorCell(h.Entry) || !b.isFloorCell(h.Outside) || b.cellAt(h.Outside).SpaceID != b.StreetID {
 			return fmt.Errorf("invalid way into the home of %q", id)
 		}
+		if err := b.validUpstairs(&h); err != nil { // upstairs.go
+			return err
+		}
 	}
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		if lives[b.TownsfolkID(n)] != 1 {

@@ -15,7 +15,7 @@ import (
 // homeFixtureCells are the free squares each kind of home puts furniture on,
 // by the catalog's placement name.
 var homeFixtureCells = map[string]map[string][2]int{
-	houseHome:     {"living-seat": {1, 2}, "living-wall": {0, 2}, "bedside": {4, 3}},
+	houseHome:     {"living-seat": {1, 2}, "living-wall": {0, 2}, "bedside": {2, 2}},
 	apartmentHome: {"seat": {1, 2}},
 	basementHome:  {"seat": {1, 2}},
 }
@@ -24,6 +24,18 @@ var homeFixtureCells = map[string]map[string][2]int{
 // furniture from the catalog's resident rows: somewhere to sit and a picture
 // on the wall, their names drawn for that household. Their details, smaller
 // details and quiet sounds come from the same rows as the player's home.
+
+// upstairsFixtures are the pieces that stand upstairs in a two-floor home,
+// by the bed (upstairs.go).
+var upstairsFixtures = map[string]bool{"bedside": true}
+
+// fixtureFloor is the floor of a home a piece stands on.
+func fixtureFloor(h *Home, placement string) string {
+	if h.UpFloorID != "" && upstairsFixtures[placement] {
+		return h.UpFloorID
+	}
+	return h.FloorID
+}
 
 // residentFixtureCells are the free squares in a townsperson's flat. A
 // family's house is furnished as the player's would be.
@@ -82,8 +94,8 @@ func (b *Town) furnishHome(setup TownSetup, clock *Timeline, h *Home, location, 
 		if !ok {
 			return fmt.Errorf("no placement %q in a %s", fixture.Placement, h.Kind)
 		}
-		cell := CellPosition{FloorID: h.FloorID, X: at[0], Y: at[1]}
-		if h.Cells[cell.Y][cell.X].Wall {
+		cell := CellPosition{FloorID: fixtureFloor(h, fixture.Placement), X: at[0], Y: at[1]}
+		if h.floorCells(cell.FloorID)[cell.Y][cell.X].Wall {
 			return fmt.Errorf("placement %q in a %s is a wall", fixture.Placement, h.Kind)
 		}
 		if err := b.placeRoomFixture(h.FloorID+"/"+fixture.ID, fixture, cell); err != nil {
@@ -95,25 +107,21 @@ func (b *Town) furnishHome(setup TownSetup, clock *Timeline, h *Home, location, 
 
 // validHomeFurnishing is whether a fixed piece belongs on a home's floor.
 func (b *Town) validHomeFurnishing(id string, e SpatialEntity) bool {
-	for _, h := range b.Homes {
-		_, cells, ok := residentFurnishing(h.Kind)
-		if ok && e.Placement.Cell.FloorID == h.FloorID && strings.HasPrefix(id, h.FloorID+"/") {
-			for _, at := range cells {
-				if e.Placement.Cell.X == at[0] && e.Placement.Cell.Y == at[1] {
-					return true
-				}
+	fits := func(h *Home, cells map[string][2]int) bool {
+		if !h.onFloor(e.Placement.Cell.FloorID) || !strings.HasPrefix(id, h.FloorID+"/") {
+			return false
+		}
+		for placement, at := range cells {
+			if e.Placement.Cell == (CellPosition{FloorID: fixtureFloor(h, placement), X: at[0], Y: at[1]}) {
+				return true
 			}
 		}
-	}
-
-	h := b.Home
-	if h == nil || e.Placement.Cell.FloorID != h.FloorID || !strings.HasPrefix(id, h.FloorID+"/") {
 		return false
 	}
-	for _, at := range homeFixtureCells[h.Kind] {
-		if e.Placement.Cell.X == at[0] && e.Placement.Cell.Y == at[1] {
+	for i := range b.Homes {
+		if _, cells, ok := residentFurnishing(b.Homes[i].Kind); ok && fits(&b.Homes[i], cells) {
 			return true
 		}
 	}
-	return false
+	return b.Home != nil && fits(b.Home, homeFixtureCells[b.Home.Kind])
 }

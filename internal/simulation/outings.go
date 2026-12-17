@@ -85,6 +85,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.reactTurn(id, e, tick, act); ok {
 		return effect // To a fight (fight.go).
 	}
+	if effect, ok := b.comeDown(id, e, tick, act); ok {
+		return effect // Down from the bedroom for the day (upstairs.go).
+	}
 	if effect, ok := b.breakfast(id, e, tick, act); ok {
 		return effect // Breakfast at home first (meals.go).
 	}
@@ -518,7 +521,7 @@ func (b *Town) outingOpen(place string, tick int64) bool {
 // homeOn is the home on this floor, or nil.
 func (b *Town) homeOn(floor string) *Home {
 	for i := range b.Homes {
-		if b.Homes[i].FloorID == floor {
+		if b.Homes[i].onFloor(floor) { // Upstairs too (upstairs.go).
 			return &b.Homes[i]
 		}
 	}

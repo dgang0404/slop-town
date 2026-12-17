@@ -25,7 +25,7 @@ func TestHomesAreFurnishedFromTheCatalog(t *testing.T) {
 				if strings.HasPrefix(id, b.Home.FloorID+"/") && e.Kind == Bench {
 					pieces = append(pieces, id)
 					names[e.Name] = true
-					if e.CloseDetail == "" || strings.HasSuffix(e.CloseDetail, ".") || e.Placement.Cell.FloorID != b.Home.FloorID {
+					if e.CloseDetail == "" || strings.HasSuffix(e.CloseDetail, ".") || !b.Home.onFloor(e.Placement.Cell.FloorID) {
 						t.Fatal("piece", id, e)
 					}
 				}

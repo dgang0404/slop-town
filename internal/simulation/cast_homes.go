@@ -229,6 +229,9 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 		}
 		return effect
 	}
+	if effect, ok := b.comeDown(id, e, tick, act); ok {
+		return effect // Down from the bedroom for the day (upstairs.go).
+	}
 	if effect, ok := b.breakfast(id, e, tick, act); ok {
 		return effect // Breakfast, or supper, at home first (meals.go).
 	}

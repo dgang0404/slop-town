@@ -88,6 +88,11 @@ func (b *Town) bedtime(id string, e SpatialEntity, tick int64, act func(Proposal
 	day := b.eveningOf(tick)
 	at, home := e.Placement.Cell, b.homeOf(id)
 	switch {
+	case b.homeAt(at) == home && !home.bedroom(at):
+		if effect, ok := b.homeStairStep(home, at, true, act); ok {
+			return effect, true // Up to bed (upstairs.go).
+		}
+		fallthrough
 	case b.homeAt(at) == home:
 		b.lieDown(id, &e, tick) // sleep_quality.go
 		e.Asleep, e.WakeAt, e.SleptNight = true, b.wakeTick(id, day), day

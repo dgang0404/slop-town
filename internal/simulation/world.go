@@ -309,6 +309,7 @@ type Town struct {
 	doorCache            map[string][]string // The doors on each floor (observation.go); not saved.
 	doorCacheKey         kindCacheKey
 	homeIndex            map[string]int              // Where each townsperson's home is in Homes, by floor (home.go); not saved.
+	homesIndexed         int                         // How many homes the index was made from.
 	lawOfficers          []int                       // The townsfolk the law takes on, while a town is made (law.go).
 	homeKind             string                      // The player's home to come, while a town is made, so the street keeps it a plot (street.go).
 	homePlot             *plot                       // That plot, until the home is built on it (home.go).

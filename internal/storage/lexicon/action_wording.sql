@@ -1519,6 +1519,8 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('go south','walk one square south'),
  ('go east','walk one square east'),
  ('go west','walk one square west'),
+ ('go up','climb the stairs'),
+ ('go down','go down the stairs'),
  ('go home','walk back to where you live'),
  ('go out','step outside'),
  ('go into the','walk there, opening doors on the way'),

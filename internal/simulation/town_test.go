@@ -94,7 +94,7 @@ func TestTownsfolk(t *testing.T) {
 		}
 		names[e.Name] = true
 		home := *b.homeOf(id)
-		if e.Placement.Cell != home.Entry && !b.isStaffMember(id) || !home.livesIn(id) || e.Outgoing < 1 || e.Nerves < 1 || e.Strength < 2 || e.Intellect < 2 ||
+		if e.Placement.Cell != b.wakingSquare(&home) && !b.isStaffMember(id) || !home.livesIn(id) || e.Outgoing < 1 || e.Nerves < 1 || e.Strength < 2 || e.Intellect < 2 ||
 			e.Charm < 2 || e.Coordination < 2 || e.Perception < 1 || e.EmotionalEndurance < 1 {
 			t.Fatal(id, e)
 		}

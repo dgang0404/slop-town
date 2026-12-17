@@ -221,7 +221,7 @@ func (b *Town) breakfast(id string, e SpatialEntity, tick int64, act func(Propos
 	}
 	switch {
 	case !near:
-		return act(Proposal{Action: ActionApproach, Args: ActionArgs{Target: larder}}), true
+		return b.homeWalk(e.Placement.Cell, store.Placement.Cell, act), true // By heart, at home (upstairs.go).
 	case !store.Open:
 		return act(Proposal{Action: ActionOpen, Args: ActionArgs{Target: larder}}), true
 	}

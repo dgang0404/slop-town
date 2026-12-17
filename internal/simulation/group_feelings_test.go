@@ -37,11 +37,10 @@ func tableSide(t *testing.T, b *Town) Placement {
 // as on the first morning (varied layouts, piece 1c).
 func goOutOfDoors(t *testing.T, c *Coordinator) {
 	t.Helper()
-	if !c.town.atHome(c.town.Entities["town/player"].Placement.Cell) {
-		return
-	}
-	if r := c.Submit("town/player", spatialProposal(c, "out-of-doors", ActionGoOut, ActionArgs{})); r.Status != "accepted" {
-		t.Fatal(r)
+	for step := 0; c.town.atHome(c.town.Entities["town/player"].Placement.Cell); step++ { // Down the stairs first, from a bedroom (upstairs.go).
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("out-of-doors-", step), ActionGoOut, ActionArgs{})); r.Status != "accepted" || step > 8 {
+			t.Fatal(r)
+		}
 	}
 }
 

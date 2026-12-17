@@ -44,9 +44,11 @@ const (
 // homeStyle is what makes one kind of home different from another.
 type homeStyle struct {
 	plan             [roomHeight]string
-	store, storeName string // The container kept at home, on the “c” tile.
-	store2, name2    string // A second container, on the “d” tile, for a bigger home.
-	bedName          string // The bed, on the “b” tile, or on the arrival square for “B”.
+	upPlan           [roomHeight]string // Upstairs, for a two-floor home (upstairs.go); “u” the stair's head, and its foot in plan.
+	upRooms          [roomHeight]string // Which room each square upstairs is in.
+	store, storeName string             // The container kept at home, on the “c” tile.
+	store2, name2    string             // A second container, on the “d” tile, for a bigger home.
+	bedName          string             // The bed, on the “b” tile, or on the arrival square for “B”.
 	place            PerceptionKind
 	rooms            [roomHeight]string      // For a home with several rooms: which room each square is in.
 	roomPlaces       map[byte]PerceptionKind // How each room in rooms reads.
@@ -60,9 +62,11 @@ type homeStyle struct {
 // is the place's container.
 var homeStyles = map[string]homeStyle{
 	houseHome: {
-		plan:  [roomHeight]string{"e...c", "..#..", "..#.b", "d.#.."},
-		store: "wardrobe", storeName: "wardrobe", store2: "pantry", name2: "pantry", bedName: "bed", place: InHouse,
-		rooms:      [roomHeight]string{"LLLBB", "LL#BB", "LL#BB", "LL#BB"},
+		plan:   [roomHeight]string{"eu...", "..#..", "..#..", "d.#.."},
+		upPlan: [roomHeight]string{"#####", "#u.c#", "#..b#", "#####"},
+		store:  "wardrobe", storeName: "wardrobe", store2: "pantry", name2: "pantry", bedName: "bed", place: InHouse,
+		rooms:      [roomHeight]string{"LLLLL", "LL#LL", "LL#LL", "LL#LL"}, // The stairs come down by the front door, in sight of the pantry.
+		upRooms:    [roomHeight]string{"#####", "#BBB#", "#BBB#", "#####"},
 		roomPlaces: map[byte]PerceptionKind{'L': InLivingRoom, 'B': InBedroom},
 	},
 	apartmentHome: {
@@ -102,18 +106,20 @@ func homeFor(difficulty string) string {
 
 // Home is one person's place to live, on a floor of its own.
 type Home struct {
-	Kind    string // What sort of home it is: “apartment” for now.
-	Owner   string // Whose home it is.
-	FloorID string // The home's own floor plan.
-	Cells   [][]TownCell
-	Entry   CellPosition // Where the owner arrives when they go home.
-	Outside CellPosition // Where they come out: on the street, or inside the bakery for a basement.
-	Host    string       `json:",omitempty"` // The resident whose place it is, for a basement.
-	Reason  string       `json:",omitempty"` // Why the player is staying there: the ID of a hard-luck reason.
-	Number  int          `json:",omitempty"` // A townsperson's house number on the street.
-	Door    string       `json:",omitempty"` // A townsperson's front door.
-	Members []string     `json:",omitempty"` // Everyone who lives there, Owner first, when more than one does.
-	Post    CellPosition `json:",omitzero"`  // Where the guest or the clerk spends the day: their seat at the table (cast_homes.go).
+	Kind      string // What sort of home it is: “apartment” for now.
+	Owner     string // Whose home it is.
+	FloorID   string // The home's own floor plan.
+	Cells     [][]TownCell
+	Entry     CellPosition // Where the owner arrives when they go home.
+	Outside   CellPosition // Where they come out: on the street, or inside the bakery for a basement.
+	Host      string       `json:",omitempty"` // The resident whose place it is, for a basement.
+	Reason    string       `json:",omitempty"` // Why the player is staying there: the ID of a hard-luck reason.
+	Number    int          `json:",omitempty"` // A townsperson's house number on the street.
+	Door      string       `json:",omitempty"` // A townsperson's front door.
+	Members   []string     `json:",omitempty"` // Everyone who lives there, Owner first, when more than one does.
+	UpFloorID string       `json:",omitempty"` // Upstairs, in a two-floor home (upstairs.go).
+	UpCells   [][]TownCell `json:",omitempty"`
+	Post      CellPosition `json:",omitzero"` // Where the guest or the clerk spends the day: their seat at the table (cast_homes.go).
 }
 
 // hardLuck is one reason the player is down on their luck and staying in
@@ -201,11 +207,11 @@ func (b *Town) grid(floor string) [][]TownCell {
 		return b.Cells
 	case b.sideStreetOn(floor) != nil:
 		return b.sideStreetOn(floor).Cells
-	case b.Home != nil && floor == b.Home.FloorID:
-		return b.Home.Cells
+	case b.Home != nil && b.Home.onFloor(floor):
+		return b.Home.floorCells(floor)
 	}
 	if h := b.homeOnFloor(floor); h != nil {
-		return h.Cells
+		return h.floorCells(floor)
 	}
 	if bz := b.businessOn(floor); bz != nil {
 		return bz.Cells
@@ -218,13 +224,16 @@ func (b *Town) grid(floor string) [][]TownCell {
 // added or a list rebuilt only means looking again.
 func (b *Town) homeOnFloor(floor string) *Home {
 	i, ok := b.homeIndex[floor]
-	if ok && i < len(b.Homes) && b.Homes[i].FloorID == floor {
+	if ok && i < len(b.Homes) && b.Homes[i].onFloor(floor) {
 		return &b.Homes[i]
 	}
-	if ok || len(b.homeIndex) != len(b.Homes) { // Stale, or homes added: index them again.
-		b.homeIndex = make(map[string]int, len(b.Homes))
+	if ok || b.homeIndex == nil || b.homesIndexed != len(b.Homes) { // Stale, or homes added: index them again.
+		b.homeIndex, b.homesIndexed = make(map[string]int, len(b.Homes)), len(b.Homes)
 		for i := range b.Homes {
 			b.homeIndex[b.Homes[i].FloorID] = i
+			if up := b.Homes[i].UpFloorID; up != "" {
+				b.homeIndex[up] = i
+			}
 		}
 	}
 	if i, ok := b.homeIndex[floor]; ok {
@@ -248,15 +257,10 @@ func (b *Town) atHome(cell CellPosition) bool {
 // homeAt is the home whose floor plan this square is on: the player's, or a
 // townsperson's (town.go), or nil.
 func (b *Town) homeAt(cell CellPosition) *Home {
-	if b.Home != nil && cell.FloorID == b.Home.FloorID {
+	if b.Home != nil && b.Home.onFloor(cell.FloorID) {
 		return b.Home
 	}
-	for i := range b.Homes {
-		if cell.FloorID == b.Homes[i].FloorID {
-			return &b.Homes[i]
-		}
-	}
-	return nil
+	return b.homeOnFloor(cell.FloorID)
 }
 
 // homeOf is the home this person lives in, or nil.
@@ -284,8 +288,13 @@ func (b *Town) styleOf(h *Home) homeStyle {
 // homePlace is how being at this square of the home reads: the room it is
 // in, for a home with several rooms, or the home itself.
 func (b *Town) homePlace(cell CellPosition) PerceptionKind {
-	style := b.styleOf(b.homeAt(cell))
-	if row := style.rooms[cell.Y]; cell.X < len(row) {
+	home := b.homeAt(cell)
+	style := b.styleOf(home)
+	rooms := style.rooms
+	if home.UpFloorID != "" && cell.FloorID == home.UpFloorID {
+		rooms = style.upRooms
+	}
+	if row := rooms[cell.Y]; cell.X < len(row) {
 		if room, ok := style.roomPlaces[row[cell.X]]; ok {
 			return room
 		}
@@ -335,27 +344,24 @@ func (b *Town) addHome() {
 
 		home.Outside = b.homeOf(home.Host).Outside
 	}
-	home.Cells = newCells(roomHeight)
-	for y, line := range style.plan {
-		for x, tile := range line {
-			home.Cells[y][x] = TownCell{SpaceID: home.FloorID, Wall: tile == '#'}
-			at := CellPosition{FloorID: home.FloorID, X: x, Y: y}
-			switch tile {
-			case 'B':
-				home.Entry = at
-				fallthrough
-			case 'b':
-				b.Entities[prefix+"bed"] = SpatialEntity{Name: style.bedName, Kind: Bed, Placement: Placement{Cell: at}}
-			case 'e':
-				home.Entry = at
-			case 'c':
-				b.Entities[prefix+style.store] = SpatialEntity{Name: style.storeName, Kind: Container, Placement: Placement{Cell: at}}
-			case 'd':
-				b.Entities[prefix+style.store2] = SpatialEntity{Name: style.name2, Kind: Container, Placement: Placement{Cell: at}}
-			}
+	mark := func(tile byte, at CellPosition) {
+		switch tile {
+		case 'B':
+			home.Entry = at
+			fallthrough
+		case 'b':
+			b.Entities[prefix+"bed"] = SpatialEntity{Name: style.bedName, Kind: Bed, Placement: Placement{Cell: at}}
+		case 'e':
+			home.Entry = at
+		case 'c':
+			b.Entities[prefix+style.store] = SpatialEntity{Name: style.storeName, Kind: Container, Placement: Placement{Cell: at}}
+		case 'd':
+			b.Entities[prefix+style.store2] = SpatialEntity{Name: style.name2, Kind: Container, Placement: Placement{Cell: at}}
 		}
 	}
+	home.Cells = planCells(style.plan, home.FloorID, mark)
 	b.Home = home
+	b.addUpstairs(home, mark) // The bedroom, in a house (upstairs.go); checked with the home (validUpstairs).
 }
 
 // goHome takes one step of the owner's way home: a walk to the home's
@@ -397,6 +403,11 @@ func (b *Town) goOut(actorID string, actor SpatialEntity) (spatialEffect, *actio
 	if home == nil {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-cant-go-out-from-here", "You aren't inside anywhere you can go out from.")
 	}
+	if at := actor.Placement.Cell; at.FloorID != home.FloorID { // Upstairs: down first (upstairs.go).
+		if _, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c.FloorID == home.FloorID }); ok {
+			return b.move(actorID, actor, dir)
+		}
+	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = home.Outside, "", false
 	return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: home.Outside, Target: b.placeLeft(home.FloorID)},
 		message: b.homeExitMessage(home), entityID: actorID, entity: actor}, nil
@@ -435,6 +446,9 @@ func (b *Town) validHome() error {
 				return fmt.Errorf("invalid home floor plan")
 			}
 		}
+	}
+	if err := b.validUpstairs(h); err != nil { // upstairs.go
+		return err
 	}
 	if !b.isFloorCell(h.Entry) || !b.atHome(h.Entry) || !b.isFloorCell(h.Outside) || b.atHome(h.Outside) || b.cellAt(h.Outside).SpaceID != outsideSpace {
 		return fmt.Errorf("invalid way into the home")

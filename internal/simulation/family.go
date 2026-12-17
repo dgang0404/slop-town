@@ -162,6 +162,7 @@ func (b *Town) shareHome(i int, household []string) {
 	}
 	h.Kind = kind
 	h.Cells = b.homePlan(kind, h.FloorID, &h.Entry)
+	b.addUpstairs(h, nil) // A family's house has its bedrooms upstairs (upstairs.go).
 	for _, id := range household {
 		e := b.Entities[id]
 		e.Placement = Placement{Cell: h.Entry}

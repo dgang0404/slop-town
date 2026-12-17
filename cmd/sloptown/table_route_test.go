@@ -73,6 +73,9 @@ func outOfDoors(town simulation.Town) (string, simulation.CellPosition) {
 	if town.Home != nil && at.FloorID == town.Home.FloorID {
 		return "go out\n", town.Home.Outside
 	}
+	if town.Home != nil && town.Home.UpFloorID != "" && at.FloorID == town.Home.UpFloorID {
+		return "go out\ngo out\n", town.Home.Outside // Down the stairs first.
+	}
 	return "", at
 }
 

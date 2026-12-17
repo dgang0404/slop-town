@@ -120,7 +120,9 @@ func TestTheTownPlanOnThePage(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		try.Submit(player, simulation.Proposal{Version: 1, RequestID: "out", Scope: scope, Action: simulation.ActionGoOut}) // Out of the home the day starts in.
+		for _, step := range []string{"down", "out"} { // Down from the bedroom and out of the house the day starts in.
+			try.Submit(player, simulation.Proposal{Version: 1, RequestID: step, Scope: scope, Action: simulation.ActionGoOut})
+		}
 		obs, err := try.Observe(player)
 		if err != nil {
 			t.Fatal(err)

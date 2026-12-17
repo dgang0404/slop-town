@@ -49,7 +49,7 @@ func (b *Town) startAtHome() {
 		if e.Kind != Actor || e.Dead || home == nil || !b.isFloorCell(home.Entry) {
 			continue
 		}
-		e.Placement, e.HiddenBehind, e.Seated = Placement{Cell: home.Entry}, "", false
+		e.Placement, e.HiddenBehind, e.Seated = Placement{Cell: b.wakingSquare(home)}, "", false
 		if id != b.playerID() {
 			b.lieDown(id, &e, 0) // sleep_quality.go
 			e.Asleep, e.WakeAt, e.SleptNight, e.SleptAt = true, b.wakeTick(id, 0), 0, 0
