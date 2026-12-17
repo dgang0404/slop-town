@@ -285,7 +285,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.cricketTurn(id, clock.Tick(), effect)                        // cricket.go
 			effect = b.courtshipTurn(id, clock.Tick(), effect)                      // courtship.go
 		}
-		if effect.kind == "" {
+		if effect.kind == "" || spokeThisMinute(events, id, effect) {
 			continue
 		}
 		action := primary.child(primary.Sequence+uint64(len(events))+1, id, "spatial", effect.kind, effect.payload)
@@ -314,7 +314,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		effect = b.pokerTurn(id, clock.Tick(), effect)    // holdem.go
 		effect = b.footballTurn(id, clock.Tick(), effect) // football.go
 		effect = b.cricketTurn(id, clock.Tick(), effect)  // cricket.go
-		if effect.kind == "" {
+		if effect.kind == "" || spokeThisMinute(events, id, effect) {
 			continue
 		}
 		action := primary.child(primary.Sequence+uint64(len(events))+1, id, "spatial", effect.kind, effect.payload)
@@ -325,6 +325,24 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		events = append(events, action)
 	}
 	return events, heard, nil
+}
+
+// spokeThisMinute reports whether someone's talk would be a second one
+// between the same two in one minute: two who go up to each other at once,
+// such as two out looking for each other, have one talk, and whoever spoke
+// first has spoken for both. Notebooks are written once the minute is over,
+// so the minute's own events are what tell.
+func spokeThisMinute(events []Event, id string, effect spatialEffect) bool {
+	if effect.kind != "actors_conversed" {
+		return false
+	}
+	other := effect.payload.Target
+	for _, e := range events {
+		if e.Kind == "actors_conversed" && (e.ActorID == id && e.Payload.Target == other || e.ActorID == other && e.Payload.Target == id) {
+			return true
+		}
+	}
+	return false
 }
 
 func (b *Town) validOuting(id string, e SpatialEntity) error {
