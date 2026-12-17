@@ -796,6 +796,14 @@ The route, three commits:
 2. **Tools by kind.** Each workplace kind's tool from its own list: a bakery's dough scraper or rolling pin, a confectionery's piping bag or palette knife, a restaurant's whisk or ladle.
 3. **Stations for the street's places.** Each of the 40 kinds gets its station and supplies in `room_fixture` by kind (a smith's anvil, a librarian's desk, a barber's chair), with its tool (tongs, a date stamp, shears), and `dutyEquipment` gains keeping at a `desk` and tending at a `chair`, so piece 5 can give their roles work there.
 
+**Piece 3, first commit: the workplace's supplies by kind (done, 16 December 2026).**
+- New catalog tables `workplace_input` and `workplace_customer` (`workplaces.sql`). A bakery takes in flour, eggs, barm, baking tins and mixing bowls and sends bread to the café, the tea room, the pub and the school; a confectionery takes sugar, fruit, cake tins and mixing bowls and sends cake to the sweet shop, the tea room and the café; a cookhouse flour, potatoes, fish and plates; a restaurant vegetables, fish, ale, plates and candles.
+- The nine workplace rows left the Go list (`supply_chains.go`). The town saves its workplace's `WorkplaceInputs` and `WorkplaceCustomers`, and its links are made from them (`workplaceLinks`), checked on loading.
+- A pack that replaces the supply links replaces the workplace's too (`OwnSupplyLinks`); one that adds to them keeps them, and its own link of the same name wins.
+- `TestEachWorkplaceHasItsOwnSupplies`: each kind of workplace seen over the seeds takes in its own things, and only a bakery takes baking tins.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `cmd/packcheck` pass; `rebuild.py --check` matches.
+- **Found on the way, next:** the workplace's stock is bread's too: the crate starts with a sack of flour, a porter fetches a new one each day, it runs out after so many days, and the chronicle says so (`strength.go`, `work_outcomes.go`, `changes.go`). That becomes the kind's first input, with its own weight and days, in the next commit, before the tools.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

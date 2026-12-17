@@ -41,7 +41,8 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 			return nil, err
 		}
 	}
-	b.Tasks = work.Tasks // making.go
+	b.Tasks = work.Tasks                                                  // making.go
+	b.WorkplaceInputs, b.WorkplaceCustomers = work.Inputs, work.Customers // supply_chains.go
 	b.BusinessDuty = &work.BusinessEntrance
 	if err := validateShopDuty(b.BusinessDuty); err != nil {
 		return nil, err

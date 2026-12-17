@@ -473,3 +473,40 @@ func TestBreadChain(t *testing.T) {
 		t.Fatal("doesn't restore:", b.Validate())
 	}
 }
+
+// Each kind of workplace takes in its own things and sends what it makes to
+// its own customers, from the catalog (workplace_input, workplace_customer):
+// a bakery its flour, a confectionery its sugar, never a restaurant's
+// baking tins (full-town-cleanup.md, step 3, part 4, piece 3).
+func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
+	t.Parallel()
+	seen := map[string]bool{}
+	for seed := int64(1); seed <= 60 && len(seen) < 3; seed++ {
+		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := c.town
+		if seen[b.InteriorKind] {
+			continue
+		}
+		seen[b.InteriorKind] = true
+		if len(b.WorkplaceInputs) == 0 || len(b.WorkplaceCustomers) == 0 {
+			t.Fatal(seed, b.InteriorKind, "no supplies")
+		}
+		links := b.supplyLinkList()
+		for _, in := range b.WorkplaceInputs {
+			if !slices.Contains(links, SupplyLink{"workplace-from-" + in.Supplier, workplaceSource, in.Supplier, in.Goods}) {
+				t.Fatal(seed, b.InteriorKind, in)
+			}
+		}
+		for _, l := range links {
+			if l.Customer == workplaceSource && l.Goods == "box of baking tins" && b.InteriorKind != "bakery" {
+				t.Fatal(seed, b.InteriorKind, "takes in baking tins")
+			}
+		}
+	}
+	if len(seen) < 2 {
+		t.Fatal("every seed tried has the same workplace:", seen)
+	}
+}

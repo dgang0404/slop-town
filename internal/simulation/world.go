@@ -278,6 +278,8 @@ type Town struct {
 	InteriorID           string
 	InteriorKind         string                       `json:",omitempty"`
 	WorkplaceGoods       string                       `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
+	WorkplaceInputs      []catalog.SupplyInput        `json:",omitempty"` // What the workplace takes in, from which kind of place (supply_chains.go).
+	WorkplaceCustomers   []string                     `json:",omitempty"` // Who takes what its bench makes (supply_chains.go).
 	Tasks                map[string]catalog.TaskWords // Each of the workplace's tasks' words, by action (making.go).
 	Seed                 int64
 	GeneratorVersion     int
@@ -770,6 +772,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validateTasks(); err != nil { // making.go
+		return err
+	}
+	if err := b.validWorkplaceSupply(); err != nil { // supply_chains.go
 		return err
 	}
 	if err := b.validTown(); err != nil {

@@ -124,18 +124,6 @@ var supplyLinks = []SupplyLink{
 	{"bank-from-stationer", "bank", "stationer", "box of ledgers"},
 	{"tailor-from-cobbler", "tailor", "cobbler", "box of buttons"},
 	{"vet-from-greengrocer", "vet", "greengrocer", "sack of carrots"},
-	// The bread chain: the town's own workplace gets what it bakes with. On a
-	// day after its delivery didn't come, it has nothing to send on.
-	{"workplace-from-chandler", workplaceSource, "chandler", "sack of flour"},
-	{"workplace-from-greengrocer", workplaceSource, "greengrocer", "tray of eggs"},
-	{"workplace-from-brewery", workplaceSource, "brewery", "jar of barm"},
-	{"workplace-from-smithy", workplaceSource, "smithy", "box of baking tins"},
-	{"workplace-from-pottery", workplaceSource, "pottery", "crate of mixing bowls"},
-	// The town's own workplace sends what its bench turns out (workplace_goods.go).
-	{"cafe-from-workplace", "cafe", workplaceSource, ""},
-	{"tea-room-from-workplace", "tea-room", workplaceSource, ""},
-	{"pub-from-workplace", "pub", workplaceSource, ""},
-	{"school-from-workplace", "school", workplaceSource, ""},
 }
 
 // workplaceSource stands for the town's own workplace, the bakery or its like,
@@ -306,10 +294,48 @@ func (b *Town) chainHours(bz *Business) (opens, closes int64) {
 
 // supplyLinkList is the town's links: its packs', or the base game's.
 func (b *Town) supplyLinkList() []SupplyLink {
+	links := supplyLinks
 	if b.Content != nil && len(b.Content.SupplyLinks) > 0 {
-		return b.Content.SupplyLinks
+		links = b.Content.SupplyLinks
+		if b.Content.OwnSupplyLinks {
+			return links
+		}
 	}
-	return supplyLinks
+	own := b.workplaceLinks()
+	if len(own) == 0 {
+		return links
+	}
+	out := slices.Clone(links)
+	for _, l := range own {
+		if !slices.ContainsFunc(out, func(o SupplyLink) bool { return o.ID == l.ID }) { // A pack's own link of the same name wins.
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// workplaceLinks are the town's own workplace's links, from its kind's rows
+// in the catalog (workplace_input, workplace_customer): what it takes in,
+// and who takes what its bench makes.
+func (b *Town) workplaceLinks() []SupplyLink {
+	var out []SupplyLink
+	for _, in := range b.WorkplaceInputs {
+		out = append(out, SupplyLink{"workplace-from-" + in.Supplier, workplaceSource, in.Supplier, in.Goods})
+	}
+	for _, customer := range b.WorkplaceCustomers {
+		out = append(out, SupplyLink{customer + "-from-workplace", customer, workplaceSource, ""})
+	}
+	return out
+}
+
+// validWorkplaceSupply checks the workplace's own links.
+func (b *Town) validWorkplaceSupply() error {
+	for _, l := range b.workplaceLinks() {
+		if !validSupplyLink(l) {
+			return fmt.Errorf("invalid workplace supply %q", l.ID)
+		}
+	}
+	return nil
 }
 
 // validSupplyLink checks a pack's link: kinds as IDs, and goods named

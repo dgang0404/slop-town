@@ -29,6 +29,8 @@ type wordIndex struct {
 	jobs             map[string]map[string]catalog.Job
 	workplaceKinds   []string
 	goods            map[string]string                       // workplace kind → what its bench turns out
+	inputs           map[string][]catalog.SupplyInput        // workplace kind → what it takes in
+	customers        map[string][]string                     // workplace kind → who takes what it makes
 	taskWords        map[string]map[string]catalog.TaskWords // workplace kind → action → its words there
 	fixtures         map[string][]roomFixtureRow
 	hints            map[string]string
@@ -249,6 +251,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := c.readTaskWords(ctx, conn); err != nil {
 		return nil, err
 	}
+	if err := c.readWorkplaceSupply(ctx, conn); err != nil {
+		return nil, err
+	}
 	if err := c.readLawOffices(ctx, conn); err != nil {
 		return nil, err
 	}
@@ -440,6 +445,8 @@ func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
 	}
 	work.Kind = c.workplaceKinds[draw("baking-workplace")%uint64(len(c.workplaceKinds))]
 	work.Goods = c.goods[work.Kind]
+	work.Inputs = slices.Clone(c.inputs[work.Kind])
+	work.Customers = slices.Clone(c.customers[work.Kind])
 	work.Tasks = map[string]catalog.TaskWords{}
 	for action, words := range c.taskWords[work.Kind] {
 		work.Tasks[action] = words
@@ -796,6 +803,42 @@ func PlaceRoles() (map[string][]catalog.PlaceRole, error) {
 		roles[k] = slices.Clone(v)
 	}
 	return roles, nil
+}
+
+// readWorkplaceSupply reads what each workplace kind takes in and who takes
+// what it makes (full-town-cleanup.md, step 3, part 4, piece 3).
+func (c *wordIndex) readWorkplaceSupply(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT workplace,supplier,goods FROM workplace_input ORDER BY workplace,list_order")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	c.inputs = map[string][]catalog.SupplyInput{}
+	for rows.Next() {
+		var kind string
+		var in catalog.SupplyInput
+		if err := rows.Scan(&kind, &in.Supplier, &in.Goods); err != nil {
+			return err
+		}
+		c.inputs[kind] = append(c.inputs[kind], in)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	takers, err := conn.QueryContext(ctx, "SELECT workplace,customer FROM workplace_customer ORDER BY workplace,customer")
+	if err != nil {
+		return err
+	}
+	defer takers.Close()
+	c.customers = map[string][]string{}
+	for takers.Next() {
+		var kind, customer string
+		if err := takers.Scan(&kind, &customer); err != nil {
+			return err
+		}
+		c.customers[kind] = append(c.customers[kind], customer)
+	}
+	return takers.Err()
 }
 
 // readTaskWords reads each task's words at each workplace kind

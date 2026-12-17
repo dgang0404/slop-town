@@ -92,6 +92,7 @@ type TownContent struct {
 	Goals            []Goal              `json:",omitempty"` // Empty in a practice town.
 	Plays            []Play              `json:",omitempty"` // Empty in saves made before plays; the base list then.
 	SupplyLinks      []SupplyLink        `json:",omitempty"` // The base list when empty (supply_chains.go).
+	OwnSupplyLinks   bool                `json:",omitempty"` // A pack replaced the links, the workplace's own among them (supply_chains.go).
 	Themes           []string            `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 	Voice            map[string]string   `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
 	VoiceFrom        map[string]string   `json:",omitempty"` // Which pack each voice line came from, for the marked printouts (trace.go).
@@ -163,6 +164,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		if c.SupplyLinks, err = applyList(c.SupplyLinks, p.SupplyLinks, func(l SupplyLink) string { return l.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, supply links: %w", p.Ref.ID, err)
+		}
+		if p.SupplyLinks != nil && p.SupplyLinks.Mode == ListReplace {
+			c.OwnSupplyLinks = true // Its list is the whole of it: the workplace's own links go too.
 		}
 		if c.Weapons, err = applyList(c.Weapons, p.Weapons, func(w Weapon) string { return w.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, weapons: %w", p.Ref.ID, err)

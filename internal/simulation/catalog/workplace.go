@@ -15,6 +15,8 @@ type Workplace struct {
 	Kind             string
 	Goods            string               // What the bench turns out: “bread”, or “cake” at a confectionery.
 	Tasks            map[string]TaskWords // Each task's words here, by its action: “make” is kneading at a bakery.
+	Inputs           []SupplyInput        // What it takes in, and from which kind of place.
+	Customers        []string             // The kinds of place that take what its bench makes.
 	Entrance         string
 	Staff            []StaffPost
 	Hands            []HandRole // Roles a big town's workplace also hires hands for.
@@ -30,6 +32,12 @@ type TaskWords struct {
 	Rough, Good               string
 	MinutesLeast, MinutesMost int64
 	RestLeast, RestMost       int64
+}
+
+// SupplyInput is something a workplace takes in, and the kind of place on
+// the street it comes from: a sack of flour from the chandler.
+type SupplyInput struct {
+	Supplier, Goods string
 }
 
 // HandRole is a role a big town's workplace hires hands for, besides its

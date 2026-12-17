@@ -323,3 +323,39 @@ INSERT INTO shop_ware(kind, list_order, name, least, most, food) VALUES
  ('bindery', 2, 'bookmark', 1, 3, 0),
  ('chandler', 1, 'box of candles', 3, 6, 0),
  ('chandler', 2, 'tin of lamp oil', 4, 7, 0);
+
+-- What each kind of workplace takes in, from which kind of place on the
+-- street, and who takes what its bench makes (full-town-cleanup.md, step 3,
+-- part 4, piece 3). Each is a supply chain's link, carried by the supplier's
+-- helpers or the workplace's hands (supply_chains.go). No meat: the base
+-- game's meat is the coop's eggs.
+CREATE TABLE workplace_input (
+ workplace TEXT NOT NULL REFERENCES workplace_goods(workplace),
+ list_order INTEGER NOT NULL CHECK (list_order > 0),
+ supplier TEXT NOT NULL REFERENCES street_business(kind),
+ goods TEXT NOT NULL CHECK (length(goods) <= 40),
+ PRIMARY KEY (workplace, list_order)
+) WITHOUT ROWID;
+INSERT INTO workplace_input VALUES
+ ('bakery',1,'chandler','sack of flour'),('bakery',2,'greengrocer','tray of eggs'),('bakery',3,'brewery','jar of barm'),
+ ('bakery',4,'smithy','box of baking tins'),('bakery',5,'pottery','crate of mixing bowls'),
+ ('bakeshop',1,'chandler','sack of flour'),('bakeshop',2,'greengrocer','tray of eggs'),('bakeshop',3,'brewery','jar of barm'),
+ ('bakeshop',4,'pottery','crate of mixing bowls'),
+ ('confectionery',1,'chandler','sack of sugar'),('confectionery',2,'greengrocer','basket of fruit'),
+ ('confectionery',3,'smithy','box of cake tins'),('confectionery',4,'pottery','crate of mixing bowls'),
+ ('cookhouse',1,'chandler','sack of flour'),('cookhouse',2,'greengrocer','sack of potatoes'),
+ ('cookhouse',3,'fishmonger','basket of fish'),('cookhouse',4,'pottery','crate of plates'),
+ ('restaurant',1,'greengrocer','crate of vegetables'),('restaurant',2,'fishmonger','basket of fish'),
+ ('restaurant',3,'brewery','barrel of ale'),('restaurant',4,'pottery','crate of plates'),
+ ('restaurant',5,'chandler','box of candles');
+CREATE TABLE workplace_customer (
+ workplace TEXT NOT NULL REFERENCES workplace_goods(workplace),
+ customer TEXT NOT NULL REFERENCES street_business(kind),
+ PRIMARY KEY (workplace, customer)
+) WITHOUT ROWID;
+INSERT INTO workplace_customer VALUES
+ ('bakery','cafe'),('bakery','tea-room'),('bakery','pub'),('bakery','school'),
+ ('bakeshop','cafe'),('bakeshop','tea-room'),('bakeshop','school'),
+ ('confectionery','sweet-shop'),('confectionery','tea-room'),('confectionery','cafe'),
+ ('cookhouse','pub'),('cookhouse','school'),
+ ('restaurant','pub');

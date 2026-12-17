@@ -14,6 +14,8 @@ The `law_office` table lists a town's possible law, of which the seed picks one:
 
 Each task in `work_task` has its kind, one of the six kinds of work (making, carrying, serving, keeping, tending, watching). The `task_words` table gives every task a workplace kind's jobs do its own words there: the verb and its forms (knead, kneading, kneaded), the thing worked (the dough, the flour, a customer), the two ways a session turns out, and two ranges in minutes, the seed picking within each for a town: how long a session takes, and how long before another one teaches anything (the dough rising, the icing setting). Every task a workplace's jobs do must have a row ([full-town clean-up](../../../docs/plans/full-town-cleanup.md), step 3, part 4, piece 3).
 
+The `workplace_input` table gives each workplace kind what it takes in and from which kind of place on the street (a bakery's sack of flour from the chandler, a restaurant's basket of fish from the fishmonger), and `workplace_customer` the kinds of place that take what its bench makes. Each row is a supply chain's link for a town whose workplace is that kind. A pack that replaces the supply links replaces these too.
+
 The `workplace_hand` table lists roles each workplace kind hires hands for in a big town besides its staff's own, such as an apprentice or a cashier, each a WordNet noun with how it's written and its station: `prep` by the bench or `front` by the door (version 258).
 
 To reproduce the database, download [Princeton’s WordNet 3.1 dictionary](https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz). Its SHA-256 is `3f7d8be8ef6ecc7167d39b10d66954ec734280b5bdcd57f7d9eafe429d11c22a`. From this directory run the following with a fresh output path.
