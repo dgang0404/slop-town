@@ -49,12 +49,12 @@ func TestStaffRolesDontClashWithTheTable(t *testing.T) {
 	}
 }
 
-// A big town draws from forty kinds of business, the first ten of them the
-// ones a smaller town keeps to, and each workplace has roles of its own for
-// a big town's hands.
+// A big town draws from forty-five kinds of business, the first ten of them
+// the ones a smaller town keeps to, the five food places last (piece 6), and
+// each workplace has roles of its own for a big town's hands.
 func TestBigTownCareers(t *testing.T) {
 	kinds, err := StreetBusinesses()
-	if err != nil || len(kinds) != 40 || kinds[9].ID != "library" {
+	if err != nil || len(kinds) != 45 || kinds[9].ID != "library" || kinds[40].ID != "bakery" {
 		t.Fatal(len(kinds), err)
 	}
 	workplaces, err := WorkplaceKinds()

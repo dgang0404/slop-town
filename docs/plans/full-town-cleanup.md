@@ -894,6 +894,12 @@ So three commits, short tests after each:
 2. **The workplace is hired from its kind's roles.** Its keeper, posts, jobs and hands come from the street kind's `place_role` and `role_work` for any kind, its station is a bench, desk or chair, and its stock, supplies and goods come where the kind has them. The workplace-only tables go.
 3. **The seed picks among all the town's kinds**, the player gets a role among its roles (their career reads "apprentice at the smithy"), and their `work` is that role's task. The old seeds' expectations in tests move with it; the printouts are recorded at the end of the roadmap as planned.
 
+**Piece 6, first commit: the food places join the street (done, 17 December 2026).**
+- Bakery, bakeshop, confectionery, cookhouse and restaurant are street kinds 41 to 45, after the forty, so a smaller town's first ten don't change. Each has its roles (from its hands, with the old second post first: the bakery's porter, the bakeshop's steward, the confectionery's salesperson, the restaurant's server), a bench station (an oven, a slab or a range), its own tool, two wares (a loaf of bread and a currant bun at the bakery; a plate of fish and a bowl of soup at the restaurant), a place in all six settings, and its role work from its existing task words, plus washing the pots for the dishwashers.
+- The street leaves out the workplace's own kind (`street_business.go`), so a town has one bakery, not two.
+- Tests: `TestFoodPlacesJoinTheStreet` (a large town has food places on its street, never the workplace's own kind, each with its work and wares); the catalog counts become forty-five; `TestSettingEras` expects every place of the setting but the workplace's kind.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

@@ -372,3 +372,39 @@ INSERT INTO flavour_place(flavour, list_order, kind) VALUES
  ('riverside', 2, 'pub'),
  ('riverside', 3, 'tea-room'),
  ('riverside', 4, 'florist');
+
+-- The food places join the street (full-town-cleanup.md, step 3, part 4,
+-- piece 6): bakery, bakeshop, confectionery, cookhouse and restaurant are
+-- street kinds like the rest, so any town can have them; the street leaves
+-- out the player's workplace's own kind.
+INSERT INTO place_in_setting(setting, kind) VALUES
+ ('present-day','bakery'),
+ ('present-day','bakeshop'),
+ ('present-day','confectionery'),
+ ('present-day','cookhouse'),
+ ('present-day','restaurant'),
+ ('twenties','bakery'),
+ ('twenties','bakeshop'),
+ ('twenties','confectionery'),
+ ('twenties','cookhouse'),
+ ('twenties','restaurant'),
+ ('fifties','bakery'),
+ ('fifties','bakeshop'),
+ ('fifties','confectionery'),
+ ('fifties','cookhouse'),
+ ('fifties','restaurant'),
+ ('after-the-floods','bakery'),
+ ('after-the-floods','bakeshop'),
+ ('after-the-floods','confectionery'),
+ ('after-the-floods','cookhouse'),
+ ('after-the-floods','restaurant'),
+ ('colony','bakery'),
+ ('colony','bakeshop'),
+ ('colony','confectionery'),
+ ('colony','cookhouse'),
+ ('colony','restaurant'),
+ ('garden-town','bakery'),
+ ('garden-town','bakeshop'),
+ ('garden-town','confectionery'),
+ ('garden-town','cookhouse'),
+ ('garden-town','restaurant');

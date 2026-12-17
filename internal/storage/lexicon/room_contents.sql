@@ -357,3 +357,36 @@ INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_
  ('*shop/watchmaker', 1, 'station', 'bench', 'station-watchmaker', 'station-detail', 'fixture-name', 'station'),
  ('*shop/watchmaker', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'shop-supplies'),
  ('*shop/watchmaker', 3, 'tool', 'item', 'tool-watchmaker', 'utensil-detail', 'fixture-name', 'shop-tool');
+
+-- The food places join the street (full-town-cleanup.md, step 3, part 4,
+-- piece 6): bakery, bakeshop, confectionery, cookhouse and restaurant are
+-- street kinds like the rest, so any town can have them; the street leaves
+-- out the player's workplace's own kind.
+INSERT INTO street_station VALUES
+ ('bakery','bench'),
+ ('bakeshop','bench'),
+ ('confectionery','bench'),
+ ('cookhouse','bench'),
+ ('restaurant','bench');
+INSERT INTO choice VALUES
+ ('station-bakery','noun','oven'),('station-bakery','noun','workbench'),
+ ('station-bakeshop','noun','oven'),('station-bakeshop','noun','workbench'),
+ ('station-confectionery','noun','slab'),('station-confectionery','noun','workbench'),
+ ('station-cookhouse','noun','range'),('station-cookhouse','noun','stove'),
+ ('station-restaurant','noun','range'),('station-restaurant','noun','stove');
+INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_role, detail_pattern, name_pattern, placement) VALUES
+ ('*shop/bakery', 1, 'station', 'bench', 'station-bakery', 'station-detail', 'fixture-name', 'station'),
+ ('*shop/bakery', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'shop-supplies'),
+ ('*shop/bakery', 3, 'tool', 'item', 'tool-bakery', 'utensil-detail', 'fixture-name', 'shop-tool'),
+ ('*shop/bakeshop', 1, 'station', 'bench', 'station-bakeshop', 'station-detail', 'fixture-name', 'station'),
+ ('*shop/bakeshop', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'shop-supplies'),
+ ('*shop/bakeshop', 3, 'tool', 'item', 'tool-bakeshop', 'utensil-detail', 'fixture-name', 'shop-tool'),
+ ('*shop/confectionery', 1, 'station', 'bench', 'station-confectionery', 'station-detail', 'fixture-name', 'station'),
+ ('*shop/confectionery', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'shop-supplies'),
+ ('*shop/confectionery', 3, 'tool', 'item', 'tool-confectionery', 'utensil-detail', 'fixture-name', 'shop-tool'),
+ ('*shop/cookhouse', 1, 'station', 'bench', 'station-cookhouse', 'station-detail', 'fixture-name', 'station'),
+ ('*shop/cookhouse', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'shop-supplies'),
+ ('*shop/cookhouse', 3, 'tool', 'item', 'tool-cookhouse', 'utensil-detail', 'fixture-name', 'shop-tool'),
+ ('*shop/restaurant', 1, 'station', 'bench', 'station-restaurant', 'station-detail', 'fixture-name', 'station'),
+ ('*shop/restaurant', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'shop-supplies'),
+ ('*shop/restaurant', 3, 'tool', 'item', 'tool-restaurant', 'utensil-detail', 'fixture-name', 'shop-tool');

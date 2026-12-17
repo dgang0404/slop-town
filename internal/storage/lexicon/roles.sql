@@ -285,3 +285,59 @@ INSERT INTO role_work VALUES
  ('vet','veterinary nurse','nurse'),
  ('watchmaker','','regulate'),
  ('watchmaker','apprentice','regulate');
+
+-- The food places join the street (full-town-cleanup.md, step 3, part 4,
+-- piece 6): bakery, bakeshop, confectionery, cookhouse and restaurant are
+-- street kinds like the rest, so any town can have them; the street leaves
+-- out the player's workplace's own kind.
+INSERT INTO task_words VALUES
+ ('bakeshop','wash-up','wash','washing','washed','the pots','You wash the pots, but leave them greasy.','You wash the pots until they squeak.',4,7,40,60),
+ ('cookhouse','wash-up','wash','washing','washed','the pots','You wash the pots, but leave them greasy.','You wash the pots until they squeak.',4,7,40,60),
+ ('restaurant','wash-up','wash','washing','washed','the pots','You wash the pots, but leave them greasy.','You wash the pots until they squeak.',4,7,40,60);
+INSERT INTO place_role(kind, list_order, role, least, most) VALUES
+ ('bakery', 1, 'porter', 1, 1),
+ ('bakery', 2, 'apprentice', 0, 1),
+ ('bakery', 3, 'cashier', 0, 1),
+ ('bakery', 4, 'courier', 0, 1),
+ ('bakeshop', 1, 'steward', 1, 1),
+ ('bakeshop', 2, 'apprentice', 0, 1),
+ ('bakeshop', 3, 'dishwasher', 0, 1),
+ ('bakeshop', 4, 'shop assistant', 0, 1),
+ ('confectionery', 1, 'salesperson', 1, 1),
+ ('confectionery', 2, 'pastry cook', 0, 1),
+ ('confectionery', 3, 'cashier', 0, 1),
+ ('confectionery', 4, 'shop assistant', 0, 1),
+ ('cookhouse', 1, 'steward', 1, 1),
+ ('cookhouse', 2, 'apprentice', 0, 1),
+ ('cookhouse', 3, 'dishwasher', 0, 1),
+ ('cookhouse', 4, 'courier', 0, 1),
+ ('restaurant', 1, 'server', 1, 1),
+ ('restaurant', 2, 'waiter', 0, 2),
+ ('restaurant', 3, 'cashier', 0, 1),
+ ('restaurant', 4, 'dishwasher', 0, 1);
+INSERT INTO role_work VALUES
+ ('bakery','','make'),
+ ('bakeshop','','make'),
+ ('confectionery','','make'),
+ ('cookhouse','','make'),
+ ('restaurant','','make'),
+ ('bakery','porter','restock'),
+ ('bakery','apprentice','make'),
+ ('bakery','cashier','serve'),
+ ('bakery','courier','restock'),
+ ('bakeshop','steward','restock'),
+ ('bakeshop','apprentice','make'),
+ ('bakeshop','dishwasher','wash-up'),
+ ('bakeshop','shop assistant','serve'),
+ ('confectionery','salesperson','serve'),
+ ('confectionery','pastry cook','make'),
+ ('confectionery','cashier','serve'),
+ ('confectionery','shop assistant','serve'),
+ ('cookhouse','steward','restock'),
+ ('cookhouse','apprentice','make'),
+ ('cookhouse','dishwasher','wash-up'),
+ ('cookhouse','courier','restock'),
+ ('restaurant','server','serve'),
+ ('restaurant','waiter','serve'),
+ ('restaurant','cashier','serve'),
+ ('restaurant','dishwasher','wash-up');

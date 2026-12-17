@@ -453,3 +453,20 @@ INSERT INTO workplace_stock VALUES
  ('confectionery','sack of sugar',4,6,3,5),
  ('cookhouse','sack of potatoes',6,8,1,3),
  ('restaurant','crate of vegetables',5,7,1,2);
+
+-- The food places join the street (full-town-cleanup.md, step 3, part 4,
+-- piece 6): bakery, bakeshop, confectionery, cookhouse and restaurant are
+-- street kinds like the rest, so any town can have them; the street leaves
+-- out the player's workplace's own kind.
+INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens, closes) VALUES
+ (41, 'bakery', 'bakery', 'baker', 'bakery', 'baker', 6, 15),
+ (42, 'bakeshop', 'bakeshop', 'cook', 'bakeshop', 'cook', 7, 16),
+ (43, 'confectionery', 'confectionery', 'chef', 'confectionery', 'chef', 9, 17),
+ (44, 'cookhouse', 'cookhouse', 'cook', 'cookhouse', 'cook', 11, 20),
+ (45, 'restaurant', 'restaurant', 'chef', 'restaurant', 'chef', 12, 22);
+INSERT INTO shop_ware(kind, list_order, name, least, most, food) VALUES
+ ('bakery', 1, 'loaf of bread', 2, 4, 1), ('bakery', 2, 'currant bun', 1, 2, 1),
+ ('bakeshop', 1, 'loaf of bread', 2, 4, 1), ('bakeshop', 2, 'pasty', 3, 5, 1),
+ ('confectionery', 1, 'slice of cake', 3, 6, 1), ('confectionery', 2, 'iced bun', 1, 3, 1),
+ ('cookhouse', 1, 'bowl of stew', 3, 6, 1), ('cookhouse', 2, 'plate of eggs', 3, 5, 1),
+ ('restaurant', 1, 'plate of fish', 8, 14, 1), ('restaurant', 2, 'bowl of soup', 4, 7, 1);

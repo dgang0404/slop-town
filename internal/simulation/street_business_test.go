@@ -17,7 +17,7 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 40 { // The first ten for any town, all forty for a big one (staff.go).
+	if len(rows) != 45 { // The first ten for any town, all forty-five for a big one (staff.go), the five food places last (piece 6).
 		t.Fatal(len(rows), len(businessKinds))
 	}
 	for i, k := range businessKinds {
@@ -76,5 +76,32 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 	}
 	if !restores(t, b, c) {
 		t.Fatal("a pack's street job doesn't restore")
+	}
+}
+
+// The food places are street kinds like the rest, so a large town can have
+// a bakery or a restaurant on its street, never the workplace's own kind,
+// which is that kind's place in town (full-town-cleanup.md, step 3, part 4,
+// piece 6).
+func TestFoodPlacesJoinTheStreet(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownLarge, 0, -1, nil).town
+	food := []string{"bakery", "bakeshop", "confectionery", "cookhouse", "restaurant"}
+	onStreet := 0
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		if b.notShop(bz) || !slices.Contains(food, bz.Kind) {
+			continue
+		}
+		if bz.Kind == b.InteriorKind {
+			t.Fatal("a second", bz.Kind, "beside the workplace")
+		}
+		if _, _, ok := b.workSpot(bz, bz.Worker); !ok || len(b.waresOf(bz)) == 0 {
+			t.Fatal(bz.Kind, "without work or wares")
+		}
+		onStreet++
+	}
+	if onStreet == 0 { // The seed picks how many kinds a large town opens.
+		t.Fatal("no food places on a large town's street")
 	}
 }

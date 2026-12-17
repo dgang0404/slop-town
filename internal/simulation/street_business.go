@@ -32,6 +32,7 @@ func (setup TownSetup) streetBusinessKinds(b *Town) ([]BusinessKind, error) {
 		if kinds, err = b.inSetting(setup, kinds); err != nil { // setting_era.go
 			return nil, err
 		}
+		kinds = slices.DeleteFunc(kinds, func(k BusinessKind) bool { return k.ID == b.InteriorKind }) // The workplace is that kind's place in town (piece 6).
 		if !setup.bigTown() && len(kinds) > smallTownBusinesses {
 			kinds = kinds[:smallTownBusinesses] // A smaller town keeps to the catalog's first ten (staff.go).
 		}

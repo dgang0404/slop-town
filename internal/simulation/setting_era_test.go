@@ -23,7 +23,8 @@ func TestSettingEras(t *testing.T) {
 	for seed := int64(1); seed <= 30; seed++ {
 		b := townWith(t, seed, TownLarge, 0, -1, nil).town
 		i := slices.IndexFunc(settings, func(s catalog.Setting) bool { return s.ID == b.Setting })
-		if i < 0 || len(b.CatalogBusinesses) != len(settings[i].Places) {
+		// Every place the setting has, but the workplace's own kind (piece 6).
+		if i < 0 || len(b.CatalogBusinesses) != len(settings[i].Places)-1 || slices.ContainsFunc(b.CatalogBusinesses, func(k BusinessKind) bool { return k.ID == b.InteriorKind }) {
 			t.Fatal(seed, b.Setting, len(b.CatalogBusinesses))
 		}
 		if world := b.settingLine(settingWorld); world == "" || (settings[i].Era != eraPresent) == strings.HasPrefix(world, "Present day") {
