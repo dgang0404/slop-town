@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+// A shop's floor is drawn by the seed, as the workplace's is (world
+// generation, round two; full-town-cleanup.md, step 3, part 4, piece 3): a
+// room the seed sizes, with a spot for its counter by the way in ('k'), its
+// station ('p') and its supplies ('c'). What stands on each spot comes from
+// the shop's kind in the catalog (room_contents.sql). Drawing it again from
+// the seed and the floor's ID gives the same floor, which is how a loaded
+// shop is checked.
+
+var shopSpec = interiorSpec{MinWidth: 4, MaxWidth: 6, MinHeight: 3, MaxHeight: 4, Rooms: []roomSpec{
+	{Tag: 'S', Fixtures: []byte{'k', 'p', 'c'}},
+}}
+
+// shopPlacements are the catalog's placements on a shop's floor, by spot.
+var shopPlacements = map[string]byte{"shop-front": 'k', "station": 'p', "shop-supplies": 'c'}
+
+// shopFloor draws a shop's floor: its squares, and each marked spot, the
+// way in ('e') among them.
+func (b *Town) shopFloor(floorID string) ([][]TownCell, map[byte]CellPosition, error) {
+	plan, err := planInterior(b.Seed, "shop/plan/"+floorID, shopSpec)
+	if err != nil {
+		return nil, nil, err
+	}
+	cells := newCellsWide(len(plan.Plan), len(plan.Plan[0]))
+	marks := map[byte]CellPosition{}
+	for y, row := range plan.Plan {
+		for x := range row {
+			cells[y][x] = TownCell{SpaceID: floorID, Wall: row[x] == '#'}
+			if row[x] != '#' && row[x] != '.' {
+				marks[row[x]] = CellPosition{FloorID: floorID, X: x, Y: y}
+			}
+		}
+	}
+	return cells, marks, nil
+}
+
+// shopSpot is the square a catalog placement names on a shop's floor.
+func (b *Town) shopSpot(bz *Business, placement string) (CellPosition, bool) {
+	mark, ok := shopPlacements[placement]
+	if !ok {
+		return CellPosition{}, false
+	}
+	if b.townKept(bz) { // The law's station and the graveyard keep their fixed room: a counter beside the way in.
+		east := bz.Entry
+		east.X++
+		return east, placement == "shop-front" && b.isFloorCell(east)
+	}
+	_, marks, err := b.shopFloor(bz.FloorID)
+	if err != nil {
+		return CellPosition{}, false
+	}
+	at, ok := marks[mark]
+	return at, ok
+}

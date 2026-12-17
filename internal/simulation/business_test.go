@@ -247,3 +247,35 @@ func shopCount(b *Town) int {
 	}
 	return n
 }
+
+// Shops' floors are drawn by the seed, each its own size, with its counter
+// on its marked spot; a floor that isn't what the seed draws is refused
+// (shop_floor.go, full-town-cleanup.md, step 3, part 4, piece 3).
+func TestShopFloorsAreDrawn(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	sizes := map[[2]int]bool{}
+	var shop *Business
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		if b.notShop(bz) {
+			continue
+		}
+		shop = bz
+		sizes[[2]int{len(bz.Cells), len(bz.Cells[0])}] = true
+		if at, ok := b.shopSpot(bz, "shop-front"); !ok || b.Entities[bz.FloorID+"/counter"].Placement.Cell != at || !b.isFloorCell(at) {
+			t.Fatal(bz.Kind, at, b.Entities[bz.FloorID+"/counter"].Placement)
+		}
+	}
+	if shop == nil || len(sizes) < 2 {
+		t.Fatal("every shop the same size:", sizes)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("drawn shops don't restore")
+	}
+	shop.Cells[1][1].Wall = !shop.Cells[1][1].Wall
+	if b.validBusinesses() == nil {
+		t.Fatal("a changed shop floor passed")
+	}
+}

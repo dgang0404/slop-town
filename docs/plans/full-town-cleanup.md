@@ -822,6 +822,12 @@ The route, three commits:
 1. **Shops' floors drawn by the seed**, as the workplace's is (owner, 16 December 2026: insides by seed and kind in the clean-up): each shop gets a room the seed sizes, with a spot for its counter, its station and its supplies. Loading checks a shop's floor by drawing it again. The law's station and the graveyard keep their fixed room until their own turn.
 2. **Each kind's station, supplies and tool** in the catalog, placed on those spots, with keeping at a `desk` and tending at a `chair`.
 
+**First of the two: shops' floors drawn by the seed (done, 16 December 2026).**
+- `shop_floor.go`: each shop's floor is drawn by `planInterior` from the seed and its floor's ID, a room 4 to 6 squares wide and 3 to 4 deep, with a spot for its counter ('k'), its station ('p') and its supplies ('c'). The catalog's placements name the spots: `shop-front`, `station`, `shop-supplies`. The counter stands on its spot, not always east of the way in.
+- Loading checks a shop's floor by drawing it again. The law's station and the graveyard keep their fixed room, and their counter beside the way in, until their own turn.
+- `TestShopFloorsAreDrawn`: a large town's shops come in more than one size, each counter is on its spot, the town restores, and a changed floor is refused.
+- Short tests: `internal/simulation`, `cmd/sloptown` pass.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

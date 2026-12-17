@@ -213,15 +213,11 @@ func (b *Town) addBusinesses(chosen int) error {
 	for i := range n {
 		k := kinds[order[i%len(order)]]
 		bz := Business{Kind: k.ID, FloorID: b.shopFloorID(len(b.Businesses), k.ID), Worker: b.TownsfolkID(workers[i])}
-		bz.Cells = newCells(roomHeight)
-		for y, line := range splitPlan(shopFloorPlan) {
-			for x, tile := range line {
-				bz.Cells[y][x] = TownCell{SpaceID: bz.FloorID, Wall: tile == '#'}
-				if tile == 'e' {
-					bz.Entry = CellPosition{FloorID: bz.FloorID, X: x, Y: y}
-				}
-			}
+		cells, marks, err := b.shopFloor(bz.FloorID)
+		if err != nil {
+			return err
 		}
+		bz.Cells, bz.Entry = cells, marks['e']
 		b.Businesses = append(b.Businesses, bz)
 	}
 	return nil
@@ -332,19 +328,12 @@ func (b *Town) validBusinesses() error {
 			return fmt.Errorf("invalid business %q", bz.Kind)
 		}
 		kinds[k.ID], workers[bz.Worker] = true, true
-		plan := splitPlan(shopFloorPlan)
-		if len(bz.Cells) != len(plan) {
-			return fmt.Errorf("invalid floor plan for %q", bz.Kind)
-		}
-		for y, line := range plan {
-			if len(bz.Cells[y]) != len(line) {
+		if !b.townKept(bz) {
+			if cells, _, err := b.shopFloor(bz.FloorID); err != nil || !slices.EqualFunc(cells, bz.Cells, slices.Equal) { // Drawn again, it's the same (shop_floor.go).
 				return fmt.Errorf("invalid floor plan for %q", bz.Kind)
 			}
-			for x, tile := range line {
-				if bz.Cells[y][x] != (TownCell{SpaceID: bz.FloorID, Wall: tile == '#'}) {
-					return fmt.Errorf("invalid floor plan for %q", bz.Kind)
-				}
-			}
+		} else if !fixedFloor(bz) { // The law's station and the graveyard keep their fixed room for now.
+			return fmt.Errorf("invalid floor plan for %q", bz.Kind)
 		}
 		if bz.Entry.FloorID != bz.FloorID || !b.isFloorCell(bz.Entry) || !b.isFloorCell(bz.Outside) || b.cellAt(bz.Outside).SpaceID != b.StreetID {
 			return fmt.Errorf("invalid way into %q", bz.Kind)
@@ -368,4 +357,24 @@ func (b *Town) validBusinesses() error {
 // validBusinessKind checks a business list from a pack or a save.
 func validBusinessKind(k BusinessKind) bool {
 	return plainText(k.Name, 40) && plainText(k.Job, 40) && k.Opens >= 5 && k.Closes <= 22 && k.Opens+2 <= k.Closes
+}
+
+// fixedFloor reports whether a business's floor is the fixed room the law's
+// station and the graveyard still have.
+func fixedFloor(bz *Business) bool {
+	plan := splitPlan(shopFloorPlan)
+	if len(bz.Cells) != len(plan) {
+		return false
+	}
+	for y, line := range plan {
+		if len(bz.Cells[y]) != len(line) {
+			return false
+		}
+		for x, tile := range line {
+			if bz.Cells[y][x] != (TownCell{SpaceID: bz.FloorID, Wall: tile == '#'}) {
+				return false
+			}
+		}
+	}
+	return true
 }

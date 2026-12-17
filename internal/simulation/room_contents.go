@@ -24,7 +24,7 @@ func (b *Town) addBusinessRoomFixtures(setup TownSetup, clock *Timeline) error {
 			return err
 		}
 		for _, fixture := range fixtures {
-			cell, ok := bz.fixtureCell(fixture.Placement)
+			cell, ok := b.shopSpot(bz, fixture.Placement) // shop_floor.go
 			if !ok {
 				return fmt.Errorf("no placement %q in %s", fixture.Placement, bz.FloorID)
 			}
@@ -64,16 +64,4 @@ func (b *Town) validBenchPlacement(id string, e SpatialEntity) bool {
 	}
 
 	return false
-}
-
-func (bz *Business) fixtureCell(placement string) (CellPosition, bool) {
-	switch placement {
-	case "shop-front":
-		east := bz.Entry
-		east.X++
-		if east.Y >= 0 && east.Y < len(bz.Cells) && east.X >= 0 && east.X < len(bz.Cells[east.Y]) && !bz.Cells[east.Y][east.X].Wall {
-			return east, true
-		}
-	}
-	return CellPosition{}, false
 }
