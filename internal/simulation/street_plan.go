@@ -30,6 +30,7 @@ type streetPlan struct {
 	walk          []CellPosition  // Every walk square past the head, in order along the street.
 	open          map[[2]int]bool // The walk squares up to the last station, and the patch.
 	patch         map[[2]int]bool // A square's or green's open ground the walk goes round, if any.
+	river         [2]int          // The river's first and last rows, if there is one; {0, -1} if not.
 	stations      []int           // Each station's square, by its place in walk: where its second plot's door is.
 	plots         []plot          // Two to a station, numbered in order along the walk, each walk square's right side first.
 	width, height int
@@ -50,7 +51,17 @@ type StreetShape struct {
 	Reach int    `json:",omitempty"` // How far it runs east, each arm of the crossing runs, or the square's walk runs east.
 	Depth int    `json:",omitempty"` // How far the square's walk runs south, for a square or green.
 	Width int    `json:",omitempty"` // One of streetWidths: a lane, or a roadway with a pavement either side.
+	River int    `json:",omitempty"` // Squares down the street's last stretch to a river across the town, or 0 for none.
+	Wide  int    `json:",omitempty"` // How many squares across the river is.
 }
+
+// Where a river crosses the street, and how wide it is, are seeded picks
+// within these ranges, in squares; whether a town has one at all is a
+// seeded pick too.
+const (
+	leastRiver, mostRiver = 2, 5
+	leastWide, mostWide   = 1, 2
+)
 
 // streetWidths are how wide a main street can be, in squares: a lane one
 // walk wide with doors either side, or a roadway with a pavement either
@@ -92,7 +103,7 @@ func (b *Town) drawStreetShape() StreetShape {
 	kind := streetShapes[seededSample(b.Seed, "street/shape", 0)%uint64(len(streetShapes))]
 	width := streetWidths[seededSample(b.Seed, "street/width", 0)%uint64(len(streetWidths))]
 	if kind == straightStreet {
-		return StreetShape{Kind: kind, Width: width}
+		return StreetShape{Kind: kind, Width: width}.withRiver(b.Seed)
 	}
 	s := StreetShape{Kind: kind, Width: width,
 		Turn:  leastTurn + int(seededSample(b.Seed, "street/shape/turn", 0)%uint64(mostTurn-leastTurn+1)),
@@ -100,13 +111,42 @@ func (b *Town) drawStreetShape() StreetShape {
 	if s.roundOpen() {
 		s.Depth = leastDepth + int(seededSample(b.Seed, "street/shape/depth", 0)%uint64(mostDepth-leastDepth+1))
 	}
+	return s.withRiver(b.Seed)
+}
+
+// withRiver is the shape with the seed's river, if the town has one.
+func (s StreetShape) withRiver(seed int64) StreetShape {
+	if seededSample(seed, "street/river", 0)%2 == 0 {
+		return s
+	}
+	s.River = leastRiver + int(seededSample(seed, "street/river/at", 0)%uint64(mostRiver-leastRiver+1))
+	s.Wide = leastWide + int(seededSample(seed, "street/river/wide", 0)%uint64(mostWide-leastWide+1))
 	return s
+}
+
+// riverRows are the first and last rows of the river, counted from the
+// start of the street's last stretch; ok is false for a town with none.
+func (s StreetShape) riverRows() (first, last int, ok bool) {
+	if s.River == 0 {
+		return 0, 0, false
+	}
+	first = s.River
+	if s.roundOpen() {
+		_, south := s.round()
+		first += south // Below the square, not beside it.
+	}
+	return first, first + s.Wide - 1, true
 }
 
 // validShape checks a saved shape against the ranges.
 func (s StreetShape) valid() bool {
 	if s.Width != 0 && !slices.Contains(streetWidths, s.Width) {
 		return false
+	}
+	if s.River != 0 || s.Wide != 0 {
+		if s.River < leastRiver || s.River > mostRiver || s.Wide < leastWide || s.Wide > mostWide {
+			return false
+		}
 	}
 	switch s.Kind {
 	case "", straightStreet:
@@ -204,6 +244,31 @@ func (b *Town) openGround() map[[2]int]bool {
 	return ground
 }
 
+// riverLines are what someone on the main street makes of the river: that
+// they're on the bridge, or where the nearest of it they can see is.
+func (b *Town) riverLines(at CellPosition, visible cellMask) []string {
+	plan := b.streetPlan(b.streetStations())
+	if plan.onBridge(at) {
+		return []string{b.phrase("scene-on-bridge", "You are on the bridge over the river.")}
+	}
+	var near CellPosition
+	best := -1
+	for y := plan.river[0]; y <= plan.river[1] && y < len(visible); y++ {
+		for x := range visible[y] {
+			if w := (CellPosition{FloorID: at.FloorID, X: x, Y: y}); visible[y][x] && b.cellAt(w).Water {
+				if d := chebyshev(at, w); best < 0 || d < best {
+					near, best = w, d
+				}
+			}
+		}
+	}
+	if best < 0 {
+		return nil
+	}
+	to := "to the " + locationBearing(at, near)
+	return []string{b.fillPhrase("scene-river-seen", "You see the river "+to+".", map[string]string{"to": to})}
+}
+
 // openGroundLine is where someone standing on the square or green is.
 func (b *Town) openGroundLine() string {
 	if b.StreetShape.Kind == greenStreet {
@@ -220,9 +285,16 @@ func (b *Town) streetPlan(stations int) streetPlan {
 	runs := b.streetRuns()
 	head := [2]int{b.StreetShape.headOffset(), headWidth}
 	var plan streetPlan
-	for extra := stations + 2; ; extra += stations + 2 {
-		_, closing := b.StreetShape.round()
-		plan = layStreet(runs, head, b.openGround(), closing, b.StreetShape.side(), extra, stations)
+	_, closing := b.StreetShape.round()
+	river := [2]int{0, -1}
+	if first, last, ok := b.StreetShape.riverRows(); ok {
+		from := runs[len(runs)-1].from.Y
+		river = [2]int{from + first, from + last}
+		closing = max(closing, last+2) // Over the bridge and onto the far bank.
+	}
+	// The last stretch is laid at least as far as it must be drawn.
+	for extra := stations + 2 + closing; ; extra += stations + 2 {
+		plan = layStreet(runs, head, b.openGround(), river, closing, b.StreetShape.side(), extra, stations)
 		if len(plan.stations) >= stations {
 			break
 		}
@@ -237,8 +309,8 @@ func (b *Town) streetPlan(stations int) streetPlan {
 // layStreet walks the runs, the last for extra squares, and finds the
 // first so many stations. The squares past them are looked at too, so a door
 // is never put where the walk will later come.
-func layStreet(runs []streetRun, head [2]int, patch map[[2]int]bool, closing, side, extra, want int) streetPlan {
-	plan := streetPlan{head: head, patch: patch}
+func layStreet(runs []streetRun, head [2]int, patch map[[2]int]bool, river [2]int, closing, side, extra, want int) streetPlan {
+	plan := streetPlan{head: head, patch: patch, river: river}
 	var ways []Direction
 	open := map[[2]int]bool{}
 	for k := range patch {
@@ -276,7 +348,7 @@ func layStreet(runs []streetRun, head [2]int, patch map[[2]int]bool, closing, si
 	}
 	fits := func(door, front CellPosition) bool {
 		k := [2]int{door.X, door.Y}
-		if door.X < 0 || door.Y < roomHeight || open[k] || doors[k] { // Not beside the head of the street.
+		if door.X < 0 || door.Y < roomHeight || open[k] || doors[k] || plan.inRiver(door.Y) { // Not beside the head of the street, nor in the river.
 			return false
 		}
 		if touchesHead(door) && !touchesHead(front) {
@@ -342,6 +414,18 @@ func (p streetPlan) isWalk(at CellPosition) bool {
 		return true
 	}
 	return p.open[[2]int{at.X, at.Y}]
+}
+
+// inRiver reports whether a row is the river's.
+func (p streetPlan) inRiver(y int) bool { return y >= p.river[0] && y <= p.river[1] }
+
+// water reports whether a square of the main street is the river's: its
+// rows, but for the bridge.
+func (p streetPlan) water(at CellPosition) bool { return p.inRiver(at.Y) && !p.isWalk(at) }
+
+// onBridge reports whether a square is on the bridge over the river.
+func (p streetPlan) onBridge(at CellPosition) bool {
+	return p.inRiver(at.Y) && p.open[[2]int{at.X, at.Y}]
 }
 
 // end is the street's far end: the last station's square.
@@ -424,8 +508,12 @@ func (b *Town) growStreet(stations int) {
 			b.Cells[y] = append(b.Cells[y], TownCell{})
 		}
 		for x := range b.Cells[y] {
+			at := CellPosition{FloorID: b.FloorID, X: x, Y: y}
 			if b.Cells[y][x].SpaceID == "" { // Not laid yet.
-				b.Cells[y][x] = TownCell{SpaceID: b.StreetID, Wall: !plan.isWalk(CellPosition{FloorID: b.FloorID, X: x, Y: y})}
+				b.Cells[y][x] = TownCell{SpaceID: b.StreetID, Wall: !plan.isWalk(at)}
+			}
+			if b.Cells[y][x].SpaceID == b.StreetID {
+				b.Cells[y][x].Water = plan.water(at) // The river runs right across the town.
 			}
 		}
 	}

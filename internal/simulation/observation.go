@@ -276,7 +276,7 @@ func (b *Town) opaqueCells(floor string) cellMask {
 	g := b.grid(floor)
 	for y, row := range g {
 		for x, cell := range row {
-			opaque[y][x] = cell.Wall
+			opaque[y][x] = cell.Wall && !cell.Water
 		}
 	}
 	for _, id := range b.doorsOn(floor) {
@@ -374,6 +374,8 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			switch {
 			case !visible[y][x]:
 				tiles[y][x] = "?"
+			case cell.Water:
+				tiles[y][x] = "~"
 			case cell.Wall:
 				tiles[y][x] = "#"
 			default:
@@ -413,6 +415,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	if self.Place == OnStreet && at.FloorID == b.FloorID && b.openGround()[[2]int{at.X, at.Y}] {
 		lines[0] = b.openGroundLine() // The square or green the street goes round (street_plan.go).
+	}
+	if self.Place == OnStreet && at.FloorID == b.FloorID {
+		lines = append(lines, b.riverLines(at, visible)...) // street_plan.go
 	}
 	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) {
 		if members := home.household(); len(members) > 0 {

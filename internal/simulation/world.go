@@ -21,6 +21,7 @@ type CellPosition struct {
 type TownCell struct {
 	SpaceID string
 	Wall    bool
+	Water   bool `json:",omitempty"` // A river's: nobody walks on it, but it is seen and heard across (street_plan.go).
 }
 
 func (b *Town) isFloorCell(cell CellPosition) bool {
