@@ -743,8 +743,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return string(option.Action)
 	case simulation.ActionBugs:
 		return "look for bugs"
-	case simulation.ActionMake:
-		return "make" // In the workplace's own words where the scene has them (sceneCommand).
+	case simulation.ActionWork:
+		return "work" // In the task's own words where the scene has them (sceneCommand).
 	case simulation.ActionMove:
 		return "go " + string(option.Args.Direction)
 	case simulation.ActionApproach:
@@ -859,9 +859,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	if len(words) == 0 {
 		return "", args, errors.New("Enter a command or type help.")
 	}
-	if thing, ok := makingVerbs[words[0]]; ok { // A making task's own verb (making.go).
-		if rest := strings.Join(words[1:], " "); rest == "" || rest == thing || "the "+rest == thing {
-			return simulation.ActionMake, args, nil
+	if things, ok := taskVerbs[words[0]]; ok { // A workplace task's own verb; the simulation says which (work.go).
+		if rest := strings.Join(words[1:], " "); rest == "" || slices.Contains(things, rest) || slices.Contains(things, "the "+rest) {
+			return simulation.ActionWork, simulation.ActionArgs{Body: strings.Join(words, " ")}, nil
 		}
 	}
 	verb, rest := words[0], words[1:]
@@ -980,9 +980,14 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return "", args, errors.New("Type sleep beside your bed at home, or sleep and a number of hours.")
 	case "make":
 		if r := strings.Join(rest, " "); r == "" || r == "at bench" || r == "at the bench" {
-			return simulation.ActionMake, args, nil
+			return simulation.ActionWork, simulation.ActionArgs{Task: "make"}, nil
 		}
 		return "", args, errors.New("Type make at the workplace's bench, or the work's own word, such as knead the dough.")
+	case "work":
+		if len(rest) == 0 {
+			return simulation.ActionWork, args, nil
+		}
+		return "", args, errors.New("Type work by your station at the workplace, or the work's own words, such as fetch the flour.")
 	case "rest", "listen", "search":
 		if len(rest) != 0 {
 			return "", args, fmt.Errorf("Type %s to spend one turn here.", verb)

@@ -72,7 +72,7 @@ func TestTrustEarnedByTimeAndHelp(t *testing.T) {
 	}
 	// Help given.
 	before := b.Entities[stranger].Trust[a]
-	b.trustHelper(Event{Kind: "work_made", ActorID: a, Tick: next, Payload: EventPayload{WorkHelped: stranger}})
+	b.trustHelper(Event{Kind: "work_done", ActorID: a, Tick: next, Payload: EventPayload{WorkHelped: stranger}})
 	if b.Entities[stranger].Trust[a] != before+1 {
 		t.Fatal("help given didn't earn trust")
 	}

@@ -11,10 +11,10 @@ import (
 func TestMakingPhrasesSeed42(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	if !c.town.sized() || c.town.Phrases["make-need-bench"] == "" || c.town.Phrases["long-finish-making"] == "" {
+	if !c.town.sized() || c.town.Phrases["work-need-station"] == "" || c.town.Phrases["long-finish-working"] == "" {
 		t.Fatal("missing saved action phrases", c.town.ContentVersion, c.town.Phrases)
 	}
-	if got := c.town.longFinishMessage(ActionMake); got != "You finish kneading." {
+	if got := c.town.longFinishMessage(c.town.playerID(), ActionWork); got != "You finish kneading." {
 		t.Fatal(got)
 	}
 	if got := c.town.makingMessage(false); got != "You knead the dough into a dense loaf." {

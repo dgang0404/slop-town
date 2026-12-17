@@ -114,6 +114,7 @@ type SpatialEntity struct {
 	EnduranceBouts       int              `json:",omitempty"`
 	MakingBouts          int              `json:",omitempty"`
 	MakingSessions       int              `json:",omitempty"`
+	WorkTask             string           `json:",omitempty"` // The task last worked at the workplace, by action (work.go).
 	MakeTick             int64            `json:",omitempty"` // On town time, when the last session at the bench that counted as practice began.
 	ReliefTurns          int              `json:",omitempty"` // Turns of relief left, or minutes on town time.
 	Occupied             bool             `json:",omitempty"` // A heavy answer is still on this actor's mind.
@@ -1090,6 +1091,9 @@ func (b *Town) Validate() error {
 			return fmt.Errorf("invalid relief for %q", id)
 		}
 		if err := b.validatePractice(id, e); err != nil {
+			return err
+		}
+		if err := b.validWorkTask(id, e); err != nil { // work.go
 			return err
 		}
 		if err := b.validateMaking(id, e); err != nil {

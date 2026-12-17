@@ -145,7 +145,7 @@ func TestStrengthGrowsWithWork(t *testing.T) {
 	b := c.town
 	moveTo(b, "town/player", Placement{Cell: b.PrepCell})
 	moveTo(b, castID(t, b, "baker"), Placement{Cell: b.Entities[b.workplaceDoorID()].Placement.Cell})
-	if r := c.Submit("town/player", spatialProposal(c, "knead", ActionMake, ActionArgs{})); r.Status != "accepted" {
+	if r := c.Submit("town/player", spatialProposal(c, "knead", ActionWork, ActionArgs{})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
 	if b := c.town; b.Entities["town/player"].StrengthPractice != before+1 {

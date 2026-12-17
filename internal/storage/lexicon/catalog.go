@@ -821,17 +821,21 @@ func (c *wordIndex) readTaskWords(ctx context.Context, conn *sql.Conn) error {
 	return rows.Err()
 }
 
-// MakingVerbs are the verbs of every workplace kind's making task, with the
-// thing each works, for the terminal's parser: "knead" and "the dough".
-func MakingVerbs() (map[string]string, error) {
+// TaskVerbs are the verbs of every task at every workplace kind, each with
+// the things it works, for the terminal's parser: "knead" and "the dough",
+// "fetch" and "the flour" or "the sugar". The simulation decides which of its
+// own tasks a typed verb means.
+func TaskVerbs() (map[string][]string, error) {
 	c, err := load()
 	if err != nil {
 		return nil, err
 	}
-	out := map[string]string{}
+	out := map[string][]string{}
 	for _, tasks := range c.taskWords {
-		if m, ok := tasks["make"]; ok {
-			out[m.Verb] = m.Thing
+		for _, m := range tasks {
+			if !slices.Contains(out[m.Verb], m.Thing) {
+				out[m.Verb] = append(out[m.Verb], m.Thing)
+			}
 		}
 	}
 	return out, nil

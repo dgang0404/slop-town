@@ -51,9 +51,9 @@ type Scene struct {
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
 
-	QuickGreetings bool   // Whether greeting words distinguish familiar people from strangers.
-	WorkBench      string // Name of the workplace prep surface for command hints, if saved.
-	Making         string // The workplace's making task, as a command: "knead the dough" (making.go).
+	QuickGreetings bool              // Whether greeting words distinguish familiar people from strangers.
+	WorkBench      string            // Name of the workplace prep surface for command hints, if saved.
+	Work           map[string]string // The workplace's tasks as commands, by action: "make" is "knead the dough" (work.go).
 }
 
 // ObserverDetail contains only the surroundings and sensations described to the actor.
@@ -198,7 +198,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.QuickGreetings = true
 
 	scene.WorkBench = s.Town.prepBenchName()
-	scene.Making = s.Town.MakingWords()
+	scene.Work = s.Town.WorkCommands()
 
 	scene.WordDraw = seededSample(s.Town.Seed, "terminal/words", 0)
 	scene.Townsfolk = s.Town.townsfolkNames()

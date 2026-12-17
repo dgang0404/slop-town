@@ -65,8 +65,8 @@ func (b *Town) workShiftIndex(tick int64) int64 { return (tick - 1) / (8 * b.rou
 
 // How long each long action takes on town time, and how it is described.
 var (
-	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionMake: 1 /* the town's own length: longMinutes */, ActionWater: 5, ActionSleep: 8 * 60, ActionNap: napShortest}
-	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionMake: "making", ActionWater: "watering", ActionSleep: "sleeping", ActionNap: "napping"}
+	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionWork: 1 /* the task's own length: longMinutesFor */, ActionWater: 5, ActionSleep: 8 * 60, ActionNap: napShortest}
+	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionWork: "working", ActionWater: "watering", ActionSleep: "sleeping", ActionNap: "napping"}
 )
 
 // longMinutes is how many minutes an action takes, or 0 for a one-turn action.
@@ -74,10 +74,19 @@ func (b *Town) longMinutes(action ActionKind) int64 {
 	if !b.MinuteClock || b.ClockRules < longActionsOnTownTime {
 		return 0
 	}
-	if action == ActionMake {
-		return b.makingMinutes() // The task's own length, from its range (making.go).
-	}
 	return longActionMinutes[action]
+}
+
+// longMinutesFor is how long someone's long action takes: for work, the
+// length of the task they're at, from its range (work.go).
+func (b *Town) longMinutesFor(id string, action ActionKind) int64 {
+	if action == ActionWork && b.longMinutes(action) > 0 {
+		if task := b.Entities[id].WorkTask; task != "" {
+			return b.taskMinutes(task)
+		}
+		return b.makingMinutes()
+	}
+	return b.longMinutes(action)
 }
 
 // busyMinute carries on a long action the actor already started. The action's
@@ -88,9 +97,9 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 	if b.now <= 0 || b.longMinutes(action) == 0 || actor.BusyWith != action || actor.BusyUntil < b.now {
 		return spatialEffect{}, false
 	}
-	message := b.longKeepMessage(action)
+	message := b.longKeepMessage(actorID, action)
 	if actor.BusyUntil == b.now {
-		message = b.longFinishMessage(action)
+		message = b.longFinishMessage(actorID, action)
 		if action == ActionStudy {
 			b.finishStudy(actorID, &actor, b.now) // reading.go
 		}
@@ -139,7 +148,7 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		return busy, false, ""
 	}
 	if addressed {
-		return busy, false, b.longStopMessage(action)
+		return busy, false, b.longStopMessage(actorID, action)
 	}
 	return busy, true, ""
 }
@@ -167,7 +176,7 @@ func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
 }
 
 // The long action behind each resident event kind.
-var residentLongAction = map[string]ActionKind{"actor_rested": ActionRest, "work_made": ActionMake, "plant_watered": ActionWater}
+var residentLongAction = map[string]ActionKind{"actor_rested": ActionRest, "work_done": ActionWork, "plant_watered": ActionWater}
 
 // growthHour is how many turns stand for one hour of plant growth.
 func (b *Town) growthHour() int64 {

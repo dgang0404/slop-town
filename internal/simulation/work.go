@@ -1,0 +1,227 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+)
+
+// Work at the workplace (full-town-cleanup.md, step 3, part 4, piece 3). One
+// action, work, does the task whose station is within reach: kneading the
+// dough at the bench, fetching the flour at the supplies, serving or watching
+// by the door. Each task has its own words, length and the stats it trains,
+// all from the catalog (task_words, work_task), and the player works the
+// stations as the staff do. Typing a task's own words picks it.
+
+// stationOrder is the order a workplace's tasks are offered in: the bench,
+// the supplies, then the door.
+var stationOrder = []string{"bench", "supplies", "entrance"}
+
+// workplaceTasks are the tasks the workplace's jobs do, each once, by
+// station and then by name.
+func (b *Town) workplaceTasks() []catalog.Duty {
+	seen := map[string]bool{}
+	var out []catalog.Duty
+	for _, j := range b.WorkJobs {
+		for _, d := range []catalog.Duty{j.Prep, j.Front} {
+			if d.Action != "" && !seen[d.Action] {
+				seen[d.Action] = true
+				out = append(out, d)
+			}
+		}
+	}
+	slices.SortFunc(out, func(x, y catalog.Duty) int {
+		if c := cmp.Compare(slices.Index(stationOrder, x.Equipment), slices.Index(stationOrder, y.Equipment)); c != 0 {
+			return c
+		}
+		return cmp.Compare(x.Action, y.Action)
+	})
+	return out
+}
+
+// tasksInReach are the workplace's tasks whose station the actor stands by.
+func (b *Town) tasksInReach(actorID string) []catalog.Duty {
+	cell := b.Entities[actorID].Placement.Cell
+	if b.InteriorID == "" || !b.inPlace(cell, b.InteriorID) {
+		return nil
+	}
+	var out []catalog.Duty
+	for _, d := range b.workplaceTasks() {
+		if b.equipmentInReach(d.Equipment, cell) {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// stationName is what a task's station is called here: the bench and the
+// supplies by their own names, the door by the catalog's word.
+func (b *Town) stationName(equipment string) string {
+	switch equipment {
+	case "bench":
+		return b.prepBenchName()
+	case "supplies":
+		if e, ok := b.Entities[b.supplyHolderID()]; ok && e.Name != "" {
+			return e.Name
+		}
+	}
+	return b.phrase("station-door", "door")
+}
+
+// taskMinutes is how long one session of a task takes in this town, from
+// its range; taskRest how long before another teaches the hands anything new.
+func (b *Town) taskMinutes(action string) int64 {
+	m := b.Tasks[action]
+	return m.MinutesLeast + int64(seededSample(b.Seed, "task/"+action+"/minutes", 0)%uint64(max(1, m.MinutesMost-m.MinutesLeast+1)))
+}
+
+func (b *Town) taskRest(action string) int64 {
+	m := b.Tasks[action]
+	return m.RestLeast + int64(seededSample(b.Seed, "task/"+action+"/rest", 0)%uint64(max(1, m.RestMost-m.RestLeast+1)))
+}
+
+// taskWords fills a task line's slots with the town's words for it.
+func (b *Town) taskWords(action string, extra map[string]string) map[string]string {
+	m := b.Tasks[action]
+	d, _ := b.workplaceTask(action)
+	words := map[string]string{"verb": m.Verb, "doing": m.Doing, "done": m.Done, "thing": m.Thing,
+		"Verb": capitalFirst(m.Verb), "Done": capitalFirst(m.Done), "bench": b.prepBenchName(), "station": b.stationName(d.Equipment)}
+	for k, v := range extra {
+		words[k] = v
+	}
+	return words
+}
+
+// TaskCommand is a task as the terminal offers it: "fetch the flour".
+func (b *Town) TaskCommand(action string) string {
+	m, ok := b.Tasks[action]
+	if !ok {
+		return ""
+	}
+	return m.Verb + " " + m.Thing
+}
+
+// WorkCommands are the workplace's tasks as commands, by action.
+func (b *Town) WorkCommands() map[string]string {
+	out := map[string]string{}
+	for action := range b.Tasks {
+		out[action] = b.TaskCommand(action)
+	}
+	return out
+}
+
+func (b *Town) workplaceTask(action string) (catalog.Duty, bool) {
+	for _, d := range b.workplaceTasks() {
+		if d.Action == action {
+			return d, true
+		}
+	}
+	return catalog.Duty{}, false
+}
+
+// typedTask is the task typed words mean: its verb, and its thing or none.
+func (b *Town) typedTask(typed string) (catalog.Duty, bool) {
+	verb, rest, _ := strings.Cut(strings.TrimSpace(typed), " ")
+	for _, d := range b.workplaceTasks() {
+		m := b.Tasks[d.Action]
+		if m.Verb == verb && (rest == "" || rest == m.Thing || "the "+rest == m.Thing) {
+			return d, true
+		}
+	}
+	return catalog.Duty{}, false
+}
+
+// chosenTask is the task asked for: named, typed, or else the first in reach.
+func (b *Town) chosenTask(actorID string, args ActionArgs) (catalog.Duty, bool) {
+	switch {
+	case args.Task != "":
+		return b.workplaceTask(args.Task)
+	case args.Body != "":
+		return b.typedTask(args.Body)
+	}
+	if near := b.tasksInReach(actorID); len(near) > 0 {
+		return near[0], true
+	}
+	return catalog.Duty{}, false
+}
+
+// doWork is a session of the chosen task.
+func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (spatialEffect, *actionFailure) {
+	actorID := view.ObserverID
+	duty, ok := b.chosenTask(actorID, args)
+	if !ok {
+		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-nothing", "There's no work within reach here.", nil)
+	}
+	words := b.taskWords(duty.Action, nil)
+	if actor.Kind != Actor {
+		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-unavailable", "You can't "+b.TaskCommand(duty.Action)+" here.", words)
+	}
+	cell := actor.Placement.Cell
+	if !b.inPlace(cell, b.InteriorID) || !b.equipmentInReach(duty.Equipment, cell) {
+		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-need-station",
+			"You need to stand at the "+words["station"]+" to "+b.TaskCommand(duty.Action)+".", words)
+	}
+	actor.WorkTask = duty.Action
+	making := duty.Kind == "making"
+	good, practice := false, false
+	if making { // The making is learned: two sessions with a rest between (making.go).
+		good = actor.MakingBouts >= 1
+		if actor.MakingBouts < 1 && b.makingCounts(actor) {
+			if b.MinuteClock && b.ClockRules >= bakingOnTownTime {
+				actor.MakeTick = b.now
+			}
+			actor.MakingSessions++
+			if b.quickLearner(actor) {
+				actor.MakingSessions = trainedSessions // A quick learner needs one session, not two.
+			}
+			if actor.MakingSessions >= trainedSessions {
+				actor.MakingBouts = 1
+				practice = true
+			}
+		}
+	} else if len(duty.Practice) > 0 { // The rest go by the first stat the task trains.
+		level, _, _ := actor.statPractice(duty.Practice[0])
+		good = b.chance("work/"+duty.Action+"/"+actorID, uint64(max(0, b.now)), maxStat, int64(*level))
+	}
+	message := b.Tasks[duty.Action].Rough
+	if good {
+		message = b.Tasks[duty.Action].Good
+	}
+	for _, stat := range duty.Practice { // What the task trains (task_practice).
+		if stat == "strength" {
+			b.practiseStrength(&actor, b.now)
+			continue
+		}
+		level, sessions, last := actor.statPractice(stat)
+		b.practice(level, sessions, last, maxStat, b.now)
+	}
+	worker := ""
+	if making {
+		if worker = b.helpedWith(view, actor); worker != "" {
+			actor.HelpedDay = actor.HelpingDay
+			message += "\n" + b.workThanks(worker) // Lending a hand (lend_a_hand.go).
+		}
+	}
+	return spatialEffect{
+		kind:     "work_done",
+		payload:  EventPayload{MakingPractice: practice, WorkHelped: worker, Task: duty.Action},
+		entityID: actorID,
+		entity:   actor,
+		message:  message,
+	}, nil
+}
+
+// validWorkTask checks the task someone last worked at.
+func (b *Town) validWorkTask(id string, actor SpatialEntity) error {
+	if actor.WorkTask == "" {
+		return nil
+	}
+	if _, ok := b.Tasks[actor.WorkTask]; !ok || actor.Kind != Actor {
+		return fmt.Errorf("invalid work task for %q", id)
+	}
+	return nil
+}

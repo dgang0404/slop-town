@@ -36,7 +36,7 @@ const (
 	ActionExamine      ActionKind = "examine"
 	ActionWater        ActionKind = "water"
 	ActionHarvest      ActionKind = "harvest"
-	ActionMake         ActionKind = "make"
+	ActionWork         ActionKind = "work" // A session of the task in reach, or the one named (work.go).
 	ActionClose        ActionKind = "close"
 	ActionTake         ActionKind = "take"
 	ActionDiscreetTake ActionKind = "discreet_take"
@@ -70,6 +70,7 @@ type ActionArgs struct {
 	Place     string     `json:"place,omitempty"`   // Where an accusation says it happened: PlaceStreet or PlaceHome.
 	Weapon    string     `json:"weapon,omitempty"`  // The weapon an accusation names.
 	Said      string     `json:"said,omitempty"`    // A greeting or news question in the speaker's own words (everyday_voice.go).
+	Task      string     `json:"task,omitempty"`    // The workplace task asked for, by action: "make", "restock" (work.go).
 }
 
 type FixtureArgs = ActionArgs
@@ -179,6 +180,7 @@ type EventPayload struct {
 	StealthPractice   string         `json:",omitempty"` // First qualifying reach from the floor or a container.
 	MakingPractice    bool           `json:",omitempty"`
 	WorkHelped        string         `json:",omitempty"` // The worker a knead helped (lend_a_hand.go).
+	Task              string         `json:",omitempty"` // The workplace task done, by action (work.go).
 	Reward            string         `json:",omitempty"` // What the recipient of a give handed back for it.
 	Errand            string         `json:",omitempty"` // The request a give brought what was asked for (changes.go).
 	Goal              string         `json:",omitempty"` // The life goal that came true (goals.go).

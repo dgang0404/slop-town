@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -79,7 +80,7 @@ func TestMakingTakesTheTasksMinutes(t *testing.T) {
 	me := c.town.Entities[player]
 	me.Placement.Cell = c.town.PrepCell
 	c.town.Entities[player] = me
-	results := runLong(t, c, player, ActionMake, ActionArgs{})
+	results := runLong(t, c, player, ActionWork, ActionArgs{})
 	m := c.town.making()
 	if n := c.town.makingMinutes(); n < m.MinutesLeast || n > m.MinutesMost || int64(len(results)) != n ||
 		results[0].Message != m.Rough || results[len(results)-1].Message != "You finish "+m.Doing+"." {
@@ -238,5 +239,52 @@ func TestEachWorkplaceMakesItsOwnThing(t *testing.T) {
 	}
 	if len(seen) < 2 {
 		t.Fatal("every seed tried kneads:", seen)
+	}
+}
+
+// Work does the task whose station is in reach, in its own words and for its
+// own minutes: by the supplies, fetching them in (work.go, full-town-cleanup.md,
+// step 3, part 4, piece 3).
+func TestWorkDoesTheTaskInReach(t *testing.T) {
+	t.Parallel()
+	const player = "town/player"
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	me := c.town.Entities[player]
+	me.Placement.Cell = c.town.dutySpot("supplies")
+	c.town.Entities[player] = me
+	var near []string
+	for _, d := range c.town.tasksInReach(player) {
+		near = append(near, d.Action)
+	}
+	if !slices.Contains(near, "restock") {
+		t.Fatal(near)
+	}
+	m := c.town.Tasks["restock"]
+	results := runLong(t, c, player, ActionWork, ActionArgs{Task: "restock"})
+	if n := c.town.taskMinutes("restock"); n < m.MinutesLeast || n > m.MinutesMost || int64(len(results)) != n ||
+		(results[0].Message != m.Rough && results[0].Message != m.Good) || results[len(results)-1].Message != "You finish "+m.Doing+"." {
+		t.Fatal(len(results), results[0].Message, results[len(results)-1].Message)
+	}
+	if got := c.town.Entities[player]; got.WorkTask != "restock" || got.MakingSessions != 0 {
+		t.Fatal(got.WorkTask, got.MakingSessions)
+	}
+	// Its own words pick it too: "fetch the flour", or "fetch flour".
+	for _, typed := range []string{m.Verb + " " + m.Thing, m.Verb + " " + strings.TrimPrefix(m.Thing, "the "), m.Verb} {
+		if d, ok := c.town.typedTask(typed); !ok || d.Action != "restock" {
+			t.Fatal(typed, d)
+		}
+	}
+	if _, ok := c.town.typedTask("juggle the plates"); ok {
+		t.Fatal("no such work")
+	}
+	data, err := c.town.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreTown(data, "town", c.clock); err != nil {
+		t.Fatal(err)
 	}
 }

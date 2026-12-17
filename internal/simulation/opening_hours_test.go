@@ -73,7 +73,7 @@ func TestMakingCountsOncePerRest(t *testing.T) {
 	c.town.Entities[player] = me
 	knead := func() string {
 		t.Helper()
-		results := runLong(t, c, player, ActionMake, ActionArgs{})
+		results := runLong(t, c, player, ActionWork, ActionArgs{})
 		return results[0].Message
 	}
 	first := knead()
@@ -137,7 +137,7 @@ func TestMakingCountsOncePerRest(t *testing.T) {
 	me.Placement.Cell = older.town.PrepCell
 	older.town.Entities[player] = me
 	for i := range 2 {
-		runLong(t, older, player, ActionMake, ActionArgs{})
+		runLong(t, older, player, ActionWork, ActionArgs{})
 		older.Submit(player, spatialProposal(older, fmt.Sprint("pause-", i), ActionWait, ActionArgs{}))
 	}
 	if me := older.town.Entities[player]; me.MakingBouts != 1 || me.MakeTick != 0 {

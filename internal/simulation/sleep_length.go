@@ -68,12 +68,12 @@ func (b *Town) sleepMinutes(action ActionKind, asked int) int64 {
 // actionMinutes is how long this person's long action takes: as long as
 // asked for a sleep or nap, and twice as long for slow work while exhausted.
 func (b *Town) actionMinutes(id string, action ActionKind, asked int) int64 {
-	switch minutes := b.longMinutes(action); {
+	switch minutes := b.longMinutesFor(id, action); {
 	case minutes == 0:
 		return 0
 	case action == ActionSleep || action == ActionNap:
 		return b.sleepMinutes(action, asked)
-	case (action == ActionMake || action == ActionWater) && b.exhausted(b.Entities[id]):
+	case (action == ActionWork || action == ActionWater) && b.exhausted(b.Entities[id]):
 		return 2 * minutes
 	default:
 		return minutes

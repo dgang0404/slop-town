@@ -41,20 +41,20 @@ var workplaceKinds = func() []string {
 	return kinds
 }()
 
-// makingVerbs are every workplace kind's making verb and the thing it works,
-// from the catalog: "knead" and "the dough" (making.go).
-var makingVerbs = func() map[string]string {
-	verbs, err := lexicon.MakingVerbs()
+// taskVerbs are every workplace task's verb and the things it works, from
+// the catalog: "knead" and "the dough", "fetch" and "the flour" (work.go).
+var taskVerbs = func() map[string][]string {
+	verbs, err := lexicon.TaskVerbs()
 	if err != nil {
-		return map[string]string{}
+		return map[string][]string{}
 	}
 	return verbs
 }()
 
 // sceneCommand says an action as a command, in this place's own words.
 func sceneCommand(option simulation.ActionOption, scene simulation.Scene) string {
-	if option.Action == simulation.ActionMake && scene.Making != "" {
-		return scene.Making
+	if option.Action == simulation.ActionWork && scene.Work[option.Args.Task] != "" {
+		return scene.Work[option.Args.Task]
 	}
 	return workplaceCommand(actionCommand(option), scene.Workplace)
 }

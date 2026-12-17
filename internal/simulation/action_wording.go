@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-var makePhraseIDs = []string{"make-unavailable", "make-need-bench"}
+var makePhraseIDs = []string{"work-need-station", "station-door"}
 
 var questPhraseIDs = []string{
 	"task-open-errand", "task-open-keepsake", "task-done-errand", "task-done-keepsake",
@@ -144,7 +144,7 @@ var dialogueMemoryPhraseIDs = []string{
 
 var longActionPhraseIDs = []string{
 	"long-keep-resting", "long-finish-resting", "long-stop-resting",
-	"long-keep-making", "long-finish-making", "long-stop-making",
+	"long-keep-working", "long-finish-working", "long-stop-working",
 	"long-keep-watering", "long-finish-watering", "long-stop-watering",
 	"rest-turn", "rest-begin", "water-plant", "wake-up",
 }
@@ -508,33 +508,46 @@ func (b *Town) makingMessage(good bool) string {
 }
 
 func (b *Town) makeNeedBench() string {
-	return b.fillPhrase("make-need-bench", "You need to stand at the {bench} to {verb} {thing}.", b.makingWords(nil))
+	return b.fillPhrase("work-need-station", "You need to stand at the {bench} to {verb} {thing}.", b.makingWords(nil))
 }
 
-func (b *Town) longKeepMessage(action ActionKind) string {
+func (b *Town) longKeepMessage(id string, action ActionKind) string {
 	verb := longActionVerb[action]
-	return b.fillPhrase("long-keep-"+verb, "You keep "+b.longDoing(action)+".", b.makingWords(nil))
+	return b.fillPhrase("long-keep-"+verb, "You keep "+b.longDoing(id, action)+".", b.longWords(id))
 }
 
-// longDoing is how a long action is told: its verb, or the making task's own.
-func (b *Town) longDoing(action ActionKind) string {
-	if action == ActionMake {
-		return b.making().Doing
+// longDoing is how a long action is told: its verb, or the task's own.
+func (b *Town) longDoing(id string, action ActionKind) string {
+	if action == ActionWork {
+		return b.Tasks[b.workingAt(id)].Doing
 	}
 	return longActionVerb[action]
 }
 
-func (b *Town) longFinishMessage(action ActionKind) string {
+// workingAt is the task someone is at: the one they last worked, or the making.
+func (b *Town) workingAt(id string) string {
+	if task := b.Entities[id].WorkTask; task != "" {
+		return task
+	}
+	return "make"
+}
+
+// longWords are a long action's slots: the words of the task someone is at.
+func (b *Town) longWords(id string) map[string]string {
+	return b.taskWords(b.workingAt(id), nil)
+}
+
+func (b *Town) longFinishMessage(id string, action ActionKind) string {
 	if action == ActionSleep {
 		return b.phrase("wake-up", wakeMessage)
 	}
 	verb := longActionVerb[action]
-	return b.fillPhrase("long-finish-"+verb, "You finish "+b.longDoing(action)+".", b.makingWords(nil))
+	return b.fillPhrase("long-finish-"+verb, "You finish "+b.longDoing(id, action)+".", b.longWords(id))
 }
 
-func (b *Town) longStopMessage(action ActionKind) string {
+func (b *Town) longStopMessage(id string, action ActionKind) string {
 	verb := longActionVerb[action]
-	return "\n" + b.fillPhrase("long-stop-"+verb, "You stop "+b.longDoing(action)+".", b.makingWords(nil))
+	return "\n" + b.fillPhrase("long-stop-"+verb, "You stop "+b.longDoing(id, action)+".", b.longWords(id))
 }
 
 func (b *Town) restMessage() string {

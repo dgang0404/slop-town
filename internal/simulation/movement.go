@@ -143,11 +143,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		actor.HiddenBehind = ""
 		message := b.restMessage()
 		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
-	case ActionMake:
-		if p.ByName || args != (ActionArgs{}) {
-			return spatialEffect{}, b.namedActionFail("invalid_request", "fail-make-args", "Type "+b.MakingWords()+", or make, at the "+b.prepBenchName()+".", b.makingWords(nil))
+	case ActionWork:
+		if p.ByName || args != (ActionArgs{Task: args.Task, Body: args.Body}) {
+			return spatialEffect{}, b.namedActionFail("invalid_request", "fail-work-args", "Type work, or the work's own words, such as "+b.MakingWords()+".", b.makingWords(nil))
 		}
-		return b.makeAtBench(actor, view)
+		return b.doWork(actor, view, args) // work.go
 	case ActionStudy:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-read-now", "You can't settle to read just now.")

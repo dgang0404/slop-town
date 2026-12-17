@@ -20,7 +20,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 	if c.town.Entities[baker].MakingBouts != 1 {
 		t.Fatal("baker should start with baking experience")
 	}
-	knead := spatialProposal(c, "knead", ActionMake, ActionArgs{})
+	knead := spatialProposal(c, "knead", ActionWork, ActionArgs{})
 	offersKnead := func() bool {
 		t.Helper()
 		options, err := c.AvailableActions(player)
@@ -28,7 +28,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, o := range options {
-			if o.Action == ActionMake {
+			if o.Action == ActionWork {
 				return true
 			}
 		}
@@ -49,7 +49,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 	}
 	// A knead on town time is a long action (long_action.go); a beginner's
 	// dough comes out dense, and the first knead of the hour is practice.
-	results := runLong(t, c, player, ActionMake, ActionArgs{})
+	results := runLong(t, c, player, ActionWork, ActionArgs{})
 	if !strings.Contains(results[0].Message, "dense") {
 		t.Fatal("first knead", results[0])
 	}
@@ -57,7 +57,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 		t.Fatal("the knead counted", kneads, "times")
 	}
 	moveTo(c.town, baker, Placement{Cell: c.town.PrepCell})
-	results = runLong(t, c, baker, ActionMake, ActionArgs{})
+	results = runLong(t, c, baker, ActionWork, ActionArgs{})
 	if !strings.Contains(results[0].Message, "springy") {
 		t.Fatal("baker knead", results[0])
 	}

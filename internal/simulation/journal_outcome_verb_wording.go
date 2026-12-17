@@ -53,8 +53,9 @@ func journalOutcomeVerbPhraseID(present string) string {
 }
 
 func journalRememberedVerb(b *Town, sentence string) (string, bool) {
-	if m := b.making(); m.Verb != "" {
-		if tail, ok := strings.CutPrefix(sentence, "You "+m.Verb+" "); ok { // The making task's own verb (making.go).
+	for _, d := range b.workplaceTasks() { // Each task's own verb at the workplace (work.go).
+		m := b.Tasks[d.Action]
+		if tail, ok := strings.CutPrefix(sentence, "You "+m.Verb+" "); ok && m.Verb != "" {
 			return b.fillPhrase("journal-outcome-verb-make-task", "I "+m.Done+" "+tail, map[string]string{"done": m.Done, "tail": " " + tail}), true
 		}
 	}

@@ -27,28 +27,16 @@ func (b *Town) atPrepBench(actorID string) bool {
 	return b.equipmentInReach("bench", cell) // Beside the bench will do (everyday.go).
 }
 
-// makingMinutes is how long one session takes in this town, from the task's range.
-func (b *Town) makingMinutes() int64 {
-	m := b.making()
-	return m.MinutesLeast + int64(seededSample(b.Seed, "making/minutes", 0)%uint64(m.MinutesMost-m.MinutesLeast+1))
-}
+// makingMinutes is how long one session of the making takes in this town (work.go).
+func (b *Town) makingMinutes() int64 { return b.taskMinutes("make") }
 
-// makingRest is how long before another session teaches the hands anything
-// new (the dough rising, the icing setting), from the task's range.
-func (b *Town) makingRest() int64 {
-	m := b.making()
-	return m.RestLeast + int64(seededSample(b.Seed, "making/rest", 0)%uint64(m.RestMost-m.RestLeast+1))
-}
+// makingRest is how long before another session of the making teaches the
+// hands anything new (the dough rising, the icing setting).
+func (b *Town) makingRest() int64 { return b.taskRest("make") }
 
-// makingWords fills a making line's slots with the town's task.
+// makingWords fills a making line's slots with the town's task (work.go).
 func (b *Town) makingWords(extra map[string]string) map[string]string {
-	m := b.making()
-	words := map[string]string{"verb": m.Verb, "doing": m.Doing, "done": m.Done, "thing": m.Thing,
-		"Verb": capitalFirst(m.Verb), "Done": capitalFirst(m.Done), "bench": b.prepBenchName()}
-	for k, v := range extra {
-		words[k] = v
-	}
-	return words
+	return b.taskWords("make", extra)
 }
 
 // MakingWords is the making task as the terminal offers it: "knead the dough".
@@ -96,48 +84,6 @@ func (b *Town) validateTasks() error {
 		}
 	}
 	return nil
-}
-
-func (b *Town) makeAtBench(actor SpatialEntity, view Observation) (spatialEffect, *actionFailure) {
-	actorID := view.ObserverID
-	if actor.Kind != Actor {
-		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-make-unavailable", "You can't "+b.MakingWords()+" here.", b.makingWords(nil))
-	}
-	if !b.atPrepBench(actorID) {
-		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-make-need-bench", "You need to stand at the "+b.prepBenchName()+" to "+b.MakingWords()+".", b.makingWords(nil))
-	}
-	light := actor.MakingBouts >= 1
-	message := b.makingMessage(light)
-	practice := false
-	if actor.MakingBouts < 1 && b.makingCounts(actor) {
-		if b.MinuteClock && b.ClockRules >= bakingOnTownTime {
-			actor.MakeTick = b.now
-		}
-		actor.MakingSessions++
-		if b.quickLearner(actor) {
-			actor.MakingSessions = trainedSessions // A quick learner needs one session, not two.
-		}
-		if actor.MakingSessions >= trainedSessions {
-			actor.MakingBouts = 1
-			practice = true
-		}
-	}
-	b.practiseStrength(&actor, b.now) // Work at the bench is hard work for the arms.
-
-	b.practice(&actor.Coordination, &actor.CoordinationPractice, &actor.CoordinationTick, maxCoordination, b.now) // And a deft hand (coordination.go).
-
-	worker := b.helpedWith(view, actor)
-	if worker != "" {
-		actor.HelpedDay = actor.HelpingDay
-		message += "\n" + b.workThanks(worker) // Lending a hand (lend_a_hand.go).
-	}
-	return spatialEffect{
-		kind:     "work_made",
-		payload:  EventPayload{MakingPractice: practice, WorkHelped: worker},
-		entityID: actorID,
-		entity:   actor,
-		message:  message,
-	}, nil
 }
 
 func (b *Town) validateMaking(id string, actor SpatialEntity) error {

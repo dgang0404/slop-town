@@ -168,8 +168,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if len(b.Bugs) > 0 && b.bugPlace(actorID, view) != "" {
 		offer(ActionBugs, ActionArgs{}) // bugs.go
 	}
-	if (view.hasTarget(b.workplaceFixtureID(benchSlot))) && b.atPrepBench(actorID) {
-		offer(ActionMake, ActionArgs{})
+	for _, d := range b.tasksInReach(actorID) { // Each task whose station is in reach (work.go).
+		offer(ActionWork, ActionArgs{Task: d.Action})
 	}
 	if b.Entities[actorID].HiddenBehind != "" {
 		offer(ActionEmerge, ActionArgs{})

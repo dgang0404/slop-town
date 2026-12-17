@@ -755,6 +755,16 @@ The pieces, each its own commit, short tests after each:
 - `TestEachWorkplaceMakesItsOwnThing` also checks that every duty at the workplace has its kind's station and its own words.
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage` and `internal/storage/lexicon` pass; `rebuild.py --check` matches. Nothing yet reads the new words in play: the player's `work` action does (the second commit).
 
+**Piece 1, second commit: the player's `work` (done, 16 December 2026).**
+- `make` is now `work` (`work.go`): a session of the task whose station is in reach, or the one asked for. The actions list offers each task in reach in its own words ("knead the dough" at the bench, "fetch the flour" at the supplies, "serve a customer" and "watch the door" by the door). Typing a task's own words picks it ("fetch flour" works too); `make` still means the making, and plain `work` takes the first task in reach, the bench first.
+- Each task takes its own seeded minutes (`task/<action>/minutes`), and the long-action lines say what's being done ("You keep fetching."). Someone remembers the task they're at (`WorkTask`, saved).
+- The making stays learned as before (two sessions with a rest between, `MakingBouts`) and is still what a helper lends a hand with. The other tasks turn out well or roughly by a roll on the first stat they train, out of 10 (charm for serving, perception for watching, strength for fetching), listed in the marked copies. Every task trains the stats the catalog gives it.
+- The event is `work_done` with the task, in place of `work_made`. The journal turns any task's own verb into the past ("I fetched the flour").
+- New catalog lines: `work-need-station`, `station-door`, `fail-work-args`, `fail-work-unavailable`, `fail-work-need-station`, `fail-work-nothing`, and hints for `work`, `fetch the`, `serve a` and `watch the`; the `long-*-making` lines are `long-*-working`.
+- `TestWorkDoesTheTaskInReach`: by the supplies, fetching is offered, takes its own minutes, says its own words, is remembered and saved, and is picked by its typed words.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage` and `internal/storage/lexicon` pass; `rebuild.py --check` matches. Printouts not replayed (they differ until the end of the roadmap).
+- **Not yet:** anyone can work any station of the workplace at any hour; the player's own role and shift come with piece 6. Keeping and tending wait for their stations (piece 3).
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

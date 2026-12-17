@@ -26,7 +26,7 @@ var reputationPhraseIDs = []string{"observed-help", "journal-saw-help"}
 // goodTurn is who did a good turn for whom in this event, if anyone did.
 func (b *Town) goodTurn(event Event) (doer, helped string) {
 	switch event.Kind {
-	case "work_made":
+	case "work_done":
 		return event.ActorID, event.Payload.WorkHelped
 	case "item_given":
 		if event.Payload.Reward != "" || event.Payload.Errand != "" {
