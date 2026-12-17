@@ -3,40 +3,57 @@ package simulation
 
 import (
 	"net/url"
+	"slices"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
+// The seed picks the player's workplace from all the town's places, not
+// only the food places, and from the places of the town's own setting; the
+// street then leaves it out (full-town-cleanup.md, step 3, part 4, piece 6).
 func TestStartingWorkplaceKindVariesBySeed(t *testing.T) {
 	t.Parallel()
-	kinds := map[string]bool{}
+	kinds, jobs := map[string]bool{}, map[string]bool{}
 	for seed := range int64(24) {
-		b := townWith(t, seed, TownVillage, 0, -1, nil).town
+		c, err := fullTown(TownSetup{Difficulty: Hard, Workplace: lexicon.Workplace}).NewCoordinator(Scope{"town", "main"}, seed)
+		if err != nil {
+			t.Fatal(seed, err)
+		}
+		b := c.town
 		if b.InteriorKind == "" || b.InteriorID != url.PathEscape(b.WorldID)+"/workplace-1" {
 			t.Fatal(seed, b.InteriorKind, b.InteriorID)
 		}
 		kinds[b.InteriorKind] = true
-		if b.InteriorKind == "bakeshop" {
-			if len(b.staff) != 2 || b.staff[0].Role != "cook" || b.staff[1].Role != "steward" {
-				t.Fatal(seed, b.staff)
-			}
-			if !b.isBaker(b.firstWorker("cook")) {
-				t.Fatal("cook should run the baking shift")
-			}
+		jobs[b.PlayerJob] = true
+		if b.PlayerJob == "" || b.Career(b.playerID()) != b.PlayerJob+" at the "+b.Workplace() {
+			t.Fatal(seed, "the player has no job at the", b.Workplace(), b.Career(b.playerID()))
 		}
 		if err := b.Validate(); err != nil {
 			t.Fatal(seed, err)
 		}
+		for _, place := range b.Businesses {
+			if place.Kind == b.InteriorKind {
+				t.Fatal(seed, "the street has a second", b.InteriorKind)
+			}
+		}
+		if b.Setting != "" && !slices.ContainsFunc(settingPlaces(t, b.Setting), func(kind string) bool { return kind == b.InteriorKind }) {
+			t.Fatal(seed, b.InteriorKind, "isn't a place of", b.Setting)
+		}
 	}
-	if len(kinds) < 2 {
-		t.Fatal("expected multiple workplace kinds across seeds", kinds)
+	if len(jobs) < 8 {
+		t.Fatal("expected many jobs for the player across seeds", jobs)
 	}
-	if b := townWith(t, 42, TownVillage, 0, -1, nil).town; b.InteriorKind != "bakery" {
-		t.Fatal("seed 42 should keep the bakery for the base-game transcript", b.InteriorKind)
+	if len(kinds) < 8 {
+		t.Fatal("expected many workplace kinds across seeds", kinds)
 	}
-	work, err := lexicon.Workplace(func(role string) uint64 { return 0 })
-	if err != nil || work.Kind != "bakery" {
+	for _, kind := range []string{"bakery", "bakeshop", "confectionery", "cookhouse", "restaurant"} {
+		delete(kinds, kind)
+	}
+	if len(kinds) == 0 {
+		t.Fatal("only food places were picked")
+	}
+	if work, err := lexicon.Workplace("", func(string) uint64 { return 0 }); err != nil || work.Kind == "" {
 		t.Fatal(work.Kind, err)
 	}
 }
@@ -59,4 +76,22 @@ func TestEveryStartStillHasReachableFood(t *testing.T) {
 			}
 		}
 	}
+}
+
+// settingPlaces are the kinds of place a setting has.
+func settingPlaces(t *testing.T, id string) []string {
+	t.Helper()
+	settings, err := lexicon.Settings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var kinds []string
+	for _, s := range settings {
+		if s.ID == id {
+			for _, p := range s.Places {
+				kinds = append(kinds, p.Kind)
+			}
+		}
+	}
+	return kinds
 }

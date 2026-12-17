@@ -249,7 +249,7 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 		return b.goOut(actorID, actor) // From one shop to another: out first (long_wait.go).
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
-	case !b.openAt(bz, b.now) && !worksAt(bz, actorID):
+	case !b.openAt(bz, b.now) && !worksAt(bz, actorID) && !b.keyHolder(bz, actorID):
 		return spatialEffect{}, b.namedActionFail("locked", "fail-shop-closed", capitalize(name)+" is closed.", map[string]string{"name": capitalize(name)})
 	}
 	if at != bz.Outside {
@@ -283,6 +283,9 @@ func (b *Town) Career(id string) string {
 			return role + " at the " + k.Name // roles.go
 		}
 		return k.Job + " at the " + k.Name
+	}
+	if id == b.playerID() && b.PlayerJob != "" {
+		return b.PlayerJob + " at the " + b.Workplace() // player_job.go
 	}
 	if bz := b.workplaceEntry(); bz != nil && worksAt(bz, id) { // Its posts and hands, by the same rule (workplace_staff.go).
 		return cmp.Or(roleOf(bz, id), bz.Job) + " at the " + b.Workplace()
@@ -382,4 +385,12 @@ func fixedFloor(bz *Business) bool {
 		}
 	}
 	return true
+}
+
+// keyHolder is whether someone lets themselves into the workplace while it's
+// shut: the player and its staff and hands work there, whatever its hours
+// (full-town-cleanup.md, step 3, part 4, piece 6: a barber's opens at nine,
+// and its people come before).
+func (b *Town) keyHolder(bz *Business, id string) bool {
+	return b.isWorkplace(bz) && (id == b.playerID() || b.isStaffMember(id) || b.handOf(id) != nil)
 }

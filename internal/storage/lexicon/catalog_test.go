@@ -38,7 +38,7 @@ func TestStaffRolesDontClashWithTheTable(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, workplace := range c.workplaceKinds {
-		w, err := WorkplaceOf(workplace, func(string) uint64 { return 0 })
+		w, err := Workplace(workplace, func(string) uint64 { return 0 })
 		if err != nil || len(w.Staff) == 0 {
 			t.Fatal(workplace, "has no staff", err)
 		}
@@ -55,7 +55,8 @@ func TestStaffRolesDontClashWithTheTable(t *testing.T) {
 
 // A big town draws from forty-five kinds of business, the first ten of them
 // the ones a smaller town keeps to, the five food places last (piece 6), and
-// each workplace has roles of its own for a big town's hands.
+// a big town's hands work at the workplace in its posts' roles and its
+// other roles, each with its task (hands are drawn from both, staff.go).
 func TestBigTownCareers(t *testing.T) {
 	kinds, err := StreetBusinesses()
 	if err != nil || len(kinds) != 45 || kinds[9].ID != "library" || kinds[40].ID != "bakery" {
@@ -66,8 +67,14 @@ func TestBigTownCareers(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, kind := range workplaces {
-		if w, err := WorkplaceOf(kind, func(string) uint64 { return 0 }); err != nil || len(w.Hands) < 3 {
-			t.Fatal(kind, "has too few roles for hands:", w.Hands, err)
+		w, err := Workplace(kind, func(string) uint64 { return 0 })
+		if err != nil {
+			t.Fatal(kind, err)
+		}
+		for _, hand := range w.Hands {
+			if hand.Duty == nil || w.Tasks[hand.Duty.Action].Verb == "" {
+				t.Fatal(kind, hand.Job, "has no task")
+			}
 		}
 	}
 }
@@ -164,7 +171,7 @@ func TestEveryKindCanBeTheWorkplace(t *testing.T) {
 	}
 	draw := func(string) uint64 { return 0 }
 	for _, k := range kinds {
-		w, err := WorkplaceOf(k.ID, draw)
+		w, err := Workplace(k.ID, draw)
 		if err != nil || len(w.Staff) == 0 || w.Stock.Name == "" {
 			t.Fatal(k.ID, err, w.Staff, w.Stock)
 		}

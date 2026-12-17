@@ -424,18 +424,6 @@ func RoomFixtures(location string, draw func(string) uint64) ([]catalog.RoomFixt
 	return out, nil
 }
 
-// Workplace describes a seeded starting business with catalog jobs and staff.
-func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
-	c, err := load()
-	if err != nil {
-		return catalog.Workplace{}, err
-	}
-	if len(c.workplaceKinds) == 0 {
-		return catalog.Workplace{}, fmt.Errorf("missing staffed workplace kinds")
-	}
-	return WorkplaceOf(c.workplaceKinds[draw("baking-workplace")%uint64(len(c.workplaceKinds))], draw)
-}
-
 // readJobs resolves catalog task and practice references once, before play.
 func (c *wordIndex) readJobs(ctx context.Context, conn *sql.Conn) error {
 	rows, err := conn.QueryContext(ctx, "SELECT t.action,t.equipment,t.kind,p.stat FROM work_task t LEFT JOIN task_practice p ON p.action=t.action ORDER BY t.action,p.stat")
@@ -754,7 +742,7 @@ func (c *wordIndex) readWorkplaceSupply(ctx context.Context, conn *sql.Conn) err
 		}
 		c.stock[kind] = s
 	}
-	c.workplaceKinds = slices.Sorted(maps.Keys(c.goods)) // The kinds the seed picks the player's workplace from, for now (piece 6).
+	c.workplaceKinds = slices.Sorted(maps.Keys(c.stock)) // Every kind can be the workplace (piece 6).
 	return stock.Err()
 }
 
@@ -888,17 +876,21 @@ func (c *wordIndex) readRoleExperience(ctx context.Context, conn *sql.Conn) erro
 	return rows.Err()
 }
 
-// WorkplaceOf is a kind of place as the player's workplace, from the
-// street's own data (full-town-cleanup.md, step 3, part 4, piece 6): its
-// keeper and its first required roles are its posts, the keeper by the
-// station and the rest by the door; each post's job is its role's work, on
-// the place's hours; its other roles are a big town's hands, by the station
-// when their work is making and by the door otherwise.
-func WorkplaceOf(kind string, draw func(string) uint64) (catalog.Workplace, error) {
+// Workplace is a kind of place as the player's workplace, or for "" one of
+// the catalog's choosing by the draw, built from the street's own data
+// (full-town-cleanup.md, step 3, part 4, piece 6): its keeper and its first
+// required roles are its posts, the keeper by the station and the rest by
+// the door; each post's job is its role's work, on the place's hours; its
+// other roles are a big town's hands, by the station when their work is
+// making and by the door otherwise.
+func Workplace(kind string, draw func(string) uint64) (catalog.Workplace, error) {
 	var work catalog.Workplace
 	c, err := load()
 	if err != nil {
 		return work, err
+	}
+	if kind == "" && len(c.workplaceKinds) > 0 {
+		kind = c.workplaceKinds[draw("kind")%uint64(len(c.workplaceKinds))]
 	}
 	i := slices.IndexFunc(c.streetBusinesses, func(k catalog.StreetBusiness) bool { return k.ID == kind })
 	if i < 0 {
@@ -963,11 +955,13 @@ func WorkplaceOf(kind string, draw func(string) uint64) (catalog.Workplace, erro
 	work.Staff = []catalog.StaffPost{{Role: place.Job, Station: "prep"}}
 	for _, r := range c.placeRoles[kind] {
 		if r.Least < 1 {
-			if rw := c.roleWork[kind][r.Role]; c.duties[rw.action].Kind == "making" {
-				work.Hands = append(work.Hands, catalog.HandRole{Job: r.Role, Station: "prep"})
-			} else {
-				work.Hands = append(work.Hands, catalog.HandRole{Job: r.Role, Station: "front"})
+			rw := c.roleWork[kind][r.Role]
+			d := duty(rw.action)
+			hand := catalog.HandRole{Job: r.Role, Station: "front", Duty: &d}
+			if c.duties[rw.action].Kind == "making" {
+				hand.Station = "prep"
 			}
+			work.Hands = append(work.Hands, hand)
 			continue
 		}
 		if _, ok := work.Jobs[r.Role]; !ok { // A barber's barber shares the keeper's job.

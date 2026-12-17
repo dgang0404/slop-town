@@ -11,7 +11,7 @@ import (
 
 func TestPracticeCatalogUsesStartingRoom(t *testing.T) {
 	t.Parallel()
-	b, err := fullTown(TownSetup{Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food}).Generate("town", NewTimeline(42))
+	b, err := fullTown(TownSetup{Workplace: foodWorkplace, FoodCatalog: lexicon.Food}).Generate("town", NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,8 +29,8 @@ func TestPracticeCatalogUsesStartingRoom(t *testing.T) {
 func TestPracticeStaffWorksSavedShift(t *testing.T) {
 	t.Parallel()
 	setup := TownSetup{Town: TownVillage, Difficulty: SuperHard}
-	setup.Workplace = func(draw func(string) uint64) (catalog.Workplace, error) {
-		work, err := lexicon.Workplace(draw)
+	setup.Workplace = func(kind string, draw func(string) uint64) (catalog.Workplace, error) {
+		work, err := foodWorkplace(kind, draw)
 		if err != nil {
 			return work, err
 		}

@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
@@ -20,7 +21,7 @@ const player = "town/player"
 func newVillage(scope simulation.Scope, seed int64) (*simulation.Coordinator, error) {
 	setup := simulation.TownSetup{
 		Town: simulation.TownVillage, Difficulty: simulation.Easy,
-		Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
+		Workplace: foodWorkplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
 		Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
 		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
 	}
@@ -154,7 +155,7 @@ func TestTheTownPlanOnThePage(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	setup := simulation.TownSetup{
 		Town: simulation.TownLarge, Difficulty: simulation.Easy,
-		Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
+		Workplace: foodWorkplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
 		Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
 		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
 	}
@@ -233,4 +234,14 @@ func TestTheTerminalMenuForThePage(t *testing.T) {
 	if w.Code != http.StatusGone || !strings.Contains(w.Body.String(), "ended") {
 		t.Fatal("a finished game still answers:", w.Code, w.Body.String())
 	}
+}
+
+// foodWorkplace is the workplace these tests were written for: one of the
+// five food places, by the seed's old draw, so each seed's town is the one
+// the test expects. The game picks among every kind of place
+// (full-town-cleanup.md, step 3, part 4, piece 6); step 7 moves the tests to
+// full towns of every kind, and this goes.
+func foodWorkplace(_ string, draw func(string) uint64) (catalog.Workplace, error) {
+	kinds := []string{"bakery", "bakeshop", "confectionery", "cookhouse", "restaurant"}
+	return lexicon.Workplace(kinds[draw("baking-workplace")%uint64(len(kinds))], draw)
 }

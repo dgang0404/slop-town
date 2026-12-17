@@ -26,12 +26,17 @@ var stationOrder = []string{"bench", "desk", "chair", "supplies", "entrance"}
 func (b *Town) workplaceTasks() []catalog.Duty {
 	seen := map[string]bool{}
 	var out []catalog.Duty
+	var duties []catalog.Duty
 	for _, j := range b.WorkJobs {
-		for _, d := range []catalog.Duty{j.Prep, j.Front} {
-			if d.Action != "" && !seen[d.Action] {
-				seen[d.Action] = true
-				out = append(out, d)
-			}
+		duties = append(duties, j.Prep, j.Front)
+	}
+	if b.PlayerWork != nil {
+		duties = append(duties, *b.PlayerWork) // The player's own task, a hand's too (player_job.go).
+	}
+	for _, d := range duties {
+		if d.Action != "" && !seen[d.Action] {
+			seen[d.Action] = true
+			out = append(out, d)
 		}
 	}
 	slices.SortFunc(out, func(x, y catalog.Duty) int {
@@ -145,8 +150,16 @@ func (b *Town) chosenTask(actorID string, args ActionArgs) (catalog.Duty, bool) 
 	case args.Body != "":
 		return b.typedTask(args.Body)
 	}
-	if near := b.tasksInReach(actorID); len(near) > 0 {
+	near := b.tasksInReach(actorID)
+	own := b.ownTask(actorID) // The player's own work first (player_job.go).
+	if i := slices.IndexFunc(near, func(d catalog.Duty) bool { return d.Action == own }); i >= 0 {
+		return near[i], true
+	}
+	if len(near) > 0 {
 		return near[0], true
+	}
+	if own != "" {
+		return b.workplaceTask(own) // Not in reach: they're told where to stand for it.
 	}
 	return catalog.Duty{}, false
 }

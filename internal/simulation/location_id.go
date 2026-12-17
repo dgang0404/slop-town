@@ -15,6 +15,9 @@ func (b *Town) shopFloorID(index int, kind string) string {
 }
 
 func (b *Town) shopName(shop *Business) string {
+	if b.isWorkplace(shop) {
+		return b.Workplace() // By its own name, "tailor's" (workplace_name.go).
+	}
 	name := b.kindOf(shop).Name
 	if b.sized() {
 		for _, other := range b.Businesses {

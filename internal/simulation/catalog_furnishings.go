@@ -19,13 +19,20 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	if clock == nil {
 		return nil, fmt.Errorf("missing generation context for room furnishings")
 	}
-	work, err := setup.Workplace(func(role string) uint64 { return seededSample(clock.seed, "workplace/"+role, 0) })
-	if err != nil {
-		return nil, err
-	}
 	b, _, err := generateStreet(world, clock)
 	if err != nil {
 		return nil, err
+	}
+	place, err := setup.workplaceKind(b) // street_business.go
+	if err != nil {
+		return nil, err
+	}
+	work, err := setup.Workplace(place.ID, func(role string) uint64 { return seededSample(clock.seed, "workplace/"+role, 0) })
+	if err != nil {
+		return nil, err
+	}
+	if place.ID == work.Kind && place.Name != work.Kind { // Its name in the setting, unless the setup chose another kind.
+		b.InteriorName = place.Name
 	}
 	prefix := url.PathEscape(world) + "/"
 	if len(work.Staff) == 0 {
@@ -33,6 +40,7 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	}
 	b.InteriorKind = work.Kind
 	b.handRoles = slices.Clone(work.Hands) // staff.go
+	b.pickPlayerJob(work)                  // player_job.go
 	if work.Goods != "bread" {
 		b.WorkplaceGoods = work.Goods // Bread is saved as nothing, as before (workplace_goods.go).
 	}

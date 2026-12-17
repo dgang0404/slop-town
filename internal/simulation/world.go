@@ -278,10 +278,13 @@ type Town struct {
 	PlaceRoles           map[string][]catalog.PlaceRole `json:",omitempty"` // Who works at each kind of place besides its keeper (roles.go).
 	InteriorID           string
 	InteriorKind         string                       `json:",omitempty"`
+	InteriorName         string                       `json:",omitempty"` // What the workplace is called in its setting, if not its kind (piece 6).
 	WorkplaceGoods       string                       `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
 	WorkplaceInputs      []catalog.SupplyInput        `json:",omitempty"` // What the workplace takes in, from which kind of place (supply_chains.go).
 	WorkplaceCustomers   []string                     `json:",omitempty"` // Who takes what its bench makes (supply_chains.go).
 	Stock                catalog.Stock                // The workplace's stock: a sack of flour at a bakery (work_outcomes.go).
+	PlayerJob            string                       `json:",omitempty"` // The player's role at the workplace, such as "apprentice" (player_job.go).
+	PlayerWork           *catalog.Duty                `json:",omitempty"` // Their role's task there (player_job.go).
 	Tasks                map[string]catalog.TaskWords // Each of the workplace's tasks' words, by action (making.go).
 	Seed                 int64
 	GeneratorVersion     int
@@ -359,7 +362,7 @@ type Town struct {
 // TownSetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
 type TownSetup struct {
-	Workplace           func(func(string) uint64) (catalog.Workplace, error)             `json:"-"`
+	Workplace           func(string, func(string) uint64) (catalog.Workplace, error)     `json:"-"` // The workplace of a kind, or of the catalog's choosing for "".
 	FoodCatalog         func(func(string) uint64) (string, string, string, error)        `json:"-"`
 	RoomFixtures        func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
 	Phrases             func(string) (string, error)                                     `json:"-"`
@@ -777,6 +780,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validPlaceWork(); err != nil { // place_work.go
+		return err
+	}
+	if err := b.validPlayerJob(); err != nil { // player_job.go
 		return err
 	}
 	if err := b.validWorkplaceSupply(); err != nil { // supply_chains.go

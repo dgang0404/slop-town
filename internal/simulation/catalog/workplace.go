@@ -55,6 +55,7 @@ type Stock struct {
 // "front" by the door.
 type HandRole struct {
 	Job, Station string
+	Duty         *Duty `json:",omitempty"` // Their task (full-town-cleanup.md, step 3, part 4, piece 6).
 }
 
 // LocalID also accepts the job-keyed posts kept in earlier saves.

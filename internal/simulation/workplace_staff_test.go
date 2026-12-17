@@ -14,8 +14,8 @@ import (
 func TestWorkplaceStaffFromDefinition(t *testing.T) {
 	t.Parallel()
 	setup := townCatalog(TownSetup{Town: TownCustom, Population: 12, Difficulty: Hard, BusinessesChosen: true, FoodCatalog: lexicon.Food,
-		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
-			work, err := lexicon.Workplace(draw)
+		Workplace: func(kind string, draw func(string) uint64) (catalog.Workplace, error) {
+			work, err := foodWorkplace(kind, draw)
 			work.Staff = append(work.Staff, catalog.StaffPost{Role: "porter", Station: "front"})
 			return work, err
 		}})

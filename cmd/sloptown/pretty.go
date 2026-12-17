@@ -31,14 +31,21 @@ var ansi = regexp.MustCompile("\x1b\\[[0-9;]*m")
 // theName is “the Tansy Mossgrove”, which names.go writes as a name later.
 var theName = regexp.MustCompile(`\b[Tt]he ([A-Z][a-z]+ [A-Z][a-z]+)`)
 
-// workplaceKinds are what a starting workplace can be called, always
-// including the bakery of older towns.
+// workplaceKinds are what a starting workplace can be called: any kind of
+// place, by its kind or its name ("tea-room", "tea room"), always including
+// the bakery of older towns (piece 6).
 var workplaceKinds = func() []string {
 	kinds, err := lexicon.WorkplaceKinds()
 	if err != nil || !slices.Contains(kinds, "bakery") {
 		kinds = append(kinds, "bakery")
 	}
-	return kinds
+	if places, err := lexicon.StreetBusinesses(); err == nil {
+		for _, p := range places {
+			kinds = append(kinds, p.Name, strings.ReplaceAll(p.ID, "-", " "))
+		}
+	}
+	slices.Sort(kinds)
+	return slices.Compact(kinds)
 }()
 
 // taskVerbs are every workplace task's verb and the things it works, from

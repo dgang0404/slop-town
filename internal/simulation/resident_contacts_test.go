@@ -12,8 +12,8 @@ import (
 func TestResidentContactsWithoutFixtureJobs(t *testing.T) {
 	t.Parallel()
 	setup := townCatalog(TownSetup{Difficulty: SuperHard, Town: TownCustom, Population: 12, FoodCatalog: lexicon.Food,
-		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
-			w, err := lexicon.Workplace(draw)
+		Workplace: func(kind string, draw func(string) uint64) (catalog.Workplace, error) {
+			w, err := foodWorkplace(kind, draw)
 			if err == nil {
 				w.Jobs = map[string]catalog.Job{"cook": w.Jobs["baker"]}
 				for i := range w.Staff {

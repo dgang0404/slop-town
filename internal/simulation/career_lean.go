@@ -75,10 +75,10 @@ var careerLeans = map[string][]string{
 }
 
 // leanStat adds the seed's extra for this career, or leaves the level as it
-// was. The player's difficulty, a child, and a job the catalog already
-// starts higher are left alone.
+// was. The player (new to their job, player_job.go), a child, and a job the
+// catalog already starts higher are left alone.
 func (b *Town) leanStat(id, stat string, base int) int {
-	if base == 0 || id == b.playerID() && !b.seedsPlayerStats() || b.experiencedAt(id, stat) || b.isChild(id) {
+	if base == 0 || id == b.playerID() || b.experiencedAt(id, stat) || b.isChild(id) {
 		return base
 	}
 	if !slices.Contains(careerLeans[b.careerJob(id)], stat) {

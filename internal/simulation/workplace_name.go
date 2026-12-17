@@ -21,6 +21,9 @@ func (b *Town) Workplace() string {
 	if b == nil {
 		return "bakery"
 	}
+	if b.InteriorName != "" {
+		return b.InteriorName
+	}
 	return b.workplaceKind()
 }
 

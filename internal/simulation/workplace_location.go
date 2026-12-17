@@ -21,7 +21,7 @@ func (b *Town) resolveWorkplace(target string) string {
 	case prefix + "bakery", prefix + "shop":
 		return b.InteriorID
 	}
-	if b.InteriorKind != "" && target == prefix+b.InteriorKind {
+	if b.InteriorKind != "" && (target == prefix+b.InteriorKind || target == prefix+b.Workplace()) { // By kind or by its name, "tea room".
 		return b.InteriorID
 	}
 	return target

@@ -49,6 +49,31 @@ func (setup TownSetup) streetBusinessKinds(b *Town) ([]BusinessKind, error) {
 	return slices.Clone(businessKinds), nil
 }
 
+// workplaceKind is the seed's pick of the player's workplace among the
+// places the town's setting and size give it (full-town-cleanup.md, step 3,
+// part 4, piece 6); the street then leaves it out. With no catalog street,
+// the workplace's catalog chooses.
+func (setup TownSetup) workplaceKind(b *Town) (BusinessKind, error) {
+	if setup.StreetBusinesses == nil || (setup.Content != nil && len(setup.Content.Businesses) > 0) {
+		return BusinessKind{}, nil
+	}
+	rows, err := setup.StreetBusinesses()
+	if err != nil {
+		return BusinessKind{}, err
+	}
+	kinds, err := b.inSetting(setup, catalogBusinessKinds(rows)) // setting_era.go
+	if err != nil {
+		return BusinessKind{}, err
+	}
+	if !setup.bigTown() && len(kinds) > smallTownBusinesses {
+		kinds = kinds[:smallTownBusinesses]
+	}
+	if len(kinds) == 0 {
+		return BusinessKind{}, fmt.Errorf("no places for the workplace")
+	}
+	return kinds[seededSample(b.Seed, "workplace/kind", 0)%uint64(len(kinds))], nil
+}
+
 func (b *Town) applyStreetBusinesses(setup TownSetup) error {
 	kinds, err := setup.streetBusinessKinds(b)
 	if err != nil {

@@ -24,7 +24,7 @@ func TestLegacyWorkplaceCommandReachesCatalogInterior(t *testing.T) {
 		t.Fatal(name)
 	}
 	c, err := (TownSetup{Town: TownVillage, Difficulty: Easy,
-		Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 1)
+		Workplace: foodWorkplace, FoodCatalog: lexicon.Food}).NewCoordinator(Scope{"town", "main"}, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
