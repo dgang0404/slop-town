@@ -80,7 +80,7 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		if err := rows.Scan(&role, &word); err != nil {
 			return nil, err
 		}
-		c.words[role] = append(c.words[role], word)
+		c.words[role] = append(c.words[role], strings.ReplaceAll(word, "_", " ")) // WordNet's rolling_pin is a rolling pin.
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

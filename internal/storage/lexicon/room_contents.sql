@@ -37,23 +37,23 @@ INSERT INTO pattern VALUES ('phone-detail','its cord coiled and kinked from use'
 INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_role, detail_pattern, name_pattern, placement) VALUES
  ('bakery', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
  ('bakery', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
- ('bakery', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('bakery', 3, 'tool', 'item', 'tool-bakery', 'utensil-detail', 'fixture-name', 'tool'),
  ('bakery', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
  ('bakeshop', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
  ('bakeshop', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
- ('bakeshop', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('bakeshop', 3, 'tool', 'item', 'tool-bakeshop', 'utensil-detail', 'fixture-name', 'tool'),
  ('bakeshop', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
  ('confectionery', 1, 'bench', 'bench', 'work-bench', 'bench-detail-sugar', 'bench-name', 'bench'),
  ('confectionery', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
- ('confectionery', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('confectionery', 3, 'tool', 'item', 'tool-confectionery', 'utensil-detail', 'fixture-name', 'tool'),
  ('confectionery', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
  ('cookhouse', 1, 'bench', 'bench', 'work-bench', 'bench-detail', 'bench-name', 'bench'),
  ('cookhouse', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
- ('cookhouse', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('cookhouse', 3, 'tool', 'item', 'tool-cookhouse', 'utensil-detail', 'fixture-name', 'tool'),
  ('cookhouse', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone'),
  ('restaurant', 1, 'bench', 'bench', 'work-bench', 'bench-detail-board', 'bench-name', 'bench'),
  ('restaurant', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'supplies'),
- ('restaurant', 3, 'tool', 'item', 'utensil', 'utensil-detail', 'fixture-name', 'tool'),
+ ('restaurant', 3, 'tool', 'item', 'tool-restaurant', 'utensil-detail', 'fixture-name', 'tool'),
  ('restaurant', 4, 'phone', 'telephone', 'workplace-phone', 'phone-detail', 'fixture-name', 'phone');
 
 -- The player's home (version 198). Furniture is plain to see; its detail

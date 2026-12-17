@@ -44,7 +44,7 @@ func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 
 func TestNarrationChoiceAcrossReplay(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-	const route = "go into the bakery\nwalk to the cupboard\nopen cupboard\ntake spatula\nput it in cupboard\nwait\nlook\n" // On the workplace's own floor (workplace_floor.go).
+	const route = "go into the bakery\nwalk to the cupboard\nopen cupboard\ntake {tool}\nput it in cupboard\nwait\nlook\n" // On the workplace's own floor (workplace_floor.go).
 	play := func(path, input string, flags ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
@@ -62,6 +62,8 @@ func TestNarrationChoiceAcrossReplay(t *testing.T) {
 		if _, err := storage.SaveCheckpoint(path, scope); err != nil {
 			t.Fatal(err)
 		}
+		tool := workplaceTool(t, path) // The bakery's own tool, by the seed (furnishings.sql).
+		route := strings.ReplaceAll(route, "{tool}", tool)
 		input := route
 		var flags []string
 		switch mode {
@@ -75,8 +77,8 @@ func TestNarrationChoiceAcrossReplay(t *testing.T) {
 		if strings.Count(out, "@") != 2 || strings.ContainsRune(out, '\x1b') || !strings.Contains(out, "\nYou wait.\n") {
 			t.Fatal(out)
 		}
-		if mode == "brief" && !strings.Contains(out, "Inside lie a recipe book, a sack of flour, and a spatula.") ||
-			mode != "brief" && !strings.Contains(out, "You open the cupboard and find a recipe book, a sack of flour, and a spatula inside.\n\nYou pick up the spatula you saw in the cupboard.") ||
+		if mode == "brief" && !strings.Contains(out, "Inside lie a recipe book, a sack of flour, and a "+tool+".") ||
+			mode != "brief" && !strings.Contains(out, "You open the cupboard and find a recipe book, a sack of flour, and a "+tool+" inside.\n\nYou pick up the "+tool+" you saw in the cupboard.") ||
 			mode == "story" && !regexp.MustCompile(`You enter the bakery\. [^\n]*You see a bakery (tele)?phone to the southeast\. You see a closed cupboard to the northeast\.`).MatchString(out) ||
 			mode == "switch" && !strings.Contains(out, "Narration is story. Choose narration brief or narration story.") {
 			t.Fatal(out)
@@ -191,4 +193,21 @@ func TestPeopleComeAndGoFromSight(t *testing.T) {
 	if got := out.String(); strings.Contains(got, "Saffron") {
 		t.Fatal("your own step left someone behind, and it was told:", got)
 	}
+}
+
+// workplaceTool is the name of the workplace's tool in a saved game: a
+// rolling pin, a scraper or a peel at a bakery, as the seed picks.
+func workplaceTool(t *testing.T, path string) string {
+	t.Helper()
+	db := openBakeDB(t, path)
+	defer db.Close()
+	var save struct {
+		Town simulation.Town `json:"town"`
+	}
+	loadBakeSave(t, db, &save)
+	tool := save.Town.Entities[save.Town.InteriorID+"/tool"].Name
+	if tool == "" {
+		t.Fatal("no workplace tool")
+	}
+	return tool
 }

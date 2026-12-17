@@ -24,7 +24,7 @@ const (
 	maxStrength          = 10
 	strengthSessions     = 4  // Sessions of practice to the next level before tuningVersion.
 	strengthPracticeGap  = 60 // Minutes between sessions on town time.
-	heavyForYouWithin    = 1 // Lifting something this close to your strength is practice.
+	heavyForYouWithin    = 1  // Lifting something this close to your strength is practice.
 	lightestTrainingLift = 3
 )
 

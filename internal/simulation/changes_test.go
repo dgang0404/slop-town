@@ -118,19 +118,20 @@ func TestRequestsComeAndGo(t *testing.T) {
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	// The baker wants the spoon: asking hears it, and bringing it pleases them.
+	// The baker wants the workplace's tool: asking hears it, and bringing it pleases them.
 	c = changingTown(t)
 	b = c.town
+	tool := b.Entities[b.startingUtensilID()].Name // A rolling pin at a bakery (furnishings.sql).
 	b.ErrandsDay = 1
 	b.Quests = append(b.Quests, Quest{ID: "errand-1-1", Giver: baker, Want: "starting-utensil", Day: 1})
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
 	moveTo(b, player, b.Entities[baker].Placement) // Beside them at work (workplace_floor.go).
-	if reply := askForHelp(t, c, player, baker, "ask"); !strings.Contains(reply, "If you could bring me a spatula, I'd be ever so grateful.") {
+	if reply := askForHelp(t, c, player, baker, "ask"); !strings.Contains(reply, "If you could bring me a "+tool+", I'd be ever so grateful.") {
 		t.Fatal(reply)
 	}
-	if tasks := c.town.OpenTasks(player); len(tasks) != 1 || tasks[0] != named(b, "Bring the baker a spatula.") {
+	if tasks := c.town.OpenTasks(player); len(tasks) != 1 || tasks[0] != named(b, "Bring the baker a "+tool+".") {
 		t.Fatal(tasks)
 	}
 	moveTo(c.town, player, Placement{Cell: c.town.dutySpot("supplies")}) // Beside the crate.
@@ -148,7 +149,7 @@ func TestRequestsComeAndGo(t *testing.T) {
 		t.Fatal(q, b.Entities[baker].Affection)
 	}
 	moveTo(c.town, player, c.town.Entities[baker].Placement) // The baker gets on with their work.
-	if reply := askForHelp(t, c, player, baker, "again"); !strings.Contains(reply, "Thank you again for the spatula.") {
+	if reply := askForHelp(t, c, player, baker, "again"); !strings.Contains(reply, "Thank you again for the "+tool+".") {
 		t.Fatal(reply)
 	}
 	if !restores(t, c.town, c) {
@@ -162,8 +163,10 @@ func TestBrokenChangeIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Town){
 		"gone but here":  func(b *Town) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.Gone = true }) },
 		"measured spoon": func(b *Town) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.Measures = 2 }) },
-		"too much stock": func(b *Town) { withTraits(b, "town/stock", func(e *SpatialEntity) { e.Measures = b.Stock.DaysMost + 1 }) },
-		"picked spoon":   func(b *Town) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.PickedTick = 3 }) },
+		"too much stock": func(b *Town) {
+			withTraits(b, "town/stock", func(e *SpatialEntity) { e.Measures = b.Stock.DaysMost + 1 })
+		},
+		"picked spoon": func(b *Town) { withTraits(b, b.startingUtensilID(), func(e *SpatialEntity) { e.PickedTick = 3 }) },
 		"gone baker": func(b *Town) {
 			withTraits(b, b.firstWorker("baker"), func(e *SpatialEntity) { e.Gone, e.Placement = true, Placement{} })
 		},

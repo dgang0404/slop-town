@@ -499,6 +499,11 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 			b.InteriorKind != "bakery" && b.InteriorKind != "bakeshop" && st.Name == "sack of flour" {
 			t.Fatal(seed, b.InteriorKind, st)
 		}
+		// Its tool is its kind's own, written with spaces: a bakery's rolling pin (furnishings.sql).
+		if tool := b.Entities[b.startingUtensilID()].Name; tool == "" || strings.Contains(tool, "_") ||
+			b.InteriorKind == "bakery" && !slices.Contains([]string{"rolling pin", "scraper", "peel"}, tool) {
+			t.Fatal(seed, b.InteriorKind, tool)
+		}
 		links := b.supplyLinkList()
 		for _, in := range b.WorkplaceInputs {
 			if !slices.Contains(links, SupplyLink{"workplace-from-" + in.Supplier, workplaceSource, in.Supplier, in.Goods}) {

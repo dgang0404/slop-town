@@ -811,6 +811,13 @@ The route, three commits:
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content` pass; `rebuild.py --check` matches.
 - **Still bread's, for later:** the event `bread_baked` and the baker's batch talk keep their names; the words already follow `WorkplaceGoods`.
 
+**Piece 3, third commit: tools by kind (done, 16 December 2026).**
+- Each workplace kind's tool comes from its own list (`furnishings.sql`, choice roles `tool-<kind>`), in place of one list for all (a ladle, a spatula, a scoop): a bakery's rolling pin, scraper or peel; a bakeshop's rolling pin, scraper or wooden spoon; a confectionery's palette knife, spatula or whisk; a cookhouse's ladle, masher or wooden spoon; a restaurant's whisk, ladle or skimmer.
+- WordNet writes two words with an underscore (`rolling_pin`); the catalog now shows a space wherever it reads a choice.
+- `TestEachWorkplaceHasItsOwnSupplies` checks each kind's tool is written with spaces and a bakery's is one of its three. Two tests expected a spatula: `TestRequestsComeAndGo` now reads the town's own tool, and `TestNarrationChoiceAcrossReplay` (terminal) reads it from the save before typing "take" and the tool's name. `strength.go` was left unformatted by the stock commit, and is formatted here.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content` pass; `rebuild.py --check` matches.
+- **Next:** stations for the street's 40 kinds of place, with keeping at a desk and tending at a chair.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
