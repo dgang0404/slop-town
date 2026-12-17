@@ -198,7 +198,7 @@ func TestReliefLastsAboutAnHourAcrossRestart(t *testing.T) {
 		}
 		return out.String()
 	}
-	walk := "open painted door\n" + strings.Repeat("east\neast\neast\nwest\nwest\nwest\n", 10)
+	walk := strings.Repeat(paceLine(t, "-seed", "42"), 10) // Up and down the street from the workplace's doorstep.
 	tired := play(walk+"rest\n", "-seed", "42")
 	if !strings.Contains(tired, "Your legs feel tired.") || !strings.Contains(tired, "You feel relieved.") {
 		t.Fatal(tired)

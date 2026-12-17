@@ -42,7 +42,8 @@ func TestPlayInAChosenTown(t *testing.T) {
 // Rossi”, never “the Lina Rossi”.
 func TestTownsfolkAreWrittenByName(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := runTown([]string{"-play", "-town", "village", "-seed", "42"}, strings.NewReader(strings.Repeat("wait\n", 160)), &stdout, &stderr); code != 0 {
+	walk := toTable(t, "-town", "village", "-seed", "42") // Where people come and sit, from the workplace's doorstep.
+	if code := runTown([]string{"-play", "-town", "village", "-seed", "42"}, strings.NewReader(walk+strings.Repeat("wait\n", 160)), &stdout, &stderr); code != 0 {
 		t.Fatal(code, stderr.String())
 	}
 	out := stdout.String()

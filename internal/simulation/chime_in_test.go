@@ -14,11 +14,7 @@ func TestOutgoingNeighborAnswersFirst(t *testing.T) {
 	c := fullTownCoordinator(t, 42)
 	withTraits(c.town, clerk, func(e *SpatialEntity) { e.Outgoing = 7 })
 	withTraits(c.town, guest, func(e *SpatialEntity) { e.Outgoing = 4 })
-	for i, d := range []Direction{South, South} {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
+	walkToTable(t, c)
 	porterSitsBy(t, c)
 	var share DialogueChoice
 	for share.Words == "" && c.clock.Tick() < 24 {

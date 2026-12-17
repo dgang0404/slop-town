@@ -141,7 +141,7 @@ func TestThePlayerLies(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := fullFeelingsTown(t, 42)
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	choices, err := c.DialogueChoices(player, guest)
 	if err != nil {
 		t.Fatal(err)

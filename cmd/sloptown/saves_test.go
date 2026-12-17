@@ -27,7 +27,8 @@ func TestSaveSlotsOnMedium(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	dir := t.TempDir()
 	town := filepath.Join(dir, "town.sqlite")
-	out := playSave(t, town, "difficulty\nwait\nsave as before-walk\nsave as before-walk\nsaves\neast\neast\njournal\n", "-seed", "42")
+	walk := strings.Join(strings.Split(paceLine(t, "-seed", "42"), "\n")[:2], "\n") + "\n" // Two open squares from the workplace's doorstep.
+	out := playSave(t, town, "difficulty\nwait\nsave as before-walk\nsave as before-walk\nsaves\n"+walk+"journal\n", "-seed", "42")
 	slot := filepath.Join(dir, "town-before-walk.sqlite")
 	for _, want := range []string{
 		"Difficulty: medium. You can keep copies of this save with save as NAME and go back to one later.",
@@ -49,7 +50,7 @@ func TestSaveSlotsOnMedium(t *testing.T) {
 		t.Fatal(back, err)
 	}
 	// Going back: the copy plays on from before the walk, and the original is untouched.
-	playSave(t, slot, "west\n")
+	playSave(t, slot, strings.SplitAfter(walk, "\n")[0]) // One square of the same walk.
 	if cp, err := storage.SaveCheckpoint(slot, scope); err != nil || cp.Tick != 2 {
 		t.Fatal(cp, err)
 	}

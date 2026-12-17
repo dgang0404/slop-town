@@ -25,11 +25,7 @@ func porterSitsBy(t *testing.T, c *Coordinator) {
 func tellClerk(t *testing.T, c *Coordinator) {
 	t.Helper()
 	const player, clerk = "town/player", "town/clerk"
-	for i, d := range []Direction{South, South} {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
+	walkToTable(t, c)
 	porterSitsBy(t, c)
 	var share DialogueChoice
 	for share.Words == "" && c.clock.Tick() < 24 {

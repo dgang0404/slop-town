@@ -71,8 +71,9 @@ func TestEveryStartStillHasReachableFood(t *testing.T) {
 				t.Fatal(seed, size, stand, food)
 			}
 			at := stand.Placement.Cell
-			if !b.isFloorCell(at) || b.Cells[at.Y][at.X].Wall || at.Y <= player.Y {
-				t.Fatal(seed, size, "food is not south on the street walk", player, at)
+			_, _, reached := b.routeStep(player, func(c CellPosition) bool { return c.FloorID == at.FloorID && manhattanDistance(c, at) <= 1 })
+			if !b.isFloorCell(at) || b.Cells[at.Y][at.X].Wall || !reached && manhattanDistance(player, at) > 1 {
+				t.Fatal(seed, size, "food can't be walked to from the start", player, at)
 			}
 		}
 	}

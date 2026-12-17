@@ -33,7 +33,7 @@ func TestParseAccusation(t *testing.T) {
 func TestAccuseTooSoon(t *testing.T) {
 	pack := filepath.Join("..", "..", "content", "murder-mystery")
 	args := []string{"-town", "village", "-seed", "3", "-mod", pack}
-	out := playSave(t, filepath.Join(t.TempDir(), "mystery.sqlite"), withCastNames("walk to the clerk\naccuse the clerk on the street with the rolling pin\n", castNames(t, args...)), args...)
+	out := playSave(t, filepath.Join(t.TempDir(), "mystery.sqlite"), toTable(t, args...)+withCastNames("walk to the clerk\naccuse the clerk on the street with the rolling pin\n", castNames(t, args...)), args...)
 	if !strings.Contains(out, "There's nothing to accuse anyone of.") {
 		t.Fatal(out)
 	}

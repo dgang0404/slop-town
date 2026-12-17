@@ -21,8 +21,7 @@ func TestALongWaitTellsWherePeopleEndedUp(t *testing.T) {
 			waits++
 		}
 		for _, name := range names {
-			told[name] += strings.Count(line, name+" is in the restaurant doorway.") + strings.Count(line, name+" is now here.") +
-				strings.Count(line, name+" is now outside on the street.")
+			told[name] += strings.Count(line, name+" is in the restaurant doorway.") + strings.Count(line, name+" is now ") // Here, to the east, outside on the street…
 		}
 	}
 	moved := 0

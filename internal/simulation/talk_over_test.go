@@ -127,7 +127,7 @@ func TestBeingTalkedOverIrritatesAnOutgoingPlayer(t *testing.T) {
 	const player, guest = "town/player", "town/guest"
 	c := fullFeelingsTown(t, 42)
 	midPlayer(c)
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	b := c.town
 	g := b.Entities[guest]
 	g.Irritated, g.IrritatedFade = 2, 6*60

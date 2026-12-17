@@ -415,6 +415,11 @@ What round two does:
 
 Each piece is its own commit or few, with its short tests, recorded here.
 
+**Piece 1, done (17 December 2026).** The player starts on the square in front of their workplace's door, wherever the seed put it, on the main street or one off it (`startOnTheDoorstep`, town_ground.go). With it:
+- **Walking practice counts every square in town**, not only the old corner's (`walkingCell`, endurance.go): each floor's squares wrap onto an eight by four grid of the 32 bits, so a walk round a block counts every square and pacing between two counts two. This closes the gap the clean-up recorded; it waited because it changed saves.
+- **Tests no longer lean on the old start square.** They walk to the table (`walkToTable`, and `toTable` in the terminal's tests), pace an open line (`walkLine`, `paceLine`), stand beside the table (`tableSide`), walk home, or search seeds for a quiet table, as the case needs. Four seed picks changed with the start: the quiet-table tests search seeds, and the held scene notes use seed 2.
+- **A gap, for piece 4:** the player's own home has no plot; it opens onto the square the player stood on when the town was made, which is still the old corner's (`homeOutside`, home.go). It should be a building on a plot like the townsfolk's homes. The table's pair also still sit at the head of the street; the plan's "quiet corner" comes with the street plans.
+
 ## Why nobody leaves (owner request, 14 December 2026)
 
 A town or city is a whole world: nobody comes or goes. The owner's ideas were an island or a great wall with a gate; the seed picks one reason from a list, fitting the era and size, and the town's words, maps and talk follow it. Not designed in detail or built. The list so far:

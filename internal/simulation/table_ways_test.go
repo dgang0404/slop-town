@@ -28,7 +28,7 @@ func TestThePlayerStartsWhereTheSeedPutThem(t *testing.T) {
 	if me.OutgoingStart == 0 || me.Outgoing != me.OutgoingStart+me.Grown {
 		t.Fatal(me.Outgoing, me.OutgoingStart, me.Grown)
 	}
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	choices, err := c.TableChoices(player)
 	if err != nil || intents(choices)["ask"] != len(tableQuestions) {
 		t.Fatal(choices, err)
@@ -61,12 +61,19 @@ func mustObserve(t *testing.T, b *Town, id string) Observation {
 func TestAnIntrovertedMomentAsksQuietly(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := fullFeelingsTown(t, 18)
-	midPlayer(c)
-	walkTo(t, c, South, South)
+	// A seed where nobody at the table answers the player's first question.
+	var c *Coordinator
 	sounds := tableQuestions[3].Line
-	if r := c.Submit(player, spatialProposal(c, "ask", ActionAskTable, ActionArgs{Speech: sounds})); !strings.Contains(r.Message, "Nobody at the table answers.") {
-		t.Fatal(r)
+	for seed := int64(1); c == nil; seed++ {
+		if seed > 80 {
+			t.Fatal("no table kept quiet")
+		}
+		try := fullFeelingsTown(t, seed)
+		midPlayer(try)
+		walkToTable(t, try)
+		if r := try.Submit(player, spatialProposal(try, "ask", ActionAskTable, ActionArgs{Speech: sounds})); strings.Contains(r.Message, "Nobody at the table answers.") {
+			c = try
+		}
 	}
 	choices, err := c.TableChoices(player)
 	if err != nil {
@@ -129,7 +136,7 @@ func TestAnOutgoingMomentDrawsSomeoneIn(t *testing.T) {
 	const player, guest = "town/player", "town/guest"
 	c := fullFeelingsTown(t, 42)
 	midPlayer(c)
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	quietTable(t, c)
 	me := c.town.Entities[player]
 	me.Pleased, me.PleasedFade = 3, 60

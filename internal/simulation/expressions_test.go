@@ -27,7 +27,7 @@ func TestTheGuestsJawSets(t *testing.T) {
 	const player, guest = "town/player", "town/guest"
 	c := fullFeelingsTown(t, 108)
 	midPlayer(c)
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	var choices []DialogueChoice
 	i := -1
 	for ; i < 0 && c.clock.Tick() < 30; waitUntilTick(t, c, c.clock.Tick()+1) { // Until the guest has just spoken.
@@ -93,7 +93,7 @@ func TestTheGuestsHiddenPleasure(t *testing.T) {
 	const player, guest = "town/player", "town/guest"
 	c := fullFeelingsTown(t, 42)
 	midPlayer(c)
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	me := c.town.Entities[player]
 	me.Pleased, me.PleasedFade = 3, 60
 	c.town.Entities[player] = me
@@ -160,7 +160,7 @@ func TestAMissedExpressionStaysMissed(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := fullFeelingsTown(t, 42)
-	c.Submit(player, spatialProposal(c, "wait", ActionWait, ActionArgs{}))
+	walkToTable(t, c)
 	b := c.town
 	baker := workerID(t, b, 0)
 	kind := b.expressionKindFor(guest, flushed) // The guest's own embarrassed face (faces.go).

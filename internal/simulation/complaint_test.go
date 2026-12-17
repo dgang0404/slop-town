@@ -156,7 +156,7 @@ func TestThePlayerComplains(t *testing.T) {
 	for _, liked := range []bool{false, true} {
 		c := fullFeelingsTown(t, 42)
 		midPlayer(c)
-		walkTo(t, c, South, South)
+		walkToTable(t, c)
 		if choices, _ := c.TableChoices(player); choiceWith(choices, complainIntent, "") != nil {
 			t.Fatal("a calm player can complain")
 		}

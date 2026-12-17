@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"sync"
 	"testing"
 )
 
@@ -12,7 +13,7 @@ import (
 func walkBackAndForth(t *testing.T, c *Coordinator, from, steps int) SpatialEntity {
 	t.Helper()
 	const player = "town/player"
-	dirs := []Direction{East, East, East, West, West, West}
+	dirs := walkLine(t, c)
 	for i := range steps {
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", c.clock.Tick()), ActionMove, ActionArgs{Direction: dirs[(from+i)%len(dirs)]}))
 		if r.Status != "accepted" {
@@ -125,4 +126,42 @@ func TestTheWorkersTireOverTheWorkingDay(t *testing.T) {
 	if err := c.town.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// walkLines is each test town's line to pace: three squares one way and back.
+var walkLines sync.Map
+
+// walkLine is the line the player paces, from where they first stood: the
+// first way along the street with three open squares, whatever the seed's
+// street looks like (varied layouts).
+func walkLine(t *testing.T, c *Coordinator) []Direction {
+	t.Helper()
+	if dirs, ok := walkLines.Load(c); ok {
+		return dirs.([]Direction)
+	}
+	start := c.town.Entities["town/player"].Placement.Cell
+	for _, pair := range [][2]Direction{{East, West}, {West, East}, {South, North}, {North, South}} {
+		at, open := start, true
+		for range 3 {
+			next, _ := c.town.stepFrom(at, pair[0])
+			if !c.town.isFloorCell(next) || c.town.frontDoorway(next) || doorOn(c.town, next) {
+				open = false
+				break
+			}
+			at = next
+		}
+		if open {
+			dirs := []Direction{pair[0], pair[0], pair[0], pair[1], pair[1], pair[1]}
+			walkLines.Store(c, dirs)
+			return dirs
+		}
+	}
+	t.Fatal("no three open squares in a line from", start)
+	return nil
+}
+
+// doorOn is whether a door stands on a square: a building's, not the street.
+func doorOn(b *Town, at CellPosition) bool {
+	_, ok := b.doorAt(at)
+	return ok
 }

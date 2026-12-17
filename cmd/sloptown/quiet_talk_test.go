@@ -9,13 +9,14 @@ import (
 )
 
 // Who comes and goes waits while you talk, and is told once the talk pauses.
-// On seed 4 someone at the table's end of the street goes out of sight
-// (seed 42's baker, by the corner's doorway, until the workplace had its
-// own floor).
+// On seed 2 someone at the table's end of the street goes out of sight
+// during the talk (seed 4 until the player started on the workplace's
+// doorstep, and seed 42's baker before the workplace had its own floor).
 func TestSceneNotesWaitDuringTalk(t *testing.T) {
-	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "4")
-	input := withCastNames("walk to the clerk\nhi clerk\nwhat's up, clerk?\nwhat's up, clerk?\nwhat's up, clerk?\ncancel\nwait\n", names)
-	out := playSave(t, t.TempDir()+"/quiet.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "4")
+	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "2")
+	input := toTable(t, "-town", "village", "-difficulty", "easy", "-seed", "2") + // From the workplace's doorstep.
+		withCastNames("walk to the clerk\nhi clerk\nwhat's up, clerk?\nwhat's up, clerk?\nwhat's up, clerk?\ncancel\nwait\n", names)
+	out := playSave(t, t.TempDir()+"/quiet.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "2")
 	talk := between(out, withCastNames("> hi clerk", names), "> wait")
 	for _, held := range []string{"You notice ", "goes out of sight", "draws closer", "To the north:"} {
 		if strings.Contains(talk, held) {
@@ -58,7 +59,8 @@ func TestShortMenuInPlay(t *testing.T) {
 // leave, and going in doesn't list the street again.
 func TestConnectedBeats(t *testing.T) {
 	names := castNames(t, "-town", "village", "-difficulty", "easy", "-seed", "42")
-	input := withCastNames("walk to the clerk\nhi clerk\ngo into the bakery\nhi baker\nwalk to the cupboard\n", names)
+	input := nearTable(t, "-town", "village", "-difficulty", "easy", "-seed", "42") + // In sight of the table, from the workplace's doorstep.
+		withCastNames("walk to the clerk\nhi clerk\ngo into the bakery\nhi baker\nwalk to the cupboard\n", names)
 	out := playSave(t, t.TempDir()+"/beats.sqlite", input, "-pretty", "-echo", "-town", "village", "-difficulty", "easy", "-seed", "42")
 	if walk := between(out, withCastNames("> walk to the clerk", names), withCastNames("> hi clerk", names)); !strings.Contains(walk, withCastNames("The clerk looks up and sees it's you.", names)) {
 		t.Fatal("not seen coming\n", walk)

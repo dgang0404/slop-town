@@ -11,6 +11,7 @@ func TestAnyoneCanEatFoodTheyCarry(t *testing.T) {
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	player, clerk, food := b.playerID(), "town/clerk", "town/stand-food"
+	moveTo(b, player, tableSide(t, b))
 	if !b.Entities[food].Food {
 		t.Fatal("the stand's food isn't food")
 	}

@@ -12,6 +12,7 @@ func TestMapTags(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownTown, 0, -1, nil)
 	b := c.town
+	moveTo(b, player, tableSide(t, b)) // Where people sit in sight.
 	view, err := b.Observe(c.scope, player)
 	if err != nil {
 		t.Fatal(err)

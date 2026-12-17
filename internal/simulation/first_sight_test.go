@@ -13,6 +13,7 @@ func TestAThingFirstSeen(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 11, TownVillage, 0, -1, nil)
 	player := c.town.playerID()
+	moveTo(c.town, player, tableSide(t, c.town)) // By the table, from the workplace's doorstep, before anything is seen.
 	scene, err := c.Scene(player)
 	if err != nil {
 		t.Fatal(err)

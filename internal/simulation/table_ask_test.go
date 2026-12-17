@@ -24,11 +24,7 @@ func TestAskTheTableWhoeverKnowsAnswers(t *testing.T) {
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "far", ActionAskTable, ActionArgs{Speech: conversation})); r.Message != "Nobody's sitting at a table near you." {
 		t.Fatal(r)
 	}
-	for i, d := range []Direction{South, South} {
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", i), ActionMove, ActionArgs{Direction: d})); r.Status != "accepted" {
-			t.Fatal(r)
-		}
-	}
+	walkToTable(t, c)
 	for c.clock.Tick() < 8 {
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)

@@ -13,12 +13,14 @@ import (
 func TestEasyStartsWithAHistory(t *testing.T) {
 	dir := t.TempDir()
 	easy := filepath.Join(dir, "easy.sqlite")
-	out := playSave(t, easy, "journal people\n", "-seed", "42", "-difficulty", "easy")
+	// Up the street to the table, from the workplace's doorstep.
+	out := playSave(t, easy, toTable(t, "-seed", "42", "-difficulty", "easy")+"journal people\n", "-seed", "42", "-difficulty", "easy")
 	clerk, guest := tableNames(t, "-seed", "42", "-difficulty", "easy")
 	names := castNames(t, "-seed", "42", "-difficulty", "easy")
 	for _, want := range []string{
-		"The clerk is a familiar face.", // At the table in sight; the porter is at work indoors (workplace_floor.go).
-		"People I’ve met\n\n" + clerk + "\nI’ve known them from around town for a while.\n\n" + guest + "\nI’ve known them from around town for a while.",
+		"You notice the clerk to the northwest, a familiar face.", // Coming into sight at the table; the porter is at work indoors (workplace_floor.go).
+		"People I’ve met\n\n" + clerk + "\nI’ve known them from around town for a while.",
+		"\n\n" + guest + "\nI’ve known them from around town for a while.",
 		"\n\nThe baker\nI’ve known them from around town for a while.", // Among the townsfolk, hired (staff.go).
 		"\n\nThe porter\nI’ve known them from around town for a while.",
 		"Caspian Osei\nI’ve known them from around town for a while.",

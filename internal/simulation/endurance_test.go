@@ -8,10 +8,9 @@ import (
 )
 
 // Walking practice in a full town: walking until your legs are tired, over
-// at least four squares of the corner by the workplace, and then sitting
-// down earns a bout; two bouts and the first step after a rest is free.
-// Pacing between two squares earns nothing. The town's street beyond the
-// corner isn't counted (walkingCell), which is a gap (full-town-cleanup.md).
+// at least four squares anywhere in town, and then sitting down earns a
+// bout; two bouts and the first step after a rest is free. Pacing between
+// two squares earns nothing.
 func TestWalkingPractice(t *testing.T) {
 	t.Parallel()
 	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
@@ -19,9 +18,7 @@ func TestWalkingPractice(t *testing.T) {
 		t.Fatal(err)
 	}
 	player := c.town.playerID()
-	if at := c.town.Entities[player].Placement.Cell; at.X != 1 || at.Y != 1 || walkingCell(at) == 0 {
-		t.Fatalf("seed 42's player should start on the corner's street square (1,1): %+v", at)
-	}
+	line := walkLine(t, c) // Three open squares from the workplace's doorstep, and back.
 	submit := func(action ActionKind, dir Direction) Result {
 		t.Helper()
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint(c.clock.Tick()+1), action, ActionArgs{Direction: dir}))
@@ -54,11 +51,10 @@ func TestWalkingPractice(t *testing.T) {
 			}
 		}
 	}
-	walk([]Direction{West, East}, false)
+	walk([]Direction{line[0], line[3]}, false)
 	rest(0) // Two squares, back and forth.
-	square := []Direction{North, West, South, East}
 	for bout := 1; bout <= 3; bout++ {
-		walk(square, bout == 3)
+		walk(line, bout == 3) // Four squares.
 		rest(min(bout, trainedBouts))
 		rest(min(bout, trainedBouts)) // Sitting again earns no more.
 	}
@@ -103,10 +99,9 @@ func TestInvalidWalkingPractice(t *testing.T) {
 		cells          uint32
 	}{
 		{trainedBouts + 1, 0, 0}, {-1, 0, 0}, // more bouts than there are
-		{0, 0, here},                   // a route without walking
-		{trainedBouts, 1, here},        // a trained walker keeps no route
-		{1, fatigueLimit, 1 << 30},     // beyond the corner
-		{1, fatigueLimit, 1 | here>>1}, // a route that doesn't end here
+		{0, 0, here},            // a route without walking
+		{trainedBouts, 1, here}, // a trained walker keeps no route
+		{1, 1, ^uint32(0)},      // more squares than steps since the rest
 	} {
 		if err := restore(tc.bouts, tc.fatigue, tc.cells); err == nil {
 			t.Fatalf("accepted invalid practice %+v", tc)

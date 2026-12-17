@@ -15,7 +15,7 @@ func TestCuttingInOnTheTable(t *testing.T) {
 	const player = "town/player"
 	c := fullFeelingsTown(t, 42)
 	midPlayer(c)
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	landed, lost := 0, 0
 	for c.clock.Tick() < 900 && (landed == 0 || lost == 0) {
 		choices, err := c.TableChoices(player)
@@ -109,7 +109,7 @@ func TestCuttingInNeedsTalkToCutInto(t *testing.T) {
 	const player = "town/player"
 	c := fullFeelingsTown(t, 42)
 	midPlayer(c)
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	quietTable(t, c)
 	b := c.town
 	members := b.tableMembers(mustObserve(t, b, player))

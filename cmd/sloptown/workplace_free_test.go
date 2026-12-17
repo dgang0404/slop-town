@@ -36,10 +36,10 @@ func TestTownFreeTownOrdinaryPlay(t *testing.T) {
 			if save.Town.InteriorKind == "" || save.Town.InteriorKind == "bakery" {
 				t.Fatal(save.Town.InteriorKind)
 			}
-			food, distance := streetFoodRoute(t, db)
-			playSave(t, path, strings.Repeat("south\n", distance)+"take "+food+"\nquit\n", args...)
+			food := save.Town.Entities["town/stand-food"].Name
+			playSave(t, path, toThingIn(t, path, "town/food-stand")+"take "+food+"\nquit\n", args...) // From the workplace's doorstep.
 			guest := save.Town.Entities["town/guest"].Name
-			out := playSave(t, path, strings.Repeat("north\n", distance)+"walk to "+guest+"\ngreet "+guest+"\ngo into the bakery\nwait\nquit\n", args...) // Back up the street, where the table is in sight.
+			out := playSave(t, path, toThingIn(t, path, "town/guest")+"walk to "+guest+"\ngreet "+guest+"\ngo into the bakery\nwait\nquit\n", args...) // On up the street to the table.
 			if !strings.Contains(out, "Hello.") && !strings.Contains(out, "You say") {
 				t.Fatal("expected a greeting", out)
 			}
@@ -89,12 +89,4 @@ func loadBakeSave(t *testing.T, db *sql.DB, save any) {
 	if err := json.Unmarshal(data, save); err != nil {
 		t.Fatal(err)
 	}
-}
-
-func streetFoodRoute(t *testing.T, db *sql.DB) (food string, distance int) {
-	t.Helper()
-	if err := db.QueryRow("SELECT i.name, i.y-p.y FROM item i JOIN person p USING(world,timeline) WHERE i.id='town/stand-food' AND p.id='town/player'").Scan(&food, &distance); err != nil || distance < 0 {
-		t.Fatalf("food route: %q %d %v", food, distance, err)
-	}
-	return
 }

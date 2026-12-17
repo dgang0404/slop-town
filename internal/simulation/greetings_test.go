@@ -97,7 +97,11 @@ func TestGreetingsValidateVisibleReachableActors(t *testing.T) {
 		}
 	}
 	const guest = "town/guest"
-	moveTo(c.town, guest, Placement{Cell: c.town.streetEnd()})
+	far := Placement{Cell: c.town.streetEnd()} // Whichever end is out of reach of the workplace's doorstep.
+	if at := c.town.Entities[player].Placement.Cell; manhattanDistance(at, far.Cell) < 4 {
+		far = c.town.Entities[guest].Placement
+	}
+	moveTo(c.town, guest, far)
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "too-far", ActionGreet, ActionArgs{Target: guest})); r.Status != "rejected" {
 		t.Fatal(r)
 	}

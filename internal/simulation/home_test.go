@@ -27,8 +27,8 @@ func TestThePlayerGoesHomeToTheirApartment(t *testing.T) {
 	if b.Home == nil || b.Home.Kind != apartmentHome || b.Home.Owner != player {
 		t.Fatal(b.Home)
 	}
-	start := b.Entities[player].Placement.Cell
-	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != goHomeMessage {
+	start := b.Home.Outside // Where the home opens onto the street, a walk from the workplace's doorstep.
+	if r := walkHome(t, c); r.Status != "accepted" || r.Message != goHomeMessage {
 		t.Fatal(r)
 	}
 	walkHome(t, c) // In a full town the apartment may be a walk away.
@@ -126,8 +126,8 @@ func TestThePlayerLivesInAVanOnHard(t *testing.T) {
 	const player = "town/player"
 	c := fullTownOn(t, Hard, true)
 	porter := workerID(t, c.town, 1)
-	start := c.town.Entities[player].Placement.Cell
-	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You climb into your van." {
+	start := c.town.Home.Outside // Where the van is parked, a walk from the workplace's doorstep.
+	if r := walkHome(t, c); r.Status != "accepted" || r.Message != "You climb into your van." {
 		t.Fatal(r)
 	}
 	scene, err := c.Scene(player)
@@ -183,8 +183,8 @@ func TestThePlayerHasAHouseOnEasy(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
 	c := fullTownOn(t, Easy, true)
-	start := c.town.Entities[player].Placement.Cell
-	if r := goHome(t, c, ActionGoHome); r.Status != "accepted" || r.Message != "You head home to your house." {
+	start := c.town.Home.Outside // Where the house opens onto the street, a walk from the workplace's doorstep.
+	if r := walkHome(t, c); r.Status != "accepted" || r.Message != "You head home to your house." {
 		t.Fatal(r)
 	}
 	walkHome(t, c)

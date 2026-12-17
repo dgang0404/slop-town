@@ -16,6 +16,47 @@ func walkTo(t *testing.T, c *Coordinator, dirs ...Direction) {
 	}
 }
 
+// tableSide is an open square beside the street's table, for a test that
+// only needs the table in sight and in reach, not the walk there.
+func tableSide(t *testing.T, b *Town) Placement {
+	t.Helper()
+	spot, ok := b.tableSpot()
+	if !ok {
+		t.Fatal("the town has no street table")
+	}
+	for _, d := range []Direction{East, North, South, West} {
+		at, _ := b.stepFrom(spot.Cell, d)
+		if _, door := b.doorAt(at); b.isFloorCell(at) && !door && !b.frontDoorway(at) {
+			return Placement{Cell: at}
+		}
+	}
+	t.Fatal("no open square beside the table")
+	return Placement{}
+}
+
+// walkToTable walks the player to a square beside the street's table, a
+// step at a time from wherever they are: the player starts on their
+// workplace's doorstep, wherever the seed put it (varied layouts, piece 1).
+func walkToTable(t *testing.T, c *Coordinator) {
+	t.Helper()
+	spot, ok := c.town.tableSpot()
+	if !ok {
+		t.Fatal("the town has no street table")
+	}
+	beside := func(at CellPosition) bool {
+		return at.FloorID == spot.Cell.FloorID && manhattanDistance(at, spot.Cell) == 1
+	}
+	for i := 0; !beside(c.town.Entities["town/player"].Placement.Cell); i++ {
+		_, dir, ok := c.town.routeStep(c.town.Entities["town/player"].Placement.Cell, beside)
+		if !ok || i > 400 {
+			t.Fatal("no way to the table from", c.town.Entities["town/player"].Placement.Cell)
+		}
+		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("to-table-", i), ActionMove, ActionArgs{Direction: dir})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+	}
+}
+
 func restores(t *testing.T, b *Town, c *Coordinator) bool {
 	t.Helper()
 	data, err := b.Snapshot()
@@ -99,19 +140,30 @@ func TestBeingThankedPleases(t *testing.T) {
 func TestASilentTableEmbarrasses(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	c := fullFeelingsTown(t, 18)
-	if g, k := c.town.Entities[guest].Outgoing, c.town.Entities[clerk].Outgoing; g > introvertedLevel || k > introvertedLevel {
-		t.Fatal(g, k)
-	}
-	// An introverted asker only asks one person quietly, so this player is
-	// just outgoing enough to address the whole table, until embarrassed.
-	withTraits(c.town, player, func(e *SpatialEntity) { // One more among strangers.
-		e.Outgoing, e.OutgoingStart = introvertedLevel+2+e.Grown, introvertedLevel+2
-	})
-	walkTo(t, c, South, South)
+	// A seed whose table is two introverts with nothing to say to the
+	// player's first question.
+	var c *Coordinator
+	var r Result
 	sounds := tableQuestions[3].Line
-	r := c.Submit(player, spatialProposal(c, "ask", ActionAskTable, ActionArgs{Speech: sounds}))
-	if r.Status != "accepted" || !strings.Contains(r.Message, "Nobody at the table answers.") || !strings.HasSuffix(r.Message, "Your face feels warm.") {
+	for seed := int64(1); c == nil; seed++ {
+		if seed > 120 {
+			t.Fatal("no silent table of introverts")
+		}
+		try := fullFeelingsTown(t, seed)
+		if g, k := try.town.Entities[guest].Outgoing, try.town.Entities[clerk].Outgoing; g > introvertedLevel || k > introvertedLevel {
+			continue
+		}
+		// An introverted asker only asks one person quietly, so this player is
+		// just outgoing enough to address the whole table, until embarrassed.
+		withTraits(try.town, player, func(e *SpatialEntity) { // One more among strangers.
+			e.Outgoing, e.OutgoingStart = introvertedLevel+2+e.Grown, introvertedLevel+2
+		})
+		walkToTable(t, try)
+		if r = try.Submit(player, spatialProposal(try, "ask", ActionAskTable, ActionArgs{Speech: sounds})); strings.Contains(r.Message, "Nobody at the table answers.") {
+			c = try
+		}
+	}
+	if r.Status != "accepted" || !strings.HasSuffix(r.Message, "Your face feels warm.") {
 		t.Fatal(r)
 	}
 	me := c.town.Entities[player]
@@ -152,7 +204,7 @@ func TestASilentTableEmbarrasses(t *testing.T) {
 
 	// A table with someone ready to speak says it doesn't know instead.
 	outgoing := fullFeelingsTown(t, 42)
-	walkTo(t, outgoing, South, South)
+	walkToTable(t, outgoing)
 	if r := outgoing.Submit(player, spatialProposal(outgoing, "ask", ActionAskTable, ActionArgs{Speech: sounds})); strings.Contains(r.Message, "Nobody") || strings.Contains(r.Message, "face") {
 		t.Fatal(r)
 	}

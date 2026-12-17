@@ -159,9 +159,28 @@ func TestTheTownPlanOnThePage(t *testing.T) {
 		Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
 		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
 	}
-	c, err := setup.NewCoordinator(scope, 42)
-	if err != nil {
-		t.Fatal(err)
+	// A seed whose start, on the workplace's doorstep, has like things in
+	// sight, such as a coop's eggs, for a grouped walk choice.
+	var c *simulation.Coordinator
+	for seed := int64(1); c == nil; seed++ {
+		if seed > 60 {
+			t.Fatal("no start with like things in sight")
+		}
+		try, err := setup.NewCoordinator(scope, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		obs, err := try.Observe(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		names := map[string]int{}
+		for _, target := range obs.Targets {
+			if names[target.Name]++; names[target.Name] > 1 {
+				c = try
+				break
+			}
+		}
 	}
 	w := httptest.NewRecorder()
 	Handler(&Coordinator{C: c, Player: player}, scope, &sync.Mutex{}).ServeHTTP(w, httptest.NewRequest("GET", "/view", nil))

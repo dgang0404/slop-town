@@ -156,7 +156,7 @@ func TestIntrovertsRecoverAlone(t *testing.T) {
 	if b.Entities[player].SocialWear != 1 {
 		t.Fatal("an introvert recovered in company")
 	}
-	goHome(t, c, ActionGoHome) // Home is private.
+	walkHome(t, c) // Home is private, a walk from the workplace's doorstep.
 	b = c.town
 	for range 2 * socialStepMinutes {
 		b.advanceEmotionalEndurance(c.scope, nil)

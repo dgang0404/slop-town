@@ -153,7 +153,7 @@ func TestBeingDrawnInCountsAsSpeakingUp(t *testing.T) {
 	t.Parallel()
 	const player, guest = "town/player", "town/guest"
 	c := fullFeelingsTown(t, 1)
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	me := c.town.Entities[player]
 	me.Pleased, me.PleasedFade = 3, 60
 	c.town.Entities[player] = me
@@ -195,8 +195,9 @@ func TestGardeningAloneCountsTowardIntroverted(t *testing.T) {
 	c := fullFeelingsTown(t, 42)
 	midPlayer(c)
 	b := c.town
+	moveTo(b, player, tableSide(t, b))
 	water := []Event{{Scope: c.scope, Kind: "plant_watered", ActorID: player, Payload: EventPayload{Target: "town/mint"}}}
-	// At the start the workers and the table are in view.
+	// By the table, its pair are in view.
 	if b.aloneAt(c.scope, player) {
 		t.Fatal("alone with people in view")
 	}

@@ -3,18 +3,24 @@ package simulation
 
 import (
 	"fmt"
+	"hash/fnv"
 	"math/bits"
 )
 
-// This small bakery offers one attainable improvement. Each bit identifies a
-// destination reached on this floor since the actor last sat down.
+// Walking practice: walking until your legs are tired, over at least four
+// squares, then sitting down earns a bout. Each bit stands for a square
+// reached since the actor last sat down, anywhere in town (varied layouts:
+// the old corner's squares no longer stand apart).
 const trainedBouts = 2
 
+// walkingCell is a square's bit. The squares of a floor wrap onto an eight by
+// four grid of bits, shifted by the floor, so any eight squares along and
+// four across have bits of their own: walking round a block counts every
+// square, and pacing between two counts two.
 func walkingCell(cell CellPosition) uint32 {
-	if cell.Y >= roomHeight {
-		return 0 // A town's street beyond the corner doesn't count (street.go).
-	}
-	return uint32(1) << (cell.Y*roomWidth + cell.X)
+	h := fnv.New32a()
+	h.Write([]byte(cell.FloorID))
+	return uint32(1) << ((h.Sum32() + uint32(cell.X) + 8*uint32(cell.Y)) % 32)
 }
 
 func (actor *SpatialEntity) walkStep(version int, dest CellPosition, perLevel int) {
@@ -59,25 +65,13 @@ func (b *Town) validatePractice(id string, actor SpatialEntity) error {
 	}
 	walked := actor.Fatigue != 0 || actor.Strides != 0
 	if actor.WalkedCells == 0 {
-		// A town's street beyond the corner isn't tracked, so someone may have
-		// walked only there (street.go).
-		if actor.EnduranceBouts < trainedBouts && walked && b.streetRows() == 0 {
-			return fmt.Errorf("missing walking route for %q", id)
-		}
-		return nil
+		return nil // Tiredness from before the last rest, or from walking a trained walker's legs.
 	}
+	// Doors and stairs carry someone onto a square they didn't step to, so
+	// where they stand needn't be among the squares walked.
 	if actor.EnduranceBouts == trainedBouts || !walked ||
-		actor.WalkedCells>>(roomWidth*roomHeight) != 0 ||
-		(actor.Placement.Cell.FloorID == b.FloorID && walkingCell(actor.Placement.Cell) != 0 && actor.WalkedCells&walkingCell(actor.Placement.Cell) == 0) ||
 		(actor.Fatigue < fatigueLimit && bits.OnesCount32(actor.WalkedCells) > b.stepsSinceRest(actor)) {
 		return fmt.Errorf("invalid walking route for %q", id)
-	}
-	for y, row := range b.Cells {
-		for x, cell := range row {
-			if cell.Wall && actor.WalkedCells&walkingCell(CellPosition{X: x, Y: y}) != 0 {
-				return fmt.Errorf("walking route crosses a wall for %q", id)
-			}
-		}
 	}
 	return nil
 }

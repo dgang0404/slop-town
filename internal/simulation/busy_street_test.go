@@ -16,7 +16,11 @@ func TestBusyStreetWalks(t *testing.T) {
 		t.Fatal("no side streets in a large town")
 	}
 	obs, err := b.Observe(c.scope, "town/player")
-	if err != nil || !strings.HasPrefix(obs.Text, "You are on "+b.StreetName()+".") {
+	street := b.StreetName() // The player starts on their workplace's street, the main one or one off it.
+	if s := b.sideStreetOn(b.Entities["town/player"].Placement.Cell.FloorID); s != nil {
+		street = b.sideStreetName(s.Name)
+	}
+	if err != nil || !strings.HasPrefix(obs.Text, "You are on "+street+".") {
 		t.Fatal(err, obs.Text)
 	}
 	names := map[string]bool{}

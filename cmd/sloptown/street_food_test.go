@@ -4,7 +4,6 @@ package main
 import (
 	"database/sql"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -18,12 +17,10 @@ func TestStartingFoodSurvivesAnOrdinaryTrip(t *testing.T) {
 	}
 	defer db.Close()
 	var food string
-	var distance int
-	err = db.QueryRow("SELECT i.name, i.y-p.y FROM item i JOIN person p USING(world,timeline) WHERE i.id='town/stand-food' AND p.id='town/player'").Scan(&food, &distance)
-	if err != nil || distance < 0 {
-		t.Fatalf("food and street route: %q, %d, %v", food, distance, err)
+	if err = db.QueryRow("SELECT name FROM item WHERE id='town/stand-food'").Scan(&food); err != nil {
+		t.Fatalf("the stand's food: %v", err)
 	}
-	playSave(t, path, strings.Repeat("south\n", distance)+"take "+food+"\nquit\n", args...)
+	playSave(t, path, toThingIn(t, path, "town/food-stand")+"take "+food+"\nquit\n", args...) // From the workplace's doorstep.
 	playSave(t, path, "look\nquit\n", args...)
 	if got := readInt(t, db, "SELECT count(*) FROM item WHERE id='town/stand-food' AND holder_id='town/player'"); got != 1 {
 		t.Fatal("food was not in the player's inventory after reopening")

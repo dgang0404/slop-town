@@ -10,8 +10,7 @@ func lieToTheGuest(t *testing.T, seed int64, witness string) *Coordinator {
 	t.Helper()
 	const player, guest = "town/player", "town/guest"
 	c := fullFeelingsTown(t, seed)
-	c.Submit(player, spatialProposal(c, "s1", ActionMove, ActionArgs{Direction: South}))
-	c.Submit(player, spatialProposal(c, "s2", ActionMove, ActionArgs{Direction: South}))
+	walkToTable(t, c)
 	choices, err := c.DialogueChoices(player, guest)
 	if err != nil {
 		t.Fatal(err)

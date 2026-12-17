@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"bytes"
+	"fmt"
 	"maps"
 	"math"
 	"reflect"
@@ -42,11 +43,20 @@ func TestTownMovementLimits(t *testing.T) {
 	t.Parallel()
 	c := fullTownCoordinator(t, 42)
 	const actor = "town/player"
-	// From (1,0) the north edge and the workplace's door down the street are
-	// out of reach.
-	if r := c.Submit(actor, spatialProposal(c, "north", ActionMove, ActionArgs{Direction: North})); r.Status != "accepted" {
-		t.Fatal(r)
+	// At the street's north edge, up from the workplace's doorstep, the edge
+	// and the workplace's door down the street are out of reach.
+	for i := 0; ; i++ {
+		if i > 60 {
+			t.Fatal("no north edge")
+		}
+		if next, _ := c.town.stepFrom(c.town.Entities[actor].Placement.Cell, North); !c.town.isFloorCell(next) {
+			break
+		}
+		if r := c.Submit(actor, spatialProposal(c, fmt.Sprint("north-", i), ActionMove, ActionArgs{Direction: North})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
 	}
+	top := c.town.Entities[actor].Placement.Cell.Y
 	for _, tc := range []struct {
 		actor  string
 		action ActionKind
@@ -68,7 +78,7 @@ func TestTownMovementLimits(t *testing.T) {
 		}
 	}
 	south := spatialProposal(c, "south", ActionMove, ActionArgs{Direction: South})
-	if r := c.Submit(actor, south); r.Status != "accepted" || c.town.Entities[actor].Placement.Cell.Y != 1 {
+	if r := c.Submit(actor, south); r.Status != "accepted" || c.town.Entities[actor].Placement.Cell.Y != top+1 {
 		t.Fatal(r)
 	}
 	c.clock.tick = math.MaxInt64

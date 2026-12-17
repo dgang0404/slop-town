@@ -34,3 +34,18 @@ func (b *Town) validateGround() error {
 	}
 	return nil
 }
+
+// startOnTheDoorstep puts the player on their workplace's doorstep, the
+// square in front of its door, wherever the seed put it on the street
+// (varied layouts, piece 1): not the old corner's square at the head of the
+// street.
+func (b *Town) startOnTheDoorstep() {
+	bz := b.workplaceEntry()
+	if bz == nil || !b.isFloorCell(bz.Outside) {
+		return
+	}
+	id := b.playerID()
+	e := b.Entities[id]
+	e.Placement = Placement{Cell: bz.Outside}
+	b.Entities[id] = e
+}

@@ -13,7 +13,7 @@ func TestDrawingSomeoneInWarmsThem(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
 	c := fullFeelingsTown(t, 42)
-	walkTo(t, c, South, South)
+	walkToTable(t, c)
 	circle := []string{guest, clerk, player}
 	if c.town.companyShift(guest, circle) != 0 || c.town.companyShift(clerk, circle) != 0 {
 		t.Fatal("before")

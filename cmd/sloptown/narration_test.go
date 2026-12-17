@@ -88,7 +88,7 @@ func TestNarrationChoiceAcrossReplay(t *testing.T) {
 			t.Fatal(retry)
 		}
 		head, err := storage.Replay(path, scope, 0)
-		if err != nil || head.Tick != 16 { // The townsfolk add their own events, so only the minutes are fixed: the walks in and to the cupboard take ten.
+		if err != nil || head.Tick != 9 { // The townsfolk add their own events, so only the minutes are fixed: from the workplace's doorstep the walks in and to the cupboard take three.
 			t.Fatalf("%s: %+v, %v", mode, head, err)
 		}
 		var saved []*simulation.Receipt

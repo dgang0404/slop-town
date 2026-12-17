@@ -19,14 +19,15 @@ func TestGroupedActionsAndShortFollowUps(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "town.sqlite")
 	var out, diag bytes.Buffer
 	names := castNames(t, "-difficulty", "easy", "-town", "village", "-seed", "42")
-	input := withCastNames("actions\nactions things\nactions all\nwalk to the clerk\nwhat's up, clerk?\n?\n1\nquit\n", names)
+	input := toTable(t, "-difficulty", "easy", "-town", "village", "-seed", "42") + // To the table, from the workplace's doorstep.
+		withCastNames("actions\nactions things\nactions all\nwalk to the clerk\nwhat's up, clerk?\n?\n1\nquit\n", names)
 	if code := runTown([]string{"-play", "-echo", "-difficulty", "easy", "-town", "village", "-seed", "42", "-db", path}, strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("exited %d: %s", code, diag.String())
 	}
 	s := out.String()
 	grouped := s[strings.Index(s, "> actions\n"):strings.Index(s, "> actions things")]
 	clerk, guest := tableNames(t, "-difficulty", "easy", "-town", "village", "-seed", "42")
-	for _, want := range []string{"  Going: go north", "  People\n    walk to, examine: " + clerk + ", " + guest, "the hamburger egg, the meatball egg", "  Your time: practise painting", "Type actions all"} {
+	for _, want := range []string{"  Going: go north", "  People\n    examine, greet, talk to: " + clerk + ", " + guest, "the hamburger egg, the meatball egg", "  Your time: practise painting", "Type actions all"} {
 		if !strings.Contains(grouped, want) {
 			t.Fatalf("grouped list without %q:\n%s", want, grouped)
 		}
@@ -36,8 +37,8 @@ func TestGroupedActionsAndShortFollowUps(t *testing.T) {
 	}
 	things := s[strings.Index(s, "> actions things"):strings.Index(s, "> actions all")]
 	all := s[strings.Index(s, "> actions all"):strings.Index(s, withCastNames("> walk to the clerk", names))]
-	if !strings.Contains(things, "  walk to the hamburger egg") || strings.Contains(things, withCastNames("walk to the clerk", names)) ||
-		!strings.Contains(all, withCastNames("  walk to the clerk", names)) || !strings.Contains(all, "  examine the hamburger egg") {
+	if !strings.Contains(things, "  walk to the hamburger egg") || strings.Contains(things, withCastNames("greet the clerk", names)) ||
+		!strings.Contains(all, withCastNames("  greet the clerk", names)) || !strings.Contains(all, "  examine the hamburger egg") {
 		t.Fatalf("a group or the full list is missing commands:\n%s\n%s", things, all)
 	}
 	talk := s[strings.Index(s, withCastNames("> what's up, clerk?", names)):]
@@ -55,7 +56,9 @@ func TestGroupedActionsAndShortFollowUps(t *testing.T) {
 // fold into one entry that opens; a typed command still names one egg.
 func TestLongActionListsFold(t *testing.T) {
 	var out, diag bytes.Buffer
-	input := "actions\nactions eggs\nactions people\nexamine the bacon egg\nquit\n"
+	// To the coop: along to the main street, then up it (the start is the workplace's doorstep).
+	input := "go to the field\n" + toThing(t, "go to the field\nquit\n", "town/laying-coop", twoOff, "-difficulty", "easy", "-town", "large", "-seed", "42") +
+		"actions\nactions eggs\nactions people\nexamine the bacon egg\nquit\n"
 	if code := runTown([]string{"-play", "-echo", "-difficulty", "easy", "-town", "large", "-seed", "42"}, strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatalf("exited %d: %s", code, diag.String())
 	}
@@ -64,16 +67,13 @@ func TestLongActionListsFold(t *testing.T) {
 	if !strings.Contains(grouped, "the eggs in the laying coop…") || strings.Contains(grouped, "bacon egg") {
 		t.Fatalf("eggs should be one entry:\n%s", grouped)
 	}
-	if strings.Contains(grouped, "the people here…") {
-		t.Fatal("three people at the door is still a short list")
-	}
 	eggs := s[strings.Index(s, "> actions eggs"):strings.Index(s, "> actions people")]
 	if !strings.Contains(eggs, "the bacon egg") || !strings.Contains(eggs, "walk to, examine") {
 		t.Fatalf("opening the eggs:\n%s", eggs)
 	}
 	people := s[strings.Index(s, "> actions people"):strings.Index(s, "> examine")]
-	if clerk, _ := tableNames(t, "-difficulty", "easy", "-town", "large", "-seed", "42"); !strings.Contains(people, "walk to "+clerk) {
-		t.Fatalf("a short people list still opens to every command:\n%s", people)
+	if !strings.Contains(people, "  walk to, examine: ") { // Folded or not (TestFoldAfterAHandful), the people open, each with their commands.
+		t.Fatalf("the people list doesn't open:\n%s", people)
 	}
 	examined := s[strings.Index(s, "> examine the bacon egg"):]
 	if strings.Contains(examined, "can't") || strings.Contains(examined, "nobody") {

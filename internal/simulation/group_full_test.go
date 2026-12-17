@@ -45,10 +45,10 @@ func fullCirclesNear(t *testing.T, seed int64, size string, near []string, extra
 	s := circles{c: c, player: "town/player", asker: c.town.GivenID("asker")}
 	s.baker, s.porter = workerID(t, c.town, 0), workerID(t, c.town, 1)
 	s.clerk, s.guest = castID(t, c.town, "clerk"), castID(t, c.town, "guest")
-	s.spot = c.town.Entities[s.player].Placement // The circle meets on the street, by the table (workplace_floor.go).
 	s.table = c.town.Entities[s.clerk].Placement
-	if c.town.Entities[s.guest].Placement != s.table || s.table.Cell.FloorID != s.spot.Cell.FloorID {
-		t.Fatal("the second table isn't on the bakery's street", s.table, c.town.Entities[s.guest].Placement, s.spot)
+	s.spot = Placement{Cell: s.table.Cell} // The circle meets on the street, by the table; the search below finds its square.
+	if c.town.Entities[s.guest].Placement != s.table {
+		t.Fatal("the second table's pair aren't together", s.table, c.town.Entities[s.guest].Placement)
 	}
 	s.place(s.baker, s.spot, false)
 	s.place(s.porter, s.spot, false)

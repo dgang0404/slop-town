@@ -23,11 +23,13 @@ func travelTo(t *testing.T, c *Coordinator, place string) (Result, int64) {
 }
 
 // walkHome goes home and waits until the player is in.
-func walkHome(t *testing.T, c *Coordinator) {
+func walkHome(t *testing.T, c *Coordinator) Result {
 	t.Helper()
-	for i := 0; i < 30 && !c.town.atHome(c.town.Entities["town/player"].Placement.Cell); i++ {
-		goHome(t, c, ActionGoHome)
+	var r Result
+	for i := 0; i < 60 && !c.town.atHome(c.town.Entities["town/player"].Placement.Cell); i++ {
+		r = goHome(t, c, ActionGoHome)
 	}
+	return r // The last step: going in.
 }
 
 // The player remembers each place they go into. From anywhere, even from

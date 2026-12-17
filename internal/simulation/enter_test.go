@@ -14,6 +14,7 @@ func TestEnterTheTownTakesTheOrdinarySteps(t *testing.T) {
 		t.Fatal(err)
 	}
 	const player = "town/player"
+	moveTo(c.town, player, tableSide(t, c.town)) // Up the street, away from the workplace's doorstep.
 	if r := c.Submit(player, spatialProposal(c, "far", ActionEnter, ActionArgs{})); r.Status != "accepted" || !r.ContinueWalk || c.town.inPlace(c.town.Entities[player].Placement.Cell, c.town.InteriorID) {
 		t.Fatal("going in from up the street isn't a walk there", r)
 	}
