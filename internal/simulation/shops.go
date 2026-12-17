@@ -306,7 +306,7 @@ func (b *Town) feed(id string, e *SpatialEntity, bz *Business, stock map[string]
 		item.ForSale = ""
 		b.Entities[eaten] = item
 		b.makeGone(eaten)
-		e.AteBy, e.Hungry = tick+1, false
+		e.AteBy, e.Hungry, e.DaysUnfed = tick+1, false, 0
 		b.Entities[id] = *e
 		if b.FedDay == nil {
 			b.FedDay = map[string]int64{}

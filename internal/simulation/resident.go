@@ -378,6 +378,12 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 	if b.recentConversation(speaker, listener, primary.Tick) || b.recentConversation(listener, speaker, primary.Tick) {
 		return spatialEffect{}
 	}
+	if b.famished(speaker) {
+		return b.askForFood(speaker, listener, b.askFoodChoice(speaker)) // Talk narrows to asking for food (famished.go).
+	}
+	if b.famished(listener) {
+		return spatialEffect{} // They have only one thing to say, on their own turn.
+	}
 	if effect := b.followUpRumor(primary.Scope, speaker, listener); effect.kind != "" {
 		return effect
 	}

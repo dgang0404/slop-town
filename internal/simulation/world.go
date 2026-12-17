@@ -217,6 +217,8 @@ type SpatialEntity struct {
 	SleptNight           int64            `json:",omitempty"` // The day whose night they last went to bed (night.go).
 	WokeAt               int64            `json:",omitempty"` // When they last woke (hunger.go).
 	Hungry               bool             `json:",omitempty"` // Not eaten for a waking day: tires sooner, weaker. Hidden but felt (hunger.go).
+	DaysUnfed            int              `json:",omitempty"` // Wakings in a row with no meal since the last (famished.go).
+	FamishedLine         string           `json:",omitempty"` // The last hunger line told, so the next is another (famished.go).
 	SleepQuality         int              `json:",omitempty"` // How well they slept, or are sleeping, 1 to 5. Hidden (sleep_quality.go).
 	Irritable            bool             `json:",omitempty"` // After a night of 1: a lower mood until a better night. Hidden but felt (sleep_quality.go).
 	WrongAt              int64            `json:",omitempty"` // When they last struck a blow or made up a rumour (sleep_quality.go).
@@ -985,6 +987,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validDayMark(id, e); err != nil { // practice_counts.go
+			return err
+		}
+		if err := b.validFamished(id, e); err != nil { // famished.go
 			return err
 		}
 		if err := b.validHunger(id, e); err != nil { // hunger.go

@@ -273,6 +273,11 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			continue // At their post, their job takes their turn (resident.go).
 		}
 		if !handled {
+			if f := b.famishedTurn(primary.Scope, id, clock.Tick()); f.kind != "" {
+				effect, handled = f, true // Days without food come first (famished.go).
+			}
+		}
+		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 			if effect.kind == "" {

@@ -424,6 +424,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		nextTown.advanceMood(town)
 		nextTown.fadeRelationships()
 		nextTown.advanceAffection(events)
+		nextTown.advanceFeeding(events) // famished.go
 		nextTown.advanceTrust(events)
 		events = nextTown.noticeExpressions(faces, events)
 		var slipped []string
@@ -488,6 +489,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		result.Message = message
+		if line := nextTown.famishedLine(actorID, next.Tick()); line != "" {
+			result.Message += "\n" + line // Days without food, in everything (famished.go).
+		}
 		for _, e := range events {
 			if e.Kind == "body_found" && nextTown.FoundLine() != "" {
 				result.Message += "\n" + nextTown.FoundLine() // News the whole town hears (crime.go).

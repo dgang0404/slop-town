@@ -53,6 +53,8 @@ type Exchange struct {
 	Consoled      bool          `json:",omitempty"` // The speaker consoled the listener (ways.go).
 	Response      string        `json:",omitempty"` // What someone confronted with a lie did (confront.go).
 	Recalled      uint64        `json:",omitempty"` // The listener told the kept memory of this event (memories.go).
+	FedWith       string        `json:",omitempty"` // The food the listener handed the speaker, who asked for something to eat (famished.go).
+	TurnedAway    bool          `json:",omitempty"` // The listener turned away someone asking for food (famished.go).
 	RecalledAt    int64         `json:",omitempty"` // And its time: before the story, it has no event (history.go).
 }
 
@@ -78,6 +80,9 @@ func (b *Town) canTalk(view Observation, listener string) bool {
 func (b *Town) dialogueChoices(view Observation, listener string, includeWitnessQuestions bool) []DialogueChoice {
 	if !b.canTalk(view, listener) {
 		return nil
+	}
+	if b.famished(view.ObserverID) {
+		return []DialogueChoice{b.askFoodChoice(view.ObserverID)} // Talk narrows to asking for food (famished.go).
 	}
 	const limit = 11
 	var choices []DialogueChoice
@@ -418,6 +423,9 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 		}
 		if line.Intent == "answer_first" {
 			return b.answerCheckIn(view, listener, choice)
+		}
+		if line.Intent == askFoodIntent {
+			return b.askForFood(view.ObserverID, listener, choice), nil
 		}
 		if line.Intent == rumorIntent {
 			return b.tellRumor(view, listener, line)

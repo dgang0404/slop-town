@@ -80,6 +80,14 @@ Moved up by the owner to come right after varied layouts. **The owner's answers 
 4. **Seeing an arrest as a moment of the story,** for the one taken and whoever sees it (town-28-overhearing).
 5. **The done-when check:** the remaining parts marked built and the short tests passing.
 
+**Part 1, done (17 December 2026): going days without food** (famished.go). Each waking with no meal since the last adds a day (`DaysUnfed`); eating anything, at home, from the coop or in a shop, puts it back to nothing. From the third day (the owner's three):
+- **Every action the player takes** ends with a hunger line, a seeded draw from the catalog's lines for their nature (the nervy feel it in their nerves, the rest in their stomach), never the same line twice running (`famishedLine`).
+- **Talk narrows to asking for food:** the talk menu offers only that, shy or plain by nature; townsfolk ask the same way and say nothing else.
+- **Whoever is asked answers by their nature and what they have:** they hand over food they're carrying; or, carrying none, point to the coop's eggs if it has any; or have nothing. Someone prickly who doesn't like the asker turns them away. Being fed warms the asker to them, being turned away cools them (`advanceFeeding`).
+- **Townsfolk the same way:** a famished townsperson eats food they carry, or goes up to the nearest person in sight and asks.
+- **Food at home, for now (owner, 17 December 2026: "maybe food can spawn in people's kitchens at home … just for now"):** it already does: every morning each home's larder is filled with enough for its household and two to spare (`stockLarders`, meals.go), and the coop on the street is filled up. So days without food come from not eating when there is food, for now; money, chains and the council's rations will make them come about in other ways.
+- `TestGoingDaysWithoutFood`: the count, a fresh hunger line after each action, the narrowed talk, food handed over and eaten, and a famished townsperson eating what they carry.
+
 After food and sleep: [the terminal](terminal.md), then [story pulls](narration-engine.md), then [hobbies and play](hobbies-and-play.md) (the owner's order, 16 December 2026).
 
 ## Step 1 — eating (version 244, 9 December 2026)
