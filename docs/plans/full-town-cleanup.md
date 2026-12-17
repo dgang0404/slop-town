@@ -884,6 +884,16 @@ The route, three commits:
 - **Not yet:** as with piece 4, nobody is seen at their work (words push, roadmap step 4). Serving is still only the door duty; serving as talk with customers waits for jobs (roadmap step 6).
 - **Next:** piece 6, the player's workplace a seeded pick among all the town's places, and the player's role a pick among its roles.
 
+**Piece 6 (the player's workplace a seeded pick), the route (17 December 2026).** What I found:
+- The workplace still runs on its own catalog tables, for five food kinds only (`workplace_staff`, `workplace_job`, `workplace_hand`, `workplace_goods`, `workplace_input`, `workplace_customer`, `workplace_stock`, and its own `room_fixture` rows), and its machinery is spread over about 25 files (its drawn floor, the bench and the shopfront, the posts and hands, the porter's stock, the supply chains' hub, the day's batch).
+- The five food places aren't street kinds, so a town whose player works at a florist's would have no bakery at all. The town doesn't go hungry without one: homes' larders feed it, and the bread is talk and trade.
+- The player isn't employed: they're a newcomer (`player_role`: newcomer, traveller, visitor, drifter) who can work the workplace's stations. Choosing a job at the start, or applying for one, is [workplaces](workplaces-and-economy.md) step 4, later; here the seed picks.
+
+So three commits, short tests after each:
+1. **The food places join the street.** Bakery, bakeshop, confectionery, cookhouse and restaurant become street kinds like the rest, at the end of the list so a smaller town's first ten don't change: their roles (from their hands), station, things, wares, settings and role work (from their existing task words). The street leaves out the workplace's own kind, so the town has one bakery, not two.
+2. **The workplace is hired from its kind's roles.** Its keeper, posts, jobs and hands come from the street kind's `place_role` and `role_work` for any kind, its station is a bench, desk or chair, and its stock, supplies and goods come where the kind has them. The workplace-only tables go.
+3. **The seed picks among all the town's kinds**, the player gets a role among its roles (their career reads "apprentice at the smithy"), and their `work` is that role's task. The old seeds' expectations in tests move with it; the printouts are recorded at the end of the roadmap as planned.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
