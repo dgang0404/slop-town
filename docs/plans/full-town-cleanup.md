@@ -765,6 +765,17 @@ The pieces, each its own commit, short tests after each:
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage` and `internal/storage/lexicon` pass; `rebuild.py --check` matches. Printouts not replayed (they differ until the end of the roadmap).
 - **Not yet:** anyone can work any station of the workplace at any hour; the player's own role and shift come with piece 6. Keeping and tending wait for their stations (piece 3).
 
+**Piece 2 (the staff and hands fold into the workplace's entry), the route (16 December 2026).** What I found:
+- The workplace's people are kept in two lists outside its entry: `Town.Staff` (its posts, such as the baker and the porter, each placed "inside" or on the "street") and `Town.Hands` (a big town's extra hands, each at "prep" or "front"). The entry itself must have no keeper and no helpers (`validWorkplaceFloor`).
+- The staff are hired early in town-making (`hireStaff`), but the entry is added late, after the shops and the law's station, so it takes the last plot on the street. The people can't live in the entry from the start.
+- Most loops over the businesses already skip the workplace (`notShop`), so filling its entry doesn't pull its people into the shops' hiring, roles or chains. `workplaceOf` (someone's street business) and `days_off.go` need to skip it by name.
+
+The route, two commits:
+1. **One set of station words.** The posts' "inside" and "street" become "prep" and "front", the hands' words, in the catalog and the code. A post on the "street" was always the one by the door.
+2. **The entry holds its people.** The keeper is the first post; the helpers are the other posts, then the hands; `Roles` gives each helper's role, and a new `Stations` gives everyone's station, keeper first. A new `Posts` count says how many of them hold the workplace's own posts (the rest are hands, who keep to one station and work half a shift). Until the entry is added, town-making keeps the posts in a list of its own that isn't saved, and adding the entry moves them in. `Town.Staff` and `Town.Hands` leave the save; `staffPosts()` and the hands are read from the entry, so the code that uses them doesn't change.
+
+Piece 6 then changes only how the entry is hired: the posts and hands become the place's keeper and helpers in its roles, like every street business.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
