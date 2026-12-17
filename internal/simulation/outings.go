@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"net/url"
 	"slices"
@@ -247,8 +248,11 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if listener != "" && b.addressed(listener, events) {
 		listener = ""
 	}
+	order := make([]string, 0, b.townsfolkCount())
 	for n := 1; n <= b.townsfolkCount(); n++ {
-		id := b.TownsfolkID(n)
+		order = append(order, b.TownsfolkID(n))
+	}
+	for _, id := range b.turnOrder(order, clock.Tick()) {
 		if id == primary.ActorID {
 			continue
 		}
@@ -298,7 +302,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			listener = "" // Only one opening at a time.
 		}
 	}
-	for _, id := range b.castIDs() { // The street cast's own day (cast_homes.go).
+	for _, id := range b.turnOrder(b.castIDs(), clock.Tick()) { // The street cast's own day (cast_homes.go).
 		if id == primary.ActorID || b.isStaffMember(id) || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" { // The staff have the townsfolk's day; a game is played out.
 			continue
 		}
@@ -325,6 +329,21 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		events = append(events, action)
 	}
 	return events, heard, nil
+}
+
+// turnOrder is the order people take their turns in a minute: the most
+// outgoing first, so when two go up to each other at once, the more
+// outgoing one speaks (spokeThisMinute); people as outgoing as each other
+// go in an order the seed shuffles each minute.
+func (b *Town) turnOrder(ids []string, tick int64) []string {
+	order := slices.Clone(ids)
+	slices.SortStableFunc(order, func(x, y string) int {
+		if d := b.Entities[y].Outgoing - b.Entities[x].Outgoing; d != 0 {
+			return d
+		}
+		return cmp.Compare(seededSample(b.Seed, "turn/"+x, uint64(tick)), seededSample(b.Seed, "turn/"+y, uint64(tick)))
+	})
+	return order
 }
 
 // spokeThisMinute reports whether someone's talk would be a second one
