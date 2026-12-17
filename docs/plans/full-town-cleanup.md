@@ -776,6 +776,8 @@ The route, two commits:
 
 Piece 6 then changes only how the entry is hired: the posts and hands become the place's keeper and helpers in its roles, like every street business.
 
+**Piece 2, first commit: one set of station words (done, 16 December 2026).** `workplace_staff.station` is now `prep` or `front`, checked by the table, like the hands' (the baker by the bench, the porter by the door); the code reads the one pair, and a post's role becomes a hand's role without translating. Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon` pass; `rebuild.py --check` matches.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

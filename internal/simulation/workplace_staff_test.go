@@ -16,7 +16,7 @@ func TestWorkplaceStaffFromDefinition(t *testing.T) {
 	setup := townCatalog(TownSetup{Town: TownCustom, Population: 12, Difficulty: Hard, BusinessesChosen: true, FoodCatalog: lexicon.Food,
 		Workplace: func(draw func(string) uint64) (catalog.Workplace, error) {
 			work, err := lexicon.Workplace(draw)
-			work.Staff = append(work.Staff, catalog.StaffPost{Role: "porter", Station: "street"})
+			work.Staff = append(work.Staff, catalog.StaffPost{Role: "porter", Station: "front"})
 			return work, err
 		}})
 	scope := Scope{"town", "main"}

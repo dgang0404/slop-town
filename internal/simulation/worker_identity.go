@@ -28,7 +28,7 @@ func (b *Town) firstBakingWorker() string {
 
 func (b *Town) firstStreetWorker() string {
 	for _, post := range b.staffPosts() {
-		if post.Station == "street" {
+		if post.Station == "front" {
 			return url.PathEscape(b.WorldID) + "/" + post.LocalID()
 		}
 	}

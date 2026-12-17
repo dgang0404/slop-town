@@ -9,18 +9,18 @@ CREATE TABLE workplace_staff (
     workplace TEXT NOT NULL,
     shift_order INTEGER NOT NULL CHECK (shift_order > 0),
     role TEXT NOT NULL,
-    station TEXT NOT NULL,
+    station TEXT NOT NULL CHECK (station IN ('prep', 'front')), -- Where they work: by the bench, or by the door.
     pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
     PRIMARY KEY (workplace, shift_order),
     FOREIGN KEY (pos, workplace) REFERENCES word(pos, lemma),
     FOREIGN KEY (pos, role) REFERENCES word(pos, lemma)
 ) WITHOUT ROWID;
 INSERT INTO workplace_staff(workplace, shift_order, role, station) VALUES
- ('bakery', 1, 'baker', 'inside'), ('bakery', 2, 'porter', 'street'),
- ('bakeshop', 1, 'cook', 'inside'), ('bakeshop', 2, 'steward', 'street'),
- ('confectionery', 1, 'chef', 'inside'), ('confectionery', 2, 'salesperson', 'street'),
- ('cookhouse', 1, 'cook', 'inside'), ('cookhouse', 2, 'steward', 'street'),
- ('restaurant', 1, 'chef', 'inside'), ('restaurant', 2, 'server', 'street');
+ ('bakery', 1, 'baker', 'prep'), ('bakery', 2, 'porter', 'front'),
+ ('bakeshop', 1, 'cook', 'prep'), ('bakeshop', 2, 'steward', 'front'),
+ ('confectionery', 1, 'chef', 'prep'), ('confectionery', 2, 'salesperson', 'front'),
+ ('cookhouse', 1, 'cook', 'prep'), ('cookhouse', 2, 'steward', 'front'),
+ ('restaurant', 1, 'chef', 'prep'), ('restaurant', 2, 'server', 'front');
 
 -- Each task's kind is one of the six kinds of work (workplaces-and-economy.md,
 -- "How a shift plays"): making at a bench, carrying from the supplies,

@@ -40,7 +40,7 @@ func (b *Town) validateStaff() error {
 	seen := make(map[string]bool)
 	prefix := url.PathEscape(b.WorldID) + "/"
 	for _, post := range b.Staff {
-		if post.Role == "" || strings.Contains(post.Role, "/") || seen[post.LocalID()] || (post.Station != "inside" && post.Station != "street") {
+		if post.Role == "" || strings.Contains(post.Role, "/") || seen[post.LocalID()] || (post.Station != "prep" && post.Station != "front") {
 			return fmt.Errorf("invalid workplace post for %q", post.Role)
 		}
 		if id := prefix + post.PersonID; !b.isTownsfolk(id) || b.isChild(id) { // Hired from the townsfolk (staff.go).
@@ -63,9 +63,9 @@ func (b *Town) addWorkplaceStaff() error {
 	for _, post := range b.staffPosts() {
 		var at Placement
 		switch post.Station {
-		case "street":
+		case "front": // By the door: the street, until the workplace has its floor.
 			at = street
-		case "inside":
+		case "prep":
 			at = inside
 		default:
 			return fmt.Errorf("unknown starting station %q", post.Station)

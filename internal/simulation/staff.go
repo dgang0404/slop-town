@@ -127,11 +127,7 @@ func (b *Town) addHands() {
 	var roles []catalog.HandRole
 	for _, post := range b.staffPosts() {
 		if !slices.ContainsFunc(roles, func(r catalog.HandRole) bool { return r.Job == post.Role }) {
-			station := "prep"
-			if post.Station == "street" {
-				station = "front" // Inside, by the door.
-			}
-			roles = append(roles, catalog.HandRole{Job: post.Role, Station: station})
+			roles = append(roles, catalog.HandRole{Job: post.Role, Station: post.Station})
 		}
 	}
 
@@ -287,7 +283,7 @@ func (b *Town) handPractice(h *Hand) []string {
 	role := h.Role
 	if _, ok := b.WorkJobs[role]; !ok {
 		for _, post := range b.staffPosts() {
-			if post.Station != "street" {
+			if post.Station != "front" {
 				role = post.Role // Whoever works inside: the baker, say.
 				break
 			}

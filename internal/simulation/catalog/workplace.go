@@ -6,7 +6,7 @@ package catalog
 type StaffPost struct {
 	PersonID string `json:",omitempty"` // Local person ID assigned when the town is generated.
 	Role     string
-	Station  string
+	Station  string // "prep" by the bench or "front" by the door, as the hands.
 }
 
 type Workplace struct {
