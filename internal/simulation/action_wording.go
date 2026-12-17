@@ -529,7 +529,7 @@ func (b *Town) workingAt(id string) string {
 	if task := b.Entities[id].WorkTask; task != "" {
 		return task
 	}
-	return "make"
+	return b.makingAction()
 }
 
 // longWords are a long action's slots: the words of the task someone is at.

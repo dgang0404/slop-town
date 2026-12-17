@@ -138,6 +138,8 @@ func (b *Town) typedTask(typed string) (catalog.Duty, bool) {
 // chosenTask is the task asked for: named, typed, or else the first in reach.
 func (b *Town) chosenTask(actorID string, args ActionArgs) (catalog.Duty, bool) {
 	switch {
+	case args.Task == "make" && b.makingAction() != "":
+		return b.workplaceTask(b.makingAction()) // "make" is the place's own making: forging at a smithy.
 	case args.Task != "":
 		return b.workplaceTask(args.Task)
 	case args.Body != "":

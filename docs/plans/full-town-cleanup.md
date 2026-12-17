@@ -900,6 +900,18 @@ So three commits, short tests after each:
 - Tests: `TestFoodPlacesJoinTheStreet` (a large town has food places on its street, never the workplace's own kind, each with its work and wares); the catalog counts become forty-five; `TestSettingEras` expects every place of the setting but the workplace's kind.
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
 
+**Piece 6, the second commit split (17 December 2026).** The workplace's code still names the bakery's "make" in several places (the day's batch, lending a hand, the making's words and timings), and its catalog is five food kinds' own tables. So commit 2 becomes:
+- **2a.** The workplace's making is whatever its keeper makes, by action.
+- **2c.** The workplace is built from the street's data for any kind: its posts, jobs and hands from `place_role` and `role_work` (which gains each role's task by the door, so the bakery's porter still watches the door), its hours from the street's, its stock from a new table for every kind (a smithy's bar of iron, a bank's box of ledgers), its goods where it makes something, its supply links where the catalog has them, and its things from the kind's station rows. The workplace-only tables go. Rather than make stock optional (2b), every kind has its own.
+- **2d.** The workplace's station can be a desk or a chair.
+
+**Piece 6, commit 2a: the making is the keeper's, whatever its name (done, 17 December 2026).**
+- `makingAction()` (`making.go`) is the workplace's making by action: the first making duty of its posts, the keeper's first, or "" where nobody makes anything. The making's words, minutes and rest, the day's batch (`work_outcomes.go`), who is the baker, lending a hand, and what someone is working at all ask it instead of naming "make".
+- The porter's restocking is any carrying at the supplies, not the action named `restock`.
+- The player's "make" means the place's own making (`chosenTask`), so at a smithy it would forge.
+- `TestTheMakingIsTheKeepersWhateverItsName`: a bakery whose making is renamed "forge" still has it as its making, its words, its work and what "make" means, and validates.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/view` pass.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

@@ -3,6 +3,8 @@ package simulation
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
@@ -28,15 +30,15 @@ func (b *Town) atPrepBench(actorID string) bool {
 }
 
 // makingMinutes is how long one session of the making takes in this town (work.go).
-func (b *Town) makingMinutes() int64 { return b.taskMinutes("make") }
+func (b *Town) makingMinutes() int64 { return b.taskMinutes(b.makingAction()) }
 
 // makingRest is how long before another session of the making teaches the
 // hands anything new (the dough rising, the icing setting).
-func (b *Town) makingRest() int64 { return b.taskRest("make") }
+func (b *Town) makingRest() int64 { return b.taskRest(b.makingAction()) }
 
 // makingWords fills a making line's slots with the town's task (work.go).
 func (b *Town) makingWords(extra map[string]string) map[string]string {
-	return b.taskWords("make", extra)
+	return b.taskWords(b.makingAction(), extra)
 }
 
 // MakingWords is the making task as the terminal offers it: "knead the dough".
@@ -57,7 +59,27 @@ func capitalFirst(s string) string {
 
 // making is the workplace's making task: kneading the dough at a bakery.
 func (b *Town) making() catalog.TaskWords {
-	return b.Tasks["make"]
+	return b.Tasks[b.makingAction()]
+}
+
+// makingAction is the workplace's making, by action: the first making duty
+// of its posts, the keeper's first ("make" at a bakery, "forge" at a
+// smithy), or "" where nobody makes anything (piece 6).
+func (b *Town) makingAction() string {
+	roles := []string{}
+	for _, post := range b.staffPosts() {
+		roles = append(roles, post.Role)
+	}
+	roles = append(roles, slices.Sorted(maps.Keys(b.WorkJobs))...)
+	for _, role := range roles {
+		j := b.WorkJobs[role]
+		for _, d := range []catalog.Duty{j.Prep, j.Front} {
+			if d.Kind == "making" {
+				return d.Action
+			}
+		}
+	}
+	return ""
 }
 
 func validTaskWords(m catalog.TaskWords) error {

@@ -44,7 +44,7 @@ var handTaskPhraseIDs = []string{"work-too-heavy", "work-needs-knack", "work-not
 func (b *Town) handTaskStats() []string {
 	for _, j := range b.WorkJobs {
 		for _, d := range []catalog.Duty{j.Prep, j.Front} {
-			if d.Action == "make" && len(d.Practice) > 0 {
+			if d.Action == b.makingAction() && len(d.Practice) > 0 {
 				return d.Practice
 			}
 		}

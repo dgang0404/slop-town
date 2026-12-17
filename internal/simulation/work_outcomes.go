@@ -68,8 +68,9 @@ func (b *Town) workOutcomes(tick int64) {
 	today := townDay(tick)
 	for _, post := range b.staffPosts() {
 		id := prefix + post.LocalID()
-		switch b.assignedDuty(id, post.Role, tick).Action {
-		case "make":
+		duty := b.assignedDuty(id, post.Role, tick)
+		switch {
+		case duty.Action != "" && duty.Action == b.makingAction():
 			baker := id
 			if e := b.Entities[baker]; e.BakedDay != today {
 				e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(baker, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
@@ -80,7 +81,7 @@ func (b *Town) workOutcomes(tick int64) {
 				}
 				b.Entities[baker] = e
 			}
-		case "restock":
+		case duty.Kind == "carrying" && duty.Equipment == "supplies":
 			porter := id
 			if e := b.Entities[porter]; e.RestockedDay != today && !b.hasStoredStock() &&
 				b.Entities[b.supplyHolderID()].Kind == Container && e.Strength >= b.stockWeight() {
@@ -125,7 +126,8 @@ func (b *Town) breadReply(baker string) string {
 
 func (b *Town) isBaker(id string) bool {
 	j := b.WorkJobs[b.role(id)]
-	return j.Prep.Action == "make" || j.Front.Action == "make"
+	making := b.makingAction()
+	return making != "" && (j.Prep.Action == making || j.Front.Action == making)
 }
 
 func (b *Town) validWorkOutcomes(id string, e SpatialEntity) error {
