@@ -411,6 +411,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		street := b.streetNameOn(at) // With several streets, which one (long_wait.go).
 		lines[0] = b.fillPhrase("scene-on-named-street", "You are on "+street+".", map[string]string{"street": street})
 	}
+	if self.Place == OnStreet && at.FloorID == b.FloorID && b.openGround()[[2]int{at.X, at.Y}] {
+		lines[0] = b.openGroundLine() // The square or green the street goes round (street_plan.go).
+	}
 	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) {
 		if members := home.household(); len(members) > 0 {
 			who, address := b.theName(members[0]), b.Address(members[0])

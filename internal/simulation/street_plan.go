@@ -26,9 +26,10 @@ type streetRun struct {
 type streetPlan struct {
 	head          [2]int          // The head of the street's west edge and width.
 	walk          []CellPosition  // Every walk square past the head, in order along the street.
-	open          map[[2]int]bool // The walk squares up to the last station.
-	stations      []int           // Each station's square, by its place in walk.
-	plots         []plot          // Two to a station: the right side's, then the left's.
+	open          map[[2]int]bool // The walk squares up to the last station, and the patch.
+	patch         map[[2]int]bool // A square's or green's open ground the walk goes round, if any.
+	stations      []int           // Each station's square, by its place in walk: where its second plot's door is.
+	plots         []plot          // Two to a station, numbered in order along the walk, each walk square's right side first.
 	width, height int
 }
 
@@ -37,28 +38,37 @@ const headWidth = roomWidth
 
 // StreetShape is how the main street runs, drawn by the seed and saved:
 // straight down from the head of the street; bent, running south, then
-// east for a stretch, then south again; or with a crossroads, a cross
-// street running out both ways before the street goes on south.
+// east for a stretch, then south again; with a crossroads, a cross street
+// running out both ways before the street goes on south; or round a square
+// or a green, open ground east of the street that the walk goes round, with
+// homes and shops facing it from outside, before the street goes on south.
 type StreetShape struct {
 	Kind  string `json:",omitempty"` // One of streetShapes; "" is straight.
-	Turn  int    `json:",omitempty"` // Squares south of the head before it bends or crosses.
-	Reach int    `json:",omitempty"` // How far it runs east, or each arm of the crossing runs.
+	Turn  int    `json:",omitempty"` // Squares south of the head before it bends, crosses or meets the square.
+	Reach int    `json:",omitempty"` // How far it runs east, each arm of the crossing runs, or the square's walk runs east.
+	Depth int    `json:",omitempty"` // How far the square's walk runs south, for a square or green.
 }
 
 const (
 	straightStreet = "straight"
 	bentStreet     = "bent"
 	crossStreet    = "crossroads"
+	squareStreet   = "square" // Paved.
+	greenStreet    = "green"  // Grass.
 )
 
 // streetShapes are the shapes a main street can take.
-var streetShapes = []string{straightStreet, bentStreet, crossStreet}
+var streetShapes = []string{straightStreet, bentStreet, crossStreet, squareStreet, greenStreet}
 
 // Each shape's lengths are a seeded pick within these ranges, in squares.
 const (
 	leastTurn, mostTurn   = 1, 4
 	leastReach, mostReach = 3, 6
+	leastDepth, mostDepth = 3, 5
 )
+
+// roundOpen reports whether the street goes round open ground.
+func (s StreetShape) roundOpen() bool { return s.Kind == squareStreet || s.Kind == greenStreet }
 
 // drawStreetShape is the seed's pick of the street's shape.
 func (b *Town) drawStreetShape() StreetShape {
@@ -66,18 +76,24 @@ func (b *Town) drawStreetShape() StreetShape {
 	if kind == straightStreet {
 		return StreetShape{Kind: kind}
 	}
-	return StreetShape{Kind: kind,
+	s := StreetShape{Kind: kind,
 		Turn:  leastTurn + int(seededSample(b.Seed, "street/shape/turn", 0)%uint64(mostTurn-leastTurn+1)),
 		Reach: leastReach + int(seededSample(b.Seed, "street/shape/reach", 0)%uint64(mostReach-leastReach+1))}
+	if s.roundOpen() {
+		s.Depth = leastDepth + int(seededSample(b.Seed, "street/shape/depth", 0)%uint64(mostDepth-leastDepth+1))
+	}
+	return s
 }
 
 // validShape checks a saved shape against the ranges.
 func (s StreetShape) valid() bool {
 	switch s.Kind {
 	case "", straightStreet:
-		return s.Turn == 0 && s.Reach == 0
+		return s.Turn == 0 && s.Reach == 0 && s.Depth == 0
 	case bentStreet, crossStreet:
-		return s.Turn >= leastTurn && s.Turn <= mostTurn && s.Reach >= leastReach && s.Reach <= mostReach
+		return s.Turn >= leastTurn && s.Turn <= mostTurn && s.Reach >= leastReach && s.Reach <= mostReach && s.Depth == 0
+	case squareStreet, greenStreet:
+		return s.Turn >= leastTurn && s.Turn <= mostTurn && s.Reach >= leastReach && s.Reach <= mostReach && s.Depth >= leastDepth && s.Depth <= mostDepth
 	}
 	return false
 }
@@ -110,6 +126,16 @@ func (b *Town) streetRuns() []streetRun {
 			{from: at(x+1, crossY), way: East, long: s.Reach},
 			{from: at(x-1, crossY), way: West, long: s.Reach},
 			{from: at(x, crossY), way: South}}
+	case squareStreet, greenStreet:
+		// Along the square's north side, down its east side and back along
+		// its south side; the street itself runs on down its west side.
+		top, bottom := roomHeight+s.Turn, roomHeight+s.Turn+s.Depth
+		return []streetRun{
+			{from: at(x, roomHeight), way: South, long: s.Turn},
+			{from: at(x+1, top), way: East, long: s.Reach},
+			{from: at(x+s.Reach, top+1), way: South, long: s.Depth - 1},
+			{from: at(x+s.Reach, bottom), way: West, long: s.Reach},
+			{from: at(x, top), way: South}}
 	}
 	return []streetRun{{from: at(x, roomHeight), way: South}}
 }
@@ -127,6 +153,31 @@ func leftOf(at CellPosition, way Direction) CellPosition {
 	return next
 }
 
+// openGround is the square's or green's ground inside the walk round it, or
+// nothing for a street that goes round none.
+func (b *Town) openGround() map[[2]int]bool {
+	s := b.StreetShape
+	if !s.roundOpen() {
+		return nil
+	}
+	x, top := s.headOffset()+1, roomHeight+s.Turn
+	ground := map[[2]int]bool{}
+	for gx := x + 1; gx < x+s.Reach; gx++ {
+		for gy := top + 1; gy < top+s.Depth; gy++ {
+			ground[[2]int{gx, gy}] = true
+		}
+	}
+	return ground
+}
+
+// openGroundLine is where someone standing on the square or green is.
+func (b *Town) openGroundLine() string {
+	if b.StreetShape.Kind == greenStreet {
+		return b.phrase("scene-on-green", "You are on the green.")
+	}
+	return b.phrase("scene-in-square", "You are in the square.")
+}
+
 // streetPlan lays the street out for this many stations.
 func (b *Town) streetPlan(stations int) streetPlan {
 	if p, ok := b.planCache[stations]; ok {
@@ -136,7 +187,7 @@ func (b *Town) streetPlan(stations int) streetPlan {
 	head := [2]int{b.StreetShape.headOffset(), headWidth}
 	var plan streetPlan
 	for extra := stations + 2; ; extra += stations + 2 {
-		plan = layStreet(runs, head, extra, stations)
+		plan = layStreet(runs, head, b.openGround(), b.StreetShape.Depth, extra, stations)
 		if len(plan.stations) >= stations {
 			break
 		}
@@ -151,10 +202,13 @@ func (b *Town) streetPlan(stations int) streetPlan {
 // layStreet walks the runs, the last for extra squares, and finds the
 // first so many stations. The squares past them are looked at too, so a door
 // is never put where the walk will later come.
-func layStreet(runs []streetRun, head [2]int, extra, want int) streetPlan {
-	plan := streetPlan{head: head}
+func layStreet(runs []streetRun, head [2]int, patch map[[2]int]bool, closing, extra, want int) streetPlan {
+	plan := streetPlan{head: head, patch: patch}
 	var ways []Direction
 	open := map[[2]int]bool{}
+	for k := range patch {
+		open[k] = true // No door opens onto the square itself.
+	}
 	lastRun := 0 // Where the last run's squares start in walk.
 	for i, r := range runs {
 		if i == len(runs)-1 {
@@ -186,29 +240,36 @@ func layStreet(runs []streetRun, head [2]int, extra, want int) streetPlan {
 		}
 		return true
 	}
+	// Doors go in order along the walk, each square's right side first, and
+	// pair up into stations: on a straight street both sides of one square,
+	// round a square or a bend the outer side of two squares in turn.
 	for i, at := range plan.walk {
-		if len(plan.stations) == want {
-			break
+		for _, door := range []CellPosition{rightOf(at, ways[i]), leftOf(at, ways[i])} {
+			if len(plan.stations) == want || !fits(door, at) {
+				continue
+			}
+			doors[[2]int{door.X, door.Y}] = true
+			plan.plots = append(plan.plots, plot{door: door, front: at, number: len(plan.plots) + 1})
+			if len(plan.plots)%2 == 0 {
+				plan.stations = append(plan.stations, i)
+			}
 		}
-		right, left := rightOf(at, ways[i]), leftOf(at, ways[i])
-		if !fits(right, at) || !fits(left, at) {
-			continue
-		}
-		k := len(plan.stations)
-		doors[[2]int{right.X, right.Y}], doors[[2]int{left.X, left.Y}] = true, true
-		plan.stations = append(plan.stations, i)
-		plan.plots = append(plan.plots, plot{door: right, front: at, number: 2*k + 1}, plot{door: left, front: at, number: 2*k + 2})
 	}
+	plan.plots = plan.plots[:2*len(plan.stations)]
 	plan.width, plan.height = head[0]+head[1], roomHeight
 	plan.open = map[[2]int]bool{}
 	if len(plan.stations) > 0 {
 		// Every square of the runs before the last, and the last run's up
 		// to the last station, or at least its first square past the bend
-		// or crossing, so the street is seen to go on.
-		upTo := min(max(plan.stations[len(plan.stations)-1], lastRun+1), len(plan.walk)-1)
+		// or crossing, so the street is seen to go on; round a square, at
+		// least down its side, so the walk goes all the way round.
+		upTo := min(max(plan.stations[len(plan.stations)-1], lastRun+max(1, closing)), len(plan.walk)-1)
 		for _, at := range plan.walk[:upTo+1] {
 			plan.open[[2]int{at.X, at.Y}] = true
 			plan.width, plan.height = max(plan.width, at.X+2), max(plan.height, at.Y+1)
+		}
+		for k := range patch {
+			plan.open[k] = true
 		}
 		for _, p := range plan.plots {
 			plan.width, plan.height = max(plan.width, p.door.X+1), max(plan.height, p.door.Y+1)
