@@ -818,6 +818,10 @@ The route, three commits:
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content` pass; `rebuild.py --check` matches.
 - **Next:** stations for the street's 40 kinds of place, with keeping at a desk and tending at a chair.
 
+**The stations, in two commits (16 December 2026).** Every shop's inside is the same fixed room, two squares by three, with one counter by the door (`shopFloorPlan`), so there is nowhere to put a station or supplies. The workplace's floor is already drawn by the seed (`planInterior`) with a marked spot for each of its things. So:
+1. **Shops' floors drawn by the seed**, as the workplace's is (owner, 16 December 2026: insides by seed and kind in the clean-up): each shop gets a room the seed sizes, with a spot for its counter, its station and its supplies. Loading checks a shop's floor by drawing it again. The law's station and the graveyard keep their fixed room until their own turn.
+2. **Each kind's station, supplies and tool** in the catalog, placed on those spots, with keeping at a `desk` and tending at a `chair`.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.
