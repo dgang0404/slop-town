@@ -106,7 +106,16 @@ func TestBrokenStreetIsRejected(t *testing.T) {
 		"extra row":      func(b *Town) { b.Cells = append(b.Cells, slices.Clone(b.Cells[len(b.Cells)-1])) },
 		"short row":      func(b *Town) { b.Cells[len(b.Cells)-1] = b.Cells[len(b.Cells)-1][:3] },
 		"same number":    func(b *Town) { b.Homes[1].Number = b.Homes[0].Number },
-		"hole in a wall": func(b *Town) { b.Cells[roomHeight][3].Wall = false },
+		"hole in a wall": func(b *Town) {
+			for y := roomHeight; y < len(b.Cells); y++ {
+				for x := range b.Cells[y] {
+					if b.Cells[y][x].Wall {
+						b.Cells[y][x].Wall = false
+						return
+					}
+				}
+			}
+		},
 		"door moved": func(b *Town) {
 			d := b.Entities[b.Homes[0].Door]
 			d.Placement.Cell = b.Homes[0].Outside

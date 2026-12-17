@@ -6,14 +6,15 @@ import (
 )
 
 // The seed draws how the main street runs: straight, bent, across a
-// crossroads, or round a square or a green, each length within its range.
+// crossroads, or round a square or a green, each length within its range,
+// as a lane or a roadway with pavements.
 // Every shape comes up over a handful of towns, every front door can be
 // walked to from the head of the street, homes face a square from outside
 // and none opens onto it, someone standing on it is told so, and a shape
 // outside the ranges is refused.
 func TestStreetShapes(t *testing.T) {
 	t.Parallel()
-	kinds := map[string]bool{}
+	kinds, widths := map[string]bool{}, map[int]bool{}
 	for seed := range int64(16) {
 		for _, size := range []string{TownVillage, TownTown} {
 			b := townWith(t, seed, size, 0, -1, nil).town
@@ -21,7 +22,7 @@ func TestStreetShapes(t *testing.T) {
 			if !s.valid() || s.Kind == "" {
 				t.Fatal(seed, size, "no shape drawn:", s)
 			}
-			kinds[s.Kind] = true
+			kinds[s.Kind], widths[s.Width] = true, true
 			plan := b.streetPlan(b.streetStations())
 			head := CellPosition{FloorID: b.FloorID, X: plan.head[0], Y: 0}
 			for _, p := range plan.plots {
@@ -47,6 +48,11 @@ func TestStreetShapes(t *testing.T) {
 				}
 				break
 			}
+		}
+	}
+	for _, w := range streetWidths {
+		if !widths[w] {
+			t.Fatal("no town drew a street", w, "wide")
 		}
 	}
 	for _, k := range streetShapes {

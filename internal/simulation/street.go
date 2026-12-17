@@ -71,7 +71,8 @@ func (b *Town) playerPlots() int {
 // plot is one place a home can stand: its door's square and its number.
 type plot struct {
 	door   CellPosition
-	front  CellPosition // The walk square in front of the door.
+	front  CellPosition // The square in front of the door: the walk's, or the pavement's.
+	along  CellPosition // The walk square the door stands along (street_plan.go).
 	number int
 }
 
@@ -114,7 +115,7 @@ func (b *Town) addStreet() {
 	need := len(b.Homes) + len(b.Businesses) + len(b.castIDs()) + b.playerPlots()
 	b.StreetShape, b.planCache = b.drawStreetShape(), nil
 	if needsSideStreets(need) > 0 && len(b.junctionPlots()) < min(sideStreetCount(needsSideStreets(need)), mostJunctions) {
-		b.StreetShape, b.planCache = StreetShape{Kind: straightStreet}, nil
+		b.StreetShape, b.planCache = StreetShape{Kind: straightStreet, Width: b.StreetShape.Width}, nil
 	}
 	b.shiftGround(b.StreetShape.headOffset())
 	// A town too big for one street has side streets (side_streets.go).

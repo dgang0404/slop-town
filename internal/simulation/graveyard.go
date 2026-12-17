@@ -42,7 +42,7 @@ func (b *Town) addGraveyard() {
 	b.growStreet(row + 1)
 	plan := b.streetPlan(row + 1)
 	p := plan.plots[2*row] // The station's first plot (street_plan.go), unless it stands back from the street's end.
-	if p.front != plan.end() {
+	if p.along != plan.end() {
 		p = plan.plots[2*row+1]
 	}
 	b.openDoorway(p)

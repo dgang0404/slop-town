@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -42,7 +43,8 @@ func TestTheGraveyard(t *testing.T) {
 			if b.Entities[g.Door].Name != "graveyard gate" || b.cellAt(g.Outside).SpaceID != b.StreetID {
 				t.Fatal("no gate on the street", b.Entities[g.Door].Name)
 			}
-			if g.Outside != b.streetEnd() {
+			plan := b.streetPlan(b.streetStations())
+			if !slices.ContainsFunc(plan.plots, func(p plot) bool { return p.front == g.Outside && p.along == b.streetEnd() }) {
 				t.Fatal("the graveyard isn't at the far end of the street")
 			}
 			for _, h := range b.Homes {

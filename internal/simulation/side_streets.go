@@ -188,8 +188,8 @@ func sidePlots(s *SideStreet) []plot {
 		}
 		front := CellPosition{FloorID: s.FloorID, X: x, Y: 1}
 		plots = append(plots,
-			plot{CellPosition{FloorID: s.FloorID, X: x, Y: 0}, front, 2*k + 1},
-			plot{CellPosition{FloorID: s.FloorID, X: x, Y: 2}, front, 2*k + 2})
+			plot{door: CellPosition{FloorID: s.FloorID, X: x, Y: 0}, front: front, along: front, number: 2*k + 1},
+			plot{door: CellPosition{FloorID: s.FloorID, X: x, Y: 2}, front: front, along: front, number: 2*k + 2})
 	}
 	return plots
 }

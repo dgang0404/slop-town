@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "slices"
+
 // Street plans (varied layouts, piece 4, 17 December 2026). The main street
 // is drawn from a plan, not fixed columns: the head of the street, an open
 // square of roomHeight rows where the table stands, and a walk that leaves
@@ -47,6 +49,21 @@ type StreetShape struct {
 	Turn  int    `json:",omitempty"` // Squares south of the head before it bends, crosses or meets the square.
 	Reach int    `json:",omitempty"` // How far it runs east, each arm of the crossing runs, or the square's walk runs east.
 	Depth int    `json:",omitempty"` // How far the square's walk runs south, for a square or green.
+	Width int    `json:",omitempty"` // One of streetWidths: a lane, or a roadway with a pavement either side.
+}
+
+// streetWidths are how wide a main street can be, in squares: a lane one
+// walk wide with doors either side, or a roadway with a pavement either
+// side, the doors opening off the pavements.
+var streetWidths = []int{1, 3}
+
+// side is how far a door stands from the middle of the street.
+func (s StreetShape) side() int { return (max(s.Width, 1) + 1) / 2 }
+
+// round is how far the walk round a square runs east and south: round the
+// square's own ground and the pavements either side of the walk.
+func (s StreetShape) round() (int, int) {
+	return s.Reach + 2*(s.side()-1), s.Depth + 2*(s.side()-1)
 }
 
 const (
@@ -73,10 +90,11 @@ func (s StreetShape) roundOpen() bool { return s.Kind == squareStreet || s.Kind 
 // drawStreetShape is the seed's pick of the street's shape.
 func (b *Town) drawStreetShape() StreetShape {
 	kind := streetShapes[seededSample(b.Seed, "street/shape", 0)%uint64(len(streetShapes))]
+	width := streetWidths[seededSample(b.Seed, "street/width", 0)%uint64(len(streetWidths))]
 	if kind == straightStreet {
-		return StreetShape{Kind: kind}
+		return StreetShape{Kind: kind, Width: width}
 	}
-	s := StreetShape{Kind: kind,
+	s := StreetShape{Kind: kind, Width: width,
 		Turn:  leastTurn + int(seededSample(b.Seed, "street/shape/turn", 0)%uint64(mostTurn-leastTurn+1)),
 		Reach: leastReach + int(seededSample(b.Seed, "street/shape/reach", 0)%uint64(mostReach-leastReach+1))}
 	if s.roundOpen() {
@@ -87,6 +105,9 @@ func (b *Town) drawStreetShape() StreetShape {
 
 // validShape checks a saved shape against the ranges.
 func (s StreetShape) valid() bool {
+	if s.Width != 0 && !slices.Contains(streetWidths, s.Width) {
+		return false
+	}
 	switch s.Kind {
 	case "", straightStreet:
 		return s.Turn == 0 && s.Reach == 0 && s.Depth == 0
@@ -99,12 +120,12 @@ func (s StreetShape) valid() bool {
 }
 
 // headOffset is how far east the head of the street stands: room for a
-// crossing's west arm.
+// crossing's west arm, and for the west pavement's doors.
 func (s StreetShape) headOffset() int {
 	if s.Kind == crossStreet {
-		return s.Reach
+		return s.Reach + s.side() - 1
 	}
-	return 0
+	return s.side() - 1
 }
 
 // streetRuns are the runs of the town's street, in order. The last runs on.
@@ -129,12 +150,13 @@ func (b *Town) streetRuns() []streetRun {
 	case squareStreet, greenStreet:
 		// Along the square's north side, down its east side and back along
 		// its south side; the street itself runs on down its west side.
-		top, bottom := roomHeight+s.Turn, roomHeight+s.Turn+s.Depth
+		east, south := s.round()
+		top, bottom := roomHeight+s.Turn, roomHeight+s.Turn+south
 		return []streetRun{
 			{from: at(x, roomHeight), way: South, long: s.Turn},
-			{from: at(x+1, top), way: East, long: s.Reach},
-			{from: at(x+s.Reach, top+1), way: South, long: s.Depth - 1},
-			{from: at(x+s.Reach, bottom), way: West, long: s.Reach},
+			{from: at(x+1, top), way: East, long: east},
+			{from: at(x+east, top+1), way: South, long: south - 1},
+			{from: at(x+east, bottom), way: West, long: east},
 			{from: at(x, top), way: South}}
 	}
 	return []streetRun{{from: at(x, roomHeight), way: South}}
@@ -145,6 +167,17 @@ func rightOf(at CellPosition, way Direction) CellPosition {
 	turn := map[Direction]Direction{North: East, East: South, South: West, West: North}[way]
 	next, _ := at.neighbor(turn)
 	return next
+}
+
+// pavements are a walk square and the street's width either side of it.
+func pavements(at CellPosition, way Direction, side int) []CellPosition {
+	squares := []CellPosition{at}
+	right, left := at, at
+	for range side - 1 {
+		right, left = rightOf(right, way), leftOf(left, way)
+		squares = append(squares, right, left)
+	}
+	return squares
 }
 
 func leftOf(at CellPosition, way Direction) CellPosition {
@@ -161,9 +194,10 @@ func (b *Town) openGround() map[[2]int]bool {
 		return nil
 	}
 	x, top := s.headOffset()+1, roomHeight+s.Turn
+	east, south := s.round()
 	ground := map[[2]int]bool{}
-	for gx := x + 1; gx < x+s.Reach; gx++ {
-		for gy := top + 1; gy < top+s.Depth; gy++ {
+	for gx := x + s.side(); gx <= x+east-s.side(); gx++ {
+		for gy := top + s.side(); gy <= top+south-s.side(); gy++ {
 			ground[[2]int{gx, gy}] = true
 		}
 	}
@@ -187,7 +221,8 @@ func (b *Town) streetPlan(stations int) streetPlan {
 	head := [2]int{b.StreetShape.headOffset(), headWidth}
 	var plan streetPlan
 	for extra := stations + 2; ; extra += stations + 2 {
-		plan = layStreet(runs, head, b.openGround(), b.StreetShape.Depth, extra, stations)
+		_, closing := b.StreetShape.round()
+		plan = layStreet(runs, head, b.openGround(), closing, b.StreetShape.side(), extra, stations)
 		if len(plan.stations) >= stations {
 			break
 		}
@@ -202,7 +237,7 @@ func (b *Town) streetPlan(stations int) streetPlan {
 // layStreet walks the runs, the last for extra squares, and finds the
 // first so many stations. The squares past them are looked at too, so a door
 // is never put where the walk will later come.
-func layStreet(runs []streetRun, head [2]int, patch map[[2]int]bool, closing, extra, want int) streetPlan {
+func layStreet(runs []streetRun, head [2]int, patch map[[2]int]bool, closing, side, extra, want int) streetPlan {
 	plan := streetPlan{head: head, patch: patch}
 	var ways []Direction
 	open := map[[2]int]bool{}
@@ -221,16 +256,31 @@ func layStreet(runs []streetRun, head [2]int, patch map[[2]int]bool, closing, ex
 		for range n {
 			plan.walk = append(plan.walk, at)
 			ways = append(ways, r.way)
-			open[[2]int{at.X, at.Y}] = true
+			for _, p := range pavements(at, r.way, side) {
+				open[[2]int{p.X, p.Y}] = true
+			}
 			at, _ = at.neighbor(r.way)
 		}
 	}
-	inHead := func(x, y int) bool { return y >= 0 && y < roomHeight && x >= head[0] && x < head[0]+head[1] }
 	doors := map[[2]int]bool{}
+	inHead := func(at CellPosition) bool {
+		return at.Y >= 0 && at.Y < roomHeight && at.X >= head[0] && at.X < head[0]+head[1]
+	}
+	touchesHead := func(at CellPosition) bool {
+		for _, way := range []Direction{North, East, South, West} {
+			if n, _ := at.neighbor(way); inHead(n) {
+				return true
+			}
+		}
+		return false
+	}
 	fits := func(door, front CellPosition) bool {
 		k := [2]int{door.X, door.Y}
-		if door.X < 0 || door.Y < 0 || open[k] || doors[k] || inHead(door.X, door.Y) {
+		if door.X < 0 || door.Y < roomHeight || open[k] || doors[k] { // Not beside the head of the street.
 			return false
+		}
+		if touchesHead(door) && !touchesHead(front) {
+			return false // It would be a way from the head of the street through someone's door.
 		}
 		for _, way := range []Direction{North, East, South, West} {
 			n, _ := door.neighbor(way)
@@ -244,12 +294,17 @@ func layStreet(runs []streetRun, head [2]int, patch map[[2]int]bool, closing, ex
 	// pair up into stations: on a straight street both sides of one square,
 	// round a square or a bend the outer side of two squares in turn.
 	for i, at := range plan.walk {
-		for _, door := range []CellPosition{rightOf(at, ways[i]), leftOf(at, ways[i])} {
-			if len(plan.stations) == want || !fits(door, at) {
+		for _, out := range []func(CellPosition, Direction) CellPosition{rightOf, leftOf} {
+			front := at
+			for range side - 1 {
+				front = out(front, ways[i]) // Across the pavement.
+			}
+			door := out(front, ways[i])
+			if len(plan.stations) == want || !fits(door, front) {
 				continue
 			}
 			doors[[2]int{door.X, door.Y}] = true
-			plan.plots = append(plan.plots, plot{door: door, front: at, number: len(plan.plots) + 1})
+			plan.plots = append(plan.plots, plot{door: door, front: front, along: at, number: len(plan.plots) + 1})
 			if len(plan.plots)%2 == 0 {
 				plan.stations = append(plan.stations, i)
 			}
@@ -264,9 +319,11 @@ func layStreet(runs []streetRun, head [2]int, patch map[[2]int]bool, closing, ex
 		// or crossing, so the street is seen to go on; round a square, at
 		// least down its side, so the walk goes all the way round.
 		upTo := min(max(plan.stations[len(plan.stations)-1], lastRun+max(1, closing)), len(plan.walk)-1)
-		for _, at := range plan.walk[:upTo+1] {
-			plan.open[[2]int{at.X, at.Y}] = true
-			plan.width, plan.height = max(plan.width, at.X+2), max(plan.height, at.Y+1)
+		for i, at := range plan.walk[:upTo+1] {
+			for _, p := range pavements(at, ways[i], side) {
+				plan.open[[2]int{p.X, p.Y}] = true
+				plan.width, plan.height = max(plan.width, p.X+2), max(plan.height, p.Y+1)
+			}
 		}
 		for k := range patch {
 			plan.open[k] = true
