@@ -415,6 +415,14 @@ What round two does:
 
 Each piece is its own commit or few, with its short tests, recorded here.
 
+**The owner's answers on the start (17 December 2026, by the question tool):**
+- **Everyone wakes at home.** A new game starts where everyone last slept: the player in their home (house, apartment, van or basement, by difficulty), the townsfolk in theirs, a little before work, by the seed. Each sets off at their own time and walks to work, so the first morning's streets fill with people. The same rule for the player and the townsfolk. This replaces the start on the workplace's doorstep (piece 1, below), which stays only as where the walk to work arrives.
+- **Starting with no job** (roadmap step 6) **doesn't change the home:** the same homes by difficulty. No shelter for now.
+
+**What this adds, as pieces 1b and 1c, before stairs:**
+- **1b. The player's home on a plot of its own,** like the townsfolk's homes, with its own door on the street (the gap below). Until then the home opens onto the old corner's square.
+- **1c. Waking at home.** The first morning starts earlier, at a seeded minute before the first places open; everyone is at home, asleep or getting up; the townsfolk's working day (breakfast, setting off, arriving before opening) runs from there, as it already does on every later morning. The player wakes in their own home and decides what to do.
+
 **Piece 1, done (17 December 2026).** The player starts on the square in front of their workplace's door, wherever the seed put it, on the main street or one off it (`startOnTheDoorstep`, town_ground.go). With it:
 - **Walking practice counts every square in town**, not only the old corner's (`walkingCell`, endurance.go): each floor's squares wrap onto an eight by four grid of the 32 bits, so a walk round a block counts every square and pacing between two counts two. This closes the gap the clean-up recorded; it waited because it changed saves.
 - **Tests no longer lean on the old start square.** They walk to the table (`walkToTable`, and `toTable` in the terminal's tests), pace an open line (`walkLine`, `paceLine`), stand beside the table (`tableSide`), walk home, or search seeds for a quiet table, as the case needs. Four seed picks changed with the start: the quiet-table tests search seeds, and the held scene notes use seed 2.
