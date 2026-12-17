@@ -46,10 +46,11 @@ func (b *Town) freeStreetSquares() []CellPosition {
 		}
 	}
 	var free []CellPosition
-	for y, row := range b.Cells[:min(len(b.Cells), roomHeight+b.streetRows())] {
+	plan := b.streetPlan(b.streetRows()) // Not the graveyard's (street_plan.go).
+	for y, row := range b.Cells {
 		for x, cell := range row {
 			at := CellPosition{FloorID: b.FloorID, X: x, Y: y}
-			if !cell.Wall && cell.SpaceID == b.StreetID && !taken[at] {
+			if !cell.Wall && cell.SpaceID == b.StreetID && !taken[at] && plan.isWalk(at) {
 				free = append(free, at)
 			}
 		}

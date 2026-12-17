@@ -81,9 +81,7 @@ func (b *Town) addCastHomes() {
 		}
 		b.Homes = append(b.Homes, home)
 	}
-	for len(b.Cells) < roomHeight+b.streetRows() {
-		b.Cells = append(b.Cells, b.streetRow())
-	}
+	b.growStreet(b.streetRows()) // street_plan.go
 	var free []plot
 	for _, p := range b.allPlots() {
 		if !used[p.door] {

@@ -12,10 +12,10 @@ func (b *Town) addStreetFood(setup TownSetup) error {
 	if err != nil {
 		return err
 	}
-	row := roomHeight + int(seededSample(b.Seed, "street/food-site", 0)%uint64(b.streetRows()))
+	site := b.streetPlan(b.streetStations()).stationSquare(int(seededSample(b.Seed, "street/food-site", 0) % uint64(b.streetRows())))
 	prefix := url.PathEscape(b.WorldID) + "/"
 	stand := prefix + "food-stand"
-	b.Entities[stand] = SpatialEntity{Name: source, Kind: Container, Open: true, Placement: Placement{Cell: CellPosition{b.FloorID, streetWalk, row}}, CloseDetail: detail}
+	b.Entities[stand] = SpatialEntity{Name: source, Kind: Container, Open: true, Placement: Placement{Cell: site}, CloseDetail: detail}
 	b.Entities[prefix+"stand-food"] = SpatialEntity{Name: food, Kind: Item, Portable: true, Placement: Placement{HolderID: stand}}
 	return nil
 }

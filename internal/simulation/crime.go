@@ -157,7 +157,7 @@ func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEf
 
 // streetEnd is the far end of the street, where an evening stroll ends.
 func (b *Town) streetEnd() CellPosition {
-	return CellPosition{FloorID: b.FloorID, X: streetWalk, Y: len(b.Cells) - 1}
+	return b.streetPlan(b.streetStations()).end() // street_plan.go
 }
 
 // watched reports whether anyone but the two of them, close enough to see

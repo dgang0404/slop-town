@@ -104,7 +104,7 @@ func (b *Town) frontDoorway(at CellPosition) bool {
 	if s := b.sideStreetOn(at.FloorID); s != nil {
 		return at.Y != 1
 	}
-	if at.FloorID != b.FloorID || at.Y < roomHeight || at.X == streetWalk {
+	if at.FloorID != b.FloorID || b.streetPlan(b.streetStations()).isWalk(at) {
 		return false
 	}
 	return !slices.ContainsFunc(b.SideStreets, func(s SideStreet) bool { return s.Corner == at })
@@ -172,9 +172,10 @@ func sidePlots(s *SideStreet) []plot {
 		if s.West {
 			x = width - 2 - k
 		}
+		front := CellPosition{FloorID: s.FloorID, X: x, Y: 1}
 		plots = append(plots,
-			plot{CellPosition{FloorID: s.FloorID, X: x, Y: 0}, 2*k + 1},
-			plot{CellPosition{FloorID: s.FloorID, X: x, Y: 2}, 2*k + 2})
+			plot{CellPosition{FloorID: s.FloorID, X: x, Y: 0}, front, 2*k + 1},
+			plot{CellPosition{FloorID: s.FloorID, X: x, Y: 2}, front, 2*k + 2})
 	}
 	return plots
 }
@@ -205,7 +206,7 @@ func newCellsWide(height, width int) [][]TownCell {
 // junctions take the main street's lowest plots, from the far end up; the
 // seed decides each side street's name and which way it runs.
 func (b *Town) addSideStreets(need int) []plot {
-	main := mainPlots(b.FloorID, mainStreetRows)
+	main := b.streetPlan(mainStreetRows).plots
 	extra := needsSideStreets(need)
 	if extra == 0 {
 		return main
@@ -251,7 +252,7 @@ func (b *Town) addSideStreets(need int) []plot {
 		used[name] = true
 		plots := min(extra, 2*long)
 		extra -= plots
-		s := b.newSideStreet(k, plots, corner.door, corner.door.X == westPlots, name)
+		s := b.newSideStreet(k, plots, corner.door, corner.door.X < corner.front.X, name)
 		b.SideStreets = append(b.SideStreets, s)
 	}
 	for _, p := range main {
@@ -279,8 +280,10 @@ func (b *Town) validSideStreets(doors map[CellPosition]bool) error {
 	for i := range b.SideStreets {
 		s := &b.SideStreets[i]
 		if s.FloorID != fmt.Sprintf("%s-%d", b.StreetID, i+1) || names[s.Name] || b.streetNameOn(CellPosition{FloorID: s.FloorID}) == "" ||
-			len(s.Cells) != 3 || len(s.Cells[1]) < 2 || s.Corner.FloorID != b.FloorID || s.Corner.Y < roomHeight ||
-			s.West != (s.Corner.X == westPlots) || s.Corner.X != westPlots && s.Corner.X != eastPlots || !b.isFloorCell(s.Corner) {
+			len(s.Cells) != 3 || len(s.Cells[1]) < 2 || s.Corner.FloorID != b.FloorID || !b.isFloorCell(s.Corner) ||
+			!slices.ContainsFunc(b.plots(), func(p plot) bool { // A plot on the main street, the street running away from it.
+				return p.door == s.Corner && (p.front.Y == p.door.Y && s.West == (p.door.X < p.front.X))
+			}) {
 			return fmt.Errorf("invalid side street %q", s.FloorID)
 		}
 		names[s.Name] = true

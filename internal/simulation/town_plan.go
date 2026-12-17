@@ -154,8 +154,10 @@ func (b *Town) TownPlan(actorID string) (TownPlan, error) {
 			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Kind: "home"})
 		}
 	}
-	if p, ok := at(CellPosition{FloorID: b.FloorID, X: streetWalk, Y: roomHeight}); ok && len(b.Cells) > roomHeight {
-		plan.Streets = append(plan.Streets, PlanPlace{PlanPosition: p, Kind: "street", Name: b.StreetName()})
+	if first := b.streetPlan(b.streetStations()); len(first.stations) > 0 {
+		if p, ok := at(first.stationSquare(0)); ok {
+			plan.Streets = append(plan.Streets, PlanPlace{PlanPosition: p, Kind: "street", Name: b.StreetName()})
+		}
 	}
 	for i := range b.SideStreets {
 		s := &b.SideStreets[i]

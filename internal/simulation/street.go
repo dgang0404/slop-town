@@ -22,11 +22,6 @@ import (
 // The street's squares beyond the first four rows don't count toward the
 // walking that trains endurance: that still comes from the bakery's own
 // squares.
-const (
-	streetWalk = 1 // The column the street runs down.
-	westPlots  = 0 // The column of the west side's front doors.
-	eastPlots  = 2 // The column of the east side's front doors.
-)
 
 // streetNames are the base game's street names.
 var streetNames = []NameEntry{
@@ -76,24 +71,13 @@ func (b *Town) playerPlots() int {
 // plot is one place a home can stand: its door's square and its number.
 type plot struct {
 	door   CellPosition
+	front  CellPosition // The walk square in front of the door.
 	number int
 }
 
 // plots are the places homes can stand on the main street, in house-number
 // order, junctions to side streets included.
-func (b *Town) plots() []plot { return mainPlots(b.FloorID, b.streetRows()+b.graveyardRows()) }
-
-// mainPlots are the plots of a main street this many rows long.
-func mainPlots(floor string, rows int) []plot {
-	var plots []plot
-	for r := range rows {
-		y := roomHeight + r
-		plots = append(plots,
-			plot{CellPosition{FloorID: floor, X: westPlots, Y: y}, 2*r + 1},
-			plot{CellPosition{FloorID: floor, X: eastPlots, Y: y}, 2*r + 2})
-	}
-	return plots
-}
+func (b *Town) plots() []plot { return b.streetPlan(b.streetStations()).plots } // street_plan.go
 
 // allPlots are every plot in town where a home or business can stand: the
 // main street's, but for side streets' junctions, then each side street's.
@@ -111,12 +95,7 @@ func (b *Town) allPlots() []plot {
 }
 
 // outsideOf is the square in front of a plot's door.
-func (b *Town) outsideOf(p plot) CellPosition {
-	if p.door.FloorID != b.FloorID {
-		return CellPosition{FloorID: p.door.FloorID, X: p.door.X, Y: 1}
-	}
-	return CellPosition{FloorID: b.FloorID, X: streetWalk, Y: p.door.Y}
-}
+func (b *Town) outsideOf(p plot) CellPosition { return p.front }
 
 // plotAt finds the plot with this number on the street of this square.
 func plotAt(plots []plot, street string, number int) int {
@@ -126,15 +105,6 @@ func plotAt(plots []plot, street string, number int) int {
 // openDoorway clears the wall where a plot's door stands.
 func (b *Town) openDoorway(p plot) { b.grid(p.door.FloorID)[p.door.Y][p.door.X].Wall = false }
 
-// streetRow is one row of the street: walls either side of the walk.
-func (b *Town) streetRow() []TownCell {
-	row := make([]TownCell, roomWidth)
-	for x := range row {
-		row[x] = TownCell{SpaceID: b.StreetID, Wall: x != streetWalk}
-	}
-	return row
-}
-
 // addStreet lays the street out, and gives each townsperson's home a door on it.
 func (b *Town) addStreet() {
 	names := b.streetNameList()
@@ -142,14 +112,10 @@ func (b *Town) addStreet() {
 	// A town too big for one street has side streets (side_streets.go).
 	var plots []plot
 	if need := len(b.Homes) + len(b.Businesses) + len(b.castIDs()) + b.playerPlots(); needsSideStreets(need) > 0 {
-		for range mainStreetRows {
-			b.Cells = append(b.Cells, b.streetRow())
-		}
+		b.growStreet(mainStreetRows)
 		plots = b.addSideStreets(need)
 	} else {
-		for range b.streetRows() {
-			b.Cells = append(b.Cells, b.streetRow())
-		}
+		b.growStreet(b.streetRows())
 		plots = b.plots()
 	}
 	// The seed decides who lives at which number.
@@ -234,11 +200,12 @@ func (b *Town) Address(id string) string {
 }
 
 func (b *Town) validStreet() error {
-	if len(b.Cells) != roomHeight+b.streetRows()+b.graveyardRows() {
+	plan := b.streetPlan(b.streetStations())
+	if b.streetRows() > 0 && len(b.Cells) != plan.height {
 		return fmt.Errorf("invalid floor plan size")
 	}
 	for _, row := range b.Cells {
-		if len(row) != roomWidth {
+		if len(row) != len(b.Cells[0]) || b.streetRows() > 0 && len(row) != plan.width {
 			return fmt.Errorf("invalid floor plan size")
 		}
 	}
@@ -300,10 +267,13 @@ func (b *Town) validStreet() error {
 	for _, s := range b.SideStreets {
 		doors[s.Corner] = true // A junction is open, like a doorway.
 	}
-	for y := roomHeight; y < len(b.Cells); y++ {
-		for x, cell := range b.Cells[y] {
+	for y, row := range b.Cells {
+		for x, cell := range row {
 			at := CellPosition{FloorID: b.FloorID, X: x, Y: y}
-			if cell.SpaceID != b.StreetID || cell.Wall != (x != streetWalk && !doors[at]) {
+			if y < roomHeight && x < headWidth {
+				continue // The head of the street (street_plan.go).
+			}
+			if cell.SpaceID != b.StreetID || cell.Wall != (!plan.isWalk(at) && !doors[at]) {
 				return fmt.Errorf("invalid street square (%d,%d)", x, y)
 			}
 		}

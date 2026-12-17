@@ -39,8 +39,8 @@ func (b *Town) addGraveyard() {
 		}
 	}
 	row := b.streetRows() // Counted before the graveyard is on the list.
-	b.Cells = append(b.Cells, b.streetRow())
-	p := plot{CellPosition{FloorID: b.FloorID, X: westPlots, Y: roomHeight + row}, 2*row + 1}
+	b.growStreet(row + 1)
+	p := b.streetPlan(row + 1).plots[2*row] // The station's right-hand plot (street_plan.go).
 	b.openDoorway(p)
 	bz.Door, bz.Number, bz.Outside = bz.FloorID+"-door", p.number, b.outsideOf(p)
 	b.Businesses = append(b.Businesses, bz)

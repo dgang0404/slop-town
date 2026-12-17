@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -24,8 +25,10 @@ func TestHomesOnTheStreet(t *testing.T) {
 		door := b.Entities[h.Door] // Named for the family (readable.go).
 		if numbers[h.Number] || h.Number < 1 || h.Number > homes+len(b.Businesses)+1 || door.Kind != Door || door.Open ||
 			door.Name != b.doorName(&b.Homes[i]) || !strings.HasSuffix(door.Name, "door") && !strings.Contains(door.Name, " door at number ") && !b.castHome(&b.Homes[i]) ||
-			(door.Placement.Cell.X == westPlots) != (h.Number%2 == 1) ||
-			h.Outside.Y != door.Placement.Cell.Y || !b.isFloorCell(h.Outside) || !b.isFloorCell(door.Placement.Cell) {
+			!slices.ContainsFunc(b.allPlots(), func(p plot) bool {
+				return p.number == h.Number && p.door == door.Placement.Cell && p.front == h.Outside
+			}) ||
+			manhattanDistance(h.Outside, door.Placement.Cell) != 1 || !b.isFloorCell(h.Outside) || !b.isFloorCell(door.Placement.Cell) {
 			t.Fatal(id, h, door)
 		}
 		numbers[h.Number] = true
@@ -98,13 +101,13 @@ func TestBrokenStreetIsRejected(t *testing.T) {
 	for name, breakIt := range map[string]func(*Town){
 		"no street name": func(b *Town) { b.Street = "" },
 		"unknown street": func(b *Town) { b.Street = "nowhere-road" },
-		"extra row":      func(b *Town) { b.Cells = append(b.Cells, b.streetRow()) },
+		"extra row":      func(b *Town) { b.Cells = append(b.Cells, slices.Clone(b.Cells[len(b.Cells)-1])) },
 		"short row":      func(b *Town) { b.Cells[len(b.Cells)-1] = b.Cells[len(b.Cells)-1][:3] },
 		"same number":    func(b *Town) { b.Homes[1].Number = b.Homes[0].Number },
 		"hole in a wall": func(b *Town) { b.Cells[roomHeight][3].Wall = false },
 		"door moved": func(b *Town) {
 			d := b.Entities[b.Homes[0].Door]
-			d.Placement.Cell.X = streetWalk
+			d.Placement.Cell = b.Homes[0].Outside
 			b.Entities[b.Homes[0].Door] = d
 		},
 		"door renamed": func(b *Town) {

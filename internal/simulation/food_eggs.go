@@ -73,16 +73,17 @@ func (b *Town) addFood() {
 	if stand.Kind != Container || rows < 2 {
 		return
 	}
-	row := int64(stand.Placement.Cell.Y)
+	plan := b.streetPlan(b.streetStations())
+	row := int64(plan.stationOf(stand.Placement.Cell))
 	for _, step := range []int64{1, -1, 2, -2} {
 		r := row + step
-		if r >= roomHeight && r < roomHeight+rows-1 { // Not the last row of homes, graveyard or none (graveyard.go).
+		if r >= 0 && r < rows-1 { // Not the last row of homes, graveyard or none (graveyard.go).
 			row = r
 			break
 		}
 	}
 	b.Entities[b.coopID()] = SpatialEntity{Name: b.phrase("coop-name", "laying coop"), Kind: Container, Open: true,
-		Placement:   Placement{Cell: CellPosition{b.FloorID, streetWalk, int(row)}},
+		Placement:   Placement{Cell: plan.stationSquare(int(row))},
 		CloseDetail: b.coopDetail()} // egg_kinds.go
 	b.addLarders() // meals.go
 	b.layEggs(0)

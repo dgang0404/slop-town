@@ -46,8 +46,7 @@ func nearerTheEnd(c *Coordinator) {
 		if h == nil || (h.Post == CellPosition{}) {
 			continue
 		}
-		seat := h.Post
-		seat.X, seat.Y = streetWalk, seat.Y+2
+		seat := b.streetPlan(b.streetStations()).stationSquare(1) // Down the street a little (street_plan.go).
 		h.Post = seat
 		moveTo(b, id, Placement{Cell: seat})
 		e := b.Entities[id]
