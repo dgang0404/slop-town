@@ -912,6 +912,19 @@ So three commits, short tests after each:
 - `TestTheMakingIsTheKeepersWhateverItsName`: a bakery whose making is renamed "forge" still has it as its making, its words, its work and what "make" means, and validates.
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/view` pass.
 
+**Piece 6, commit 2c: the workplace is built from the street's data (done, 17 December 2026).**
+- `lexicon.WorkplaceOf(kind)` builds a workplace for any street kind:
+  - its posts are the keeper (by the station) and the kind's required roles (`place_role` with least 1, by the door);
+  - each post's job is its role's work (`role_work`) on the street's hours, with its task by the door from the new `role_work.front_action` (or the place's serving, or their own task) and what it starts knowing from `role_work.starting_skill`;
+  - its other roles are a big town's hands, by the station when their work is making, by the door otherwise;
+  - its starting experience comes from the new `role_experience` (by street kind, `''` the keeper).
+- `Workplace(draw)` picks among the kinds that have stock (still the five food places) and calls it. Before switching, a temporary comparison showed `WorkplaceOf` gives exactly what the old tables gave for all five kinds, so play is unchanged. The comparison was not kept.
+- The tables `workplace_staff`, `workplace_job`, `job_experience` and `workplace_hand` are gone, with their readers.
+- Fixes to the first commit's data: the confectionery's salesperson and the restaurant's server fetch stock, as their old jobs did; the bakery has its shop assistant; the food places keep the workplace's day on the street too, 7:00 to 18:00.
+- **Found for commit 3:** the bank and the pawnshop have a clerk, and the second table's clerk is "the clerk" too, so one of them as the workplace would make "the clerk" two people (`TestStaffRolesDontClashWithTheTable` checks the workplace kinds).
+- **Left for the next commits:** every kind's stock (only the five have one), the workplace's things from the kind's station rows (only the five have their own), and a desk or chair as the workplace's station.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

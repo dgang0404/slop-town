@@ -25,8 +25,6 @@ type wordIndex struct {
 	businessEntrance catalog.Duty
 	words            map[string][]string
 	patterns         map[string]string
-	staff            map[string][]catalog.StaffPost
-	jobs             map[string]map[string]catalog.Job
 	workplaceKinds   []string
 	duties           map[string]catalog.Duty                 // Every task, by action (work_task).
 	goods            map[string]string                       // workplace kind → what its bench turns out
@@ -46,7 +44,8 @@ type wordIndex struct {
 	placeRoles       map[string][]catalog.PlaceRole
 	wares            []catalog.Ware
 	lawOffices       []catalog.LawOffice
-	hands            map[string][]catalog.HandRole // Each workplace's extra roles for a big town's hands.
+	roleWork         map[string]map[string]roleWorkRow // kind → role ("" the keeper) → their work (role_work).
+	roleExperience   map[string]map[string][]string    // kind → role → what a workplace's post starts good at.
 }
 
 type roomFixtureRow struct {
@@ -70,7 +69,7 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := conn.Raw(func(driver any) error { return driver.(interface{ Deserialize([]byte) error }).Deserialize(database) }); err != nil {
 		return nil, err
 	}
-	c := &wordIndex{words: map[string][]string{}, patterns: map[string]string{}, staff: map[string][]catalog.StaffPost{}, fixtures: map[string][]roomFixtureRow{}, hints: map[string]string{}}
+	c := &wordIndex{words: map[string][]string{}, patterns: map[string]string{}, fixtures: map[string][]roomFixtureRow{}, hints: map[string]string{}}
 	rows, err := conn.QueryContext(ctx, "SELECT role, lemma FROM choice JOIN word USING(pos,lemma) ORDER BY role,lemma")
 	if err != nil {
 		return nil, err
@@ -99,22 +98,6 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		c.patterns[id] = body
 	}
 	if err := patterns.Err(); err != nil {
-		return nil, err
-	}
-	jobs, err := conn.QueryContext(ctx, "SELECT workplace, role, station FROM workplace_staff ORDER BY workplace, shift_order")
-	if err != nil {
-		return nil, err
-	}
-	defer jobs.Close()
-	for jobs.Next() {
-		var kind string
-		var post catalog.StaffPost
-		if err := jobs.Scan(&kind, &post.Role, &post.Station); err != nil {
-			return nil, err
-		}
-		c.staff[kind] = append(c.staff[kind], post)
-	}
-	if err := jobs.Err(); err != nil {
 		return nil, err
 	}
 	if err = c.readJobs(ctx, conn); err != nil {
@@ -228,12 +211,6 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := attractions.Err(); err != nil {
 		return nil, err
 	}
-	for kind := range c.staff {
-		if len(c.staff[kind]) > 0 && c.jobs[kind] != nil {
-			c.workplaceKinds = append(c.workplaceKinds, kind)
-		}
-	}
-	slices.Sort(c.workplaceKinds)
 	goods, err := conn.QueryContext(ctx, "SELECT workplace, goods FROM workplace_goods")
 	if err != nil {
 		return nil, err
@@ -268,6 +245,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := c.readRoleWork(ctx, conn); err != nil {
 		return nil, err
 	}
+	if err := c.readRoleExperience(ctx, conn); err != nil {
+		return nil, err
+	}
 	if err := c.readWares(ctx, conn); err != nil {
 		return nil, err
 	}
@@ -278,9 +258,6 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		return nil, err
 	}
 	if err := c.readBugs(ctx, conn); err != nil {
-		return nil, err
-	}
-	if err := c.readHands(ctx, conn); err != nil {
 		return nil, err
 	}
 	return c, nil
@@ -446,60 +423,14 @@ func RoomFixtures(location string, draw func(string) uint64) ([]catalog.RoomFixt
 
 // Workplace describes a seeded starting business with catalog jobs and staff.
 func Workplace(draw func(string) uint64) (catalog.Workplace, error) {
-	var work catalog.Workplace
 	c, err := load()
 	if err != nil {
-		return work, err
+		return catalog.Workplace{}, err
 	}
 	if len(c.workplaceKinds) == 0 {
-		return work, fmt.Errorf("missing staffed workplace kinds")
+		return catalog.Workplace{}, fmt.Errorf("missing staffed workplace kinds")
 	}
-	work.Kind = c.workplaceKinds[draw("baking-workplace")%uint64(len(c.workplaceKinds))]
-	work.Goods = c.goods[work.Kind]
-	work.Inputs = slices.Clone(c.inputs[work.Kind])
-	work.Customers = slices.Clone(c.customers[work.Kind])
-	if work.Stock = c.stock[work.Kind]; work.Stock.Name == "" {
-		return work, fmt.Errorf("missing stock for workplace %q", work.Kind)
-	}
-	work.Tasks = map[string]catalog.TaskWords{}
-	for action, words := range c.taskWords[work.Kind] {
-		work.Tasks[action] = words
-	}
-	parts := []string{}
-	for _, role := range []string{"material", "entrance"} {
-		words := c.words[role]
-		if len(words) == 0 {
-			return work, fmt.Errorf("missing workplace role %q", role)
-		}
-		parts = append(parts, "{"+role+"}", words[draw(role)%uint64(len(words))])
-	}
-	pattern := c.patterns["workplace-entrance"]
-	if pattern == "" {
-		return work, fmt.Errorf("missing workplace entrance pattern")
-	}
-	work.Entrance = strings.NewReplacer(parts...).Replace(pattern)
-	work.BusinessEntrance = c.businessEntrance
-	work.BusinessEntrance.Practice = slices.Clone(c.businessEntrance.Practice)
-	work.Jobs = make(map[string]catalog.Job)
-	for role, job := range c.jobs[work.Kind] {
-		job.Experience = slices.Clone(job.Experience)
-		job.Prep.Practice = slices.Clone(job.Prep.Practice)
-		job.Front.Practice = slices.Clone(job.Front.Practice)
-		work.Jobs[role] = job
-	}
-	for role, job := range work.Jobs { // Every task its jobs do has its words.
-		for _, duty := range []catalog.Duty{job.Prep, job.Front} {
-			if _, ok := work.Tasks[duty.Action]; !ok {
-				return work, fmt.Errorf("missing words for %q's task %q at %q", role, duty.Action, work.Kind)
-			}
-		}
-	}
-	work.Staff = slices.Clone(c.staff[work.Kind])
-	work.Hands = slices.Clone(c.hands[work.Kind])
-	if len(work.Staff) == 0 {
-		return work, fmt.Errorf("missing staff for workplace %q", work.Kind)
-	}
-	return work, nil
+	return WorkplaceOf(c.workplaceKinds[draw("baking-workplace")%uint64(len(c.workplaceKinds))], draw)
 }
 
 // readJobs resolves catalog task and practice references once, before play.
@@ -527,50 +458,11 @@ func (c *wordIndex) readJobs(ctx context.Context, conn *sql.Conn) error {
 		return err
 	}
 	c.duties = tasks
-	jobs, err := conn.QueryContext(ctx, "SELECT workplace,role,start_minute,end_minute,starting_skill,prep_action,front_action FROM workplace_job")
-	if err != nil {
-		return err
-	}
-	defer jobs.Close()
-	byKind := map[string]map[string]catalog.Job{}
-	for jobs.Next() {
-		var kind, role, prep, front string
-		var job catalog.Job
-		if err := jobs.Scan(&kind, &role, &job.Start, &job.End, &job.Skill, &prep, &front); err != nil {
-			return err
-		}
-		job.Prep, job.Front = tasks[prep], tasks[front]
-		if byKind[kind] == nil {
-			byKind[kind] = map[string]catalog.Job{}
-		}
-		byKind[kind][role] = job
-	}
-	if err := jobs.Err(); err != nil {
-		return err
-	}
-	exp, err := conn.QueryContext(ctx, "SELECT workplace,role,stat FROM job_experience ORDER BY workplace,role,stat")
-	if err != nil {
-		return err
-	}
-	defer exp.Close()
-	for exp.Next() {
-		var kind, role, stat string
-		if err := exp.Scan(&kind, &role, &stat); err != nil {
-			return err
-		}
-		j := byKind[kind][role]
-		j.Experience = append(j.Experience, stat)
-		byKind[kind][role] = j
-	}
-	if err := exp.Err(); err != nil {
-		return err
-	}
 	var action string
 	if err := conn.QueryRowContext(ctx, "SELECT action FROM business_task WHERE station='entrance'").Scan(&action); err != nil {
 		return err
 	}
 	c.businessEntrance = tasks[action]
-	c.jobs = byKind
 	return nil
 }
 
@@ -617,25 +509,6 @@ func LawOffices() ([]catalog.LawOffice, error) {
 		return nil, fmt.Errorf("missing law offices")
 	}
 	return slices.Clone(c.lawOffices), nil
-}
-
-// readHands reads the roles a big town's workplace hires hands for.
-func (c *wordIndex) readHands(ctx context.Context, conn *sql.Conn) error {
-	rows, err := conn.QueryContext(ctx, "SELECT workplace,job_name,station FROM workplace_hand ORDER BY workplace,role")
-	if err != nil {
-		return err
-	}
-	defer rows.Close()
-	c.hands = map[string][]catalog.HandRole{}
-	for rows.Next() {
-		var workplace string
-		var hand catalog.HandRole
-		if err := rows.Scan(&workplace, &hand.Job, &hand.Station); err != nil {
-			return err
-		}
-		c.hands[workplace] = append(c.hands[workplace], hand)
-	}
-	return rows.Err()
 }
 
 func (c *wordIndex) readWares(ctx context.Context, conn *sql.Conn) error {
@@ -878,6 +751,7 @@ func (c *wordIndex) readWorkplaceSupply(ctx context.Context, conn *sql.Conn) err
 		}
 		c.stock[kind] = s
 	}
+	c.workplaceKinds = slices.Sorted(maps.Keys(c.stock)) // The kinds the seed picks the player's workplace from.
 	return stock.Err()
 }
 
@@ -954,7 +828,7 @@ func (c *wordIndex) placeWork() error {
 // readRoleWork says which roles do each place's tasks (role_work; "" is the
 // keeper), full-town-cleanup.md, step 3, part 4, piece 5.
 func (c *wordIndex) readRoleWork(ctx context.Context, conn *sql.Conn) error {
-	rows, err := conn.QueryContext(ctx, "SELECT kind,role,action FROM role_work ORDER BY kind,role")
+	rows, err := conn.QueryContext(ctx, "SELECT kind,role,action,COALESCE(front_action,''),starting_skill FROM role_work ORDER BY kind,role")
 	if err != nil {
 		return err
 	}
@@ -963,11 +837,16 @@ func (c *wordIndex) readRoleWork(ctx context.Context, conn *sql.Conn) error {
 	for i, row := range c.streetBusinesses {
 		street[row.ID] = i
 	}
+	c.roleWork = map[string]map[string]roleWorkRow{}
 	for rows.Next() {
-		var kind, role, action string
-		if err := rows.Scan(&kind, &role, &action); err != nil {
+		var kind, role, action, front, skill string
+		if err := rows.Scan(&kind, &role, &action, &front, &skill); err != nil {
 			return err
 		}
+		if c.roleWork[kind] == nil {
+			c.roleWork[kind] = map[string]roleWorkRow{}
+		}
+		c.roleWork[kind][role] = roleWorkRow{action, front, skill}
 		i, ok := street[kind]
 		if !ok {
 			return fmt.Errorf("role work for unknown place %q", kind)
@@ -980,4 +859,121 @@ func (c *wordIndex) readRoleWork(ctx context.Context, conn *sql.Conn) error {
 		work[j].Roles = append(work[j].Roles, role)
 	}
 	return rows.Err()
+}
+
+// roleWorkRow is one role's work at a kind of place: their task, their task
+// by the door when they're a workplace's post, and what they start knowing.
+type roleWorkRow struct{ action, front, skill string }
+
+func (c *wordIndex) readRoleExperience(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT kind,role,stat FROM role_experience ORDER BY kind,role,stat")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	c.roleExperience = map[string]map[string][]string{}
+	for rows.Next() {
+		var kind, role, stat string
+		if err := rows.Scan(&kind, &role, &stat); err != nil {
+			return err
+		}
+		if c.roleExperience[kind] == nil {
+			c.roleExperience[kind] = map[string][]string{}
+		}
+		c.roleExperience[kind][role] = append(c.roleExperience[kind][role], stat)
+	}
+	return rows.Err()
+}
+
+// WorkplaceOf is a kind of place as the player's workplace, from the
+// street's own data (full-town-cleanup.md, step 3, part 4, piece 6): its
+// keeper and its first required roles are its posts, the keeper by the
+// station and the rest by the door; each post's job is its role's work, on
+// the place's hours; its other roles are a big town's hands, by the station
+// when their work is making and by the door otherwise.
+func WorkplaceOf(kind string, draw func(string) uint64) (catalog.Workplace, error) {
+	var work catalog.Workplace
+	c, err := load()
+	if err != nil {
+		return work, err
+	}
+	i := slices.IndexFunc(c.streetBusinesses, func(k catalog.StreetBusiness) bool { return k.ID == kind })
+	if i < 0 {
+		return work, fmt.Errorf("unknown place %q", kind)
+	}
+	place := c.streetBusinesses[i]
+	work.Kind = kind
+	work.Goods = c.goods[kind]
+	work.Inputs = slices.Clone(c.inputs[kind])
+	work.Customers = slices.Clone(c.customers[kind])
+	if work.Stock = c.stock[kind]; work.Stock.Name == "" {
+		return work, fmt.Errorf("missing stock for workplace %q", kind)
+	}
+	work.Tasks = maps.Clone(c.taskWords[kind])
+	parts := []string{}
+	for _, role := range []string{"material", "entrance"} {
+		words := c.words[role]
+		if len(words) == 0 {
+			return work, fmt.Errorf("missing workplace role %q", role)
+		}
+		parts = append(parts, "{"+role+"}", words[draw(role)%uint64(len(words))])
+	}
+	pattern := c.patterns["workplace-entrance"]
+	if pattern == "" {
+		return work, fmt.Errorf("missing workplace entrance pattern")
+	}
+	work.Entrance = strings.NewReplacer(parts...).Replace(pattern)
+	work.BusinessEntrance = c.businessEntrance
+	work.BusinessEntrance.Practice = slices.Clone(c.businessEntrance.Practice)
+
+	duty := func(action string) catalog.Duty {
+		d := c.duties[action]
+		d.Practice = slices.Clone(d.Practice)
+		return d
+	}
+	job := func(role string) (catalog.Job, error) {
+		rw, ok := c.roleWork[kind][role]
+		if !ok {
+			return catalog.Job{}, fmt.Errorf("no work for %q at %q", role, kind)
+		}
+		front := rw.front
+		if front == "" {
+			front = rw.action
+			if _, ok := work.Tasks["serve"]; ok {
+				front = "serve"
+			}
+		}
+		for _, action := range []string{rw.action, front} {
+			if _, ok := work.Tasks[action]; !ok {
+				return catalog.Job{}, fmt.Errorf("missing words for %q's task %q at %q", role, action, kind)
+			}
+		}
+		return catalog.Job{Start: int64(place.Opens) * 60, End: int64(place.Closes) * 60, Skill: rw.skill,
+			Prep: duty(rw.action), Front: duty(front), Experience: slices.Clone(c.roleExperience[kind][role])}, nil
+	}
+	work.Jobs = map[string]catalog.Job{}
+	keeper, err := job("")
+	if err != nil {
+		return work, err
+	}
+	work.Jobs[place.Job] = keeper
+	work.Staff = []catalog.StaffPost{{Role: place.Job, Station: "prep"}}
+	for _, r := range c.placeRoles[kind] {
+		if r.Least < 1 {
+			if rw := c.roleWork[kind][r.Role]; c.duties[rw.action].Kind == "making" {
+				work.Hands = append(work.Hands, catalog.HandRole{Job: r.Role, Station: "prep"})
+			} else {
+				work.Hands = append(work.Hands, catalog.HandRole{Job: r.Role, Station: "front"})
+			}
+			continue
+		}
+		j, err := job(r.Role)
+		if err != nil {
+			return work, err
+		}
+		work.Jobs[r.Role] = j
+		work.Staff = append(work.Staff, catalog.StaffPost{Role: r.Role, Station: "front"})
+	}
+	slices.SortFunc(work.Hands, func(a, b catalog.HandRole) int { return strings.Compare(a.Job, b.Job) })
+	return work, nil
 }

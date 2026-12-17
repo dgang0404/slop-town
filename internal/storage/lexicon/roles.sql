@@ -172,10 +172,12 @@ CREATE TABLE role_work (
  kind TEXT NOT NULL REFERENCES street_business(kind),
  role TEXT NOT NULL, -- '' for the keeper; else a place_role role.
  action TEXT NOT NULL REFERENCES work_task(action),
+ front_action TEXT REFERENCES work_task(action), -- Their task by the door, when it's a workplace's; else the place's serving, or their own task.
+ starting_skill TEXT NOT NULL DEFAULT '', -- What a workplace's post starts knowing (baking).
  PRIMARY KEY (kind, role),
  FOREIGN KEY (kind, action) REFERENCES task_words(place, action)
 ) WITHOUT ROWID;
-INSERT INTO role_work VALUES
+INSERT INTO role_work(kind, role, action) VALUES
  ('bank','','keep'),
  ('bank','teller','serve'),
  ('bank','clerk','keep'),
@@ -299,6 +301,7 @@ INSERT INTO place_role(kind, list_order, role, least, most) VALUES
  ('bakery', 2, 'apprentice', 0, 1),
  ('bakery', 3, 'cashier', 0, 1),
  ('bakery', 4, 'courier', 0, 1),
+ ('bakery', 5, 'shop assistant', 0, 1),
  ('bakeshop', 1, 'steward', 1, 1),
  ('bakeshop', 2, 'apprentice', 0, 1),
  ('bakeshop', 3, 'dishwasher', 0, 1),
@@ -315,29 +318,66 @@ INSERT INTO place_role(kind, list_order, role, least, most) VALUES
  ('restaurant', 2, 'waiter', 0, 2),
  ('restaurant', 3, 'cashier', 0, 1),
  ('restaurant', 4, 'dishwasher', 0, 1);
-INSERT INTO role_work VALUES
- ('bakery','','make'),
- ('bakeshop','','make'),
- ('confectionery','','make'),
- ('cookhouse','','make'),
- ('restaurant','','make'),
- ('bakery','porter','restock'),
- ('bakery','apprentice','make'),
- ('bakery','cashier','serve'),
- ('bakery','courier','restock'),
- ('bakeshop','steward','restock'),
- ('bakeshop','apprentice','make'),
- ('bakeshop','dishwasher','wash-up'),
- ('bakeshop','shop assistant','serve'),
- ('confectionery','salesperson','serve'),
- ('confectionery','pastry cook','make'),
- ('confectionery','cashier','serve'),
- ('confectionery','shop assistant','serve'),
- ('cookhouse','steward','restock'),
- ('cookhouse','apprentice','make'),
- ('cookhouse','dishwasher','wash-up'),
- ('cookhouse','courier','restock'),
- ('restaurant','server','serve'),
- ('restaurant','waiter','serve'),
- ('restaurant','cashier','serve'),
- ('restaurant','dishwasher','wash-up');
+INSERT INTO role_work(kind, role, action, front_action, starting_skill) VALUES
+ ('bakery','','make','serve','baking'),
+ ('bakery','porter','restock','watch',''),
+ ('bakery','apprentice','make',NULL,''),
+ ('bakery','cashier','serve',NULL,''),
+ ('bakery','courier','restock',NULL,''),
+ ('bakery','shop assistant','serve',NULL,''),
+ ('bakeshop','','make','serve','baking'),
+ ('bakeshop','steward','restock','watch',''),
+ ('bakeshop','apprentice','make',NULL,''),
+ ('bakeshop','dishwasher','wash-up',NULL,''),
+ ('bakeshop','shop assistant','serve',NULL,''),
+ ('confectionery','','make','serve','baking'),
+ ('confectionery','salesperson','restock','watch',''),
+ ('confectionery','pastry cook','make',NULL,''),
+ ('confectionery','cashier','serve',NULL,''),
+ ('confectionery','shop assistant','serve',NULL,''),
+ ('cookhouse','','make','serve','baking'),
+ ('cookhouse','steward','restock','watch',''),
+ ('cookhouse','apprentice','make',NULL,''),
+ ('cookhouse','dishwasher','wash-up',NULL,''),
+ ('cookhouse','courier','restock',NULL,''),
+ ('restaurant','','make','serve','baking'),
+ ('restaurant','server','restock','watch',''),
+ ('restaurant','waiter','serve',NULL,''),
+ ('restaurant','cashier','serve',NULL,''),
+ ('restaurant','dishwasher','wash-up',NULL,'');
+
+-- What a workplace's posts start good at, by kind and role ('' for the
+-- keeper): their careers' starting band (career_lean.go).
+CREATE TABLE role_experience (
+ kind TEXT NOT NULL REFERENCES street_business(kind),
+ role TEXT NOT NULL,
+ stat TEXT NOT NULL,
+ PRIMARY KEY (kind, role, stat),
+ FOREIGN KEY (kind, role) REFERENCES role_work(kind, role)
+) WITHOUT ROWID;
+INSERT INTO role_experience VALUES
+ ('bakery','','coordination'),
+ ('bakery','','intellect'),
+ ('bakery','','strength'),
+ ('bakery','porter','charm'),
+ ('bakery','porter','strength'),
+ ('bakeshop','','coordination'),
+ ('bakeshop','','intellect'),
+ ('bakeshop','','strength'),
+ ('bakeshop','steward','charm'),
+ ('bakeshop','steward','strength'),
+ ('confectionery','','coordination'),
+ ('confectionery','','intellect'),
+ ('confectionery','','strength'),
+ ('confectionery','salesperson','charm'),
+ ('confectionery','salesperson','strength'),
+ ('cookhouse','','coordination'),
+ ('cookhouse','','intellect'),
+ ('cookhouse','','strength'),
+ ('cookhouse','steward','charm'),
+ ('cookhouse','steward','strength'),
+ ('restaurant','','coordination'),
+ ('restaurant','','intellect'),
+ ('restaurant','','strength'),
+ ('restaurant','server','charm'),
+ ('restaurant','server','strength');

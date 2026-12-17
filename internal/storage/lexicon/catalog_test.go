@@ -37,15 +37,19 @@ func TestStaffRolesDontClashWithTheTable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for workplace, posts := range c.staff {
-		for _, post := range posts {
+	for _, workplace := range c.workplaceKinds {
+		w, err := WorkplaceOf(workplace, func(string) uint64 { return 0 })
+		if err != nil || len(w.Staff) == 0 {
+			t.Fatal(workplace, "has no staff", err)
+		}
+		for _, post := range w.Staff {
 			if post.Role == "clerk" || post.Role == "guest" {
 				t.Errorf("the %s has a %s", workplace, post.Role)
 			}
 		}
 	}
-	if len(c.staff) == 0 {
-		t.Fatal("no workplace staff")
+	if len(c.workplaceKinds) == 0 {
+		t.Fatal("no workplace kinds")
 	}
 }
 
@@ -62,9 +66,8 @@ func TestBigTownCareers(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, kind := range workplaces {
-		c, _ := load()
-		if len(c.hands[kind]) < 3 {
-			t.Fatal(kind, "has too few roles for hands:", c.hands[kind])
+		if w, err := WorkplaceOf(kind, func(string) uint64 { return 0 }); err != nil || len(w.Hands) < 3 {
+			t.Fatal(kind, "has too few roles for hands:", w.Hands, err)
 		}
 	}
 }

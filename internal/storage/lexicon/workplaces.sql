@@ -5,22 +5,6 @@ INSERT INTO choice VALUES
  ('baking-workplace','noun','restaurant'),('entrance','noun','door');
 INSERT INTO pattern VALUES ('workplace-entrance','{material} {entrance}');
 
-CREATE TABLE workplace_staff (
-    workplace TEXT NOT NULL,
-    shift_order INTEGER NOT NULL CHECK (shift_order > 0),
-    role TEXT NOT NULL,
-    station TEXT NOT NULL CHECK (station IN ('prep', 'front')), -- Where they work: by the bench, or by the door.
-    pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
-    PRIMARY KEY (workplace, shift_order),
-    FOREIGN KEY (pos, workplace) REFERENCES word(pos, lemma),
-    FOREIGN KEY (pos, role) REFERENCES word(pos, lemma)
-) WITHOUT ROWID;
-INSERT INTO workplace_staff(workplace, shift_order, role, station) VALUES
- ('bakery', 1, 'baker', 'prep'), ('bakery', 2, 'porter', 'front'),
- ('bakeshop', 1, 'cook', 'prep'), ('bakeshop', 2, 'steward', 'front'),
- ('confectionery', 1, 'chef', 'prep'), ('confectionery', 2, 'salesperson', 'front'),
- ('cookhouse', 1, 'cook', 'prep'), ('cookhouse', 2, 'steward', 'front'),
- ('restaurant', 1, 'chef', 'prep'), ('restaurant', 2, 'server', 'front');
 
 -- Each task's kind is one of the six kinds of work (workplaces-and-economy.md,
 -- "How a shift plays"): making at a bench, carrying from the supplies,
@@ -33,43 +17,9 @@ CREATE TABLE task_practice (
  action TEXT REFERENCES work_task(action), stat TEXT NOT NULL,
  PRIMARY KEY(action,stat)
 ) WITHOUT ROWID;
-CREATE TABLE workplace_job (
- workplace TEXT NOT NULL, role TEXT NOT NULL, start_minute INTEGER NOT NULL,
- end_minute INTEGER NOT NULL, starting_skill TEXT NOT NULL,
- prep_action TEXT NOT NULL REFERENCES work_task(action),
- front_action TEXT NOT NULL REFERENCES work_task(action),
- PRIMARY KEY(workplace,role)
-) WITHOUT ROWID;
 INSERT INTO work_task VALUES ('make','bench','making'),('restock','supplies','carrying'),('serve','entrance','serving'),('watch','entrance','watching');
 INSERT INTO task_practice VALUES ('make','strength'),('make','coordination'),('restock','strength'),('serve','charm'),('watch','perception');
-INSERT INTO workplace_job VALUES
- ('bakery','baker',420,1080,'baking','make','serve'),
- ('bakery','porter',420,1080,'','restock','watch'),
- ('bakeshop','cook',420,1080,'baking','make','serve'),
- ('bakeshop','steward',420,1080,'','restock','watch'),
- ('confectionery','chef',420,1080,'baking','make','serve'),
- ('confectionery','salesperson',420,1080,'','restock','watch'),
- ('cookhouse','cook',420,1080,'baking','make','serve'),
- ('cookhouse','steward',420,1080,'','restock','watch'),
- ('restaurant','chef',420,1080,'baking','make','serve'),
- ('restaurant','server',420,1080,'','restock','watch');
 
-CREATE TABLE job_experience (
- workplace TEXT NOT NULL, role TEXT NOT NULL, stat TEXT NOT NULL,
- PRIMARY KEY(workplace,role,stat),
- FOREIGN KEY(workplace,role) REFERENCES workplace_job(workplace,role)
-) WITHOUT ROWID;
-INSERT INTO job_experience VALUES
- ('bakery','baker','strength'),('bakery','baker','coordination'),('bakery','baker','intellect'),
- ('bakery','porter','strength'),('bakery','porter','charm'),
- ('bakeshop','cook','strength'),('bakeshop','cook','coordination'),('bakeshop','cook','intellect'),
- ('bakeshop','steward','strength'),('bakeshop','steward','charm'),
- ('confectionery','chef','strength'),('confectionery','chef','coordination'),('confectionery','chef','intellect'),
- ('confectionery','salesperson','strength'),('confectionery','salesperson','charm'),
- ('cookhouse','cook','strength'),('cookhouse','cook','coordination'),('cookhouse','cook','intellect'),
- ('cookhouse','steward','strength'),('cookhouse','steward','charm'),
- ('restaurant','chef','strength'),('restaurant','chef','coordination'),('restaurant','chef','intellect'),
- ('restaurant','server','strength'),('restaurant','server','charm');
 
 -- What each workplace's bench turns out, for talk of the day's batch.
 CREATE TABLE workplace_goods (workplace TEXT PRIMARY KEY, goods TEXT NOT NULL) WITHOUT ROWID;
@@ -255,35 +205,6 @@ INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens,
  (39, 'bindery', 'bindery', 'bookbinder', 'bindery', 'bookbinder', 9, 17),
  (40, 'chandler', 'chandlery', 'chandler', 'chandler''s', 'chandler', 9, 17);
 
--- Roles a big town's workplace hires hands for besides its staff's own
--- (version 257). Each names a WordNet noun and how it's written.
-CREATE TABLE workplace_hand (
-    workplace TEXT NOT NULL,
-    role TEXT NOT NULL,
-    job_name TEXT NOT NULL,
-    station TEXT NOT NULL CHECK (station IN ('prep', 'front')), -- Where they work: by the bench, or by the door (version 258).
-    pos TEXT NOT NULL DEFAULT 'noun' CHECK (pos = 'noun'),
-    PRIMARY KEY (workplace, role),
-    FOREIGN KEY (workplace) REFERENCES workplace_goods(workplace),
-    FOREIGN KEY (pos, role) REFERENCES word(pos, lemma)
-) WITHOUT ROWID;
-INSERT INTO workplace_hand(workplace, role, job_name, station) VALUES
- ('bakery', 'apprentice', 'apprentice', 'prep'),
- ('bakery', 'shop_assistant', 'shop assistant', 'front'),
- ('bakery', 'cashier', 'cashier', 'front'),
- ('bakery', 'courier', 'courier', 'front'),
- ('bakeshop', 'apprentice', 'apprentice', 'prep'),
- ('bakeshop', 'shop_assistant', 'shop assistant', 'front'),
- ('bakeshop', 'dishwasher', 'dishwasher', 'prep'),
- ('confectionery', 'pastry_cook', 'pastry cook', 'prep'),
- ('confectionery', 'shop_assistant', 'shop assistant', 'front'),
- ('confectionery', 'cashier', 'cashier', 'front'),
- ('cookhouse', 'dishwasher', 'dishwasher', 'prep'),
- ('cookhouse', 'apprentice', 'apprentice', 'prep'),
- ('cookhouse', 'courier', 'courier', 'front'),
- ('restaurant', 'waiter', 'waiter', 'front'),
- ('restaurant', 'dishwasher', 'dishwasher', 'prep'),
- ('restaurant', 'cashier', 'cashier', 'front');
 
 -- The town's law (version 262): the place its officers work from, what they
 -- are called, and the number that rings its phone. Each names a WordNet
@@ -459,11 +380,11 @@ INSERT INTO workplace_stock VALUES
 -- street kinds like the rest, so any town can have them; the street leaves
 -- out the player's workplace's own kind.
 INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens, closes) VALUES
- (41, 'bakery', 'bakery', 'baker', 'bakery', 'baker', 6, 15),
- (42, 'bakeshop', 'bakeshop', 'cook', 'bakeshop', 'cook', 7, 16),
- (43, 'confectionery', 'confectionery', 'chef', 'confectionery', 'chef', 9, 17),
- (44, 'cookhouse', 'cookhouse', 'cook', 'cookhouse', 'cook', 11, 20),
- (45, 'restaurant', 'restaurant', 'chef', 'restaurant', 'chef', 12, 22);
+ (41, 'bakery', 'bakery', 'baker', 'bakery', 'baker', 7, 18),
+ (42, 'bakeshop', 'bakeshop', 'cook', 'bakeshop', 'cook', 7, 18),
+ (43, 'confectionery', 'confectionery', 'chef', 'confectionery', 'chef', 7, 18),
+ (44, 'cookhouse', 'cookhouse', 'cook', 'cookhouse', 'cook', 7, 18),
+ (45, 'restaurant', 'restaurant', 'chef', 'restaurant', 'chef', 7, 18);
 INSERT INTO shop_ware(kind, list_order, name, least, most, food) VALUES
  ('bakery', 1, 'loaf of bread', 2, 4, 1), ('bakery', 2, 'currant bun', 1, 2, 1),
  ('bakeshop', 1, 'loaf of bread', 2, 4, 1), ('bakeshop', 2, 'pasty', 3, 5, 1),
