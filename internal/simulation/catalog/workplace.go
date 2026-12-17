@@ -91,7 +91,15 @@ type LawOffice struct {
 type StreetBusiness struct {
 	ID, Name, Job string
 	Opens, Closes int
-	Station       string // What its station is for: "bench", "desk" or "chair" (job_duty.go), or "" for none.
+	Station       string      // What its station is for: "bench", "desk" or "chair" (job_duty.go), or "" for none.
+	Work          []PlaceTask // The work done there, by action.
+}
+
+// PlaceTask is one task a kind of place has: its duty (where it's done, what
+// kind of work, the stats it trains) and its words.
+type PlaceTask struct {
+	Duty  Duty      `json:"duty"`
+	Words TaskWords `json:"words"`
 }
 
 // Ware is something a kind of street business sells (money step 2): its

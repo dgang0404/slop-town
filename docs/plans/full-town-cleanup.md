@@ -838,6 +838,18 @@ The route, three commits:
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
 - **Next:** piece 4, the crafts' making work.
 
+**Piece 4 (the crafts' making work), the route (16 December 2026).** Two commits:
+1. **The data.** Each of the 22 crafts gets its own making task: an action with the stats it trains (`work_task`, `task_practice`), and its words and timings in `task_words` under the craft's kind. The town keeps the work of the kinds it has.
+2. **In play.** A craft's people go to their station on their shift and work it, training the craft's own stats, then back to the door as now, as the workplace's hands keep their posts. The player's own work at a craft waits for piece 6, when the seed can make a craft the player's workplace.
+
+**Piece 4, first commit: the crafts' making as data (done, 16 December 2026).**
+- `workplaces.sql`: 22 new tasks of kind making at a bench, one per craft, each with its own stats: the smithy's hammering the iron (strength, coordination), the print shop's setting the type (perception, intellect), the pharmacy's grinding the powders (intellect, perception), the tea room's brewing the tea (perception, charm), and so on. Each has its verb and forms, its thing, a rough and a good result, and its minutes and rest as ranges. No verb is one of the terminal's own commands.
+- `task_words.workplace` becomes `place`: a workplace kind or a street kind. The catalog's reader refuses words for any other place, and gives each street kind its `Work` (`catalog.PlaceTask`: the duty and its words).
+- The optician's station is now a workbench, for grinding lenses; tending eyes in a chair can come with piece 5.
+- `place_work.go`: the town keeps `PlaceWork`, the work of its own kinds, as it keeps what they sell. Loading checks each kind is in town, each task is whole and listed once, and a task's station is the one the place has.
+- Tests: `TestCraftsHaveTheirMaking` (lexicon: all 22 crafts, one making task each, at a bench, worded whole) and `TestTownKeepsEachPlacesWork` (a large town keeps its crafts' work, restores, and refuses work without words or a task twice).
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

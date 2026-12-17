@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -317,5 +318,44 @@ func TestShopsHaveStationsByKind(t *testing.T) {
 	}
 	if !restores(t, b, c) {
 		t.Fatal("shops with stations don't restore")
+	}
+}
+
+// The town keeps the work of its own kinds of place: each craft's making at
+// its station, checked on loading (place_work.go).
+func TestTownKeepsEachPlacesWork(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	crafts := 0
+	for kind, work := range b.PlaceWork {
+		if !slices.ContainsFunc(b.businessList(), func(k BusinessKind) bool { return k.ID == kind }) {
+			t.Fatal("work for a kind not in town:", kind)
+		}
+		for _, task := range work {
+			if task.Duty.Kind == "making" {
+				crafts++
+			}
+		}
+	}
+	if crafts < 5 {
+		t.Fatal("a large town with", crafts, "crafts at work")
+	}
+	if !restores(t, b, c) {
+		t.Fatal("a town with its places' work doesn't restore")
+	}
+	for kind := range b.PlaceWork {
+		work := b.PlaceWork[kind]
+		work[0].Words.Verb = ""
+		if b.Validate() == nil {
+			t.Fatal("work without words passed")
+		}
+		work[0].Words.Verb = "x"
+		work = append(work, work[0])
+		b.PlaceWork[kind] = work
+		if b.Validate() == nil {
+			t.Fatal("a task twice passed")
+		}
+		break
 	}
 }

@@ -70,6 +70,9 @@ func (b *Town) applyStreetBusinesses(setup TownSetup) error {
 		}
 		b.chooseBugs(list, details) // bugs.go
 	}
+	if err := b.takePlaceWork(setup, kinds); err != nil { // place_work.go
+		return err
+	}
 	if setup.Content != nil {
 		b.Content.Businesses = kinds
 		return nil

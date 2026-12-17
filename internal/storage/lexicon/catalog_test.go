@@ -3,7 +3,9 @@ package lexicon
 
 import (
 	"regexp"
+	"slices"
 	"sort"
+	"strings"
 	"testing"
 )
 
@@ -64,5 +66,42 @@ func TestBigTownCareers(t *testing.T) {
 		if len(c.hands[kind]) < 3 {
 			t.Fatal(kind, "has too few roles for hands:", c.hands[kind])
 		}
+	}
+}
+
+// Every craft has its own making work at its station's bench, with its own
+// words and the stats it trains (full-town-cleanup.md, step 3, part 4,
+// piece 4).
+func TestCraftsHaveTheirMaking(t *testing.T) {
+	kinds, err := StreetBusinesses()
+	if err != nil {
+		t.Fatal(err)
+	}
+	crafts := []string{"florist", "smithy", "tailor", "pottery", "print-shop", "cobbler", "carpenter", "bindery", "brewery", "chandler", "milliner",
+		"upholsterer", "watchmaker", "jeweller", "locksmith", "sweet-shop", "tea-room", "cafe", "toyshop", "photographer", "pharmacy", "optician"}
+	found := 0
+	for _, k := range kinds {
+		if !slices.Contains(crafts, k.ID) {
+			continue
+		}
+		found++
+		making := 0
+		for _, task := range k.Work {
+			w := task.Words
+			if task.Duty.Kind != "making" {
+				continue
+			}
+			making++
+			if task.Duty.Equipment != "bench" || k.Station != "bench" || len(task.Duty.Practice) == 0 || w.Verb == "" || w.Doing == "" || w.Done == "" || w.Thing == "" ||
+				!strings.HasPrefix(w.Rough, "You "+w.Verb+" "+w.Thing) || !strings.HasPrefix(w.Good, "You "+w.Verb+" "+w.Thing) || w.MinutesLeast < 1 || w.MinutesMost < w.MinutesLeast {
+				t.Fatalf("%s: %+v", k.ID, task)
+			}
+		}
+		if making != 1 {
+			t.Fatal(k.ID, "has", making, "making tasks")
+		}
+	}
+	if found != len(crafts) {
+		t.Fatal("crafts in the catalog:", found)
 	}
 }

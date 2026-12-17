@@ -82,8 +82,10 @@ INSERT INTO workplace_goods VALUES
 -- teaches the hands anything new (the dough rising, the icing setting). Times
 -- are ranges in minutes; the seed picks within them for each town. Every
 -- task a workplace's jobs do has a row here.
+-- place is a kind of workplace (workplace_goods) or of street business
+-- (street_business); the catalog's reader refuses any other.
 CREATE TABLE task_words (
- workplace TEXT NOT NULL REFERENCES workplace_goods(workplace),
+ place TEXT NOT NULL,
  action TEXT NOT NULL REFERENCES work_task(action),
  verb TEXT NOT NULL, doing TEXT NOT NULL, done TEXT NOT NULL, thing TEXT NOT NULL,
  rough TEXT NOT NULL, good TEXT NOT NULL,
@@ -91,7 +93,7 @@ CREATE TABLE task_words (
  minutes_most INTEGER NOT NULL CHECK (minutes_most >= minutes_least),
  rest_least INTEGER NOT NULL CHECK (rest_least > 0),
  rest_most INTEGER NOT NULL CHECK (rest_most >= rest_least),
- PRIMARY KEY (workplace, action)
+ PRIMARY KEY (place, action)
 ) WITHOUT ROWID;
 INSERT INTO task_words VALUES
  ('bakery','make','knead','kneading','kneaded','the dough','You knead the dough into a dense loaf.','You knead the dough until it feels light and springy.',4,6,50,70),
@@ -114,6 +116,79 @@ INSERT INTO task_words VALUES
  ('cookhouse','watch','watch','watching','watched','the door','You watch the door, distracted by the smell from the kitchen.','You watch the door, keeping an eye on every coming and going.',5,15,40,70),
  ('confectionery','watch','watch','watching','watched','the door','You watch the door, but a child slips past to the jars.','You watch the door, and the little hands keep off the jars.',5,15,40,70),
  ('restaurant','watch','watch','watching','watched','the room','You watch the room, and miss a raised hand at the back.','You watch the room, catching every glance before it becomes a call.',5,15,40,70);
+
+-- The crafts' making work (full-town-cleanup.md, step 3, part 4, piece 4):
+-- each craft's own task at its station's bench, with the stats it trains,
+-- and its words and timings in task_words under the craft's kind.
+INSERT INTO work_task VALUES
+ ('arrange','bench','making'),
+ ('forge','bench','making'),
+ ('stitch','bench','making'),
+ ('throw','bench','making'),
+ ('set-type','bench','making'),
+ ('resole','bench','making'),
+ ('plane','bench','making'),
+ ('bind','bench','making'),
+ ('mash','bench','making'),
+ ('dip','bench','making'),
+ ('trim','bench','making'),
+ ('upholster','bench','making'),
+ ('regulate','bench','making'),
+ ('polish','bench','making'),
+ ('cut-key','bench','making'),
+ ('boil-sugar','bench','making'),
+ ('brew-tea','bench','making'),
+ ('grind-coffee','bench','making'),
+ ('carve','bench','making'),
+ ('develop','bench','making'),
+ ('compound','bench','making'),
+ ('grind-lens','bench','making');
+INSERT INTO task_practice VALUES
+ ('arrange','coordination'),('arrange','perception'),
+ ('forge','strength'),('forge','coordination'),
+ ('stitch','coordination'),('stitch','perception'),
+ ('throw','strength'),('throw','coordination'),
+ ('set-type','perception'),('set-type','intellect'),
+ ('resole','strength'),('resole','coordination'),
+ ('plane','strength'),('plane','coordination'),
+ ('bind','coordination'),('bind','perception'),
+ ('mash','strength'),('mash','perception'),
+ ('dip','coordination'),('dip','perception'),
+ ('trim','coordination'),('trim','perception'),
+ ('upholster','strength'),('upholster','coordination'),
+ ('regulate','coordination'),('regulate','perception'),
+ ('polish','coordination'),('polish','perception'),
+ ('cut-key','coordination'),('cut-key','intellect'),
+ ('boil-sugar','perception'),('boil-sugar','coordination'),
+ ('brew-tea','perception'),('brew-tea','charm'),
+ ('grind-coffee','strength'),('grind-coffee','perception'),
+ ('carve','coordination'),('carve','perception'),
+ ('develop','perception'),('develop','intellect'),
+ ('compound','intellect'),('compound','perception'),
+ ('grind-lens','coordination'),('grind-lens','perception');
+INSERT INTO task_words VALUES
+ ('florist','arrange','arrange','arranging','arranged','the flowers','You arrange the flowers, but the stems lean every which way.','You arrange the flowers into a full, even posy.',5,8,40,60),
+ ('smithy','forge','hammer','hammering','hammered','the iron','You hammer the iron, but it cools crooked and pitted.','You hammer the iron into a clean, true shape.',4,7,50,70),
+ ('tailor','stitch','stitch','stitching','stitched','the seam','You stitch the seam, but it puckers along its length.','You stitch the seam small and straight.',6,10,40,60),
+ ('pottery','throw','throw','throwing','thrown','the clay','You throw the clay, but the pot slumps to one side.','You throw the clay into a pot with thin, even walls.',5,8,50,70),
+ ('print-shop','set-type','set','setting','set','the type','You set the type, but a line comes out jumbled.','You set the type, every letter square in its line.',6,10,40,60),
+ ('cobbler','resole','mend','mending','mended','the boot','You mend the boot, but the new sole sits askew.','You mend the boot with a sole that sits snug and even.',5,8,40,60),
+ ('carpenter','plane','plane','planing','planed','the board','You plane the board, but it comes out ridged and uneven.','You plane the board smooth and true.',4,7,50,70),
+ ('bindery','bind','bind','binding','bound','the book','You bind the book, but its pages sit unevenly in the cover.','You bind the book tight and square.',6,10,40,60),
+ ('brewery','mash','stir','stirring','stirred','the mash','You stir the mash, but it clumps and sticks.','You stir the mash smooth and even.',4,7,50,70),
+ ('chandler','dip','dip','dipping','dipped','the candles','You dip the candles, but they come out lumpy and lopsided.','You dip the candles slim, smooth and straight.',5,8,40,60),
+ ('milliner','trim','trim','trimming','trimmed','the hat','You trim the hat, but the ribbon sits crooked.','You trim the hat neatly, its ribbon just so.',5,8,40,60),
+ ('upholsterer','upholster','pad','padding','padded','the seat','You pad the seat, but it comes out lumpy.','You pad the seat firm and even.',6,9,50,70),
+ ('watchmaker','regulate','clean','cleaning','cleaned','the movement','You clean the movement, but it still ticks unevenly.','You clean the movement until it ticks clear and even.',6,10,40,60),
+ ('jeweller','polish','polish','polishing','polished','the ring','You polish the ring, but it stays dull and scratched.','You polish the ring until it gleams.',4,7,40,60),
+ ('locksmith','cut-key','file','filing','filed','the key','You file the key, but it sticks in the lock.','You file the key until it turns sweetly in the lock.',4,7,40,60),
+ ('sweet-shop','boil-sugar','boil','boiling','boiled','the sugar','You boil the sugar, but it catches and turns bitter.','You boil the sugar to a clear, glassy amber.',5,8,40,60),
+ ('tea-room','brew-tea','brew','brewing','brewed','the tea','You brew the tea, but it comes out stewed.','You brew the tea to a clear, bright amber.',3,5,30,50),
+ ('cafe','grind-coffee','grind','grinding','ground','the coffee','You grind the coffee, but it comes out coarse and uneven.','You grind the coffee fine and even.',3,5,30,50),
+ ('toyshop','carve','carve','carving','carved','the toy','You carve the toy, but its face comes out lopsided.','You carve the toy neat and smooth, with a cheerful face.',6,10,40,60),
+ ('photographer','develop','develop','developing','developed','the plates','You develop the plates, but the pictures come out cloudy.','You develop the plates, every picture sharp and clear.',6,10,40,60),
+ ('pharmacy','compound','grind','grinding','ground','the powders','You grind the powders, but they stay gritty.','You grind the powders fine and smooth.',4,7,40,60),
+ ('optician','grind-lens','grind','grinding','ground','the lens','You grind the lens, but it comes out cloudy at the edge.','You grind the lens clear and true.',6,10,40,60);
 
 -- Street businesses provide a staffed entrance during their listed hours.
 CREATE TABLE business_task (station TEXT PRIMARY KEY, action TEXT NOT NULL REFERENCES work_task(action)) WITHOUT ROWID;

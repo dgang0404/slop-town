@@ -269,6 +269,7 @@ type Town struct {
 	staff                []catalog.StaffPost            // The workplace's posts, keeper first; kept in its entry, read from it on loading (workplace_staff.go).
 	CatalogBusinesses    []BusinessKind                 `json:",omitempty"` // Street places and jobs from the catalog.
 	CatalogWares         []catalog.Ware                 `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
+	PlaceWork            map[string][]catalog.PlaceTask `json:",omitempty"` // The work at each kind of place in town, from the catalog (place_work.go).
 	Bugs                 []TownBug                      `json:",omitempty"` // The town's own creatures (bugs.go).
 	Setting              string                         `json:",omitempty"` // The era the seed picked, from the catalog (setting_era.go).
 	SettingYears         [2]int                         `json:",omitzero"`  // How long its oldest place has stood: least and most years (setting_era.go).
@@ -773,6 +774,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validateTasks(); err != nil { // making.go
+		return err
+	}
+	if err := b.validPlaceWork(); err != nil { // place_work.go
 		return err
 	}
 	if err := b.validWorkplaceSupply(); err != nil { // supply_chains.go

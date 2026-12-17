@@ -28,6 +28,7 @@ type wordIndex struct {
 	staff            map[string][]catalog.StaffPost
 	jobs             map[string]map[string]catalog.Job
 	workplaceKinds   []string
+	duties           map[string]catalog.Duty                 // Every task, by action (work_task).
 	goods            map[string]string                       // workplace kind → what its bench turns out
 	inputs           map[string][]catalog.SupplyInput        // workplace kind → what it takes in
 	customers        map[string][]string                     // workplace kind → who takes what it makes
@@ -259,6 +260,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		return nil, err
 	}
 	if err := c.readStreetBusinesses(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.placeWork(); err != nil {
 		return nil, err
 	}
 	if err := c.readWares(ctx, conn); err != nil {
@@ -519,6 +523,7 @@ func (c *wordIndex) readJobs(ctx context.Context, conn *sql.Conn) error {
 	if err := rows.Err(); err != nil {
 		return err
 	}
+	c.duties = tasks
 	jobs, err := conn.QueryContext(ctx, "SELECT workplace,role,start_minute,end_minute,starting_skill,prep_action,front_action FROM workplace_job")
 	if err != nil {
 		return err
@@ -705,7 +710,11 @@ func StreetBusinesses() ([]catalog.StreetBusiness, error) {
 	if len(c.streetBusinesses) == 0 {
 		return nil, fmt.Errorf("missing street businesses")
 	}
-	return slices.Clone(c.streetBusinesses), nil
+	out := slices.Clone(c.streetBusinesses)
+	for i := range out {
+		out[i].Work = slices.Clone(out[i].Work)
+	}
+	return out, nil
 }
 
 func (c *wordIndex) readSettings(ctx context.Context, conn *sql.Conn) error {
@@ -869,7 +878,7 @@ func (c *wordIndex) readWorkplaceSupply(ctx context.Context, conn *sql.Conn) err
 // readTaskWords reads each task's words at each workplace kind
 // (full-town-cleanup.md, step 3, part 4, piece 3).
 func (c *wordIndex) readTaskWords(ctx context.Context, conn *sql.Conn) error {
-	rows, err := conn.QueryContext(ctx, "SELECT workplace,action,verb,doing,done,thing,rough,good,minutes_least,minutes_most,rest_least,rest_most FROM task_words")
+	rows, err := conn.QueryContext(ctx, "SELECT place,action,verb,doing,done,thing,rough,good,minutes_least,minutes_most,rest_least,rest_most FROM task_words ORDER BY place,action")
 	if err != nil {
 		return err
 	}
@@ -907,4 +916,31 @@ func TaskVerbs() (map[string][]string, error) {
 		}
 	}
 	return out, nil
+}
+
+// placeWork gives each street kind its tasks from task_words, each with its
+// duty (full-town-cleanup.md, step 3, part 4, piece 4), and refuses words
+// for a place that is neither a workplace kind nor a street kind.
+func (c *wordIndex) placeWork() error {
+	street := map[string]int{}
+	for i, row := range c.streetBusinesses {
+		street[row.ID] = i
+	}
+	for _, place := range slices.Sorted(maps.Keys(c.taskWords)) {
+		i, onStreet := street[place]
+		if !onStreet {
+			if !slices.Contains(c.workplaceKinds, place) {
+				return fmt.Errorf("task words for unknown place %q", place)
+			}
+			continue
+		}
+		for _, action := range slices.Sorted(maps.Keys(c.taskWords[place])) {
+			duty, ok := c.duties[action]
+			if !ok {
+				return fmt.Errorf("unknown task %q at %q", action, place)
+			}
+			c.streetBusinesses[i].Work = append(c.streetBusinesses[i].Work, catalog.PlaceTask{Duty: duty, Words: c.taskWords[place][action]})
+		}
+	}
+	return nil
 }
