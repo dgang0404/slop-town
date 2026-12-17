@@ -17,7 +17,7 @@ func TestSideStreets(t *testing.T) {
 	}
 	c := townWith(t, 42, TownCustom, 100, -1, nil)
 	b := c.town
-	if len(b.SideStreets) == 0 || b.streetRows() != mainStreetRows || len(b.Cells) != roomHeight+mainStreetRows {
+	if len(b.SideStreets) == 0 || b.streetRows() != mainStreetRows || len(b.Cells) != b.streetPlan(b.streetStations()).height {
 		t.Fatal("a town of 100 has no side streets:", len(b.SideStreets), len(b.Cells))
 	}
 	if err := b.Validate(); err != nil {

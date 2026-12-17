@@ -109,9 +109,17 @@ func (b *Town) openDoorway(p plot) { b.grid(p.door.FloorID)[p.door.Y][p.door.X].
 func (b *Town) addStreet() {
 	names := b.streetNameList()
 	b.Street = names[seededSample(b.Seed, "street/name", 0)%uint64(len(names))].ID
+	// The street's shape, by the seed (street_plan.go). A town with side
+	// streets needs enough plots facing east or west for their junctions.
+	need := len(b.Homes) + len(b.Businesses) + len(b.castIDs()) + b.playerPlots()
+	b.StreetShape, b.planCache = b.drawStreetShape(), nil
+	if needsSideStreets(need) > 0 && len(b.junctionPlots()) < min(sideStreetCount(needsSideStreets(need)), mostJunctions) {
+		b.StreetShape, b.planCache = StreetShape{Kind: straightStreet}, nil
+	}
+	b.shiftGround(b.StreetShape.headOffset())
 	// A town too big for one street has side streets (side_streets.go).
 	var plots []plot
-	if need := len(b.Homes) + len(b.Businesses) + len(b.castIDs()) + b.playerPlots(); needsSideStreets(need) > 0 {
+	if needsSideStreets(need) > 0 {
 		b.growStreet(mainStreetRows)
 		plots = b.addSideStreets(need)
 	} else {
@@ -200,6 +208,9 @@ func (b *Town) Address(id string) string {
 }
 
 func (b *Town) validStreet() error {
+	if !b.StreetShape.valid() {
+		return fmt.Errorf("invalid street shape")
+	}
 	plan := b.streetPlan(b.streetStations())
 	if b.streetRows() > 0 && len(b.Cells) != plan.height {
 		return fmt.Errorf("invalid floor plan size")
@@ -270,7 +281,7 @@ func (b *Town) validStreet() error {
 	for y, row := range b.Cells {
 		for x, cell := range row {
 			at := CellPosition{FloorID: b.FloorID, X: x, Y: y}
-			if y < roomHeight && x < headWidth {
+			if y < roomHeight && x >= plan.head[0] && x < plan.head[0]+plan.head[1] {
 				continue // The head of the street (street_plan.go).
 			}
 			if cell.SpaceID != b.StreetID || cell.Wall != (!plan.isWalk(at) && !doors[at]) {

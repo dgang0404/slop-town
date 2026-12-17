@@ -16,7 +16,7 @@ func TestHomesOnTheStreet(t *testing.T) {
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.town
 	homes := len(b.Homes)
-	if b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+(homes+len(b.Businesses)+1)/2 || b.StreetName() == "" { // The workplace takes a plot too (workplace_floor.go).
+	if b.ContentVersion != latestContentVersion || b.streetRows() != (homes+len(b.Businesses)+1)/2 || len(b.Cells) != b.streetPlan(b.streetStations()).height || b.StreetName() == "" { // The workplace takes a plot too (workplace_floor.go).
 		t.Fatal(b.ContentVersion, len(b.Cells), b.Street)
 	}
 	numbers := map[int]bool{}
@@ -70,12 +70,14 @@ func TestWalkingDownTheStreet(t *testing.T) {
 	if r := c.Submit(player, spatialProposal(c, "knock", ActionKnock, ActionArgs{Target: h.Door})); r.Status != "accepted" {
 		t.Fatal(r)
 	}
-	// The street joins the corner: the player walks back up it to the bakery.
-	for i := range 20 {
-		if c.town.Entities[player].Placement.Cell.Y < roomHeight {
+	// The street joins its head: the player walks back up it, whichever way it bends (street_plan.go).
+	for i := range 40 {
+		at := c.town.Entities[player].Placement.Cell
+		if at.Y < roomHeight {
 			break
 		}
-		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("north-", i), ActionMove, ActionArgs{Direction: North})); r.Status != "accepted" {
+		_, dir, ok := c.town.routeStep(at, func(p CellPosition) bool { return p.FloorID == c.town.FloorID && p.Y < roomHeight })
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("north-", i), ActionMove, ActionArgs{Direction: dir})); !ok || r.Status != "accepted" {
 			t.Fatal(r)
 		}
 	}

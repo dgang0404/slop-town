@@ -27,7 +27,7 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 	}
 	c := townWith(t, 42, TownCustom, 30, 4, nil)
 	b := c.town
-	if shopCount(b) != 4 || b.ContentVersion != latestContentVersion || len(b.Cells) != roomHeight+b.streetRows() {
+	if shopCount(b) != 4 || b.ContentVersion != latestContentVersion || len(b.Cells) != b.streetPlan(b.streetStations()).height {
 		t.Fatal(len(b.Businesses), len(b.Cells))
 	}
 	if b.station() == nil {

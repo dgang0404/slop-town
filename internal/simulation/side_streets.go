@@ -163,6 +163,20 @@ func (b *Town) sideStreetName(id string) string {
 // needsSideStreets reports how many plots don't fit on the main street.
 func needsSideStreets(plots int) int { return max(0, plots-2*mainStreetRows) }
 
+// sideStreetCount is how many side streets take this many extra plots:
+// each junction uses up a plot on the main street, which then has to go
+// somewhere else. Past mostJunctions they grow longer instead (addSideStreets).
+func sideStreetCount(extra int) int {
+	count := 0
+	for left := extra; left > 0; left -= 2 * sideStreetPlots {
+		count++
+	}
+	for extra+count > count*2*sideStreetPlots {
+		count++
+	}
+	return count
+}
+
 // sidePlots are the plots on a side street, numbered from the junction.
 func sidePlots(s *SideStreet) []plot {
 	var plots []plot
@@ -211,15 +225,7 @@ func (b *Town) addSideStreets(need int) []plot {
 	if extra == 0 {
 		return main
 	}
-	count := 0
-	for left := extra; left > 0; left -= 2 * sideStreetPlots {
-		count++
-	}
-	// Each junction uses up a plot on the main street, which then has to go
-	// somewhere else.
-	for extra+count > count*2*sideStreetPlots {
-		count++
-	}
+	count := sideStreetCount(extra)
 	long := sideStreetPlots
 	if count > mostJunctions {
 		// More side streets than the main street has room for: fewer,
@@ -233,8 +239,9 @@ func (b *Town) addSideStreets(need int) []plot {
 	used := map[string]bool{b.Street: true}
 	var free []plot
 	junctions := map[int]bool{}
+	corners := b.junctionPlots()
 	for k := range count {
-		corner := main[len(main)-1-k]
+		corner := corners[k]
 		junctions[corner.number] = true
 		b.Cells[corner.door.Y][corner.door.X].Wall = false
 		name := ""

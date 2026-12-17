@@ -80,8 +80,11 @@ func withoutQuestWiring(m map[string]any) {
 }
 
 // withoutGraveyard drops the graveyard a town with death in it adds at the
-// far end of its street: its place on the list, its gate and its row.
-func withoutGraveyard(m map[string]any) {
+// far end of its street: its place on the list, its gate, and the squares
+// its plot takes, which are made like the same squares in the town without
+// it. The street may end running south, when the plot adds a row, or east,
+// when it doesn't (street_plan.go).
+func withoutGraveyard(m, like map[string]any) {
 	list, _ := m["businesses"].([]any)
 	var kept []any
 	for _, x := range list {
@@ -90,12 +93,30 @@ func withoutGraveyard(m map[string]any) {
 			kept = append(kept, x)
 			continue
 		}
-		if things, ok := m["things"].(map[string]any); ok {
-			delete(things, bz["Door"].(string))
+		things, _ := m["things"].(map[string]any)
+		gate, _ := things[bz["Door"].(string)].(map[string]any)
+		delete(things, bz["Door"].(string))
+		cells, _ := m["cells"].([]any)
+		likeCells, _ := like["cells"].([]any)
+		if len(cells) > len(likeCells) {
+			cells = cells[:len(likeCells)]
 		}
-		if cells, ok := m["cells"].([]any); ok && len(cells) > 0 {
-			m["cells"] = cells[:len(cells)-1]
+		at, _ := gate["Placement"].(map[string]any)["Cell"].(map[string]any)
+		gx, gy := int(at["X"].(float64)), int(at["Y"].(float64))
+		for y := range cells {
+			row, _ := cells[y].([]any)
+			likeRow, _ := likeCells[y].([]any)
+			if len(row) > len(likeRow) {
+				row = row[:len(likeRow)]
+			}
+			for x := range row {
+				if (x-gx)*(x-gx)+(y-gy)*(y-gy) <= 1 { // The gate and the square in front of it.
+					row[x] = likeRow[x]
+				}
+			}
+			cells[y] = row
 		}
+		m["cells"] = cells
 	}
 	m["businesses"] = kept
 }
@@ -166,14 +187,14 @@ func TestModsStack(t *testing.T) {
 		baseMap, mysteryMap := townMakeup(t, base), townMakeup(t, mystery)
 		withoutQuestWiring(baseMap)
 		withoutQuestWiring(mysteryMap)
-		withoutGraveyard(mysteryMap)
+		withoutGraveyard(mysteryMap, baseMap)
 		if d := firstDifference("town", baseMap, mysteryMap); d != "" {
 			t.Fatal(seed, "the mystery changed the base town at", d)
 		}
 		magicMap, bothMap := townMakeup(t, magicTown), townMakeup(t, both)
 		withoutQuestWiring(magicMap)
 		withoutQuestWiring(bothMap)
-		withoutGraveyard(bothMap)
+		withoutGraveyard(bothMap, magicMap)
 		if d := firstDifference("town", magicMap, bothMap); d != "" {
 			t.Fatal(seed, "the mystery changed the magic town at", d)
 		}

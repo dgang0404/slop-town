@@ -22,10 +22,10 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 		porter, baker := workerID(t, c.town, 1), workerID(t, c.town, 0)
 		const wornAt = 480 // 15:00 on day one, open for three hours more.
 		waitUntilTick(t, c, wornAt)
-		// The player stands inside the bakery, or far down the street.
+		// The player stands inside the workplace, or far down the street.
 		at := Placement{Cell: c.town.frontCell()}
 		if leave {
-			at = Placement{Cell: CellPosition{FloorID: c.town.FloorID, X: 0, Y: len(c.town.Cells) - 1}}
+			at = Placement{Cell: c.town.streetPlan(c.town.streetStations()).end()} // The far end of the street (street_plan.go).
 		}
 		moveTo(c.town, player, at)
 		// Relief comes from resting when worn out, so the day has worn both out.
