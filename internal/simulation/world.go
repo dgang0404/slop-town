@@ -97,6 +97,7 @@ type SpatialEntity struct {
 	Seated               bool             `json:",omitempty"`
 	RestInPlacePercent   int              `json:",omitempty"`
 	Outgoing             int              `json:"Confidence,omitempty"` // Hidden trait, 1 to 10: introverted to outgoing. Saved under its first name, outgoing level.
+	GoingOut             bool             `json:",omitempty"`           // On the way down to the street door, going out (upstairs.go).
 	Curious              int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: set in their ways to curious.
 	Careful              int              `json:"Steady,omitempty"`     // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
 	Warm                 int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.

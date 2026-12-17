@@ -6,7 +6,12 @@ import (
 	"slices"
 )
 
-// Upstairs (varied layouts, piece 3, 17 December 2026). A house has two
+// Upstairs (varied layouts, piece 3, 17 December 2026). A flat over a shop
+// is the other way up: its street door opens on a hall, and the flat, where
+// its people live and sleep, is up the stairs. The rule for both: awake, people
+// go to the floor they live on; at bedtime, to the floor they sleep on.
+//
+// Houses. A house has two
 // floors: the living room and the pantry downstairs, the bedroom upstairs,
 // joined by a stair (stairs.go). Everyone sleeps upstairs, player and
 // townsfolk alike: they climb to bed at their bedtime, wake there, and come
@@ -17,18 +22,23 @@ import (
 // upMark is the stair's mark in a plan: its foot downstairs, its head upstairs.
 const upMark = 'u'
 
-// upstairsOf is the floor ID of a home's upstairs.
-func upstairsOf(floor string) string { return floor + "-up" }
+// otherFloorOf is the floor ID of a home's other floor: a house's upstairs, a flat's hall.
+func otherFloorOf(h *Home) string {
+	if homeStyles[h.Kind].otherBelow {
+		return h.FloorID + "-hall"
+	}
+	return h.FloorID + "-up"
+}
 
 // onFloor reports whether this floor is the home's, downstairs or up.
 func (h *Home) onFloor(floor string) bool {
-	return floor == h.FloorID || h.UpFloorID != "" && floor == h.UpFloorID
+	return floor == h.FloorID || h.OtherFloorID != "" && floor == h.OtherFloorID
 }
 
 // floorCells is the home's plan for one of its floors.
 func (h *Home) floorCells(floor string) [][]TownCell {
-	if h.UpFloorID != "" && floor == h.UpFloorID {
-		return h.UpCells
+	if h.OtherFloorID != "" && floor == h.OtherFloorID {
+		return h.OtherCells
 	}
 	return h.Cells
 }
@@ -64,19 +74,30 @@ func stairEnd(plan [roomHeight]string, floor string) (CellPosition, bool) {
 // up to it, calling mark for what stands upstairs.
 func (b *Town) addUpstairs(h *Home, mark func(tile byte, at CellPosition)) error {
 	style := homeStyles[h.Kind]
-	if h.UpFloorID != "" { // Built again: the old stair goes.
-		b.Stairs = slices.DeleteFunc(b.Stairs, func(s Stair) bool { return s.Head.FloorID == h.UpFloorID })
+	if other := h.OtherFloorID; other != "" { // Built again: the old stair goes.
+		b.Stairs = slices.DeleteFunc(b.Stairs, func(s Stair) bool { return s.Head.FloorID == other || s.Foot.FloorID == other })
 	}
-	h.UpFloorID, h.UpCells = "", nil
-	if style.upPlan[0] == "" {
+	h.OtherFloorID, h.OtherCells = "", nil
+	if style.otherPlan[0] == "" {
 		return nil
 	}
-	h.UpFloorID = upstairsOf(h.FloorID)
-	h.UpCells = planCells(style.upPlan, h.UpFloorID, mark)
+	h.OtherFloorID = otherFloorOf(h)
+	h.OtherCells = planCells(style.otherPlan, h.OtherFloorID, mark)
 	b.homeIndex = nil // The home's floors are looked up afresh (home.go).
-	foot, _ := stairEnd(style.plan, h.FloorID)
-	head, _ := stairEnd(style.upPlan, h.UpFloorID)
+	foot, head := homeStairEnds(h)
 	return b.addStair(foot, head)
+}
+
+// homeStairEnds are the foot and head of a two-floor home's stair: from the
+// living room up to the bedroom in a house, from the hall up to the flat.
+func homeStairEnds(h *Home) (foot, head CellPosition) {
+	style := homeStyles[h.Kind]
+	lower, _ := stairEnd(style.plan, h.FloorID)
+	upper, _ := stairEnd(style.otherPlan, h.OtherFloorID)
+	if style.otherBelow {
+		return upper, lower
+	}
+	return lower, upper
 }
 
 // validUpstairs checks a home's upstairs against its kind: the plan, and
@@ -86,39 +107,44 @@ func (b *Town) validUpstairs(h *Home) error {
 		return err
 	}
 	style := homeStyles[h.Kind]
-	if style.upPlan[0] == "" {
-		if h.UpFloorID != "" || h.UpCells != nil {
+	if style.otherPlan[0] == "" {
+		if h.OtherFloorID != "" || h.OtherCells != nil {
 			return fmt.Errorf("invalid upstairs in %s", h.FloorID)
 		}
 		return nil
 	}
-	want := planCells(style.upPlan, upstairsOf(h.FloorID), nil)
-	if h.UpFloorID != upstairsOf(h.FloorID) || len(h.UpCells) != len(want) {
+	want := planCells(style.otherPlan, otherFloorOf(h), nil)
+	if h.OtherFloorID != otherFloorOf(h) || len(h.OtherCells) != len(want) {
 		return fmt.Errorf("invalid upstairs in %s", h.FloorID)
 	}
 	for y := range want {
-		if len(h.UpCells[y]) != len(want[y]) {
+		if len(h.OtherCells[y]) != len(want[y]) {
 			return fmt.Errorf("invalid upstairs in %s", h.FloorID)
 		}
 		for x := range want[y] {
-			if h.UpCells[y][x] != want[y][x] {
+			if h.OtherCells[y][x] != want[y][x] {
 				return fmt.Errorf("invalid upstairs in %s", h.FloorID)
 			}
 		}
 	}
-	foot, _ := stairEnd(style.plan, h.FloorID)
-	head, _ := stairEnd(style.upPlan, h.UpFloorID)
+	foot, head := homeStairEnds(h)
 	if to, ok := b.stairStep(foot, Up); !ok || to != head {
 		return fmt.Errorf("no stair up in %s", h.FloorID)
 	}
 	return nil
 }
 
-// bedroom reports whether this square is where a home's sleepers sleep: upstairs in a house, or
-// anywhere at home in a one-floor home.
-func (h *Home) bedroom(at CellPosition) bool {
-	return h.UpFloorID == "" || at.FloorID == h.UpFloorID
+// bedFloor is the floor a home's sleepers sleep on: upstairs in a house,
+// the flat itself over a shop, the only floor anywhere else.
+func (h *Home) bedFloor() string {
+	if h.OtherFloorID != "" && !homeStyles[h.Kind].otherBelow {
+		return h.OtherFloorID
+	}
+	return h.FloorID
 }
+
+// bedroom reports whether this square is on the floor the home's sleepers sleep on.
+func (h *Home) bedroom(at CellPosition) bool { return at.FloorID == h.bedFloor() }
 
 // homeWalk is a step toward something in one's own home, by the way they
 // know rather than by sight, so a wall or a floor between never strands
@@ -147,7 +173,7 @@ func (b *Town) validHomeLayout(h *Home) error {
 			}
 		}
 	}
-	for _, floor := range []string{h.FloorID, h.UpFloorID} {
+	for _, floor := range []string{h.FloorID, h.OtherFloorID} {
 		if floor == "" {
 			continue
 		}
@@ -162,24 +188,42 @@ func (b *Town) validHomeLayout(h *Home) error {
 	return nil
 }
 
+// onOtherFloorHere reports whether a thing or person is on the other floor
+// of the home this person is in: out of sight, but known or heard, and
+// reached by the stairs.
+func (b *Town) onOtherFloorHere(id, target string) bool {
+	at := b.Entities[id].Placement.Cell
+	h := b.homeAt(at)
+	if h == nil || h.OtherFloorID == "" || !validID(target) {
+		return false
+	}
+	pos, err := b.PositionOf(target)
+	return err == nil && pos.FloorID != at.FloorID && h.onFloor(pos.FloorID)
+}
+
+// livingSquare is where someone comes in on the floor a home is lived on:
+// the door in a one-floor home or a house, the top of the stairs in a flat.
+func (b *Town) livingSquare(h *Home) CellPosition {
+	if h.Entry.FloorID == h.FloorID {
+		return h.Entry
+	}
+	_, head := homeStairEnds(h)
+	return head
+}
+
 // wakingSquare is where someone wakes at home: at the top of the stairs in a
 // house, or where they come in in a one-floor home.
 func (b *Town) wakingSquare(h *Home) CellPosition {
-	if h.UpFloorID != "" {
-		if at, ok := stairEnd(homeStyles[h.Kind].upPlan, h.UpFloorID); ok {
-			return at
-		}
+	if h.OtherFloorID != "" {
+		_, head := homeStairEnds(h) // The top of the stairs: the bedroom, or the flat.
+		return head
 	}
 	return h.Entry
 }
 
 // homeStairStep is a townsperson's step up to bed or down to the day, inside
 // their home.
-func (b *Town) homeStairStep(h *Home, at CellPosition, up bool, act func(Proposal) spatialEffect) (spatialEffect, bool) {
-	target := h.FloorID
-	if up {
-		target = h.UpFloorID
-	}
+func (b *Town) homeStairStep(at CellPosition, target string, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	_, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c.FloorID == target })
 	if !ok {
 		return spatialEffect{}, false
@@ -187,12 +231,14 @@ func (b *Town) homeStairStep(h *Home, at CellPosition, up bool, act func(Proposa
 	return act(Proposal{Action: ActionMove, Args: ActionArgs{Direction: dir}}), true
 }
 
-// comeDown is a townsperson's step downstairs, awake in the bedroom with
-// their bedtime not yet come: the day is lived downstairs and out.
-func (b *Town) comeDown(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
-	home := b.homeOf(id)
-	if home == nil || home.UpFloorID == "" || e.Placement.Cell.FloorID != home.UpFloorID || e.Asleep || !e.aware() || b.bedDue(id, e, tick) {
+// settleAtHome is a townsperson's step to the floor they live on, awake at
+// home on the other one with their bedtime not yet come: down from the
+// bedroom in the morning, or up from the hall to the flat on coming in. Not
+// on their way out, down to the street door.
+func (b *Town) settleAtHome(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+	home, at := b.homeOf(id), e.Placement.Cell
+	if home == nil || b.homeAt(at) != home || at.FloorID == home.FloorID || e.GoingOut || e.Asleep || !e.aware() || b.bedDue(id, e, tick) {
 		return spatialEffect{}, false
 	}
-	return b.homeStairStep(home, e.Placement.Cell, false, act)
+	return b.homeStairStep(at, home.FloorID, act)
 }

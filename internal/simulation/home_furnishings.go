@@ -31,8 +31,8 @@ var upstairsFixtures = map[string]bool{"bedside": true}
 
 // fixtureFloor is the floor of a home a piece stands on.
 func fixtureFloor(h *Home, placement string) string {
-	if h.UpFloorID != "" && upstairsFixtures[placement] {
-		return h.UpFloorID
+	if h.OtherFloorID != "" && upstairsFixtures[placement] {
+		return h.OtherFloorID
 	}
 	return h.FloorID
 }
@@ -44,7 +44,7 @@ var residentFixtureCells = map[string][2]int{"seat": {1, 2}, "wall": {2, 2}}
 // residentFurnishing is the catalog location and squares for a townsperson's home.
 func residentFurnishing(kind string) (string, map[string][2]int, bool) {
 	switch kind {
-	case apartmentHome:
+	case apartmentHome, flatHome:
 		return "*home-resident", residentFixtureCells, true
 	case houseHome:
 		return "*home-house", homeFixtureCells[houseHome], true

@@ -89,7 +89,7 @@ func (b *Town) bedtime(id string, e SpatialEntity, tick int64, act func(Proposal
 	at, home := e.Placement.Cell, b.homeOf(id)
 	switch {
 	case b.homeAt(at) == home && !home.bedroom(at):
-		if effect, ok := b.homeStairStep(home, at, true, act); ok {
+		if effect, ok := b.homeStairStep(at, home.bedFloor(), act); ok {
 			return effect, true // Up to bed (upstairs.go).
 		}
 		fallthrough

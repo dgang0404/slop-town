@@ -157,6 +157,7 @@ func (b *Town) addStreet() {
 		j := int(seededSample(b.Seed, "street/plots", uint64(i)) % uint64(i+1))
 		plots[i], plots[j] = plots[j], plots[i]
 	}
+	flats := b.besideShops(plots, b.flatsOverShops()) // Some flats over shops, their doors beside the shops' (flats.go).
 	for i := range b.Homes {
 		home := &b.Homes[i]
 		p := plots[i]
@@ -173,6 +174,9 @@ func (b *Town) addStreet() {
 		bz.Door, bz.Number = bz.FloorID+"-door", p.number
 		bz.Outside = b.outsideOf(p)
 		b.Entities[bz.Door] = SpatialEntity{Name: b.businessDoorName(bz), Kind: Door, Placement: Placement{Cell: p.door}}
+	}
+	for _, f := range flats {
+		b.makeFlat(&b.Homes[f.home], &b.Businesses[f.shop]) // Checked with the town (validFlat).
 	}
 	// The player's home takes the next (home.go).
 	if b.playerPlots() == 1 {

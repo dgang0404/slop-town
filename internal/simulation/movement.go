@@ -277,7 +277,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
 	}
 	var failure *actionFailure
+	asked := args.Target
 	args.Target, failure = b.selectTarget(view, args.Target, p.ByName, p.Observed.Target)
+	if failure != nil && action == ActionApproach && b.onOtherFloorHere(view.ObserverID, asked) {
+		args.Target, failure = asked, nil // Up or down the stairs at home, heard or known (upstairs.go).
+	}
 	if failure != nil {
 		if action == ActionExamine && failure.code == "target_unavailable" {
 			return spatialEffect{}, b.actionFail(failure.code, "fail-examine-not-here", "You can't see that here.")

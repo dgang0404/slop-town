@@ -20,10 +20,10 @@ func TestThePlayerWakesUpstairs(t *testing.T) {
 	}
 	b := c.town
 	home, at := b.Home, b.Entities[player].Placement.Cell
-	if home.Kind != houseHome || home.UpFloorID == "" || at.FloorID != home.UpFloorID || b.homePlace(at) != InBedroom {
+	if home.Kind != houseHome || home.OtherFloorID == "" || at.FloorID != home.OtherFloorID || b.homePlace(at) != InBedroom {
 		t.Fatal("not waking upstairs", home.Kind, at)
 	}
-	if bed := b.Entities["town/bed"].Placement.Cell; bed.FloorID != home.UpFloorID {
+	if bed := b.Entities["town/bed"].Placement.Cell; bed.FloorID != home.OtherFloorID {
 		t.Fatal("the bed isn't upstairs", bed)
 	}
 	if !restores(t, b, c) {
@@ -57,21 +57,21 @@ func TestAFamilySleepsUpstairs(t *testing.T) {
 	t.Parallel()
 	var c *Coordinator
 	var home Home
-	for seed := int64(1); seed <= 20 && home.UpFloorID == ""; seed++ {
+	for seed := int64(1); seed <= 20 && home.OtherFloorID == ""; seed++ {
 		c = townWith(t, seed, TownVillage, 0, -1, nil)
 		for _, h := range c.town.Homes {
-			if h.UpFloorID != "" {
+			if h.Kind == houseHome {
 				home = h
 			}
 		}
 	}
-	if home.UpFloorID == "" {
+	if home.OtherFloorID == "" {
 		t.Fatal("no family house in twenty villages")
 	}
 	where := func() (up, down int) {
 		for _, id := range home.household() {
 			switch at := c.town.Entities[id].Placement.Cell.FloorID; at {
-			case home.UpFloorID:
+			case home.OtherFloorID:
 				up++
 			case home.FloorID:
 				down++
@@ -91,7 +91,7 @@ func TestAFamilySleepsUpstairs(t *testing.T) {
 		}
 	}
 	for _, id := range home.household() {
-		if e := c.town.Entities[id]; !e.Asleep && e.Placement.Cell.FloorID == home.UpFloorID {
+		if e := c.town.Entities[id]; !e.Asleep && e.Placement.Cell.FloorID == home.OtherFloorID {
 			t.Fatal("still upstairs at noon", id)
 		}
 	}
@@ -104,12 +104,12 @@ func TestAFamilySleepsUpstairs(t *testing.T) {
 	for _, id := range home.household() {
 		if e := c.town.Entities[id]; e.Asleep {
 			slept++
-			if e.Placement.Cell.FloorID != home.UpFloorID {
+			if e.Placement.Cell.FloorID != home.OtherFloorID {
 				t.Fatal("asleep downstairs", id)
 			}
 		}
 	}
-	if slept == 0 || !slices.ContainsFunc(c.History(), func(e Event) bool { return e.ActorID != player && e.Payload.Destination.FloorID == home.UpFloorID }) {
+	if slept == 0 || !slices.ContainsFunc(c.History(), func(e Event) bool { return e.ActorID != player && e.Payload.Destination.FloorID == home.OtherFloorID }) {
 		t.Fatal("nobody climbed to bed", slept)
 	}
 }

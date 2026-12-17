@@ -251,6 +251,9 @@ func (b *Town) Census() []Resident {
 		if kind == apartmentHome {
 			home = "an " + kind
 		}
+		if bz := b.overShop(b.homeOf(id)); bz != nil {
+			home += " over the " + b.shopName(bz) // flats.go
+		}
 		if address := b.Address(id); address != "" {
 			home += " at " + address
 		}
@@ -308,6 +311,12 @@ func (b *Town) validTown() error {
 				kind = houseHome
 			}
 		}
+		if h.Over != "" {
+			if err := b.validFlat(&h); err != nil || cast || len(h.household()) > 2 { // flats.go
+				return fmt.Errorf("invalid flat for %q", id)
+			}
+			kind = flatHome
+		}
 		for _, m := range h.household() {
 			lives[m]++
 		}
@@ -324,7 +333,7 @@ func (b *Town) validTown() error {
 				}
 			}
 		}
-		if h.Entry.FloorID != h.FloorID || !b.isFloorCell(h.Entry) || !b.isFloorCell(h.Outside) || b.cellAt(h.Outside).SpaceID != b.StreetID {
+		if !h.onFloor(h.Entry.FloorID) || !b.isFloorCell(h.Entry) || !b.isFloorCell(h.Outside) || b.cellAt(h.Outside).SpaceID != b.StreetID {
 			return fmt.Errorf("invalid way into the home of %q", id)
 		}
 		if err := b.validUpstairs(&h); err != nil { // upstairs.go

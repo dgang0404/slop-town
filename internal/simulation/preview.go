@@ -119,7 +119,12 @@ func (b *Town) preview() []string {
 			about = append(about, "walking out with "+b.namedAs(e.Partner))
 		}
 		if address := b.Address(id); address != "" {
-			about = append(about, "lives at "+address)
+			if bz := b.overShop(b.homeOf(id)); bz != nil {
+				address = "over the " + b.shopName(bz) + " at " + address // flats.go
+			} else {
+				address = "at " + address
+			}
+			about = append(about, "lives "+address)
 		}
 		if len(about) > 0 {
 			line += ": " + strings.Join(about, ", ")

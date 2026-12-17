@@ -149,7 +149,7 @@ func homeEnterPhraseID(b *Town, home *Home, style homeStyle) string {
 	switch home.Kind {
 	case houseHome:
 		return "spatial-home-enter-house"
-	case apartmentHome:
+	case apartmentHome, flatHome:
 		return "spatial-home-enter-apartment"
 	case vanHome:
 		return "spatial-home-enter-van"
@@ -167,7 +167,7 @@ func homeEnterPhraseID(b *Town, home *Home, style homeStyle) string {
 
 func homeExitPhraseID(b *Town, home *Home, style homeStyle) string {
 	switch home.Kind {
-	case houseHome, apartmentHome:
+	case houseHome, apartmentHome, flatHome:
 		return "spatial-home-exit-street"
 	case vanHome:
 		return "spatial-home-exit-van"

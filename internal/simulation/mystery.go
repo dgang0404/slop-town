@@ -218,7 +218,7 @@ func (b *Town) addMystery() error {
 	shuffle(b.Seed, "mystery/spots", spots)
 	next := 0
 	for _, w := range weapons {
-		place := Placement{Cell: b.homeOf(culprit).Entry}
+		place := Placement{Cell: b.livingSquare(b.homeOf(culprit))} // Upstairs in a flat, not in its hall (upstairs.go).
 		if w.ID != murder.ID {
 			place = spots[next%len(spots)]
 			next++

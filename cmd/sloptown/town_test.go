@@ -27,8 +27,8 @@ func TestPlayInAChosenTown(t *testing.T) {
 		t.Fatal(code, stderr.String())
 	}
 	census := stdout.String()
-	if !strings.Contains(census, "a town of your own size, with 9 residents") || !regexp.MustCompile(`town/townsfolk-[0-9]+: `+regexp.QuoteMeta(castNames(t, "-seed", "42", "-town", "9")["baker"])+`, lives in an apartment at `).MatchString(census) || // A townsperson, hired (staff.go).
-		!strings.Contains(census, "town/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ") != 9 {
+	if !strings.Contains(census, "a town of your own size, with 9 residents") || !regexp.MustCompile(`town/townsfolk-[0-9]+: `+regexp.QuoteMeta(castNames(t, "-seed", "42", "-town", "9")["baker"])+`, lives in (an apartment|a flat over the [^,]+) at `).MatchString(census) || // A townsperson, hired (staff.go); some flats are over shops (flats.go).
+		!strings.Contains(census, "town/townsfolk-5: ") || strings.Count(census, "lives in an apartment at ")+strings.Count(census, "lives in a flat over the ") != 9 {
 		t.Fatal(census)
 	}
 	stdout.Reset()

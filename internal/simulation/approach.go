@@ -32,6 +32,15 @@ func (b *Town) approach(actorID, target string) (spatialEffect, *actionFailure) 
 		name := b.Entities[target].Name
 		return spatialEffect{}, b.namedActionFail("within_reach", "fail-within-reach", "You are already within reach of the "+name+".", map[string]string{"name": name})
 	}
+	if h := b.homeAt(start); h != nil && dest.FloorID != start.FloorID && h.onFloor(dest.FloorID) {
+		// On another floor of the same home: up or down the stairs, by the
+		// way known, not by sight (upstairs.go).
+		if _, dir, ok := b.routeStep(start, func(c CellPosition) bool { return inReach(c, dest) }); ok {
+			effect, failure := b.move(actorID, actor, dir)
+			effect.payload.Target = target
+			return effect, failure
+		}
+	}
 	type step struct {
 		at    CellPosition
 		first Direction
