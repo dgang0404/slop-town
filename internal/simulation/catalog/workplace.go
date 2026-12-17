@@ -100,6 +100,7 @@ type StreetBusiness struct {
 type PlaceTask struct {
 	Duty  Duty      `json:"duty"`
 	Words TaskWords `json:"words"`
+	Roles []string  `json:"roles,omitempty"` // Who does it: "" for the keeper, else a role of the place.
 }
 
 // Ware is something a kind of street business sells (money step 2): its

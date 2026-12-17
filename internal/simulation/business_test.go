@@ -356,6 +356,17 @@ func TestTownKeepsEachPlacesWork(t *testing.T) {
 		if b.Validate() == nil {
 			t.Fatal("a task twice passed")
 		}
+		b.PlaceWork[kind] = work[:len(work)-1]
+		break
+	}
+	for kind, work := range b.PlaceWork { // A role with two tasks (place_work.go, piece 5).
+		if len(work) < 2 {
+			continue
+		}
+		work[1].Roles = append(slices.Clone(work[1].Roles), work[0].Roles...)
+		if b.Validate() == nil {
+			t.Fatal("a role with two tasks passed at", kind)
+		}
 		break
 	}
 }

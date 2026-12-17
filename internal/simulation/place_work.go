@@ -64,15 +64,21 @@ func (b *Town) validPlaceWork() error {
 			if slices.Contains(shopStations, task.Duty.Equipment) && task.Duty.Equipment != k.Station {
 				return fmt.Errorf("no %s for %q at %q", task.Duty.Equipment, task.Duty.Action, kind)
 			}
+			for j, role := range task.Roles {
+				if slices.Contains(task.Roles[:j], role) || slices.ContainsFunc(work[:i], func(t catalog.PlaceTask) bool { return slices.Contains(t.Roles, role) }) {
+					return fmt.Errorf("two tasks for %q at %q", role, kind)
+				}
+			}
 		}
 	}
 	return nil
 }
 
-// makingAt is a kind of place's making work, if it has any.
+// makingAt is a kind of place's craft: its keeper's making work, if it has
+// any.
 func (b *Town) makingAt(kind string) (catalog.PlaceTask, bool) {
 	for _, task := range b.PlaceWork[kind] {
-		if task.Duty.Kind == "making" {
+		if task.Duty.Kind == "making" && slices.Contains(task.Roles, "") {
 			return task, true
 		}
 	}

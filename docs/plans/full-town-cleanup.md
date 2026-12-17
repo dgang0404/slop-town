@@ -858,6 +858,24 @@ The route, three commits:
 - **Not yet:** nobody sees a smith at the anvil. The scene doesn't word what someone at a station is doing (the workplace's staff aren't worded at the bench either). That wording goes with the words push (roadmap step 4), from each task's `doing` and `thing` ("the smith is hammering the iron at the anvil").
 - **Next:** piece 5, everyone else's work (serving, keeping, tending, carrying and watching for every other place and role).
 
+**Piece 5 (everyone else's work), the route (16 December 2026).** Two commits, as piece 4:
+1. **The data.** Every street kind's keeper and each of its roles (`place_role`) gets one task, in a new table `role_work(kind, role, action)`, where the empty role is the keeper, since a setting may rename the keeper's job (a pharmacist becomes an apothecary). The tasks' words go in `task_words` under the kind.
+2. **In play.** Every worker goes to their own task's spot on their shift (the station, the supplies, or the door) and trains that task's stats, generalising piece 4's crafts.
+
+**Piece 5, first commit: everyone's work as data (done, 16 December 2026).**
+- New tasks (`roles.sql`):
+  - making at the bench for the shops that aren't crafts: `prepare` (the greengrocer sorts the vegetables, the hardware shop cuts the rope, the butcher links the sausages, the fishmonger fillets the fish, the publican pulls the ale, the haberdasher winds the ribbon), plus `cook` (fry the eggs) and `wash-up` (wash the pots);
+  - keeping at the desk: `keep` (price the books, stamp the books, sort the post, tally the stock, count the takings, sort the papers, label the finds, write the pledges), `shelve` (the library assistant) and `teach` (mark the slates);
+  - tending in the chair: `tend` (the barber trims a customer's hair, the doctor or vet checks the patient or animal) and `nurse` (dress the wound);
+  - carrying from the supplies: `carry` (the orders, the post, the papers, the dinners; the dray driver loads the dray);
+  - the existing `serve`, `restock` and `watch` with each place's own words (serve a drinker, coach a pupil, welcome a patient, guide a visitor; fetch the clay, the paper, the barley, the tallow; watch the yard, the room).
+- 61 new word rows and 125 role rows. Each place's craft assistants learn the craft (the striker and apprentice forge with the smith); shop assistants and counter hands serve.
+- The verbs `help` and `examine` are game commands, so the library assistant shelves and the doctor checks.
+- The catalog's reader gives each task the roles that do it (`PlaceTask.Roles`); loading refuses a role with two tasks. `makingAt` is now the keeper's own making, so the six shops above already send their keepers to the bench with piece 4's code.
+- That moved seed 46's day in `TestTheTableSettles`: its table still settles, but a moment after its last talk-over, so the test now uses seed 59, as earlier seeds were swapped.
+- Tests: `TestEveryPlaceAndRoleHasWork` (the done-when check: every keeper and role of every street kind has exactly one whole task at a station its place has, and all six kinds of work appear); the craft test now checks the keeper's own craft; `TestTownKeepsEachPlacesWork` also refuses a role with two tasks.
+- Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view` pass; `rebuild.py --check` matches.
+
 ### Marked printouts: part 2 before the printouts (owner, 16 December 2026)
 
 Asked whether to record the printouts at the end of part 5 with part 1's marks, or build part 2 first, the owner chose **part 2 first**. So the order is: the full check on part 5 (its replays still differ, as expected), then marked printouts part 2 (the list a seeded word came from, why a talk line was offered, which pack a line came from, rolls with their odds, why a wait stopped, feelings changing), then every printout recorded with its marked copy.

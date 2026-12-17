@@ -69,7 +69,7 @@ func TestBigTownCareers(t *testing.T) {
 	}
 }
 
-// Every craft has its own making work at its station's bench, with its own
+// Every craft's keeper has its own making work at its station's bench, with its own
 // words and the stats it trains (full-town-cleanup.md, step 3, part 4,
 // piece 4).
 func TestCraftsHaveTheirMaking(t *testing.T) {
@@ -88,8 +88,8 @@ func TestCraftsHaveTheirMaking(t *testing.T) {
 		making := 0
 		for _, task := range k.Work {
 			w := task.Words
-			if task.Duty.Kind != "making" {
-				continue
+			if task.Duty.Kind != "making" || !slices.Contains(task.Roles, "") {
+				continue // The keeper's craft; a cook or a pot washer may work the bench too.
 			}
 			making++
 			if task.Duty.Equipment != "bench" || k.Station != "bench" || len(task.Duty.Practice) == 0 || w.Verb == "" || w.Doing == "" || w.Done == "" || w.Thing == "" ||
@@ -103,5 +103,51 @@ func TestCraftsHaveTheirMaking(t *testing.T) {
 	}
 	if found != len(crafts) {
 		t.Fatal("crafts in the catalog:", found)
+	}
+}
+
+// No place or role in the catalog is without work: every street kind's
+// keeper and each of its roles has exactly one task, worded whole, at a
+// station the place has (full-town-cleanup.md, step 3, part 4, piece 5).
+func TestEveryPlaceAndRoleHasWork(t *testing.T) {
+	kinds, err := StreetBusinesses()
+	if err != nil {
+		t.Fatal(err)
+	}
+	roles, err := PlaceRoles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	kindsOfWork := map[string]bool{}
+	for _, k := range kinds {
+		want := []string{""}
+		for _, r := range roles[k.ID] {
+			want = append(want, r.Role)
+		}
+		got := map[string]int{}
+		for _, task := range k.Work {
+			w, d := task.Words, task.Duty
+			if w.Verb == "" || w.Doing == "" || w.Done == "" || w.Thing == "" || !strings.HasPrefix(w.Rough, "You "+w.Verb+" "+w.Thing) || !strings.HasPrefix(w.Good, "You "+w.Verb+" "+w.Thing) ||
+				len(d.Practice) == 0 || (d.Equipment != k.Station && d.Equipment != "supplies" && d.Equipment != "entrance") {
+				t.Fatalf("%s: %+v", k.ID, task)
+			}
+			for _, r := range task.Roles {
+				got[r]++
+			}
+			if len(task.Roles) > 0 {
+				kindsOfWork[d.Kind] = true
+			}
+		}
+		for _, r := range want {
+			if got[r] != 1 {
+				t.Fatalf("%s's %q has %d tasks", k.ID, r, got[r])
+			}
+		}
+		if len(got) != len(want) {
+			t.Fatal(k.ID, "has work for roles it hasn't:", got)
+		}
+	}
+	if len(kindsOfWork) != 6 {
+		t.Fatal("not all six kinds of work on the street:", kindsOfWork)
 	}
 }

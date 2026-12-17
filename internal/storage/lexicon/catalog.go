@@ -265,6 +265,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := c.placeWork(); err != nil {
 		return nil, err
 	}
+	if err := c.readRoleWork(ctx, conn); err != nil {
+		return nil, err
+	}
 	if err := c.readWares(ctx, conn); err != nil {
 		return nil, err
 	}
@@ -713,6 +716,9 @@ func StreetBusinesses() ([]catalog.StreetBusiness, error) {
 	out := slices.Clone(c.streetBusinesses)
 	for i := range out {
 		out[i].Work = slices.Clone(out[i].Work)
+		for j := range out[i].Work {
+			out[i].Work[j].Roles = slices.Clone(out[i].Work[j].Roles)
+		}
 	}
 	return out, nil
 }
@@ -943,4 +949,35 @@ func (c *wordIndex) placeWork() error {
 		}
 	}
 	return nil
+}
+
+// readRoleWork says which roles do each place's tasks (role_work; "" is the
+// keeper), full-town-cleanup.md, step 3, part 4, piece 5.
+func (c *wordIndex) readRoleWork(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT kind,role,action FROM role_work ORDER BY kind,role")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	street := map[string]int{}
+	for i, row := range c.streetBusinesses {
+		street[row.ID] = i
+	}
+	for rows.Next() {
+		var kind, role, action string
+		if err := rows.Scan(&kind, &role, &action); err != nil {
+			return err
+		}
+		i, ok := street[kind]
+		if !ok {
+			return fmt.Errorf("role work for unknown place %q", kind)
+		}
+		work := c.streetBusinesses[i].Work
+		j := slices.IndexFunc(work, func(t catalog.PlaceTask) bool { return t.Duty.Action == action })
+		if j < 0 {
+			return fmt.Errorf("no task %q at %q for %q", action, kind, role)
+		}
+		work[j].Roles = append(work[j].Roles, role)
+	}
+	return rows.Err()
 }
