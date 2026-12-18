@@ -1082,7 +1082,7 @@ func (b *Town) Validate() error {
 			return fmt.Errorf("invalid outgoing level for %q", id)
 		}
 		if (e.BusyWith != "" || e.BusyUntil != 0) && (e.Kind != Actor || !b.MinuteClock || b.ClockRules < longActionsOnTownTime ||
-			longActionMinutes[e.BusyWith] == 0 || e.BusyUntil <= 0) {
+			b.longMinutes(e.BusyWith) == 0 || e.BusyUntil <= 0) {
 			return fmt.Errorf("invalid long action for %q", id)
 		}
 		if e.Disconnected && e.Kind != Telephone {

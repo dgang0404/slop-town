@@ -318,6 +318,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			return nil, nil, err
 		}
 		heard = b.soundsDuringAction(heard, primary, action)
+		if action.Kind == "actor_went_out" {
+			b.packMeal(id, action.Payload.Target, action.Tick, ActionWork)
+		}
 		events = append(events, action)
 		if listener != "" && b.addressed(listener, events[len(events)-1:]) {
 			listener = "" // Only one opening at a time.

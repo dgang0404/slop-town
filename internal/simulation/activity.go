@@ -11,6 +11,8 @@ import (
 
 // Empty rules mean nearby facilities, no replacement, free to step away.
 type Activity struct {
+	Label                     string
+	Minutes, Interval         int
 	Leave                     string
 	Cover, FarFood, FarToilet bool
 	Exertion                  int // minutes per point of fatigue
@@ -50,7 +52,7 @@ func (r *ActivityRules) merge(other ActivityRules) error {
 }
 func (r ActivityRules) validate() error {
 	for k, a := range r.Activities {
-		if k == "" || a.Exertion < 0 || !slices.Contains([]string{"", "turn", "risk"}, a.Leave) {
+		if k == "" || a.Minutes < 0 || a.Interval < 0 || a.Minutes > 0 && a.Label == "" || a.Exertion < 0 || !slices.Contains([]string{"", "turn", "risk"}, a.Leave) {
 			return fmt.Errorf("invalid activity %q", k)
 		}
 	}
@@ -102,6 +104,9 @@ func (b *Town) loadActivities(pattern func(string) (string, error)) error {
 	return b.Rules.validate()
 }
 func (b *Town) activity(action ActionKind) Activity {
+	if a, ok := b.extraActivity(action); ok {
+		return a
+	}
 	if a, ok := b.Rules.Activities[string(action)]; ok {
 		return a
 	}

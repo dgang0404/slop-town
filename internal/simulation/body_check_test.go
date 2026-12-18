@@ -111,3 +111,33 @@ func TestNeedsSixGames(t *testing.T) {
 		}
 	}
 }
+
+func TestActivitySixOnlyData(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	b.Rules.Activities["rehearsal"] = Activity{Label: "the rehearsal", Minutes: 9, Interval: 2, Leave: "turn", FarToilet: true, FarFood: true, Exertion: 3}
+	id := b.playerID()
+	e := b.Entities[id]
+	e.ToiletBy = 4
+	e.ToiletWorse = 44
+	b.Entities[id] = e
+	submit := func(key string, a ActionKind) Result {
+		r := c.Submit(id, spatialProposal(c, key, a, ActionArgs{}))
+		if r.Status != "accepted" {
+			t.Fatalf("%s %s %s", key, r.Code, r.Message)
+		}
+		return r
+	}
+	if submit("start", "activity-rehearsal").ContinueWalk {
+		t.Fatal("missed need")
+	}
+	if !submit("go", ActionToilet).ContinueWalk || !restores(t, c.town, c) {
+		t.Fatal("break not saved")
+	}
+	if submit("back", ActionToilet).ContinueWalk {
+		t.Fatal("too long")
+	}
+	if !submit("continue", "activity-rehearsal").Busy || c.town.Entities[id].BusyUntil != 11 {
+		t.Fatal("lost time")
+	}
+}

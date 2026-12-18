@@ -487,3 +487,16 @@ INSERT INTO slot_word VALUES
  ('phrase','job-thanks','That makes sense. I’ll give it a try.','{}'),
  ('phrase','job-thanks','Thanks. That clears things up.','{}'),
  ('phrase','job-thanks','I’ll practise that. Thank you!','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-start','{phrase:job-start} {activity}.');
+INSERT INTO slot_word VALUES
+ ('phrase','job-start','You make a start on','{}'),
+ ('phrase','job-start','You settle down to','{}');
+INSERT INTO pattern VALUES ('job-carry','{phrase:job-carry}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-carry','You keep at it.','{}'),
+ ('phrase','job-carry','You carry on.','{}'),
+ ('phrase','job-carry','You enjoy the quiet.','{"nature":"introverted"}');
+INSERT INTO pattern VALUES ('job-finish','{phrase:job-finish}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-finish','You finish up.','{}'),
+ ('phrase','job-finish','That’s it for now.','{}');

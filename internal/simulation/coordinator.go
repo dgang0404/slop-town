@@ -396,6 +396,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if err := nextTown.applySpatial(action, primary, &next); err != nil {
 			return reject("resolution_failed", "The action could not be completed."), nil
 		}
+		if action.Kind == "actor_went_out" {
+			nextTown.packMeal(actorID, action.Payload.Target, action.Tick, p.Action)
+		}
+		if nextTown.activity(p.Action).FarFood {
+			nextTown.prepareActivity(*action, p.Action)
+		}
 		nextTown.rememberDeed(town, clock, lastSequence, actorID, p, *action) // rewind.go
 		residents, heard, err := nextTown.advanceResidents(&next, *action, nextTown.chatListener(actorID, p, next.Tick()))
 		if err != nil {

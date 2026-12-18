@@ -39,6 +39,8 @@ func (b *Town) breakNeed(id string, e SpatialEntity, tick int64, action ActionKi
 		return ""
 	}
 	switch {
+	case a.FarToilet && e.ToiletBy > 0 && e.ToiletBy <= e.BusyUntil:
+		return ActionToilet
 	case e.needsToilet(tick):
 		return ActionToilet
 	case e.Hungry || b.peckish(id, tick):
@@ -69,7 +71,7 @@ func (b *Town) breakPrompt(id string, e *SpatialEntity, action ActionKind, tick 
 	if action == ActionRest || action == ActionSleep || action == ActionNap || action == ActionWait {
 		return ""
 	}
-	need := b.breakNeed(id, *e, tick, action, b.tableTurn(action))
+	need := b.breakNeed(id, *e, tick, action, b.tableTurn(action) || b.betweenTurns(*e, action, tick))
 	if need == "" || need == e.Pause.Offered {
 		return ""
 	}

@@ -996,6 +996,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Type nap, or nap and a number of hours, beside your bed at home.")
 		}
 		return "", args, errors.New("Type sleep beside your bed at home, or sleep and a number of hours.")
+	case "activity":
+		if len(rest) == 1 {
+			return simulation.ActionKind("activity-" + rest[0]), args, nil
+		}
+		return "", args, errors.New("Type activity and its name.")
 	case "apply":
 		if len(rest) == 0 || strings.Join(rest, " ") == "for work" {
 			return simulation.ActionApply, args, nil

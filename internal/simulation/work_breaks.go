@@ -146,8 +146,13 @@ func (b *Town) breakRounds(tick int64) {
 		}
 		b.exert(&e, action)
 		b.Entities[id] = e
-		need := b.breakNeed(id, e, tick, action, game != "")
+		need := b.breakNeed(id, e, tick, action, game != "" || b.betweenTurns(e, action, tick))
 		if need == ActionToilet {
+			if b.activity(action).FarToilet && !b.toiletTaken(id, tick) {
+				beenToToilet(&e, tick)
+				b.pause(id, &e, ActionToilet, tick)
+				b.Entities[id] = e
+			}
 			continue
 		}
 		meal := on && b.lunchDue(id, e, start, end, tick)

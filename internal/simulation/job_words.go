@@ -95,4 +95,7 @@ var jobIDs = []string{
 	"job-decline-lesson",
 	"job-later",
 	"job-thanks",
+	"job-start",
+	"job-carry",
+	"job-finish",
 }

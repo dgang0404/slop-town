@@ -74,6 +74,9 @@ func (b *Town) longMinutes(action ActionKind) int64 {
 	if !b.MinuteClock || b.ClockRules < longActionsOnTownTime {
 		return 0
 	}
+	if a, ok := b.extraActivity(action); ok {
+		return int64(a.Minutes)
+	}
 	return longActionMinutes[action]
 }
 
@@ -100,6 +103,13 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 	actor := b.Entities[actorID]
 	if b.now <= 0 || b.longMinutes(action) == 0 || actor.BusyWith != action || actor.BusyUntil < b.now {
 		return spatialEffect{}, false
+	}
+	if a, ok := b.extraActivity(action); ok {
+		key := "carry"
+		if actor.BusyUntil == b.now {
+			key = "finish"
+		}
+		return spatialEffect{kind: "actor_waited", message: b.jobLine(actorID, key, map[string]string{"activity": a.Label}), entityID: actorID, entity: actor}, true
 	}
 	message := b.longKeepMessage(actorID, action)
 	if actor.BusyUntil == b.now {
@@ -189,6 +199,9 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		return busy, false, ""
 	}
 	if addressed {
+		if _, ok := b.extraActivity(action); ok {
+			return busy, false, ""
+		}
 		return busy, false, b.longStopMessage(actorID, action)
 	}
 	if prompt := b.breakPrompt(actorID, &actor, action, tick); prompt != "" {

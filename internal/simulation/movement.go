@@ -103,6 +103,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	if effect, ok := b.busyMinute(view.ObserverID, action); ok {
 		return effect, nil
 	}
+	if a, ok := b.extraActivity(action); ok {
+		return b.planActivity(view.ObserverID, actor, p, a)
+	}
 	switch action {
 	case ActionApply:
 		if p.ByName || args != (ActionArgs{}) {
