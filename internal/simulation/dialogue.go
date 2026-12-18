@@ -441,6 +441,11 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 		if line.Intent == "answer_first" {
 			return b.answerCheckIn(view, listener, choice)
 		}
+		if line.Intent == tellPartIntent {
+			if i, _, ok := b.purposeOf(line.Topic); ok {
+				return b.tellOther(i, view.ObserverID, listener), nil // purposes.go
+			}
+		}
 		if line.Intent == askFoodIntent {
 			return b.askForFood(view.ObserverID, listener, choice), nil
 		}

@@ -25,11 +25,14 @@ import (
 //   - Telling. Townsfolk tell people they trust in the same way, unasked, as
 //     the seed and their natures have it. Who knows what is kept for player
 //     and townsfolk alike.
+//   - Acting on it. Anyone who knows the whole of it, and isn't the keeper,
+//     can tell the other person, which ends it.
 //   - Fairness. When the town is made, a draw is taken again until there are
 //     people to ask who could come to trust a stranger, and a trace on the
 //     street where anyone can see it.
 const (
-	purposeSecret = "old-secret" // old_secret.go
+	purposeSecret  = "old-secret" // The kinds (purpose_stories.go).
+	purposeMissing = "missing-person"
 
 	oldDaysIntent  = "old_days"     // Asking about the old days.
 	tellPartIntent = "tell_old_day" // Telling a part unasked.
@@ -42,10 +45,15 @@ const (
 	partTruth   = "truth" // All of it, told by someone it isn't about.
 
 	endedOwned = "owned_up" // The keeper told the other person.
+	endedTold  = "told"     // Someone else told the other person.
 	endedOut   = "came_out" // Enough of the town knew.
 
 	settledYears = 2 // Years in town that make someone part of its old days.
 )
+
+var purposeKinds = []string{purposeSecret, purposeMissing}
+
+var storyPrefix = map[string]string{purposeSecret: "secret-", purposeMissing: "missing-"}
 
 // OldDaysLine asks someone about the town's past.
 var OldDaysLine = SpeechLine{Topic: "old-days", Intent: oldDaysIntent, Tone: "curious"}
@@ -64,6 +72,10 @@ type Purpose struct {
 	Ended   string              `json:",omitempty"`
 	EndTick int64               `json:",omitempty"`
 	Draw    int                 `json:",omitempty"` // How many times the seed drew again to make it fair.
+	// A missing person's only.
+	Missing string `json:",omitempty"` // Their name: they aren't in town.
+	Answer  int64  `json:",omitempty"` // When an answer comes to the letter they were sent.
+	Came    bool   `json:",omitempty"` // It has come.
 }
 
 func (p Purpose) about(id string) bool { return id == p.Keeper || id == p.Other }
@@ -117,7 +129,7 @@ func (b *Town) addPurposes() {
 	var made []Purpose
 	for n := range b.purposeCount() {
 		for draw := range maxDraws {
-			p, ok := b.drawSecret(drawStream(fmt.Sprint("purpose/", n), draw), used)
+			p, ok := b.drawPurpose(drawStream(fmt.Sprint("purpose/", n), draw), used)
 			p.Draw = draw
 			if !ok || b.unfair(p) != "" {
 				continue
@@ -155,7 +167,7 @@ func (b *Town) unfair(p Purpose) string {
 // leaveTrace puts what bears a purpose out where it can be seen.
 func (b *Town) leaveTrace(p Purpose) {
 	door := b.Entities[p.Trace]
-	door.CloseDetail = b.secretWords(p, partTrace, "")
+	door.CloseDetail = b.purposeWords(p, partTrace, "")
 	b.Entities[p.Trace] = door
 }
 
@@ -164,13 +176,24 @@ func (b *Town) oldDaysLines(speaker, listener string) []DialogueChoice {
 	if len(b.Purposes) == 0 || b.isChild(listener) || !b.knowsForTalk(speaker, listener) {
 		return nil
 	}
+	var choices []DialogueChoice
+	for i, p := range b.Purposes {
+		if b.couldTellOther(p, speaker, listener) {
+			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: purposeTopic(i, partTruth), Intent: tellPartIntent, Tone: "low"}, Words: b.purposeWords(p, "told", speaker)})
+		}
+	}
 	key := "old-days-ask"
 	for _, p := range b.Purposes {
 		if p.Ended == "" && p.Keeper == listener && len(p.Known[speaker]) > 0 && speaker != p.Other {
 			key = "old-days-press" // They know something, and it's about this person.
 		}
 	}
-	return []DialogueChoice{{Line: OldDaysLine, Words: b.oldDaysWords(key, speaker, listener, nil)}}
+	return append(choices, DialogueChoice{Line: OldDaysLine, Words: b.oldDaysWords(key, speaker, listener, nil)})
+}
+
+// couldTellOther reports whether someone knows enough to tell the other person.
+func (b *Town) couldTellOther(p Purpose, id, other string) bool {
+	return p.Ended == "" && other == p.Other && id != p.Keeper && id != other && p.knowsWhole(id)
 }
 
 func (b *Town) oldDaysWords(key, id, other string, vars map[string]string) string {
@@ -207,10 +230,19 @@ func (b *Town) answerOldDays(x *Exchange, speaker, listener string) {
 	x.Statement = OldDaysLine
 	closed := ""
 	for i, p := range b.Purposes {
+		if p.Answer != 0 && listener == p.Other {
+			key := "old-days-wrote" // Glad to speak of it now.
+			if p.Came {
+				key = "old-days-answered"
+			}
+			first, _, _ := strings.Cut(p.Missing, " ")
+			x.Reply = b.oldDaysWords(key, listener, speaker, map[string]string{"first": first})
+			return
+		}
 		part := b.partToTell(p, listener, speaker)
 		switch {
 		case part != "" && (p.Ended != "" || b.trusts(listener, speaker) && b.nobodyNear(listener, speaker)):
-			x.Reply = b.secretWords(p, part, listener)
+			x.Reply = b.purposeWords(p, part, listener)
 			x.Statement.Topic = purposeTopic(i, part)
 			return
 		case p.Ended == "" && listener == p.Keeper && len(p.Known[speaker]) > 0 && speaker != p.Other:
@@ -304,7 +336,7 @@ func (b *Town) purposeTalk(id, other string) (spatialEffect, bool) {
 		if id == p.Keeper && other == p.Other {
 			odds := b.rangeFor(key+"own", 15, 40) + e.Warm - e.Nerves
 			if p.Pressed != "" && b.nobodyNear(id, other) && b.chance(key+"owns", day, 100, int64(max(1, odds))) {
-				x := Exchange{Words: b.secretWords(p, "owned", id), Statement: SpeechLine{Topic: purposeTopic(i, partKeeper), Intent: tellPartIntent, Tone: "low"}}
+				x := Exchange{Words: b.purposeWords(p, "owned", id), Statement: SpeechLine{Topic: purposeTopic(i, partKeeper), Intent: tellPartIntent, Tone: "low"}}
 				x.Reply = b.oldDaysWords(b.ownedReply(i), other, id, nil)
 				return b.socialEffect(id, other, x), true
 			}
@@ -319,16 +351,27 @@ func (b *Town) purposeTalk(id, other string) (spatialEffect, bool) {
 			}
 			continue
 		}
+		if b.couldTellOther(p, id, other) && b.nobodyNear(id, other) &&
+			b.chance(key+"tells-them/"+id, day, 100, int64(max(1, b.rangeFor(key+"tell-them/"+id, 5, 20)+e.Warm-e.Nerves))) {
+			return b.tellOther(i, id, other), true
+		}
 		part := b.partToTell(p, id, other)
 		odds := b.rangeFor(key+"tell/"+id, 5, 25) + e.Outgoing - e.Careful
 		if part == "" || !b.trusts(id, other) || !b.nobodyNear(id, other) || !b.chance(key+"tells/"+id+"/"+other, day, 100, int64(max(1, odds))) {
 			continue
 		}
-		x := Exchange{Words: b.secretWords(p, part, id), Reply: b.oldDaysWords("old-days-heard", other, id, nil),
+		x := Exchange{Words: b.purposeWords(p, part, id), Reply: b.oldDaysWords("old-days-heard", other, id, nil),
 			Statement: SpeechLine{Topic: purposeTopic(i, part), Intent: tellPartIntent, Tone: "low"}}
 		return b.socialEffect(id, other, x), true
 	}
 	return spatialEffect{}, false
+}
+
+// tellOther is someone telling the other person what they have put together.
+func (b *Town) tellOther(i int, id, other string) spatialEffect {
+	p := b.Purposes[i]
+	return b.socialEffect(id, other, Exchange{Words: b.purposeWords(p, "told", id), Reply: b.oldDaysWords("old-days-heard", other, id, nil),
+		Statement: SpeechLine{Topic: purposeTopic(i, partTruth), Intent: tellPartIntent, Tone: "low"}})
 }
 
 // ownedReply is how the other person takes being told.
@@ -380,6 +423,8 @@ func (b *Town) notePurpose(event Event) {
 	b.learnPart(i, hearer, part, event.Tick)
 	if p := b.Purposes[i]; teller == p.Keeper && hearer == p.Other && p.Ended == "" {
 		b.endPurpose(i, endedOwned, event.Tick)
+	} else if hearer == p.Other && part == partTruth && p.Ended == "" {
+		b.endPurpose(i, endedTold, event.Tick)
 	}
 }
 
@@ -418,7 +463,12 @@ func (b *Town) enoughToComeOut(i int) int {
 
 // endPurpose settles what it did to the two it was about.
 func (b *Town) endPurpose(i int, how string, tick int64) {
-	b.changePurpose(i, func(p *Purpose) { p.Ended, p.EndTick = how, tick })
+	b.changePurpose(i, func(p *Purpose) {
+		p.Ended, p.EndTick = how, tick
+		if p.Kind == purposeMissing { // Now they know where to write.
+			p.Answer = tick + int64(b.rangeFor(fmt.Sprint("purpose/", i, "/answer"), 3, 10))*minutesPerDay
+		}
+	})
 	p := b.Purposes[i]
 	if how == endedOwned && b.forgives(i) {
 		b.warmTo(p.Other, p.Keeper)
@@ -427,6 +477,20 @@ func (b *Town) endPurpose(i int, how string, tick int64) {
 	}
 	b.coolTo(p.Other, p.Keeper)
 	b.trustLess(p.Other, p.Keeper, 1)
+}
+
+// purposeRounds runs each minute: an answer to a letter comes in its time.
+func (b *Town) purposeRounds(tick int64) {
+	for i, p := range b.Purposes {
+		if p.Answer == 0 || p.Came || tick < p.Answer {
+			continue
+		}
+		b.changePurpose(i, func(p *Purpose) { p.Came = true })
+		if e := b.Entities[p.Other]; !e.Dead {
+			e.Mood = min(e.Mood+2, maxFeeling)
+			b.Entities[p.Other] = e
+		}
+	}
 }
 
 // changePurpose replaces a purpose: an earlier state of the town shares the list.
@@ -438,11 +502,14 @@ func (b *Town) changePurpose(i int, change func(*Purpose)) {
 func (b *Town) validPurposes() error {
 	parts := []string{partWitness, partOther, partKeeper, partTrace, partTruth}
 	for _, p := range b.Purposes {
-		if p.Kind != purposeSecret || !knownSecret(p.Story) || b.Entities[p.Trace].Kind != Door ||
-			!slices.Contains([]string{"", endedOwned, endedOut}, p.Ended) || (p.Ended == "") != (p.EndTick == 0) ||
+		if !knownStory(p.Kind, p.Story) || b.Entities[p.Trace].Kind != Door ||
+			!slices.Contains([]string{"", endedOwned, endedTold, endedOut}, p.Ended) || (p.Ended == "") != (p.EndTick == 0) ||
 			p.Pressed != "" && b.Entities[p.Pressed].Kind != Actor || p.Draw < 0 || p.Draw >= maxDraws ||
 			!p.knows(p.Keeper, partKeeper) || !p.knows(p.Other, partOther) || !p.knows(p.Witness, partWitness) {
 			return fmt.Errorf("invalid hidden purpose %q", p.Story)
+		}
+		if missing := p.Kind == purposeMissing; missing != (p.Missing != "") || (p.Answer != 0) != (missing && p.Ended != "") || p.Came && p.Answer == 0 {
+			return fmt.Errorf("invalid missing person in %q", p.Story)
 		}
 		for _, id := range []string{p.Keeper, p.Other, p.Witness} {
 			if !b.isTownsfolk(id) || b.isChild(id) {

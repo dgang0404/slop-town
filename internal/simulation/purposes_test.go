@@ -22,7 +22,10 @@ func besideAlone(t *testing.T, c *Coordinator, a, z string) {
 		}
 	}
 	for _, id := range []string{a, z} {
-		withTraits(b, id, func(e *SpatialEntity) { e.Placement = Placement{Cell: at}; e.HeldUntil, e.Asleep = 0, false })
+		withTraits(b, id, func(e *SpatialEntity) {
+			e.Placement = Placement{Cell: at}
+			e.HeldUntil, e.Asleep, e.WakeAt = 0, false, 0
+		})
 	}
 	b.now = 5 * 60 // Broad daylight.
 }
@@ -32,7 +35,7 @@ func besideAlone(t *testing.T, c *Coordinator, a, z string) {
 func TestEveryTownHasAPurpose(t *testing.T) {
 	t.Parallel()
 	stories := map[string]int{}
-	for seed := range int64(24) {
+	for seed := range int64(80) {
 		c := townWith(t, seed, TownVillage, 0, -1, nil)
 		b := c.town
 		if len(b.Purposes) != b.purposeCount() || len(b.Purposes) == 0 {
@@ -48,7 +51,7 @@ func TestEveryTownHasAPurpose(t *testing.T) {
 			t.Fatal(seed, err)
 		}
 	}
-	if len(stories) != len(oldSecrets) {
+	if len(stories) != len(purposeStories) {
 		t.Fatal("some stories never turn up", stories)
 	}
 	city := townWith(t, 1, TownCity, 0, -1, nil).town
@@ -66,7 +69,7 @@ func TestEveryTownHasAPurpose(t *testing.T) {
 func TestAStrangerCanFindTheSecret(t *testing.T) {
 	t.Parallel()
 	told := map[string]bool{}
-	for seed := range int64(24) {
+	for seed := range int64(80) {
 		c := townWith(t, seed, TownVillage, 0, -1, nil)
 		b := c.town
 		p := b.Purposes[0]
@@ -102,7 +105,7 @@ func TestAStrangerCanFindTheSecret(t *testing.T) {
 			b.trustMore(p.Witness, player)
 		}
 		words := ask(p.Witness, partWitness)
-		if strings.Contains(words, "{") || !strings.Contains(words, b.Entities[p.Other].Name) {
+		if strings.Contains(words, "{") || !strings.Contains(words, b.Entities[p.Other].Name) && (p.Missing == "" || !strings.Contains(words, p.Missing)) {
 			t.Fatal(seed, words)
 		}
 		besideAlone(t, c, player, p.Keeper)
@@ -131,7 +134,7 @@ func TestAStrangerCanFindTheSecret(t *testing.T) {
 			t.Fatal(seed, "never owned up")
 		}
 	}
-	if len(told) != len(oldSecrets) {
+	if len(told) != len(purposeStories) {
 		t.Fatal("not every story was tried", told)
 	}
 }
@@ -196,5 +199,52 @@ func TestASecretCanBeMissed(t *testing.T) {
 	}
 	if len(c.town.Purposes[0].Known[player]) != 0 || !restores(t, c.town, c) {
 		t.Fatal("the player knows something they never found out")
+	}
+}
+
+// The player can tell the person left behind what they've put together; a
+// letter goes, and an answer comes days later.
+func TestTellingThemWhereTheirCousinWent(t *testing.T) {
+	t.Parallel()
+	var c *Coordinator
+	for seed := int64(0); ; seed++ {
+		if c = townWith(t, seed, TownVillage, 0, -1, nil); c.town.Purposes[0].Kind == purposeMissing {
+			break
+		}
+	}
+	b := c.town
+	p := b.Purposes[0]
+	for _, e := range b.Entities {
+		if e.Name == p.Missing {
+			t.Fatal("the missing person is in town")
+		}
+	}
+	withTraits(b, p.Other, func(e *SpatialEntity) {
+		e.Affection = map[string]int{player: 1}
+		e.AffectionFade = map[string]int{player: b.affectionStep()}
+	})
+	besideAlone(t, c, player, p.Other)
+	tell := SpeechLine{Topic: purposeTopic(0, partTruth), Intent: tellPartIntent, Tone: "low"}
+	if r := c.Submit(player, spatialProposal(c, "guess", ActionSpeak, ActionArgs{Target: p.Other, Speech: tell})); r.Status == "accepted" {
+		t.Fatal("told something the player doesn't know", r)
+	}
+	b = c.town
+	b.learnPart(0, player, partWitness, 1)
+	b.learnPart(0, player, partTrace, 1)
+	besideAlone(t, c, player, p.Other)
+	r := c.Submit(player, spatialProposal(c, "tell", ActionSpeak, ActionArgs{Target: p.Other, Speech: tell}))
+	b = c.town
+	if r.Status != "accepted" || b.Purposes[0].Ended != endedTold || b.Purposes[0].Answer == 0 || !restores(t, b, c) {
+		t.Fatal(r, b.Purposes[0])
+	}
+	b.purposeRounds(b.Purposes[0].Answer - 1)
+	if b.Purposes[0].Came {
+		t.Fatal("the answer came early")
+	}
+	b.purposeRounds(b.Purposes[0].Answer)
+	x := Exchange{}
+	b.answerOldDays(&x, player, p.Other)
+	if first, _, _ := strings.Cut(p.Missing, " "); !b.Purposes[0].Came || !strings.HasPrefix(x.Reply, first+" wrote back.") {
+		t.Fatal(x.Reply)
 	}
 }

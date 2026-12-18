@@ -1,6 +1,6 @@
 # Hidden purposes
 
-What a town is secretly about (roadmap A19, master design 13.2). The [murder mystery](murder-mystery.md) is one kind, and comes as a pack. The four here are base game. Step 1 is built.
+What a town is secretly about (roadmap A19, master design 13.2). The [murder mystery](murder-mystery.md) is one kind, and comes as a pack. The four here are base game. Steps 1 and 2 are built.
 
 ## The owner's answers (18 December 2026, by the question tool)
 
@@ -39,7 +39,7 @@ Townsfolk can find out, pass it on, or act on it by the same rules as the player
 
 ### Step 1: the shared parts and the old secret
 
-Code: `purposes.go` (shared parts), `old_secret.go` (the stories), `old_days.sql` (the words).
+Code: `purposes.go` (shared parts), `purpose_stories.go` (the stories), `old_days.sql` (the words).
 
 - **Five stories:** who really began a shop, a letter never handed on, who was thanked for what somebody else did, whose work won the prize, and a borrowed clock.
 - **Who knows what:** the keeper did it, the other person was hurt by it, and a witness half saw. Something on a door on the street bears it out, for anyone who looks closely. Two parts are enough to see the whole.
@@ -51,3 +51,10 @@ Code: `purposes.go` (shared parts), `old_secret.go` (the stories), `old_days.sql
 Not built: overhearing a secret being told. Tellers wait until nobody is near, so only someone hidden could hear it.
 
 Checks, 18 December 2026: build and vet clean; the short tests pass for simulation, storage and the lexicon; the word database matches its SQL files. All five stories were found out by a player with no standing, in tests. The full check and the printouts were not run.
+
+### Step 2: the missing person
+
+- **Four stories:** a cousin who left with a company of players, after a quarrel, to study the stars, or to get away from a life others had arranged.
+- **The same parts:** the keeper helped them go and promised to say nothing, the cousin left behind doesn't know why, and a witness saw them leave. The trace is on the door they left by. The missing person has a name but isn't in town.
+- **How it ends:** once the person left behind knows, they write, and an answer comes a seeded three to ten days later. After that they're glad to talk about it.
+- **Added for every kind:** anyone who has put the whole of it together can tell the person it hurt, player or townsperson.
