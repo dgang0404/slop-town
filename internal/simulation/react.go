@@ -110,18 +110,7 @@ func (b *Town) reactionsTo(e Event) []reaction {
 			if id == victim || p.Dead { // Asleep, they wake to the news.
 				continue
 			}
-			steps := 1
-			switch {
-			case home != nil && home.livesIn(id):
-				steps = 2 * maxMood
-			case b.likes(id, victim):
-				steps = 2
-			case p.Nerves > 0 && p.Nerves <= calmLevel:
-				steps = 0
-			}
-			if b.hasDeathHits() {
-				steps = b.deathSteps(id, victim, home != nil && home.livesIn(id)) // Each person in their own way (death_hits.go).
-			}
+			steps := b.deathSteps(id, victim, home != nil && home.livesIn(id))
 			steps = max(steps-p.Loss.level(hardened), 0)
 			if steps > 0 || b.hasLoss() {
 				out = append(out, reaction{who: id, feeling: feelLow, steps: steps, about: victim, kind: memoryDeath})
@@ -171,7 +160,7 @@ func (b *Town) react(r reaction) FeltChange {
 		}
 	}
 	if r.kind == memoryDeath && b.hasLoss() {
-		p.Loss = b.afterLoss(r.who, p)
+		p.Loss = b.weightedLoss(r.who, p, r.steps)
 	}
 	b.Entities[r.who] = p
 	return felt

@@ -66,3 +66,15 @@ func TestBondMovingIn(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestFeltLossWeights(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	b.beginWalkingOut(a, z, 1)
+	b.now = tickAt(2, 300)
+	drift := b.lossWeight(a, z, "drift", true, false)
+	b.now = tickAt(1500, 300)
+	if b.lossWeight(a, z, "betrayal", false, false) <= drift || b.deathSteps(a, z, true) <= drift {
+		t.Fatal("duration and ending had no effect")
+	}
+}
