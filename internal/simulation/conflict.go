@@ -53,6 +53,10 @@ func (b *Town) residentBonds(a, z string) []DialogueChoice {
 	day := uint64(townDay(b.now))
 	return slices.DeleteFunc(b.bondChoices(a, z), func(c DialogueChoice) bool {
 		switch c.Line.Topic {
+		case "secret":
+			return !b.chance("stray/"+a, day, noticeOutOf, int64(pressure+e.Curious-e.Affection[e.Partner]))
+		case "confess":
+			return !b.chance("honesty/"+a, day, noticeOutOf, int64(e.Warm+e.Nerves-e.Careful))
 		case "quarrel":
 			return !b.chance("quarrel/"+a+"/"+z, day, 100, int64(pressure))
 		case "split", "divorce", "apart", "silence", "fallout":
@@ -123,7 +127,10 @@ func (b *Town) endTie(a, z, ending string, day int64) {
 			e.Loss = b.weightedLoss(id, e, weight)
 		} else if left {
 			e.Mood = min(maxMood, e.Mood+1)
-			e.MoodFade = b.moodStepFor(id, e.Mood)
+			e.MoodFade = 0
+			if e.Mood != 0 {
+				e.MoodFade = b.moodStepFor(id, e.Mood)
+			}
 		}
 		if love {
 			e.Partner = ""

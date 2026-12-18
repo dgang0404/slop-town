@@ -7,6 +7,7 @@ import "maps"
 // relationships only once an event is committed to the staged town.
 type Bond struct {
 	RefusedUntil, Since, Last, LastTalk           int64
+	Secret, Denied                                bool
 	AtOdds, Separated, Estranged, Former, Jealous bool
 	SpaceBy                                       string
 	Engaged                                       bool
@@ -103,6 +104,7 @@ func (b *Town) bondChoices(a, z string) []DialogueChoice {
 	}
 	var choices []DialogueChoice
 	add := func(key string) { choices = append(choices, b.socialChoice(a, z, key, "bond")) }
+	choices = append(choices, b.privateChoices(a, z)...)
 	if b.conflictChoices(a, z, r, add) || day <= r.RefusedUntil {
 		return choices
 	}
@@ -167,6 +169,19 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 		}
 		topic = "flirt"
 	}
+	if topic == "secret" && !b.willing(z, a, townDay(b.now)) {
+		answer = "no"
+	}
+	if topic == "challenge" {
+		if !e.Bonds[a].Secret || b.chance("excuse/"+z, uint64(b.now), noticeOutOf, int64(e.Careful+e.Nerves)) {
+			answer = "no"
+		} else {
+			answer = "yes"
+		}
+	}
+	if topic == "confess" || topic == "tell-date" || topic == "rumour-date" {
+		answer = "yes"
+	}
 	if unilateral(topic) {
 		answer = "yes"
 	}
@@ -181,14 +196,18 @@ func (b *Town) applyBond(e Event) {
 	a, z := e.ActorID, e.Payload.Target
 	day := townDay(e.Tick)
 	topic := x.Statement.Topic
+	if b.applyDisclosure(e) {
+		return
+	}
 	if b.applyConflict(e) {
 		return
 	}
 	if topic == "outing" {
+		b.seeDate(e)
 		b.finishTrip(a, z, x.Delivery == "yes")
 		return
 	}
-	if x.Delivery == "yes" && (topic == "time" || topic == "date") {
+	if x.Delivery == "yes" && (topic == "secret" || topic == "time" || topic == "date") {
 		b.arrangeTrip(a, z, topic, e.Tick)
 	}
 	if x.Delivery == "yes" {
@@ -222,6 +241,9 @@ func (b *Town) applyBond(e Event) {
 func (b *Town) bondReactions(e Event) []reaction {
 	x := e.Payload.Dialogue
 	a, z := e.ActorID, e.Payload.Target
+	if x.Statement.Topic == "challenge" || x.Statement.Topic == "confess" || x.Statement.Topic == "tell-date" || x.Statement.Topic == "rumour-date" {
+		return nil
+	}
 	if x.Statement.Topic == "quarrel" {
 		return []reaction{{who: a, about: z, kind: memoryQuarel, feeling: feelIrritated, steps: b.rangeFor("argument/"+a, 1, maxFeeling)}, {who: z, about: a, kind: memoryQuarel, feeling: feelIrritated, steps: b.rangeFor("argument/"+z, 1, maxFeeling)}}
 	}

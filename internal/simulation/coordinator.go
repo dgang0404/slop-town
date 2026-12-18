@@ -609,6 +609,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				}
 			}
 		}
+		if d := nextTown.Entities[actorID].DateEvidence; d != nil && d.Tick == next.Tick() && d.Saw {
+			result.Message += "\n" + nextTown.dateWords(actorID, "noticed-date", d)
+		}
 		if news := nextTown.funeralNews(town, actorID); news != "" {
 			result.Message += "\n" + news // After what was seen (funeral.go).
 		}
