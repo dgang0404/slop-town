@@ -66,8 +66,8 @@ A pack adds an activity as data with the answers in point 3, and gets hunger, th
 1. **With jobs (roadmap step 6), before the work tasks:** the shared rule, peckish, the activity data and breaks; then work uses them.
 2. **Also in step 6, once work has it:** what the base game already has: hobbies, cards, sports, darts and bug collecting.
 3. **The arcade and later pastimes** declare theirs when they're built.
-4. **The town's new places and the council** (steps 11 and 12) use the same data: rations and the free kitchen are more ways to eat.
-5. **The hobby packs** (step 24) declare theirs. [The modder's guide](release-and-tools.md) explains how.
+4. **The town's new places and the council** (step 12) use the same data: rations and the free kitchen are more ways to eat.
+5. **The hobby packs** (step 24) declare theirs. [The modder's guide](release-and-tools.md) will explain how.
 
 **Done when:** one function gives the modifier and every check on doing something well uses it; a hungry worker does worse than the same worker fed, over many seeded shifts; a break takes real minutes and the activity carries on after it; a counter left alone makes customers wait; an overdone break can be noticed and an ordinary one can't; a test activity added only as data gets all of this; the player and a townsperson get the same results; saves restore in the middle of a break; the short tests pass.
 
