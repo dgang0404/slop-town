@@ -52,3 +52,17 @@ func TestBondSharedTrip(t *testing.T) {
 		}
 	}
 }
+
+func TestBondMovingIn(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	b.beginWalkingOut(a, z, 1)
+	former := b.homeOf(z).FloorID
+	b.moveTogether(a, z)
+	if b.homeOf(a) != b.homeOf(z) || !b.homeOn(former).Vacant {
+		t.Fatal("homes unchanged")
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -113,6 +113,7 @@ func homeFor(difficulty string) string {
 
 // Home is one person's place to live, on a floor of its own.
 type Home struct {
+	Vacant       bool   `json:",omitempty"`
 	Kind         string // What sort of home it is: “apartment” for now.
 	Owner        string // Whose home it is.
 	FloorID      string // The home's own floor plan.
@@ -276,7 +277,7 @@ func (b *Town) homeAt(cell CellPosition) *Home {
 // every use; households are only made with the town (family.go), and
 // whatever changes one in play must reset the index.
 func (b *Town) homeOf(id string) *Home {
-	if b.Home != nil && b.Home.Owner == id {
+	if b.Home != nil && b.Home.livesIn(id) {
 		return b.Home
 	}
 	i, ok := b.residentIndex[id]

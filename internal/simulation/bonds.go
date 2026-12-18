@@ -7,6 +7,7 @@ import "maps"
 // relationships only once an event is committed to the staged town.
 type Bond struct {
 	RefusedUntil, Since, Last, LastTalk int64
+	Engaged                             bool
 	Outings, Support                    int
 	LastOuting                          string
 	Rank                                int
@@ -100,6 +101,7 @@ func (b *Town) bondChoices(a, z string) []DialogueChoice {
 	}
 	var choices []DialogueChoice
 	add := func(key string) { choices = append(choices, b.socialChoice(a, z, key, "bond")) }
+	b.commitmentChoices(a, z, r, add)
 	if e.Partner == z || r.Rank > 0 || b.kin(a, z) {
 		if b.mourns(z) != "" || b.Entities[z].Mood < 0 {
 			add("support")
@@ -177,6 +179,9 @@ func (b *Town) applyBond(e Event) {
 	}
 	if x.Delivery == "yes" && (topic == "time" || topic == "date") {
 		b.arrangeTrip(a, z, topic, e.Tick)
+	}
+	if x.Delivery == "yes" {
+		b.commitTogether(e)
 	}
 	if x.Delivery == "no" {
 		b.declined(a, z, day)

@@ -31,6 +31,9 @@ var startingBond = map[string]int{"married": 8, "dating": 7, "family": 9}
 
 // Household lists who lives in one home, for developer tools.
 func (h Home) household() []string {
+	if h.Vacant {
+		return nil
+	}
 	if len(h.Members) == 0 {
 		return []string{h.Owner}
 	}
@@ -283,6 +286,9 @@ func (b *Town) isChild(id string) bool { return len(b.Entities[id].Parents) > 0 
 // validHousehold checks who lives together: one person, or a married couple
 // and their children.
 func (b *Town) validHousehold(members []string) error {
+	if len(members) == 2 && b.Entities[members[0]].Partner == members[1] {
+		return nil
+	}
 	if len(members) == 1 {
 		return nil
 	}
@@ -320,10 +326,7 @@ func (b *Town) validFamilies() error {
 		if e.Married && e.Partner == "" {
 			return fmt.Errorf("married to nobody: %q", id)
 		}
-		// A married couple live together; a couple dating, apart.
-		if e.Partner != "" && b.homeOf(id) != nil && b.homeOf(id).livesIn(e.Partner) != e.Married {
-			return fmt.Errorf("%q and their partner live in the wrong homes", id)
-		}
+		// Sharing a home is a separate decision.
 		if len(e.Parents) > 0 && b.homeOf(id) != nil && !b.homeOf(id).livesIn(e.Parents[0]) {
 			return fmt.Errorf("%q doesn't live with their parents", id)
 		}
