@@ -92,8 +92,14 @@ The simulation draws a mix from the seed and the person’s ID, including later 
 
 Checks included a choice through submission and restore, varied rolls under the same trigger, criticism, flares, work outcomes, conflicting accounts and repair. The turn test caught a menu that rolled for the previous minute. Live and saved menus now look at the same pending turn that resolves the action. The test for disputed accounts uses the ordinary notebook recorder so that the person asking and the person answering cannot be interchanged.
 
-Step 7, courtship and the course of a relationship, waits for roadmap step 5. Intimate scenes belong to the separately distributed pack. The owner’s judgement on variety and tone waits for the marked read.
+**Step 7 built with B8 on 18 December.** Intimate scenes belong to the separately distributed pack. The owner’s judgement on variety and tone waits for the marked read.
 
 **A day in a saved village.** On seed 42, `sloptown run -days 1 -town village` finished 1,440 turns and recorded 3,505 events. Of 11 conversations, five used a chosen delivery and one showed a flare. At event 1669 a tired speaker said “Oh! I can’t take one more thing today.” The reply was “Don’t take it out on me.” The saved explanation gave tiredness, a chance of 3 in 50 and a roll of 0. The output of `why` was identical during play and after the day ended. The saved player’s `profile` showed all seven levels. The day-one notebook read succeeded. This is one observed example, too small a sample to judge long-term frequency.
 
 **Replies, later the same day.** A reply now answers the remark it follows, and someone called out to their face owns it or denies it ([richer words](richer-words.md#a-second-pass-over-step-4-18-december-2026)).
+
+### Shadow sides in relationships
+
+Each of the seven can change the pull of an encounter, the reception of a flirt or date, how an outing goes, the pressure to quarrel or leave, and the chance of making peace. The attraction and friction checks use different qualities of the other person. Someone who likes to take charge might be drawn to a quieter person yet clash with their careful planning. The same trait can make leaving less likely. The simulation uses the leanings showing at that moment and how the listener takes the delivery. A quarrel can use the speaker’s own words for that leaning. The event carries the reading for the developer explanation.
+
+`TestSevenLove` checks every leaning at each stage and checks that even a strong showing cannot cancel a refusal. The player’s reply remains their own. The owner’s marked read is still pending.

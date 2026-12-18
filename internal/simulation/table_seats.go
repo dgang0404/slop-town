@@ -32,8 +32,8 @@ type table struct {
 // sits.
 func (b *Town) tableSpot() (Placement, bool) {
 	guest := url.PathEscape(b.WorldID) + "/guest"
-	if h := b.homeOf(guest); h != nil && h.Post != (CellPosition{}) {
-		return Placement{Cell: h.Post}, true
+	if post := b.tablePost(guest); post != (CellPosition{}) {
+		return Placement{Cell: post}, true
 	}
 	e := b.Entities[guest]
 	return e.Placement, e.Kind == Actor && e.Seated

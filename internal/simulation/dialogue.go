@@ -240,6 +240,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	}
 
 	choices = b.toneChoices(view.ObserverID, listener, choices)
+	choices = append(choices, b.socialChoices(view.ObserverID, listener)...)
 	if c := b.asideFor(view.ObserverID, listener); c.Words != "" {
 		choices = append(choices, c.DialogueChoice)
 	}
@@ -615,7 +616,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		}
 	case "greet":
 		x.Reply = b.greetReply()
-		if b.recognizes(listener, speaker) {
+		if b.knowsGreeting(listener, speaker) {
 			x.Reply = b.greetKnownReply()
 			if b.cameToSee(listener, speaker, b.now) {
 				x.Reply = b.phrase("seek-greet-back", "Good to see you.") // They came looking for you (seek.go).

@@ -603,11 +603,17 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			if e.Kind == "actors_conversed" && e.Payload.Target == actorID {
 				switch e.Payload.Dialogue.Statement.Intent {
+				case "bond", "personal", "joke":
+					interrupted = true
+					result.Message += "\n" + nextTown.lineAt("social-heard", "", map[string]string{"who": capitalized(nextTown.theName(e.ActorID)), "words": e.Payload.Dialogue.Words}, wordMoment{person: e.ActorID, key: actorID, tick: e.Tick})
 				case hobbyAskIntent, hobbyInviteIntent, showAskIntent:
 					interrupted = true
 					result.Message += "\n" + nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go, hobby_show.go).
 				}
 			}
+		}
+		if d := nextTown.Entities[actorID].DateEvidence; d != nil && d.Tick == next.Tick() && d.Saw {
+			result.Message += "\n" + nextTown.dateWords(actorID, "noticed-date", d)
 		}
 		if news := nextTown.funeralNews(town, actorID); news != "" {
 			result.Message += "\n" + news // After what was seen (funeral.go).
@@ -663,8 +669,15 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				}
 			}
 		}
+		if m := nextTown.Entities[actorID].Comic; m != nil && m.Tick == next.Tick() && m.Reaction != "" {
+			result.Message += "\n" + nextTown.socialLine(actorID, actorID, m.Reaction)
+		}
 		if p.Action == ActionWait {
 			noticed, why := nextTown.waitNoticed(town, scope, actorID, events, scene, next.Tick())
+			if !noticed {
+				result.Message += why
+				why = ""
+			}
 			noticed = noticed || interrupted
 			var stop string
 			result.ContinueWalk, stop = nextTown.continueWait(p, next.Tick(), noticed, why)

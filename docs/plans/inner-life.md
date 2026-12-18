@@ -367,20 +367,13 @@ The `go test ./...` suite (internal/simulation 151 s), the phase 0 check script 
 
 ### Story pull: couples forming (13 December 2026)
 
-Finding someone to love still meant having a partner, and a partner was only ever set when the town was made. Two unattached adults can now grow close in play, the same way for the player and the townsfolk. It is a story pull, not a plot: nobody is paired off, and a missed chance is a missed chance.
+The original walk-out rule grew into [B8](relationships.md) on 18 December. People can grow drawn through repeated meetings, even while seeing someone. The feeling is private and one-way. Only unrelated adults can date. Attraction follows the person’s orientation. Someone drawn to no one can still choose companionship on affection.
 
-- **Drawn to.** A hidden, one-way feeling, like liking and trust. It grows when two unattached grown-ups keep meeting: at a regular spot, on a friend-seeking trip, or on a hobby trip. Family does not count. Children do not. Someone already walking out or married does not. Nothing is said. Walking out is a choice once both are drawn enough; liking makes a yes more likely, but is not required. **Owner:** whether a yes should wait on liking as well. The placeholder is a crush from meetings, because on seed 7 the people someone grew close to were never the people they already liked.
-- **Pace.** Each person has a seeded readiness. A careful person grows slower and more surely, and rarely toward someone who does not like them back. An easygoing person grows faster and sometimes misjudges. Someone hoping to find love grows more readily. Later steps take longer.
-- **Walking out.** It is a choice. The player types `walk out with NAME`, in reach, in their own words if they add them. Townsfolk ask only when they are together and free, by need and nature, and the other person can say no. Both have to be drawn enough. A yes sets them as a couple who date and live apart, as couples at town-making do. A no is the end of that ask; they can still grow close later.
-- **Drifting.** A couple who started walking out in play, and are not married, can drift apart if they stop meeting for a seeded while and the feeling has gone. Seeded couples and marriages are left as they are. **Owner:** whether marriages, moving in, or seeded couples splitting belong in play at all. This step does not do those.
-- **What is seen.** Someone close enough sees two people walking out together. There are no numbers, meters or hints. A good reader of the town only notices the pair, not why.
-- **Owner:** how drawn two people must be before either will ask, and how quickly a crush cools, are placeholders to tune. So is how long a new couple can go without meeting before they drift. Growing close currently starts from meetings, not from a liking bar.
+The owner’s 15 December answer is built. Each person needs liking too unless a crush reaches their own higher threshold. Outgoing, charm, caution, mood, recent refusals and a hope of finding someone all affect the timing. A cautious person can wait for more signs that the feeling is returned. A crush cools at a personal pace.
 
-Trust, fading and friendly-talk warmth are left alone. Regulars, seeking, and small talk each get one call into this rule. Daily cooling and townsfolk asking live in the outings loop, not in those files.
+A single person can invite someone on a casual date through talk. After a shared date, either can ask for exclusivity in reach, through talk or `walk out with NAME`. Only a mutual yes meets the goal of finding love. The person asked can say no. A player can leave a question unanswered. An existing couple can drift apart even if they were together when the town began. A marriage can lead to separation and reconciliation or divorce. For the three-week comparison across 32 seeds see [relationships](relationships.md#courtship-measurement).
 
-**Owner's answers, 15 December 2026:** a yes needs liking too, unless the attraction is strong enough alone; when someone asks depends on outgoing, charm and nature; a crush cools at a seeded pace. Flirting, dates, weddings, moving in and breaking up are planned in [relationships](relationships.md).
-
-### Checks
+### Checks on the original 13 December build
 
 A careful person grows close more slowly than an easygoing one, and neither grows nothing. The feeling is one-way. Asking someone who is not drawn is a no, not a pairing. Two people who say yes start walking out, live apart, and that save restores. Someone close enough sees them; the couple do not note themselves. The line has no numbers. A couple who started walking out in play, and have stopped meeting, can drift. A couple the seed made does not.
 

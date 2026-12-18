@@ -1,0 +1,348 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "maps"
+
+// Records are directional. Mutual choices are written to both notebooks of
+// relationships only once an event is committed to the staged town.
+type Bond struct {
+	RefusedUntil, Since, Last, LastTalk, LastDate int64
+	Secret, Denied                                bool
+	AtOdds, Separated, Estranged, Former, Jealous bool
+	Offer                                         string
+	OfferTick                                     int64
+	SpaceBy                                       string
+	Engaged                                       bool
+	Outings, Support                              int
+	LastOuting                                    string
+	Rank                                          int
+}
+
+func (b *Town) changeBond(a, z string, change func(*Bond)) {
+	e := b.Entities[a]
+	r := e.Bonds[z]
+	change(&r)
+	next := maps.Clone(e.Bonds)
+	if next == nil {
+		next = map[string]Bond{}
+	}
+	next[z] = r
+	e.Bonds = next
+	b.Entities[a] = e
+}
+
+func (b *Town) adults(a, z string) bool {
+	if h := b.Home; h != nil && h.Reason == "cousin" && ((a == h.Owner && z == h.Host) || (a == h.Host && z == h.Owner)) {
+		return false
+	}
+	if a == z || b.isChild(a) || b.isChild(z) || b.isFamily(a, z) || b.related(a, z) {
+		return false
+	}
+	for _, id := range []string{a, z} {
+		e := b.Entities[id]
+		if e.Kind != Actor || e.Dead {
+			return false
+		}
+	}
+	return true
+}
+
+func (b *Town) canFancy(a, z string) bool {
+	if !b.adults(a, z) {
+		return false
+	}
+	return b.matchesAttraction(a, z)
+}
+func (b *Town) matchesAttraction(a, z string) bool {
+	who := b.Entities[z].Identity
+	switch b.Entities[a].Attraction {
+	case "women":
+		return who == "woman" || who == "trans woman" || who == "trans-woman"
+	case "men":
+		return who == "man" || who == "trans man" || who == "trans-man"
+	case "nonbinary", "nonbinary people":
+		return who == "nonbinary person" || who == "nonbinary"
+	case "any", "people of any gender":
+		return true
+	}
+	return false
+}
+
+// Someone who feels no attraction can choose companionship on affection alone.
+func (b *Town) willing(id, other string, day int64) bool {
+	a := b.Entities[id]
+	if !b.adults(id, other) || day <= a.Bonds[other].RefusedUntil {
+		return false
+	}
+	need := b.askLevel(id)
+	if a.Attraction == "none" || a.Attraction == "no one" {
+		return a.Affection[other] >= max(likedLevel, need+b.rangeFor("companionship/"+id, 1, traitMiddle)) && !b.distrusts(id, other)
+	}
+	strength := a.DrawnTo[other]
+	swept := b.rangeFor("swept/"+id, drawnAskCeil, maxDrawn)
+	return b.canFancy(id, other) && strength >= need && (b.likes(id, other) || strength >= swept)
+}
+
+func eagerness(e SpatialEntity) int { return e.Mood + e.Outgoing - traitMiddle }
+func (b *Town) declined(a, z string, day int64) {
+	until := day + int64(b.rangeFor("refusal/"+a, 1, b.askLevel(a)))
+	for _, p := range [][2]string{{a, z}, {z, a}} {
+		b.changeBond(p[0], p[1], func(r *Bond) { r.RefusedUntil = until })
+	}
+}
+
+func (b *Town) meetAgain(a, z string, day int64) {
+	e := b.Entities[a]
+	if e.SeenDays[z] > 1 && !e.Bonds[z].Estranged && !b.distrusts(a, z) && b.chance("friend/meet/"+a+"/"+z, uint64(day), uint64(b.rangeFor("friendly/"+a, maxOutgoing, noticeOutOf)), int64(e.Warm+b.Entities[z].Charm+e.Mood)) {
+		b.warmTo(a, z)
+	}
+	if e.Partner == z || e.Bonds[z].Rank > 0 {
+		b.changeBond(a, z, func(r *Bond) { r.Last = day })
+	}
+}
+func (b *Town) kin(a, z string) bool {
+	return b.Entities[a].Partner != z && !b.Entities[a].Bonds[z].Former && (b.related(a, z) || b.isFamily(a, z))
+}
+func (b *Town) bondChoices(a, z string) []DialogueChoice {
+	e := b.Entities[a]
+	r := e.Bonds[z]
+	day := townDay(b.now)
+	if a == z || !e.aware() || !b.Entities[z].aware() {
+		return nil
+	}
+	var choices []DialogueChoice
+	add := func(key string) { choices = append(choices, b.socialChoice(a, z, key, "bond")) }
+	choices = append(choices, b.privateChoices(a, z)...)
+	if r.LastDate > 0 {
+		add("stop-dating")
+	}
+	if b.conflictChoices(a, z, r, add) || day <= r.RefusedUntil {
+		return choices
+	}
+	b.commitmentChoices(a, z, r, add)
+	if b.canInviteOnDate(a, z) {
+		choices = append(choices, b.invitation(a, z, "casual"))
+	}
+	if e.Partner == z || r.Rank > 0 || b.kin(a, z) {
+		if b.mourns(z) != "" || b.Entities[z].Mood < 0 {
+			add("support")
+		}
+		if b.freeForTrip(a) && b.freeForTrip(z) && len(b.Businesses) > 0 {
+			key := "time"
+			if e.Partner == z {
+				key = "date"
+			}
+			choices = append(choices, b.invitation(a, z, key))
+		}
+	}
+	if b.kin(a, z) {
+		if r.Rank == 0 {
+			add("kin")
+		}
+	} else if e.Partner != z {
+		if r.Rank == 0 && e.Affection[z] >= max(likedLevel, b.askLevel(a)) {
+			add("friend")
+		}
+		if b.canFancy(a, z) && (e.DrawnTo[z] > 0 || b.chance("curious/"+a+"/"+z, uint64(day), noticeOutOf, int64(e.Curious+e.Mood))) {
+			if b.readiness(a) <= introvertedLevel {
+				add("look")
+			} else {
+				add("flirt")
+			}
+			if b.humour(a) == "tease" || b.readiness(a) >= outgoingLevel {
+				add("banter")
+			}
+		}
+	}
+	for i, c := range choices {
+		if c.Line.Topic == "quarrel" {
+			if r, ok := b.spokenLean(a, z); ok {
+				choices[i].Words = b.socialLine(a, z, r.Name)
+			}
+		}
+	}
+	return choices
+}
+func flirting(topic string) bool { return topic == "flirt" || topic == "look" || topic == "banter" }
+func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
+	topic := c.Line.Topic
+	e := b.Entities[z]
+	answer := "no"
+	tone := "gently"
+	if topic == "banter" {
+		tone = "teasing"
+	}
+	score := e.Warm + e.Affection[a] + e.Trust[a] + e.Mood + b.Entities[a].Charm
+	if b.ToneReception(a, z, tone) == "bristled" {
+		score -= e.Nerves
+	}
+	score += b.loveShift(z, a, topic) + b.loveShift(a, z, topic)
+	if !b.distrusts(z, a) && b.chance("bond/answer/"+z+"/"+a+"/"+topic, uint64(townDay(b.now)), uint64(noticeOutOf+e.Careful), int64(score)) {
+		answer = "yes"
+	}
+	if topic == "friend" && !b.likes(z, a) {
+		answer = "no"
+	}
+	if flirting(topic) {
+		if !b.canFancy(z, a) {
+			answer = "no"
+		} else if !b.chance("flirt/notice/"+z, uint64(b.now), noticeOutOf, int64(b.noticing(z)+b.Entities[a].Charm)) {
+			answer = "missed"
+		}
+		topic = "flirt"
+	}
+	if topic == "casual" && !b.openToDate(z, a, townDay(b.now)) {
+		answer = "no"
+	}
+	if topic == "secret" && !b.willing(z, a, townDay(b.now)) {
+		answer = "no"
+	}
+	if topic == "challenge" {
+		if !e.Bonds[a].Secret || b.chance("excuse/"+z, uint64(b.now), noticeOutOf, int64(e.Careful+e.Nerves)) {
+			answer = "no"
+		} else {
+			answer = "yes"
+		}
+	}
+	if topic == "confess" || topic == "tell-date" || topic == "rumour-date" {
+		answer = "yes"
+	}
+	if unilateral(topic) {
+		answer = "yes"
+	}
+	reply := topic + "-" + answer
+	if r := b.Entities[a].Bonds[z]; topic == "tell-date" && r.Rank > 0 && !r.Estranged {
+		reply = "confide-yes"
+	}
+	if (topic == "tell-date" || topic == "rumour-date") && b.aboutTheirPartner(z, b.Entities[a].DateEvidence) {
+		reply = "partner-told"
+	}
+	if topic == "quarrel" {
+		if r, ok := b.spokenLean(a, z); ok {
+			reply = r.Name + "-back" // Answer the complaint that was made.
+		}
+	}
+	x := Exchange{Statement: c.Line, Words: c.Words, Delivery: answer, Reply: b.socialLine(z, a, reply)}
+	effect := b.socialEffect(a, z, x)
+	if r, ok := b.spokenLean(a, z); ok {
+		b.traceShadow(a, z, r)
+		effect.payload.Shadow = &ShadowEvidence{Speaker: r}
+	}
+	return effect
+}
+func (b *Town) applyBond(e Event) {
+	x := e.Payload.Dialogue
+	a, z := e.ActorID, e.Payload.Target
+	if x.Statement.Intent == "personal" && x.Statement.Topic == "wed-news" {
+		b.toldWedding(a, z)
+	}
+	if x.Statement.Intent != "bond" {
+		return
+	}
+	day := townDay(e.Tick)
+	topic := x.Statement.Topic
+	if x.Delivery == "pending" {
+		b.changeBond(z, a, func(r *Bond) { r.Offer = topic; r.OfferTick = e.Tick })
+		b.changeBond(a, z, func(r *Bond) { r.LastTalk = e.Tick })
+		return
+	}
+	b.changeBond(a, z, func(r *Bond) { r.Offer = ""; r.OfferTick = 0 })
+	if b.applyDisclosure(e) {
+		return
+	}
+	if b.applyConflict(e) {
+		return
+	}
+	if topic == "outing" {
+		b.seeDate(e)
+		b.finishTrip(a, z, x.Delivery == "yes")
+		return
+	}
+	if x.Delivery == "yes" && (topic == "secret" || topic == "time" || topic == "date" || topic == "casual") {
+		b.arrangeTrip(a, z, topic, e.Tick)
+	}
+	if x.Delivery == "yes" {
+		b.commitTogether(e)
+	}
+	if x.Delivery == "no" {
+		b.declined(a, z, day)
+	}
+	for _, p := range [][2]string{{a, z}, {z, a}} {
+		id, other := p[0], p[1]
+		b.changeBond(id, other, func(r *Bond) {
+			r.LastTalk = e.Tick
+			r.Last = day
+			if x.Delivery == "yes" && topic == "support" {
+				r.Support++
+			}
+			if x.Delivery == "yes" && (topic == "friend" || topic == "kin") {
+				r.Since = day
+				r.Rank = 1
+			}
+		})
+		if x.Delivery != "yes" {
+			continue
+		}
+		b.warmTo(id, other)
+		if flirting(topic) && b.canFancy(id, other) {
+			b.growClose(id, other, day)
+		}
+	}
+}
+func (b *Town) bondReactions(e Event) []reaction {
+	x := e.Payload.Dialogue
+	a, z := e.ActorID, e.Payload.Target
+	if x.Delivery == "pending" {
+		return nil
+	}
+	if x.Statement.Topic == "challenge" || x.Statement.Topic == "confess" || x.Statement.Topic == "tell-date" || x.Statement.Topic == "rumour-date" {
+		return nil
+	}
+	if x.Statement.Topic == "quarrel" {
+		return []reaction{{who: a, about: z, kind: memoryQuarel, feeling: feelIrritated, steps: b.rangeFor("argument/"+a, 1, maxFeeling)}, {who: z, about: a, kind: memoryQuarel, feeling: feelIrritated, steps: b.rangeFor("argument/"+z, 1, maxFeeling)}}
+	}
+	if unilateral(x.Statement.Topic) {
+		return nil
+	}
+	if x.Delivery != "yes" && x.Statement.Topic == "outing" {
+		return []reaction{{who: a, about: z, feeling: feelLow, steps: 1}, {who: z, about: a, feeling: feelIrritated, steps: 1}}
+	}
+	if x.Delivery != "yes" {
+		return []reaction{{who: a, about: z, feeling: feelEmbarrassed, steps: b.rangeFor("rebuff/"+a, 1, maxFeeling), ownLine: true}}
+	}
+	return []reaction{{who: a, about: z, feeling: feelPleased, steps: b.rangeFor("welcome/"+a, 1, maxFeeling), ownLine: true}, {who: z, about: a, feeling: feelPleased, steps: 1}}
+}
+func (b *Town) bondTurn(scope Scope, a string, tick int64, planned spatialEffect) spatialEffect {
+	e := b.Entities[a]
+	if planned.kind != "" || tick%regularEvery != 0 || !e.aware() || e.HeldUntil > 0 || e.PausedUntil > tick || b.residentBusy(a, tick) || b.famished(a) || b.Phrases["social-friend"] == "" {
+		return planned
+	}
+	if !b.chance("bond/try/"+a, uint64(tick), noticeOutOf, int64(e.Outgoing+e.Charm+e.Mood)) {
+		return planned
+	}
+	var view sight
+	for _, z := range b.sortedActors() {
+		if a == z || !inReach(e.Placement.Cell, b.Entities[z].Placement.Cell) || !b.Entities[z].aware() {
+			continue
+		}
+		if view.b == nil { // Looking costs more than measuring, and most people have nobody beside them.
+			var err error
+			if view, err = b.sightOf(scope, a); err != nil {
+				return planned
+			}
+		}
+		if !view.hasTarget(z) {
+			continue
+		}
+		if t := e.Bonds[z].LastTalk; t > 0 && townDay(t) == townDay(tick) {
+			continue
+		}
+		choices := b.residentBonds(a, z)
+		if len(choices) == 0 {
+			continue
+		}
+		c := choices[seededSample(b.Seed, "bond/pick/"+a+"/"+z, uint64(tick))%uint64(len(choices))]
+		return b.personalExchange(a, z, c)
+	}
+	return planned
+}

@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "slices"
+
+func (b *Town) socialLine(id, other, key string) string {
+	return b.lineAt("social-"+key, "", map[string]string{"who": b.theName(other)}, wordMoment{person: id, key: other, tick: b.now})
+}
+
+func (b *Town) socialChoice(id, other, topic, intent string) DialogueChoice {
+	return DialogueChoice{Line: SpeechLine{Intent: intent, Topic: topic, Tone: "plain"}, Words: b.socialLine(id, other, topic)}
+}
+
+func (b *Town) socialChoices(id, other string) []DialogueChoice {
+	if b.Phrases["social-shake"] == "" {
+		return nil
+	}
+	choices := b.answerOffers(id, other)
+	choices = append(choices, b.socialChoice(id, other, "shake", "personal"))
+	if b.knowsGreeting(id, other) {
+		choices = append(choices, b.socialChoice(id, other, "salute", "personal"))
+	}
+	if w := b.weddingToTell(id, other); w != nil {
+		words := b.lineAt("social-wed-news", "", map[string]string{"one": capitalized(b.theName(w.A)), "other": b.theName(w.Z)}, wordMoment{person: id, key: other, tick: b.now})
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: "wed-news"}, Words: words})
+	}
+	choices = append(choices, b.bondChoices(id, other)...)
+	return append(choices, b.jokeChoices(id, other)...)
+}
+
+func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
+	a := b.Entities[id]
+	if !b.chance("personal/"+id+"/"+other, uint64(b.now), noticeOutOf, int64(a.Outgoing)) {
+		return DialogueChoice{}, false
+	}
+	choices := b.socialChoices(id, other)
+	choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == "bond" })
+	if len(choices) == 0 {
+		return DialogueChoice{}, false
+	}
+	return choices[seededSample(b.Seed, "greeting/"+id+"/"+other, uint64(townDay(b.now)))%uint64(len(choices))], true
+}
+
+func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
+	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x}, message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: b.Entities[id]}
+}
+
+func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	if c.Line.Intent == "answer_bond" {
+		return b.answerOffer(id, other, c)
+	}
+	if c.Line.Intent == "bond" {
+		if other == b.playerID() && !unilateral(c.Line.Topic) {
+			switch c.Line.Topic {
+			case "confess", "tell-date", "rumour-date", "challenge":
+			default:
+				return b.offer(id, other, c)
+			}
+		}
+		return b.bondExchange(id, other, c)
+	}
+	if c.Line.Intent == "joke" {
+		return b.tellJoke(id, other, c)
+	}
+	x := Exchange{Statement: c.Line, Words: c.Words}
+	key := "salute-back"
+	if c.Line.Topic == "wed-news" {
+		key = "wed-heard"
+	}
+	if c.Line.Topic == "shake" {
+		key = "wave"
+		if !b.distrusts(other, id) && b.ToneReception(id, other, "gently") == "welcomed" {
+			key = "hand"
+			x.Gesture = b.socialLine(other, id, "grip")
+		}
+	}
+	x.Reply = b.socialLine(other, id, key)
+	return b.socialEffect(id, other, x)
+}

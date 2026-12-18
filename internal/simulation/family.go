@@ -17,14 +17,13 @@ import (
 //   - A married couple share a family name, and their children take it.
 //   - Partners like and trust each other from the start, and so do parents
 //     and children. Those bonds use the existing one-way affection and trust;
-//     a family's never fades below fond, whatever else happens.
+//     family warmth can change with their lives.
 //   - Children don't hold jobs. They go out once a day like anyone else.
 //   - A home's front door opens for everyone who lives there.
 //
 // The baker, the porter, the guest and the clerk keep their own stories.
 const (
-	familyFondness = 6 // A family's affection never fades below this.
-	maxChildren    = 3
+	maxChildren = 3
 )
 
 // startingBond is how much partners and families like and trust each other at first.
@@ -32,6 +31,9 @@ var startingBond = map[string]int{"married": 8, "dating": 7, "family": 9}
 
 // Household lists who lives in one home, for developer tools.
 func (h Home) household() []string {
+	if h.Vacant {
+		return nil
+	}
 	if len(h.Members) == 0 {
 		return []string{h.Owner}
 	}
@@ -131,8 +133,12 @@ func (b *Town) raise(mother, father, child string) {
 func (b *Town) tie(a, c, bond string) {
 	for _, pair := range [][2]string{{a, c}, {c, a}} {
 		e := b.Entities[pair[0]]
-		e.Affection, e.Trust = setLevel(e.Affection, pair[1], startingBond[bond]), setLevel(e.Trust, pair[1], startingBond[bond])
-		e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, pair[1], b.affectionStep())
+		level := startingBond[bond]
+		if bond == "family" {
+			level = b.rangeFor("family/warmth/"+pair[0]+"/"+pair[1], 1, maxAffection)
+		}
+		e.Affection, e.Trust = setLevel(e.Affection, pair[1], level), setLevel(e.Trust, pair[1], startingBond[bond])
+		e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, pair[1], b.affectionStepOf(pair[0]))
 		e.TrustFade = b.renewed(e.TrustFade, e.Trust, pair[1], b.trustStep())
 		b.Entities[pair[0]] = e
 	}
@@ -242,26 +248,6 @@ func (b *Town) familyNames() error {
 	return nil
 }
 
-// keepFamilyBonds holds a family's affection at fond or above, after fading.
-func (b *Town) keepFamilyBonds() {
-	for _, h := range b.Homes {
-		for _, id := range h.household() {
-			e := b.Entities[id]
-			changed := false
-			for _, other := range h.household() {
-				if other != id && b.related(id, other) && e.Affection[other] < familyFondness {
-					e.Affection = setLevel(e.Affection, other, familyFondness)
-					e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, other, b.affectionStep())
-					changed = true
-				}
-			}
-			if changed {
-				b.Entities[id] = e
-			}
-		}
-	}
-}
-
 // related reports whether two people are married, or parent and child.
 func (b *Town) related(a, c string) bool {
 	x, y := b.Entities[a], b.Entities[c]
@@ -297,25 +283,29 @@ func (b *Town) Ties(id string) string {
 // isChild reports whether a townsperson is a child.
 func (b *Town) isChild(id string) bool { return len(b.Entities[id].Parents) > 0 }
 
-// validHousehold checks who lives together: one person, or a married couple
-// and their children.
+// Household order follows town IDs. Children can precede either parent.
+// A divorce ends the marriage, never the family or the children's home.
 func (b *Town) validHousehold(members []string) error {
 	if len(members) == 1 {
 		return nil
 	}
-	var couple []string
+	var adults []string
 	for _, m := range members {
-		if e := b.Entities[m]; e.Married && slices.Contains(members, e.Partner) {
-			couple = append(couple, m)
+		if !b.isChild(m) {
+			adults = append(adults, m)
 		}
 	}
-	slices.Sort(couple)
-	if len(couple) != 2 {
-		return fmt.Errorf("a household of %d without a married couple", len(members))
+	if len(adults) != 2 {
+		return fmt.Errorf("invalid household of %d", len(members))
+	}
+	slices.Sort(adults)
+	a, z := adults[0], adults[1]
+	if b.Entities[a].Partner != z && !b.Entities[a].Bonds[z].Former {
+		return fmt.Errorf("unrelated household %q and %q", a, z)
 	}
 	for _, m := range members {
-		if !slices.Contains(couple, m) && !slices.Equal(b.Entities[m].Parents, couple) {
-			return fmt.Errorf("%q lives with a family that isn't theirs", m)
+		if m != a && m != z && !slices.Equal(b.Entities[m].Parents, adults) {
+			return fmt.Errorf("invalid household for %q", m)
 		}
 	}
 	return nil
@@ -326,27 +316,27 @@ func (b *Town) validFamilies() error {
 		if e.Partner == "" && !e.Married && len(e.Parents) == 0 {
 			continue
 		}
-		if !b.isTownsfolk(id) && id != b.playerID() {
+		if e.Kind != Actor {
 			return fmt.Errorf("invalid family for %q", id)
 		}
 		p := b.Entities[e.Partner]
-		ok := e.Partner != "" && (b.isTownsfolk(e.Partner) || e.Partner == b.playerID())
+		ok := e.Partner != "" && e.Partner != id && p.Kind == Actor
 		if e.Partner != "" && (!ok || p.Partner != id || p.Married != e.Married || len(e.Parents) > 0) {
 			return fmt.Errorf("invalid partner for %q", id)
 		}
 		if e.Married && e.Partner == "" {
 			return fmt.Errorf("married to nobody: %q", id)
 		}
-		// A married couple live together; a couple dating, apart.
-		if e.Partner != "" && b.homeOf(id) != nil && b.homeOf(id).livesIn(e.Partner) != e.Married {
-			return fmt.Errorf("%q and their partner live in the wrong homes", id)
-		}
-		if len(e.Parents) > 0 && b.homeOf(id) != nil && !b.homeOf(id).livesIn(e.Parents[0]) {
+		// Sharing a home is a separate decision.
+		if len(e.Parents) > 0 && (len(e.Parents) != 2 || e.Parents[0] == e.Parents[1] || b.homeOf(id) == nil || !b.homeOf(id).livesIn(e.Parents[0]) || !b.homeOf(id).livesIn(e.Parents[1])) {
 			return fmt.Errorf("%q doesn't live with their parents", id)
 		}
 		if len(e.Parents) > 0 {
+			if len(e.Parents) != 2 {
+				return fmt.Errorf("invalid parents for %q", id)
+			}
 			a, c := b.Entities[e.Parents[0]], b.Entities[e.Parents[1]]
-			if len(e.Parents) != 2 || !slices.IsSorted(e.Parents) || !a.Married || a.Partner != e.Parents[1] || c.Partner != e.Parents[0] || len(a.Parents) > 0 {
+			if len(e.Parents) != 2 || !slices.IsSorted(e.Parents) || (!a.Married || a.Partner != e.Parents[1] || c.Partner != e.Parents[0]) && !a.Bonds[e.Parents[1]].Former || len(a.Parents) > 0 {
 				return fmt.Errorf("invalid parents for %q", id)
 			}
 		}

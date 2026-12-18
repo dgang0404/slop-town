@@ -44,8 +44,18 @@ func (b *Town) tableWays(actor string, members []string) []DialogueChoice {
 	ways = append(ways, b.complaintLines(actor, members)...)
 	switch {
 	case readiness <= introvertedLevel:
+		if b.Phrases["social-listen-in"] != "" {
+			ways = append(ways, b.socialChoice(actor, members[0], "listen-in", "listen_circle"))
+			for _, q := range tableQuestions {
+				q.Line.Intent = "wait_gap"
+				q.Words = b.socialLine(actor, members[0], "gap") + " " + q.Words
+				ways = append(ways, q)
+			}
+		}
 		for _, id := range members {
-			ways = append(ways, b.oneAtTable(id, askQuietlyIntent, "quiet", "Quietly ask ")...)
+			if b.familiar(actor, id) || b.knowsForTalk(actor, id) {
+				ways = append(ways, b.oneAtTable(id, askQuietlyIntent, "quiet", b.socialLine(actor, id, "quiet")+" ")...)
+			}
 		}
 	case readiness >= outgoingLevel:
 		quietest := ""
@@ -127,4 +137,13 @@ func lowerFirst(s string) string {
 		return s
 	}
 	return strings.ToLower(s[:1]) + s[1:]
+}
+
+func (b *Town) listeningToCircle(id string, event Event) bool {
+	until := b.Entities[id].ListeningThrough
+	if until == 0 || until < event.Tick {
+		return false
+	}
+	circle := b.circleOf(id)
+	return slices.Contains(circle, event.ActorID) && slices.Contains(circle, event.Payload.Target)
 }

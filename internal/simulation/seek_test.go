@@ -58,6 +58,9 @@ func TestSeekersTalkWithWhomTheySought(t *testing.T) {
 				if e.Kind != "actors_conversed" || !c.town.isTownsfolk(e.ActorID) || !c.town.isTownsfolk(e.Payload.Target) {
 					continue
 				}
+				if e.Payload.Dialogue.Statement.Intent == "bond" || e.Payload.Dialogue.Statement.Intent == walkOutIntent {
+					continue
+				}
 				if e.ActorID == e.Payload.Target {
 					t.Fatal(seed, "someone talked to themselves", e.ActorID)
 				}

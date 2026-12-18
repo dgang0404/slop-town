@@ -126,6 +126,13 @@ type SpatialEntity struct {
 	ReliefTurns          int              `json:",omitempty"` // Turns of relief left, or minutes on town time.
 	Occupied             bool             `json:",omitempty"` // A heavy answer is still on this actor's mind.
 	WeightTurns          int              `json:",omitempty"` // Turns left before that heavy answer fades, or minutes on town time.
+	Comic                *ComicMoment     `json:",omitempty"`
+	Bonds                map[string]Bond  `json:",omitempty"`
+	OutTogether          *SharedTrip      `json:",omitempty"`
+	WitnessedWedding     *WeddingNotice   `json:",omitempty"`
+	DateEvidence         *DateEvidence    `json:",omitempty"`
+	StrollUntil          int64            `json:",omitempty"`
+	ListeningThrough     int64            `json:",omitempty"`
 	Attention            string           `json:",omitempty"` // The actor this listener is following.
 	Embarrassed          int              `json:",omitempty"` // Intensity 1 to 3.
 	EmbarrassedFade      int              `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
@@ -1072,6 +1079,9 @@ func (b *Town) Validate() error {
 		}
 		if !b.validAffection(id, e) {
 			return fmt.Errorf("invalid affection for %q", id)
+		}
+		if err := b.validSocial(id, e); err != nil {
+			return err
 		}
 		if err := b.validDrawn(id, e); err != nil {
 			return err

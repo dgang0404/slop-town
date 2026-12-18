@@ -102,7 +102,15 @@ func (b *Town) addCastHomes() {
 // validCastHome checks a cast member's flat: one each, only in a sized
 // town, with the guest and the clerk keeping a seat.
 func (b *Town) validCastHome(h *Home) error {
-	if len(h.Members) != 0 || h.Kind != apartmentHome || (h.Post != CellPosition{}) == b.isStaffMember(h.Owner) {
+	if len(h.Members) > 0 {
+		if len(h.Members) != 2 || h.Members[0] != h.Owner || h.Vacant {
+			return fmt.Errorf("invalid shared home for %q", h.Owner)
+		}
+		if err := b.validHousehold(h.Members); err != nil {
+			return err
+		}
+	}
+	if h.Kind != apartmentHome || (h.Post != CellPosition{}) == b.isStaffMember(h.Owner) {
 		return fmt.Errorf("invalid home for %q", h.Owner)
 	}
 	if (h.Post != CellPosition{}) && (!b.isFloorCell(h.Post) || b.cellAt(h.Post).SpaceID != b.StreetID) {
@@ -155,8 +163,7 @@ const (
 // keepsTable reports whether someone spends their mornings at a table: one
 // of the street cast with a seat, not a member of the staff.
 func (b *Town) keepsTable(id string) bool {
-	h := b.homeOf(id)
-	return h != nil && h.Owner == id && h.Post != (CellPosition{}) && !b.isStaffMember(id)
+	return b.tablePost(id) != (CellPosition{}) && !b.isStaffMember(id)
 }
 
 // tableLeaves is the minute someone who keeps a table leaves it on this town
@@ -216,7 +223,8 @@ func (b *Town) afterTable(scope Scope, id string, e SpatialEntity, tick int64, a
 func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 	e := b.Entities[id]
 	home := b.homeOf(id)
-	if !b.nightOn() || home == nil || !b.castHome(home) || !e.aware() {
+	post := b.tablePost(id)
+	if !b.nightOn() || home == nil || post == (CellPosition{}) || !e.aware() {
 		return spatialEffect{} // The staff have the townsfolk's day (outings.go).
 	}
 	act := func(p Proposal) spatialEffect {
@@ -236,6 +244,12 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.bedtime(id, e, tick, act); ok {
 		return effect // Home to bed, at their own time (night.go).
 	}
+	if effect, ok := b.sharedTripTurn(id, e, tick, act); ok {
+		return effect
+	}
+	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
+		return effect
+	}
 	at := e.Placement.Cell
 	if b.dayDone(id, tick) && b.homeAt(at) != home {
 		return b.afterTable(scope, id, e, tick, act) // Out somewhere, then home.
@@ -248,13 +262,13 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 		return act(Proposal{Action: ActionGoOut})
 	case b.homeAt(at) != nil || b.businessAt(at) != nil:
 		return act(Proposal{Action: ActionGoOut})
-	case at == home.Post:
+	case at == post:
 		if !e.Seated {
 			return act(Proposal{Action: ActionRest}) // Back at the table: they sit down.
 		}
 		return spatialEffect{}
 	}
-	next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == home.Post })
+	next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == post })
 	if !ok {
 		return spatialEffect{}
 	}
@@ -291,3 +305,11 @@ func (b *Town) inShift(id string, tick int64) bool {
 // atWork reports whether a square is the workplace or its shopfront: the
 // town's corner, before the street of homes begins.
 func (b *Town) atWork(at CellPosition) bool { return at.FloorID == b.InteriorID }
+
+// A regular's seat belongs to their routine even after giving up the flat.
+func (b *Town) tablePost(id string) CellPosition {
+	if h := b.homeOn(id + "-home"); h != nil && h.Owner == id {
+		return h.Post
+	}
+	return CellPosition{}
+}

@@ -13,7 +13,7 @@ Status: draft, 29 November 2026. The owner answered most of the open questions t
 
 ### Later the same day
 
-7. **Shy becomes introverted, and neither end is better.** The low end of the outgoing scale is introverted, not shy, and the high end is outgoing. Introverted characters get their own actions, and outgoing ones get theirs. Being outgoing isn't the best way to play; it just leads to different outcomes. This sharpens decision 3. The level is still saved as `Confidence`. Since checkpoint 5 the cut-offs are `introvertedLevel` and `outgoingLevel`. On 29 November 2026 the owner asked for “shy” and “confident” to read “introverted” and “outgoing” throughout the docs.
+7. **Both ends have strengths.** The scale runs from introverted to outgoing. Introverted characters get their own actions, and outgoing ones get theirs. Being outgoing isn't the best way to play; it just leads to different outcomes. This sharpens decision 3. The level is still saved as `Confidence`. Since checkpoint 5 the cut-offs are `introvertedLevel` and `outgoingLevel`. The owner chose the terms introverted and outgoing on 29 November 2026.
 8. **Difficulty sets resources and save rules, not personality.** The levels are in [difficulty.md](difficulty.md).
 9. **The player starts in the middle of the scale,** neither introverted nor outgoing.
 10. **Introverts get more to do with plants and animals and in quiet places,** such as the library ([town places](town-places.md#the-library-keeping-quiet)), as well as their own ways to talk. The first set of talking options in §5 (asking quietly and listening closely for introverts, asking the whole table and drawing someone in for outgoing people) is approved.
@@ -511,6 +511,12 @@ Results:
 - **Outgoing.** With the player pleased three steps on seed 42, the table offered the four questions and four lines drawing in the guest (6), who is quieter than the clerk (7). The guest answered and was pleased for an hour.
 - **Changed tests.** On seed 1 the player can no longer ask the whole table again straight after the silence, so the check that a second silence makes the face burn now uses the feelings rule directly.
 
-Still to come from §5: interrupting (checkpoint 6), waiting for a gap, listening closely to a nearby circle, a quiet word to someone you know, and starting a side conversation. Owner decision 10 adds more for introverts with plants, animals and quiet places such as the library, once those exist.
+The remaining group choices are covered by B6 below. Starting a side conversation is separate from B6. Owner decision 10 adds more for introverts with plants, animals and quiet places such as the library, once those exist.
 
 The `go test ./...` suite (internal/simulation 1038 s, run with `-timeout 45m`) and the seed-42 smoke command passed for checkpoint 5. The smoke hash repeated unchanged.
+
+### B6 built, 18 December 2026
+
+Cutting in and drawing a quieter person into the talk already worked. An introverted speaker can now wait for a gap before putting a question, ask a familiar person quietly or concentrate on the nearby circle. A gap protects the line from interruption. It does not promise an answer. Attention lasts for a seeded interval and can recover overlapping words only within hearing and sight of the circle.
+
+The same table rules serve residents and the player. Short tests checked the choices at both ends, a protected question, hearing overlapping speech and losing the benefit after attention expires.

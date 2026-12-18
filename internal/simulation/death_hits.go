@@ -1,58 +1,88 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// A death hits each person differently (docs/plans/depth.md, the feelings
-// audit, item 1). The owner: every emotion differs by person, by nature and
-// the seed: how strongly, how long, how it shows, and whether it shows at
-// all. In a practice town, everyone in the dead's home fell to the
-// bottom of their mood and stayed in the next day, anyone who liked them
-// fell two steps, and everyone else one (the calm none). From it, each
-// person's fall is drawn from their way of grieving (grief.go), their
-// nerves and the seed:
-//   - At home with the dead: raw grief falls to the bottom; open and quiet
-//     grief two to five steps; brisk grief one to three, and often goes out
-//     the next day to keep busy.
-//   - Someone who liked the dead: one to three steps.
-//   - Anyone else: the calm aren't moved, the nervous are a step, and in
-//     between the seed decides.
-//
-// And grief shows, while it weighs (low spirits or worse), in each person's
-// own way: open grief in red eyes, quiet grief in a far-off look, brisk grief
-// in a tired face kept busy, raw grief in a face set hard. Some people's
-// grief doesn't show at all: careful people's more often. Nobody remembers
-// seeing it; it's only how they look.
+import "slices"
+
 func (b *Town) hasDeathHits() bool { return true }
 
-// deathSteps is how many steps the news of a death lowers someone's mood.
 func (b *Town) deathSteps(id, victim string, atHome bool) int {
-	e := b.Entities[id]
-	nerves := 0
-	switch {
-	case e.Nerves >= focusedLevel:
-		nerves = 1
-	case e.Nerves > 0 && e.Nerves <= calmLevel:
-		nerves = -1
+	return b.lossWeight(id, victim, "death", false, atHome)
+}
+
+// All losses use the same scale. A recent acquaintance can leave almost no
+// mark. Long shared lives, close kin and a betrayal can exhaust the scale.
+func (b *Town) lossWeight(a, z, ending string, left, atHome bool) int {
+	e := b.Entities[a]
+	r := e.Bonds[z]
+	day := townDay(b.now)
+	since := r.Since
+	if e.Partner == z {
+		since = e.WalkedDay
 	}
-	draw := func(name string, n uint64) int {
-		return int(seededSample(b.Seed, "death-hits/"+name+"/"+id+"/"+victim, 0) % n)
-	}
+	age := int(max(int64(0), day-since))
+	known := e.SeenDays[z]
+	kin := slices.Contains(e.Parents, z) || slices.Contains(b.Entities[z].Parents, a)
+	partner := e.Partner == z
 	switch {
-	case atHome:
-		switch b.griefWay(id) {
-		case griefRaw:
-			return 2 * maxMood
-		case griefBrisk:
-			return min(max(1+draw("brisk", 2)+nerves, 1), 3)
+	case kin || partner && e.WalkedDay == 0:
+		age += b.rangeFor("past/years/"+min(a, z)+"/"+max(a, z), b.coolWait(a), mostYears*seasonsPerYear*7)
+		for _, p := range b.History {
+			if p.Kind == pastCourted && ((p.Actor == a && p.Other == z) || (p.Other == a && p.Actor == z)) {
+				age = int(day) + p.Season*7
+			}
 		}
-		return min(max(3+draw("close", 3)-1+nerves, 2), 5)
-	case b.likes(id, victim):
-		return min(max(2+draw("liked", 3)-1+nerves, 1), 3)
-	case nerves < 0:
-		return 0
-	case nerves > 0:
-		return 1
+	case r.Since == 0 && !partner:
+		age = known
 	}
-	return draw("others", 2)
+	draw := func(key string, lo, hi int) int { return b.rangeFor("loss/"+key+"/"+a+"/"+z, lo, hi) }
+	bond := r.Rank
+	switch {
+	case kin:
+		bond += draw("kin", outgoingLevel, maxOutgoing)
+	case partner && e.Married:
+		bond += draw("spouse", traitMiddle, maxOutgoing)
+	case partner:
+		bond += draw("love", 1, traitMiddle)
+	case atHome:
+		bond += draw("house", 1, traitMiddle)
+	case b.workplaceOf(a) != nil && b.workplaceOf(a) == b.workplaceOf(z):
+		bond += draw("work", 1, introvertedLevel)
+	}
+	near := e.Affection[z] + max(0, e.Trust[z]) + min(r.Support+r.Outings, maxAffection)
+	years := age * maxAffection / (age + b.coolWait(a))
+	shock := bond + years + near + e.Nerves - traitMiddle
+	switch ending {
+	case "betrayal":
+		shock += draw("betrayal", traitMiddle, maxOutgoing)
+	case "drift":
+		shock /= draw("drift", 2, maxFeeling)
+	case "death":
+		shock += draw("death", 1, traitMiddle)
+	}
+	if left {
+		shock -= draw("relief", 1, maxOutgoing)
+	}
+	switch b.griefWay(a) {
+	case griefRaw:
+		shock += bond
+	case griefBrisk:
+		shock = shock * draw("brisk", introvertedLevel, outgoingLevel) / maxOutgoing
+	}
+	weight := (shock + draw("rounding", 0, traitMiddle)) / draw("resilience", traitMiddle, maxOutgoing+maxMood)
+	if ending == "death" && (atHome || b.likes(a, z)) {
+		weight = max(1, weight)
+	}
+	return min(max(0, weight), 2*maxMood)
+}
+func (b *Town) weightedLoss(id string, e SpatialEntity, steps int) lossResponse {
+	l := b.afterLoss(id, e)
+	if steps <= 0 {
+		return l
+	}
+	l.Strength = min(maxFeeling, max(l.Strength, steps/2))
+	l.Step = min(maxLossStep*3/2, max(minLossStep/2, l.Step*steps/maxMood))
+	l.Left = l.Step
+	return l
 }
 
 // griefFaces are how each way of grieving shows.
@@ -66,24 +96,28 @@ var griefFaces = map[string]string{
 // griefFace is how someone's grief shows to others now, or "".
 func (b *Town) griefFace(id string) string {
 	e := b.Entities[id]
-	if !b.hasDeathHits() || e.Kind != Actor || e.Dead || !b.feelsLow(e) || b.mourns(id) == "" {
+	if !b.hasDeathHits() || e.Kind != Actor || e.Dead || !b.feelsLow(e) || (b.mourns(id) == "" && e.Loss.Strength == 0) {
 		return ""
 	}
 	if b.hidesGrief(id) {
 		return ""
 	}
 	name := e.Name
-	grief := griefFaces[b.griefWay(id)]
+	way := b.griefWay(id)
+	key := "social-loss-" + way
+	if b.Phrases[key] != "" {
+		return b.lineAt(key, "", map[string]string{"name": b.theWhoCap(name)}, wordMoment{person: id, tick: b.now, key: way})
+	}
+	grief := griefFaces[way]
 	fallback := "The " + name + grief
 	return b.fillPhrase("scene-grief-face", fallback, map[string]string{"name": name, "grief": grief})
 }
 
-// hidesGrief reports whether someone's grief never shows on their face: one
-// in five, and one in two of the careful.
+// A careful person conceals grief more often. Some always keep it private.
 func (b *Town) hidesGrief(id string) bool {
-	hides := uint64(20) // In a hundred.
+	hides := b.rangeFor("grief/privacy/"+id, traitMiddle, noticeOutOf)
 	if b.careful(id) {
-		hides = 50
+		hides += b.rangeFor("grief/guard/"+id, traitMiddle, noticeOutOf)
 	}
 	return b.chance("death-hits/hides/"+id, 0, uint64(100), int64(hides))
 }

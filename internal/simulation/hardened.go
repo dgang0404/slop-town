@@ -75,7 +75,7 @@ func (b *Town) validLoss(id string, e SpatialEntity) error {
 	if l == (lossResponse{}) {
 		return nil
 	}
-	if !b.hasLoss() || e.Kind != Actor || (l.Kind != hardened && l.Kind != softened && l.Kind != closedOff) ||
+	if e.Kind != Actor || (l.Kind != hardened && l.Kind != softened && l.Kind != closedOff) ||
 		l.Strength < 1 || l.Strength > maxFeeling || l.Step < minLossStep/2 || l.Step > maxLossStep*3/2 || l.Left < 1 || l.Left > l.Step {
 		return fmt.Errorf("invalid response to loss for %q", id)
 	}

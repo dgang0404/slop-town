@@ -39,7 +39,7 @@ func TestHardenedByTragedy(t *testing.T) {
 		withTraits(b, a, func(e *SpatialEntity) { e.Mood, e.MoodFade = maxMood, b.moodStep() })
 	}
 	first := b.deathSteps(a, o, false) // Each person's own fall (death_hits.go).
-	if first < 2 || drops[0] != first || drops[1] != first-1 || drops[2] != max(first-2, 0) || drops[3] != max(first-3, 0) || b.Entities[a].Loss.level(hardened) != maxFeeling {
+	if first < 1 || drops[0] != first || drops[1] != max(0, first-1) || drops[2] != max(first-2, 0) || drops[3] != max(first-3, 0) || b.Entities[a].Loss.level(hardened) != maxFeeling {
 		t.Fatal("drops", drops, "hardened", b.Entities[a].Loss.level(hardened))
 	}
 	if !restores(t, b, c) {

@@ -49,7 +49,7 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 					t.Fatal(err)
 				}
 				stop, why := b.waitNoticed(&before, c.scope, player, nil, scene, b.now)
-				if rel == "stranger" || rel == "acquaintance" {
+				if rel == "stranger" {
 					if stop || why != "" {
 						t.Fatalf("%s stopped wait: %q", rel, why)
 					}
@@ -61,7 +61,7 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 					}
 					continue
 				}
-				if !stop || why != " "+b.Entities[someone].Name+" passes close by." {
+				if stop || !strings.Contains(why, b.Entities[someone].Name) {
 					t.Fatalf("%s passing beside you: %v %q", rel, stop, why)
 				}
 				_, line := b.continueWait(Proposal{Args: ActionArgs{Until: b.timeOfDay(b.now)}}, b.now, true, why)

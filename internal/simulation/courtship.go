@@ -8,8 +8,8 @@ import (
 
 // Couples forming in play (docs/plans/inner-life.md). A partner was only
 // set when the town was made, so hoping to find love could never come true.
-// Two unattached grown-ups can grow close when they keep meeting. Walking
-// out still needs liking on both sides. The feeling is one-way and hidden.
+// Repeated meetings can grow into one-way attraction. Each person's
+// willingness depends on liking or unusually strong attraction.
 // Walking out is a choice both make. Either can say no. A missed chance is a
 // missed chance. The same rules hold for the player and the townsfolk.
 const (
@@ -20,7 +20,7 @@ const (
 	drawnAskLeast = 2
 	drawnAskMost  = 4
 	drawnAskFloor = 2 // Never after a single meeting...
-	drawnAskCeil  = 5 // ...and never out of reach for the shy.
+	drawnAskCeil  = 5 // ...and never out of reach for introverted people.
 	charmBold     = 7 // At or above this, someone's way with people makes them bolder.
 	charmTimid    = 3 // At or below this, less so.
 	maxDrawn      = 10
@@ -35,8 +35,7 @@ var courtshipPhraseIDs = []string{
 // courtshipFree reports whether this grown-up could grow close to someone.
 func (b *Town) courtshipFree(id string) bool {
 	e := b.Entities[id]
-	return e.Kind == Actor && !e.Dead && !b.isChild(id) && e.Partner == "" && !e.Married && len(e.Parents) == 0 &&
-		(b.isTownsfolk(id) || id == b.playerID())
+	return e.Kind == Actor && !e.Dead && !b.isChild(id) && e.Partner == "" && !e.Married
 }
 
 // growClose is one meeting that may deepen a hidden feeling. At most once a
@@ -44,14 +43,14 @@ func (b *Town) courtshipFree(id string) bool {
 // someone who does not like them. An easygoing person is quicker and may
 // misjudge. Someone hoping to find love grows more readily.
 func (b *Town) growClose(id, other string, day int64) {
-	if !b.courtshipFree(id) || !b.courtshipFree(other) || id == other || b.isFamily(id, other) {
+	if !b.canFancy(id, other) || b.Entities[id].Bonds[other].RefusedUntil >= day {
 		return
 	}
 	e := b.Entities[id]
 	if e.DrawnDay[other] == day || e.DrawnTo[other] >= maxDrawn {
 		return
 	}
-	if b.careful(id) && !b.likes(other, id) {
+	if b.careful(id) && !b.likes(id, other) && !b.trusts(id, other) {
 		return
 	}
 	chance := 40 + int(seededSample(b.Seed, "close/pace/"+id, 0)%21) // 40 to 60.
@@ -60,13 +59,14 @@ func (b *Town) growClose(id, other string, day int64) {
 		chance = 25 + int(seededSample(b.Seed, "close/careful/"+id, 0)%16) // 25 to 40.
 	case b.easygoing(id):
 		chance = 55 + int(seededSample(b.Seed, "close/easy/"+id, 0)%26) // 55 to 80.
-		if !b.likes(other, id) && !b.chance("close/misjudge/"+id, uint64(day), uint64(100), int64(18)) {
+		if !b.likes(id, other) && !b.chance("close/misjudge/"+id, uint64(day), 100, int64(b.rangeFor("impulse/"+id, 40, 70))) {
 			return
 		}
 	}
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
-		chance += 25
+		chance += b.rangeFor("hope/"+id, 5, 15)
 	}
+	chance += b.loveShift(id, other, "draw")
 	if !b.chance("close/grow/"+id+"/"+other, uint64(day), uint64(100), int64(chance)) {
 		e.DrawnDay = setDay(e.DrawnDay, other, day)
 		e.DrawnMet = setDay(e.DrawnMet, other, day)
@@ -145,30 +145,43 @@ func (b *Town) fadeDrawn(tick int64) {
 
 func (b *Town) maybeDrift(id string, day int64) {
 	e := b.Entities[id]
-	if e.WalkedDay == 0 || e.Married || e.Partner == "" {
-		return
+	for _, z := range b.sortedActors() {
+		if id == z {
+			continue
+		}
+		r := e.Bonds[z]
+		love := z == e.Partner
+		if r.LastDate > 0 && day-r.LastDate >= int64(b.coolWait(id)) {
+			b.stopDating(id, z)
+		}
+		if !love && r.Rank == 0 || r.Estranged || r.Separated {
+			continue
+		}
+		them := b.Entities[z]
+		if them.Dead || e.Dead {
+			continue
+		}
+		last := max(int64(1), r.Last, them.Bonds[id].Last, r.Since, e.SeenLast[z], them.SeenLast[id])
+		if love {
+			last = max(last, e.DrawnMet[z], them.DrawnMet[id], e.WalkedDay)
+		}
+		if day-last < int64(b.rangeFor("apart/"+id, 8, 14)) {
+			continue
+		}
+		if love && (e.DrawnTo[z] > 0 || them.DrawnTo[id] > 0) {
+			continue
+		}
+		if e.Married && love {
+			b.separate(id, z, day)
+		} else {
+			b.endTie(id, z, "drift", day)
+		}
 	}
-	other := e.Partner
-	them := b.Entities[other]
-	if them.WalkedDay == 0 || them.Married {
-		return
-	}
-	gap := 8 + int(seededSample(b.Seed, "close/drift/"+id, 0)%7) // 8 to 14 days.
-	if e.DrawnTo[other] > 0 || them.DrawnTo[id] > 0 {
-		return
-	}
-	last := max(e.DrawnMet[other], them.DrawnMet[id])
-	if last != 0 && day-last < int64(gap) {
-		return
-	}
-	e.Partner, e.WalkedDay = "", 0
-	them.Partner, them.WalkedDay = "", 0
-	b.Entities[id], b.Entities[other] = e, them
 }
 
 func (b *Town) readyToWalkOut(id, other string) bool {
-	return b.courtshipFree(id) && b.courtshipFree(other) && !b.isFamily(id, other) &&
-		b.Entities[id].DrawnTo[other] >= b.askLevel(id)
+	r := b.Entities[id].Bonds[other]
+	return r.LastDate > 0 && b.openToDate(id, other, townDay(b.now)) && b.willing(id, other, townDay(b.now))
 }
 
 // askLevel is how drawn this person must be before they'll ask someone to
@@ -197,7 +210,7 @@ func (b *Town) askLevel(id string) int {
 	case b.careful(id):
 		level++
 	}
-	return max(drawnAskFloor, min(drawnAskCeil, level))
+	return max(drawnAskFloor, min(drawnAskCeil, level-b.moodShift(e)))
 }
 
 func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
@@ -212,16 +225,18 @@ func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
 		chance = 40 + int(seededSample(b.Seed, "close/yes-easy/"+id, 0)%21) // 40 to 60.
 	}
 	if b.likes(id, other) {
-		chance += 10
+		chance += b.rangeFor("liking/"+id, traitMiddle, maxOutgoing) + eagerness(b.Entities[id])
 	}
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
-		chance += 15
+		chance += b.rangeFor("hope/answer/"+id, traitMiddle, noticeOutOf)
 	}
 	return b.chance("close/answer/"+id+"/"+other, uint64(day), uint64(100), int64(chance))
 }
 
 func (b *Town) beginWalkingOut(a, c string, day int64) {
 	like := map[string]int{a: b.Entities[a].Affection[c], c: b.Entities[c].Affection[a]}
+	b.closeOtherDates(a)
+	b.closeOtherDates(c)
 	b.date(a, c)
 	for _, id := range []string{a, c} {
 		other := b.Entities[id].Partner
@@ -232,15 +247,8 @@ func (b *Town) beginWalkingOut(a, c string, day int64) {
 		e.WalkedDay = max(day, 1)
 		e.DrawnMet = setDay(e.DrawnMet, other, max(day, 1))
 		b.Entities[id] = e
+		b.changeBond(id, other, func(r *Bond) { r.Offer = ""; r.OfferTick = 0; r.Former = false; r.Since = day; r.Last = day })
 	}
-}
-
-func (b *Town) walkOutAskWords() string {
-	return b.phrase("walk-out-ask", "Would you walk out with me?")
-}
-
-func (b *Town) walkOutYesWords() string {
-	return b.phrase("walk-out-yes", "Yes. I'd like that.")
 }
 
 func (b *Town) walkOutNoWords() string {
@@ -265,29 +273,31 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 	if !view.hasTarget(other) || !inReach(actor.Placement.Cell, b.Entities[other].Placement.Cell) {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-walk-out", "There's nobody here to walk out with.")
 	}
-	if !b.courtshipFree(id) || !b.courtshipFree(other) || b.isFamily(id, other) {
+	if !b.readyToWalkOut(id, other) || !b.Entities[other].aware() {
 		return spatialEffect{}, b.actionUnavailable("fail-walk-out", "There's nobody here to walk out with.")
 	}
 	day := townDay(b.now)
-	ask := b.walkOutAskWords()
+	ask := b.socialLine(id, other, "exclusive")
 	if p.Args.Said != "" {
 		ask = p.Args.Said
 	}
+	if other == b.playerID() {
+		return b.offer(id, other, DialogueChoice{Line: SpeechLine{Topic: walkOutIntent}, Words: ask}), nil
+	}
 	if !b.acceptsWalkOut(other, id, day) {
-		x := Exchange{Words: ask, Reply: b.walkOutNoWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
+		x := Exchange{Words: ask, Reply: b.socialLine(other, id, "exclusive-no"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x},
 			message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: actor}, nil
 	}
-	b.beginWalkingOut(id, other, day)
-	actor = b.Entities[id]
-	x := Exchange{Words: ask, Reply: b.walkOutYesWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
+
+	x := Exchange{Words: ask, Reply: b.socialLine(other, id, "exclusive-yes"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 	return spatialEffect{kind: "walked_out", payload: EventPayload{Target: other, Dialogue: x, Body: b.walkOutDidLine(id, other)},
 		message:  b.dialogueMessage(x, b.Entities[other].Name) + "\n" + b.walkOutDidLine(id, other),
 		entityID: id, entity: actor}, nil
 }
 
 func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spatialEffect {
-	if planned.kind != "" || !b.isTownsfolk(id) || !b.courtshipFree(id) {
+	if planned.kind != "" || id == b.playerID() || !b.courtshipFree(id) {
 		return planned
 	}
 	e := b.Entities[id]
@@ -297,10 +307,10 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 	day := townDay(tick)
 	var ask []string
 	for _, other := range b.sortedActors() {
-		if other == id || !inReach(e.Placement.Cell, b.Entities[other].Placement.Cell) || !b.readyToWalkOut(id, other) { // Reach first: it is cheap.
+		if other == id || !inReach(e.Placement.Cell, b.Entities[other].Placement.Cell) || (!b.readyToWalkOut(id, other) && !b.canInviteOnDate(id, other)) { // Reach first: it is cheap.
 			continue
 		}
-		if !b.Entities[other].aware() {
+		if !b.Entities[other].aware() || b.Entities[other].HeldUntil != 0 || b.residentBusy(other, tick) {
 			continue
 		}
 		ask = append(ask, other)
@@ -310,23 +320,29 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 	}
 	chance := 20 + int(seededSample(b.Seed, "close/ask/"+id, 0)%21) // 20 to 40.
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
-		chance *= 3
+		chance *= b.rangeFor("hope/try/"+id, 2, drawnAskMost)
 	}
+	chance += e.Outgoing + e.Charm + e.Mood
 	if !b.chance("close/try/"+id, uint64(tick), uint64(1000), int64(chance)) {
 		return planned
 	}
 	other := ask[seededSample(b.Seed, "close/who/"+id, uint64(tick))%uint64(len(ask))]
+	if r := b.Entities[other].Bonds[id]; other == b.playerID() && r.Offer != "" && townDay(r.OfferTick) == day {
+		return planned
+	}
+	if !b.readyToWalkOut(id, other) {
+		return b.personalExchange(id, other, b.invitation(id, other, "casual"))
+	}
 	if other == b.playerID() {
-		return planned // The player asks in their own words.
+		return b.offer(id, other, DialogueChoice{Line: SpeechLine{Topic: walkOutIntent}, Words: b.socialLine(id, other, "exclusive")})
 	}
 	if !b.acceptsWalkOut(other, id, day) {
-		x := Exchange{Words: b.walkOutAskWords(), Reply: b.walkOutNoWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
+		x := Exchange{Words: b.socialLine(id, other, "exclusive"), Reply: b.socialLine(other, id, "exclusive-no"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x},
 			message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: e}
 	}
-	b.beginWalkingOut(id, other, day)
-	e = b.Entities[id]
-	x := Exchange{Words: b.walkOutAskWords(), Reply: b.walkOutYesWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
+
+	x := Exchange{Words: b.socialLine(id, other, "exclusive"), Reply: b.socialLine(other, id, "exclusive-yes"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 	return spatialEffect{kind: "walked_out", payload: EventPayload{Target: other, Dialogue: x, Body: b.walkOutDidLine(id, other)},
 		message: b.walkOutDidLine(id, other), entityID: id, entity: e}
 }
@@ -339,7 +355,7 @@ func (b *Town) walkOutLines(speaker, listener string) []DialogueChoice {
 	}
 	return []DialogueChoice{{
 		Line:  SpeechLine{Topic: listener, Intent: walkOutIntent, Tone: "warm"},
-		Words: b.walkOutAskWords(),
+		Words: b.socialLine(speaker, listener, "exclusive"),
 	}}
 }
 
@@ -352,7 +368,7 @@ func (b *Town) validDrawn(id string, e SpatialEntity) error {
 	}
 	check := func(m map[string]int, days map[string]int64, levels bool) error {
 		for who, n := range m {
-			if b.Entities[who].Kind != Actor || who == id || levels && (n < 1 || n > maxDrawn) {
+			if b.Entities[who].Kind != Actor || who == id || b.isChild(id) || b.isChild(who) || !b.matchesAttraction(id, who) || levels && (n < 1 || n > maxDrawn) {
 				return fmt.Errorf("invalid closeness for %q", id)
 			}
 		}

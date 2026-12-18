@@ -212,10 +212,19 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.hearGoodTurn(*event) // reputation.go
 		b.hearFight(*event)    // fight.go
 		b.hearArrest(*event)   // arrest.go
-		b.noteTalk(*event)     // connected_beats.go
+		if event.Payload.Dialogue.Statement.Intent == walkOutIntent {
+			b.declined(event.ActorID, event.Payload.Target, townDay(event.Tick))
+		}
+		b.applyBond(*event)
+		b.rememberJoke(*event)
+		b.noteTalk(*event) // connected_beats.go
 		b.noteHobbyShare(*event)
 		b.noteHobbyShow(*event) // hobby_show.go
 	}
+	if event.Kind == "walked_out" {
+		b.beginWalkingOut(event.ActorID, event.Payload.Target, townDay(event.Tick))
+	}
+	b.comicWitnesses(*event)
 	b.witnessGoodTurn(*event) // reputation.go
 	b.trustHelper(*event)     // trust_earned.go
 	b.struck(*event)          // fight.go
@@ -347,7 +356,12 @@ func (b *Town) recordAside(event Event) {
 			})
 			continue
 		}
-		if !seesSpeaker || !view.hasTarget(event.Payload.Target) || !b.withinEarshot(id, speaker, conversationReach) {
+		reach := conversationReach
+		focused := b.listeningToCircle(id, event)
+		if focused {
+			reach = fragmentReach
+		}
+		if !seesSpeaker || !view.hasTarget(event.Payload.Target) || !b.withinEarshot(id, speaker, reach) {
 			continue
 		}
 		occupied := e.Occupied
@@ -364,6 +378,9 @@ func (b *Town) recordAside(event Event) {
 		aside := NotebookEntry{
 			Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target, Action: ActionSpeak, Aside: true, Complaint: event.Payload.Dialogue.Complaint,
 			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere && !tired, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere || tired, Elsewhere: elsewhere,
+		}
+		if focused && !occupied && !elsewhere {
+			aside.Missed = false
 		}
 		if !aside.Missed {
 			aside.Witness, aside.About, aside.From = rumorFields(event)
@@ -694,7 +711,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 					return fmt.Errorf("invalid performance sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightFace:
-				if !b.isTownsfolk(e.Subject) || e.Target != "" {
+				if b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
 					return fmt.Errorf("invalid face sighting for %q at sequence %d", owner, e.SourceSequence) // faces_met.go
 				}
 			case ActionCards, ActionFootball, ActionCricket, ActionPoker:

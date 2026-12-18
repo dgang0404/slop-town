@@ -43,6 +43,9 @@ func TestTownsfolkMakeSmallTalk(t *testing.T) {
 		}
 		switch e.Kind {
 		case "actors_conversed":
+			if e.Payload.Dialogue.Statement.Intent == "bond" || e.Payload.Dialogue.Statement.Intent == walkOutIntent {
+				continue
+			} // Invitations and replies have their own timing.
 			talks++
 			pair := min(e.ActorID, e.Payload.Target) + "|" + max(e.ActorID, e.Payload.Target)
 			// Sooner only for “Did you see that?”: still together, and at least a quarter of an hour on.

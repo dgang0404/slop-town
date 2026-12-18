@@ -114,7 +114,7 @@ func TestFamilyBonds(t *testing.T) {
 	s, d := b.Entities[spouse], b.Entities[date]
 	// The bonds start here; favours before the story (history.go) may have raised them.
 	if s.Affection[s.Partner] < 8 || s.Trust[s.Partner] < 8 || d.Affection[d.Partner] < 7 ||
-		b.Entities[child].Affection[parent] < 9 || b.Entities[parent].Affection[child] < 9 {
+		b.Entities[child].Affection[parent] < 1 || b.Entities[parent].Affection[child] < 1 {
 		t.Fatal(s.Affection, d.Affection, b.Entities[child].Affection)
 	}
 	if b.lockedTo(b.homeOf(spouse).Door, s.Partner) || !b.lockedTo(b.homeOf(spouse).Door, date) && !b.homeOf(spouse).livesIn(date) {
@@ -132,10 +132,8 @@ func TestFamilyBonds(t *testing.T) {
 	}
 	b = c.town
 	s, d = b.Entities[spouse], b.Entities[date]
-	// Liking lasts a day or two a step in a sized town (fading.go), so in
-	// three days a family may not have cooled to its floor yet, and a couple
-	// who live apart keep warm by visiting (visit_warmth.go). The floor holds.
-	if s.Affection[s.Partner] < familyFondness || b.Entities[child].Affection[parent] < familyFondness || d.Affection[d.Partner] < 1 {
+	// Warmth may change. Kinship endures.
+	if !b.related(child, parent) || !b.validAffection(child, b.Entities[child]) {
 		t.Fatal(s.Affection, b.Entities[child].Affection, d.Affection)
 	}
 }

@@ -291,6 +291,14 @@ func (b *Town) validTown() error {
 		names[e.Name] = true
 	}
 	lives := map[string]int{}
+	if b.Home != nil && len(b.Home.Members) > 0 {
+		if err := b.validHousehold(b.Home.Members); err != nil {
+			return err
+		}
+		for _, m := range b.Home.Members {
+			lives[m]++
+		}
+	}
 	for _, h := range b.Homes {
 		id := h.Owner
 		kind := apartmentHome
@@ -303,10 +311,14 @@ func (b *Town) validTown() error {
 			return fmt.Errorf("invalid home for %q", id)
 		} else {
 			members := h.household()
-			if len(h.Members) == 1 || !slices.IsSortedFunc(members, b.byTownsfolkNumber) || members[0] != id {
+			if h.Vacant {
+				if len(h.Members) != 0 {
+					return fmt.Errorf("occupied vacant home")
+				}
+			} else if len(h.Members) == 1 || !slices.IsSortedFunc(members, b.byTownsfolkNumber) || members[0] != id {
 				return fmt.Errorf("invalid household for %q", id)
 			}
-			if err := b.validHousehold(members); err != nil {
+			if err := b.validHousehold(members); !h.Vacant && err != nil {
 				return err
 			}
 			if len(members) > 2 {

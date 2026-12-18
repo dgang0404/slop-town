@@ -39,7 +39,8 @@ func TestCourtshipGrowsOneWay(t *testing.T) {
 		t.Fatal("need two unattached grown-ups")
 	}
 	likeALot(b, other, a)
-	withTraits(b, a, func(e *SpatialEntity) { e.Careful, e.Goal, e.GoalMet = 9, "", 0 })
+	likeALot(b, a, other)
+	withTraits(b, a, func(e *SpatialEntity) { e.Attraction = "any"; e.Careful, e.Goal, e.GoalMet = 9, "", 0 })
 	careful := 0
 	for day := int64(1); day <= 40; day++ {
 		e := b.Entities[a]
@@ -106,83 +107,5 @@ func TestNewCouplesCanDrift(t *testing.T) {
 	b.fadeDrawn(b.now)
 	if b.Entities[a].Partner != "" || b.Entities[other].Partner != "" {
 		t.Fatal("they should have drifted", b.Entities[a].Partner)
-	}
-	// A couple the seed made does not drift.
-	for n := 1; n <= b.townsfolkCount(); n++ {
-		id := b.TownsfolkID(n)
-		e := b.Entities[id]
-		if e.Partner != "" && e.WalkedDay == 0 {
-			b.fadeDrawn(tickAt(40, 8*60))
-			if b.Entities[id].Partner != e.Partner {
-				t.Fatal("a seeded couple drifted")
-			}
-			return
-		}
-	}
-}
-
-// Seed 2: a town this size has four to seven singles, and a crush has to be
-// returned, so over three weeks a couple forms in about one town in
-// twenty-four (docs/plans/full-town-cleanup.md, step 3, part 2c). It was
-// seed 7, then seed 8, as routines moved which town gets lucky.
-func TestCourtshipOverThreeWeeks(t *testing.T) {
-	t.Parallel()
-	// Courtship is rare in every town: 1 of 21 hopefuls found someone over
-	// three weeks before the staff were hired, 0 of 31 after, and few people
-	// grow drawn to anyone at all. Its tuning is a roadmap item, with jobs
-	// (docs/plans/roadmap.md); this test comes back then.
-	t.Skip("courtship tuning: roadmap item 4, with jobs")
-	c := townWith(t, 2, TownTown, 0, -1, nil)
-	b := c.town
-	type start struct {
-		id, name, partner string
-		hopeful           bool
-	}
-	var people []start
-	for _, id := range b.sortedActors() {
-		e := b.Entities[id]
-		if e.Kind != Actor || e.Dead || b.isChild(id) {
-			continue
-		}
-		people = append(people, start{id, e.Name, e.Partner, e.Goal == goalLove && e.GoalMet == 0 && e.Partner == ""})
-	}
-	hopefuls := 0
-	for _, p := range people {
-		if p.hopeful {
-			hopefuls++
-			t.Logf("hopeful %s", p.name)
-		}
-	}
-	if hopefuls == 0 {
-		t.Fatal("seed 2 has no one hoping to find love")
-	}
-	// Measure courtship among townsfolk. A plain wait each minute now
-	// offers the player as company, so pass the time with long waits.
-	for left := 21 * minutesPerDay; left > 0; {
-		_, turns := longWait(t, c, player, ActionArgs{Minutes: min(left, maxWaitMinutes)})
-		left -= turns
-	}
-	b = c.town
-	found, days := 0, []int64{}
-	for _, p := range people {
-		e := b.Entities[p.id]
-		if !p.hopeful {
-			continue
-		}
-		if e.Partner != "" && e.Partner != p.partner {
-			found++
-			d := e.WalkedDay
-			if d == 0 {
-				d = townDay(e.GoalMet)
-			}
-			days = append(days, d)
-			t.Logf("found %s with %s on day %d goal %v", p.name, b.personName(e.Partner), d, e.GoalMet != 0)
-		} else {
-			t.Logf("still hoping %s drawn %v likes %v", p.name, e.DrawnTo, e.Affection)
-		}
-	}
-	t.Logf("hopefuls found someone: %d of %d; days %v", found, hopefuls, days)
-	if found == 0 {
-		t.Fatal("no hopeful found someone")
 	}
 }

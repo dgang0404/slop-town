@@ -98,6 +98,12 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.formsTurn(id, e, tick, act); ok {
 		return effect // The master's morning forms (master.go).
 	}
+	if effect, ok := b.sharedTripTurn(id, e, tick, act); ok {
+		return effect
+	}
+	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
+		return effect
+	}
 	if effect, ok := b.hobbyTrip(id, e, tick, act); ok {
 		return effect // An evening out for a hobby (hobby_trip.go).
 	}
@@ -211,16 +217,18 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	saved := b.now
 	b.now = clock.Tick()
 	defer func() { b.now = saved }()
-	b.wakeUp(clock.Tick())                                     // Those whose night is over wake (night.go).
-	b.stopToTalk(primary, clock.Tick())                        // Someone spoken to stops a while (talk_pause.go).
-	faces := b.noticeRegulars(clock.Tick())                    // Faces seen at the same place (regulars.go).
-	b.fadeDrawn(clock.Tick())                                  // courtship.go
+	b.wakeUp(clock.Tick())                                 // Those whose night is over wake (night.go).
+	b.stopToTalk(primary, clock.Tick())                    // Someone spoken to stops a while (talk_pause.go).
+	faces := b.noticeRegulars(primary.Scope, clock.Tick()) // Faces seen at the same place (regulars.go).
+	if clock.Tick() == 1 || townDay(clock.Tick()) != townDay(clock.Tick()-1) {
+		b.fadeDrawn(clock.Tick())
+	}
 	b.spendTimeTogether(clock.Tick())                          // trust_earned.go
 	events, err := b.applyFaces(primary, events, clock, faces) // faces_met.go
 	if err != nil {
 		return nil, nil, err
 	}
-	b.fadeDrawn(clock.Tick()) // courtship.go
+
 	events, err = b.applyHobbyMeetings(primary, events, clock)
 	if err != nil {
 		return nil, nil, err
@@ -292,7 +300,8 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.pokerTurn(id, clock.Tick(), effect)                          // holdem.go
 			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
 			effect = b.cricketTurn(id, clock.Tick(), effect)                        // cricket.go
-			effect = b.courtshipTurn(id, clock.Tick(), effect)                      // courtship.go
+			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
+			effect = b.courtshipTurn(id, clock.Tick(), effect) // courtship.go
 		}
 		if effect.kind == "" || spokeThisMinute(events, id, effect) {
 			continue
@@ -323,6 +332,8 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		effect = b.pokerTurn(id, clock.Tick(), effect)    // holdem.go
 		effect = b.footballTurn(id, clock.Tick(), effect) // football.go
 		effect = b.cricketTurn(id, clock.Tick(), effect)  // cricket.go
+		effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
+		effect = b.courtshipTurn(id, clock.Tick(), effect)
 		if effect.kind == "" || spokeThisMinute(events, id, effect) {
 			continue
 		}
@@ -502,6 +513,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if p := b.Entities[id].Partner; p != "" && b.homeOf(p) != nil && b.homeOf(p) != b.homeOf(id) {
 		options = append(options, option{seekPrefix + p, []string{needFamily, needCompany}}) // Wherever they are (seek.go).
+	}
+	if who := b.companionToSeek(id, townDay(tick)); who != "" {
+		options = append(options, option{seekPrefix + who, []string{needCompany, needAir}})
 	}
 	if friend := b.friendToSeek(id, townDay(tick)); friend != "" {
 		options = append(options, option{seekPrefix + friend, []string{needCompany, needCompany}}) // Someone in particular (seek.go).

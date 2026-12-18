@@ -415,7 +415,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !listener.aware() || !inReach(actor.Placement.Cell, listener.Placement.Cell) {
 			return spatialEffect{}, b.walkOverFirst(view, args.Target)
 		}
-		if b.familiar(args.Target, view.ObserverID) ||
+		if b.knowsGreeting(args.Target, view.ObserverID) ||
 			b.introducedTo(args.Target, view.ObserverID) {
 			return spatialEffect{}, b.introAlreadyKnowsFailure(args.Target)
 		}
