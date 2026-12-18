@@ -29,6 +29,7 @@ A town where drugs are part of how it's built. It is not the base game's whimsic
     - **Explicit (XXX):** switched on in the pack's settings; fully described adults-only text.
     
     Either way it's between consenting adult characters only, and the pack is a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)).
+  - **Polyamory and ethical non-monogamy are part of the pack** (owner, 18 December 2026). The base game keeps casual dating and exclusive couples. How the pack does it is still to be planned with the owner; consent rules hold for everyone involved.
   - **Intimacy goes deep, with choices as it happens** (owner, 15 December 2026). Since this is a mod anyway, dating and intimacy go deep: the pack adds to the base game's dates and relationships ([relationships](relationships.md)), and intimacy itself is played, not skipped.
     - **A scene of choices,** like a conversation: the pace, what you say, what you'd like, checking in with your partner, slowing down or stopping. In the explicit setting the choices and the text are explicit. In fade to black there are fewer, gentler choices ("stay the night", "take it slow"), and the scene cuts away.
     - **It goes different ways.** Your partner answers by their nature, mood, attraction, how much they like and trust you, and how the night has gone, with seeded rolls. It can be tender, passionate, awkward, funny, or fall flat. Either of you can stop at any time, and stopping is always respected.
