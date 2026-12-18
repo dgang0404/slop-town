@@ -1,10 +1,12 @@
 # Relationships
 
-Love, friendship and family. Owner's answers, 15 December 2026. Builds on the couples already forming in play ([inner life](inner-life.md#story-pull-couples-forming-13-december-2026)). Not built. Base game, the same rules for the player and the townsfolk. Intimacy stays in the 18+ download, where dating and intimacy go deep, with choices as it happens ([mods](mods.md#a-grown-up-mod)).
+Love, friendship and family. Owner's answers, 15 December 2026. Builds on the couples already forming in play ([inner life](inner-life.md#story-pull-couples-forming-13-december-2026)). **B8 steps 1 to 4 built, 18 December 2026.** Base game, the same rules for the player and the townsfolk. Intimacy stays in the 18+ download, where dating and intimacy go deep, with choices as it happens ([mods](mods.md#a-grown-up-mod)).
 
 ## Where things stand
 
-Two single grown-ups who keep meeting can grow drawn to each other: a hidden, one-way feeling. Once both are drawn enough, either can ask to walk out (`walk out with NAME`), and either can say no. A couple who got together in play can drift apart if they stop meeting. The seed makes couples and marriages before the story starts, and people tell their wedding as a memory. Nothing in play leads to flirting, dates, weddings, moving in or breaking up.
+A repeated encounter can change liking, trust or attraction separately. People can make friends and choose to spend more time with family. The existing affection fade in `fading.go` already allowed liking to cool. The new rules use the history of the particular bond and let people drift, seek each other out, end things or try to put them right.
+
+A proposal from a townsperson to the player stays open briefly. A yes is checked again against the circumstances when the player answers. Silence cannot start a relationship, a trip, a marriage or a move. An ending needs no permission.
 
 ## Owner decisions (15 December 2026)
 
@@ -19,7 +21,7 @@ Two single grown-ups who keep meeting can grow drawn to each other: a hidden, on
 
 ## Steps
 
-1. **Flirting.** A talk choice for someone you're drawn to or curious about: a compliment, teasing, a look held a moment too long. It's shaped by nature, mood and the seeded sense of humour ([humour](humour.md)). It can be taken well, missed, or taken badly. A flirt taken well can make the other person a little more drawn; a bad one can embarrass either of you. The player's choices follow their character, as the expletives pack does with swearing: a shy, gentle character is offered fewer bold lines, a bold one fewer timid ones.
+1. **Flirting.** A talk choice for someone you're drawn to or curious about: a compliment, teasing, a look held a moment too long. It's shaped by nature, mood and the seeded sense of humour ([humour](humour.md)). It can be taken well, missed, or taken badly. A flirt taken well can make the other person a little more drawn; a bad one can embarrass either of you. The player's choices follow their character, as the expletives pack does with swearing: an introverted, gentle character is offered fewer bold lines, a bold one fewer timid ones.
 2. **Dates.** A couple go somewhere together: the café, the pub, a walk, the cinema or theatre ([gym and entertainment](gym-and-entertainment.md)), a game at the card room. These are shared outings, set by the townsfolk's routines and asked for by the player. A date can go well or badly, and both remember it.
 3. **Getting serious.** Asking to marry, by nature and by how long the couple has walked out. Either can say no. A wedding is an event the town hears about and some people go to. A couple can move in together, and one home is given up.
 4. **Changing and ending.** Quarrels and making up; breaking up on purpose, not only drifting; a couple the seed made can split too. Separation and divorce for married couples. Jealousy shows when someone you're with spends warm time with someone else. All of it is felt and shown through feelings and talk, never a meter.
@@ -28,11 +30,11 @@ Two single grown-ups who keep meeting can grow drawn to each other: a hidden, on
 
 Every bond follows the same pattern as love: it grows, it can be offered and refused, it can be tested, and it can drift, break or mend. Each step above has a friendship and a family version, built with it.
 
-- **Where things stand.** Liking (`affection.go`) and trust are hidden and one-way, and grow from what people do. Liking never fades. Family ties are set when the town is made (`family.go`) and never change in play. Nobody becomes friends: they only like each other more.
+- **Where things stand.** The seed sets kinship. Affection, trust and the closeness of a family relationship can all change in play.
 - **Becoming friends.** Liking grows from meetings, as attraction does. When both like each other enough, either can make it a friendship. That isn't always a question: an invitation home, a confidence shared, or "you're a good friend" can do it. When it happens depends on outgoing, charm and nature, as asking someone out does. A friendship can also be turned down or not returned.
 - **Time together.** Friends go places together, like a date's shared outing: a walk, the pub, a game of cards, a hobby trip. They seek each other out, and they turn up when one is grieving or in trouble.
 - **Getting closer.** A close friend or a best friend, by time and by what they've been through together: secrets kept, help given, a bad day sat through.
-- **Changing and ending.** Friends quarrel and make up, drift if they stop meeting, and fall out over a lie, a betrayed secret or being let down. Liking can fade when it isn't fed, at a seeded pace like a crush cooling, instead of never fading.
+- **Changing and ending.** Friends quarrel and make up, drift if they stop meeting, and fall out over a lie, a betrayed secret or being let down. Liking can fade when it isn't fed, at a seeded pace like a crush cooling, as it already did before B8.
 - **Family bonds.** The seed gives each family tie its own warmth: a close sister, a father someone never got on with, a cousin they barely know. In play the same rules warm or cool them: time together, help, quarrels, making up. Family can fall out and stop speaking, and can be reconciled. The tie itself (sister, father) never changes. How close it feels does.
 - **The same for everyone.** Townsfolk make friends, fall out and make up with each other, with no plot pushing them, just as the player does.
 
@@ -40,7 +42,7 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 
 - **Cheating is base game.** Someone in a couple can grow drawn to someone else, by the same rules as anyone, and walk out with them in secret: dates kept quiet, excuses, being seen somewhere they shouldn't be. Nothing explicit: the base game shows it as dates, secrets and talk, and intimacy stays in the 18+ pack. It can be found out the ways the town already finds things out: being seen, a rumour passed on, a lie that doesn't hold up, a confession. Or it never is. Whether someone strays, and whether they confess, comes from their nature, how happy the couple is and seeded rolls. The player can cheat, be cheated on, or find out about someone else's affair, as can anyone.
 - **A breakup is felt like grief, weighed by the bond.** How hard it hits isn't one fixed amount. It's a seeded roll, scaled by what the bond was, in a ratio: how close they were, how long it lasted, what kind of tie it was, and how it ended. Fifty-five years together ending in finding out about an affair is a blow like a death. Walking out with someone for a fortnight before it fizzled is a passing sadness. Who ended it matters too: the one left hurts differently from the one who left, who may feel relief or guilt.
-- **The same weighing for a death.** The owner's examples cover death as well: a child, a boss someone worked under for two years, a neighbour they barely knew. Grief for a death now comes in three sizes: someone at home with the dead, someone who liked them, everyone else (`death_hits.go`). It should be weighed the same way, by the tie's kind, its length, its closeness and the seed, so a death and a breakup share one rule.
+- **The same weighing for a death.** The owner's examples cover death as well: a child, a boss someone worked under for two years, a neighbour they barely knew. The three sizes in `death_hits.go` have been replaced. Grief is weighed by the tie's kind, its length, its closeness and the seed, so a death and a breakup share one rule.
 - **How it shows** keeps each person's seeded way of grieving (`grief.go`): raw, open, quiet or brisk. The weight decides how deep and how long; the way decides how it shows.
 
 ## Children, growing older, death and orientation (owner, 15 December 2026)
@@ -49,6 +51,17 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 - **Death stays out of the base game.** In the base game the very old grow frail and slow down, but they don't die. Death comes with packs: the mystery, and the [health pack](mods.md#a-health-pack), where people die of illness or old age, mostly the old and now and then someone young.
 - **Orientation is seeded.** Each grown-up has a seeded orientation (straight, gay, bisexual, asexual and others, in a seeded ratio), and it decides who they can be drawn to. The player's is part of their seeded identity, changeable when choosing everything yourself, as their gender is. An asexual person can still date and love, by their nature, and in the grown-up pack the choices follow it.
 
-## Still to ask the owner
+## What was built
 
-- Nothing yet. The weights for each kind of tie (a child, a partner of decades, a workmate, a friend) are tuned when built, on seeded ranges.
+1. A compliment, a held look or banter can go down well, go unnoticed or sting. Orientation limits attraction, including during a flirt. The seed gives each person a threshold for being swept away. People can offer friendship or ask a relative for more time and get a real answer.
+2. Time together uses an open room or a meeting spot outside an existing business. Both people have to arrive. Shifts take priority. Players travel under their own control. Both sides remember where they met. A friend in trouble may get a visit or an offer of company.
+3. Getting closer takes time and shared history. Helping at work or with an errand counts for the recipient. Engagement and a wedding are separate decisions. Witnesses in sight and earshot can pass on wedding news. Two people with homes to themselves can share one, leaving the other vacant. A shared family home stays with its household. General changes of address, children and ageing wait for step 20.
+4. Friends, relatives and couples can quarrel, mend or drift. Separation can end in divorce. A family falling out leaves the kinship intact. A private date may be seen, repeated, denied or admitted. Seeing company alone proves nothing. A friend who overhears a confidence being passed on can lose trust. Loss uses the kind of tie, its duration and closeness, the ending, who left, nature and the seed. The response can range from relief to prolonged grief.
+
+The [seven leanings](shadow-sides.md#shadow-sides-in-relationships) and reception of tone affect the exchange. The short tests use the conversation menu, submission and save restore for both player and resident speakers. They cover invitations, actual refusals, moves, conflict, separation and keeping children and relatives out of courtship. Earlier tests exposed a workday outing that disrupted a shift and a divorce that assumed both parents came before a child in household order. Both causes were corrected.
+
+## Courtship measurement
+
+`TestCourtshipOverThreeWeeks` uses seeds 1 through 32 in town-sized games. The player waits for 30,240 simulated minutes. The normal resolver commits each minute. Every town must pass validation at the end. A hopeful is a living single adult with an unmet goal of finding love at the start. A first partnership counts even if the relationship later ends. The four event counts use distinct pairs within each town, including existing couples for conflict and splits. Making peace can follow a separation even without an observed quarrel.
+
+The starting cohort includes nine players who only wait and 40 other people. Of all 49 hopefuls, 38 start with at least one mutually compatible single person. For 31, at least one possible pairing needs no player action. Some people have no such opportunity at the start. New evening walks and visits give people chances to meet without choosing a match for them. Street regulars can take part while keeping their usual places.

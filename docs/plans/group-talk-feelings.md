@@ -13,7 +13,7 @@ Status: draft, 29 November 2026. The owner answered most of the open questions t
 
 ### Later the same day
 
-7. **Both ends have strengths.** The scale runs from introverted to outgoing. Introverted characters get their own actions, and outgoing ones get theirs. Being outgoing isn't the best way to play; it just leads to different outcomes. This sharpens decision 3. The level is still saved as `Confidence`. Since checkpoint 5 the cut-offs are `introvertedLevel` and `outgoingLevel`. On 29 November 2026 the owner asked for “shy” and “confident” to read “introverted” and “outgoing” throughout the docs.
+7. **Both ends have strengths.** The scale runs from introverted to outgoing. Introverted characters get their own actions, and outgoing ones get theirs. Being outgoing isn't the best way to play; it just leads to different outcomes. This sharpens decision 3. The level is still saved as `Confidence`. Since checkpoint 5 the cut-offs are `introvertedLevel` and `outgoingLevel`. The owner chose the terms introverted and outgoing on 29 November 2026.
 8. **Difficulty sets resources and save rules, not personality.** The levels are in [difficulty.md](difficulty.md).
 9. **The player starts in the middle of the scale,** neither introverted nor outgoing.
 10. **Introverts get more to do with plants and animals and in quiet places,** such as the library ([town places](town-places.md#the-library-keeping-quiet)), as well as their own ways to talk. The first set of talking options in §5 (asking quietly and listening closely for introverts, asking the whole table and drawing someone in for outgoing people) is approved.
