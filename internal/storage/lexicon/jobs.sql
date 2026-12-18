@@ -72,3 +72,27 @@ INSERT INTO slot_word VALUES
  ('phrase','job-customer','There’s someone here to serve.','{}'),
  ('phrase','job-customer','A customer is waiting.','{}'),
  ('phrase','job-customer','Someone’s waiting for a word with you.','{"nature":"outgoing"}');
+INSERT INTO pattern VALUES ('job-fine','{phrase:job-fine}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-fine','You finish with time to spare.','{}'),
+ ('phrase','job-fine','You can take pride in that.','{}'),
+ ('phrase','job-fine','It all comes together beautifully.','{"mood":"cheerful"}');
+INSERT INTO pattern VALUES ('job-partial','{phrase:job-partial}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-partial','You get most of it right. One part needs another go.','{}'),
+ ('phrase','job-partial','It’ll do for now, though there’s a little left to put right.','{}'),
+ ('phrase','job-partial','You spot a loose end just as you finish.','{"nature":"introverted"}');
+INSERT INTO pattern VALUES ('job-slip','{phrase:job-slip}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-slip','You’ll have to start that bit again.','{}'),
+ ('phrase','job-slip','It takes a while to put things right.','{}'),
+ ('phrase','job-slip','You lose the thread and have to go back.','{"mood":"weary"}');
+INSERT INTO pattern VALUES ('job-saw','{phrase:job-saw} {who}.');
+INSERT INTO slot_word VALUES
+ ('phrase','job-saw','I saw a mistake at work today. It was','{}'),
+ ('phrase','job-saw','I saw someone having a rough time at work. It was','{}');
+INSERT INTO pattern VALUES ('job-heard','{phrase:job-heard}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-heard','It happens. I hope it was easy to put right.','{}'),
+ ('phrase','job-heard','I know what that’s like.','{}'),
+ ('phrase','job-heard','I hope someone lent a hand.','{"nature":"warm"}');

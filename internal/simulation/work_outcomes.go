@@ -64,13 +64,15 @@ func (b *Town) workOutcomes(tick int64) {
 		case duty.Action != "" && duty.Action == b.makingAction():
 
 			if e := b.Entities[id]; e.BakedDay != today {
-				e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(id, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
-				b.useStock(id)                                                                                       // In a town that changes, the work uses the stock (changes.go).
+				grade := b.resolveTask(id, &e, duty, tick, "", b.focus(id, tick))
+				e.BakedDay, e.Batch = today, max(denseBatch, grade-1) // Focus tips it a grade (needs.go).
+				b.useStock(id)                                        // In a town that changes, the work uses the stock (changes.go).
 				b.note(id, "work_completed", EventPayload{Batch: e.Batch})
 				if e.Batch == excellentBatch {
 					feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(id), FeltPleased, FeltMorePleased, FeltEased)
 				}
 				b.Entities[id] = e
+				b.afterTask(id, tick)
 			}
 		case duty.Kind == "carrying" && duty.Equipment == "supplies":
 

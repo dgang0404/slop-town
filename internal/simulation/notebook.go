@@ -207,6 +207,9 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.thankForWork(*event) // lend_a_hand.go
 	}
 	b.Entities[effect.entityID] = effect.entity
+	if event.Kind == "work_done" {
+		b.afterTask(event.ActorID, event.Tick)
+	}
 	if event.Kind == "actors_conversed" && event.Payload.Euchre != nil && event.Payload.Euchre.Speaker != "" {
 		event.ActorID = event.Payload.Euchre.Speaker // The person at the table who spoke (cards.go).
 		event.Payload.Target = event.Payload.Euchre.SpokenTo

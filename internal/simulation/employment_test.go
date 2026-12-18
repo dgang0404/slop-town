@@ -76,3 +76,29 @@ func TestJobsWeeks(t *testing.T) {
 		}
 	}
 }
+
+func TestJobsEffortAndMeals(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	for _, id := range []string{b.playerID(), b.TownsfolkID(1)} {
+		d := b.Postings[0].Duty
+		fed, hungry, easy, between := 0, 0, 0, 0
+		e := b.Entities[id]
+		e.Asleep = false
+		for tick := int64(1); tick < 300; tick++ {
+			e.Hungry = false
+			b.Entities[id] = e
+			score := b.workCheck(id, d, tick, maxStat, 0)
+			fed += score
+			if score == partial {
+				between++
+			}
+			easy += b.workCheck(id, d, tick, 1, 0)
+			e.Hungry = true
+			b.Entities[id] = e
+			hungry += b.workCheck(id, d, tick, maxStat, 0)
+		}
+		if fed <= hungry || fed <= easy || between == 0 {
+			t.Fatal(id, fed, hungry, easy, between)
+		}
+	}
+}

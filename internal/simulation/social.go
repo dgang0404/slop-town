@@ -16,6 +16,9 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		return nil
 	}
 	choices := b.answerOffers(id, other)
+	if r := b.Entities[id].Record; r.Mistake != "" && r.Mistake != other && townDay(r.SawAt) == townDay(b.now) {
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "work-slip", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "saw", map[string]string{"who": b.theName(r.Mistake)})})
+	}
 	choices = append(choices, b.socialChoice(id, other, "shake", "personal"))
 	if b.knowsGreeting(id, other) {
 		choices = append(choices, b.socialChoice(id, other, "salute", "personal"))
@@ -63,6 +66,10 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 		return b.tellJoke(id, other, c)
 	}
 	x := Exchange{Statement: c.Line, Words: c.Words}
+	if c.Line.Topic == "work-slip" {
+		x.Reply = b.jobLine(other, "heard", nil)
+		return b.socialEffect(id, other, x)
+	}
 	key := "salute-back"
 	if c.Line.Topic == "wed-news" {
 		key = "wed-heard"

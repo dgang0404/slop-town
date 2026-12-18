@@ -202,9 +202,10 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		actor.Attendance.Worked = townDay(b.now)
 	}
 	making := duty.Kind == "making"
-	good, practice := false, false
+	grade := b.resolveTask(actorID, &actor, duty, b.now, args.Stream, 0)
+	practice := false
 	if making { // The making is learned: two sessions with a rest between (making.go).
-		good = actor.MakingBouts >= 1
+
 		if actor.MakingBouts < 1 && b.makingCounts(actor) {
 			if b.MinuteClock && b.ClockRules >= bakingOnTownTime {
 				actor.MakeTick = b.now
@@ -218,13 +219,17 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 				practice = true
 			}
 		}
-	} else if len(duty.Practice) > 0 { // The rest go by the first stat the task trains.
-		level, _, _ := actor.statPractice(duty.Practice[0])
-		good = b.chance("work/"+duty.Action+"/"+actorID, uint64(max(0, b.now)), maxStat, int64(*level))
 	}
 	message := m.Rough
-	if good {
+	switch grade {
+	case sound:
 		message = m.Good
+	case fine:
+		message = m.Good + " " + b.jobLine(actorID, "fine", nil)
+	case partial:
+		message = b.jobLine(actorID, "partial", nil)
+	case mishap:
+		message += " " + b.jobLine(actorID, "slip", nil)
 	}
 	for _, stat := range duty.Practice { // What the task trains (task_practice).
 		if stat == "strength" {

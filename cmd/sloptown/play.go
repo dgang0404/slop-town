@@ -998,6 +998,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return "", args, errors.New("Type make at the workplace's bench, or the work's own word, such as knead the dough.")
 	case "work":
+		if len(rest) == 1 && (rest[0] == "easy" || rest[0] == "hard") {
+			return simulation.ActionWork, simulation.ActionArgs{Stream: rest[0]}, nil
+		}
 		if strings.Join(rest, " ") == "until something happens" {
 			return simulation.ActionWork, simulation.ActionArgs{Until: "shift"}, nil
 		}

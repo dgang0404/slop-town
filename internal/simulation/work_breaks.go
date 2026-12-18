@@ -125,6 +125,7 @@ func (b *Town) breakRounds(tick int64) {
 		if on {
 			action = ActionWork
 			e.Attendance.Worked = townDay(tick)
+			b.taskRound(id, &e, tick)
 		}
 		if action == "" || action == ActionRest {
 			continue

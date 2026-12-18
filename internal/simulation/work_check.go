@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+	"maps"
+	"slices"
+)
+
+type Proficiency struct {
+	Skill, Practice int
+	Last            int64
+}
+type WorkRecord struct {
+	Skills        map[string]Proficiency
+	Grade, Effort int
+	Kind          string
+	Next          int64
+	Mistake       string
+	SawAt         int64
+}
+
+const (
+	mishap = iota + 1
+	poor
+	partial
+	sound
+	fine
+)
+
+func (b *Town) effort(id string, tick int64, choice string) int {
+	e := b.Entities[id]
+	switch choice {
+	case "easy":
+		return b.rangeFor("ease/"+id, 1, calmLevel)
+	case "hard":
+		return b.rangeFor("push/"+id, focusedLevel, maxStat)
+	}
+	return max(1, min(maxStat, (b.rangeFor("effort/"+id, 1, maxStat)+e.Careful)/2+e.Mood))
+}
+
+// The natural extremes of the die still stand. Distance from the target
+// separates a close call from a bad mistake or particularly fine work.
+func (b *Town) workCheck(id string, d catalog.Duty, tick int64, effort, decision int) int {
+	e := b.Entities[id]
+	skill := e.Record.Skills[d.Kind]
+	sum := 0
+	for _, name := range d.Practice {
+		level, _, _ := e.statPractice(name)
+		sum += modifier(*level)
+	}
+	stat := sum / max(1, len(d.Practice))
+	if d.Kind == "making" {
+		stat += modifier(e.Coordination) + modifier(e.Intellect) + modifier(e.Strength) + e.MakingBouts*b.rangeFor("knack/"+id, 2, 4)
+	}
+	personal := modifier(e.Outgoing)
+	if d.Kind != "serving" {
+		personal = -personal
+	}
+	stream := "task/check/" + id + "/" + d.Action
+	target := b.rangeFor("demand/"+d.Action, 8, 13) + max(0, slices.Index(Difficulties, b.difficulty()))
+	bonus := stat + skill.Skill + min(skill.Practice, modifier(maxStat)) + modifier(effort) + e.Mood + personal + decision + b.BodyModifier(id, tick)
+	die := int(seededSample(b.Seed, stream, uint64(tick))%20) + 1
+	margin := die + bonus - target
+	if b.check(stream, uint64(tick), target, bonus) {
+		if die == 20 || margin >= b.rangeFor("fine/"+id, 4, 7) {
+			return fine
+		}
+		return sound
+	}
+	if die == 1 || margin <= -b.rangeFor("slip/"+id, 6, 10) {
+		return mishap
+	}
+	if margin >= -b.rangeFor("close/"+id, 2, 4) {
+		return partial
+	}
+	return poor
+}
+func (b *Town) learnTask(id string, e *SpatialEntity, kind string, tick int64, limit int, shown bool) {
+	r := &e.Record
+	p := r.Skills[kind]
+	if p.Skill >= limit || !shown && p.Last > 0 && tick-p.Last < int64(b.rangeFor("practice/"+id, 40, 85)) {
+		return
+	}
+	p.Practice++
+	p.Last = max(1, tick)
+	if shown || p.Practice >= b.rangeFor("sessions/"+id+"/"+kind, 2, 5) {
+		p.Skill++
+		p.Practice = 0
+	}
+	r.Skills = maps.Clone(r.Skills)
+	if r.Skills == nil {
+		r.Skills = map[string]Proficiency{}
+	}
+	r.Skills[kind] = p
+}
+func (b *Town) resolveTask(id string, e *SpatialEntity, d catalog.Duty, tick int64, choice string, decision int) int {
+	effort := b.effort(id, tick, choice)
+	grade := b.workCheck(id, d, tick, effort, decision)
+	e.Record.Grade, e.Record.Effort, e.Record.Kind = grade, effort, d.Kind
+	b.learnTask(id, e, d.Kind, tick, b.rangeFor("mastery/"+id, 4, 7), false)
+	if effort >= focusedLevel {
+		e.ActiveMinutes += b.rangeFor("pushed/"+id, 4, 12)
+	}
+	if grade == mishap {
+		feel(&e.Embarrassed, &e.EmbarrassedFade, &e.Pleased, &e.PleasedFade, b.pleasedStepFor(id), FeltEmbarrassed, FeltMoreEmbarrassed, FeltEased)
+	}
+	return grade
+}
+func (b *Town) afterTask(id string, tick int64) {
+	e := b.Entities[id]
+	r := e.Record
+	front := r.Kind == "serving"
+	if front && e.Outgoing <= introvertedLevel || !front && e.Outgoing >= outgoingLevel {
+		b.strain(id, b.rangeFor("wear/"+id, 1, 2))
+	} else {
+		e.recoverSocially(b.socialStep(), b.socialStep())
+		b.Entities[id] = e
+	}
+	if r.Grade != fine && r.Grade != mishap {
+		return
+	}
+	for _, other := range b.peopleOn(e.Placement.Cell.FloorID) {
+		o := b.Entities[other]
+		if id == other || !o.aware() || o.away(tick) || !inReach(o.Placement.Cell, e.Placement.Cell) || e.HiddenBehind != "" {
+			continue
+		}
+		if r.Grade == fine {
+			if b.likes(other, id) || o.Warm >= b.rangeFor("thanks/"+id, traitMiddle, maxStat) {
+				b.warmTo(other, id)
+			}
+			continue
+		}
+		if o.Perception >= b.rangeFor("saw-slip/"+other+"/"+id, 1, maxStat) {
+			o.Record.Mistake = id
+			o.Record.SawAt = tick
+			b.Entities[other] = o
+		}
+	}
+}
+func (b *Town) taskRound(id string, e *SpatialEntity, tick int64) {
+	if tick < e.Record.Next {
+		return
+	}
+	z := b.businessAt(e.Placement.Cell)
+	if z == nil || b.isStaffMember(id) {
+		return
+	}
+	var d catalog.Duty
+	if j := b.contractOn(id, townDay(tick)); j != nil {
+		d = j.Duty
+	} else if h := b.handOf(id); h != nil {
+		for _, j := range b.Postings {
+			if j.Floor == z.FloorID && j.Role == h.Role {
+				d = j.Duty
+				break
+			}
+		}
+	} else if t, ok := b.roleTask(z, id); ok {
+		d = t.Duty
+	}
+	if d.Action == "" {
+		return
+	}
+	b.resolveTask(id, e, d, tick, "", 0)
+	e.Record.Next = tick + int64(b.rangeFor("interval/"+id, 25, 65))
+	b.Entities[id] = *e
+	b.afterTask(id, tick)
+	*e = b.Entities[id]
+}
