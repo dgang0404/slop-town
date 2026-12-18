@@ -3,7 +3,7 @@ package simulation
 
 import "slices"
 
-var asideIDs = []string{"credit", "blame", "burden", "order", "rescue", "brag", "lean", "boss", "credit-back", "burden-back", "order-back", "grumble", "faint", "scene", "enough", "limit", "answer-back", "hear-out", "quibble", "fuss", "raise", "mess", "bad", "ruin", "ruining", "ruined"}
+var asideIDs = []string{"pedestal", "dismiss", "disown", "insist", "swing", "twist", "swing-back", "twist-back", "credit", "blame", "burden", "order", "rescue", "brag", "lean", "boss", "credit-back", "burden-back", "order-back", "grumble", "faint", "scene", "enough", "limit", "answer-back", "hear-out", "quibble", "fuss", "raise", "mess", "bad", "ruin", "ruining", "ruined"}
 
 type impression struct {
 	Who, Topic string
@@ -59,10 +59,35 @@ func (b *Town) asideFor(id, other string) aside {
 	if r := readings[flare]; r.Shows {
 		add(r, pick("scene", "mess", "ruining", "ruined"), 0, nil)
 	}
+	if r := readings[extremes]; r.Shows && b.knowsForTalk(id, other) {
+		if a.Irritated > 0 || b.distrusts(id, other) {
+			add(r, "dismiss", 0, nil)
+		} else if a.Pleased > 0 || b.likes(id, other) {
+			add(r, "pedestal", 0, nil)
+		}
+	}
+	if r := readings[denial]; r.Shows {
+		// Only dispute a check-in that both parties recorded, never hearsay.
+		notes := b.Notebooks[id]
+		for i := len(notes) - 1; i >= 0; i-- {
+			n := notes[i]
+			if n.Subject != other || n.Condition == "" || n.Asked || n.Overheard || n.Open || n.Joined {
+				continue
+			}
+			if heard, ok := b.entryAt(other, n.SourceSequence); ok && heard.Asked && heard.Subject == id && !heard.Overheard && heard.Condition == n.Condition {
+				add(r, "disown", n.SourceSequence, nil)
+				break
+			}
+		}
+	}
 	if seen := a.Impression; seen != nil && !b.keepsToThemselves(id, other) && b.knowsForTalk(id, other) && b.chance("retell/"+id+"/"+other, uint64(b.now), noticeOutOf, int64(b.noticing(id)+a.Outgoing)) {
 		topic := seen.Topic
 		if seen.Who == other {
 			switch topic {
+			case "swing":
+				topic = "swing-back"
+			case "twist":
+				topic = "twist-back"
 			case "brag":
 				topic = "credit-back"
 			case "lean":
@@ -99,7 +124,9 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 			b.traceShadow(other, id, r)
 		}
 	}
-	if c.Line.Source != 0 {
+	if c.Line.Topic == "disown" {
+		reply = "insist"
+	} else if c.Line.Source != 0 || c.Line.Topic == "pedestal" {
 		reply = "hear-out"
 	}
 	x := Exchange{Statement: c.Line, Words: c.Words, Reply: b.remark(other, id, reply, nil)}
@@ -108,6 +135,10 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 
 func asImpression(topic string) string {
 	switch topic {
+	case "pedestal", "dismiss":
+		return "swing"
+	case "disown":
+		return "twist"
 	case "credit":
 		return "brag"
 	case "burden", "blame":
@@ -128,7 +159,17 @@ func (b *Town) noticeAside(e Event) {
 		return
 	}
 	id, other := e.ActorID, e.Payload.Target
-	if x.Statement.Source != 0 {
+	switch x.Statement.Topic {
+	case "dismiss":
+		b.trustLess(id, other, trustedLevel)
+	case "pedestal":
+		for range trustedLevel {
+			b.trustMore(id, other)
+		}
+	case "disown":
+		b.trustLess(other, id, 1)
+	}
+	if x.Statement.Source != 0 && x.Statement.Topic != "disown" {
 		a := b.Entities[id]
 		if a.Impression != nil && a.Impression.Sequence == x.Statement.Source {
 			a.Impression = nil
@@ -156,10 +197,13 @@ func (b *Town) asideFeelings(e Event) []reaction {
 		return nil
 	}
 	topic := x.Statement.Topic
-	if slices.Contains([]string{"quibble", "fuss", "brag", "lean", "boss"}, topic) {
+	if slices.Contains([]string{"quibble", "fuss", "brag", "lean", "boss", "swing", "twist"}, topic) {
 		return nil
 	}
 	id, other := e.ActorID, e.Payload.Target
+	if topic == "pedestal" {
+		return []reaction{{who: other, feeling: feelPleased, steps: 1, about: id}}
+	}
 	if asImpression(topic) == "lean" && b.ShadowAt(other, id)[control].Shows {
 		return []reaction{{who: other, feeling: feelPleased, steps: 1, about: id}, {who: id, feeling: feelPleased, steps: 1, about: other, ownLine: true}}
 	}

@@ -82,3 +82,29 @@ INSERT INTO pattern VALUES
  ('aside-credit-back','{phrase:credit-back}'),
  ('aside-burden-back','{phrase:burden-back}'),
  ('aside-order-back','{phrase:order-back}');
+INSERT INTO slot_word(role,list,word) VALUES
+ ('phrase','pedestal','There''s nobody like you.'),
+ ('phrase','pedestal','You''re the only one I can count on.'),
+ ('phrase','dismiss','You always let me down.'),
+ ('phrase','dismiss','I can''t count on you for anything.'),
+ ('phrase','disown','I never asked how you were.'),
+ ('phrase','disown','I think you''ve got me mixed up with someone else. I never asked how you were.'),
+ ('phrase','insist','But you did. I remember answering you.'),
+ ('phrase','insist','You asked me yourself. I can still hear you saying it.'),
+ ('phrase','swing','can turn on you in a moment'),
+ ('phrase','swing','puts you on a pedestal one day and cuts you down the next'),
+ ('phrase','twist','might deny a talk we just had'),
+ ('phrase','twist','remembers things differently every time'),
+ ('phrase','swing-back','You change your mind about me like the weather.'),
+ ('phrase','swing-back','I''m the same person you liked yesterday.'),
+ ('phrase','twist-back','I know what I heard.'),
+ ('phrase','twist-back','Please don''t tell me I imagined it.');
+INSERT INTO pattern VALUES
+ ('aside-pedestal','{phrase:pedestal}'),
+ ('aside-dismiss','{phrase:dismiss}'),
+ ('aside-disown','{phrase:disown}'),
+ ('aside-insist','{phrase:insist}'),
+ ('aside-swing','{name} {phrase:swing}.'),
+ ('aside-twist','{name} {phrase:twist}.'),
+ ('aside-swing-back','{phrase:swing-back}'),
+ ('aside-twist-back','{phrase:twist-back}');

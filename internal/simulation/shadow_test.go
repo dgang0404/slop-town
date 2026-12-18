@@ -104,3 +104,34 @@ func TestShadowWork(t *testing.T) {
 		}
 	}
 }
+
+func TestShadowConflictingAccounts(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	id, other := b.playerID(), b.TownsfolkID(1)
+	b.Shadow.Counts = []int{shadowCount}
+	b.Shadow.Rest, b.Shadow.Triggered = 1, 1
+	b.Notebooks[id] = []NotebookEntry{{Subject: other, Action: ActionSpeak, SourceSequence: 17, Condition: resting}}
+	for range 40 {
+		b.now++
+		if b.asideFor(id, other).Line.Topic == "disown" {
+			t.Fatal("unshared")
+		}
+	}
+	b.Notebooks[other] = []NotebookEntry{{Subject: id, Action: ActionSpeak, SourceSequence: 17, Condition: resting, Asked: true}}
+	for range 100 {
+		b.now++
+		c := b.asideFor(id, other)
+		if c.Line.Topic != "disown" {
+			continue
+		}
+		effect := b.sayAside(id, other, c)
+		e := Event{ActorID: id, Kind: effect.kind, Payload: effect.payload, Sequence: 18}
+		b.noticeAside(e)
+		words, reply, err := b.exchangeLines(e)
+		if err != nil || words == "" || reply == "" || c.Line.Source != 17 || b.Notebooks[id][0].Condition != resting || b.Entities[other].Trust[id] >= 0 {
+			t.Fatal(c, reply, err)
+		}
+		return
+	}
+	t.Fatal("no denial")
+}
