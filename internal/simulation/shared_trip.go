@@ -13,13 +13,13 @@ type SharedTrip struct {
 
 func (b *Town) freeForTrip(id string) bool {
 	e := b.Entities[id]
-	return e.aware() && !e.Dead && e.HeldUntil == 0 && !b.residentBusy(id, b.now) && !b.onShift(id) && (e.OutTogether == nil || e.OutTogether.Until <= b.now)
+	return !b.dueAtWork(id, b.now) && e.aware() && !e.Dead && e.HeldUntil == 0 && !b.residentBusy(id, b.now) && !b.onShift(id) && (e.OutTogether == nil || e.OutTogether.Until <= b.now)
 }
 func (b *Town) meetingPlace(a, z string, tick int64) (string, bool) {
 	var rooms []string
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if (slices.Contains(tableKinds, bz.Kind) || bz.Kind == "card-room") && b.placeOpen(bz.FloorID, tick) {
+		if (slices.Contains(tableKinds, bz.Kind) || bz.Kind == "card-room") && b.placeOpen(bz.FloorID, tick) && !worksAt(bz, a) && !worksAt(bz, z) {
 			rooms = append(rooms, bz.FloorID)
 		}
 	}
@@ -73,7 +73,7 @@ func (b *Town) finishTrip(a, z string, good bool) {
 }
 func (b *Town) sharedTripTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	t := e.OutTogether
-	if t == nil || tick >= t.Until || b.onShift(id) || b.residentBusy(id, tick) {
+	if t == nil || tick >= t.Until || b.dueAtWork(id, tick) || b.onShift(id) || b.residentBusy(id, tick) {
 		return spatialEffect{}, false
 	}
 	z := b.Entities[t.Other]
@@ -113,4 +113,14 @@ func (b *Town) sharedTripTurn(id string, e SpatialEntity, tick int64, act func(P
 	}
 	effect, failure := b.walkTowards(id, e, next, dir, "", "", false)
 	return effect, failure == nil
+}
+
+// Leave time to reach a shift. A missed meeting cannot keep anybody off work.
+func (b *Town) dueAtWork(id string, tick int64) bool {
+	_, _, start, end, ok := b.workShiftOf(id)
+	if !ok || b.offWork(id, townDay(tick)) {
+		return false
+	}
+	minute := b.ClockMinute(tick)
+	return minute >= start-int64(b.rangeFor("leave-for-work/"+id, tripStayMin, tripStayMax)) && minute < end
 }
