@@ -30,7 +30,7 @@ func (b *Town) jokeChoices(id, other string) []DialogueChoice {
 	style := b.humour(id)
 	a := b.Entities[id]
 	roll := uint64(townDay(b.now))
-	if style == "reserved" && !b.chance("joke/try/"+id, roll, noticeOutOf, int64(a.Charm+a.Outgoing)) {
+	if a.Comic == nil && style == "reserved" && !b.chance("joke/try/"+id, roll, noticeOutOf, int64(a.Charm+a.Outgoing)) {
 		return nil
 	}
 	alt := jokeStyles[seededSample(b.Seed, "joke/alt/"+id, roll)%uint64(len(jokeStyles)-1)]
