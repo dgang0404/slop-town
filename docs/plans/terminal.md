@@ -204,3 +204,31 @@ Checks (14 December 2026), with bug collecting, several stories, the quotes take
 - **`autoplay on` / `autoplay off`:** your character plays every card game for you, by their own skill, with no game window. "Let my character play." is also the last numbered line of every card game ([pastimes](pastimes.md)).
 - **`animations off` / `animations on`:** stops the game window drawing itself in a line at a time. `SLOPTOWN_ANIMATIONS=off` does the same from the start.
 - **The game window:** a framed board after each turn of a card game played by hand. It opens and closes with one line each ("The poker table opens.", "The game window closes."), so a screen reader hears it (`game_window.go`).
+
+## The action button (owner request, 18 December 2026)
+
+Not built. Roadmap step 9, item C8. The page has buttons for walking in each direction and for waiting, but none for doing something with the people and things around you. The owner wants one that gives every action available with a given thing, so the game can be played entirely in the terminal and also entirely with the page's buttons.
+
+**What there is now.** The terminal's Up/Down + Enter menu already opens a person or thing to what can be done with it (`actionTree`, `action_groups.go`). The page has the same tree as a "Do something…" drop-down, with separate controls for Walk to, Go into, Go home and Talk. Both start from the kind of action, in a long list, and not from what's beside you.
+
+**The button.**
+- **An Act button with the walking buttons,** with its own key. The key is chosen when it's built, so it doesn't clash with typing or the walking keys.
+- **First, who or what.** It lists the people, things and doors your character can reach, nearest first, then those they can only see. People keep their map numbers. With only one thing in reach, it goes straight to that thing's actions.
+- **Then everything you can do with it,** as buttons: talk to, examine, pick up, give, open, read, work at, and whatever else the moment allows. Something out of reach offers what can be done from here, such as walking to it. Packs' actions appear without extra work.
+- **Talk carries on in the same place,** with the lines to choose as buttons.
+- **Opening and closing it costs no time.** Only the action chosen takes a turn.
+- **Nothing hidden shows.** The list is what the character could notice and try, from the same action list as the terminal. The page adds no rules of its own.
+
+**In the terminal,** the same menu opens from one choice at the top of the Up/Down + Enter menu, and by typing `act` or `act 2` for the person numbered 2.
+
+**The whole game, either way.**
+- **The terminal alone** can do everything the page can.
+- **The page's buttons alone** can do everything the terminal can, with no command typed: starting a game, saving and loading, the card games, settings, and yourself and what you're carrying, as well as the people and things around you. Only your own words, such as a letter, need typing, in a box that opens for them.
+- Buttons work by mouse, touch, keyboard and screen reader.
+
+**With the mouse (C5).** A click on the map stays an examine, as the owner decided on 14 December 2026. The examine can end with the Act button already set to that person or thing.
+
+**Done when:**
+- a test checks that every command the terminal's menu offers can also be reached from the page's buttons, in several towns and situations, with a pack on too;
+- one whole day, including work, shopping, a meal, a conversation and a card game, is played with the page's buttons alone, and again in the terminal alone;
+- both are checked at phone width and with a screen reader.
