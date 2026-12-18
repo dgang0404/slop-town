@@ -261,7 +261,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		order = append(order, b.TownsfolkID(n))
 	}
 	for _, id := range b.turnOrder(order, clock.Tick()) {
-		if id == primary.ActorID {
+		if id == primary.ActorID || b.Entities[id].away(clock.Tick()) {
 			continue
 		}
 		if b.playingSport(id) != "" {
@@ -320,7 +320,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 	}
 	for _, id := range b.turnOrder(b.castIDs(), clock.Tick()) { // The street cast's own day (cast_homes.go).
-		if id == primary.ActorID || b.isStaffMember(id) || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" { // The staff have the townsfolk's day; a game is played out.
+		if id == primary.ActorID || b.Entities[id].away(clock.Tick()) || b.isStaffMember(id) || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" { // The staff have the townsfolk's day; a game is played out.
 			continue
 		}
 		effect := b.castTurn(primary.Scope, id, clock.Tick())

@@ -91,6 +91,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	if actor.down() && !downAllows(action) {
 		return spatialEffect{}, b.actionFail("actor_unavailable", "fail-down", "You're down, and can't get up yet.") // fight.go
 	}
+	if actor.away(b.now) {
+		return b.breakMinute(view.ObserverID, actor), nil
+	}
 	if kind := action.Hobby(); kind != "" {
 		return b.planHobby(view.ObserverID, actor, p, kind)
 	}

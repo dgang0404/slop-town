@@ -63,3 +63,28 @@ func TestActivitySixData(t *testing.T) {
 		}
 	}
 }
+
+func TestNeedsSixResume(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	for _, id := range []string{b.playerID(), b.TownsfolkID(1)} {
+		e := b.Entities[id]
+		e.BusyWith = ActionWater
+		e.BusyUntil = 8
+		e.Asleep = false
+		e.ToiletBy, e.ToiletWorse = 1, 2
+		if b.breakNeed(id, e, 2, "", false) != ActionToilet {
+			t.Fatal(id)
+		}
+		b.pause(id, &e, ActionToilet, 3)
+		beenToToilet(&e, 3)
+		b.Entities[id] = e
+		if !e.away(4) || e.away(5) || e.BusyUntil != 10 || !restores(t, b, c) {
+			t.Fatal(id)
+		}
+		b.now = 5
+		if effect, ok := b.busyMinute(id, ActionWater); !ok || effect.kind != "actor_waited" {
+			t.Fatal("repeated the first minute")
+		}
+	}
+}

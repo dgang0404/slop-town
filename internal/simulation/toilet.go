@@ -197,10 +197,12 @@ func (b *Town) toiletRounds(tick int64) {
 	}
 	slices.Sort(need)
 	for _, id := range need {
-		if !b.toiletHere(id) || b.toiletTaken(id, tick) {
+		if e := b.Entities[id]; e.away(tick) || !b.wantsBreak(id, e, tick) || b.activity(e.BusyWith).Leave == "turn" && e.BusyUntil >= tick || !b.toiletHere(id) || b.toiletTaken(id, tick) {
 			continue
 		}
 		e := b.Entities[id]
+		b.pause(id, &e, ActionToilet, tick)
+		b.relieve(&e, ActionToilet, tick)
 		beenToToilet(&e, tick)
 		b.Entities[id] = e
 	}

@@ -119,12 +119,24 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, asked int, tick int64, addressed bool) (busy, more bool, stop string) {
 	was := before.Entities[actorID]
 	actor := b.Entities[actorID]
+	if was.away(tick) {
+		return true, tick+1 < was.Pause.Until, ""
+	}
 	b.relieve(&actor, action, tick)
+	if (action == ActionToilet || action == ActionEat || action == ActionRest) && was.BusyWith != "" && was.BusyUntil >= tick && was.BusyWith != action {
+		b.pause(actorID, &actor, action, tick)
+		b.Entities[actorID] = actor
+		return false, tick+1 < actor.Pause.Until, ""
+	}
 	if action != ActionStudy && was.BusyWith == ActionStudy && was.ReadingFrom > 0 && tick > was.ReadingFrom {
 		b.finishStudy(actorID, &actor, tick) // A sitting cut short still counts (reading.go).
 		actor.BusyWith, actor.BusyUntil, actor.ReadingFrom = "", 0, 0
 	}
 	busy = was.BusyWith == action && was.BusyUntil >= tick && b.longMinutes(action) > 0
+	if !busy {
+		actor.Pause.Offered = ""
+	}
+	b.exert(&actor, action)
 	switch minutes := b.actionMinutes(actorID, action, asked); {
 	case busy:
 	case action.Hobby() != "": // Its seeded duration was recorded when practice began.
@@ -151,6 +163,10 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 	if addressed {
 		return busy, false, b.longStopMessage(actorID, action)
 	}
+	if prompt := b.breakPrompt(actorID, &actor, action, tick); prompt != "" {
+		b.Entities[actorID] = actor
+		return busy, false, prompt
+	}
 	return busy, true, ""
 }
 
@@ -158,7 +174,7 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 // until it is over, and a new long action starts its time.
 func (b *Town) residentBusy(id string, tick int64) bool {
 	actor := b.Entities[id]
-	return actor.BusyWith != "" && actor.BusyUntil >= tick
+	return actor.away(tick) || actor.BusyWith != "" && actor.BusyUntil >= tick
 }
 
 func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {

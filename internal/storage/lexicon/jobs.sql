@@ -14,3 +14,28 @@ INSERT INTO pattern SELECT 'activity-data',json_group_object(id,json_object(
  'Leave',leave_at,'Cover',json(iif(cover,'true','false')),
  'FarFood',json(iif(far_food,'true','false')),'FarToilet',json(iif(far_toilet,'true','false')),
  'Exertion',exertion)) FROM activity;
+INSERT INTO pattern VALUES ('job-pause-eat','{phrase:job-pause-eat} or carry on?');
+INSERT INTO slot_word VALUES
+ ('phrase','job-pause-eat','Stop for a bite to eat','{}'),
+ ('phrase','job-pause-eat','Eat something','{}'),
+ ('phrase','job-pause-eat','Take a quiet meal break','{"nature":"introverted"}');
+INSERT INTO pattern VALUES ('job-pause-go','{phrase:job-pause-go} {toilet}. Go now or carry on?');
+INSERT INTO slot_word VALUES
+ ('phrase','job-pause-go','You need the','{}'),
+ ('phrase','job-pause-go','It might be time to go to the','{}'),
+ ('phrase','job-pause-go','You could do with a trip to the','{"mood":"weary"}');
+INSERT INTO pattern VALUES ('job-pause-rest','{phrase:job-pause-rest} or carry on?');
+INSERT INTO slot_word VALUES
+ ('phrase','job-pause-rest','Stop for a rest','{}'),
+ ('phrase','job-pause-rest','Take a breather','{}'),
+ ('phrase','job-pause-rest','Put your feet up for a moment','{"era":"historical"}');
+INSERT INTO pattern VALUES ('job-away','{phrase:job-away}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-away','You take a few minutes away.','{}'),
+ ('phrase','job-away','You’re still on your break.','{}'),
+ ('phrase','job-away','You enjoy a moment of peace.','{"nature":"introverted"}');
+INSERT INTO pattern VALUES ('job-back','{phrase:job-back}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-back','You’re back.','{}'),
+ ('phrase','job-back','You’re ready to pick up where you left off.','{}'),
+ ('phrase','job-back','You return to your post.','{"place":"shop"}');
