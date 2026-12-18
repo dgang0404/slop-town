@@ -358,7 +358,7 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 	var chains []supplyChain
 	customers := make([]*Business, 0, len(b.Businesses)+1)
 	for i := range b.Businesses {
-		if !b.isWorkplace(&b.Businesses[i]) {
+		if !b.isWorkplace(&b.Businesses[i]) && !b.Businesses[i].Shut {
 			customers = append(customers, &b.Businesses[i]) // The workplace comes in below, with its hands.
 		}
 	}

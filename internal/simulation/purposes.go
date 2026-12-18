@@ -31,9 +31,10 @@ import (
 //     people to ask who could come to trust a stranger, and a trace on the
 //     street where anyone can see it.
 const (
-	purposeSecret  = "old-secret" // The kinds (purpose_stories.go).
-	purposeMissing = "missing-person"
-	purposeDebt    = "debt"
+	purposeSecret   = "old-secret" // The kinds (purpose_stories.go).
+	purposeMissing  = "missing-person"
+	purposeDebt     = "debt"
+	purposeDecision = "decision"
 
 	oldDaysIntent  = "old_days"     // Asking about the old days.
 	tellPartIntent = "tell_old_day" // Telling a part unasked.
@@ -55,7 +56,7 @@ const (
 	settledYears = 2 // Years in town that make someone part of its old days.
 )
 
-var purposeKinds = []string{purposeSecret, purposeMissing, purposeDebt}
+var purposeKinds = []string{purposeSecret, purposeMissing, purposeDebt, purposeDecision}
 
 // OldDaysLine asks someone about the town's past.
 var OldDaysLine = SpeechLine{Topic: "old-days", Intent: oldDaysIntent, Tone: "curious"}
@@ -78,6 +79,9 @@ type Purpose struct {
 	Missing string `json:",omitempty"` // Their name: they aren't in town.
 	Answer  int64  `json:",omitempty"` // When an answer comes to the letter they were sent.
 	Came    bool   `json:",omitempty"` // It has come.
+	// A decision's only (big_decision.go).
+	Decides int64          `json:",omitempty"` // When they make up their mind.
+	Sway    map[string]int `json:",omitempty"` // Who has said what: 1 for the change, -1 for leaving things be.
 }
 
 func (p Purpose) about(id string) bool { return id == p.Keeper || id == p.Other }
@@ -162,6 +166,9 @@ func (b *Town) unfair(p Purpose) string {
 			return "someone who knows a part would never tell it"
 		}
 	}
+	if p.Kind == purposeDecision && !b.decidable(p) {
+		return "there's nothing they could decide"
+	}
 	if p.Kind == purposeDebt && (!b.hasMoney() || b.owed(p.Other, p.Keeper) >= 0) {
 		return "there's no money to owe"
 	}
@@ -209,6 +216,7 @@ func (b *Town) oldDaysLines(speaker, listener string) []DialogueChoice {
 	}
 	var choices []DialogueChoice
 	for i, p := range b.Purposes {
+		choices = append(choices, b.swayLines(i, speaker, listener)...)
 		if b.couldTellOther(p, speaker, listener) {
 			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: purposeTopic(i, partTruth), Intent: tellPartIntent, Tone: "low"}, Words: b.purposeWords(p, "told", speaker)})
 		}
@@ -224,7 +232,7 @@ func (b *Town) oldDaysLines(speaker, listener string) []DialogueChoice {
 
 // couldTellOther reports whether someone knows enough to tell the other person.
 func (b *Town) couldTellOther(p Purpose, id, other string) bool {
-	return p.Ended == "" && other == p.Other && id != p.Keeper && id != other && p.knowsWhole(id)
+	return p.Ended == "" && other == p.Other && id != p.Keeper && id != other && p.knowsWhole(id) && !p.knowsWhole(other)
 }
 
 func (b *Town) oldDaysWords(key, id, other string, vars map[string]string) string {
@@ -233,7 +241,8 @@ func (b *Town) oldDaysWords(key, id, other string, vars map[string]string) strin
 
 // partToTell is the part of this purpose someone would tell this person, if any.
 func (b *Town) partToTell(p Purpose, teller, hearer string) string {
-	if p.knowsWhole(hearer) || p.about(hearer) || teller == hearer {
+	if p.Kind == purposeDecision && p.Ended != "" || // Settled: there's nothing left to tell.
+		p.knowsWhole(hearer) || p.about(hearer) || teller == hearer {
 		return ""
 	}
 	part := ""
@@ -268,6 +277,10 @@ func (b *Town) answerOldDays(x *Exchange, speaker, listener string) {
 			}
 			first, _, _ := strings.Cut(p.Missing, " ")
 			x.Reply = b.oldDaysWords(key, listener, speaker, map[string]string{"first": first})
+			return
+		}
+		if p.Kind == purposeDecision && p.Ended != "" && listener == p.Keeper {
+			x.Reply = b.purposeWords(p, "after-"+p.Ended, listener)
 			return
 		}
 		part := b.partToTell(p, listener, speaker)
@@ -366,10 +379,19 @@ func (b *Town) purposeTalk(id, other string) (spatialEffect, bool) {
 		}
 		if id == p.Keeper && other == p.Other {
 			odds := b.rangeFor(key+"own", 15, 40) + e.Warm - e.Nerves
-			if p.Pressed != "" && b.nobodyNear(id, other) && b.chance(key+"owns", day, 100, int64(max(1, odds))) {
+			if p.Pressed != "" && !p.knowsWhole(other) && b.nobodyNear(id, other) && b.chance(key+"owns", day, 100, int64(max(1, odds))) {
 				x := Exchange{Words: b.purposeWords(p, "owned", id), Statement: SpeechLine{Topic: purposeTopic(i, partKeeper), Intent: tellPartIntent, Tone: "low"}}
 				x.Reply = b.oldDaysWords(b.ownedReply(i), other, id, nil)
+				if p.Kind == purposeDecision {
+					x.Reply = b.answerSway(other, id)
+				}
 				return b.socialEffect(id, other, x), true
+			}
+			continue
+		}
+		if other == p.Keeper && p.Kind == purposeDecision {
+			if effect, ok := b.residentSway(i, id, other); ok {
+				return effect, true
 			}
 			continue
 		}
@@ -438,6 +460,10 @@ func (b *Town) notePurpose(event Event) {
 	}
 	line := event.Payload.Dialogue.Statement
 	i, part, ok := b.purposeOf(line.Topic)
+	if ok && line.Intent == swayIntent {
+		b.noteSway(i, event.ActorID, part)
+		return
+	}
 	if !ok || line.Intent != oldDaysIntent && line.Intent != tellPartIntent {
 		return
 	}
@@ -452,6 +478,9 @@ func (b *Town) notePurpose(event Event) {
 		return
 	}
 	b.learnPart(i, hearer, part, event.Tick)
+	if b.Purposes[i].Kind == purposeDecision {
+		return // It's settled when they decide, whoever knows.
+	}
 	if p := b.Purposes[i]; teller == p.Keeper && hearer == p.Other && p.Ended == "" {
 		b.endPurpose(i, endedOwned, event.Tick)
 	} else if hearer == p.Other && part == partTruth && p.Ended == "" {
@@ -469,7 +498,7 @@ func (b *Town) learnPart(i int, id, part string, tick int64) {
 		slices.Sort(p.Known[id])
 	})
 	p := b.Purposes[i]
-	if p.Ended != "" {
+	if p.Ended != "" || p.Kind == purposeDecision {
 		return
 	}
 	whole := 0
@@ -531,6 +560,10 @@ func (b *Town) forgiveDebt(lender, borrower string) {
 // and a debt paid off is over.
 func (b *Town) purposeRounds(tick int64) {
 	for i, p := range b.Purposes {
+		if p.Kind == purposeDecision && p.Ended == "" && tick >= p.Decides {
+			b.decide(i, tick)
+			continue
+		}
 		if p.Kind == purposeDebt && p.Ended == "" && b.owed(p.Other, p.Keeper) < 0 {
 			b.endPurpose(i, endedPaid, tick)
 			continue
@@ -556,7 +589,7 @@ func (b *Town) validPurposes() error {
 	parts := []string{partWitness, partOther, partKeeper, partTrace, partTruth}
 	for _, p := range b.Purposes {
 		if !knownStory(p.Kind, p.Story) || b.Entities[p.Trace].Kind != Door ||
-			!slices.Contains([]string{"", endedOwned, endedTold, endedOut, endedPaid, endedForgiven}, p.Ended) || (p.Ended == "") != (p.EndTick == 0) ||
+			!slices.Contains([]string{"", endedOwned, endedTold, endedOut, endedPaid, endedForgiven, endedKept, endedChanged}, p.Ended) || (p.Ended == "") != (p.EndTick == 0) ||
 			p.Pressed != "" && b.Entities[p.Pressed].Kind != Actor || p.Draw < 0 || p.Draw >= maxDraws ||
 			!p.knows(p.Keeper, partKeeper) || !p.knows(p.Other, partOther) || !p.knows(p.Witness, partWitness) {
 			return fmt.Errorf("invalid hidden purpose %q", p.Story)
@@ -566,6 +599,9 @@ func (b *Town) validPurposes() error {
 		}
 		if missing := p.Kind == purposeMissing; missing != (p.Missing != "") || (p.Answer != 0) != (missing && p.Ended != "") || p.Came && p.Answer == 0 {
 			return fmt.Errorf("invalid missing person in %q", p.Story)
+		}
+		if err := b.validDecision(p); err != nil { // big_decision.go
+			return err
 		}
 		for _, id := range []string{p.Keeper, p.Other, p.Witness} {
 			if !b.isTownsfolk(id) || b.isChild(id) {

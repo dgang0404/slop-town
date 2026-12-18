@@ -17,6 +17,8 @@ import (
 //     hidden why, and keeps out of their way. The loan is a real one
 //     (loans.go): it can be paid bit by bit, forgiven once the other person
 //     knows, or left owing.
+//   - A big decision: the keeper is making up their mind about their shop
+//     (big_decision.go).
 
 // purposeStory is one story. Its words are the catalog's <kind>-<id>-<part> lines.
 type purposeStory struct {
@@ -38,10 +40,13 @@ var purposeStories = []purposeStory{
 	{purposeDebt, "scheme", false},      // Put into something that was going to make a fortune.
 	{purposeDebt, "family", false},      // Sent to a sister who was ill.
 	{purposeDebt, "roof", false},        // Given to somebody worse off.
+	{purposeDecision, "tired", true},    // Whether to close: they're worn out.
+	{purposeDecision, "quiet", true},    // Whether to close: the trade isn't what it was.
+	{purposeDecision, "handon", true},   // Whether to hand it on.
 }
 
 // storyPrefix begins the catalog ID of each kind's lines.
-var storyPrefix = map[string]string{purposeSecret: "secret-", purposeMissing: "missing-", purposeDebt: "debt-"}
+var storyPrefix = map[string]string{purposeSecret: "secret-", purposeMissing: "missing-", purposeDebt: "debt-", purposeDecision: "decision-"}
 
 func knownStory(kind, id string) bool {
 	return slices.ContainsFunc(purposeStories, func(s purposeStory) bool { return s.kind == kind && s.id == id })
@@ -79,6 +84,18 @@ func (b *Town) drawPurpose(stream string, used map[string]bool) (Purpose, bool) 
 	}
 	p := Purpose{Kind: kind, Story: story.id, Keeper: keeper, Other: people[0], Witness: people[1], Trace: trace}
 	p.Known = map[string][]string{p.Keeper: {partKeeper}, p.Other: {partOther}, p.Witness: {partWitness}}
+	if kind == purposeDecision {
+		p.Decides = tickAt(int64(b.rangeFor(stream+"/decides", decisionLeast, decisionMost)), decisionMinute)
+		if b.handsOn(p) { // It goes to someone without a place of their own.
+			i := slices.IndexFunc(people, func(id string) bool { return !b.worksShifts(id) })
+			if i < 0 {
+				return Purpose{}, false
+			}
+			people[0], people[i] = people[i], people[0]
+			p.Other, p.Witness = people[0], people[1]
+			p.Known = map[string][]string{p.Keeper: {partKeeper}, p.Other: {partOther}, p.Witness: {partWitness}}
+		}
+	}
 	if kind == purposeMissing {
 		p.Missing = b.absentName(stream, p.Other)
 		if p.Trace = b.homeOf(p.Other).Door; p.Missing == "" {
@@ -122,11 +139,16 @@ func (b *Town) purposeWords(p Purpose, part, teller string) string {
 // oldDaysPhraseIDs are the lines both files use.
 var oldDaysPhraseIDs = func() []string {
 	ids := []string{"old-days-ask", "old-days-press", "old-days-caught", "old-days-closed", "old-days-not-here", "old-days-heard",
-		"old-days-forgiven", "old-days-hurt", "old-days-ordinary", "old-days-wrote", "old-days-answered", "old-days-last", "old-days-years",
+		"old-days-forgiven", "old-days-hurt", "old-days-ordinary", "decision-listen", "decision-shrug", "old-days-wrote", "old-days-answered", "old-days-last", "old-days-years",
 		"old-days-" + pastMoved, "old-days-" + pastMarried, "old-days-" + pastCourted, "old-days-" + pastHelped}
 	for _, s := range purposeStories {
 		for _, part := range []string{partWitness, partOther, partKeeper, "owned", "told", partTruth, partTrace} {
 			ids = append(ids, storyPrefix[s.kind]+s.id+"-"+part)
+		}
+		if s.kind == purposeDecision {
+			for _, part := range []string{swayKeep, swayChange, "after-" + endedKept, "after-" + endedChanged, "sign-" + endedKept, "sign-" + endedChanged} {
+				ids = append(ids, storyPrefix[s.kind]+s.id+"-"+part)
+			}
 		}
 	}
 	return ids

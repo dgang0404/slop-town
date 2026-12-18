@@ -84,7 +84,7 @@ func (b *Town) priceOf(bz *Business, name string, day int64) int64 {
 // shopOpen reports whether a business is open at this tick.
 func (b *Town) shopOpen(bz *Business, tick int64) bool {
 	k, minute := b.kindOf(bz), b.ClockMinute(tick)
-	return minute >= int64(k.Opens*60) && minute < int64(k.Closes*60)
+	return !bz.Shut && minute >= int64(k.Opens*60) && minute < int64(k.Closes*60)
 }
 
 // counterOf is where a shop's wares are put out.
@@ -126,7 +126,7 @@ func (b *Town) shopRounds(tick int64) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if b.isWorkplace(bz) || minute != int64(b.kindOf(bz).Opens*60) {
+		if b.isWorkplace(bz) || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
 			continue
 		}
 		for _, w := range b.waresOf(bz) {

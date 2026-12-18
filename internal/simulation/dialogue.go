@@ -561,6 +561,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		if b.hasGrief() {
 			x.Reply = b.griefReply(speaker, listener, line.Topic) // In their own way (grief.go).
 		}
+	case swayIntent:
+		x.Reply, x.Statement = b.answerSway(listener, speaker), line // big_decision.go
 	case oldDaysIntent:
 		b.answerOldDays(&x, speaker, listener) // purposes.go
 	case gravesideIntent:

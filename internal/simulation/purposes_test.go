@@ -122,6 +122,9 @@ func TestAStrangerCanFindTheSecret(t *testing.T) {
 		if b.Purposes[0].Pressed != player {
 			t.Fatal(seed, "the keeper wasn't asked")
 		}
+		if p.Kind == purposeDecision {
+			continue // It's settled on its own day (TestABigDecision).
+		}
 		besideAlone(t, c, p.Keeper, p.Other)
 		for day := int64(1); b.Purposes[0].Ended == "" && day < 60; day++ {
 			b.now = day*minutesPerDay + 300
@@ -143,7 +146,10 @@ func TestAStrangerCanFindTheSecret(t *testing.T) {
 // the town brings a secret out.
 func TestTownsfolkFindASecretOut(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 3, TownVillage, 0, -1, nil)
+	var c *Coordinator
+	for seed := int64(3); c == nil || c.town.Purposes[0].Kind != purposeSecret; seed++ {
+		c = townWith(t, seed, TownVillage, 0, -1, nil)
+	}
 	b := c.town
 	p := b.Purposes[0]
 	var friend string
@@ -303,5 +309,107 @@ func TestADebtCanBePaidOrForgiven(t *testing.T) {
 		if err := b.Validate(); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+// A big decision is made on its day, after hours, whether or not anyone
+// knew. What people say sways it, and the shop closes, changes hands or stays.
+func TestABigDecision(t *testing.T) {
+	t.Parallel()
+	seen := map[string]bool{}
+	for seed := int64(0); len(seen) < 2*3; seed++ {
+		if seed == 300 {
+			t.Fatal("not every ending", seen)
+		}
+		c := townWith(t, seed, TownVillage, 0, -1, nil)
+		p := c.town.Purposes[0]
+		if p.Kind != purposeDecision || seen[p.Story+endedKept] {
+			continue
+		}
+		for _, side := range []string{swayKeep, swayChange} {
+			c := townWith(t, seed, TownVillage, 0, -1, nil)
+			b := c.town
+			before := b.leaning(0)
+			b.noteSway(0, player, side)
+			if b.leaning(0) == before || len(p.Sway) != 0 {
+				t.Fatal(seed, "the player's word counted for nothing")
+			}
+			for _, id := range b.grownTownsfolk() {
+				if id != p.Keeper {
+					b.noteSway(0, id, side)
+				}
+			}
+			shop := b.workplaceOf(p.Keeper).FloorID
+			b.purposeRounds(p.Decides - 1)
+			if b.Purposes[0].Ended != "" {
+				t.Fatal("decided early")
+			}
+			b.purposeRounds(p.Decides)
+			how := b.Purposes[0].Ended
+			bz := b.businessOn(shop)
+			changed := bz.Shut || bz.Worker != p.Keeper
+			if (how == endedChanged) != changed || (side == swayChange) != changed || bz.Shut && b.handsOn(p) {
+				t.Fatal(seed, p.Story, side, how, bz.Shut, bz.Worker)
+			}
+			noon := tickAt(townDay(p.Decides)+1, 12*60)
+			if b.openAt(bz, noon) == bz.Shut || bz.Shut && b.workplaceOf(p.Keeper) != nil || strings.Contains(b.Entities[p.Trace].CloseDetail, "{") {
+				t.Fatal(seed, p.Story, how, "the shop the next day")
+			}
+			x := Exchange{}
+			b.answerOldDays(&x, player, p.Keeper)
+			if x.Reply != b.purposeWords(p, "after-"+how, p.Keeper) {
+				t.Fatal(x.Reply)
+			}
+			if err := b.Validate(); err != nil {
+				t.Fatal(seed, p.Story, how, err)
+			}
+			seen[p.Story+how] = true
+		}
+	}
+}
+
+// The player has their say in talk, once they know something, and the town
+// carries on with a shop shut for good.
+func TestHavingYourSay(t *testing.T) {
+	t.Parallel()
+	scenario(t)
+	for seed := int64(0); ; seed++ {
+		c := townWith(t, seed, TownVillage, 0, -1, nil)
+		b := c.town
+		p := b.Purposes[0]
+		if p.Kind != purposeDecision || b.handsOn(p) {
+			continue
+		}
+		withTraits(b, p.Keeper, func(e *SpatialEntity) {
+			e.Affection = map[string]int{player: 1}
+			e.AffectionFade = map[string]int{player: b.affectionStep()}
+		})
+		besideAlone(t, c, player, p.Keeper)
+		say := SpeechLine{Topic: purposeTopic(0, swayChange), Intent: swayIntent, Tone: "plain"}
+		if r := c.Submit(player, spatialProposal(c, "early", ActionSpeak, ActionArgs{Target: p.Keeper, Speech: say})); r.Status == "accepted" {
+			t.Fatal("they know nothing about it")
+		}
+		b = c.town
+		b.learnPart(0, player, partTrace, 1)
+		besideAlone(t, c, player, p.Keeper)
+		if r := c.Submit(player, spatialProposal(c, "say", ActionSpeak, ActionArgs{Target: p.Keeper, Speech: say})); r.Status != "accepted" || c.town.Purposes[0].Sway[player] != 1 {
+			t.Fatal(r)
+		}
+		b = c.town
+		for _, id := range b.grownTownsfolk() {
+			if id != p.Keeper {
+				b.noteSway(0, id, swayChange)
+			}
+		}
+		b.changePurpose(0, func(p *Purpose) { p.Decides = minutesPerDay })
+		for c.clock.Tick() < 4*minutesPerDay {
+			if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{})); r.Status != "accepted" {
+				t.Fatal(r)
+			}
+		}
+		if c.town.Purposes[0].Ended != endedChanged || !restores(t, c.town, c) {
+			t.Fatal(c.town.Purposes[0].Ended)
+		}
+		return
 	}
 }
