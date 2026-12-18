@@ -265,6 +265,9 @@ func capitalize(s string) string {
 
 // Career is someone's work, such as “bookseller at the bookshop”, or "".
 func (b *Town) Career(id string) string {
+	if j := b.Entities[id].Contract; j != nil {
+		return b.jobTitle(*j)
+	}
 	if bz := b.workplaceOf(id); bz != nil {
 		k := b.kindOf(bz)
 		if role := roleOf(bz, id); role != "" {

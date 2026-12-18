@@ -142,6 +142,9 @@ func (b *Town) typedTask(typed string) (catalog.Duty, bool) {
 
 // chosenTask is the task asked for: named, typed, or else the first in reach.
 func (b *Town) chosenTask(actorID string, args ActionArgs) (catalog.Duty, bool) {
+	if t, ok := b.contractedTask(actorID); ok && (args.Task == "" || args.Task == t.Duty.Action) && (args.Body == "" || args.Body == t.Words.Verb+" "+t.Words.Thing) {
+		return t.Duty, true
+	}
 	switch {
 	case args.Task == "make" && b.makingAction() != "":
 		return b.workplaceTask(b.makingAction()) // "make" is the place's own making: forging at a smithy.
@@ -176,7 +179,16 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-unavailable", "You can't "+b.TaskCommand(duty.Action)+" here.", words)
 	}
 	cell := actor.Placement.Cell
-	if !b.inPlace(cell, b.InteriorID) || !b.equipmentInReach(duty.Equipment, cell) {
+	m := b.Tasks[duty.Action]
+	near := b.inPlace(cell, b.InteriorID) && b.equipmentInReach(duty.Equipment, cell)
+	if t, ok := b.contractedTask(actorID); ok && t.Duty.Action == duty.Action {
+		m = t.Words
+		spot, found := b.taskSpot(b.businessAt(cell), t)
+		near = found && inReach(spot, cell)
+		words["station"] = b.stationName(duty.Equipment)
+		words["verb"], words["thing"] = m.Verb, m.Thing
+	}
+	if !near {
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-need-station",
 			"You need to stand at the "+words["station"]+" to "+b.TaskCommand(duty.Action)+".", words)
 	}
@@ -202,9 +214,9 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		level, _, _ := actor.statPractice(duty.Practice[0])
 		good = b.chance("work/"+duty.Action+"/"+actorID, uint64(max(0, b.now)), maxStat, int64(*level))
 	}
-	message := b.Tasks[duty.Action].Rough
+	message := m.Rough
 	if good {
-		message = b.Tasks[duty.Action].Good
+		message = m.Good
 	}
 	for _, stat := range duty.Practice { // What the task trains (task_practice).
 		if stat == "strength" {
@@ -235,7 +247,7 @@ func (b *Town) validWorkTask(id string, actor SpatialEntity) error {
 	if actor.WorkTask == "" {
 		return nil
 	}
-	if _, ok := b.Tasks[actor.WorkTask]; !ok || actor.Kind != Actor {
+	if !b.hasTask(actor.WorkTask) || actor.Kind != Actor {
 		return fmt.Errorf("invalid work task for %q", id)
 	}
 	return nil

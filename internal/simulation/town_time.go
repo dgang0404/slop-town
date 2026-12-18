@@ -82,6 +82,10 @@ func (b *Town) longMinutes(action ActionKind) int64 {
 func (b *Town) longMinutesFor(id string, action ActionKind) int64 {
 	if action == ActionWork && b.longMinutes(action) > 0 {
 		if task := b.Entities[id].WorkTask; task != "" {
+			if t, ok := b.contractedTask(id); ok && task == t.Duty.Action {
+				m := t.Words
+				return int64(b.rangeFor("duration/"+task, int(m.MinutesLeast), int(m.MinutesMost)))
+			}
 			return b.taskMinutes(task)
 		}
 		return b.makingMinutes()

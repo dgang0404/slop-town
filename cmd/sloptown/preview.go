@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -33,7 +34,7 @@ func newGame(path string) bool {
 // chooseTown shows the preview and lets the player draw another town until
 // they begin. It returns the seed to make the town with, and what's left of
 // the input, with the first command returned separately.
-func chooseTown(setup simulation.TownSetup, scope simulation.Scope, seed int64, in io.Reader, out io.Writer, echo bool) (int64, io.Reader, string, error) {
+func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64, in io.Reader, out io.Writer, echo bool) (int64, io.Reader, string, error) {
 	r := bufio.NewReader(in)
 	regenerate := !simulation.NoTakeBacks(setup.Difficulty)
 	for {
@@ -45,15 +46,39 @@ func chooseTown(setup simulation.TownSetup, scope simulation.Scope, seed int64, 
 		for _, line := range c.Preview() {
 			fmt.Fprintln(out, "  "+line)
 		}
+		jobs := c.Town().StartingJobs()
+		fmt.Fprintln(out, "Choose a job with job NUMBER, type job none to apply later, or job seed to keep the town’s pick.")
+		for i, label := range jobs {
+			fmt.Fprintf(out, "  %d. %s\n", i+1, label)
+		}
 		if !regenerate {
 			fmt.Fprintln(out, "There's no drawing another town at this difficulty: this is the one you get.")
 			fmt.Fprintln(out)
-			return seed, in, "", nil
+		} else {
+			fmt.Fprintln(out, "Type regenerate to draw another town, or any command to begin in this one.")
+			fmt.Fprintln(out)
 		}
-		fmt.Fprintln(out, "Type regenerate to draw another town, or any command to begin in this one.")
-		fmt.Fprintln(out)
 		line, err := r.ReadString('\n')
-		if strings.TrimSpace(line) != regenerateWord || err != nil && line == "" {
+		if arg, ok := strings.CutPrefix(strings.ToLower(strings.TrimSpace(line)), "job "); ok {
+			switch arg {
+			case "none":
+				setup.StartingJob = -1
+			case "seed":
+				setup.StartingJob = 0
+			default:
+				n, parseErr := strconv.Atoi(arg)
+				if parseErr != nil || n < 1 || n > len(jobs) {
+					fmt.Fprintln(out, "Choose a job from the list.")
+					continue
+				}
+				setup.StartingJob = n
+			}
+			if r.Buffered() == 0 {
+				return seed, in, "", nil
+			}
+			return seed, r, "", nil
+		}
+		if !regenerate || strings.TrimSpace(line) != regenerateWord || err != nil && line == "" {
 			// A terminal in canonical mode reads a line at a time. Give play
 			// the original file so its keyboard editor can take over.
 			if r.Buffered() == 0 {

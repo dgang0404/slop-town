@@ -114,6 +114,7 @@ type SpatialEntity struct {
 	ShadowDrift          *shadowMix  `json:",omitempty"`
 	Mood                 int         `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
 	MoodFade             int         `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
+	Contract             *Contract   `json:",omitempty"`
 	Attendance           Attendance
 	Pause                Pause            `json:",omitempty"`
 	ActiveMinutes        int              `json:",omitempty"`
@@ -306,6 +307,7 @@ type Town struct {
 	WorkplaceInputs      []catalog.SupplyInput        `json:",omitempty"` // What the workplace takes in, from which kind of place (supply_chains.go).
 	WorkplaceCustomers   []string                     `json:",omitempty"` // Who takes what its bench makes (supply_chains.go).
 	Stock                catalog.Stock                // The workplace's stock: a sack of flour at a workplace (work_outcomes.go).
+	Postings             []Contract                   `json:",omitempty"`
 	PlayerJob            string                       `json:",omitempty"` // The player's role at the workplace, such as "apprentice" (player_job.go).
 	PlayerWork           *catalog.Duty                `json:",omitempty"` // Their role's task there (player_job.go).
 	Tasks                map[string]catalog.TaskWords // Each of the workplace's tasks' words, by action (making.go).
@@ -402,6 +404,7 @@ type Town struct {
 // TownSetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
 type TownSetup struct {
+	StartingJob         int
 	Workplace           func(string, func(string) uint64) (catalog.Workplace, error)     `json:"-"` // The workplace of a kind, or of the catalog's choosing for "".
 	FoodCatalog         func(func(string) uint64) (string, string, string, error)        `json:"-"`
 	RoomFixtures        func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
@@ -657,7 +660,11 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.addConveniences() // toilet.go
-		b.startAtHome()     // town_ground.go
+		b.listJobs()
+		if err := b.startJob(setup.StartingJob); err != nil {
+			return nil, err
+		}
+		b.startAtHome() // town_ground.go
 		b.startKnown()
 		b.addQuests()
 		b.addPurposes() // Once the past, the homes and every door are there (purposes.go).
