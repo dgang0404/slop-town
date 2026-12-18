@@ -9,4 +9,8 @@ var socialIDs = []string{
 	"social-salute-back",
 	"social-grip",
 	"social-passing",
+	"social-listen-in",
+	"social-listening",
+	"social-gap",
+	"social-quiet",
 }

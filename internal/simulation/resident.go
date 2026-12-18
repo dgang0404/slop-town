@@ -433,6 +433,20 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 		return spatialEffect{}
 	}
 	if b.canTalk(view, listener) && !b.famished(speaker) {
+		if b.Entities[speaker].Outgoing > 0 && b.chance("table/way/"+speaker, uint64(primary.Tick), noticeOutOf, int64(b.Entities[speaker].Careful)) {
+			if members := b.tableMembers(view); len(members) >= 2 {
+				ways := b.tableWays(speaker, members)
+				if len(ways) > 0 {
+					line := ways[seededSample(b.Seed, "table/pick/"+speaker, uint64(primary.Tick))%uint64(len(ways))].Line
+					switch line.Intent {
+					case "listen_circle", "wait_gap", askQuietlyIntent, drawInIntent, cutInIntent:
+						if effect, fail := b.askTable(view, line); fail == nil {
+							return effect
+						}
+					}
+				}
+			}
+		}
 		if c, ok := b.residentSocial(speaker, listener); ok {
 			return b.personalExchange(speaker, listener, c)
 		}

@@ -90,6 +90,17 @@ func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *acti
 	if !slices.ContainsFunc(b.tableWays(view.ObserverID, members), func(c DialogueChoice) bool { return c.Line == line }) {
 		return spatialEffect{}, b.lineUnavailable()
 	}
+	if line.Intent == "listen_circle" {
+		id := view.ObserverID
+		e := b.Entities[id]
+		e.ListeningThrough = b.now + int64(seededSample(b.Seed, "listen/"+id, uint64(b.now))%uint64(max(1, b.noticing(id))))
+		return spatialEffect{kind: "actor_listened", message: b.socialLine(id, members[0], "listening"), entityID: id, entity: e}, nil
+	}
+	if line.Intent == "wait_gap" {
+		line.Intent = "ask"
+		// Speak after the competing voice has finished.
+		return b.askWholeTable(view, line, members)
+	}
 	if line.Intent == cutInIntent {
 		return b.cutIn(view, line, members)
 	}

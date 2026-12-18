@@ -347,7 +347,12 @@ func (b *Town) recordAside(event Event) {
 			})
 			continue
 		}
-		if !seesSpeaker || !view.hasTarget(event.Payload.Target) || !b.withinEarshot(id, speaker, conversationReach) {
+		reach := conversationReach
+		focused := b.listeningToCircle(id, event)
+		if focused {
+			reach = fragmentReach
+		}
+		if !seesSpeaker || !view.hasTarget(event.Payload.Target) || !b.withinEarshot(id, speaker, reach) {
 			continue
 		}
 		occupied := e.Occupied
@@ -364,6 +369,9 @@ func (b *Town) recordAside(event Event) {
 		aside := NotebookEntry{
 			Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target, Action: ActionSpeak, Aside: true, Complaint: event.Payload.Dialogue.Complaint,
 			Yielded: together && event.Payload.Dialogue.Reply == "" && !occupied && !elsewhere && !tired, Missed: (together && event.Payload.Dialogue.Reply != "") || occupied || elsewhere || tired, Elsewhere: elsewhere,
+		}
+		if focused && !occupied && !elsewhere {
+			aside.Missed = false
 		}
 		if !aside.Missed {
 			aside.Witness, aside.About, aside.From = rumorFields(event)
