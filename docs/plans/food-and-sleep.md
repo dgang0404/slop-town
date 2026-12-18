@@ -76,9 +76,10 @@ Moved up by the owner to come right after varied layouts. **The owner's answers 
 **The parts, in order:**
 1. **Going days without food** (below): days counted up, from the third day a seeded hungry line with every action, talk narrowed to asking for food, fed by whoever is asked by their nature, and being fed or turned away remembered. The same for townsfolk.
 2. **Needing the toilet** (below): after eating and drinking and on waking, on a seeded range; going at home, at work or in a café or pub; putting it off costs a point of charm and strength; the word for it a seeded pick fitting the setting.
-3. **Seeing an arrest as a moment of the story,** for the one taken and whoever sees it (town-28-overhearing).
-4. **Vegan-only towns** (built last in the step, owner, 17 December 2026): the coop's animals lay plant-food eggs, worded from the catalog, and nothing in town is egg meat.
-5. **The done-when check:** the remaining parts marked built and the short tests passing.
+3. **Vegan-only towns** (last in the step, owner, 17 December 2026): the coop's animals lay plant-food eggs, worded from the catalog, and nothing in town is egg meat.
+4. **The done-when check:** the remaining parts marked built and the short tests passing.
+
+**Owner, 17 December 2026 (later):** after part 1, parts 2 to 4 wait for the step's own turn in the roadmap, after step 7 (finishing the mystery); speed (roadmap step 3) comes now. Seeing an arrest as a moment of the story moved to roadmap step 7.
 
 **Part 1, done (17 December 2026): going days without food** (famished.go). Each waking with no meal since the last adds a day (`DaysUnfed`); eating anything, at home, from the coop or in a shop, puts it back to nothing. From the third day (the owner's three):
 - **Every action the player takes** ends with a hunger line, a seeded draw from the catalog's lines for their nature (the nervy feel it in their nerves, the rest in their stomach), never the same line twice running (`famishedLine`).
