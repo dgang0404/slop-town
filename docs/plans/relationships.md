@@ -51,6 +51,15 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 - **Death stays out of the base game.** In the base game the very old grow frail and slow down, but they don't die. Death comes with packs: the mystery, and the [health pack](mods.md#a-health-pack), where people die of illness or old age, mostly the old and now and then someone young.
 - **Orientation is seeded.** Each grown-up has a seeded orientation (straight, gay, bisexual, asexual and others, in a seeded ratio), and it decides who they can be drawn to. The player's is part of their seeded identity, changeable when choosing everything yourself, as their gender is. An asexual person can still date and love, by their nature, and in the grown-up pack the choices follow it.
 
+## Maybe later: respect, resentment and empathy (owner, 18 December 2026)
+
+Optional. The owner reads the printouts at the end of the roadmap (step 25) first: "if after the print out we feel like it would help spice it up", these can be built; "if it feels like its unneeded we dont have to build it". Nobody builds them before that. In this order:
+1. **Respect,** earned by good work, keeping promises and how someone treats people. It's separate from liking: someone can respect a boss they don't like. Strong respect is admiration, with no state of its own.
+2. **Resentment,** built from what the game already tracks, such as broken promises, unfair treatment at work or a harsh no. It fades with time or an apology.
+3. **Empathy,** a trait that shapes how people comfort, refuse and apologise. Suggested limit, from the rule that consent comes first: it changes how a no is said, never whether someone can say it.
+
+What's there already: warm or prickly natures, liking, trust and distrust, being at odds or estranged, and the shadow side that needs admiring.
+
 ## What was built
 
 1. A compliment, a held look or banter can go down well, go unnoticed or sting. Orientation limits attraction, including during a flirt. The seed gives each person a threshold for being swept away. People can offer friendship or ask a relative for more time and get a real answer.
@@ -122,7 +131,22 @@ The owner agreed: keep couples at about 10 of the 40 townsfolk hoping for love, 
 
 **Couples are about where the owner wants them. Dates are not:** 15, not 18 to 20. What's in the way is asking, not answering: 25 of the 40 were part of an invitation, and several who were drawn to each other never asked. Easier answers won't move it much more.
 
-**Open:** to reach 18 to 20, people would have to meet and ask more, such as someone hoping for love seeking out the person they're drawn to. Not built.
+To reach 18 to 20, people had to meet and ask more.
+
+### Going to see the one they're drawn to, 18 December 2026
+
+Agreed by the owner the same day and built (`b8e2ec8f`, heart_call.go). By day most people are at work when others are out, and someone with a shift ahead or under way can't take up a date. Now, on some evenings from 18:00, a townsperson free for love goes to find someone they're drawn to, at home if need be, and may miss them. People hoping for love go more often. Asking takes nerve, a check with modifiers; without it they usually just talk. The answer works as before: nobody goes after someone taken or someone who lately said no, or who they can tell could never fancy them.
+
+The same 32 towns over three weeks:
+
+| | Part of an invitation | Dated | Became a couple | Couples formed, all adults | Quarrels | Made up | Splits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 25 of 40 | 15 of 40 | 9 of 40 | 17 | 91 | 82 | 11 |
+| With evening visits | 31 of 40 | 20 of 40 | 8 of 40 | 16 | 98 | 89 | 13 |
+
+**Dates are where the owner wants them** (18 to 20). Couples are a little under the 10 aimed for. Across the versions measured since answers became checks they've been 8 to 12, so a difference of one or two says little, and nothing more was tuned.
+
+The short tests passed for the simulation (1,868 s, with the count running beside it), storage and the terminal. The full check and the printouts weren't run.
 
 ### Checks on the branch
 

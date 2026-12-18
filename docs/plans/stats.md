@@ -377,7 +377,8 @@ The leans live in `internal/simulation/career_lean.go`. Street jobs, the constab
 | --- | --- | --- |
 | Saying yes to a casual date | The one asked | Liking, being drawn, trust, warmth, the asker's charm, mood, hoping for love, the asker's manner, the seven leanings |
 | Seeing that someone could never fancy them, and not asking | The asker | Perception, how open the other person is |
-| Agreeing to be a couple | The one asked | Being drawn, liking, trust, mood, charm, hoping for love |
+| Finding the nerve to ask someone out, having gone to see them | The asker | Being drawn, outgoing, charm, mood, hoping for love |
+| Agreeing to be a couple | The one asked | Being drawn, liking, trust, mood, charm, hoping for love, time spent together |
 | Other offers between people | The one asked | Liking, trust, warmth, charm, mood, manner, leanings |
 | Noticing a flirt | The one flirted with | Perception, the other's charm |
 | Laughing at a joke | The listener | Taste in jokes, mood, the teller's charm, knowing them; grief or distrust against |
