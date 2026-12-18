@@ -107,3 +107,86 @@ func (b *Town) ShadowProfile(id string) []Trait {
 	}
 	return profile
 }
+
+// ShadowReading is for simulation rules and developer inspection. A showing
+// can colour an available action. It never makes an action permissible.
+type ShadowReading struct {
+	Name                    string
+	Strength, Chance, OutOf int
+	Cause                   string
+	Shows                   bool
+}
+
+func (b *Town) ShadowAt(id, other string) [shadowCount]ShadowReading {
+	var readings [shadowCount]ShadowReading
+	a := b.Entities[id]
+	if b.Shadow == nil || a.Kind != Actor || id == other || b.Entities[other].Kind != Actor {
+		return readings
+	}
+	tired := a.Fatigue > 0
+	low := a.Mood < 0 || a.NeedFelt != "" || b.focus(id, b.now) < 0
+	familiar := a.Partner == other || b.trusts(id, other)
+	work := b.workplaceOf(id)
+	together := work != nil && worksAt(work, other)
+	public := false
+	for _, who := range b.circleOf(id) {
+		if who != id && who != other {
+			public = true
+			break
+		}
+	}
+	for i, n := range b.shadowMix(id) {
+		r := ShadowReading{Name: shadowNames[i], Strength: n, Chance: n, OutOf: b.Shadow.Rest, Cause: "at rest"}
+		trigger := func(when bool, why string, extra int) {
+			if !when {
+				return
+			}
+			if r.Cause == "at rest" {
+				r.Cause = why
+			} else {
+				r.Cause += ", " + why
+			}
+			r.OutOf = b.Shadow.Triggered
+			r.Chance += extra
+		}
+		if n > 0 {
+			trigger(low, "low mood or need", a.Nerves)
+			trigger(tired, "tired", a.Fatigue)
+			switch i {
+			case admiration:
+				trigger(public, "audience", a.Outgoing)
+				trigger(a.Embarrassed > 0, "slight", a.Embarrassed)
+			case hardship:
+				trigger(a.Loss.Strength > 0, "loss", a.Loss.Strength)
+				trigger(familiar && low, "someone to lean on", a.Warm)
+			case control:
+				trigger(together, "shared work", a.Careful)
+				trigger(a.Partner == other, "close company", a.Nerves)
+			case fault:
+				trigger(a.Irritated > 0, "irritated", maxOutgoing-a.Warm)
+				trigger(together && b.holds(id, "craft"), "craft matters", a.Careful)
+			case extremes:
+				trigger(a.Irritated > 0 || a.Pleased > 0, "feeling strongly", a.Irritated+a.Pleased)
+				trigger(b.distrusts(id, other), "distrust", a.Nerves)
+			case flare:
+				trigger(a.Irritated > 0 || a.Embarrassed > 0, "upset", a.Nerves)
+				trigger(public && !b.holds(id, valuePrivacy), "company", a.Outgoing)
+			case denial:
+				trigger(a.Embarrassed > 0 || b.distrusts(id, other), "on guard", a.Nerves)
+				if b.holds(id, valueHonesty) {
+					r.OutOf += b.Shadow.Rest
+				}
+			}
+			r.Chance = min(r.Chance, r.OutOf)
+			r.Shows = seededSample(b.Seed, "shadow/show/"+id+"/"+other+"/"+r.Name, uint64(b.now))%uint64(r.OutOf) < uint64(r.Chance)
+		}
+		readings[i] = r
+	}
+	return readings
+}
+
+func (b *Town) traceShadow(id, other string, r ShadowReading) {
+	if Note != nil {
+		Note(TraceNote{Kind: "shadow", Text: fmt.Sprintf("%s · %s → %s: %d in %d, %s, showed %t", r.Name, b.Entities[id].Name, b.Entities[other].Name, r.Chance, r.OutOf, r.Cause, r.Shows)})
+	}
+}

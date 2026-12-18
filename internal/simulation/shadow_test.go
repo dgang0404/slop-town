@@ -27,3 +27,21 @@ func TestSevenLeans(t *testing.T) {
 		t.Fatal("accepted missing key")
 	}
 }
+
+func TestShadowAwakens(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	id, other := b.playerID(), b.TownsfolkID(1)
+	b.Shadow.Counts = []int{shadowCount}
+	calm := b.ShadowAt(id, other)
+	withTraits(b, id, func(a *SpatialEntity) { a.Irritated = 1; a.Mood = -1 })
+	upset := b.ShadowAt(id, other)
+	if upset != b.ShadowAt(id, other) || upset[fault].OutOf >= calm[fault].OutOf {
+		t.Fatal(calm, upset)
+	}
+	for b.now++; b.now < 1000; b.now++ {
+		if upset[fault].Shows != b.ShadowAt(id, other)[fault].Shows {
+			return
+		}
+	}
+	t.Fatal("a trigger always had the same result")
+}
