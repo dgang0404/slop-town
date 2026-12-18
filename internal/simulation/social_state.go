@@ -28,7 +28,8 @@ func (b *Town) validSocial(id string, e SpatialEntity) error {
 		switch t.Topic {
 		case "time":
 		case "casual":
-			if !b.courtshipFree(id) || !b.courtshipFree(t.Other) || !b.adults(id, t.Other) {
+			// Someone waiting doesn't yet know why nobody came.
+			if !e.Dead && !b.Entities[t.Other].Dead && (!b.courtshipFree(id) || !b.courtshipFree(t.Other) || !b.adults(id, t.Other)) {
 				return bad()
 			}
 		case "date", "secret":
@@ -53,7 +54,7 @@ func (b *Town) validSocial(id string, e SpatialEntity) error {
 			return bad()
 		}
 		reverse := b.Entities[z].Bonds[id]
-		if r.LastDate != reverse.LastDate || r.LastDate < 0 || r.LastDate > 0 && (!b.courtshipFree(id) || !b.courtshipFree(z) || !b.adults(id, z) || r.Outings == 0) {
+		if r.LastDate != reverse.LastDate || r.LastDate < 0 || r.LastDate > 0 && !e.Dead && !b.Entities[z].Dead && (!b.courtshipFree(id) || !b.courtshipFree(z) || !b.adults(id, z) || r.Outings == 0) {
 			return bad()
 		}
 		if r.Rank != reverse.Rank || r.Engaged != reverse.Engaged || r.AtOdds != reverse.AtOdds || r.Separated != reverse.Separated || r.Former != reverse.Former || r.Estranged != reverse.Estranged {

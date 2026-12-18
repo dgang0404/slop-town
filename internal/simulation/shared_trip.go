@@ -84,7 +84,7 @@ func (b *Town) sharedTripTurn(id string, e SpatialEntity, tick int64, act func(P
 		return spatialEffect{}, false
 	}
 	z := b.Entities[t.Other]
-	if z.OutTogether == nil || z.OutTogether.Other != id || z.Dead {
+	if z.OutTogether == nil || z.OutTogether.Other != id { // Even if the other has died: nobody has told them.
 		return spatialEffect{}, false
 	}
 	at := e.Placement.Cell
