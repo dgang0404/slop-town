@@ -110,7 +110,19 @@ With checks in place, the same measurement on `d44c5ac1`: **10 of 49** hopefuls 
 
 The measurement also caught a fault that was there before the checks. A date that fell through stayed on one person's record after the other made new plans, and if the other then became half of a couple, the town's records were invalid. Becoming a couple now clears it from both (`ef4971a6`), and town 5, where it showed, runs its three weeks. The count was taken before that fix and before the hidden purposes were merged, and wasn't repeated.
 
-**Open:** whether 10 of 49 feels right is the owner's to say.
+### First dates made easier, 18 December 2026
+
+The owner agreed: keep couples at about 10 of the 40 townsfolk hoping for love, but have 18 to 20 of them go on dates. So a first date no longer needs liking first, only that the person could come to fancy the asker; becoming a couple is a little harder, with time spent together counting toward it, and an answer holds for 3 to 6 days. Someone turned down by a person who could never fancy them doesn't ask that person again. Nobody ever says yes to someone they couldn't accept.
+
+| Version, the same 32 towns over three weeks | Dated | Became a couple | Couples formed, all adults | Quarrels | Made up | Splits |
+| --- | --- | --- | --- | --- | --- | --- |
+| Checks (`d44c5ac1`) | 14 of 40 | 10 of 40 | 18 | 98 | 87 | 13 |
+| First try | 15 of 40 | 12 of 40 | 22 | 95 | 83 | 10 |
+| As kept | 15 of 40 | 9 of 40 | 17 | 91 | 82 | 11 |
+
+**Couples are about where the owner wants them. Dates are not:** 15, not 18 to 20. What's in the way is asking, not answering: 25 of the 40 were part of an invitation, and several who were drawn to each other never asked. Easier answers won't move it much more.
+
+**Open:** to reach 18 to 20, people would have to meet and ask more, such as someone hoping for love seeking out the person they're drawn to. Not built.
 
 ### Checks on the branch
 

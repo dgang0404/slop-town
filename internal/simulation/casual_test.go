@@ -161,19 +161,20 @@ func TestBecomingACoupleClearsAStaleDate(t *testing.T) {
 	}
 }
 
-// Liking someone is enough to say yes to one casual date; asking still takes
-// being drawn to them, and somebody they couldn't fancy is always refused.
-func TestLikingIsEnoughForOneDate(t *testing.T) {
+// Someone can say yes to one casual date with a person they hardly know, if
+// they could come to fancy them; asking still takes being drawn to them, and
+// somebody they couldn't fancy is always refused.
+func TestAFirstDateIsToGetToKnowSomeone(t *testing.T) {
 	t.Parallel()
 	b := villageAt(t, Easy, 42).town
 	a, z := b.playerID(), firstUnattached(b)
 	for _, pair := range [][2]string{{a, z}, {z, a}} {
 		withTraits(b, pair[0], func(e *SpatialEntity) {
 			e.Attraction, e.DrawnTo = "any", nil
-			e.Affection = map[string]int{pair[1]: likedLevel}
+			e.Affection = nil
 		})
 		if b.openToDate(pair[0], pair[1], 1) || !b.openToAsked(pair[0], pair[1], 1) || b.willing(pair[0], pair[1], 1) {
-			t.Fatal("liking is enough to accept a date, and neither to ask nor to commit")
+			t.Fatal("hardly knowing someone is enough to accept a date, and neither to ask nor to commit")
 		}
 	}
 	withTraits(b, z, func(e *SpatialEntity) { e.Attraction = "none" })
@@ -204,11 +205,12 @@ func TestFeelingsTipTheAnswer(t *testing.T) {
 		}
 		return n
 	}
-	just, fond, never := yes(likedLevel, 0, "any"), yes(likedLevel+3, 4, "any"), yes(likedLevel, 0, "none")
-	if never != 0 || just == 0 || just == 400 || fond < just+100 {
-		t.Fatal("of 400 askings: just liked", just, "fond and drawn", fond, "could never fancy them", never)
+	hardly, just := yes(0, 0, "any"), yes(likedLevel, 0, "any")
+	fond, never := yes(likedLevel+3, 4, "any"), yes(likedLevel, 0, "none")
+	if never != 0 || hardly == 0 || hardly >= just || just >= fond || fond == 400 {
+		t.Fatal("of 400 askings: hardly known", hardly, "just liked", just, "fond and drawn", fond, "could never fancy them", never)
 	}
-	t.Log(just, fond)
+	t.Log(hardly, just, fond)
 }
 
 // A check weighs its modifiers, and a 1 and a 20 are always what they are.

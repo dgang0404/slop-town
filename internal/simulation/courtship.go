@@ -222,7 +222,12 @@ func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
 		hoping = b.rangeFor("hope/answer/"+id, 2, 4)
 	}
-	return b.check("close/answer/"+id+"/"+other, uint64(day), b.rangeFor("close/target/"+id, 11, 15)+modifier(e.Careful),
+	// A first date is easy to say yes to; being a couple takes more, and more
+	// time spent together helps (owner, 18 December 2026). They mean their
+	// answer for a few days, however often they're asked.
+	days := int64(b.rangeFor("close/means/"+id, 3, 6))
+	return b.check("close/answer/"+id+"/"+other, uint64(day/days), b.rangeFor("close/target/"+id, 16, 20)+modifier(e.Careful),
+		min(e.Bonds[other].Outings, 4),
 		min(e.DrawnTo[other], 5), min(e.Affection[other]/2, 4), e.Trust[other]/2, e.Mood, modifier(b.Entities[other].Charm), hoping)
 }
 
