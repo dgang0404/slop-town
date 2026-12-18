@@ -37,6 +37,11 @@ func (b *Town) search(view Observation, actor SpatialEntity) (spatialEffect, *ac
 		lines = append(lines, b.fillPhrase("search-found", "By the "+e.Name+", you notice "+e.SubtleDetail+".",
 			map[string]string{"name": e.Name, "detail": e.SubtleDetail}))
 	}
+	if len(lines) == 0 && b.chance("room/"+observer+"/"+here, uint64(b.now), searchOutOf, int64(b.noticing(observer))) {
+		if line := b.roomWords(actor.Placement.Cell, true); line != "" {
+			lines = append(lines, line)
+		}
+	}
 	message := b.phrase("search-moment", "You look around the room for a while.")
 	if len(lines) == 0 {
 		message += " " + b.phrase("search-nothing", "Nothing new catches your eye.")

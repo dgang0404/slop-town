@@ -15,7 +15,7 @@ package simulation
 func (b *Town) placeName(space string) string {
 	switch space {
 	case b.InteriorID:
-		return "the " + b.workplaceKind()
+		return "the " + b.Workplace()
 	case b.StreetID:
 		return "the street"
 	}

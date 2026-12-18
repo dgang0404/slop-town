@@ -65,6 +65,7 @@ type ObserverDetail struct {
 	MoodWords                        string         `json:",omitempty"` // How that mood reads today, from where it comes from (mood_words.go).
 	Need                             PerceptionKind // A strong need felt, if any (needs.go).
 	Cover                            string         // Reference to the cover the observer is using.
+	Atmosphere                       string         `json:",omitempty"`
 	Sky                              string         `json:",omitempty"` // Out of doors, the light and weather (weather.go).
 	ForSale                          string         `json:",omitempty"` // In an open shop, what's for sale and the prices (shops.go).
 }
@@ -442,6 +443,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			who, address := b.theName(members[0]), b.Address(members[0])
 			fallback := "You are in " + who + "'s home, at " + address + "."
 			lines[0] = b.fillPhrase("scene-in-home", fallback, map[string]string{"who": who, "address": address})
+		}
+	}
+	if scene != nil && self.Sky == "" {
+		self.Atmosphere = b.roomWords(at, false)
+		if self.Atmosphere != "" {
+			lines = append(lines, self.Atmosphere)
 		}
 	}
 	if self.Sky != "" {

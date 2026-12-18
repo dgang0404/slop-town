@@ -27,10 +27,11 @@ type turnNarrator struct {
 	told      map[string]simulation.VisibleDetail // Each thing as last seen, for not retelling it unchanged.
 	keyShown  bool                                // The map's key has been shown this session.
 	lastTold  []string                            // The last step's lines, not repeated by the next (told_once.go).
-	skyTold   string                              // The light and weather as last told.
-	gameShown string                              // The game window as last drawn, or "" while it's closed (game_window.go).
-	animate   bool                                // Draw the game window in, a line at a time: a real terminal, animations on.
-	autoplay  bool                                // Card games are played by the character (autoplay on), with no window.
+	roomsTold map[string]bool
+	skyTold   string // The light and weather as last told.
+	gameShown string // The game window as last drawn, or "" while it's closed (game_window.go).
+	animate   bool   // Draw the game window in, a line at a time: a real terminal, animations on.
+	autoplay  bool   // Card games are played by the character (autoplay on), with no window.
 }
 
 func (n *turnNarrator) narrLine(id, fallback string, vars map[string]string) string {
@@ -222,6 +223,13 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				map[string]string{"name": event.Actor.Name, "action": act}))
 			explained[event.Target.Ref] = event
 		}
+	}
+	if line := current.Self.Atmosphere; line != "" && prior.Self.Atmosphere != line && !n.roomsTold[line] && cmd.Action != simulation.ActionWait {
+		if n.roomsTold == nil {
+			n.roomsTold = map[string]bool{}
+		}
+		n.roomsTold[line] = true
+		lines = append(lines, n.mark(line))
 	}
 	if sky := current.Self.Sky; sky != "" && sky != n.skyTold && !(cmd.Action == simulation.ActionWait && turn.ContinueWalk) {
 		lines = append(lines, n.mark(sky)) // Stepping out, or the hour or weather turning, once a wait is over (weather.go).
