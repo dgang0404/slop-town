@@ -8,4 +8,9 @@ var jobIDs = []string{
 	"job-pause-rest",
 	"job-away",
 	"job-back",
+	"job-apply-where",
+	"job-apply-away",
+	"job-full",
+	"job-accept",
+	"job-decline",
 }

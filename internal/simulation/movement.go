@@ -101,6 +101,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return effect, nil
 	}
 	switch action {
+	case ActionApply:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, &actionFailure{"invalid_request", b.jobLine(view.ObserverID, "apply-where", nil)}
+		}
+		return b.applyFor(view.ObserverID, b.now)
 	case ActionTrain:
 		return b.planTrain(view, p, actor) // master.go
 	case ActionCall:

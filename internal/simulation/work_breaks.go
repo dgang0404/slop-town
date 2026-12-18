@@ -51,7 +51,7 @@ func (b *Town) recordBreak(id string, e *SpatialEntity, tick int64, reason Actio
 }
 func (b *Town) serves(bz *Business, id string, tick int64) bool {
 	e := b.Entities[id]
-	if !worksAt(bz, id) || e.away(tick) || !e.aware() || e.Dead || e.Placement.Cell.FloorID != bz.FloorID {
+	if !b.employedAt(bz, id) || e.away(tick) || !e.aware() || e.Dead || e.Placement.Cell.FloorID != bz.FloorID {
 		return false
 	}
 	if id != bz.Worker && b.Entities[bz.Worker].away(tick) {

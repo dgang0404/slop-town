@@ -39,3 +39,26 @@ INSERT INTO slot_word VALUES
  ('phrase','job-back','You’re back.','{}'),
  ('phrase','job-back','You’re ready to pick up where you left off.','{}'),
  ('phrase','job-back','You return to your post.','{"place":"shop"}');
+INSERT INTO pattern VALUES ('job-apply-where','{phrase:job-apply-where}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-apply-where','Go to the place where you want to work and ask there.','{}'),
+ ('phrase','job-apply-where','Ask for work inside a shop.','{}');
+INSERT INTO pattern VALUES ('job-apply-away','{phrase:job-apply-away}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-apply-away','There’s nobody here who can hire you.','{}'),
+ ('phrase','job-apply-away','Try again when the person in charge is here.','{}');
+INSERT INTO pattern VALUES ('job-full','{phrase:job-full}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-full','“We have all the help we need just now.”','{}'),
+ ('phrase','job-full','“I’ve no more shifts to give out.”','{}'),
+ ('phrase','job-full','“I’m sorry, every post is taken.”','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-accept','{phrase:job-accept} The job is yours if you want it — {role}.”');
+INSERT INTO slot_word VALUES
+ ('phrase','job-accept','“Yes, we could use you.','{}'),
+ ('phrase','job-accept','“You can start here.','{}'),
+ ('phrase','job-accept','“I’d be glad of the help.','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-decline','{phrase:job-decline}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-decline','“I need someone with a little more practice.”','{}'),
+ ('phrase','job-decline','“I don’t think this job would suit you.”','{}'),
+ ('phrase','job-decline','“Sorry, I can’t offer you work today.”','{"mood":"weary"}');

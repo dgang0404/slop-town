@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "slices"
+
+const ActionApply ActionKind = "apply"
+
+func (b *Town) employedAt(z *Business, id string) bool {
+	if z == nil {
+		return false
+	}
+	if j := b.Entities[id].Contract; j != nil {
+		return j.Floor == z.FloorID
+	}
+	return worksAt(z, id) || id == b.playerID() && b.PlayerJob != "" && b.isWorkplace(z)
+}
+func (b *Town) vacancy(z *Business, id string) (Contract, bool) {
+	if z == nil || z.Shut || z.Worker == "" || b.employedAt(z, id) {
+		return Contract{}, false
+	}
+	slots := b.rangeFor("vacancies/"+z.FloorID, 1, 1+len(z.Helpers))
+	var options []Contract
+	for _, j := range b.Postings {
+		if j.Floor == z.FloorID {
+			options = append(options, j)
+		}
+	}
+	if len(options) == 0 {
+		return Contract{}, false
+	}
+	for _, e := range b.Entities {
+		if j := e.Contract; j != nil && !e.Dead && j.Floor == z.FloorID {
+			slots--
+		}
+	}
+	if slots <= 0 {
+		return Contract{}, false
+	}
+	return options[b.rangeFor("opening/"+id+"/"+z.FloorID, 0, len(options)-1)], true
+}
+func (b *Town) applyFor(id string, tick int64) (spatialEffect, *actionFailure) {
+	e := b.Entities[id]
+	z := b.businessAt(e.Placement.Cell)
+	unavailable := func(key string) (spatialEffect, *actionFailure) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.jobLine(id, key, nil)}
+	}
+	if !e.aware() || b.isChild(id) || z == nil || z.Shut || e.HeldUntil != 0 {
+		return unavailable("apply-where")
+	}
+	boss := b.Entities[z.Worker]
+	if !boss.aware() || boss.away(tick) || boss.Placement.Cell.FloorID != z.FloorID {
+		return unavailable("apply-away")
+	}
+	j, open := b.vacancy(z, id)
+	today := townDay(tick)
+	key := "full"
+	if open {
+		key = "decline"
+		stat := e.Careful
+		if len(j.Duty.Practice) > 0 {
+			level, _, _ := e.statPractice(j.Duty.Practice[0])
+			stat = *level
+		}
+		if b.check("hiring/"+z.FloorID+"/"+id, uint64(today), b.rangeFor("standards/"+z.Worker, 8, 15), modifier(stat), modifier(boss.Warm), modifier(e.Charm), b.BodyModifier(id, tick)) {
+			key = "accept"
+			e.Contract = &j
+			e.WorkTask = ""
+			e.Attendance = Attendance{}
+		}
+	}
+	e.AppliedDay = today
+	return spatialEffect{kind: "job_asked", entityID: id, entity: e, message: b.jobLine(id, key, map[string]string{"role": j.Role}), payload: EventPayload{Target: z.Worker}}, nil
+}
+func (b *Town) applicationTurn(id string, e SpatialEntity, tick int64) (spatialEffect, bool) {
+	if e.AppliedDay == townDay(tick) || b.isChild(id) || e.away(tick) || e.BusyUntil >= tick || b.isStaffMember(id) {
+		return spatialEffect{}, false
+	}
+	z := b.businessAt(e.Placement.Cell)
+	if z == nil || b.employedAt(z, id) || z.Worker == "" {
+		return spatialEffect{}, false
+	}
+	if old := b.workplaceOf(id); old != nil && old.Worker == id {
+		return spatialEffect{}, false
+	}
+	if b.worksShifts(id) && e.Curious < b.rangeFor("job-change/"+id, traitMiddle, maxStat) {
+		return spatialEffect{}, false
+	}
+	if e.Careful < b.rangeFor("look-for-work/"+id, 1, maxStat) {
+		return spatialEffect{}, false
+	}
+	if !slices.ContainsFunc(b.Postings, func(j Contract) bool { return j.Floor == z.FloorID }) {
+		return spatialEffect{}, false
+	}
+	result, err := b.applyFor(id, tick)
+	return result, err == nil
+}

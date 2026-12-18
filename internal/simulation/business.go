@@ -146,7 +146,7 @@ func (b *Town) businessNamed(space string) *Business {
 // workplaceOf is where someone works, or nil.
 func (b *Town) workplaceOf(id string) *Business {
 	for i := range b.Businesses {
-		if worksAt(&b.Businesses[i], id) && !b.Businesses[i].Shut && !b.isWorkplace(&b.Businesses[i]) { // The workplace's people are its staff and hands (workplace_staff.go).
+		if b.employedAt(&b.Businesses[i], id) && !b.Businesses[i].Shut && !b.isWorkplace(&b.Businesses[i]) { // The workplace's people are its staff and hands (workplace_staff.go).
 			return &b.Businesses[i]
 		}
 	}
@@ -237,7 +237,7 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 		return b.goOut(actorID, actor) // From one shop to another: out first (long_wait.go).
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
-	case !b.openAt(bz, b.now) && !worksAt(bz, actorID) && !b.keyHolder(bz, actorID):
+	case !b.openAt(bz, b.now) && !b.employedAt(bz, actorID) && !b.keyHolder(bz, actorID):
 		return spatialEffect{}, b.namedActionFail("locked", "fail-shop-closed", capitalize(name)+" is closed.", map[string]string{"name": capitalize(name)})
 	}
 	if at != bz.Outside {

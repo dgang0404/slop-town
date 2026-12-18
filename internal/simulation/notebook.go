@@ -196,6 +196,13 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	case "item_bought":
 		b.Entities[effect.entityID] = effect.entity
 		b.settleSale(*event) // shops.go
+	case "job_asked":
+		if event.ActorID == b.playerID() && effect.entity.Contract != nil {
+			b.PlayerJob, b.PlayerWork = "", nil
+			if j := effect.entity.Contract; j.Floor == b.InteriorID {
+				b.PlayerJob, b.PlayerWork = j.Role, &j.Duty
+			}
+		}
 	case "work_done":
 		b.thankForWork(*event) // lend_a_hand.go
 	}

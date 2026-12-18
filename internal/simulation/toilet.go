@@ -121,7 +121,7 @@ func (b *Town) toiletHere(id string) bool {
 		return true
 	}
 	if bz := b.businessAt(at); bz != nil {
-		return worksAt(bz, id) || slices.Contains(customerToiletKinds, bz.Kind) && b.placeOpen(bz.FloorID, b.now)
+		return b.employedAt(bz, id) || slices.Contains(customerToiletKinds, bz.Kind) && b.placeOpen(bz.FloorID, b.now)
 	}
 	c, ok := b.Entities[b.conveniencesID()]
 	return ok && inReach(at, c.Placement.Cell)

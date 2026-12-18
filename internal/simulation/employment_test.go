@@ -19,3 +19,48 @@ func TestJobsOpening(t *testing.T) {
 		}
 	}
 }
+
+func TestJobsSameApplication(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	b.startJob(-1)
+	z := b.workplaceEntry()
+	boss := b.Entities[z.Worker]
+	boss.WakeAt = 0
+	boss.Asleep = false
+	boss.Placement.Cell = z.Entry
+	b.Entities[z.Worker] = boss
+	ids := []string{b.playerID()}
+	for i := 1; i <= b.townsfolkCount(); i++ {
+		id := b.TownsfolkID(i)
+		if !b.isChild(id) && !b.employedAt(z, id) {
+			ids = append(ids, id)
+			break
+		}
+	}
+	if len(ids) != 2 {
+		t.Fatal("need another applicant")
+	}
+	for _, id := range ids {
+		e := b.Entities[id]
+		e.WakeAt = 0
+		e.Asleep = false
+		e.Placement.Cell = z.Entry
+		b.Entities[id] = e
+		yes, no := false, false
+		for day := range 80 {
+			result, fail := b.applyFor(id, int64(day)*minutesPerDay+1)
+			if fail != nil || result.message == "" {
+				t.Fatal(id, fail)
+			}
+			if result.entity.Contract == nil {
+				no = true
+			} else {
+				yes = true
+			}
+		}
+		if !yes || !no {
+			t.Fatal(id, yes, no)
+		}
+	}
+}

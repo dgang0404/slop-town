@@ -114,6 +114,7 @@ type SpatialEntity struct {
 	ShadowDrift          *shadowMix  `json:",omitempty"`
 	Mood                 int         `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
 	MoodFade             int         `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
+	AppliedDay           int64       `json:",omitempty"`
 	Contract             *Contract   `json:",omitempty"`
 	Attendance           Attendance
 	Pause                Pause            `json:",omitempty"`

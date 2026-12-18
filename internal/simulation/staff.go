@@ -155,6 +155,16 @@ func (b *Town) handShift(h *Hand) (start, end int64) {
 // workShiftOf is a townsperson's shift today at a business or the
 // workplace: where, and when in minutes from midnight.
 func (b *Town) workShiftOf(id string) (place string, door CellPosition, start, end int64, ok bool) {
+	if j := b.Entities[id].Contract; j != nil {
+		if z := b.businessOn(j.Floor); z != nil && !z.Shut {
+			if b.isWorkplace(z) {
+				return j.Floor, b.workplaceDoorstep(), openingMinute, closingMinute, true
+			}
+			start, end = b.shiftOf(z, id)
+			return j.Floor, z.Outside, start, end, true
+		}
+		return "", CellPosition{}, 0, 0, false
+	}
 	if bz := b.workplaceOf(id); bz != nil {
 		start, end = b.shiftOf(bz, id)
 		return bz.FloorID, bz.Outside, start, end, true
@@ -171,7 +181,7 @@ func (b *Town) workShiftOf(id string) (place string, door CellPosition, start, e
 
 // worksShifts reports whether a townsperson goes out to work.
 func (b *Town) worksShifts(id string) bool {
-	return b.workplaceOf(id) != nil || b.handOf(id) != nil || b.isStaffMember(id)
+	return b.Entities[id].Contract != nil || b.workplaceOf(id) != nil || b.handOf(id) != nil || b.isStaffMember(id)
 }
 
 // validHands checks the hands: grown-up townsfolk in the staff's roles,
