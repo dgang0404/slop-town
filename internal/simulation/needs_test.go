@@ -23,12 +23,12 @@ func TestNeedWeights(t *testing.T) {
 			t.Fatal(id, "introvert", w)
 		case (w[needFamily] > 0) != b.hasFamily(id):
 			t.Fatal(id, "family", w)
-		case (w[needWork] > 0) != (b.workplaceOf(id) != nil || b.isStaffMember(id)): // The workplace's staff work too (staff.go).
+		case (w[needWork] > 0) != (b.workplaceOf(id) != nil || b.isStaffMember(id) || b.handOf(id) != nil || e.Contract != nil): // The workplace's staff work too (staff.go).
 			t.Fatal(id, "work", w)
 		}
 	}
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = ""; e.Outgoing = middleOutgoing })
-	if w := b.needWeights(player); w[needFamily] != 0 || w[needWork] != 0 || w[needCompany] != 5 {
+	if w := b.needWeights(player); w[needFamily] != 0 || (w[needWork] > 0) != (b.PlayerJob != "") || w[needCompany] != 5 {
 		t.Fatal("the player's needs", w)
 	}
 }

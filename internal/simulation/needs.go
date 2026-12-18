@@ -80,7 +80,7 @@ func (b *Town) hasFamily(id string) bool {
 
 // hasJob reports whether someone works: at a business, or as one of the workplace's workers.
 func (b *Town) hasJob(id string) bool {
-	return b.workplaceOf(id) != nil || b.isStaffMember(id) || b.handOf(id) != nil
+	return b.worksShifts(id)
 }
 
 // role is a resident's role, such as "baker", or "".
