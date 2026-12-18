@@ -67,6 +67,7 @@ func (b *Town) growClose(id, other string, day int64) {
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
 		chance += 25
 	}
+	chance += b.loveShift(id, other, "draw")
 	if !b.chance("close/grow/"+id+"/"+other, uint64(day), uint64(100), int64(chance)) {
 		e.DrawnDay = setDay(e.DrawnDay, other, day)
 		e.DrawnMet = setDay(e.DrawnMet, other, day)

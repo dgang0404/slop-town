@@ -140,6 +140,13 @@ func (b *Town) bondChoices(a, z string) []DialogueChoice {
 			}
 		}
 	}
+	for i, c := range choices {
+		if c.Line.Topic == "quarrel" {
+			if r, ok := b.spokenLean(a, z); ok {
+				choices[i].Words = b.socialLine(a, z, r.Name)
+			}
+		}
+	}
 	return choices
 }
 func flirting(topic string) bool { return topic == "flirt" || topic == "look" || topic == "banter" }
@@ -155,6 +162,7 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 	if b.ToneReception(a, z, tone) == "bristled" {
 		score -= e.Nerves
 	}
+	score += b.loveShift(z, a, topic) + b.loveShift(a, z, topic)
 	if !b.distrusts(z, a) && b.chance("bond/answer/"+z+"/"+a+"/"+topic, uint64(townDay(b.now)), uint64(noticeOutOf+e.Careful), int64(score)) {
 		answer = "yes"
 	}
@@ -186,7 +194,12 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 		answer = "yes"
 	}
 	x := Exchange{Statement: c.Line, Words: c.Words, Delivery: answer, Reply: b.socialLine(z, a, topic+"-"+answer)}
-	return b.socialEffect(a, z, x)
+	effect := b.socialEffect(a, z, x)
+	if r, ok := b.spokenLean(a, z); ok {
+		b.traceShadow(a, z, r)
+		effect.payload.Shadow = &ShadowEvidence{Speaker: r}
+	}
+	return effect
 }
 func (b *Town) applyBond(e Event) {
 	x := e.Payload.Dialogue

@@ -361,3 +361,27 @@ INSERT INTO slot_word VALUES
  ('phrase','social-noticed-date','seem very close today.','{}'),
  ('phrase','social-noticed-date','are spending time alone together.','{}'),
  ('phrase','social-secret','Could we go somewhere quiet together, just us','{"nature":"introverted"}');
+INSERT INTO pattern VALUES
+ ('social-admiration','{phrase:social-admiration}'),
+ ('social-hardship','{phrase:social-hardship}'),
+ ('social-control','{phrase:social-control}'),
+ ('social-fault','{phrase:social-fault}'),
+ ('social-extremes','{phrase:social-extremes}'),
+ ('social-flare','{phrase:social-flare}'),
+ ('social-denial','{phrase:social-denial}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-admiration','You hardly seem to notice what I do for you.','{}'),
+ ('phrase','social-admiration','I’d like to hear a kind word about me for once.','{}'),
+ ('phrase','social-hardship','I’m always the one who ends up hurt.','{}'),
+ ('phrase','social-hardship','It all lands on me in the end.','{}'),
+ ('phrase','social-control','I wish you’d just follow my lead.','{}'),
+ ('phrase','social-control','You should have checked with me first.','{}'),
+ ('phrase','social-fault','You always miss the little things.','{}'),
+ ('phrase','social-fault','You could have put a bit more thought into it.','{}'),
+ ('phrase','social-extremes','One minute I think we’re fine, the next I can’t bear this.','{}'),
+ ('phrase','social-extremes','It feels like everything’s gone wrong at once.','{}'),
+ ('phrase','social-flare','I’m at the end of my rope.','{}'),
+ ('phrase','social-flare','I can’t keep my voice down about this.','{}'),
+ ('phrase','social-denial','That’s not how it happened at all.','{}'),
+ ('phrase','social-denial','You’ve got it all backwards again.','{}'),
+ ('phrase','social-control','I’ve got the whole thing worked out if you’d only listen.','{"nature":"careful"}');

@@ -46,7 +46,7 @@ func (b *Town) conflictChoices(a, z string, r Bond, add func(string)) bool {
 func (b *Town) residentBonds(a, z string) []DialogueChoice {
 	e := b.Entities[a]
 	r := e.Bonds[z]
-	pressure := e.Irritated + e.Nerves - e.Mood + max(0, -e.Trust[z])
+	pressure := b.loveShift(a, z, "quarrel") + e.Irritated + e.Nerves - e.Mood + max(0, -e.Trust[z])
 	if r.Jealous {
 		pressure += maxOutgoing
 	}
@@ -60,7 +60,7 @@ func (b *Town) residentBonds(a, z string) []DialogueChoice {
 		case "quarrel":
 			return !b.chance("quarrel/"+a+"/"+z, day, 100, int64(pressure))
 		case "split", "divorce", "apart", "silence", "fallout":
-			return (!r.AtOdds && !r.Jealous && !r.Separated) || !b.chance("end/"+a+"/"+z, day, noticeOutOf, int64(pressure-e.Affection[z]+e.Irritated))
+			return (!r.AtOdds && !r.Jealous && !r.Separated) || !b.chance("end/"+a+"/"+z, day, noticeOutOf, int64(pressure-e.Affection[z]+e.Irritated+b.loveShift(a, z, "split")))
 		}
 		return false
 	})

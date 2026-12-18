@@ -110,4 +110,11 @@ var socialIDs = []string{
 	"social-tell-date-yes",
 	"social-rumour-date-yes",
 	"social-noticed-date",
+	"social-admiration",
+	"social-hardship",
+	"social-control",
+	"social-fault",
+	"social-extremes",
+	"social-flare",
+	"social-denial",
 }

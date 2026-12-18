@@ -104,3 +104,22 @@ func TestBondSeededCoupleCanPart(t *testing.T) {
 	}
 	t.Fatal("no married couple")
 }
+
+func TestSevenLove(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	for lean := range shadowCount {
+		for _, scene := range []string{"draw", "flirt", "date", "outing", "quarrel", "mend", "split"} {
+			if leanInfluence(lean, b.Entities[a], b.Entities[z], traitMiddle, scene) == 0 {
+				t.Fatal(shadowNames[lean], scene)
+			}
+		}
+	}
+	b.Shadow.Counts = []int{shadowCount}
+	b.Shadow.Rest = 1
+	b.Shadow.Triggered = 1
+	b.declined(a, z, 1)
+	if b.willing(a, z, 1) {
+		t.Fatal("leaning overrode refusal")
+	}
+}
