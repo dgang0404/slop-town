@@ -312,10 +312,15 @@ type Town struct {
 	WorkplaceWentWithout int64                   `json:",omitempty"` // The last day the workplace's own delivery didn't come (supply_chains.go).
 	kindCache            map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
 	kindCacheKey         kindCacheKey
-	doorCache            map[string][]string // The doors on each floor (observation.go); not saved.
-	doorCacheKey         kindCacheKey
+	floorCache           map[EntityKind]map[string][]string // Doors and containers on each floor (observation.go); not saved.
+	floorCacheKey        kindCacheKey
+	tableCache           []string // Things named as a table (cards.go); not saved.
+	prefix, prefixFor    string   // The town's ID made safe for a path (fast_travel.go); not saved.
+	tableCacheKey        kindCacheKey
 	homeIndex            map[string]int              // Where each townsperson's home is in Homes, by floor (home.go); not saved.
 	homesIndexed         int                         // How many homes the index was made from.
+	residentIndex        map[string]int              // Where each person's home is in Homes, by who lives there (home.go); not saved.
+	residentsIndexed     int                         // How many homes that index was made from.
 	planCache            map[int]streetPlan          // The main street laid out, by its stations (street_plan.go); not saved.
 	lawOfficers          []int                       // The townsfolk the law takes on, while a town is made (law.go).
 	homeKind             string                      // The player's home to come, while a town is made, so the street keeps it a plot (street.go).
@@ -694,15 +699,16 @@ func (setup TownSetup) generate(worldID string, clock *Timeline) (*Town, error) 
 func (b *Town) PositionOf(id string) (CellPosition, error) {
 	// Holders are followed at most once per thing in town; more steps than
 	// that means a cycle. Most things are on the floor, so no map is needed.
+	// Only the fields needed are read: copying a whole entity out of the map
+	// for each step was a tenth of a big town's turn (test-speed.md).
 	for steps := 0; ; steps++ {
-		entity, ok := b.Entities[id]
-		if !ok {
+		if _, ok := b.Entities[id]; !ok {
 			return CellPosition{}, fmt.Errorf("unknown entity %q", id)
 		}
 		if steps > len(b.Entities) {
 			return CellPosition{}, fmt.Errorf("placement cycle at %q", id)
 		}
-		p := entity.Placement
+		p := b.Entities[id].Placement
 		if p.HolderID == "" {
 			cell := p.Cell
 			if !b.isFloorCell(cell) {
@@ -713,8 +719,7 @@ func (b *Town) PositionOf(id string) (CellPosition, error) {
 		if p.Cell != (CellPosition{}) {
 			return CellPosition{}, fmt.Errorf("entity %q has both a cell and a holder", id)
 		}
-		holder, ok := b.Entities[p.HolderID]
-		if !ok || (holder.Kind != Container && holder.Kind != Actor) {
+		if kind := b.Entities[p.HolderID].Kind; kind != Container && kind != Actor {
 			return CellPosition{}, fmt.Errorf("invalid holder %q for %q", p.HolderID, id)
 		}
 		id = p.HolderID

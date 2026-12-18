@@ -19,7 +19,17 @@ import (
 const homePlace = "home"
 
 // playerID is the town's player.
-func (b *Town) playerID() string { return url.PathEscape(b.WorldID) + "/player" }
+func (b *Town) playerID() string { return b.worldPrefix() + "player" }
+
+// worldPrefix is the town's ID made safe for a path, and a slash: the start
+// of every ID in town. It is kept with the ID it was made from, since making
+// it for every check of who someone is was a tenth of a big town's turn.
+func (b *Town) worldPrefix() string {
+	if b.prefixFor != b.WorldID || b.prefix == "" {
+		b.prefix, b.prefixFor = url.PathEscape(b.WorldID)+"/", b.WorldID
+	}
+	return b.prefix
+}
 
 // travelSquares is how many squares a fast-travel turn covers on this level, or 0 for none.
 func (b *Town) travelSquares() int {

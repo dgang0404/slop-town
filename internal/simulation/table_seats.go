@@ -92,12 +92,11 @@ func (b *Town) atTheTable(e SpatialEntity) bool {
 // circleAt is everyone sitting at this table.
 func (b *Town) circleAt(t table) []string {
 	var circle []string
-	for id, e := range b.Entities {
-		if t.seatedAt(e) {
+	for _, id := range b.idsOfKind(Actor) { // Only people sit, in ID order (observation.go).
+		if t.seatedAt(b.Entities[id]) {
 			circle = append(circle, id)
 		}
 	}
-	slices.Sort(circle)
 	return circle
 }
 

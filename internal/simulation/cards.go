@@ -63,7 +63,8 @@ func (b *Town) gameTable(id string) (CellPosition, string, bool) {
 	}
 	var at CellPosition
 	place := ""
-	for eid, e := range b.Entities {
+	for _, eid := range b.tablesInTown() {
+		e := b.Entities[eid]
 		if e.Kind == Actor || !strings.Contains(strings.ToLower(e.Name), "table") {
 			continue
 		}
@@ -1083,4 +1084,23 @@ func (b *Town) toTable(e *SpatialEntity, at CellPosition) {
 		e.walkStep(b.ContentVersion, at, b.stridesPerLevel())
 	}
 	e.Placement.Cell = at
+}
+
+// tablesInTown are the things named as a table, worked out again with the
+// cache of things by kind (observation.go): looking through everything in
+// town for one each time someone thought of a game was a twentieth of a big
+// town's turn. Callers still check each one as it is now.
+func (b *Town) tablesInTown() []string {
+	b.idsOfKind(Actor) // Renews the cache key if the turn or the town has changed.
+	if b.tableCache == nil || b.tableCacheKey != b.kindCacheKey {
+		ids := []string{}
+		for id, e := range b.Entities {
+			if e.Kind != Actor && strings.Contains(strings.ToLower(e.Name), "table") {
+				ids = append(ids, id)
+			}
+		}
+		slices.Sort(ids)
+		b.tableCache, b.tableCacheKey = ids, b.kindCacheKey
+	}
+	return b.tableCache
 }

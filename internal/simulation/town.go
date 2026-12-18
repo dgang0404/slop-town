@@ -141,7 +141,7 @@ func (b *Town) townsfolkCount() int {
 
 // TownsfolkID is the ID of the nth of the seed's residents, counting from 1.
 func (b *Town) TownsfolkID(n int) string {
-	return url.PathEscape(b.WorldID) + "/" + townsfolkPrefix + strconv.Itoa(n)
+	return b.worldPrefix() + townsfolkPrefix + strconv.Itoa(n)
 }
 
 // addTownsfolk makes the town the player chose: its population, and a home
@@ -221,7 +221,9 @@ func (b *Town) addTownsfolk(size string, population int) error {
 
 // isTownsfolk reports whether an ID is one of the seed's residents.
 func (b *Town) isTownsfolk(id string) bool {
-	local, ok := strings.CutPrefix(id, url.PathEscape(b.WorldID)+"/"+townsfolkPrefix)
+	rest, inTown := strings.CutPrefix(id, b.worldPrefix())
+	local, ok := strings.CutPrefix(rest, townsfolkPrefix)
+	ok = ok && inTown
 	n, err := strconv.Atoi(local)
 	return ok && err == nil && n >= 1 && n <= b.townsfolkCount() && id == b.TownsfolkID(n)
 }

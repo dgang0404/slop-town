@@ -50,11 +50,29 @@ func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actio
 	if b.Entities[actorID].Dead {
 		return spatialEffect{}, b.actionFail("actor_unavailable", "fail-actor-dead", "You can't do anything now.")
 	}
+	if selfOnly(p.Action) { // Same checks as Observe, without building the scene (test-speed.md).
+		actor := b.Entities[actorID]
+		if b == nil || !p.Scope.Valid() || p.Scope.WorldID != b.WorldID || actor.Kind != Actor || actor.Placement.HolderID != "" || !b.isFloorCell(actor.Placement.Cell) {
+			return spatialEffect{}, b.invalidRequest("fail-invalid-actor", "Invalid acting character.")
+		}
+		return b.planSpatial(Observation{ObserverID: actorID}, p)
+	}
 	view, err := b.Observe(p.Scope, actorID)
 	if err != nil {
 		return spatialEffect{}, b.invalidRequest("fail-invalid-actor", "Invalid acting character.")
 	}
 	return b.planSpatial(view, p)
+}
+
+// selfOnly reports whether planning this action needs only who is acting,
+// not what they see: a step, going in or out, travelling, sleeping. Building
+// the whole scene for each of these was a fifth of a big town's turn.
+func selfOnly(action ActionKind) bool {
+	switch action {
+	case ActionMove, ActionEnter, ActionGoHome, ActionGoOut, ActionTravel, ActionGoInto, ActionSleep, ActionNap:
+		return true
+	}
+	return false
 }
 
 // planSpatial computes the effect without applying it. Discovery and submission
@@ -440,8 +458,8 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 	if !b.isFloorCell(dest) {
 		return spatialEffect{}, blocked
 	}
-	for _, entity := range b.Entities {
-		if entity.Kind == Door && entity.Placement.Cell == dest && !entity.Open {
+	for _, id := range b.doorsOn(dest.FloorID) { // Only this floor's doors (observation.go), not everything in town.
+		if entity := b.Entities[id]; entity.Kind == Door && entity.Placement.Cell == dest && !entity.Open {
 			return spatialEffect{}, blocked
 		}
 	}

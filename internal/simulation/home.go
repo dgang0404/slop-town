@@ -271,15 +271,31 @@ func (b *Town) homeAt(cell CellPosition) *Home {
 	return b.homeOnFloor(cell.FloorID)
 }
 
-// homeOf is the home this person lives in, or nil.
+// homeOf is the home this person lives in, or nil. Where each person's home
+// sits in the list is remembered, as homes by floor are, and checked on
+// every use; households are only made with the town (family.go), and
+// whatever changes one in play must reset the index.
 func (b *Town) homeOf(id string) *Home {
 	if b.Home != nil && b.Home.Owner == id {
 		return b.Home
 	}
-	for i := range b.Homes {
-		if b.Homes[i].livesIn(id) {
-			return &b.Homes[i]
+	i, ok := b.residentIndex[id]
+	if ok && i < len(b.Homes) && b.Homes[i].livesIn(id) {
+		return &b.Homes[i]
+	}
+	if ok || b.residentIndex == nil || b.residentsIndexed != len(b.Homes) { // Stale, or homes added.
+		index := make(map[string]int, len(b.Homes)*2)
+		for i := range b.Homes {
+			for _, member := range b.Homes[i].household() {
+				if _, seen := index[member]; !seen {
+					index[member] = i // The first home that has them, as the search did.
+				}
+			}
 		}
+		b.residentIndex, b.residentsIndexed = index, len(b.Homes)
+	}
+	if i, ok := b.residentIndex[id]; ok {
+		return &b.Homes[i]
 	}
 	return nil
 }

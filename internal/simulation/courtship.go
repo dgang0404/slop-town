@@ -297,7 +297,7 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 	day := townDay(tick)
 	var ask []string
 	for _, other := range b.sortedActors() {
-		if other == id || !b.readyToWalkOut(id, other) || !inReach(e.Placement.Cell, b.Entities[other].Placement.Cell) {
+		if other == id || !inReach(e.Placement.Cell, b.Entities[other].Placement.Cell) || !b.readyToWalkOut(id, other) { // Reach first: it is cheap.
 			continue
 		}
 		if !b.Entities[other].aware() {

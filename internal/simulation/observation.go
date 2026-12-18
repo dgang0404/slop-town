@@ -312,18 +312,31 @@ func (b *Town) idsOfKind(kind EntityKind) []string {
 	return ids
 }
 
-// doorsOn are the doors on one floor, from the same cache as idsOfKind:
-// a door never moves, so grouping them by floor holds while the cache does.
-func (b *Town) doorsOn(floor string) []string {
-	b.idsOfKind(Door) // Renews the cache if the turn or the town has changed.
-	if b.doorCache == nil || b.doorCacheKey != b.kindCacheKey {
-		b.doorCache, b.doorCacheKey = map[string][]string{}, b.kindCacheKey
-		for _, id := range b.kindCache[Door] {
-			f := b.Entities[id].Placement.Cell.FloorID
-			b.doorCache[f] = append(b.doorCache[f], id)
-		}
+// doorsOn are the doors on one floor, from the same cache as idsOfKind.
+func (b *Town) doorsOn(floor string) []string { return b.onFloor(Door, floor) }
+
+// containersOn are the containers standing on one floor, the same way.
+func (b *Town) containersOn(floor string) []string { return b.onFloor(Container, floor) }
+
+// onFloor groups doors or containers by the floor they stand on, from the
+// same cache as idsOfKind, in ID order. Neither ever moves (only items are
+// carried, inventory.go), so the grouping holds while the cache does.
+func (b *Town) onFloor(kind EntityKind, floor string) []string {
+	ids := b.idsOfKind(kind) // Renews the cache if the turn or the town has changed.
+	if b.floorCache == nil || b.floorCacheKey != b.kindCacheKey {
+		b.floorCache, b.floorCacheKey = map[EntityKind]map[string][]string{}, b.kindCacheKey
 	}
-	return b.doorCache[floor]
+	byFloor, ok := b.floorCache[kind]
+	if !ok {
+		byFloor = map[string][]string{}
+		for _, id := range ids {
+			if p := b.Entities[id].Placement; p.HolderID == "" {
+				byFloor[p.Cell.FloorID] = append(byFloor[p.Cell.FloorID], id)
+			}
+		}
+		b.floorCache[kind] = byFloor
+	}
+	return byFloor[floor]
 }
 
 type kindCacheKey struct {
