@@ -3,7 +3,13 @@ package simulation
 
 import "slices"
 
-var asideIDs = []string{"repair", "pedestal", "dismiss", "disown", "insist", "swing", "twist", "swing-back", "twist-back", "credit", "blame", "burden", "order", "rescue", "brag", "lean", "boss", "credit-back", "burden-back", "order-back", "grumble", "faint", "scene", "enough", "limit", "answer-back", "hear-out", "quibble", "fuss", "raise", "mess", "bad", "ruin", "ruining", "ruined"}
+var asideIDs = []string{"repair", "pedestal", "dismiss", "disown", "insist", "swing", "twist", "swing-back", "twist-back", "credit", "blame", "burden", "order", "rescue", "brag", "lean", "boss", "credit-back", "burden-back", "order-back", "grumble", "faint", "scene", "enough", "limit", "answer-back", "hear-out", "quibble", "fuss", "raise", "mess", "bad", "ruin", "ruining", "ruined",
+	"owned", "denied", "hear-out-pedestal",
+	"enough-brag", "limit-brag", "repair-brag", "enough-lean", "limit-lean", "repair-lean", "enough-boss", "limit-boss", "repair-boss",
+	"enough-quibble", "limit-quibble", "repair-quibble", "enough-swing", "limit-swing", "repair-swing"}
+
+// Saying it to the person's face. Any other remark about someone is gossip.
+var toTheirFace = []string{"swing-back", "twist-back", "credit-back", "burden-back", "order-back", "answer-back", "raise"}
 
 type impression struct {
 	Who, Topic string
@@ -133,13 +139,19 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 	}
 	if c.Line.Topic == "disown" {
 		reply = "insist"
+	} else if slices.Contains(toTheirFace, c.Line.Topic) {
+		if reply == "enough" {
+			reply = "owned"
+		} else {
+			reply = "denied"
+		}
 	} else if c.Line.Source != 0 || c.Line.Topic == "pedestal" {
 		reply = "hear-out"
 	}
 	if reply == "enough" && b.trusts(id, other) {
 		reply = "repair"
 	}
-	x := Exchange{Delivery: reply, Statement: c.Line, Words: c.Words, Reply: b.remark(other, id, reply, nil)}
+	x := Exchange{Delivery: reply, Statement: c.Line, Words: c.Words, Reply: b.answerRemark(other, id, reply, c.Line.Topic)}
 	payload := EventPayload{Target: other, Dialogue: x}
 	if response.Shows {
 		b.traceShadow(other, id, response)
@@ -148,6 +160,20 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 		payload.Shadow = &ShadowEvidence{Speaker: c.reading, Listener: response}
 	}
 	return spatialEffect{kind: "actors_conversed", payload: payload, message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: b.Entities[id]}
+}
+
+// The manner of a reply is drawn first. Its words answer what was said, where
+// the catalog has some for that: a boast isn't met with “Take a breath.”
+func (b *Town) answerRemark(id, other, reply, topic string) string {
+	for _, about := range []string{topic, asImpression(topic)} {
+		if about != "" && len(b.worded([]string{"aside-" + reply + "-" + about})) > 0 {
+			return b.remark(id, other, reply+"-"+about, nil)
+		}
+	}
+	if len(b.worded([]string{"aside-" + reply})) == 0 {
+		reply = "hear-out" // A save from before this way of answering.
+	}
+	return b.remark(id, other, reply, nil)
 }
 
 func asImpression(topic string) string {

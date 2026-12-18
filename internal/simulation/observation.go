@@ -40,13 +40,13 @@ type Scene struct {
 	DoneTasks     []string         // Requests the observer brought what was asked for (everyday.go).
 	QuickCommands bool             // Whether this level lets the player use one-letter directions and the menu.
 	Mods          []PackRef        // The content packs this town was made with.
-	Town          string           // The size of town the player chose, or "" for today's workplace.
+	Town          string           // The size of town the player chose, or "" when none was chosen.
 	Population    int              // How many residents live in town.
 	Street        string           // The name of the town's street, if it has one.
 	WordDraw      uint64           // A draw from the seed: which everyday words this game\'s terminal takes (cmd/sloptown/words.go).
 	Townsfolk     []string         // The townsfolk's names, written without “the”.
 	Businesses    []string         // The town's businesses besides the workplace, such as “bookshop”.
-	Workplace     string           // What the starting workplace is called: “workplace”, or its own kind (workplace_name.go).
+	Workplace     string           // What the starting workplace is called, by its own kind (workplace_name.go).
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.

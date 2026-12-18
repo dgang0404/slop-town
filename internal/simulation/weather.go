@@ -79,13 +79,30 @@ var skyFragments = []skyFragment{
 	{"sky-cold-night-carries", []string{"night"}, []string{"clear", "frost"}},
 	{"sky-snow-falling", []string{"morning", "around noon", "afternoon", "evening"}, []string{"snow"}},
 	{"sky-snow-quiet", []string{"early morning", "late evening", "night"}, []string{"snow"}},
+	{"sky-first-footsteps", []string{"early morning"}, []string{"clear", "cloud", "wind"}},
+	{"sky-early-rain", []string{"early morning"}, []string{"rain"}},
+	{"sky-fog-white", []string{"early morning", "morning", "around noon", "afternoon"}, []string{"fog"}},
+	{"sky-frost-puddles", []string{"early morning", "morning"}, []string{"frost"}},
+	{"sky-shutters", []string{"morning"}, []string{"clear", "cloud", "wind"}},
+	{"sky-wind-signs", []string{"early morning", "morning", "around noon", "afternoon", "evening"}, []string{"wind"}},
+	{"sky-warm-doorstep", []string{"morning", "around noon", "afternoon"}, []string{"clear"}},
+	{"sky-undecided", []string{"morning", "around noon", "afternoon"}, []string{"cloud"}},
+	{"sky-rain-gutters", []string{"early morning", "morning", "around noon", "afternoon", "evening"}, []string{"rain"}},
+	{"sky-evening-colour", []string{"evening"}, []string{"clear"}},
+	{"sky-wind-leans", []string{"evening", "late evening", "night"}, []string{"wind"}},
+	{"sky-lit-window", []string{"late evening", "night"}, []string{"clear", "cloud", "wind", "rain", "frost"}},
+	{"sky-moon", []string{"late evening", "night"}, []string{"clear", "frost"}},
+	{"sky-night-rain", []string{"late evening", "night"}, []string{"rain"}},
+	{"sky-fog-lamps", []string{"evening", "late evening", "night"}, []string{"fog"}},
+	{"sky-snow-prints", []string{"early morning", "morning", "around noon", "afternoon"}, []string{"snow"}},
+	{"sky-snow-light", []string{"evening", "late evening", "night"}, []string{"snow"}},
 }
 
 var seasonFragments = map[string][]string{
-	"spring": {"sky-spring-confetti", "sky-spring-window-boxes"},
-	"summer": {"sky-summer-swifts", "sky-summer-soft-tar"},
-	"autumn": {"sky-autumn-conkers", "sky-autumn-leaves"},
-	"winter": {"sky-winter-breath", "sky-winter-workplace-window"},
+	"spring": {"sky-spring-confetti", "sky-spring-window-boxes", "sky-spring-boots", "sky-spring-nest", "sky-spring-days"},
+	"summer": {"sky-summer-swifts", "sky-summer-soft-tar", "sky-summer-windows", "sky-summer-people", "sky-summer-rose"},
+	"autumn": {"sky-autumn-conkers", "sky-autumn-leaves", "sky-autumn-smell", "sky-autumn-geese", "sky-autumn-coats"},
+	"winter": {"sky-winter-breath", "sky-winter-workplace-window", "sky-winter-dark", "sky-winter-door", "sky-winter-bird"},
 }
 
 func skyPhraseIDs() []string {
@@ -149,6 +166,7 @@ func (b *Town) skyLine(at CellPosition, tick int64, observer string) string {
 			fits = append(fits, f.id)
 		}
 	}
+	fits = b.worded(fits)
 	if len(fits) == 0 {
 		return ""
 	}
@@ -159,7 +177,7 @@ func (b *Town) skyLine(at CellPosition, tick int64, observer string) string {
 	m := wordMoment{tick: tick, place: PlaceStreet, person: observer, key: key}
 	line := b.lineAt(fits[seededSample(b.Seed, key, 0)%uint64(len(fits))], "", vars, m)
 	daily := fmt.Sprintf("sky/season/%d/%s", day, street)
-	if seasonal := seasonFragments[calendarDay(day).Season]; len(seasonal) > 0 && dayParts[seededSample(b.Seed, daily, 0)%uint64(len(dayParts))] == part {
+	if seasonal := b.worded(seasonFragments[calendarDay(day).Season]); len(seasonal) > 0 && dayParts[seededSample(b.Seed, daily, 0)%uint64(len(dayParts))] == part {
 		line += " " + b.lineAt(seasonal[seededSample(b.Seed, daily, 1)%uint64(len(seasonal))], "", vars, m)
 	}
 	return line

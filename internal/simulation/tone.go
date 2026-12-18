@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+)
 
 // Tone changes delivery, never the intent's permission or its source.
 var deliveries = []string{"gently", "bluntly", "teasing"}
@@ -11,10 +14,16 @@ func toneIDs() []string {
 	for _, tone := range deliveries {
 		ids = append(ids, "tone-"+tone)
 		for _, key := range []string{"check", "news", "help", "mind", "work"} {
-			ids = append(ids, "tone-"+tone+"-"+key)
+			ids = append(ids, toneLines(tone, key)...)
 		}
 	}
 	return ids
+}
+
+// Each delivery has several ways to ask the same thing.
+func toneLines(tone, key string) []string {
+	id := "tone-" + tone + "-" + key
+	return []string{id, id + "-2", id + "-3"}
 }
 
 func toneTopic(line SpeechLine) string {
@@ -42,9 +51,10 @@ func (b *Town) tonesFor(speaker, listener string) []string {
 }
 
 func (b *Town) toneChoice(speaker, listener string, line SpeechLine, tone string) DialogueChoice {
-	key := toneTopic(line)
+	m := wordMoment{person: speaker, tick: b.now, key: fmt.Sprintf("tone/%s/%s/%s/%d", tone, speaker, listener, townDay(b.now))}
+	words := b.fragment(toneLines(tone, toneTopic(line)), m, nil)
 	line.Tone = tone
-	return DialogueChoice{Line: line, Group: b.phrase("tone-"+tone, ""), Words: b.lineAt("tone-"+tone+"-"+key, "", nil, wordMoment{person: speaker, key: listener, tick: b.now})}
+	return DialogueChoice{Line: line, Group: b.phrase("tone-"+tone, ""), Words: words}
 }
 
 func (b *Town) toneChoices(speaker, listener string, choices []DialogueChoice) []DialogueChoice {

@@ -200,3 +200,20 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 - The tracked source scan found the retired workplace name only in catalog rows and the existing recordings. No printouts were replayed, recorded or edited. The full check and README smoke run were left for their scheduled time.
 - Early checks caught a test assuming a particular trade’s quality word, a supplied fact mistaken for a word list, a substring mistaken for a complete word, and a per-minute voice change. Two checks also saw edits in progress. Later feature checks used snapshots of the commits. The first combined short run caught visual details in dim rooms and an examination test expecting the hinge detail to be the last sentence. The visibility check now covers both the visible contents and the appended history.
 - Final checks passed on the rebuilt catalog. Build, vet and unfiltered `go test -short` covered `internal/simulation`, `internal/simulation/catalog` (no test files), `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view`, `cmd/packcheck` and `cmd/sloptown`. Simulation took 610 seconds and the terminal took 284 seconds with overlapping checks. These timings are not a performance measurement. Feature checks used focused short tests between the broader runs.
+
+### A second pass over step 4, 18 December 2026
+
+Read over step 4's work and added to it, in the same shapes.
+
+- **More words.** The tagged rows went from 421 to 1,203, across 281 role and list pairs. The new ones are in `internal/storage/lexicon/richer_words.sql`, all written for the game.
+  - **Rooms** went from 9 lines to 27, with some only for homes or only for businesses. Homes had two keepsakes between them and now have 26. The food places had shared one pair and now have their own.
+  - **Doors** have a sign with a motto for the trade, two for each kind of place.
+  - **Books** went from two to eleven, each four pages read in order. There are three recipe books, three more songs, five more poems, and letters from the gruff and from people who are better on paper.
+  - **The sky** has 17 more lines and 12 more for the seasons. People have more to notice about them, in sun and fog too.
+  - **Talk:** each way of asking has three sentences instead of one. Gestures and the seven leanings have more wordings, some of them only for the warm, the prickly, the introverted or the outgoing.
+- **A plaque comes up once in a town.** Half the doors used to claim the first tree planted in the street. Each plaque now belongs to one door, in an order drawn from the seed (`doorPlace`, `passages.go`).
+- **Replies answer what was said** (`answerRemark`, `shadow_talk.go`). Someone taking the credit could be told “Take a breath. I'm listening.” Boasts, complaints, orders, fault-finding and letting someone down now each have their own replies, in the manner already drawn. Someone called out to their face owns it or denies it, by their warmth and whether they trust the other person.
+- **“A” and “an” follow the word picked** (`agree`, `tagged_words.go`), so a list can hold an owl beside a wren. Marked copies show the same article.
+- **Saves from before this** draw only on the lines they were saved with (`worded`, `descriptions.go`).
+- **Read through:** every new line was filled and read once, with the doors and rooms of two large towns. Three read badly and were reworded.
+- **Checks:** the catalog matches its SQL files, the four bundled packs pass `packcheck`, and build, vet and `go test -short` pass for `internal/simulation` (310 seconds), `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view`, `cmd/packcheck` and `cmd/sloptown` (257 seconds). No printouts were replayed, and the full check waits for its scheduled time.

@@ -95,3 +95,5 @@ Checks included a choice through submission and restore, varied rolls under the 
 Step 7, courtship and the course of a relationship, waits for roadmap step 5. Intimate scenes belong to the separately distributed pack. The owner’s judgement on variety and tone waits for the marked read.
 
 **A day in a saved village.** On seed 42, `sloptown run -days 1 -town village` finished 1,440 turns and recorded 3,505 events. Of 11 conversations, five used a chosen delivery and one showed a flare. At event 1669 a tired speaker said “Oh! I can’t take one more thing today.” The reply was “Don’t take it out on me.” The saved explanation gave tiredness, a chance of 3 in 50 and a roll of 0. The output of `why` was identical during play and after the day ended. The saved player’s `profile` showed all seven levels. The day-one notebook read succeeded. This is one observed example, too small a sample to judge long-term frequency.
+
+**Replies, later the same day.** A reply now answers the remark it follows, and someone called out to their face owns it or denies it ([richer words](richer-words.md#a-second-pass-over-step-4-18-december-2026)).

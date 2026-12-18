@@ -1,7 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-var todayIDs = []string{"today-working", "today-wind", "today-wet", "today-cold", "today-reading", "shift-answer", "shift-place", "shift-noon"}
+import (
+	"fmt"
+	"slices"
+)
+
+// Several ways to see each thing. The pick holds for the person and the day.
+var todayLooks = map[string][]string{
+	"working": {"today-working", "today-working-2", "today-working-3"},
+	"reading": {"today-reading", "today-reading-2"},
+	"wind":    {"today-wind", "today-wind-2"},
+	"rain":    {"today-wet", "today-wet-2"},
+	"cold":    {"today-cold", "today-cold-2"},
+	"fog":     {"today-fog"},
+	"sun":     {"today-sun"},
+}
+
+var todayIDs = []string{"today-working", "today-working-2", "today-working-3", "today-reading", "today-reading-2", "today-wind", "today-wind-2", "today-wet", "today-wet-2", "today-cold", "today-cold-2", "today-fog", "today-sun", "shift-answer", "shift-place", "shift-noon"}
 
 // Describe an activity only while the person is actually at it.
 func (b *Town) visibleTask(id string) (string, string) {
@@ -31,27 +47,35 @@ func (b *Town) appearanceToday(id string) string {
 	if e.Kind != Actor || e.Dead || e.Asleep {
 		return ""
 	}
-	m := wordMoment{person: id, tick: b.now}
 	vars := map[string]string{"name": e.Name}
+	look := func(of string) string {
+		return b.fragment(todayLooks[of], wordMoment{person: id, tick: b.now, key: fmt.Sprintf("today/%s/%d", id, townDay(b.now))}, vars)
+	}
 	if doing, thing := b.visibleTask(id); doing != "" && thing != "" {
 		vars["doing"], vars["thing"] = doing, thing
-		return b.lineAt("today-working", "", vars, m)
+		return look("working")
 	}
 	if e.ReadingFrom != 0 && e.BusyWith == ActionStudy {
-		return b.lineAt("today-reading", "", vars, m)
+		return look("reading")
 	}
-	if look := b.moodLookOf(id, b.now); look != "" {
-		return look
+	if mood := b.moodLookOf(id, b.now); mood != "" {
+		return mood
 	}
 	at := e.Placement.Cell
 	if b.inPlace(at, b.StreetID) || b.sideStreetOn(at.FloorID) != nil {
 		switch b.weatherAt(b.now) {
 		case "wind":
-			return b.lineAt("today-wind", "", vars, m)
+			return look("wind")
 		case "rain":
-			return b.lineAt("today-wet", "", vars, m)
+			return look("rain")
 		case "snow", "frost":
-			return b.lineAt("today-cold", "", vars, m)
+			return look("cold")
+		case "fog":
+			return look("fog")
+		case "clear":
+			if slices.Contains([]string{"morning", "around noon", "afternoon"}, b.timeOfDay(b.now)) {
+				return look("sun")
+			}
 		}
 	}
 	return ""
