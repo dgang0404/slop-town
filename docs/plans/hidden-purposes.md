@@ -1,6 +1,6 @@
 # Hidden purposes
 
-What a town is secretly about (roadmap A19, master design 13.2). The [murder mystery](murder-mystery.md) is one kind, and comes as a pack. The four here are base game. Steps 1 and 2 are built.
+What a town is secretly about (roadmap A19, master design 13.2). The [murder mystery](murder-mystery.md) is one kind, and comes as a pack. The four here are base game. Steps 1 to 3 are built.
 
 ## The owner's answers (18 December 2026, by the question tool)
 
@@ -58,3 +58,10 @@ Checks, 18 December 2026: build and vet clean; the short tests pass for simulati
 - **The same parts:** the keeper helped them go and promised to say nothing, the cousin left behind doesn't know why, and a witness saw them leave. The trace is on the door they left by. The missing person has a name but isn't in town.
 - **How it ends:** once the person left behind knows, they write, and an answer comes a seeded three to ten days later. After that they're glad to talk about it.
 - **Added for every kind:** anyone who has put the whole of it together can tell the person it hurt, player or townsperson.
+
+### Step 3: the debt
+
+- **Four stories:** the money was lost at cards, lost to a swindler, sent to a sister who was ill, or given to a family with no roof.
+- **A real loan:** it is in the town's loans from the start, for more than the keeper has. The usual rules take it from there: it can be paid off bit by bit, and paying late costs trust.
+- **How it shows:** on most days the keeper won't start a chat with the person they owe. That stops once somebody who knows something has asked them about it.
+- **How it ends:** paid off; or the lender is told why, by the keeper or somebody else, and forgives it or leaves it owing; or it comes out.

@@ -33,6 +33,7 @@ import (
 const (
 	purposeSecret  = "old-secret" // The kinds (purpose_stories.go).
 	purposeMissing = "missing-person"
+	purposeDebt    = "debt"
 
 	oldDaysIntent  = "old_days"     // Asking about the old days.
 	tellPartIntent = "tell_old_day" // Telling a part unasked.
@@ -48,12 +49,13 @@ const (
 	endedTold  = "told"     // Someone else told the other person.
 	endedOut   = "came_out" // Enough of the town knew.
 
+	endedPaid     = "paid" // A debt's only.
+	endedForgiven = "forgiven"
+
 	settledYears = 2 // Years in town that make someone part of its old days.
 )
 
-var purposeKinds = []string{purposeSecret, purposeMissing}
-
-var storyPrefix = map[string]string{purposeSecret: "secret-", purposeMissing: "missing-"}
+var purposeKinds = []string{purposeSecret, purposeMissing, purposeDebt}
 
 // OldDaysLine asks someone about the town's past.
 var OldDaysLine = SpeechLine{Topic: "old-days", Intent: oldDaysIntent, Tone: "curious"}
@@ -136,6 +138,9 @@ func (b *Town) addPurposes() {
 			}
 			used[p.Keeper], used[p.Other], used[p.Witness] = true, true, true
 			b.leaveTrace(p)
+			if p.Kind == purposeDebt {
+				b.oweFromBefore(p, n)
+			}
 			made = append(made, p)
 			break
 		}
@@ -157,11 +162,37 @@ func (b *Town) unfair(p Purpose) string {
 			return "someone who knows a part would never tell it"
 		}
 	}
+	if p.Kind == purposeDebt && (!b.hasMoney() || b.owed(p.Other, p.Keeper) >= 0) {
+		return "there's no money to owe"
+	}
 	door, ok := b.Entities[p.Trace]
 	if !ok || door.Kind != Door || door.CloseDetail != "" || b.homeAt(door.Placement.Cell) != nil || b.businessAt(door.Placement.Cell) != nil {
 		return "nothing on the street bears it out"
 	}
 	return ""
+}
+
+// oweFromBefore makes the debt, lent before the story began: the money is
+// long gone, and it is more than the keeper has.
+func (b *Town) oweFromBefore(p Purpose, n int) {
+	key := fmt.Sprint("purpose/", n, "/debt")
+	k := b.Entities[p.Keeper]
+	k.Money = min(k.Money, shopperKeeps)
+	b.Entities[p.Keeper] = k
+	b.Debts = append(slices.Clip(b.Debts), Debt{Lender: p.Other, Borrower: p.Keeper,
+		Amount: b.loanAmount() * int64(b.rangeFor(key, 4, 9)), Day: 1, Due: int64(b.rangeFor(key+"/due", 1+dueLeast, 1+dueMost))})
+}
+
+// avoids reports whether someone keeps out of this person's way today: they
+// owe them, and haven't said why they can't pay.
+func (b *Town) avoids(id, other string) bool {
+	for i, p := range b.Purposes {
+		if p.Kind == purposeDebt && p.Ended == "" && p.Pressed == "" && id == p.Keeper && other == p.Other {
+			key := fmt.Sprint("purpose/", i, "/avoids")
+			return b.chance(key, uint64(townDay(b.now)), 100, int64(b.rangeFor(key+"/most", 55, 85)))
+		}
+	}
+	return false
 }
 
 // leaveTrace puts what bears a purpose out where it can be seen.
@@ -470,7 +501,14 @@ func (b *Town) endPurpose(i int, how string, tick int64) {
 		}
 	})
 	p := b.Purposes[i]
-	if how == endedOwned && b.forgives(i) {
+	if p.Kind == purposeDebt && how != endedPaid && how != endedOut && b.forgives(i) {
+		b.changePurpose(i, func(p *Purpose) { p.Ended = endedForgiven })
+		b.forgiveDebt(p.Other, p.Keeper)
+		b.warmTo(p.Keeper, p.Other)
+		b.trustMore(p.Keeper, p.Other)
+		return
+	}
+	if how == endedPaid || how == endedOwned && b.forgives(i) {
 		b.warmTo(p.Other, p.Keeper)
 		b.trustMore(p.Other, p.Keeper)
 		return
@@ -479,9 +517,24 @@ func (b *Town) endPurpose(i int, how string, tick int64) {
 	b.trustLess(p.Other, p.Keeper, 1)
 }
 
-// purposeRounds runs each minute: an answer to a letter comes in its time.
+// forgiveDebt lets a loan go.
+func (b *Town) forgiveDebt(lender, borrower string) {
+	if i := b.owed(lender, borrower); i >= 0 {
+		b.Debts = slices.Delete(slices.Clone(b.Debts), i, i+1)
+		if len(b.Debts) == 0 {
+			b.Debts = nil
+		}
+	}
+}
+
+// purposeRounds runs each minute: an answer to a letter comes in its time,
+// and a debt paid off is over.
 func (b *Town) purposeRounds(tick int64) {
 	for i, p := range b.Purposes {
+		if p.Kind == purposeDebt && p.Ended == "" && b.owed(p.Other, p.Keeper) < 0 {
+			b.endPurpose(i, endedPaid, tick)
+			continue
+		}
 		if p.Answer == 0 || p.Came || tick < p.Answer {
 			continue
 		}
@@ -503,10 +556,13 @@ func (b *Town) validPurposes() error {
 	parts := []string{partWitness, partOther, partKeeper, partTrace, partTruth}
 	for _, p := range b.Purposes {
 		if !knownStory(p.Kind, p.Story) || b.Entities[p.Trace].Kind != Door ||
-			!slices.Contains([]string{"", endedOwned, endedTold, endedOut}, p.Ended) || (p.Ended == "") != (p.EndTick == 0) ||
+			!slices.Contains([]string{"", endedOwned, endedTold, endedOut, endedPaid, endedForgiven}, p.Ended) || (p.Ended == "") != (p.EndTick == 0) ||
 			p.Pressed != "" && b.Entities[p.Pressed].Kind != Actor || p.Draw < 0 || p.Draw >= maxDraws ||
 			!p.knows(p.Keeper, partKeeper) || !p.knows(p.Other, partOther) || !p.knows(p.Witness, partWitness) {
 			return fmt.Errorf("invalid hidden purpose %q", p.Story)
+		}
+		if (p.Ended == endedPaid || p.Ended == endedForgiven) && p.Kind != purposeDebt {
+			return fmt.Errorf("%q ended as a debt", p.Story)
 		}
 		if missing := p.Kind == purposeMissing; missing != (p.Missing != "") || (p.Answer != 0) != (missing && p.Ended != "") || p.Came && p.Answer == 0 {
 			return fmt.Errorf("invalid missing person in %q", p.Story)

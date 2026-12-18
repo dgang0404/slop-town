@@ -105,7 +105,7 @@ func TestAStrangerCanFindTheSecret(t *testing.T) {
 			b.trustMore(p.Witness, player)
 		}
 		words := ask(p.Witness, partWitness)
-		if strings.Contains(words, "{") || !strings.Contains(words, b.Entities[p.Other].Name) && (p.Missing == "" || !strings.Contains(words, p.Missing)) {
+		if strings.Contains(words, "{") || !strings.Contains(words, b.Entities[p.Other].Name) && !strings.Contains(words, b.Entities[p.Keeper].Name) && (p.Missing == "" || !strings.Contains(words, p.Missing)) {
 			t.Fatal(seed, words)
 		}
 		besideAlone(t, c, player, p.Keeper)
@@ -130,7 +130,7 @@ func TestAStrangerCanFindTheSecret(t *testing.T) {
 				t.Log(effect.message)
 			}
 		}
-		if b.Purposes[0].Ended != endedOwned {
+		if how := b.Purposes[0].Ended; how != endedOwned && how != endedForgiven {
 			t.Fatal(seed, "never owned up")
 		}
 	}
@@ -246,5 +246,62 @@ func TestTellingThemWhereTheirCousinWent(t *testing.T) {
 	b.answerOldDays(&x, player, p.Other)
 	if first, _, _ := strings.Cut(p.Missing, " "); !b.Purposes[0].Came || !strings.HasPrefix(x.Reply, first+" wrote back.") {
 		t.Fatal(x.Reply)
+	}
+}
+
+// aDebt is a village whose purpose is a debt, with the two it's about.
+func aDebt(t *testing.T, from int64) (*Town, Purpose) {
+	t.Helper()
+	for seed := from; ; seed++ {
+		b := townWith(t, seed, TownVillage, 0, -1, nil).town
+		if p := b.Purposes[0]; p.Kind == purposeDebt {
+			return b, p
+		}
+	}
+}
+
+// A debt is a real one the keeper can't pay, who keeps out of the lender's
+// way. Paid off, it's over; told why, the lender forgives it or doesn't.
+func TestADebtCanBePaidOrForgiven(t *testing.T) {
+	t.Parallel()
+	b, p := aDebt(t, 0)
+	d := b.Debts[b.owed(p.Other, p.Keeper)]
+	if b.Entities[p.Keeper].Money >= d.Amount {
+		t.Fatal("they could pay it", d)
+	}
+	days := 0
+	for day := range int64(60) {
+		b.now = day*minutesPerDay + 300
+		if b.avoids(p.Keeper, p.Other) {
+			days++
+		}
+		if b.avoids(p.Other, p.Keeper) {
+			t.Fatal("the lender hides too")
+		}
+	}
+	if days < 20 || days == 60 {
+		t.Fatal("kept away on", days, "days of 60")
+	}
+	withTraits(b, p.Keeper, func(e *SpatialEntity) { e.Money = d.Amount })
+	b.paidBack(p.Keeper, p.Other, d.Amount, 10)
+	b.purposeRounds(11)
+	if b.Purposes[0].Ended != endedPaid || b.avoids(p.Keeper, p.Other) {
+		t.Fatal("paid, and not over", b.Purposes[0])
+	}
+	ends := map[string]bool{}
+	for seed := int64(0); len(ends) < 2; seed += 1 {
+		if seed == 400 {
+			t.Fatal("always the same", ends)
+		}
+		b, p := aDebt(t, seed)
+		b.endPurpose(0, endedTold, 10)
+		how := b.Purposes[0].Ended
+		ends[how] = true
+		if (how == endedForgiven) != (b.owed(p.Other, p.Keeper) < 0) {
+			t.Fatal(how, b.Debts)
+		}
+		if err := b.Validate(); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

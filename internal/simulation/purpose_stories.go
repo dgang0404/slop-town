@@ -13,6 +13,10 @@ import (
 //     began, by their own choice. The keeper helped them go and promised to
 //     say nothing; the witness saw them leave. The trace is on the door they
 //     left by. Once the other person knows, they write, and an answer comes.
+//   - A debt: the keeper owes the other person more than they can pay, has
+//     hidden why, and keeps out of their way. The loan is a real one
+//     (loans.go): it can be paid bit by bit, forgiven once the other person
+//     knows, or left owing.
 
 // purposeStory is one story. Its words are the catalog's <kind>-<id>-<part> lines.
 type purposeStory struct {
@@ -30,7 +34,14 @@ var purposeStories = []purposeStory{
 	{purposeMissing, "quarrel", false},  // Left over words said in anger.
 	{purposeMissing, "study", false},    // Left to learn something nobody here took seriously.
 	{purposeMissing, "promised", false}, // Left rather than live the life laid out for them.
+	{purposeDebt, "cards", false},       // Lost at the card table.
+	{purposeDebt, "scheme", false},      // Put into something that was going to make a fortune.
+	{purposeDebt, "family", false},      // Sent to a sister who was ill.
+	{purposeDebt, "roof", false},        // Given to somebody worse off.
 }
+
+// storyPrefix begins the catalog ID of each kind's lines.
+var storyPrefix = map[string]string{purposeSecret: "secret-", purposeMissing: "missing-", purposeDebt: "debt-"}
 
 func knownStory(kind, id string) bool {
 	return slices.ContainsFunc(purposeStories, func(s purposeStory) bool { return s.kind == kind && s.id == id })
