@@ -143,3 +143,12 @@ type PlaceRole struct {
 	Role        string `json:"role"`
 	Least, Most int
 }
+
+// VeganFood is what food is called in a vegan-only town: vegan names by the
+// usual name, the words of the tasks that change by place and action, and the
+// kinds of place it doesn't have.
+type VeganFood struct {
+	Names    map[string]string
+	Tasks    map[string]map[string]TaskWords
+	NoPlaces []string
+}

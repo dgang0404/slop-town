@@ -384,6 +384,7 @@ type Town struct {
 	MinuteClock          bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
 	ClockRules           int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
 	Difficulty           string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
+	Vegan                bool                       `json:",omitempty"` // All its food is vegan (vegan.go).
 	Contests             map[string]Contest         `json:",omitempty"`
 	SportSkills          map[string]map[string]int  `json:",omitempty"`
 
@@ -410,8 +411,12 @@ type TownSetup struct {
 	Settings            func() ([]catalog.Setting, error)                                `json:"-"`
 	PlaceRoles          func() (map[string][]catalog.PlaceRole, error)                   `json:"-"`
 	LawOffices          func() ([]catalog.LawOffice, error)                              `json:"-"`
+	VeganFood           func() (catalog.VeganFood, error)                                `json:"-"`
 	// Difficulty is easy, medium, hard or super-hard. Empty means medium.
 	Difficulty string
+	// Vegan is a town whose food is all vegan, for everyone in it (vegan.go).
+	Vegan    bool
+	noPlaces []string // The kinds of place it doesn't have.
 	// Content is the lists from content packs, made by ComposeContent. Nil
 	// keeps the base game's.
 	Content *TownContent
@@ -522,7 +527,15 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	if !ok {
 		return nil, fmt.Errorf("unknown difficulty %q", setup.Difficulty)
 	}
+	if setup.Vegan {
+		if err := setup.useVeganFood(); err != nil {
+			return nil, err
+		}
+	}
 	b, err := setup.generate(worldID, clock)
+	if err == nil && b != nil {
+		b.Vegan = setup.Vegan
+	}
 	if err == nil && b != nil {
 		b.MinuteClock, b.ClockRules = true, latestClockRules
 	}

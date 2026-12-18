@@ -31,6 +31,7 @@ type wordIndex struct {
 	inputs           map[string][]catalog.SupplyInput        // workplace kind → what it takes in
 	customers        map[string][]string                     // workplace kind → who takes what it makes
 	stock            map[string]catalog.Stock                // workplace kind → its stock
+	vegan            catalog.VeganFood                       // vegan.go
 	taskWords        map[string]map[string]catalog.TaskWords // workplace kind → action → its words there
 	fixtures         map[string][]roomFixtureRow
 	hints            map[string]string
@@ -228,6 +229,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		return nil, err
 	}
 	if err := c.readTaskWords(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.readVeganFood(ctx, conn); err != nil {
 		return nil, err
 	}
 	if err := c.readWorkplaceSupply(ctx, conn); err != nil {
@@ -779,7 +783,7 @@ func TaskVerbs() (map[string][]string, error) {
 		return nil, err
 	}
 	out := map[string][]string{}
-	for _, tasks := range c.taskWords {
+	for _, tasks := range slices.Concat(slices.Collect(maps.Values(c.taskWords)), slices.Collect(maps.Values(c.vegan.Tasks))) {
 		for _, m := range tasks {
 			if !slices.Contains(out[m.Verb], m.Thing) {
 				out[m.Verb] = append(out[m.Verb], m.Thing)

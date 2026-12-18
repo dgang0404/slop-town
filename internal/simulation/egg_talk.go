@@ -63,7 +63,7 @@ func (b *Town) eggWords(speaker string) string {
 	kept := b.coopLayers()
 	day := uint64(b.LaidDay) // The morning's laying: the same in the menu as when it's said.
 	animal := kept[seededSample(b.Seed, "egg-talk/"+speaker, day)%uint64(len(kept))]
-	dishes := dishesOf(animal)
+	dishes := b.dishesOf(animal)
 	kind := animal + "/" + dishes[seededSample(b.Seed, "egg-talk-dish/"+speaker, day)%uint64(len(dishes))][0]
 	name, egg := b.phrase("coop-animal-"+animal, animal), b.eggName(kind)
 	fallback := "Isn't it odd, " + indefinite(name) + " " + name + " laying " + indefinite(egg) + " " + egg + "?"
