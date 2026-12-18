@@ -28,7 +28,10 @@ func (b *Town) conflictChoices(a, z string, r Bond, add func(string)) bool {
 			add("split")
 		}
 	} else if b.kin(a, z) {
-		add("silence")
+		// Nobody cuts off a child, or tells the people they live with to stay away.
+		if !b.isChild(a) && !b.isChild(z) && b.homeOf(a) != b.homeOf(z) {
+			add("silence")
+		}
 	} else if r.Rank > 0 {
 		add("fallout")
 	} else {
@@ -71,6 +74,7 @@ func (b *Town) separate(a, z string, day int64) {
 	for _, p := range [][2]string{{a, z}, {z, a}} {
 		b.changeBond(p[0], p[1], func(r *Bond) { r.Separated = true; r.Last = day; r.AtOdds = true; r.LastTalk = b.now })
 	}
+	b.moveApart(a, z)
 }
 func (b *Town) applyConflict(e Event) bool {
 	x := e.Payload.Dialogue
@@ -154,6 +158,9 @@ func (b *Town) endTie(a, z, ending string, day int64) {
 			}
 		})
 		b.coolTo(id, other)
+	}
+	if love {
+		b.moveApart(a, z)
 	}
 	b.declined(a, z, day)
 }

@@ -6,6 +6,35 @@ import "slices"
 type WeddingNotice struct {
 	A, Z string
 	Tick int64
+	Told []string `json:",omitempty"` // Who this guest has already passed it on to.
+}
+
+// freshNews reports whether something seen is still recent enough for this
+// person to bring up.
+func (b *Town) freshNews(id string, seen int64) bool {
+	return townDay(b.now)-townDay(seen) <= int64(b.rangeFor("news/"+id, introvertedLevel, maxOutgoing))
+}
+
+func (b *Town) weddingToTell(id, other string) *WeddingNotice {
+	w := b.Entities[id].WitnessedWedding
+	if w == nil || other == w.A || other == w.Z || slices.Contains(w.Told, other) || !b.freshNews(id, w.Tick) {
+		return nil
+	}
+	if theirs := b.Entities[other].WitnessedWedding; theirs != nil && theirs.A == w.A && theirs.Z == w.Z {
+		return nil // They were there too.
+	}
+	return w
+}
+
+func (b *Town) toldWedding(id, other string) {
+	e := b.Entities[id]
+	if e.WitnessedWedding == nil {
+		return
+	}
+	w := *e.WitnessedWedding // Replaced, not changed: an earlier town may share it.
+	w.Told = append(slices.Clone(w.Told), other)
+	e.WitnessedWedding = &w
+	b.Entities[id] = e
 }
 
 func (b *Town) commitmentChoices(a, z string, r Bond, add func(string)) {
@@ -46,7 +75,7 @@ func (b *Town) commitTogether(e Event) {
 			view, err := b.sightOf(e.Scope, id)
 			if err == nil && b.Entities[id].aware() && view.hasTarget(a) && view.hasTarget(z) && b.withinEarshot(id, b.Entities[a].Placement.Cell, conversationReach) {
 				guest := b.Entities[id]
-				guest.WitnessedWedding = &WeddingNotice{a, z, e.Tick}
+				guest.WitnessedWedding = &WeddingNotice{A: a, Z: z, Tick: e.Tick}
 				b.Entities[id] = guest
 			}
 		}
@@ -102,11 +131,40 @@ func (b *Town) moveTogether(a, z string) {
 	keep.Members = []string{a, z}
 	leave.Members = nil
 	leave.Vacant = true
+	b.addressesChanged()
+}
+
+func (b *Town) addressesChanged() {
 	b.residentIndex = nil
 	b.nameDoors()
 	if h := b.Home; h != nil && h.Door != "" {
 		d := b.Entities[h.Door]
 		d.Name = b.doorName(h)
 		b.Entities[h.Door] = d
+	}
+}
+
+// moveApart sends whoever gave up an address back to it when a shared home
+// breaks up. A couple who never had two addresses sort it out in their own
+// time (step 20).
+func (b *Town) moveApart(a, z string) {
+	h := b.homeOf(a)
+	if h == nil || h != b.homeOf(z) || len(h.household()) != 2 {
+		return
+	}
+	for i := range b.Homes {
+		if old := &b.Homes[i]; !old.Vacant || old.Owner != a && old.Owner != z {
+			continue
+		}
+		b.Homes = slices.Clone(b.Homes)
+		if b.Home != nil {
+			home := *b.Home
+			b.Home = &home
+		}
+		b.residentIndex = nil
+		b.homeOf(a).Members = nil
+		b.Homes[i].Vacant = false
+		b.addressesChanged()
+		return
 	}
 }

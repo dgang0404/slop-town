@@ -28,7 +28,7 @@ func (b *Town) privateChoices(a, z string) []DialogueChoice {
 			choices = append(choices, b.socialChoice(a, z, "challenge", "bond"))
 		}
 	}
-	if d := e.DateEvidence; d != nil && z != d.A && z != d.Z && b.knowsForTalk(a, z) && b.Entities[z].DateEvidence == nil {
+	if d := e.DateEvidence; d != nil && z != d.A && z != d.Z && b.freshNews(a, d.Tick) && b.knowsForTalk(a, z) && !b.heardOfDate(z, d) {
 		key := "rumour-date"
 		if d.Saw {
 			key = "tell-date"
@@ -44,6 +44,19 @@ func (b *Town) privateChoices(a, z string) []DialogueChoice {
 	}
 	return choices
 }
+
+// heardOfDate reports whether someone already has this news, or fresher news.
+func (b *Town) heardOfDate(id string, d *DateEvidence) bool {
+	known := b.Entities[id].DateEvidence
+	return known != nil && (known.A == d.A && known.Z == d.Z || known.Tick >= d.Tick)
+}
+
+// aboutTheirPartner reports whether this news is about the listener's own partner.
+func (b *Town) aboutTheirPartner(id string, d *DateEvidence) bool {
+	p := b.Entities[id].Partner
+	return p != "" && d != nil && (d.A == p || d.Z == p)
+}
+
 func (b *Town) jealous(id, other string) {
 	if b.Entities[id].Partner != other {
 		return
@@ -110,7 +123,7 @@ func (b *Town) applyDisclosure(e Event) bool {
 	case "tell-date", "rumour-date":
 		d := b.Entities[a].DateEvidence
 		if d != nil {
-			report := DateEvidence{A: d.A, Z: d.Z, Tick: e.Tick}
+			report := DateEvidence{A: d.A, Z: d.Z, Tick: d.Tick} // As old as the sighting, so talk dies down.
 			if r := b.Entities[a].Bonds[z]; d.Saw && r.Rank > 0 && !r.Estranged {
 				report.InConfidence = a
 			}

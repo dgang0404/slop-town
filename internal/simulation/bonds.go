@@ -214,6 +214,14 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 	if r := b.Entities[a].Bonds[z]; topic == "tell-date" && r.Rank > 0 && !r.Estranged {
 		reply = "confide-yes"
 	}
+	if (topic == "tell-date" || topic == "rumour-date") && b.aboutTheirPartner(z, b.Entities[a].DateEvidence) {
+		reply = "partner-told"
+	}
+	if topic == "quarrel" {
+		if r, ok := b.spokenLean(a, z); ok {
+			reply = r.Name + "-back" // Answer the complaint that was made.
+		}
+	}
 	x := Exchange{Statement: c.Line, Words: c.Words, Delivery: answer, Reply: b.socialLine(z, a, reply)}
 	effect := b.socialEffect(a, z, x)
 	if r, ok := b.spokenLean(a, z); ok {
@@ -224,10 +232,13 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 }
 func (b *Town) applyBond(e Event) {
 	x := e.Payload.Dialogue
+	a, z := e.ActorID, e.Payload.Target
+	if x.Statement.Intent == "personal" && x.Statement.Topic == "wed-news" {
+		b.toldWedding(a, z)
+	}
 	if x.Statement.Intent != "bond" {
 		return
 	}
-	a, z := e.ActorID, e.Payload.Target
 	day := townDay(e.Tick)
 	topic := x.Statement.Topic
 	if x.Delivery == "pending" {
@@ -309,12 +320,18 @@ func (b *Town) bondTurn(scope Scope, a string, tick int64, planned spatialEffect
 	if !b.chance("bond/try/"+a, uint64(tick), noticeOutOf, int64(e.Outgoing+e.Charm+e.Mood)) {
 		return planned
 	}
-	view, err := b.sightOf(scope, a)
-	if err != nil {
-		return planned
-	}
+	var view sight
 	for _, z := range b.sortedActors() {
-		if a == z || !inReach(e.Placement.Cell, b.Entities[z].Placement.Cell) || !view.hasTarget(z) || !b.Entities[z].aware() {
+		if a == z || !inReach(e.Placement.Cell, b.Entities[z].Placement.Cell) || !b.Entities[z].aware() {
+			continue
+		}
+		if view.b == nil { // Looking costs more than measuring, and most people have nobody beside them.
+			var err error
+			if view, err = b.sightOf(scope, a); err != nil {
+				return planned
+			}
+		}
+		if !view.hasTarget(z) {
 			continue
 		}
 		if t := e.Bonds[z].LastTalk; t > 0 && townDay(t) == townDay(tick) {

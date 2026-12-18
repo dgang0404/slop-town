@@ -20,7 +20,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	if b.knowsGreeting(id, other) {
 		choices = append(choices, b.socialChoice(id, other, "salute", "personal"))
 	}
-	if w := b.Entities[id].WitnessedWedding; w != nil && other != w.A && other != w.Z {
+	if w := b.weddingToTell(id, other); w != nil {
 		words := b.lineAt("social-wed-news", "", map[string]string{"one": capitalized(b.theName(w.A)), "other": b.theName(w.Z)}, wordMoment{person: id, key: other, tick: b.now})
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: "wed-news"}, Words: words})
 	}

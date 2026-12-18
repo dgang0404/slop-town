@@ -135,4 +135,12 @@ var socialIDs = []string{
 	"social-exclusive-no",
 	"social-stop-dating",
 	"social-stop-dating-yes",
+	"social-partner-told",
+	"social-admiration-back",
+	"social-hardship-back",
+	"social-control-back",
+	"social-fault-back",
+	"social-extremes-back",
+	"social-flare-back",
+	"social-denial-back",
 }
