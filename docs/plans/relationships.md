@@ -102,6 +102,16 @@ The same measurement on `11a87e09`: 8 of 49 hopefuls found someone, in eight tow
 
 Build, vet and the short tests passed: simulation 356 s, terminal 298 s, storage 21 s, lexicon 5 s, and the smaller packages. `TestCourtshipOverThreeWeeks` is the only long test run. The full suite and the printout replays were not run.
 
+### Answers become checks, 18 December 2026
+
+The owner found 8 of 49 too few and asked for "more common". Two smaller changes didn't help: moving the odds halfway back to the first version (8 of 49), and letting liking alone be enough to accept one casual date (6 of 49). Most people drawn to someone had asked or been asked, but got a no. The owner then asked for answers to be checks with modifiers instead of a bare roll ([the rule and the full list](stats.md#checks-with-modifiers-owner-18-december-2026)).
+
+With checks in place, the same measurement on `d44c5ac1`: **10 of 49** hopefuls found someone, between days 7 and 20. Nine of the 49 are the waiting player, who never finds anyone, so that is 10 of 40 townsfolk. 14 hopefuls dated casually. 18 couples formed across all adults, with 98 quarrels, 87 made up and 13 splits. Someone who could never fancy the asker can still accept only for company, when they like them very much.
+
+The measurement also caught a fault that was there before the checks. A date that fell through stayed on one person's record after the other made new plans, and if the other then became half of a couple, the town's records were invalid. Becoming a couple now clears it from both (`ef4971a6`), and town 5, where it showed, runs its three weeks. The count was taken before that fix and before the hidden purposes were merged, and wasn't repeated.
+
+**Open:** whether 10 of 49 feels right is the owner's to say.
+
 ### Checks on the branch
 
 Build, vet and unfiltered short tests passed for the simulation (1,162 s), lexicon (5 s) and terminal (328 s) on the revised version. The catalog rebuilt and matched its SQL. All 133 new line IDs were filled, printed and read. The final choices include stopping casual dates and answering the commitment question. A test checks that two casual relationships can coexist, and that choosing a partner clears earlier plans without turning them into secret dates.
