@@ -41,7 +41,7 @@ INSERT INTO pattern VALUES
  ('book-fruit','“On the day they marked the trunk for cutting, someone tied {phrase:token} to the lowest branch.”'),
  ('book-crowd','“By morning the whole tree was dressed. Even the man with the axe had brought {phrase:token}.”'),
  ('book-shade','“It stands there yet. On hot days the man who came to cut it down sits in its shade, {verb-ing:idle}.”'),
- ('book-road','“Before the houses, {street} was a road for {noun:travellers}. The bend is still the shape of a stubborn mule.”'),
+ ('book-road','“Before the houses came, {noun:travellers} {verb-past:walk} along {street}. The bend is still the shape of a stubborn mule.”'),
  ('book-inn','“The last house was an inn. The keeper accepted {noun:currency} in place of money and never grew rich.”'),
  ('book-supper','“The ledger records the price of a bed, a meal and a place by the fire. Next to every name, in {noun:ink} ink, the same little word. Paid.”'),
  ('book-close','“When the inn closed, its regulars bought it. They left a light on for the keeper and the door {adjective:open}.”'),

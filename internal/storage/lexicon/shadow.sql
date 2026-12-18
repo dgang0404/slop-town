@@ -71,7 +71,7 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('phrase','order-back','Let me do things my own way.'),
  ('phrase','order-back','You can''t plan every minute for me.');
 INSERT INTO pattern VALUES
- ('aside-credit','The {goods} today? {phrase:credit}.'),
+ ('aside-credit','As for the {goods} today, {phrase:credit}.'),
  ('aside-burden','{phrase:burden}'),
  ('aside-blame','{phrase:blame} {phrase:burden}'),
  ('aside-order','{phrase:order}'),

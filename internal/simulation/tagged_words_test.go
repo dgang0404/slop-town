@@ -20,14 +20,21 @@ func TestRoleSlotsAndPackWords(t *testing.T) {
 	if err = CheckWordLists(lexicon.Pattern, content); err != nil {
 		t.Fatal(err)
 	}
+	used := map[string]bool{}
 	for id, body := range b.Phrases {
 		for _, slot := range roleSlot.FindAllString(body, -1) {
+			used[slot] = true
 			if slot == "{phrase}" {
 				continue
 			} // Supplied observations use the bare fact slot.
 			if len(b.Words[slot]) < 2 {
 				t.Errorf("%s has no alternatives for %s", id, slot)
 			}
+		}
+	}
+	for slot := range b.Words {
+		if !used[slot] {
+			t.Errorf("no live phrase for %s", slot)
 		}
 	}
 	seen := map[string]bool{}

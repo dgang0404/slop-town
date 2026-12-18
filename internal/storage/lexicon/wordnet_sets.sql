@@ -43,6 +43,6 @@ INSERT INTO slot_word
  SELECT pos,'air',lemma,'{"season":"summer"}' FROM word_sense WHERE offset='02539669'
  UNION ALL SELECT pos,'air',opposite,'{"season":"autumn"}' FROM word_sense WHERE offset='02539669';
 INSERT INTO slot_word(role,list,word) VALUES
- ('adjective','air','open'),('adjective','air','outside'),
+ ('adjective','air','open'),('adjective','air','clear'),
  ('verb-ing','walk','roaming'),('verb-ing','walk','rambling'),('verb-ing','walk','sauntering'),
  ('verb-past','walk','roamed'),('verb-past','walk','rambled'),('verb-past','walk','sauntered');
