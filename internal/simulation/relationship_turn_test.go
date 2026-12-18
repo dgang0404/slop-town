@@ -195,3 +195,15 @@ func TestBondPrivateDateNeedsWitness(t *testing.T) {
 		t.Fatal("kept a disclosed secret")
 	}
 }
+
+func TestRelationshipHelpCountsForTheRecipient(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	for _, p := range [][2]string{{a, z}, {z, a}} {
+		b.changeBond(p[0], p[1], func(r *Bond) { r.Rank = 1 })
+	}
+	b.trustHelper(Event{Kind: "work_done", ActorID: a, Payload: EventPayload{WorkHelped: z}})
+	if b.Entities[z].Bonds[a].Support != 1 || b.Entities[a].Bonds[z].Support != 0 {
+		t.Fatal("misattributed help")
+	}
+}
