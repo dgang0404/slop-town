@@ -64,3 +64,15 @@ func TestJobsSameApplication(t *testing.T) {
 		}
 	}
 }
+
+func TestJobsWeeks(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	for _, id := range []string{b.playerID(), b.TownsfolkID(1)} {
+		for _, j := range b.Postings {
+			start, end := b.contractedHours(id, j, b.businessOn(j.Floor))
+			if start < 0 || end <= start || end > minutesPerDay {
+				t.Fatal(j, start, end)
+			}
+		}
+	}
+}

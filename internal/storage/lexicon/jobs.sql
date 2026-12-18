@@ -62,3 +62,13 @@ INSERT INTO slot_word VALUES
  ('phrase','job-decline','“I need someone with a little more practice.”','{}'),
  ('phrase','job-decline','“I don’t think this job would suit you.”','{}'),
  ('phrase','job-decline','“Sorry, I can’t offer you work today.”','{"mood":"weary"}');
+INSERT INTO pattern VALUES ('job-end','{phrase:job-end}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-end','You’re off shift now.','{}'),
+ ('phrase','job-end','You’re not due at this post now.','{}'),
+ ('phrase','job-end','Your time here is your own again.','{"mood":"weary"}');
+INSERT INTO pattern VALUES ('job-customer','{phrase:job-customer}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-customer','There’s someone here to serve.','{}'),
+ ('phrase','job-customer','A customer is waiting.','{}'),
+ ('phrase','job-customer','Someone’s waiting for a word with you.','{"nature":"outgoing"}');

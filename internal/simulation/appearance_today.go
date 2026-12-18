@@ -22,9 +22,15 @@ var todayIDs = []string{"today-working", "today-working-2", "today-working-3", "
 // Describe an activity only while the person is actually at it.
 func (b *Town) visibleTask(id string) (string, string) {
 	e := b.Entities[id]
+	if e.away(b.now) {
+		return "", ""
+	}
 	at := e.Placement.Cell
 	if e.BusyWith == ActionWork && e.BusyUntil >= b.now {
 		words := b.Tasks[e.WorkTask]
+		if t, ok := b.contractedTask(id); ok {
+			words = t.Words
+		}
 		return words.Doing, words.Thing
 	}
 	if b.isStaffMember(id) && at.FloorID == b.InteriorID {

@@ -155,13 +155,14 @@ func (b *Town) handShift(h *Hand) (start, end int64) {
 // workShiftOf is a townsperson's shift today at a business or the
 // workplace: where, and when in minutes from midnight.
 func (b *Town) workShiftOf(id string) (place string, door CellPosition, start, end int64, ok bool) {
-	if j := b.Entities[id].Contract; j != nil {
+	if j := b.contractOn(id, townDay(b.now)); j != nil {
 		if z := b.businessOn(j.Floor); z != nil && !z.Shut {
+			start, end = b.contractedHours(id, *j, z)
+			door = z.Outside
 			if b.isWorkplace(z) {
-				return j.Floor, b.workplaceDoorstep(), openingMinute, closingMinute, true
+				door = b.workplaceDoorstep()
 			}
-			start, end = b.shiftOf(z, id)
-			return j.Floor, z.Outside, start, end, true
+			return j.Floor, door, start, end, true
 		}
 		return "", CellPosition{}, 0, 0, false
 	}

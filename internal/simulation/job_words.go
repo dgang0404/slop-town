@@ -13,4 +13,6 @@ var jobIDs = []string{
 	"job-full",
 	"job-accept",
 	"job-decline",
+	"job-end",
+	"job-customer",
 }

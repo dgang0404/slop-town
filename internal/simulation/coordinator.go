@@ -696,6 +696,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			result.Busy, result.ContinueWalk = busy, result.ContinueWalk || more
 			result.Message += stop
 		}
+		if p.Action == ActionWork && p.Args.Until == "shift" && !interrupted {
+			nextTown.continueShift(town, scope, actorID, next.Tick(), events, scene, &result)
+		}
 		if p.Action == ActionGoField || p.Action == ActionGoInto || p.Action == ActionGoHome || p.Action == ActionTravel {
 			var paused bool
 			result.ContinueWalk, paused = nextTown.tripGoesOn(p, actorID, interrupted, events)

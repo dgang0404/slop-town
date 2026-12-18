@@ -115,6 +115,7 @@ type SpatialEntity struct {
 	Mood                 int         `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
 	MoodFade             int         `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
 	AppliedDay           int64       `json:",omitempty"`
+	SecondJob            *Contract   `json:",omitempty"`
 	Contract             *Contract   `json:",omitempty"`
 	Attendance           Attendance
 	Pause                Pause            `json:",omitempty"`

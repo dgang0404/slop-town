@@ -170,6 +170,11 @@ func (b *Town) chosenTask(actorID string, args ActionArgs) (catalog.Duty, bool) 
 // doWork is a session of the chosen task.
 func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (spatialEffect, *actionFailure) {
 	actorID := view.ObserverID
+	if args.Until == "shift" {
+		if _, _, _, ok := b.shiftHere(actorID, b.now); !ok {
+			return spatialEffect{}, &actionFailure{"action_unavailable", b.jobLine(actorID, "end", nil)}
+		}
+	}
 	duty, ok := b.chosenTask(actorID, args)
 	if !ok {
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-nothing", "There's no work within reach here.", nil)
@@ -193,6 +198,9 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 			"You need to stand at the "+words["station"]+" to "+b.TaskCommand(duty.Action)+".", words)
 	}
 	actor.WorkTask = duty.Action
+	if _, _, _, on := b.shiftHere(actorID, b.now); on {
+		actor.Attendance.Worked = townDay(b.now)
+	}
 	making := duty.Kind == "making"
 	good, practice := false, false
 	if making { // The making is learned: two sessions with a rest between (making.go).

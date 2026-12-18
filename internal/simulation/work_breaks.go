@@ -7,8 +7,8 @@ import (
 )
 
 type Attendance struct {
-	Day, MealDay     int64
-	Minutes, Notices int
+	Worked, Day, MealDay int64
+	Minutes, Notices     int
 }
 
 func (b *Town) shiftHere(id string, tick int64) (*Business, int64, int64, bool) {
@@ -124,6 +124,7 @@ func (b *Town) breakRounds(tick int64) {
 		_, start, end, on := b.shiftHere(id, tick)
 		if on {
 			action = ActionWork
+			e.Attendance.Worked = townDay(tick)
 		}
 		if action == "" || action == ActionRest {
 			continue

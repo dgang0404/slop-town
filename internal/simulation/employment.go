@@ -60,6 +60,12 @@ func (b *Town) StartingJobs() []string {
 // Zero keeps the seed's job. A blank contract leaves the person free to apply.
 func (b *Town) startJob(n int) error {
 	if n == 0 {
+		if b.PlayerWork != nil {
+			id := b.playerID()
+			e := b.Entities[id]
+			b.appoint(id, &e, Contract{Floor: b.InteriorID, Role: b.PlayerJob, Duty: *b.PlayerWork})
+			b.Entities[id] = e
+		}
 		return nil
 	}
 	if n < -1 || n > len(b.Postings) {
@@ -70,19 +76,19 @@ func (b *Town) startJob(n int) error {
 	b.PlayerJob, b.PlayerWork = "", nil
 	if n > 0 {
 		j := b.Postings[n-1]
-		e.Contract = &j
+		b.appoint(id, &e, j)
 		if j.Floor == b.InteriorID {
 			b.PlayerJob, b.PlayerWork = j.Role, &j.Duty
 		}
 	} else {
-		e.Contract = nil
+		e.Contract, e.SecondJob = nil, nil
 	}
 	b.Entities[id] = e
 	return nil
 }
 func (b *Town) contractedTask(id string) (catalog.PlaceTask, bool) {
 	e := b.Entities[id]
-	j := e.Contract
+	j := b.contractOn(id, townDay(b.now))
 	if j == nil || j.Floor == b.InteriorID || e.Placement.Cell.FloorID != j.Floor {
 		return catalog.PlaceTask{}, false
 	}

@@ -107,6 +107,9 @@ func (b *Town) giveMoney() {
 // wageOf is a day's wage for this person's job at this place.
 func (b *Town) wageOf(place, id string) int64 {
 	job := b.role(id)
+	if j := b.contractOn(id, townDay(b.now)); j != nil {
+		job = j.Role
+	}
 	if job == "" {
 		if h := b.handOf(id); h != nil {
 			job = h.Role
@@ -123,6 +126,10 @@ func (b *Town) payWages(tick int64) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
+		if j := b.contractOn(id, day); j != nil && !e.Dead {
+			b.shiftPay(id, *j, tick)
+			continue
+		}
 		if e.Kind != Actor || e.Dead || id == b.playerID() {
 			continue
 		}

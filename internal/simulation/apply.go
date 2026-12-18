@@ -9,7 +9,7 @@ func (b *Town) employedAt(z *Business, id string) bool {
 	if z == nil {
 		return false
 	}
-	if j := b.Entities[id].Contract; j != nil {
+	if j := b.contractOn(id, townDay(b.now)); j != nil {
 		return j.Floor == z.FloorID
 	}
 	return worksAt(z, id) || id == b.playerID() && b.PlayerJob != "" && b.isWorkplace(z)
@@ -63,7 +63,7 @@ func (b *Town) applyFor(id string, tick int64) (spatialEffect, *actionFailure) {
 		}
 		if b.check("hiring/"+z.FloorID+"/"+id, uint64(today), b.rangeFor("standards/"+z.Worker, 8, 15), modifier(stat), modifier(boss.Warm), modifier(e.Charm), b.BodyModifier(id, tick)) {
 			key = "accept"
-			e.Contract = &j
+			b.appoint(id, &e, j)
 			e.WorkTask = ""
 			e.Attendance = Attendance{}
 		}
