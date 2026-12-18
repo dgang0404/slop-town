@@ -104,12 +104,11 @@ func (b *Town) griefFace(id string) string {
 	return b.fillPhrase("scene-grief-face", fallback, map[string]string{"name": name, "grief": grief})
 }
 
-// hidesGrief reports whether someone's grief never shows on their face: one
-// in five, and one in two of the careful.
+// A careful person conceals grief more often. Some always keep it private.
 func (b *Town) hidesGrief(id string) bool {
-	hides := uint64(20) // In a hundred.
+	hides := b.rangeFor("grief/privacy/"+id, traitMiddle, noticeOutOf)
 	if b.careful(id) {
-		hides = 50
+		hides += b.rangeFor("grief/guard/"+id, traitMiddle, noticeOutOf)
 	}
 	return b.chance("death-hits/hides/"+id, 0, uint64(100), int64(hides))
 }

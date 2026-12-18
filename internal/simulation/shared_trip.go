@@ -115,12 +115,13 @@ func (b *Town) sharedTripTurn(id string, e SpatialEntity, tick int64, act func(P
 	return effect, failure == nil
 }
 
-// Leave time to reach a shift. A missed meeting cannot keep anybody off work.
+// Workers on a shift day can set out together after work. Leaving home before
+// work otherwise starts the commute as soon as the outing ends.
 func (b *Town) dueAtWork(id string, tick int64) bool {
-	_, _, start, end, ok := b.workShiftOf(id)
+	_, _, _, end, ok := b.workShiftOf(id)
 	if !ok || b.offWork(id, townDay(tick)) {
 		return false
 	}
 	minute := b.ClockMinute(tick)
-	return minute >= start-int64(b.rangeFor("leave-for-work/"+id, tripStayMin, tripStayMax)) && minute < end
+	return minute < end
 }
