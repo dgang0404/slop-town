@@ -26,6 +26,7 @@ func (b *Town) review(id string, e *SpatialEntity, grade int, tick int64) {
 	if !on || z == nil || z.FloorID != e.Placement.Cell.FloorID {
 		return
 	}
+	b.keepHours(id, e, tick)
 	limit := b.rangeFor("expectations/"+id, 3, 7) * 2
 	switch grade {
 	case fine:
@@ -56,11 +57,24 @@ func (b *Town) reviewReply(id, boss string) string {
 	return b.jobLine(boss, key, nil)
 }
 func (b *Town) adjustShift(id string, start, end, opens, closes int64) (int64, int64) {
-	switch b.standing(id) {
+	standing := b.standing(id)
+	if a := b.Entities[id].Attendance; a.RosterDay == townDay(b.now) {
+		standing = a.Roster
+	}
+	switch standing {
 	case Unsatisfactory:
 		return closes - (end - start), closes
 	case BeyondSatisfactory:
 		return opens + (closes-opens-(end-start))/2, opens + (closes-opens+(end-start))/2
 	}
 	return start, end
+}
+
+// Feedback changes future shifts. Moving a shift already under way can
+// strand a person at work or lose the pay due at the end of the day.
+func (b *Town) keepHours(id string, e *SpatialEntity, tick int64) {
+	if e.Attendance.RosterDay != townDay(tick) {
+		e.Attendance.Roster = b.standing(id)
+		e.Attendance.RosterDay = townDay(tick)
+	}
 }

@@ -51,6 +51,7 @@ func TestJobsStanding(t *testing.T) {
 	if tick >= weekLength*minutesPerDay {
 		t.Fatal("no shift")
 	}
+	b.now = tick
 	b.recordBreak(id, &e, tick, ActionRest, 15, false)
 	b.recordBreak(id, &e, tick, ActionToilet, 100, true)
 	if e.Attendance.Notices != 0 {

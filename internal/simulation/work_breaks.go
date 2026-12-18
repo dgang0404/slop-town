@@ -7,6 +7,8 @@ import (
 )
 
 type Attendance struct {
+	RosterDay            int64
+	Roster               Standing
 	Worked, Day, MealDay int64
 	Minutes, Notices     int
 }
@@ -32,6 +34,7 @@ func (b *Town) recordBreak(id string, e *SpatialEntity, tick int64, reason Actio
 	if a.Day != townDay(tick) {
 		a.Day, a.Minutes = townDay(tick), 0
 	}
+	b.keepHours(id, e, tick)
 	if reason == ActionEat && a.MealDay != a.Day {
 		a.MealDay = a.Day
 		return
