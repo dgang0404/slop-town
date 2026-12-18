@@ -121,6 +121,16 @@ func (b *Town) deliver(effect *spatialEffect, c DialogueChoice) {
 }
 
 func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+	if line.Intent == "personal" {
+		if b.canTalk(view, listener) && !b.famished(view.ObserverID) {
+			for _, c := range b.socialChoices(view.ObserverID, listener) {
+				if c.Line == line {
+					return b.personalExchange(view.ObserverID, listener, c), nil
+				}
+			}
+		}
+		return spatialEffect{}, b.lineUnavailable()
+	}
 	if line.Intent == "remark" {
 		if b.canTalk(view, listener) && !b.famished(view.ObserverID) {
 			if c := b.asideFor(view.ObserverID, listener); c.Words != "" && line == c.Line {

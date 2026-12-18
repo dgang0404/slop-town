@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+func (b *Town) socialLine(id, other, key string) string {
+	return b.lineAt("social-"+key, "", map[string]string{"who": b.theName(other)}, wordMoment{person: id, key: other, tick: b.now})
+}
+
+func (b *Town) socialChoice(id, other, topic, intent string) DialogueChoice {
+	return DialogueChoice{Line: SpeechLine{Intent: intent, Topic: topic, Tone: "plain"}, Words: b.socialLine(id, other, topic)}
+}
+
+func (b *Town) socialChoices(id, other string) []DialogueChoice {
+	if b.Phrases["social-shake"] == "" {
+		return nil
+	}
+	choices := []DialogueChoice{b.socialChoice(id, other, "shake", "personal")}
+	if b.familiar(id, other) || b.isFamily(id, other) {
+		choices = append(choices, b.socialChoice(id, other, "salute", "personal"))
+	}
+	return choices
+}
+
+func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
+	a := b.Entities[id]
+	if !b.chance("personal/"+id+"/"+other, uint64(b.now), noticeOutOf, int64(a.Outgoing)) {
+		return DialogueChoice{}, false
+	}
+	choices := b.socialChoices(id, other)
+	if len(choices) == 0 {
+		return DialogueChoice{}, false
+	}
+	return choices[seededSample(b.Seed, "greeting/"+id+"/"+other, uint64(townDay(b.now)))%uint64(len(choices))], true
+}
+
+func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
+	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x}, message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: b.Entities[id]}
+}
+
+func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	x := Exchange{Statement: c.Line, Words: c.Words}
+	key := "salute-back"
+	if c.Line.Topic == "shake" {
+		key = "wave"
+		if !b.distrusts(other, id) && b.ToneReception(id, other, "gently") == "welcomed" {
+			key = "hand"
+			x.Gesture = b.socialLine(other, id, "grip")
+		}
+	}
+	x.Reply = b.socialLine(other, id, key)
+	return b.socialEffect(id, other, x)
+}

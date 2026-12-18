@@ -433,6 +433,9 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 		return spatialEffect{}
 	}
 	if b.canTalk(view, listener) && !b.famished(speaker) {
+		if c, ok := b.residentSocial(speaker, listener); ok {
+			return b.personalExchange(speaker, listener, c)
+		}
 		if c := b.asideFor(speaker, listener); c.Words != "" {
 			return b.sayAside(speaker, listener, c)
 		}
