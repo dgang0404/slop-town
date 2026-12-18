@@ -308,6 +308,13 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		case "quit", "exit":
 			return nil
+		case "mentor":
+			if s.liveTown != nil {
+				if b := s.liveTown(); b != nil {
+					fmt.Fprintln(out, b.MentorReminder())
+				}
+			}
+			continue
 		case "help", "?":
 			if n := cmd.question(); n != nil {
 				cmd.fullPrompt(out, n) // How to answer the open question, which stays open.

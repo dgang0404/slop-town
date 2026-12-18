@@ -251,6 +251,7 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		level, sessions, last := actor.statPractice(stat)
 		b.practice(level, sessions, last, maxStat, b.now)
 	}
+	message += b.mentorTip(actorID, duty.Kind, grade)
 	worker := ""
 	if making {
 		if worker = b.helpedWith(view, actor); worker != "" {

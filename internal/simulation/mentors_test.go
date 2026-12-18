@@ -79,3 +79,35 @@ func TestMentorSixShowing(t *testing.T) {
 		t.Fatal("practice or cap")
 	}
 }
+
+func TestMentorSixGuide(t *testing.T) {
+	for _, level := range []string{Easy, Medium, Hard} {
+		for seed := int64(1); seed <= 6; seed++ {
+			c := villageAt(t, level, seed)
+			b := c.town
+			if (b.Guide == "") != (level == Hard) || b.MentorReminder() == "" {
+				t.Fatal(level, seed)
+			}
+			if level != Hard {
+				if b.skillOf(b.Guide, "making") == 0 || !b.willingTeacher(b.playerID(), b.Guide) || (b.skillOf(b.Guide, "controls") > 0) != (level == Easy) {
+					t.Fatal(level, seed)
+				}
+			} else {
+				id := b.TownsfolkID(1)
+				p := b.playerID()
+				if b.willingTeacher(p, id) {
+					t.Fatal("stranger")
+				}
+				e := b.Entities[id]
+				e.Affection = map[string]int{p: maxAffection}
+				b.Entities[id] = e
+				for i := range 4 {
+					b.noteTuition(p, id, "making", int64(i+1))
+				}
+				if !b.mentors(p, id, "making", 5) || b.mentors(p, id, "making", 5+b.mentorGap(id)) {
+					t.Fatal("earned and faded")
+				}
+			}
+		}
+	}
+}

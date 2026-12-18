@@ -86,7 +86,7 @@ func (b *Town) teachingChoices(pupil, teacher string) []DialogueChoice {
 	var choices []DialogueChoice
 	for _, key := range slices.Sorted(maps.Keys(b.Rules.Skills)) {
 		s := b.Rules.Skills[key]
-		if len(s.Steps) == 0 || b.skillOf(teacher, key) < 1 {
+		if len(s.Steps) == 0 || key == "controls" && b.difficulty() != Easy || b.skillOf(teacher, key) < 1 && teacher != b.Guide {
 			continue
 		}
 		ask := "ask"
@@ -115,6 +115,9 @@ func (b *Town) explain(pupil, teacher string, c DialogueChoice) spatialEffect {
 	}
 	if why := b.teacherReply(pupil, teacher); why != "" {
 		return reply(why)
+	}
+	if teacher == b.Guide && b.skillOf(teacher, key) == 0 {
+		return b.refer(pupil, teacher, key)
 	}
 	steps := b.Rules.Skills[key].Steps
 	level := b.skillOf(teacher, key)

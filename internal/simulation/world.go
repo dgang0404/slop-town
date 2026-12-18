@@ -681,6 +681,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.seedMoodThresholds()
 		b.seedHobbies()
 		b.seedTrades()
+		b.chooseGuide()
 		if len(setup.Given) > 0 {
 			err = b.addGiven(setup.Given) // given.go
 		}

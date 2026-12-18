@@ -440,3 +440,33 @@ INSERT INTO slot_word VALUES
  ('phrase','job-watch','Watch my hands, then you try.','{}'),
  ('phrase','job-watch','Let me go first. You can have the next turn.','{}'),
  ('phrase','job-watch','Take your time. I’ll go through it with you.','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-hello','{who} says, {phrase:job-hello} Type mentor for a reminder.');
+INSERT INTO slot_word VALUES
+ ('phrase','job-hello','“Hello! If you want a hand, just ask.”','{}'),
+ ('phrase','job-hello','“Good morning. I’m happy to show you round if you like.”','{}'),
+ ('phrase','job-hello','“Glad you’re here. Ask me anything.”','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-earned','{who} {phrase:job-earned} {subject}.');
+INSERT INTO slot_word VALUES
+ ('phrase','job-earned','can help you practise','{}'),
+ ('phrase','job-earned','has been teaching you about','{}');
+INSERT INTO pattern VALUES ('job-no-guide','{phrase:job-no-guide}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-no-guide','You haven’t found a mentor yet.','{}'),
+ ('phrase','job-no-guide','Nobody’s taken you under their wing yet.','{}');
+INSERT INTO pattern VALUES ('job-tip','{who} says, {phrase:job-tip}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-tip','“Take it a step at a time. Check the first bit before you move on.”','{}'),
+ ('phrase','job-tip','“Start with the part you know. You can check the rest as you go.”','{}');
+INSERT INTO pattern VALUES ('job-praise','{who} says, {phrase:job-praise}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-praise','“That’s nicely done!”','{}'),
+ ('phrase','job-praise','“You’ve got the hang of it.”','{}'),
+ ('phrase','job-praise','“That was a pleasure to watch.”','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-rusty','{who} says, {phrase:job-rusty}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-rusty','“It’s been a while. Take your time.”','{}'),
+ ('phrase','job-rusty','“A bit out of practice? Start slowly.”','{}');
+INSERT INTO pattern VALUES ('job-refer','{phrase:job-refer} {who}.');
+INSERT INTO slot_word VALUES
+ ('phrase','job-refer','I’d ask','{}'),
+ ('phrase','job-refer','I’m still learning that myself. Try asking','{}');

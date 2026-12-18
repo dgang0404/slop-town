@@ -56,6 +56,7 @@ func (b *Town) demonstration(pupil, teacher, key string, c DialogueChoice) spati
 	return effect
 }
 func (b *Town) session(event Event, pupil, teacher, key string, shown bool, fresh int) {
+	b.noteTuition(pupil, teacher, key, event.Tick)
 	t := b.Entities[teacher]
 	level := b.skillOf(teacher, key)
 	if shown {
