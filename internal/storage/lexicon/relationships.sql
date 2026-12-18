@@ -23,7 +23,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-passing','goes by within arm’s reach','{}'),
  ('phrase','social-salute','You’re a welcome sight.','{"nature":"warm"}'),
  ('phrase','social-salute','It’s good to see a familiar face.','{"mood":"lonely"}'),
- ('phrase','social-salute','I nearly walked straight past you.','{"place":"street"}');
+ ('phrase','social-salute','I nearly walked straight past you. Good to see you!','{"place":"street"}');
 INSERT INTO pattern VALUES
  ('social-listen-in','{phrase:social-listen-in}'),
  ('social-listening','{phrase:social-listening}'),
@@ -89,7 +89,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-spilled','I saw somebody drop something the other day. Even the floor sounded surprised.','{}'),
  ('phrase','social-spilled','Something went clattering down in front of me. For a second I thought the floor was answering back.','{}'),
  ('phrase','social-shutout','I saw a game of cards where one side could have stayed home and scored just as much.','{}'),
- ('phrase','social-shutout','I saw two people play a whole game of cards for a lovely round zero.','{}'),
+ ('phrase','social-shutout','A whole game of cards and one side came away with a lovely round zero.','{}'),
  ('phrase','social-callback','Shall we ask the floor what it thought this time?','{}'),
  ('phrase','social-callback','Careful. The floor’s listening again.','{}'),
  ('phrase','social-zero','There’s that lovely round score again.','{}'),
@@ -137,9 +137,9 @@ INSERT INTO slot_word VALUES
  ('phrase','social-flirt','I like the way your face lights up when you see me.','{}'),
  ('phrase','social-look','I was hoping you’d look my way.','{}'),
  ('phrase','social-look','I keep catching your eye. I don’t mind a bit.','{}'),
- ('phrase','social-banter','If I get lost again, will you come and find me?','{}'),
- ('phrase','social-banter','If I save you a seat, will you save me a smile?','{}'),
- ('phrase','social-flirt-yes','You’ve got my attention. I like yours too.','{}'),
+ ('phrase','social-banter','I might get lost again if it means you’ll come looking for me.','{}'),
+ ('phrase','social-banter','I’ll save you a seat if you save me a smile.','{}'),
+ ('phrase','social-flirt-yes','You do make me smile. I like that about you.','{}'),
  ('phrase','social-flirt-yes','I was hoping you’d say something like that.','{}'),
  ('phrase','social-flirt-no','Let’s keep this friendly.','{}'),
  ('phrase','social-flirt-no','I’m not interested that way.','{}'),
@@ -335,7 +335,7 @@ INSERT INTO pattern VALUES
  ('social-noticed-date','{one} and {other} {phrase:social-noticed-date}');
 INSERT INTO slot_word VALUES
  ('phrase','social-secret','Could we meet for a date in secret','{}'),
- ('phrase','social-secret','Would you go on a quiet date with me','{}'),
+ ('phrase','social-secret','Could we keep it between us if we met for a date','{}'),
  ('phrase','social-secret-yes','Yes. Let’s keep it between us.','{}'),
  ('phrase','social-secret-yes','All right. I won’t tell anyone.','{}'),
  ('phrase','social-secret-no','I don’t want to sneak around.','{}'),
