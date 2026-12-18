@@ -9,7 +9,7 @@ func TestWitnessPhrasesLoadFromCatalog(t *testing.T) {
 	if !b.sized() || b.Phrases["observed-verb-open"] == "" || b.Phrases["chronicle-batch-dense"] == "" {
 		t.Fatal("missing witness wording phrases", b.ContentVersion)
 	}
-	if b.observedActionVerb(ActionOpen) != "open" || b.batchQualityWord(denseBatch) != "dense" {
+	if b.observedActionVerb(ActionOpen) != "open" || b.batchQualityWord(denseBatch) != b.Phrases["chronicle-batch-dense"] {
 		t.Fatal("witness wording")
 	}
 	if b.Phrases["witness-perceived-clause"] == "" || b.Phrases["expression-memory-flushed"] == "" {
