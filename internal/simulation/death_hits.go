@@ -62,16 +62,20 @@ func (b *Town) lossWeight(a, z, ending string, left, atHome bool) int {
 	case griefRaw:
 		shock += bond
 	case griefBrisk:
-		shock -= bond / 2
+		shock = shock * draw("brisk", introvertedLevel, outgoingLevel) / maxOutgoing
 	}
-	return min(max(0, (shock+draw("rounding", 0, traitMiddle))/draw("resilience", traitMiddle, maxOutgoing)), 2*maxMood)
+	weight := (shock + draw("rounding", 0, traitMiddle)) / draw("resilience", traitMiddle, maxOutgoing+maxMood)
+	if ending == "death" && (atHome || b.likes(a, z)) {
+		weight = max(1, weight)
+	}
+	return min(max(0, weight), 2*maxMood)
 }
 func (b *Town) weightedLoss(id string, e SpatialEntity, steps int) lossResponse {
 	l := b.afterLoss(id, e)
 	if steps <= 0 {
-		return e.Loss
+		return l
 	}
-	l.Strength = min(maxFeeling, max(e.Loss.Strength, (steps+l.Strength)/2))
+	l.Strength = min(maxFeeling, max(l.Strength, steps/2))
 	l.Step = min(maxLossStep*3/2, max(minLossStep/2, l.Step*steps/maxMood))
 	l.Left = l.Step
 	return l

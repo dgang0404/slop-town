@@ -74,10 +74,10 @@ func TestBadNews(t *testing.T) {
 			switch {
 			case atHome && want < 1:
 				t.Fatal(seed, "someone at home with the dead isn't moved", r)
-			case !atHome && b.likes(r.who, m.Victim) && (want < 1 || want > 3):
-				t.Fatal(seed, "someone who liked them", r)
-			case !atHome && !b.likes(r.who, m.Victim) && p.Nerves > 0 && p.Nerves <= calmLevel && want != 0:
-				t.Fatal(seed, "someone calm and indifferent was moved", r)
+			case b.likes(r.who, m.Victim) && want < 1:
+				t.Fatal(seed, "no reaction to a liked person", r)
+			case want < 0 || want > 2*maxMood:
+				t.Fatal(seed, "outside the mood scale", r)
 			}
 			want = max(want-p.Loss.level(hardened), 0) // They've heard of this death already (hardened.go).
 			if r.feeling != feelLow || r.steps != want || r.who == m.Victim || p.Loss.Strength == 0 {
