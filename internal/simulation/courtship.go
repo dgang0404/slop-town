@@ -217,20 +217,13 @@ func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
 	if !b.readyToWalkOut(id, other) {
 		return false
 	}
-	chance := 55 + int(seededSample(b.Seed, "close/yes/"+id, 0)%21) // 55 to 75.
-	switch {
-	case b.careful(id):
-		chance = 70 + int(seededSample(b.Seed, "close/yes-careful/"+id, 0)%16) // 70 to 85.
-	case b.easygoing(id):
-		chance = 40 + int(seededSample(b.Seed, "close/yes-easy/"+id, 0)%21) // 40 to 60.
-	}
-	if b.likes(id, other) {
-		chance += b.rangeFor("liking/"+id, traitMiddle, maxOutgoing) + eagerness(b.Entities[id])
-	}
+	e := b.Entities[id]
+	hoping := 0
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
-		chance += b.rangeFor("hope/answer/"+id, traitMiddle, noticeOutOf)
+		hoping = b.rangeFor("hope/answer/"+id, 2, 4)
 	}
-	return b.chance("close/answer/"+id+"/"+other, uint64(day), uint64(100), int64(chance))
+	return b.check("close/answer/"+id+"/"+other, uint64(day), b.rangeFor("close/target/"+id, 11, 15)+modifier(e.Careful),
+		min(e.DrawnTo[other], 5), min(e.Affection[other]/2, 4), e.Trust[other]/2, e.Mood, modifier(b.Entities[other].Charm), hoping)
 }
 
 func (b *Town) beginWalkingOut(a, c string, day int64) {
@@ -312,6 +305,9 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 		}
 		if !b.Entities[other].aware() || b.Entities[other].HeldUntil != 0 || b.residentBusy(other, tick) {
 			continue
+		}
+		if !b.readyToWalkOut(id, other) && b.sensesNoHope(id, other) {
+			continue // casual.go
 		}
 		ask = append(ask, other)
 	}

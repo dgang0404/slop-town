@@ -78,14 +78,16 @@ func (b *Town) jokeChoices(id, other string) []DialogueChoice {
 }
 func (b *Town) amused(id, teller, style string, tick int64) bool {
 	a := b.Entities[id]
-	score := b.taste(id, style) + a.Mood + b.Entities[teller].Charm - traitMiddle
+	familiar, weighed := 0, 0
 	if b.knowsForTalk(id, teller) {
-		score += b.rangeFor("familiar/laugh/"+id, 1, introvertedLevel)
+		familiar = b.rangeFor("familiar/laugh/"+id, 1, introvertedLevel)
 	}
 	if b.distrusts(id, teller) || b.mourns(id) != "" {
-		score -= a.Careful
+		weighed = -a.Careful
 	}
-	return b.chance("laugh/"+id+"/"+teller+"/"+style, uint64(tick), uint64(maxOutgoing+a.Nerves), int64(score))
+	// A check of how well it's told, by how much they like that sort of joke.
+	return b.check("laugh/"+id+"/"+teller+"/"+style, uint64(tick), b.rangeFor("laugh/target/"+id, 11, 14)+modifier(a.Nerves),
+		b.taste(id, style)-traitMiddle, a.Mood, modifier(b.Entities[teller].Charm), familiar, weighed)
 }
 func (b *Town) tellJoke(id, other string, c DialogueChoice) spatialEffect {
 	outcome, gesture := "flat", "blank"

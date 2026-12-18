@@ -15,7 +15,7 @@ import "slices"
 // ActionSearch looks around the room for smaller details.
 const ActionSearch ActionKind = "search"
 
-const searchOutOf = 32
+const searchHarder = 2 // From across the room, against a close look.
 
 var lookAroundPhraseIDs = []string{"search-moment", "search-nothing", "search-found"}
 
@@ -30,14 +30,14 @@ func (b *Town) search(view Observation, actor SpatialEntity) (spatialEffect, *ac
 			b.spaceAt(e.Placement.Cell) != here || b.dimAt(e.Placement.Cell) {
 			continue
 		}
-		if !b.chance("look-around/"+observer+"/"+target.Ref, uint64(b.now), uint64(searchOutOf), int64(b.noticing(observer))) {
+		if !b.check("look-around/"+observer+"/"+target.Ref, uint64(b.now), b.rangeFor("hides/"+target.Ref, 10, 16)+searchHarder, b.eye(observer)) {
 			continue
 		}
 		actor.Noticed = append(slices.Clip(actor.Noticed), target.Ref)
 		lines = append(lines, b.fillPhrase("search-found", "By the "+e.Name+", you notice "+e.SubtleDetail+".",
 			map[string]string{"name": e.Name, "detail": e.SubtleDetail}))
 	}
-	if len(lines) == 0 && b.chance("room/"+observer+"/"+here, uint64(b.now), searchOutOf, int64(b.noticing(observer))) {
+	if len(lines) == 0 && b.check("room/"+observer+"/"+here, uint64(b.now), b.rangeFor("hides/"+here, 10, 16)+searchHarder, b.eye(observer)) {
 		if line := b.roomWords(actor.Placement.Cell, true); line != "" {
 			lines = append(lines, line)
 		}

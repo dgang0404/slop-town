@@ -129,3 +129,74 @@ func TestCasualDatesCanOverlapWithoutBetrayal(t *testing.T) {
 		t.Fatal("prior plans turned into a secret")
 	}
 }
+
+// Liking someone is enough to say yes to one casual date; asking still takes
+// being drawn to them, and somebody they couldn't fancy is always refused.
+func TestLikingIsEnoughForOneDate(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	for _, pair := range [][2]string{{a, z}, {z, a}} {
+		withTraits(b, pair[0], func(e *SpatialEntity) {
+			e.Attraction, e.DrawnTo = "any", nil
+			e.Affection = map[string]int{pair[1]: likedLevel}
+		})
+		if b.openToDate(pair[0], pair[1], 1) || !b.openToAsked(pair[0], pair[1], 1) || b.willing(pair[0], pair[1], 1) {
+			t.Fatal("liking is enough to accept a date, and neither to ask nor to commit")
+		}
+	}
+	withTraits(b, z, func(e *SpatialEntity) { e.Attraction = "none" })
+	if b.openToAsked(z, a, 1) {
+		t.Fatal("they said yes to someone they couldn't fancy")
+	}
+}
+
+// An answer is a check with modifiers: the same person says yes far more
+// often to someone they like and are drawn to than to someone they only
+// just like, and never to someone they couldn't fancy.
+func TestFeelingsTipTheAnswer(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	yes := func(liking, drawn int, attraction string) (n int) {
+		withTraits(b, z, func(e *SpatialEntity) {
+			e.Attraction, e.DrawnTo = attraction, nil
+			if drawn > 0 {
+				e.DrawnTo = map[string]int{a: drawn}
+			}
+			e.Affection = map[string]int{a: liking}
+		})
+		for day := int64(1); day <= 400; day++ {
+			if b.saysYesToDate(z, a, day) {
+				n++
+			}
+		}
+		return n
+	}
+	just, fond, never := yes(likedLevel, 0, "any"), yes(likedLevel+3, 4, "any"), yes(likedLevel, 0, "none")
+	if never != 0 || just == 0 || just == 400 || fond < just+100 {
+		t.Fatal("of 400 askings: just liked", just, "fond and drawn", fond, "could never fancy them", never)
+	}
+	t.Log(just, fond)
+}
+
+// A check weighs its modifiers, and a 1 and a 20 are always what they are.
+func TestAChecksModifiers(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	count := func(target int, modifiers ...int) (n int) {
+		for i := range uint64(2000) {
+			if b.check("test/check", i, target, modifiers...) {
+				n++
+			}
+		}
+		return n
+	}
+	plain, helped := count(15), count(15, 3, 2)
+	if plain < 500 || plain > 700 || helped < 1000 || helped > 1200 { // 6 in 20, and 11 in 20.
+		t.Fatal(plain, helped)
+	}
+	if sure, hopeless := count(5, 40), count(40); sure == 2000 || sure < 1800 || hopeless == 0 || hopeless > 200 {
+		t.Fatal("a 1 and a 20", sure, hopeless)
+	}
+}

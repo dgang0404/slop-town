@@ -364,3 +364,30 @@ Baking jobs already start a little higher, from the workplace catalog: a worker'
 A new sized town now gives every other career a lean from the seed, on the stats that job draws on. The extra is none, one point, or two, and it stops at 8. The seed can add nothing, so the work does not always show. A worker does not get a second helping on top of the catalog. A child is left alone, and so is the player's difficulty in a practice town. The words never give the number.
 
 The leans live in `internal/simulation/career_lean.go`. Street jobs, the constable, the sexton and the hands a big town hires are listed there. The workplace's own posts are absent on purpose.
+
+## Checks with modifiers (owner, 18 December 2026)
+
+**The owner's rule:** when someone tries something and it could go either way, it's a check, as in tabletop games: a d20, plus modifiers for who they are and how things stand, against a number to beat. It is never only a flip of a coin. The owner asked for it wherever it makes sense.
+
+`check` in `internal/simulation/rolls.go` does it. A 20 always succeeds and a 1 always fails. A trait from 1 to 10 gives -2 to +2 (`modifier`). The number to beat is seeded for the person or the thing, so people differ. The same rules hold for player and townsfolk, and the player never sees the numbers.
+
+**Consent comes first.** Whether someone could say yes at all is decided before any roll, and no roll gets past it.
+
+| What | Who rolls | What tips it |
+| --- | --- | --- |
+| Saying yes to a casual date | The one asked | Liking, being drawn, trust, warmth, the asker's charm, mood, hoping for love, the asker's manner, the seven leanings |
+| Seeing that someone could never fancy them, and not asking | The asker | Perception, how open the other person is |
+| Agreeing to be a couple | The one asked | Being drawn, liking, trust, mood, charm, hoping for love |
+| Other offers between people | The one asked | Liking, trust, warmth, charm, mood, manner, leanings |
+| Noticing a flirt | The one flirted with | Perception, the other's charm |
+| Laughing at a joke | The listener | Taste in jokes, mood, the teller's charm, knowing them; grief or distrust against |
+| Catching a lie | The listener | Perception and how well they know the liar, against the liar's charm and intellect |
+| Small details, quiet sounds, looking round a room | The one looking | Perception, against how well it's hidden |
+| Forgiving someone for a hidden purpose | The one it hurt | Warmth, liking, trust |
+| Finding a bug | The one looking | Perception, curiosity, practice |
+
+Landing a blow was already a d20 against the other's defence (`fight.go`), and taking something unseen already weighs stealth against each witness (`discreet_take.go`).
+
+**Left as they are:** how often someone feels like doing something (starting a chat, going for a walk), which isn't an attempt; sports and cards, which have their own rules; and hiding behind something, which is still a fixed level of perception.
+
+**For jobs (roadmap step 6):** doing a task well is still a flat roll (`work.go`). It should become a check as the job tasks are built.
