@@ -9,9 +9,9 @@ import (
 // Searching over time (docs/plans/depth.md, item 7). In a sized town, a
 // catalog furnishing can hide a smaller detail than its close one: a hairpin
 // down the side of a cushion, a date pencilled in a corner. Each time someone
-// examines it within reach and in good light, they may notice it, with a
-// seeded chance out of 24 equal to their noticing (twice their perception).
-// It is never certain: a sharp eye may still miss it, and looking again tries
+// examines it within reach and in good light, they may notice it: a check
+// of their perception (rolls.go) against how well the thing hides it, which
+// the seed sets. A sharp eye may still miss it, and looking again tries
 // again. Examining is practice, so perception grows with looking. Once found,
 // the observer keeps it, and every later look shows it. The same rule holds
 // for anyone who examines things.
@@ -29,7 +29,7 @@ func (b *Town) closerLook(observer string, actor SpatialEntity, ref string) (lin
 		return "", false
 	}
 	if !slices.Contains(actor.Noticed, ref) {
-		if !b.chance("closer-look/"+observer+"/"+ref, uint64(b.now), uint64(noticeOutOf), int64(b.noticing(observer))) {
+		if !b.check("closer-look/"+observer+"/"+ref, uint64(b.now), b.rangeFor("hides/"+ref, 10, 16), b.eye(observer)) {
 			return "", false
 		}
 		found = true

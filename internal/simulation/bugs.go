@@ -36,7 +36,7 @@ const ActionBugs ActionKind = "look_for_bugs"
 
 const (
 	bugsLeast, bugsMost       = 26, 34 // How many of the catalog's creatures a town has.
-	bugFindOutOf              = 100    // A look finds something if a roll under this is below the finder's score.
+	bugHides                  = 18     // What a look has to beat to find something (rolls.go).
 	bugPaceLeast, bugPaceMost = 4, 8   // Looks for each step of skill: seeded for each person.
 	bugSkillMost              = 10
 	bugLookChanceIn           = 12 // A curious townsperson out on the field looks for bugs one minute in this many.
@@ -122,9 +122,9 @@ const (
 	bugsLoved   = "love"
 	bugsFine    = "fine"
 	bugsCreepy  = "creepy"
-	bugLoveAt   = 7  // A lean of this or more loves them.
-	bugCreepAt  = 2  // A lean of this or less is creeped out.
-	bugQuickEye = 10 // The creeped-out's head start in spotting one, out of bugFindOutOf.
+	bugLoveAt   = 7 // A lean of this or more loves them.
+	bugCreepAt  = 2 // A lean of this or less is creeped out.
+	bugQuickEye = 2 // The creeped-out's head start in spotting one.
 )
 
 // bugFeeling is how someone feels about bugs: the seed, leaned by their
@@ -170,15 +170,15 @@ func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect
 	effect := spatialEffect{kind: "bugs_looked", entityID: id, entity: actor}
 	about := b.bugsAbout(place, b.now)
 	feeling := b.bugFeeling(id)
-	score := b.noticing(id) + actor.Curious + 2*actor.BugSkill
+	quick := 0
 	if feeling == bugsCreepy {
-		score += bugQuickEye // Quick to spot one, if they'd rather not.
+		quick = bugQuickEye // Quick to spot one, if they'd rather not.
 	}
 	if len(about) == 0 {
 		effect.message = b.fillPhrase("bugs-none-about", "You look "+where+" for a while. Nothing seems to be about there at this time of year, or in this weather.", map[string]string{"where": where})
 		return effect, nil
 	}
-	if !b.chance("bugs/look/"+id, uint64(b.now), uint64(bugFindOutOf), int64(score)) {
+	if !b.check("bugs/look/"+id, uint64(b.now), bugHides, b.eye(id), modifier(actor.Curious), actor.BugSkill/2, quick) {
 		effect.message = b.fillPhrase("bugs-nothing", "You look "+where+" for a while, but find nothing this time.", map[string]string{"where": where})
 		return effect, nil
 	}
