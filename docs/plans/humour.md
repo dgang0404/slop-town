@@ -1,10 +1,10 @@
 # Humour
 
-Owner's answers, 15 December 2026. Not built. Comes with richer talk: group talk's last parts (roadmap B6) and [richer words](richer-words.md), after the [clean-up](full-town-cleanup.md) and the job step.
+Owner’s answers, 15 December 2026. **B7 steps 1 to 5 built, 18 December 2026.**
 
 ## Where things stand
 
-Some lines are funny in how they're written: comic narration, the make-believe egg meat, someone laughing off a request. Nothing decides whether anyone finds anything funny, and there are no jokes as such.
+A person has a usual way of joking and a separate taste for each kind of joke. The menu, the reactions of the people in earshot and the memories people share are the clues.
 
 ## A sense of humour, seeded per person
 
@@ -49,3 +49,11 @@ Talk and the talk menu, feelings (liking, embarrassment, mood), memories and ret
 4. In-jokes between people who shared a moment.
 5. Old public-domain jokes by era.
 6. The grown-up pack's changes.
+
+## B7 checks and sources
+
+The first funny moments are noisy mishaps and one-sided card games. People who saw one can bring it up. Only people who remember the same event get the private version. Someone trying to keep quiet may give themselves away. Nearby witnesses can remember the sound and expression. A rare laugh carries more weight. A joke can fall flat or a tease can hurt.
+
+The historical, present and future pig stories and the verse use ideas from Mark Lemon’s public-domain [The Jest Book](https://www.gutenberg.org/ebooks/20352), entries MCCCXXX and MCCCXXXI. The words are new. The catalog credits the source alongside the lines.
+
+The short tests checked replies to teasing, shared recollection and the filled lines. Unsupported tags found in the first catalog checks were corrected. Step 6 remains outside this work.

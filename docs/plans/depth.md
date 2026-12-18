@@ -274,7 +274,7 @@ The `go test ./...` suite (internal/simulation 418 s), the phase 0 check script 
 
 ### Step 5 design: talking differs by who you talk to (2 December 2026)
 
-The owner's word: introverted and outgoing, never shy or confident, and both are good. So each end of the scale gets its own strength in how they answer, by the same rules for the player and for townsfolk. From content version 107 (`mannersVersion`, in manners.go), the person spoken to shapes the conversation:
+The owner's word: introverted and outgoing, with a strength at either end. So each end of the scale gets its own strength in how they answer, by the same rules for the player and for townsfolk. From content version 107 (`mannersVersion`, in manners.go), the person spoken to shapes the conversation:
 - **An outgoing person (outgoing 7 or more) offers news unasked.** Greeted, they answer with their latest news the greeter hasn't had from them, in the same breath: “Hello. Have you heard? At 9:12, I saw Ruth Ali take the trowel.” Grieving, they say it gently: “Hello. I keep thinking about last night. At 19:19, I saw Arjun Osei go out.” It counts as told, so it isn't offered twice. Someone who keeps things private still keeps them from people they don't know.
 - **An introvert (outgoing 3 or less) opens up in a quiet word.** Talking with someone they know, with nobody else they can see within earshot, they trust that person a step more, once a day. Nothing announces it. Quiet talks over days add up, so an introvert may come to trust the player enough to confide in them (road 5).
 - **Someone grieving gets a word of sympathy, not small talk.** When the dead person was their partner, parent or child and they know of the death, the menu offers “I'm so sorry about Arjun.” first, by first name, and drops the workplace's bread and the workroom. Said once, it's met with an answer that fits who the dead was to them, never a thank-you (thanks would please the one who said it): a partner, “That's kind of you. I keep expecting them to walk in.”; a child, “It doesn't feel real yet. They were here at supper.”; a parent, “No one should outlive their child. But it's kind of you.” They warm a step to whoever said it.
@@ -1601,3 +1601,11 @@ Phase 0 for 253: `scripts/check-phase-0.sh` passes (simulation 2390 s), with smo
 - **Greetings:** handshakes and other personal greetings, the same for townsperson to townsperson, player to townsperson, and player to player.
 - **A known townsperson walking past during a wait:** the wait carries on, but the player sees what happens while waiting, as it happens, so nothing is missed.
 - **Grief both ways:** it can harden someone, soften them, or close them off.
+
+### B5 built, 18 December 2026
+
+The introduction check and the three responses to loss already existed. People now offer a hand or a personal hello through the same conversation choices. Knowing a partner, friend or regular does not depend on having logged a formal introduction. An offered hand can get a wave instead.
+
+A passing friend no longer stops a wait. The passing line goes into that minute’s news. A direct approach with something to say can still interrupt. On the regulars sweep the player and residents alike remember familiar people actually in sight. Hearing through a wall does not count as seeing someone.
+
+The focused short tests cover approaches from near and far, introductions, responses to loss and their duration. Two older wait checks expected a pause for a passing friend. Both now check the owner’s December answer.
