@@ -7,14 +7,26 @@ import (
 	"testing"
 )
 
-// In a town bigger than the town size, businesses have helpers and the
-// workplace has hands, grown-ups who live in town. Each helper comes in for their own shift and goes home
-// after it; a town of the town size has none.
+func TestJobsSmallStaff(t *testing.T) {
+	var hands, helpers int
+	for seed := int64(1); seed <= 16; seed++ {
+		b := townWith(t, seed, TownTown, 0, -1, nil).town
+		if err := b.Validate(); err != nil {
+			t.Fatal(seed, err)
+		}
+		hands += len(b.hands)
+		for i := range b.Businesses {
+			if !b.notShop(&b.Businesses[i]) {
+				helpers += len(b.Businesses[i].Helpers)
+			}
+		}
+	}
+	if hands == 0 || helpers == 0 {
+		t.Fatal(hands, helpers)
+	}
+}
 func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	t.Parallel()
-	if small := townWith(t, 42, TownTown, 0, -1, nil).town; small.Businesses[0].Helpers != nil || small.hands != nil {
-		t.Fatal("helpers or hands in a small town")
-	}
 	c := townWith(t, 42, TownCustom, 100, -1, nil)
 	b := c.town
 	helpers := 0

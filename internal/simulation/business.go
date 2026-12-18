@@ -27,7 +27,6 @@ import (
 // instead of the workplace, as the seed decides. Nothing is bought or sold yet:
 // that waits for the economy.
 const (
-	maxBusinesses = 10
 	workLead      = 30 // A worker sets off with up to this many minutes to spare, less ten.
 	shopFloorPlan = "#####/#e..#/#...#/#####"
 	InBusiness    = PerceptionKind("in_business") // Inside one of the town's businesses.
@@ -72,7 +71,7 @@ type Business struct {
 	Door     string
 	Number   int
 	Worker   string
-	Helpers  []string `json:",omitempty"` // Who else works there, in a big town (staff.go).
+	Helpers  []string `json:",omitempty"` // Who else works there, (staff.go).
 	Roles    []string `json:",omitempty"` // Each helper's role, in order: a nurse, a receptionist (roles.go).
 	Stations []string `json:",omitempty"` // At the workplace, everyone's station, keeper first: "prep" or "front" (workplace_staff.go).
 	Job      string   `json:",omitempty"` // At the workplace, the keeper's own job: the baker.
@@ -175,14 +174,8 @@ func (b *Town) openAt(bz *Business, tick int64) bool {
 
 // seededBusinesses is how many businesses the seed gives a town of this size.
 func (b *Town) seededBusinesses() int {
-	least, most := 1, 2
-	if b.Town != TownVillage {
-		least, most = 2, max(2, b.Population/8)
-	}
-	if b.bigTown() {
-		least = b.Population / 12 // A big town has a business for every ten or so (staff.go).
-	}
-	return least + int(seededSample(b.Seed, "town/businesses", 0)%uint64(most-least+1))
+	least, most := max(1, b.Population/12), max(2, b.Population/8)
+	return b.rangeFor("town/businesses", least, most)
 }
 
 // addBusinesses opens the town's businesses: chosen is how many the player
@@ -195,16 +188,7 @@ func (b *Town) addBusinesses(chosen int) error {
 			workers = append(workers, i)
 		}
 	}
-	n := chosen
-	if n < 0 {
-		n = b.seededBusinesses()
-	}
-	n = min(n, len(workers), maxBusinesses)
-	if b.bigTown() {
-		// The seed gives each kind once; a player or a pack can ask for more,
-		// two forges, say (staff.go).
-		n = min(chosenOr(chosen, min(b.seededBusinesses(), len(kinds))), len(workers))
-	}
+	n := min(chosenOr(chosen, min(b.seededBusinesses(), len(kinds))), len(workers))
 	if !b.sized() || len(kinds) == 0 {
 		n = min(n, len(kinds))
 	}
