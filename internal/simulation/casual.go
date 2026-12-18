@@ -96,8 +96,10 @@ func (b *Town) closeOtherDates(id string) {
 			continue
 		}
 		r := b.Entities[id].Bonds[z]
-		t := b.Entities[id].OutTogether
-		if r.LastDate != 0 || r.Offer == "casual" || r.Offer == walkOutIntent || t != nil && t.Other == z && t.Topic == "casual" {
+		// Either may still hold an old plan the other has since replaced.
+		t, theirs := b.Entities[id].OutTogether, b.Entities[z].OutTogether
+		if r.LastDate != 0 || r.Offer == "casual" || r.Offer == walkOutIntent ||
+			t != nil && t.Other == z && t.Topic == "casual" || theirs != nil && theirs.Other == id && theirs.Topic == "casual" {
 			b.stopDating(id, z)
 		}
 	}
