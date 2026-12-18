@@ -32,4 +32,8 @@ var socialIDs = []string{
 	"social-contain",
 	"social-escape",
 	"social-saw-snort",
+	"social-jest-historical",
+	"social-jest-present",
+	"social-jest-future",
+	"social-verse",
 }

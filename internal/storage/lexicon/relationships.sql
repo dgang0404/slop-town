@@ -74,7 +74,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-flat','I think you’ve lost me.','{}'),
  ('phrase','social-sting','Leave me out of your jokes.','{}'),
  ('phrase','social-sting','I liked it better when you weren’t making fun of me.','{}'),
- ('phrase','social-laugh','You’ve got me laughing again.','{"mood":"pleased"}'),
+ ('phrase','social-laugh','You’ve got me laughing again.','{"nature":"warm"}'),
  ('phrase','social-grin','laughs loud enough for the next street to hear','{"nature":"outgoing","place":"street"}');
 INSERT INTO pattern VALUES
  ('social-spilled','{phrase:social-spilled}'),
@@ -102,3 +102,20 @@ INSERT INTO slot_word VALUES
  ('phrase','social-escape','You try to swallow a laugh. It comes out as a squeak.','{}'),
  ('phrase','social-saw-snort','let out a snort.','{}'),
  ('phrase','social-saw-snort','try to swallow a chuckle.','{}');
+-- Original retellings of the pig and spoon joke and the honest face verse.
+-- Mark Lemon, The Jest Book, MCCCXXX and MCCCXXXI (public domain).
+INSERT INTO pattern VALUES
+ ('social-jest-historical','{phrase:social-jest-historical}'),
+ ('social-jest-present','{phrase:social-jest-present}'),
+ ('social-jest-future','{phrase:social-jest-future}'),
+ ('social-verse','{phrase:social-verse}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-jest-historical','The squire asked why the pigs were quarrelling. A dozen diners and just one silver spoon!','{}'),
+ ('phrase','social-jest-historical','The steward called the pigs ill mannered. Had he tried sharing one spoon with eleven brothers?','{}'),
+ ('phrase','social-jest-present','The pigs have table manners now. They’re fighting over who gets the spoon.','{}'),
+ ('phrase','social-jest-present','The farmer bought a silver spoon for the trough. Now the pigs queue for breakfast.','{}'),
+ ('phrase','social-jest-future','A machine lays the table for the pigs now. Still only one spoon between them.','{}'),
+ ('phrase','social-jest-future','The trough takes orders now. Every pig’s asking for a spoon of its own.','{}'),
+ ('phrase','social-verse','A rogue with such an honest face! It gives his every trick away.','{}'),
+ ('phrase','social-verse','His honest eyes deserve a prize. They warn me when his mouth tells lies.','{}'),
+ ('phrase','social-verse','A scoundrel with a face so true, it tells you what he’s up to.','{"place":"street"}');

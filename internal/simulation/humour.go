@@ -44,6 +44,17 @@ func (b *Town) jokeChoices(id, other string) []DialogueChoice {
 	if alt != style && b.chance("joke/extra/"+id, roll, maxOutgoing, int64(a.Curious)) {
 		choices = append(choices, b.socialChoice(id, other, alt, "joke"))
 	}
+	if style == "dry" || style == "silly" || style == "pun" {
+		era := b.Era
+		if era != eraHistorical && era != eraFuture {
+			era = eraPresent
+		}
+		topic := "jest-" + era
+		if style == "pun" {
+			topic = "verse"
+		}
+		choices = append(choices, b.socialChoice(id, other, topic, "joke"))
+	}
 	if m := a.Comic; m != nil && m.Tick < b.now {
 		topic := m.Kind
 		if shared := b.Entities[other].Comic; shared != nil && shared.Sequence == m.Sequence {
