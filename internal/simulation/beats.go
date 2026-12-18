@@ -23,6 +23,9 @@ import (
 // and older towns have them too, as far as their rules recorded things.
 // Weighing which beats mattered is step 2; wording them, later steps.
 const (
+	BeatCrossed    = "crossed"
+	BeatTownPast   = "town-past"
+	BeatOwnDeed    = "own-deed"
 	BeatMet        = "met"         // Introduced to someone, or they to us.
 	BeatPlace      = "place"       // Went somewhere for the first time.
 	BeatLetIn      = "let-in"      // Let into someone's home.
@@ -81,6 +84,14 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 		add := func(kind, with string) {
 			beats = append(beats, Beat{Tick: e.Tick, Kind: kind, With: with, Events: []uint64{e.Sequence}})
 		}
+		if kind := exchangeBeat(e); kind != "" {
+			switch actor {
+			case e.ActorID:
+				add(kind, p.Target)
+			case p.Target:
+				add(kind, e.ActorID)
+			}
+		}
 		switch e.Kind {
 		case "actor_introduced":
 			other := ""
@@ -130,6 +141,9 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 				}
 			}
 		case "crime_committed":
+			if actor == e.ActorID {
+				add(BeatOwnDeed, p.Target)
+			}
 			// Seeing the victim fall (fear.go). Not yet knowing they're dead.
 			if slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
 				return n.Action == SightFall && n.SourceSequence == e.Sequence
@@ -356,4 +370,21 @@ func (b *Town) beatPlaceName(place string) string {
 		}
 	}
 	return place
+}
+
+// Both participants know an invitation went unanswered or was turned
+// down. A yes has its own walked_out event. Neither learns anyone else's
+// private attachments. Only a memory from before play brings up the past.
+func exchangeBeat(e Event) string {
+	x := e.Payload.Dialogue
+	if e.Kind != "actors_conversed" || x.Lost || x.TalkedOverBy != "" || x.Open || x.Reply == "" {
+		return ""
+	}
+	switch {
+	case x.Statement.Intent == walkOutIntent:
+		return BeatCrossed
+	case x.RecalledAt < 0:
+		return BeatTownPast
+	}
+	return ""
 }

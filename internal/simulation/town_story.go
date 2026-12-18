@@ -217,6 +217,14 @@ func (b *Town) townMoments(before *Town, events []Event) []townMoment {
 	for _, e := range events {
 		p := e.Payload
 		switch e.Kind {
+		case "crime_committed":
+			add(e.Tick, e.Sequence, BeatOwnDeed, e.ActorID)
+		case "item_given":
+			if p.Reward != "" || p.Errand != "" {
+				add(e.Tick, e.Sequence, BeatHelped, e.ActorID, p.HolderID)
+			}
+		case "actor_arrested":
+			add(e.Tick, e.Sequence, BeatTaken, p.Target, e.ActorID)
 		case "actor_introduced":
 			add(e.Tick, e.Sequence, BeatMet, e.ActorID, p.Target)
 		case "body_found":
@@ -228,6 +236,9 @@ func (b *Town) townMoments(before *Town, events []Event) []townMoment {
 				add(e.Tick, e.Sequence, BeatSolved, e.ActorID, p.Target)
 			}
 		case "actors_conversed":
+			if kind := exchangeBeat(e); kind != "" {
+				add(e.Tick, e.Sequence, kind, e.ActorID, p.Target)
+			}
 			x := p.Dialogue
 			switch x.Statement.Intent {
 			case confrontIntent:

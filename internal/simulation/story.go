@@ -311,3 +311,11 @@ func (c *Coordinator) StoryOf(actor string) ([]StoryMoment, error) {
 		return nil
 	})
 }
+
+// A refused invitation weighs like a rebuff, a reminiscence like meeting
+// someone, and doing the deed like the moment of admitting it.
+func init() {
+	beatWeights[BeatCrossed] = beatWeights[BeatCalledOut]
+	beatWeights[BeatTownPast] = beatWeights[BeatMet]
+	beatWeights[BeatOwnDeed] = beatWeights[BeatConfessed]
+}

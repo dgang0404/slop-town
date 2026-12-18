@@ -30,3 +30,12 @@ INSERT INTO slot_word VALUES
  ('phrase','sound','a television','{"era":"present"}'),
  ('adjective','wet','rain-slick','{"weather":"rain"}'),
  ('exclamation','','Oh dear','{"mood":"frustrated"}');
+
+INSERT INTO slot_word(role,list,word) VALUES
+ ('phrase','at-odds','wanted different things'),('phrase','at-odds','had different hopes about walking out together'),
+ ('phrase','old-days','the way things used to be'),('phrase','old-days','the old days'),
+ ('verb-past','struck','struck down'),('verb-past','struck','cut down');
+INSERT INTO pattern VALUES
+ ('recap-beat-crossed','{who} and I {phrase:at-odds}.'),
+ ('recap-beat-town-past','I spoke with {who} about {phrase:old-days}.'),
+ ('recap-beat-own-deed','I {verb-past:struck} {who}.');
