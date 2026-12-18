@@ -157,3 +157,21 @@ INSERT INTO pattern VALUES ('job-table-wait','{phrase:job-table-wait}');
 INSERT INTO slot_word VALUES
  ('phrase','job-table-wait','The others are taking a break. Your place is safe.','{}'),
  ('phrase','job-table-wait','There’s a pause in play. You can pick up where you left off.','{}');
+
+CREATE TABLE skill(id TEXT PRIMARY KEY,subject TEXT NOT NULL,stats TEXT NOT NULL CHECK(json_valid(stats)));
+INSERT INTO skill VALUES
+ ('making','making things','["coordination","strength"]'), ('serving','serving customers','["charm"]'),
+ ('keeping','keeping records','["intellect"]'), ('carrying','carrying supplies','["strength"]'),
+ ('watching','keeping watch','["perception"]'), ('tending','tending things','["coordination"]'),
+ ('euchre','euchre','["intellect"]'), ('bridge','bridge','["intellect"]'), ('poker','poker','["intellect"]'),
+ ('football','football','["coordination","strength"]'), ('cricket','cricket','["coordination","strength"]'),
+ ('fighting','training','["strength"]'), ('bugs','finding bugs','["perception"]'),
+ ('hide-and-seek','hide-and-seek','["perception","intellect"]'), ('marbles','marbles','["coordination"]'),
+ ('skipping','skipping','["coordination"]'), ('hopscotch','hopscotch','["perception"]'),
+ ('darts','darts','["coordination","perception"]'), ('skittles','skittles','["coordination"]'),
+ ('chess','chess','["intellect"]'), ('draughts','draughts','["intellect"]'), ('tag','tag','["perception"]'),
+ ('athletics','athletics','["strength"]'), ('rugby','rugby','["strength"]'),
+ ('yo-yo','yo-yo tricks','["coordination"]'), ('music','music','["coordination"]'),
+ ('dancing','dancing','["coordination"]'), ('whittling','whittling','["coordination"]'),
+ ('painting','painting','["coordination"]'), ('controls','getting around town','["intellect"]');
+INSERT INTO pattern SELECT 'skill-data',json_group_object(id,json_object('Subject',subject,'Stats',json(stats))) FROM skill;

@@ -4,6 +4,7 @@ package simulation
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"maps"
 	"slices"
 )
@@ -20,6 +21,8 @@ type NeedRule struct {
 	Stages []NeedStage
 }
 type ActivityRules struct {
+	Skills     map[string]Skill
+	Jobs       map[string][]catalog.PlaceTask
 	Activities map[string]Activity
 	Needs      map[string]NeedRule
 }
@@ -30,6 +33,16 @@ func (r *ActivityRules) merge(other ActivityRules) error {
 	}
 	if r.Needs == nil {
 		r.Needs = map[string]NeedRule{}
+	}
+	if r.Skills == nil {
+		r.Skills = map[string]Skill{}
+	}
+	if r.Jobs == nil {
+		r.Jobs = map[string][]catalog.PlaceTask{}
+	}
+	maps.Copy(r.Skills, other.Skills)
+	for k, t := range other.Jobs {
+		r.Jobs[k] = append(r.Jobs[k], t...)
 	}
 	maps.Copy(r.Activities, other.Activities)
 	maps.Copy(r.Needs, other.Needs)
@@ -53,10 +66,17 @@ func (r ActivityRules) validate() error {
 			last = s.After
 		}
 	}
-	return nil
+	return r.validSkills()
 }
 func (b *Town) loadActivities(pattern func(string) (string, error)) error {
 	if pattern != nil {
+		skills, err := pattern("skill-data")
+		if err != nil {
+			return err
+		}
+		if err = json.Unmarshal([]byte(skills), &b.Rules.Skills); err != nil {
+			return err
+		}
 		raw, err := pattern("activity-data")
 		if err != nil {
 			return err
@@ -66,7 +86,15 @@ func (b *Town) loadActivities(pattern func(string) (string, error)) error {
 		}
 	}
 	if b.Content != nil {
-		return b.Rules.merge(b.Content.Rules)
+		if err := b.Rules.merge(b.Content.Rules); err != nil {
+			return err
+		}
+		for k, jobs := range b.Rules.Jobs {
+			if b.PlaceWork == nil {
+				b.PlaceWork = map[string][]catalog.PlaceTask{}
+			}
+			b.PlaceWork[k] = append(b.PlaceWork[k], jobs...)
+		}
 	}
 	return b.Rules.validate()
 }

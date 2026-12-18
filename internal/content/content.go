@@ -401,7 +401,7 @@ func changedLists(p simulation.Pack) []string {
 	for _, theme := range p.Themes {
 		names = append(names, "theme "+theme)
 	}
-	if len(p.Rules.Activities)+len(p.Rules.Needs) > 0 {
+	if len(p.Rules.Skills)+len(p.Rules.Jobs)+len(p.Rules.Activities)+len(p.Rules.Needs) > 0 {
 		names = append(names, "rules")
 	}
 	if p.Shadow != nil {

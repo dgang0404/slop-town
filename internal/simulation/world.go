@@ -312,6 +312,7 @@ type Town struct {
 	WorkplaceInputs      []catalog.SupplyInput        `json:",omitempty"` // What the workplace takes in, from which kind of place (supply_chains.go).
 	WorkplaceCustomers   []string                     `json:",omitempty"` // Who takes what its bench makes (supply_chains.go).
 	Stock                catalog.Stock                // The workplace's stock: a sack of flour at a workplace (work_outcomes.go).
+	Guide                string                       `json:",omitempty"`
 	Postings             []Contract                   `json:",omitempty"`
 	PlayerJob            string                       `json:",omitempty"` // The player's role at the workplace, such as "apprentice" (player_job.go).
 	PlayerWork           *catalog.Duty                `json:",omitempty"` // Their role's task there (player_job.go).
@@ -677,6 +678,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	if err == nil && b != nil {
 		b.seedMoodThresholds()
 		b.seedHobbies()
+		b.seedTrades()
 		if len(setup.Given) > 0 {
 			err = b.addGiven(setup.Given) // given.go
 		}
