@@ -83,6 +83,13 @@ func (b *Town) charmNow(e SpatialEntity) int {
 	return e.Charm
 }
 
+// fitStrength is strengthNow for a lasting judgement, such as whether someone
+// is fit for the law: needing the toilet at that minute doesn't count.
+func (b *Town) fitStrength(e SpatialEntity) int {
+	e.ToiletBy = 0
+	return b.strengthNow(e)
+}
+
 func (b *Town) conveniencesID() string { return url.PathEscape(b.WorldID) + "/conveniences" }
 
 // addConveniences gives a big town its public conveniences, on the main
