@@ -230,7 +230,9 @@ func replaySuffix(tx *sql.Tx, scope simulation.Scope, state timelineState, last 
 			}
 			state.State, pending = step.State, step.Events
 		}
-		if event != pending[0] {
+		// Compared as saved (timeline.go): comparing the structs compared
+		// pointers, so an event carrying a card game never matched.
+		if resolved, err := json.Marshal(pending[0]); err != nil || !bytes.Equal(resolved, data) {
 			return timelineState{}, fmt.Errorf("sequence %d: recorded event differs from resolved event", seq)
 		}
 		pending = pending[1:]
