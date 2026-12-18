@@ -405,3 +405,11 @@ These add to "Places a town is still missing" and the florist and apothecary abo
   - garden town: a compost works, a tool library and a seed exchange.
 
 **How to add them:** a few at a time, by the order in step 5, each with its roles, settings and wares as data, and the behaviour that makes it worth visiting. A pack can add any of them, and add its own.
+
+## Step 6 inventory before coding, 18 December 2026
+
+- The catalog already supplies six task kinds, equipment, role duties, words and practice. A seeded player job, timed station work, staff routines, days off, careers, wages, batches and supply routes are in play. The player’s task uses practice for making and a flat stat roll otherwise.
+- Helpers and hands still start above 24. Shop counts and validation share that cutoff. Small towns need room to hire.
+- Hunger, days unfed, toilet timing, sleep quality and exhaustion exist. Toilet rounds clear the need at a post. Missing are same-day appetite, shared condition checks, activity rules, time away, cover and resumption.
+- Missing work choices include starting without a job, picking one, applications, individual working weeks, continuing a shift until interrupted, effort, graded outcomes, task choices, standing and shop refusals.
+- Fighting lessons and individual practice rules exist. Shared skills, explanations and ongoing mentors are missing.
