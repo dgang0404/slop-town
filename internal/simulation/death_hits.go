@@ -15,7 +15,11 @@ func (b *Town) lossWeight(a, z, ending string, left, atHome bool) int {
 	e := b.Entities[a]
 	r := e.Bonds[z]
 	day := townDay(b.now)
-	age := int(max(int64(0), day-max(r.Since, e.WalkedDay)))
+	since := r.Since
+	if e.Partner == z {
+		since = e.WalkedDay
+	}
+	age := int(max(int64(0), day-since))
 	known := e.SeenDays[z]
 	kin := slices.Contains(e.Parents, z) || slices.Contains(b.Entities[z].Parents, a)
 	partner := e.Partner == z
@@ -99,7 +103,12 @@ func (b *Town) griefFace(id string) string {
 		return ""
 	}
 	name := e.Name
-	grief := griefFaces[b.griefWay(id)]
+	way := b.griefWay(id)
+	key := "social-loss-" + way
+	if b.Phrases[key] != "" {
+		return b.lineAt(key, "", map[string]string{"name": b.theWhoCap(name)}, wordMoment{person: id, tick: b.now, key: way})
+	}
+	grief := griefFaces[way]
 	fallback := "The " + name + grief
 	return b.fillPhrase("scene-grief-face", fallback, map[string]string{"name": name, "grief": grief})
 }

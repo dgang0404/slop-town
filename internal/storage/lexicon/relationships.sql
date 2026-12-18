@@ -401,3 +401,18 @@ INSERT INTO pattern VALUES
 INSERT INTO slot_word VALUES
  ('phrase','social-retract','I lied when you asked me. It was a date.','{}'),
  ('phrase','social-retract','I said it wasn’t a date. It was. I’m sorry.','{}');
+INSERT INTO pattern VALUES
+ ('social-loss-open','{name} {phrase:social-loss-open}'),
+ ('social-loss-quiet','{name} {phrase:social-loss-quiet}'),
+ ('social-loss-brisk','{name} {phrase:social-loss-brisk}'),
+ ('social-loss-raw','{name} {phrase:social-loss-raw}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-loss-open','wipes away a tear.','{}'),
+ ('phrase','social-loss-open','keeps blinking back tears.','{}'),
+ ('phrase','social-loss-quiet','looks into the distance.','{}'),
+ ('phrase','social-loss-quiet','stares down at the ground.','{}'),
+ ('phrase','social-loss-brisk','keeps busy, eyes red.','{}'),
+ ('phrase','social-loss-brisk','looks worn out but keeps going.','{}'),
+ ('phrase','social-loss-raw','sets their jaw hard.','{}'),
+ ('phrase','social-loss-raw','blinks hard and clenches both fists.','{}'),
+ ('phrase','social-loss-quiet','looks away and swallows.','{"nature":"introverted"}');
