@@ -51,13 +51,19 @@ func (b *Town) noticeRegulars(scope Scope, tick int64) map[string][]string {
 			if len(here) < 2 {
 				continue
 			}
-			view, err := b.sightOf(scope, id)
-			if err != nil {
-				continue
-			}
+			var view sight
 			var seen []string
 			for j, other := range here {
-				if i != j && e.SeenLast[other] < day && b.soundReaches(e.Placement.Cell, b.Entities[other].Placement.Cell, regularReach) && view.hasTarget(other) {
+				if i == j || e.SeenLast[other] >= day || !b.soundReaches(e.Placement.Cell, b.Entities[other].Placement.Cell, regularReach) {
+					continue
+				}
+				if view.b == nil { // Look only once there is a new face to look for.
+					var err error
+					if view, err = b.sightOf(scope, id); err != nil {
+						break
+					}
+				}
+				if view.hasTarget(other) {
 					seen = append(seen, other)
 				}
 			}
