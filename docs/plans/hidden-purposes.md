@@ -77,3 +77,7 @@ Code: `big_decision.go`.
 - **Limits:** only shops one person keeps alone are in it, and only a shop that sells no food can close.
 
 Not built: a closed shop doesn't reopen under somebody new, and its keeper doesn't look for other work. Both belong with jobs (roadmap step 6).
+
+### Checks on the finished branch, 18 December 2026
+
+Build and vet are clean, and the word database matches its SQL files. The short tests pass for simulation, storage, the lexicon and the terminal. The first run caught the debt taking money from the borrower's purse at the start; that was fixed, and simulation was run again in full. Storage and the terminal were run before that fix. The full check and the printouts were not run.
