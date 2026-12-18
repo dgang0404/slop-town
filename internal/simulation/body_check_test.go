@@ -71,6 +71,7 @@ func TestNeedsSixResume(t *testing.T) {
 		e := b.Entities[id]
 		e.BusyWith = ActionWater
 		e.BusyUntil = 8
+		e.WakeAt = 0
 		e.Asleep = false
 		e.ToiletBy, e.ToiletWorse = 1, 2
 		if b.breakNeed(id, e, 2, "", false) != ActionToilet {
