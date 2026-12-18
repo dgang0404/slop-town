@@ -145,8 +145,14 @@ func (b *Town) businessNamed(space string) *Business {
 
 // workplaceOf is where someone works, or nil.
 func (b *Town) workplaceOf(id string) *Business {
+	if j := b.contractOn(id, townDay(b.now)); j != nil {
+		if z := b.businessOn(j.Floor); z != nil && !b.isWorkplace(z) && !z.Shut {
+			return z
+		}
+		return nil
+	}
 	for i := range b.Businesses {
-		if b.employedAt(&b.Businesses[i], id) && !b.Businesses[i].Shut && !b.isWorkplace(&b.Businesses[i]) { // The workplace's people are its staff and hands (workplace_staff.go).
+		if worksAt(&b.Businesses[i], id) && !b.Businesses[i].Shut && !b.isWorkplace(&b.Businesses[i]) { // The workplace's people are its staff and hands (workplace_staff.go).
 			return &b.Businesses[i]
 		}
 	}

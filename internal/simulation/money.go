@@ -3,9 +3,7 @@ package simulation
 
 import (
 	"fmt"
-	"maps"
 	"net/url"
-	"slices"
 	"strconv"
 )
 
@@ -127,8 +125,11 @@ func (b *Town) payWages(tick int64) {
 	if !b.hasMoney() {
 		return
 	}
+	saved := b.now
+	b.now = tick
+	defer func() { b.now = saved }()
 	day, minute := townDay(tick), b.ClockMinute(tick)
-	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+	for _, id := range b.sortedActors() {
 		e := b.Entities[id]
 		if j := b.contractOn(id, day); j != nil && !e.Dead {
 			b.shiftPay(id, *j, tick)

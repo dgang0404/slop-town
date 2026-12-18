@@ -6,11 +6,10 @@ import "slices"
 // Split appointments alternate working days, so neither can silently
 // overlap the other. Each day still has a real walk to its own workplace.
 func (b *Town) contractOn(id string, day int64) *Contract {
-	e := b.Entities[id]
-	if e.SecondJob != nil && (day-1)%weekLength%2 == 1 {
-		return e.SecondJob
+	if b.Entities[id].SecondJob != nil && (day-1)%weekLength%2 == 1 {
+		return b.Entities[id].SecondJob
 	}
-	return e.Contract
+	return b.Entities[id].Contract
 }
 func (b *Town) patternFor(id string, j Contract) string {
 	return []string{"full", "part", "study", "split"}[b.rangeFor("week/"+id+"/"+j.Role, 0, 3)]

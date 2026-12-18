@@ -9,12 +9,16 @@ import (
 type Attendance struct {
 	RosterDay            int64
 	Roster               Standing
+	NextLunch            int64
 	Worked, Day, MealDay int64
 	Minutes, Notices     int
 }
 
 func (b *Town) shiftHere(id string, tick int64) (*Business, int64, int64, bool) {
 	e := b.Entities[id]
+	if b.businessAt(e.Placement.Cell) == nil {
+		return nil, 0, 0, false
+	}
 	floor, _, start, end, ok := b.workShiftOf(id)
 	if id == b.playerID() && b.PlayerJob != "" && !ok {
 		floor, start, end, ok = b.InteriorID, openingMinute, closingMinute, true
@@ -94,7 +98,7 @@ func (b *Town) lunch(id string, e *SpatialEntity, tick int64) bool {
 				best = k
 				break
 			}
-			if best == "" && b.staffedNow(bz) {
+			if best == "" && slices.ContainsFunc(staffOf(bz), func(w string) bool { return b.serves(bz, w, tick) }) {
 				best = k
 			}
 		}
@@ -118,7 +122,7 @@ func (b *Town) breakRounds(tick int64) {
 	saved := b.now
 	b.now = tick
 	defer func() { b.now = saved }()
-	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+	for _, id := range b.sortedActors() {
 		e := b.Entities[id]
 		if id == b.playerID() || e.Kind != Actor || !e.aware() || e.away(tick) {
 			continue
@@ -148,8 +152,11 @@ func (b *Town) breakRounds(tick int64) {
 		}
 		meal := on && b.lunchDue(id, e, start, end, tick)
 		if meal {
+			if e.Attendance.NextLunch > tick {
+				continue
+			}
 			floor := e.Placement.Cell.FloorID
-			if slices.ContainsFunc(b.peopleOn(floor), func(other string) bool { return b.Entities[other].away(tick) }) {
+			if b.breakInProgress(floor, tick) {
 				continue
 			}
 			need = ActionEat
@@ -159,7 +166,12 @@ func (b *Town) breakRounds(tick int64) {
 			if on && !meal && !e.Hungry || e.Attendance.MealDay == townDay(tick) && !e.Hungry {
 				continue
 			}
+			if e.Attendance.NextLunch > tick {
+				continue
+			}
 			if !b.lunch(id, &e, tick) {
+				e.Attendance.NextLunch = tick + int64(b.rangeFor("retry-lunch/"+id, 10, 25))
+				b.Entities[id] = e
 				continue
 			}
 			e.Attendance.MealDay = townDay(tick)
@@ -177,4 +189,13 @@ func (b *Town) breakRounds(tick int64) {
 		b.pause(id, &e, need, tick)
 		b.Entities[id] = e
 	}
+}
+
+func (b *Town) breakInProgress(floor string, tick int64) bool {
+	for _, id := range b.idsOfKind(Actor) {
+		if b.Entities[id].Placement.Cell.FloorID == floor && b.Entities[id].away(tick) {
+			return true
+		}
+	}
+	return false
 }

@@ -131,7 +131,10 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 	}
 	b.relieve(&actor, action, tick)
 	relief := action == ActionToilet || action == ActionEat || action == ActionRest
-	_, _, _, on := b.shiftHere(actorID, tick)
+	on := false
+	if relief {
+		_, _, _, on = b.shiftHere(actorID, tick)
+	}
 	if relief && (on || b.gameOf(actorID) != "") && !(action == was.BusyWith && was.BusyUntil >= tick) {
 		real := action == ActionToilet || action == ActionEat && (was.Hungry || before.peckish(actorID, tick)) || action == ActionRest && (was.Fatigue > 0 || was.Exhausted || was.Groggy)
 		b.recordBreak(actorID, &actor, tick, action, int(b.breakLength(actorID, action)), real)
