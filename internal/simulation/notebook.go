@@ -692,6 +692,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if err := b.validCarriedSighting(owner, e); err != nil {
 					return err
 				}
+			case SightBody:
+				if err := b.validBodySighting(owner, e); err != nil {
+					return err
+				}
 			case SightBurial:
 				if err := b.validBurialSighting(owner, e); err != nil {
 					return err

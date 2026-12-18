@@ -54,7 +54,7 @@ func (b *Town) mourns(id string) string {
 	}
 	v := b.Entities[m.Victim]
 	close := b.related(id, m.Victim) || b.Entities[id].Partner == m.Victim || v.Partner == id
-	knows := m.Found || slices.ContainsFunc(b.Notebooks[id], func(n NotebookEntry) bool { return n.Action == SightFall })
+	knows := m.Found || m.FoundBy == id || slices.ContainsFunc(b.Notebooks[id], func(n NotebookEntry) bool { return n.Action == SightFall })
 	if !close || !knows {
 		return ""
 	}
@@ -164,6 +164,9 @@ func (b *Town) noteManners(event Event) {
 			b.warmTo(listener, speaker) // Raw grief isn't warmed yet (grief.go).
 		}
 		b.overhearSympathy(event) // grief.go
+	}
+	if event.Payload.Dialogue.Statement.Intent == gravesideIntent {
+		b.warmTo(listener, speaker) // graveside.go
 	}
 	day := int(townDay(event.Tick))
 	if e := b.Entities[listener]; e.QuietWord[speaker] != day && b.quietWord(event.Scope, speaker, listener) {

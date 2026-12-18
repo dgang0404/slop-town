@@ -180,6 +180,9 @@ func (b *Town) funeralTurn(scope Scope, id string, tick int64) (spatialEffect, b
 		if tick >= m.FuneralTick+funeralLength && b.funeralLead(place) == id {
 			return b.bury(id, e, place), true
 		}
+		if effect, ok := b.gravesideTurn(scope, id, tick); ok {
+			return effect, true // A few words to someone there (graveside.go).
+		}
 		return spatialEffect{}, true // Standing with the others.
 	}
 	if b.businessAt(at) != nil || b.atHome(at) {

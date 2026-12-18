@@ -457,6 +457,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 	case there && (place == outingTable || b.hasTable(place)) && tick < e.VisitUntil && !e.Seated:
 		return act(Proposal{Action: ActionRest}) // At the table, or in a café or a pub: they sit down with whoever's there (table_seats.go).
 	case there && tick < e.VisitUntil && b.outingOpen(place, tick):
+		if effect, ok := b.graveTurn(id, e); ok {
+			return effect // To the graveside (graveside.go).
+		}
 		if effect, ok := b.bugLookTurn(id, e, tick, act); ok {
 			return effect // On the field, a curious one looks for bugs now and then (bugs.go).
 		}
@@ -476,6 +479,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 
 // chooseOuting is where someone goes today, by what presses most.
 func (b *Town) chooseOuting(id string, tick int64) string {
+	if b.visitsGrave(id, tick) {
+		return b.graveyard().FloorID // Even too low for anywhere else (graveside.go).
+	}
 	if b.grieving(id) {
 		return outingHome // Too low to go out (livedin.go).
 	}

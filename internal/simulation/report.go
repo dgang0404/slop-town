@@ -11,7 +11,7 @@ func (e NotebookEntry) isObservation() bool {
 		return true // Shows and games, which those who were there share (shared_events.go).
 	}
 	switch e.Action {
-	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove, SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial:
+	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove, SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial, SightBody:
 		return true
 	}
 	return false
@@ -65,6 +65,9 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	}
 	if fact.Action == SightCarried {
 		return b.carriedPhrase(fact, me, you) // laying_out.go
+	}
+	if fact.Action == SightBody {
+		return b.foundPhrase(fact) // body_found.go
 	}
 	if fact.Action == SightBurial {
 		return b.burialPhrase(fact) // funeral.go

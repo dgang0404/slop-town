@@ -102,12 +102,16 @@ func (b *Town) reactionsTo(e Event) []reaction {
 		if b.hasGoals() {
 			out = append(out, reaction{who: e.ActorID, feeling: feelPleased, steps: b.goalJoyFor(e.ActorID), about: e.ActorID, kind: memoryGoal})
 		}
+	case BodyComeAcross: // The one who finds them feels it first (body_found.go).
+		victim, home := e.Payload.Target, b.homeOf(e.Payload.Target)
+		steps := max(b.deathSteps(e.ActorID, victim, home != nil && home.livesIn(e.ActorID))-b.Entities[e.ActorID].Loss.level(hardened), 1)
+		out = append(out, reaction{who: e.ActorID, feeling: feelLow, steps: steps, about: victim, kind: memoryDeath})
 	case "body_found":
 		victim := e.ActorID
 		home := b.homeOf(victim)
 		for _, id := range b.sortedActors() {
 			p := b.Entities[id]
-			if id == victim || p.Dead { // Asleep, they wake to the news.
+			if id == victim || p.Dead || b.Mystery != nil && id == b.Mystery.FoundBy { // Asleep, they wake to the news.
 				continue
 			}
 			steps := b.deathSteps(id, victim, home != nil && home.livesIn(id))

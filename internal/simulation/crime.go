@@ -23,12 +23,12 @@ import (
 //   - If the evening runs out (23:00) before they can, the culprit takes the
 //     weapon home and tries again the next evening.
 //
-// At 7:00 the next morning the body is found, and the mod's own “found” line
-// tells the town. Nobody else is guided by any of this: witnesses see, hear
+// Whoever comes across the body finds it (body_found.go), and the next
+// morning the mod's own “found” line tells the town. Nobody else is guided by any of this: witnesses see, hear
 // and remember only what the rules let them.
 const (
 	crimeGivesUp = 23 * 60
-	foundMinute  = 7 * 60
+	foundMinute  = 7 * 60 // When the night after the deed is over, for what the culprit does next.
 	Thud         = PerceptionKind("thud")
 	closeWatch   = 3 // In the evening the culprit minds only people this close.
 )
@@ -200,28 +200,23 @@ func (b *Town) commitCrime(event Event) {
 	b.Mystery = &m
 }
 
-// findBody makes the morning's discovery, once.
-func (b *Town) findBody(tick int64) {
-	m := b.Mystery
-	if m == nil || !m.Done || m.Found || townDay(tick) <= townDay(m.CrimeTick) || b.ClockMinute(tick) < foundMinute {
-		return
-	}
-	found := *m
-	found.Found = true
-
-	found.FoundTick = tick // mystery_law.go
-
-	b.Mystery = &found
-	b.note(m.Victim, "body_found", EventPayload{Target: m.Victim})
-}
-
 // FoundLine is the mod's line for the discovery, filled in.
 func (b *Town) FoundLine() string {
 	m := b.Mystery
 	if m == nil || !m.Found {
 		return ""
 	}
-	return b.narration("found", map[string]string{"{victim}": b.Entities[m.Victim].Name, "{place}": b.crimePlace()})
+	return b.foundLineFor("")
+}
+
+// foundLineFor is the discovery as one person hears it: the mod's line, then
+// who found them.
+func (b *Town) foundLineFor(viewer string) string {
+	line := b.narration("found", map[string]string{"{victim}": b.Entities[b.Mystery.Victim].Name, "{place}": b.crimePlace()})
+	if line == "" {
+		return ""
+	}
+	return line + " " + b.finderLine(viewer)
 }
 
 // crimePlace is where the body lies, as the town would say it: in the
@@ -268,7 +263,7 @@ func (b *Town) validCrime() error {
 		return nil
 	}
 	victim := b.Entities[m.Victim]
-	if victim.Dead != m.Done || (m.Found && !m.Done) || (m.Done && (m.CrimeTick < m.Evening || victim.CloseDetail == "")) || (!m.Done && m.CrimeTick != 0) {
+	if victim.Dead != m.Done || (m.Found && !m.Done) || (m.Done && (m.CrimeTick < m.Evening || victim.CloseDetail == "")) || (!m.Done && m.CrimeTick != 0) || !b.validFinder() {
 		return fmt.Errorf("invalid crime")
 	}
 	if (len(m.Feared) > 0 || m.Disposed) && (!m.Found) || m.Disposed && len(m.Feared) == 0 {
