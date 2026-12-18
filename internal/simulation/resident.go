@@ -432,6 +432,11 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 	if err != nil {
 		return spatialEffect{}
 	}
+	if b.canTalk(view, listener) && !b.famished(speaker) {
+		if c := b.asideFor(speaker, listener); c.Words != "" {
+			return b.sayAside(speaker, listener, c)
+		}
+	}
 	if effect, ok := b.residentFollowUp(view, listener, primary.Tick); ok {
 		return effect // What's on their mind, and the thread from it (resident_follow_up.go).
 	}

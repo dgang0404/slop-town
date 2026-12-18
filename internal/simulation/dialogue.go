@@ -231,7 +231,11 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		}
 	}
 
-	return b.toneChoices(view.ObserverID, listener, choices)
+	choices = b.toneChoices(view.ObserverID, listener, choices)
+	if c := b.asideFor(view.ObserverID, listener); c.Words != "" {
+		choices = append(choices, c.DialogueChoice)
+	}
+	return choices
 }
 
 // A confirmation gives the same event back to its source in the hearer's voice.

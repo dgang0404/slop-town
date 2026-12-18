@@ -111,6 +111,14 @@ func (b *Town) deliver(effect *spatialEffect, c DialogueChoice) {
 }
 
 func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+	if line.Intent == "remark" {
+		if b.canTalk(view, listener) && !b.famished(view.ObserverID) {
+			if c := b.asideFor(view.ObserverID, listener); c.Words != "" && line == c.Line {
+				return b.sayAside(view.ObserverID, listener, c), nil
+			}
+		}
+		return spatialEffect{}, b.lineUnavailable()
+	}
 	if !slices.Contains(deliveries, line.Tone) {
 		return b.speakPlain(view, listener, line)
 	}

@@ -99,6 +99,7 @@ func (b *Town) advanceGroupFeelings(events []Event) {
 	for i, e := range events {
 		// How people feel about it (react.go): first anyone else's feelings,
 		// then the speaker's about how their own line was received.
+		b.noticeAside(e)
 		reactions := b.reactionsTo(e)
 		for _, r := range reactions {
 			if !r.ownLine {

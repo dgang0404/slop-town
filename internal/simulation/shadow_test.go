@@ -45,3 +45,31 @@ func TestShadowAwakens(t *testing.T) {
 	}
 	t.Fatal("a trigger always had the same result")
 }
+
+func TestDramaAndFault(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	id, other := b.playerID(), b.TownsfolkID(1)
+	moveTo(b, other, b.Entities[id].Placement)
+	withTraits(b, other, func(e *SpatialEntity) { e.Asleep = false; e.Seated = false })
+	b.Shadow.Counts = []int{shadowCount}
+	b.Shadow.Rest, b.Shadow.Triggered = 1, 1
+	seen := map[string]bool{}
+	for b.now = 1; b.now < 80; b.now++ {
+		view := currentView(t, c, id)
+		a := b.asideFor(id, other)
+		effect, fail := b.speak(view, other, a.Line)
+		if fail != nil || effect.payload.Dialogue.Words != a.Words || effect.payload.Dialogue.Reply == "" {
+			t.Fatal(a, fail)
+		}
+		e := Event{Kind: effect.kind, ActorID: id, Payload: effect.payload, Sequence: uint64(b.now)}
+		if asImpression(a.Line.Topic) == "fuss" && b.asideFeelings(e)[0].steps < 2 {
+			t.Fatal("no flare")
+		}
+		b.noticeAside(e)
+		seen[asImpression(a.Line.Topic)] = true
+	}
+	if !seen["fuss"] || !seen["quibble"] || b.Entities[other].Impression == nil {
+		t.Fatal(seen)
+	}
+}

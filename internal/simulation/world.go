@@ -110,6 +110,7 @@ type SpatialEntity struct {
 	SocialWear           int              `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
 	SocialWearFade       int              `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
 	SocialWornOut        bool             `json:",omitempty"`           // Worn out since last fully recovered; recovering trains the level.
+	Impression           *impression      `json:",omitempty"`
 	ShadowDrift          *shadowMix       `json:",omitempty"`
 	Mood                 int              `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
 	MoodFade             int              `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.

@@ -52,6 +52,7 @@ func (b *Town) reactionsTo(e Event) []reaction {
 	var out []reaction
 	if e.Kind == "actors_conversed" {
 		x := e.Payload.Dialogue
+		out = append(out, b.asideFeelings(e)...)
 		if x.Reception != "" {
 			feeling := feelPleased
 			if x.Reception == "bristled" {
