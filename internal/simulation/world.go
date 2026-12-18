@@ -128,6 +128,7 @@ type SpatialEntity struct {
 	WeightTurns          int              `json:",omitempty"` // Turns left before that heavy answer fades, or minutes on town time.
 	Comic                *ComicMoment     `json:",omitempty"`
 	Bonds                map[string]Bond  `json:",omitempty"`
+	OutTogether          *SharedTrip      `json:",omitempty"`
 	ListeningThrough     int64            `json:",omitempty"`
 	Attention            string           `json:",omitempty"` // The actor this listener is following.
 	Embarrassed          int              `json:",omitempty"` // Intensity 1 to 3.

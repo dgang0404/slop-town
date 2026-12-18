@@ -7,6 +7,8 @@ import "maps"
 // relationships only once an event is committed to the staged town.
 type Bond struct {
 	RefusedUntil, Since, Last, LastTalk int64
+	Outings, Support                    int
+	LastOuting                          string
 	Rank                                int
 }
 
@@ -98,6 +100,18 @@ func (b *Town) bondChoices(a, z string) []DialogueChoice {
 	}
 	var choices []DialogueChoice
 	add := func(key string) { choices = append(choices, b.socialChoice(a, z, key, "bond")) }
+	if e.Partner == z || r.Rank > 0 || b.kin(a, z) {
+		if b.mourns(z) != "" || b.Entities[z].Mood < 0 {
+			add("support")
+		}
+		if b.freeForTrip(a) && b.freeForTrip(z) && len(b.Businesses) > 0 {
+			key := "time"
+			if e.Partner == z {
+				key = "date"
+			}
+			choices = append(choices, b.invitation(a, z, key))
+		}
+	}
 	if b.kin(a, z) {
 		if r.Rank == 0 {
 			add("kin")
@@ -157,6 +171,13 @@ func (b *Town) applyBond(e Event) {
 	a, z := e.ActorID, e.Payload.Target
 	day := townDay(e.Tick)
 	topic := x.Statement.Topic
+	if topic == "outing" {
+		b.finishTrip(a, z, x.Delivery == "yes")
+		return
+	}
+	if x.Delivery == "yes" && (topic == "time" || topic == "date") {
+		b.arrangeTrip(a, z, topic, e.Tick)
+	}
 	if x.Delivery == "no" {
 		b.declined(a, z, day)
 	}
@@ -165,6 +186,9 @@ func (b *Town) applyBond(e Event) {
 		b.changeBond(id, other, func(r *Bond) {
 			r.LastTalk = e.Tick
 			r.Last = day
+			if x.Delivery == "yes" && topic == "support" {
+				r.Support++
+			}
 			if x.Delivery == "yes" && (topic == "friend" || topic == "kin") {
 				r.Since = day
 				r.Rank = 1
@@ -182,6 +206,9 @@ func (b *Town) applyBond(e Event) {
 func (b *Town) bondReactions(e Event) []reaction {
 	x := e.Payload.Dialogue
 	a, z := e.ActorID, e.Payload.Target
+	if x.Delivery != "yes" && x.Statement.Topic == "outing" {
+		return []reaction{{who: a, about: z, feeling: feelLow, steps: 1}, {who: z, about: a, feeling: feelIrritated, steps: 1}}
+	}
 	if x.Delivery != "yes" {
 		return []reaction{{who: a, about: z, feeling: feelEmbarrassed, steps: b.rangeFor("rebuff/"+a, 1, maxFeeling), ownLine: true}}
 	}

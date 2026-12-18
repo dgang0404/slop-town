@@ -32,3 +32,23 @@ func TestBondAttractionAndConsent(t *testing.T) {
 		t.Fatal("family")
 	}
 }
+
+func TestBondSharedTrip(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	for _, a := range []string{b.playerID(), b.TownsfolkID(2)} {
+		z := b.TownsfolkID(1)
+		b.now = 20
+		b.arrangeTrip(a, z, "date", b.now)
+		trip := b.Entities[z].OutTogether
+		if b.businessOn(trip.Place) == nil {
+			t.Fatal(trip)
+		}
+		b.finishTrip(a, z, true)
+		for _, p := range [][2]string{{a, z}, {z, a}} {
+			r := b.Entities[p[0]].Bonds[p[1]]
+			if r.Outings != 1 || r.LastOuting != trip.Place {
+				t.Fatal(r)
+			}
+		}
+	}
+}

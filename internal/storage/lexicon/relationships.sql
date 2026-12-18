@@ -160,3 +160,50 @@ INSERT INTO slot_word VALUES
  ('phrase','social-look','I meant to say hello. I got as far as a smile.','{"nature":"introverted"}'),
  ('phrase','social-flirt','I’d cross the street just to talk to you.','{"place":"street"}'),
  ('phrase','social-friend','I could use a friend. Could we be friends?','{"mood":"lonely"}');
+INSERT INTO pattern VALUES
+ ('social-date','{phrase:social-date} {where}?'),
+ ('social-time','{phrase:social-time} {where}?'),
+ ('social-date-yes','{phrase:social-date-yes}'),
+ ('social-date-no','{phrase:social-date-no}'),
+ ('social-time-yes','{phrase:social-time-yes}'),
+ ('social-time-no','{phrase:social-time-no}'),
+ ('social-outing','{phrase:social-outing}'),
+ ('social-outing-yes','{phrase:social-outing-yes}'),
+ ('social-outing-no','{phrase:social-outing-no}'),
+ ('social-support','{phrase:social-support}'),
+ ('social-support-yes','{phrase:social-support-yes}'),
+ ('social-support-no','{phrase:social-support-no}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-date','Would you like a date','{}'),
+ ('phrase','social-date','Shall we go on a date','{}'),
+ ('phrase','social-time','Could we spend some time together','{}'),
+ ('phrase','social-time','Shall we catch up','{}'),
+ ('phrase','social-date-yes','It’s a date. I’ll meet you there.','{}'),
+ ('phrase','social-date-yes','Yes, let’s go now.','{}'),
+ ('phrase','social-date-no','I’d rather not go on a date today.','{}'),
+ ('phrase','social-date-no','Let’s leave it for another day.','{}'),
+ ('phrase','social-time-yes','I’d like that. See you there.','{}'),
+ ('phrase','social-time-yes','Yes. Let’s head over now.','{}'),
+ ('phrase','social-time-no','I need a little time on my own.','{}'),
+ ('phrase','social-time-no','I can’t today.','{}'),
+ ('phrase','social-outing','How’s this for a little time away?','{}'),
+ ('phrase','social-outing','Are you glad we came?','{}'),
+ ('phrase','social-outing-yes','I could stay here with you all day.','{}'),
+ ('phrase','social-outing-yes','I’m glad we came. I’ve missed this.','{}'),
+ ('phrase','social-outing-no','I’m sorry, I’d like to go home now.','{}'),
+ ('phrase','social-outing-no','I’m not enjoying this much. Can we leave?','{}'),
+ ('phrase','social-support','I know it’s been hard. Would you like some company?','{}'),
+ ('phrase','social-support','Could I sit with you a while?','{}'),
+ ('phrase','social-support-yes','Please stay a little.','{}'),
+ ('phrase','social-support-yes','I’d like that. Just sit with me.','{}'),
+ ('phrase','social-support-no','I need to be alone for a bit.','{}'),
+ ('phrase','social-support-no','Please give me a little space.','{}'),
+ ('phrase','social-time','Could we get out for a bit and talk','{"mood":"lonely"}');
+INSERT INTO pattern VALUES
+ ('social-meet-inside','{phrase:social-meet-inside} {place}'),
+ ('social-meet-outside','{phrase:social-meet-outside} {place}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-meet-inside','at','{}'),
+ ('phrase','social-meet-inside','inside','{}'),
+ ('phrase','social-meet-outside','on a walk past','{}'),
+ ('phrase','social-meet-outside','on a stroll by','{}');
