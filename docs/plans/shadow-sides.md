@@ -59,7 +59,7 @@ How common each lean is comes from data, so a pack can change it: a drama-heavy 
 
 ## Building it (in the words push, roadmap step 4)
 
-Each piece has its own commit. The roadmap’s later decision puts the owner’s marked read at step 28.
+Each piece has its own commit. The roadmap’s later decision puts the owner’s marked read at step 25.
 
 1. **The seven leans,** seeded for everyone: most people have one or two noticeable, the rest low; a few are hard work and a few easy company (owner, 16 December 2026). The rates are data. The developer tools show each person's mix and why a lean showed ("criticizer · Ana → Ben: 6 in 10, mood low, yes").
 2. **The triggers:** each lean's strength on a given moment comes from its base, the person's state and who they're with.
