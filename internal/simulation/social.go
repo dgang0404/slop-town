@@ -50,6 +50,13 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 		return b.answerOffer(id, other, c)
 	}
 	if c.Line.Intent == "bond" {
+		if other == b.playerID() && !unilateral(c.Line.Topic) {
+			switch c.Line.Topic {
+			case "confess", "tell-date", "rumour-date", "challenge":
+			default:
+				return b.offer(id, other, c)
+			}
+		}
 		return b.bondExchange(id, other, c)
 	}
 	if c.Line.Intent == "joke" {

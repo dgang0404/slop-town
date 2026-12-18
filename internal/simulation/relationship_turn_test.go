@@ -268,3 +268,42 @@ func TestBondWeddingAndSharedJokeStayWithWitnesses(t *testing.T) {
 	}
 	t.Fatal("no shared memory")
 }
+
+func TestRelationshipPlayerOwnsAnswerThroughSubmission(t *testing.T) {
+	for _, answer := range []string{"yes", "no"} {
+		c := villageAt(t, Easy, 42)
+		b := c.town
+		a, z := b.playerID(), firstUnattached(b)
+		b.beginWalkingOut(a, z, 1)
+		for _, id := range []string{a, z} {
+			moveTo(b, id, b.Entities[a].Placement)
+			withTraits(b, id, func(e *SpatialEntity) { e.WakeAt = 0; e.Asleep = false; e.Seated = false })
+		}
+		b.changeBond(z, a, func(r *Bond) { r.Outings = 1 })
+		submit := func(actor, other, intent, topic, tone string) {
+			choices, err := c.DialogueChoices(actor, other)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, choice := range choices {
+				line := choice.Line
+				if line.Intent == intent && line.Topic == topic && line.Tone == tone {
+					r := c.Submit(actor, spatialProposal(c, intent, ActionSpeak, ActionArgs{Target: other, Speech: line}))
+					if r.Status != "accepted" {
+						t.Fatal(intent, r.Message)
+					}
+					return
+				}
+			}
+			t.Fatal("missing reply", intent, topic, tone, c.town.Entities[actor].Bonds[other])
+		}
+		submit(z, a, "bond", "move", "plain")
+		if c.town.homeOf(a) == c.town.homeOf(z) {
+			t.Fatal("moved without a reply")
+		}
+		submit(a, z, "answer_bond", "move", answer)
+		if (c.town.homeOf(a) == c.town.homeOf(z)) != (answer == "yes") {
+			t.Fatal("ignored reply", answer)
+		}
+	}
+}

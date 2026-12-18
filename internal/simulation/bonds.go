@@ -312,14 +312,7 @@ func (b *Town) bondTurn(scope Scope, a string, tick int64, planned spatialEffect
 			continue
 		}
 		c := choices[seededSample(b.Seed, "bond/pick/"+a+"/"+z, uint64(tick))%uint64(len(choices))]
-		if z == b.playerID() && !unilateral(c.Line.Topic) {
-			switch c.Line.Topic {
-			case "confess", "tell-date", "rumour-date", "challenge":
-			default:
-				return b.offer(a, z, c)
-			}
-		}
-		return b.bondExchange(a, z, c)
+		return b.personalExchange(a, z, c)
 	}
 	return planned
 }
