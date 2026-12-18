@@ -161,7 +161,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
 - **Mood:** winning, a new high score, a good hand or a fun evening lifts it; a losing streak, a bad beat or being knocked off the top lowers it.
   - How much, and how long it lasts, is seeded per person and leaned by their nature, as every feeling is.
   - A sore loser and a good sport are both real.
-- **Tiredness and hunger:** long sessions tire, and so do physical games and jobs ([food and sleep](food-and-sleep.md)). Someone worn out plays and works worse.
+- **Tiredness and hunger:** long sessions tire, and so do physical games and jobs ([food and sleep](food-and-sleep.md)). Someone worn out plays and works worse. Food, the toilet and breaks follow [one shared rule](body-needs.md).
 - **Stats and skills:** what a game uses, it trains, slowly and with a ceiling, like any practice:
   - quick machines train coordination;
   - puzzles, cards and chess train intellect;

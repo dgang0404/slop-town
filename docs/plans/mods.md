@@ -390,7 +390,8 @@ How that works without mods knowing about each other:
   - places and buildings;
   - money;
   - the council ([council and care](council-and-care.md));
-  - the town's story.
+  - the town's story;
+  - food, the toilet, tiredness and breaks, which an activity joins by describing itself as data ([body needs](body-needs.md)).
   
   A mod adds to these lists and rules. Another mod picks up what it added because it reads the same lists.
 - **So the base game needs those systems first**, general enough for mods to plug into:
