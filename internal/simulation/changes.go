@@ -52,6 +52,7 @@ func (b *Town) townChanges(tick int64) {
 	b.payWages(tick)     // money.go
 	b.toiletRounds(tick)
 	b.breakRounds(tick)
+	b.holdGames(tick)
 	b.shopRounds(tick)
 	b.loanRounds(tick)    // loans.go
 	b.purposeRounds(tick) // purposes.go

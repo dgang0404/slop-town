@@ -94,6 +94,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	if actor.away(b.now) {
 		return b.breakMinute(view.ObserverID, actor), nil
 	}
+	if b.tableTurn(action) && b.gamePaused(view.ObserverID, b.now) {
+		return spatialEffect{kind: "actor_waited", message: b.jobLine(view.ObserverID, "table-wait", nil), entityID: view.ObserverID, entity: actor}, nil
+	}
 	if kind := action.Hobby(); kind != "" {
 		return b.planHobby(view.ObserverID, actor, p, kind)
 	}

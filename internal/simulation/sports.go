@@ -358,7 +358,7 @@ func (b *Town) playContest(g *Contest, move string) string {
 	if id == b.playerID() {
 		who = "You"
 	}
-	skill := b.SportSkills[g.Name][id]
+	skill := b.sportEdge(g.Name, id)
 	salt := uint64(g.Started)*1000003 + uint64(g.Round)*8
 	g.Round++
 	var line string
@@ -397,6 +397,9 @@ func (b *Town) advanceContests(primary Event, events []Event, clock *Timeline) (
 		g, playing := b.Contests[name]
 		var line string
 		if playing {
+			if b.groupAway(g.Players[:], t) {
+				continue
+			}
 			if fieldSport(name) && !b.onField(g.Players[0]) || slices.ContainsFunc(g.Players[:], func(id string) bool {
 				return id != "" && (!b.sportPlace(id, name) || !b.Entities[id].aware() || b.sportDuty(id, t))
 			}) {

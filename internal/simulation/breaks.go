@@ -69,7 +69,7 @@ func (b *Town) breakPrompt(id string, e *SpatialEntity, action ActionKind, tick 
 	if action == ActionRest || action == ActionSleep || action == ActionNap || action == ActionWait {
 		return ""
 	}
-	need := b.breakNeed(id, *e, tick, action, false)
+	need := b.breakNeed(id, *e, tick, action, b.tableTurn(action))
 	if need == "" || need == e.Pause.Offered {
 		return ""
 	}

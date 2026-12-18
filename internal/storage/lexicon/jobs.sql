@@ -9,7 +9,13 @@ INSERT INTO slot_word VALUES
 
 CREATE TABLE activity(id TEXT PRIMARY KEY, leave_at TEXT, cover INTEGER, far_food INTEGER, far_toilet INTEGER, exertion INTEGER);
 INSERT INTO activity VALUES
- ('work','',1,0,0,55), ('water','',0,0,0,35), ('study','',0,0,0,0);
+ ('work','',1,0,0,55), ('water','',0,0,0,35), ('study','',0,0,0,0),('practice','',0,0,0,65),('train','',0,0,0,25),
+ ('cards','turn',0,0,0,0),('poker','turn',0,0,0,0),('bridge','turn',0,0,0,0),
+ ('chess','turn',0,0,0,0),('draughts','turn',0,0,0,0),('darts','turn',0,0,0,40),
+ ('skittles','turn',0,0,0,35),('football','turn',1,0,0,14),('cricket','turn',1,0,0,18),
+ ('athletics','turn',0,0,0,12),('rugby','turn',1,0,0,13),('sport','turn',0,0,0,22),
+ ('skipping','turn',0,0,0,14),('hopscotch','turn',0,0,0,18),('tag','turn',0,0,0,12),
+ ('hide-and-seek','turn',0,0,0,21),('marbles','turn',0,0,0,35),('look_for_bugs','risk',0,0,0,45);
 INSERT INTO pattern SELECT 'activity-data',json_group_object(id,json_object(
  'Leave',leave_at,'Cover',json(iif(cover,'true','false')),
  'FarFood',json(iif(far_food,'true','false')),'FarToilet',json(iif(far_toilet,'true','false')),
@@ -147,3 +153,7 @@ INSERT INTO slot_word VALUES
  ('phrase','job-refuse','“I remember what happened last time. I won’t serve you today.”','{}'),
  ('phrase','job-refuse','“You’ll have to take your business elsewhere for a while.”','{}'),
  ('phrase','job-refuse','“Out. I’ve had enough trouble here.”','{"nature":"prickly"}');
+INSERT INTO pattern VALUES ('job-table-wait','{phrase:job-table-wait}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-table-wait','The others are taking a break. Your place is safe.','{}'),
+ ('phrase','job-table-wait','There’s a pause in play. You can pick up where you left off.','{}');

@@ -305,7 +305,7 @@ func (b *Town) cricketEdge(id string) (coord, strength, skill int) {
 	if strength < 1 {
 		strength = 1
 	}
-	return coord, strength, skill
+	return coord, strength, skill + b.BodyModifier(id, b.now)
 }
 
 func (b *Town) cricketKept(id string, salt uint64) bool {

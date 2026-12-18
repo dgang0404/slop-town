@@ -36,7 +36,7 @@ func (b *Town) tagTurn(g *Contest, move string, salt uint64) string {
 		if turn {
 			stat = e.Coordination
 		}
-		return stat + e.Perception + b.SportSkills["tag"][id]
+		return stat + e.Perception + b.sportEdge("tag", id)
 	}
 	cut, swerve := tactic(chase), tactic(dodge)
 	chance := 40 + 2*(edge(chase, cut)-edge(dodge, swerve))

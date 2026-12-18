@@ -127,6 +127,10 @@ func (b *Town) breakRounds(tick int64) {
 		if e.BusyUntil < tick {
 			action = ""
 		}
+		game := b.gameOf(id)
+		if game != "" {
+			action = game
+		}
 		_, start, end, on := b.shiftHere(id, tick)
 		if on {
 			action = ActionWork
@@ -138,7 +142,7 @@ func (b *Town) breakRounds(tick int64) {
 		}
 		b.exert(&e, action)
 		b.Entities[id] = e
-		need := b.breakNeed(id, e, tick, action, false)
+		need := b.breakNeed(id, e, tick, action, game != "")
 		if need == ActionToilet {
 			continue
 		}

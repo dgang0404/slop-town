@@ -51,7 +51,7 @@ func (b *Town) planHobby(id string, actor SpatialEntity, p Proposal, kind string
 	if !slices.ContainsFunc(actor.Hobbies, func(other Hobby) bool {
 		return other.LastPractice > 0 && b.now-other.LastPractice < strengthPracticeGap
 	}) {
-		if seededSample(b.Seed, key+"/learning", uint64(b.now))%4 != 0 {
+		if b.check(key+"/learning", uint64(b.now), b.rangeFor("learning/"+id, 5, 8), modifier(actor.Curious), b.BodyModifier(id, b.now)) {
 			b.practice(&h.Skill, &h.Sessions, &h.LastPractice, maxStat, b.now)
 		}
 		h.LastPractice = max(1, b.now)

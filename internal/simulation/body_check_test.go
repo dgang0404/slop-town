@@ -89,3 +89,25 @@ func TestNeedsSixResume(t *testing.T) {
 		}
 	}
 }
+
+func TestNeedsSixGames(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	for _, id := range []string{b.playerID(), b.TownsfolkID(1)} {
+		e := b.Entities[id]
+		e.Hungry = false
+		e.Intellect = maxStat
+		e.Asleep = false
+		b.Entities[id] = e
+		cards, darts := b.cardEdge(id), b.sportEdge("darts", id)
+		_, _, ball := b.footballEdge(id)
+		e.Hungry = true
+		b.Entities[id] = e
+		_, _, after := b.footballEdge(id)
+		if b.cardEdge(id) >= cards || b.sportEdge("darts", id) >= darts || after >= ball {
+			t.Fatal(id)
+		}
+		if b.breakNeed(id, e, 1, ActionCards, false) != "" || b.breakNeed(id, e, 1, ActionCards, true) == "" {
+			t.Fatal("turn boundary")
+		}
+	}
+}
