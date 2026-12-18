@@ -434,8 +434,8 @@ INSERT INTO pattern VALUES
  ('social-stop-dating','{phrase:social-stop-dating}'),
  ('social-stop-dating-yes','{phrase:social-stop-dating-yes}');
 INSERT INTO slot_word VALUES
- ('phrase','social-casual','How about a date, no promises,','{}'),
- ('phrase','social-casual','Would you like to keep it casual and meet for a date','{}'),
+ ('phrase','social-casual','How about a casual date','{}'),
+ ('phrase','social-casual','Let’s keep it casual. Would you like to meet for a date','{}'),
  ('phrase','social-casual-yes','Yes, I’d like a date. Let’s see how it goes.','{}'),
  ('phrase','social-casual-yes','That sounds good. Just a date for now.','{}'),
  ('phrase','social-casual-no','No thanks. I’d rather leave it there.','{}'),
@@ -448,7 +448,13 @@ INSERT INTO slot_word VALUES
  ('phrase','social-exclusive-no','No. I don’t want to make that promise.','{}'),
  ('phrase','social-stop-dating','I’d like to stop going on dates together.','{}'),
  ('phrase','social-stop-dating','I don’t want another date. Let’s leave it there.','{}'),
- ('phrase','social-stop-dating-yes','All right. I won’t ask again.','{}'),
+ ('phrase','social-stop-dating-yes','All right. I’ll give you space.','{}'),
  ('phrase','social-stop-dating-yes','I hear you. Thanks for telling me.','{}'),
  ('phrase','social-casual','Could we take it slowly and have a date','{"nature":"introverted"}'),
  ('phrase','social-exclusive','I’ve thought about this a lot. Could we be a couple and see only each other?','{"nature":"introverted"}');
+
+-- The typed command and conversation choice ask for the same commitment.
+UPDATE pattern SET body='after a date, ask to be an exclusive couple'
+ WHERE id='walk-out-command-note';
+UPDATE command_hint SET hint=(SELECT body FROM pattern WHERE id='walk-out-command-note')
+ WHERE prefix='walk out';
