@@ -35,3 +35,15 @@ func TestPersonalGreeting(t *testing.T) {
 		}
 	}
 }
+
+func TestPersonalGreetingWithoutAnIntroduction(t *testing.T) {
+	b := villageAt(t, Hard, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	if b.knowsGreeting(z, a) {
+		t.Fatal("started familiar")
+	}
+	b.beginWalkingOut(a, z, 1)
+	if b.introducedTo(z, a) || !b.knowsGreeting(z, a) || !b.knowsGreeting(a, z) {
+		t.Fatal("partners need an introduction")
+	}
+}

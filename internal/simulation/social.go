@@ -17,7 +17,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	}
 	choices := b.answerOffers(id, other)
 	choices = append(choices, b.socialChoice(id, other, "shake", "personal"))
-	if b.familiar(id, other) || b.isFamily(id, other) {
+	if b.knowsGreeting(id, other) {
 		choices = append(choices, b.socialChoice(id, other, "salute", "personal"))
 	}
 	if w := b.Entities[id].WitnessedWedding; w != nil && other != w.A && other != w.Z {

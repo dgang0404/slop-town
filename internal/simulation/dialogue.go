@@ -616,7 +616,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		}
 	case "greet":
 		x.Reply = b.greetReply()
-		if b.familiar(listener, speaker) || b.isFamily(listener, speaker) {
+		if b.knowsGreeting(listener, speaker) {
 			x.Reply = b.greetKnownReply()
 			if b.cameToSee(listener, speaker, b.now) {
 				x.Reply = b.phrase("seek-greet-back", "Good to see you.") // They came looking for you (seek.go).
