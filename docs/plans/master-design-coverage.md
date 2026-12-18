@@ -55,7 +55,7 @@ What the words in the "Where it stands" column mean:
 | 13 | Making the player: background, reason for being in town | Gap 10: difficulty sets where you live; no chosen background or reason |
 | 13 | Death and failure | Decided: no deaths in base fights; the law always wins |
 | 13.1 | Personality levels | Built as five traits with both ends strong ([stats](stats.md)) |
-| 13.2 | A hidden purpose for each seed, fair to find | The mystery is built; other purposes are A19 |
+| 13.2 | A hidden purpose for each seed, fair to find | The mystery is built, and so are four more kinds (A19, [hidden purposes](hidden-purposes.md)) |
 | 13.3 | Difficulty | Built ([difficulty](difficulty.md)) |
 | 13.4 | Getting better by doing | Built for the stats and work; more with jobs (A5) |
 | 14.1–14.4 | The lexicon in layers; size targets (3,000–10,000 entries early) | Built as the word catalog; the words push grows it |

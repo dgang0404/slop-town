@@ -180,14 +180,12 @@ func (b *Town) unfair(p Purpose) string {
 }
 
 // oweFromBefore makes the debt, lent before the story began: the money is
-// long gone, and it is more than the keeper has.
+// long gone, and it is more than the keeper has in their purse.
 func (b *Town) oweFromBefore(p Purpose, n int) {
 	key := fmt.Sprint("purpose/", n, "/debt")
-	k := b.Entities[p.Keeper]
-	k.Money = min(k.Money, shopperKeeps)
-	b.Entities[p.Keeper] = k
+	amount := max(b.loanAmount()*int64(b.rangeFor(key, 4, 9)), b.Entities[p.Keeper].Money+b.loanAmount())
 	b.Debts = append(slices.Clip(b.Debts), Debt{Lender: p.Other, Borrower: p.Keeper,
-		Amount: b.loanAmount() * int64(b.rangeFor(key, 4, 9)), Day: 1, Due: int64(b.rangeFor(key+"/due", 1+dueLeast, 1+dueMost))})
+		Amount: amount, Day: 1, Due: int64(b.rangeFor(key+"/due", 1+dueLeast, 1+dueMost))})
 }
 
 // avoids reports whether someone keeps out of this person's way today: they
