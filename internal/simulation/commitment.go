@@ -103,4 +103,10 @@ func (b *Town) moveTogether(a, z string) {
 	leave.Members = nil
 	leave.Vacant = true
 	b.residentIndex = nil
+	b.nameDoors()
+	if h := b.Home; h != nil && h.Door != "" {
+		d := b.Entities[h.Door]
+		d.Name = b.doorName(h)
+		b.Entities[h.Door] = d
+	}
 }
