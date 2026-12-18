@@ -119,6 +119,7 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, asked int, tick int64, addressed bool) (busy, more bool, stop string) {
 	was := before.Entities[actorID]
 	actor := b.Entities[actorID]
+	b.relieve(&actor, action, tick)
 	if action != ActionStudy && was.BusyWith == ActionStudy && was.ReadingFrom > 0 && tick > was.ReadingFrom {
 		b.finishStudy(actorID, &actor, tick) // A sitting cut short still counts (reading.go).
 		actor.BusyWith, actor.BusyUntil, actor.ReadingFrom = "", 0, 0
@@ -165,6 +166,7 @@ func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
 		return
 	}
 	actor := b.Entities[id]
+	b.relieve(&actor, action, tick)
 	if actor.BusyWith == ActionStudy && actor.ReadingFrom != 0 {
 		b.finishStudy(id, &actor, tick)
 	}

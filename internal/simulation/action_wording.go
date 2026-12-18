@@ -150,6 +150,9 @@ var longActionPhraseIDs = []string{
 }
 
 func (setup TownSetup) addActionPhrases(b *Town) error {
+	if err := b.loadActivities(setup.Phrases); err != nil {
+		return err
+	}
 	if setup.Phrases == nil {
 		return nil
 	}

@@ -114,6 +114,7 @@ type SpatialEntity struct {
 	ShadowDrift          *shadowMix       `json:",omitempty"`
 	Mood                 int              `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
 	MoodFade             int              `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
+	ReliefAt             map[string]int64 `json:",omitempty"`
 	BusyWith             ActionKind       `json:",omitempty"` // A long action on town time that is still going on.
 	BusyUntil            int64            `json:",omitempty"` // The last tick of that action.
 	SeekingRestSpot      bool             `json:",omitempty"`
@@ -372,6 +373,7 @@ type Town struct {
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	TownStory            *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
 	PrepCell             CellPosition                `json:",omitempty"`
+	Rules                ActivityRules               `json:",omitempty"`
 	Shadow               *ShadowRates                `json:",omitempty"`
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
@@ -760,6 +762,9 @@ func (b *Town) PositionOf(id string) (CellPosition, error) {
 
 // Validate checks space references and every entity's chain of parents.
 func (b *Town) Validate() error {
+	if err := b.Rules.validate(); err != nil {
+		return err
+	}
 	if b.Shadow != nil {
 		if err := b.Shadow.validate(); err != nil {
 			return err

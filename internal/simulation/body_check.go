@@ -27,6 +27,11 @@ func (b *Town) BodyModifier(id string, tick int64) int {
 	case b.groggy(e) || e.Fatigue >= fatigueLimit:
 		loss += cost("weary", 1, 2)
 	}
+	for key := range b.Rules.Needs {
+		if s := b.needStage(e, key, tick); s.After > 0 {
+			loss += cost(key, s.Low, s.High)
+		}
+	}
 	return -loss
 }
 func (b *Town) peckish(id string, tick int64) bool {

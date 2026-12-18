@@ -68,6 +68,7 @@ type Pack struct {
 	Plays            *ListEdit[Play]       // Shakespeare's plays as story shapes (plays.go).
 	SupplyLinks      *ListEdit[SupplyLink] // Which kinds of business supply which (supply_chains.go).
 	Themes           []string              // Mod-only themes the pack switches on, such as "death".
+	Rules            ActivityRules         `json:",omitempty"`
 	Shadow           *ShadowRates          `json:"shadow,omitempty"`
 	Words            []TaggedWord
 	Voice            map[string]string // How the pack tells catalog lines, by id (pack_voice.go).
@@ -96,6 +97,7 @@ type TownContent struct {
 	SupplyLinks      []SupplyLink        `json:",omitempty"` // The base list when empty (supply_chains.go).
 	OwnSupplyLinks   bool                `json:",omitempty"` // A pack replaced the links, the workplace's own among them (supply_chains.go).
 	Themes           []string            `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
+	Rules            ActivityRules       `json:",omitempty"`
 	Shadow           *ShadowRates        `json:"shadow,omitempty"`
 	Words            []TaggedWord        `json:",omitempty"`
 	Voice            map[string]string   `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
@@ -194,6 +196,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 			if !slices.Contains(c.Themes, theme) {
 				c.Themes = append(c.Themes, theme)
 			}
+		}
+		if err := c.Rules.merge(p.Rules); err != nil {
+			return nil, err
 		}
 		if p.Shadow != nil {
 			if err := p.Shadow.validate(); err != nil {

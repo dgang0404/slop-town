@@ -42,3 +42,24 @@ func TestNeedsSixStages(t *testing.T) {
 		}
 	}
 }
+
+func TestActivitySixData(t *testing.T) {
+	b := villageAt(t, Easy, 44).town
+	if b.activity("new") != (Activity{}) {
+		t.Fatal("unsafe default")
+	}
+	if err := b.Rules.merge(ActivityRules{Activities: map[string]Activity{"new": {Leave: "turn", FarFood: true}}, Needs: map[string]NeedRule{"cold": {ActionRest, []NeedStage{{10, 1, 2}, {20, 3, 4}}}}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{b.playerID(), b.TownsfolkID(1)} {
+		e := b.Entities[id]
+		e.WokeAt = 1
+		b.Entities[id] = e
+		loss := b.BodyModifier(id, 23)
+		b.relieve(&e, ActionRest, 23)
+		b.Entities[id] = e
+		if b.BodyModifier(id, 23)-loss < 3 || !b.activity("new").FarFood {
+			t.Fatal(id)
+		}
+	}
+}
