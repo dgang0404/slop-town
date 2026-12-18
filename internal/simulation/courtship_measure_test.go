@@ -104,3 +104,42 @@ func TestCourtshipOverThreeWeeks(t *testing.T) {
 		})
 	}
 }
+
+// How often is there even a possible match at the start? Count eligibility
+// only, without guessing who will actually meet, feel anything or agree.
+func TestCourtshipOpportunities(t *testing.T) {
+	scenario(t)
+	total, possible, autonomous := 0, 0, 0
+	for seed := int64(1); seed <= 32; seed++ {
+		b := townWith(t, seed, TownTown, 0, -1, nil).town
+		compatible := func(id, z string) bool {
+			pref := b.Entities[id].Attraction
+			return b.courtshipFree(id) && b.adults(id, z) && (b.canFancy(id, z) || pref == "no one" || pref == "none")
+		}
+		for _, id := range b.sortedActors() {
+			e := b.Entities[id]
+			if !b.courtshipFree(id) || e.Goal != goalLove || e.GoalMet != 0 {
+				continue
+			}
+			total++
+			all, npcs := 0, 0
+			for _, z := range b.sortedActors() {
+				if !compatible(id, z) || !compatible(z, id) {
+					continue
+				}
+				all++
+				if z != b.playerID() && id != b.playerID() {
+					npcs++
+				}
+			}
+			if all > 0 {
+				possible++
+			}
+			if npcs > 0 {
+				autonomous++
+			}
+			t.Logf("seed %d %s candidates %d without player input %d", seed, e.Name, all, npcs)
+		}
+	}
+	t.Logf("hopefuls %d possible %d without player input %d", total, possible, autonomous)
+}
