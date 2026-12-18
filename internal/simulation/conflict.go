@@ -58,9 +58,9 @@ func (b *Town) residentBonds(a, z string) []DialogueChoice {
 		case "confess":
 			return !b.chance("honesty/"+a, day, noticeOutOf, int64(e.Warm+e.Nerves-e.Careful))
 		case "quarrel":
-			return !b.chance("quarrel/"+a+"/"+z, day, 100, int64(pressure))
+			return !b.chance("quarrel/"+a+"/"+z, day, uint64(b.rangeFor("patience/"+a, 100, 200)), int64(pressure))
 		case "split", "divorce", "apart", "silence", "fallout":
-			return (!r.AtOdds && !r.Jealous && !r.Separated) || !b.chance("end/"+a+"/"+z, day, noticeOutOf, int64(pressure-e.Affection[z]+e.Irritated+b.loveShift(a, z, "split")))
+			return (!r.AtOdds && !r.Jealous && !r.Separated) || !b.chance("end/"+a+"/"+z, day, uint64(b.rangeFor("endurance/"+a, noticeOutOf, 100)), int64(pressure-e.Affection[z]+e.Irritated+b.loveShift(a, z, "split")))
 		}
 		return false
 	})

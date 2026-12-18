@@ -131,6 +131,7 @@ type SpatialEntity struct {
 	OutTogether          *SharedTrip      `json:",omitempty"`
 	WitnessedWedding     *WeddingNotice   `json:",omitempty"`
 	DateEvidence         *DateEvidence    `json:",omitempty"`
+	StrollUntil          int64            `json:",omitempty"`
 	ListeningThrough     int64            `json:",omitempty"`
 	Attention            string           `json:",omitempty"` // The actor this listener is following.
 	Embarrassed          int              `json:",omitempty"` // Intensity 1 to 3.

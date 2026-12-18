@@ -4,6 +4,7 @@ package simulation
 import (
 	"fmt"
 	"maps"
+	"slices"
 )
 
 // Regulars (the owner's decision, 12 December 2026). Townsfolk who keep
@@ -43,7 +44,8 @@ func (b *Town) noticeRegulars(scope Scope, tick int64) map[string][]string {
 		}
 		byPlace[e.Placement.Cell.FloorID] = append(byPlace[e.Placement.Cell.FloorID], id)
 	}
-	for _, here := range byPlace {
+	for _, floor := range slices.Sorted(maps.Keys(byPlace)) {
+		here := byPlace[floor]
 		for i, id := range here {
 			e := b.Entities[id]
 			if len(here) < 2 {

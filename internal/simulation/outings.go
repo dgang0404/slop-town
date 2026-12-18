@@ -101,6 +101,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.sharedTripTurn(id, e, tick, act); ok {
 		return effect
 	}
+	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
+		return effect
+	}
 	if effect, ok := b.hobbyTrip(id, e, tick, act); ok {
 		return effect // An evening out for a hobby (hobby_trip.go).
 	}
@@ -508,6 +511,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if p := b.Entities[id].Partner; p != "" && b.homeOf(p) != nil && b.homeOf(p) != b.homeOf(id) {
 		options = append(options, option{seekPrefix + p, []string{needFamily, needCompany}}) // Wherever they are (seek.go).
+	}
+	if who := b.companionToSeek(id, townDay(tick)); who != "" {
+		options = append(options, option{seekPrefix + who, []string{needCompany, needAir}})
 	}
 	if friend := b.friendToSeek(id, townDay(tick)); friend != "" {
 		options = append(options, option{seekPrefix + friend, []string{needCompany, needCompany}}) // Someone in particular (seek.go).

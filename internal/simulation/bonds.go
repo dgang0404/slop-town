@@ -79,7 +79,7 @@ func (b *Town) willing(id, other string, day int64) bool {
 
 func eagerness(e SpatialEntity) int { return e.Mood + e.Outgoing - traitMiddle }
 func (b *Town) declined(a, z string, day int64) {
-	until := day + int64(b.rangeFor("refusal/"+a, 1, b.coolWait(a)))
+	until := day + int64(b.rangeFor("refusal/"+a, 1, b.askLevel(a)))
 	for _, p := range [][2]string{{a, z}, {z, a}} {
 		b.changeBond(p[0], p[1], func(r *Bond) { r.RefusedUntil = until })
 	}
@@ -87,7 +87,7 @@ func (b *Town) declined(a, z string, day int64) {
 
 func (b *Town) meetAgain(a, z string, day int64) {
 	e := b.Entities[a]
-	if e.SeenDays[z] > 1 && !b.distrusts(a, z) && b.chance("friend/meet/"+a+"/"+z, uint64(day), noticeOutOf, int64(e.Warm+b.Entities[z].Charm+e.Mood)) {
+	if e.SeenDays[z] > 1 && !e.Bonds[z].Estranged && !b.distrusts(a, z) && b.chance("friend/meet/"+a+"/"+z, uint64(day), uint64(b.rangeFor("friendly/"+a, maxOutgoing, noticeOutOf)), int64(e.Warm+b.Entities[z].Charm+e.Mood)) {
 		b.warmTo(a, z)
 	}
 	if e.Partner == z || e.Bonds[z].Rank > 0 {

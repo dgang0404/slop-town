@@ -51,7 +51,7 @@ func (b *Town) growClose(id, other string, day int64) {
 	if e.DrawnDay[other] == day || e.DrawnTo[other] >= maxDrawn {
 		return
 	}
-	if b.careful(id) && !b.likes(other, id) {
+	if b.careful(id) && !b.likes(id, other) && !b.trusts(id, other) {
 		return
 	}
 	chance := 40 + int(seededSample(b.Seed, "close/pace/"+id, 0)%21) // 40 to 60.
@@ -60,12 +60,12 @@ func (b *Town) growClose(id, other string, day int64) {
 		chance = 25 + int(seededSample(b.Seed, "close/careful/"+id, 0)%16) // 25 to 40.
 	case b.easygoing(id):
 		chance = 55 + int(seededSample(b.Seed, "close/easy/"+id, 0)%26) // 55 to 80.
-		if !b.likes(other, id) && !b.chance("close/misjudge/"+id, uint64(day), uint64(100), int64(18)) {
+		if !b.likes(id, other) && !b.chance("close/misjudge/"+id, uint64(day), 100, int64(b.rangeFor("impulse/"+id, 40, 70))) {
 			return
 		}
 	}
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
-		chance += 25
+		chance += b.rangeFor("hope/"+id, 20, 35)
 	}
 	chance += b.loveShift(id, other, "draw")
 	if !b.chance("close/grow/"+id+"/"+other, uint64(day), uint64(100), int64(chance)) {
@@ -225,7 +225,7 @@ func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
 		chance += b.rangeFor("liking/"+id, traitMiddle, maxOutgoing) + eagerness(b.Entities[id])
 	}
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
-		chance += 15
+		chance += b.rangeFor("hope/answer/"+id, traitMiddle, noticeOutOf)
 	}
 	return b.chance("close/answer/"+id+"/"+other, uint64(day), uint64(100), int64(chance))
 }
@@ -310,7 +310,7 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 		if other == id || !inReach(e.Placement.Cell, b.Entities[other].Placement.Cell) || !b.readyToWalkOut(id, other) { // Reach first: it is cheap.
 			continue
 		}
-		if !b.Entities[other].aware() {
+		if !b.Entities[other].aware() || b.Entities[other].HeldUntil != 0 || b.residentBusy(other, tick) {
 			continue
 		}
 		ask = append(ask, other)
@@ -320,8 +320,9 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 	}
 	chance := 20 + int(seededSample(b.Seed, "close/ask/"+id, 0)%21) // 20 to 40.
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
-		chance *= 3
+		chance *= b.rangeFor("hope/try/"+id, 2, drawnAskMost)
 	}
+	chance += e.Outgoing + e.Charm + e.Mood
 	if !b.chance("close/try/"+id, uint64(tick), uint64(1000), int64(chance)) {
 		return planned
 	}
