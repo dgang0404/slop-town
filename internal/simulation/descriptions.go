@@ -6,7 +6,7 @@ import "slices"
 var roomLines = []string{"room-threshold", "room-hush", "room-light", "room-clock"}
 var roomDetails = []string{"room-trail", "room-sill", "room-colour"}
 
-func descriptionIDs() []string { return slices.Concat(roomLines, roomDetails) }
+func descriptionIDs() []string { return slices.Concat(roomLines, roomDetails, objectLines) }
 
 func (b *Town) fragment(ids []string, m wordMoment, vars map[string]string) string {
 	id := ids[seededSample(b.Seed, "fragment/"+m.key, 0)%uint64(len(ids))]
@@ -31,4 +31,16 @@ func (b *Town) roomWords(at CellPosition, close bool) string {
 		return b.fragment(roomDetails, m, nil)
 	}
 	return b.fragment(roomLines, m, nil)
+}
+
+var objectLines = []string{"history-stamp", "history-hand", "history-colour", "history-trace"}
+
+// The saved ID travels with the object. Its history uses neither the
+// holder's location nor the observer's day or mood.
+func (b *Town) objectHistory(ref string) string {
+	e := b.Entities[ref]
+	if e.Food || e.PickedTick != 0 || e.RequestedItem != "" || e.Kind != Container && e.Kind != Bench && (e.Kind != Item || !e.Portable) {
+		return ""
+	}
+	return b.fragment(objectLines, wordMoment{stable: true, key: "object/" + ref}, nil)
 }

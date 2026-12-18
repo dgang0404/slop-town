@@ -20,3 +20,14 @@ INSERT INTO slot_word VALUES
  ('phrase','smell','leather polish','{"place":"cobbler"}'),('phrase','smell','bay rum','{"place":"barber"}'),
  ('phrase','smell','cut stems','{"place":"florist"}'),('phrase','smell','rope and oil','{"place":"hardware-shop"}'),
  ('phrase','smell','coal smoke','{"era":"historical"}'),('phrase','smell','filtered air','{"setting":"colony"}');
+
+INSERT INTO pattern VALUES
+ ('history-stamp','The maker left a mark, a {noun:emblem} inside a {noun:shape}.'),
+ ('history-hand','A {noun:emblem} has been scratched into it, {adverb:carefully} enough to count the strokes.'),
+ ('history-colour','One side has faded to the colour of {phrase:faded}. It must have spent years by a window.'),
+ ('history-trace','The outline of a {noun:shape} remains where a label once was, the old colour {adjective:shining} inside it.');
+INSERT INTO slot_word(role,list,word) VALUES
+ ('noun','emblem','wren'),('noun','emblem','fox'),('noun','emblem','hare'),('noun','emblem','little ship'),
+ ('noun','shape','circle'),('noun','shape','diamond'),('noun','shape','crescent'),('noun','shape','square'),
+ ('adverb','carefully','deeply'),('adverb','carefully','clearly'),('adverb','carefully','neatly'),
+ ('phrase','faded','old paper'),('phrase','faded','weak tea'),('phrase','faded','a seashell'),('phrase','faded','milk glass');

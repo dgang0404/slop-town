@@ -93,5 +93,11 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	if look := b.weaponLook(target); look != "" && inReach(observer, at) {
 		finding += b.examineWeaponLookSuffix(look) // Its build, to match against a wound (depth.go).
 	}
-	return finding + ".", detail
+	finding += "."
+	if inReach(observer, at) && !b.dimAt(at) {
+		if history := b.objectHistory(ref); history != "" {
+			finding += " " + history
+		}
+	}
+	return finding, detail
 }

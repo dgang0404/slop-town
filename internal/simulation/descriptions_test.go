@@ -27,3 +27,24 @@ func TestRoomWordsStayWithPlaces(t *testing.T) {
 		t.Fatal(seen)
 	}
 }
+
+func TestHistorySurvivesMovingAnItem(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	ref := b.startingUtensilID()
+	line := b.objectHistory(ref)
+	if line == "" || strings.Contains(line, "{") {
+		t.Fatal(line)
+	}
+	e := b.Entities[ref]
+	e.Placement = Placement{HolderID: b.playerID()}
+	b.Entities[ref] = e
+	b.now += minutesPerDay
+	if b.objectHistory(ref) != line {
+		t.Fatal("history changed hands")
+	}
+	e.Food = true
+	b.Entities[ref] = e
+	if b.objectHistory(ref) != "" {
+		t.Fatal("a maker's mark on food")
+	}
+}
