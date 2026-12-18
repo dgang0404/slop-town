@@ -110,3 +110,20 @@ func TestRelationshipOfferAndNo(t *testing.T) {
 		t.Fatal("no ignored")
 	}
 }
+
+func TestRelationshipRejectsImpossibleSaves(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	b.changeBond(a, z, func(r *Bond) { r.Rank = 2 })
+	if b.Validate() == nil {
+		t.Fatal("accepted one-sided close friendship")
+	}
+	b.changeBond(z, a, func(r *Bond) { r.Rank = 2 })
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	withTraits(b, z, func(e *SpatialEntity) { e.Attraction = "none"; e.DrawnTo = map[string]int{a: 1} })
+	if b.Validate() == nil {
+		t.Fatal("accepted attraction outside orientation")
+	}
+}

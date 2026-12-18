@@ -1080,6 +1080,9 @@ func (b *Town) Validate() error {
 		if !b.validAffection(id, e) {
 			return fmt.Errorf("invalid affection for %q", id)
 		}
+		if err := b.validSocial(id, e); err != nil {
+			return err
+		}
 		if err := b.validDrawn(id, e); err != nil {
 			return err
 		}

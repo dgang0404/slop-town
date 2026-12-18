@@ -365,7 +365,7 @@ func (b *Town) validDrawn(id string, e SpatialEntity) error {
 	}
 	check := func(m map[string]int, days map[string]int64, levels bool) error {
 		for who, n := range m {
-			if b.Entities[who].Kind != Actor || who == id || levels && (n < 1 || n > maxDrawn) {
+			if b.Entities[who].Kind != Actor || who == id || b.isChild(id) || b.isChild(who) || !b.matchesAttraction(id, who) || levels && (n < 1 || n > maxDrawn) {
 				return fmt.Errorf("invalid closeness for %q", id)
 			}
 		}

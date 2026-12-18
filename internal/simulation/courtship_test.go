@@ -39,6 +39,7 @@ func TestCourtshipGrowsOneWay(t *testing.T) {
 		t.Fatal("need two unattached grown-ups")
 	}
 	likeALot(b, other, a)
+	likeALot(b, a, other)
 	withTraits(b, a, func(e *SpatialEntity) { e.Attraction = "any"; e.Careful, e.Goal, e.GoalMet = 9, "", 0 })
 	careful := 0
 	for day := int64(1); day <= 40; day++ {

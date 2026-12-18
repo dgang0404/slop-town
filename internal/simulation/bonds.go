@@ -32,6 +32,9 @@ func (b *Town) changeBond(a, z string, change func(*Bond)) {
 }
 
 func (b *Town) adults(a, z string) bool {
+	if h := b.Home; h != nil && h.Reason == "cousin" && ((a == h.Owner && z == h.Host) || (a == h.Host && z == h.Owner)) {
+		return false
+	}
 	if a == z || b.isChild(a) || b.isChild(z) || b.isFamily(a, z) || b.related(a, z) {
 		return false
 	}
@@ -48,6 +51,9 @@ func (b *Town) canFancy(a, z string) bool {
 	if !b.adults(a, z) {
 		return false
 	}
+	return b.matchesAttraction(a, z)
+}
+func (b *Town) matchesAttraction(a, z string) bool {
 	who := b.Entities[z].Identity
 	switch b.Entities[a].Attraction {
 	case "women":
@@ -95,7 +101,7 @@ func (b *Town) meetAgain(a, z string, day int64) {
 	}
 }
 func (b *Town) kin(a, z string) bool {
-	return b.Entities[a].Partner != z && (b.related(a, z) || b.isFamily(a, z))
+	return b.Entities[a].Partner != z && !b.Entities[a].Bonds[z].Former && (b.related(a, z) || b.isFamily(a, z))
 }
 func (b *Town) bondChoices(a, z string) []DialogueChoice {
 	e := b.Entities[a]
