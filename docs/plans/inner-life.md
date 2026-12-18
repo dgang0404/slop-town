@@ -371,7 +371,7 @@ The original walk-out rule grew into [B8](relationships.md) on 18 December. Peop
 
 The owner’s 15 December answer is built. Each person needs liking too unless a crush reaches their own higher threshold. Outgoing, charm, caution, mood, recent refusals and a hope of finding someone all affect the timing. A cautious person can wait for more signs that the feeling is returned. A crush cools at a personal pace.
 
-A single person can ask to walk out in reach, through talk or `walk out with NAME`. The person asked can say no. A player can leave a question unanswered. An existing couple can drift apart even if they were together when the town began. A marriage can lead to separation and reconciliation or divorce. For the three-week comparison across 32 seeds see [relationships](relationships.md#courtship-measurement).
+A single person can invite someone on a casual date through talk. After a shared date, either can ask for exclusivity in reach, through talk or `walk out with NAME`. Only a mutual yes meets the goal of finding love. The person asked can say no. A player can leave a question unanswered. An existing couple can drift apart even if they were together when the town began. A marriage can lead to separation and reconciliation or divorce. For the three-week comparison across 32 seeds see [relationships](relationships.md#courtship-measurement).
 
 ### Checks on the original 13 December build
 

@@ -22,8 +22,8 @@ A proposal from a townsperson to the player stays open briefly. A yes is checked
 ## Steps
 
 1. **Flirting.** A talk choice for someone you're drawn to or curious about: a compliment, teasing, a look held a moment too long. It's shaped by nature, mood and the seeded sense of humour ([humour](humour.md)). It can be taken well, missed, or taken badly. A flirt taken well can make the other person a little more drawn; a bad one can embarrass either of you. The player's choices follow their character, as the expletives pack does with swearing: an introverted, gentle character is offered fewer bold lines, a bold one fewer timid ones.
-2. **Dates.** A couple go somewhere together: the café, the pub, a walk, the cinema or theatre ([gym and entertainment](gym-and-entertainment.md)), a game at the card room. These are shared outings, set by the townsfolk's routines and asked for by the player. A date can go well or badly, and both remember it.
-3. **Getting serious.** Asking to marry, by nature and by how long the couple has walked out. Either can say no. A wedding is an event the town hears about and some people go to. A couple can move in together, and one home is given up.
+2. **Dates.** Single adults can date casually. A commitment is a separate question after an outing. A couple can also go somewhere together, including the café, the pub, a walk, the cinema or theatre ([gym and entertainment](gym-and-entertainment.md)), a game at the card room. These are shared outings, set by the townsfolk's routines and asked for by the player. A date can go well or badly, and both remember it.
+3. **Getting serious.** Both choose to see only each other. Later either may ask to marry, by nature and how long the couple has walked out. Either can say no. A wedding is an event the town hears about and some people go to. A couple can move in together, and one home is given up.
 4. **Changing and ending.** Quarrels and making up; breaking up on purpose, not only drifting; a couple the seed made can split too. Separation and divorce for married couples. Jealousy shows when someone you're with spends warm time with someone else. All of it is felt and shown through feelings and talk, never a meter.
 
 ## Friendship and family bonds work the same way (owner, 15 December 2026)
@@ -62,7 +62,7 @@ The [seven leanings](shadow-sides.md#shadow-sides-in-relationships) and receptio
 
 ## Courtship measurement
 
-`TestCourtshipOverThreeWeeks` uses seeds 1 through 32 in town-sized games. The player waits for 30,240 simulated minutes. The normal resolver commits each minute. Every town must pass validation at the end. A hopeful is a living single adult with an unmet goal of finding love at the start. A first partnership counts even if the relationship later ends. The four event counts use distinct pairs within each town, including existing couples for conflict and splits. Making peace can follow a separation even without an observed quarrel.
+`TestCourtshipOverThreeWeeks` uses seeds 1 through 32 in town-sized games. The player waits for 30,240 simulated minutes. The normal resolver commits each minute. Every town must pass validation at the end. A hopeful is a living single adult with an unmet goal of finding love at the start. A first partnership counts even if the relationship later ends. The four couple counts use distinct pairs within each town, including existing couples for conflict and splits. Making peace can follow a separation even without an observed quarrel.
 
 The starting cohort includes nine players who only wait and 40 other people. Of all 49 hopefuls, 38 start with at least one mutually compatible single person. For 31, at least one possible pairing needs no player action. Some people have no such opportunity at the start. New evening walks and visits give people chances to meet without choosing a match for them. Street regulars can take part while keeping their usual places.
 
@@ -71,3 +71,43 @@ The starting cohort includes nine players who only wait and 40 other people. Of 
 The owner asked for finding love to be less common than 11 of 49 hopefuls over three weeks. The seed now adds 5 to 20 points to an evening walk for someone hoping for love, down from 24 to 45. Repeated meetings add 5 to 15 points to the chance of growing drawn, down from 20 to 35. These are individual draws. No one is picked to succeed or fail. Compatibility, willingness and refusals work as before. The new rate needs the owner’s review.
 
 The owner also asked for casual dating before commitment. **Only a mutual agreement to get serious counts as finding love. Only exclusivity makes another date cheating.** A casual invitation may lead to an outing, another date or a decision to stop. Neither person promises exclusivity by going on a date. After a shared date the walk-out question explicitly asks to be an exclusive couple. A yes ends other casual arrangements. Silence or a no leaves both people single.
+
+### Three weeks across 32 seeds, 18 December 2026
+
+| Build | Hopefuls who found someone | Still paired at the end | Formed | Quarrelled | Made up | Split | Wall time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before, `dd0b7ff1` | 2/49 | 2 | 4 | 0 | 0 | 1 | 17m 21s |
+| In the first tuning run, `fdbe0c55` | 11/49 | 11 | 17 | 94 | 89 | 11 | 25m 10s |
+| Casual dating and a separate commitment, `9113c118` | 6/49 | 6 | 11 | 94 | 93 | 7 | 23m 31s |
+
+The baseline uses the same counting code on the original simulation. The earlier 0 of 31 in the cleanup plan came from a different count. The two baseline successes came on days 17 and 21. After tuning, hopefuls found someone in nine different towns, between days 8 and 19, with a median of day 17. The household check passed in all 32 towns in all three runs. Timings include concurrent checks.
+
+A smaller trial of the new relationship rules before the evening changes, seeds 1 through 8, found 0 of 16 hopefuls, no new pairs, 29 pairs quarrelling, 22 making up and 14 splitting in 7m 14s. Four of those towns failed the household check after divorce. The trial helped identify that fault and is excluded from the comparison.
+
+The revised run counted 50 casual outings with both people present, involving 24 distinct pairs. Nine of the 49 hopefuls went on at least one casual date. Six agreed to be exclusive, in six different towns, on days 7, 9, 13, 18, 19 and 19. All six were still paired at the end. Across all adults, 11 couples formed in ten towns. The run included accepted moves in 19 towns and divorces in five. The split column counts the loss of a partner, including divorce. Ending casual dates or taking time apart does not count as losing a partner. One in three hopefuls who dated had no commitment by the end.
+
+The second run changed both how often hopefuls seek company and what counts as finding someone. It cannot isolate the effect of either change. Two interim measurements were stopped when the owner chose casual dating. They are excluded. After the measured build, the typed invitation to the player gained the same explicit reply as a spontaneous invitation. Help and wording were updated too. The measurement uses a waiting player.
+
+### Checks on the branch
+
+Build, vet and unfiltered short tests passed for the simulation (1,162 s), lexicon (5 s) and terminal (328 s) on the revised version. The catalog rebuilt and matched its SQL. All 133 new line IDs were filled, printed and read. The final choices include stopping casual dates and answering the commitment question. A test checks that two casual relationships can coexist, and that choosing a partner clears earlier plans without turning them into secret dates.
+
+The full suite and printout replays were outside this step. The owner’s later plans cover general moves, ageing, new venues and the separate packs. None of those packs was started.
+
+### Branch commits
+
+| Work on `relationships` | Commits |
+| --- | --- |
+| Measurement and opportunities | `dd0b7ff1`, `6f96debb`, `9113c118` |
+| B5 greetings, passers and faces | `cbb3c0c2`, `790f3e17`, `e118d54c`, `424243b0`, `1dec1f13` |
+| B6 group talk | `a2720119`, `6995f4b2` |
+| B7 humour and catalog tags | `38900e43`, `a6db9d5f`, `ea6ec710`, `58d9e378`, `7259b1dc` |
+| B8 attraction, friends, family and outings | `9387f194`, `931af75e`, `f6a21c77`, `b0da8d38`, `076ccbd0`, `b0ed988a` |
+| Commitment, homes and families | `76e450c1`, `4189a46e`, `2ea51111`, `fdbe0c55` |
+| Weighing grief and breakups | `2a225bfd`, `78f38e42`, `c65b81ca`, `06694da7` |
+| Quarrels, endings, privacy and trust | `5e1267d7`, `27ffbfc3`, `42849337`, `2e76d4e4` |
+| Seven leanings in love | `a0112f75` |
+| Replies, witnesses, submission and restore | `64681d90`, `8138d578`, `57b5d5f7`, `2b3e46d2`, `3939ba1a` |
+| Evening encounters and tuning | `436f4764`, `4ef5fb37` |
+| Casual dating, exclusivity and dialogue | `1e85d0a9`, `078bfc0c`, `3f8b8626`, `93eb703f` |
+| Earlier plan updates | `cc6e4e32`, `e5dfe375` |
