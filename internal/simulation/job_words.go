@@ -82,4 +82,6 @@ var jobIDs = []string{
 	"job-teach-controls-enter",
 	"job-teach-controls-work",
 	"job-teach-controls-help",
+	"job-show",
+	"job-watch",
 }

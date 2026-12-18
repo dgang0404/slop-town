@@ -431,3 +431,12 @@ INSERT INTO pattern SELECT 'teaching-data',json_group_object(subject,json(lesson
  (SELECT subject,json_group_array(json_object('Line',words,'Depth',depth,'Rule',rule)) lessons FROM
  (SELECT * FROM how_to ORDER BY subject,step) GROUP BY subject);
 INSERT INTO pattern SELECT 'teaching-voices',json_group_object(nature,opener) FROM how_to_voice;
+INSERT INTO pattern VALUES ('job-show','{phrase:job-show} — {subject}?');
+INSERT INTO slot_word VALUES
+ ('phrase','job-show','Could you show me how it’s done','{}'),
+ ('phrase','job-show','Can we try it together','{}');
+INSERT INTO pattern VALUES ('job-watch','{phrase:job-watch}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-watch','Watch my hands, then you try.','{}'),
+ ('phrase','job-watch','Let me go first. You can have the next turn.','{}'),
+ ('phrase','job-watch','Take your time. I’ll go through it with you.','{"nature":"warm"}');

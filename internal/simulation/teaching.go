@@ -94,6 +94,9 @@ func (b *Town) teachingChoices(pupil, teacher string) []DialogueChoice {
 			ask = "repeat"
 		}
 		choices = append(choices, b.lessonChoice(pupil, key, ask))
+		if b.skillOf(pupil, key) < b.skillOf(teacher, key) && b.canShow(teacher, key) && b.canShow(pupil, key) {
+			choices = append(choices, b.lessonChoice(pupil, key, "show"))
+		}
 	}
 	return choices
 }
@@ -102,6 +105,9 @@ func (b *Town) lessonChoice(pupil, key, mode string) DialogueChoice {
 }
 func (b *Town) explain(pupil, teacher string, c DialogueChoice) spatialEffect {
 	mode, key, _ := strings.Cut(c.Line.Topic, "/")
+	if mode == "show" {
+		return b.demonstration(pupil, teacher, key, c)
+	}
 	x := Exchange{Statement: c.Line, Words: c.Words}
 	reply := func(line string) spatialEffect {
 		x.Reply = b.jobLine(teacher, line, nil)
@@ -138,6 +144,10 @@ func (b *Town) explain(pupil, teacher string, c DialogueChoice) spatialEffect {
 	return effect
 }
 func (b *Town) rememberExplanation(event Event) {
+	if event.Payload.Verdict == "shown-skill" {
+		b.session(event, event.ActorID, event.Payload.Target, event.Payload.Body, true, 0)
+		return
+	}
 	if event.Payload.Verdict != "taught" {
 		return
 	}
@@ -148,7 +158,9 @@ func (b *Town) rememberExplanation(event Event) {
 	if h == nil {
 		h = map[string]int{}
 	}
+	fresh := int(event.Payload.Delta) - h[key]
 	h[key] = max(h[key], int(event.Payload.Delta))
 	e.Teaching.Heard = h
 	b.Entities[id] = e
+	b.session(event, id, event.Payload.Target, key, false, fresh)
 }

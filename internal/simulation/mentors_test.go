@@ -56,3 +56,26 @@ func TestMentorSixExplanations(t *testing.T) {
 		t.Fatal("next steps")
 	}
 }
+
+func TestMentorSixShowing(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	id := b.playerID()
+	teacher := b.TownsfolkID(1)
+	e := b.Entities[teacher]
+	e.Warm = maxStat
+	e.CardsSkill = 2
+	e.Intellect = traitMiddle
+	e.Charm = traitMiddle
+	b.Entities[teacher] = e
+	u := b.Entities[id]
+	u.CardsSkill = 0
+	b.Entities[id] = u
+	for i := range 3 {
+		b.session(Event{Tick: int64(i + 1)}, id, teacher, "euchre", true, 0)
+	}
+	e = b.Entities[teacher]
+	if b.skillOf(id, "euchre") != 2 || e.CharmTick == 0 || e.IntellectTick == 0 {
+		t.Fatal("practice or cap")
+	}
+}
