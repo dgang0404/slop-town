@@ -110,14 +110,14 @@ func TestShadowConflictingAccounts(t *testing.T) {
 	id, other := b.playerID(), b.TownsfolkID(1)
 	b.Shadow.Counts = []int{shadowCount}
 	b.Shadow.Rest, b.Shadow.Triggered = 1, 1
-	b.Notebooks[id] = []NotebookEntry{{Subject: other, Action: ActionSpeak, SourceSequence: 17, Condition: resting}}
+	b.Notebooks = map[string][]NotebookEntry{}
 	for range 40 {
 		b.now++
 		if b.asideFor(id, other).Line.Topic == "disown" {
 			t.Fatal("unshared")
 		}
 	}
-	b.Notebooks[other] = []NotebookEntry{{Subject: id, Action: ActionSpeak, SourceSequence: 17, Condition: resting, Asked: true}}
+	b.recordWitnesses(Event{Kind: "actors_conversed", ActorID: id, Sequence: 17, Payload: EventPayload{Target: other, Dialogue: Exchange{Condition: resting}}})
 	for range 100 {
 		b.now++
 		c := b.asideFor(id, other)

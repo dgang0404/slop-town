@@ -71,10 +71,10 @@ func (b *Town) asideFor(id, other string) aside {
 		notes := b.Notebooks[id]
 		for i := len(notes) - 1; i >= 0; i-- {
 			n := notes[i]
-			if n.Subject != other || n.Condition == "" || n.Asked || n.Overheard || n.Open || n.Joined {
+			if n.Subject != other || n.Condition == "" || !n.Asked || n.Overheard || n.Open || n.Joined {
 				continue
 			}
-			if heard, ok := b.entryAt(other, n.SourceSequence); ok && heard.Asked && heard.Subject == id && !heard.Overheard && heard.Condition == n.Condition {
+			if heard, ok := b.entryAt(other, n.SourceSequence); ok && !heard.Asked && heard.Subject == id && !heard.Overheard && heard.Condition == n.Condition {
 				add(r, "disown", n.SourceSequence, nil)
 				break
 			}
