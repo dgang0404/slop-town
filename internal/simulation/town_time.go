@@ -123,6 +123,9 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, asked int, tick int64, addressed bool) (busy, more bool, stop string) {
 	was := before.Entities[actorID]
 	actor := b.Entities[actorID]
+	if actor.Choice.Task != "" && action == ActionWork {
+		return false, false, ""
+	}
 	if was.away(tick) {
 		return true, tick+1 < was.Pause.Until, ""
 	}

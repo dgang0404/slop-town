@@ -16,6 +16,9 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		return nil
 	}
 	choices := b.answerOffers(id, other)
+	if b.serving(id, other) {
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: "serve", Tone: "plain"}, Words: b.jobLine(id, "serve", nil)})
+	}
 	if r := b.Entities[id].Record; r.Mistake != "" && r.Mistake != other && townDay(r.SawAt) == townDay(b.now) {
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "work-slip", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "saw", map[string]string{"who": b.theName(r.Mistake)})})
 	}
@@ -49,6 +52,9 @@ func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
 }
 
 func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	if c.Line.Topic == "serve" {
+		return b.serveTalk(id, other)
+	}
 	if c.Line.Intent == "answer_bond" {
 		return b.answerOffer(id, other, c)
 	}

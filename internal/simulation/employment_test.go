@@ -102,3 +102,27 @@ func TestJobsEffortAndMeals(t *testing.T) {
 		}
 	}
 }
+
+func TestJobsChoices(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	id := b.playerID()
+	d := b.Postings[0].Duty
+	d.Kind = "keeping"
+	for _, mode := range []string{"choices", "sort"} {
+		e := b.Entities[id]
+		_, line := b.taskChoice(id, &e, d, mode)
+		b.Entities[id] = e
+		if line == "" || len(b.TaskOptions(id)) != 3 || !restores(t, b, c) {
+			t.Fatal(mode)
+		}
+		total := e.Choice.Total
+		var score int
+		for range total {
+			score, line = b.taskChoice(id, &e, d, e.Choice.Answer)
+		}
+		if line != "" || score != total {
+			t.Fatal(mode, line, score)
+		}
+	}
+}

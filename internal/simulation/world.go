@@ -117,6 +117,7 @@ type SpatialEntity struct {
 	AppliedDay           int64       `json:",omitempty"`
 	SecondJob            *Contract   `json:",omitempty"`
 	Contract             *Contract   `json:",omitempty"`
+	Choice               TaskChoice
 	Record               WorkRecord
 	Attendance           Attendance
 	Pause                Pause            `json:",omitempty"`

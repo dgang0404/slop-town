@@ -20,4 +20,10 @@ var jobIDs = []string{
 	"job-slip",
 	"job-saw",
 	"job-heard",
+	"job-sort",
+	"job-check",
+	"job-press",
+	"job-auto",
+	"job-serve",
+	"job-order",
 }

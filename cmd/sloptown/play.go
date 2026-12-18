@@ -748,6 +748,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "look for bugs"
 	case simulation.ActionToilet:
 		return "go to the toilet"
+	case simulation.ActionApply:
+		return "apply for work"
 	case simulation.ActionWork:
 		return "work" // In the task's own words where the scene has them (sceneCommand).
 	case simulation.ActionMove:
@@ -997,8 +999,13 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionWork, simulation.ActionArgs{Task: "make"}, nil
 		}
 		return "", args, errors.New("Type make at the workplace's bench, or the work's own word, such as knead the dough.")
+	case "let":
+		if strings.Join(rest, " ") == "my character do it" {
+			return simulation.ActionWork, simulation.ActionArgs{Stream: "auto"}, nil
+		}
+		return "", args, errors.New("Type let my character do it.")
 	case "work":
-		if len(rest) == 1 && (rest[0] == "easy" || rest[0] == "hard") {
+		if len(rest) == 1 && slices.Contains([]string{"easy", "hard", "choices", "sort", "check", "press", "left", "right"}, rest[0]) {
 			return simulation.ActionWork, simulation.ActionArgs{Stream: rest[0]}, nil
 		}
 		if strings.Join(rest, " ") == "until something happens" {

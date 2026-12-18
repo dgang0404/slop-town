@@ -96,3 +96,31 @@ INSERT INTO slot_word VALUES
  ('phrase','job-heard','It happens. I hope it was easy to put right.','{}'),
  ('phrase','job-heard','I know what that’s like.','{}'),
  ('phrase','job-heard','I hope someone lent a hand.','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-sort','{phrase:job-sort} {ticket}. Before {split}, work left. After it, work right.');
+INSERT INTO slot_word VALUES
+ ('phrase','job-sort','Sort ticket','{}'),
+ ('phrase','job-sort','Put away ticket','{}'),
+ ('phrase','job-sort','File ticket','{"era":"present"}');
+INSERT INTO pattern VALUES ('job-check','{phrase:job-check} Work check or work press?');
+INSERT INTO slot_word VALUES
+ ('phrase','job-check','Two labels look alike. A second look might help.','{}'),
+ ('phrase','job-check','One detail doesn’t match the instructions.','{}'),
+ ('phrase','job-check','There’s a mark you don’t recognise.','{"nature":"introverted"}');
+INSERT INTO pattern VALUES ('job-press','{phrase:job-press} Work check or work press?');
+INSERT INTO slot_word VALUES
+ ('phrase','job-press','You’ve checked it twice already and time is short.','{}'),
+ ('phrase','job-press','Everything matches. There’s more waiting behind you.','{}');
+INSERT INTO pattern VALUES ('job-auto','{phrase:job-auto}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-auto','You can always choose “let my character do it”.','{}'),
+ ('phrase','job-auto','To leave the rest to your own judgement, type “let my character do it”.','{}');
+INSERT INTO pattern VALUES ('job-serve','{phrase:job-serve}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-serve','What can I help you find?','{}'),
+ ('phrase','job-serve','What can I get you today?','{}'),
+ ('phrase','job-serve','Good to see you. What do you need?','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-order','{phrase:job-order}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-order','I’d like to see what you’ve got today.','{}'),
+ ('phrase','job-order','I’m just looking, thanks.','{}'),
+ ('phrase','job-order','I’m in a hurry. What’s ready now?','{"mood":"weary"}');

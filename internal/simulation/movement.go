@@ -175,7 +175,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		message := b.restMessage()
 		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
 	case ActionWork:
-		if p.ByName || args.Stream != "" && args.Stream != "easy" && args.Stream != "hard" || args.Until != "" && args.Until != "shift" || args != (ActionArgs{Stream: args.Stream, Task: args.Task, Body: args.Body, Until: args.Until}) {
+		if p.ByName || !validTaskMode(args.Stream) || args.Until != "" && args.Until != "shift" || args != (ActionArgs{Stream: args.Stream, Task: args.Task, Body: args.Body, Until: args.Until}) {
 			return spatialEffect{}, b.namedActionFail("invalid_request", "fail-work-args", "Type work, or the work's own words, such as "+b.MakingWords()+".", b.makingWords(nil))
 		}
 		return b.doWork(actor, view, args) // work.go

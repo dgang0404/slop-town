@@ -51,6 +51,11 @@ func (b *Town) workplaceTasks() []catalog.Duty {
 // tasksInReach are the workplace's tasks whose station the actor stands by.
 func (b *Town) tasksInReach(actorID string) []catalog.Duty {
 	cell := b.Entities[actorID].Placement.Cell
+	if t, ok := b.contractedTask(actorID); ok {
+		if at, found := b.taskSpot(b.businessAt(cell), t); found && inReach(at, cell) {
+			return []catalog.Duty{t.Duty}
+		}
+	}
 	if b.InteriorID == "" || !b.inPlace(cell, b.InteriorID) {
 		return nil
 	}
@@ -175,6 +180,9 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 			return spatialEffect{}, &actionFailure{"action_unavailable", b.jobLine(actorID, "end", nil)}
 		}
 	}
+	if q := actor.Choice; q.Task != "" && q.Cell == actor.Placement.Cell && args.Task == "" && args.Body == "" {
+		args.Task = q.Task
+	}
 	duty, ok := b.chosenTask(actorID, args)
 	if !ok {
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-nothing", "There's no work within reach here.", nil)
@@ -197,12 +205,16 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-need-station",
 			"You need to stand at the "+words["station"]+" to "+b.TaskCommand(duty.Action)+".", words)
 	}
+	decision, prompt := b.taskChoice(actorID, &actor, duty, args.Stream)
+	if prompt != "" {
+		return spatialEffect{kind: "actor_waited", message: prompt, entityID: actorID, entity: actor}, nil
+	}
 	actor.WorkTask = duty.Action
 	if _, _, _, on := b.shiftHere(actorID, b.now); on {
 		actor.Attendance.Worked = townDay(b.now)
 	}
 	making := duty.Kind == "making"
-	grade := b.resolveTask(actorID, &actor, duty, b.now, args.Stream, 0)
+	grade := b.resolveTask(actorID, &actor, duty, b.now, args.Stream, decision)
 	practice := false
 	if making { // The making is learned: two sessions with a rest between (making.go).
 
@@ -244,6 +256,16 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		if worker = b.helpedWith(view, actor); worker != "" {
 			actor.HelpedDay = actor.HelpingDay
 			message += "\n" + b.workThanks(worker) // Lending a hand (lend_a_hand.go).
+		}
+	}
+	if duty.Kind == "serving" {
+		for _, target := range view.Targets {
+			if b.serving(actorID, target.Ref) {
+				talk := b.serveTalk(actorID, target.Ref)
+				talk.entity = actor
+				talk.message += "\n" + message
+				return talk, nil
+			}
 		}
 	}
 	return spatialEffect{
