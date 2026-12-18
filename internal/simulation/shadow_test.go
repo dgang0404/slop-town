@@ -135,3 +135,24 @@ func TestShadowConflictingAccounts(t *testing.T) {
 	}
 	t.Fatal("no denial")
 }
+
+func TestKindRepair(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	id, other := b.playerID(), b.TownsfolkID(1)
+	b.Shadow.Change = 1
+	b.Shadow.Strong = []int{traitMiddle}
+	b.Shadow.Counts = []int{shadowCount}
+	withTraits(b, id, func(a *SpatialEntity) { a.Trust = map[string]int{other: trustedLevel} })
+	withTraits(b, other, func(a *SpatialEntity) { a.Warm = maxOutgoing })
+	c := aside{DialogueChoice: DialogueChoice{Line: SpeechLine{Intent: "remark", Topic: "grumble"}}}
+	effect := b.sayAside(id, other, c)
+	b.noticeAside(Event{Kind: effect.kind, ActorID: id, Payload: effect.payload, Sequence: 1})
+	if b.shadowMix(id)[fault] != traitMiddle-1 {
+		t.Fatal(b.shadowMix(id))
+	}
+	saved := b.Entities[id].ShadowDrift
+	b.shadowAfter(Event{Sequence: 2}, reaction{who: id, feeling: feelEmbarrassed, steps: 1})
+	if saved == b.Entities[id].ShadowDrift {
+		t.Fatal("drift didn't copy")
+	}
+}

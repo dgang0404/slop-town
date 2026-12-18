@@ -108,3 +108,9 @@ INSERT INTO pattern VALUES
  ('aside-twist','{name} {phrase:twist}.'),
  ('aside-swing-back','{phrase:swing-back}'),
  ('aside-twist-back','{phrase:twist-back}');
+INSERT INTO slot_word(role,list,word) VALUES
+ ('phrase','repair','I know it''s hard. Could we try that again?'),
+ ('phrase','repair','I care about you. Let''s start over, a little more gently.'),
+ ('phrase','repair','Take your time. I want to hear you out.');
+INSERT INTO pattern VALUES
+ ('aside-repair','{phrase:repair}');

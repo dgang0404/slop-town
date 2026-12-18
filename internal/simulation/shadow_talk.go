@@ -3,7 +3,7 @@ package simulation
 
 import "slices"
 
-var asideIDs = []string{"pedestal", "dismiss", "disown", "insist", "swing", "twist", "swing-back", "twist-back", "credit", "blame", "burden", "order", "rescue", "brag", "lean", "boss", "credit-back", "burden-back", "order-back", "grumble", "faint", "scene", "enough", "limit", "answer-back", "hear-out", "quibble", "fuss", "raise", "mess", "bad", "ruin", "ruining", "ruined"}
+var asideIDs = []string{"repair", "pedestal", "dismiss", "disown", "insist", "swing", "twist", "swing-back", "twist-back", "credit", "blame", "burden", "order", "rescue", "brag", "lean", "boss", "credit-back", "burden-back", "order-back", "grumble", "faint", "scene", "enough", "limit", "answer-back", "hear-out", "quibble", "fuss", "raise", "mess", "bad", "ruin", "ruining", "ruined"}
 
 type impression struct {
 	Who, Topic string
@@ -129,7 +129,10 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 	} else if c.Line.Source != 0 || c.Line.Topic == "pedestal" {
 		reply = "hear-out"
 	}
-	x := Exchange{Statement: c.Line, Words: c.Words, Reply: b.remark(other, id, reply, nil)}
+	if reply == "enough" && b.trusts(id, other) {
+		reply = "repair"
+	}
+	x := Exchange{Delivery: reply, Statement: c.Line, Words: c.Words, Reply: b.remark(other, id, reply, nil)}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x}, message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: b.Entities[id]}
 }
 
@@ -159,6 +162,14 @@ func (b *Town) noticeAside(e Event) {
 		return
 	}
 	id, other := e.ActorID, e.Payload.Target
+	if x.Delivery == "repair" && b.trusts(id, other) {
+		for i, key := range []string{"brag", "lean", "boss", "quibble", "swing", "fuss", "twist"} {
+			if asImpression(x.Statement.Topic) == key {
+				b.driftShadow(id, i, -1, e.Sequence)
+				break
+			}
+		}
+	}
 	switch x.Statement.Topic {
 	case "dismiss":
 		b.trustLess(id, other, trustedLevel)
@@ -204,7 +215,7 @@ func (b *Town) asideFeelings(e Event) []reaction {
 	if topic == "pedestal" {
 		return []reaction{{who: other, feeling: feelPleased, steps: 1, about: id}}
 	}
-	if asImpression(topic) == "lean" && b.ShadowAt(other, id)[control].Shows {
+	if x.Delivery == "rescue" {
 		return []reaction{{who: other, feeling: feelPleased, steps: 1, about: id}, {who: id, feeling: feelPleased, steps: 1, about: other, ownLine: true}}
 	}
 	steps := 1

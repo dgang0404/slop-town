@@ -105,6 +105,7 @@ func (b *Town) advanceGroupFeelings(events []Event) {
 			if !r.ownLine {
 				b.react(r)
 				b.remember(e, r)
+				b.shadowAfter(e, r)
 			}
 		}
 		b.talkedOver(e)
@@ -116,6 +117,7 @@ func (b *Town) advanceGroupFeelings(events []Event) {
 			if r.ownLine {
 				events[i].Payload.Felt = b.react(r)
 				b.remember(e, r)
+				b.shadowAfter(e, r)
 			}
 		}
 	}

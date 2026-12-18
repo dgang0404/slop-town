@@ -190,3 +190,38 @@ func (b *Town) traceShadow(id, other string, r ShadowReading) {
 		Note(TraceNote{Kind: "shadow", Text: fmt.Sprintf("%s · %s → %s: %d in %d, %s, showed %t", r.Name, b.Entities[id].Name, b.Entities[other].Name, r.Chance, r.OutOf, r.Cause, r.Shows)})
 	}
 }
+
+// A small, infrequent change on the event itself. Copy before writing as
+// speculative turns share the committed character's previous history.
+func (b *Town) driftShadow(id string, lean, step int, seq uint64) {
+	if b.Shadow == nil || !b.chance("shadow/drift/"+id, seq, uint64(b.Shadow.Change), 1) {
+		return
+	}
+	a := b.Entities[id]
+	if a.Kind != Actor {
+		return
+	}
+	if lean < 0 {
+		lean = int(seededSample(b.Seed, "shadow/harden/"+id, seq) % shadowCount)
+	}
+	level := b.shadowMix(id)[lean]
+	if level+step < 0 || level+step > maxOutgoing {
+		return
+	}
+	var next shadowMix
+	if a.ShadowDrift != nil {
+		next = *a.ShadowDrift
+	}
+	next[lean] += step
+	a.ShadowDrift = &next
+	b.Entities[id] = a
+	if Note != nil {
+		Note(TraceNote{Kind: "shadow", Text: fmt.Sprintf("%s · %s %d → %d", a.Name, shadowNames[lean], level, level+step)})
+	}
+}
+
+func (b *Town) shadowAfter(e Event, r reaction) {
+	if r.steps > 0 && !r.recall && (r.kind == memoryDeath || r.feeling == feelEmbarrassed) {
+		b.driftShadow(r.who, -1, 1, e.Sequence)
+	}
+}
