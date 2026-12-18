@@ -18,7 +18,7 @@ func (b *Town) validSocial(id string, e SpatialEntity) error {
 	if w := e.WitnessedWedding; w != nil && (!person(w.A) || !person(w.Z) || w.A == w.Z || w.Tick <= 0 || b.isChild(w.A) || b.isChild(w.Z)) {
 		return bad()
 	}
-	if d := e.DateEvidence; d != nil && (!person(d.A) || !person(d.Z) || d.A == d.Z || d.Tick <= 0) {
+	if d := e.DateEvidence; d != nil && (!person(d.A) || !person(d.Z) || d.A == d.Z || d.Tick <= 0 || b.isChild(d.A) || b.isChild(d.Z) || d.InConfidence != "" && (!person(d.InConfidence) || d.Saw || d.InConfidence == d.A || d.InConfidence == d.Z)) {
 		return bad()
 	}
 	if t := e.OutTogether; t != nil {

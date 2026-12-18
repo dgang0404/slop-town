@@ -416,3 +416,11 @@ INSERT INTO slot_word VALUES
  ('phrase','social-loss-raw','sets their jaw hard.','{}'),
  ('phrase','social-loss-raw','blinks hard and clenches both fists.','{}'),
  ('phrase','social-loss-quiet','looks away and swallows.','{"nature":"introverted"}');
+INSERT INTO pattern VALUES
+ ('social-confide','{phrase:social-confide} {one} and {other} together.'),
+ ('social-confide-yes','{phrase:social-confide-yes}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-confide','Please keep this to yourself. I saw','{}'),
+ ('phrase','social-confide','Between you and me, I saw','{}'),
+ ('phrase','social-confide-yes','I’ll keep that to myself.','{}'),
+ ('phrase','social-confide-yes','You can trust me with that.','{}');

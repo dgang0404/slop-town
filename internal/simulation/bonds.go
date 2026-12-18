@@ -201,7 +201,11 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 	if unilateral(topic) {
 		answer = "yes"
 	}
-	x := Exchange{Statement: c.Line, Words: c.Words, Delivery: answer, Reply: b.socialLine(z, a, topic+"-"+answer)}
+	reply := topic + "-" + answer
+	if r := b.Entities[a].Bonds[z]; topic == "tell-date" && r.Rank > 0 && !r.Estranged {
+		reply = "confide-yes"
+	}
+	x := Exchange{Statement: c.Line, Words: c.Words, Delivery: answer, Reply: b.socialLine(z, a, reply)}
 	effect := b.socialEffect(a, z, x)
 	if r, ok := b.spokenLean(a, z); ok {
 		b.traceShadow(a, z, r)

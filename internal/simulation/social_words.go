@@ -125,4 +125,6 @@ var socialIDs = []string{
 	"social-loss-quiet",
 	"social-loss-brisk",
 	"social-loss-raw",
+	"social-confide",
+	"social-confide-yes",
 }

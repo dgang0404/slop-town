@@ -307,3 +307,34 @@ func TestRelationshipPlayerOwnsAnswerThroughSubmission(t *testing.T) {
 		}
 	}
 }
+
+func TestBondConfidenceRequiresHearingTheBreach(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	a, z, other := b.playerID(), b.TownsfolkID(1), b.TownsfolkID(2)
+	for _, id := range []string{z, other} {
+		moveTo(b, id, b.Entities[a].Placement)
+		withTraits(b, id, func(e *SpatialEntity) { e.Asleep = false; e.WakeAt = 0 })
+	}
+	b.changeBond(a, z, func(r *Bond) { r.Rank = 1 })
+	b.changeBond(z, a, func(r *Bond) { r.Rank = 1 })
+	b.hearDate(a, DateEvidence{A: b.TownsfolkID(3), Z: b.TownsfolkID(4), Tick: 1, Saw: true})
+	tell := func(id, target, key string) {
+		b.applyDisclosure(Event{Scope: c.scope, ActorID: id, Sequence: 2, Tick: 2, Payload: EventPayload{Target: target, Dialogue: Exchange{Statement: SpeechLine{Topic: key}}}})
+	}
+	tell(a, z, "tell-date")
+	if b.Entities[z].DateEvidence.InConfidence != a {
+		t.Fatal("lost the promise")
+	}
+	before := b.Entities[a].Trust[z]
+	withTraits(b, a, func(e *SpatialEntity) { e.Asleep = true })
+	tell(z, other, "rumour-date")
+	if b.Entities[a].Trust[z] != before {
+		t.Fatal("unheard betrayal")
+	}
+	withTraits(b, a, func(e *SpatialEntity) { e.Asleep = false; e.WakeAt = 0 })
+	tell(z, other, "rumour-date")
+	if b.Entities[a].Trust[z] >= before {
+		t.Fatal("no consequence for breaking a promise")
+	}
+}

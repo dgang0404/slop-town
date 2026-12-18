@@ -3,9 +3,10 @@ package simulation
 
 // Seeing two people together is evidence of company, never of their intent.
 type DateEvidence struct {
-	A, Z string
-	Tick int64
-	Saw  bool
+	A, Z         string
+	Tick         int64
+	Saw          bool
+	InConfidence string
 }
 
 func (b *Town) dateWords(id, key string, d *DateEvidence) string {
@@ -32,7 +33,11 @@ func (b *Town) privateChoices(a, z string) []DialogueChoice {
 		if d.Saw {
 			key = "tell-date"
 		}
-		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "bond", Topic: key}, Words: b.dateWords(a, key, d)})
+		line := key
+		if d.Saw && r.Rank > 0 && !r.Estranged {
+			line = "confide"
+		}
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "bond", Topic: key}, Words: b.dateWords(a, line, d)})
 	}
 	if (e.Partner != "" || b.Entities[z].Partner != "") && b.willing(a, z, townDay(b.now)) && b.freeForTrip(a) && b.freeForTrip(z) && len(b.Businesses) > 0 {
 		choices = append(choices, b.invitation(a, z, "secret"))
@@ -60,7 +65,7 @@ func (b *Town) hearDate(id string, d DateEvidence) {
 func (b *Town) seeDate(e Event) {
 	a, z := e.ActorID, e.Payload.Target
 	t := b.Entities[a].OutTogether
-	if t == nil || t.Topic == "date" || b.kin(a, z) {
+	if t == nil || t.Topic == "date" || !b.adults(a, z) {
 		return
 	}
 	if t.Topic == "secret" {
@@ -78,7 +83,7 @@ func (b *Town) seeDate(e Event) {
 		}
 		v, err := b.sightOf(e.Scope, id)
 		if err == nil && v.hasTarget(a) && v.hasTarget(z) && b.catchesPasser(id, a, e.Tick) {
-			b.hearDate(id, DateEvidence{a, z, e.Tick, true})
+			b.hearDate(id, DateEvidence{A: a, Z: z, Tick: e.Tick, Saw: true})
 		}
 	}
 }
@@ -105,11 +110,29 @@ func (b *Town) applyDisclosure(e Event) bool {
 	case "tell-date", "rumour-date":
 		d := b.Entities[a].DateEvidence
 		if d != nil {
-			b.hearDate(z, DateEvidence{d.A, d.Z, e.Tick, false})
+			report := DateEvidence{A: d.A, Z: d.Z, Tick: e.Tick}
+			if r := b.Entities[a].Bonds[z]; d.Saw && r.Rank > 0 && !r.Estranged {
+				report.InConfidence = a
+			}
+			b.hearDate(z, report)
+			if friend := d.InConfidence; friend != "" && friend != z && b.hearsBreach(friend, e) {
+				b.trustLess(friend, a, lieCost)
+				b.coolTo(friend, a)
+				b.react(reaction{who: friend, about: a, feeling: feelIrritated, steps: b.rangeFor("indiscretion/"+friend, 1, maxFeeling)})
+			}
 		}
 	default:
 		return false
 	}
 	b.changeBond(a, z, func(r *Bond) { r.LastTalk = e.Tick })
 	return true
+}
+
+// Only a friend who actually caught the retelling can feel let down.
+func (b *Town) hearsBreach(id string, e Event) bool {
+	if !b.Entities[id].aware() || b.missesWords(id, e.Sequence) || !b.withinEarshot(id, b.Entities[e.ActorID].Placement.Cell, conversationReach) {
+		return false
+	}
+	view, err := b.sightOf(e.Scope, id)
+	return err == nil && view.hasTarget(e.ActorID) && view.hasTarget(e.Payload.Target)
 }
