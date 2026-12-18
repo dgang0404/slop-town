@@ -227,7 +227,7 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 	case fine:
 		message = m.Good + " " + b.jobLine(actorID, "fine", nil)
 	case partial:
-		message = b.jobLine(actorID, "partial", nil)
+		message += " " + b.jobLine(actorID, "partial", nil)
 	case mishap:
 		message += " " + b.jobLine(actorID, "slip", nil)
 	}

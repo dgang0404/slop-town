@@ -103,7 +103,7 @@ func (b *Town) resolveTask(id string, e *SpatialEntity, d catalog.Duty, tick int
 		e.ActiveMinutes += b.rangeFor("pushed/"+id, 4, 12)
 	}
 	if grade == mishap {
-		feel(&e.Embarrassed, &e.EmbarrassedFade, &e.Pleased, &e.PleasedFade, b.pleasedStepFor(id), FeltEmbarrassed, FeltMoreEmbarrassed, FeltEased)
+		feel(&e.Embarrassed, &e.EmbarrassedFade, &e.Pleased, &e.PleasedFade, b.embarrassedStepOf(id, *e), FeltEmbarrassed, FeltMoreEmbarrassed, FeltDimmed)
 	}
 	return grade
 }

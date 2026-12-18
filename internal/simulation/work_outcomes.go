@@ -33,20 +33,6 @@ func townDay(tick int64) int64 {
 	return day + 1
 }
 
-// batchQuality is how the work turns out, from their stats.
-func batchQuality(e SpatialEntity) int {
-	score := e.Strength + e.Coordination + e.Intellect + 3*e.MakingBouts
-	switch {
-	case score >= 24:
-		return excellentBatch
-	case score >= 18:
-		return goodBatch
-	case score >= 12:
-		return plainBatch
-	}
-	return denseBatch
-}
-
 // workOutcomes lets each worker's day of work make something.
 func (b *Town) workOutcomes(tick int64) {
 	if !b.MinuteClock {

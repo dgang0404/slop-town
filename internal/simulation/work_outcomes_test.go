@@ -5,19 +5,24 @@ import (
 	"testing"
 )
 
-// The bread's quality draws on the baker's strength, coordination and
-// intellect, and on whether they've learned the knead.
+// Compare identical rolls before and after training, including natural misses.
 func TestTheBatchDrawsOnTheWorkersStats(t *testing.T) {
-	t.Parallel()
-	for _, tc := range []struct {
-		strength, coordination, intellect, bouts, want int
-	}{
-		{2, 3, 2, 0, denseBatch}, {4, 4, 4, 0, plainBatch}, {5, 5, 5, 1, goodBatch}, {8, 7, 6, 1, excellentBatch}, {8, 7, 6, 0, goodBatch},
-	} {
-		e := SpatialEntity{Strength: tc.strength, Coordination: tc.coordination, Intellect: tc.intellect, MakingBouts: tc.bouts}
-		if got := batchQuality(e); got != tc.want {
-			t.Fatal(tc, got)
+	b := villageAt(t, Easy, 42).town
+	id := workerID(t, b, 0)
+	d := b.WorkJobs[b.role(id)].Prep
+	totals := []int{}
+	for _, level := range []int{2, 5, 8} {
+		e := b.Entities[id]
+		e.Strength, e.Coordination, e.Intellect = level, level, level
+		b.Entities[id] = e
+		total := 0
+		for tick := int64(1); tick < 300; tick++ {
+			total += b.workCheck(id, d, tick, traitMiddle, 0)
 		}
+		totals = append(totals, total)
+	}
+	if totals[0] >= totals[1] || totals[1] >= totals[2] {
+		t.Fatal(totals)
 	}
 }
 
@@ -63,19 +68,21 @@ func TestTheWorkerMakesTheDaysBatch(t *testing.T) {
 	withTraits(b, baker, func(e *SpatialEntity) {
 		e.Strength, e.Coordination, e.Intellect, e.MakingBouts, e.Pleased, e.PleasedFade = 8, 7, 6, 1, 0, 0
 	})
+	duty := b.assignedDuty(baker, b.role(baker), tick)
+	want := max(denseBatch, b.workCheck(baker, duty, tick, b.effort(baker, tick, ""), b.focus(baker, tick))-1)
 	b.workOutcomes(tick)
 	e := b.Entities[baker]
-	if e.BakedDay != 1 || e.Batch != excellentBatch || e.Pleased != 1 {
+	if e.BakedDay != 1 || e.Batch != want || (e.Pleased == 1) != (want == excellentBatch) {
 		t.Fatal(e.BakedDay, e.Batch, e.Pleased)
 	}
 	b.now = tick
-	if got := b.goodsReply(baker); got != "My best work in ages, if I say so myself." {
+	if got := b.goodsReply(baker); got == "" || (got == "My best work in ages, if I say so myself.") != (want == excellentBatch) {
 		t.Fatal(got)
 	}
 	// Once a day: a weaker baker later the same day doesn't bake again.
 	withTraits(b, baker, func(e *SpatialEntity) { e.Strength, e.Coordination, e.Intellect = 2, 2, 2 })
 	b.workOutcomes(tick + 1)
-	if b.Entities[baker].Batch != excellentBatch {
+	if b.Entities[baker].Batch != want {
 		t.Fatal("baked twice in a day")
 	}
 	// The next day's batch is the next day's.
