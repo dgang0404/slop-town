@@ -15,8 +15,7 @@ import (
 // in the same sweep shares it. A face is worth mentioning only to someone the
 // speaker saw there at the same time, "I saw Wei out and about" to a friend
 // who was at the café too; then it checks out, and trust grows. Strangers
-// aren't noted, since they couldn't be named. The player doesn't note faces
-// yet: their own view already lists the familiar faces around them.
+// aren't noted, since they couldn't be named.
 
 const (
 	SightFace    ActionKind = "sight_face"

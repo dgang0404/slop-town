@@ -213,7 +213,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	defer func() { b.now = saved }()
 	b.wakeUp(clock.Tick())                                     // Those whose night is over wake (night.go).
 	b.stopToTalk(primary, clock.Tick())                        // Someone spoken to stops a while (talk_pause.go).
-	faces := b.noticeRegulars(clock.Tick())                    // Faces seen at the same place (regulars.go).
+	faces := b.noticeRegulars(primary.Scope, clock.Tick())     // Faces seen at the same place (regulars.go).
 	b.fadeDrawn(clock.Tick())                                  // courtship.go
 	b.spendTimeTogether(clock.Tick())                          // trust_earned.go
 	events, err := b.applyFaces(primary, events, clock, faces) // faces_met.go

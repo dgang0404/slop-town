@@ -694,7 +694,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 					return fmt.Errorf("invalid performance sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightFace:
-				if !b.isTownsfolk(e.Subject) || e.Target != "" {
+				if b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target != "" {
 					return fmt.Errorf("invalid face sighting for %q at sequence %d", owner, e.SourceSequence) // faces_met.go
 				}
 			case ActionCards, ActionFootball, ActionCricket, ActionPoker:

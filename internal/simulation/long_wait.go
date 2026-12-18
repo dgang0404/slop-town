@@ -50,6 +50,7 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 	if err != nil {
 		return false, ""
 	}
+	var passing string
 	for _, t := range scene.Targets {
 		if b.isTownsperson(t.Ref) {
 			continue // The workplace's own people pottering in and out don't stop a wait (reread.go).
@@ -82,21 +83,20 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 			if b.hasGrief() && b.homeAt(b.Entities[actorID].Placement.Cell) != nil && !earlier.hasTarget(t.Ref) {
 				return true, " " + capitalized(name) + " comes in." // Into the home, not necessarily to you (grief.go).
 			}
-			if b.isTownsfolk(t.Ref) && !b.isFamily(actorID, t.Ref) && !b.likes(actorID, t.Ref) {
-				continue // This includes officers walking their beat.
-			}
-			if b.isTownsfolk(t.Ref) && !b.catchesPasser(actorID, t.Ref, tick) {
-				continue // Going by unnoticed (passing_by.go).
+			if b.recognizes(actorID, t.Ref) || b.isFamily(actorID, t.Ref) || b.likes(actorID, t.Ref) {
+				if b.catchesPasser(actorID, t.Ref, tick) {
+					passing += "\n" + b.lineAt("social-passing", "", map[string]string{"who": capitalized(t.Name)}, wordMoment{person: actorID, key: t.Ref, tick: tick})
+				}
+				continue
 			}
 			if b.isTownsfolk(t.Ref) {
-				who := capitalized(name) // Out on their day, passing by, not coming to you (passing_by.go).
-				return true, " " + b.fillPhrase("wait-passes-by", who+" passes close by.", map[string]string{"Who": who})
+				continue
 			}
 			return true, " " + capitalized(name) + " comes up to you."
 		}
 		continue
 	}
-	return false, ""
+	return false, passing
 }
 
 // stopsWait reports whether a new notebook entry is voices that stop a wait.

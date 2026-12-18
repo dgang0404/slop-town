@@ -29,15 +29,14 @@ const (
 // noticeRegulars has each townsperson out and about note who shares their
 // place this minute, once a day each. It returns, for each face seen, who
 // saw it and knows them by name (faces_met.go).
-func (b *Town) noticeRegulars(tick int64) map[string][]string {
+func (b *Town) noticeRegulars(scope Scope, tick int64) map[string][]string {
 	if tick%regularEvery != 0 {
 		return nil
 	}
 	faces := map[string][]string{}
 	day := townDay(tick)
 	byPlace := map[string][]string{}
-	for n := 1; n <= b.townsfolkCount(); n++ {
-		id := b.TownsfolkID(n)
+	for _, id := range b.sortedActors() {
 		e := b.Entities[id]
 		if !e.aware() || e.Dead || e.HeldUntil != 0 || b.homeAt(e.Placement.Cell) != nil {
 			continue
@@ -47,9 +46,16 @@ func (b *Town) noticeRegulars(tick int64) map[string][]string {
 	for _, here := range byPlace {
 		for i, id := range here {
 			e := b.Entities[id]
+			if len(here) < 2 {
+				continue
+			}
+			view, err := b.sightOf(scope, id)
+			if err != nil {
+				continue
+			}
 			var seen []string
 			for j, other := range here {
-				if i != j && e.SeenLast[other] < day && b.soundReaches(e.Placement.Cell, b.Entities[other].Placement.Cell, regularReach) {
+				if i != j && e.SeenLast[other] < day && b.soundReaches(e.Placement.Cell, b.Entities[other].Placement.Cell, regularReach) && view.hasTarget(other) {
 					seen = append(seen, other)
 				}
 			}
@@ -91,16 +97,16 @@ func (b *Town) regularAfter(id, other string) int {
 	return regularAfterMin + int(seededSample(b.Seed, "regulars/"+a+"/"+z, 0)%(regularAfterMax-regularAfterMin+1))
 }
 
-// validRegulars checks the marks: only townsfolk, in a sized town.
+// validRegulars checks the marks: only people can see and be seen.
 func (b *Town) validRegulars(id string, e SpatialEntity) error {
 	if len(e.SeenDays) == 0 && len(e.SeenLast) == 0 {
 		return nil
 	}
-	if !b.isTownsfolk(id) || len(e.SeenDays) != len(e.SeenLast) {
+	if e.Kind != Actor || len(e.SeenDays) != len(e.SeenLast) {
 		return fmt.Errorf("invalid regulars for %q", id)
 	}
 	for other, n := range e.SeenDays {
-		if other == id || !b.isTownsfolk(other) || n < 1 || e.SeenLast[other] < 1 {
+		if other == id || b.Entities[other].Kind != Actor || n < 1 || e.SeenLast[other] < 1 {
 			return fmt.Errorf("invalid regulars for %q", id)
 		}
 	}
