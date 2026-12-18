@@ -126,7 +126,7 @@ var supplyLinks = []SupplyLink{
 	{"vet-from-greengrocer", "vet", "greengrocer", "sack of carrots"},
 }
 
-// workplaceSource stands for the town's own workplace, the workplace or its like,
+// workplaceSource stands for the town's own workplace,
 // whose hands carry for it.
 const workplaceSource = "workplace"
 
@@ -223,9 +223,9 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 				for _, h := range b.hands {
 					hands = append(hands, h.ID)
 				}
-				made := b.goods() // What its bench turns out, bread when it says nothing.
+				made := b.goods()
 				if made == "" {
-					made = "bread"
+					continue
 				}
 				options = append(options, option{supplySource{b.InteriorID, workplaceSource, hands}, "basket of " + made})
 			}

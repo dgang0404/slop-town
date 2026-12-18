@@ -44,7 +44,7 @@ func TestASizedTownSpeaksInItsSavedPronouns(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
-	baker := b.firstBakingWorker()
+	baker := b.firstMaker()
 	person := b.Entities[baker]
 	if person.PronounSubject == "" {
 		t.Fatal("the baker has no pronouns")

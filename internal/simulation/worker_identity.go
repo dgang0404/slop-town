@@ -16,10 +16,10 @@ func (b *Town) firstWorker(role string) string {
 	return ""
 }
 
-func (b *Town) firstBakingWorker() string {
+func (b *Town) firstMaker() string {
 	for _, post := range b.staffPosts() {
 		id := url.PathEscape(b.WorldID) + "/" + post.LocalID()
-		if b.isBaker(id) {
+		if b.makesGoods(id) {
 			return id
 		}
 	}

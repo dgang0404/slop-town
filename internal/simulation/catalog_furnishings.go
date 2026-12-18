@@ -41,9 +41,7 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	b.InteriorKind = work.Kind
 	b.handRoles = slices.Clone(work.Hands) // staff.go
 	b.pickPlayerJob(work)                  // player_job.go
-	if work.Goods != "bread" {
-		b.WorkplaceGoods = work.Goods // Bread is saved as nothing, as before (workplace_goods.go).
-	}
+	b.WorkplaceGoods = work.Goods
 	for _, words := range work.Tasks {
 		if err := validTaskWords(words); err != nil {
 			return nil, err

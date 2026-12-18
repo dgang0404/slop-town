@@ -29,7 +29,7 @@ func (b *Town) residentIDs() []string {
 
 func (b *Town) supplyContact(id string) bool {
 
-	return b.isStaffMember(id) && b.isBaker(id)
+	return b.isStaffMember(id) && b.makesGoods(id)
 }
 
 // A new keepsake weighs one. A resident already committed to fetching an

@@ -79,7 +79,7 @@ func TestTheChronicle(t *testing.T) {
 			}
 		}
 	}
-	for _, kind := range []string{"actor_went_out", "actor_went_in", "actor_went_home", "bread_baked"} {
+	for _, kind := range []string{"actor_went_out", "actor_went_in", "actor_went_home", "work_completed"} {
 		if !kinds[kind] {
 			t.Fatal("the chronicle never told a", kind, kinds)
 		}
@@ -117,14 +117,14 @@ func TestChangesAreRecorded(t *testing.T) {
 	// A batch each morning, but none on the baker's day off (days_off.go).
 	bakes := 0
 	for day := int64(1); day <= 4; day++ {
-		if !c.town.offWork(c.town.firstBakingWorker(), day) {
+		if !c.town.offWork(c.town.firstMaker(), day) {
 			bakes++
 		}
 	}
-	if counts["bread_baked"] != bakes || counts["item_used_up"] != 1 || counts["item_wilted"] != 1 || counts["request_made"] == 0 {
+	if counts["work_completed"] != bakes || counts["item_used_up"] != 1 || counts["item_wilted"] != 1 || counts["request_made"] == 0 {
 		t.Fatal(counts)
 	}
-	for _, want := range []string{named(c.town, "The baker bakes the day's bread. It turns out "), "The last of a sack of flour is used up.", "A mint sprig wilts away.", " would like a "} {
+	for _, want := range []string{" finishes " + c.town.making().Doing + " " + c.town.making().Thing + ". The work is ", "The last of a sack of flour is used up.", "A mint sprig wilts away.", " would like a "} {
 		if !slices.ContainsFunc(lines, func(l string) bool { return strings.Contains(l, want) }) {
 			t.Fatal("no line with", want, lines)
 		}

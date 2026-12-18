@@ -124,8 +124,8 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		add(ApologyLine, b.apologyWords())
 	}
 	grieving := b.mourns(listener) != "" // No small talk about the workplace with the grieving (manners.go).
-	if b.isBaker(listener) && !grieving {
-		add(BreadLine, b.breadWords())
+	if b.makesGoods(listener) && !grieving {
+		add(GoodsLine, b.goodsWords())
 	}
 
 	for _, choice := range b.correctionLines(view.ObserverID, listener) {
@@ -528,8 +528,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply, x.Statement = b.phrase("reading-mention-reply", "I'd like to hear about it sometime."), line // reading.go
 	case mindIntent:
 		x.Reply, x.Recalled, x.RecalledAt = b.mindReply(listener)
-	case breadIntent:
-		x.Reply = b.breadReply(listener)
+	case goodsIntent:
+		x.Reply = b.goodsReply(listener)
 	case eggIntent:
 		x.Reply = b.eggReply(listener) // egg_talk.go
 	case apologyIntent:

@@ -51,7 +51,7 @@ func TestTheWorkerMakesTheDaysBatch(t *testing.T) {
 	b := fullFeelingsTown(t, 42).town
 	baker := workerID(t, b, 0)
 	b.now = 1
-	if got := b.breadReply(baker); got != "I haven't baked today's batch yet." {
+	if got := b.goodsReply(baker); got != "I haven't finished today's work yet." {
 		t.Fatal(got)
 	}
 	tick := atStation(t, b, baker, "shopfront")
@@ -69,7 +69,7 @@ func TestTheWorkerMakesTheDaysBatch(t *testing.T) {
 		t.Fatal(e.BakedDay, e.Batch, e.Pleased)
 	}
 	b.now = tick
-	if got := b.breadReply(baker); got != "Light and springy today, if I say so myself." {
+	if got := b.goodsReply(baker); got != "My best work in ages, if I say so myself." {
 		t.Fatal(got)
 	}
 	// Once a day: a weaker baker later the same day doesn't bake again.
@@ -80,7 +80,7 @@ func TestTheWorkerMakesTheDaysBatch(t *testing.T) {
 	}
 	// The next day's batch is the next day's.
 	b.now = tick + minutesPerDay
-	if got := b.breadReply(baker); got != "I haven't baked today's batch yet." {
+	if got := b.goodsReply(baker); got != "I haven't finished today's work yet." {
 		t.Fatal(got)
 	}
 	if err := b.Validate(); err != nil {

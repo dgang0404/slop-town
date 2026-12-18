@@ -20,11 +20,11 @@ func TestWorkplaceSlot(t *testing.T) {
 func TestWorkplaceGoodsIsVersioned(t *testing.T) {
 	t.Parallel()
 	b := &Town{WorkplaceGoods: "cake", ContentVersion: latestContentVersion}
-	if b.breadWords() != "How's the cake today?" {
-		t.Fatal(b.breadWords())
+	if b.goodsWords() != "How's the cake today?" {
+		t.Fatal(b.goodsWords())
 	}
 	b.WorkplaceGoods = "bread"
-	if b.goods() != "" || b.breadWords() != "How's the bread today?" {
-		t.Fatal("bread isn't the default:", b.breadWords())
+	if b.goods() != "bread" || b.goodsWords() != "How's the bread today?" {
+		t.Fatal("wrong goods:", b.goodsWords())
 	}
 }

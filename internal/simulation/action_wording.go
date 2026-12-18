@@ -22,7 +22,7 @@ var dialoguePhraseIDs = []string{
 }
 
 var talkMenuPhraseIDs = []string{
-	"talk-greet", "talk-check-in", "talk-mind", "talk-apology", "talk-bread", "talk-news",
+	"talk-greet", "talk-check-in", "talk-mind", "talk-apology", "talk-news",
 	"talk-console", "talk-console-reply", "talk-more-news", "talk-short", "talk-short-reply",
 }
 
@@ -135,7 +135,7 @@ var journalProsePhraseIDs = []string{
 var dialogueMemoryPhraseIDs = []string{
 	"reply-mind-embarrassed", "reply-mind-irritated", "reply-mind-worn-out", "reply-mind-pleased",
 	"reply-mind-going-well", "reply-mind-feeling-low", "reply-mind-empty",
-	"reply-bread-not-yet", "reply-bread-excellent", "reply-bread-good", "reply-bread-plain", "reply-bread-dense",
+	"reply-work-not-yet", "reply-work-excellent", "reply-work-good", "reply-work-dense",
 	"memory-reply-goal", "memory-reply-goal-done", "memory-reply-death", "memory-reply-lie", "memory-reply-wed",
 	"memory-reply-quarrel", "memory-reply-help", "memory-reply-default",
 	"sighting-intro-self-confirm", "sighting-intro-self", "sighting-intro-other-confirm", "sighting-intro-other",
@@ -716,11 +716,8 @@ func (b *Town) apologyWords() string {
 	return b.phrase("talk-apology", "I'm sorry if I upset you.")
 }
 
-func (b *Town) breadWords() string {
-	if goods := b.goods(); goods != "" { // workplace_goods.go
-		return b.fillPhrase("talk-goods", "How's the "+goods+" today?", map[string]string{"goods": goods})
-	}
-	return b.phrase("talk-bread", "How's the bread today?")
+func (b *Town) goodsWords() string {
+	return b.fillPhrase("talk-goods", "How's the {goods} today?", map[string]string{"goods": b.goods()})
 }
 
 func (b *Town) newsQuestionWords() string {

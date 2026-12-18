@@ -9,7 +9,7 @@ func TestSettingLinesLoadFromCatalog(t *testing.T) {
 	if !b.sized() || b.Phrases["setting-everyday-hours"] == "" {
 		t.Fatal("setting phrases")
 	}
-	if got := b.settingLine(settingWorld); got == "" || got == "Present day. An ordinary {place}, where everyone knows the baker's hours." {
+	if got := b.settingLine(settingWorld); got == "" || got == "Present day. An ordinary {place}, where everyone knows when the {workplace} opens." {
 		t.Fatal(got)
 	}
 }

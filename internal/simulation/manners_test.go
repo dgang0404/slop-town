@@ -46,7 +46,7 @@ func TestSympathyForTheGrieving(t *testing.T) {
 		if len(choices) == 0 || choices[0].Words != want {
 			t.Fatal(seed, "no sympathy first", choices)
 		}
-		if slices.ContainsFunc(choices, func(d DialogueChoice) bool { return d.Line == BreadLine }) {
+		if slices.ContainsFunc(choices, func(d DialogueChoice) bool { return d.Line == GoodsLine }) {
 			t.Fatal(seed, "bread with the grieving")
 		}
 		warmth := b.Entities[who].Affection[player]

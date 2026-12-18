@@ -1,18 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// In a sized town, talk of the day's batch names what the
-// workplace actually bakes. Every starting workplace bakes at its bench, and
-// a confectionery's chef was asked “How's the bread today?” (found reading
-// the seed-28 printout). The catalog says what each kind turns out; a
-// confectionery bakes cake. Towns that bake bread read as before.
+import "strings"
 
-var workplaceGoodsPhraseIDs = []string{"talk-goods", "reply-goods-plain", "chronicle-goods-baked"}
+var workplaceGoodsPhraseIDs = []string{"talk-goods", "reply-goods-plain", "chronicle-work-completed"}
 
-// goods is what the workplace bakes when it isn't bread, or "".
+// Use the task itself when there is no product, including host-supplied work.
 func (b *Town) goods() string {
-	if b.WorkplaceGoods == "bread" {
-		return ""
+	if b.WorkplaceGoods != "" {
+		return b.WorkplaceGoods
 	}
-	return b.WorkplaceGoods
+	return strings.TrimPrefix(b.making().Thing, "the ")
 }

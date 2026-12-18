@@ -12,7 +12,7 @@ import (
 // The base game and each content pack have a setting: what kind of world it
 // is, and how the town's street came to be. The opening tells it first.
 //   - A world line says the era, the genre and the feel: “Present day. An
-//     ordinary village, where everyone knows the baker's hours.” {place} is
+//     ordinary village, where everyone knows when the {workplace} opens.” {place} is
 //     the town's size, village or town.
 //   - An origin line says how the street began: “{street} grew up around an
 //     old mill, long since turned into flats.”
@@ -38,7 +38,7 @@ const (
 )
 
 var settingLines = []SettingLine{
-	{"everyday-hours", settingWorld, "Present day. An ordinary {place}, where everyone knows the baker's hours.", nil, nil},
+	{"everyday-hours", settingWorld, "Present day. An ordinary {place}, where everyone knows when the {workplace} opens.", nil, nil},
 	{"everyday-doorsteps", settingWorld, "Present day. A quiet {place} of small shops, where news travels from doorstep to doorstep.", nil, nil},
 	{"everyday-off-the-road", settingWorld, "Present day. A {place} a little off the main road, where most faces are known by sight.", nil, nil},
 	{"old-mill", settingOrigin, "{street} grew up around an old mill, long since turned into flats.", nil, nil},
@@ -62,11 +62,11 @@ var settingLines = []SettingLine{
 	{"floods-boats-by-doors", settingWorld, "Years from now. A mended {place} where people still keep a boat by the door, just in case.", []string{"after-the-floods"}, nil},
 	{"garden-swaps", settingWorld, "Years from now. A {place} of shared ovens and seed swaps, where newcomers are a talking point.", []string{"garden-town"}, nil},
 	{"garden-birdsong", settingWorld, "Years from now. A {place} so quiet that birdsong carries from one end of the high street to the other.", []string{"garden-town"}, nil},
-	{"twenties-wireless", settingWorld, "The nineteen-twenties. A {place} of gas lamps and new wireless sets, where everyone knows the baker's hours.", []string{"twenties"}, nil},
+	{"twenties-wireless", settingWorld, "The nineteen-twenties. A {place} of gas lamps and new wireless sets, where everyone knows when the {workplace} opens.", []string{"twenties"}, nil},
 	{"twenties-motorcar", settingWorld, "The nineteen-twenties. A {place} where a motorcar still turns heads, and the carts haven't given up the road.", []string{"twenties"}, nil},
-	{"fifties-ration-books", settingWorld, "The nineteen-fifties. A {place} only just done with ration books, where everyone knows the baker's hours.", []string{"fifties"}, nil},
+	{"fifties-ration-books", settingWorld, "The nineteen-fifties. A {place} only just done with ration books, where everyone knows when the {workplace} opens.", []string{"fifties"}, nil},
 	{"fifties-front-gardens", settingWorld, "The nineteen-fifties. A tidy {place} of front gardens and Sunday wireless, where news travels from doorstep to doorstep.", []string{"fifties"}, nil},
-	{"colony-pale-sky", settingWorld, "Years from now. A colony {place} under a pale new sky, where everyone knows the baker's hours.", []string{"colony"}, nil},
+	{"colony-pale-sky", settingWorld, "Years from now. A colony {place} under a pale new sky, where everyone knows when the {workplace} opens.", []string{"colony"}, nil},
 	{"colony-since-landing", settingWorld, "Years from now. A young {place} on a far world, still counting the days since landing.", []string{"colony"}, nil},
 	{"floods-higher-ground", settingWorld, "Years from now. A {place} rebuilt on higher ground after the floods, where everyone helps everyone.", []string{"after-the-floods"}, nil},
 	{"floods-what-was-left", settingWorld, "Years from now. A {place} built again from what the water left, patched and proud of it.", []string{"after-the-floods"}, nil},

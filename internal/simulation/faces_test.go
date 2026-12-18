@@ -63,7 +63,7 @@ func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
 				t.Fatal("no test subject", feeling, hidden)
 			}
 			b := c.town
-			baker := b.firstBakingWorker()
+			baker := b.firstMaker()
 			moveTo(b, guest, b.Entities[player].Placement)
 			moveTo(b, baker, Placement{Cell: b.frontCell()}) // Inside, on the workplace's floor.
 			if !mustObserve(t, b, player).hasTarget(guest) || mustObserve(t, b, baker).hasTarget(guest) {

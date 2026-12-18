@@ -10,22 +10,10 @@ import (
 	"strings"
 )
 
-// Work outcomes (docs/plans/stats.md: a job draws on the stats it uses). What
-// the workers do on duty now makes something, and how it turns out depends on
-// them:
-//   - The day's bread. The first time each town day the baker is on duty at
-//     the prep bench, they bake the day's batch. Its quality draws on
-//     strength (kneading), coordination (shaping), intellect (timing and the
-//     recipe) and whether they've learned the knead. An excellent batch
-//     pleases the baker, so it shows in their face. Anyone can ask the baker
-//     how the bread is today.
-//   - A sack of flour. When the crate holds no sack of flour, a porter strong
-//     enough to carry one brings a new one in during their stint at the prep
-//     area, once a town day. A porter who isn't strong enough can't.
-//
-// Like job practice, outcomes run on town time only.
+// A maker finishes the day's work once. A carrier replenishes missing stock
+// if they can lift it. Both duties come from the workplace's own roster.
 const (
-	breadIntent = "ask_bread"
+	goodsIntent = "ask_goods"
 )
 
 // Batches of bread, from worst to best.
@@ -36,8 +24,8 @@ const (
 	excellentBatch
 )
 
-// BreadLine asks the baker about the day's bread.
-var BreadLine = SpeechLine{Topic: "bread", Intent: breadIntent, Tone: "curious"}
+// GoodsLine asks a maker about their work.
+var GoodsLine = SpeechLine{Topic: "goods", Intent: goodsIntent, Tone: "curious"}
 
 // townDay numbers the town days on the minute clock, from 1.
 func townDay(tick int64) int64 {
@@ -45,7 +33,7 @@ func townDay(tick int64) int64 {
 	return day + 1
 }
 
-// batchQuality is how a baker's bread turns out, from their stats.
+// batchQuality is how the work turns out, from their stats.
 func batchQuality(e SpatialEntity) int {
 	score := e.Strength + e.Coordination + e.Intellect + 3*e.MakingBouts
 	switch {
@@ -71,25 +59,25 @@ func (b *Town) workOutcomes(tick int64) {
 		duty := b.assignedDuty(id, post.Role, tick)
 		switch {
 		case duty.Action != "" && duty.Action == b.makingAction():
-			baker := id
-			if e := b.Entities[baker]; e.BakedDay != today {
-				e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(baker, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
-				b.useStock(baker)                                                                                       // In a town that changes, the work uses the stock (changes.go).
-				b.note(baker, "bread_baked", EventPayload{Batch: e.Batch})
+
+			if e := b.Entities[id]; e.BakedDay != today {
+				e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(id, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
+				b.useStock(id)                                                                                       // In a town that changes, the work uses the stock (changes.go).
+				b.note(id, "work_completed", EventPayload{Batch: e.Batch})
 				if e.Batch == excellentBatch {
-					feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(baker), FeltPleased, FeltMorePleased, FeltEased)
+					feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(id), FeltPleased, FeltMorePleased, FeltEased)
 				}
-				b.Entities[baker] = e
+				b.Entities[id] = e
 			}
 		case duty.Kind == "carrying" && duty.Equipment == "supplies":
-			porter := id
-			if e := b.Entities[porter]; e.RestockedDay != today && !b.hasStoredStock() &&
+
+			if e := b.Entities[id]; e.RestockedDay != today && !b.hasStoredStock() &&
 				b.Entities[b.supplyHolderID()].Kind == Container && e.Strength >= b.stockWeight() {
 				e.RestockedDay = today
-				b.Entities[porter] = e
+				b.Entities[id] = e
 				b.Entities[prefix+"stock-day-"+strconv.FormatInt(today, 10)] = SpatialEntity{Name: b.Stock.Name, Kind: Item, Portable: true,
 					Weight: b.stockWeight(), Placement: Placement{HolderID: b.supplyHolderID()}}
-				b.note(porter, "stock_restocked", EventPayload{Target: prefix + "stock-day-" + strconv.FormatInt(today, 10)})
+				b.note(id, "stock_restocked", EventPayload{Target: prefix + "stock-day-" + strconv.FormatInt(today, 10)})
 			}
 		}
 	}
@@ -104,27 +92,24 @@ func (b *Town) hasStoredStock() bool {
 	return false
 }
 
-// breadReply is how the baker answers being asked about the day's bread.
-func (b *Town) breadReply(baker string) string {
-	e := b.Entities[baker]
+// goodsReply is how a maker describes the day's work.
+func (b *Town) goodsReply(id string) string {
+	e := b.Entities[id]
 	if e.BakedDay == 0 || e.BakedDay != townDay(b.now) {
-		return b.phrase("reply-bread-not-yet", "I haven't baked today's batch yet.")
+		return b.phrase("reply-work-not-yet", "I haven't finished today's work yet.")
 	}
 	switch e.Batch {
 	case excellentBatch:
-		return b.phrase("reply-bread-excellent", "Light and springy today, if I say so myself.")
+		return b.phrase("reply-work-excellent", "My best work in ages, if I say so myself.")
 	case goodBatch:
-		return b.phrase("reply-bread-good", "Good today. It came out well.")
+		return b.phrase("reply-work-good", "Good today. It came out well.")
 	case plainBatch:
-		if goods := b.goods(); goods != "" {
-			return b.fillPhrase("reply-goods-plain", "Plain, honest "+goods+" today.", map[string]string{"goods": goods})
-		}
-		return b.phrase("reply-bread-plain", "Plain, honest bread today.")
+		return b.fillPhrase("reply-goods-plain", "Nothing unusual about the {goods} today.", map[string]string{"goods": b.goods()})
 	}
-	return b.phrase("reply-bread-dense", "A bit dense today, I'm afraid.")
+	return b.phrase("reply-work-dense", "A rough day today, I'm afraid.")
 }
 
-func (b *Town) isBaker(id string) bool {
+func (b *Town) makesGoods(id string) bool {
 	j := b.WorkJobs[b.role(id)]
 	making := b.makingAction()
 	return making != "" && (j.Prep.Action == making || j.Front.Action == making)

@@ -55,7 +55,7 @@ func shortRank(line SpeechLine) int {
 		return 1
 	case helpIntent, workIntent:
 		return 2
-	case mindIntent, breadIntent:
+	case mindIntent, goodsIntent:
 		return 3
 	case "greet", eggIntent, "ask_number", "offer_number", "ask_address", "offer_address":
 		return -1
