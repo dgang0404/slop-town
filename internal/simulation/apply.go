@@ -47,6 +47,9 @@ func (b *Town) applyFor(id string, tick int64) (spatialEffect, *actionFailure) {
 	if !e.aware() || b.isChild(id) || z == nil || z.Shut || e.HeldUntil != 0 {
 		return unavailable("apply-where")
 	}
+	if b.barred(id, z, tick) {
+		return spatialEffect{}, b.turnedAway(id)
+	}
 	boss := b.Entities[z.Worker]
 	if !boss.aware() || boss.away(tick) || boss.Placement.Cell.FloorID != z.FloorID {
 		return unavailable("apply-away")

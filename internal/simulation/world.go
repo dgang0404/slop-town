@@ -122,6 +122,7 @@ type SpatialEntity struct {
 	Attendance           Attendance
 	Pause                Pause            `json:",omitempty"`
 	ActiveMinutes        int              `json:",omitempty"`
+	RefuseUntil          map[string]int64 `json:",omitempty"`
 	ReliefAt             map[string]int64 `json:",omitempty"`
 	BusyWith             ActionKind       `json:",omitempty"` // A long action on town time that is still going on.
 	BusyUntil            int64            `json:",omitempty"` // The last tick of that action.

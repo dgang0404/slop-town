@@ -142,3 +142,8 @@ INSERT INTO slot_word VALUES
  ('phrase','job-trusted','I trust you with the keys now. There’ll be a little extra in your pay.','{}'),
  ('phrase','job-trusted','You’ve earned a raise. I’ll leave the till in your hands.','{}'),
  ('phrase','job-trusted','I’ll pay you more from now on. You’ve earned my trust.','{"era":"historical"}');
+INSERT INTO pattern VALUES ('job-refuse','{phrase:job-refuse}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-refuse','“I remember what happened last time. I won’t serve you today.”','{}'),
+ ('phrase','job-refuse','“You’ll have to take your business elsewhere for a while.”','{}'),
+ ('phrase','job-refuse','“Out. I’ve had enough trouble here.”','{"nature":"prickly"}');

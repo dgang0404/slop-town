@@ -253,6 +253,9 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 		}
 		return effect, failure
 	}
+	if b.barred(actorID, bz, b.now) && !b.employedAt(bz, actorID) {
+		return spatialEffect{}, b.turnedAway(actorID)
+	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = bz.Entry, "", false
 	return spatialEffect{kind: "actor_went_in", payload: EventPayload{Destination: bz.Entry, Target: bz.FloorID},
 		message: b.goIntoPlaceMessage(name), entityID: actorID, entity: actor}, nil

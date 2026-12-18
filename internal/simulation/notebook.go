@@ -254,6 +254,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.fetchLaw(b.Entities[event.ActorID].Placement.Cell, event.ActorID, event.Tick)
 	}
 	b.witnessFight(*event)
+	b.refuseService(*event)
 	if event.Kind == "actor_went_home" {
 		b.eveningSighting(*event) // Seen arriving.
 	}

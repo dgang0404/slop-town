@@ -76,3 +76,31 @@ func TestJobsStanding(t *testing.T) {
 		t.Fatal("trust or raise missing")
 	}
 }
+
+func TestJobsRefusal(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	for i := range b.Businesses {
+		z := &b.Businesses[i]
+		if b.notShop(z) {
+			continue
+		}
+		for _, id := range []string{b.playerID(), b.TownsfolkID(1), b.TownsfolkID(2)} {
+			if id == z.Worker {
+				continue
+			}
+			for _, who := range []string{id, z.Worker} {
+				e := b.Entities[who]
+				e.Asleep = false
+				e.WakeAt = 0
+				e.Placement.Cell = z.Entry
+				b.Entities[who] = e
+			}
+			b.refuseService(Event{Kind: "actor_attacked", ActorID: id, Tick: 1, Payload: EventPayload{Target: z.Worker}})
+			if !b.barred(id, z, 2) || b.barred(id, z, minutesPerDay*30) {
+				t.Fatal(id)
+			}
+		}
+		return
+	}
+	t.Fatal("no shop")
+}

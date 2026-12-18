@@ -84,7 +84,7 @@ func (b *Town) lunch(id string, e *SpatialEntity, tick int64) bool {
 				continue
 			}
 			bz := b.businessOn(f.ForSale)
-			if bz == nil || !b.shopOpen(bz, tick) || b.priceOf(bz, f.Name, townDay(tick)) > e.Money {
+			if bz == nil || b.barred(id, bz, tick) || !b.shopOpen(bz, tick) || b.priceOf(bz, f.Name, townDay(tick)) > e.Money {
 				continue
 			}
 			if f.ForSale == e.Placement.Cell.FloorID {

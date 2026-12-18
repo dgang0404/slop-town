@@ -30,4 +30,5 @@ var jobIDs = []string{
 	"job-warn",
 	"job-steady",
 	"job-trusted",
+	"job-refuse",
 }
