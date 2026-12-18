@@ -3,7 +3,7 @@ package simulation
 
 import "slices"
 
-var roomLines = []string{"room-threshold", "room-hush", "room-light", "room-clock"}
+var roomLines = []string{"room-corner", "room-light-detail", "room-threshold", "room-hush", "room-light", "room-clock"}
 var roomDetails = []string{"room-trail", "room-sill", "room-colour"}
 
 func descriptionIDs() []string {

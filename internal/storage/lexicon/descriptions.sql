@@ -84,3 +84,68 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('verb-ing','following','following'),('verb-ing','following','tracing'),('verb-ing','following','tracking'),
  ('adverb','soon','soon'),('adverb','soon','in a bit'),('adverb','soon','shortly'),
  ('phrase','noon','At noon'),('phrase','noon','Midday'),('phrase','noon','When the clock strikes twelve');
+
+-- Only the local rows compete for a room's distinguishing detail. Host
+-- businesses without their own rows draw from the general list.
+INSERT INTO pattern VALUES
+ ('room-corner','In the corner, {phrase:keepsake}.'),
+ ('room-light-detail','The light catches {phrase:keepsake}.'),
+ ('refrain-home','A song sheet by the door. “Leave me a {noun:light} when you go. I know the way, but my feet are slow.”'),
+ ('refrain-fair','A chorus chalked over the door. “I went to the fair for a {noun:fairing} or two, and came home poor with a song about you.”');
+INSERT INTO slot_word(role,list,word) VALUES
+ ('noun','light','lamp'),('noun','light','candle'),('noun','light','lantern'),
+ ('noun','fairing','ribbon'),('noun','fairing','button'),('noun','fairing','trinket'),
+ ('phrase','keepsake','a blue jug with a chip in its lip'),
+ ('phrase','keepsake','a row of pegs at three different heights'),
+ ('phrase','keepsake','a small wooden horse with one wheel missing');
+
+WITH local(kind,first,second) AS (VALUES
+ ('home','a bowl of keys and odd buttons','a pair of slippers tucked neatly one inside the other'),
+ ('tea-room','a stack of saucers with no two alike','a knitted cosy shaped like a little house'),
+ ('bookshop','a tottering stack of atlases','a shelf of books with their titles rubbed away'),
+ ('library','a green glass reading lamp','a trolley of books waiting to go back'),
+ ('greengrocer','a row of little slates dusted with chalk','a heap of empty fruit crates'),
+ ('florist','a bucket full of white stems','a knot of ribbon still holding its shape'),
+ ('tailor','a roll of cloth as tall as a child','a paper pattern studded with pins'),
+ ('hardware-shop','a wall of tiny drawers','a coil of rope thick as a wrist'),
+ ('sweet-shop','a jar of sugar mice','a scoop with a twist of paper in it'),
+ ('cobbler','a row of shoes with tickets tied to them','a wooden foot on a stand'),
+ ('barber','a pair of mirrors facing each other','a stack of towels with blue edges'),
+ ('police-station','a tarnished bell on a long counter','a board of notices curling at the corners'),
+ ('butcher','a length of striped twine','a line of polished hooks'),
+ ('fishmonger','a scale shaped like a little boat','a silver scatter of scales'),
+ ('pharmacy','a line of brown bottles','a white mortar and pestle'),
+ ('post-office','a tray of letters tied in bundles','a scarlet cushion for the stamp'),
+ ('pub','a shelf of pewter mugs','a row of little chalk strokes on a board'),
+ ('haberdasher','a twist of silk','a card of tiny pearl buttons'),
+ ('stationer','a glass of sharpened pencils','a stack of envelopes with blue linings'),
+ ('toyshop','a wooden train missing its engine','a tin soldier lying on his back'),
+ ('watchmaker','a row of chains on black cloth','a tray of wheels smaller than a fingernail'),
+ ('jeweller','a necklace laid out in a spiral','a tray of velvet boxes'),
+ ('pottery','a line of cups still waiting for handles','a stack of bowls nested like shells'),
+ ('smithy','a horseshoe worn thin at the toe','a row of tongs black with use'),
+ ('carpenter','a curl of pale wood','a long bench powdered with sawdust'),
+ ('school','a slate covered in sums','a map with a tear down the ocean'),
+ ('surgery','a stack of clean white cloths','a painted chart of the bones of the hand'),
+ ('cafe','a row of cups hanging by their handles','a tall tin of coffee'),
+ ('milliner','a hat with three long feathers','a wooden head wearing a band of silk'),
+ ('bank','a brass grille polished at elbow height','a ledger held shut with red tape'),
+ ('newsagent','a rack of folded papers','a bundle of yesterday’s news'),
+ ('photographer','a portrait of a laughing couple','a picture of the street in snow'),
+ ('museum','a cabinet of shells','a little card describing something no longer there'),
+ ('locksmith','a ring of keys too big for any pocket','a board of brass handles'),
+ ('print-shop','a stack of proofs','a tray of metal letters'),
+ ('brewery','a barrel with a fresh hoop','a sack of grain split at one seam'),
+ ('optician','a card of letters getting smaller and smaller','a tray of wire frames'),
+ ('vet','a little bowl of water','a chart of a horse in full stride'),
+ ('pawnshop','a violin in a faded case','a tray of single earrings'),
+ ('upholsterer','a chair stripped to its frame','a book of fabric samples'),
+ ('bindery','a book clamped tight between boards','a roll of marbled paper'),
+ ('chandler','a bundle of waxy tapers','a hook hung with lengths of wick')
+), trades AS (
+ SELECT * FROM local UNION ALL
+ SELECT kind,'a row of bright tins','a board worn hollow in the middle' FROM street_business
+ WHERE kind NOT IN (SELECT kind FROM local)
+)
+INSERT INTO slot_word SELECT 'phrase','keepsake',first,json_object('place',kind) FROM trades
+ UNION ALL SELECT 'phrase','keepsake',second,json_object('place',kind) FROM trades;

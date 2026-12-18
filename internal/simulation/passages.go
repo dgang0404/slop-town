@@ -8,13 +8,14 @@ import (
 )
 
 var plaques = []string{"plaque-first", "plaque-bench"}
+var songs = []string{"refrain-home", "refrain-fair"}
 var poems = []string{"poem-gate", "poem-bell"}
 var books = [][]string{{"book-tree", "book-fruit", "book-crowd", "book-shade"}, {"book-road", "book-inn", "book-supper", "book-close"}}
 var recipes = []string{"book-recipe", "book-recipe-note", "book-recipe-end"}
 var notes = []string{"note-brief", "note-warm", "note-chat", "note-care"}
 
 func passageIDs() []string {
-	return slices.Concat(plaques, poems, recipes, notes, slices.Concat(books...))
+	return slices.Concat(plaques, songs, poems, recipes, notes, slices.Concat(books...))
 }
 
 // A sign belongs to the door, so someone need not go in to read it.
@@ -24,7 +25,13 @@ func (b *Town) doorText(ref string) string {
 			continue
 		}
 		m := wordMoment{key: "door/" + ref, place: bz.Kind, stable: true}
-		if bz.Kind == "library" || bz.Kind == "bookshop" {
+		if b.isWorkplace(&bz) {
+			m.place = b.workplaceKind()
+		}
+		if m.place == "pub" {
+			return b.fragment(songs, m, nil)
+		}
+		if m.place == "library" || m.place == "bookshop" {
 			return b.fragment(poems, m, nil)
 		}
 		return b.fragment(plaques, m, nil)

@@ -194,16 +194,21 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 		if _, ok := vars[slot[1:len(slot)-1]]; ok || slot == "{phrase}" {
 			return slot
 		}
-		var choices, fresh []string
+		var choices, fresh, local []string
 		for _, w := range b.Words[slot] {
 			if b.fitsWord(w, m) && !slices.Contains(choices, w.Word) {
 				choices = append(choices, w.Word)
+				if m.stable && m.place != "" && w.Tags["place"] == m.place {
+					local = append(local, w.Word)
+				}
 				if !used[w.Word] {
 					fresh = append(fresh, w.Word)
 				}
 			}
 		}
-		if len(fresh) > 0 {
+		if len(local) > 1 {
+			choices = local
+		} else if len(fresh) > 0 {
 			choices = fresh
 		}
 		if len(choices) == 0 {

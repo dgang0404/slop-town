@@ -65,3 +65,22 @@ func TestAppearanceTodayFollowsActivity(t *testing.T) {
 		t.Fatal("kept reading")
 	}
 }
+
+func TestRoomWordsBelongToTrade(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	for _, place := range b.businessList() {
+		seen := map[string]bool{}
+		for _, w := range b.Words["{phrase:keepsake}"] {
+			if w.Tags["place"] == place.ID {
+				seen[w.Word] = true
+			}
+		}
+		if len(seen) < 2 {
+			t.Fatal(place.ID)
+		}
+		m := wordMoment{stable: true, key: place.ID, place: place.ID}
+		if !seen[b.wordsAt("{phrase:keepsake}", "corner", nil, m)] {
+			t.Fatal("wrong room", place.ID)
+		}
+	}
+}
