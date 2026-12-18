@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "testing"
+
+func TestBondAttractionAndConsent(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	withTraits(b, z, func(e *SpatialEntity) { e.Identity = "trans woman" })
+	withTraits(b, a, func(e *SpatialEntity) { e.Attraction = "men"; e.DrawnTo = map[string]int{z: maxDrawn} })
+	if b.willing(a, z, 1) {
+		t.Fatal("incompatible")
+	}
+	withTraits(b, a, func(e *SpatialEntity) { e.Attraction = "women" })
+	if !b.willing(a, z, 1) {
+		t.Fatal("swept away")
+	}
+	withTraits(b, a, func(e *SpatialEntity) {
+		e.Attraction = "no one"
+		e.Affection = map[string]int{z: maxAffection}
+		e.Trust = nil
+	})
+	if b.canFancy(a, z) || !b.willing(a, z, 1) {
+		t.Fatal("companionship")
+	}
+	b.declined(a, z, 1)
+	if b.willing(a, z, 2) {
+		t.Fatal("ignored a refusal")
+	}
+	withTraits(b, z, func(e *SpatialEntity) { e.Parents = []string{a} })
+	if b.willing(a, z, 100) || b.canFancy(z, a) {
+		t.Fatal("family")
+	}
+}

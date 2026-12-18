@@ -212,10 +212,16 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.hearGoodTurn(*event) // reputation.go
 		b.hearFight(*event)    // fight.go
 		b.hearArrest(*event)   // arrest.go
+		if event.Payload.Dialogue.Statement.Intent == walkOutIntent {
+			b.declined(event.ActorID, event.Payload.Target, townDay(event.Tick))
+		}
 		b.rememberJoke(*event)
 		b.noteTalk(*event) // connected_beats.go
 		b.noteHobbyShare(*event)
 		b.noteHobbyShow(*event) // hobby_show.go
+	}
+	if event.Kind == "walked_out" {
+		b.beginWalkingOut(event.ActorID, event.Payload.Target, townDay(event.Tick))
 	}
 	b.comicWitnesses(*event)
 	b.witnessGoodTurn(*event) // reputation.go

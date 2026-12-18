@@ -20,7 +20,7 @@ const (
 	drawnAskLeast = 2
 	drawnAskMost  = 4
 	drawnAskFloor = 2 // Never after a single meeting...
-	drawnAskCeil  = 5 // ...and never out of reach for the shy.
+	drawnAskCeil  = 5 // ...and never out of reach for introverted people.
 	charmBold     = 7 // At or above this, someone's way with people makes them bolder.
 	charmTimid    = 3 // At or below this, less so.
 	maxDrawn      = 10
@@ -44,7 +44,7 @@ func (b *Town) courtshipFree(id string) bool {
 // someone who does not like them. An easygoing person is quicker and may
 // misjudge. Someone hoping to find love grows more readily.
 func (b *Town) growClose(id, other string, day int64) {
-	if !b.courtshipFree(id) || !b.courtshipFree(other) || id == other || b.isFamily(id, other) {
+	if !b.canFancy(id, other) || b.Entities[id].Bonds[other].RefusedUntil >= day {
 		return
 	}
 	e := b.Entities[id]
@@ -167,8 +167,7 @@ func (b *Town) maybeDrift(id string, day int64) {
 }
 
 func (b *Town) readyToWalkOut(id, other string) bool {
-	return b.courtshipFree(id) && b.courtshipFree(other) && !b.isFamily(id, other) &&
-		b.Entities[id].DrawnTo[other] >= b.askLevel(id)
+	return b.courtshipFree(id) && b.courtshipFree(other) && b.willing(id, other, townDay(b.now))
 }
 
 // askLevel is how drawn this person must be before they'll ask someone to
@@ -197,11 +196,11 @@ func (b *Town) askLevel(id string) int {
 	case b.careful(id):
 		level++
 	}
-	return max(drawnAskFloor, min(drawnAskCeil, level))
+	return max(drawnAskFloor, min(drawnAskCeil, level-b.moodShift(e)))
 }
 
 func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
-	if !b.readyToWalkOut(id, other) {
+	if !b.courtshipFree(id) || !b.courtshipFree(other) || !b.willing(id, other, day) {
 		return false
 	}
 	chance := 55 + int(seededSample(b.Seed, "close/yes/"+id, 0)%21) // 55 to 75.
@@ -212,7 +211,7 @@ func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
 		chance = 40 + int(seededSample(b.Seed, "close/yes-easy/"+id, 0)%21) // 40 to 60.
 	}
 	if b.likes(id, other) {
-		chance += 10
+		chance += b.rangeFor("liking/"+id, traitMiddle, maxOutgoing) + eagerness(b.Entities[id])
 	}
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
 		chance += 15
@@ -265,7 +264,7 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 	if !view.hasTarget(other) || !inReach(actor.Placement.Cell, b.Entities[other].Placement.Cell) {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-walk-out", "There's nobody here to walk out with.")
 	}
-	if !b.courtshipFree(id) || !b.courtshipFree(other) || b.isFamily(id, other) {
+	if !b.readyToWalkOut(id, other) || !b.Entities[other].aware() || other == b.playerID() {
 		return spatialEffect{}, b.actionUnavailable("fail-walk-out", "There's nobody here to walk out with.")
 	}
 	day := townDay(b.now)
@@ -278,8 +277,7 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x},
 			message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: actor}, nil
 	}
-	b.beginWalkingOut(id, other, day)
-	actor = b.Entities[id]
+
 	x := Exchange{Words: ask, Reply: b.walkOutYesWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 	return spatialEffect{kind: "walked_out", payload: EventPayload{Target: other, Dialogue: x, Body: b.walkOutDidLine(id, other)},
 		message:  b.dialogueMessage(x, b.Entities[other].Name) + "\n" + b.walkOutDidLine(id, other),
@@ -324,8 +322,7 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x},
 			message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: e}
 	}
-	b.beginWalkingOut(id, other, day)
-	e = b.Entities[id]
+
 	x := Exchange{Words: b.walkOutAskWords(), Reply: b.walkOutYesWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 	return spatialEffect{kind: "walked_out", payload: EventPayload{Target: other, Dialogue: x, Body: b.walkOutDidLine(id, other)},
 		message: b.walkOutDidLine(id, other), entityID: id, entity: e}
