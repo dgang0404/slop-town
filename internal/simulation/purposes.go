@@ -438,8 +438,8 @@ func (b *Town) ownedReply(i int) string {
 func (b *Town) forgives(i int) bool {
 	p := b.Purposes[i]
 	e := b.Entities[p.Other]
-	odds := b.rangeFor(fmt.Sprint("purpose/", i, "/forgives"), 35, 65) + 3*(e.Warm-traitMiddle) + 5*e.Affection[p.Keeper]
-	return b.chance(fmt.Sprint("purpose/", i, "/forgiven"), 0, 100, int64(max(1, odds)))
+	key := fmt.Sprint("purpose/", i, "/forgiven")
+	return b.check(key, 0, b.rangeFor(key+"/target", 8, 14), modifier(e.Warm), e.Affection[p.Keeper]/2, e.Trust[p.Keeper]/2) // rolls.go
 }
 
 // notePurpose keeps who learned what from a talk, or from a close look.

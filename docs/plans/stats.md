@@ -383,6 +383,7 @@ The leans live in `internal/simulation/career_lean.go`. Street jobs, the constab
 | Laughing at a joke | The listener | Taste in jokes, mood, the teller's charm, knowing them; grief or distrust against |
 | Catching a lie | The listener | Perception and how well they know the liar, against the liar's charm and intellect |
 | Small details, quiet sounds, looking round a room | The one looking | Perception, against how well it's hidden |
+| Forgiving someone for a hidden purpose | The one it hurt | Warmth, liking, trust |
 | Finding a bug | The one looking | Perception, curiosity, practice |
 
 Landing a blow was already a d20 against the other's defence (`fight.go`), and taking something unseen already weighs stealth against each witness (`discreet_take.go`).
