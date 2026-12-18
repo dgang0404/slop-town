@@ -1019,3 +1019,5 @@ Asked whether the clean-up was done, the owner chose to finish the small parts f
 - The death tests swapped a pack's lists in after the town was made, and with them the pack's default places, so the town's own places had "work for unknown place". The test now keeps the town's places, as a pack made with the town does.
 - Short tests: `internal/simulation`, `cmd/sloptown`, `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view`, `internal/bootstrap` pass.
 - **Not done here, carried over with step 5:** step 4's other half, that the helpers, hands and shop counts scale smoothly with size from seeded ranges. They still switch at the town size (`townLargest`, 24 people: helpers and hands only above it, `maxBusinesses` ten below it).
+
+**Where the leftovers go (owner, 18 December 2026, by the question tool).** Step 4's second half, staffing that scales smoothly with size, joins jobs (roadmap step 6). Steps 5 (the constants) and 7 (tests on full towns) come in roadmap step 9, before the playtest build.
