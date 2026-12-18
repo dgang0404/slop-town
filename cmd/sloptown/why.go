@@ -49,6 +49,18 @@ func runWhy(args []string, stdout, stderr io.Writer) int {
 	}
 	w := why{town}
 	fmt.Fprintf(stdout, "Event %d, %s: %s.\n", *sequence, w.when(causes.Event.Tick), w.event(causes.Event))
+	if why := causes.Event.Payload.Shadow; why != nil {
+		for i, r := range []simulation.ShadowReading{why.Speaker, why.Listener} {
+			if !r.Shows {
+				continue
+			}
+			id := causes.Event.ActorID
+			if i != 0 {
+				id = causes.Event.Payload.Target
+			}
+			fmt.Fprintf(stdout, "  %s · %s %d, %s. Chance %d in %d, rolled %d.\n", w.name(id), r.Name, r.Strength, r.Cause, r.Chance, r.OutOf, r.Roll)
+		}
+	}
 	if len(causes.Turn) > 0 {
 		fmt.Fprintln(stdout, "It came of, in its turn:")
 		for _, e := range causes.Turn {

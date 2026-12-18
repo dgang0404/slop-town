@@ -114,6 +114,7 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 	if c.reading.Shows {
 		b.traceShadow(id, other, c.reading)
 	}
+	var response ShadowReading
 	reply := "limit"
 	if b.Entities[other].Warm >= traitMiddle && !b.distrusts(other, id) {
 		reply = "enough"
@@ -121,7 +122,13 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 	if asImpression(c.Line.Topic) == "lean" {
 		if r := b.ShadowAt(other, id)[control]; r.Shows {
 			reply = "rescue"
-			b.traceShadow(other, id, r)
+			response = r
+		}
+	}
+	if asImpression(c.Line.Topic) == "quibble" {
+		if r := b.ShadowAt(other, id)[admiration]; r.Shows {
+			response = r
+			reply = "answer-back"
 		}
 	}
 	if c.Line.Topic == "disown" {
@@ -133,7 +140,14 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 		reply = "repair"
 	}
 	x := Exchange{Delivery: reply, Statement: c.Line, Words: c.Words, Reply: b.remark(other, id, reply, nil)}
-	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x}, message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: b.Entities[id]}
+	payload := EventPayload{Target: other, Dialogue: x}
+	if response.Shows {
+		b.traceShadow(other, id, response)
+	}
+	if c.reading.Shows || response.Shows {
+		payload.Shadow = &ShadowEvidence{Speaker: c.reading, Listener: response}
+	}
+	return spatialEffect{kind: "actors_conversed", payload: payload, message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: b.Entities[id]}
 }
 
 func asImpression(topic string) string {
@@ -219,7 +233,7 @@ func (b *Town) asideFeelings(e Event) []reaction {
 		return []reaction{{who: other, feeling: feelPleased, steps: 1, about: id}, {who: id, feeling: feelPleased, steps: 1, about: other, ownLine: true}}
 	}
 	steps := 1
-	if asImpression(topic) == "fuss" || asImpression(topic) == "quibble" && b.ShadowAt(other, id)[admiration].Shows {
+	if asImpression(topic) == "fuss" || asImpression(topic) == "quibble" && x.Delivery == "answer-back" {
 		steps++
 	}
 	return []reaction{{who: other, feeling: feelIrritated, steps: steps, about: id}}

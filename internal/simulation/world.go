@@ -733,6 +733,11 @@ func (b *Town) PositionOf(id string) (CellPosition, error) {
 
 // Validate checks space references and every entity's chain of parents.
 func (b *Town) Validate() error {
+	if b.Shadow != nil {
+		if err := b.Shadow.validate(); err != nil {
+			return err
+		}
+	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if err := b.validateGround(); err != nil {
 		return err

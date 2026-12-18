@@ -111,10 +111,10 @@ func (b *Town) ShadowProfile(id string) []Trait {
 // ShadowReading is for simulation rules and developer inspection. A showing
 // can colour an available action. It never makes an action permissible.
 type ShadowReading struct {
-	Name                    string
-	Strength, Chance, OutOf int
-	Cause                   string
-	Shows                   bool
+	Name                          string
+	Strength, Chance, OutOf, Roll int
+	Cause                         string
+	Shows                         bool
 }
 
 func (b *Town) ShadowAt(id, other string) [shadowCount]ShadowReading {
@@ -178,16 +178,23 @@ func (b *Town) ShadowAt(id, other string) [shadowCount]ShadowReading {
 				}
 			}
 			r.Chance = min(r.Chance, r.OutOf)
-			r.Shows = seededSample(b.Seed, "shadow/show/"+id+"/"+other+"/"+r.Name, uint64(b.now))%uint64(r.OutOf) < uint64(r.Chance)
+			r.Roll = int(seededSample(b.Seed, "shadow/show/"+id+"/"+other+"/"+r.Name, uint64(b.now)) % uint64(r.OutOf))
+			r.Shows = r.Roll < r.Chance
 		}
 		readings[i] = r
 	}
 	return readings
 }
 
+// ShadowEvidence keeps a developer explanation with the accepted event.
+// Later drift, mood and relationships cannot change the account.
+type ShadowEvidence struct {
+	Speaker, Listener ShadowReading `json:",omitzero"`
+}
+
 func (b *Town) traceShadow(id, other string, r ShadowReading) {
 	if Note != nil {
-		Note(TraceNote{Kind: "shadow", Text: fmt.Sprintf("%s · %s → %s: %d in %d, %s, showed %t", r.Name, b.Entities[id].Name, b.Entities[other].Name, r.Chance, r.OutOf, r.Cause, r.Shows)})
+		Note(TraceNote{Kind: "shadow", Text: fmt.Sprintf("%s · %s → %s: %d in %d, rolled %d, %s", r.Name, b.Entities[id].Name, b.Entities[other].Name, r.Chance, r.OutOf, r.Roll, r.Cause)})
 	}
 }
 

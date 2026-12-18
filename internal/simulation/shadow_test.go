@@ -63,6 +63,9 @@ func TestDramaAndFault(t *testing.T) {
 			t.Fatal(a, fail)
 		}
 		e := Event{Kind: effect.kind, ActorID: id, Payload: effect.payload, Sequence: uint64(b.now)}
+		if info := e.Payload.Shadow; info == nil || info.Speaker != a.reading || info.Speaker.Roll >= info.Speaker.Chance {
+			t.Fatal("missing event evidence", info)
+		}
 		if asImpression(a.Line.Topic) == "fuss" && b.asideFeelings(e)[0].steps < 2 {
 			t.Fatal("no flare")
 		}

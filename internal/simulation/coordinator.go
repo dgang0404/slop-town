@@ -161,42 +161,43 @@ type EventPayload struct {
 	Delta             int64
 	Stream            string
 	Value             uint64
-	Destination       CellPosition   `json:",omitzero"`
-	Target            string         `json:",omitempty"`
-	HolderID          string         `json:",omitempty"`
-	Shop              string         `json:",omitempty"` // The shop something was bought at (shops.go).
-	ItemID            string         `json:",omitempty"` // The cutting produced when Target is harvested.
-	Address           string         `json:",omitempty"`
-	Body              string         `json:",omitempty"`
-	LetterSequence    uint64         `json:",omitempty"` // Original posting for a read, delivery, or reply.
-	Call              DialedLine     `json:",omitzero"`
-	PersonDetail      string         `json:",omitempty"` // Distinguishing detail actually seen during an examination.
-	EndurancePractice bool           `json:",omitempty"`
-	ReliefStarted     bool           `json:",omitempty"`
-	Felt              FeltChange     `json:",omitempty"` // How the speaker's feelings changed because of how this line was received.
-	Expression        string         `json:",omitempty"` // The change in Target's face an onlooker saw.
-	Dialogue          Exchange       `json:",omitzero"`
-	Sound             PerceptionKind `json:",omitempty"`
-	StealthPractice   string         `json:",omitempty"` // First qualifying reach from the floor or a container.
-	MakingPractice    bool           `json:",omitempty"`
-	WorkHelped        string         `json:",omitempty"` // The worker a knead helped (lend_a_hand.go).
-	Task              string         `json:",omitempty"` // The workplace task done, by action (work.go).
-	Reward            string         `json:",omitempty"` // What the recipient of a give handed back for it.
-	Errand            string         `json:",omitempty"` // The request a give brought what was asked for (changes.go).
-	Goal              string         `json:",omitempty"` // The life goal that came true (goals.go).
-	Batch             int            `json:",omitempty"` // How a batch of bread turned out (work_outcomes.go).
-	Reading           *MirrorReading `json:",omitempty"` // What the user of a mirror saw of themselves.
-	Euchre            *EuchreTable   `json:",omitempty"` // A card game after this step, when one is being played (cards.go).
-	Bridge            *BridgeTable   `json:",omitempty"` // A game of bridge after this step (bridge.go).
-	Occasion          *HobbyOccasion `json:",omitempty"` // A performance after this step (hobby_show.go).
-	Football          *Kickabout     `json:",omitempty"` // A kickabout after this step (football.go).
-	Cricket           *CricketMatch  `json:",omitempty"` // A game of cricket after this step (cricket.go).
-	Contest           *Contest       `json:",omitempty"`
-	Poker             *HoldemTable   `json:",omitempty"` // A hand of poker after this step (holdem.go).
-	Viewers           string         `json:",omitempty"` // Who saw this person where they met and knows them, space-separated (faces_met.go).
-	Quiet             bool           `json:",omitempty"` // A deft hand set the dropped item down without its sound.
-	Verdict           string         `json:",omitempty"` // How an accusation turned out (accuse.go).
-	Victim            string         `json:",omitempty"` // Who was hurt in a fight someone was taken away for (arrest.go).
+	Destination       CellPosition    `json:",omitzero"`
+	Target            string          `json:",omitempty"`
+	HolderID          string          `json:",omitempty"`
+	Shop              string          `json:",omitempty"` // The shop something was bought at (shops.go).
+	ItemID            string          `json:",omitempty"` // The cutting produced when Target is harvested.
+	Address           string          `json:",omitempty"`
+	Body              string          `json:",omitempty"`
+	LetterSequence    uint64          `json:",omitempty"` // Original posting for a read, delivery, or reply.
+	Call              DialedLine      `json:",omitzero"`
+	PersonDetail      string          `json:",omitempty"` // Distinguishing detail actually seen during an examination.
+	EndurancePractice bool            `json:",omitempty"`
+	ReliefStarted     bool            `json:",omitempty"`
+	Felt              FeltChange      `json:",omitempty"` // How the speaker's feelings changed because of how this line was received.
+	Expression        string          `json:",omitempty"` // The change in Target's face an onlooker saw.
+	Shadow            *ShadowEvidence `json:",omitempty"` // Developer evidence only.
+	Dialogue          Exchange        `json:",omitzero"`
+	Sound             PerceptionKind  `json:",omitempty"`
+	StealthPractice   string          `json:",omitempty"` // First qualifying reach from the floor or a container.
+	MakingPractice    bool            `json:",omitempty"`
+	WorkHelped        string          `json:",omitempty"` // The worker a knead helped (lend_a_hand.go).
+	Task              string          `json:",omitempty"` // The workplace task done, by action (work.go).
+	Reward            string          `json:",omitempty"` // What the recipient of a give handed back for it.
+	Errand            string          `json:",omitempty"` // The request a give brought what was asked for (changes.go).
+	Goal              string          `json:",omitempty"` // The life goal that came true (goals.go).
+	Batch             int             `json:",omitempty"` // How a batch of bread turned out (work_outcomes.go).
+	Reading           *MirrorReading  `json:",omitempty"` // What the user of a mirror saw of themselves.
+	Euchre            *EuchreTable    `json:",omitempty"` // A card game after this step, when one is being played (cards.go).
+	Bridge            *BridgeTable    `json:",omitempty"` // A game of bridge after this step (bridge.go).
+	Occasion          *HobbyOccasion  `json:",omitempty"` // A performance after this step (hobby_show.go).
+	Football          *Kickabout      `json:",omitempty"` // A kickabout after this step (football.go).
+	Cricket           *CricketMatch   `json:",omitempty"` // A game of cricket after this step (cricket.go).
+	Contest           *Contest        `json:",omitempty"`
+	Poker             *HoldemTable    `json:",omitempty"` // A hand of poker after this step (holdem.go).
+	Viewers           string          `json:",omitempty"` // Who saw this person where they met and knows them, space-separated (faces_met.go).
+	Quiet             bool            `json:",omitempty"` // A deft hand set the dropped item down without its sound.
+	Verdict           string          `json:",omitempty"` // How an accusation turned out (accuse.go).
+	Victim            string          `json:",omitempty"` // Who was hurt in a fight someone was taken away for (arrest.go).
 }
 
 type requestKey struct{ actorID, requestID string }
