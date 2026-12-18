@@ -17,14 +17,13 @@ import (
 //   - A married couple share a family name, and their children take it.
 //   - Partners like and trust each other from the start, and so do parents
 //     and children. Those bonds use the existing one-way affection and trust;
-//     a family's never fades below fond, whatever else happens.
+//     family warmth can change with their lives.
 //   - Children don't hold jobs. They go out once a day like anyone else.
 //   - A home's front door opens for everyone who lives there.
 //
 // The baker, the porter, the guest and the clerk keep their own stories.
 const (
-	familyFondness = 6 // A family's affection never fades below this.
-	maxChildren    = 3
+	maxChildren = 3
 )
 
 // startingBond is how much partners and families like and trust each other at first.
@@ -131,8 +130,12 @@ func (b *Town) raise(mother, father, child string) {
 func (b *Town) tie(a, c, bond string) {
 	for _, pair := range [][2]string{{a, c}, {c, a}} {
 		e := b.Entities[pair[0]]
-		e.Affection, e.Trust = setLevel(e.Affection, pair[1], startingBond[bond]), setLevel(e.Trust, pair[1], startingBond[bond])
-		e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, pair[1], b.affectionStep())
+		level := startingBond[bond]
+		if bond == "family" {
+			level = b.rangeFor("family/warmth/"+pair[0]+"/"+pair[1], 1, maxAffection)
+		}
+		e.Affection, e.Trust = setLevel(e.Affection, pair[1], level), setLevel(e.Trust, pair[1], startingBond[bond])
+		e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, pair[1], b.affectionStepOf(pair[0]))
 		e.TrustFade = b.renewed(e.TrustFade, e.Trust, pair[1], b.trustStep())
 		b.Entities[pair[0]] = e
 	}
@@ -240,26 +243,6 @@ func (b *Town) familyNames() error {
 		}
 	}
 	return nil
-}
-
-// keepFamilyBonds holds a family's affection at fond or above, after fading.
-func (b *Town) keepFamilyBonds() {
-	for _, h := range b.Homes {
-		for _, id := range h.household() {
-			e := b.Entities[id]
-			changed := false
-			for _, other := range h.household() {
-				if other != id && b.related(id, other) && e.Affection[other] < familyFondness {
-					e.Affection = setLevel(e.Affection, other, familyFondness)
-					e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, other, b.affectionStep())
-					changed = true
-				}
-			}
-			if changed {
-				b.Entities[id] = e
-			}
-		}
-	}
 }
 
 // related reports whether two people are married, or parent and child.

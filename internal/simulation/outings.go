@@ -292,7 +292,8 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.pokerTurn(id, clock.Tick(), effect)                          // holdem.go
 			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
 			effect = b.cricketTurn(id, clock.Tick(), effect)                        // cricket.go
-			effect = b.courtshipTurn(id, clock.Tick(), effect)                      // courtship.go
+			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
+			effect = b.courtshipTurn(id, clock.Tick(), effect) // courtship.go
 		}
 		if effect.kind == "" || spokeThisMinute(events, id, effect) {
 			continue

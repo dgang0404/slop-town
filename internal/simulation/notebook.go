@@ -215,6 +215,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		if event.Payload.Dialogue.Statement.Intent == walkOutIntent {
 			b.declined(event.ActorID, event.Payload.Target, townDay(event.Tick))
 		}
+		b.applyBond(*event)
 		b.rememberJoke(*event)
 		b.noteTalk(*event) // connected_beats.go
 		b.noteHobbyShare(*event)

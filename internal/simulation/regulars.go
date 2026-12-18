@@ -78,6 +78,7 @@ func (b *Town) noticeRegulars(scope Scope, tick int64) map[string][]string {
 			e.SeenDays, e.SeenLast = days, last
 			b.Entities[id] = e
 			for _, other := range seen {
+				b.meetAgain(id, other, day)
 				b.growClose(id, other, day) // courtship.go
 			}
 		}

@@ -50,6 +50,9 @@ type reaction struct {
 // reactionsTo is how people react to this event.
 func (b *Town) reactionsTo(e Event) []reaction {
 	var out []reaction
+	if e.Payload.Dialogue.Statement.Intent == "bond" {
+		return b.bondReactions(e)
+	}
 	if e.Payload.Dialogue.Statement.Intent == "joke" {
 		return b.jokeReactions(e)
 	}

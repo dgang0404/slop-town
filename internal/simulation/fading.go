@@ -122,7 +122,7 @@ func (b *Town) fadeRelationships() {
 		e.Trust, e.TrustFade = fadeLevels(e.Trust, e.TrustFade, b.trustStepOf(id))
 		b.Entities[id] = e
 	}
-	b.keepFamilyBonds()
+
 }
 
 // validFade checks that every level has a running timer and every timer a level.

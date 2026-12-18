@@ -6,7 +6,8 @@ import "maps"
 // Records are directional. Mutual choices are written to both notebooks of
 // relationships only once an event is committed to the staged town.
 type Bond struct {
-	RefusedUntil int64
+	RefusedUntil, Since, Last, LastTalk int64
+	Rank                                int
 }
 
 func (b *Town) changeBond(a, z string, change func(*Bond)) {
@@ -74,4 +75,143 @@ func (b *Town) declined(a, z string, day int64) {
 	for _, p := range [][2]string{{a, z}, {z, a}} {
 		b.changeBond(p[0], p[1], func(r *Bond) { r.RefusedUntil = until })
 	}
+}
+
+func (b *Town) meetAgain(a, z string, day int64) {
+	e := b.Entities[a]
+	if e.SeenDays[z] > 1 && !b.distrusts(a, z) && b.chance("friend/meet/"+a+"/"+z, uint64(day), noticeOutOf, int64(e.Warm+b.Entities[z].Charm+e.Mood)) {
+		b.warmTo(a, z)
+	}
+	if e.Partner == z || e.Bonds[z].Rank > 0 {
+		b.changeBond(a, z, func(r *Bond) { r.Last = day })
+	}
+}
+func (b *Town) kin(a, z string) bool {
+	return b.Entities[a].Partner != z && (b.related(a, z) || b.isFamily(a, z))
+}
+func (b *Town) bondChoices(a, z string) []DialogueChoice {
+	e := b.Entities[a]
+	r := e.Bonds[z]
+	day := townDay(b.now)
+	if a == z || !e.aware() || !b.Entities[z].aware() || day <= r.RefusedUntil {
+		return nil
+	}
+	var choices []DialogueChoice
+	add := func(key string) { choices = append(choices, b.socialChoice(a, z, key, "bond")) }
+	if b.kin(a, z) {
+		if r.Rank == 0 {
+			add("kin")
+		}
+	} else if e.Partner != z {
+		if r.Rank == 0 && e.Affection[z] >= max(likedLevel, b.askLevel(a)) {
+			add("friend")
+		}
+		if b.canFancy(a, z) && (e.DrawnTo[z] > 0 || b.chance("curious/"+a+"/"+z, uint64(day), noticeOutOf, int64(e.Curious+e.Mood))) {
+			if b.readiness(a) <= introvertedLevel {
+				add("look")
+			} else {
+				add("flirt")
+			}
+			if b.humour(a) == "tease" || b.readiness(a) >= outgoingLevel {
+				add("banter")
+			}
+		}
+	}
+	return choices
+}
+func flirting(topic string) bool { return topic == "flirt" || topic == "look" || topic == "banter" }
+func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
+	topic := c.Line.Topic
+	e := b.Entities[z]
+	answer := "no"
+	tone := "gently"
+	if topic == "banter" {
+		tone = "teasing"
+	}
+	score := e.Warm + e.Affection[a] + e.Trust[a] + e.Mood + b.Entities[a].Charm
+	if b.ToneReception(a, z, tone) == "bristled" {
+		score -= e.Nerves
+	}
+	if !b.distrusts(z, a) && b.chance("bond/answer/"+z+"/"+a+"/"+topic, uint64(townDay(b.now)), uint64(noticeOutOf+e.Careful), int64(score)) {
+		answer = "yes"
+	}
+	if topic == "friend" && !b.likes(z, a) {
+		answer = "no"
+	}
+	if flirting(topic) {
+		if !b.canFancy(z, a) {
+			answer = "no"
+		} else if !b.chance("flirt/notice/"+z, uint64(b.now), noticeOutOf, int64(b.noticing(z)+b.Entities[a].Charm)) {
+			answer = "missed"
+		}
+		topic = "flirt"
+	}
+	x := Exchange{Statement: c.Line, Words: c.Words, Delivery: answer, Reply: b.socialLine(z, a, topic+"-"+answer)}
+	return b.socialEffect(a, z, x)
+}
+func (b *Town) applyBond(e Event) {
+	x := e.Payload.Dialogue
+	if x.Statement.Intent != "bond" {
+		return
+	}
+	a, z := e.ActorID, e.Payload.Target
+	day := townDay(e.Tick)
+	topic := x.Statement.Topic
+	if x.Delivery == "no" {
+		b.declined(a, z, day)
+	}
+	for _, p := range [][2]string{{a, z}, {z, a}} {
+		id, other := p[0], p[1]
+		b.changeBond(id, other, func(r *Bond) {
+			r.LastTalk = e.Tick
+			r.Last = day
+			if x.Delivery == "yes" && (topic == "friend" || topic == "kin") {
+				r.Since = day
+				r.Rank = 1
+			}
+		})
+		if x.Delivery != "yes" {
+			continue
+		}
+		b.warmTo(id, other)
+		if flirting(topic) && b.canFancy(id, other) {
+			b.growClose(id, other, day)
+		}
+	}
+}
+func (b *Town) bondReactions(e Event) []reaction {
+	x := e.Payload.Dialogue
+	a, z := e.ActorID, e.Payload.Target
+	if x.Delivery != "yes" {
+		return []reaction{{who: a, about: z, feeling: feelEmbarrassed, steps: b.rangeFor("rebuff/"+a, 1, maxFeeling), ownLine: true}}
+	}
+	return []reaction{{who: a, about: z, feeling: feelPleased, steps: b.rangeFor("welcome/"+a, 1, maxFeeling), ownLine: true}, {who: z, about: a, feeling: feelPleased, steps: 1}}
+}
+func (b *Town) bondTurn(scope Scope, a string, tick int64, planned spatialEffect) spatialEffect {
+	e := b.Entities[a]
+	if planned.kind != "" || tick%regularEvery != 0 || !e.aware() || e.HeldUntil > 0 || e.PausedUntil > tick || b.residentBusy(a, tick) || b.famished(a) || b.Phrases["social-friend"] == "" {
+		return planned
+	}
+	if !b.chance("bond/try/"+a, uint64(tick), noticeOutOf, int64(e.Outgoing+e.Charm+e.Mood)) {
+		return planned
+	}
+	view, err := b.sightOf(scope, a)
+	if err != nil {
+		return planned
+	}
+	for _, z := range b.sortedActors() {
+		if a == z || z == b.playerID() || !inReach(e.Placement.Cell, b.Entities[z].Placement.Cell) || !view.hasTarget(z) || !b.Entities[z].aware() {
+			continue
+		}
+		if t := e.Bonds[z].LastTalk; t > 0 && townDay(t) == townDay(tick) {
+			continue
+		}
+		choices := b.bondChoices(a, z)
+		if len(choices) == 0 {
+			continue
+		}
+		c := choices[seededSample(b.Seed, "bond/pick/"+a+"/"+z, uint64(tick))%uint64(len(choices))]
+		return b.bondExchange(a, z, c)
+	}
+	return planned
 }

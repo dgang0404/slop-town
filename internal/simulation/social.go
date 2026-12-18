@@ -17,6 +17,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	if b.familiar(id, other) || b.isFamily(id, other) {
 		choices = append(choices, b.socialChoice(id, other, "salute", "personal"))
 	}
+	choices = append(choices, b.bondChoices(id, other)...)
 	return append(choices, b.jokeChoices(id, other)...)
 }
 
@@ -37,6 +38,9 @@ func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
 }
 
 func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	if c.Line.Intent == "bond" {
+		return b.bondExchange(id, other, c)
+	}
 	if c.Line.Intent == "joke" {
 		return b.tellJoke(id, other, c)
 	}
