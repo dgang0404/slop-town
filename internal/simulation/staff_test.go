@@ -146,6 +146,12 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	}
 	for i := range b.hands {
 		h := &b.hands[i]
+		if b.offWork(h.ID, 1) {
+			if onShift[h.ID] > 0 {
+				t.Fatal(h.ID, "worked on a free day")
+			}
+			continue
+		}
 		start, end := b.handShift(h)
 		if want := min(end, dayStartMinute+12*60) - max(start, dayStartMinute) - 60; start < dayStartMinute+12*60 && (int64(onShift[h.ID]) < want-30 || offShift[h.ID] > 0 || int64(atPost[h.ID]) < want-30) {
 			t.Fatal(h, "worked", onShift[h.ID], "of", want, "minutes of their shift,", atPost[h.ID], "at their post, and", offShift[h.ID], "outside it")
