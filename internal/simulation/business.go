@@ -174,7 +174,7 @@ func (b *Town) openAt(bz *Business, tick int64) bool {
 
 // seededBusinesses is how many businesses the seed gives a town of this size.
 func (b *Town) seededBusinesses() int {
-	least, most := max(1, b.Population/12), max(2, b.Population/8)
+	least, most := max(1, (b.Population+villageLargest-1)/villageLargest), max(2, b.Population/8)
 	return b.rangeFor("town/businesses", least, most)
 }
 
