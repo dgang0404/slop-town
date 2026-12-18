@@ -87,14 +87,20 @@ Every item in the streams below has exactly one place here (owner, 16 December 2
     **Done when:** both plans' steps are marked built and the speed test still passes on the biggest town.
 23. **Sound and the arcade** ([sound](sound.md)): generated ambience and MIDI, then the arcade in the game window (C5c, [pastimes](pastimes.md)).
     **Done when:** both plans' steps are marked built, and the game still runs with no sound device.
-24. **The rest of the packs, in the owner's order:** arts (with E3's books and music; on by default), health, schooling, birdwatching, reptiles and amphibians (owner, 17 December 2026: like bug collecting, birdwatching and fishing together, started by a seeded townsperson's easy task; [mods](mods.md#a-reptiles-and-amphibians-pack)), political, hunting and fishing (with the foodie pack on too, its catch gives the foodie recipes new dishes and starts new supply chains: owner, 17 December 2026; [mods](mods.md#mods-work-together-owner-rule-14-december-2026)), the Card Room ([card room](card-room.md)), the first-person fight maze, faith and spirit last.
+24. **The rest of the packs, in the owner's order:** arts (with E3's books and music; on by default), health, schooling, birdwatching, reptiles and amphibians (owner, 17 December 2026: like bug collecting, birdwatching and fishing they start by a seeded townsperson's easy task; [mods](mods.md#a-reptiles-and-amphibians-pack)), political, hunting and fishing (with the foodie pack on too, its catch gives the foodie recipes new dishes and starts new supply chains: owner, 17 December 2026; [mods](mods.md#mods-work-together-owner-rule-14-december-2026)), the Card Room ([card room](card-room.md)), the first-person fight maze, faith and spirit last.
     **Done when:** each passes packcheck, stacks with the base, and is marked built in [mods](mods.md).
-25. **Getting ready for release** (G3 to G12): the modder's guide (G3), licence checks in packcheck (G4), builds for every system (G5), error reports (G7), the **AI adapters** (G8, [AI adapters](ai-adapters.md)), mod safety (G10), developer tools and technical documentation (G11, the full set; the first tools came at step 3), the in-depth game guide (G12), then the campaign (G9): first a small nightly one, about 10 seeds each run for a game week, checking the town stays consistent (nobody in two places, money adds up, nothing points at a missing person or thing), moved here from step 3 (owner, 17 December 2026); then the full 100-playthrough campaign, and the **bundles** named and checked.
-    **Done when:** a fresh download starts with no network on each system, and the campaign passes ([release and tools](release-and-tools.md)).
-26. **The store release.**
-27. **Servers with their own mods, and multiplayer** (the arcade's four-player maze). Other languages (G6) come after, if wanted; until then, no new hard-coded English.
-28. **The printouts, at the end** (owner, 16 December 2026): marked printouts part 2's last two commits (feelings changing and why waits stop; why talk lines were picked and the terminal's own words), then every printout recorded once, with its marked copy, for the owner's one big read.
+25. **The printouts, at the end** (owner, 16 December 2026): marked printouts part 2's last two commits (feelings changing and why waits stop; why talk lines were picked and the terminal's own words), then every printout recorded once, with its marked copy, for the owner's one big read.
     **Done when:** every printout and marked copy is recorded and the owner has read them.
+    
+26. **Servers with their own mods, and multiplayer** (the arcade's four-player maze). Other languages (G6) come after, if wanted; until then, no new hard-coded English.
+
+
+27. **Getting ready for release** (G3 to G12): the modder's guide (G3), licence checks in packcheck (G4), builds for every system (G5), error reports (G7), the **AI adapters** (G8, [AI adapters](ai-adapters.md)), mod safety (G10), developer tools and technical documentation (G11, the full set; the first tools came at step 3), the in-depth game guide (G12), then the campaign (G9): first a small nightly one, about 10 seeds each run for a game week, checking the town stays consistent (nobody in two places, money adds up, nothing points at a missing person or thing), moved here from step 3 (owner, 17 December 2026); then the full 100-playthrough campaign, and the **bundles** named and checked.
+    **Done when:** a fresh download starts with no network on each system, and the campaign passes ([release and tools](release-and-tools.md)).
+
+
+28. **The store release.**
+
 
 ### Tracks alongside the main line (other agents)
 
