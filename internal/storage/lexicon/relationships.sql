@@ -424,3 +424,31 @@ INSERT INTO slot_word VALUES
  ('phrase','social-confide','Between you and me, I saw','{}'),
  ('phrase','social-confide-yes','I’ll keep that to myself.','{}'),
  ('phrase','social-confide-yes','You can trust me with that.','{}');
+INSERT INTO pattern VALUES
+ ('social-casual','{phrase:social-casual} {where}?'),
+ ('social-casual-yes','{phrase:social-casual-yes}'),
+ ('social-casual-no','{phrase:social-casual-no}'),
+ ('social-exclusive','{phrase:social-exclusive}'),
+ ('social-exclusive-yes','{phrase:social-exclusive-yes}'),
+ ('social-exclusive-no','{phrase:social-exclusive-no}'),
+ ('social-stop-dating','{phrase:social-stop-dating}'),
+ ('social-stop-dating-yes','{phrase:social-stop-dating-yes}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-casual','How about a date, no promises,','{}'),
+ ('phrase','social-casual','Would you like to keep it casual and meet for a date','{}'),
+ ('phrase','social-casual-yes','Yes, I’d like a date. Let’s see how it goes.','{}'),
+ ('phrase','social-casual-yes','That sounds good. Just a date for now.','{}'),
+ ('phrase','social-casual-no','No thanks. I’d rather leave it there.','{}'),
+ ('phrase','social-casual-no','I don’t want to go on a date.','{}'),
+ ('phrase','social-exclusive','I’d like us to be a couple. Just you and me. Would you like that too?','{}'),
+ ('phrase','social-exclusive','I’m ready to get serious. Shall we stop seeing other people?','{}'),
+ ('phrase','social-exclusive-yes','Yes. Just the two of us from now on.','{}'),
+ ('phrase','social-exclusive-yes','I’d like that. I want us to be together, just us.','{}'),
+ ('phrase','social-exclusive-no','I’m not ready to be exclusive.','{}'),
+ ('phrase','social-exclusive-no','No. I don’t want to make that promise.','{}'),
+ ('phrase','social-stop-dating','I’d like to stop going on dates together.','{}'),
+ ('phrase','social-stop-dating','I don’t want another date. Let’s leave it there.','{}'),
+ ('phrase','social-stop-dating-yes','All right. I won’t ask again.','{}'),
+ ('phrase','social-stop-dating-yes','I hear you. Thanks for telling me.','{}'),
+ ('phrase','social-casual','Could we take it slowly and have a date','{"nature":"introverted"}'),
+ ('phrase','social-exclusive','I’ve thought about this a lot. Could we be a couple and see only each other?','{"nature":"introverted"}');

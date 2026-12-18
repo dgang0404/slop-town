@@ -50,7 +50,7 @@ func leanInfluence(lean int, person, other SpatialEntity, strength int, moment s
 			return strength
 		}
 		return -strength
-	case "outing", "date", "secret", "time", "propose", "wedding", "move":
+	case "outing", "date", "casual", "secret", "time", "propose", "wedding", "move":
 		if draw && !friction {
 			return strength
 		}

@@ -27,6 +27,10 @@ func (b *Town) validSocial(id string, e SpatialEntity) error {
 		}
 		switch t.Topic {
 		case "time":
+		case "casual":
+			if !b.courtshipFree(id) || !b.courtshipFree(t.Other) || !b.adults(id, t.Other) {
+				return bad()
+			}
 		case "date", "secret":
 			if b.isChild(id) || b.isChild(t.Other) || b.kin(id, t.Other) {
 				return bad()
@@ -49,6 +53,9 @@ func (b *Town) validSocial(id string, e SpatialEntity) error {
 			return bad()
 		}
 		reverse := b.Entities[z].Bonds[id]
+		if r.LastDate != reverse.LastDate || r.LastDate < 0 || r.LastDate > 0 && (!b.courtshipFree(id) || !b.courtshipFree(z) || !b.adults(id, z) || r.Outings == 0) {
+			return bad()
+		}
 		if r.Rank != reverse.Rank || r.Engaged != reverse.Engaged || r.AtOdds != reverse.AtOdds || r.Separated != reverse.Separated || r.Former != reverse.Former || r.Estranged != reverse.Estranged {
 			return bad()
 		}

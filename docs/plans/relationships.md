@@ -69,3 +69,5 @@ The starting cohort includes nine players who only wait and 40 other people. Of 
 ### Owner’s answer on 18 December 2026
 
 The owner asked for finding love to be less common than 11 of 49 hopefuls over three weeks. The seed now adds 5 to 20 points to an evening walk for someone hoping for love, down from 24 to 45. Repeated meetings add 5 to 15 points to the chance of growing drawn, down from 20 to 35. These are individual draws. No one is picked to succeed or fail. Compatibility, willingness and refusals work as before. The new rate needs the owner’s review.
+
+The owner also asked for casual dating before commitment. **Only a mutual agreement to get serious counts as finding love. Only exclusivity makes another date cheating.** A casual invitation may lead to an outing, another date or a decision to stop. Neither person promises exclusivity by going on a date. After a shared date the walk-out question explicitly asks to be an exclusive couple. A yes ends other casual arrangements. Silence or a no leaves both people single.

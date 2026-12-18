@@ -151,6 +151,9 @@ func (b *Town) maybeDrift(id string, day int64) {
 		}
 		r := e.Bonds[z]
 		love := z == e.Partner
+		if r.LastDate > 0 && day-r.LastDate >= int64(b.coolWait(id)) {
+			b.stopDating(id, z)
+		}
 		if !love && r.Rank == 0 || r.Estranged || r.Separated {
 			continue
 		}
@@ -177,7 +180,8 @@ func (b *Town) maybeDrift(id string, day int64) {
 }
 
 func (b *Town) readyToWalkOut(id, other string) bool {
-	return b.courtshipFree(id) && b.courtshipFree(other) && b.willing(id, other, townDay(b.now))
+	r := b.Entities[id].Bonds[other]
+	return r.LastDate > 0 && b.openToDate(id, other, townDay(b.now)) && b.willing(id, other, townDay(b.now))
 }
 
 // askLevel is how drawn this person must be before they'll ask someone to
@@ -210,7 +214,7 @@ func (b *Town) askLevel(id string) int {
 }
 
 func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
-	if !b.courtshipFree(id) || !b.courtshipFree(other) || !b.willing(id, other, day) {
+	if !b.readyToWalkOut(id, other) {
 		return false
 	}
 	chance := 55 + int(seededSample(b.Seed, "close/yes/"+id, 0)%21) // 55 to 75.
@@ -231,6 +235,8 @@ func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
 
 func (b *Town) beginWalkingOut(a, c string, day int64) {
 	like := map[string]int{a: b.Entities[a].Affection[c], c: b.Entities[c].Affection[a]}
+	b.closeOtherDates(a)
+	b.closeOtherDates(c)
 	b.date(a, c)
 	for _, id := range []string{a, c} {
 		other := b.Entities[id].Partner
@@ -243,14 +249,6 @@ func (b *Town) beginWalkingOut(a, c string, day int64) {
 		b.Entities[id] = e
 		b.changeBond(id, other, func(r *Bond) { r.Offer = ""; r.OfferTick = 0; r.Former = false; r.Since = day; r.Last = day })
 	}
-}
-
-func (b *Town) walkOutAskWords() string {
-	return b.phrase("walk-out-ask", "Would you walk out with me?")
-}
-
-func (b *Town) walkOutYesWords() string {
-	return b.phrase("walk-out-yes", "Yes. I'd like that.")
 }
 
 func (b *Town) walkOutNoWords() string {
@@ -279,17 +277,17 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 		return spatialEffect{}, b.actionUnavailable("fail-walk-out", "There's nobody here to walk out with.")
 	}
 	day := townDay(b.now)
-	ask := b.walkOutAskWords()
+	ask := b.socialLine(id, other, "exclusive")
 	if p.Args.Said != "" {
 		ask = p.Args.Said
 	}
 	if !b.acceptsWalkOut(other, id, day) {
-		x := Exchange{Words: ask, Reply: b.walkOutNoWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
+		x := Exchange{Words: ask, Reply: b.socialLine(other, id, "exclusive-no"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x},
 			message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: actor}, nil
 	}
 
-	x := Exchange{Words: ask, Reply: b.walkOutYesWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
+	x := Exchange{Words: ask, Reply: b.socialLine(other, id, "exclusive-yes"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 	return spatialEffect{kind: "walked_out", payload: EventPayload{Target: other, Dialogue: x, Body: b.walkOutDidLine(id, other)},
 		message:  b.dialogueMessage(x, b.Entities[other].Name) + "\n" + b.walkOutDidLine(id, other),
 		entityID: id, entity: actor}, nil
@@ -306,7 +304,7 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 	day := townDay(tick)
 	var ask []string
 	for _, other := range b.sortedActors() {
-		if other == id || !inReach(e.Placement.Cell, b.Entities[other].Placement.Cell) || !b.readyToWalkOut(id, other) { // Reach first: it is cheap.
+		if other == id || !inReach(e.Placement.Cell, b.Entities[other].Placement.Cell) || (!b.readyToWalkOut(id, other) && !b.canInviteOnDate(id, other)) { // Reach first: it is cheap.
 			continue
 		}
 		if !b.Entities[other].aware() || b.Entities[other].HeldUntil != 0 || b.residentBusy(other, tick) {
@@ -326,19 +324,22 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 		return planned
 	}
 	other := ask[seededSample(b.Seed, "close/who/"+id, uint64(tick))%uint64(len(ask))]
+	if r := b.Entities[other].Bonds[id]; other == b.playerID() && r.Offer != "" && townDay(r.OfferTick) == day {
+		return planned
+	}
+	if !b.readyToWalkOut(id, other) {
+		return b.personalExchange(id, other, b.invitation(id, other, "casual"))
+	}
 	if other == b.playerID() {
-		if r := b.Entities[other].Bonds[id]; r.Offer != "" && townDay(r.OfferTick) == day {
-			return planned
-		}
-		return b.offer(id, other, DialogueChoice{Line: SpeechLine{Topic: walkOutIntent}, Words: b.walkOutAskWords()})
+		return b.offer(id, other, DialogueChoice{Line: SpeechLine{Topic: walkOutIntent}, Words: b.socialLine(id, other, "exclusive")})
 	}
 	if !b.acceptsWalkOut(other, id, day) {
-		x := Exchange{Words: b.walkOutAskWords(), Reply: b.walkOutNoWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
+		x := Exchange{Words: b.socialLine(id, other, "exclusive"), Reply: b.socialLine(other, id, "exclusive-no"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: other, Dialogue: x},
 			message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: e}
 	}
 
-	x := Exchange{Words: b.walkOutAskWords(), Reply: b.walkOutYesWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
+	x := Exchange{Words: b.socialLine(id, other, "exclusive"), Reply: b.socialLine(other, id, "exclusive-yes"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 	return spatialEffect{kind: "walked_out", payload: EventPayload{Target: other, Dialogue: x, Body: b.walkOutDidLine(id, other)},
 		message: b.walkOutDidLine(id, other), entityID: id, entity: e}
 }
@@ -351,7 +352,7 @@ func (b *Town) walkOutLines(speaker, listener string) []DialogueChoice {
 	}
 	return []DialogueChoice{{
 		Line:  SpeechLine{Topic: listener, Intent: walkOutIntent, Tone: "warm"},
-		Words: b.walkOutAskWords(),
+		Words: b.socialLine(speaker, listener, "exclusive"),
 	}}
 }
 

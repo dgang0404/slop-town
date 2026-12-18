@@ -24,6 +24,8 @@ func (b *Town) answerOffers(a, z string) []DialogueChoice {
 			}
 		}
 		switch topic {
+		case "casual":
+			yes = yes && b.openToDate(a, z, townDay(b.now))
 		case "secret":
 			yes = yes && b.willing(a, z, townDay(b.now))
 		case "friend":
@@ -41,9 +43,9 @@ func (b *Town) answerOffers(a, z string) []DialogueChoice {
 		}
 		words := ""
 		if topic == walkOutIntent {
-			words = b.walkOutNoWords()
+			words = b.socialLine(a, z, "exclusive-no")
 			if answer == "yes" {
-				words = b.walkOutYesWords()
+				words = b.socialLine(a, z, "exclusive-yes")
 			}
 		} else {
 			words = b.socialLine(a, z, topic+"-"+answer)

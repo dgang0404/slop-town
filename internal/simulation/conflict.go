@@ -5,7 +5,7 @@ import "slices"
 
 func unilateral(topic string) bool {
 	switch topic {
-	case "split", "apart", "divorce", "quarrel", "fallout", "silence":
+	case "stop-dating", "split", "apart", "divorce", "quarrel", "fallout", "silence":
 		return true
 	}
 	return false
@@ -53,6 +53,8 @@ func (b *Town) residentBonds(a, z string) []DialogueChoice {
 	day := uint64(townDay(b.now))
 	return slices.DeleteFunc(b.bondChoices(a, z), func(c DialogueChoice) bool {
 		switch c.Line.Topic {
+		case "stop-dating":
+			return b.likes(a, z) && !r.AtOdds && !b.distrusts(a, z)
 		case "secret":
 			return !b.chance("stray/"+a, day, noticeOutOf, int64(pressure+e.Curious-e.Affection[e.Partner]))
 		case "confess":
@@ -75,6 +77,10 @@ func (b *Town) applyConflict(e Event) bool {
 	a, z := e.ActorID, e.Payload.Target
 	day := townDay(e.Tick)
 	switch x.Statement.Topic {
+	case "stop-dating":
+		b.stopDating(a, z)
+		b.declined(a, z, day)
+		b.react(reaction{who: z, about: a, feeling: feelLow, steps: b.lossWeight(z, a, "drift", false, false)})
 	case "apart":
 		b.separate(a, z, day)
 	case "divorce", "split", "fallout", "silence":

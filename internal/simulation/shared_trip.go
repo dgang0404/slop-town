@@ -62,7 +62,14 @@ func (b *Town) finishTrip(a, z string, good bool) {
 		}
 		e.OutTogether = nil
 		b.Entities[id] = e
-		b.changeBond(id, other, func(r *Bond) { r.Outings++; r.LastOuting = trip.Place; r.Last = townDay(b.now) })
+		b.changeBond(id, other, func(r *Bond) {
+			r.Outings++
+			r.LastOuting = trip.Place
+			r.Last = townDay(b.now)
+			if trip.Topic == "casual" {
+				r.LastDate = r.Last
+			}
+		})
 		if good {
 			b.warmTo(id, other)
 			b.trustMore(id, other)

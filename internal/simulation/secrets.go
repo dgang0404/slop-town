@@ -65,7 +65,7 @@ func (b *Town) hearDate(id string, d DateEvidence) {
 func (b *Town) seeDate(e Event) {
 	a, z := e.ActorID, e.Payload.Target
 	t := b.Entities[a].OutTogether
-	if t == nil || t.Topic == "date" || !b.adults(a, z) {
+	if t == nil || t.Topic == "date" || t.Topic == "casual" || !b.adults(a, z) {
 		return
 	}
 	if t.Topic == "secret" {

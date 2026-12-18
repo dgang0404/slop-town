@@ -127,4 +127,12 @@ var socialIDs = []string{
 	"social-loss-raw",
 	"social-confide",
 	"social-confide-yes",
+	"social-casual",
+	"social-casual-yes",
+	"social-casual-no",
+	"social-exclusive",
+	"social-exclusive-yes",
+	"social-exclusive-no",
+	"social-stop-dating",
+	"social-stop-dating-yes",
 }

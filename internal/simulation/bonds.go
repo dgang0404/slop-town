@@ -6,7 +6,7 @@ import "maps"
 // Records are directional. Mutual choices are written to both notebooks of
 // relationships only once an event is committed to the staged town.
 type Bond struct {
-	RefusedUntil, Since, Last, LastTalk           int64
+	RefusedUntil, Since, Last, LastTalk, LastDate int64
 	Secret, Denied                                bool
 	AtOdds, Separated, Estranged, Former, Jealous bool
 	Offer                                         string
@@ -113,10 +113,16 @@ func (b *Town) bondChoices(a, z string) []DialogueChoice {
 	var choices []DialogueChoice
 	add := func(key string) { choices = append(choices, b.socialChoice(a, z, key, "bond")) }
 	choices = append(choices, b.privateChoices(a, z)...)
+	if r.LastDate > 0 {
+		add("stop-dating")
+	}
 	if b.conflictChoices(a, z, r, add) || day <= r.RefusedUntil {
 		return choices
 	}
 	b.commitmentChoices(a, z, r, add)
+	if b.canInviteOnDate(a, z) {
+		choices = append(choices, b.invitation(a, z, "casual"))
+	}
 	if e.Partner == z || r.Rank > 0 || b.kin(a, z) {
 		if b.mourns(z) != "" || b.Entities[z].Mood < 0 {
 			add("support")
@@ -185,6 +191,9 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 		}
 		topic = "flirt"
 	}
+	if topic == "casual" && !b.openToDate(z, a, townDay(b.now)) {
+		answer = "no"
+	}
 	if topic == "secret" && !b.willing(z, a, townDay(b.now)) {
 		answer = "no"
 	}
@@ -238,7 +247,7 @@ func (b *Town) applyBond(e Event) {
 		b.finishTrip(a, z, x.Delivery == "yes")
 		return
 	}
-	if x.Delivery == "yes" && (topic == "secret" || topic == "time" || topic == "date") {
+	if x.Delivery == "yes" && (topic == "secret" || topic == "time" || topic == "date" || topic == "casual") {
 		b.arrangeTrip(a, z, topic, e.Tick)
 	}
 	if x.Delivery == "yes" {
