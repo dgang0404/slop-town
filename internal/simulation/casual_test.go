@@ -130,6 +130,37 @@ func TestCasualDatesCanOverlapWithoutBetrayal(t *testing.T) {
 	}
 }
 
+// A date that fell through stays on one record after the other person makes new
+// plans. Becoming a couple clears it from both.
+func TestBecomingACoupleClearsAStaleDate(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	other := ""
+	for _, id := range b.sortedActors() {
+		if id != z && id != a && b.courtshipFree(id) && b.adults(a, id) {
+			other = id
+			break
+		}
+	}
+	if other == "" {
+		t.Fatal("missing other single adult")
+	}
+	b.now = 1
+	b.arrangeTrip(a, other, "casual", 1)
+	b.now = b.Entities[a].OutTogether.Until
+	b.arrangeTrip(a, z, "casual", b.now)
+	if b.Entities[other].OutTogether == nil {
+		t.Fatal("the old plan is gone already")
+	}
+	b.beginWalkingOut(a, z, b.now)
+	if b.Entities[other].OutTogether != nil {
+		t.Fatal("a stale date with someone now in a couple was kept")
+	}
+	if err := b.validSocial(other, b.Entities[other]); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // Liking someone is enough to say yes to one casual date; asking still takes
 // being drawn to them, and somebody they couldn't fancy is always refused.
 func TestLikingIsEnoughForOneDate(t *testing.T) {
