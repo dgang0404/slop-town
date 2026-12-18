@@ -51,6 +51,15 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 - **Death stays out of the base game.** In the base game the very old grow frail and slow down, but they don't die. Death comes with packs: the mystery, and the [health pack](mods.md#a-health-pack), where people die of illness or old age, mostly the old and now and then someone young.
 - **Orientation is seeded.** Each grown-up has a seeded orientation (straight, gay, bisexual, asexual and others, in a seeded ratio), and it decides who they can be drawn to. The player's is part of their seeded identity, changeable when choosing everything yourself, as their gender is. An asexual person can still date and love, by their nature, and in the grown-up pack the choices follow it.
 
+## Maybe later: respect, resentment and empathy (owner, 18 December 2026)
+
+Optional. The owner reads the printouts at the end of the roadmap (step 25) first: "if after the print out we feel like it would help spice it up", these can be built; "if it feels like its unneeded we dont have to build it". Nobody builds them before that. In this order:
+1. **Respect,** earned by good work, keeping promises and how someone treats people. It's separate from liking: someone can respect a boss they don't like. Strong respect is admiration, with no state of its own.
+2. **Resentment,** built from what the game already tracks, such as broken promises, unfair treatment at work or a harsh no. It fades with time or an apology.
+3. **Empathy,** a trait that shapes how people comfort, refuse and apologise. Suggested limit, from the rule that consent comes first: it changes how a no is said, never whether someone can say it.
+
+What's there already: warm or prickly natures, liking, trust and distrust, being at odds or estranged, and the shadow side that needs admiring.
+
 ## What was built
 
 1. A compliment, a held look or banter can go down well, go unnoticed or sting. Orientation limits attraction, including during a flirt. The seed gives each person a threshold for being swept away. People can offer friendship or ask a relative for more time and get a real answer.
