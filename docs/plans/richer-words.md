@@ -181,3 +181,9 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 - **Descriptions draw on everything that's on.** A street at dusk in a town with magic and harsh weather can say "the charms on the doors rattle in the wind", from one template, without either mod knowing of the other.
 - **Shared tags, not mod names.** Words are tagged by what they suit (season, weather, era, mood, place, damage, magic), and mods use the same tags. So a word added by one mod turns up wherever another's moments call for it.
 - **Packcheck checks it:** a pack's words fill real slots, use known tags, and read well with the base words.
+
+### The sweep and the word lists, 17 December 2026
+
+- The simulation and terminal now use the workplace instance and its name. The opening, work questions and chronicle use the town's own goods and tasks. The food fixtures still needed by older tests get their choices from the catalog. Recorded sessions are untouched.
+- [Pack syntax](../content-packs.md#adding-words-to-slots) covers the roles, explicit forms, context tags and stacking. The storage catalog supplies the lists. The simulation keeps them with the save. Marked text names both the role and list.
+- E2 uses the same Princeton WordNet 3.1 archive and SHA-256 as the catalog. Its [permission notice](https://wordnet.princeton.edu/license-and-commercial-use) fits decision 0004 and remains in LICENSE-WordNet and the attribution table. The checked selections in wordnet_sets.sql include the part of speech and eight-digit synset offsets, with opposites from the lexical ! pointers. Trimmed by sense, for example keeping the sound of a rustle and excluding the verb meaning to steal, and excluding the sense of wet about nursing. The seasonal air list selects opposite senses separately.
