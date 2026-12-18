@@ -18,6 +18,9 @@ func TestThePlayerNeedsTheToilet(t *testing.T) {
 			e.ToiletBy, e.ToiletWorse, e.Asleep, e.Strength, e.Charm, e.Hungry = by, worse, false, 5, 5, false
 		})
 	}
+	if by := b.Entities[player].ToiletBy; by < 1 || by > 30 {
+		t.Fatal("the first morning doesn't bring it on:", by)
+	}
 	b.now = 10
 	word := b.toiletWord()
 	if word == "" || word != b.toiletWord() {
