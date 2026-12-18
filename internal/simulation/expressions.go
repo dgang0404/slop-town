@@ -23,6 +23,9 @@ func (b *Town) sceneExpression(id string, e SpatialEntity) string {
 	if e.Kind != Actor {
 		return ""
 	}
+	if e.Comic != nil && e.Comic.Tick == b.now && e.Comic.Reaction == "escape" {
+		return b.socialLine(id, id, "snort")
+	}
 	name := e.Name
 	the := "The " + name
 	if e.Embarrassed > 0 || e.Irritated > 0 || e.Pleased > 0 {
@@ -56,6 +59,9 @@ var expressionMemory = map[string]string{flushed: "'s face redden.", setJaw: "'s
 	glancedAway: " glance away."} // A liar's face slipping (slips.go).
 
 func (b *Town) expressionWords(s NotebookEntry) string {
+	if s.Expression == "snort" {
+		return b.socialLine(s.Subject, s.Subject, "saw-snort")
+	}
 	who := b.theName(s.Subject)
 	detail := b.expressionMemoryPhrase(s.Expression)
 	fallback := "I saw " + who + detail
@@ -124,6 +130,9 @@ func (b *Town) noticeExpressions(before map[string]face, events []Event) []Event
 }
 
 func validExpression(kind string) bool {
+	if kind == "snort" {
+		return true
+	}
 	_, ok := expressionMemory[kind]
 	if !ok {
 		_, ok = personalExpression(kind)

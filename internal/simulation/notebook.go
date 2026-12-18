@@ -217,6 +217,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.noteHobbyShare(*event)
 		b.noteHobbyShow(*event) // hobby_show.go
 	}
+	b.comicWitnesses(*event)
 	b.witnessGoodTurn(*event) // reputation.go
 	b.trustHelper(*event)     // trust_earned.go
 	b.struck(*event)          // fight.go

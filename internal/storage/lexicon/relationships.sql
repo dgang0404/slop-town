@@ -76,3 +76,29 @@ INSERT INTO slot_word VALUES
  ('phrase','social-sting','I liked it better when you weren’t making fun of me.','{}'),
  ('phrase','social-laugh','You’ve got me laughing again.','{"mood":"pleased"}'),
  ('phrase','social-grin','laughs loud enough for the next street to hear','{"nature":"outgoing","place":"street"}');
+INSERT INTO pattern VALUES
+ ('social-spilled','{phrase:social-spilled}'),
+ ('social-shutout','{phrase:social-shutout}'),
+ ('social-callback','{phrase:social-callback}'),
+ ('social-zero','{phrase:social-zero}'),
+ ('social-snort','{who} {phrase:social-snort}.'),
+ ('social-contain','{phrase:social-contain}'),
+ ('social-escape','{phrase:social-escape}'),
+ ('social-saw-snort','I saw {who} {phrase:social-saw-snort}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-spilled','I saw somebody drop something the other day. Even the floor sounded surprised.','{}'),
+ ('phrase','social-spilled','Something went clattering down in front of me. For a second I thought the floor was answering back.','{}'),
+ ('phrase','social-shutout','I saw a game of cards where one side could have stayed home and scored just as much.','{}'),
+ ('phrase','social-shutout','I saw two people play a whole game of cards for a lovely round zero.','{}'),
+ ('phrase','social-callback','Shall we ask the floor what it thought this time?','{}'),
+ ('phrase','social-callback','Careful. The floor’s listening again.','{}'),
+ ('phrase','social-zero','There’s that lovely round score again.','{}'),
+ ('phrase','social-zero','Quick, hide the cards before we get another zero.','{}'),
+ ('phrase','social-snort','lets out a snort','{}'),
+ ('phrase','social-snort','stifles a chuckle a moment too late','{}'),
+ ('phrase','social-contain','You bite your lip to keep from laughing.','{}'),
+ ('phrase','social-contain','Your mouth twitches. You manage to keep quiet.','{}'),
+ ('phrase','social-escape','A snort slips out before you can stop it.','{}'),
+ ('phrase','social-escape','You try to swallow a laugh. It comes out as a squeak.','{}'),
+ ('phrase','social-saw-snort','let out a snort.','{}'),
+ ('phrase','social-saw-snort','try to swallow a chuckle.','{}');

@@ -126,6 +126,7 @@ type SpatialEntity struct {
 	ReliefTurns          int              `json:",omitempty"` // Turns of relief left, or minutes on town time.
 	Occupied             bool             `json:",omitempty"` // A heavy answer is still on this actor's mind.
 	WeightTurns          int              `json:",omitempty"` // Turns left before that heavy answer fades, or minutes on town time.
+	Comic                *ComicMoment     `json:",omitempty"`
 	ListeningThrough     int64            `json:",omitempty"`
 	Attention            string           `json:",omitempty"` // The actor this listener is following.
 	Embarrassed          int              `json:",omitempty"` // Intensity 1 to 3.

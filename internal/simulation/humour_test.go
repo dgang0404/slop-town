@@ -19,3 +19,24 @@ func TestHumourAnswers(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestHumourCallbackNeedsSharedEvent(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	b.now = 20
+	a, z := b.playerID(), b.TownsfolkID(1)
+	withTraits(b, a, func(e *SpatialEntity) { e.Comic = &ComicMoment{Sequence: 7, Tick: 10, Kind: "spilled"} })
+	for _, shared := range []bool{false, true} {
+		if shared {
+			withTraits(b, z, func(e *SpatialEntity) { e.Comic = b.Entities[a].Comic })
+		}
+		found := false
+		for _, c := range b.jokeChoices(a, z) {
+			if c.Line.Topic == "callback" {
+				found = true
+			}
+		}
+		if found != shared {
+			t.Fatal(shared, found)
+		}
+	}
+}

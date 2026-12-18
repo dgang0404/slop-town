@@ -663,6 +663,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				}
 			}
 		}
+		if m := nextTown.Entities[actorID].Comic; m != nil && m.Tick == next.Tick() && m.Reaction != "" {
+			result.Message += "\n" + nextTown.socialLine(actorID, actorID, m.Reaction)
+		}
 		if p.Action == ActionWait {
 			noticed, why := nextTown.waitNoticed(town, scope, actorID, events, scene, next.Tick())
 			if !noticed {

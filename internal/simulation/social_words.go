@@ -24,4 +24,12 @@ var socialIDs = []string{
 	"social-blank",
 	"social-flat",
 	"social-sting",
+	"social-spilled",
+	"social-shutout",
+	"social-callback",
+	"social-zero",
+	"social-snort",
+	"social-contain",
+	"social-escape",
+	"social-saw-snort",
 }
