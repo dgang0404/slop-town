@@ -207,3 +207,64 @@ func TestRelationshipHelpCountsForTheRecipient(t *testing.T) {
 		t.Fatal("misattributed help")
 	}
 }
+
+func TestBondWeddingAndSharedJokeStayWithWitnesses(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	a, z := b.playerID(), firstUnattached(b)
+	b.now = 1
+	b.beginWalkingOut(a, z, 1)
+	guest := firstUnattached(b)
+	sleeper := ""
+	for _, id := range b.sortedActors() {
+		if id != a && id != z && id != guest {
+			sleeper = id
+			break
+		}
+	}
+	if guest == "" || sleeper == "" {
+		t.Fatal("need two bystanders")
+	}
+	for _, id := range []string{a, z, guest, sleeper} {
+		moveTo(b, id, b.Entities[a].Placement)
+		withTraits(b, id, func(e *SpatialEntity) {
+			e.WakeAt = 0
+			e.Asleep = id == sleeper
+			e.Mood = maxMood
+			e.Charm = maxOutgoing
+		})
+	}
+	promise := Event{Tick: b.now, Scope: c.scope, ActorID: a, Sequence: 1, Payload: EventPayload{Target: z, Dialogue: Exchange{Statement: SpeechLine{Intent: "bond", Topic: "propose"}, Delivery: "yes"}}}
+	b.applyBond(promise)
+	if !b.Entities[z].Bonds[a].Engaged || b.Entities[z].Married {
+		t.Fatal("proposal skipped engagement")
+	}
+	promise.Payload.Dialogue.Statement.Topic = "wedding"
+	promise.Sequence++
+	b.applyBond(promise)
+	for _, id := range []string{a, z} {
+		e := b.Entities[id]
+		if !e.Married || e.Bonds[e.Partner].Engaged || !slices.ContainsFunc(e.Kept, func(m KeptMemory) bool { return m.Kind == memoryWed && m.About == e.Partner }) {
+			t.Fatal("missing wedding", id)
+		}
+	}
+	if b.Entities[guest].WitnessedWedding == nil || b.Entities[sleeper].WitnessedWedding != nil {
+		t.Fatal("wrong wedding witnesses")
+	}
+	for tick := int64(2); tick < 50; tick++ {
+		b.now = tick
+		b.comicWitnesses(Event{ActorID: a, Scope: c.scope, Sequence: uint64(tick) + 1, Tick: tick, Payload: EventPayload{Euchre: &EuchreTable{Phase: "over", Score: [2]int{10, 0}}}})
+		g, p := b.Entities[guest].Comic, b.Entities[z].Comic
+		if b.Entities[sleeper].Comic != nil {
+			t.Fatal("slept through the game but remembers the joke")
+		}
+		if g != nil && p != nil && g.Sequence == p.Sequence {
+			b.now++
+			if !slices.ContainsFunc(b.jokeChoices(guest, z), func(c DialogueChoice) bool { return c.Line.Topic == "zero" }) {
+				t.Fatal("no shared joke")
+			}
+			return
+		}
+	}
+	t.Fatal("no shared memory")
+}
