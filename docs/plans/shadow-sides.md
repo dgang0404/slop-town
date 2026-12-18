@@ -1,6 +1,6 @@
 # Shadow sides
 
-Planned with the owner, 16 December 2026. Not built. Built in the words push (roadmap step 4); love and work read them more deeply in steps 5 and 6. From the [master design](../design/Slop_Town_Master_Design_Revised_v7.docx), section 40.
+Planned with the owner, 16 December 2026. Steps 1 to 6 built in roadmap step 4. Love and work read them more deeply in steps 5 and 6. From the [master design](../design/Slop_Town_Master_Design_Revised_v7.docx), section 40.
 
 ## What it's for (owner, 16 December 2026)
 
@@ -59,7 +59,7 @@ How common each lean is comes from data, so a pack can change it: a drama-heavy 
 
 ## Building it (in the words push, roadmap step 4)
 
-Each piece is its own commit, and the owner reads it in the marked copies before the next.
+Each piece has its own commit. The roadmap’s later decision puts the owner’s marked read at step 28.
 
 1. **The seven leans,** seeded for everyone: most people have one or two noticeable, the rest low; a few are hard work and a few easy company (owner, 16 December 2026). The rates are data. The developer tools show each person's mix and why a lean showed ("criticizer · Ana → Ben: 6 in 10, mood low, yes").
 2. **The triggers:** each lean's strength on a given moment comes from its base, the person's state and who they're with.
@@ -78,3 +78,20 @@ Asked 16 December 2026. The owner's answers:
 - **The player:** sometimes the talk menu includes a line in the player's shadow side's voice, more often on a bad day. The player can always pick another.
 - **Called out:** yes, townsfolk name each other's shadow sides in quarrels and in gossip ("You always have to be the centre of attention!", "She's lovely until you cross her"). That's how a player learns someone's shadow side without stats. Ordinary words only, never the pattern names.
 - **When:** in the words push (roadmap step 4), which gives them their own words and comes after step 3's developer tools.
+
+
+## Words push, 18 December 2026
+
+The simulation draws a mix from the seed and the person’s ID, including later arrivals. The catalog supplies the distributions. [Pack authors can replace them](../content-packs.md#adjusting-the-seven-leanings). The save carries the rates and each person’s changes. `Town.ShadowProfile` gives the current mix and `Town.ShadowAt` weighs an encounter. Those readings and `Town.ToneReception` are available to step 5. They grant no permissions.
+
+- Someone finding fault can withhold praise. A small setback can become a scene. How much the other person minds depends in part on their own need for admiration. Listeners can pick up an impression, challenge the speaker or talk to a third person. They have to have noticed, and privacy still matters.
+- A maker can claim a good result or ask for help over a bad one. A person bent on managing things may welcome the request. Directions come up around work and close company. Job arrangements and lasting effects on a shift belong to step 6.
+- Someone can put a familiar person on a pedestal or turn against them. A disputed question needs matching first-hand entries. Both versions can be read in the exchanges, and the first record stays intact.
+- Embarrassment or loss can harden one leaning. A gentle reply from someone trusted can soften one. The changes are occasional and a step at a time.
+- `profile` shows the mix. `why -event N` reads the speaker’s and listener’s reasons and draws from the event, including after a save. Marked sessions get a note. Ordinary dialogue has no scores or labels.
+
+Checks included a choice through submission and restore, varied rolls under the same trigger, criticism, flares, work outcomes, conflicting accounts and repair. The turn test caught a menu that rolled for the previous minute. Live and saved menus now look at the same pending turn that resolves the action. The test for disputed accounts uses the ordinary notebook recorder so that the person asking and the person answering cannot be interchanged.
+
+Step 7, courtship and the course of a relationship, waits for roadmap step 5. Intimate scenes belong to the separately distributed pack. The owner’s judgement on variety and tone waits for the marked read.
+
+**A day in a saved village.** On seed 42, `sloptown run -days 1 -town village` finished 1,440 turns and recorded 3,505 events. Of 11 conversations, five used a chosen delivery and one showed a flare. At event 1669 a tired speaker said “Oh! I can’t take one more thing today.” The reply was “Don’t take it out on me.” The saved explanation gave tiredness, a chance of 3 in 50 and a roll of 0. The output of `why` was identical during play and after the day ended. The saved player’s `profile` showed all seven levels. The day-one notebook read succeeded. This is one observed example, too small a sample to judge long-term frequency.

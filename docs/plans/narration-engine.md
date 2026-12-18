@@ -397,7 +397,16 @@ Found: after six hours all three parts were in As You Like It. The base game has
 
 #### All of Shakespeare's plays (owner request, 14 December 2026)
 
-"We should use all of Shakespeare's works; we might need that for cities that need multiple stories." The plays are public domain. Each becomes a story shape, as the seven are now: its stages, the beats that reach each one, its quoted lines and its themes (the tragedies need death). The work:
+"We should use all of Shakespeare's works; we might need that for cities that need multiple stories."
+
+**Steps 2 to 4 built in the words push, 18 December 2026.** Only the rise to office waits for the council in roadmap step 12. The plays supply themes and stages. No lines from them are spoken.
+
+- The two people in a declined invitation can remember crossed affections. Neither learns a third person’s private feelings. The town’s past enters through someone actually telling a memory from before play. The culprit knows their own deed, and a witness still has to have seen the fall. Personal beats keep their event numbers.
+- The 18 earlier shapes are joined by three comedies and romances, ten histories and seven tragedies, making 38. The histories use loyalties, rumour, help and reversals. The new tragedies require the death theme. The magic pack changes the existing midsummer play and supplies its own titles.
+- In a large town a tie after weight, stage and arrival time is settled by the seed, part and play ID. Story pulls and the developer report use the same winner. A single story keeps its former order.
+- The checks cover what participants knew, event sources, all the stages, the death gate, order-independent ties and an earlier arrival still winning. The first integration check caught missing stage titles. They now come from the catalog, with the pack’s titles in its voice.
+
+**Original request.** The plays are public domain. Each becomes a story shape, as the seven are now: its stages, the beats that reach each one, its quoted lines and its themes (the tragedies need death). The work:
 1. **The comedies and romances that fit today's beats**, so the parts of a big town can differ.
 2. **New beats** for the plays that need them. Crossed affections for A Midsummer Night's Dream; the town's past for The Winter's Tale; the culprit's own deed for Macbeth; a rise to office for the histories, with the council ([council and care](council-and-care.md)).
 3. **The histories and the remaining tragedies**, each under its theme.
