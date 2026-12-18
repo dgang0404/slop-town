@@ -1,6 +1,6 @@
 # Hidden purposes
 
-What a town is secretly about (roadmap A19, master design 13.2). The [murder mystery](murder-mystery.md) is one kind, and comes as a pack. The four here are base game. Not built.
+What a town is secretly about (roadmap A19, master design 13.2). The [murder mystery](murder-mystery.md) is one kind, and comes as a pack. The four here are base game. Step 1 is built.
 
 ## The owner's answers (18 December 2026, by the question tool)
 
@@ -15,7 +15,7 @@ What a town is secretly about (roadmap A19, master design 13.2). The [murder mys
 - At every difficulty there is at least one fair way to find it that needs no special trait: someone who knows a part and tells it once they trust you, or something ordinary looking turns up. Making the town checks this, as it does for the murder.
 - The town doesn't bend to make sure it's found. The journal holds only what the player saw or was told.
 
-## The design (proposed, for the owner to read)
+## The design (approved by the owner, 18 December 2026)
 
 Every purpose has the same parts, so a pack can add a kind by adding data: who it is about, what really happened, who knows which part, what things bear it out, and how it can end.
 
@@ -34,3 +34,20 @@ Townsfolk can find out, pass it on, or act on it by the same rules as the player
 4. The big decision.
 
 **Done when:** over many seeds every kind turns up; each can be found at the lowest standing by a route the check has proved; each can be missed, and the town goes on; a townsperson can find one out; saves restore; the short tests pass.
+
+## Results
+
+### Step 1: the shared parts and the old secret
+
+Code: `purposes.go` (shared parts), `old_secret.go` (the stories), `old_days.sql` (the words).
+
+- **Five stories:** who really began a shop, a letter never handed on, who was thanked for what somebody else did, whose work won the prize, and a borrowed clock.
+- **Who knows what:** the keeper did it, the other person was hurt by it, and a witness half saw. Something on a door on the street bears it out, for anyone who looks closely. Two parts are enough to see the whole.
+- **Asking:** anyone who knows a person can ask them about the old days. A person who knows a part tells it to someone they trust when nobody is near to hear. Otherwise they change the subject, or ask to be asked again when it's quiet. People with no part in it tell something from their own past, from the town's history.
+- **How it ends:** once the keeper has been asked by someone who knows something, they may own up to the other person, who forgives them or doesn't, by nature. It also comes out if enough of the town knows it. Otherwise it stays buried.
+- **Townsfolk** tell people they trust, ask the keeper, and own up by the same rules.
+- **The fairness check** draws again, up to 20 times, until the three are unrelated grown-ups where it matters, neither teller starts out distrusting the player, and the trace is on the street.
+
+Not built: overhearing a secret being told. Tellers wait until nobody is near, so only someone hidden could hear it.
+
+Checks, 18 December 2026: build and vet clean; the short tests pass for simulation, storage and the lexicon; the word database matches its SQL files. All five stories were found out by a player with no standing, in tests. The full check and the printouts were not run.

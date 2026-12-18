@@ -351,6 +351,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, funeralPhraseIDs...)
 	ids = append(ids, bodyFoundPhraseIDs...)
 	ids = append(ids, gravesidePhraseIDs...)
+	ids = append(ids, oldDaysPhraseIDs...)
 
 	ids = append(ids, mealsPhraseIDs...)
 

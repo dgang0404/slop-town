@@ -1,0 +1,200 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
+
+// besideAlone puts two people beside each other on the street, with nobody near.
+func besideAlone(t *testing.T, c *Coordinator, a, z string) {
+	t.Helper()
+	b := c.town
+	at := b.Entities[b.homeOf(a).Door].Placement.Cell
+	if h := b.homeOf(a); h != nil {
+		at = h.Outside
+	}
+	for _, id := range b.sortedActors() {
+		e := b.Entities[id]
+		if id != a && id != z && e.Placement.Cell.FloorID == at.FloorID {
+			withTraits(b, id, func(e *SpatialEntity) { e.Placement = Placement{Cell: b.homeOf(id).Entry} })
+		}
+	}
+	for _, id := range []string{a, z} {
+		withTraits(b, id, func(e *SpatialEntity) { e.Placement = Placement{Cell: at}; e.HeldUntil, e.Asleep = 0, false })
+	}
+	b.now = 5 * 60 // Broad daylight.
+}
+
+// Every town has its purposes, fairly drawn; every story turns up; a village
+// or a town has one, and a city more.
+func TestEveryTownHasAPurpose(t *testing.T) {
+	t.Parallel()
+	stories := map[string]int{}
+	for seed := range int64(24) {
+		c := townWith(t, seed, TownVillage, 0, -1, nil)
+		b := c.town
+		if len(b.Purposes) != b.purposeCount() || len(b.Purposes) == 0 {
+			t.Fatal(seed, len(b.Purposes), b.purposeCount())
+		}
+		for _, p := range b.Purposes {
+			stories[p.Story]++
+			if b.Entities[p.Trace].CloseDetail == "" || strings.Contains(b.Entities[p.Trace].CloseDetail, "{") {
+				t.Fatal(seed, "the trace", b.Entities[p.Trace].CloseDetail)
+			}
+		}
+		if err := b.Validate(); err != nil || !restores(t, b, c) {
+			t.Fatal(seed, err)
+		}
+	}
+	if len(stories) != len(oldSecrets) {
+		t.Fatal("some stories never turn up", stories)
+	}
+	city := townWith(t, 1, TownCity, 0, -1, nil).town
+	if len(city.Purposes) < 2 {
+		t.Fatal("a city has", len(city.Purposes), "of", city.townsfolkCount())
+	}
+	murder := mysteryTown(t, 1).town
+	if len(murder.Purposes) != murder.purposeCount() {
+		t.Fatal("with the murder", len(murder.Purposes), murder.purposeCount())
+	}
+}
+
+// Somebody of no standing finds it out by asking and looking: nobody tells a
+// stranger, a person who has come to trust them does, and the keeper then owns up.
+func TestAStrangerCanFindTheSecret(t *testing.T) {
+	t.Parallel()
+	told := map[string]bool{}
+	for seed := range int64(24) {
+		c := townWith(t, seed, TownVillage, 0, -1, nil)
+		b := c.town
+		p := b.Purposes[0]
+		if told[p.Story] {
+			continue
+		}
+		told[p.Story] = true
+		n := 0
+		ask := func(id, want string) string {
+			t.Helper()
+			n++
+			besideAlone(t, c, player, id)
+			r := c.Submit(player, spatialProposal(c, fmt.Sprint("ask-", n), ActionSpeak, ActionArgs{Target: id, Speech: OldDaysLine}))
+			if r.Status != "accepted" {
+				t.Fatal(seed, p.Story, r)
+			}
+			if b = c.town; want != "" && !b.Purposes[0].knows(player, want) {
+				t.Fatal(seed, p.Story, want, r.Message)
+			}
+			return r.Message
+		}
+		for _, id := range []string{p.Witness, p.Other, p.Keeper} {
+			withTraits(b, id, func(e *SpatialEntity) {
+				e.Affection = map[string]int{player: 1}
+				e.AffectionFade = map[string]int{player: b.affectionStep()}
+			})
+		}
+		ask(p.Witness, "")
+		if len(b.Purposes[0].Known[player]) != 0 {
+			t.Fatal(seed, "told to a stranger")
+		}
+		for range trustedLevel {
+			b.trustMore(p.Witness, player)
+		}
+		words := ask(p.Witness, partWitness)
+		if strings.Contains(words, "{") || !strings.Contains(words, b.Entities[p.Other].Name) {
+			t.Fatal(seed, words)
+		}
+		besideAlone(t, c, player, p.Keeper)
+		door := b.Entities[p.Trace].Placement.Cell
+		withTraits(b, player, func(e *SpatialEntity) { e.Placement.Cell = door })
+		if r := c.Submit(player, spatialProposal(c, "look", ActionExamine, ActionArgs{Target: p.Trace})); r.Status != "accepted" || !c.town.Purposes[0].knows(player, partTrace) {
+			t.Fatal(seed, "the trace", r)
+		}
+		b = c.town
+		if !b.Purposes[0].knowsWhole(player) {
+			t.Fatal(seed, "two parts weren't enough")
+		}
+		ask(p.Keeper, "")
+		if b.Purposes[0].Pressed != player {
+			t.Fatal(seed, "the keeper wasn't asked")
+		}
+		besideAlone(t, c, p.Keeper, p.Other)
+		for day := int64(1); b.Purposes[0].Ended == "" && day < 60; day++ {
+			b.now = day*minutesPerDay + 300
+			if effect, ok := b.purposeTalk(p.Keeper, p.Other); ok {
+				b.notePurpose(Event{Kind: effect.kind, ActorID: p.Keeper, Tick: b.now, Payload: effect.payload})
+				t.Log(effect.message)
+			}
+		}
+		if b.Purposes[0].Ended != endedOwned {
+			t.Fatal(seed, "never owned up")
+		}
+	}
+	if len(told) != len(oldSecrets) {
+		t.Fatal("not every story was tried", told)
+	}
+}
+
+// Townsfolk tell each other too, only where there is trust, and the talk of
+// the town brings a secret out.
+func TestTownsfolkFindASecretOut(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 3, TownVillage, 0, -1, nil)
+	b := c.town
+	p := b.Purposes[0]
+	var friend string
+	for _, id := range b.grownTownsfolk() {
+		if !p.about(id) && id != p.Witness {
+			friend = id
+			break
+		}
+	}
+	tell := func() bool {
+		besideAlone(t, c, p.Witness, friend)
+		for day := int64(1); day < 200; day++ {
+			b.now = day*minutesPerDay + 300
+			if effect, ok := b.purposeTalk(p.Witness, friend); ok {
+				b.notePurpose(Event{Kind: effect.kind, ActorID: p.Witness, Tick: b.now, Payload: effect.payload})
+				return true
+			}
+		}
+		return false
+	}
+	withTraits(b, p.Witness, func(e *SpatialEntity) { e.Trust = nil; e.TrustFade = nil })
+	if tell() {
+		t.Fatal("told without trust")
+	}
+	for range trustedLevel {
+		b.trustMore(p.Witness, friend)
+	}
+	if !tell() || !b.Purposes[0].knows(friend, partWitness) {
+		t.Fatal("never told a friend")
+	}
+	before := b.Purposes[0]
+	for _, id := range b.grownTownsfolk() {
+		if !p.about(id) {
+			b.learnPart(0, id, partTruth, 10)
+		}
+	}
+	if b.Purposes[0].Ended != endedOut || before.Ended != "" || before.knows(friend, partTruth) {
+		t.Fatal("it didn't come out, or an earlier town changed", b.Purposes[0].Ended)
+	}
+}
+
+// Left alone, the secret stays buried or not, and the town goes on.
+func TestASecretCanBeMissed(t *testing.T) {
+	t.Parallel()
+	scenario(t)
+	c := townWith(t, 5, TownVillage, 0, -1, nil)
+	for day := range 5 {
+		for c.clock.Tick() < int64(day+1)*minutesPerDay {
+			if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", c.clock.Tick()), ActionWait, ActionArgs{})); r.Status != "accepted" {
+				t.Fatal(r)
+			}
+		}
+	}
+	if len(c.town.Purposes[0].Known[player]) != 0 || !restores(t, c.town, c) {
+		t.Fatal("the player knows something they never found out")
+	}
+}

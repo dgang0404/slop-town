@@ -175,6 +175,9 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		effect.entity.Growth = plantGrowth{WateredTick: event.Tick, WateredSequence: event.Sequence}
 	case "actor_listened", "target_examined", "room_searched":
 		b.lookClosely(&effect.entity, event.Tick) // The actor's own effect: looking and listening closely.
+		if event.Kind == "target_examined" {
+			b.notePurpose(*event) // purposes.go
+		}
 	case "item_taken", "item_taken_discreetly":
 		b.Entities[effect.entityID] = effect.entity
 		b.haul(event.ActorID, effect.entityID, event.Tick)
@@ -216,6 +219,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			b.declined(event.ActorID, event.Payload.Target, townDay(event.Tick))
 		}
 		b.applyBond(*event)
+		b.notePurpose(*event) // purposes.go
 		b.rememberJoke(*event)
 		b.noteTalk(*event) // connected_beats.go
 		b.noteHobbyShare(*event)

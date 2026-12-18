@@ -318,6 +318,7 @@ type Town struct {
 	ShoppedDay           map[string]int64        `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
 	FedDay               map[string]int64        `json:",omitempty"` // The day after someone's last free meal (shops.go).
 	Debts                []Debt                  `json:",omitempty"` // Money lent and not yet paid back (loans.go).
+	Purposes             []Purpose               `json:",omitempty"` // What the town is secretly about (purposes.go).
 	WorkplaceWentWithout int64                   `json:",omitempty"` // The last day the workplace's own delivery didn't come (supply_chains.go).
 	kindCache            map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
 	kindCacheKey         kindCacheKey
@@ -636,6 +637,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.startAtHome() // town_ground.go
 		b.startKnown()
 		b.addQuests()
+		b.addPurposes() // Once the past, the homes and every door are there (purposes.go).
 	}
 	if err == nil && b != nil {
 		b.seedMoodThresholds()
@@ -859,6 +861,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validCrime(); err != nil {
+		return err
+	}
+	if err := b.validPurposes(); err != nil { // purposes.go
 		return err
 	}
 	if err := b.validQuests(); err != nil {
