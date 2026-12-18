@@ -151,10 +151,10 @@ func TestThePlayOpensTheDays(t *testing.T) {
 // A pack can add a play; broken plays are rejected.
 func TestPacksAndBrokenPlays(t *testing.T) {
 	t.Parallel()
-	romeo := Play{ID: "midsummer", Name: "A Midsummer Night's Dream", Themes: []string{ThemeDeath}, Stages: []Stage{
+	romeo := Play{ID: "spring", Name: "Early Spring", Themes: []string{ThemeDeath}, Stages: []Stage{
 		{Title: "Crossed paths", Beats: []string{BeatMet}},
 		{Title: "Feelings astray", Beats: []string{"felt:" + feelIrritated}, Same: true},
-		{Title: "Set right", Beats: []string{BeatGoal}, Lines: []Epigraph{{"true-love", "The course of true love never did run smooth.", "A Midsummer Night's Dream, Act 1, Scene 1"}}},
+		{Title: "Set right", Beats: []string{BeatGoal}, Lines: []Epigraph{{"spring-rain", "We met in the rain that spring.", "Early Spring"}}},
 	}}
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"athens", 1}, Plays: &ListEdit[Play]{Entries: []Play{romeo}}}})
 	if err != nil || len(lists.Plays) != len(plays)+1 {
@@ -203,7 +203,7 @@ func TestRomeoAndJuliet(t *testing.T) {
 	if p, _ := townWith(t, 1, TownTown, 0, -1, nil).town.playOf(player, lovers); p.Play.ID == "romeo-and-juliet" {
 		t.Fatal("Romeo and Juliet in a town without death")
 	}
-	if len(plays) != 18 { // Seven, and eleven more on 14 December 2026.
+	if len(plays) != 38 {
 		t.Fatal(len(plays), "plays")
 	}
 }

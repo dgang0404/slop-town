@@ -34,3 +34,30 @@ func TestNewStoryMoments(t *testing.T) {
 		t.Fatal("mutual invitation")
 	}
 }
+
+func TestFullPlayList(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	seen := map[string]bool{}
+	for _, play := range plays {
+		if seen[play.ID] || !validPlayEntry(play) {
+			t.Fatal(play.ID)
+		}
+		seen[play.ID] = true
+		if play.ID == "midsummer" || len(seen) > 18 {
+			var beats []Beat
+			for i, s := range play.Stages {
+				if len(s.Lines) > 0 {
+					t.Fatal(play.ID)
+				}
+				beats = append(beats, Beat{Kind: s.Beats[0], Tick: int64(i + 1)})
+			}
+			if len(progressIn(play, beats).Reached) != len(play.Stages) {
+				t.Fatal(play.ID)
+			}
+		}
+	}
+	progress := b.advancePlays(nil, []townMoment{{tick: 1, kind: BeatOwnDeed}, {tick: 2, kind: BeatDeath}})
+	if slices.ContainsFunc(progress, func(p TownPlay) bool { return p.Play == "macbeth" }) {
+		t.Fatal("tragedy without death theme")
+	}
+}
