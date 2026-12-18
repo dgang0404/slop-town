@@ -119,6 +119,8 @@ For the expletives pack, omit `list` for these general slots. Fit the grammar of
 | `{noun}` | `noun` | What a {noun}. |
 | `{exclamation}` | `exclamation` | {exclamation}! |
 
+An `a` or `an` written straight before a role slot follows the word picked, so one list can hold both an owl and a wren. Words are added without their article.
+
 Use a named list for an adverb or phrase, such as `{adverb:really}` or `{phrase:grumble}`. Some phrase lists contain complete sentences with punctuation. Follow the other entries in the list. The bare `{phrase}` holds an observed fact. A supplied fact such as a task’s `{verb}` also takes priority. Older `{~list}` slots still read the pipe-separated `words-list` phrase.
 
 All supplied tags must match. Omit tags for general use. Use a catalog ID for `place` or `setting`, or `street` or `home` for place. Other choices are

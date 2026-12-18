@@ -19,6 +19,9 @@ type TaggedWord struct {
 }
 
 var roleSlot = regexp.MustCompile(`\{(verb(?:-ing|-past)?|adjective|adverb|noun|phrase|exclamation)(?::[a-z][a-z0-9_-]*)?\}`)
+
+// A slot with the article before it, if any, so the article can follow the pick.
+var articleSlot = regexp.MustCompile(`(?:\b[Aa]n? )?` + roleSlot.String())
 var tagValue = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
 
 func (w TaggedWord) slot() string {
@@ -159,9 +162,12 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 		return body
 	}
 	var picks map[string][]string
+	var traced *string
 	if Trace != nil {
 		picks = map[string][]string{}
-		defer b.traceWords(id, body, vars, picks)
+		template := body
+		defer func() { b.traceWords(id, template, vars, picks) }()
+		traced = &template
 	}
 	if strings.Contains(body, "{workplace}") && vars["workplace"] == "" {
 		body = strings.ReplaceAll(body, "{workplace}", b.Workplace())
@@ -189,10 +195,12 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 	body = b.fillSlotsRecording(body, key, picks)
 	used := map[string]bool{}
 	n := uint64(0)
-	return roleSlot.ReplaceAllStringFunc(body, func(slot string) string {
+	return articleSlot.ReplaceAllStringFunc(body, func(match string) string {
+		at := strings.IndexByte(match, '{')
+		article, slot := match[:at], match[at:]
 		// Work and narration already use {verb} for a known action.
 		if _, ok := vars[slot[1:len(slot)-1]]; ok || slot == "{phrase}" {
-			return slot
+			return match
 		}
 		var choices, fresh, local []string
 		for _, w := range b.Words[slot] {
@@ -216,7 +224,8 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 			if !ok {
 				plain = slot[1 : len(slot)-1]
 			}
-			return strings.ReplaceAll(plain, "_", " ")
+			plain = strings.ReplaceAll(plain, "_", " ")
+			return agree(article, plain) + plain
 		}
 		pick := choices[seededSample(b.Seed, "form/"+key+slot, n)%uint64(len(choices))]
 		if picks != nil {
@@ -224,8 +233,35 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 		}
 		used[pick] = true
 		n++
-		return pick
+		agreed := agree(article, pick)
+		if traced != nil && agreed != article { // The marked copy finds the line by its template.
+			*traced = strings.Replace(*traced, match, agreed+slot, 1)
+		}
+		return agreed + pick
 	})
+}
+
+// agree fits the article before a slot to the word picked for it, so a list
+// can hold an owl beside a wren. It goes by the spelling, and the few common
+// words that sound otherwise.
+func agree(article, word string) string {
+	if article == "" {
+		return ""
+	}
+	w := strings.ToLower(word)
+	vowel := strings.ContainsRune("aeiou", rune(w[0]))
+	for _, p := range []string{"one", "uni", "use", "usual", "eu"} {
+		if strings.HasPrefix(w, p) && !strings.HasPrefix(w, "unin") {
+			vowel = false
+		}
+	}
+	for _, p := range []string{"hour", "honest", "heir", "honour"} {
+		vowel = vowel || strings.HasPrefix(w, p)
+	}
+	if vowel {
+		return article[:1] + "n "
+	}
+	return article[:1] + " "
 }
 
 func (b *Town) lineAt(id, fallback string, vars map[string]string, m wordMoment) string {

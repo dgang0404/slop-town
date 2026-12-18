@@ -69,3 +69,19 @@ func TestRoleSlotsAndPackWords(t *testing.T) {
 		}
 	}
 }
+
+func TestArticlesFollowThePick(t *testing.T) {
+	for word, want := range map[string]string{"owl": "an ", "wren": "a ", "hour": "an ", "one-legged stool": "a ", "uniform": "a ", "uninvited guest": "an ", "umbrella": "an "} {
+		if got := agree("a ", word); got != want {
+			t.Errorf("%q%s", got, word)
+		}
+	}
+	if agree("A ", "acorn") != "An " || agree("", "acorn") != "" {
+		t.Error("lost the capital, or added an article")
+	}
+	b := villageAt(t, Easy, 42).town
+	b.Words["{noun:emblem}"] = []TaggedWord{{Role: "noun", List: "emblem", Word: "owl"}}
+	if line := b.wordsAt("A {noun:emblem} and a {noun:emblem}.", "sample", nil, wordMoment{}); line != "An owl and an owl." {
+		t.Error(line)
+	}
+}
