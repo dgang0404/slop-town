@@ -470,3 +470,20 @@ INSERT INTO pattern VALUES ('job-refer','{phrase:job-refer} {who}.');
 INSERT INTO slot_word VALUES
  ('phrase','job-refer','I’d ask','{}'),
  ('phrase','job-refer','I’m still learning that myself. Try asking','{}');
+INSERT INTO pattern VALUES ('job-teach','{phrase:job-teach} {subject}.');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach','Let me explain','{}'),
+ ('phrase','job-teach','Here’s what I know about','{}');
+INSERT INTO pattern VALUES ('job-decline-lesson','{phrase:job-decline-lesson}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-decline-lesson','I haven’t got time just now.','{}'),
+ ('phrase','job-decline-lesson','Can we do that another day?','{}');
+INSERT INTO pattern VALUES ('job-later','{phrase:job-later}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-later','All right. Another time, then.','{}'),
+ ('phrase','job-later','No hurry. Thanks anyway.','{}');
+INSERT INTO pattern VALUES ('job-thanks','{phrase:job-thanks}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-thanks','That makes sense. I’ll give it a try.','{}'),
+ ('phrase','job-thanks','Thanks. That clears things up.','{}'),
+ ('phrase','job-thanks','I’ll practise that. Thank you!','{"nature":"warm"}');

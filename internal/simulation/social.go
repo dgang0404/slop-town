@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"slices"
+	"strings"
 )
 
 func (b *Town) socialLine(id, other, key string) string {
@@ -58,6 +59,9 @@ func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
 }
 
 func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	if strings.HasPrefix(c.Line.Topic, "teach/") || strings.HasPrefix(c.Line.Topic, "decline-lesson/") {
+		return b.answerPupil(id, other, c)
+	}
 	if lessonTopic(c.Line.Topic) {
 		return b.explain(id, other, c)
 	}

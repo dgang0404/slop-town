@@ -293,6 +293,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
+			effect = b.pupilTurn(id, clock.Tick(), effect)
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 			if effect.kind == "" {
 				effect = b.hobbyShareTurn(id, clock.Tick()) // A hobby meeting kept first (hobby_share.go).

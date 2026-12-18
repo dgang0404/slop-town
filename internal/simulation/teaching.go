@@ -14,9 +14,11 @@ type Instruction struct {
 	Depth      int
 }
 type Teaching struct {
-	Heard map[string]int
-	Count map[string]int
-	Last  map[string]int64
+	Asked   int64
+	Request string
+	Heard   map[string]int
+	Count   map[string]int
+	Last    map[string]int64
 }
 
 func (b *Town) loadLessons(pattern func(string) (string, error)) error {
@@ -65,6 +67,9 @@ func (b *Town) willingTeacher(pupil, teacher string) bool {
 }
 func (b *Town) teacherReply(pupil, teacher string) string {
 	t := b.Entities[teacher]
+	if teacher == b.playerID() {
+		return ""
+	}
 	if !b.willingTeacher(pupil, teacher) {
 		return "stranger"
 	}
@@ -84,6 +89,12 @@ func (b *Town) teachingChoices(pupil, teacher string) []DialogueChoice {
 		return nil
 	}
 	var choices []DialogueChoice
+	if r := b.Entities[teacher].Teaching; r.Request != "" && r.Asked == townDay(b.now) {
+		if b.skillOf(pupil, r.Request) > b.skillOf(teacher, r.Request) {
+			choices = append(choices, b.lessonChoice(pupil, r.Request, "teach"))
+		}
+		choices = append(choices, b.lessonChoice(pupil, r.Request, "decline-lesson"))
+	}
 	for _, key := range slices.Sorted(maps.Keys(b.Rules.Skills)) {
 		s := b.Rules.Skills[key]
 		if len(s.Steps) == 0 || key == "controls" && b.difficulty() != Easy || b.skillOf(teacher, key) < 1 && teacher != b.Guide {
@@ -147,6 +158,16 @@ func (b *Town) explain(pupil, teacher string, c DialogueChoice) spatialEffect {
 	return effect
 }
 func (b *Town) rememberExplanation(event Event) {
+	topic := event.Payload.Dialogue.Statement.Topic
+	if strings.HasPrefix(topic, "teach/") || strings.HasPrefix(topic, "decline-lesson/") {
+		p := b.Entities[event.Payload.Target]
+		p.Teaching.Request = ""
+		b.Entities[event.Payload.Target] = p
+		if event.Payload.Verdict == "answered" {
+			event.ActorID, event.Payload.Target = event.Payload.Target, event.ActorID
+			event.Payload.Verdict = "taught"
+		}
+	}
 	if event.Payload.Verdict == "shown-skill" {
 		b.session(event, event.ActorID, event.Payload.Target, event.Payload.Body, true, 0)
 		return

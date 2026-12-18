@@ -111,3 +111,56 @@ func TestMentorSixGuide(t *testing.T) {
 		}
 	}
 }
+
+func TestMentorSixTownLessons(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	z := b.workplaceEntry()
+	j := b.Postings[0]
+	id := b.TownsfolkID(1)
+	teacher := b.TownsfolkID(2)
+	for _, other := range []string{teacher, b.playerID()} {
+		for _, person := range []string{id, other} {
+			e := b.Entities[person]
+			e.Asleep = false
+			e.WakeAt = 0
+			e.Placement.Cell = z.Entry
+			e.Teaching = Teaching{}
+			e.Contract = &j
+			e.Record.Skills = nil
+			e.BusyUntil = 0
+			e.BusyWith = ""
+			if person == other {
+				e.Record.Skills = map[string]Proficiency{j.Duty.Kind: {Skill: 5}}
+			}
+			b.Entities[person] = e
+		}
+		b.Guide = ""
+		e := b.Entities[teacher]
+		e.Affection = map[string]int{id: maxAffection}
+		b.Entities[teacher] = e
+		// Use a household acquaintance for the ordinary recognition rule.
+		e.KnownBefore = []string{id}
+		b.Entities[teacher] = e
+		b.now = int64(b.rangeFor("ask-interval/"+id, 7, 23))
+		if other == b.playerID() {
+			e.Asleep = true
+			b.Entities[teacher] = e
+		}
+		x := b.pupilTurn(id, b.now, spatialEffect{})
+		if x.kind != "actors_conversed" {
+			t.Fatal("no question", other)
+		}
+		if other == b.playerID() {
+			if x.payload.Target != other {
+				t.Fatal("no player request", x.payload.Target)
+			}
+			x = b.answerPupil(other, id, b.lessonChoice(other, j.Duty.Kind, "teach"))
+		} else if x.payload.Verdict != "taught" {
+			t.Fatal("no explanation")
+		}
+		if x.payload.Delta == 0 {
+			t.Fatal("no steps")
+		}
+	}
+}
