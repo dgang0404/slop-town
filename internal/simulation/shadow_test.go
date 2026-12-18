@@ -73,3 +73,34 @@ func TestDramaAndFault(t *testing.T) {
 		t.Fatal(seen)
 	}
 }
+
+func TestShadowWork(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	id, other := b.playerID(), b.TownsfolkID(1)
+	b.Shadow.Counts = []int{shadowCount}
+	b.Shadow.Rest, b.Shadow.Triggered = 1, 1
+	for _, quality := range []int{goodBatch, denseBatch} {
+		withTraits(b, id, func(a *SpatialEntity) { a.BakedDay = townDay(b.now); a.Batch = quality })
+		seen := false
+		for range 100 {
+			b.now++
+			c := b.asideFor(id, other)
+			if c.Line.Topic == "credit" || c.Line.Topic == "blame" {
+				if (quality == goodBatch) != (c.Line.Topic == "credit") {
+					t.Fatal(c)
+				}
+				if quality == denseBatch {
+					effect := b.sayAside(id, other, c)
+					if len(b.asideFeelings(Event{ActorID: id, Payload: effect.payload})) != 2 {
+						t.Fatal("no help offered")
+					}
+				}
+				seen = true
+				break
+			}
+		}
+		if !seen {
+			t.Fatal(quality)
+		}
+	}
+}

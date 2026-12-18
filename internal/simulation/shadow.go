@@ -127,7 +127,7 @@ func (b *Town) ShadowAt(id, other string) [shadowCount]ShadowReading {
 	low := a.Mood < 0 || a.NeedFelt != "" || b.focus(id, b.now) < 0
 	familiar := a.Partner == other || b.trusts(id, other)
 	work := b.workplaceOf(id)
-	together := work != nil && worksAt(work, other)
+	together := work != nil && worksAt(work, other) || b.isStaffMember(id) && b.isStaffMember(other)
 	public := false
 	for _, who := range b.circleOf(id) {
 		if who != id && who != other {

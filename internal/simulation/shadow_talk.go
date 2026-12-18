@@ -3,7 +3,7 @@ package simulation
 
 import "slices"
 
-var asideIDs = []string{"grumble", "faint", "scene", "enough", "limit", "answer-back", "hear-out", "quibble", "fuss", "raise", "mess", "bad", "ruin", "ruining", "ruined"}
+var asideIDs = []string{"credit", "blame", "burden", "order", "rescue", "brag", "lean", "boss", "credit-back", "burden-back", "order-back", "grumble", "faint", "scene", "enough", "limit", "answer-back", "hear-out", "quibble", "fuss", "raise", "mess", "bad", "ruin", "ruining", "ruined"}
 
 type impression struct {
 	Who, Topic string
@@ -32,6 +32,23 @@ func (b *Town) asideFor(id, other string) aside {
 		return keys[seededSample(b.Seed, "remark/"+id+"/"+other, uint64(b.now))%uint64(len(keys))]
 	}
 	readings := b.ShadowAt(id, other)
+	doing, _ := b.visibleTask(id)
+	finished := a.BakedDay == townDay(b.now) && a.Batch != 0
+	if r := readings[admiration]; r.Shows && finished && a.Batch >= goodBatch && b.goods() != "" {
+		add(r, "credit", 0, map[string]string{"goods": b.goods()})
+	}
+	if r := readings[hardship]; r.Shows {
+		if finished && a.Batch < goodBatch {
+			add(r, "blame", 0, nil)
+		} else if doing != "" || a.NeedFelt != "" || a.Fatigue > 0 {
+			add(r, "burden", 0, nil)
+		}
+	}
+	if r := readings[control]; r.Shows {
+		if task, _ := b.visibleTask(other); task != "" || doing != "" || a.Partner == other {
+			add(r, "order", 0, nil)
+		}
+	}
 	if r := readings[fault]; r.Shows {
 		topic := pick("grumble", "bad", "ruin")
 		if a.Warm >= traitMiddle && a.Irritated == 0 {
@@ -46,6 +63,12 @@ func (b *Town) asideFor(id, other string) aside {
 		topic := seen.Topic
 		if seen.Who == other {
 			switch topic {
+			case "brag":
+				topic = "credit-back"
+			case "lean":
+				topic = "burden-back"
+			case "boss":
+				topic = "order-back"
 			case "quibble":
 				topic = "answer-back"
 			case "fuss":
@@ -70,6 +93,12 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 	if b.Entities[other].Warm >= traitMiddle && !b.distrusts(other, id) {
 		reply = "enough"
 	}
+	if asImpression(c.Line.Topic) == "lean" {
+		if r := b.ShadowAt(other, id)[control]; r.Shows {
+			reply = "rescue"
+			b.traceShadow(other, id, r)
+		}
+	}
 	if c.Line.Source != 0 {
 		reply = "hear-out"
 	}
@@ -79,6 +108,12 @@ func (b *Town) sayAside(id, other string, c aside) spatialEffect {
 
 func asImpression(topic string) string {
 	switch topic {
+	case "credit":
+		return "brag"
+	case "burden", "blame":
+		return "lean"
+	case "order":
+		return "boss"
 	case "grumble", "faint", "bad", "ruin":
 		return "quibble"
 	case "scene", "mess", "ruining", "ruined":
@@ -121,10 +156,13 @@ func (b *Town) asideFeelings(e Event) []reaction {
 		return nil
 	}
 	topic := x.Statement.Topic
-	if slices.Contains([]string{"quibble", "fuss"}, topic) {
+	if slices.Contains([]string{"quibble", "fuss", "brag", "lean", "boss"}, topic) {
 		return nil
 	}
 	id, other := e.ActorID, e.Payload.Target
+	if asImpression(topic) == "lean" && b.ShadowAt(other, id)[control].Shows {
+		return []reaction{{who: other, feeling: feelPleased, steps: 1, about: id}, {who: id, feeling: feelPleased, steps: 1, about: other, ownLine: true}}
+	}
 	steps := 1
 	if asImpression(topic) == "fuss" || asImpression(topic) == "quibble" && b.ShadowAt(other, id)[admiration].Shows {
 		steps++
