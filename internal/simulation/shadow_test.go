@@ -51,7 +51,7 @@ func TestDramaAndFault(t *testing.T) {
 	b := c.town
 	id, other := b.playerID(), b.TownsfolkID(1)
 	moveTo(b, other, b.Entities[id].Placement)
-	withTraits(b, other, func(e *SpatialEntity) { e.Asleep = false; e.Seated = false })
+	withTraits(b, other, func(e *SpatialEntity) { e.WakeAt = 0; e.Asleep = false; e.Seated = false })
 	b.Shadow.Counts = []int{shadowCount}
 	b.Shadow.Rest, b.Shadow.Triggered = 1, 1
 	seen := map[string]bool{}
@@ -157,5 +157,39 @@ func TestKindRepair(t *testing.T) {
 	b.shadowAfter(Event{Sequence: 2}, reaction{who: id, feeling: feelEmbarrassed, steps: 1})
 	if saved == b.Entities[id].ShadowDrift {
 		t.Fatal("drift didn't copy")
+	}
+}
+
+func TestShadowChoicesThroughTurnAndRestore(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	id, other := b.playerID(), b.TownsfolkID(1)
+	moveTo(b, other, b.Entities[id].Placement)
+	withTraits(b, other, func(e *SpatialEntity) { e.WakeAt = 0; e.Asleep = false; e.Seated = false })
+	b.Shadow.Counts = []int{shadowCount}
+	b.Shadow.Rest, b.Shadow.Triggered = 1, 1
+	choices, err := c.DialogueChoices(id, other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := slices.IndexFunc(choices, func(d DialogueChoice) bool { return d.Line.Intent == "remark" })
+	if at < 0 || len(choices) < 2 {
+		t.Fatal("missing optional line")
+	}
+	picked := choices[at]
+	r := c.Submit(id, spatialProposal(c, "remark", ActionSpeak, ActionArgs{Target: other, Speech: picked.Line}))
+	if r.Status != "accepted" {
+		t.Fatal(r.Status, r.Message)
+	}
+	saved, err := c.town.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := RestoreTown(saved, b.WorldID, c.clock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(restored.ShadowProfile(id), c.town.ShadowProfile(id)) || len(restored.Words) != len(b.Words) {
+		t.Fatal("lost words or profile")
 	}
 }

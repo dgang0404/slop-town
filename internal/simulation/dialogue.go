@@ -63,7 +63,15 @@ type Exchange struct {
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.town.DialogueChoices(c.scope, actor, listener)
+	return c.town.DialogueChoicesAt(c.scope, actor, listener, c.clock.Tick())
+}
+
+// DialogueChoicesAt uses the pending action's clock, just like submission.
+// The temporary rule clock on a saved town isn't the committed timeline.
+func (b *Town) DialogueChoicesAt(scope Scope, actor, listener string, tick int64) ([]DialogueChoice, error) {
+	next := *b
+	next.now = tick + 1
+	return next.DialogueChoices(scope, actor, listener)
 }
 
 func (b *Town) DialogueChoices(scope Scope, actor, listener string) ([]DialogueChoice, error) {

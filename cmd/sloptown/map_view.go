@@ -48,6 +48,7 @@ func (o *mapOutput) flush() {
 }
 
 type mapSource struct {
+	dialogue func(string) ([]simulation.DialogueChoice, error)
 	scope    simulation.Scope
 	terminal *view.Terminal
 	scene    *simulation.Scene
@@ -112,6 +113,9 @@ func (m mapSource) Actions() ([]simulation.ActionOption, error) {
 }
 
 func (m mapSource) Dialogue(listener string) ([]simulation.DialogueChoice, error) {
+	if m.dialogue != nil {
+		return m.dialogue(listener)
+	}
 	b, err := m.live()
 	if err != nil {
 		return nil, err
@@ -154,7 +158,7 @@ func serveMap(s *townSession, scope simulation.Scope, out io.Writer, scene *simu
 		}
 	}
 	host := ln.Addr().String()
-	src := mapSource{scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, town: s.liveTown, act: s.act, out: out, turns: count, read: &mapRead{}}
+	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, town: s.liveTown, act: s.act, out: out, turns: count, read: &mapRead{}}
 	server := &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 30 * time.Second, Handler: view.Local(host, view.Handler(src, scope, &turns))}
 	s.stopMap = func() {
 		close(s.web.Done)

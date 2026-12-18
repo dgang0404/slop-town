@@ -214,11 +214,11 @@ func TownAccounts(path string, scope simulation.Scope, actor string) ([]simulati
 
 // TownDialogueChoices projects one speaker's lines at the committed head.
 func TownDialogueChoices(path string, scope simulation.Scope, actor, listener string) ([]simulation.DialogueChoice, error) {
-	town, err := readTown(path, scope)
+	state, err := readTownState(path, scope)
 	if err != nil {
 		return nil, err
 	}
-	return town.DialogueChoices(scope, actor, listener)
+	return state.Town.DialogueChoicesAt(scope, actor, listener, state.Clock.Tick())
 }
 
 func TownTableChoices(path string, scope simulation.Scope, actor string) ([]simulation.DialogueChoice, error) {
