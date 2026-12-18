@@ -14,7 +14,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage"
 )
 
-// Actor inspection is read-only and separate from the player's bakery session.
+// Actor inspection is read-only and separate from the player's workplace session.
 func runActorInspection(command string, args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sloptown "+command, flag.ContinueOnError)
 	flags.SetOutput(stderr)

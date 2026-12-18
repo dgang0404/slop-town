@@ -16,7 +16,7 @@ import (
 //     baked, flour brought in or used up, a sprig wilting, and requests made
 //     and dropped are now events, like anything else that happens.
 //   - The chronicle. A developer tool tells a town's days from its events:
-//     who went out, into the bakery or a shop, and home; what was asked for,
+//     who went out, into the workplace or a shop, and home; what was asked for,
 //     brought and dropped; what was baked, used up and worn away. It sees the
 //     whole town, so it isn't for players (AGENTS.md).
 //   - Words to begin the day. Each day opens with a line from Shakespeare,

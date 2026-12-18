@@ -32,13 +32,10 @@ var ansi = regexp.MustCompile("\x1b\\[[0-9;]*m")
 var theName = regexp.MustCompile(`\b[Tt]he ([A-Z][a-z]+ [A-Z][a-z]+)`)
 
 // workplaceKinds are what a starting workplace can be called: any kind of
-// place, by its kind or its name ("tea-room", "tea room"), always including
-// the bakery of older towns (piece 6).
+// place, by its kind or its name ("tea-room", "tea room").
 var workplaceKinds = func() []string {
-	kinds, err := lexicon.WorkplaceKinds()
-	if err != nil || !slices.Contains(kinds, "bakery") {
-		kinds = append(kinds, "bakery")
-	}
+	kinds, _ := lexicon.WorkplaceKinds()
+	kinds = append(kinds, "workplace")
 	if places, err := lexicon.StreetBusinesses(); err == nil {
 		for _, p := range places {
 			kinds = append(kinds, p.Name, strings.ReplaceAll(p.ID, "-", " "))
@@ -68,10 +65,10 @@ func sceneCommand(option simulation.ActionOption, scene simulation.Scene) string
 
 // workplaceCommand says a command for the starting workplace by its name.
 func workplaceCommand(command, workplace string) string {
-	if workplace == "" || workplace == "bakery" {
+	if workplace == "" || workplace == "workplace" {
 		return command
 	}
-	return strings.Replace(command, "the bakery", "the "+workplace, 1)
+	return strings.Replace(command, "the workplace", "the "+workplace, 1)
 }
 
 // placePhrases are where things can be, longest first, as the narration says them.
@@ -122,10 +119,10 @@ var (
 	metPattern  = regexp.MustCompile(`^You recognize (.+) from their introduction\.$`)
 	nowPattern  = regexp.MustCompile(`^((?:The [a-z][a-z ]*)|(?:[A-Z][a-z]+ [A-Z][a-z]+)) is (now )?(.+)\.$`)
 	// A thing in a box, seen or seen again: “You see the recipe book in the
-	// crate.”, “The recipe book is in the crate inside the bakery.” They are
+	// crate.”, “The recipe book is in the crate inside the workplace.” They are
 	// grouped as “In the crate: the recipe book, the sack of flour.”
-	seeInPattern = regexp.MustCompile(`^You see ((?:the|a|an|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[0-9]+) [a-z ]+?) (in the [a-z ]+?)(?: inside the bakery| outside on the street)?\.$`)
-	isInPattern  = regexp.MustCompile(`^The ([a-z ]+?) is (in the [a-z ]+?)(?: inside the bakery| outside on the street)?\.$`)
+	seeInPattern = regexp.MustCompile(`^You see ((?:the|a|an|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[0-9]+) [a-z ]+?) (in the [a-z ]+?)(?: inside the [^.!?]+| outside on the street)?\.$`)
+	isInPattern  = regexp.MustCompile(`^The ([a-z ]+?) is (in the [a-z ]+?)(?: inside the [^.!?]+| outside on the street)?\.$`)
 )
 
 // tidy arranges one step's sentences in the tidy layout. dim marks a place.

@@ -4,7 +4,7 @@ Status: approved 29 November 2026. The owner approved making the clock finer (â€
 
 ## The problem
 
-A day is 24 turns (`bakeryDateAt` in `internal/simulation/calendar.go`), so every action costs about an hour. On seed 42 the walkthrough reaches the next day after a few steps, a wait and one line at the workplace. Nobody can spend a day in town, and feelings that should fade in under an hour can't be expressed.
+A day is 24 turns (`townDateAt` in `internal/simulation/calendar.go`), so every action costs about an hour. On seed 42 the walkthrough reaches the next day after a few steps, a wait and one line at the workplace. Nobody can spend a day in town, and feelings that should fade in under an hour can't be expressed.
 
 ## What depends on the clock today
 
@@ -166,7 +166,7 @@ A post round at fixed times of day, for example morning and afternoon deliveries
 
 ### Step 4d â€” opening hours and kneading on town time (29 November 2026)
 
-New minute-clock towns now save `ClockRules: 6`. Level 5 adds opening hours and level 6 moves kneading practice onto town time (`bakeryOpen` and `kneadCounts` in `internal/simulation/town_time.go`).
+New minute-clock towns now save `ClockRules: 6`. Level 5 adds opening hours and level 6 moves kneading practice onto town time (`workplaceOpen` and `kneadCounts` in `internal/simulation/town_time.go`).
 - **Opening hours.** The workplace is open from 7:00 until 18:00. After closing, each worker walks to the resting place behind the prep area and sits there (`afterClosing` in `internal/simulation/resident.go`). The first step of the routine at 7:00 gets them up. Their check-ins need both workers at a station, so there are none overnight, and the second table's talk follows the check-ins. A seated worker can still read and answer a letter.
 - **Kneading.** A knead still takes five minutes and still happens on its first minute. On town time it counts as practice only once the dough from the last counted knead has had an hour to rise. The actor saves `KneadTick`, the start of that knead. Two kneads an hour apart earn the light loaf, the same two kneads it took on the 24-turn day, where a turn is about an hour. A knead too soon still makes a dense loaf, so the feedback stays in the bread. Validation rejects a `KneadTick` in an older town, or a counted knead without one.
 - **Older saves.** The 24-turn day and minute-clock saves at `ClockRules` 4 or below keep the routine running all night and count every knead.

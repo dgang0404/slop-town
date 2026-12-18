@@ -3,16 +3,15 @@ package simulation
 
 import "testing"
 
-// A confectionery town's catalog lines name its workplace by its kind.
-func TestWorkplaceNameIsVersioned(t *testing.T) {
+func TestWorkplaceSlot(t *testing.T) {
 	t.Parallel()
-	b := &Town{InteriorKind: "confectionery", ContentVersion: latestContentVersion}
-	if got := b.namedWorkplace("Bakery hours. In the bakery doorway, by the bakery's ovens; the baker waits."); got != "Confectionery hours. In the confectionery doorway, by the confectionery's ovens; the baker waits." {
+	b := &Town{InteriorKind: "confectionery", InteriorName: "Rose House"}
+	if got := b.phrase("example", "A workplace. Inside {workplace}."); got != "A workplace. Inside Rose House." {
 		t.Fatal(got)
 	}
-	b.InteriorKind = ""
-	if b.Workplace() != "bakery" {
-		t.Fatal("a town with no kind isn't a bakery", b.Workplace())
+	b.InteriorName = ""
+	if b.Workplace() != b.InteriorKind {
+		t.Fatal(b.Workplace())
 	}
 }
 

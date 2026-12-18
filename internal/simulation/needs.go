@@ -28,10 +28,10 @@ import (
 //   - A strong need (weight 5 or more) left unmet for a day lowers mood a step,
 //     at most once an evening.
 //   - Townsfolk without a job choose each day's outing by what they need
-//     most: the bakery or a shop for company, a walk down the street for fresh
+//     most: the workplace or a shop for company, a walk down the street for fresh
 //     air, their partner's home for family, or staying in, for time to
 //     themselves or with family at home (outings.go). Ties go to the
-//     bakery, where the town gathers.
+//     workplace, where the town gathers.
 //   - The player notices their own strongest need after eight hours, as a
 //     feeling (“You'd like some company.”), never as a number.
 const (
@@ -78,7 +78,7 @@ func (b *Town) hasFamily(id string) bool {
 	return b.Entities[id].Partner != "" || h != nil && len(h.household()) > 1
 }
 
-// hasJob reports whether someone works: at a business, or as one of the bakery's workers.
+// hasJob reports whether someone works: at a business, or as one of the workplace's workers.
 func (b *Town) hasJob(id string) bool {
 	return b.workplaceOf(id) != nil || b.isStaffMember(id) || b.handOf(id) != nil
 }

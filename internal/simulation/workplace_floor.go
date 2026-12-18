@@ -53,7 +53,7 @@ func (b *Town) addWorkplaceEntry() {
 
 // The workplace's own things, by the slot each fills on its floor. What
 // fills each slot comes from the place kind's rows in the catalog
-// (room_contents.sql): a bakery's crate and spoon, a pack's florist's own.
+// (room_contents.sql): a workplace's crate and spoon, a pack's florist's own.
 const (
 	benchSlot    = "bench"    // Where the making is done.
 	suppliesSlot = "supplies" // Where deliveries go, and the tool is kept.

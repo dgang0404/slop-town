@@ -9,17 +9,17 @@ import (
 	"strings"
 )
 
-// Out and about (docs/plans/procedural-towns.md, step 3). Each day the bakery
+// Out and about (docs/plans/procedural-towns.md, step 3). Each day the workplace
 // is open, every townsperson goes out once to visit it: they come out of
-// their front door, walk up the street and into the bakery, stay a while,
+// their front door, walk up the street and into the workplace, stay a while,
 // then walk home and go in. When they set off and how long they stay come
 // from the seed, a fresh draw for each person each day.
 //
 // They do it with the same commands the player has, “go out”, “go into the
-// bakery” and “go home”, one step a minute, so the same rules hold: they open
-// the bakery door on their way, see and hear what anyone there would, can be
+// workplace” and “go home”, one step a minute, so the same rules hold: they open
+// the workplace door on their way, see and hear what anyone there would, can be
 // spoken to and keep a notebook of what they notice. A townsperson who misses
-// the hour they meant to set off, or finds the bakery shut, stays home that
+// the hour they meant to set off, or finds the workplace shut, stays home that
 // day.
 //
 // Detail by distance (master design §4.1) costs little here: someone at home
@@ -46,7 +46,7 @@ func (b *Town) outingStart(id string, day int64) int64 {
 	return outingEarliest + int64(seededSample(b.Seed, "outing/start/"+id, uint64(day))%uint64(outingLatest-outingEarliest+1))
 }
 
-// visitLength is how many minutes this townsperson stays in the bakery.
+// visitLength is how many minutes this townsperson stays in the workplace.
 func (b *Town) visitLength(id string, day int64) int64 {
 	if b.dayOff(id, day) {
 		return int64(dayOutVisitMin) + int64(seededSample(b.Seed, "dayoff/stay/"+id, uint64(day))%(dayOutVisitMax-dayOutVisitMin+1)) // Time to spend (days_off.go).
@@ -196,7 +196,7 @@ func (b *Town) outingPlan(id string, day int64) (place string, start, until int6
 	return b.InteriorID, start, 0
 }
 
-// placeOpen reports whether the bakery or a business is open at this tick.
+// placeOpen reports whether the workplace or a business is open at this tick.
 func (b *Town) placeOpen(place string, tick int64) bool {
 	if bz := b.businessOn(place); bz != nil {
 		return b.openAt(bz, tick)
@@ -397,7 +397,7 @@ func (b *Town) townsfolkNames() []string {
 
 // neededOuting is the move of a townsperson without a job whose day's outing
 // follows their needs. At the time they mean to set off, they choose by what
-// presses most: the bakery or a shop for company, a walk down the street for
+// presses most: the workplace or a shop for company, a walk down the street for
 // fresh air, their partner's home for family and company, or staying in, for
 // time to themselves or with the family at home. A shop that's shut, or a
 // partner who isn't home, leaves them to come back. They have until twice the
@@ -516,7 +516,7 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		}
 	}
 	options = append(options, option{outingHome, []string{stay}})
-	// Ties go to the bakery, where the town gathers, then the seed's way.
+	// Ties go to the workplace, where the town gathers, then the seed's way.
 	shuffle(b.Seed, "outing/choice/"+id+"/"+fmt.Sprint(townDay(tick)), options)
 	best, score := outingHome, int64(-1)
 	for _, o := range options {

@@ -26,10 +26,10 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	}
 	b := saved.Town
 	if saved.Version != 1 || b == nil || b.GeneratorVersion != 1 || b.ContentVersion < oldestSaveVersion || b.ContentVersion > latestContentVersion {
-		return nil, fmt.Errorf("unsupported bakery snapshot or content version")
+		return nil, fmt.Errorf("unsupported workplace snapshot or content version")
 	}
 	if clock == nil || b.WorldID != world || b.Seed != clock.seed || clock.draws["geography"] != 1 {
-		return nil, fmt.Errorf("bakery does not match the committed world and clock")
+		return nil, fmt.Errorf("workplace does not match the committed world and clock")
 	}
 	if b.Mystery != nil && b.Mystery.FearTick > clock.Tick() {
 		return nil, fmt.Errorf("fear onset is in the future")
@@ -111,13 +111,13 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	}
 	for name, kind := range required {
 		if b.Entities[prefix+name].Kind != kind {
-			return nil, fmt.Errorf("invalid saved bakery entity %q", name)
+			return nil, fmt.Errorf("invalid saved workplace entity %q", name)
 		}
 	}
 	// Unmarshal alone accepts duplicate keys and pads or truncates fixed arrays.
 	canonical, err := b.Snapshot()
 	if err != nil || !bytes.Equal(data, canonical) {
-		return nil, fmt.Errorf("invalid canonical bakery snapshot")
+		return nil, fmt.Errorf("invalid canonical workplace snapshot")
 	}
 	return b, nil
 }

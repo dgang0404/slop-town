@@ -9,7 +9,7 @@ import (
 // Street furniture: the public phone and the mint planter stand on the
 // street, each on a square the seed picks (full-town-cleanup.md, step 3,
 // part 5). They used to stand beside the player's first square, as the
-// first test bakery had them.
+// first test workplace had them.
 
 // addStreetFurniture places the street phone and the planter once the
 // street, its food and its tables are laid out.

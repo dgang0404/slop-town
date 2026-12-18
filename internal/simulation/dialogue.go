@@ -123,7 +123,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	if b.canApologize(view, listener) {
 		add(ApologyLine, b.apologyWords())
 	}
-	grieving := b.mourns(listener) != "" // No small talk about the bakery with the grieving (manners.go).
+	grieving := b.mourns(listener) != "" // No small talk about the workplace with the grieving (manners.go).
 	if b.isBaker(listener) && !grieving {
 		add(BreadLine, b.breadWords())
 	}

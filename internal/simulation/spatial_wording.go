@@ -8,10 +8,10 @@ var spatialPhraseIDs = []string{
 	"spatial-take-item", "spatial-take-discreet", "spatial-put-item", "spatial-drop-item", "spatial-drop-quiet",
 	"spatial-walk-toward", "spatial-go-into", "spatial-head-outside", "spatial-step-onto-street",
 	"spatial-head-home-walking", "spatial-head-to-bed", "spatial-travel-making-way",
-	"spatial-arrive-outside-home", "spatial-arrive-basement-stairs", "spatial-arrive-outside-bakery",
+	"spatial-arrive-outside-home", "spatial-arrive-basement-stairs", "spatial-arrive-outside-workplace",
 	"spatial-arrive-outside-place", "spatial-wait",
 	"spatial-home-enter-house", "spatial-home-enter-apartment", "spatial-home-enter-van",
-	"spatial-home-exit-van", "spatial-home-enter-basement", "spatial-home-exit-bakery-stairs",
+	"spatial-home-exit-van", "spatial-home-enter-basement", "spatial-home-exit-workplace-stairs",
 	"spatial-home-enter-hosted-basement", "spatial-home-exit-up-street", "spatial-home-exit-street",
 	"spatial-read-failed", "spatial-read-pages", "spatial-post-letter", "spatial-read-letter",
 	"spatial-call-no-answer", "spatial-call-answered", "spatial-harvest-mint",
@@ -118,7 +118,7 @@ func (b *Town) arriveBasementStairsMessage() string {
 	return b.phrase("spatial-arrive-basement-stairs", "You arrive at the stairs down to the basement.")
 }
 
-func (b *Town) arriveOutsideBakeryMessage() string {
+func (b *Town) arriveOutsideWorkplaceMessage() string {
 	// Whatever the workplace is: a confectionery, a cookhouse.
 	return b.arriveOutsidePlaceMessage(b.placeName(b.InteriorID))
 }
@@ -173,12 +173,12 @@ func homeExitPhraseID(b *Town, home *Home, style homeStyle) string {
 		return "spatial-home-exit-van"
 	case basementHome:
 		if style.underWorkplace {
-			return "spatial-home-exit-bakery-stairs"
+			return "spatial-home-exit-workplace-stairs"
 		}
 		if b.hostedIn(home) || style.place == InHostedBasement {
 			return "spatial-home-exit-up-street"
 		}
-		return "spatial-home-exit-bakery-stairs"
+		return "spatial-home-exit-workplace-stairs"
 	}
 	return ""
 }

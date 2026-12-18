@@ -21,7 +21,7 @@ func TestMain(m *testing.M) {
 
 // TestNewGamesAreLargeTowns checks the owner's decision of 13 December 2026:
 // a new game played with no size is a large town. The practice games are
-// gone, so -town bakery, the practice options and the 24-turn day are refused.
+// gone, so -town workplace, the practice options and the 24-turn day are refused.
 func TestNewGamesAreLargeTowns(t *testing.T) {
 	defer func(old string) { newGameTown = old }(newGameTown)
 	newGameTown = "large"
@@ -41,7 +41,7 @@ func TestNewGamesAreLargeTowns(t *testing.T) {
 	if n, _ := strconv.Atoi(m[1]); n < 150 {
 		t.Fatalf("a new game has %d people, want 150 or more:\n%.600s", n, large)
 	}
-	for _, args := range [][]string{{"-town", "bakery"}, {"-practice"}, {"-second-table"}, {"-minute-clock=false"}} { // The practice games' options are gone.
+	for _, args := range [][]string{{"-town", "workplace"}, {"-practice"}, {"-second-table"}, {"-minute-clock=false"}} { // The practice games' options are gone.
 		var out, diag bytes.Buffer
 		if code := runTown(append([]string{"-play", "-seed", "42"}, args...), strings.NewReader("\n"), &out, &diag); code != 2 || out.Len() != 0 {
 			t.Fatalf("%v: exit %d: %s", args, code, diag.String())

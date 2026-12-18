@@ -61,7 +61,7 @@ type Beat struct {
 	Tick     int64
 	Kind     string
 	With     string   // Who it was with or about, if anyone.
-	Place    string   // Where, for a first visit: a floor, or the bakery.
+	Place    string   // Where, for a first visit: a floor, or the workplace.
 	Feeling  string   // For a felt beat: the feeling (react.go).
 	Strength int      // For a felt beat: how strong, from 2 to 10.
 	Events   []uint64 // The events it stands for. A hope stands for a morning instead.
@@ -264,7 +264,7 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 }
 
 // beatPlace is where one of a character's own events took them, if it's
-// somewhere to go into: the bakery, a business or a home. The street isn't.
+// somewhere to go into: the workplace, a business or a home. The street isn't.
 func (b *Town) beatPlace(e Event) string {
 	d := e.Payload.Destination
 	switch e.Kind {

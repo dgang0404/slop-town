@@ -52,7 +52,7 @@ var dialogueAnswerPhraseIDs = []string{
 var sceneNarrationPhraseIDs = []string{
 	"scene-in-apartment", "scene-in-van", "scene-in-basement", "scene-in-hosted-basement",
 	"scene-in-house", "scene-in-living-room", "scene-in-bedroom", "scene-on-street", "scene-on-green", "scene-in-square", "scene-on-bridge", "scene-river-seen", "scene-on-steps", "scene-on-steep-lane",
-	"scene-in-bakery-doorway", "scene-in-bakery", "scene-sitting-down", "scene-tired-legs", "scene-feeling-relieved",
+	"scene-in-workplace-doorway", "scene-in-workplace", "scene-sitting-down", "scene-tired-legs", "scene-feeling-relieved",
 	"scene-lingering-relief", "scene-footsteps", "scene-door-creak", "scene-clatter", "scene-knock", "scene-thud", "scene-shout-for-help", "scene-scuffle",
 	"scene-dim-light", "scene-good-spirits", "scene-feeling-low", "scene-had-enough-of-people", "scene-want-company",
 	"scene-want-solitude", "scene-want-air", "scene-want-family", "scene-want-ease", "scene-want-work", "scene-crouching-behind",
@@ -119,7 +119,7 @@ var containerRevealPhraseIDs = []string{
 var journalProsePhraseIDs = []string{
 	"journal-empty",
 	"journal-wait", "journal-wait-while",
-	"journal-chapter-begin", "journal-chapter-bakery", "journal-chapter-introductions", "journal-chapter-meeting",
+	"journal-chapter-begin", "journal-chapter-workplace", "journal-chapter-introductions", "journal-chapter-meeting",
 	"journal-call-out", "journal-call-in",
 	"journal-ask-other-open", "journal-answer-first",
 	"journal-table-ask", "journal-talked-over",
@@ -475,7 +475,10 @@ func (b *Town) phraseWith(id, fallback string, vars map[string]string) string {
 	if strings.Contains(body, "{~") {
 		body = b.fillSlots(body, b.slotKey(id, vars))
 	}
-	return b.namedWorkplace(body) // workplace_name.go
+	if vars["workplace"] == "" && strings.Contains(body, "{workplace}") {
+		body = strings.ReplaceAll(body, "{workplace}", b.Workplace())
+	}
+	return body
 }
 
 // phraseBody is the catalog's phrase for id, or the fallback where the

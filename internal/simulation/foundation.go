@@ -8,7 +8,7 @@ package simulation
 //     right up to them, not by passing within three squares, and the wait says
 //     who: “You stop waiting. Ruth Ali comes up to you.” When the hour waited
 //     for arrives, that is what's said. Voices name the talk that stopped the
-//     wait, not the bakery's own chatter heard first (long_wait.go, reread.go).
+//     wait, not the workplace's own chatter heard first (long_wait.go, reread.go).
 //   - Errands. Bringing someone what they asked for is a moment of both
 //     characters' stories: “I brought the porter what they'd asked for.” and
 //     “The player brought me what I'd asked for.” (beats.go).

@@ -75,7 +75,7 @@ func TestThePlayerStaysInAHostsBasement(t *testing.T) {
 
 // On super hard the seed chooses whose basement the player stays in and why.
 // The host knows the player, and the player knows them. The baker's basement
-// is under the bakery; the porter's is reached from the street.
+// is under the workplace; the porter's is reached from the street.
 func TestTheBasementHasAHostAndAReason(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"

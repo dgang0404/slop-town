@@ -37,7 +37,7 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 		if b.Career(h.ID) != h.Role+" at the "+b.Workplace() || b.homeOf(h.ID) == nil {
 			t.Fatal(h, b.Career(h.ID))
 		}
-		// “an apprentice at the bakery”, not “a apprentice”.
+		// “an apprentice at the workplace”, not “a apprentice”.
 		if want := indefinite(h.Role) + " " + h.Role + " at the " + b.Workplace(); b.knownRole(h.ID) != want {
 			t.Fatal(b.knownRole(h.ID), "want", want)
 		}

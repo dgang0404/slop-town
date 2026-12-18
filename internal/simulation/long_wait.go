@@ -52,7 +52,7 @@ func (b *Town) waitNoticed(before *Town, scope Scope, actorID string, events []E
 	}
 	for _, t := range scene.Targets {
 		if b.isTownsperson(t.Ref) {
-			continue // The bakery's own people pottering in and out don't stop a wait (reread.go).
+			continue // The workplace's own people pottering in and out don't stop a wait (reread.go).
 		}
 		if b.Entities[t.Ref].Kind != Actor {
 			continue
@@ -112,7 +112,7 @@ func (b *Town) stopsWait(entry NotebookEntry, actorID string) bool {
 	}
 	if entry.Subject != "" && b.isTownsperson(entry.Subject) && entry.Subject != actorID &&
 		(entry.Target == "" || b.isTownsperson(entry.Target) && entry.Target != actorID) {
-		return false // The bakery's own people chatting among themselves don't stop a wait; the journal keeps it (talk_pause.go).
+		return false // The workplace's own people chatting among themselves don't stop a wait; the journal keeps it (talk_pause.go).
 	}
 	if b.isTownsfolk(entry.Subject) && entry.Subject != actorID && b.isTownsfolk(entry.Target) && entry.Target != actorID {
 		return false // Nor do townsfolk making small talk (small_talk.go).
@@ -163,7 +163,7 @@ func (b *Town) addressed(actorID string, events []Event) bool {
 // on: “You are on Hollyhock Lane.” (observation.go), and the terminal tells
 // a walk's steps briefly (WalksBriefly). And “go home” or “go into” another
 // place from inside a shop steps out first: a route keeps to one floor, and
-// every shop but the bakery is a floor of its own, so it used to say “You
+// every shop but the workplace is a floor of its own, so it used to say “You
 // can't find your way home from here.” (home.go, travel.go, business.go).
 // IsSomeone reports whether ref is a person, as anyone looking can tell.
 func (b *Town) IsSomeone(ref string) bool {

@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-// Non-bakery catalog towns still support ordinary play: street food, legacy
+// Non-workplace catalog towns still support ordinary play: street food, legacy
 // workplace commands, meeting a familiar worker and continuing after restart.
-// ordinaryPlaySeeds are village starts that must complete bakery-free ordinary play.
+// ordinaryPlaySeeds are village starts that must complete workplace-free ordinary play.
 var ordinaryPlaySeeds = []int{1, 2, 3, 4, 5, 11, 13}
 
 func openBakeDB(t *testing.T, path string) *sql.DB {

@@ -214,6 +214,6 @@ func TestTheTerminalMenuForThePage(t *testing.T) {
 // (full-town-cleanup.md, step 3, part 4, piece 6); step 7 moves the tests to
 // full towns of every kind, and this goes.
 func foodWorkplace(_ string, draw func(string) uint64) (catalog.Workplace, error) {
-	kinds := []string{"bakery", "bakeshop", "confectionery", "cookhouse", "restaurant"}
+	kinds := lexicon.Choices("baking-workplace")
 	return lexicon.Workplace(kinds[draw("baking-workplace")%uint64(len(kinds))], draw)
 }

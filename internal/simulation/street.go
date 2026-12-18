@@ -17,10 +17,10 @@ import (
 //
 // A front door is locked to everyone but whoever lives there, by the same
 // rule for everyone. Anyone can knock. Each day the townsfolk come out of
-// their own doors to visit the bakery (outings.go).
+// their own doors to visit the workplace (outings.go).
 //
 // The street's squares beyond the first four rows don't count toward the
-// walking that trains endurance: that still comes from the bakery's own
+// walking that trains endurance: that still comes from the workplace's own
 // squares.
 
 // streetNames are the base game's street names.

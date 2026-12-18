@@ -9,7 +9,7 @@ import (
 )
 
 // cycleScene is the full-town scene for the drawn-attention cycle: the baker
-// and the asker stand where they can hear the bakery's circle from aside,
+// and the asker stand where they can hear the workplace's circle from aside,
 // and the player asks seated townsfolk how they are while a teller answers.
 type cycleScene struct {
 	circles

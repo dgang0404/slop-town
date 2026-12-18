@@ -22,7 +22,7 @@ func (b *Town) careerJob(id string) string {
 	return ""
 }
 
-// careerLeans is which stats a job draws on. The bakery's own posts are
+// careerLeans is which stats a job draws on. The workplace's own posts are
 // absent on purpose: their starting band is the catalog's, in job_experience.
 var careerLeans = map[string][]string{
 	"tea maker":        {"charm"},

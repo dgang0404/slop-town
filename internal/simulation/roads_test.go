@@ -73,7 +73,7 @@ func playUntil(t *testing.T, c *Coordinator, each func(), done func() bool) bool
 	return false
 }
 
-// watching: the investigator waits on the street by the bakery, where a new
+// watching: the investigator waits on the street by the workplace, where a new
 // player starts, and names whoever they see beside the victim in the minute
 // the victim falls. Standing close by would stop the crime: the culprit
 // strikes only unseen by anyone within three squares.

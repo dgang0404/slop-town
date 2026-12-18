@@ -81,13 +81,13 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 }
 
 // The food places are street kinds like the rest, so a large town can have
-// a bakery or a restaurant on its street, never the workplace's own kind,
+// a workplace or a restaurant on its street, never the workplace's own kind,
 // which is that kind's place in town (full-town-cleanup.md, step 3, part 4,
 // piece 6).
 func TestFoodPlacesJoinTheStreet(t *testing.T) {
 	t.Parallel()
 	b := townWith(t, 42, TownLarge, 0, -1, nil).town
-	food := []string{"bakery", "bakeshop", "confectionery", "cookhouse", "restaurant"}
+	food := lexicon.Choices("baking-workplace")
 	onStreet := 0
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]

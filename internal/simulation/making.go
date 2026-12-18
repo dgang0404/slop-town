@@ -11,7 +11,7 @@ import (
 )
 
 // The workplace's making task (full-town-cleanup.md, step 3, part 6): what
-// is worked at its bench, by kind of place. Kneading the dough at a bakery,
+// is worked at its bench, by kind of place. Kneading the dough at a workplace,
 // piping the icing at a confectionery, whisking a sauce at a restaurant: the
 // catalog gives the words and two ranges, and the seed picks within them for
 // each town. The town keeps its task, so a save replays without the catalog.
@@ -57,13 +57,13 @@ func capitalFirst(s string) string {
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 
-// making is the workplace's making task: kneading the dough at a bakery.
+// making is the workplace's making task: kneading the dough at a workplace.
 func (b *Town) making() catalog.TaskWords {
 	return b.Tasks[b.makingAction()]
 }
 
 // makingAction is the workplace's making, by action: the first making duty
-// of its posts, the keeper's first ("make" at a bakery, "forge" at a
+// of its posts, the keeper's first ("make" at a workplace, "forge" at a
 // smithy), or "" where nobody makes anything (piece 6).
 func (b *Town) makingAction() string {
 	roles := []string{}

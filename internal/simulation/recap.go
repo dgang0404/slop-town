@@ -25,7 +25,7 @@ type RecapLine struct {
 	Who        string // Who it was with or about, as the character would name them.
 	Subject    string // That person's subject pronoun. Empty keeps they.
 	Possessive string // That person's possessive. Empty keeps their.
-	Where      string // For a first visit: the place. For a quiet stretch: where they spent it, “at the bakery”, “on the street”, “at home”.
+	Where      string // For a first visit: the place. For a quiet stretch: where they spent it, “at the workplace”, “on the street”, “at home”.
 	Feeling    string // The feeling kept about it, if any.
 	Part       string // For a quiet stretch: the part of the day.
 	Pick       uint64 // Seeded for the person, the day and the line: which of a phrase's variants words it (variant.go).
@@ -109,7 +109,7 @@ func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLin
 }
 
 // whereWords says where someone spent a stretch: “at home”, “on the street”,
-// “at the bakery”.
+// “at the workplace”.
 func (b *Town) whereWords(actor, place string) string {
 	switch {
 	case place == "":

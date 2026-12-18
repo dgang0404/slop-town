@@ -7,7 +7,7 @@ func (b *Town) workplaceKind() string {
 	if b.InteriorKind != "" {
 		return b.InteriorKind
 	}
-	return "bakery" // Existing saves and the historical fixture.
+	return "workplace"
 }
 
 // The terminal submits a place name. Movement, events and remembered places
@@ -18,7 +18,7 @@ func (b *Town) resolveWorkplace(target string) string {
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
 	switch target {
-	case prefix + "bakery", prefix + "shop":
+	case prefix + "workplace", prefix + "shop":
 		return b.InteriorID
 	}
 	if b.InteriorKind != "" && (target == prefix+b.InteriorKind || target == prefix+b.Workplace()) { // By kind or by its name, "tea room".

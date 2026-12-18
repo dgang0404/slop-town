@@ -85,7 +85,7 @@ var seasonFragments = map[string][]string{
 	"spring": {"sky-spring-confetti", "sky-spring-window-boxes"},
 	"summer": {"sky-summer-swifts", "sky-summer-soft-tar"},
 	"autumn": {"sky-autumn-conkers", "sky-autumn-leaves"},
-	"winter": {"sky-winter-breath", "sky-winter-bakery-window"},
+	"winter": {"sky-winter-breath", "sky-winter-workplace-window"},
 }
 
 func skyPhraseIDs() []string {

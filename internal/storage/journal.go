@@ -8,7 +8,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-// BakeryJournal reads the receipts, witnessed events and notebook at one
+// TownJournal reads the receipts, witnessed events and notebook at one
 // committed head, including turns taken by another session on the same save.
 func TownJournal(path string, scope simulation.Scope, actor string) ([]simulation.JournalEntry, error) {
 	db, err := openTimelineDB(path, true)
@@ -51,7 +51,7 @@ func TownJournal(path string, scope simulation.Scope, actor string) ([]simulatio
 	})
 }
 
-// BakeryChronicle tells a saved town's days from its events, for developer tools.
+// TownChronicle tells a saved town's days from its events, for developer tools.
 func TownChronicle(path string, scope simulation.Scope) ([]simulation.ChronicleDay, error) {
 	var days []simulation.ChronicleDay
 	err := withTownEvents(path, scope, func(b *simulation.Town, _ int64, visit func(func(simulation.Event) error) error) error {
@@ -62,7 +62,7 @@ func TownChronicle(path string, scope simulation.Scope) ([]simulation.ChronicleD
 	return days, err
 }
 
-// BakeryBeats lists the moments of a saved character's story, each with when
+// TownBeats lists the moments of a saved character's story, each with when
 // it happened and how much it weighed, and the quiet stretches between, for
 // developer tools (narration engine, steps 1 and 2).
 func TownBeats(path string, scope simulation.Scope, actor string) ([]string, error) {
@@ -89,7 +89,7 @@ func TownBeats(path string, scope simulation.Scope, actor string) ([]string, err
 	return lines, err
 }
 
-// BakeryRecap tells a saved character's day so far, short (narration engine, step 3).
+// TownRecap tells a saved character's day so far, short (narration engine, step 3).
 func TownRecap(path string, scope simulation.Scope, actor string) (simulation.DayRecap, error) {
 	var lines simulation.DayRecap
 	err := withTownEvents(path, scope, func(b *simulation.Town, tick int64, visit func(func(simulation.Event) error) error) error {
@@ -100,7 +100,7 @@ func TownRecap(path string, scope simulation.Scope, actor string) (simulation.Da
 	return lines, err
 }
 
-// BakeryBook builds a saved character's story as a book (narration engine, step 7).
+// TownBook builds a saved character's story as a book (narration engine, step 7).
 func TownBook(path string, scope simulation.Scope, actor string) (simulation.Book, error) {
 	var book simulation.Book
 	err := withTownEvents(path, scope, func(b *simulation.Town, tick int64, visit func(func(simulation.Event) error) error) error {

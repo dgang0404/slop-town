@@ -13,7 +13,7 @@ func TestTownAgesUseCatalog(t *testing.T) {
 		t.Fatal("opening detail phrases")
 	}
 	ages := b.townAges()
-	if !strings.HasPrefix(ages, "The bakery has stood here for ") || strings.Contains(ages, "{") {
+	if !strings.HasPrefix(ages, "The "+b.Workplace()+" has stood here for ") || strings.Contains(ages, "{") {
 		t.Fatal(ages)
 	}
 }

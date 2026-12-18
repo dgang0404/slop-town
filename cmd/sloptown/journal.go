@@ -301,7 +301,7 @@ func (c *journalChapters) begin(entry simulation.JournalEntry, town *simulation.
 	}
 	if !c.inside && entry.Place.Kind == simulation.InWorkplace {
 		c.inside = true
-		title = town.FillPhrase("journal-chapter-bakery", "Inside the bakery", nil)
+		title = town.FillPhrase("journal-chapter-workplace", "Inside the {workplace}", nil)
 		namesPlace = true
 	}
 	var names []string

@@ -102,9 +102,9 @@ func validSetting(s catalog.Setting) bool {
 func (b *Town) oldestYears() int {
 	least, most := b.SettingYears[0], b.SettingYears[1]
 	if least == 0 {
-		return 40 + 10*int(seededSample(b.Seed, "setting/bakery-age", 0)%9)
+		return 40 + 10*int(seededSample(b.Seed, "setting/workplace-age", 0)%9)
 	}
-	return least + int(seededSample(b.Seed, "setting/bakery-age", 0)%uint64(most-least+1))
+	return least + int(seededSample(b.Seed, "setting/workplace-age", 0)%uint64(most-least+1))
 }
 
 // flavourFirst puts the flavour's places at the front of the seed's order of

@@ -79,7 +79,7 @@ func (b *Town) backToWork(scope Scope, actorID string, before *Town, tick int64)
 
 // In a sized town, a walk doesn't list again what stayed where it was
 // just because the walker moved: the open cupboard's contents, seen before,
-// aren't retold at each step toward the bakery.
+// aren't retold at each step toward the workplace.
 // QuietWalks reports whether things that didn't move are left untold as the
 // player walks past them.
 func (b *Town) QuietWalks() bool {

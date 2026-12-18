@@ -20,7 +20,7 @@ import (
 //   - No two people ask for the same thing: a morning's requests are drawn
 //     without repeats from the wants nobody is already asking for
 //     (changes.go).
-//   - The bakery's own people stepping in and out of view don't stop a long
+//   - The workplace's own people stepping in and out of view don't stop a long
 //     wait; townsfolk arriving, being spoken to, and voices still do
 //     (long_wait.go).
 

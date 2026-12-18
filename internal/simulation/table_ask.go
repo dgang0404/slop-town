@@ -31,7 +31,7 @@ func (c *Coordinator) TableChoices(actor string) ([]DialogueChoice, error) {
 // turn after this state.
 func (s State) TableChoices(scope Scope, actor string) ([]DialogueChoice, error) {
 	if s.Town == nil {
-		return nil, fmt.Errorf("this timeline has no bakery")
+		return nil, fmt.Errorf("this timeline has no workplace")
 	}
 	next := *s.Town
 	next.now = s.Clock.Tick() + 1

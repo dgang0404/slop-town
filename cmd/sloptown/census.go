@@ -36,12 +36,12 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	if size == "" {
-		fmt.Fprintf(stdout, "Census of %s (timeline %s): the bakery, with %d residents\n", *world, *timeline, len(people))
+		fmt.Fprintf(stdout, "Census of %s (timeline %s): the workplace, with %d residents\n", *world, *timeline, len(people))
 	} else {
 		fmt.Fprintf(stdout, "Census of %s (timeline %s): %s, with %d residents\n", *world, *timeline, townName(size), population)
 	}
 	for _, p := range people {
-		home := "spends the day at the bakery"
+		home := "spends the day at the workplace"
 		if p.Home != "" {
 			home = "lives in " + p.Home
 		}

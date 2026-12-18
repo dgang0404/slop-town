@@ -43,7 +43,7 @@ func (b *Town) helpIntentWords() string {
 type QuestWant struct{ ID, Item string }
 
 var questWants = []QuestWant{
-	{"wooden-spoon", "wooden spoon"}, // In the crate by the bakery door.
+	{"wooden-spoon", "wooden spoon"}, // In the crate by the workplace door.
 	{"mint-sprig", "mint sprig"},     // Harvested from the planter outside.
 }
 

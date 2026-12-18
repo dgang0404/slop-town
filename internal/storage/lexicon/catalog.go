@@ -996,3 +996,12 @@ func (c *wordIndex) workplaceFixtures(kind string) []roomFixtureRow {
 	}
 	return rows
 }
+
+// Choices returns a copy of the ordered WordNet choices for a catalog role.
+func Choices(role string) []string {
+	c, err := load()
+	if err != nil {
+		return nil
+	}
+	return slices.Clone(c.words[role])
+}

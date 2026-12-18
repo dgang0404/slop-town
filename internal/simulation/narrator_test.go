@@ -134,7 +134,7 @@ func TestChangesAreRecorded(t *testing.T) {
 	}
 }
 
-// Today's bakery has no day's line and records no town changes, and a pack
+// Today's workplace has no day's line and records no town changes, and a pack
 // can change the lines.
 func TestDayLinesFromPacksAreChecked(t *testing.T) {
 	t.Parallel()

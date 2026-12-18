@@ -2,7 +2,7 @@
 package simulation
 
 // Going into a place in one command (docs/plans/travel.md, owner decision of
-// 30 November 2026). “go into the bakery” walks to the way in, opens the door
+// 30 November 2026). “go into the workplace” walks to the way in, opens the door
 // if it is shut, and steps through, one turn at a time: every step is an
 // ordinary move that takes its time, and residents carry on meanwhile. Being
 // spoken to pauses the trip, and the player chooses what to do next; asking
@@ -105,7 +105,7 @@ func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatia
 	}
 	name := b.placeName(space)
 	if name == "" || !b.hasSpace(space) {
-		return spatialEffect{}, b.invalidRequest("fail-go-into-choices", "You can go into the bakery or a shop on the street, out to the street, or home.")
+		return spatialEffect{}, b.invalidRequest("fail-go-into-choices", "You can go into the {workplace} or a shop on the street, out to the street, or home.")
 	}
 	at := actor.Placement.Cell
 	if space == b.StreetID && (b.atHome(at) || b.businessAt(at) != nil) {

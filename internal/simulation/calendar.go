@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// BakeryDate is the date shared by characters on the same bakery timeline.
+// TownDate is the date shared by characters on the same workplace timeline.
 // Day counts from one within each season. Year counts from one at world creation.
 type TownDate struct {
 	Day    int64
@@ -9,7 +9,7 @@ type TownDate struct {
 	Year   int64
 }
 
-// bakeryDateAt uses the committed clock or an event's tick. The starting
+// townDateAt uses the committed clock or an event's tick. The starting
 // instant is day one and the action that reaches tick 24 lands on day two.
 func townDateAt(tick int64) TownDate {
 	const ticksPerDay = 24

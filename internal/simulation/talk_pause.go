@@ -8,7 +8,7 @@ package simulation
 // up by it. Someone who opens their door to a stranger steps out onto the
 // doorstep to see who it is, and stays as long (visit.go). And once the
 // mystery's culprit has put the weapon away, they go back to their ordinary
-// days instead of keeping to the house for good (crime.go). The bakery's own
+// days instead of keeping to the house for good (crime.go). The workplace's own
 // people chatting among themselves no longer stop a long wait, though the
 // journal keeps what was heard (long_wait.go). Asked what they've seen,
 // people don't tell the asker what the asker did themselves (dialogue.go).

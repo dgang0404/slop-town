@@ -37,27 +37,27 @@ func TestFastTravelOnlyForPlayersOnEasyAndMedium(t *testing.T) {
 	t.Parallel()
 	for _, level := range []string{Hard, SuperHard} {
 		c := fullTownOn(t, level, false)
-		trip(t, c, "in", "town/bakery")
+		trip(t, c, "in", "town/workplace")
 		if places := c.town.Entities["town/player"].Places; places != nil {
 			t.Fatal(level, "kept places", places)
 		}
-		if r, _ := travelTo(t, c, "town/bakery"); r.Status == "accepted" || r.Message != "There is no fast travel on "+strings.ReplaceAll(level, "-", " ")+"." {
+		if r, _ := travelTo(t, c, "town/workplace"); r.Status == "accepted" || r.Message != "There is no fast travel on "+strings.ReplaceAll(level, "-", " ")+"." {
 			t.Fatal(level, r)
 		}
 	}
 	c := fullTownOn(t, Medium, false)
-	trip(t, c, "in", "town/bakery")
+	trip(t, c, "in", "town/workplace")
 	view, err := c.town.Observe(Scope{"town", "main"}, workerID(t, c.town, 1))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, failure := c.town.planSpatial(view, Proposal{Action: ActionTravel, Args: ActionArgs{Target: "town/bakery"}}); failure == nil {
+	if _, failure := c.town.planSpatial(view, Proposal{Action: ActionTravel, Args: ActionArgs{Target: "town/workplace"}}); failure == nil {
 		t.Fatal("the porter fast travelled")
 	}
 	// Places on a level without fast travel are rejected.
 	b := fullTownOn(t, Hard, false).town
 	p := b.Entities["town/player"]
-	p.Places = []string{"town/bakery"}
+	p.Places = []string{"town/workplace"}
 	b.Entities["town/player"] = p
 	if b.Validate() == nil {
 		t.Fatal("accepted places on hard")

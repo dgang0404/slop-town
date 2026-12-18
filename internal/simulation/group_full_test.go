@@ -8,7 +8,7 @@ import (
 )
 
 // circles is a full town's scene of two conversations at once: the baker
-// checks in on the seated player in the bakery, and someone standing with
+// checks in on the seated player in the workplace, and someone standing with
 // them answers first; the town's own second table (the clerk and the guest,
 // out on the street) starts talking in the same turn; the porter stands where
 // both are in sight, within earshot of the street table.
@@ -31,7 +31,7 @@ func fullCirclesWith(t *testing.T, seed int64, size string, extra ...string) cir
 }
 
 // fullCirclesNear is fullCirclesWith with some of the given people (by key)
-// standing by the bakery's circle from the start, so they hear the check-in.
+// standing by the workplace's circle from the start, so they hear the check-in.
 func fullCirclesNear(t *testing.T, seed int64, size string, near []string, extra ...string) circles {
 	t.Helper()
 	given := []GivenPerson{{Key: "asker"}}
@@ -61,7 +61,7 @@ func fullCirclesNear(t *testing.T, seed int64, size string, near []string, extra
 		t.Fatal(r)
 	}
 	// Everyone back where the scene needs them, after the town's own turn:
-	// the bakery's circle on a street square, the street table's pair at
+	// the workplace's circle on a street square, the street table's pair at
 	// their table if it fits the scene or on the nearest square out of the
 	// circle's sight that does, and the porter where both circles are in
 	// sight and within earshot. The seed's street decides where; the circle
@@ -115,7 +115,7 @@ func fullCirclesNear(t *testing.T, seed int64, size string, near []string, extra
 		t.Fatal("nowhere sees and hears both circles")
 	}
 	if c.town.apartFrom(Event{Scope: c.scope, ActorID: s.asker, Payload: EventPayload{Target: s.baker}}, s.clerk, s.guest) == false {
-		t.Fatal("the street table can see the bakery's circle")
+		t.Fatal("the street table can see the workplace's circle")
 	}
 	return s
 }
@@ -124,7 +124,7 @@ func fullCirclesNear(t *testing.T, seed int64, size string, near []string, extra
 func (s circles) place(id string, at Placement, seated bool) {
 	e := s.c.town.Entities[id]
 	e.Placement, e.Seated = at, seated
-	// Put there, not walked: the practice bakery's walking practice
+	// Put there, not walked: the practice workplace's walking practice
 	// (endurance.go) would otherwise find a route that misses the square.
 	e.WalkedCells = 0
 	if seated { // Sitting is resting.
@@ -331,14 +331,14 @@ func checkInAccount(reply string) bool {
 // separateScene says who in a full town listens to the other table, for the
 // tests that once used the practice town's separateCircle: an overlapping
 // start, a bystander between the circles, someone who sees the table from
-// beyond earshot, someone whose attention is on the bakery's circle, someone
+// beyond earshot, someone whose attention is on the workplace's circle, someone
 // who hears words without seeing who spoke, and someone who hears only a
 // murmur.
 type separateScene struct {
 	overlap, between, far, attend, fragment, murmur bool
 }
 
-// fullSeparateCircle is the bakery's check-in and the street table starting
+// fullSeparateCircle is the workplace's check-in and the street table starting
 // at once, as on the practice town: the person asked steps over to the
 // street table before anyone answers, and someone else answers for them.
 // The parts: "porter" is the person asked, now beside the other table;
@@ -367,7 +367,7 @@ func fullSeparateCircle(t *testing.T, scene separateScene) *Coordinator {
 	if scene.overlap {
 		sceneOverlap.Store(c, true)
 	}
-	// The bakery's porter goes to the far end of the street, out of the scene.
+	// The workplace's porter goes to the far end of the street, out of the scene.
 	g := c.town.grid(s.spot.Cell.FloorID)
 	var squares []Placement
 	for y := range g {
@@ -405,7 +405,7 @@ func fullSeparateCircle(t *testing.T, scene separateScene) *Coordinator {
 		c.town.Entities[parts["zeal"]] = who
 	}
 	// The street table stays where it is if every listener the scene needs
-	// finds a square; if not, the next square out of the bakery circle's
+	// finds a square; if not, the next square out of the workplace circle's
 	// sight is tried as the other table.
 	tables := append([]Placement{s.table}, squares...)
 	if scene.between {

@@ -151,7 +151,7 @@ func TestSchemaThreeReplayBeforeAndAfterUpgrade(t *testing.T) {
 }
 
 func TestReplayDetectsChangedTownHead(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "bakery.sqlite")
+	path := filepath.Join(t.TempDir(), "workplace.sqlite")
 	s := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	if _, err := storage.OpenTown(path, s, 42, "town/player"); err != nil {
 		t.Fatal(err)

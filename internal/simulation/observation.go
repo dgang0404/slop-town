@@ -40,13 +40,13 @@ type Scene struct {
 	DoneTasks     []string         // Requests the observer brought what was asked for (everyday.go).
 	QuickCommands bool             // Whether this level lets the player use one-letter directions and the menu.
 	Mods          []PackRef        // The content packs this town was made with.
-	Town          string           // The size of town the player chose, or "" for today's bakery.
+	Town          string           // The size of town the player chose, or "" for today's workplace.
 	Population    int              // How many residents live in town.
 	Street        string           // The name of the town's street, if it has one.
 	WordDraw      uint64           // A draw from the seed: which everyday words this game\'s terminal takes (cmd/sloptown/words.go).
 	Townsfolk     []string         // The townsfolk's names, written without “the”.
-	Businesses    []string         // The town's businesses besides the bakery, such as “bookshop”.
-	Workplace     string           // What the starting workplace is called: “bakery”, or its own kind (workplace_name.go).
+	Businesses    []string         // The town's businesses besides the workplace, such as “bookshop”.
+	Workplace     string           // What the starting workplace is called: “workplace”, or its own kind (workplace_name.go).
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
@@ -654,7 +654,7 @@ func renderTiles(tiles [][]string) string {
 	for _, row := range tiles {
 		widest = max(widest, len(row))
 	}
-	widths := make([]int, widest) // A side street is wider than the bakery (side_streets.go).
+	widths := make([]int, widest) // A side street is wider than the workplace (side_streets.go).
 	for _, row := range tiles {
 		for x, tile := range row {
 			widths[x] = max(widths[x], len(tile))

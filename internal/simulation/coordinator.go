@@ -217,7 +217,7 @@ type Receipt struct {
 	Input    *CommandInput `json:"input,omitempty"`
 }
 
-// AcceptedFor checks that this receipt belongs to the requested bakery observer.
+// AcceptedFor checks that this receipt belongs to the requested workplace observer.
 func (r *Receipt) AcceptedFor(scope Scope, actor, request string) bool {
 	return r != nil && r.Proposal.Scope == scope && r.Proposal.RequestID == request &&
 		r.Result.Status == "accepted" && r.Result.RequestID == request &&

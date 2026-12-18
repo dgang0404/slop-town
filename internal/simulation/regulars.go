@@ -7,7 +7,7 @@ import (
 )
 
 // Regulars (the owner's decision, 12 December 2026). Townsfolk who keep
-// turning up at the same place, at the same time, the bakery in the morning,
+// turning up at the same place, at the same time, the workplace in the morning,
 // a hobby spot in the evening, the same stretch of street on the way to work,
 // come to know each other's faces. Once they've shared a place on enough
 // different days, a seeded two to four for each pair, they're regulars:

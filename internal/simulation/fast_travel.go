@@ -10,7 +10,7 @@ import (
 
 // Fast travel (docs/plans/travel.md, owner decisions of 30 November 2026).
 // The player remembers each entrance they have been through: into the
-// bakery, the workroom, or their home. From anywhere, they can fast travel
+// workplace, the workroom, or their home. From anywhere, they can fast travel
 // to the front of one of those entrances. Following the master design it is
 // still a walk on the grid that takes its time and can be interrupted, but
 // it takes one command and needs no line of sight. On easy it takes half the
@@ -81,7 +81,7 @@ func (b *Town) placeFront(place string) (CellPosition, string, bool) {
 		}
 		return b.Home.Outside, b.arriveOutsideHomeMessage(b.Home.Kind), true
 	case b.InteriorID:
-		return b.workplaceDoorstep(), b.arriveOutsideBakeryMessage(), true // workplace_floor.go
+		return b.workplaceDoorstep(), b.arriveOutsideWorkplaceMessage(), true // workplace_floor.go
 	}
 	if bz := b.businessOn(place); bz != nil {
 		return bz.Outside, b.arriveOutsidePlaceMessage(b.placeName(place)), true

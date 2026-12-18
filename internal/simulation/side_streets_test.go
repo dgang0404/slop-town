@@ -52,14 +52,14 @@ func TestSideStreets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(view.Text, b.Entities[home.Door].Name) || strings.Contains(view.Text, "bakery") {
+	if !strings.Contains(view.Text, b.Entities[home.Door].Name) || strings.Contains(view.Text, "workplace") {
 		t.Fatalf("the view from a side street: %q", view.Text)
 	}
 	// From there the player can set off for a business.
 	if _, fail := b.enterBusiness(player, b.Entities[player], &b.Businesses[0]); fail != nil && fail.code == "action_unavailable" {
 		t.Fatal("can't set off for a business from a side street")
 	}
-	// From there the player can walk to the bakery's door, across the
+	// From there the player can walk to the workplace's door, across the
 	// junction, and go in (workplace_floor.go).
 	route := 0
 	doorstep := b.workplaceDoorstep()
@@ -67,7 +67,7 @@ func TestSideStreets(t *testing.T) {
 		at := b.Entities[player].Placement.Cell
 		_, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == doorstep })
 		if !ok {
-			t.Fatal("no way to the bakery from", at)
+			t.Fatal("no way to the workplace from", at)
 		}
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", route), ActionMove, ActionArgs{Direction: dir}))
 		if r.Status != "accepted" {
@@ -76,10 +76,10 @@ func TestSideStreets(t *testing.T) {
 		b = c.town
 	}
 	if route == 200 {
-		t.Fatal("the walk to the bakery never arrived")
+		t.Fatal("the walk to the workplace never arrived")
 	}
 	if r := c.Submit(player, spatialProposal(c, "in", ActionGoInto, ActionArgs{Target: b.InteriorID})); r.Status != "accepted" || !c.town.inPlace(c.town.Entities[player].Placement.Cell, b.InteriorID) {
-		t.Fatal("didn't go into the bakery", r)
+		t.Fatal("didn't go into the workplace", r)
 	}
 	b = c.town
 	if !restores(t, b, c) {

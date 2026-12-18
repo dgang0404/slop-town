@@ -97,7 +97,7 @@ func TestMeetingsShareOnePlace(t *testing.T) {
 	}
 }
 
-// A town's bakery has a prep bench where the baker works,
+// A town's workplace has a prep bench where the baker works,
 // and kneading is offered and works beside it.
 func TestThePrepBench(t *testing.T) {
 	t.Parallel()

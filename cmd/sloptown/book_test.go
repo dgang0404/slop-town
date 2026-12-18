@@ -14,7 +14,7 @@ import (
 // A book prints its title, its play, a chapter for each stretch with its line,
 // and each day in a few lines in its voice.
 func TestWritingABook(t *testing.T) {
-	quiet := simulation.RecapLine{Kind: simulation.RecapQuiet, Part: simulation.QuietDay, Where: "at the bakery"}
+	quiet := simulation.RecapLine{Kind: simulation.RecapQuiet, Part: simulation.QuietDay, Where: "at the workplace"}
 	book := simulation.Book{Town: "a village of 10 on Honeysuckle Row", Play: "Twelfth Night", Chapters: []simulation.BookChapter{
 		{Days: []simulation.BookDay{{Date: simulation.TownDate{Day: 1, Season: "spring", Year: 1}, Recap: simulation.DayRecap{Lines: []simulation.RecapLine{quiet}}}}},
 		{Title: "A stranger in town", Line: "“If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1",
@@ -31,13 +31,13 @@ A stranger's days in a village of 10 on Honeysuckle Row, after Twelfth Night.
 Chapter 1 — The story begins
 
 Day 1 of spring, year 1
-The day passed quietly at the bakery.
+The day passed quietly at the workplace.
 
 Chapter 2 — A stranger in town
 “If music be the food of love, play on.” — Twelfth Night, Act 1, Scene 1
 
 Day 2 of spring, year 1, so far
-The day dragged by at the bakery.
+The day dragged by at the workplace.
 `
 	if out.String() != want {
 		t.Fatalf("got\n%s\nwant\n%s", out.String(), want)
@@ -54,7 +54,7 @@ The day dragged by at the bakery.
 func TestTheBookInPlay(t *testing.T) {
 	t.Chdir(t.TempDir())
 	save := filepath.Join(t.TempDir(), "book.sqlite")
-	out := playSave(t, save, "go into the bakery\n"+strings.Repeat("wait an hour\n", 8)+"book\nexport book\n", "-seed", "42", "-town", "village")
+	out := playSave(t, save, "go into the workplace\n"+strings.Repeat("wait an hour\n", 8)+"book\nexport book\n", "-seed", "42", "-town", "village")
 	if !strings.Contains(out, "The Book of a Life") || !strings.Contains(out, "Saved your book to slop-town-book.txt.") {
 		t.Fatal(out)
 	}

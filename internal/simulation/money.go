@@ -15,7 +15,7 @@ import (
 //   - The currency. The seed picks one from a list packs can add to or
 //     replace. No real currency is on it.
 //   - Who holds it. Every adult starts with a purse from the seed; a child
-//     has a little pocket money. Each business, and the bakery, starts with
+//     has a little pocket money. Each business, and the workplace, starts with
 //     money of its own for wages and supplies. Nothing is made from nothing
 //     after that.
 //   - Wages. At the end of a shift, whoever worked it is paid by their
@@ -138,7 +138,7 @@ func (b *Town) payWages(tick int64) {
 	}
 	if minute == closingMinute {
 		prefix := url.PathEscape(b.WorldID) + "/"
-		for _, post := range b.staffPosts() { // The bakery's own staff, at closing.
+		for _, post := range b.staffPosts() { // The workplace's own staff, at closing.
 			if id := prefix + post.LocalID(); b.Entities[id].Kind == Actor && !b.Entities[id].Dead && !b.offWork(id, day) {
 				b.pay(id, &b.WorkplaceMoney, b.wageOf(b.InteriorID, id))
 			}

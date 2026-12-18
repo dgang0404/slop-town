@@ -21,7 +21,7 @@ import (
 //     the character was in the story, become one quiet moment: when it was
 //     (a morning, an afternoon, an evening, a night, a day, or days) and
 //     where they spent most of it. “The morning passed quietly at the
-//     bakery.” is how the terminal will tell it.
+//     workplace.” is how the terminal will tell it.
 //
 // Weighing reads hidden things, such as how strongly something was felt, so
 // it lives here; the wording belongs to the terminal.
@@ -228,7 +228,7 @@ func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]Story
 	return out, nil
 }
 
-// cellPlace is the place a cell is in: a home, a business, the bakery, or the street.
+// cellPlace is the place a cell is in: a home, a business, the workplace, or the street.
 func (b *Town) cellPlace(c CellPosition) string {
 	switch {
 	case c.FloorID == "":

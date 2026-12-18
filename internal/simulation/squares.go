@@ -71,7 +71,7 @@ const (
 	DetailGrave = "grave" // A grave in the graveyard (funeral.go).
 )
 
-// A place indoors that is neither a home nor a business, such as the bakery
+// A place indoors that is neither a home nor a business, such as the workplace
 // of a small test town. The street and a home are PlaceStreet and PlaceHome
 // (mystery.go).
 const PlaceInside = "inside"

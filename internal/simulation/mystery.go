@@ -108,7 +108,7 @@ func onlyPlaceholders(text string, allowed ...string) bool {
 // do it, with which of the pack's weapons, why, where, and when. Every weapon
 // on the pack's list is a real thing somewhere in town, so a red herring is
 // as solid as the real one. The murder weapon is kept at the culprit's home,
-// the others at other homes, in the shops and in the bakery's crate. The
+// the others at other homes, in the shops and in the workplace's crate. The
 // crime itself is played out by the rules (crime.go).
 const (
 	crimeEarliest = 19 * 60 // The first evening, from 19:00 ...

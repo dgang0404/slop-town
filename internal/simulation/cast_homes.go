@@ -198,7 +198,7 @@ func (b *Town) dayDone(id string, tick int64) bool {
 // afterTable is the move of someone who has left their table, or finished
 // their shift, for the day. Like a townsperson setting off, they choose where
 // to go by what presses most, from the minute they stand up: a shop or the
-// bakery for company, a walk to the street's end, someone they're fond of,
+// workplace for company, a walk to the street's end, someone they're fond of,
 // or home (outings.go).
 func (b *Town) afterTable(scope Scope, id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) spatialEffect {
 	if day := townDay(tick); e.OutingDay != day {

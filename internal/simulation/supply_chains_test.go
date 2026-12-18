@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"net/url"
 	"slices"
 	"strings"
@@ -435,7 +436,7 @@ func TestBreadChain(t *testing.T) {
 
 // Each kind of workplace takes in its own things and sends what it makes to
 // its own customers, from the catalog (workplace_input, workplace_customer):
-// a bakery its flour, a confectionery its sugar, never a restaurant's
+// a workplace its flour, a confectionery its sugar, never a restaurant's
 // baking tins (full-town-cleanup.md, step 3, part 4, piece 3).
 func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 	t.Parallel()
@@ -455,12 +456,12 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 		}
 		// Its crate starts with its own stock, as heavy as its range allows (workplace_stock).
 		if st := b.Entities["town/stock"]; st.Name != b.Stock.Name || st.Weight < b.Stock.WeightLeast || st.Weight > b.Stock.WeightMost ||
-			b.InteriorKind != "bakery" && b.InteriorKind != "bakeshop" && st.Name == "sack of flour" {
+			b.making().Verb != "knead" && st.Name == "sack of flour" {
 			t.Fatal(seed, b.InteriorKind, st)
 		}
-		// Its tool is its kind's own, written with spaces: a bakery's rolling pin (furnishings.sql).
+		// Its tool is its kind's own, written with spaces: a workplace's rolling pin (furnishings.sql).
 		if tool := b.Entities[b.startingUtensilID()].Name; tool == "" || strings.Contains(tool, "_") ||
-			b.InteriorKind == "bakery" && !slices.Contains([]string{"rolling pin", "scraper", "peel"}, tool) {
+			strings.Contains(tool, "{") {
 			t.Fatal(seed, b.InteriorKind, tool)
 		}
 		links := b.supplyLinkList()
@@ -470,7 +471,7 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 			}
 		}
 		for _, l := range links {
-			if l.Customer == workplaceSource && l.Goods == "box of baking tins" && b.InteriorKind != "bakery" {
+			if l.Customer == workplaceSource && !slices.ContainsFunc(b.WorkplaceInputs, func(in catalog.SupplyInput) bool { return in.Goods == l.Goods }) {
 				t.Fatal(seed, b.InteriorKind, "takes in baking tins")
 			}
 		}

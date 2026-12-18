@@ -22,7 +22,7 @@ func TestThePreview(t *testing.T) {
 	if !strings.HasPrefix(lines[1], "A village of 10 people on ") || !strings.HasSuffix(lines[1], " and a police station.") {
 		t.Fatal(lines[1])
 	}
-	if !strings.HasPrefix(lines[2], b.StreetName()+" ") || !strings.HasPrefix(lines[3], "The bakery has stood here for ") {
+	if !strings.HasPrefix(lines[2], b.StreetName()+" ") || !strings.HasPrefix(lines[3], "The "+b.Workplace()+" has stood here for ") {
 		t.Fatal("the town's own story:", lines[2:4])
 	}
 	all := strings.Join(lines, "\n")

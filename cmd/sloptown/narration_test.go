@@ -127,7 +127,7 @@ func TestPeopleComeAndGoFromSight(t *testing.T) {
 }
 
 // workplaceTool is the name of the workplace's tool in a saved game: a
-// rolling pin, a scraper or a peel at a bakery, as the seed picks.
+// rolling pin, a scraper or a peel at a workplace, as the seed picks.
 func workplaceTool(t *testing.T, path string) string {
 	t.Helper()
 	db := openBakeDB(t, path)

@@ -9,7 +9,7 @@ import (
 func TestImpactBelongsToTheDroppedItem(t *testing.T) {
 	t.Parallel()
 	const player, spoon, other = "town/player", "town/workplace-1/tool", "town/other"
-	c := fullTownCoordinator(t, 42) // town/workplace-1/tool is the bakery's spatula.
+	c := fullTownCoordinator(t, 42) // town/workplace-1/tool is the workplace's spatula.
 	item := c.town.Entities[spoon]
 	if item.DropSound != Clatter {
 		t.Fatal(item.Name, item.DropSound)

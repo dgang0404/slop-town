@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// cloneBakery copies the parts of a town mood reads.
+// cloneWorkplace copies the parts of a town mood reads.
 func cloneTown(b *Town) *Town {
 	c := *b
 	c.Entities = map[string]SpatialEntity{}

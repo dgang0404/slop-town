@@ -135,7 +135,7 @@ func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialE
 }
 
 // After closing, each worker goes to the resting place behind the prep area
-// and sits there until the bakery opens. Getting up in the morning is the
+// and sits there until the workplace opens. Getting up in the morning is the
 // first step of the routine.
 func (b *Town) afterClosing(scope Scope, id string) spatialEffect {
 	actor := b.Entities[id]

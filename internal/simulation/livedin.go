@@ -3,7 +3,7 @@ package simulation
 
 // A town that hangs together (owner request, 1 December 2026, after reading
 // played towns: “make sure it is coherent”). In a sized town:
-//   - The bakery's workers keep each station of their routine for an hour on
+//   - The workplace's workers keep each station of their routine for an hour on
 //     the minute clock, not a quarter of an hour, so they aren't forever
 //     walking between the shopfront and the prep area (resident.go).
 //   - News of a death wipes the smile from everyone who hears it, even

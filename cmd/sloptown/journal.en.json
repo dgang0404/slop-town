@@ -11,8 +11,8 @@
   "perceptions": {
     "in_hosted_basement": "I was in the basement.",
     "on_street": "I was on the street.",
-    "in_bakery_doorway": "I was in the bakery doorway.",
-    "in_bakery": "I was in the bakery.",
+    "in_workplace_doorway": "I was in the workplace doorway.",
+    "in_workplace": "I was in the workplace.",
     "sitting_down": "I was sitting down.",
     "tired_legs": "My legs felt tired.",
     "feeling_relieved": "I felt relieved.",

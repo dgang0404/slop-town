@@ -124,7 +124,7 @@ func restoreCheckpoint(tx *sql.Tx, scope simulation.Scope, seq uint64) (timeline
 	if err == nil && cp.Version == 2 {
 		state.Town, err = simulation.RestoreTown(cp.Town, scope.WorldID, state.Clock)
 		if err == nil && state.Town.ContentVersion != cp.ContentVersion {
-			return state, fmt.Errorf("checkpoint sequence %d: bakery content version mismatch", seq)
+			return state, fmt.Errorf("checkpoint sequence %d: workplace content version mismatch", seq)
 		}
 	}
 	return state, err

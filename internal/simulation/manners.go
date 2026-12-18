@@ -22,7 +22,7 @@ import (
 //     person a step more of their trust, once a day. Nothing announces it.
 //   - Grieving: someone whose partner, parent or child is dead, and who
 //     knows it, is offered “I'm so sorry about Arjun.” first (by first name), and isn't asked
-//     about the bakery's bread or the workroom. Said once, it's met with an
+//     about the workplace's bread or the workroom. Said once, it's met with an
 //     answer that fits who the dead was to them (a partner: “That's kind of
 //     you. I keep expecting them to walk in.”; a parent: “It doesn't feel
 //     real yet. They were here at supper.”; a child: “No one should outlive

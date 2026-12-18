@@ -22,19 +22,19 @@ func Submit(path string, scope simulation.Scope, seed int64, actor string, p sim
 	return turn.Result, err
 }
 
-// SubmitBakery requires an initialized bakery. The boolean identifies an old
+// SubmitTown requires an initialized town. The boolean identifies an old
 // receipt, so a client need not display its historical scene as a new action.
 func SubmitTown(path string, scope simulation.Scope, actor string, p simulation.Proposal) (simulation.Result, bool, error) {
 	return SubmitTownInput(path, scope, actor, p, nil)
 }
 
-// SubmitBakeryInput commits the accepted terminal input with its authoritative receipt.
+// SubmitTownInput commits the accepted terminal input with its authoritative receipt.
 func SubmitTownInput(path string, scope simulation.Scope, actor string, p simulation.Proposal, input *simulation.CommandInput) (simulation.Result, bool, error) {
 	turn, err := SubmitTownTurn(path, scope, actor, p, input)
 	return turn.Result, turn.Repeated, err
 }
 
-// SubmitBakeryTurn also returns the actor's presentation details from the committed step.
+// SubmitTownTurn also returns the actor's presentation details from the committed step.
 func SubmitTownTurn(path string, scope simulation.Scope, actor string, p simulation.Proposal, input *simulation.CommandInput) (simulation.Turn, error) {
 	return submit(path, scope, 0, actor, p, true, input)
 }
@@ -106,7 +106,7 @@ func committedState(tx *sql.Tx, scope simulation.Scope, schema int) (timelineSta
 	return state, err
 }
 
-// OpenBakery initializes a fresh timeline once. Each later open restores its
+// OpenTown initializes a fresh timeline once. Each later open restores its
 // saved layout and geography stream before projecting the current actor view.
 func OpenTown(path string, scope simulation.Scope, seed int64, actor string) (simulation.Observation, error) {
 	scene, err := OpenTownScene(path, scope, seed, actor)
@@ -118,7 +118,7 @@ func OpenTownScene(path string, scope simulation.Scope, seed int64, actor string
 	return OpenTownSceneWithSetup(path, scope, seed, actor, simulation.TownSetup{Town: simulation.TownVillage})
 }
 
-// OpenBakerySceneWithSetup applies the selected content only to a new timeline.
+// OpenTownSceneWithSetup applies the selected content only to a new timeline.
 func OpenTownSceneWithSetup(path string, scope simulation.Scope, seed int64, actor string, setup simulation.TownSetup) (simulation.Scene, error) {
 	var empty simulation.Scene
 	if !scope.Valid() {
@@ -185,7 +185,7 @@ func OpenTownSceneWithSetup(path string, scope simulation.Scope, seed int64, act
 	return view, nil
 }
 
-// BakeryActions reads the current committed scene, including actions by other sessions.
+// TownActions reads the current committed scene, including actions by other sessions.
 func TownActions(path string, scope simulation.Scope, actor string) ([]simulation.ActionOption, error) {
 	state, err := readTownState(path, scope)
 	if err != nil {
@@ -194,7 +194,7 @@ func TownActions(path string, scope simulation.Scope, actor string) ([]simulatio
 	return state.Town.AvailableActionsAt(scope, actor, state.Clock.Tick())
 }
 
-// BakeryNotebook is a developer read of the selected actor's saved sightings.
+// TownNotebook is a developer read of the selected actor's saved sightings.
 func TownNotebook(path string, scope simulation.Scope, actor string) ([]simulation.NotebookEntry, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -203,7 +203,7 @@ func TownNotebook(path string, scope simulation.Scope, actor string) ([]simulati
 	return town.Notebook(actor)
 }
 
-// BakeryAccounts reads the named character's sources from one committed snapshot.
+// TownAccounts reads the named character's sources from one committed snapshot.
 func TownAccounts(path string, scope simulation.Scope, actor string) ([]simulation.HeardAccount, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -212,7 +212,7 @@ func TownAccounts(path string, scope simulation.Scope, actor string) ([]simulati
 	return town.Accounts(actor)
 }
 
-// BakeryDialogueChoices projects one speaker's lines at the committed head.
+// TownDialogueChoices projects one speaker's lines at the committed head.
 func TownDialogueChoices(path string, scope simulation.Scope, actor, listener string) ([]simulation.DialogueChoice, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -239,7 +239,7 @@ func TownTableChoices(path string, scope simulation.Scope, actor string) ([]simu
 	return state.TableChoices(scope, actor)
 }
 
-// BakeryRestPreference exposes one saved tendency to the developer inspector.
+// TownRestPreference exposes one saved tendency to the developer inspector.
 func TownRestPreference(path string, scope simulation.Scope, actor string) (int, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -251,7 +251,7 @@ func TownRestPreference(path string, scope simulation.Scope, actor string) (int,
 	return town.Entities[actor].RestInPlacePercent, nil
 }
 
-// BakeryRelationships exposes how much one actor likes and trusts each other
+// TownRelationships exposes how much one actor likes and trusts each other
 // actor to the developer inspector. Both are hidden from players.
 func TownRelationships(path string, scope simulation.Scope, actor string) (affection, trust map[string]int, err error) {
 	town, err := readTown(path, scope)
@@ -265,7 +265,7 @@ func TownRelationships(path string, scope simulation.Scope, actor string) (affec
 	return maps.Clone(e.Affection), maps.Clone(e.Trust), nil
 }
 
-// BakeryTraits returns a saved character's personality traits for developer tools.
+// TownTraits returns a saved character's personality traits for developer tools.
 func TownTraits(path string, scope simulation.Scope, actor string) ([]simulation.Trait, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -277,7 +277,7 @@ func TownTraits(path string, scope simulation.Scope, actor string) ([]simulation
 	return town.Traits(actor), nil
 }
 
-// BakeryValues returns a saved character's values, for developer tools.
+// TownValues returns a saved character's values, for developer tools.
 func TownValues(path string, scope simulation.Scope, actor string) ([]string, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -289,7 +289,7 @@ func TownValues(path string, scope simulation.Scope, actor string) ([]string, er
 	return town.ValuesOf(actor), nil
 }
 
-// BakeryMemories returns a saved character's kept memories, for developer tools.
+// TownMemories returns a saved character's kept memories, for developer tools.
 func TownMemories(path string, scope simulation.Scope, actor string) ([]string, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -301,7 +301,7 @@ func TownMemories(path string, scope simulation.Scope, actor string) ([]string, 
 	return town.MemoriesOf(actor), nil
 }
 
-// BakeryPlayerIdentity returns the player's seeded name, role and pronouns, for developer tools.
+// TownPlayerIdentity returns the player's seeded name, role and pronouns, for developer tools.
 func TownPlayerIdentity(path string, scope simulation.Scope, actor string) (name, role, subject, object, possessive string, err error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -333,7 +333,7 @@ func TownCastIdentity(path string, scope simulation.Scope, actor string) (identi
 	return identity, attraction, nil
 }
 
-// BakeryGoal returns a saved character's life goal, for developer tools.
+// TownGoal returns a saved character's life goal, for developer tools.
 func TownGoal(path string, scope simulation.Scope, actor string) (string, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -357,7 +357,7 @@ func TownLossProfile(path string, scope simulation.Scope, actor string) (string,
 	return town.LossProfile(actor), nil
 }
 
-// BakeryGriefWay returns how a saved character grieves, and whether it shows, for developer tools.
+// TownGriefWay returns how a saved character grieves, and whether it shows, for developer tools.
 func TownGriefWay(path string, scope simulation.Scope, actor string) (string, bool, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -370,7 +370,7 @@ func TownGriefWay(path string, scope simulation.Scope, actor string) (string, bo
 	return way, shows, nil
 }
 
-// BakeryMoodPace returns how long a saved character's low and good spirits take
+// TownMoodPace returns how long a saved character's low and good spirits take
 // to drift a step, in turns, and how many steps one feeling moves them, for developer tools.
 func TownMoodPace(path string, scope simulation.Scope, actor string) (low, good, swing int, err error) {
 	town, err := readTown(path, scope)
@@ -397,7 +397,7 @@ func TownMoodLines(path string, scope simulation.Scope, actor string) (low, good
 	return low, good, nil
 }
 
-// BakeryPleasure returns a saved character's pleasure pace and goal joy, for developer tools.
+// TownPleasure returns a saved character's pleasure pace and goal joy, for developer tools.
 func TownPleasure(path string, scope simulation.Scope, actor string) (pace, goal int, err error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -410,7 +410,7 @@ func TownPleasure(path string, scope simulation.Scope, actor string) (pace, goal
 	return pace, goal, nil
 }
 
-// BakeryFaceWays returns a saved character's expression styles, for developer tools.
+// TownFaceWays returns a saved character's expression styles, for developer tools.
 func TownFaceWays(path string, scope simulation.Scope, actor string) ([]string, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -422,7 +422,7 @@ func TownFaceWays(path string, scope simulation.Scope, actor string) ([]string, 
 	return town.FaceWaysOf(actor), nil
 }
 
-// BakeryFearWay returns a saved character's fear response, for developer tools.
+// TownFearWay returns a saved character's fear response, for developer tools.
 func TownFearWay(path string, scope simulation.Scope, actor string) ([]string, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -434,7 +434,7 @@ func TownFearWay(path string, scope simulation.Scope, actor string) ([]string, e
 	return town.FearWayOf(actor), nil
 }
 
-// BakeryKin returns who a saved character is kindred with and at odds with, for developer tools.
+// TownKin returns who a saved character is kindred with and at odds with, for developer tools.
 func TownKin(path string, scope simulation.Scope, actor string) (kindred, atOdds []string, err error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -447,7 +447,7 @@ func TownKin(path string, scope simulation.Scope, actor string) (kindred, atOdds
 	return kindred, atOdds, nil
 }
 
-// BakeryEmotionalStrain returns a saved character's emotional endurance and current strain.
+// TownEmotionalStrain returns a saved character's emotional endurance and current strain.
 func TownEmotionalStrain(path string, scope simulation.Scope, actor string) (level, strain int, err error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -460,7 +460,7 @@ func TownEmotionalStrain(path string, scope simulation.Scope, actor string) (lev
 	return level, strain, nil
 }
 
-// BakeryMood returns a saved character's mood for developer tools.
+// TownMood returns a saved character's mood for developer tools.
 func TownMood(path string, scope simulation.Scope, actor string) (int, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -472,7 +472,7 @@ func TownMood(path string, scope simulation.Scope, actor string) (int, error) {
 	return town.MoodOf(actor), nil
 }
 
-// BakeryCensus returns everyone who lives in a saved town, and the size of
+// TownCensus returns everyone who lives in a saved town, and the size of
 // town the player chose, for developer tools.
 func TownCensus(path string, scope simulation.Scope) (string, int, []simulation.Resident, error) {
 	town, err := readTown(path, scope)
@@ -486,7 +486,7 @@ func TownCensus(path string, scope simulation.Scope) (string, int, []simulation.
 	return size, population, town.Census(), nil
 }
 
-// BakeryStrength returns a saved character's strength for developer tools.
+// TownStrength returns a saved character's strength for developer tools.
 func TownStrength(path string, scope simulation.Scope, actor string) (int, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -498,7 +498,7 @@ func TownStrength(path string, scope simulation.Scope, actor string) (int, error
 	return town.StrengthOf(actor), nil
 }
 
-// BakeryIntellect returns a saved character's intellect for developer tools.
+// TownIntellect returns a saved character's intellect for developer tools.
 func TownIntellect(path string, scope simulation.Scope, actor string) (int, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -522,7 +522,7 @@ func TownCardHands(path string, scope simulation.Scope, actor string) (string, e
 	return town.DeveloperEuchre(), nil
 }
 
-// BakeryCharm returns a saved character's charm for developer tools.
+// TownCharm returns a saved character's charm for developer tools.
 func TownCharm(path string, scope simulation.Scope, actor string) (int, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -534,7 +534,7 @@ func TownCharm(path string, scope simulation.Scope, actor string) (int, error) {
 	return town.CharmOf(actor), nil
 }
 
-// BakeryCoordination returns a saved character's coordination for developer tools.
+// TownCoordination returns a saved character's coordination for developer tools.
 func TownCoordination(path string, scope simulation.Scope, actor string) (int, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -559,7 +559,7 @@ func TownFighting(path string, scope simulation.Scope, actor string) (int, bool,
 	return town.FightingOf(actor), town.Master == actor, nil
 }
 
-// BakeryPerception returns a saved character's perception for developer tools.
+// TownPerception returns a saved character's perception for developer tools.
 func TownPerception(path string, scope simulation.Scope, actor string) (int, error) {
 	town, err := readTown(path, scope)
 	if err != nil {
@@ -599,7 +599,7 @@ func readTownState(path string, scope simulation.Scope) (timelineState, error) {
 	return state, nil
 }
 
-// BakeryReceipt looks up one committed request when resuming an explicit batch.
+// TownReceipt looks up one committed request when resuming an explicit batch.
 func TownReceipt(path string, scope simulation.Scope, actor, request string) (*simulation.Receipt, error) {
 	db, err := openTimelineDB(path, true)
 	if err != nil {

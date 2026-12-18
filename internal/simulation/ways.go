@@ -6,7 +6,7 @@ package simulation
 // person's nature shows in how they talk without being announced:
 //   - Console (Warm 7 or more): to someone whose embarrassment or irritation
 //     shows on their face. It eases the feeling a step, embarrassment first,
-//     and the one consoled warms to the one who consoled them. At the bakery
+//     and the one consoled warms to the one who consoled them. At the workplace
 //     table, a warm resident consoles the other this way.
 //   - Speak plainly (Warm 3 or less): a prickly person's own accounts come
 //     out blunt, “To be plain with you, I saw …”. A prickly person never makes

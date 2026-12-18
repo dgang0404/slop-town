@@ -50,8 +50,8 @@ func writeJournalEdition(out io.Writer, entries []simulation.JournalEntry, illus
 func runJournal(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sloptown journal", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	path := flags.String("db", "", "existing bakery save")
-	timeline := flags.String("timeline", "main", "saved bakery timeline")
+	path := flags.String("db", "", "existing workplace save")
+	timeline := flags.String("timeline", "main", "saved workplace timeline")
 	illustrated := flags.Bool("illustrated", false, "write a self-contained illustrated HTML journal")
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {

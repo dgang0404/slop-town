@@ -8,21 +8,21 @@ const (
 	longActionsOnTownTime = 2 // Resting, kneading and watering take several minutes.
 	plantsOnTownTime      = 3 // Mint unfolds and regrows over hours, not minutes.
 	mailOnTownTime        = 4 // A letter takes three hours to arrive, not three minutes.
-	openingHours          = 5 // The bakery closes in the evening and the workers sit in the back overnight.
+	openingHours          = 5 // The workplace closes in the evening and the workers sit in the back overnight.
 	bakingOnTownTime      = 6 // Kneads count as practice at most once an hour, while the dough rises.
 	fatigueOnTownTime     = 7 // About an hour of walking tires someone, not five steps.
 	feelingsOnTownTime    = 8 // Relief lasts about an hour and a heavy answer about four.
 	latestClockRules      = feelingsOnTownTime
 )
 
-// The bakery is open from 7:00 until 18:00 on town time.
+// The workplace is open from 7:00 until 18:00 on town time.
 const (
 	openingMinute = 7 * 60
 	closingMinute = 18 * 60
 )
 
-// bakeryOpen reports whether the workers keep their routine at this tick. On
-// the 24-turn day and in older minute-clock saves the bakery never closes.
+// workplaceOpen reports whether the workers keep their routine at this tick. On
+// the 24-turn day and in older minute-clock saves the workplace never closes.
 func (b *Town) workplaceOpen(tick int64) bool {
 	if !b.MinuteClock || b.ClockRules < openingHours {
 		return true

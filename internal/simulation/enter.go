@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-const enterMessage = "You walk toward the bakery."
+const enterMessage = "You walk toward the {workplace}."
 
 // workplaceDoorID is the workplace's own door, on its plot
 // (workplace_floor.go), or "" in a town without one.

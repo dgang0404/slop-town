@@ -14,7 +14,7 @@ type Workplace struct {
 	Jobs             map[string]Job
 	Kind             string
 	Goods            string               // What the bench turns out: “bread”, or “cake” at a confectionery.
-	Tasks            map[string]TaskWords // Each task's words here, by its action: “make” is kneading at a bakery.
+	Tasks            map[string]TaskWords // Each task's words here, by its action: “make” is kneading at a workplace.
 	Inputs           []SupplyInput        // What it takes in, and from which kind of place.
 	Customers        []string             // The kinds of place that take what its bench makes.
 	Stock            Stock                // What its supplies start with and are fetched in again.

@@ -211,7 +211,7 @@ func (b *Town) dutyCall(before *Town, who string) string {
 	return ""
 }
 
-// dutyPlace is where trouble is, in words: "at the bakery", "on the street
+// dutyPlace is where trouble is, in words: "at the workplace", "on the street
 // outside 4 Mill Lane".
 func (b *Town) dutyPlace(at CellPosition) string {
 	if bz := b.businessAt(at); bz != nil {

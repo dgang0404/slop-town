@@ -7,7 +7,7 @@ import (
 )
 
 // eyewitness is a full town where the miller (a given townsperson) opens
-// and closes the bakery's cupboard behind the shut painted door. The porter,
+// and closes the workplace's cupboard behind the shut painted door. The porter,
 // inside, sees it; the baker and the player, out on the street, don't.
 type eyewitness struct {
 	c                                  *Coordinator

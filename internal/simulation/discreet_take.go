@@ -86,7 +86,7 @@ func (b *Town) observeDiscreetTake(event *Event, clock *Timeline) error {
 		case score >= 55 && seesItem && !practicedBoth && lightPenalty == 0:
 			entry.Action, entry.Subject, entry.Target = ActionTake, event.ActorID, event.Payload.Target
 		case score >= 22 && score < 50 && seesItem && !practicedBoth && lightPenalty == 0 && id == street:
-			// Practice bakery daylight: the porter names a clear reach they saw beside the crate (checkpoint 24).
+			// Practice workplace daylight: the porter names a clear reach they saw beside the crate (checkpoint 24).
 			entry.Action, entry.Subject, entry.Target = ActionTake, event.ActorID, event.Payload.Target
 		case score >= 22 || (lightPenalty > 0 && distance <= 1 && seesItem && id == street) ||
 			(base >= 22 && distance <= 2 && workplace && view.hasTarget(event.ActorID)):

@@ -6,14 +6,14 @@ package simulation
 //   - Following. A walk to someone on the move goes on while the walker keeps
 //     pace with them, not only while gaining (coordinator.go). The terminal
 //     caps one walk, so someone keeping ahead can't lead you on all day.
-//   - The prep bench is a thing in the bakery, seen and walked to, and
+//   - The prep bench is a thing in the workplace, seen and walked to, and
 //     kneading works within reach of it, not only on its square.
 //   - Greeting again. Someone you've introduced yourself to already knows
 //     you: “Ruth Ali already knows you.” instead of a second introduction.
 //   - Done errands. `tasks` remembers what you brought people, so a finished
 //     errand isn't “Nobody has asked you for anything.” (DoneTasks).
 //
-// Bench is a fixed work surface, such as the bakery's prep bench.
+// Bench is a fixed work surface, such as the workplace's prep bench.
 const Bench EntityKind = "bench"
 
 // DoneTasks are the requests this character brought what was asked for, in

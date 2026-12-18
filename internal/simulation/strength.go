@@ -18,7 +18,7 @@ import (
 //     something heavy for you, is a session of practice, at most one an hour
 //     on town time. Enough sessions raise it a level. Nothing announces it.
 //
-// Its first heavy thing is its stock in the crate: a sack of flour at a bakery.
+// Its first heavy thing is its stock in the crate: a sack of flour at a workplace.
 const (
 	strengthVersion      = 64
 	maxStrength          = 10

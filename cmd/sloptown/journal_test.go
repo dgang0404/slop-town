@@ -13,7 +13,7 @@ func journalVisit(t *testing.T, input string, args ...string) string {
 	t.Helper()
 	var out, diag bytes.Buffer
 	if code := runTown(append([]string{"-play"}, args...), strings.NewReader(input), &out, &diag); code != 0 {
-		t.Fatalf("bakery exited %d: %s", code, &diag)
+		t.Fatalf("workplace exited %d: %s", code, &diag)
 	}
 	_, book, found := strings.Cut(out.String(), "My journal\n")
 	if !found {
@@ -41,7 +41,7 @@ func TestJournalRecognizesPlaceAndPostureAcrossWordings(t *testing.T) {
 	if err := writeJournal(&out, entries, nil); err != nil {
 		t.Fatal(err)
 	}
-	const want = "My journal\n\nChapter 1 — Inside the bakery\n\nI rested. I felt relieved.\n"
+	const want = "My journal\n\nChapter 1 — Inside the workplace\n\nI rested. I felt relieved.\n"
 	if out.String() != want {
 		t.Fatalf("got %q, want %q", out.String(), want)
 	}

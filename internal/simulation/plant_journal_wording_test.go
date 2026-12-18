@@ -12,7 +12,7 @@ func TestPlantJournalPhrasesLoadFromCatalog(t *testing.T) {
 	if b.journalPlantNewLeaves("mint planter") != "You see new leaves on the mint planter." {
 		t.Fatal("new leaves journal line")
 	}
-	if b.sceneLocationAtLandmark("in the crate", "inside the bakery") != "in the crate inside the bakery" {
-		t.Fatal("landmark location join", b.sceneLocationAtLandmark("in the crate", "inside the bakery"))
+	if b.sceneLocationAtLandmark("in the crate", "inside the workplace") != "in the crate inside the workplace" {
+		t.Fatal("landmark location join", b.sceneLocationAtLandmark("in the crate", "inside the workplace"))
 	}
 }

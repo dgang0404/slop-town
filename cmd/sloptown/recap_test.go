@@ -38,7 +38,7 @@ func TestTheDayInAFewLines(t *testing.T) {
 func TestEveryRecapLineHasWords(t *testing.T) {
 	for _, kind := range []string{simulation.BeatMet, simulation.BeatPlace, simulation.BeatLetIn, simulation.BeatRumor, simulation.BeatLieFound,
 		simulation.BeatSlip, simulation.BeatDeath, simulation.BeatGoal, simulation.BeatAccused, simulation.BeatSolved, simulation.BeatEscaped, simulation.BeatAccusedBy, simulation.BeatHope} {
-		if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: kind, Who: "the baker", Where: "the bakery"}, nil); s == "" || strings.Contains(s, "{") {
+		if s := recapSentence(simulation.VoicePlain, simulation.RecapLine{Kind: kind, Who: "the baker", Where: "the workplace"}, nil); s == "" || strings.Contains(s, "{") {
 			t.Fatal(kind, s)
 		}
 	}

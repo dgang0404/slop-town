@@ -14,7 +14,7 @@ import (
 // TestMoneyAndWages checks the first step of money (docs/plans/money.md) in
 // a large town: the currency is the seed's pick from the list; every adult
 // has a purse and every child a little pocket money; every business and the
-// bakery has a fund; a day's wages move money from funds to the people who
+// workplace has a fund; a day's wages move money from funds to the people who
 // worked, and only to them, so the town's total never changes; counting
 // gives the exact amount; and the save restores.
 func TestMoneyAndWages(t *testing.T) {

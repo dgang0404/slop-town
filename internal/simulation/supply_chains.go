@@ -126,7 +126,7 @@ var supplyLinks = []SupplyLink{
 	{"vet-from-greengrocer", "vet", "greengrocer", "sack of carrots"},
 }
 
-// workplaceSource stands for the town's own workplace, the bakery or its like,
+// workplaceSource stands for the town's own workplace, the workplace or its like,
 // whose hands carry for it.
 const workplaceSource = "workplace"
 
@@ -815,7 +815,7 @@ func (b *Town) shortageWords(id string) (string, bool) {
 // own workplace.
 func (b *Town) worksOn(id, floor string) bool {
 	if floor == b.InteriorID {
-		r := b.role(id) // The bakery's own staff and hands; not those at the table.
+		r := b.role(id) // The workplace's own staff and hands; not those at the table.
 		return b.handOf(id) != nil || r != "" && !slices.Contains(tableRoles, r)
 	}
 	bz := b.businessOn(floor)

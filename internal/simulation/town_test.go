@@ -117,7 +117,7 @@ func TestTownsfolk(t *testing.T) {
 }
 
 // Before they set off (7:30 at the earliest), at home on their own floor plans, the townsfolk see and hear nothing of the
-// bakery, and play goes on as before.
+// workplace, and play goes on as before.
 func TestTownsfolkStayHome(t *testing.T) {
 	t.Parallel()
 	c := townOf(t, 42, TownVillage, 0, nil)

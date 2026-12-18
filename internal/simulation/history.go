@@ -25,7 +25,7 @@ import (
 //     every memory from before the story has already settled, nudging who
 //     they are.
 //
-// The player is new in town and the bakery's four keep their own routines, so
+// The player is new in town and the workplace's four keep their own routines, so
 // the history is the townsfolk's. It is kept in the save, marked by how many
 // seasons before the story each thing happened, and the chronicle tells it.
 const (

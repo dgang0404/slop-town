@@ -423,7 +423,7 @@ INSERT INTO workplace_stock VALUES
  ('chandler','block of tallow',4,6,3,5);
 
 -- The food places join the street (full-town-cleanup.md, step 3, part 4,
--- piece 6): bakery, bakeshop, confectionery, cookhouse and restaurant are
+-- piece 6): bakeshop, confectionery, cookhouse and restaurant are
 -- street kinds like the rest, so any town can have them; the street leaves
 -- out the player's workplace's own kind.
 INSERT INTO shop_ware(kind, list_order, name, least, most, food) VALUES

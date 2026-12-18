@@ -13,14 +13,14 @@ func TestTheTidyLayout(t *testing.T) {
 	plain := func(s string) string { return s }
 	got := tidy([]string{
 		"You open the door.",
-		"You see the baker in the bakery doorway.",
+		"You see the baker in the workplace doorway.",
 		"The baker is a familiar face.",
 		"The Tansy Mossgrove is a familiar face: the bookseller at the bookshop.",
 		"You recognize the Ivy Hollyhock from their introduction.",
-		"You see the bakery phone inside the bakery.",
-		"The bakery door is now open.",
+		"You see the workplace phone inside the workplace.",
+		"The workplace door is now open.",
 		"The porter is now here.",
-		"The Tansy Mossgrove is in the bakery doorway.",
+		"The Tansy Mossgrove is in the workplace doorway.",
 		"You see the clerk sitting to the southwest.",
 		"Ivy Hollyhock is outside on the street.",
 		"The guest is outside on the street.",
@@ -28,9 +28,9 @@ func TestTheTidyLayout(t *testing.T) {
 		"You lose sight of the street phone.",
 	}, plain)
 	want := `You open the door.
-  • In the bakery doorway: the baker and Tansy Mossgrove.
-  • Inside the bakery: the bakery phone.
-  • The bakery door is now open.
+  • In the workplace doorway: the baker and Tansy Mossgrove.
+  • Inside the workplace: the workplace phone.
+  • The workplace door is now open.
   • Beside you: the porter.
   • To the southwest: the clerk (sitting).
   • Outside on the street: Ivy Hollyhock and the guest.
@@ -51,11 +51,11 @@ func TestTheTidyLayout(t *testing.T) {
 
 // -pretty lays a game out tidily, shows the map's key once, and key shows it again.
 func TestPrettyPlay(t *testing.T) {
-	out := playSave(t, t.TempDir()+"/pretty.sqlite", "go into the bakery\nkey\n", "-seed", "42", "-pretty")
+	out := playSave(t, t.TempDir()+"/pretty.sqlite", "go into the workplace\nkey\n", "-seed", "42", "-pretty")
 	if !strings.Contains(out, "  • ") || strings.Count(out, mapKey) != 2 {
 		t.Fatal(out)
 	}
-	if plain := playSave(t, t.TempDir()+"/plain.sqlite", "go into the bakery\n", "-seed", "42"); strings.Contains(plain, "  • ") {
+	if plain := playSave(t, t.TempDir()+"/plain.sqlite", "go into the workplace\n", "-seed", "42"); strings.Contains(plain, "  • ") {
 		t.Fatal("tidy without -pretty outside a terminal")
 	}
 }

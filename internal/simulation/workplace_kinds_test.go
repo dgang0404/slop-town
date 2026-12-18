@@ -47,7 +47,7 @@ func TestStartingWorkplaceKindVariesBySeed(t *testing.T) {
 	if len(kinds) < 8 {
 		t.Fatal("expected many workplace kinds across seeds", kinds)
 	}
-	for _, kind := range []string{"bakery", "bakeshop", "confectionery", "cookhouse", "restaurant"} {
+	for _, kind := range lexicon.Choices("baking-workplace") {
 		delete(kinds, kind)
 	}
 	if len(kinds) == 0 {

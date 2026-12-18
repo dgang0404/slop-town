@@ -13,7 +13,7 @@ var AskPhoneNumber = SpeechLine{Topic: "phone", Intent: "ask_number", Tone: "cur
 var NewsLine = SpeechLine{Topic: "news", Intent: "ask", Tone: "curious"}
 var OfferPhoneNumber = SpeechLine{Topic: "phone", Intent: "offer_number", Tone: "warm"}
 
-// The two workers have individual extensions at the bakery handset.
+// The two workers have individual extensions at the workplace handset.
 func (b *Town) phoneLine(person string) (number, handset string) {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	role, ok := strings.CutPrefix(person, prefix)

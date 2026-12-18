@@ -81,7 +81,7 @@ func (b *Town) companyShift(id string, circle []string) int {
 }
 
 // familiar reports whether id knows other: other introduced themselves to
-// id, or they are the guest and the clerk, who came to the bakery together.
+// id, or they are the guest and the clerk, who came to the workplace together.
 func (b *Town) familiar(id, other string) bool {
 	if b.recognizes(id, other) {
 		return true

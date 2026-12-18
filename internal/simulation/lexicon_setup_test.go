@@ -57,7 +57,7 @@ func townCatalog(setup TownSetup) TownSetup {
 // fullTown is a test's town: a full town from the seed, a village unless the
 // setup asks for another size, with the word catalog. Tests build their
 // scenes in it with people given from outside (given.go), not in the old
-// practice bakery (docs/plans/full-town-cleanup.md).
+// practice workplace (docs/plans/full-town-cleanup.md).
 func fullTown(setup TownSetup) TownSetup {
 	if setup.Town == "" {
 		setup.Town = TownVillage
@@ -112,7 +112,7 @@ func (setup TownSetup) mustTown(t *testing.T, seed int64) *Town {
 
 // workerID is the workplace's i-th worker (0 for the first, where the baker
 // was, 1 for the second, where the porter was), whatever the seed made their
-// job: on some seeds the workplace isn't a bakery.
+// job: on some seeds the workplace isn't a workplace.
 func workerID(t *testing.T, b *Town, i int) string {
 	t.Helper()
 	if i >= len(b.staff) || b.staff[i].PersonID == "" {
@@ -132,7 +132,7 @@ func fullFeelingsTown(t *testing.T, seed int64) *Coordinator {
 }
 
 // midPlayer puts the player in the middle of the outgoing scale, as the
-// practice bakery's player was: in a full town the seed puts them anywhere
+// practice workplace's player was: in a full town the seed puts them anywhere
 // (seed 42's is very outgoing), and tests of the table's ways need the middle
 // to show both sides.
 func midPlayer(c *Coordinator) {
@@ -162,7 +162,7 @@ func freeTownsperson(b *Town) string { return freeTownspeople(b)[0] }
 // (full-town-cleanup.md, step 3, part 4, piece 6); step 7 moves the tests to
 // full towns of every kind, and this goes.
 func foodWorkplace(_ string, draw func(string) uint64) (catalog.Workplace, error) {
-	kinds := []string{"bakery", "bakeshop", "confectionery", "cookhouse", "restaurant"}
+	kinds := lexicon.Choices("baking-workplace")
 	return lexicon.Workplace(kinds[draw("baking-workplace")%uint64(len(kinds))], draw)
 }
 

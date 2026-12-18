@@ -12,7 +12,7 @@ import (
 )
 
 // Careers and businesses (docs/plans/procedural-towns.md, step 5). Besides
-// the bakery, a town the player sized has a few businesses along its street:
+// the workplace, a town the player sized has a few businesses along its street:
 // a tea room, a bookshop, a greengrocer's and so on, from a list packs can
 // change. The player can choose how many; otherwise the seed picks, more for
 // a bigger town. The seed picks which kinds, where on the street each stands,
@@ -24,7 +24,7 @@ import (
 // everyone but whoever works there. A worker sets off for work a little
 // before opening, at a time the seed picks each day, stays until closing and
 // goes home. Everyone else may spend their daily outing in an open business
-// instead of the bakery, as the seed decides. Nothing is bought or sold yet:
+// instead of the workplace, as the seed decides. Nothing is bought or sold yet:
 // that waits for the economy.
 const (
 	maxBusinesses = 10
@@ -205,7 +205,7 @@ func (b *Town) addBusinesses(chosen int) error {
 		n = min(n, len(kinds))
 	}
 	if chosen > n || chosen < -1 {
-		return fmt.Errorf("a town of %d can have at most %d businesses besides the bakery", b.Population, n)
+		return fmt.Errorf("a town of %d can have at most %d businesses besides the workplace", b.Population, n)
 	}
 	order := make([]int, len(kinds))
 	for i := range order {
@@ -293,7 +293,7 @@ func (b *Town) Career(id string) string {
 	return ""
 }
 
-// BusinessNames are the businesses in town besides the bakery, for the terminal.
+// BusinessNames are the businesses in town besides the workplace, for the terminal.
 func (b *Town) BusinessNames() []string {
 	var names []string
 	for i := range b.Businesses {

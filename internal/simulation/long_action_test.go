@@ -205,7 +205,7 @@ func TestOnlyLongActionsKeepSomeoneBusy(t *testing.T) {
 
 // Each kind of workplace has its own making task, in its own words, and
 // words for every other task its jobs do: a town
-// whose workplace isn't a bakery doesn't knead (full-town-cleanup.md, step 3,
+// whose workplace isn't a workplace doesn't knead (full-town-cleanup.md, step 3,
 // part 6).
 func TestEachWorkplaceMakesItsOwnThing(t *testing.T) {
 	t.Parallel()

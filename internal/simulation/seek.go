@@ -14,7 +14,7 @@ import (
 //   - at work, during their shift;
 //   - at home, before nine in the morning or from six in the evening, or
 //     all day while they're in mourning, as anyone in town would expect;
-//   - otherwise at the bakery, where the town gathers.
+//   - otherwise at the workplace, where the town gathers.
 //
 // Anyone seen on the way is walked up to. At the place, the seeker looks
 // around it: a home's rooms, a shop's floor. If the person isn't there, or

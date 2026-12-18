@@ -31,7 +31,7 @@ func (b *Town) isFloorCell(cell CellPosition) bool {
 	return cell.Y >= 0 && cell.Y < len(g) && cell.X >= 0 && cell.X < len(g[cell.Y]) && !g[cell.Y][cell.X].Wall
 }
 
-// newCells makes an empty floor plan, bakeryWidth squares wide.
+// newCells makes an empty floor plan, roomWidth squares wide.
 func newCells(height int) [][]TownCell {
 	cells := make([][]TownCell, height)
 	for y := range cells {
@@ -199,7 +199,7 @@ type SpatialEntity struct {
 	Batch                int              `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
 	RestockedDay         int64            `json:",omitempty"` // The town day this porter last fetched in the workplace's stock.
 	Dead                 bool             `json:",omitempty"` // Mod towns only: this character has died.
-	VisitedDay           int64            `json:",omitempty"` // The town day this townsperson last came into the bakery.
+	VisitedDay           int64            `json:",omitempty"` // The town day this townsperson last came into the workplace.
 	VisitUntil           int64            `json:",omitempty"` // The last minute of that visit.
 	Met                  map[string]int64 `json:",omitempty"` // When each need was last met (needs.go).
 	NeedFelt             PerceptionKind   `json:",omitempty"` // The strong need this person feels now, if any.
@@ -263,8 +263,7 @@ type SpatialEntity struct {
 
 // Town is the authoritative world. Cells are in row-major order and entity
 // IDs are independent of position, inventory and timeline. The save snapshot
-// key and the SQLite column are both town. A workplace called a bakery is
-// catalog data, not this type.
+// key and the SQLite column are both town.
 type Town struct {
 	SupplyHolder         string `json:",omitempty"`
 	WorldID              string
@@ -288,23 +287,23 @@ type Town struct {
 	WorkplaceGoods       string                       `json:",omitempty"` // What the workplace bakes, in a sized town (workplace_goods.go).
 	WorkplaceInputs      []catalog.SupplyInput        `json:",omitempty"` // What the workplace takes in, from which kind of place (supply_chains.go).
 	WorkplaceCustomers   []string                     `json:",omitempty"` // Who takes what its bench makes (supply_chains.go).
-	Stock                catalog.Stock                // The workplace's stock: a sack of flour at a bakery (work_outcomes.go).
+	Stock                catalog.Stock                // The workplace's stock: a sack of flour at a workplace (work_outcomes.go).
 	PlayerJob            string                       `json:",omitempty"` // The player's role at the workplace, such as "apprentice" (player_job.go).
 	PlayerWork           *catalog.Duty                `json:",omitempty"` // Their role's task there (player_job.go).
 	Tasks                map[string]catalog.TaskWords // Each of the workplace's tasks' words, by action (making.go).
 	Seed                 int64
 	GeneratorVersion     int
 	ContentVersion       int
-	Cells                [][]TownCell            // Rows north to south; bakeryHeight rows, and more for a town's street.
+	Cells                [][]TownCell            // Rows north to south; roomHeight rows, and more for a town's street.
 	Home                 *Home                   `json:",omitempty"` // The player's place to live, on a floor of its own.
 	Quests               []Quest                 `json:",omitempty"` // Residents' requests and what they give back.
 	Content              *TownContent            `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
-	Town                 string                  `json:",omitempty"` // The size of town the player chose: village, town or custom. Empty is today's bakery.
+	Town                 string                  `json:",omitempty"` // The size of town the player chose: village, town or custom.
 	Population           int                     `json:",omitempty"` // How many residents live in town, the four included.
 	Homes                []Home                  `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
 	Street               string                  `json:",omitempty"` // The ID of the street's name, from the street names list.
-	Businesses           []Business              `json:",omitempty"` // The town's businesses besides the bakery.
-	WorkplaceMoney       int64                   `json:",omitempty"` // The bakery's own money (money.go).
+	Businesses           []Business              `json:",omitempty"` // The town's businesses besides the workplace.
+	WorkplaceMoney       int64                   `json:",omitempty"` // The workplace's own money (money.go).
 	WaresMade            int64                   `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
 	ShoppedDay           map[string]int64        `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
 	FedDay               map[string]int64        `json:",omitempty"` // The day after someone's last free meal (shops.go).
@@ -399,10 +398,10 @@ type TownSetup struct {
 	// keeps the base game's.
 	Content *TownContent
 	// Town is the size of town to make: village, town or custom, with
-	// Population for custom (ParseTown). Empty is today's bakery.
+	// Population for custom (ParseTown).
 	Town       string
 	Population int
-	// Businesses is how many businesses besides the bakery the player chose,
+	// Businesses is how many businesses besides the workplace the player chose,
 	// when BusinessesChosen; otherwise the seed picks.
 	Businesses       int
 	BusinessesChosen bool
@@ -735,19 +734,8 @@ func (b *Town) Validate() error {
 	if err := b.validFirstSeen(); err != nil { // first_sight.go
 		return err
 	}
-	expectedInterior := prefix + "bakery"
-	switch b.InteriorID {
-	case prefix + "workplace-1":
-		expectedInterior = prefix + "workplace-1"
-		if b.InteriorKind == "" {
-			return fmt.Errorf("missing workplace kind")
-		}
-	case prefix + "bakery":
-	default:
-		return fmt.Errorf("invalid bakery space identities")
-	}
-	if expectedInterior == prefix+"bakery" {
-		return fmt.Errorf("invalid bakery space identities")
+	if b.InteriorID != prefix+"workplace-1" || b.InteriorKind == "" {
+		return fmt.Errorf("invalid workplace identity")
 	}
 	if err := b.validHistory(); err != nil {
 		return err

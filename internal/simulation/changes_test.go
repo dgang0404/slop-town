@@ -8,7 +8,7 @@ import (
 )
 
 // changingTown is a sized town with the player beside the open crate, inside
-// the bakery, where the baker works.
+// the workplace, where the baker works.
 func changingTown(t *testing.T) *Coordinator {
 	t.Helper()
 	c := townWith(t, 42, TownVillage, 0, 0, nil)
@@ -51,7 +51,7 @@ func TestFlourIsUsedUp(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("doesn't restore")
 	}
-	// In today's bakery, without a town, flour lasts for ever.
+	// In today's workplace, without a town, flour lasts for ever.
 	plain := fullCrateTown(t, 5)
 	waitMinutes(t, plain, 2*minutesPerDay, "plain")
 	if plain.town.Entities["town/stock"].Gone {

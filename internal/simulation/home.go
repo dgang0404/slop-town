@@ -13,7 +13,7 @@ import (
 // an apartment on medium, a van on hard and a basement from super hard. The
 // apartment comes first.
 //
-// A home is its own small floor plan, apart from the street and the bakery.
+// A home is its own small floor plan, apart from the street and the workplace.
 // Nobody outside can see or hear into it, and nobody inside can see or hear
 // out. Its owner goes home from anywhere on the street, and goes out again to
 // the spot on the street where the home is. Only the owner can use it; the
@@ -55,7 +55,7 @@ type homeStyle struct {
 	rooms            [roomHeight]string      // For a home with several rooms: which room each square is in.
 	roomPlaces       map[byte]PerceptionKind // How each room in rooms reads.
 	hosted           bool                    // It is a resident's place; the player stays there.
-	underWorkplace   bool                    // Reached from inside the bakery, not the street.
+	underWorkplace   bool                    // Reached from inside the workplace, not the street.
 	dim              bool                    // Daylight doesn't reach it.
 }
 
@@ -118,7 +118,7 @@ type Home struct {
 	FloorID      string // The home's own floor plan.
 	Cells        [][]TownCell
 	Entry        CellPosition // Where the owner arrives when they go home.
-	Outside      CellPosition // Where they come out: on the street, or inside the bakery for a basement.
+	Outside      CellPosition // Where they come out: on the street, or inside the workplace for a basement.
 	Host         string       `json:",omitempty"` // The resident whose place it is, for a basement.
 	Reason       string       `json:",omitempty"` // Why the player is staying there: the ID of a hard-luck reason.
 	Number       int          `json:",omitempty"` // A townsperson's house number on the street.
@@ -199,7 +199,7 @@ func (b *Town) HomeStory(actor string) string {
 }
 
 // homeOutside is where the owner comes out of this kind of home: the spot
-// where they started on the street, or just inside the bakery door.
+// where they started on the street, or just inside the workplace door.
 func (b *Town) homeOutside(style homeStyle) CellPosition {
 	prefix := url.PathEscape(b.WorldID) + "/"
 	if style.underWorkplace {

@@ -79,11 +79,11 @@ var familyNames = []NameEntry{
 }
 
 // ParseTown reads a player's choice of town: village, town, or a number of
-// residents from MinPopulation to MaxPopulation. Empty is today's bakery
+// residents from MinPopulation to MaxPopulation. Empty is today's workplace
 // with its four residents.
 
 // sized reports whether this is a sized town, with townsfolk, shops and a
-// law, rather than a practice bakery or an older room. Since the old-save
+// law, rather than a practice workplace or an older room. Since the old-save
 // clean-up (docs/plans/law-and-combat.md), a sized town has every rule up to
 // latestContentVersion; it was once a version check per feature.
 func (b *Town) sized() bool { return b.ContentVersion >= townVersion }
@@ -265,7 +265,7 @@ func (b *Town) Census() []Resident {
 }
 
 // TownSize is the size of town the player chose and how many live there, or
-// "" for today's bakery.
+// "" for today's workplace.
 func (b *Town) TownSize() (string, int) { return b.Town, b.Population }
 
 func (b *Town) validTown() error {

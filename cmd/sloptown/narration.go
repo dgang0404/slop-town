@@ -514,7 +514,7 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 		// Someone coming into view is told on its own line (owner request, 2
 		// December 2026): seen for the first time, they're noticed; known
 		// and coming back while you stay, they come back into view. Back in
-		// view because you moved, or the bakery's own people pottering about,
+		// view because you moved, or the workplace's own people pottering about,
 		// they're only placed, below.
 		if n.seen[obj.Ref] {
 			return n.narrLine("narr-person-return", "{person} {verb}, {location}.", map[string]string{
@@ -725,7 +725,7 @@ func (n *turnNarrator) rememberFaces(scene simulation.Scene) {
 }
 
 // townsperson reports whether someone is named, not known by their role
-// like the bakery's own people, whose comings and goings are background.
+// like the workplace's own people, whose comings and goings are background.
 func townsperson(name string) bool { return personName(name) == name }
 
 // toldUnchanged reports whether a thing coming back into view is as it was

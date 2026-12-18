@@ -95,7 +95,7 @@ func TestTimeRunsOutDuringAChoice(t *testing.T) {
 	names := castNames(t, "-seed", "42", "-difficulty", "super-hard")
 	in, typing := io.Pipe()
 	go func() {
-		io.WriteString(typing, withCastNames("go into the bakery\nintroduce yourself to porter\ntalk to porter\n", names))
+		io.WriteString(typing, withCastNames("go into the workplace\nintroduce yourself to porter\ntalk to porter\n", names))
 		time.Sleep(1200 * time.Millisecond)
 		io.WriteString(typing, "1\nquit\n")
 		typing.Close()

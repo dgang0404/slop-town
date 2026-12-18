@@ -41,7 +41,7 @@ func (e *SpatialEntity) statPractice(stat string) (level, sessions *int, last *i
 }
 
 // onDutyAt is the station a worker is working at now: "prep", "shopfront" or
-// nothing when they're on the way, resting or the bakery is shut.
+// nothing when they're on the way, resting or the workplace is shut.
 func (b *Town) onDutyAt(id string, tick int64) string {
 	e := b.Entities[id]
 	if e.Kind != Actor || e.Dead || e.Seated || e.Fatigue >= fatigueLimit || e.HiddenBehind != "" {

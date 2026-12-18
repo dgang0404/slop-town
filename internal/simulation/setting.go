@@ -44,7 +44,7 @@ var settingLines = []SettingLine{
 	{"old-mill", settingOrigin, "{street} grew up around an old mill, long since turned into flats.", nil, nil},
 	{"drovers-road", settingOrigin, "{street} follows an old drovers' road, and still bends where the cattle once did.", []string{"present-day", "twenties", "fifties"}, nil},
 	{"railway", settingOrigin, "{street} grew when the railway came, and stayed when it went.", nil, nil},
-	{"market-lane", settingOrigin, "{street} was a market lane once, and the bakery's ovens are the oldest thing on it.", []string{"present-day", "twenties", "fifties"}, nil},
+	{"market-lane", settingOrigin, "{street} was a market lane once, and the {workplace}'s steps are the oldest things on it.", []string{"present-day", "twenties", "fifties"}, nil},
 	{"canal", settingOrigin, "{street} runs beside a canal nobody uses any more, and the old towpath is everyone's shortcut.", []string{"present-day", "fifties"}, nil},
 	{"chapel", settingOrigin, "{street} grew up around a chapel that became a library, then a chapel again.", nil, nil},
 	{"quarry", settingOrigin, "{street} was built for the quarry workers, and the stone in its walls came from up the hill.", []string{"present-day", "twenties", "fifties"}, nil},
@@ -135,7 +135,7 @@ func (b *Town) settingLine(kind string) string {
 	return b.settingText(line)
 }
 
-// townAges tells how long the bakery and the town's shops have stood.
+// townAges tells how long the workplace and the town's shops have stood.
 func (b *Town) townAges() string {
 	town := b.oldestYears() // setting_era.go
 	line := b.workplaceAgeLine(numberWords(town))

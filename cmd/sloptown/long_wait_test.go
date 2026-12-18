@@ -44,7 +44,7 @@ func TestParseLongWaits(t *testing.T) {
 // Resting takes a quarter hour as one command. The journal keeps one line for
 // sitting down, and retrying the batch spends no more time.
 func TestRestingAcrossRestart(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "bakery.sqlite")
+	path := filepath.Join(t.TempDir(), "workplace.sqlite")
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	play := func(input string, args ...string) string {
 		t.Helper()
@@ -73,7 +73,7 @@ func TestRestingAcrossRestart(t *testing.T) {
 // and a reopened save keeps the growth that is due.
 func TestMintGrowsOverHoursAcrossRestart(t *testing.T) {
 	scenario(t)
-	path := filepath.Join(t.TempDir(), "bakery.sqlite")
+	path := filepath.Join(t.TempDir(), "workplace.sqlite")
 	play := func(input string, args ...string) string {
 		t.Helper()
 		var out, diag bytes.Buffer
@@ -104,9 +104,9 @@ func TestTheTownClosesOvernightAcrossRestart(t *testing.T) {
 		return out.String()
 	}
 	// After the shift the workers have their evening and go home
-	// (cast_homes.go): late at night the bakery is empty of them.
+	// (cast_homes.go): late at night the workplace is empty of them.
 	names := castNames(t, "-seed", "42")
-	evening := play("go into the bakery\n"+strings.Repeat("wait until late evening\n", 40)+"look\n", "-seed", "42")
+	evening := play("go into the workplace\n"+strings.Repeat("wait until late evening\n", 40)+"look\n", "-seed", "42")
 	scene := lookAfter(evening)
 	if !strings.Contains(evening, "It is already late evening.") {
 		t.Fatal(evening)
@@ -124,7 +124,7 @@ func TestTheTownClosesOvernightAcrossRestart(t *testing.T) {
 
 // lookAfter returns the last scene the terminal printed.
 func lookAfter(out string) string {
-	i := max(strings.LastIndex(out, "You are in the bakery."), strings.LastIndex(out, "You are on the street."))
+	i := max(strings.LastIndex(out, "You are in the workplace."), strings.LastIndex(out, "You are on the street."))
 	if i < 0 {
 		return ""
 	}

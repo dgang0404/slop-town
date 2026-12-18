@@ -107,11 +107,11 @@ func TestFocusMoodAndFeeling(t *testing.T) {
 }
 
 // Townsfolk choose their outing by need: someone short of company goes to the
-// bakery; an introvert who's had their fill of the bakery but no fresh air walks.
+// workplace; an introvert who's had their fill of the workplace but no fresh air walks.
 func TestChoosingTheDay(t *testing.T) {
 	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
-	tick := int64(2*60 + 60) // 10:00 on day one: the bakery is open.
+	tick := int64(2*60 + 60) // 10:00 on day one: the workplace is open.
 	var outgoing, introvert string
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
