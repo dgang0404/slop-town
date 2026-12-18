@@ -283,37 +283,29 @@ func (b *Town) Ties(id string) string {
 // isChild reports whether a townsperson is a child.
 func (b *Town) isChild(id string) bool { return len(b.Entities[id].Parents) > 0 }
 
-// validHousehold checks who lives together: one person, or a married couple
-// and their children.
+// Household order follows town IDs. Children can precede either parent.
+// A divorce ends the marriage, never the family or the children's home.
 func (b *Town) validHousehold(members []string) error {
-	if len(members) >= 2 && b.Entities[members[0]].Bonds[members[1]].Former {
-		parents := slices.Sorted(slices.Values(members[:2]))
-		for _, child := range members[2:] {
-			if !slices.Equal(b.Entities[child].Parents, parents) {
-				return fmt.Errorf("invalid shared household")
-			}
-		}
-		return nil
-	}
-	if len(members) == 2 && b.Entities[members[0]].Partner == members[1] {
-		return nil
-	}
 	if len(members) == 1 {
 		return nil
 	}
-	var couple []string
+	var adults []string
 	for _, m := range members {
-		if e := b.Entities[m]; e.Married && slices.Contains(members, e.Partner) {
-			couple = append(couple, m)
+		if !b.isChild(m) {
+			adults = append(adults, m)
 		}
 	}
-	slices.Sort(couple)
-	if len(couple) != 2 {
-		return fmt.Errorf("a household of %d without a married couple", len(members))
+	if len(adults) != 2 {
+		return fmt.Errorf("invalid household of %d", len(members))
+	}
+	slices.Sort(adults)
+	a, z := adults[0], adults[1]
+	if b.Entities[a].Partner != z && !b.Entities[a].Bonds[z].Former {
+		return fmt.Errorf("unrelated household %q and %q", a, z)
 	}
 	for _, m := range members {
-		if !slices.Contains(couple, m) && !slices.Equal(b.Entities[m].Parents, couple) {
-			return fmt.Errorf("%q lives with a family that isn't theirs", m)
+		if m != a && m != z && !slices.Equal(b.Entities[m].Parents, adults) {
+			return fmt.Errorf("invalid household for %q", m)
 		}
 	}
 	return nil
@@ -336,7 +328,7 @@ func (b *Town) validFamilies() error {
 			return fmt.Errorf("married to nobody: %q", id)
 		}
 		// Sharing a home is a separate decision.
-		if len(e.Parents) > 0 && b.homeOf(id) != nil && !b.homeOf(id).livesIn(e.Parents[0]) {
+		if len(e.Parents) > 0 && (len(e.Parents) != 2 || e.Parents[0] == e.Parents[1] || b.homeOf(id) == nil || !b.homeOf(id).livesIn(e.Parents[0]) || !b.homeOf(id).livesIn(e.Parents[1])) {
 			return fmt.Errorf("%q doesn't live with their parents", id)
 		}
 		if len(e.Parents) > 0 {
