@@ -38,7 +38,11 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 		if voice == "" {
 			return []string{plain, b.Phrases["reply-no-news-2"], b.Phrases["reply-no-news-3"]}
 		}
-		return []string{b.Phrases["reply-no-news~"+voice], b.Phrases["reply-no-news-2~"+voice], b.Phrases["reply-no-news-3~"+voice]}
+		var lines []string
+		for _, id := range []string{"reply-no-news~" + voice, "reply-no-news-2~" + voice, "reply-no-news-3~" + voice} {
+			lines = append(lines, b.lineAt(id, "", nil, wordMoment{person: porter, key: player}))
+		}
+		return lines
 	}
 	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !slices.Equal(sorted(got), sorted(wordings("curt"))) || !slices.Contains(got, "Nothing. I've been working.") {
 		t.Fatal("irritated", got)

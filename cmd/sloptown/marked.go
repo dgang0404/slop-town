@@ -142,7 +142,7 @@ func (m *markedCopy) close() {
 	}
 }
 
-var slotPattern = regexp.MustCompile(`\{~?[a-zA-Z0-9_-]+\}`)
+var slotPattern = regexp.MustCompile(`\{~?[a-zA-Z0-9_:-]+\}`)
 
 type lineMatch struct {
 	start, end int

@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
+	"strings"
+	"testing"
+)
+
+func TestRoleSlotsAndPackWords(t *testing.T) {
+	packs := []Pack{
+		{Ref: PackRef{"path", 1}, Words: []TaggedWord{{Role: "verb-ing", List: "walk", Word: "ambling", Tags: map[string]string{"place": "street"}}}},
+		{Ref: PackRef{"voice", 1}, Words: []TaggedWord{{Role: "exclamation", Word: "Goodness"}}},
+	}
+	content, err := ComposeContent(packs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := townWith(t, 42, TownVillage, 0, 0, content).town
+	if err = CheckWordLists(lexicon.Pattern, content); err != nil {
+		t.Fatal(err)
+	}
+	for id, body := range b.Phrases {
+		for _, slot := range roleSlot.FindAllString(body, -1) {
+			if len(b.Words[slot]) < 2 {
+				t.Errorf("%s has no alternatives for %s", id, slot)
+			}
+		}
+	}
+	seen := map[string]bool{}
+	for seed := range int64(80) {
+		b.Seed = seed
+		for _, place := range []string{"street", "home"} {
+			m := wordMoment{person: b.playerID(), place: place}
+			body := "{exclamation}! {verb:walk} {verb-ing:walk} {verb-past:walk} {adjective} {noun}."
+			line := b.wordsAt(body, "sample", nil, m)
+			if line != b.wordsAt(body, "sample", nil, m) || strings.Contains(line, "{") {
+				t.Fatal(line)
+			}
+			for _, v := range []string{"Goodness", "ambling"} {
+				if strings.Contains(line, v) {
+					seen[v] = true
+					if v == "ambling" && place != "street" {
+						t.Fatal(line)
+					}
+				}
+			}
+		}
+	}
+	if len(seen) != 2 {
+		t.Fatal(seen)
+	}
+	if got := b.fillPhrase("task", "{verb} {thing}", map[string]string{"verb": "carry", "thing": "clay"}); got != "carry clay" {
+		t.Fatal(got)
+	}
+	for _, bad := range []TaggedWord{{Role: "unknown", Word: "a"}, {Role: "noun", Word: "{verb}"}, {Role: "noun", Word: "x", Tags: map[string]string{"mood": "rain"}}, {Role: "noun", Word: "x", List: "no-list"}} {
+		if err := CheckWordLists(lexicon.Pattern, &TownContent{Words: []TaggedWord{bad}}); err == nil {
+			t.Fatal(bad)
+		}
+	}
+}

@@ -357,6 +357,8 @@ type Town struct {
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	TownStory            *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
 	PrepCell             CellPosition                `json:",omitempty"`
+	Words                map[string][]TaggedWord     `json:",omitempty"`
+	Era                  string                      `json:",omitempty"`
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities             map[string]SpatialEntity
 	Contacts             []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.

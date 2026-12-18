@@ -68,7 +68,8 @@ type Pack struct {
 	Plays            *ListEdit[Play]       // Shakespeare's plays as story shapes (plays.go).
 	SupplyLinks      *ListEdit[SupplyLink] // Which kinds of business supply which (supply_chains.go).
 	Themes           []string              // Mod-only themes the pack switches on, such as "death".
-	Voice            map[string]string     // How the pack tells catalog lines, by id (pack_voice.go).
+	Words            []TaggedWord
+	Voice            map[string]string // How the pack tells catalog lines, by id (pack_voice.go).
 }
 
 // TownContent is the lists a town was made with, and the packs that made them.
@@ -94,6 +95,7 @@ type TownContent struct {
 	SupplyLinks      []SupplyLink        `json:",omitempty"` // The base list when empty (supply_chains.go).
 	OwnSupplyLinks   bool                `json:",omitempty"` // A pack replaced the links, the workplace's own among them (supply_chains.go).
 	Themes           []string            `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
+	Words            []TaggedWord        `json:",omitempty"`
 	Voice            map[string]string   `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
 	VoiceFrom        map[string]string   `json:",omitempty"` // Which pack each voice line came from, for the marked printouts (trace.go).
 }
@@ -191,6 +193,7 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 				c.Themes = append(c.Themes, theme)
 			}
 		}
+		c.Words = append(c.Words, p.Words...)
 		if err := validVoice(p.Voice); err != nil {
 			return nil, fmt.Errorf("pack %s: %w", p.Ref.ID, err)
 		}
@@ -278,6 +281,9 @@ func (c *TownContent) validate() error {
 	}
 	if !slices.IsSorted(c.Themes) || len(slices.Compact(slices.Clone(c.Themes))) != len(c.Themes) {
 		return fmt.Errorf("themes must be sorted and not repeated")
+	}
+	if err := validateWords(c.Words); err != nil {
+		return err
 	}
 	if err := validVoice(c.Voice); err != nil {
 		return err

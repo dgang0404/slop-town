@@ -60,3 +60,11 @@ func TestMarkTextNamesSlotsAndPacks(t *testing.T) {
 		t.Fatal("the marks don't come out:", unmark(got))
 	}
 }
+
+func TestMarkRoleAndForm(t *testing.T) {
+	text := "They were walking along Elm Row."
+	got := markText(text, []simulation.TraceLine{{ID: "walk", Text: "They were {verb-ing:walk} along {street}."}})
+	if !strings.Contains(got, "{walking ← verb-ing:walk}") || !strings.Contains(got, "{Elm Row ← street}") || unmark(got) != text {
+		t.Fatal(got)
+	}
+}

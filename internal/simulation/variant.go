@@ -45,7 +45,7 @@ func (b *Town) variantID(id string, pick uint64, fallback func(string) string) s
 func (b *Town) saidBy(id, plain, speaker string) string {
 	which := b.variantID(id, seededSample(b.Seed, "words/"+speaker+"/"+id, uint64(b.now)), func(v string) string { return replyVariants[v] })
 	if which == id {
-		return b.phrase(id, plain)
+		return b.lineAt(id, plain, nil, wordMoment{person: speaker, tick: b.now})
 	}
-	return b.phrase(which, replyVariants[which])
+	return b.lineAt(which, replyVariants[which], nil, wordMoment{person: speaker, tick: b.now})
 }

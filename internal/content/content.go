@@ -158,7 +158,8 @@ type lists struct {
 	Goals            *simulation.ListEdit[simulation.Goal]          `json:"goals"`
 	Plays            *simulation.ListEdit[simulation.Play]          `json:"plays"`
 	Themes           []string                                       `json:"themes"` // Mod-only themes to switch on, such as "death".
-	Voice            map[string]string                              `json:"voice"`  // How the pack tells catalog lines, by id.
+	Words            []simulation.TaggedWord                        `json:"words"`
+	Voice            map[string]string                              `json:"voice"` // How the pack tells catalog lines, by id.
 }
 
 // parseLists reads the bytes of a pack's lists.json: one strict JSON object
@@ -203,6 +204,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		p.BasementReasons, p.QuestWants, p.Keepsakes, p.Themes = l.BasementReasons, l.QuestWants, l.Keepsakes, l.Themes
 		p.GivenNames, p.FamilyNames, p.StreetNames, p.Businesses, p.Epigraphs = l.GivenNames, l.FamilyNames, l.StreetNames, l.Businesses, l.Epigraphs
 		p.Weapons, p.Motives, p.MysteryNarration, p.Values, p.Goals, p.Plays = l.Weapons, l.Motives, l.MysteryNarration, l.Values, l.Goals, l.Plays
+		p.Words = l.Words
 		p.Settings, p.Voice, p.Laws, p.Currencies = l.Settings, l.Voice, l.Laws, l.Currencies
 		p.SupplyLinks = l.SupplyLinks
 	}
@@ -394,6 +396,9 @@ func changedLists(p simulation.Pack) []string {
 	}
 	for _, theme := range p.Themes {
 		names = append(names, "theme "+theme)
+	}
+	if len(p.Words) > 0 {
+		names = append(names, "words")
 	}
 	if len(p.Voice) > 0 {
 		names = append(names, "voice")

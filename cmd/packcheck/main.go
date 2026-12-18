@@ -9,6 +9,7 @@ import (
 
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 func validate(data []byte) (content.Manifest, error) { return content.ParseManifest(data) }
@@ -25,7 +26,10 @@ func check(name string) (content.Manifest, error) {
 	if err != nil || len(m.Dependencies) > 0 {
 		return m, err
 	}
-	_, err = simulation.ComposeContent([]simulation.Pack{p})
+	lists, err := simulation.ComposeContent([]simulation.Pack{p})
+	if err == nil && len(p.Words) > 0 {
+		err = simulation.CheckWordLists(lexicon.Pattern, lists)
+	}
 	return m, err
 }
 

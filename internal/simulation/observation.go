@@ -418,7 +418,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if scene != nil && scene.tick > 0 {
 		now = scene.tick // A scene is seen at the timeline's time.
 	}
-	self.Sky = b.skyLine(at, now)
+	self.Sky = b.skyLine(at, now, actorID)
 	lines := []string{b.perceptionDescription(self.Place)}
 	if bz := b.businessAt(at); self.Place == InBusiness && bz != nil {
 		shop := b.shopName(bz)

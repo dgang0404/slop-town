@@ -141,10 +141,10 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 			vid += "~" + voice
 		}
 		which := b.variantID(vid, seededSample(b.Seed, "words/"+speaker+"/"+vid, uint64(tick)), func(v string) string { return replyVariants[v] })
-		if which == vid {
+		if which == vid && !roleSlot.MatchString(b.Phrases[vid]) {
 			return words // As given: the plain words may be the topic's own.
 		}
-		return b.phrase(which, replyVariants[which])
+		return b.lineAt(which, replyVariants[which], nil, wordMoment{person: speaker, tick: tick, key: asker})
 	}
 	if e.Irritated > 0 {
 		if words := b.phrase(id+"~curt", ""); words != "" {

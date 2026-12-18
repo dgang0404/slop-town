@@ -153,6 +153,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if setup.Phrases == nil {
 		return nil
 	}
+	if err := b.loadWords(setup.Phrases); err != nil {
+		return err
+	}
 	ids := append([]string{}, makePhraseIDs...)
 
 	ids = append(ids, longActionPhraseIDs...)
@@ -471,14 +474,7 @@ func (b *Town) phrase(id, fallback string) string {
 // phraseWith is the catalog's line with its word slots filled (word_slots.go),
 // seeded on the line, the values going into its other slots, and the day.
 func (b *Town) phraseWith(id, fallback string, vars map[string]string) string {
-	body := b.phraseBody(id, fallback)
-	if strings.Contains(body, "{~") {
-		body = b.fillSlots(body, b.slotKey(id, vars))
-	}
-	if vars["workplace"] == "" && strings.Contains(body, "{workplace}") {
-		body = strings.ReplaceAll(body, "{workplace}", b.Workplace())
-	}
-	return body
+	return b.wordsAt(b.phraseBody(id, fallback), id, vars, wordMoment{tick: b.now})
 }
 
 // phraseBody is the catalog's phrase for id, or the fallback where the

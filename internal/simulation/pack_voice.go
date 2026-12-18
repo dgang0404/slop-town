@@ -65,7 +65,7 @@ func (b *Town) applyPackVoice() error {
 		}
 		line := b.Content.Voice[id]
 		for _, p := range voicePlaceholder.FindAllString(line, -1) {
-			if !strings.Contains(base, p) {
+			if len(b.Words[p]) == 0 && !strings.Contains(base, p) {
 				return fmt.Errorf("pack voice: %q uses %s, which that line doesn't fill", id, p)
 			}
 		}

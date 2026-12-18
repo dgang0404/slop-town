@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"encoding/json"
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// TaggedWord adds one spelling to a slot. Forms are independent so a pack
+// can offer just an interjection or an irregular participle.
+type TaggedWord struct {
+	Role string            `json:"role"`
+	List string            `json:"list,omitempty"`
+	Word string            `json:"word"`
+	Tags map[string]string `json:"tags,omitempty"`
+}
+
+var roleSlot = regexp.MustCompile(`\{(verb(?:-ing|-past)?|adjective|adverb|noun|phrase|exclamation)(?::[a-z][a-z0-9_-]*)?\}`)
+var tagValue = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
+
+func (w TaggedWord) slot() string {
+	if w.List == "" {
+		return "{" + w.Role + "}"
+	}
+	return "{" + w.Role + ":" + w.List + "}"
+}
+
+func validateWords(words []TaggedWord) error {
+	for _, w := range words {
+		if roleSlot.FindString(w.slot()) != w.slot() || strings.Contains(w.Role, ":") || !plainText(w.Word, longestVoiceLine) || strings.ContainsAny(w.Word, "{}|") {
+			return fmt.Errorf("invalid slot word %q for %s", w.Word, w.slot())
+		}
+		for k, v := range w.Tags {
+			if !tagValue.MatchString(v) {
+				return fmt.Errorf("invalid %s tag %q", k, v)
+			}
+			var values []string
+			switch k {
+			case "era":
+				values = []string{eraHistorical, eraPresent, eraFuture}
+			case "season":
+				values = []string{"spring", "summer", "autumn", "winter"}
+			case "weather":
+				values = []string{"clear", "cloud", "rain", "wind", "fog", "snow", "frost"}
+			case "mood":
+				values = strings.Fields("grieving ashamed frustrated weary lonely anxious sad flat warm at-ease cheerful buoyant content neutral")
+			case "nature":
+				values = strings.Fields("introverted outgoing warm prickly")
+			case "setting", "place":
+				continue // Host and pack IDs are open-ended.
+			default:
+				return fmt.Errorf("unknown word tag %q", k)
+			}
+			if !slices.Contains(values, v) {
+				return fmt.Errorf("unknown %s tag %q", k, v)
+			}
+		}
+	}
+	return nil
+}
+
+// CheckWordLists lets packcheck check the very same slots as town creation.
+func CheckWordLists(pattern func(string) (string, error), content *TownContent) error {
+	b := Town{Content: content}
+	return b.loadWords(pattern)
+}
+
+func (b *Town) loadWords(pattern func(string) (string, error)) error {
+	raw, err := pattern("word-bank")
+	if err != nil {
+		return err
+	}
+	var words []TaggedWord
+	if err = json.Unmarshal([]byte(raw), &words); err != nil {
+		return fmt.Errorf("word bank: %w", err)
+	}
+	if err = validateWords(words); err != nil {
+		return err
+	}
+	b.Words = map[string][]TaggedWord{}
+	for _, w := range words {
+		b.Words[w.slot()] = append(b.Words[w.slot()], w)
+	}
+	if b.Content != nil {
+		if err := validateWords(b.Content.Words); err != nil {
+			return err
+		}
+		for _, w := range b.Content.Words {
+			if len(b.Words[w.slot()]) == 0 {
+				return fmt.Errorf("no catalog slot %s", w.slot())
+			}
+			b.Words[w.slot()] = append(b.Words[w.slot()], w)
+		}
+	}
+	return nil
+}
+
+// A moment may describe a speaker, a reader, or the place itself. Stable
+// details omit the clock and the observer and use the object's ID as key.
+type wordMoment struct {
+	person, place, key string
+	tick               int64
+	stable             bool
+}
+
+func (b *Town) fitsWord(w TaggedWord, m wordMoment) bool {
+	for tag, want := range w.Tags {
+		var got string
+		switch tag {
+		case "era":
+			got = b.Era
+		case "setting":
+			got = b.Setting
+		case "place":
+			got = m.place
+		case "mood":
+			if m.person == "" {
+				return false
+			}
+			got = b.moodState(m.person)
+			if got == "" {
+				got = "neutral"
+			}
+		case "nature":
+			e, ok := b.Entities[m.person]
+			if !ok {
+				return false
+			}
+			if want == "introverted" && e.Outgoing <= introvertedLevel || want == "outgoing" && e.Outgoing >= outgoingLevel || want == "warm" && e.Warm >= outgoingLevel || want == "prickly" && e.Warm <= introvertedLevel {
+				continue
+			}
+			return false
+		case "season":
+			if m.stable {
+				return false
+			}
+			day, _ := minuteClockDay(m.tick)
+			got = calendarDay(day).Season
+		case "weather":
+			if m.stable {
+				return false
+			}
+			got = b.weatherAt(m.tick)
+		default:
+			return false
+		}
+		if want != got {
+			return false
+		}
+	}
+	return true
+}
+
+func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) string {
+	if !strings.Contains(body, "{") {
+		return body
+	}
+	if strings.Contains(body, "{workplace}") && vars["workplace"] == "" {
+		body = strings.ReplaceAll(body, "{workplace}", b.Workplace())
+	}
+	if !strings.Contains(body, "{~") && !roleSlot.MatchString(body) {
+		return body
+	}
+	key := id + "/" + m.key
+	if m.key == "" {
+		key = id
+	}
+	if !m.stable {
+		key = b.slotKey(key, vars)
+	}
+	if m.person != "" {
+		e := b.Entities[m.person]
+		key += fmt.Sprintf("/%s/%d/%d/%d/%d/%d", m.person, e.Outgoing, e.Careful, e.Warm, e.Nerves, e.Curious)
+		if m.place == "" {
+			m.place = b.placeKind(e.Placement.Cell)
+		}
+	}
+	body = b.fillSlots(body, key)
+	used := map[string]bool{}
+	n := uint64(0)
+	return roleSlot.ReplaceAllStringFunc(body, func(slot string) string {
+		// Work and narration already use {verb} for a known action.
+		if _, ok := vars[slot[1:len(slot)-1]]; ok {
+			return slot
+		}
+		var choices, fresh []string
+		for _, w := range b.Words[slot] {
+			if b.fitsWord(w, m) && !slices.Contains(choices, w.Word) {
+				choices = append(choices, w.Word)
+				if !used[w.Word] {
+					fresh = append(fresh, w.Word)
+				}
+			}
+		}
+		if len(fresh) > 0 {
+			choices = fresh
+		}
+		if len(choices) == 0 {
+			_, plain, ok := strings.Cut(slot[1:len(slot)-1], ":")
+			if !ok {
+				plain = slot[1 : len(slot)-1]
+			}
+			return strings.ReplaceAll(plain, "_", " ")
+		}
+		pick := choices[seededSample(b.Seed, "form/"+key+slot, n)%uint64(len(choices))]
+		used[pick] = true
+		n++
+		return pick
+	})
+}
+
+func (b *Town) lineAt(id, fallback string, vars map[string]string, m wordMoment) string {
+	return b.dropTheBeforeNames(fillVars(b.wordsAt(b.phraseBody(id, fallback), id, vars, m), vars), vars)
+}

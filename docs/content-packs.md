@@ -89,3 +89,31 @@ Treat mod files as untrusted data. The checker opens a directory selected by the
 The fixture contains only metadata. Validation runs offline and requires no credentials. Keep service keys in user-controlled settings outside both the pack and version control. For third-party material, include the source, author, license and required notices alongside the files before distributing a pack. The repository's [license notes](../README.md#license) cover project code and documentation.
 
 Community realism packs may replace the foundation’s food-egg supply chain and introduce adult intimacy or character death. This is a design boundary for future mods. [Base-game rules](plans/phase-6.md#base-game-food-and-community-realism-mods)
+
+## Adding words to slots
+
+In `lists.json` add a top-level `words` array. Each row supplies one spelling. Packs stack in load order and the town saves the combined lists. For example,
+
+```json
+{
+  "words": [
+    {"role":"exclamation","word":"Goodness","tags":{"era":"present"}},
+    {"role":"verb","list":"walk","word":"amble"},
+    {"role":"verb-ing","list":"walk","word":"ambling"},
+    {"role":"verb-past","list":"walk","word":"ambled"},
+    {"role":"adjective","word":"ghastly","tags":{"mood":"frustrated"}}
+  ]
+}
+```
+
+A slot is `{role}` or `{role:list}`. Use `verb`, `verb-ing`, `verb-past`, `noun`, `adjective`, `adverb`, `phrase` or `exclamation`. Supply each form explicitly, including irregular forms. The example extends `{verb:walk}`, `{verb-ing:walk}` and `{verb-past:walk}`. Leave out `list` for the general complaint slots. The base verbs fit “spoil it”, “spoiling it” and “spoiled it”, nouns follow “a”, adjectives follow “an” only when the frame says so, and exclamations start a sentence without final punctuation. Keep punctuation in the frame. A supplied fact such as the task's `{verb}` takes priority. Older `{~list}` slots still read their pipe-separated `words-list` phrase.
+
+All supplied tags must match. Omit tags for general use. Use a catalog ID for `place` or `setting`, or `street` or `home` for place. Other choices are
+
+- `era` — historical, present, future
+- `season` — spring, summer, autumn, winter
+- `weather` — clear, cloud, rain, wind, fog, snow, frost
+- `nature` — introverted, outgoing, warm, prickly
+- `mood` — neutral, grieving, ashamed, frustrated, weary, lonely, anxious, sad, flat, warm, at-ease, cheerful, buoyant, content
+
+The catalog's `slot_word` table gives the available role and list pairs. Run `go run ./cmd/packcheck PACK` to check the rows. Marked sessions show the chosen spelling and slot together, for example `{ambling ← verb-ing:walk}`.

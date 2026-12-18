@@ -138,7 +138,7 @@ func (b *Town) weatherAt(tick int64) string {
 
 // skyLine is what someone out of doors sees of the sky on this street now,
 // or "" indoors or where there's no fragment for it.
-func (b *Town) skyLine(at CellPosition, tick int64) string {
+func (b *Town) skyLine(at CellPosition, tick int64, observer string) string {
 	if !b.hasSky() || !b.inPlace(at, b.StreetID) && b.sideStreetOn(at.FloorID) == nil {
 		return ""
 	}
@@ -156,10 +156,11 @@ func (b *Town) skyLine(at CellPosition, tick int64) string {
 	street := b.streetNameOn(at)
 	key := fmt.Sprintf("sky/%d/%s/%s/%s", day, part, weather, street)
 	vars := map[string]string{"street": street}
-	line := b.fillPhrase(fits[seededSample(b.Seed, key, 0)%uint64(len(fits))], "", vars)
+	m := wordMoment{tick: tick, place: PlaceStreet, person: observer, key: key}
+	line := b.lineAt(fits[seededSample(b.Seed, key, 0)%uint64(len(fits))], "", vars, m)
 	daily := fmt.Sprintf("sky/season/%d/%s", day, street)
 	if seasonal := seasonFragments[calendarDay(day).Season]; len(seasonal) > 0 && dayParts[seededSample(b.Seed, daily, 0)%uint64(len(dayParts))] == part {
-		line += " " + b.fillPhrase(seasonal[seededSample(b.Seed, daily, 1)%uint64(len(seasonal))], "", vars)
+		line += " " + b.lineAt(seasonal[seededSample(b.Seed, daily, 1)%uint64(len(seasonal))], "", vars, m)
 	}
 	return line
 }

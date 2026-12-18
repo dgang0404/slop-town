@@ -74,6 +74,7 @@ func (b *Town) inSetting(setup TownSetup, kinds []BusinessKind) ([]BusinessKind,
 	if len(kept) == 0 {
 		return nil, fmt.Errorf("setting %q has no places", s.ID)
 	}
+	b.Era = s.Era
 	b.Setting, b.SettingYears = s.ID, [2]int{s.OldestLeast, s.OldestMost}
 	if len(s.Flavours) > 0 {
 		f := s.Flavours[seededSample(b.Seed, "setting/flavour/"+s.ID, 0)%uint64(len(s.Flavours))]
