@@ -299,6 +299,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, descriptionIDs()...)
 	ids = append(ids, toneIDs()...)
 	ids = append(ids, socialIDs...)
+	ids = append(ids, jobIDs...)
 	for _, topic := range asideIDs {
 		ids = append(ids, "aside-"+topic)
 	}
