@@ -35,8 +35,7 @@ var courtshipPhraseIDs = []string{
 // courtshipFree reports whether this grown-up could grow close to someone.
 func (b *Town) courtshipFree(id string) bool {
 	e := b.Entities[id]
-	return e.Kind == Actor && !e.Dead && !b.isChild(id) && e.Partner == "" && !e.Married && len(e.Parents) == 0 &&
-		(b.isTownsfolk(id) || id == b.playerID())
+	return e.Kind == Actor && !e.Dead && !b.isChild(id) && e.Partner == "" && !e.Married
 }
 
 // growClose is one meeting that may deepen a hidden feeling. At most once a
@@ -297,7 +296,7 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 }
 
 func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spatialEffect {
-	if planned.kind != "" || !b.isTownsfolk(id) || !b.courtshipFree(id) {
+	if planned.kind != "" || id == b.playerID() || !b.courtshipFree(id) {
 		return planned
 	}
 	e := b.Entities[id]

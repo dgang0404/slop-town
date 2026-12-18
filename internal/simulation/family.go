@@ -316,11 +316,11 @@ func (b *Town) validFamilies() error {
 		if e.Partner == "" && !e.Married && len(e.Parents) == 0 {
 			continue
 		}
-		if !b.isTownsfolk(id) && id != b.playerID() {
+		if e.Kind != Actor {
 			return fmt.Errorf("invalid family for %q", id)
 		}
 		p := b.Entities[e.Partner]
-		ok := e.Partner != "" && (b.isTownsfolk(e.Partner) || e.Partner == b.playerID())
+		ok := e.Partner != "" && e.Partner != id && p.Kind == Actor
 		if e.Partner != "" && (!ok || p.Partner != id || p.Married != e.Married || len(e.Parents) > 0) {
 			return fmt.Errorf("invalid partner for %q", id)
 		}

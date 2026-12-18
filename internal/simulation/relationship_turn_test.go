@@ -130,3 +130,26 @@ func TestRelationshipRejectsImpossibleSaves(t *testing.T) {
 		t.Fatal("accepted attraction outside orientation")
 	}
 }
+
+func TestRelationshipTableRegularKeepsRoutine(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	for _, id := range b.castIDs() {
+		if b.isStaffMember(id) || !b.keepsTable(id) {
+			continue
+		}
+		if !b.courtshipFree(id) {
+			t.Fatal("excluded by routine")
+		}
+		post := b.tablePost(id)
+		b.beginWalkingOut(id, b.playerID(), 1)
+		b.moveTogether(id, b.playerID())
+		if b.tablePost(id) != post || b.homeOf(id) != b.Home {
+			t.Fatal("lost post or address")
+		}
+		if err := b.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	t.Fatal("no regular")
+}
