@@ -65,3 +65,7 @@ The [seven leanings](shadow-sides.md#shadow-sides-in-relationships) and receptio
 `TestCourtshipOverThreeWeeks` uses seeds 1 through 32 in town-sized games. The player waits for 30,240 simulated minutes. The normal resolver commits each minute. Every town must pass validation at the end. A hopeful is a living single adult with an unmet goal of finding love at the start. A first partnership counts even if the relationship later ends. The four event counts use distinct pairs within each town, including existing couples for conflict and splits. Making peace can follow a separation even without an observed quarrel.
 
 The starting cohort includes nine players who only wait and 40 other people. Of all 49 hopefuls, 38 start with at least one mutually compatible single person. For 31, at least one possible pairing needs no player action. Some people have no such opportunity at the start. New evening walks and visits give people chances to meet without choosing a match for them. Street regulars can take part while keeping their usual places.
+
+### Owner’s answer on 18 December 2026
+
+The owner asked for finding love to be less common than 11 of 49 hopefuls over three weeks. The seed now adds 5 to 20 points to an evening walk for someone hoping for love, down from 24 to 45. Repeated meetings add 5 to 15 points to the chance of growing drawn, down from 20 to 35. These are individual draws. No one is picked to succeed or fail. Compatibility, willingness and refusals work as before. The new rate needs the owner’s review.

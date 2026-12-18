@@ -24,7 +24,7 @@ func (b *Town) eveningCompany(id string, e SpatialEntity, tick int64, act func(P
 			chance += b.rangeFor("company/"+id, traitMiddle, noticeOutOf)
 		}
 		if g, ok := b.hoping(id); ok && g.ID == goalLove {
-			chance += b.rangeFor("hope/meet/"+id, noticeOutOf, tripStayMin)
+			chance += b.rangeFor("hope/meet/"+id, 5, 20)
 		}
 		if !b.chance("stroll/go/"+id, uint64(day), 100, int64(chance)) {
 			return spatialEffect{}, false
