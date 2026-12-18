@@ -106,3 +106,87 @@ func TestBrokenFindingsAreRejected(t *testing.T) {
 		}
 	}
 }
+
+// Mourners speak while they wait, and afterwards the grave is visited on an
+// outing.
+func TestGravesideAndVisits(t *testing.T) {
+	t.Parallel()
+	spoke, visited := false, false
+	for seed := int64(0); seed < 6 && !(spoke && visited); seed++ {
+		c := mysteryTown(t, seed)
+		awayFromIt(c)
+		for minute := 0; minute < 16*minutesPerDay && !(spoke && visited); minute++ {
+			r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
+			if r.Status != "accepted" {
+				t.Fatal(seed, minute, r)
+			}
+			b, m := c.town, c.town.Mystery
+			tick := c.clock.Tick()
+			if m.Buried != 0 && tick > m.Buried+8*minutesPerDay {
+				break
+			}
+			if g := b.graveyard(); g != nil && m.Buried != 0 && townDay(tick) > townDay(m.Buried) {
+				for _, id := range b.sortedActors() {
+					e := b.Entities[id]
+					visited = visited || e.Outing == g.FloorID && inReach(e.Placement.Cell, b.Entities[b.graveID()].Placement.Cell)
+				}
+			}
+			if m.Buried == tick {
+				for _, e := range c.kept() {
+					if x := e.Payload.Dialogue; e.Kind == "actors_conversed" && x.Statement.Intent == gravesideIntent {
+						if e.Tick < m.FuneralTick || x.Words == "" || e.Payload.Target != player && x.Reply == "" {
+							t.Fatal(seed, e)
+						}
+						spoke = true
+					}
+				}
+			}
+		}
+		if !restores(t, c.town, c) {
+			t.Fatal(seed, c.town.Validate())
+		}
+	}
+	if !spoke || !visited {
+		t.Fatal("spoken at the graveside:", spoke, "visited:", visited)
+	}
+}
+
+// The player, at the funeral, can say something too, and only there.
+func TestThePlayerSpeaksAtTheGraveside(t *testing.T) {
+	t.Parallel()
+	b := mysteryTown(t, 0).town
+	g := b.graveyard()
+	if g == nil {
+		t.Fatal("no graveyard")
+	}
+	other := g.Worker // Always there.
+	b.now = tickAt(3, 11*60)
+	withMystery(b, func(m *Mystery) { m.FuneralTick = b.now })
+	for _, id := range []string{player, other} {
+		withTraits(b, id, func(e *SpatialEntity) { e.Asleep = false })
+	}
+	moveTo(b, other, Placement{Cell: g.Entry})
+	if _, words := b.gravesideLine(player, other); words != "" {
+		t.Fatal("said from elsewhere:", words)
+	}
+	moveTo(b, player, Placement{Cell: g.Entry})
+	if _, words := b.gravesideLine(player, other); words == "" || b.gravesideReply(other, player) == "" {
+		t.Fatal("nothing to say at the graveside")
+	}
+	withMystery(b, func(m *Mystery) { m.Buried = b.now })
+	if _, words := b.gravesideLine(player, other); words != "" {
+		t.Fatal("still at the funeral:", words)
+	}
+}
+
+func TestGravesideLinesFitTheMourner(t *testing.T) {
+	t.Parallel()
+	b := mysteryTown(t, 42).town
+	for _, key := range gravesidePhraseIDs {
+		s := b.lineAt(key, "", map[string]string{"name": "Robin"}, wordMoment{person: player, tick: b.now})
+		if s == "" || strings.Contains(s, "{") {
+			t.Error(key, s)
+		}
+		t.Log(key, s)
+	}
+}

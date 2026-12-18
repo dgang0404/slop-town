@@ -103,7 +103,8 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 			seen[words] = true
 		}
 	}
-	add(b.condoleLine(view.ObserverID, listener)) // A word of sympathy first (manners.go).
+	add(b.condoleLine(view.ObserverID, listener))   // A word of sympathy first (manners.go).
+	add(b.gravesideLine(view.ObserverID, listener)) // graveside.go
 	add(SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, b.lossGreeting(view.ObserverID, listener, b.greetWords()))
 	add(checkInQuestion, b.checkInWords())
 	add(b.answerFirstLine(view, listener))
@@ -554,6 +555,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		if b.hasGrief() {
 			x.Reply = b.griefReply(speaker, listener, line.Topic) // In their own way (grief.go).
 		}
+	case gravesideIntent:
+		x.Reply, x.Statement = b.gravesideReply(listener, speaker), line // graveside.go
 	case consoleIntent:
 		x.Reply, x.Consoled, x.Statement = b.consoleReply(), true, line
 	case shortIntent:

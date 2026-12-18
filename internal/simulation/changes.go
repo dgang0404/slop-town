@@ -46,6 +46,7 @@ func (b *Town) townChanges(tick int64) {
 		}
 	}
 	b.findBody(tick)     // A mystery's victim (body_found.go).
+	b.settleGrave(tick)  // graveside.go
 	b.layEggs(tick)      // food_eggs.go
 	b.supplyRounds(tick) // supply_chains.go
 	b.payWages(tick)     // money.go

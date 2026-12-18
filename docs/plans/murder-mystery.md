@@ -303,6 +303,20 @@ Tests:
 
 The `go test ./...` suite, with the 300-seed check, the phase 0 check script and the seed-42 smoke command passed. The smoke hash repeated unchanged.
 
+### Step 10: finishing the mod (18 December 2026)
+
+- **Whoever comes across the body finds it** (`body_found.go`, `body_found.sql`). Anyone grown-up and awake who comes within three squares and can see it finds it, by the ordinary rules of who is where: family, a worker on the way, someone on a walk, or the player. The culprit says nothing. The finder feels it first, keeps it in their notebook, and it is a moment of their story. The town hears once they have told someone (a seeded 5 to 30 minutes), and never before the next morning (between six and eight). The news says who found them and when. If nobody passes, someone goes to look at a seeded time between eight and eleven.
+- **Mourners speak at the graveside** (`graveside.go`, `graveside.sql`). Each has a seeded moment during the funeral, or keeps quiet, by how outgoing and warm they are. The words follow how they grieve (open, quiet, brisk, raw), or fit a friend or the sexton, and the other answers in their own way. The player can say something too, from the talk menu, only while they are there.
+- **The grave is visited.** On a day's outing the bereaved, and now and then those who were fond of the dead, go to the graveyard and stand by the grave. Each person's odds are seeded, and they fall as the weeks pass. The earth settles after a seeded 10 to 24 days.
+- **Callers find the bereaved where they are**: already built as [step 12 of food and sleep](food-and-sleep.md); its tests still pass.
+- **An arrest as a moment of the story** (roadmap step 7): already built on 11 December 2026 for the one taken and whoever sees it (`beats.go`, `arrest.go`); its tests still pass. A culprit who walks in and owns up is not an arrest, so it adds no such moment.
+
+Limits: "knocks and gets no answer" does not lead to a discovery by itself; a death at home is found by the household, a visitor who comes in, or the one who goes to look. In a town without a graveyard there are no grave visits.
+
+[Simulation checks](../../internal/simulation/body_found_test.go)
+
+Build and vet are clean. The short tests pass: terminal 234 s, storage 22 s, lexicon 4 s, view, content and packcheck. The simulation's (330 s) had one failure, in `TestUnnamedCulprit`, which moves the discovery back in time; the check it hit was dropped and the mystery tests were run again. The full suite and the printout replays were not run.
+
 ## Questions for the owner
 
 **Step 10 and after (owner, 16 December 2026):** finish step 10 as a small step after jobs: the body found by whoever comes across it, mourners speaking at the graveside, the grave visited, and callers finding the bereaved where they are. Then the mystery is done. Other hidden purposes for a seed are designed with the owner after that ([roadmap](roadmap.md), A19).

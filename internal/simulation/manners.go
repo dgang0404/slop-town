@@ -165,6 +165,9 @@ func (b *Town) noteManners(event Event) {
 		}
 		b.overhearSympathy(event) // grief.go
 	}
+	if event.Payload.Dialogue.Statement.Intent == gravesideIntent {
+		b.warmTo(listener, speaker) // graveside.go
+	}
 	day := int(townDay(event.Tick))
 	if e := b.Entities[listener]; e.QuietWord[speaker] != day && b.quietWord(event.Scope, speaker, listener) {
 		e.QuietWord = maps.Clone(e.QuietWord)
