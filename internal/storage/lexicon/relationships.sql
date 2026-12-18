@@ -32,7 +32,7 @@ INSERT INTO pattern VALUES
 INSERT INTO slot_word VALUES
  ('phrase','social-listen-in','Listen closely to the people at the table.','{}'),
  ('phrase','social-listen-in','Follow the talk at the table without joining in.','{}'),
- ('phrase','social-listening','You hold still to catch the words at the next table.','{}'),
+ ('phrase','social-listening','You hold still to catch the words at the table.','{}'),
  ('phrase','social-listening','You turn an ear to the talk at the table.','{}'),
  ('phrase','social-gap','Wait for a pause.','{}'),
  ('phrase','social-gap','Let the others finish first.','{}'),
@@ -384,4 +384,4 @@ INSERT INTO slot_word VALUES
  ('phrase','social-flare','I can’t keep my voice down about this.','{}'),
  ('phrase','social-denial','That’s not how it happened at all.','{}'),
  ('phrase','social-denial','You’ve got it all backwards again.','{}'),
- ('phrase','social-control','I’ve got the whole thing worked out if you’d only listen.','{"nature":"careful"}');
+ ('phrase','social-control','I’ve got the whole thing worked out if you’d only listen.','{"nature":"outgoing"}');
