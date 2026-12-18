@@ -191,8 +191,11 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 		}
 		topic = "flirt"
 	}
-	if topic == "casual" && !b.openToDate(z, a, townDay(b.now)) {
+	if topic == "casual" {
 		answer = "no"
+		if b.saysYesToDate(z, a, townDay(b.now)) { // casual.go
+			answer = "yes"
+		}
 	}
 	if topic == "secret" && !b.willing(z, a, townDay(b.now)) {
 		answer = "no"

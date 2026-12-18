@@ -18,6 +18,52 @@ func (b *Town) openToDate(id, other string, day int64) bool {
 	return b.willing(id, other, day)
 }
 
+// openToAsked reports whether someone would consider a casual date they've
+// been asked on. Asking takes being drawn to the person; saying yes to one
+// date takes only liking them, and being someone who could come to fancy
+// them. They still answer for themselves (bondExchange), and committing to
+// each other asks as much as before (willing).
+func (b *Town) openToAsked(id, other string, day int64) bool {
+	if b.openToDate(id, other, day) {
+		return true
+	}
+	r := b.Entities[id].Bonds[other]
+	return b.courtshipFree(id) && b.courtshipFree(other) && !r.AtOdds && !r.Estranged && day > r.RefusedUntil &&
+		b.canFancy(id, other) && b.likes(id, other)
+}
+
+// saysYesToDate is the check someone makes when asked on a casual date: a
+// d20 with how they feel about the one asking, against a number of their
+// own, higher for the careful. Whether they could say yes at all is decided
+// first (openToAsked), and no roll gets past that.
+func (b *Town) saysYesToDate(id, asker string, day int64) bool {
+	if !b.openToAsked(id, asker, day) || b.distrusts(id, asker) {
+		return false
+	}
+	e, a := b.Entities[id], b.Entities[asker]
+	liking := min(e.Affection[asker]-likedLevel+1, 5)
+	drawn := min(e.DrawnTo[asker], 5)
+	hoping, manner := 0, 0
+	if g, ok := b.hoping(id); ok && g.ID == goalLove {
+		hoping = b.rangeFor("date/hoping/"+id, 2, 4)
+	}
+	if b.ToneReception(asker, id, "gently") == "bristled" {
+		manner = -2 - modifier(e.Nerves)
+	}
+	leaning := min(3, max(-3, b.loveShift(id, asker, "casual")+b.loveShift(asker, id, "casual")))
+	target := b.rangeFor("date/target/"+id, 10, 14) + modifier(e.Careful)
+	return b.check("date/answer/"+id+"/"+asker, uint64(day), target,
+		liking, drawn, e.Trust[asker]/2, modifier(e.Warm), modifier(a.Charm), e.Mood, hoping, manner, leaning)
+}
+
+// sensesNoHope reports whether someone can tell that this person could never
+// fancy them, and so doesn't ask: a check of how perceptive they are. They
+// read each person rightly or they don't.
+func (b *Town) sensesNoHope(id, other string) bool {
+	return !b.canFancy(other, id) && !b.willing(other, id, townDay(b.now)) && // Some would for the company alone.
+		b.check("date/reads/"+id+"/"+other, 0, b.rangeFor("date/shows/"+other, 8, 14), modifier(b.Entities[id].Perception), modifier(b.Entities[other].Outgoing))
+}
+
 func (b *Town) canInviteOnDate(a, z string) bool {
 	return len(b.Businesses) > 0 && b.openToDate(a, z, townDay(b.now)) && b.freeForTrip(a) && b.freeForTrip(z)
 }

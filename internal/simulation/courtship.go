@@ -313,6 +313,9 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 		if !b.Entities[other].aware() || b.Entities[other].HeldUntil != 0 || b.residentBusy(other, tick) {
 			continue
 		}
+		if !b.readyToWalkOut(id, other) && b.sensesNoHope(id, other) {
+			continue // casual.go
+		}
 		ask = append(ask, other)
 	}
 	if len(ask) == 0 {
