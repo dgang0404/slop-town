@@ -273,13 +273,16 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 	if !view.hasTarget(other) || !inReach(actor.Placement.Cell, b.Entities[other].Placement.Cell) {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-walk-out", "There's nobody here to walk out with.")
 	}
-	if !b.readyToWalkOut(id, other) || !b.Entities[other].aware() || other == b.playerID() {
+	if !b.readyToWalkOut(id, other) || !b.Entities[other].aware() {
 		return spatialEffect{}, b.actionUnavailable("fail-walk-out", "There's nobody here to walk out with.")
 	}
 	day := townDay(b.now)
 	ask := b.socialLine(id, other, "exclusive")
 	if p.Args.Said != "" {
 		ask = p.Args.Said
+	}
+	if other == b.playerID() {
+		return b.offer(id, other, DialogueChoice{Line: SpeechLine{Topic: walkOutIntent}, Words: ask}), nil
 	}
 	if !b.acceptsWalkOut(other, id, day) {
 		x := Exchange{Words: ask, Reply: b.socialLine(other, id, "exclusive-no"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
