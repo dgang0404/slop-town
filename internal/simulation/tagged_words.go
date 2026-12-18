@@ -183,7 +183,7 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 	n := uint64(0)
 	return roleSlot.ReplaceAllStringFunc(body, func(slot string) string {
 		// Work and narration already use {verb} for a known action.
-		if _, ok := vars[slot[1:len(slot)-1]]; ok {
+		if _, ok := vars[slot[1:len(slot)-1]]; ok || slot == "{phrase}" {
 			return slot
 		}
 		var choices, fresh []string

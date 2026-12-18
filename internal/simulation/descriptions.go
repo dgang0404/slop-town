@@ -7,7 +7,7 @@ var roomLines = []string{"room-threshold", "room-hush", "room-light", "room-cloc
 var roomDetails = []string{"room-trail", "room-sill", "room-colour"}
 
 func descriptionIDs() []string {
-	return slices.Concat(roomLines, roomDetails, objectLines, passageIDs())
+	return slices.Concat(roomLines, roomDetails, objectLines, todayIDs, passageIDs())
 }
 
 func (b *Town) fragment(ids []string, m wordMoment, vars map[string]string) string {
@@ -23,6 +23,9 @@ func (b *Town) roomWords(at CellPosition, close bool) string {
 		m.place, m.key = PlaceHome, h.FloorID
 	} else if bz := b.businessAt(at); bz != nil && !b.isGraveyard(bz) {
 		m.place, m.key = bz.Kind, bz.FloorID
+		if b.isWorkplace(bz) {
+			m.place = b.workplaceKind()
+		}
 	} else {
 		return ""
 	}

@@ -48,3 +48,20 @@ func TestHistorySurvivesMovingAnItem(t *testing.T) {
 		t.Fatal("a maker's mark on food")
 	}
 }
+
+func TestAppearanceTodayFollowsActivity(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	id := b.TownsfolkID(1)
+	e := b.Entities[id]
+	e.Asleep = false
+	e.ReadingFrom, e.BusyWith = 1, ActionStudy
+	b.Entities[id] = e
+	if line := b.appearanceToday(id); !strings.Contains(line, "reading") || strings.Contains(line, "{") {
+		t.Fatal(line)
+	}
+	e.ReadingFrom, e.BusyWith = 0, ""
+	b.Entities[id] = e
+	if strings.Contains(b.appearanceToday(id), "reading, one finger") {
+		t.Fatal("kept reading")
+	}
+}

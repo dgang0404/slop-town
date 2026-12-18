@@ -68,3 +68,19 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('noun','spice','nutmeg'),('noun','spice','cinnamon'),('noun','spice','ginger'),
  ('noun','comfort','soup'),('noun','comfort','jam'),('noun','comfort','stew'),
  ('phrase','when','just when I needed it'),('phrase','when','as a lovely surprise'),('phrase','when','safe and sound');
+
+INSERT INTO pattern VALUES
+ ('today-working','The {name} is {doing} {thing}, {adverb:gently} and without looking up.'),
+ ('today-wind','The wind has left the {name} with {phrase:wind}.'),
+ ('today-wet','The {name} has {phrase:rain} on one shoulder.'),
+ ('today-cold','The {name} breathes {adverb:gently} into cupped hands.'),
+ ('today-reading','The {name} is reading, one finger {verb-ing:following} the line.'),
+ ('shift-answer','I can see to {thing} at the {workplace}.'),
+ ('shift-place','I can be at the {workplace} {adverb:soon}.'),
+ ('shift-noon','{phrase:noon}.');
+INSERT INTO slot_word(role,list,word) VALUES
+ ('phrase','wind','a collar standing straight up'),('phrase','wind','a sleeve turned inside out at the cuff'),
+ ('phrase','rain','a dark patch'),('phrase','rain','a little constellation of drops'),
+ ('verb-ing','following','following'),('verb-ing','following','tracing'),('verb-ing','following','tracking'),
+ ('adverb','soon','soon'),('adverb','soon','in a bit'),('adverb','soon','shortly'),
+ ('phrase','noon','At noon'),('phrase','noon','Midday'),('phrase','noon','When the clock strikes twelve');

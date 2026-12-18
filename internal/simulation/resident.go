@@ -266,7 +266,7 @@ func (b *Town) alreadyBridged(owner, to string) bool {
 
 // “At noon” is a light reply for the porter and a heavy one for the baker who hears it.
 func (b *Town) weighDeliveryTime(event Event) {
-	if event.Payload.Dialogue.Words != "At noon." {
+	if event.Payload.Dialogue.Statement.Topic != "noon" {
 		return
 	}
 	speaker := b.Entities[event.ActorID].Placement.Cell
@@ -301,7 +301,7 @@ func (b *Town) residentBothCircles(speaker string) []spatialEffect {
 	if !hasCheckIn || (!hasHeard && !hasMissed) {
 		return nil
 	}
-	aside, asideLine := heard, "At noon."
+	aside, asideLine := heard, b.lineAt("shift-noon", "", nil, wordMoment{person: speaker, tick: b.now})
 	if !hasHeard {
 		aside, asideLine = missed, b.repeatWords()
 	}
@@ -313,12 +313,15 @@ func (b *Town) residentBothCircles(speaker string) []spatialEffect {
 			return spatialEffect{}
 		}
 		x := Exchange{Words: words, Statement: SpeechLine{Intent: "both"}}
+		if hasHeard && words == asideLine {
+			x.Statement.Topic = "noon"
+		}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: to, Dialogue: x},
 			message: b.dialogueMessage(x, b.Entities[to].Name), entityID: speaker, entity: b.Entities[speaker]}
 	}
 	var effects []spatialEffect
 	if b.shiftTalkTo(checkIn.Subject) { // A coworker's check-in, not one overheard from outside (shift_talk.go).
-		if effect := say(checkIn.Subject, "Two trays."); effect.kind != "" {
+		if effect := say(checkIn.Subject, b.shiftAnswer(speaker)); effect.kind != "" {
 			effects = append(effects, effect)
 		}
 	}

@@ -95,6 +95,11 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	}
 	finding += "."
 	if inReach(observer, at) && !b.dimAt(at) {
+		if target.Kind == Actor {
+			if line := b.appearanceToday(ref); line != "" {
+				finding += " " + line
+			}
+		}
 		if target.Kind == Door {
 			if plaque := b.doorText(ref); plaque != "" {
 				finding += " " + plaque

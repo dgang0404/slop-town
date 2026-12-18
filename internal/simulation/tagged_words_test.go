@@ -22,6 +22,9 @@ func TestRoleSlotsAndPackWords(t *testing.T) {
 	}
 	for id, body := range b.Phrases {
 		for _, slot := range roleSlot.FindAllString(body, -1) {
+			if slot == "{phrase}" {
+				continue
+			} // Supplied observations use the bare fact slot.
 			if len(b.Words[slot]) < 2 {
 				t.Errorf("%s has no alternatives for %s", id, slot)
 			}
@@ -38,7 +41,7 @@ func TestRoleSlotsAndPackWords(t *testing.T) {
 				t.Fatal(line)
 			}
 			for _, v := range []string{"Goodness", "ambling"} {
-				if strings.Contains(line, v) {
+				if strings.Contains(" "+line, " "+v) {
 					seen[v] = true
 					if v == "ambling" && place != "street" {
 						t.Fatal(line)
