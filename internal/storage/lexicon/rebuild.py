@@ -78,7 +78,6 @@ def main(args):
         shutil.copyfile(out, new)
         os.chmod(new, os.stat(path).st_mode & 0o777)  # Keep the file's permissions.
         os.replace(new, path)
-        out = None
         print("Rebuilt words.sqlite3 from the SQL files.")
         return 0
     finally:
