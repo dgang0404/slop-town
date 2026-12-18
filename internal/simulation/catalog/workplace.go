@@ -111,6 +111,7 @@ type Ware struct {
 	Name        string `json:"name"`
 	Least, Most int64
 	Food        bool `json:",omitempty"`
+	Drink       bool `json:",omitempty"` // Food that's drunk.
 }
 
 // Setting is an era a town can be set in (docs/plans/workplaces-and-economy.md):

@@ -226,6 +226,10 @@ type SpatialEntity struct {
 	WakeAt               int64            `json:",omitempty"` // When a sleeping townsperson wakes (night.go).
 	SleptNight           int64            `json:",omitempty"` // The day whose night they last went to bed (night.go).
 	WokeAt               int64            `json:",omitempty"` // When they last woke (hunger.go).
+	ToiletBy             int64            `json:",omitempty"` // When they next need to go, and when putting it off starts to tell (toilet.go).
+	ToiletWorse          int64            `json:",omitempty"`
+	ToiletWent           int64            `json:",omitempty"` // The tick they last went, and one more.
+	Drink                bool             `json:",omitempty"` // Food that's drunk, not eaten.
 	Hungry               bool             `json:",omitempty"` // Not eaten for a waking day: tires sooner, weaker. Hidden but felt (hunger.go).
 	DaysUnfed            int              `json:",omitempty"` // Wakings in a row with no meal since the last (famished.go).
 	FamishedLine         string           `json:",omitempty"` // The last hunger line told, so the next is another (famished.go).
@@ -634,7 +638,8 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := b.addStreetFurniture(); err != nil {
 			return nil, err
 		}
-		b.startAtHome() // town_ground.go
+		b.addConveniences() // toilet.go
+		b.startAtHome()     // town_ground.go
 		b.startKnown()
 		b.addQuests()
 		b.addPurposes() // Once the past, the homes and every door are there (purposes.go).
@@ -1006,6 +1011,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validFamished(id, e); err != nil { // famished.go
+			return err
+		}
+		if err := b.validToilet(id, e); err != nil {
 			return err
 		}
 		if err := b.validHunger(id, e); err != nil { // hunger.go

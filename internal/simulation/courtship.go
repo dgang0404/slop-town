@@ -223,7 +223,7 @@ func (b *Town) acceptsWalkOut(id, other string, day int64) bool {
 		hoping = b.rangeFor("hope/answer/"+id, 2, 4)
 	}
 	return b.check("close/answer/"+id+"/"+other, uint64(day), b.rangeFor("close/target/"+id, 11, 15)+modifier(e.Careful),
-		min(e.DrawnTo[other], 5), min(e.Affection[other]/2, 4), e.Trust[other]/2, e.Mood, modifier(b.Entities[other].Charm), hoping)
+		min(e.DrawnTo[other], 5), min(e.Affection[other]/2, 4), e.Trust[other]/2, e.Mood, modifier(b.charmNow(b.Entities[other])), hoping)
 }
 
 func (b *Town) beginWalkingOut(a, c string, day int64) {
@@ -318,7 +318,7 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 	if g, ok := b.hoping(id); ok && g.ID == goalLove {
 		chance *= b.rangeFor("hope/try/"+id, 2, drawnAskMost)
 	}
-	chance += e.Outgoing + e.Charm + e.Mood
+	chance += e.Outgoing + b.charmNow(e) + e.Mood
 	if !b.chance("close/try/"+id, uint64(tick), uint64(1000), int64(chance)) {
 		return planned
 	}

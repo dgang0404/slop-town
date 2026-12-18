@@ -53,7 +53,7 @@ func (b *Town) saysYesToDate(id, asker string, day int64) bool {
 	leaning := min(3, max(-3, b.loveShift(id, asker, "casual")+b.loveShift(asker, id, "casual")))
 	target := b.rangeFor("date/target/"+id, 10, 14) + modifier(e.Careful)
 	return b.check("date/answer/"+id+"/"+asker, uint64(day), target,
-		liking, drawn, e.Trust[asker]/2, modifier(e.Warm), modifier(a.Charm), e.Mood, hoping, manner, leaning)
+		liking, drawn, e.Trust[asker]/2, modifier(e.Warm), modifier(b.charmNow(a)), e.Mood, hoping, manner, leaning)
 }
 
 // sensesNoHope reports whether someone can tell that this person could never

@@ -245,6 +245,7 @@ CREATE TABLE shop_ware (
     least INTEGER NOT NULL CHECK (least > 0),
     most INTEGER NOT NULL CHECK (most >= least),
     food INTEGER NOT NULL DEFAULT 0 CHECK (food IN (0, 1)),
+    drink INTEGER NOT NULL DEFAULT 0 CHECK (drink IN (0, 1) AND drink <= food), -- 1 for food that's drunk.
     PRIMARY KEY (kind, list_order)
 ) WITHOUT ROWID;
 INSERT INTO shop_ware(kind, list_order, name, least, most, food) VALUES
@@ -432,3 +433,5 @@ INSERT INTO shop_ware(kind, list_order, name, least, most, food) VALUES
  ('confectionery', 1, 'slice of cake', 3, 6, 1), ('confectionery', 2, 'iced bun', 1, 3, 1),
  ('cookhouse', 1, 'bowl of stew', 3, 6, 1), ('cookhouse', 2, 'plate of eggs', 3, 5, 1),
  ('restaurant', 1, 'plate of fish', 8, 14, 1), ('restaurant', 2, 'bowl of soup', 4, 7, 1);
+
+UPDATE shop_ware SET drink = 1 WHERE name IN ('pot of tea','pint of ale','cup of coffee','bottle of ale');

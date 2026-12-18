@@ -147,6 +147,9 @@ func (b *Town) eatLine(item SpatialEntity) string {
 		return b.fillPhrase("eat-egg", "You crack open the "+item.Name+" and eat the "+inside+" inside.",
 			map[string]string{"name": item.Name, "inside": inside})
 	}
+	if item.Drink {
+		return b.fillPhrase("drink-done", "You drink the "+item.Name+".", map[string]string{"name": item.Name})
+	}
 	return b.fillPhrase("eat-done", "You eat the "+item.Name+".", map[string]string{"name": item.Name})
 }
 

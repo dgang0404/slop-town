@@ -227,7 +227,7 @@ func (b *Town) hearArrest(event Event) {
 // heldAllows is what someone in the cell can do.
 func heldAllows(action ActionKind) bool {
 	switch action {
-	case ActionWait, ActionRest, ActionListen, ActionShout, ActionSpeak, ActionGreet, ActionIntroduce, ActionExamine, ActionRefuse, ActionRead:
+	case ActionWait, ActionRest, ActionListen, ActionShout, ActionSpeak, ActionGreet, ActionIntroduce, ActionExamine, ActionRefuse, ActionRead, ActionToilet:
 		return true
 	}
 	return false

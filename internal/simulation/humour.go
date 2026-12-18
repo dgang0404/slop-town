@@ -87,7 +87,7 @@ func (b *Town) amused(id, teller, style string, tick int64) bool {
 	}
 	// A check of how well it's told, by how much they like that sort of joke.
 	return b.check("laugh/"+id+"/"+teller+"/"+style, uint64(tick), b.rangeFor("laugh/target/"+id, 11, 14)+modifier(a.Nerves),
-		b.taste(id, style)-traitMiddle, a.Mood, modifier(b.Entities[teller].Charm), familiar, weighed)
+		b.taste(id, style)-traitMiddle, a.Mood, modifier(b.charmNow(b.Entities[teller])), familiar, weighed)
 }
 func (b *Town) tellJoke(id, other string, c DialogueChoice) spatialEffect {
 	outcome, gesture := "flat", "blank"
