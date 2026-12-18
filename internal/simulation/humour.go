@@ -40,6 +40,14 @@ func (b *Town) jokeChoices(id, other string) []DialogueChoice {
 	if style == "reserved" {
 		style = alt
 	}
+	if b.isChild(id) { // Jokes about funerals and debts sit oddly with the young.
+		if style == "dark" {
+			style = "silly"
+		}
+		if alt == "dark" {
+			alt = "silly"
+		}
+	}
 	choices := []DialogueChoice{b.socialChoice(id, other, style, "joke")}
 	if alt != style && b.chance("joke/extra/"+id, roll, maxOutgoing, int64(a.Curious)) {
 		choices = append(choices, b.socialChoice(id, other, alt, "joke"))
