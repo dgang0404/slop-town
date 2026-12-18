@@ -68,3 +68,11 @@ func TestMarkRoleAndForm(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestMarkRoleWithoutLiteralWords(t *testing.T) {
+	text := "They say “Oh! That's terrible.”"
+	got := markText(text, []simulation.TraceLine{{ID: "voice", Text: "{exclamation}! {phrase:answer}", Values: "Oh\x00That's terrible."}})
+	if !strings.Contains(got, "{Oh ← exclamation}! {That's terrible. ← phrase:answer}") || unmark(got) != text {
+		t.Fatal(got)
+	}
+}

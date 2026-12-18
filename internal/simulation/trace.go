@@ -4,6 +4,7 @@ package simulation
 // catalog gave it (slots still in braces), and whether the catalog had none
 // so the code's own fallback was used.
 type TraceLine struct {
+	Values   string // Exact slot values, separated by NUL, in template order.
 	ID       string
 	Text     string
 	Fallback bool

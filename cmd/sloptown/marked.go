@@ -165,6 +165,24 @@ func markText(text string, used []simulation.TraceLine) string {
 	var matches []lineMatch
 	for _, line := range used {
 		re, weight := linePattern(line.Text)
+		if line.Values != "" {
+			parts := slotPattern.Split(strings.TrimSpace(line.Text), -1)
+			values := strings.Split(line.Values, "\x00")
+			if len(parts) == len(values)+1 {
+				var pat strings.Builder
+				pat.WriteString("(?i)")
+				for i, v := range values {
+					lit := regexp.QuoteMeta(parts[i])
+					if strings.HasSuffix(lit, "the ") || strings.HasSuffix(lit, "The ") {
+						lit = lit[:len(lit)-4] + "(?:the )?"
+					}
+					pat.WriteString(lit + "(" + regexp.QuoteMeta(v) + ")")
+				}
+				pat.WriteString(regexp.QuoteMeta(parts[len(values)]))
+				re = regexp.MustCompile(pat.String())
+				weight = len(pat.String()) + len(text) // Exact fillings beat guesses.
+			}
+		}
 		if re == nil {
 			continue
 		}

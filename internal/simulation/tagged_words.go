@@ -158,6 +158,11 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 	if !strings.Contains(body, "{") {
 		return body
 	}
+	var picks map[string][]string
+	if Trace != nil {
+		picks = map[string][]string{}
+		defer b.traceWords(id, body, vars, picks)
+	}
 	if strings.Contains(body, "{workplace}") && vars["workplace"] == "" {
 		body = strings.ReplaceAll(body, "{workplace}", b.Workplace())
 	}
@@ -175,13 +180,13 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 		e := b.Entities[m.person]
 		key += fmt.Sprintf("/%s/%d/%d/%d/%d/%d", m.person, e.Outgoing, e.Careful, e.Warm, e.Nerves, e.Curious)
 		if !m.stable {
-			key += fmt.Sprintf("/%d/%s", m.tick, b.moodState(m.person))
+			key += "/" + b.moodState(m.person)
 		}
 		if m.place == "" {
 			m.place = b.placeKind(e.Placement.Cell)
 		}
 	}
-	body = b.fillSlots(body, key)
+	body = b.fillSlotsRecording(body, key, picks)
 	used := map[string]bool{}
 	n := uint64(0)
 	return roleSlot.ReplaceAllStringFunc(body, func(slot string) string {
@@ -209,6 +214,9 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 			return strings.ReplaceAll(plain, "_", " ")
 		}
 		pick := choices[seededSample(b.Seed, "form/"+key+slot, n)%uint64(len(choices))]
+		if picks != nil {
+			picks[slot] = append(picks[slot], pick)
+		}
 		used[pick] = true
 		n++
 		return pick
@@ -217,4 +225,32 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 
 func (b *Town) lineAt(id, fallback string, vars map[string]string, m wordMoment) string {
 	return b.dropTheBeforeNames(fillVars(b.wordsAt(b.phraseBody(id, fallback), id, vars, m), vars), vars)
+}
+
+var tracedSlot = regexp.MustCompile(`\{~?[a-zA-Z0-9_:-]+\}`)
+
+// Record the actual picks while they are in hand. This also covers very
+// short lines and complete utterances drawn from a single phrase slot.
+func (b *Town) traceWords(id, body string, vars map[string]string, picks map[string][]string) {
+	var values []string
+	for _, slot := range tracedSlot.FindAllString(body, -1) {
+		value := vars[slot[1:len(slot)-1]]
+		if list := picks[slot]; len(list) > 0 {
+			value, picks[slot] = list[0], list[1:]
+		} else if slot == "{workplace}" && value == "" {
+			value = b.Workplace()
+		}
+		if value == "" {
+			return
+		}
+		values = append(values, value)
+	}
+	if len(values) == 0 {
+		return
+	}
+	line := TraceLine{ID: id, Text: body, Values: strings.Join(values, "\x00"), Fallback: b.Phrases[id] == ""}
+	if b.Content != nil {
+		line.Pack = b.Content.VoiceFrom[id]
+	}
+	Trace(line)
 }

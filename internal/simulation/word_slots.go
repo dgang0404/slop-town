@@ -87,7 +87,8 @@ func (b *Town) slotKey(id string, vars map[string]string) string {
 }
 
 // fillSlots puts a word from its list in each {~list} slot, seeded on key.
-func (b *Town) fillSlots(text, key string) string {
+func (b *Town) fillSlots(text, key string) string { return b.fillSlotsRecording(text, key, nil) }
+func (b *Town) fillSlotsRecording(text, key string, picks map[string][]string) string {
 	if !strings.Contains(text, "{~") {
 		return text
 	}
@@ -105,6 +106,9 @@ func (b *Town) fillSlots(text, key string) string {
 			pick = (pick + 1) % len(words)
 		}
 		used[name] = append(used[name], pick)
+		if picks != nil {
+			picks[slot] = append(picks[slot], words[pick])
+		}
 		return words[pick]
 	})
 }
