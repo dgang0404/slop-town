@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// The body is found by whoever comes across it, at no fixed hour, and the
+// town hears the next morning who that was.
+func TestWhoeverComesAcrossTheBody(t *testing.T) {
+	t.Parallel()
+	hours, finders := map[int64]bool{}, 0
+	for seed := range int64(8) {
+		c := mysteryTown(t, seed)
+		awayFromIt(c)
+		news := ""
+		for minute := 0; minute < 3*minutesPerDay && !c.town.Mystery.Found; minute++ {
+			r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
+			if r.Status != "accepted" {
+				t.Fatal(seed, minute, r)
+			}
+			news = r.Message
+		}
+		b := c.town
+		m := b.Mystery
+		if !m.Done {
+			continue
+		}
+		if !m.Found || townDay(m.FoundTick) != townDay(m.CrimeTick)+1 || b.ClockMinute(m.FoundTick) < wordEarliest {
+			t.Fatal(seed, "the town heard at the wrong time", m)
+		}
+		hours[b.ClockMinute(m.FoundTick)] = true
+		if !strings.Contains(news, b.finderLine(player)) {
+			t.Fatal(seed, news)
+		}
+		if id := m.FoundBy; id != "" {
+			finders++
+			if id == m.Culprit || b.isChild(id) || !slices.ContainsFunc(b.Notebooks[id], func(n NotebookEntry) bool { return n.Action == SightBody && n.Subject == m.Victim }) {
+				t.Fatal(seed, "the finder", id)
+			}
+			beats, err := c.StoryBeats(id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.ContainsFunc(beats, func(x Beat) bool { return x.Kind == BeatFoundDead }) || slices.ContainsFunc(beats, func(x Beat) bool { return x.Kind == BeatDeath }) {
+				t.Fatal(seed, "finding them wasn't a moment of the finder's story")
+			}
+		}
+		if !restores(t, b, c) {
+			t.Fatal(seed, b.Validate())
+		}
+	}
+	if len(hours) < 3 || finders == 0 {
+		t.Fatal("always the same way", hours, finders)
+	}
+}
+
+// The player finds the body by coming close, and the culprit keeps quiet.
+func TestThePlayerCanFindTheBody(t *testing.T) {
+	t.Parallel()
+	c := mysteryTown(t, 1)
+	awayFromIt(c)
+	for minute := 0; minute < 3*minutesPerDay && !c.town.Mystery.Done; minute++ {
+		c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
+	}
+	b := c.town
+	m := b.Mystery
+	if !m.Done || m.Found {
+		t.Fatal(m)
+	}
+	withMystery(b, func(m *Mystery) { m.FoundBy, m.SeenTick = "", 0 })
+	for _, id := range b.sortedActors() { // Nobody else is about.
+		if id != m.Victim && id != player {
+			withTraits(b, id, func(e *SpatialEntity) { e.Asleep = true })
+		}
+	}
+	withTraits(b, m.Culprit, func(e *SpatialEntity) { e.Asleep = false })
+	moveTo(b, m.Culprit, Placement{Cell: b.Entities[m.Victim].Placement.Cell})
+	if who := b.comesAcross(m.Victim); who != "" {
+		t.Fatal("found by", who)
+	}
+	withTraits(b, player, func(e *SpatialEntity) { e.Asleep, e.HiddenBehind = false, "" })
+	moveTo(b, player, Placement{Cell: b.Entities[m.Victim].Placement.Cell})
+	if who := b.comesAcross(m.Victim); who != player {
+		t.Fatal("the player walked past", who)
+	}
+	r := c.Submit(player, spatialProposal(c, "look", ActionWait, ActionArgs{}))
+	if r.Status != "accepted" || !strings.Contains(r.Message, "quite still") || c.town.Mystery.FoundBy != player || c.town.Mystery.Found {
+		t.Fatal(r.Message, c.town.Mystery)
+	}
+}
+
+func TestBrokenFindingsAreRejected(t *testing.T) {
+	t.Parallel()
+	for name, breakIt := range map[string]func(*Mystery){
+		"nobody, but when": func(m *Mystery) { m.SeenTick = 5 },
+		"before the deed":  func(m *Mystery) { m.FoundBy, m.SeenTick = player, 5 },
+	} {
+		b := mysteryTown(t, 42).town
+		withMystery(b, breakIt)
+		if b.Validate() == nil {
+			t.Fatal(name, "was accepted")
+		}
+	}
+}

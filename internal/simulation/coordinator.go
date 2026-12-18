@@ -494,8 +494,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			result.Message += "\n" + line // Days without food, in everything (famished.go).
 		}
 		for _, e := range events {
+			if e.Kind == BodyComeAcross && e.ActorID == actorID {
+				result.Message += "\n" + nextTown.comeAcrossMessage() // body_found.go
+			}
 			if e.Kind == "body_found" && nextTown.FoundLine() != "" {
-				result.Message += "\n" + nextTown.FoundLine() // News the whole town hears (crime.go).
+				result.Message += "\n" + nextTown.foundLineFor(actorID) // News the whole town hears (crime.go).
 			}
 		}
 		if news := nextTown.mysteryNews(town, actorID); news != "" {

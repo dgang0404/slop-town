@@ -45,7 +45,7 @@ func (b *Town) townChanges(tick int64) {
 			b.note(id, "item_wilted", EventPayload{Target: id})
 		}
 	}
-	b.findBody(tick)     // A mystery's victim, the morning after (crime.go).
+	b.findBody(tick)     // A mystery's victim (body_found.go).
 	b.layEggs(tick)      // food_eggs.go
 	b.supplyRounds(tick) // supply_chains.go
 	b.payWages(tick)     // money.go

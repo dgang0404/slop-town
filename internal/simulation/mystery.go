@@ -143,7 +143,9 @@ type Mystery struct {
 	Confided string   `json:",omitempty"` // Who the culprit told (confide.go).
 	FearTick int64    `json:",omitempty"` // The first feared encounter, in a sized town.
 	// With the law (mystery_law.go).
-	FoundTick int64  `json:",omitempty"` // When the body was found.
+	FoundTick int64  `json:",omitempty"` // When the town heard of it.
+	FoundBy   string `json:",omitempty"` // Who came across the body (body_found.go).
+	SeenTick  int64  `json:",omitempty"` // When they did.
 	Outcome   string `json:",omitempty"` // taken, owned_up or got_away.
 	OwningUp  bool   `json:",omitempty"` // The culprit is on their way to own up.
 	// Laying out (laying_out.go).

@@ -98,7 +98,11 @@ func (b *Town) note(actor, kind string, payload EventPayload) {
 func (b *Town) recordChanges(events []Event) []Event {
 	turn := events[0]
 	for _, n := range b.notes {
-		events = append(events, turn.child(events[len(events)-1].Sequence+1, n.actor, "town", n.kind, n.payload))
+		event := turn.child(events[len(events)-1].Sequence+1, n.actor, "town", n.kind, n.payload)
+		events = append(events, event)
+		if n.kind == BodyComeAcross { // What they found is theirs to tell (body_found.go).
+			b.appendSighting(n.actor, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: n.payload.Target, Action: SightBody})
+		}
 	}
 	b.notes = nil
 	return events

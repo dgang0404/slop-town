@@ -54,7 +54,7 @@ func (b *Town) mourns(id string) string {
 	}
 	v := b.Entities[m.Victim]
 	close := b.related(id, m.Victim) || b.Entities[id].Partner == m.Victim || v.Partner == id
-	knows := m.Found || slices.ContainsFunc(b.Notebooks[id], func(n NotebookEntry) bool { return n.Action == SightFall })
+	knows := m.Found || m.FoundBy == id || slices.ContainsFunc(b.Notebooks[id], func(n NotebookEntry) bool { return n.Action == SightFall })
 	if !close || !knows {
 		return ""
 	}

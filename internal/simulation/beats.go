@@ -161,6 +161,11 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 			}):
 				add(BeatSawTaken, p.Target)
 			}
+		case BodyComeAcross: // Coming across them (body_found.go).
+			if e.ActorID == actor && !knewDead[p.Target] {
+				knewDead[p.Target] = true
+				add(BeatFoundDead, p.Target)
+			}
 		case BodyBuried:
 			if slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool {
 				return n.Action == SightBurial && n.SourceSequence == e.Sequence
