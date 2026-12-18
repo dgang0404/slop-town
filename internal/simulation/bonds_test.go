@@ -78,3 +78,29 @@ func TestFeltLossWeights(t *testing.T) {
 		t.Fatal("duration and ending had no effect")
 	}
 }
+
+func TestBondSeededCoupleCanPart(t *testing.T) {
+	for seed := int64(1); seed <= 12; seed++ {
+		b := villageAt(t, Easy, seed).town
+		for _, a := range b.sortedActors() {
+			e := b.Entities[a]
+			z := e.Partner
+			if !e.Married {
+				continue
+			}
+			b.separate(a, z, 1)
+			if !b.Entities[z].Bonds[a].Separated {
+				t.Fatal("not separated")
+			}
+			b.endTie(a, z, "divorce", 3)
+			if b.Entities[z].Partner != "" || b.Entities[a].Married {
+				t.Fatal("still together")
+			}
+			if err := b.Validate(); err != nil {
+				t.Fatal(err)
+			}
+			return
+		}
+	}
+	t.Fatal("no married couple")
+}

@@ -145,25 +145,35 @@ func (b *Town) fadeDrawn(tick int64) {
 
 func (b *Town) maybeDrift(id string, day int64) {
 	e := b.Entities[id]
-	if e.WalkedDay == 0 || e.Married || e.Partner == "" {
-		return
+	for _, z := range b.sortedActors() {
+		if id == z {
+			continue
+		}
+		r := e.Bonds[z]
+		love := z == e.Partner
+		if !love && r.Rank == 0 || r.Estranged || r.Separated {
+			continue
+		}
+		them := b.Entities[z]
+		if them.Dead || e.Dead {
+			continue
+		}
+		last := max(int64(1), r.Last, them.Bonds[id].Last, r.Since, e.SeenLast[z], them.SeenLast[id])
+		if love {
+			last = max(last, e.DrawnMet[z], them.DrawnMet[id], e.WalkedDay)
+		}
+		if day-last < int64(b.rangeFor("apart/"+id, 8, 14)) {
+			continue
+		}
+		if love && (e.DrawnTo[z] > 0 || them.DrawnTo[id] > 0) {
+			continue
+		}
+		if e.Married && love {
+			b.separate(id, z, day)
+		} else {
+			b.endTie(id, z, "drift", day)
+		}
 	}
-	other := e.Partner
-	them := b.Entities[other]
-	if them.WalkedDay == 0 || them.Married {
-		return
-	}
-	gap := 8 + int(seededSample(b.Seed, "close/drift/"+id, 0)%7) // 8 to 14 days.
-	if e.DrawnTo[other] > 0 || them.DrawnTo[id] > 0 {
-		return
-	}
-	last := max(e.DrawnMet[other], them.DrawnMet[id])
-	if last != 0 && day-last < int64(gap) {
-		return
-	}
-	e.Partner, e.WalkedDay = "", 0
-	them.Partner, them.WalkedDay = "", 0
-	b.Entities[id], b.Entities[other] = e, them
 }
 
 func (b *Town) readyToWalkOut(id, other string) bool {
@@ -231,6 +241,7 @@ func (b *Town) beginWalkingOut(a, c string, day int64) {
 		e.WalkedDay = max(day, 1)
 		e.DrawnMet = setDay(e.DrawnMet, other, max(day, 1))
 		b.Entities[id] = e
+		b.changeBond(id, other, func(r *Bond) { r.Former = false; r.Since = day; r.Last = day })
 	}
 }
 

@@ -286,6 +286,15 @@ func (b *Town) isChild(id string) bool { return len(b.Entities[id].Parents) > 0 
 // validHousehold checks who lives together: one person, or a married couple
 // and their children.
 func (b *Town) validHousehold(members []string) error {
+	if len(members) >= 2 && b.Entities[members[0]].Bonds[members[1]].Former {
+		parents := slices.Sorted(slices.Values(members[:2]))
+		for _, child := range members[2:] {
+			if !slices.Equal(b.Entities[child].Parents, parents) {
+				return fmt.Errorf("invalid shared household")
+			}
+		}
+		return nil
+	}
 	if len(members) == 2 && b.Entities[members[0]].Partner == members[1] {
 		return nil
 	}
@@ -331,8 +340,11 @@ func (b *Town) validFamilies() error {
 			return fmt.Errorf("%q doesn't live with their parents", id)
 		}
 		if len(e.Parents) > 0 {
+			if len(e.Parents) != 2 {
+				return fmt.Errorf("invalid parents for %q", id)
+			}
 			a, c := b.Entities[e.Parents[0]], b.Entities[e.Parents[1]]
-			if len(e.Parents) != 2 || !slices.IsSorted(e.Parents) || !a.Married || a.Partner != e.Parents[1] || c.Partner != e.Parents[0] || len(a.Parents) > 0 {
+			if len(e.Parents) != 2 || !slices.IsSorted(e.Parents) || (!a.Married || a.Partner != e.Parents[1] || c.Partner != e.Parents[0]) && !a.Bonds[e.Parents[1]].Former || len(a.Parents) > 0 {
 				return fmt.Errorf("invalid parents for %q", id)
 			}
 		}

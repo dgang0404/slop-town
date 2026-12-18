@@ -6,11 +6,13 @@ import "maps"
 // Records are directional. Mutual choices are written to both notebooks of
 // relationships only once an event is committed to the staged town.
 type Bond struct {
-	RefusedUntil, Since, Last, LastTalk int64
-	Engaged                             bool
-	Outings, Support                    int
-	LastOuting                          string
-	Rank                                int
+	RefusedUntil, Since, Last, LastTalk           int64
+	AtOdds, Separated, Estranged, Former, Jealous bool
+	SpaceBy                                       string
+	Engaged                                       bool
+	Outings, Support                              int
+	LastOuting                                    string
+	Rank                                          int
 }
 
 func (b *Town) changeBond(a, z string, change func(*Bond)) {
@@ -96,11 +98,14 @@ func (b *Town) bondChoices(a, z string) []DialogueChoice {
 	e := b.Entities[a]
 	r := e.Bonds[z]
 	day := townDay(b.now)
-	if a == z || !e.aware() || !b.Entities[z].aware() || day <= r.RefusedUntil {
+	if a == z || !e.aware() || !b.Entities[z].aware() {
 		return nil
 	}
 	var choices []DialogueChoice
 	add := func(key string) { choices = append(choices, b.socialChoice(a, z, key, "bond")) }
+	if b.conflictChoices(a, z, r, add) || day <= r.RefusedUntil {
+		return choices
+	}
 	b.commitmentChoices(a, z, r, add)
 	if e.Partner == z || r.Rank > 0 || b.kin(a, z) {
 		if b.mourns(z) != "" || b.Entities[z].Mood < 0 {
@@ -162,6 +167,9 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 		}
 		topic = "flirt"
 	}
+	if unilateral(topic) {
+		answer = "yes"
+	}
 	x := Exchange{Statement: c.Line, Words: c.Words, Delivery: answer, Reply: b.socialLine(z, a, topic+"-"+answer)}
 	return b.socialEffect(a, z, x)
 }
@@ -173,6 +181,9 @@ func (b *Town) applyBond(e Event) {
 	a, z := e.ActorID, e.Payload.Target
 	day := townDay(e.Tick)
 	topic := x.Statement.Topic
+	if b.applyConflict(e) {
+		return
+	}
 	if topic == "outing" {
 		b.finishTrip(a, z, x.Delivery == "yes")
 		return
@@ -211,6 +222,12 @@ func (b *Town) applyBond(e Event) {
 func (b *Town) bondReactions(e Event) []reaction {
 	x := e.Payload.Dialogue
 	a, z := e.ActorID, e.Payload.Target
+	if x.Statement.Topic == "quarrel" {
+		return []reaction{{who: a, about: z, kind: memoryQuarel, feeling: feelIrritated, steps: b.rangeFor("argument/"+a, 1, maxFeeling)}, {who: z, about: a, kind: memoryQuarel, feeling: feelIrritated, steps: b.rangeFor("argument/"+z, 1, maxFeeling)}}
+	}
+	if unilateral(x.Statement.Topic) {
+		return nil
+	}
 	if x.Delivery != "yes" && x.Statement.Topic == "outing" {
 		return []reaction{{who: a, about: z, feeling: feelLow, steps: 1}, {who: z, about: a, feeling: feelIrritated, steps: 1}}
 	}
@@ -238,7 +255,7 @@ func (b *Town) bondTurn(scope Scope, a string, tick int64, planned spatialEffect
 		if t := e.Bonds[z].LastTalk; t > 0 && townDay(t) == townDay(tick) {
 			continue
 		}
-		choices := b.bondChoices(a, z)
+		choices := b.residentBonds(a, z)
 		if len(choices) == 0 {
 			continue
 		}

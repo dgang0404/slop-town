@@ -214,16 +214,18 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	saved := b.now
 	b.now = clock.Tick()
 	defer func() { b.now = saved }()
-	b.wakeUp(clock.Tick())                                     // Those whose night is over wake (night.go).
-	b.stopToTalk(primary, clock.Tick())                        // Someone spoken to stops a while (talk_pause.go).
-	faces := b.noticeRegulars(primary.Scope, clock.Tick())     // Faces seen at the same place (regulars.go).
-	b.fadeDrawn(clock.Tick())                                  // courtship.go
+	b.wakeUp(clock.Tick())                                 // Those whose night is over wake (night.go).
+	b.stopToTalk(primary, clock.Tick())                    // Someone spoken to stops a while (talk_pause.go).
+	faces := b.noticeRegulars(primary.Scope, clock.Tick()) // Faces seen at the same place (regulars.go).
+	if clock.Tick() == 1 || townDay(clock.Tick()) != townDay(clock.Tick()-1) {
+		b.fadeDrawn(clock.Tick())
+	}
 	b.spendTimeTogether(clock.Tick())                          // trust_earned.go
 	events, err := b.applyFaces(primary, events, clock, faces) // faces_met.go
 	if err != nil {
 		return nil, nil, err
 	}
-	b.fadeDrawn(clock.Tick()) // courtship.go
+
 	events, err = b.applyHobbyMeetings(primary, events, clock)
 	if err != nil {
 		return nil, nil, err

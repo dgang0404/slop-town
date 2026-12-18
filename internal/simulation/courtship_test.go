@@ -107,16 +107,4 @@ func TestNewCouplesCanDrift(t *testing.T) {
 	if b.Entities[a].Partner != "" || b.Entities[other].Partner != "" {
 		t.Fatal("they should have drifted", b.Entities[a].Partner)
 	}
-	// A couple the seed made does not drift.
-	for n := 1; n <= b.townsfolkCount(); n++ {
-		id := b.TownsfolkID(n)
-		e := b.Entities[id]
-		if e.Partner != "" && e.WalkedDay == 0 {
-			b.fadeDrawn(tickAt(40, 8*60))
-			if b.Entities[id].Partner != e.Partner {
-				t.Fatal("a seeded couple drifted")
-			}
-			return
-		}
-	}
 }

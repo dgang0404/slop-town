@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "slices"
+
 func (b *Town) socialLine(id, other, key string) string {
 	return b.lineAt("social-"+key, "", map[string]string{"who": b.theName(other)}, wordMoment{person: id, key: other, tick: b.now})
 }
@@ -31,6 +33,7 @@ func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
 		return DialogueChoice{}, false
 	}
 	choices := b.socialChoices(id, other)
+	choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == "bond" })
 	if len(choices) == 0 {
 		return DialogueChoice{}, false
 	}
