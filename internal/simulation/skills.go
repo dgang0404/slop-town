@@ -9,6 +9,7 @@ import (
 )
 
 type Skill struct {
+	Steps   []Instruction
 	Subject string
 	Stats   []string
 }

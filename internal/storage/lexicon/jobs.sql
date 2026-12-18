@@ -175,3 +175,259 @@ INSERT INTO skill VALUES
  ('dancing','dancing','["coordination"]'), ('whittling','whittling','["coordination"]'),
  ('painting','painting','["coordination"]'), ('controls','getting around town','["intellect"]');
 INSERT INTO pattern SELECT 'skill-data',json_group_object(id,json_object('Subject',subject,'Stats',json(stats))) FROM skill;
+INSERT INTO pattern VALUES ('job-ask','{phrase:job-ask} {subject}?');
+INSERT INTO slot_word VALUES
+ ('phrase','job-ask','Could you explain','{}'),
+ ('phrase','job-ask','What should I know about','{}'),
+ ('phrase','job-ask','Could you tell me a little about','{"nature":"introverted"}');
+INSERT INTO pattern VALUES ('job-repeat','{phrase:job-repeat} about {subject}?');
+INSERT INTO slot_word VALUES
+ ('phrase','job-repeat','Could you go over that again','{}'),
+ ('phrase','job-repeat','Remind me what you said','{}');
+INSERT INTO pattern VALUES ('job-stranger','{phrase:job-stranger}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-stranger','I’d rather we knew each other a bit better first.','{}'),
+ ('phrase','job-stranger','I don’t usually teach people I barely know.','{}'),
+ ('phrase','job-stranger','Ask someone else for now.','{"nature":"prickly"}');
+INSERT INTO pattern VALUES ('job-busy','{phrase:job-busy}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-busy','I’m busy just now. Catch me when I’m done.','{}'),
+ ('phrase','job-busy','Could you come back a bit later?','{}'),
+ ('phrase','job-busy','Give me a moment to finish up first.','{"mood":"weary"}');
+INSERT INTO pattern VALUES ('job-limit','{phrase:job-limit}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-limit','That’s as far as I’ve got myself.','{}'),
+ ('phrase','job-limit','You’ll want someone more experienced for the next bit.','{}');
+INSERT INTO pattern VALUES ('job-plain','{phrase:job-plain}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-plain','Here’s how I do it.','{}'),
+ ('phrase','job-plain','Let’s take it a step at a time.','{}');
+INSERT INTO pattern VALUES ('job-warm','{phrase:job-warm}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-warm','I’d be happy to help.','{}'),
+ ('phrase','job-warm','Of course. Let’s go through it together.','{}'),
+ ('phrase','job-warm','Glad you asked!','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-prickly','{phrase:job-prickly}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-prickly','Pay attention.','{}'),
+ ('phrase','job-prickly','All right, listen carefully.','{}'),
+ ('phrase','job-prickly','I’ll keep it short.','{"nature":"prickly"}');
+
+CREATE TABLE how_to(subject TEXT REFERENCES skill(id),step INTEGER,depth INTEGER,rule TEXT,words TEXT,PRIMARY KEY(subject,step));
+CREATE TABLE how_to_voice(nature TEXT PRIMARY KEY,opener TEXT);
+INSERT INTO how_to_voice VALUES ('plain','job-plain'),('warm','job-warm'),('prickly','job-prickly');
+INSERT INTO pattern VALUES ('job-teach-making-station','{phrase:job-teach-making-station}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-making-station','Stand close to the equipment before you start.','{}'),
+ ('phrase','job-teach-making-station','Come right up to the station first.','{}');
+INSERT INTO how_to VALUES ('making',1,1,'station','job-teach-making-station');
+INSERT INTO pattern VALUES ('job-teach-making-work','{phrase:job-teach-making-work}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-making-work','You can get on with the job by saying work.','{}'),
+ ('phrase','job-teach-making-work','Say work and you’ll get started.','{}');
+INSERT INTO how_to VALUES ('making',2,1,'work','job-teach-making-work');
+INSERT INTO pattern VALUES ('job-teach-making-rest','{phrase:job-teach-making-rest}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-making-rest','Give your hands a rest between attempts.','{}'),
+ ('phrase','job-teach-making-rest','Leave a gap before practising again.','{}');
+INSERT INTO how_to VALUES ('making',3,3,'rest','job-teach-making-rest');
+INSERT INTO pattern VALUES ('job-teach-making-effort','{phrase:job-teach-making-effort}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-making-effort','Extra effort can help, but it tires you out.','{}'),
+ ('phrase','job-teach-making-effort','You can push harder if you have the energy.','{}');
+INSERT INTO how_to VALUES ('making',4,3,'effort','job-teach-making-effort');
+INSERT INTO pattern VALUES ('job-teach-making-practice','{phrase:job-teach-making-practice}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-making-practice','Keep coming back to it and your hands will learn.','{}'),
+ ('phrase','job-teach-making-practice','Practise regularly and the work gets easier.','{}');
+INSERT INTO how_to VALUES ('making',5,5,'practice','job-teach-making-practice');
+INSERT INTO pattern VALUES ('job-teach-making-condition','{phrase:job-teach-making-condition}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-making-condition','Eat before a long stretch of work.','{}'),
+ ('phrase','job-teach-making-condition','It’s harder to do fine work on an empty stomach.','{}');
+INSERT INTO how_to VALUES ('making',6,5,'condition','job-teach-making-condition');
+INSERT INTO pattern VALUES ('job-teach-serving-customer','{phrase:job-teach-serving-customer}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-serving-customer','Look for someone waiting at the counter.','{}'),
+ ('phrase','job-teach-serving-customer','See who’s come in before you start.','{}');
+INSERT INTO how_to VALUES ('serving',1,1,'customer','job-teach-serving-customer');
+INSERT INTO pattern VALUES ('job-teach-serving-talk','{phrase:job-teach-serving-talk}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-serving-talk','Ask what they need and listen to their answer.','{}'),
+ ('phrase','job-teach-serving-talk','Talk to them just as you would on the street.','{}');
+INSERT INTO how_to VALUES ('serving',2,1,'talk','job-teach-serving-talk');
+INSERT INTO pattern VALUES ('job-teach-carrying-load','{phrase:job-teach-carrying-load}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-carrying-load','Check you can lift the load.','{}'),
+ ('phrase','job-teach-carrying-load','You need to be strong enough to carry it.','{}');
+INSERT INTO how_to VALUES ('carrying',1,1,'load','job-teach-carrying-load');
+INSERT INTO pattern VALUES ('job-teach-carrying-delivery','{phrase:job-teach-carrying-delivery}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-carrying-delivery','Take supplies to the place that needs them.','{}'),
+ ('phrase','job-teach-carrying-delivery','Make sure the goods reach the right door.','{}');
+INSERT INTO how_to VALUES ('carrying',2,1,'delivery','job-teach-carrying-delivery');
+INSERT INTO pattern VALUES ('job-teach-watching-watch','{phrase:job-teach-watching-watch}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-watching-watch','Start by finding your post.','{}'),
+ ('phrase','job-teach-watching-watch','Get to your station first.','{}');
+INSERT INTO how_to VALUES ('watching',1,1,'watch','job-teach-watching-watch');
+INSERT INTO pattern VALUES ('job-teach-watching-notice','{phrase:job-teach-watching-notice}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-watching-notice','Pay attention to what’s in sight.','{}'),
+ ('phrase','job-teach-watching-notice','Keep an eye on what’s happening nearby.','{}');
+INSERT INTO how_to VALUES ('watching',2,1,'notice','job-teach-watching-notice');
+INSERT INTO pattern VALUES ('job-teach-keeping-desk','{phrase:job-teach-keeping-desk}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-keeping-desk','Do the paperwork at the desk.','{}'),
+ ('phrase','job-teach-keeping-desk','Stand by the desk to begin.','{}');
+INSERT INTO how_to VALUES ('keeping',1,1,'desk','job-teach-keeping-desk');
+INSERT INTO pattern VALUES ('job-teach-keeping-sorting','{phrase:job-teach-keeping-sorting}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-keeping-sorting','Earlier tickets go to the left.','{}'),
+ ('phrase','job-teach-keeping-sorting','Put a ticket on the right if it comes later.','{}');
+INSERT INTO how_to VALUES ('keeping',2,1,'sorting','job-teach-keeping-sorting');
+INSERT INTO pattern VALUES ('job-teach-tending-station','{phrase:job-teach-tending-station}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-tending-station','Start at your station.','{}'),
+ ('phrase','job-teach-tending-station','Come close enough to see what needs doing.','{}');
+INSERT INTO how_to VALUES ('tending',1,1,'station','job-teach-tending-station');
+INSERT INTO pattern VALUES ('job-teach-tending-practice','{phrase:job-teach-tending-practice}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-tending-practice','Keep practising, with a rest between sessions.','{}'),
+ ('phrase','job-teach-tending-practice','Take a breather before you practise again.','{}');
+INSERT INTO how_to VALUES ('tending',2,1,'practice','job-teach-tending-practice');
+INSERT INTO pattern VALUES ('job-teach-euchre-partners','{phrase:job-teach-euchre-partners}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-euchre-partners','Your partner sits opposite you.','{}'),
+ ('phrase','job-teach-euchre-partners','You and the player across from you are a team.','{}');
+INSERT INTO how_to VALUES ('euchre',1,1,'partners','job-teach-euchre-partners');
+INSERT INTO pattern VALUES ('job-teach-euchre-trump','{phrase:job-teach-euchre-trump}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-euchre-trump','You can choose trump or pass.','{}'),
+ ('phrase','job-teach-euchre-trump','When it’s your call, pick trump or pass.','{}');
+INSERT INTO how_to VALUES ('euchre',2,1,'trump','job-teach-euchre-trump');
+INSERT INTO pattern VALUES ('job-teach-euchre-follow','{phrase:job-teach-euchre-follow}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-euchre-follow','Follow the suit led if you can.','{}'),
+ ('phrase','job-teach-euchre-follow','If you hold the suit that was led, play it.','{}');
+INSERT INTO how_to VALUES ('euchre',3,3,'follow','job-teach-euchre-follow');
+INSERT INTO pattern VALUES ('job-teach-euchre-right','{phrase:job-teach-euchre-right}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-euchre-right','The jack of trump beats everything.','{}'),
+ ('phrase','job-teach-euchre-right','Nothing beats the jack of the trump suit.','{}');
+INSERT INTO how_to VALUES ('euchre',4,3,'right','job-teach-euchre-right');
+INSERT INTO pattern VALUES ('job-teach-euchre-left','{phrase:job-teach-euchre-left}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-euchre-left','The other jack of that colour counts as trump too.','{}'),
+ ('phrase','job-teach-euchre-left','Treat the other jack of the same colour as trump.','{}');
+INSERT INTO how_to VALUES ('euchre',5,5,'left','job-teach-euchre-left');
+INSERT INTO pattern VALUES ('job-teach-euchre-alone','{phrase:job-teach-euchre-alone}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-euchre-alone','You can try a hand without your partner.','{}'),
+ ('phrase','job-teach-euchre-alone','Going alone means your partner sits the hand out.','{}');
+INSERT INTO how_to VALUES ('euchre',6,5,'alone','job-teach-euchre-alone');
+INSERT INTO pattern VALUES ('job-teach-football-pitch','{phrase:job-teach-football-pitch}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-football-pitch','Find a pitch with room to play.','{}'),
+ ('phrase','job-teach-football-pitch','Start where there’s space for a kickabout.','{}');
+INSERT INTO how_to VALUES ('football',1,1,'pitch','job-teach-football-pitch');
+INSERT INTO pattern VALUES ('job-teach-football-team','{phrase:job-teach-football-team}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-football-team','You’ll need other people willing to join you.','{}'),
+ ('phrase','job-teach-football-team','Ask people nearby if they want a game.','{}');
+INSERT INTO how_to VALUES ('football',2,1,'team','job-teach-football-team');
+INSERT INTO pattern VALUES ('job-teach-football-passing','{phrase:job-teach-football-passing}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-football-passing','Pass to a teammate to keep the ball moving.','{}'),
+ ('phrase','job-teach-football-passing','You can pass instead of trying a shot.','{}');
+INSERT INTO how_to VALUES ('football',3,3,'passing','job-teach-football-passing');
+INSERT INTO pattern VALUES ('job-teach-football-shot','{phrase:job-teach-football-shot}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-football-shot','A shot gives you a chance at goal.','{}'),
+ ('phrase','job-teach-football-shot','Shoot when you’re ready to try for a goal.','{}');
+INSERT INTO how_to VALUES ('football',4,3,'shot','job-teach-football-shot');
+INSERT INTO pattern VALUES ('job-teach-football-practice','{phrase:job-teach-football-practice}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-football-practice','Finish games to improve your touch.','{}'),
+ ('phrase','job-teach-football-practice','Playing games through gives you practice.','{}');
+INSERT INTO how_to VALUES ('football',5,5,'practice','job-teach-football-practice');
+INSERT INTO pattern VALUES ('job-teach-football-energy','{phrase:job-teach-football-energy}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-football-energy','Save some energy for later in the match.','{}'),
+ ('phrase','job-teach-football-energy','You’ll play better if you’ve had some rest.','{}');
+INSERT INTO how_to VALUES ('football',6,5,'energy','job-teach-football-energy');
+INSERT INTO pattern VALUES ('job-teach-darts-aim','{phrase:job-teach-darts-aim}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-darts-aim','You get three darts in a visit.','{}'),
+ ('phrase','job-teach-darts-aim','You can throw up to three times.','{}');
+INSERT INTO how_to VALUES ('darts',1,1,'aim','job-teach-darts-aim');
+INSERT INTO pattern VALUES ('job-teach-darts-finish','{phrase:job-teach-darts-finish}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-darts-finish','Aim to finish on exactly zero.','{}'),
+ ('phrase','job-teach-darts-finish','Leave yourself a score you can hit exactly.','{}');
+INSERT INTO how_to VALUES ('darts',2,1,'finish','job-teach-darts-finish');
+INSERT INTO pattern VALUES ('job-teach-cricket-field','{phrase:job-teach-cricket-field}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-cricket-field','Go out to the field first.','{}'),
+ ('phrase','job-teach-cricket-field','Start on the field.','{}');
+INSERT INTO how_to VALUES ('cricket',1,1,'field','job-teach-cricket-field');
+INSERT INTO pattern VALUES ('job-teach-cricket-sides','{phrase:job-teach-cricket-sides}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-cricket-sides','You need players on both sides.','{}'),
+ ('phrase','job-teach-cricket-sides','Get two sides together to play.','{}');
+INSERT INTO how_to VALUES ('cricket',2,1,'sides','job-teach-cricket-sides');
+INSERT INTO pattern VALUES ('job-teach-bridge-partners','{phrase:job-teach-bridge-partners}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-bridge-partners','Your partner sits opposite you.','{}'),
+ ('phrase','job-teach-bridge-partners','The player across the table is on your side.','{}');
+INSERT INTO how_to VALUES ('bridge',1,1,'partners','job-teach-bridge-partners');
+INSERT INTO pattern VALUES ('job-teach-bridge-bid','{phrase:job-teach-bridge-bid}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-bridge-bid','Bid for the contract or pass.','{}'),
+ ('phrase','job-teach-bridge-bid','If you don’t want to bid, pass.','{}');
+INSERT INTO how_to VALUES ('bridge',2,1,'bid','job-teach-bridge-bid');
+INSERT INTO pattern VALUES ('job-teach-poker-stake','{phrase:job-teach-poker-stake}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-poker-stake','Set aside only what you can spare.','{}'),
+ ('phrase','job-teach-poker-stake','You need money to put in the pot.','{}');
+INSERT INTO how_to VALUES ('poker',1,1,'stake','job-teach-poker-stake');
+INSERT INTO pattern VALUES ('job-teach-poker-fold','{phrase:job-teach-poker-fold}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-poker-fold','You can fold to leave the hand.','{}'),
+ ('phrase','job-teach-poker-fold','Fold if you want to sit out the rest of this hand.','{}');
+INSERT INTO how_to VALUES ('poker',2,1,'fold','job-teach-poker-fold');
+INSERT INTO pattern VALUES ('job-teach-controls-walk','{phrase:job-teach-controls-walk}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-controls-walk','Type walk to followed by the name of a place or person.','{}'),
+ ('phrase','job-teach-controls-walk','Use walk to and the name of the person or place you want.','{}');
+INSERT INTO how_to VALUES ('controls',1,1,'walk','job-teach-controls-walk');
+INSERT INTO pattern VALUES ('job-teach-controls-talk','{phrase:job-teach-controls-talk}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-controls-talk','Use talk to followed by their name.','{}'),
+ ('phrase','job-teach-controls-talk','Say talk to and the person’s name to start a conversation.','{}');
+INSERT INTO how_to VALUES ('controls',2,1,'talk','job-teach-controls-talk');
+INSERT INTO pattern VALUES ('job-teach-controls-menu','{phrase:job-teach-controls-menu}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-controls-menu','Use the arrow keys to move through the choices.','{}'),
+ ('phrase','job-teach-controls-menu','Move up or down the menu with the arrows.','{}');
+INSERT INTO how_to VALUES ('controls',3,3,'menu','job-teach-controls-menu');
+INSERT INTO pattern VALUES ('job-teach-controls-enter','{phrase:job-teach-controls-enter}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-controls-enter','Press Enter to choose.','{}'),
+ ('phrase','job-teach-controls-enter','Enter takes the choice you’re on.','{}');
+INSERT INTO how_to VALUES ('controls',4,3,'enter','job-teach-controls-enter');
+INSERT INTO pattern VALUES ('job-teach-controls-work','{phrase:job-teach-controls-work}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-controls-work','At your station, type work.','{}'),
+ ('phrase','job-teach-controls-work','Use work when you’re at your station.','{}');
+INSERT INTO how_to VALUES ('controls',5,5,'work','job-teach-controls-work');
+INSERT INTO pattern VALUES ('job-teach-controls-help','{phrase:job-teach-controls-help}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-teach-controls-help','Type help to see more commands.','{}'),
+ ('phrase','job-teach-controls-help','You can always type help for a reminder.','{}');
+INSERT INTO how_to VALUES ('controls',6,5,'help','job-teach-controls-help');
+
+INSERT INTO pattern SELECT 'teaching-data',json_group_object(subject,json(lessons)) FROM
+ (SELECT subject,json_group_array(json_object('Line',words,'Depth',depth,'Rule',rule)) lessons FROM
+ (SELECT * FROM how_to ORDER BY subject,step) GROUP BY subject);
+INSERT INTO pattern SELECT 'teaching-voices',json_group_object(nature,opener) FROM how_to_voice;

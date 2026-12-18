@@ -21,3 +21,38 @@ func TestMentorSixSkillCap(t *testing.T) {
 		t.Fatal("skills")
 	}
 }
+
+func TestMentorSixExplanations(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	teacher, pupil := b.TownsfolkID(1), b.playerID()
+	b.Guide = teacher
+	e := b.Entities[teacher]
+	e.Asleep = false
+	e.WakeAt = 0
+	e.CardsSkill = 1
+	e.BusyWith = ""
+	e.BusyUntil = 0
+	b.Entities[teacher] = e
+	for k, s := range b.Rules.Skills {
+		for _, step := range s.Steps {
+			if b.Phrases[step.Line] == "" {
+				t.Fatal(k, step)
+			}
+		}
+	}
+	choice := b.lessonChoice(pupil, "euchre", "ask")
+	x := b.explain(pupil, teacher, choice)
+	if x.payload.Delta != 2 || x.payload.Dialogue.Reply == "" {
+		t.Fatal(x.payload.Dialogue)
+	}
+	b.taught(Event{ActorID: pupil, Payload: x.payload, Tick: 1})
+	if b.explain(pupil, teacher, choice).payload.Delta != 0 {
+		t.Fatal("repeated the basics")
+	}
+	e.CardsSkill = 5
+	b.Entities[teacher] = e
+	if b.explain(pupil, teacher, choice).payload.Delta <= 2 || !restores(t, b, c) {
+		t.Fatal("next steps")
+	}
+}

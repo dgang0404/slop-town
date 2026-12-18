@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 func (b *Town) socialLine(id, other, key string) string {
 	return b.lineAt("social-"+key, "", map[string]string{"who": b.theName(other)}, wordMoment{person: id, key: other, tick: b.now})
@@ -16,6 +19,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		return nil
 	}
 	choices := b.answerOffers(id, other)
+	choices = append(choices, b.teachingChoices(id, other)...)
 	if b.bossReview(id, other) {
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "review", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "review", nil)})
 	}
@@ -55,6 +59,9 @@ func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
 }
 
 func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	if strings.HasPrefix(c.Line.Topic, "ask/") || strings.HasPrefix(c.Line.Topic, "repeat/") {
+		return b.explain(id, other, c)
+	}
 	if c.Line.Topic == "review" {
 		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.reviewReply(id, other)})
 	}

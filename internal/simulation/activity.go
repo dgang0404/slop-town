@@ -77,6 +77,9 @@ func (b *Town) loadActivities(pattern func(string) (string, error)) error {
 		if err = json.Unmarshal([]byte(skills), &b.Rules.Skills); err != nil {
 			return err
 		}
+		if err := b.loadLessons(pattern); err != nil {
+			return err
+		}
 		raw, err := pattern("activity-data")
 		if err != nil {
 			return err

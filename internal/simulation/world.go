@@ -117,6 +117,7 @@ type SpatialEntity struct {
 	AppliedDay           int64       `json:",omitempty"`
 	SecondJob            *Contract   `json:",omitempty"`
 	Contract             *Contract   `json:",omitempty"`
+	Teaching             Teaching
 	Choice               TaskChoice
 	Record               WorkRecord
 	Attendance           Attendance
@@ -312,6 +313,7 @@ type Town struct {
 	WorkplaceInputs      []catalog.SupplyInput        `json:",omitempty"` // What the workplace takes in, from which kind of place (supply_chains.go).
 	WorkplaceCustomers   []string                     `json:",omitempty"` // Who takes what its bench makes (supply_chains.go).
 	Stock                catalog.Stock                // The workplace's stock: a sack of flour at a workplace (work_outcomes.go).
+	Voices               map[string]string            `json:",omitempty"`
 	Guide                string                       `json:",omitempty"`
 	Postings             []Contract                   `json:",omitempty"`
 	PlayerJob            string                       `json:",omitempty"` // The player's role at the workplace, such as "apprentice" (player_job.go).
@@ -779,6 +781,9 @@ func (b *Town) PositionOf(id string) (CellPosition, error) {
 
 // Validate checks space references and every entity's chain of parents.
 func (b *Town) Validate() error {
+	if err := b.validateLessons(); err != nil {
+		return err
+	}
 	if err := b.Rules.validate(); err != nil {
 		return err
 	}
