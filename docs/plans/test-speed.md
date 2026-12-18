@@ -53,6 +53,39 @@ The slowest single tests now set the pace:
 
 These are the next to split or shorten.
 
+### A day on the largest town (roadmap step 3, G2, 17 December 2026)
+
+A played day on 420 townsfolk (seed 42, the player waiting each minute from 5:00), timed turn by turn and profiled over the whole day, on one machine with nothing else running.
+
+**Where the time went:**
+- **Building whole scenes for actions that don't use them** (about a fifth): every townsperson's step, going in or out, travelling or going to sleep built their whole scene, text included, before the action was checked. These now pass the same checks as `Observe` without the scene (`selfOnly`, movement.go).
+- **Finding someone's home** (about a fifth): each look went through every home's household. Homes are now remembered by who lives in them, checked on each use like homes by floor (`homeOf`, home.go).
+- **Looking through everything in town** for a closed door in the way of each step, the containers on a floor (larders), the people at a table, and the things named as a table: each now goes through only its own kind, from the cache of things by kind (observation.go, cards.go).
+- **Every free townsperson weighing every other person** for walking out before seeing whether they were in reach: reach is now checked first. The checks have no side effects, so the result is the same.
+- **The town's ID made safe for a path** on every check of who someone is: it is now made once (`worldPrefix`, fast_travel.go).
+
+Nothing in the game changed: the short tests pass in every package as before.
+
+| A day on 420 townsfolk | Before | After |
+| --- | --- | --- |
+| The whole day | 160.6 s | 64 to 67 s |
+| A turn on average | 111 ms | 45 to 46 ms |
+| The slowest turn | 292 ms | 124 ms |
+| The busiest hour's turns (13:00) | 185 ms | 57 ms |
+| Memory in use at the day's end | not measured | 72 MB |
+
+**The budget** (`TestTurnsStayWithinTheBudget`, turn_budget_test.go): 46 ms a turn on average and 131 ms for the slowest, from the measurements above. The test plays the same day and fails when either passes its budget by more than twice, which leaves room for a slower or busier machine. It plays a whole day, about a minute, so it runs in the full check and not the short tests. It isn't parallel, so the package's other tests wait while it is timed. Memory is noted in its log, with no limit (owner, 16 December 2026).
+
+**The short tests** (`go test -short`, one package after another, same machine):
+
+| Package | Before | After |
+| --- | --- | --- |
+| `internal/simulation` | 351 s | 307 s |
+| `cmd/sloptown` | 49 s | 49 s |
+| Storage, content, view and bootstrap | 3 s | 3 s |
+
+What's left of a turn is spread across the rules, with nothing over a twentieth: the scenes the remaining actions build, needs and meals, feelings, witnesses and shopping.
+
 ## Not done
 
 - **Content versions.** The review also warned against keeping every experimental content version working forever. Second-table towns are at version 57, and every checkpoint since the start can still be loaded. Choosing a release point after which older experimental saves are no longer supported is a requirement change for the owner to decide.
