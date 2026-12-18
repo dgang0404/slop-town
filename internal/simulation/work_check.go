@@ -12,6 +12,7 @@ type Proficiency struct {
 	Last            int64
 }
 type WorkRecord struct {
+	Repute        int
 	Skills        map[string]Proficiency
 	Grade, Effort int
 	Kind          string
@@ -98,6 +99,7 @@ func (b *Town) resolveTask(id string, e *SpatialEntity, d catalog.Duty, tick int
 	effort := b.effort(id, tick, choice)
 	grade := b.workCheck(id, d, tick, effort, decision)
 	e.Record.Grade, e.Record.Effort, e.Record.Kind = grade, effort, d.Kind
+	b.review(id, e, grade, tick)
 	b.learnTask(id, e, d.Kind, tick, b.rangeFor("mastery/"+id, 4, 7), false)
 	if effort >= focusedLevel {
 		e.ActiveMinutes += b.rangeFor("pushed/"+id, 4, 12)

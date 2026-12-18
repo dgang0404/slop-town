@@ -16,6 +16,9 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		return nil
 	}
 	choices := b.answerOffers(id, other)
+	if b.bossReview(id, other) {
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "review", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "review", nil)})
+	}
 	if b.serving(id, other) {
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: "serve", Tone: "plain"}, Words: b.jobLine(id, "serve", nil)})
 	}
@@ -52,6 +55,9 @@ func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
 }
 
 func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	if c.Line.Topic == "review" {
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.reviewReply(id, other)})
+	}
 	if c.Line.Topic == "serve" {
 		return b.serveTalk(id, other)
 	}

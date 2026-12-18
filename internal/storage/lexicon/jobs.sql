@@ -124,3 +124,21 @@ INSERT INTO slot_word VALUES
  ('phrase','job-order','I’d like to see what you’ve got today.','{}'),
  ('phrase','job-order','I’m just looking, thanks.','{}'),
  ('phrase','job-order','I’m in a hurry. What’s ready now?','{"mood":"weary"}');
+INSERT INTO pattern VALUES ('job-review','{phrase:job-review}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-review','How am I getting on here?','{}'),
+ ('phrase','job-review','What do you make of my work?','{}');
+INSERT INTO pattern VALUES ('job-warn','{phrase:job-warn}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-warn','I need you to take more care. Stick to the routine jobs for now.','{}'),
+ ('phrase','job-warn','You’ve given me a few worries lately. Let’s get the basics right.','{}');
+INSERT INTO pattern VALUES ('job-steady','{phrase:job-steady}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-steady','You’re doing your share. Keep it up.','{}'),
+ ('phrase','job-steady','I can count on you to get the day’s work done.','{}'),
+ ('phrase','job-steady','I’m glad you’re here.','{"nature":"warm"}');
+INSERT INTO pattern VALUES ('job-trusted','{phrase:job-trusted}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-trusted','I trust you with the keys now. There’ll be a little extra in your pay.','{}'),
+ ('phrase','job-trusted','You’ve earned a raise. I’ll leave the till in your hands.','{}'),
+ ('phrase','job-trusted','I’ll pay you more from now on. You’ve earned my trust.','{"era":"historical"}');

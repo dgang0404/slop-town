@@ -55,6 +55,9 @@ func (b *Town) serves(bz *Business, id string, tick int64) bool {
 		return false
 	}
 	if id != bz.Worker && b.Entities[bz.Worker].away(tick) {
+		if b.standing(id) == Unsatisfactory {
+			return false
+		}
 		_, _, _, ok := b.shiftHere(id, tick)
 		return ok && b.activity(ActionWork).Cover
 	}

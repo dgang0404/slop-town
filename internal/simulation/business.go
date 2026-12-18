@@ -383,5 +383,8 @@ func fixedFloor(bz *Business) bool {
 // (full-town-cleanup.md, step 3, part 4, piece 6: a barber's opens at nine,
 // and its people come before).
 func (b *Town) keyHolder(bz *Business, id string) bool {
+	if b.Entities[id].Contract != nil {
+		return b.employedAt(bz, id) && b.standing(id) == BeyondSatisfactory
+	}
 	return b.isWorkplace(bz) && (id == b.playerID() || b.isStaffMember(id) || b.handOf(id) != nil)
 }

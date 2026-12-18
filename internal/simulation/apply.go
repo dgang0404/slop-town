@@ -66,6 +66,7 @@ func (b *Town) applyFor(id string, tick int64) (spatialEffect, *actionFailure) {
 			b.appoint(id, &e, j)
 			e.WorkTask = ""
 			e.Attendance = Attendance{}
+			e.Record.Repute = 0
 		}
 	}
 	e.AppliedDay = today

@@ -138,7 +138,7 @@ func (b *Town) workToPost(id string, e SpatialEntity, tick int64, act func(Propo
 		return spatialEffect{}, false
 	}
 	goal := bz.Entry
-	if b.atTheTask(id, tick) {
+	if b.standing(id) != Unsatisfactory && b.atTheTask(id, tick) {
 		goal = spot
 	}
 	if e.Placement.Cell == goal {

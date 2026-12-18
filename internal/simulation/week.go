@@ -38,7 +38,7 @@ func (b *Town) contractedHours(id string, j Contract, z *Business) (int64, int64
 	if pattern == "study" {
 		offset = max(0, end-start-int64(length))
 	}
-	return start + offset, min(end, start+offset+int64(length))
+	return b.adjustShift(id, start+offset, min(end, start+offset+int64(length)), start, end)
 }
 func (b *Town) shiftPay(id string, j Contract, tick int64) {
 	z := b.businessOn(j.Floor)

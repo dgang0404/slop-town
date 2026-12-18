@@ -115,7 +115,11 @@ func (b *Town) wageOf(place, id string) int64 {
 			job = h.Role
 		}
 	}
-	return wageLeast + int64(seededSample(b.Seed, "money/wage/"+place+"/"+job, 0)%(wageMost-wageLeast+1))
+	wage := wageLeast + int64(seededSample(b.Seed, "money/wage/"+place+"/"+job, 0)%(wageMost-wageLeast+1))
+	if b.standing(id) == BeyondSatisfactory {
+		wage += max(1, wage/int64(b.rangeFor("raise/"+id, 4, 9)))
+	}
+	return wage
 }
 
 // payWages pays everyone whose shift ends this minute and who worked today.

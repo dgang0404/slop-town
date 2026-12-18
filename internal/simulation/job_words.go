@@ -26,4 +26,8 @@ var jobIDs = []string{
 	"job-auto",
 	"job-serve",
 	"job-order",
+	"job-review",
+	"job-warn",
+	"job-steady",
+	"job-trusted",
 }
