@@ -27,6 +27,9 @@ func TestCourtshipOverThreeWeeks(t *testing.T) {
 			}
 			type pair = [2]string
 			formed, split, rows, mended := map[pair]bool{}, map[pair]bool{}, map[pair]bool{}, map[pair]bool{}
+			casual := map[pair]bool{}
+			dated := map[string]bool{}
+			outings := 0
 			var seq uint64
 			var left int
 			scenes := map[string]bool{}
@@ -51,6 +54,15 @@ func TestCourtshipOverThreeWeeks(t *testing.T) {
 					}
 					a, b := e.ActorID, e.Payload.Target
 					key := pair{min(a, b), max(a, b)}
+					if trip := s.Town.Entities[a].OutTogether; x.Statement.Topic == "outing" && trip != nil && trip.Topic == "casual" && trip.Other == b {
+						casual[key] = true
+						outings++
+						for _, id := range []string{a, b} {
+							if _, ok := hopes[id]; ok {
+								dated[id] = true
+							}
+						}
+					}
 					if s.Town.Entities[a].Partner == b {
 						switch x.Statement.Topic {
 						case "quarrel":
@@ -97,6 +109,7 @@ func TestCourtshipOverThreeWeeks(t *testing.T) {
 					}
 				}
 			}
+			t.Logf("dates seed=%d casual=%d outings=%d dated=%d", seed, len(casual), outings, len(dated))
 			t.Logf("cohort seed=%d hopeful=%d found=%d end=%d formed=%d rows=%d mended=%d split=%d days=%v elapsed=%s", seed, len(hopes), len(days), end, len(formed), len(rows), len(mended), len(split), days, time.Since(started))
 			if err := s.Town.Validate(); err != nil {
 				t.Fatal(err)
