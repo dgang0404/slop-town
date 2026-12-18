@@ -33,9 +33,8 @@ func TestDoorsCarryTheFamilyName(t *testing.T) {
 	}
 }
 
-// A wait stops for a friend who comes close, new in view or walking up, not
-// for someone appearing far down the street.
-func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
+// A friend in passing leaves the wait running, even close by.
+func TestWaitsContinueForThoseWhoPassClose(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
@@ -74,10 +73,10 @@ func TestWaitsStopForThoseWhoComeClose(t *testing.T) {
 	if stops(home, Placement{Cell: far}) {
 		t.Fatal("someone appearing far down the street stopped the wait")
 	}
-	if !stops(home, Placement{Cell: near}) {
-		t.Fatal("someone appearing close by didn't stop it")
+	if stops(home, Placement{Cell: near}) {
+		t.Fatal("someone appearing close by stopped it")
 	}
-	if !stops(Placement{Cell: far}, Placement{Cell: near}) {
-		t.Fatal("someone walking up didn't stop it")
+	if stops(Placement{Cell: far}, Placement{Cell: near}) {
+		t.Fatal("someone walking up stopped it")
 	}
 }
