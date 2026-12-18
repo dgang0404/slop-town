@@ -101,6 +101,10 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.sharedTripTurn(id, e, tick, act); ok {
 		return effect
 	}
+	if effect, ok := b.heartTurn(scope, id, e, tick, act); ok {
+		return effect // To see someone they're drawn to (heart_call.go).
+	}
+	e = b.Entities[id]
 	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
 		return effect
 	}
