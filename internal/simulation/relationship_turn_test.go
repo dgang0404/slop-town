@@ -40,6 +40,9 @@ func TestRelationshipTurns(t *testing.T) {
 						b.changeBond(p[0], p[1], func(r *Bond) { r.Outings = 1; r.AtOdds = topic == "mend" })
 					}
 				}
+				if topic == "date" {
+					c.clock.tick = tickAt(1, tripLatest)
+				}
 				choices, err := c.DialogueChoices(a, z)
 				if err != nil {
 					t.Fatal(err)
