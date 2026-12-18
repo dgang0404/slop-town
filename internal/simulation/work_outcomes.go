@@ -56,6 +56,9 @@ func (b *Town) workOutcomes(tick int64) {
 	today := townDay(tick)
 	for _, post := range b.staffPosts() {
 		id := prefix + post.LocalID()
+		if b.Entities[id].away(tick) {
+			continue
+		}
 		duty := b.assignedDuty(id, post.Role, tick)
 		switch {
 		case duty.Action != "" && duty.Action == b.makingAction():

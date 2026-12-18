@@ -45,13 +45,14 @@ func (b *Town) townChanges(tick int64) {
 			b.note(id, "item_wilted", EventPayload{Target: id})
 		}
 	}
-	b.findBody(tick)      // A mystery's victim (body_found.go).
-	b.settleGrave(tick)   // graveside.go
-	b.layEggs(tick)       // food_eggs.go
-	b.supplyRounds(tick)  // supply_chains.go
-	b.payWages(tick)      // money.go
-	b.shopRounds(tick)    // shops.go
-	b.toiletRounds(tick)  // toilet.go
+	b.findBody(tick)     // A mystery's victim (body_found.go).
+	b.settleGrave(tick)  // graveside.go
+	b.layEggs(tick)      // food_eggs.go
+	b.supplyRounds(tick) // supply_chains.go
+	b.payWages(tick)     // money.go
+	b.toiletRounds(tick)
+	b.breakRounds(tick)
+	b.shopRounds(tick)
 	b.loanRounds(tick)    // loans.go
 	b.purposeRounds(tick) // purposes.go
 	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= errandsMorning {

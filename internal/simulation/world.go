@@ -96,24 +96,25 @@ type SpatialEntity struct {
 	Placement            Placement
 	Open                 bool
 	Portable             bool
-	Fatigue              int              `json:",omitempty"`
-	Strides              int              `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
-	Seated               bool             `json:",omitempty"`
-	RestInPlacePercent   int              `json:",omitempty"`
-	Outgoing             int              `json:"Confidence,omitempty"` // Hidden trait, 1 to 10: introverted to outgoing. Saved under its first name, outgoing level.
-	GoingOut             bool             `json:",omitempty"`           // On the way down to the street door, going out (upstairs.go).
-	Curious              int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: set in their ways to curious.
-	Careful              int              `json:"Steady,omitempty"`     // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
-	Warm                 int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.
-	Nerves               int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
-	EmotionalEndurance   int              `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
-	SocialWear           int              `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
-	SocialWearFade       int              `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
-	SocialWornOut        bool             `json:",omitempty"`           // Worn out since last fully recovered; recovering trains the level.
-	Impression           *impression      `json:",omitempty"`
-	ShadowDrift          *shadowMix       `json:",omitempty"`
-	Mood                 int              `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
-	MoodFade             int              `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
+	Fatigue              int         `json:",omitempty"`
+	Strides              int         `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
+	Seated               bool        `json:",omitempty"`
+	RestInPlacePercent   int         `json:",omitempty"`
+	Outgoing             int         `json:"Confidence,omitempty"` // Hidden trait, 1 to 10: introverted to outgoing. Saved under its first name, outgoing level.
+	GoingOut             bool        `json:",omitempty"`           // On the way down to the street door, going out (upstairs.go).
+	Curious              int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: set in their ways to curious.
+	Careful              int         `json:"Steady,omitempty"`     // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
+	Warm                 int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.
+	Nerves               int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
+	EmotionalEndurance   int         `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
+	SocialWear           int         `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
+	SocialWearFade       int         `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
+	SocialWornOut        bool        `json:",omitempty"`           // Worn out since last fully recovered; recovering trains the level.
+	Impression           *impression `json:",omitempty"`
+	ShadowDrift          *shadowMix  `json:",omitempty"`
+	Mood                 int         `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
+	MoodFade             int         `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
+	Attendance           Attendance
 	Pause                Pause            `json:",omitempty"`
 	ActiveMinutes        int              `json:",omitempty"`
 	ReliefAt             map[string]int64 `json:",omitempty"`
