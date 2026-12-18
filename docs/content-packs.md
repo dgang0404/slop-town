@@ -106,7 +106,20 @@ In `lists.json` add a top-level `words` array. Each row supplies one spelling. P
 }
 ```
 
-A slot is `{role}` or `{role:list}`. Use `verb`, `verb-ing`, `verb-past`, `noun`, `adjective`, `adverb`, `phrase` or `exclamation`. Supply each form explicitly, including irregular forms. The example extends `{verb:walk}`, `{verb-ing:walk}` and `{verb-past:walk}`. Leave out `list` for the general complaint slots. The base verbs fit “spoil it”, “spoiling it” and “spoiled it”, nouns follow “a”, adjectives follow “an” only when the frame says so, and exclamations start a sentence without final punctuation. Keep punctuation in the frame. A supplied fact such as the task's `{verb}` takes priority. Older `{~list}` slots still read their pipe-separated `words-list` phrase.
+Write `{role}` for a general word or `{role:list}` for one particular list. The JSON `role` includes the form. Each row adds one complete spelling to an existing role and list pair. There is no automatic inflection. A base verb and its other forms are separate draws. For example, `{verb:walk}`, `{verb-ing:walk}` and `{verb-past:walk}` use three rows with the same `list` of `walk`.
+
+For the expletives pack, omit `list` for these general slots. Fit the grammar of the frame and leave punctuation to it.
+
+| Slot | JSON role | Example frame |
+| --- | --- | --- |
+| `{verb}` | `verb` | Don’t {verb} it. |
+| `{verb-ing}` | `verb-ing` | This is {verb-ing} my whole day. |
+| `{verb-past}` | `verb-past` | My day’s {verb-past}. |
+| `{adjective}` | `adjective` | That’s {adjective}. |
+| `{noun}` | `noun` | What a {noun}. |
+| `{exclamation}` | `exclamation` | {exclamation}! |
+
+Use a named list for an adverb or phrase, such as `{adverb:really}` or `{phrase:grumble}`. Some phrase lists contain complete sentences with punctuation. Follow the other entries in the list. The bare `{phrase}` holds an observed fact. A supplied fact such as a task’s `{verb}` also takes priority. Older `{~list}` slots still read the pipe-separated `words-list` phrase.
 
 All supplied tags must match. Omit tags for general use. Use a catalog ID for `place` or `setting`, or `street` or `home` for place. Other choices are
 
@@ -117,3 +130,11 @@ All supplied tags must match. Omit tags for general use. Use a catalog ID for `p
 - `mood` — neutral, grieving, ashamed, frustrated, weary, lonely, anxious, sad, flat, warm, at-ease, cheerful, buoyant, content
 
 The catalog's `slot_word` table gives the available role and list pairs. Run `go run ./cmd/packcheck PACK` to check the rows. Marked sessions show the chosen spelling and slot together, for example `{ambling ← verb-ing:walk}`.
+
+A lasting object or place description has no current season, weather or speaker. For a lasting detail with at least two entries specific to its place, the seed chooses among the local entries. For a line of speech the speaker’s nature and mood guide the pick. A tag filters the available words. It does not control how often someone speaks or how other people react.
+
+### Adjusting the seven leanings
+
+An optional top-level `shadow` object in `lists.json` replaces the distribution as a whole. A later pack with its own distribution takes precedence. Start with the JSON in `internal/storage/lexicon/shadow.sql`. Each number in `counts` is a possible number of noticeable leanings, from zero to seven. The seed draws that many distinct keys from `pool`. Repeating a key adds weight, and all seven must be present. The selected keys draw their initial levels from `strong`, the others from `quiet`. Both lists allow zero through ten. The positive integers `rest` and `triggered` are the denominators for showing a leaning. `change` is the denominator for a one-step change after a qualifying event. Smaller denominators make the rolls more likely to succeed.
+
+Use ordinary words for each behaviour. The seven internal keys are `admiration`, `hardship`, `control`, `fault`, `extremes`, `flare` and `denial`. Examples of lists that give them a voice are `credit`, `burden`, `order`, `grumble`, `dismiss`, `scene` and `disown`, all with role `phrase`. A pack can add words without changing the distribution.
