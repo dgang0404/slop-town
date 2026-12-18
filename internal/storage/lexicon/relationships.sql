@@ -13,12 +13,12 @@ INSERT INTO slot_word VALUES
  ('phrase','social-hand','Of course. Good to see you.','{}'),
  ('phrase','social-wave','I’ll just wave, if that’s all right.','{}'),
  ('phrase','social-wave','Let’s leave it at a hello.','{}'),
- ('phrase','social-salute','I thought I knew that step.','{}'),
+ ('phrase','social-salute','Good to see you. I recognised your step.','{}'),
  ('phrase','social-salute','There you are. I was hoping to see you.','{}'),
  ('phrase','social-salute-back','Good to see you too.','{}'),
  ('phrase','social-salute-back','I’m glad we ran into each other.','{}'),
- ('phrase','social-grip','shakes your hand','{}'),
- ('phrase','social-grip','takes your hand briefly','{}'),
+ ('phrase','social-grip','returns the handshake','{}'),
+ ('phrase','social-grip','offers a quick handshake','{}'),
  ('phrase','social-passing','passes close by','{}'),
  ('phrase','social-passing','goes by within arm’s reach','{}'),
  ('phrase','social-salute','You’re a welcome sight.','{"nature":"warm"}'),
@@ -37,7 +37,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-gap','Wait for a pause.','{}'),
  ('phrase','social-gap','Let the others finish first.','{}'),
  ('phrase','social-quiet','A quiet word with','{}'),
- ('phrase','social-quiet','Ask just','{}'),
+ ('phrase','social-quiet','A word in private with','{}'),
  ('phrase','social-gap','Take a breath and wait for a gap.','{"nature":"introverted"}');
 INSERT INTO pattern VALUES
  ('social-pun','{phrase:social-pun}'),
@@ -62,7 +62,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-silly','I taught a duck to whistle. Now I can’t find my dog.','{}'),
  ('phrase','social-dark','I’ve saved enough for a fine funeral. I’m hoping to miss it.','{}'),
  ('phrase','social-dark','I’m leaving all my debts to the people who said I’d never amount to anything.','{}'),
- ('phrase','social-rain','That’s my washing done. I’ll hang myself out for a rinse.','{}'),
+ ('phrase','social-rain','That’s my washing done. All I need now is a spin in the wind.','{}'),
  ('phrase','social-rain','I watered the garden. The sky reckons I missed a bit.','{}'),
  ('phrase','social-laugh','Oh, that’s good. Tell me another.','{}'),
  ('phrase','social-laugh','I’ll have to remember that one.','{}'),
@@ -237,7 +237,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-propose-no','I care for you, but my answer is no.','{}'),
  ('phrase','social-wedding','Shall we make our vows here, today?','{}'),
  ('phrase','social-wedding','Are you ready to marry me today?','{}'),
- ('phrase','social-wedding-yes','I am. I promise to share my life with you.','{}'),
+ ('phrase','social-wedding-yes','Yes. I promise to share my life with you.','{}'),
  ('phrase','social-wedding-yes','Yes. From today, we’re married.','{}'),
  ('phrase','social-wedding-no','I need more time.','{}'),
  ('phrase','social-wedding-no','I can’t make that promise today.','{}'),
@@ -289,7 +289,7 @@ INSERT INTO pattern VALUES
 INSERT INTO slot_word VALUES
  ('phrase','social-quarrel','I’m tired of being the last person you think of.','{}'),
  ('phrase','social-quarrel','I’m sick of having to ask twice.','{}'),
- ('phrase','social-quarrel-yes','And I’m tired of you keeping score.','{}'),
+ ('phrase','social-quarrel-yes','You never hear my side of it.','{}'),
  ('phrase','social-quarrel-yes','You could try listening to me for once.','{}'),
  ('phrase','social-mend','I’m sorry for my part in it. Can we start again?','{}'),
  ('phrase','social-mend','I miss talking to you. Can we make peace?','{}'),
@@ -385,3 +385,14 @@ INSERT INTO slot_word VALUES
  ('phrase','social-denial','That’s not how it happened at all.','{}'),
  ('phrase','social-denial','You’ve got it all backwards again.','{}'),
  ('phrase','social-control','I’ve got the whole thing worked out if you’d only listen.','{"nature":"outgoing"}');
+INSERT INTO pattern VALUES
+ ('social-heard','{who} {phrase:social-heard}, “{words}”'),
+ ('social-agree','{phrase:social-agree}'),
+ ('social-respect','{phrase:social-respect}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-heard','says','{}'),
+ ('phrase','social-heard','turns to you and says','{}'),
+ ('phrase','social-agree','I’m glad you said yes.','{}'),
+ ('phrase','social-agree','I’m glad we agree.','{}'),
+ ('phrase','social-respect','All right. I won’t press you.','{}'),
+ ('phrase','social-respect','I understand. I’ll leave it there.','{}');

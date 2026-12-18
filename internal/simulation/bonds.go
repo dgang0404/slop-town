@@ -9,6 +9,8 @@ type Bond struct {
 	RefusedUntil, Since, Last, LastTalk           int64
 	Secret, Denied                                bool
 	AtOdds, Separated, Estranged, Former, Jealous bool
+	Offer                                         string
+	OfferTick                                     int64
 	SpaceBy                                       string
 	Engaged                                       bool
 	Outings, Support                              int
@@ -209,6 +211,12 @@ func (b *Town) applyBond(e Event) {
 	a, z := e.ActorID, e.Payload.Target
 	day := townDay(e.Tick)
 	topic := x.Statement.Topic
+	if x.Delivery == "pending" {
+		b.changeBond(z, a, func(r *Bond) { r.Offer = topic; r.OfferTick = e.Tick })
+		b.changeBond(a, z, func(r *Bond) { r.LastTalk = e.Tick })
+		return
+	}
+	b.changeBond(a, z, func(r *Bond) { r.Offer = ""; r.OfferTick = 0 })
 	if b.applyDisclosure(e) {
 		return
 	}
@@ -254,6 +262,9 @@ func (b *Town) applyBond(e Event) {
 func (b *Town) bondReactions(e Event) []reaction {
 	x := e.Payload.Dialogue
 	a, z := e.ActorID, e.Payload.Target
+	if x.Delivery == "pending" {
+		return nil
+	}
 	if x.Statement.Topic == "challenge" || x.Statement.Topic == "confess" || x.Statement.Topic == "tell-date" || x.Statement.Topic == "rumour-date" {
 		return nil
 	}
@@ -284,7 +295,7 @@ func (b *Town) bondTurn(scope Scope, a string, tick int64, planned spatialEffect
 		return planned
 	}
 	for _, z := range b.sortedActors() {
-		if a == z || z == b.playerID() || !inReach(e.Placement.Cell, b.Entities[z].Placement.Cell) || !view.hasTarget(z) || !b.Entities[z].aware() {
+		if a == z || !inReach(e.Placement.Cell, b.Entities[z].Placement.Cell) || !view.hasTarget(z) || !b.Entities[z].aware() {
 			continue
 		}
 		if t := e.Bonds[z].LastTalk; t > 0 && townDay(t) == townDay(tick) {
@@ -295,6 +306,13 @@ func (b *Town) bondTurn(scope Scope, a string, tick int64, planned spatialEffect
 			continue
 		}
 		c := choices[seededSample(b.Seed, "bond/pick/"+a+"/"+z, uint64(tick))%uint64(len(choices))]
+		if z == b.playerID() && !unilateral(c.Line.Topic) {
+			switch c.Line.Topic {
+			case "confess", "tell-date", "rumour-date", "challenge":
+			default:
+				return b.offer(a, z, c)
+			}
+		}
 		return b.bondExchange(a, z, c)
 	}
 	return planned

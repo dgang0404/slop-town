@@ -603,6 +603,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			if e.Kind == "actors_conversed" && e.Payload.Target == actorID {
 				switch e.Payload.Dialogue.Statement.Intent {
+				case "bond", "personal", "joke":
+					interrupted = true
+					result.Message += "\n" + nextTown.lineAt("social-heard", "", map[string]string{"who": capitalized(nextTown.theName(e.ActorID)), "words": e.Payload.Dialogue.Words}, wordMoment{person: e.ActorID, key: actorID, tick: e.Tick})
 				case hobbyAskIntent, hobbyInviteIntent, showAskIntent:
 					interrupted = true
 					result.Message += "\n" + nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go, hobby_show.go).

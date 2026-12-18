@@ -117,4 +117,7 @@ var socialIDs = []string{
 	"social-extremes",
 	"social-flare",
 	"social-denial",
+	"social-heard",
+	"social-agree",
+	"social-respect",
 }

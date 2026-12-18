@@ -23,7 +23,7 @@ func (b *Town) meetingPlace(a, z string, tick int64) (string, bool) {
 			rooms = append(rooms, bz.FloorID)
 		}
 	}
-	n := seededSample(b.Seed, "outing/pair/"+a+"/"+z, uint64(townDay(tick)))
+	n := seededSample(b.Seed, "outing/pair/"+min(a, z)+"/"+max(a, z), uint64(townDay(tick)))
 	if len(rooms) > 0 && n%uint64(len(rooms)+1) != 0 {
 		return rooms[(n-1)%uint64(len(rooms))], true
 	}

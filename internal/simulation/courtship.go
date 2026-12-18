@@ -242,7 +242,7 @@ func (b *Town) beginWalkingOut(a, c string, day int64) {
 		e.WalkedDay = max(day, 1)
 		e.DrawnMet = setDay(e.DrawnMet, other, max(day, 1))
 		b.Entities[id] = e
-		b.changeBond(id, other, func(r *Bond) { r.Former = false; r.Since = day; r.Last = day })
+		b.changeBond(id, other, func(r *Bond) { r.Offer = ""; r.OfferTick = 0; r.Former = false; r.Since = day; r.Last = day })
 	}
 }
 
@@ -327,7 +327,10 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 	}
 	other := ask[seededSample(b.Seed, "close/who/"+id, uint64(tick))%uint64(len(ask))]
 	if other == b.playerID() {
-		return planned // The player asks in their own words.
+		if r := b.Entities[other].Bonds[id]; r.Offer != "" && townDay(r.OfferTick) == day {
+			return planned
+		}
+		return b.offer(id, other, DialogueChoice{Line: SpeechLine{Topic: walkOutIntent}, Words: b.walkOutAskWords()})
 	}
 	if !b.acceptsWalkOut(other, id, day) {
 		x := Exchange{Words: b.walkOutAskWords(), Reply: b.walkOutNoWords(), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
