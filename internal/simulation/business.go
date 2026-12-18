@@ -76,6 +76,7 @@ type Business struct {
 	Roles    []string `json:",omitempty"` // Each helper's role, in order: a nurse, a receptionist (roles.go).
 	Stations []string `json:",omitempty"` // At the workplace, everyone's station, keeper first: "prep" or "front" (workplace_staff.go).
 	Job      string   `json:",omitempty"` // At the workplace, the keeper's own job: the baker.
+	Shut     bool     `json:",omitempty"` // Closed for good, by its keeper's choice (big_decision.go).
 	Posts    int      `json:",omitempty"` // At the workplace, how many of them, keeper first, hold its own posts; the rest are hands.
 	Money    int64    `json:",omitempty"` // Its money, for wages and supplies (money.go).
 }
@@ -146,7 +147,7 @@ func (b *Town) businessNamed(space string) *Business {
 // workplaceOf is where someone works, or nil.
 func (b *Town) workplaceOf(id string) *Business {
 	for i := range b.Businesses {
-		if worksAt(&b.Businesses[i], id) && !b.isWorkplace(&b.Businesses[i]) { // The workplace's people are its staff and hands (workplace_staff.go).
+		if worksAt(&b.Businesses[i], id) && !b.Businesses[i].Shut && !b.isWorkplace(&b.Businesses[i]) { // The workplace's people are its staff and hands (workplace_staff.go).
 			return &b.Businesses[i]
 		}
 	}
@@ -160,6 +161,9 @@ func (b *Town) openAt(bz *Business, tick int64) bool {
 	}
 	if b.isGraveyard(bz) && b.funeralOn(tick) {
 		return true // Open for the funeral, kept or not (funeral.go).
+	}
+	if bz.Shut {
+		return false // For good (big_decision.go).
 	}
 	if !slices.ContainsFunc(staffOf(bz), func(id string) bool { return !b.Entities[id].Dead }) {
 		return false // Nobody to open it (death.go).

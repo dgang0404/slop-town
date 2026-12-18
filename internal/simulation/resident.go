@@ -447,6 +447,9 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 				}
 			}
 		}
+		if effect, ok := b.purposeTalk(speaker, listener); ok {
+			return effect // The old days, between people who trust each other (purposes.go).
+		}
 		if c, ok := b.residentSocial(speaker, listener); ok {
 			return b.personalExchange(speaker, listener, c)
 		}

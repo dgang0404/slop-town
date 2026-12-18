@@ -101,6 +101,9 @@ func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned s
 			strangers = append(strangers, other)
 			continue
 		}
+		if b.avoids(id, other) {
+			continue // They owe them, and can't say why (purposes.go).
+		}
 		if last, ok := e.SmallTalked[other]; ok && tick-last < b.smallTalkGap(id, other, tick) && !b.sawTogether(id, other, last, tick) {
 			continue
 		}

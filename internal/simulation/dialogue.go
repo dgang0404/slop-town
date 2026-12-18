@@ -228,6 +228,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	for _, choice := range b.walkOutLines(view.ObserverID, listener) {
 		choices = append(choices, choice) // courtship.go
 	}
+	choices = append(choices, b.oldDaysLines(view.ObserverID, listener)...) // purposes.go
 
 	// Every other memory, newest first, under “Tell them about…”: the
 	// menu holds only a few, and news must not be crowded off it. They
@@ -440,6 +441,11 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 		if line.Intent == "answer_first" {
 			return b.answerCheckIn(view, listener, choice)
 		}
+		if line.Intent == tellPartIntent {
+			if i, _, ok := b.purposeOf(line.Topic); ok {
+				return b.tellOther(i, view.ObserverID, listener), nil // purposes.go
+			}
+		}
 		if line.Intent == askFoodIntent {
 			return b.askForFood(view.ObserverID, listener, choice), nil
 		}
@@ -555,6 +561,10 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		if b.hasGrief() {
 			x.Reply = b.griefReply(speaker, listener, line.Topic) // In their own way (grief.go).
 		}
+	case swayIntent:
+		x.Reply, x.Statement = b.answerSway(listener, speaker), line // big_decision.go
+	case oldDaysIntent:
+		b.answerOldDays(&x, speaker, listener) // purposes.go
 	case gravesideIntent:
 		x.Reply, x.Statement = b.gravesideReply(listener, speaker), line // graveside.go
 	case consoleIntent:
