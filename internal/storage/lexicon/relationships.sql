@@ -205,8 +205,8 @@ INSERT INTO pattern VALUES
 INSERT INTO slot_word VALUES
  ('phrase','social-meet-inside','at','{}'),
  ('phrase','social-meet-inside','inside','{}'),
- ('phrase','social-meet-outside','on a walk past','{}'),
- ('phrase','social-meet-outside','on a stroll by','{}');
+ ('phrase','social-meet-outside','outside','{}'),
+ ('phrase','social-meet-outside','by the entrance to','{}');
 INSERT INTO pattern VALUES
  ('social-propose','{phrase:social-propose}'),
  ('social-propose-yes','{phrase:social-propose-yes}'),
@@ -334,7 +334,7 @@ INSERT INTO pattern VALUES
  ('social-rumour-date-yes','{phrase:social-rumour-date-yes}'),
  ('social-noticed-date','{one} and {other} {phrase:social-noticed-date}');
 INSERT INTO slot_word VALUES
- ('phrase','social-secret','Could we keep a date between us and meet','{}'),
+ ('phrase','social-secret','Could we meet for a date in secret','{}'),
  ('phrase','social-secret','Would you go on a quiet date with me','{}'),
  ('phrase','social-secret-yes','Yes. Let’s keep it between us.','{}'),
  ('phrase','social-secret-yes','All right. I won’t tell anyone.','{}'),
@@ -360,7 +360,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-rumour-date-yes','I’d like to hear their side.','{}'),
  ('phrase','social-noticed-date','seem very close today.','{}'),
  ('phrase','social-noticed-date','are spending time alone together.','{}'),
- ('phrase','social-secret','Could we go somewhere quiet together, just us','{"nature":"introverted"}');
+ ('phrase','social-secret','Could we have a date, just between us,','{"nature":"introverted"}');
 INSERT INTO pattern VALUES
  ('social-admiration','{phrase:social-admiration}'),
  ('social-hardship','{phrase:social-hardship}'),
@@ -396,3 +396,8 @@ INSERT INTO slot_word VALUES
  ('phrase','social-agree','I’m glad we agree.','{}'),
  ('phrase','social-respect','All right. I won’t press you.','{}'),
  ('phrase','social-respect','I understand. I’ll leave it there.','{}');
+INSERT INTO pattern VALUES
+ ('social-retract','{phrase:social-retract}');
+INSERT INTO slot_word VALUES
+ ('phrase','social-retract','I lied when you asked me. It was a date.','{}'),
+ ('phrase','social-retract','I said it wasn’t a date. It was. I’m sorry.','{}');

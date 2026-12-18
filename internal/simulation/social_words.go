@@ -120,4 +120,5 @@ var socialIDs = []string{
 	"social-heard",
 	"social-agree",
 	"social-respect",
+	"social-retract",
 }

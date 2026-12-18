@@ -17,7 +17,11 @@ func (b *Town) privateChoices(a, z string) []DialogueChoice {
 	var choices []DialogueChoice
 	if e.Partner == z {
 		if r.Secret {
-			choices = append(choices, b.socialChoice(a, z, "confess", "bond"))
+			c := b.socialChoice(a, z, "confess", "bond")
+			if r.Denied {
+				c.Words = b.socialLine(a, z, "retract")
+			}
+			choices = append(choices, c)
 		}
 		if r.Jealous {
 			choices = append(choices, b.socialChoice(a, z, "challenge", "bond"))
@@ -78,17 +82,23 @@ func (b *Town) seeDate(e Event) {
 		}
 	}
 }
+func (b *Town) admitDate(a, z string) {
+	b.jealous(z, a)
+	if b.Entities[a].Bonds[z].Denied {
+		b.trustLess(z, a, lieCost)
+	}
+	b.changeBond(a, z, func(r *Bond) { r.Secret, r.Denied = false, false })
+}
+
 func (b *Town) applyDisclosure(e Event) bool {
 	x := e.Payload.Dialogue
 	a, z := e.ActorID, e.Payload.Target
 	switch x.Statement.Topic {
 	case "confess":
-		b.jealous(z, a)
-		b.changeBond(a, z, func(r *Bond) { r.Secret = false })
+		b.admitDate(a, z)
 	case "challenge":
 		if x.Delivery == "yes" {
-			b.jealous(a, z)
-			b.changeBond(z, a, func(r *Bond) { r.Secret = false })
+			b.admitDate(z, a)
 		} else {
 			b.changeBond(z, a, func(r *Bond) { r.Denied = r.Secret })
 		}

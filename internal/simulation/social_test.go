@@ -13,7 +13,7 @@ func TestSocialSamples(t *testing.T) {
 		if body == "" {
 			t.Fatal(key)
 		}
-		s := b.lineAt(key, "", map[string]string{"who": "Robin", "words": "I was hoping to see you.", "place": "the café", "where": "on a walk past the park", "name": "Robin", "subject": "they", "one": "Robin", "other": "Alex", "weather": "rain", "thing": "the work"}, wordMoment{person: b.playerID(), tick: b.now})
+		s := b.lineAt(key, "", map[string]string{"who": "Robin", "words": "I was hoping to see you.", "place": "the café", "where": "outside the café", "name": "Robin", "subject": "they", "one": "Robin", "other": "Alex", "weather": "rain", "thing": "the work"}, wordMoment{person: b.playerID(), tick: b.now})
 		if strings.Contains(s, "{") || s == "" {
 			t.Error(key, s)
 		}

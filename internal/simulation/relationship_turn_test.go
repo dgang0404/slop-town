@@ -153,3 +153,45 @@ func TestRelationshipTableRegularKeepsRoutine(t *testing.T) {
 	}
 	t.Fatal("no regular")
 }
+
+func TestBondPrivateDateNeedsWitness(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	partner, a := b.playerID(), firstUnattached(b)
+	b.now = 1
+	b.beginWalkingOut(a, partner, 1)
+	z := firstUnattached(b)
+	if z == "" {
+		t.Fatal("missing third adult")
+	}
+	for _, id := range []string{a, z, partner} {
+		moveTo(b, id, b.Entities[partner].Placement)
+		withTraits(b, id, func(e *SpatialEntity) { e.WakeAt = 0; e.Asleep = id == partner; e.Perception = maxPerception })
+	}
+	b.arrangeTrip(a, z, "secret", b.now)
+	say := func(a, z, topic, answer string) Event {
+		return Event{Tick: b.now, Scope: c.scope, ActorID: a, Sequence: 1, Payload: EventPayload{Target: z, Dialogue: Exchange{Statement: SpeechLine{Intent: "bond", Topic: topic}, Delivery: answer}}}
+	}
+	outing := say(a, z, "outing", "yes")
+	b.seeDate(outing)
+	if p := b.Entities[partner]; p.DateEvidence != nil || p.Bonds[a].Jealous {
+		t.Fatal("asleep partner knew about the outing")
+	}
+	withTraits(b, partner, func(e *SpatialEntity) { e.Asleep = false })
+	b.seeDate(outing)
+	if p := b.Entities[partner]; p.DateEvidence == nil || !p.DateEvidence.Saw || !p.Bonds[a].Jealous {
+		t.Fatal("witness missed both people")
+	}
+	b.applyDisclosure(say(partner, a, "challenge", "no"))
+	if !b.Entities[a].Bonds[partner].Denied {
+		t.Fatal("forgot the denial")
+	}
+	choices := b.privateChoices(a, partner)
+	if len(choices) == 0 || choices[0].Words != b.socialLine(a, partner, "retract") {
+		t.Fatal(choices)
+	}
+	b.applyDisclosure(say(a, partner, "confess", "yes"))
+	if r := b.Entities[a].Bonds[partner]; r.Secret || r.Denied {
+		t.Fatal("kept a disclosed secret")
+	}
+}
