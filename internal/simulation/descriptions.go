@@ -6,7 +6,9 @@ import "slices"
 var roomLines = []string{"room-threshold", "room-hush", "room-light", "room-clock"}
 var roomDetails = []string{"room-trail", "room-sill", "room-colour"}
 
-func descriptionIDs() []string { return slices.Concat(roomLines, roomDetails, objectLines) }
+func descriptionIDs() []string {
+	return slices.Concat(roomLines, roomDetails, objectLines, passageIDs())
+}
 
 func (b *Town) fragment(ids []string, m wordMoment, vars map[string]string) string {
 	id := ids[seededSample(b.Seed, "fragment/"+m.key, 0)%uint64(len(ids))]

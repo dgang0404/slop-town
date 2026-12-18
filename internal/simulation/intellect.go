@@ -125,6 +125,8 @@ func (b *Town) read(actorID string, actor SpatialEntity, itemID string) (spatial
 	message := b.readPagesMessage(item.Name)
 	if itemID == b.rewindNoteID() {
 		message = b.noteText() // rewind.go
+	} else {
+		message += b.nextPassage(&actor, itemID)
 	}
 	return spatialEffect{kind: "item_read", payload: EventPayload{Target: itemID}, entityID: actorID, entity: actor, message: message}, nil
 }

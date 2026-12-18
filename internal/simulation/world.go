@@ -60,24 +60,25 @@ const (
 )
 
 type SpatialEntity struct {
-	Hobbies              []Hobby    `json:",omitempty"` // Their interests, with private skill (hobbies.go).
-	Share                HobbyShare `json:",omitzero"`  // An open hobby question, or a meeting (hobby_share.go).
-	CardsSkill           int        `json:",omitempty"` // Private skill at cards, from games finished (cards.go).
-	CardsSessions        int        `json:",omitempty"`
-	CardsTick            int64      `json:",omitempty"`
-	FootballSkill        int        `json:",omitempty"` // Private skill at a kickabout, from games finished (football.go).
-	FootballSessions     int        `json:",omitempty"`
-	FootballTick         int64      `json:",omitempty"`
-	CricketSkill         int        `json:",omitempty"` // Private skill at cricket, from games finished (cricket.go).
-	BugSkill             int        `json:",omitempty"` // Private skill at finding bugs, from looking (bugs.go).
-	BugSearches          int        `json:",omitempty"`
-	BugsFound            []string   `json:",omitempty"` // The town's bugs this person has found, by ID, first find first.
-	CricketSessions      int        `json:",omitempty"`
-	CricketTick          int64      `json:",omitempty"`
-	Spare                int        `json:",omitempty"` // What this person can spend. A reserve stays (holdem.go). Hidden.
-	Money                int64      `json:",omitempty"` // What this person has, in the town's currency (money.go).
-	ForSale              string     `json:",omitempty"` // The shop whose counter it's on, for sale (shops.go).
-	RequestedItem        string     `json:",omitempty"` // Tool named on a workroom supply order.
+	Bookmarks            map[string]uint64 `json:",omitempty"`
+	Hobbies              []Hobby           `json:",omitempty"` // Their interests, with private skill (hobbies.go).
+	Share                HobbyShare        `json:",omitzero"`  // An open hobby question, or a meeting (hobby_share.go).
+	CardsSkill           int               `json:",omitempty"` // Private skill at cards, from games finished (cards.go).
+	CardsSessions        int               `json:",omitempty"`
+	CardsTick            int64             `json:",omitempty"`
+	FootballSkill        int               `json:",omitempty"` // Private skill at a kickabout, from games finished (football.go).
+	FootballSessions     int               `json:",omitempty"`
+	FootballTick         int64             `json:",omitempty"`
+	CricketSkill         int               `json:",omitempty"` // Private skill at cricket, from games finished (cricket.go).
+	BugSkill             int               `json:",omitempty"` // Private skill at finding bugs, from looking (bugs.go).
+	BugSearches          int               `json:",omitempty"`
+	BugsFound            []string          `json:",omitempty"` // The town's bugs this person has found, by ID, first find first.
+	CricketSessions      int               `json:",omitempty"`
+	CricketTick          int64             `json:",omitempty"`
+	Spare                int               `json:",omitempty"` // What this person can spend. A reserve stays (holdem.go). Hidden.
+	Money                int64             `json:",omitempty"` // What this person has, in the town's currency (money.go).
+	ForSale              string            `json:",omitempty"` // The shop whose counter it's on, for sale (shops.go).
+	RequestedItem        string            `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                 string
 	IdentityName         string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
 	PlayerRole           string `json:",omitempty"` // How the opening describes their situation, from the catalog.

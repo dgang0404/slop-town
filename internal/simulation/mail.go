@@ -94,7 +94,7 @@ func (b *Town) residentMail(actor string) spatialEffect {
 		if l.To != actor || l.ReadTick == 0 || l.ReplyTo != 0 || answered[l.Post] || b.contact(actor, l.From, ActionPost).Address == "" {
 			continue
 		}
-		effect, failure := b.postLetter(actor, Proposal{Args: ActionArgs{Target: l.From, Body: "Your letter reached me. Thank you for writing."}})
+		effect, failure := b.postLetter(actor, Proposal{Args: ActionArgs{Target: l.From, Body: b.replyNote(actor, l.From)}})
 		if failure == nil {
 			effect.payload.LetterSequence = l.Post
 			return effect

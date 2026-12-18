@@ -182,7 +182,7 @@ func (b *Town) planStudy(id string) (spatialEffect, *actionFailure) {
 	minutes := b.readingMinutes(id)
 	actor.ReadingFrom = max(b.now, 1)
 	actor.BusyWith, actor.BusyUntil = ActionStudy, actor.ReadingFrom+minutes-1
-	return spatialEffect{kind: "studied", message: b.phrase("reading-begin", "You settle down to read."),
+	return spatialEffect{kind: "studied", message: b.phrase("reading-begin", "You settle down to read.") + b.nextPassage(&actor, "shelf/"+actor.Placement.Cell.FloorID),
 		entityID: id, entity: actor}, nil
 }
 

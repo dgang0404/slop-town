@@ -39,7 +39,7 @@ func TestReadingTrainsIntellect(t *testing.T) {
 	}
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Intellect = 5 })
 	for i := range c.town.sessionsFor(5) {
-		if r := read(fmt.Sprint("read-", i)); r.Status != "accepted" || r.Message != "You read a few pages of the recipe book." {
+		if r := read(fmt.Sprint("read-", i)); r.Status != "accepted" || !strings.HasPrefix(r.Message, "You read a few pages of the recipe book. “") {
 			t.Fatal(r)
 		}
 		if i == 0 {
