@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+)
+
+// Needing the toilet (docs/plans/food-and-sleep.md; the owner, 14 December
+// 2026). Everyone needs to go, the player and the townsfolk by the same
+// rules, and it's kept gentle: only that someone needs to go, and goes.
+//   - When. On waking, a while after a meal, and sooner after a drink, each
+//     by a seeded range.
+//   - Where. At home, or in a home you're a guest in; at work; as a customer
+//     where you can sit down to eat or drink; and at a big town's public
+//     conveniences. One person at a time: someone else may be in there.
+//   - Putting it off. After a while of it, someone is a point less charming
+//     and a point less strong until they go, which puts it right at once. It
+//     never goes further than discomfort.
+//   - Who can tell. The player feels their own need. Nobody sees another's,
+//     though a friend looking closely may notice someone fidgeting.
+//
+// Townsfolk go as their day takes them past one, and head for the public
+// conveniences when they're caught out on the main street.
+
+// ActionToilet goes to the toilet, where there is one to use.
+const ActionToilet ActionKind = "toilet"
+
+const toiletTakes = 2 // Minutes someone is in there.
+
+// customerToiletKinds are the places with one for their customers.
+var customerToiletKinds = append(slices.Clone(tableKinds), "restaurant", "cookhouse")
+
+var toiletPhraseIDs = []string{"toilet-word", "toilet-need", "toilet-need-badly", "toilet-go", "toilet-fidget", "conveniences-name",
+	"conveniences-detail", "fail-toilet-none", "fail-toilet-none-public", "fail-toilet-not-needed", "fail-toilet-taken", "fail-toilet-args"}
+
+// toiletWord is what this town calls it: one pick for the town, fitting its era.
+func (b *Town) toiletWord() string { return b.lineAt("toilet-word", "toilet", nil, wordMoment{}) }
+
+func (b *Town) toiletLine(id, fallback string) string {
+	word := b.toiletWord()
+	return b.fillPhrase(id, fillVars(fallback, map[string]string{"toilet": word}), map[string]string{"toilet": word})
+}
+
+// needsToilet and holdingOn are how someone stands at this minute.
+func (e SpatialEntity) needsToilet(tick int64) bool {
+	return e.ToiletBy > 0 && tick >= e.ToiletBy && !e.Dead && !e.Asleep
+}
+func (e SpatialEntity) holdingOn(tick int64) bool {
+	return e.needsToilet(tick) && tick >= e.ToiletWorse
+}
+
+// toiletSoon has someone needing to go so many minutes from now, by a seeded
+// range, unless they will sooner already.
+func (b *Town) toiletSoon(id string, e *SpatialEntity, why string, tick int64, least, most uint64) {
+	by := tick + int64(least+seededSample(b.Seed, "toilet/"+why+"/"+id, uint64(tick))%(most-least+1))
+	if e.ToiletBy > 0 && e.ToiletBy <= by {
+		return
+	}
+	e.ToiletBy, e.ToiletWorse = by, by+int64(b.rangeFor("toilet/holds/"+id, 40, 90))
+}
+
+// The three things that bring it on.
+func (b *Town) toiletAfterWaking(id string, e *SpatialEntity, tick int64) {
+	e.ToiletBy = 0 // The morning's, whatever the night left.
+	b.toiletSoon(id, e, "waking", tick, 1, 30)
+}
+func (b *Town) toiletAfterMeal(id string, e *SpatialEntity, drink bool, tick int64) {
+	if drink {
+		b.toiletSoon(id, e, "drink", tick, 30, 90)
+		return
+	}
+	b.toiletSoon(id, e, "meal", tick, 120, 300)
+}
+
+// charmNow is how charming someone can be at this minute: a point less while
+// they're putting it off. What they can lift goes the same way (hunger.go).
+func (b *Town) charmNow(e SpatialEntity) int {
+	if e.holdingOn(b.now) && e.Charm > 1 {
+		return e.Charm - 1
+	}
+	return e.Charm
+}
+
+// fitStrength is strengthNow for a lasting judgement, such as whether someone
+// is fit for the law: needing the toilet at that minute doesn't count.
+func (b *Town) fitStrength(e SpatialEntity) int {
+	e.ToiletBy = 0
+	return b.strengthNow(e)
+}
+
+func (b *Town) conveniencesID() string { return url.PathEscape(b.WorldID) + "/conveniences" }
+
+// addConveniences gives a big town its public conveniences, on the main
+// street once everything else there has its square.
+func (b *Town) addConveniences() {
+	free := b.freeStreetSquares()
+	if !b.bigTown() || len(free) == 0 {
+		return
+	}
+	b.Entities[b.conveniencesID()] = SpatialEntity{Name: b.phrase("conveniences-name", "public conveniences"), Kind: Bench,
+		CloseDetail: b.phrase("conveniences-detail", "two green doors and a brass slot for a penny nobody asks for"),
+		Placement:   Placement{Cell: free[seededSample(b.Seed, "street/conveniences", 0)%uint64(len(free))]}}
+}
+
+// toiletHere reports whether there is one this person may use where they are.
+func (b *Town) toiletHere(id string) bool {
+	e := b.Entities[id]
+	at := e.Placement.Cell
+	if e.HeldUntil > 0 {
+		return true // Every cell has one.
+	}
+	if h := b.homeAt(at); h != nil {
+		return h == b.homeOf(id) || slices.ContainsFunc(h.household(), func(who string) bool {
+			o := b.Entities[who]
+			return o.aware() && b.homeAt(o.Placement.Cell) == h // A guest, with someone in.
+		})
+	}
+	if b.atWork(at) && (b.isStaffMember(id) || id == b.playerID() || b.workplaceOpen(b.now) && slices.Contains(customerToiletKinds, b.workplaceKind())) {
+		return true
+	}
+	if bz := b.businessAt(at); bz != nil {
+		return worksAt(bz, id) || slices.Contains(customerToiletKinds, bz.Kind) && b.placeOpen(bz.FloorID, b.now)
+	}
+	c, ok := b.Entities[b.conveniencesID()]
+	return ok && inReach(at, c.Placement.Cell)
+}
+
+// toiletTaken reports whether someone else here is in there.
+func (b *Town) toiletTaken(id string, tick int64) bool {
+	at := b.Entities[id].Placement.Cell
+	for other, o := range b.Entities {
+		if other == id || o.ToiletWent == 0 || tick+1-o.ToiletWent >= toiletTakes || o.Placement.Cell.FloorID != at.FloorID {
+			continue
+		}
+		if !b.outdoors(at) || inReach(at, o.Placement.Cell) {
+			return true
+		}
+	}
+	return false
+}
+
+func beenToToilet(e *SpatialEntity, tick int64) {
+	e.ToiletBy, e.ToiletWorse, e.ToiletWent = 0, 0, tick+1
+}
+
+// goToToilet plans going, or says why not.
+func (b *Town) goToToilet(id string, actor SpatialEntity) (spatialEffect, *actionFailure) {
+	switch {
+	case !actor.needsToilet(b.now):
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.toiletLine("fail-toilet-not-needed", "You don't need the {toilet} just now.")}
+	case !b.toiletHere(id):
+		line, fallback := "fail-toilet-none", "There's no {toilet} for you here. There's one at home, one at work, and one for customers wherever you can sit down to eat or drink."
+		if _, ok := b.Entities[b.conveniencesID()]; ok {
+			line, fallback = "fail-toilet-none-public", "There's no {toilet} for you here. There's one at home, one at work, one for customers wherever you can sit down to eat or drink, and the public conveniences on the main street."
+		}
+		return spatialEffect{}, &actionFailure{"target_unavailable", b.toiletLine(line, fallback)}
+	case b.toiletTaken(id, b.now):
+		return spatialEffect{}, &actionFailure{"target_unavailable", b.toiletLine("fail-toilet-taken", "Someone's in there. You'll have to wait a minute.")}
+	}
+	beenToToilet(&actor, b.now)
+	return spatialEffect{kind: "toilet_used", entityID: id, entity: actor, message: b.toiletLine("toilet-go", "You go to the {toilet}. That's better.")}, nil
+}
+
+// toiletNeedLine is how the player feels it, or "".
+func (b *Town) toiletNeedLine(e SpatialEntity, tick int64) string {
+	switch {
+	case e.holdingOn(tick):
+		return b.toiletLine("toilet-need-badly", "You badly need the {toilet}.")
+	case e.needsToilet(tick):
+		return b.toiletLine("toilet-need", "You need the {toilet}.")
+	}
+	return ""
+}
+
+// fidgetLine is what a friend looking closely at someone may notice.
+func (b *Town) fidgetLine(observer, id string) string {
+	if !b.Entities[id].holdingOn(b.now) || !b.likes(observer, id) && !b.isFamily(observer, id) {
+		return ""
+	}
+	name := capitalize(b.theName(id))
+	return b.fillPhrase("toilet-fidget", name+" can't seem to stand still.", map[string]string{"Name": name})
+}
+
+// toiletRounds lets townsfolk who need to go do so as soon as their day has
+// them somewhere with one, one at a time.
+func (b *Town) toiletRounds(tick int64) {
+	saved := b.now
+	b.now = tick
+	defer func() { b.now = saved }()
+	var need []string
+	for id, e := range b.Entities {
+		if e.Kind == Actor && id != b.playerID() && e.needsToilet(tick) {
+			need = append(need, id)
+		}
+	}
+	slices.Sort(need)
+	for _, id := range need {
+		if !b.toiletHere(id) || b.toiletTaken(id, tick) {
+			continue
+		}
+		e := b.Entities[id]
+		beenToToilet(&e, tick)
+		b.Entities[id] = e
+	}
+}
+
+// toiletTurn is a townsperson caught out on the main street heading for the
+// public conveniences, once they're putting it off.
+func (b *Town) toiletTurn(id string, tick int64) (spatialEffect, bool) {
+	e := b.Entities[id]
+	c, ok := b.Entities[b.conveniencesID()]
+	if !ok || !e.holdingOn(tick) || e.Placement.Cell.FloorID != c.Placement.Cell.FloorID || inReach(e.Placement.Cell, c.Placement.Cell) {
+		return spatialEffect{}, false
+	}
+	return b.walkUpTo(id, e, c.Placement.Cell) // seek.go
+}
+
+// validToilet checks the marks: people only, and in order.
+func (b *Town) validToilet(id string, e SpatialEntity) error {
+	if e.ToiletBy == 0 && e.ToiletWorse == 0 && e.ToiletWent == 0 {
+		return nil
+	}
+	if e.Kind != Actor || e.ToiletBy < 0 || e.ToiletWent < 0 || e.ToiletWorse < e.ToiletBy || e.ToiletBy == 0 && e.ToiletWorse != 0 {
+		return fmt.Errorf("invalid toilet marks for %q", id)
+	}
+	return nil
+}

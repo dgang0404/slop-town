@@ -261,7 +261,7 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('noun','kin','cousins'),('noun','kin','neighbours'),('noun','kin','friends'),
  ('phrase','hedge','‘roughly.’'),('phrase','hedge','‘as I recall.’'),('phrase','hedge','‘in a manner of speaking.’'),
  ('noun','summit','cairn'),('noun','summit','flagpole with no flag'),('noun','summit','goat'),
- ('noun','treat','chocolate'),('noun','treat','last of the cheese'),('noun','treat','tinned peaches'),
+ ('noun','treat','chocolate'),('noun','treat','last of the jam'),('noun','treat','tinned peaches'),
  ('phrase','how-often','every day'),('phrase','how-often','whenever it rains'),('phrase','how-often','on the stairs, mostly'),
  ('noun','ghost-room','pantry'),('noun','ghost-room','attic'),('noun','ghost-room','back bedroom'),
  ('noun','furniture','piano'),('noun','furniture','wardrobe'),('noun','furniture','old armchair'),

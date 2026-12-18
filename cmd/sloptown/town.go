@@ -61,6 +61,14 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		town, population, err = simulation.ParseTown(choice)
 		return err
 	})
+	vegan := false
+	flags.Func("food", "the food in a new timeline: everything, or vegan for a town where all of it is; everything if not given", func(choice string) error {
+		if choice != "everything" && choice != "vegan" {
+			return errors.New("choose everything or vegan")
+		}
+		vegan = choice == "vegan"
+		return nil
+	})
 	businesses := -1
 	flags.Func("businesses", "how many businesses besides the starting workplace a new town made with -town has; the seed picks if not given", func(value string) error {
 		n, err := strconv.Atoi(value)
@@ -71,7 +79,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return nil
 	})
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-mod PACK] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-food everything|vegan] [-mod PACK] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
 		fmt.Fprintln(stderr, "sloptown town is the older name for this command.")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | work | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
@@ -113,7 +121,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		town = newGameTown // The owner's decision of 13 December 2026: real games are big towns.
 	}
 	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
-	setup := simulation.TownSetup{Workplace: workplaceCatalog, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Difficulty: *difficulty, Town: town, Population: population,
+	setup := simulation.TownSetup{Workplace: workplaceCatalog, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Difficulty: *difficulty, Town: town, Population: population, Vegan: vegan,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)
@@ -315,7 +323,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		count := 2
 		switch action {
-		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch, simulation.ActionBugs, simulation.ActionWork, simulation.ActionEmerge, simulation.ActionShout, simulation.ActionJoinLaw, simulation.ActionTurnBack, simulation.ActionRefuse, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionSleep, simulation.ActionNap:
+		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch, simulation.ActionBugs, simulation.ActionToilet, simulation.ActionWork, simulation.ActionEmerge, simulation.ActionShout, simulation.ActionJoinLaw, simulation.ActionTurnBack, simulation.ActionRefuse, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionSleep, simulation.ActionNap:
 			count = 1
 		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive:
 			count = 3

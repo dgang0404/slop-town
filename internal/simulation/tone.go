@@ -83,7 +83,7 @@ func (b *Town) ToneReception(speaker, listener, tone string) string {
 		ease += e.Warm
 	}
 	if b.recognizes(listener, speaker) {
-		ease += a.Charm
+		ease += b.charmNow(a)
 	}
 	var fit, strain int
 	switch tone {
@@ -92,7 +92,7 @@ func (b *Town) ToneReception(speaker, listener, tone string) string {
 	case "bluntly":
 		fit, strain = maxOutgoing-e.Warm+a.Outgoing, e.Careful+e.Nerves
 	case "teasing":
-		fit, strain = e.Outgoing+a.Charm, e.Careful+e.Embarrassed
+		fit, strain = e.Outgoing+b.charmNow(a), e.Careful+e.Embarrassed
 	default:
 		return ""
 	}

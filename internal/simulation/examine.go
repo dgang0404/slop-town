@@ -99,6 +99,9 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 			if line := b.appearanceToday(ref); line != "" {
 				finding += " " + line
 			}
+			if line := b.fidgetLine(view.ObserverID, ref); line != "" {
+				finding += " " + line // toilet.go
+			}
 		}
 		if target.Kind == Door {
 			if plaque := b.doorText(ref); plaque != "" {

@@ -19,7 +19,7 @@ Owner request, 14 December 2026: "we need more than two workplaces, as many as w
 Every job and task goes through the same shared systems as the pastimes ([pastimes](pastimes.md), "Every game, task and job touches the whole person"):
 - **social energy:** a busy counter drains the introverted and lifts the outgoing; quiet back-room work does the opposite;
 - **mood:** from how the day went;
-- **tiredness and hunger;**
+- **tiredness, hunger and the toilet,** with breaks: [one shared rule](body-needs.md) (owner, 18 December 2026);
 - **the stats it trains:** strength for the porter, intellect for the clerk, charm at the counter;
 - **relationships with colleagues and customers;**
 - **money and standing at work;**

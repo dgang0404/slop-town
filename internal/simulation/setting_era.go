@@ -59,6 +59,9 @@ func (b *Town) inSetting(setup TownSetup, kinds []BusinessKind) ([]BusinessKind,
 	}
 	var kept []BusinessKind
 	for _, p := range s.Places {
+		if slices.Contains(setup.noPlaces, p.Kind) {
+			continue // vegan.go
+		}
 		k, ok := byKind[p.Kind]
 		if !ok {
 			return nil, fmt.Errorf("setting %q has unknown place %q", s.ID, p.Kind)

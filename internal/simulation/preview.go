@@ -90,6 +90,9 @@ func (b *Town) preview() []string {
 		town += ", with the " + b.Workplace() + ", " + strings.Join(shops[:n-1], ", ") + " and " + shops[n-1] + "."
 	}
 	lines = append(lines, town)
+	if line := b.veganLine(); line != "" {
+		lines = append(lines, line)
+	}
 
 	// Then the town's own story: how the street began, how long its shops
 	// have stood, and one thing from its past that still holds. Small

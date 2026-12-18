@@ -93,7 +93,7 @@ func (b *Town) joinLaw(view Observation, p Proposal, actor SpatialEntity) (spati
 	switch {
 	case slices.ContainsFunc(b.Record, func(o Offence) bool { return o.Offender == view.ObserverID }):
 		return spatialEffect{}, b.namedActionFail("refused", "join-record", name+" shakes their head. “Not with your record.”", vars)
-	case b.strengthNow(actor) < fitForLaw || actor.Coordination < fitForLaw:
+	case b.fitStrength(actor) < fitForLaw || actor.Coordination < fitForLaw:
 		return spatialEffect{}, b.namedActionFail("refused", "join-unfit", name+" looks you over. “You're not fit enough for it yet. Come back when you're stronger, and quicker on your feet.”", vars)
 	}
 	hours := clockHour(b.Law.Opens) + " till " + clockHour(b.Law.Closes)

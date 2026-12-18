@@ -38,6 +38,7 @@ func (b *Town) woke(id string, e *SpatialEntity, tick int64) {
 	b.wokeFromNight(e, from, tick) // sleep_length.go
 	b.sleptOff(id, e)              // sleep_quality.go
 	b.markDay(e)                   // practice_counts.go
+	b.toiletAfterWaking(id, e, tick)
 }
 
 // hungerTurn makes anyone a whole day awake without a meal hungry.
@@ -53,12 +54,20 @@ func (b *Town) hungerTurn(tick int64) {
 	}
 }
 
-// strengthNow is what someone can lift today: one less while hungry.
+// strengthNow is what someone can lift today: one less while hungry, and one
+// less while putting off the toilet (toilet.go).
 func (b *Town) strengthNow(e SpatialEntity) int {
+	strength := e.Strength
 	if e.Hungry && b.hungerOn() {
-		return max(e.Strength-1, 1)
+		strength--
 	}
-	return e.Strength
+	if e.holdingOn(b.now) {
+		strength--
+	}
+	if strength < e.Strength {
+		return max(strength, 1)
+	}
+	return strength
 }
 
 // supperMinute is when this person sits down to supper, if they need one.
