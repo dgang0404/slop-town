@@ -61,3 +61,71 @@ func TestGroupFiveOptions(t *testing.T) {
 		t.Fatal(high)
 	}
 }
+
+func TestGroupFiveListenAndGapUseActualCircle(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	id := b.playerID()
+	b.now = 9
+	spot, ok := b.tableSpot()
+	if !ok {
+		t.Fatal("no street table")
+	}
+	moveTo(b, id, tableSide(t, b))
+	withTraits(b, id, func(e *SpatialEntity) {
+		e.Outgoing = 1
+		e.Pleased = 0
+		e.Affection = nil
+		e.Trust = nil
+		e.Asleep = false
+	})
+	a, z := b.TownsfolkID(1), b.TownsfolkID(2)
+	for _, who := range []string{a, z} {
+		moveTo(b, who, spot)
+		withTraits(b, who, func(e *SpatialEntity) { e.Asleep = false; e.Seated = true })
+	}
+	view, err := b.Observe(c.scope, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	choices, err := b.TableChoices(c.scope, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	option := func(intent string) spatialEffect {
+		for _, c := range choices {
+			if c.Line.Intent != intent {
+				continue
+			}
+			effect, fail := b.askTable(view, c.Line)
+			if fail != nil {
+				t.Fatal(fail)
+			}
+			return effect
+		}
+		t.Fatal(intent, intents(choices))
+		return spatialEffect{}
+	}
+	first := option("wait_gap")
+	if x := first.payload.Dialogue; x.Words == "" || x.Lost || x.TalkedOverBy != "" {
+		t.Fatal("lost the gap", x)
+	}
+	effect := option("listen_circle")
+	if effect.kind != "actor_listened" {
+		t.Fatal(effect.kind)
+	}
+	b.Entities[id] = effect.entity
+	event := Event{Scope: c.scope, ActorID: a, Tick: b.now, Sequence: 10, Payload: EventPayload{Target: z, Dialogue: Exchange{Statement: SpeechLine{Intent: "aside"}, Reply: "Yes."}}}
+	b.recordAside(event)
+	notes := b.Notebooks[id]
+	if len(notes) == 0 || notes[len(notes)-1].Missed {
+		t.Fatal("lost a nearby exchange")
+	}
+	event.Tick = effect.entity.ListeningThrough + 1
+	event.Sequence++
+	b.recordAside(event)
+	notes = b.Notebooks[id]
+	if !notes[len(notes)-1].Missed {
+		t.Fatal("attention never expired")
+	}
+}
