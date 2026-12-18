@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "slices"
+
+// Tone changes delivery, never the intent's permission or its source.
+var deliveries = []string{"gently", "bluntly", "teasing"}
+
+func toneIDs() []string {
+	ids := []string{"tone-welcomed", "tone-bristled"}
+	for _, tone := range deliveries {
+		ids = append(ids, "tone-"+tone)
+		for _, key := range []string{"check", "news", "help", "mind", "work"} {
+			ids = append(ids, "tone-"+tone+"-"+key)
+		}
+	}
+	return ids
+}
+
+func toneTopic(line SpeechLine) string {
+	switch line {
+	case checkInQuestion:
+		return "check"
+	case NewsLine:
+		return "news"
+	case HelpLine:
+		return "help"
+	case WorkLine:
+		return "work"
+	case MindLine:
+		return "mind"
+	}
+	return ""
+}
+
+func (b *Town) tonesFor(speaker, listener string) []string {
+	e := b.Entities[speaker]
+	if b.knowsForTalk(speaker, listener) && b.mourns(listener) == "" && (e.Outgoing >= traitMiddle || b.likes(speaker, listener)) {
+		return deliveries
+	}
+	return deliveries[:2]
+}
+
+func (b *Town) toneChoice(speaker, listener string, line SpeechLine, tone string) DialogueChoice {
+	key := toneTopic(line)
+	line.Tone = tone
+	return DialogueChoice{Line: line, Group: b.phrase("tone-"+tone, ""), Words: b.lineAt("tone-"+tone+"-"+key, "", nil, wordMoment{person: speaker, key: listener, tick: b.now})}
+}
+
+func (b *Town) toneChoices(speaker, listener string, choices []DialogueChoice) []DialogueChoice {
+	for _, c := range choices {
+		if toneTopic(c.Line) == "" {
+			continue
+		}
+		for _, tone := range b.tonesFor(speaker, listener) {
+			if next := b.toneChoice(speaker, listener, c.Line, tone); next.Words != "" {
+				choices = append(choices, next)
+			}
+		}
+	}
+	return choices
+}
+
+// ToneReception is the listener's reading of a delivery in this moment.
+// It is available to later social rules, never a decision about consent.
+func (b *Town) ToneReception(speaker, listener, tone string) string {
+	a, e := b.Entities[speaker], b.Entities[listener]
+	if speaker == listener || a.Kind != Actor || e.Kind != Actor {
+		return ""
+	}
+	ease := e.Mood + e.Trust[speaker] - e.Irritated
+	if b.likes(listener, speaker) {
+		ease += e.Warm
+	}
+	if b.recognizes(listener, speaker) {
+		ease += a.Charm
+	}
+	var fit, strain int
+	switch tone {
+	case "gently":
+		fit, strain = e.Warm+e.Careful+maxOutgoing-a.Outgoing, e.Nerves
+	case "bluntly":
+		fit, strain = maxOutgoing-e.Warm+a.Outgoing, e.Careful+e.Nerves
+	case "teasing":
+		fit, strain = e.Outgoing+a.Charm, e.Careful+e.Embarrassed
+	default:
+		return ""
+	}
+	// Draw against both sides. Both a miss and a welcome stay possible.
+	yes, no := max(1, fit+ease), max(1, strain-ease)
+	if b.chance("delivery/"+speaker+"/"+listener, uint64(b.now), uint64(yes+no), int64(yes)) {
+		return "welcomed"
+	}
+	return "bristled"
+}
+
+func (b *Town) deliver(effect *spatialEffect, c DialogueChoice) {
+	speaker, listener := effect.entityID, effect.payload.Target
+	x := &effect.payload.Dialogue
+	if effect.kind != "actors_conversed" || x.TalkedOverBy != "" || x.Lost || x.CutIn != "" {
+		return
+	}
+	_, reply := b.spokenLines(*x)
+	x.Words, x.Reply = c.Words, reply
+	x.Delivery = c.Line.Tone
+	if !x.Open && reply != "" {
+		x.Reception = b.ToneReception(speaker, listener, x.Delivery)
+		x.Gesture = b.lineAt("tone-"+x.Reception, "", nil, wordMoment{person: listener, key: speaker, tick: b.now})
+	}
+	effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
+}
+
+func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+	if !slices.Contains(deliveries, line.Tone) {
+		return b.speakPlain(view, listener, line)
+	}
+	if !b.canTalk(view, listener) || b.famished(view.ObserverID) || !slices.Contains(b.tonesFor(view.ObserverID, listener), line.Tone) {
+		return spatialEffect{}, b.lineUnavailable()
+	}
+	for _, base := range []SpeechLine{checkInQuestion, NewsLine, HelpLine, MindLine, WorkLine} {
+		c := b.toneChoice(view.ObserverID, listener, base, line.Tone)
+		if c.Line == line && c.Words != "" {
+			effect, failure := b.speakPlain(view, listener, base)
+			if failure == nil {
+				b.deliver(&effect, c)
+			}
+			return effect, failure
+		}
+	}
+	return spatialEffect{}, b.lineUnavailable()
+}
+
+func (b *Town) residentDelivery(view Observation, listener string, effect *spatialEffect) {
+	id := view.ObserverID
+	e := b.Entities[id]
+	tones := b.tonesFor(id, listener)
+	weights := []int{e.Warm + maxOutgoing - e.Outgoing, e.Irritated + maxOutgoing - e.Warm, e.Outgoing}
+	total := e.Careful // A plain question is always an option.
+	for i := range tones {
+		total += weights[i]
+	}
+	pick := int(seededSample(b.Seed, "delivery/pick/"+id+"/"+listener, uint64(b.now)) % uint64(max(1, total)))
+	for i, tone := range tones {
+		pick -= weights[i]
+		if pick < 0 {
+			if c := b.toneChoice(id, listener, checkInQuestion, tone); c.Words != "" {
+				b.deliver(effect, c)
+			}
+			return
+		}
+	}
+}

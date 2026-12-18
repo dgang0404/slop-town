@@ -25,6 +25,8 @@ type DialogueChoice struct {
 // Exchange keeps player-facing lines or the intent of a background conversation.
 // Each report source points into the notebook of the person who spoke.
 type Exchange struct {
+	Delivery      string        `json:",omitempty"`
+	Reception     string        `json:",omitempty"`
 	Words         string        `json:",omitempty"`
 	Reply         string        `json:",omitempty"`
 	Gesture       string        `json:",omitempty"` // What the one replying does as they answer, such as “shrugs” (reply_gestures.go).
@@ -229,7 +231,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		}
 	}
 
-	return choices
+	return b.toneChoices(view.ObserverID, listener, choices)
 }
 
 // A confirmation gives the same event back to its source in the hearer's voice.
@@ -385,7 +387,7 @@ func (b *Town) answerCheckIn(view Observation, listener string, choice DialogueC
 		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
-func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
+func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	if line == checkInQuestion {
 		effect, failure := b.checkIn(view, listener)
 		if failure == nil {

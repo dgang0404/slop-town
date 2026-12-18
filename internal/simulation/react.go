@@ -52,6 +52,13 @@ func (b *Town) reactionsTo(e Event) []reaction {
 	var out []reaction
 	if e.Kind == "actors_conversed" {
 		x := e.Payload.Dialogue
+		if x.Reception != "" {
+			feeling := feelPleased
+			if x.Reception == "bristled" {
+				feeling = feelIrritated
+			}
+			out = append(out, reaction{who: e.Payload.Target, feeling: feeling, steps: 1, about: e.ActorID})
+		}
 		if x.Statement.Intent == drawInIntent {
 			out = append(out, reaction{who: e.Payload.Target, feeling: feelPleased, steps: 1, about: e.ActorID, kind: memoryDrawIn})
 		}
