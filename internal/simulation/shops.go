@@ -112,7 +112,7 @@ func (b *Town) putOut(bz *Business, w catalog.Ware, n int) {
 	for range min(n, shelfMost-have) {
 		b.WaresMade++
 		id := fmt.Sprintf("%s/ware-%d", url.PathEscape(b.WorldID), b.WaresMade)
-		b.Entities[id] = SpatialEntity{Name: w.Name, Kind: Item, Portable: true, Food: w.Food && b.eats(), ForSale: bz.FloorID,
+		b.Entities[id] = SpatialEntity{Name: w.Name, Kind: Item, Portable: true, Food: w.Food && b.eats(), Drink: w.Drink && b.eats(), ForSale: bz.FloorID,
 			Placement: Placement{Cell: b.counterOf(bz)}}
 	}
 }
@@ -307,6 +307,7 @@ func (b *Town) feed(id string, e *SpatialEntity, bz *Business, stock map[string]
 		b.Entities[eaten] = item
 		b.makeGone(eaten)
 		e.AteBy, e.Hungry, e.DaysUnfed = tick+1, false, 0
+		b.toiletAfterMeal(id, e, item.Drink, tick) // toilet.go
 		b.Entities[id] = *e
 		if b.FedDay == nil {
 			b.FedDay = map[string]int64{}

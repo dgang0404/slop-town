@@ -92,6 +92,7 @@ go run ./cmd/sloptown town -play
 A new game is always a full town made from its seed. Its choices:
 
 - `-town village` (7 to 12 people), `town` (13 to 24), `large` (150 to 200, the default), `city` (250 to 420), or `-town N` for 7 to 420 people. `-businesses N` sets how many businesses line the streets; otherwise the seed picks.
+- `-food vegan` makes a town where all the food is vegan, for everyone in it: the coop lays bean burger eggs, and there is no butcher's or fishmonger's. `-food everything` is the default.
 - `-difficulty easy`, `medium` (the default), `hard`, `super-hard`, `super-duper-hard`, `super-duper-duper-hard` or `super-duper-duper-duper-hard`. Put `kinda-` in front of hard or above (`kinda-hard`) to keep the quick commands.
 - `-mod PACK` adds a content pack, such as `-mod murder-mystery` or `-mod hedge-magic`; repeat it to stack packs. `go run ./cmd/sloptown mods` lists them.
 - `-seed N` chooses the town. The same seed and choices always make the same town.

@@ -89,6 +89,21 @@ Moved up by the owner to come right after varied layouts. **The owner's answers 
 - **Food at home, for now (owner, 17 December 2026: "maybe food can spawn in people's kitchens at home … just for now"):** it already does: every morning each home's larder is filled with enough for its household and two to spare (`stockLarders`, meals.go), and the coop on the street is filled up. So days without food come from not eating when there is food, for now; money, chains and the council's rations will make them come about in other ways.
 - `TestGoingDaysWithoutFood`: the count, a fresh hunger line after each action, the narrowed talk, food handed over and eaten, and a famished townsperson eating what they carry.
 
+**Part 2, built (18 December 2026): needing the toilet** (toilet.go).
+- **When:** 1 to 30 minutes after waking, 2 to 5 hours after a meal, 30 to 90 minutes after a drink, each drawn by the seed. Tea, coffee and ale are now drinks, and are drunk rather than eaten.
+- **Where:** at home, or as a guest while someone who lives there is in; at work; as a customer in an open café, tea room, pub, restaurant or cookhouse; in the cell; and at the public conveniences big towns now have on the main street. One person at a time, for two minutes.
+- **Putting it off:** after 40 to 90 minutes, by the person, a point less charm and a point less strength until they go. The lower charm counts in the checks between people.
+- **The player** reads "You need the toilet." and later that they badly do. "go to the toilet" is among the choices when they need it and there's one to use; otherwise the game says where there is one. A friend or relative who examines someone putting it off may notice them fidgeting.
+- **Townsfolk** go as their day takes them past one, without spending a turn. Caught out on a big town's main street, they walk to the conveniences.
+- **The word** is one seeded pick for each town, by era: toilet, lavatory, loo, WC, privy or washroom.
+
+**Part 3, built (18 December 2026): vegan-only towns** (vegan.go). `-food vegan` makes one, until the new-game menu (roadmap step 9) offers it.
+- **The coop's animals lay plant-food eggs:** a cow's holds a bean burger, lentil balls or a nut loaf; a hen's, chickpea nuggets. 15 kinds, worded in the catalog. Homes are stocked with the same, and talk about the eggs follows.
+- **Shops, supplies and tasks** take their vegan names from the catalog (`vegan_name`, `vegan_task`): a mushroom bacon sandwich, a tray of plant eggs.
+- **No butcher's or fishmonger's** (`vegan_no_place`), as everything they sell is meat or fish.
+- The look at a new town says that everything eaten there is vegan.
+- Left out: a content pack's own foods keep the pack's names, and the chandler's tallow and the cobbler's leather stay, since the owner's rule is about food.
+
 After food and sleep: [the terminal](terminal.md), then [story pulls](narration-engine.md), then [hobbies and play](hobbies-and-play.md) (the owner's order, 16 December 2026).
 
 ## Step 1 — eating (version 244, 9 December 2026)
@@ -555,7 +570,7 @@ Checks for parts 2 and 3: the full `go test ./...` passed (simulation 1591.6 s).
 
 ## Needing the toilet (owner request, 14 December 2026)
 
-Players and townsfolk need to go, the same as eating and sleeping, in the base game and kept gentle: never described, only that someone needs to go and goes. Not designed in detail or built.
+Players and townsfolk need to go, the same as eating and sleeping, in the base game and kept gentle: never described, only that someone needs to go and goes. Built on 18 December 2026; see part 2 of [roadmap step 8](#roadmap-step-8-the-plan-17-december-2026).
 - **When.** A while after eating and drinking, on a seeded range for each person, and on waking. Drinks (tea, ale) bring it on sooner.
 - **Where, as fits the town.** At home; at work, where workplaces have one for staff; in a café, pub or tea room for customers; and public conveniences in a town that has them. The word is a seeded pick from a list fitting the era and setting (the lavatory, the loo, the WC, the washroom, the privy). In a big town, finding one in time can matter.
 - **Putting it off.** Someone who needs to go and doesn't feels it: uncomfortable, then badly so. While it lasts they're a point less charming and a point less strong, like being hungry (hunger.go), and it shows a little in how they seem. Going puts it right at once. The base game never goes further than discomfort.

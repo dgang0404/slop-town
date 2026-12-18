@@ -178,7 +178,7 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 	}
 	leaning := min(3, max(-3, b.loveShift(z, a, topic)+b.loveShift(a, z, topic)))
 	if !b.distrusts(z, a) && b.check("bond/answer/"+z+"/"+a+"/"+topic, uint64(townDay(b.now)), b.rangeFor("bond/target/"+z, 11, 15)+modifier(e.Careful),
-		e.Affection[a]/2, e.Trust[a]/2, modifier(e.Warm), modifier(b.Entities[a].Charm), e.Mood, manner, leaning) {
+		e.Affection[a]/2, e.Trust[a]/2, modifier(e.Warm), modifier(b.charmNow(b.Entities[a])), e.Mood, manner, leaning) {
 		answer = "yes"
 	}
 	if topic == "friend" && !b.likes(z, a) {
@@ -187,7 +187,7 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 	if flirting(topic) {
 		if !b.canFancy(z, a) {
 			answer = "no"
-		} else if !b.check("flirt/notice/"+z, uint64(b.now), b.rangeFor("flirt/target/"+z, 7, 10), b.eye(z), modifier(b.Entities[a].Charm)) {
+		} else if !b.check("flirt/notice/"+z, uint64(b.now), b.rangeFor("flirt/target/"+z, 7, 10), b.eye(z), modifier(b.charmNow(b.Entities[a]))) {
 			answer = "missed"
 		}
 		topic = "flirt"

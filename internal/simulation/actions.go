@@ -208,5 +208,6 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.readingSpot(actorID, b.Entities[actorID]) && b.readingFree(actorID) {
 		add(ActionStudy, ActionArgs{}) // reading.go. Last, so it does not renumber the others.
 	}
+	offer(ActionToilet, ActionArgs{}) // toilet.go. Last, so it does not renumber the others.
 	return options, nil
 }

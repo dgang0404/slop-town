@@ -32,7 +32,7 @@ func (b *Town) catchesLie(listener, liar string, sequence uint64) bool {
 	case b.recognizes(listener, liar):
 		closeness = 1
 	}
-	return b.check("slip/"+listener+"/"+liar, sequence, lieHolds+modifier(l.Charm)+modifier(l.Intellect), b.eye(listener), closeness)
+	return b.check("slip/"+listener+"/"+liar, sequence, lieHolds+modifier(b.charmNow(l))+modifier(l.Intellect), b.eye(listener), closeness)
 }
 
 // lieTold is who lied to whom in this conversation, if anyone did.

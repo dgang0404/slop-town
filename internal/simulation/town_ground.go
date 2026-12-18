@@ -50,7 +50,9 @@ func (b *Town) startAtHome() {
 			continue
 		}
 		e.Placement, e.HiddenBehind, e.Seated = Placement{Cell: b.wakingSquare(home)}, "", false
-		if id != b.playerID() {
+		if id == b.playerID() {
+			b.toiletAfterWaking(id, &e, 0) // Up already (toilet.go).
+		} else {
 			b.lieDown(id, &e, 0) // sleep_quality.go
 			e.Asleep, e.WakeAt, e.SleptNight, e.SleptAt = true, b.wakeTick(id, 0), 0, 0
 		}

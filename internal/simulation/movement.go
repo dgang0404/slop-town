@@ -141,6 +141,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-search-args", "Search takes no arguments.")
 		}
 		return b.lookForBugs(view, actor) // bugs.go
+	case ActionToilet:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-toilet-args", "Going to the toilet takes no arguments.")
+		}
+		return b.goToToilet(view.ObserverID, actor) // toilet.go
 	case ActionSearch:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-search-args", "Search takes no arguments.")

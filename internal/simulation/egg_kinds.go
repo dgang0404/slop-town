@@ -17,6 +17,7 @@ import (
 //     egg, and is named for it: a meatball egg holds meatballs in gravy, a
 //     sausage egg a string of sausages. So the coop holds a different mix
 //     each morning.
+//   - In a vegan-only town they hold plant food instead (vegan.go).
 //   - Bread is still bread and a carrot still a carrot: only meat is laid.
 //
 // The names and what's inside come from the catalog (egg-name-<animal>-<dish>,
@@ -31,6 +32,7 @@ const coopAnimals = 3
 type eggKind struct {
 	animal string
 	dishes [][3]string // key, egg name, what's inside
+	plant  [][3]string // the same, in a vegan-only town (vegan.go)
 }
 
 var eggKinds = []eggKind{
@@ -38,26 +40,41 @@ var eggKinds = []eggKind{
 		{"nuggets", "nugget egg", "chicken nuggets"},
 		{"drumstick", "drumstick egg", "fried drumstick"},
 		{"wings", "wing egg", "chicken wings"},
-		{"pot-pie", "pot pie egg", "chicken pot pie"}}},
+		{"pot-pie", "pot pie egg", "chicken pot pie"}}, [][3]string{
+		{"chickpea", "chickpea nugget egg", "chickpea nuggets"},
+		{"cauliflower", "cauliflower wing egg", "crisp cauliflower wings"},
+		{"mushroom-pie", "mushroom pie egg", "mushroom pot pie"}}},
 	{"cow", [][3]string{
 		{"hamburger", "hamburger egg", "hamburger"},
 		{"meatballs", "meatball egg", "meatballs in gravy"},
 		{"steak", "steak egg", "steak"},
-		{"meatloaf", "meatloaf egg", "meatloaf"}}},
+		{"meatloaf", "meatloaf egg", "meatloaf"}}, [][3]string{
+		{"bean-burger", "bean burger egg", "bean burger"},
+		{"lentil-balls", "lentil ball egg", "lentil balls in gravy"},
+		{"nut-loaf", "nut loaf egg", "nut loaf"}}},
 	{"pig", [][3]string{
 		{"bacon", "bacon egg", "rashers of bacon"},
 		{"sausages", "sausage egg", "sausages"},
 		{"ham", "ham egg", "ham"},
-		{"pork-chop", "pork chop egg", "pork chop"}}},
+		{"pork-chop", "pork chop egg", "pork chop"}}, [][3]string{
+		{"mushroom-bacon", "mushroom bacon egg", "rashers of smoky mushroom"},
+		{"bean-sausages", "bean sausage egg", "bean sausages"},
+		{"aubergine", "aubergine steak egg", "grilled aubergine steak"}}},
 	{"turkey", [][3]string{
 		{"leg", "turkey leg egg", "roast turkey leg"},
-		{"slices", "roast turkey egg", "slices of roast turkey"}}},
+		{"slices", "roast turkey egg", "slices of roast turkey"}}, [][3]string{
+		{"squash", "stuffed squash egg", "stuffed squash"},
+		{"chestnut", "chestnut roast egg", "slices of chestnut roast"}}},
 	{"duck", [][3]string{
 		{"roast", "roast duck egg", "roast duck"},
-		{"pancakes", "duck pancake egg", "duck pancakes"}}},
+		{"pancakes", "duck pancake egg", "duck pancakes"}}, [][3]string{
+		{"jackfruit", "jackfruit pancake egg", "jackfruit pancakes"},
+		{"tofu", "crispy tofu egg", "crispy tofu"}}},
 	{"sheep", [][3]string{
 		{"chops", "lamb chop egg", "lamb chops"},
-		{"stew", "lamb stew egg", "lamb stew"}}},
+		{"stew", "lamb stew egg", "lamb stew"}}, [][3]string{
+		{"hotpot", "vegetable hotpot egg", "vegetable hotpot"},
+		{"barley", "barley stew egg", "barley stew"}}},
 }
 
 var eggKindPhraseIDs = []string{"coop-detail-animals", "coop-animal-hen", "coop-animal-cow", "coop-animal-pig",
@@ -65,7 +82,7 @@ var eggKindPhraseIDs = []string{"coop-detail-animals", "coop-animal-hen", "coop-
 
 func init() {
 	for _, k := range eggKinds {
-		for _, d := range k.dishes {
+		for _, d := range k.all() {
 			eggKindPhraseIDs = append(eggKindPhraseIDs, "egg-name-"+k.animal+"-"+d[0], "egg-inside-"+k.animal+"-"+d[0])
 		}
 	}
@@ -73,10 +90,16 @@ func init() {
 
 func (b *Town) eggKindsOn() bool { return true }
 
-// dishesOf are an animal's dishes, or none.
-func dishesOf(animal string) [][3]string {
+// all are every dish an animal's eggs can hold in any town.
+func (k eggKind) all() [][3]string { return slices.Concat(k.dishes, k.plant) }
+
+// dishesOf are an animal's dishes in this town, or none.
+func (b *Town) dishesOf(animal string) [][3]string {
 	for _, k := range eggKinds {
 		if k.animal == animal {
+			if b.Vegan {
+				return k.plant
+			}
 			return k.dishes
 		}
 	}
@@ -106,7 +129,7 @@ func (b *Town) coopLayers() []string {
 // eggKind is the kind of egg this id holds: in a sized town, one of the
 // animal's dishes, drawn for the egg.
 func (b *Town) eggKind(id, animal string) string {
-	dishes := dishesOf(animal)
+	dishes := b.dishesOf(animal)
 	if !b.eggKindsOn() || len(dishes) == 0 {
 		return animal
 	}
@@ -121,7 +144,7 @@ func (b *Town) layKinds(day int64, count int) {
 	for n := range count {
 		draw := fmt.Sprintf("laid/%d/%d", day, n)
 		animal := kept[seededSample(b.Seed, draw, 0)%uint64(len(kept))]
-		dishes := dishesOf(animal)
+		dishes := b.dishesOf(animal)
 		kinds = append(kinds, animal+"/"+dishes[seededSample(b.Seed, draw, 1)%uint64(len(dishes))][0])
 	}
 	slices.SortFunc(kinds, func(x, y string) int { return kindOrder(x) - kindOrder(y) })
@@ -140,7 +163,7 @@ func kindOrder(kind string) int {
 	animal, dish, _ := strings.Cut(kind, "/")
 	at := 0
 	for _, k := range eggKinds {
-		for _, d := range k.dishes {
+		for _, d := range k.all() {
 			if k.animal == animal && d[0] == dish {
 				return at
 			}
@@ -156,9 +179,11 @@ func eggDish(kind string) (name, inside string, ok bool) {
 	if !found {
 		return "", "", false
 	}
-	for _, d := range dishesOf(animal) {
-		if d[0] == dish {
-			return d[1], d[2], true
+	for _, k := range eggKinds {
+		for _, d := range k.all() {
+			if k.animal == animal && d[0] == dish {
+				return d[1], d[2], true
+			}
 		}
 	}
 	return "", "", false
@@ -181,8 +206,8 @@ func (b *Town) coopDetail() string {
 // validEggKind checks a saved egg's kind.
 func (b *Town) validEggKind(kind string) bool {
 	if !strings.Contains(kind, "/") {
-		return slices.Contains(layers, kind) || b.eggKindsOn() && dishesOf(kind) != nil
+		return slices.Contains(layers, kind) || b.eggKindsOn() && b.dishesOf(kind) != nil
 	}
-	_, _, ok := eggDish(kind)
-	return ok && b.eggKindsOn()
+	animal, dish, _ := strings.Cut(kind, "/")
+	return b.eggKindsOn() && slices.ContainsFunc(b.dishesOf(animal), func(d [3]string) bool { return d[0] == dish })
 }

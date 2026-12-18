@@ -226,6 +226,10 @@ type SpatialEntity struct {
 	WakeAt               int64            `json:",omitempty"` // When a sleeping townsperson wakes (night.go).
 	SleptNight           int64            `json:",omitempty"` // The day whose night they last went to bed (night.go).
 	WokeAt               int64            `json:",omitempty"` // When they last woke (hunger.go).
+	ToiletBy             int64            `json:",omitempty"` // When they next need to go, and when putting it off starts to tell (toilet.go).
+	ToiletWorse          int64            `json:",omitempty"`
+	ToiletWent           int64            `json:",omitempty"` // The tick they last went, and one more.
+	Drink                bool             `json:",omitempty"` // Food that's drunk, not eaten.
 	Hungry               bool             `json:",omitempty"` // Not eaten for a waking day: tires sooner, weaker. Hidden but felt (hunger.go).
 	DaysUnfed            int              `json:",omitempty"` // Wakings in a row with no meal since the last (famished.go).
 	FamishedLine         string           `json:",omitempty"` // The last hunger line told, so the next is another (famished.go).
@@ -380,6 +384,7 @@ type Town struct {
 	MinuteClock          bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
 	ClockRules           int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
 	Difficulty           string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
+	Vegan                bool                       `json:",omitempty"` // All its food is vegan (vegan.go).
 	Contests             map[string]Contest         `json:",omitempty"`
 	SportSkills          map[string]map[string]int  `json:",omitempty"`
 
@@ -406,8 +411,12 @@ type TownSetup struct {
 	Settings            func() ([]catalog.Setting, error)                                `json:"-"`
 	PlaceRoles          func() (map[string][]catalog.PlaceRole, error)                   `json:"-"`
 	LawOffices          func() ([]catalog.LawOffice, error)                              `json:"-"`
+	VeganFood           func() (catalog.VeganFood, error)                                `json:"-"`
 	// Difficulty is easy, medium, hard or super-hard. Empty means medium.
 	Difficulty string
+	// Vegan is a town whose food is all vegan, for everyone in it (vegan.go).
+	Vegan    bool
+	noPlaces []string // The kinds of place it doesn't have.
 	// Content is the lists from content packs, made by ComposeContent. Nil
 	// keeps the base game's.
 	Content *TownContent
@@ -518,7 +527,15 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	if !ok {
 		return nil, fmt.Errorf("unknown difficulty %q", setup.Difficulty)
 	}
+	if setup.Vegan {
+		if err := setup.useVeganFood(); err != nil {
+			return nil, err
+		}
+	}
 	b, err := setup.generate(worldID, clock)
+	if err == nil && b != nil {
+		b.Vegan = setup.Vegan
+	}
 	if err == nil && b != nil {
 		b.MinuteClock, b.ClockRules = true, latestClockRules
 	}
@@ -634,7 +651,8 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := b.addStreetFurniture(); err != nil {
 			return nil, err
 		}
-		b.startAtHome() // town_ground.go
+		b.addConveniences() // toilet.go
+		b.startAtHome()     // town_ground.go
 		b.startKnown()
 		b.addQuests()
 		b.addPurposes() // Once the past, the homes and every door are there (purposes.go).
@@ -1006,6 +1024,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validFamished(id, e); err != nil { // famished.go
+			return err
+		}
+		if err := b.validToilet(id, e); err != nil {
 			return err
 		}
 		if err := b.validHunger(id, e); err != nil { // hunger.go

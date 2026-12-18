@@ -48,6 +48,9 @@ func init() {
 		if setup.Settings == nil {
 			setup.Settings = lexicon.Settings
 		}
+		if setup.VeganFood == nil {
+			setup.VeganFood = lexicon.VeganFood
+		}
 		if setup.Bugs == nil {
 			setup.Bugs = lexicon.Bugs
 		}
