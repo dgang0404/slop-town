@@ -277,6 +277,15 @@ func TownTraits(path string, scope simulation.Scope, actor string) ([]simulation
 	return town.Traits(actor), nil
 }
 
+// TownShadows is private to the developer profile.
+func TownShadows(path string, scope simulation.Scope, actor string) []simulation.Trait {
+	town, err := readTown(path, scope)
+	if err != nil || town == nil {
+		return nil
+	}
+	return town.ShadowProfile(actor)
+}
+
 // TownValues returns a saved character's values, for developer tools.
 func TownValues(path string, scope simulation.Scope, actor string) ([]string, error) {
 	town, err := readTown(path, scope)

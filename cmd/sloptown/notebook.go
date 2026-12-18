@@ -87,6 +87,13 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 			}
 			fmt.Fprintf(stdout, "Personality: %s (out of 10).\n", strings.Join(parts, ", "))
 		}
+		if profile := storage.TownShadows(*path, scope, *actor); len(profile) > 0 {
+			var parts []string
+			for _, t := range profile {
+				parts = append(parts, fmt.Sprintf("%s %d", t.Name, t.Level))
+			}
+			fmt.Fprintln(stdout, "Shadow sides:", strings.Join(parts, ", "))
+		}
 		if values, err := storage.TownValues(*path, scope, *actor); err == nil && len(values) > 0 {
 			fmt.Fprintf(stdout, "Values: %s (from -3 to +3).\n", strings.Join(values, ", "))
 		}

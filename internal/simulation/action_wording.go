@@ -153,6 +153,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	if setup.Phrases == nil {
 		return nil
 	}
+	if err := b.loadShadows(setup.Phrases); err != nil {
+		return err
+	}
 	if err := b.loadWords(setup.Phrases); err != nil {
 		return err
 	}

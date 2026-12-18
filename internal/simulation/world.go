@@ -110,10 +110,11 @@ type SpatialEntity struct {
 	SocialWear           int              `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
 	SocialWearFade       int              `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
 	SocialWornOut        bool             `json:",omitempty"`           // Worn out since last fully recovered; recovering trains the level.
-	Mood                 int              `json:",omitempty"`           // Running balance of recent feelings, -3 to +3. Hidden.
-	MoodFade             int              `json:",omitempty"`           // Minutes on town time, or turns, until the mood drifts a step toward even.
-	BusyWith             ActionKind       `json:",omitempty"`           // A long action on town time that is still going on.
-	BusyUntil            int64            `json:",omitempty"`           // The last tick of that action.
+	ShadowDrift          *shadowMix       `json:",omitempty"`
+	Mood                 int              `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
+	MoodFade             int              `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
+	BusyWith             ActionKind       `json:",omitempty"` // A long action on town time that is still going on.
+	BusyUntil            int64            `json:",omitempty"` // The last tick of that action.
 	SeekingRestSpot      bool             `json:",omitempty"`
 	WalkedCells          uint32           `json:",omitempty"`
 	EnduranceBouts       int              `json:",omitempty"`
@@ -358,6 +359,7 @@ type Town struct {
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	TownStory            *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
 	PrepCell             CellPosition                `json:",omitempty"`
+	Shadow               *ShadowRates                `json:",omitempty"`
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
