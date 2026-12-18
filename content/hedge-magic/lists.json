@@ -46,19 +46,20 @@
      "done": "I learned the old charms at last.",
      "lines": ["wild-thyme", "such-stuff"], "touches": ["met", "helped", "helped-by"], "play": "midsummer"}
   ]},
-  "plays": {"entries": [
+  "plays": {"mode": "change", "entries": [
     {"id": "midsummer", "name": "A Midsummer Night's Dream", "stages": [
-      {"title": "Into the wood", "beats": ["place"], "lines": [
-        {"id": "wild-thyme-play", "text": "I know a bank where the wild thyme blows.", "source": "A Midsummer Night's Dream, Act 2, Scene 1"}]},
-      {"title": "Strangers met", "beats": ["met"], "lines": [
-        {"id": "what-fools-play", "text": "Lord, what fools these mortals be!", "source": "A Midsummer Night's Dream, Act 3, Scene 2"}]},
-      {"title": "A favour done", "beats": ["helped", "helped-by"], "lines": [
-        {"id": "friends-meet", "text": "Jack shall have Jill; nought shall go ill.", "source": "A Midsummer Night's Dream, Act 3, Scene 2"}]},
-      {"title": "All mended", "beats": ["goal"], "lines": [
-        {"id": "shadows-offended", "text": "If we shadows have offended, think but this, and all is mended.", "source": "A Midsummer Night's Dream, Act 5, Scene 1"}]}
+      {"title": "Into the wood", "beats": ["place"]},
+      {"title": "Strangers met", "beats": ["met"]},
+      {"title": "A favour done", "beats": ["helped", "helped-by"]},
+      {"title": "All mended", "beats": ["goal"]}
     ]}
   ]},
   "voice": {
+      "play-stage-midsummer-0-title": "Into the wood",
+      "play-stage-midsummer-1-title": "Strangers met",
+      "play-stage-midsummer-2-title": "A favour done",
+      "play-stage-midsummer-3-title": "All mended",
+
       "reply-greet-known": "Well met again!",
       "reply-no-news": "Not a whisper, I'm afraid.",
       "help-no": "Bless you, no. Not today.",
