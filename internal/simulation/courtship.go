@@ -8,8 +8,8 @@ import (
 
 // Couples forming in play (docs/plans/inner-life.md). A partner was only
 // set when the town was made, so hoping to find love could never come true.
-// Two unattached grown-ups can grow close when they keep meeting. Walking
-// out still needs liking on both sides. The feeling is one-way and hidden.
+// Repeated meetings can grow into one-way attraction. Each person's
+// willingness depends on liking or unusually strong attraction.
 // Walking out is a choice both make. Either can say no. A missed chance is a
 // missed chance. The same rules hold for the player and the townsfolk.
 const (
