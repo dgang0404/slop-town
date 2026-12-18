@@ -445,7 +445,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines[0] = b.fillPhrase("scene-in-home", fallback, map[string]string{"who": who, "address": address})
 		}
 	}
-	if scene != nil && self.Sky == "" {
+	if scene != nil && self.Sky == "" && !b.dimAt(at) {
 		self.Atmosphere = b.roomWords(at, false)
 		if self.Atmosphere != "" {
 			lines = append(lines, self.Atmosphere)
