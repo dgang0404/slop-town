@@ -48,6 +48,10 @@ func modifier(trait int) int {
 	return (trait - traitMiddle) / 2
 }
 
+// eye is what someone's perception adds to a check, as sharp or dull as they
+// are now (perception_stat.go).
+func (b *Town) eye(id string) int { return modifier(max(1, b.noticing(id)/2)) }
+
 // rollText reads a roll as "chat/warm · Lina Rossi → you: 25 in 100, rolled
 // 61, no": the stream's kind, then the people in it by name.
 func (b *Town) rollText(stream string, outOf uint64, under int64, rolled uint64, hit bool) string {

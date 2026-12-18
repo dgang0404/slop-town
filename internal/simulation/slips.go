@@ -5,13 +5,11 @@ import "fmt"
 
 // Lies, told well and spotted (docs/plans/murder-mystery.md, step 8). Only a
 // lie can slip, so noticing a slip is seeing something real:
-//   - Telling it well. Each time someone tells a lie (a made-up rumor, or the
-//     culprit's alibi), their face may slip. How likely depends on their
-//     charm and intellect together, out of twenty: at 10 between them it
-//     slips half the time, at 16 a fifth, and at 20 never.
-//   - Spotting it. The listener sees the slip if their perception, with two
-//     more for someone they're family with or like and one more for
-//     someone they know, reaches 7. A stranger's slip is hard to read.
+//   - Telling it well, and spotting it. Each time someone tells a lie (a
+//     made-up rumor, or the culprit's alibi), it's their charm and intellect
+//     against the listener's perception: a check (rolls.go) the listener
+//     makes, with two more for someone they're family with or like and one
+//     more for someone they know. A stranger's face is hard to read.
 //   - What they see is the face: the liar glances away. It is kept in the
 //     notebook like any expression, and the listener trusts the liar a step
 //     less for it. It isn't proof: checking with the witness still is.
@@ -19,28 +17,22 @@ import "fmt"
 // The same rules hold for the player, whose own lies can slip in front of a
 // sharp-eyed neighbour, and who never sees their own face.
 const (
-	slipScale   = 20 // Charm and intellect together, out of this.
-	spotLevel   = 7  // Perception, with what they know of the liar, from which a slip is seen.
+	lieHolds    = 15 // What a listener has to beat, before the liar's own skill.
 	glancedAway = "glanced_away"
 )
 
-// slips reports whether a liar's face slips as they tell the lie at this event.
-func (b *Town) slips(liar string, sequence uint64) bool {
-	e := b.Entities[liar]
-	skill := e.Charm + e.Intellect
-	return !b.chance("slip/"+liar, sequence, uint64(slipScale), int64(skill))
-}
-
-// spots reports whether a listener would see a liar's face slip.
-func (b *Town) spots(listener, liar string) bool {
-	sight := b.Entities[listener].Perception
+// catchesLie reports whether a listener sees the liar's face slip as they
+// tell the lie at this event.
+func (b *Town) catchesLie(listener, liar string, sequence uint64) bool {
+	l := b.Entities[liar]
+	closeness := 0
 	switch {
 	case b.isFamily(listener, liar) || b.likes(listener, liar):
-		sight += 2
+		closeness = 2
 	case b.recognizes(listener, liar):
-		sight++
+		closeness = 1
 	}
-	return sight >= spotLevel
+	return b.check("slip/"+listener+"/"+liar, sequence, lieHolds+modifier(l.Charm)+modifier(l.Intellect), b.eye(listener), closeness)
 }
 
 // lieTold is who lied to whom in this conversation, if anyone did.
@@ -67,7 +59,7 @@ func (b *Town) noticeSlips(events []Event, player string) ([]Event, []string) {
 	var seen []string
 	for _, e := range events {
 		liar, listener, ok := b.lieTold(e)
-		if !ok || !b.Entities[listener].aware() || !b.slips(liar, e.Sequence) || !b.spots(listener, liar) {
+		if !ok || !b.Entities[listener].aware() || !b.catchesLie(listener, liar, e.Sequence) {
 			continue
 		}
 		memory := e.child(events[len(events)-1].Sequence+1, listener, "perception", "expression_seen", EventPayload{Target: liar, Expression: glancedAway})

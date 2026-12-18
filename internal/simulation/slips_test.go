@@ -1,53 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import (
-	"testing"
-)
+import "testing"
 
-// Charm and intellect make a lie slip less often; at twenty between them it
-// never does.
-func TestTellingALieWell(t *testing.T) {
+// A lie is the liar's charm and intellect against the listener's perception,
+// and easier to read on a face they know well. Nobody is never caught.
+func TestALieAgainstAListener(t *testing.T) {
 	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
-	liar := b.TownsfolkID(1)
-	count := func(charm, intellect int) int {
-		withTraits(b, liar, func(e *SpatialEntity) { e.Charm, e.Intellect = charm, intellect })
-		n := 0
-		for seq := range uint64(200) {
-			if b.slips(liar, seq) {
+	a, liar := unrelated(t, b)
+	caught := func(skill, perception, liking int) (n int) {
+		withTraits(b, liar, func(e *SpatialEntity) { e.Charm, e.Intellect = skill, skill })
+		withTraits(b, a, func(e *SpatialEntity) {
+			e.Perception, e.Affection, e.AffectionFade = perception, nil, nil
+			if liking > 0 {
+				e.Affection, e.AffectionFade = map[string]int{liar: liking}, map[string]int{liar: b.affectionStep()}
+			}
+		})
+		for seq := range uint64(1000) {
+			if b.catchesLie(a, liar, seq) {
 				n++
 			}
 		}
 		return n
 	}
-	clumsy, middling, smooth, perfect := count(1, 1), count(5, 5), count(8, 8), count(10, 10)
-	if clumsy < 160 || middling < 70 || middling > 130 || smooth > 60 || perfect != 0 {
-		t.Fatal("slips out of 200:", clumsy, middling, smooth, perfect)
-	}
-}
-
-// A slip is seen by someone sharp-eyed enough, and more easily by someone who
-// knows or likes the liar.
-func TestSpottingASlip(t *testing.T) {
-	t.Parallel()
-	b := townWith(t, 1, TownTown, 0, -1, nil).town
-	a, liar := unrelated(t, b)
-	withTraits(b, a, func(e *SpatialEntity) { e.Perception, e.Affection, e.AffectionFade, e.KnownBefore = 5, nil, nil, nil })
-	if b.recognizes(a, liar) {
-		t.Skip("they know each other")
-	}
-	if b.spots(a, liar) {
-		t.Fatal("a stranger's slip was read at perception 5")
-	}
-	withTraits(b, a, func(e *SpatialEntity) { e.Perception = spotLevel })
-	if !b.spots(a, liar) {
-		t.Fatal("sharp eyes missed it")
-	}
-	withTraits(b, a, func(e *SpatialEntity) {
-		e.Perception, e.Affection, e.AffectionFade = 5, map[string]int{liar: likedLevel}, map[string]int{liar: b.affectionStep()}
-	})
-	if !b.spots(a, liar) {
-		t.Fatal("someone who likes the liar missed it at perception 5")
+	clumsy, middling, smooth := caught(1, 5, 0), caught(5, 5, 0), caught(10, 5, 0)
+	sharp, fond := caught(5, 10, 0), caught(5, 5, likedLevel)
+	if !(clumsy > middling && middling > smooth && smooth > 0 && sharp > middling && fond > middling) {
+		t.Fatal("caught of 1000: clumsy", clumsy, "middling", middling, "smooth", smooth, "to a sharp eye", sharp, "to a friend", fond)
 	}
 }

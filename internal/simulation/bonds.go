@@ -172,12 +172,13 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 	if topic == "banter" {
 		tone = "teasing"
 	}
-	score := e.Warm + e.Affection[a] + e.Trust[a] + e.Mood + b.Entities[a].Charm
+	manner := 0
 	if b.ToneReception(a, z, tone) == "bristled" {
-		score -= e.Nerves
+		manner = -2 - modifier(e.Nerves)
 	}
-	score += b.loveShift(z, a, topic) + b.loveShift(a, z, topic)
-	if !b.distrusts(z, a) && b.chance("bond/answer/"+z+"/"+a+"/"+topic, uint64(townDay(b.now)), uint64(noticeOutOf+e.Careful), int64(score)) {
+	leaning := min(3, max(-3, b.loveShift(z, a, topic)+b.loveShift(a, z, topic)))
+	if !b.distrusts(z, a) && b.check("bond/answer/"+z+"/"+a+"/"+topic, uint64(townDay(b.now)), b.rangeFor("bond/target/"+z, 11, 15)+modifier(e.Careful),
+		e.Affection[a]/2, e.Trust[a]/2, modifier(e.Warm), modifier(b.Entities[a].Charm), e.Mood, manner, leaning) {
 		answer = "yes"
 	}
 	if topic == "friend" && !b.likes(z, a) {
@@ -186,7 +187,7 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 	if flirting(topic) {
 		if !b.canFancy(z, a) {
 			answer = "no"
-		} else if !b.chance("flirt/notice/"+z, uint64(b.now), noticeOutOf, int64(b.noticing(z)+b.Entities[a].Charm)) {
+		} else if !b.check("flirt/notice/"+z, uint64(b.now), b.rangeFor("flirt/target/"+z, 7, 10), b.eye(z), modifier(b.Entities[a].Charm)) {
 			answer = "missed"
 		}
 		topic = "flirt"
