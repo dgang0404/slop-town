@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"slices"
+	"testing"
+)
+
+// Exercise the real menu, proposal, event and restore path. Find a receptive
+// moment across small towns, without replacing the listener's decision.
+func TestRelationshipTurns(t *testing.T) {
+	for _, human := range []bool{false, true} {
+		for _, topic := range []string{"flirt", "date", "move", "quarrel", "split", "mend"} {
+			found := false
+			for seed := int64(1); seed <= 32 && !found; seed++ {
+				c := villageAt(t, Easy, seed)
+				b := c.town
+				a, z := b.playerID(), firstUnattached(b)
+				if !human {
+					a = ""
+					for _, id := range b.sortedActors() {
+						if id != z && b.isTownsfolk(id) && b.courtshipFree(id) {
+							a = id
+							break
+						}
+					}
+				}
+				if a == "" || z == "" {
+					continue
+				}
+				for _, id := range []string{a, z} {
+					moveTo(b, id, b.Entities[b.playerID()].Placement)
+					withTraits(b, id, func(e *SpatialEntity) { e.WakeAt = 0; e.Asleep = false; e.Seated = false; e.Attraction = "any" })
+				}
+				if topic == "flirt" {
+					withTraits(b, a, func(e *SpatialEntity) { e.DrawnTo = map[string]int{z: 1} })
+				} else {
+					b.beginWalkingOut(a, z, 1)
+					for _, p := range [][2]string{{a, z}, {z, a}} {
+						b.changeBond(p[0], p[1], func(r *Bond) { r.Outings = 1; r.AtOdds = topic == "mend" })
+					}
+				}
+				choices, err := c.DialogueChoices(a, z)
+				if err != nil {
+					t.Fatal(err)
+				}
+				pick := slices.IndexFunc(choices, func(d DialogueChoice) bool {
+					return d.Line.Intent == "bond" && (d.Line.Topic == topic || topic == "flirt" && flirting(d.Line.Topic))
+				})
+				if pick < 0 {
+					continue
+				}
+				r := c.Submit(a, spatialProposal(c, "talk", ActionSpeak, ActionArgs{Target: z, Speech: choices[pick].Line}))
+				if r.Status != "accepted" {
+					t.Fatal(human, seed, topic, r.Message)
+				}
+				next := c.town
+				switch topic {
+				case "flirt":
+					found = next.Entities[z].Bonds[a].LastTalk == 1
+				case "date":
+					found = next.Entities[z].OutTogether != nil
+				case "quarrel":
+					found = next.Entities[z].Bonds[a].AtOdds
+				case "split":
+					found = next.Entities[z].Partner == ""
+				case "mend":
+					found = !next.Entities[a].Bonds[z].AtOdds
+				case "move":
+					found = next.homeOf(a) == next.homeOf(z)
+				}
+				if found {
+					data, err := next.Snapshot()
+					if err != nil {
+						t.Fatal(err)
+					}
+					restored, err := RestoreTown(data, b.WorldID, c.clock)
+					if err != nil {
+						t.Fatal(human, topic, seed, err)
+					}
+					if restored.Entities[a].Bonds[z] != next.Entities[a].Bonds[z] {
+						t.Fatal("lost bond")
+					}
+				}
+			}
+			if !found {
+				t.Errorf("human=%v no %s", human, topic)
+			}
+		}
+	}
+}
+
+func TestRelationshipOfferAndNo(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	a, z := b.playerID(), firstUnattached(b)
+	b.now = 1
+	b.beginWalkingOut(a, z, 1)
+	b.applyBond(Event{Tick: 1, ActorID: z, Payload: b.offer(z, a, b.invitation(z, a, "date")).payload})
+	if b.Entities[a].OutTogether != nil {
+		t.Fatal("silence counted as acceptance")
+	}
+	choices := b.answerOffers(a, z)
+	if len(choices) == 0 {
+		t.Fatal("no reply")
+	}
+	no := choices[len(choices)-1]
+	effect := b.answerOffer(a, z, no)
+	b.applyBond(Event{ActorID: a, Tick: 2, Payload: effect.payload})
+	if b.Entities[a].OutTogether != nil || len(b.answerOffers(a, z)) > 0 {
+		t.Fatal("no ignored")
+	}
+}
