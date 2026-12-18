@@ -79,6 +79,7 @@ The owner also asked for casual dating before commitment. **Only a mutual agreem
 | Before, `dd0b7ff1` | 2/49 | 2 | 4 | 0 | 0 | 1 | 17m 21s |
 | In the first tuning run, `fdbe0c55` | 11/49 | 11 | 17 | 94 | 89 | 11 | 25m 10s |
 | Casual dating and a separate commitment, `9113c118` | 6/49 | 6 | 11 | 94 | 93 | 7 | 23m 31s |
+| After the second pass, `11a87e09` | 8/49 | 8 | 15 | 93 | 91 | 9 | 13m 54s |
 
 The baseline uses the same counting code on the original simulation. The earlier 0 of 31 in the cleanup plan came from a different count. The two baseline successes came on days 17 and 21. After tuning, hopefuls found someone in nine different towns, between days 8 and 19, with a median of day 17. The household check passed in all 32 towns in all three runs. Timings include concurrent checks.
 
@@ -87,6 +88,19 @@ A smaller trial of the new relationship rules before the evening changes, seeds 
 The revised run counted 50 casual outings with both people present, involving 24 distinct pairs. Nine of the 49 hopefuls went on at least one casual date. Six agreed to be exclusive, in six different towns, on days 7, 9, 13, 18, 19 and 19. All six were still paired at the end. Across all adults, 11 couples formed in ten towns. The run included accepted moves in 19 towns and divorces in five. The split column counts the loss of a partner, including divorce. Ending casual dates or taking time apart does not count as losing a partner. One in three hopefuls who dated had no commitment by the end.
 
 The second run changed both how often hopefuls seek company and what counts as finding someone. It cannot isolate the effect of either change. Two interim measurements were stopped when the owner chose casual dating. They are excluded. After the measured build, the typed invitation to the player gained the same explicit reply as a spontaneous invitation. Help and wording were updated too. The measurement uses a waiting player.
+
+### A second pass, 18 December 2026
+
+Another agent went over the branch before it was merged:
+
+- A save keeps loading when someone dies before a casual date. The one left still waits at the meeting place (`25144230`).
+- People look around for a new face only when it is close enough to see, so the simulation does less work each minute (`bb5470c5`).
+- Nobody jokes about a funeral in front of children (`184f0af1`).
+- A couple who split go back to their own homes. News of a date goes stale after a seeded 3 to 10 days. In a quarrel the reply answers the complaint, by the seven leanings. 207 new lines (`11a87e09`).
+
+The same measurement on `11a87e09`: 8 of 49 hopefuls found someone, in eight towns, between days 7 and 19, and all eight were still paired at the end. 15 couples formed in 13 towns. Ten hopefuls dated casually; across all adults 25 pairs went on 49 casual outings. Every town passed validation. This rate is the one for the owner to review.
+
+Build, vet and the short tests passed: simulation 356 s, terminal 298 s, storage 21 s, lexicon 5 s, and the smaller packages. `TestCourtshipOverThreeWeeks` is the only long test run. The full suite and the printout replays were not run.
 
 ### Checks on the branch
 
@@ -111,3 +125,4 @@ The full suite and printout replays were outside this step. The owner’s later 
 | Evening encounters and tuning | `436f4764`, `4ef5fb37` |
 | Casual dating, exclusivity and dialogue | `1e85d0a9`, `078bfc0c`, `3f8b8626`, `93eb703f` |
 | Earlier plan updates | `cc6e4e32`, `e5dfe375` |
+| Second pass | `25144230`, `bb5470c5`, `184f0af1`, `11a87e09` |
