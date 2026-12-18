@@ -23,8 +23,8 @@ import (
 //     story's weights (story.go): a death weighs more than going somewhere
 //     and meeting someone together, so a found body brings Hamlet to the
 //     front (the owner's decision, 11 December 2026). On a tie, the one
-//     gone furthest, then the one that got there first, then the list's
-//     order. The stage after the last one reached is the one it waits for.
+//     gone furthest, then the one that got there first, then a seeded draw
+//     for each part (list order in a single story). The stage after the last one reached is the one it waits for.
 //   - The stage waited for pulls townsfolk toward actions that reach it
 //     (pull.go). The story is saved with the town, and shown by `sloptown
 //     beats` for developers.
@@ -288,10 +288,19 @@ func (b *Town) townMoments(before *Town, events []Event) []townMoment {
 // TownPlayNow is the play the town's days resemble most, for the player's
 // part of town, and the stage it waits for: an index into its stages, or
 // len(Stages) when it's told out.
-func (b *Town) TownPlayNow() (Play, TownPlay, bool) { return b.playNow(b.playsOf(b.playerID())) }
+func (b *Town) TownPlayNow() (Play, TownPlay, bool) { return b.playFor(b.playerID()) }
+
+func (b *Town) playFor(id string) (Play, TownPlay, bool) {
+	part := -1
+	if b.TownStory != nil && len(b.TownStory.Parts) > 0 {
+		part = b.storyPartOf(id, len(b.TownStory.Parts))
+		return b.playNow(b.TownStory.Parts[part], part)
+	}
+	return b.playNow(b.playsOf(id), part)
+}
 
 // playNow is the play a story's days resemble most.
-func (b *Town) playNow(plays []TownPlay) (Play, TownPlay, bool) {
+func (b *Town) playNow(plays []TownPlay, part int) (Play, TownPlay, bool) {
 	var best TownPlay
 	var bestPlay Play
 	found := false
@@ -303,7 +312,13 @@ func (b *Town) playNow(plays []TownPlay) (Play, TownPlay, bool) {
 		p := plays[i]
 		n, m := len(p.Reached), len(best.Reached)
 		w, bw := p.weight(), best.weight()
-		if !found || w > bw || w == bw && (n > m || n == m && p.Reached[n-1] < best.Reached[m-1]) {
+		winsTie := false
+		if part >= 0 && found && w == bw && n == m && p.Reached[n-1] == best.Reached[m-1] {
+			// Rank by identity, so reordering the list cannot change the winner.
+			rank := func(key string) uint64 { return seededSample(b.Seed, "story/tie/"+key, uint64(part)) }
+			winsTie = rank(p.Play) > rank(best.Play)
+		}
+		if !found || w > bw || w == bw && (n > m || n == m && p.Reached[n-1] < best.Reached[m-1]) || winsTie {
 			best, bestPlay, found = p, play, true
 		}
 	}
@@ -318,7 +333,7 @@ func (b *Town) TownStoryLines() []string {
 		if b.TownStory != nil {
 			plays = b.TownStory.Plays
 		}
-		return b.storyLines(plays)
+		return b.storyLines(plays, -1)
 	}
 	var lines []string
 	for part, plays := range b.TownStory.Parts {
@@ -329,7 +344,7 @@ func (b *Town) TownStoryLines() []string {
 			}
 		}
 		lines = append(lines, fmt.Sprintf("Story %d of %d (%s):", part+1, len(b.TownStory.Parts), strings.Join(streets, ", ")))
-		for _, line := range b.storyLines(plays) {
+		for _, line := range b.storyLines(plays, part) {
 			lines = append(lines, "  "+line)
 		}
 	}
@@ -337,8 +352,8 @@ func (b *Town) TownStoryLines() []string {
 }
 
 // storyLines describe one story's plays.
-func (b *Town) storyLines(plays []TownPlay) []string {
-	play, progress, ok := b.playNow(plays)
+func (b *Town) storyLines(plays []TownPlay, part int) []string {
+	play, progress, ok := b.playNow(plays, part)
 	if !ok {
 		return nil
 	}

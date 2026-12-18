@@ -75,7 +75,7 @@ type TownPull struct {
 // townPull is the pull the story someone belongs to gives on this day, if
 // any: the town's, or in a big town, their part's (town_story.go).
 func (b *Town) townPull(id string, day int64) (TownPull, bool) {
-	play, progress, ok := b.playNow(b.playsOf(id))
+	play, progress, ok := b.playFor(id)
 	next := len(progress.Reached)
 	if !ok || next >= len(play.Stages) {
 		return TownPull{}, false

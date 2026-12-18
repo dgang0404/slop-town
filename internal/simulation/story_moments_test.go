@@ -61,3 +61,28 @@ func TestFullPlayList(t *testing.T) {
 		t.Fatal("tragedy without death theme")
 	}
 }
+
+func TestStoryTieByPart(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	tied := []TownPlay{{Play: "midsummer", Reached: []int64{1}, Kinds: []string{BeatPlace}}, {Play: "twelfth-night", Reached: []int64{1}, Kinds: []string{BeatPlace}}}
+	seen := map[string]bool{}
+	for part := range 20 {
+		winner, _, ok := b.playNow(tied, part)
+		slices.Reverse(tied)
+		again, _, _ := b.playNow(tied, part)
+		if !ok || winner.ID != again.ID {
+			t.Fatal(part, winner.ID, again.ID)
+		}
+		seen[winner.ID] = true
+	}
+	if len(seen) != 2 {
+		t.Fatal(seen)
+	}
+	tied[0].Reached[0]++
+	for part := range 20 {
+		winner, _, _ := b.playNow(tied, part)
+		if winner.ID != tied[1].Play {
+			t.Fatal("overrode earlier progress")
+		}
+	}
+}
