@@ -46,7 +46,7 @@ func TestMentorSixExplanations(t *testing.T) {
 	if x.payload.Delta != 2 || x.payload.Dialogue.Reply == "" {
 		t.Fatal(x.payload.Dialogue)
 	}
-	b.taught(Event{ActorID: pupil, Payload: x.payload, Tick: 1})
+	b.rememberExplanation(Event{ActorID: pupil, Payload: x.payload, Tick: 1})
 	if b.explain(pupil, teacher, choice).payload.Delta != 0 {
 		t.Fatal("repeated the basics")
 	}

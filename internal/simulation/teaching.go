@@ -137,7 +137,7 @@ func (b *Town) explain(pupil, teacher string, c DialogueChoice) spatialEffect {
 	effect.payload.Delta = int64(start + len(lines) - 1)
 	return effect
 }
-func (b *Town) taught(event Event) {
+func (b *Town) rememberExplanation(event Event) {
 	if event.Payload.Verdict != "taught" {
 		return
 	}

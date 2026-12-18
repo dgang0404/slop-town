@@ -229,7 +229,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			b.declined(event.ActorID, event.Payload.Target, townDay(event.Tick))
 		}
 		b.applyBond(*event)
-		b.taught(*event)
+		b.rememberExplanation(*event)
 		b.notePurpose(*event) // purposes.go
 		b.rememberJoke(*event)
 		b.noteTalk(*event) // connected_beats.go
