@@ -68,6 +68,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runNewMod(args[1:], stdout, stderr)
 		case "measure":
 			return runMeasure(args[1:], stdout, stderr)
+		case "run":
+			return runDays(args[1:], stdout, stderr)
+		case "why":
+			return runWhy(args[1:], stdout, stderr)
 		case "step":
 			return runStep(args[1:], stdout, stderr)
 		case "checkpoint", "replay":

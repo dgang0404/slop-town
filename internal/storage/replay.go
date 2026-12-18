@@ -181,8 +181,19 @@ func Replay(path string, scope simulation.Scope, from uint64) (ReplayReport, err
 }
 
 func replaySuffix(tx *sql.Tx, scope simulation.Scope, state timelineState, last uint64) (timelineState, error) {
+	return replayEvents(tx, scope, state, last, false)
+}
+
+// replayEvents replays the saved events after the state's own, up to last.
+// Stopping early leaves later events unread, for a developer tool's look at
+// a past day (dev_tools.go); otherwise an event past last is an error.
+func replayEvents(tx *sql.Tx, scope simulation.Scope, state timelineState, last uint64, stopEarly bool) (timelineState, error) {
 	from := state.sequence
-	rows, err := tx.Query("SELECT seq,event FROM timeline_event WHERE world=? AND timeline=? AND seq>? ORDER BY seq", scope.WorldID, scope.TimelineID, from)
+	query, bound := "SELECT seq,event FROM timeline_event WHERE world=? AND timeline=? AND seq>? ORDER BY seq", []any{scope.WorldID, scope.TimelineID, from}
+	if stopEarly {
+		query, bound = "SELECT seq,event FROM timeline_event WHERE world=? AND timeline=? AND seq>? AND seq<=? ORDER BY seq", append(bound, last)
+	}
+	rows, err := tx.Query(query, bound...)
 	if err != nil {
 		return timelineState{}, err
 	}

@@ -22,6 +22,7 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 	world := flags.String("world", "town", "saved world")
 	timeline := flags.String("timeline", "main", "saved timeline")
 	actor := flags.String("actor", "", "full actor ID")
+	day := flags.Int64("day", 0, "with notebook, show it as it stood at the end of this town day; needs a checkpoint from that day or before (sloptown checkpoint, or a save played by sloptown run)")
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -139,11 +140,17 @@ func runActorInspection(command string, args []string, stdout, stderr io.Writer)
 		return 0
 	}
 	entries, err := storage.TownNotebook(*path, scope, *actor)
+	if *day > 0 {
+		entries, err = storage.TownNotebookOnDay(*path, scope, *actor, *day)
+	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
 	fmt.Fprintf(stdout, "Notebook of %s (timeline %s)\n", *actor, *timeline)
+	if *day > 0 {
+		fmt.Fprintf(stdout, "As it stood at the end of day %d.\n", *day)
+	}
 	if len(entries) == 0 {
 		fmt.Fprintln(stdout, "No notebook entries.")
 	}

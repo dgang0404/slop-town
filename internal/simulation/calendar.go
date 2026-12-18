@@ -83,6 +83,15 @@ func (b *Town) timeOfDay(tick int64) string {
 	return "night"
 }
 
+// ClockDay is the town day a tick falls on, from 1, for developer tools, or
+// -1 on the 24-turn day.
+func (b *Town) ClockDay(tick int64) int64 {
+	if b == nil || !b.MinuteClock {
+		return -1
+	}
+	return townDay(tick)
+}
+
 // ClockMinute is the exact minute of the day for developer tools, or -1 on the 24-turn day.
 func (b *Town) ClockMinute(tick int64) int64 {
 	if b == nil || !b.MinuteClock {

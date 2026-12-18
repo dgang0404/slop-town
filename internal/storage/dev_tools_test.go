@@ -2,6 +2,7 @@
 package storage_test
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"slices"
@@ -58,5 +59,65 @@ func TestAReplayGoesThroughAGame(t *testing.T) {
 	head := checkpointAtHead(t, path, scope)
 	if result, err := storage.Replay(path, scope, start.Sequence); err != nil || result != head {
 		t.Fatal(result, head, err)
+	}
+}
+
+// A notebook as it stood at the end of a past day holds what it held then:
+// rebuilt from the last checkpoint before, it has the entries made up to
+// that day's end, and none made after. A save with no checkpoint from then
+// says so.
+func TestANotebookAsItStoodOnAPastDay(t *testing.T) {
+	scenario(t)
+	path, scope, _, play := playVillage(t)
+	town, err := storage.ReadTown(path, scope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	people := []string{"town/townsfolk-1", "town/townsfolk-2", "town/townsfolk-3"}
+	play(func(events []simulation.Event) bool { // Until someone has written in their notebook on day 2.
+		if town.ClockDay(events[len(events)-1].Tick) < 2 {
+			return false
+		}
+		for _, person := range people {
+			if now, _ := storage.TownNotebook(path, scope, person); len(now) > 0 && town.ClockDay(now[len(now)-1].Tick) > 1 {
+				return true
+			}
+		}
+		return false
+	})
+	later := false
+	for _, person := range people {
+		now, err := storage.TownNotebook(path, scope, person)
+		if err != nil {
+			t.Fatal(err)
+		}
+		then, err := storage.TownNotebookOnDay(path, scope, person, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var want, got []uint64
+		for _, e := range now {
+			if town.ClockDay(e.Tick) <= 1 {
+				want = append(want, e.SourceSequence)
+			}
+		}
+		for _, e := range then {
+			got = append(got, e.SourceSequence)
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("%s's notebook on day 1 has %v, want %v of the %d now", person, got, want, len(now))
+		}
+		later = later || len(now) > len(then)
+	}
+	if !later {
+		t.Fatal("nobody's notebook has anything from day 2 to leave out")
+	}
+
+	bare := filepath.Join(t.TempDir(), "bare.sqlite")
+	if _, err := storage.OpenTownSceneWithSetup(bare, scope, 42, "town/player", villageSetup("")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := storage.TownNotebookOnDay(bare, scope, "town/townsfolk-1", 1); !errors.Is(err, storage.ErrNoCheckpoint) {
+		t.Fatal("a save with no checkpoint:", err)
 	}
 }
