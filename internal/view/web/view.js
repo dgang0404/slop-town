@@ -339,7 +339,7 @@ function draw(view) {
 
 // The mouse: resting on a square says what's plainly there, in one line that's
 // replaced as the pointer moves and costs no time. A click examines it, which
-// takes a turn. Act and "Look closer" do the same without a mouse.
+// takes a turn. "What's near me" and "Look closer" do the same without a mouse.
 let resting = 0;
 function mouseOverMap(rows, looks) {
   const line = el("map-look");
@@ -409,6 +409,14 @@ function showConversation(option) {
   menu.append(close);
 }
 
+// What each control is for, shown when the mouse rests on it.
+const tips = {
+  approach: "Walk to something or someone you can see",
+  go_into: "Walk to a place in town and go inside",
+  go_home: "Walk home, wherever you are",
+  speak: "Talk to someone close by",
+};
+
 function drawActions(view) {
   const panel = el("actions");
   panel.replaceChildren();
@@ -416,15 +424,18 @@ function drawActions(view) {
   for (const [key, title] of [["approach","Walk to"],["go_into","Go into"],["go_home","Go home"],["speak","Talk"]]) {
     const choices = options.filter(o => o.key === key);
     if (!choices.length) continue;
+    const tip = tips[key];
     if (key === "go_home") {
       const button = document.createElement("button");
       button.textContent = title;
+      button.title = tip;
       button.onclick = () => startTurn(key, undefined, undefined, "go home");
       panel.append(button);
       continue;
     }
     const select = document.createElement("select");
     select.setAttribute("aria-label",title);
+    select.title = tip;
     select.add(new Option(title + "…", ""));
     choices.forEach((o,i) => select.add(new Option(o.count > 1 ? o.label + " ×" + o.count : o.label, String(i))));
     select.onchange = () => {
@@ -445,7 +456,7 @@ function drawActions(view) {
   drawDoSomething();
 }
 
-// "Do something…": the terminal's menu tree as drop-downs, one for each
+// "Everything else…": the terminal's menu tree as drop-downs, one for each
 // level, so everything that can be done is a choice away without a long
 // list (the owner's request, 13 December 2026).
 let doSomethingDrawn = 0;
@@ -497,7 +508,8 @@ async function drawDoSomething() {
     };
     box.append(select);
   };
-  level(tree, "Do something…", 0);
+  level(tree, "Everything else…", 0);
+  box.firstElementChild.title = "Every command in the game, sorted into lists";
   el("actions").append(box);
 }
 
@@ -659,7 +671,7 @@ async function openAct(command) {
   const revision = ++actRevision;
   actList.replaceChildren();
   el("act-ask").hidden = true;
-  el("act-title").textContent = "Act";
+  el("act-title").textContent = "What's near me";
   actReply.textContent = command === undefined ? "" : "One moment…";
   if (!actDialog.open) actDialog.showModal();
   try {
@@ -681,7 +693,7 @@ async function openAct(command) {
     }
     const local = tree.find(item => item.act);
     const choices = local ? [...local.items, {label:"All commands…",items:tree.filter(item => !item.act)}] : tree;
-    actLevel(local ? "Act" : "Choose", choices);
+    actLevel(local ? "What's near me" : "Choose", choices);
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }

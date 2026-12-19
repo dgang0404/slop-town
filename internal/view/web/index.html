@@ -43,19 +43,19 @@
     <section class="panel controls">
       <h2>Walk or wait</h2>
       <div class="pad" aria-label="Movement">
-        <button data-key="north" aria-label="Walk north">↑</button>
-        <button data-key="west" aria-label="Walk west">←</button>
-        <button data-key="wait">Wait</button>
-        <button data-key="east" aria-label="Walk east">→</button>
-        <button data-key="south" aria-label="Walk south">↓</button>
+        <button data-key="north" aria-label="Walk north" title="Walk one step north (up arrow)">↑</button>
+        <button data-key="west" aria-label="Walk west" title="Walk one step west (left arrow)">←</button>
+        <button data-key="wait" title="Let a moment pass where you are (space)">Wait</button>
+        <button data-key="east" aria-label="Walk east" title="Walk one step east (right arrow)">→</button>
+        <button data-key="south" aria-label="Walk south" title="Walk one step south (down arrow)">↓</button>
       </div>
-      <button id="act" aria-keyshortcuts="A" aria-haspopup="dialog" hidden>Act <kbd>A</kbd></button>
+      <button id="act" aria-keyshortcuts="A" aria-haspopup="dialog" hidden title="Everything you can do with the people and things near you. Press A.">What's near me <kbd>A</kbd></button>
       <p>Arrow keys to walk · Space to wait</p>
       <p id="status" role="status"></p>
       <button id="retry" hidden>Retry turn</button>
       <button id="reconnect" hidden>Reconnect</button>
     </section>
-    <section class="panel scene"><h2>Actions</h2><div id="actions"></div>
+    <section class="panel scene"><h2>Go, talk, do</h2><div id="actions"></div>
       <button id="stop" hidden>Stop walking</button>
       <div id="conversation"></div>
     </section>
@@ -74,7 +74,7 @@
 </main>
 <p id="menu-say" class="for-readers" aria-live="polite"></p>
 <dialog id="act-dialog" aria-labelledby="act-title">
-  <h2 id="act-title">Act</h2>
+  <h2 id="act-title">What's near me</h2>
   <div id="act-reply" role="status"></div>
   <div id="act-list"></div>
   <form id="act-ask" hidden>
