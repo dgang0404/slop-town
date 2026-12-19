@@ -17,9 +17,6 @@ func catalogBusinessKinds(rows []catalog.StreetBusiness) []BusinessKind {
 }
 
 func (setup TownSetup) streetBusinessKinds(b *Town) ([]BusinessKind, error) {
-	if setup.Content != nil && len(setup.Content.Businesses) > 0 && !slices.Equal(setup.Content.Businesses, businessKinds) {
-		return setup.Content.Businesses, nil
-	}
 	if setup.StreetBusinesses != nil {
 		rows, err := setup.StreetBusinesses()
 		if err != nil {
@@ -32,6 +29,7 @@ func (setup TownSetup) streetBusinessKinds(b *Town) ([]BusinessKind, error) {
 		if kinds, err = b.inSetting(setup, kinds); err != nil { // setting_era.go
 			return nil, err
 		}
+		kinds = b.withPackBusinesses(setup.Content, kinds)
 		kinds = slices.DeleteFunc(kinds, func(k BusinessKind) bool { return k.ID == b.InteriorKind }) // The workplace is that kind's place in town (piece 6).
 		for _, k := range kinds {
 			if !validBusinessKind(k) {
@@ -44,6 +42,42 @@ func (setup TownSetup) streetBusinessKinds(b *Town) ([]BusinessKind, error) {
 		return setup.Content.Businesses, nil
 	}
 	return slices.Clone(businessKinds), nil
+}
+
+// withPackBusinesses lays a pack's changes to the business list over the
+// places the town's setting has: a kind it adds or rewords is in town, one it
+// takes away isn't, and a list it replaces is the whole street. The setting
+// is picked either way, so a pack's town keeps its era.
+func (b *Town) withPackBusinesses(content *TownContent, kinds []BusinessKind) []BusinessKind {
+	if content == nil || len(content.Businesses) == 0 {
+		return kinds
+	}
+	base := map[string]BusinessKind{}
+	for _, k := range businessKinds {
+		base[k.ID] = k
+	}
+	replaced := !slices.ContainsFunc(content.Businesses, func(k BusinessKind) bool { return base[k.ID] == k })
+	if replaced {
+		return slices.Clone(content.Businesses)
+	}
+	kinds = slices.DeleteFunc(slices.Clone(kinds), func(k BusinessKind) bool {
+		_, listed := base[k.ID]
+		return listed && !slices.ContainsFunc(content.Businesses, func(c BusinessKind) bool { return c.ID == k.ID })
+	})
+	for _, k := range content.Businesses {
+		if base[k.ID] == k {
+			continue // The base game's own, which the setting decides.
+		}
+		if _, changed := base[k.ID]; !changed {
+			b.PackPlaces = append(b.PackPlaces, k.ID)
+		}
+		if i := slices.IndexFunc(kinds, func(o BusinessKind) bool { return o.ID == k.ID }); i >= 0 {
+			kinds[i] = k
+		} else {
+			kinds = append(kinds, k)
+		}
+	}
+	return kinds
 }
 
 // workplaceKind is the seed's pick of the player's workplace among the
