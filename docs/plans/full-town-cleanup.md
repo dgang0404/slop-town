@@ -1030,7 +1030,7 @@ Asked whether the clean-up was done, the owner chose to finish the small parts f
 ### Step 7: tests on full towns (done, 19 December 2026)
 - The old helper that put a food workplace in every test is gone. Tests take whatever workplace the seed gives, or search the seeds for the one they need (`town_search_test.go`).
 - The 35 tests listed in [varied layouts](procedural-towns.md) under "Write again first" are back. Most needed the town up and about first (`upAndAbout`).
-- `TestAnyTownCanBeLivedIn` is the new cover: villages, towns and a large town, over several seeds, difficulties and vegan towns. Everyone has a home and every job a place. It then lives a day by what the menu offers. Nothing offered may be refused, no words may be left unfilled, and the save must open again all day. A city is made only in the long run, so it hasn't been tried yet.
+- `TestAnyTownCanBeLivedIn` is the new cover: villages, towns and a large town, over several seeds, difficulties and vegan towns. Everyone has a home and every job a place. It then lives a day by what the menu offers. Nothing offered may be refused, no words may be left unfilled, and the save must open again all day. A city is made only in the long run; seed 31's was tried once and passed.
 - The printouts stay as they are until the end of the roadmap.
 
 **Faults the move found, all fixed:**
@@ -1042,3 +1042,5 @@ Asked whether the clean-up was done, the owner chose to finish the small parts f
 - Someone knocked down, or held in the cell, was still offered talk and a closer look, then refused.
 
 **Gaps left:** supply chains stock the player's workplace only in the five cooking kinds. Only the prep bench has a quiet sound of its own.
+
+**Checked, 19 December 2026:** build, vet (for Windows and macOS too), the catalog's `--check` and the short tests for every package. The first full short run failed five simulation tests that expected the old fixed numbers; they now read the town's own and pass. Only tests and plans changed after that run. No printouts recorded.
