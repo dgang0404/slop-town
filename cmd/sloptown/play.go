@@ -80,6 +80,10 @@ type townSession struct {
 	// decision of 13 December 2026).
 	typeInFull bool
 	// oneFree is set from hard up: one free action a turn (free_action.go).
+	turn    *turnLeft     // What's left of this turn, which one taken on the page ends too.
+	mouse   *mouseSetting // mouse.go
+	screen  *screenRows   // What's on the terminal, or nil when nobody's at one.
+	scope   simulation.Scope
 	oneFree bool
 	clear   func()
 	act     func(townCommand) (simulation.Result, error)
@@ -100,7 +104,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		}
 		return s.menu(cmd)
 	})
-	var turn turnLeft // free_action.go
+	turn := s.turn // free_action.go
+	if turn == nil {
+		turn = &turnLeft{}
+	}
 	input := s.input
 	if input == nil {
 		input = newLineInput(in, out, s.web)
@@ -129,10 +136,13 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		if (s.echo || s.web != nil) && !timedOut {
 			fmt.Fprintln(out, "\n> "+typed) // As the player typed it, for a transcript.
 		}
+		if timedOut && turn.deadline.IsZero() {
+			continue // A turn on the page began a new countdown.
+		}
 		if timedOut {
 			// Out of time: whatever was half-typed or half-chosen is dropped and the character waits.
 			s.timeUp(out)
-			turn = turnLeft{}
+			*turn = turnLeft{}
 			picker = actPicker{}
 			cmd, typed, selectedScene = townCommand{}, "wait", nil
 		}
@@ -372,6 +382,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			continue
+		case "mouse", "mouse on", "mouse off":
+			fmt.Fprintln(out, s.setMouse(line, input)) // mouse.go
+			continue
 		case "autoplay on", "autoplay off":
 			if s.narrator != nil {
 				s.narrator.autoplay = line == "autoplay on"
@@ -566,7 +579,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			return err
 		}
 		if result.Status == "accepted" {
-			turn = turnLeft{} // Something happened, so a new turn and a new countdown.
+			*turn = turnLeft{} // Something happened, so a new turn and a new countdown.
 		}
 		if result.Status == "accepted" && s.autoplayStarted(cmd) { // A game just begun, played by the character.
 			s.autoplayCommand(&cmd)

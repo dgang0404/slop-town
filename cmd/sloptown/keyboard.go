@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 	"unicode"
 
@@ -37,8 +38,60 @@ func keyboardReader(in io.Reader, out io.Writer, web *mapOutput) (readMenuLine, 
 		events = web.Input
 	}
 	return func(menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
-		return editLine(keys, out, menu, repeat, timeout, events, &draft)
+		return editLine(keys, out, menu, repeat, timeout, events, &draft, nil)
 	}, func() { keyboard.Close() }
+}
+
+// mouseReader is the same prompt, with keys and the mouse read from a terminal
+// that reports both (mouse.go).
+func mouseReader(from <-chan terminalKey, stop func(), out io.Writer, web *mapOutput, s townSession) (readMenuLine, func(), bool) {
+	output, _ := terminalFile(out)
+	var events <-chan view.TerminalInput
+	if web != nil {
+		events = web.Input
+	}
+	screen := io.Writer(output)
+	if s.screen != nil {
+		screen = s.screen // So the prompt's own rows are counted.
+	}
+	keys, points := make(chan keyboard.KeyEvent), make(chan mousePoint, 1)
+	var cursor atomic.Int64
+	quit := make(chan struct{})
+	go func() {
+		defer close(keys)
+		for k := range from {
+			switch {
+			case k.row > 0:
+				cursor.Store(int64(k.row))
+			case k.point != nil && k.point.click:
+				select {
+				case points <- *k.point:
+				case <-time.After(mouseRest): // Nobody's at the prompt.
+				case <-quit:
+					return
+				}
+			case k.point != nil:
+				select { // Only where the pointer is now matters.
+				case points <- *k.point:
+				default:
+				}
+			default:
+				select {
+				case keys <- k.key:
+				case <-quit:
+					return
+				}
+			}
+		}
+	}()
+	p := &pointer{points: points,
+		asks: func() { cursor.Store(0); fmt.Fprint(output, "\x1b[6n") },
+		look: func(at mousePoint) (string, string) { return s.lookAt(at, int(cursor.Load())) },
+	}
+	var draft []rune
+	return func(menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
+		return editLine(keys, screen, menu, repeat, timeout, events, &draft, p)
+	}, func() { close(quit); stop() }, true
 }
 
 func keyLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool) (string, *simulation.Scene, error) {
@@ -47,10 +100,10 @@ func keyLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repe
 
 // keyLineUntil reads one line, or gives up with errTimedOut when timeout fires.
 func keyLineUntil(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
-	return editLine(keys, out, menu, repeat, timeout, nil, new([]rune))
+	return editLine(keys, out, menu, repeat, timeout, nil, new([]rune), nil)
 }
 
-func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time, events <-chan view.TerminalInput, saved *[]rune) (string, *simulation.Scene, error) {
+func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time, events <-chan view.TerminalInput, saved *[]rune, mouse *pointer) (string, *simulation.Scene, error) {
 	draft := *saved
 	*saved = nil
 	var choices []menuChoice
@@ -69,11 +122,21 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 		}
 		return columns(file)
 	}
+	var points <-chan mousePoint
+	var rested <-chan time.Time
+	var resting mousePoint
+	hover, asked := "", false // What the pointer rests on, shown in place of the line.
+	if mouse != nil {
+		points = mouse.points
+	}
 	wipe := func() { fmt.Fprint(out, wipeLine(width, cols())) }
 	for {
 		shown := string(draft)
 		if index >= 0 {
 			shown = choices[index].label
+		}
+		if hover != "" {
+			shown = "You see: " + hover
 		}
 		size := len([]rune(shown))
 		if n := cols(); n > 0 && max(width, size)+2 >= n { // It runs onto another row.
@@ -82,6 +145,10 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 			fmt.Fprintf(out, "\r> %s%s\r> %s", shown, strings.Repeat(" ", max(0, width-size)), shown)
 		}
 		width = size
+		if mouse != nil && !asked {
+			mouse.asks()
+			asked = true
+		}
 		var ev keyboard.KeyEvent
 		var ok bool
 	waitKey:
@@ -98,17 +165,44 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 			wipe()
 			if event.Serve != nil {
 				event.Serve()
-				continue // Redraw the draft or selected menu label after the narration.
+				asked = false // The prompt may have moved down.
+				continue      // Redraw the draft or selected menu label after the narration.
 			}
 			*saved = draft
 			return event.Command, nil, nil
+		case at := <-points:
+			if !at.click {
+				if at != resting {
+					resting, rested = at, time.After(mouseRest)
+				}
+				goto waitKey
+			}
+			if _, command := mouse.look(at); command != "" {
+				hover = ""
+				wipe()
+				*saved = draft
+				return command, nil, nil
+			}
+			goto waitKey
+		case <-rested:
+			rested = nil
+			text, _ := mouse.look(resting)
+			if text == hover {
+				goto waitKey
+			}
+			hover = text
+			continue
 		case ev, ok = <-keys:
+			hover = ""
 		case <-timeout:
 			fmt.Fprintln(out)
 			return "", nil, errTimedOut
 		}
 		if !ok {
 			return "", nil, io.EOF
+		}
+		if ev.Err != nil && ev.Key == keyboard.KeyEsc {
+			continue // A key this prompt doesn't know, such as Shift with an arrow.
 		}
 		if ev.Err != nil {
 			return "", nil, ev.Err

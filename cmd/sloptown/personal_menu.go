@@ -77,6 +77,16 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 		settings = append(settings, narration, autoplay, animate)
 	}
+	if s.mouse != nil && (s.web != nil || s.screen != nil) {
+		m := menuChoice{label: "Turn the mouse on", value: "mouse on"}
+		if s.mouse.terminal || s.mouse.page && s.screen == nil {
+			m = menuChoice{label: "Turn the mouse off", value: "mouse off"}
+		}
+		settings = append(settings, m)
+		if s.mouse.page && !s.mouse.terminal && s.screen != nil {
+			settings = append(settings, menuChoice{label: "Turn the page's mouse off", value: "mouse off"})
+		}
+	}
 	if town := sessionTown(s); town != nil && town.CloseCompanyOn() {
 		evenings := menuChoice{label: "Have private evenings told in full", value: "scenes full"}
 		if town.ScenesFull {

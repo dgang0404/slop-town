@@ -58,6 +58,7 @@ type mapSource struct {
 	act      func(townCommand) (simulation.Result, error) // Called on the terminal input loop.
 	out      io.Writer
 	turns    *int64
+	mouse    *mouseSetting
 	read     *mapRead // The town as last read, for the turn it was read on: a save is read once a turn.
 }
 
@@ -137,6 +138,9 @@ func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result
 	return result
 }
 
+// Mouse reports whether the page's map answers the mouse (mouse.go).
+func (m mapSource) Mouse() bool { return m.mouse == nil || m.mouse.page }
+
 func (m mapSource) Turns() int64 { return *m.turns }
 
 // mapServer is the page's server. It's up before the town is made, showing
@@ -193,7 +197,7 @@ func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, 
 		}
 		return result, err
 	}
-	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, town: s.liveTown, act: s.act, out: out, turns: count, read: &mapRead{}}
+	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, turns: count, read: &mapRead{}}
 	m.show(view.Handler(src, scope, &turns))
 }
 

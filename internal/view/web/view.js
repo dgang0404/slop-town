@@ -90,8 +90,7 @@ function square(observed, graveyard) {
     labels.push((tileset.tiles[key]?.label || key) + (count > 1 ? " " + badge : ""));
     cell.append(chip);
   }
-  cell.title = [...new Set([...labels, ...names])].join(", ");
-  cell.setAttribute("aria-label", cell.title);
+  cell.setAttribute("aria-label", [...new Set([...labels, ...names])].join(", "));
   return cell;
 }
 
@@ -308,6 +307,7 @@ function draw(view) {
     return row;
   });
   el("map").replaceChildren(...rows);
+  mouseOverMap(rows, view.mouse ? view.looks || [] : []);
   centerPlayer();
   const paragraphs = [];
   const lines = groupEggs(view.text.split("\n").filter(Boolean));
@@ -322,6 +322,45 @@ function draw(view) {
   }
   el("observation").replaceChildren(...paragraphs);
   el("observation").scrollTop = 0;
+}
+
+// The mouse: resting on a square says what's plainly there, in one line that's
+// replaced as the pointer moves and costs no time. A click examines it, which
+// takes a turn. Act and "Look closer" do the same without a mouse.
+let resting = 0;
+function mouseOverMap(rows, looks) {
+  const line = el("map-look");
+  clearTimeout(resting);
+  line.hidden = true;
+  for (const look of looks) {
+    const cell = rows[look.y]?.children[look.x];
+    if (!cell) continue;
+    cell.onpointerenter = event => {
+      if (event.pointerType !== "mouse") return;
+      clearTimeout(resting);
+      resting = setTimeout(() => { line.textContent = look.text; line.hidden = false; }, 500);
+    };
+    cell.onpointerleave = () => { clearTimeout(resting); line.hidden = true; };
+    const closer = look.examine || [];
+    if (!closer.length) continue;
+    cell.classList.add("closer");
+    const examine = c => startTurn("examine", c.target, undefined, "examine " + c.label);
+    cell.onclick = () => {
+      if (busy || pending || actDialog.open) return;
+      if (closer.length === 1) return examine(closer[0]);
+      // Several things share the square, so ask which. Asking costs nothing.
+      actReply.textContent = "";
+      actLevel("Look closer at", []);
+      for (const c of closer) {
+        const button = document.createElement("button");
+        button.textContent = [c.tag, c.label].filter(Boolean).join(" ");
+        button.onclick = () => { actDialog.close(); examine(c); };
+        actList.append(button);
+      }
+      actDialog.showModal();
+      actList.firstElementChild?.focus({preventScroll: true});
+    };
+  }
 }
 
 function showConversation(option) {

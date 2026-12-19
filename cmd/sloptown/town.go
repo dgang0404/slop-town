@@ -144,6 +144,14 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	const player = "town/player"
 	var session townSession
+	session.turn, session.scope = &turnLeft{}, scope
+	if *play {
+		session.mouse = &mouseSetting{page: *mapView}
+		if f, ok := terminalFile(stdout); ok && isatty.IsTerminal(f.Fd()) && supportsBold(f) && !*echo {
+			session.screen = &screenRows{Writer: stdout, cols: func() int { return columns(f) }}
+			stdout = session.screen
+		}
+	}
 	session.waits = &waitLeft{}
 	session.savePath, session.player = *path, player
 	session.echo = *echo
@@ -325,6 +333,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			if err != nil || turn.Status != "accepted" {
 				return turn.Result, err
 			}
+			*session.turn = turnLeft{}
 			if session.narrator != nil && session.liveTown != nil {
 				session.narrator.town = session.liveTown()
 			}

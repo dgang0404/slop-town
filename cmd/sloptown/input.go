@@ -22,6 +22,9 @@ type lineInput struct {
 	web       *mapOutput
 	keys      readMenuLine // Up and Down in a real terminal, or nil.
 	closeKeys func()
+	in        io.Reader
+	out       io.Writer
+	moused    bool // The terminal is reporting the mouse (mouse.go).
 	lines     *bufio.Scanner
 	typed     <-chan string // Lines on a channel, once a prompt can end another way.
 	back      []string      // A line the new-game menu left for the preview.
@@ -32,7 +35,7 @@ type lineInput struct {
 var errLeft = errors.New("the player left")
 
 func newLineInput(in io.Reader, out io.Writer, web *mapOutput) *lineInput {
-	l := &lineInput{web: web, lines: bufio.NewScanner(in)}
+	l := &lineInput{web: web, in: in, out: out, lines: bufio.NewScanner(in)}
 	l.lines.Buffer(nil, 1<<20)
 	if l.keys, l.closeKeys = keyboardReader(in, out, web); l.keys != nil {
 		hint := out
@@ -54,6 +57,30 @@ func (l *lineInput) close() {
 	}
 	if l.web != nil {
 		l.web.flush()
+	}
+}
+
+// mouseOn has the terminal report its mouse at the prompt, and says whether
+// it can.
+func (l *lineInput) mouseOn(s townSession) bool {
+	if l.keys == nil || l.moused {
+		return l.moused
+	}
+	l.closeKeys()
+	keys, stop, err := openTerminal()
+	if err != nil {
+		l.keys, l.closeKeys = keyboardReader(l.in, l.out, l.web)
+		return false
+	}
+	l.keys, l.closeKeys, l.moused = mouseReader(keys, stop, l.out, l.web, s)
+	return l.moused
+}
+
+func (l *lineInput) mouseOff() {
+	if l.moused {
+		l.closeKeys()
+		l.keys, l.closeKeys = keyboardReader(l.in, l.out, l.web)
+		l.moused = false
 	}
 }
 
