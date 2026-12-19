@@ -186,7 +186,9 @@ Checks (14 December 2026), with bug collecting, several stories, the quotes take
 - The number is read from what the character sees at that moment, so it costs nothing.
 - `TestCommandsByMapTag` checks both kinds.
 
-**Step 2, examining closer.** `examine 2`, or `examine the door`, spends a turn and gives a richer description of that one person or doorway, from what the character can see: how they stand, what they're wearing and doing, and how the doorway looks in this light ([richer words](richer-words.md)). On two keys, it's a "Look closer" menu listing the same numbers and doors. A plain `look` stays free.
+**Step 2, examining closer (C2 built on terminal, 19 December 2026).** `examine 2`, or `examine the door`, spends a turn and gives a richer description of that one person or doorway, from what the character can see: how they stand, what they're wearing and doing, and how the doorway looks in this light ([richer words](richer-words.md)). On two keys, it's a "Look closer" menu listing the same numbers and doors. A plain `look` stays free.
+
+The simulation samples posture at the turn of the examination. A nearby person’s clothing detail is seeded for the day, alongside the existing lines for what they’re doing. Clothing here is description only. A doorway changes with the light and whether it is open. Fine details need good light and reach. People sharing a square share its tag, so a typed examination asks which one. Look closer gives each their own choice.
 
 **Step 3, the mouse (optional).** Many terminals can report the mouse. With it on, resting the pointer over a number or a door on the map prints that closer look. It's only a shortcut to step 2, so nothing depends on a mouse, and the two-key menu and the typed command stay the way in for screen-reader players. It's off where the terminal can't report the mouse, and it never moves the cursor or scrolls away what's been printed.
 
@@ -237,4 +239,5 @@ Not built. Roadmap step 9, item C8. The page has buttons for walking in each dir
 
 - C1 built. The terminal and shared page offer Town map and Look closer through the same menu. Town map keeps reading separate from choosing a known destination where fast travel is allowed. Look closer puts numbered people first, then other examinable targets including doors. Opening either menu takes no turn.
 - Checked the build, vet and short tests for cmd/sloptown. Used Up/Down and Enter in 120- and 40-column terminals and Chrome at 1300 and 375 pixels. The map left the time alone. Examining a chair and a house door took one minute each. Checked the page’s live announcement text. A real screen reader is still untested.
-- Next is C2. Numbered commands already work. At the house door the whole result was “You find the door of number 7 closed.” No other item started.
+- C2 built. Fixed a shared map number always examining the first person. Build, vet and short tests passed for simulation, storage/lexicon and cmd/sloptown. Rebuilt and checked the catalog. Played seed 42 at both terminal and page widths above. Examined a door at dawn and a person in the morning. Both took one minute. No printouts recorded.
+- Next is C8. No work in progress.

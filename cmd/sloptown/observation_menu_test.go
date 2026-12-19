@@ -24,3 +24,26 @@ func TestObservationMenu(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestExamineSharedNumber(t *testing.T) {
+	var scene simulation.Scene
+	scene.People = []simulation.MapTag{{Tag: "2", Name: "River", Ref: "a"}, {Tag: "2", Name: "Birch", Ref: "b", State: "sitting"}, {Tag: "3", Name: "Lee", Ref: "c"}}
+	var options []simulation.ActionOption
+	for _, p := range scene.People {
+		options = append(options, simulation.ActionOption{Action: simulation.ActionExamine, Args: simulation.ActionArgs{Target: p.Name}})
+	}
+	m := observationMenu(scene, options)
+	if len(m) != 1 || m[0].items[1].value != "examine Birch" {
+		t.Fatal(m)
+	}
+	s := townSession{}
+	cmd, ok := s.examineNumber("examine 2", &scene)
+	n := cmd.question()
+	if !ok || n == nil || len(n.options) != 2 || n.options[1].ref != "b" || n.options[1].label != "Birch, sitting" {
+		t.Fatal(n)
+	}
+	single, ok := s.examineNumber("examine 3", &scene)
+	if !ok || single.question() != nil || single.proposal().Args.Target != "c" {
+		t.Fatal(single)
+	}
+}

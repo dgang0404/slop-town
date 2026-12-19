@@ -499,6 +499,8 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				}
 			}
 			n.number = i
+		} else if examined, ok := s.examineNumber(line, selectedScene); ok {
+			cmd = examined
 		} else {
 			// The numbers printed with a hand follow the available poker moves.
 			if n, err := strconv.Atoi(line); err == nil && n > 0 {

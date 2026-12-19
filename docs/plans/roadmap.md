@@ -166,7 +166,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | # | Item | Plan | Status |
 | --- | --- | --- | --- |
 | C1 | "Town map" and "Look closer" in the Up/Down + Enter menu | [terminal](terminal.md), [travel](travel.md) | built on terminal |
-| C2 | `examine 2` with a richer description, costing a turn | [terminal](terminal.md), step 2 | ready now; richer words improve it later |
+| C2 | `examine 2` with a richer description, costing a turn | [terminal](terminal.md), step 2 | built on terminal |
 | C3 | One free action per turn on hard and above | [difficulty](difficulty.md) | ready now |
 | C4 | A drawn town map, the field on it | [travel](travel.md) | after C1 |
 | C5 | Mouse: hover looks, click examines, `mouse off` | [terminal](terminal.md), step 3 | after C2 |

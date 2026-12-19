@@ -94,6 +94,9 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 		finding += b.examineWeaponLookSuffix(look) // Its build, to match against a wound (depth.go).
 	}
 	finding += "."
+	if line := b.closerAppearance(ref, at, inReach(observer, at)); line != "" {
+		finding += " " + line
+	}
 	if inReach(observer, at) && !b.dimAt(at) {
 		if target.Kind == Actor {
 			if line := b.appearanceToday(ref); line != "" {

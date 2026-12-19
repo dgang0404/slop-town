@@ -147,6 +147,10 @@ func observationMenu(scene simulation.Scene, options []simulation.ActionOption) 
 	}
 	var closer []menuChoice
 	tagged := map[string]bool{}
+	count := map[string]int{}
+	for _, p := range scene.People {
+		count[p.Tag]++
+	}
 	for _, p := range scene.People {
 		if !examinable[p.Name] {
 			continue
@@ -155,7 +159,11 @@ func observationMenu(scene simulation.Scene, options []simulation.ActionOption) 
 		if p.State != "" {
 			label += ", " + p.State
 		}
-		closer = append(closer, menuChoice{label: label, value: "examine " + p.Tag})
+		target := p.Tag
+		if count[p.Tag] > 1 {
+			target = p.Name
+		}
+		closer = append(closer, menuChoice{label: label, value: "examine " + target})
 		tagged[p.Name] = true
 	}
 	// Include every other observed target, including doors with custom
