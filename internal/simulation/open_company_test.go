@@ -162,3 +162,40 @@ func TestTownsfolkCanAgreeOrRefuse(t *testing.T) {
 		t.Fatal("townsfolk never asked or answered")
 	}
 }
+
+// A no to an open agreement, or to someone else living there, holds for the
+// rest of the day whoever asks, and a yes isn't asked for again.
+func TestAnOpenNoHoldsForTheDay(t *testing.T) {
+	for seed := int64(1); seed <= 40; seed++ {
+		b := closeTown(t, seed)
+		for _, h := range b.Homes {
+			home := h.household()
+			if len(home) < 2 || b.Entities[home[0]].Partner != home[1] || !b.wantsOpen(home[0]) || !b.closeAdults(home[0], home[1]) {
+				continue
+			}
+			a, z := home[0], home[1]
+			b.now = 14 * 60
+			if len(b.openLines(a, z)) == 0 {
+				t.Fatal(seed, "nothing to ask")
+			}
+			b.finishOpen(a, z, "ask", false, b.now)
+			if len(b.openLines(a, z)) != 0 || len(b.openLines(z, a)) != 0 {
+				t.Fatal(seed, "asked again on the day of a no")
+			}
+			b.now += 24 * 60
+			if len(b.openLines(a, z)) == 0 {
+				t.Fatal(seed, "never asked again")
+			}
+			b.finishOpen(a, z, "ask", true, b.now)
+			if !b.canAskHouse(a, z) {
+				t.Fatal(seed, "couldn't ask about the house")
+			}
+			b.finishOpen(a, z, "house", true, b.now)
+			if b.canAskHouse(a, z) {
+				t.Fatal(seed, "asked about the house after a yes")
+			}
+			return
+		}
+	}
+	t.Fatal("no couple to ask")
+}

@@ -56,8 +56,8 @@ func (b *Town) openLines(speaker, listener string) []DialogueChoice {
 	if e.Partner != listener || !b.wantsOpen(speaker) || b.openAgreed(speaker, listener) {
 		return b.houseLines(speaker, listener)
 	}
-	if townDay(b.now) <= e.Bonds[listener].OpenNo {
-		return b.houseLines(speaker, listener)
+	if b.openRefused(speaker, listener) {
+		return nil
 	}
 	words := b.closeLine("open-ask", "May we each see other people?")
 	if b.outgoingNow(speaker) <= introvertedLevel {
@@ -85,6 +85,13 @@ func (b *Town) openAnswerLines(speaker, listener string) []DialogueChoice {
 	}
 }
 
+// openRefused reports whether either said no to the other today. It isn't
+// asked again until another day.
+func (b *Town) openRefused(a, z string) bool {
+	day := townDay(b.now)
+	return day <= b.Entities[a].Bonds[z].OpenNo || day <= b.Entities[z].Bonds[a].OpenNo
+}
+
 func (b *Town) houseLines(speaker, listener string) []DialogueChoice {
 	if !b.canAskHouse(speaker, listener) {
 		return nil
@@ -96,11 +103,11 @@ func (b *Town) houseLines(speaker, listener string) []DialogueChoice {
 }
 
 func (b *Town) canAskHouse(a, z string) bool {
-	if b.Entities[a].Partner != z || !b.wantsOpen(a) {
+	if b.Entities[a].Partner != z || !b.wantsOpen(a) || b.openRefused(a, z) {
 		return false
 	}
 	h, k := b.homeOf(a), b.homeOf(z)
-	return h != nil && h == k && len(h.household()) >= 2
+	return h != nil && h == k && !h.OpenHouse && len(h.household()) >= 2
 }
 
 func (b *Town) openSpeak(speaker, listener string, choice DialogueChoice) spatialEffect {
