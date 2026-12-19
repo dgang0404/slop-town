@@ -42,3 +42,20 @@ func TestTheNewGameScreen(t *testing.T) {
 	}
 
 }
+
+// Choosing work neither costs a turn nor eats the first command. Once
+// saved, the job screen belongs to a new town only.
+func TestJobsFirstMorning(t *testing.T) {
+	for _, answer := range []string{"job none", "job 1", "job seed"} {
+		t.Run(answer, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "job.sqlite")
+			out := playSave(t, path, "job 0\n"+answer+"\nmentor\nwait\nquit\n", "-seed", "42", "-town", "village", "-difficulty", "easy")
+			if !strings.Contains(out, "Choose a job from the list.") || strings.Count(out, "Type mentor for a reminder.") < 2 || timedTick(t, path) != 1 {
+				t.Fatal("missing job retry, reminder or first turn", out)
+			}
+			if again := playSave(t, path, "quit\n", "-seed", "42", "-town", "village", "-difficulty", "easy"); strings.Contains(again, "job NUMBER") {
+				t.Fatal("asked again on load")
+			}
+		})
+	}
+}
