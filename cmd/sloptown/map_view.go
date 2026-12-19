@@ -65,6 +65,15 @@ type mapSource struct {
 type mapRead struct {
 	town  *simulation.Town
 	turns int64
+	walk  walkStep
+}
+
+// walkStep is a walk the page takes a step at a time, each step a turn of its
+// own. It's one command all the same, and told as one, as the terminal does.
+type walkStep struct {
+	action simulation.ActionKind
+	target string
+	turns  int64 // The turns played when it paused, so nothing has come between.
 }
 
 func (m mapSource) live() (*simulation.Town, error) {
@@ -75,7 +84,7 @@ func (m mapSource) live() (*simulation.Town, error) {
 	if b == nil {
 		return nil, errors.New("the game isn't readable")
 	}
-	*m.read = mapRead{town: b, turns: *m.turns}
+	m.read.town, m.read.turns = b, *m.turns
 	return b, nil
 }
 
@@ -127,10 +136,19 @@ func (m mapSource) Dialogue(listener string) ([]simulation.DialogueChoice, error
 
 // Submit plays the page's turn through the terminal, so it's narrated there.
 func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result {
-	fmt.Fprintf(m.out, "\n> %s (on the map)\n", label)
-	result, err := m.act(townCommand{Proposal: p, target: promptChoice{ref: p.Args.Target}})
+	step := walkStep{p.Action, p.Args.Target, *m.turns}
+	continuing := m.read.walk == step
+	m.read.walk = walkStep{}
+	if !continuing {
+		fmt.Fprintf(m.out, "\n> %s (on the map)\n", label)
+	}
+	result, err := m.act(townCommand{Proposal: p, target: promptChoice{ref: p.Args.Target}, continuation: continuing})
 	if err != nil {
 		return simulation.Result{Status: "rejected", Message: err.Error()}
+	}
+	if result.ContinueWalk {
+		step.turns = *m.turns
+		m.read.walk = step
 	}
 	if result.Status != "accepted" && result.Message != "" {
 		fmt.Fprintln(m.out, result.Message)
