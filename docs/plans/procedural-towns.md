@@ -399,7 +399,7 @@ What round two does:
 ### Varied layouts: the plan (roadmap step 2, 17 December 2026)
 
 **The owner's answers (17 December 2026, by the question tool):**
-- **Shapes:** street plans, a river and hills, all in this step: the seed picks a straight street, a bent one, a crossroads, or a street round a square or green; some towns have a river crossed by a bridge; some have hills, with steep lanes and steps between levels. Layered cities stay with roadmap step 22 ([town shapes](big-town.md#town-shapes-hills-bridges-and-layered-streets-owner-15-december-2026)).
+- **Shapes:** street plans, a river and hills, all in this step: the seed picks a straight street, a bent one, a crossroads, or a street round a square or green; some towns have a river crossed by a bridge; some have hills, with steep lanes and steps between levels. Layered cities stay with roadmap step 21 ([town shapes](big-town.md#town-shapes-hills-bridges-and-layered-streets-owner-15-december-2026)).
 - **Upstairs:** flats above shops, where a townsperson lives, reached by a stair from the street; and houses with their bedrooms upstairs.
 
 **Where it stands.** The corner room is gone (the workplace is a building on a plot), but the four open rows at the head of the street are still there: the player starts at their second square, and the table's pair sit on their west edge. The main street is three columns (west doors, the walk, east doors) and a side street is a floor of its own; about sixty lines in twenty files lean on those columns and rows (`streetWalk`, `westPlots`, `eastPlots`, `roomHeight`, `mainStreetRows`). Nothing yet joins one floor to another but a door, and the basement home's stair down.

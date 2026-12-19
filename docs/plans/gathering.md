@@ -7,7 +7,7 @@ Owner, 16 December 2026. Not built. The [materials](materials.md) plan says craf
 - **Base game,** not a pack. Crafting is base game, and it needs inputs from somewhere.
 - **What can be gathered:** wood, stone, clay, ore and coal, and any other materials that fit (the list below). The seed picks what fits the town's land, climate and era.
 - **Who gathers:** workers and anyone. Woodcutters, quarrymen and miners are jobs; anyone, the player included, can also gather a little for their own making, where it's allowed.
-- **When:** with the shared systems for mods (roadmap step 15), alongside materials and crafting recipes as data. The places themselves (a wood, a quarry, a mine, a clay pit) are added with new places (step 12).
+- **When:** with the shared systems for mods (roadmap step 13), alongside materials and crafting recipes as data. The places themselves (a wood, a quarry, a mine, a clay pit) are added with new places (step 12).
 
 ## What a town can gather
 

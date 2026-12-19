@@ -57,7 +57,7 @@ A town where drugs are part of how it's built. It is not the base game's whimsic
     - **Faults found and fixed.** A pack activity by a townsperson had no effect: no dose, no show. The player's no to agreed play and their stop were filed under the first day, so either could be asked again that night. A no to an open agreement could be asked again at once. Grandparents, aunts, uncles and cousins were not counted as relatives. Evenings could be asked for over breakfast, and over and over. The player wasn't told how one ended.
     - **The expletives pack** now has 165 words, with lists for the historical, present and future eras. A sample of each was read through. Words that made broken sentences are gone.
     - **Checks, 19 December 2026.** Build, vet (also for Windows and macOS) and the short tests of every package passed, and the word catalog matched its SQL. `packcheck` accepted all five packs. The full check and the printouts were not run, and no real screen reader was tried.
-    - **Still open:** the full-scene lines (`close-full-ask`, `close-full-back`, `show-full`) need the owner's words. The brawler's pack waits for step 21, and the hard-life pack for steps 11 and 13.
+    - **Still open:** the full-scene lines (`close-full-ask`, `close-full-back`, `show-full`) need the owner's words. The brawler's pack waits for step 17, and the hard-life pack for steps 11 and 14.
   - **The original rules of consent hold in every sub-pack:** adult characters only, never a child or anyone the game marks as young; consent throughout, agreed beforehand where the activity calls for it; a no or a safeword always ends it; nothing non-consensual, ever. A performer isn't fair game because they're on stage, and a punter at a club isn't consenting to anything by being there. Townsfolk follow the same rules as the player, off screen.
 
 As the Phase 6 boundary already says for realistic death and intimacy, this content belongs only in an optional mod, never in the base game.
@@ -261,7 +261,7 @@ Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate do
 - **Gangs and grudges:** groups who stick together, feuds that last, and payback.
 - **Uses:** combat and the law, trust and grudges, money and bets, memories and talk.
 - **With other packs:** expletives, political (an uprising), hard life.
-- **Waits for:** fighting as a choice in the moment (roadmap A14), and roadmap step 21. Plan only for now; not built.
+- **Waits for:** fighting as a choice in the moment (roadmap A14), and roadmap step 17. Plan only for now; not built.
 
 ### A hard-life pack
 
@@ -271,7 +271,7 @@ Owner's answer, 15 December 2026: one pack turns on all the harsher rules the ba
 - stakes can go below the reserve ([money](money.md), [casino](casino.md));
 - pets can die of neglect ([pets](pets.md)).
 
-New "a pack can change this" rules join it as they're written. Not built. It waits for pets (roadmap step 11) and the casino (roadmap step 13). Plan only for now.
+New "a pack can change this" rules join it as they're written. Not built. It waits for pets (roadmap step 11) and the casino (roadmap step 14). Plan only for now.
 
 ### An expletives pack (18+)
 
