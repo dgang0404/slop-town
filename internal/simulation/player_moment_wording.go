@@ -8,7 +8,7 @@ var playerMomentPhraseIDs = []string{
 	"moment-examine-find", "moment-examine-not-breathing", "moment-examine-detail-there",
 	"moment-examine-detail-comma", "moment-examine-weapon-look",
 	"moment-examine-tool-in-drawer", "moment-examine-tool-missing",
-	"moment-accuse-line",
+	"moment-accuse-line", "examine-go-closer", "examine-too-dim", "examine-plain",
 }
 
 func (b *Town) sleepBeginMessage() string {

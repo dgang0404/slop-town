@@ -68,7 +68,8 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	if landmark := b.landmarkFor(view.ObserverID, view.Landmarks[ref]); landmark != "" {
 		state += b.examineLandmarkSuffix(landmark)
 	}
-	finding = b.examineFindPrefix(target.Name, state)
+	finding = b.examineFindPrefix(b.nameSeenBy(view.ObserverID, ref), state)
+	bare := state == ""
 	if target.Dead && inReach(observer, at) {
 		finding += b.examineNotBreathingSuffix(b.notBreathing(ref))
 	}
@@ -93,6 +94,7 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	if look := b.weaponLook(target); look != "" && inReach(observer, at) {
 		finding += b.examineWeaponLookSuffix(look) // Its build, to match against a wound (depth.go).
 	}
+	bare = bare && detail == "" && target.Kind != Actor
 	finding += "."
 	if line := b.closerAppearance(ref, at, inReach(observer, at)); line != "" {
 		finding += " " + line
@@ -113,7 +115,18 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 		}
 		if history := b.objectHistory(ref); history != "" {
 			finding += " " + history
+			bare = false
 		}
+	}
+	// Never “You find the picture.” and no more: from across the room there
+	// may be something to go closer for, and a plain thing is said to be plain.
+	switch {
+	case target.CloseDetail != "" && !inReach(observer, at):
+		finding += " " + b.phrase("examine-go-closer", "You'd have to go closer to make out more.")
+	case bare && b.dimAt(at):
+		finding += " " + b.phrase("examine-too-dim", "It's too dark to make out more.")
+	case bare:
+		finding += " " + b.phrase("examine-plain", "There's nothing out of the ordinary about it.")
 	}
 	return finding, detail
 }

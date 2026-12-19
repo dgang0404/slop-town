@@ -96,7 +96,7 @@ func (s Scene) workStation(b *Town, action string) string {
 			}
 		}
 		if s.hasTarget(id) {
-			return b.Entities[id].Name
+			return b.nameSeenBy(s.ObserverID, id)
 		}
 	}
 	return ""

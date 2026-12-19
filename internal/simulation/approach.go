@@ -29,7 +29,7 @@ func (b *Town) approach(actorID, target string) (spatialEffect, *actionFailure) 
 		return spatialEffect{}, b.targetUnavailable()
 	}
 	if inReach(start, dest) {
-		name := b.Entities[target].Name
+		name := b.nameSeenBy(actorID, target)
 		return spatialEffect{}, b.namedActionFail("within_reach", "fail-within-reach", "You are already within reach of the "+name+".", map[string]string{"name": name})
 	}
 	if h := b.homeAt(start); h != nil && dest.FloorID != start.FloorID && h.onFloor(dest.FloorID) {
@@ -65,7 +65,7 @@ func (b *Town) approach(actorID, target string) (spatialEffect, *actionFailure) 
 			if inReach(next, dest) {
 				effect, failure := b.move(actorID, actor, first)
 				effect.payload.Target = target
-				effect.message = b.walkTowardMessage(b.theWho(b.Entities[target].Name))
+				effect.message = b.walkTowardMessage(b.theWho(b.nameSeenBy(actorID, target)))
 				return effect, failure
 			}
 			queue = append(queue, step{next, first})
