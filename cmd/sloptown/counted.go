@@ -24,7 +24,7 @@ func countAlike(lines []string, town *simulation.Town) []string {
 	alike := map[string]*seen{}
 	counted := map[string]bool{} // Places that hold a counted group.
 	for i, line := range lines {
-		m := alikePattern.FindStringSubmatch(line)
+		m := alikePattern.FindStringSubmatch(ansi.ReplaceAllString(line, "")) // A turn's news is in bold.
 		if m == nil {
 			continue
 		}
@@ -38,7 +38,7 @@ func countAlike(lines []string, town *simulation.Town) []string {
 	}
 	var out []string
 	for i, line := range lines {
-		m := alikePattern.FindStringSubmatch(line)
+		m := alikePattern.FindStringSubmatch(ansi.ReplaceAllString(line, ""))
 		var s *seen
 		if m != nil {
 			s = alike[m[1]+"\x00"+m[2]+"\x00"+m[3]]
