@@ -32,6 +32,7 @@ type TerminalInput struct {
 // MenuItem is one choice the terminal's Up and Down offer: how it reads, and
 // the command it sends.
 type MenuItem struct {
+	Act   bool       `json:"act,omitempty"`
 	Label string     `json:"label"`
 	Value string     `json:"value,omitempty"`
 	Items []MenuItem `json:"items,omitempty"` // A choice that opens to these.

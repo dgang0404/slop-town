@@ -68,7 +68,7 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		}
 	}
 	setting := "narration story"
-	if s.narrator.style == "story" {
+	if s.narrator != nil && s.narrator.style == "story" {
 		setting = "narration brief"
 	}
 	var more []menuChoice
@@ -82,6 +82,9 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		more = append([]menuChoice{{label: "count money", value: "count money"}}, more...)
 	}
 	look := menuChoice{label: noted("look", scene.Difficulty, scene.WorkBench), value: "look"}
+	if items := actMenu(scene, sessionTown(s), options, ""); len(items) > 0 {
+		choices = append(choices, menuChoice{label: actLabel, items: items})
+	}
 	choices = append(choices, look)
 	choices = append(choices, observationMenu(scene, options)...)
 	choices = append(choices, actionTree(options, scene)...)
@@ -94,7 +97,19 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		}
 	}
 	choices = append(choices, menuChoice{label: "Journal and more…", items: more})
+	if len(scene.Townsfolk) > 0 {
+		nameMenu(choices, personNames(scene.Townsfolk))
+	}
 	return choices, &scene, nil
+}
+
+// The page and the keyboard editor render their own labels outside the
+// transcript writer. The underlying command stays exactly as offered.
+func nameMenu(choices []menuChoice, names *strings.Replacer) {
+	for i := range choices {
+		choices[i].label = names.Replace(choices[i].label)
+		nameMenu(choices[i].items, names)
+	}
 }
 
 // menuItems is the menu as the page's terminal box offers it.
@@ -112,7 +127,7 @@ func menuItems(menu menuSource) []view.MenuItem {
 func asMenuItems(choices []menuChoice) []view.MenuItem {
 	items := make([]view.MenuItem, len(choices))
 	for i, c := range choices {
-		items[i] = view.MenuItem{Label: c.label, Value: c.value}
+		items[i] = view.MenuItem{Label: c.label, Value: c.value, Act: c.label == actLabel}
 		if c.items != nil {
 			items[i].Items = asMenuItems(c.items)
 		}

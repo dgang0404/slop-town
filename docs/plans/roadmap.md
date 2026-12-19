@@ -174,7 +174,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | C5b | The game window: hidden until a game starts, slides in and the screen reflows, free art in the client, animation can be turned off | [pastimes](pastimes.md), "The game window" | before D4b's first full game; the card games can use it at once |
 | C6 | Choosing a font | [terminal](terminal.md) | anytime |
 | C7 | The web view (`slopview`): what's next on its list, such as a grouped Walk to list | [tile view](tile-view.md) | anytime |
-| C8 | The action button: pick a person or thing near you, get everything you can do with it; the whole game playable from the page's buttons alone, or the terminal alone | [terminal](terminal.md), "The action button" | with C1 and C2, before C5 and the playtest build |
+| C8 | The action button: pick a person or thing near you, get everything you can do with it; the whole game playable from the page's buttons alone, or the terminal alone | [terminal](terminal.md), "The action button" | Act built on terminal, whole-game controls and play checks in progress |
 
 ## Stream D: games and hobbies
 

@@ -209,9 +209,7 @@ The simulation samples posture at the turn of the examination. A nearby person�
 
 ## The action button (owner request, 18 December 2026)
 
-Not built. Roadmap step 9, item C8. The page has buttons for walking in each direction and for waiting, but none for doing something with the people and things around you. The owner wants one that gives every action available with a given thing, so the game can be played entirely in the terminal and also entirely with the page's buttons.
-
-**What there is now.** The terminal's Up/Down + Enter menu already opens a person or thing to what can be done with it (`actionTree`, `action_groups.go`). The page has the same tree as a "Do something…" drop-down, with separate controls for Walk to, Go into, Go home and Talk. Both start from the kind of action, in a long list, and not from what's beside you.
+**C8 in progress on terminal, 19 December 2026.** Act opens from the first arrow choice, `act`, `act 2` or the shared page’s Act button. Press A outside typing fields on the page. The simulation groups the available actions by visible target in reach order. A single nearby target opens directly with the others still available. Both the gift and its recipient offer the handover. Held items also get their read and use actions where available. The page keeps replies and follow-up choices together and gives access to the rest of the menu under All commands. The shared page still starts after the preview.
 
 **The button.**
 - **An Act button with the walking buttons,** with its own key. The key is chosen when it's built, so it doesn't clash with typing or the walking keys.
@@ -240,4 +238,5 @@ Not built. Roadmap step 9, item C8. The page has buttons for walking in each dir
 - C1 built. The terminal and shared page offer Town map and Look closer through the same menu. Town map keeps reading separate from choosing a known destination where fast travel is allowed. Look closer puts numbered people first, then other examinable targets including doors. Opening either menu takes no turn.
 - Checked the build, vet and short tests for cmd/sloptown. Used Up/Down and Enter in 120- and 40-column terminals and Chrome at 1300 and 375 pixels. The map left the time alone. Examining a chair and a house door took one minute each. Checked the page’s live announcement text. A real screen reader is still untested.
 - C2 built. Fixed a shared map number always examining the first person. Build, vet and short tests passed for simulation, storage/lexicon and cmd/sloptown. Rebuilt and checked the catalog. Played seed 42 at both terminal and page widths above. Examined a door at dawn and a person in the morning. Both took one minute. No printouts recorded.
-- Next is C8. No work in progress.
+- C8 partly built. Act and conversations work from the shared list. The page now follows the terminal’s handling of personal names. Build, vet and short tests passed for simulation, cmd/sloptown and view. Compared the menu commands in three towns at home and outside, including example-lists. Played Act with both terminal and page widths above. Walked over to Caspian and exchanged greetings on the page. Card window tests passed.
+- Next, finish C8. Cover missing commands, settings, starting from the page and save slots. Play a day each way including the card window and check with a screen reader. No reader installed here. Then C3, G1, C4–C7.
