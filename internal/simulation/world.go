@@ -380,6 +380,7 @@ type Town struct {
 	Stairs               []Stair                     `json:",omitempty"` // Ways between floors (stairs.go).
 	ErrandsDay           int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay              int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
+	Dispatch             *DispatchPlan               `json:",omitempty"`
 	Deliveries           []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
 	Shortages            []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
 	FirstSeen            map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).

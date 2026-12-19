@@ -107,6 +107,7 @@ func (b *Town) changePost(id string, e SpatialEntity) {
 		return
 	}
 	if i := slices.IndexFunc(b.hands, func(h Hand) bool { return h.ID == id }); i >= 0 {
+		b.keepRoutes(e.AppliedDay)
 		b.hands = slices.Delete(slices.Clone(b.hands), i, i+1)
 		b.Businesses = slices.Clone(b.Businesses)
 		b.putWorkforce()
@@ -121,6 +122,7 @@ func (b *Town) changePost(id string, e SpatialEntity) {
 		if i < 0 {
 			continue
 		}
+		b.keepRoutes(e.AppliedDay)
 		b.Businesses = slices.Clone(b.Businesses)
 		z = &b.Businesses[n]
 		z.Helpers = slices.Delete(slices.Clone(z.Helpers), i, i+1)
@@ -167,4 +169,31 @@ func (b *Town) jobVisit(id string, tick int64) string {
 		return ""
 	}
 	return places[seededSample(b.Seed, "visit-employer/"+id, uint64(townDay(tick)))%uint64(len(places))]
+}
+
+// A change of roster must not move today's other departures into the
+// past. Keep assigned carriers by identity across the edit and a save.
+// A departure still falls back to the normal draw if its carrier left.
+type DispatchPlan struct {
+	Day     int64
+	Carrier map[string]string
+}
+
+func (b *Town) keepRoutes(day int64) {
+	if day <= 0 || !b.hasSupplyChains() {
+		return
+	}
+	p := &DispatchPlan{Day: day, Carrier: map[string]string{}}
+	for _, route := range b.supplyChainsOn(day) {
+		p.Carrier[route.customer.FloorID] = route.carrier
+	}
+	b.Dispatch = p
+}
+func (b *Town) firstCarrier(to string, team []string, day int64) uint64 {
+	if p := b.Dispatch; p != nil && p.Day == day {
+		if i := slices.Index(team, p.Carrier[to]); i >= 0 {
+			return uint64(i)
+		}
+	}
+	return seededSample(b.Seed, "chain/carrier/"+to, uint64(day))
 }

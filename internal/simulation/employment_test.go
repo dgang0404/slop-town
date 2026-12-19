@@ -192,3 +192,24 @@ func TestJobsTwoEmployers(t *testing.T) {
 	}
 	t.Fatal("need a second employer")
 }
+
+func TestJobsDeliveryRoster(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	to := b.InteriorID
+	a, carrier := b.TownsfolkID(1), b.TownsfolkID(2)
+	b.Dispatch = &DispatchPlan{Day: 1, Carrier: map[string]string{to: carrier}}
+	for _, team := range [][]string{{a, carrier}, {carrier}} {
+		if team[b.firstCarrier(to, team, 1)%uint64(len(team))] != carrier {
+			t.Fatal("assignment moved")
+		}
+	}
+	old := b.firstCarrier(to, []string{a, carrier}, 2)
+	if !restores(t, b, c) {
+		t.Fatal("dispatch plan")
+	}
+	b.Dispatch = nil
+	if b.firstCarrier(to, []string{a, carrier}, 2) != old {
+		t.Fatal("yesterday changed today")
+	}
+}
