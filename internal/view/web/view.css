@@ -79,10 +79,14 @@ dialog::backdrop { background: #09110ed9 }
 #minimap { display: block; width: 100%; height: 100% }
 .plan-street { fill: #5c685e }
 .plan-street-name { fill: #6b786d }
-.plan-inside { fill: #6e5a3a }
-.plan-house { fill: #a39276 }
-.plan-yours { fill: none; stroke: var(--amber); stroke-width: 1.5 }
-.plan-shop { fill: #6fc3c9; stroke: #19221f; stroke-width: .5 }
+.plan-street.faint { fill: #2f3a34 }
+.plan-place circle { fill: #19221f; stroke: #6fc3c9; stroke-width: 1 }
+.plan-place.your-home circle { stroke: var(--amber) }
+.plan-place.field circle { stroke: #8fc96f }
+.plan-place text { fill: #f2efe4; font-family: sans-serif }
+.plan-place.goes { cursor: pointer }
+#minimap-list { list-style: none; margin: 0; padding: 0 12px 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; max-height: 7rem; overflow-y: auto }
+#minimap-list button { font: inherit; padding: 3px 8px }
 .plan-you { fill: var(--amber); stroke: #fff; stroke-width: 1; animation: plan-pulse 1.6s ease-in-out infinite }
 @keyframes plan-pulse { 50% { opacity: .55 } }
 @media (prefers-reduced-motion: reduce) { .plan-you { animation: none } }
@@ -90,9 +94,7 @@ dialog::backdrop { background: #09110ed9 }
 .key { display: inline-block; width: 10px; height: 10px; margin-left: 6px }
 .key:first-child { margin-left: 0 }
 .key.you { background: var(--amber); border-radius: 50% }
-.key.shop { background: #6fc3c9; border-radius: 50% }
-.key.yours { border: 1.5px solid var(--amber) }
-.key.house { background: #a39276; width: 7px; height: 7px }
+.key.faint { background: #2f3a34 }
 
 #terminal { min-height: 0; display: flex; flex-direction: column }
 #scrollback { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 12px 14px; background: #111a17; color: #e2e6d9; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.45 "IBM Plex Mono", monospace; scrollbar-width: thin }

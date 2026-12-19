@@ -41,7 +41,7 @@ func (t *turnLeft) asked() {
 func freeAction(line string) bool {
 	switch line {
 	case "look", "l", "time", "calendar", "help", "?", "hobbies", "tasks", "quests", "money", "count money", "places", "shift", "mentor", "story",
-		"book", "export book", leadsCommand, "town map", "map of the town", "key", "map key", "legend":
+		"book", "export book", leadsCommand, "town map", mapInWords, "map of the town", "key", "map key", "legend":
 		return true
 	}
 	if command, _ := sightingQuery(line); command != "" {

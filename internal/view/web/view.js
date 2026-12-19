@@ -131,8 +131,9 @@ function groupEggs(lines) {
 const countWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const listFormat = new Intl.ListFormat("en-US", {type: "conjunction"});
 
-// The small map of the town: the streets and places a resident knows, and
-// where the character is (simulation.TownPlan). Hover over a place for its name.
+// The small map of the town: the streets, the numbered places the character has
+// been into and where they are (simulation.TownPlan). The list under it says the
+// same in words. Where fast travel is allowed, choosing a place asks first.
 const svgNS = "http://www.w3.org/2000/svg";
 function svg(tag, attrs, title) {
   const node = document.createElementNS(svgNS, tag);
@@ -160,24 +161,55 @@ function drawPlan(plan, location) {
   plan.rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
       if (row[x] === " ") continue;
-      nodes.push(svg("rect", {x: x * cell, y: y * cell, width: cell, height: cell, class: row[x] === "#" ? "plan-inside" : "plan-street"}));
+      nodes.push(svg("rect", {x: x * cell, y: y * cell, width: cell, height: cell, class: row[x] === ":" ? "plan-street faint" : "plan-street"}));
     }
   });
   for (const s of plan.streets || []) {
     nodes.push(svg("rect", {x: s.x * cell, y: s.y * cell, width: cell, height: cell, class: "plan-street-name"}, s.name));
   }
-  const order = {home: 0, "your home": 1, business: 2, workplace: 2};
-  for (const p of [...(plan.places || [])].sort((a, b) => order[a.kind] - order[b.kind])) {
-    const cx = p.x * cell + cell / 2, cy = p.y * cell + cell / 2;
-    if (p.kind === "home") nodes.push(svg("rect", {x: p.x * cell + cell * .2, y: p.y * cell + cell * .2, width: cell * .6, height: cell * .6, class: "plan-house"}));
-    else if (p.kind === "your home") nodes.push(svg("rect", {x: p.x * cell + cell * .1, y: p.y * cell + cell * .1, width: cell * .8, height: cell * .8, class: "plan-yours"}, p.name));
-    else nodes.push(svg("circle", {cx, cy, r: Math.max(2, cell * .45), class: "plan-shop"}, p.name));
+  const size = Math.max(plan.width, plan.height) * cell / 24; // Readable in a town of any size.
+  const spots = [], places = plan.places || [];
+  const travel = plan.travel && !el("terminal").hidden; // The trip is asked for through the game's terminal.
+  for (const p of places) {
+    let cx = p.x * cell + cell / 2, cy = p.y * cell + cell / 2;
+    while (spots.some(s => Math.hypot(s[0] - cx, s[1] - cy) < size * 1.2)) cx += size * .7; // Neighbours stay apart.
+    spots.push([cx, cy]);
+    const mark = svg("g", {class: "plan-place " + p.kind.replace(" ", "-")}, p.name);
+    mark.append(svg("circle", {cx, cy, r: size * .75}));
+    const label = svg("text", {x: cx, y: cy, "font-size": size, "text-anchor": "middle", "dominant-baseline": "central"});
+    label.textContent = p.tag || (p.kind === "field" ? "F" : "H");
+    mark.append(label);
+    if (p.tag && travel && !p.here) {
+      mark.classList.add("goes");
+      mark.onclick = () => askTravel(p);
+    }
+    nodes.push(mark);
   }
+  el("minimap-list").replaceChildren(...places.map(p => {
+    const item = document.createElement("li");
+    const words = `${p.tag || (p.kind === "field" ? "F" : "H")} ${p.name}${p.here ? " (you're here)" : ""}`;
+    if (p.tag && travel && !p.here) {
+      const go = document.createElement("button");
+      go.textContent = words;
+      go.onclick = () => askTravel(p);
+      item.append(go);
+    } else item.textContent = words;
+    return item;
+  }));
   if (plan.you && plan.you.x >= 0) {
     nodes.push(svg("circle", {cx: plan.you.x * cell + cell / 2, cy: plan.you.y * cell + cell / 2, r: Math.max(2.5, cell * .55), class: "plan-you"}, "you"));
   }
   map.replaceChildren(...nodes);
 
+}
+
+// A stray click can't spend the player's time: it asks before setting off.
+function askTravel(place) {
+  if (busy || actDialog.open) return;
+  el("act-ask").hidden = true;
+  actReply.textContent = "";
+  actLevel(`Travel to ${place.name.replace(/^home: /, "")}?`, [{label: "Travel there", value: "travel to " + place.tag}]);
+  actDialog.showModal();
 }
 
 function centerPlayer() {

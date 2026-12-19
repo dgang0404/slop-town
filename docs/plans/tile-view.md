@@ -84,6 +84,7 @@ Not yet: the Walk to list names each egg separately, so the large town's coop fi
 
 The owner asked for a small map of the town beside the tile map, so the player can see where they are in town. It's the "Town" panel at the top of the right-hand column.
 
+- **Changed on 19 December 2026 (C4):** only places the character has been into are shown, numbered as on the town map ([travel](travel.md)). What follows is how it was first built.
 - **What it shows.** The town as a resident knows it: the streets, the workplace, every business (hover over one for its name), the houses, with only the player's own marked, and where the player is. Indoors, "you" is shown at the door of the place they're in. Nobody else is shown, and nothing says who lives in the other houses: those are things to find out by looking.
 - **Who owns what.** The simulation builds the plan as data, `TownPlan` in `internal/simulation/town_plan.go`: rows of street and indoor squares, named places, street names, and the character's spot. `internal/view` sends it with every view, and `view.js` draws it as a small SVG.
 - **Side streets.** Each side street is a floor of its own, and two can open a row apart. So the plan stretches the main street to give each side street three rows of its own: a sketch of how the streets join, not a survey. Houses and shops are marked at their front doors, so the two sides of a street stay apart.

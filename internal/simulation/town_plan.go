@@ -6,25 +6,29 @@ import (
 	"slices"
 )
 
-// TownPlan is the town as a resident knows it, for a client to draw as a
-// small map (the owner's request, 13 December 2026): the streets, the
-// workplace, every business by name, the houses, which is the character's
-// own, and where the character is. Anyone who lives in town knows its streets
-// and shop signs. It shows nobody else, and nothing about who lives in the
-// other houses: those are things to find out by looking.
+// TownPlan is the town as the character knows it, for a client to draw as a
+// small map (the owner's requests, 13 and 14 December 2026). It holds what the
+// town map lists in words (town_map.go): the streets, which are signposted,
+// the sports field at the end of the main one, the numbered places the
+// character has been into, their own home, and where they are. It shows
+// nobody else, and no shop or house they haven't been into.
 type TownPlan struct {
 	Width   int          `json:"width"`
 	Height  int          `json:"height"`
-	Rows    []string     `json:"rows"` // North to south: ' ' nothing, '.' a street, '#' inside the workplace.
+	Rows    []string     `json:"rows"` // North to south: ' ' nothing, '.' a street, ':' one with nothing on it the character knows yet.
 	Places  []PlanPlace  `json:"places"`
-	Streets []PlanPlace  `json:"streets"` // Each street's name, at its first square.
-	You     PlanPosition `json:"you"`     // Where the character is, or the door of the place they're in.
+	Streets []PlanPlace  `json:"streets"`          // Each street's name, at its first square.
+	Travel  bool         `json:"travel,omitempty"` // Fast travel is allowed, by a place's number.
+	You     PlanPosition `json:"you"`              // Where the character is, or the door of the place they're in.
 }
 
 // PlanPlace is a named place on the plan: Kind is "workplace", "business",
-// "home" or "your home". Name is empty for someone else's house.
+// "your home", "field" or "street". Tag is its number on the town map, and
+// Here is the character being in it.
 type PlanPlace struct {
 	PlanPosition
+	Tag  string `json:"tag,omitempty"`
+	Here bool   `json:"here,omitempty"`
 	Kind string `json:"kind"`
 	Name string `json:"name,omitempty"`
 }
@@ -92,7 +96,12 @@ func (b *Town) TownPlan(actorID string) (TownPlan, error) {
 			rows[p.Y][p.X] = c
 		}
 	}
-	mark := func(floor string, cells [][]TownCell) {
+	known := b.townMap(actorID)
+	mark := func(floor string, cells [][]TownCell, street MapStreet) {
+		ground := byte('.')
+		if !street.Main && !street.Here && len(street.Places) == 0 {
+			ground = ':'
+		}
 		for y, row := range cells {
 			for x, cell := range row {
 				p, ok := at(CellPosition{FloorID: floor, X: x, Y: y})
@@ -100,58 +109,52 @@ func (b *Town) TownPlan(actorID string) (TownPlan, error) {
 					continue
 				}
 				if b.isStreetSpace(floor, cell.SpaceID) {
-					put(p, '.')
+					put(p, ground)
 					if floor == b.FloorID && y > 0 { // The stretched stretch of street above it.
 						for gap := rowOf[y-1] + 1; gap < p.Y; gap++ {
-							put(PlanPosition{X: p.X, Y: gap}, '.')
+							put(PlanPosition{X: p.X, Y: gap}, ground)
 						}
 					}
-				} else {
-					put(p, '#')
 				}
 			}
 		}
 	}
-	mark(b.FloorID, b.Cells)
+	mark(b.FloorID, b.Cells, known.Streets[0])
 	for i := range b.SideStreets {
-		mark(b.SideStreets[i].FloorID, b.SideStreets[i].Cells)
+		mark(b.SideStreets[i].FloorID, b.SideStreets[i].Cells, known.Streets[i+1])
 	}
 	for _, r := range rows {
 		plan.Rows = append(plan.Rows, string(r))
 	}
-	doorOr := func(door string, outside CellPosition) (PlanPosition, bool) {
-		if e, ok := b.Entities[door]; ok && door != "" {
-			if p, ok := at(e.Placement.Cell); ok {
-				return p, true
+	home := false
+	for _, street := range known.Streets {
+		for _, place := range street.Places {
+			front, _, ok := b.placeFront(place.Ref)
+			if !ok {
+				continue
 			}
+			p, ok := at(front)
+			if !ok {
+				continue
+			}
+			kind := "business"
+			switch {
+			case place.Ref == homePlace:
+				kind, home = "your home", true
+			case place.Ref == b.InteriorID || b.businessOn(place.Ref) != nil && b.isWorkplace(b.businessOn(place.Ref)):
+				kind = "workplace"
+			}
+			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Tag: place.Tag, Here: place.Here, Kind: kind, Name: place.Name})
 		}
-		return at(outside)
 	}
-	for i := range b.Businesses {
-		bz := &b.Businesses[i]
-		if p, ok := doorOr(bz.Door, bz.Outside); ok && b.isWorkplace(bz) {
-			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Kind: "workplace", Name: "the " + b.workplaceKind()})
-		} else if ok {
-			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Kind: "business", Name: "the " + b.shopName(bz)})
-		}
-	}
-	mine := b.homeOf(actorID)
-	var homes []*Home
-	for i := range b.Homes {
-		homes = append(homes, &b.Homes[i])
-	}
-	if b.Home != nil {
-		homes = append(homes, b.Home)
-	}
-	for _, h := range homes {
-		p, ok := doorOr(h.Door, h.Outside)
-		if !ok {
-			continue
-		}
-		if h == mine {
+	if mine := b.homeOf(actorID); mine != nil && !home {
+		if p, ok := at(mine.Outside); ok { // They know where they live, been in yet or not.
 			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Kind: "your home", Name: "your home"})
-		} else if h.Number > 0 {
-			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Kind: "home"})
+		}
+	}
+	if end, ok := b.sportsField(); ok {
+		if p, ok := at(end); ok {
+			plan.Places = append(plan.Places, PlanPlace{PlanPosition: p, Kind: "field", Name: "the sports field", Here: me.Placement.Cell == end})
 		}
 	}
 	if first := b.streetPlan(b.streetStations()); len(first.stations) > 0 {
@@ -165,6 +168,7 @@ func (b *Town) TownPlan(actorID string) (TownPlan, error) {
 			plan.Streets = append(plan.Streets, PlanPlace{PlanPosition: p, Kind: "street", Name: b.sideStreetName(s.Name)})
 		}
 	}
+	plan.Travel = b.FastTravel()
 	plan.You = b.planSpot(me.Placement.Cell, at)
 	return plan, nil
 }

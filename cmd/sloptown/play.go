@@ -388,12 +388,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			fmt.Fprintln(out, "Animations are "+strings.TrimPrefix(line, "animations ")+".")
 			continue
-		case "town map", "map of the town":
+		case "town map", "map of the town", mapInWords:
 			scene, err := s.observe()
 			if err != nil {
 				return err
 			}
-			fmt.Fprintln(out, townMapText(scene))
+			s.showTownMap(out, scene, line == mapInWords) // town_drawing.go
 			continue
 		case "key", "map key", "legend":
 			fmt.Fprintln(out, mapKey) // What the map's symbols mean (pretty.go).
@@ -1440,6 +1440,7 @@ func townMapText(scene simulation.Scene) string {
 		}
 		lines = append(lines, line)
 	}
+	lines = append(lines, "  The sports field is at the far end of "+m.Streets[0].Name+".")
 	if scene.FastTravel {
 		lines = append(lines, "Type travel to a number, or a place's name, to go there.")
 	}

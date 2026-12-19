@@ -160,19 +160,15 @@ func asMenuItems(choices []menuChoice) []view.MenuItem {
 func observationMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
 	var items []menuChoice
 	if m := scene.TownMap; m != nil {
-		read := menuChoice{label: "Town map", value: "town map"}
+		destinations := []menuChoice{{label: "Read the town map in words", value: mapInWords}, {label: "See it drawn", value: "town map"}}
 		if scene.FastTravel {
-			destinations := []menuChoice{{label: "Read the town map", value: read.value}}
 			for _, st := range m.Streets {
 				for _, p := range st.Places {
 					destinations = append(destinations, menuChoice{label: "Travel to " + p.Tag + " · " + p.Name + " · " + st.Name, value: "travel to " + p.Tag})
 				}
 			}
-			if len(destinations) > 1 {
-				read = menuChoice{label: "Town map…", items: destinations}
-			}
 		}
-		items = append(items, read)
+		items = append(items, menuChoice{label: "Town map…", items: destinations})
 	}
 	examinable := map[string]bool{}
 	for _, o := range options {
