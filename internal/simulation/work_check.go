@@ -145,11 +145,16 @@ func (b *Town) taskRound(id string, e *SpatialEntity, tick int64) {
 		return
 	}
 	z := b.businessAt(e.Placement.Cell)
-	if z == nil || b.isStaffMember(id) {
+	if z == nil {
 		return
 	}
 	var d catalog.Duty
-	if j := b.contractOn(id, townDay(tick)); j != nil {
+	if b.isStaffMember(id) {
+		d = b.assignedDuty(id, b.role(id), tick)
+		if d.Action == b.makingAction() {
+			return
+		} // The daily batch has its own round.
+	} else if j := b.contractOn(id, townDay(tick)); j != nil {
 		d = j.Duty
 	} else if h := b.handOf(id); h != nil {
 		for _, j := range b.Postings {

@@ -7,14 +7,17 @@ import (
 )
 
 type Attendance struct {
-	RosterDay            int64
-	Roster               Standing
-	NextLunch            int64
-	Worked, Day, MealDay int64
-	Minutes, Notices     int
+	RosterDay              int64
+	Roster                 Standing
+	NextLunch, OfferedMeal int64
+	Worked, Day, MealDay   int64
+	Minutes, Notices       int
 }
 
 func (b *Town) shiftHere(id string, tick int64) (*Business, int64, int64, bool) {
+	saved := b.now
+	b.now = tick
+	defer func() { b.now = saved }()
 	e := b.Entities[id]
 	if b.businessAt(e.Placement.Cell) == nil {
 		return nil, 0, 0, false

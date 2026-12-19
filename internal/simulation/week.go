@@ -65,7 +65,10 @@ func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, e
 	if r.Message == "" || r.Status != "accepted" {
 		return
 	}
-	z, _, end, ok := b.shiftHere(id, tick)
+	saved := b.now
+	b.now = tick
+	defer func() { b.now = saved }()
+	z, start, end, ok := b.shiftHere(id, tick)
 	if !ok || z == nil || b.ClockMinute(tick)+1 >= end {
 		r.ContinueWalk = false
 		r.Message += "\n" + b.jobLine(id, "end", nil)
@@ -83,13 +86,21 @@ func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, e
 		}
 	}
 	e := b.Entities[id]
-	if need := b.breakNeed(id, e, tick, ActionWork, true); need != "" || b.lunchDue(id, e, b.shiftStart(id), end, tick) {
-		r.ContinueWalk = false
-		if e.Pause.Offered == "" {
-			r.Message += "\n" + b.jobLine(id, "pause-eat", nil)
+	// trackLongAction may already have offered this need. Carrying on
+	// after that choice must advance the shift, even before the next meal.
+	if need := b.breakNeed(id, e, tick, ActionWork, true); need != "" {
+		if before.Entities[id].Pause.Offered != need {
+			r.Message += b.breakPrompt(id, &e, ActionWork, tick)
+			b.Entities[id] = e
+			r.ContinueWalk = false
+			return
 		}
+	} else if e.Attendance.OfferedMeal != townDay(tick) && b.lunchDue(id, e, start, end, tick) {
+		e.Attendance.OfferedMeal = townDay(tick)
+		b.Entities[id] = e
+		r.Message += "\n" + b.jobLine(id, "pause-eat", nil)
+		r.ContinueWalk = false
 		return
 	}
 	r.ContinueWalk = !e.away(tick) && !e.down() && !slices.ContainsFunc(events, func(v Event) bool { return v.ActorID == id && v.Kind == "actor_hit" })
 }
-func (b *Town) shiftStart(id string) int64 { _, _, s, _, _ := b.workShiftOf(id); return s }
