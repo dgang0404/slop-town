@@ -53,6 +53,8 @@ type TerminalInput struct {
 // the command it sends.
 type MenuItem struct {
 	Act   bool       `json:"act,omitempty"`
+	Quick bool       `json:"quick,omitempty"` // Wanted often: the page gives it a place of its own.
+	Ends  string     `json:"ends,omitempty"`  // This ends an open question; here is the question, such as "Talking with Ana Kim".
 	Label string     `json:"label"`
 	Value string     `json:"value,omitempty"`
 	Items []MenuItem `json:"items,omitempty"` // A choice that opens to these.

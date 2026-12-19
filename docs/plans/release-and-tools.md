@@ -77,6 +77,14 @@ Fixed:
 - **"Act", "Actions" and "Do something…"** sounded like one thing. They are now "What's near me", "Go, talk, do" and "Everything else…", with a tip on each when the mouse rests on it.
 - A few lines called someone "they" whose own pronouns were he or she.
 
+Fixed after a second look at the page (19 December 2026):
+
+- **One conversation, not two.** The page ran its own, so it could be talking to one person while the terminal talked to another. The panel is now drawn from the terminal's own menu (`/menu`), read again after every turn and whenever the terminal prints something.
+- **Ending a conversation.** The panel is headed "Talking with NAME", with an "End the conversation" button. Typing `bye` ends it, and the prompt says so. Walking or waiting on the page ends it in the terminal too.
+- **Talking to a table, and listening,** have places of their own in both menus. They were several lists deep.
+- **Go home** is above the map. The "Town map", "Town" and "Terminal" headings are gone; a screen reader still hears them.
+- A test checks that every action the game allows is in the menu, and another that the page's menu is the terminal's.
+
 Still open:
 
 - **Conversation.** The owner picked odd lines on purpose, and it mostly held together. Some answers don't fit what was said: "Can you give me a hand?" got "All right. Here's what we'll do." and then the talk ended.

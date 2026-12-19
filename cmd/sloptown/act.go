@@ -77,7 +77,7 @@ func (p *actPicker) menu() []menuChoice {
 	if len(p.levels) > 1 {
 		options = append(options, menuChoice{label: "Back", value: "back"})
 	}
-	options = append(options, menuChoice{label: "Cancel", value: "cancel"})
+	options = append(options, menuChoice{label: "Cancel", value: "cancel", ends: "What's near me"})
 	for i := range options {
 		number := strconv.Itoa(i + 1)
 		options[i] = menuChoice{label: number + ". " + options[i].label, value: number}

@@ -32,7 +32,7 @@ function endGame(message) {
   el("status").textContent = message;
   el("reconnect").hidden = true;
   wake();
-  for (const item of document.querySelectorAll("#command-form input, #command-form button, .pad button, #actions > *, #conversation button")) item.disabled = true;
+  for (const item of document.querySelectorAll("#command-form input, #command-form button, .pad button, #go-home, #end-talk, #actions :is(button, select), #conversation button")) item.disabled = true;
 }
 
 function sprite(key) {
@@ -413,76 +413,156 @@ function showConversation(option) {
 const tips = {
   approach: "Walk to something or someone you can see",
   go_into: "Walk to a place in town and go inside",
-  go_home: "Walk home, wherever you are",
   speak: "Talk to someone close by",
+  talk: "Talk to someone close by, or to a whole table when you're beside one",
+  listen: "Spend a moment listening: footsteps, voices, whatever is in earshot",
+  rest: "Every command in the game, sorted into lists",
 };
+let hasTerminal = false;
+let lastView = null;
+let menuShown = "";   // The menu as last drawn: drawn again only when it has changed, so an open list stays open.
+let menuRead = 0;
+let lastReply = "";   // What was said back, kept with the conversation it belongs to.
 
-function drawActions(view) {
-  const panel = el("actions");
-  panel.replaceChildren();
-  const options = view.options || [];
-  for (const [key, title] of [["approach","Walk to"],["go_into","Go into"],["go_home","Go home"],["speak","Talk"]]) {
-    const choices = options.filter(o => o.key === key);
-    if (!choices.length) continue;
-    const tip = tips[key];
-    if (key === "go_home") {
-      const button = document.createElement("button");
-      button.textContent = title;
-      button.title = tip;
-      button.onclick = () => startTurn(key, undefined, undefined, "go home");
-      panel.append(button);
-      continue;
-    }
-    const select = document.createElement("select");
-    select.setAttribute("aria-label",title);
-    select.title = tip;
-    select.add(new Option(title + "…", ""));
-    choices.forEach((o,i) => select.add(new Option(o.count > 1 ? o.label + " ×" + o.count : o.label, String(i))));
-    select.onchange = () => {
-      const picked = select.value;
-      select.value = ""; // Back to its title, whether or not the turn can go now.
-      if (!picked) return;
-      if (busy || pending) {
-        el("status").textContent = pending && !busy ? "The last turn didn't go through: retry it first." : "One moment: the last turn is still going.";
-        return;
-      }
-      const choice = choices[Number(picked)];
-      if (key === "speak") showConversation(choice);
-      else startTurn(key, choice.target, undefined, (key === "approach" ? "walk to " : "go into ") + choice.label);
-    };
-    panel.append(select);
-  }
-  showConversation(options.find(o => o.key === "speak" && o.target === view.listener));
-  drawDoSomething();
+const plain = label => label.split(" // ")[0].replace(/^\d+\. /, ""); // No typing hints or numbers: a press is enough.
+
+function blocked() {
+  if (gameEnded || starting) return true;
+  if (!busy && !pending) return false;
+  el("status").textContent = pending && !busy ? "The last turn didn't go through: retry it first." : "One moment: the last turn is still going.";
+  return true;
 }
 
-// "Everything else…": the terminal's menu tree as drop-downs, one for each
-// level, so everything that can be done is a choice away without a long
-// list (the owner's request, 13 December 2026).
-let doSomethingDrawn = 0;
-async function drawDoSomething() {
-  if (gameEnded) return;
-  const drawing = ++doSomethingDrawn;
+function picker(title, tip, choices, pick) {
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", title);
+  select.title = tip;
+  select.add(new Option(title, ""));
+  choices.forEach((c, i) => select.add(new Option(c, String(i))));
+  select.onchange = () => {
+    const picked = select.value;
+    select.value = ""; // Back to its title, whether or not the turn can go now.
+    if (picked && !blocked()) pick(Number(picked));
+  };
+  return select;
+}
+
+function drawActions(view) {
+  lastView = view;
+  const home = (view.options || []).some(o => o.key === "go_home");
+  el("go-home").disabled = !home || gameEnded;
+  if (hasTerminal) return refreshMenu(true);
+  drawWalks(view);
+  const options = view.options || [], people = options.filter(o => o.key === "speak");
+  if (people.length) el("actions").append(picker("Talk to…", tips.speak, people.map(o => o.label), i => showConversation(people[i])));
+  showConversation(options.find(o => o.key === "speak" && o.target === view.listener));
+}
+el("go-home").onclick = () => { if (!blocked()) startTurn("go_home", undefined, undefined, "go home"); };
+
+function drawWalks(view) {
+  const panel = el("actions");
+  panel.replaceChildren();
+  for (const [key, title, said] of [["approach", "Walk to…", "walk to "], ["go_into", "Go into…", "go into "]]) {
+    const choices = (view.options || []).filter(o => o.key === key);
+    if (!choices.length) continue;
+    panel.append(picker(title, tips[key], choices.map(o => o.count > 1 ? o.label + " ×" + o.count : o.label),
+      i => startTurn(key, choices[i].target, undefined, said + choices[i].label)));
+  }
+}
+
+// The panel is the terminal's own menu, read again after every turn and
+// whenever the terminal prints something. What can be done is worked out in one
+// place, so the two never offer different things or hold different
+// conversations (the owner's playtest, 19 December 2026).
+async function refreshMenu(turned) {
+  if (!hasTerminal || gameEnded || starting) return;
+  const reading = ++menuRead;
   let tree;
   try {
     tree = await (await request("/menu")).json();
   } catch (err) {
-    return; // No terminal to ask.
+    return; // The main loop says when the game has stopped answering.
   }
-  if (drawing !== doSomethingDrawn) return; // A later turn draws its own.
+  if (reading !== menuRead) return; // A later look draws its own.
+  const shown = JSON.stringify([tree, turned ? (lastView.options || []).map(o => [o.key, o.target]) : JSON.parse(menuShown || "[0,0]")[1]]);
+  if (shown === menuShown) return;
+  menuShown = shown;
+  if (!turned) lastReply = ""; // Typed at the terminal, and answered there.
+  drawMenu(tree);
+}
+
+function drawMenu(tree) {
+  const ends = tree.find(item => item.ends);
+  const asked = ends && !tree.some(item => item.act);
+  const wasHere = el("conversation").contains(document.activeElement) || el("end-talk") === document.activeElement;
+  const talking = !el("end-talk").hidden;
+  el("do-title").textContent = asked ? ends.ends : "Go, talk, do";
+  el("end-talk").hidden = !asked;
+  el("conversation").replaceChildren();
+  el("talk-reply").textContent = asked ? lastReply : "";
+  if (asked) {
+    el("end-talk").textContent = ends.label;
+    el("end-talk").onclick = () => run(ends.value);
+    el("actions").replaceChildren();
+    for (const item of tree) if (item !== ends) el("conversation").append(asButton(item));
+    if (!talking) el("do-title").scrollIntoView({block: "nearest"});
+    if (wasHere || !talking && document.activeElement === document.body) el("do-title").focus({preventScroll: true});
+    return;
+  }
+  lastReply = "";
+  if (wasHere) el("do-title").focus({preventScroll: true});
+  if (!tree.some(item => item.value === "look")) { // A hand of cards, a match, a job's next step: only these answer it.
+    el("actions").replaceChildren();
+    const lists = tree.filter(item => item.items);
+    for (const item of tree) if (!item.items) el("actions").append(asButton(item));
+    for (const item of lists) el("actions").append(menuLists(item.items, item.label));
+    return;
+  }
+  drawWalks(lastView);
+  const panel = el("actions");
+  const quick = tree.filter(item => item.quick);
+  const talk = quick.find(item => item.items);
+  const people = picker(talk ? talk.label : "Nobody is close enough to talk to", tips.talk, talk ? talk.items.map(i => plain(i.label)) : [], i => run(talk.items[i].value));
+  people.disabled = !talk;
+  panel.append(people);
+  for (const item of quick) {
+    if (item.items) continue;
+    const button = asButton(item);
+    button.title = tips[item.value] || "";
+    panel.append(button);
+  }
+  panel.append(menuLists(tree, "Everything else…"));
+}
+
+function asButton(item) {
+  if (item.items) { // Lines in a submenu, such as “Tell them about…”, fold under its name.
+    const details = document.createElement("details"), summary = document.createElement("summary");
+    summary.textContent = plain(item.label);
+    details.append(summary, ...item.items.map(asButton));
+    return details;
+  }
+  const button = document.createElement("button");
+  button.textContent = plain(item.label);
+  button.onclick = () => run(item.value);
+  return button;
+}
+
+// The whole menu as drop-downs, one for each level, so everything that can be
+// done is a choice away without a long list (the owner's request, 13 December 2026).
+function menuLists(tree, title) {
   const box = document.createElement("div");
   box.className = "do-something";
-  el("do-something")?.remove();
-  box.id = "do-something";
   const level = (items, title, depth) => {
     for (const later of [...box.children].slice(depth)) later.remove();
     const select = document.createElement("select");
     select.setAttribute("aria-label", title);
+    if (!depth) select.title = tips.rest;
     select.add(new Option(title, ""));
-    items.forEach((item, i) => select.add(new Option(item.label, String(i))));
+    items.forEach((item, i) => select.add(new Option(plain(item.label), String(i))));
     select.onchange = () => {
+      for (const later of [...box.children].slice(depth + 1)) later.remove();
       const item = items[Number(select.value)];
-      if (!item) return;
+      if (!select.value || !item) return;
       if (item.ask) {
         select.value = "";
         actDialog.showModal();
@@ -490,27 +570,59 @@ async function drawDoSomething() {
         return;
       }
       if (item.items) {
-        const kind = item.label.replace(/…$/, "");
-        const named = {Go: "Where to?", People: "Who?", "the people here": "Who?", Things: "Which thing?", "Your time": "What to do?", Other: "What to do?", "Journal and more": "Which?"};
-        let prompt = named[kind] ?? "What to do with " + kind + "?";
-        if (kind.startsWith("the eggs in ")) prompt = "Which egg?";
-        level(item.items, prompt, depth + 1);
+        const kind = plain(item.label).replace(/…$/, "");
+        const named = {Go: "Where to?", "Talk to": "Who?", People: "Who?", "the people here": "Who?", Things: "Which thing?", "Your time": "What to do?", Other: "What to do?", "Journal and more": "Which?"};
+        level(item.items, kind.startsWith("the eggs in ") ? "Which egg?" : named[kind] ?? "What to do with " + kind + "?", depth + 1);
         box.children[depth + 1].focus();
         return;
       }
       select.value = "";
       for (const later of [...box.children].slice(1)) later.remove();
-      if (busy || pending) {
-        el("status").textContent = "One moment: the last turn is still going.";
-        return;
-      }
-      request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(item.value)}).catch(() => {});
+      run(item.value);
     };
     box.append(select);
   };
-  level(tree, "Everything else…", 0);
-  box.firstElementChild.title = "Every command in the game, sorted into lists";
-  el("actions").append(box);
+  level(tree, title, 0);
+  return box;
+}
+
+// One command, as if typed. It gives back what the terminal printed, once the
+// command is finished: the loop answers for the menu only then.
+async function command(line) {
+  const after = (await (await request("/terminal?after=" + transcriptEnd)).json()).end;
+  await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(line)});
+  const tree = await (await request("/menu")).json();
+  const reply = (await (await request("/terminal?after=" + after)).json()).text;
+  return {tree, reply: replyOnly(reply)};
+}
+
+// What was told, without the typed line or the choices the buttons already show.
+function replyOnly(text) {
+  const out = [];
+  for (const line of text.split("\n")) {
+    if (/^\s+\d+\. /.test(line) || line === "What do you say?") break;
+    if (!line.startsWith("> ")) out.push(line);
+  }
+  return out.join("\n").trim();
+}
+
+async function run(line) {
+  if (blocked()) return;
+  busy = true;
+  el("status").textContent = "";
+  try {
+    const {tree, reply} = await command(line);
+    const asked = tree.some(item => item.ends);
+    if (asked) lastReply = reply;
+    menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
+    await refreshMenu(true);
+    if (!asked) el("status").textContent = reply.length <= 300 ? reply : "The terminal has the answer.";
+  } catch (err) {
+    el("status").textContent = err.message;
+  } finally {
+    busy = false;
+  }
+  wake();
 }
 
 let stopWalking = false;
@@ -624,7 +736,9 @@ function actLevel(title, choices, back) {
   actList.replaceChildren();
   const add = (label, select) => {
     const button = document.createElement("button");
-    button.textContent = label;
+    button.textContent = label.split(" // ")[0];
+    const note = label.split(" // ")[1];
+    if (note) button.append(Object.assign(document.createElement("small"), {textContent: note}));
     button.onclick = select;
     actList.append(button);
   };
@@ -666,30 +780,39 @@ el("act-words").onkeydown = event => { // Enter sends, as at the terminal.
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); el("act-ask").requestSubmit(); }
 };
 
-async function openAct(command) {
-  if (busy || pending || gameEnded || starting) return;
+async function openAct(line) {
+  if (blocked()) return;
   const revision = ++actRevision;
   actList.replaceChildren();
   el("act-ask").hidden = true;
   el("act-title").textContent = "What's near me";
-  actReply.textContent = command === undefined ? "" : "One moment…";
+  actReply.textContent = line === undefined ? "" : "One moment…";
   if (!actDialog.open) actDialog.showModal();
   try {
-    let after;
-    if (typeof command === "string") {
-      after = (await (await request("/terminal?after=" + transcriptEnd)).json()).end;
-      if (revision !== actRevision) return;
-      await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(command)});
-    }
-    // The loop answers only once the command is finished.
-    const tree = await (await request("/menu")).json();
-    if (revision !== actRevision) return;
-    if (after !== undefined) {
-      const reply = await (await request("/terminal?after=" + after)).json();
-      if (revision !== actRevision) return;
-      actReply.textContent = reply.text.trim();
-      actReply.scrollTop = 0;
+    let tree;
+    if (typeof line === "string") {
+      busy = true;
+      const done = await command(line).finally(() => { busy = false; });
       wake();
+      if (revision !== actRevision) return;
+      tree = done.tree;
+      if (tree.some(item => item.ends)) { // A conversation, or a question, goes on in the panel.
+        lastReply = done.reply;
+        menuShown = "";
+        actDialog.close();
+        refreshMenu(true);
+        return;
+      }
+      actReply.textContent = done.reply;
+      actReply.scrollTop = 0;
+    } else {
+      tree = await (await request("/menu")).json();
+      if (revision !== actRevision) return;
+      if (tree.some(item => item.ends)) { // Something is being asked already: answer it there.
+        actDialog.close();
+        el("do-title").focus();
+        return;
+      }
     }
     const local = tree.find(item => item.act);
     const choices = local ? [...local.items, {label:"All commands…",items:tree.filter(item => !item.act)}] : tree;
@@ -790,6 +913,7 @@ async function readTerminal() {
   if (!transcriptEnd) following = true;
   if (chunk.text) followEnd();
   transcriptEnd = chunk.end;
+  return chunk.text !== "";
 }
 
 const history = [];
@@ -954,6 +1078,7 @@ try {
   }
   if (first.starting) first = await startGame();
   turns = first.turns;
+  hasTerminal = !!first.terminal;
   if (first.terminal) {
     el("terminal").hidden = false;
     document.querySelector('[aria-controls="terminal"]').hidden = false;
@@ -971,9 +1096,10 @@ try {
     if (failures >= givingUp) {
       await new Promise(resolve => { wake = resolve; }); // Until Reconnect is pressed.
     }
+    let printed = false;
     if (first.terminal) {
       try {
-        await readTerminal();
+        printed = await readTerminal();
         el("command-error").textContent = "";
       } catch (err) {
         if (err.status !== 410) lostTouch(err);
@@ -981,6 +1107,7 @@ try {
       }
     }
     await follow();
+    if (printed && !busy) refreshMenu(false); // Typed there: a conversation begun or ended takes no turn.
   }
 } catch (err) {
   el("status").textContent = "Could not load the town. Reload to try again. " + err.message;

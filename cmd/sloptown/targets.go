@@ -223,7 +223,7 @@ func (cmd *townCommand) fullPrompt(out io.Writer, n *promptChoice) {
 		fmt.Fprintln(out, n.more)
 	}
 	if n == &cmd.speech {
-		fmt.Fprintln(out, "Enter a number, or type cancel or another command to move on.")
+		fmt.Fprintln(out, "Enter a number, or type bye to end the conversation. Any other command ends it too.")
 	} else {
 		fmt.Fprintln(out, "Enter a number or type cancel.")
 	}

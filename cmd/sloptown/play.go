@@ -108,6 +108,21 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	if turn == nil {
 		turn = &turnLeft{}
 	}
+	if s.web != nil {
+		// A turn on the page is the same player moving on: it ends whatever was
+		// being asked here, and someone who comes to talk opens it here too.
+		s.web.turning = func() {
+			if question := cmd.question(); question == &cmd.speech {
+				fmt.Fprintln(out, "\nThe conversation ends.")
+			}
+			cmd, picker = townCommand{}, actPicker{}
+		}
+		s.web.turned = func(result simulation.Result) {
+			if result.Status == "accepted" && result.TalkWith != "" {
+				cmd = s.cameToTalk(out, result, last)
+			}
+		}
+	}
 	input := s.input
 	if input == nil {
 		input = newLineInput(in, out, s.web)
@@ -162,6 +177,11 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			if err != nil {
 				return err
 			}
+			continue
+		}
+		if question := cmd.question(); question == &cmd.speech && question.repeatNumber == 0 && endsTalk(line) {
+			cmd = townCommand{}
+			fmt.Fprintln(out, "The conversation ends.")
 			continue
 		}
 		if s.narrator != nil && s.narrator.notices.open(out, line) {
