@@ -191,7 +191,7 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 	}
 	sleeping := actor.BusyWith == ActionSleep || actor.BusyWith == ActionNap
 	if actor.Asleep && (!sleeping || actor.BusyUntil <= tick) {
-		actor.Asleep = false // Done sleeping, or doing something else: awake (night.go).
+		actor.Asleep, actor.WakeAt = false, 0 // Done sleeping, or doing something else: awake (night.go).
 		if actor.BusyWith == ActionNap || !sleeping && was.BusyWith == ActionNap {
 			b.napped(&actor, awakeFrom(actor), tick) // A nap isn't a night (sleep_length.go).
 		} else {

@@ -100,6 +100,10 @@ func (b *Town) addGiven(given []GivenPerson) error {
 			}
 			e.Placement = Placement{Cell: at}
 		}
+		if e.Asleep && (g.With != "" || g.At != "") { // Put somewhere, so up: nobody's left asleep on the street.
+			e.Asleep, e.WakeAt = false, 0
+			b.woke(id, &e, b.now) // hunger.go
+		}
 		if g.Seated {
 			e.Seated, e.Fatigue, e.Strides = true, 0, 0
 		}
