@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestNeedsSixStages(t *testing.T) {
 	b := villageAt(t, Easy, 42).town
@@ -78,12 +81,13 @@ func TestNeedsSixResume(t *testing.T) {
 			t.Fatal(id)
 		}
 		b.pause(id, &e, ActionToilet, 3)
+		span := b.breakLength(id, ActionToilet) // The seed's.
 		beenToToilet(&e, 3)
 		b.Entities[id] = e
-		if !e.away(4) || e.away(5) || e.BusyUntil != 10 || !restores(t, b, c) {
+		if !e.away(2+span) || e.away(3+span) || e.BusyUntil != 8+span || !restores(t, b, c) {
 			t.Fatal(id)
 		}
-		b.now = 5
+		b.now = 3 + span
 		if effect, ok := b.busyMinute(id, ActionWater); !ok || effect.kind != "actor_waited" {
 			t.Fatal("repeated the first minute")
 		}
@@ -134,10 +138,13 @@ func TestActivitySixOnlyData(t *testing.T) {
 	if !submit("go", ActionToilet).ContinueWalk || !restores(t, c.town, c) {
 		t.Fatal("break not saved")
 	}
-	if submit("back", ActionToilet).ContinueWalk {
-		t.Fatal("too long")
+	span := b.breakLength(id, ActionToilet) // The seed's.
+	for n := int64(1); n < span; n++ {
+		if submit(fmt.Sprint("back-", n), ActionToilet).ContinueWalk != (n < span-1) {
+			t.Fatal("not the length of the break:", n, span)
+		}
 	}
-	if !submit("continue", "activity-rehearsal").Busy || c.town.Entities[id].BusyUntil != 11 {
+	if !submit("continue", "activity-rehearsal").Busy || c.town.Entities[id].BusyUntil != 9+span {
 		t.Fatal("lost time")
 	}
 }
