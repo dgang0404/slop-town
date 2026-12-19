@@ -6,11 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"maps"
 	"net/url"
 	"path/filepath"
 	"strings"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
@@ -41,6 +42,10 @@ func SubmitTownTurn(path string, scope simulation.Scope, actor string, p simulat
 
 func submit(path string, scope simulation.Scope, seed int64, actor string, p simulation.Proposal, requireTown bool, input *simulation.CommandInput) (simulation.Turn, error) {
 	var empty simulation.Turn
+	hold := heldFor(path)
+	if requireTown && hold.waiting(scope) {
+		return hold.submit(actor, p, input) // hold_turns.go
+	}
 	db, err := openTimelineDB(path, false)
 	if err != nil {
 		return empty, err
@@ -54,7 +59,8 @@ func submit(path string, scope simulation.Scope, seed int64, actor string, p sim
 	if err := migrate(tx); err != nil {
 		return empty, fmt.Errorf("migrate save: %w", err)
 	}
-	state, err := committedState(tx, scope, 4)
+	k, err := keptCommitted(tx, path, scope)
+	state := k.state
 	if !requireTown && errors.Is(err, sql.ErrNoRows) {
 		state.Clock = simulation.NewTimeline(seed)
 		err = nil
@@ -71,14 +77,25 @@ func submit(path string, scope simulation.Scope, seed int64, actor string, p sim
 	}
 	result, step := state.Resolve(scope, state.sequence, actor, p, prior)
 	if step == nil {
+		keep(nil) // Planning a refused turn may have touched it; read it again.
 		return simulation.Turn{Result: result, Repeated: prior != nil && result.Status == "accepted"}, nil
 	}
-	if err := writeStep(tx, scope, actor, step, simulation.Receipt{Proposal: p, Result: result, Input: input}); err != nil {
+	turn := storedTurn{actor, step.Events, simulation.Receipt{Proposal: p, Result: result, Input: input}}
+	if hold != nil && result.ContinueWalk && state.Town != nil {
+		hold.begin(k, scope)
+		hold.add(turn, step.State)
+		return simulation.Turn{Result: result, Scene: step.Scene}, nil
+	}
+	keep(nil) // Until the turn is on disk.
+	next, err := writeTurns(tx, scope, timelineState{step.State, step.Events[len(step.Events)-1].Sequence}, []storedTurn{turn}, k.rows)
+	if err != nil {
 		return empty, fmt.Errorf("save step: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
 		return empty, err
 	}
+	k.path, k.scope = savePath(path), scope
+	keepWritten(next, &k, 1)
 	return simulation.Turn{Result: result, Scene: step.Scene}, nil
 }
 
@@ -87,18 +104,53 @@ type timelineState struct {
 	sequence uint64
 }
 
-func committedState(tx *sql.Tx, scope simulation.Scope, schema int) (timelineState, error) {
-	var state timelineState
-	var clock, town []byte
+// storedState reads the committed bytes without decoding them.
+func storedState(tx *sql.Tx, scope simulation.Scope, schema int) (clock, town []byte, sequence uint64, err error) {
 	query := "SELECT clock,last_sequence,town FROM timeline_state WHERE world=? AND timeline=?"
 	if schema == 3 {
 		// Read historical Phase 1 saves without migrating them during replay.
 		query = "SELECT clock,last_sequence,NULL FROM timeline_state WHERE world=? AND timeline=?"
 	}
-	err := tx.QueryRow(query, scope.WorldID, scope.TimelineID).Scan(&clock, &state.sequence, &town)
+	err = tx.QueryRow(query, scope.WorldID, scope.TimelineID).Scan(&clock, &sequence, &town)
 	if err != nil {
-		return state, fmt.Errorf("read committed timeline: %w", err)
+		err = fmt.Errorf("read committed timeline: %w", err)
 	}
+	return clock, town, sequence, err
+}
+
+// committedState reads the committed state and checks all of it.
+func committedState(tx *sql.Tx, scope simulation.Scope, schema int) (timelineState, error) {
+	clock, town, sequence, err := storedState(tx, scope, schema)
+	if err != nil {
+		return timelineState{}, err
+	}
+	return decodeState(scope, clock, town, sequence)
+}
+
+// keptCommitted is committedState, from what's kept when the save still
+// holds exactly that (kept_state.go).
+func keptCommitted(tx *sql.Tx, path string, scope simulation.Scope) (keptState, error) {
+	clock, town, sequence, err := storedState(tx, scope, 4)
+	if err != nil {
+		return keptState{}, err
+	}
+	if k := keptFor(savePath(path), scope, clock, town, sequence); k != nil {
+		return *k, nil
+	}
+	state, err := decodeState(scope, clock, town, sequence)
+	if err != nil {
+		return keptState{state: state}, err
+	}
+	k := keptState{path: savePath(path), scope: scope, clock: clock, town: town, state: state}
+	if state.Town != nil {
+		keep(&k)
+	}
+	return k, nil
+}
+
+func decodeState(scope simulation.Scope, clock, town []byte, sequence uint64) (timelineState, error) {
+	state := timelineState{sequence: sequence}
+	var err error
 	state.Clock, err = simulation.RestoreTimeline(clock)
 	if err == nil && town != nil {
 		state.Town, err = simulation.RestoreTown(town, scope.WorldID, state.Clock)
@@ -137,7 +189,8 @@ func OpenTownSceneWithSetup(path string, scope simulation.Scope, seed int64, act
 	if err := migrate(tx); err != nil {
 		return empty, err
 	}
-	state, err := committedState(tx, scope, 4)
+	k, err := keptCommitted(tx, path, scope)
+	state := k.state
 	if errors.Is(err, sql.ErrNoRows) {
 		state.Clock = simulation.NewTimeline(seed)
 		if setup.Workplace == nil {
@@ -166,7 +219,7 @@ func OpenTownSceneWithSetup(path string, scope simulation.Scope, seed int64, act
 		}
 		state.Town, err = setup.Generate(scope.WorldID, state.Clock)
 		if err == nil {
-			err = writeState(tx, scope, state)
+			_, err = writeState(tx, scope, state, nil)
 		}
 	}
 	if err != nil {
@@ -232,11 +285,11 @@ func TownTableChoices(path string, scope simulation.Scope, actor string) ([]simu
 		return nil, err
 	}
 	defer tx.Rollback()
-	state, err := committedState(tx, scope, 4)
+	k, err := keptCommitted(tx, path, scope)
 	if err != nil {
 		return nil, err
 	}
-	return state.TableChoices(scope, actor)
+	return k.state.TableChoices(scope, actor)
 }
 
 // TownRestPreference exposes one saved tendency to the developer inspector.
@@ -591,6 +644,9 @@ func readTown(path string, scope simulation.Scope) (*simulation.Town, error) {
 }
 
 func readTownState(path string, scope simulation.Scope) (timelineState, error) {
+	if h := heldFor(path); h.waiting(scope) {
+		return h.state, nil
+	}
 	db, err := openTimelineDB(path, true)
 	if err != nil {
 		return timelineState{}, err
@@ -601,11 +657,11 @@ func readTownState(path string, scope simulation.Scope) (timelineState, error) {
 		return timelineState{}, err
 	}
 	defer tx.Rollback()
-	state, err := committedState(tx, scope, 4)
+	k, err := keptCommitted(tx, path, scope)
 	if err != nil {
 		return timelineState{}, err
 	}
-	return state, nil
+	return k.state, nil
 }
 
 // TownReceipt looks up one committed request when resuming an explicit batch.
@@ -641,49 +697,71 @@ func loadReceipt(reader interface{ QueryRow(string, ...any) *sql.Row }, scope si
 	return &receipt, nil
 }
 
-func writeStep(tx *sql.Tx, scope simulation.Scope, actor string, step *simulation.Transition, receipt simulation.Receipt) error {
-	if err := writeState(tx, scope, timelineState{step.State, step.Events[len(step.Events)-1].Sequence}); err != nil {
-		return err
-	}
-	for _, event := range step.Events {
-		data, err := json.Marshal(event)
-		if err != nil {
-			return err
-		}
-		if _, err := tx.Exec("INSERT INTO timeline_event(world,timeline,seq,event) VALUES (?,?,?,?)", scope.WorldID, scope.TimelineID, event.Sequence, data); err != nil {
-			return err
-		}
-	}
-	data, err := json.Marshal(receipt)
+// writeTurns stores the state some turns came to, with their events and
+// receipts in order.
+func writeTurns(tx *sql.Tx, scope simulation.Scope, state timelineState, turns []storedTurn, rows map[rowKey]townRow) (*keptState, error) {
+	k, err := writeState(tx, scope, state, rows)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	_, err = tx.Exec("INSERT INTO request_receipt(world,timeline,actor,request,receipt) VALUES (?,?,?,?,?)", scope.WorldID, scope.TimelineID, actor, receipt.Proposal.RequestID, data)
-	return err
+	for _, turn := range turns {
+		for _, event := range turn.events {
+			data, err := json.Marshal(event)
+			if err != nil {
+				return nil, err
+			}
+			if _, err := tx.Exec("INSERT INTO timeline_event(world,timeline,seq,event) VALUES (?,?,?,?)", scope.WorldID, scope.TimelineID, event.Sequence, data); err != nil {
+				return nil, err
+			}
+		}
+		data, err := json.Marshal(turn.receipt)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := tx.Exec("INSERT INTO request_receipt(world,timeline,actor,request,receipt) VALUES (?,?,?,?,?)", scope.WorldID, scope.TimelineID, turn.actor, turn.receipt.Proposal.RequestID, data); err != nil {
+			return nil, err
+		}
+	}
+	return k, nil
 }
 
-func writeState(tx *sql.Tx, scope simulation.Scope, state timelineState) error {
+// writeState stores a state. rows are what the town's queryable rows hold
+// now, or nil to write them all.
+func writeState(tx *sql.Tx, scope simulation.Scope, state timelineState, rows map[rowKey]townRow) (*keptState, error) {
 	clock, err := state.Clock.Snapshot()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var town []byte
 	if state.Town != nil {
 		town, err = state.Town.Snapshot()
 		if err != nil {
-			return err
+			return nil, err
 		}
 	}
 	_, err = tx.Exec(`INSERT INTO timeline_state(world,timeline,clock,last_sequence,town) VALUES (?,?,?,?,?)
 		ON CONFLICT(world,timeline) DO UPDATE SET clock=excluded.clock, last_sequence=excluded.last_sequence, town=excluded.town`,
 		scope.WorldID, scope.TimelineID, clock, state.sequence, town)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return saveTownRows(tx, scope.WorldID, scope.TimelineID, state.Town)
+	rows, err = saveTownRows(tx, scope.WorldID, scope.TimelineID, state.Town, rows)
+	if err != nil {
+		return nil, err
+	}
+	return &keptState{clock: clock, town: town, state: state, rows: rows}, nil
 }
 
+// openTimelineDB opens a save with every resolved turn in it: any still
+// waiting are written first (hold_turns.go).
 func openTimelineDB(path string, readOnly bool) (*sql.DB, error) {
+	if err := heldFor(path).write(); err != nil {
+		return nil, err
+	}
+	return openDB(path, readOnly)
+}
+
+func openDB(path string, readOnly bool) (*sql.DB, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err
