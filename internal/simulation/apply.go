@@ -83,13 +83,7 @@ func (b *Town) applicationTurn(id string, e SpatialEntity, tick int64) (spatialE
 	if z == nil || b.employedAt(z, id) || z.Worker == "" {
 		return spatialEffect{}, false
 	}
-	if old := b.workplaceOf(id); old != nil && (old.Worker == id || b.notShop(old)) {
-		return spatialEffect{}, false
-	}
-	if b.worksShifts(id) && e.Curious < b.rangeFor("job-change/"+id, traitMiddle, maxStat) {
-		return spatialEffect{}, false
-	}
-	if e.Careful < b.rangeFor("look-for-work/"+id, 1, maxStat) {
+	if !b.lookingForWork(id, tick) {
 		return spatialEffect{}, false
 	}
 	if !slices.ContainsFunc(b.Postings, func(j Contract) bool { return j.Floor == z.FloorID }) {
@@ -135,4 +129,42 @@ func (b *Town) changePost(id string, e SpatialEntity) {
 		}
 		return
 	}
+}
+
+// Willingness varies with the day. Keeping a shop takes priority over
+// changing jobs. A day off can give a worker time to look elsewhere.
+func (b *Town) lookingForWork(id string, tick int64) bool {
+	e := b.Entities[id]
+	if e.AppliedDay == townDay(tick) || b.isChild(id) || b.isStaffMember(id) || !b.isTownsfolk(id) {
+		return false
+	}
+	if old := b.workplaceOf(id); old != nil && (old.Worker == id || b.notShop(old)) {
+		return false
+	}
+	if b.worksShifts(id) && (e.Curious < b.rangeFor("job-change/"+id, traitMiddle, maxStat) || !b.offWork(id, townDay(tick))) {
+		return false
+	}
+	return b.chance("look-for-work/"+id, uint64(townDay(tick)), maxStat, int64(e.Careful))
+}
+
+// Visit an open door by the usual route. The keeper can be away by
+// the time the applicant arrives, or the job may already have gone.
+func (b *Town) jobVisit(id string, tick int64) string {
+	if !b.lookingForWork(id, tick) {
+		return ""
+	}
+	var places []string
+	for i := range b.Businesses {
+		z := &b.Businesses[i]
+		if !b.placeOpen(z.FloorID, tick) || b.barred(id, z, tick) {
+			continue
+		}
+		if _, ok := b.vacancy(z, id); ok {
+			places = append(places, z.FloorID)
+		}
+	}
+	if len(places) == 0 {
+		return ""
+	}
+	return places[seededSample(b.Seed, "visit-employer/"+id, uint64(townDay(tick)))%uint64(len(places))]
 }

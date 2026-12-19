@@ -499,6 +499,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		b.chance("loss/home/"+id, uint64(townDay(tick)), uint64(100), int64(25*level)) {
 		return outingHome
 	}
+	if place := b.jobVisit(id, tick); place != "" {
+		return place
+	}
 	start := b.ClockMinute(tick)
 	type option struct {
 		place string
