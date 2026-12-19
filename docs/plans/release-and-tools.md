@@ -83,12 +83,12 @@ Fixed after a second look at the page (19 December 2026):
 - **Ending a conversation.** The panel is headed "Talking with NAME", with an "End the conversation" button. Typing `bye` ends it, and the prompt says so. Walking or waiting on the page ends it in the terminal too.
 - **Talking to a table, and listening,** have places of their own in both menus. They were several lists deep.
 - **Go home** is above the map. The "Town map", "Town" and "Terminal" headings are gone; a screen reader still hears them.
+- **The numbers in the talk menu** run 1, 2, 3 with no gaps. Lines folded inside "Tell them about…" and the like take the numbers after the list, so each still has one number of its own.
 - A test checks that every action the game allows is in the menu, and another that the page's menu is the terminal's.
 
 Still open:
 
 - **Conversation.** The owner picked odd lines on purpose, and it mostly held together. Some answers don't fit what was said: "Can you give me a hand?" got "All right. Here's what we'll do." and then the talk ended.
-- **The numbers in the talk menu** jump, from 15 to 20 for example, over the lines folded inside "Ask gently…".
 - **The town's description:** see [town news](town-news.md#the-look-at-a-new-town-owner-19-december-2026).
 
 ## G2. Speed at full size
