@@ -1,0 +1,44 @@
+{
+  "themes": ["rough-talk"],
+  "voice": {
+    "rough-funny": "Ha. I've heard worse.",
+    "rough-cold": "Watch your language."
+  },
+  "words": [
+    {"role": "exclamation", "list": "rough", "word": "Zounds", "tags": {"era": "historical"}},
+    {"role": "exclamation", "list": "rough", "word": "Od's blood", "tags": {"era": "historical"}},
+    {"role": "exclamation", "list": "rough", "word": "Blast", "tags": {"era": "historical"}},
+    {"role": "adjective", "list": "rough", "word": "cursed", "tags": {"era": "historical"}},
+    {"role": "adjective", "list": "rough", "word": "damned", "tags": {"era": "historical"}},
+    {"role": "noun", "list": "rough", "word": "devil", "tags": {"era": "historical"}},
+    {"role": "verb", "list": "rough", "word": "damn", "tags": {"era": "historical"}},
+    {"role": "verb-ing", "list": "rough", "word": "damning", "tags": {"era": "historical"}},
+    {"role": "verb-past", "list": "rough", "word": "damned", "tags": {"era": "historical"}},
+
+    {"role": "exclamation", "list": "rough", "word": "Damn", "tags": {"era": "present"}},
+    {"role": "exclamation", "list": "rough", "word": "Hell", "tags": {"era": "present"}},
+    {"role": "exclamation", "list": "rough", "word": "Shit", "tags": {"era": "present", "mood": "frustrated"}},
+    {"role": "exclamation", "list": "rough", "word": "Christ", "tags": {"era": "present"}},
+    {"role": "adjective", "list": "rough", "word": "bloody", "tags": {"era": "present"}},
+    {"role": "adjective", "list": "rough", "word": "damn", "tags": {"era": "present"}},
+    {"role": "adjective", "list": "rough", "word": "shitty", "tags": {"era": "present", "mood": "frustrated"}},
+    {"role": "noun", "list": "rough", "word": "hell", "tags": {"era": "present"}},
+    {"role": "noun", "list": "rough", "word": "shit", "tags": {"era": "present", "mood": "frustrated"}},
+    {"role": "verb", "list": "rough", "word": "fuck", "tags": {"era": "present", "mood": "frustrated"}},
+    {"role": "verb-ing", "list": "rough", "word": "fucking", "tags": {"era": "present", "mood": "frustrated"}},
+    {"role": "verb-past", "list": "rough", "word": "fucked", "tags": {"era": "present", "mood": "frustrated"}},
+    {"role": "verb", "list": "rough", "word": "damn", "tags": {"era": "present"}},
+    {"role": "verb-ing", "list": "rough", "word": "damning", "tags": {"era": "present"}},
+    {"role": "verb-past", "list": "rough", "word": "damned", "tags": {"era": "present"}},
+
+    {"role": "exclamation", "list": "rough", "word": "Void", "tags": {"era": "future"}},
+    {"role": "exclamation", "list": "rough", "word": "Static", "tags": {"era": "future"}},
+    {"role": "exclamation", "list": "rough", "word": "Glitch", "tags": {"era": "future"}},
+    {"role": "adjective", "list": "rough", "word": "voided", "tags": {"era": "future"}},
+    {"role": "adjective", "list": "rough", "word": "fried", "tags": {"era": "future"}},
+    {"role": "noun", "list": "rough", "word": "static", "tags": {"era": "future"}},
+    {"role": "verb", "list": "rough", "word": "glitch", "tags": {"era": "future"}},
+    {"role": "verb-ing", "list": "rough", "word": "glitching", "tags": {"era": "future"}},
+    {"role": "verb-past", "list": "rough", "word": "glitched", "tags": {"era": "future"}}
+  ]
+}
