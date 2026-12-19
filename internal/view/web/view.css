@@ -147,3 +147,12 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 #act-list { display: grid; gap: .4rem; margin: .65rem 0 }
 #act-list button { min-height: 44px; text-align: left; white-space: normal }
 #act-close { width: 100% }
+#act-ask { display: grid; gap: .5rem; margin: .65rem 0 }
+#act-words { font: inherit; padding: 8px; background: #19221f; color: inherit; border: 1px solid var(--line); border-radius: 4px; resize: vertical }
+#choices { color: var(--amber); font-weight: bold; padding: 4px 12px }
+
+/* Before the game begins there is only the terminal and its choices. */
+body.starting .sections, body.starting #maps, body.starting #play { display: none !important }
+body.starting main { display: flex; flex-direction: column }
+body.starting #terminal { display: flex !important; flex: 1 }
+body.starting #act-reply { max-height: 45dvh }

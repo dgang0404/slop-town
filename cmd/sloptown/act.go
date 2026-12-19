@@ -35,10 +35,20 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 		} else if place := scene.Details[t.Ref].Location; place != "" {
 			label += ", " + place
 		}
-		var actions []menuChoice
+		var actions, accusations []menuChoice
 		for _, o := range t.Options {
 			line := sceneCommand(o, scene)
+			if o.Action == simulation.ActionAccuse {
+				accusations = append(accusations, menuChoice{label: line, value: line})
+				continue
+			}
 			actions = append(actions, menuChoice{label: noted(line, scene.Difficulty, scene.WorkBench), value: line})
+			if o.Action == simulation.ActionPost {
+				actions = append(actions, ownLetter(o.Args.Target))
+			}
+		}
+		if len(accusations) > 0 {
+			actions = append(actions, submenu("accuse them", accusations))
 		}
 		choices = append(choices, menuChoice{label: label + "…", items: actions})
 	}
@@ -94,6 +104,11 @@ func (p *actPicker) choose(line string, out io.Writer) (string, *simulation.Scen
 		return line, nil
 	case n >= 1 && n <= len(current):
 		option := current[n-1]
+		if option.ask != "" {
+			*p = actPicker{}
+			fmt.Fprintf(out, "Type %s, then what you want it to say.\n", strings.TrimSpace(option.value))
+			return "", nil
+		}
 		if len(option.items) == 0 {
 			scene := p.scene
 			*p = actPicker{}

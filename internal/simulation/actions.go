@@ -216,5 +216,6 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		add(ActionStudy, ActionArgs{}) // reading.go. Last, so it does not renumber the others.
 	}
 	offer(ActionToilet, ActionArgs{}) // toilet.go. Last, so it does not renumber the others.
+	b.moreActions(view, add, offer)   // more_actions.go
 	return options, nil
 }

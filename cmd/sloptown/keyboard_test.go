@@ -88,3 +88,15 @@ func TestKeyLineRunsOut(t *testing.T) {
 		t.Fatal(line, err)
 	}
 }
+
+// A label that runs onto another row is cleared from every row it stood on.
+func TestLongLabelsAreWiped(t *testing.T) {
+	for _, tc := range []struct {
+		width, cols int
+		want        string
+	}{{3, 0, "\r     \r"}, {3, 40, "\r     \r"}, {38, 40, "\r\x1b[J"}, {39, 40, "\r\x1b[1A\x1b[J"}, {90, 40, "\r\x1b[2A\x1b[J"}} {
+		if got := wipeLine(tc.width, tc.cols); got != tc.want {
+			t.Errorf("%d in %d: %q, want %q", tc.width, tc.cols, got, tc.want)
+		}
+	}
+}

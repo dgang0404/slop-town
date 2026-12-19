@@ -138,6 +138,9 @@ func (b *Town) planField(id string, actor SpatialEntity) (spatialEffect, *action
 	if actor.Placement.Cell == end {
 		return spatialEffect{}, b.invalidRequest("field-already", "You are already on the sports field.")
 	}
+	if bz := b.businessAt(actor.Placement.Cell); b.atHome(actor.Placement.Cell) || bz != nil && bz.FloorID != b.FloorID {
+		return b.goOut(id, actor) // Out to the street first, then along it.
+	}
 	arrived := func(c CellPosition) bool { return c == end }
 	next, dir, ok := b.routeStep(actor.Placement.Cell, arrived)
 	if !ok {

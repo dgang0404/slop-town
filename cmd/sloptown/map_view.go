@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"runtime"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -138,9 +139,49 @@ func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result
 
 func (m mapSource) Turns() int64 { return *m.turns }
 
-// serveMap starts the page for this game and wraps act so the page and the
-// terminal take turns one at a time. It returns the page's address.
-func serveMap(s *townSession, scope simulation.Scope, out io.Writer, scene *simulation.Scene) (string, error) {
+// mapServer is the page's server. It's up before the town is made, showing
+// the new-game screen, and takes the game once it begins.
+type mapServer struct {
+	address, host string
+	terminal      *view.Terminal
+	server        *http.Server
+	page          atomic.Pointer[http.Handler]
+}
+
+func startMap(terminal *view.Terminal) (*mapServer, error) {
+	ln, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", mapPort))
+	if err != nil {
+		if ln, err = net.Listen("tcp4", "127.0.0.1:0"); err != nil {
+			return nil, err
+		}
+	}
+	m := &mapServer{host: ln.Addr().String(), terminal: terminal}
+	m.address = "http://" + m.host
+	m.show(view.StartHandler(terminal))
+	m.server = &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 30 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		(*m.page.Load()).ServeHTTP(w, r)
+	})}
+	go m.server.Serve(ln)
+	return m, nil
+}
+
+func (m *mapServer) show(page http.Handler) {
+	page = view.Local(m.host, page)
+	m.page.Store(&page)
+}
+
+func (m *mapServer) stop() {
+	close(m.terminal.Done)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if err := m.server.Shutdown(ctx); err != nil {
+		m.server.Close()
+	}
+}
+
+// play gives the page this game and wraps act so the page and the terminal
+// take turns one at a time.
+func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, scene *simulation.Scene) {
 	var turns sync.Mutex
 	count := new(int64)
 	s.refreshMap = func() { *count++ } // A different save needs a fresh view even at the same game time.
@@ -152,25 +193,8 @@ func serveMap(s *townSession, scope simulation.Scope, out io.Writer, scene *simu
 		}
 		return result, err
 	}
-	ln, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", mapPort))
-	if err != nil {
-		if ln, err = net.Listen("tcp4", "127.0.0.1:0"); err != nil {
-			return "", err
-		}
-	}
-	host := ln.Addr().String()
 	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, town: s.liveTown, act: s.act, out: out, turns: count, read: &mapRead{}}
-	server := &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 30 * time.Second, Handler: view.Local(host, view.Handler(src, scope, &turns))}
-	s.stopMap = func() {
-		close(s.web.Done)
-		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-		defer cancel()
-		if err := server.Shutdown(ctx); err != nil {
-			server.Close()
-		}
-	}
-	go server.Serve(ln)
-	return "http://" + host, nil
+	m.show(view.Handler(src, scope, &turns))
 }
 
 // openBrowser opens the map in the player's web browser, without waiting.

@@ -59,7 +59,7 @@
     <section class="panel scene"><h2>Around you</h2><div id="observation" tabindex="0"></div></section>
   </aside>
   <section id="terminal" class="panel" aria-labelledby="terminal-title" hidden>
-    <div class="heading"><h2 id="terminal-title">Terminal</h2></div>
+    <div class="heading"><h2 id="terminal-title">Terminal</h2><button id="choices" aria-haspopup="dialog" hidden>Start a game</button></div>
     <pre id="scrollback" role="log" aria-label="Game transcript" tabindex="0"></pre>
     <form id="command-form">
       <span aria-hidden="true">&gt;</span>
@@ -74,6 +74,11 @@
   <h2 id="act-title">Act</h2>
   <div id="act-reply" role="status"></div>
   <div id="act-list"></div>
+  <form id="act-ask" hidden>
+    <label for="act-words" id="act-ask-label"></label>
+    <textarea id="act-words" rows="3" autocomplete="off"></textarea>
+    <button>Send</button>
+  </form>
   <button id="act-close">Close</button>
 </dialog>
 <dialog id="credits">

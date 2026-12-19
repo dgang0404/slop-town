@@ -36,6 +36,7 @@ type MenuItem struct {
 	Label string     `json:"label"`
 	Value string     `json:"value,omitempty"`
 	Items []MenuItem `json:"items,omitempty"` // A choice that opens to these.
+	Ask   string     `json:"ask,omitempty"`   // What to type to finish the command, such as a letter: it follows Value.
 }
 
 func NewTerminal() *Terminal {

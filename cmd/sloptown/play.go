@@ -2,19 +2,15 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
-	"github.com/mattn/go-isatty"
 	"io"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
-	"github.com/dgang0404/slop-town/internal/view"
 )
 
 // toiletWords are the names for it the player can type, whatever the town's is.
@@ -54,8 +50,8 @@ func sessionTown(s townSession) *simulation.Town {
 
 type townSession struct {
 	web        *mapOutput
-	stopMap    func()
-	firstLine  string // The opening command already read by the town preview.
+	input      *lineInput // Shared with the new-game screen, or nil to make one (input.go).
+	firstLine  string     // The opening command already read by the town preview.
 	narrator   *turnNarrator
 	liveTown   func() *simulation.Town // In-memory coordinator town, for catalogued journal and narration.
 	dialogue   func(string) ([]simulation.DialogueChoice, error)
@@ -102,112 +98,48 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		}
 		return s.menu(cmd)
 	})
-	var readKeys readMenuLine
-	var closeKeys func()
-	readKeys, closeKeys = keyboardReader(in, out, s.web)
-	if readKeys != nil {
-		defer closeKeys()
-		hintOut := out
-		if s.web != nil {
-			if f, ok := terminalFile(out); ok {
-				hintOut = f
-			}
-		}
-		fmt.Fprintln(hintOut, "Up/Down: browse · Enter: choose · Esc: return to typing")
-	}
-	lines := bufio.NewScanner(in)
-	// With a time limit, lines arrive on a channel so a prompt can run out.
-	var typed <-chan string
-	if (s.responseLimit > 0 || s.web != nil) && readKeys == nil {
-		typed = scanLines(lines)
-	}
-	var echoingTTY bool
-	if s.web != nil && readKeys == nil {
-		input, inOK := in.(*os.File)
-		output, outOK := terminalFile(out)
-		echoingTTY = inOK && outOK && isatty.IsTerminal(input.Fd()) && isatty.IsTerminal(output.Fd())
-		defer s.web.flush()
-	}
-	var events <-chan view.TerminalInput
-	if s.web != nil {
-		events = s.web.Input
+	input := s.input
+	if input == nil {
+		input = newLineInput(in, out, s.web)
+		defer input.close()
 	}
 	for {
 		if s.marked != nil {
 			s.marked.flush() // What the last command printed, marked (marked.go).
 		}
-		var input string
+		var typed string
 		var selectedScene *simulation.Scene
-		var timeout <-chan time.Time
-		if s.responseLimit > 0 {
-			timeout = time.After(s.responseLimit)
-		}
 		timedOut := false
 		if s.firstLine != "" {
-			input, s.firstLine = strings.TrimRight(s.firstLine, "\r\n"), ""
-		} else if readKeys != nil {
-			var err error
+			typed, s.firstLine = strings.TrimRight(s.firstLine, "\r\n"), ""
+		} else {
 			question := cmd.question()
-			input, selectedScene, err = readKeys(menu, question != nil && question.repeatNumber > 0, timeout)
-			if errors.Is(err, io.EOF) {
+			var err error
+			typed, selectedScene, err = input.read(menu, question != nil && question.repeatNumber > 0, s.responseLimit)
+			if errors.Is(err, io.EOF) || errors.Is(err, errLeft) {
 				return nil
 			}
-			timedOut = errors.Is(err, errTimedOut)
-			if err != nil && !timedOut {
+			if timedOut = errors.Is(err, errTimedOut); err != nil && !timedOut {
 				return err
 			}
-		} else if typed != nil {
-			if echoingTTY {
-				s.web.hold = true
-			}
-			for {
-				select {
-				case event := <-events:
-					if event.Menu != nil {
-						event.Menu <- menuItems(menu) // The page's Up and Down (docs/plans/terminal.md, step 2).
-						continue
-					}
-					if event.Serve != nil {
-						event.Serve()
-						continue
-					}
-					input = event.Command
-				case line, ok := <-typed:
-					if echoingTTY {
-						s.web.flush()
-					}
-					if !ok {
-						return lines.Err()
-					}
-					input = line
-				case <-timeout:
-					timedOut = true
-				}
-				break
-			}
-		} else {
-			if !lines.Scan() {
-				return lines.Err()
-			}
-			input = lines.Text()
 		}
 		if (s.echo || s.web != nil) && !timedOut {
-			fmt.Fprintln(out, "\n> "+input) // As the player typed it, for a transcript.
+			fmt.Fprintln(out, "\n> "+typed) // As the player typed it, for a transcript.
 		}
 		if timedOut {
 			// Out of time: whatever was half-typed or half-chosen is dropped and the character waits.
 			s.timeUp(out)
 			picker = actPicker{}
-			cmd, input, selectedScene = townCommand{}, "wait", nil
+			cmd, typed, selectedScene = townCommand{}, "wait", nil
 		}
-		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(input)), " "), ".")
+		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(typed)), " "), ".")
 		if picker.scene != nil {
 			chosen, scene := picker.choose(line, out)
 			if chosen == "" {
 				continue
 			}
 			if scene != nil {
-				input, line, selectedScene = chosen, strings.ToLower(chosen), scene
+				typed, line, selectedScene = chosen, strings.ToLower(chosen), scene
 			}
 		}
 		if cmd.question() == nil && (line == "act" || strings.HasPrefix(line, "act ")) {
@@ -228,7 +160,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		} else if command != line {
 			said = s.words.saidIn(line) // The player's own words, said as typed (words.go).
-			input, line = command, command
+			typed, line = command, command
 		}
 		if s.typeInFull && shortcut(line) {
 			if s.responseLimit == 0 {
@@ -237,7 +169,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			// On a timed level, a command that isn't real costs the turn as a wait.
 			fmt.Fprintln(out, "That isn't something you can do, so you wait.")
-			input, line = "wait", "wait"
+			typed, line = "wait", "wait"
 		}
 		if verb, style, _ := strings.Cut(line, " "); verb == "narration" {
 			switch {
@@ -328,7 +260,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				fmt.Fprintln(out, "You aren't in the middle of a wait.")
 				continue
 			}
-			input, line = resumed, resumed // Back to the wait that stopped (keep_waiting.go).
+			typed, line = resumed, resumed // Back to the wait that stopped (keep_waiting.go).
 		}
 		switch line {
 		case "":
@@ -547,16 +479,16 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 					if option.Action == simulation.ActionPoker && option.Args.Body != "" || option.Action == simulation.ActionSport && strings.Contains(option.Args.Body, " ") && !strings.HasSuffix(option.Args.Body, " watch") {
 						n--
 						if n == 0 {
-							input, line = actionCommand(option), actionCommand(option)
+							typed, line = actionCommand(option), actionCommand(option)
 							break
 						}
 					}
 				}
 			}
 			if tagged, ok := s.byMapTag(line); ok { // "examine 2" (map_tags.go)
-				input, line = tagged, tagged
+				typed, line = tagged, tagged
 			}
-			action, args, err := parsePlayAction(input, line)
+			action, args, err := parsePlayAction(typed, line)
 			if ref, ok := s.travelOnMap(line); ok { // "travel to 3", "travel to the post office" (town_map.go)
 				action, args, err = simulation.ActionTravel, simulation.ActionArgs{Target: ref}, nil
 			}
@@ -741,6 +673,9 @@ func actionCommand(option simulation.ActionOption) string {
 	if kind := option.Action.Hobby(); kind != "" {
 		return "practise " + kind
 	}
+	if kind, ok := strings.CutPrefix(string(option.Action), "activity-"); ok {
+		return "activity " + kind // A pack's (activity.go).
+	}
 	switch option.Action {
 	case simulation.ActionPost:
 		return "write to the " + option.Args.Target + ": " + option.Args.Body
@@ -776,7 +711,16 @@ func actionCommand(option simulation.ActionOption) string {
 	case simulation.ActionPerform:
 		return "perform"
 	case simulation.ActionFootball:
+		if option.Args.Body != "" {
+			return "football " + option.Args.Body
+		}
 		return "football"
+	case simulation.ActionAccuse:
+		place := "on the street"
+		if option.Args.Place == simulation.PlaceHome {
+			place = "at home"
+		}
+		return "accuse " + option.Args.Target + " " + place + " with " + option.Args.Weapon
 	case simulation.ActionSport:
 		return option.Args.Body
 	case simulation.ActionCricket:
@@ -804,6 +748,9 @@ func actionCommand(option simulation.ActionOption) string {
 	case simulation.ActionApply:
 		return "apply for work"
 	case simulation.ActionWork:
+		if option.Args.Until == "shift" {
+			return "work until something happens"
+		}
 		return "work" // In the task's own words where the scene has them (sceneCommand).
 	case simulation.ActionMove:
 		return "go " + string(option.Args.Direction)

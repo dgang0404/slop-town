@@ -4,6 +4,7 @@ const controls = document.querySelector(".pad");
 const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", " ":"wait"};
 let tileset;
 let gameEnded = false;
+let starting = false; // The new-game screen is up and there is no town yet.
 let wake = () => {}; // Cuts short the pause between looks at the game.
 let busy = true;
 let pending = null;
@@ -387,6 +388,12 @@ async function drawDoSomething() {
     select.onchange = () => {
       const item = items[Number(select.value)];
       if (!item) return;
+      if (item.ask) {
+        select.value = "";
+        actDialog.showModal();
+        askWords(item, () => openAct());
+        return;
+      }
       if (item.items) {
         const kind = item.label.replace(/…$/, "");
         const named = {Go: "Where to?", People: "Who?", "the people here": "Who?", Things: "Which thing?", "Your time": "What to do?", Other: "What to do?", "Journal and more": "Which?"};
@@ -507,7 +514,7 @@ el("act").onclick = () => openAct();
 el("act-close").onclick = () => actDialog.close();
 actDialog.onclose = () => { if (!actDialog.open) ++actRevision; };
 actDialog.onkeydown = event => {
-  if (!["ArrowUp","ArrowDown"].includes(event.key)) return;
+  if (!["ArrowUp","ArrowDown"].includes(event.key) || event.target.closest("textarea")) return;
   event.preventDefault();
   const buttons = [...actDialog.querySelectorAll("button:enabled")];
   const at = buttons.indexOf(document.activeElement);
@@ -525,9 +532,11 @@ function actLevel(title, choices, back) {
     actList.append(button);
   };
   const here = () => actLevel(title, choices, back);
+  el("act-ask").hidden = true;
   for (const item of choices) {
     add(item.label, () => {
-      if (item.items) actLevel(item.label.replace(/…$/, ""), item.items, here);
+      if (item.ask) askWords(item, here);
+      else if (item.items) actLevel(item.label.replace(/…$/, ""), item.items, here);
       else openAct(item.value);
     });
   }
@@ -536,12 +545,38 @@ function actLevel(title, choices, back) {
   actList.firstElementChild?.focus({preventScroll:true});
 }
 
+// Only the player's own words are typed, such as a letter: a box opens for them.
+function askWords(item, back) {
+  el("act-title").textContent = item.label.replace(/…$/, "");
+  actReply.textContent = "";
+  const button = document.createElement("button");
+  button.textContent = "Back";
+  button.onclick = back;
+  actList.replaceChildren(button);
+  el("act-ask-label").textContent = item.ask;
+  el("act-words").value = "";
+  el("act-ask").hidden = false;
+  el("act-ask").onsubmit = event => {
+    event.preventDefault();
+    const words = el("act-words").value.replace(/\s+/g, " ").trim();
+    if (!words) return;
+    el("act-ask").hidden = true;
+    openAct(item.value + words);
+  };
+  el("act-words").focus();
+}
+el("act-words").onkeydown = event => { // Enter sends, as at the terminal.
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); el("act-ask").requestSubmit(); }
+};
+el("choices").onclick = () => openAct();
+
 async function openAct(command) {
   if (busy || pending || gameEnded) return;
   const revision = ++actRevision;
   actList.replaceChildren();
-  el("act-title").textContent = "Act";
-  actReply.textContent = "";
+  el("act-ask").hidden = true;
+  el("act-title").textContent = starting ? "Start a game" : "Act";
+  actReply.textContent = command === undefined ? "" : "One moment…";
   if (!actDialog.open) actDialog.showModal();
   try {
     let after;
@@ -549,6 +584,11 @@ async function openAct(command) {
       after = (await (await request("/terminal?after=" + transcriptEnd)).json()).end;
       if (revision !== actRevision) return;
       await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(command)});
+    }
+    if (starting && command !== undefined) {
+      const view = await (await request("/view")).json(); // Waits while a town is made.
+      if (revision !== actRevision) return;
+      if (!view.starting) { actDialog.close(); wake(); return; }
     }
     // The loop answers only once the command is finished.
     const tree = await (await request("/menu")).json();
@@ -560,9 +600,13 @@ async function openAct(command) {
       actReply.scrollTop = 0;
       wake();
     }
+    if (starting && after === undefined) {
+      actReply.textContent = (await (await request("/terminal?after=0")).json()).text.trim();
+      if (revision !== actRevision) return;
+    }
     const local = tree.find(item => item.act);
     const choices = local ? [...local.items, {label:"All commands…",items:tree.filter(item => !item.act)}] : tree;
-    actLevel(local ? "Act" : "Choose", choices);
+    actLevel(starting ? "Start a game" : local ? "Act" : "Choose", choices);
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }
@@ -622,6 +666,12 @@ function sayChoice(input) {
 function openChoice(input) {
   const choice = menu && menu[menuAt];
   if (!choice || input.value !== choice.label) return false;
+  if (choice.ask) { // Typed the rest of the way.
+    stopBrowsing();
+    input.value = choice.value;
+    el("menu-say").textContent = choice.ask + ", then Enter.";
+    return true;
+  }
   if (choice.items) {
     menuUp.push([menu, menuAt]);
     menu = [...choice.items, {label: "back"}];
@@ -698,8 +748,32 @@ el("command-form").onsubmit = async event => {
   }
 };
 
+// The new-game screen: the terminal's own choices, as buttons, until a town
+// has been made.
+async function startGame() {
+  starting = true;
+  document.body.classList.add("starting");
+  el("terminal").hidden = el("choices").hidden = false;
+  busy = false;
+  let view = {starting: true};
+  for (let opened = false; view.starting; ) {
+    await readTerminal();
+    if (!opened) { opened = true; openAct(); }
+    await new Promise(resolve => { wake = resolve; setTimeout(resolve, 700); });
+    if (gameEnded) throw new Error("The game has ended.");
+    view = await (await request("/view")).json();
+  }
+  starting = false;
+  busy = true;
+  document.body.classList.remove("starting");
+  el("choices").hidden = true;
+  ++actRevision;
+  actDialog.close();
+  return view;
+}
+
 try {
-  const [config, credits, first] = await Promise.all([
+  let [config, credits, first] = await Promise.all([
     request("/assets/tileset.json").then(r => r.json()),
     request("/assets/credits.txt").then(r => r.text()),
     request("/view").then(r => r.json())
@@ -712,6 +786,7 @@ try {
     item.append(sprite(key), tile.label);
     el("legend").append(item);
   }
+  if (first.starting) first = await startGame();
   turns = first.turns;
   if (first.terminal) {
     el("terminal").hidden = false;

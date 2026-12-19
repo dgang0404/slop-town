@@ -164,6 +164,31 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 	return http.NewCrossOriginProtection().Handler(handler)
 }
 
+// StartHandler serves the page before there's a town: the terminal and its
+// menu, which the new-game screen is played with. The view says only that
+// the game hasn't begun.
+func StartHandler(t *Terminal) http.Handler {
+	mux := http.NewServeMux()
+	web, err := fs.Sub(bundled, "web")
+	if err != nil {
+		panic(err)
+	}
+	mux.Handle("GET /", http.FileServerFS(web))
+	mux.Handle("GET /assets/", http.FileServerFS(bundled))
+	mux.HandleFunc("GET /view", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]bool{"starting": true, "terminal": true})
+	})
+	mux.HandleFunc("GET /turns", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(-1)
+	})
+	mux.HandleFunc("POST /turn", func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "The game hasn't begun yet.", http.StatusConflict)
+	})
+	return http.NewCrossOriginProtection().Handler(t.handler(mux))
+}
+
 // cleanLabel keeps the page's name for a turn short and printable.
 func cleanLabel(label, key string) string {
 	label = strings.Join(strings.FieldsFunc(label, unicode.IsControl), " ")

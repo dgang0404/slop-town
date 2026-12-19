@@ -168,9 +168,37 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stdout, "This save was made with: %s.\n", strings.Join(saved.Content.AdultPacks, ", "))
 		}
 	}
+	physicalOutput := stdout
+	var page *mapServer
+	if *play && *mapView {
+		// The page is up before the town is made, so its buttons can start the
+		// game too (docs/plans/terminal.md, C8).
+		session.web = &mapOutput{Terminal: view.NewTerminal(), physical: stdout}
+		var err error
+		if page, err = startMap(session.web.Terminal); err != nil {
+			fmt.Fprintln(stderr, "The map couldn't start:", err)
+			return 1
+		}
+		defer page.stop()
+		file, isFile := terminalFile(stdout)
+		if isFile && isatty.IsTerminal(file.Fd()) && !*echo && openBrowser(page.address) == nil {
+			fmt.Fprintf(physicalOutput, "The map of your game is opening in your web browser. It follows what you do here, and you can play there too. If it doesn't appear, open %s.\n", page.address)
+		} else {
+			fmt.Fprintf(physicalOutput, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can play there too.\n", page.address)
+		}
+		stdout = session.web
+	}
+	if *play {
+		session.input = newLineInput(stdin, stdout, session.web)
+		defer session.input.close()
+	}
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
-		if *seed, stdin, session.firstLine, err = chooseTown(&setup, scope, *seed, stdin, stdout, *echo); err != nil { // The new-game screen (preview.go).
+		*seed, session.firstLine, err = chooseTown(&setup, scope, *seed, session.input, stdout, *echo) // The new-game screen (preview.go).
+		if errors.Is(err, errLeft) {
+			return 0 // Closed at the preview: nothing was begun, so nothing is saved.
+		}
+		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
@@ -262,11 +290,6 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			return next, nil
 		}
 	}
-	physicalOutput := stdout
-	if *play && *mapView {
-		session.web = &mapOutput{Terminal: view.NewTerminal(), physical: stdout}
-		stdout = session.web
-	}
 	session.showScene(stdout, scene)
 	session.words = wordsFor(scene.WordDraw)
 	session.words.QuickGreetings = scene.QuickGreetings
@@ -329,19 +352,8 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		return turn.Result, nil
 	}
-	if *play && *mapView {
-		address, err := serveMap(&session, scope, stdout, &scene)
-		if err != nil {
-			fmt.Fprintln(stderr, "The map couldn't start:", err)
-			return 1
-		}
-		defer session.stopMap()
-		file, isFile := terminalFile(stdout)
-		if isFile && isatty.IsTerminal(file.Fd()) && !*echo && openBrowser(address) == nil {
-			fmt.Fprintf(physicalOutput, "The map of your game is opening in your web browser. It follows what you do here, and you can walk and talk there too. If it doesn't appear, open %s.\n", address)
-		} else {
-			fmt.Fprintf(physicalOutput, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can walk and talk there too.\n", address)
-		}
+	if page != nil {
+		page.play(&session, scope, stdout, &scene)
 	}
 	if *play {
 		if err := session.play(stdin, stdout); err != nil {

@@ -62,13 +62,25 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 	}
 	var up []level // The lists above the open one (action_groups.go).
 	width := 0
+	file, sized := terminalFile(out)
+	cols := func() int {
+		if !sized {
+			return 0
+		}
+		return columns(file)
+	}
+	wipe := func() { fmt.Fprint(out, wipeLine(width, cols())) }
 	for {
 		shown := string(draft)
 		if index >= 0 {
 			shown = choices[index].label
 		}
 		size := len([]rune(shown))
-		fmt.Fprintf(out, "\r> %s%s\r> %s", shown, strings.Repeat(" ", max(0, width-size)), shown)
+		if n := cols(); n > 0 && max(width, size)+2 >= n { // It runs onto another row.
+			fmt.Fprintf(out, "%s> %s", wipeLine(width, n), shown)
+		} else {
+			fmt.Fprintf(out, "\r> %s%s\r> %s", shown, strings.Repeat(" ", max(0, width-size)), shown)
+		}
 		width = size
 		var ev keyboard.KeyEvent
 		var ok bool
@@ -83,7 +95,7 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 				event.Serve()
 				goto waitKey
 			}
-			fmt.Fprintf(out, "\r%s\r", strings.Repeat(" ", size+2))
+			wipe()
 			if event.Serve != nil {
 				event.Serve()
 				continue // Redraw the draft or selected menu label after the narration.
@@ -114,8 +126,14 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 				up, choices, index = up[:len(up)-1], last.choices, last.index
 				continue
 			}
+			if index >= 0 && choices[index].ask != "" { // Typed the rest of the way.
+				wipe()
+				fmt.Fprintf(out, "%s, then Enter:\n", choices[index].ask)
+				draft, index, up, width = []rune(choices[index].value), -1, nil, 0
+				continue
+			}
 			if events != nil {
-				fmt.Fprintf(out, "\r%s\r", strings.Repeat(" ", size+2))
+				wipe()
 			} else {
 				fmt.Fprintln(out)
 			}
@@ -178,4 +196,16 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 			}
 		}
 	}
+}
+
+// wipeLine clears a prompt and what stands after it, and goes back to its
+// start. A label longer than the terminal is wide stands on several rows.
+func wipeLine(width, cols int) string {
+	if cols <= 0 || width+2 < cols {
+		return "\r" + strings.Repeat(" ", width+2) + "\r"
+	}
+	if rows := (width + 1) / cols; rows > 0 {
+		return fmt.Sprintf("\r\x1b[%dA\x1b[J", rows)
+	}
+	return "\r\x1b[J"
 }
