@@ -7,9 +7,8 @@ import (
 	"testing"
 )
 
-// Townsfolk eat once a day, those who skip breakfast at supper, so they
-// wake fed; the player, who hasn't eaten, is hungry after a day awake and
-// feels it, weaker, until they eat.
+// Breakfast skippers may eat during a break. Someone still unfed in
+// the evening has supper at home. A player going without feels weaker.
 func TestHungerOnceADay(t *testing.T) {
 	t.Parallel()
 	var c *Coordinator
@@ -28,21 +27,35 @@ func TestHungerOnceADay(t *testing.T) {
 	if skipper == "" {
 		t.Fatal("nobody skips breakfast in twenty towns")
 	}
-	suppers := 0
+	// With no intervening meal the same person still seeks supper.
+	b := c.town
+	home := b.homeOf(skipper)
+	store := b.larderOn(home.FloorID)
+	b.stockLarders(1)
+	hungryAtHome := b.Entities[skipper]
+	hungryAtHome.AteBy = 0
+	hungryAtHome.Placement.Cell = b.Entities[store].Placement.Cell
+	pantry := b.Entities[store]
+	pantry.Open = true
+	b.Entities[store] = pantry
+	action := ActionKind("")
+	_, ok := b.supper(skipper, hungryAtHome, tickAt(1, b.supperMinute(skipper, 1)), store, func(p Proposal) spatialEffect { action = p.Action; return spatialEffect{} })
+	if !ok || action != ActionEat {
+		t.Fatal("no supper when still unfed")
+	}
+	pantry.Open = false
+	b.Entities[store] = pantry
 	for minute := range minutesPerDay + 60 { // Until eight on day two.
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("h-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
-		if minute == 15*60 { // At ten at night: the one who skipped breakfast has had supper.
-			if e := c.town.Entities[skipper]; e.AteBy > 0 && c.town.ClockMinute(e.AteBy-1) >= 18*60 {
-				suppers++
+		if minute == 15*60 {
+			if e := c.town.Entities[skipper]; e.AteBy <= e.WokeAt || c.town.ClockMinute(e.AteBy-1) < 12*60 {
+				t.Fatal("no meal after missing breakfast", e.AteBy)
 			}
 		}
 	}
-	b := c.town
-	if suppers == 0 {
-		t.Fatal("nobody ate supper")
-	}
+	b = c.town
 	hungry := 0
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		if b.Entities[b.TownsfolkID(n)].Hungry {
