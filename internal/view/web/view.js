@@ -48,8 +48,8 @@ function sprite(key) {
 }
 
 function tileKey(thing) {
-  if (thing.kind === "door" && thing.name === "graveyard gate") return "gate." + thing.state;
-  if (thing.kind === "item" && thing.name.startsWith("grave of ")) return "grave";
+  if (thing.detail === "gate") return "gate." + thing.state;
+  if (thing.detail === "grave") return "grave";
   for (const key of [thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
     if (Object.hasOwn(tileset.tiles, key)) return key;
   }
@@ -92,6 +92,17 @@ function square(observed, graveyard) {
   }
   cell.setAttribute("aria-label", [...new Set([...labels, ...names])].join(", "));
   return cell;
+}
+
+// How the character is now and what they carry, as they know it themselves.
+// What they feel is told in the look below it.
+function drawYou(view) {
+  const me = view.squares.flat().flatMap(s => s.things || []).find(thing => thing.detail === "you");
+  const carried = new Map();
+  for (const thing of view.carried || []) carried.set(thing.name, (carried.get(thing.name) || 0) + 1);
+  const things = [...carried].map(([name, n]) => name + (n > 1 ? " (×" + n + ")" : ""));
+  el("you").textContent = "You're " + (me?.state || "standing").replace("at_table", "at the table").replaceAll("_", " ") + ". " +
+    (things.length ? "You're carrying: " + things.join(", ") + "." : "Your hands are empty.");
 }
 
 // Preserve the first sighting's place in the account, even when other lines
@@ -298,7 +309,7 @@ function draw(view) {
   const clock = el("clock");
   clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
-  const graveyard = location === "You are in the graveyard.";
+  const graveyard = view.place === "graveyard";
   const rows = view.squares.map(squares => {
     const row = document.createElement("div");
     row.className = "row";
@@ -309,6 +320,7 @@ function draw(view) {
   el("map").replaceChildren(...rows);
   mouseOverMap(rows, view.mouse ? view.looks || [] : []);
   centerPlayer();
+  drawYou(view);
   const paragraphs = [];
   const lines = groupEggs(view.text.split("\n").filter(Boolean));
   for (let i = 0; i < lines.length;) {

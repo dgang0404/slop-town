@@ -62,7 +62,7 @@ func Looks(squares simulation.SquareView, people []simulation.MapTag, options []
 					label = tags[t.Ref] + " " + label
 				}
 				if t.State != "" && t.State != simulation.StateStanding {
-					label += ", " + strings.ReplaceAll(t.State, "_", " ")
+					label += ", " + strings.ReplaceAll(strings.Replace(t.State, "at_table", "at the table", 1), "_", " ")
 				}
 				if count[label]++; count[label] == 1 {
 					said = append(said, label)

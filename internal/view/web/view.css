@@ -63,6 +63,7 @@ aside > .panel { flex: none }
 .pad [data-key="wait"] { font: 14px var(--words); color: var(--amber) }
 .scene h2 { margin-bottom: 8px }
 #observation {  overflow-y: auto; line-height: 1.55; color: #d3d8cb; font-size: 15px }
+#you { margin: 0 0 8px; color: var(--muted); font-size: 14px }
 #observation p + p { margin-top: 7px }
 dialog { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 8px; max-width: 92vw }
 dialog::backdrop { background: #09110ed9 }
@@ -176,6 +177,6 @@ body.starting #act-reply { max-height: 45dvh }
 :root[data-font="plex"] { --words: "IBM Plex Mono", monospace; --headings: var(--words) }
 :root[data-font="garamond"] { --words: "EB Garamond", serif; --headings: var(--words); --reading: var(--words) }
 #scrollback .grid { font-family: var(--grid) }
-:root[data-size="large"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #actions) { font-size: 18px }
-:root[data-size="larger"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #actions) { font-size: 22px }
+:root[data-size="large"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #you, #actions) { font-size: 18px }
+:root[data-size="larger"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #you, #actions) { font-size: 22px }
 :root:is([data-size="large"], [data-size="larger"]) :is(#scrollback, #observation, #act-reply) { line-height: 1.7 }
