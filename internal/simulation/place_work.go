@@ -77,6 +77,13 @@ func (b *Town) validPlaceWork() error {
 // roleTask is the task someone does at their place: their role's, or the
 // keeper's, for the keeper and for a helper with no role of their own.
 func (b *Town) roleTask(bz *Business, id string) (catalog.PlaceTask, bool) {
+	if j := b.contractOn(id, townDay(b.now)); j != nil && j.Floor == bz.FloorID {
+		for _, t := range b.PlaceWork[bz.Kind] {
+			if t.Duty.Action == j.Duty.Action {
+				return t, true
+			}
+		}
+	}
 	for _, role := range []string{roleOf(bz, id), ""} {
 		for _, task := range b.PlaceWork[bz.Kind] {
 			if slices.Contains(task.Roles, role) {
@@ -138,7 +145,7 @@ func (b *Town) workToPost(id string, e SpatialEntity, tick int64, act func(Propo
 		return spatialEffect{}, false
 	}
 	goal := bz.Entry
-	if b.atTheTask(id, tick) {
+	if b.standing(id) != Unsatisfactory && b.atTheTask(id, tick) {
 		goal = spot
 	}
 	if e.Placement.Cell == goal {

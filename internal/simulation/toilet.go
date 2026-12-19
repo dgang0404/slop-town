@@ -108,6 +108,9 @@ func (b *Town) addConveniences() {
 func (b *Town) toiletHere(id string) bool {
 	e := b.Entities[id]
 	at := e.Placement.Cell
+	if b.activity(e.BusyWith).FarToilet && e.BusyUntil >= b.now {
+		return true
+	}
 	if e.HeldUntil > 0 {
 		return true // Every cell has one.
 	}
@@ -121,7 +124,7 @@ func (b *Town) toiletHere(id string) bool {
 		return true
 	}
 	if bz := b.businessAt(at); bz != nil {
-		return worksAt(bz, id) || slices.Contains(customerToiletKinds, bz.Kind) && b.placeOpen(bz.FloorID, b.now)
+		return b.employedAt(bz, id) || slices.Contains(customerToiletKinds, bz.Kind) && b.placeOpen(bz.FloorID, b.now)
 	}
 	c, ok := b.Entities[b.conveniencesID()]
 	return ok && inReach(at, c.Placement.Cell)
@@ -148,7 +151,7 @@ func beenToToilet(e *SpatialEntity, tick int64) {
 // goToToilet plans going, or says why not.
 func (b *Town) goToToilet(id string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	switch {
-	case !actor.needsToilet(b.now):
+	case !actor.needsToilet(b.now) && !(b.activity(actor.BusyWith).FarToilet && actor.ToiletBy > 0 && actor.ToiletBy <= actor.BusyUntil):
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.toiletLine("fail-toilet-not-needed", "You don't need the {toilet} just now.")}
 	case !b.toiletHere(id):
 		line, fallback := "fail-toilet-none", "There's no {toilet} for you here. There's one at home, one at work, and one for customers wherever you can sit down to eat or drink."
@@ -197,10 +200,12 @@ func (b *Town) toiletRounds(tick int64) {
 	}
 	slices.Sort(need)
 	for _, id := range need {
-		if !b.toiletHere(id) || b.toiletTaken(id, tick) {
+		if e := b.Entities[id]; e.away(tick) || !b.wantsBreak(id, e, tick) || !b.betweenTurns(e, e.BusyWith, tick) || !b.toiletHere(id) || b.toiletTaken(id, tick) {
 			continue
 		}
 		e := b.Entities[id]
+		b.pause(id, &e, ActionToilet, tick)
+		b.relieve(&e, ActionToilet, tick)
 		beenToToilet(&e, tick)
 		b.Entities[id] = e
 	}

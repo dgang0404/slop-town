@@ -376,7 +376,7 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 			sk := b.kindOf(s)
 			lo, end = max(lo, int64(sk.Opens*60+deliveryAfterOpen)), min(end, int64(sk.Closes*60))
 		}
-		first := seededSample(b.Seed, "chain/carrier/"+bz.FloorID, uint64(day))
+		first := b.firstCarrier(bz.FloorID, from.carriers, day)
 		broken, hands := b.breakOn(bz, day), b.extraHands(bz, day)
 		if from.kind == workplaceSource && day > 1 && b.WorkplaceWentWithout == day-1 {
 			broken = breakShort // Its own delivery didn't come yesterday: nothing to make it with.

@@ -676,6 +676,9 @@ func (b *Town) pokerEffect(id string, g *HoldemTable, message string) spatialEff
 }
 
 func (b *Town) pokerTurn(id string, tick int64, planned spatialEffect) spatialEffect {
+	if b.Poker != nil && b.gamePaused(id, tick) {
+		return planned
+	}
 	if b.inPoker(id) {
 		if b.Poker.TownGame && b.Poker.Phase == "bet" && b.Poker.Seats[b.Poker.Turn] == id {
 			g := b.Poker.clone()

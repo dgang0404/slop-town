@@ -7,14 +7,26 @@ import (
 	"testing"
 )
 
-// In a town bigger than the town size, businesses have helpers and the
-// workplace has hands, grown-ups who live in town. Each helper comes in for their own shift and goes home
-// after it; a town of the town size has none.
+func TestJobsSmallStaff(t *testing.T) {
+	var hands, helpers int
+	for seed := int64(1); seed <= 16; seed++ {
+		b := townWith(t, seed, TownTown, 0, -1, nil).town
+		if err := b.Validate(); err != nil {
+			t.Fatal(seed, err)
+		}
+		hands += len(b.hands)
+		for i := range b.Businesses {
+			if !b.notShop(&b.Businesses[i]) {
+				helpers += len(b.Businesses[i].Helpers)
+			}
+		}
+	}
+	if hands == 0 || helpers == 0 {
+		t.Fatal(hands, helpers)
+	}
+}
 func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	t.Parallel()
-	if small := townWith(t, 42, TownTown, 0, -1, nil).town; small.Businesses[0].Helpers != nil || small.hands != nil {
-		t.Fatal("helpers or hands in a small town")
-	}
 	c := townWith(t, 42, TownCustom, 100, -1, nil)
 	b := c.town
 	helpers := 0
@@ -86,6 +98,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 				switch {
 				case in && clock >= start+60 && clock < end:
 					onShift[id]++
+				case in && now.Entities[id].away(c.clock.Tick()):
+				// A break can finish after closing. Check departure when it ends.
 				case in && (clock > end+5 || clock < start-60):
 					offShift[id]++
 				}
@@ -134,6 +148,12 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 	}
 	for i := range b.hands {
 		h := &b.hands[i]
+		if b.offWork(h.ID, 1) {
+			if onShift[h.ID] > 0 {
+				t.Fatal(h.ID, "worked on a free day")
+			}
+			continue
+		}
 		start, end := b.handShift(h)
 		if want := min(end, dayStartMinute+12*60) - max(start, dayStartMinute) - 60; start < dayStartMinute+12*60 && (int64(onShift[h.ID]) < want-30 || offShift[h.ID] > 0 || int64(atPost[h.ID]) < want-30) {
 			t.Fatal(h, "worked", onShift[h.ID], "of", want, "minutes of their shift,", atPost[h.ID], "at their post, and", offShift[h.ID], "outside it")

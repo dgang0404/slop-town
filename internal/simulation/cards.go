@@ -650,7 +650,7 @@ func (b *Town) cardEdge(id string) int {
 	if edge < 1 {
 		return 1
 	}
-	return edge
+	return max(1, edge+b.BodyModifier(id, b.now))
 }
 
 func (b *Town) wantsOrder(id string, hand []string, kitty string) bool {

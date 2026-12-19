@@ -96,24 +96,35 @@ type SpatialEntity struct {
 	Placement            Placement
 	Open                 bool
 	Portable             bool
-	Fatigue              int              `json:",omitempty"`
-	Strides              int              `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
-	Seated               bool             `json:",omitempty"`
-	RestInPlacePercent   int              `json:",omitempty"`
-	Outgoing             int              `json:"Confidence,omitempty"` // Hidden trait, 1 to 10: introverted to outgoing. Saved under its first name, outgoing level.
-	GoingOut             bool             `json:",omitempty"`           // On the way down to the street door, going out (upstairs.go).
-	Curious              int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: set in their ways to curious.
-	Careful              int              `json:"Steady,omitempty"`     // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
-	Warm                 int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.
-	Nerves               int              `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
-	EmotionalEndurance   int              `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
-	SocialWear           int              `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
-	SocialWearFade       int              `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
-	SocialWornOut        bool             `json:",omitempty"`           // Worn out since last fully recovered; recovering trains the level.
-	Impression           *impression      `json:",omitempty"`
-	ShadowDrift          *shadowMix       `json:",omitempty"`
-	Mood                 int              `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
-	MoodFade             int              `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
+	Fatigue              int         `json:",omitempty"`
+	Strides              int         `json:",omitempty"` // On town time, steps taken toward the next fatigue level.
+	Seated               bool        `json:",omitempty"`
+	RestInPlacePercent   int         `json:",omitempty"`
+	Outgoing             int         `json:"Confidence,omitempty"` // Hidden trait, 1 to 10: introverted to outgoing. Saved under its first name, outgoing level.
+	GoingOut             bool        `json:",omitempty"`           // On the way down to the street door, going out (upstairs.go).
+	Curious              int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: set in their ways to curious.
+	Careful              int         `json:"Steady,omitempty"`     // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
+	Warm                 int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.
+	Nerves               int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
+	EmotionalEndurance   int         `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
+	SocialWear           int         `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
+	SocialWearFade       int         `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
+	SocialWornOut        bool        `json:",omitempty"`           // Worn out since last fully recovered; recovering trains the level.
+	Impression           *impression `json:",omitempty"`
+	ShadowDrift          *shadowMix  `json:",omitempty"`
+	Mood                 int         `json:",omitempty"` // Running balance of recent feelings, -3 to +3. Hidden.
+	MoodFade             int         `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
+	AppliedDay           int64       `json:",omitempty"`
+	SecondJob            *Contract   `json:",omitempty"`
+	Contract             *Contract   `json:",omitempty"`
+	Teaching             Teaching
+	Choice               TaskChoice
+	Record               WorkRecord
+	Attendance           Attendance
+	Pause                Pause            `json:",omitempty"`
+	ActiveMinutes        int              `json:",omitempty"`
+	RefuseUntil          map[string]int64 `json:",omitempty"`
+	ReliefAt             map[string]int64 `json:",omitempty"`
 	BusyWith             ActionKind       `json:",omitempty"` // A long action on town time that is still going on.
 	BusyUntil            int64            `json:",omitempty"` // The last tick of that action.
 	SeekingRestSpot      bool             `json:",omitempty"`
@@ -305,6 +316,9 @@ type Town struct {
 	WorkplaceInputs      []catalog.SupplyInput        `json:",omitempty"` // What the workplace takes in, from which kind of place (supply_chains.go).
 	WorkplaceCustomers   []string                     `json:",omitempty"` // Who takes what its bench makes (supply_chains.go).
 	Stock                catalog.Stock                // The workplace's stock: a sack of flour at a workplace (work_outcomes.go).
+	Voices               map[string]string            `json:",omitempty"`
+	Guide                string                       `json:",omitempty"`
+	Postings             []Contract                   `json:",omitempty"`
 	PlayerJob            string                       `json:",omitempty"` // The player's role at the workplace, such as "apprentice" (player_job.go).
 	PlayerWork           *catalog.Duty                `json:",omitempty"` // Their role's task there (player_job.go).
 	Tasks                map[string]catalog.TaskWords // Each of the workplace's tasks' words, by action (making.go).
@@ -369,12 +383,14 @@ type Town struct {
 	Stairs               []Stair                     `json:",omitempty"` // Ways between floors (stairs.go).
 	ErrandsDay           int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
 	LaidDay              int64                       `json:",omitempty"` // The last town day the laying coop's animals laid (food_eggs.go).
+	Dispatch             *DispatchPlan               `json:",omitempty"`
 	Deliveries           []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
 	Shortages            []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
 	FirstSeen            map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	TownStory            *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
 	PrepCell             CellPosition                `json:",omitempty"`
+	Rules                ActivityRules               `json:",omitempty"`
 	Shadow               *ShadowRates                `json:",omitempty"`
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
@@ -400,6 +416,7 @@ type Town struct {
 // TownSetup selects the content of a new timeline. The save supplies the
 // content version when resuming an existing timeline.
 type TownSetup struct {
+	StartingJob         int
 	Workplace           func(string, func(string) uint64) (catalog.Workplace, error)     `json:"-"` // The workplace of a kind, or of the catalog's choosing for "".
 	FoodCatalog         func(func(string) uint64) (string, string, string, error)        `json:"-"`
 	RoomFixtures        func(string, func(string) uint64) ([]catalog.RoomFixture, error) `json:"-"`
@@ -655,7 +672,11 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.addConveniences() // toilet.go
-		b.startAtHome()     // town_ground.go
+		b.listJobs()
+		if err := b.startJob(setup.StartingJob); err != nil {
+			return nil, err
+		}
+		b.startAtHome() // town_ground.go
 		b.startKnown()
 		b.addQuests()
 		b.addPurposes() // Once the past, the homes and every door are there (purposes.go).
@@ -663,6 +684,8 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	if err == nil && b != nil {
 		b.seedMoodThresholds()
 		b.seedHobbies()
+		b.seedTrades()
+		b.chooseGuide()
 		if len(setup.Given) > 0 {
 			err = b.addGiven(setup.Given) // given.go
 		}
@@ -763,6 +786,12 @@ func (b *Town) PositionOf(id string) (CellPosition, error) {
 
 // Validate checks space references and every entity's chain of parents.
 func (b *Town) Validate() error {
+	if err := b.validateLessons(); err != nil {
+		return err
+	}
+	if err := b.Rules.validate(); err != nil {
+		return err
+	}
 	if b.Shadow != nil {
 		if err := b.Shadow.validate(); err != nil {
 			return err
@@ -1060,7 +1089,7 @@ func (b *Town) Validate() error {
 			return fmt.Errorf("invalid outgoing level for %q", id)
 		}
 		if (e.BusyWith != "" || e.BusyUntil != 0) && (e.Kind != Actor || !b.MinuteClock || b.ClockRules < longActionsOnTownTime ||
-			longActionMinutes[e.BusyWith] == 0 || e.BusyUntil <= 0) {
+			b.longMinutes(e.BusyWith) == 0 || e.BusyUntil <= 0) {
 			return fmt.Errorf("invalid long action for %q", id)
 		}
 		if e.Disconnected && e.Kind != Telephone {

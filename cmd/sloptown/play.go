@@ -308,6 +308,22 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		case "quit", "exit":
 			return nil
+		case "shift":
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			if town := sessionTown(s); town != nil {
+				fmt.Fprintln(out, town.MyShift(scene))
+			}
+			continue
+		case "mentor":
+			if s.liveTown != nil {
+				if b := s.liveTown(); b != nil {
+					fmt.Fprintln(out, b.MentorReminder())
+				}
+			}
+			continue
 		case "help", "?":
 			if n := cmd.question(); n != nil {
 				cmd.fullPrompt(out, n) // How to answer the open question, which stays open.
@@ -748,6 +764,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "look for bugs"
 	case simulation.ActionToilet:
 		return "go to the toilet"
+	case simulation.ActionApply:
+		return "apply for work"
 	case simulation.ActionWork:
 		return "work" // In the task's own words where the scene has them (sceneCommand).
 	case simulation.ActionMove:
@@ -987,12 +1005,33 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Type nap, or nap and a number of hours, beside your bed at home.")
 		}
 		return "", args, errors.New("Type sleep beside your bed at home, or sleep and a number of hours.")
+	case "activity":
+		if len(rest) == 1 {
+			return simulation.ActionKind("activity-" + rest[0]), args, nil
+		}
+		return "", args, errors.New("Type activity and its name.")
+	case "apply":
+		if len(rest) == 0 || strings.Join(rest, " ") == "for work" {
+			return simulation.ActionApply, args, nil
+		}
+		return "", args, errors.New("Type apply for work.")
 	case "make":
 		if r := strings.Join(rest, " "); r == "" || r == "at bench" || r == "at the bench" {
 			return simulation.ActionWork, simulation.ActionArgs{Task: "make"}, nil
 		}
 		return "", args, errors.New("Type make at the workplace's bench, or the work's own word, such as knead the dough.")
+	case "let":
+		if strings.Join(rest, " ") == "my character do it" {
+			return simulation.ActionWork, simulation.ActionArgs{Stream: "auto"}, nil
+		}
+		return "", args, errors.New("Type let my character do it.")
 	case "work":
+		if len(rest) == 1 && slices.Contains([]string{"easy", "hard", "choices", "sort", "check", "press", "left", "right"}, rest[0]) {
+			return simulation.ActionWork, simulation.ActionArgs{Stream: rest[0]}, nil
+		}
+		if strings.Join(rest, " ") == "until something happens" {
+			return simulation.ActionWork, simulation.ActionArgs{Until: "shift"}, nil
+		}
 		if len(rest) == 0 {
 			return simulation.ActionWork, args, nil
 		}

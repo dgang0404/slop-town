@@ -13,7 +13,7 @@ So it is one shared rule. An activity says what it's like; the rule does the res
 | The toilet (`toilet.go`) | Waking, meals and drinks | Put off too long, a point less charm and strength |
 | Tiredness (`sleep_length.go`, `sleep_quality.go`, `endurance.go`) | Short or bad nights, walking | Groggy, exhausted, irritable; the exhausted can't work |
 
-**What's missing:**
+**Gaps before step 6**
 - Doing a task (`work.go`), the batch a maker turns out (`work_outcomes.go`), sports, cards, darts and practising a hobby read people's plain stats, so hunger and the toilet don't touch them.
 - Nothing is felt the same day for a missed meal.
 - The player isn't stopped by a need during a long action.
@@ -71,4 +71,29 @@ A pack adds an activity as data with the answers in point 3, and gets hunger, th
 
 **Done when:** one function gives the modifier and every check on doing something well uses it; a hungry worker does worse than the same worker fed, over many seeded shifts; a break takes real minutes and the activity carries on after it; a counter left alone makes customers wait; an overdone break can be noticed and an ordinary one can't; a test activity added only as data gets all of this; the player and a townsperson get the same results; saves restore in the middle of a break; the short tests pass.
 
-Nothing here is built yet, apart from the table at the top.
+## Step 6 implementation and checks
+
+`Town.BodyModifier` is applied to raw abilities. It counts one stage each for food and sleep, plus putting off the toilet and any extra needs. Existing lifting and charm rules still use their adjusted abilities separately. Appetite starts five to eight hours after waking or eating. Delaying a meal has a same-day effect.
+
+The catalog in `jobs.sql` describes work, practice, study, table and field games, darts and looking for bugs. Players can stop a long action to meet a need and repeat the command to resume it. The remaining minutes, breaks and the player’s last choice are saved. Table and field play can wait. Staff on a break stop serving. A suitable colleague can cover, otherwise a shopper waits. Lunch uses actual food, including something packed from home, and a shop staggers departures. Genuine needs are exempt from the keeper’s allowance.
+
+A pack adds entries to `rules.Activities`. An entry with a label and positive duration is playable as `activity NAME`. For example, a rehearsal could use the following data.
+
+```json
+{
+  "rules": {
+    "Activities": {
+      "rehearsal": {"Label":"the rehearsal","Minutes":45,"Leave":"turn","Interval":5,"FarFood":true,"FarToilet":true,"Exertion":15}
+    },
+    "Needs": {
+      "cold": {"Relief":"rest","Stages":[{"After":60,"Low":1,"High":2},{"After":120,"Low":2,"High":3}]}
+    }
+  }
+}
+```
+
+Without settings an activity can be left at any time, with facilities nearby and no cover. `Cover` allows a replacement where the activity has one. `Exertion` is active minutes per fatigue step. Extra stages measure minutes since waking or relief. The range at the latest stage gives the seeded penalty. Use an existing relief action such as rest, eating or going to the toilet. New kinds of consequences for abandoning a game or losing a catch belong to the activity that introduces them.
+
+The checks compare fed and hungry work on the same rolls for the player and a resident, verify the order of need stages, save a break in progress, resume a data-only rehearsal, and test cover, rest, noticing excessive breaks and the effect on games. The arcade and future packs remain outside this step.
+
+Build, vet and the short tests passed, including the station round after a break and the counter being unavailable until someone returns. No open test blocker. Field games wait during a break when there is no replacement. The existing matches have no reserve bench. Work cover uses available staff on shift.

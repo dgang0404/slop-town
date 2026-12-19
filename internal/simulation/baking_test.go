@@ -58,7 +58,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 	}
 	moveTo(c.town, baker, Placement{Cell: c.town.PrepCell})
 	results = runLong(t, c, baker, ActionWork, ActionArgs{})
-	if !strings.Contains(results[0].Message, "springy") {
+	if !matchesGrade(c.town, baker, c.town.making(), results[0].Message) {
 		t.Fatal("baker knead", results[0])
 	}
 }

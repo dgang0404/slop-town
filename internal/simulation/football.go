@@ -281,7 +281,7 @@ func (b *Town) footballEdge(id string) (coord, strength, skill int) {
 	if strength < 1 {
 		strength = 1
 	}
-	return coord, strength, skill
+	return coord, strength, skill + b.BodyModifier(id, b.now)
 }
 
 func footballChance(base, each, stat, skill, floor, ceil int) int {

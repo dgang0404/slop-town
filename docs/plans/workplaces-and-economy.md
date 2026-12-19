@@ -117,7 +117,7 @@ Each step keeps the tests and printouts passing, and is played in a large town w
 2. **Roles for each place.** `place_role`, with seeded staff numbers. Every place is staffed by its roles.
    Before step 3: [clearing out the early test town](full-town-cleanup.md), steps 1 and 2 (the old-save clean-up, and one way to start a game).
 3. **The player's workplace from any place.** The player's own workplace stops being a special food place: it's any place in town, under its roles and tasks. The workplace becomes one kind of place among the rest. This is the big step: the kneading bench, the worker, the porter, the clerk and the second table are taken apart into ordinary roles and tasks. The old test seeds are re-recorded.
-4. **Choosing a job at the start, or applying.** The new-game choice, and applying for work in play, for players and townsfolk alike.
+4. **Choosing a job at the start, or applying.** [Built on jobs](#roadmap-step-6-on-jobs). The new-game choice, and applying for work in play, for players and townsfolk alike.
 5. **New places:** the hospital, the fire station, the council, the casino, the goods yard's dispatcher, farms and a mill, and a depot. Each comes with roles, tasks and what it does in town, one or two at a time.
 6. **The economy:** places trading through their chains, with the goods yard keeping them in step.
 
@@ -405,3 +405,31 @@ These add to "Places a town is still missing" and the florist and apothecary abo
   - garden town: a compost works, a tool library and a seed exchange.
 
 **How to add them:** a few at a time, by the order in step 5, each with its roles, settings and wares as data, and the behaviour that makes it worth visiting. A pack can add any of them, and add its own.
+
+## Step 6 inventory before coding, 18 December 2026
+
+- The catalog already supplies six task kinds, equipment, role duties, words and practice. A seeded player job, timed station work, staff routines, days off, careers, wages, batches and supply routes are in play. The player’s task uses practice for making and a flat stat roll otherwise.
+- Helpers and hands still start above 24. Shop counts and validation share that cutoff. Small towns need room to hire.
+- Hunger, days unfed, toilet timing, sleep quality and exhaustion exist. Toilet rounds clear the need at a post. Missing are same-day appetite, shared condition checks, activity rules, time away, cover and resumption.
+- Missing work choices include starting without a job, picking one, applications, individual working weeks, continuing a shift until interrupted, effort, graded outcomes, task choices, standing and shop refusals.
+- Fighting lessons and individual practice rules exist. Shared skills, explanations and ongoing mentors are missing.
+
+## Roadmap step 6 on jobs
+
+Step 4 of this plan now has a working start screen and in-town applications. The inventory above records the starting point.
+
+- At the first prompt choose `job 1` (or another listed role), `job seed` or `job none`. An ordinary first command keeps the seed’s pick. Everyone begins at home. On a timed level, an unanswered job prompt keeps that pick and play starts with the usual timer.
+- Use `apply for work` at the workplace. A keeper needs to be there. An opening, the work involved, the people and the day affect the answer. A yes starts the job. Residents can choose to go looking on a free day. A new post releases an old helper or hand slot. Existing keepers retain their posts.
+- `shift` gives the character their own hours or day off. Full and short appointments draw hours within opening time. Study leaves time before a late shift. A second compatible short appointment can keep the first on alternate days. Hours already worked stay on today’s roster when standing changes. The fund pays at shift end.
+- `work`, `work easy` and `work hard` use the task, skill, practice, effort, mood, nature and current condition. There are five outcomes from a serious mistake through partial success to fine work. The daily batch uses the same roll. In reach, someone can remember a mistake and talk about it. Coworkers use the existing social rules.
+- `work choices` offers decisions. `work sort` sorts orders for suitable work. `let my character do it` hands the task back. Serving uses conversation with a customer. `work until something happens` takes each minute in turn and stops for interruptions, a need, a customer or the end of the shift.
+- Ask the boss how things are going. Standing affects shifts, duties, trust, cover and pay. There is no dismissal. A keeper who experiences or witnesses trouble can refuse entry and sales for a time. A ban leaves the worker’s job intact.
+- Staffing and shop counts scale with population and available adults. A pack can extend the roles at an existing kind of place with `rules.Jobs`, keyed by place kind. Each entry gives the roles, duty, equipment, practice and task words used there. See [body needs](body-needs.md) and [mentors](mentors.md) for the other layers.
+
+### Checks on the jobs branch
+
+No old tests were deleted. The tests now account for hands in smaller places, actual days off, time away at closing, graded results, more varied households and breakfast skippers eating during the day. The short checks caught a break using the wrong minute for station moves, a second way of charging fatigue on that walk and a stalled prompt on timed levels. These were corrected. No printouts were recorded or replayed.
+
+In an easy village on seed 42, relying on visits alone gave no applications in a week. With job searches, a resident applied and was hired on day one. The same town loaded after every day. The two-employer check verified that the right employer pays each day and total money stays constant. In the large-town delivery test on seed 23, a helper changing jobs moved another person’s planned departure into the past. Keeping the assigned carrier by identity through the roster change restored the planned 12:48 departure.
+
+Build, vet and package-wide short tests passed on 819ff023 for simulation, content, the lexicon and the terminal. There were 742 top-level passes and 17 skips. Both catalog rebuild and the comparison against the SQL passed. No open test blocker. The current short-week arrangement alternates working days for two jobs. The full new-game menu belongs to step 9.

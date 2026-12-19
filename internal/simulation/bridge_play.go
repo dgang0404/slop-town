@@ -649,8 +649,7 @@ func (b *Town) bridgeGameAt(id string) int {
 }
 
 func (b *Town) bridgeMiss(id string, salt int) bool {
-	e := b.Entities[id]
-	edge := max(e.Intellect, e.CardsSkill, 1)
+	edge := b.cardEdge(id)
 	miss := 36 - 3*edge
 	if miss < 4 {
 		miss = 4
@@ -722,8 +721,7 @@ func (b *Town) bridgeCardChoice(g *BridgeTable, seat int) string {
 		return ""
 	}
 	id := g.Seats[g.chooser()]
-	e := b.Entities[id]
-	edge := max(e.Intellect, e.CardsSkill, 1)
+	edge := b.cardEdge(id)
 	if b.chance("bridge/play/"+id, uint64(max(b.now, 1))+uint64(len(g.Played)), uint64(100), int64(30+6*edge)) {
 		if card := bridgeSmart(g, legal); card != "" {
 			return card

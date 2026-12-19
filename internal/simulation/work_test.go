@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
@@ -90,11 +91,22 @@ func TestAnyKindCanBeTheWorkplace(t *testing.T) {
 		}
 		m := b.Tasks[own.Action]
 		results := runLong(t, c, player, ActionWork, ActionArgs{})
-		if len(results) == 0 || (results[0].Message != m.Rough && results[0].Message != m.Good) {
+		if len(results) == 0 || !matchesGrade(c.town, player, m, results[0].Message) {
 			t.Fatal(kind, b.PlayerJob, results)
 		}
 		if !restores(t, c.town, c) {
 			t.Fatal(kind, "doesn't restore")
 		}
 	}
+}
+
+func matchesGrade(b *Town, id string, m catalog.TaskWords, line string) bool {
+	grade := b.Entities[id].Record.Grade
+	if grade < mishap || grade > fine {
+		return false
+	}
+	if grade >= sound {
+		return strings.HasPrefix(line, m.Good)
+	}
+	return strings.HasPrefix(line, m.Rough)
 }

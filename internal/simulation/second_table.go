@@ -54,6 +54,12 @@ func (b *Town) tableTalk(primary Event, t table) spatialEffect {
 	if !ok {
 		return spatialEffect{}
 	}
+	// Sitting down together must not bypass a recent chat in the street.
+	if b.isTownsfolk(first) && b.isTownsfolk(second) {
+		if last, ok := b.Entities[first].SmallTalked[second]; ok && primary.Tick-last < b.smallTalkGap(first, second, primary.Tick) && !b.sawTogether(first, second, last, primary.Tick) {
+			return spatialEffect{}
+		}
+	}
 	speaker, listener := first, second
 	circle := b.circleAt(t)
 	if !opensTable(b.Seed, b.tableKey(t, primary.Tick), b.readinessIn(first, circle), b.readinessIn(second, circle)) {

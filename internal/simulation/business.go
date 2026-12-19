@@ -27,7 +27,6 @@ import (
 // instead of the workplace, as the seed decides. Nothing is bought or sold yet:
 // that waits for the economy.
 const (
-	maxBusinesses = 10
 	workLead      = 30 // A worker sets off with up to this many minutes to spare, less ten.
 	shopFloorPlan = "#####/#e..#/#...#/#####"
 	InBusiness    = PerceptionKind("in_business") // Inside one of the town's businesses.
@@ -72,7 +71,7 @@ type Business struct {
 	Door     string
 	Number   int
 	Worker   string
-	Helpers  []string `json:",omitempty"` // Who else works there, in a big town (staff.go).
+	Helpers  []string `json:",omitempty"` // Who else works there, (staff.go).
 	Roles    []string `json:",omitempty"` // Each helper's role, in order: a nurse, a receptionist (roles.go).
 	Stations []string `json:",omitempty"` // At the workplace, everyone's station, keeper first: "prep" or "front" (workplace_staff.go).
 	Job      string   `json:",omitempty"` // At the workplace, the keeper's own job: the baker.
@@ -146,6 +145,12 @@ func (b *Town) businessNamed(space string) *Business {
 
 // workplaceOf is where someone works, or nil.
 func (b *Town) workplaceOf(id string) *Business {
+	if j := b.contractOn(id, townDay(b.now)); j != nil {
+		if z := b.businessOn(j.Floor); z != nil && !b.isWorkplace(z) && !z.Shut {
+			return z
+		}
+		return nil
+	}
 	for i := range b.Businesses {
 		if worksAt(&b.Businesses[i], id) && !b.Businesses[i].Shut && !b.isWorkplace(&b.Businesses[i]) { // The workplace's people are its staff and hands (workplace_staff.go).
 			return &b.Businesses[i]
@@ -175,14 +180,8 @@ func (b *Town) openAt(bz *Business, tick int64) bool {
 
 // seededBusinesses is how many businesses the seed gives a town of this size.
 func (b *Town) seededBusinesses() int {
-	least, most := 1, 2
-	if b.Town != TownVillage {
-		least, most = 2, max(2, b.Population/8)
-	}
-	if b.bigTown() {
-		least = b.Population / 12 // A big town has a business for every ten or so (staff.go).
-	}
-	return least + int(seededSample(b.Seed, "town/businesses", 0)%uint64(most-least+1))
+	least, most := max(1, (b.Population+villageLargest-1)/villageLargest), max(2, b.Population/8)
+	return b.rangeFor("town/businesses", least, most)
 }
 
 // addBusinesses opens the town's businesses: chosen is how many the player
@@ -195,16 +194,7 @@ func (b *Town) addBusinesses(chosen int) error {
 			workers = append(workers, i)
 		}
 	}
-	n := chosen
-	if n < 0 {
-		n = b.seededBusinesses()
-	}
-	n = min(n, len(workers), maxBusinesses)
-	if b.bigTown() {
-		// The seed gives each kind once; a player or a pack can ask for more,
-		// two forges, say (staff.go).
-		n = min(chosenOr(chosen, min(b.seededBusinesses(), len(kinds))), len(workers))
-	}
+	n := min(chosenOr(chosen, min(b.seededBusinesses(), len(kinds))), len(workers))
 	if !b.sized() || len(kinds) == 0 {
 		n = min(n, len(kinds))
 	}
@@ -253,7 +243,7 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 		return b.goOut(actorID, actor) // From one shop to another: out first (long_wait.go).
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
-	case !b.openAt(bz, b.now) && !worksAt(bz, actorID) && !b.keyHolder(bz, actorID):
+	case !b.openAt(bz, b.now) && !b.employedAt(bz, actorID) && !b.keyHolder(bz, actorID):
 		return spatialEffect{}, b.namedActionFail("locked", "fail-shop-closed", capitalize(name)+" is closed.", map[string]string{"name": capitalize(name)})
 	}
 	if at != bz.Outside {
@@ -269,6 +259,9 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 		}
 		return effect, failure
 	}
+	if b.barred(actorID, bz, b.now) && !b.employedAt(bz, actorID) {
+		return spatialEffect{}, b.turnedAway(actorID)
+	}
 	actor.Placement.Cell, actor.HiddenBehind, actor.Seated = bz.Entry, "", false
 	return spatialEffect{kind: "actor_went_in", payload: EventPayload{Destination: bz.Entry, Target: bz.FloorID},
 		message: b.goIntoPlaceMessage(name), entityID: actorID, entity: actor}, nil
@@ -281,6 +274,9 @@ func capitalize(s string) string {
 
 // Career is someone's work, such as “bookseller at the bookshop”, or "".
 func (b *Town) Career(id string) string {
+	if j := b.Entities[id].Contract; j != nil {
+		return b.jobTitle(*j)
+	}
 	if bz := b.workplaceOf(id); bz != nil {
 		k := b.kindOf(bz)
 		if role := roleOf(bz, id); role != "" {
@@ -396,5 +392,8 @@ func fixedFloor(bz *Business) bool {
 // (full-town-cleanup.md, step 3, part 4, piece 6: a barber's opens at nine,
 // and its people come before).
 func (b *Town) keyHolder(bz *Business, id string) bool {
+	if b.Entities[id].Contract != nil {
+		return b.employedAt(bz, id) && b.standing(id) == BeyondSatisfactory
+	}
 	return b.isWorkplace(bz) && (id == b.playerID() || b.isStaffMember(id) || b.handOf(id) != nil)
 }
