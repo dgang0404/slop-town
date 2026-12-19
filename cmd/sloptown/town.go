@@ -188,6 +188,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		// The page is up before the town is made, so its buttons can start the
 		// game too (docs/plans/terminal.md, C8).
 		session.web = &mapOutput{Terminal: view.NewTerminal(), physical: stdout}
+		session.web.SetStyle(readStyle()) // font.go
 		var err error
 		if page, err = startMap(session.web.Terminal); err != nil {
 			fmt.Fprintln(stderr, "The map couldn't start:", err)

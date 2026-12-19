@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: var(--words);
   background: #19221f;
   color: #eeeadd;
   --line: #49534b;
@@ -14,7 +14,7 @@ header, .heading { display: flex; align-items: center; justify-content: space-be
 header { flex: none; padding: 4px 0; gap: 8px; min-height: 28px } /* The game's name is the tab's title, not a banner. */
 #show-credits { padding: 3px 10px; font-size: 13px; color: var(--muted); background: none; border-color: #4a574d }
 h2, p { margin: 0 }
-h2 { font-family: "Old Standard TT", Georgia, serif; font-weight: normal }
+h2 { font-family: var(--headings); font-weight: normal }
 h2 { font-size: 22px }
 #clock { color: var(--amber); font-variant-numeric: tabular-nums }
 button, summary { cursor: pointer }
@@ -60,7 +60,7 @@ aside > .panel { flex: none }
 .pad button { padding: 0; font: 21px monospace }
 .pad [data-key="north"], .pad [data-key="south"] { grid-column: 2 }
 .pad [data-key="west"] { grid-column: 1 }
-.pad [data-key="wait"] { font: 14px system-ui; color: var(--amber) }
+.pad [data-key="wait"] { font: 14px var(--words); color: var(--amber) }
 .scene h2 { margin-bottom: 8px }
 #observation {  overflow-y: auto; line-height: 1.55; color: #d3d8cb; font-size: 15px }
 #observation p + p { margin-top: 7px }
@@ -99,11 +99,11 @@ dialog::backdrop { background: #09110ed9 }
 .key.faint { background: #2f3a34 }
 
 #terminal { min-height: 0; display: flex; flex-direction: column }
-#scrollback { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 12px 14px; background: #111a17; color: #e2e6d9; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.45 "IBM Plex Mono", monospace; scrollbar-width: thin }
+#scrollback { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 12px 14px; background: #111a17; color: #e2e6d9; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.45 var(--reading); scrollbar-width: thin }
 #scrollback:focus-visible { outline-offset: -3px }
 #command-form { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--line) }
 #command-form span { color: var(--amber); font: bold 18px monospace }
-#command { flex: 1; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: #19221f; color: inherit; font: 16px monospace }
+#command { flex: 1; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: #19221f; color: inherit; font: 16px var(--reading) }
 #command-error:not(:empty) { padding: 0 12px 8px; color: var(--amber) }
 @media (max-width: 900px) {
   .sections { display: flex; gap: 6px; margin-bottom: 10px }
@@ -132,7 +132,7 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 @keyframes game-out { to { opacity: 0; transform: translateX(24px) scale(.97) } }
 @media (prefers-reduced-motion: reduce) { main, #game, #game.closing { transition: none; animation: none } }
 #game-board { padding: 10px 14px; display: flex; flex-direction: column; gap: 12px }
-#game-board h3 { margin: 0 0 4px; font: 13px "DM Sans", sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
+#game-board h3 { margin: 0 0 4px; font: 13px var(--words); color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
 .seats { display: flex; flex-wrap: wrap; gap: 6px }
 .seat { padding: 3px 8px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px }
 .seat.turn { border-color: var(--amber); color: var(--amber) }
@@ -160,3 +160,22 @@ body.starting .sections, body.starting #maps, body.starting #play { display: non
 body.starting main { display: flex; flex-direction: column }
 body.starting #terminal { display: flex !important; flex: 1 }
 body.starting #act-reply { max-height: 45dvh }
+
+/* The fonts the page carries (assets/fonts/SOURCE.md) and the text sizes.
+   Maps printed in the terminal keep letters of one width, so they stay straight. */
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("/assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible-Regular.ttf"); font-display: swap }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: bold; src: url("/assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible-Bold.ttf"); font-display: swap }
+@font-face { font-family: "OpenDyslexic"; src: url("/assets/fonts/opendyslexic/OpenDyslexic-Regular.woff2"); font-display: swap }
+@font-face { font-family: "OpenDyslexic"; font-weight: bold; src: url("/assets/fonts/opendyslexic/OpenDyslexic-Bold.woff2"); font-display: swap }
+@font-face { font-family: "IBM Plex Mono"; src: url("/assets/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf"); font-display: swap }
+@font-face { font-family: "IBM Plex Mono"; font-weight: bold; src: url("/assets/fonts/ibm-plex-mono/IBMPlexMono-Bold.ttf"); font-display: swap }
+@font-face { font-family: "EB Garamond"; font-weight: 400 800; src: url("/assets/fonts/eb-garamond/EBGaramond.ttf"); font-display: swap }
+:root { --words: "DM Sans", system-ui, sans-serif; --headings: "Old Standard TT", Georgia, serif; --reading: "IBM Plex Mono", monospace; --grid: "IBM Plex Mono", monospace }
+:root[data-font="atkinson"] { --words: "Atkinson Hyperlegible", sans-serif; --headings: var(--words); --reading: var(--words) }
+:root[data-font="opendyslexic"] { --words: "OpenDyslexic", sans-serif; --headings: var(--words); --reading: var(--words) }
+:root[data-font="plex"] { --words: "IBM Plex Mono", monospace; --headings: var(--words) }
+:root[data-font="garamond"] { --words: "EB Garamond", serif; --headings: var(--words); --reading: var(--words) }
+#scrollback .grid { font-family: var(--grid) }
+:root[data-size="large"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #actions) { font-size: 18px }
+:root[data-size="larger"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #actions) { font-size: 22px }
+:root:is([data-size="large"], [data-size="larger"]) :is(#scrollback, #observation, #act-reply) { line-height: 1.7 }

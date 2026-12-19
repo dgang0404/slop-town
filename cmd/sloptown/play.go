@@ -204,6 +204,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			continue
 		}
+		if strings.HasPrefix(line, "font ") || strings.HasPrefix(line, "text ") {
+			fmt.Fprintln(out, s.setFont(line)) // font.go
+			continue
+		}
 		if line == "hobbies" {
 			scene, err := s.observe()
 			if err != nil {
@@ -381,6 +385,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			if err != nil {
 				return err
 			}
+			continue
+		case "font", "text":
+			fmt.Fprintln(out, s.setFont("font"))
 			continue
 		case "mouse", "mouse on", "mouse off":
 			fmt.Fprintln(out, s.setMouse(line, input)) // mouse.go

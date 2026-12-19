@@ -540,6 +540,7 @@ async function follow() {
     if (now === turns || busy || pending) return;
     const view = await (await request("/view")).json();
     turns = view.turns;
+    applyStyle();
     draw(view);
     drawActions(view);
   } catch (err) {
@@ -708,14 +709,71 @@ document.querySelector(".sections").onclick = event => {
   if (main.dataset.panel === "maps") centerPlayer();
 };
 
+// The transcript keeps to its end until the player scrolls away from it, even
+// when it was filled while hidden or its letters change size.
+let following = true;
+function followEnd() {
+  const log = el("scrollback");
+  if (following) log.scrollTop = log.scrollHeight;
+}
+el("scrollback").onscroll = event => {
+  const log = event.target;
+  if (log.clientHeight) following = log.scrollHeight - log.scrollTop - log.clientHeight < 5;
+};
+new ResizeObserver(followEnd).observe(el("scrollback"));
+
+// The font and text size chosen in Settings (cmd/sloptown/font.go).
+async function applyStyle() {
+  try {
+    const style = await (await request("/style")).json();
+    document.documentElement.dataset.font = style.font || "usual";
+    document.documentElement.dataset.size = style.size || "normal";
+    followEnd(); // Once now, and again when the new letters arrive.
+    await document.fonts.ready;
+    followEnd();
+  } catch { /* A page with no terminal keeps the usual font. */ }
+}
+
+// A map printed in the terminal keeps letters of one width, whatever the font,
+// or its squares wouldn't line up. Its lines are short marks with spaces
+// between them, or have wide gaps.
+const gridLine = line => /\S {3,}\S/.test(line) || /^\s*\S{1,2}( +\S{1,2}){2,}\s*$/.test(line);
+let unfinished = null; // The last line, while more of it may come.
+function appendTranscript(log, text) {
+  if (unfinished?.parentNode === log && unfinished === log.lastChild) {
+    text = unfinished.data + text;
+    unfinished.remove();
+  }
+  const lines = text.split("\n"), last = lines.pop();
+  let run = [], grid = false;
+  const flush = () => {
+    if (!run.length) return;
+    const node = document.createTextNode(run.join("\n") + "\n");
+    if (grid) {
+      const span = document.createElement("span");
+      span.className = "grid";
+      span.append(node);
+      log.append(span);
+    } else log.append(node);
+    run = [];
+  };
+  for (const line of lines) {
+    if (gridLine(line) !== grid) { flush(); grid = !grid; }
+    run.push(line);
+  }
+  flush();
+  unfinished = document.createTextNode(last);
+  log.append(unfinished);
+}
+
 let transcriptEnd = 0;
 async function readTerminal() {
   const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
   const log = el("scrollback");
-  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 5;
   if (chunk.reset) log.replaceChildren();
-  if (chunk.text) log.append(document.createTextNode(chunk.text));
-  if (!transcriptEnd || atEnd) log.scrollTop = log.scrollHeight;
+  if (chunk.text) appendTranscript(log, chunk.text);
+  if (!transcriptEnd) following = true;
+  if (chunk.text) followEnd();
   transcriptEnd = chunk.end;
 }
 
@@ -851,6 +909,7 @@ try {
   ]);
   tileset = config;
   el("credit-text").textContent = credits.trim();
+  applyStyle();
   for (const [key, tile] of Object.entries(tileset.tiles)) {
     const item = document.createElement("span");
     item.className = "legend-item" + (key === "unseen" ? " fog" : "");
