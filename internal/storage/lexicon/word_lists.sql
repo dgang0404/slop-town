@@ -6,6 +6,9 @@ CREATE TABLE slot_word(
 ) WITHOUT ROWID;
 INSERT INTO slot_word(role,list,word) VALUES
  ('exclamation','','Oh'),('exclamation','','Well'),('exclamation','','Good grief'),
+ ('exclamation','rough','Oh'),('exclamation','rough','Well'),
+ ('adjective','rough','awful'),('adjective','rough','dreadful'),
+ ('noun','rough','mess'),('noun','rough','muddle'),('verb','rough','spoil'),('verb','rough','wreck'),('verb-ing','rough','spoiling'),('verb-ing','rough','wrecking'),('verb-past','rough','spoiled'),('verb-past','rough','wrecked'),
  ('noun','','mess'),('noun','','muddle'),('noun','','shambles'),
  ('adjective','','awful'),('adjective','','terrible'),('adjective','','dreadful'),
  ('verb','','spoil'),('verb','','ruin'),('verb','','wreck'),

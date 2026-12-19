@@ -6,6 +6,8 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -14,16 +16,41 @@ import (
 
 func validate(data []byte) (content.Manifest, error) { return content.ParseManifest(data) }
 
+// shipped reports whether a pack directory is one the game itself carries.
+func shipped(dir string) bool {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return false
+	}
+	slash := filepath.ToSlash(abs)
+	return strings.Contains(slash, "/content/")
+}
+
 // check reads a pack directory. A pack with no dependencies has its lists
 // applied to the base game's, so every entry is checked; a pack that needs
-// others has its entries checked when it is loaded with them.
-func check(name string) (content.Manifest, error) {
+// others is checked together with them, and refused if one is missing.
+// release refuses an adult pack, as a shipped bundle must.
+func check(name string, release bool) (content.Manifest, error) {
 	dir, err := content.Find(name) // A directory, or a pack's ID in mods/ or content/.
 	if err != nil {
 		return content.Manifest{}, err
 	}
 	m, p, err := content.ReadPack(dir)
-	if err != nil || len(m.Dependencies) > 0 {
+	if err != nil {
+		return m, err
+	}
+	if m.Adult && (release || shipped(dir)) {
+		return m, fmt.Errorf("an adult pack isn't part of a release")
+	}
+	if len(m.Dependencies) > 0 {
+		dirs, err := content.Resolve([]string{dir})
+		if err != nil {
+			return m, err
+		}
+		lists, err := content.Compose(dirs)
+		if err == nil && len(p.Words) > 0 {
+			err = simulation.CheckWordLists(lexicon.Pattern, lists)
+		}
 		return m, err
 	}
 	lists, err := simulation.ComposeContent([]simulation.Pack{p})
@@ -34,11 +61,17 @@ func check(name string) (content.Manifest, error) {
 }
 
 func main() {
-	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: packcheck PACK_DIRECTORY_OR_ID")
+	release := false
+	args := os.Args[1:]
+	if len(args) == 2 && args[0] == "-release" {
+		release = true
+		args = args[1:]
+	}
+	if len(args) != 1 {
+		fmt.Fprintln(os.Stderr, "usage: packcheck [-release] PACK_DIRECTORY_OR_ID")
 		os.Exit(2)
 	}
-	m, err := check(os.Args[1])
+	m, err := check(args[0], release)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

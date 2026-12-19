@@ -296,6 +296,9 @@ func (b *Town) validHousehold(members []string) error {
 		}
 	}
 	if len(adults) != 2 {
+		if b.closeCompany() && len(adults) >= 3 && len(adults) == len(members) {
+			return nil
+		}
 		return fmt.Errorf("invalid household of %d", len(members))
 	}
 	slices.Sort(adults)

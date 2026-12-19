@@ -151,6 +151,11 @@ type SpatialEntity struct {
 	PleasedFade          int              `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
 	Irritated            int              `json:",omitempty"` // Intensity 1 to 3, from being talked over.
 	IrritatedFade        int              `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
+	LooseUntil           int64            `json:",omitempty"` // Until when a drink has loosened them a little (mild_drink.go).
+	DrinkLoad            int              `json:",omitempty"` // Pub drinks counted today, with a close-company pack (heavy_drink.go).
+	DrinkDay             int64            `json:",omitempty"` // The day that count belongs to.
+	HeavyDay             int64            `json:",omitempty"` // The day a heavy drink last left them unable to choose.
+	HangoverUntil        int64            `json:",omitempty"` // Until when a hangover lasts, that evening (heavy_drink.go).
 	Leaning              int              `json:",omitempty"` // Experience toward outgoing (positive) or introverted (negative).
 	Grown                int              `json:",omitempty"` // Levels moved along the scale since the start.
 	Affection            map[string]int   `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
@@ -388,6 +393,10 @@ type Town struct {
 	Shortages            []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
 	FirstSeen            map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
+	Close                *CloseScene                 `json:",omitempty"` // A private evening under way (close_company.go).
+	ScenesFull           bool                        `json:",omitempty"` // How a private evening is told; off means it cuts away.
+	StageDay             int64                       `json:",omitempty"` // The day a stage show was judged (stage_show.go).
+	StageWell            bool                        `json:",omitempty"` // Whether that night went well.
 	TownStory            *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
 	PrepCell             CellPosition                `json:",omitempty"`
 	Rules                ActivityRules               `json:",omitempty"`
@@ -528,11 +537,11 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 270 // 270: the workplace's staff are hired townsfolk (step 3, part 3).
+	latestContentVersion = 279 // 279: a pack can open night places.
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.
-	oldestSaveVersion = 270
+	oldestSaveVersion = 279
 	fatigueLimit      = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -566,7 +575,8 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := setup.Content.validate(); err != nil {
 			return nil, err
 		}
-		b.Content = setup.Content // Before the home and the quest, which draw from its lists.
+		held := *setup.Content // A copy: making the town writes its street list, and the same lists may make another town.
+		b.Content = &held      // Before the home and the quest, which draw from its lists.
 	}
 	if err == nil && b != nil {
 		err = b.applyStreetBusinesses(setup)
@@ -609,6 +619,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		}
 		b.nameDoors() // For their households (readable.go).
 		if err := setup.addActionPhrases(b); err != nil {
+			return nil, err
+		}
+		if err := b.applyPackLines(); err != nil { // Lines the packs bring (pack_lines.go).
 			return nil, err
 		}
 		if err := b.applyPackVoice(); err != nil { // How the packs tell it (pack_voice.go).
@@ -1203,6 +1216,9 @@ func (b *Town) Validate() error {
 		}
 		if e.ReliefTurns != 0 && (e.Kind != Actor || e.ReliefTurns < 0 || e.ReliefTurns > b.reliefLength()) {
 			return fmt.Errorf("invalid relief for %q", id)
+		}
+		if e.DrinkLoad < 0 || e.DrinkDay < 0 || e.HeavyDay < 0 || e.HangoverUntil < 0 || (e.DrinkLoad > 0 || e.DrinkDay > 0 || e.HeavyDay > 0 || e.HangoverUntil > 0) && e.Kind != Actor {
+			return fmt.Errorf("invalid drink for %q", id)
 		}
 		if err := b.validatePractice(id, e); err != nil {
 			return err

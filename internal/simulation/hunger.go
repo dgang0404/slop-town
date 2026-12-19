@@ -28,6 +28,7 @@ func (b *Town) hungerOn() bool { return b.nightOn() }
 
 // woke marks someone waking: hungry if they haven't eaten since they last woke.
 func (b *Town) woke(id string, e *SpatialEntity, tick int64) {
+	b.drinkMorning(id, e, tick) // heavy_drink.go
 	if !b.hungerOn() {
 		return
 	}

@@ -1,0 +1,443 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"maps"
+	"slices"
+	"strings"
+)
+
+// Close company belongs to a pack that switches on the theme. The base game
+// keeps plain words. The same rules hold for the player and the townsfolk.
+// Only grown-ups, never relatives. A no, a stop or a safeword ends it at
+// once, with no roll against it. Someone too far gone to choose is left out.
+const ThemeCloseCompany = "close-company"
+
+const closeIntent = "close"
+
+// CloseScene is a private evening under way. Only a scene the player is in
+// is shown. Townsfolk keep theirs off screen.
+type CloseScene struct {
+	A, Z string
+	Tick int64
+	Step int
+	Full bool
+}
+
+func (b *Town) closeCompany() bool { return b.allows(ThemeCloseCompany) }
+
+// closeAdults is two grown-ups who are not relatives. Partners and
+// housemates are allowed; adults() treats those as family for other rules.
+func (b *Town) closeAdults(a, z string) bool {
+	if a == z || b.Entities[a].Kind != Actor || b.Entities[z].Kind != Actor || b.Entities[a].Dead || b.Entities[z].Dead {
+		return false
+	}
+	if b.isChild(a) || b.isChild(z) {
+		return false
+	}
+	if h := b.Home; h != nil && h.Reason == "cousin" && ((a == h.Owner && z == h.Host) || (a == h.Host && z == h.Owner)) {
+		return false
+	}
+	if slices.Contains(b.Entities[a].Parents, z) || slices.Contains(b.Entities[z].Parents, a) {
+		return false
+	}
+	for _, p := range b.Entities[a].Parents {
+		if slices.Contains(b.Entities[z].Parents, p) {
+			return false
+		}
+	}
+	return true
+}
+
+func (b *Town) closeFancy(a, z string) bool {
+	return b.closeAdults(a, z) && b.matchesAttraction(a, z)
+}
+
+// CloseCompanyOn reports whether a pack switched the theme on.
+func (b *Town) CloseCompanyOn() bool { return b.closeCompany() }
+
+func (b *Town) closeLine(id, fallback string) string {
+	return b.packLine(id, fallback)
+}
+
+// impairingNeed is a pack need whose last stage leaves someone unable to choose.
+func impairingNeed(key string) bool {
+	return key == "heavy-drink" || strings.HasPrefix(key, "dose-")
+}
+
+func (b *Town) tooFarGone(id string) bool {
+	e := b.Entities[id]
+	for key, n := range b.Rules.Needs {
+		if !impairingNeed(key) || len(n.Stages) == 0 {
+			continue
+		}
+		last := n.Stages[len(n.Stages)-1]
+		if b.needStage(e, key, b.now).After >= last.After && last.After > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func (b *Town) canChoose(id string) bool {
+	e := b.Entities[id]
+	return e.aware() && !b.tooFarGone(id)
+}
+
+// closePrivate reports whether the two are alone: nobody else within earshot,
+// and no child within earshot.
+func (b *Town) closePrivate(a, z string) bool {
+	here, there := b.Entities[a].Placement.Cell, b.Entities[z].Placement.Cell
+	for id, e := range b.Entities {
+		if id == a || id == z || e.Kind != Actor || e.Dead || !e.aware() {
+			continue
+		}
+		if b.withinEarshot(id, here, conversationReach) || b.withinEarshot(id, there, conversationReach) {
+			return false
+		}
+	}
+	return true
+}
+
+func (b *Town) closeTied(a, z string) bool {
+	if b.Entities[a].Partner == z || b.Entities[z].Partner == a {
+		return true
+	}
+	if b.Entities[a].Bonds[z].LastDate > 0 || b.Entities[z].Bonds[a].LastDate > 0 {
+		return true
+	}
+	day := townDay(b.now)
+	return b.willing(a, z, day) && b.willing(z, a, day)
+}
+
+func (b *Town) closeReady(a, z string) bool {
+	if !b.closeCompany() || !b.closeAdults(a, z) || !b.closeFancy(a, z) || !b.closeFancy(z, a) {
+		return false
+	}
+	if !b.canChoose(a) || !b.canChoose(z) || !b.closePrivate(a, z) || !b.closeTied(a, z) {
+		return false
+	}
+	ra, rz := b.Entities[a].Bonds[z], b.Entities[z].Bonds[a]
+	if ra.AtOdds || rz.AtOdds || ra.Estranged || rz.Estranged {
+		return false
+	}
+	day := townDay(b.now)
+	if day <= ra.CloseNo || day <= rz.CloseNo {
+		return false
+	}
+	if b.Close != nil {
+		return false
+	}
+	return true
+}
+
+func (b *Town) inClose(id, other string) bool {
+	s := b.Close
+	return s != nil && (s.A == id && s.Z == other || s.A == other && s.Z == id)
+}
+
+func (b *Town) closeAskWords(id, other string) string {
+	if b.outgoingNow(id) <= introvertedLevel {
+		return b.closeLine("close-ask-quiet", "Would you like to stay a while?")
+	}
+	return b.closeLine("close-ask", "Stay with me a while?")
+}
+
+func (b *Town) closeLines(speaker, listener string) []DialogueChoice {
+	if !b.closeCompany() {
+		return nil
+	}
+	if pending := b.closeAnswerLines(speaker, listener); len(pending) > 0 {
+		return pending
+	}
+	if b.inClose(speaker, listener) {
+		return b.closeSceneLines(speaker, listener)
+	}
+	if !b.closeReady(speaker, listener) {
+		return nil
+	}
+	return []DialogueChoice{{
+		Line:  SpeechLine{Topic: "ask", Intent: closeIntent, Tone: "plain"},
+		Words: b.closeAskWords(speaker, listener),
+	}}
+}
+
+func (b *Town) closeAnswerLines(speaker, listener string) []DialogueChoice {
+	r := b.Entities[speaker].Bonds[listener]
+	if r.Offer != "close-ask" || townDay(r.OfferTick) != townDay(b.now) {
+		return nil
+	}
+	return []DialogueChoice{
+		{Line: SpeechLine{Topic: "answer", Intent: closeIntent, Tone: "yes"}, Words: b.closeLine("close-yes", "I'd like that.")},
+		{Line: SpeechLine{Topic: "answer", Intent: closeIntent, Tone: "no"}, Words: b.closeLine("close-no", "Not tonight.")},
+	}
+}
+
+func (b *Town) closeSceneLines(speaker, listener string) []DialogueChoice {
+	choices := []DialogueChoice{
+		{Line: SpeechLine{Topic: "stay", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stay", "Stay.")},
+		{Line: SpeechLine{Topic: "slow", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-slow", "Take it slow.")},
+		{Line: SpeechLine{Topic: "check", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-check", "Are you all right?")},
+		{Line: SpeechLine{Topic: "stop", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stop", "Let's stop.")},
+	}
+	if b.Close != nil && b.Close.Full && b.outgoingNow(speaker) >= outgoingLevel {
+		if words := b.closeLine("close-full-ask", ""); words != "" {
+			choices = append(choices[:3], append([]DialogueChoice{{
+				Line: SpeechLine{Topic: "full", Intent: closeIntent, Tone: "plain"}, Words: words,
+			}}, choices[3:]...)...)
+		}
+	}
+	return choices
+}
+
+func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spatialEffect {
+	line := choice.Line
+	x := Exchange{Statement: line, Words: choice.Words}
+	switch line.Topic {
+	case "ask":
+		if listener == b.playerID() {
+			x.Delivery = "pending"
+			return b.socialEffect(speaker, listener, x)
+		}
+		if b.closeAgrees(listener, speaker) {
+			x.Delivery, x.Reply = "yes", b.closeLine("close-yes", "I'd like that.")
+		} else {
+			x.Delivery, x.Reply = "no", b.closeLine("close-no", "Not tonight.")
+		}
+	case "answer":
+		x.Delivery = line.Tone
+		if line.Tone == "yes" {
+			x.Reply = b.closeLine("close-yes", "I'd like that.")
+		} else {
+			x.Reply = b.closeLine("close-no", "Not tonight.")
+		}
+	case "stop":
+		x.Delivery, x.Reply = "stop", b.closeLine("close-stopped", "They stop. That's the end of it.")
+	case "check":
+		if b.closeWantsStop(listener, speaker) {
+			x.Delivery, x.Reply = "stop", b.closeLine("close-stop", "Let's stop.")
+		} else {
+			x.Delivery, x.Reply = "check", b.closeLine("close-check-ok", "I'm all right.")
+		}
+	default:
+		x.Delivery = line.Topic
+		x.Reply = b.closeBeat(listener, speaker, line.Topic)
+	}
+	return b.socialEffect(speaker, listener, x)
+}
+
+// closeAgrees is whether the one asked wants to stay. A no is a no: the
+// check decides only whether they say yes, and a leaning never turns a no.
+func (b *Town) closeAgrees(asked, asker string) bool {
+	if !b.closeReady(asker, asked) && !b.closeReady(asked, asker) {
+		return false
+	}
+	e := b.Entities[asked]
+	lean := min(3, max(-3, b.loveShift(asked, asker, "date")+b.loveShift(asker, asked, "date")))
+	return b.check("close/agree/"+asked+"/"+asker, uint64(max(b.now, 1)), b.rangeFor("close/target/"+asked, 11, 15),
+		e.DrawnTo[asker]/2, e.Affection[asker]/2, e.Trust[asker]/2, modifier(e.Warm), e.Mood, modifier(b.charmNow(b.Entities[asker])), lean)
+}
+
+func (b *Town) closeWantsStop(id, other string) bool {
+	e := b.Entities[id]
+	return e.Mood < 0 && !b.check("close/stay/"+id+"/"+other, uint64(max(b.now, 1)), 12, e.Mood, modifier(e.Warm), e.Trust[other]/2)
+}
+
+func (b *Town) closeBeat(listener, speaker, topic string) string {
+	if topic == "slow" {
+		return b.closeLine("close-slow-back", "Slow is fine.")
+	}
+	if topic == "full" {
+		if words := b.closeLine("close-full-back", ""); words != "" {
+			return words
+		}
+	}
+	return b.closeLine("close-stay-back", "Yes. Stay.")
+}
+
+func (b *Town) applyClose(e Event) {
+	x := e.Payload.Dialogue
+	if x.Statement.Intent != closeIntent {
+		return
+	}
+	if playTopic(x.Statement.Topic) {
+		b.applyPlay(e) // agreed_play.go
+		return
+	}
+	a, z := e.ActorID, e.Payload.Target
+	switch x.Statement.Topic {
+	case "ask":
+		if x.Delivery == "pending" {
+			b.changeBond(z, a, func(r *Bond) { r.Offer = "close-ask"; r.OfferTick = e.Tick })
+			return
+		}
+		b.finishCloseAsk(a, z, x.Delivery == "yes", e.Tick)
+	case "answer":
+		b.changeBond(a, z, func(r *Bond) { r.Offer = ""; r.OfferTick = 0 })
+		b.finishCloseAsk(z, a, x.Delivery == "yes", e.Tick)
+	case "stop":
+		b.endClose(a, z, "stopped")
+	case "check":
+		if x.Delivery == "stop" {
+			b.endClose(a, z, "stopped")
+		}
+	default:
+		b.advanceClose(a, z)
+	}
+}
+
+func (b *Town) finishCloseAsk(asker, asked string, yes bool, tick int64) {
+	if !yes {
+		day := townDay(tick)
+		b.changeBond(asked, asker, func(r *Bond) { r.CloseNo = day; r.Offer = ""; r.OfferTick = 0 })
+		return
+	}
+	if !b.closeAdults(asker, asked) || !b.canChoose(asker) || !b.canChoose(asked) {
+		return
+	}
+	b.Close = &CloseScene{A: asker, Z: asked, Tick: tick, Full: b.ScenesFull}
+}
+
+func (b *Town) advanceClose(a, z string) {
+	if !b.inClose(a, z) {
+		return
+	}
+	next := *b.Close
+	next.Step++
+	b.Close = &next
+	limit := 2
+	if next.Full {
+		limit = 4
+	}
+	if next.Step >= limit {
+		b.endClose(a, z, b.closeWent(a, z))
+	}
+}
+
+func (b *Town) closeWent(a, z string) string {
+	score := func(id, other string) int {
+		e := b.Entities[id]
+		return e.Mood + modifier(e.Warm) + e.DrawnTo[other]/3 + e.Trust[other]/3 + b.loveShift(id, other, "date") + b.BodyModifier(id, b.now)
+	}
+	ok := b.check("close/went/"+a+"/"+z, uint64(max(b.now, 1)), b.rangeFor("close/went/"+a, 10, 14), score(a, z), score(z, a))
+	if ok && b.check("close/tender/"+a+"/"+z, uint64(max(b.now, 1)), 12, b.Entities[a].Warm, b.Entities[z].Warm) {
+		return "close"
+	}
+	if ok {
+		return "awkward"
+	}
+	return "flat"
+}
+
+func (b *Town) endClose(a, z, how string) {
+	b.Close = nil
+	b.playCare(a, z) // Care follows a stop as well (agreed_play.go).
+	if how == "stopped" {
+		return
+	}
+	for _, p := range [][2]string{{a, z}, {z, a}} {
+		id, other := p[0], p[1]
+		switch how {
+		case "close":
+			b.warmTo(id, other)
+			e := b.Entities[id]
+			e.Pleased = max(e.Pleased, 1)
+			e.PleasedFade = max(e.PleasedFade, b.pleasedStepFor(id))
+			b.Entities[id] = e
+		case "awkward":
+			e := b.Entities[id]
+			e.Embarrassed = max(e.Embarrassed, 1)
+			b.Entities[id] = e
+		case "flat":
+			b.coolTo(id, other)
+		}
+	}
+}
+
+func (b *Town) closeAfterWords(how string) string {
+	switch how {
+	case "close":
+		return b.closeLine("close-after-close", "Afterwards they feel a little closer.")
+	case "awkward":
+		return b.closeLine("close-after-awkward", "Afterwards it's a little awkward.")
+	case "flat":
+		return b.closeLine("close-after-flat", "Afterwards it feels as if it fell flat.")
+	case "stopped":
+		return b.closeLine("close-stopped", "They stop. That's the end of it.")
+	}
+	return b.closeLine("close-cut", "The evening goes on, and the telling cuts away.")
+}
+
+// closeResident lets townsfolk ask, answer and carry a scene by the same
+// rules, off screen. A scene the player is in waits for the player's choices.
+func (b *Town) closeResident(speaker, listener string) (spatialEffect, bool) {
+	if !b.closeCompany() || speaker == b.playerID() {
+		return spatialEffect{}, false
+	}
+	if b.inClose(speaker, listener) {
+		if listener == b.playerID() {
+			return spatialEffect{}, false
+		}
+		choice := b.closeSceneLines(speaker, listener)[0]
+		if b.closeWantsStop(speaker, listener) {
+			choice = DialogueChoice{Line: SpeechLine{Topic: "stop", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stop", "Let's stop.")}
+		} else if b.Close.Step == 0 {
+			choice = b.closeSceneLines(speaker, listener)[1] // Take it slow first, sometimes.
+			if b.outgoingNow(speaker) >= outgoingLevel {
+				choice = b.closeSceneLines(speaker, listener)[0]
+			}
+		}
+		effect := b.closeSpeak(speaker, listener, choice)
+		if b.Close != nil && b.Close.Step+1 >= 2 && choice.Line.Topic != "stop" && choice.Line.Topic != "check" {
+			effect.message = b.closeLine("close-cut", "The evening goes on, and the telling cuts away.")
+		}
+		return effect, true
+	}
+	if r := b.Entities[listener].Bonds[speaker]; r.Offer == "close-ask" && listener != b.playerID() {
+		answer := "no"
+		if b.closeAgrees(listener, speaker) {
+			answer = "yes"
+		}
+		words := b.closeLine("close-no", "Not tonight.")
+		if answer == "yes" {
+			words = b.closeLine("close-yes", "I'd like that.")
+		}
+		choice := DialogueChoice{Line: SpeechLine{Topic: "answer", Intent: closeIntent, Tone: answer}, Words: words}
+		return b.closeSpeak(listener, speaker, choice), true
+	}
+	if !b.closeReady(speaker, listener) {
+		return spatialEffect{}, false
+	}
+	if !b.chance("close/ask/"+speaker+"/"+listener, uint64(max(b.now, 1)), noticeOutOf, int64(b.Entities[speaker].DrawnTo[listener]+b.outgoingNow(speaker)+b.Entities[speaker].Mood)) {
+		return spatialEffect{}, false
+	}
+	choice := DialogueChoice{Line: SpeechLine{Topic: "ask", Intent: closeIntent, Tone: "plain"}, Words: b.closeAskWords(speaker, listener)}
+	return b.closeSpeak(speaker, listener, choice), true
+}
+
+func (b *Town) closeMenu(speaker, listener string, choices []DialogueChoice) []DialogueChoice {
+	if !b.closeCompany() {
+		return choices
+	}
+	if pending := b.closeAnswerLines(speaker, listener); len(pending) > 0 {
+		return pending
+	}
+	if pending := b.playLines(speaker, listener); len(pending) > 0 && b.Entities[speaker].Bonds[listener].Offer == "play-ask" {
+		return pending
+	}
+	if b.inClose(speaker, listener) {
+		return append(b.closeSceneLines(speaker, listener), b.playLines(speaker, listener)...)
+	}
+	return append(append(choices, b.closeLines(speaker, listener)...), b.playLines(speaker, listener)...)
+}
+
+// closeIDs lists grown-ups the theme can reach, for tests.
+func (b *Town) closeGrown() []string {
+	var ids []string
+	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+		if b.Entities[id].Kind == Actor && !b.isChild(id) && !b.Entities[id].Dead {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}

@@ -42,10 +42,11 @@ const (
 func (b *Town) smallTalkChance(id string) int {
 	chance := 50 + int(seededSample(b.Seed, "smalltalk/chance/"+id, 0)%51) // 50 to 100.
 	e := b.Entities[id]
+	out := b.outgoingNow(id)
 	switch {
-	case e.Outgoing >= outgoingLevel:
+	case out >= outgoingLevel:
 		chance += chance / 2
-	case e.Outgoing > 0 && e.Outgoing <= introvertedLevel:
+	case out > 0 && out <= introvertedLevel:
 		chance /= 2
 	}
 	return chance / (1 + e.Loss.level(closedOff))

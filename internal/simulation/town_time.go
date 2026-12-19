@@ -140,6 +140,10 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		return true, tick+1 < was.Pause.Until, ""
 	}
 	b.relieve(&actor, action, tick)
+	if was.BusyWith != action {
+		b.tookDose(actorID, &actor, action, tick) // heavy_drink.go
+		b.tookShow(actorID, action)               // stage_show.go
+	}
 	relief := action == ActionToilet || action == ActionEat || action == ActionRest
 	on := false
 	if relief {
@@ -224,6 +228,8 @@ func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
 	}
 	actor := b.Entities[id]
 	b.relieve(&actor, action, tick)
+	b.tookDose(id, &actor, action, tick) // heavy_drink.go
+	b.tookShow(id, action)               // stage_show.go
 	if actor.BusyWith == ActionStudy && actor.ReadingFrom != 0 {
 		b.finishStudy(id, &actor, tick)
 	}

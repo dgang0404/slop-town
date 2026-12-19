@@ -10,7 +10,7 @@ import (
 )
 
 func TestBundledPack(t *testing.T) {
-	m, err := check(filepath.Join("..", "..", "content", "smoke"))
+	m, err := check(filepath.Join("..", "..", "content", "smoke"), false)
 	if err != nil || m.ID != "smoke" || m.Version != 1 {
 		t.Fatalf("check returned %+v, %v", m, err)
 	}
@@ -49,7 +49,7 @@ func TestOversizeManifest(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), bytes.Repeat([]byte{' '}, (64<<10)+1), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := check(dir); err == nil || !strings.Contains(err.Error(), "64 KiB") {
+	if _, err := check(dir, false); err == nil || !strings.Contains(err.Error(), "64 KiB") {
 		t.Fatalf("expected size error, got %v", err)
 	}
 }
@@ -63,7 +63,32 @@ func TestManifestSymlink(t *testing.T) {
 	if err := os.Symlink(target, filepath.Join(dir, "manifest.json")); err != nil {
 		t.Skipf("symlink unavailable: %v", err)
 	}
-	if _, err := check(dir); err == nil {
+	if _, err := check(dir, false); err == nil {
 		t.Fatal("accepted linked manifest")
+	}
+}
+
+func TestReleaseRefusesAnAdultPack(t *testing.T) {
+	dir := t.TempDir()
+	manifest := `{"manifest_version":1,"content_api":1,"id":"plain-adult","version":1,"dependencies":[],"adult":true}`
+	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), []byte(manifest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := check(dir, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := check(dir, true); err == nil || !strings.Contains(err.Error(), "release") {
+		t.Fatalf("release accepted an adult pack: %v", err)
+	}
+}
+
+func TestAPackThatNeedsAnotherIsRefusedWithoutIt(t *testing.T) {
+	dir := t.TempDir()
+	manifest := `{"manifest_version":1,"content_api":1,"id":"needs-other","version":1,"dependencies":["missing-parent"]}`
+	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), []byte(manifest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := check(dir, false); err == nil {
+		t.Fatal("accepted a pack whose dependency is missing")
 	}
 }

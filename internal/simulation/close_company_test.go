@@ -1,0 +1,347 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "testing"
+
+func closePack(needs ActivityRules) *TownContent {
+	c, err := ComposeContent([]Pack{{
+		Ref:    PackRef{"close-pack", 1},
+		Themes: []string{ThemeCloseCompany},
+		Rules:  needs,
+	}})
+	if err != nil {
+		panic(err)
+	}
+	return c
+}
+
+func closeTown(t *testing.T, seed int64) *Town {
+	t.Helper()
+	return townWith(t, seed, TownVillage, 0, -1, closePack(ActivityRules{})).town
+}
+
+// closePair finds two grown-ups who can fancy each other, puts them alone,
+// and ties them so a private evening can be asked for.
+func closePair(t *testing.T, b *Town) (string, string) {
+	t.Helper()
+	grown := b.closeGrown()
+	var a, z string
+	for i, id := range grown {
+		for _, other := range grown[i+1:] {
+			if b.closeFancy(id, other) && b.closeFancy(other, id) {
+				a, z = id, other
+				break
+			}
+		}
+		if a != "" {
+			break
+		}
+	}
+	if a == "" {
+		t.Fatal("no two grown-ups who can fancy each other")
+	}
+	spot := b.Entities[a].Placement
+	for id, e := range b.Entities {
+		if e.Kind != Actor || id == a || id == z {
+			continue
+		}
+		e.Placement.Cell.X += 40
+		e.Placement.Cell.Y += 40
+		b.Entities[id] = e
+	}
+	o := b.Entities[z]
+	o.Placement = spot
+	o.Asleep = false
+	b.Entities[z] = o
+	p := b.Entities[a]
+	p.Asleep = false
+	b.Entities[a] = p
+	if b.now < 8*60 {
+		b.now = 8 * 60
+	}
+	for _, pair := range [][2]string{{a, z}, {z, a}} {
+		e := b.Entities[pair[0]]
+		if e.DrawnTo == nil {
+			e.DrawnTo = map[string]int{}
+		}
+		e.DrawnTo[pair[1]] = maxDrawn
+		if e.Affection == nil {
+			e.Affection = map[string]int{}
+		}
+		e.Affection[pair[1]] = maxAffection
+		if e.Trust == nil {
+			e.Trust = map[string]int{}
+		}
+		e.Trust[pair[1]] = maxAffection
+		e.Partner = pair[1]
+		e.Asleep = false
+		b.Entities[pair[0]] = e
+	}
+	return a, z
+}
+
+func TestCloseCompanyLeavesTheBaseTownAlone(t *testing.T) {
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	if b.closeCompany() || len(b.closeLines(b.playerID(), "nobody")) != 0 {
+		t.Fatal("the base town opened a private evening")
+	}
+}
+
+func TestCloseCompanyKeepsChildrenAndRelativesOut(t *testing.T) {
+	sawChild := false
+	for seed := int64(1); seed <= 24; seed++ {
+		b := closeTown(t, seed)
+		if !hasClosePair(b) {
+			continue
+		}
+		a, z := closePair(t, b)
+		if !b.closeReady(a, z) {
+			t.Fatal("a ready pair was refused", seed)
+		}
+		for id, e := range b.Entities {
+			if e.Kind != Actor {
+				continue
+			}
+			if b.isChild(id) {
+				sawChild = true
+				if b.closeReady(a, id) || b.closeReady(id, a) || len(b.closeLines(id, a)) != 0 {
+					t.Fatal("a child was offered a private evening", seed, id)
+				}
+				for _, parent := range e.Parents {
+					if b.closeReady(parent, id) || b.closeAdults(parent, id) {
+						t.Fatal("a parent and child were treated as grown-ups together", seed, parent, id)
+					}
+				}
+			}
+		}
+	}
+	if !sawChild {
+		t.Fatal("no child was seen")
+	}
+}
+
+func hasClosePair(b *Town) bool {
+	grown := b.closeGrown()
+	for i, id := range grown {
+		for _, other := range grown[i+1:] {
+			if b.closeFancy(id, other) && b.closeFancy(other, id) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func TestANoOrAStopEndsACloseEvening(t *testing.T) {
+	for seed := int64(1); seed <= 20; seed++ {
+		b := closeTown(t, seed)
+		if !hasClosePair(b) {
+			continue
+		}
+		a, z := closePair(t, b)
+		b.applyClose(Event{ActorID: a, Tick: b.now, Payload: EventPayload{Target: z, Dialogue: Exchange{
+			Statement: SpeechLine{Topic: "ask", Intent: closeIntent}, Delivery: "no",
+		}}})
+		if b.Close != nil {
+			t.Fatal("a no started an evening", seed)
+		}
+		if b.closeReady(a, z) {
+			t.Fatal("a no was asked again the same day", seed)
+		}
+		// A later day, a yes, then a stop, with no roll against the stop.
+		b.now += 24 * 60
+		if !hasClosePair(b) {
+			continue
+		}
+		a, z = closePair(t, b)
+		b.finishCloseAsk(a, z, true, b.now)
+		if b.Close == nil {
+			t.Fatal("a yes did not start the evening", seed)
+		}
+		b.applyClose(Event{ActorID: z, Tick: b.now, Payload: EventPayload{Target: a, Dialogue: Exchange{
+			Statement: SpeechLine{Topic: "stop", Intent: closeIntent}, Delivery: "stop",
+		}}})
+		if b.Close != nil {
+			t.Fatal("a stop did not end the evening", seed)
+		}
+	}
+}
+
+func TestALeaningNeverOverridesANo(t *testing.T) {
+	b := closeTown(t, 7)
+	a, z := closePair(t, b)
+	// Whatever the leanings, a recorded no stays a no.
+	b.changeBond(z, a, func(r *Bond) { r.CloseNo = townDay(b.now) })
+	if b.closeAgrees(z, a) || b.closeReady(a, z) {
+		t.Fatal("a leaning got past a no")
+	}
+}
+
+func TestSomeoneTooFarGoneIsLeftOut(t *testing.T) {
+	needs := ActivityRules{Needs: map[string]NeedRule{
+		"heavy-drink": {Relief: ActionRest, Stages: []NeedStage{{After: 10, Low: 1, High: 2}, {After: 30, Low: 3, High: 4}}},
+	}}
+	b := townWith(t, 5, TownVillage, 0, -1, closePack(needs)).town
+	a, z := closePair(t, b)
+	e := b.Entities[z]
+	e.ReliefAt = map[string]int64{"heavy-drink": b.now - 40}
+	e.WokeAt = b.now - 40
+	b.Entities[z] = e
+	if !b.tooFarGone(z) || b.closeReady(a, z) || b.canChoose(z) {
+		t.Fatal("someone too far gone was offered an evening")
+	}
+}
+
+func TestTownsfolkKeepACloseEveningByTheSameRules(t *testing.T) {
+	started := 0
+	for seed := int64(1); seed <= 24; seed++ {
+		b := closeTown(t, seed)
+		var a, z string
+		for i, id := range b.closeGrown() {
+			if id == b.playerID() {
+				continue
+			}
+			for _, other := range b.closeGrown()[i+1:] {
+				if other == b.playerID() {
+					continue
+				}
+				if b.closeFancy(id, other) && b.closeFancy(other, id) {
+					a, z = id, other
+					break
+				}
+			}
+			if a != "" {
+				break
+			}
+		}
+		if a == "" {
+			continue
+		}
+		// Use the same setup as the player pair, then let them act.
+		spot := b.Entities[a].Placement
+		for id, e := range b.Entities {
+			if e.Kind != Actor || id == a || id == z {
+				continue
+			}
+			e.Placement.Cell.X += 40
+			b.Entities[id] = e
+		}
+		o := b.Entities[z]
+		o.Placement = spot
+		o.Asleep = false
+		b.Entities[z] = o
+		ae := b.Entities[a]
+		ae.Asleep = false
+		b.Entities[a] = ae
+		b.now = 8 * 60
+		for _, p := range [][2]string{{a, z}, {z, a}} {
+			e := b.Entities[p[0]]
+			if e.DrawnTo == nil {
+				e.DrawnTo = map[string]int{}
+			}
+			e.DrawnTo[p[1]] = maxDrawn
+			e.Partner = p[1]
+			e.Asleep = false
+			b.Entities[p[0]] = e
+		}
+		start := b.now
+		for tick := start; tick < start+80; tick++ {
+			b.now = tick
+			if effect, ok := b.closeResident(a, z); ok {
+				b.applyClose(Event{ActorID: effect.entityID, Tick: tick, Payload: effect.payload})
+				if b.Close != nil || b.Entities[z].Bonds[a].CloseNo == townDay(tick) {
+					started++
+					break
+				}
+			}
+			if effect, ok := b.closeResident(z, a); ok {
+				b.applyClose(Event{ActorID: effect.entityID, Tick: tick, Payload: effect.payload})
+				if b.Close != nil || b.Entities[a].Bonds[z].CloseNo == townDay(tick) {
+					started++
+					break
+				}
+			}
+		}
+	}
+	if started == 0 {
+		t.Fatal("townsfolk never asked or answered")
+	}
+}
+
+func TestThePlayerCanStayOrStop(t *testing.T) {
+	var c *Coordinator
+	var b *Town
+	var player, z string
+	for seed := int64(1); seed <= 40; seed++ {
+		c = townWith(t, seed, TownVillage, 0, -1, closePack(ActivityRules{}))
+		b = c.town
+		player = b.playerID()
+		z = closePairSecond(b, player)
+		if z != "" {
+			break
+		}
+	}
+	if z == "" {
+		t.Fatal("no grown-up the player can fancy")
+	}
+	spot := b.Entities[player].Placement
+	for id, e := range b.Entities {
+		if e.Kind != Actor || id == player || id == z {
+			continue
+		}
+		e.Placement.Cell.X += 40
+		e.Asleep = false
+		b.Entities[id] = e
+	}
+	for _, id := range []string{player, z} {
+		e := b.Entities[id]
+		e.Placement = spot
+		e.Asleep = false
+		b.Entities[id] = e
+	}
+	b.now = 8 * 60
+	for _, p := range [][2]string{{player, z}, {z, player}} {
+		e := b.Entities[p[0]]
+		if e.DrawnTo == nil {
+			e.DrawnTo = map[string]int{}
+		}
+		e.DrawnTo[p[1]] = maxDrawn
+		e.Partner = p[1]
+		b.Entities[p[0]] = e
+	}
+	if !b.closeReady(player, z) {
+		t.Fatal("the player and a partner were not ready")
+	}
+	choices := b.closeLines(player, z)
+	found := false
+	for _, ch := range choices {
+		if ch.Line.Intent == closeIntent && ch.Line.Topic == "ask" {
+			found = true
+			effect := b.closeSpeak(player, z, ch)
+			b.applyClose(Event{ActorID: player, Tick: b.now, Payload: effect.payload})
+		}
+	}
+	if !found {
+		t.Fatal("the player was not offered a private evening")
+	}
+	if b.Close == nil && b.Entities[z].Bonds[player].CloseNo == 0 {
+		t.Fatal("the ask was neither accepted nor refused")
+	}
+	if b.Close != nil {
+		stop := DialogueChoice{Line: SpeechLine{Topic: "stop", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stop", "Let's stop.")}
+		effect := b.closeSpeak(player, z, stop)
+		b.applyClose(Event{ActorID: player, Tick: b.now, Payload: effect.payload})
+		if b.Close != nil {
+			t.Fatal("the player could not stop")
+		}
+	}
+}
+
+func closePairSecond(b *Town, player string) string {
+	for _, id := range b.closeGrown() {
+		if id != player && b.closeFancy(player, id) && b.closeFancy(id, player) {
+			return id
+		}
+	}
+	return ""
+}

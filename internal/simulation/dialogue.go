@@ -94,6 +94,9 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	if b.famished(view.ObserverID) {
 		return []DialogueChoice{b.askFoodChoice(view.ObserverID)} // Talk narrows to asking for food (famished.go).
 	}
+	if b.closeCompany() && (b.inClose(view.ObserverID, listener) || len(b.closeAnswerLines(view.ObserverID, listener)) > 0 || len(b.playLines(view.ObserverID, listener)) > 0 && b.Entities[view.ObserverID].Bonds[listener].Offer == "play-ask") {
+		return b.closeMenu(view.ObserverID, listener, nil) // A private evening, or an answer still owed (close_company.go).
+	}
 	const limit = 11
 	var choices []DialogueChoice
 	seen := make(map[string]bool)
@@ -103,6 +106,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 			seen[words] = true
 		}
 	}
+	add(b.roughChoice(view.ObserverID, listener))   // A rough line, when a pack allows it (rough_talk.go).
 	add(b.condoleLine(view.ObserverID, listener))   // A word of sympathy first (manners.go).
 	add(b.gravesideLine(view.ObserverID, listener)) // graveside.go
 	add(SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, b.lossGreeting(view.ObserverID, listener, b.greetWords()))
@@ -228,6 +232,9 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	for _, choice := range b.walkOutLines(view.ObserverID, listener) {
 		choices = append(choices, choice) // courtship.go
 	}
+	choices = append(choices, b.closeLines(view.ObserverID, listener)...)   // close_company.go
+	choices = append(choices, b.playLines(view.ObserverID, listener)...)    // agreed_play.go
+	choices = append(choices, b.openLines(view.ObserverID, listener)...)    // open_company.go
 	choices = append(choices, b.oldDaysLines(view.ObserverID, listener)...) // purposes.go
 
 	// Every other memory, newest first, under “Tell them about…”: the
@@ -471,6 +478,15 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 		if line.Intent == "respond" {
 			return b.respondCheckIn(view, listener, choice)
 		}
+		if line.Intent == closeIntent {
+			if playTopic(line.Topic) {
+				return b.playSpeak(view.ObserverID, listener, choice), nil
+			}
+			return b.closeSpeak(view.ObserverID, listener, choice), nil
+		}
+		if line.Intent == openIntent {
+			return b.openSpeak(view.ObserverID, listener, choice), nil
+		}
 		if line.Intent == "share" || line.Intent == "relay" {
 			effect, failure := b.transferReport(view, listener, line)
 			if failure == nil {
@@ -521,6 +537,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		return x
 	}
 	switch line.Intent {
+	case roughTalkIntent:
+		x.Reply, x.Statement = b.roughReply(speaker, listener), line
 	case hobbyAskIntent:
 		x.Reply, x.Statement = b.hobbyAskReply(), line // hobby_share.go
 	case hobbyInviteIntent:

@@ -43,8 +43,7 @@ func toneTopic(line SpeechLine) string {
 }
 
 func (b *Town) tonesFor(speaker, listener string) []string {
-	e := b.Entities[speaker]
-	if b.knowsForTalk(speaker, listener) && b.mourns(listener) == "" && (e.Outgoing >= traitMiddle || b.likes(speaker, listener)) {
+	if b.knowsForTalk(speaker, listener) && b.mourns(listener) == "" && (b.outgoingNow(speaker) >= traitMiddle || b.likes(speaker, listener)) {
 		return deliveries
 	}
 	return deliveries[:2]

@@ -1,5 +1,13 @@
 -- Player-facing phrases and easy-mode command hints.
 INSERT INTO pattern VALUES
+ ('rough-line','{exclamation:rough}! That''s {adjective:rough}.'),
+ ('rough-verb','Don''t {verb:rough} it.'),
+ ('rough-doing','This is {verb-ing:rough} my day.'),
+ ('rough-done','My day''s {verb-past:rough}.'),
+ ('rough-noun','What a {noun:rough}.'),
+ ('rough-funny','Ha. Fair enough.'),
+ ('rough-cold','I''d rather you didn''t talk like that.'),
+ ('drink-merry','You feel a little lighter.'),
  ('work-need-station','You need to stand at the {station} to {verb} {thing}.'),
  ('station-door','door'),
  ('long-keep-resting','You keep resting.'),

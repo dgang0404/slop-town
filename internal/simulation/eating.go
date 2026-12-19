@@ -13,7 +13,7 @@ import (
 // “The clerk eats the apple.” and remembers it. Hunger, and what a meal does
 // for someone, come in later steps; this one only records when each person
 // last ate. The street's food stand holds the first food.
-var eatingPhraseIDs = []string{"eat-done", "drink-done", "fail-not-food", "narr-actor-eats", "journal-saw-eat", "journal-outcome-verb-eat"}
+var eatingPhraseIDs = []string{"eat-done", "drink-done", "drink-merry", "fail-not-food", "narr-actor-eats", "journal-saw-eat", "journal-outcome-verb-eat"}
 
 // ActionEat eats food the actor carries.
 const ActionEat ActionKind = "eat"
@@ -42,19 +42,24 @@ func (b *Town) eat(actorID string, actor SpatialEntity, itemID string) (spatialE
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-not-carrying", "You aren't carrying that.")
 	}
 	return spatialEffect{kind: "item_eaten", payload: EventPayload{Target: itemID},
-		message:  b.eatLine(item) + b.togetherLine(b.mealCompanions(actorID, b.now)), // An egg is cracked open (food_eggs.go), shared (meals.go).
+		message:  b.eatLine(item) + b.togetherLine(b.mealCompanions(actorID, b.now)) + b.heavyAfter(actorID, item), // An egg is cracked open (food_eggs.go), shared (meals.go).
 		entityID: actorID, entity: actor}, nil
 }
 
 // ate takes eaten food out of the world and notes, on the eater as the
 // action leaves them, when they last ate.
 func (b *Town) ate(event Event, eater *SpatialEntity) {
-	drink := b.Entities[event.Payload.Target].Drink
+	item := b.Entities[event.Payload.Target]
+	drink := item.Drink
 	b.makeGone(event.Payload.Target)
 	b.toiletAfterMeal(event.ActorID, eater, drink, event.Tick)                                 // toilet.go
 	b.shareMeal(eater, event.ActorID, b.mealCompanions(event.ActorID, event.Tick), event.Tick) // meals.go
 	eater.AteBy = event.Tick + 1
 	eater.Hungry, eater.DaysUnfed = false, 0 // Fed: the ailment is put right (hunger.go, famished.go).
+	if looseningDrink(item) {
+		b.loosen(event.ActorID, eater)  // mild_drink.go
+		b.tookAle(event.ActorID, eater) // heavy_drink.go
+	}
 }
 
 // validFood checks the food marks: only items are food, only people eat,

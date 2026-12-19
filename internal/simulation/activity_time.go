@@ -21,7 +21,14 @@ func (b *Town) planActivity(id string, e SpatialEntity, p Proposal, a Activity) 
 	if !e.aware() || p.ByName || p.Args != (ActionArgs{}) {
 		return spatialEffect{}, b.targetUnavailable()
 	}
-	return spatialEffect{kind: "actor_waited", entityID: id, entity: e, message: b.jobLine(id, "start", map[string]string{"activity": a.Label})}, nil
+	message := b.jobLine(id, "start", map[string]string{"activity": a.Label})
+	if p.Action == "activity-show" {
+		b.tookShow(id, p.Action) // stage_show.go
+		if line := b.showLine(); line != "" && id == b.playerID() {
+			message += " " + line
+		}
+	}
+	return spatialEffect{kind: "actor_waited", entityID: id, entity: e, message: message}, nil
 }
 func (b *Town) betweenTurns(e SpatialEntity, action ActionKind, tick int64) bool {
 	a := b.activity(action)

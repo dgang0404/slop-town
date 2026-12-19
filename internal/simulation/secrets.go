@@ -40,7 +40,11 @@ func (b *Town) privateChoices(a, z string) []DialogueChoice {
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "bond", Topic: key}, Words: b.dateWords(a, line, d)})
 	}
 	if (e.Partner != "" || b.Entities[z].Partner != "") && b.willing(a, z, townDay(b.now)) && b.freeForTrip(a) && b.freeForTrip(z) && len(b.Businesses) > 0 {
-		choices = append(choices, b.invitation(a, z, "secret"))
+		if c, ok := b.openDateChoice(a, z); ok {
+			choices = append(choices, c) // An agreed date is not kept secret (open_company.go).
+		} else {
+			choices = append(choices, b.invitation(a, z, "secret"))
+		}
 	}
 	return choices
 }
@@ -78,17 +82,32 @@ func (b *Town) hearDate(id string, d DateEvidence) {
 func (b *Town) seeDate(e Event) {
 	a, z := e.ActorID, e.Payload.Target
 	t := b.Entities[a].OutTogether
-	if t == nil || t.Topic == "date" || t.Topic == "casual" || !b.adults(a, z) {
+	if t == nil || t.Topic == "date" || t.Topic == "casual" || t.Topic != "open" && !b.adults(a, z) || t.Topic == "open" && !b.closeAdults(a, z) {
 		return
 	}
 	if t.Topic == "secret" {
 		for _, id := range []string{a, z} {
-			if p := b.Entities[id].Partner; p != "" {
+			other := z
+			if id == z {
+				other = a
+			}
+			if p := b.Entities[id].Partner; p != "" && !b.openAllowsDate(id, other) {
 				b.changeBond(id, p, func(r *Bond) { r.Secret = true })
 			}
 		}
 	} else if e.Payload.Dialogue.Delivery != "yes" {
 		return
+	}
+	if t.Topic == "open" {
+		for _, id := range []string{a, z} {
+			other := z
+			if id == z {
+				other = a
+			}
+			if p := b.Entities[id].Partner; p != "" && b.Entities[id].Bonds[p].TellEach {
+				b.hearOpenDate(p, id, other, e.Tick)
+			}
+		}
 	}
 	for _, id := range b.sortedActors() {
 		if !b.Entities[id].aware() || id == a || id == z {

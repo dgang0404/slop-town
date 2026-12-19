@@ -92,6 +92,12 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.breakfast(id, e, tick, act); ok {
 		return effect // Breakfast at home first (meals.go).
 	}
+	if effect, ok := b.doseTurn(id, e, act); ok {
+		return effect // A pack dose, by the same rules (heavy_drink.go).
+	}
+	if effect, ok := b.showTurn(id, e, act); ok {
+		return effect // A stage show, by the same rules (stage_show.go).
+	}
 	if effect, ok := b.bedtime(id, e, tick, act); ok {
 		return effect // Home to bed, at their own time (night.go).
 	}
@@ -198,6 +204,9 @@ func (b *Town) outingPlan(id string, day int64) (place string, start, until int6
 		return place, start, closing
 	}
 	start = b.outingStart(id, day)
+	if place, ok := b.nightPlace(id, day); ok {
+		return place, max(start, 17*60), 0 // night_places.go
+	}
 	places := []string{b.InteriorID}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]

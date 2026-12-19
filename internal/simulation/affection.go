@@ -83,6 +83,9 @@ func (b *Town) advanceAffection(events []Event) {
 		if x.Reply != "" && thanks(x.Reply) {
 			b.warmTo(e.ActorID, e.Payload.Target)
 		}
+		if x.Statement.Intent == roughTalkIntent {
+			b.roughHeard(e.ActorID, e.Payload.Target, x.Reply) // rough_talk.go
+		}
 	}
 }
 
