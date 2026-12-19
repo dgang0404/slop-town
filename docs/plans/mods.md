@@ -29,7 +29,8 @@ A town where drugs are part of how it's built. It is not the base game's whimsic
     - **Explicit (XXX):** switched on in the pack's settings; fully described adults-only text.
     
     Either way it's between consenting adult characters only, and the pack is a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)).
-  - **Polyamory and ethical non-monogamy are part of the pack** (owner, 18 December 2026). The base game keeps casual dating and exclusive couples. How the pack does it is still to be planned with the owner; consent rules hold for everyone involved.
+  - **Polyamory and ethical non-monogamy are part of the pack** (owner, 18 December 2026). The base game keeps casual dating and exclusive couples. Consent rules hold for everyone involved.
+  - **How it works** (owner, 18 December 2026: both an open agreement and a household). Two grown-ups already seeing each other can agree, out loud, that each may see others, and whether they tell each other. A no leaves things as they were. Silence is not a yes. A date inside that agreement is not cheating. A date kept secret, or with someone the agreement ruled out, is cheating, and comes out the ways the base game already finds affairs out. A household of three or more is a further step: everyone who would live there says yes, and dating someone outside the household is cheating unless the household agreed otherwise. Nobody joins by a roll. Jealousy still happens. It can lead to talking, slowing down, changing the agreement, or ending it. A leaning colours how someone asks or sulks, and never overrides a no. Who wants this is seeded, the same for the player and townsfolk. Someone who only wants exclusivity is not pressed. Only grown-ups, never relatives.
   - **Intimacy goes deep, with choices as it happens** (owner, 15 December 2026). Since this is a mod anyway, dating and intimacy go deep: the pack adds to the base game's dates and relationships ([relationships](relationships.md)), and intimacy itself is played, not skipped.
     - **A scene of choices,** like a conversation: the pace, what you say, what you'd like, checking in with your partner, slowing down or stopping. In the explicit setting the choices and the text are explicit. In fade to black there are fewer, gentler choices ("stay the night", "take it slow"), and the scene cuts away.
     - **It goes different ways.** Your partner answers by their nature, mood, attraction, how much they like and trust you, and how the night has gone, with seeded rolls. It can be tender, passionate, awkward, funny, or fall flat. Either of you can stop at any time, and stopping is always respected.
@@ -340,6 +341,8 @@ Every 18+ pack (the grown-up pack, and any other marked adult) never ships with 
 - **In the game, a second check:** the first time an adult pack is ticked, the game asks the player to confirm they're 18 or over. A save with one names it, and opening that save asks again on a new machine.
 - **Multiplayer:** a server with an adult pack says so before anyone joins, and joining asks for the same confirmation ([difficulty in parts](difficulty.md)).
 
+**Where the adult files are kept** (owner, 18 December 2026). The adult pack files live in their own local git repository beside the game, at `../slop-town-adult` from the game folder, with no remote until the owner chooses one. Nothing adult goes in the base game's files or its download. The game's `mods/` folder is ignored by git, so the packs are linked there to play and to check. The base repository only gets the plain machinery: the adult mark, the age check, a way for a pack to bring its own lines, and mild drink.
+
 ## Bundles (owner request, 14 December 2026)
 
 With many packs, some stack better than others. Named bundles say which go together, so a player can pick one and a modder can make their own. Not designed in detail or built.
@@ -428,5 +431,7 @@ The `go test ./...` suite (internal/simulation 380 s), the phase 0 check script 
 2. ~~Should drinking tie into feelings and relationships?~~ Settled on 30 November 2026: drinking changes levels such as charm, intellect, strength and how outgoing someone is, with a small roll to go the opposite way, and opens funny lines whose results differ. The mod carries its own narration.
 3. ~~Which example mod first?~~ Settled on 30 November 2026: a murder mystery mod first, then the grown-up mod. See “Order”.
 4. ~~Charm, intellect and strength aren't levels yet. Add them first?~~ Settled: all the levels belong in the game in time; see [stats](stats.md).
+5. ~~How do polyamory and ethical non-monogamy work in the grown-up pack?~~ Settled on 18 December 2026: both an open agreement, pair by pair, and a household of three or more. See “A grown-up mod”.
+6. ~~Where are the adult files kept?~~ Settled on 18 December 2026: their own local git repository beside the game, with no remote until the owner chooses one. See “Where the adult files are kept”.
 
 The `go test ./...` suite (internal/simulation 133 s), the phase 0 check script and the seed-42 smoke command passed for this change. The smoke hash repeated unchanged.
