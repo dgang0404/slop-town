@@ -12,7 +12,7 @@ var shopLines = []string{"room-counter", "room-card"}
 var roomDetails = []string{"room-trail", "room-sill", "room-colour", "room-nail", "room-low-writing", "room-crack", "room-mends", "room-hidden", "room-door-back"}
 
 func descriptionIDs() []string {
-	return slices.Concat(roomLines, homeLines, shopLines, roomDetails, objectLines, todayIDs, passageIDs())
+	return slices.Concat(roomLines, homeLines, shopLines, roomDetails, objectLines, todayIDs, closerIDs, passageIDs())
 }
 
 func (b *Town) fragment(ids []string, m wordMoment, vars map[string]string) string {

@@ -19,11 +19,15 @@ func withProperNames(out io.Writer, names []string) io.Writer {
 	if len(names) == 0 {
 		return out
 	}
+	return properNames{out, personNames(names)}
+}
+
+func personNames(names []string) *strings.Replacer {
 	var pairs []string
 	for _, name := range names {
 		pairs = append(pairs, "the "+name, name, "The "+name, name)
 	}
-	return properNames{out, strings.NewReplacer(pairs...)}
+	return strings.NewReplacer(pairs...)
 }
 
 func (p properNames) Write(b []byte) (int, error) {

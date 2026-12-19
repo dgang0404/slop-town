@@ -165,8 +165,8 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 
 | # | Item | Plan | Status |
 | --- | --- | --- | --- |
-| C1 | "Town map" and "Look closer" in the Up/Down + Enter menu | [terminal](terminal.md), [travel](travel.md) | ready now |
-| C2 | `examine 2` with a richer description, costing a turn | [terminal](terminal.md), step 2 | ready now; richer words improve it later |
+| C1 | "Town map" and "Look closer" in the Up/Down + Enter menu | [terminal](terminal.md), [travel](travel.md) | built on terminal |
+| C2 | `examine 2` with a richer description, costing a turn | [terminal](terminal.md), step 2 | built on terminal |
 | C3 | One free action per turn on hard and above | [difficulty](difficulty.md) | ready now |
 | C4 | A drawn town map, the field on it | [travel](travel.md) | after C1 |
 | C5 | Mouse: hover looks, click examines, `mouse off` | [terminal](terminal.md), step 3 | after C2 |
@@ -174,7 +174,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | C5b | The game window: hidden until a game starts, slides in and the screen reflows, free art in the client, animation can be turned off | [pastimes](pastimes.md), "The game window" | before D4b's first full game; the card games can use it at once |
 | C6 | Choosing a font | [terminal](terminal.md) | anytime |
 | C7 | The web view (`slopview`): what's next on its list, such as a grouped Walk to list | [tile view](tile-view.md) | anytime |
-| C8 | The action button: pick a person or thing near you, get everything you can do with it; the whole game playable from the page's buttons alone, or the terminal alone | [terminal](terminal.md), "The action button" | with C1 and C2, before C5 and the playtest build |
+| C8 | The action button: pick a person or thing near you, get everything you can do with it; the whole game playable from the page's buttons alone, or the terminal alone | [terminal](terminal.md), "The action button" | Act built on terminal, whole-game controls and play checks in progress |
 
 ## Stream D: games and hobbies
 

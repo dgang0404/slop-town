@@ -186,7 +186,9 @@ Checks (14 December 2026), with bug collecting, several stories, the quotes take
 - The number is read from what the character sees at that moment, so it costs nothing.
 - `TestCommandsByMapTag` checks both kinds.
 
-**Step 2, examining closer.** `examine 2`, or `examine the door`, spends a turn and gives a richer description of that one person or doorway, from what the character can see: how they stand, what they're wearing and doing, and how the doorway looks in this light ([richer words](richer-words.md)). On two keys, it's a "Look closer" menu listing the same numbers and doors. A plain `look` stays free.
+**Step 2, examining closer (C2 built on terminal, 19 December 2026).** `examine 2`, or `examine the door`, spends a turn and gives a richer description of that one person or doorway, from what the character can see: how they stand, what they're wearing and doing, and how the doorway looks in this light ([richer words](richer-words.md)). On two keys, it's a "Look closer" menu listing the same numbers and doors. A plain `look` stays free.
+
+The simulation samples posture at the turn of the examination. A nearby person’s clothing detail is seeded for the day, alongside the existing lines for what they’re doing. Clothing here is description only. A doorway changes with the light and whether it is open. Fine details need good light and reach. People sharing a square share its tag, so a typed examination asks which one. Look closer gives each their own choice.
 
 **Step 3, the mouse (optional).** Many terminals can report the mouse. With it on, resting the pointer over a number or a door on the map prints that closer look. It's only a shortcut to step 2, so nothing depends on a mouse, and the two-key menu and the typed command stay the way in for screen-reader players. It's off where the terminal can't report the mouse, and it never moves the cursor or scrolls away what's been printed.
 
@@ -207,9 +209,7 @@ Checks (14 December 2026), with bug collecting, several stories, the quotes take
 
 ## The action button (owner request, 18 December 2026)
 
-Not built. Roadmap step 9, item C8. The page has buttons for walking in each direction and for waiting, but none for doing something with the people and things around you. The owner wants one that gives every action available with a given thing, so the game can be played entirely in the terminal and also entirely with the page's buttons.
-
-**What there is now.** The terminal's Up/Down + Enter menu already opens a person or thing to what can be done with it (`actionTree`, `action_groups.go`). The page has the same tree as a "Do something…" drop-down, with separate controls for Walk to, Go into, Go home and Talk. Both start from the kind of action, in a long list, and not from what's beside you.
+**C8 in progress on terminal, 19 December 2026.** Act opens from the first arrow choice, `act`, `act 2` or the shared page’s Act button. Press A outside typing fields on the page. The simulation groups the available actions by visible target in reach order. A single nearby target opens directly with the others still available. Both the gift and its recipient offer the handover. Held items also get their read and use actions where available. The page keeps replies and follow-up choices together and gives access to the rest of the menu under All commands. The shared page still starts after the preview.
 
 **The button.**
 - **An Act button with the walking buttons,** with its own key. The key is chosen when it's built, so it doesn't clash with typing or the walking keys.
@@ -232,3 +232,13 @@ Not built. Roadmap step 9, item C8. The page has buttons for walking in each dir
 - a test checks that every command the terminal's menu offers can also be reached from the page's buttons, in several towns and situations, with a pack on too;
 - one whole day, including work, shopping, a meal, a conversation and a card game, is played with the page's buttons alone, and again in the terminal alone;
 - both are checked at phone width and with a screen reader.
+
+## Step 9 progress
+
+- C1 built. The terminal and shared page offer Town map and Look closer through the same menu. Town map keeps reading separate from choosing a known destination where fast travel is allowed. Look closer puts numbered people first, then other examinable targets including doors. Opening either menu takes no turn.
+- Checked the build, vet and short tests for cmd/sloptown. Used Up/Down and Enter in 120- and 40-column terminals and Chrome at 1300 and 375 pixels. The map left the time alone. Examining a chair and a house door took one minute each. Checked the page’s live announcement text. A real screen reader is still untested.
+- C2 built. Fixed a shared map number always examining the first person. Build, vet and short tests passed for simulation, storage/lexicon and cmd/sloptown. Rebuilt and checked the catalog. Played seed 42 at both terminal and page widths above. Examined a door at dawn and a person in the morning. Both took one minute. No printouts recorded.
+- C8 partly built. Act and conversations work from the shared list. The page now follows the terminal’s handling of personal names. Build, vet and short tests passed for simulation, cmd/sloptown and view. Compared the menu commands in three towns at home and outside, including example-lists. Played Act with both terminal and page widths above. Walked over to Caspian and exchanged greetings on the page. Card window tests passed.
+- C8 saved games built for easy and medium visits with `-db`. Saved games creates the next unused numbered copy and switches between copies and the original. On the page choose Act, then All commands. Build, vet and short tests passed for cmd/sloptown. Tried both widths in the terminal and on the page. A copy at 5:00 and the original at 5:01 each kept their time. The page still needs a terminal to start the visit.
+- C8 also has My day (shift, tasks, mentor, places, hobbies, money and carried items when present), Wait longer, and Settings (difficulty, map key, narration, autoplay and animations). Checked build, vet and short tests for cmd/sloptown. Changed autoplay both ways, checked the shift and waited from 5:00 to 6:00 in both widths in both interfaces.
+- Next, finish C8. Start the shared page before the preview in town.go and let the buttons start the game. Check commands still outside the menu, especially custom durations and text entry. Play a day each way including work, shopping, a meal, talk and the card window. Check with a screen reader, which is unavailable here. Then C3, G1, C4–C7. No uncommitted work.

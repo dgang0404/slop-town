@@ -99,8 +99,9 @@ The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) 
   
   `TestCommandsByMapTag` checks that travel's numbers aren't read as people.
 
-Not yet:
-- "Town map" in the Up/Down + Enter menu;
+**C1 built.** Town map is in the Up/Down + Enter menu and in the shared page. Choose Read the town map or pick a known destination by number and name. Without fast travel the menu opens the map directly. Checks are in [terminal](terminal.md#step-9-progress).
+
+Still to come
 - a drawn map rather than a list;
 - the field;
 - mouse hover.

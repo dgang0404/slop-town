@@ -16,13 +16,16 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 	const player = "town/player"
 	moveTo(c.town, player, c.town.Entities[porter].Placement) // Beside them at work.
 	examine := spatialProposal(c, "from-street", ActionExamine, ActionArgs{Target: porter})
+	want := named(c.town, "You find the porter standing.")
+	if line := c.town.closerAppearance(porter, c.town.Entities[porter].Placement.Cell, true); line != "" {
+		want += " " + line
+	}
 	first := c.Submit(player, examine)
-	if first.Status != "accepted" || first.Message != named(c.town, "You find the porter standing.") ||
+	if first.Status != "accepted" || first.Message != want ||
 		!inReach(c.town.Entities[player].Placement.Cell, c.town.Entities[porter].Placement.Cell) {
 		t.Fatal(first)
 	}
-	// Up close a look finds a detail, when the person has one (full-town
-	// people don't yet: full-town-cleanup.md).
+	// Up close a look finds a detail, when the person has one.
 	withTraits(c.town, porter, func(e *SpatialEntity) { e.CloseDetail = "one sleeve frayed at the seam" })
 	second := c.Submit(player, spatialProposal(c, "up-close", ActionExamine, examine.Args))
 	if second.Status != "accepted" || !strings.HasPrefix(second.Message, named(c.town, "You find the porter standing, one sleeve frayed at the seam.")) {

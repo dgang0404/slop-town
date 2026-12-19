@@ -138,3 +138,12 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 .card.red { color: #b3261e }
 .game-note { color: var(--muted); font-size: 14px }
 @media (max-width: 900px) { #game { flex: none } }
+
+#act { display: block; margin: 10px auto 0; min-width: 146px; color: var(--amber); font-weight: bold }
+#act kbd { margin-left: .5em; border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px }
+#act-dialog { width: min(30rem, 92vw); max-height: 85dvh; overflow-wrap: anywhere }
+#act-dialog h2 { color: var(--amber); margin-bottom: .6rem }
+#act-reply { white-space: pre-wrap; max-height: 28dvh; overflow: auto }
+#act-list { display: grid; gap: .4rem; margin: .65rem 0 }
+#act-list button { min-height: 44px; text-align: left; white-space: normal }
+#act-close { width: 100% }

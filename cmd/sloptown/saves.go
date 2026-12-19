@@ -5,8 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -79,7 +82,7 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 		fmt.Fprintln(out, "This visit isn't being saved. Start with -db PATH to keep a save you can copy.")
 		return true, nil
 	case line == "saves":
-		copies, err := filepath.Glob(slotPath(s.savePath, "*"))
+		copies, err := s.slots()
 		if err != nil {
 			return true, err
 		}
@@ -89,7 +92,7 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 		}
 		fmt.Fprintln(out, "Your saved copies")
 		for _, c := range copies {
-			fmt.Fprintln(out, "  "+c)
+			fmt.Fprintln(out, "  "+slotPath(s.savePath, c))
 		}
 		return true, nil
 	}
@@ -99,7 +102,7 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 		return true, nil
 	}
 	dest := slotPath(s.savePath, name)
-	switch err := storage.CopySave(s.savePath, dest); {
+	switch err := storage.CopySave(s.currentSave(), dest); {
 	case errors.Is(err, storage.ErrSaveExists):
 		fmt.Fprintf(out, "There is already a saved copy called %s.\n", name)
 	case err != nil:
@@ -139,4 +142,114 @@ func listWords(names []string) string {
 		return words[0]
 	}
 	return strings.Join(words[:len(words)-1], ", ") + " and " + words[len(words)-1]
+}
+
+func (s townSession) currentSave() string {
+	if s.activeSave != nil {
+		return *s.activeSave
+	}
+	return s.savePath
+}
+
+// A copy keeps the original stem even when saved from another slot.
+// Treat punctuation in the directory and stem literally.
+func (s townSession) slots() ([]string, error) {
+	entries, err := os.ReadDir(filepath.Dir(s.savePath))
+	if err != nil {
+		return nil, err
+	}
+	base := filepath.Base(s.savePath)
+	ext := filepath.Ext(base)
+	prefix := strings.TrimSuffix(base, ext) + "-"
+	var names []string
+	for _, entry := range entries {
+		if !entry.Type().IsRegular() {
+			continue
+		}
+		name, ok := strings.CutPrefix(entry.Name(), prefix)
+		if !ok {
+			continue
+		}
+		name, ok = strings.CutSuffix(name, ext)
+		if ext == "" && (name == "wal" || name == "journal" || name == "shm") {
+			continue
+		}
+		if ok && slotName.MatchString(name) && strings.ToLower(name) == name {
+			names = append(names, name)
+		}
+	}
+	return names, nil
+}
+
+func (s townSession) slotMenu(scene simulation.Scene) []menuChoice {
+	if s.savePath == "" || simulation.NoTakeBacks(scene.Difficulty) {
+		return nil
+	}
+	names, err := s.slots()
+	if err != nil {
+		return []menuChoice{{label: "List saved copies", value: "saves"}}
+	}
+	next := 1
+	for slices.Contains(names, "slot-"+strconv.Itoa(next)) {
+		next++
+	}
+	name := "slot-" + strconv.Itoa(next)
+	out := []menuChoice{{label: "Save a new copy as " + name, value: "save as " + name}, {label: "List saved copies", value: "saves"}}
+	if s.currentSave() != s.savePath {
+		out = append(out, menuChoice{label: "Continue the original save", value: "load original"})
+	}
+	for _, name := range names {
+		if slotPath(s.savePath, name) != s.currentSave() {
+			out = append(out, menuChoice{label: "Continue " + name, value: "load slot " + name})
+		}
+	}
+	return out
+}
+
+func (s townSession) loadSlot(out io.Writer, line string) bool {
+	if s.savePath == "" || s.openSlot == nil {
+		fmt.Fprintln(out, "There is no save open.")
+		return false
+	}
+	current, err := s.observe()
+	if err != nil {
+		fmt.Fprintln(out, "Could not read this game.")
+		return false
+	}
+	if simulation.NoTakeBacks(current.Difficulty) {
+		fmt.Fprintln(out, "There are no take-backs on this level.")
+		return false
+	}
+	dest := s.savePath
+	name := "the original save"
+	if line != "load original" {
+		name = strings.TrimPrefix(line, "load slot ")
+		names, err := s.slots()
+		if err != nil || !slices.Contains(names, name) {
+			fmt.Fprintln(out, "No such saved copy.")
+			return false
+		}
+		dest = slotPath(s.savePath, name)
+	}
+	scene, err := s.openSlot(dest)
+	if err != nil {
+		fmt.Fprintln(out, "Could not open that save.", err)
+		return false
+	}
+	if s.waits != nil {
+		*s.waits = waitLeft{}
+	}
+	if n := s.narrator; n != nil {
+		if n.notices != nil {
+			*n.notices = walkNotices{interactive: n.notices.interactive}
+		}
+		*n = turnNarrator{style: n.style, pretty: n.pretty, bold: n.bold, animate: n.animate, autoplay: n.autoplay, notices: n.notices, town: sessionTown(s)}
+	}
+	if s.refreshMap != nil {
+		s.refreshMap()
+	}
+	fmt.Fprintln(out, "Continuing "+name+".")
+	s.showScene(out, scene)
+	s.showGameWindow(out, false)
+	return true
 }

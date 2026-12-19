@@ -130,6 +130,10 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			if b.eats() {
 				offer(ActionEat, args) // eating.go
 			}
+			if b.Entities[target.Ref].Placement.HolderID == actorID {
+				offer(ActionUse, args)
+				offer(ActionRead, args)
+			}
 			offer(ActionTake, args)
 			offer(ActionDiscreetTake, args)
 			offer(ActionDrop, args)
@@ -137,8 +141,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 				if b.Entities[dest.Ref].Kind == Container {
 					offer(ActionPut, ActionArgs{Target: target.Ref, Container: dest.Ref})
 				}
-				// Giving is offered to someone who asked this actor for just this.
-				if b.Entities[dest.Ref].Kind == Actor && b.Entities[target.Ref].Placement.HolderID == actorID && b.askedFor(dest.Ref, actorID, target.Ref) {
+				// The same handover is possible with or without a request.
+				if b.Entities[dest.Ref].Kind == Actor && b.Entities[target.Ref].Placement.HolderID == actorID {
 					offer(ActionGive, ActionArgs{Target: target.Ref, Container: dest.Ref})
 				}
 			}

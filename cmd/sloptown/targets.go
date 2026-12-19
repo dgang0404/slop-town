@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
@@ -344,4 +345,41 @@ func usesWhatYouCarry(action simulation.ActionKind) bool {
 		return true
 	}
 	return false
+}
+
+// A number identifies a square. Keep the people from the displayed view
+// together until the player says which one they meant.
+func (s townSession) examineNumber(line string, scene *simulation.Scene) (townCommand, bool) {
+	tag, ok := strings.CutPrefix(line, "examine ")
+	if !ok || len(tag) != 1 || tag[0] < '1' || tag[0] > '9' {
+		return townCommand{}, false
+	}
+	if scene == nil {
+		if s.observe == nil {
+			return townCommand{}, false
+		}
+		current, err := s.observe()
+		if err != nil {
+			return townCommand{}, false
+		}
+		scene = &current
+	}
+	target := promptChoice{phrase: "person at number " + tag}
+	for _, p := range scene.People {
+		if p.Tag != tag {
+			continue
+		}
+		label := p.Name
+		if p.State != "" {
+			label += ", " + p.State
+		}
+		target.options = append(target.options, promptOption{ref: p.Ref, label: label})
+	}
+	if len(target.options) == 0 {
+		return townCommand{}, false
+	}
+	if len(target.options) == 1 {
+		target.ref = target.options[0].ref
+	}
+	return townCommand{Proposal: simulation.Proposal{Action: simulation.ActionExamine, Args: simulation.ActionArgs{Target: tag}}, target: target}, true
 }

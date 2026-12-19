@@ -25,6 +25,8 @@ async function request(path, options) {
 function endGame(message) {
   if (gameEnded) return;
   gameEnded = true;
+  el("act").disabled = true;
+  el("act-dialog").close();
   el("status").textContent = message;
   el("reconnect").hidden = true;
   wake();
@@ -495,8 +497,81 @@ controls.addEventListener("click", event => {
   if (key) act(key);
 });
 el("retry").onclick = () => { if (pending) submit(pending); };
+// Act reads the terminal menu on opening and after each choice. The next
+// prompt can be a reply, a clarification, or a fresh set of actions.
+const actDialog = el("act-dialog");
+const actList = el("act-list");
+const actReply = el("act-reply");
+let actRevision = 0;
+el("act").onclick = () => openAct();
+el("act-close").onclick = () => actDialog.close();
+actDialog.onclose = () => { if (!actDialog.open) ++actRevision; };
+actDialog.onkeydown = event => {
+  if (!["ArrowUp","ArrowDown"].includes(event.key)) return;
+  event.preventDefault();
+  const buttons = [...actDialog.querySelectorAll("button:enabled")];
+  const at = buttons.indexOf(document.activeElement);
+  const delta = event.key === "ArrowDown" ? 1 : -1;
+  buttons[(at + delta + buttons.length) % buttons.length].focus();
+};
+
+function actLevel(title, choices, back) {
+  el("act-title").textContent = title;
+  actList.replaceChildren();
+  const add = (label, select) => {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.onclick = select;
+    actList.append(button);
+  };
+  const here = () => actLevel(title, choices, back);
+  for (const item of choices) {
+    add(item.label, () => {
+      if (item.items) actLevel(item.label.replace(/…$/, ""), item.items, here);
+      else openAct(item.value);
+    });
+  }
+  if (back) add("Back", back);
+  actDialog.scrollTop = 0;
+  actList.firstElementChild?.focus({preventScroll:true});
+}
+
+async function openAct(command) {
+  if (busy || pending || gameEnded) return;
+  const revision = ++actRevision;
+  actList.replaceChildren();
+  el("act-title").textContent = "Act";
+  actReply.textContent = "";
+  if (!actDialog.open) actDialog.showModal();
+  try {
+    let after;
+    if (typeof command === "string") {
+      after = (await (await request("/terminal?after=" + transcriptEnd)).json()).end;
+      if (revision !== actRevision) return;
+      await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(command)});
+    }
+    // The loop answers only once the command is finished.
+    const tree = await (await request("/menu")).json();
+    if (revision !== actRevision) return;
+    if (after !== undefined) {
+      const reply = await (await request("/terminal?after=" + after)).json();
+      if (revision !== actRevision) return;
+      actReply.textContent = reply.text.trim();
+      actReply.scrollTop = 0;
+      wake();
+    }
+    const local = tree.find(item => item.act);
+    const choices = local ? [...local.items, {label:"All commands…",items:tree.filter(item => !item.act)}] : tree;
+    actLevel(local ? "Act" : "Choose", choices);
+  } catch (err) {
+    if (revision === actRevision) actReply.textContent = err.message;
+  }
+}
+
 document.addEventListener("keydown", event => {
+  if (el("act-dialog").open) return;
   if (event.target.closest("select,input,textarea,#scrollback") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key.toLowerCase() === "a" && !event.repeat && !el("act").hidden) { event.preventDefault(); openAct(); return; }
   if (event.key === " " && event.target.closest("button,summary")) return;
   if (Object.hasOwn(keys,event.key)) {
     event.preventDefault();
@@ -647,6 +722,7 @@ try {
   draw(first);
   drawActions(first);
   busy = false;
+  el("act").hidden = !first.terminal;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
   while (!gameEnded) {
     await new Promise(resolve => { wake = resolve; setTimeout(resolve, pause()); });

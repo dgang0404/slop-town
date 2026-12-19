@@ -67,22 +67,20 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 			}
 		}
 	}
-	setting := "narration story"
-	if s.narrator.style == "story" {
-		setting = "narration brief"
-	}
 	var more []menuChoice
 	for _, c := range []menuChoice{{label: "calendar", value: "calendar"}, {label: "story", value: "story"}, {label: "journal", value: "journal"}, {label: peopleCommand, value: peopleCommand},
 		{label: "journal accounts", value: "journal accounts"}, leads, {label: firstSightingsCommand, value: firstSightingsCommand}, {label: lastSightingsCommand, value: lastSightingsCommand},
-		{label: "export journal", value: "export journal"}, {label: "export illustrated journal", value: "export illustrated journal"}, {label: setting, value: setting}, {label: "help", value: "help"}, {label: "quit", value: "quit"}} {
+		{label: "export journal", value: "export journal"}, {label: "export illustrated journal", value: "export illustrated journal"}, {label: "help", value: "help"}, {label: "quit", value: "quit"}} {
 		c.label = noted(c.label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.
 		more = append(more, c)
 	}
-	if scene.Purse != "" {
-		more = append([]menuChoice{{label: "count money", value: "count money"}}, more...)
-	}
 	look := menuChoice{label: noted("look", scene.Difficulty, scene.WorkBench), value: "look"}
-	choices = append([]menuChoice{look}, actionTree(options, scene)...)
+	if items := actMenu(scene, sessionTown(s), options, ""); len(items) > 0 {
+		choices = append(choices, menuChoice{label: actLabel, items: items})
+	}
+	choices = append(choices, look)
+	choices = append(choices, observationMenu(scene, options)...)
+	choices = append(choices, actionTree(options, scene)...)
 	for _, o := range options {
 		if o.Action == simulation.ActionWork {
 			for _, line := range []string{"work easy", "work hard", "work choices", "work sort", "work until something happens"} {
@@ -91,8 +89,24 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 			break
 		}
 	}
+	choices = append(choices, s.personalMenu(scene, options)...)
+	if saves := s.slotMenu(scene); len(saves) > 0 {
+		choices = append(choices, menuChoice{label: "Saved games…", items: saves})
+	}
 	choices = append(choices, menuChoice{label: "Journal and more…", items: more})
+	if len(scene.Townsfolk) > 0 {
+		nameMenu(choices, personNames(scene.Townsfolk))
+	}
 	return choices, &scene, nil
+}
+
+// The page and the keyboard editor render their own labels outside the
+// transcript writer. The underlying command stays exactly as offered.
+func nameMenu(choices []menuChoice, names *strings.Replacer) {
+	for i := range choices {
+		choices[i].label = names.Replace(choices[i].label)
+		nameMenu(choices[i].items, names)
+	}
 }
 
 // menuItems is the menu as the page's terminal box offers it.
@@ -110,10 +124,70 @@ func menuItems(menu menuSource) []view.MenuItem {
 func asMenuItems(choices []menuChoice) []view.MenuItem {
 	items := make([]view.MenuItem, len(choices))
 	for i, c := range choices {
-		items[i] = view.MenuItem{Label: c.label, Value: c.value}
+		items[i] = view.MenuItem{Label: c.label, Value: c.value, Act: c.label == actLabel}
 		if c.items != nil {
 			items[i].Items = asMenuItems(c.items)
 		}
+	}
+	return items
+}
+
+// observationMenu uses the same tags as the two printed lists. A place
+// number belongs to travel and a person number belongs to the local map.
+func observationMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
+	var items []menuChoice
+	if m := scene.TownMap; m != nil {
+		read := menuChoice{label: "Town map", value: "town map"}
+		if scene.FastTravel {
+			destinations := []menuChoice{{label: "Read the town map", value: read.value}}
+			for _, st := range m.Streets {
+				for _, p := range st.Places {
+					destinations = append(destinations, menuChoice{label: "Travel to " + p.Tag + " · " + p.Name + " · " + st.Name, value: "travel to " + p.Tag})
+				}
+			}
+			if len(destinations) > 1 {
+				read = menuChoice{label: "Town map…", items: destinations}
+			}
+		}
+		items = append(items, read)
+	}
+	examinable := map[string]bool{}
+	for _, o := range options {
+		if o.Action == simulation.ActionExamine {
+			examinable[o.Args.Target] = true
+		}
+	}
+	var closer []menuChoice
+	tagged := map[string]bool{}
+	count := map[string]int{}
+	for _, p := range scene.People {
+		count[p.Tag]++
+	}
+	for _, p := range scene.People {
+		if !examinable[p.Name] {
+			continue
+		}
+		label := p.Tag + " · " + p.Name
+		if p.State != "" {
+			label += ", " + p.State
+		}
+		target := p.Tag
+		if count[p.Tag] > 1 {
+			target = p.Name
+		}
+		closer = append(closer, menuChoice{label: label, value: "examine " + target})
+		tagged[p.Name] = true
+	}
+	// Include every other observed target, including doors with custom
+	// names and people beyond the last number.
+	for _, o := range options {
+		if o.Action == simulation.ActionExamine && !tagged[o.Args.Target] {
+			cmd := sceneCommand(o, scene)
+			closer = append(closer, menuChoice{label: cmd, value: cmd})
+		}
+	}
+	if len(closer) > 0 {
+		items = append(items, menuChoice{label: "Look closer…", items: closer})
 	}
 	return items
 }
