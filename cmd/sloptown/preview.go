@@ -10,6 +10,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
@@ -61,7 +62,12 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 			fmt.Fprintln(out, "Type regenerate to draw another town, or any command to begin in this one.")
 			fmt.Fprintln(out)
 		}
-		line, err := r.ReadString('\n')
+		line, err, pending := previewLine(r, responseLimit(setup.Difficulty))
+		if pending != nil {
+			// Leave the incoming command for play. The normal response
+			// timer can now advance the town while we wait for it.
+			return seed, pending, "", nil
+		}
 		if arg, ok := strings.CutPrefix(strings.ToLower(strings.TrimSpace(line)), "job "); ok {
 			switch arg {
 			case "none":
@@ -94,4 +100,41 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 		}
 		seed = simulation.NextSeed(seed)
 	}
+}
+
+// A timed preview gets one prompt to choose a job. If it expires, keep
+// the seed's choice. Only one reader ever owns the input at a time.
+func previewLine(r *bufio.Reader, limit time.Duration) (string, error, io.Reader) {
+	if limit <= 0 {
+		line, err := r.ReadString('\n')
+		return line, err, nil
+	}
+	type result struct {
+		line string
+		err  error
+	}
+	read := make(chan result, 1)
+	go func() { line, err := r.ReadString('\n'); read <- result{line, err} }()
+	select {
+	case p := <-read:
+		return p.line, p.err, nil
+	case <-time.After(limit):
+		return "", nil, &pendingPreview{next: func() io.Reader {
+			p := <-read
+			return io.MultiReader(strings.NewReader(p.line), r)
+		}}
+	}
+}
+
+type pendingPreview struct {
+	next func() io.Reader
+	in   io.Reader
+}
+
+func (p *pendingPreview) Read(buf []byte) (int, error) {
+	if p.in == nil {
+		p.in = p.next()
+		p.next = nil
+	}
+	return p.in.Read(buf)
 }
