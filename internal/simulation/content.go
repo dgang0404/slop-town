@@ -72,6 +72,8 @@ type Pack struct {
 	Shadow           *ShadowRates          `json:"shadow,omitempty"`
 	Words            []TaggedWord
 	Voice            map[string]string // How the pack tells catalog lines, by id (pack_voice.go).
+	Lines            map[string]string // Lines the pack brings of its own (pack_lines.go).
+	Adult            bool              // The pack is for adults.
 }
 
 // TownContent is the lists a town was made with, and the packs that made them.
@@ -102,6 +104,9 @@ type TownContent struct {
 	Words            []TaggedWord        `json:",omitempty"`
 	Voice            map[string]string   `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
 	VoiceFrom        map[string]string   `json:",omitempty"` // Which pack each voice line came from, for the marked printouts (trace.go).
+	Lines            map[string]string   `json:",omitempty"` // Lines the packs brought of their own (pack_lines.go).
+	LinesFrom        map[string]string   `json:",omitempty"` // Which pack each of those lines came from.
+	AdultPacks       []string            `json:",omitempty"` // Packs marked for adults, sorted. The save names them.
 }
 
 var contentID = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`)
@@ -134,6 +139,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		}
 		seen[p.Ref.ID] = true
 		c.Packs = append(c.Packs, p.Ref)
+		if p.Adult {
+			c.AdultPacks = append(c.AdultPacks, p.Ref.ID)
+		}
 		var err error
 		if c.BasementReasons, err = applyList(c.BasementReasons, p.BasementReasons, func(r HardLuck) string { return r.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, basement reasons: %w", p.Ref.ID, err)
@@ -216,8 +224,21 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 			}
 			c.Voice[id], c.VoiceFrom[id] = line, p.Ref.ID
 		}
+		if err := validPackLines(p.Lines); err != nil {
+			return nil, fmt.Errorf("pack %s: %w", p.Ref.ID, err)
+		}
+		for id, line := range p.Lines {
+			if c.Lines == nil {
+				c.Lines, c.LinesFrom = map[string]string{}, map[string]string{}
+			}
+			if _, taken := c.Lines[id]; taken {
+				return nil, fmt.Errorf("pack %s: line %q is already brought by another pack", p.Ref.ID, id)
+			}
+			c.Lines[id], c.LinesFrom[id] = line, p.Ref.ID
+		}
 	}
 	slices.Sort(c.Themes)
+	slices.Sort(c.AdultPacks)
 	if err := c.validate(); err != nil {
 		return nil, err
 	}
@@ -295,6 +316,14 @@ func (c *TownContent) validate() error {
 	if !slices.IsSorted(c.Themes) || len(slices.Compact(slices.Clone(c.Themes))) != len(c.Themes) {
 		return fmt.Errorf("themes must be sorted and not repeated")
 	}
+	if !slices.IsSorted(c.AdultPacks) || len(slices.Compact(slices.Clone(c.AdultPacks))) != len(c.AdultPacks) {
+		return fmt.Errorf("adult packs must be sorted and not repeated")
+	}
+	for _, id := range c.AdultPacks {
+		if !seen[id] {
+			return fmt.Errorf("adult pack %q isn't one this town was made with", id)
+		}
+	}
 	if c.Shadow != nil {
 		if err := c.Shadow.validate(); err != nil {
 			return err
@@ -304,6 +333,9 @@ func (c *TownContent) validate() error {
 		return err
 	}
 	if err := validVoice(c.Voice); err != nil {
+		return err
+	}
+	if err := validPackLines(c.Lines); err != nil {
 		return err
 	}
 	for _, theme := range c.Themes {

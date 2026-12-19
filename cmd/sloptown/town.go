@@ -154,6 +154,20 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	var submit func(simulation.Proposal, *simulation.CommandInput) (simulation.Turn, error)
 	request := 1
 	requestID := func() string { return *batch + "/" + strconv.Itoa(request) }
+	if contentNeedsAdult(setup.Content) {
+		if err := ensureAdult(true, *play, stdin, stdout); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+	} else if *path != "" && !newGame(*path) {
+		if saved, err := storage.ReadTown(*path, scope); err == nil && contentNeedsAdult(saved.Content) {
+			if err := ensureAdult(true, *play, stdin, stdout); err != nil {
+				fmt.Fprintln(stderr, err)
+				return 1
+			}
+			fmt.Fprintf(stdout, "This save was made with: %s.\n", strings.Join(saved.Content.AdultPacks, ", "))
+		}
+	}
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
 		if *seed, stdin, session.firstLine, err = chooseTown(&setup, scope, *seed, stdin, stdout, *echo); err != nil { // The new-game screen (preview.go).

@@ -15,6 +15,7 @@ The checker reads one regular file named `manifest.json` from the chosen directo
 | `id` | Stable pack ID. Start with a lowercase ASCII letter. Use lowercase letters, digits and single hyphens between segments. |
 | `version` | Positive integer pack revision. Increment it when publishing changed content. |
 | `dependencies` | Array of other pack IDs. Use `[]` for a standalone pack. Each ID must be unique and different from this pack's ID. |
+| `adult` | Optional. `true` marks the pack as for adults. Absent or `false` means it is not. It is never on by default. The game asks once to confirm the player is 18 or over, and asks again when a save that names the pack is opened on a new machine. `packcheck -release` refuses an adult pack, and so does a pack found in `content/`. |
 
 ## Lists
 
@@ -54,6 +55,7 @@ A pack can also change the game's procedural lists with an optional `lists.json`
   - gestures `gesture-ID~VOICE`, with VOICE `plain`, `curt`, `warm`, `chatty` or `brief`;
   - retold questions `retold-TOPIC`;
   - how talk is told: `dialogue-say-reply`, `dialogue-ask-reply`, `dialogue-say-gesture`, `dialogue-ask-gesture`, `dialogue-retold-reply` and `dialogue-retold-gesture`.
+- **Lines of its own.** `"lines": {"plain-hello": "A quiet hello."}` brings lines the catalog does not already have. Each id follows the pack id rules, and each line is checked like a voice line: printable text, no leading or trailing space, at most 240 characters. An id the game already tells is an error; reword that line with `voice` instead. The town saves the lines, so a save reads the same without the pack files.
 - **Order.** Packs apply in dependency order, each to the result of the ones before; packs that don't depend on each other apply in ID order.
 
 To start a new save with packs, run the game with `-mod PACK_DIRECTORY`, once for each pack, including every pack the others depend on. The save keeps the lists it ended up with and which packs and versions made them, so later visits need no `-mod` and replay exactly even if the pack files change or disappear. `difficulty` names the packs a save was made with. `packcheck` also checks a pack's lists; a pack that depends on others has its entries checked when it is loaded with them.

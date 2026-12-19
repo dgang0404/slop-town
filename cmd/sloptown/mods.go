@@ -30,6 +30,9 @@ func runMods(args []string, stdout, stderr io.Writer) int {
 			continue
 		}
 		line := fmt.Sprintf("  %s (version %d, %s)", m.ID, m.Version, filepath.ToSlash(p.Dir))
+		if m.Adult {
+			line += ", for adults"
+		}
 		if len(m.Dependencies) > 0 {
 			line += ", needs " + strings.Join(m.Dependencies, ", ")
 		}

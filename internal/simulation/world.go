@@ -528,11 +528,11 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 270 // 270: the workplace's staff are hired townsfolk (step 3, part 3).
+	latestContentVersion = 271 // 271: a pack can be marked for adults, and can bring lines of its own.
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.
-	oldestSaveVersion = 270
+	oldestSaveVersion = 271
 	fatigueLimit      = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -609,6 +609,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		}
 		b.nameDoors() // For their households (readable.go).
 		if err := setup.addActionPhrases(b); err != nil {
+			return nil, err
+		}
+		if err := b.applyPackLines(); err != nil { // Lines the packs bring (pack_lines.go).
 			return nil, err
 		}
 		if err := b.applyPackVoice(); err != nil { // How the packs tell it (pack_voice.go).

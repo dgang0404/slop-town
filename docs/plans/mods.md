@@ -343,6 +343,8 @@ Every 18+ pack (the grown-up pack, and any other marked adult) never ships with 
 
 **Where the adult files are kept** (owner, 18 December 2026). The adult pack files live in their own local git repository beside the game, at `../slop-town-adult` from the game folder, with no remote until the owner chooses one. Nothing adult goes in the base game's files or its download. The game's `mods/` folder is ignored by git, so the packs are linked there to play and to check. The base repository only gets the plain machinery: the adult mark, the age check, a way for a pack to bring its own lines, and mild drink.
 
+**Built, 18 December 2026: what every adult pack needs.** A pack may set `"adult": true` in its manifest; absent means no. The game asks once to confirm the player is 18 or over, and asks again when a save that names an adult pack is opened on a new machine. The question names no pack and describes nothing the pack contains. The save keeps which packs were marked adult. `packcheck -release` refuses an adult pack, and a pack that needs another is refused when that other pack is missing. A pack can bring lines of its own in `lists.json`, checked like a voice line; an id the game already tells is refused. Played in a village on seed 42: the question came first, a yes began the town, `difficulty` named the pack, and opening the save on the same machine did not ask again. Build, vet and the short tests passed for content, packcheck, simulation and the terminal.
+
 ## Bundles (owner request, 14 December 2026)
 
 With many packs, some stack better than others. Named bundles say which go together, so a player can pick one and a modder can make their own. Not designed in detail or built.

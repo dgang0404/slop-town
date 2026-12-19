@@ -29,6 +29,7 @@ type Manifest struct {
 	ID           string
 	Version      int
 	Dependencies []string
+	Adult        bool // For adults. Absent means no, and it is never on by default.
 }
 
 const (
@@ -51,13 +52,27 @@ func ParseManifest(data []byte) (Manifest, error) {
 		"manifest_version": &m.Format, "content_api": &m.ContentAPI,
 		"id": &m.ID, "version": &m.Version, "dependencies": &m.Dependencies,
 	}
+	adultSeen := false
 	for dec.More() {
 		key, err := dec.Token()
 		if err != nil {
 			return m, err
 		}
 		name, ok := key.(string)
-		if !ok || fields[name] == nil {
+		if !ok {
+			return m, fmt.Errorf("unknown or repeated manifest field %q", key)
+		}
+		if name == "adult" {
+			if adultSeen {
+				return m, fmt.Errorf("unknown or repeated manifest field %q", key)
+			}
+			adultSeen = true
+			if err := dec.Decode(&m.Adult); err != nil {
+				return m, fmt.Errorf("invalid adult: %w", err)
+			}
+			continue
+		}
+		if fields[name] == nil {
 			return m, fmt.Errorf("unknown or repeated manifest field %q", key)
 		}
 		if err := dec.Decode(fields[name]); err != nil {
@@ -162,6 +177,7 @@ type lists struct {
 	Shadow           *simulation.ShadowRates                        `json:"shadow"`
 	Words            []simulation.TaggedWord                        `json:"words"`
 	Voice            map[string]string                              `json:"voice"` // How the pack tells catalog lines, by id.
+	Lines            map[string]string                              `json:"lines"` // Lines the pack brings of its own, by id (pack_lines.go).
 }
 
 // parseLists reads the bytes of a pack's lists.json: one strict JSON object
@@ -197,7 +213,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 	if err != nil {
 		return m, simulation.Pack{}, err
 	}
-	p := simulation.Pack{Ref: simulation.PackRef{ID: m.ID, Version: m.Version}}
+	p := simulation.Pack{Ref: simulation.PackRef{ID: m.ID, Version: m.Version}, Adult: m.Adult}
 	if data != nil {
 		l, err := parseLists(data)
 		if err != nil {
@@ -211,6 +227,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		p.Words = l.Words
 		p.Settings, p.Voice, p.Laws, p.Currencies = l.Settings, l.Voice, l.Laws, l.Currencies
 		p.SupplyLinks = l.SupplyLinks
+		p.Lines = l.Lines
 	}
 	return m, p, nil
 }
@@ -412,6 +429,9 @@ func changedLists(p simulation.Pack) []string {
 	}
 	if len(p.Voice) > 0 {
 		names = append(names, "voice")
+	}
+	if len(p.Lines) > 0 {
+		names = append(names, "lines")
 	}
 	slices.Sort(names)
 	return names
