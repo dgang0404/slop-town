@@ -29,15 +29,13 @@ func TestFoldAfterAHandful(t *testing.T) {
 	if len(people.lines) != 1 || people.lines[0] != "the people here…" || len(people.opened) != 6 {
 		t.Fatal(people.lines, people.opened)
 	}
-	tree := actionTree(options, scene)
-	var found bool
-	for _, c := range tree {
-		if c.label == "People…" && len(c.items) == 1 && c.items[0].label == "the people here…" && len(c.items[0].items) == 6 {
-			found = true
-		}
+	scene.Details = map[string]simulation.VisibleDetail{}
+	for i, name := range names {
+		scene.Details[name] = simulation.VisibleDetail{Cell: simulation.CellPosition{X: 5 + i}}
 	}
-	if !found {
-		t.Fatalf("people tree: %+v", tree)
+	// The menu keeps what's out of reach in one entry, so it doesn't bury who is near.
+	if tree := actMenu(scene, nil, options, ""); len(tree) != 1 || !strings.HasPrefix(tree[0].label, "People further off…") || len(tree[0].items) != 6 {
+		t.Fatalf("people further off: %+v", tree)
 	}
 	options = options[:5]
 	scene.Townsfolk = names[:5]

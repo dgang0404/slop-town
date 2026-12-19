@@ -47,7 +47,7 @@ func TestActByNumberAndByName(t *testing.T) {
 		t.Fatal("still open")
 	}
 	scene.Details["p"] = simulation.VisibleDetail{Cell: simulation.CellPosition{X: 3}}
-	if got := actMenu(scene, nil, opts, ""); len(got) != 2 || !strings.HasPrefix(got[0].label, "2 · River") {
+	if got := actMenu(scene, nil, opts, ""); len(got) != 2 || !strings.HasPrefix(got[0].label, "People further off…") || !strings.HasPrefix(got[0].items[0].label, "2 · River") {
 		t.Fatal(got)
 	}
 }

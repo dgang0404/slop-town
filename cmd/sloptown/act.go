@@ -11,8 +11,6 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-const actLabel = "Act…"
-
 // The terminal, typed numbers and the page all open this same list.
 func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption, tag string) []menuChoice {
 	tags := map[string]string{}
@@ -21,6 +19,8 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 	}
 	var choices []menuChoice
 	near := 0
+	var far []farTarget
+	eggs := map[string][]menuChoice{}
 	for _, t := range scene.LocalActions(town, options) {
 		number := tags[t.Ref]
 		if tag != "" && tag != number {
@@ -50,19 +50,83 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 		if len(accusations) > 0 {
 			actions = append(actions, submenu("accuse them", accusations))
 		}
-		choices = append(choices, menuChoice{label: label + "…", items: actions})
+		item := menuChoice{label: label + "…", items: actions}
+		place := ""
+		if tag == "" {
+			place = eggPlace(scene, t.Name)
+		}
+		switch {
+		case place != "" && strings.HasSuffix(t.Name, " egg"):
+			if eggs[place] == nil { // Where the first stood, for all of them.
+				bunch := farTarget{kind: "eggs", place: place}
+				if t.InReach {
+					choices = append(choices, menuChoice{value: place})
+				} else {
+					far = append(far, bunch)
+				}
+			}
+			eggs[place] = append(eggs[place], item)
+		case tag == "" && !t.InReach:
+			kind := "things"
+			if personIn(scene, t.Name) || number != "" {
+				kind = "people"
+			} else if strings.Contains(t.Name, "door") {
+				kind = "doors"
+			}
+			far = append(far, farTarget{kind: kind, item: item})
+		default:
+			choices = append(choices, item)
+		}
+	}
+	for i, c := range choices {
+		if c.items == nil && c.value != "" {
+			choices[i] = eggBunch(c.value, eggs[c.value])
+		}
 	}
 	if tag != "" && len(choices) == 1 {
 		return choices[0].items
 	}
-	if near == 1 && tag == "" {
-		first := slices.Clone(choices[0].items)
-		if len(choices) > 1 {
-			first = append(first, menuChoice{label: "Other people and things…", items: choices[1:]})
-		}
-		return first
+	further := furtherOff(far, eggs)
+	if near == 1 && tag == "" && len(choices) == 1 {
+		return append(slices.Clone(choices[0].items), further...)
 	}
-	return choices
+	return append(choices, further...)
+}
+
+// farTarget is someone or something in view and out of reach.
+type farTarget struct {
+	kind, place string // people, doors, things, or eggs and where they are.
+	item        menuChoice
+}
+
+func eggBunch(place string, eggs []menuChoice) menuChoice {
+	if len(eggs) == 1 {
+		return eggs[0]
+	}
+	return opens("Eggs in the "+place, strconv.Itoa(len(eggs))+" kinds to choose from", eggs)
+}
+
+// furtherOff folds what's out of reach under one entry, sorted by what it is,
+// so a street of front doors doesn't bury the person standing beside you.
+func furtherOff(far []farTarget, eggs map[string][]menuChoice) []menuChoice {
+	kinds := map[string][]menuChoice{}
+	for _, t := range far {
+		if t.kind == "eggs" {
+			t.kind, t.item = "things", eggBunch(t.place, eggs[t.place])
+		}
+		kinds[t.kind] = append(kinds[t.kind], t.item)
+	}
+	var out []menuChoice
+	for _, k := range []struct{ key, title, note string }{
+		{"people", "People", "walk over to someone, or look from here"},
+		{"things", "Things", "walk over to something, or look from here"},
+		{"doors", "Doors", "shops and front doors in view"},
+	} {
+		if items := kinds[k.key]; len(items) > 0 {
+			out = append(out, opens(k.title+" further off", k.note, items))
+		}
+	}
+	return out
 }
 
 // Typed Act also works over a line stream. Keep the observed scene until

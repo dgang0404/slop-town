@@ -306,24 +306,17 @@ func showActions(out io.Writer, groups []actionGroup, every []string, which stri
 	return true
 }
 
-// The Up and Down menu as a tree (the owner's request, 13 December 2026: the
+// The Up and Down menu is a tree (the owner's request, 13 December 2026: the
 // whole game playable with two keys to flip through choices and Enter, by a
-// player who can't see the screen, and in a big town the full list ran off
-// it). The top lists the kinds of thing to do; Enter opens one. People and
-// things each open to what can be done with them, and every list after the
-// top ends with "back". A kind with one choice is that choice.
+// player who can't see the screen). Enter opens an entry, and every list after
+// the top ends with "back" (main_menu.go).
 const menuBack = "back"
 
-func actionTree(options []simulation.ActionOption, scene simulation.Scene) []menuChoice {
-	type target struct {
-		shown   string
-		person  bool
-		choices []menuChoice
-	}
+// actionKinds sorts what can be done by what it's for. What's done to a person
+// or thing in view is listed under their name instead (actMenu).
+func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[string][]menuChoice {
 	kinds := map[string][]menuChoice{}
 	var accusations []menuChoice
-	targets := map[string]*target{}
-	var order []string
 	for _, option := range options {
 		// GoInto destinations were already restricted to visible or remembered places.
 		if option.Action != simulation.ActionGoInto && option.Action != simulation.ActionPost && option.Action != simulation.ActionCall && option.Args.Target != "" && len(scene.MatchingTargets(option.Args.Target)) == 0 ||
@@ -333,98 +326,53 @@ func actionTree(options []simulation.ActionOption, scene simulation.Scene) []men
 		command := sceneCommand(option, scene)
 		choice := menuChoice{label: noted(command, scene.Difficulty, scene.WorkBench), value: command}
 		name := option.Args.Target
+		add := func(kind string, c menuChoice) { kinds[kind] = append(kinds[kind], c) }
 		switch {
-		case going(option.Action):
-			kinds["going"] = append(kinds["going"], choice)
-			continue
-		case name == "" && option.Args.Container == "":
-			if option.Action == simulation.ActionPoker && option.Args.Body != "" {
-				continue // The hand has a place of its own (gameMenu).
+		case option.Action == simulation.ActionWork || option.Action == simulation.ActionApply:
+			add("work", choice)
+		case game(option.Action):
+			if option.Action != simulation.ActionPoker || option.Args.Body == "" { // The hand has a place of its own (gameMenu).
+				add("games", choice)
 			}
-			kinds["your time"] = append(kinds["your time"], choice)
+		case going(option.Action):
+			add("going", choice)
+		case name == "" && option.Args.Container == "":
+			if option.Action == simulation.ActionListen || option.Action == simulation.ActionAskTable {
+				continue // In talkMenu.
+			}
+			add("your time", choice)
 			switch option.Action {
 			case simulation.ActionSleep:
-				kinds["your time"] = append(kinds["your time"], hoursOf("sleep", 5, 14))
+				add("your time", hoursOf("sleep", 5, 14))
 			case simulation.ActionNap:
-				kinds["your time"] = append(kinds["your time"], hoursOf("nap", 1, 4))
+				add("your time", hoursOf("nap", 1, 4))
 			}
-			continue
-		}
-		_, shown, ok := splitCommand(command, name)
-		if !ok || option.Args.Container != "" || option.Action == simulation.ActionCall || option.Action == simulation.ActionPost {
-			if option.Action == simulation.ActionAccuse {
+		default:
+			_, _, ok := splitCommand(command, name)
+			switch {
+			case option.Action == simulation.ActionAccuse:
 				accusations = append(accusations, choice)
-				continue
+			case option.Action == simulation.ActionPost:
+				add("other", choice)
+				add("other", ownLetter(name))
+			case !ok || option.Args.Container != "" || option.Action == simulation.ActionCall:
+				add("other", choice)
 			}
-			kinds["other"] = append(kinds["other"], choice)
-			if option.Action == simulation.ActionPost {
-				kinds["other"] = append(kinds["other"], ownLetter(name))
-			}
-			continue
-		}
-		t := targets[name]
-		if t == nil {
-			t = &target{shown: shown, person: personIn(scene, name)}
-			targets[name] = t
-			order = append(order, name)
-		}
-		t.person = t.person || personal(option.Action)
-		t.choices = append(t.choices, choice)
-	}
-	placeOf := map[string]string{}
-	eggCount := map[string]int{}
-	peopleN := 0
-	for _, name := range order {
-		t := targets[name]
-		if t.person {
-			peopleN++
-			continue
-		}
-		if p := eggPlace(scene, name); p != "" {
-			placeOf[name] = p
-			eggCount[p]++
 		}
 	}
-	var people, things []menuChoice
-	bunched := map[string]bool{}
-	for _, name := range order {
-		t := targets[name]
-		item := submenu(t.shown, t.choices)
-		if t.person {
-			people = append(people, item)
-			continue
-		}
-		if p := placeOf[name]; p != "" && eggCount[p] > foldAfter {
-			if !bunched[p] {
-				var eggs []menuChoice
-				for _, n := range order {
-					if placeOf[n] == p {
-						eggs = append(eggs, submenu(targets[n].shown, targets[n].choices))
-					}
-				}
-				things = append(things, submenu("the eggs in the "+p, eggs))
-				bunched[p] = true
-			}
-			continue
-		}
-		things = append(things, item)
-	}
-	if peopleN > foldAfter {
-		kinds["people"] = []menuChoice{submenu("the people here", people)}
-	} else {
-		kinds["people"] = people
-	}
-	kinds["things"] = things
 	if len(accusations) > 0 {
 		kinds["other"] = append(kinds["other"], submenu("accuse someone", accusations))
 	}
-	var top []menuChoice
-	for _, k := range []struct{ key, title string }{{"going", "Go"}, {"people", "People"}, {"things", "Things"}, {"your time", "Your time"}, {"other", "Other"}} {
-		if len(kinds[k.key]) > 0 {
-			top = append(top, submenu(k.title, kinds[k.key]))
-		}
+	return kinds
+}
+
+// game reports whether an action is a game or a match.
+func game(action simulation.ActionKind) bool {
+	switch action {
+	case simulation.ActionCards, simulation.ActionBridge, simulation.ActionPoker, simulation.ActionFootball, simulation.ActionCricket, simulation.ActionSport:
+		return true
 	}
-	return top
+	return false
 }
 
 // ownLetter offers a letter in the player's own words.
@@ -443,7 +391,7 @@ func hoursOf(verb string, least, most int) menuChoice {
 		}
 		hours = append(hours, menuChoice{label: label, value: line})
 	}
-	return menuChoice{label: verb + " for so many hours…", items: hours}
+	return opens(verb+" for so many hours", "choose how long", hours)
 }
 
 // submenu is a choice that opens to these, or the one choice itself.

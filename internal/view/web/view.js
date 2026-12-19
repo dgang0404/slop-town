@@ -414,9 +414,6 @@ const tips = {
   approach: "Walk to something or someone you can see",
   go_into: "Walk to a place in town and go inside",
   speak: "Talk to someone close by",
-  talk: "Talk to someone close by, or to a whole table when you're beside one",
-  listen: "Spend a moment listening: footsteps, voices, whatever is in earshot",
-  rest: "Every command in the game, sorted into lists",
 };
 let hasTerminal = false;
 let lastView = null;
@@ -511,27 +508,52 @@ function drawMenu(tree) {
   }
   lastReply = "";
   if (wasHere) el("do-title").focus({preventScroll: true});
-  if (!tree.some(item => item.value === "look")) { // A hand of cards, a match, a job's next step: only these answer it.
+  if (!tree.some(item => item.quick)) { // A hand of cards, a match, a job's next step: only these answer it.
     el("actions").replaceChildren();
     const lists = tree.filter(item => item.items);
     for (const item of tree) if (!item.items) el("actions").append(asButton(item));
-    for (const item of lists) el("actions").append(menuLists(item.items, item.label));
+    for (const item of lists) el("actions").append(noteButton(item.label, () => panelLevel(plain(item.label).replace(/…$/, ""), item.items, () => drawMenu(tree))));
     return;
   }
-  drawWalks(lastView);
-  const panel = el("actions");
-  const quick = tree.filter(item => item.quick);
-  const talk = quick.find(item => item.items);
-  const people = picker(talk ? talk.label : "Nobody is close enough to talk to", tips.talk, talk ? talk.items.map(i => plain(i.label)) : [], i => run(talk.items[i].value));
-  people.disabled = !talk;
-  panel.append(people);
-  for (const item of quick) {
-    if (item.items) continue;
-    const button = asButton(item);
-    button.title = tips[item.value] || "";
-    panel.append(button);
+  const more = tree.filter(item => !item.quick && !item.act);
+  panelLevel("", [...tree.filter(item => item.quick), {label: "Everything else… // look around, pass the time, settings, saved games", items: more}]);
+}
+
+// One level of the menu as buttons, each with a few words on what it does.
+// Opening an entry shows what's in it, with the way back first.
+function panelLevel(title, items, back) {
+  const buttons = items.map(item => item.items || item.ask ? noteButton(item.label, () => {
+    if (item.items) panelLevel(plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back));
+    else { actDialog.showModal(); askWords(item, () => actDialog.close()); }
+    if (item.items) el("actions").firstElementChild?.focus({preventScroll: true});
+  }) : noteButton(item.label, () => choose(item.value)));
+  if (back) {
+    const button = noteButton("← Back", () => { back(); el("actions").firstElementChild?.focus({preventScroll: true}); });
+    button.className = "back";
+    buttons.unshift(button);
   }
-  panel.append(menuLists(tree, "Everything else…"));
+  el("do-title").textContent = title || "Go, talk, do";
+  el("actions").replaceChildren(...buttons);
+  el("do-title").scrollIntoView({block: "nearest"});
+}
+
+function noteButton(label, press) {
+  const button = document.createElement("button"), note = label.split(" // ")[1];
+  button.textContent = plain(label);
+  if (note) button.append(Object.assign(document.createElement("small"), {textContent: note}));
+  button.onclick = press;
+  return button;
+}
+
+// A walk goes a step at a time here, so the map follows it and it can be
+// stopped. Anything else is the terminal's command.
+function choose(line) {
+  if (blocked()) return;
+  const said = {approach: "walk to ", go_into: "go into ", go_home: "go home"};
+  const bare = words => words.replace(/\bthe /g, "");
+  const walk = (lastView?.options || []).find(o => said[o.key] && bare(said[o.key] + (o.key === "go_home" ? "" : o.label)) === bare(line));
+  if (walk) startTurn(walk.key, walk.target, undefined, line);
+  else run(line);
 }
 
 function asButton(item) {
@@ -541,49 +563,7 @@ function asButton(item) {
     details.append(summary, ...item.items.map(asButton));
     return details;
   }
-  const button = document.createElement("button");
-  button.textContent = plain(item.label);
-  button.onclick = () => run(item.value);
-  return button;
-}
-
-// The whole menu as drop-downs, one for each level, so everything that can be
-// done is a choice away without a long list (the owner's request, 13 December 2026).
-function menuLists(tree, title) {
-  const box = document.createElement("div");
-  box.className = "do-something";
-  const level = (items, title, depth) => {
-    for (const later of [...box.children].slice(depth)) later.remove();
-    const select = document.createElement("select");
-    select.setAttribute("aria-label", title);
-    if (!depth) select.title = tips.rest;
-    select.add(new Option(title, ""));
-    items.forEach((item, i) => select.add(new Option(plain(item.label), String(i))));
-    select.onchange = () => {
-      for (const later of [...box.children].slice(depth + 1)) later.remove();
-      const item = items[Number(select.value)];
-      if (!select.value || !item) return;
-      if (item.ask) {
-        select.value = "";
-        actDialog.showModal();
-        askWords(item, () => openAct());
-        return;
-      }
-      if (item.items) {
-        const kind = plain(item.label).replace(/…$/, "");
-        const named = {Go: "Where to?", "Talk to": "Who?", People: "Who?", "the people here": "Who?", Things: "Which thing?", "Your time": "What to do?", Other: "What to do?", "Journal and more": "Which?"};
-        level(item.items, kind.startsWith("the eggs in ") ? "Which egg?" : named[kind] ?? "What to do with " + kind + "?", depth + 1);
-        box.children[depth + 1].focus();
-        return;
-      }
-      select.value = "";
-      for (const later of [...box.children].slice(1)) later.remove();
-      run(item.value);
-    };
-    box.append(select);
-  };
-  level(tree, title, 0);
-  return box;
+  return noteButton(item.label, () => run(item.value));
 }
 
 // One command, as if typed. It gives back what the terminal printed, once the
@@ -606,20 +586,38 @@ function replyOnly(text) {
   return out.join("\n").trim();
 }
 
+// What came of a command. An answer about how to play stays by the buttons it
+// speaks of; a long one otherwise is in the terminal beside them.
+function tell(line, reply) {
+  if (line.startsWith("how to play")) {
+    el("talk-reply").textContent = reply;
+    el("talk-reply").scrollIntoView({block: "nearest"});
+  } else el("status").textContent = reply.length <= 300 ? reply : "The terminal has the answer.";
+}
+
 async function run(line) {
   if (blocked()) return;
   busy = true;
   el("status").textContent = "";
+  // A long wait in a full town takes a while to play out. Say so, and don't
+  // let anything be pressed meanwhile.
+  const slow = setTimeout(() => { el("status").textContent = "Time is passing…"; }, 1500);
+  for (const b of document.querySelectorAll("#actions button, #conversation button")) b.disabled = true;
   try {
     const {tree, reply} = await command(line);
     const asked = tree.some(item => item.ends);
     if (asked) lastReply = reply;
     menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
     await refreshMenu(true);
-    if (!asked) el("status").textContent = reply.length <= 300 ? reply : "The terminal has the answer.";
+    clearTimeout(slow);
+    el("status").textContent = "";
+    if (!asked) tell(line, reply);
   } catch (err) {
     el("status").textContent = err.message;
+    menuShown = "";
+    refreshMenu(true);
   } finally {
+    clearTimeout(slow);
     busy = false;
   }
   wake();
