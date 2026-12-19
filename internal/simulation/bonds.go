@@ -7,16 +7,18 @@ import "maps"
 // relationships only once an event is committed to the staged town.
 type Bond struct {
 	RefusedUntil, Since, Last, LastTalk, LastDate, CloseNo, OpenNo int64
-	Secret, Denied, OpenSee, TellEach             bool
-	OpenOut                                       string   `json:",omitempty"` // Someone the agreement ruled out.
-	AtOdds, Separated, Estranged, Former, Jealous bool
-	Offer                                         string
-	OfferTick                                     int64
-	SpaceBy                                       string
-	Engaged                                       bool
-	Outings, Support                              int
-	LastOuting                                    string
-	Rank                                          int
+	Secret, Denied, OpenSee, TellEach                              bool
+	OpenOut                                                        string `json:",omitempty"` // Someone the agreement ruled out.
+	PlayKind, PlayOut                                              string `json:",omitempty"` // What agreed play settled, and a kind ruled out (agreed_play.go).
+	PlayNo                                                         int64  `json:",omitempty"` // The day they said no to agreed play.
+	AtOdds, Separated, Estranged, Former, Jealous                  bool
+	Offer                                                          string
+	OfferTick                                                      int64
+	SpaceBy                                                        string
+	Engaged                                                        bool
+	Outings, Support                                               int
+	LastOuting                                                     string
+	Rank                                                           int
 }
 
 func (b *Town) changeBond(a, z string, change func(*Bond)) {

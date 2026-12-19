@@ -391,6 +391,9 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 	if b.famished(listener) {
 		return spatialEffect{} // They have only one thing to say, on their own turn.
 	}
+	if effect, ok := b.playResident(speaker, listener); ok {
+		return effect // Agreed play, off screen (agreed_play.go).
+	}
 	if effect, ok := b.closeResident(speaker, listener); ok {
 		return effect // A private evening, off screen (close_company.go).
 	}

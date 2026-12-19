@@ -260,6 +260,10 @@ func (b *Town) applyClose(e Event) {
 	if x.Statement.Intent != closeIntent {
 		return
 	}
+	if playTopic(x.Statement.Topic) {
+		b.applyPlay(e) // agreed_play.go
+		return
+	}
 	a, z := e.ActorID, e.Payload.Target
 	switch x.Statement.Topic {
 	case "ask":
@@ -327,6 +331,7 @@ func (b *Town) closeWent(a, z string) string {
 
 func (b *Town) endClose(a, z, how string) {
 	b.Close = nil
+	b.playCare(a, z) // Care follows a stop as well (agreed_play.go).
 	if how == "stopped" {
 		return
 	}
@@ -417,10 +422,13 @@ func (b *Town) closeMenu(speaker, listener string, choices []DialogueChoice) []D
 	if pending := b.closeAnswerLines(speaker, listener); len(pending) > 0 {
 		return pending
 	}
-	if b.inClose(speaker, listener) {
-		return b.closeSceneLines(speaker, listener)
+	if pending := b.playLines(speaker, listener); len(pending) > 0 && b.Entities[speaker].Bonds[listener].Offer == "play-ask" {
+		return pending
 	}
-	return append(choices, b.closeLines(speaker, listener)...)
+	if b.inClose(speaker, listener) {
+		return append(b.closeSceneLines(speaker, listener), b.playLines(speaker, listener)...)
+	}
+	return append(append(choices, b.closeLines(speaker, listener)...), b.playLines(speaker, listener)...)
 }
 
 // closeIDs lists grown-ups the theme can reach, for tests.
