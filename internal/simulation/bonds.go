@@ -6,7 +6,7 @@ import "maps"
 // Records are directional. Mutual choices are written to both notebooks of
 // relationships only once an event is committed to the staged town.
 type Bond struct {
-	RefusedUntil, Since, Last, LastTalk, LastDate int64
+	RefusedUntil, Since, Last, LastTalk, LastDate, CloseNo int64
 	Secret, Denied                                bool
 	AtOdds, Separated, Estranged, Former, Jealous bool
 	Offer                                         string

@@ -308,6 +308,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		case "quit", "exit":
 			return nil
+		case "scenes", "scenes cut", "scenes full":
+			fmt.Fprintln(out, s.setScenes(line))
+			continue
 		case "shift":
 			scene, err := s.observe()
 			if err != nil {

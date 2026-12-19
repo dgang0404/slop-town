@@ -391,6 +391,9 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 	if b.famished(listener) {
 		return spatialEffect{} // They have only one thing to say, on their own turn.
 	}
+	if effect, ok := b.closeResident(speaker, listener); ok {
+		return effect // A private evening, off screen (close_company.go).
+	}
 	if line, words := b.roughChoice(speaker, listener); words != "" {
 		x := Exchange{Words: words, Reply: b.roughReply(speaker, listener), Statement: line}
 		return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
