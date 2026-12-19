@@ -86,10 +86,12 @@ Use the sequence printed by `checkpoint` when trying an existing timeline. Repla
 From the repository root:
 
 ```sh
-go run ./cmd/sloptown town -play
+go run ./cmd/sloptown play
 ```
 
-A new game is always a full town made from its seed. Its choices:
+This opens the game in your web browser with the terminal beside it, offers your saved games or a new one, and keeps its saves in `saves/`. Add `-terminal` for the terminal alone, or choose it under "Opens in" on the first screen to have it remembered.
+
+`go run ./cmd/sloptown town -play` starts a game from the command line instead, with nothing saved unless you give `-db`. A new game is always a full town made from its seed. Its choices, all of them on the start screen too:
 
 - `-town village` (7 to 12 people), `town` (13 to 24), `large` (150 to 200, the default), `city` (250 to 420), or `-town N` for 7 to 420 people. `-businesses N` sets how many businesses line the streets; otherwise the seed picks.
 - `-food vegan` makes a town where all the food is vegan, for everyone in it: the coop lays bean burger eggs, and there is no butcher's or fishmonger's. `-food everything` is the default.

@@ -14,6 +14,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
+	"github.com/dgang0404/slop-town/internal/view"
 )
 
 // The new-game menu (docs/plans/release-and-tools.md, G1): what the player can
@@ -32,6 +33,7 @@ type newGamePicks struct {
 	setup                                *simulation.TownSetup
 	step                                 int    // Where “Choose everything” has got to, or -1.
 	asking                               string // The adult pack waiting for an answer.
+	note                                 string // What the last pick came to, for the form.
 }
 
 type newGameOption struct{ label, value string }
@@ -45,6 +47,9 @@ type newGameChoice struct {
 	askLabel    string
 	now         func(*newGamePicks) string // The present pick, or "" for the seed's.
 	set         func(*newGamePicks, string) error
+	// A number to slide to on the form, from least to most (start_form.go).
+	least, most, middling int
+	numberLabel, unit     string
 }
 
 const seedsPick = "seed" // The value that gives a choice back to the seed.
@@ -111,6 +116,7 @@ func newGameChoices() []newGameChoice {
 			}},
 		{word: "size", title: "Size", options: []newGameOption{{"a village", simulation.TownVillage}, {"a town", simulation.TownTown}, {"a large town", simulation.TownLarge}, {"a city", simulation.TownCity}},
 			ask: fmt.Sprintf("How many people, from %d to %d", simulation.MinPopulation, simulation.MaxPopulation), askLabel: "A number of people…",
+			least: sizeRange[0], most: sizeRange[1], middling: sizeInTheMiddle, numberLabel: "This many people:", unit: "people",
 			now: func(p *newGamePicks) string { return p.town },
 			set: func(p *newGamePicks, v string) error {
 				if _, _, err := simulation.ParseTown(v); err != nil {
@@ -120,6 +126,7 @@ func newGameChoices() []newGameChoice {
 				return nil
 			}},
 		{word: "businesses", title: "Places of business", ask: "How many besides the main workplace", askLabel: "A number of them…",
+			most: mostPlaces, middling: mostPlaces / 5, numberLabel: "This many, besides the main workplace:", unit: "places",
 			now: func(p *newGamePicks) string {
 				if p.businesses < 0 {
 					return ""
@@ -191,21 +198,32 @@ func capitalized(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
 // unless the player ticks it.
 func (p *newGamePicks) packMenu() []menuChoice {
 	var out []menuChoice
-	for _, a := range content.List() {
-		if a.Problem != "" || a.Manifest.ID == "smoke" { // The smoke test's own.
-			continue
-		}
-		label := strings.ReplaceAll(a.Manifest.ID, "-", " ")
-		if a.Manifest.Adult {
-			label += ", for adults"
-		}
+	for _, m := range offeredPacks() {
 		state := "not ticked"
-		if slices.Contains(p.packs, a.Manifest.ID) {
+		if slices.Contains(p.packs, m.ID) {
 			state = "ticked"
 		}
-		out = append(out, menuChoice{label: capitalized(label) + " (" + state + ")", value: "pack " + a.Manifest.ID})
+		out = append(out, menuChoice{label: packLabel(m) + " (" + state + ")", value: "pack " + m.ID})
 	}
 	return out
+}
+
+func offeredPacks() []content.Manifest {
+	var packs []content.Manifest
+	for _, a := range content.List() {
+		if a.Problem == "" && a.Manifest.ID != "smoke" { // The smoke test's own.
+			packs = append(packs, a.Manifest)
+		}
+	}
+	return packs
+}
+
+func packLabel(m content.Manifest) string {
+	label := strings.ReplaceAll(m.ID, "-", " ")
+	if m.Adult {
+		label += ", for adults"
+	}
+	return capitalized(label)
 }
 
 func (p *newGamePicks) packsSay() string {
@@ -300,28 +318,44 @@ func (p *newGamePicks) asks(choices []newGameChoice, out io.Writer) {
 // isn't one of its own is left for the preview, so a script can go straight on.
 func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 	choices := newGameChoices()
-	fmt.Fprint(out, "How does one like one's slop?\n\n") // The owner's words, 19 December 2026.
-	fmt.Fprintln(out, "A new game")
-	for _, c := range choices {
-		fmt.Fprintln(out, "  "+c.says(p))
+	list := func() {
+		fmt.Fprint(out, startTitle+"\n\n")
+		fmt.Fprintln(out, "A new game")
+		for _, c := range choices {
+			fmt.Fprintln(out, "  "+c.says(p))
+		}
+		fmt.Fprintln(out, "  "+p.packsSay())
+		fmt.Fprintln(out, "Type surprise me, choose everything or see the town, or change one, such as size village.")
 	}
-	fmt.Fprintln(out, "  "+p.packsSay())
-	fmt.Fprintln(out, "Type surprise me, choose everything or see the town, or change one, such as size village.")
-	p.step, p.asking = -1, ""
+	if in.form == nil || in.typing {
+		list()
+	}
+	p.step, p.asking, p.note = -1, "", ""
+	say := func(text string) {
+		p.note = text
+		if !in.quiet() {
+			fmt.Fprintln(out, text)
+		}
+	}
 	for {
 		menu := func() ([]menuChoice, *simulation.Scene, error) { return p.menu(choices), nil, nil }
-		line, _, err := in.read(menu, false, responseLimit(p.difficulty))
+		line, err := in.ask(func() *view.StartForm { return p.form(choices) }, menu, p.difficulty)
+		if errors.Is(err, errTyping) {
+			list()
+			continue
+		}
 		if errors.Is(err, errTimedOut) || errors.Is(err, io.EOF) {
 			return nil
 		}
 		if err != nil {
 			return err
 		}
+		p.note = ""
 		said := strings.Join(strings.Fields(strings.ToLower(line)), " ")
 		word, value, _ := strings.Cut(said, " ")
 		at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == word && value != "" })
 		mine := p.asking != "" || at >= 0 || word == "pack" && value != "" || slices.Contains([]string{surpriseWord, everythingWord, makeTownWord}, said)
-		if mine && (echo || in.web != nil) {
+		if mine && echo {
 			fmt.Fprintln(out, "> "+strings.TrimSpace(line)) // As the player typed it.
 		}
 		switch {
@@ -329,35 +363,42 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 			id := p.asking
 			p.asking = ""
 			if said != "yes" {
-				fmt.Fprintln(out, "That pack stays off.")
+				say("That pack stays off.")
 				continue
 			}
 			if err := rememberAdult(); err != nil {
 				return err
 			}
-			fmt.Fprintln(out, p.tick(id))
+			say(p.tick(id))
 		case said == surpriseWord:
 			*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup}
 			return nil
 		case said == everythingWord:
-			p.step = 0
-			p.asks(choices, out)
+			if p.step = 0; !in.quiet() { // The form shows every choice already.
+				p.asks(choices, out)
+			}
 		case said == makeTownWord, said == "" && p.step < 0:
 			return nil
 		case word == "pack" && value != "":
-			fmt.Fprintln(out, p.tick(strings.ReplaceAll(value, " ", "-")))
+			had := len(p.packs)
+			say(p.tick(strings.ReplaceAll(value, " ", "-")))
+			if len(p.packs) != had {
+				p.note = ""
+			}
 		case at >= 0:
 			if value == seedsPick {
 				value = ""
 			}
 			if err := choices[at].set(p, value); err != nil {
-				fmt.Fprintln(out, err)
+				say(err.Error())
 				continue
 			}
-			fmt.Fprintln(out, choices[at].says(p)+".")
+			say(choices[at].says(p) + ".")
+			p.note = "" // The form shows the pick itself.
 			if p.step == at {
-				p.step++
-				p.asks(choices, out)
+				if p.step++; !in.quiet() {
+					p.asks(choices, out)
+				}
 			}
 		default:
 			in.putBack(line)

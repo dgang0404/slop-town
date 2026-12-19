@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"cmp"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/view"
+)
+
+// The start screen as a form, with boxes to tick and numbers to slide (owner,
+// 19 December 2026). It's made from the same choices the typed menu offers, so
+// the terminal (form_keys.go), the page (internal/view/web/start.js) and a
+// typed line all come to the same picks.
+
+const startTitle = "How does one like one's slop?" // The owner's words, 19 December 2026.
+
+// readStartForm draws a form at the terminal and gives the command chosen on
+// it. It gives errTyping when the player would rather type.
+type readStartForm func(form func() *view.StartForm, menu menuSource) (string, error)
+
+var errTyping = errors.New("type instead")
+
+// ask reads one line from whatever is offered: the form where it can be
+// drawn, and the page's copy of it, or else the prompt with its menu.
+func (l *lineInput) ask(form func() *view.StartForm, menu menuSource, difficulty string) (string, error) {
+	if !l.launched {
+		return l.askOnce(form, menu, difficulty)
+	}
+	note := ""
+	for {
+		line, err := l.askOnce(func() *view.StartForm {
+			f := form()
+			if f.Page == "games" || f.Page == "choices" {
+				f.Fields = append(f.Fields, opensField())
+				f.Note = cmp.Or(note, f.Note)
+			}
+			return f
+		}, menu, difficulty)
+		where, ok := strings.CutPrefix(strings.ToLower(strings.TrimSpace(line)), opensWord)
+		if err != nil || !ok || where != opensBrowser && where != opensTerminal {
+			return line, err
+		}
+		note = "Next time it opens that way."
+		if err := saveSettings(map[string]any{"opens_in": where}); err != nil {
+			note = fmt.Sprintf("That couldn't be saved for next time: %v.", err)
+		}
+		if !l.quiet() {
+			fmt.Fprintln(l.out, note)
+		}
+	}
+}
+
+// Where the game opens, the browser's page unless the player would rather
+// have the terminal alone (owner, 19 December 2026). It's kept with their
+// settings, and only the launcher asks.
+const (
+	opensWord     = "opens in "
+	opensBrowser  = "browser"
+	opensTerminal = "terminal"
+)
+
+func opensIn() string {
+	var s struct {
+		In string `json:"opens_in"`
+	}
+	if path, err := settingsPath(); err == nil {
+		if data, err := os.ReadFile(path); err == nil {
+			json.Unmarshal(data, &s)
+		}
+	}
+	if s.In == opensTerminal {
+		return opensTerminal
+	}
+	return opensBrowser
+}
+
+func opensField() view.StartField {
+	now := opensIn()
+	f := view.StartField{Group: "Next time", Title: "Opens in", Options: []view.StartOption{
+		{Label: "The browser, with the terminal beside it", Value: opensWord + opensBrowser, Ticked: now == opensBrowser},
+		{Label: "The terminal only", Value: opensWord + opensTerminal, Ticked: now == opensTerminal}}}
+	for _, o := range f.Options {
+		if o.Ticked {
+			f.Says = strings.ToLower(o.Label[:1]) + o.Label[1:]
+		}
+	}
+	return f
+}
+
+func (l *lineInput) askOnce(form func() *view.StartForm, menu menuSource, difficulty string) (string, error) {
+	if l.web != nil {
+		l.web.Form = form
+		defer func() { l.web.Form = nil }()
+	}
+	if len(l.back) == 0 && l.form != nil && !l.typing {
+		line, err := l.form(form, menu)
+		if !errors.Is(err, errTyping) {
+			return line, err
+		}
+		l.typing = true
+		l.hint()
+		return "", err
+	}
+	limit := responseLimit(difficulty)
+	if l.form != nil || l.web != nil {
+		limit = 0 // A form is read at leisure: the timed prompts begin with the game.
+	}
+	line, _, err := l.read(menu, false, limit)
+	return line, err
+}
+
+// quiet reports whether the form shows what a choice came to, so the
+// scrollback needn't.
+func (l *lineInput) quiet() bool { return l.web != nil || l.form != nil && !l.typing }
+
+func startGroup(word string) string {
+	switch word {
+	case "background", "reason":
+		return "You"
+	case "difficulty":
+		return "How it plays"
+	}
+	return "The town"
+}
+
+// field is one choice as boxes, and a number where it takes one.
+func (c newGameChoice) field(p *newGamePicks) view.StartField {
+	now := c.now(p)
+	_, says, _ := strings.Cut(c.says(p), ": ")
+	f := view.StartField{Group: startGroup(c.word), Title: c.title, Says: says}
+	if c.word == "seed" {
+		f.Options = []view.StartOption{{Label: "Draw a new seed", Value: "seed " + seedsPick, Action: true}}
+		f.Number = &view.StartNumber{Command: "seed", Label: "The same seed and choices make the same town again:", Now: p.seed, On: true}
+		return f
+	}
+	f.Options = []view.StartOption{{Label: "Let the seed choose", Value: c.word + " " + seedsPick, Ticked: now == ""}}
+	for _, o := range c.options {
+		f.Options = append(f.Options, view.StartOption{Label: capitalized(o.label), Value: c.word + " " + o.value, Ticked: o.value == now})
+	}
+	if c.most > 0 {
+		n, err := strconv.Atoi(now)
+		if f.Number = (&view.StartNumber{Command: c.word, Label: c.numberLabel, Unit: c.unit, Min: int64(c.least), Max: int64(c.most), Now: int64(n), On: err == nil}); err != nil {
+			f.Number.Now = int64(c.middling)
+		} else {
+			f.Says = now + " " + c.unit
+		}
+	}
+	return f
+}
+
+func (p *newGamePicks) form(choices []newGameChoice) *view.StartForm {
+	if p.asking != "" {
+		return &view.StartForm{Page: "adult", Title: adultQuestion, Buttons: []view.StartOption{{Label: "Yes, I am 18 or over", Value: "yes"}, {Label: "No", Value: "no"}}}
+	}
+	f := &view.StartForm{Page: "choices", Title: startTitle, Note: p.note}
+	for _, c := range choices {
+		f.Fields = append(f.Fields, c.field(p))
+	}
+	order := []string{"The town", "You", "How it plays"}
+	slices.SortStableFunc(f.Fields, func(a, b view.StartField) int {
+		return slices.Index(order, a.Group) - slices.Index(order, b.Group)
+	})
+	packs := view.StartField{Group: "How it plays", Title: "Packs", Many: true}
+	_, packs.Says, _ = strings.Cut(p.packsSay(), ": ")
+	for _, a := range offeredPacks() {
+		packs.Options = append(packs.Options, view.StartOption{Label: packLabel(a), Value: "pack " + a.ID, Ticked: slices.Contains(p.packs, a.ID)})
+	}
+	if len(packs.Options) > 0 {
+		f.Fields = append(f.Fields, packs)
+	}
+	f.Buttons = []view.StartOption{{Label: "See the town", Value: makeTownWord, Main: true}, {Label: "Surprise me", Value: surpriseWord}, {Label: "Leave the game", Value: "quit"}}
+	return f
+}
+
+// pickJob is a job ticked on the form, before beginning with it.
+const pickJob = "pick job "
+
+func previewForm(seed int64, lines, jobs []string, chosen int, regenerate bool, note string) *view.StartForm {
+	f := &view.StartForm{Page: "town " + strconv.FormatInt(seed, 10), Title: "A look at your town", Lines: lines, Note: note}
+	if len(jobs) > 0 {
+		work := view.StartField{Title: "Your job", Options: []view.StartOption{
+			{Label: "The job the town picks", Value: pickJob + seedsPick, Ticked: chosen == 0},
+			{Label: "No job yet: apply later", Value: pickJob + "none", Ticked: chosen == -1}}}
+		for i, label := range jobs {
+			work.Options = append(work.Options, view.StartOption{Label: capitalized(label), Value: pickJob + strconv.Itoa(i+1), Ticked: chosen == i+1})
+		}
+		for _, o := range work.Options {
+			if o.Ticked {
+				work.Says = o.Label
+			}
+		}
+		f.Fields = []view.StartField{work}
+	}
+	f.Buttons = []view.StartOption{{Label: "Begin in this town", Value: beginWord, Main: true}}
+	if regenerate {
+		f.Buttons = append(f.Buttons, view.StartOption{Label: "Draw another town", Value: regenerateWord})
+	}
+	f.Buttons = append(f.Buttons, view.StartOption{Label: "Change the choices", Value: changeWord}, view.StartOption{Label: "Leave the game", Value: "quit"})
+	return f
+}
+
+// startingJob reads the job in “job 3” or “pick job 3”: 0 is the town's pick
+// and -1 none yet.
+func startingJob(arg string, jobs []string) (int, bool) {
+	switch arg {
+	case "none":
+		return -1, true
+	case seedsPick:
+		return 0, true
+	}
+	n, err := strconv.Atoi(arg)
+	return n, err == nil && n >= 1 && n <= len(jobs)
+}
+
+// sizeInTheMiddle is where the size slider starts: a number the seed's own
+// large town could have.
+const sizeInTheMiddle = 150
+
+// mostPlaces is as far as the slider for places of business goes. More can be
+// typed, and a small town opens only as many as it has people for.
+const mostPlaces = 50
+
+var sizeRange = [2]int{simulation.MinPopulation, simulation.MaxPopulation}

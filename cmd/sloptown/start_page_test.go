@@ -76,8 +76,21 @@ func TestThePageStartsTheGame(t *testing.T) {
 	if !page.Starting || !slices.Contains(values(), "surprise me") || !slices.Contains(values(), "size town") {
 		t.Fatal("not the new-game menu", page, values())
 	}
+	var form view.StartForm
+	send("size 12")
+	if get("/start", &form); form.Page != "choices" || form.Title != startTitle || form.Fields[1].Says != "12 people" || !form.Fields[1].Number.On {
+		t.Fatal("not the start screen", form)
+	}
 	send("see the town")
 	get("/menu", &menu)
+	if get("/start", &form); len(form.Lines) == 0 || form.Buttons[0].Value != beginWord || !form.Fields[0].Options[0].Ticked {
+		t.Fatal("not a look at the town", form)
+	}
+	send("pick job none")
+	form = view.StartForm{}
+	if get("/start", &form); !form.Fields[0].Options[1].Ticked {
+		t.Fatal("the job wasn't ticked", form.Fields[0])
+	}
 	if !page.Starting || !page.Terminal || !slices.Contains(values(), "regenerate") || !slices.Contains(values(), "job none") || !slices.Contains(values(), "begin") {
 		t.Fatal("not the new-game screen", page, values())
 	}

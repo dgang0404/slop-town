@@ -54,6 +54,16 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
 1. ~~The menu with the choices that exist now.~~ Built on 19 December 2026 in `cmd/sloptown/new_game.go`: the seed, size, places of business, food, difficulty, who you are, why you're in town, and packs; the job is chosen on the preview, which has "Change the choices" to go back. New flags `-background` and `-reason` match the two new choices. The seed always gives a large town, medium difficulty and all kinds of food, as no flags do; "Surprise me" also draws a new seed. The reason is told before the game and when the player introduces themselves. It doesn't change who knows them, which the difficulty decides. An adult pack says only that it's for adults, and ticking one asks the player's age once. Picking the era, shape, climate, season, stories, name, nature, home and money waits for those features.
 2. Each new choice joins it as its feature is built.
 
+**The start screen (owner, 19 December 2026: boxes to tick, sliders, and the page as the usual way in).** Built the same day.
+- **One form, drawn twice.** `cmd/sloptown/start_form.go` makes it from the menu's own choices, so a new choice there shows up in both. Every box, slider and button sends a command that can also be typed.
+  - The page (`internal/view/web/start.js`): every choice on one screen, with boxes, sliders for the number of people and of places of business, and buttons along the bottom. "Type instead" opens the terminal under it.
+  - The terminal (`cmd/sloptown/form_keys.go`): `[x]` boxes and a slider drawn in place. Down and Enter reach all of it, except a number of one's own, which is typed. Esc goes to the one-line prompt, which suits a screen reader better.
+- **The job** is ticked on the look at the town, before beginning.
+- **The seed** is a number to type, with a button for a new one. It has a thousand million values, so a slider couldn't pick one.
+- **Starting the game.** A download opened with nothing typed, or `sloptown play` from the source, opens the page with the terminal beside it and lists the saved games. "Opens in" on the first screen chooses the terminal alone instead, and is remembered; `-terminal` does it once. A new game started this way gets a new seed, where the command line's is still 42.
+- **No time limit on the start screen.** On the timed levels the limits begin with the game, so ticking one doesn't rush the rest of the choices.
+- **Checked:** played from the launcher to the first turn in a terminal of 80 and 50 columns, and on the page in Chrome at 1300 and 375 pixels, with the keyboard on a slider; the short tests for `cmd/sloptown` and `internal/view` pass. No real screen reader was tried. A Windows console that doesn't take drawing codes keeps the older one-line menu in its terminal.
+
 **Test:** every choice reached by Up/Down + Enter; each pick gives the same town as the matching flags.
 
 ## G2. Speed at full size

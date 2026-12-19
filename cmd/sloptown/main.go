@@ -54,7 +54,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		releaseDirs(home)
 		if len(args) == 0 {
-			code := startRelease(home, os.Stdin, stdout, stderr)
+			code := launch(home, true, os.Stdin, stdout, stderr)
 			if code != 0 && isatty.IsTerminal(os.Stdin.Fd()) {
 				fmt.Fprintln(stderr, "Press Enter to close.") // A window opened for the game would take the message with it.
 				readAnswer(os.Stdin)
@@ -67,6 +67,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		case "version":
 			fmt.Fprintln(stdout, cmp.Or(version, "from source"))
 			return 0
+		case "play":
+			return runPlay(args[1:], os.Stdin, stdout, stderr)
 		case "town":
 			return runTown(args[1:], os.Stdin, stdout, stderr)
 		case "journal":

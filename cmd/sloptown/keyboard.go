@@ -21,15 +21,15 @@ import (
 )
 
 // Redirected input/output keeps the line protocol used by scripts.
-func keyboardReader(in io.Reader, out io.Writer, web *mapOutput) (readMenuLine, func()) {
+func keyboardReader(in io.Reader, out io.Writer, web *mapOutput) (readMenuLine, readStartForm, func()) {
 	input, ok := in.(*os.File)
 	output, okOut := terminalFile(out)
 	if !ok || !okOut || !isatty.IsTerminal(input.Fd()) || !isatty.IsTerminal(output.Fd()) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	keys, err := keyboard.GetKeys(32)
 	if err != nil {
-		return nil, nil
+		return nil, nil, nil
 	}
 	var draft []rune
 	var events <-chan view.TerminalInput
@@ -37,9 +37,13 @@ func keyboardReader(in io.Reader, out io.Writer, web *mapOutput) (readMenuLine, 
 		out = output
 		events = web.Input
 	}
+	var form readStartForm
+	if supportsBold(output) { // It's drawn in place, so it needs a terminal that can.
+		form = formReader(keys, output, events)
+	}
 	return func(menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
 		return editLine(keys, out, menu, repeat, timeout, events, &draft, nil)
-	}, func() { keyboard.Close() }
+	}, form, func() { keyboard.Close() }
 }
 
 // mouseReader is the same prompt, with keys and the mouse read from a terminal

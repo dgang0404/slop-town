@@ -21,6 +21,7 @@ type Terminal struct {
 	log   []byte
 	end   int64
 	style Style
+	Form  func() *StartForm // What's asked before there's a town (start.go), or nil. Only the input loop touches it.
 }
 
 // Style is the font and the text size the player has chosen for the page.
@@ -120,6 +121,7 @@ func (t *Terminal) handler(game http.Handler) http.Handler {
 			http.Error(w, "The game has ended.", 410)
 		}
 	})
+	mux.HandleFunc("GET /start", t.startForm)
 	mux.HandleFunc("GET /menu", func(w http.ResponseWriter, r *http.Request) {
 		reply := make(chan []MenuItem, 1)
 		select {

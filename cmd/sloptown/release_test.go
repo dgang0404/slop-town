@@ -3,6 +3,7 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,7 +18,7 @@ import (
 func TestChooseGame(t *testing.T) {
 	dir := t.TempDir()
 	var out bytes.Buffer
-	if path, ok := chooseGame(dir, strings.NewReader(""), &out); !ok || filepath.Base(path) != "town-1.sqlite" || out.Len() != 0 {
+	if path, ok, _ := chooseGame(dir, newLineInput(strings.NewReader(""), io.Discard, nil), &out); !ok || filepath.Base(path) != "town-1.sqlite" || out.Len() != 0 {
 		t.Fatal("the first game should just begin", path, ok, out.String())
 	}
 	for i, name := range []string{"town-2.sqlite", "town-1.sqlite", "town-1-before.sqlite", "notes.sqlite"} {
@@ -32,7 +33,7 @@ func TestChooseGame(t *testing.T) {
 	}
 	for input, want := range map[string]string{"\n": "town-1.sqlite", "2\n": "town-2.sqlite", "new\n": "town-3.sqlite", "9\nwhat\n1\n": "town-1.sqlite", "quit\n": "", "": ""} {
 		out.Reset()
-		path, ok := chooseGame(dir, strings.NewReader(input), &out)
+		path, ok, _ := chooseGame(dir, newLineInput(strings.NewReader(input), io.Discard, nil), &out)
 		if ok != (want != "") || ok && filepath.Base(path) != want {
 			t.Errorf("%q chose %q, want %q", input, path, want)
 		}
@@ -44,7 +45,7 @@ func TestChooseGame(t *testing.T) {
 
 // Started with nothing typed, a download makes a game, saves it beside
 // itself and goes on with it next time; its packs are found beside it too.
-func TestStartRelease(t *testing.T) {
+func TestLaunch(t *testing.T) {
 	oldDirs, oldTown := content.SearchDirs, newGameTown
 	t.Cleanup(func() { content.SearchDirs, newGameTown = oldDirs, oldTown })
 	newGameTown = "village"
@@ -59,7 +60,7 @@ func TestStartRelease(t *testing.T) {
 	}
 	play := func(input string) string {
 		var out, diag bytes.Buffer
-		if code := startRelease(home, strings.NewReader(input), &out, &diag); code != 0 {
+		if code := launch(home, true, strings.NewReader(input), &out, &diag); code != 0 {
 			t.Fatal(code, diag.String())
 		}
 		return out.String()

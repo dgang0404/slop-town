@@ -28,6 +28,12 @@ import (
 var newGameTown = simulation.TownLarge
 
 func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	return playTown(args, "", stdin, stdout, stderr)
+}
+
+// playTown is the town command. With a folder of saves, the player first
+// chooses which of them to play, or a new one (release.go).
+func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sloptown town", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	seed := flags.Int64("seed", 42, "town layout seed")
@@ -191,13 +197,19 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		session.web.SetStyle(readStyle()) // font.go
 		var err error
 		if page, err = startMap(session.web.Terminal); err != nil {
-			fmt.Fprintln(stderr, "The map couldn't start:", err)
-			return 1
+			fmt.Fprintln(stderr, "The page couldn't start:", err)
+			if saves == "" {
+				return 1
+			}
+			session.web = nil // The terminal is enough to play in.
+			session.mouse.page = false
 		}
+	}
+	if page != nil {
 		defer page.stop()
 		file, isFile := terminalFile(stdout)
 		if isFile && isatty.IsTerminal(file.Fd()) && !*echo && openBrowser(page.address) == nil {
-			fmt.Fprintf(physicalOutput, "The map of your game is opening in your web browser. It follows what you do here, and you can play there too. If it doesn't appear, open %s.\n", page.address)
+			fmt.Fprintf(physicalOutput, "The game is opening in your web browser. It follows what you do here, and you can play in either. If it doesn't appear, open %s.\n", page.address)
 		} else {
 			fmt.Fprintf(physicalOutput, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can play there too.\n", page.address)
 		}
@@ -206,6 +218,29 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if *play {
 		session.input = newLineInput(stdin, stdout, session.web)
 		defer session.input.close()
+		if *echo {
+			session.input.plain()
+		}
+	}
+	if saves != "" {
+		session.input.launched = true
+		chosen, ok, err := chooseGame(saves, session.input, stdout)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		if !ok {
+			return 0
+		}
+		*path, session.savePath = chosen, chosen
+		if !newGame(chosen) {
+			if saved, err := storage.ReadTown(chosen, scope); err == nil && contentNeedsAdult(saved.Content) && !adultRemembered() {
+				if yes, err := confirmAdult(session.input, stdout); err != nil || !yes {
+					fmt.Fprintln(stdout, "This game stays closed until you confirm you are 18 or over.")
+					return 0
+				}
+			}
+		}
 	}
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
@@ -218,6 +253,9 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
+	}
+	if *play {
+		session.input.hint()
 	}
 	if *path == "" {
 		c, err := setup.NewCoordinator(scope, *seed)

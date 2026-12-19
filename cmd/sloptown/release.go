@@ -2,6 +2,8 @@
 package main
 
 import (
+	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -11,6 +13,9 @@ import (
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/content"
+	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/view"
+	"github.com/mattn/go-isatty"
 )
 
 // version is set when a download is made (scripts/playtest-build.sh). It's
@@ -86,56 +91,150 @@ func gameNumber(path string) int {
 	return n
 }
 
-// startRelease is the download started with nothing typed after its name: it
-// offers the player's games, or a new one, and plays it, saving as it goes.
-func startRelease(home string, stdin io.Reader, stdout, stderr io.Writer) int {
+// launch starts the game with nothing to type first: it offers the player's
+// games, or a new one, in the browser's page and in the terminal at once, and
+// saves as it goes. It's what a download does when it's opened, and
+// “sloptown play” anywhere.
+func launch(home string, page bool, stdin io.Reader, stdout, stderr io.Writer) int {
 	dir, err := savesDir(home)
 	if err != nil {
 		fmt.Fprintln(stderr, "There's nowhere to keep a save:", err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "Slop Town, %s.\n", version)
-	path, ok := chooseGame(dir, stdin, stdout)
-	if !ok {
-		return 0
+	fmt.Fprintln(stdout, strings.TrimSuffix("Slop Town, "+version, ", ")+".")
+	args := []string{"-play"}
+	if atTerminal(stdin, stdout) {
+		if page && opensIn() == opensBrowser {
+			args = append(args, "-view")
+		}
+		args = append(args, "-seed", strconv.FormatInt(newSeed(), 10)) // A town of one's own, not everyone's first.
 	}
-	return runTown([]string{"-play", "-db", path}, stdin, stdout, stderr)
+	return playTown(args, dir, stdin, stdout, stderr)
+}
+
+// runPlay is “sloptown play”: the same start as a download's.
+func runPlay(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("sloptown play", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	only := flags.Bool("terminal", false, "play in the terminal alone, without opening the page")
+	if err := flags.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return 2
+	}
+	if flags.NArg() > 0 {
+		flags.Usage()
+		return 2
+	}
+	home := "."
+	if version != "" {
+		var err error
+		if home, err = programDir(); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+	}
+	return launch(home, !*only, stdin, stdout, stderr)
+}
+
+func atTerminal(in io.Reader, out io.Writer) bool {
+	input, ok := in.(*os.File)
+	output, okOut := terminalFile(out)
+	return ok && okOut && isatty.IsTerminal(input.Fd()) && isatty.IsTerminal(output.Fd())
 }
 
 // chooseGame asks which game to play when there are any, and gives its path.
 // It reports false when the player leaves instead.
-func chooseGame(dir string, stdin io.Reader, stdout io.Writer) (string, bool) {
+func chooseGame(dir string, in *lineInput, stdout io.Writer) (string, bool, error) {
 	games, next := savedGames(dir), 1
 	for _, path := range games {
 		next = max(next, gameNumber(path)+1)
 	}
 	fresh := filepath.Join(dir, fmt.Sprintf("town-%d.sqlite", next))
 	if len(games) == 0 {
-		return fresh, true
+		return fresh, true, nil
 	}
-	fmt.Fprintln(stdout, "Your games:")
-	for i, path := range games {
+	var labels []string
+	for _, path := range games {
 		when := ""
 		if info, err := os.Stat(path); err == nil {
 			when = ", last played " + info.ModTime().Format("2 January, 15:04")
 		}
-		fmt.Fprintf(stdout, "  %d. Town %d%s\n", i+1, gameNumber(path), when)
+		labels = append(labels, fmt.Sprintf("Town %d%s", gameNumber(path), when))
+	}
+	form := func() *view.StartForm {
+		f := &view.StartForm{Page: "games", Title: "Your games"}
+		for i, label := range labels {
+			f.Buttons = append(f.Buttons, view.StartOption{Label: "Go on with " + label, Value: strconv.Itoa(i + 1), Main: i == 0})
+		}
+		f.Buttons = append(f.Buttons, view.StartOption{Label: "A new town", Value: "new"}, view.StartOption{Label: "Leave the game", Value: "quit"})
+		return f
+	}
+	menu := func() ([]menuChoice, *simulation.Scene, error) {
+		var out []menuChoice
+		for _, b := range form().Buttons {
+			out = append(out, menuChoice{label: b.Label, value: b.Value})
+		}
+		return out, nil, nil
+	}
+	list := func() {
+		fmt.Fprintln(stdout, "Your games:")
+		for i, label := range labels {
+			fmt.Fprintf(stdout, "  %d. %s\n", i+1, label)
+		}
+	}
+	if in.form == nil {
+		list()
 	}
 	for {
-		fmt.Fprintln(stdout, "Press Enter to go on with the first, or type another's number, new for a new game, or quit.")
-		line, err := readAnswer(stdin)
+		if in.form == nil || in.typing {
+			fmt.Fprintln(stdout, "Press Enter to go on with the first, or type another's number, new for a new game, or quit.")
+		}
+		line, err := in.ask(form, menu, "")
+		if errors.Is(err, errTyping) {
+			list()
+			continue
+		}
+		if errors.Is(err, io.EOF) || errors.Is(err, errLeft) {
+			return "", false, nil
+		}
+		if err != nil {
+			return "", false, err
+		}
 		line = strings.ToLower(strings.TrimSpace(line))
 		switch n, bad := strconv.Atoi(line); {
-		case line == "quit" || line == "" && err != nil:
-			return "", false
+		case line == "quit":
+			return "", false, nil
 		case line == "":
-			return games[0], true
+			return games[0], true, nil
 		case line == "new":
-			return fresh, true
+			return fresh, true, nil
 		case bad == nil && n >= 1 && n <= len(games):
-			return games[n-1], true
-		case err != nil:
-			return "", false
+			return games[n-1], true, nil
 		}
+	}
+}
+
+// confirmAdult asks once, before a saved game with a pack for adults opens.
+func confirmAdult(in *lineInput, out io.Writer) (bool, error) {
+	p := &newGamePicks{asking: "saved"}
+	if in.form == nil || in.typing {
+		fmt.Fprintln(out, adultQuestion+" Type yes or no.")
+	}
+	menu := func() ([]menuChoice, *simulation.Scene, error) { return p.menu(nil), nil, nil }
+	for {
+		line, err := in.ask(func() *view.StartForm { return p.form(nil) }, menu, "")
+		if errors.Is(err, errTyping) {
+			fmt.Fprintln(out, adultQuestion+" Type yes or no.")
+			continue
+		}
+		if errors.Is(err, io.EOF) || errors.Is(err, errLeft) {
+			return false, nil
+		}
+		if err != nil || strings.ToLower(strings.TrimSpace(line)) != "yes" {
+			return false, err
+		}
+		return true, rememberAdult()
 	}
 }
