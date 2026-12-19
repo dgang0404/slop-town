@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func showPack() *TownContent {
 	c, err := ComposeContent([]Pack{{
@@ -10,6 +13,7 @@ func showPack() *TownContent {
 		Rules: ActivityRules{Activities: map[string]Activity{
 			"show": {Label: "the show", Minutes: 8},
 		}},
+		Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{{ID: "music-hall", Name: "music hall", Job: "host", Opens: 17, Closes: 22}}},
 	}})
 	if err != nil {
 		panic(err)
@@ -24,10 +28,26 @@ func showTown(t *testing.T, seed int64) *Town {
 	return b
 }
 
+// takeStage puts someone at the stage, awake, and has them give the show.
+func takeStage(t *testing.T, b *Town, id string) bool {
+	t.Helper()
+	bz := b.stagePlace()
+	if bz == nil {
+		return false
+	}
+	e := b.Entities[id]
+	e.Asleep = false
+	e.Placement = Placement{Cell: b.Entities[stageID(bz)].Placement.Cell}
+	b.tookShow(id, &e, "activity-show")
+	b.Entities[id] = e
+	return true
+}
+
 func TestTheBaseTownHasNoStageShow(t *testing.T) {
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	b.tookShow(b.playerID(), "activity-show")
-	if b.stageShow() || b.StageDay != 0 {
+	e := b.Entities[b.playerID()]
+	b.tookShow(b.playerID(), &e, "activity-show")
+	if b.stagePlace() != nil || b.stageShow() || b.StageDay != 0 {
 		t.Fatal("the base town put on a show")
 	}
 }
@@ -37,10 +57,9 @@ func TestAShowGoesWellOrBadly(t *testing.T) {
 	for seed := int64(1); seed <= 24; seed++ {
 		b := showTown(t, seed)
 		id := b.playerID()
-		e := b.Entities[id]
-		e.Asleep = false
-		b.Entities[id] = e
-		b.tookShow(id, "activity-show")
+		if !takeStage(t, b, id) {
+			continue
+		}
 		if b.StageDay == 0 {
 			t.Fatal("the show was not judged", seed)
 		}
@@ -49,7 +68,7 @@ func TestAShowGoesWellOrBadly(t *testing.T) {
 		} else {
 			badly++
 		}
-		line := b.showLine()
+		line := b.showLine(b.StageWell)
 		if line == "" {
 			t.Fatal("no line for the night", seed)
 		}
@@ -67,7 +86,9 @@ func TestAChildDoesNotPerform(t *testing.T) {
 			if !b.isChild(id) {
 				continue
 			}
-			b.tookShow(id, "activity-show")
+			if !takeStage(t, b, id) {
+				break
+			}
 			if b.StageDay != 0 || b.wantsShow(id) {
 				t.Fatal("a child performed", seed, id)
 			}
@@ -82,6 +103,9 @@ func TestAChildDoesNotPerform(t *testing.T) {
 
 func TestAPerformerIsNotConsent(t *testing.T) {
 	b := showTown(t, 7)
+	for seed := int64(8); b.stagePlace() == nil; seed++ {
+		b = showTown(t, seed) // The smallest villages have no stage.
+	}
 	var performer, other string
 	for _, id := range b.closeGrown() {
 		if id == b.playerID() {
@@ -97,7 +121,9 @@ func TestAPerformerIsNotConsent(t *testing.T) {
 	if performer == "" || other == "" {
 		t.Fatal("no two grown-ups")
 	}
-	b.tookShow(performer, "activity-show")
+	if !takeStage(t, b, performer) {
+		t.Fatal("no stage")
+	}
 	// Clear any liking, so the only tie would be the show.
 	for _, pair := range [][2]string{{performer, other}, {other, performer}} {
 		e := b.Entities[pair[0]]
@@ -110,35 +136,85 @@ func TestAPerformerIsNotConsent(t *testing.T) {
 	}
 }
 
-func TestTownsfolkCanPerform(t *testing.T) {
-	saw := false
-	for seed := int64(1); seed <= 20; seed++ {
-		b := showTown(t, seed)
-		for _, id := range b.closeGrown() {
-			if id == b.playerID() || !b.wantsShow(id) {
-				continue
-			}
-			e := b.Entities[id]
-			e.Asleep = false
-			b.Entities[id] = e
-			effect, ok := b.showTurn(id, b.Entities[id], func(p Proposal) spatialEffect {
-				p.Scope = Scope{"town", "main"}
-				got, failure := b.resolveSpatial(id, p)
-				if failure != nil {
-					return spatialEffect{}
-				}
-				return got
-			})
-			if ok && effect.kind != "" {
-				b.tookShow(id, "activity-show")
-				if b.StageDay != 0 {
-					saw = true
-				}
-			}
-			break
+// A performer goes to the stage and gives the show as part of the job, once
+// an evening. It's not given anywhere else, or before the evening.
+func TestTheShowIsAJobOnTheStage(t *testing.T) {
+	shows := 0
+	for seed := int64(1); seed <= 12; seed++ {
+		c := townWith(t, seed, TownTown, 0, -1, showPack())
+		b := c.town
+		bz := b.stagePlace()
+		if bz == nil || len(bz.Helpers) == 0 {
+			continue
 		}
+		id := bz.Helpers[0]
+		if !b.performs(id) || b.Career(id) != "performer at the music hall" {
+			t.Fatal(seed, b.Career(id))
+		}
+		act := func(p Proposal) spatialEffect {
+			p.Scope = c.scope
+			got, failure := b.resolveSpatial(id, p)
+			if failure != nil {
+				return spatialEffect{}
+			}
+			return got
+		}
+		e := b.Entities[id]
+		e.Asleep = false
+		b.now = 20*60 - dayStartMinute
+		if _, failure := b.planShow(id, e); failure == nil {
+			t.Fatal(seed, "a show away from the stage")
+		}
+		e.Placement = Placement{Cell: bz.Entry}
+		b.Entities[id] = e
+		b.now = 12*60 - dayStartMinute
+		if _, ok := b.showTurn(id, e, act); ok {
+			t.Fatal(seed, "a show at noon")
+		}
+		for b.now = 20*60 - dayStartMinute; b.StageDay == 0 && b.now < 21*60-dayStartMinute; b.now++ {
+			effect, ok := b.showTurn(id, b.Entities[id], act)
+			if !ok {
+				t.Fatal(seed, "the performer didn't go on")
+			}
+			b.Entities[id] = effect.entity
+			if effect.kind == "actor_waited" {
+				e := effect.entity
+				b.tookShow(id, &e, "activity-show")
+				b.Entities[id] = e
+			}
+		}
+		if b.StageDay != 1 || b.StageBy != id {
+			t.Fatal(seed, "no show", b.StageDay, b.StageBy)
+		}
+		if _, ok := b.showTurn(id, b.Entities[id], act); ok {
+			t.Fatal(seed, "a second show in one evening")
+		}
+		shows++
 	}
-	if !saw {
-		t.Fatal("no townsperson performed")
+	if shows == 0 {
+		t.Fatal("no town had a performer")
+	}
+}
+
+// Whoever is on the floor sees the show. A child doesn't.
+func TestAShowIsWatched(t *testing.T) {
+	b := showTown(t, 5)
+	performer := b.closeGrown()[1]
+	before := *b
+	if !takeStage(t, b, performer) {
+		t.Fatal("no stage")
+	}
+	player := b.playerID()
+	if b.showWatched(&before, player) != "" {
+		t.Fatal("seen from somewhere else")
+	}
+	e := b.Entities[player]
+	e.Asleep, e.Placement = false, Placement{Cell: b.stagePlace().Entry}
+	b.Entities[player] = e
+	if line := b.showWatched(&before, player); !strings.Contains(line, "takes the stage") {
+		t.Fatal(line)
+	}
+	if b.showWatched(b, player) != "" {
+		t.Fatal("told twice")
 	}
 }

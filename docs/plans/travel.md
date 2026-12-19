@@ -101,9 +101,8 @@ The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) 
 
 **C1 built.** Town map is in the Up/Down + Enter menu and in the shared page. Choose Read the town map or pick a known destination by number and name. Without fast travel the menu opens the map directly. Checks are in [terminal](terminal.md#step-9-progress).
 
-Still to come
-- a drawn map rather than a list;
-- the field;
-- mouse hover.
+**C4 built (19 December 2026).** `town map` draws the town above its list, scaled to the terminal (`cmd/sloptown/town_drawing.go`). `town map in words`, first in the menu, gives the list alone for a screen reader. Both maps, in the terminal and on the page, now come from what this list knows (`town_plan.go`): the streets, faint where the character knows no place yet, the numbered places they've been into, their home and the sports field. The page used to show every shop and house. It now numbers the places the same way, with the list in words under the map. Where fast travel is allowed, choosing a place asks before setting off.
+
+The field is on the map but isn't a fast travel destination. `go to the sports field` walks there.
 
 The town plan (`town_plan.go`) already gives a client such as the web view a drawn plan of the streets and every shop sign, so a drawn terminal version can come from it.

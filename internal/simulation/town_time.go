@@ -141,8 +141,12 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 	}
 	b.relieve(&actor, action, tick)
 	if was.BusyWith != action {
+		saved := b.now
+		b.now = tick                              // What a pack's activity does, it does at this turn's time.
 		b.tookDose(actorID, &actor, action, tick) // heavy_drink.go
-		b.tookShow(actorID, action)               // stage_show.go
+		b.tookShow(actorID, &actor, action)       // stage_show.go
+		b.tookRoom(actorID, &actor, action, tick) // night_rooms.go
+		b.now = saved
 	}
 	relief := action == ActionToilet || action == ActionEat || action == ActionRest
 	on := false
@@ -229,7 +233,8 @@ func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
 	actor := b.Entities[id]
 	b.relieve(&actor, action, tick)
 	b.tookDose(id, &actor, action, tick) // heavy_drink.go
-	b.tookShow(id, action)               // stage_show.go
+	b.tookShow(id, &actor, action)       // stage_show.go
+	b.tookRoom(id, &actor, action, tick) // night_rooms.go
 	if actor.BusyWith == ActionStudy && actor.ReadingFrom != 0 {
 		b.finishStudy(id, &actor, tick)
 	}

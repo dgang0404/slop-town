@@ -51,8 +51,8 @@ func closePairOn(b *Town, a, z string) {
 	o.Placement = spot
 	o.Asleep = false
 	b.Entities[z] = o
-	if b.now < 8*60 {
-		b.now = 8 * 60
+	if b.now < 14*60 {
+		b.now = 14 * 60
 	}
 	for _, pair := range [][2]string{{a, z}, {z, a}} {
 		e := b.Entities[pair[0]]

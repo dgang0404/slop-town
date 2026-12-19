@@ -56,8 +56,8 @@ func closePair(t *testing.T, b *Town) (string, string) {
 	p := b.Entities[a]
 	p.Asleep = false
 	b.Entities[a] = p
-	if b.now < 8*60 {
-		b.now = 8 * 60
+	if b.now < 14*60 {
+		b.now = 14 * 60
 	}
 	for _, pair := range [][2]string{{a, z}, {z, a}} {
 		e := b.Entities[pair[0]]
@@ -233,7 +233,7 @@ func TestTownsfolkKeepACloseEveningByTheSameRules(t *testing.T) {
 		ae := b.Entities[a]
 		ae.Asleep = false
 		b.Entities[a] = ae
-		b.now = 8 * 60
+		b.now = 14 * 60
 		for _, p := range [][2]string{{a, z}, {z, a}} {
 			e := b.Entities[p[0]]
 			if e.DrawnTo == nil {
@@ -299,7 +299,7 @@ func TestThePlayerCanStayOrStop(t *testing.T) {
 		e.Asleep = false
 		b.Entities[id] = e
 	}
-	b.now = 8 * 60
+	b.now = 14 * 60
 	for _, p := range [][2]string{{player, z}, {z, player}} {
 		e := b.Entities[p[0]]
 		if e.DrawnTo == nil {
@@ -344,4 +344,67 @@ func closePairSecond(b *Town, player string) string {
 		}
 	}
 	return ""
+}
+
+// An evening is asked for of an evening, once, and a stop is the end of it
+// for the night. The player is told how it ended.
+func TestACloseEveningIsOnceAnEvening(t *testing.T) {
+	for seed := int64(1); seed <= 24; seed++ {
+		b := closeTown(t, seed)
+		if !hasClosePair(b) {
+			continue
+		}
+		a, z := closePair(t, b)
+		b.now = 9*60 - dayStartMinute
+		if b.closeReady(a, z) {
+			t.Fatal(seed, "asked over breakfast")
+		}
+		for _, how := range []string{"stopped", "close"} {
+			b.now += 24 * 60
+			evening := b.now - b.ClockMinute(b.now) + 19*60
+			b.now = evening
+			if !b.closeReady(a, z) {
+				t.Fatal(seed, "not ready of an evening")
+			}
+			b.finishCloseAsk(a, z, true, b.now)
+			b.endClose(a, z, how)
+			b.now += 30
+			if b.closeReady(a, z) || b.closeReady(z, a) {
+				t.Fatal(seed, "asked again after", how)
+			}
+		}
+	}
+}
+
+// What the player says is kept for the day they say it on, not some other:
+// their no to an agreement, and their stop, both hold for the rest of it.
+func TestThePlayersNoHoldsForTheDay(t *testing.T) {
+	for seed := int64(1); seed <= 24; seed++ {
+		b := closeTown(t, seed)
+		if !hasClosePair(b) {
+			continue
+		}
+		a, z := closePair(t, b)
+		tick := int64(4*24*60 + 14*60)
+		say := func(topic, tone string) {
+			b.now = 0 // As it stands while a turn's events are applied.
+			b.applyClose(Event{ActorID: z, Tick: tick, Payload: EventPayload{Target: a, Dialogue: Exchange{Statement: SpeechLine{Topic: topic, Intent: closeIntent, Tone: tone}}}})
+			b.now = tick + 1
+		}
+		say("play-no", "no")
+		if b.Entities[z].Bonds[a].PlayNo != townDay(tick) {
+			t.Fatal(seed, "a no to an agreement was kept for another day")
+		}
+		b.now = tick
+		if !b.closeReady(a, z) {
+			t.Fatal(seed, "not ready of an evening")
+		}
+		b.finishCloseAsk(a, z, true, tick)
+		say("stop", "plain")
+		if b.Close != nil || b.closeReady(a, z) || b.closeReady(z, a) {
+			t.Fatal(seed, "asked again after the player stopped")
+		}
+		return
+	}
+	t.Skip("no pair")
 }

@@ -25,7 +25,12 @@ var shopPlacements = map[string]byte{"shop-front": 'k', "station": 'p', "shop-su
 // shopFloor draws a shop's floor: its squares, and each marked spot, the
 // way in ('e') among them.
 func (b *Town) shopFloor(floorID string) ([][]TownCell, map[byte]CellPosition, error) {
-	plan, err := planInterior(b.Seed, "shop/plan/"+floorID, shopSpec)
+	return b.drawFloor(floorID, "shop/plan/"+floorID, shopSpec)
+}
+
+// drawFloor draws a floor for a spec: its squares, and each marked spot.
+func (b *Town) drawFloor(floorID, stream string, spec interiorSpec) ([][]TownCell, map[byte]CellPosition, error) {
+	plan, err := planInterior(b.Seed, stream, spec)
 	if err != nil {
 		return nil, nil, err
 	}

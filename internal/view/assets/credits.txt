@@ -1,2 +1,12 @@
 1-Bit Pack (1.1) by Kenney · CC0 1.0
 https://opengameart.org/content/1-bit-pack
+
+Fonts, each under the SIL Open Font License 1.1:
+Atkinson Hyperlegible · Copyright 2020 Braille Institute of America, Inc.
+/assets/fonts/atkinson-hyperlegible/OFL.txt
+OpenDyslexic · Copyright 2012-2019 Abbie Gonzalez
+/assets/fonts/opendyslexic/OFL.txt
+IBM Plex Mono · Copyright 2017 IBM Corp.
+/assets/fonts/ibm-plex-mono/OFL.txt
+EB Garamond · Copyright 2017 The EB Garamond Project Authors
+/assets/fonts/eb-garamond/OFL.txt

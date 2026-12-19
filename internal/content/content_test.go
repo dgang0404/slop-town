@@ -269,3 +269,21 @@ func TestTheModsWoundsFitTheirWeapons(t *testing.T) {
 		}
 	}
 }
+
+// A pack folder that's a link is listed, as it's found by name.
+func TestLinkedPacksAreListed(t *testing.T) {
+	real := filepath.Join(t.TempDir(), "kites")
+	if err := Scaffold(real, "kites"); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(t.TempDir())
+	if err := os.Mkdir("mods", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(real, filepath.Join("mods", "kites")); err != nil {
+		t.Skip("no links here:", err)
+	}
+	if got := List(); len(got) != 1 || got[0].Manifest.ID != "kites" {
+		t.Fatal(got)
+	}
+}

@@ -49,16 +49,19 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return nil
 	})
 	difficulty := flags.String("difficulty", simulation.Medium, "easy, medium, hard, super-hard, super-duper-hard, super-duper-duper-hard or super-duper-duper-duper-hard, when creating a new timeline; from hard there are no take-backs and every command is typed in full, unless you put kinda- in front (kinda-hard) to keep the quick commands, and from super-hard each prompt has a real-time limit")
+	background := flags.String("background", "", "who you are when making a new timeline: drifter, newcomer, traveler or visitor; the seed picks if not given")
+	reason := flags.String("reason", "", "why you're in town when making a new timeline: family, fresh-start, letter, passing-through, quiet or work; the seed picks if not given")
 	var mods []string
 	flags.Func("mod", "a content pack to make a new timeline with: its ID, found in mods/ or content/, or its directory; repeat to stack packs, and the packs they depend on are loaded too", func(dir string) error {
 		mods = append(mods, dir)
 		return nil
 	})
-	var town string
+	var town, townChoice, foodChoice string
 	var population int
 	flags.Func("town", fmt.Sprintf("the size of town to make a new timeline with: village, town, large, city, or a number of residents from %d to %d; a large town if not given", simulation.MinPopulation, simulation.MaxPopulation), func(choice string) error {
 		var err error
 		town, population, err = simulation.ParseTown(choice)
+		townChoice = choice
 		return err
 	})
 	vegan := false
@@ -66,7 +69,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		if choice != "everything" && choice != "vegan" {
 			return errors.New("choose everything or vegan")
 		}
-		vegan = choice == "vegan"
+		vegan, foodChoice = choice == "vegan", choice
 		return nil
 	})
 	businesses := -1
@@ -79,7 +82,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return nil
 	})
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-food everything|vegan] [-mod PACK] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-food everything|vegan] [-background WHO] [-reason WHY] [-mod PACK] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
 		fmt.Fprintln(stderr, "sloptown town is the older name for this command.")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | work | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
@@ -89,6 +92,9 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		return 2
 	}
+	chosen := map[string]string{} // The flags given, for the new-game menu to start from.
+	flags.Visit(func(f *flag.Flag) { chosen[f.Name] = f.Value.String() })
+	chosen["town"], chosen["food"] = townChoice, map[bool]string{true: "vegan", false: foodChoice}[vegan]
 	if *play && (flags.NArg() != 0 || *full) {
 		flags.Usage()
 		return 2
@@ -121,7 +127,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		town = newGameTown // The owner's decision of 13 December 2026: real games are big towns.
 	}
 	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
-	setup := simulation.TownSetup{Workplace: workplaceCatalog, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Difficulty: *difficulty, Town: town, Population: population, Vegan: vegan,
+	setup := simulation.TownSetup{Workplace: workplaceCatalog, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, PlayerRoles: lexicon.PlayerRoles, PlayerReasons: lexicon.PlayerReasons, CastIdentity: lexicon.CastIdentity, Difficulty: *difficulty, Town: town, Population: population, Vegan: vegan, Background: *background, Reason: *reason,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)
@@ -138,6 +144,14 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	const player = "town/player"
 	var session townSession
+	session.turn, session.scope = &turnLeft{}, scope
+	if *play {
+		session.mouse = &mouseSetting{page: *mapView}
+		if f, ok := terminalFile(stdout); ok && isatty.IsTerminal(f.Fd()) && supportsBold(f) && !*echo {
+			session.screen = &screenRows{Writer: stdout, cols: func() int { return columns(f) }}
+			stdout = session.screen
+		}
+	}
 	session.waits = &waitLeft{}
 	session.savePath, session.player = *path, player
 	session.echo = *echo
@@ -168,9 +182,39 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stdout, "This save was made with: %s.\n", strings.Join(saved.Content.AdultPacks, ", "))
 		}
 	}
+	physicalOutput := stdout
+	var page *mapServer
+	if *play && *mapView {
+		// The page is up before the town is made, so its buttons can start the
+		// game too (docs/plans/terminal.md, C8).
+		session.web = &mapOutput{Terminal: view.NewTerminal(), physical: stdout}
+		session.web.SetStyle(readStyle()) // font.go
+		var err error
+		if page, err = startMap(session.web.Terminal); err != nil {
+			fmt.Fprintln(stderr, "The map couldn't start:", err)
+			return 1
+		}
+		defer page.stop()
+		file, isFile := terminalFile(stdout)
+		if isFile && isatty.IsTerminal(file.Fd()) && !*echo && openBrowser(page.address) == nil {
+			fmt.Fprintf(physicalOutput, "The map of your game is opening in your web browser. It follows what you do here, and you can play there too. If it doesn't appear, open %s.\n", page.address)
+		} else {
+			fmt.Fprintf(physicalOutput, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can play there too.\n", page.address)
+		}
+		stdout = session.web
+	}
+	if *play {
+		session.input = newLineInput(stdin, stdout, session.web)
+		defer session.input.close()
+	}
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
-		if *seed, stdin, session.firstLine, err = chooseTown(&setup, scope, *seed, stdin, stdout, *echo); err != nil { // The new-game screen (preview.go).
+		picks := newGamePicks{seed: *seed, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, setup: &setup}
+		*seed, session.firstLine, err = picks.newGame(scope, session.input, stdout, *echo) // The new-game menu (new_game.go), then the preview.
+		if errors.Is(err, errLeft) {
+			return 0 // Closed at the preview: nothing was begun, so nothing is saved.
+		}
+		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
@@ -262,16 +306,12 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			return next, nil
 		}
 	}
-	physicalOutput := stdout
-	if *play && *mapView {
-		session.web = &mapOutput{Terminal: view.NewTerminal(), physical: stdout}
-		stdout = session.web
-	}
 	session.showScene(stdout, scene)
 	session.words = wordsFor(scene.WordDraw)
 	session.words.QuickGreetings = scene.QuickGreetings
 	session.responseLimit = responseLimit(scene.Difficulty)
 	session.typeInFull = !scene.QuickCommands
+	session.oneFree = simulation.NoTakeBacks(scene.Difficulty)
 	if session.responseLimit > 0 {
 		session.clear = clearScreen(stdout)
 	}
@@ -294,6 +334,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			if err != nil || turn.Status != "accepted" {
 				return turn.Result, err
 			}
+			*session.turn = turnLeft{}
 			if session.narrator != nil && session.liveTown != nil {
 				session.narrator.town = session.liveTown()
 			}
@@ -329,19 +370,8 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		return turn.Result, nil
 	}
-	if *play && *mapView {
-		address, err := serveMap(&session, scope, stdout, &scene)
-		if err != nil {
-			fmt.Fprintln(stderr, "The map couldn't start:", err)
-			return 1
-		}
-		defer session.stopMap()
-		file, isFile := terminalFile(stdout)
-		if isFile && isatty.IsTerminal(file.Fd()) && !*echo && openBrowser(address) == nil {
-			fmt.Fprintf(physicalOutput, "The map of your game is opening in your web browser. It follows what you do here, and you can walk and talk there too. If it doesn't appear, open %s.\n", address)
-		} else {
-			fmt.Fprintf(physicalOutput, "The map of your game is at %s. Open it in a web browser: it follows what you do here, and you can walk and talk there too.\n", address)
-		}
+	if page != nil {
+		page.play(&session, scope, stdout, &scene)
 	}
 	if *play {
 		if err := session.play(stdin, stdout); err != nil {

@@ -31,6 +31,46 @@ func TestASecondTownFromTheSamePackKeepsItsSetting(t *testing.T) {
 	}
 }
 
+// A pack that changes the business list keeps the town's setting, has its own
+// places in the street, and stacks with another pack (docs/plans/
+// workplaces-and-economy.md, the bug of 18 December 2026).
+func TestAPackWithShopsKeepsTheSetting(t *testing.T) {
+	t.Parallel()
+	forge := BusinessKind{ID: "forge", Name: "forge", Job: "smith", Opens: 7, Closes: 15}
+	kiosk := BusinessKind{ID: "kiosk", Name: "kiosk", Job: "kiosk keeper", Opens: 8, Closes: 16}
+	library := BusinessKind{ID: "library", Name: "reading room", Job: "librarian", Opens: 9, Closes: 17, Station: "desk"}
+	stack, err := ComposeContent([]Pack{
+		{Ref: PackRef{"a-forge", 1}, Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{forge}}},
+		{Ref: PackRef{"b-kiosk", 1}, Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{kiosk}}},
+		{Ref: PackRef{"c-library", 1}, Businesses: &ListEdit[BusinessKind]{Mode: ListChange, Entries: []BusinessKind{library}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	only, err := ComposeContent([]Pack{{Ref: PackRef{"forge-only", 1}, Businesses: &ListEdit[BusinessKind]{Mode: ListReplace, Entries: []BusinessKind{forge}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, seed := range []int64{1, 2, 3, 5, 8, 42} {
+		plain := townWith(t, seed, TownTown, 0, -1, nil).town
+		b := townWith(t, seed, TownTown, 0, -1, stack).town
+		if b.Setting == "" || b.Setting != plain.Setting || b.Era != plain.Era || b.Flavour != plain.Flavour {
+			t.Fatal(seed, "the pack changed the setting:", b.Setting, b.Era, "was", plain.Setting, plain.Era)
+		}
+		for _, want := range []BusinessKind{forge, kiosk, library} {
+			if b.InteriorKind != want.ID && !slices.Contains(b.businessList(), want) {
+				t.Fatal(seed, "no", want.ID, "on the town's list")
+			}
+		}
+		if !slices.ContainsFunc(b.Businesses, func(bz Business) bool { return bz.Kind == "forge" || bz.Kind == "kiosk" }) {
+			t.Fatal(seed, "none of the packs' places opened")
+		}
+		if o := townWith(t, seed, TownVillage, 0, -1, only).town; o.Era == "" || !slices.Equal(o.businessList(), []BusinessKind{forge}) {
+			t.Fatal(seed, "a replaced list:", o.Era, o.businessList())
+		}
+	}
+}
+
 // The seed picks the town's setting from the catalog's list, and only the
 // places that setting has open on its streets, under its names
 // (setting_era.go).

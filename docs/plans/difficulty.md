@@ -33,7 +33,7 @@ On super hard and above, each prompt has a countdown. If time runs out, or the c
 
 1. ~~**Names.**~~ Settled on 30 November 2026: easy, medium, hard and super hard (one minute), then super duper hard (50 seconds), super duper duper hard (40) and super duper duper duper hard (30). See “Level names”.
 2. ~~**Going back on easy and medium.**~~ Answered (owner, 16 December 2026): like normal saving, with different save slots. That's what's built: `save as NAME`, and opening a slot goes back to it.
-3. ~~**The timer and free commands.**~~ Answered on 14 December 2026 (below): one free action a turn on hard and above, which doesn't restart the countdown; unlimited on easy and medium. **Not built yet:** today every free command restarts the countdown. For now the countdown also runs while choosing a numbered line, and commands that take no game time, such as `journal` or `help`, start a new countdown. Is that right?
+3. ~~**The timer and free commands.**~~ Answered on 14 December 2026 (below): one free action a turn on hard and above, which doesn't restart the countdown; unlimited on easy and medium. Built on 19 December 2026.
 4. **Hard.** Can a hard player still start a completely new game in a new file, as long as they can't go back within one?
 5. ~~**Who knows you on medium.**~~ Settled on 30 November 2026: the workers know you on medium.
 6. ~~**Where you live on each level.**~~ Settled on 30 November 2026: medium an apartment, hard a van, super hard a basement. The basement's host knows you, and whose basement it is and why you're there are procedurally generated (see “Whose basement, and why”).
@@ -88,7 +88,7 @@ Super hard and three harder levels now have a limit for answering each prompt: `
 - **Running out.** Each prompt starts the countdown. If nothing is entered in time, an interactive terminal is cleared, “Time's up.” is shown, and a one-minute `wait` is entered and saved like any other turn. Anything half-typed, or a numbered choice in progress, is dropped.
 - **A command that isn't real** also becomes a wait: “That isn't something you can do, so you wait.” On the other levels it still costs nothing.
 - **Long waits and long actions** take their usual minutes once entered. The countdown is only for the player's answer, so a `wait 30` runs on without one, stopping early only for the usual reasons.
-- **Commands that take no game time,** such as `journal` or `help`, are answered at once and start a new countdown at the next prompt (open question 3).
+- **Commands that take no game time,** such as `journal` or `help`, are answered at once and leave the countdown running (19 December 2026). It starts again when something happens, or once a turn when a question such as what to say is opened.
 - **Both kinds of input** are covered: typed or piped lines arrive on a channel the prompt can stop waiting for, and the arrow-key reader gives up the same way.
 
 Results:
@@ -322,3 +322,4 @@ The `go test ./...` suite and the seed-42 smoke command passed for this step. Th
 Question 3, the timer and free commands: there's no journal hack, and looks can't be stacked.
 - **On hard and above:** one free action per turn that costs no time, such as `look`, `journal` or `help`. It doesn't restart the countdown.
 - **On easy and medium:** unlimited free actions.
+- **Built on 19 December 2026** in `cmd/sloptown/free_action.go`, on kinda levels as on their plain ones. A second free action in a turn is refused with a line saying so, and costs nothing. The menu, `actions` and `act`, help on an open question, settings, saving and quitting don't count, so the game can still be played with two keys.

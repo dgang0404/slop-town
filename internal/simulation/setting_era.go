@@ -111,11 +111,26 @@ func (b *Town) oldestYears() int {
 	return least + int(seededSample(b.Seed, "setting/workplace-age", 0)%uint64(most-least+1))
 }
 
-// flavourFirst puts the flavour's places at the front of the seed's order of
-// kinds, so a harbour town has its fishmonger's, whatever else it has.
+// flavourFirst puts the flavour's places and a pack's own, turn about, at the
+// front of the seed's order of kinds. A harbour town has its fishmonger's, and
+// a pack the player chose shows in the street, whatever else the town has.
 func (b *Town) flavourFirst(kinds []BusinessKind, order []int) {
+	var first, packs []string
+	for _, i := range order { // The seed's order, so no pack place always leads.
+		if slices.Contains(b.PackPlaces, kinds[i].ID) {
+			packs = append(packs, kinds[i].ID)
+		}
+	}
+	for i := range max(len(b.FlavourPlaces), len(packs)) {
+		if i < len(b.FlavourPlaces) {
+			first = append(first, b.FlavourPlaces[i])
+		}
+		if i < len(packs) {
+			first = append(first, packs[i])
+		}
+	}
 	front := 0
-	for _, kind := range b.FlavourPlaces {
+	for _, kind := range first {
 		for i := front; i < len(order); i++ {
 			if kinds[order[i]].ID == kind {
 				order[front], order[i] = order[i], order[front]

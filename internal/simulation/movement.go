@@ -33,6 +33,7 @@ func (setup TownSetup) NewCoordinator(scope Scope, seed int64) (*Coordinator, er
 }
 
 type spatialEffect struct {
+	activity ActionKind // A pack's activity this is the start of, for a townsperson's turn (resident.go).
 	kind     string
 	payload  EventPayload
 	message  string
@@ -440,6 +441,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		target := b.theWho(listener.Name) // A name as it is, a role with "the".
 		msg := b.fillPhrase("intro-self-to", "You introduce yourself to "+target+".", map[string]string{"target": target})
+		if b.Arrival != nil && view.ObserverID == b.playerID() {
+			msg += " " + b.Arrival.Told
+		}
 		return spatialEffect{kind: "actor_introduced", payload: EventPayload{Target: args.Target},
 			entityID: view.ObserverID, entity: actor, message: msg}, nil
 	}
@@ -468,10 +472,16 @@ func (dest CellPosition) neighbor(dir Direction) (CellPosition, bool) {
 func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatialEffect, *actionFailure) {
 	dest, ok := b.stepFrom(actor.Placement.Cell, dir) // Across a junction too (side_streets.go), or a stair (stairs.go).
 	if !ok && (dir == Up || dir == Down) {
+		if next, way, found := b.innStairWay(actorID, actor.Placement.Cell, dir); found {
+			return b.walkTowards(actorID, actor, next, way, "", "", false) // Over to the stair first (night_rooms.go).
+		}
 		return spatialEffect{}, b.actionFail("movement_blocked", "fail-no-stairs", "There are no stairs here.")
 	}
 	if !ok {
 		return spatialEffect{}, b.invalidRequest("fail-move-direction", "Choose north, south, east or west.")
+	}
+	if dir == Up && !b.mayGoUp(actorID, actor.Placement.Cell) {
+		return spatialEffect{}, &actionFailure{"movement_blocked", b.packLine("room-guests-only", "The rooms upstairs are for tonight's guests.")}
 	}
 	blocked := b.actionFail("movement_blocked", "fail-movement-blocked", "You can't move there.")
 	if !b.isFloorCell(dest) {

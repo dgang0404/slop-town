@@ -74,7 +74,7 @@ func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, e
 	z, start, end, ok := b.shiftHere(id, tick)
 	if !ok || z == nil || b.ClockMinute(tick)+1 >= end {
 		r.ContinueWalk = false
-		r.Message += "\n" + b.jobLine(id, "end", nil)
+		r.Message += "\n" + b.notOnShift(id) // Work done early, before the shift, isn't the end of it.
 		return
 	}
 	if noticed, _ := b.waitNoticed(before, scope, id, events, scene, tick); noticed {

@@ -36,6 +36,7 @@ type wordIndex struct {
 	fixtures         map[string][]roomFixtureRow
 	hints            map[string]string
 	playerRoles      []catalog.PlayerRole
+	playerReasons    []catalog.PlayerReason
 	roleAbilities    map[string][]catalog.RoleAbilityDelta
 	pronounSets      []catalog.PlayerProfile
 	identities       []catalog.CastIdentity
@@ -133,6 +134,21 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		c.hints[prefix] = hint
 	}
 	if err := hints.Err(); err != nil {
+		return nil, err
+	}
+	reasons, err := conn.QueryContext(ctx, "SELECT id, label, line, told FROM player_reason ORDER BY id")
+	if err != nil {
+		return nil, err
+	}
+	defer reasons.Close()
+	for reasons.Next() {
+		var row catalog.PlayerReason
+		if err := reasons.Scan(&row.ID, &row.Label, &row.Line, &row.Told); err != nil {
+			return nil, err
+		}
+		c.playerReasons = append(c.playerReasons, row)
+	}
+	if err := reasons.Err(); err != nil {
 		return nil, err
 	}
 	roles, err := conn.QueryContext(ctx, "SELECT id, label FROM player_role ORDER BY id")
@@ -320,6 +336,24 @@ func PlayerProfile(draw func(string) uint64) (catalog.PlayerProfile, error) {
 	role := c.playerRoles[draw("role")%uint64(len(c.playerRoles))]
 	profile.RoleID, profile.Role = role.ID, role.Label
 	return profile, nil
+}
+
+// PlayerRoles lists the backgrounds a player can have.
+func PlayerRoles() ([]catalog.PlayerRole, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	return slices.Clone(c.playerRoles), nil
+}
+
+// PlayerReasons lists why a player can be in town.
+func PlayerReasons() ([]catalog.PlayerReason, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	return slices.Clone(c.playerReasons), nil
 }
 
 // PlayerRoleAbilities returns starting ability nudges for a seeded role.

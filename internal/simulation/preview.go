@@ -137,6 +137,9 @@ func (b *Town) preview() []string {
 
 	// The player's own situation.
 	if intro := b.playerIntroLine(); intro != "" {
+		if b.Arrival != nil {
+			intro += " " + b.Arrival.Line
+		}
 		lines = append(lines, intro)
 	}
 	you := b.phrase("preview-arrived-unknown", "You've just arrived in town, and nobody here knows you yet.")

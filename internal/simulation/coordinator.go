@@ -631,6 +631,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			interrupted = true
 			result.Message += "\n" + line // A recruit hears of trouble (join_law.go).
 		}
+		if line := nextTown.showWatched(town, actorID); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // On the stage in front of them (stage_show.go).
+		}
 		for _, e := range residents {
 			if e.Kind == "actor_introduced" && e.Payload.Target == actorID {
 				interrupted = true
@@ -704,6 +708,14 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		if p.Action == ActionWork && p.Args.Until == "shift" && !interrupted {
 			nextTown.continueShift(town, scope, actorID, next.Tick(), events, scene, &result)
+		}
+		if d := p.Args.Direction; p.Action == ActionMove && (d == Up || d == Down) && !interrupted {
+			if _, climbed := town.stepFrom(town.Entities[actorID].Placement.Cell, d); !climbed {
+				result.ContinueWalk = true // On the way over to an inn's stair (night_rooms.go).
+			}
+		}
+		if bz := nextTown.businessAt(nextTown.Entities[actorID].Placement.Cell); p.Action == ActionGoOut && bz != nil && bz.Upstairs != nil && !interrupted {
+			result.ContinueWalk = true // Down from a room at an inn, then out of its door.
 		}
 		if p.Action == ActionGoField || p.Action == ActionGoInto || p.Action == ActionGoHome || p.Action == ActionTravel {
 			var paused bool

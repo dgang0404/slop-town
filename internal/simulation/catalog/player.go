@@ -11,6 +11,11 @@ type PlayerProfile struct {
 	RoleID, Role, Subject, Object, Possessive string
 }
 
+// PlayerReason is why the player is in town: its name in the new-game menu,
+// the sentence told before the game begins, and what they say of it when they
+// introduce themselves.
+type PlayerReason struct{ ID, Label, Line, Told string }
+
 // RoleAbilityDelta nudges one starting ability for a seeded player role.
 type RoleAbilityDelta struct {
 	Name  string

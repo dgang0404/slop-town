@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -320,6 +321,7 @@ func actionTree(options []simulation.ActionOption, scene simulation.Scene) []men
 		choices []menuChoice
 	}
 	kinds := map[string][]menuChoice{}
+	var accusations []menuChoice
 	targets := map[string]*target{}
 	var order []string
 	for _, option := range options {
@@ -336,12 +338,28 @@ func actionTree(options []simulation.ActionOption, scene simulation.Scene) []men
 			kinds["going"] = append(kinds["going"], choice)
 			continue
 		case name == "" && option.Args.Container == "":
+			if option.Action == simulation.ActionPoker && option.Args.Body != "" {
+				continue // The hand has a place of its own (gameMenu).
+			}
 			kinds["your time"] = append(kinds["your time"], choice)
+			switch option.Action {
+			case simulation.ActionSleep:
+				kinds["your time"] = append(kinds["your time"], hoursOf("sleep", 5, 14))
+			case simulation.ActionNap:
+				kinds["your time"] = append(kinds["your time"], hoursOf("nap", 1, 4))
+			}
 			continue
 		}
 		_, shown, ok := splitCommand(command, name)
 		if !ok || option.Args.Container != "" || option.Action == simulation.ActionCall || option.Action == simulation.ActionPost {
+			if option.Action == simulation.ActionAccuse {
+				accusations = append(accusations, choice)
+				continue
+			}
 			kinds["other"] = append(kinds["other"], choice)
+			if option.Action == simulation.ActionPost {
+				kinds["other"] = append(kinds["other"], ownLetter(name))
+			}
 			continue
 		}
 		t := targets[name]
@@ -397,6 +415,9 @@ func actionTree(options []simulation.ActionOption, scene simulation.Scene) []men
 		kinds["people"] = people
 	}
 	kinds["things"] = things
+	if len(accusations) > 0 {
+		kinds["other"] = append(kinds["other"], submenu("accuse someone", accusations))
+	}
 	var top []menuChoice
 	for _, k := range []struct{ key, title string }{{"going", "Go"}, {"people", "People"}, {"things", "Things"}, {"your time", "Your time"}, {"other", "Other"}} {
 		if len(kinds[k.key]) > 0 {
@@ -404,6 +425,25 @@ func actionTree(options []simulation.ActionOption, scene simulation.Scene) []men
 		}
 	}
 	return top
+}
+
+// ownLetter offers a letter in the player's own words.
+func ownLetter(name string) menuChoice {
+	return menuChoice{label: "write to the " + name + " in your own words…", value: "write to the " + name + ": ", ask: "Your letter"}
+}
+
+// hoursOf offers a sleep or a nap by the hour, for each length the game takes.
+func hoursOf(verb string, least, most int) menuChoice {
+	var hours []menuChoice
+	for n := least; n <= most; n++ {
+		line := verb + " " + strconv.Itoa(n)
+		label := line + " hours"
+		if n == 1 {
+			label = line + " hour"
+		}
+		hours = append(hours, menuChoice{label: label, value: line})
+	}
+	return menuChoice{label: verb + " for so many hours…", items: hours}
 }
 
 // submenu is a choice that opens to these, or the one choice itself.

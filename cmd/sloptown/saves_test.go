@@ -121,7 +121,7 @@ func TestSwitchSavedCopies(t *testing.T) {
 		}
 	}
 	s := townSession{savePath: root}
-	if got := s.slotMenu(simulation.Scene{}); len(got) != 4 || got[0].value != "save as slot-3" || got[2].value != "load slot slot-1" {
+	if got := s.slotMenu(simulation.Scene{}); len(got) != 5 || got[0].value != "save as slot-3" || got[1].ask == "" || got[3].value != "load slot slot-1" {
 		t.Fatal(got)
 	}
 	if got := s.slotMenu(simulation.Scene{Difficulty: simulation.Hard}); len(got) != 0 {

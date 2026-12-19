@@ -55,6 +55,10 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		for _, when := range []string{"early morning", "morning", "noon", "afternoon", "evening", "late evening", "night"} {
 			waits = append(waits, menuChoice{label: "Wait until " + when, value: "wait until " + when})
 		}
+		for _, minutes := range []string{"5", "10", "15", "30", "45"} {
+			waits = append(waits, menuChoice{label: "Wait " + minutes + " minutes", value: "wait " + minutes})
+		}
+		waits = append(waits, menuChoice{label: "Wait another number of minutes…", value: "wait ", ask: "How many minutes"})
 		out = append(out, menuChoice{label: "Wait longer…", items: waits})
 	}
 	settings := []menuChoice{{label: "Difficulty and saving", value: "difficulty"}, {label: "Map key", value: "key"}}
@@ -72,6 +76,24 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 			animate = menuChoice{label: "Turn animations off", value: "animations off"}
 		}
 		settings = append(settings, narration, autoplay, animate)
+	}
+	settings = append(settings, fontMenu(s.web != nil)...)
+	if s.mouse != nil && (s.web != nil || s.screen != nil) {
+		m := menuChoice{label: "Turn the mouse on", value: "mouse on"}
+		if s.mouse.terminal || s.mouse.page && s.screen == nil {
+			m = menuChoice{label: "Turn the mouse off", value: "mouse off"}
+		}
+		settings = append(settings, m)
+		if s.mouse.page && !s.mouse.terminal && s.screen != nil {
+			settings = append(settings, menuChoice{label: "Turn the page's mouse off", value: "mouse off"})
+		}
+	}
+	if town := sessionTown(s); town != nil && town.CloseCompanyOn() {
+		evenings := menuChoice{label: "Have private evenings told in full", value: "scenes full"}
+		if town.ScenesFull {
+			evenings = menuChoice{label: "Have private evenings cut away", value: "scenes cut"}
+		}
+		settings = append(settings, evenings)
 	}
 	return append(out, menuChoice{label: "Settings…", items: settings})
 }

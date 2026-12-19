@@ -48,6 +48,8 @@ type page struct {
 	Listener  string                `json:"listener,omitempty"`
 	Turns     int64                 `json:"turns"`
 	Plan      simulation.TownPlan   `json:"plan"`
+	Mouse     bool                  `json:"mouse,omitempty"` // Resting on the map looks, and a click examines.
+	Looks     []SquareLook          `json:"looks,omitempty"`
 	Game      *simulation.GameBoard `json:"game,omitempty"` // The card game the character sits at, for the game window.
 }
 
@@ -87,12 +89,24 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 			}
 		}
 	}
+	mouse, looks := true, []SquareLook(nil)
+	if m, ok := src.(interface{ Mouse() bool }); ok {
+		mouse = m.Mouse()
+	}
+	if mouse {
+		actions, err := src.Actions()
+		if err != nil {
+			http.Error(w, "Could not read your choices.", 500)
+			return
+		}
+		looks = Looks(squares, scene.People, actions)
+	}
 	w.Header().Set("Content-Type", "application/json")
 	_, terminal := src.(interface{ Terminal() *Terminal })
 	json.NewEncoder(w).Encode(page{
 		SquareView: squares, Text: scene.Text, Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk,
-		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game,
+		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Mouse: mouse, Looks: looks,
 	})
 }
 
@@ -133,7 +147,7 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 		case "north", "south", "west", "east":
 			p.Action = simulation.ActionMove
 			p.Args.Direction = simulation.Direction(input.Key)
-		case "approach", "go_home", "go_into", "speak":
+		case "approach", "go_home", "go_into", "speak", "examine":
 			p.Action = simulation.ActionKind(input.Key)
 			p.Args.Target = input.Target
 			if p.Action == simulation.ActionSpeak {
@@ -162,6 +176,31 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 		handler = src.Terminal().handler(mux)
 	}
 	return http.NewCrossOriginProtection().Handler(handler)
+}
+
+// StartHandler serves the page before there's a town: the terminal and its
+// menu, which the new-game screen is played with. The view says only that
+// the game hasn't begun.
+func StartHandler(t *Terminal) http.Handler {
+	mux := http.NewServeMux()
+	web, err := fs.Sub(bundled, "web")
+	if err != nil {
+		panic(err)
+	}
+	mux.Handle("GET /", http.FileServerFS(web))
+	mux.Handle("GET /assets/", http.FileServerFS(bundled))
+	mux.HandleFunc("GET /view", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]bool{"starting": true, "terminal": true})
+	})
+	mux.HandleFunc("GET /turns", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(-1)
+	})
+	mux.HandleFunc("POST /turn", func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "The game hasn't begun yet.", http.StatusConflict)
+	})
+	return http.NewCrossOriginProtection().Handler(t.handler(mux))
 }
 
 // cleanLabel keeps the page's name for a turn short and printable.

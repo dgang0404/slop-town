@@ -10,6 +10,7 @@ type Bond struct {
 	Secret, Denied, OpenSee, TellEach                              bool
 	OpenOut                                                        string `json:",omitempty"` // Someone the agreement ruled out.
 	PlayKind, PlayOut                                              string `json:",omitempty"` // What agreed play settled, and a kind ruled out (agreed_play.go).
+	CloseDay                                                       int64  `json:",omitempty"` // The day of their last private evening: one a day, and none after a stop.
 	PlayNo                                                         int64  `json:",omitempty"` // The day they said no to agreed play.
 	AtOdds, Separated, Estranged, Former, Jealous                  bool
 	Offer                                                          string

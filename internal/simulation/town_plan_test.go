@@ -2,50 +2,73 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
 
-// The plan shows the streets, the workplace, the businesses by name, the
-// houses with only the character's own named, and where the character is.
+// The plan shows the streets and the field, the character's home and where
+// they are, and a place only once they've been into it, under the same number
+// as the town map's list.
 func TestTheTownPlan(t *testing.T) {
 	t.Parallel()
 	for _, size := range []string{TownTown, TownLarge} {
 		c := townOf(t, 42, size, 0, nil)
-		plan, err := c.TownPlan("town/player")
-		if err != nil {
-			t.Fatal(err)
-		}
-		grid := make([][]byte, len(plan.Rows))
-		for y, r := range plan.Rows {
-			if len(r) != plan.Width {
-				t.Fatal(size, "row", y, "is", len(r), "wide, not", plan.Width)
+		b := c.town
+		id := b.playerID()
+		look := func() (TownPlan, map[string]int) {
+			plan, err := c.TownPlan(id)
+			if err != nil {
+				t.Fatal(err)
 			}
-			grid[y] = []byte(r)
+			kinds := map[string]int{}
+			for y, r := range plan.Rows {
+				if len(r) != plan.Width {
+					t.Fatal(size, "row", y, "is", len(r), "wide, not", plan.Width)
+				}
+			}
+			for _, p := range plan.Places {
+				kinds[p.Kind]++
+				if p.Y < 0 || p.Y >= plan.Height || p.X < 0 || p.X >= plan.Width || plan.Rows[p.Y][p.X] == ' ' {
+					t.Fatal(size, "a place off the streets", p)
+				}
+			}
+			if y, x := plan.You.Y, plan.You.X; y < 0 || plan.Rows[y][x] == ' ' {
+				t.Fatal(size, "the character is off the plan", plan.You)
+			}
+			return plan, kinds
 		}
-		kinds := map[string]int{}
+		plan, kinds := look()
+		if kinds["your home"] != 1 || kinds["field"] != 1 || kinds["business"] != 0 || kinds["home"] != 0 || len(plan.Streets) == 0 {
+			t.Fatal(size, "before going anywhere", kinds, len(plan.Streets))
+		}
+		faint := strings.Contains(strings.Join(plan.Rows, ""), ":")
+		if faint != (len(b.SideStreets) > 0) {
+			t.Fatal(size, "streets not walked yet aren't faint")
+		}
+		var shop *Business
+		for i := range b.Businesses {
+			if !b.isWorkplace(&b.Businesses[i]) {
+				shop = &b.Businesses[i]
+				break
+			}
+		}
+		e := b.Entities[id]
+		e.Places = append(slices.Clone(e.Places), shop.FloorID)
+		b.Entities[id] = e
+		if plan, kinds = look(); kinds["business"] != 1 {
+			t.Fatal(size, "a shop they've been into is missing", kinds)
+		}
+		listed := map[string]string{}
+		for _, st := range b.townMap(id).Streets {
+			for _, p := range st.Places {
+				listed[p.Tag] = p.Name
+			}
+		}
 		for _, p := range plan.Places {
-			kinds[p.Kind]++
-			if p.Y < 0 || p.Y >= plan.Height || p.X < 0 || p.X >= plan.Width || grid[p.Y][p.X] == ' ' {
-				t.Fatal(size, "a place off the streets", p)
+			if p.Tag != "" && listed[p.Tag] != p.Name {
+				t.Fatal(size, "numbered differently from the list", p, listed)
 			}
-			if p.Kind == "home" && p.Name != "" {
-				t.Fatal(size, "a neighbour's house is named", p)
-			}
-			grid[p.Y][p.X] = map[string]byte{"workplace": 'W', "business": 'B', "home": 'h', "your home": 'H'}[p.Kind]
 		}
-		if kinds["your home"] != 1 || kinds["workplace"] != 1 || kinds["business"] == 0 || kinds["home"] == 0 || len(plan.Streets) == 0 {
-			t.Fatal(size, kinds, len(plan.Streets))
-		}
-		if y, x := plan.You.Y, plan.You.X; y < 0 || grid[y][x] == ' ' {
-			t.Fatal(size, "the character is off the plan", plan.You)
-		} else {
-			grid[y][x] = '@'
-		}
-		var lines []string
-		for _, r := range grid {
-			lines = append(lines, strings.TrimRight(string(r), " "))
-		}
-		t.Logf("%s: %d by %d, %v, streets %d\n%s", size, plan.Width, plan.Height, kinds, len(plan.Streets), strings.Join(lines, "\n"))
 	}
 }

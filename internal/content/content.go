@@ -379,10 +379,10 @@ func List() []Available {
 			continue
 		}
 		for _, entry := range entries {
-			if !entry.IsDir() {
+			dir := filepath.Join(root, entry.Name())
+			if info, err := os.Stat(dir); err != nil || !info.IsDir() { // A link to a folder counts, as it does in Find.
 				continue
 			}
-			dir := filepath.Join(root, entry.Name())
 			a := Available{Dir: dir}
 			m, p, err := ReadPack(dir)
 			a.Manifest = m

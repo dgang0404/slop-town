@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -47,6 +48,16 @@ func TestAShiftFromBed(t *testing.T) {
 	if !ok {
 		t.Fatal("no shift")
 	}
+	offersShift := func() bool {
+		options, err := c.AvailableActions(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return slices.ContainsFunc(options, func(o ActionOption) bool { return o.Action == ActionWork && o.Args.Until == "shift" })
+	}
+	if offersShift() {
+		t.Fatal("a shift is offered before it starts")
+	}
 	if text, status := run(ActionWork, ActionArgs{Until: "shift"}); status == "accepted" || !strings.Contains(text, fmt.Sprintf("%02d:%02d", start/60, start%60)) {
 		t.Fatal("early, and not told when the shift starts:", text)
 	}
@@ -67,6 +78,9 @@ func TestAShiftFromBed(t *testing.T) {
 		if spot, ok := c.town.taskSpot(c.town.businessOn(floor), task); ok {
 			moveTo(c.town, player, Placement{Cell: spot})
 		}
+	}
+	if !offersShift() {
+		t.Fatal("at their station, and carrying on until something happens isn't offered")
 	}
 	asked, worked := 0, 0
 	for range 200 {

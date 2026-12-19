@@ -7,6 +7,7 @@ func nightPack() *TownContent {
 	c, err := ComposeContent([]Pack{{
 		Ref:    PackRef{"night-pack", 1},
 		Themes: []string{ThemeCloseCompany, ThemeNightPlaces},
+		Rules:  ActivityRules{Activities: map[string]Activity{"room": {Label: "a room", Minutes: 1}}},
 		Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{
 			{ID: "cabaret", Name: "cabaret", Job: "host", Opens: 17, Closes: 22},
 			{ID: "club", Name: "club", Job: "steward", Opens: 17, Closes: 22},

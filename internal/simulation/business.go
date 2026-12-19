@@ -71,13 +71,15 @@ type Business struct {
 	Door     string
 	Number   int
 	Worker   string
-	Helpers  []string `json:",omitempty"` // Who else works there, (staff.go).
-	Roles    []string `json:",omitempty"` // Each helper's role, in order: a nurse, a receptionist (roles.go).
-	Stations []string `json:",omitempty"` // At the workplace, everyone's station, keeper first: "prep" or "front" (workplace_staff.go).
-	Job      string   `json:",omitempty"` // At the workplace, the keeper's own job: the baker.
-	Shut     bool     `json:",omitempty"` // Closed for good, by its keeper's choice (big_decision.go).
-	Posts    int      `json:",omitempty"` // At the workplace, how many of them, keeper first, hold its own posts; the rest are hands.
-	Money    int64    `json:",omitempty"` // Its money, for wages and supplies (money.go).
+	Helpers  []string     `json:",omitempty"` // Who else works there, (staff.go).
+	Roles    []string     `json:",omitempty"` // Each helper's role, in order: a nurse, a receptionist (roles.go).
+	Stations []string     `json:",omitempty"` // At the workplace, everyone's station, keeper first: "prep" or "front" (workplace_staff.go).
+	Job      string       `json:",omitempty"` // At the workplace, the keeper's own job: the baker.
+	Shut     bool         `json:",omitempty"` // Closed for good, by its keeper's choice (big_decision.go).
+	Posts    int          `json:",omitempty"` // At the workplace, how many of them, keeper first, hold its own posts; the rest are hands.
+	Upstairs [][]TownCell `json:",omitempty"` // An inn's rooms, with a pack (night_rooms.go).
+	Rooms    []NightRoom  `json:",omitempty"` // Who has them tonight.
+	Money    int64        `json:",omitempty"` // Its money, for wages and supplies (money.go).
 }
 
 func (b *Town) businessList() []BusinessKind {
@@ -112,8 +114,8 @@ func (b *Town) kindOf(bz *Business) BusinessKind {
 // businessAt is the business whose shop floor this square is on, or nil.
 func (b *Town) businessAt(cell CellPosition) *Business {
 	for i := range b.Businesses {
-		if cell.FloorID == b.Businesses[i].FloorID {
-			return &b.Businesses[i]
+		if bz := &b.Businesses[i]; cell.FloorID == bz.FloorID || bz.Upstairs != nil && cell.FloorID == roomsFloor(bz) {
+			return bz
 		}
 	}
 	return nil
@@ -239,6 +241,11 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 	switch {
 	case at.FloorID == bz.FloorID:
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})
+	case b.businessAt(at) == bz: // Upstairs there: down to its floor (night_rooms.go).
+		if _, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c.FloorID == bz.FloorID }); ok {
+			return b.move(actorID, actor, dir)
+		}
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
 	case !b.outdoors(at) && b.businessAt(at) != nil && b.businessAt(at).FloorID != b.FloorID:
 		return b.goOut(actorID, actor) // From one shop to another: out first (long_wait.go).
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
@@ -341,6 +348,9 @@ func (b *Town) validBusinesses() error {
 			}
 		} else if !fixedFloor(bz) { // The law's station and the graveyard keep their fixed room for now.
 			return fmt.Errorf("invalid floor plan for %q", bz.Kind)
+		}
+		if err := b.validNightRooms(bz); err != nil {
+			return err
 		}
 		if bz.Entry.FloorID != bz.FloorID || !b.isFloorCell(bz.Entry) || !b.isFloorCell(bz.Outside) || b.cellAt(bz.Outside).SpaceID != b.StreetID {
 			return fmt.Errorf("invalid way into %q", bz.Kind)

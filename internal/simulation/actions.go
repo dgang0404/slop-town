@@ -63,7 +63,14 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		}
 		return options, nil
 	}
-	for _, d := range append([]Direction{North, East, South, West}, b.stairWays(b.Entities[actorID].Placement.Cell)...) {
+	here := b.Entities[actorID].Placement.Cell
+	ways := append([]Direction{North, East, South, West}, b.stairWays(here)...)
+	for _, d := range []Direction{Up, Down} {
+		if _, _, ok := b.innStairWay(actorID, here, d); ok && !slices.Contains(ways, d) {
+			ways = append(ways, d) // To the room they've taken (night_rooms.go).
+		}
+	}
+	for _, d := range ways {
 		offer(ActionMove, ActionArgs{Direction: d})
 	}
 	offer(ActionEnter, ActionArgs{})
@@ -216,5 +223,6 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		add(ActionStudy, ActionArgs{}) // reading.go. Last, so it does not renumber the others.
 	}
 	offer(ActionToilet, ActionArgs{}) // toilet.go. Last, so it does not renumber the others.
+	b.moreActions(view, add, offer)   // more_actions.go
 	return options, nil
 }

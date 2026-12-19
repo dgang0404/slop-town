@@ -313,6 +313,8 @@ type Town struct {
 	SettingYears         [2]int                         `json:",omitzero"`  // How long its oldest place has stood: least and most years (setting_era.go).
 	Flavour              string                         `json:",omitempty"` // What kind of town it is in its setting, such as a harbour (setting_era.go).
 	FlavourPlaces        []string                       `json:",omitempty"` // The flavour's places, sure to be among the town's.
+	Arrival              *Arrival                       `json:",omitempty"` // Why the player is in town (player_identity.go).
+	PackPlaces           []string                       `json:",omitempty"` // The places packs add, put early on the street (street_business.go).
 	PlaceRoles           map[string][]catalog.PlaceRole `json:",omitempty"` // Who works at each kind of place besides its keeper (roles.go).
 	InteriorID           string
 	InteriorKind         string                       `json:",omitempty"`
@@ -396,6 +398,7 @@ type Town struct {
 	Close                *CloseScene                 `json:",omitempty"` // A private evening under way (close_company.go).
 	ScenesFull           bool                        `json:",omitempty"` // How a private evening is told; off means it cuts away.
 	StageDay             int64                       `json:",omitempty"` // The day a stage show was judged (stage_show.go).
+	StageBy              string                      `json:",omitempty"` // Who performed that night.
 	StageWell            bool                        `json:",omitempty"` // Whether that night went well.
 	TownStory            *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
 	PrepCell             CellPosition                `json:",omitempty"`
@@ -433,6 +436,8 @@ type TownSetup struct {
 	Pronouns            func(func(string) uint64) (string, string, string, error)        `json:"-"`
 	PlayerProfile       func(func(string) uint64) (catalog.PlayerProfile, error)         `json:"-"`
 	PlayerRoleAbilities func(string) ([]catalog.RoleAbilityDelta, error)                 `json:"-"`
+	PlayerRoles         func() ([]catalog.PlayerRole, error)                             `json:"-"` // The backgrounds to choose from.
+	PlayerReasons       func() ([]catalog.PlayerReason, error)                           `json:"-"` // Why the player can be in town.
 	CastIdentity        func(func(string) uint64) (catalog.CastIdentity, error)          `json:"-"`
 	StreetBusinesses    func() ([]catalog.StreetBusiness, error)                         `json:"-"`
 	Wares               func() ([]catalog.Ware, error)                                   `json:"-"`
@@ -443,6 +448,9 @@ type TownSetup struct {
 	VeganFood           func() (catalog.VeganFood, error)                                `json:"-"`
 	// Difficulty is easy, medium, hard or super-hard. Empty means medium.
 	Difficulty string
+	// Background and Reason are who the player is and why they're in town, by
+	// ID; the seed picks either that is empty (player_identity.go).
+	Background, Reason string
 	// Vegan is a town whose food is all vegan, for everyone in it (vegan.go).
 	Vegan    bool
 	noPlaces []string // The kinds of place it doesn't have.
@@ -613,8 +621,15 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.ContentVersion = latestContentVersion
 		b.addHands() // staff.go
 		b.addHelpers()
-		b.assignRoles() // roles.go
+		b.assignRoles()   // roles.go
+		b.hirePerformer() // stage_show.go
 		if err := b.addBusinessRoomFixtures(setup, clock); err != nil {
+			return nil, err
+		}
+		if err := b.addNightRooms(); err != nil { // night_rooms.go
+			return nil, err
+		}
+		if err := b.addStage(); err != nil { // stage_show.go
 			return nil, err
 		}
 		b.nameDoors() // For their households (readable.go).

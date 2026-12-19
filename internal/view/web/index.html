@@ -10,7 +10,7 @@
 <body>
 <header>
   <p id="clock" hidden></p>
-  <button id="show-credits">Art credits</button>
+  <button id="show-credits">Credits</button>
 </header>
 <nav class="sections" aria-label="Game panels">
   <button aria-controls="maps" aria-pressed="true">Maps</button>
@@ -23,13 +23,15 @@
     <div class="heading"><h2>Town map</h2><span aria-hidden="true">↑ N</span></div>
     <div id="field" tabindex="0" aria-label="Town map. Use the arrow keys to walk and Space to wait.">
       <div id="map" role="table" aria-label="Observed squares"></div>
+      <p id="map-look" aria-hidden="true" hidden></p>
     </div>
     <details><summary>Map key</summary><div id="legend"></div></details>
   </section>
     <section class="panel minimap">
       <div class="heading"><h2>Town</h2><span aria-hidden="true">↑ N</span></div>
       <div id="minimap-field"><svg id="minimap" role="img" aria-label="A small map of the town"></svg></div>
-      <p class="minimap-key"><span class="key you"></span>you <span class="key shop"></span>shop <span class="key yours"></span>your home <span class="key house"></span>house</p>
+      <p class="minimap-key"><span class="key you"></span>you <span class="key faint"></span>a street where you don't know any places yet</p>
+      <ul id="minimap-list" aria-label="Places on the town map"></ul>
     </section>
   </div>
   <section id="game" class="panel" aria-labelledby="game-title" hidden>
@@ -56,10 +58,10 @@
       <button id="stop" hidden>Stop walking</button>
       <div id="conversation"></div>
     </section>
-    <section class="panel scene"><h2>Around you</h2><div id="observation" tabindex="0"></div></section>
+    <section class="panel scene"><h2>Around you</h2><p id="you"></p><div id="observation" tabindex="0"></div></section>
   </aside>
   <section id="terminal" class="panel" aria-labelledby="terminal-title" hidden>
-    <div class="heading"><h2 id="terminal-title">Terminal</h2></div>
+    <div class="heading"><h2 id="terminal-title">Terminal</h2><button id="choices" aria-haspopup="dialog" hidden>Start a game</button></div>
     <pre id="scrollback" role="log" aria-label="Game transcript" tabindex="0"></pre>
     <form id="command-form">
       <span aria-hidden="true">&gt;</span>
@@ -74,10 +76,15 @@
   <h2 id="act-title">Act</h2>
   <div id="act-reply" role="status"></div>
   <div id="act-list"></div>
+  <form id="act-ask" hidden>
+    <label for="act-words" id="act-ask-label"></label>
+    <textarea id="act-words" rows="3" autocomplete="off"></textarea>
+    <button>Send</button>
+  </form>
   <button id="act-close">Close</button>
 </dialog>
 <dialog id="credits">
-  <h2>Art credits</h2><p id="credit-text"></p>
+  <h2>Credits</h2><p id="credit-text"></p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 </body></html>

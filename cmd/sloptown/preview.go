@@ -2,7 +2,6 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
 	"io"
@@ -10,7 +9,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
@@ -21,7 +19,10 @@ import (
 // seed; any other command begins this one and is played as the first turn.
 // From hard up there is no regenerating: the first town is the one you get.
 
-const regenerateWord = "regenerate"
+const (
+	regenerateWord = "regenerate"
+	beginWord      = "begin"
+)
 
 // newGame reports whether starting now makes a new town rather than loading one.
 func newGame(path string) bool {
@@ -33,15 +34,14 @@ func newGame(path string) bool {
 }
 
 // chooseTown shows the preview and lets the player draw another town until
-// they begin. It returns the seed to make the town with, and what's left of
-// the input, with the first command returned separately.
-func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64, in io.Reader, out io.Writer, echo bool) (int64, io.Reader, string, error) {
-	r := bufio.NewReader(in)
+// they begin. It returns the seed to make the town with, and the first command
+// when one was typed to begin.
+func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64, in *lineInput, out io.Writer, echo bool) (int64, string, error) {
 	regenerate := !simulation.NoTakeBacks(setup.Difficulty)
 	for {
 		c, err := setup.NewCoordinator(scope, seed)
 		if err != nil {
-			return seed, in, "", err
+			return seed, "", err
 		}
 		fmt.Fprintf(out, "A look at your town (seed %d)\n", seed)
 		for _, line := range c.Preview() {
@@ -57,84 +57,73 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 		}
 		if !regenerate {
 			fmt.Fprintln(out, "There's no drawing another town at this difficulty: this is the one you get.")
-			fmt.Fprintln(out)
 		} else {
 			fmt.Fprintln(out, "Type regenerate to draw another town, or any command to begin in this one.")
-			fmt.Fprintln(out)
 		}
-		line, err, pending := previewLine(r, responseLimit(setup.Difficulty))
-		if pending != nil {
-			// Leave the incoming command for play. The normal response
-			// timer can now advance the town while we wait for it.
-			return seed, pending, "", nil
-		}
-		if arg, ok := strings.CutPrefix(strings.ToLower(strings.TrimSpace(line)), "job "); ok {
-			switch arg {
-			case "none":
-				setup.StartingJob = -1
-			case "seed":
-				setup.StartingJob = 0
-			default:
-				n, parseErr := strconv.Atoi(arg)
-				if parseErr != nil || n < 1 || n > len(jobs) {
-					fmt.Fprintln(out, "Choose a job from the list.")
-					continue
+		fmt.Fprintln(out)
+		menu := func() ([]menuChoice, *simulation.Scene, error) { return previewMenu(jobs, regenerate), nil, nil }
+		for again := true; again; {
+			again = false
+			line, _, err := in.read(menu, false, responseLimit(setup.Difficulty))
+			if errors.Is(err, errTimedOut) || errors.Is(err, io.EOF) {
+				return seed, "", nil // The town's own pick of job, and play reads what comes next.
+			}
+			if err != nil {
+				return seed, "", err
+			}
+			said := strings.ToLower(strings.TrimSpace(line))
+			if echo || in.web != nil {
+				if strings.HasPrefix(said, "job ") || said == beginWord || regenerate && said == regenerateWord {
+					fmt.Fprintln(out, "> "+strings.TrimSpace(line)) // As the player typed it.
 				}
-				setup.StartingJob = n
 			}
-			if r.Buffered() == 0 {
-				return seed, in, "", nil
+			if said == changeWord {
+				if echo || in.web != nil {
+					fmt.Fprintln(out, "> "+changeWord)
+				}
+				return seed, "", errChange
 			}
-			return seed, r, "", nil
-		}
-		if !regenerate || strings.TrimSpace(line) != regenerateWord || err != nil && line == "" {
-			// A terminal in canonical mode reads a line at a time. Give play
-			// the original file so its keyboard editor can take over.
-			if r.Buffered() == 0 {
-				return seed, in, line, nil
+			if said == beginWord {
+				return seed, "", nil
 			}
-			return seed, r, line, nil
-		}
-		if echo {
-			fmt.Fprintln(out, "> "+strings.TrimSpace(line)) // As the player typed it.
+			if arg, ok := strings.CutPrefix(said, "job "); ok {
+				switch arg {
+				case "none":
+					setup.StartingJob = -1
+				case "seed":
+					setup.StartingJob = 0
+				default:
+					n, parseErr := strconv.Atoi(arg)
+					if parseErr != nil || n < 1 || n > len(jobs) {
+						fmt.Fprintln(out, "Choose a job from the list.")
+						again = true
+						continue
+					}
+					setup.StartingJob = n
+				}
+				return seed, "", nil
+			}
+			if !regenerate || said != regenerateWord {
+				return seed, line, nil
+			}
 		}
 		seed = simulation.NextSeed(seed)
 	}
 }
 
-// A timed preview gets one prompt to choose a job. If it expires, keep
-// the seed's choice. Only one reader ever owns the input at a time.
-func previewLine(r *bufio.Reader, limit time.Duration) (string, error, io.Reader) {
-	if limit <= 0 {
-		line, err := r.ReadString('\n')
-		return line, err, nil
+// previewMenu is the new-game screen's choices for Up and Down and the page.
+func previewMenu(jobs []string, regenerate bool) []menuChoice {
+	choices := []menuChoice{{label: "Begin in this town", value: beginWord}}
+	if len(jobs) > 0 {
+		work := []menuChoice{{label: "The job the town picks", value: "job seed"}, {label: "No job yet: apply later", value: "job none"}}
+		for i, label := range jobs {
+			work = append(work, menuChoice{label: label, value: "job " + strconv.Itoa(i+1)})
+		}
+		choices = append(choices, menuChoice{label: "Choose a job and begin…", items: work})
 	}
-	type result struct {
-		line string
-		err  error
+	if regenerate {
+		choices = append(choices, menuChoice{label: "Draw another town", value: regenerateWord})
 	}
-	read := make(chan result, 1)
-	go func() { line, err := r.ReadString('\n'); read <- result{line, err} }()
-	select {
-	case p := <-read:
-		return p.line, p.err, nil
-	case <-time.After(limit):
-		return "", nil, &pendingPreview{next: func() io.Reader {
-			p := <-read
-			return io.MultiReader(strings.NewReader(p.line), r)
-		}}
-	}
-}
-
-type pendingPreview struct {
-	next func() io.Reader
-	in   io.Reader
-}
-
-func (p *pendingPreview) Read(buf []byte) (int, error) {
-	if p.in == nil {
-		p.in = p.next()
-		p.next = nil
-	}
-	return p.in.Read(buf)
+	choices = append(choices, menuChoice{label: "Change the choices", value: changeWord})
+	return append(choices, menuChoice{label: "Leave the game", value: "quit"})
 }

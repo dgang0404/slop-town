@@ -45,6 +45,8 @@ func terminalFile(out io.Writer) (*os.File, bool) {
 			out = w.Writer
 		case *mapOutput:
 			out = w.physical
+		case *screenRows:
+			out = w.Writer
 		default:
 			f, ok := out.(*os.File)
 			return f, ok

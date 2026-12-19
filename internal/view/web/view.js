@@ -4,6 +4,7 @@ const controls = document.querySelector(".pad");
 const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", " ":"wait"};
 let tileset;
 let gameEnded = false;
+let starting = false; // The new-game screen is up and there is no town yet.
 let wake = () => {}; // Cuts short the pause between looks at the game.
 let busy = true;
 let pending = null;
@@ -47,8 +48,8 @@ function sprite(key) {
 }
 
 function tileKey(thing) {
-  if (thing.kind === "door" && thing.name === "graveyard gate") return "gate." + thing.state;
-  if (thing.kind === "item" && thing.name.startsWith("grave of ")) return "grave";
+  if (thing.detail === "gate") return "gate." + thing.state;
+  if (thing.detail === "grave") return "grave";
   for (const key of [thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
     if (Object.hasOwn(tileset.tiles, key)) return key;
   }
@@ -89,9 +90,19 @@ function square(observed, graveyard) {
     labels.push((tileset.tiles[key]?.label || key) + (count > 1 ? " " + badge : ""));
     cell.append(chip);
   }
-  cell.title = [...new Set([...labels, ...names])].join(", ");
-  cell.setAttribute("aria-label", cell.title);
+  cell.setAttribute("aria-label", [...new Set([...labels, ...names])].join(", "));
   return cell;
+}
+
+// How the character is now and what they carry, as they know it themselves.
+// What they feel is told in the look below it.
+function drawYou(view) {
+  const me = view.squares.flat().flatMap(s => s.things || []).find(thing => thing.detail === "you");
+  const carried = new Map();
+  for (const thing of view.carried || []) carried.set(thing.name, (carried.get(thing.name) || 0) + 1);
+  const things = [...carried].map(([name, n]) => name + (n > 1 ? " (×" + n + ")" : ""));
+  el("you").textContent = "You're " + (me?.state || "standing").replace("at_table", "at the table").replaceAll("_", " ") + ". " +
+    (things.length ? "You're carrying: " + things.join(", ") + "." : "Your hands are empty.");
 }
 
 // Preserve the first sighting's place in the account, even when other lines
@@ -130,8 +141,9 @@ function groupEggs(lines) {
 const countWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const listFormat = new Intl.ListFormat("en-US", {type: "conjunction"});
 
-// The small map of the town: the streets and places a resident knows, and
-// where the character is (simulation.TownPlan). Hover over a place for its name.
+// The small map of the town: the streets, the numbered places the character has
+// been into and where they are (simulation.TownPlan). The list under it says the
+// same in words. Where fast travel is allowed, choosing a place asks first.
 const svgNS = "http://www.w3.org/2000/svg";
 function svg(tag, attrs, title) {
   const node = document.createElementNS(svgNS, tag);
@@ -159,24 +171,55 @@ function drawPlan(plan, location) {
   plan.rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
       if (row[x] === " ") continue;
-      nodes.push(svg("rect", {x: x * cell, y: y * cell, width: cell, height: cell, class: row[x] === "#" ? "plan-inside" : "plan-street"}));
+      nodes.push(svg("rect", {x: x * cell, y: y * cell, width: cell, height: cell, class: row[x] === ":" ? "plan-street faint" : "plan-street"}));
     }
   });
   for (const s of plan.streets || []) {
     nodes.push(svg("rect", {x: s.x * cell, y: s.y * cell, width: cell, height: cell, class: "plan-street-name"}, s.name));
   }
-  const order = {home: 0, "your home": 1, business: 2, workplace: 2};
-  for (const p of [...(plan.places || [])].sort((a, b) => order[a.kind] - order[b.kind])) {
-    const cx = p.x * cell + cell / 2, cy = p.y * cell + cell / 2;
-    if (p.kind === "home") nodes.push(svg("rect", {x: p.x * cell + cell * .2, y: p.y * cell + cell * .2, width: cell * .6, height: cell * .6, class: "plan-house"}));
-    else if (p.kind === "your home") nodes.push(svg("rect", {x: p.x * cell + cell * .1, y: p.y * cell + cell * .1, width: cell * .8, height: cell * .8, class: "plan-yours"}, p.name));
-    else nodes.push(svg("circle", {cx, cy, r: Math.max(2, cell * .45), class: "plan-shop"}, p.name));
+  const size = Math.max(plan.width, plan.height) * cell / 24; // Readable in a town of any size.
+  const spots = [], places = plan.places || [];
+  const travel = plan.travel && !el("terminal").hidden; // The trip is asked for through the game's terminal.
+  for (const p of places) {
+    let cx = p.x * cell + cell / 2, cy = p.y * cell + cell / 2;
+    while (spots.some(s => Math.hypot(s[0] - cx, s[1] - cy) < size * 1.2)) cx += size * .7; // Neighbours stay apart.
+    spots.push([cx, cy]);
+    const mark = svg("g", {class: "plan-place " + p.kind.replace(" ", "-")}, p.name);
+    mark.append(svg("circle", {cx, cy, r: size * .75}));
+    const label = svg("text", {x: cx, y: cy, "font-size": size, "text-anchor": "middle", "dominant-baseline": "central"});
+    label.textContent = p.tag || (p.kind === "field" ? "F" : "H");
+    mark.append(label);
+    if (p.tag && travel && !p.here) {
+      mark.classList.add("goes");
+      mark.onclick = () => askTravel(p);
+    }
+    nodes.push(mark);
   }
+  el("minimap-list").replaceChildren(...places.map(p => {
+    const item = document.createElement("li");
+    const words = `${p.tag || (p.kind === "field" ? "F" : "H")} ${p.name}${p.here ? " (you're here)" : ""}`;
+    if (p.tag && travel && !p.here) {
+      const go = document.createElement("button");
+      go.textContent = words;
+      go.onclick = () => askTravel(p);
+      item.append(go);
+    } else item.textContent = words;
+    return item;
+  }));
   if (plan.you && plan.you.x >= 0) {
     nodes.push(svg("circle", {cx: plan.you.x * cell + cell / 2, cy: plan.you.y * cell + cell / 2, r: Math.max(2.5, cell * .55), class: "plan-you"}, "you"));
   }
   map.replaceChildren(...nodes);
 
+}
+
+// A stray click can't spend the player's time: it asks before setting off.
+function askTravel(place) {
+  if (busy || actDialog.open) return;
+  el("act-ask").hidden = true;
+  actReply.textContent = "";
+  actLevel(`Travel to ${place.name.replace(/^home: /, "")}?`, [{label: "Travel there", value: "travel to " + place.tag}]);
+  actDialog.showModal();
 }
 
 function centerPlayer() {
@@ -266,7 +309,7 @@ function draw(view) {
   const clock = el("clock");
   clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
-  const graveyard = location === "You are in the graveyard.";
+  const graveyard = view.place === "graveyard";
   const rows = view.squares.map(squares => {
     const row = document.createElement("div");
     row.className = "row";
@@ -275,7 +318,9 @@ function draw(view) {
     return row;
   });
   el("map").replaceChildren(...rows);
+  mouseOverMap(rows, view.mouse ? view.looks || [] : []);
   centerPlayer();
+  drawYou(view);
   const paragraphs = [];
   const lines = groupEggs(view.text.split("\n").filter(Boolean));
   for (let i = 0; i < lines.length;) {
@@ -289,6 +334,45 @@ function draw(view) {
   }
   el("observation").replaceChildren(...paragraphs);
   el("observation").scrollTop = 0;
+}
+
+// The mouse: resting on a square says what's plainly there, in one line that's
+// replaced as the pointer moves and costs no time. A click examines it, which
+// takes a turn. Act and "Look closer" do the same without a mouse.
+let resting = 0;
+function mouseOverMap(rows, looks) {
+  const line = el("map-look");
+  clearTimeout(resting);
+  line.hidden = true;
+  for (const look of looks) {
+    const cell = rows[look.y]?.children[look.x];
+    if (!cell) continue;
+    cell.onpointerenter = event => {
+      if (event.pointerType !== "mouse") return;
+      clearTimeout(resting);
+      resting = setTimeout(() => { line.textContent = look.text; line.hidden = false; }, 500);
+    };
+    cell.onpointerleave = () => { clearTimeout(resting); line.hidden = true; };
+    const closer = look.examine || [];
+    if (!closer.length) continue;
+    cell.classList.add("closer");
+    const examine = c => startTurn("examine", c.target, undefined, "examine " + c.label);
+    cell.onclick = () => {
+      if (busy || pending || actDialog.open) return;
+      if (closer.length === 1) return examine(closer[0]);
+      // Several things share the square, so ask which. Asking costs nothing.
+      actReply.textContent = "";
+      actLevel("Look closer at", []);
+      for (const c of closer) {
+        const button = document.createElement("button");
+        button.textContent = [c.tag, c.label].filter(Boolean).join(" ");
+        button.onclick = () => { actDialog.close(); examine(c); };
+        actList.append(button);
+      }
+      actDialog.showModal();
+      actList.firstElementChild?.focus({preventScroll: true});
+    };
+  }
 }
 
 function showConversation(option) {
@@ -387,6 +471,12 @@ async function drawDoSomething() {
     select.onchange = () => {
       const item = items[Number(select.value)];
       if (!item) return;
+      if (item.ask) {
+        select.value = "";
+        actDialog.showModal();
+        askWords(item, () => openAct());
+        return;
+      }
       if (item.items) {
         const kind = item.label.replace(/…$/, "");
         const named = {Go: "Where to?", People: "Who?", "the people here": "Who?", Things: "Which thing?", "Your time": "What to do?", Other: "What to do?", "Journal and more": "Which?"};
@@ -462,6 +552,7 @@ async function follow() {
     if (now === turns || busy || pending) return;
     const view = await (await request("/view")).json();
     turns = view.turns;
+    applyStyle();
     draw(view);
     drawActions(view);
   } catch (err) {
@@ -507,7 +598,7 @@ el("act").onclick = () => openAct();
 el("act-close").onclick = () => actDialog.close();
 actDialog.onclose = () => { if (!actDialog.open) ++actRevision; };
 actDialog.onkeydown = event => {
-  if (!["ArrowUp","ArrowDown"].includes(event.key)) return;
+  if (!["ArrowUp","ArrowDown"].includes(event.key) || event.target.closest("textarea")) return;
   event.preventDefault();
   const buttons = [...actDialog.querySelectorAll("button:enabled")];
   const at = buttons.indexOf(document.activeElement);
@@ -525,9 +616,11 @@ function actLevel(title, choices, back) {
     actList.append(button);
   };
   const here = () => actLevel(title, choices, back);
+  el("act-ask").hidden = true;
   for (const item of choices) {
     add(item.label, () => {
-      if (item.items) actLevel(item.label.replace(/…$/, ""), item.items, here);
+      if (item.ask) askWords(item, here);
+      else if (item.items) actLevel(item.label.replace(/…$/, ""), item.items, here);
       else openAct(item.value);
     });
   }
@@ -536,12 +629,38 @@ function actLevel(title, choices, back) {
   actList.firstElementChild?.focus({preventScroll:true});
 }
 
+// Only the player's own words are typed, such as a letter: a box opens for them.
+function askWords(item, back) {
+  el("act-title").textContent = item.label.replace(/…$/, "");
+  actReply.textContent = "";
+  const button = document.createElement("button");
+  button.textContent = "Back";
+  button.onclick = back;
+  actList.replaceChildren(button);
+  el("act-ask-label").textContent = item.ask;
+  el("act-words").value = "";
+  el("act-ask").hidden = false;
+  el("act-ask").onsubmit = event => {
+    event.preventDefault();
+    const words = el("act-words").value.replace(/\s+/g, " ").trim();
+    if (!words) return;
+    el("act-ask").hidden = true;
+    openAct(item.value + words);
+  };
+  el("act-words").focus();
+}
+el("act-words").onkeydown = event => { // Enter sends, as at the terminal.
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); el("act-ask").requestSubmit(); }
+};
+el("choices").onclick = () => openAct();
+
 async function openAct(command) {
   if (busy || pending || gameEnded) return;
   const revision = ++actRevision;
   actList.replaceChildren();
-  el("act-title").textContent = "Act";
-  actReply.textContent = "";
+  el("act-ask").hidden = true;
+  el("act-title").textContent = starting ? "Start a game" : "Act";
+  actReply.textContent = command === undefined ? "" : "One moment…";
   if (!actDialog.open) actDialog.showModal();
   try {
     let after;
@@ -549,6 +668,11 @@ async function openAct(command) {
       after = (await (await request("/terminal?after=" + transcriptEnd)).json()).end;
       if (revision !== actRevision) return;
       await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(command)});
+    }
+    if (starting && command !== undefined) {
+      const view = await (await request("/view")).json(); // Waits while a town is made.
+      if (revision !== actRevision) return;
+      if (!view.starting) { actDialog.close(); wake(); return; }
     }
     // The loop answers only once the command is finished.
     const tree = await (await request("/menu")).json();
@@ -560,9 +684,13 @@ async function openAct(command) {
       actReply.scrollTop = 0;
       wake();
     }
+    if (starting && after === undefined) {
+      actReply.textContent = (await (await request("/terminal?after=0")).json()).text.trim();
+      if (revision !== actRevision) return;
+    }
     const local = tree.find(item => item.act);
     const choices = local ? [...local.items, {label:"All commands…",items:tree.filter(item => !item.act)}] : tree;
-    actLevel(local ? "Act" : "Choose", choices);
+    actLevel(starting ? "Start a game" : local ? "Act" : "Choose", choices);
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }
@@ -593,14 +721,71 @@ document.querySelector(".sections").onclick = event => {
   if (main.dataset.panel === "maps") centerPlayer();
 };
 
+// The transcript keeps to its end until the player scrolls away from it, even
+// when it was filled while hidden or its letters change size.
+let following = true;
+function followEnd() {
+  const log = el("scrollback");
+  if (following) log.scrollTop = log.scrollHeight;
+}
+el("scrollback").onscroll = event => {
+  const log = event.target;
+  if (log.clientHeight) following = log.scrollHeight - log.scrollTop - log.clientHeight < 5;
+};
+new ResizeObserver(followEnd).observe(el("scrollback"));
+
+// The font and text size chosen in Settings (cmd/sloptown/font.go).
+async function applyStyle() {
+  try {
+    const style = await (await request("/style")).json();
+    document.documentElement.dataset.font = style.font || "usual";
+    document.documentElement.dataset.size = style.size || "normal";
+    followEnd(); // Once now, and again when the new letters arrive.
+    await document.fonts.ready;
+    followEnd();
+  } catch { /* A page with no terminal keeps the usual font. */ }
+}
+
+// A map printed in the terminal keeps letters of one width, whatever the font,
+// or its squares wouldn't line up. Its lines are short marks with spaces
+// between them, or have wide gaps.
+const gridLine = line => /\S {3,}\S/.test(line) || /^\s*\S{1,2}( +\S{1,2}){2,}\s*$/.test(line);
+let unfinished = null; // The last line, while more of it may come.
+function appendTranscript(log, text) {
+  if (unfinished?.parentNode === log && unfinished === log.lastChild) {
+    text = unfinished.data + text;
+    unfinished.remove();
+  }
+  const lines = text.split("\n"), last = lines.pop();
+  let run = [], grid = false;
+  const flush = () => {
+    if (!run.length) return;
+    const node = document.createTextNode(run.join("\n") + "\n");
+    if (grid) {
+      const span = document.createElement("span");
+      span.className = "grid";
+      span.append(node);
+      log.append(span);
+    } else log.append(node);
+    run = [];
+  };
+  for (const line of lines) {
+    if (gridLine(line) !== grid) { flush(); grid = !grid; }
+    run.push(line);
+  }
+  flush();
+  unfinished = document.createTextNode(last);
+  log.append(unfinished);
+}
+
 let transcriptEnd = 0;
 async function readTerminal() {
   const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
   const log = el("scrollback");
-  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 5;
   if (chunk.reset) log.replaceChildren();
-  if (chunk.text) log.append(document.createTextNode(chunk.text));
-  if (!transcriptEnd || atEnd) log.scrollTop = log.scrollHeight;
+  if (chunk.text) appendTranscript(log, chunk.text);
+  if (!transcriptEnd) following = true;
+  if (chunk.text) followEnd();
   transcriptEnd = chunk.end;
 }
 
@@ -622,6 +807,12 @@ function sayChoice(input) {
 function openChoice(input) {
   const choice = menu && menu[menuAt];
   if (!choice || input.value !== choice.label) return false;
+  if (choice.ask) { // Typed the rest of the way.
+    stopBrowsing();
+    input.value = choice.value;
+    el("menu-say").textContent = choice.ask + ", then Enter.";
+    return true;
+  }
   if (choice.items) {
     menuUp.push([menu, menuAt]);
     menu = [...choice.items, {label: "back"}];
@@ -698,20 +889,46 @@ el("command-form").onsubmit = async event => {
   }
 };
 
+// The new-game screen: the terminal's own choices, as buttons, until a town
+// has been made.
+async function startGame() {
+  starting = true;
+  document.body.classList.add("starting");
+  el("terminal").hidden = el("choices").hidden = false;
+  busy = false;
+  let view = {starting: true};
+  for (let opened = false; view.starting; ) {
+    await readTerminal();
+    if (!opened) { opened = true; openAct(); }
+    await new Promise(resolve => { wake = resolve; setTimeout(resolve, 700); });
+    if (gameEnded) throw new Error("The game has ended.");
+    view = await (await request("/view")).json();
+  }
+  starting = false;
+  busy = true;
+  document.body.classList.remove("starting");
+  el("choices").hidden = true;
+  ++actRevision;
+  actDialog.close();
+  return view;
+}
+
 try {
-  const [config, credits, first] = await Promise.all([
+  let [config, credits, first] = await Promise.all([
     request("/assets/tileset.json").then(r => r.json()),
     request("/assets/credits.txt").then(r => r.text()),
     request("/view").then(r => r.json())
   ]);
   tileset = config;
   el("credit-text").textContent = credits.trim();
+  applyStyle();
   for (const [key, tile] of Object.entries(tileset.tiles)) {
     const item = document.createElement("span");
     item.className = "legend-item" + (key === "unseen" ? " fog" : "");
     item.append(sprite(key), tile.label);
     el("legend").append(item);
   }
+  if (first.starting) first = await startGame();
   turns = first.turns;
   if (first.terminal) {
     el("terminal").hidden = false;

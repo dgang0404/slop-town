@@ -99,8 +99,8 @@ func TestVillageViewAndTurns(t *testing.T) {
 }
 
 // The page carries the town's plan as the character knows it: the streets,
-// the shops by name, the houses with only the character's own named, and the
-// character, but nobody else.
+// their home, the sports field and the character, with no place they haven't
+// been into.
 func TestTheTownPlanOnThePage(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	setup := simulation.TownSetup{
@@ -174,11 +174,8 @@ func TestTheTownPlanOnThePage(t *testing.T) {
 		if p.Kind == "business" {
 			names = append(names, p.Name)
 		}
-		if p.Kind == "home" && p.Name != "" {
-			t.Fatal("a neighbour's house is named", p)
-		}
 	}
-	if kinds["your home"] != 1 || kinds["business"] < 2 {
+	if kinds["your home"] != 1 || kinds["field"] != 1 || kinds["business"] != 0 || kinds["home"] != 0 {
 		t.Fatal(kinds)
 	}
 	t.Log(got.Plan.Width, "by", got.Plan.Height, kinds, names)

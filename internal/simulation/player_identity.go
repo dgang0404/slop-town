@@ -3,7 +3,10 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 func (setup TownSetup) addPlayerIdentity(b *Town) error {
@@ -22,6 +25,22 @@ func (setup TownSetup) addPlayerIdentity(b *Town) error {
 	if err != nil {
 		return err
 	}
+	if setup.Background != "" {
+		i, roles := -1, []catalog.PlayerRole(nil)
+		if setup.PlayerRoles != nil {
+			if roles, err = setup.PlayerRoles(); err != nil {
+				return err
+			}
+			i = slices.IndexFunc(roles, func(r catalog.PlayerRole) bool { return r.ID == setup.Background })
+		}
+		if i < 0 {
+			return fmt.Errorf("there's no background %q", setup.Background)
+		}
+		profile.RoleID, profile.Role = roles[i].ID, roles[i].Label
+	}
+	if err := setup.addArrival(b); err != nil {
+		return err
+	}
 	player.IdentityName = name
 	player.PlayerRoleID = profile.RoleID
 	player.PlayerRole = profile.Role
@@ -35,6 +54,35 @@ func (setup TownSetup) addPlayerIdentity(b *Town) error {
 		}
 		b.Phrases["player-intro"] = body
 	}
+	return nil
+}
+
+// Arrival is why the player is in town, chosen or drawn from the seed: what
+// they know of it themselves, and what they say when they introduce
+// themselves. It never decides who knows them, which the difficulty does.
+type Arrival struct{ ID, Line, Told string }
+
+func (setup TownSetup) addArrival(b *Town) error {
+	if setup.PlayerReasons == nil {
+		if setup.Reason != "" {
+			return fmt.Errorf("there's no reason %q", setup.Reason)
+		}
+		return nil
+	}
+	reasons, err := setup.PlayerReasons()
+	if err != nil {
+		return err
+	}
+	if len(reasons) == 0 {
+		return fmt.Errorf("no reasons to be in town")
+	}
+	i := int(seededSample(b.Seed, "player/reason", 0) % uint64(len(reasons)))
+	if setup.Reason != "" {
+		if i = slices.IndexFunc(reasons, func(r catalog.PlayerReason) bool { return r.ID == setup.Reason }); i < 0 {
+			return fmt.Errorf("there's no reason %q", setup.Reason)
+		}
+	}
+	b.Arrival = &Arrival{ID: reasons[i].ID, Line: reasons[i].Line, Told: reasons[i].Told}
 	return nil
 }
 

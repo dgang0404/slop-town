@@ -173,7 +173,7 @@ Openings read on seeds 1, 2, 3, 5, 8 and 42 (large). For example, seed 2: "Years
 
 **Bug, 18 December 2026.** Making a town wrote the street list back onto the pack lists it was given. The new-game look makes a town, then the save makes it again from the same lists. The second town saw a changed business list, skipped the setting, and saved with no era. A town made once kept its setting. Making a town now copies the lists first. `TestASecondTownFromTheSamePackKeepsItsSetting` covers it.
 
-A pack that changes the business list still skips the setting, as hedge magic does. That is older, and left as it is.
+**Fixed, 19 December 2026: a pack's shops no longer skip the setting.** A pack that changed the business list, as hedge magic does, made a town with no setting or era. Now the seed picks the setting as usual and the pack's changes go over it: what a pack adds or rewords is in town, what it takes away isn't, and a list it replaces is the whole street. A pack's own places and the flavour's take turns at the front of the street, so a pack the player chose shows up. Hedge magic's opening lines no longer say "Present day", since its towns now have eras. `TestAPackWithShopsKeepsTheSetting` covers three stacked packs and a replaced list.
 
 Still modern in every era, until phones, the law, the post and money take their words from the setting: the street phones, the police station, letters, coins, and the world lines' "worker's hours" whatever the workplace bakes.
 

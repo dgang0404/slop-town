@@ -86,6 +86,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.reactTurn(id, e, tick, act); ok {
 		return effect // To a fight (fight.go).
 	}
+	if effect, ok := b.nightRoomTurn(id, e, tick, act); ok {
+		return effect // A room at the inn (night_rooms.go).
+	}
 	if effect, ok := b.settleAtHome(id, e, tick, act); ok {
 		return effect // Down from the bedroom, or up to the flat (upstairs.go).
 	}
@@ -117,6 +120,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // To see someone they're drawn to (heart_call.go).
 	}
 	e = b.Entities[id]
+	if effect, ok := b.nightTrip(id, e, tick, act); ok {
+		return effect // An evening out (night_places.go).
+	}
 	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
 		return effect
 	}
@@ -204,9 +210,6 @@ func (b *Town) outingPlan(id string, day int64) (place string, start, until int6
 		return place, start, closing
 	}
 	start = b.outingStart(id, day)
-	if place, ok := b.nightPlace(id, day); ok {
-		return place, max(start, 17*60), 0 // night_places.go
-	}
 	places := []string{b.InteriorID}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
@@ -333,6 +336,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		if err := b.applySpatial(&action, effect, clock); err != nil {
 			return nil, nil, err
 		}
+		if effect.activity != "" {
+			b.trackResidentAction(id, effect.activity, clock.Tick()) // A pack's, with whatever it does (activity_time.go).
+		}
 		heard = b.soundsDuringAction(heard, primary, action)
 		if action.Kind == "actor_went_out" {
 			b.packMeal(id, action.Payload.Target, action.Tick, ActionWork)
@@ -366,6 +372,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		action := primary.child(primary.Sequence+uint64(len(events))+1, id, "spatial", effect.kind, effect.payload)
 		if err := b.applySpatial(&action, effect, clock); err != nil {
 			return nil, nil, err
+		}
+		if effect.activity != "" {
+			b.trackResidentAction(id, effect.activity, clock.Tick()) // A pack's, with whatever it does (activity_time.go).
 		}
 		heard = b.soundsDuringAction(heard, primary, action)
 		events = append(events, action)

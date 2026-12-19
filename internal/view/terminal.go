@@ -20,6 +20,25 @@ type Terminal struct {
 	mu    sync.Mutex
 	log   []byte
 	end   int64
+	style Style
+}
+
+// Style is the font and the text size the player has chosen for the page.
+type Style struct {
+	Font string `json:"font"`
+	Size string `json:"size"`
+}
+
+func (t *Terminal) SetStyle(s Style) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.style = s
+}
+
+func (t *Terminal) Style() Style {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.style
 }
 
 type TerminalInput struct {
@@ -36,6 +55,7 @@ type MenuItem struct {
 	Label string     `json:"label"`
 	Value string     `json:"value,omitempty"`
 	Items []MenuItem `json:"items,omitempty"` // A choice that opens to these.
+	Ask   string     `json:"ask,omitempty"`   // What to type to finish the command, such as a letter: it follows Value.
 }
 
 func NewTerminal() *Terminal {
@@ -65,6 +85,10 @@ func (t *Terminal) Write(p []byte) (int, error) {
 func (t *Terminal) handler(game http.Handler) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/", game)
+	mux.HandleFunc("GET /style", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(t.Style())
+	})
 	mux.HandleFunc("GET /terminal", func(w http.ResponseWriter, r *http.Request) {
 		after, _ := strconv.ParseInt(r.URL.Query().Get("after"), 10, 64)
 		t.mu.Lock()

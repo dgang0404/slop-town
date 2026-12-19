@@ -56,7 +56,7 @@ The same CC0 pack supplies two sideways figures for `lying_still` and `laid_out`
 
 **Request for the simulation agent.** A perceived place kind on the square view would let the viewer select graveyard ground across changes in location wording. A gate detail and a grave detail would likewise support renamed objects. The current viewer uses only the player's observations for these choices.
 
-*Answered on main (11 December 2026):* `SquareView.place` gives the place's kind (`street`, `home`, a business's kind such as `graveyard`, or `inside`), and the details `gate` and `grave` mark the graveyard's gate and a grave. The viewer can switch to them in its next pass.
+*Answered on main (11 December 2026):* `SquareView.place` gives the place's kind (`street`, `home`, a business's kind such as `graveyard`, or `inside`), and the details `gate` and `grave` mark the graveyard's gate and a grave. The viewer uses them now (19 December 2026).
 
 ## Action and art checks
 
@@ -64,7 +64,7 @@ Played the seed-28 mystery village in Chromium. The salesperson replied to “He
 
 Replayed and read the seed-42 base game (864 lines) and seed-28 funeral (247 lines). Both matched their recorded output. The funeral showed the graveyard arrival, the body laid out, burial and the named grave. Vet, the command tests and both passes of `sh scripts/check-smoke.sh` succeeded.
 
-Saved games are outside this first slice.
+Saved games were outside this first slice. They can be saved and continued from the page's menu now ([terminal](terminal.md)).
 
 ## The map beside the terminal (12 December 2026)
 
@@ -78,12 +78,13 @@ The page, its art and its handler moved from `cmd/slopview` to `internal/view`, 
 
 Checks: every printout replays exactly. `TestTheMapFollowsTheTerminal` plays a turn on the map, checks it's printed in the terminal, then plays a typed turn and checks the map's count follows. The viewer's own tests passed in `internal/view`. On a large saved town (seed 42), the page answered in under 0.1 s, a turn from the page took about 0.3 s, and the terminal printed it with the usual narration.
 
-Not yet: the Walk to list names each egg separately, so the large town's coop fills it with eggs. A list grouped by name, and showing the page's clock and the player's own state, would read better. After the owner first tried it and saw only the terminal, the map opens in the web browser by itself when the game is played in a real terminal (`xdg-open`, `open`, or the Windows equivalent). With `-echo`, or when output goes to a file, it only prints the address.
+*Built since: the grouped list, the clock, and on 19 December 2026 a line under "Around you" for how the character is and what they carry.* Not yet, when this was written: the Walk to list names each egg separately, so the large town's coop fills it with eggs. A list grouped by name, and showing the page's clock and the player's own state, would read better. After the owner first tried it and saw only the terminal, the map opens in the web browser by itself when the game is played in a real terminal (`xdg-open`, `open`, or the Windows equivalent). With `-echo`, or when output goes to a file, it only prints the address.
 
 ## A small map of the town (13 December 2026)
 
 The owner asked for a small map of the town beside the tile map, so the player can see where they are in town. It's the "Town" panel at the top of the right-hand column.
 
+- **Changed on 19 December 2026 (C4):** only places the character has been into are shown, numbered as on the town map ([travel](travel.md)). What follows is how it was first built.
 - **What it shows.** The town as a resident knows it: the streets, the workplace, every business (hover over one for its name), the houses, with only the player's own marked, and where the player is. Indoors, "you" is shown at the door of the place they're in. Nobody else is shown, and nothing says who lives in the other houses: those are things to find out by looking.
 - **Who owns what.** The simulation builds the plan as data, `TownPlan` in `internal/simulation/town_plan.go`: rows of street and indoor squares, named places, street names, and the character's spot. `internal/view` sends it with every view, and `view.js` draws it as a small SVG.
 - **Side streets.** Each side street is a floor of its own, and two can open a row apart. So the plan stretches the main street to give each side street three rows of its own: a sketch of how the streets join, not a survey. Houses and shops are marked at their front doors, so the two sides of a street stay apart.
