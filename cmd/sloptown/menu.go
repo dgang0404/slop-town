@@ -67,19 +67,12 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 			}
 		}
 	}
-	setting := "narration story"
-	if s.narrator != nil && s.narrator.style == "story" {
-		setting = "narration brief"
-	}
 	var more []menuChoice
 	for _, c := range []menuChoice{{label: "calendar", value: "calendar"}, {label: "story", value: "story"}, {label: "journal", value: "journal"}, {label: peopleCommand, value: peopleCommand},
 		{label: "journal accounts", value: "journal accounts"}, leads, {label: firstSightingsCommand, value: firstSightingsCommand}, {label: lastSightingsCommand, value: lastSightingsCommand},
-		{label: "export journal", value: "export journal"}, {label: "export illustrated journal", value: "export illustrated journal"}, {label: setting, value: setting}, {label: "help", value: "help"}, {label: "quit", value: "quit"}} {
+		{label: "export journal", value: "export journal"}, {label: "export illustrated journal", value: "export illustrated journal"}, {label: "help", value: "help"}, {label: "quit", value: "quit"}} {
 		c.label = noted(c.label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.
 		more = append(more, c)
-	}
-	if scene.Purse != "" {
-		more = append([]menuChoice{{label: "count money", value: "count money"}}, more...)
 	}
 	look := menuChoice{label: noted("look", scene.Difficulty, scene.WorkBench), value: "look"}
 	if items := actMenu(scene, sessionTown(s), options, ""); len(items) > 0 {
@@ -96,6 +89,7 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 			break
 		}
 	}
+	choices = append(choices, s.personalMenu(scene, options)...)
 	if saves := s.slotMenu(scene); len(saves) > 0 {
 		choices = append(choices, menuChoice{label: "Saved games…", items: saves})
 	}
