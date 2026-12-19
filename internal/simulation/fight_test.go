@@ -86,7 +86,7 @@ func TestFight(t *testing.T) {
 		t.Fatal("moved while down", r.Status, r.Message)
 	}
 	hurtBefore := c.town.Entities[victim].Hurt
-	for range healEvery {
+	for range c.town.numberOf(player, healEvery) {
 		if r := submit(ActionWait, ActionArgs{}); r.Status != "accepted" {
 			t.Fatal("can't wait while down", r)
 		}

@@ -19,8 +19,12 @@ import "fmt"
 // grief (grief.go).
 const (
 	visitWarmMin, visitWarmMax = 50, 80 // In a hundred: someone's readiness to warm to a visitor.
-	visitWarmWarm              = 20     // What a warm person adds.
 	visitWarmEvery             = 30     // Minutes: each half hour of a visit has its own chance.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	visitWarmWarm = seededNumber{"visit warm warm", 15, 25} // What a warm person adds.
 )
 
 // visiting reports whether this talk is the speaker visiting the listener.
@@ -49,7 +53,7 @@ func (b *Town) visitWarmth(e Event) {
 	readiness := visitWarmMin + int(seededSample(b.Seed, "visit/warm/"+listener, 0)%(visitWarmMax-visitWarmMin+1))
 	switch {
 	case b.warm(listener):
-		readiness += visitWarmWarm
+		readiness += b.numberOf(listener, visitWarmWarm)
 	case b.prickly(listener):
 		readiness /= 2
 	}

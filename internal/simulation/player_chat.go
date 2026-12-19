@@ -25,7 +25,7 @@ func (b *Town) chatListener(actor string, p Proposal, tick int64) string {
 		return ""
 	}
 	for _, last := range e.SmallTalked {
-		if tick-last < talkPause {
+		if tick-last < b.minutes(talkPause) {
 			return "" // Give the listener a chance to answer before anyone else starts.
 		}
 	}
@@ -91,9 +91,9 @@ func (b *Town) openPlayerChat(scope Scope, id, other string, tick int64) spatial
 	effect.entity.SmallTalked = setDay(me.SmallTalked, other, tick)
 	them.SmallTalked = setDay(them.SmallTalked, id, tick)
 	b.Entities[other] = them
-	effect.entity.PausedUntil = tick + talkPause
+	effect.entity.PausedUntil = tick + b.minutes(talkPause)
 	if me.DrawnTo[other] > 0 {
-		effect.entity.PausedUntil += talkPause
+		effect.entity.PausedUntil += b.minutes(talkPause)
 	}
 	return effect
 }

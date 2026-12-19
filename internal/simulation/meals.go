@@ -25,10 +25,14 @@ import (
 //     both, each for as long as their nature holds a pleasure (pleasure.go).
 //     A family at breakfast eats together. Someone grieving isn't lifted by it.
 const (
-	breakfastLatest   = 10 * 60 // Breakfast is over by ten.
-	breakfastSpread   = 60      // Minutes after the eggs are laid when someone means to eat.
-	mealCompanyWithin = 60      // Minutes: someone who ate this recently shares the meal.
-	breakfastTime     = 5       // Minutes a worker leaves for breakfast before setting off.
+	breakfastLatest = 10 * 60 // Breakfast is over by ten.
+	breakfastSpread = 60      // Minutes after the eggs are laid when someone means to eat.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	mealCompanyWithin = seededNumber{"meal company within", 45, 75} // Minutes: someone who ate this recently shares the meal.
+	breakfastTime     = seededNumber{"breakfast time", 5, 15}       // Minutes a worker leaves for breakfast before setting off.
 )
 
 var mealsPhraseIDs = []string{"eat-together", "scene-landmark-others-living-room", "scene-landmark-others-bedroom"}
@@ -49,10 +53,10 @@ func (b *Town) breakfastMinute(id string, day int64) int64 {
 	}
 	if b.worksShifts(id) {
 		_, start, _ := b.outingPlan(id, day)
-		minute = max(b.earliestBreakfast(), min(minute, start-breakfastTime))
+		minute = max(b.earliestBreakfast(), min(minute, start-b.minutesOf(id, breakfastTime)))
 	}
 	if leave, ok := b.setsOffForWork(id); ok {
-		minute = max(b.earliestBreakfast(), min(minute, leave-breakfastTime)) // The workplace's staff (cast_homes.go).
+		minute = max(b.earliestBreakfast(), min(minute, leave-b.minutesOf(id, breakfastTime))) // The workplace's staff (cast_homes.go).
 	}
 	return minute
 }
@@ -109,7 +113,7 @@ func (b *Town) stockLarders(day int64) {
 				held++
 			}
 		}
-		for n := range len(h.household()) + pantryEggs - 1 - held { // Enough for everyone there, and two to spare.
+		for n := range len(h.household()) + b.number(pantryEggs) - 1 - held { // Enough for everyone there, and two to spare.
 			kept := b.coopLayers() // egg_kinds.go
 			animal := kept[seededSample(b.Seed, fmt.Sprintf("larder/%s/%d", h.FloorID, day), uint64(n))%uint64(len(kept))]
 			b.newEgg(fmt.Sprintf("%s/larder-egg-%d-%s-%d", url.PathEscape(b.WorldID), day, url.PathEscape(h.FloorID), n), animal, larder)
@@ -138,7 +142,7 @@ func (b *Town) mealCompanions(id string, tick int64) []string {
 	var with []string
 	for _, other := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[other]
-		if other == id || e.Kind != Actor || !e.aware() || e.AteBy == 0 || tick+1-e.AteBy > mealCompanyWithin ||
+		if other == id || e.Kind != Actor || !e.aware() || e.AteBy == 0 || tick+1-e.AteBy > b.minutes(mealCompanyWithin) ||
 			e.Placement.Cell.FloorID != at.FloorID || b.outdoors(at) && manhattanDistance(at, e.Placement.Cell) > closeWatch {
 			continue
 		}

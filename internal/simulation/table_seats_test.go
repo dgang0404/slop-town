@@ -114,21 +114,21 @@ func TestTheStaffHaveAnEvening(t *testing.T) {
 		c := villageAt(t, Easy, seed)
 		prefix := url.PathEscape(c.town.WorldID) + "/"
 		away, back := map[string]bool{}, map[string]bool{}
-		for c.clock.Tick() < 27*60 { // Until ten the next morning.
+		for c.clock.Tick() < 33*60 { // Until four the next afternoon: a pub opens late.
 			waitUntilTick(t, c, c.clock.Tick()+1)
 			b := c.town
 			tick := c.clock.Tick()
 			for _, post := range b.staffPosts() {
 				id := prefix + post.LocalID()
 				e := b.Entities[id]
-				_, end, _, _ := b.workShift(id)
+				opens, end, _, _ := b.workShift(id)
 				minute := b.ClockMinute(tick)
 				switch {
 				case townDay(tick) == 1 && minute >= end+60 && !away[id] && !b.atWork(e.Placement.Cell):
 					away[id] = true
 					left++
 					t.Log(seed, e.Name, "away from work at", minute, "out:", e.Outing, "home:", b.homeAt(e.Placement.Cell) == b.homeOf(id))
-				case townDay(tick) == 2 && away[id] && !back[id] && b.atWork(e.Placement.Cell) && minute < 10*60:
+				case townDay(tick) == 2 && away[id] && !back[id] && b.atWork(e.Placement.Cell) && minute < 10*60+max(0, opens-9*60):
 					back[id] = true
 					t.Log(seed, e.Name, "back at work at", minute)
 				}
@@ -204,5 +204,168 @@ func TestTheStaffHaveDaysOff(t *testing.T) {
 	}
 	if err := c.town.Validate(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Whoever sits at the table talks there: with the guest gone home, a
+// townsperson who sat down talks with the clerk (step 3, part 2).
+func TestAnyoneAtTheTableTalks(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	upAndAbout(t, b)
+	prefix := url.PathEscape(b.WorldID) + "/"
+	spot, ok := b.tableSpot()
+	if !ok {
+		t.Fatal("no table")
+	}
+	guest := b.Entities[prefix+"guest"]
+	guest.Placement, guest.Seated = Placement{Cell: b.homeOf(prefix + "guest").Outside}, false
+	b.Entities[prefix+"guest"] = guest
+	neighbour := b.TownsfolkID(1)
+	n := b.Entities[neighbour]
+	n.Placement, n.Seated = spot, true
+	b.Entities[neighbour] = n
+	first, second, ok := b.tablePair(Event{ActorID: b.playerID(), Tick: 5}, b.tables()[0])
+	if !ok || first != prefix+"clerk" || second != neighbour || !b.atTheTable(b.Entities[neighbour]) || b.atTheTable(b.Entities[prefix+"guest"]) {
+		t.Fatal(first, second, ok)
+	}
+	talk := b.tableTalk(Event{Scope: Scope{"town", "main"}, ActorID: b.playerID(), Tick: 5}, b.tables()[0])
+	if talk.kind != "actors_conversed" || (talk.entityID != first && talk.entityID != second) {
+		t.Fatal(talk.kind, talk.entityID)
+	}
+	t.Log(talk.entityID, "spoke to", talk.payload.Target, ":", talk.message)
+}
+
+// Someone who keeps the street's table, dealt into a game there, plays their
+// hands, so the game ends and nobody is kept at the table for good (step 3,
+// part 2c): they're home that evening.
+func TestTheRegularsPlayTheirHands(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 37, TownTown, 0, -1, nil)
+	awayFromIt(c)
+	waitUntilTick(t, c, tickAt(1, 11*60))
+	b := c.town
+	b.now = c.clock.Tick()
+	upAndAbout(t, b)
+	awayFromIt(c)
+	clerk, free := b.worldPrefix()+"clerk", freeTownspeople(b)
+	i := slices.IndexFunc(free, func(id string) bool { return b.footballFree(id, b.now) })
+	if i < 0 {
+		t.Fatal("nobody is free for cards")
+	}
+	dealer := free[i]
+	for _, id := range []string{clerk, dealer} {
+		withTraits(b, id, func(e *SpatialEntity) { e.Money = int64(b.pokerReserve() + 4*b.pokerStake()) })
+	}
+	moveTo(b, dealer, Placement{Cell: b.Entities[clerk].Placement.Cell})
+	dealt := false
+	for range 200 {
+		if effect, fail := b.offerPoker(dealer); fail == nil && effect.payload.Poker != nil {
+			effect.payload.Poker.TownGame = true
+			b.installPoker(effect.payload.Poker, b.now)
+			dealt = b.Poker != nil
+			break
+		}
+		b.now++
+	}
+	if !dealt {
+		t.Fatal("no hand was dealt")
+	}
+	seats := slices.Clone(b.Poker.Seats)
+	if !slices.ContainsFunc(seats, b.keepsTable) {
+		t.Fatal("neither regular is in the game", seats)
+	}
+	waitUntilTick(t, c, tickAt(1, 22*60))
+	b = c.town
+	if b.Poker != nil && slices.Equal(b.Poker.Seats, seats) {
+		t.Fatal("the hand never ended", b.Poker)
+	}
+	for _, role := range tableRoles {
+		if id := b.worldPrefix() + role; b.atTheTable(b.Entities[id]) {
+			t.Fatal(role, "is still at the table at ten in the evening")
+		}
+	}
+}
+
+// After the table, the two who keep it go out like anyone, by what presses
+// most, before they go home: a shop, the street's end, someone they're fond
+// of, or straight home (step 3, part 2c). Over a few towns' first afternoons
+// at least one goes somewhere first, and the saves stay sound.
+func TestThePairGoOutAfterTheTable(t *testing.T) {
+	t.Parallel()
+	went := 0
+	for _, seed := range []int64{42, 7, 11} {
+		c := villageAt(t, Easy, seed)
+		prefix := url.PathEscape(c.town.WorldID) + "/"
+		chose := map[string]string{}
+		for c.clock.Tick() < tickAt(1, 19*60) { // Until seven in the evening.
+			waitUntilTick(t, c, c.clock.Tick()+1)
+			b := c.town
+			for _, role := range tableRoles {
+				id := prefix + role
+				e := b.Entities[id]
+				if e.OutingDay == 1 && chose[role] == "" {
+					chose[role] = e.Outing
+					t.Log(seed, e.Name, "chose", e.Outing, "at", b.ClockMinute(c.clock.Tick()))
+				}
+				if e.OutingDay == 1 && e.Outing != outingHome && e.VisitedDay == 1 && chose[role] != "arrived" {
+					t.Log(seed, e.Name, "got to", e.Outing, "at", b.ClockMinute(c.clock.Tick()))
+					chose[role] = "arrived"
+					went++
+				}
+			}
+		}
+		b := c.town
+		for _, role := range tableRoles {
+			id := prefix + role
+			if !b.keepsTable(id) || chose[role] == "" {
+				t.Fatal(seed, role, "chose nothing after the table")
+			}
+		}
+		if err := b.Validate(); err != nil {
+			t.Fatal(seed, err)
+		}
+	}
+	if went == 0 {
+		t.Fatal("nobody went anywhere after the table")
+	}
+}
+
+// The two at the table keep it until a time of their own each afternoon, then
+// go home, and are back the next morning (docs/plans/full-town-cleanup.md,
+// step 3, part 2).
+func TestTheTableEmptiesInTheAfternoon(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town // Read again after each wait: the coordinator keeps a new copy.
+	prefix := url.PathEscape(b.WorldID) + "/"
+	left := map[string]int64{}
+	for _, role := range tableRoles {
+		id := prefix + role
+		for tick := int64(0); tick < minutesPerDay; tick++ {
+			if b.tableDayOver(id, tick) {
+				left[role] = b.ClockMinute(tick)
+				break
+			}
+		}
+		if left[role] < tableLeavesFrom || left[role] >= tableLeavesFrom+tableLeavesRange {
+			t.Fatal(role, "leaves at", left[role])
+		}
+	}
+	t.Log("they leave the table at minutes", left)
+	waitUntilTick(t, c, tickAt(1, 19*60)) // Seven in the evening.
+	b = c.town
+	for _, role := range tableRoles {
+		if e := b.Entities[prefix+role]; b.atTheTable(e) || b.homeAt(e.Placement.Cell) != b.homeOf(prefix+role) {
+			t.Fatal(role, "isn't home by evening", e.Placement)
+		}
+	}
+	waitUntilTick(t, c, tickAt(2, 11*60)) // Eleven the next morning.
+	b = c.town
+	for _, role := range tableRoles {
+		if e := b.Entities[prefix+role]; !b.atTheTable(e) {
+			t.Fatal(role, "isn't back at the table", e.Placement)
+		}
 	}
 }

@@ -11,14 +11,12 @@ import (
 // the workplace, where the baker works.
 func changingTown(t *testing.T) *Coordinator {
 	t.Helper()
-	c := townWith(t, 42, TownVillage, 0, 0, nil)
+	c := townWith(t, stockedSeed(t), TownVillage, 0, 0, nil)
 	b := c.town
 	crate := b.Entities[b.supplyHolderID()]
 	crate.Open = true
 	b.Entities[b.supplyHolderID()] = crate
-	beside := crate.Placement.Cell
-	beside.Y++
-	moveTo(b, "town/player", Placement{Cell: beside})
+	moveTo(b, "town/player", crate.Placement)
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
@@ -39,11 +37,11 @@ func waitMinutes(t *testing.T, c *Coordinator, minutes int, label string) {
 func TestFlourIsUsedUp(t *testing.T) {
 	t.Parallel()
 	c := changingTown(t)
-	strong := c.town.Entities[c.town.firstWorker("porter")].Strength >= c.town.stockWeight()
+	strong := c.town.Entities[workerID(t, c.town, 1)].Strength >= c.town.stockWeight()
 	waitMinutes(t, c, 3*minutesPerDay+12*60, "days")
 	b := c.town
-	if !b.Entities["town/stock"].Gone || b.Entities[b.firstWorker("baker")].BakedDay != 4 {
-		t.Fatal("the first sack wasn't used up", b.Entities["town/stock"], b.Entities[b.firstWorker("baker")].BakedDay)
+	if !b.Entities["town/stock"].Gone || b.Entities[b.firstMaker()].BakedDay != 4 {
+		t.Fatal("the first sack wasn't used up", b.Entities["town/stock"], b.Entities[b.firstMaker()].BakedDay)
 	}
 	if strong != b.hasStoredStock() {
 		t.Fatal("a strong porter didn't restock, or a weak one did", strong)
@@ -70,7 +68,7 @@ func TestASprigWilts(t *testing.T) {
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	waitMinutes(t, c, wiltMinutes-2, "fresh")
+	waitMinutes(t, c, b.numberOf("town/mint/sprig-1", wiltMinutes)-2, "fresh")
 	if c.town.Entities["town/mint/sprig-1"].Gone {
 		t.Fatal("wilted early")
 	}

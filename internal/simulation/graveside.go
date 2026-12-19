@@ -55,7 +55,7 @@ func (b *Town) gravesideWords(key, id, other string) string {
 // gravesideTurn is a mourner's word to someone near them, at their moment.
 func (b *Town) gravesideTurn(scope Scope, id string, tick int64) (spatialEffect, bool) {
 	m := b.Mystery
-	if tick != m.FuneralTick+int64(b.rangeFor("graveside/when/"+id, 1, funeralLength-1)) {
+	if tick != m.FuneralTick+int64(b.rangeFor("graveside/when/"+id, 1, b.number(funeralLength)-1)) {
 		return spatialEffect{}, false
 	}
 	e := b.Entities[id]

@@ -1,6 +1,6 @@
 # Getting ready for players: the new-game menu, speed, modding, release
 
-The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap.md) G1 to G7), worked out in detail. G1 step 1 is built.
+The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap.md) G1 to G7), worked out in detail. G1 step 1 and the playtest build (G5) are built.
 
 ## G1. One new-game menu
 
@@ -133,6 +133,14 @@ Each step has the exact files, written plainly, and what the player will see.
 1. Reproducible builds.
 2. The clean-machine check.
 3. Packaging per system.
+
+**The playtest build (19 December 2026, roadmap step 9).** `scripts/playtest-build.sh VERSION` makes one download each for Linux, Windows, and Macs with an Apple or an Intel chip, about 11 MB apiece, in `dist/`. Each is made from the last commit, not the working files.
+- **In each:** the game with its words and art inside; the example, hedge magic and murder mystery packs; an empty `mods` folder; how to play and how to report a fault (`PLAYTEST.txt`); every licence, and where the source is. `packcheck -release` refuses an adult pack, so none can get in.
+- **Started on its own** (a double-click, with nothing typed), it offers the player's games or a new one, saves in a `saves` folder beside itself, and finds its packs there whatever folder it's started from (`cmd/sloptown/release.go`). Run from the source, the command line is as it was.
+- **The check:** `scripts/check-playtest.sh FILE` unpacks a download in an empty folder with an empty home and the network off, plays into the second day, reopens the save, and checks the text is plain and whole. The Linux download passed.
+- **Not tried yet:** Windows and Mac. Both build, but neither has been started. The Wine on this computer (7.0) is too old to run the Windows one. The Mac copies aren't signed, so a Mac warns before opening one; `PLAYTEST.txt` says what to do.
+- **Saving is slow in a large town.** Six hours of waiting in seed 42's large town took 73 seconds with a save and 5 without, and it was the same before step 9. Each turn opens the save, reads the whole town back and checks it, then writes it again; the reading and checking are about half the time. Keeping the town in memory between turns would be the thing to try. Not started.
+- **Still to come, in roadmap step 27:** signing, release notes, music once there is some, and the check on real Windows and Mac machines.
 
 ## G6. Other languages
 

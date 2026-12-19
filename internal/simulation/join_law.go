@@ -181,7 +181,7 @@ func (b *Town) arrestBy(view Observation, actor SpatialEntity, target string) (s
 		return spatialEffect{}, b.namedActionFail("refused", "arrest-off-shift", "You're not on shift.", vars)
 	}
 	i := slices.IndexFunc(b.Callouts, func(c Callout) bool {
-		return c.Officer == view.ObserverID && c.Offender == target && b.now-c.Since <= pursueFor
+		return c.Officer == view.ObserverID && c.Offender == target && b.now-c.Since <= b.minutes(pursueFor)
 	})
 	if i < 0 || them.HeldUntil > 0 {
 		return spatialEffect{}, b.namedActionFail("refused", "arrest-no-cause", "You've nothing to take "+name+" in for.", vars)

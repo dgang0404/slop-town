@@ -3,11 +3,12 @@ package simulation
 
 import (
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"net/url"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // TestBusinessesSupplyEachOther plays a working day in a large town and
@@ -169,7 +170,7 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 		c := townWith(t, seed, TownLarge, 0, -1, nil)
 		var chain supplyChain
 		for _, ch := range c.town.supplyChainsOn(1) {
-			if ch.broken == breakLate && c.town.noticedAt(ch) < ch.minute && ch.minute < ch.until-deliveryBeforeEnd {
+			if ch.broken == breakLate && c.town.noticedAt(ch) < ch.minute && ch.minute < ch.until-c.town.minutes(deliveryBeforeEnd) {
 				chain = ch
 				break
 			}
@@ -385,7 +386,10 @@ func TestBreadChain(t *testing.T) {
 	var c *Coordinator
 	var b *Town
 	var flour *supplyChain
-	for seed := int64(42); flour == nil && seed < 72; seed++ {
+	for seed := int64(1); flour == nil && seed < 200; seed++ {
+		if len(villageAt(t, Easy, seed).town.WorkplaceInputs) == 0 {
+			continue // A quick look: the same seed has the same workplace at any size.
+		}
 		c = townWith(t, seed, TownLarge, 0, -1, nil)
 		b = c.town
 		sendsOn := slices.ContainsFunc(b.supplyChainsOn(3), func(ch supplyChain) bool { return ch.supplier.kind == workplaceSource }) // Someone it supplies.
@@ -450,9 +454,12 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 		if seen[b.InteriorKind] {
 			continue
 		}
+		if len(b.WorkplaceInputs) == 0 && len(b.WorkplaceCustomers) == 0 {
+			continue // Only the places that cook have rows of their own (workplace_input).
+		}
 		seen[b.InteriorKind] = true
 		if len(b.WorkplaceInputs) == 0 || len(b.WorkplaceCustomers) == 0 {
-			t.Fatal(seed, b.InteriorKind, "no supplies")
+			t.Fatal(seed, b.InteriorKind, "half its supplies")
 		}
 		// Its crate starts with its own stock, as heavy as its range allows (workplace_stock).
 		if st := b.Entities["town/stock"]; st.Name != b.Stock.Name || st.Weight < b.Stock.WeightLeast || st.Weight > b.Stock.WeightMost ||
@@ -478,5 +485,46 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 	}
 	if len(seen) < 2 {
 		t.Fatal("every seed tried has the same workplace:", seen)
+	}
+}
+
+// TestTownsfolkLendAHand runs a large town for days, the player idle at
+// home: townsfolk who hear a keeper's delivery is held up offer, by how warm
+// they are, fetch it from the supplier and hand it over, and are thanked
+// as the player would be (chain_helpers.go). The save restores. Who's in a
+// shop when its delivery is held up is luck: over six large towns as many
+// offered before tables in cafés as after, in different towns, so this
+// follows seed 4 (docs/plans/full-town-cleanup.md, step 3, part 2c).
+func TestTownsfolkLendAHand(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 4, TownLarge, 0, -1, nil)
+	const player = "town/player"
+	offered, done := map[string]bool{}, 0
+	fate := map[string]string{}
+	for i := 0; i < 6*minutesPerDay && done == 0; i++ {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("w-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+		for _, d := range c.town.Deliveries {
+			if d.Helper != "" {
+				offered[d.Helper] = true
+				h := c.town.Entities[d.Helper]
+				fate[d.Helper] = fmt.Sprintf("waiting=%v holder=%q helper at %v, item at %v, minute %d", d.Waiting, c.town.Entities[d.Item].Placement.HolderID, h.Placement.Cell, c.town.Entities[d.Item].Placement.Cell, c.town.ClockMinute(c.clock.Tick()))
+			}
+		}
+		done = 0
+		for _, q := range c.town.Quests {
+			if q.From != "" && q.DoneBy != "" && q.DoneBy != player {
+				done++
+				t.Logf("day %d: %s fetched the %s for %s", q.Day, q.DoneBy, strings.TrimPrefix(q.Want, deliveryWant), q.Giver)
+			}
+		}
+	}
+	t.Logf("%d offered to help: %v", len(offered), fate)
+	if len(offered) == 0 || done == 0 {
+		t.Fatal("no townsperson lent a hand")
+	}
+	if !restores(t, c.town, c) {
+		t.Fatal("doesn't restore:", c.town.Validate())
 	}
 }

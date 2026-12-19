@@ -15,11 +15,15 @@ import (
 // what the trouble is. There's nothing to fight yet, so for now the one who
 // shouted has nothing to tell; the next steps give them something.
 const (
-	shoutReach = 8  // How far a shout carries.
-	answerFor  = 30 // Minutes an officer looks for whoever shouted.
+	shoutReach = 8 // How far a shout carries.
 
 	ActionShout  ActionKind     = "shout"
 	ShoutForHelp PerceptionKind = "shout_for_help"
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	answerFor = seededNumber{"answer for", 20, 40} // Minutes an officer looks for whoever shouted.
 )
 
 // Callout is an officer on their way to a shout.
@@ -76,7 +80,7 @@ func (b *Town) answerCallout(id string, e SpatialEntity, tick int64, act func(Pr
 	if c.Offender != "" {
 		return b.pursue(id, e, c, tick, act) // arrest.go
 	}
-	if tick-c.Since > answerFor || b.Entities[c.Caller].Dead {
+	if tick-c.Since > b.minutes(answerFor) || b.Entities[c.Caller].Dead {
 		b.endCallout(id) // Nobody found: back to the day.
 		return spatialEffect{}, false
 	}

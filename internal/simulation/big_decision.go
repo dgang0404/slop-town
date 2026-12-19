@@ -28,7 +28,11 @@ const (
 	endedChanged = "changed"
 
 	decisionLeast, decisionMost = 8, 21 // Days into the story.
-	decisionMinute              = 21 * 60
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	decisionMinute = seededNumber{"decision minute", 19 * 60, 21*60 + 30} // The evening they make up their mind.
 )
 
 func (b *Town) handsOn(p Purpose) bool { return p.Story == "handon" }

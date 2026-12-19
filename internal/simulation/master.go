@@ -28,18 +28,22 @@ import (
 //     themselves. A lesson is half an hour, practises strength as well, and
 //     like every stat, a level takes as many lessons as the level itself.
 const (
-	maxFighting   = 10
-	teachFrom     = 7  // The least fighting a teacher has.
-	lessonMinutes = 30 // A lesson, or the master's forms.
-	formsFrom     = 7*60 + 30
-	formsWindow   = 90 // Minutes after formsFrom the forms may start.
+	maxFighting = 10
+	teachFrom   = 7 // The least fighting a teacher has.
+	formsFrom   = 7*60 + 30
+	formsWindow = 90 // Minutes after formsFrom the forms may start.
 
 	ActionTrain ActionKind = "train"
 	SightForms  ActionKind = "practising_forms" // Seeing someone practise their forms.
 )
 
+// Seeded: each draws its own (seeded_number.go).
+var (
+	lessonMinutes = seededNumber{"lesson minutes", 25, 40} // A lesson, or the master's forms.
+)
+
 func init() {
-	longActionMinutes[ActionTrain] = lessonMinutes
+	longActionMinutes[ActionTrain] = int64(lessonMinutes.most)
 	longActionVerb[ActionTrain] = "training" // “You keep training.”
 }
 
@@ -135,7 +139,7 @@ func (b *Town) planTrain(view Observation, p Proposal, actor SpatialEntity) (spa
 			return spatialEffect{}, b.actionUnavailable("fail-forms-room", "There isn't room here. Forms want the street.")
 		}
 		actor.FormsDay = day
-		actor.BusyWith, actor.BusyUntil = ActionTrain, b.now+lessonMinutes-1
+		actor.BusyWith, actor.BusyUntil = ActionTrain, b.now+b.minutes(lessonMinutes)-1
 		message := b.phrase("forms-alone", "You go through what you can remember of a few moves. Without someone to show you, it's only exercise.")
 		return spatialEffect{kind: "forms_practised", message: message, entityID: view.ObserverID, entity: actor}, nil
 	}
@@ -197,7 +201,7 @@ func (b *Town) taught(event Event) {
 	switch event.Kind {
 	case "fighting_lesson":
 		t := b.Entities[event.Payload.Target]
-		t.BusyWith, t.BusyUntil = ActionTrain, event.Tick+lessonMinutes-1
+		t.BusyWith, t.BusyUntil = ActionTrain, event.Tick+b.minutes(lessonMinutes)-1
 		b.Entities[event.Payload.Target] = t
 	case "forms_practised":
 		who := event.ActorID

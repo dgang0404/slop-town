@@ -25,8 +25,12 @@ import (
 const (
 	ActionAccuse ActionKind = "accuse"
 
-	wrongCost      = 2 // Trust the accused loses in a wrong accuser.
 	overheardWrong = 1 // Trust anyone who heard it loses.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	wrongCost = seededNumber{"wrong cost", 1, 3} // Trust the accused loses in a wrong accuser.
 )
 
 // WrongGuesses is how many wrong accusations a level allows, or 0 for any number.
@@ -112,7 +116,7 @@ func (b *Town) recordAccusation(event Event) {
 	}
 	m.Wrong[accuser]++
 	b.Mystery = &m
-	b.trustLess(accused, accuser, wrongCost)
+	b.trustLess(accused, accuser, b.numberOf(accused, wrongCost))
 	b.coolTo(accused, accuser)
 	at := b.Entities[accuser].Placement.Cell
 	for id, e := range b.Entities {

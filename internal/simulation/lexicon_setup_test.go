@@ -6,7 +6,6 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
@@ -19,7 +18,7 @@ func init() {
 // townCatalog fills catalog callbacks sized towns need from version 127 onward.
 func townCatalog(setup TownSetup) TownSetup {
 	if setup.Workplace == nil {
-		setup.Workplace = foodWorkplace
+		setup.Workplace = lexicon.Workplace
 	}
 	if setup.FoodCatalog == nil {
 		setup.FoodCatalog = lexicon.Food
@@ -158,16 +157,6 @@ func freeTownspeople(b *Town) []string {
 
 // freeTownsperson is the first of them.
 func freeTownsperson(b *Town) string { return freeTownspeople(b)[0] }
-
-// foodWorkplace is the workplace these tests were written for: one of the
-// five food places, by the seed's old draw, so each seed's town is the one
-// the test expects. The game picks among every kind of place
-// (full-town-cleanup.md, step 3, part 4, piece 6); step 7 moves the tests to
-// full towns of every kind, and this goes.
-func foodWorkplace(_ string, draw func(string) uint64) (catalog.Workplace, error) {
-	kinds := lexicon.Choices("baking-workplace")
-	return lexicon.Workplace(kinds[draw("baking-workplace")%uint64(len(kinds))], draw)
-}
 
 // streetKind is a kind of place the seed's town has on its street, besides
 // its workplace and the law's: a smaller town picks its places by seed from

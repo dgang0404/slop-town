@@ -11,7 +11,7 @@ import (
 // or coordination is turned down kindly, and nothing changes hands.
 func TestLendingAHandNeedsTheStatsForTheTask(t *testing.T) {
 	t.Parallel()
-	c := villageAt(t, Easy, 42)
+	c := villageAt(t, Easy, stockedSeed(t))
 	b := c.town
 	prefix := url.PathEscape(b.WorldID) + "/"
 	baker := prefix + b.staffPosts()[0].LocalID()
@@ -27,7 +27,7 @@ func TestLendingAHandNeedsTheStatsForTheTask(t *testing.T) {
 	}{
 		{handNeed - 1, 10, "heavy work", false},
 		{10, handNeed - 1, "knack", false},
-		{handNeed, handNeed, "knead the dough", true},
+		{handNeed, handNeed, b.MakingWords(), true},
 	} {
 		withTraits(b, player, func(e *SpatialEntity) { e.Strength, e.Coordination = tc.strength, tc.coordination })
 		words, given := b.workReply(player, baker)

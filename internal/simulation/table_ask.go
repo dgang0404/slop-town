@@ -197,7 +197,6 @@ func (b *Town) tableAnswerer(circle, members []string, knows func(string) bool) 
 }
 
 // chimeInLevel is the outgoing level at which someone answers for another person at their table.
-const chimeInLevel = 7
 
 // speaksUp reports whether this person answers first for someone else. At
 // first the outgoing level was a threshold. From speakUpChanceVersion it is a chance:

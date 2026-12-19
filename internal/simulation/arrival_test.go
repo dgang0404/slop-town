@@ -12,7 +12,7 @@ import (
 // from the seed. Choosing them changes nobody else in town.
 func TestWhoThePlayerIs(t *testing.T) {
 	t.Parallel()
-	setup := TownSetup{Difficulty: Hard, Workplace: foodWorkplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
+	setup := TownSetup{Difficulty: Hard, Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
 		PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Town: TownVillage, PlayerRoles: lexicon.PlayerRoles, PlayerReasons: lexicon.PlayerReasons}
 	made := func(background, reason string) *Town {
 		s := setup

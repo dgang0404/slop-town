@@ -32,10 +32,14 @@ const (
 	nightShortest = 5 * 60  // …and a night 5 to 14.
 	nightLongest  = 14 * 60 //
 	overslept     = 10 * 60 // More than this asleep, and they wake groggy.
-	groggyFor     = 3 * 60  // Groggy for the first three hours awake.
 	fullNight     = 4 * 60  // Under this, a night counts as a nap.
 	napWorth      = 2       // Each minute napped puts off exhaustion by two.
-	groggyDull    = 4       // Groggy or exhausted, senses are this much duller, out of 20.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	groggyFor  = seededNumber{"groggy for", 2 * 60, 4 * 60} // How long after waking they stay groggy.
+	groggyDull = seededNumber{"groggy dull", 3, 5}          // Groggy or exhausted, senses are this much duller, out of 20.
 )
 
 // Groggy and Exhausted are the felt ailments of sleeping too long and too little.
@@ -128,7 +132,7 @@ func (b *Town) sleepLengthTurn(tick int64) {
 		if e.Kind != Actor || e.Dead || e.Asleep {
 			continue
 		}
-		groggy := e.Groggy && tick-e.WokeAt < groggyFor
+		groggy := e.Groggy && tick-e.WokeAt < b.minutesOf(id, groggyFor)
 		exhausted := e.Exhausted || tick-awakeFrom(e) >= minutesPerDay
 		if groggy != e.Groggy || exhausted != e.Exhausted {
 			e.Groggy, e.Exhausted = groggy, exhausted
@@ -140,7 +144,7 @@ func (b *Town) sleepLengthTurn(tick int64) {
 // dulled is how much less someone notices while groggy or exhausted.
 func (b *Town) dulled(id string) int {
 	if e := b.Entities[id]; b.groggy(e) || b.exhausted(e) {
-		return groggyDull
+		return b.numberOf(id, groggyDull)
 	}
 	return 0
 }

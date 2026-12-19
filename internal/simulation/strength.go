@@ -20,9 +20,7 @@ import (
 //
 // Its first heavy thing is its stock in the crate: a sack of flour at a workplace.
 const (
-	strengthVersion      = 64
 	maxStrength          = 10
-	strengthSessions     = 4  // Sessions of practice to the next level before tuningVersion.
 	strengthPracticeGap  = 60 // Minutes between sessions on town time.
 	heavyForYouWithin    = 1  // Lifting something this close to your strength is practice.
 	lightestTrainingLift = 3

@@ -74,7 +74,7 @@ func (b *Town) rememberDeed(before *Town, clock *Timeline, sequence uint64, acto
 
 // letDeedGo forgets the copy once nobody is coming for the player.
 func (b *Town) letDeedGo(tick int64) {
-	if b.Deed == nil || b.Entities[b.playerID()].HeldUntil > 0 || tick-b.Deed.Tick <= answerFor ||
+	if b.Deed == nil || b.Entities[b.playerID()].HeldUntil > 0 || tick-b.Deed.Tick <= b.minutes(answerFor) ||
 		slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Offender == b.playerID() }) {
 		return
 	}

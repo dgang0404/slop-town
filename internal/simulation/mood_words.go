@@ -332,9 +332,10 @@ var moodLooks = map[string][]moodLook{
 }
 
 // Some keep a mood to themselves, by the seed and their nature: in a hundred.
-const (
-	moodHidden        = 30
-	moodHiddenCareful = 55 // Careful, 8 to 10: they keep more of it in.
+// Seeded: each draws its own (seeded_number.go).
+var (
+	moodHiddenCareful = seededNumber{"mood hidden careful", 45, 65} // Careful, 8 to 10: they keep more of it in.
+	moodHidden        = seededNumber{"mood hidden", 20, 40}
 )
 
 func moodLookIDs() []string {
@@ -369,9 +370,9 @@ func (b *Town) moodLookOf(id string, tick int64) string {
 	if len(looks) == 0 {
 		return ""
 	}
-	hides := uint64(moodHidden)
+	hides := uint64(b.numberOf(id, moodHidden))
 	if b.startingTrait(id, "careful") >= focusedLevel {
-		hides = moodHiddenCareful
+		hides = uint64(b.numberOf(id, moodHiddenCareful))
 	}
 	if b.chance("mood/hidden/"+id+"/"+state, 0, uint64(100), int64(hides)) {
 		return ""

@@ -16,7 +16,7 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 	const player = "town/player"
 	moveTo(c.town, player, c.town.Entities[porter].Placement) // Beside them at work.
 	examine := spatialProposal(c, "from-street", ActionExamine, ActionArgs{Target: porter})
-	want := named(c.town, "You find the porter standing.")
+	want := named(c.town, "You find the second worker standing.")
 	if line := c.town.closerAppearance(porter, c.town.Entities[porter].Placement.Cell, true); line != "" {
 		want += " " + line
 	}
@@ -28,11 +28,11 @@ func TestExamineSamplesBeforeThePorterMoves(t *testing.T) {
 	// Up close a look finds a detail, when the person has one.
 	withTraits(c.town, porter, func(e *SpatialEntity) { e.CloseDetail = "one sleeve frayed at the seam" })
 	second := c.Submit(player, spatialProposal(c, "up-close", ActionExamine, examine.Args))
-	if second.Status != "accepted" || !strings.HasPrefix(second.Message, named(c.town, "You find the porter standing, one sleeve frayed at the seam.")) {
+	if second.Status != "accepted" || !strings.HasPrefix(second.Message, named(c.town, "You find the second worker standing, one sleeve frayed at the seam.")) {
 		t.Fatal(second)
 	}
 	if retry := submitUnchanged(t, c, player, examine); retry.Message != first.Message {
-		t.Fatal("retry used the porter's later position", retry)
+		t.Fatal("retry used the second worker's later position", retry)
 	}
 }
 

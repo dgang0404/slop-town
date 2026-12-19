@@ -78,6 +78,8 @@ func TestAShiftFromBed(t *testing.T) {
 		if spot, ok := c.town.taskSpot(c.town.businessOn(floor), task); ok {
 			moveTo(c.town, player, Placement{Cell: spot})
 		}
+	} else if floor == c.town.InteriorID { // A job at the workplace itself is done at its own stations.
+		moveTo(c.town, player, Placement{Cell: c.town.dutySpot(c.town.contractOn(player, 1).Duty.Equipment)})
 	}
 	if !offersShift() {
 		t.Fatal("at their station, and carrying on until something happens isn't offered")

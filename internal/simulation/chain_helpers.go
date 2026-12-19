@@ -20,8 +20,12 @@ import "slices"
 //     link growing steadier (streamlining, supply_chains.go).
 
 const (
-	helperWarmthIn = 20 // A day's offer: warm out of this many, so 1 in 20 to 1 in 2.
-	nearDoor       = 3  // Squares from a shop's door within which a passer-by hears.
+	nearDoor = 3 // Squares from a shop's door within which a passer-by hears.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	helperWarmthIn = seededNumber{"helper warmth in", 15, 25} // A day's offer: warm out of this many.
 )
 
 // lendHands lets townsfolk in a shop hear of its held-up delivery and offer
@@ -50,7 +54,7 @@ func (b *Town) lendHands(d *Delivery, day int64) {
 		if !slices.Contains(b.Quests[i].Told, id) {
 			b.Quests = slices.Clone(b.Quests)
 			b.Quests[i].Told = append(slices.Clip(b.Quests[i].Told), id) // Heard the keeper's trouble.
-			if b.chance("chain/lends-hand/"+id, uint64(day), uint64(helperWarmthIn), int64(e.Warm)) {
+			if b.chance("chain/lends-hand/"+id, uint64(day), uint64(b.numberOf(id, helperWarmthIn)), int64(e.Warm)) {
 				d.Helper = id
 				return
 			}

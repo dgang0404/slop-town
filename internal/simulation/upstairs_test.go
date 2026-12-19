@@ -13,7 +13,7 @@ import (
 // go down the stairs to go out, and a save keeps the upstairs and checks it.
 func TestThePlayerWakesUpstairs(t *testing.T) {
 	t.Parallel()
-	c, err := (TownSetup{Difficulty: Easy, Workplace: foodWorkplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Town: TownVillage,
+	c, err := (TownSetup{Difficulty: Easy, Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Town: TownVillage,
 		BusinessesChosen: false}).NewCoordinator(Scope{"town", "main"}, 42)
 	if err != nil {
 		t.Fatal(err)

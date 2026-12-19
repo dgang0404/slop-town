@@ -35,7 +35,7 @@ var roomsSpec = interiorSpec{MinWidth: 8, MaxWidth: 10, MinHeight: 4, MaxHeight:
 
 var roomBeds = []byte{'a', 'b', 'c'}
 
-const roomsOpenUntil = 10 * 60 // The next morning's hour a room is given up by.
+var roomsOpenUntil = seededNumber{"rooms open until", 9 * 60, 11 * 60} // The next morning's hour a room is given up by.
 
 func roomsFloor(bz *Business) string { return bz.FloorID + "-rooms" }
 
@@ -235,7 +235,7 @@ func (b *Town) tookRoom(id string, e *SpatialEntity, action ActionKind, tick int
 	b.keepPokerPurse(id, -price)
 	rooms := slices.DeleteFunc(slices.Clone(bz.Rooms), func(r NightRoom) bool { return r.Until <= tick })
 	bz.Rooms = append(rooms, NightRoom{Room: n, Who: id, Leave: tick + int64(b.rangeFor("night/wait/"+id, 40, 80)),
-		Until: townDay(tick)*minutesPerDay + roomsOpenUntil - dayStartMinute})
+		Until: townDay(tick)*minutesPerDay + b.minutes(roomsOpenUntil) - dayStartMinute})
 }
 
 // Asking someone up.

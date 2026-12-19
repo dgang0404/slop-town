@@ -2,19 +2,18 @@
 package simulation
 
 import (
-	"strings"
 	"testing"
 )
 
 func TestKneadAtThePrepBench(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, stockedSeed(t))
 	if err != nil {
 		t.Fatal(err)
 	}
-	baker := castID(t, c.town, "baker")
-	if c.town.ContentVersion < bakingContentVersion {
+	baker := workerID(t, c.town, 0)
+	if !c.town.sized() {
 		t.Fatalf("content version %d", c.town.ContentVersion)
 	}
 	if c.town.Entities[baker].MakingBouts != 1 {
@@ -50,7 +49,7 @@ func TestKneadAtThePrepBench(t *testing.T) {
 	// A knead on town time is a long action (long_action.go); a beginner's
 	// dough comes out dense, and the first knead of the hour is practice.
 	results := runLong(t, c, player, ActionWork, ActionArgs{})
-	if !strings.Contains(results[0].Message, "dense") {
+	if !matchesGrade(c.town, player, c.town.making(), results[0].Message) {
 		t.Fatal("first knead", results[0])
 	}
 	if kneads := c.town.Entities[player].MakingSessions; kneads != 1 {

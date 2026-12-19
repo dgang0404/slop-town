@@ -12,8 +12,9 @@ package simulation
 // people chatting among themselves no longer stop a long wait, though the
 // journal keeps what was heard (long_wait.go). Asked what they've seen,
 // people don't tell the asker what the asker did themselves (dialogue.go).
-const (
-	talkPause = 5 // Minutes a townsperson stays put after being spoken to.
+// Seeded: each draws its own (seeded_number.go).
+var (
+	talkPause = seededNumber{"talk pause", 4, 7} // Minutes a townsperson stays put after being spoken to.
 )
 
 // stopToTalk keeps a townsperson spoken to or greeted this turn where they are.
@@ -26,6 +27,6 @@ func (b *Town) stopToTalk(primary Event, tick int64) {
 		return
 	}
 	e := b.Entities[id]
-	e.PausedUntil = tick + talkPause
+	e.PausedUntil = tick + b.minutes(talkPause)
 	b.Entities[id] = e
 }

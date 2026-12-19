@@ -37,10 +37,14 @@ const (
 	goalLiked     = "well-liked"
 	goalTrusted   = "trusted"
 	goalLearned   = "learned"
-	pullEvery     = 3 // The player feels the pull on one morning in about this many.
-	shapeEvery    = 2 // The narrator follows the goal's story on one day in about this many.
 	maxGoalLines  = 8
 	goalLineLimit = 200
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	shapeEvery = seededNumber{"shape every", 2, 3} // The narrator follows the goal's story on one day in about this many.
+	pullEvery  = seededNumber{"pull every", 2, 4}  // The player feels the pull on one morning in about this many.
 )
 
 // Goal is something a person may hope for in life.
@@ -255,7 +259,7 @@ func (b *Town) hopedOn(id string, day int64) (Goal, bool) {
 // or "". It tells a feeling, never a task.
 func (b *Town) DayPull(actor string, tick int64) string {
 	day := townDay(tick)
-	if actor != b.playerID() || !b.MinuteClock || seededSample(b.Seed, "goal/pull", uint64(day))%pullEvery != 0 {
+	if actor != b.playerID() || !b.MinuteClock || seededSample(b.Seed, "goal/pull", uint64(day))%uint64(b.number(pullEvery)) != 0 {
 		return ""
 	}
 	if g, ok := b.hopedOn(actor, day); ok {
@@ -268,7 +272,7 @@ func (b *Town) DayPull(actor string, tick int64) string {
 // the narrator follows it today.
 func (b *Town) shapedEpigraph(day int64) (Epigraph, bool) {
 	g, ok := b.hopedOn(b.playerID(), day)
-	if !ok || seededSample(b.Seed, "epigraph/shape", uint64(day))%shapeEvery != 0 {
+	if !ok || seededSample(b.Seed, "epigraph/shape", uint64(day))%uint64(b.number(shapeEvery)) != 0 {
 		return Epigraph{}, false
 	}
 	var suit []Epigraph

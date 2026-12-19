@@ -20,7 +20,7 @@ func TestSpeechUsesSavedPronouns(t *testing.T) {
 		b.Entities[id] = e
 	}
 	set(baker, "she", "her", "her")
-	if got := b.rumorWords(baker); got != named(c.town, "The baker told me she saw you sit down.") {
+	if got := b.rumorWords(baker); got != named(c.town, "The first worker told me she saw you sit down.") {
 		t.Fatal(got)
 	}
 	if got := b.rumorReplyFor(baker); got != "Oh? Did she?" {
@@ -28,21 +28,21 @@ func TestSpeechUsesSavedPronouns(t *testing.T) {
 	}
 	set(clerk, "he", "him", "his")
 	fact := NotebookEntry{Joined: true, Subject: baker, Target: guest, Witness: baker, About: clerk}
-	if got := b.rumorTableWords(fact, guest, ""); got != named(c.town, "I told the clerk that the baker saw him sit down.") {
+	if got := b.rumorTableWords(fact, guest, ""); got != named(c.town, "I told the clerk that the first worker saw him sit down.") {
 		t.Fatal(got)
 	}
 	if got := b.saidOfThemselves(baker, "felt fine"); got != "She said she felt fine" {
 		t.Fatal(got)
 	}
 	set(baker, "", "", "")
-	if got := b.rumorWords(baker); got != named(c.town, "The baker told me they saw you sit down.") {
+	if got := b.rumorWords(baker); got != named(c.town, "The first worker told me they saw you sit down.") {
 		t.Fatal(got)
 	}
 }
 
 func TestASizedTownSpeaksInItsSavedPronouns(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	c := townWith(t, stockedSeed(t), TownVillage, 0, -1, nil)
 	b := c.town
 	baker := b.firstMaker()
 	person := b.Entities[baker]
@@ -73,29 +73,29 @@ func TestNarrationUsesSavedPronouns(t *testing.T) {
 	set(porter, "he", "him", "his")
 	b.ContentVersion = latestContentVersion
 	asked := NotebookEntry{Asked: true, Condition: doingFine, Subject: baker}
-	if got := b.checkInAccount(asked, porter, false); got != named(c.town, "I checked in on the baker. She said she felt fine.") {
+	if got := b.checkInAccount(asked, porter, false); got != named(c.town, "I checked in on the first worker. She said she felt fine.") {
 		t.Fatal(got)
 	}
 	if got := b.checkInAccount(asked, baker, false); got != "I checked in on you. You said you felt fine." {
 		t.Fatal(got)
 	}
 	heard := NotebookEntry{Condition: doingFine, Subject: baker}
-	if got := b.checkInAccount(heard, porter, false); got != named(b, "The baker checked in on me. I told her I felt fine.") {
+	if got := b.checkInAccount(heard, porter, false); got != named(b, "The first worker checked in on me. I told her I felt fine.") {
 		t.Fatal(got)
 	}
 	open := NotebookEntry{Open: true, Subject: baker, Target: porter}
-	if got := b.overheardCheckIn(open); got != named(b, "I heard the baker ask the porter how he was holding up.") {
+	if got := b.overheardCheckIn(open); got != named(b, "I heard the first worker ask the second worker how he was holding up.") {
 		t.Fatal(got)
 	}
 	intro := NotebookEntry{Action: ActionIntroduce, Subject: baker}
-	if got := b.sightingWords(intro, porter, false); got != named(b, "The baker introduced herself to me.") {
+	if got := b.sightingWords(intro, porter, false); got != named(b, "The first worker introduced herself to me.") {
 		t.Fatal(got)
 	}
-	if got := b.sightingWords(intro, porter, true); got != named(b, "So the baker introduced herself to you?") {
+	if got := b.sightingWords(intro, porter, true); got != named(b, "So the first worker introduced herself to you?") {
 		t.Fatal(got)
 	}
 	aside := NotebookEntry{Aside: true, Yielded: true, Subject: baker, Target: porter}
-	if got := b.asideWords(aside); got != named(b, "I heard the baker speak from the other table. The porter let her go first.") {
+	if got := b.asideWords(aside); got != named(b, "I heard the first worker speak from the other table. The second worker let her go first.") {
 		t.Fatal(got)
 	}
 	if got := b.notBreathing(baker); got != "She isn't breathing" || b.notBreathing(porter) != "He isn't breathing" {
@@ -106,7 +106,7 @@ func TestNarrationUsesSavedPronouns(t *testing.T) {
 		t.Fatal(got)
 	}
 	set(baker, "", "", "")
-	if got := b.checkInAccount(asked, porter, false); got != named(b, "I checked in on the baker. They said they felt fine.") {
+	if got := b.checkInAccount(asked, porter, false); got != named(b, "I checked in on the first worker. They said they felt fine.") {
 		t.Fatal(got)
 	}
 }

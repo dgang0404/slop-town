@@ -19,11 +19,10 @@ import "fmt"
 // listening closely: listening or examining something is a session of
 // practice, at most one an hour on town time, by the rule the other stats use.
 const (
-	perceptionVersion = 69
-	maxPerception     = 10
-	keenEarsLevel     = 7 // From here, sounds carry a square farther.
-	sharpEyesLevel    = 8 // From here, someone hiding close by is seen.
-	sharpEyesReach    = 2 // Squares: cover between you and someone right behind it.
+	maxPerception  = 10
+	keenEarsLevel  = 7 // From here, sounds carry a square farther.
+	sharpEyesLevel = 8 // From here, someone hiding close by is seen.
+	sharpEyesReach = 2 // Squares: cover between you and someone right behind it.
 )
 
 // startingPerception is where the player starts on each level.

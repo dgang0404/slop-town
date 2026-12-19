@@ -25,7 +25,7 @@ func historyVisit(c *Coordinator) func(func(Event) error) error {
 // having set off.
 func TestTheChronicle(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	c := townWith(t, stockedSeed(t), TownVillage, 0, -1, nil)
 	waitMinutes(t, c, 2*minutesPerDay, "days")
 	b := c.town
 	days, err := b.Chronicle(historyVisit(c))
@@ -89,7 +89,7 @@ func TestTheChronicle(t *testing.T) {
 	if b.epigraphFor(1) == b.epigraphFor(2) && b.epigraphFor(1) == b.epigraphFor(3) {
 		t.Fatal("every day would open the same way")
 	}
-	if again := townWith(t, 42, TownVillage, 0, -1, nil).town; again.DayOpening(1) != b.DayOpening(1) {
+	if again := townWith(t, stockedSeed(t), TownVillage, 0, -1, nil).town; again.DayOpening(1) != b.DayOpening(1) {
 		t.Fatal("the same seed opened the day differently")
 	}
 	if !restores(t, b, c) {
@@ -124,7 +124,7 @@ func TestChangesAreRecorded(t *testing.T) {
 	if counts["work_completed"] != bakes || counts["item_used_up"] != 1 || counts["item_wilted"] != 1 || counts["request_made"] == 0 {
 		t.Fatal(counts)
 	}
-	for _, want := range []string{" finishes " + c.town.making().Doing + " " + c.town.making().Thing + ". The work is ", "The last of a sack of flour is used up.", "A mint sprig wilts away.", " would like a "} {
+	for _, want := range []string{" finishes " + c.town.making().Doing + " " + c.town.making().Thing + ". The work is ", "The last of a " + c.town.Stock.Name + " is used up.", "A mint sprig wilts away.", " would like a "} {
 		if !slices.ContainsFunc(lines, func(l string) bool { return strings.Contains(l, want) }) {
 			t.Fatal("no line with", want, lines)
 		}

@@ -242,7 +242,7 @@ func (b *Town) dutySpot(equipment string) CellPosition {
 	switch equipment {
 	case "entrance":
 		return b.frontCell()
-	case "bench":
+	case "bench", "desk", "chair": // The workplace's one station, whatever it's for (job_duty.go).
 		return b.PrepCell
 	case "supplies":
 		crate := b.Entities[b.supplyHolderID()].Placement.Cell

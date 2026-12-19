@@ -20,8 +20,8 @@ func TestStrengthStarts(t *testing.T) {
 			t.Fatal(level, got, last)
 		}
 		last = got
-		for name, lo := range map[string][2]int{"baker": {5, 8}, "porter": {5, 8}, "guest": {2, 7}, "clerk": {2, 7}} {
-			if got := b.Entities[castID(t, b, name)].Strength; got < lo[0]-1 || got > lo[1]+1 { // A career may lean it a step (career_lean.go).
+		for name, lo := range map[string][2]int{workerID(t, b, 0): {2, 8}, workerID(t, b, 1): {2, 8}, "town/guest": {2, 7}, "town/clerk": {2, 7}} {
+			if got := b.Entities[name].Strength; got < lo[0]-1 || got > lo[1]+1 { // A career may lean it a step (career_lean.go).
 				t.Fatal(level, name, got)
 			}
 		}

@@ -20,12 +20,16 @@ import "fmt"
 // before.
 
 const (
-	postCollect                   = 30      // Minutes from posting before a round can take a letter.
 	morningLeast, morningMost     = 30, 120 // Minutes after opening: the morning round.
 	afternoonLeast, afternoonMost = 90, 180 // Minutes before closing: the afternoon round.
 	roundMissLeast, roundMissMost = 5, 15   // A round's chance of not going, in a hundred: seeded for each.
 	roundSearchDays               = 14      // How far ahead to look for a round before giving up on one.
 	roundMorning, roundAfternoon  = "morning", "afternoon"
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	postCollect = seededNumber{"post collect", 20, 40} // Minutes from posting before a round can take a letter.
 )
 
 var postRoundPhraseIDs = []string{"post-round-missed"}
@@ -97,7 +101,7 @@ func (b *Town) letterArrives(l letter) int64 {
 	if po == nil {
 		return l.Tick + b.mailDelay()
 	}
-	earliest := l.Tick + postCollect
+	earliest := l.Tick + b.minutes(postCollect)
 	for day := townDay(earliest); day < townDay(earliest)+roundSearchDays; day++ {
 		for _, r := range b.postRoundsOn(po, day) {
 			if at := tickOf(day, r.minute); r.carrier != "" && at >= earliest {

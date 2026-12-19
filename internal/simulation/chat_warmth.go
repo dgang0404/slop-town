@@ -24,7 +24,11 @@ import (
 // worn out by people isn't warmed (affection.go). Same for the player.
 const (
 	chatWarmMin, chatWarmMax = 30, 50 // In a hundred: someone's readiness to warm to a friendly talk (10 to 25 until the owner's decision of 12 December 2026).
-	chatWarmWarm             = 10     // What a warm person adds.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	chatWarmWarm = seededNumber{"chat warm warm", 5, 15} // What a warm person adds.
 )
 
 var unfriendlyIntents = []string{"confront", "complain", "correct", "cut_in", "keep_short", "rumor", "pass_rumor", "ask_witness", roughTalkIntent}
@@ -56,13 +60,13 @@ func (b *Town) chatWarmth(e Event) {
 	readiness := chatWarmMin + int(seededSample(b.Seed, "chat/warm/"+listener, 0)%(chatWarmMax-chatWarmMin+1))
 	switch {
 	case b.warm(listener):
-		readiness += chatWarmWarm
+		readiness += b.numberOf(listener, chatWarmWarm)
 	case b.prickly(listener):
 		readiness /= 2
 	}
 	readiness += 10 * them.Loss.level(softened)
 	if b.regulars(listener, speaker) {
-		readiness += regularWarm // A familiar face (regulars.go).
+		readiness += b.numberOf(listener, regularWarm) // A familiar face (regulars.go).
 	}
 	if b.chance("chat/warm/"+listener+"/"+speaker, uint64(day), uint64(100), int64(readiness)) {
 		b.warmTo(listener, speaker)

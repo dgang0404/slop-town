@@ -36,10 +36,14 @@ const ActionBugs ActionKind = "look_for_bugs"
 
 const (
 	bugsLeast, bugsMost       = 26, 34 // How many of the catalog's creatures a town has.
-	bugHides                  = 18     // What a look has to beat to find something (rolls.go).
 	bugPaceLeast, bugPaceMost = 4, 8   // Looks for each step of skill: seeded for each person.
 	bugSkillMost              = 10
-	bugLookChanceIn           = 12 // A curious townsperson out on the field looks for bugs one minute in this many.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	bugLookChanceIn = seededNumber{"bug look chance in", 8, 16} // A curious townsperson out on the field looks for bugs one minute in this many.
+	bugHides        = seededNumber{"bug hides", 16, 20}         // What a look has to beat to find something (rolls.go).
 )
 
 var bugPhraseIDs = []string{"bugs-loved", "bugs-creepy", "bugs-none-about", "bugs-found", "bugs-first", "bugs-nothing", "bugs-where-planter", "bugs-where-field", "bugs-where-wall", "fail-bugs-indoors", "observed-verb-bugs"}
@@ -178,7 +182,7 @@ func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect
 		effect.message = b.fillPhrase("bugs-none-about", "You look "+where+" for a while. Nothing seems to be about there at this time of year, or in this weather.", map[string]string{"where": where})
 		return effect, nil
 	}
-	if !b.check("bugs/look/"+id, uint64(b.now), bugHides, b.eye(id), modifier(actor.Curious), actor.BugSkill/2, quick, b.BodyModifier(id, b.now)) {
+	if !b.check("bugs/look/"+id, uint64(b.now), b.number(bugHides), b.eye(id), modifier(actor.Curious), actor.BugSkill/2, quick, b.BodyModifier(id, b.now)) {
 		effect.message = b.fillPhrase("bugs-nothing", "You look "+where+" for a while, but find nothing this time.", map[string]string{"where": where})
 		return effect, nil
 	}
@@ -219,7 +223,7 @@ func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect
 // looking for bugs now and then.
 func (b *Town) bugLookTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	if len(b.Bugs) == 0 || !b.onField(id) || b.bugFeeling(id) != bugsLoved ||
-		seededSample(b.Seed, "bugs/townsfolk/"+id, uint64(tick))%bugLookChanceIn != 0 {
+		seededSample(b.Seed, "bugs/townsfolk/"+id, uint64(tick))%uint64(b.numberOf(id, bugLookChanceIn)) != 0 {
 		return spatialEffect{}, false
 	}
 	return act(Proposal{Action: ActionBugs}), true

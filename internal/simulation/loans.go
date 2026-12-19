@@ -57,7 +57,7 @@ func (b *Town) owed(lender, borrower string) int {
 // wouldLend reports whether lender would lend to borrower now.
 func (b *Town) wouldLend(lender, borrower string) bool {
 	l := b.Entities[lender]
-	return l.aware() && !b.isChild(lender) && b.owed(lender, borrower) < 0 && l.Money-b.loanAmount() >= shopperKeeps &&
+	return l.aware() && !b.isChild(lender) && b.owed(lender, borrower) < 0 && l.Money-b.loanAmount() >= b.minutesOf(lender, shopperKeeps) &&
 		(b.likes(lender, borrower) || b.trusts(lender, borrower)) && !b.distrusts(lender, borrower)
 }
 
@@ -68,7 +68,7 @@ func (b *Town) borrow(actorID string, actor SpatialEntity, target string) (spati
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-give-reach", "You need someone within reach to give it to.")
 	}
 	name := capitalized(b.theName(target))
-	if actor.Money >= shopperKeeps {
+	if actor.Money >= b.minutesOf(actorID, shopperKeeps) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.phrase("loan-not-short", "You have enough to be going on with.")}
 	}
 	if i := b.owed(target, actorID); i >= 0 {
@@ -163,11 +163,11 @@ func (b *Town) loanRounds(tick int64) {
 			b.trustLess(d.Lender, d.Borrower, 1)
 		}
 		r, l := b.Entities[d.Borrower], b.Entities[d.Lender]
-		if d.Borrower == b.playerID() || !r.aware() || !l.aware() || r.Money <= shopperKeeps ||
+		if d.Borrower == b.playerID() || !r.aware() || !l.aware() || r.Money <= b.minutesOf(d.Borrower, shopperKeeps) ||
 			r.Placement.HolderID != "" || l.Placement.HolderID != "" || !inReach(r.Placement.Cell, l.Placement.Cell) {
 			continue
 		}
-		b.paidBack(d.Borrower, d.Lender, min(d.Amount, r.Money-shopperKeeps), tick)
+		b.paidBack(d.Borrower, d.Lender, min(d.Amount, r.Money-b.minutesOf(d.Borrower, shopperKeeps)), tick)
 		i = -1 // The list may have changed; start again.
 		if len(b.Debts) == 0 {
 			return
@@ -178,7 +178,7 @@ func (b *Town) loanRounds(tick int64) {
 // askForLoan has a townsperson running short ask someone in the same shop
 // who would lend (shoppersBuy, shops.go). It reports whether they borrowed.
 func (b *Town) askForLoan(id string, around []string, tick int64) bool {
-	if b.Entities[id].Money >= shopperKeeps || b.isChild(id) {
+	if b.Entities[id].Money >= b.minutesOf(id, shopperKeeps) || b.isChild(id) {
 		return false
 	}
 	for _, other := range around {

@@ -43,7 +43,7 @@ func TestPacksTellLinesInTheirVoice(t *testing.T) {
 	} {
 		lists, err := ComposeContent([]Pack{{Ref: PackRef{"bad", 1}, Voice: bad}})
 		if err == nil {
-			_, err = (TownSetup{Difficulty: Hard, Workplace: foodWorkplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Town: TownVillage, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42)
+			_, err = (TownSetup{Difficulty: Hard, Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity, Town: TownVillage, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42)
 		}
 		if err == nil || !strings.Contains(err.Error(), "voice") {
 			t.Fatal("accepted a bad voice", bad, err)

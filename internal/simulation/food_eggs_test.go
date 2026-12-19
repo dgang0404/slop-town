@@ -25,7 +25,7 @@ func TestTheCoopLaysEachMorning(t *testing.T) {
 	if b.Entities[coop].Kind != Container || eggsIn(b, coop) != b.coopHolds() {
 		t.Fatal("the coop isn't full on the first morning", eggsIn(b, coop))
 	}
-	if larder := b.homeLarder(); larder == "" || eggsIn(b, larder) != pantryEggs {
+	if larder := b.homeLarder(); larder == "" || eggsIn(b, larder) != b.number(pantryEggs) {
 		t.Fatal("the home isn't stocked", larder)
 	}
 	// Eat two from the coop: the same day they stay eaten, the next morning it fills again.

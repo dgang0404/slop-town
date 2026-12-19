@@ -24,15 +24,19 @@ import (
 
 const (
 	togetherTrustMin, togetherTrustMax = 60, 180 // Minutes together in a day before a step of trust.
-	togetherWatchful                   = 60      // Minutes more for the watchful, and less for the warm.
 	togetherDone                       = -1      // Today's step is taken for this pair.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	togetherWatchful = seededNumber{"together watchful", 45, 75} // Minutes more for the watchful, and less for the warm.
 )
 
 // togetherNeed is how long id must spend with someone in a day to trust them
 // a step more.
 func (b *Town) togetherNeed(id string) int {
 	need := togetherTrustMin + int(seededSample(b.Seed, "trust/together/"+id, 0)%uint64(togetherTrustMax-togetherTrustMin+1))
-	return max(regularEvery, need+b.guard(id)*togetherWatchful)
+	return max(regularEvery, need+b.guard(id)*b.number(togetherWatchful))
 }
 
 // spendTimeTogether counts this sweep's minutes for everyone out and about

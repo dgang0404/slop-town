@@ -78,7 +78,7 @@ func TestDramaAndFault(t *testing.T) {
 }
 
 func TestShadowWork(t *testing.T) {
-	b := villageAt(t, Easy, 42).town
+	b := villageAt(t, Easy, stockedSeed(t)).town
 	id, other := b.playerID(), b.TownsfolkID(1)
 	b.Shadow.Counts = []int{shadowCount}
 	b.Shadow.Rest, b.Shadow.Triggered = 1, 1

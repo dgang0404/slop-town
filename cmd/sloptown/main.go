@@ -2,6 +2,7 @@
 package main
 
 import (
+	"cmp"
 	"crypto/rand"
 	"encoding/json"
 	"errors"
@@ -14,6 +15,7 @@ import (
 	_ "github.com/dgang0404/slop-town/internal/bootstrap"
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage"
+	"github.com/mattn/go-isatty"
 )
 
 func smoke(path string, seed int64, log *slog.Logger) (string, error) {
@@ -44,8 +46,27 @@ func verifyFixture(path string, seed int64) (string, error) {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
+	if version != "" { // A download (release.go).
+		home, err := programDir()
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		releaseDirs(home)
+		if len(args) == 0 {
+			code := startRelease(home, os.Stdin, stdout, stderr)
+			if code != 0 && isatty.IsTerminal(os.Stdin.Fd()) {
+				fmt.Fprintln(stderr, "Press Enter to close.") // A window opened for the game would take the message with it.
+				readAnswer(os.Stdin)
+			}
+			return code
+		}
+	}
 	if len(args) > 0 {
 		switch args[0] {
+		case "version":
+			fmt.Fprintln(stdout, cmp.Or(version, "from source"))
+			return 0
 		case "town":
 			return runTown(args[1:], os.Stdin, stdout, stderr)
 		case "journal":

@@ -92,7 +92,7 @@ func TestTheLarderFillsEachMorning(t *testing.T) {
 	b := c.town
 	stocked := 0
 	for _, h := range b.Homes {
-		if larder := b.larderOn(h.FloorID); larder != "" && eggsIn(b, larder) == pantryEggs {
+		if larder := b.larderOn(h.FloorID); larder != "" && eggsIn(b, larder) == b.number(pantryEggs) {
 			stocked++
 		}
 	}

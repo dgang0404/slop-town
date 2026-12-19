@@ -44,9 +44,13 @@ const (
 	shelfMost                   = 8      // Of each ware a shop keeps at most.
 	waresOnATile                = 3      // The most wares the map shows on the counter's square.
 	dearerLeast, dearerMost     = 10, 30 // In a hundred, on a day without its delivery.
-	shopperBuysIn               = 3      // Townsfolk in a shop buy one time in this many.
-	shopperKeeps                = 20     // What a shopper keeps back.
 	deliveryLeast, deliveryMost = 20, 60 // What a shop pays its supplier for a delivery.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	shopperKeeps  = seededNumber{"shopper keeps", 10, 30} // What a shopper keeps back.
+	shopperBuysIn = seededNumber{"shopper buys in", 2, 4} // Townsfolk in a shop buy one time in this many.
 )
 
 var shopPhraseIDs = []string{"shop-for-sale", "shop-bought", "fail-not-for-sale", "fail-nobody-to-pay", "fail-too-dear", "fail-take-for-sale", "shop-on-the-town"}
@@ -198,12 +202,12 @@ func (b *Town) shoppersBuy(tick int64) {
 			if e.Hungry && b.feed(id, &e, bz, stock, names, tick) {
 				continue // A free meal, eaten there.
 			}
-			if seededSample(b.Seed, "shop/buys/"+id, uint64(day))%shopperBuysIn != 0 {
+			if seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
 				continue
 			}
 			name := names[seededSample(b.Seed, "shop/what/"+id, uint64(day))%uint64(len(names))]
 			price := b.priceOf(bz, name, day)
-			if e.Money-price < shopperKeeps || len(stock[name]) == 0 {
+			if e.Money-price < b.minutesOf(id, shopperKeeps) || len(stock[name]) == 0 {
 				continue
 			}
 			item := stock[name][0]

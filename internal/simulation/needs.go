@@ -42,14 +42,18 @@ const (
 	needEasy     = "taking-it-easy"
 	needWork     = "work"
 
-	metGrain     = 30          // Minutes: a met need is renewed at most this often.
-	needFelt     = 8 * 60      // The player notices a strong need unmet this long.
-	needLowAfter = 24 * 60     // A strong need unmet this long lowers mood.
-	needCheck    = 21 * 60     // The evening minute when that happens.
-	strongNeed   = 5           // A weight from here counts as strong.
-	outingHome   = "stay-home" // The outing that isn't one.
-	outingWalk   = "walk"      // A walk to the far end of the street.
-	outingTable  = "table"     // A sit at the street's table, for company.
+	metGrain    = 30          // Minutes: a met need is renewed at most this often.
+	needCheck   = 21 * 60     // The evening minute when that happens.
+	strongNeed  = 5           // A weight from here counts as strong.
+	outingHome  = "stay-home" // The outing that isn't one.
+	outingWalk  = "walk"      // A walk to the far end of the street.
+	outingTable = "table"     // A sit at the street's table, for company.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	needLowAfter = seededNumber{"need low after", 18 * 60, 30 * 60} // A strong need unmet this long lowers mood.
+	needFelt     = seededNumber{"need felt", 6 * 60, 10 * 60}       // The player notices a strong need unmet this long.
 )
 
 // needOrder lists the needs.
@@ -230,10 +234,10 @@ func (b *Town) advanceNeeds(tick int64) {
 				continue
 			}
 			unmet := tick - e.Met[need]
-			if p := int64(w) * unmet; unmet >= needFelt && p > strongest {
+			if p := int64(w) * unmet; unmet >= b.minutesOf(id, needFelt) && p > strongest {
 				felt, strongest = needFeelings[need], p
 			}
-			starved = starved || unmet >= needLowAfter
+			starved = starved || unmet >= b.minutesOf(id, needLowAfter)
 		}
 		e.NeedFelt = felt
 		b.Entities[id] = e

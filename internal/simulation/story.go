@@ -27,9 +27,13 @@ import (
 // it lives here; the wording belongs to the terminal.
 const (
 	matteredWeight = 5
-	quietGap       = 3 * 60 // Minutes without a beat that make a quiet stretch.
-	hopeWeight     = 3      // Added when a beat touches the character's hope.
-	firstWeight    = 2      // Added for the first beat of its kind.
+	hopeWeight     = 3 // Added when a beat touches the character's hope.
+	firstWeight    = 2 // Added for the first beat of its kind.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	quietGap = seededNumber{"quiet gap", 2 * 60, 4 * 60} // Minutes without a beat that make a quiet stretch.
 )
 
 // beatWeights is how much each kind of beat weighs before its feeling, hope and novelty.
@@ -217,7 +221,7 @@ func (b *Town) Story(actor string, visit func(func(Event) error) error) ([]Story
 	var out []StoryMoment
 	at := first
 	for _, m := range withTalks(append(moments, everyday...), talks, last) {
-		if m.Beat.Tick-at >= quietGap {
+		if m.Beat.Tick-at >= b.minutes(quietGap) {
 			out = append(out, b.quietMoments(at, m.Beat.Tick, at > first, placeAt)...)
 		}
 		at = max(at, m.Beat.Tick)

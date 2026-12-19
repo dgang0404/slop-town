@@ -68,8 +68,9 @@ func TestSeekersTalkWithWhomTheySought(t *testing.T) {
 				if !c.town.cameToSee(pair[0], pair[1], e.Tick) && !c.town.cameToSee(pair[1], pair[0], e.Tick) {
 					continue
 				}
-				if before, ok := last[pair]; ok && e.Tick-before < 30 {
-					t.Fatal(seed, "the same two talk again within the half hour", pair, before, e.Tick)
+				every := min(c.town.minutesOf(pair[0], seekTalkEvery), c.town.minutesOf(pair[1], seekTalkEvery)) // Each has their own.
+				if before, ok := last[pair]; ok && e.Tick-before < every {
+					t.Fatal(seed, "the same two talk again too soon", pair, before, e.Tick)
 				}
 				last[pair] = e.Tick
 				talks++

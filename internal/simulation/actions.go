@@ -34,7 +34,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	var options []ActionOption
 	seen := make(map[ActionOption]bool)
+	me := b.Entities[actorID]
+	held := me.HeldUntil > 0 && (b.now == 0 || b.now < me.HeldUntil)
 	add := func(action ActionKind, args ActionArgs) {
+		if me.down() && !downAllows(action) || held && !heldAllows(action) {
+			return // It would only be refused (fight.go, arrest.go).
+		}
 		switch {
 		case action == ActionGoInto:
 			args.Target = b.placeName(args.Target)[len("the "):] // A place, named as the player would say it.

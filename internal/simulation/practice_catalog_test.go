@@ -9,7 +9,7 @@ import (
 
 func TestPracticeCatalogUsesStartingRoom(t *testing.T) {
 	t.Parallel()
-	b, err := fullTown(TownSetup{Workplace: foodWorkplace, FoodCatalog: lexicon.Food}).Generate("town", NewTimeline(42))
+	b, err := fullTown(TownSetup{Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food}).Generate("town", NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
 	}

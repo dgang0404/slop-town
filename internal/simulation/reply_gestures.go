@@ -25,7 +25,7 @@ var replyGesturePhraseIDs = func() []string {
 
 // gestureOdds is out of ten: the chance someone of middling nature gestures
 // with a reply, before their outgoing level (placeholders to tune).
-const gestureOdds = 3
+var gestureOdds = seededNumber{"gesture odds", 2, 4}
 
 // replyGesture is what someone does as they give this reply in this voice, if
 // they do anything this turn.
@@ -33,7 +33,7 @@ func (b *Town) replyGesture(id, voice, speaker string, tick int64) string {
 	if b.griefStillsGesture(speaker, voice) { // grief_voice.go
 		return ""
 	}
-	if voice != "curt" && !b.chance("gesture/"+speaker+"/"+id, uint64(tick), uint64(10), int64(gestureOdds+b.Entities[speaker].Outgoing/2)) {
+	if voice != "curt" && !b.chance("gesture/"+speaker+"/"+id, uint64(tick), uint64(10), int64(b.numberOf(speaker, gestureOdds)+b.Entities[speaker].Outgoing/2)) {
 		return ""
 	}
 	return b.phrase("gesture-"+id+"~"+voice, "")

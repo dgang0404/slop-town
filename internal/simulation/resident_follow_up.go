@@ -11,7 +11,7 @@ package simulation
 // answers the player gets, through the same speech rules. A thread followed
 // to its end isn't reopened the same day.
 
-const residentMindOdds = 3
+var residentMindOdds = seededNumber{"resident mind odds", 2, 4}
 
 // residentFollowUp is a resident's follow-up or mind question, if they ask one now.
 func (b *Town) residentFollowUp(view Observation, listener string, tick int64) (spatialEffect, bool) {
@@ -34,7 +34,7 @@ func (b *Town) residentFollowUp(view Observation, listener string, tick int64) (
 		return spatialEffect{}, false
 	}
 	round := uint64(tick / (2 * b.routineLeg()))
-	if seededSample(b.Seed, "resident-mind/"+speaker+"/"+listener, round)%residentMindOdds != 0 {
+	if seededSample(b.Seed, "resident-mind/"+speaker+"/"+listener, round)%uint64(b.numberOf(speaker, residentMindOdds)) != 0 {
 		return spatialEffect{}, false
 	}
 	effect, fail := b.speak(view, listener, MindLine)

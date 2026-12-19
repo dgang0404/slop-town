@@ -21,7 +21,7 @@ func TestJobsCounter(t *testing.T) {
 		}
 		b.pause(id, &e, ActionToilet, 1)
 		b.Entities[id] = e
-		if b.serves(z, id, 2) || !b.serves(z, id, 3) {
+		if span := b.breakLength(id, ActionToilet); b.serves(z, id, span) || !b.serves(z, id, 1+span) {
 			t.Fatal("break coverage")
 		}
 		return

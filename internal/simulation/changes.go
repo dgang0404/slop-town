@@ -26,11 +26,15 @@ import (
 // Something gone stays on record, so notebooks and journals can still name
 // it, but it is nowhere in the world: nobody can see, hold or use it.
 const (
-	wiltMinutes     = 24 * 60 // A picked sprig lasts a day.
-	errandDays      = 3       // A request nobody brings is dropped after this many days.
-	errandsMorning  = 8 * 60  // Requests come at 8:00.
 	maxDailyErrands = 2
 	errandPrefix    = "errand-"
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	errandsMorning = seededNumber{"errands morning", 7*60 + 30, 9 * 60} // When the day's requests come.
+	wiltMinutes    = seededNumber{"wilt minutes", 18 * 60, 30 * 60}     // How long a picked sprig lasts: about a day.
+	errandDays     = seededNumber{"errand days", 2, 4}                  // A request nobody brings is dropped after this many days.
 )
 
 // townChanges runs each minute: wilting, and each morning's requests.
@@ -40,7 +44,7 @@ func (b *Town) townChanges(tick int64) {
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
-		if !e.Gone && e.PickedTick > 0 && tick-e.PickedTick >= wiltMinutes {
+		if !e.Gone && e.PickedTick > 0 && tick-e.PickedTick >= b.minutesOf(id, wiltMinutes) {
 			b.makeGone(id)
 			b.note(id, "item_wilted", EventPayload{Target: id})
 		}
@@ -56,7 +60,7 @@ func (b *Town) townChanges(tick int64) {
 	b.shopRounds(tick)
 	b.loanRounds(tick)    // loans.go
 	b.purposeRounds(tick) // purposes.go
-	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= errandsMorning {
+	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= b.minutes(errandsMorning) {
 		b.ErrandsDay = today
 		b.morningErrands(today)
 	}
@@ -95,7 +99,7 @@ func (b *Town) useStock(baker string) {
 func (b *Town) morningErrands(today int64) {
 	quests := slices.Clone(b.Quests)
 	for i := range quests {
-		if q := &quests[i]; q.isErrand() && q.From == "" && q.DoneBy == "" && !q.Dropped && (today-q.Day >= errandDays || b.Entities[q.Giver].Dead) {
+		if q := &quests[i]; q.isErrand() && q.From == "" && q.DoneBy == "" && !q.Dropped && (today-q.Day >= b.minutesOf(q.ID, errandDays) || b.Entities[q.Giver].Dead) {
 			q.Dropped = true
 			b.note(q.Giver, "request_dropped", EventPayload{Errand: q.ID})
 		}

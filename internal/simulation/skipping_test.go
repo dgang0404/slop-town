@@ -15,6 +15,7 @@ func sportPair(t *testing.T, name string) (*Town, Contest) {
 		t.Fatal(err)
 	}
 	b := c.town
+	upAndAbout(t, b)
 	id, other := b.playerID(), b.GivenID("partner")
 	player := b.Entities[id]
 	if streetGame(name) {
@@ -81,4 +82,24 @@ func playSportChoice(t *testing.T, b *Town, g Contest, index int) (Contest, stri
 		t.Fatal(next, effect.message)
 	}
 	return next, effect.message
+}
+
+func TestSkipping(t *testing.T) {
+	t.Parallel()
+	b, g := sportPair(t, "skipping")
+	for i := range 3 {
+		checkSportSave(t, b, g)
+		before := g.Score
+		var line string
+		g, line = playSportChoice(t, b, g, i%2)
+		if strings.Count(line, "jump") != 2 || g.Score[0] < before[0] || g.Score[1] < before[1] || g.Done != (i == 2) {
+			t.Fatal(g, line)
+		}
+	}
+	b.installContest(g)
+	for _, id := range g.Players {
+		if b.SportSkills[g.Name][id] != 1 {
+			t.Fatal("missing practice")
+		}
+	}
 }

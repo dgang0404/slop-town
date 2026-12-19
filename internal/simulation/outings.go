@@ -131,7 +131,7 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	}
 	// Stepping away from the end of a walk to chat shouldn't send them
 	// home before they can speak. Small talk checks the listener again.
-	if e.SmallTalkWith != "" && e.SmallTalkWith == b.playerID() && tick-e.SmallTalkSince <= smallTalkGoOver && tick < e.VisitUntil {
+	if e.SmallTalkWith != "" && e.SmallTalkWith == b.playerID() && tick-e.SmallTalkSince <= b.minutesOf(id, smallTalkGoOver) && tick < e.VisitUntil {
 		return spatialEffect{}
 	}
 	at := e.Placement.Cell

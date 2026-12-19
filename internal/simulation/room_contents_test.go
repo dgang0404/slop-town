@@ -7,15 +7,6 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
-func TestCatalogPrepBenchSeed42(t *testing.T) {
-	t.Parallel()
-	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	bench := c.town.Entities["town/workplace-1/bench"]
-	if bench.Kind != Bench || bench.Name != "prep bench" {
-		t.Fatal("unexpected prep bench", bench)
-	}
-}
-
 func TestCatalogShopFixture(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 8, 2, nil)

@@ -1,0 +1,65 @@
+Slop Town: a playtest copy
+==========================
+
+Slop Town is a game you read. A town is made for you, its people get on with
+their lives, and you live there too. Everything happens in a text window. It
+needs no internet connection, and nothing is sent anywhere.
+
+Starting it
+-----------
+
+Unpack the whole folder first, and keep its contents together.
+
+Windows: open the folder and double-click sloptown.exe. Windows may say it
+doesn't know the program. Choose "More info", then "Run anyway".
+
+Mac: right-click sloptown, choose Open, and choose Open again. If the Mac
+refuses, open Terminal, type
+    xattr -dr com.apple.quarantine 
+with a space after it, drag the folder onto the window and press Enter. Then
+try again. There are two Mac copies: "arm64" is for Macs with an Apple chip
+(2020 and later), "amd64" for older ones with an Intel chip.
+
+Linux: open a terminal in the folder and type ./sloptown
+
+Making a big town takes a little while on the first start. Sleeping through a
+night, or waiting for hours, can take a minute or two in a large town, because
+everyone in it goes on living. It hasn't frozen. A village is much quicker:
+choose its size when the new game asks.
+
+Playing
+-------
+
+Press Up or Down to see what you can do and Enter to choose it. You can also
+type what you want to do: "look", "go out", "go to work", "wait an hour".
+"help" lists the commands, and "quit" leaves.
+
+The game saves itself after every turn. Start it again to go on from where
+you were, or to begin another town.
+
+It works with a screen reader. To see the game as a map in your web browser
+as well, start it from a terminal with: sloptown town -play -view
+
+Telling us about it
+-------------------
+
+Anything that made you stop, laugh, or give up is worth telling. If something
+went wrong, please send:
+
+  - what you did just before, and what you expected;
+  - the last screen or so of text, copied or photographed;
+  - the version, which is the first line the game prints;
+  - your save: the town-1.sqlite file in the "saves" folder beside the game.
+    It holds the town and everything you typed in it, and nothing else about
+    you or your computer.
+
+Send it to whoever gave you this copy.
+
+This is an early copy. Saves made with it may not open in later ones.
+
+Licence
+-------
+
+Slop Town is free software: see the licences folder for the licence of the
+code, the words and art, and everything the game is built with, and for where
+to get the source.

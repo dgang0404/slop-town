@@ -23,3 +23,10 @@ func TestSleepAtHome(t *testing.T) {
 		t.Fatal(book)
 	}
 }
+
+func TestLargeTownWalkHomeOnce(t *testing.T) {
+	out := playSave(t, filepath.Join(t.TempDir(), "home.sqlite"), "go out\ngo out\ngo to the post office\ngo home\njournal\n", "-town", "large", "-seed", "42", "-difficulty", "easy")
+	if strings.Count(out, "You head home") != 1 || strings.Count(out, "I headed home") != 1 {
+		t.Fatal(out)
+	}
+}

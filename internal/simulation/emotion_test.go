@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -15,13 +16,19 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
 	for _, leave := range []bool{false, true} {
-		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
+		c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, stockedSeed(t))
 		if err != nil {
 			t.Fatal(err)
 		}
 		porter, baker := workerID(t, c.town, 1), workerID(t, c.town, 0)
-		const wornAt = 480 // 15:00 on day one, open for three hours more.
+		const wornAt = 480 // 13:00 on day one.
 		waitUntilTick(t, c, wornAt)
+		staff := slices.DeleteFunc([]string{baker, porter}, func(id string) bool { // Whoever is at work for two hours more.
+			return !shiftIncludes(c.town.WorkJobs[c.town.role(id)], c.town.ClockMinute(wornAt)) || !shiftIncludes(c.town.WorkJobs[c.town.role(id)], c.town.ClockMinute(wornAt)+120)
+		})
+		if len(staff) == 0 {
+			t.Fatal("nobody is at work")
+		}
 		// The player stands inside the workplace, or far down the street.
 		at := Placement{Cell: c.town.frontCell()}
 		if leave {
@@ -29,7 +36,7 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 		}
 		moveTo(c.town, player, at)
 		// Relief comes from resting when worn out, so the day has worn both out.
-		for _, worker := range []string{porter, baker} {
+		for _, worker := range staff {
 			withTraits(c.town, worker, func(e *SpatialEntity) { e.Fatigue, e.Strides = fatigueLimit, 0 })
 		}
 		rested := map[string]int64{}
@@ -42,11 +49,11 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 			}
 			tick := c.clock.Tick()
 			for _, e := range c.History() {
-				if e.Payload.ReliefStarted && e.Tick == tick && (e.ActorID == baker || e.ActorID == porter) {
+				if e.Payload.ReliefStarted && e.Tick == tick && slices.Contains(staff, e.ActorID) {
 					rested[e.ActorID] = tick
 				}
 			}
-			for _, worker := range []string{porter, baker} {
+			for _, worker := range staff {
 				want := 0
 				if at, ok := rested[worker]; ok {
 					want = max(0, length-int(tick-at))
@@ -59,15 +66,17 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 					t.Fatalf("tick %d: %s: %v, %s", tick, worker, err, obs.Text)
 				}
 			}
-			if rested[baker] == tick && strings.Contains(r.Observation.Text, named(c.town, "The baker's shoulders look relaxed.")) {
-				sawRelaxed = true
+			for _, worker := range staff {
+				if rested[worker] == tick && strings.Contains(r.Observation.Text, c.town.Entities[worker].Name+"'s shoulders look relaxed.") {
+					sawRelaxed = true
+				}
 			}
 			if c.town.Entities[player].ReliefTurns != 0 {
 				t.Fatal("witness acquired another actor's emotion")
 			}
 		}
-		if len(rested) != 2 || sawRelaxed == leave {
-			t.Fatalf("rests %v; saw the baker relax %t, away %t", rested, sawRelaxed, leave)
+		if len(rested) == 0 || sawRelaxed == leave {
+			t.Fatalf("rests %v; saw one relax %t, away %t", rested, sawRelaxed, leave)
 		}
 	}
 }

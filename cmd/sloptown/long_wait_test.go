@@ -157,3 +157,23 @@ func TestReliefLastsAboutAnHourAcrossRestart(t *testing.T) {
 		t.Fatal(gone)
 	}
 }
+
+// Hour-long waits in a village move the clock on and stop for what matters.
+// Strangers walking past don't stop them (passing_by.go).
+func TestHourWaitsInAVillage(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "village.sqlite")
+	var out, diag bytes.Buffer
+	input := strings.Repeat("wait an hour\n", 6) + "time\njournal\n"
+	if code := runTown([]string{"-play", "-db", path}, strings.NewReader(input), &out, &diag); code != 0 {
+		t.Fatalf("exit %d: %s", code, &diag)
+	}
+	got := out.String()
+	if n := strings.Count(got, "Keep waiting") + strings.Count(got, "keep waiting"); n > 6 {
+		t.Fatal("stopped", n, "times", got)
+	}
+	cp, err := storage.SaveCheckpoint(path, simulation.Scope{WorldID: "town", TimelineID: "main"})
+	if err != nil || cp.Tick < 3*60 {
+		t.Fatal(cp, err)
+	}
+	t.Log("tick", cp.Tick)
+}

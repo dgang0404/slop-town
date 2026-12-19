@@ -81,7 +81,7 @@ func TestJoinLaw(t *testing.T) {
 	if p := c.town.Entities[player]; p.FightingPractice != 1 || p.DrillDay == 0 || p.LessonDay != 0 {
 		t.Fatal("no drill counted", p.FightingPractice, p.DrillDay)
 	}
-	for range lessonMinutes {
+	for range c.town.number(lessonMinutes) {
 		submit(ActionWait, ActionArgs{})
 	}
 	ask(ActionTrain, ActionArgs{Target: keeper}, "One drill a shift")

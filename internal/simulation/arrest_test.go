@@ -64,7 +64,7 @@ func TestTheLawComes(t *testing.T) {
 		t.Fatal("no record", b.Record)
 	}
 	served := p.HeldUntil - c.clock.Tick()
-	if served < 60 || served > mostServed {
+	if served < 60 || served > c.town.minutes(mostServed) {
 		t.Fatal("held for", served)
 	}
 	if r := submit(ActionGoOut, ActionArgs{}); r.Status == "accepted" || !strings.Contains(r.Message, "locked") {
@@ -74,7 +74,7 @@ func TestTheLawComes(t *testing.T) {
 		t.Fatal("doesn't restore")
 	}
 	released := false
-	for range mostServed + 1 {
+	for range c.town.number(mostServed) + 1 {
 		if r := submit(ActionWait, ActionArgs{}); strings.Contains(r.Message, "free to go") {
 			released = true
 			break

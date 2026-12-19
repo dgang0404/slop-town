@@ -172,3 +172,88 @@ func TestCricketMenuAnswers(t *testing.T) {
 		}
 	}
 }
+
+func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
+	t.Parallel()
+	c := townOf(t, 42, TownVillage, 0, nil)
+	b := c.town
+	upAndAbout(t, b)
+	player := b.playerID()
+	other := "town/guest" // A seated adult at the second table.
+	for id, e := range b.Entities {
+		if e.Spare != 0 {
+			t.Fatal("an allowance in a town with money", id, e.Spare) // Stakes come from money (money.go).
+		}
+	}
+	stake, reserve := b.pokerStake(), b.pokerReserve()
+	withTraits(b, other, func(e *SpatialEntity) { e.Money = int64(reserve + 4*stake) })
+	withTraits(b, player, func(e *SpatialEntity) { e.Money = int64(reserve + 4*stake) })
+	total := func() int64 {
+		n := int64(0)
+		for _, e := range b.Entities {
+			n += e.Money
+		}
+		if b.Poker != nil {
+			n += int64(b.Poker.Pot)
+		}
+		return n
+	}
+	start := total()
+	at := b.Entities[other].Placement.Cell
+	moveTo(b, player, Placement{Cell: at})
+
+	if _, _, ok := b.cardTable(player); !ok {
+		t.Fatal("missing second table")
+	}
+	for b.now < 100 && !b.acceptsEuchre(other) {
+		b.now++
+	}
+	before := b.Entities[player].Money
+	effect, fail := b.planPoker(player, "")
+	if fail != nil || effect.payload.Poker == nil {
+		t.Fatal(fail, effect.message)
+	}
+	g := effect.payload.Poker
+	if g.seatOf(player) < 0 || g.seatOf(other) < 0 || strings.Contains(effect.message, cardWord(g.Hole[g.seatOf(other)][0])) {
+		t.Fatal("the other hand is on the page", effect.message)
+	}
+	for i := range g.Purse {
+		if g.Purse[i] < reserve || g.Stake != stake {
+			t.Fatal("reserve", i, g.Purse[i])
+		}
+	}
+	b.installPoker(g, b.now)
+	if b.Entities[player].Money != before-int64(stake) || total() != start {
+		t.Fatal("the ante did not leave the purse for the pot", before, b.Entities[player].Money)
+	}
+	if data, err := b.Snapshot(); err != nil {
+		t.Fatal(err)
+	} else if _, err := RestoreTown(data, "town", c.clock); err != nil {
+		t.Fatal(err)
+	}
+	for range 12 {
+		if b.Poker == nil || b.Poker.Phase == "over" {
+			break
+		}
+		seat := b.Poker.seatOf(player)
+		body := "check"
+		if b.Poker.Turn == seat {
+			choices := b.pokerChoices(b.Poker, seat)
+			body = choices[0].Token
+		}
+		effect, fail = b.planPoker(player, body)
+		if fail != nil {
+			t.Fatal(fail.message)
+		}
+		b.installPoker(effect.payload.Poker, b.now)
+	}
+	if b.Poker != nil {
+		t.Fatal("hand did not finish")
+	}
+	if b.Entities[player].Money < int64(reserve) || b.Entities[other].Money < int64(reserve) {
+		t.Fatal("someone was spent out", b.Entities[player].Money, b.Entities[other].Money)
+	}
+	if total() != start {
+		t.Fatal("the hand made or lost money", start, total())
+	}
+}

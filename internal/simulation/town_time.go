@@ -52,7 +52,7 @@ func (b *Town) makingCounts(actor SpatialEntity) bool {
 // the shopfront and the prep area takes half an hour.
 func (b *Town) routineLeg() int64 {
 	if b.MinuteClock {
-		return livedInLeg // An hour at each station (livedin.go).
+		return b.minutes(livedInLeg) // About an hour at each station (livedin.go).
 	}
 	if b.MinuteClock && b.ClockRules >= routineOnTownTime {
 		return 15
@@ -76,6 +76,9 @@ func (b *Town) longMinutes(action ActionKind) int64 {
 	}
 	if a, ok := b.extraActivity(action); ok {
 		return int64(a.Minutes)
+	}
+	if action == ActionTrain {
+		return b.minutes(lessonMinutes) // master.go
 	}
 	return longActionMinutes[action]
 }
@@ -188,7 +191,7 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 	}
 	sleeping := actor.BusyWith == ActionSleep || actor.BusyWith == ActionNap
 	if actor.Asleep && (!sleeping || actor.BusyUntil <= tick) {
-		actor.Asleep = false // Done sleeping, or doing something else: awake (night.go).
+		actor.Asleep, actor.WakeAt = false, 0 // Done sleeping, or doing something else: awake (night.go).
 		if actor.BusyWith == ActionNap || !sleeping && was.BusyWith == ActionNap {
 			b.napped(&actor, awakeFrom(actor), tick) // A nap isn't a night (sleep_length.go).
 		} else {

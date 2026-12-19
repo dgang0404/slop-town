@@ -42,7 +42,7 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 			}
 		}
 	}
-	if helpers == 0 || len(b.hands) < fewestHands {
+	if helpers == 0 || len(b.hands) < 2 {
 		t.Fatal("no helpers or hands in a town of 100:", helpers, len(b.hands))
 	}
 	for _, h := range b.hands {

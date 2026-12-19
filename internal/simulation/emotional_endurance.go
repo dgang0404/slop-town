@@ -26,10 +26,13 @@ import "fmt"
 //
 // The player's level comes from the difficulty; residents' from the seed.
 const (
-	emotionalEnduranceVersion = 59
-	maxEmotionalEndurance     = 10
-	socialStepMinutes         = 30
-	crowdSize                 = 4 // A table of this many or more is a crowd. A placeholder to tune.
+	maxEmotionalEndurance = 10
+	socialStepMinutes     = 30
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	crowdSize = seededNumber{"crowd size", 3, 5} // A table of this many or more is a crowd.
 )
 
 // startingEmotionalEndurance is where the player starts on each level.
@@ -160,7 +163,7 @@ func (b *Town) advanceEmotionalEndurance(scope Scope, events []Event) {
 				b.conflict(ev.ActorID)
 			}
 			circle := b.circleOf(ev.ActorID) // The table where it was said.
-			if len(circle) >= crowdSize && (contains(circle, ev.ActorID) || contains(circle, listener)) {
+			if len(circle) >= b.number(crowdSize) && (contains(circle, ev.ActorID) || contains(circle, listener)) {
 				for _, seated := range circle {
 					if seated != ev.ActorID && seated != listener {
 						b.strain(seated, 1)

@@ -72,7 +72,7 @@ func TestUnnamedCulprit(t *testing.T) {
 		}
 		b.Entities[m.Culprit] = e
 		found := *b.Mystery
-		found.FoundTick = b.now - reckonUnburied*minutesPerDay // Never buried: a week on (funeral.go).
+		found.FoundTick = b.now - int64(reckonUnburied.most)*minutesPerDay // Never buried: a week on (funeral.go).
 		b.Mystery = &found
 		told := waitFor(t, c, "law-decide-", minutesPerDay, func() bool { return c.town.Mystery.OwningUp || c.town.Mystery.Outcome != "" })
 		b = c.town

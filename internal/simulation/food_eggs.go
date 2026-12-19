@@ -19,7 +19,11 @@ import (
 // The names and what's inside come from the catalog.
 const (
 	layingMinute = 6 * 60 // The coop's eggs are laid by six in the morning.
-	pantryEggs   = 3      // What the player's pantry starts with.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	pantryEggs = seededNumber{"pantry eggs", 2, 4} // What the player's pantry starts with.
 )
 
 // layers are the coop's animals, each with the egg it lays: the catalog
@@ -88,7 +92,7 @@ func (b *Town) addFood() {
 	b.addLarders() // meals.go
 	b.layEggs(0)
 	if store := b.homeLarder(); store != "" && !b.eatsMeals() { // In a sized town, stocked with the rest (meals.go).
-		for n := range pantryEggs {
+		for n := range b.number(pantryEggs) {
 			b.newEgg(fmt.Sprintf("%s/pantry-egg-%d", url.PathEscape(b.WorldID), n), layers[seededSample(b.Seed, "pantry-egg", uint64(n))%uint64(len(layers))], store)
 		}
 	}

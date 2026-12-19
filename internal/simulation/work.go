@@ -259,7 +259,7 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 	}
 	message += b.mentorTip(actorID, duty.Kind, grade)
 	worker := ""
-	if making {
+	if making || duty.Action == b.handTask() {
 		if worker = b.helpedWith(view, actor); worker != "" {
 			actor.HelpedDay = actor.HelpingDay
 			message += "\n" + b.workThanks(worker) // Lending a hand (lend_a_hand.go).

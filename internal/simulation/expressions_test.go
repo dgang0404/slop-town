@@ -2,6 +2,9 @@
 package simulation
 
 import (
+	"fmt"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -67,5 +70,40 @@ func TestNoticedFacesAreToldInWords(t *testing.T) {
 	fact := NotebookEntry{Subject: "town/player", Action: SightExpression, Expression: flushed}
 	if got := b.sightingWords(fact, "town/player", false); got != "I saw your face redden." {
 		t.Fatal(got)
+	}
+}
+
+// Drawn in by name, the guest is pleased and smiles.
+func TestTheGuestsHiddenPleasure(t *testing.T) {
+	t.Parallel()
+	const player, guest = "town/player", "town/guest"
+	c := fullFeelingsTown(t, 42)
+	midPlayer(c)
+	upAndAbout(t, c.town)
+	walkToTable(t, c)
+	me := c.town.Entities[player]
+	me.Pleased, me.PleasedFade = 3, 60
+	c.town.Entities[player] = me
+	choices, err := c.TableChoices(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(choices, func(x DialogueChoice) bool { return x.Line.Intent == drawInIntent })
+	// Drawn in, the guest is pleased, but on seed 42 their pleasure doesn't
+	// show on their face (faces.go): no smile to see, and none remembered.
+	if c.town.expressionKindFor(guest, smiling) != "" {
+		t.Fatal("seed 42's guest shows pleasure")
+	}
+	r := c.Submit(player, spatialProposal(c, "draw", ActionAskTable, ActionArgs{Speech: choices[i].Line}))
+	if r.Status != "accepted" || choices[i].Line.To != guest || c.town.Entities[guest].Pleased == 0 || strings.Contains(r.Observation.Text, named(c.town, "The guest is smiling.")) {
+		t.Fatal(r, c.town.Entities[guest].Pleased)
+	}
+	pages, err := c.Journal(player)
+	if err != nil || strings.Contains(fmt.Sprint(pages), named(c.town, "I saw the guest smile.")) {
+		t.Fatal(pages, err)
+	}
+	// The player's own feelings show in their own lines, not as an expression.
+	if scene, err := c.Scene(player); err != nil || scene.Details[player].Expression != "" {
+		t.Fatal(scene.Details[player], err)
 	}
 }
