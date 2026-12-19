@@ -72,30 +72,42 @@ Every item in the streams below has exactly one place here (owner, 16 December 2
     **Done when:** each is marked built in its plan.
 12. **New places** (A6, [workplaces](workplaces-and-economy.md) step 5, [council and care](council-and-care.md)), a few at a time, including the places raw materials come from (a wood, a quarry, a mine, a clay pit, by the seed; [gathering](gathering.md)): florist and apothecary first, then the fire station, the builder's yard, the hospital, the council (joinable, and with it the free kitchen and rations when a food chain breaks, moved here from step 8 by the owner, 17 December 2026), the job centre, the undertaker's, the goods yard, farms and the mill, the rest of the missing list, and a restaurant wherever the town allows. **A rise to office** (the plays' last new kind of moment, for the histories) comes with the council (owner, 17 December 2026).
     **Done when:** each place on the list does something in town (people can get, make, learn or feel something there) and is marked built.
-13. **Hobbies, second part: in the new places**: the casino (D4, [casino](casino.md)), films, plays and the gym (D5), the barber's and the library (D6, [town places](town-places.md)), and the rest of the pastimes in [pastimes](pastimes.md)'s order (D4b). The Card Room's research (E5) is done by now.
-    **Done when:** each is marked built in its plan.
-14. **The calendar** (A7, [town calendar](town-calendar.md)): season length, weekdays and shop hours, market days, festivals, birthdays.
-    **Done when:** the plan's steps are marked built.
-15. **Shared systems for mods** (A8, [mods](mods.md), [materials](materials.md)): damage and condition, crafting recipes as data, chains with several inputs, skills as data, and **gathering raw materials** (wood, stone, clay, ore, coal and the rest, as a seventh kind of task that starts the supply chains; [gathering](gathering.md), owner 16 December 2026).
+    
+13. **Shared systems for mods** (A8, [mods](mods.md), [materials](materials.md)): damage and condition, crafting recipes as data, chains with several inputs, skills as data, and **gathering raw materials** (wood, stone, clay, ore, coal and the rest, as a seventh kind of task that starts the supply chains; [gathering](gathering.md), owner 16 December 2026).
     **Done when:** each is a pack list that a test pack adds to, without code that knows the pack.
-16. **Clothes and furniture** (D7, [clothes and furniture](clothes-and-furniture.md)), with townsfolk rearranging their homes (master design 9.7), and money's step for paying for them (A16).
+    
+14. **Hobbies, second part: in the new places**: the casino (D4, [casino](casino.md)), films, plays and the gym (D5), the barber's and the library (D6, [town places](town-places.md)), and the rest of the pastimes in [pastimes](pastimes.md)'s order (D4b). The Card Room's research (E5) is done by now.
+    **Done when:** each is marked built in its plan.
+
+
+15. **Clothes and furniture** (D7, [clothes and furniture](clothes-and-furniture.md)), with townsfolk rearranging their homes (master design 9.7), and money's step for paying for them (A16).
     **Done when:** the plan's steps are marked built.
-17. **Growing and money's later steps** (A15, A16; [growing](growing.md), [money](money.md)), with the produce data (E4), trampling, seeds that spread and animals in gardens (master design 29). Then the **foodie pack** (pack 1 in the owner's order).
-    **Done when:** both plans are marked built, and the foodie pack passes packcheck and stacks with the base.
-18. **The harsh weather, house fire and building packs**, together (pack 2), with lasting changes to the town.
-    **Done when:** all three pass packcheck and stack with each other and the base.
-19. **The newspaper** (A10, [town news](town-news.md)).
-    **Done when:** a daily and a Sunday paper are printed from what people heard, and townsfolk read them.
-20. **Lives that move on and towns that last** (A11, A12, [town calendar](town-calendar.md)), with moving house (master design 9.5), then **dreams** (B4, [dreams](dreams.md)).
-    **Done when:** the long-run test runs a town for a game year and records save size, turn speed, population and the economy each season.
-21. **Fighting as a choice** (A14, [law and combat](law-and-combat.md)). The brawler's pack follows on the adult track.
+16. **The calendar** (A7, [town calendar](town-calendar.md)): season length, weekdays and shop hours, market days, festivals, birthdays.
+    **Done when:** the plan's steps are marked built.
+        
+17. **Fighting as a choice** (A14, [law and combat](law-and-combat.md)). The brawler's pack follows on the adult track.
     **Done when:** the plan's section is marked built.
-22. **Chains beyond goods and the big town's later steps** (A17, A18; [supply chains](supply-chains.md) step 6, [big town](big-town.md)): level of detail, districts, transport, town shapes, the city.
-    **Done when:** both plans' steps are marked built and the speed test still passes on the biggest town.
-23. **Sound and the arcade** ([sound](sound.md)): generated ambience and MIDI, then the arcade in the game window (C5c, [pastimes](pastimes.md)).
-    **Done when:** both plans' steps are marked built, and the game still runs with no sound device.
-24. **The rest of the packs, in the owner's order:** arts (with E3's books and music; on by default), health, schooling, birdwatching, reptiles and amphibians (owner, 17 December 2026: like bug collecting, birdwatching and fishing they start by a seeded townsperson's easy task; [mods](mods.md#a-reptiles-and-amphibians-pack)), political, hunting and fishing (with the foodie pack on too, its catch gives the foodie recipes new dishes and starts new supply chains: owner, 17 December 2026; [mods](mods.md#mods-work-together-owner-rule-14-december-2026)), the Card Room ([card room](card-room.md)), the first-person fight maze, faith and spirit last.
+    
+18. **Growing and money's later steps** (A15, A16; [growing](growing.md), [money](money.md)), with the produce data (E4), trampling, seeds that spread and animals in gardens (master design 29). Then the **foodie pack** (pack 1 in the owner's order).
+    **Done when:** both plans are marked built, and the foodie pack passes packcheck and stacks with the base.
+19. **The harsh weather, house fire and building packs**, together (pack 2), with lasting changes to the town.
+    **Done when:** all three pass packcheck and stack with each other and the base.
+    
+20. **The rest of the packs, in the owner's order:** arts (with E3's books and music; on by default), health, schooling, birdwatching, reptiles and amphibians (owner, 17 December 2026: like bug collecting, birdwatching and fishing they start by a seeded townsperson's easy task; [mods](mods.md#a-reptiles-and-amphibians-pack)), political, hunting and fishing (with the foodie pack on too, its catch gives the foodie recipes new dishes and starts new supply chains: owner, 17 December 2026; [mods](mods.md#mods-work-together-owner-rule-14-december-2026)), the Card Room ([card room](card-room.md)), the first-person fight maze, faith and spirit last.
     **Done when:** each passes packcheck, stacks with the base, and is marked built in [mods](mods.md).
+    
+21. **Chains beyond goods and the big town's later steps** (A17, A18; [supply chains](supply-chains.md) step 6, [big town](big-town.md)): level of detail, districts, transport, town shapes, the city.
+    **Done when:** both plans' steps are marked built and the speed test still passes on the biggest town.    
+    
+22. **The newspaper** (A10, [town news](town-news.md)).
+    **Done when:** a daily and a Sunday paper are printed from what people heard, and townsfolk read them.
+23. **Lives that move on and towns that last** (A11, A12, [town calendar](town-calendar.md)), with moving house (master design 9.5), then **dreams** (B4, [dreams](dreams.md)).
+    **Done when:** the long-run test runs a town for a game year and records save size, turn speed, population and the economy each season.
+
+
+24. **Sound and the arcade** ([sound](sound.md)): generated ambience and MIDI, then the arcade in the game window (C5c, [pastimes](pastimes.md)).
+    **Done when:** both plans' steps are marked built, and the game still runs with no sound device.
+
 25. **The printouts, at the end** (owner, 16 December 2026): marked printouts part 2's last two commits (feelings changing and why waits stop; why talk lines were picked and the terminal's own words), then every printout recorded once, with its marked copy, for the owner's one big read.
     **Done when:** every printout and marked copy is recorded and the owner has read them.
 26. **Servers with their own mods, and multiplayer** (the arcade's four-player maze). Other languages (G6) come after, if wanted; until then, no new hard-coded English.
