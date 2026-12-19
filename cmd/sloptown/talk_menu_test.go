@@ -15,7 +15,7 @@ import (
 // Talking, to one person or a table, and listening have places of their own
 // in the menu the terminal and the page share (owner's playtest, 19 December 2026).
 func TestTalkAndListenAreEasyToFind(t *testing.T) {
-	menu := talkMenu(simulation.Scene{}, []simulation.ActionOption{
+	menu := talkMenu([]simulation.ActionOption{
 		{Action: simulation.ActionSpeak, Args: simulation.ActionArgs{Target: "Ana Kim"}},
 		{Action: simulation.ActionSpeak, Args: simulation.ActionArgs{Target: "Ana Kim", Speech: simulation.AskPhoneNumber}},
 		{Action: simulation.ActionAskTable},
@@ -26,9 +26,10 @@ func TestTalkAndListenAreEasyToFind(t *testing.T) {
 	}
 	var said []string
 	for _, c := range menu[0].items {
-		said = append(said, c.label+"="+c.value)
+		label, _, _ := strings.Cut(c.label, noteMark)
+		said = append(said, label+"="+c.value)
 	}
-	if !slices.Equal(said, []string{"Everyone at the table=talk to the table", "Ana Kim=talk to the Ana Kim"}) {
+	if !slices.Equal(said, []string{"Everyone at the table=talk to the table", "Ana Kim=talk to the Ana Kim", "How do I talk to people, or a group?=how to play talking"}) {
 		t.Fatal(said)
 	}
 	nameMenu(menu, personNames([]string{"Ana Kim"}))
@@ -83,7 +84,9 @@ func TestTheMenuHoldsEveryAction(t *testing.T) {
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	kinds := map[simulation.ActionKind]bool{}
 	for _, n := range []int{7, 11, 15} {
-		c, err := measureSetup(n).NewCoordinator(scope, int64(n))
+		setup := measureSetup(n)
+		setup.Difficulty = simulation.Easy // Where every command carries its note.
+		c, err := setup.NewCoordinator(scope, int64(n))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -107,6 +110,31 @@ func TestTheMenuHoldsEveryAction(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			if have["look"] && scene.Difficulty == simulation.Easy {
+				var bare func(string, []menuChoice)
+				bare = func(in string, list []menuChoice) {
+					for _, item := range list {
+						named := in != "" && !strings.HasPrefix(in, "Settings") && !strings.HasPrefix(in, "Wait longer") // A name, a font or a length of time explains itself.
+						if item.items == nil && named && !strings.Contains(item.label, noteMark) && !strings.HasPrefix(item.value, "talk to ") && !strings.HasPrefix(item.value, "examine ") && !strings.HasPrefix(item.value, "accuse ") && !strings.Contains(item.label, " hour") && item.ask == "" {
+							t.Errorf("%q, in %q, has no explanation", item.label, in)
+						}
+						if in == "" && !strings.Contains(item.label, noteMark) {
+							t.Errorf("%q has no explanation", item.label)
+						}
+						next := in
+						if next == "" {
+							next = item.label
+						}
+						bare(next, item.items)
+					}
+				}
+				bare("", tree)
+				for _, want := range []string{"shift", "how to play working", "how to play games", "how to play talking", "how to play starting"} {
+					if !have[want] {
+						t.Errorf("town %d, turn %d: no %q", n, turn, want)
+					}
+				}
+			}
 			if have["look"] { // Not in the middle of a game or a job, which has a menu of its own.
 				names := personNames(scene.Townsfolk)
 				for _, o := range options {
@@ -118,9 +146,9 @@ func TestTheMenuHoldsEveryAction(t *testing.T) {
 			}
 			p := simulation.Proposal{Scope: scope, Version: 1, RequestID: strconv.Itoa(turn), Action: simulation.ActionWait}
 			switch {
-			case turn == 1:
+			case turn == 1 || turn == 2: // Down the stairs first, in some homes.
 				p.Action = simulation.ActionGoOut
-			case turn > 1 && turn%3 != 0:
+			case turn > 2 && turn%3 != 0:
 				p.Action = simulation.ActionMove
 				p.Args.Direction = []simulation.Direction{simulation.North, simulation.East, simulation.South, simulation.West}[turn/8%4]
 			}
@@ -128,4 +156,65 @@ func TestTheMenuHoldsEveryAction(t *testing.T) {
 		}
 	}
 	t.Log(len(kinds), "kinds of action")
+}
+
+// The player's job is in the menu from the first morning: outside, then the walk.
+func TestTheMenuLeadsToWork(t *testing.T) {
+	const player = "town/player"
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	c, err := measureSetup(7).NewCoordinator(scope, 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for turn, want := range []string{"go out", "go to work"} {
+		scene, err := c.Scene(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		options, err := c.AvailableActions(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, ok := toWork(scene, c.Town(), options)
+		if !ok || got.value != want {
+			t.Fatal(turn, got, ok)
+		}
+		action, args, err := parseTownAction(strings.Fields(got.value))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for step := range 60 { // A walk takes several turns.
+			r := c.Submit(player, simulation.Proposal{Scope: scope, Version: 1, RequestID: got.value + strconv.Itoa(step), Action: action, Args: args})
+			if r.Status != "accepted" {
+				t.Fatal(got.value, r)
+			}
+			now, err := c.Scene(player)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, there := c.Town().WorkPlace(now); there || got.value == "go out" {
+				break
+			}
+		}
+	}
+	if scene, _ := c.Scene(player); true {
+		if place, there := c.Town().WorkPlace(scene); !there {
+			t.Fatal("not at", place)
+		}
+	}
+}
+
+// Every answer is there, and nothing else is taken for one.
+func TestHowToPlay(t *testing.T) {
+	for _, h := range howToSubjects {
+		if got, ok := howToAnswer("how to play " + h.key); !ok || !strings.Contains(got, h.answer) || !freeAction("how to play "+h.key) {
+			t.Error(h.key, got)
+		}
+	}
+	if got, ok := howToAnswer("how to play"); !ok || !strings.Contains(got, "how to play working") {
+		t.Error(got)
+	}
+	if _, ok := howToAnswer("how are you"); ok {
+		t.Error("not a question about playing")
+	}
 }

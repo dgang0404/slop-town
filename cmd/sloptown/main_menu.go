@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+)
+
+// The main menu, for someone who has never played (owner's playtest,
+// 19 December 2026: working a shift, talking to a table and playing cards were
+// all possible and none could be found). Each entry is one plain thing to want,
+// with a few words on what it is, on every level. Work and games are always
+// there: when there is nothing to do here, they say how to get to it.
+
+func explained(label, value, note string) menuChoice {
+	return menuChoice{label: label + noteMark + note, value: value}
+}
+
+func opens(label, note string, items []menuChoice) menuChoice {
+	return menuChoice{label: label + "…" + noteMark + note, items: items}
+}
+
+func offers(options []simulation.ActionOption, action simulation.ActionKind) bool {
+	return slices.ContainsFunc(options, func(o simulation.ActionOption) bool { return o.Action == action })
+}
+
+func (s townSession) mainMenu(scene simulation.Scene, options []simulation.ActionOption, more []menuChoice) []menuChoice {
+	town := sessionTown(s)
+	kinds := actionKinds(options, scene)
+	quick := func(c menuChoice) menuChoice { c.quick = true; return c }
+	var out []menuChoice
+	if items := actMenu(scene, town, options, ""); len(items) > 0 {
+		near := opens("What's near me", "everything you can do with the people and things around you", items)
+		near.act = true
+		out = append(out, near)
+	}
+	out = append(out, talkMenu(options)...)
+	out = append(out, quick(opens("Go somewhere", "places you know, home, outside, or one step at a time", goMenu(scene, town, options, kinds["going"]))),
+		quick(opens("Work", "get to your job, do it, or see your hours", workMenu(scene, town, options, kinds["work"]))),
+		quick(opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))),
+		quick(opens("How to play", "new here? start with this", howToMenu())))
+	look := []menuChoice{explained("look", "look", "describe where you are and who is here")}
+	out = append(out, opens("Look around", "where you are, the town map, or one thing up close", append(look, observationMenu(scene, options)...)))
+	if len(kinds["your time"]) > 0 {
+		out = append(out, opens("Spend some time", "rest, practise a hobby, search, sleep", kinds["your time"]))
+	}
+	if len(kinds["other"]) > 0 {
+		out = append(out, opens("Phone, post and hand over", "ring or write to someone, or move something you're holding", kinds["other"]))
+	}
+	out = append(out, s.personalMenu(scene, options)...)
+	if saves := s.slotMenu(scene); len(saves) > 0 {
+		out = append(out, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
+	}
+	return append(out, opens("Journal and more", "what you remember, the calendar, help, and leaving the game", more))
+}
+
+// goMenu is where to go: work, home and places first, single steps folded away.
+func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption, going []menuChoice) []menuChoice {
+	var places, steps []menuChoice
+	for _, c := range going {
+		if slices.Contains([]string{"north", "south", "east", "west", "up", "down"}, strings.TrimPrefix(c.value, "go ")) {
+			steps = append(steps, c)
+		} else {
+			places = append(places, c)
+		}
+	}
+	if c, ok := toWork(scene, town, options); ok && c.value != "go out" {
+		places = append([]menuChoice{c}, places...)
+	}
+	if m := scene.TownMap; m != nil && scene.FastTravel {
+		for _, st := range m.Streets {
+			for _, p := range st.Places {
+				places = append(places, explained("Travel to "+p.Tag+" · "+p.Name+" · "+st.Name, "travel to "+p.Tag, "skip the walk, to a place you've been"))
+			}
+		}
+	}
+	if len(steps) > 0 {
+		places = append(places, opens("One step", "north, south, east, west, or the stairs", steps))
+	}
+	return append(places, howTo("getting around"))
+}
+
+// toWork is how to get to the player's job from here, if they have one and
+// aren't there.
+func toWork(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) (menuChoice, bool) {
+	if town == nil {
+		return menuChoice{}, false
+	}
+	place, there := town.WorkPlace(scene)
+	if place == "" || there {
+		return menuChoice{}, false
+	}
+	if offers(options, simulation.ActionGoOut) && !offers(options, simulation.ActionGoHome) {
+		return explained("Go outside", "go out", "the way to work, at "+place+", starts at your front door"), true
+	}
+	return explained("Go to work", "go to work", "walk to "+place+", where you work"), true
+}
+
+var workNotes = map[string]string{
+	"easy":    "put in less effort: gentler on you, and more likely to go wrong",
+	"hard":    "put in more effort: more likely to go well, and more tiring",
+	"choices": "do it yourself by answering a few questions",
+	"sort":    "do it yourself as a small sorting game",
+}
+
+func workMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption, tasks []menuChoice) []menuChoice {
+	items := slices.Clone(tasks)
+	if town != nil && offers(options, simulation.ActionWork) {
+		for _, way := range town.WorkWays(scene) {
+			items = append(items, explained("work "+way, "work "+way, workNotes[way]))
+		}
+	}
+	if c, ok := toWork(scene, town, options); ok {
+		items = append(items, c)
+	}
+	return append(items, explained("My hours today", "shift", "when your shift starts and ends, and what your job is"), howTo("working"))
+}
+
+func gamesMenu(options []simulation.ActionOption, games []menuChoice) []menuChoice {
+	items := slices.Clone(games)
+	if offers(options, simulation.ActionGoField) {
+		items = append(items, explained("Go to the sports field", "go to the field", "football, cricket and other ball games are played there"))
+	}
+	return append(items, howTo("games"))
+}
+
+// How to play, a subject at a time. Every answer says which button or command
+// does it, and what has to be true first. It uses up no time.
+var howToSubjects = []struct{ key, ask, note, answer string }{
+	{"starting", "What should I do first?", "a first morning, step by step", `There is no right way to play, and nobody is waiting for you to finish anything. A good first morning:
+  1. Choose Go somewhere, then Go outside.
+  2. Choose Work, then My hours today, to see when you're due. Go to work walks you there.
+  3. Until then, talk to people you pass, or go into a shop or a café and look around.
+  4. If you get lost, Go home always walks you back.
+Time passes when you do something. Reading this, the map or your hours uses none.`},
+	{"getting around", "How do I get around?", "walking, doors and the map", `Choose Go somewhere for the places you can see or have been to. You walk there and open doors on the way.
+You can't go into a place you haven't found yet. Walk along a street and its shops join the list as you see them.
+The arrow keys, or north, south, east and west, take one step.
+From inside a building, go outside first.`},
+	{"talking", "How do I talk to people, or a group?", "one person, a table, or just listening", `To talk to one person, stand beside them, choose Talk to, then their name. Further off, walk up to them first: What's near me, Further off.
+To talk to a group, find two or more people sitting together. Try the table out on the street, where people sit for much of the day, and stand beside it. Inside a café, a tea room or a pub, being in the room is enough. "Everyone at the table" then comes first under Talk to.
+Choose End the conversation, or type bye, to stop. Walking away stops it too.
+Listen tells you what's in earshot.`},
+	{"working", "How does work go?", "getting there, the tasks, and finding a job", `Choose Work, then My hours today, to see when and where you're due.
+Go to work walks you there. Once you're inside, walk up to where the work is done, such as a counter or a bench: the task then comes first under Work.
+Each go at it takes a little time. Keep going until your shift ends.
+No job? Go into a place of work and choose Apply for work.`},
+	{"games", "How do I find a game?", "what you need for cards, boards and ball games", `A game appears under Games and sport when you're in the right place with the right people.
+Cards: stand beside a free table. Many shops have one, not only cafés and pubs. Euchre and bridge need three other people beside it who aren't working. Poker needs one, and money to stake.
+Chess and draughts: a free table. Darts and skittles: the pub.
+Football, cricket and other ball games: the sports field, with people there who are free.
+Try in the daytime: most people have gone home by evening. Three people free at one table is a lucky find, so poker is the easiest to start.`},
+}
+
+func howTo(key string) menuChoice {
+	for _, h := range howToSubjects {
+		if h.key == key {
+			return explained(h.ask, "how to play "+key, h.note)
+		}
+	}
+	panic("no such subject: " + key)
+}
+
+func howToMenu() []menuChoice {
+	var items []menuChoice
+	for _, h := range howToSubjects {
+		items = append(items, howTo(h.key))
+	}
+	return items
+}
+
+// howToAnswer is what to print for “how to play games” and the like.
+func howToAnswer(line string) (string, bool) {
+	rest, ok := strings.CutPrefix(line, "how to play")
+	if !ok {
+		return "", false
+	}
+	rest = strings.TrimSpace(rest)
+	var subjects []string
+	for _, h := range howToSubjects {
+		if h.key == rest {
+			return h.ask + "\n" + h.answer, true
+		}
+		subjects = append(subjects, "  how to play "+h.key+noteMark+h.note)
+	}
+	return "Choose one:\n" + strings.Join(subjects, "\n"), true
+}

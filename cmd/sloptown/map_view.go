@@ -189,7 +189,9 @@ func startMap(terminal *view.Terminal) (*mapServer, error) {
 	m := &mapServer{host: ln.Addr().String(), terminal: terminal}
 	m.address = "http://" + m.host
 	m.show(view.StartHandler(terminal))
-	m.server = &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 30 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	// Only this computer can reach the page, and a request waits for its turn: a
+	// long wait in a full town takes longer than any limit worth setting.
+	m.server = &http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		(*m.page.Load()).ServeHTTP(w, r)
 	})}
 	go m.server.Serve(ln)

@@ -15,6 +15,9 @@ type TaskChoice struct {
 
 var taskModes = []string{"", "easy", "hard", "choices", "sort", "check", "press", "left", "right", "auto"}
 
+// sortedWork is the kinds of work with things to sort.
+var sortedWork = []string{"making", "keeping", "carrying"}
+
 // Two trays, one for earlier orders and one for later orders. The dividing
 // ticket changes each round. No timing requirement or reward for dexterity.
 func (b *Town) taskChoice(id string, e *SpatialEntity, d catalog.Duty, mode string) (int, string) {
@@ -31,7 +34,7 @@ func (b *Town) taskChoice(id string, e *SpatialEntity, d catalog.Duty, mode stri
 			e.Choice = q
 			return 0, ""
 		}
-		if mode == "sort" && !slices.Contains([]string{"making", "keeping", "carrying"}, d.Kind) {
+		if mode == "sort" && !slices.Contains(sortedWork, d.Kind) {
 			mode = "choices"
 		}
 		q = TaskChoice{Cell: e.Placement.Cell, Task: d.Action, Mode: mode, Total: b.rangeFor("rounds/"+id+"/"+d.Action, 2, 4)}

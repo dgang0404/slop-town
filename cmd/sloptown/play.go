@@ -293,6 +293,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			continue
 		}
+		if answer, ok := howToAnswer(line); ok {
+			fmt.Fprintln(out, answer)
+			continue
+		}
 		if handled, err := s.saveCommand(out, line); handled || err != nil {
 			if err != nil {
 				return err

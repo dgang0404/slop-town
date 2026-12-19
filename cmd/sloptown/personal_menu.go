@@ -11,16 +11,15 @@ import (
 // never uses up a stopped wait or changes the player's preferences.
 func (s townSession) personalMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
 	me := []menuChoice{
-		{label: "My shift", value: "shift"},
-		{label: "My tasks", value: "tasks"},
-		{label: "My mentor", value: "mentor"},
-		{label: "Places I’ve visited", value: "places"},
+		explained("My tasks", "tasks", "favours people have asked of you"),
+		explained("My mentor", "mentor", "who can show you how things are done"),
+		explained("Places I’ve visited", "places", "everywhere you have been into"),
 	}
 	if len(scene.Hobbies) > 0 {
-		me = append(me, menuChoice{label: "My hobbies", value: "hobbies"})
+		me = append(me, explained("My hobbies", "hobbies", "what you enjoy, and how it is going"))
 	}
 	if scene.Purse != "" {
-		me = append(me, menuChoice{label: "Count money", value: "count money"})
+		me = append(me, explained("Count money", "count money", "what you have on you"))
 	}
 
 	// A carried item may have the same name as one on the ground.
@@ -37,19 +36,19 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 			var actions []menuChoice
 			for _, o := range t.Options {
 				cmd := sceneCommand(o, scene)
-				actions = append(actions, menuChoice{label: cmd, value: cmd})
+				actions = append(actions, menuChoice{label: noted(cmd, scene.Difficulty, scene.WorkBench), value: cmd})
 			}
 			items = append(items, menuChoice{label: t.Name + "…", items: actions})
 		}
 		if len(items) > 0 {
-			me = append(me, menuChoice{label: "What I’m carrying…", items: items})
+			me = append(me, opens("What I’m carrying", "use, read, eat or put down something you hold", items))
 		}
 	}
-	out := []menuChoice{{label: "My day…", items: me}}
+	out := []menuChoice{opens("My things", "tasks, money, hobbies and what you carry", me)}
 	if scene.Clock != "" && slices.ContainsFunc(options, func(o simulation.ActionOption) bool { return o.Action == simulation.ActionWait }) {
 		var waits []menuChoice
 		if s.waits != nil && s.waits.ok {
-			waits = append(waits, menuChoice{label: "Keep waiting", value: "keep waiting"})
+			waits = append(waits, explained("Keep waiting", "keep waiting", "go on with the wait that stopped early"))
 		}
 		waits = append(waits, menuChoice{label: "Wait an hour", value: "wait an hour"})
 		for _, when := range []string{"early morning", "morning", "noon", "afternoon", "evening", "late evening", "night"} {
@@ -59,9 +58,9 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 			waits = append(waits, menuChoice{label: "Wait " + minutes + " minutes", value: "wait " + minutes})
 		}
 		waits = append(waits, menuChoice{label: "Wait another number of minutes…", value: "wait ", ask: "How many minutes"})
-		out = append(out, menuChoice{label: "Wait longer…", items: waits})
+		out = append(out, opens("Wait longer", "let minutes or hours go by; it stops if something happens", waits))
 	}
-	settings := []menuChoice{{label: "Difficulty and saving", value: "difficulty"}, {label: "Map key", value: "key"}}
+	settings := []menuChoice{explained("Difficulty and saving", "difficulty", "the level you chose, and what it means"), explained("Map key", "key", "what the marks on the map stand for")}
 	if n := s.narrator; n != nil {
 		narration := menuChoice{label: "Use story narration", value: "narration story"}
 		if n.style == "story" {
@@ -95,5 +94,5 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 		settings = append(settings, evenings)
 	}
-	return append(out, menuChoice{label: "Settings…", items: settings})
+	return append(out, opens("Settings", "text size, fonts, the mouse, how turns are told", settings))
 }

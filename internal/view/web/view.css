@@ -130,7 +130,6 @@ dialog::backdrop { background: #09110ed9 }
   #clock { font-size: 13px }
 }
 .for-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap } /* Said to a screen reader, not shown. */
-.do-something { display: flex; flex-direction: column; gap: 6px }
 
 /* The game window (docs/plans/pastimes.md): no room taken until a game
    starts; then it slides in and the columns make room for it. */
@@ -223,3 +222,7 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 :root:is([data-size="large"], [data-size="larger"]) :is(#scrollback, #observation, #act-reply) { line-height: 1.7 }
 :root[data-size="large"] #start { font-size: 18px }
 :root[data-size="larger"] #start { font-size: 22px }
+#actions > button, #conversation > button { text-align: left; white-space: normal }
+#actions small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: normal }
+#actions .back { border-style: dashed }
+#talk-reply:not(:empty) { margin-top: 10px }

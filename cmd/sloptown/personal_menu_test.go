@@ -32,7 +32,7 @@ func TestPersonalMenu(t *testing.T) {
 		}
 	}
 	visit(s.personalMenu(scene, opts))
-	for _, want := range []string{"drop the green pen", "shift", "tasks", "mentor", "keep waiting", "wait until noon", "autoplay on", "animations off", "narration brief", "key", "difficulty"} {
+	for _, want := range []string{"drop the green pen", "tasks", "mentor", "keep waiting", "wait until noon", "autoplay on", "animations off", "narration brief", "key", "difficulty"} {
 		if !slices.Contains(commands, want) {
 			t.Fatal(want, commands)
 		}

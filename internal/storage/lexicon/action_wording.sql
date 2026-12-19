@@ -1696,7 +1696,18 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('look for bugs','look for bugs out of doors: by a planter, on the field or along a wall'),
  ('pay back','pay back money you owe'),
  ('quit','leave the game'),
- ('cancel','back out of this choice');
+ ('cancel','back out of this choice'),
+ ('read','settle down to read, at home or where there are books'),
+ ('story','what has happened today'),
+ ('book','your days so far, told as chapters'),
+ ('export book','save those chapters as a file'),
+ ('help','every command you can type'),
+ ('apply for work','ask whoever is in charge here for a job'),
+ ('attack','start a fight: people will see, and the law may come'),
+ ('shout for help','call out to anyone in earshot'),
+ ('go to the toilet','find one and use it'),
+ ('activity','take part in what is going on around you'),
+ ('accuse','say who you think did it, where, and with what');
 
 INSERT INTO pattern VALUES
  ('hobby-yo-yo','You enjoy playing with a yo-yo.'),

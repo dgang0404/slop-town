@@ -145,6 +145,33 @@ func (b Town) MyShift(scene Scene) string {
 	return b.jobLine(id, "roster", map[string]string{"start": clock(start), "end": clock(end), "role": role})
 }
 
+// WorkPlace is where the observer has a job today, and whether they are there.
+func (b Town) WorkPlace(scene Scene) (name string, there bool) {
+	b.now = scene.tick
+	floor := b.ownWork(scene.ObserverID)
+	if floor == "" || b.offWork(scene.ObserverID, townDay(b.now)) {
+		return "", false
+	}
+	at := b.Entities[scene.ObserverID].Placement.Cell
+	return b.placeName(floor), at.FloorID == floor || b.inPlace(at, floor)
+}
+
+// WorkWays are the ways to do the task in reach beyond simply doing it, each a
+// word for “work”. Serving is talk, so it has no questions or sorting to do.
+func (b Town) WorkWays(scene Scene) []string {
+	b.now = scene.tick
+	ways := []string{"easy", "hard"}
+	duties := b.tasksInReach(scene.ObserverID)
+	if len(duties) == 0 || duties[0].Kind == "serving" {
+		return ways
+	}
+	ways = append(ways, "choices")
+	if slices.Contains(sortedWork, duties[0].Kind) {
+		ways = append(ways, "sort")
+	}
+	return ways
+}
+
 // Reserve time for an ordinary sitting before leaving for a late shift.
 // The same study, travel, interruption and practice rules still apply.
 func (b *Town) studyBeforeShift(id string, tick int64) (spatialEffect, bool) {

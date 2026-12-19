@@ -16,6 +16,7 @@ type menuChoice struct {
 	items        []menuChoice // A choice that opens to more (action_groups.go).
 	ask          string       // What to type after value to finish it, such as "Your letter": the only choices that need typing.
 	ends         string       // On the choice that ends a question: what is being asked, such as "Talking with Ana Kim".
+	act          bool         // The list of what is near, which has a button and a key of its own.
 	quick        bool         // Wanted often enough for a place of its own on the page.
 }
 type menuSource func() ([]menuChoice, *simulation.Scene, error)
@@ -80,17 +81,12 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		c.label = noted(c.label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.
 		more = append(more, c)
 	}
-	look := menuChoice{label: noted("look", scene.Difficulty, scene.WorkBench), value: "look"}
-	if items := actMenu(scene, sessionTown(s), options, ""); len(items) > 0 {
-		choices = append(choices, menuChoice{label: actLabel, items: items})
-	}
-	choices = append(choices, talkMenu(scene, options)...)
-	rest := s.restOfMenu(scene, options, look, more)
+	menu := s.mainMenu(scene, options, more)
 	if games := gameMenu(sessionTown(s), s.player); len(games) > 0 {
 		// At a card table, the hand comes first and the rest stays a step away.
-		choices = append(games, menuChoice{label: "Everything else…", items: append(choices, rest...)})
+		choices = append(games, opens("Everything else", "leave the cards for a moment", menu))
 	} else {
-		choices = append(choices, rest...)
+		choices = menu
 	}
 	if len(scene.Townsfolk) > 0 {
 		nameMenu(choices, personNames(scene.Townsfolk))
@@ -126,25 +122,29 @@ func endsTalk(line string) bool {
 // talkMenu is who there is to talk to now, a table of people among them, and
 // listening. They used to be found only under each person's name and deep in
 // “Your time…” (owner's playtest, 19 December 2026).
-func talkMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
+func talkMenu(options []simulation.ActionOption) []menuChoice {
 	var talk, listen []menuChoice
 	for _, o := range options {
 		switch o.Action {
 		case simulation.ActionAskTable:
-			talk = append([]menuChoice{{label: "Everyone at the table", value: "talk to the table"}}, talk...)
+			talk = append([]menuChoice{explained("Everyone at the table", "talk to the table", "say something to the whole group")}, talk...)
 		case simulation.ActionSpeak:
 			value := "talk to the " + o.Args.Target // The lines themselves come once the talk is open.
 			if !slices.ContainsFunc(talk, func(c menuChoice) bool { return c.value == value }) {
 				talk = append(talk, menuChoice{label: o.Args.Target, value: value})
 			}
 		case simulation.ActionListen:
-			listen = []menuChoice{{label: "Listen to what's around you", value: "listen", quick: true}}
+			listen = []menuChoice{explained("Listen", "listen", "footsteps, voices, whatever is in earshot")}
+			listen[0].quick = true
 		}
 	}
-	if len(talk) > 0 {
-		return append([]menuChoice{{label: "Talk to…", items: talk, quick: true}}, listen...)
+	note := "the people close enough to hear you"
+	if len(talk) == 0 {
+		note = "nobody is close enough just now"
 	}
-	return listen
+	people := opens("Talk to", note, append(talk, howTo("talking")))
+	people.quick = true
+	return append([]menuChoice{people}, listen...)
 }
 
 // gameMenu is what the player can choose at their card table now.
@@ -157,25 +157,6 @@ func gameMenu(town *simulation.Town, player string) []menuChoice {
 		out = append(out, menuChoice{label: c.Label, value: actionCommand(simulation.ActionOption{Action: c.Action}) + " " + c.Body})
 	}
 	return out
-}
-
-func (s townSession) restOfMenu(scene simulation.Scene, options []simulation.ActionOption, look menuChoice, more []menuChoice) []menuChoice {
-	choices := []menuChoice{look}
-	choices = append(choices, observationMenu(scene, options)...)
-	choices = append(choices, actionTree(options, scene)...)
-	for _, o := range options {
-		if o.Action == simulation.ActionWork {
-			for _, line := range []string{"work easy", "work hard", "work choices", "work sort"} {
-				choices = append(choices, menuChoice{label: line, value: line})
-			}
-			break
-		}
-	}
-	choices = append(choices, s.personalMenu(scene, options)...)
-	if saves := s.slotMenu(scene); len(saves) > 0 {
-		choices = append(choices, menuChoice{label: "Saved games…", items: saves})
-	}
-	return append(choices, menuChoice{label: "Journal and more…", items: more})
 }
 
 // The page and the keyboard editor render their own labels outside the
@@ -204,7 +185,7 @@ func menuItems(menu menuSource) []view.MenuItem {
 func asMenuItems(choices []menuChoice) []view.MenuItem {
 	items := make([]view.MenuItem, len(choices))
 	for i, c := range choices {
-		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.label == actLabel, Ends: c.ends, Quick: c.quick}
+		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick}
 		if c.items != nil {
 			items[i].Items = asMenuItems(c.items)
 		}
@@ -216,16 +197,10 @@ func asMenuItems(choices []menuChoice) []view.MenuItem {
 // number belongs to travel and a person number belongs to the local map.
 func observationMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
 	var items []menuChoice
-	if m := scene.TownMap; m != nil {
-		destinations := []menuChoice{{label: "Read the town map in words", value: mapInWords}, {label: "See it drawn", value: "town map"}}
-		if scene.FastTravel {
-			for _, st := range m.Streets {
-				for _, p := range st.Places {
-					destinations = append(destinations, menuChoice{label: "Travel to " + p.Tag + " · " + p.Name + " · " + st.Name, value: "travel to " + p.Tag})
-				}
-			}
-		}
-		items = append(items, menuChoice{label: "Town map…", items: destinations})
+	if scene.TownMap != nil {
+		items = append(items, opens("Town map", "the streets, and the places you've been", []menuChoice{
+			explained("Read the town map in words", mapInWords, "each street and what you know on it"),
+			explained("See it drawn", "town map", "the map, drawn in the terminal")}))
 	}
 	examinable := map[string]bool{}
 	for _, o := range options {
@@ -263,7 +238,7 @@ func observationMenu(scene simulation.Scene, options []simulation.ActionOption) 
 		}
 	}
 	if len(closer) > 0 {
-		items = append(items, menuChoice{label: "Look closer…", items: closer})
+		items = append(items, opens("Look closer", "study one person or thing: it takes a moment", closer))
 	}
 	return items
 }
