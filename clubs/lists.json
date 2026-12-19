@@ -1,0 +1,11 @@
+{
+  "themes": ["night-places"],
+  "businesses": {
+    "mode": "add",
+    "entries": [
+      {"id": "cabaret", "name": "cabaret", "job": "host", "opens": 17, "closes": 22},
+      {"id": "club", "name": "club", "job": "steward", "opens": 17, "closes": 22},
+      {"id": "inn", "name": "inn", "job": "innkeeper", "opens": 11, "closes": 22}
+    ]
+  }
+}
