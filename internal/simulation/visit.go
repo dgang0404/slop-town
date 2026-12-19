@@ -9,8 +9,29 @@ package simulation
 // for everyone, so the player can visit people they have met, and anyone can
 // go out again with “go out”.
 
-// letIn lets a knocker into a home whose door they knocked on, if someone
-// who knows them is in.
+// doorHost is what answering a knock does to the person who answers. The plan
+// carries it and answerDoor applies it: the menu plans a knock to see whether
+// it's possible, and that brings nobody to the door.
+type doorHost struct {
+	id          string
+	out         *CellPosition // Where they step out to, or nil to stay in.
+	pausedUntil int64
+}
+
+func (b *Town) answerDoor(h *doorHost) {
+	if h == nil {
+		return
+	}
+	host := b.Entities[h.id]
+	if h.out != nil {
+		host.Placement.Cell, host.Seated, host.HiddenBehind = *h.out, false, ""
+	}
+	host.PausedUntil = h.pausedUntil
+	b.Entities[h.id] = host
+}
+
+// letIn plans letting a knocker into a home whose door they knocked on, if
+// someone who knows them is in.
 func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
 	home, ok := b.homeBehind(door)
 	if !ok || home.livesIn(knocker) {
@@ -29,9 +50,7 @@ func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
 			if b.isTownsfolk(id) {
 				// A stranger at the door: they step out to see who it is,
 				// and stay a few minutes to talk (talk_pause.go).
-				host.Placement.Cell, host.Seated, host.HiddenBehind = home.Outside, false, ""
-				host.PausedUntil = b.now + b.minutes(talkPause)
-				b.Entities[id] = host
+				effect.host = &doorHost{id: id, out: &home.Outside, pausedUntil: b.now + b.minutes(talkPause)}
 				effect.message += "\n" + capitalize(b.called(id)) + " opens the door and steps out to see who it is."
 				return
 			}
@@ -44,8 +63,7 @@ func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
 		effect.payload.Destination = home.Entry
 		effect.message += "\n" + capitalize(b.called(id)) + " opens the door and lets you in."
 		if b.isTownsfolk(id) {
-			host.PausedUntil = b.now + b.minutes(talkPause) // A host stays with the visitor they let in (depth.go).
-			b.Entities[id] = host
+			effect.host = &doorHost{id: id, pausedUntil: b.now + b.minutes(talkPause)} // A host stays with the visitor they let in (depth.go).
 		}
 		return
 	}

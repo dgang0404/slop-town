@@ -39,6 +39,7 @@ type spatialEffect struct {
 	message  string
 	entityID string
 	entity   SpatialEntity
+	host     *doorHost // Who answers a knock, or nil (visit.go).
 }
 
 type actionFailure struct {

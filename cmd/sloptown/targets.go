@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage"
 )
 
 type promptOption struct {
@@ -244,8 +245,16 @@ const maxFollowSteps = 30
 
 // A walk commits one step per request. Each receipt records whether this
 // command should take another step, including when replaying a batch prefix.
-func (s townSession) execute(cmd townCommand) (simulation.Result, error) {
+func (s townSession) execute(cmd townCommand) (result simulation.Result, err error) {
 	defer s.flushNotices()
+	if path := s.currentSave(); path != "" { // A long command's turns are written together (storage/hold_turns.go).
+		release := storage.HoldTurns(path)
+		defer func() {
+			if e := release(); err == nil {
+				err = e
+			}
+		}()
+	}
 	steps := 0
 	for {
 		r, err := s.act(cmd)

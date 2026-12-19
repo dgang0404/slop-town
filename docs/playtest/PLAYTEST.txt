@@ -23,9 +23,9 @@ try again. There are two Mac copies: "arm64" is for Macs with an Apple chip
 Linux: open a terminal in the folder and type ./sloptown
 
 Making a big town takes a little while on the first start. Sleeping through a
-night, or waiting for hours, can take a minute or two in a large town, because
-everyone in it goes on living. It hasn't frozen. A village is much quicker:
-choose its size when the new game asks.
+night, or waiting for hours, can take several seconds in a large town, longer
+on an older computer, because everyone in it goes on living. It hasn't frozen.
+A village is much quicker: choose its size when the new game asks.
 
 Playing
 -------
@@ -34,7 +34,7 @@ Press Up or Down to see what you can do and Enter to choose it. You can also
 type what you want to do: "look", "go out", "go to work", "wait an hour".
 "help" lists the commands, and "quit" leaves.
 
-The game saves itself after every turn. Start it again to go on from where
+The game saves itself as you play. Start it again to go on from where
 you were, or to begin another town.
 
 It works with a screen reader. To see the game as a map in your web browser
