@@ -395,6 +395,8 @@ type Town struct {
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	Close                *CloseScene                 `json:",omitempty"` // A private evening under way (close_company.go).
 	ScenesFull           bool                        `json:",omitempty"` // How a private evening is told; off means it cuts away.
+	StageDay             int64                       `json:",omitempty"` // The day a stage show was judged (stage_show.go).
+	StageWell            bool                        `json:",omitempty"` // Whether that night went well.
 	TownStory            *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
 	PrepCell             CellPosition                `json:",omitempty"`
 	Rules                ActivityRules               `json:",omitempty"`
@@ -535,11 +537,11 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 277 // 277: a pack can open agreed play before a private evening.
+	latestContentVersion = 278 // 278: a pack can put on a stage show.
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.
-	oldestSaveVersion = 277
+	oldestSaveVersion = 278
 	fatigueLimit      = 5 // Steps since the last rest, capped during a break.
 )
 
