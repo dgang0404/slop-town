@@ -40,6 +40,10 @@ Owner request, 14 December 2026: "there should be town news like a newspaper of 
 
 - **Things the player hasn't seen:** yes. It works like a normal paper: you can learn things from it. Reading it counts as observing.
 
+## The look at a new town (owner, 19 December 2026)
+
+The description shown before a game begins is thin: a few names, how those people identify, and some places. Rework it with the newspaper, when there is more about the town to draw on. It could read like a page of the town's paper: what the town is known for, what people are talking about, and who matters to whom. Say how someone identifies only where it belongs. Today "walking out with Kofi Shah, a trans man" doesn't make clear which of the two is meant.
+
 ## The design in detail (14 December 2026)
 
 ### What the code has now
