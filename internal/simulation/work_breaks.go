@@ -148,7 +148,12 @@ func (b *Town) breakRounds(tick int64) {
 		if action == "" || action == ActionRest {
 			continue
 		}
-		b.exert(&e, action)
+		// The resident round already charges the walk between stations
+		// and chooses a resting place when the worker tires.
+		resident := on && b.isStaffMember(id)
+		if !resident {
+			b.exert(&e, action)
+		}
 		b.Entities[id] = e
 		need := b.breakNeed(id, e, tick, action, game != "" || b.betweenTurns(e, action, tick))
 		if need == ActionToilet {
@@ -185,6 +190,9 @@ func (b *Town) breakRounds(tick int64) {
 			}
 			e.Attendance.MealDay = townDay(tick)
 		case ActionRest:
+			if resident {
+				continue
+			}
 			if e.Exhausted && e.RestedAt > 0 && tick-e.RestedAt < int64(b.rangeFor("rest-gap/"+id, 90, 180)) {
 				continue
 			}

@@ -17,7 +17,7 @@ func TestHungerOnceADay(t *testing.T) {
 	for seed := range int64(20) {
 		c = townWith(t, seed, TownVillage, 0, -1, nil)
 		for n := 1; n <= c.town.townsfolkCount() && skipper == ""; n++ {
-			if id := c.town.TownsfolkID(n); c.town.skipsBreakfast(id) {
+			if id := c.town.TownsfolkID(n); c.town.skipsBreakfast(id) && !c.town.worksShifts(id) { // No meal break at work.
 				skipper = id
 			}
 		}

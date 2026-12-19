@@ -98,6 +98,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 				switch {
 				case in && clock >= start+60 && clock < end:
 					onShift[id]++
+				case in && now.Entities[id].away(c.clock.Tick()):
+				// A break can finish after closing. Check departure when it ends.
 				case in && (clock > end+5 || clock < start-60):
 					offShift[id]++
 				}
