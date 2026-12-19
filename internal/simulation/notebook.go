@@ -65,6 +65,7 @@ type NotebookEntry struct {
 // becomes visible on placement, before anyone else can act on the same tick.
 // A qualifying discreet take records the actor's practice on its event.
 func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline) error {
+	b.answerDoor(effect.host) // visit.go
 	if event.Payload.Euchre != nil {
 		b.installEuchre(event.Payload.Euchre, event.Tick) // cards.go
 		if event.ActorID != "" && b.Entities[event.ActorID].Kind == Actor {
