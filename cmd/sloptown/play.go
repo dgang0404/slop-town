@@ -53,25 +53,28 @@ func sessionTown(s townSession) *simulation.Town {
 }
 
 type townSession struct {
-	web       *mapOutput
-	stopMap   func()
-	firstLine string // The opening command already read by the town preview.
-	narrator  *turnNarrator
-	liveTown  func() *simulation.Town // In-memory coordinator town, for catalogued journal and narration.
-	dialogue  func(string) ([]simulation.DialogueChoice, error)
-	table     func() ([]simulation.DialogueChoice, error)
-	journal   func() ([]simulation.JournalEntry, error)
-	story     func() (simulation.DayRecap, error) // The day so far, told short (recap.go).
-	words     gameWords                           // This game's everyday words (words.go).
-	book      func() (simulation.Book, error)     // The story as a book (book.go).
-	echo      bool                                // Print each command as it's read, for a transcript.
-	marked    *markedCopy                         // A marked copy for developers, or nil (marked.go).
-	accounts  func() ([]simulation.HeardAccount, error)
-	observe   func() (simulation.Scene, error)
-	available func() ([]simulation.ActionOption, error)
-	recall    func() (*simulation.Receipt, error)
-	savePath  string // The save file, or empty for a visit kept only in memory.
-	player    string // The player's character.
+	web        *mapOutput
+	stopMap    func()
+	firstLine  string // The opening command already read by the town preview.
+	narrator   *turnNarrator
+	liveTown   func() *simulation.Town // In-memory coordinator town, for catalogued journal and narration.
+	dialogue   func(string) ([]simulation.DialogueChoice, error)
+	table      func() ([]simulation.DialogueChoice, error)
+	journal    func() ([]simulation.JournalEntry, error)
+	story      func() (simulation.DayRecap, error) // The day so far, told short (recap.go).
+	words      gameWords                           // This game's everyday words (words.go).
+	book       func() (simulation.Book, error)     // The story as a book (book.go).
+	echo       bool                                // Print each command as it's read, for a transcript.
+	marked     *markedCopy                         // A marked copy for developers, or nil (marked.go).
+	accounts   func() ([]simulation.HeardAccount, error)
+	observe    func() (simulation.Scene, error)
+	available  func() ([]simulation.ActionOption, error)
+	recall     func() (*simulation.Receipt, error)
+	savePath   string  // The original save, or empty for an in-memory visit.
+	activeSave *string // The slot being played. The storage callbacks use this same path.
+	openSlot   func(string) (simulation.Scene, error)
+	refreshMap func()
+	player     string // The player's character.
 	// responseLimit is the real time allowed for each prompt on super hard and
 	// above, or 0. clear wipes an interactive terminal when time runs out.
 	responseLimit time.Duration
@@ -304,6 +307,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			if err != nil {
 				return err
+			}
+			continue
+		}
+		if line == "load original" || strings.HasPrefix(line, "load slot ") {
+			if s.loadSlot(out, line) {
+				cmd, last = townCommand{}, ""
 			}
 			continue
 		}

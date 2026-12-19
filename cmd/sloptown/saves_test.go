@@ -104,3 +104,31 @@ func TestSavingNeedsASaveFile(t *testing.T) {
 		t.Fatal(code, &diag)
 	}
 }
+
+func TestSwitchSavedCopies(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "[town].sqlite")
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	out := playSave(t, root, "job seed\nwait\nsave as slot-1\nwait\nwait\nload slot slot-1\nwait\nsave as slot-2\nload original\nwait\nload slot ../other\nquit\n", "-town", "village", "-seed", "42")
+	for _, text := range []string{"Continuing slot-1.", "Continuing the original save.", "No such saved copy."} {
+		if !strings.Contains(out, text) {
+			t.Fatal(text, out)
+		}
+	}
+	for path, tick := range map[string]int64{root: 4, slotPath(root, "slot-1"): 2, slotPath(root, "slot-2"): 2} {
+		cp, err := storage.SaveCheckpoint(path, scope)
+		if err != nil || cp.Tick != tick {
+			t.Fatal(path, cp.Tick, err)
+		}
+	}
+	s := townSession{savePath: root}
+	if got := s.slotMenu(simulation.Scene{}); len(got) != 4 || got[0].value != "save as slot-3" || got[2].value != "load slot slot-1" {
+		t.Fatal(got)
+	}
+	if got := s.slotMenu(simulation.Scene{Difficulty: simulation.Hard}); len(got) != 0 {
+		t.Fatal(got)
+	}
+	hard := filepath.Join(t.TempDir(), "hard.sqlite")
+	if out := playSave(t, hard, "job seed\nload slot slot-1\nquit\n", "-town", "village", "-difficulty", "hard"); !strings.Contains(out, "no take-backs") {
+		t.Fatal(out)
+	}
+}

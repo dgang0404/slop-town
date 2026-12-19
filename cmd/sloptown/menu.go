@@ -96,6 +96,9 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 			break
 		}
 	}
+	if saves := s.slotMenu(scene); len(saves) > 0 {
+		choices = append(choices, menuChoice{label: "Saved games…", items: saves})
+	}
 	choices = append(choices, menuChoice{label: "Journal and more…", items: more})
 	if len(scene.Townsfolk) > 0 {
 		nameMenu(choices, personNames(scene.Townsfolk))

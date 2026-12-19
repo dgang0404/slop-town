@@ -215,6 +215,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if *batch == "" {
 		*batch = rand.Text()
 	}
+	var leaving simulation.DayRecap // The day before sleep.
 	scene, err := session.observe()
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -224,6 +225,28 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		// Everything from the first look on writes here, so the townsfolk's
 		// names read as names everywhere.
 		stdout = withProperNames(stdout, scene.Townsfolk)
+	}
+	if *path != "" {
+		session.activeSave = path
+		session.openSlot = func(dest string) (simulation.Scene, error) {
+			// Check the saved timeline before opening. A missing slot must never
+			// create a new timeline, even if a similarly named file exists.
+			saved, err := storage.ReadTown(dest, scope)
+			if err != nil {
+				return simulation.Scene{}, err
+			}
+			here := session.liveTown()
+			if saved == nil || here == nil || saved.Seed != here.Seed || saved.Difficulty != here.Difficulty || saved.Town != here.Town || saved.Population != here.Population {
+				return simulation.Scene{}, errors.New("that copy belongs to another game")
+			}
+			next, err := storage.OpenTownSceneWithSetup(dest, scope, *seed, player, setup)
+			if err != nil {
+				return simulation.Scene{}, err
+			}
+			*path, scene = dest, next
+			leaving = simulation.DayRecap{}
+			return next, nil
+		}
 	}
 	physicalOutput := stdout
 	if *play && *mapView {
@@ -238,8 +261,6 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if session.responseLimit > 0 {
 		session.clear = clearScreen(stdout)
 	}
-	// Going to sleep looks back on the day being left, as you lie down (recap.go).
-	var leaving simulation.DayRecap
 	session.act = func(cmd townCommand) (simulation.Result, error) {
 		if cmd.Action == simulation.ActionSleep && cmd.receipt == nil && !cmd.continuation {
 			leaving, _ = session.story()
