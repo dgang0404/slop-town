@@ -204,6 +204,9 @@ func (b *Town) outingPlan(id string, day int64) (place string, start, until int6
 		return place, start, closing
 	}
 	start = b.outingStart(id, day)
+	if place, ok := b.nightPlace(id, day); ok {
+		return place, max(start, 17*60), 0 // night_places.go
+	}
 	places := []string{b.InteriorID}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
