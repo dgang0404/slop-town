@@ -33,6 +33,8 @@ type mapOutput struct {
 	physical io.Writer
 	hold     bool
 	pending  bytes.Buffer
+	turning  func()                  // Before a turn on the page, while the terminal waits for a line (play.go).
+	turned   func(simulation.Result) // After one.
 }
 
 func (o *mapOutput) Write(p []byte) (int, error) {
@@ -52,6 +54,7 @@ type mapSource struct {
 	dialogue func(string) ([]simulation.DialogueChoice, error)
 	scope    simulation.Scope
 	terminal *view.Terminal
+	web      *mapOutput
 	scene    *simulation.Scene
 	player   string
 	town     func() *simulation.Town
@@ -136,6 +139,9 @@ func (m mapSource) Dialogue(listener string) ([]simulation.DialogueChoice, error
 
 // Submit plays the page's turn through the terminal, so it's narrated there.
 func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result {
+	if m.web != nil && m.web.turning != nil {
+		m.web.turning()
+	}
 	step := walkStep{p.Action, p.Args.Target, *m.turns}
 	continuing := m.read.walk == step
 	m.read.walk = walkStep{}
@@ -145,6 +151,9 @@ func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result
 	result, err := m.act(townCommand{Proposal: p, target: promptChoice{ref: p.Args.Target}, continuation: continuing})
 	if err != nil {
 		return simulation.Result{Status: "rejected", Message: err.Error()}
+	}
+	if m.web != nil && m.web.turned != nil {
+		m.web.turned(result)
 	}
 	if result.ContinueWalk {
 		step.turns = *m.turns
@@ -215,7 +224,7 @@ func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, 
 		}
 		return result, err
 	}
-	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, turns: count, read: &mapRead{}}
+	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, web: s.web, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, turns: count, read: &mapRead{}}
 	m.show(view.Handler(src, scope, &turns))
 }
 

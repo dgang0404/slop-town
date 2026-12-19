@@ -2,6 +2,7 @@
 package main
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -14,6 +15,8 @@ type menuChoice struct {
 	label, value string
 	items        []menuChoice // A choice that opens to more (action_groups.go).
 	ask          string       // What to type after value to finish it, such as "Your letter": the only choices that need typing.
+	ends         string       // On the choice that ends a question: what is being asked, such as "Talking with Ana Kim".
+	quick        bool         // Wanted often enough for a place of its own on the page.
 }
 type menuSource func() ([]menuChoice, *simulation.Scene, error)
 type readMenuLine func(menuSource, bool, <-chan time.Time) (string, *simulation.Scene, error)
@@ -39,9 +42,10 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 			choices[at].items = append(choices[at].items, c)
 		}
 		if question == &cmd.speech && question.repeatNumber == 0 {
+			leads.label = "See who else you could ask" // Not a line to say.
 			choices = append(choices, leads)
 		}
-		return append(choices, menuChoice{label: "cancel", value: "cancel"}), nil, nil
+		return append(choices, s.endOf(&cmd, question)), nil, nil
 	}
 	scene, err := s.observe()
 	if err != nil {
@@ -79,6 +83,7 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 	if items := actMenu(scene, sessionTown(s), options, ""); len(items) > 0 {
 		choices = append(choices, menuChoice{label: actLabel, items: items})
 	}
+	choices = append(choices, talkMenu(scene, options)...)
 	rest := s.restOfMenu(scene, options, look, more)
 	if games := gameMenu(sessionTown(s), s.player); len(games) > 0 {
 		// At a card table, the hand comes first and the rest stays a step away.
@@ -90,6 +95,55 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		nameMenu(choices, personNames(scene.Townsfolk))
 	}
 	return choices, &scene, nil
+}
+
+// endOf is the choice that ends an open question, saying which it is.
+func (s townSession) endOf(cmd *townCommand, question *promptChoice) menuChoice {
+	if question != &cmd.speech {
+		return menuChoice{label: "Never mind", value: "cancel", ends: "Which " + question.phrase + " do you mean?"}
+	}
+	who := cmd.target.phrase
+	if cmd.Action == simulation.ActionAskTable {
+		who = "everyone at the table"
+	} else if town := sessionTown(s); town != nil {
+		if e, ok := town.Entities[cmd.target.ref]; ok {
+			who = e.Name
+		}
+	}
+	return menuChoice{label: "End the conversation", value: "cancel", ends: "Talking with " + who}
+}
+
+// endsTalk reports whether a line typed in a conversation means to end it.
+func endsTalk(line string) bool {
+	switch line {
+	case "cancel", "cancle", "bye", "goodbye", "good bye", "end", "end conversation", "end the conversation", "stop", "stop talking", "leave", "leave conversation", "never mind":
+		return true
+	}
+	return false
+}
+
+// talkMenu is who there is to talk to now, a table of people among them, and
+// listening. They used to be found only under each person's name and deep in
+// “Your time…” (owner's playtest, 19 December 2026).
+func talkMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
+	var talk, listen []menuChoice
+	for _, o := range options {
+		switch o.Action {
+		case simulation.ActionAskTable:
+			talk = append([]menuChoice{{label: "Everyone at the table", value: "talk to the table"}}, talk...)
+		case simulation.ActionSpeak:
+			value := "talk to the " + o.Args.Target // The lines themselves come once the talk is open.
+			if !slices.ContainsFunc(talk, func(c menuChoice) bool { return c.value == value }) {
+				talk = append(talk, menuChoice{label: o.Args.Target, value: value})
+			}
+		case simulation.ActionListen:
+			listen = []menuChoice{{label: "Listen to what's around you", value: "listen", quick: true}}
+		}
+	}
+	if len(talk) > 0 {
+		return append([]menuChoice{{label: "Talk to…", items: talk, quick: true}}, listen...)
+	}
+	return listen
 }
 
 // gameMenu is what the player can choose at their card table now.
@@ -124,10 +178,12 @@ func (s townSession) restOfMenu(scene simulation.Scene, options []simulation.Act
 }
 
 // The page and the keyboard editor render their own labels outside the
-// transcript writer. The underlying command stays exactly as offered.
+// transcript writer. The command is named the same way, since it is printed
+// as if typed: “talk to Ana Kim”, not “talk to the Ana Kim”.
 func nameMenu(choices []menuChoice, names *strings.Replacer) {
 	for i := range choices {
 		choices[i].label = names.Replace(choices[i].label)
+		choices[i].value = names.Replace(choices[i].value)
 		nameMenu(choices[i].items, names)
 	}
 }
@@ -147,7 +203,7 @@ func menuItems(menu menuSource) []view.MenuItem {
 func asMenuItems(choices []menuChoice) []view.MenuItem {
 	items := make([]view.MenuItem, len(choices))
 	for i, c := range choices {
-		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.label == actLabel}
+		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.label == actLabel, Ends: c.ends, Quick: c.quick}
 		if c.items != nil {
 			items[i].Items = asMenuItems(c.items)
 		}

@@ -23,6 +23,7 @@ func offeredControls(src Source, obs simulation.Observation) ([]control, error) 
 	if err != nil {
 		return nil, err
 	}
+	_, terminal := src.(interface{ Terminal() *Terminal })
 	var controls []control
 	seen := map[simulation.ActionKind]map[string]bool{}
 	for _, o := range options {
@@ -48,6 +49,9 @@ func offeredControls(src Source, obs simulation.Observation) ([]control, error) 
 				controls = append(controls, control{Key: o.Action, Target: targets[0].Ref, Label: targets[0].Name, Count: len(targets)})
 			}
 		case simulation.ActionSpeak:
+			if terminal {
+				continue // The page talks through the terminal's own menu, so there is one conversation, not two.
+			}
 			for _, t := range obs.MatchingTargets(o.Args.Target) {
 				action := control{Key: o.Action, Target: t.Ref, Label: t.Name}
 				action.Lines, err = src.Dialogue(t.Ref)
