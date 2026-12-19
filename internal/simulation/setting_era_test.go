@@ -10,6 +10,27 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
+// Making one town must not change the pack lists, or the next town made
+// from them skips the setting. The new-game look makes a town, then the
+// save makes it again from the same lists.
+func TestASecondTownFromTheSamePackKeepsItsSetting(t *testing.T) {
+	content, err := ComposeContent([]Pack{{
+		Ref:       PackRef{"keepsake-pack", 1},
+		Keepsakes: &ListEdit[Keepsake]{Entries: []Keepsake{{"tin-whistle", "tin whistle", "You spend a minute with the tin whistle."}}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := townWith(t, 42, TownVillage, 0, -1, content).town
+	second := townWith(t, 42, TownVillage, 0, -1, content).town
+	if first.Setting == "" || first.Era == "" || second.Setting != first.Setting || second.Era != first.Era {
+		t.Fatalf("setting lost on the second town: first %q %q, second %q %q", first.Setting, first.Era, second.Setting, second.Era)
+	}
+	if len(content.Businesses) != len(businessKinds) {
+		t.Fatal("making a town changed the pack's business list", len(content.Businesses))
+	}
+}
+
 // The seed picks the town's setting from the catalog's list, and only the
 // places that setting has open on its streets, under its names
 // (setting_era.go).

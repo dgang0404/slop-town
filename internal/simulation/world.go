@@ -566,7 +566,8 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := setup.Content.validate(); err != nil {
 			return nil, err
 		}
-		b.Content = setup.Content // Before the home and the quest, which draw from its lists.
+		held := *setup.Content // A copy: making the town writes its street list, and the same lists may make another town.
+		b.Content = &held      // Before the home and the quest, which draw from its lists.
 	}
 	if err == nil && b != nil {
 		err = b.applyStreetBusinesses(setup)

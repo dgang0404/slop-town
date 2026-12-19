@@ -171,6 +171,10 @@ Openings read on seeds 1, 2, 3, 5, 8 and 42 (large). For example, seed 2: "Years
 
 `TestStreetJobsComeFromCatalogPlaces` accepts a setting's names.
 
+**Bug, 18 December 2026.** Making a town wrote the street list back onto the pack lists it was given. The new-game look makes a town, then the save makes it again from the same lists. The second town saw a changed business list, skipped the setting, and saved with no era. A town made once kept its setting. Making a town now copies the lists first. `TestASecondTownFromTheSamePackKeepsItsSetting` covers it.
+
+A pack that changes the business list still skips the setting, as hedge magic does. That is older, and left as it is.
+
 Still modern in every era, until phones, the law, the post and money take their words from the setting: the street phones, the police station, letters, coins, and the world lines' "worker's hours" whatever the workplace bakes.
 
 ## Step 1, part 3: flavours within a setting (14 December 2026)
