@@ -300,6 +300,7 @@ func (p *newGamePicks) asks(choices []newGameChoice, out io.Writer) {
 // isn't one of its own is left for the preview, so a script can go straight on.
 func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 	choices := newGameChoices()
+	fmt.Fprint(out, "How does one like one's slop?\n\n") // The owner's words, 19 December 2026.
 	fmt.Fprintln(out, "A new game")
 	for _, c := range choices {
 		fmt.Fprintln(out, "  "+c.says(p))

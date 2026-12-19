@@ -7,7 +7,7 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
 **Why:** a new game's choices keep growing: size, setting, flavour, difficulty, season length, job or applying, vegan-only, packs and bundles. Most are command-line flags a player never sees.
 
 **What it is (`cmd/sloptown`, new-game screen):**
-- **Shown before a new town is made.** It's a list of choices, one per line, played with Up/Down + Enter and read by a screen reader.
+- **Shown before a new town is made.** At the top it asks “How does one like one's slop?” (owner, 19 December 2026). It's a list of choices, one per line, played with Up/Down + Enter and read by a screen reader.
 - **Each choice shows its current pick,** and Enter opens its options:
   - every choice has "Let the seed choose" first, and that's the default;
   - a choice the seed made is shown as "seed's choice";
