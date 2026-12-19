@@ -12,7 +12,7 @@ package simulation
 // trust can grow between people outside a family. The same rules hold for
 // the player and for townsfolk, and nobody notes what they couldn't see.
 
-const gameNotedAgain = 3 * 60 // Minutes before the same game counts as news again for someone.
+var gameNotedAgain = seededNumber{"game noted again", 2 * 60, 4 * 60} // Minutes before the same game counts as news again for someone.
 
 // noteGameWitnesses notes a game that has just been played to the end.
 func (b *Town) noteGameWitnesses(event Event) {
@@ -85,7 +85,7 @@ func seated(seats []string) []string {
 // little while ago: the same game, seen through its last few turns.
 func (b *Town) notedGameLately(id string, action ActionKind, tick int64) bool {
 	entries := b.Notebooks[id]
-	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < gameNotedAgain; i-- {
+	for i := len(entries) - 1; i >= 0 && tick-entries[i].Tick < b.minutes(gameNotedAgain); i-- {
 		if entries[i].Action == action {
 			return true
 		}

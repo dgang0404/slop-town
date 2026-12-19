@@ -17,9 +17,8 @@ import "fmt"
 // The same rules hold for residents and the player. The player notices their
 // own mood: “You're in good spirits.” or “You feel low.”
 const (
-	moodVersion = 62
-	maxMood     = 3
-	moodShown   = 2 // From here, the mood is good spirits or low.
+	maxMood   = 3
+	moodShown = 2 // From here, the mood is good spirits or low.
 )
 
 func (b *Town) moodStep() int {

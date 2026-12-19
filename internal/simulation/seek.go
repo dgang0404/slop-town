@@ -52,9 +52,13 @@ func (b *Town) likelyPlace(target string, tick int64) string {
 // seeker holds for them, whichever is higher, never above 90. Only once a
 // day: missed at home too, they give up.
 const (
-	seekHomeBase = 20 // In a hundred: going on to the home of someone they don't know well.
-	seekHomeStep = 15 // In a hundred: more for each step of liking or trust.
-	seekHomeMax  = 90
+	seekHomeMax = 90
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	seekHomeStep = seededNumber{"seek home step", 10, 20} // In a hundred: more for each step of liking or trust.
+	seekHomeBase = seededNumber{"seek home base", 15, 25} // In a hundred: going on to the home of someone they don't know well.
 )
 
 // seekPlace is where this seeker looks now: the place the person is likely
@@ -75,7 +79,7 @@ func (b *Town) tryTheirHome(id, target, looked string, tick int64) bool {
 	if h == nil || h.FloorID == looked || e.SeekHomeDay == day || b.homeOf(id) == h {
 		return false
 	}
-	chance := min(seekHomeMax, seekHomeBase+seekHomeStep*max(e.Affection[target], e.Trust[target]))
+	chance := min(seekHomeMax, b.numberOf(id, seekHomeBase)+b.numberOf(id, seekHomeStep)*max(e.Affection[target], e.Trust[target]))
 	return b.chance("seek/home/"+id+"/"+target, uint64(day), uint64(100), int64(chance))
 }
 
@@ -202,7 +206,11 @@ const (
 	seekForNews   = "news"   // Why they came: to share news…
 	seekForFavour = "favour" // …to ask a favour…
 	seekForChat   = "chat"   // …or just to see how they are.
-	seekTalkEvery = 30       // Minutes between a seeker's words while they keep company.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	seekTalkEvery = seededNumber{"seek talk every", 20, 40} // Minutes between a seeker's words while they keep company.
 )
 
 // cameAbout is the line that answers why someone came: asking their news,
@@ -300,7 +308,7 @@ func (b *Town) talkWithSought(scope Scope, id, target string, tick int64) spatia
 	// On finding them, then each half hour of the visit: a question with no
 	// answer leaves nothing in either notebook, so the check below alone
 	// would let it be asked every minute.
-	if start := b.Entities[id].VisitUntil - b.visitLength(id, townDay(tick)); (tick-start)%seekTalkEvery != 0 {
+	if start := b.Entities[id].VisitUntil - b.visitLength(id, townDay(tick)); (tick-start)%b.minutesOf(id, seekTalkEvery) != 0 {
 		return spatialEffect{}
 	}
 	talk := b.pairConversation(Event{Scope: scope, Tick: tick}, id, target) // They know each other: the seeker likes them.
@@ -378,22 +386,26 @@ var seekPhraseIDs = []string{"seek-favour-shy", "seek-favour", "seek-news-warm",
 // by their nature, doubled on a free day (days_off.go). They go where that
 // person is likely to be, and may miss them, as before.
 const (
-	fondSeekOutgoing  = 40 // In a hundred, on an ordinary day.
-	fondSeekMiddling  = 25
-	fondSeekIntrovert = 12
-	fondSeekMost      = 80 // The most, on a free day.
+	fondSeekMost = 80 // The most, on a free day.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	fondSeekOutgoing  = seededNumber{"fond seek outgoing", 30, 50} // In a hundred, on an ordinary day.
+	fondSeekMiddling  = seededNumber{"fond seek middling", 18, 32}
+	fondSeekIntrovert = seededNumber{"fond seek introvert", 8, 16}
 )
 
 // fondToSeek is someone this townsperson is fond of and means to seek out
 // today, or "".
 func (b *Town) fondToSeek(id string, day int64) string {
 	e := b.Entities[id]
-	chance := fondSeekMiddling
+	chance := b.numberOf(id, fondSeekMiddling)
 	switch {
 	case e.Outgoing >= outgoingLevel:
-		chance = fondSeekOutgoing
+		chance = b.numberOf(id, fondSeekOutgoing)
 	case e.Outgoing > 0 && e.Outgoing <= introvertedLevel:
-		chance = fondSeekIntrovert
+		chance = b.numberOf(id, fondSeekIntrovert)
 	}
 	if b.dayOff(id, day) {
 		chance = min(2*chance, fondSeekMost)

@@ -17,8 +17,12 @@ import "fmt"
 // The same rules hold for the player, whose own lies can slip in front of a
 // sharp-eyed neighbour, and who never sees their own face.
 const (
-	lieHolds    = 15 // What a listener has to beat, before the liar's own skill.
 	glancedAway = "glanced_away"
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	lieHolds = seededNumber{"lie holds", 13, 17} // What a listener has to beat, before the liar's own skill.
 )
 
 // catchesLie reports whether a listener sees the liar's face slip as they
@@ -32,7 +36,7 @@ func (b *Town) catchesLie(listener, liar string, sequence uint64) bool {
 	case b.recognizes(listener, liar):
 		closeness = 1
 	}
-	return b.check("slip/"+listener+"/"+liar, sequence, lieHolds+modifier(b.charmNow(l))+modifier(l.Intellect), b.eye(listener), closeness)
+	return b.check("slip/"+listener+"/"+liar, sequence, b.numberOf(listener, lieHolds)+modifier(b.charmNow(l))+modifier(l.Intellect), b.eye(listener), closeness)
 }
 
 // lieTold is who lied to whom in this conversation, if anyone did.

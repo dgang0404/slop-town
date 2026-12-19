@@ -93,7 +93,7 @@ func (b *Town) talksOverAtTable(interrupter, speaker string, tick int64) bool {
 	if b.Entities[interrupter].Irritated == 0 {
 		return false
 	}
-	if seededSample(b.Seed, "table-talk-over-start", uint64(tick))%talkOverStart != 0 {
+	if seededSample(b.Seed, "table-talk-over-start", uint64(tick))%uint64(b.number(talkOverStart)) != 0 {
 		return false
 	}
 	circle := b.circleOf(speaker)
@@ -174,7 +174,11 @@ func (b *Town) feelTalkedOver(id, by string, circle []string, seq uint64) FeltCh
 // two readinesses decides who keeps the floor. If they win, the question is lost.
 const (
 	talkOverLevel = 8
-	talkOverStart = 3 // One question in three, they start at the same moment. A placeholder to tune.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	talkOverStart = seededNumber{"talk over start", 2, 4} // One question in this many, they start at the same moment.
 )
 
 func (b *Town) talkedOverAtTable(view Observation, question DialogueChoice, members []string) (spatialEffect, bool) {
@@ -199,7 +203,7 @@ func (b *Town) talkedOverAtTable(view Observation, question DialogueChoice, memb
 		return spatialEffect{}, false
 	}
 	// They start speaking at the same moment only some of the time.
-	if seededSample(b.Seed, "talk-over-start/"+over, uint64(b.now))%talkOverStart != 0 {
+	if seededSample(b.Seed, "talk-over-start/"+over, uint64(b.now))%uint64(b.number(talkOverStart)) != 0 {
 		return spatialEffect{}, false
 	}
 	mine, theirs := max(b.readinessIn(view.ObserverID, circle), 1), weight(over)

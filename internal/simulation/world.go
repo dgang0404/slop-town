@@ -472,60 +472,14 @@ type TownSetup struct {
 }
 
 const (
-	residentContentVersion        = 2 // The original work routine.
-	restContentVersion            = 3
-	notebookContentVersion        = 4
-	personalityContentVersion     = 5
-	practiceContentVersion        = 6
-	emotionContentVersion         = 7
-	relationshipContentVersion    = 8
-	conversationContentVersion    = 9
-	reportContentVersion          = 10
-	itemWitnessContentVersion     = 11
-	discreetTakeContentVersion    = 12
-	listenContentVersion          = 13
-	soundAccountContentVersion    = 14
-	dropSoundContentVersion       = 15
-	daylightContentVersion        = 16
-	stealthPracticeContentVersion = 17
-	coverContentVersion           = 18
-	knockContentVersion           = 19
-	examineContentVersion         = 20
-	plantContentVersion           = 21
-	harvestContentVersion         = 22
-	landmarkContentVersion        = 23
-	mailContentVersion            = 24
-	phoneContentVersion           = 25
-	supplyQuestionVersion         = 27
-	helperGreetingVersion         = 28
-	regrowthContentVersion        = 29
-	bakingContentVersion          = 30 // Learnable kneading at the prep bench.
-	groupConversationVersion      = 32 // A bystander can remember a check-in they can see.
-	answerFirstVersion            = 33 // A bystander can answer a visible check-in before the person asked.
-	secondTableVersion            = 34 // A second table talks on its own during the check-in lulls.
-	outgoingVersion               = 35 // A seeded outgoing level decides who speaks up at the second table.
-	chimeInVersion                = 36 // An outgoing person at the table answers for someone who doesn't know.
-	speakUpChanceVersion          = 37 // Outgoing is a seeded chance to answer first, not a fixed threshold.
-	tableOpenerVersion            = 38 // Outgoing weighs a seeded chance of who opens the second table's talk.
-	readinessVersion              = 39 // Readiness, the outgoing level moved by feelings, replaces it at the second table.
-	groupFeelingsVersion          = 40 // Being thanked pleases, and a silent table embarrasses; both fade and move readiness.
-	companyShiftVersion           = 41 // Familiar company makes someone readier to speak, and strangers less ready.
-	tableWaysVersion              = 42 // The player starts mid-scale, and introverted and outgoing moments offer different ways to ask.
-	cutInVersion                  = 43 // The player can cut in on the table's talk; it lands or is talked over.
-	growthVersion                 = 44 // Speaking up when introverted, or gardening alone, moves someone along the scale.
-	expressionsVersion            = 45 // Residents' feelings show in their faces, and onlookers remember what they saw.
-	talkOverVersion               = 46 // An irritated or very outgoing person at the table can talk over the player.
-	tableTalkOverVersion          = 47 // An irritated person at the table can talk over the other; talking over lets off steam.
-	calmerTalkOverVersion         = 48 // Being talked over by someone you know irritates less, and letting off steam speeds the fade.
-	affectionVersion              = 49 // Someone who pleases you is liked a little more, and liked company makes you readier to speak.
-	complainVersion               = 50 // Someone irritated complains at the table; hearing them out makes them like you, but it can wear on you.
-	trustVersion                  = 51 // Someone whose word checks out is trusted a little more, and trusted company makes you readier to speak.
-	lieVersion                    = 52 // Made-up rumors can be checked with the named witness; a lie found out costs trust, down into distrust.
-	passRumorVersion              = 53 // Residents pass on rumors they haven't checked; passing on an untrue one costs a step of trust.
-	playerWitnessVersion          = 54 // A resident's made-up rumor can name the player as its witness.
-	correctionVersion             = 55 // Someone who overhears a rumor naming them can set the record straight with whoever heard it.
-	witnessReactsVersion          = 56 // A witness whose name was used in a lie likes the teller less, and finds out when asked about it.
-	fadeVersion                   = 57 // Affection and trust fade a step toward nothing when nothing renews them.
+	notebookContentVersion     = 4
+	personalityContentVersion  = 5
+	practiceContentVersion     = 6
+	relationshipContentVersion = 8
+	groupConversationVersion   = 32 // A bystander can remember a check-in they can see.
+	affectionVersion           = 49 // Someone who pleases you is liked a little more, and liked company makes you readier to speak.
+	trustVersion               = 51 // Someone whose word checks out is trusted a little more, and trusted company makes you readier to speak.
+	fadeVersion                = 57 // Affection and trust fade a step toward nothing when nothing renews them.
 	// traitsVersion (58, in traits.go): characters have five personality traits, and Nerves sets how long unsettling feelings last.
 	// emotionalEnduranceVersion (59, in emotional_endurance.go): people wear on each other, and wearing out and recovering trains it.
 	// workerOutgoingVersion (60, in traits.go): the workers have an outgoing level too.

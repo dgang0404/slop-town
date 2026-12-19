@@ -136,7 +136,7 @@ func (b *Town) nightTrip(id string, e SpatialEntity, tick int64, act func(Propos
 			return effect, true // night_rooms.go
 		}
 	}
-	if !e.Seated && seededSample(b.Seed, "night/sit/"+id, uint64(tick))%tripPractiseOneIn == 0 {
+	if !e.Seated && seededSample(b.Seed, "night/sit/"+id, uint64(tick))%uint64(b.numberOf(id, tripPractiseOneIn)) == 0 {
 		return act(Proposal{Action: ActionRest}), true
 	}
 	return spatialEffect{}, true

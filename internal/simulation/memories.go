@@ -30,11 +30,15 @@ const (
 	maxKept      = 8
 	keptFrom     = 2 // The weakest feeling kept as a memory.
 	maxFelt      = 10
-	keptSettles  = 7 * minutesPerDay // How long a memory is kept before it nudges.
-	memoryDeath  = "death"           // Someone died.
-	memoryLie    = "lie"             // A rumor someone told them was made up.
-	memoryHelp   = "help"            // Someone gave them what they asked for.
-	memoryDrawIn = "drawn-in"        // Someone drew them into the talk.
+	memoryDeath  = "death"    // Someone died.
+	memoryLie    = "lie"      // A rumor someone told them was made up.
+	memoryHelp   = "help"     // Someone gave them what they asked for.
+	memoryDrawIn = "drawn-in" // Someone drew them into the talk.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	keptSettles = seededNumber{"kept settles", 5 * minutesPerDay, 9 * minutesPerDay} // How long a memory is kept before it nudges.
 )
 
 var memoryKinds = []string{memoryDeath, memoryLie, memoryHelp, memoryDrawIn, memoryGoal, memoryWed, memoryQuarel}
@@ -162,7 +166,7 @@ func (b *Town) advanceMemories(tick int64) {
 		p := b.Entities[id]
 		var kept []KeptMemory
 		for i, k := range p.Kept {
-			if k.Settled || tick-k.Tick < keptSettles {
+			if k.Settled || tick-k.Tick < b.minutes(keptSettles) {
 				continue
 			}
 			if kept == nil {

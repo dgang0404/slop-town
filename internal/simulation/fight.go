@@ -27,16 +27,20 @@ import (
 //     officer who sees it comes, as to a shout.
 //   - A fight is heard, as a scuffle, five squares off.
 const (
-	downAt     = 6   // Wounds at which someone goes down.
-	mostHurt   = 8   // The most wounds anyone carries.
-	healEvery  = 120 // Minutes for a wound to heal a step.
-	reactFor   = 10  // Minutes someone keeps up a reaction to a fight.
-	keepFights = 60  // Minutes a fight stays in the town's mind, for now.
+	downAt   = 6 // Wounds at which someone goes down.
+	mostHurt = 8 // The most wounds anyone carries.
 
 	ActionAttack ActionKind     = "attack"
 	SightAttack  ActionKind     = "hit"      // Seeing someone hit someone else.
 	SightSwing   ActionKind     = "swing_at" // In the journal only: a blow at the player that missed.
 	Scuffle      PerceptionKind = "scuffle"
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	reactFor   = seededNumber{"react for", 8, 15}    // Minutes someone keeps up a reaction to a fight.
+	keepFights = seededNumber{"keep fights", 45, 90} // Minutes a fight stays in the town's mind, for now.
+	healEvery  = seededNumber{"heal every", 90, 150} // Minutes for a wound to heal a step.
 )
 
 // Fight is one blow, landed or not, remembered for a while.
@@ -94,7 +98,7 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spa
 	roll := 1 + int(seededSample(b.Seed, "attack/"+view.ObserverID+"/"+target, uint64(b.now))%20)
 	defence := 8 + (atLeastOne(them.Coordination)+atLeastOne(them.Perception))/4
 	if b.isOfficer(target) { // Recruits too (join_law.go).
-		defence += lawDefence // The law is hard to land a blow on (arrest.go).
+		defence += b.numberOf(target, lawDefence) // The law is hard to land a blow on (arrest.go).
 	}
 	damage := 0
 	defence += b.fightingEdge(them) // master.go
@@ -184,7 +188,7 @@ func (b *Town) struck(event Event) {
 	b.trustLess(victim, attacker, 2)
 	b.coolTo(victim, attacker)
 	b.coolTo(victim, attacker)
-	b.Fights = append(slices.DeleteFunc(slices.Clone(b.Fights), func(f Fight) bool { return event.Tick-f.Tick > keepFights }),
+	b.Fights = append(slices.DeleteFunc(slices.Clone(b.Fights), func(f Fight) bool { return event.Tick-f.Tick > b.minutes(keepFights) }),
 		Fight{Attacker: attacker, Victim: victim, At: event.Payload.Destination, Tick: event.Tick, Harm: b.harmRecorded(event)})
 	b.reactToFight(victim, attacker, victim, event.Tick)
 	if e.down() {
@@ -306,7 +310,7 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		return spatialEffect{}, false
 	}
 	r := b.Reactions[i]
-	if tick-r.Since > reactFor {
+	if tick-r.Since > b.minutesOf(id, reactFor) {
 		b.endReaction(id)
 		return spatialEffect{}, false
 	}
@@ -357,12 +361,12 @@ func (b *Town) stillFighting(id string, tick int64) bool {
 	return slices.ContainsFunc(b.Fights, func(f Fight) bool { return f.Attacker == id && tick-f.Tick <= 1 })
 }
 
-// heal takes a step off wounds two hours old.
+// heal takes a step off wounds about two hours old.
 func (b *Town) heal(tick int64) {
 	b.letDeedGo(tick)  // rewind.go
 	b.mysteryLaw(tick) // mystery_law.go
 	for id, e := range b.Entities {
-		if e.Hurt > 0 && tick-e.HurtTick >= healEvery {
+		if e.Hurt > 0 && tick-e.HurtTick >= b.minutesOf(id, healEvery) {
 			e.Hurt, e.HurtTick = e.Hurt-1, tick
 			b.Entities[id] = e
 		}
@@ -382,7 +386,7 @@ func downAllows(action ActionKind) bool {
 // hour: what the one who shouted can tell an officer.
 func (b *Town) foughtNear(at CellPosition, tick int64) bool {
 	return slices.ContainsFunc(b.Fights, func(f Fight) bool {
-		return tick-f.Tick <= answerFor && f.At.FloorID == at.FloorID && chebyshev(f.At, at) <= shoutReach
+		return tick-f.Tick <= b.minutes(answerFor) && f.At.FloorID == at.FloorID && chebyshev(f.At, at) <= shoutReach
 	})
 }
 

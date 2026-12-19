@@ -15,8 +15,12 @@ var passingByPhraseIDs = []string{"wait-passes-by"}
 // `keep waiting`). The same rule holds for anyone waiting.
 const (
 	passerOutOf = 20 // Noticing is out of this.
-	passerKnown = 4
-	passerDear  = 8
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	passerKnown = seededNumber{"passer known", 3, 5}
+	passerDear  = seededNumber{"passer dear", 7, 9}
 )
 
 // catchesPasser reports whether someone waiting notices a townsperson going by close.
@@ -24,9 +28,9 @@ func (b *Town) catchesPasser(waiter, passer string, tick int64) bool {
 	chance := b.noticing(waiter)
 	switch {
 	case b.isFamily(waiter, passer) || b.likes(waiter, passer):
-		chance += passerDear
+		chance += b.numberOf(waiter, passerDear)
 	case b.recognizes(waiter, passer):
-		chance += passerKnown
+		chance += b.numberOf(waiter, passerKnown)
 	}
 	return b.chance("passer/"+waiter+"/"+passer, uint64(tick), uint64(passerOutOf), int64(chance))
 }

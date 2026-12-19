@@ -23,8 +23,12 @@ import (
 const (
 	rumorIntent = "rumor"
 	lieCost     = 2           // A lie found out costs more trust than a true account earns.
-	rumorChance = 12          // A resident makes up a rumor at one table talk in 12, or two in 12 to someone they distrust. A placeholder to tune.
 	rumoredAct  = " sit down" // Passed rumors and table retellings; matches catalog rumor-sit-down on new towns.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	rumorChance = seededNumber{"rumor chance", 10, 16} // A resident makes up a rumor at one table talk in this many, or two to someone they distrust.
 )
 
 func (e NotebookEntry) rumorNote() bool { return e.Witness != "" || e.Denied }
@@ -104,7 +108,7 @@ func (b *Town) residentRumor(speaker, listener string, tick int64) string {
 	if b.distrusts(speaker, listener) {
 		odds++
 	}
-	if !b.chance("rumor/"+speaker, uint64(tick), uint64(rumorChance), int64(odds)) {
+	if !b.chance("rumor/"+speaker, uint64(tick), uint64(b.numberOf(speaker, rumorChance)), int64(odds)) {
 		return ""
 	}
 	circle := b.circleOf(speaker)
@@ -407,7 +411,11 @@ func (b *Town) validRumorNote(owner string, e NotebookEntry) error {
 const (
 	passRumorIntent = "pass_rumor"
 	passCost        = 1
-	passChance      = 2 // A resident passes on a rumor at one talk in 2. A placeholder to tune.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	passChance = seededNumber{"pass chance", 1, 3} // A resident passes on a rumor at one talk in this many.
 )
 
 func (b *Town) rumorCost(from string) int {
@@ -505,7 +513,7 @@ func (b *Town) passRumor(view Observation, listener string, line SpeechLine) (sp
 // residentPassRumor is the rumor a resident passes on at this talk, if any.
 // They don't pass on one about someone they like.
 func (b *Town) residentPassRumor(speaker, listener string, tick int64) (NotebookEntry, bool) {
-	if seededSample(b.Seed, "pass-rumor/"+speaker, uint64(tick))%passChance != 0 {
+	if seededSample(b.Seed, "pass-rumor/"+speaker, uint64(tick))%uint64(b.numberOf(speaker, passChance)) != 0 {
 		return NotebookEntry{}, false
 	}
 	for _, e := range b.passable(speaker, listener) {

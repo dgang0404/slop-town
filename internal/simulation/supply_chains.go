@@ -137,16 +137,20 @@ const (
 	breakShort, breakLate   = "short", "late"
 	breakDropped            = "dropped"
 	missedLeast, missedMost = 30, 60 // Minutes overdue before a business notices: seeded for each.
-	helpSteadies            = 3      // In a hundred, off a link's chance of a bad day, for each earlier help.
 	breakFloor              = 2      // The least chance of a bad day, however steady.
 	betterWayLeast          = 2      // Helps before a better way is found: seeded for each link,
 	betterWayMost           = 4      // up to this many.
 	soonerLeast, soonerMost = 15, 45 // Minutes sooner, once it is.
 	handsLeast, handsMost   = 2, 3   // Bad days in the last week before another pair of hands.
 	handsWeek               = 7
-	deliveryAfterOpen       = 30 // Minutes after both places open before a delivery sets off.
-	deliveryBeforeEnd       = 90 // Minutes before either closes, or the carrier's shift ends, by when it has set off.
-	deliveryShiftLead       = 15 // Minutes into the carrier's shift before they set off.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	helpSteadies      = seededNumber{"help steadies", 2, 4}          // In a hundred, off a link's chance of a bad day, for each earlier help.
+	deliveryShiftLead = seededNumber{"delivery shift lead", 10, 20}  // Minutes into the carrier's shift before they set off.
+	deliveryBeforeEnd = seededNumber{"delivery before end", 75, 105} // Minutes before either closes, or the carrier's shift ends, by when it has set off.
+	deliveryAfterOpen = seededNumber{"delivery after open", 20, 40}  // Minutes after both places open before a delivery sets off.
 )
 
 // Delivery is a delivery under way: what is carried, by whom, to which
@@ -192,7 +196,7 @@ type supplyChain struct {
 // breakOn is what goes wrong with this business's supply today, if anything.
 func (b *Town) breakOn(bz *Business, day int64) string {
 	chance := breakLeast + int(seededSample(b.Seed, "chain/reliability/"+bz.FloorID, 0)%(breakMost-breakLeast+1))
-	chance = max(breakFloor, chance-helpSteadies*b.helpsWith(bz.FloorID, day)) // Steadier for the help it's had.
+	chance = max(breakFloor, chance-b.numberOf(bz.FloorID, helpSteadies)*b.helpsWith(bz.FloorID, day)) // Steadier for the help it's had.
 	if !b.chance("chain/break/"+bz.FloorID, uint64(day), uint64(100), int64(chance)) {
 		return ""
 	}
@@ -371,10 +375,10 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 			continue
 		}
 		opens, closes := b.chainHours(bz)
-		lo, end := opens+deliveryAfterOpen, closes
+		lo, end := opens+b.minutes(deliveryAfterOpen), closes
 		if s := b.businessOn(from.floor); s != nil {
 			sk := b.kindOf(s)
-			lo, end = max(lo, int64(sk.Opens*60+deliveryAfterOpen)), min(end, int64(sk.Closes*60))
+			lo, end = max(lo, int64(sk.Opens*60+b.number(deliveryAfterOpen))), min(end, int64(sk.Closes*60))
 		}
 		first := b.firstCarrier(bz.FloorID, from.carriers, day)
 		broken, hands := b.breakOn(bz, day), b.extraHands(bz, day)
@@ -388,7 +392,7 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 			if !ok {
 				continue
 			}
-			earliest, latest := max(lo, start+deliveryShiftLead), min(end, stop)-deliveryBeforeEnd
+			earliest, latest := max(lo, start+b.minutes(deliveryShiftLead)), min(end, stop)-b.minutes(deliveryBeforeEnd)
 			if latest <= earliest {
 				continue // Not on shift while both are open.
 			}
@@ -489,7 +493,7 @@ func (b *Town) supplyRounds(tick int64) {
 		if minute == b.noticedAt(c) {
 			b.askForDelivery(c, id, day)
 		}
-		if !sent && c.broken != breakShort && minute == c.expected && minute < c.until-deliveryBeforeEnd && !b.carrierFree(c, day) {
+		if !sent && c.broken != breakShort && minute == c.expected && minute < c.until-b.minutes(deliveryBeforeEnd) && !b.carrierFree(c, day) {
 			sent = b.setAside(c, id, tick, minute) // The carrier is late or off: it waits to go.
 		}
 		waiting := slices.IndexFunc(b.Deliveries, func(d Delivery) bool { return d.Item == id && d.Waiting })
@@ -500,7 +504,7 @@ func (b *Town) supplyRounds(tick int64) {
 			// The source ran short: its people know from when it would have gone.
 			b.Shortages = append(b.Shortages, Shortage{Floor: c.supplier.floor, Day: day, Goods: c.goods, Other: c.customer.FloorID, Short: true})
 		}
-		if !sent && minute == c.until-deliveryBeforeEnd {
+		if !sent && minute == c.until-b.minutes(deliveryBeforeEnd) {
 			// Never set off: the source ran short, or the carrier wasn't at
 			// work, or was held up too long.
 			b.wentWithout(c.customer.FloorID, c.goods, day)
@@ -508,7 +512,7 @@ func (b *Town) supplyRounds(tick int64) {
 		}
 		// It sets off once the carrier is at work from its time, while
 		// there's still time to get there.
-		if sent && waiting < 0 || waiting >= 0 && b.Deliveries[waiting].Helper != "" || c.broken == breakShort || minute < c.minute || minute >= c.until-deliveryBeforeEnd {
+		if sent && waiting < 0 || waiting >= 0 && b.Deliveries[waiting].Helper != "" || c.broken == breakShort || minute < c.minute || minute >= c.until-b.minutes(deliveryBeforeEnd) {
 			continue
 		}
 		e := b.Entities[c.carrier]

@@ -30,7 +30,7 @@ func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
 				// A stranger at the door: they step out to see who it is,
 				// and stay a few minutes to talk (talk_pause.go).
 				host.Placement.Cell, host.Seated, host.HiddenBehind = home.Outside, false, ""
-				host.PausedUntil = b.now + talkPause
+				host.PausedUntil = b.now + b.minutes(talkPause)
 				b.Entities[id] = host
 				effect.message += "\n" + capitalize(b.called(id)) + " opens the door and steps out to see who it is."
 				return
@@ -44,7 +44,7 @@ func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
 		effect.payload.Destination = home.Entry
 		effect.message += "\n" + capitalize(b.called(id)) + " opens the door and lets you in."
 		if b.isTownsfolk(id) {
-			host.PausedUntil = b.now + talkPause // A host stays with the visitor they let in (depth.go).
+			host.PausedUntil = b.now + b.minutes(talkPause) // A host stays with the visitor they let in (depth.go).
 			b.Entities[id] = host
 		}
 		return

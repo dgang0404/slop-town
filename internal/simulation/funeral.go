@@ -24,16 +24,20 @@ const (
 	funeralLatest   = 3  // …drawn from the seed in between.
 	funeralEarliest = 10 // The hour it starts, from ten…
 	funeralLatestAt = 15 // …to three in the afternoon.
-	funeralLength   = 45 // Minutes from the start to the burial.
-	gatherBefore    = 40 // Minutes before the start that mourners set out.
-	fetchBefore     = 90 // Minutes before the start that the body is fetched.
 	reckonSoonest   = 1  // Days after the burial before the culprit's reckoning…
 	reckonLatest    = 3  // …drawn from the seed in between.
-	reckonUnburied  = 7  // Days after the body was found, if it was never buried.
 
 	BodyToGraveyard            = "body_to_graveyard"
 	BodyBuried                 = "body_buried"
 	SightBurial     ActionKind = "laid_to_rest" // Being there when the dead are buried.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	reckonUnburied = seededNumber{"reckon unburied", 5, 9}  // Days after the body was found, if it was never buried.
+	gatherBefore   = seededNumber{"gather before", 30, 50}  // Minutes before the start that mourners set out.
+	funeralLength  = seededNumber{"funeral length", 35, 60} // Minutes from the start to the burial.
+	fetchBefore    = seededNumber{"fetch before", 75, 110}  // Minutes before the start that the body is fetched.
 )
 
 // funeralTickFor is when the funeral starts, settled at the laying-out.
@@ -47,7 +51,7 @@ func (b *Town) funeralTickFor(laidOut int64) int64 {
 // included, and the dead not yet buried.
 func (b *Town) funeralOn(tick int64) bool {
 	m := b.Mystery
-	return m != nil && m.FuneralTick != 0 && m.Buried == 0 && tick >= m.FuneralTick-gatherBefore
+	return m != nil && m.FuneralTick != 0 && m.Buried == 0 && tick >= m.FuneralTick-b.minutes(gatherBefore)
 }
 
 // funeralPlace is the floor the funeral is held on: the graveyard, or the
@@ -177,7 +181,7 @@ func (b *Town) funeralTurn(scope Scope, id string, tick int64) (spatialEffect, b
 	place := b.funeralPlace()
 	at := e.Placement.Cell
 	if at.FloorID == place {
-		if tick >= m.FuneralTick+funeralLength && b.funeralLead(place) == id {
+		if tick >= m.FuneralTick+b.minutes(funeralLength) && b.funeralLead(place) == id {
 			return b.bury(id, e, place), true
 		}
 		if effect, ok := b.gravesideTurn(scope, id, tick); ok {
@@ -324,7 +328,7 @@ func (b *Town) reckoningTick() int64 {
 	if m.Buried != 0 {
 		return m.Buried + minutesPerDay*(reckonSoonest+int64(seededSample(b.Seed, "mystery/reckoning", uint64(m.Buried))%(reckonLatest-reckonSoonest+1)))
 	}
-	return m.FoundTick + reckonUnburied*minutesPerDay
+	return m.FoundTick + b.minutes(reckonUnburied)*minutesPerDay
 }
 
 func (b *Town) validBurialSighting(owner string, e NotebookEntry) error {

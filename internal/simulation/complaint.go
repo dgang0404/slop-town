@@ -22,7 +22,11 @@ const (
 	complaintReply = "That sounds hard."
 	hearOutWords   = "That sounds hard. What happened?"
 	hearOutReply   = "Thanks for listening."
-	wearChance     = 4 // A complaint wears on the listener with chance (1 + complaints heard lately + 1 if irritated) in 4. A placeholder to tune.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	wearChance = seededNumber{"wear chance", 3, 5} // A complaint wears on the listener with chance (1 + complaints heard lately + 1 if irritated) in this many.
 )
 
 // complains reports whether this person complains when they start the table's talk.
@@ -99,7 +103,7 @@ func (b *Town) wearsOn(listener string, tick int64) bool {
 	if e.Irritated > 0 {
 		odds++
 	}
-	return b.chance("wears-on/"+listener, uint64(tick), uint64(wearChance), int64(odds))
+	return b.chance("wears-on/"+listener, uint64(tick), uint64(b.numberOf(listener, wearChance)), int64(odds))
 }
 
 // advanceComplaints applies this turn's complaints and hearing-outs. It runs

@@ -30,8 +30,12 @@ import (
 // “felt:pleased”. A stage can ask for the same person as the stage before,
 // as falling for someone you've met does.
 const (
-	playShapeEvery = 2 // The play gives the day's line on about one day in this many.
-	maxStages      = 8
+	maxStages = 8
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	playShapeEvery = seededNumber{"play shape every", 2, 3} // The play gives the day's line on about one day in this many.
 )
 
 // Play is one of Shakespeare's plays, as a story shape.
@@ -437,7 +441,7 @@ func (p PlayProgress) stageOn(day int64) int {
 func (b *Town) playOpening(p PlayProgress, tick int64) string {
 	day := townDay(tick)
 	stage := p.stageOn(day)
-	if !quoteShakespeare || stage < 0 || seededSample(b.Seed, "play/line", uint64(day))%playShapeEvery != 0 {
+	if !quoteShakespeare || stage < 0 || seededSample(b.Seed, "play/line", uint64(day))%uint64(b.number(playShapeEvery)) != 0 {
 		return ""
 	}
 	lines := p.Play.Stages[stage].Lines

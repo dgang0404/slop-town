@@ -11,9 +11,11 @@ import (
 )
 
 // Each business draws help from adults still available after the posts are filled.
-const (
-	mostHelpers  = 3 // The most helpers a business has.
-	shiftOverlap = 60
+const ()
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	shiftOverlap = seededNumber{"shift overlap", 40, 80} // Minutes the two halves of a day share.
 )
 
 // staffOf is everyone who works at a business: its keeper first.
@@ -42,9 +44,9 @@ func (b *Town) shiftOf(bz *Business, id string) (start, end int64) {
 	}
 	middle := (start + end) / 2
 	if seededSample(b.Seed, "work/shift/"+id, 0)%2 == 0 {
-		return start, min(end, middle+shiftOverlap/2) // The morning's.
+		return start, min(end, middle+b.minutes(shiftOverlap)/2) // The morning's.
 	}
-	return max(start, middle-shiftOverlap/2), end // The afternoon's.
+	return max(start, middle-b.minutes(shiftOverlap)/2), end // The afternoon's.
 }
 
 // validHelpers checks the helpers: grown-up townsfolk, none working
@@ -70,8 +72,7 @@ func (b *Town) validHelpers(workers map[string]bool) error {
 
 // Hands share the work of the permanent posts.
 const (
-	fewestHands = 2
-	mostHands   = 4
+	mostHands = 4
 
 	// In a sized town, a big town draws from more kinds of business
 	// than a small one, has more of them, and its workplace hires hands in
@@ -147,9 +148,9 @@ func (b *Town) handShift(h *Hand) (start, end int64) {
 	}
 	middle := (start + end) / 2
 	if seededSample(b.Seed, "work/shift/"+h.ID, 0)%2 == 0 {
-		return start, min(end, middle+shiftOverlap/2)
+		return start, min(end, middle+b.minutes(shiftOverlap)/2)
 	}
-	return max(start, middle-shiftOverlap/2), end
+	return max(start, middle-b.minutes(shiftOverlap)/2), end
 }
 
 // workShiftOf is a townsperson's shift today at a business or the

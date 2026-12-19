@@ -19,9 +19,8 @@ import "net/url"
 // Practice never decides whether the work happens: a worker at any level, or
 // any outgoing level, does the same round.
 const (
-	jobsVersion = 70
-	jobGap      = minutesPerDay // Minutes between sessions of practice from work.
-	maxStat     = 10            // Every stat's top level.
+	jobGap  = minutesPerDay // Minutes between sessions of practice from work.
+	maxStat = 10            // Every stat's top level.
 )
 
 // statPractice gives a stat's level, its count of sessions, and when the last

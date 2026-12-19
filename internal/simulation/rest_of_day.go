@@ -24,7 +24,7 @@ func (b *Town) quietMoments(from, to int64, after bool, placeAt func(from, to in
 		if t < to && b.partOfDay(t) == b.partOfDay(start) {
 			continue
 		}
-		if t-start >= quietGap {
+		if t-start >= b.minutes(quietGap) {
 			out = append(out, StoryMoment{Quiet: true, From: start, To: t, Part: b.partOfDay(start), Place: placeAt(start, t)})
 		}
 		start = t

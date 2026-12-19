@@ -18,11 +18,10 @@ import (
 // session of practice, at most one an hour on town time, by the rule the
 // other stats use. Avoiding a blow waits for fights.
 const (
-	coordinationVersion = 68
-	maxCoordination     = 10
-	middleCoordination  = 5
-	deftLevel           = 7 // From here, a clattering thing goes down quietly.
-	stealthPerLevel     = 2
+	maxCoordination    = 10
+	middleCoordination = 5
+	deftLevel          = 7 // From here, a clattering thing goes down quietly.
+	stealthPerLevel    = 2
 )
 
 // startingCoordination is where the player starts on each level.

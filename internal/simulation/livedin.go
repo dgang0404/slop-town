@@ -10,8 +10,10 @@ package simulation
 //     someone it leaves unmoved (react.go).
 //   - Someone whose spirits have hit bottom, as at a death at home, stays in
 //     that day rather than going out (outings.go).
-const (
-	livedInLeg = 60 // Minutes at each station of the workers' routine.
+//
+// Seeded: each draws its own (seeded_number.go).
+var (
+	livedInLeg = seededNumber{"lived in leg", 45, 75} // Minutes at each station of the workers' routine.
 )
 
 // grieving reports whether someone is too low to go out today.

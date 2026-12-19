@@ -24,11 +24,14 @@ import (
 //     someone taken away remembers it, tells it on, and trusts them less; so
 //     does anyone who hears it from someone they trust.
 const (
-	lawDefence = 6       // How much harder an officer is to land a blow on.
-	pursueFor  = 3 * 60  // Minutes the law keeps after an offender.
-	mostServed = 12 * 60 // The longest anyone is held.
-
 	SightArrest ActionKind = "taken_away" // Seeing an officer take someone away.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	pursueFor  = seededNumber{"pursue for", 2 * 60, 4 * 60}   // Minutes the law keeps after an offender.
+	mostServed = seededNumber{"most served", 8 * 60, 16 * 60} // The longest anyone is held.
+	lawDefence = seededNumber{"law defence", 4, 8}            // How much harder an officer is to land a blow on.
 )
 
 // Offence is the town's record of someone taken away for a fight.
@@ -42,7 +45,7 @@ type Offence struct {
 // how much harm they did in it.
 func (b *Town) started(at CellPosition, tick int64) (offender, victim string, harm int) {
 	for _, f := range b.Fights {
-		if tick-f.Tick > answerFor || f.At.FloorID != at.FloorID || chebyshev(f.At, at) > shoutReach {
+		if tick-f.Tick > b.minutes(answerFor) || f.At.FloorID != at.FloorID || chebyshev(f.At, at) > shoutReach {
 			continue
 		}
 		if offender == "" {
@@ -84,7 +87,7 @@ func (b *Town) fetchLaw(at CellPosition, caller string, tick int64) bool {
 // reaching them.
 func (b *Town) pursue(id string, e SpatialEntity, c Callout, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	them := b.Entities[c.Offender]
-	if them.HeldUntil > 0 || them.Kind != Actor || tick-c.Since > pursueFor && !c.ForGood {
+	if them.HeldUntil > 0 || them.Kind != Actor || tick-c.Since > b.minutes(pursueFor) && !c.ForGood {
 		b.endCallout(id)
 		return spatialEffect{}, false
 	}
@@ -125,7 +128,7 @@ func (b *Town) pursue(id string, e SpatialEntity, c Callout, tick int64, act fun
 
 // arrest is an officer taking someone to the cell.
 func (b *Town) arrest(id string, e SpatialEntity, c Callout) spatialEffect {
-	served := int64(min(60*(1+c.Harm), mostServed))
+	served := int64(min(60*(1+c.Harm), b.number(mostServed)))
 	forGood := ""
 	if c.ForGood {
 		served, forGood = heldForGood, "for_good" // A named culprit (mystery_law.go).

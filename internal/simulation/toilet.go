@@ -27,7 +27,7 @@ import (
 // ActionToilet goes to the toilet, where there is one to use.
 const ActionToilet ActionKind = "toilet"
 
-const toiletTakes = 2 // Minutes someone is in there.
+var toiletTakes = seededNumber{"toilet takes", 2, 4} // Minutes someone is in there.
 
 // customerToiletKinds are the places with one for their customers.
 var customerToiletKinds = append(slices.Clone(tableKinds), "restaurant", "cookhouse")
@@ -134,7 +134,7 @@ func (b *Town) toiletHere(id string) bool {
 func (b *Town) toiletTaken(id string, tick int64) bool {
 	at := b.Entities[id].Placement.Cell
 	for other, o := range b.Entities {
-		if other == id || o.ToiletWent == 0 || tick+1-o.ToiletWent >= toiletTakes || o.Placement.Cell.FloorID != at.FloorID {
+		if other == id || o.ToiletWent == 0 || tick+1-o.ToiletWent >= b.minutesOf(other, toiletTakes) || o.Placement.Cell.FloorID != at.FloorID {
 			continue
 		}
 		if !b.outdoors(at) || inReach(at, o.Placement.Cell) {

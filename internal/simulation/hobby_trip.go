@@ -21,7 +21,11 @@ const (
 	tripFrom, tripSpread     = 17 * 60, 150 // Minutes: the evening a trip may start, from 17:00 to 19:30.
 	tripStayMin, tripStayMax = 45, 120      // Minutes at the spot.
 	tripLatest               = 21 * 60      // Home by then, whatever.
-	tripPractiseOneIn        = 8            // An idle minute at the spot: a one-in-this chance of practising.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	tripPractiseOneIn = seededNumber{"trip practise one in", 6, 10} // An idle minute at the spot: a one-in-this chance of practising.
 )
 
 // tripChance is how likely, in a hundred, this person is to go out on an
@@ -97,7 +101,7 @@ func (b *Town) hobbyTrip(id string, e SpatialEntity, tick int64, act func(Propos
 		e.TripUntil = tick + int64(tripStayMin) + int64(seededSample(b.Seed, "trip/stay/"+id, uint64(day))%(tripStayMax-tripStayMin+1))
 		b.Entities[id] = e
 	}
-	if seededSample(b.Seed, "trip/practise/"+id, uint64(tick))%tripPractiseOneIn == 0 {
+	if seededSample(b.Seed, "trip/practise/"+id, uint64(tick))%uint64(b.numberOf(id, tripPractiseOneIn)) == 0 {
 		return act(Proposal{Action: hobbyAction(e.TripKind)}), true
 	}
 	return spatialEffect{}, true // A free moment at the spot.
@@ -118,13 +122,13 @@ func (b *Town) validHobbyTrip(id string, e SpatialEntity) error {
 
 // practiceSeenFor is how long one sighting of someone practising a hobby
 // stands for the whole of it: a new session within it isn't news.
-const practiceSeenFor = 2 * 60
+var practiceSeenFor = seededNumber{"practice seen for", 90, 3 * 60}
 
 // sawPracticeLately reports whether this witness already saw that person
 // practise that hobby a little while ago.
 func (b *Town) sawPracticeLately(witness string, seen NotebookEntry) bool {
 	entries := b.Notebooks[witness]
-	for i := len(entries) - 1; i >= 0 && seen.Tick-entries[i].Tick < practiceSeenFor; i-- {
+	for i := len(entries) - 1; i >= 0 && seen.Tick-entries[i].Tick < b.minutes(practiceSeenFor); i-- {
 		if entries[i].Subject == seen.Subject && entries[i].Action == seen.Action {
 			return true
 		}

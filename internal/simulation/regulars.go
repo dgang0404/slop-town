@@ -24,7 +24,11 @@ const (
 	regularReach    = 3  // Within a short chat's reach, as small talk is.
 	regularAfterMin = 2  // Days sharing a place before they're regulars.
 	regularAfterMax = 4
-	regularWarm     = 10 // In a hundred, added to a regular's readiness to warm.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	regularWarm = seededNumber{"regular warm", 5, 15} // In a hundred, added to a regular's readiness to warm.
 )
 
 // noticeRegulars has each townsperson out and about note who shares their

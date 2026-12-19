@@ -19,8 +19,12 @@ import (
 // can ring the station's number from a phone: an officer at the desk
 // answers, if one is there.
 const (
-	patrolLeg    = 20 // Minutes an officer spends on each leg of a patrol.
 	fewestOnDuty = 2
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	patrolLeg = seededNumber{"patrol leg", 15, 30} // Minutes an officer spends on each leg of a patrol.
 )
 
 // baseLawOffice is the law of a town made without the catalog.
@@ -183,7 +187,7 @@ func (b *Town) beat(id string, tick int64) CellPosition {
 	for i := range b.Businesses {
 		fronts = append(fronts, b.Businesses[i].Outside)
 	}
-	return fronts[seededSample(b.Seed, "law/beat/"+id, uint64(tick/patrolLeg))%uint64(len(fronts))]
+	return fronts[seededSample(b.Seed, "law/beat/"+id, uint64(tick/b.minutesOf(id, patrolLeg)))%uint64(len(fronts))]
 }
 
 // lawContact is the station's number, which everyone knows.

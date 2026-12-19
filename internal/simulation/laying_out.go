@@ -39,7 +39,7 @@ func (b *Town) deadLaidOut() bool { return b.Mystery != nil && b.Mystery.LaidOut
 // sendBearer picks an officer, once the time comes, to fetch the body.
 func (b *Town) sendBearer(tick int64) {
 	m := b.Mystery
-	if b.layingOutOn() && m.LaidOut != 0 && m.Buried == 0 && m.Bearer == "" && b.graveyard() != nil && !b.atGraveyard() && tick >= m.FuneralTick-fetchBefore {
+	if b.layingOutOn() && m.LaidOut != 0 && m.Buried == 0 && m.Bearer == "" && b.graveyard() != nil && !b.atGraveyard() && tick >= m.FuneralTick-b.minutes(fetchBefore) {
 		if id := b.fetchBearer(); id != "" {
 			next := *m
 			next.Bearer = id // To bring the body to the graveyard (funeral.go).

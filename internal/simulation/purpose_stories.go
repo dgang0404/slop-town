@@ -85,7 +85,7 @@ func (b *Town) drawPurpose(stream string, used map[string]bool) (Purpose, bool) 
 	p := Purpose{Kind: kind, Story: story.id, Keeper: keeper, Other: people[0], Witness: people[1], Trace: trace}
 	p.Known = map[string][]string{p.Keeper: {partKeeper}, p.Other: {partOther}, p.Witness: {partWitness}}
 	if kind == purposeDecision {
-		p.Decides = tickAt(int64(b.rangeFor(stream+"/decides", decisionLeast, decisionMost)), decisionMinute)
+		p.Decides = tickAt(int64(b.rangeFor(stream+"/decides", decisionLeast, decisionMost)), b.minutesOf(stream, decisionMinute))
 		if b.handsOn(p) { // It goes to someone without a place of their own.
 			i := slices.IndexFunc(people, func(id string) bool { return !b.worksShifts(id) })
 			if i < 0 {

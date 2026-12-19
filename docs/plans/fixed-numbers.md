@@ -1,0 +1,140 @@
+# The simulation's fixed numbers
+
+Roadmap step 9, the [full-town clean-up](full-town-cleanup.md)'s step 5, 19 December 2026. Every constant in `internal/simulation` that isn't a word is listed here once, under why it is fixed. `TestEveryConstantHasAReason` reads this page: a new constant without a place here, or a name here that is gone from the code, fails it.
+
+**A new tuning number is not a constant.** Write it as a `seededNumber` (`seeded_number.go`): a least and a most, drawn by `b.number` for the town or `b.numberOf` for one person, place or thing. A constant needs a reason below.
+
+**A pack's to change:** none of these. The numbers packs change are already data: activities and their needs, what people care about, wares, weapons, goals, lists of places and their hours ([content packs](../content-packs.md)), and no pack number is left as a constant.
+
+## Structural: the clock and the calendar
+
+How a day and a week are put together. Places, meals and evenings hang from these, and each person's own minute is drawn around them.
+
+`minutesPerDay`, `dayStartMinute`, `weekLength`, `seasonsPerYear`, `seasonMinutes`, `openingMinute`, `closingMinute`, `layingMinute`, `breakfastLatest`, `nightEndMinute`, `lateBed`, `lateBedEnd`, `closeFrom`, `showFrom`, `footballEveningFrom`, `footballEveningUntil`, `tripLatest`, `foundMinute`, `disposeFrom`, `crimeGivesUp`, `pullFeltFrom`, `needCheck`, `handsWeek`, `jobGap`, `fullNight`, `overslept`
+
+## Structural: the top, the middle and the steps of a scale
+
+Every stat, trait and feeling runs on one scale, and its named steps (introverted, warm, deft) mean the same for everyone. Where a person stands on the scale is what the seed varies.
+
+`maxAffection`, `likedLevel`, `trustedLevel`, `maxCharm`, `smoothingLevel`, `firstImpressionLvl`, `charmBold`, `charmTimid`, `maxCoordination`, `middleCoordination`, `deftLevel`, `stealthPerLevel`, `maxEmotionalEndurance`, `maxIntellect`, `thoughtfulLevel`, `quickLearnerLevel`, `recipeBookLevel`, `maxPerception`, `keenEarsLevel`, `sharpEyesLevel`, `maxOutgoing`, `introvertedLevel`, `outgoingLevel`, `middleOutgoing`, `maxStrength`, `maxStat`, `maxFighting`, `teachFrom`, `fitForLaw`, `handNeed`, `showSkill`, `learnedLevel`, `traitMiddle`, `focusedLevel`, `calmLevel`, `maxMood`, `moodShown`, `moodBluntBelow`, `moodSoftFrom`, `moodAnxiousAt`, `maxFeeling`, `maxFelt`, `keptFrom`, `maxValue`, `heldValue`, `strongNeed`, `maxDrawn`, `drawnAskFloor`, `drawnAskCeil`, `talkOverLevel`, `bugSkillMost`, `bugLoveAt`, `bugCreepAt`, `bugQuickEye`, `sleepWorst`, `sleepBest`, `fatigueLimit`, `downAt`, `mostHurt`, `admiration`, `hardship`, `control`, `fault`, `extremes`, `flare`, `denial`, `shadowCount`, `Unsatisfactory`, `Satisfactory`, `BeyondSatisfactory`, `mishap`, `poor`, `partial`, `sound`, `fine`, `denseBatch`, `plainBatch`, `goodBatch`, `excellentBatch`
+
+## Structural: the size of one step
+
+One step of trust, liking or practice, and what counts as a bigger one. How often a step comes, and how long it lasts, is seeded.
+
+`overheardWrong`, `lieCost`, `passCost`, `kinStep`, `answeredUp`, `admittedUp`, `aloneInGarden`, `trainedBouts`, `trainedSessions`, `strengthPracticeGap`, `heavyForYouWithin`, `lightestTrainingLift`, `napWorth`, `reliefDuration`, `weightDuration`, `socialStepMinutes`, `mailTurns`, `searchHarder`
+
+## Structural: distance
+
+Squares within reach, earshot and sight. They fit one another and the size of a room, so one can't move alone.
+
+`shoutReach`, `conversationReach`, `fragmentReach`, `murmurReach`, `quietReach`, `nearDoor`, `closeWatch`, `closeEnough`, `regularReach`, `smallTalkReach`, `smallTalkNeighbours`, `sharpEyesReach`, `footballSeeReach`, `footballHearReach`, `roomWidth`, `roomHeight`, `headWidth`
+
+## Structural: how often the town looks
+
+The grain of a check that runs every so many minutes, or what a chance is out of. The chance itself is seeded or comes from the people.
+
+`regularEvery`, `metGrain`, `visitWarmEvery`, `noticeOutOf`, `passerOutOf`, `outingWindow`
+
+## Structural: the rules of a game or a story's shape
+
+A game's own rules, how many people a story needs, and how the narrator weighs a moment. Changing one makes it another game, or leaves a story that can't be told.
+
+`euchreHigh`, `skittleHands`, `movePage`, `footballPlayersMax`, `spareReserve`, `spareStake`, `minWeapons`, `purposePeople`, `settledYears`, `wellLikedBy`, `matteredWeight`, `hopeWeight`, `firstWeight`, `maxStages`, `quoteShakespeare`, `heldForGood`, `togetherDone`, `famishedFrom`, `coopAnimals`
+
+## Structural: limits
+
+The most or the least something may be: for checking a save or a pack, for keeping a search short, for what fits on a screen, or for keeping a seeded chance from becoming never or always.
+
+`maxListEntries`, `longestPackLine`, `longestVoiceLine`, `maxSaidLen`, `maxGoalLines`, `goalLineLimit`, `maxKept`, `maxOwnValues`, `maxChildren`, `maxWaitMinutes`, `spareMost`, `shortestPractice`, `interiorTries`, `maxDraws`, `firstNameTries`, `mostVariants`, `roundSearchDays`, `mostMapTags`, `mostOnATile`, `waresOnATile`, `shelfMost`, `mostShopsNamed`, `previewPeople`, `limitedWitness`, `recapBeats`, `shortMenuSize`, `mostHands`, `mostBalancedHelpers`, `fewestOnDuty`, `mainStreetRows`, `sideStreetPlots`, `mostJunctions`, `MinPopulation`, `MaxPopulation`, `pullCap`, `seekHomeMax`, `fondSeekMost`, `breakFloor`
+
+## Structural: names and versions
+
+Not amounts: marks, states and the numbers a save is checked against.
+
+`InBusiness`, `Thud`, `upMark`, `seekGoing`, `seekFound`, `seekMissed`, `contractVersion`, `notebookContentVersion`, `personalityContentVersion`, `practiceContentVersion`, `relationshipContentVersion`, `groupConversationVersion`, `affectionVersion`, `trustVersion`, `fadeVersion`, `traitsVersion`, `tuningVersion`, `latestTableVersion`, `townVersion`, `latestContentVersion`, `oldestSaveVersion`, `routineOnTownTime`, `longActionsOnTownTime`, `plantsOnTownTime`, `mailOnTownTime`, `openingHours`, `bakingOnTownTime`, `fatigueOnTownTime`, `feelingsOnTownTime`, `latestClockRules`
+
+## Seeded ranges
+
+Each is the least, the most or the spread of something the seed draws.
+
+`decisionLeast`, `decisionMost`, `wordEarliest`, `wordMorning`, `missedSoonest`, `missedLatest`, `toldSoonest`, `toldLatest`, `bugsLeast`, `bugsMost`, `bugPaceLeast`, `bugPaceMost`, `workLead`, `tableLeavesFrom`, `tableLeavesRange`, `maxDailyErrands`, `chatWarmMin`, `chatWarmMax`, `drawnAskLeast`, `drawnAskMost`, `cricketBallsMin`, `cricketBallsMax`, `dayOutVisitMin`, `dayOutVisitMax`, `secondOutFrom`, `secondOutSpread`, `likingFadeMin`, `likingFadeMax`, `trustFadeMin`, `trustFadeMax`, `footballMinutesMin`, `footballMinutesMax`, `footballExchangesMin`, `footballExchangesMax`, `funeralSoonest`, `funeralLatest`, `funeralEarliest`, `funeralLatestAt`, `reckonSoonest`, `reckonLatest`, `trustedShareMin`, `trustedShareMax`, `settlesSoonest`, `settlesLatest`, `minLossStep`, `maxLossStep`, `heartFrom`, `heartSpread`, `heartLeast`, `heartMost`, `fewestYears`, `mostYears`, `tripFrom`, `tripSpread`, `tripStayMin`, `tripStayMax`, `bearerSoonest`, `bearerLatest`, `dueLeast`, `dueMost`, `formsFrom`, `formsWindow`, `breakfastSpread`, `purseLeast`, `purseMost`, `pocketLeast`, `pocketMost`, `fundLeast`, `fundMost`, `wageLeast`, `wageMost`, `crimeEarliest`, `crimeLatest`, `outingEarliest`, `outingLatest`, `shortestVisit`, `longestVisit`, `morningLeast`, `morningMost`, `afternoonLeast`, `afternoonMost`, `roundMissLeast`, `roundMissMost`, `pullRestMin`, `pullRestMax`, `pullStartMin`, `pullStartMax`, `pullGrowthMin`, `pullGrowthMax`, `regularAfterMin`, `regularAfterMax`, `stockLeast`, `stockMost`, `restockLeast`, `restockMost`, `dearerLeast`, `dearerMost`, `deliveryLeast`, `deliveryMost`, `napShortest`, `napLongest`, `nightShortest`, `nightLongest`, `smallTalkGapMin`, `smallTalkGapMax`, `togetherMin`, `togetherMax`, `leastRiver`, `mostRiver`, `leastWide`, `mostWide`, `leastHill`, `mostHill`, `leastRise`, `mostRise`, `leastTurn`, `mostTurn`, `leastReach`, `mostReach`, `leastDepth`, `mostDepth`, `breakLeast`, `breakMost`, `lateLeast`, `lateMost`, `dropLeast`, `dropMost`, `missedLeast`, `missedMost`, `betterWayLeast`, `betterWayMost`, `soonerLeast`, `soonerMost`, `handsLeast`, `handsMost`, `villageLargest`, `townLargest`, `largeLeast`, `largeMost`, `cityLeast`, `cityMost`, `storyPerLeast`, `storyPerMost`, `togetherTrustMin`, `togetherTrustMax`, `visitWarmMin`, `visitWarmMax`, `weatherLeast`, `weatherMost`
+
+## Changed in this sweep
+
+56 constants that nothing used were removed: old version numbers, and three counts. 72 fixed tuning numbers became seeded ranges around what they were:
+
+| Number | Least | Most | File |
+|---|---|---|---|
+| wrongCost | 1 | 3 | `accuse.go` |
+| answerFor | 20 | 40 | `alarm.go` |
+| pursueFor | 2 * 60 | 4 * 60 | `arrest.go` |
+| mostServed | 8 * 60 | 16 * 60 | `arrest.go` |
+| lawDefence | 4 | 8 | `arrest.go` |
+| decisionMinute | 19 * 60 | 21*60 + 30 | `big_decision.go` |
+| bugLookChanceIn | 8 | 16 | `bugs.go` |
+| bugHides | 16 | 20 | `bugs.go` |
+| helperWarmthIn | 15 | 25 | `chain_helpers.go` |
+| errandsMorning | 7*60 + 30 | 9 * 60 | `changes.go` |
+| wiltMinutes | 18 * 60 | 30 * 60 | `changes.go` |
+| errandDays | 2 | 4 | `changes.go` |
+| chatWarmWarm | 5 | 15 | `chat_warmth.go` |
+| wearChance | 3 | 5 | `complaint.go` |
+| talkOverStart | 2 | 4 | `cut_in.go` |
+| crowdSize | 3 | 5 | `emotional_endurance.go` |
+| reactFor | 8 | 15 | `fight.go` |
+| keepFights | 45 | 90 | `fight.go` |
+| healEvery | 90 | 150 | `fight.go` |
+| pantryEggs | 2 | 4 | `food_eggs.go` |
+| reckonUnburied | 5 | 9 | `funeral.go` |
+| gatherBefore | 30 | 50 | `funeral.go` |
+| funeralLength | 35 | 60 | `funeral.go` |
+| fetchBefore | 75 | 110 | `funeral.go` |
+| shapeEvery | 2 | 3 | `goals.go` |
+| pullEvery | 2 | 4 | `goals.go` |
+| tripPractiseOneIn | 6 | 10 | `hobby_trip.go` |
+| practiceSeenFor | 90 | 3 * 60 | `hobby_trip.go` |
+| patrolLeg | 15 | 30 | `law.go` |
+| rumorChance | 10 | 16 | `lies.go` |
+| passChance | 1 | 3 | `lies.go` |
+| livedInLeg | 45 | 75 | `livedin.go` |
+| lessonMinutes | 25 | 40 | `master.go` |
+| mealCompanyWithin | 45 | 75 | `meals.go` |
+| breakfastTime | 5 | 15 | `meals.go` |
+| keptSettles | 5 * minutesPerDay | 9 * minutesPerDay | `memories.go` |
+| moodHiddenCareful | 45 | 65 | `mood_words.go` |
+| moodHidden | 20 | 40 | `mood_words.go` |
+| needLowAfter | 18 * 60 | 30 * 60 | `needs.go` |
+| needFelt | 6 * 60 | 10 * 60 | `needs.go` |
+| roomsOpenUntil | 9 * 60 | 11 * 60 | `night_rooms.go` |
+| passerKnown | 3 | 5 | `passing_by.go` |
+| passerDear | 7 | 9 | `passing_by.go` |
+| playShapeEvery | 2 | 3 | `plays.go` |
+| postCollect | 20 | 40 | `post_round.go` |
+| regularWarm | 5 | 15 | `regulars.go` |
+| gestureOdds | 2 | 4 | `reply_gestures.go` |
+| residentMindOdds | 2 | 4 | `resident_follow_up.go` |
+| seekHomeStep | 10 | 20 | `seek.go` |
+| seekHomeBase | 15 | 25 | `seek.go` |
+| seekTalkEvery | 20 | 40 | `seek.go` |
+| fondSeekOutgoing | 30 | 50 | `seek.go` |
+| fondSeekMiddling | 18 | 32 | `seek.go` |
+| fondSeekIntrovert | 8 | 16 | `seek.go` |
+| gameNotedAgain | 2 * 60 | 4 * 60 | `shared_events.go` |
+| shopperKeeps | 10 | 30 | `shops.go` |
+| shopperBuysIn | 2 | 4 | `shops.go` |
+| groggyFor | 2 * 60 | 4 * 60 | `sleep_length.go` |
+| groggyDull | 3 | 5 | `sleep_length.go` |
+| lieHolds | 13 | 17 | `slips.go` |
+| smallTalkGoOver | 2 | 5 | `small_talk.go` |
+| togetherFor | 2 * 60 | 4 * 60 | `small_talk.go` |
+| shiftOverlap | 40 | 80 | `staff.go` |
+| quietGap | 2 * 60 | 4 * 60 | `story.go` |
+| helpSteadies | 2 | 4 | `supply_chains.go` |
+| deliveryShiftLead | 10 | 20 | `supply_chains.go` |
+| deliveryBeforeEnd | 75 | 105 | `supply_chains.go` |
+| deliveryAfterOpen | 20 | 40 | `supply_chains.go` |
+| talkPause | 4 | 7 | `talk_pause.go` |
+| toiletTakes | 2 | 4 | `toilet.go` |
+| togetherWatchful | 45 | 75 | `trust_earned.go` |
+| visitWarmWarm | 15 | 25 | `visit_warmth.go` |

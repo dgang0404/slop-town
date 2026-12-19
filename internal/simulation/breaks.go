@@ -16,7 +16,7 @@ func (e SpatialEntity) away(tick int64) bool { return e.Pause.Until > tick }
 func (b *Town) breakLength(id string, forWhat ActionKind) int64 {
 	switch forWhat {
 	case ActionToilet:
-		return toiletTakes
+		return b.minutesOf(id, toiletTakes)
 	case ActionRest:
 		return b.longMinutes(ActionRest)
 	default:

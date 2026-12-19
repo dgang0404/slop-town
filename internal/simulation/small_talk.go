@@ -31,9 +31,13 @@ import (
 // A player free to listen gets the same draw, then chooses their own reply.
 const (
 	smallTalkReach                   = 3              // Squares, as sound goes: within talking reach.
-	smallTalkGoOver                  = 3              // Minutes someone keeps going over to chat before giving it up.
 	smallTalkNeighbours              = 2              // House numbers apart on the same street: near neighbours.
 	smallTalkGapMin, smallTalkGapMax = 4 * 60, 8 * 60 // Minutes before the same two chat again.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	smallTalkGoOver = seededNumber{"small talk go over", 2, 5} // Minutes someone keeps going over to chat before giving it up.
 )
 
 // smallTalkChance is how likely, in a thousand, this person is to start a
@@ -80,7 +84,7 @@ func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned s
 	if other, since := e.SmallTalkWith, e.SmallTalkSince; other != "" {
 		e.SmallTalkWith, e.SmallTalkSince = "", 0
 		b.Entities[id] = e
-		if tick-since <= smallTalkGoOver && b.chatWithinReach(scope, id, other, listener, tick) {
+		if tick-since <= b.minutesOf(id, smallTalkGoOver) && b.chatWithinReach(scope, id, other, listener, tick) {
 			return b.goOverToChat(scope, id, other, tick, since)
 		}
 	}
@@ -216,13 +220,17 @@ func (b *Town) validSmallTalk(id string, e SpatialEntity) error {
 // being together, and the usual gap applies.
 const (
 	togetherMin, togetherMax = 15, 45 // Minutes after a chat before “Did you see that?”
-	togetherFor              = 3 * 60 // Minutes since the chat that still count as one meeting.
+)
+
+// Seeded: each draws its own (seeded_number.go).
+var (
+	togetherFor = seededNumber{"together for", 2 * 60, 4 * 60} // Minutes since the chat that still count as one meeting.
 )
 
 // sawTogether reports whether id has something new to mention to other,
 // seen since their chat at last while the two stayed in the same place.
 func (b *Town) sawTogether(id, other string, last, tick int64) bool {
-	if tick-last > togetherFor {
+	if tick-last > b.minutes(togetherFor) {
 		return false
 	}
 	if tick-last < int64(togetherMin)+int64(seededSample(b.Seed, "smalltalk/together/"+id, 0)%(togetherMax-togetherMin+1)) {
