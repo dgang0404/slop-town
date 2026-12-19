@@ -129,3 +129,35 @@ func TestGroupFiveListenAndGapUseActualCircle(t *testing.T) {
 		t.Fatal("attention never expired")
 	}
 }
+
+// The player starts in the middle of the scale, where the table offers its
+// ordinary questions. Older towns keep a player without a level.
+// In a full town the player's outgoing level starts where the seed put it
+// (role nudges included), and a save that moved it is refused.
+func TestThePlayerStartsWhereTheSeedPutThem(t *testing.T) {
+	t.Parallel()
+	const player = "town/player"
+	c := fullFeelingsTown(t, 42)
+	b := c.town
+	upAndAbout(t, b)
+	me := b.Entities[player]
+	if me.OutgoingStart == 0 || me.Outgoing != me.OutgoingStart+me.Grown {
+		t.Fatal(me.Outgoing, me.OutgoingStart, me.Grown)
+	}
+	walkToTable(t, c)
+	choices, err := c.TableChoices(player)
+	if err != nil || intents(choices)["ask"] != len(tableQuestions) {
+		t.Fatal(choices, err)
+	}
+	b = c.town // Each turn commits a new state.
+	// Among two strangers at the table, the player is a step less ready than their level.
+	me = b.Entities[player]
+	if got := b.readinessIn(player, append(b.tableMembers(mustObserve(t, b, player)), player)); got != min(max(me.Outgoing-1, 1), maxOutgoing) {
+		t.Fatal(got, me.Outgoing)
+	}
+	me.Outgoing = me.Outgoing%maxOutgoing + 1
+	b.Entities[player] = me
+	if restores(t, b, c) {
+		t.Fatal("restored a player whose starting level moved")
+	}
+}

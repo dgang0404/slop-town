@@ -200,3 +200,32 @@ func TestLossChangesCompany(t *testing.T) {
 		t.Fatal("no quieter", g, games, h, home, s, talk)
 	}
 }
+
+func TestLossGreetingMatchesMenu(t *testing.T) {
+	t.Parallel()
+	c := lossTown(t, 28)
+	b := c.town
+	id, other := b.playerID(), b.GivenID("neighbour")
+	withTraits(b, id, func(e *SpatialEntity) {
+		e.Placement.Cell = b.Entities[other].Placement.Cell
+		e.Loss = lossResponse{softened, 3, 900, 900}
+	})
+	for range 20 {
+		choices, err := c.DialogueChoices(id, other)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, ch := range choices {
+			if ch.Line != greetingLine || ch.Words == b.greetWords() {
+				continue
+			}
+			r := c.Submit(id, spatialProposal(c, "hello", ActionSpeak, ActionArgs{Target: other, Speech: ch.Line}))
+			if r.Status != "accepted" || !strings.Contains(r.Message, ch.Words) {
+				t.Fatal(ch.Words, r.Message)
+			}
+			return
+		}
+		withTraits(b, id, func(e *SpatialEntity) { e.Loss.fade() })
+	}
+	t.Fatal("no gentle greeting offered")
+}

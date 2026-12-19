@@ -487,3 +487,44 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 		t.Fatal("every seed tried has the same workplace:", seen)
 	}
 }
+
+// TestTownsfolkLendAHand runs a large town for days, the player idle at
+// home: townsfolk who hear a keeper's delivery is held up offer, by how warm
+// they are, fetch it from the supplier and hand it over, and are thanked
+// as the player would be (chain_helpers.go). The save restores. Who's in a
+// shop when its delivery is held up is luck: over six large towns as many
+// offered before tables in cafés as after, in different towns, so this
+// follows seed 4 (docs/plans/full-town-cleanup.md, step 3, part 2c).
+func TestTownsfolkLendAHand(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 4, TownLarge, 0, -1, nil)
+	const player = "town/player"
+	offered, done := map[string]bool{}, 0
+	fate := map[string]string{}
+	for i := 0; i < 6*minutesPerDay && done == 0; i++ {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("w-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+		for _, d := range c.town.Deliveries {
+			if d.Helper != "" {
+				offered[d.Helper] = true
+				h := c.town.Entities[d.Helper]
+				fate[d.Helper] = fmt.Sprintf("waiting=%v holder=%q helper at %v, item at %v, minute %d", d.Waiting, c.town.Entities[d.Item].Placement.HolderID, h.Placement.Cell, c.town.Entities[d.Item].Placement.Cell, c.town.ClockMinute(c.clock.Tick()))
+			}
+		}
+		done = 0
+		for _, q := range c.town.Quests {
+			if q.From != "" && q.DoneBy != "" && q.DoneBy != player {
+				done++
+				t.Logf("day %d: %s fetched the %s for %s", q.Day, q.DoneBy, strings.TrimPrefix(q.Want, deliveryWant), q.Giver)
+			}
+		}
+	}
+	t.Logf("%d offered to help: %v", len(offered), fate)
+	if len(offered) == 0 || done == 0 {
+		t.Fatal("no townsperson lent a hand")
+	}
+	if !restores(t, c.town, c) {
+		t.Fatal("doesn't restore:", c.town.Validate())
+	}
+}

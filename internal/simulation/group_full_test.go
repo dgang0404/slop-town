@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -42,6 +43,7 @@ func fullCirclesNear(t *testing.T, seed int64, size string, near []string, extra
 	if err != nil {
 		t.Fatal(err)
 	}
+	upAndAbout(t, c.town)
 	s := circles{c: c, player: "town/player", asker: c.town.GivenID("asker")}
 	s.baker, s.porter = workerID(t, c.town, 0), workerID(t, c.town, 1)
 	s.clerk, s.guest = castID(t, c.town, "clerk"), castID(t, c.town, "guest")
@@ -504,4 +506,118 @@ func cast(t *testing.T, c *Coordinator, line string) string {
 
 func isWordByte(b byte) bool {
 	return b == '_' || b == '-' || (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9')
+}
+
+// Someone with a name of their own is spoken of by it, without "the": the
+// check-in lines were written for the practice cast ("the spare"), and in a
+// full town read "The Arjun Farah is taking a breather."
+func TestNamedPeopleTakeNoThe(t *testing.T) {
+	t.Parallel()
+	s := fullCirclesWith(t, 42, TownLarge, "spare")
+	c := s.c
+	spare := c.town.GivenID("spare")
+	name := c.town.Entities[spare].Name
+	s.place(s.player, s.spot, false)
+	s.place(s.asker, s.spot, false)
+	s.place(spare, s.spot, true)
+	r := c.Submit(s.player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: checkInQuestion}))
+	if r.Status != "accepted" || !strings.Contains(r.Message, "\n"+name+" doesn't answer straight away.") {
+		t.Fatal(r)
+	}
+	choices, err := c.DialogueChoices(s.asker, s.player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	offer := ""
+	for _, choice := range choices {
+		if strings.HasSuffix(choice.Words, "is taking a breather.") {
+			offer = choice.Words
+		}
+	}
+	if offer != name+" is taking a breather." {
+		t.Fatal(offer, choices)
+	}
+	pages, err := c.Journal(s.asker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text := journalSpeech(pages); !strings.Contains(text, "I heard the player ask "+name+" how") || strings.Contains(text, "the "+name) {
+		t.Fatal(text)
+	}
+	t.Log(name, "|", offer)
+}
+
+// With the street table out of hearing, nobody farther off takes its place:
+// before, a pair in a house down the street did.
+func TestNoOtherTableOutOfHearing(t *testing.T) {
+	t.Parallel()
+	s := fullCircles(t, 42)
+	b := s.c.town
+	far := s.table
+	for y, row := range b.grid(far.Cell.FloorID) { // The open square farthest off.
+		for x := range row {
+			at := CellPosition{FloorID: far.Cell.FloorID, X: x, Y: y}
+			if b.isFloorCell(at) && manhattanDistance(at, s.spot.Cell) > manhattanDistance(far.Cell, s.spot.Cell) {
+				far.Cell = at
+			}
+		}
+	}
+	if b.soundReaches(s.spot.Cell, far.Cell, murmurReach) {
+		t.Fatal("the whole street is within hearing", far)
+	}
+	before := len(s.c.History()) // The scene was set with the two tables close.
+	s.place(s.clerk, far, false)
+	s.place(s.guest, far, true)
+	s.answerFirst(t)
+	b = s.c.town
+	asides := 0
+	for _, e := range s.c.History()[before:] {
+		if e.Kind != "actors_conversed" || e.Payload.Dialogue.Statement.Intent != "aside" {
+			continue
+		}
+		asides++
+		t.Log("aside", e.ActorID, e.Payload.Target, b.Entities[e.ActorID].Placement)
+		for _, id := range []string{e.ActorID, e.Payload.Target} {
+			if !b.soundReaches(s.spot.Cell, b.Entities[id].Placement.Cell, murmurReach) {
+				t.Fatal(id, "spoke at the other table from out of hearing", b.Entities[id].Placement)
+			}
+		}
+	}
+	t.Log(asides, "asides within hearing")
+}
+
+// The other table is the one nearby. Before, the second circle was the
+// first two people anywhere in town who couldn't see the first: on seed 42,
+// two neighbours in a house down the street said "Hello from the other table."
+func TestTheOtherTableIsNearby(t *testing.T) {
+	t.Parallel()
+	s := fullCircles(t, 42)
+	s.answerFirst(t)
+	b := s.c.town
+	var asides []Event
+	for _, e := range s.c.History() {
+		if e.Kind == "actors_conversed" && e.Payload.Dialogue.Statement.Intent == "aside" {
+			asides = append(asides, e)
+		}
+	}
+	if len(asides) == 0 {
+		t.Fatal("nobody spoke at the other table")
+	}
+	for _, e := range asides {
+		if pair := []string{e.ActorID, e.Payload.Target}; !slices.Contains(pair, s.clerk) || !slices.Contains(pair, s.guest) {
+			t.Fatal("someone else spoke at the other table", pair)
+		}
+	}
+	for _, id := range []string{s.clerk, s.guest} {
+		if !b.soundReaches(s.spot.Cell, b.Entities[id].Placement.Cell, murmurReach) {
+			t.Fatal(id, "spoke at the other table from out of hearing", b.Entities[id].Placement)
+		}
+	}
+	pages, err := s.c.Journal(s.porter)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text := journalSpeech(pages); !strings.Contains(text, named(b, "The clerk and the guest spoke at once. I missed what they said.")) {
+		t.Fatal(text)
+	}
 }

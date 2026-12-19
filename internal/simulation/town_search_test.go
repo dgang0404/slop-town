@@ -43,3 +43,24 @@ func stockedSeed(t *testing.T) int64 {
 	}
 	return stocked.seed
 }
+
+// upAndAbout gets a new town out of bed, as it is by mid-morning: everyone
+// awake, the two regulars at the street's table, and the player beside it.
+func upAndAbout(t *testing.T, b *Town) {
+	t.Helper()
+	for id, e := range b.Entities {
+		if e.Kind != Actor || e.Dead {
+			continue
+		}
+		e.Asleep, e.BusyWith, e.BusyUntil, e.SleptAt, e.WakeAt = false, "", 0, 0, 0
+		b.Entities[id] = e
+	}
+	spot, ok := b.tableSpot()
+	if !ok {
+		t.Fatal("the town has no street table")
+	}
+	for _, role := range tableRoles {
+		withTraits(b, b.worldPrefix()+role, func(e *SpatialEntity) { e.Placement, e.Seated = spot, true })
+	}
+	moveTo(b, player, tableSide(t, b))
+}

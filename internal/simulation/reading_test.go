@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"strings"
 	"testing"
 	"unicode"
 )
@@ -142,5 +143,108 @@ func TestReadingThreeWeeks(t *testing.T) {
 	}
 	if casualReached > hopefuls {
 		t.Fatal("too many casual readers became learned", casualReached)
+	}
+}
+
+func TestReadingIsSeenSavedAndSlow(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 6, TownVillage, 0, -1, nil)
+	b := c.town
+	upAndAbout(t, b)
+	id := b.TownsfolkID(1)
+	home := b.homeOf(id)
+	if home == nil {
+		t.Fatal("no home")
+	}
+	b.now = tickAt(1, 20*60)
+	moveTo(b, id, Placement{Cell: home.Entry})
+	moveTo(b, player, Placement{Cell: home.Entry})
+	withTraits(b, id, func(e *SpatialEntity) { e.Intellect, e.Study, e.Careful = 4, 0, 5 })
+	before := b.Entities[id].Intellect
+	effect, fail := b.planStudy(id)
+	if fail != nil || !strings.Contains(effect.message, "read") || numberIn(effect.message) {
+		t.Fatal("begin", fail, effect.message)
+	}
+	if effect.entity.Intellect != before || effect.entity.ReadingFrom == 0 || effect.entity.BusyWith != ActionStudy {
+		t.Fatal("a sitting starts without a step of intellect", effect.entity.Intellect, effect.entity.Study, effect.entity.ReadingFrom)
+	}
+	b.Entities[id] = effect.entity
+	b.recordWitnesses(Event{Scope: c.scope, Tick: b.now, Sequence: 3, ActorID: id, Kind: "studied"})
+	line := b.ReadingSightLine(id)
+	if !strings.Contains(line, "reading by the window") || !strings.Contains(line, b.personName(id)) || numberIn(line) {
+		t.Fatal("sight", line)
+	}
+	seen := 0
+	for _, entry := range b.Notebooks[player] {
+		if entry.Subject == id && entry.Action == ActionStudy {
+			seen++
+		}
+	}
+	if seen != 1 {
+		t.Fatal("seen once", seen)
+	}
+	b.recordWitnesses(Event{Scope: c.scope, Tick: b.now + 10, Sequence: 4, ActorID: id, Kind: "studied"})
+	seen = 0
+	for _, entry := range b.Notebooks[player] {
+		if entry.Subject == id && entry.Action == ActionStudy {
+			seen++
+		}
+	}
+	if seen != 1 {
+		t.Fatal("still at it is not news again", seen)
+	}
+	journal := b.journalWitnessLine(b.witnessedAction(NotebookEntry{Subject: id, Action: ActionStudy}))
+	if !strings.Contains(journal, "reading") || numberIn(journal) {
+		t.Fatal("journal", journal)
+	}
+	// A careful sitting is not a whole step. Filling the tally is one step, and not two.
+	withTraits(b, id, func(e *SpatialEntity) { e.Careful = 9 })
+	if b.studyCredit(id, 70, 2) >= studyNeed(before) {
+		t.Fatal("a careful sitting jumped a step")
+	}
+	e := b.Entities[id]
+	e.Intellect, e.Study = before, studyNeed(before)-1
+	b.bankStudy(id, &e, 1, 2)
+	if e.Intellect != before+1 || e.Study >= studyNeed(e.Intellect) {
+		t.Fatal("one step", before, e.Intellect, e.Study, studyNeed(e.Intellect))
+	}
+	b.Entities[id] = e
+	away := home.Entry
+	away.FloorID = "away"
+	moveTo(b, id, Placement{Cell: away})
+	if _, fail := b.planStudy(id); fail == nil {
+		t.Fatal("the street is not a library")
+	}
+	moveTo(b, id, Placement{Cell: home.Entry})
+	var kept []NotebookEntry
+	for _, entry := range b.Notebooks[player] {
+		if entry.Action != ActionStudy {
+			kept = append(kept, entry)
+		}
+	}
+	if len(kept) == 0 {
+		delete(b.Notebooks, player)
+	} else {
+		b.Notebooks[player] = kept
+	}
+	snap, err := b.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreTown(snap, b.WorldID, c.clock); err != nil {
+		t.Fatal(err)
+	}
+	bad := b.Entities[id]
+	bad.Study = -1
+	b.Entities[id] = bad
+	if err := b.Validate(); err == nil {
+		t.Fatal("a negative tally loaded")
+	}
+	bad.Study = 0
+	bad.ReadingFrom = 4
+	bad.BusyWith = ""
+	b.Entities[id] = bad
+	if err := b.Validate(); err == nil {
+		t.Fatal("a sitting with no reading loaded")
 	}
 }
