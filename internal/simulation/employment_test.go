@@ -149,3 +149,46 @@ func TestJobsChangePost(t *testing.T) {
 	}
 	t.Fatal("fixture needs a hand and another job")
 }
+
+func TestJobsTwoEmployers(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	id := b.playerID()
+	e := b.Entities[id]
+	first := b.Postings[0]
+	for _, other := range b.Postings {
+		if other.Floor == first.Floor {
+			continue
+		}
+		e.Contract = &first
+		e.SecondJob = &other
+		b.Entities[id] = e
+		for day := int64(1); day <= weekLength; day++ {
+			if b.offWork(id, day) {
+				continue
+			}
+			j := first
+			if day%2 == 0 {
+				j = other
+			}
+			b.now = (day-1)*minutesPerDay + 1
+			floor, _, _, end, ok := b.workShiftOf(id)
+			if !ok || floor != j.Floor {
+				t.Fatal(day, floor)
+			}
+			e = b.Entities[id]
+			e.Attendance.Worked = day
+			b.Entities[id] = e
+			total := b.moneyTotal()
+			b.shiftPay(id, j, (day-1)*minutesPerDay+end-dayStartMinute)
+			if b.Entities[id].Money <= e.Money || b.moneyTotal() != total {
+				t.Fatal("wages", day)
+			}
+		}
+		if !restores(t, b, c) {
+			t.Fatal("split week lost")
+		}
+		return
+	}
+	t.Fatal("need a second employer")
+}

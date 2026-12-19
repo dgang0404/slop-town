@@ -127,3 +127,20 @@ func (b Town) MyShift(scene Scene) string {
 	clock := func(m int64) string { return fmt.Sprintf("%02d:%02d", m/60, m%60) }
 	return b.jobLine(id, "roster", map[string]string{"start": clock(start), "end": clock(end), "role": role})
 }
+
+// Reserve time for an ordinary sitting before leaving for a late shift.
+// The same study, travel, interruption and practice rules still apply.
+func (b *Town) studyBeforeShift(id string, tick int64) (spatialEffect, bool) {
+	day := townDay(tick)
+	j := b.contractOn(id, day)
+	if j == nil || b.patternFor(id, *j) != "study" || b.offWork(id, day) || b.homeOf(id) == nil || b.homeAt(b.Entities[id].Placement.Cell) != b.homeOf(id) {
+		return spatialEffect{}, false
+	}
+	_, departure, _ := b.outingPlan(id, day)
+	when := departure - b.readingMinutes(id) - int64(b.rangeFor("study-gap/"+id, 10, 45))
+	if b.ClockMinute(tick) != when {
+		return spatialEffect{}, false
+	}
+	effect, failure := b.planStudy(id)
+	return effect, failure == nil
+}

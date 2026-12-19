@@ -73,7 +73,7 @@ func (b *Town) applyFor(id string, tick int64) (spatialEffect, *actionFailure) {
 		}
 	}
 	e.AppliedDay = today
-	return spatialEffect{kind: "job_asked", entityID: id, entity: e, message: b.jobLine(id, key, map[string]string{"role": j.Role}), payload: EventPayload{Target: z.Worker}}, nil
+	return spatialEffect{kind: "job_asked", entityID: id, entity: e, message: b.jobLine(z.Worker, key, map[string]string{"role": j.Role}), payload: EventPayload{Target: z.Worker}}, nil
 }
 func (b *Town) applicationTurn(id string, e SpatialEntity, tick int64) (spatialEffect, bool) {
 	if e.AppliedDay == townDay(tick) || b.isChild(id) || e.away(tick) || e.BusyUntil >= tick || b.isStaffMember(id) {
