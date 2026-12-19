@@ -51,6 +51,11 @@ func (b *Town) workplaceTasks() []catalog.Duty {
 // tasksInReach are the workplace's tasks whose station the actor stands by.
 func (b *Town) tasksInReach(actorID string) []catalog.Duty {
 	cell := b.Entities[actorID].Placement.Cell
+	if t, ok := b.contractedTask(actorID); ok {
+		if at, found := b.taskSpot(b.businessAt(cell), t); found && inReach(at, cell) {
+			return []catalog.Duty{t.Duty}
+		}
+	}
 	if b.InteriorID == "" || !b.inPlace(cell, b.InteriorID) {
 		return nil
 	}
@@ -103,6 +108,9 @@ func (b *Town) taskWords(action string, extra map[string]string) map[string]stri
 
 // TaskCommand is a task as the terminal offers it: "fetch the flour".
 func (b *Town) TaskCommand(action string) string {
+	if t, ok := b.contractedTask(b.playerID()); ok && action == t.Duty.Action {
+		return t.Words.Verb + " " + t.Words.Thing
+	}
 	m, ok := b.Tasks[action]
 	if !ok {
 		return ""
@@ -113,6 +121,9 @@ func (b *Town) TaskCommand(action string) string {
 // WorkCommands are the workplace's tasks as commands, by action.
 func (b *Town) WorkCommands() map[string]string {
 	out := map[string]string{}
+	if t, ok := b.contractedTask(b.playerID()); ok {
+		out[t.Duty.Action] = b.TaskCommand(t.Duty.Action)
+	}
 	for action := range b.Tasks {
 		out[action] = b.TaskCommand(action)
 	}
@@ -142,6 +153,9 @@ func (b *Town) typedTask(typed string) (catalog.Duty, bool) {
 
 // chosenTask is the task asked for: named, typed, or else the first in reach.
 func (b *Town) chosenTask(actorID string, args ActionArgs) (catalog.Duty, bool) {
+	if t, ok := b.contractedTask(actorID); ok && (args.Task == "" || args.Task == t.Duty.Action) && (args.Body == "" || args.Body == t.Words.Verb+" "+t.Words.Thing) {
+		return t.Duty, true
+	}
 	switch {
 	case args.Task == "make" && b.makingAction() != "":
 		return b.workplaceTask(b.makingAction()) // "make" is the place's own making: forging at a smithy.
@@ -167,6 +181,14 @@ func (b *Town) chosenTask(actorID string, args ActionArgs) (catalog.Duty, bool) 
 // doWork is a session of the chosen task.
 func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (spatialEffect, *actionFailure) {
 	actorID := view.ObserverID
+	if args.Until == "shift" {
+		if _, _, _, ok := b.shiftHere(actorID, b.now); !ok {
+			return spatialEffect{}, &actionFailure{"action_unavailable", b.notOnShift(actorID)}
+		}
+	}
+	if q := actor.Choice; q.Task != "" && q.Cell == actor.Placement.Cell && args.Task == "" && args.Body == "" {
+		args.Task = q.Task
+	}
 	duty, ok := b.chosenTask(actorID, args)
 	if !ok {
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-nothing", "There's no work within reach here.", nil)
@@ -176,15 +198,32 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-unavailable", "You can't "+b.TaskCommand(duty.Action)+" here.", words)
 	}
 	cell := actor.Placement.Cell
-	if !b.inPlace(cell, b.InteriorID) || !b.equipmentInReach(duty.Equipment, cell) {
+	m := b.Tasks[duty.Action]
+	near := b.inPlace(cell, b.InteriorID) && b.equipmentInReach(duty.Equipment, cell)
+	if t, ok := b.contractedTask(actorID); ok && t.Duty.Action == duty.Action {
+		m = t.Words
+		spot, found := b.taskSpot(b.businessAt(cell), t)
+		near = found && inReach(spot, cell)
+		words["station"] = b.stationName(duty.Equipment)
+		words["verb"], words["thing"] = m.Verb, m.Thing
+	}
+	if !near {
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-need-station",
 			"You need to stand at the "+words["station"]+" to "+b.TaskCommand(duty.Action)+".", words)
 	}
+	decision, prompt := b.taskChoice(actorID, &actor, duty, args.Stream)
+	if prompt != "" {
+		return spatialEffect{kind: "actor_waited", message: prompt, entityID: actorID, entity: actor}, nil
+	}
 	actor.WorkTask = duty.Action
+	if _, _, _, on := b.shiftHere(actorID, b.now); on {
+		actor.Attendance.Worked = townDay(b.now)
+	}
 	making := duty.Kind == "making"
-	good, practice := false, false
+	grade := b.resolveTask(actorID, &actor, duty, b.now, args.Stream, decision)
+	practice := false
 	if making { // The making is learned: two sessions with a rest between (making.go).
-		good = actor.MakingBouts >= 1
+
 		if actor.MakingBouts < 1 && b.makingCounts(actor) {
 			if b.MinuteClock && b.ClockRules >= bakingOnTownTime {
 				actor.MakeTick = b.now
@@ -198,13 +237,17 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 				practice = true
 			}
 		}
-	} else if len(duty.Practice) > 0 { // The rest go by the first stat the task trains.
-		level, _, _ := actor.statPractice(duty.Practice[0])
-		good = b.chance("work/"+duty.Action+"/"+actorID, uint64(max(0, b.now)), maxStat, int64(*level))
 	}
-	message := b.Tasks[duty.Action].Rough
-	if good {
-		message = b.Tasks[duty.Action].Good
+	message := m.Rough
+	switch grade {
+	case sound:
+		message = m.Good
+	case fine:
+		message = m.Good + " " + b.jobLine(actorID, "fine", nil)
+	case partial:
+		message += " " + b.jobLine(actorID, "partial", nil)
+	case mishap:
+		message += " " + b.jobLine(actorID, "slip", nil)
 	}
 	for _, stat := range duty.Practice { // What the task trains (task_practice).
 		if stat == "strength" {
@@ -214,11 +257,22 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		level, sessions, last := actor.statPractice(stat)
 		b.practice(level, sessions, last, maxStat, b.now)
 	}
+	message += b.mentorTip(actorID, duty.Kind, grade)
 	worker := ""
 	if making {
 		if worker = b.helpedWith(view, actor); worker != "" {
 			actor.HelpedDay = actor.HelpingDay
 			message += "\n" + b.workThanks(worker) // Lending a hand (lend_a_hand.go).
+		}
+	}
+	if duty.Kind == "serving" {
+		for _, target := range view.Targets {
+			if b.serving(actorID, target.Ref) {
+				talk := b.serveTalk(actorID, target.Ref)
+				talk.entity = actor
+				talk.message += "\n" + message
+				return talk, nil
+			}
 		}
 	}
 	return spatialEffect{
@@ -235,7 +289,7 @@ func (b *Town) validWorkTask(id string, actor SpatialEntity) error {
 	if actor.WorkTask == "" {
 		return nil
 	}
-	if _, ok := b.Tasks[actor.WorkTask]; !ok || actor.Kind != Actor {
+	if !b.hasTask(actor.WorkTask) || actor.Kind != Actor {
 		return fmt.Errorf("invalid work task for %q", id)
 	}
 	return nil

@@ -494,6 +494,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if actor.Hungry && b.hungerOn() {
 		lines = append(lines, b.perceptionDescription(Hungry)) // hunger.go
 	}
+	if b.peckish(actorID, now) {
+		lines = append(lines, b.jobLine(actorID, "peckish", nil))
+	}
 	if line := b.toiletNeedLine(actor, now); line != "" {
 		lines = append(lines, line) // toilet.go
 	}

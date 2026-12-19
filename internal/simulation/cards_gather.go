@@ -231,6 +231,9 @@ func (b *Town) answerFourth(id, body string) (spatialEffect, *actionFailure) {
 }
 
 func (b *Town) townEuchreStep(id string, tick int64) spatialEffect {
+	if b.gamePaused(id, tick) {
+		return spatialEffect{}
+	}
 	g := b.Euchre
 	if g.Phase == "ask" {
 		if id == g.Seats[0] && g.AskUntil > 0 && tick > g.AskUntil {

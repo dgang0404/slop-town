@@ -182,13 +182,13 @@ func (b *Town) shoppersBuy(tick int64) {
 	}
 	for _, floor := range slices.Sorted(maps.Keys(people)) {
 		bz, stock := open[floor], stocks[floor]
-		if len(stock) == 0 {
+		if len(stock) == 0 || !slices.ContainsFunc(people[floor], func(id string) bool { return b.serves(bz, id, tick) }) {
 			continue
 		}
 		names := slices.Sorted(maps.Keys(stock))
 		for _, id := range people[floor] {
 			e := b.Entities[id]
-			if id == b.playerID() || worksAt(bz, id) || !e.aware() || e.Dead || b.ShoppedDay[id] == day+1 {
+			if id == b.playerID() || b.barred(id, bz, tick) || b.employedAt(bz, id) || !e.aware() || e.Dead || b.ShoppedDay[id] == day+1 {
 				continue
 			}
 			b.shopped(id, day)
@@ -243,7 +243,7 @@ func (b *Town) peopleOn(floor string) []string {
 // staffedNow reports whether someone working at the shop is on its floor.
 func (b *Town) staffedNow(bz *Business) bool {
 	return slices.ContainsFunc(b.peopleOn(bz.FloorID), func(id string) bool {
-		return worksAt(bz, id) && b.Entities[id].aware() && !b.Entities[id].Dead
+		return b.serves(bz, id, b.now)
 	})
 }
 
@@ -253,6 +253,9 @@ func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialE
 	bz := b.businessOn(item.ForSale)
 	if item.Kind != Item || bz == nil || item.Placement.HolderID != "" || actor.Placement.Cell.FloorID != bz.FloorID {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-not-for-sale", "That isn't for sale here.")
+	}
+	if b.barred(actorID, bz, b.now) {
+		return spatialEffect{}, b.turnedAway(actorID)
 	}
 	if !b.staffedNow(bz) { // Open, with someone to pay: its door is locked to customers otherwise.
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-nobody-to-pay", "There's nobody here to pay.")

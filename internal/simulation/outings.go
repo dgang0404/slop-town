@@ -98,6 +98,12 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.formsTurn(id, e, tick, act); ok {
 		return effect // The master's morning forms (master.go).
 	}
+	if effect, ok := b.studyBeforeShift(id, tick); ok {
+		return effect
+	}
+	if effect, ok := b.applicationTurn(id, e, tick); ok {
+		return effect
+	}
 	if effect, ok := b.sharedTripTurn(id, e, tick, act); ok {
 		return effect
 	}
@@ -265,7 +271,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		order = append(order, b.TownsfolkID(n))
 	}
 	for _, id := range b.turnOrder(order, clock.Tick()) {
-		if id == primary.ActorID {
+		if id == primary.ActorID || b.Entities[id].away(clock.Tick()) {
 			continue
 		}
 		if b.playingSport(id) != "" {
@@ -294,6 +300,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
+			effect = b.pupilTurn(id, clock.Tick(), effect)
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 			if effect.kind == "" {
 				effect = b.hobbyShareTurn(id, clock.Tick()) // A hobby meeting kept first (hobby_share.go).
@@ -318,13 +325,16 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			return nil, nil, err
 		}
 		heard = b.soundsDuringAction(heard, primary, action)
+		if action.Kind == "actor_went_out" {
+			b.packMeal(id, action.Payload.Target, action.Tick, ActionWork)
+		}
 		events = append(events, action)
 		if listener != "" && b.addressed(listener, events[len(events)-1:]) {
 			listener = "" // Only one opening at a time.
 		}
 	}
 	for _, id := range b.turnOrder(b.castIDs(), clock.Tick()) { // The street cast's own day (cast_homes.go).
-		if id == primary.ActorID || b.isStaffMember(id) || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" { // The staff have the townsfolk's day; a game is played out.
+		if id == primary.ActorID || b.Entities[id].away(clock.Tick()) || b.isStaffMember(id) || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" { // The staff have the townsfolk's day; a game is played out.
 			continue
 		}
 		effect := b.castTurn(primary.Scope, id, clock.Tick())
@@ -495,6 +505,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if level := b.Entities[id].Loss.level(closedOff); level > 0 &&
 		b.chance("loss/home/"+id, uint64(townDay(tick)), uint64(100), int64(25*level)) {
 		return outingHome
+	}
+	if place := b.jobVisit(id, tick); place != "" {
+		return place
 	}
 	start := b.ClockMinute(tick)
 	type option struct {

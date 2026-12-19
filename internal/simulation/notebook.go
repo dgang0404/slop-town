@@ -196,10 +196,15 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	case "item_bought":
 		b.Entities[effect.entityID] = effect.entity
 		b.settleSale(*event) // shops.go
+	case "job_asked":
+		b.changePost(event.ActorID, effect.entity)
 	case "work_done":
 		b.thankForWork(*event) // lend_a_hand.go
 	}
 	b.Entities[effect.entityID] = effect.entity
+	if event.Kind == "work_done" {
+		b.afterTask(event.ActorID, event.Tick)
+	}
 	if event.Kind == "actors_conversed" && event.Payload.Euchre != nil && event.Payload.Euchre.Speaker != "" {
 		event.ActorID = event.Payload.Euchre.Speaker // The person at the table who spoke (cards.go).
 		event.Payload.Target = event.Payload.Euchre.SpokenTo
@@ -219,6 +224,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			b.declined(event.ActorID, event.Payload.Target, townDay(event.Tick))
 		}
 		b.applyBond(*event)
+		b.rememberExplanation(*event)
 		b.notePurpose(*event) // purposes.go
 		b.rememberJoke(*event)
 		b.noteTalk(*event) // connected_beats.go
@@ -244,6 +250,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.fetchLaw(b.Entities[event.ActorID].Placement.Cell, event.ActorID, event.Tick)
 	}
 	b.witnessFight(*event)
+	b.refuseService(*event)
 	if event.Kind == "actor_went_home" {
 		b.eveningSighting(*event) // Seen arriving.
 	}

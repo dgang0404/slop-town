@@ -91,13 +91,27 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	if actor.down() && !downAllows(action) {
 		return spatialEffect{}, b.actionFail("actor_unavailable", "fail-down", "You're down, and can't get up yet.") // fight.go
 	}
+	if actor.away(b.now) {
+		return b.breakMinute(view.ObserverID, actor), nil
+	}
+	if b.tableTurn(action) && b.gamePaused(view.ObserverID, b.now) {
+		return spatialEffect{kind: "actor_waited", message: b.jobLine(view.ObserverID, "table-wait", nil), entityID: view.ObserverID, entity: actor}, nil
+	}
 	if kind := action.Hobby(); kind != "" {
 		return b.planHobby(view.ObserverID, actor, p, kind)
 	}
 	if effect, ok := b.busyMinute(view.ObserverID, action); ok {
 		return effect, nil
 	}
+	if a, ok := b.extraActivity(action); ok {
+		return b.planActivity(view.ObserverID, actor, p, a)
+	}
 	switch action {
+	case ActionApply:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, &actionFailure{"invalid_request", b.jobLine(view.ObserverID, "apply-where", nil)}
+		}
+		return b.applyFor(view.ObserverID, b.now)
 	case ActionTrain:
 		return b.planTrain(view, p, actor) // master.go
 	case ActionCall:
@@ -167,7 +181,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		message := b.restMessage()
 		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
 	case ActionWork:
-		if p.ByName || args != (ActionArgs{Task: args.Task, Body: args.Body}) {
+		if p.ByName || !validTaskMode(args.Stream) || args.Until != "" && args.Until != "shift" || args != (ActionArgs{Stream: args.Stream, Task: args.Task, Body: args.Body, Until: args.Until}) {
 			return spatialEffect{}, b.namedActionFail("invalid_request", "fail-work-args", "Type work, or the work's own words, such as "+b.MakingWords()+".", b.makingWords(nil))
 		}
 		return b.doWork(actor, view, args) // work.go

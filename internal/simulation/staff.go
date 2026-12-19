@@ -10,12 +10,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
-// Workplaces with staff (docs/plans/big-town.md, step 2). In a town bigger
-// than the town size, a business has helpers besides whoever keeps it: as
-// many as the seed picks, up to what the town's grown-ups can spare. The
-// keeper opens up and stays until closing; each helper works a shift the
-// seed picks, the morning's or the afternoon's, so the work is shared. They
-// do the same job, and anyone who works there can let themselves in.
+// Each business draws help from adults still available after the posts are filled.
 const (
 	mostHelpers  = 3 // The most helpers a business has.
 	shiftOverlap = 60
@@ -28,9 +23,9 @@ func staffOf(bz *Business) []string { return append([]string{bz.Worker}, bz.Help
 func worksAt(bz *Business, id string) bool { return id == bz.Worker || slices.Contains(bz.Helpers, id) }
 
 // addHelpers gives each business its helpers, from the grown-ups who don't
-// work yet, when the town is bigger than the town size.
+// work yet, in every size of town.
 func (b *Town) addHelpers() {
-	if b.Population <= townLargest || len(b.Businesses) == 0 {
+	if len(b.Businesses) == 0 {
 		return
 	}
 	spare := b.spareGrownUps("town/helpers")
@@ -53,14 +48,14 @@ func (b *Town) shiftOf(bz *Business, id string) (start, end int64) {
 }
 
 // validHelpers checks the helpers: grown-up townsfolk, none working
-// anywhere else, only in a sized town in a town bigger than the town size.
+// anywhere else, in any size of town.
 func (b *Town) validHelpers(workers map[string]bool) error {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		if len(bz.Helpers) == 0 || b.notShop(bz) {
 			continue // The station's officers are checked with the law (law.go).
 		}
-		if b.Population <= townLargest || len(bz.Helpers) > mostBalancedHelpers {
+		if len(bz.Helpers) > mostBalancedHelpers {
 			return fmt.Errorf("helpers at the %s", bz.Kind)
 		}
 		for _, id := range bz.Helpers {
@@ -73,10 +68,7 @@ func (b *Town) validHelpers(workers map[string]bool) error {
 	return nil
 }
 
-// Hands at the workplace (version 256). In a town bigger than the town size
-// the workplace takes on hands from the townsfolk too, two to four as the
-// seed picks, each in one of its staff's roles, such as another baker, and
-// each on a shift the seed picks within that role's hours.
+// Hands share the work of the permanent posts.
 const (
 	fewestHands = 2
 	mostHands   = 4
@@ -120,7 +112,7 @@ func (b *Town) spareGrownUps(key string) []int {
 
 // addHands gives the workplace its hands.
 func (b *Town) addHands() {
-	if b.Population <= townLargest {
+	if len(b.staffPosts()) == 0 {
 		return
 	}
 	var roles []catalog.HandRole
@@ -133,7 +125,8 @@ func (b *Town) addHands() {
 	roles = append(roles, b.handRoles...)
 
 	spare := b.spareGrownUps("town/hands")
-	n := min(len(spare)/3, fewestHands+int(seededSample(b.Seed, "town/hands", 0)%(mostHands-fewestHands+1)))
+	limit := min(mostHands, (b.Population+villageLargest-1)/villageLargest)
+	n := min(len(spare)/2, b.rangeFor("town/hands", min(limit, b.Population/(2*villageLargest)), limit))
 	for i := range n {
 		role := roles[seededSample(b.Seed, "town/hand-role", uint64(i))%uint64(len(roles))]
 		h := Hand{ID: b.TownsfolkID(spare[i]), Role: role.Job}
@@ -162,6 +155,17 @@ func (b *Town) handShift(h *Hand) (start, end int64) {
 // workShiftOf is a townsperson's shift today at a business or the
 // workplace: where, and when in minutes from midnight.
 func (b *Town) workShiftOf(id string) (place string, door CellPosition, start, end int64, ok bool) {
+	if j := b.contractOn(id, townDay(b.now)); j != nil {
+		if z := b.businessOn(j.Floor); z != nil && !z.Shut {
+			start, end = b.contractedHours(id, *j, z)
+			door = z.Outside
+			if b.isWorkplace(z) {
+				door = b.workplaceDoorstep()
+			}
+			return j.Floor, door, start, end, true
+		}
+		return "", CellPosition{}, 0, 0, false
+	}
 	if bz := b.workplaceOf(id); bz != nil {
 		start, end = b.shiftOf(bz, id)
 		return bz.FloorID, bz.Outside, start, end, true
@@ -178,16 +182,16 @@ func (b *Town) workShiftOf(id string) (place string, door CellPosition, start, e
 
 // worksShifts reports whether a townsperson goes out to work.
 func (b *Town) worksShifts(id string) bool {
-	return b.workplaceOf(id) != nil || b.handOf(id) != nil || b.isStaffMember(id)
+	return b.Entities[id].Contract != nil || b.workplaceOf(id) != nil || b.handOf(id) != nil || b.isStaffMember(id)
 }
 
 // validHands checks the hands: grown-up townsfolk in the staff's roles,
-// none working anywhere else, only in a sized town in a big town.
+// none working anywhere else, in any size of town.
 func (b *Town) validHands() error {
 	if len(b.hands) == 0 {
 		return nil
 	}
-	if b.Population <= townLargest || len(b.hands) > mostHands {
+	if len(b.hands) > mostHands {
 		return fmt.Errorf("hands at the workplace")
 	}
 	seen := map[string]bool{}
@@ -221,15 +225,8 @@ func chosenOr(chosen, seeded int) int {
 	return seeded
 }
 
-// mostBusinesses is how many businesses a town can have besides the
-// workplace: ten, or in a big town in a sized town as many as it
-// has townsfolk to work in them.
-func (b *Town) mostBusinesses() int {
-	if b.bigTown() {
-		return b.townsfolkCount()
-	}
-	return maxBusinesses
-}
+// A chosen shop needs a keeper, regardless of the size of the town.
+func (b *Town) mostBusinesses() int { return b.townsfolkCount() }
 
 // Hands at work (version 258). A hand works at a station inside the
 // workplace: "prep", by the bench, or "front", by the door to the street,
@@ -264,6 +261,14 @@ func (b *Town) handPost(h *Hand) (CellPosition, bool) {
 // handToPost walks a hand at work to their post, if they aren't there.
 func (b *Town) handToPost(id string, e SpatialEntity, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	h := b.handOf(id)
+	if j := b.contractOn(id, townDay(b.now)); j != nil && j.Floor == b.InteriorID && e.Placement.Cell.FloorID == b.InteriorID && !e.Seated {
+		if b.equipmentInReach(j.Duty.Equipment, e.Placement.Cell) {
+			return spatialEffect{}, false
+		}
+		if _, dir, ok := b.routeStep(e.Placement.Cell, func(c CellPosition) bool { return b.equipmentInReach(j.Duty.Equipment, c) }); ok {
+			return act(Proposal{Action: ActionMove, Args: ActionArgs{Direction: dir}}), true
+		}
+	}
 	if h == nil || h.Station == "" || e.Seated {
 		return spatialEffect{}, false
 	}
@@ -280,6 +285,17 @@ func (b *Town) handToPost(id string, e SpatialEntity, act func(Proposal) spatial
 // handPractice is what a hand's work trains: their role's own duty when
 // it's one of the staff's, or else the workplace's prep or serving.
 func (b *Town) handPractice(h *Hand) []string {
+	return b.handDuty(h).Practice
+}
+
+// Use the same assignment for the job, the practice and a request for
+// help. Some roles share the duty of the post at their station.
+func (b *Town) handDuty(h *Hand) catalog.Duty {
+	for _, r := range b.handRoles {
+		if r.Job == h.Role && r.Duty != nil {
+			return *r.Duty
+		}
+	}
 	role := h.Role
 	if _, ok := b.WorkJobs[role]; !ok {
 		for _, post := range b.staffPosts() {
@@ -290,9 +306,9 @@ func (b *Town) handPractice(h *Hand) []string {
 		}
 	}
 	if h.Station == "prep" {
-		return b.WorkJobs[role].Prep.Practice
+		return b.WorkJobs[role].Prep
 	}
-	return b.WorkJobs[role].Front.Practice
+	return b.WorkJobs[role].Front
 }
 
 // handsPractise lets each hand at their post during their shift train.
@@ -329,7 +345,7 @@ func (b *Town) hireToBalance(spare []int) {
 			grownUps++
 		}
 	}
-	need := grownUps*2/3 - (grownUps - len(spare))
+	need := grownUps*b.rangeFor("town/employment", 65, 69)/100 - (grownUps - len(spare))
 	order := make([]int, len(b.Businesses))
 	for i := range order {
 		order[i] = i

@@ -3,9 +3,7 @@ package simulation
 
 import (
 	"fmt"
-	"maps"
 	"net/url"
-	"slices"
 	"strconv"
 )
 
@@ -107,12 +105,19 @@ func (b *Town) giveMoney() {
 // wageOf is a day's wage for this person's job at this place.
 func (b *Town) wageOf(place, id string) int64 {
 	job := b.role(id)
+	if j := b.contractOn(id, townDay(b.now)); j != nil {
+		job = j.Role
+	}
 	if job == "" {
 		if h := b.handOf(id); h != nil {
 			job = h.Role
 		}
 	}
-	return wageLeast + int64(seededSample(b.Seed, "money/wage/"+place+"/"+job, 0)%(wageMost-wageLeast+1))
+	wage := wageLeast + int64(seededSample(b.Seed, "money/wage/"+place+"/"+job, 0)%(wageMost-wageLeast+1))
+	if b.standing(id) == BeyondSatisfactory {
+		wage += max(1, wage/int64(b.rangeFor("raise/"+id, 4, 9)))
+	}
+	return wage
 }
 
 // payWages pays everyone whose shift ends this minute and who worked today.
@@ -120,9 +125,16 @@ func (b *Town) payWages(tick int64) {
 	if !b.hasMoney() {
 		return
 	}
+	saved := b.now
+	b.now = tick
+	defer func() { b.now = saved }()
 	day, minute := townDay(tick), b.ClockMinute(tick)
-	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+	for _, id := range b.sortedActors() {
 		e := b.Entities[id]
+		if j := b.contractOn(id, day); j != nil && !e.Dead {
+			b.shiftPay(id, *j, tick)
+			continue
+		}
 		if e.Kind != Actor || e.Dead || id == b.playerID() {
 			continue
 		}

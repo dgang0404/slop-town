@@ -14,7 +14,7 @@ func TestASentenceAboutAPartnerNamesThem(t *testing.T) {
 	for id, e := range b.Entities {
 		// A workplace is known by the job, so the marriage is what a familiar
 		// face is called only for someone without one.
-		if e.Married && e.Partner != "" && b.workplaceOf(id) == nil && b.Entities[e.Partner].IdentityPhrase != "" {
+		if e.Married && e.Partner != "" && b.workplaceOf(id) == nil && b.handOf(id) == nil && b.Entities[e.Partner].IdentityPhrase != "" {
 			spouse, partner = id, e.Partner
 			break
 		}

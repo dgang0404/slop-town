@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+)
+
+// Split appointments alternate working days, so neither can silently
+// overlap the other. Each day still has a real walk to its own workplace.
+func (b *Town) contractOn(id string, day int64) *Contract {
+	if b.Entities[id].SecondJob != nil && (day-1)%weekLength%2 == 1 {
+		return b.Entities[id].SecondJob
+	}
+	return b.Entities[id].Contract
+}
+func (b *Town) patternFor(id string, j Contract) string {
+	return []string{"full", "part", "study", "split"}[b.rangeFor("week/"+id+"/"+j.Role, 0, 3)]
+}
+func (b *Town) appoint(id string, e *SpatialEntity, j Contract) {
+	old := e.Contract
+	e.Contract = &j
+	e.SecondJob = nil
+	if b.patternFor(id, j) == "split" && old != nil && old.Floor != j.Floor && b.patternFor(id, *old) != "full" {
+		e.SecondJob = old
+	}
+}
+func (b *Town) contractedHours(id string, j Contract, z *Business) (int64, int64) {
+	start, end := int64(openingMinute), int64(closingMinute)
+	if !b.isWorkplace(z) {
+		k := b.kindOf(z)
+		start, end = int64(k.Opens)*60, int64(k.Closes)*60
+	}
+	length := b.rangeFor("hours/"+j.Floor+"/"+id, 6*60, 9*60)
+	pattern := b.patternFor(id, j)
+	if pattern != "full" {
+		length = b.rangeFor("short/"+j.Floor+"/"+id, 3*60, 5*60)
+	}
+	offset := int64(b.rangeFor("starts/"+id, 0, max(0, int(end-start)-length)))
+	if pattern == "study" {
+		offset = max(0, end-start-int64(length))
+	}
+	return b.adjustShift(id, start+offset, min(end, start+offset+int64(length)), start, end)
+}
+func (b *Town) shiftPay(id string, j Contract, tick int64) {
+	z := b.businessOn(j.Floor)
+	if z == nil || z.Shut {
+		return
+	}
+	start, end := b.contractedHours(id, j, z)
+	if end != b.ClockMinute(tick) || b.offWork(id, townDay(tick)) {
+		return
+	}
+	e := b.Entities[id]
+	if e.Attendance.Worked != townDay(tick) {
+		return
+	}
+	fund := &z.Money
+	if b.isWorkplace(z) {
+		fund = &b.WorkplaceMoney
+	}
+	wage := b.wageOf(j.Floor, id)
+	b.pay(id, fund, max(1, wage*(end-start)/int64(b.rangeFor("full-hours/"+j.Floor, 7*60, 9*60))))
+}
+
+// The ordinary arrival and interruption checks still run on every turn.
+func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, events []Event, scene Scene, r *Result) {
+	if r.Message == "" || r.Status != "accepted" {
+		return
+	}
+	saved := b.now
+	b.now = tick
+	defer func() { b.now = saved }()
+	z, start, end, ok := b.shiftHere(id, tick)
+	if !ok || z == nil || b.ClockMinute(tick)+1 >= end {
+		r.ContinueWalk = false
+		r.Message += "\n" + b.jobLine(id, "end", nil)
+		return
+	}
+	if noticed, _ := b.waitNoticed(before, scope, id, events, scene, tick); noticed {
+		r.ContinueWalk = false
+		return
+	}
+	for _, t := range scene.Targets {
+		if t.Ref != id && b.Entities[t.Ref].aware() && !b.employedAt(z, t.Ref) && b.Entities[t.Ref].Placement.Cell.FloorID == z.FloorID {
+			r.ContinueWalk = false
+			r.Message += "\n" + b.jobLine(id, "customer", nil)
+			return
+		}
+	}
+	e := b.Entities[id]
+	// trackLongAction may already have offered this need. Carrying on
+	// after that choice must advance the shift, even before the next meal.
+	if need := b.breakNeed(id, e, tick, ActionWork, true); need != "" {
+		if before.Entities[id].Pause.Offered != need {
+			r.Message += b.breakPrompt(id, &e, ActionWork, tick)
+			b.Entities[id] = e
+			r.ContinueWalk = false
+			return
+		}
+	} else if e.Attendance.OfferedMeal != townDay(tick) && b.lunchDue(id, e, start, end, tick) {
+		e.Attendance.OfferedMeal = townDay(tick)
+		b.Entities[id] = e
+		r.Message += "\n" + b.jobLine(id, "pause-eat", nil)
+		r.ContinueWalk = false
+		return
+	}
+	r.ContinueWalk = !e.away(tick) && !e.down() && !slices.ContainsFunc(events, func(v Event) bool { return v.ActorID == id && v.Kind == "actor_hit" })
+}
+
+// notOnShift is why someone can't work a shift here now: it starts later,
+// it's somewhere else, or it's over.
+func (b *Town) notOnShift(id string) string {
+	floor, _, start, end, ok := b.workShiftOf(id)
+	minute := b.ClockMinute(b.now)
+	if !ok || b.offWork(id, townDay(b.now)) || minute >= end {
+		return b.jobLine(id, "end", nil)
+	}
+	if minute < start {
+		return b.jobLine(id, "early", map[string]string{"start": fmt.Sprintf("%02d:%02d", start/60, start%60)})
+	}
+	if floor != b.Entities[id].Placement.Cell.FloorID {
+		return b.jobLine(id, "elsewhere", nil)
+	}
+	return b.jobLine(id, "end", nil)
+}
+
+// MyShift reports only the observer's own appointment on the day seen.
+func (b Town) MyShift(scene Scene) string {
+	b.now = scene.tick
+	id := scene.ObserverID
+	day := townDay(b.now)
+	_, _, start, end, ok := b.workShiftOf(id)
+	if !ok {
+		return b.jobLine(id, "seeking", nil)
+	}
+	if b.offWork(id, day) {
+		return b.jobLine(id, "free-day", nil)
+	}
+	role := b.Career(id)
+	if j := b.contractOn(id, day); j != nil {
+		role = b.jobTitle(*j)
+	}
+	clock := func(m int64) string { return fmt.Sprintf("%02d:%02d", m/60, m%60) }
+	return b.jobLine(id, "roster", map[string]string{"start": clock(start), "end": clock(end), "role": role})
+}
+
+// Reserve time for an ordinary sitting before leaving for a late shift.
+// The same study, travel, interruption and practice rules still apply.
+func (b *Town) studyBeforeShift(id string, tick int64) (spatialEffect, bool) {
+	day := townDay(tick)
+	j := b.contractOn(id, day)
+	if j == nil || b.patternFor(id, *j) != "study" || b.offWork(id, day) || b.homeOf(id) == nil || b.homeAt(b.Entities[id].Placement.Cell) != b.homeOf(id) {
+		return spatialEffect{}, false
+	}
+	_, departure, _ := b.outingPlan(id, day)
+	when := departure - b.readingMinutes(id) - int64(b.rangeFor("study-gap/"+id, 10, 45))
+	if b.ClockMinute(tick) != when {
+		return spatialEffect{}, false
+	}
+	effect, failure := b.planStudy(id)
+	return effect, failure == nil
+}

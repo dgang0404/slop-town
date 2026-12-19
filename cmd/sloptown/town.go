@@ -156,7 +156,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	requestID := func() string { return *batch + "/" + strconv.Itoa(request) }
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
-		if *seed, stdin, session.firstLine, err = chooseTown(setup, scope, *seed, stdin, stdout, *echo); err != nil { // The new-game screen (preview.go).
+		if *seed, stdin, session.firstLine, err = chooseTown(&setup, scope, *seed, stdin, stdout, *echo); err != nil { // The new-game screen (preview.go).
 			fmt.Fprintln(stderr, err)
 			return 1
 		}

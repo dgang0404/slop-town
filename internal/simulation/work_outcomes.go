@@ -33,20 +33,6 @@ func townDay(tick int64) int64 {
 	return day + 1
 }
 
-// batchQuality is how the work turns out, from their stats.
-func batchQuality(e SpatialEntity) int {
-	score := e.Strength + e.Coordination + e.Intellect + 3*e.MakingBouts
-	switch {
-	case score >= 24:
-		return excellentBatch
-	case score >= 18:
-		return goodBatch
-	case score >= 12:
-		return plainBatch
-	}
-	return denseBatch
-}
-
 // workOutcomes lets each worker's day of work make something.
 func (b *Town) workOutcomes(tick int64) {
 	if !b.MinuteClock {
@@ -56,18 +42,23 @@ func (b *Town) workOutcomes(tick int64) {
 	today := townDay(tick)
 	for _, post := range b.staffPosts() {
 		id := prefix + post.LocalID()
+		if b.Entities[id].away(tick) {
+			continue
+		}
 		duty := b.assignedDuty(id, post.Role, tick)
 		switch {
 		case duty.Action != "" && duty.Action == b.makingAction():
 
 			if e := b.Entities[id]; e.BakedDay != today {
-				e.BakedDay, e.Batch = today, min(max(batchQuality(e)+b.focus(id, tick), denseBatch), excellentBatch) // Focus tips it a grade (needs.go).
-				b.useStock(id)                                                                                       // In a town that changes, the work uses the stock (changes.go).
+				grade := b.resolveTask(id, &e, duty, tick, "", b.focus(id, tick))
+				e.BakedDay, e.Batch = today, max(denseBatch, grade-1) // Focus tips it a grade (needs.go).
+				b.useStock(id)                                        // In a town that changes, the work uses the stock (changes.go).
 				b.note(id, "work_completed", EventPayload{Batch: e.Batch})
 				if e.Batch == excellentBatch {
 					feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(id), FeltPleased, FeltMorePleased, FeltEased)
 				}
 				b.Entities[id] = e
+				b.afterTask(id, tick)
 			}
 		case duty.Kind == "carrying" && duty.Equipment == "supplies":
 

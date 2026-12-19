@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 func (b *Town) socialLine(id, other, key string) string {
 	return b.lineAt("social-"+key, "", map[string]string{"who": b.theName(other)}, wordMoment{person: id, key: other, tick: b.now})
@@ -16,6 +19,16 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		return nil
 	}
 	choices := b.answerOffers(id, other)
+	choices = append(choices, b.teachingChoices(id, other)...)
+	if b.bossReview(id, other) {
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "review", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "review", nil)})
+	}
+	if b.serving(id, other) {
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: "serve", Tone: "plain"}, Words: b.jobLine(id, "serve", nil)})
+	}
+	if r := b.Entities[id].Record; r.Mistake != "" && r.Mistake != other && townDay(r.SawAt) == townDay(b.now) {
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "work-slip", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "saw", map[string]string{"who": b.theName(r.Mistake)})})
+	}
 	choices = append(choices, b.socialChoice(id, other, "shake", "personal"))
 	if b.knowsGreeting(id, other) {
 		choices = append(choices, b.socialChoice(id, other, "salute", "personal"))
@@ -46,6 +59,18 @@ func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
 }
 
 func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	if strings.HasPrefix(c.Line.Topic, "teach/") || strings.HasPrefix(c.Line.Topic, "decline-lesson/") {
+		return b.answerPupil(id, other, c)
+	}
+	if lessonTopic(c.Line.Topic) {
+		return b.explain(id, other, c)
+	}
+	if c.Line.Topic == "review" {
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.reviewReply(id, other)})
+	}
+	if c.Line.Topic == "serve" {
+		return b.serveTalk(id, other)
+	}
 	if c.Line.Intent == "answer_bond" {
 		return b.answerOffer(id, other, c)
 	}
@@ -63,6 +88,10 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 		return b.tellJoke(id, other, c)
 	}
 	x := Exchange{Statement: c.Line, Words: c.Words}
+	if c.Line.Topic == "work-slip" {
+		x.Reply = b.jobLine(other, "heard", nil)
+		return b.socialEffect(id, other, x)
+	}
 	key := "salute-back"
 	if c.Line.Topic == "wed-news" {
 		key = "wed-heard"

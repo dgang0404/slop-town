@@ -15,7 +15,7 @@ func (b *Town) seekTurn(g *Contest, move string, salt uint64) string {
 		return b.chance("seek/place/"+id, salt, uint64(100), int64(25+5*b.Entities[id].Outgoing))
 	}
 	s, h := b.Entities[seek], b.Entities[hide]
-	chance := 27 + 2*(s.Perception+s.Intellect+b.SportSkills[g.Name][seek]-h.Coordination-h.Intellect-b.SportSkills[g.Name][hide])
+	chance := 27 + 2*(s.Perception+s.Intellect+b.sportEdge(g.Name, seek)-h.Coordination-h.Intellect-b.sportEdge(g.Name, hide))
 	if far(seek) == far(hide) {
 		chance += 46
 	}

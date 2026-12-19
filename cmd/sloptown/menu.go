@@ -57,6 +57,16 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		}
 		return choices, &scene, nil
 	}
+	if s.liveTown != nil {
+		if b := s.liveTown(); b != nil {
+			if items := b.TaskOptions(s.player); len(items) > 0 {
+				for _, line := range items {
+					choices = append(choices, menuChoice{label: line, value: line})
+				}
+				return choices, &scene, nil
+			}
+		}
+	}
 	setting := "narration story"
 	if s.narrator.style == "story" {
 		setting = "narration brief"
@@ -73,6 +83,14 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 	}
 	look := menuChoice{label: noted("look", scene.Difficulty, scene.WorkBench), value: "look"}
 	choices = append([]menuChoice{look}, actionTree(options, scene)...)
+	for _, o := range options {
+		if o.Action == simulation.ActionWork {
+			for _, line := range []string{"work easy", "work hard", "work choices", "work sort", "work until something happens"} {
+				choices = append(choices, menuChoice{label: line, value: line})
+			}
+			break
+		}
+	}
 	choices = append(choices, menuChoice{label: "Journal and more…", items: more})
 	return choices, &scene, nil
 }

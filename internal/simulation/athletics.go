@@ -52,7 +52,7 @@ func (b *Town) athleticsTurn(g *Contest, move string, salt uint64) string {
 		who := capitalized(b.sportName(id))
 		r := seededSample(b.Seed, "athletics/attempt/"+id, salt)
 		e := b.Entities[id]
-		skill := b.SportSkills[g.Name][id]
+		skill := b.sportEdge(g.Name, id)
 		bold := move == "start fast" || move == "jump from the edge" || move == "glide across the circle"
 		if id != b.playerID() {
 			bold = int(r%100) < 25+5*e.Outgoing

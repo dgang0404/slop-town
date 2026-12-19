@@ -13,7 +13,8 @@ func TestADeathHitsEachPersonDifferently(t *testing.T) {
 	t.Parallel()
 	homeSteps := map[int]int{}
 	mixedHome, faces, hidden, mourners := 0, map[string]bool{}, 0, 0
-	for seed := range int64(12) {
+	// A different mix of posts changes which households are together.
+	for seed := int64(0); seed < 12 || seed < 40 && mixedHome == 0; seed++ {
 		c, found := untilFound(t, seed)
 		if !found {
 			continue

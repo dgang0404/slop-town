@@ -1,6 +1,6 @@
 # Mentors and explaining how things work
 
-Owner request, 14 December 2026: "we need tutorials so npcs or players can explain how a job or task, card game, or sport works. Easy mode, there is always a default senpai person that can help if you want that; in hard mode you need a good relationship to have a mentor. If you are someone else's mentor you get a charm boost and it can increase your int." In the base game. Worked out in detail below ("The design in detail"). Not built yet.
+Owner request, 14 December 2026: "we need tutorials so npcs or players can explain how a job or task, card game, or sport works. Easy mode, there is always a default senpai person that can help if you want that; in hard mode you need a good relationship to have a mentor. If you are someone else's mentor you get a charm boost and it can increase your int." In the base game. Worked out in detail below ("The design in detail"). See [the step 6 results](#roadmap-step-6-implementation-and-checks).
 
 ## What it would be
 
@@ -32,7 +32,7 @@ Owner request, 14 December 2026: "we need tutorials so npcs or players can expla
 
 ## The design in detail (14 December 2026)
 
-### What the code has now
+### Starting point before step 6
 
 - `train with NAME` (`master.go`, `join_law.go`): a lesson from someone who knows fighting, accepted by their nature, never teaching past what they know. Mentoring generalises this.
 - Hidden skills for kneading, the card games, the sports and the hobbies, each kept its own way. The [materials](materials.md) plan gathers them into one skill table and one rule (`skills.go`). Mentoring uses that.
@@ -110,3 +110,17 @@ A pack's new game or craft adds its own `how_to` rows with its skill, so mentors
    - Test: over a week, new workers ask colleagues, and the pairs are seen.
 
 **Order (owner, 14 December 2026):** after all of Shakespeare's plays.
+
+## Roadmap step 6 implementation and checks
+
+1. Skills share a lookup and capped practice rule. Existing games keep their own progress. Trade skills and new subjects can use data in `rules.Skills`.
+2. Ask in ordinary conversation. The catalog has steps for the six kinds of work, euchre, bridge, poker, football, cricket, darts and the easy introduction. The next sentences depend on what the pupil heard and what the speaker knows. Each step names the rule, depth and wording. A pack can supply a subject, stats and ordered steps with `Rule`, `Depth` and `Line`.
+3. Showing requires the right equipment, table or field. A demonstration advances practice up to the teacher’s level. Teachers practise charm and intellect. A less experienced listener in earshot can learn too.
+4. On easy and medium a familiar local offers help in the new-town preview. `mentor` recalls the offer. Easy also includes controls. On harder levels teaching depends on the relationship. Repeated lessons can lead to mentoring and that tie can fade. A mentor close enough to see the work may give a tip or praise.
+5. Residents can ask a more experienced person at a station or table. Colleagues can explain in a quiet spell between customers. A request to the player can be answered or declined.
+
+Checks cover the skill cap, lesson depth and recall, teaching practice, easy and medium guides, the harder relationship threshold, fading, both directions of a request and a job explanation through the normal conversation menu followed by save and restore.
+
+The unmodified easy village on seed 42 had a hire and no completed lesson in the week observed. In a separate integration test the keepers were given experience and a warm nature. Residents then found work and taught one another within the week without scripted meetings. This checks that teaching can happen. Its frequency across towns is unmeasured. The guide’s first offer is in the preview. Meeting them in town follows the usual routines. The explanations use authored, rule-labelled catalog rows. The tests check wording, sequence and depth, with no automatic proof that every sentence still matches a changed game rule.
+
+Build, vet and the short tests passed. No open test blocker.

@@ -74,6 +74,9 @@ func (b *Town) longMinutes(action ActionKind) int64 {
 	if !b.MinuteClock || b.ClockRules < longActionsOnTownTime {
 		return 0
 	}
+	if a, ok := b.extraActivity(action); ok {
+		return int64(a.Minutes)
+	}
 	return longActionMinutes[action]
 }
 
@@ -82,6 +85,10 @@ func (b *Town) longMinutes(action ActionKind) int64 {
 func (b *Town) longMinutesFor(id string, action ActionKind) int64 {
 	if action == ActionWork && b.longMinutes(action) > 0 {
 		if task := b.Entities[id].WorkTask; task != "" {
+			if t, ok := b.contractedTask(id); ok && task == t.Duty.Action {
+				m := t.Words
+				return int64(b.rangeFor("duration/"+task, int(m.MinutesLeast), int(m.MinutesMost)))
+			}
 			return b.taskMinutes(task)
 		}
 		return b.makingMinutes()
@@ -96,6 +103,13 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 	actor := b.Entities[actorID]
 	if b.now <= 0 || b.longMinutes(action) == 0 || actor.BusyWith != action || actor.BusyUntil < b.now {
 		return spatialEffect{}, false
+	}
+	if a, ok := b.extraActivity(action); ok {
+		key := "carry"
+		if actor.BusyUntil == b.now {
+			key = "finish"
+		}
+		return spatialEffect{kind: "actor_waited", message: b.jobLine(actorID, key, map[string]string{"activity": a.Label}), entityID: actorID, entity: actor}, true
 	}
 	message := b.longKeepMessage(actorID, action)
 	if actor.BusyUntil == b.now {
@@ -119,11 +133,41 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, asked int, tick int64, addressed bool) (busy, more bool, stop string) {
 	was := before.Entities[actorID]
 	actor := b.Entities[actorID]
+	if actor.Choice.Task != "" && action == ActionWork {
+		return false, false, ""
+	}
+	if was.away(tick) {
+		return true, tick+1 < was.Pause.Until, ""
+	}
+	b.relieve(&actor, action, tick)
+	relief := action == ActionToilet || action == ActionEat || action == ActionRest
+	on := false
+	if relief {
+		_, _, _, on = b.shiftHere(actorID, tick)
+	}
+	if relief && (on || b.gameOf(actorID) != "") && !(action == was.BusyWith && was.BusyUntil >= tick) {
+		real := action == ActionToilet || action == ActionEat && (was.Hungry || before.peckish(actorID, tick)) || action == ActionRest && (was.Fatigue > 0 || was.Exhausted || was.Groggy)
+		b.recordBreak(actorID, &actor, tick, action, int(b.breakLength(actorID, action)), real)
+		if was.BusyWith == "" || was.BusyUntil < tick {
+			b.pause(actorID, &actor, action, tick)
+			b.Entities[actorID] = actor
+			return false, tick+1 < actor.Pause.Until, ""
+		}
+	}
+	if relief && was.BusyWith != "" && was.BusyUntil >= tick && was.BusyWith != action {
+		b.pause(actorID, &actor, action, tick)
+		b.Entities[actorID] = actor
+		return false, tick+1 < actor.Pause.Until, ""
+	}
 	if action != ActionStudy && was.BusyWith == ActionStudy && was.ReadingFrom > 0 && tick > was.ReadingFrom {
 		b.finishStudy(actorID, &actor, tick) // A sitting cut short still counts (reading.go).
 		actor.BusyWith, actor.BusyUntil, actor.ReadingFrom = "", 0, 0
 	}
 	busy = was.BusyWith == action && was.BusyUntil >= tick && b.longMinutes(action) > 0
+	if !busy && (was.BusyWith != action || tick > was.BusyUntil+1) {
+		actor.Pause.Offered = "" // A shift's next task straight after the last isn't a fresh start: they've had their answer.
+	}
+	b.exert(&actor, action)
 	switch minutes := b.actionMinutes(actorID, action, asked); {
 	case busy:
 	case action.Hobby() != "": // Its seeded duration was recorded when practice began.
@@ -144,11 +188,25 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		}
 	}
 	b.Entities[actorID] = actor
+	if b.tableTurn(action) || action == ActionBugs {
+		if game := b.gameOf(actorID); game != "" || action == ActionBugs {
+			prompt := b.breakPrompt(actorID, &actor, action, tick)
+			b.Entities[actorID] = actor
+			return busy, false, prompt
+		}
+	}
 	if actor.BusyWith == "" || actor.BusyUntil <= tick {
 		return busy, false, ""
 	}
 	if addressed {
+		if _, ok := b.extraActivity(action); ok {
+			return busy, false, ""
+		}
 		return busy, false, b.longStopMessage(actorID, action)
+	}
+	if prompt := b.breakPrompt(actorID, &actor, action, tick); prompt != "" {
+		b.Entities[actorID] = actor
+		return busy, false, prompt
 	}
 	return busy, true, ""
 }
@@ -157,7 +215,7 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 // until it is over, and a new long action starts its time.
 func (b *Town) residentBusy(id string, tick int64) bool {
 	actor := b.Entities[id]
-	return actor.BusyWith != "" && actor.BusyUntil >= tick
+	return actor.away(tick) || actor.BusyWith != "" && actor.BusyUntil >= tick
 }
 
 func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
@@ -165,6 +223,7 @@ func (b *Town) trackResidentAction(id string, action ActionKind, tick int64) {
 		return
 	}
 	actor := b.Entities[id]
+	b.relieve(&actor, action, tick)
 	if actor.BusyWith == ActionStudy && actor.ReadingFrom != 0 {
 		b.finishStudy(id, &actor, tick)
 	}

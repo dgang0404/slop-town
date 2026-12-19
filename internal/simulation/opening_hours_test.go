@@ -30,12 +30,12 @@ func TestMakingCountsOncePerRest(t *testing.T) {
 	if rest < m.RestLeast || rest > m.RestMost {
 		t.Fatal(rest, m)
 	}
-	if me := c.town.Entities[player]; me.MakingSessions != 1 || me.MakeTick != 1 || first != m.Rough {
+	if me := c.town.Entities[player]; me.MakingSessions != 1 || me.MakeTick != 1 || !matchesGrade(c.town, player, m, first) {
 		t.Fatal(me.MakingSessions, me.MakeTick, first)
 	}
-	// A second knead straight away is still dense, and teaches nothing.
+	// A second knead straight away has a fresh roll but teaches nothing.
 	c.Submit(player, spatialProposal(c, "pause", ActionWait, ActionArgs{}))
-	if again := knead(); again != first || c.town.Entities[player].MakingSessions != 1 {
+	if again := knead(); !matchesGrade(c.town, player, m, again) || c.town.Entities[player].MakingSessions != 1 {
 		t.Fatal(again, c.town.Entities[player].MakingSessions)
 	}
 	data, err := c.town.Snapshot()
@@ -53,7 +53,7 @@ func TestMakingCountsOncePerRest(t *testing.T) {
 		t.Fatal(me.MakingSessions, me.MakingBouts, me.MakeTick)
 	}
 	c.Submit(player, spatialProposal(c, "light", ActionWait, ActionArgs{}))
-	if light := knead(); light != m.Good {
+	if light := knead(); !matchesGrade(c.town, player, m, light) {
 		t.Fatal(light)
 	}
 	// A save that drops the knead time, or keeps one in an older town, is rejected.

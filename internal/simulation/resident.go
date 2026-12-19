@@ -10,6 +10,10 @@ import (
 // Workers take at most one spatial action in this fixed order, after the
 // primary actor. A break decision is logged immediately before its effect.
 func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string) ([]Event, []heardSound, error) {
+	// Station moves use the same clock as the break that interrupted them.
+	saved := b.now
+	b.now = clock.Tick()
+	defer func() { b.now = saved }()
 	posts := b.staffPosts()
 
 	var events []Event

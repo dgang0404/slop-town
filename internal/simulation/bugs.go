@@ -178,7 +178,7 @@ func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect
 		effect.message = b.fillPhrase("bugs-none-about", "You look "+where+" for a while. Nothing seems to be about there at this time of year, or in this weather.", map[string]string{"where": where})
 		return effect, nil
 	}
-	if !b.check("bugs/look/"+id, uint64(b.now), bugHides, b.eye(id), modifier(actor.Curious), actor.BugSkill/2, quick) {
+	if !b.check("bugs/look/"+id, uint64(b.now), bugHides, b.eye(id), modifier(actor.Curious), actor.BugSkill/2, quick, b.BodyModifier(id, b.now)) {
 		effect.message = b.fillPhrase("bugs-nothing", "You look "+where+" for a while, but find nothing this time.", map[string]string{"where": where})
 		return effect, nil
 	}

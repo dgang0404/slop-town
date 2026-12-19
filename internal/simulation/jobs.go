@@ -44,7 +44,7 @@ func (e *SpatialEntity) statPractice(stat string) (level, sessions *int, last *i
 // nothing when they're on the way, resting or the workplace is shut.
 func (b *Town) onDutyAt(id string, tick int64) string {
 	e := b.Entities[id]
-	if e.Kind != Actor || e.Dead || e.Seated || e.Fatigue >= fatigueLimit || e.HiddenBehind != "" {
+	if e.away(tick) || e.Kind != Actor || e.Dead || e.Seated || e.Fatigue >= fatigueLimit || e.HiddenBehind != "" {
 		return ""
 	}
 	goal, station := b.shiftStation(id, tick)
@@ -90,7 +90,7 @@ func (b *Town) workPractice(tick int64) {
 	}
 }
 func (b *Town) trainAtWork(id string, trains []string, tick int64) {
-	if len(trains) == 0 {
+	if len(trains) == 0 || b.Entities[id].away(tick) {
 		return
 	}
 	e := b.Entities[id]

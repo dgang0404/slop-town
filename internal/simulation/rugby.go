@@ -47,7 +47,7 @@ func (b *Town) rugbyTurn(g *Contest, move string, salt uint64) string {
 		carry = b.Entities[runner].Coordination
 	}
 	defence := b.Entities[guard].Perception
-	edge := carry + b.SportSkills[g.Name][runner] - defence - b.SportSkills[g.Name][guard]
+	edge := carry + b.sportEdge(g.Name, runner) - defence - b.sportEdge(g.Name, guard)
 	gain := 5 + int(seededSample(b.Seed, "rugby/run/"+runner, salt)%7) + edge/3
 	if wide(runner) == wide(guard) {
 		gain -= 6

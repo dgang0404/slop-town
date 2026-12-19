@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "net/url"
+
 // Going into a place in one command (docs/plans/travel.md, owner decision of
 // 30 November 2026). “go into the workplace” walks to the way in, opens the door
 // if it is shut, and steps through, one turn at a time: every step is an
@@ -100,6 +102,16 @@ func (b *Town) inPlace(cell CellPosition, space string) bool {
 
 // goInto takes one step of a trip into a place.
 func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatialEffect, *actionFailure) {
+	if b.isOwnWork(space) {
+		floor := b.ownWork(actorID)
+		if floor == "" {
+			return spatialEffect{}, &actionFailure{"action_unavailable", b.jobLine(actorID, "seeking", nil)}
+		}
+		if b.atHome(actor.Placement.Cell) {
+			return b.goOut(actorID, actor) // Out of the door first, then on.
+		}
+		space = floor
+	}
 	if bz := b.businessNamed(space); bz != nil {
 		return b.enterBusiness(actorID, actor, bz)
 	}
@@ -149,6 +161,9 @@ func (b *Town) hasSpace(space string) bool {
 
 // arrivedFor reports whether this trip has reached where it was going.
 func (b *Town) arrivedFor(p Proposal, actorID string) bool {
+	if p.Action == ActionGoInto && b.isOwnWork(p.Args.Target) {
+		p.Args.Target = b.ownWork(actorID)
+	}
 	at := b.Entities[actorID].Placement.Cell
 	p.Args.Target = b.resolveWorkplace(p.Args.Target)
 	if p.Action == ActionGoField {
@@ -171,6 +186,20 @@ func (b *Town) arrivedFor(p Proposal, actorID string) bool {
 // arrives, unless someone spoke to the traveller, which pauses it. The player
 // then chooses what to do; asking again picks the trip up where it stopped,
 // and doing anything else leaves it.
+// isOwnWork reports whether a place asked for is “work”: wherever the one
+// going has a job today.
+func (b *Town) isOwnWork(space string) bool { return space == url.PathEscape(b.WorldID)+"/work" }
+
+func (b *Town) ownWork(id string) string {
+	if floor, _, _, _, ok := b.workShiftOf(id); ok {
+		return floor
+	}
+	if id == b.playerID() && b.PlayerJob != "" {
+		return b.InteriorID
+	}
+	return ""
+}
+
 func (b *Town) tripGoesOn(p Proposal, actorID string, interrupted bool, events []Event) (goesOn, paused bool) {
 	switch {
 	case b.arrivedFor(p, actorID):
