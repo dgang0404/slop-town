@@ -28,7 +28,7 @@ The owner settled every open priority on 16 December 2026. This is the order for
 
 Every item in the streams below has exactly one place here (owner, 16 December 2026, evening: "everything planned out"). Each step says what it includes, where its detail is, and **done when**: what has to work, and how it's checked, so a step ends clearly and the next begins. The short tests run as we go; the full check runs overnight or when the owner asks.
 
-**Where things stand, 18 December 2026.** Done: steps 1 (with a few parts carried over), 2, 3, 4 and 10. Built and merged: step 5, step 6 (jobs, mentors and [body needs](body-needs.md)), step 7, with the hidden purposes (A19), and step 8. **The adult packs waited for step 6** (owner, 18 December 2026) and can start now. Next on the main line: step 9, and on as listed.
+**Where things stand, 18 December 2026.** Done: steps 1 (with a few parts carried over), 2, 3, 4 and 10. Built and merged: step 5, step 6 (jobs, mentors and [body needs](body-needs.md)), step 7, with the hidden purposes (A19), and step 8. **The adult packs waited for step 6** (owner, 18 December 2026) and can start now. Step 9 was finished on 19 December 2026, with a playtest build to hand out. Next on the main line: step 11, and on as listed.
 
 ### The main line
 
@@ -131,7 +131,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | A2 | Clear out the early test town, steps 1 and 2: drop the practice games, one way to start | [full-town clean-up](full-town-cleanup.md) | done (step 1) |
 | A2b | Marked printouts: each printout gets a marked copy showing where every line came from (catalog, fallback or code), the slot values, the rolls and why waits stopped. Built before any printout is recorded again | [full-town clean-up](full-town-cleanup.md), "marked printouts" | right after clean-up step 1 (owner, 15 December 2026) |
 | A3 | The player's workplace from any place; the first cast become townsfolk (clean-up step 3) | [workplaces](workplaces-and-economy.md), step 3 | done, 17 December 2026 (step 1) |
-| A4 | Clean-up steps 4 to 7: no fixed cut-offs, fixed numbers swept, words swept, tests and printouts on the full town | [full-town clean-up](full-town-cleanup.md) | mostly done; carried over: helpers, hands and shop counts scaling with size, which goes with jobs (step 6); the constants and the rest of the tests on full towns, before the playtest build (step 9) |
+| A4 | Clean-up steps 4 to 7: no fixed cut-offs, fixed numbers swept, words swept, tests and printouts on the full town | [full-town clean-up](full-town-cleanup.md) | done, but for the printouts, which wait for the end of the roadmap |
 | A5 | Choosing a job at the start or applying; standing at work; effort and degrees of success; shops that bar someone (master design 9.6) | [workplaces](workplaces-and-economy.md), step 4 | next, for another agent (step 6) |
 | A6 | New places, one or two at a time, each with something to do: florist and apothecary first (owner, 14 December), then fire station, builder's yard, hospital, council, job centre, undertaker's, goods yard, farms and the mill, the rest of the missing list | [workplaces](workplaces-and-economy.md), step 5; the hospital and the council (joining it) in [council and care](council-and-care.md) | after A5 |
 | A7 | The town calendar: season length chosen at a new game, weekdays and shop hours, the town's own days, birthdays | [town calendar](town-calendar.md) | after A6, or between new places |

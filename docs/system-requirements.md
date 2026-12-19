@@ -6,9 +6,9 @@
 
 | Device | What we know today |
 | --- | --- |
-| Linux PC with a 64-bit Intel or AMD processor | The terminal runner ran offline, saved the fixture and reopened it successfully. Lubuntu is the development target. The oldest supported distribution and OS version are still open. |
-| Windows PC with a 64-bit Intel or AMD processor | The runner built as a Windows executable. Launching it and reopening saves on Windows still need testing. |
-| Mac with Apple silicon | The runner built as a native arm64 executable. Launching it and reopening saves on macOS still need testing. Intel Mac compatibility is unverified. |
+| Linux PC with a 64-bit Intel or AMD processor | The playtest download started with no network, played into the second day and reopened its save (19 December 2026). Lubuntu is the development target. The oldest supported distribution and OS version are still open. |
+| Windows PC with a 64-bit Intel or AMD processor | A playtest download is made. Launching it and reopening saves on Windows still need testing. |
+| Mac with Apple silicon | Playtest downloads are made for Apple and Intel chips. Launching them and reopening saves on macOS still need testing. |
 | Phones, tablets and Chromebooks | A browser client is under consideration. The simulation's hash test passed under WebAssembly in Node. Browser versions, touch controls, save retention and offline startup on devices still need testing. |
 
 ## How much hardware will I need?

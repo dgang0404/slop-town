@@ -1021,3 +1021,24 @@ Asked whether the clean-up was done, the owner chose to finish the small parts f
 - **Not done here, carried over with step 5:** step 4's other half, that the helpers, hands and shop counts scale smoothly with size from seeded ranges. They still switch at the town size (`townLargest`, 24 people: helpers and hands only above it, `maxBusinesses` ten below it).
 
 **Where the leftovers go (owner, 18 December 2026, by the question tool).** Step 4's second half, staffing that scales smoothly with size, joins jobs (roadmap step 6). Steps 5 (the constants) and 7 (tests on full towns) come in roadmap step 9, before the playtest build.
+
+### Step 5: the constants (done, 19 December 2026)
+[Fixed numbers](fixed-numbers.md) lists every constant in `internal/simulation` under why it's fixed; `TestEveryConstantHasAReason` fails when a new one isn't listed there.
+- 72 tuning numbers became seeded ranges, each with a least and a most (`seeded_number.go`), so they differ from town to town and, where it's about a person, from person to person. 56 constants nothing used are gone. None is left that a pack should change.
+- **Not swept:** numbers written inside a function without a name, such as how long relief or a mood lasts. They aren't constants, so the list and its test don't see them.
+
+### Step 7: tests on full towns (done, 19 December 2026)
+- The old helper that put a food workplace in every test is gone. Tests take whatever workplace the seed gives, or search the seeds for the one they need (`town_search_test.go`).
+- The 35 tests listed in [varied layouts](procedural-towns.md) under "Write again first" are back. Most needed the town up and about first (`upAndAbout`).
+- `TestAnyTownCanBeLivedIn` is the new cover: villages, towns and a large town, over several seeds, difficulties and vegan towns. Everyone has a home and every job a place. It then lives a day by what the menu offers. Nothing offered may be refused, no words may be left unfilled, and the save must open again all day. A city is made only in the long run, so it hasn't been tried yet.
+- The printouts stay as they are until the end of the roadmap.
+
+**Faults the move found, all fixed:**
+- A save wouldn't open once a townsperson other than the table's pair had grown from speaking up in a group or gardening alone.
+- A save wouldn't open after a sleeper was made to act, because their wake time stayed behind.
+- A person placed somewhere from outside could be left asleep on the street.
+- Offering to help in a school, library, bookshop, museum or vet's gave a sentence with the work missing.
+- Teachers, librarians and vets at the player's workplace never stood at their desk or chair.
+- Someone knocked down, or held in the cell, was still offered talk and a closer look, then refused.
+
+**Gaps left:** supply chains stock the player's workplace only in the five cooking kinds. Only the prep bench has a quiet sound of its own.
