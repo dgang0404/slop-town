@@ -655,7 +655,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-laugh','Stop, I’ve got a stitch.','{}'),
  ('phrase','social-laugh','Hm. All right, that one was good.','{"nature":"prickly"}'),
  ('phrase','social-grin','laughs out loud','{}'),
- ('phrase','social-grin','shakes their head, smiling','{}'),
+ ('phrase','social-grin','smiles, with a slow shake of the head','{}'),
  ('phrase','social-blank','waits for the rest of it','{}'),
  ('phrase','social-blank','blinks','{}'),
  ('phrase','social-flat','Is there more to it?','{}'),

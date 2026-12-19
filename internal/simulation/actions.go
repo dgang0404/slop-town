@@ -46,10 +46,10 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		case action == ActionCall && b.Law != nil && args.Target == b.stationPhoneID():
 			args.Target = b.Law.Name // “call the police station” (law.go).
 		case args.Target != "":
-			args.Target = b.Entities[args.Target].Name
+			args.Target = b.nameSeenBy(actorID, args.Target)
 		}
 		if args.Container != "" {
-			args.Container = b.Entities[args.Container].Name
+			args.Container = b.nameSeenBy(actorID, args.Container)
 		}
 		option := ActionOption{Action: action, Args: args}
 		if !seen[option] {

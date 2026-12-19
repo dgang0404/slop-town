@@ -66,6 +66,23 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
 
 **Test:** every choice reached by Up/Down + Enter; each pick gives the same town as the matching flags.
 
+### The owner's first playthrough (19 December 2026)
+
+Fixed:
+
+- **Your own front door.** It was "the door of number 17", among neighbours' doors with names on them. Whoever lives behind a door now sees it as "the door of your home at number 17".
+- **The laying coop** read out several hundred eggs one by one on a walk. The count missed lines in bold.
+- **Examine** could say only "You find the picture." It now says to go closer, that it's too dark, or that there's nothing out of the ordinary.
+- **A walk from the page** printed its command again at every step. It is told once.
+- **"Act", "Actions" and "Do something…"** sounded like one thing. They are now "What's near me", "Go, talk, do" and "Everything else…", with a tip on each when the mouse rests on it.
+- A few lines called someone "they" whose own pronouns were he or she.
+
+Still open:
+
+- **Conversation.** The owner picked odd lines on purpose, and it mostly held together. Some answers don't fit what was said: "Can you give me a hand?" got "All right. Here's what we'll do." and then the talk ended.
+- **The numbers in the talk menu** jump, from 15 to 20 for example, over the lines folded inside "Ask gently…".
+- **The town's description:** see [town news](town-news.md#the-look-at-a-new-town-owner-19-december-2026).
+
 ## G2. Speed at full size
 
 **Why:**

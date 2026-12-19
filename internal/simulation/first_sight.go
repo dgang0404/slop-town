@@ -25,7 +25,7 @@ import (
 //     at their own workplace.
 var errInvalidFirstSeen = errors.New("invalid first sightings")
 
-var firstSightPhraseIDs = []string{"scene-see-entity-first"}
+var firstSightPhraseIDs = append([]string{"scene-see-entity-first"}, ownDoorPhraseIDs...)
 
 func (b *Town) firstSights() bool { return true }
 
@@ -35,6 +35,9 @@ func (b *Town) firstSight(observer, id string) bool {
 		return false
 	}
 	e := b.Entities[id]
+	if id == b.conveniencesID() {
+		return false // The town has one set, and its name is a plural: never “a public conveniences”.
+	}
 	if !b.indefiniteName(e.Name) || e.Placement.HolderID == observer {
 		return false
 	}

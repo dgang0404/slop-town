@@ -533,6 +533,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			}
 		}
 
+		e.Name = b.nameSeenBy(actorID, id) // own_door.go
 		view.Targets = append(view.Targets, ObservedTarget{Ref: id, Name: e.Name})
 		seen.add(b, actorID, id, e, pos)
 		if e.Kind == Planter {
