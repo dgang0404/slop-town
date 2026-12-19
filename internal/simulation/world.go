@@ -152,6 +152,10 @@ type SpatialEntity struct {
 	Irritated            int              `json:",omitempty"` // Intensity 1 to 3, from being talked over.
 	IrritatedFade        int              `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
 	LooseUntil           int64            `json:",omitempty"` // Until when a drink has loosened them a little (mild_drink.go).
+	DrinkLoad            int              `json:",omitempty"` // Pub drinks counted today, with a close-company pack (heavy_drink.go).
+	DrinkDay             int64            `json:",omitempty"` // The day that count belongs to.
+	HeavyDay             int64            `json:",omitempty"` // The day a heavy drink last left them unable to choose.
+	HangoverUntil        int64            `json:",omitempty"` // Until when a hangover lasts, that evening (heavy_drink.go).
 	Leaning              int              `json:",omitempty"` // Experience toward outgoing (positive) or introverted (negative).
 	Grown                int              `json:",omitempty"` // Levels moved along the scale since the start.
 	Affection            map[string]int   `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
@@ -531,11 +535,11 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 275 // 275: a pack can open an agreement to see other people.
+	latestContentVersion = 276 // 276: a pack can leave a grown-up heavy, hung over, or on a dose.
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.
-	oldestSaveVersion = 275
+	oldestSaveVersion = 276
 	fatigueLimit      = 5 // Steps since the last rest, capped during a break.
 )
 
@@ -1210,6 +1214,9 @@ func (b *Town) Validate() error {
 		}
 		if e.ReliefTurns != 0 && (e.Kind != Actor || e.ReliefTurns < 0 || e.ReliefTurns > b.reliefLength()) {
 			return fmt.Errorf("invalid relief for %q", id)
+		}
+		if e.DrinkLoad < 0 || e.DrinkDay < 0 || e.HeavyDay < 0 || e.HangoverUntil < 0 || (e.DrinkLoad > 0 || e.DrinkDay > 0 || e.HeavyDay > 0 || e.HangoverUntil > 0) && e.Kind != Actor {
+			return fmt.Errorf("invalid drink for %q", id)
 		}
 		if err := b.validatePractice(id, e); err != nil {
 			return err

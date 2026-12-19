@@ -241,6 +241,9 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.breakfast(id, e, tick, act); ok {
 		return effect // Breakfast, or supper, at home first (meals.go).
 	}
+	if effect, ok := b.doseTurn(id, e, act); ok {
+		return effect // A pack dose, by the same rules (heavy_drink.go).
+	}
 	if effect, ok := b.bedtime(id, e, tick, act); ok {
 		return effect // Home to bed, at their own time (night.go).
 	}

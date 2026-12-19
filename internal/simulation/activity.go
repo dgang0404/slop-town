@@ -7,6 +7,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"maps"
 	"slices"
+	"strings"
 )
 
 // Empty rules mean nearby facilities, no replacement, free to step away.
@@ -117,8 +118,20 @@ func (b *Town) activity(action ActionKind) Activity {
 }
 func (b *Town) needStage(e SpatialEntity, key string, tick int64) NeedStage {
 	var stage NeedStage
+	since := max(e.WokeAt, e.ReliefAt[key])
+	// A dose, a heavy drink and a habit keep their own clock, so waking
+	// does not put them right. Until they start, they are not felt (heavy_drink.go).
+	if impairingNeed(key) || strings.HasPrefix(key, "habit-") {
+		if e.ReliefAt[key] == 0 {
+			return stage
+		}
+		since = e.ReliefAt[key]
+	}
+	if key == "hangover" && (e.HangoverUntil == 0 || tick >= e.HangoverUntil) {
+		return stage
+	}
 	for _, s := range b.Rules.Needs[key].Stages {
-		if tick-max(e.WokeAt, e.ReliefAt[key]) < int64(s.After) {
+		if tick-since < int64(s.After) {
 			break
 		}
 		stage = s
@@ -137,6 +150,15 @@ func (b *Town) relieve(e *SpatialEntity, action ActionKind, tick int64) {
 		}
 		if e.ReliefAt == nil {
 			e.ReliefAt = map[string]int64{}
+		}
+		// Rest puts a heavy drink, a hangover or a dose right. The clock
+		// for those starts only when the drink or the dose does (heavy_drink.go).
+		if impairingNeed(key) || key == "hangover" {
+			e.ReliefAt[key] = 0
+			if key == "hangover" {
+				e.HangoverUntil = 0
+			}
+			continue
 		}
 		e.ReliefAt[key] = tick
 	}
