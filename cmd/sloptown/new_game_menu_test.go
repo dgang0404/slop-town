@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage"
+)
+
+func townInSave(t *testing.T, path string) *simulation.Town {
+	t.Helper()
+	b, err := storage.ReadTown(path, simulation.Scope{WorldID: "town", TimelineID: "main"})
+	if err != nil || b == nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// The same picks make the same town from the menu as from the flags, and
+// leaving every choice to the seed is the same as giving no flags.
+func TestMenuPicksMatchTheFlags(t *testing.T) {
+	for _, tc := range []struct {
+		lines string
+		flags []string
+	}{
+		{"see the town\n", nil},
+		{"seed 7\nsize village\nbusinesses 3\nfood vegan\ndifficulty hard\nbackground drifter\nreason letter\nsee the town\n",
+			[]string{"-seed", "7", "-town", "village", "-businesses", "3", "-food", "vegan", "-difficulty", "hard", "-background", "drifter", "-reason", "letter"}},
+		{"choose everything\nseed 9\nsize 12\nbusinesses seed\nfood everything\ndifficulty easy\nbackground visitor\nreason work\nsee the town\n",
+			[]string{"-seed", "9", "-town", "12", "-food", "everything", "-difficulty", "easy", "-background", "visitor", "-reason", "work"}},
+	} {
+		dir := t.TempDir()
+		playSave(t, filepath.Join(dir, "menu.sqlite"), tc.lines+"job seed\nquit\n")
+		playSave(t, filepath.Join(dir, "flags.sqlite"), "job seed\nquit\n", tc.flags...)
+		menu, flags := townInSave(t, filepath.Join(dir, "menu.sqlite")), townInSave(t, filepath.Join(dir, "flags.sqlite"))
+		a, errA := json.Marshal(menu)
+		b, errB := json.Marshal(flags)
+		if errA != nil || errB != nil || !bytes.Equal(a, b) {
+			t.Error("the menu and the flags made different towns:", tc.flags, errA, errB)
+		}
+	}
+}
+
+// Every pick in the menu is one it accepts, and each choice begins with the
+// seed's. A wrong one says so and changes nothing.
+func TestEveryNewGamePick(t *testing.T) {
+	choices := newGameChoices()
+	p := &newGamePicks{seed: 42, businesses: -1, step: -1}
+	top := p.menu(choices)
+	if top[0].value != surpriseWord || top[1].value != everythingWord {
+		t.Fatal(top)
+	}
+	for _, c := range choices {
+		items := c.menu()
+		if items[0].value != c.word+" seed" || len(items) < 2 {
+			t.Fatal(c.word, items)
+		}
+		for _, i := range items[1:] {
+			if i.ask != "" {
+				continue
+			}
+			value := strings.TrimPrefix(i.value, c.word+" ")
+			if err := c.set(p, value); err != nil || c.now(p) != value || strings.Contains(c.says(p), "seed's choice") {
+				t.Error(i.value, err, c.says(p))
+			}
+		}
+		was := c.now(p)
+		if err := c.set(p, "nonsense"); err == nil || c.now(p) != was {
+			t.Error(c.word, "took nonsense")
+		}
+		if err := c.set(p, ""); err != nil || c.word != "seed" && c.now(p) != "" {
+			t.Error(c.word, "wouldn't go back to the seed", err)
+		}
+	}
+}
+
+// A pack for adults is never ticked to begin with, asks once, stays off at
+// no, and the menu says only that it's for adults.
+func TestAdultPacksAsk(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", home)
+	t.Chdir(t.TempDir())
+	for id, adult := range map[string]bool{"late-pack": true, "day-pack": false} {
+		dir := filepath.Join("mods", id)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		manifest := fmt.Sprintf(`{"manifest_version":1,"content_api":1,"id":%q,"version":1,"dependencies":[],"adult":%t}`, id, adult)
+		if err := os.WriteFile(filepath.Join(dir, "manifest.json"), []byte(manifest), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "lists.json"), []byte("{}"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p := &newGamePicks{businesses: -1}
+	if got := p.packMenu(); len(got) != 2 || got[0].label != "Day pack (not ticked)" || got[1].label != "Late pack, for adults (not ticked)" {
+		t.Fatal(got)
+	}
+	run := func(lines string) string {
+		var out bytes.Buffer
+		p.packs = nil
+		in := newLineInput(strings.NewReader(lines), io.Discard, nil)
+		if err := p.choose(in, &out, false); err != nil {
+			t.Fatal(err)
+		}
+		return out.String()
+	}
+	if out := run("pack late-pack\nno\npack day-pack\nsee the town\n"); !strings.Contains(out, adultQuestion) || slices.Contains(p.packs, "late-pack") || !slices.Contains(p.packs, "day-pack") || adultRemembered() {
+		t.Fatal(p.packs, out)
+	}
+	if run("pack late-pack\nyes\nsee the town\n"); !slices.Contains(p.packs, "late-pack") || !adultRemembered() {
+		t.Fatal(p.packs)
+	}
+	if out := run("pack late-pack\npack late-pack\nsee the town\n"); strings.Contains(out, adultQuestion) || len(p.packs) != 0 {
+		t.Fatal("asked again, or wouldn't untick", p.packs, out)
+	}
+}

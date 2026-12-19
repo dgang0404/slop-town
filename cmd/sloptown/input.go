@@ -24,6 +24,7 @@ type lineInput struct {
 	closeKeys func()
 	lines     *bufio.Scanner
 	typed     <-chan string // Lines on a channel, once a prompt can end another way.
+	back      []string      // A line the new-game menu left for the preview.
 	echoing   bool          // The terminal draws what's typed itself, beside the page.
 }
 
@@ -56,10 +57,18 @@ func (l *lineInput) close() {
 	}
 }
 
+// putBack leaves a line for whoever reads next.
+func (l *lineInput) putBack(line string) { l.back = append(l.back, line) }
+
 // read waits for one line. It gives errTimedOut when the limit runs out,
 // io.EOF when there's no more input, and errLeft when the player closes the
 // prompt.
 func (l *lineInput) read(menu menuSource, repeat bool, limit time.Duration) (string, *simulation.Scene, error) {
+	if len(l.back) > 0 {
+		line := l.back[0]
+		l.back = l.back[1:]
+		return line, nil, nil
+	}
 	var timeout <-chan time.Time
 	if limit > 0 {
 		timeout = time.After(limit)

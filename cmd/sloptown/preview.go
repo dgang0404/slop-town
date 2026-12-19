@@ -77,6 +77,12 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 					fmt.Fprintln(out, "> "+strings.TrimSpace(line)) // As the player typed it.
 				}
 			}
+			if said == changeWord {
+				if echo || in.web != nil {
+					fmt.Fprintln(out, "> "+changeWord)
+				}
+				return seed, "", errChange
+			}
 			if said == beginWord {
 				return seed, "", nil
 			}
@@ -118,5 +124,6 @@ func previewMenu(jobs []string, regenerate bool) []menuChoice {
 	if regenerate {
 		choices = append(choices, menuChoice{label: "Draw another town", value: regenerateWord})
 	}
+	choices = append(choices, menuChoice{label: "Change the choices", value: changeWord})
 	return append(choices, menuChoice{label: "Leave the game", value: "quit"})
 }

@@ -1,6 +1,6 @@
 # Getting ready for players: the new-game menu, speed, modding, release
 
-The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap.md) G1 to G7), worked out in detail. None is built.
+The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap.md) G1 to G7), worked out in detail. G1 step 1 is built.
 
 ## G1. One new-game menu
 
@@ -51,7 +51,7 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
 - **A server** shows the same menu to its owner once, and players joining get the server's town.
 
 **Steps:**
-1. The menu with the choices that exist now.
+1. ~~The menu with the choices that exist now.~~ Built on 19 December 2026 in `cmd/sloptown/new_game.go`: the seed, size, places of business, food, difficulty, who you are, why you're in town, and packs; the job is chosen on the preview, which has "Change the choices" to go back. New flags `-background` and `-reason` match the two new choices. The seed always gives a large town, medium difficulty and all kinds of food, as no flags do; "Surprise me" also draws a new seed. The reason is told before the game and when the player introduces themselves. It doesn't change who knows them, which the difficulty decides. An adult pack says only that it's for adults, and ticking one asks the player's age once. Picking the era, shape, climate, season, stories, name, nature, home and money waits for those features.
 2. Each new choice joins it as its feature is built.
 
 **Test:** every choice reached by Up/Down + Enter; each pick gives the same town as the matching flags.

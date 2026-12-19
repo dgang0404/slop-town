@@ -73,6 +73,11 @@ func TestThePageStartsTheGame(t *testing.T) {
 	}
 	get("/view", &page)
 	get("/menu", &menu)
+	if !page.Starting || !slices.Contains(values(), "surprise me") || !slices.Contains(values(), "size town") {
+		t.Fatal("not the new-game menu", page, values())
+	}
+	send("see the town")
+	get("/menu", &menu)
 	if !page.Starting || !page.Terminal || !slices.Contains(values(), "regenerate") || !slices.Contains(values(), "job none") || !slices.Contains(values(), "begin") {
 		t.Fatal("not the new-game screen", page, values())
 	}
