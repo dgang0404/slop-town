@@ -16,6 +16,14 @@
     "close-cut": "They stay, and the telling cuts away.",
     "close-after-close": "Afterwards they feel a little closer.",
     "close-after-awkward": "Afterwards it's a little awkward.",
-    "close-after-flat": "Afterwards it feels as if it fell flat."
+    "close-after-flat": "Afterwards it feels as if it fell flat.",
+    "open-ask-quiet": "Could we talk about seeing other people?",
+    "open-ask": "May we each see other people?",
+    "open-yes": "Yes. We can each see other people.",
+    "open-no": "No. I'd rather we didn't.",
+    "open-date": "Could we meet for a date?",
+    "house-ask": "Could someone else live here with us?",
+    "house-yes": "Yes. They can live here.",
+    "house-no": "No. Not here."
   }
 }
