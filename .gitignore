@@ -7,3 +7,4 @@
 /cmd/sloptown/sloptown
 /mods/
 __pycache__/
+/dist/
