@@ -164,8 +164,8 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		actor.BusyWith, actor.BusyUntil, actor.ReadingFrom = "", 0, 0
 	}
 	busy = was.BusyWith == action && was.BusyUntil >= tick && b.longMinutes(action) > 0
-	if !busy {
-		actor.Pause.Offered = ""
+	if !busy && (was.BusyWith != action || tick > was.BusyUntil+1) {
+		actor.Pause.Offered = "" // A shift's next task straight after the last isn't a fresh start: they've had their answer.
 	}
 	b.exert(&actor, action)
 	switch minutes := b.actionMinutes(actorID, action, asked); {

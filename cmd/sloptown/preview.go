@@ -51,7 +51,7 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 			fmt.Fprintln(out, c.Town().MentorReminder())
 		}
 		jobs := c.Town().StartingJobs()
-		fmt.Fprintln(out, "Choose a job with job NUMBER, type job none to apply later, or job seed to keep the town’s pick. Type shift in town to check your hours.")
+		fmt.Fprintln(out, "Choose a job with job NUMBER, type job none to apply later, or job seed to keep the town’s pick. Type shift in town to check your hours, and go to work to set off.")
 		for i, label := range jobs {
 			fmt.Fprintf(out, "  %d. %s\n", i+1, label)
 		}

@@ -71,8 +71,15 @@ INSERT INTO slot_word VALUES
 INSERT INTO pattern VALUES ('job-end','{phrase:job-end}');
 INSERT INTO slot_word VALUES
  ('phrase','job-end','You’re off shift now.','{}'),
- ('phrase','job-end','You’re not due at this post now.','{}'),
+ ('phrase','job-end','Your shift is done for today.','{}'),
  ('phrase','job-end','Your time here is your own again.','{"mood":"weary"}');
+INSERT INTO pattern VALUES ('job-early','{phrase:job-early} {start}.'),('job-elsewhere','{phrase:job-elsewhere}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-early','You’re early. Your shift starts at','{}'),
+ ('phrase','job-early','You aren’t due to start until','{}'),
+ ('phrase','job-early','There’s time yet. You start at','{"mood":"cheerful"}'),
+ ('phrase','job-elsewhere','You’re due at work, and this isn’t the place. Type go to work to set off.','{}'),
+ ('phrase','job-elsewhere','Your shift has started without you. Type go to work to set off.','{}');
 INSERT INTO pattern VALUES ('job-customer','{phrase:job-customer}');
 INSERT INTO slot_word VALUES
  ('phrase','job-customer','There’s someone here to serve.','{}'),

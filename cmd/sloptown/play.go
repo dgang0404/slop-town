@@ -1087,6 +1087,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 				return simulation.ActionToilet, args, nil
 			}
 			switch noun(rest[1:]) {
+			case "work", "my work", "my job":
+				return simulation.ActionGoInto, simulation.ActionArgs{Target: "town/work"}, nil
 			case "field", "sports field", "the sports field":
 				return simulation.ActionGoField, args, nil
 			}

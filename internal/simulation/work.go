@@ -183,7 +183,7 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 	actorID := view.ObserverID
 	if args.Until == "shift" {
 		if _, _, _, ok := b.shiftHere(actorID, b.now); !ok {
-			return spatialEffect{}, &actionFailure{"action_unavailable", b.jobLine(actorID, "end", nil)}
+			return spatialEffect{}, &actionFailure{"action_unavailable", b.notOnShift(actorID)}
 		}
 	}
 	if q := actor.Choice; q.Task != "" && q.Cell == actor.Placement.Cell && args.Task == "" && args.Body == "" {

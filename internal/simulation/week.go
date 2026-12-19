@@ -108,6 +108,23 @@ func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, e
 	r.ContinueWalk = !e.away(tick) && !e.down() && !slices.ContainsFunc(events, func(v Event) bool { return v.ActorID == id && v.Kind == "actor_hit" })
 }
 
+// notOnShift is why someone can't work a shift here now: it starts later,
+// it's somewhere else, or it's over.
+func (b *Town) notOnShift(id string) string {
+	floor, _, start, end, ok := b.workShiftOf(id)
+	minute := b.ClockMinute(b.now)
+	if !ok || b.offWork(id, townDay(b.now)) || minute >= end {
+		return b.jobLine(id, "end", nil)
+	}
+	if minute < start {
+		return b.jobLine(id, "early", map[string]string{"start": fmt.Sprintf("%02d:%02d", start/60, start%60)})
+	}
+	if floor != b.Entities[id].Placement.Cell.FloorID {
+		return b.jobLine(id, "elsewhere", nil)
+	}
+	return b.jobLine(id, "end", nil)
+}
+
 // MyShift reports only the observer's own appointment on the day seen.
 func (b Town) MyShift(scene Scene) string {
 	b.now = scene.tick

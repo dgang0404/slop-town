@@ -433,3 +433,10 @@ No old tests were deleted. The tests now account for hands in smaller places, ac
 In an easy village on seed 42, relying on visits alone gave no applications in a week. With job searches, a resident applied and was hired on day one. The same town loaded after every day. The two-employer check verified that the right employer pays each day and total money stays constant. In the large-town delivery test on seed 23, a helper changing jobs moved another person’s planned departure into the past. Keeping the assigned carrier by identity through the roster change restored the planned 12:48 departure.
 
 Build, vet and package-wide short tests passed on 819ff023 for simulation, content, the lexicon and the terminal. There were 742 top-level passes and 17 skips. Both catalog rebuild and the comparison against the SQL passed. No open test blocker. The current short-week arrangement alternates working days for two jobs. The full new-game menu belongs to step 9.
+
+### Review before merging, 18 December 2026
+
+The branch was merged with main and played: choosing a job, applying for one, and a whole shift. Put right:
+- **Having chosen to carry on, the player was asked about a meal again and again.** Each task in a shift counted as a fresh start. In one measured shift of 274 minutes the question came up 55 times, and now comes once (`TestAShiftFromBed`).
+- **`go to work`** walks to wherever the player has a job today, from bed if need be. It wasn't understood before.
+- **Working too early** now says when the shift starts, and working in the wrong place says so. Both used to get the line for a shift that's over.
