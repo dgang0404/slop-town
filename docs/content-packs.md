@@ -49,7 +49,7 @@ A pack can also change the game's procedural lists with an optional `lists.json`
 
 - **Modes.** `add` (the default) appends entries with new IDs. `change` swaps base entries by ID. `replace` sets the whole list. This follows the owner's decision that a mod adds to the base by default and can change the base as an option.
 - **Checks.** Every list is optional, but a list given needs at least one entry, and a town's list holds at most 200. IDs follow the pack ID rules. Text is one line of printable characters with no leading or trailing space. Unknown lists or fields, repeated IDs and trailing data are errors. `lists.json` must be a regular file of at most 256 KiB.
-- **Themes.** `"themes": ["death"]` switches on content that belongs only in mods, as the [Phase 6 boundary](plans/phase-6.md#base-game-food-and-community-realism-mods) says. The town saves the themes. There are two so far, both for the [murder mystery](plans/murder-mystery.md) (`content/murder-mystery`). `death` lets a townsperson die. `mystery` needs `death`, and requires the weapons, motives and mystery narration lists. Unknown themes are errors.
+- **Themes.** `"themes": ["death"]` switches on content that belongs only in mods, as the [Phase 6 boundary](plans/phase-6.md#base-game-food-and-community-realism-mods) says. The town saves the themes. There are two so far, both for the [murder mystery](plans/murder-mystery.md) (`content/murder-mystery`). `death` lets a townsperson die. `mystery` needs `death`, and requires the weapons, motives and mystery narration lists. `rough-talk` lets grown-ups use the rough word lists. Unknown themes are errors.
 - **Voice.** `"voice": {"reply-no-news": "Nothing. I've kept my head down."}` tells catalog lines in the pack's own words, by line ID ([details](plans/depth.md#packs-tell-the-game-in-their-own-voice-version-222-8-december-2026)). A line may keep or drop the placeholders it fills, such as `{name}` or `{reply}`, but may not add new ones. Lines can have several lines of their own (`\n`) and are at most 240 characters. An empty line leaves out a voice or a gesture, an ID with `~` such as `reply-no-news~chatty` or `gesture-help-no~plain`, which then falls back to the plain words. A later pack's line replaces an earlier one's. An ID the game doesn't tell is an error when a town is made. The everyday small-talk lines are the ones written to be voiced:
   - replies `reply-greet-known`, `reply-no-news`, `help-no` and `check-in-fine`, and their voices `~curt`, `~warm`, `~chatty` and `~brief`;
   - gestures `gesture-ID~VOICE`, with VOICE `plain`, `curt`, `warm`, `chatty` or `brief`;
@@ -110,7 +110,7 @@ In `lists.json` add a top-level `words` array. Each row supplies one spelling. P
 
 Write `{role}` for a general word or `{role:list}` for one particular list. The JSON `role` includes the form. Each row adds one complete spelling to an existing role and list pair. There is no automatic inflection. A base verb and its other forms are separate draws. For example, `{verb:walk}`, `{verb-ing:walk}` and `{verb-past:walk}` use three rows with the same `list` of `walk`.
 
-For the expletives pack, omit `list` for these general slots. Fit the grammar of the frame and leave punctuation to it.
+For the rough-talk theme, add words to the named `rough` lists (`{exclamation:rough}`, `{adjective:rough}`, and the other forms), so ordinary lines stay as they are. Fit the grammar of the frame and leave punctuation to it.
 
 | Slot | JSON role | Example frame |
 | --- | --- | --- |

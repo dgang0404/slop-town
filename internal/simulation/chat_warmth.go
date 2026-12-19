@@ -27,7 +27,7 @@ const (
 	chatWarmWarm             = 10     // What a warm person adds.
 )
 
-var unfriendlyIntents = []string{"confront", "complain", "correct", "cut_in", "keep_short", "rumor", "pass_rumor", "ask_witness"}
+var unfriendlyIntents = []string{"confront", "complain", "correct", "cut_in", "keep_short", "rumor", "pass_rumor", "ask_witness", roughTalkIntent}
 
 func (b *Town) chatWarmth(e Event) {
 	speaker, listener := e.ActorID, e.Payload.Target

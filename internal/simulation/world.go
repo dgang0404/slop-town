@@ -151,6 +151,7 @@ type SpatialEntity struct {
 	PleasedFade          int              `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
 	Irritated            int              `json:",omitempty"` // Intensity 1 to 3, from being talked over.
 	IrritatedFade        int              `json:",omitempty"` // Turns, or minutes on town time, until it drops a step.
+	LooseUntil           int64            `json:",omitempty"` // Until when a drink has loosened them a little (mild_drink.go).
 	Leaning              int              `json:",omitempty"` // Experience toward outgoing (positive) or introverted (negative).
 	Grown                int              `json:",omitempty"` // Levels moved along the scale since the start.
 	Affection            map[string]int   `json:",omitempty"` // How much this actor likes each other actor, 1 to 10. One-way and hidden.
@@ -528,11 +529,11 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 271 // 271: a pack can be marked for adults, and can bring lines of its own.
+	latestContentVersion = 272 // 272: a pack can switch on rough talk.
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.
-	oldestSaveVersion = 271
+	oldestSaveVersion = 272
 	fatigueLimit      = 5 // Steps since the last rest, capped during a break.
 )
 

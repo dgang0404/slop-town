@@ -22,6 +22,7 @@ var dialoguePhraseIDs = []string{
 }
 
 var talkMenuPhraseIDs = []string{
+	"rough-line", "rough-verb", "rough-doing", "rough-done", "rough-noun", "rough-funny", "rough-cold",
 	"talk-greet", "talk-check-in", "talk-mind", "talk-apology", "talk-news",
 	"talk-console", "talk-console-reply", "talk-more-news", "talk-short", "talk-short-reply",
 }

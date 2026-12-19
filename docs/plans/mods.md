@@ -261,7 +261,11 @@ New "a pack can change this" rules join it as they're written. Not built.
 
 ### An expletives pack (18+)
 
-Owner's answers, 15 December 2026. Swearing, as its own **adults-only** pack: a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)). It works with or without the grown-up pack, and goes well with the brawler's pack. Not built.
+Owner's answers, 15 December 2026. Swearing, as its own **adults-only** pack: a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)). It works with or without the grown-up pack, and goes well with the brawler's pack.
+
+**Built, 18 December 2026.** The rules are in the base game behind the `rough-talk` theme, with mild words only. The pack itself lives in the adult repository and is linked into `mods/`. Each grown-up has a seeded habit. Mood, a hurt, and a drink that has loosened someone change how often a rough line comes up. A child never uses it, and nobody uses it while a child is within reach. The boss nearby holds it back. Some people keep to one oath; others vary. The talk menu offers a rough line as often as that person's habit and mood would reach for it. A listener joins in, finds it funny, or takes it coldly, by a check. A cold reply thinks less of the speaker and trusts them less. The words sit on the named rough lists, tagged by era, so ordinary lines stay as they are. The base game keeps the mild words on those lists.
+
+Played in a village on seed 42 with the pack: the age question came first, the talk menu offered a rough line, and pack words filled it. A listener found some lines funny and took others coldly. The save kept the town's era. `packcheck` accepted the pack, and `-release` refused it. Hedge magic and the murder mystery loaded in the same town. A pack that changes the business list still skips the setting, so era-tagged words do not fit in that stack. Waits on the street and at the museum did not catch a townsperson using a rough line; the tests cover townsfolk by the same rules.
 - **By nature, seeded:** each person has a seeded habit, from never to all the time. Some swear inventively, others only ever use the one word.
 - **By mood and moment:** more when irritated, hurt, drunk, in a fight, or after stubbing a toe; less around children or the boss.
 - **Others react:** some townsfolk disapprove and think less of a swearer, some find it funny, some join in. It moves feelings and trust like any other talk.

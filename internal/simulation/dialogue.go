@@ -103,6 +103,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 			seen[words] = true
 		}
 	}
+	add(b.roughChoice(view.ObserverID, listener))   // A rough line, when a pack allows it (rough_talk.go).
 	add(b.condoleLine(view.ObserverID, listener))   // A word of sympathy first (manners.go).
 	add(b.gravesideLine(view.ObserverID, listener)) // graveside.go
 	add(SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, b.lossGreeting(view.ObserverID, listener, b.greetWords()))
@@ -521,6 +522,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		return x
 	}
 	switch line.Intent {
+	case roughTalkIntent:
+		x.Reply, x.Statement = b.roughReply(speaker, listener), line
 	case hobbyAskIntent:
 		x.Reply, x.Statement = b.hobbyAskReply(), line // hobby_share.go
 	case hobbyInviteIntent:
