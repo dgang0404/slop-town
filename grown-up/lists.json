@@ -1,0 +1,21 @@
+{
+  "themes": ["close-company"],
+  "lines": {
+    "close-ask-quiet": "Would you like to stay the night?",
+    "close-ask": "Stay the night with me?",
+    "close-yes": "I'd like that.",
+    "close-no": "Not tonight.",
+    "close-stay": "Stay the night.",
+    "close-slow": "Take it slow.",
+    "close-check": "Are you all right?",
+    "close-stop": "Let's stop.",
+    "close-stopped": "They stop. That's the end of it.",
+    "close-check-ok": "I'm all right.",
+    "close-stay-back": "Yes. Stay.",
+    "close-slow-back": "Slow is fine.",
+    "close-cut": "They stay, and the telling cuts away.",
+    "close-after-close": "Afterwards they feel a little closer.",
+    "close-after-awkward": "Afterwards it's a little awkward.",
+    "close-after-flat": "Afterwards it feels as if it fell flat."
+  }
+}
