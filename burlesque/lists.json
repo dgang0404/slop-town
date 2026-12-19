@@ -5,7 +5,14 @@
       "show": {"Label": "the show", "Minutes": 20}
     }
   },
+  "businesses": {
+    "mode": "add",
+    "entries": [
+      {"id": "music-hall", "name": "music hall", "job": "host", "opens": 17, "closes": 22}
+    ]
+  },
   "lines": {
+    "show-watch": "{name} takes the stage.",
     "show-well": "The show goes well.",
     "show-badly": "The show goes badly.",
     "show-full": "The show goes on, and this telling stays with the grown-ups who asked for it."
