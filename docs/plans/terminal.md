@@ -232,3 +232,9 @@ Not built. Roadmap step 9, item C8. The page has buttons for walking in each dir
 - a test checks that every command the terminal's menu offers can also be reached from the page's buttons, in several towns and situations, with a pack on too;
 - one whole day, including work, shopping, a meal, a conversation and a card game, is played with the page's buttons alone, and again in the terminal alone;
 - both are checked at phone width and with a screen reader.
+
+## Step 9 progress
+
+- C1 built. The terminal and shared page offer Town map and Look closer through the same menu. Town map keeps reading separate from choosing a known destination where fast travel is allowed. Look closer puts numbered people first, then other examinable targets including doors. Opening either menu takes no turn.
+- Checked the build, vet and short tests for cmd/sloptown. Used Up/Down and Enter in 120- and 40-column terminals and Chrome at 1300 and 375 pixels. The map left the time alone. Examining a chair and a house door took one minute each. Checked the page’s live announcement text. A real screen reader is still untested.
+- Next is C2. Numbered commands already work. At the house door the whole result was “You find the door of number 7 closed.” No other item started.

@@ -82,7 +82,9 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		more = append([]menuChoice{{label: "count money", value: "count money"}}, more...)
 	}
 	look := menuChoice{label: noted("look", scene.Difficulty, scene.WorkBench), value: "look"}
-	choices = append([]menuChoice{look}, actionTree(options, scene)...)
+	choices = append(choices, look)
+	choices = append(choices, observationMenu(scene, options)...)
+	choices = append(choices, actionTree(options, scene)...)
 	for _, o := range options {
 		if o.Action == simulation.ActionWork {
 			for _, line := range []string{"work easy", "work hard", "work choices", "work sort", "work until something happens"} {
@@ -114,6 +116,58 @@ func asMenuItems(choices []menuChoice) []view.MenuItem {
 		if c.items != nil {
 			items[i].Items = asMenuItems(c.items)
 		}
+	}
+	return items
+}
+
+// observationMenu uses the same tags as the two printed lists. A place
+// number belongs to travel and a person number belongs to the local map.
+func observationMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
+	var items []menuChoice
+	if m := scene.TownMap; m != nil {
+		read := menuChoice{label: "Town map", value: "town map"}
+		if scene.FastTravel {
+			destinations := []menuChoice{{label: "Read the town map", value: read.value}}
+			for _, st := range m.Streets {
+				for _, p := range st.Places {
+					destinations = append(destinations, menuChoice{label: "Travel to " + p.Tag + " · " + p.Name + " · " + st.Name, value: "travel to " + p.Tag})
+				}
+			}
+			if len(destinations) > 1 {
+				read = menuChoice{label: "Town map…", items: destinations}
+			}
+		}
+		items = append(items, read)
+	}
+	examinable := map[string]bool{}
+	for _, o := range options {
+		if o.Action == simulation.ActionExamine {
+			examinable[o.Args.Target] = true
+		}
+	}
+	var closer []menuChoice
+	tagged := map[string]bool{}
+	for _, p := range scene.People {
+		if !examinable[p.Name] {
+			continue
+		}
+		label := p.Tag + " · " + p.Name
+		if p.State != "" {
+			label += ", " + p.State
+		}
+		closer = append(closer, menuChoice{label: label, value: "examine " + p.Tag})
+		tagged[p.Name] = true
+	}
+	// Include every other observed target, including doors with custom
+	// names and people beyond the last number.
+	for _, o := range options {
+		if o.Action == simulation.ActionExamine && !tagged[o.Args.Target] {
+			cmd := sceneCommand(o, scene)
+			closer = append(closer, menuChoice{label: cmd, value: cmd})
+		}
+	}
+	if len(closer) > 0 {
+		items = append(items, menuChoice{label: "Look closer…", items: closer})
 	}
 	return items
 }
