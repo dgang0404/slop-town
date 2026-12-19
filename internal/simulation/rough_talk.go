@@ -19,11 +19,11 @@ func (b *Town) roughTalk() bool { return b.allows(ThemeRoughTalk) }
 // The seed sets it. Nature shades it. Nobody is fixed at one end.
 func (b *Town) roughHabit(id string) int {
 	n := b.rangeFor("rough/habit/"+id, 0, 10)
-	e := b.Entities[id]
-	if e.Outgoing >= outgoingLevel {
+	out := b.outgoingNow(id)
+	if out >= outgoingLevel {
 		n++
 	}
-	if e.Outgoing <= introvertedLevel {
+	if out <= introvertedLevel {
 		n--
 	}
 	return min(10, max(0, n))

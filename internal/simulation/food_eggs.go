@@ -148,7 +148,11 @@ func (b *Town) eatLine(item SpatialEntity) string {
 			map[string]string{"name": item.Name, "inside": inside})
 	}
 	if item.Drink {
-		return b.fillPhrase("drink-done", "You drink the "+item.Name+".", map[string]string{"name": item.Name})
+		line := b.fillPhrase("drink-done", "You drink the "+item.Name+".", map[string]string{"name": item.Name})
+		if looseningDrink(item) {
+			line += " " + b.merryLine()
+		}
+		return line
 	}
 	return b.fillPhrase("eat-done", "You eat the "+item.Name+".", map[string]string{"name": item.Name})
 }

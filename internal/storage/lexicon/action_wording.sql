@@ -7,6 +7,7 @@ INSERT INTO pattern VALUES
  ('rough-noun','What a {noun:rough}.'),
  ('rough-funny','Ha. Fair enough.'),
  ('rough-cold','I''d rather you didn''t talk like that.'),
+ ('drink-merry','You feel a little lighter.'),
  ('work-need-station','You need to stand at the {station} to {verb} {thing}.'),
  ('station-door','door'),
  ('long-keep-resting','You keep resting.'),
