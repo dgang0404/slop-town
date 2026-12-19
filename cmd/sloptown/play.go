@@ -79,9 +79,11 @@ type townSession struct {
 	// game can be played with a screen reader and two keys (the owner's
 	// decision of 13 December 2026).
 	typeInFull bool
-	clear      func()
-	act        func(townCommand) (simulation.Result, error)
-	waits      *waitLeft // The rest of a wait that stopped early, to keep waiting (keep_waiting.go).
+	// oneFree is set from hard up: one free action a turn (free_action.go).
+	oneFree bool
+	clear   func()
+	act     func(townCommand) (simulation.Result, error)
+	waits   *waitLeft // The rest of a wait that stopped early, to keep waiting (keep_waiting.go).
 }
 
 func (s townSession) play(in io.Reader, out io.Writer) error {
@@ -98,6 +100,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		}
 		return s.menu(cmd)
 	})
+	var turn turnLeft // free_action.go
 	input := s.input
 	if input == nil {
 		input = newLineInput(in, out, s.web)
@@ -115,7 +118,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		} else {
 			question := cmd.question()
 			var err error
-			typed, selectedScene, err = input.read(menu, question != nil && question.repeatNumber > 0, s.responseLimit)
+			typed, selectedScene, err = input.read(menu, question != nil && question.repeatNumber > 0, turn.left(s.responseLimit))
 			if errors.Is(err, io.EOF) || errors.Is(err, errLeft) {
 				return nil
 			}
@@ -129,6 +132,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		if timedOut {
 			// Out of time: whatever was half-typed or half-chosen is dropped and the character waits.
 			s.timeUp(out)
+			turn = turnLeft{}
 			picker = actPicker{}
 			cmd, typed, selectedScene = townCommand{}, "wait", nil
 		}
@@ -170,6 +174,13 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			// On a timed level, a command that isn't real costs the turn as a wait.
 			fmt.Fprintln(out, "That isn't something you can do, so you wait.")
 			typed, line = "wait", "wait"
+		}
+		if s.oneFree && freeAction(line) && (cmd.question() == nil || line != "help" && line != "?") {
+			if turn.usedFree {
+				fmt.Fprintln(out, "You've already had your one free action this turn. Do something first, if only wait.")
+				continue
+			}
+			turn.usedFree = true
 		}
 		if verb, style, _ := strings.Cut(line, " "); verb == "narration" {
 			switch {
@@ -545,6 +556,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 		}
 		if n := cmd.question(); n != nil {
+			turn.asked()
 			cmd.prompt(out, n)
 			continue
 		}
@@ -552,6 +564,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		result, err := s.execute(cmd)
 		if err != nil {
 			return err
+		}
+		if result.Status == "accepted" {
+			turn = turnLeft{} // Something happened, so a new turn and a new countdown.
 		}
 		if result.Status == "accepted" && s.autoplayStarted(cmd) { // A game just begun, played by the character.
 			s.autoplayCommand(&cmd)

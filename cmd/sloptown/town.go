@@ -295,6 +295,7 @@ func runTown(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	session.words.QuickGreetings = scene.QuickGreetings
 	session.responseLimit = responseLimit(scene.Difficulty)
 	session.typeInFull = !scene.QuickCommands
+	session.oneFree = simulation.NoTakeBacks(scene.Difficulty)
 	if session.responseLimit > 0 {
 		session.clear = clearScreen(stdout)
 	}
