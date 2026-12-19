@@ -22,7 +22,10 @@ try again. There are two Mac copies: "arm64" is for Macs with an Apple chip
 
 Linux: open a terminal in the folder and type ./sloptown
 
-Making a big town takes a little while on the first start.
+Making a big town takes a little while on the first start. Sleeping through a
+night, or waiting for hours, can take a minute or two in a large town, because
+everyone in it goes on living. It hasn't frozen. A village is much quicker:
+choose its size when the new game asks.
 
 Playing
 -------
