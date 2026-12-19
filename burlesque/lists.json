@@ -1,0 +1,13 @@
+{
+  "themes": ["stage-show"],
+  "rules": {
+    "Activities": {
+      "show": {"Label": "the show", "Minutes": 20}
+    }
+  },
+  "lines": {
+    "show-well": "The show goes well.",
+    "show-badly": "The show goes badly.",
+    "show-full": "The show goes on, and this telling stays with the grown-ups who asked for it."
+  }
+}
