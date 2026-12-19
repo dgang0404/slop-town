@@ -63,7 +63,7 @@ func (b *Town) willingTeacher(pupil, teacher string) bool {
 	if NoTakeBacks(b.difficulty()) {
 		bar = max(bar, b.rangeFor("teach/"+teacher, 1, likedLevel))
 	}
-	return b.recognizes(teacher, pupil) && t.Affection[pupil]+t.Trust[pupil] >= bar
+	return b.knowsForTalk(teacher, pupil) && t.Affection[pupil]+t.Trust[pupil] >= bar
 }
 func (b *Town) teacherReply(pupil, teacher string) string {
 	t := b.Entities[teacher]
@@ -73,7 +73,18 @@ func (b *Town) teacherReply(pupil, teacher string) string {
 	if !b.willingTeacher(pupil, teacher) {
 		return "stranger"
 	}
-	if _, _, _, on := b.shiftHere(teacher, b.now); on || t.away(b.now) || t.BusyWith != "" && t.BusyUntil >= b.now {
+	if z, _, _, on := b.shiftHere(teacher, b.now); on {
+		// A quiet spell is a chance to show a colleague. Customers come first.
+		if !b.employedAt(z, pupil) || b.standing(teacher) == Unsatisfactory {
+			return "busy"
+		}
+		for _, who := range b.peopleOn(z.FloorID) {
+			if b.serving(teacher, who) {
+				return "busy"
+			}
+		}
+	}
+	if t.away(b.now) || t.BusyWith != "" && t.BusyUntil >= b.now {
 		return "busy"
 	}
 	return ""

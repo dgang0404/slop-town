@@ -101,6 +101,9 @@ func TestMentorSixGuide(t *testing.T) {
 				e := b.Entities[id]
 				e.Affection = map[string]int{p: maxAffection}
 				b.Entities[id] = e
+				if !b.willingTeacher(p, id) {
+					t.Fatal("a friend still refuses")
+				}
 				for i := range 4 {
 					b.noteTuition(p, id, "making", int64(i+1))
 				}
@@ -139,9 +142,6 @@ func TestMentorSixTownLessons(t *testing.T) {
 		e := b.Entities[teacher]
 		e.Affection = map[string]int{id: maxAffection}
 		b.Entities[teacher] = e
-		// Use a household acquaintance for the ordinary recognition rule.
-		e.KnownBefore = []string{id}
-		b.Entities[teacher] = e
 		b.now = int64(b.rangeFor("ask-interval/"+id, 7, 23))
 		if other == b.playerID() {
 			e.Asleep = true
@@ -163,4 +163,37 @@ func TestMentorSixTownLessons(t *testing.T) {
 			t.Fatal("no steps")
 		}
 	}
+}
+
+func TestMentorSixAskAtHome(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	guide := b.Guide
+	e := b.Entities[guide]
+	e.Asleep = false
+	e.WakeAt = 0
+	e.Placement = b.Entities[player].Placement
+	e.Placement.Cell.X++
+	if !b.isFloorCell(e.Placement.Cell) {
+		e.Placement.Cell.X -= 2
+	}
+	b.Entities[guide] = e
+	choices, err := c.DialogueChoices(player, guide)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, choice := range choices {
+		if choice.Line.Topic != "ask/making" {
+			continue
+		}
+		r := c.Submit(player, spatialProposal(c, "ask", ActionSpeak, ActionArgs{Target: guide, Speech: choice.Line}))
+		if r.Status != "accepted" || c.town.Entities[player].Teaching.Heard["making"] == 0 {
+			t.Fatal(r.Status, r.Message)
+		}
+		if !restores(t, c.town, c) {
+			t.Fatal("lesson lost")
+		}
+		return
+	}
+	t.Fatal("job missing from conversation")
 }
