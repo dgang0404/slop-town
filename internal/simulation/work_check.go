@@ -157,12 +157,7 @@ func (b *Town) taskRound(id string, e *SpatialEntity, tick int64) {
 	} else if j := b.contractOn(id, townDay(tick)); j != nil {
 		d = j.Duty
 	} else if h := b.handOf(id); h != nil {
-		for _, j := range b.Postings {
-			if j.Floor == z.FloorID && j.Role == h.Role {
-				d = j.Duty
-				break
-			}
-		}
+		d = b.handDuty(h)
 	} else if t, ok := b.roleTask(z, id); ok {
 		d = t.Duty
 	}

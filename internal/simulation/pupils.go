@@ -21,15 +21,10 @@ func (b *Town) pupilTurn(id string, tick int64, planned spatialEffect) spatialEf
 	if b.employedAt(z, id) {
 		if j := b.contractOn(id, townDay(tick)); j != nil {
 			subject = j.Duty.Kind
+		} else if h := b.handOf(id); h != nil {
+			subject = b.handDuty(h).Kind
 		} else if t, ok := b.roleTask(z, id); ok {
 			subject = t.Duty.Kind
-		} else if h := b.handOf(id); h != nil {
-			for _, j := range b.Postings {
-				if j.Floor == z.FloorID && j.Role == h.Role {
-					subject = j.Duty.Kind
-					break
-				}
-			}
 		}
 	}
 	if subject == "" {

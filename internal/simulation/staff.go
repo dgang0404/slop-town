@@ -261,6 +261,14 @@ func (b *Town) handPost(h *Hand) (CellPosition, bool) {
 // handToPost walks a hand at work to their post, if they aren't there.
 func (b *Town) handToPost(id string, e SpatialEntity, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	h := b.handOf(id)
+	if j := b.contractOn(id, townDay(b.now)); j != nil && j.Floor == b.InteriorID && e.Placement.Cell.FloorID == b.InteriorID && !e.Seated {
+		if b.equipmentInReach(j.Duty.Equipment, e.Placement.Cell) {
+			return spatialEffect{}, false
+		}
+		if _, dir, ok := b.routeStep(e.Placement.Cell, func(c CellPosition) bool { return b.equipmentInReach(j.Duty.Equipment, c) }); ok {
+			return act(Proposal{Action: ActionMove, Args: ActionArgs{Direction: dir}}), true
+		}
+	}
 	if h == nil || h.Station == "" || e.Seated {
 		return spatialEffect{}, false
 	}
@@ -277,6 +285,17 @@ func (b *Town) handToPost(id string, e SpatialEntity, act func(Proposal) spatial
 // handPractice is what a hand's work trains: their role's own duty when
 // it's one of the staff's, or else the workplace's prep or serving.
 func (b *Town) handPractice(h *Hand) []string {
+	return b.handDuty(h).Practice
+}
+
+// Use the same assignment for the job, the practice and a request for
+// help. Some roles share the duty of the post at their station.
+func (b *Town) handDuty(h *Hand) catalog.Duty {
+	for _, r := range b.handRoles {
+		if r.Job == h.Role && r.Duty != nil {
+			return *r.Duty
+		}
+	}
 	role := h.Role
 	if _, ok := b.WorkJobs[role]; !ok {
 		for _, post := range b.staffPosts() {
@@ -287,9 +306,9 @@ func (b *Town) handPractice(h *Hand) []string {
 		}
 	}
 	if h.Station == "prep" {
-		return b.WorkJobs[role].Prep.Practice
+		return b.WorkJobs[role].Prep
 	}
-	return b.WorkJobs[role].Front.Practice
+	return b.WorkJobs[role].Front
 }
 
 // handsPractise lets each hand at their post during their shift train.

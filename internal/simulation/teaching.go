@@ -63,7 +63,9 @@ func (b *Town) willingTeacher(pupil, teacher string) bool {
 	if NoTakeBacks(b.difficulty()) {
 		bar = max(bar, b.rangeFor("teach/"+teacher, 1, likedLevel))
 	}
-	return b.knowsForTalk(teacher, pupil) && t.Affection[pupil]+t.Trust[pupil] >= bar
+	z := b.businessAt(t.Placement.Cell)
+	colleagues := b.employedAt(z, teacher) && b.employedAt(z, pupil)
+	return (colleagues || b.knowsForTalk(teacher, pupil)) && t.Affection[pupil]+t.Trust[pupil] >= bar
 }
 func (b *Town) teacherReply(pupil, teacher string) string {
 	t := b.Entities[teacher]
