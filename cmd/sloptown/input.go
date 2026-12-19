@@ -20,7 +20,11 @@ import (
 // nothing typed early is lost between them.
 type lineInput struct {
 	web       *mapOutput
-	keys      readMenuLine // Up and Down in a real terminal, or nil.
+	keys      readMenuLine  // Up and Down in a real terminal, or nil.
+	form      readStartForm // The start screen's form in a real terminal, or nil (start_form.go).
+	typing    bool          // The player would rather type than use the form.
+	hinted    bool
+	launched  bool // Started with nothing typed, so the form asks where to open too.
 	closeKeys func()
 	in        io.Reader
 	out       io.Writer
@@ -37,18 +41,32 @@ var errLeft = errors.New("the player left")
 func newLineInput(in io.Reader, out io.Writer, web *mapOutput) *lineInput {
 	l := &lineInput{web: web, in: in, out: out, lines: bufio.NewScanner(in)}
 	l.lines.Buffer(nil, 1<<20)
-	if l.keys, l.closeKeys = keyboardReader(in, out, web); l.keys != nil {
-		hint := out
-		if f, ok := terminalFile(out); ok && web != nil {
-			hint = f
+	if l.keys, l.form, l.closeKeys = keyboardReader(in, out, web); l.keys != nil {
+		if l.form == nil {
+			l.hint()
 		}
-		fmt.Fprintln(hint, "Up/Down: browse · Enter: choose · Esc: return to typing")
 	} else if web != nil {
 		input, inOK := in.(*os.File)
 		output, outOK := terminalFile(out)
 		l.echoing = inOK && outOK && isatty.IsTerminal(input.Fd()) && isatty.IsTerminal(output.Fd())
 	}
 	return l
+}
+
+// plain leaves the form out, for a session printed as a transcript.
+func (l *lineInput) plain() { l.form = nil }
+
+// hint says once how the prompt's keys work, when it's first needed.
+func (l *lineInput) hint() {
+	if l.keys == nil || l.hinted {
+		return
+	}
+	l.hinted = true
+	out := l.out
+	if f, ok := terminalFile(out); ok && l.web != nil {
+		out = f
+	}
+	fmt.Fprintln(out, "Up/Down: browse · Enter: choose · Esc: return to typing")
 }
 
 func (l *lineInput) close() {
@@ -69,7 +87,7 @@ func (l *lineInput) mouseOn(s townSession) bool {
 	l.closeKeys()
 	keys, stop, err := openTerminal()
 	if err != nil {
-		l.keys, l.closeKeys = keyboardReader(l.in, l.out, l.web)
+		l.keys, l.form, l.closeKeys = keyboardReader(l.in, l.out, l.web)
 		return false
 	}
 	l.keys, l.closeKeys, l.moused = mouseReader(keys, stop, l.out, l.web, s)
@@ -79,7 +97,7 @@ func (l *lineInput) mouseOn(s townSession) bool {
 func (l *lineInput) mouseOff() {
 	if l.moused {
 		l.closeKeys()
-		l.keys, l.closeKeys = keyboardReader(l.in, l.out, l.web)
+		l.keys, l.form, l.closeKeys = keyboardReader(l.in, l.out, l.web)
 		l.moused = false
 	}
 }

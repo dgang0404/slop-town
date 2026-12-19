@@ -6,5 +6,6 @@
 /slop-town-journal-[0-9]*.html
 /cmd/sloptown/sloptown
 /mods/
+/saves/
 __pycache__/
 /dist/

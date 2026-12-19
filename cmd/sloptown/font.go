@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -56,6 +57,10 @@ func readStyle() view.Style {
 }
 
 func saveStyle(s view.Style) error {
+	return saveSettings(map[string]any{"font": s.Font, "size": s.Size})
+}
+
+func saveSettings(changed map[string]any) error {
 	path, err := settingsPath()
 	if err != nil {
 		return err
@@ -67,7 +72,7 @@ func saveStyle(s view.Style) error {
 			return errors.New("the settings file can't be read")
 		}
 	}
-	all["font"], all["size"] = s.Font, s.Size
+	maps.Copy(all, changed)
 	data, err := json.MarshalIndent(all, "", "  ")
 	if err != nil {
 		return err

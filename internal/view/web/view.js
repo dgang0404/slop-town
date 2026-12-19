@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {drawStart, waitStart} from "./start.js";
 const el = id => document.getElementById(id);
 const controls = document.querySelector(".pad");
 const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", " ":"wait"};
@@ -652,14 +653,13 @@ function askWords(item, back) {
 el("act-words").onkeydown = event => { // Enter sends, as at the terminal.
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); el("act-ask").requestSubmit(); }
 };
-el("choices").onclick = () => openAct();
 
 async function openAct(command) {
-  if (busy || pending || gameEnded) return;
+  if (busy || pending || gameEnded || starting) return;
   const revision = ++actRevision;
   actList.replaceChildren();
   el("act-ask").hidden = true;
-  el("act-title").textContent = starting ? "Start a game" : "Act";
+  el("act-title").textContent = "Act";
   actReply.textContent = command === undefined ? "" : "One moment…";
   if (!actDialog.open) actDialog.showModal();
   try {
@@ -668,11 +668,6 @@ async function openAct(command) {
       after = (await (await request("/terminal?after=" + transcriptEnd)).json()).end;
       if (revision !== actRevision) return;
       await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(command)});
-    }
-    if (starting && command !== undefined) {
-      const view = await (await request("/view")).json(); // Waits while a town is made.
-      if (revision !== actRevision) return;
-      if (!view.starting) { actDialog.close(); wake(); return; }
     }
     // The loop answers only once the command is finished.
     const tree = await (await request("/menu")).json();
@@ -684,13 +679,9 @@ async function openAct(command) {
       actReply.scrollTop = 0;
       wake();
     }
-    if (starting && after === undefined) {
-      actReply.textContent = (await (await request("/terminal?after=0")).json()).text.trim();
-      if (revision !== actRevision) return;
-    }
     const local = tree.find(item => item.act);
     const choices = local ? [...local.items, {label:"All commands…",items:tree.filter(item => !item.act)}] : tree;
-    actLevel(starting ? "Start a game" : local ? "Act" : "Choose", choices);
+    actLevel(local ? "Act" : "Choose", choices);
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }
@@ -889,27 +880,48 @@ el("command-form").onsubmit = async event => {
   }
 };
 
-// The new-game screen: the terminal's own choices, as buttons, until a town
-// has been made.
+// The start screen (start.js), until a town has been made or opened. The
+// game answers only once it's ready for more, so a town being made is waited for.
 async function startGame() {
   starting = true;
   document.body.classList.add("starting");
-  el("terminal").hidden = el("choices").hidden = false;
-  busy = false;
+  el("terminal").hidden = el("start").hidden = false;
+  let sending = false;
+  const read = async () => {
+    const form = await (await request("/start")).json();
+    if (form) drawStart(form, send);
+  };
+  const send = async command => {
+    if (sending || gameEnded) return;
+    sending = true;
+    waitStart(true, /^(see the town|surprise me|regenerate|begin|new|\d+)$/.test(command) ? "One moment: getting the town ready…" : "");
+    try {
+      await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(command)});
+      if (command === "quit") {
+        endGame("");
+        el("start").replaceChildren(Object.assign(document.createElement("h1"), {textContent: "You've left the game. You can close this page."}));
+        return;
+      }
+      await read();
+    } catch (err) {
+      waitStart(false, err.message);
+    } finally {
+      sending = false;
+      waitStart(false);
+      wake();
+    }
+  };
   let view = {starting: true};
-  for (let opened = false; view.starting; ) {
+  while (view.starting) {
+    if (!sending) await read();
     await readTerminal();
-    if (!opened) { opened = true; openAct(); }
     await new Promise(resolve => { wake = resolve; setTimeout(resolve, 700); });
     if (gameEnded) throw new Error("The game has ended.");
     view = await (await request("/view")).json();
   }
   starting = false;
-  busy = true;
-  document.body.classList.remove("starting");
-  el("choices").hidden = true;
-  ++actRevision;
-  actDialog.close();
+  document.body.classList.remove("starting", "typing");
+  el("start").hidden = true;
   return view;
 }
 

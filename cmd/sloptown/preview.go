@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/view"
 )
 
 // The new-game screen (docs/plans/inner-life.md, step 10). Before a new town
@@ -44,27 +45,42 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 			return seed, "", err
 		}
 		fmt.Fprintf(out, "A look at your town (seed %d)\n", seed)
-		for _, line := range c.Preview() {
+		lines, note := c.Preview(), ""
+		for _, line := range lines {
 			fmt.Fprintln(out, "  "+line)
 		}
 		if c.Town().Guide != "" {
 			fmt.Fprintln(out, c.Town().MentorReminder())
+			lines = append(lines, c.Town().MentorReminder())
 		}
+		setup.StartingJob = 0
 		jobs := c.Town().StartingJobs()
-		fmt.Fprintln(out, "Choose a job with job NUMBER, type job none to apply later, or job seed to keep the town’s pick. Type shift in town to check your hours, and go to work to set off.")
-		for i, label := range jobs {
-			fmt.Fprintf(out, "  %d. %s\n", i+1, label)
+		list := func() {
+			fmt.Fprintln(out, "Choose a job with job NUMBER, type job none to apply later, or job seed to keep the town’s pick. Type shift in town to check your hours, and go to work to set off.")
+			for i, label := range jobs {
+				fmt.Fprintf(out, "  %d. %s\n", i+1, label)
+			}
+			if !regenerate {
+				fmt.Fprintln(out, "There's no drawing another town at this difficulty: this is the one you get.")
+			} else {
+				fmt.Fprintln(out, "Type regenerate to draw another town, or any command to begin in this one.")
+			}
+			fmt.Fprintln(out)
 		}
-		if !regenerate {
-			fmt.Fprintln(out, "There's no drawing another town at this difficulty: this is the one you get.")
-		} else {
-			fmt.Fprintln(out, "Type regenerate to draw another town, or any command to begin in this one.")
+		if in.form == nil || in.typing { // The form lists the jobs itself.
+			list()
 		}
-		fmt.Fprintln(out)
 		menu := func() ([]menuChoice, *simulation.Scene, error) { return previewMenu(jobs, regenerate), nil, nil }
 		for again := true; again; {
 			again = false
-			line, _, err := in.read(menu, false, responseLimit(setup.Difficulty))
+			line, err := in.ask(func() *view.StartForm {
+				return previewForm(seed, lines, jobs, setup.StartingJob, regenerate, note)
+			}, menu, setup.Difficulty)
+			if errors.Is(err, errTyping) {
+				list()
+				again = true
+				continue
+			}
 			if errors.Is(err, errTimedOut) || errors.Is(err, io.EOF) {
 				return seed, "", nil // The town's own pick of job, and play reads what comes next.
 			}
@@ -72,6 +88,16 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 				return seed, "", err
 			}
 			said := strings.ToLower(strings.TrimSpace(line))
+			note = ""
+			if arg, ok := strings.CutPrefix(said, pickJob); ok { // Ticked, and still looking.
+				again = true
+				if n, ok := startingJob(arg, jobs); ok {
+					setup.StartingJob = n
+				} else if note = "Choose a job from the list."; !in.quiet() {
+					fmt.Fprintln(out, note)
+				}
+				continue
+			}
 			if echo || in.web != nil {
 				if strings.HasPrefix(said, "job ") || said == beginWord || regenerate && said == regenerateWord {
 					fmt.Fprintln(out, "> "+strings.TrimSpace(line)) // As the player typed it.
@@ -87,20 +113,14 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 				return seed, "", nil
 			}
 			if arg, ok := strings.CutPrefix(said, "job "); ok {
-				switch arg {
-				case "none":
-					setup.StartingJob = -1
-				case "seed":
-					setup.StartingJob = 0
-				default:
-					n, parseErr := strconv.Atoi(arg)
-					if parseErr != nil || n < 1 || n > len(jobs) {
-						fmt.Fprintln(out, "Choose a job from the list.")
-						again = true
-						continue
-					}
-					setup.StartingJob = n
+				n, ok := startingJob(arg, jobs)
+				if !ok {
+					note = "Choose a job from the list."
+					fmt.Fprintln(out, note)
+					again = true
+					continue
 				}
+				setup.StartingJob = n
 				return seed, "", nil
 			}
 			if !regenerate || said != regenerateWord {

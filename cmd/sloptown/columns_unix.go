@@ -17,3 +17,12 @@ func columns(f *os.File) int {
 	}
 	return int(size.Col)
 }
+
+// terminalRows is how tall the terminal is, or 0 when it can't be told.
+func terminalRows(f *os.File) int {
+	size, err := unix.IoctlGetWinsize(int(f.Fd()), unix.TIOCGWINSZ)
+	if err != nil {
+		return 0
+	}
+	return int(size.Row)
+}

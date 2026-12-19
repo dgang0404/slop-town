@@ -2,8 +2,9 @@ Slop Town: a playtest copy
 ==========================
 
 Slop Town is a game you read. A town is made for you, its people get on with
-their lives, and you live there too. Everything happens in a text window. It
-needs no internet connection, and nothing is sent anywhere.
+their lives, and you live there too. It opens as a page in your web browser,
+with a text window beside it. It needs no internet connection, and nothing is
+sent anywhere: the page comes from your own computer.
 
 Starting it
 -----------
@@ -22,23 +23,36 @@ try again. There are two Mac copies: "arm64" is for Macs with an Apple chip
 
 Linux: open a terminal in the folder and type ./sloptown
 
+A text window opens, then the game in your web browser. Keep the text window
+open while you play: closing it ends the game. If the page doesn't appear, the
+text window says which address to open. You can play in either one.
+
+Rather have only the text window? On the first screen, set "Opens in" to "The
+terminal only". The game remembers. To do it just once, start it from a
+terminal with: sloptown play -terminal
+
 Making a big town takes a little while on the first start. Sleeping through a
 night, or waiting for hours, can take several seconds in a large town, longer
 on an older computer, because everyone in it goes on living. It hasn't frozen.
-A village is much quicker: choose its size when the new game asks.
+A village is much quicker: tick "A village" under Size.
 
 Playing
 -------
 
-Press Up or Down to see what you can do and Enter to choose it. You can also
-type what you want to do: "look", "go out", "go to work", "wait an hour".
-"help" lists the commands, and "quit" leaves.
+First choose what kind of town you'd like, or press "See the town" and let the
+seed choose. The packs, such as the murder mystery, are only in a town if you
+tick them.
+
+On the page, use the buttons, the arrow keys to walk, or A to act. In the text
+window, press Up or Down to see what you can do and Enter to choose it. In
+both you can type what you want to do: "look", "go out", "go to work", "wait
+an hour". "help" lists the commands, and "quit" leaves.
 
 The game saves itself as you play. Start it again to go on from where
 you were, or to begin another town.
 
-It works with a screen reader. To see the game as a map in your web browser
-as well, start it from a terminal with: sloptown town -play -view
+It works with a screen reader. In the text window, press Esc on the first
+screen: each choice is then read out on its own line.
 
 Telling us about it
 -------------------

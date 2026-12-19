@@ -154,13 +154,43 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 #act-close { width: 100% }
 #act-ask { display: grid; gap: .5rem; margin: .65rem 0 }
 #act-words { font: inherit; padding: 8px; background: #19221f; color: inherit; border: 1px solid var(--line); border-radius: 4px; resize: vertical }
-#choices { color: var(--amber); font-weight: bold; padding: 4px 12px }
 
-/* Before the game begins there is only the terminal and its choices. */
+/* The start screen, before there's a town (start.js). The terminal waits
+   underneath for anyone who'd rather type. */
 body.starting .sections, body.starting #maps, body.starting #play { display: none !important }
-body.starting main { display: flex; flex-direction: column }
-body.starting #terminal { display: flex !important; flex: 1 }
-body.starting #act-reply { max-height: 45dvh }
+body.starting main { display: none }
+body.starting.typing main { display: flex; flex-direction: column; flex: 0 0 34dvh }
+body.starting.typing #terminal { display: flex !important; flex: 1 }
+#start { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 1060px; margin: 0 auto 10px }
+#start h1 { font: normal clamp(28px, 4vw, 42px) var(--headings); color: var(--amber); text-align: center; margin: 10px 0 18px; outline: none } /* It takes the focus so a reader starts there. */
+#start-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 6px 12px; scrollbar-width: thin }
+#start h2 { margin: 18px 0 8px; color: var(--muted); font-size: 19px }
+#start h2:first-child { margin-top: 0 }
+#start-body > p { line-height: 1.6; margin: 0 0 8px }
+.start-field { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin: 0 0 10px; padding: 10px 14px 14px; min-width: 0 }
+.start-field legend { padding: 0 6px; font-weight: bold }
+.start-field legend span { font-weight: normal; color: var(--amber) }
+.start-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 4px 14px }
+.start-boxes label { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 8px; border-radius: 6px; cursor: pointer }
+.start-boxes label:hover { background: #323f37 }
+#start input:is([type=checkbox], [type=radio]) { flex: none; appearance: none; width: 20px; height: 20px; margin: 0; border: 2px solid #8b9a8d; border-radius: 4px; background: #19221f; display: grid; place-items: center; cursor: pointer }
+#start input:checked { border-color: var(--amber); background: var(--amber) }
+#start input:checked::after { content: ""; width: 5px; height: 10px; border: solid #19221f; border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg) }
+.start-number { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; padding: 4px 8px }
+.start-number input[type=range] { flex: 1 1 220px; height: 28px; accent-color: var(--amber); cursor: pointer }
+.start-number output { min-width: 6.5em; color: var(--amber); font-variant-numeric: tabular-nums }
+.start-number.off output { color: var(--muted) }
+.start-number.off input { opacity: .45 }
+.start-field.one-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px }
+.start-field.one-row > * { margin: 0 }
+.start-field.one-row .start-boxes { display: block }
+.start-number input[type=number] { font: inherit; width: 13em; padding: 7px 9px; background: #19221f; color: inherit; border: 1px solid var(--line); border-radius: 4px }
+#start-note { min-height: 1.5em; padding: 4px 6px; color: var(--amber) }
+#start-buttons { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 6px 0; border-top: 1px solid var(--line) }
+#start-buttons button { min-height: 44px }
+#start-buttons .main { background: var(--amber); border-color: var(--amber); color: #19221f; font-weight: bold }
+#start-buttons .typing { margin-left: auto; background: none; color: var(--muted) }
+#start.waiting :is(input, button) { opacity: .6 }
 
 /* The fonts the page carries (assets/fonts/SOURCE.md) and the text sizes.
    Maps printed in the terminal keep letters of one width, so they stay straight. */
@@ -180,3 +210,5 @@ body.starting #act-reply { max-height: 45dvh }
 :root[data-size="large"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #you, #actions) { font-size: 18px }
 :root[data-size="larger"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #you, #actions) { font-size: 22px }
 :root:is([data-size="large"], [data-size="larger"]) :is(#scrollback, #observation, #act-reply) { line-height: 1.7 }
+:root[data-size="large"] #start { font-size: 18px }
+:root[data-size="larger"] #start { font-size: 22px }

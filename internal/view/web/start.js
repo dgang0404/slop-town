@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The start screen (cmd/sloptown/start_form.go): which game, the choices for a
+// new town, and a look at the town the seed made. The game says what's on the
+// form and what's ticked; each box, slider and button sends the same command a
+// player could type, then the form is read again.
+
+const start = document.getElementById("start");
+let drawn = ""; // The form on the screen now, to leave it alone when nothing changed.
+let page = "";
+let held = false; // A slider is being moved.
+
+function make(tag, props = {}, ...inside) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...inside);
+  return node;
+}
+
+function numberRow(n, send) {
+  const says = value => n.unit ? `${Number(value).toLocaleString()} ${n.unit}` : value;
+  if (!n.max) { // Any whole number, such as a seed: typed.
+    const input = make("input", {type: "number", step: "1", value: n.now, name: n.command});
+    input.dataset.key = n.command + " number";
+    input.onchange = () => { if (/^-?\d+$/.test(input.value)) send(`${n.command} ${input.value}`); };
+    return make("label", {className: "start-number"}, n.label, input);
+  }
+  const input = make("input", {type: "range", min: n.min, max: n.max, step: 1, value: n.now, name: n.command});
+  input.dataset.key = n.command + " slider";
+  const now = make("output", {}, says(n.now));
+  input.setAttribute("aria-valuetext", says(n.now));
+  let later;
+  const pick = () => { clearTimeout(later); held = false; send(`${n.command} ${input.value}`); };
+  input.oninput = () => {
+    held = true;
+    now.textContent = says(input.value);
+    input.setAttribute("aria-valuetext", says(input.value));
+    clearTimeout(later);
+    later = setTimeout(pick, 400); // Sent once it rests, not at every step.
+  };
+  input.onchange = () => { clearTimeout(later); later = setTimeout(pick, 150); };
+  return make("label", {className: "start-number" + (n.on ? "" : " off")}, n.label, input, now);
+}
+
+function fieldBox(field, send) {
+  const set = make("fieldset", {className: "start-field" + (field.number && !field.number.max ? " one-row" : "")});
+  set.append(make("legend", {}, field.title + ": ", make("span", {}, field.says)));
+  const boxes = make("div", {className: "start-boxes"});
+  for (const option of field.options || []) {
+    if (option.action) {
+      const button = make("button", {type: "button", onclick: () => send(option.value)}, option.label);
+      button.dataset.key = option.value;
+      boxes.append(button);
+      continue;
+    }
+    const input = make("input", {type: field.many ? "checkbox" : "radio", name: field.title, checked: !!option.ticked});
+    input.dataset.key = option.value;
+    input.onchange = () => send(option.value);
+    boxes.append(make("label", {}, input, option.label));
+  }
+  set.append(boxes);
+  if (field.number) set.append(numberRow(field.number, send));
+  return set;
+}
+
+// drawStart shows the form. It keeps the place and the focus when the same
+// page is drawn again, and reads out a new page from its heading.
+export function drawStart(form, send) {
+  const text = JSON.stringify(form);
+  if (held || text === drawn) return;
+  drawn = text;
+  const focused = document.activeElement?.dataset?.key;
+  const top = document.getElementById("start-body")?.scrollTop || 0;
+  const body = make("div", {id: "start-body"});
+  for (const line of form.lines || []) body.append(make("p", {}, line));
+  let group = "";
+  for (const field of form.fields || []) {
+    if (field.group && field.group !== group) body.append(make("h2", {}, field.group));
+    group = field.group;
+    body.append(fieldBox(field, send));
+  }
+  const buttons = make("div", {id: "start-buttons"});
+  for (const option of form.buttons || []) {
+    const button = make("button", {type: "button", className: option.main ? "main" : "", onclick: () => send(option.value)}, option.label);
+    button.dataset.key = option.value;
+    buttons.append(button);
+  }
+  buttons.append(make("button", {type: "button", className: "typing", onclick: event => {
+    const typing = document.body.classList.toggle("typing");
+    event.target.setAttribute("aria-expanded", String(typing));
+    if (typing) document.getElementById("command").focus();
+  }}, "Type instead"));
+  const title = make("h1", {id: "start-title", tabIndex: -1}, form.title);
+  start.replaceChildren(title, body, make("p", {id: "start-note", role: "status"}, form.note || ""), buttons);
+  if (page !== form.page) {
+    page = form.page;
+    title.focus({preventScroll: true});
+    return;
+  }
+  body.scrollTop = top;
+  if (focused) [...start.querySelectorAll("[data-key]")].find(node => node.dataset.key === focused)?.focus({preventScroll: true});
+}
+
+// waitStart says what's happening while the game answers.
+export function waitStart(on, message) {
+  start.classList.toggle("waiting", on);
+  const note = document.getElementById("start-note");
+  if (note && message) { note.textContent = message; drawn = ""; }
+}
