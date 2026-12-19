@@ -86,8 +86,19 @@ Fixed after a second look at the page (19 December 2026):
 - **The numbers in the talk menu** run 1, 2, 3 with no gaps. Lines folded inside "Tell them about…" and the like take the numbers after the list, so each still has one number of its own.
 - A test checks that every action the game allows is in the menu, and another that the page's menu is the terminal's.
 
+Fixed after the owner couldn't find work, a table or a card game (19 December 2026):
+
+- **One short menu for someone new,** the same in the terminal and on the page (`main_menu.go`): What's near me, Talk to, Listen, Go somewhere, Work, Games and sport, How to play, and the rest under "Everything else…" on the page. Each has a few words under it on what it does, on every level. The notes on single commands are still for easy only (owner, 30 November 2026).
+- **Work** has "Go to work", or "Go outside" first from home, the day's hours and the tasks in reach. "Questions" and "sorting" are offered only for work that has them; they did nothing when serving.
+- **How to play** answers five plain questions: what to do first, getting around, talking to people or a group, work, and finding a game. It takes no time. Work, Talk to, Go and Games each carry their own.
+- **What's near me** lists who and what is in reach. People, things and doors further off are one entry each, and eggs in one place are one entry.
+- **Long waits.** The page gave up on any answer after 30 seconds. A wait until evening in the owner's town of 420 took up to 111 seconds with two games running at once. The page now waits for it, and says "Time is passing…".
+- Tests: every entry has an explanation, work and the how-to answers are always in the menu, and following the menu from home ends at work.
+
 Still open:
 
+- **Card games are hard to start.** Measured over a day in two large towns and a city: three free people were beside one shop's table for a few minutes a day in most places, so euchre and bridge are seldom offered. Poker, which needs one, was offered for hours. For the hobbies work (step 11).
+- **Long waits are slow** in a full town. For the speed step.
 - **Conversation.** The owner picked odd lines on purpose, and it mostly held together. Some answers don't fit what was said: "Can you give me a hand?" got "All right. Here's what we'll do." and then the talk ended.
 - **The town's description:** see [town news](town-news.md#the-look-at-a-new-town-owner-19-december-2026).
 
