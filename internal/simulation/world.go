@@ -398,6 +398,7 @@ type Town struct {
 	Close                *CloseScene                 `json:",omitempty"` // A private evening under way (close_company.go).
 	ScenesFull           bool                        `json:",omitempty"` // How a private evening is told; off means it cuts away.
 	StageDay             int64                       `json:",omitempty"` // The day a stage show was judged (stage_show.go).
+	StageBy              string                      `json:",omitempty"` // Who performed that night.
 	StageWell            bool                        `json:",omitempty"` // Whether that night went well.
 	TownStory            *TownStory                  `json:",omitempty"` // How far the town's days have gone into each play (town_story.go).
 	PrepCell             CellPosition                `json:",omitempty"`
@@ -620,8 +621,15 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.ContentVersion = latestContentVersion
 		b.addHands() // staff.go
 		b.addHelpers()
-		b.assignRoles() // roles.go
+		b.assignRoles()   // roles.go
+		b.hirePerformer() // stage_show.go
 		if err := b.addBusinessRoomFixtures(setup, clock); err != nil {
+			return nil, err
+		}
+		if err := b.addNightRooms(); err != nil { // night_rooms.go
+			return nil, err
+		}
+		if err := b.addStage(); err != nil { // stage_show.go
 			return nil, err
 		}
 		b.nameDoors() // For their households (readable.go).

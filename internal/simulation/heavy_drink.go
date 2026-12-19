@@ -147,7 +147,7 @@ func (b *Town) wantsDose(id, key string) bool {
 // doseTurn lets a townsperson take a pack dose when the habit is pressing
 // and their nature wants it.
 func (b *Town) doseTurn(id string, e SpatialEntity, act func(Proposal) spatialEffect) (spatialEffect, bool) {
-	if !b.drinkGrown(id) || !e.aware() || e.BusyWith != "" {
+	if !b.drinkGrown(id) || !e.aware() || b.residentBusy(id, b.now) {
 		return spatialEffect{}, false
 	}
 	for _, key := range slices.Sorted(maps.Keys(b.Rules.Activities)) {

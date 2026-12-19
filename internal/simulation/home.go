@@ -225,6 +225,9 @@ func (b *Town) grid(floor string) [][]TownCell {
 		return h.floorCells(floor)
 	}
 	if bz := b.businessOn(floor); bz != nil {
+		if floor != bz.FloorID {
+			return bz.Upstairs // night_rooms.go
+		}
 		return bz.Cells
 	}
 	return nil
@@ -423,6 +426,11 @@ func (b *Town) goHome(actorID string, actor SpatialEntity) (spatialEffect, *acti
 func (b *Town) goOut(actorID string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	home := b.homeAt(actor.Placement.Cell)
 	if bz := b.businessAt(actor.Placement.Cell); bz != nil {
+		if actor.Placement.Cell.FloorID != bz.FloorID { // Upstairs at an inn: down first (night_rooms.go).
+			if _, dir, ok := b.routeStep(actor.Placement.Cell, func(c CellPosition) bool { return c.FloorID == bz.FloorID }); ok {
+				return b.move(actorID, actor, dir)
+			}
+		}
 		actor.Placement.Cell, actor.HiddenBehind, actor.Seated = bz.Outside, "", false
 		return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: bz.Outside, Target: b.placeLeft(bz.FloorID)},
 			message: b.homeExitStreetMessage(), entityID: actorID, entity: actor}, nil
@@ -497,10 +505,12 @@ const (
 )
 
 func (b *Town) sleep(actorID string, actor SpatialEntity, nap bool) (spatialEffect, *actionFailure) {
-	if b.Home == nil || b.Home.Owner != actorID || !b.atHome(actor.Placement.Cell) {
+	bed := b.Entities[url.PathEscape(b.WorldID)+"/bed"]
+	if bz, r, ok := b.nightRoom(actorID); ok && b.businessAt(actor.Placement.Cell) == bz {
+		bed = b.Entities[roomBedID(bz, r.Room)] // The room they've taken for the night (night_rooms.go).
+	} else if b.Home == nil || b.Home.Owner != actorID || !b.atHome(actor.Placement.Cell) {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-sleep-only-home", "You can only sleep in your own bed, at home.")
 	}
-	bed := b.Entities[url.PathEscape(b.WorldID)+"/bed"]
 	if !inReach(actor.Placement.Cell, bed.Placement.Cell) {
 		// At home, going to sleep walks you to your bed first, in whichever room (readable.go).
 		next, dir, ok := b.routeStep(actor.Placement.Cell, func(c CellPosition) bool { return inReach(c, bed.Placement.Cell) })

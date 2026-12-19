@@ -73,7 +73,11 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string)
 			return nil, nil, err
 		}
 		heard = b.soundsDuringAction(heard, primary, action)
-		b.trackResidentAction(id, residentLongAction[effect.kind], clock.Tick())
+		if did := residentLongAction[effect.kind]; effect.activity == "" {
+			b.trackResidentAction(id, did, clock.Tick())
+		} else {
+			b.trackResidentAction(id, effect.activity, clock.Tick()) // A pack's (activity_time.go).
+		}
 		if choice != nil && effect.kind != "actor_rested" {
 			worker := b.Entities[id]
 			worker.SeekingRestSpot = true

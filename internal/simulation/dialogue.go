@@ -94,7 +94,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	if b.famished(view.ObserverID) {
 		return []DialogueChoice{b.askFoodChoice(view.ObserverID)} // Talk narrows to asking for food (famished.go).
 	}
-	if b.closeCompany() && (b.inClose(view.ObserverID, listener) || len(b.closeAnswerLines(view.ObserverID, listener)) > 0 || len(b.playLines(view.ObserverID, listener)) > 0 && b.Entities[view.ObserverID].Bonds[listener].Offer == "play-ask") {
+	if b.closeCompany() && (b.inClose(view.ObserverID, listener) || len(b.closeAnswerLines(view.ObserverID, listener)) > 0 || len(b.roomAnswerLines(view.ObserverID, listener)) > 0 || len(b.playLines(view.ObserverID, listener)) > 0 && b.Entities[view.ObserverID].Bonds[listener].Offer == "play-ask") {
 		return b.closeMenu(view.ObserverID, listener, nil) // A private evening, or an answer still owed (close_company.go).
 	}
 	const limit = 11
@@ -481,6 +481,9 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 		if line.Intent == closeIntent {
 			if playTopic(line.Topic) {
 				return b.playSpeak(view.ObserverID, listener, choice), nil
+			}
+			if roomTopic(choice.Line.Topic) {
+				return b.roomSpeak(view.ObserverID, listener, choice), nil // night_rooms.go
 			}
 			return b.closeSpeak(view.ObserverID, listener, choice), nil
 		}

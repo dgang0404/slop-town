@@ -43,7 +43,7 @@ func (b *Town) hobbySpot(kind string) CellPosition {
 // hobbyTrip is this person's move on an evening's hobby trip, or the
 // decision to go on one.
 func (b *Town) hobbyTrip(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
-	if len(e.Hobbies) == 0 {
+	if len(e.Hobbies) == 0 || e.TripKind == nightTripKind {
 		return spatialEffect{}, false
 	}
 	if m := b.Mystery; m != nil && !m.Done && (id == m.Victim || id == m.Culprit) {
@@ -110,7 +110,7 @@ func (b *Town) validHobbyTrip(id string, e SpatialEntity) error {
 		return nil
 	}
 	if !b.isTownsfolk(id) || e.TripDay < 1 || e.TripUntil < 0 || e.TripKind == "" && e.TripUntil != 0 ||
-		e.TripKind != "" && !b.hasHobby(id, e.TripKind) {
+		e.TripKind != "" && !b.hasHobby(id, e.TripKind) && !(e.TripKind == nightTripKind && b.wantsNight(id)) {
 		return fmt.Errorf("invalid hobby trip for %q", id)
 	}
 	return nil

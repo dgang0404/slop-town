@@ -28,11 +28,10 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	if g := b.Football; g != nil && g.Phase == "ask" && g.Asked == id {
 		add(ActionFootball, ActionArgs{Body: "no"})
 	}
-	// Planning a pack's activity can settle how it goes, so it isn't tried here.
 	if e.aware() && !e.down() && e.HeldUntil == 0 && (e.BusyWith == "" || e.BusyUntil < b.now) {
 		for _, key := range slices.Sorted(maps.Keys(b.Rules.Activities)) {
 			if b.Rules.Activities[key].Minutes > 0 {
-				add(ActionKind("activity-"+key), ActionArgs{})
+				offer(ActionKind("activity-"+key), ActionArgs{}) // A show needs a stage, and a room an inn.
 			}
 		}
 	}

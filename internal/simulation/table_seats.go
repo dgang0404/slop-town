@@ -47,7 +47,7 @@ func (b *Town) tables() []table {
 		all = append(all, table{street: true, spot: spot})
 	}
 	for i := range b.Businesses {
-		if bz := &b.Businesses[i]; slices.Contains(tableKinds, bz.Kind) {
+		if bz := &b.Businesses[i]; slices.Contains(tableKinds, bz.Kind) || b.nightTable(bz) {
 			all = append(all, table{floor: bz.FloorID})
 		}
 	}
@@ -118,5 +118,5 @@ func (b *Town) circleOf(id string) []string {
 // hasTable reports whether this place has a table inside.
 func (b *Town) hasTable(place string) bool {
 	bz := b.businessOn(place)
-	return bz != nil && slices.Contains(tableKinds, bz.Kind)
+	return bz != nil && place == bz.FloorID && (slices.Contains(tableKinds, bz.Kind) || b.nightTable(bz))
 }

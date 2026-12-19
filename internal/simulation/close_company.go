@@ -183,8 +183,14 @@ func (b *Town) closeLines(speaker, listener string) []DialogueChoice {
 	if pending := b.closeAnswerLines(speaker, listener); len(pending) > 0 {
 		return pending
 	}
+	if pending := b.roomAnswerLines(speaker, listener); len(pending) > 0 {
+		return pending // night_rooms.go
+	}
 	if b.inClose(speaker, listener) {
 		return b.closeSceneLines(speaker, listener)
+	}
+	if b.nightPlaces() && b.roomAskReady(speaker, listener) && !b.closePrivate(speaker, listener) {
+		return []DialogueChoice{b.roomAskChoice()}
 	}
 	if !b.closeReady(speaker, listener) {
 		return nil
@@ -306,6 +312,10 @@ func (b *Town) applyClose(e Event) {
 	saved := b.now
 	b.now = e.Tick // A no or a stop belongs to the day it was said on.
 	defer func() { b.now = saved }()
+	if roomTopic(x.Statement.Topic) {
+		b.applyRoom(e) // night_rooms.go
+		return
+	}
 	if playTopic(x.Statement.Topic) {
 		b.applyPlay(e) // agreed_play.go
 		return
@@ -465,6 +475,9 @@ func (b *Town) closeMenu(speaker, listener string, choices []DialogueChoice) []D
 		return choices
 	}
 	if pending := b.closeAnswerLines(speaker, listener); len(pending) > 0 {
+		return pending
+	}
+	if pending := b.roomAnswerLines(speaker, listener); len(pending) > 0 {
 		return pending
 	}
 	if pending := b.playLines(speaker, listener); len(pending) > 0 && b.Entities[speaker].Bonds[listener].Offer == "play-ask" {
