@@ -15,6 +15,8 @@ const ThemeCloseCompany = "close-company"
 
 const closeIntent = "close"
 
+const closeFrom = 17 * 60 // A private evening is asked for from here to the morning.
+
 // CloseScene is a private evening under way. Only a scene the player is in
 // is shown. Townsfolk keep theirs off screen.
 type CloseScene struct {
@@ -22,6 +24,14 @@ type CloseScene struct {
 	Tick int64
 	Step int
 	Full bool
+}
+
+// steps is how many choices an evening has before it ends by itself.
+func (s CloseScene) steps() int {
+	if s.Full {
+		return 4
+	}
+	return 2
 }
 
 func (b *Town) closeCompany() bool { return b.allows(ThemeCloseCompany) }
@@ -38,15 +48,31 @@ func (b *Town) closeAdults(a, z string) bool {
 	if h := b.Home; h != nil && h.Reason == "cousin" && ((a == h.Owner && z == h.Host) || (a == h.Host && z == h.Owner)) {
 		return false
 	}
-	if slices.Contains(b.Entities[a].Parents, z) || slices.Contains(b.Entities[z].Parents, a) {
-		return false
-	}
-	for _, p := range b.Entities[a].Parents {
-		if slices.Contains(b.Entities[z].Parents, p) {
+	// No shared forebear, and neither the other's: a parent, a grandparent, a
+	// brother or sister, an aunt or uncle, a cousin.
+	ours, theirs := b.forebears(a), b.forebears(z)
+	for id := range ours {
+		if theirs[id] {
 			return false
 		}
 	}
 	return true
+}
+
+// forebears are someone and everyone they come from, as far as the town knows.
+func (b *Town) forebears(id string) map[string]bool {
+	all := map[string]bool{}
+	next := []string{id}
+	for len(next) > 0 {
+		who := next[0]
+		next = next[1:]
+		if who == "" || all[who] {
+			continue
+		}
+		all[who] = true
+		next = append(next, b.Entities[who].Parents...)
+	}
+	return all
 }
 
 func (b *Town) closeFancy(a, z string) bool {
@@ -111,10 +137,23 @@ func (b *Town) closeTied(a, z string) bool {
 }
 
 func (b *Town) closeReady(a, z string) bool {
+	return b.closeHour() && b.closeWilling(a, z) && b.closePrivate(a, z) && b.Close == nil
+}
+
+// closeHour is the evening and the night: nobody asks anyone to stay the
+// night over breakfast.
+func (b *Town) closeHour() bool {
+	m := b.ClockMinute(b.now)
+	return m >= closeFrom || m < dayStartMinute
+}
+
+// closeWilling is everything a private evening asks of two people but being
+// alone for it.
+func (b *Town) closeWilling(a, z string) bool {
 	if !b.closeCompany() || !b.closeAdults(a, z) || !b.closeFancy(a, z) || !b.closeFancy(z, a) {
 		return false
 	}
-	if !b.canChoose(a) || !b.canChoose(z) || !b.closePrivate(a, z) || !b.closeTied(a, z) {
+	if !b.canChoose(a) || !b.canChoose(z) || !b.closeTied(a, z) {
 		return false
 	}
 	ra, rz := b.Entities[a].Bonds[z], b.Entities[z].Bonds[a]
@@ -122,13 +161,7 @@ func (b *Town) closeReady(a, z string) bool {
 		return false
 	}
 	day := townDay(b.now)
-	if day <= ra.CloseNo || day <= rz.CloseNo {
-		return false
-	}
-	if b.Close != nil {
-		return false
-	}
-	return true
+	return day > ra.CloseNo && day > rz.CloseNo && day > ra.CloseDay && day > rz.CloseDay
 }
 
 func (b *Town) inClose(id, other string) bool {
@@ -222,6 +255,15 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 	default:
 		x.Delivery = line.Topic
 		x.Reply = b.closeBeat(listener, speaker, line.Topic)
+		if b.inClose(speaker, listener) && b.Close.Step+1 >= b.Close.steps() && (speaker == b.playerID() || listener == b.playerID()) {
+			effect := b.socialEffect(speaker, listener, x) // The last of it: how it ended, told to the player.
+			cut := b.closeLine("close-cut", "The evening goes on, and the telling cuts away.") + " "
+			if b.Close.Full {
+				cut = ""
+			}
+			effect.message += "\n" + cut + b.closeAfterWords(b.closeWent(speaker, listener))
+			return effect
+		}
 	}
 	return b.socialEffect(speaker, listener, x)
 }
@@ -229,9 +271,10 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 // closeAgrees is whether the one asked wants to stay. A no is a no: the
 // check decides only whether they say yes, and a leaning never turns a no.
 func (b *Town) closeAgrees(asked, asker string) bool {
-	if !b.closeReady(asker, asked) && !b.closeReady(asked, asker) {
-		return false
-	}
+	return (b.closeReady(asker, asked) || b.closeReady(asked, asker)) && b.closeSaysYes(asked, asker)
+}
+
+func (b *Town) closeSaysYes(asked, asker string) bool {
 	e := b.Entities[asked]
 	lean := min(3, max(-3, b.loveShift(asked, asker, "date")+b.loveShift(asker, asked, "date")))
 	return b.check("close/agree/"+asked+"/"+asker, uint64(max(b.now, 1)), b.rangeFor("close/target/"+asked, 11, 15),
@@ -260,6 +303,9 @@ func (b *Town) applyClose(e Event) {
 	if x.Statement.Intent != closeIntent {
 		return
 	}
+	saved := b.now
+	b.now = e.Tick // A no or a stop belongs to the day it was said on.
+	defer func() { b.now = saved }()
 	if playTopic(x.Statement.Topic) {
 		b.applyPlay(e) // agreed_play.go
 		return
@@ -305,11 +351,7 @@ func (b *Town) advanceClose(a, z string) {
 	next := *b.Close
 	next.Step++
 	b.Close = &next
-	limit := 2
-	if next.Full {
-		limit = 4
-	}
-	if next.Step >= limit {
+	if next.Step >= next.steps() {
 		b.endClose(a, z, b.closeWent(a, z))
 	}
 }
@@ -331,6 +373,9 @@ func (b *Town) closeWent(a, z string) string {
 
 func (b *Town) endClose(a, z, how string) {
 	b.Close = nil
+	for _, p := range [][2]string{{a, z}, {z, a}} {
+		b.changeBond(p[0], p[1], func(r *Bond) { r.CloseDay = townDay(b.now) })
+	}
 	b.playCare(a, z) // Care follows a stop as well (agreed_play.go).
 	if how == "stopped" {
 		return
