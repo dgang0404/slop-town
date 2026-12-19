@@ -225,6 +225,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		}
 		b.applyBond(*event)
 		b.applyClose(*event) // close_company.go
+		b.applyOpen(*event)  // open_company.go
 		b.rememberExplanation(*event)
 		b.notePurpose(*event) // purposes.go
 		b.rememberJoke(*event)

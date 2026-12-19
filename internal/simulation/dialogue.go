@@ -233,6 +233,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		choices = append(choices, choice) // courtship.go
 	}
 	choices = append(choices, b.closeLines(view.ObserverID, listener)...) // close_company.go
+	choices = append(choices, b.openLines(view.ObserverID, listener)...)  // open_company.go
 	choices = append(choices, b.oldDaysLines(view.ObserverID, listener)...) // purposes.go
 
 	// Every other memory, newest first, under “Tell them about…”: the
@@ -478,6 +479,9 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 		}
 		if line.Intent == closeIntent {
 			return b.closeSpeak(view.ObserverID, listener, choice), nil
+		}
+		if line.Intent == openIntent {
+			return b.openSpeak(view.ObserverID, listener, choice), nil
 		}
 		if line.Intent == "share" || line.Intent == "relay" {
 			effect, failure := b.transferReport(view, listener, line)

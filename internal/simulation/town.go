@@ -326,7 +326,7 @@ func (b *Town) validTown() error {
 			}
 		}
 		if h.Over != "" {
-			if err := b.validFlat(&h); err != nil || cast || len(h.household()) > 2 { // flats.go
+			if err := b.validFlat(&h); err != nil || cast || len(h.household()) > 2 && !h.OpenHouse { // flats.go
 				return fmt.Errorf("invalid flat for %q", id)
 			}
 			kind = flatHome

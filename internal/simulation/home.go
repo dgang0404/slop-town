@@ -125,6 +125,8 @@ type Home struct {
 	Number       int          `json:",omitempty"` // A townsperson's house number on the street.
 	Door         string       `json:",omitempty"` // A townsperson's front door.
 	Members      []string     `json:",omitempty"` // Everyone who lives there, Owner first, when more than one does.
+	OpenHouse    bool         `json:",omitempty"` // The household agreed that more than two grown-ups may live here.
+	SeeOut       bool         `json:",omitempty"` // The household agreed that someone may see a person who does not live here.
 	OtherFloorID string       `json:",omitempty"` // Upstairs, in a two-floor home (upstairs.go).
 	OtherCells   [][]TownCell `json:",omitempty"`
 	Over         string       `json:",omitempty"` // The shop a flat is over: its floor (upstairs.go).
