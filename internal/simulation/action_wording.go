@@ -540,6 +540,9 @@ func (b *Town) longKeepMessage(id string, action ActionKind) string {
 // longDoing is how a long action is told: its verb, or the task's own.
 func (b *Town) longDoing(id string, action ActionKind) string {
 	if action == ActionWork {
+		if t, ok := b.contractedTask(id); ok {
+			return t.Words.Doing
+		}
 		return b.Tasks[b.workingAt(id)].Doing
 	}
 	return longActionVerb[action]
@@ -555,7 +558,12 @@ func (b *Town) workingAt(id string) string {
 
 // longWords are a long action's slots: the words of the task someone is at.
 func (b *Town) longWords(id string) map[string]string {
-	return b.taskWords(b.workingAt(id), nil)
+	words := b.taskWords(b.workingAt(id), nil)
+	if t, ok := b.contractedTask(id); ok {
+		m := t.Words
+		words["verb"], words["thing"], words["doing"], words["done"] = m.Verb, m.Thing, m.Doing, m.Done
+	}
+	return words
 }
 
 func (b *Town) longFinishMessage(id string, action ActionKind) string {

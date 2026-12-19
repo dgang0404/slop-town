@@ -108,6 +108,9 @@ func (b *Town) taskWords(action string, extra map[string]string) map[string]stri
 
 // TaskCommand is a task as the terminal offers it: "fetch the flour".
 func (b *Town) TaskCommand(action string) string {
+	if t, ok := b.contractedTask(b.playerID()); ok && action == t.Duty.Action {
+		return t.Words.Verb + " " + t.Words.Thing
+	}
 	m, ok := b.Tasks[action]
 	if !ok {
 		return ""
@@ -118,6 +121,9 @@ func (b *Town) TaskCommand(action string) string {
 // WorkCommands are the workplace's tasks as commands, by action.
 func (b *Town) WorkCommands() map[string]string {
 	out := map[string]string{}
+	if t, ok := b.contractedTask(b.playerID()); ok {
+		out[t.Duty.Action] = b.TaskCommand(t.Duty.Action)
+	}
 	for action := range b.Tasks {
 		out[action] = b.TaskCommand(action)
 	}

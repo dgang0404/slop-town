@@ -137,6 +137,10 @@ func (b *Town) breakRounds(tick int64) {
 		}
 		_, start, end, on := b.shiftHere(id, tick)
 		if on {
+			if e.BusyWith == ActionStudy && e.ReadingFrom > 0 {
+				b.finishStudy(id, &e, tick)
+				e.BusyWith, e.BusyUntil = "", 0
+			}
 			action = ActionWork
 			e.Attendance.Worked = townDay(tick)
 			b.taskRound(id, &e, tick)

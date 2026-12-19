@@ -29,7 +29,7 @@ func (b *Town) vacancy(z *Business, id string) (Contract, bool) {
 		return Contract{}, false
 	}
 	for _, e := range b.Entities {
-		if j := e.Contract; j != nil && !e.Dead && j.Floor == z.FloorID {
+		if !e.Dead && (e.Contract != nil && e.Contract.Floor == z.FloorID || e.SecondJob != nil && e.SecondJob.Floor == z.FloorID) {
 			slots--
 		}
 	}
@@ -83,7 +83,7 @@ func (b *Town) applicationTurn(id string, e SpatialEntity, tick int64) (spatialE
 	if z == nil || b.employedAt(z, id) || z.Worker == "" {
 		return spatialEffect{}, false
 	}
-	if old := b.workplaceOf(id); old != nil && old.Worker == id {
+	if old := b.workplaceOf(id); old != nil && (old.Worker == id || b.notShop(old)) {
 		return spatialEffect{}, false
 	}
 	if b.worksShifts(id) && e.Curious < b.rangeFor("job-change/"+id, traitMiddle, maxStat) {
@@ -97,4 +97,42 @@ func (b *Town) applicationTurn(id string, e SpatialEntity, tick int64) (spatialE
 	}
 	result, err := b.applyFor(id, tick)
 	return result, err == nil
+}
+
+// Remove a former helper from the original roster when accepting a
+// contract elsewhere. The staged minute must not edit the previous save.
+func (b *Town) changePost(id string, e SpatialEntity) {
+	if e.Contract == nil || b.Entities[id].Contract == e.Contract {
+		return
+	}
+	if id == b.playerID() {
+		b.PlayerJob, b.PlayerWork = "", nil
+		if j := e.Contract; j.Floor == b.InteriorID {
+			b.PlayerJob, b.PlayerWork = j.Role, &j.Duty
+		}
+		return
+	}
+	if i := slices.IndexFunc(b.hands, func(h Hand) bool { return h.ID == id }); i >= 0 {
+		b.hands = slices.Delete(slices.Clone(b.hands), i, i+1)
+		b.Businesses = slices.Clone(b.Businesses)
+		b.putWorkforce()
+		return
+	}
+	for n := range b.Businesses {
+		z := &b.Businesses[n]
+		if b.notShop(z) {
+			continue
+		}
+		i := slices.Index(z.Helpers, id)
+		if i < 0 {
+			continue
+		}
+		b.Businesses = slices.Clone(b.Businesses)
+		z = &b.Businesses[n]
+		z.Helpers = slices.Delete(slices.Clone(z.Helpers), i, i+1)
+		if len(z.Roles) > i {
+			z.Roles = slices.Delete(slices.Clone(z.Roles), i, i+1)
+		}
+		return
+	}
 }

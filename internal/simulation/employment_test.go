@@ -126,3 +126,26 @@ func TestJobsChoices(t *testing.T) {
 		}
 	}
 }
+
+func TestJobsChangePost(t *testing.T) {
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	for _, j := range b.Postings {
+		if j.Floor == b.InteriorID {
+			continue
+		}
+		if len(b.hands) == 0 {
+			continue
+		}
+		id := b.hands[0].ID
+		e := b.Entities[id]
+		b.appoint(id, &e, j)
+		b.changePost(id, e)
+		b.Entities[id] = e
+		if b.handOf(id) != nil || b.workplaceOf(id) != b.businessOn(j.Floor) || !restores(t, b, c) {
+			t.Fatal("old roster survived")
+		}
+		return
+	}
+	t.Fatal("fixture needs a hand and another job")
+}
