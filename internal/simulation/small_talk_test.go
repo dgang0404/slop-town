@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 )
 
@@ -43,13 +44,13 @@ func TestTownsfolkMakeSmallTalk(t *testing.T) {
 		}
 		switch e.Kind {
 		case "actors_conversed":
-			if e.Payload.Dialogue.Statement.Intent == "bond" || e.Payload.Dialogue.Statement.Intent == walkOutIntent {
+			if slices.Contains([]string{"bond", walkOutIntent, "personal", "remark"}, e.Payload.Dialogue.Statement.Intent) {
 				continue
-			} // Invitations and replies have their own timing.
+			} // Invitations, asking how something is done and a remark in passing have their own timing.
 			talks++
 			pair := min(e.ActorID, e.Payload.Target) + "|" + max(e.ActorID, e.Payload.Target)
 			// Sooner only for “Did you see that?”: still together, and at least a quarter of an hour on.
-			if at, ok := last[pair]; ok && e.Tick-at < smallTalkGapMin && (e.Tick-at < togetherMin || e.Tick-at > togetherFor) {
+			if at, ok := last[pair]; ok && e.Tick-at < smallTalkGapMin && (e.Tick-at < togetherMin || e.Tick-at > int64(togetherFor.most)) {
 				t.Fatal("the same two chatted again too soon", pair, at, e.Tick)
 			}
 			last[pair] = e.Tick

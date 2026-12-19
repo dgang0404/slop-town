@@ -67,7 +67,7 @@ func TestReadingTrainsIntellect(t *testing.T) {
 func TestQuickLearnersLearnFaster(t *testing.T) {
 	t.Parallel()
 	for intellect, want := range map[int]int{quickLearnerLevel - 1: 0, quickLearnerLevel: 1} {
-		c := fullFeelingsTown(t, 42)
+		c := fullFeelingsTown(t, stockedSeed(t))
 		b := c.town
 		moveTo(b, "town/player", Placement{Cell: b.PrepCell})
 		moveTo(b, workerID(t, b, 0), Placement{Cell: b.Entities[b.workplaceDoorID()].Placement.Cell})

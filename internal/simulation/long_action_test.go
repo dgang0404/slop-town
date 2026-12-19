@@ -73,7 +73,7 @@ func TestRestingTakesAQuarterHour(t *testing.T) {
 func TestMakingTakesTheTasksMinutes(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, stockedSeed(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestMakingTakesTheTasksMinutes(t *testing.T) {
 		t.Fatal(kneads)
 	}
 	// Watering the mint takes five minutes and waters it once.
-	w, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
+	w, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, stockedSeed(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +248,7 @@ func TestEachWorkplaceMakesItsOwnThing(t *testing.T) {
 func TestWorkDoesTheTaskInReach(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Difficulty: Hard}).NewCoordinator(Scope{"town", "main"}, stockedSeed(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,7 +265,7 @@ func TestWorkDoesTheTaskInReach(t *testing.T) {
 	m := c.town.Tasks["restock"]
 	results := runLong(t, c, player, ActionWork, ActionArgs{Task: "restock"})
 	if n := c.town.taskMinutes("restock"); n < m.MinutesLeast || n > m.MinutesMost || int64(len(results)) != n ||
-		(results[0].Message != m.Rough && results[0].Message != m.Good) || results[len(results)-1].Message != "You finish "+m.Doing+"." {
+		(!strings.HasPrefix(results[0].Message, m.Rough) && !strings.HasPrefix(results[0].Message, m.Good)) || results[len(results)-1].Message != "You finish "+m.Doing+"." {
 		t.Fatal(len(results), results[0].Message, results[len(results)-1].Message)
 	}
 	if got := c.town.Entities[player]; got.WorkTask != "restock" || got.MakingSessions != 0 {

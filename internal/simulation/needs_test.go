@@ -91,7 +91,8 @@ func TestFocusMoodAndFeeling(t *testing.T) {
 
 	moveTo(b, player, Placement{Cell: b.homeOf(player).Entry})
 	withTraits(b, player, func(e *SpatialEntity) { e.Met, e.Mood, e.MoodFade = map[string]int64{needCompany: 600}, 0, 0 })
-	evening := 600 + needLowAfter + (needCheck - b.ClockMinute(600+needLowAfter))
+	after := 600 + int64(needLowAfter.most)
+	evening := after + (needCheck-b.ClockMinute(after)+minutesPerDay)%minutesPerDay
 	if b.ClockMinute(evening) != needCheck {
 		t.Fatal("the test's evening is off", b.ClockMinute(evening))
 	}
@@ -128,7 +129,7 @@ func TestChoosingTheDay(t *testing.T) {
 	withTraits(b, outgoing, func(e *SpatialEntity) {
 		e.Met = map[string]int64{needSolitude: tick, needFamily: tick, needAir: tick, needEasy: tick}
 	})
-	if got := b.chooseOuting(outgoing, tick); got != b.InteriorID && b.businessOn(got) == nil {
+	if got := b.chooseOuting(outgoing, tick); got != b.InteriorID && got != outingTable && b.businessOn(got) == nil {
 		t.Fatal("someone outgoing chose", got)
 	}
 	withTraits(b, introvert, func(e *SpatialEntity) {

@@ -10,7 +10,7 @@ import (
 // A careful listener may catch a quiet sound close by, by perception, never for certain.
 func TestListeningCatchesQuietSounds(t *testing.T) {
 	t.Parallel()
-	c := villageAt(t, Easy, 42)
+	c := villageAt(t, Easy, stockedSeed(t))
 	b := c.town
 	seat := b.Home.FloorID + "/seat"
 	if !b.sized() || b.Entities[seat].QuietSound == "" {

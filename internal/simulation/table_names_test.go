@@ -23,6 +23,12 @@ func named(b *Town, s string) string {
 		}
 		return nameFor(b, m, e.Name)
 	})
+	for i, word := range []string{"first worker", "second worker"} { // Whatever their trade.
+		if i < len(b.staffPosts()) {
+			words := regexp.MustCompile(`\b[Tt]he ` + word + `\b`)
+			s = words.ReplaceAllStringFunc(s, func(m string) string { return nameFor(b, m, b.Entities[prefix+b.staffPosts()[i].LocalID()].Name) })
+		}
+	}
 	for _, post := range b.staffPosts() {
 		e, ok := b.Entities[prefix+post.LocalID()]
 		if !ok || e.Name == post.Role {

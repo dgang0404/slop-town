@@ -34,9 +34,9 @@ func TestPostRound(t *testing.T) {
 			if r.carrier != "" && !worksAt(po, r.carrier) {
 				t.Fatalf("day %d: %s takes the round but doesn't work there", day, r.carrier)
 			}
-			posted := tickOf(day, r.minute) - postCollect - 5 // In good time for this round.
+			posted := tickOf(day, r.minute) - int64(postCollect.most) - 5 // In good time for this round.
 			at := b.letterArrives(letter{Tick: posted})
-			if at < posted+postCollect {
+			if at < posted+b.minutes(postCollect) {
 				t.Fatalf("day %d: a letter arrived before it could be collected", day)
 			}
 			if r.carrier != "" && at != tickOf(day, r.minute) {

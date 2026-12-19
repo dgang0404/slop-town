@@ -7,7 +7,7 @@ import (
 
 // Compare identical rolls before and after training, including natural misses.
 func TestTheBatchDrawsOnTheWorkersStats(t *testing.T) {
-	b := villageAt(t, Easy, 42).town
+	b := villageAt(t, Easy, stockedSeed(t)).town
 	id := workerID(t, b, 0)
 	d := b.WorkJobs[b.role(id)].Prep
 	totals := []int{}
@@ -53,7 +53,7 @@ func atStation(t *testing.T, b *Town, id, want string) int64 {
 // pleases them, and anyone can ask how it came out.
 func TestTheWorkerMakesTheDaysBatch(t *testing.T) {
 	t.Parallel()
-	b := fullFeelingsTown(t, 42).town
+	b := fullFeelingsTown(t, stockedSeed(t)).town
 	baker := workerID(t, b, 0)
 	b.now = 1
 	if got := b.goodsReply(baker); got != "I haven't finished today's work yet." {
@@ -99,9 +99,9 @@ func TestTheWorkerMakesTheDaysBatch(t *testing.T) {
 // crate has none, once a day; a weaker porter can't.
 func TestThePorterRestocksFlour(t *testing.T) {
 	t.Parallel()
-	weight := fullFeelingsTown(t, 42).town.stockWeight()
+	weight := fullFeelingsTown(t, stockedSeed(t)).town.stockWeight()
 	for strength, restocks := range map[int]bool{weight - 1: false, weight: true} {
-		b := fullFeelingsTown(t, 42).town
+		b := fullFeelingsTown(t, stockedSeed(t)).town
 		porter := workerID(t, b, 1)
 		tick := atStation(t, b, porter, "prep")
 		withTraits(b, porter, func(e *SpatialEntity) { e.Strength = strength })
@@ -119,7 +119,7 @@ func TestThePorterRestocksFlour(t *testing.T) {
 		if restocks {
 			moveTo(b, "town/stock-day-1", Placement{Cell: b.Entities[holder].Placement.Cell})
 			b.workOutcomes(tick + 1)
-			if len(b.Entities) != len(fullFeelingsTown(t, 42).town.Entities)+1 {
+			if len(b.Entities) != len(fullFeelingsTown(t, stockedSeed(t)).town.Entities)+1 {
 				t.Fatal("restocked twice in a day")
 			}
 		}

@@ -44,7 +44,7 @@ func TestShoutForHelp(t *testing.T) {
 	}
 	// Every officer who heard comes, on duty or not (days_off.go).
 	came := false
-	for minute := 0; minute < answerFor && (!came || len(c.town.Callouts) != 0); minute++ {
+	for minute := 0; minute < c.town.number(answerFor) && (!came || len(c.town.Callouts) != 0); minute++ {
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("after-", minute), ActionWait, ActionArgs{}))
 		if strings.Contains(r.Message, "“What's the trouble?”") {
 			came = true

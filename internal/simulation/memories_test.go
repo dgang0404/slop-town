@@ -123,12 +123,12 @@ func TestMemoriesShapePeople(t *testing.T) {
 		}
 	})
 	before := b.Entities[a]
-	b.advanceMemories(keptSettles)
+	b.advanceMemories(b.minutes(keptSettles))
 	if e := b.Entities[a]; e.Nerves != before.Nerves || e.Kept[0].Settled {
 		t.Fatal("a memory settled early")
 	}
 	for range 2 {
-		b.advanceMemories(keptSettles + 10)
+		b.advanceMemories(b.minutes(keptSettles) + 10)
 	}
 	e := b.Entities[a]
 	if e.Nerves != before.Nerves+1 || e.Warm != before.Warm+1 || e.Values[valueHonesty] != 1 || !e.Kept[2].Settled {

@@ -74,7 +74,7 @@ func TestAPlayedStory(t *testing.T) {
 		if m.Quiet {
 			quiet++
 			tick = m.From
-			if m.To-m.From < quietGap || m.Place == "" {
+			if m.To-m.From < int64(quietGap.least) || m.Place == "" {
 				t.Fatal("a short or placeless quiet stretch", m)
 			}
 		}

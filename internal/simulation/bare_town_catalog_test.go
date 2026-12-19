@@ -3,6 +3,8 @@ package simulation
 
 import (
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 func TestPracticeTownUsesCatalogByDefault(t *testing.T) {
@@ -18,7 +20,7 @@ func TestPracticeTownUsesCatalogByDefault(t *testing.T) {
 
 func TestBareTownUsesCatalogStartingRoom(t *testing.T) {
 	t.Parallel()
-	b, err := fullTown(TownSetup{Workplace: foodWorkplace}).Generate("town", NewTimeline(42))
+	b, err := fullTown(TownSetup{Workplace: lexicon.Workplace}).Generate("town", NewTimeline(42))
 	if err != nil {
 		t.Fatal(err)
 	}

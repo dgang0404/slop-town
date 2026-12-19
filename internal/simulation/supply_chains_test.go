@@ -3,11 +3,12 @@ package simulation
 
 import (
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"net/url"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // TestBusinessesSupplyEachOther plays a working day in a large town and
@@ -169,7 +170,7 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 		c := townWith(t, seed, TownLarge, 0, -1, nil)
 		var chain supplyChain
 		for _, ch := range c.town.supplyChainsOn(1) {
-			if ch.broken == breakLate && c.town.noticedAt(ch) < ch.minute && ch.minute < ch.until-deliveryBeforeEnd {
+			if ch.broken == breakLate && c.town.noticedAt(ch) < ch.minute && ch.minute < ch.until-c.town.minutes(deliveryBeforeEnd) {
 				chain = ch
 				break
 			}
@@ -385,7 +386,10 @@ func TestBreadChain(t *testing.T) {
 	var c *Coordinator
 	var b *Town
 	var flour *supplyChain
-	for seed := int64(42); flour == nil && seed < 72; seed++ {
+	for seed := int64(1); flour == nil && seed < 200; seed++ {
+		if len(villageAt(t, Easy, seed).town.WorkplaceInputs) == 0 {
+			continue // A quick look: the same seed has the same workplace at any size.
+		}
 		c = townWith(t, seed, TownLarge, 0, -1, nil)
 		b = c.town
 		sendsOn := slices.ContainsFunc(b.supplyChainsOn(3), func(ch supplyChain) bool { return ch.supplier.kind == workplaceSource }) // Someone it supplies.
@@ -450,9 +454,12 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 		if seen[b.InteriorKind] {
 			continue
 		}
+		if len(b.WorkplaceInputs) == 0 && len(b.WorkplaceCustomers) == 0 {
+			continue // Only the places that cook have rows of their own (workplace_input).
+		}
 		seen[b.InteriorKind] = true
 		if len(b.WorkplaceInputs) == 0 || len(b.WorkplaceCustomers) == 0 {
-			t.Fatal(seed, b.InteriorKind, "no supplies")
+			t.Fatal(seed, b.InteriorKind, "half its supplies")
 		}
 		// Its crate starts with its own stock, as heavy as its range allows (workplace_stock).
 		if st := b.Entities["town/stock"]; st.Name != b.Stock.Name || st.Weight < b.Stock.WeightLeast || st.Weight > b.Stock.WeightMost ||

@@ -13,7 +13,7 @@ import (
 func TestMakingCountsOncePerRest(t *testing.T) {
 	t.Parallel()
 	const player = "town/player"
-	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, stockedSeed(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestMakingCountsOncePerRest(t *testing.T) {
 	}
 
 	// In an older minute-clock save, two kneads in a row are enough.
-	older, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, 42)
+	older, err := fullTown(TownSetup{}).NewCoordinator(Scope{"town", "main"}, stockedSeed(t))
 	if err != nil {
 		t.Fatal(err)
 	}

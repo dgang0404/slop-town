@@ -116,7 +116,7 @@ func TestBrokenCoordinationIsRejected(t *testing.T) {
 // towns trained only strength.
 func TestKneadingTrainsCoordination(t *testing.T) {
 	t.Parallel()
-	c := villageAt(t, Easy, 42)
+	c := villageAt(t, Easy, stockedSeed(t))
 	b := c.town
 	bench := b.Entities[url.PathEscape(b.WorldID)+"/workplace-1/bench"].Placement.Cell
 	moveTo(b, player, Placement{Cell: bench})

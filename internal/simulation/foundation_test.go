@@ -101,10 +101,10 @@ func TestMeetingsShareOnePlace(t *testing.T) {
 // and kneading is offered and works beside it.
 func TestThePrepBench(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	c := townWith(t, stockedSeed(t), TownVillage, 0, -1, nil)
 	b := c.town
 	bench := b.Entities["town/workplace-1/bench"]
-	if bench.Kind != Bench || bench.Placement.Cell != b.PrepCell || bench.Name != "prep bench" {
+	if bench.Kind != Bench || bench.Placement.Cell != b.PrepCell || bench.Name == "" {
 		t.Fatal("no prep bench", bench)
 	}
 	beside := b.PrepCell

@@ -16,7 +16,7 @@ import (
 func TestTheMakingIsTheKeepersWhateverItsName(t *testing.T) {
 	t.Parallel()
 	c := fullTown(TownSetup{})
-	co, err := c.NewCoordinator(Scope{"town", "main"}, 42)
+	co, err := c.NewCoordinator(Scope{"town", "main"}, stockedSeed(t))
 	if err != nil {
 		t.Fatal(err)
 	}

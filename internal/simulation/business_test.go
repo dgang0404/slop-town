@@ -54,7 +54,7 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 	if b := townWith(t, 42, TownCustom, 9, 0, nil).town; shopCount(b) != 0 {
 		t.Fatal("asked for none, got", len(b.Businesses))
 	}
-	if _, err := (TownSetup{Workplace: foodWorkplace, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 9, Businesses: 6, BusinessesChosen: true}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
+	if _, err := (TownSetup{Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 9, Businesses: 6, BusinessesChosen: true}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
 		t.Fatal("six businesses with five townsfolk to work in them")
 	}
 }

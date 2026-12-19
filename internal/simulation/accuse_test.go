@@ -80,7 +80,7 @@ func TestAccusingWrongly(t *testing.T) {
 	r := accuse(c, "wrong-place", m.Culprit, wrongPlace, weapon)
 	wrong := c.town.narration("wrong", map[string]string{"{accused}": capitalize(c.town.theName(m.Culprit))})
 	if r.Status != "accepted" || wrong == "" || !strings.Contains(r.Message, wrong) || strings.Contains(r.Message, "got away") ||
-		c.town.Mystery.Wrong["town/player"] != 1 || c.town.Entities[m.Culprit].Trust["town/player"] != before-wrongCost {
+		c.town.Mystery.Wrong["town/player"] != 1 || c.town.Entities[m.Culprit].Trust["town/player"] != before-c.town.numberOf(m.Culprit, wrongCost) {
 		t.Fatal(r, c.town.Mystery, c.town.Entities[m.Culprit].Trust)
 	}
 	var innocent string

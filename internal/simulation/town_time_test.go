@@ -33,7 +33,7 @@ func TestTheShiftRunsOnTownTime(t *testing.T) {
 	t.Parallel()
 	b := fullTownCoordinator(t, 42).town
 	leg := b.routineLeg()
-	if leg != livedInLeg {
+	if leg < int64(livedInLeg.least) || leg > int64(livedInLeg.most) {
 		t.Fatal("a full town's leg", leg)
 	}
 	shift := 8 * leg

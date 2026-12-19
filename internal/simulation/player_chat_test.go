@@ -49,7 +49,7 @@ func TestTownspersonOpensPlayerChat(t *testing.T) {
 		if b.Entities[player].SmallTalked[id] != tick || b.Entities[id].SmallTalked[player] != tick || !restores(t, b, c) {
 			t.Fatal("first meeting not saved", b.Validate())
 		}
-		if b.chatWithinReach(c.scope, id, player, player, tick+talkPause) {
+		if b.chatWithinReach(c.scope, id, player, player, tick+b.minutes(talkPause)) {
 			t.Fatal("pair spoke again too soon")
 		}
 		r = c.Submit(player, spatialProposal(c, "leave-chat", ActionMove, ActionArgs{Direction: North}))
@@ -106,7 +106,7 @@ func TestPlayerChatOpportunity(t *testing.T) {
 	b.Entities[player] = p
 	b.Notebooks[id] = []NotebookEntry{{Subject: player, Action: hobbyAction("painting"), Tick: 1, SourceSequence: 1}}
 	effect := b.openPlayerChat(c.scope, id, player, 2)
-	if effect.kind != "actors_conversed" || !strings.Contains(effect.payload.Body, "painting") || effect.entity.PausedUntil <= 2+talkPause || effect.payload.Dialogue.Reply != "" {
+	if effect.kind != "actors_conversed" || !strings.Contains(effect.payload.Body, "painting") || effect.entity.PausedUntil <= 2+b.minutes(talkPause) || effect.payload.Dialogue.Reply != "" {
 		t.Fatal("expected a remembered hobby and time for an optional answer", effect.payload)
 	}
 	if b.chatListener(player, wait, 3) != "" {

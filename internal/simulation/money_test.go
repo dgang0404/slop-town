@@ -199,7 +199,7 @@ func TestShopsAndSales(t *testing.T) {
 	stock := b.stockOf(shop)
 	name := slices.Sorted(maps.Keys(stock))[0]
 	moveTo(b, player, Placement{Cell: b.counterOf(shop)})
-	withTraits(b, player, func(e *SpatialEntity) { beenToToilet(e, b.now-toiletTakes) }) // They've waited all day: not weaker for it.
+	withTraits(b, player, func(e *SpatialEntity) { beenToToilet(e, b.now-int64(toiletTakes.most)) }) // They've waited all day: not weaker for it.
 	if words := b.forSaleWords(b.counterOf(shop), b.now); !strings.Contains(words, name) {
 		t.Fatal("look doesn't say what's for sale:", words)
 	}

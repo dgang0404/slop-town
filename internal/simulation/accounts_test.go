@@ -8,12 +8,12 @@ import (
 
 func TestAccountsKeepDistinctWitnessesAndSightings(t *testing.T) {
 	t.Parallel()
-	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "other"}}}).NewCoordinator(Scope{"town", "main"}, 42)
+	c, err := fullTown(TownSetup{Given: []GivenPerson{{Key: "other"}}}).NewCoordinator(Scope{"town", "main"}, stockedSeed(t))
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := c.town
-	player, baker, porter, other := "town/player", castID(t, b, "baker"), castID(t, b, "porter"), b.GivenID("other")
+	player, baker, porter, other := "town/player", workerID(t, b, 0), workerID(t, b, 1), b.GivenID("other")
 	pn, bn := b.Entities[porter].Name, b.Entities[baker].Name
 	withTraits(b, other, func(e *SpatialEntity) { e.Name = pn }) // Two witnesses with the same visible name.
 	rest := NotebookEntry{Tick: 1, SourceSequence: 2, Action: ActionRest, Subject: player}

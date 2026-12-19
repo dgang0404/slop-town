@@ -13,7 +13,7 @@ func TestSecondMintHarvest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.town.ContentVersion < bakingContentVersion {
+	if !c.town.sized() {
 		t.Fatalf("content version %d", c.town.ContentVersion)
 	}
 	besidePlanter(t, c.town, player)
@@ -49,7 +49,7 @@ func TestSecondMintHarvest(t *testing.T) {
 		t.Fatal("missing second leaves", r)
 	}
 	second := sprigID(planter, 2)
-	withTraits(c.town, player, func(e *SpatialEntity) { beenToToilet(e, c.clock.Tick()-toiletTakes) }) // They've waited for days: not weaker for it.
+	withTraits(c.town, player, func(e *SpatialEntity) { beenToToilet(e, c.clock.Tick()-int64(toiletTakes.most)) }) // They've waited for days: not weaker for it.
 	secondPick := spatialProposal(c, "pick-2", ActionHarvest, ActionArgs{Target: planter})
 	if r := c.Submit(player, secondPick); r.Status != "accepted" || r.SelectedTarget != second || firstItem.Placement.HolderID != player {
 		t.Fatal("second harvest changed the first sprig", r, firstItem.Placement)

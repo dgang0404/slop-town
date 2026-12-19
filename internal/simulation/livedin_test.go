@@ -8,7 +8,7 @@ import "testing"
 // their spirits stays in.
 func TestATownThatHangsTogether(t *testing.T) {
 	t.Parallel()
-	if b := townWith(t, 1, TownTown, 0, -1, nil).town; b.routineLeg() != livedInLeg {
+	if b := townWith(t, 1, TownTown, 0, -1, nil).town; b.routineLeg() < int64(livedInLeg.least) || b.routineLeg() > int64(livedInLeg.most) {
 		t.Fatal("a new town's leg:", b.routineLeg())
 	}
 
