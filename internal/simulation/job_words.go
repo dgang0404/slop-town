@@ -98,4 +98,7 @@ var jobIDs = []string{
 	"job-start",
 	"job-carry",
 	"job-finish",
+	"job-roster",
+	"job-free-day",
+	"job-seeking",
 }

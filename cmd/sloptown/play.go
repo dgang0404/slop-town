@@ -308,6 +308,15 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		case "quit", "exit":
 			return nil
+		case "shift":
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			if town := sessionTown(s); town != nil {
+				fmt.Fprintln(out, town.MyShift(scene))
+			}
+			continue
 		case "mentor":
 			if s.liveTown != nil {
 				if b := s.liveTown(); b != nil {

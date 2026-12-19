@@ -58,7 +58,7 @@ INSERT INTO slot_word VALUES
  ('phrase','job-full','“We have all the help we need just now.”','{}'),
  ('phrase','job-full','“I’ve no more shifts to give out.”','{}'),
  ('phrase','job-full','“I’m sorry, every post is taken.”','{"nature":"warm"}');
-INSERT INTO pattern VALUES ('job-accept','{phrase:job-accept} The job is yours if you want it — {role}.”');
+INSERT INTO pattern VALUES ('job-accept','{phrase:job-accept} The job is yours — {role}. Type shift to check your hours.”');
 INSERT INTO slot_word VALUES
  ('phrase','job-accept','“Yes, we could use you.','{}'),
  ('phrase','job-accept','“You can start here.','{}'),
@@ -500,3 +500,18 @@ INSERT INTO pattern VALUES ('job-finish','{phrase:job-finish}');
 INSERT INTO slot_word VALUES
  ('phrase','job-finish','You finish up.','{}'),
  ('phrase','job-finish','That’s it for now.','{}');
+INSERT INTO pattern VALUES ('job-roster','{phrase:job-roster} from {start} to {end} today — {role}.');
+INSERT INTO slot_word VALUES
+ ('phrase','job-roster','You’re due','{}'),
+ ('phrase','job-roster','You’re on duty','{}'),
+ ('phrase','job-roster','You’re on the rota','{"era":"present"}');
+INSERT INTO pattern VALUES ('job-free-day','{phrase:job-free-day}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-free-day','You’ve got today off.','{}'),
+ ('phrase','job-free-day','There’s no shift for you today.','{}'),
+ ('phrase','job-free-day','You’ve got a little time to yourself today.','{"nature":"introverted"}');
+INSERT INTO pattern VALUES ('job-seeking','{phrase:job-seeking}');
+INSERT INTO slot_word VALUES
+ ('phrase','job-seeking','You’re between jobs. Try asking for work at a shop.','{}'),
+ ('phrase','job-seeking','You have no shifts yet. You can apply for work at a workplace.','{}'),
+ ('phrase','job-seeking','You’re free to ask around for work.','{"nature":"outgoing"}');

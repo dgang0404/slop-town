@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+)
 
 // Split appointments alternate working days, so neither can silently
 // overlap the other. Each day still has a real walk to its own workplace.
@@ -103,4 +106,24 @@ func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, e
 		return
 	}
 	r.ContinueWalk = !e.away(tick) && !e.down() && !slices.ContainsFunc(events, func(v Event) bool { return v.ActorID == id && v.Kind == "actor_hit" })
+}
+
+// MyShift reports only the observer's own appointment on the day seen.
+func (b Town) MyShift(scene Scene) string {
+	b.now = scene.tick
+	id := scene.ObserverID
+	day := townDay(b.now)
+	_, _, start, end, ok := b.workShiftOf(id)
+	if !ok {
+		return b.jobLine(id, "seeking", nil)
+	}
+	if b.offWork(id, day) {
+		return b.jobLine(id, "free-day", nil)
+	}
+	role := b.Career(id)
+	if j := b.contractOn(id, day); j != nil {
+		role = b.jobTitle(*j)
+	}
+	clock := func(m int64) string { return fmt.Sprintf("%02d:%02d", m/60, m%60) }
+	return b.jobLine(id, "roster", map[string]string{"start": clock(start), "end": clock(end), "role": role})
 }
