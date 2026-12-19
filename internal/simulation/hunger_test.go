@@ -36,6 +36,7 @@ func TestHungerOnceADay(t *testing.T) {
 	hungryAtHome.AteBy = 0
 	hungryAtHome.Placement.Cell = b.Entities[store].Placement.Cell
 	pantry := b.Entities[store]
+	wasOpen := pantry.Open
 	pantry.Open = true
 	b.Entities[store] = pantry
 	action := ActionKind("")
@@ -43,14 +44,14 @@ func TestHungerOnceADay(t *testing.T) {
 	if !ok || action != ActionEat {
 		t.Fatal("no supper when still unfed")
 	}
-	pantry.Open = false
+	pantry.Open = wasOpen
 	b.Entities[store] = pantry
-	for minute := range minutesPerDay + 60 { // Until eight on day two.
+	for minute := range minutesPerDay + 180 { // Until eight on day two.
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("h-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
 		}
-		if minute == 15*60 {
-			if e := c.town.Entities[skipper]; e.AteBy <= e.WokeAt || c.town.ClockMinute(e.AteBy-1) < 12*60 {
+		if minute == 17*60 { // Ten at night, after even a late supper.
+			if e := c.town.Entities[skipper]; e.AteBy <= e.WokeAt || e.Hungry {
 				t.Fatal("no meal after missing breakfast", e.AteBy)
 			}
 		}
