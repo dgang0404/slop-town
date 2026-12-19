@@ -74,7 +74,16 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	}
 	starts[prefix+"player"] = want
 
-	// The workplace's staff are townsfolk, with natures of their own (staff.go).
+	// Everyone else starts where the seed put them, or where they were given
+	// from outside (given.go), and grows from there like anyone.
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		id := b.TownsfolkID(n)
+		if b.isGiven(id) {
+			starts[id] = b.Entities[id].Outgoing - b.Entities[id].Grown
+			continue
+		}
+		starts[id] = seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))
+	}
 
 	for id, e := range b.Entities {
 		if err := b.validateGrowth(id, e, starts[id]); err != nil {

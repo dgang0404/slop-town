@@ -40,16 +40,44 @@ var lendHandPhraseIDs = []string{"work-offer", "work-yes", "work-no", "work-done
 
 var handTaskPhraseIDs = []string{"work-too-heavy", "work-needs-knack", "work-not-up-to"}
 
-// handTaskStats are the stats the kneading asks for: the catalog's bake task.
+// handTaskStats are the stats the work asks for, from its row in the catalog.
 func (b *Town) handTaskStats() []string {
-	for _, j := range b.WorkJobs {
+	task := b.handTask()
+	for _, post := range b.staffPosts() {
+		j := b.WorkJobs[post.Role]
 		for _, d := range []catalog.Duty{j.Prep, j.Front} {
-			if d.Action == b.makingAction() && len(d.Practice) > 0 {
+			if d.Action == task && len(d.Practice) > 0 {
 				return d.Practice
 			}
 		}
 	}
 	return []string{"strength", "coordination"}
+}
+
+// handTask is the work a helper is given: the making, or where nothing is
+// made (a school, a library), the keeper's own work.
+func (b *Town) handTask() string {
+	if task := b.makingAction(); task != "" {
+		return task
+	}
+	for _, post := range b.staffPosts() {
+		j := b.WorkJobs[post.Role]
+		for _, d := range []catalog.Duty{j.Prep, j.Front} {
+			if d.Action != "" {
+				return d.Action
+			}
+		}
+	}
+	return ""
+}
+
+// handTaskWords fills a line's slots with that work.
+func (b *Town) handTaskWords(extra map[string]string) map[string]string {
+	words := b.taskWords(b.handTask(), extra)
+	if b.makingAction() == "" {
+		words["bench"] = words["station"] // Where that work is done: the desk, the shelves.
+	}
+	return words
 }
 
 // shortFor is the first stat the speaker hasn't enough of for the task, if any.
@@ -67,9 +95,9 @@ func (b *Town) shortFor(speaker string) string {
 func (b *Town) notUpToWords(stat string) string {
 	switch stat {
 	case "strength":
-		return b.fillPhrase("work-too-heavy", "It's heavy work, the "+b.making().Doing+". Maybe another time.", b.makingWords(nil))
+		return b.fillPhrase("work-too-heavy", "It's heavy work, the "+b.Tasks[b.handTask()].Doing+". Maybe another time.", b.handTaskWords(nil))
 	case "coordination":
-		return b.fillPhrase("work-needs-knack", "It takes a knack, "+b.making().Doing+" "+b.making().Thing+". Maybe another time.", b.makingWords(nil))
+		return b.fillPhrase("work-needs-knack", "It takes a knack, "+b.Tasks[b.handTask()].Doing+" "+b.Tasks[b.handTask()].Thing+". Maybe another time.", b.handTaskWords(nil))
 	}
 	return b.phrase("work-not-up-to", "Thanks, but it's not work I can hand over just now.")
 }
@@ -99,7 +127,7 @@ func (b *Town) workReply(speaker, listener string) (string, bool) {
 	if b.prickly(listener) && seededSample(b.Seed, "lend-hand/"+listener+"/"+speaker, uint64(today))%2 == 0 {
 		return b.phrase("work-no", "Thanks, but I've got it in hand."), false
 	}
-	return b.fillPhrase("work-yes", "You could {verb} {thing} at the {bench} for me.", b.makingWords(nil)), true
+	return b.fillPhrase("work-yes", "You could {verb} {thing} at the {bench} for me.", b.handTaskWords(nil)), true
 }
 
 // takeOnWork remembers that the speaker said they'd help.
@@ -148,7 +176,7 @@ func (b *Town) openWork(actor string, today int64) []string {
 		return nil
 	}
 	return []string{b.fillPhrase("task-open-work", "{Verb} {thing} at the {bench} for {worker}.",
-		b.makingWords(map[string]string{"worker": b.theName(e.HelpingFor)}))}
+		b.handTaskWords(map[string]string{"worker": b.theName(e.HelpingFor)}))}
 }
 
 // doneWork is the work this character finished today.
@@ -157,7 +185,7 @@ func (b *Town) doneWork(actor string, today int64) []string {
 	if e.HelpingFor == "" || e.HelpedDay != today {
 		return nil
 	}
-	return []string{b.fillPhrase("task-done-work", "{Done} {thing} for {worker}.", b.makingWords(map[string]string{"worker": b.theName(e.HelpingFor)}))}
+	return []string{b.fillPhrase("task-done-work", "{Done} {thing} for {worker}.", b.handTaskWords(map[string]string{"worker": b.theName(e.HelpingFor)}))}
 }
 
 func (b *Town) validHelping(id string, e SpatialEntity) error {
