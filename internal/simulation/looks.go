@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -29,10 +30,244 @@ func (b *Town) lookPart(id, part string) string {
 		key += "-child"
 	}
 	m := wordMoment{person: id, key: id, tick: b.now, stable: true}
-	if said := b.lineAt(key, "", nil, m); said != "" {
-		return said
+	said := b.lineAt(key, "", nil, m)
+	if said == "" {
+		return plainLooks[part][seededSample(b.Seed, "look/"+part+"/"+id, 0)%uint64(len(plainLooks[part]))]
 	}
-	return plainLooks[part][seededSample(b.Seed, "look/"+part+"/"+id, 0)%uint64(len(plainLooks[part]))]
+	// The seed flips the line's words as a player could, the same for life.
+	if flip := b.lookFlip(part, said); flip != "" {
+		var picks map[string][]string
+		if tracing() {
+			picks = map[string][]string{}
+		}
+		said = b.fillSlotsRecording(flip, "look/"+part+"/"+id, picks)
+		if picks != nil {
+			b.traceWords(lookFlipPrefix+part, flip, nil, picks)
+		}
+	}
+	return said
+}
+
+// Flipping a look's words (owner, 20 December 2026: "flip through the slots
+// … with the directional pad and select the slot the user wants"). A line of
+// closer.sql can have a flip pattern in look_flips.sql: the same line with a
+// {~list} slot where a word can be another of its list. Each part's patterns
+// are one phrase, look-flips-PART, split by |, so a pack adds to or replaces
+// them as it does a word list. The lines themselves stay plain, as slot words
+// must, and a line with no pattern stays as it is.
+
+const lookFlipPrefix = "look-flips-"
+
+// lookFlipLists are the lists the flip patterns draw on.
+var lookFlipLists = []string{"tall", "square", "limbs", "slight", "broad", "back", "round", "lean", "hands", "heavy", "quick",
+	"hair_colour", "hair_long", "curls", "grey_at", "bright_hair", "braids", "pale_hair",
+	"brows", "ears", "face_long", "cheeks", "chin", "cheekbones", "nose", "face_open", "up_down",
+	"eye_colour", "freckles", "scar_at", "mole_at", "burn_at", "ink_on", "thin_scar", "finger", "birthmark_at", "birthmark_shape", "voice",
+	"strides", "lean_in", "hands_held", "stands_with", "talks_with", "thinking", "head", "hums"}
+
+func lookFlipIDs() []string {
+	var ids []string
+	for _, part := range LookParts() {
+		ids = append(ids, lookFlipPrefix+part)
+	}
+	for _, name := range lookFlipLists {
+		ids = append(ids, wordListPrefix+"look_"+name)
+	}
+	return ids
+}
+
+// lookFlips are a part's flip patterns, in the catalog's order.
+func (b *Town) lookFlips(part string) []string {
+	var flips []string
+	for flip := range strings.SplitSeq(b.Phrases[lookFlipPrefix+part], "|") {
+		if flip = strings.TrimSpace(flip); strings.Contains(flip, "{~") {
+			flips = append(flips, flip)
+		}
+	}
+	return flips
+}
+
+// lookFlip is the pattern a part's line is one form of, or "".
+func (b *Town) lookFlip(part, said string) string {
+	for _, flip := range b.lookFlips(part) {
+		if _, ok := b.lookWordsIn(flip, said); ok {
+			return flip
+		}
+	}
+	return ""
+}
+
+// lookWordsIn are the places in a pattern's lists of the words a line has in
+// its slots, if the line is a form of the pattern. Capitals don't matter, so
+// a typed line is found too.
+func (b *Town) lookWordsIn(flip, said string) ([]int, bool) {
+	var re strings.Builder
+	re.WriteString("(?i)^")
+	var lists [][]string
+	rest := flip
+	for {
+		loc := wordSlot.FindStringSubmatchIndex(rest)
+		if loc == nil {
+			break
+		}
+		re.WriteString(regexp.QuoteMeta(rest[:loc[0]]))
+		words := b.wordList(rest[loc[2]:loc[3]])
+		lists = append(lists, words)
+		quoted := make([]string, len(words))
+		for i, w := range words {
+			quoted[i] = regexp.QuoteMeta(w)
+		}
+		re.WriteString("(" + strings.Join(quoted, "|") + ")")
+		rest = rest[loc[1]:]
+	}
+	re.WriteString(regexp.QuoteMeta(rest) + "$")
+	m := b.lookMatcher(re.String()).FindStringSubmatch(said)
+	if m == nil {
+		return nil, false
+	}
+	at := make([]int, len(lists))
+	for i, words := range lists {
+		at[i] = slices.IndexFunc(words, func(w string) bool { return strings.EqualFold(w, m[i+1]) })
+	}
+	return at, true
+}
+
+func (b *Town) lookMatcher(source string) *regexp.Regexp {
+	if m, ok := slotMatchers.Load(source); ok {
+		return m.(*regexp.Regexp)
+	}
+	m := regexp.MustCompile(source)
+	slotMatchers.Store(source, m)
+	return m
+}
+
+// lookSaid fills a pattern's slots with the words at those places in its lists.
+func (b *Town) lookSaid(flip string, at []int) string {
+	n := 0
+	return wordSlot.ReplaceAllStringFunc(flip, func(slot string) string {
+		words := b.wordList(slot[2 : len(slot)-1])
+		i := 0
+		if n < len(at) {
+			i = (at[n]%len(words) + len(words)) % len(words)
+		}
+		n++
+		return words[i]
+	})
+}
+
+// LookSlot is a word in a look's line that can be flipped, and the line with
+// the word before it and after it in its list.
+type LookSlot struct {
+	Word, Back, On string
+	Of             int // How many words it can be.
+}
+
+// LookBook is what the new game offers for a look: each part's lines, and
+// the words in them that can be flipped.
+type LookBook struct {
+	Lines map[string][]string
+	b     *Town
+}
+
+// LookBookFrom reads the lines and their flips from the catalog that pattern reads.
+func LookBookFrom(pattern func(string) (string, error)) (LookBook, error) {
+	b := &Town{}
+	if err := b.loadWords(pattern); err != nil {
+		return LookBook{}, err
+	}
+	b.Phrases = map[string]string{}
+	for _, id := range lookFlipIDs() {
+		if body, err := pattern(id); err == nil { // An older catalog has none: the lines stay as they are.
+			b.Phrases[id] = body
+		}
+	}
+	lines := map[string][]string{}
+	for _, part := range LookParts() {
+		for _, w := range b.Words["{phrase:closer-"+part+"}"] {
+			if len(w.Tags) == 0 && !slices.Contains(lines[part], w.Word) {
+				lines[part] = append(lines[part], w.Word)
+			}
+		}
+	}
+	return LookBook{Lines: lines, b: b}, nil
+}
+
+// Line is which of a part's lines said is a form of, as the catalog has
+// it, or -1. A line that's one of them exactly, but for capitals, is it.
+func (k LookBook) Line(part, said string) int {
+	said = strings.TrimSpace(said)
+	for i, line := range k.Lines[part] {
+		if strings.EqualFold(line, said) {
+			return i
+		}
+	}
+	for i, line := range k.Lines[part] {
+		if flip := k.b.lookFlip(part, line); flip != "" {
+			if _, ok := k.b.lookWordsIn(flip, said); ok {
+				return i
+			}
+		}
+	}
+	return -1
+}
+
+// Said is said as the catalog spells it: the line, or the form of it with
+// the words in said.
+func (k LookBook) Said(part, said string) string {
+	i := k.Line(part, said)
+	if i < 0 {
+		return ""
+	}
+	line := k.Lines[part][i]
+	if flip := k.b.lookFlip(part, line); flip != "" {
+		if at, ok := k.b.lookWordsIn(flip, said); ok {
+			return k.b.lookSaid(flip, at)
+		}
+	}
+	return line
+}
+
+// Slots are the words in said that can be flipped, in order.
+func (k LookBook) Slots(part, said string) []LookSlot {
+	i := k.Line(part, said)
+	if i < 0 {
+		return nil
+	}
+	flip := k.b.lookFlip(part, k.Lines[part][i])
+	at, ok := k.b.lookWordsIn(flip, said)
+	if !ok {
+		return nil
+	}
+	var slots []LookSlot
+	for n, name := range slotNames(flip) {
+		words := k.b.wordList(name)
+		turned := func(by int) string {
+			next := slices.Clone(at)
+			next[n] += by
+			return k.b.lookSaid(flip, next)
+		}
+		slots = append(slots, LookSlot{Word: words[at[n]], Back: turned(-1), On: turned(1), Of: len(words)})
+	}
+	return slots
+}
+
+// Any is one of a part's lines, with its words flipped at random as well:
+// draw is any random number source, such as rand.IntN.
+func (k LookBook) Any(part string, draw func(int) int) string {
+	lines := k.Lines[part]
+	if len(lines) == 0 {
+		return ""
+	}
+	line := lines[draw(len(lines))]
+	flip := k.b.lookFlip(part, line)
+	if flip == "" {
+		return line
+	}
+	var at []int
+	for _, name := range slotNames(flip) {
+		at = append(at, draw(len(k.b.wordList(name))))
+	}
+	return k.b.lookSaid(flip, at)
 }
 
 // looks is all of it.

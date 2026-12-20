@@ -36,6 +36,7 @@ type formScreen struct {
 	open  string     // The title of the field that's open, or "".
 	box   int        // The row in the open field.
 	typed string     // A number or words being typed.
+	keep  int        // The option just chosen in the open field, plus one: the cursor stays on it.
 	drawn int        // Lines on the screen now.
 	cols  func() (int, int)
 	out   io.Writer
@@ -86,6 +87,10 @@ func (s *formScreen) read(form func() *view.StartForm, menu menuSource) (string,
 			f = &view.StartForm{Page: f.Page, Title: fold.Title, Note: f.Note, Fields: fold.Fields, Buttons: []view.StartOption{{Label: "Back", Value: backWord}}}
 		}
 		field := fieldNamed(f, s.open)
+		if field != nil && s.keep > 0 { // Rows of words may have come or gone above it.
+			s.box = rowOf(boxRows(field), s.keep-1)
+		}
+		s.keep = 0
 		s.draw(f, field)
 		var ev keyboard.KeyEvent
 		select {
@@ -126,8 +131,10 @@ func (s *formScreen) read(form func() *view.StartForm, menu menuSource) (string,
 func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboard.KeyEvent) (string, error) {
 	rows := len(f.Fields) + len(f.Buttons)
 	row := &s.at
+	var boxes []formRow
 	if field != nil {
-		rows, row = len(field.Options)+1, &s.box // The boxes, then Done.
+		boxes = boxRows(field)
+		rows, row = len(boxes)+1, &s.box // The boxes and their words, then Done.
 		if field.Number != nil || field.Text != nil {
 			rows++
 		}
@@ -136,7 +143,7 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 	var number *view.StartNumber
 	var text *view.StartText
 	switch {
-	case field != nil && s.box == len(field.Options):
+	case field != nil && s.box == len(boxes):
 		number, text = field.Number, field.Text
 	case field == nil && s.at < len(f.Fields):
 		number, text = f.Fields[s.at].Number, f.Fields[s.at].Text
@@ -166,6 +173,12 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 	case keyboard.KeyArrowUp:
 		*row, s.typed = (*row+rows-1)%rows, ""
 	case keyboard.KeyArrowLeft, keyboard.KeyArrowRight:
+		if slot := slotAt(field, boxes, s.box); slot != nil {
+			if ev.Key == keyboard.KeyArrowLeft {
+				return slot.Back, nil
+			}
+			return slot.On, nil
+		}
 		if number != nil && number.Max > 0 {
 			s.typed = ""
 			return slide(number, ev.Key == keyboard.KeyArrowRight), nil
@@ -197,14 +210,17 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 			s.open, s.box = f.Fields[s.at].Title, 0
 			for i, o := range f.Fields[s.at].Options {
 				if o.Ticked && !f.Fields[s.at].Many {
-					s.box = i // Where the pick is now.
+					s.box = rowOf(boxRows(&f.Fields[s.at]), i) // Where the pick is now.
 				}
 			}
 			return "", nil
 		}
 		switch {
-		case s.box < len(field.Options):
-			return field.Options[s.box].Value, nil
+		case slotAt(field, boxes, s.box) != nil: // With only Down and Enter, each press flips it on.
+			return slotAt(field, boxes, s.box).On, nil
+		case s.box < len(boxes):
+			s.keep = boxes[s.box].option + 1
+			return field.Options[boxes[s.box].option].Value, nil
 		case text != nil: // Waiting for the words.
 		case number != nil:
 			if number.Max > 0 { // With only Down and Enter, each press slides it on.
@@ -225,6 +241,39 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 		}
 	}
 	return "", nil
+}
+
+// formRow is a row of an open field: an option's box, or one of the words in
+// its line that can be flipped.
+type formRow struct{ option, slot int } // slot is -1 for the box.
+
+func boxRows(field *view.StartField) []formRow {
+	var rows []formRow
+	for i, o := range field.Options {
+		rows = append(rows, formRow{i, -1})
+		for j := range o.Slots {
+			rows = append(rows, formRow{i, j})
+		}
+	}
+	return rows
+}
+
+// rowOf is the row of an option's box.
+func rowOf(rows []formRow, option int) int {
+	for r, row := range rows {
+		if row.option == option && row.slot < 0 {
+			return r
+		}
+	}
+	return 0
+}
+
+// slotAt is the word to flip on that row, or nil.
+func slotAt(field *view.StartField, rows []formRow, at int) *view.StartSlot {
+	if field == nil || at < 0 || at >= len(rows) || rows[at].slot < 0 {
+		return nil
+	}
+	return &field.Options[rows[at].option].Slots[rows[at].slot]
 }
 
 // slide moves a slider one step. The end going up wraps to the start, so one
@@ -300,15 +349,20 @@ func (s *formScreen) lines(f *view.StartForm, field *view.StartField, cols, rows
 		line(false, field.Title)
 		line(false, "")
 		var all []string
-		for _, o := range field.Options {
-			if o.Action {
+		boxes := boxRows(field)
+		for _, r := range boxes {
+			o := field.Options[r.option]
+			switch {
+			case r.slot >= 0:
+				all = append(all, fmt.Sprintf("      ‹ %s ›", o.Slots[r.slot].Word))
+			case o.Action:
 				all = append(all, o.Label)
-				continue
+			default:
+				all = append(all, box(o.Ticked)+o.Label)
 			}
-			all = append(all, box(o.Ticked)+o.Label)
 		}
 		if n := field.Number; n != nil {
-			here := s.box == len(field.Options)
+			here := s.box == len(boxes)
 			if n.Max > 0 {
 				all = append(all, box(n.On)+n.Label+"  "+s.numberRow(n, here, bar))
 			} else {
@@ -316,7 +370,7 @@ func (s *formScreen) lines(f *view.StartForm, field *view.StartField, cols, rows
 			}
 		}
 		if field.Text != nil {
-			all = append(all, field.Text.Label+" "+s.textNow(field.Text, s.box == len(field.Options)))
+			all = append(all, field.Text.Label+" "+s.textNow(field.Text, s.box == len(boxes)))
 		}
 		all = append(all, "Done")
 		show := min(formRows, max(3, rows-9))
@@ -332,13 +386,16 @@ func (s *formScreen) lines(f *view.StartForm, field *view.StartField, cols, rows
 		}
 		line(false, "")
 		help := "Up/Down: move · Enter: tick · Esc: back"
-		if n := field.Number; n != nil && s.box == len(field.Options) {
+		if slot := slotAt(field, boxes, s.box); slot != nil {
+			help = fmt.Sprintf("Left/Right: another word (%d to choose from) · Enter: the next · Esc: back", slot.Of)
+		}
+		if n := field.Number; n != nil && s.box == len(boxes) {
 			help = "Type a number, then Enter · Esc: back"
 			if n.Max > 0 {
 				help = "Left/Right: slide, or type a number · Esc: back"
 			}
 		}
-		if field.Text != nil && s.box == len(field.Options) {
+		if field.Text != nil && s.box == len(boxes) {
 			help = "Type it, then Enter · Esc: back"
 		}
 		line(false, help)

@@ -163,9 +163,11 @@ func selfChoices(packs []string) []newGameChoice {
 }
 
 // lookChoices are the parts of how the player looks, and a whole look at once.
-// What isn't picked is the seed's, as everyone else's is (looks.go).
+// What isn't picked is the seed's, as everyone else's is (looks.go). A line
+// with words that flip (look_flips.sql) is ticked with the player's words in
+// it, and each such word has a row of its own to flip it with.
 func lookChoices() []newGameChoice {
-	words, err := simulation.LookWords(lexicon.Pattern)
+	book, err := simulation.LookBookFrom(lexicon.Pattern)
 	if err != nil {
 		return nil
 	}
@@ -184,7 +186,7 @@ func lookChoices() []newGameChoice {
 			case another:
 				look := map[string]string{}
 				for _, part := range simulation.LookParts() {
-					look[part] = words[part][rand.IntN(len(words[part]))]
+					look[part] = book.Any(part, rand.IntN)
 				}
 				p.self.Look = look
 			default:
@@ -195,11 +197,22 @@ func lookChoices() []newGameChoice {
 	titles := map[string]string{"build": "Build", "hair": "Hair", "face": "Face", "eyes": "Eyes", "mark": "What people notice", "carriage": "How you carry yourself"}
 	for _, part := range simulation.LookParts() {
 		var options []newGameOption
-		for _, w := range words[part] {
+		for _, w := range book.Lines[part] {
 			options = append(options, newGameOption{strings.TrimSuffix(w, "."), w})
 		}
 		out = append(out, newGameChoice{word: part, title: titles[part], fold: foldLooks, options: options,
 			now: func(p *newGamePicks) string { return p.self.Look[part] },
+			flips: func(p *newGamePicks, line string) *flipped {
+				now := p.self.Look[part]
+				if now == "" || book.Line(part, now) != book.Line(part, line) {
+					return nil
+				}
+				f := &flipped{label: strings.TrimSuffix(now, "."), value: now}
+				for _, s := range book.Slots(part, now) {
+					f.slots = append(f.slots, view.StartSlot{Word: s.Word, Back: part + " " + s.Back, On: part + " " + s.On, Of: s.Of})
+				}
+				return f
+			},
 			set: func(p *newGamePicks, v string) error {
 				look := maps.Clone(p.self.Look)
 				if v == "" {
@@ -209,15 +222,18 @@ func lookChoices() []newGameChoice {
 					p.self.Look = look
 					return nil
 				}
-				typed := strings.TrimSuffix(strings.ReplaceAll(v, "'", "’"), ".")
-				at := slices.IndexFunc(options, func(o newGameOption) bool { return strings.EqualFold(o.label, typed) })
-				if at < 0 {
+				typed := strings.TrimSpace(strings.ReplaceAll(v, "'", "’"))
+				if !strings.HasSuffix(typed, ".") {
+					typed += "."
+				}
+				said := book.Said(part, typed)
+				if said == "" {
 					return errors.New("Choose one from the list.")
 				}
 				if look == nil {
 					look = map[string]string{}
 				}
-				look[part] = options[at].value
+				look[part] = said
 				p.self.Look = look
 				return nil
 			}})

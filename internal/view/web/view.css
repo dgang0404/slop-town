@@ -194,6 +194,11 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 .start-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 4px 14px }
 .start-boxes label { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 8px; border-radius: 6px; cursor: pointer }
 .start-boxes label:hover { background: #323f37 }
+.start-slots { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 4px 8px 8px 38px }
+.start-slot { display: inline-flex; align-items: center; gap: 6px }
+.start-slot .word { color: var(--amber); min-width: 4em; text-align: center }
+.start-slot button { font: inherit; min-width: 34px; min-height: 30px; padding: 0 8px; background: #19221f; color: inherit; border: 1px solid var(--line); border-radius: 4px; cursor: pointer }
+.start-slot button:hover, .start-slot button:focus-visible { border-color: var(--amber) }
 #start input:is([type=checkbox], [type=radio]) { flex: none; appearance: none; width: 20px; height: 20px; margin: 0; border: 2px solid #8b9a8d; border-radius: 4px; background: #19221f; display: grid; place-items: center; cursor: pointer }
 #start input:checked { border-color: var(--amber); background: var(--amber) }
 #start input:checked::after { content: ""; width: 5px; height: 10px; border: solid #19221f; border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg) }
