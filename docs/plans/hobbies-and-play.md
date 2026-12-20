@@ -387,3 +387,7 @@ The 13 focused sports tests and `go vet ./...` passed. The single final `go test
 I replayed and read `town-42-base-game.md`. The workplace crowd, late passers-by and bedtime account changed, so I recorded it again. A second run matched all 871 lines. The old script still tries to visit a café and talk to Mira Murphy in a town where that visit no longer works. Those replies already appear in the merged printout. I left the script and shops alone.
 
 The terminal checks used Down and Enter in a pseudo-terminal. Seed 42 gives the player an adult, so I watched the children and tested the playable roles using a seeded family in the simulation. I read the lines as text without running a screen reader.
+
+## Roadmap step 11, owner decision
+
+Add rounders, field hockey and archery on the existing field. Courts, greens, pools and combat sports wait.

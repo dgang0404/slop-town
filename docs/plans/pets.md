@@ -8,7 +8,7 @@ A seeded list per era and setting: cats, dogs, birds, rabbits, fish, a tortoise,
 
 ## What a pet is like
 
-- **Its own nature, from the seed:** shy, bold, greedy, lazy, clingy, aloof. It learns who is kind to it, who isn't, and who feeds it. It has favourite spots, and its routine changes with time.
+- **Its own nature, from the seed:** introverted, bold, greedy, lazy, clingy, aloof. It learns who is kind to it, who isn't, and who feeds it. It has favourite spots, and its routine changes with time.
 - **Shown only by behaviour.** A pet talks the way its kind does: posture, tail, purring or growling, coming close or keeping away, following someone, hiding. It never speaks or knows what people know. No number is shown.
 - **Memory and learning** stay within what that kind of animal could plausibly notice and learn.
 
@@ -40,3 +40,7 @@ Several ways, the same for the player and townsfolk:
 3. Getting a pet: strays, litters, the shop or shelter.
 4. Social glue: walks and meetings, talk about pets, quarrels.
 5. Going missing and being found.
+
+## Roadmap step 11, owner decision
+
+Base towns have a short seeded list of wild animals by setting, such as sparrows, squirrels and foxes where they fit. They have routines people can notice. Hunting, fishing and detailed birdwatching stay in packs.

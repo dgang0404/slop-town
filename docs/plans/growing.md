@@ -70,3 +70,7 @@ Facts and recipes are written as our own sentences in the catalog's `.sql` files
 4. **Allotments,** with swaps and a seeded show day ([town calendar](town-calendar.md)).
 5. **Greenhouses** and hydroponics bays.
 6. **Recipes as data** (roadmap A8), then **the foodie pack:** dishes from many chains, the vegan versions, and kitchens and menus that empty when a chain breaks.
+
+## Roadmap step 11, owner decision
+
+Home gardens and window boxes use a short list of ordinary plants. Anyone can sow, water, weed, pick and share. Farms, orchards, allotments, greenhouses and the full produce data wait for step 18.
