@@ -68,3 +68,10 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('herbs brew','use the herbs you carry at a nearby bench'),
  ('herbs learn','ask the herbalist for a lesson'),
  ('herbs prepare','make stock from the shop’s own herbs while on duty');
+-- Original Slop Town folklore. No historical or medicinal claims.
+INSERT INTO pattern VALUES
+ ('lore-mint','“The old tale here is that a mint leaf in your shoe remembers the way home.”'),
+ ('lore-chamomile','“Our story goes that the moon left little white buttons behind. Those became the first chamomile flowers.”'),
+ ('lore-lavender','“There is an old saying here that a lost dream sleeps in the lavender until you brush past.”'),
+ ('lore-nettle','“In the story I grew up with, the nettles stand guard over a gate that only opens in winter.”');
+INSERT INTO command_hint(prefix,hint) VALUES ('herbs ask','ask about the old stories of a herb');

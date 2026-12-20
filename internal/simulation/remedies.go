@@ -58,6 +58,7 @@ func (b *Town) herbOptions(id string) []string {
 	}
 	bag := b.plantBag(id)
 	commands := b.brewCommands(id)
+	commands = append(commands, b.herbStories(id)...)
 	for _, key := range b.recipes() {
 		if name, _ := b.recipe(key); bag[name] != "" {
 			commands = append(commands, "drink "+name)
@@ -70,6 +71,11 @@ func (b *Town) useHerbs(id, cmd string) (spatialEffect, *actionFailure) {
 		return effect, nil
 	}
 	verb, name, _ := strings.Cut(cmd, " ")
+	if verb == "ask" {
+		if effect, ok := b.herbStory(id, name); ok {
+			return effect, nil
+		}
+	}
 	if verb == "drink" {
 		if key, item := b.remedy(name), b.plantBag(id)[name]; key != "" && item != "" {
 			_, response := b.remedyEffect(id, key, b.Entities[id], b.now)
@@ -134,6 +140,12 @@ func (b *Town) herbTurn(id string, e SpatialEntity, tick int64) (spatialEffect, 
 	}
 	for _, cmd := range b.herbOptions(id) {
 		_, name, _ := strings.Cut(cmd, " ")
+		if strings.HasPrefix(cmd, "ask ") && e.LoreDay != townDay(tick) && b.check("herbs/story/"+id+"/"+name, uint64(townDay(tick)), b.rangeFor("story interest/"+id, 9, 15), modifier(e.Curious)) {
+			return b.herbStory(id, name)
+		}
+		if !strings.HasPrefix(cmd, "drink ") {
+			continue
+		}
 		key := b.remedy(name)
 		if key == "draught" && b.timeOfDay(tick) != "late evening" || key == "tea" && e.Irritated == 0 && e.Embarrassed == 0 || key == "tonic" && e.Mood >= 0 {
 			continue
