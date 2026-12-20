@@ -117,10 +117,11 @@ Add `-echo` to `-play` to print each command as it's read, so the output reads a
 
 ### Developer tools
 
-These read a save and never show anything in play. Each takes `-db PATH`.
+These read a save and never show anything in play, but for the Creep Sheet. Each takes `-db PATH`.
 
 - `go run ./cmd/sloptown journal -db PATH > visit.txt` exports a journal (`-illustrated` for the HTML book with maps); `book` prints the story as a book.
 - `census` lists who lives in town; `chronicle` tells everything that happened, day by day; `beats [-actor ID]` lists the moments one character's story could be about.
+- `creep` prints the Creep Sheet, everything about everyone in town (`-name NAME` for one person, `-html` for a page to search). Easy and medium also have it in play: `creep sheet`, `creep sheet here` and `creep sheet NAME`.
 - `profile -actor ID` shows someone's hidden traits, stats and feelings; `notebook -actor ID` shows what they've seen.
 - `checkpoint` and `replay -from SEQ` bookmark a save and check its history replays to the same state.
 - `measure` shows what bigger towns cost on your machine, and `balance -town 100 -days 3` whether a town holds together.

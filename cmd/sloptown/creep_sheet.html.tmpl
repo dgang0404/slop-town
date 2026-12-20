@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Creep Sheet</title>
+<style>
+:root { color-scheme: dark; }
+body { background: #1a2320; color: #e6ebe4; font: 1.05rem/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 62rem; padding: 0 1rem 3rem; }
+header { background: #1a2320; border-bottom: 1px solid #46544e; padding: 1rem 0; position: sticky; top: 0; }
+h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+input { background: #111a17; border: 1px solid #6d7d75; border-radius: 4px; box-sizing: border-box; color: inherit; font: inherit; padding: .5rem; width: 100%; }
+input:focus-visible, summary:focus-visible { outline: 2px solid #ffcf80; outline-offset: 2px; }
+#count { color: #b8c4bc; margin: .5rem 0 0; }
+details { border-bottom: 1px solid #34413b; }
+summary { cursor: pointer; padding: .6rem 0; }
+summary b { color: #7fd6dc; }
+summary span { color: #b8c4bc; }
+dl { display: grid; gap: .35rem 1rem; grid-template-columns: 13rem minmax(0, 1fr); margin: 0 0 1rem; }
+dt { color: #a3bdf0; }
+dd { margin: 0; overflow-wrap: anywhere; }
+ul { margin: 0; padding-left: 1.1rem; }
+@media (max-width: 40rem) { dl { grid-template-columns: minmax(0, 1fr); } dd { margin-bottom: .4rem; } }
+</style>
+</head>
+<body>
+<header>
+<h1>The Creep Sheet</h1>
+<label for="find">Find a name, a place or anything else on the sheet</label>
+<input id="find" type="search" autocomplete="off">
+<p id="count" role="status"></p>
+</header>
+<main>
+{{range .}}<details><summary><b>{{.Name}}</b>{{range .Facts}}{{if or (eq .Label "Now") (eq .Label "Work")}}<span>{{range .Items}} · {{.}}{{end}}</span>{{end}}{{end}}</summary>
+<dl>{{range .Facts}}<dt>{{.Label}}</dt><dd>{{if eq .Label "Notebook"}}<ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>{{else}}{{range $i, $x := .Items}}{{if $i}}, {{end}}{{$x}}{{end}}{{end}}</dd>{{end}}</dl></details>
+{{end}}</main>
+<script>
+const people = [...document.querySelectorAll('details')], count = document.getElementById('count');
+const texts = people.map(p => p.textContent.toLowerCase());
+function find() {
+  const words = document.getElementById('find').value.toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  people.forEach((p, i) => { p.hidden = !words.every(w => texts[i].includes(w)); shown += !p.hidden; });
+  count.textContent = shown + (shown === 1 ? ' person' : ' people') + '. Choose one to open it.';
+}
+document.getElementById('find').addEventListener('input', find);
+find();
+</script>
+</body>
+</html>
