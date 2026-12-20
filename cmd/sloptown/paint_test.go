@@ -25,7 +25,7 @@ func TestPaintKeepsTheWords(t *testing.T) {
 		"  2. Hello.":                                 paint(paintType, "  2. ") + "Hello.",
 		"> go home":                                   paint(paintType, "> go home"),
 		"You stop waiting. It rains.":                 paint(paintStop, "You stop waiting.") + " It rains.",
-		"Someone wants you: “Hi!”":                    "\x1b[1m" + paint(paintStop, "Someone wants you:") + "\x1b[22m " + paint(paintSaid, "“Hi!”"),
+		"Someone wants a word: “Hi!”":                 "\x1b[1m" + paint(paintStop, "Someone wants a word:") + "\x1b[22m " + paint(paintSaid, "“Hi!”"),
 		"? 3 @ . # ?":                                 "? " + paint(paintWho, "3") + " " + paint(paintStop, "@") + " . # ?",
 		"It is so. Is it 3 or 4?":                     "It is so. Is it 3 or 4?",
 		"Ana went out, and Kim Ana isn't anyone.":     "Ana went out, and Kim Ana isn't anyone.",
@@ -64,7 +64,7 @@ func TestWhatStopsThePlayerStandsOut(t *testing.T) {
 		}
 		n.write(&out, townCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}, turn)
 		got := strings.TrimSpace(out.String())
-		if strings.HasSuffix(got, "\nSomeone wants you: Ana Kim comes up to you.") != pretty || strings.Count(got, "Ana Kim comes up") != 1 || !strings.Contains(got, "A bell rings.") {
+		if strings.HasSuffix(got, "\nSomeone wants a word: Ana Kim comes up to you.") != pretty || strings.Count(got, "Ana Kim comes up") != 1 || !strings.Contains(got, "A bell rings.") {
 			t.Fatal(pretty, got)
 		}
 	}
