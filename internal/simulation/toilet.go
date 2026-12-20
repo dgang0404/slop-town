@@ -208,7 +208,7 @@ func (b *Town) toiletRounds(tick int64) {
 	defer func() { b.now = saved }()
 	var need []string
 	for id, e := range b.Entities {
-		if e.Kind == Actor && id != b.playerID() && e.needsToilet(tick) {
+		if e.Kind == Actor && !e.Dead && id != b.playerID() && e.needsToilet(tick) {
 			need = append(need, id)
 		}
 	}

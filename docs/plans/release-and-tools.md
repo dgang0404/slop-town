@@ -169,6 +169,7 @@ Found, and not changed:
 - **Tables.** Cards need a thing called a table, and cafés, pubs and tea rooms had none: only the words "at the table". They have one now, and so do restaurants, cookhouses and houses. Townsfolk go over to it before they sit.
 - **Sitting down says on what:** the armchair, a chair at the table, the edge of the bed, the kerb.
 - **Games begun before this** get their toilets and tables when they're opened, in the plain words, since a save keeps its own copy of the wording.
+- **A fault this showed up:** when someone was killed, the record of the nights they’d slept stayed, and a save with a dead person who has slept is refused. A victim killed after their first night would have stopped the game from loading. It’s cleared at the death now.
 - Chairs as things of their own, and moving furniture, stay with [clothes and furniture](clothes-and-furniture.md) (step 15).
 
 **What a glance tells (owner, 20 December 2026).** Seeing or hearing someone known said who they were married to and how that person identifies. Now a glance or a listen says a familiar face and their job. A closer look adds who they're with, by name. Nobody's identity is told by the narration, the town's description or another person's words. The Creep Sheet still has it.
