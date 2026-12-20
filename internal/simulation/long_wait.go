@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+)
 
 // maxWaitMinutes caps one long wait at half a day of turns.
 const maxWaitMinutes = 720
@@ -20,15 +23,38 @@ func (b *Town) planWait(view Observation, p Proposal) (spatialEffect, *actionFai
 		return spatialEffect{}, b.invalidRequest("fail-wait-args", "Wait takes a number of minutes or a time of day.")
 	case args.Minutes < 0 || args.Minutes > maxWaitMinutes:
 		return spatialEffect{}, b.invalidRequest("fail-wait-max-minutes", "You can wait up to 720 minutes at a time.")
-	case args.Until != "" && !slices.Contains(waitPeriods, args.Until):
+	case args.Until != "" && !slices.Contains(waitPeriods, args.Until) && !isClockTime(args.Until):
 		return spatialEffect{}, b.invalidRequest("fail-wait-until-invalid", "That is not a time of day you can wait for.")
 	case args.Until != "" && !b.MinuteClock:
 		return spatialEffect{}, b.actionUnavailable("fail-wait-needs-clock", "Without the minute clock, you can only wait a number of turns.")
-	case args.Until != "" && b.now > 0 && b.timeOfDay(b.now-1) == args.Until:
+	case args.Until != "" && b.now > 0 && b.timeIs(b.now-1, args.Until):
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-wait-already", "It is already "+args.Until+".", map[string]string{"until": args.Until})
 	}
 	actor := b.Entities[view.ObserverID]
 	return spatialEffect{kind: "actor_waited", message: b.waitMessage(), entityID: view.ObserverID, entity: actor}, nil
+}
+
+// isClockTime reports whether a wait is until a time on the clock, such as
+// 19:00, and not a part of the day.
+func isClockTime(until string) bool {
+	_, ok := clockMinuteOf(until)
+	return ok
+}
+
+func clockMinuteOf(until string) (int64, bool) {
+	var h, m int64
+	if n, err := fmt.Sscanf(until, "%d:%02d", &h, &m); n != 2 || err != nil || h < 0 || h > 23 || m < 0 || m > 59 || fmt.Sprintf("%d:%02d", h, m) != until {
+		return 0, false
+	}
+	return h*60 + m, true
+}
+
+// timeIs reports whether it's that time, or that part of the day.
+func (b *Town) timeIs(tick int64, until string) bool {
+	if minute, ok := clockMinuteOf(until); ok {
+		return b.ClockMinute(tick) == minute
+	}
+	return b.timeOfDay(tick) == until
 }
 
 // waitNoticed reports what would make someone stop a long wait this turn:
@@ -124,7 +150,7 @@ func (b *Town) stopsWait(entry NotebookEntry, actorID string) bool {
 // continueWait decides whether a long wait goes on after this turn.
 func (b *Town) continueWait(p Proposal, tick int64, noticed bool, why string) (bool, string) {
 	args := p.Args
-	reached := args.Until != "" && b.timeOfDay(tick) == args.Until
+	reached := args.Until != "" && b.timeIs(tick, args.Until)
 	switch {
 	case args.Minutes <= 1 && args.Until == "":
 		return false, ""

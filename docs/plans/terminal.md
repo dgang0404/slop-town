@@ -279,9 +279,9 @@ The simulation samples posture at the turn of the examination. A nearby person�
 
 ## Clock and temperature (owner, 20 December 2026)
 
-Not built. "we need to be able to switch between military time and regular time, same with Fahrenheit and Celsius when we do weather and temp and climate."
+The clock was built on 20 December 2026 (`clock.go`); temperature waits for a number to show. "we need to be able to switch between military time and regular time, same with Fahrenheit and Celsius when we do weather and temp and climate."
 
-- **The clock.** A setting for 24-hour (19:05) or 12-hour (7:05 pm), in the terminal, on the page and under Settings, kept for next time like the colours. It covers every time the player reads: the clock, what people say ("At 19:05, I…"), shifts and opening hours, the recap and the journal, and the Creep Sheet.
-- **It's only how a time is shown.** The town keeps its own minutes, so no save, rule or roll changes, and two people looking at one town can each have their own. Printouts stay on the 24-hour clock.
-- **Typing** takes either, whatever the setting: `wait until 19:00` and `wait until 7pm`. Neither is understood now.
+- **The clock.** Settings, `clock 12` and `clock 24` (or `regular time` and `military time`). It starts on the 24-hour clock. A setting for 24-hour (19:05) or 12-hour (7:05 pm), in the terminal, on the page and under Settings, kept for next time like the colours. It covers every time the player reads: the clock, what people say ("At 19:05, I…"), shifts and opening hours, the recap and the journal, and the Creep Sheet.
+- **It's only how a time is shown.** The town keeps its own minutes, so no save, rule or roll changes, and two people looking at one town can each have their own. Printouts and transcripts stay on the 24-hour clock, and so do exported journals and books for now.
+- **Typing** takes either, whatever the setting: `wait until 19:00` and `wait until 7pm`. Both are, and so are `7:30 pm`, `midnight` and Wait until a time in the menu. On the 12-hour clock, `wait until 7:30` asks whether it's morning or evening and never guesses.
 - **Temperature.** The weather is told in words only, with no degrees anywhere. When weather, temperature and climate give a number, it follows a setting of its own, Fahrenheit or Celsius, by the same rules: one unit kept inside the simulation, turned into the other only as it's shown.

@@ -43,6 +43,8 @@ func terminalFile(out io.Writer) (*os.File, bool) {
 		switch w := out.(type) {
 		case painter:
 			out = w.Writer
+		case clockWriter:
+			out = w.Writer
 		case slotWriter:
 			out = w.Writer
 		case properNames:

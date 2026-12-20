@@ -58,6 +58,7 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		for _, minutes := range []string{"5", "10", "15", "30", "45"} {
 			waits = append(waits, menuChoice{label: "Wait " + minutes + " minutes", value: "wait " + minutes})
 		}
+		waits = append(waits, menuChoice{label: "Wait until a time…" + noteMark + "you type it, such as 7pm", value: "wait until ", ask: "What time"})
 		waits = append(waits, menuChoice{label: "Wait another number of minutes…" + noteMark + "you type how many", value: "wait ", ask: "How many minutes"})
 		out = append(out, opens("Wait longer", "let minutes or hours go by; it stops if something happens", waits))
 	}
@@ -113,6 +114,13 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 		settings = append(settings, evenings)
 	}
+	if s.clock != nil {
+		c := explained("Use the 12-hour clock", "clock 12", "times such as 7:05 pm, not 19:05")
+		if s.clock.twelve {
+			c = explained("Use the 24-hour clock", "clock 24", "military time")
+		}
+		settings = append(settings, c)
+	}
 	if s.tips != nil {
 		c := explained("Hide the tips", "tips off", "these few words beside each choice, and the notes on the page's buttons")
 		if s.tips.hidden() {
@@ -121,7 +129,7 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		settings = append(settings, c)
 	}
 	staying(settings)
-	return append(out, opens("Settings", "text size, fonts, the mouse, tips, how turns are told", settings))
+	return append(out, opens("Settings", "text size, fonts, the clock, the mouse, tips, how turns are told", settings))
 }
 
 // aboutMe reports whether someone is asking who they are.
