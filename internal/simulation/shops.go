@@ -169,7 +169,7 @@ func (b *Town) shopRounds(tick int64) {
 		}
 		local := b.plantTrade(bz) != ""
 		if local {
-			b.fillBuckets(bz, day)
+			b.openBuckets(bz, day)
 		}
 		for _, w := range b.waresOf(bz) {
 			if local && b.planted(w.Name) {
@@ -186,8 +186,12 @@ func (b *Town) restock(bz *Business, day int64) {
 	if !b.hasMoney() {
 		return
 	}
+	local := b.plantTrade(bz) != ""
+	if local {
+		b.fillBuckets(bz, day)
+	}
 	for _, w := range b.waresOf(bz) {
-		if b.plantTrade(bz) != "" && b.planted(w.Name) {
+		if local && b.planted(w.Name) {
 			continue
 		}
 		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1)))

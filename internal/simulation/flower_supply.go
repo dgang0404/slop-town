@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-var flowerIDs = []string{"flower-crops", "garden-tulips", "garden-fern", "garden-rose", "garden-heather"}
+var flowerIDs = []string{"plant-route-florist", "plant-route-herb-shop", "flower-crops", "garden-tulips", "garden-fern", "garden-rose", "garden-heather"}
 
 func (b *Town) flowers() []string { return strings.Fields(b.phraseBody("flower-crops", "")) }
 
@@ -26,9 +26,7 @@ func (b *Town) flowerKind(name string) string {
 // A home harvest supplies one spare cutting. The grower keeps what they picked.
 func (b *Town) localCuttings(bz *Business, day int64) map[string]int {
 	stock := map[string]int{}
-	if b.breakOn(bz, day) != "" {
-		return stock
-	}
+
 	crops := b.flowers()
 	if b.plantTrade(bz) == "herb-shop" {
 		crops = b.herbs()
@@ -69,7 +67,7 @@ func (b *Town) localCuttings(bz *Business, day int64) map[string]int {
 	return stock
 }
 
-func (b *Town) fillBuckets(bz *Business, day int64) {
+func (b *Town) openBuckets(bz *Business, day int64) {
 	for name, ids := range b.stockOf(bz) {
 		if b.planted(name) {
 			for _, id := range ids {
@@ -80,6 +78,20 @@ func (b *Town) fillBuckets(bz *Business, day int64) {
 			}
 		}
 	}
+	// Once a carrier has the round, only the handover puts stock on sale.
+	if b.hasSupplyChains() {
+		for _, route := range b.supplyChainsOn(day) {
+			if route.customer.FloorID == bz.FloorID {
+				return
+			}
+		}
+	}
+	if b.breakOn(bz, day) == "" {
+		b.fillBuckets(bz, day)
+	}
+}
+
+func (b *Town) fillBuckets(bz *Business, day int64) {
 	stock := b.localCuttings(bz, day)
 	if b.plantTrade(bz) == "herb-shop" {
 		b.herbStock(stock)

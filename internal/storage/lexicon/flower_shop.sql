@@ -44,3 +44,7 @@ INSERT INTO pattern VALUES
  ('flower-sale','“I sold the last one I remember to {buyer}.”'),
  ('flower-seller','{who} says, {meaning}');
 INSERT INTO command_hint(prefix,hint) VALUES ('flowers ask','ask someone serving what a flower means');
+-- A greengrocer with a carrier can gather the street's cuttings on the round.
+INSERT INTO pattern VALUES
+ ('plant-route-florist','greengrocer|bucket of garden flowers'),
+ ('plant-route-herb-shop','greengrocer|basket of local herbs');
