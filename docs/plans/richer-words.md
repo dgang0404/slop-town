@@ -217,3 +217,14 @@ Read over step 4's work and added to it, in the same shapes.
 - **Saves from before this** draw only on the lines they were saved with (`worded`, `descriptions.go`).
 - **Read through:** every new line was filled and read once, with the doors and rooms of two large towns. Three read badly and were reworded.
 - **Checks:** the catalog matches its SQL files, the four bundled packs pass `packcheck`, and build, vet and `go test -short` pass for `internal/simulation` (310 seconds), `internal/storage`, `internal/storage/lexicon`, `internal/content`, `internal/view`, `cmd/packcheck` and `cmd/sloptown` (257 seconds). No printouts were replayed, and the full check waits for its scheduled time.
+
+### Choosing your words carefully (owner, 20 December 2026)
+
+The owner, the same day: "for some conversations we can do a choose your words carefully command and flip through the slots so you can kind of edit your message and response by flipping through the {} slots." Asked by the question tool, the owner chose that the words picked change how the line lands, as a modifier, and that townsfolk pick their words the same way, by their nature; built before step 12, after [flipping a look's words](body-needs.md).
+
+**The plan.**
+1. **Each word has a feel.** The words in the talk lines' slots (`tone.sql` first) get a `feel` tag: warm, plain, playful or sharp. A word with no tag has none.
+2. **How it lands.** When a delivery is read (`ToneReception`), each word chosen counts by the listener's nature: a warm word with someone warm, a plain one with someone careful, a playful one with someone outgoing count for it; a playful word with someone nervous or grieving, and a sharp one with anyone but the prickly, count against. Together they make a small modifier, at most two either way, beside the tone's own fit. Nothing about consent changes: words only change how it's taken.
+3. **The player.** In talk, beside the tones, "Choose your words carefully…" gives the line with a row under it for each word that flips, as on the new-game screen: Left and Right at the terminal, Enter to flip on, the page's arrows. "Say it" says the line as it stands. Typing the line with other words from its lists does the same. It's at every level, and nothing tells the player the feels or the modifier, outside the Creep Sheet.
+4. **Townsfolk.** A careful speaker picks, for each slot, the word that suits the listener as they know them; anyone else gets the seed's word, as now, which may or may not suit.
+5. **Done when:** the tone lines' words have feels; a chosen line is accepted and kept as said; the modifier shows in the Creep Sheet's reading of a delivery; a test shows well-chosen words welcomed more often than ill-chosen ones over many tries, for a player and for townsfolk; the short tests pass.
