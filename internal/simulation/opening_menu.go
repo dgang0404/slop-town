@@ -51,6 +51,8 @@ func (b *Town) openingGroup(line SpeechLine) string {
 		switch {
 		case line.Topic == "shake" || line.Topic == "salute":
 			return b.phrase("talk-small", "Small talk…")
+		case line.Topic == tellSelf:
+			return b.phrase("talk-between", "Between the two of you…") // telling.go
 		case asksToWalk(line.Topic):
 			return b.phrase("talk-between", "Between the two of you…") // walk_together.go
 		case lessonTopic(line.Topic):

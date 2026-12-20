@@ -326,6 +326,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.readingTurn(id, clock.Tick(), effect)                        // reading.go
 			effect = b.smallTalk(primary.Scope, id, listener, clock.Tick(), effect) // small_talk.go
 			effect = b.walkAskTurn(id, listener, clock.Tick(), effect)              // walk_together.go
+			effect = b.tellingTurn(id, clock.Tick(), effect)                        // telling.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)                         // cards_gather.go
 			effect = b.pokerTurn(id, clock.Tick(), effect)                          // holdem.go
 			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
@@ -365,6 +366,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			if effect.kind == "" {
 				effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
 			}
+			effect = b.tellingTurn(id, clock.Tick(), effect)  // telling.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)   // At the table, they play their hand (cards_gather.go).
 			effect = b.pokerTurn(id, clock.Tick(), effect)    // holdem.go
 			effect = b.footballTurn(id, clock.Tick(), effect) // football.go

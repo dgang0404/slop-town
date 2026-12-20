@@ -127,13 +127,15 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 	add("Trusts, from -10 to 10", levels(e.Trust)...)
 	if !child {
 		add("Drawn to, out of 10", levels(e.DrawnTo)...)
-		var love []string
+		var love, told []string
 		for _, other := range slices.Sorted(maps.Keys(e.Bonds)) {
 			k, name := e.Bonds[other], b.theName(other)
+			told = append(told, when(k.ToldSelf > 0, name))
 			love = append(love, when(k.Engaged, "engaged to "+name), when(k.Secret, "a secret with "+name), when(k.Jealous, "jealous over "+name),
 				when(k.Former, "used to be with "+name), when(k.Separated, "separated from "+name))
 		}
 		add("Love", love...)
+		add("Has told they're trans", told...) // telling.go
 	}
 	var apart []string
 	for _, other := range slices.Sorted(maps.Keys(e.Bonds)) {

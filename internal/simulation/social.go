@@ -38,6 +38,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		words := b.lineAt("social-wed-news", "", map[string]string{"one": capitalized(b.theName(w.A)), "other": b.theName(w.Z)}, wordMoment{person: id, key: other, tick: b.now})
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: "wed-news"}, Words: words})
 	}
+	choices = append(choices, b.tellingChoices(id, other)...) // telling.go
 	choices = append(choices, b.bondChoices(id, other)...)
 	return append(choices, b.jokeChoices(id, other)...)
 }
@@ -68,6 +69,9 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if strings.HasPrefix(c.Line.Topic, walkTopic) {
 		return b.walkTalk(id, other, c)
+	}
+	if telling(c.Line.Topic) {
+		return b.tellingExchange(id, other, c)
 	}
 	if c.Line.Topic == "review" {
 		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.reviewReply(id, other)})

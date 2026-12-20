@@ -17,6 +17,8 @@ type Bond struct {
 	OfferTick                                                      int64
 	SpaceBy                                                        string
 	Engaged                                                        bool
+	ToldSelf                                                       int64 `json:",omitempty"` // When they told this person they're trans (telling.go).
+	ToldHeard                                                      bool  `json:",omitempty"` // And were answered.
 	Outings, Support                                               int
 	LastOuting                                                     string
 	Rank                                                           int
