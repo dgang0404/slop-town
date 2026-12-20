@@ -138,13 +138,15 @@ A shorter look around (owner, 19 December 2026):
 A long wait on a busy street is now one summary as well (`flushHeld`, `walk_notices.go`). "Passes close by", "comes back into view", who they are and calm faces are left to the list, and two troubled faces are told. In a real terminal the bold text had kept "comes back into view" out of the list. The wait from early morning to noon went from over 190 such lines to none.
 
 Found, and not changed:
-- In a busy place, "look" still names everyone in a direction, up to twenty-one at once, and so does the end of a wait.
-- The talk menu runs to nineteen to twenty-seven lines.
 - Indoors, a wait still tells each person sitting down and each change of face.
 - A walk tells each person seen practising a hobby on a line of their own.
 - "wait until 19:00" isn't understood, only the parts of the day.
 - The player's attraction is drawn by the seed and can't be chosen. Drawn as "no one", it closes the private evenings for the whole game.
 - On the performer's day off the show waits for a guest to take the stage.
+
+**A shorter talk menu and look (owner, 19 December 2026).**
+- **The start of a talk** (`OpeningChoices`, `opening_menu.go`). Everyone in the owner's town opened with 18 to 22 lines. Hello, how they are, what they've seen and offering help stay on the list, with anything particular to that person: a loss, an account to check, an answer owed. The rest folds under "Ask them about…", "Tell them about…", "Small talk…" and "Between the two of you…". Nothing is taken away, and eight lines or fewer aren't folded. After something is said the menu is still the three lines that fit best.
+- **A look** (`FewNamed`, `scene_text.go`). More than five people in one place are three names and how many others, on the page, in "Who's who" and at the end of a wait too. `actions people` lists everyone, and the terminal says so the first time. How you feel shares a line in the terminal, and so do people's faces (`tidied`, `pretty.go`).
 
 Still open:
 

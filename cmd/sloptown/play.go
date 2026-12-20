@@ -711,6 +711,10 @@ func (s townSession) showScene(out io.Writer, scene simulation.Scene) {
 		if who := whosWho(scene.People); who != "" {
 			fmt.Fprintln(out, who)
 		}
+		if !s.narrator.crowdShown && crowded(scene) {
+			fmt.Fprintln(out, "Type “actions people” to see everyone by name.")
+			s.narrator.crowdShown = true
+		}
 		if !s.narrator.keyShown {
 			fmt.Fprintln(out, mapKey)
 			s.narrator.keyShown = true
