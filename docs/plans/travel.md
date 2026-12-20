@@ -164,3 +164,4 @@ Checked: build, vet, and the short tests for internal/simulation, internal/view,
 - **Talk** is shorter and rarer, between breaths.
 
 Hiking waits for the owner's choice of where there is to hike to.
+- **Checked:** 20 December 2026, on `e0cee442`, together with the Creep Sheet changes: `go vet` and the short tests for simulation, view, cmd and storage all passed.
