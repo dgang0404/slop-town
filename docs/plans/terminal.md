@@ -276,3 +276,12 @@ The simulation samples posture at the turn of the examination. A nearby personâ€
 - Back stays at the top of the panel while the list scrolls. In the pop-up it was already at the top.
 - Settings, waiting and saved games have tips now. "Hide the tips" in Settings, or `tips off`, hides them all: the words beside choices, the notes after commands on easy, and the notes on the page's buttons. It's kept with the player's settings, like the font.
 - Checked: build, vet and short tests for cmd/sloptown and internal/view, and the real page in Chrome, changing the narration, text size, colours and tips one after another.
+
+## Clock and temperature (owner, 20 December 2026)
+
+Not built. "we need to be able to switch between military time and regular time, same with Fahrenheit and Celsius when we do weather and temp and climate."
+
+- **The clock.** A setting for 24-hour (19:05) or 12-hour (7:05 pm), in the terminal, on the page and under Settings, kept for next time like the colours. It covers every time the player reads: the clock, what people say ("At 19:05, Iâ€¦"), shifts and opening hours, the recap and the journal, and the Creep Sheet.
+- **It's only how a time is shown.** The town keeps its own minutes, so no save, rule or roll changes, and two people looking at one town can each have their own. Printouts stay on the 24-hour clock.
+- **Typing** takes either, whatever the setting: `wait until 19:00` and `wait until 7pm`. Neither is understood now.
+- **Temperature.** The weather is told in words only, with no degrees anywhere. When weather, temperature and climate give a number, it follows a setting of its own, Fahrenheit or Celsius, by the same rules: one unit kept inside the simulation, turned into the other only as it's shown.
