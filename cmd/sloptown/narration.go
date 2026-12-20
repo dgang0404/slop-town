@@ -173,9 +173,11 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	case simulation.ActionOpen, simulation.ActionClose, simulation.ActionPut, simulation.ActionDrop, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionWater:
 		explained[target] = simulation.WitnessedAction{Action: cmd.Action}
 	}
+	doings := map[string]doing{} // What others are seen doing (doings.go).
 	for _, event := range current.Witnessed {
 		if kind := event.Action.Hobby(); kind != "" {
 			lines = append(lines, n.narrLine("hobby-seen", "You see {who} practising {hobby}.", map[string]string{"who": personName(event.Actor.Name), "hobby": kind}))
+			doings[lines[len(lines)-1]] = doing{kind: doingHobby, who: personName(event.Actor.Name), what: kind, line: lines[len(lines)-1]}
 			continue
 		}
 		if event.Action == simulation.ActionStudy && n.town != nil {
@@ -199,6 +201,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		case simulation.ActionRest:
 			lines = append(lines, n.narrLine("narr-actor-sits", "The {name} {verb}.",
 				map[string]string{"name": event.Actor.Name, "verb": n.mark("sits down")}))
+			doings[lines[len(lines)-1]] = doing{kind: doingSit, who: personName(event.Actor.Name), line: lines[len(lines)-1]}
 			explained[event.Actor.Ref] = event
 		case simulation.ActionHide:
 			object := event.ObjectPhrase()
@@ -306,6 +309,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			}
 			if !brief || strings.HasPrefix(detail, "You notice ") || obj.Ref == arrival.Ref || explained[obj.Ref].Action != "" {
 				lines = append(lines, detail)
+				if carried, ok := strings.CutPrefix(now.State, "carrying "); ok && strings.Contains(ansi.ReplaceAllString(detail, ""), " "+now.State+" ") {
+					doings[detail] = doing{kind: doingCarry, who: personName(obj.Name), what: carried, line: detail}
+				}
 				if isPerson(now.State) && (strings.Contains(detail, "draws closer") || strings.Contains(detail, "moves farther away")) {
 					shifts = append(shifts, shift{line: len(lines) - 1, near: strings.Contains(detail, "draws closer") && squaredDistance(current.Self.Cell, now.Cell) <= crowdNear})
 				}
@@ -329,7 +335,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			}
 		}
 		face := func(line string) {
-			if (gathering || waitingOn) && isPerson(now.State) && obj.Ref != target && obj.Ref != arrival.Ref {
+			if (gathering || waitingOn) && (isPerson(now.State) || strings.HasPrefix(now.State, "carrying ")) && obj.Ref != target && obj.Ref != arrival.Ref {
 				faces[line] = now.Calm
 			}
 			if passing >= 0 { // Kept with the passer-by's notice if they're gathered in a list.
@@ -448,9 +454,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		}
 		lines = countAlike(view.FoldEggs(lines), n.town) // scene_text.go, counted.go
 		if gathering {
-			n.notices.walk(out, lines, noticed, names, faces, !cmd.continuation, !turn.ContinueWalk, n.dim)
+			n.notices.walk(out, lines, noticed, names, faces, doings, !cmd.continuation, !turn.ContinueWalk, n.dim)
 		} else if n.notices != nil {
-			n.notices.write(out, lines, noticed, attached, passers, names, faces, waitingOn, n.dim)
+			n.notices.write(out, lines, noticed, attached, passers, names, faces, doings, waitingOn, n.dim)
 		} else if n.pretty {
 			fmt.Fprintln(out, tidy(lines, n.dim))
 		} else {
