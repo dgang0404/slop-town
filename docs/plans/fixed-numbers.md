@@ -10,7 +10,7 @@ Roadmap step 9, the [full-town clean-up](full-town-cleanup.md)'s step 5, 19 Dece
 
 How a day and a week are put together. Places, meals and evenings hang from these, and each person's own minute is drawn around them.
 
-`minutesPerDay`, `dayStartMinute`, `weekLength`, `seasonsPerYear`, `seasonMinutes`, `openingMinute`, `closingMinute`, `layingMinute`, `breakfastLatest`, `nightEndMinute`, `lateBed`, `lateBedEnd`, `closeFrom`, `showFrom`, `footballEveningFrom`, `footballEveningUntil`, `tripLatest`, `foundMinute`, `disposeFrom`, `crimeGivesUp`, `pullFeltFrom`, `needCheck`, `handsWeek`, `jobGap`, `fullNight`, `overslept`
+`minutesPerDay`, `dayStartMinute`, `daysPerSeason`, `weekLength`, `seasonsPerYear`, `seasonMinutes`, `openingMinute`, `closingMinute`, `layingMinute`, `breakfastLatest`, `nightEndMinute`, `lateBed`, `lateBedEnd`, `closeFrom`, `showFrom`, `footballEveningFrom`, `footballEveningUntil`, `tripLatest`, `foundMinute`, `disposeFrom`, `crimeGivesUp`, `pullFeltFrom`, `needCheck`, `handsWeek`, `jobGap`, `fullNight`, `overslept`
 
 ## Structural: the top, the middle and the steps of a scale
 

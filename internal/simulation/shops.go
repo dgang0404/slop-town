@@ -284,6 +284,9 @@ func (b *Town) shoppersBuy(tick int64) {
 			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
 			b.rememberSale(bz, id, name, tick)
+			if b.planted(name) {
+				b.note(id, "plant_purchase", EventPayload{Shop: floor, Target: item, Body: name, Delta: price})
+			}
 			sold.ForSale = ""
 			if bugTool(name) || name == petFood || b.planted(name) {
 				sold.Placement = Placement{HolderID: id}

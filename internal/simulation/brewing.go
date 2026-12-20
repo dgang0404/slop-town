@@ -30,7 +30,7 @@ func (b *Town) brewMaterials(id, key string, shop bool) ([]string, string) {
 	floor := ""
 	if shop {
 		z := b.businessAt(e.Placement.Cell)
-		if b.plantTrade(z) != "herb-shop" || !b.serves(z, id, b.now) {
+		if b.plantTrade(z) != "herb-shop" || !b.plantDuty(z, id, b.now) {
 			return nil, ""
 		}
 		floor = z.FloorID
@@ -115,11 +115,16 @@ func (b *Town) finishBrew(event Event) (SpatialEntity, error) {
 		e.HerbLesson = townDay(event.Tick)
 		return e, nil
 	}
-	items, floor := b.brewMaterials(id, p.Body, p.Shop != "")
+	at := *b
+	at.now = event.Tick
+	items, floor := at.brewMaterials(id, p.Body, p.Shop != "")
 	if len(items) == 0 || floor != p.Shop {
 		return e, fmt.Errorf("ingredients unavailable at the bench")
 	}
 	for _, item := range items {
+		ingredient := b.Entities[item]
+		ingredient.ForSale = ""
+		b.Entities[item] = ingredient
 		b.makeGone(item)
 	}
 	if event.Kind == "herb_brew" {

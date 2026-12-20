@@ -130,6 +130,11 @@ func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialE
 	if station == "" {
 		return b.afterClosing(scope, id), nil, nil
 	}
+	if b.InteriorKind == "herb-shop" && actor.Placement.Cell == goal {
+		if effect, ok := b.benchTurn(id, actor, clock.Tick()); ok {
+			return effect, nil, nil
+		}
+	}
 	if actor.Fatigue < fatigueLimit {
 		// The baker checks the workbench during the last quarter of each shift.
 		// The visit happens even if nobody filled the order.

@@ -6,7 +6,12 @@ import "strings"
 var flowerGiftIDs = []string{"flower-busy", "flower-love", "flower-yes", "flower-plain", "flower-no", "flower-row", "flower-received"}
 
 func (b *Town) plantFree(id string) bool {
-	return b.freeForTrip(id) && b.gameOf(id) == "" && !b.grieving(id)
+	e := b.Entities[id]
+	if !e.aware() || e.Dead || e.WalkWith != nil || e.HeldUntil > 0 || e.OutTogether != nil && e.OutTogether.Until > b.now || b.residentBusy(id, b.now) || b.gameOf(id) != "" || b.grieving(id) {
+		return false
+	}
+	_, _, _, working := b.shiftHere(id, b.now)
+	return !working
 }
 
 func (b *Town) flowerTaste(id, crop string) int {

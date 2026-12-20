@@ -33,7 +33,7 @@ func (b *Town) localCuttings(bz *Business, day int64) map[string]int {
 	if b.plantTrade(bz) == "herb-shop" {
 		crops = b.herbs()
 		for _, crop := range crops {
-			if name, season := b.cropData(crop, b.now); season {
+			if name, season := b.cropData(crop, (day-1)*minutesPerDay); season {
 				stock[name] = b.rangeFor("herb bed/"+bz.FloorID+"/"+crop, stockLeast, stockMost)
 			}
 		}
@@ -48,7 +48,7 @@ func (b *Town) localCuttings(bz *Business, day int64) map[string]int {
 				if b.plantTrade(bz) == "herb-shop" && crop != "mint" {
 					continue
 				}
-				if name, season := b.cropData(crop, b.now); season {
+				if name, season := b.cropData(crop, (day-1)*minutesPerDay); season {
 					stock[name] += b.rangeFor("cuttings/"+id+"/"+crop, stockLeast, stockMost)
 					if e.Growth.NewLeaves {
 						stock[name]++
@@ -57,7 +57,7 @@ func (b *Town) localCuttings(bz *Business, day int64) map[string]int {
 			}
 		}
 		if g := e.Garden; g != nil && g.Spare != "" && slices.Contains(crops, g.Spare) {
-			if name, season := b.cropData(g.Spare, b.now); season {
+			if name, season := b.cropData(g.Spare, (day-1)*minutesPerDay); season {
 				stock[name]++
 			}
 			copy := *g

@@ -17,7 +17,7 @@ func (b *Town) plantSeller(id, kind string) string {
 	}
 	for _, other := range staffOf(bz) {
 		e := b.Entities[other]
-		if other != id && b.serves(bz, other, b.now) && inReach(at, e.Placement.Cell) && e.WalkWith == nil && b.gameOf(other) == "" && !b.grieving(other) {
+		if other != id && b.plantDuty(bz, other, b.now) && inReach(at, e.Placement.Cell) && e.WalkWith == nil && b.gameOf(other) == "" && !b.grieving(other) {
 			return other
 		}
 	}
@@ -34,7 +34,7 @@ func (b *Town) rememberSale(bz *Business, buyer, name string, tick int64) {
 	}
 	for _, id := range staffOf(bz) {
 		e := b.Entities[id]
-		if buyer == id || !b.serves(bz, id, tick) || !inReach(e.Placement.Cell, b.Entities[buyer].Placement.Cell) || !b.recognizes(id, buyer) {
+		if buyer == id || !b.plantDuty(bz, id, tick) || !inReach(e.Placement.Cell, b.Entities[buyer].Placement.Cell) || !b.recognizes(id, buyer) {
 			continue
 		}
 		e.FlowerSales = maps.Clone(e.FlowerSales)
@@ -57,4 +57,12 @@ func (b *Town) askFlower(id, crop string) (spatialEffect, *actionFailure) {
 		line += " " + b.fillPhrase("flower-sale", "“I remember {buyer} buying some.”", map[string]string{"buyer": b.theName(buyer)})
 	}
 	return spatialEffect{entityID: id, entity: b.Entities[id], kind: "flower_explained", payload: EventPayload{Target: seller, Body: crop}, message: line}, nil
+}
+
+func (b *Town) plantDuty(bz *Business, id string, tick int64) bool {
+	if !b.serves(bz, id, tick) {
+		return false
+	}
+	here, _, _, on := b.shiftHere(id, tick)
+	return on && here == bz
 }
