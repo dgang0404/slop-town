@@ -49,6 +49,14 @@ type actionFailure struct {
 
 // resolveSpatial plans an action against the actor's view before anyone moves.
 func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actionFailure) {
+	effect, failure := b.resolveStep(actorID, p)
+	if failure == nil {
+		effect = b.strideOn(actorID, p, effect) // A runner goes further (running.go).
+	}
+	return effect, failure
+}
+
+func (b *Town) resolveStep(actorID string, p Proposal) (spatialEffect, *actionFailure) {
 	if b.Entities[actorID].Dead {
 		return spatialEffect{}, b.actionFail("actor_unavailable", "fail-actor-dead", "You can't do anything now.")
 	}
@@ -161,12 +169,17 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !p.ByName && args == (ActionArgs{Body: "part"}) {
 			return b.walkAlone(view.ObserverID, actor)
 		}
-		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Body != "" && args.Body != "run" {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		if w := actor.WalkWith; w != nil && slices.Contains(b.walkCompany(view.ObserverID), args.Target) {
-			return b.planWalkWith(view, actor, args.Target) // Even round a corner from them.
+			return b.planWalkWith(view, actor, args.Target, args.Body == "run") // Even round a corner from them.
 		}
+	case ActionRun: // running.go
+		if p.ByName || args != (ActionArgs{Body: args.Body}) || args.Body != "" && args.Body != "stop" {
+			return spatialEffect{}, b.invalidRequest("fail-run-args", "Run takes no arguments, or stop.")
+		}
+		return b.planRun(view.ObserverID, actor, args.Body == "stop")
 	case ActionToilet:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-toilet-args", "Going to the toilet takes no arguments.")
@@ -365,7 +378,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.arrestBy(view, actor, args.Target) // join_law.go
 	}
 	if action == ActionWalkWith {
-		return b.planWalkWith(view, actor, args.Target)
+		return b.planWalkWith(view, actor, args.Target, args.Body == "run")
 	}
 	if action == ActionWalkOut {
 		p.Args.Target = args.Target
@@ -520,6 +533,11 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 		}
 		if b.exhausted(actor) {
 			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Exhausted, tiring sooner (sleep_length.go).
+		}
+		if b.runs(actorID) {
+			for range b.runCost(actorID) {
+				actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // running.go
+			}
 		}
 	}
 	actor.Seated = false

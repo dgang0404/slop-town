@@ -97,3 +97,13 @@ Without settings an activity can be left at any time, with facilities nearby and
 The checks compare fed and hungry work on the same rolls for the player and a resident, verify the order of need stages, save a break in progress, resume a data-only rehearsal, and test cover, rest, noticing excessive breaks and the effect on games. The arcade and future packs remain outside this step.
 
 Build, vet and the short tests passed, including the station round after a break and the counter being unavailable until someone returns. No open test blocker. Field games wait during a break when there is no replacement. The existing matches have no reserve bench. Work cover uses available staff on shift.
+
+## Knowing your own character, mirrors and washing (owner, 20 December 2026)
+
+Not built. "is there showering or bathing … if there is a mirror it would be cool to get a description of yourself maybe an option or 2, we can add more with the haircut and clothes mod … is there a command that tells me a little about my character without giving away all the stats"
+
+1. **`about me`**, also under Me in the menus, at every level and using no time. It tells what the character would know of themselves: name, pronouns, who they're drawn to, home, job, hobbies, what they hope for, and their nature in words with no numbers ("You keep to yourself, mostly."). How they feel comes from the signs play already gives. It leaves out shadow sides, abilities, and what others think of them. The numbers stay with the [quest's keepsake](quests.md) and the Creep Sheet.
+2. **Looks.** Nobody has any yet. Everyone, the player too, gets a few by the seed (hair, build, something people notice), told when someone looks closely. Choosing them joins the new-game choices. Haircuts and clothes add to them later ([clothes and furniture](clothes-and-furniture.md)).
+3. **An ordinary mirror** in a home, by the washstand or on a wall. Looking in it describes the character: their looks, and how they seem today (tired, pleased, rained on). It shows no numbers, so it's not the keepsake. Something to do at it, such as tidying their hair, comes with it.
+4. **Washing.** A wash, and a bath or a shower as fits the era, where the toilet stands. It takes minutes and lifts the mood a little. Going without is never a punishment, and any remark on it is gentle. Townsfolk wash by the same rules, at their own times.
+

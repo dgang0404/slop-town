@@ -62,7 +62,7 @@ func together(t *testing.T, c *Coordinator, leader, place string, companions ...
 func TestAGroupWalksTogether(t *testing.T) {
 	c, me, friends := walkingFriends(t, 3)
 	for n, id := range friends { // Each is asked, and answers for themselves.
-		for c.town.walkAnswer(id, me) != "yes" {
+		for c.town.walkAnswer(id, me, false) != "yes" {
 			if c.clock.tick += 30; c.clock.tick > tickAt(1, 21*60) {
 				t.Fatal("a good friend never says yes to a group")
 			}
@@ -145,7 +145,7 @@ func TestAGroupTakesEveryonesYes(t *testing.T) {
 	for _, p := range [][2]string{{f[0], f[1]}, {f[1], f[0]}} {
 		b.changeBond(p[0], p[1], func(r *Bond) { r.AtOdds = true })
 	}
-	if got := b.walkAnswer(f[1], me); got != "no" {
+	if got := b.walkAnswer(f[1], me, false); got != "no" {
 		t.Fatal("came along beside someone they're at odds with:", got)
 	}
 	if got := b.joinAnswer(me, f[1]); got != "no" {

@@ -576,7 +576,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				}
 				continue
 			}
-			if (e.Kind == "walk_ended" || e.Kind == "walk_left") && e.Payload.Target == actorID {
+			if (e.Kind == "walk_ended" || e.Kind == "walk_left" || e.Kind == "run_ended") && e.Payload.Target == actorID {
 				interrupted = interrupted || e.Kind == "walk_ended" // Someone leaving doesn't stop the rest.
 				result.Message += "\n" + e.Payload.Body             // walk_together.go
 			}
@@ -641,7 +641,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					line := nextTown.lineAt("social-heard", "", map[string]string{"who": capitalized(nextTown.theName(e.ActorID)), "words": e.Payload.Dialogue.Words}, wordMoment{person: e.ActorID, key: actorID, tick: e.Tick})
 					result.Message += "\n" + line
 					stopped(StoppedByPerson, line)
-					if e.Payload.Dialogue.Statement.Topic == walkTopic+"ask" || e.Payload.Dialogue.Statement.Topic == walkTopic+"join" {
+					if asksToWalk(e.Payload.Dialogue.Statement.Topic) {
 						result.TalkWith, result.TalkAbout = e.ActorID, WalkYesLine
 					}
 				case hobbyAskIntent, hobbyInviteIntent, showAskIntent:

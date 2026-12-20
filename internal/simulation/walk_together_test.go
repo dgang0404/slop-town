@@ -56,7 +56,7 @@ func walkTurnOf(t *testing.T, c *Coordinator, who string, n int, action ActionKi
 // beginWalking starts them off with the player leading.
 func beginWalking(t *testing.T, c *Coordinator, me, other string) {
 	t.Helper()
-	for c.town.walkAnswer(other, me) != "yes" { // Their answer holds for an hour or more.
+	for c.town.walkAnswer(other, me, false) != "yes" { // Their answer holds for an hour or more.
 		if c.clock.tick += 60; c.clock.tick > tickAt(1, 18*60) {
 			t.Fatal("a close friend never says yes")
 		}
@@ -139,7 +139,7 @@ func TestATownspersonAsksAndLeads(t *testing.T) {
 		c, me, other := walkers(t)
 		b := c.town
 		withTraits(b, other, func(e *SpatialEntity) { e.BusyWith, e.BusyUntil = ActionRest, b.now-5 }) // Long done.
-		ask := b.walkTalk(other, me, b.walkAskChoice(other, me))
+		ask := b.walkTalk(other, me, b.walkAskChoice(other, me, false))
 		b.applyWalk(Event{ActorID: other, Tick: b.now, Payload: ask.payload})
 		if b.Entities[me].WalkWith != nil || !b.askedToWalk(me, other) {
 			t.Fatal("silence counted as a yes")
@@ -195,7 +195,7 @@ func TestWalkingTakesAYes(t *testing.T) {
 	for _, p := range [][2]string{{me, other}, {other, me}} {
 		b.changeBond(p[0], p[1], func(r *Bond) { r.AtOdds = true })
 	}
-	if got := b.walkAnswer(other, me); got != "no" {
+	if got := b.walkAnswer(other, me, false); got != "no" {
 		t.Fatal("went with someone they're at odds with:", got)
 	}
 	r := walkTurnOf(t, c, me, 0, ActionWalkWith, ActionArgs{Target: other})
@@ -213,7 +213,7 @@ func TestWalkingTakesAYes(t *testing.T) {
 	c, me, other = walkers(t)
 	b = c.town
 	withTraits(b, other, func(e *SpatialEntity) { e.BusyWith, e.BusyUntil = ActionStudy, b.now+30 })
-	if got := b.walkAnswer(other, me); got != "busy" {
+	if got := b.walkAnswer(other, me, false); got != "busy" {
 		t.Fatal("busy, but said", got)
 	}
 }

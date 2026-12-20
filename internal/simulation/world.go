@@ -140,6 +140,7 @@ type SpatialEntity struct {
 	Comic                *ComicMoment     `json:",omitempty"`
 	Bonds                map[string]Bond  `json:",omitempty"`
 	OutTogether          *SharedTrip      `json:",omitempty"`
+	Running              bool             `json:",omitempty"` // Going at a run till they slow down (running.go).
 	WalkWith             *SharedWalk      `json:",omitempty"` // Who they're walking with (walk_together.go).
 	WalkAsked            *WalkAsk         `json:",omitempty"` // Someone waiting to hear whether they'll walk along.
 	WalkDays             map[string]int64 `json:",omitempty"` // The last day each person's company on a walk warmed them.

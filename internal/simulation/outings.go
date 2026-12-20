@@ -240,6 +240,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	defer func() { b.now = saved }()
 	b.wakeUp(clock.Tick())                                 // Those whose night is over wake (night.go).
 	events = b.advanceWalks(primary, events, clock.Tick()) // walk_together.go
+	events = b.advanceRuns(primary, events, clock.Tick())  // running.go
 	b.stopToTalk(primary, clock.Tick())                    // Someone spoken to stops a while (talk_pause.go).
 	faces := b.noticeRegulars(primary.Scope, clock.Tick()) // Faces seen at the same place (regulars.go).
 	if clock.Tick() == 1 || townDay(clock.Tick()) != townDay(clock.Tick()-1) {

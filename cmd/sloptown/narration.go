@@ -441,8 +441,11 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	}
 	if len(lines) == 0 && !continuing && !headingHome {
 		if cmd.Action == simulation.ActionMove {
-			lines = append(lines, n.narrLine("narr-one-step", "One step {direction}.",
-				map[string]string{"direction": n.mark(string(cmd.Args.Direction))}))
+			key, fallback := "narr-one-step", "One step {direction}."
+			if current.Self.Cell.FloorID == prior.Self.Cell.FloorID && squaresBetween(prior.Self.Cell, current.Self.Cell) > 1 {
+				key, fallback = "narr-running", "You run {direction}."
+			}
+			lines = append(lines, n.narrLine(key, fallback, map[string]string{"direction": n.mark(string(cmd.Args.Direction))}))
 		} else {
 			lines = append(lines, message)
 		}
@@ -858,3 +861,7 @@ func otherMood(k simulation.PerceptionKind) simulation.PerceptionKind {
 // moodsATurn is how many people's moods one turn tells; the rest wait for a
 // later turn, and look tells them all.
 const moodsATurn = 2
+
+func squaresBetween(a, b simulation.CellPosition) int {
+	return max(a.X-b.X, b.X-a.X) + max(a.Y-b.Y, b.Y-a.Y)
+}

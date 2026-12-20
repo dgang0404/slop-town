@@ -109,7 +109,7 @@ The town plan (`town_plan.go`) already gives a client such as the web view a dra
 
 ## Walking with someone (owner, 20 December 2026)
 
-Base game. Walking with one person and in a small group were built on 20 December 2026 (below). "A command called walk with, hike with, run with … This could keep conversations going while moving. This option needs to be consensual so it needs to go off of the nature of the player and the NPC."
+Base game. Walking with one person, in a small group, and running were built on 20 December 2026 (below). "A command called walk with, hike with, run with … This could keep conversations going while moving. This option needs to be consensual so it needs to go off of the nature of the player and the NPC."
 
 - **Asking.** `walk with NAME`, to a place or just for a walk. They say yes or no by their nature, how well they know the asker, how they feel and whether they're due somewhere. Townsfolk ask the player, and each other, by the same rules. A no is an ordinary no.
 - **Going.** They keep beside each other a step at a time, and wait for whoever's slower. It's still walking: each step takes its time and can be interrupted.
@@ -140,7 +140,7 @@ Base game. Walking with one person and in a small group were built on 20 Decembe
 
 Checked: build, vet, and the short tests for internal/simulation, internal/view, cmd/sloptown, internal/storage and internal/bootstrap. Played on a copy of the owner's save: a yes, a no, a "busy", and being asked.
 
-Still open: `walk with NAME to PLACE` (for now, ask and then go there), running and hiking.
+Still open: `walk with NAME to PLACE` (for now, ask and then go there), and hiking.
 
 ### A small group: built 20 December 2026
 
@@ -152,3 +152,15 @@ Still open: `walk with NAME to PLACE` (for now, ask and then go there), running 
 
 
 Checked: build, vet, and the short tests for internal/simulation, internal/view, cmd/sloptown, internal/storage and internal/bootstrap. `TestAnyTownCanBeLivedIn` failed once, and again on its own: the day reached a card game in progress, where a bare `cards` shows the hand and the numbered plays, and the test took that for a refusal. The test now allows it when the plays are shown, and passed on every size of town. Played on a copy of the owner's save: two people asked one at a time, talk on the way, and a goodbye to both.
+
+### Running: built 20 December 2026
+
+`internal/simulation/running.go`, with its words in `walking.sql`.
+
+- **A way of going, not an action of its own.** `run`, then go anywhere: every trip covers twice the ground in a minute. `stop running` or `slow down` goes back to a walk. Nobody runs indoors.
+- **Tiring.** Each running square takes three or four strides' worth of effort, by the person, and two for the strong or trained. In the test the player lasted 8 minutes untrained and 15 trained. Worn out, they slow to a walk by themselves. Running counts toward endurance by the same rule as walking, so it trains sooner.
+- **Together.** `run with NAME`. The answer is the walking one with fitness, tiredness and a seeded liking for running added. If the leader of a walk starts running, each companion decides: whoever would sooner walk drops out, and the rest run along.
+- **Townsfolk.** Some are keen runners by seed and body. They ask for a run instead of a walk on some days, and take some of their outings at a run while they're fresh.
+- **Talk** is shorter and rarer, between breaths.
+
+Hiking waits for the owner's choice of where there is to hike to.

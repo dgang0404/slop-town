@@ -227,7 +227,7 @@ func splitCommand(command, name string) (verb, shown string, ok bool) {
 
 func going(action simulation.ActionKind) bool {
 	switch action {
-	case simulation.ActionMove, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionGoInto, simulation.ActionEnter, simulation.ActionTravel, simulation.ActionGoField:
+	case simulation.ActionMove, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionGoInto, simulation.ActionEnter, simulation.ActionTravel, simulation.ActionGoField, simulation.ActionRun:
 		return true
 	}
 	return false
