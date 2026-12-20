@@ -136,6 +136,15 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		}
 		n.notices.incoming = append(n.notices.incoming, current.Watched...)
 	}
+	// What stops the player is told last, with a label, on a line of its own.
+	var stops []string
+	if n.pretty {
+		for _, i := range current.Interrupted {
+			news = strings.Replace("\n"+news, "\n"+i.Line, "", 1)
+			news = strings.TrimPrefix(news, "\n")
+			stops = append(stops, walkPhrase(stopLabels[i.By], nil)+" "+i.Line)
+		}
+	}
 	for line := range strings.SplitSeq(news, "\n") {
 		if slices.Contains(ballByBall, line) {
 			continue
@@ -448,6 +457,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			fmt.Fprintln(out)
 		}
 		fmt.Fprintln(out, strings.TrimSpace(turn.Message))
+		stops = nil // Told with the rest of the hand.
 		said := map[string]bool{}
 		for line := range strings.SplitSeq(turn.Message, "\n") {
 			said[strings.TrimSpace(line)] = true
@@ -480,6 +490,12 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	}
 	if len(lines) == 0 && gathering && !turn.ContinueWalk {
 		n.notices.flush() // Nothing else to tell on arriving.
+	}
+	if len(stops) > 0 {
+		if n.notices != nil {
+			n.notices.flush() // What was noticed on the way comes first.
+		}
+		tellStops(out, stops)
 	}
 	n.rememberFaces(current)
 	if n.told == nil {

@@ -573,7 +573,7 @@ async function command(line) {
   await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(line)});
   const tree = await (await request("/menu")).json();
   const reply = (await (await request("/terminal?after=" + after)).json()).text;
-  return {tree, reply: replyOnly(reply)};
+  return {tree, reply: replyOnly(uncoloured(reply))};
 }
 
 // What was told, without the typed line or the choices the buttons already show.
@@ -875,17 +875,33 @@ async function applyStyle() {
 // or its squares wouldn't line up. Its lines are short marks with spaces
 // between them, or have wide gaps.
 const gridLine = line => /\S {3,}\S/.test(line) || /^\s*(\S{1,2}|\S*\*{3,}\S*)( +(\S{1,2}|\S*\*{3,}\S*)){2,}\s*$/.test(line); // A square holding many things runs longer: “****c”.
+// The game's colours for names, speech and the rest (cmd/sloptown/paint.go)
+// arrive as a terminal's codes. The words are the same without them.
+const colourCode = /\x1b\[(\d+)m/;
+const uncoloured = text => text.replace(/\x1b\[\d+m/g, "");
+const colourNames = {32:"said", 33:"stop", 35:"type", 36:"who", 94:"where"};
+function coloured(text) {
+  const out = document.createDocumentFragment();
+  const parts = text.split(colourCode);
+  for (let i = 0; i < parts.length; i += 2) {
+    const name = i && colourNames[parts[i - 1]];
+    if (!parts[i]) continue;
+    if (!name) { out.append(parts[i]); continue; }
+    out.append(Object.assign(document.createElement("span"), {className: "t-" + name, textContent: parts[i]}));
+  }
+  return out;
+}
 let unfinished = null; // The last line, while more of it may come.
 function appendTranscript(log, text) {
   if (unfinished?.parentNode === log && unfinished === log.lastChild) {
-    text = unfinished.data + text;
+    text = unfinished.raw + text;
     unfinished.remove();
   }
   const lines = text.split("\n"), last = lines.pop();
   let run = [], grid = false;
   const flush = () => {
     if (!run.length) return;
-    const node = document.createTextNode(run.join("\n") + "\n");
+    const node = coloured(run.join("\n") + "\n");
     if (grid) {
       const span = document.createElement("span");
       span.className = "grid";
@@ -895,11 +911,13 @@ function appendTranscript(log, text) {
     run = [];
   };
   for (const line of lines) {
-    if (gridLine(line) !== grid) { flush(); grid = !grid; }
+    if (gridLine(uncoloured(line)) !== grid) { flush(); grid = !grid; }
     run.push(line);
   }
   flush();
-  unfinished = document.createTextNode(last);
+  unfinished = document.createElement("span");
+  unfinished.raw = last;
+  unfinished.append(coloured(last));
   log.append(unfinished);
 }
 

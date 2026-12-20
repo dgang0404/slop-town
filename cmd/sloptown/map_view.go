@@ -31,6 +31,7 @@ const mapPort = 8042 // Tried first, so the address stays the same between games
 type mapOutput struct {
 	*view.Terminal
 	physical io.Writer
+	plain    bool // The terminal takes no colours, though the page does (paint.go).
 	hold     bool
 	pending  bytes.Buffer
 	turning  func()                  // Before a turn on the page, while the terminal waits for a line (play.go).
@@ -39,10 +40,18 @@ type mapOutput struct {
 
 func (o *mapOutput) Write(p []byte) (int, error) {
 	o.Terminal.Write(p)
-	if o.hold {
-		return o.pending.Write(p)
+	n := len(p)
+	if o.plain {
+		p = ansi.ReplaceAll(p, nil)
 	}
-	return o.physical.Write(p)
+	if o.hold {
+		o.pending.Write(p)
+		return n, nil
+	}
+	if _, err := o.physical.Write(p); err != nil {
+		return 0, err
+	}
+	return n, nil
 }
 
 func (o *mapOutput) flush() {

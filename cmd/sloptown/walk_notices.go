@@ -36,6 +36,7 @@ type walkNotices struct {
 	incoming     []simulation.WatchedGame // This turn's ball games, and the outing's.
 	games        []simulation.WatchedGame
 	looks        map[string]string // Whose face each line tells, so nobody's is told twice.
+	heard        map[string]bool   // Sounds told on this walk: one that goes on is told once.
 	lists        [][]string
 	listed       int // The list this walk or wait made, counted from 1, or 0.
 }
@@ -71,7 +72,7 @@ func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]boo
 	f.incoming = nil
 	if first {
 		f.flush()
-		f.listed = 0
+		f.listed, f.heard = 0, nil
 	}
 	f.games = append(f.games, games...)
 	f.out, f.dim, f.waiting = out, dim, false
@@ -87,6 +88,7 @@ func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]boo
 			f.trouble(line, faces)
 		case doings[line].kind != "":
 			f.doings = append(f.doings, doings[line])
+		case f.heardAlready(line):
 		default:
 			rest = append(rest, line)
 		}
@@ -155,7 +157,10 @@ func (f *walkNotices) flushHeld() {
 	held, noticed, attached, names, faces := f.held, f.heldNoticed, f.heldAttached, f.heldNames, f.heldFaces
 	f.held, f.heldNoticed, f.heldAttached, f.heldNames, f.heldFaces = nil, nil, nil, nil, nil
 	held = f.takeDoings(held)
-	f.listed = 0
+	f.listed, f.heard = 0, nil
+	for i, lines := range held {
+		held[i] = slices.DeleteFunc(slices.Clone(lines), f.heardAlready)
+	}
 	passed, looks := map[string]bool{}, map[string]bool{}
 	for _, lines := range held {
 		for _, line := range lines {
@@ -278,6 +283,23 @@ func (f *walkNotices) trouble(line string, faces map[string]bool) {
 		!slices.ContainsFunc(f.troubled, func(told string) bool { return told == line || f.looks[line] != "" && f.looks[told] == f.looks[line] }) {
 		f.troubled = append(f.troubled, line)
 	}
+}
+
+// heardAlready reports a sound told before on this walk or wait, and
+// remembers one that wasn't: music from the pub, all evening.
+func (f *walkNotices) heardAlready(line string) bool {
+	line = ansi.ReplaceAllString(line, "")
+	if !strings.HasPrefix(line, "You hear ") {
+		return false
+	}
+	if f.heard[line] {
+		return true
+	}
+	if f.heard == nil {
+		f.heard = map[string]bool{}
+	}
+	f.heard[line] = true
+	return false
 }
 
 func isFace(line string, faces map[string]bool) bool {

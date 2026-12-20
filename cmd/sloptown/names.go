@@ -41,6 +41,8 @@ func (p properNames) Write(b []byte) (int, error) {
 func terminalFile(out io.Writer) (*os.File, bool) {
 	for {
 		switch w := out.(type) {
+		case painter:
+			out = w.Writer
 		case properNames:
 			out = w.Writer
 		case *mapOutput:
