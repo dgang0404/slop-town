@@ -154,3 +154,7 @@ Small leaves show after a quarter of the seeded growing time. Weeds appear halfw
 ## Wildlife
 
 At least one kind lives in town when the setting has an eligible kind. The catalog supplies the active times and the number of stages in each round. The seed picks how long each stage lasts.
+
+## Flower arrangements
+
+ActionFlowers identifies the single-turn command for arranging and caring for flowers. The existing daysPerSeason value is shared by dates and occasions so birthdays use the town's current year. A garden harvest provides one spare cutting alongside the grower's own plant.

@@ -16,3 +16,15 @@ INSERT INTO pattern VALUES
  ('flower-no','{who} shakes their head. “Please keep the {item}.”'),
  ('flower-row','{who} pushes the {item} back. “I cannot stand those.”'),
  ('flower-received','{who} gives you a {item}.');
+INSERT INTO pattern VALUES
+ ('flower-posy','You tie the stems with ribbon for a little posy.'),
+ ('flower-sorry','You tuck a note among the stems. “I am sorry.”'),
+ ('flower-wreath','You lay a wreath with the other tributes.'),
+ ('flower-birthday','“You remembered my birthday!”'),
+ ('flower-festival','“A posy for the town celebrations!”'),
+ ('flower-apology','“Thank you for saying sorry.”');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('flowers','arrange or care for flowers you carry'),
+ ('flowers posy','tie a posy for a celebration'),
+ ('flowers sorry','add an apology to your flowers'),
+ ('flowers wreath','lay flowers at the funeral');

@@ -184,6 +184,11 @@ func (b *Town) funeralTurn(scope Scope, id string, tick int64) (spatialEffect, b
 		if tick >= m.FuneralTick+b.minutes(funeralLength) && b.funeralLead(place) == id {
 			return b.bury(id, e, place), true
 		}
+		if key := b.heldFlower(id); key != "" && b.check("wreath/"+id, uint64(m.FuneralTick), b.rangeFor("wreath decision/"+id, 7, 14), modifier(e.Warm), e.Affection[m.Victim]) {
+			if effect, fail := b.arrangeFlowers(id, "wreath "+b.Entities[key].Name); fail == nil {
+				return effect, true
+			}
+		}
 		if effect, ok := b.gravesideTurn(scope, id, tick); ok {
 			return effect, true // A few words to someone there (graveside.go).
 		}

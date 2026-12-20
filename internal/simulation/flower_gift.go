@@ -34,6 +34,10 @@ func (b *Town) flowerOffer(a, z, key, crop string) (spatialEffect, *actionFailur
 	e := b.Entities[z]
 	taste := b.flowerTaste(z, crop)
 	fit := taste
+	occasion := b.flowerOccasion(a, z, item)
+	if occasion != "" {
+		fit += b.rangeFor("flower/occasion/"+z, 2, 5)
+	}
 	if _, season := b.cropData(crop, b.now); season {
 		fit += b.rangeFor("flower/fresh/"+z, 1, 3)
 	}
@@ -60,6 +64,9 @@ func (b *Town) flowerOffer(a, z, key, crop string) (spatialEffect, *actionFailur
 		}
 	}
 	words := b.fillPhrase("flower-"+choice, "{who} considers the {item}.", map[string]string{"who": capitalize(b.theName(z)), "item": item.Name})
+	if kind == "item_given" && occasion != "" {
+		words += " " + b.phrase("flower-"+occasion, "“Thank you.”")
+	}
 	return spatialEffect{entityID: key, entity: item, kind: kind, payload: EventPayload{HolderID: z, Target: key, Body: "flower/" + choice}, message: words}, nil
 }
 
@@ -119,6 +126,19 @@ func (b *Town) giveFlowers(id string, e SpatialEntity, tick int64) (spatialEffec
 		}
 		if !b.check("flower/give/"+id+"/"+z, uint64(townDay(tick)), b.rangeFor("flower/generosity/"+id, 9, 15), modifier(e.Warm), e.Affection[z], b.BodyModifier(id, tick)) {
 			continue
+		}
+		if f := b.Entities[item]; f.Arrangement == "" {
+			move := ""
+			if e.Bonds[z].AtOdds {
+				move = "sorry"
+			} else if b.flowerDay("town") || b.likes(id, z) && b.flowerDay(z) {
+				move = "posy"
+			}
+			if move != "" {
+				if effect, fail := b.arrangeFlowers(id, move+" "+f.Name); fail == nil {
+					return effect, true
+				}
+			}
 		}
 		if effect, fail := b.give(id, e, item, z); fail == nil {
 			return effect, true
