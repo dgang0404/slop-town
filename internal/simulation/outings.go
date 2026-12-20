@@ -268,6 +268,14 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if err != nil {
 		return nil, nil, err
 	}
+	events, err = b.advanceDominoes(primary, events, clock) // dominoes.go
+	if err != nil {
+		return nil, nil, err
+	}
+	events, err = b.advanceBingo(primary, events, clock) // bingo.go
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, action := range events[before:] {
 		heard = b.soundsDuringAction(heard, primary, action)
 	}
@@ -296,7 +304,11 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect, handled = b.callingTurn(primary.Scope, id, clock.Tick()) // Calling on the bereaved (grief.go).
 		}
 		if !handled && b.isStaffMember(id) && !b.castAway(id, clock.Tick()) {
-			continue // At their post, their job takes their turn (resident.go).
+			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), spatialEffect{}) // bingo.go. After work, staff can still go.
+			if effect.kind == "" && !b.inBingo(id) {
+				continue // At their post, their job takes their turn (resident.go).
+			}
+			handled = true
 		}
 		if !handled {
 			if f := b.famishedTurn(primary.Scope, id, clock.Tick()); f.kind != "" {
@@ -320,6 +332,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.smallTalk(primary.Scope, id, listener, clock.Tick(), effect) // small_talk.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)                         // cards_gather.go
 			effect = b.pokerTurn(id, clock.Tick(), effect)                          // holdem.go
+			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect)            // bingo.go
 			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
 			effect = b.cricketTurn(id, clock.Tick(), effect)                        // cricket.go
 			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
@@ -358,6 +371,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 		effect = b.euchreTurn(id, clock.Tick(), effect)   // At the table, they play their hand (cards_gather.go).
 		effect = b.pokerTurn(id, clock.Tick(), effect)    // holdem.go
+		effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect) // bingo.go
 		effect = b.footballTurn(id, clock.Tick(), effect) // football.go
 		effect = b.cricketTurn(id, clock.Tick(), effect)  // cricket.go
 		effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)

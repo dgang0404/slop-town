@@ -100,6 +100,9 @@ func (b *Town) GameChoices(id string) []GameChoice {
 	if p := b.Poker; p != nil && len(choices) == 0 && p.seatOf(id) >= 0 && p.Phase != "over" {
 		action, choices = ActionPoker, b.pokerChoices(p, p.seatOf(id))
 	}
+	if extra := b.tableGameChoices(id); len(extra) > 0 {
+		return extra
+	}
 	if len(choices) == 0 {
 		return nil
 	}

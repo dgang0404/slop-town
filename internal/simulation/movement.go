@@ -232,6 +232,16 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-euchre", "There is no table free for cards.")
 		}
 		return b.planCards(view.ObserverID, args.Body) // cards.go
+	case ActionDominoes:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-dominoes", "There is no table free for dominoes.")
+		}
+		return b.planDominoes(view.ObserverID, args.Body) // dominoes.go
+	case ActionBingo:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-bingo", "Bingo isn't on here just now.")
+		}
+		return b.planBingo(view.ObserverID, args.Body) // bingo.go
 	case ActionAskTable:
 		if p.ByName || args != (ActionArgs{Speech: args.Speech}) {
 			return spatialEffect{}, b.invalidRequest("fail-ask-table-args", "Choose a line to say to the table.")

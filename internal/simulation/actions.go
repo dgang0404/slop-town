@@ -68,6 +68,18 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		}
 		return options, nil
 	}
+	if b.inDominoes(actorID) {
+		for _, c := range b.withAuto(b.dominoChoices(b.Dominoes, actorID)) {
+			add(ActionDominoes, ActionArgs{Body: c.Token})
+		}
+		return options, nil
+	}
+	if b.inBingo(actorID) {
+		for _, c := range b.withAuto(b.bingoChoices(actorID)) {
+			add(ActionBingo, ActionArgs{Body: c.Token})
+		}
+		return options, nil
+	}
 	here := b.Entities[actorID].Placement.Cell
 	ways := append([]Direction{North, East, South, West}, b.stairWays(here)...)
 	for _, d := range []Direction{Up, Down} {
@@ -215,6 +227,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		} else if b.sportOffered(actorID, name) {
 			add(ActionSport, ActionArgs{Body: name})
 		}
+	}
+	if b.dominoesOffered(actorID) {
+		add(ActionDominoes, ActionArgs{}) // dominoes.go
+	}
+	if b.bingoOffered(actorID) {
+		add(ActionBingo, ActionArgs{}) // bingo.go
 	}
 	if b.cricketOffered(actorID) {
 		if b.Cricket != nil && b.Cricket.Phase == "ask" && b.Cricket.Asked == actorID {

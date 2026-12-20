@@ -23,6 +23,12 @@ func (b *Town) gameOf(id string) ActionKind {
 	if name := b.playingSport(id); name != "" {
 		return ActionKind(name)
 	}
+	if b.inDominoes(id) {
+		return ActionDominoes
+	}
+	if b.inBingo(id) {
+		return ActionBingo
+	}
 	return ""
 }
 func (b *Town) groupAway(ids []string, tick int64) bool {
@@ -68,7 +74,7 @@ func (b *Town) holdGames(tick int64) {
 }
 func (b *Town) tableTurn(action ActionKind) bool {
 	switch action {
-	case ActionCards, ActionBridge, ActionPoker, ActionFootball, ActionCricket, ActionSport:
+	case ActionCards, ActionBridge, ActionPoker, ActionFootball, ActionCricket, ActionSport, ActionDominoes, ActionBingo:
 		return true
 	}
 	return false
