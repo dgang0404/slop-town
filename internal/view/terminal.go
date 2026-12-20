@@ -58,6 +58,8 @@ type MenuItem struct {
 	Label string     `json:"label"`
 	Value string     `json:"value,omitempty"`
 	Items []MenuItem `json:"items,omitempty"` // A choice that opens to these.
+	Of    string     `json:"of,omitempty"`    // The thing on the map it's about, by name; "you" for the character.
+	Sure  string     `json:"sure,omitempty"`  // Asked above Items, when going on could be a mistake.
 	Ask   string     `json:"ask,omitempty"`   // What to type to finish the command, such as a letter: it follows Value.
 }
 

@@ -22,7 +22,7 @@
   <div id="maps">
   <section class="panel tiles" aria-label="Town map">
     <div class="map-bar"><button id="go-home" title="Walk home, wherever you are">Go home</button><span aria-hidden="true">↑ N</span></div>
-    <div id="field" tabindex="0" aria-label="Town map. Use the arrow keys to walk and Space to wait.">
+    <div id="field" tabindex="0" aria-label="Town map. Use the arrow keys or W, A, S and D to walk, and Space to wait. E opens what you can do here.">
       <div id="map" role="table" aria-label="Observed squares"></div>
       <p id="map-look" aria-hidden="true" hidden></p>
     </div>
@@ -48,8 +48,8 @@
         <button data-key="east" aria-label="Walk east" title="Walk one step east (right arrow)">→</button>
         <button data-key="south" aria-label="Walk south" title="Walk one step south (down arrow)">↓</button>
       </div>
-      <button id="act" aria-keyshortcuts="A" aria-haspopup="dialog" hidden title="Everything you can do with the people and things near you. Press A.">What's near me <kbd>A</kbd></button>
-      <p>Arrow keys to walk · Space to wait</p>
+      <button id="act" aria-keyshortcuts="E" aria-haspopup="dialog" hidden title="Everything you can do with the people and things near you. Press E.">What's near me <kbd>E</kbd></button>
+      <p>Arrow keys or W A S D to walk, held down to keep going · Space to wait · Click anyone or anything on the map</p>
       <p id="status" role="status"></p>
       <button id="retry" hidden>Retry turn</button>
       <button id="reconnect" hidden>Reconnect</button>
@@ -76,7 +76,7 @@
 <p id="menu-say" class="for-readers" aria-live="polite"></p>
 <dialog id="act-dialog" aria-labelledby="act-title">
   <div class="dialog-top">
-    <h2 id="act-title">What's near me</h2>
+    <h2 id="act-title" tabindex="-1">What's near me</h2>
     <button id="act-back" hidden>Back</button>
     <button id="act-close">Close</button>
   </div>

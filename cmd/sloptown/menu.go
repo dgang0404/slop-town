@@ -18,6 +18,8 @@ type menuChoice struct {
 	ends         string       // On the choice that ends a question: what is being asked, such as "Talking with Ana Kim".
 	act          bool         // The list of what is near, which has a button and a key of its own.
 	quick        bool         // Wanted often enough for a place of its own on the page.
+	of           string       // The thing this is about, as the map names it: a click on it opens this (view.js).
+	sure         string       // Asked before going on, when the choice could be a mistake: "Are you sure…?"
 }
 type menuSource func() ([]menuChoice, *simulation.Scene, error)
 type readMenuLine func(menuSource, bool, <-chan time.Time) (string, *simulation.Scene, error)
@@ -166,6 +168,7 @@ func nameMenu(choices []menuChoice, names *strings.Replacer) {
 	for i := range choices {
 		choices[i].label = names.Replace(choices[i].label)
 		choices[i].value = names.Replace(choices[i].value)
+		choices[i].sure = names.Replace(choices[i].sure)
 		nameMenu(choices[i].items, names)
 	}
 }
@@ -185,7 +188,7 @@ func menuItems(menu menuSource) []view.MenuItem {
 func asMenuItems(choices []menuChoice) []view.MenuItem {
 	items := make([]view.MenuItem, len(choices))
 	for i, c := range choices {
-		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick}
+		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure}
 		if c.items != nil {
 			items[i].Items = asMenuItems(c.items)
 		}

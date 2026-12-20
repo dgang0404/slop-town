@@ -205,6 +205,14 @@ The simulation samples posture at the turn of the examination. A nearby personâ€
 
 **C5 built (19 December 2026).** On the page the mouse is on from the start: resting on a square for half a second shows one line under the map, and a click examines. Where several things share a square, the click asks which, at no cost. In a terminal it starts off, and `mouse on` or Settings turns it on. A terminal that reports the mouse gives up its scroll wheel and selecting text, and the scrollback is the player's record. There the look replaces the prompt's line and leaves nothing in the scrollback. It works on Linux and macOS terminals; on Windows the game says the terminal can't report the mouse, and the page's still works. Code: `cmd/sloptown/mouse.go` and `internal/view/look.go`.
 
+**Playing on the map (owner, 20 December 2026).** The page can be played without typing, and the terminal tells what happens. This replaces "click examines" on the page: one click on the map still costs nothing by accident.
+- W, A, S and D walk, like the arrow keys, anywhere but in a text box. Held down, they keep walking until let go, or until something is in the way or somebody stops the player. The key for what's nearby moved from A to E.
+- A click on anyone or anything opens a pop-up with what can be done with it: the entry the terminal's menu has for it (`MenuItem.Of`), so the two can't differ. A click on the player opens looking after yourself. Where several things share a square, it asks which. A shop's door and the player's own offer going in.
+- What's chosen is sent as the terminal's command. A conversation carries on in the pop-up, and so does one with somebody who comes up while the player is on the map. There the heading has the focus, not an answer, so a key meant for walking says nothing.
+- In a terminal with `mouse on`, a click still examines.
+
+**Attacking asks first (owner, 20 December 2026).** Chosen from any menu, in the terminal or on the page, attacking asks "Are you sure you want to attack NAME?", with no in front. It isn't asked again while the two are already fighting, nor when the whole command is typed.
+
 ## Commands added 14 December 2026
 
 - **`town map`** lists the streets and the numbered places you've been into. **`travel to 3`** fast travels to place 3 ([travel](travel.md)).

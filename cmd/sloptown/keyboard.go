@@ -214,12 +214,18 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 		switch ev.Key {
 		case keyboard.KeyEnter, keyboard.KeyCtrlJ:
 			if index >= 0 && choices[index].items != nil {
-				up = append(up, level{choices, index}) // Open it.
-				choices = append(slices.Clip(choices[index].items), menuChoice{label: menuBack})
+				up = append(up, level{choices, index})       // Open it.
+				if sure := choices[index].sure; sure != "" { // No is one of the answers, and goes back.
+					wipe()
+					fmt.Fprintln(out, sure)
+					width, choices = 0, choices[index].items
+				} else {
+					choices = append(slices.Clip(choices[index].items), menuChoice{label: menuBack})
+				}
 				index = 0
 				continue
 			}
-			if index >= 0 && choices[index].label == menuBack && choices[index].value == "" && len(up) > 0 {
+			if index >= 0 && (choices[index].value == menuBack || choices[index].label == menuBack && choices[index].value == "") && len(up) > 0 {
 				last := up[len(up)-1]
 				up, choices, index = up[:len(up)-1], last.choices, last.index
 				continue

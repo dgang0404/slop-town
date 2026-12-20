@@ -2,6 +2,7 @@
 package view
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -24,6 +25,9 @@ func TestLooks(t *testing.T) {
 	got := Looks(squares, []simulation.MapTag{{Tag: "2", Ref: "p", Name: "porter"}}, []simulation.ActionOption{examine("porter"), examine("egg"), examine("secret")})
 	if len(got) != 1 || got[0].Text != "2 porter, sitting · painted door, open · egg (×2)" {
 		t.Fatal(got)
+	}
+	if !slices.Equal(got[0].Things, []string{"porter", "painted door", "egg"}) {
+		t.Fatal(got[0].Things)
 	}
 	if c := got[0].Examine; len(c) != 2 || c[0] != (Closer{"p", "porter", "2"}) || c[1].Target != "e1" {
 		t.Fatal(c)

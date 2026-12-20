@@ -44,7 +44,9 @@ seed choose. The packs, such as the murder mystery, are only in a town if you
 tick them. Under "You" you can also say who you are, from your name to your
 shadow sides, or leave any of it to the seed.
 
-On the page, use the buttons, the arrow keys to walk, or A to act. In the text
+On the page you can play without typing. Walk with the arrow keys or W, A, S
+and D, and click anyone or anything on the map to see what you can do with it.
+E does the same for everything near you. In the text
 window, press Up or Down to see what you can do and Enter to choose it. In
 both you can type what you want to do: "look", "go out", "go to work", "wait
 an hour". "help" lists the commands, and "quit" leaves.
