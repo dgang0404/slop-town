@@ -58,3 +58,13 @@ INSERT INTO shop_ware(kind,list_order,name,least,most) VALUES
  ('herb-shop',5,'calming tea',3,6),
  ('herb-shop',6,'sleeping draught',4,7),
  ('herb-shop',7,'herbal tonic',5,8);
+INSERT INTO pattern VALUES
+ ('herb-brew','You strain the leaves and pour the {item} into a stoppered bottle.'),
+ ('herb-spill','The cloth slips. The leaves and liquid spill across the bench.'),
+ ('herb-lesson','“Watch the fold in the cloth. Hold it here while you pour. Now have a go.”'),
+ ('herb-refuse','“I cannot show you today.”'),
+ ('herb-taught','“You already know as much as I do about that.”');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('herbs brew','use the herbs you carry at a nearby bench'),
+ ('herbs learn','ask the herbalist for a lesson'),
+ ('herbs prepare','make stock from the shop’s own herbs while on duty');

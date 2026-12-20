@@ -204,6 +204,12 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		if event.Kind == "item_taken_discreetly" {
 			b.fineWork(event.ActorID, event.Tick)
 		}
+	case "herb_lesson", "herb_brew", "herb_spill":
+		updated, err := b.finishBrew(*event)
+		if err != nil {
+			return err
+		}
+		effect.entity = updated
 	case "remedy_taken":
 		item := b.Entities[event.Payload.Target]
 		if item.Placement.HolderID != event.ActorID || item.Gone || b.remedy(item.Name) != event.Payload.Body {

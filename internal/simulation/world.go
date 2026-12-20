@@ -79,6 +79,9 @@ type SpatialEntity struct {
 	CricketTick          int64             `json:",omitempty"`
 	Spare                int               `json:",omitempty"` // What this person can spend. A reserve stays (holdem.go). Hidden.
 	Money                int64             `json:",omitempty"` // What this person has, in the town's currency (money.go).
+	Brewing              int               `json:",omitempty"`
+	HerbLesson           int64             `json:",omitempty"`
+	BrewDay              int64             `json:",omitempty"`
 	Draught              int               `json:",omitempty"`
 	TonicAt              int64             `json:",omitempty"`
 	FadeAt               int64             `json:",omitempty"`

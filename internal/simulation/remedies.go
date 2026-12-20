@@ -57,7 +57,7 @@ func (b *Town) herbOptions(id string) []string {
 		return nil
 	}
 	bag := b.plantBag(id)
-	var commands []string
+	commands := b.brewCommands(id)
 	for _, key := range b.recipes() {
 		if name, _ := b.recipe(key); bag[name] != "" {
 			commands = append(commands, "drink "+name)
@@ -66,6 +66,9 @@ func (b *Town) herbOptions(id string) []string {
 	return commands
 }
 func (b *Town) useHerbs(id, cmd string) (spatialEffect, *actionFailure) {
+	if effect, ok := b.brewingAction(id, cmd); ok {
+		return effect, nil
+	}
 	verb, name, _ := strings.Cut(cmd, " ")
 	if verb == "drink" {
 		if key, item := b.remedy(name), b.plantBag(id)[name]; key != "" && item != "" {
