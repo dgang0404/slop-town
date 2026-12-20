@@ -732,6 +732,8 @@ Where low spirits and good spirits begin is saved for each person. A nervous per
 
 ## Identity in a sentence about someone (version 137, 6 December 2026)
 
+**Changed by the owner on 20 December 2026:** play no longer says how a partner identifies, at a glance, in the preview or in speech. Only the Creep Sheet and the developer tools do. See “What a glance tells” in [release and tools](release-and-tools.md).
+
 A sentence that is already about a partner uses the identity saved for them. “Married to Hazel, a trans woman”, “walking out with Luis, a man”, and “I keep thinking of the day I married Hazel, a woman” follow that save. The same words are what a familiar face is known as, what the preview says of a marriage, and what the developer ties list. Anyone without a saved identity, and every town from before version 137, keeps the name alone. The sentence does not announce anyone who is not already being named.
 
 ## Identities and attraction (version 136, 6 December 2026)

@@ -25,6 +25,7 @@ var dialoguePhraseIDs = []string{
 // them; a save without them opens all the same, and says the line in the code.
 var laterPhraseIDs = []string{"preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one",
 	"toilet-detail", "toilet-walk", "sitting-table-name", "sitting-table-detail", // room_comforts.go
+	"closer-build", "closer-face", // What someone looks like (closer.go).
 	"examine-known-tie", "job-trays", "job-trays-right", "job-trays-wrong", "job-choice-right", "job-choice-wrong", "job-browse", // Examining, and work (work_choices.go).
 	"rest-in-seat", "rest-at-table", "rest-on-bed", "rest-in-home", "rest-indoors", "rest-outdoors"}
 
