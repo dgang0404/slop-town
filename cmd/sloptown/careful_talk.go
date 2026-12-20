@@ -23,7 +23,7 @@ const (
 // addCareful offers the ways of asking that can be shaped.
 func (s townSession) addCareful(cmd *townCommand) {
 	town := sessionTown(s)
-	if town == nil {
+	if town == nil || slotsShown(1) == 0 { // Low slot resolution: nothing to flip (resolution.go).
 		return
 	}
 	var careful []promptOption
@@ -79,7 +79,7 @@ func (s townSession) shape(out io.Writer, cmd *townCommand, chosen promptOption,
 // shapingOptions are the line as it stands, to say, and its words to flip.
 func shapingOptions(c simulation.CarefulLine) []promptOption {
 	options := []promptOption{{label: "Say it: “" + c.Line.Words + "”", line: c.Line}}
-	for _, slot := range c.Slots {
+	for _, slot := range c.Slots[:slotsShown(len(c.Slots))] { // The main word first (resolution.go).
 		options = append(options, promptOption{label: fmt.Sprintf("‹ %s ›  another word, of %d", slot.Word, slot.Of), line: slot.On, back: slot.Back, flip: true})
 	}
 	return append(options, promptOption{label: "Something else to say…", again: true})

@@ -14,6 +14,7 @@ import (
 // A way of asking can be shaped before it's said: its words flip on and back
 // in the talk menu, and what is said is the line as it stands.
 func TestChoosingWordsInTalk(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir()) // High slot resolution, whatever this computer's is.
 	const player = "town/player"
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	for _, n := range []int{7, 11, 15} {
@@ -103,4 +104,27 @@ func talkable(c *simulation.Coordinator, player string) []string {
 		}
 	}
 	return refs
+}
+
+// Slot resolution sets how many words can be flipped in talk.
+func TestSlotResolution(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	c := simulation.CarefulLine{Line: simulation.SpeechLine{Words: "a b"}, Slots: []simulation.CarefulSlot{{Word: "a"}, {Word: "b"}}}
+	for level, want := range map[string]int{resolutionHigh: 2, resolutionMedium: 1, resolutionLow: 0} {
+		if _, err := saveResolution(level); err != nil {
+			t.Fatal(err)
+		}
+		flips := 0
+		for _, o := range shapingOptions(c) {
+			if o.flip {
+				flips++
+			}
+		}
+		if flips != want || slotResolution() != level {
+			t.Error(level, flips)
+		}
+	}
+	if said := (townSession{}).setResolution("slot resolution sideways"); !strings.Contains(said, "high, medium or low") {
+		t.Fatal(said)
+	}
 }

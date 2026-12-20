@@ -40,10 +40,23 @@ func (l *lineInput) ask(form func() *view.StartForm, menu menuSource, difficulty
 			f := form()
 			if f.Page == "games" || f.Page == "choices" {
 				f.Fields = append(f.Fields, opensField())
+			}
+			if f.Page == "choices" {
+				f.Fields = append(f.Fields, resolutionField()) // resolution.go
 				f.Note = cmp.Or(note, f.Note)
 			}
 			return f
 		}, menu, difficulty)
+		if level, ok := strings.CutPrefix(strings.ToLower(strings.TrimSpace(line)), resolutionWord+" "); err == nil && ok {
+			said, saveErr := saveResolution(level)
+			if note = said; saveErr != nil {
+				note = saveErr.Error()
+			}
+			if !l.quiet() {
+				fmt.Fprintln(l.out, note)
+			}
+			continue
+		}
 		where, ok := strings.CutPrefix(strings.ToLower(strings.TrimSpace(line)), opensWord)
 		if err != nil || !ok || where != opensBrowser && where != opensTerminal {
 			return line, err
