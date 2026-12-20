@@ -74,6 +74,9 @@ aside > .panel { flex: none }
 #talk-reply:empty { display: none }
 #conversation details { padding: 4px 0 }
 #conversation details button { display: block; width: 100%; margin-top: 6px }
+#conversation .flip { display: flex; gap: 6px; margin-top: 6px }
+#conversation .flip > button:first-child { flex: none; min-width: 38px }
+#conversation .flip > button:last-child { flex: 1 }
 #observation { overflow-y: auto; overflow-wrap: anywhere; line-height: 1.55; color: #d3d8cb; font-size: 15px }
 #you { margin: 0 0 8px; color: var(--muted); font-size: 14px }
 #observation p + p { margin-top: 7px }
@@ -194,6 +197,7 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 .start-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 4px 14px }
 .start-boxes label { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 8px; border-radius: 6px; cursor: pointer }
 .start-boxes label:hover { background: #323f37 }
+.start-explain { margin: 2px 8px 8px; color: var(--muted); font-size: .9em; line-height: 1.5; max-width: 60em }
 .start-slots { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 4px 8px 8px 38px }
 .start-slot { display: inline-flex; align-items: center; gap: 6px }
 .start-slot .word { color: var(--amber); min-width: 4em; text-align: center }

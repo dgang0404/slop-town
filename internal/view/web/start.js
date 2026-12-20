@@ -69,12 +69,15 @@ function fieldBox(field, send) {
     const fold = make("details", {className: "start-fold", open: open.has(field.title)});
     const title = make("summary", {}, field.title + ": ", make("span", {}, field.says));
     title.dataset.key = field.title;
-    fold.append(title, ...field.fields.map(inner => fieldBox(inner, send)));
+    fold.append(title);
+    if (field.note) fold.append(make("p", {className: "start-explain"}, field.note));
+    fold.append(...field.fields.map(inner => fieldBox(inner, send)));
     fold.ontoggle = () => fold.open ? open.add(field.title) : open.delete(field.title);
     return fold;
   }
   const set = make("fieldset", {className: "start-field" + (field.number && !field.number.max ? " one-row" : "")});
   set.append(make("legend", {}, field.title + ": ", make("span", {}, field.says)));
+  if (field.note) set.append(make("p", {className: "start-explain"}, field.note));
   const boxes = make("div", {className: "start-boxes"});
   for (const option of field.options || []) {
     if (option.action) {

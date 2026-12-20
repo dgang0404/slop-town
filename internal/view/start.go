@@ -24,6 +24,7 @@ type StartField struct {
 	Group   string        `json:"group,omitempty"` // The heading it goes under.
 	Title   string        `json:"title"`
 	Says    string        `json:"says"`           // The present pick, in words.
+	Note    string        `json:"note,omitempty"` // What it means in play.
 	Many    bool          `json:"many,omitempty"` // Any number of boxes, not just one.
 	Options []StartOption `json:"options,omitempty"`
 	Number  *StartNumber  `json:"number,omitempty"`

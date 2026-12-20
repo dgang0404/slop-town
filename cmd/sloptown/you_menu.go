@@ -159,6 +159,9 @@ func selfChoices(packs []string) []newGameChoice {
 	one(foldLife, "home", "Home", func(s *simulation.Self) *string { return &s.Home }, places)
 	one(foldLife, "money", "Money to start with", func(s *simulation.Self) *string { return &s.Purse }, []newGameOption{{"not much", simulation.SelfLow}, {"enough", simulation.SelfMiddle}, {"plenty", simulation.SelfHigh}})
 	one(foldLife, "known", "Who knows you", func(s *simulation.Self) *string { return &s.Known }, []newGameOption{{"everyone in town", simulation.KnownByAll}, {"the people at the main workplace", simulation.KnownAtWork}, {"nobody yet", simulation.KnownByNone}})
+	for i := range out {
+		out[i].explain = selfExplained[out[i].word]
+	}
 	return out
 }
 
@@ -294,7 +297,7 @@ func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 }
 
 func foldField(p *newGamePicks, choices []newGameChoice, fold string) view.StartField {
-	f := view.StartField{Group: "You", Title: fold, Says: foldSays(p, choices, fold)}
+	f := view.StartField{Group: "You", Title: fold, Says: foldSays(p, choices, fold), Note: foldExplained[fold]}
 	for _, c := range choices {
 		if c.fold == fold {
 			inner := c.field(p)

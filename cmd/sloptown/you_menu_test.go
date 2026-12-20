@@ -138,3 +138,36 @@ func TestFlippingALooksWords(t *testing.T) {
 		t.Fatal("a word not in the list", p.self.Look)
 	}
 }
+
+// Nature, shadow sides and abilities say what they mean in play, on the form
+// and at the terminal (owner, 20 December 2026).
+func TestNatureIsExplained(t *testing.T) {
+	p := &newGamePicks{businesses: -1}
+	choices := newGameChoices()
+	f := p.form(choices)
+	explainedFolds := 0
+	for _, fold := range f.Fields {
+		if fold.Title == foldNature || fold.Title == foldSkills {
+			if fold.Note == "" {
+				t.Error(fold.Title, "has no explanation")
+			}
+			explainedFolds++
+		}
+		if fold.Title != foldNature {
+			continue
+		}
+		for _, inner := range fold.Fields {
+			if inner.Note == "" || strings.ContainsAny(inner.Note, "0123456789") {
+				t.Error(inner.Title, "explained as", inner.Note)
+			}
+		}
+		s := &formScreen{open: fold.Fields[len(fold.Fields)-1].Title}
+		shown := strings.Join(s.lines(f, &fold.Fields[len(fold.Fields)-1], 80, 40), "\n")
+		if !strings.Contains(shown, "seven shadow sides") {
+			t.Error(shown)
+		}
+	}
+	if explainedFolds != 2 {
+		t.Fatal(explainedFolds)
+	}
+}

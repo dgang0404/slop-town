@@ -347,6 +347,9 @@ func (s *formScreen) lines(f *view.StartForm, field *view.StartField, cols, rows
 	bar := min(sliderBar, max(6, cols-50))
 	if field != nil {
 		line(false, field.Title)
+		for _, l := range wrapWords(field.Note, cols-4) {
+			line(false, l)
+		}
 		line(false, "")
 		var all []string
 		boxes := boxRows(field)
@@ -429,6 +432,12 @@ func (s *formScreen) lines(f *view.StartForm, field *view.StartField, cols, rows
 	if f.Note != "" {
 		line(false, f.Note)
 	}
+	if s.at < len(f.Fields) && f.Fields[s.at].Note != "" { // What the choice under the cursor means.
+		for _, l := range wrapWords(f.Fields[s.at].Note, cols-4) {
+			line(false, l)
+		}
+		line(false, "")
+	}
 	help := "Up/Down: move · Enter: choose · Esc: type instead"
 	if s.in != "" {
 		help = "Up/Down: move · Enter: choose · Esc: back"
@@ -470,4 +479,25 @@ func (s *formScreen) back() string {
 func (s *formScreen) wipe() {
 	fmt.Fprint(s.out, s.back())
 	s.drawn = 0
+}
+
+// wrapWords breaks text into lines no wider than width, at spaces.
+func wrapWords(text string, width int) []string {
+	width = max(width, 20)
+	var lines []string
+	line := ""
+	for _, w := range strings.Fields(text) {
+		if line != "" && len([]rune(line))+1+len([]rune(w)) > width {
+			lines = append(lines, line)
+			line = ""
+		}
+		if line != "" {
+			line += " "
+		}
+		line += w
+	}
+	if line != "" {
+		lines = append(lines, line)
+	}
+	return lines
 }

@@ -54,6 +54,7 @@ type newGameChoice struct {
 	fold                  string // The heading it folds away under, if it does (you_menu.go).
 	many                  bool   // Several can be picked, and picking one again takes it back.
 	own                   bool   // The player's own words, kept as they typed them.
+	explain               string // What it means in play, in a sentence or two (explain.go).
 	// The option's line as the player has it now, with the words in it they
 	// can flip, or nil if the present pick isn't a form of it (you_menu.go).
 	flips func(p *newGamePicks, value string) *flipped
@@ -342,6 +343,9 @@ func (p *newGamePicks) asks(choices []newGameChoice, out io.Writer) {
 	if p.step < len(choices) {
 		c := choices[p.step]
 		items, title = c.menu(), c.title
+		if c.explain != "" {
+			title += ". " + strings.TrimSuffix(c.explain, ".")
+		}
 	}
 	fmt.Fprintln(out, title+".")
 	for _, i := range items {
