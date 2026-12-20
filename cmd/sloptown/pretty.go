@@ -6,9 +6,11 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
+	"github.com/dgang0404/slop-town/internal/view"
 )
 
 // A tidy terminal (an owner request, 2 December 2026: “this is hard for me to
@@ -127,6 +129,12 @@ var (
 
 // tidy arranges one step's sentences in the tidy layout. dim marks a place.
 func tidy(sentences []string, dim func(string) string) string {
+	return tidied(sentences, dim, false)
+}
+
+// tidied is tidy; with together, sentences that follow each other and have no
+// place of their own (the sky, how you feel, people's faces) share a line.
+func tidied(sentences []string, dim func(string) string, together bool) string {
 	type group struct {
 		place  string
 		things []string
@@ -196,6 +204,10 @@ func tidy(sentences []string, dim func(string) string) string {
 			head = append(head, s) // What you did comes first.
 			continue
 		}
+		if last := len(bullets) - 1; together && last >= 0 && !strings.HasPrefix(bullets[last], "\x00") {
+			bullets[last] += " " + s
+			continue
+		}
 		bullets = append(bullets, s)
 	}
 	var out []string
@@ -205,7 +217,7 @@ func tidy(sentences []string, dim func(string) string) string {
 	for _, b := range bullets {
 		if place, ok := strings.CutPrefix(b, "\x00"); ok {
 			g := byPlace[place]
-			out = append(out, "  • "+dim(placeHeading(place)+":")+" "+proseList(g.things)+".")
+			out = append(out, "  • "+dim(placeHeading(place)+":")+" "+proseList(fewPeople(g.things))+".")
 			continue
 		}
 		out = append(out, "  • "+b)
@@ -222,6 +234,39 @@ func tidy(sentences []string, dim func(string) string) string {
 	return strings.Join(out, "\n")
 }
 
+// crowded reports whether a look counted some people in place of naming them.
+func crowded(scene simulation.Scene) bool {
+	byPlace := map[string][]string{}
+	for _, t := range scene.Targets {
+		if d := scene.Details[t.Ref]; isPerson(d.State) {
+			byPlace[d.Location] = append(byPlace[d.Location], t.Name)
+		}
+	}
+	for _, names := range byPlace {
+		if len(view.FewNamed(names)) < len(names) {
+			return true
+		}
+	}
+	return false
+}
+
+// fewPeople keeps the things in a place, and names only a few of a crowd there
+// (view.FewNamed), after the things.
+func fewPeople(things []string) []string {
+	var others, people []string
+	for _, t := range things {
+		if r, _ := utf8.DecodeRuneInString(t); unicode.IsUpper(r) {
+			people = append(people, t)
+		} else {
+			others = append(others, t)
+		}
+	}
+	if few := view.FewNamed(people); len(few) < len(people) {
+		return append(others, few...)
+	}
+	return things
+}
+
 // tidyScene arranges a scene's description (look) the same way, keeping the
 // first line, where you are, as it is.
 func tidyScene(text string, dim func(string) string) string {
@@ -229,7 +274,7 @@ func tidyScene(text string, dim func(string) string) string {
 	if len(lines) < 2 {
 		return text
 	}
-	return lines[0] + "\n" + tidy(lines[1:], dim)
+	return lines[0] + "\n" + tidied(lines[1:], dim, true)
 }
 
 // mapKey explains the map's symbols.
@@ -267,7 +312,7 @@ func whosWho(people []simulation.MapTag) string {
 				state = ""
 			}
 		}
-		part := people[i].Tag + " " + proseList(names)
+		part := people[i].Tag + " " + proseList(view.FewNamed(names))
 		if state != "" {
 			part += ", " + state
 		}

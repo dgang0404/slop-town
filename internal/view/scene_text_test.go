@@ -83,3 +83,14 @@ func TestManyKindsOfEggAreToldTogether(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+// More people in one place than a handful are counted.
+func TestACrowdInOnePlaceIsCounted(t *testing.T) {
+	names := []string{"Ada", "Ben", "Cy", "Di", "Eve"}
+	if got := FewNamed(names); len(got) != 5 {
+		t.Fatal(got)
+	}
+	if got := list(FewNamed(append(names, "Flo"))); got != "Ada, Ben, Cy and three others" {
+		t.Fatal(got)
+	}
+}

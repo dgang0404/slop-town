@@ -17,6 +17,8 @@ import (
 // are and how they look, and examining the coop counts its eggs.
 const (
 	crowdFrom   = 3  // From this many people, they're told together.
+	peopleMax   = 5  // More people in one place than a handful are counted.
+	peopleNamed = 3  // The people named when they are.
 	eggKindsMax = 5  // More kinds of egg than a handful are told together.
 	eggsNamed   = 3  // The kinds named when they are.
 	fullOfEggs  = 24 // From this many eggs, a place is full of them.
@@ -76,7 +78,7 @@ func ShortText(scene simulation.Scene, grouped bool) string {
 			if len(names) > 1 {
 				is = " are "
 			}
-			out = append(out, capital(list(names))+is+strings.TrimSpace(where)+".")
+			out = append(out, capital(list(FewNamed(names)))+is+strings.TrimSpace(where)+".")
 		}
 	}
 	return strings.Join(out, "\n")
@@ -123,6 +125,15 @@ func FoldEggs(lines []string) []string {
 			simulation.CountWord(len(kinds[in])-eggsNamed)+" other kinds.")
 	}
 	return out
+}
+
+// FewNamed is the people in one place: a handful by name, and of more than
+// that the first few and how many others.
+func FewNamed(names []string) []string {
+	if len(names) <= peopleMax {
+		return names
+	}
+	return append(slices.Clone(names[:peopleNamed]), simulation.CountWord(len(names)-peopleNamed)+" others")
 }
 
 // personSeen is someone in the middle of a sentence: a name as it is, anyone
