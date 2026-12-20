@@ -1,0 +1,41 @@
+# Multiplayer, and the server
+
+Status: planning only, nothing built. Written 20 December 2026 from the owner's notes and answers. Multiplayer itself is step 26 of the [roadmap](roadmap.md); the owner agreed that day not to bring it forward. How the clock, waits and time limits work on a server is already answered in [the big town](big-town.md) ("The server"), and difficulty in parts is in [difficulty](difficulty.md). This plan adds autopilot and where the server runs.
+
+## Autopilot (owner, 20 December 2026)
+
+When a player is away while others play, their character goes on living "just like how all the other NPCs are currently working": by their own nature, as a townsperson would do right now. The plans already said that an away player never holds the town up. This says what their character does meanwhile.
+
+- **The same rules, not a copy of them.** Townsfolk choose what to do by their nature, needs, work and ties. Autopilot hands the player's character to those rules, so whatever townsfolk learn to do, autopilot can do.
+- **Settings the player can choose,** kept few:
+  - go to work;
+  - see friends;
+  - spend money;
+  - play it safe.
+- **Nothing big without the player** (agreed by the owner, 20 December 2026). Autopilot never:
+  - marries, gets engaged, breaks up or goes into close company;
+  - takes or quits a job, or moves home;
+  - starts a fight, or commits a crime;
+  - agrees to anything a pack marks as needing the player's own yes.
+
+  Asked for one of these, the character puts it off, in words that fit their nature, and the player hears about it when they're back.
+- **While you were away.** Coming back gives a short account of what the character did, who they met and what's waiting for an answer. Only what the character knows.
+- **Taking over** happens at the next tick, wherever the character is. Nothing is undone.
+- **Others aren't told** it's autopilot by the narration. Whether other players see a mark is a question for the step.
+
+**What it needs first:** the rules assume one player in about 160 places (`playerID()` in `internal/simulation`). Those have to ask "is this a player?" before two people can play, and autopilot needs the same change.
+
+## The EliteDesk (owner, 20 December 2026)
+
+This computer's memory is faulty (see `AGENTS.md`). The owner has an EliteDesk with one unused project on it, and asked whether the game and its tests could move there. There are three separate jobs, in this order:
+
+1. **Run the tests there.** The code is copied over, the tests run there and the result comes back. Small.
+2. **Play a solo game there from this computer.** The game runs there and its page opens here, through a private connection between the two. The page answers only the machine it runs on, and stays that way: no open port on the network. The save moves by copying it, with the original kept. Small.
+3. **Real multiplayer.** Step 26, as planned.
+
+**Before any of it:**
+- Test the EliteDesk's memory, even though the machine is new. A second faulty machine would be worse than one that's known.
+- Check its memory size, cores and system. The short tests use several gigabytes when two packages run at once.
+- Keep to a user account and folder of its own, so the other project isn't touched.
+
+**Done when:** the short tests pass there twice in a row, and the owner's own save opens there and plays from this computer.

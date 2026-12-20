@@ -64,6 +64,7 @@ aside > .panel { flex: none }
 .pad [data-key="north"], .pad [data-key="south"] { grid-column: 2 }
 .pad [data-key="west"] { grid-column: 1 }
 .pad [data-key="wait"] { padding: 0 4px; font: 14px var(--words); color: var(--amber) }
+.scene { overflow: clip } /* Not hidden, or Back couldn't stay in view. */
 .scene h2 { margin-bottom: 8px }
 #do-title { outline: none; overflow-wrap: anywhere; flex: 1 1 9em; min-width: min(100%, 6em) } /* Wraps at words: the button beside it goes underneath when there's no room. */
 .talk-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 6px 10px; margin-bottom: 8px }
@@ -240,5 +241,6 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 :root[data-size="larger"] #start { font-size: 22px }
 #actions > button, #conversation > button { text-align: left; white-space: normal; overflow-wrap: anywhere }
 #actions small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: normal }
-#actions .back { border-style: dashed }
+#actions .back { border-style: dashed; position: sticky; top: 0; z-index: 1; background: var(--panel); min-height: 44px } /* In reach however long the list is. */
+#act-back, #act-close { min-height: 44px }
 #talk-reply:not(:empty) { margin-top: 10px }

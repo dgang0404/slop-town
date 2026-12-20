@@ -19,12 +19,21 @@ type menuChoice struct {
 	act          bool         // The list of what is near, which has a button and a key of its own.
 	quick        bool         // Wanted often enough for a place of its own on the page.
 	of           string       // The thing this is about, as the map names it: a click on it opens this (view.js).
+	stay         bool         // Choosing it leaves the same list open, as a setting does: there may be another to change.
 	sure         string       // Asked before going on, when the choice could be a mistake: "Are you sure…?"
 }
 type menuSource func() ([]menuChoice, *simulation.Scene, error)
 type readMenuLine func(menuSource, bool, <-chan time.Time) (string, *simulation.Scene, error)
 
 func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, error) {
+	choices, scene, err := s.menuNow(cmd)
+	if s.tips.hidden() {
+		withoutTips(choices)
+	}
+	return choices, scene, err
+}
+
+func (s townSession) menuNow(cmd townCommand) ([]menuChoice, *simulation.Scene, error) {
 	var choices []menuChoice
 	leads := menuChoice{label: leadsCommand, value: leadsCommand}
 	if question := cmd.question(); question != nil {
@@ -188,7 +197,7 @@ func menuItems(menu menuSource) []view.MenuItem {
 func asMenuItems(choices []menuChoice) []view.MenuItem {
 	items := make([]view.MenuItem, len(choices))
 	for i, c := range choices {
-		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure}
+		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay}
 		if c.items != nil {
 			items[i].Items = asMenuItems(c.items)
 		}

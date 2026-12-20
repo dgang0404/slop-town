@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -31,7 +30,7 @@ func keyboardReader(in io.Reader, out io.Writer, web *mapOutput) (readMenuLine, 
 	if err != nil {
 		return nil, nil, nil
 	}
-	var draft []rune
+	var held heldPrompt
 	var events <-chan view.TerminalInput
 	if web != nil {
 		out = output
@@ -42,7 +41,7 @@ func keyboardReader(in io.Reader, out io.Writer, web *mapOutput) (readMenuLine, 
 		form = formReader(keys, output, events)
 	}
 	return func(menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
-		return editLine(keys, out, menu, repeat, timeout, events, &draft, nil)
+		return editLine(keys, out, menu, repeat, timeout, events, &held, nil)
 	}, form, func() { keyboard.Close() }
 }
 
@@ -92,9 +91,9 @@ func mouseReader(from <-chan terminalKey, stop func(), out io.Writer, web *mapOu
 		asks: func() { cursor.Store(0); fmt.Fprint(output, "\x1b[6n") },
 		look: func(at mousePoint) (string, string) { return s.lookAt(at, int(cursor.Load())) },
 	}
-	var draft []rune
+	var held heldPrompt
 	return func(menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
-		return editLine(keys, screen, menu, repeat, timeout, events, &draft, p)
+		return editLine(keys, screen, menu, repeat, timeout, events, &held, p)
 	}, func() { close(quit); stop() }, true
 }
 
@@ -104,20 +103,24 @@ func keyLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repe
 
 // keyLineUntil reads one line, or gives up with errTimedOut when timeout fires.
 func keyLineUntil(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time) (string, *simulation.Scene, error) {
-	return editLine(keys, out, menu, repeat, timeout, nil, new([]rune), nil)
+	return editLine(keys, out, menu, repeat, timeout, nil, new(heldPrompt), nil)
 }
 
-func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time, events <-chan view.TerminalInput, saved *[]rune, mouse *pointer) (string, *simulation.Scene, error) {
-	draft := *saved
-	*saved = nil
+func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time, events <-chan view.TerminalInput, saved *heldPrompt, mouse *pointer) (string, *simulation.Scene, error) {
+	was := *saved
+	draft := was.draft
+	*saved = heldPrompt{}
 	var choices []menuChoice
 	var scene *simulation.Scene
 	index := -1
-	type level struct {
-		choices []menuChoice
-		index   int
+	var up []menuLevel                                       // The lists above the open one (action_groups.go).
+	if len(was.path) > 0 && menu != nil && len(draft) == 0 { // A setting was changed: the same list again.
+		if all, now, err := menu(); err == nil {
+			if above, list, ok := reopen(all, was.path); ok {
+				up, choices, scene, index = above, list, now, min(was.index, len(list)-1)
+			}
+		}
 	}
-	var up []level // The lists above the open one (action_groups.go).
 	width := 0
 	file, sized := terminalFile(out)
 	cols := func() int {
@@ -172,7 +175,7 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 				asked = false // The prompt may have moved down.
 				continue      // Redraw the draft or selected menu label after the narration.
 			}
-			*saved = draft
+			saved.draft = draft
 			return event.Command, nil, nil
 		case at := <-points:
 			if !at.click {
@@ -184,7 +187,7 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 			if _, command := mouse.look(at); command != "" {
 				hover = ""
 				wipe()
-				*saved = draft
+				saved.draft = draft
 				return command, nil, nil
 			}
 			goto waitKey
@@ -214,13 +217,13 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 		switch ev.Key {
 		case keyboard.KeyEnter, keyboard.KeyCtrlJ:
 			if index >= 0 && choices[index].items != nil {
-				up = append(up, level{choices, index})       // Open it.
+				up = append(up, menuLevel{choices, index})   // Open it.
 				if sure := choices[index].sure; sure != "" { // No is one of the answers, and goes back.
 					wipe()
 					fmt.Fprintln(out, sure)
 					width, choices = 0, choices[index].items
 				} else {
-					choices = append(slices.Clip(choices[index].items), menuChoice{label: menuBack})
+					choices = insideOf(choices[index])
 				}
 				index = 0
 				continue
@@ -242,6 +245,12 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 				fmt.Fprintln(out)
 			}
 			if index >= 0 {
+				if choices[index].stay {
+					for _, l := range up {
+						saved.path = append(saved.path, withoutTip(l.choices[l.index].label))
+					}
+					saved.index = index
+				}
 				return choices[index].value, scene, nil
 			}
 			return string(draft), nil, nil

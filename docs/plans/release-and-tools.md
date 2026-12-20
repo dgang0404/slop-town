@@ -175,7 +175,7 @@ Found, and not changed:
 **What a glance tells (owner, 20 December 2026).** Seeing or hearing someone known said who they were married to and how that person identifies. Now a glance or a listen says a familiar face and their job. A closer look adds who they're with, by name. Nobody's identity is told by the narration, the town's description or another person's words. The Creep Sheet still has it.
 - **What someone looks like.** A closer look from beside someone says their build and something about their face, seeded for each grown person and the same every time. It doesn't use or hint at identity. Hair and more clothes come with step 15. Games begun before this keep their own wording, so they don't have it.
 - **Still to build: strangers without names.** On hard the owner wants a look to give just “a person” until a closer look or an introduction. Today everyone is shown by name, and commands, menus and clicks on the map use that name, so this is a step of its own.
-- **Still to decide: how someone's identity comes up.** The owner suggested the narration noticing that a person is trans while they talk. The other way is that people say it themselves once they trust you.
+- **Decided: people tell you themselves** that they're trans, once they trust you, and nobody ever notices or guesses ([relationships](relationships.md)).
 
 **Work, after the owner's shift at the fishmonger's (20 December 2026).**
 - A customer who's "just looking" isn't told as served: they're left to look round.

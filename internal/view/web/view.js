@@ -477,7 +477,7 @@ function drawWalks(view) {
 // whenever the terminal prints something. What can be done is worked out in one
 // place, so the two never offer different things or hold different
 // conversations (the owner's playtest, 19 December 2026).
-async function refreshMenu(turned) {
+async function refreshMenu(turned, path) {
   if (!hasTerminal || gameEnded || starting) return;
   const reading = ++menuRead;
   let tree;
@@ -491,10 +491,18 @@ async function refreshMenu(turned) {
   if (shown === menuShown) return;
   menuShown = shown;
   if (!turned) lastReply = ""; // Typed at the terminal, and answered there.
-  drawMenu(tree);
+  drawMenu(tree, path);
 }
 
-function drawMenu(tree) {
+// The list at path in a fresh menu, shown as if it had been opened step by
+// step: after a setting is changed, there may be another to change.
+function reopen(items, path, show, title = "", back, gone = []) {
+  const item = items.find(i => i.items && titleOf(i) === path[0]);
+  if (!item) return show(title, items, back, gone);
+  reopen(item.items, path.slice(1), show, item.sure || titleOf(item), () => show(title, items, back, gone), [...gone, path[0]]);
+}
+
+function drawMenu(tree, path = []) {
   const ends = tree.find(item => item.ends);
   const asked = ends && !tree.some(item => item.act);
   const wasHere = el("conversation").contains(document.activeElement) || el("end-talk") === document.activeElement;
@@ -522,17 +530,17 @@ function drawMenu(tree) {
     return;
   }
   const more = tree.filter(item => !item.quick && !item.act);
-  panelLevel("", [...tree.filter(item => item.quick), {label: "Everything else… // look around, pass the time, settings, saved games", items: more}]);
+  reopen([...tree.filter(item => item.quick), {label: "Everything else… // look around, pass the time, settings, saved games", items: more}], path, panelLevel);
 }
 
 // One level of the menu as buttons, each with a few words on what it does.
 // Opening an entry shows what's in it, with the way back first.
-function panelLevel(title, items, back) {
+function panelLevel(title, items, back, path = []) {
   const buttons = items.map(item => item.value === "back" && back ? noteButton(item.label, back) : item.items || item.ask ? noteButton(item.label, () => {
-    if (item.items) panelLevel(item.sure || plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back));
+    if (item.items) panelLevel(item.sure || plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back, path), [...path, titleOf(item)]);
     else { actDialog.showModal(); askWords(item, () => actDialog.close()); }
     if (item.items) el("actions").firstElementChild?.focus({preventScroll: true});
-  }) : noteButton(item.label, () => choose(item.value)));
+  }) : noteButton(item.label, () => choose(item.value, item.stay && path)));
   if (back && !items.some(item => item.value === "back")) {
     const button = noteButton("← Back", () => { back(); el("actions").firstElementChild?.focus({preventScroll: true}); });
     button.className = "back";
@@ -559,11 +567,11 @@ function walkFor(line) {
 
 // A walk goes a step at a time here, so the map follows it and it can be
 // stopped. Anything else is the terminal's command.
-function choose(line) {
+function choose(line, stay) {
   if (blocked()) return;
   const walk = walkFor(line);
   if (walk) startTurn(walk.key, walk.target, undefined, line);
-  else run(line);
+  else run(line, stay);
 }
 
 function asButton(item) {
@@ -605,7 +613,7 @@ function tell(line, reply) {
   } else el("status").textContent = reply.length <= 300 ? reply : "The terminal has the answer.";
 }
 
-async function run(line) {
+async function run(line, stay) {
   if (blocked()) return;
   busy = true;
   el("status").textContent = "";
@@ -618,7 +626,9 @@ async function run(line) {
     const asked = tree.some(item => item.ends);
     if (asked) lastReply = reply;
     menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
-    await refreshMenu(true);
+    const at = el("play").scrollTop;
+    await refreshMenu(true, stay || undefined);
+    if (stay) el("play").scrollTop = at; // The same place in the same list.
     clearTimeout(slow);
     el("status").textContent = "";
     if (!asked) tell(line, reply);
@@ -750,19 +760,19 @@ actDialog.onkeydown = event => {
   buttons[(at + delta + buttons.length) % buttons.length].focus();
 };
 
-function actLevel(title, choices, back) {
+function actLevel(title, choices, back, path = []) {
   el("act-title").textContent = title;
   actList.replaceChildren();
   const add = (label, select) => actList.append(noteButton(label, select));
-  const here = () => actLevel(title, choices, back);
+  const here = () => actLevel(title, choices, back, path);
   el("act-ask").hidden = true;
   for (const item of choices) {
     add(item.label, () => {
       if (item.ask) askWords(item, here);
-      else if (item.items) actLevel(item.sure || titleOf(item), item.items, here);
+      else if (item.items) actLevel(item.sure || titleOf(item), item.items, here, [...path, titleOf(item)]);
       else if (item.value === "back" && back) back();
       else if (walkFor(item.value)) { actDialog.close(); choose(item.value); } // To be watched on the map.
-      else openAct(item.value, actLook);
+      else openAct(item.value, actLook, "", item.stay ? path : []);
     });
   }
   actBack(back);
@@ -797,9 +807,9 @@ el("act-words").onkeydown = event => { // Enter sends, as at the terminal.
 // menu, so whatever is chosen happens there, and is told there too.
 let actLook = null;   // The square clicked, or null.
 let actEnds = "";     // What ends the question shown, if one is.
-async function openAct(line, look, said = "") {
+async function openAct(line, look, said = "", path = []) {
   if (blocked()) return;
-  const revision = ++actRevision;
+  const revision = ++actRevision, at = path.length ? actDialog.scrollTop : 0;
   actLook = look || null;
   actList.replaceChildren();
   actBack(null);
@@ -828,13 +838,14 @@ async function openAct(line, look, said = "") {
       if (look) await follow(); // What's there now, not before the turn.
     } else tree = await (await request("/menu")).json();
     if (revision !== actRevision) return;
-    showAct(tree, typeof line !== "string" && !look && said !== "");
+    showAct(tree, typeof line !== "string" && !look && said !== "", path);
+    if (at) actDialog.scrollTop = at;
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }
 }
 
-function showAct(tree, unasked) {
+function showAct(tree, unasked, path = []) {
   const ends = tree.find(item => item.ends);
   actEnds = ends ? ends.value : "";
   if (ends) { // A conversation, or which of several is meant: only these answer it.
@@ -856,7 +867,7 @@ function showAct(tree, unasked) {
     return;
   }
   const choices = local ? [...local.items, {label: "All commands…", items: tree.filter(item => !item.act)}] : tree;
-  actLevel(local ? "What's near me" : "Choose", choices);
+  reopen(choices, path, actLevel, local ? "What's near me" : "Choose");
 }
 
 // The menu's entries for these things, wherever they stand in it. The one
@@ -915,12 +926,14 @@ el("scrollback").onscroll = event => {
 };
 new ResizeObserver(followEnd).observe(el("scrollback"));
 
-// The font and text size chosen in Settings (cmd/sloptown/font.go).
+// The font, text size and tips chosen in Settings (cmd/sloptown/font.go, tips.go).
+const tipped = [...document.querySelectorAll("[title]")].map(button => [button, button.title]);
 async function applyStyle() {
   try {
     const style = await (await request("/style")).json();
     document.documentElement.dataset.font = style.font || "usual";
     document.documentElement.dataset.size = style.size || "normal";
+    for (const [button, tip] of tipped) style.tips === "off" ? button.removeAttribute("title") : button.title = tip;
     followEnd(); // Once now, and again when the new letters arrive.
     await document.fonts.ready;
     followEnd();
