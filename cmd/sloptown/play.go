@@ -585,7 +585,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 		}
 		if cmd.Action == simulation.ActionSpeak && cmd.question() == nil && cmd.Args.Speech == (simulation.SpeechLine{}) {
-			if err := s.loadLines(&cmd); err != nil {
+			if err := s.openTalk(&cmd); err != nil {
 				return err
 			}
 			if len(cmd.speech.options) == 0 && cmd.target.ref != "" {
@@ -678,11 +678,12 @@ func (s townSession) cameToTalk(out io.Writer, result simulation.Result, last st
 	if err != nil || rejection != "" {
 		return townCommand{}
 	}
-	if err := s.loadLines(&cmd); err != nil || len(cmd.speech.options) == 0 {
+	if err := s.openTalk(&cmd); err != nil || len(cmd.speech.options) == 0 {
 		return townCommand{}
 	}
 	options := cmd.speech.options // What answers why they came goes first.
-	if i := slices.IndexFunc(options, func(o promptOption) bool { return o.line == result.TalkAbout }); i > 0 {
+	if i := slices.IndexFunc(options, func(o promptOption) bool { return o.line == result.TalkAbout }); i >= 0 {
+		options[i].group = ""
 		cmd.speech.options = append([]promptOption{options[i]}, slices.Delete(slices.Clone(options), i, i+1)...)
 	}
 	if n := cmd.question(); n != nil {

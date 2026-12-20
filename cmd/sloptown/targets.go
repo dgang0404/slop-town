@@ -302,6 +302,23 @@ func (s townSession) loadTableLines(cmd *townCommand) error {
 	return nil
 }
 
+// openTalk loads what can be said to someone and folds a long list, for the
+// start of a conversation.
+func (s townSession) openTalk(cmd *townCommand) error {
+	if err := s.loadLines(cmd); err != nil {
+		return err
+	}
+	options := cmd.speech.options
+	choices := make([]simulation.DialogueChoice, len(options))
+	for i, o := range options {
+		choices[i] = simulation.DialogueChoice{Line: o.line, Words: o.label, Group: o.group}
+	}
+	for i, c := range sessionTown(s).OpeningChoices(choices) { // opening_menu.go
+		options[i].group = c.Group
+	}
+	return nil
+}
+
 // Continue with the same person, even when a namesake has moved closer.
 // A batch retry asks for the recorded number without redisplaying an old scene.
 func (s townSession) nextExchange(last townCommand) (townCommand, error) {
