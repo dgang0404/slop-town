@@ -81,6 +81,9 @@ func (b *Town) fillBuckets(bz *Business, day int64) {
 		}
 	}
 	stock := b.localCuttings(bz, day)
+	if b.plantTrade(bz) == "herb-shop" {
+		b.herbStock(stock)
+	}
 	for _, w := range b.waresOf(bz) {
 		if n := stock[w.Name]; n > 0 {
 			b.putOut(bz, w, n)

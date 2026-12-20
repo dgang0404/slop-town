@@ -125,6 +125,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
 		return effect
 	}
+	if effect, ok := b.herbTurn(id, e, tick); ok {
+		return effect
+	}
 	if effect, ok := b.giveFlowers(id, e, tick); ok {
 		return effect
 	}

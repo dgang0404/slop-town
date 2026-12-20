@@ -40,3 +40,21 @@ INSERT INTO shop_ware(kind,list_order,name,least,most) VALUES
  ('herb-shop',2,'bundle of chamomile',2,4),
  ('herb-shop',3,'bundle of lavender',2,4),
  ('herb-shop',4,'bundle of nettle',1,3);
+INSERT INTO pattern VALUES
+ ('herb-recipes','tea draught tonic'),
+ ('herb-tea','calming tea|mint chamomile'),
+ ('herb-draught','sleeping draught|lavender'),
+ ('herb-tonic','herbal tonic|nettle'),
+ ('herb-missing','You do not have what you need for that.'),
+ ('herb-quiet','The warmth takes the edge off things.'),
+ ('herb-still','You finish the {item}. Nothing feels different.'),
+ ('herb-drowsy','You finish the draught. Your eyelids feel heavy.'),
+ ('herb-sip','The last sip leaves a bitter taste.'),
+ ('herb-lift','For a moment the weight of the loss feels lighter.');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('herbs','ask about herbs or use a preparation you carry'),
+ ('herbs drink','drink a preparation from your belongings');
+INSERT INTO shop_ware(kind,list_order,name,least,most) VALUES
+ ('herb-shop',5,'calming tea',3,6),
+ ('herb-shop',6,'sleeping draught',4,7),
+ ('herb-shop',7,'herbal tonic',5,8);

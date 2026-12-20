@@ -16,7 +16,9 @@ func (b *Town) herbKind(name string) string {
 	}
 	return ""
 }
-func (b *Town) planted(name string) bool { return b.flowerKind(name) != "" || b.herbKind(name) != "" }
+func (b *Town) planted(name string) bool {
+	return b.flowerKind(name) != "" || b.herbKind(name) != "" || b.remedy(name) != ""
+}
 
 // A trade can be the starting workplace or a shop along the street.
 func (b *Town) plantTrade(shop *Business) string {

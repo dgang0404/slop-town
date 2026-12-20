@@ -204,6 +204,13 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		if event.Kind == "item_taken_discreetly" {
 			b.fineWork(event.ActorID, event.Tick)
 		}
+	case "remedy_taken":
+		item := b.Entities[event.Payload.Target]
+		if item.Placement.HolderID != event.ActorID || item.Gone || b.remedy(item.Name) != event.Payload.Body {
+			return fmt.Errorf("missing remedy")
+		}
+		b.makeGone(event.Payload.Target)
+		effect.entity, _ = b.remedyEffect(event.ActorID, event.Payload.Body, b.Entities[event.ActorID], event.Tick)
 	case "flower_explained":
 		effect.entity = b.Entities[event.ActorID]
 		effect.entity.AskedFlower = townDay(event.Tick)

@@ -606,6 +606,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if game := e.Payload.Contest; game != nil && primary.kind == "sport_watched" && primary.payload.Body == game.Name && nextTown.seesGame(actorID, *game) {
 				result.Message += "\n" + e.Payload.Body
 			}
+			if e.Kind == "tonic_eased" && e.ActorID == actorID {
+				result.Message += "\n" + nextTown.phrase("herb-lift", "The weight of the loss feels lighter.")
+			}
 			if e.Kind == "item_wilted" && e.Payload.HolderID == actorID {
 				result.Message += "\n" + nextTown.fillPhrase("flower-fade", "Your {item} has faded.", map[string]string{"item": nextTown.Entities[e.Payload.Target].Name})
 			}

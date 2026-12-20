@@ -899,6 +899,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return string(option.Action)
 	case simulation.ActionWildlife:
 		return "look for wildlife"
+	case simulation.ActionHerbs:
+		return "herbs " + option.Args.Body
 	case simulation.ActionFlowers:
 		return "flowers " + option.Args.Body
 	case simulation.ActionGarden:
@@ -1362,6 +1364,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Just type study.")
 		}
 		return simulation.ActionStudy, args, nil
+	case "herbs":
+		return simulation.ActionHerbs, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "flowers":
 		return simulation.ActionFlowers, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "garden":
