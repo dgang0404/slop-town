@@ -53,13 +53,15 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 
 ## Telling someone you're trans (owner, 20 December 2026)
 
-"they should tell you themselves". Not built yet.
+"they should tell you themselves". Built on 20 December 2026 (`telling.go`, `telling.sql`).
 
 - **They say it, once they trust you.** A trans person may bring it up in talk, by trust, closeness and how open they are by nature. Some say it early, some late, and some never. It's one of the things people share about their life, told in their own seeded words, with no scene made of it.
 - **Nobody notices or guesses.** The narration never says that a character noticed someone is trans, never hints at it from their looks or voice, and never says whether anyone can tell. "Passing" isn't in the game (owner: it "could be hurtful").
 - **Looks stay separate.** The build and face a closer look gives are seeded apart from identity, and so will hair and clothes be.
 - **What's told in trust stays private.** Townsfolk don't pass it on as news or a rumour.
 - **The same for the player,** who can tell someone they trust, or never do.
+- **As built.** How much trust it takes is seeded for each person, less for an outgoing one and more for a private one, and about one in six never say it. It's said only when nobody else is near enough to hear. Family, and couples from before the game began, already know. Whoever is told takes it kindly, and the two grow a little closer. No notebook holds it, so it can't be passed on. The player finds it under "Between the two of you…" with someone they know, and can thank whoever tells them. The Creep Sheet lists who someone has told.
+- **How often.** Over three weeks in four towns of five to eight trans people each, one to five tellings a town, the first on day 3.
 
 ## Maybe later: respect, resentment and empathy (owner, 18 December 2026)
 

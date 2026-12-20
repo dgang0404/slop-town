@@ -644,6 +644,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					if asksToWalk(e.Payload.Dialogue.Statement.Topic) {
 						result.TalkWith, result.TalkAbout = e.ActorID, WalkYesLine
 					}
+					if e.Payload.Dialogue.Statement.Topic == tellSelf {
+						result.TalkWith, result.TalkAbout = e.ActorID, TellThanksLine // telling.go
+					}
 				case hobbyAskIntent, hobbyInviteIntent, showAskIntent:
 					interrupted = true
 					line := nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go, hobby_show.go).

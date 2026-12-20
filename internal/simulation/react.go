@@ -53,6 +53,9 @@ func (b *Town) reactionsTo(e Event) []reaction {
 	if e.Payload.Dialogue.Statement.Intent == "bond" {
 		return b.bondReactions(e)
 	}
+	if telling(e.Payload.Dialogue.Statement.Topic) {
+		return b.tellingReactions(e) // telling.go
+	}
 	if e.Payload.Dialogue.Statement.Intent == "joke" {
 		return b.jokeReactions(e)
 	}

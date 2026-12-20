@@ -225,9 +225,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			b.declined(event.ActorID, event.Payload.Target, townDay(event.Tick))
 		}
 		b.applyBond(*event)
-		b.applyWalk(*event)  // walk_together.go
-		b.applyClose(*event) // close_company.go
-		b.applyOpen(*event)  // open_company.go
+		b.applyWalk(*event)    // walk_together.go
+		b.applyTelling(*event) // telling.go
+		b.applyClose(*event)   // close_company.go
+		b.applyOpen(*event)    // open_company.go
 		b.rememberExplanation(*event)
 		b.notePurpose(*event) // purposes.go
 		b.rememberJoke(*event)
