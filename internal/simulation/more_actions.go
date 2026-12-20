@@ -36,6 +36,8 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		}
 	}
 	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
+	offer(ActionRun, ActionArgs{})                  // running.go
+	offer(ActionRun, ActionArgs{Body: "stop"})
 	for _, t := range view.Targets {
 		if b.Entities[t.Ref].Kind != Actor {
 			continue
@@ -43,6 +45,7 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		args := ActionArgs{Target: t.Ref}
 		offer(ActionTrain, args)
 		offer(ActionWalkWith, args)
+		offer(ActionWalkWith, ActionArgs{Target: t.Ref, Body: "run"})
 		offer(ActionArrest, args)
 		for _, weapon := range b.weaponsKnownTo(view) {
 			for _, place := range []string{PlaceStreet, PlaceHome} {

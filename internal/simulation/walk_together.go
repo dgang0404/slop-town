@@ -27,6 +27,7 @@ type SharedWalk struct {
 	Other  string
 	Party  []string `json:",omitempty"`
 	Leads  bool     `json:",omitempty"`
+	Runs   bool     `json:",omitempty"` // A companion who said yes to running.
 	Place  string   `json:",omitempty"` // Where they're headed, when a townsperson leads: a business's floor.
 	Inside bool     `json:",omitempty"` // Headed in, not only to its door.
 	From   string   `json:",omitempty"` // The building they set out from.
@@ -42,6 +43,7 @@ type WalkAsk struct {
 	From   string
 	Place  string // Where they said they were going.
 	Inside bool   `json:",omitempty"`
+	Run    bool   `json:",omitempty"`
 	Join   bool   `json:",omitempty"` // They asked to come along, not to be followed.
 	Tick   int64
 }
@@ -53,6 +55,11 @@ var (
 	WalkYesLine = SpeechLine{Intent: "personal", Topic: walkTopic + "yes", Tone: "plain"}
 	WalkNoLine  = SpeechLine{Intent: "personal", Topic: walkTopic + "no", Tone: "plain"}
 )
+
+// asksToWalk reports whether a line asks for company, at any pace.
+func asksToWalk(topic string) bool {
+	return topic == walkTopic+"ask" || topic == walkTopic+"ask-run" || topic == walkTopic+"join"
+}
 
 // walkFree reports whether someone could set off on a walk now.
 func (b *Town) walkFree(id string) bool {
@@ -142,17 +149,20 @@ func (b *Town) mayMeetForWalk(id, other string) bool {
 
 // walkAnswer is someone's answer to being asked along: "yes", "no", or
 // "busy". They mean it for an hour or more, however often they're asked.
-func (b *Town) walkAnswer(id, asker string) string {
+func (b *Town) walkAnswer(id, asker string, run bool) string {
 	if !b.walkFree(id) {
 		return "busy"
 	}
-	return b.walkWelcome(id, asker, b.walkCompany(asker))
+	if run && !b.mayRun(b.Entities[id]) {
+		return "no"
+	}
+	return b.walkWelcome(id, asker, b.walkCompany(asker), run)
 }
 
 // walkWelcome is how someone feels about walking with whoever asks, and with
 // the others who'd be there. Nobody has to walk with someone they're at odds
 // with, and a crowd suits some more than others.
-func (b *Town) walkWelcome(id, asker string, others []string) string {
+func (b *Town) walkWelcome(id, asker string, others []string, run bool) string {
 	e := b.Entities[id]
 	friends := 0
 	for _, other := range append([]string{asker}, others...) {
@@ -170,9 +180,12 @@ func (b *Town) walkWelcome(id, asker string, others []string) string {
 	case out > 0 && out <= introvertedLevel:
 		crowd = -2 * len(others)
 	}
-	means := int64(b.rangeFor("walk/means/"+id, 60, 180))
-	if b.check("walk/answer/"+id+"/"+asker, uint64(b.now/means), b.rangeFor("walk/target/"+id, 8, 13)+modifier(e.Careful),
-		min(e.Affection[asker]/2, 4), e.Trust[asker]/2, modifier(e.Warm), modifier(b.outgoingNow(id)), modifier(b.charmNow(b.Entities[asker])), e.Mood, -e.Fatigue/2, crowd, friends) {
+	means, key, pace := int64(b.rangeFor("walk/means/"+id, 60, 180)), "walk/answer/", 0
+	if run {
+		key, pace = "run/answer/", b.runWelcome(id) // Asked another thing, they think again.
+	}
+	if b.check(key+id+"/"+asker, uint64(b.now/means), b.rangeFor("walk/target/"+id, 8, 13)+modifier(e.Careful),
+		min(e.Affection[asker]/2, 4), e.Trust[asker]/2, modifier(e.Warm), modifier(b.outgoingNow(id)), modifier(b.charmNow(b.Entities[asker])), e.Mood, -e.Fatigue/2, crowd, friends, pace) {
 		return "yes"
 	}
 	return "no"
@@ -191,7 +204,7 @@ func (b *Town) joinAnswer(id, asker string) string {
 			return "no"
 		}
 	}
-	return b.walkWelcome(id, asker, nil)
+	return b.walkWelcome(id, asker, nil, false)
 }
 
 // askedToWalk reports whether this person's question still waits for an answer.
@@ -230,13 +243,23 @@ func (b *Town) walkChoices(id, other string) []DialogueChoice {
 		if !b.walkFree(id) || !b.mayLead(other) {
 			return []DialogueChoice{no}
 		}
+		if b.Entities[id].WalkAsked.Run {
+			if !b.mayRun(b.Entities[id]) {
+				return []DialogueChoice{no}
+			}
+			return []DialogueChoice{line("yes", "run-yes", "Yes, let's run."), no}
+		}
 		return []DialogueChoice{line("yes", "yes", "Yes, let's walk."), no}
 	}
 	switch {
 	case slices.Contains(b.walkCompany(id), other):
 		return []DialogueChoice{line("part", "part", "I'll leave you here.")}
 	case b.mayAskToWalk(id, other):
-		return []DialogueChoice{b.walkAskChoice(id, other)}
+		choices := []DialogueChoice{b.walkAskChoice(id, other, false)}
+		if b.mayAskToRun(id) {
+			choices = append(choices, b.walkAskChoice(id, other, true))
+		}
+		return choices
 	case b.mayAskToJoin(id, other):
 		return []DialogueChoice{line("join", "join", "May I walk with you?")}
 	}
@@ -278,10 +301,24 @@ func (b *Town) walkGoal(id, other string, tick int64) (place string, inside bool
 	return b.walkPlace(id, other, tick)
 }
 
-func (b *Town) walkAskChoice(id, other string) DialogueChoice {
+// mayAskToRun reports whether someone could ask for a run instead: out of
+// doors, with the legs for it, and not in the middle of a walk.
+func (b *Town) mayAskToRun(id string) bool {
+	e := b.Entities[id]
+	return b.mayRun(e) && b.building(e.Placement.Cell) == "" && (e.WalkWith == nil || e.Running)
+}
+
+func (b *Town) walkAskChoice(id, other string, run bool) DialogueChoice {
 	c := DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: walkTopic + "ask", Tone: "plain"}}
 	place, _ := b.walkGoal(id, other, b.now)
+	if run {
+		c.Line.Topic = walkTopic + "ask-run"
+	}
 	switch {
+	case run && place != "":
+		c.Words = b.lineAt(walkTopic+"run-place", "Will you run with me to {place}?", map[string]string{"place": b.placeName(place)}, wordMoment{person: id, key: other, tick: b.now})
+	case run:
+		c.Words = b.walkLine(id, other, "run-ask", "Will you run with me?")
 	case place != "":
 		c.Words = b.lineAt(walkTopic+"ask-place", "Will you walk with me to {place}?", map[string]string{"place": b.placeName(place)}, wordMoment{person: id, key: other, tick: b.now})
 	case b.Entities[id].WalkWith != nil:
@@ -298,20 +335,27 @@ func (b *Town) walkTalk(id, other string, c DialogueChoice) spatialEffect {
 	told := ""
 	player := b.playerID()
 	switch c.Line.Topic {
-	case walkTopic + "ask":
+	case walkTopic + "ask", walkTopic + "ask-run":
+		run := c.Line.Topic == walkTopic+"ask-run"
 		if other == player {
 			x.Delivery = "pending"
 			break
 		}
-		x.Delivery = b.walkAnswer(other, id)
+		x.Delivery = b.walkAnswer(other, id, run)
 		switch x.Delivery {
 		case "yes":
 			x.Reply = b.walkLine(other, id, "yes", "Yes, let's walk.")
+			if run {
+				x.Reply = b.walkLine(other, id, "run-yes", "Yes, let's run.")
+			}
 			told = b.walkLine(id, other, "beside", "{who} comes along beside you.")
 		case "busy":
 			x.Reply = b.walkLine(other, id, "busy", "I can't just now.")
 		default:
 			x.Reply = b.walkLine(other, id, "no", "Not just now, thanks.")
+			if run {
+				x.Reply = b.walkLine(other, id, "run-no", "Not at a run. My legs won't have it.")
+			}
 		}
 	case walkTopic + "join":
 		if other == player {
@@ -365,7 +409,8 @@ func (b *Town) applyWalk(e Event) {
 		b.Entities[id] = me
 	}
 	switch x.Statement.Topic {
-	case walkTopic + "ask", walkTopic + "join":
+	case walkTopic + "ask", walkTopic + "ask-run", walkTopic + "join":
+		run := x.Statement.Topic == walkTopic+"ask-run"
 		join := x.Statement.Topic == walkTopic+"join"
 		me := b.Entities[id]
 		me.WalkAskDays = setDay(me.WalkAskDays, other, townDay(e.Tick))
@@ -373,7 +418,7 @@ func (b *Town) applyWalk(e Event) {
 		switch x.Delivery {
 		case "pending":
 			them := b.Entities[other]
-			them.WalkAsked = &WalkAsk{From: id, Join: join, Tick: e.Tick}
+			them.WalkAsked = &WalkAsk{From: id, Join: join, Run: run, Tick: e.Tick}
 			if !join {
 				them.WalkAsked.Place, them.WalkAsked.Inside = b.walkGoal(id, other, e.Tick)
 			}
@@ -385,6 +430,9 @@ func (b *Town) applyWalk(e Event) {
 			}
 			place, inside := b.walkGoal(id, other, e.Tick)
 			b.startWalk(id, other, place, inside, e.Tick)
+			if run {
+				b.startRun(id, other)
+			}
 		}
 	case walkTopic + "yes":
 		asked := b.Entities[id].WalkAsked
@@ -397,6 +445,9 @@ func (b *Town) applyWalk(e Event) {
 			}
 		case b.walkFree(id) && b.mayLead(other):
 			b.startWalk(other, id, asked.Place, asked.Inside, e.Tick)
+			if asked.Run {
+				b.startRun(other, id)
+			}
 		}
 	case walkTopic + "no":
 		answered()
@@ -433,6 +484,18 @@ func (b *Town) startWalk(leader, other, place string, inside bool, tick int64) {
 		}
 		b.Entities[id] = e
 	}
+}
+
+// startRun has two people who have just agreed to it set off at a run.
+func (b *Town) startRun(leader, other string) {
+	e := b.Entities[leader]
+	e.Running = b.mayRun(e)
+	b.Entities[leader] = e
+	them := b.Entities[other]
+	w := *them.WalkWith
+	w.Runs = true
+	them.WalkWith = &w
+	b.Entities[other] = them
 }
 
 // endWalk is a companion leaving the walk. The rest go on, if there are any.
@@ -500,8 +563,17 @@ func (b *Town) building(at CellPosition) string {
 	return ""
 }
 
+// walkAnswerRunning is whether someone already walking along cares to run.
+func (b *Town) walkAnswerRunning(id, leader string) string {
+	if !b.mayRun(b.Entities[id]) {
+		return "no"
+	}
+	others := slices.DeleteFunc(b.walkCompany(id), func(other string) bool { return other == leader })
+	return b.walkWelcome(id, leader, others, true)
+}
+
 // walkEnds is why a walk is over for a companion: "arrived", "due", "tired",
-// "time", "home", "lost" or "gone", or "" while it goes on.
+// "pace", "time", "home", "lost" or "gone", or "" while it goes on.
 func (b *Town) walkEnds(id string, tick int64) string {
 	w := b.Entities[id].WalkWith
 	if !slices.Contains(b.companions(w.Other), id) {
@@ -521,6 +593,9 @@ func (b *Town) walkEnds(id string, tick int64) string {
 		case e.Fatigue >= fatigueLimit:
 			return "tired"
 		}
+	}
+	if b.Entities[w.Other].Running && !w.Runs && id != b.playerID() && b.walkAnswerRunning(id, w.Other) != "yes" {
+		return "pace" // Nobody is made to run because the one in front does.
 	}
 	mine, theirs := b.Entities[id].Placement.Cell, b.Entities[w.Other].Placement.Cell
 	here, there := b.building(mine), b.building(theirs)
@@ -577,11 +652,15 @@ func (b *Town) advanceWalks(primary Event, events []Event, tick int64) []Event {
 		if why == "" {
 			mine, theirs := b.Entities[id].Placement.Cell, b.Entities[leader].Placement.Cell
 			apart := b.building(mine) != b.building(theirs) || mine.FloorID == theirs.FloorID && manhattanDistance(mine, theirs) > 8
-			if apart != (w.Apart > 0) {
+			runs := w.Runs || b.Entities[leader].Running // Those who won't have left by now.
+			if apart != (w.Apart > 0) || runs != w.Runs {
 				next := *w
-				next.Apart = 0
-				if apart {
-					next.Apart = tick
+				next.Runs = runs
+				if apart != (w.Apart > 0) {
+					next.Apart = 0
+					if apart {
+						next.Apart = tick
+					}
 				}
 				e := b.Entities[id]
 				e.WalkWith = &next
@@ -625,11 +704,11 @@ func (b *Town) advanceWalks(primary Event, events []Event, tick int64) []Event {
 var (
 	walkEndLines = map[string]string{
 		"arrived": "You and {who} are there.", "due": "{who} has somewhere to be, and leaves you here.",
-		"tired": "{who} is worn out, and stops here.", "time": "{who} has walked far enough, and says goodbye.",
+		"tired": "{who} is worn out, and stops here.", "pace": "{who} would sooner walk, and lets you run on.", "time": "{who} has walked far enough, and says goodbye.",
 		"home": "You part from {who} at the door.", "lost": "You've lost {who}.", "gone": "You're not walking with {who} any more.",
 	}
 	walkEndsMany = map[string]string{
-		"due": "{who} have somewhere to be, and leave you here.", "tired": "{who} are worn out, and stop here.",
+		"due": "{who} have somewhere to be, and leave you here.", "tired": "{who} are worn out, and stop here.", "pace": "{who} would sooner walk, and let you run on.",
 		"time": "{who} have walked far enough, and say goodbye.", "lost": "You've lost {who}.",
 	}
 )
@@ -701,12 +780,23 @@ func (b *Town) walkTurn(scope Scope, id string, e SpatialEntity, tick int64, act
 		return spatialEffect{}, true
 	}
 	effect, _ := b.walkTowards(id, e, next, dir, "", "", false)
+	if b.runs(id) && effect.kind == "actor_moved" { // A second square (running.go).
+		if next, dir, ok := b.routeStep(effect.entity.Placement.Cell, func(c CellPosition) bool { return c == bz.Outside }); ok {
+			if further, failure := b.walkTowards(id, effect.entity, next, dir, "", "", false); failure == nil && further.kind == "actor_moved" {
+				effect = further
+			}
+		}
+	}
 	return effect, true
 }
 
 // walkSilence is how long someone goes between remarks: less for the outgoing.
 func (b *Town) walkSilence(id string, w *SharedWalk) int64 {
-	return int64(b.rangeFor("walk/quiet/"+id, 4, 9) - modifier(b.outgoingNow(id)))
+	quiet := b.rangeFor("walk/quiet/"+id, 4, 9) - modifier(b.outgoingNow(id))
+	if b.runs(id) {
+		quiet += b.rangeFor("run/breath/"+id, 2, 5)
+	}
+	return int64(quiet)
 }
 
 // catchUp goes after whoever they're walking with, hurrying when they've
@@ -725,6 +815,9 @@ func (b *Town) catchUp(id string, e SpatialEntity, theirs CellPosition, act func
 	squares := 2
 	if e.WalkWith.Other == b.playerID() {
 		squares = max(squares, b.travelSquares()+1)
+	}
+	if b.Entities[e.WalkWith.Other].Running {
+		squares *= 2
 	}
 	var effect spatialEffect
 	for range squares {
@@ -759,7 +852,8 @@ func (b *Town) walkAskTurn(id, listener string, tick int64, planned spatialEffec
 	if b.Entities[other].WalkWith != nil {
 		return b.walkTalk(id, other, b.walkChoices(id, other)[0])
 	}
-	return b.walkTalk(id, other, b.walkAskChoice(id, other))
+	run := b.mayAskToRun(id) && b.keenRunner(id) && b.Entities[id].Fatigue <= 1 && b.chance("run/ask/"+id, uint64(townDay(tick)), 100, int64(b.rangeFor("run/asks/"+id, 30, 70)))
+	return b.walkTalk(id, other, b.walkAskChoice(id, other, run))
 }
 
 // walkInvite is a townsperson leading a walk asking someone they pass to come
@@ -772,7 +866,7 @@ func (b *Town) walkInvite(id string, tick int64) spatialEffect {
 	if other == "" {
 		return spatialEffect{}
 	}
-	return b.walkTalk(id, other, b.walkAskChoice(id, other))
+	return b.walkTalk(id, other, b.walkAskChoice(id, other, b.Entities[id].Running))
 }
 
 func (b *Town) walkGoalless(id string) bool { return b.Entities[id].WalkWith.Place == "" }
@@ -802,7 +896,7 @@ func (b *Town) walkPick(id, listener string, tick int64, fits func(string) bool)
 
 // planWalkWith is the walk command: asking someone, saying yes to someone who
 // asked, or keeping up with whoever is leading.
-func (b *Town) planWalkWith(view Observation, actor SpatialEntity, other string) (spatialEffect, *actionFailure) {
+func (b *Town) planWalkWith(view Observation, actor SpatialEntity, other string, run bool) (spatialEffect, *actionFailure) {
 	id := view.ObserverID
 	none := func() (spatialEffect, *actionFailure) {
 		return spatialEffect{}, b.actionUnavailable("fail-walk-with", "There's nobody here to walk with.")
@@ -812,6 +906,8 @@ func (b *Town) planWalkWith(view Observation, actor SpatialEntity, other string)
 	}
 	if w := actor.WalkWith; w != nil {
 		switch with := slices.Contains(b.walkCompany(id), other); {
+		case with && w.Leads && run:
+			return b.planRun(id, actor, false) // They run along, or drop out (walkEnds).
 		case with && w.Leads:
 			return spatialEffect{}, b.actionUnavailable("fail-walk-leading", "You're already walking together. Go where you like, and they'll come along.")
 		case with:
@@ -828,6 +924,16 @@ func (b *Town) planWalkWith(view Observation, actor SpatialEntity, other string)
 	choices := b.walkChoices(id, other)
 	if len(choices) == 0 || choices[0].Line.Topic == walkTopic+"no" {
 		return none()
+	}
+	if run && choices[0].Line.Topic == walkTopic+"ask" {
+		if !b.mayAskToRun(id) {
+			_, failure := b.planRun(id, actor, false)
+			if failure == nil {
+				failure = b.actionUnavailable("fail-run-walking", "You're walking with someone. Run first, and see who comes.")
+			}
+			return spatialEffect{}, failure
+		}
+		return b.walkTalk(id, other, choices[1]), nil
 	}
 	return b.walkTalk(id, other, choices[0]), nil // Asking, or the yes they're waiting for.
 }
@@ -902,7 +1008,9 @@ func (b *Town) walkRemark(before *Town, player string, tick int64) string {
 	next.Said = tick
 	m := wordMoment{person: id, key: player, tick: tick}
 	words := ""
-	if bz := b.passing(e.Placement.Cell); bz != nil && bz.FloorID != next.Passed && b.building(e.Placement.Cell) == "" {
+	if b.runs(id) {
+		words = b.lineAt(walkTopic+"run-remark", b.oneOf(runRemarks, id, tick), nil, m)
+	} else if bz := b.passing(e.Placement.Cell); bz != nil && bz.FloorID != next.Passed && b.building(e.Placement.Cell) == "" {
 		next.Passed = bz.FloorID
 		words = b.lineAt(walkTopic+"passing", b.oneOf(walkPassing, id, tick), map[string]string{"place": b.placeName(bz.FloorID)}, m)
 	} else {
@@ -910,7 +1018,11 @@ func (b *Town) walkRemark(before *Town, player string, tick int64) string {
 	}
 	e.WalkWith = &next
 	b.Entities[id] = e
-	return b.lineAt(walkTopic+"says", "As you walk, {who} says, “{words}”", map[string]string{"who": b.theName(id), "words": words}, m)
+	says, fallback := "says", "As you walk, {who} says, “{words}”"
+	if b.runs(id) {
+		says, fallback = "run-says", "Between breaths, {who} says, “{words}”"
+	}
+	return b.lineAt(walkTopic+says, fallback, map[string]string{"who": b.theName(id), "words": words}, m)
 }
 
 // What a companion says in a save made before walking.sql, which keeps its
@@ -935,6 +1047,9 @@ func (b *Town) passing(at CellPosition) *Business {
 }
 
 func (b *Town) validWalk(id string, e SpatialEntity) bool {
+	if e.Running && e.Kind != Actor {
+		return false
+	}
 	person := func(z string) bool { return z != id && b.Entities[z].Kind == Actor }
 	if a := e.WalkAsked; a != nil && (e.Kind != Actor || !person(a.From) || a.Tick <= 0 || !a.Join && b.businessOn(a.Place) == nil) {
 		return false

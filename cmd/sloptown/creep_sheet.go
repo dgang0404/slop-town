@@ -33,8 +33,10 @@ var showSheet = openBrowser
 const creepHelp = "Type creep sheet for the whole town on a page of its own, creep sheet here for everyone you can see, or creep sheet and a name for one person."
 
 type creepPerson struct {
-	Name  string
-	Facts []simulation.PersonFact
+	Name    string
+	Facts   []creepFact
+	Since   string // When it was last read, if it was.
+	Changes int
 }
 
 // creepAllowed reports whether a level has the Creep Sheet: easy and medium.
@@ -46,7 +48,7 @@ func creepAllowed(level string) bool {
 func wholeTown(town *simulation.Town, tick int64) []creepPerson {
 	var people []creepPerson
 	for _, id := range town.Residents() {
-		people = append(people, creepPerson{town.PersonName(id), town.WholePerson(id, tick)})
+		people = append(people, plainCreep(town.PersonName(id), town.WholePerson(id, tick)))
 	}
 	return people
 }
@@ -55,16 +57,29 @@ func wholeTown(town *simulation.Town, tick int64) []creepPerson {
 // sheet keeps to a handful of each.
 func writeCreepText(out io.Writer, p creepPerson, short bool) {
 	fmt.Fprintf(out, "%s\n", p.Name)
+	switch {
+	case p.Since != "" && p.Changes == 0:
+		fmt.Fprintf(out, "  Nothing has changed since %s.\n", p.Since)
+	case p.Since != "":
+		fmt.Fprintf(out, "  Changes are in brackets, since %s.\n", p.Since)
+	}
 	for _, f := range p.Facts {
-		items, more := f.Items, ""
-		long := len(items) > 10
-		if short && long { // The seven shadow sides and the abilities stay whole.
-			items, more = items[:5], fmt.Sprintf(", and %d more", len(items)-5)
+		kept, left := f.Items, 0
+		if short && len(kept) > 10 { // The seven shadow sides and the abilities stay whole.
+			kept, left = shortCreep(kept)
+		}
+		more := ""
+		if left > 0 {
+			more = fmt.Sprintf(", and %d more", left)
+		}
+		var items []string
+		for _, item := range kept {
+			items = append(items, item.String())
 		}
 		if f.Label == "Notebook" {
 			fmt.Fprintf(out, "  %s:\n    %s\n", f.Label, strings.Join(items, "\n    "))
 			if more != "" {
-				fmt.Fprintf(out, "    And %d older.\n", len(f.Items)-5)
+				fmt.Fprintf(out, "    And %d older.\n", left)
 			}
 			continue
 		}
@@ -88,14 +103,36 @@ func (s townSession) creepSheet(out io.Writer, line string) error {
 		return nil
 	}
 	tick := scene.Tick()
+	seenPath := creepSeenPath(s.currentSave())
+	readings := readCreepReadings(seenPath, town.Seed)
+	keep := func() {
+		if err := readings.save(seenPath); err != nil {
+			fmt.Fprintln(out, "This reading couldn't be kept to compare with next time.", err)
+		}
+	}
 	which := strings.TrimSpace(strings.TrimPrefix(line, "creep sheet"))
 	if which == "" {
-		path, err := saveCreepPage(creepPath(s.currentSave()), wholeTown(town, tick))
+		var people []creepPerson
+		since, changed := "", 0
+		for _, id := range town.Residents() {
+			p := readings.read(town, id, tick)
+			if people = append(people, p); p.Since != "" {
+				since = p.Since
+			}
+			if p.Changes > 0 {
+				changed++
+			}
+		}
+		path, err := saveCreepPage(creepPath(s.currentSave()), people)
 		if err != nil {
 			fmt.Fprintln(out, "Could not save the Creep Sheet.", err)
 			return nil
 		}
-		fmt.Fprintf(out, "The Creep Sheet has all %d people in town. It's a page of its own, saved as %s. No time has passed.\n", len(town.Residents()), path)
+		keep()
+		fmt.Fprintf(out, "The Creep Sheet has all %d people in town. It's a page of its own, saved as %s. No time has passed.\n", len(people), path)
+		if since != "" {
+			fmt.Fprintf(out, "Something has changed for %d of them since you last read it. It's marked on the page: search for the word changed to see only them.\n", changed)
+		}
 		if showSheet(path) != nil {
 			fmt.Fprintln(out, "It couldn't be opened from here: open that file in a browser.")
 		}
@@ -129,8 +166,9 @@ func (s townSession) creepSheet(out io.Writer, line string) error {
 		if i > 0 {
 			fmt.Fprintln(out)
 		}
-		writeCreepText(out, creepPerson{town.PersonName(id), town.WholePerson(id, tick)}, true)
+		writeCreepText(out, readings.read(town, id, tick), true)
 	}
+	keep()
 	return nil
 }
 
@@ -203,7 +241,7 @@ func runCreep(args []string, stdout, stderr io.Writer) int {
 	if *name != "" {
 		people = nil
 		for _, id := range peopleNamed(town, *name) {
-			people = append(people, creepPerson{town.PersonName(id), town.WholePerson(id, tick)})
+			people = append(people, plainCreep(town.PersonName(id), town.WholePerson(id, tick)))
 		}
 		if len(people) == 0 {
 			fmt.Fprintf(stderr, "nobody in town is called %s\n", *name)

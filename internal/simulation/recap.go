@@ -109,13 +109,15 @@ func (b *Town) dayRecap(actor string, story []StoryMoment, day int64) []RecapLin
 }
 
 // whereWords says where someone spent a stretch: “at home”, “on the street”,
-// “at the workplace”.
+// “on Back Lane”, “at the workplace”.
 func (b *Town) whereWords(actor, place string) string {
 	switch {
 	case place == "":
 		return ""
 	case place == b.StreetID:
 		return "on the street"
+	case b.sideStreetOn(place) != nil:
+		return "on " + b.streetNameOnFloor(place)
 	case b.homeOf(actor) != nil && b.homeOf(actor).FloorID == place:
 		return "at home"
 	}
