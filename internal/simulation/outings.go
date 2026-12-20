@@ -452,8 +452,11 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 	if e.OutingDay == day {
 		place = e.Outing
 	}
+	if b.sitsFirst(id, e, tick) {
+		return act(Proposal{Action: ActionRest}) // Tired: a sit down, then out (days_off.go).
+	}
 	if next, ok := b.secondOuting(id, e, tick); ok {
-		e, place, start = next, "", b.outingStart(id, day) // A free day: out again (days_off.go).
+		e, place, start = next, "", b.outingStart(id, day) // Out again, in the afternoon (days_off.go).
 		b.Entities[id] = e
 	}
 	if b.homeAt(at) == b.homeOf(id) {
@@ -518,6 +521,12 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if level := b.Entities[id].Loss.level(closedOff); level > 0 &&
 		b.chance("loss/home/"+id, uint64(townDay(tick)), uint64(100), int64(25*level)) {
+		return outingHome
+	}
+	if b.wantsQuiet(id, townDay(tick)) { // People have worn them out (days_off.go).
+		if b.pressing(id, needAir, tick) > b.pressing(id, needSolitude, tick) {
+			return outingWalk
+		}
 		return outingHome
 	}
 	if place := b.jobVisit(id, tick); place != "" {
