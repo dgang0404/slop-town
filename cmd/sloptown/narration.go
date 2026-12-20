@@ -2,6 +2,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"io"
 	"maps"
@@ -12,6 +13,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/view"
 )
 
 type turnNarrator struct {
@@ -120,6 +122,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		lines = append(lines, n.mark(message)) // Waking up ends a night's sleep, going in ends a walk home, and arriving ends a fast travel.
 	} else if cmd.Action == simulation.ActionSleep && strings.HasPrefix(message, "You lie down") || cmd.Action == simulation.ActionNap && message == n.town.NapBeginMessage() {
 		lines = append(lines, n.mark(message)) // Having walked to bed, lying down.
+	}
+	if cmd.Action == simulation.ActionExamine {
+		lines = append(lines, n.knownAndLooks(target, current)...)
 	}
 	for line := range strings.SplitSeq(news, "\n") {
 		// Name a lost destination once below, using its last visible description.
@@ -264,6 +269,12 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// On a long wait, the people who pass are gathered like those passed on
 	// a walk, so a busy street doesn't give each its own line (walk_notices.go).
 	waitingOn := n.notices != nil && cmd.Action == simulation.ActionWait && (cmd.continuation || turn.ContinueWalk)
+	arrivals := 0 // People new in view. In a crowd, who they are waits for a closer look (scene_text.go).
+	for _, obj := range current.Targets {
+		if _, seen := prior.Details[obj.Ref]; !seen && isPerson(current.Details[obj.Ref].State) {
+			arrivals++
+		}
+	}
 	for _, obj := range current.Targets {
 		passing := -1 // Where this person's notice is in lines, if they're passing on a long wait.
 		if cmd.Action == simulation.ActionHarvest && obj.Ref == turn.SelectedTarget {
@@ -309,14 +320,15 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				}
 			}
 		}
-		if now.Recognition != "" && now.Recognition != was.Recognition && !introduced[obj.Ref] && !n.known[obj.Ref+now.Recognition] {
+		crowded := !seen && arrivals >= crowdArrives
+		if now.Recognition != "" && !crowded && now.Recognition != was.Recognition && !introduced[obj.Ref] && !n.known[obj.Ref+now.Recognition] {
 			lines = append(lines, n.mark(now.Recognition))
 			if n.known == nil {
 				n.known = map[string]bool{}
 			}
 			n.known[obj.Ref+now.Recognition] = true // Said once, not each time they come back into view.
 		}
-		if moodKey := obj.Ref + "|mood|" + string(now.Mood); now.Expression == "" && now.MoodLook != "" && !n.known[moodKey] && moodsTold < moodsATurn {
+		if moodKey := obj.Ref + "|mood|" + string(now.Mood); now.Expression == "" && now.MoodLook != "" && !(crowded && now.Calm) && !n.known[moodKey] && moodsTold < moodsATurn {
 			moodsTold++
 			// A mood is slow: told once, and again only if it swings the
 			// other way, not each time someone sits down or stands up.
@@ -327,7 +339,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			n.known[moodKey] = true
 			delete(n.known, obj.Ref+"|mood|"+string(otherMood(now.Mood)))
 		}
-		if now.Expression != "" && now.Expression != was.Expression &&
+		if now.Expression != "" && now.Expression != was.Expression && !(crowded && now.Calm) && !slices.Contains(lines, n.mark(now.Expression)) &&
 			!(strings.HasSuffix(now.Expression, " is smiling.") && strings.Contains(turn.Message, "The "+obj.Name+" smiles")) {
 			// “The porter smiles and hands you the mirror” already shows the smile.
 			lines = append(lines, n.mark(now.Expression))
@@ -416,7 +428,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				lines[0] = "You " + n.mark(verb) + " " + rest
 			}
 		}
-		lines = countAlike(lines, n.town) // counted.go
+		lines = countAlike(view.FoldEggs(lines), n.town) // scene_text.go, counted.go
 		if n.notices != nil {
 			n.notices.write(out, lines, noticed, attached, passers, waitingOn, n.dim)
 		} else if n.pretty {
@@ -455,6 +467,32 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			}
 		}
 	}
+}
+
+// crowdArrives is how many people coming into view at once are a crowd.
+const crowdArrives = 3
+
+// knownAndLooks is what examining someone tells besides the finding: who they
+// are to you, and how they look. They may have walked off since.
+func (n *turnNarrator) knownAndLooks(ref string, scene simulation.Scene) []string {
+	d, ok := scene.Details[ref]
+	if !ok {
+		d = n.previous.Details[ref]
+	}
+	if !isPerson(d.State) {
+		return nil
+	}
+	var lines []string
+	for _, line := range []string{d.Recognition, cmp.Or(d.Expression, d.MoodLook)} {
+		if line != "" {
+			lines = append(lines, n.mark(line))
+		}
+	}
+	if n.known == nil {
+		n.known = map[string]bool{}
+	}
+	n.known[ref+d.Recognition], n.known[ref+"|mood|"+string(d.Mood)] = true, true // Not told again below.
+	return lines
 }
 
 func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string {

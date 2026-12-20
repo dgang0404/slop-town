@@ -120,6 +120,15 @@ A livelier town (owner, 19 December 2026):
   - The same four towns stayed as lively: 60% at home, 18% out, 2.4% sitting down in town, 0.6 places with three or more visitors, 10,644 conversations, 1,532 introductions, 8,432 moves in games and sports, 1,668 of hobby practice and 155 of football.
 - **Found, not from this:** `TestTownsfolkTalkAtTheTeaRoomTable`, a long test the short run skips, fails on `main` too: in seed 1's large town nobody sits at a tea room's table by one o'clock. For the next full check.
 
+A shorter look around (owner, 19 December 2026):
+
+- Looking around a busy street told eight lines of eggs and up to three for each person. The menus already folded these ([long lists fold](terminal.md#long-lists-fold-13-december-2026)); the description didn't.
+- **One rule for the page and the terminal** (`ShortText`, `internal/view/scene_text.go`). Six or more kinds of egg are one sentence: "The laying coop is full of eggs: hamburger, steak, meatloaf and five other kinds." Three or more people are told by where they are: "Felipe Delacroix and Pablo Blackwood are to the north."
+- **Who they are and a contented face wait for a closer look.** Trouble keeps its own line: someone upset, low, grieving, asleep or dead. One or two people are told in full.
+- **Examining someone now says who they are to you and how they look** (`knownAndLooks`, `narration.go`). It didn't before. Examining the coop counts its eggs, as it did.
+- The page now reads its description from the same turn as the terminal (`map_view.go`), so the two can't differ.
+- Stepping out among three or more people follows the same rule. People noticed on a walk still get a line each.
+
 Still open:
 
 - **Card games are hard to start.** Measured over a day in two large towns and a city: three free people were beside one shop's table for a few minutes a day in most places, so euchre and bridge are seldom offered. Poker, which needs one, was offered for hours. For the hobbies work (step 11).
