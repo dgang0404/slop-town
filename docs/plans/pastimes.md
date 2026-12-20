@@ -403,6 +403,8 @@ Dominoes and bingo are in `internal/simulation/dominoes.go` and `bingo.go`. The 
 - A game of dominoes ends when someone walks off, is due at work, or has sat over it for an hour or two. Until then its players stay at the table and aren't asked to another game. People walking together aren't drawn into either game.
 - Someone who has died can't be the caller.
 
+**Checked:** 20 December 2026, on `8f263b05`: `go vet` and the short tests for view, cmd, storage and bootstrap passed. Simulation passed but for `TestSavesFromBeforeTheCleanUpDontLoad`, which took any save one version back as too old; corrected, and passed by itself.
+
 **Still open:**
 - A toilet or meal prompt can repeat on each short bingo wait, and "carry on" is not a command.
 - Chess and draughts have the window; they still lack "Let my character play".
