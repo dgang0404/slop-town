@@ -342,6 +342,14 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			typed, line = resumed, resumed // Back to the wait that stopped (keep_waiting.go).
 		}
+		if line == "carry on" {
+			command, say := s.waits.carryOn()
+			if command == "" {
+				fmt.Fprintln(out, say)
+				continue
+			}
+			typed, line = command, command
+		}
 		switch line {
 		case "":
 			continue
@@ -889,7 +897,16 @@ func actionCommand(option simulation.ActionOption) string {
 		return "walk out with " + option.Args.Target
 	case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch:
 		return string(option.Action)
+	case simulation.ActionWildlife:
+		return "look for wildlife"
+	case simulation.ActionGarden:
+		return "garden " + option.Args.Body
+	case simulation.ActionPet:
+		return "pet " + option.Args.Body
 	case simulation.ActionBugs:
+		if option.Args.Body != "" {
+			return "bugs " + option.Args.Body
+		}
 		return "look for bugs"
 	case simulation.ActionToilet:
 		return "go to the toilet"
@@ -1343,7 +1360,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Just type study.")
 		}
 		return simulation.ActionStudy, args, nil
+	case "garden":
+		return simulation.ActionGarden, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "pet":
+		return simulation.ActionPet, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "bugs":
+		args.Body = strings.Join(rest, " ")
 		return simulation.ActionBugs, args, nil
 	case "toilet", "loo", "lavatory":
 		if len(rest) != 0 {
@@ -1388,6 +1410,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionUse, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "look":
+		if strings.Join(rest, " ") == "for wildlife" {
+			return simulation.ActionWildlife, args, nil
+		}
 		if strings.Join(rest, " ") == "for bugs" {
 			return simulation.ActionBugs, args, nil // bugs.go
 		}

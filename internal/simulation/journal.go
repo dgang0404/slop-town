@@ -312,9 +312,20 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 		}
 		if play, ok := b.playOf(actor, beats); ok {
 			for stage, tick := range play.Reached {
-				if i := slices.IndexFunc(ticks, func(t int64) bool { return t >= tick }); i >= 0 {
-					entries[i].Stage = b.playStageTitle(play.Play, stage)
+				i := slices.IndexFunc(ticks, func(t int64) bool { return t >= tick })
+				if i < 0 {
+					continue
 				}
+				// Two stages can be reached between one page and the next. Each
+				// keeps its chapter: the later one opens the page after.
+				for i+1 < len(entries) && entries[i].Stage != "" {
+					i++
+				}
+				title := b.playStageTitle(play.Play, stage)
+				if entries[i].Stage != "" {
+					title = entries[i].Stage + "; " + title // No page left.
+				}
+				entries[i].Stage = title
 			}
 			for i := range entries {
 				if entries[i].Opening == "" {

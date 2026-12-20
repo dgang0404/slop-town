@@ -97,7 +97,7 @@ func (g *CricketMatch) add(id string) {
 }
 
 func (b *Town) inCricket(id string) bool {
-	return b.Cricket != nil && b.Cricket.sideOf(id) >= 0
+	return teamOf(id, b.Cricket, b.OtherCricket) != nil
 }
 
 // onTheField names a kickabout at the far end of the street as the sports field.
@@ -155,7 +155,7 @@ func (b *Town) cricketOffered(id string) bool {
 	if !b.onField(id) || !b.footballFree(id, b.now) {
 		return false
 	}
-	g := b.Cricket
+	g := b.cricketFor(id)
 	if g != nil && g.Phase == "ask" && g.Asked == id {
 		return true
 	}
@@ -166,6 +166,30 @@ func (b *Town) cricketOffered(id string) bool {
 		return false
 	}
 	return len(b.cricketCompany(id, b.now)) > 0
+}
+
+// cricketFor is the match this person can answer or join: an invitation to
+// them first, then one with room, sooner with somebody they know.
+func (b *Town) cricketFor(id string) *CricketMatch {
+	var open *CricketMatch
+	for _, g := range matches(b.Cricket, b.OtherCricket) {
+		if g.Phase == "ask" && g.Asked == id {
+			return g
+		}
+		if g.Phase != "play" || len(g.players()) >= footballPlayersMax {
+			continue
+		}
+		if slices.ContainsFunc(g.players(), func(other string) bool { return b.knowsForTalk(id, other) }) {
+			return g
+		}
+		if open == nil {
+			open = g
+		}
+	}
+	if g := b.Cricket; open == nil && g != nil && g.Phase == "ask" {
+		return g
+	}
+	return open
 }
 
 func (b *Town) cricketCompany(id string, tick int64) []string {
@@ -180,7 +204,7 @@ func (b *Town) cricketCompany(id string, tick int64) []string {
 
 func (b *Town) planCricket(id, body string) (spatialEffect, *actionFailure) {
 	body = strings.TrimSpace(strings.ToLower(body))
-	g := b.Cricket
+	g := b.cricketFor(id)
 	if g != nil && g.Phase == "ask" && g.Asked == id {
 		if body == "no" {
 			return b.answerCricket(id, false)
@@ -191,7 +215,7 @@ func (b *Town) planCricket(id, body string) (spatialEffect, *actionFailure) {
 		return b.answerCricket(id, true)
 	}
 	if g != nil && g.Phase == "play" && g.sideOf(id) < 0 {
-		return b.joinCricket(id)
+		return b.joinCricket(id, g)
 	}
 	if g != nil || body != "" {
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-cricket", "Nobody here is free for a game.")}
@@ -249,14 +273,16 @@ func (b *Town) answerCricket(id string, yes bool) (spatialEffect, *actionFailure
 		b.beginCricket(g, b.now)
 		return b.cricketEffect(id, g, b.phrase("cricket-without", "The game goes on without you.")), nil
 	}
+	if len(g.players()) >= footballPlayersMax || !b.onField(id) || !b.footballFree(id, b.now) {
+		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-cricket", "Nobody here is free for a game.")}
+	}
 	g.add(id)
 	b.beginCricket(g, b.now)
 	return b.cricketEffect(id, g, b.fillPhrase("cricket-join", "{name} joins the game.", map[string]string{"name": b.theName(id)})), nil
 }
 
-func (b *Town) joinCricket(id string) (spatialEffect, *actionFailure) {
-	g := b.Cricket
-	if g == nil || g.Phase != "play" || len(g.players()) >= footballPlayersMax || !b.onField(id) {
+func (b *Town) joinCricket(id string, g *CricketMatch) (spatialEffect, *actionFailure) {
+	if g == nil || g.Phase != "play" || len(g.players()) >= footballPlayersMax || !b.onField(id) || !b.footballFree(id, b.now) {
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-cricket", "Nobody here is free for a game.")}
 	}
 	next := g.clone()
@@ -339,7 +365,7 @@ func (b *Town) cricketTurn(id string, tick int64, planned spatialEffect) spatial
 	if b.inCricket(id) {
 		return spatialEffect{}
 	}
-	if planned.kind != "" || b.Cricket != nil {
+	if planned.kind != "" || b.Cricket != nil && b.Cricket.Phase == "ask" {
 		return planned
 	}
 	return b.maybeStartCricket(id, tick)
@@ -395,19 +421,21 @@ func (b *Town) cricketOpening(g *CricketMatch) string {
 }
 
 func (b *Town) applyCricket(primary Event, events []Event, clock *Timeline) ([]Event, error) {
-	effect := b.dueCricket(clock.Tick())
-	if effect.kind == "" {
-		return events, nil
+	for _, match := range matches(b.Cricket, b.OtherCricket) {
+		effect := b.dueCricket(match, clock.Tick())
+		if effect.kind == "" {
+			continue
+		}
+		action := primary.child(primary.Sequence+uint64(len(events))+1, effect.entityID, "spatial", effect.kind, effect.payload)
+		if err := b.applySpatial(&action, effect, clock); err != nil {
+			return nil, err
+		}
+		events = append(events, action)
 	}
-	action := primary.child(primary.Sequence+uint64(len(events))+1, effect.entityID, "spatial", effect.kind, effect.payload)
-	if err := b.applySpatial(&action, effect, clock); err != nil {
-		return nil, err
-	}
-	return append(events, action), nil
+	return events, nil
 }
 
-func (b *Town) dueCricket(tick int64) spatialEffect {
-	g := b.Cricket
+func (b *Town) dueCricket(g *CricketMatch, tick int64) spatialEffect {
 	if g == nil {
 		return spatialEffect{}
 	}
@@ -531,10 +559,8 @@ func (b *Town) installCricket(g *CricketMatch, tick int64) {
 			}
 			b.cricketWarmth(saved, tick)
 		}
-		b.Cricket = nil
-		return
 	}
-	b.Cricket = saved
+	b.Cricket, b.OtherCricket = recordMatch(b.Cricket, b.OtherCricket, saved, saved.Phase)
 }
 
 func (b *Town) practiseCricket(id string, tick int64) {
@@ -583,7 +609,9 @@ func (b *Town) cricketHeard(viewer string, e Event) string {
 }
 
 func (b *Town) validCricket() error {
-	g := b.Cricket
+	return validateMatches(b.Cricket, b.OtherCricket, b.validateCricket)
+}
+func (b *Town) validateCricket(g *CricketMatch) error {
 	if g == nil {
 		return nil
 	}

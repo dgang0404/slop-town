@@ -51,6 +51,9 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		if s.waits != nil && s.waits.ok {
 			waits = append(waits, explained("Keep waiting", "keep waiting", "go on with the wait that stopped early"))
 		}
+		if s.waits != nil && s.waits.task != "" && !s.waits.game {
+			waits = append(waits, explained("Carry on", "carry on", "go back to what you were doing"))
+		}
 		waits = append(waits, explained("Wait an hour", "wait an hour", "it stops early if someone wants you or something happens"))
 		for _, when := range []string{"early morning", "morning", "noon", "afternoon", "evening", "late evening", "night"} {
 			waits = append(waits, menuChoice{label: "Wait until " + when, value: "wait until " + when})

@@ -7,8 +7,8 @@ import (
 )
 
 func (b *Town) boardInUse(cell CellPosition) bool {
-	for name, g := range b.Contests {
-		if boardGame(name) {
+	for _, g := range b.Contests {
+		if boardGame(g.Name) {
 			if at, _, ok := b.gameTable(g.Players[0]); ok && at == cell {
 				return true
 			}

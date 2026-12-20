@@ -16,6 +16,44 @@ import (
 type waitLeft struct {
 	args simulation.ActionArgs
 	ok   bool
+	task string // The command a need broke into, until something else is begun.
+	game bool   // It was a game or a moment's hobby, where the next move is the player's.
+}
+
+// carryOn answers "Stop for a bite to eat or carry on?": the command that
+// was under way, or a line to say when there's nothing to repeat.
+func (w *waitLeft) carryOn() (command, say string) {
+	if w != nil && w.ok {
+		command, _ = w.resume()
+		return command, ""
+	}
+	if w == nil || w.task == "" {
+		return "", "You aren't in the middle of anything."
+	}
+	command = w.task
+	w.task = ""
+	if w.game {
+		return "", "You carry on. Choose what to do next."
+	}
+	return command, ""
+}
+
+// rememberTask keeps the command a need broke into. Seeing to the need
+// leaves it there to go back to.
+func (w *waitLeft) rememberTask(cmd townCommand, r simulation.Result) {
+	if w == nil || r.Status != "accepted" {
+		return
+	}
+	if strings.Contains(r.Message, "carry on?") {
+		w.task = actionCommand(simulation.ActionOption{Action: cmd.Action, Args: cmd.Args})
+		w.game = simulation.MoveByMove(cmd.Action)
+		return
+	}
+	switch cmd.Action {
+	case simulation.ActionEat, simulation.ActionToilet, simulation.ActionRest, simulation.ActionWash, simulation.ActionTake, simulation.ActionMove:
+	default:
+		w.task = ""
+	}
 }
 
 // keepWaiting reports whether a line asks to go on with the last wait.

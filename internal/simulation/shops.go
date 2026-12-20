@@ -69,6 +69,40 @@ func (b *Town) waresOf(bz *Business) []catalog.Ware {
 	return wares
 }
 
+// sundries are things the base game's hobbies need. Every town can buy them.
+var sundries = []string{petFood, "bug net", "bug jar"}
+
+// stockSundries has one of the street's shops sell each sundry that none of
+// them would stock by its kind: sooner a shop that doesn't sell food.
+func (b *Town) stockSundries() {
+	var shops, dry []string
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		wares := b.waresOf(bz)
+		if b.notShop(bz) || len(wares) == 0 {
+			continue
+		}
+		shops = append(shops, bz.Kind)
+		if !slices.ContainsFunc(wares, func(w catalog.Ware) bool { return w.Food }) {
+			dry = append(dry, bz.Kind)
+		}
+	}
+	if len(dry) > 0 {
+		shops = dry
+	}
+	for _, name := range sundries {
+		at := slices.IndexFunc(b.CatalogWares, func(w catalog.Ware) bool { return w.Name == name })
+		if at < 0 || len(shops) == 0 || slices.ContainsFunc(b.Businesses, func(bz Business) bool {
+			return !b.notShop(&bz) && slices.ContainsFunc(b.waresOf(&bz), func(w catalog.Ware) bool { return w.Name == name })
+		}) {
+			continue
+		}
+		w := b.CatalogWares[at]
+		w.Kind = shops[seededSample(b.Seed, "shop/sundry/"+name, 0)%uint64(len(shops))]
+		b.CatalogWares = append(slices.Clip(b.CatalogWares), w)
+	}
+}
+
 // priceOf is what a ware costs at this shop today.
 func (b *Town) priceOf(bz *Business, name string, day int64) int64 {
 	for _, w := range b.waresOf(bz) {
@@ -202,10 +236,32 @@ func (b *Town) shoppersBuy(tick int64) {
 			if e.Hungry && b.feed(id, &e, bz, stock, names, tick) {
 				continue // A free meal, eaten there.
 			}
-			if seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
+			collector := b.bugFeeling(id) == bugsLoved
+			needPet := b.hasPet(id) && len(stock[petFood]) > 0 && b.petSupply(id) == ""
+			if !needPet && !collector && seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
 				continue
 			}
 			name := names[seededSample(b.Seed, "shop/what/"+id, uint64(day))%uint64(len(names))]
+			if needPet {
+				name = petFood
+			} else if collector {
+				net, jar := b.bugKit(id)
+				if !jar && len(stock["bug jar"]) > 0 {
+					name = "bug jar"
+				} else if !net && len(stock["bug net"]) > 0 {
+					name = "bug net"
+				} else if bugTool(name) || seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
+					continue
+				}
+			} else if bugTool(name) {
+				continue
+			}
+			if !needPet && name == petFood {
+				continue
+			}
+			if (bugTool(name) || name == petFood) && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
+				continue
+			}
 			price := b.priceOf(bz, name, day)
 			if e.Money-price < b.minutesOf(id, shopperKeeps) || len(stock[name]) == 0 {
 				continue
@@ -218,6 +274,11 @@ func (b *Town) shoppersBuy(tick int64) {
 			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
 			sold.ForSale = ""
+			if bugTool(name) || name == petFood {
+				sold.Placement = Placement{HolderID: id}
+				b.Entities[item] = sold
+				continue
+			}
 			b.Entities[item] = sold
 			b.makeGone(item) // Taken home, and out of the story.
 		}

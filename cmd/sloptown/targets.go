@@ -260,6 +260,7 @@ func (s townSession) execute(cmd townCommand) (result simulation.Result, err err
 		r, err := s.act(cmd)
 		if err != nil || !r.ContinueWalk {
 			s.waits.remember(cmd, r) // keep_waiting.go
+			s.waits.rememberTask(cmd, r)
 			return r, err
 		}
 		if steps++; cmd.Action == simulation.ActionApproach && steps >= maxFollowSteps {

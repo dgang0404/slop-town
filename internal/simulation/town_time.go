@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "slices"
+
 // Rules that once counted turns move onto town time one at a time. Each step
 // raises ClockRules, so a minute-clock save keeps the rules it was made with.
 const (
@@ -181,7 +183,13 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		actor.BusyWith, actor.BusyUntil, actor.ReadingFrom = "", 0, 0
 	}
 	busy = was.BusyWith == action && was.BusyUntil >= tick && b.longMinutes(action) > 0
-	if !busy && (was.BusyWith != action || tick > was.BusyUntil+1) {
+	// A game's next turn, or another look at a pet, isn't a fresh start
+	// while the need they were told of lasts.
+	quick := before.gameOf(actorID) != "" || quickHobby(action)
+	if quick && actor.Pause.Offered != "" && b.breakNeed(actorID, actor, tick, action, true) == "" {
+		actor.Pause.Offered = ""
+	}
+	if !busy && !quick && (was.BusyWith != action || tick > was.BusyUntil+1) {
 		actor.Pause.Offered = "" // A shift's next task straight after the last isn't a fresh start: they've had their answer.
 	}
 	b.exert(&actor, action)
@@ -205,8 +213,8 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		}
 	}
 	b.Entities[actorID] = actor
-	if b.tableTurn(action) || action == ActionBugs {
-		if game := b.gameOf(actorID); game != "" || action == ActionBugs {
+	if b.tableTurn(action) || quickHobby(action) {
+		if game := b.gameOf(actorID); game != "" || quickHobby(action) {
 			prompt := b.breakPrompt(actorID, &actor, action, tick)
 			b.Entities[actorID] = actor
 			return busy, false, prompt
@@ -226,6 +234,17 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		return busy, false, prompt
 	}
 	return busy, true, ""
+}
+
+// MoveByMove reports an action taken one choice at a time, so there is no
+// task to take up again after a break.
+func MoveByMove(action ActionKind) bool {
+	return quickHobby(action) || slices.Contains([]ActionKind{ActionCards, ActionBridge, ActionPoker, ActionFootball, ActionCricket, ActionSport, ActionDominoes, ActionBingo}, action)
+}
+
+// quickHobby is a moment's hobby, a minute at a time.
+func quickHobby(action ActionKind) bool {
+	return action == ActionBugs || action == ActionPet || action == ActionGarden || action == ActionWildlife
 }
 
 // A resident keeps to a long action the same way. They let their turns pass

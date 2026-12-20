@@ -158,6 +158,7 @@ func (parent Event) child(sequence uint64, actor, engine, kind string, payload E
 
 // A transfer identifies the item in Target and its new parent in HolderID or Destination.
 type EventPayload struct {
+	Pet               *Pet `json:",omitempty"`
 	Delta             int64
 	Stream            string
 	Value             uint64
@@ -604,6 +605,15 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			if game := e.Payload.Contest; game != nil && primary.kind == "sport_watched" && primary.payload.Body == game.Name && nextTown.seesGame(actorID, *game) {
 				result.Message += "\n" + e.Payload.Body
+			}
+			if line := nextTown.gardenWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
+			}
+			if line := nextTown.petWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
+			}
+			if line := nextTown.bugWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
 			}
 			if e.Kind == "football_played" {
 				if e.Payload.Football != nil && e.Payload.Football.Asked == actorID {

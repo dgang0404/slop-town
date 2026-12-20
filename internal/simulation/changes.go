@@ -44,6 +44,9 @@ func (b *Town) townChanges(tick int64) {
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
+		if e.Garden != nil {
+			b.growAtHome(id, e, tick)
+		}
 		if !e.Gone && e.PickedTick > 0 && tick-e.PickedTick >= b.minutesOf(id, wiltMinutes) {
 			b.makeGone(id)
 			b.note(id, "item_wilted", EventPayload{Target: id})
@@ -59,6 +62,7 @@ func (b *Town) townChanges(tick int64) {
 	b.breakRounds(tick)
 	b.holdGames(tick)
 	b.shopRounds(tick)
+	b.petRounds(tick)
 	b.loanRounds(tick)    // loans.go
 	b.purposeRounds(tick) // purposes.go
 	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= b.minutes(errandsMorning) {

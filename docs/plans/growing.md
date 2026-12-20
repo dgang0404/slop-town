@@ -70,3 +70,15 @@ Facts and recipes are written as our own sentences in the catalog's `.sql` files
 4. **Allotments,** with swaps and a seeded show day ([town calendar](town-calendar.md)).
 5. **Greenhouses** and hydroponics bays.
 6. **Recipes as data** (roadmap A8), then **the foodie pack:** dishes from many chains, the vegan versions, and kitchens and menus that empty when a chain breaks.
+
+## Roadmap step 11, owner decision
+
+Home gardens and window boxes use a short list of ordinary plants. Anyone can sow, water, weed, pick and share. Farms, orchards, allotments, greenhouses and the full produce data wait for step 18.
+
+### Step 11 home gardens built
+
+Houses have garden patches and other homes have window boxes. Each grower has one crop at a time. Cress, parsley, radishes and lettuce have separate seasons. Rain waters dry soil. Weeds, dry soil and the wrong season pause growth. Tend rolls for the next job using care, coordination and body needs. Watering, weeding and picking can also be chosen directly. A harvest is ordinary food that can be carried, eaten or given away.
+
+In seed 42, village and large, I sowed cress in the terminal and reopened both saves in Chrome at 375 and 1300 pixels to check the soil through the buttons. In both terminal games I weeded and watered, failed to pick early, then reopened, harvested and ate the cress. I sowed parsley in the village afterwards. No real screen reader tried. Four unattended days produced 88 acts of garden care, nine harvests across all four crops and one gift. I saw the gift in the event log and did not give a crop away by hand.
+
+The catalog rebuild and check, build, vet and short tests for simulation, terminal and lexicon passed. A misleading line about growth out of season was corrected and the lexicon checked again. No blocker for the small plots.
