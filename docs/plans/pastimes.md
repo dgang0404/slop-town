@@ -211,6 +211,11 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
   - On hard, the numbers go by and you have to keep up. Your card is read on request.
 - **Where:** the bingo hall or the village hall, one evening a week. Townsfolk come by habit and sit in the same seats.
 
+**Owner, 20 December 2026, by the question tool:**
+- **Dominoes:** double-six, two players, draw when you cannot play, first to empty the hand wins; a blocked game goes to the fewest pips left.
+- **Bingo money:** a small seeded stake for a card, and prizes from the pot for a line, two lines and a full house, keeping the same reserve poker uses so nobody spends what they need.
+- **Where bingo is held, until the named halls exist:** the pub if the town has one; otherwise the street table, which every town already has. A village often has no pub.
+
 ### Dominoes, draughts and chess (full games)
 - **The rules are centuries old.** Draughts comes first, being simplest, then chess.
 - **Moves are offered as a numbered list,** so two buttons are enough:
@@ -218,6 +223,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
   - "2 Take on e5".
 - **Townsfolk play with seeded strength.** A chess club meets weekly, and the club champion can be challenged.
 - **The board is told, not drawn,** for the screen reader: "board" reads the position row by row on request.
+- **Dominoes, as the owner chose on 20 December 2026:** double-six, two players, draw when you cannot play, first to empty the hand wins; a blocked game goes to the fewest pips left. Each hand stays private.
 
 ### Dance hall (short play, with a caller's dance as a full game)
 - **Asking someone to dance:**
@@ -364,8 +370,40 @@ Each is one branch with its own tests. The rules are tested like the card games:
 **Played live:** seed 42, large, easy. A hand of poker by hand, with the window opening, updating and closing. A hand by "Let my character play". A hand with `autoplay on`, which opened no window.
 
 **Still to do:**
-- the window for later games (draughts, skittles);
+- the window for later games (skittles);
 - the arcade machines;
 - the music.
 
 **Checked (14 December 2026):** the full suite passed, with an unchanged smoke hash. The euchre printout was read and recorded again: "Let my character play." ends every menu, and the window opens with the first hand, draws the board each turn and closes after the last line.
+
+## Built: dominoes and the weekly bingo evening (20 December 2026)
+
+Dominoes and bingo are in `internal/simulation/dominoes.go` and `bingo.go`. The words are in `internal/storage/lexicon/table_games.sql`. Draughts and chess already had numbered moves; they now open the same game window as the card games, in the terminal and on the page.
+
+**Dominoes:** double-six, two players, draw when you cannot play, first to empty the hand wins; a blocked game goes to the fewest pips left. Moves are a numbered list. Each hand stays private. The board is read out in words. "Let my character play" finishes the game. Townsfolk sit down by the same rules.
+
+**Bingo:** one evening a week, 19:00 to 21:00, numbers 1 to 90, a card of fifteen, a line, two lines, then a full house. You must claim. A missed or wrong claim gets a laugh. Easy adds "You can claim now."; hard does not. Calls are our own rhymes, one of two lists per caller, and the rhyme matches the number. A small seeded stake fills the pot; prizes come from the pot, keeping the poker reserve. Townsfolk come by habit. Until a hall exists, bingo is at the pub if the town has one, otherwise at the street table. Seed 42 village has no pub, so bingo is at the street table. Seed 42 large has a pub, so bingo is there.
+
+**Played live:**
+- Village seed 42, easy, terminal and page: bingo at the street table, with matching rhymes, a wrong claim laughed at, townsfolk missing and claiming, and the window opening and closing. Dominoes with Ivan Okafor: numbered moves, private hand, board in words, "Let my character play", window closed. A save was kept.
+- Large seed 42, easy, terminal and page: bingo at the pub on day 4. Rhymes matched (16 sweet sixteen, 38 candles on the cake, 45 halfway to ninety, 54 sweep the floor). Wrong house claim laughed. Walking out of the pub closed the window and dropped the seat; sitting again bought a new card. Townsfolk claimed a line, two lines and a full house. Dominoes at the Crumpet Street table on a surprise-me large town (no pub there): terminal and page, one move by hand, then "Let my character play". Chess and draughts windows opened on that large town with Sven Delacroix.
+- Easy remind did not appear in those evenings: on seed 42 the townsfolk claimed each prize before the player's card was ready. `TestBingoEasyRemind` covers the remind.
+
+**Left alone:**
+- Village seed 42, 11 days, player waiting: dominoes on days 1, 3, 4, 7, 9 and 10; bingo on day 4 (`bingo_played` 84) and day 11 (`bingo_played` 86). Clara Morales claimed a line on day 4; Ivan Okafor claimed two lines and a full house. On day 11 Ivan claimed a line, Marcus Morales claimed two lines and a full house.
+- Large seed 42, 8 days, player waiting: dominoes every day (196 to 295 plays). Bingo on day 4 (`bingo_played` 111): Dev Lindqvist claimed a line, Saffron Johansson two lines, Clara Reyes a full house.
+
+**Checked:** build, vet, and `go test -short` for `internal/simulation`, `internal/storage`, `internal/view` and `cmd/sloptown`. `TestLookingChangesNothing` passed. `python3 rebuild.py --check` matched. `TestTurnsWrittenTogetherAreTheSameSave` failed once with "invalid canonical workplace snapshot", then passed twice. The printouts were not recorded. No real screen reader was tried.
+
+**Fixed as it was merged (20 December 2026):**
+- Saves from before dominoes and bingo still open.
+- Bingo money is worked out from what each person has at that minute. Before, a player's full-house prize was lost, and the next number undid any pay or spending since the last one. The last to leave takes the pot.
+- Off easy, the numbered list no longer shows that a card is ready. The list is also made from the game after the move, so a prize just claimed isn't offered again.
+- A late claim is laughed at once, not at every number.
+- A game of dominoes ends when someone walks off, is due at work, or has sat over it for an hour or two. Until then its players stay at the table and aren't asked to another game. People walking together aren't drawn into either game.
+- Someone who has died can't be the caller.
+
+**Still open:**
+- A toilet or meal prompt can repeat on each short bingo wait, and "carry on" is not a command.
+- Chess and draughts have the window; they still lack "Let my character play".
+- Bingo's notice check uses the target `12` less the hidden bingo skill. Prize shares are a sixth of the pot for a line, a third for two lines, and the rest for a full house.

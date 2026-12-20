@@ -194,6 +194,8 @@ type EventPayload struct {
 	Cricket           *CricketMatch   `json:",omitempty"` // A game of cricket after this step (cricket.go).
 	Contest           *Contest        `json:",omitempty"`
 	Poker             *HoldemTable    `json:",omitempty"` // A hand of poker after this step (holdem.go).
+	Dominoes          *DominoGame     `json:",omitempty"` // A game of dominoes after this step (dominoes.go).
+	Bingo             *BingoNight     `json:",omitempty"` // The bingo evening after this step (bingo.go).
 	Viewers           string          `json:",omitempty"` // Who saw this person where they met and knows them, space-separated (faces_met.go).
 	Quiet             bool            `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 	Verdict           string          `json:",omitempty"` // How an accusation turned out (accuse.go).
@@ -632,6 +634,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				}
 			}
 			if line := nextTown.pokerHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
+			}
+			if line := nextTown.bingoHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
+			}
+			if line := nextTown.dominoHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line
 			}
 			if e.Kind == "actors_conversed" && e.Payload.Target == actorID {

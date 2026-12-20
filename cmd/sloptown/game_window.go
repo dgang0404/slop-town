@@ -26,10 +26,10 @@ const gameWindowWidth = 46
 const gameWindowFrame = 25 * time.Millisecond
 
 // gameWindowTitles names each game's window for the line that opens it.
-var gameWindowTitles = map[string]string{"poker": "The poker table", "euchre": "The euchre table", "bridge": "The bridge table"}
+var gameWindowTitles = map[string]string{"poker": "The poker table", "euchre": "The euchre table", "bridge": "The bridge table", "chess": "The chess board", "draughts": "The draughts board", "dominoes": "The dominoes table", "bingo": "The bingo card"}
 
 // cardGames are the games with a game window and "let my character play".
-var cardGames = []simulation.ActionKind{simulation.ActionPoker, simulation.ActionCards, simulation.ActionBridge}
+var cardGames = []simulation.ActionKind{simulation.ActionPoker, simulation.ActionCards, simulation.ActionBridge, simulation.ActionDominoes, simulation.ActionBingo}
 
 // autoplayCommand turns a move in a card game into "let my character play"
 // while autoplay is on (autoplay on / autoplay off).
@@ -113,13 +113,31 @@ func gameWindowText(g simulation.GameBoard) string {
 	}
 	rows = append(rows, wrapRow("Seats: ", strings.Join(seats, " · "))...)
 	if len(g.Hand) > 0 {
-		rows = append(rows, wrapRow("Your hand: ", cardFaces(g.Hand))...)
+		if g.Game == "dominoes" {
+			rows = append(rows, wrapRow("Your hand: ", strings.Join(g.Hand, " "))...)
+		} else {
+			rows = append(rows, wrapRow("Your hand: ", cardFaces(g.Hand))...)
+		}
+	}
+	for _, row := range g.Rows {
+		rows = append(rows, wrapRow("", row)...)
+	}
+	if len(g.Called) > 0 {
+		var calls []string
+		for _, n := range g.Called {
+			calls = append(calls, fmt.Sprint(n))
+		}
+		rows = append(rows, wrapRow("Called: ", strings.Join(calls, " "))...)
 	}
 	if len(g.Dummy) > 0 {
 		rows = append(rows, wrapRow("Dummy: ", cardFaces(g.Dummy))...)
 	}
 	if len(g.Table) > 0 {
-		rows = append(rows, wrapRow("On the table: ", cardFaces(g.Table))...)
+		if g.Game == "dominoes" {
+			rows = append(rows, wrapRow("On the table: ", strings.Join(g.Table, " "))...)
+		} else {
+			rows = append(rows, wrapRow("On the table: ", cardFaces(g.Table))...)
+		}
 	}
 	var extra []string
 	if g.Trumps != "" {

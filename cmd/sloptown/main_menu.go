@@ -205,9 +205,10 @@ Sleep: go home, then choose Sleep. You walk to your bed yourself.
 Rest: sit down where you are, when your legs are tired.`},
 	{"games", "How do I find a game?", "what you need for cards, boards and ball games", `A game appears under Games and sport when you're in the right place with the right people.
 Cards: stand beside a free table. Many shops have one, not only cafés and pubs. Euchre and bridge need three other people beside it who aren't working. Poker needs one, and money to stake.
-Chess and draughts: a free table. Darts and skittles: the pub.
+Chess, draughts and dominoes: a free table, with someone sitting there for dominoes. Darts and skittles: the pub.
+Bingo: one evening a week, at the pub if the town has one, otherwise at the street table.
 Football, cricket and other ball games: the sports field, with people there who are free.
-Try in the daytime: most people have gone home by evening. Three people free at one table is a lucky find, so poker is the easiest to start.`},
+Try in the daytime for cards and boards: most people have gone home by evening. Three people free at one table is a lucky find, so poker is the easiest to start. Bingo is in the evening.`},
 }
 
 func howTo(key string) menuChoice {
