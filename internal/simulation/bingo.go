@@ -591,7 +591,7 @@ func (b *Town) callBingo(g *BingoNight) string {
 }
 
 func (b *Town) bingoNotices(id string, g *BingoNight) bool {
-	target := 12 - b.tableSkill("bingo", id)
+	target := b.rangeFor("bingo/notice/"+id, 10, 14) - b.tableSkill("bingo", id)
 	return b.check("bingo/notice/"+id, uint64(g.Day)*100+uint64(len(g.Called)), target, b.eye(id), modifier(b.Entities[id].Perception), b.BodyModifier(id, b.now))
 }
 

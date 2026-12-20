@@ -52,6 +52,7 @@ var bugPhraseIDs = []string{"bugs-loved", "bugs-creepy", "bugs-none-about", "bug
 type TownBug struct {
 	catalog.Bug
 	Detail string
+	Record *Species `json:",omitempty"`
 }
 
 // chooseBugs gives the town its share of the catalog's creatures.
@@ -73,7 +74,7 @@ func (b *Town) chooseBugs(list []catalog.Bug, details []string) {
 	n := min(len(order), bugsLeast+int(seededSample(b.Seed, "bugs/count", 0)%(bugsMost-bugsLeast+1)))
 	b.Bugs = nil
 	for _, bug := range order[:n] {
-		b.Bugs = append(b.Bugs, TownBug{bug, details[seededSample(b.Seed, "bugs/detail/"+bug.ID, 0)%uint64(len(details))]})
+		b.Bugs = append(b.Bugs, TownBug{Bug: bug, Detail: details[seededSample(b.Seed, "bugs/detail/"+bug.ID, 0)%uint64(len(details))]})
 	}
 	slices.SortFunc(b.Bugs, func(x, y TownBug) int { return strings.Compare(x.ID, y.ID) })
 }
@@ -114,6 +115,12 @@ func (b *Town) bugsAbout(place string, tick int64) []TownBug {
 	wet := weather == "rain" || weather == "snow"
 	var about []TownBug
 	for _, bug := range b.Bugs {
+		if bug.Record != nil {
+			if bug.Seasons == season {
+				about = append(about, bug)
+			}
+			continue
+		}
 		if bug.Place == place && bug.Time == when && slices.Contains(strings.Fields(bug.Seasons), season) && (bug.Wet || !wet) {
 			about = append(about, bug)
 		}
@@ -167,6 +174,11 @@ func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect
 	}
 	where := map[string]string{"planter": b.phrase("bugs-where-planter", "in the planter"), "field": b.phrase("bugs-where-field", "in the grass"),
 		"wall": b.phrase("bugs-where-wall", "along the foot of the wall")}[place]
+	if actor.Collecting != nil {
+		next := *actor.Collecting
+		next.Seen = ""
+		actor.Collecting = &next
+	}
 	actor.BugSearches++
 	if actor.BugSearches%b.bugPace(id) == 0 && actor.BugSkill < bugSkillMost {
 		actor.BugSkill++
@@ -202,6 +214,12 @@ func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect
 	vars := map[string]string{"detail": found.Detail, "bug": found.Name, "where": where, "a": indefinite(found.Detail)}
 	effect.message = b.fillPhrase("bugs-found", fmt.Sprintf("You find %s %s %s %s.", vars["a"], found.Detail, found.Name, where), vars)
 	first := !slices.Contains(actor.BugsFound, found.ID)
+	if s := found.Record; s != nil {
+		effect.message = b.fillPhrase("species-found", "", map[string]string{"name": b.speciesName(s)})
+		if first {
+			effect.message += " " + b.specimenFact(s)
+		}
+	}
 	if first {
 		actor.BugsFound = append(slices.Clip(actor.BugsFound), found.ID)
 		effect.message += " " + b.phrase("bugs-first", "You've never found one before.")
@@ -214,6 +232,14 @@ func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect
 		}
 	case bugsCreepy:
 		effect.message += " " + b.phrase("bugs-creepy", "Your skin crawls, and you take a step back.")
+	}
+	var catch BugCatch
+	if actor.Collecting != nil {
+		catch = *actor.Collecting
+	}
+	if catch.Caught == "" {
+		catch.Seen, catch.At, catch.Until = found.ID, actor.Placement.Cell, b.now+b.minutesOf(id, seededNumber{"bug lingers", 1, 4})
+		actor.Collecting = &catch
 	}
 	effect.entity, effect.payload = actor, EventPayload{Body: found.ID}
 	return effect, nil
@@ -233,6 +259,13 @@ func (b *Town) bugLookTurn(id string, e SpatialEntity, tick int64, act func(Prop
 func (b *Town) validBugs() error {
 	seen := map[string]bool{}
 	for _, bug := range b.Bugs {
+		if s := bug.Record; s != nil {
+			if !s.Valid() || bug.ID != "taxon-"+s.ID || seen[bug.ID] || bug.Seasons != s.season() || bug.Rarity != 2 || (bug.Name != s.Common && bug.Name != s.Scientific) || bug.Name == "" {
+				return fmt.Errorf("invalid species %q", bug.ID)
+			}
+			seen[bug.ID] = true
+			continue
+		}
 		if bug.ID == "" || seen[bug.ID] || bug.Detail == "" || bug.Rarity < 1 || bug.Rarity > 3 || !slices.Contains([]string{"planter", "field", "wall"}, bug.Place) {
 			return fmt.Errorf("invalid bug %q", bug.ID)
 		}
@@ -241,6 +274,21 @@ func (b *Town) validBugs() error {
 	for id, e := range b.Entities {
 		if e.BugSkill < 0 || e.BugSkill > bugSkillMost || e.BugSearches < 0 || len(e.BugsFound) > len(b.Bugs) {
 			return fmt.Errorf("invalid bug finds for %q", id)
+		}
+		if c := e.Collecting; c != nil {
+			if c.InJar && c.Caught == "" || c.Seen != "" && c.Caught != "" || c.Until < 0 {
+				return fmt.Errorf("invalid catch for %q", id)
+			}
+			for _, key := range []string{c.Seen, c.Caught} {
+				if key != "" && !slices.Contains(e.BugsFound, key) {
+					return fmt.Errorf("unseen catch for %q", id)
+				}
+			}
+			for i, key := range c.Collection {
+				if !slices.Contains(e.BugsFound, key) || slices.Contains(c.Collection[:i], key) {
+					return fmt.Errorf("invalid collection for %q", id)
+				}
+			}
 		}
 		for i, found := range e.BugsFound {
 			if !seen[found] || slices.Contains(e.BugsFound[:i], found) {

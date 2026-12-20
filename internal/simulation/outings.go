@@ -125,6 +125,26 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
 		return effect
 	}
+	if effect, ok := b.gardenTurn(id, e, tick, act); ok {
+		return effect
+	}
+	if effect, ok := b.petTurn(id, e, tick, act); ok {
+		return effect
+	}
+	if effect, ok := b.bugDecision(id, e, tick, act); ok {
+		return effect
+	}
+	if effect, ok := b.fieldVisit(id, e, tick); ok {
+		if b.onField(id) {
+			if hunt, ok := b.bugLookTurn(id, e, tick, act); ok {
+				return hunt
+			}
+			if b.stopsForWildlife(id, e, tick) {
+				return act(Proposal{Action: ActionWildlife})
+			}
+		}
+		return effect
+	}
 	if effect, ok := b.hobbyTrip(id, e, tick, act); ok {
 		return effect // An evening out for a hobby (hobby_trip.go).
 	}
@@ -526,6 +546,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		if effect, ok := b.bugLookTurn(id, e, tick, act); ok {
 			return effect // On the field, a curious one looks for bugs now and then (bugs.go).
 		}
+		if b.stopsForWildlife(id, e, tick) {
+			return act(Proposal{Action: ActionWildlife})
+		}
 		return spatialEffect{}
 	case b.businessAt(at) != nil || b.homeAt(at) != nil:
 		return act(Proposal{Action: ActionGoOut}) // Out of the shop or the home first, then home.
@@ -559,6 +582,12 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		return outingHome
 	}
 	if place := b.jobVisit(id, tick); place != "" {
+		return place
+	}
+	if place := b.petErrand(id, tick); place != "" {
+		return place
+	}
+	if place := b.bugErrand(id, tick); place != "" {
 		return place
 	}
 	start := b.ClockMinute(tick)

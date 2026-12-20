@@ -229,7 +229,8 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		p.SupplyLinks = l.SupplyLinks
 		p.Lines = l.Lines
 	}
-	return m, p, nil
+	p.Species, err = readSpecies(root)
+	return m, p, err
 }
 
 // Load reads the chosen pack directories and orders them so each pack comes

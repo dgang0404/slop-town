@@ -387,3 +387,19 @@ The 13 focused sports tests and `go vet ./...` passed. The single final `go test
 I replayed and read `town-42-base-game.md`. The workplace crowd, late passers-by and bedtime account changed, so I recorded it again. A second run matched all 871 lines. The old script still tries to visit a café and talk to Mira Murphy in a town where that visit no longer works. Those replies already appear in the merged printout. I left the script and shops alone.
 
 The terminal checks used Down and Enter in a pseudo-terminal. Seed 42 gives the player an adult, so I watched the children and tested the playable roles using a seeded family in the simulation. I read the lines as text without running a screen reader.
+
+## Roadmap step 11, owner decision
+
+Add rounders, field hockey and archery on the existing field. Courts, greens, pools and combat sports wait.
+
+### Step 11 field games and simultaneous play
+
+Rounders uses short alternating deliveries, catches and throws to second or fourth. Hockey is a shootout, with a choice of side for the shot or save. Archery has solo and paired ends. Each choice plays a turn, including letting the character play. Shared contests now keep separate games of the same sport, including through breaks and saves.
+
+Seed 42, with terminal commands and saved games reopened in Chrome at 375 and 1300 pixels. The village declined both team games and I finished solo archery. In the large town I beat Mei Haddad at hockey 2–0 in the terminal. Using the page buttons I lost rounders to Ruth Reyes 2–0 and hockey to Thaddeus Zielinski 3–0. The saved events included two simultaneous hockey games, two archery sessions and three games of hopscotch. No real screen reader was tried.
+
+Initially nobody finished any of the new games in three unattended days in town 42. After adding evening trips for free townsfolk the same 4,320 minutes produced six completed archery sessions, three rounders games and two shootouts.
+
+Football and cricket now keep additional matches and advance each separately. An existing availability gap could count a footballer as free to play elsewhere. Membership now covers all matches. Tests covered independent team matches and finishing either one. I did not manually join a second football or cricket match. The existing join command still targets the first match.
+
+The changed evening routine exposed an assumption in TestGriefSharedDrawsTogether. On seed 4 the pair clash and take two meals to warm by a step. The test now checks both halves for such a pair. The relationship rules are unchanged. Build, vet, focused tests including looking without changing anything, the catalog rebuild and check, and the short tests for simulation and lexicon passed. The final simulation run took 1,182 seconds. A repeat of the unattended run gave the same counts.

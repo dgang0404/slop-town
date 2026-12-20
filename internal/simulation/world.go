@@ -72,6 +72,8 @@ type SpatialEntity struct {
 	CricketSkill         int               `json:",omitempty"` // Private skill at cricket, from games finished (cricket.go).
 	BugSkill             int               `json:",omitempty"` // Private skill at finding bugs, from looking (bugs.go).
 	BugSearches          int               `json:",omitempty"`
+	Garden               *HomeGarden       `json:",omitempty"`
+	Collecting           *BugCatch         `json:",omitempty"`
 	BugsFound            []string          `json:",omitempty"` // The town's bugs this person has found, by ID, first find first.
 	CricketSessions      int               `json:",omitempty"`
 	CricketTick          int64             `json:",omitempty"`
@@ -317,6 +319,8 @@ type Town struct {
 	CatalogBusinesses    []BusinessKind                 `json:",omitempty"` // Street places and jobs from the catalog.
 	CatalogWares         []catalog.Ware                 `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
 	PlaceWork            map[string][]catalog.PlaceTask `json:",omitempty"` // The work at each kind of place in town, from the catalog (place_work.go).
+	Pets                 []Pet                          `json:",omitempty"`
+	PetKinds             map[string]PetKind             `json:",omitempty"`
 	Bugs                 []TownBug                      `json:",omitempty"` // The town's own creatures (bugs.go).
 	Setting              string                         `json:",omitempty"` // The era the seed picked, from the catalog (setting_era.go).
 	SettingYears         [2]int                         `json:",omitzero"`  // How long its oldest place has stood: least and most years (setting_era.go).
@@ -391,7 +395,9 @@ type Town struct {
 	ShowDay              int64                       `json:",omitempty"` // The town day a performance was last started.
 	ShowOffer            string                      `json:",omitempty"` // A hobby the player can perform just now.
 	ShowUntil            int64                       `json:",omitempty"` // The last tick that offer lasts.
+	OtherFootball        []*Kickabout                `json:",omitempty"`
 	Football             *Kickabout                  `json:",omitempty"` // A kickabout, if one is being played (football.go).
+	OtherCricket         []*CricketMatch             `json:",omitempty"`
 	Cricket              *CricketMatch               `json:",omitempty"` // A game of cricket on the sports field (cricket.go).
 	Poker                *HoldemTable                `json:",omitempty"` // A hand of poker at a table (holdem.go).
 	SideStreets          []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
@@ -694,6 +700,10 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.seedHobbies()
 		b.seedTrades()
 		b.chooseGuide()
+		b.stockSundries() // shops.go
+		if err := b.seedPets(); err != nil {
+			return nil, err
+		}
 		if len(setup.Given) > 0 {
 			err = b.addGiven(setup.Given) // given.go
 		}
@@ -816,6 +826,9 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid workplace identity")
 	}
 	if err := b.validHistory(); err != nil {
+		return err
+	}
+	if err := b.validPets(); err != nil {
 		return err
 	}
 	if err := b.validBugs(); err != nil { // bugs.go
@@ -1079,6 +1092,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validHunger(id, e); err != nil { // hunger.go
+			return err
+		}
+		if err := b.validGarden(id, e); err != nil {
 			return err
 		}
 		if err := b.validFood(id, e); err != nil { // eating.go

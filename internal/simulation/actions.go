@@ -62,9 +62,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			add(action, args)
 		}
 	}
-	if name := b.playingSport(actorID); name != "" {
-		for _, move := range b.Contests[name].choices() {
-			add(ActionSport, ActionArgs{Body: name + " " + move})
+	if g, ok := b.Contests[b.playingSport(actorID)]; ok {
+		for _, move := range g.choices() {
+			add(ActionSport, ActionArgs{Body: g.Name + " " + move})
 		}
 		return options, nil
 	}
@@ -193,8 +193,20 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 
 	offer(ActionSearch, ActionArgs{}) // look_around.go
 
+	if b.canWatchWildlife(actorID) {
+		offer(ActionWildlife, ActionArgs{})
+	}
+	for _, choice := range b.gardenOptions(actorID) {
+		offer(ActionGarden, ActionArgs{Body: choice})
+	}
+	for _, choice := range b.petOptions(actorID) {
+		add(ActionPet, ActionArgs{Body: choice.command()})
+	}
 	if len(b.Bugs) > 0 && b.bugPlace(actorID, view) != "" {
 		offer(ActionBugs, ActionArgs{}) // bugs.go
+	}
+	for _, move := range b.bugChoices(actorID) {
+		offer(ActionBugs, ActionArgs{Body: move})
 	}
 	if b.businessAt(b.Entities[actorID].Placement.Cell) != nil {
 		offer(ActionApply, ActionArgs{})
@@ -224,7 +236,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, name := range sportNames {
 		if b.canWatchSport(actorID, name) {
 			add(ActionSport, ActionArgs{Body: name + " watch"})
-		} else if b.sportOffered(actorID, name) {
+		}
+		if b.sportOffered(actorID, name) {
 			add(ActionSport, ActionArgs{Body: name})
 		}
 	}

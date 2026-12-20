@@ -1,0 +1,14 @@
+# Species evidence
+
+The candidate table joins the following sources. No photographs, copied descriptions, observer names or precise coordinates are included. The table may be reused under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The CC0 inputs remain available under their own terms.
+
+* Bánki, O., Roskov, Y., Hernández Robles, D. R., Plata Corredor, C. A., Döring, M., Ower, G., Hobern, D., Örn, A., Pape, T., DeWalt, R. E., Miller, J., Orrell, T., Aalbu, R., Abbott, J., Aedo, C., Aescht, E., Alexander, S., Alonso-Zarazaga, M. A., Alvarez, B., et al. (2026). [Catalogue of Life, 2026 Base](https://doi.org/10.48580/dgzzv). Catalogue of Life Foundation, Amsterdam, Netherlands. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). From ChecklistBank dataset 317052 we retained accepted species names and identifiers matching the observation and Wikidata. We discarded ambiguous matches and omitted authorship.
+* [Wikidata contributors](https://www.wikidata.org/wiki/Wikidata:Licensing), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Taxon names (P225), parent taxa (P171), Catalogue of Life IDs (P10585) and English common names (P1843). The taxon and parent columns contain Wikidata item IDs. A parent is retained only when its name matches the genus of the binomial.
+* Telfer, A. (2019). [Centre for Biodiversity Genomics – Canadian Specimens](https://doi.org/10.15468/mbwnw9). Version 1.5, University of Guelph, via GBIF. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Code CAN, dataset f9a70dab-004b-45ad-90cb-24d8ff645b44.
+* Vargas, M. (2016). [Insecta of Costa Rica (INBio)](https://doi.org/10.15468/mykn0u). Version 1.7, Instituto Nacional de Biodiversidad, Costa Rica, via GBIF. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Code CR, dataset 3e9817c1-8302-4955-87e3-a408db0ea379.
+
+Each row cites one specimen by dataset and occurrence ID. The observation gives evidence for one country and one month. Dates separated by a slash represent an interval within that month. A single observation cannot establish rarity, the full range, preferred habitat, activity hours or absence at other times. Blanks mean unknown.
+
+Run `python3 scripts/gather-bugs.py CACHE` from the repository root, with a fresh directory outside the repository for CACHE. Repeat with the same directory to resume interrupted queries. The archives are pinned by digest. Wikidata changes over time. Keep the table with these credits when distributing it.
+
+The import writes `evidence.tsv` in CACHE. Compare it with `species.tsv` before replacing the pack table. The final column records the specimen's class. Blank times include malformed values such as dates entered as clock readings. The game uses the country and month, leaving habitat and hour out of its account.

@@ -14,14 +14,14 @@ func (b *Town) gameOf(id string) ActionKind {
 	if b.Poker != nil && b.Poker.seatOf(id) >= 0 {
 		return ActionPoker
 	}
-	if b.Football != nil && slices.Contains(b.Football.players(), id) {
+	if b.inFootball(id) {
 		return ActionFootball
 	}
-	if b.Cricket != nil && slices.Contains(b.Cricket.players(), id) {
+	if b.inCricket(id) {
 		return ActionCricket
 	}
 	if name := b.playingSport(id); name != "" {
-		return ActionKind(name)
+		return ActionKind(b.Contests[name].Name)
 	}
 	if b.inDominoes(id) {
 		return ActionDominoes
@@ -46,9 +46,9 @@ func (b *Town) gamePaused(id string, tick int64) bool {
 	case ActionPoker:
 		return b.groupAway(b.Poker.Seats[:], tick)
 	case ActionFootball:
-		return b.groupAway(b.Football.players(), tick)
+		return b.groupAway(teamOf(id, b.Football, b.OtherFootball).players(), tick)
 	case ActionCricket:
-		return b.groupAway(b.Cricket.players(), tick)
+		return b.groupAway(teamOf(id, b.Cricket, b.OtherCricket).players(), tick)
 	default:
 		if g, ok := b.Contests[b.playingSport(id)]; ok {
 			return b.groupAway(g.Players[:], tick)
@@ -59,17 +59,21 @@ func (b *Town) gamePaused(id string, tick int64) bool {
 
 // The next play and the end move together. Nothing is played out during a break.
 func (b *Town) holdGames(tick int64) {
-	if g := b.Football; g != nil && g.Phase == "play" && b.groupAway(g.players(), tick) {
-		next := g.clone()
-		next.Next++
-		next.Until++
-		b.Football = next
+	for _, g := range matches(b.Football, b.OtherFootball) {
+		if g.Phase == "play" && b.groupAway(g.players(), tick) {
+			next := g.clone()
+			next.Next++
+			next.Until++
+			b.installFootball(next, tick)
+		}
 	}
-	if g := b.Cricket; g != nil && g.Phase == "play" && b.groupAway(g.players(), tick) {
-		next := g.clone()
-		next.Next++
-		next.Until++
-		b.Cricket = next
+	for _, g := range matches(b.Cricket, b.OtherCricket) {
+		if g.Phase == "play" && b.groupAway(g.players(), tick) {
+			next := g.clone()
+			next.Next++
+			next.Until++
+			b.installCricket(next, tick)
+		}
 	}
 }
 func (b *Town) tableTurn(action ActionKind) bool {

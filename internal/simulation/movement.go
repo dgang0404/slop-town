@@ -163,7 +163,25 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 
 		return spatialEffect{kind: "actor_listened", message: b.listenMomentMessage(), entityID: view.ObserverID, entity: actor}, nil
+	case ActionWildlife:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.actionUnavailable("wild-inside", "Go outside to look for wildlife.")
+		}
+		return b.watchWildlife(view.ObserverID)
+	case ActionGarden:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.actionUnavailable("garden-fail", gardenFail)
+		}
+		return b.gardenAction(view.ObserverID, args.Body)
+	case ActionPet:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.actionUnavailable("pet-failed", petFail)
+		}
+		return b.petAction(view.ObserverID, args.Body)
 	case ActionBugs:
+		if args.Body != "" && !p.ByName && args == (ActionArgs{Body: args.Body}) {
+			return b.bugAction(view.ObserverID, args.Body)
+		}
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-search-args", "Search takes no arguments.")
 		}

@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"slices"
+	"strings"
+)
+
+const ActionWildlife ActionKind = "wildlife"
+
+var wildlifeIDs = []string{"wild-kinds", "wild-sparrow", "wild-fox", "wild-squirrel", "wild-pigeon", "wild-inside", "wild-miss", "wild-quiet"}
+
+type wildRoutine struct {
+	kind           string
+	active, stages []string
+}
+
+// Draw the town's species before checking the time, so the inhabitants
+// don't change when night falls. No observation advances their rounds.
+func (b *Town) wildResidents() []wildRoutine {
+	var animals []wildRoutine
+	for _, kind := range strings.Fields(b.phraseBody("wild-kinds", "")) {
+		row := strings.Split(b.phraseBody("wild-"+kind, ""), "|")
+		if len(row) < 3 || row[0] != "all" && !slices.Contains(strings.Fields(row[0]), b.Setting) {
+			continue
+		}
+		animals = append(animals, wildRoutine{kind, strings.Split(row[1], ","), row[2:]})
+	}
+	if len(animals) == 0 {
+		return nil
+	}
+	count := b.rangeFor("wild/kinds", 1, len(animals))
+	for i := range count {
+		j := b.rangeFor("wild/pick/"+animals[i].kind, i, len(animals)-1)
+		animals[i], animals[j] = animals[j], animals[i]
+	}
+	return animals[:count]
+}
+
+// A street has its own local animals. Two people there at the same
+// minute can see the same behaviour even if one of them misses it.
+func (b *Town) wildStage(a wildRoutine, street string, tick int64) string {
+	if !slices.Contains(a.active, b.timeOfDay(tick)) {
+		return ""
+	}
+	key := street + "/" + a.kind
+	span := b.minutesOf(key, seededNumber{"animal pauses", 2, 7})
+	phase := b.rangeFor("wild/phase/"+key, 0, len(a.stages)-1)
+	line := a.stages[(int(tick/span)+phase)%len(a.stages)]
+	if line == "-" {
+		return ""
+	}
+	return line
+}
+
+func (b *Town) canWatchWildlife(id string) bool {
+	return b.MinuteClock && b.outdoors(b.Entities[id].Placement.Cell) && b.Phrases["wild-kinds"] != ""
+}
+
+func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
+	if !b.canWatchWildlife(id) {
+		return spatialEffect{}, b.actionUnavailable("wild-inside", "Go outside to look for wildlife.")
+	}
+	e := b.Entities[id]
+	result := spatialEffect{entityID: id, entity: e, kind: "wildlife_watched", message: b.phrase("wild-quiet", "")}
+	for _, a := range b.wildResidents() {
+		line := b.wildStage(a, e.Placement.Cell.FloorID, b.now)
+		if line == "" {
+			continue
+		}
+		if !b.check("wild/notice/"+id+"/"+a.kind, uint64(b.now), b.numberOf(a.kind, seededNumber{"wild caution", 9, 16}), b.eye(id), modifier(e.Curious), b.BodyModifier(id, b.now)) {
+			result.message = b.phrase("wild-miss", "")
+			continue
+		}
+		result.kind = "wildlife_seen"
+		result.payload.Body = a.kind
+		result.message = line
+		break
+	}
+	return result, nil
+}
+
+func (b *Town) stopsForWildlife(id string, e SpatialEntity, tick int64) bool {
+	if !b.canWatchWildlife(id) || seededSample(b.Seed, "wild/when/"+id, uint64(tick))%uint64(b.numberOf(id, seededNumber{"wild stroll", 6, 18})) != 0 ||
+		b.onShift(id) || b.grieving(id) || b.residentBusy(id, tick) || b.gameOf(id) != "" || e.needsToilet(tick) || b.exhausted(e) {
+		return false
+	}
+	return b.check("wild/curious/"+id, uint64(tick), b.numberOf(id, seededNumber{"wild interest", 9, 16}), modifier(e.Curious), b.BodyModifier(id, tick))
+}
