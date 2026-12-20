@@ -48,6 +48,13 @@ window, press Up or Down to see what you can do and Enter to choose it. In
 both you can type what you want to do: "look", "go out", "go to work", "wait
 an hour". "help" lists the commands, and "quit" leaves.
 
+Colours pick out names, speech, places and what you can type. When something
+stops you and wants an answer, it's told last with a label such as "Someone
+wants you:". "colours off" gives plain text.
+
+Curious what's behind it all? On easy and medium, "creep sheet" opens a page
+with everything about everyone in town. It gives a lot away.
+
 The game saves itself as you play. Start it again to go on from where
 you were, or to begin another town.
 
