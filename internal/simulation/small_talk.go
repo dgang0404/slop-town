@@ -150,17 +150,21 @@ func (b *Town) goOverToChat(scope Scope, id, other string, tick, since int64) sp
 		return effect
 	}
 	me, them := b.Entities[id], b.Entities[other]
-	marked := func(e SpatialEntity, who string) SpatialEntity {
-		e.SmallTalked = setDay(e.SmallTalked, who, max(tick, 1))
-		return e
-	}
-	b.Entities[id], b.Entities[other] = marked(me, other), marked(them, id)
+	b.markChat(id, other, tick)
 	talk := b.pairConversation(Event{Scope: scope, Tick: tick}, id, other)
 	if talk.kind == "" || talk.entityID != id || talk.payload.Target != other {
 		b.Entities[id], b.Entities[other] = me, them
 		return spatialEffect{} // Only what they say themselves, on their own turn.
 	}
 	return talk
+}
+
+// markChat has both remember when they last chatted.
+func (b *Town) markChat(id, other string, tick int64) {
+	me, them := b.Entities[id], b.Entities[other]
+	me.SmallTalked = setDay(me.SmallTalked, other, max(tick, 1))
+	them.SmallTalked = setDay(them.SmallTalked, id, max(tick, 1))
+	b.Entities[id], b.Entities[other] = me, them
 }
 
 // knowsForTalk reports whether these two know each other well enough to

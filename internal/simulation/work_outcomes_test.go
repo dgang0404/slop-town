@@ -27,11 +27,11 @@ func TestTheBatchDrawsOnTheWorkersStats(t *testing.T) {
 }
 
 // atStation puts a worker on duty at their station of the moment, at the
-// first open minute of the first day, and reports the station and the tick.
+// first open minute of their first working day, and reports the station and the tick.
 func atStation(t *testing.T, b *Town, id, want string) int64 {
 	t.Helper()
-	for tick := int64(1); tick < minutesPerDay; tick++ {
-		if !b.workplaceOpen(tick) {
+	for tick := int64(1); tick < weekLength*minutesPerDay; tick++ {
+		if !b.workplaceOpen(tick) || b.offWork(id, townDay(tick)) {
 			continue
 		}
 		goal, station := b.shiftStation(id, tick)
@@ -72,7 +72,7 @@ func TestTheWorkerMakesTheDaysBatch(t *testing.T) {
 	want := max(denseBatch, b.workCheck(baker, duty, tick, b.effort(baker, tick, ""), b.focus(baker, tick))-1)
 	b.workOutcomes(tick)
 	e := b.Entities[baker]
-	if e.BakedDay != 1 || e.Batch != want || (e.Pleased == 1) != (want == excellentBatch) {
+	if e.BakedDay != townDay(tick) || e.Batch != want || (e.Pleased == 1) != (want == excellentBatch) {
 		t.Fatal(e.BakedDay, e.Batch, e.Pleased)
 	}
 	b.now = tick

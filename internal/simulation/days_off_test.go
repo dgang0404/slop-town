@@ -74,3 +74,35 @@ func TestDaysOff(t *testing.T) {
 	}
 	t.Log("free days by day", days, "second outings", len(seconds))
 }
+
+// Someone who calls at their workplace on a day off is only visiting: standing
+// at their station doesn't put them on duty.
+func TestADayOffIsNotWorked(t *testing.T) {
+	t.Parallel()
+	c := townOf(t, 7, TownTown, 0, nil)
+	b := c.town
+	worked, free := 0, 0
+	for _, post := range b.staffPosts() {
+		id := "town/" + post.LocalID()
+		for day := int64(1); day <= weekLength; day++ {
+			tick := (day-1)*minutesPerDay + 12*60 - dayStartMinute // Noon.
+			goal, station := b.shiftStation(id, tick)
+			if station == "" {
+				continue
+			}
+			e := b.Entities[id]
+			e.Seated, e.Fatigue, e.Placement = false, 0, Placement{Cell: goal}
+			b.Entities[id] = e
+			if off := b.offWork(id, day); off != (b.onDutyAt(id, tick) == "") {
+				t.Fatal(id, "day", day, "off", off, "on duty", b.onDutyAt(id, tick))
+			} else if off {
+				free++
+			} else {
+				worked++
+			}
+		}
+	}
+	if worked == 0 || free == 0 {
+		t.Fatal("worked", worked, "free", free)
+	}
+}
