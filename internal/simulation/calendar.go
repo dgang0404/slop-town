@@ -48,6 +48,12 @@ func minuteClockDay(tick int64) (day, minute int64) {
 	return day, minute
 }
 
+// DayAndMinute is the day of play, from 1, and the minute of that day.
+func DayAndMinute(tick int64) (day, minute int64) {
+	day, minute = minuteClockDay(tick)
+	return day + 1, minute
+}
+
 // dateAt gives the date at a tick on this town's clock.
 func (b *Town) dateAt(tick int64) TownDate {
 	if b == nil || !b.MinuteClock {
