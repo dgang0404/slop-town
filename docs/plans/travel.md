@@ -162,5 +162,6 @@ Checked: build, vet, and the short tests for internal/simulation, internal/view,
 - **Together.** `run with NAME`. The answer is the walking one with fitness, tiredness and a seeded liking for running added. If the leader of a walk starts running, each companion decides: whoever would sooner walk drops out, and the rest run along.
 - **Townsfolk.** Some are keen runners by seed and body. They ask for a run instead of a walk on some days, and take some of their outings at a run while they're fresh.
 - **Talk** is shorter and rarer, between breaths.
+- **Checked:** 20 December 2026, on `e0cee442`, together with the Creep Sheet changes: `go vet` and the short tests for simulation, view, cmd and storage all passed.
 
 **Hiking waits for step 12** (owner, 20 December 2026, by the question tool), when the woods and other places outside town give it somewhere to go.
