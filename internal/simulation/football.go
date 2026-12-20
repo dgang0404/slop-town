@@ -103,7 +103,7 @@ func (g *Kickabout) add(id string) {
 }
 
 func (b *Town) inFootball(id string) bool {
-	return b.Football != nil && b.Football.sideOf(id) >= 0
+	return teamOf(id, b.Football, b.OtherFootball) != nil
 }
 
 func (b *Town) footballPlayerID() string {
@@ -158,7 +158,7 @@ func (b *Town) footballFree(id string, tick int64) bool {
 	if b.onShift(id) {
 		return false
 	}
-	if b.playingSport(id) != "" {
+	if b.inFootball(id) || b.playingSport(id) != "" {
 		return false
 	}
 	if b.Euchre != nil && b.Euchre.seatOf(id) >= 0 || b.Bridge != nil && b.Bridge.seatOf(id) >= 0 || b.inPoker(id) || b.inCricket(id) {
@@ -381,6 +381,9 @@ func (b *Town) footballEffect(id string, g *Kickabout, message string) spatialEf
 func (b *Town) planFootball(id, body string) (spatialEffect, *actionFailure) {
 	body = strings.TrimSpace(strings.ToLower(body))
 	g := b.Football
+	if g != nil && g.Phase == "play" && !b.canJoinFootball(id, g) {
+		g = nil
+	}
 	if g != nil && g.Phase == "ask" && g.Asked == id {
 		if body == "no" {
 			return b.answerFootball(id, false)
@@ -410,6 +413,9 @@ func (b *Town) footballOffered(id string) bool {
 		return false
 	}
 	g := b.Football
+	if g != nil && g.Phase == "play" && !b.canJoinFootball(id, g) {
+		g = nil
+	}
 	if g != nil && g.Phase == "ask" && g.Asked == id {
 		return true
 	}
@@ -549,7 +555,7 @@ func (b *Town) footballTurn(id string, tick int64, planned spatialEffect) spatia
 	if b.inFootball(id) {
 		return spatialEffect{} // Stay with the game. The exchange is its own event.
 	}
-	if planned.kind != "" || b.Football != nil {
+	if planned.kind != "" || b.Football != nil && b.Football.Phase == "ask" {
 		return planned
 	}
 	return b.maybeStartFootball(id, tick)
@@ -582,7 +588,7 @@ func (b *Town) gatherFootball(id string, tick int64) spatialEffect {
 		at := b.Entities[player].Placement.Cell
 		playerNear = at == b.Entities[id].Placement.Cell || inReach(at, b.Entities[id].Placement.Cell)
 	}
-	yes, _ := b.footballAnswers(id, tick, playerNear)
+	yes, _ := b.footballAnswers(id, tick, true)
 	if len(yes) == 0 && !playerNear {
 		return spatialEffect{}
 	}
@@ -608,19 +614,21 @@ func (b *Town) gatherFootball(id string, tick int64) spatialEffect {
 }
 
 func (b *Town) applyFootball(primary Event, events []Event, clock *Timeline) ([]Event, error) {
-	effect := b.dueFootball(clock.Tick())
-	if effect.kind == "" {
-		return events, nil
+	for _, match := range matches(b.Football, b.OtherFootball) {
+		effect := b.dueFootball(match, clock.Tick())
+		if effect.kind == "" {
+			continue
+		}
+		action := primary.child(primary.Sequence+uint64(len(events))+1, effect.entityID, "spatial", effect.kind, effect.payload)
+		if err := b.applySpatial(&action, effect, clock); err != nil {
+			return nil, err
+		}
+		events = append(events, action)
 	}
-	action := primary.child(primary.Sequence+uint64(len(events))+1, effect.entityID, "spatial", effect.kind, effect.payload)
-	if err := b.applySpatial(&action, effect, clock); err != nil {
-		return nil, err
-	}
-	return append(events, action), nil
+	return events, nil
 }
 
-func (b *Town) dueFootball(tick int64) spatialEffect {
-	g := b.Football
+func (b *Town) dueFootball(g *Kickabout, tick int64) spatialEffect {
 	if g == nil {
 		return spatialEffect{}
 	}
@@ -636,7 +644,7 @@ func (b *Town) dueFootball(tick int64) spatialEffect {
 	if tick < g.Next {
 		return spatialEffect{}
 	}
-	return b.exchange(tick)
+	return b.exchange(g, tick)
 }
 
 func (b *Town) missedFootball(tick int64) spatialEffect {
@@ -670,8 +678,8 @@ func (b *Town) finishFootball(g *Kickabout, tick int64, line string) spatialEffe
 	return b.footballEffect(id, next, line)
 }
 
-func (b *Town) exchange(tick int64) spatialEffect {
-	g := b.Football.clone()
+func (b *Town) exchange(match *Kickabout, tick int64) spatialEffect {
+	g := match.clone()
 	side := g.sideOf(g.Ball)
 	if side < 0 {
 		return b.finishFootball(g, tick, "")
@@ -763,10 +771,8 @@ func (b *Town) installFootball(g *Kickabout, tick int64) {
 			}
 			b.footballWarmth(saved, tick)
 		}
-		b.Football = nil
-		return
 	}
-	b.Football = saved
+	b.Football, b.OtherFootball = recordMatch(b.Football, b.OtherFootball, saved, saved.Phase)
 }
 
 // footballWarmth lets the game count once today as friendly talk, so the
@@ -847,7 +853,9 @@ func (b *Town) footballHeard(viewer string, e Event) string {
 }
 
 func (b *Town) validFootball() error {
-	g := b.Football
+	return validateMatches(b.Football, b.OtherFootball, b.validateFootball)
+}
+func (b *Town) validateFootball(g *Kickabout) error {
 	if g == nil {
 		return nil
 	}

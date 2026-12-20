@@ -382,7 +382,9 @@ type Town struct {
 	ShowDay              int64                       `json:",omitempty"` // The town day a performance was last started.
 	ShowOffer            string                      `json:",omitempty"` // A hobby the player can perform just now.
 	ShowUntil            int64                       `json:",omitempty"` // The last tick that offer lasts.
+	OtherFootball        []*Kickabout                `json:",omitempty"`
 	Football             *Kickabout                  `json:",omitempty"` // A kickabout, if one is being played (football.go).
+	OtherCricket         []*CricketMatch             `json:",omitempty"`
 	Cricket              *CricketMatch               `json:",omitempty"` // A game of cricket on the sports field (cricket.go).
 	Poker                *HoldemTable                `json:",omitempty"` // A hand of poker at a table (holdem.go).
 	SideStreets          []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).

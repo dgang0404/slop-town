@@ -122,6 +122,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
 		return effect
 	}
+	if effect, ok := b.fieldVisit(id, e, tick); ok {
+		return effect
+	}
 	if effect, ok := b.hobbyTrip(id, e, tick, act); ok {
 		return effect // An evening out for a hobby (hobby_trip.go).
 	}

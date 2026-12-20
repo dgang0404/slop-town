@@ -138,3 +138,7 @@ Each is the least, the most or the spread of something the seed draws.
 | toiletTakes | 2 | 4 | `toilet.go` |
 | togetherWatchful | 45 | 75 | `trust_earned.go` |
 | visitWarmWarm | 15 | 25 | `visit_warmth.go` |
+
+## Short field games
+
+An archery end has three arrows. The target has ten scoring rings. A hockey shootout allows five attempts per side. Rounders uses four posts and counts in halves so reaching second can score half a rounder. These define the short formats. The seed picks the number of ends and deliveries and the difficulty of each check.

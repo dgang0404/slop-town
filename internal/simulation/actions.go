@@ -62,9 +62,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			add(action, args)
 		}
 	}
-	if name := b.playingSport(actorID); name != "" {
-		for _, move := range b.Contests[name].choices() {
-			add(ActionSport, ActionArgs{Body: name + " " + move})
+	if g, ok := b.Contests[b.playingSport(actorID)]; ok {
+		for _, move := range g.choices() {
+			add(ActionSport, ActionArgs{Body: g.Name + " " + move})
 		}
 		return options, nil
 	}
@@ -212,7 +212,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, name := range sportNames {
 		if b.canWatchSport(actorID, name) {
 			add(ActionSport, ActionArgs{Body: name + " watch"})
-		} else if b.sportOffered(actorID, name) {
+		}
+		if b.sportOffered(actorID, name) {
 			add(ActionSport, ActionArgs{Body: name})
 		}
 	}

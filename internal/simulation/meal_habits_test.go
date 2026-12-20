@@ -87,7 +87,18 @@ func TestGriefSharedDrawsTogether(t *testing.T) {
 		if before >= maxAffection {
 			continue
 		}
+		// People who clash take two steps to warm to one another.
+		halfStep := b.fit(a, o) <= -2 && !b.Entities[a].HalfWarm[o]
 		b.mealWith(a, []string{o}, c.clock.Tick())
+		if halfStep {
+			if !b.Entities[a].HalfWarm[o] || b.Entities[a].Affection[o] != before {
+				t.Fatal(seed, "first shared meal should give half a step")
+			}
+			b.mealWith(a, []string{o}, c.clock.Tick())
+			if b.Entities[a].HalfWarm[o] {
+				t.Fatal(seed, "second shared meal did not complete the step")
+			}
+		}
 		if b.Entities[a].Affection[o] <= before {
 			t.Fatal(seed, "sharing grief didn't draw them together", before, b.Entities[a].Affection[o])
 		}

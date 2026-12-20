@@ -12,8 +12,14 @@ func (b *Town) seesGame(id string, g Contest) bool {
 	return err == nil && b.Entities[id].aware() && view.hasTarget(g.Players[0]) && view.hasTarget(g.Players[1])
 }
 func (b *Town) canWatchSport(id, name string) bool {
-	g, ok := b.Contests[name]
-	return ok && (streetGame(name) || fieldSport(name)) && b.seesGame(id, g)
+	if streetGame(name) || fieldSport(name) {
+		for _, g := range b.Contests {
+			if g.Name == name && b.seesGame(id, g) {
+				return true
+			}
+		}
+	}
+	return false
 }
 func (b *Town) sportName(id string) string {
 	if id == b.playerID() {
