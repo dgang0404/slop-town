@@ -1864,8 +1864,9 @@ INSERT INTO pattern VALUES ('walk-out-command-note','ask someone to walk out tog
 INSERT INTO command_hint(prefix,hint) SELECT 'walk out',body FROM pattern WHERE id='walk-out-command-note';
 
 INSERT INTO pattern VALUES
- ('terminal-walk-notices','On the way you notice {count} people.'),
- ('terminal-wait-notices','While you wait, you notice {count} people.'),
+ ('terminal-walk-notices','On the way you notice {count} people, {names} among them.'),
+ ('terminal-walk-few','On the way you notice {names}.'),
+ ('terminal-wait-notices','While you wait, you notice {count} people, {names} among them.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');
 

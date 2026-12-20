@@ -7,29 +7,52 @@ import (
 	"testing"
 )
 
-func TestWalkNoticesOpenInOrder(t *testing.T) {
+func plain(s string) string { return s }
+
+// A walk tells everyone noticed in one summary at its end, before the arrival,
+// however often something else was told on the way. Their faces are in the
+// list, and only a few troubled ones are told.
+func TestAWalkIsOneSummary(t *testing.T) {
 	f := &walkNotices{interactive: true}
-	dim := func(s string) string { return s }
 	var out bytes.Buffer
-	one := "You notice Wei to the south."
-	two := "You notice the baker to the north, a familiar face."
-	three := "You notice Kenji to the east."
-	first := map[string]bool{one: true, two: true, three: true}
-	f.write(&out, []string{"You walk toward the café.", one}, first, nil, nil, false, dim)
-	f.write(&out, []string{two, "The porter smiles.", three}, first, nil, nil, false, dim)
-	f.flush()
-	want := "You walk toward the café.\nOn the way you notice 2 people. Type “sights 1” for the full list.\nThe porter smiles.\n" + three + "\n"
+	people := []string{"Wei Novak", "the baker", "Kenji Wong", "Mei Osei"}
+	var lines []string
+	noticed, names, faces := map[string]bool{}, map[string]string{}, map[string]bool{}
+	for _, who := range people {
+		line := "You notice " + who + " to the south."
+		lines = append(lines, line)
+		noticed[line], names[line] = true, who
+	}
+	for line, calm := range map[string]bool{"Wei Novak is smiling.": true, "The baker's jaw is set.": false, "Ana Shah is red in the face.": false, "Omar Shah frowns.": false} {
+		faces[line] = calm
+	}
+	f.walk(&out, []string{"You walk toward the café.", lines[0], "Wei Novak is smiling.", lines[1], "The baker's jaw is set."}, noticed, names, faces, true, false, plain)
+	f.walk(&out, []string{lines[2], "The wind gets up.", "Ana Shah is red in the face.", "Omar Shah frowns."}, noticed, names, faces, false, false, plain)
+	f.walk(&out, []string{lines[3], "You reach the café."}, noticed, names, faces, false, true, plain)
+	want := "You walk toward the café.\nThe wind gets up.\n" +
+		"On the way you notice 4 people, Wei Novak, the baker, and Kenji Wong among them. Type “sights 1” for the full list.\n" +
+		"The baker's jaw is set. Ana Shah is red in the face.\nYou reach the café.\n"
 	if got := out.String(); got != want {
 		t.Fatal(got)
 	}
-	f.write(&out, []string{two, three}, first, nil, nil, false, dim)
-	f.flush()
 	out.Reset()
-	if !f.open(&out, "sights 1") || out.String() != one+"\n"+two+"\n" {
+	if !f.open(&out, "sights 1") || out.String() != lines[0]+" Wei Novak is smiling.\n"+lines[1]+" The baker's jaw is set.\n"+lines[2]+"\n"+lines[3]+"\n" {
 		t.Fatal(out.String())
 	}
+	// A few people are simply named, and one is told as ever.
 	out.Reset()
-	if !f.open(&out, "sights 2") || out.String() != two+"\n"+three+"\n" {
+	f.walk(&out, lines[:2], noticed, names, faces, true, false, plain)
+	f.walk(&out, nil, noticed, names, faces, false, true, plain)
+	f.walk(&out, []string{lines[1], "The baker's jaw is set."}, noticed, names, faces, true, true, plain)
+	want = "On the way you notice Wei Novak and the baker. Type “sights 2” for the full list.\n" + lines[1] + " The baker's jaw is set.\n"
+	if got := out.String(); got != want {
+		t.Fatal(got)
+	}
+	// A walk broken off on the page is told before the next thing.
+	out.Reset()
+	f.walk(&out, lines[:1], noticed, names, faces, true, false, plain)
+	f.write(&out, []string{"Someone calls to you."}, nil, nil, nil, nil, false, plain)
+	if out.String() != lines[0]+"\nSomeone calls to you.\n" {
 		t.Fatal(out.String())
 	}
 	if f.open(&out, "talk to Wei") || !f.open(&out, "sights 0") {
@@ -37,20 +60,18 @@ func TestWalkNoticesOpenInOrder(t *testing.T) {
 	}
 }
 
+// With no terminal to open the list in, such as a printout, it's printed.
 func TestPrintedWalkNoticesKeepEveryDetail(t *testing.T) {
 	var out bytes.Buffer
 	f := &walkNotices{}
-	dim := func(s string) string { return s }
-	a := "You notice Mei to the north, a familiar face."
-	b := "You notice Luis here."
-	f.write(&out, []string{a, b}, map[string]bool{a: true, b: true}, nil, nil, false, dim)
-	f.write(&out, []string{"Someone calls to you."}, nil, nil, nil, false, dim)
-	want := "On the way you notice 2 people.\n  • Mei to the north, a familiar face.\n  • Luis here.\nSomeone calls to you.\n"
+	a, b, face := "You notice Mei to the north, a familiar face.", "You notice Luis here.", "Luis's jaw is set."
+	f.walk(&out, []string{a, b, face}, map[string]bool{a: true, b: true}, map[string]string{a: "Mei", b: "Luis"}, map[string]bool{face: false}, true, true, plain)
+	want := "On the way you notice Mei and Luis.\n  • Mei to the north, a familiar face.\n  • Luis here. Luis's jaw is set.\n"
 	if out.String() != want || len(f.lists) != 0 || f.open(&out, "sights 1") {
 		t.Fatal(out.String())
 	}
 	out.Reset()
-	f.write(&out, []string{a}, nil, nil, nil, false, dim)
+	f.write(&out, []string{a}, nil, nil, nil, nil, false, plain)
 	if strings.TrimSpace(out.String()) != a || len(f.pending) != 0 {
 		t.Fatal("non-walking notice folded")
 	}
