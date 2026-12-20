@@ -48,6 +48,7 @@ type ListEdit[T any] struct {
 
 // Pack is one content pack's lists, already read from its files.
 type Pack struct {
+	Species          []Species
 	Ref              PackRef
 	BasementReasons  *ListEdit[HardLuck]
 	QuestWants       *ListEdit[QuestWant]
@@ -78,6 +79,8 @@ type Pack struct {
 
 // TownContent is the lists a town was made with, and the packs that made them.
 type TownContent struct {
+	byCountry        map[string][]Species
+	regions          []string
 	Packs            []PackRef
 	BasementReasons  []HardLuck
 	QuestWants       []QuestWant
@@ -138,6 +141,9 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 			return nil, fmt.Errorf("invalid or repeated pack %q", p.Ref.ID)
 		}
 		seen[p.Ref.ID] = true
+		if err := c.addSpecies(p.Species); err != nil {
+			return nil, err
+		}
 		c.Packs = append(c.Packs, p.Ref)
 		if p.Adult {
 			c.AdultPacks = append(c.AdultPacks, p.Ref.ID)

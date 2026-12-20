@@ -124,6 +124,7 @@ func (b *Town) applyStreetBusinesses(setup TownSetup) error {
 		}
 		b.chooseBugs(list, details) // bugs.go
 	}
+	b.addLocalSpecies()
 	if err := b.takePlaceWork(setup, kinds); err != nil { // place_work.go
 		return err
 	}

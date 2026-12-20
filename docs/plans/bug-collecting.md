@@ -104,3 +104,21 @@ Played seed 42 in the terminal with saves. The village shop charged 3 chits for 
 Two four-day towns initially had finds but no catch attempts. The finders often lacked equipment. After adding shopping trips, five unattended days in town 42 produced eight attempts, three misses and five catches. All five went into jars, then two were released and three kept for good.
 
 Catalog rebuild and check, build, vet and short tests for simulation, lexicon and the terminal passed on the final run. Tests cover both kinds of actor, misses, equipment, planning without mutation, releasing, keeping and restoring. One earlier package run failed TestTownsfolkCallOnTheBereaved on seed 4 with an invalid cricket skill on the laying coop. The restore failure did not recur in twelve isolated runs of that seed, the original test or the unchanged package rerun. Cause unresolved.
+
+## Step 11 species pack, owner decisions
+
+When no English common name is verified, use the scientific name and a verified group where known. Never invent a common name.
+
+A documented country and month are enough to include a species. Leave missing details unknown. Make no claim about habitat or activity hours.
+
+### Offline pack built
+
+Use `-mod bug-collector`. The shipped species table holds 14,501 distinct accepted scientific names matched to Wikidata taxa, with 1,815 English common names. Of these records 7,439 come from Canada and 7,062 from Costa Rica. See [credits and import instructions](../../content/bug-collector/CREDITS.md). Both GBIF datasets and each retained record are CC0. A preliminary GBIF search returned CC0 records from an NC dataset. That dataset is excluded.
+
+The town draws one source country and a seeded sample without replacement. Its four-season calendar uses the record month. Sampling weight is neutral. An observation cannot establish rarity, habitat requirements or hours. The local sample is saved along with the base creatures. No live downloads. A first encounter gives a genus fact and the month and country of a specimen. The home collection lists scientific names. There is no collection book.
+
+Seed 42 in the terminal, then reopened in Chrome at 375 and 1300 pixels. Village and large saves both gave Pristomerus haptinus and Cyclocephala confusa. The first sighting showed a Costa Rican record in May. Five unattended days in a town brought five pack finds and one base creature, a miss, a catch, a stay in a jar and a release. No real screen reader tried.
+
+Four alternating village trials after the tests finished, seed 42, medians without and with the pack. Creating the save took 76 and 125 ms, reopening 36 and 39 ms, and a wait turn including storage 23.52 and 23.79 ms across forty waits per trial. The town snapshot grew from 575,150 to 617,295 bytes with 30 local species. The pack adds about 49 ms on startup here. These are wall times including terminal overhead, not isolated storage benchmarks.
+
+Python importer tests, packcheck, catalog rebuild and check, build, vet and short tests for content, simulation and lexicon passed. The real table was loaded offline. Tests include a synthetic 10,000-entry sample and restore, bad rows, and observation dates and times.

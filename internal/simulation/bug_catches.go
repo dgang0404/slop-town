@@ -70,6 +70,9 @@ func (b *Town) bugAction(id, move string) (spatialEffect, *actionFailure) {
 	label := func(key string) string {
 		for _, g := range b.Bugs {
 			if g.ID == key {
+				if g.Record != nil {
+					return g.Name
+				}
 				return g.Detail + " " + g.Name
 			}
 		}
@@ -99,7 +102,17 @@ func (b *Town) bugAction(id, move string) (spatialEffect, *actionFailure) {
 	case "collection":
 		var list []string
 		for _, g := range c.Collection {
-			list = append(list, indefinite(label(g))+" "+label(g))
+			entry := indefinite(label(g)) + " " + label(g)
+			for _, bug := range b.Bugs {
+				if bug.ID == g && bug.Record != nil {
+					entry = b.speciesName(bug.Record)
+					if bug.Record.Common != "" {
+						entry += " (" + bug.Record.Scientific + ")"
+					}
+					break
+				}
+			}
+			list = append(list, entry)
 		}
 		vars["list"] = strings.Join(list, ", ")
 		key = "bug-collection"

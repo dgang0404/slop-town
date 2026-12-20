@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parent
 # The game's own tables, in the order they're made: a later file may refer to
 # an earlier one's rows. rebuild.py runs the same list.
 SQL_FILES = ['food.sql', 'furnishings.sql', 'workplaces.sql', 'room_contents.sql', 'action_wording.sql',
-             'player_identity.sql', 'identity.sql', 'bugs.sql', 'settings.sql', 'roles.sql', 'word_lists.sql', 'wordnet_sets.sql', 'descriptions.sql', 'tone.sql', 'shadow.sql', 'richer_words.sql', 'relationships.sql', 'body_found.sql', 'graveside.sql', 'old_days.sql', 'toilet.sql', 'vegan.sql', 'jobs.sql', 'closer.sql', 'field_games.sql', 'bug_catches.sql', 'word_bank.sql']
+             'player_identity.sql', 'identity.sql', 'bugs.sql', 'settings.sql', 'roles.sql', 'word_lists.sql', 'wordnet_sets.sql', 'descriptions.sql', 'tone.sql', 'shadow.sql', 'richer_words.sql', 'relationships.sql', 'body_found.sql', 'graveside.sql', 'old_days.sql', 'toilet.sql', 'vegan.sql', 'jobs.sql', 'closer.sql', 'field_games.sql', 'bug_catches.sql', 'species.sql', 'word_bank.sql']
 
 # The tables that come from WordNet rather than from the SQL files.
 WORDNET_TABLES = {'word', 'attribution'}
@@ -28,9 +28,9 @@ def main(source_path, out_path):
             lines = source.extractfile('dict/index.' + suffix)
             db.executemany("INSERT INTO word VALUES (?,?)",
                            ((pos, line.split()[0].decode('ascii')) for line in lines if not line.startswith(b' ')))
-        add_game_tables(db)
         db.execute("CREATE TABLE attribution(notice TEXT)")
         db.execute("INSERT INTO attribution VALUES (?)", ((root/'LICENSE-WordNet').read_text(),))
+        add_game_tables(db)
 
 
 if __name__ == '__main__':

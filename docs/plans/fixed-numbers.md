@@ -142,3 +142,7 @@ Each is the least, the most or the spread of something the seed draws.
 ## Short field games
 
 An archery end has three arrows. The target has ten scoring rings. A hockey shootout allows five attempts per side. Rounders uses four posts and counts in halves so reaching second can score half a rounder. These define the short formats. The seed picks the number of ends and deliveries and the difficulty of each check.
+
+## Dated species observations
+
+The calendar groups twelve months into the game's four seasons, with March as the start of spring. An observed species takes the middle sampling weight on the existing three-step scale. A single record cannot establish rarity. The number of species sampled uses the existing seeded town range.
