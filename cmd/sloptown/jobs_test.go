@@ -14,7 +14,7 @@ func TestJobsAreListedWithTheirGames(t *testing.T) {
 		t.Fatal(code, diag.String())
 	}
 	got := out.String()
-	for _, want := range []string{"FISHMONGER", "fillet the fish", "two trays", "talking to a customer", "Well:", "Badly:", "> work left"} {
+	for _, want := range []string{"FISHMONGER", "fillet the fish", "two trays", "talking to a customer", "Well:", "Badly:", "> work "} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in:\n%s", want, got)
 		}

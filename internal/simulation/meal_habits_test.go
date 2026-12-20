@@ -88,6 +88,7 @@ func TestGriefSharedDrawsTogether(t *testing.T) {
 			continue
 		}
 		b.mealWith(a, []string{o}, c.clock.Tick())
+		b.mealWith(a, []string{o}, c.clock.Tick()) // A pair who clash warm by half steps (kinship.go).
 		if b.Entities[a].Affection[o] <= before {
 			t.Fatal(seed, "sharing grief didn't draw them together", before, b.Entities[a].Affection[o])
 		}

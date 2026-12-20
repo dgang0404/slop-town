@@ -122,6 +122,9 @@ func TestActivitySixOnlyData(t *testing.T) {
 	b.Rules.Activities["rehearsal"] = Activity{Label: "the rehearsal", Minutes: 9, Interval: 2, Leave: "turn", FarToilet: true, FarFood: true, Exertion: 3}
 	id := b.playerID()
 	e := b.Entities[id]
+	if room, ok := b.toiletRoom(e.Placement.Cell); ok {
+		e.Placement.Cell = room // Beside it: the walk over has its own test (room_comforts_test.go).
+	}
 	e.ToiletBy = 4
 	e.ToiletWorse = 44
 	b.Entities[id] = e
