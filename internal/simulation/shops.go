@@ -62,7 +62,7 @@ func (b *Town) waresOf(bz *Business) []catalog.Ware {
 	}
 	var wares []catalog.Ware
 	for _, w := range b.CatalogWares {
-		if w.Kind == bz.Kind {
+		if w.Kind == bz.Kind || (b.isWorkplace(bz) && b.plantTrade(bz) == w.Kind) {
 			wares = append(wares, w)
 		}
 	}
@@ -164,15 +164,15 @@ func (b *Town) shopRounds(tick int64) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if b.isWorkplace(bz) || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
+		if b.isWorkplace(bz) && b.plantTrade(bz) == "" || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
 			continue
 		}
-		local := bz.Kind == "florist" && b.Phrases["flower-crops"] != ""
+		local := b.plantTrade(bz) != ""
 		if local {
 			b.fillBuckets(bz, day)
 		}
 		for _, w := range b.waresOf(bz) {
-			if local && b.flowerKind(w.Name) != "" {
+			if local && b.planted(w.Name) {
 				continue
 			}
 			b.putOut(bz, w, stockLeast+int(seededSample(b.Seed, "shop/stock/"+bz.FloorID+"/"+w.Name, uint64(day))%(stockMost-stockLeast+1)))
@@ -187,7 +187,7 @@ func (b *Town) restock(bz *Business, day int64) {
 		return
 	}
 	for _, w := range b.waresOf(bz) {
-		if bz.Kind == "florist" && b.flowerKind(w.Name) != "" {
+		if b.plantTrade(bz) != "" && b.planted(w.Name) {
 			continue
 		}
 		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1)))
@@ -211,7 +211,7 @@ func (b *Town) shoppersBuy(tick int64) {
 	day := townDay(tick)
 	open := map[string]*Business{}
 	for i := range b.Businesses {
-		if bz := &b.Businesses[i]; !b.isWorkplace(bz) && b.shopOpen(bz, tick) {
+		if bz := &b.Businesses[i]; (!b.isWorkplace(bz) || b.plantTrade(bz) != "") && b.shopOpen(bz, tick) {
 			open[bz.FloorID] = bz
 		}
 	}
@@ -269,7 +269,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			if !needPet && name == petFood {
 				continue
 			}
-			if (bugTool(name) || name == petFood || b.flowerKind(name) != "") && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
+			if (bugTool(name) || name == petFood || b.planted(name)) && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}
 			price := b.priceOf(bz, name, day)
@@ -285,7 +285,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			sold := b.Entities[item]
 			b.rememberSale(bz, id, name, tick)
 			sold.ForSale = ""
-			if bugTool(name) || name == petFood || b.flowerKind(name) != "" {
+			if bugTool(name) || name == petFood || b.planted(name) {
 				sold.Placement = Placement{HolderID: id}
 				sold = b.cutFlower(sold, item, tick)
 				b.Entities[item] = sold

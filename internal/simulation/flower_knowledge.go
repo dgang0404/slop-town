@@ -12,7 +12,7 @@ var flowerKnowledgeIDs = []string{"meaning-tulips", "meaning-fern", "meaning-ros
 func (b *Town) plantSeller(id, kind string) string {
 	at := b.Entities[id].Placement.Cell
 	bz := b.businessAt(at)
-	if bz == nil || bz.Kind != kind {
+	if bz == nil || b.plantTrade(bz) != kind {
 		return ""
 	}
 	for _, other := range staffOf(bz) {
@@ -25,7 +25,7 @@ func (b *Town) plantSeller(id, kind string) string {
 }
 
 func (b *Town) rememberSale(bz *Business, buyer, name string, tick int64) {
-	if bz.Kind != "florist" {
+	if b.plantTrade(bz) != "florist" {
 		return
 	}
 	crop := b.flowerKind(name)

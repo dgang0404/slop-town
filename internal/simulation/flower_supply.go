@@ -29,13 +29,25 @@ func (b *Town) localCuttings(bz *Business, day int64) map[string]int {
 	if b.breakOn(bz, day) != "" {
 		return stock
 	}
+	crops := b.flowers()
+	if b.plantTrade(bz) == "herb-shop" {
+		crops = b.herbs()
+		for _, crop := range crops {
+			if name, season := b.cropData(crop, b.now); season {
+				stock[name] = b.rangeFor("herb bed/"+bz.FloorID+"/"+crop, stockLeast, stockMost)
+			}
+		}
+	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
 		if e.Gone || e.Dead {
 			continue
 		}
 		if e.Kind == Planter {
-			for _, crop := range b.flowers() {
+			for _, crop := range crops {
+				if b.plantTrade(bz) == "herb-shop" && crop != "mint" {
+					continue
+				}
 				if name, season := b.cropData(crop, b.now); season {
 					stock[name] += b.rangeFor("cuttings/"+id+"/"+crop, stockLeast, stockMost)
 					if e.Growth.NewLeaves {
@@ -44,7 +56,7 @@ func (b *Town) localCuttings(bz *Business, day int64) map[string]int {
 				}
 			}
 		}
-		if g := e.Garden; g != nil && g.Spare != "" {
+		if g := e.Garden; g != nil && g.Spare != "" && slices.Contains(crops, g.Spare) {
 			if name, season := b.cropData(g.Spare, b.now); season {
 				stock[name]++
 			}
@@ -59,7 +71,7 @@ func (b *Town) localCuttings(bz *Business, day int64) map[string]int {
 
 func (b *Town) fillBuckets(bz *Business, day int64) {
 	for name, ids := range b.stockOf(bz) {
-		if b.flowerKind(name) != "" {
+		if b.planted(name) {
 			for _, id := range ids {
 				item := b.Entities[id]
 				item.ForSale = ""
