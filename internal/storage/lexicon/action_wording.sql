@@ -1870,6 +1870,11 @@ INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people, {names} among them.'),
  ('terminal-walk-few','On the way you notice {names}.'),
  ('terminal-wait-notices','While you wait, you notice {count} people, {names} among them.'),
+ ('terminal-sit-down','{names} sit down.'),
+ ('terminal-carry','You see {names}.'),
+ ('terminal-carry-others','You see {names} carrying something.'),
+ ('terminal-practising','{names} practising {hobby}'),
+ ('terminal-hobbies','You see {list}.'),
  ('terminal-open-notices','Type “sights {number}” for the full list.'),
  ('terminal-no-notices','There is no sightings list with that number here.');
 

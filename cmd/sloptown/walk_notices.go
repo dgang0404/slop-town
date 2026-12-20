@@ -31,7 +31,10 @@ type walkNotices struct {
 	heldPassers  map[string]string
 	heldNames    map[string]string
 	heldFaces    map[string]bool // Faces seen, and whether they're calm.
+	heldDoings   map[string]doing
+	doings       []doing // What people were seen doing (doings.go).
 	lists        [][]string
+	listed       int // The list this walk or wait made, counted from 1, or 0.
 }
 
 // waitNoticesPlain is how many passers-by a long wait still tells one by
@@ -60,9 +63,10 @@ func (s townSession) flushNotices() {
 // summary when the walk ends, each with their face if it showed; faces says
 // which lines are faces, and whether they're calm. Anything else is told as it
 // happens. On the last step the summary comes before the arrival.
-func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]bool, names map[string]string, faces map[string]bool, first, last bool, dim func(string) string) {
+func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]bool, names map[string]string, faces map[string]bool, doings map[string]doing, first, last bool, dim func(string) string) {
 	if first {
 		f.flush()
+		f.listed = 0
 	}
 	f.out, f.dim, f.waiting = out, dim, false
 	var rest []string
@@ -75,6 +79,8 @@ func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]boo
 				f.pending[len(f.pending)-1] += " " + line
 			}
 			f.trouble(line, faces)
+		case doings[line].kind != "":
+			f.doings = append(f.doings, doings[line])
 		default:
 			rest = append(rest, line)
 		}
@@ -92,14 +98,20 @@ func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]boo
 
 // write tells any other turn. A long wait's are held until it ends, and a
 // passer-by's expression then (attached) stays with them in the list.
-func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map[string]bool, passers, names map[string]string, faces map[string]bool, waiting bool, dim func(string) string) {
+func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map[string]bool, passers, names map[string]string, faces map[string]bool, doings map[string]doing, waiting bool, dim func(string) string) {
 	if waiting {
-		if len(f.pending)+len(f.troubled) > 0 {
+		if len(f.pending)+len(f.troubled)+len(f.doings) > 0 {
 			f.flush()
 		}
 		f.out, f.dim = out, dim
 		f.held = append(f.held, lines)
 		for _, line := range lines {
+			if d, ok := doings[line]; ok {
+				if f.heldDoings == nil {
+					f.heldDoings = map[string]doing{}
+				}
+				f.heldDoings[line] = d
+			}
 			if noticed[line] {
 				if f.heldNoticed == nil {
 					f.heldNoticed, f.heldAttached = map[string]bool{}, map[string]bool{}
@@ -133,6 +145,8 @@ func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map
 func (f *walkNotices) flushHeld() {
 	held, noticed, attached, passers, names, faces := f.held, f.heldNoticed, f.heldAttached, f.heldPassers, f.heldNames, f.heldFaces
 	f.held, f.heldNoticed, f.heldAttached, f.heldPassers, f.heldNames, f.heldFaces = nil, nil, nil, nil, nil, nil
+	held = f.takeDoings(held)
+	f.listed = 0
 	passed := map[string]bool{}
 	for _, lines := range held {
 		for _, line := range lines {
@@ -142,8 +156,13 @@ func (f *walkNotices) flushHeld() {
 		}
 	}
 	if len(passed) <= waitNoticesPlain {
-		for _, lines := range held {
-			fmt.Fprintln(f.out, tidy(lines, f.dim))
+		for i, lines := range held {
+			if i == len(held)-1 {
+				f.tellDoings() // Before how the wait ended.
+			}
+			if len(lines) > 0 {
+				fmt.Fprintln(f.out, tidy(lines, f.dim))
+			}
 		}
 		return
 	}
@@ -178,7 +197,13 @@ func (f *walkNotices) flushHeld() {
 			}
 		}
 	}
+	waited := f.doings
+	f.doings = nil
 	for i, rest := range rests {
+		if i == len(rests)-1 {
+			f.doings = waited
+			f.tellDoings()
+		}
 		if len(rest) > 0 {
 			fmt.Fprintln(f.out, tidy(rest, f.dim))
 		}
@@ -187,6 +212,35 @@ func (f *walkNotices) flushHeld() {
 			f.flush()
 		}
 	}
+}
+
+// takeDoings takes out of a wait's turns what more than one person was seen
+// doing, to tell together.
+func (f *walkNotices) takeDoings(held [][]string) [][]string {
+	doings := f.heldDoings
+	f.heldDoings = nil
+	var all []doing
+	for _, lines := range held {
+		for _, line := range lines {
+			if d, ok := doings[line]; ok {
+				all = append(all, d)
+			}
+		}
+	}
+	f.doings = together(all)
+	folds := map[string]bool{}
+	for _, d := range f.doings {
+		folds[d.kind] = true
+	}
+	left := make([][]string, len(held))
+	for i, lines := range held {
+		for _, line := range lines {
+			if !folds[doings[line].kind] {
+				left[i] = append(left[i], line)
+			}
+		}
+	}
+	return left
 }
 
 // trouble keeps a face with something wrong in it to tell after the summary,
@@ -235,6 +289,7 @@ func (f *walkNotices) flush() {
 		if len(troubled) > 0 {
 			fmt.Fprintln(f.out, strings.Join(troubled, " "))
 		}
+		f.tellDoings()
 	}()
 	switch {
 	case len(lines) == 0:
@@ -253,6 +308,7 @@ func (f *walkNotices) flush() {
 	heading := walkPhrase(id, map[string]string{"count": strconv.Itoa(len(lines)), "names": proseList(names[:min(len(names), noticesNamed)])})
 	if f.interactive {
 		f.lists = append(f.lists, lines)
+		f.listed = len(f.lists)
 		hint := walkPhrase("terminal-open-notices", map[string]string{"number": strconv.Itoa(len(f.lists))})
 		fmt.Fprintln(f.out, heading, hint)
 		return
