@@ -120,6 +120,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.eveningSighting(*event) // A mystery's evening (clues.go).
 	}
 	switch event.Kind {
+	case "pet_cared":
+		b.applyPet(*event)
 	case "item_eaten":
 		b.ate(*event, &effect.entity) // eating.go
 	case "crime_committed":

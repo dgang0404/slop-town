@@ -309,6 +309,8 @@ type Town struct {
 	CatalogBusinesses    []BusinessKind                 `json:",omitempty"` // Street places and jobs from the catalog.
 	CatalogWares         []catalog.Ware                 `json:",omitempty"` // What the street's businesses sell, from the catalog (shops.go).
 	PlaceWork            map[string][]catalog.PlaceTask `json:",omitempty"` // The work at each kind of place in town, from the catalog (place_work.go).
+	Pets                 []Pet                          `json:",omitempty"`
+	PetKinds             map[string]PetKind             `json:",omitempty"`
 	Bugs                 []TownBug                      `json:",omitempty"` // The town's own creatures (bugs.go).
 	Setting              string                         `json:",omitempty"` // The era the seed picked, from the catalog (setting_era.go).
 	SettingYears         [2]int                         `json:",omitzero"`  // How long its oldest place has stood: least and most years (setting_era.go).
@@ -671,6 +673,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.seedHobbies()
 		b.seedTrades()
 		b.chooseGuide()
+		if err := b.seedPets(); err != nil {
+			return nil, err
+		}
 		if len(setup.Given) > 0 {
 			err = b.addGiven(setup.Given) // given.go
 		}
@@ -793,6 +798,9 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid workplace identity")
 	}
 	if err := b.validHistory(); err != nil {
+		return err
+	}
+	if err := b.validPets(); err != nil {
 		return err
 	}
 	if err := b.validBugs(); err != nil { // bugs.go

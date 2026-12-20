@@ -24,3 +24,19 @@ INSERT INTO pattern VALUES
  ('field-winner','The win goes to {winner}, with the score at {left} to {right}.'),
  ('field-level','Level at {left} each.'),
  ('field-solo','Final score, {left}.');
+
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('rounders','play a short game of rounders on the field'),
+ ('hockey','take turns shooting and guarding the goal'),
+ ('archery','shoot an end of arrows at the field'),
+ ('aim for gold','risk missing for a higher score'),
+ ('hold steady','aim for a wider part of the target'),
+ ('guard left','cover the left side of the goal'),
+ ('guard right','cover the right side of the goal'),
+ ('shoot left','aim to the left of the keeper'),
+ ('shoot right','aim to the right of the keeper'),
+ ('stop at second','try for half a rounder after a hit'),
+ ('run for fourth','try to get all the way round'),
+ ('throw to second','try to put the runner out at second'),
+ ('throw to fourth','try to put the runner out at fourth'),
+ ('let my character play','let your character choose this turn');

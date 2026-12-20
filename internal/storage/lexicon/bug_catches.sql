@@ -15,3 +15,11 @@ INSERT INTO pattern VALUES
  ('bug-witness-catch','Someone nearby makes a quick grab for a bug.'),
  ('bug-witness-release','Someone nearby lets a little creature go.'),
  ('bug-witness-hold','Someone nearby peers into a bug jar.');
+
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('bugs','choose what to do with a find'),
+ ('bugs catch','try with a net or a jar before the creature moves away'),
+ ('bugs let go','release the creature'),
+ ('bugs keep for a while','hold the creature in a jar until you decide'),
+ ('bugs keep for good','add the creature to your collection at home'),
+ ('bugs collection','see what you have kept');

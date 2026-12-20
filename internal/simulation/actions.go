@@ -181,6 +181,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 
 	offer(ActionSearch, ActionArgs{}) // look_around.go
 
+	for _, choice := range b.petOptions(actorID) {
+		add(ActionPet, ActionArgs{Body: choice.command()})
+	}
 	if len(b.Bugs) > 0 && b.bugPlace(actorID, view) != "" {
 		offer(ActionBugs, ActionArgs{}) // bugs.go
 	}

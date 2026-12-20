@@ -203,11 +203,14 @@ func (b *Town) shoppersBuy(tick int64) {
 				continue // A free meal, eaten there.
 			}
 			collector := b.bugFeeling(id) == bugsLoved
-			if !collector && seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
+			needPet := b.hasPet(id) && len(stock["pet food pouch"]) > 0 && b.petSupply(id) == ""
+			if !needPet && !collector && seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
 				continue
 			}
 			name := names[seededSample(b.Seed, "shop/what/"+id, uint64(day))%uint64(len(names))]
-			if collector {
+			if needPet {
+				name = "pet food pouch"
+			} else if collector {
 				net, jar := b.bugKit(id)
 				if !jar && len(stock["bug jar"]) > 0 {
 					name = "bug jar"
@@ -219,7 +222,10 @@ func (b *Town) shoppersBuy(tick int64) {
 			} else if bugTool(name) {
 				continue
 			}
-			if bugTool(name) && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
+			if !needPet && name == "pet food pouch" {
+				continue
+			}
+			if (bugTool(name) || name == "pet food pouch") && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}
 			price := b.priceOf(bz, name, day)
@@ -234,7 +240,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
 			sold.ForSale = ""
-			if bugTool(name) {
+			if bugTool(name) || name == "pet food pouch" {
 				sold.Placement = Placement{HolderID: id}
 				b.Entities[item] = sold
 				continue
