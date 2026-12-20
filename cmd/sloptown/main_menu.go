@@ -151,7 +151,7 @@ func toWork(scene simulation.Scene, town *simulation.Town, options []simulation.
 var workNotes = map[string]string{
 	"easy":    "put in less effort: gentler on you, and more likely to go wrong",
 	"hard":    "put in more effort: more likely to go well, and more tiring",
-	"choices": "do it yourself by answering a few questions",
+	"choices": "do it yourself: things come up in the work, and you say what to do",
 	"sort":    "do it yourself as a small sorting game",
 }
 

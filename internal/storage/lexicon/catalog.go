@@ -813,7 +813,60 @@ func (c *wordIndex) readTaskWords(ctx context.Context, conn *sql.Conn) error {
 		}
 		c.taskWords[kind][action] = m
 	}
-	return rows.Err()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	return c.readMoments(ctx, conn)
+}
+
+// readMoments gives each task the small moments in it, and marks the work
+// that's really sorting (moments.sql). A place's own come first; any
+// place's fill in where it has fewer than three.
+func (c *wordIndex) readMoments(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, "SELECT place,action,said,better,worse,better_told,worse_told FROM task_moment ORDER BY place,action,number")
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	found := map[[2]string][]catalog.Moment{}
+	for rows.Next() {
+		var at [2]string
+		var m catalog.Moment
+		if err := rows.Scan(&at[0], &at[1], &m.Said, &m.Better, &m.Worse, &m.BetterTold, &m.WorseTold); err != nil {
+			return err
+		}
+		if at[0] != "" && c.taskWords[at[0]][at[1]].Verb == "" {
+			return fmt.Errorf("a moment in unknown work %q at %q", at[1], at[0])
+		}
+		found[at] = append(found[at], m)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	sorts, err := conn.QueryContext(ctx, "SELECT place,action FROM task_sort")
+	if err != nil {
+		return err
+	}
+	defer sorts.Close()
+	sorted := map[[2]string]bool{}
+	for sorts.Next() {
+		var at [2]string
+		if err := sorts.Scan(&at[0], &at[1]); err != nil {
+			return err
+		}
+		sorted[at] = true
+	}
+	for place, tasks := range c.taskWords {
+		for action, m := range tasks {
+			m.Moments = slices.Clone(found[[2]string{place, action}])
+			if len(m.Moments) < 3 {
+				m.Moments = append(m.Moments, found[[2]string{"", action}]...)
+			}
+			m.Sorting = sorted[[2]string{place, action}]
+			tasks[action] = m
+		}
+	}
+	return sorts.Err()
 }
 
 // TaskVerbs are the verbs of every task at every workplace kind, each with

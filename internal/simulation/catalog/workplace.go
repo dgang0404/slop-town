@@ -33,6 +33,15 @@ type TaskWords struct {
 	Rough, Good               string
 	MinutesLeast, MinutesMost int64
 	RestLeast, RestMost       int64
+	Moments                   []Moment `json:",omitempty"` // Small choices in the work (work_choices.go).
+	Sorting                   bool     `json:",omitempty"` // Whether the work is putting things in order.
+}
+
+// Moment is something that comes up in a task, two things to do about it, and
+// how each turns out. What's said points to the better one.
+type Moment struct {
+	Said, Better, Worse   string
+	BetterTold, WorseTold string
 }
 
 // SupplyInput is something a workplace takes in, and the kind of place on

@@ -46,7 +46,7 @@ func runJobs(args []string, stdout, stderr io.Writer) int {
 	}
 	b := c.Town()
 	shown := 0
-	first := map[string]catalog.Duty{}
+	first := map[string]catalog.PlaceTask{}
 	for _, row := range rows {
 		if len(row.Work) == 0 || *place != "" && *place != row.ID {
 			continue
@@ -63,13 +63,13 @@ func runJobs(args []string, stdout, stderr io.Writer) int {
 			if len(roles) == 0 {
 				roles = []string{"nobody yet"} // Work with no one to do it: a gap worth seeing.
 			}
-			game := simulation.JobGame(task.Duty.Kind)
+			game := simulation.JobGame(task.Duty, task.Words)
 			if _, ok := first[game]; !ok {
-				first[game] = task.Duty
+				first[game] = task
 			}
 			fmt.Fprintf(stdout, "  %s: %s %s (%s). Game: %s.\n    Well:  %s\n    Badly: %s\n", strings.Join(roles, ", "), task.Words.Verb, task.Words.Thing, task.Duty.Kind, jobGames[game], task.Words.Good, task.Words.Rough)
 			if *games {
-				playSample(stdout, b, task.Duty, game)
+				playSample(stdout, b, task, game)
 			}
 		}
 	}
@@ -79,9 +79,9 @@ func runJobs(args []string, stdout, stderr io.Writer) int {
 	}
 	if !*games {
 		for _, game := range []string{"sort", "choices", "talk"} {
-			if duty, ok := first[game]; ok {
-				fmt.Fprintf(stdout, "\n%s, the same for every job that has it:\n", strings.ToUpper(jobGames[game]))
-				playSample(stdout, b, duty, game)
+			if task, ok := first[game]; ok {
+				fmt.Fprintf(stdout, "\n%s, for example:\n", strings.ToUpper(jobGames[game]))
+				playSample(stdout, b, task, game)
 			}
 		}
 	}
@@ -90,14 +90,14 @@ func runJobs(args []string, stdout, stderr io.Writer) int {
 }
 
 // jobGames are the little games, as a developer knows them.
-var jobGames = map[string]string{"sort": "two trays", "choices": "check or press on", "talk": "talking to a customer"}
+var jobGames = map[string]string{"sort": "two trays", "choices": "its own moments", "talk": "talking to a customer"}
 
-func playSample(out io.Writer, b *simulation.Town, duty catalog.Duty, game string) {
+func playSample(out io.Writer, b *simulation.Town, task catalog.PlaceTask, game string) {
 	if game == "talk" {
 		fmt.Fprintln(out, "      Serving is an ordinary conversation with whoever comes in, so there's nothing to play here.")
 		return
 	}
-	for _, line := range b.JobSample(duty, game) {
+	for _, line := range b.JobSample(task.Duty, task.Words, game) {
 		fmt.Fprintln(out, "      "+line)
 	}
 }

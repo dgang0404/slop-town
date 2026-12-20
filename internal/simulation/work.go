@@ -82,6 +82,22 @@ func (b *Town) stationName(equipment string) string {
 	return b.phrase("station-door", "door")
 }
 
+// shopStationName is what a shop's own station or supplies are called, so the
+// fishmonger is sent to the slab and not to the workplace's bench.
+func (b *Town) shopStationName(bz *Business, equipment string) string {
+	id := bz.FloorID + "/station"
+	switch equipment {
+	case "entrance":
+		return b.phrase("station-door", "door")
+	case "supplies":
+		id = bz.FloorID + "/supplies"
+	}
+	if e := b.Entities[id]; e.Name != "" {
+		return e.Name
+	}
+	return b.stationName(equipment)
+}
+
 // taskMinutes is how long one session of a task takes in this town, from
 // its range; taskRest how long before another teaches the hands anything new.
 func (b *Town) taskMinutes(action string) int64 {
@@ -204,14 +220,14 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		m = t.Words
 		spot, found := b.taskSpot(b.businessAt(cell), t)
 		near = found && inReach(spot, cell)
-		words["station"] = b.stationName(duty.Equipment)
+		words["station"] = b.shopStationName(b.businessAt(cell), duty.Equipment)
 		words["verb"], words["thing"] = m.Verb, m.Thing
 	}
 	if !near {
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-need-station",
 			"You need to stand at the "+words["station"]+" to "+b.TaskCommand(duty.Action)+".", words)
 	}
-	decision, prompt, said := b.taskChoice(actorID, &actor, duty, args.Stream)
+	decision, prompt, said := b.taskChoice(actorID, &actor, duty, m, args.Stream)
 	if prompt != "" {
 		return spatialEffect{kind: "actor_waited", message: prompt, entityID: actorID, entity: actor}, nil
 	}
