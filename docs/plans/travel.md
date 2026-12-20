@@ -109,7 +109,7 @@ The town plan (`town_plan.go`) already gives a client such as the web view a dra
 
 ## Walking with someone (owner, 20 December 2026)
 
-Base game. Not built. "A command called walk with, hike with, run with … This could keep conversations going while moving. This option needs to be consensual so it needs to go off of the nature of the player and the NPC."
+Base game. The first part, walking with one person, was built on 20 December 2026 (below). "A command called walk with, hike with, run with … This could keep conversations going while moving. This option needs to be consensual so it needs to go off of the nature of the player and the NPC."
 
 - **Asking.** `walk with NAME`, to a place or just for a walk. They say yes or no by their nature, how well they know the asker, how they feel and whether they're due somewhere. Townsfolk ask the player, and each other, by the same rules. A no is an ordinary no.
 - **Going.** They keep beside each other a step at a time, and wait for whoever's slower. It's still walking: each step takes its time and can be interrupted.
@@ -125,3 +125,19 @@ Base game. Not built. "A command called walk with, hike with, run with … This 
 **What's there already:** paths and steps, interruptions, a yes or no by nature, and couples' outings where both travel on their own and meet there ([relationships](relationships.md)). Staying together and talking on the way are new.
 
 **Done when:** the player and a townsperson can each ask, be turned down, walk somewhere together while talking, and part; two townsfolk do the same; and a save made halfway goes on from there.
+
+### Walking with one person: built 20 December 2026
+
+`internal/simulation/walk_together.go`, with its words in `walking.sql`.
+
+- **Asking.** `walk with NAME`, or "Between the two of you…" in the talk menu. Townsfolk ask each other and the player, at most once a day each. A townsperson names a place to walk to; the player leads where they like.
+- **The answer** is a check, with liking, trust, warmth, how outgoing they are, mood, charm and tiredness in it. Someone busy says so. Someone at odds with the asker says no, whatever the roll. A child walks only with family. An answer holds for an hour or more, and a no has no other effect.
+- **Going.** Whoever falls behind hurries, and a townsperson who leads waits. `walk with NAME` again keeps up with them. Fast travel brings company along.
+- **Talking.** Townsfolk have their ordinary conversations on the way. Someone walking with the player makes a remark now and then, some about the places they pass, without stopping the walk. Talking to them doesn't end it.
+- **Parting.** `walk alone`, or a line in the talk menu. A walk also ends on arrival, at a home's door, when a townsperson is due at work or bed, is worn out or has walked far enough, or when the two lose each other.
+- **Afterwards.** A walk of any length warms both a little, once a day with the same person.
+- A save from before this keeps its own wording, so it has fewer lines for the answers.
+
+Checked: build, vet, and the short tests for internal/simulation, internal/view, cmd/sloptown, internal/storage and internal/bootstrap. Played on a copy of the owner's save: a yes, a no, a "busy", and being asked.
+
+Still open: `walk with NAME to PLACE` (for now, ask and then go there), groups, running and hiking.

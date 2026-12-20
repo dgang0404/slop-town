@@ -25,6 +25,7 @@ var dialoguePhraseIDs = []string{
 // them; a save without them opens all the same, and says the line in the code.
 var laterPhraseIDs = []string{"preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one",
 	"toilet-detail", "toilet-walk", "sitting-table-name", "sitting-table-detail", // room_comforts.go
+	"walk-ask", "walk-ask-place", "walk-yes", "walk-no", "walk-busy", "walk-off", "walk-fine", "walk-part", "walk-bye", "walk-beside", "walk-set-off", "walk-along", "walk-alone", "walk-says", "walk-passing", "walk-remark", "walk-end-arrived", "walk-end-due", "walk-end-tired", "walk-end-time", "walk-end-home", "walk-end-lost", "walk-end-gone", "fail-walk-with", "fail-walk-taken", "fail-walk-leading", "fail-walk-alone", // Walking with someone (walk_together.go).
 	"closer-build", "closer-face", // What someone looks like (closer.go).
 	"job-moment", "job-serve-school", "job-order-school", "job-serve-surgery", "job-order-surgery", "job-serve-optician", "job-order-optician", "job-serve-museum", "job-order-museum", "job-serve-table", "job-order-table", "job-serve-pub", "job-order-pub", // moments.sql
 	"examine-known-tie", "job-trays", "job-trays-right", "job-trays-wrong", "job-choice-right", "job-choice-wrong", "job-browse", // Examining, and work (work_choices.go).

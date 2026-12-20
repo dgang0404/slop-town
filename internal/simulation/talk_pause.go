@@ -28,5 +28,8 @@ func (b *Town) stopToTalk(primary Event, tick int64) {
 	}
 	e := b.Entities[id]
 	e.PausedUntil = tick + b.minutes(talkPause)
+	if e.WalkWith != nil {
+		e.PausedUntil = tick + 1 // They talk as they go (walk_together.go).
+	}
 	b.Entities[id] = e
 }
