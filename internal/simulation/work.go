@@ -211,7 +211,7 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-need-station",
 			"You need to stand at the "+words["station"]+" to "+b.TaskCommand(duty.Action)+".", words)
 	}
-	decision, prompt := b.taskChoice(actorID, &actor, duty, args.Stream)
+	decision, prompt, said := b.taskChoice(actorID, &actor, duty, args.Stream)
 	if prompt != "" {
 		return spatialEffect{kind: "actor_waited", message: prompt, entityID: actorID, entity: actor}, nil
 	}
@@ -257,6 +257,9 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		level, sessions, last := actor.statPractice(stat)
 		b.practice(level, sessions, last, maxStat, b.now)
 	}
+	if said != "" {
+		message = said + " " + message // How the last choice went.
+	}
 	message += b.mentorTip(actorID, duty.Kind, grade)
 	worker := ""
 	if making || duty.Action == b.handTask() {
@@ -270,6 +273,9 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 			if b.serving(actorID, target.Ref) {
 				talk := b.serveTalk(actorID, target.Ref)
 				talk.entity = actor
+				if strings.Contains(talk.payload.Dialogue.Reply, justLooking) {
+					message = b.lineAt("job-browse", "You leave them to look round, and say where you'll be if they want you.", nil, wordMoment{person: actorID, key: target.Ref, tick: b.now})
+				}
 				talk.message += "\n" + message
 				return talk, nil
 			}

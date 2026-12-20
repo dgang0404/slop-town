@@ -20,19 +20,20 @@ var sortedWork = []string{"making", "keeping", "carrying"}
 
 // Two trays, one for earlier orders and one for later orders. The dividing
 // ticket changes each round. No timing requirement or reward for dexterity.
-func (b *Town) taskChoice(id string, e *SpatialEntity, d catalog.Duty, mode string) (int, string) {
+func (b *Town) taskChoice(id string, e *SpatialEntity, d catalog.Duty, mode string) (int, string, string) {
 	q := e.Choice
 	if q.Cell != e.Placement.Cell || q.Task != d.Action || mode == "auto" || mode == "" {
 		q = TaskChoice{}
 	}
 	if d.Kind == "serving" {
 		e.Choice = TaskChoice{}
-		return 0, ""
+		return 0, "", ""
 	}
+	said := ""
 	if q.Task == "" {
 		if mode != "choices" && mode != "sort" {
 			e.Choice = q
-			return 0, ""
+			return 0, "", ""
 		}
 		if mode == "sort" && !slices.Contains(sortedWork, d.Kind) {
 			mode = "choices"
@@ -41,15 +42,17 @@ func (b *Town) taskChoice(id string, e *SpatialEntity, d catalog.Duty, mode stri
 	} else {
 		if mode == q.Answer {
 			q.Bonus++
+			said = b.choiceTold(id, q, true)
 		} else if mode == "check" || mode == "press" || mode == "left" || mode == "right" {
 			q.Bonus--
+			said = b.choiceTold(id, q, false)
 		} else {
-			return 0, q.Question
+			return 0, q.Question, ""
 		}
 		q.Step++
 		if q.Step == q.Total {
 			e.Choice = TaskChoice{}
-			return q.Bonus, ""
+			return q.Bonus, "", said
 		}
 	}
 	salt := fmt.Sprintf("orders/%s/%d/%d", id, b.now, q.Step)
@@ -61,7 +64,8 @@ func (b *Town) taskChoice(id string, e *SpatialEntity, d catalog.Duty, mode stri
 			delta = -delta
 			q.Answer = "left"
 		}
-		q.Question = b.jobLine(id, "sort", map[string]string{"ticket": fmt.Sprint(pivot + delta), "split": fmt.Sprint(pivot)})
+		q.Question = b.lineAt("job-trays", "Orders go in two trays: numbers below {split} on the left, numbers above it on the right. This one is {ticket}. Work left or work right? ({step} of {total})",
+			map[string]string{"ticket": fmt.Sprint(pivot + delta), "split": fmt.Sprint(pivot), "step": fmt.Sprint(q.Step + 1), "total": fmt.Sprint(q.Total)}, wordMoment{person: id, key: "trays", tick: b.now})
 	} else {
 		q.Answer = "check"
 		key := "check"
@@ -71,10 +75,33 @@ func (b *Town) taskChoice(id string, e *SpatialEntity, d catalog.Duty, mode stri
 		}
 		q.Question = b.jobLine(id, key, nil)
 	}
-	q.Question += " " + b.jobLine(id, "auto", nil)
+	if q.Step == 0 {
+		q.Question += " " + b.jobLine(id, "auto", nil) // Once, not every time.
+	}
 	e.Choice = q
-	return 0, q.Question
+	if said != "" {
+		return 0, said + " " + q.Question, ""
+	}
+	return 0, q.Question, ""
 }
+
+// choiceTold says whether the last choice was the right one.
+func (b *Town) choiceTold(id string, q TaskChoice, right bool) string {
+	line, fallback := "job-choice-wrong", "That wasn't what it needed."
+	switch {
+	case q.Mode == "sort" && right:
+		line, fallback = "job-trays-right", "Right tray."
+	case q.Mode == "sort":
+		line, fallback = "job-trays-wrong", "Wrong tray, so you fish it out again."
+	case right:
+		line, fallback = "job-choice-right", "Good call."
+	}
+	return b.lineAt(line, fallback, nil, wordMoment{person: id, key: fmt.Sprint(q.Step), tick: b.now})
+}
+
+// justLooking is how a customer who wants nothing puts it (jobs.sql). Nobody
+// is served then, so the work isn't told as if someone was.
+var justLooking = "just looking"
 
 func (b *Town) TaskOptions(id string) []string {
 	q := b.Entities[id].Choice
