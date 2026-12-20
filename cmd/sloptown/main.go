@@ -91,6 +91,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runMods(args[1:], stdout, stderr)
 		case "newmod":
 			return runNewMod(args[1:], stdout, stderr)
+		case "jobs":
+			return runJobs(args[1:], stdout, stderr)
 		case "measure":
 			return runMeasure(args[1:], stdout, stderr)
 		case "run":
