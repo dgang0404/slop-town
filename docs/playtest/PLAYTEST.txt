@@ -51,7 +51,7 @@ an hour". "help" lists the commands, and "quit" leaves.
 
 Colours pick out names, speech, places and what you can type. When something
 stops you and wants an answer, it's told last with a label such as "Someone
-wants you:". "colours off" gives plain text.
+wants a word:". "colours off" gives plain text.
 
 Curious what's behind it all? On easy and medium, "creep sheet" opens a page
 with everything about everyone in town. It gives a lot away.

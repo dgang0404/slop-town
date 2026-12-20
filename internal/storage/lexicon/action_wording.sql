@@ -1873,7 +1873,7 @@ INSERT INTO pattern VALUES
  ('terminal-walk-notices','On the way you notice {count} people, {names} among them.'),
  ('terminal-walk-few','On the way you notice {names}.'),
  ('terminal-wait-notices','While you wait, you notice {count} people, {names} among them.'),
- ('terminal-stop-person','Someone wants you:'),
+ ('terminal-stop-person','Someone wants a word:'),
  ('terminal-stop-danger','Watch out:'),
  ('terminal-stop-duty','You''re needed:'),
  ('terminal-stop-show','On the stage:'),
