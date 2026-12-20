@@ -77,7 +77,7 @@ Every item in the streams below has exactly one place here (owner, 16 December 2
 13. **Shared systems for mods** (A8, [mods](mods.md), [materials](materials.md)): damage and condition, crafting recipes as data, chains with several inputs, skills as data, and **gathering raw materials** (wood, stone, clay, ore, coal and the rest, as a seventh kind of task that starts the supply chains; [gathering](gathering.md), owner 16 December 2026).
     **Done when:** each is a pack list that a test pack adds to, without code that knows the pack.
     
-14. **Hobbies, second part: in the new places**: the casino (D4, [casino](casino.md)), films, plays and the gym (D5), the barber's and the library (D6, [town places](town-places.md)), and the rest of the pastimes in [pastimes](pastimes.md)'s order (D4b). The Card Room's research (E5) is done by now.
+14. **Hobbies, second part: in the new places**: the casino (D4, [casino](casino.md)), films, plays and the gym (D5), the library (D6, [town places](town-places.md); the barber's moved to the hair and nails pack, owner 20 December 2026), and the rest of the pastimes in [pastimes](pastimes.md)'s order (D4b). The Card Room's research (E5) is done by now.
     **Done when:** each is marked built in its plan.
 
 
@@ -200,7 +200,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | D4 | The casino: roulette, slots, the lucky item's quest | [casino](casino.md) | after A6 (the casino as a place) |
 | D4b | Pastimes, in the plan's order: bingo, draughts and dominoes; skittles and bowls; the arcade's high-score tables; the fairground week; dance hall, boating lake, pier, baths; billiards, chess, the observatory, the gallery, classes | [pastimes](pastimes.md) | after D2; bingo and draughts need no new place |
 | D5 | Films and plays to watch, the gym | [gym and entertainment](gym-and-entertainment.md) | after A6 |
-| D6 | Town places: the barber's haircut noticed, anyone shushing in the library | [town places](town-places.md) | after A6 |
+| D6 | Town places: the barber's haircut noticed (moved to the [hair and nails pack](mods.md#a-hair-and-nails-pack-owner-20-december-2026), owner 20 December 2026), anyone shushing in the library | [town places](town-places.md) | after A6 |
 | D7 | Clothes and furniture, noticed and raising charm and mood; placing and moving furniture, and townsfolk rearranging their homes over time (master design 9.7) | [clothes and furniture](clothes-and-furniture.md) | after A8 |
 
 ## Stream E: research and data
