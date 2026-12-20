@@ -874,7 +874,7 @@ async function applyStyle() {
 // A map printed in the terminal keeps letters of one width, whatever the font,
 // or its squares wouldn't line up. Its lines are short marks with spaces
 // between them, or have wide gaps.
-const gridLine = line => /\S {3,}\S/.test(line) || /^\s*\S{1,2}( +\S{1,2}){2,}\s*$/.test(line);
+const gridLine = line => /\S {3,}\S/.test(line) || /^\s*(\S{1,2}|\S*\*{3,}\S*)( +(\S{1,2}|\S*\*{3,}\S*)){2,}\s*$/.test(line); // A square holding many things runs longer: “****c”.
 let unfinished = null; // The last line, while more of it may come.
 function appendTranscript(log, text) {
   if (unfinished?.parentNode === log && unfinished === log.lastChild) {
