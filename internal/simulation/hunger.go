@@ -100,7 +100,7 @@ func (b *Town) supper(id string, e SpatialEntity, tick int64, larder string, act
 	}
 	switch {
 	case !near:
-		return act(Proposal{Action: ActionApproach, Args: ActionArgs{Target: larder}}), true
+		return b.homeWalk(e.Placement.Cell, store.Placement.Cell, act), true // By heart, as for breakfast: it may be out of sight.
 	case !store.Open:
 		return act(Proposal{Action: ActionOpen, Args: ActionArgs{Target: larder}}), true
 	}

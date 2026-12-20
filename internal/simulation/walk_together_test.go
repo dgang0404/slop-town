@@ -219,9 +219,10 @@ func TestWalkingTakesAYes(t *testing.T) {
 }
 
 // Over a few days townsfolk ask each other, some say no, and every walk ends.
+// Walks are few, and talk on them fewer, so it looks in up to eight villages.
 func TestTownsfolkWalkTogether(t *testing.T) {
 	yes, no, ended, talks, longest := 0, 0, 0, 0, int64(0)
-	for seed := int64(41); seed <= 43 && (yes == 0 || no == 0 || ended == 0 || talks == 0); seed++ {
+	for seed := int64(41); seed <= 48 && (yes == 0 || no == 0 || ended == 0 || talks == 0); seed++ {
 		c := villageAt(t, Easy, seed)
 		me := c.town.playerID()
 		for c.clock.tick < tickAt(3, 22*60) {

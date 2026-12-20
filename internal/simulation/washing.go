@@ -139,12 +139,15 @@ func (b *Town) washStep(at, stand CellPosition) (CellPosition, Direction, bool) 
 
 func washHands(e *SpatialEntity, tick int64) { e.HandsWashed = tick + 1 }
 
-// bathed is the end of a bath: clean, and once a day a little brighter for it.
+// bathed is the end of a bath: clean, and once a day a little brighter for it,
+// for anyone who wasn't already. It cheers people up, and never piles up.
 func (b *Town) bathed(id string, e *SpatialEntity, tick int64) {
 	washHands(e, tick)
 	if day := townDay(tick); e.BathedDay < day {
 		e.BathedDay = day
-		b.gladden(id, e)
+		if e.Mood <= 0 {
+			b.gladden(id, e)
+		}
 	}
 }
 
@@ -164,7 +167,9 @@ func (b *Town) sawSelf(id string, e *SpatialEntity, tick int64, tidy bool) int {
 	}
 	switch {
 	case check >= 15:
-		b.gladden(id, e)
+		if e.Mood <= 0 {
+			b.gladden(id, e) // As with a bath.
+		}
 		return 1
 	case check <= 3 && !tidy && e.Pleased == 0 && !b.feelsGood(*e):
 		b.embarrass(e, id, 1)

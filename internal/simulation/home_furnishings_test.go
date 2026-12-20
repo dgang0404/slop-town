@@ -23,7 +23,7 @@ func TestHomesAreFurnishedFromTheCatalog(t *testing.T) {
 			var pieces []string
 			for id, e := range b.Entities {
 				if strings.HasPrefix(id, b.Home.FloorID+"/") && e.Kind == Bench {
-					if id != toiletID(b.Home.FloorID) && id != tableID(b.Home.FloorID) { // room_comforts.go
+					if id != toiletID(b.Home.FloorID) && id != tableID(b.Home.FloorID) && id != washstandID(b.Home.FloorID) { // room_comforts.go
 						pieces = append(pieces, id)
 					}
 					names[e.Name] = true

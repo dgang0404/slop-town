@@ -4,6 +4,7 @@ package simulation
 import (
 	"cmp"
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -100,6 +101,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 					onShift[id]++
 				case in && now.Entities[id].away(c.clock.Tick()):
 				// A break can finish after closing. Check departure when it ends.
+				case in && strings.HasPrefix(now.Entities[id].Outing, seekPrefix):
+				// Back after their shift, to see a friend there (seek.go).
 				case in && (clock > end+5 || clock < start-60):
 					offShift[id]++
 				}
