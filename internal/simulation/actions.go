@@ -224,7 +224,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		add(ActionFootball, ActionArgs{}) // football.go. Last, so it does not renumber the others.
 	}
 	if b.fieldOffered(actorID) {
-		add(ActionGoField, ActionArgs{}) // cricket.go
+		offer(ActionGoField, ActionArgs{}) // cricket.go
 	}
 	if words := b.pokerMenu(actorID); len(words) > 0 {
 		for _, word := range words {
