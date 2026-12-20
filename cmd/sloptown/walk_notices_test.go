@@ -51,7 +51,7 @@ func TestAWalkIsOneSummary(t *testing.T) {
 	// A walk broken off on the page is told before the next thing.
 	out.Reset()
 	f.walk(&out, lines[:1], noticed, names, faces, true, false, plain)
-	f.write(&out, []string{"Someone calls to you."}, nil, nil, nil, nil, false, plain)
+	f.write(&out, []string{"Someone calls to you."}, nil, nil, nil, nil, nil, false, plain)
 	if out.String() != lines[0]+"\nSomeone calls to you.\n" {
 		t.Fatal(out.String())
 	}
@@ -71,8 +71,37 @@ func TestPrintedWalkNoticesKeepEveryDetail(t *testing.T) {
 		t.Fatal(out.String())
 	}
 	out.Reset()
-	f.write(&out, []string{a}, nil, nil, nil, nil, false, plain)
+	f.write(&out, []string{a}, nil, nil, nil, nil, nil, false, plain)
 	if strings.TrimSpace(out.String()) != a || len(f.pending) != 0 {
 		t.Fatal("non-walking notice folded")
+	}
+}
+
+// On a busy street a long wait says once who was noticed. Nobody's going by
+// or coming back is told on its own, and only two troubled faces are.
+func TestABusyWaitIsOneSummary(t *testing.T) {
+	f := &walkNotices{interactive: true}
+	var out bytes.Buffer
+	noticed, passers, names, faces := map[string]bool{}, map[string]string{}, map[string]string{}, map[string]bool{}
+	var lines []string
+	for _, who := range []string{"Ana", "Ben", "Cai", "Dev", "Eli", "Fay", "Gus", "Hal", "Ivy"} {
+		line := "You notice " + who + " to the south."
+		lines = append(lines, line)
+		noticed[line], passers[line], names[line] = true, who, who
+	}
+	back := "Ana \x1b[1mcomes back into view\x1b[0m, to the north."
+	noticed[back], passers[back], names[back] = true, "Ana", "Ana"
+	for line, calm := range map[string]bool{"Ana is smiling.": true, "Familiar face: Ben (the cobbler).": true, "Cai's jaw is set.": false, "Dev frowns.": false, "Eli frowns.": false} {
+		faces[line] = calm
+	}
+	wait := func(lines ...string) { f.write(&out, lines, noticed, nil, passers, names, faces, true, plain) }
+	wait(append(lines, "Ana is smiling.")...)
+	wait(back, "\x1b[1mBen passes close by.\x1b[0m", "Cai goes by within arm’s reach.", "Familiar face: Ben (the cobbler).")
+	wait("Cai's jaw is set.", "Dev frowns.", "Eli frowns.", "The kettle boils over.")
+	f.flush()
+	want := "While you wait, you notice 9 people, Ana, Ben, and Cai among them. Type “sights 1” for the full list.\n" +
+		"Cai's jaw is set. Dev frowns.\nThe kettle boils over.\n"
+	if got := out.String(); got != want {
+		t.Fatal(got)
 	}
 }
