@@ -193,7 +193,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	if *play && *mapView {
 		// The page is up before the town is made, so its buttons can start the
 		// game too (docs/plans/terminal.md, C8).
-		session.web = &mapOutput{Terminal: view.NewTerminal(), physical: stdout}
+		session.web = &mapOutput{Terminal: view.NewTerminal(), physical: stdout, plain: !terminalBold(stdout)}
 		session.web.SetStyle(readStyle()) // font.go
 		var err error
 		if page, err = startMap(session.web.Terminal); err != nil {
@@ -320,7 +320,10 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	if *play {
 		// Everything from the first look on writes here, so the townsfolk's
 		// names read as names everywhere.
-		stdout = withProperNames(stdout, scene.Townsfolk)
+		if session.web != nil || terminalBold(stdout) {
+			session.paints = &paints{on: coloursWanted()} // paint.go
+		}
+		stdout = withProperNames(withPaint(stdout, session.paints, scene.Townsfolk), scene.Townsfolk)
 	}
 	if *path != "" {
 		session.activeSave = path

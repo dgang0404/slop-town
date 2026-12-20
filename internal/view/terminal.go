@@ -66,12 +66,20 @@ func NewTerminal() *Terminal {
 }
 
 // Only game output goes into scrollback. The physical editor draws separately.
-var ansiStyle = regexp.MustCompile(`\x1b\[[0-9;]*m`)
+var (
+	ansiStyle  = regexp.MustCompile(`\x1b\[[0-9;]*m`)
+	textColour = regexp.MustCompile(`^\x1b\[(3[1-9]|9[1-7])m$`)
+)
 
 func (t *Terminal) Write(p []byte) (int, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	plain := ansiStyle.ReplaceAll(p, nil)
+	plain := ansiStyle.ReplaceAllFunc(p, func(code []byte) []byte {
+		if textColour.Match(code) {
+			return code // The page shows these (view.js).
+		}
+		return nil
+	})
 	t.log = append(t.log, plain...)
 	t.end += int64(len(plain))
 	const limit = 256 << 10

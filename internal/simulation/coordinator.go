@@ -519,12 +519,15 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		interrupted := false
+		stopped := func(by, line string) { scene.Interrupted = append(scene.Interrupted, Interruption{by, line}) } // interruption.go
 		for _, e := range events {
 			if e.Kind == "actor_attacked" { // fight.go
 				switch {
 				case e.Payload.Target == actorID:
 					interrupted = true
-					result.Message += "\n" + nextTown.struckMessage(e)
+					line := nextTown.struckMessage(e)
+					result.Message += "\n" + line
+					stopped(StoppedByDanger, line)
 				case e.ActorID != actorID && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target):
 					result.Message += "\n" + nextTown.seenFightMessage(e)
 				}
@@ -533,10 +536,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				switch {
 				case e.Payload.Target == actorID:
 					interrupted = true
-					result.Message += "\n" + nextTown.arrestMessage(e)
+					line := nextTown.arrestMessage(e)
 					if nextTown.Keepsake != "" {
-						result.Message += " " + nextTown.offerLine() // rewind.go
+						line += " " + nextTown.offerLine() // rewind.go
 					}
+					result.Message += "\n" + line
+					stopped(StoppedByDanger, line)
 				case slices.ContainsFunc(nextTown.Notebooks[actorID], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence && n.Action == SightArrest }):
 					result.Message += "\n" + nextTown.arrestSeenMessage(e)
 				}
@@ -559,10 +564,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if e.Kind == "officer_came" && e.Payload.Target == actorID {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // alarm.go
+				stopped(StoppedByDanger, e.Payload.Body)
 			}
 			if e.Payload.Target == actorID && (e.Kind == CameToSee || e.Kind == "actors_conversed" && e.Payload.Verdict == seekForChat) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
+				stopped(StoppedByPerson, e.Payload.Body)
 				result.TalkWith, result.TalkAbout = e.ActorID, cameAbout(e.Payload.Verdict)
 				if e.Payload.Dialogue.Open {
 					result.TalkAbout, _ = nextTown.respondLine(actorID, e.ActorID)
@@ -585,6 +592,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.euchreHeard(actorID, e); line != "" {
 				if e.Payload.Euchre != nil && e.Payload.Euchre.Asked == actorID {
 					interrupted = true
+					stopped(StoppedByPerson, line)
 				}
 				result.Message += "\n" + line // A game watched, or a fourth asked (cards_gather.go).
 			}
@@ -600,6 +608,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 						scene.Watched = append(scene.Watched, w) // watched_game.go
 					}
 					result.Message += "\n" + line // A kickabout, seen or heard (football.go).
+					if e.Payload.Football.Asked == actorID {
+						stopped(StoppedByPerson, line)
+					}
 				}
 			}
 			if e.Kind == "cricket_played" {
@@ -611,6 +622,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 						scene.Watched = append(scene.Watched, w) // watched_game.go
 					}
 					result.Message += "\n" + line
+					if e.Payload.Cricket.Asked == actorID {
+						stopped(StoppedByPerson, line)
+					}
 				}
 			}
 			if line := nextTown.pokerHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
@@ -620,10 +634,14 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				switch e.Payload.Dialogue.Statement.Intent {
 				case "bond", "personal", "joke", gravesideIntent:
 					interrupted = true
-					result.Message += "\n" + nextTown.lineAt("social-heard", "", map[string]string{"who": capitalized(nextTown.theName(e.ActorID)), "words": e.Payload.Dialogue.Words}, wordMoment{person: e.ActorID, key: actorID, tick: e.Tick})
+					line := nextTown.lineAt("social-heard", "", map[string]string{"who": capitalized(nextTown.theName(e.ActorID)), "words": e.Payload.Dialogue.Words}, wordMoment{person: e.ActorID, key: actorID, tick: e.Tick})
+					result.Message += "\n" + line
+					stopped(StoppedByPerson, line)
 				case hobbyAskIntent, hobbyInviteIntent, showAskIntent:
 					interrupted = true
-					result.Message += "\n" + nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go, hobby_show.go).
+					line := nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go, hobby_show.go).
+					result.Message += "\n" + line
+					stopped(StoppedByPerson, line)
 				}
 			}
 		}
@@ -636,21 +654,25 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if line := nextTown.dutyCall(town, actorID); line != "" {
 			interrupted = true
 			result.Message += "\n" + line // A recruit hears of trouble (join_law.go).
+			stopped(StoppedByDuty, line)
 		}
 		if line := nextTown.showWatched(town, actorID); line != "" {
 			interrupted = true
 			result.Message += "\n" + line // On the stage in front of them (stage_show.go).
+			stopped(StoppedByShow, line)
 		}
 		for _, e := range residents {
 			if e.Kind == "actor_introduced" && e.Payload.Target == actorID {
 				interrupted = true
-				if e.Payload.Body != "" {
-					result.Message += "\n" + e.Payload.Body
+				line := e.Payload.Body
+				if line != "" {
 					result.TalkWith, result.TalkAbout = e.ActorID, greetingLine
 				} else {
 					// By name or by role, and in their own pronouns.
-					result.Message += "\n" + capitalize(nextTown.theName(e.ActorID)) + " introduces " + nextTown.pronounReflexive(e.ActorID) + " to you."
+					line = capitalize(nextTown.theName(e.ActorID)) + " introduces " + nextTown.pronounReflexive(e.ActorID) + " to you."
 				}
+				result.Message += "\n" + line
+				stopped(StoppedByPerson, line)
 			}
 		}
 		result.SelectedTarget = p.Observed.Target

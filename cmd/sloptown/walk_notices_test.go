@@ -155,3 +155,26 @@ func TestABallGameOnAWaitIsToldOnce(t *testing.T) {
 		t.Fatal(out.String())
 	}
 }
+
+// A sound that goes on is told once on a wait or a walk, and again on the next.
+func TestASoundThatGoesOnIsToldOnce(t *testing.T) {
+	var out bytes.Buffer
+	f := &walkNotices{interactive: true}
+	music := "\x1b[1mYou hear music.\x1b[0m"
+	for _, want := range []string{"You hear music.\nYou hear a bell.\nIt is noon now.\n", "You hear music.\nYou hear a bell.\nIt is noon now.\n"} {
+		out.Reset()
+		for _, line := range []string{music, music, "You hear a bell.", music, "It is noon now."} {
+			f.write(&out, []string{line}, nil, nil, nil, nil, nil, true, plain)
+		}
+		f.flush()
+		if got := ansi.ReplaceAllString(out.String(), ""); got != want {
+			t.Fatal(got)
+		}
+	}
+	out.Reset()
+	f.walk(&out, []string{music}, nil, nil, nil, nil, true, false, plain)
+	f.walk(&out, []string{music, "You arrive."}, nil, nil, nil, nil, false, true, plain)
+	if got := ansi.ReplaceAllString(out.String(), ""); got != "You hear music.\nYou arrive.\n" {
+		t.Fatal(got)
+	}
+}

@@ -51,6 +51,7 @@ type Scene struct {
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
 	Watched       []WatchedGame     // Ball games caught this turn (watched_game.go).
+	Interrupted   []Interruption    // What stopped the player this turn (interruption.go).
 
 	QuickGreetings bool              // Whether greeting words distinguish familiar people from strangers.
 	WorkBench      string            // Name of the workplace prep surface for command hints, if saved.
