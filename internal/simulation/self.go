@@ -22,6 +22,7 @@ type Self struct {
 	Identity   string            `json:",omitempty"` // By its label, such as "trans woman".
 	Attraction string            `json:",omitempty"` // As it's said: "women", "no one".
 	Nature     map[string]string `json:",omitempty"` // A trait or an ability: SelfLow, SelfMiddle or SelfHigh.
+	Look       map[string]string `json:",omitempty"` // A part of their look, as it's told (looks.go).
 	Shadow     []string          `json:",omitempty"` // The sides that are strong, by key, or NoShadow alone.
 	Hobbies    []string          `json:",omitempty"` // One to three kinds.
 	Hope       string            `json:",omitempty"` // A goal's ID. One that has already come true is left to the seed.
@@ -104,7 +105,7 @@ func SelfName(typed string) (string, error) {
 }
 
 func (s *Self) empty() bool {
-	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && len(s.Nature) == 0 && len(s.Shadow) == 0 &&
+	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
 		len(s.Hobbies) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Known == ""
 }
 
@@ -128,6 +129,9 @@ func (s *Self) validate(goals []Goal) error {
 		if _, ok := selfTraits[level]; !ok || !slices.Contains(SelfTraits(), name) && !slices.Contains(SelfAbilities(), name) {
 			return fmt.Errorf("unknown nature %q %q", name, level)
 		}
+	}
+	if !validLook(s.Look) {
+		return fmt.Errorf("invalid look %q", s.Look)
 	}
 	only := func(what string, picked, all []string, most int) error {
 		for i, p := range picked {

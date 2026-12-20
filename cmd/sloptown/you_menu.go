@@ -4,6 +4,8 @@ package main
 import (
 	"errors"
 	"fmt"
+	"maps"
+	"math/rand/v2"
 	"slices"
 	"strings"
 
@@ -14,16 +16,17 @@ import (
 
 // Who the player is, for the new-game menu (owner, 19 December 2026: "let the
 // user have the choice to pick" everything that could be seeded). There are a
-// lot of these, so they fold away under four headings. A nature is picked in
+// lot of these, so they fold away under five headings. A nature is picked in
 // words, never as a number.
 const (
 	foldIdentity = "Name and identity"
+	foldLooks    = "How you look"
 	foldNature   = "Your nature"
 	foldSkills   = "What you're good at"
 	foldLife     = "Your life"
 )
 
-var selfFolds = []string{foldIdentity, foldNature, foldSkills, foldLife}
+var selfFolds = []string{foldIdentity, foldLooks, foldNature, foldSkills, foldLife}
 
 const nextWord = "done" // Goes on from a choice with several boxes, in “choose everything”.
 
@@ -118,6 +121,8 @@ func selfChoices(packs []string) []newGameChoice {
 	one(foldIdentity, "identity", "Identity", func(s *simulation.Self) *string { return &s.Identity }, identities)
 	one(foldIdentity, "attraction", "Drawn to", func(s *simulation.Self) *string { return &s.Attraction }, attractions)
 
+	out = append(out, lookChoices()...)
+
 	level(foldNature, "outgoing", "With people", "introverted", "in between", "outgoing")
 	level(foldNature, "curious", "With new things", "set in your ways", "in between", "curious")
 	level(foldNature, "careful", "With plans", "easygoing", "in between", "careful")
@@ -154,6 +159,69 @@ func selfChoices(packs []string) []newGameChoice {
 	one(foldLife, "home", "Home", func(s *simulation.Self) *string { return &s.Home }, places)
 	one(foldLife, "money", "Money to start with", func(s *simulation.Self) *string { return &s.Purse }, []newGameOption{{"not much", simulation.SelfLow}, {"enough", simulation.SelfMiddle}, {"plenty", simulation.SelfHigh}})
 	one(foldLife, "known", "Who knows you", func(s *simulation.Self) *string { return &s.Known }, []newGameOption{{"everyone in town", simulation.KnownByAll}, {"the people at the main workplace", simulation.KnownAtWork}, {"nobody yet", simulation.KnownByNone}})
+	return out
+}
+
+// lookChoices are the parts of how the player looks, and a whole look at once.
+// What isn't picked is the seed's, as everyone else's is (looks.go).
+func lookChoices() []newGameChoice {
+	words, err := simulation.LookWords(lexicon.Pattern)
+	if err != nil {
+		return nil
+	}
+	const another = "surprise"
+	out := []newGameChoice{{word: "look", title: "The whole look", fold: foldLooks, options: []newGameOption{{"every part picked: choose this again for another look", another}},
+		now: func(p *newGamePicks) string {
+			if len(p.self.Look) == len(simulation.LookParts()) {
+				return another
+			}
+			return ""
+		},
+		set: func(p *newGamePicks, v string) error {
+			switch v {
+			case "":
+				p.self.Look = nil
+			case another:
+				look := map[string]string{}
+				for _, part := range simulation.LookParts() {
+					look[part] = words[part][rand.IntN(len(words[part]))]
+				}
+				p.self.Look = look
+			default:
+				return errors.New("Choose one from the list.")
+			}
+			return nil
+		}}}
+	titles := map[string]string{"build": "Build", "hair": "Hair", "face": "Face", "eyes": "Eyes", "mark": "What people notice", "carriage": "How you carry yourself"}
+	for _, part := range simulation.LookParts() {
+		var options []newGameOption
+		for _, w := range words[part] {
+			options = append(options, newGameOption{strings.TrimSuffix(w, "."), w})
+		}
+		out = append(out, newGameChoice{word: part, title: titles[part], fold: foldLooks, options: options,
+			now: func(p *newGamePicks) string { return p.self.Look[part] },
+			set: func(p *newGamePicks, v string) error {
+				look := maps.Clone(p.self.Look)
+				if v == "" {
+					if delete(look, part); len(look) == 0 {
+						look = nil
+					}
+					p.self.Look = look
+					return nil
+				}
+				typed := strings.TrimSuffix(strings.ReplaceAll(v, "'", "’"), ".")
+				at := slices.IndexFunc(options, func(o newGameOption) bool { return strings.EqualFold(o.label, typed) })
+				if at < 0 {
+					return errors.New("Choose one from the list.")
+				}
+				if look == nil {
+					look = map[string]string{}
+				}
+				look[part] = options[at].value
+				p.self.Look = look
+				return nil
+			}})
+	}
 	return out
 }
 
@@ -199,7 +267,7 @@ func (p *newGamePicks) askYou(asked []string) error {
 func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 	n := 0
 	for _, c := range choices {
-		if c.fold == fold && c.now(p) != "" {
+		if c.fold == fold && c.word != "look" && c.now(p) != "" { // The whole look is counted by its parts.
 			n++
 		}
 	}

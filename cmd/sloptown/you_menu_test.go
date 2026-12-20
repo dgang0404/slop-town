@@ -62,3 +62,29 @@ func TestTheYouFlagSaysWhatsWrong(t *testing.T) {
 		}
 	}
 }
+
+// Part of a look can be picked, or all of it drawn and drawn again.
+func TestPickingALook(t *testing.T) {
+	p := &newGamePicks{}
+	if err := p.askYou([]string{"hair the hair is red, and catches the light", "eyes the eyes are green."}); err != nil || len(p.self.Look) != 2 || p.self.Look["eyes"] != "The eyes are green." {
+		t.Fatal(err, p.self.Look)
+	}
+	choices := selfChoices(nil)
+	at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == "look" })
+	looks := map[string]bool{}
+	for range 20 {
+		if err := choices[at].set(p, "surprise"); err != nil || len(p.self.Look) != len(simulation.LookParts()) {
+			t.Fatal(err, p.self.Look)
+		}
+		looks[p.self.Look["hair"]+p.self.Look["build"]] = true
+	}
+	if len(looks) < 2 {
+		t.Fatal("the same look every time")
+	}
+	if err := choices[at].set(p, ""); err != nil || p.self.Look != nil {
+		t.Fatal(err, p.self.Look)
+	}
+	if err := p.askYou([]string{"hair made of string"}); err == nil {
+		t.Fatal("took hair that isn't there")
+	}
+}

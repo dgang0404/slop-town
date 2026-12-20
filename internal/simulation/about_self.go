@@ -50,11 +50,7 @@ func (b *Town) AboutSelf(id string) []string {
 	}
 	add(who, say("pronouns", "People call you {what}.", pronouns), drawn)
 
-	if !b.isChild(id) { // The same build and face anyone sees up close (closer.go).
-		m := wordMoment{person: id, key: id, tick: b.now, stable: true}
-		looks := strings.TrimSpace(b.lineAt("closer-build", "", nil, m) + " " + b.lineAt("closer-face", "", nil, m))
-		add(say("looks", "To look at: {what}", looks))
-	}
+	add(say("looks", "To look at: {what}", strings.Join(b.looks(id), " "))) // As anyone sees up close (looks.go).
 
 	home := ""
 	if h := b.homeOf(id); h != nil {
