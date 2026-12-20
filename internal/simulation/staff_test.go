@@ -50,8 +50,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 			t.Fatal(h, b.Career(h.ID))
 		}
 		// “an apprentice at the workplace”, not “a apprentice”.
-		if want := indefinite(h.Role) + " " + h.Role + " at the " + b.Workplace(); b.knownRole(h.ID) != want {
-			t.Fatal(b.knownRole(h.ID), "want", want)
+		if want := indefinite(h.Role) + " " + h.Role + " at the " + b.Workplace(); b.workRole(h.ID) != want {
+			t.Fatal(b.workRole(h.ID), "want", want)
 		}
 	}
 	if indefinite("apprentice") != "an" || indefinite("shop assistant") != "a" {

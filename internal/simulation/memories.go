@@ -134,7 +134,7 @@ func (b *Town) memoryReply(id string, m KeptMemory) string {
 	case memoryLie:
 		return b.fillPhrase("memory-reply-lie", "I keep thinking about the story "+who+" told me. None of it was true.", map[string]string{"who": who})
 	case memoryWed:
-		partner := b.namedAs(m.About)
+		partner := b.theName(m.About)
 		return b.fillPhrase("memory-reply-wed", "I keep thinking of the day I married "+partner+".", map[string]string{"partner": partner})
 	case memoryQuarel:
 		return b.fillPhrase("memory-reply-quarrel", "I keep thinking about the falling-out I had with "+who+".", map[string]string{"who": who})
