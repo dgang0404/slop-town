@@ -131,7 +131,8 @@ func (b *Town) petLine(key string, p Pet, id string) string {
 
 func (b *Town) petAction(id, command string) (spatialEffect, *actionFailure) {
 	for _, c := range b.petOptions(id) {
-		if c.command() != strings.ToLower(command) {
+		// With no name given, the first animal it can be done with.
+		if typed := strings.ToLower(command); c.command() != typed && c.move != typed {
 			continue
 		}
 		p := c.pet

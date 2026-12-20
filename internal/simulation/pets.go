@@ -128,6 +128,14 @@ func (b *Town) petRounds(tick int64) {
 	day := townDay(tick)
 	// A single daily check per animal. A lost pet stays in the world.
 	for i, p := range b.Pets {
+		// A no is for today. Some other day the animal, or the person who
+		// turned it down, may think again.
+		if p.Refused != "" && b.ClockMinute(tick) == b.minutesOf(p.Name, seededNumber{"pet thinks again", 6 * 60, 9 * 60}) &&
+			b.check("pet/again/"+p.Name, uint64(day), b.numberOf(p.Name, seededNumber{"pet forgives", 7, 14}), modifier(p.Bold), modifier(p.Bond)) {
+			p.Refused = ""
+			b.Pets = slices.Clone(b.Pets)
+			b.Pets[i] = p
+		}
 		if p.Stray || p.Lost != 0 || p.Young || p.Walking > 0 || b.homeOf(p.Owner) == nil {
 			continue
 		}

@@ -131,3 +131,20 @@ func TestTwoTownsDrawFromOnePack(t *testing.T) {
 		}
 	}
 }
+
+// A pet that shies away can be approached again some other day.
+func TestAPetThinksAgain(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	id := b.playerID()
+	p := b.newPet("shy", "rabbit", id)
+	p.refuse(id)
+	b.Pets = []Pet{p}
+	for tick := b.now; tick < b.now+30*minutesPerDay; tick++ {
+		b.petRounds(tick)
+		if !b.Pets[0].refused(id) {
+			return
+		}
+	}
+	t.Fatal("refused for good")
+}
