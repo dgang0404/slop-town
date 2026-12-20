@@ -104,7 +104,7 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	w.Header().Set("Content-Type", "application/json")
 	_, terminal := src.(interface{ Terminal() *Terminal })
 	json.NewEncoder(w).Encode(page{
-		SquareView: squares, Text: scene.Text, Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
+		SquareView: squares, Text: ShortText(scene, true), Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk,
 		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Mouse: mouse, Looks: looks,
 	})
@@ -241,7 +241,9 @@ func (c *Coordinator) Scene() (simulation.Scene, error) {
 		return scene, err
 	}
 	// Keep the fresh look used by the tile labels and approach references.
+	text := scene.Text
 	scene.Observation, err = c.C.Observe(c.Player)
+	scene.Text = text // It goes with the scene's details (scene_text.go).
 	return scene, err
 }
 func (c *Coordinator) Squares() (simulation.SquareView, error) { return c.C.Squares(c.Player) }

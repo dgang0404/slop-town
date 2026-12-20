@@ -99,7 +99,10 @@ func (m mapSource) Scene() (simulation.Scene, error) {
 		return simulation.Scene{}, err
 	}
 	obs, err := b.Observe(m.scope, m.player)
-	return simulation.Scene{Observation: obs, Clock: m.scene.Clock, TimeOfDay: m.scene.TimeOfDay}, err
+	if m.scene.Text != "" {
+		obs.Text = m.scene.Text // As the terminal tells it, with the details that go with it.
+	}
+	return simulation.Scene{Observation: obs, Details: m.scene.Details, Clock: m.scene.Clock, TimeOfDay: m.scene.TimeOfDay}, err
 }
 
 func (m mapSource) Squares() (simulation.SquareView, error) {

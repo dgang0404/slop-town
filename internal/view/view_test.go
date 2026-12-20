@@ -39,7 +39,7 @@ func TestVillageViewAndTurns(t *testing.T) {
 		t.Fatal(err)
 	}
 	handler := Handler(&Coordinator{C: serverTown, Player: player}, scope, &sync.Mutex{})
-	check := func(method, path, body string, want simulation.Observation) {
+	check := func(method, path, body string) {
 		t.Helper()
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, httptest.NewRequest(method, path, strings.NewReader(body)))
@@ -60,41 +60,25 @@ func TestVillageViewAndTurns(t *testing.T) {
 		if err != nil || got.Clock != scene.Clock || got.TimeOfDay != scene.TimeOfDay {
 			t.Fatalf("page clock %q %q, scene %q %q (%v)", got.Clock, got.TimeOfDay, scene.Clock, scene.TimeOfDay, err)
 		}
-		if !reflect.DeepEqual(got.SquareView, squares) || got.Text != want.Text {
+		if !reflect.DeepEqual(got.SquareView, squares) || got.Text != ShortText(scene, true) {
 			t.Fatalf("%s %s did not match the player's observation", method, path)
 		}
 	}
-	initial, err := reference.Observe(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	check("GET", "/view", "", initial)
+	check("GET", "/view", "")
 	p := simulation.Proposal{Scope: scope, Version: 1, RequestID: "1", Action: simulation.ActionMove, Args: simulation.ActionArgs{Direction: simulation.South}}
 	reference.Submit(player, p)
-	moved, err := reference.Observe(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	check("POST", "/turn", `{"id":"1","key":"south"}`, moved)
-	check("POST", "/turn", `{"id":"1","key":"south"}`, moved)
+	check("POST", "/turn", `{"id":"1","key":"south"}`)
+	check("POST", "/turn", `{"id":"1","key":"south"}`)
 	p.RequestID, p.Action, p.Args = "2", simulation.ActionWait, simulation.ActionArgs{}
 	reference.Submit(player, p)
-	waited, err := reference.Observe(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	check("POST", "/turn", `{"id":"2","key":"wait"}`, waited)
-	check("POST", "/turn", `{"id":"1","key":"south"}`, waited)
+	check("POST", "/turn", `{"id":"2","key":"wait"}`)
+	check("POST", "/turn", `{"id":"1","key":"south"}`)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, httptest.NewRequest("POST", "/turn", strings.NewReader(`{"id":"3","key":"profile"}`)))
 	if w.Code != 400 {
 		t.Fatalf("unknown control: %d", w.Code)
 	}
-	current, err := reference.Observe(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	check("GET", "/view", "", current)
+	check("GET", "/view", "")
 }
 
 // The page carries the town's plan as the character knows it: the streets,

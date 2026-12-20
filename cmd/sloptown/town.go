@@ -382,6 +382,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		request++
 		if session.web != nil && !turn.Repeated {
 			scene.Clock, scene.TimeOfDay = turn.Scene.Clock, turn.Scene.TimeOfDay
+			scene.Text, scene.Details = turn.Scene.Text, turn.Scene.Details // The page describes the same moment (map_view.go).
 		}
 		if session.narrator != nil {
 			session.narrator.write(stdout, cmd, turn)

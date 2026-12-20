@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/view"
 )
 
 // toiletWords are the names for it the player can type, whatever the town's is.
@@ -702,8 +703,9 @@ func (s townSession) showScene(out io.Writer, scene simulation.Scene) {
 		}
 		town = s.narrator.town
 	}
-	scene.Text = countAlikeText(scene.Text, town) // counted.go
-	if s.narrator != nil && s.narrator.pretty {
+	pretty := s.narrator != nil && s.narrator.pretty                  // The tidy layout groups people by place itself.
+	scene.Text = countAlikeText(view.ShortText(scene, !pretty), town) // scene_text.go, counted.go
+	if pretty {
 		fmt.Fprintln(out, tidyScene(scene.Text, s.narrator.dim)+"\n\n"+scene.Grid)
 		if who := whosWho(scene.People); who != "" {
 			fmt.Fprintln(out, who)

@@ -78,6 +78,8 @@ type VisibleDetail struct {
 	Mood                           PerceptionKind `json:",omitempty"` // A mood that shows, low or good (mood_words.go).
 	MoodLook                       string         `json:",omitempty"` // How it shows today, where no fresher face does.
 	Cell                           CellPosition
+	Line                           string `json:",omitempty"` // The sentence that says where they are.
+	Calm                           bool   `json:",omitempty"` // Their face shows nothing wrong: pleased, relieved or in good spirits.
 }
 
 // ChoiceLocation keeps a bearing when disambiguating several visible namesakes.
@@ -570,12 +572,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			}
 		}
 		first := scene != nil && b.firstSight(actorID, id)
+		line := b.sceneSeeEntityLine(label, location)
 		if first {
-			lines = append(lines, b.sceneSeeFirstLine(label, location)) // first_sight.go
-		} else {
-			lines = append(lines, b.sceneSeeEntityLine(label, location))
+			line = b.sceneSeeFirstLine(label, location) // first_sight.go
 		}
-		detail := VisibleDetail{Label: label, State: state, Location: location, Holder: e.Placement.HolderID, Cell: pos, First: first}
+		lines = append(lines, line)
+		detail := VisibleDetail{Label: label, State: state, Location: location, Holder: e.Placement.HolderID, Cell: pos, First: first, Line: line}
 		if e.Kind == Actor && b.recognizes(actorID, id) {
 			name := e.Name
 			detail.Recognition = b.fillPhrase("scene-recognize-intro", "You recognize the "+name+" from their introduction.",
@@ -597,15 +599,18 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			name := e.Name
 			detail.Expression = b.fillPhrase("scene-shoulders-relaxed", "The "+name+"'s shoulders look relaxed.",
 				map[string]string{"name": name})
+			detail.Calm = true
 		} else if id != actorID && e.Asleep && b.nightOn() {
 			detail.Expression = b.asleepLine(id) // night.go
 		} else if id != actorID && !e.Dead {
 			detail.Expression = b.sceneExpression(id, e)
+			detail.Calm = detail.Expression != "" && e.Pleased > 0 && e.Embarrassed == 0 && e.Irritated == 0 && (e.Comic == nil || e.Comic.Tick != b.now)
 			if detail.Expression == "" {
 				detail.Expression = b.griefFace(id) // death_hits.go
 			}
 			if detail.Expression == "" {
 				detail.Mood, detail.MoodLook = b.moodShown(id, now) // mood_words.go
+				detail.Calm = detail.Mood == GoodSpirits
 			}
 		}
 		if detail.Expression != "" {
