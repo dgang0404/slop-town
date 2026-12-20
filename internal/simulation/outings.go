@@ -109,6 +109,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.applicationTurn(id, e, tick); ok {
 		return effect
 	}
+	if effect, ok := b.walkTurn(scope, id, e, tick, act); ok {
+		return effect // Beside whoever they're walking with (walk_together.go).
+	}
 	if effect, ok := b.sharedTripTurn(id, e, tick, act); ok {
 		return effect
 	}
@@ -236,6 +239,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	b.now = clock.Tick()
 	defer func() { b.now = saved }()
 	b.wakeUp(clock.Tick())                                 // Those whose night is over wake (night.go).
+	events = b.advanceWalks(primary, events, clock.Tick()) // walk_together.go
 	b.stopToTalk(primary, clock.Tick())                    // Someone spoken to stops a while (talk_pause.go).
 	faces := b.noticeRegulars(primary.Scope, clock.Tick()) // Faces seen at the same place (regulars.go).
 	if clock.Tick() == 1 || townDay(clock.Tick()) != townDay(clock.Tick()-1) {
@@ -308,6 +312,8 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
+		}
+		if !handled && b.Entities[id].WalkWith == nil {
 			effect = b.pupilTurn(id, clock.Tick(), effect)
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
 			if effect.kind == "" {
@@ -318,6 +324,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			}
 			effect = b.readingTurn(id, clock.Tick(), effect)                        // reading.go
 			effect = b.smallTalk(primary.Scope, id, listener, clock.Tick(), effect) // small_talk.go
+			effect = b.walkAskTurn(id, listener, clock.Tick(), effect)              // walk_together.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)                         // cards_gather.go
 			effect = b.pokerTurn(id, clock.Tick(), effect)                          // holdem.go
 			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
@@ -349,19 +356,21 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			continue
 		}
 		effect := b.castTurn(primary.Scope, id, clock.Tick())
-		effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
-		if effect.kind == "" {
-			effect = b.hobbyShareTurn(id, clock.Tick())
+		if b.Entities[id].WalkWith == nil {
+			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
+			if effect.kind == "" {
+				effect = b.hobbyShareTurn(id, clock.Tick())
+			}
+			if effect.kind == "" {
+				effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
+			}
+			effect = b.euchreTurn(id, clock.Tick(), effect)   // At the table, they play their hand (cards_gather.go).
+			effect = b.pokerTurn(id, clock.Tick(), effect)    // holdem.go
+			effect = b.footballTurn(id, clock.Tick(), effect) // football.go
+			effect = b.cricketTurn(id, clock.Tick(), effect)  // cricket.go
+			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
+			effect = b.courtshipTurn(id, clock.Tick(), effect)
 		}
-		if effect.kind == "" {
-			effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
-		}
-		effect = b.euchreTurn(id, clock.Tick(), effect)   // At the table, they play their hand (cards_gather.go).
-		effect = b.pokerTurn(id, clock.Tick(), effect)    // holdem.go
-		effect = b.footballTurn(id, clock.Tick(), effect) // football.go
-		effect = b.cricketTurn(id, clock.Tick(), effect)  // cricket.go
-		effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
-		effect = b.courtshipTurn(id, clock.Tick(), effect)
 		if effect.kind == "" || spokeThisMinute(events, id, effect) {
 			continue
 		}

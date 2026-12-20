@@ -236,7 +236,7 @@ func going(action simulation.ActionKind) bool {
 // personal reports whether an action is only ever done to a person.
 func personal(action simulation.ActionKind) bool {
 	switch action {
-	case simulation.ActionSpeak, simulation.ActionGreet, simulation.ActionIntroduce, simulation.ActionAttack, simulation.ActionArrest, simulation.ActionTrain:
+	case simulation.ActionSpeak, simulation.ActionGreet, simulation.ActionIntroduce, simulation.ActionAttack, simulation.ActionArrest, simulation.ActionTrain, simulation.ActionWalkWith:
 		return true
 	}
 	return false

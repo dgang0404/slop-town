@@ -19,6 +19,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		return nil
 	}
 	choices := b.answerOffers(id, other)
+	choices = append(choices, b.walkChoices(id, other)...) // walk_together.go
 	choices = append(choices, b.teachingChoices(id, other)...)
 	if b.bossReview(id, other) {
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "review", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "review", nil)})
@@ -46,7 +47,7 @@ func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
 	if !b.chance("personal/"+id+"/"+other, uint64(b.now), noticeOutOf, int64(a.Outgoing)) {
 		return DialogueChoice{}, false
 	}
-	choices := b.socialChoices(id, other)
+	choices := notAboutWalking(b.socialChoices(id, other))
 	choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == "bond" })
 	if len(choices) == 0 {
 		return DialogueChoice{}, false
@@ -64,6 +65,9 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if lessonTopic(c.Line.Topic) {
 		return b.explain(id, other, c)
+	}
+	if strings.HasPrefix(c.Line.Topic, walkTopic) {
+		return b.walkTalk(id, other, c)
 	}
 	if c.Line.Topic == "review" {
 		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.reviewReply(id, other)})

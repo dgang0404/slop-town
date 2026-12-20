@@ -13,7 +13,7 @@ type SharedTrip struct {
 
 func (b *Town) freeForTrip(id string) bool {
 	e := b.Entities[id]
-	return !b.dueAtWork(id, b.now) && e.aware() && !e.Dead && e.HeldUntil == 0 && !b.residentBusy(id, b.now) && !b.onShift(id) && (e.OutTogether == nil || e.OutTogether.Until <= b.now)
+	return e.WalkWith == nil && !b.dueAtWork(id, b.now) && e.aware() && !e.Dead && e.HeldUntil == 0 && !b.residentBusy(id, b.now) && !b.onShift(id) && (e.OutTogether == nil || e.OutTogether.Until <= b.now)
 }
 func (b *Town) meetingPlace(a, z string, tick int64) (string, bool) {
 	var rooms []string

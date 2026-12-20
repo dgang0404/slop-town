@@ -157,6 +157,16 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-search-args", "Search takes no arguments.")
 		}
 		return b.lookForBugs(view, actor) // bugs.go
+	case ActionWalkWith: // walk_together.go
+		if !p.ByName && args == (ActionArgs{Body: "part"}) {
+			return b.walkAlone(view.ObserverID, actor)
+		}
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		if w := actor.WalkWith; w != nil && w.Other == args.Target {
+			return b.planWalkWith(view, actor, args.Target) // Even round a corner from them.
+		}
 	case ActionToilet:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-toilet-args", "Going to the toilet takes no arguments.")
@@ -353,6 +363,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionArrest {
 		return b.arrestBy(view, actor, args.Target) // join_law.go
+	}
+	if action == ActionWalkWith {
+		return b.planWalkWith(view, actor, args.Target)
 	}
 	if action == ActionWalkOut {
 		p.Args.Target = args.Target

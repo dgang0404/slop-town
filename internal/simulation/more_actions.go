@@ -35,12 +35,14 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			}
 		}
 	}
+	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
 	for _, t := range view.Targets {
 		if b.Entities[t.Ref].Kind != Actor {
 			continue
 		}
 		args := ActionArgs{Target: t.Ref}
 		offer(ActionTrain, args)
+		offer(ActionWalkWith, args)
 		offer(ActionArrest, args)
 		for _, weapon := range b.weaponsKnownTo(view) {
 			for _, place := range []string{PlaceStreet, PlaceHome} {

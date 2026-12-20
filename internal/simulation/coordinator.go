@@ -576,6 +576,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				}
 				continue
 			}
+			if e.Kind == "walk_ended" && e.Payload.Target == actorID {
+				interrupted = true
+				result.Message += "\n" + e.Payload.Body // walk_together.go
+			}
 			if e.Kind == "hobby_shared" && e.Payload.Body != "" && (e.ActorID == actorID || e.Payload.Target == actorID) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // A hobby kept, or missed (hobby_share.go).
@@ -637,6 +641,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					line := nextTown.lineAt("social-heard", "", map[string]string{"who": capitalized(nextTown.theName(e.ActorID)), "words": e.Payload.Dialogue.Words}, wordMoment{person: e.ActorID, key: actorID, tick: e.Tick})
 					result.Message += "\n" + line
 					stopped(StoppedByPerson, line)
+					if e.Payload.Dialogue.Statement.Topic == walkTopic+"ask" {
+						result.TalkWith, result.TalkAbout = e.ActorID, WalkYesLine
+					}
 				case hobbyAskIntent, hobbyInviteIntent, showAskIntent:
 					interrupted = true
 					line := nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go, hobby_show.go).
@@ -674,6 +681,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + line
 				stopped(StoppedByPerson, line)
 			}
+		}
+		if line := nextTown.walkRemark(town, actorID, next.Tick()); line != "" {
+			result.Message += "\n" + line // Company on the way (walk_together.go).
 		}
 		result.SelectedTarget = p.Observed.Target
 		if p.Action == ActionHarvest {
@@ -751,6 +761,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if paused {
 				result.Message += "\n" + nextTown.walkPausedMessage()
 			}
+		}
+		if w := nextTown.Entities[actorID].WalkWith; p.Action == ActionWalkWith && w != nil && !w.Leads && town.Entities[actorID].WalkWith != nil {
+			result.ContinueWalk = !interrupted && !nextTown.addressed(actorID, events) // Along with whoever leads.
 		}
 		if p.Action == ActionEnter {
 			result.SelectedTarget = primary.payload.Target

@@ -140,6 +140,10 @@ type SpatialEntity struct {
 	Comic                *ComicMoment     `json:",omitempty"`
 	Bonds                map[string]Bond  `json:",omitempty"`
 	OutTogether          *SharedTrip      `json:",omitempty"`
+	WalkWith             *SharedWalk      `json:",omitempty"` // Who they're walking with (walk_together.go).
+	WalkAsked            *WalkAsk         `json:",omitempty"` // Someone waiting to hear whether they'll walk along.
+	WalkDays             map[string]int64 `json:",omitempty"` // The last day each person's company on a walk warmed them.
+	WalkAskDays          map[string]int64 `json:",omitempty"` // The last day they asked each person along.
 	WitnessedWedding     *WeddingNotice   `json:",omitempty"`
 	DateEvidence         *DateEvidence    `json:",omitempty"`
 	StrollUntil          int64            `json:",omitempty"`
@@ -1138,6 +1142,9 @@ func (b *Town) Validate() error {
 		}
 		if !b.validAffection(id, e) {
 			return fmt.Errorf("invalid affection for %q", id)
+		}
+		if !b.validWalk(id, e) {
+			return fmt.Errorf("invalid walk for %q", id)
 		}
 		if err := b.validSocial(id, e); err != nil {
 			return err
