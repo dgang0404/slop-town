@@ -44,6 +44,9 @@ func freeAction(line string) bool {
 		"book", "export book", leadsCommand, "town map", mapInWords, "map of the town", "key", "map key", "legend":
 		return true
 	}
+	if aboutMe(line) {
+		return true
+	}
 	if command, _ := sightingQuery(line); command != "" {
 		return true
 	}

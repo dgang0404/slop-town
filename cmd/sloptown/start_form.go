@@ -142,6 +142,10 @@ func (c newGameChoice) field(p *newGamePicks) view.StartField {
 		return f
 	}
 	f.Many = c.many
+	if c.word == "look" { // A button, so it can be pressed again for another.
+		f.Options = []view.StartOption{{Label: "Let the seed choose", Value: "look " + seedsPick, Ticked: now == ""}, {Label: "Pick a look for me, or another", Value: "look surprise", Action: true}}
+		return f
+	}
 	f.Options = []view.StartOption{{Label: "Let the seed choose", Value: c.word + " " + seedsPick, Ticked: now == ""}}
 	for _, o := range c.options {
 		f.Options = append(f.Options, view.StartOption{Label: capitalized(o.label), Value: c.word + " " + o.value, Ticked: o.value == now || c.ticked(p, o.value)})

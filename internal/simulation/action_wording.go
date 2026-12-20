@@ -23,13 +23,13 @@ var dialoguePhraseIDs = []string{
 
 // laterPhraseIDs came after saves that are still played. A new town keeps
 // them; a save without them opens all the same, and says the line in the code.
-var laterPhraseIDs = []string{"narr-running", "preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one",
+var laterPhraseIDs = append(aboutPhraseIDs(), []string{"narr-running", "preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one",
 	"toilet-detail", "toilet-walk", "sitting-table-name", "sitting-table-detail", // room_comforts.go
 	"walk-ask", "walk-ask-place", "walk-yes", "walk-no", "walk-busy", "walk-off", "walk-fine", "walk-part", "walk-bye", "walk-beside", "walk-set-off", "walk-along", "walk-alone", "walk-says", "walk-passing", "walk-remark", "walk-end-arrived", "walk-end-due", "walk-end-tired", "walk-end-time", "walk-end-home", "walk-end-lost", "walk-end-gone", "walk-ask-us", "walk-join", "walk-join-yes", "walk-join-no", "walk-join-thanks", "walk-joined", "walk-part-all", "walk-end-due-many", "walk-end-tired-many", "walk-end-time-many", "walk-end-lost-many", "walk-run-ask", "walk-run-place", "walk-run-yes", "walk-run-no", "walk-run-start", "walk-run-slow", "walk-run-spent", "walk-run-says", "walk-run-remark", "walk-end-pace", "walk-end-pace-many", "fail-run-stop", "fail-run-already", "fail-run-inside", "fail-run-following", "fail-run-tired", "fail-run-walking", "fail-run-args", "fail-walk-full", "fail-walk-with", "fail-walk-taken", "fail-walk-leading", "fail-walk-alone", // Walking with someone (walk_together.go).
-	"closer-build", "closer-face", // What someone looks like (closer.go).
+	"closer-build", "closer-face", "closer-hair", "closer-eyes", "closer-mark", "closer-carriage", "closer-hair-child", "closer-eyes-child", // What someone looks like (closer.go).
 	"job-moment", "job-serve-school", "job-order-school", "job-serve-surgery", "job-order-surgery", "job-serve-optician", "job-order-optician", "job-serve-museum", "job-order-museum", "job-serve-table", "job-order-table", "job-serve-pub", "job-order-pub", // moments.sql
 	"examine-known-tie", "job-trays", "job-trays-right", "job-trays-wrong", "job-choice-right", "job-choice-wrong", "job-browse", // Examining, and work (work_choices.go).
-	"rest-in-seat", "rest-at-table", "rest-on-bed", "rest-in-home", "rest-indoors", "rest-outdoors"}
+	"rest-in-seat", "rest-at-table", "rest-on-bed", "rest-in-home", "rest-indoors", "rest-outdoors"}...)
 
 var talkMenuPhraseIDs = []string{
 	"rough-line", "rough-verb", "rough-doing", "rough-done", "rough-noun", "rough-funny", "rough-cold",

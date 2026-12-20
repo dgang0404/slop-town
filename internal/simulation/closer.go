@@ -32,10 +32,7 @@ func (b *Town) closerAppearance(ref string, at CellPosition, near bool) string {
 		}
 		if near {
 			m.stable = true
-			if !b.isChild(ref) { // The same all their life, and nothing to do with how they identify.
-				add("closer-build")
-				add("closer-face")
-			}
+			lines = append(lines, b.looks(ref)...) // The same all their life (looks.go).
 			m.key = fmt.Sprintf("%s/%d", ref, townDay(b.now))
 			add("closer-wear")
 		}
