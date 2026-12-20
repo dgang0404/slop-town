@@ -184,6 +184,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if len(b.Bugs) > 0 && b.bugPlace(actorID, view) != "" {
 		offer(ActionBugs, ActionArgs{}) // bugs.go
 	}
+	for _, move := range b.bugChoices(actorID) {
+		offer(ActionBugs, ActionArgs{Body: move})
+	}
 	if b.businessAt(b.Entities[actorID].Placement.Cell) != nil {
 		offer(ActionApply, ActionArgs{})
 	}

@@ -1,6 +1,6 @@
 # Bug collecting
 
-Owner request, 14 December 2026: **in the base game.** Not designed in detail or built. A gentle hobby like the others ([hobbies and play](hobbies-and-play.md)), for the player and the townsfolk alike.
+Owner request, 14 December 2026: **in the base game.** The first two steps are built. A gentle hobby like the others ([hobbies and play](hobbies-and-play.md)), for the player and the townsfolk alike.
 
 ## What it would be
 
@@ -67,7 +67,7 @@ Each step is played in a large town and a village, with a printout read through.
   Passed.
 - Played live on seed 42 (a large town, the first day of spring, in the rain): by the planter and on the field, nothing was about, and the game said so.
 
-Not yet: a journal line for a find, and what onlookers see; catching and keeping (step 2).
+Catching, keeping and onlookers are covered below. The journal line is out of scope.
 
 Checks (14 December 2026), with bug collecting, several stories, the quotes taken out, the eleven new plays and the map's name tags together: the full suite passed (simulation 3741s). Three tests that expected a Shakespeare quote were changed to expect none, and pass. The smoke hash was unchanged. Eighteen printouts changed, read through and recorded again: the map numbers and "Who's who" lines, no quotes, "look for bugs" in the menu, new chapter names, and people and seeded moments moved by the new story events.
 
@@ -94,3 +94,13 @@ Checks (14 December 2026), with bug collecting, several stories, the quotes take
 - where and when from GBIF's CC0 and CC BY datasets only, with the CC BY-NC ones, such as iNaturalist's, left out;
 - facts as our own sentences built from Wikidata's statements (CC0);
 - Wikipedia summaries (CC BY-SA 4.0) only with credit, checked by hand.
+
+## Step 2, catching and keeping
+
+Shops sell a bug net and a bug jar at their usual counter. Either lets you try to catch a recent find where you saw it. Coordination, practice and current needs enter the check. Use Spend some time or type `bugs catch`, `bugs let go`, `bugs keep for a while` with a jar, or `bugs keep for good` at home. At home `bugs collection` lists the kinds kept. The player decides when to release a catch. People in sight can notice the search, attempt, jar or release. Collectors can shop for equipment, search on walks or at the field, and choose what to keep.
+
+Played seed 42 in the terminal with saves. The village shop charged 3 chits for the jar and 9 for the net. The large town charged 2 and 7. Both fields were quiet. Along the walls I caught a bright pill woodlouse and a pale black garden ant. Reopened both games in Chrome at 375 and 1300 pixels, used the page buttons to keep each temporarily, then returned to the terminal to release the ant and keep the woodlouse at home. Reopening the village showed the woodlouse in the collection. No real screen reader tried.
+
+Two four-day towns initially had finds but no catch attempts. The finders often lacked equipment. After adding shopping trips, five unattended days in town 42 produced eight attempts, three misses and five catches. All five went into jars, then two were released and three kept for good.
+
+Catalog rebuild and check, build, vet and short tests for simulation, lexicon and the terminal passed on the final run. Tests cover both kinds of actor, misses, equipment, planning without mutation, releasing, keeping and restoring. One earlier package run failed TestTownsfolkCallOnTheBereaved on seed 4 with an invalid cricket skill on the laying coop. The restore failure did not recur in twelve isolated runs of that seed, the original test or the unchanged package rerun. Cause unresolved.

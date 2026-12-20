@@ -812,6 +812,9 @@ func actionCommand(option simulation.ActionOption) string {
 	case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch:
 		return string(option.Action)
 	case simulation.ActionBugs:
+		if option.Args.Body != "" {
+			return "bugs " + option.Args.Body
+		}
 		return "look for bugs"
 	case simulation.ActionToilet:
 		return "go to the toilet"
@@ -1214,6 +1217,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionStudy, args, nil
 	case "bugs":
+		args.Body = strings.Join(rest, " ")
 		return simulation.ActionBugs, args, nil
 	case "toilet", "loo", "lavatory":
 		if len(rest) != 0 {

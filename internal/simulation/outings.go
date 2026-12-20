@@ -122,7 +122,15 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
 		return effect
 	}
+	if effect, ok := b.bugDecision(id, e, tick, act); ok {
+		return effect
+	}
 	if effect, ok := b.fieldVisit(id, e, tick); ok {
+		if b.onField(id) {
+			if hunt, ok := b.bugLookTurn(id, e, tick, act); ok {
+				return hunt
+			}
+		}
 		return effect
 	}
 	if effect, ok := b.hobbyTrip(id, e, tick, act); ok {
@@ -533,6 +541,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		return outingHome
 	}
 	if place := b.jobVisit(id, tick); place != "" {
+		return place
+	}
+	if place := b.bugErrand(id, tick); place != "" {
 		return place
 	}
 	start := b.ClockMinute(tick)

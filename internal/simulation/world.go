@@ -72,6 +72,7 @@ type SpatialEntity struct {
 	CricketSkill         int               `json:",omitempty"` // Private skill at cricket, from games finished (cricket.go).
 	BugSkill             int               `json:",omitempty"` // Private skill at finding bugs, from looking (bugs.go).
 	BugSearches          int               `json:",omitempty"`
+	Collecting           *BugCatch         `json:",omitempty"`
 	BugsFound            []string          `json:",omitempty"` // The town's bugs this person has found, by ID, first find first.
 	CricketSessions      int               `json:",omitempty"`
 	CricketTick          int64             `json:",omitempty"`
