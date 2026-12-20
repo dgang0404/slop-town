@@ -20,7 +20,7 @@ import (
 // the terminal (form_keys.go), the page (internal/view/web/start.js) and a
 // typed line all come to the same picks.
 
-const startTitle = "How does one like one's slop?" // The owner's words, 19 December 2026.
+const startTitle = "How's one like it's slop?" // The owner's words, 20 December 2026 (before, “How does one like one's slop?”).
 
 // readStartForm draws a form at the terminal and gives the command chosen on
 // it. It gives errTyping when the player would rather type.
