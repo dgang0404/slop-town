@@ -73,6 +73,11 @@ func (b *Town) toneChoices(speaker, listener string, choices []DialogueChoice) [
 // ToneReception is the listener's reading of a delivery in this moment.
 // It is available to later social rules, never a decision about consent.
 func (b *Town) ToneReception(speaker, listener, tone string) string {
+	return b.toneReception(speaker, listener, tone, 0)
+}
+
+// toneReception reads a delivery with the words' fit (careful_words.go) beside it.
+func (b *Town) toneReception(speaker, listener, tone string, words int) string {
 	a, e := b.Entities[speaker], b.Entities[listener]
 	if speaker == listener || a.Kind != Actor || e.Kind != Actor {
 		return ""
@@ -96,7 +101,7 @@ func (b *Town) ToneReception(speaker, listener, tone string) string {
 		return ""
 	}
 	// Draw against both sides. Both a miss and a welcome stay possible.
-	yes, no := max(1, fit+ease), max(1, strain-ease)
+	yes, no := max(1, fit+ease+max(0, words)), max(1, strain-ease-min(0, words))
 	if b.chance("delivery/"+speaker+"/"+listener, uint64(b.now), uint64(yes+no), int64(yes)) {
 		return "welcomed"
 	}
@@ -113,7 +118,11 @@ func (b *Town) deliver(effect *spatialEffect, c DialogueChoice) {
 	x.Words, x.Reply = c.Words, reply
 	x.Delivery = c.Line.Tone
 	if !x.Open && reply != "" {
-		x.Reception = b.ToneReception(speaker, listener, x.Delivery)
+		fit := b.wordFit(listener, b.chosenWords(speaker, listener, c.Line, c.Words))
+		if fit != 0 && Note != nil {
+			Note(TraceNote{Kind: "words", Text: fmt.Sprintf("%s → %s: the words count %+d", b.Entities[speaker].Name, b.Entities[listener].Name, fit)})
+		}
+		x.Reception = b.toneReception(speaker, listener, x.Delivery, fit)
 		x.Gesture = b.lineAt("tone-"+x.Reception, "", nil, wordMoment{person: listener, key: speaker, tick: b.now})
 	}
 	effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
@@ -138,7 +147,12 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 		}
 		return spatialEffect{}, b.lineUnavailable()
 	}
+	chosen := line.Words // Words chosen carefully (careful_words.go).
+	line.Words = ""
 	if !slices.Contains(deliveries, line.Tone) {
+		if chosen != "" {
+			return spatialEffect{}, b.lineUnavailable()
+		}
 		return b.speakPlain(view, listener, line)
 	}
 	if !b.canTalk(view, listener) || b.famished(view.ObserverID) || !slices.Contains(b.tonesFor(view.ObserverID, listener), line.Tone) {
@@ -146,6 +160,13 @@ func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatia
 	}
 	for _, base := range []SpeechLine{checkInQuestion, NewsLine, HelpLine, MindLine, WorkLine} {
 		c := b.toneChoice(view.ObserverID, listener, base, line.Tone)
+		if c.Line == line && c.Words != "" && chosen != "" {
+			shaped, ok := b.Careful(view.ObserverID, listener, SpeechLine{Topic: line.Topic, Intent: line.Intent, Tone: line.Tone, Source: line.Source, To: line.To, Words: chosen})
+			if !ok {
+				return spatialEffect{}, b.lineUnavailable()
+			}
+			c.Words = shaped.Line.Words
+		}
 		if c.Line == line && c.Words != "" {
 			effect, failure := b.speakPlain(view, listener, base)
 			if failure == nil {
@@ -171,6 +192,7 @@ func (b *Town) residentDelivery(view Observation, listener string, effect *spati
 		pick -= weights[i]
 		if pick < 0 {
 			if c := b.toneChoice(id, listener, checkInQuestion, tone); c.Words != "" {
+				c.Words = b.carefulWords(id, listener, c)
 				b.deliver(effect, c)
 			}
 			return

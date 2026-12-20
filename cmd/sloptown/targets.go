@@ -15,6 +15,10 @@ type promptOption struct {
 	label, ref string
 	line       simulation.SpeechLine
 	group      string // The submenu the line sits under, such as “Tell them about…” (talk_groups.go).
+	careful    bool   // A way of asking whose words can be chosen first (careful_talk.go).
+	flip       bool   // A word to flip in the line being shaped: line has the next word, back the one before.
+	back       simulation.SpeechLine
+	again      bool // Back from shaping a line to everything that could be said.
 }
 
 type promptChoice struct {
@@ -317,6 +321,7 @@ func (s townSession) openTalk(cmd *townCommand) error {
 	for i, c := range sessionTown(s).OpeningChoices(choices) { // opening_menu.go
 		options[i].group = c.Group
 	}
+	s.addCareful(cmd)
 	return nil
 }
 
@@ -362,6 +367,7 @@ func (s townSession) nextExchange(last townCommand) (townCommand, error) {
 			next.speech.more = "Type “talk to the " + town.Entities[last.target.ref].Name + "” for everything you could say."
 		}
 	}
+	s.addCareful(&next)
 	return next, nil
 }
 

@@ -608,6 +608,14 @@ function asButton(item) {
     details.append(summary, ...item.items.map(asButton));
     return details;
   }
+  if (item.back) { // A word to flip: the button flips it on, ‹ back.
+    const back = noteButton("‹", () => run(item.back));
+    back.setAttribute("aria-label", "The word before");
+    const row = document.createElement("span");
+    row.className = "flip";
+    row.append(back, noteButton(item.label, () => run(item.value)));
+    return row;
+  }
   return noteButton(item.label, () => run(item.value));
 }
 

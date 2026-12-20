@@ -14,6 +14,9 @@ type SpeechLine struct {
 	Tone   string `json:"tone"`
 	Source uint64 `json:"source,omitempty"`
 	To     string `json:"to,omitempty"` // The one person at a table this line is for.
+	// The words chosen for a way of asking, when the speaker chose them
+	// carefully (careful_words.go); empty for the day's own words.
+	Words string `json:"words,omitempty"`
 }
 
 type DialogueChoice struct {

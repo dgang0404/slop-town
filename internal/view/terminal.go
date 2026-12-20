@@ -64,6 +64,7 @@ type MenuItem struct {
 	Sure  string     `json:"sure,omitempty"`  // Asked above Items, when going on could be a mistake.
 	Stay  bool       `json:"stay,omitempty"`  // Choosing it leaves the same list open, as a setting does.
 	Ask   string     `json:"ask,omitempty"`   // What to type to finish the command, such as a letter: it follows Value.
+	Back  string     `json:"back,omitempty"`  // On a word to flip: the command for the word before; Value gives the next.
 }
 
 func NewTerminal() *Terminal {
