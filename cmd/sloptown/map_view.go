@@ -72,6 +72,7 @@ type mapSource struct {
 	turns    *int64
 	mouse    *mouseSetting
 	slots    *slotBraces
+	clock    *clockSetting
 	read     *mapRead // The town as last read, for the turn it was read on: a save is read once a turn.
 }
 
@@ -110,9 +111,9 @@ func (m mapSource) Scene() (simulation.Scene, error) {
 	}
 	obs, err := b.Observe(m.scope, m.player)
 	if m.scene.Text != "" {
-		obs.Text = m.scene.Text // As the terminal tells it, with the details that go with it.
+		obs.Text = m.clock.words(m.scene.Text) // As the terminal tells it, with the details that go with it.
 	}
-	return simulation.Scene{Observation: obs, Details: m.scene.Details, Clock: m.scene.Clock, TimeOfDay: m.scene.TimeOfDay}, err
+	return simulation.Scene{Observation: obs, Details: m.scene.Details, Clock: m.clock.words(m.scene.Clock), TimeOfDay: m.scene.TimeOfDay}, err
 }
 
 func (m mapSource) Squares() (simulation.SquareView, error) {
@@ -141,13 +142,15 @@ func (m mapSource) Actions() ([]simulation.ActionOption, error) {
 
 func (m mapSource) Dialogue(listener string) ([]simulation.DialogueChoice, error) {
 	if m.dialogue != nil {
-		return m.dialogue(listener)
+		choices, err := m.dialogue(listener)
+		return m.clock.dialogue(choices), err
 	}
 	b, err := m.live()
 	if err != nil {
 		return nil, err
 	}
-	return b.DialogueChoices(m.scope, m.player, listener)
+	choices, err := b.DialogueChoices(m.scope, m.player, listener)
+	return m.clock.dialogue(choices), err
 }
 
 // Submit plays the page's turn through the terminal, so it's narrated there.
@@ -242,7 +245,7 @@ func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, 
 		}
 		return result, err
 	}
-	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, web: s.web, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, slots: s.braces, turns: count, read: &mapRead{}}
+	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, web: s.web, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, slots: s.braces, clock: s.clock, turns: count, read: &mapRead{}}
 	m.show(view.Handler(src, scope, &turns))
 }
 

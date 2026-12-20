@@ -30,6 +30,7 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 	if s.tips.hidden() {
 		withoutTips(choices)
 	}
+	s.clock.labels(choices)
 	return choices, scene, err
 }
 

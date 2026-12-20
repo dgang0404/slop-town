@@ -123,7 +123,7 @@ func (s townSession) creepSheet(out io.Writer, line string) error {
 				changed++
 			}
 		}
-		path, err := saveCreepPage(creepPath(s.currentSave()), people)
+		path, err := saveCreepPage(creepPath(s.currentSave()), people, s.clock)
 		if err != nil {
 			fmt.Fprintln(out, "Could not save the Creep Sheet.", err)
 			return nil
@@ -196,16 +196,16 @@ func creepPath(save string) string {
 	return strings.TrimSuffix(save, filepath.Ext(save)) + "-creep-sheet.html"
 }
 
-func saveCreepPage(path string, people []creepPerson) (string, error) {
+func saveCreepPage(path string, people []creepPerson, clock *clockSetting) (string, error) {
 	path, err := filepath.Abs(path)
 	if err != nil {
 		return "", err
 	}
-	file, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0600)
-	if err != nil {
+	var page strings.Builder
+	if err := creepPage.Execute(&page, people); err != nil {
 		return "", err
 	}
-	return path, errors.Join(creepPage.Execute(file, people), file.Close())
+	return path, os.WriteFile(path, []byte(clock.words(page.String())), 0600) // Its times as the player has them (clock.go).
 }
 
 // runCreep is the developer's way in: any save, at any level, as text to

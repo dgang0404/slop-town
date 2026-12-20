@@ -47,6 +47,9 @@ func (w *waitLeft) resume() (string, bool) {
 		return "", false
 	}
 	w.ok = false
+	if strings.Contains(w.args.Until, ":") {
+		return "wait until " + twelveHourTime(w.args.Until), true // Never in doubt, on either clock (clock.go).
+	}
 	if w.args.Until != "" {
 		return "wait until " + strings.TrimPrefix(w.args.Until, "around "), true // “around noon” is typed “noon”.
 	}

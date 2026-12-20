@@ -336,6 +336,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	}
 	if *play && marked == nil && !*echo {
 		session.tips = &tipSwitch{off: readStyle().Tips == "off"}
+		session.clock = &clockSetting{twelve: clockWanted()} // clock.go
 	}
 	scene, err := session.observe()
 	if err != nil {
@@ -348,7 +349,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		if session.web != nil || terminalBold(stdout) {
 			session.paints = &paints{on: coloursWanted()} // paint.go
 		}
-		stdout = withProperNames(withSlots(withPaint(stdout, session.paints, scene.Townsfolk), session.braces), scene.Townsfolk)
+		stdout = withProperNames(withSlots(withPaint(withClock(stdout, session.clock), session.paints, scene.Townsfolk), session.braces), scene.Townsfolk)
 	}
 	if *path != "" {
 		session.activeSave = path
