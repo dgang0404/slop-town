@@ -88,6 +88,13 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 		settings = append(settings, c...)
 	}
+	if s.braces != nil {
+		c := explained("Show slotted words in {}", "slots on", "for developers: which words the game filled in")
+		if s.braces.showing() {
+			c = menuChoice{label: "Stop showing slotted words in {}", value: "slots off"}
+		}
+		settings = append(settings, c)
+	}
 	if s.mouse != nil && (s.web != nil || s.screen != nil) {
 		m := menuChoice{label: "Turn the mouse on", value: "mouse on"}
 		if s.mouse.terminal || s.mouse.page && s.screen == nil {
