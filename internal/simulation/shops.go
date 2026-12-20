@@ -252,12 +252,18 @@ func (b *Town) shoppersBuy(tick int64) {
 			}
 			collector := b.bugFeeling(id) == bugsLoved
 			needPet := b.hasPet(id) && len(stock[petFood]) > 0 && b.petSupply(id) == ""
-			if !needPet && !collector && seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
+			flowers := ""
+			if b.plantTrade(bz) == "florist" && b.flowerShopping(id, tick) {
+				flowers = b.pickFlower(id, bz, stock, day)
+			}
+			if flowers == "" && !needPet && !collector && seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
 				continue
 			}
 			name := names[seededSample(b.Seed, "shop/what/"+id, uint64(day))%uint64(len(names))]
 			if needPet {
 				name = petFood
+			} else if flowers != "" {
+				name = flowers
 			} else if collector {
 				net, jar := b.bugKit(id)
 				if !jar && len(stock["bug jar"]) > 0 {

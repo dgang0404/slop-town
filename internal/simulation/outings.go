@@ -599,6 +599,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if place := b.bugErrand(id, tick); place != "" {
 		return place
 	}
+	if place := b.flowerErrand(id, tick); place != "" {
+		return place
+	}
 	start := b.ClockMinute(tick)
 	type option struct {
 		place string

@@ -162,3 +162,49 @@ func (b *Town) giveFlowers(id string, e SpatialEntity, tick int64) (spatialEffec
 	}
 	return spatialEffect{}, false
 }
+
+// A shopper can have somebody in mind without knowing their taste.
+// They pick a flower they like themselves, within their spending money.
+func (b *Town) flowerShopping(id string, tick int64) bool {
+	day := townDay(tick)
+	e := b.Entities[id]
+	if b.Phrases["flower-crops"] == "" || !b.hasMoney() || !b.check("flower/shopping/"+id, uint64(day), b.rangeFor("flower/errand/"+id, 11, 17), modifier(e.Warm), b.BodyModifier(id, tick)) {
+		return false
+	}
+	for other, bond := range e.Bonds {
+		if other != id && (bond.AtOdds || b.likes(id, other)) && !b.Entities[other].Dead && b.knowsForTalk(id, other) {
+			return b.plantFree(id) && b.heldFlower(id) == ""
+		}
+	}
+	return false
+}
+
+func (b *Town) pickFlower(id string, bz *Business, stock map[string][]string, day int64) string {
+	best := ""
+	for _, crop := range b.flowers() {
+		_, name, ok := strings.Cut(b.phraseBody("garden-"+crop, ""), "|")
+		if !ok || len(stock[name]) == 0 || b.Entities[id].Money-b.priceOf(bz, name, day) < b.minutesOf(id, shopperKeeps) || b.canCarry(id, b.Entities[stock[name][0]], false) != nil {
+			continue
+		}
+		if taste := b.flowerTaste(id, crop); taste > 0 {
+			return name
+		} else if taste == 0 && (best == "" || seededSample(b.Seed, "flower/buy/"+id+"/"+name, uint64(day)) > seededSample(b.Seed, "flower/buy/"+id+"/"+best, uint64(day))) {
+			best = name
+		}
+	}
+	return best
+}
+
+func (b *Town) flowerErrand(id string, tick int64) string {
+	day := townDay(tick)
+	if b.ShoppedDay[id] == day+1 || !b.flowerShopping(id, tick) {
+		return ""
+	}
+	for i := range b.Businesses {
+		shop := &b.Businesses[i]
+		if b.plantTrade(shop) == "florist" && b.shopOpen(shop, tick) && !b.employedAt(shop, id) && !b.barred(id, shop, tick) && b.pickFlower(id, shop, b.stockOf(shop), day) != "" {
+			return shop.FloorID
+		}
+	}
+	return ""
+}
