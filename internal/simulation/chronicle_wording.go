@@ -100,7 +100,7 @@ func (b *Town) chronicleEventLine(e Event) string {
 		})
 	case "body_found":
 		return b.FoundLine()
-	case "item_wilted":
+	case "item_wilted", "flower_faded":
 		item := b.Entities[e.ActorID].Name
 		return b.chroniclePhrase("chronicle-item-wilted", "A {item} wilts away.", map[string]string{"item": item})
 	}

@@ -990,7 +990,19 @@ func Workplace(kind string, draw func(string) uint64) (catalog.Workplace, error)
 		return work, err
 	}
 	if kind == "" && len(c.workplaceKinds) > 0 {
-		kind = c.workplaceKinds[draw("kind")%uint64(len(c.workplaceKinds))]
+		// The fallback draw follows the same independent choice as a town
+		// with settings. Adding the herb shop leaves other trades in order.
+		kinds := c.workplaceKinds
+		if i := slices.Index(kinds, "herb-shop"); i >= 0 && len(kinds) > 1 {
+			if draw("herb-shop")%uint64(len(kinds)) == 0 {
+				kind = kinds[i]
+			} else {
+				kinds = slices.Delete(slices.Clone(kinds), i, i+1)
+			}
+		}
+		if kind == "" {
+			kind = kinds[draw("kind")%uint64(len(kinds))]
+		}
 	}
 	i := slices.IndexFunc(c.streetBusinesses, func(k catalog.StreetBusiness) bool { return k.ID == kind })
 	if i < 0 {

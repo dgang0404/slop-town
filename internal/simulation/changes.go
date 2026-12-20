@@ -53,7 +53,7 @@ func (b *Town) townChanges(tick int64) {
 		}
 		if !e.Gone && e.FadeAt > 0 && tick >= e.FadeAt {
 			b.makeGone(id)
-			b.note(id, "item_wilted", EventPayload{Target: id, HolderID: e.Placement.HolderID})
+			b.note(id, "flower_faded", EventPayload{Target: id, HolderID: e.Placement.HolderID})
 		}
 		if !e.Gone && e.PickedTick > 0 && tick-e.PickedTick >= b.minutesOf(id, wiltMinutes) {
 			b.makeGone(id)
