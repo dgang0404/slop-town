@@ -49,6 +49,9 @@ func TestCreepSheet(t *testing.T) {
 	if len(people) < 30 || strings.Count(string(page), "<details>") != len(people) {
 		t.Fatal(len(people), strings.Count(string(page), "<details>"))
 	}
+	if strings.Contains(string(page), "town/") {
+		t.Fatal("a place is told by its ID")
+	}
 	children := 0
 	for _, id := range people {
 		var labels []string

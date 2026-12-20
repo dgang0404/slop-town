@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{{define "item"}}{{.Text}}{{if .Note}} <mark>({{.Note}})</mark>{{end}}{{end}}<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -19,6 +19,7 @@ summary span { color: #b8c4bc; }
 dl { display: grid; gap: .35rem 1rem; grid-template-columns: 13rem minmax(0, 1fr); margin: 0 0 1rem; }
 dt { color: #a3bdf0; }
 dd { margin: 0; overflow-wrap: anywhere; }
+mark { background: none; color: #ffcf80; font-weight: 600; }
 ul { margin: 0; padding-left: 1.1rem; }
 @media (max-width: 40rem) { dl { grid-template-columns: minmax(0, 1fr); } dd { margin-bottom: .4rem; } }
 </style>
@@ -31,8 +32,9 @@ ul { margin: 0; padding-left: 1.1rem; }
 <p id="count" role="status"></p>
 </header>
 <main>
-{{range .}}<details><summary><b>{{.Name}}</b>{{range .Facts}}{{if or (eq .Label "Now") (eq .Label "Work")}}<span>{{range .Items}} · {{.}}{{end}}</span>{{end}}{{end}}</summary>
-<dl>{{range .Facts}}<dt>{{.Label}}</dt><dd>{{if eq .Label "Notebook"}}<ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>{{else}}{{range $i, $x := .Items}}{{if $i}}, {{end}}{{$x}}{{end}}{{end}}</dd>{{end}}</dl></details>
+{{range .}}<details><summary><b>{{.Name}}</b>{{range .Facts}}{{if or (eq .Label "Now") (eq .Label "Work")}}<span>{{range .Items}}{{if ne .Note "no longer"}} · {{.Text}}{{end}}{{end}}</span>{{end}}{{end}}{{if .Changes}} <mark>· {{.Changes}} changed</mark>{{end}}</summary>
+{{if .Since}}<p>{{if .Changes}}Changes are in brackets, since {{.Since}}.{{else}}Nothing is different since {{.Since}}.{{end}}</p>{{end}}
+<dl>{{range .Facts}}<dt>{{.Label}}</dt><dd>{{if eq .Label "Notebook"}}<ul>{{range .Items}}<li>{{template "item" .}}</li>{{end}}</ul>{{else}}{{range $i, $x := .Items}}{{if $i}}, {{end}}{{template "item" $x}}{{end}}{{end}}</dd>{{end}}</dl></details>
 {{end}}</main>
 <script>
 const people = [...document.querySelectorAll('details')], count = document.getElementById('count');
