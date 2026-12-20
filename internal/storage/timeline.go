@@ -638,6 +638,15 @@ func ReadTown(path string, scope simulation.Scope) (*simulation.Town, error) {
 	return readTown(path, scope)
 }
 
+// ReadTownAt is ReadTown with the timeline's time, for developer tools.
+func ReadTownAt(path string, scope simulation.Scope) (*simulation.Town, int64, error) {
+	state, err := readTownState(path, scope)
+	if err != nil || state.Clock == nil {
+		return nil, 0, err
+	}
+	return state.Town, state.Clock.Tick(), nil
+}
+
 func readTown(path string, scope simulation.Scope) (*simulation.Town, error) {
 	state, err := readTownState(path, scope)
 	return state.Town, err

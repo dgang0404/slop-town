@@ -61,6 +61,10 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		out = append(out, opens("Wait longer", "let minutes or hours go by; it stops if something happens", waits))
 	}
 	settings := []menuChoice{explained("Difficulty and saving", "difficulty", "the level you chose, and what it means"), explained("Map key", "key", "what the marks on the map stand for")}
+	if creepAllowed(scene.Difficulty) {
+		settings = append(settings, explained("The Creep Sheet", "creep sheet", "everything about everyone in town, on a page of its own"),
+			explained("The Creep Sheet for who I can see", "creep sheet here", "the same, for the people in sight"))
+	}
 	if n := s.narrator; n != nil {
 		narration := menuChoice{label: "Use story narration", value: "narration story"}
 		if n.style == "story" {
