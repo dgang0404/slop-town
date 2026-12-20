@@ -269,7 +269,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			if !needPet && name == petFood {
 				continue
 			}
-			if (bugTool(name) || name == petFood) && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
+			if (bugTool(name) || name == petFood || b.flowerKind(name) != "") && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}
 			price := b.priceOf(bz, name, day)
@@ -284,7 +284,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
 			sold.ForSale = ""
-			if bugTool(name) || name == petFood {
+			if bugTool(name) || name == petFood || b.flowerKind(name) != "" {
 				sold.Placement = Placement{HolderID: id}
 				b.Entities[item] = sold
 				continue

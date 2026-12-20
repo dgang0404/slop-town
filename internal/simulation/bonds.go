@@ -6,6 +6,7 @@ import "maps"
 // Records are directional. Mutual choices are written to both notebooks of
 // relationships only once an event is committed to the staged town.
 type Bond struct {
+	FlowerDay                                                      int64 `json:",omitempty"`
 	RefusedUntil, Since, Last, LastTalk, LastDate, CloseNo, OpenNo int64
 	Secret, Denied, OpenSee, TellEach                              bool
 	OpenOut                                                        string `json:",omitempty"` // Someone the agreement ruled out.

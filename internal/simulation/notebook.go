@@ -203,9 +203,12 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		if event.Kind == "item_taken_discreetly" {
 			b.fineWork(event.ActorID, event.Tick)
 		}
+	case "flowers_declined":
+		b.receivedFlowers(*event)
 	case "item_given":
 		b.Entities[effect.entityID] = effect.entity // The thing changes hands before the reward does.
 		b.completeQuest(*event)
+		b.receivedFlowers(*event)
 	case "money_lent":
 		b.lend(event.Payload.Target, event.ActorID, event.Payload.Delta, event.Tick) // loans.go
 		effect.entity = b.Entities[event.ActorID]
