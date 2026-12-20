@@ -107,6 +107,15 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 			effect.entity = b.Entities[event.ActorID]
 		}
 	}
+	if event.Payload.Dominoes != nil {
+		b.installDominoes(event.Payload.Dominoes, event.Tick) // dominoes.go
+	}
+	if event.Payload.Bingo != nil {
+		b.installBingo(event.Payload.Bingo, event.Tick) // bingo.go
+		if b.Entities[effect.entityID].Kind == Actor {
+			effect.entity = b.Entities[effect.entityID] // With the stake or the prize in their purse.
+		}
+	}
 	firstMeeting := event.Kind == "actor_introduced" && !b.recognizes(event.Payload.Target, event.ActorID)
 	placesItem := event.Kind == "item_put" || event.Kind == "item_dropped"
 	if event.Kind == "item_taken_discreetly" {

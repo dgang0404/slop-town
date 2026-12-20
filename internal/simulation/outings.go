@@ -273,6 +273,14 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if err != nil {
 		return nil, nil, err
 	}
+	events, err = b.advanceDominoes(primary, events, clock) // dominoes.go
+	if err != nil {
+		return nil, nil, err
+	}
+	events, err = b.advanceBingo(primary, events, clock) // bingo.go
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, action := range events[before:] {
 		heard = b.soundsDuringAction(heard, primary, action)
 	}
@@ -287,7 +295,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		if id == primary.ActorID || b.Entities[id].away(clock.Tick()) {
 			continue
 		}
-		if b.playingSport(id) != "" {
+		if b.playingSport(id) != "" || b.inDominoes(id) {
 			continue
 		}
 		effect, handled := b.mysteryTurn(primary.Scope, id, clock.Tick()) // The mystery comes first (crime.go).
@@ -301,7 +309,11 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect, handled = b.callingTurn(primary.Scope, id, clock.Tick()) // Calling on the bereaved (grief.go).
 		}
 		if !handled && b.isStaffMember(id) && !b.castAway(id, clock.Tick()) {
-			continue // At their post, their job takes their turn (resident.go).
+			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), spatialEffect{}) // bingo.go. After work, staff can still go.
+			if effect.kind == "" && !b.inBingo(id) {
+				continue // At their post, their job takes their turn (resident.go).
+			}
+			handled = true
 		}
 		if !handled {
 			if f := b.famishedTurn(primary.Scope, id, clock.Tick()); f.kind != "" {
@@ -329,6 +341,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.tellingTurn(id, clock.Tick(), effect)                        // telling.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)                         // cards_gather.go
 			effect = b.pokerTurn(id, clock.Tick(), effect)                          // holdem.go
+			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect)           // bingo.go
 			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
 			effect = b.cricketTurn(id, clock.Tick(), effect)                        // cricket.go
 			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
@@ -354,7 +367,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 	}
 	for _, id := range b.turnOrder(b.castIDs(), clock.Tick()) { // The street cast's own day (cast_homes.go).
-		if id == primary.ActorID || b.Entities[id].away(clock.Tick()) || b.isStaffMember(id) || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" { // The staff have the townsfolk's day; a game is played out.
+		if id == primary.ActorID || b.Entities[id].away(clock.Tick()) || b.isStaffMember(id) || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" || b.inDominoes(id) { // The staff have the townsfolk's day; a game is played out.
 			continue
 		}
 		effect := b.castTurn(primary.Scope, id, clock.Tick())
@@ -366,11 +379,12 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			if effect.kind == "" {
 				effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
 			}
-			effect = b.tellingTurn(id, clock.Tick(), effect)  // telling.go
-			effect = b.euchreTurn(id, clock.Tick(), effect)   // At the table, they play their hand (cards_gather.go).
-			effect = b.pokerTurn(id, clock.Tick(), effect)    // holdem.go
-			effect = b.footballTurn(id, clock.Tick(), effect) // football.go
-			effect = b.cricketTurn(id, clock.Tick(), effect)  // cricket.go
+			effect = b.tellingTurn(id, clock.Tick(), effect)              // telling.go
+			effect = b.euchreTurn(id, clock.Tick(), effect)               // At the table, they play their hand (cards_gather.go).
+			effect = b.pokerTurn(id, clock.Tick(), effect)                // holdem.go
+			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect) // bingo.go
+			effect = b.footballTurn(id, clock.Tick(), effect)             // football.go
+			effect = b.cricketTurn(id, clock.Tick(), effect)              // cricket.go
 			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
 			effect = b.courtshipTurn(id, clock.Tick(), effect)
 		}

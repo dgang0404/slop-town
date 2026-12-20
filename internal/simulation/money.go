@@ -187,6 +187,9 @@ func (b *Town) moneyTotal() int64 {
 	if b.Poker != nil {
 		n += int64(b.Poker.Pot)
 	}
+	if b.Bingo != nil {
+		n += int64(b.Bingo.Pot)
+	}
 	return n
 }
 

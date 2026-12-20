@@ -38,9 +38,9 @@ The grain of a check that runs every so many minutes, or what a chance is out of
 
 ## Structural: the rules of a game or a story's shape
 
-A game's own rules, how many people a story needs, and how the narrator weighs a moment. Changing one makes it another game, or leaves a story that can't be told.
+A game's own rules, how many people a story needs, and how the narrator weighs a moment. Changing one makes it another game, or leaves a story that can't be told. The dominoes pair is the double-six deal; the bingo pair is the 90-ball card; the bingo hours are the evening.
 
-`euchreHigh`, `skittleHands`, `movePage`, `footballPlayersMax`, `spareReserve`, `spareStake`, `minWeapons`, `purposePeople`, `settledYears`, `wellLikedBy`, `matteredWeight`, `hopeWeight`, `firstWeight`, `maxStages`, `quoteShakespeare`, `heldForGood`, `togetherDone`, `famishedFrom`, `coopAnimals`
+`euchreHigh`, `skittleHands`, `movePage`, `footballPlayersMax`, `spareReserve`, `spareStake`, `minWeapons`, `purposePeople`, `settledYears`, `wellLikedBy`, `matteredWeight`, `hopeWeight`, `firstWeight`, `maxStages`, `quoteShakespeare`, `heldForGood`, `togetherDone`, `famishedFrom`, `coopAnimals`, `dominoHand`, `dominoSet`, `bingoHigh`, `bingoCard`, `bingoFrom`, `bingoTill`, `bingoSeats`
 
 ## Structural: limits
 

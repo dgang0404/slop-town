@@ -83,7 +83,8 @@ func TestRestoreInvalidRestState(t *testing.T) {
 
 // Saves of the practice games (versions 1 to 72, and the furnished and
 // workroom bakeries' generator versions 2 to 4) and sized towns saved before
-// the old-save clean-up no longer load; one at the current version does.
+// the old-save clean-up no longer load; one at the current version does, and
+// so does one at the oldest version still played.
 // New games are full towns only.
 func TestSavesFromBeforeTheCleanUpDontLoad(t *testing.T) {
 	t.Parallel()
@@ -95,7 +96,15 @@ func TestSavesFromBeforeTheCleanUpDontLoad(t *testing.T) {
 	if _, err := RestoreTown(data, "town", c.clock); err != nil {
 		t.Fatal("a current town doesn't load:", err)
 	}
-	for _, version := range []int{1, personalityContentVersion, groupConversationVersion, latestTableVersion, townVersion, 200, latestContentVersion - 1} {
+	played := *c.town
+	played.ContentVersion = oldestSaveVersion
+	if data, err = played.Snapshot(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreTown(data, "town", c.clock); err != nil {
+		t.Fatal("a town still played doesn't load:", err)
+	}
+	for _, version := range []int{1, personalityContentVersion, groupConversationVersion, latestTableVersion, townVersion, 200, oldestSaveVersion - 1} {
 		old := *c.town
 		old.ContentVersion = version
 		data, err := old.Snapshot()

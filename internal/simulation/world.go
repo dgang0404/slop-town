@@ -428,6 +428,10 @@ type Town struct {
 	Self                 *Self                      `json:",omitempty"` // Who the player asked to be, or nil (self.go).
 	Contests             map[string]Contest         `json:",omitempty"`
 	SportSkills          map[string]map[string]int  `json:",omitempty"`
+	TableSkills          map[string]map[string]int  `json:",omitempty"` // Dominoes and bingo (dominoes.go).
+	Dominoes             *DominoGame                `json:",omitempty"` // A game of dominoes (dominoes.go).
+	Bingo                *BingoNight                `json:",omitempty"` // The weekly bingo evening (bingo.go).
+	BingoHeld            int                        `json:",omitempty"` // Evenings finished.
 
 	// now is the tick of the action being resolved. It is not saved; the
 	// coordinator sets it before each turn so chance rules replay the same.
@@ -512,7 +516,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 279 // 279: a pack can open night places.
+	latestContentVersion = 280 // 280: dominoes and the weekly bingo evening.
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.
@@ -1267,6 +1271,12 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validPoker(); err != nil { // holdem.go
+		return err
+	}
+	if err := b.validDominoes(); err != nil { // dominoes.go
+		return err
+	}
+	if err := b.validBingo(); err != nil { // bingo.go
 		return err
 	}
 	return nil

@@ -161,7 +161,7 @@ func (b *Town) footballFree(id string, tick int64) bool {
 	if b.playingSport(id) != "" {
 		return false
 	}
-	if b.Euchre != nil && b.Euchre.seatOf(id) >= 0 || b.Bridge != nil && b.Bridge.seatOf(id) >= 0 || b.inPoker(id) || b.inCricket(id) {
+	if b.Euchre != nil && b.Euchre.seatOf(id) >= 0 || b.Bridge != nil && b.Bridge.seatOf(id) >= 0 || b.inPoker(id) || b.inCricket(id) || b.inDominoes(id) || b.inBingo(id) {
 		return false
 	}
 	return true

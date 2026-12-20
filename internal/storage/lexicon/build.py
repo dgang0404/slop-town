@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parent
 # The game's own tables, in the order they're made: a later file may refer to
 # an earlier one's rows. rebuild.py runs the same list.
 SQL_FILES = ['food.sql', 'furnishings.sql', 'workplaces.sql', 'room_contents.sql', 'action_wording.sql',
-             'player_identity.sql', 'identity.sql', 'bugs.sql', 'settings.sql', 'roles.sql', 'word_lists.sql', 'wordnet_sets.sql', 'descriptions.sql', 'tone.sql', 'shadow.sql', 'richer_words.sql', 'relationships.sql', 'body_found.sql', 'graveside.sql', 'old_days.sql', 'toilet.sql', 'comforts.sql', 'vegan.sql', 'jobs.sql', 'moments.sql', 'closer.sql', 'walking.sql', 'about_self.sql', 'washing.sql', 'telling.sql', 'word_bank.sql']
+             'player_identity.sql', 'identity.sql', 'bugs.sql', 'settings.sql', 'roles.sql', 'word_lists.sql', 'wordnet_sets.sql', 'descriptions.sql', 'tone.sql', 'shadow.sql', 'richer_words.sql', 'relationships.sql', 'body_found.sql', 'graveside.sql', 'old_days.sql', 'toilet.sql', 'comforts.sql', 'vegan.sql', 'jobs.sql', 'moments.sql', 'closer.sql', 'walking.sql', 'about_self.sql', 'washing.sql', 'telling.sql', 'word_bank.sql', 'table_games.sql']
 
 # The tables that come from WordNet rather than from the SQL files.
 WORDNET_TABLES = {'word', 'attribution'}
