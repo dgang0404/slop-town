@@ -35,3 +35,12 @@ INSERT INTO pattern VALUES
 INSERT INTO command_hint(prefix,hint) VALUES
  ('flowers water','give the stems water to keep them fresh longer'),
  ('flowers dry','preserve flowers by pressing them');
+-- These are fictional local meanings, not historical claims.
+INSERT INTO pattern VALUES
+ ('meaning-tulips','“Tulips mean I have been looking forward to seeing you.”'),
+ ('meaning-fern','“A fern says there will always be room for you here.”'),
+ ('meaning-heather','“Heather means I am thinking of you through the cold days.”'),
+ ('meaning-rose','“One rose says there is something I would like to ask you.”'),
+ ('flower-sale','“I sold the last one I remember to {buyer}.”'),
+ ('flower-seller','{who} says, {meaning}');
+INSERT INTO command_hint(prefix,hint) VALUES ('flowers ask','ask someone serving what a flower means');

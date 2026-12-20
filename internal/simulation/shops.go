@@ -283,6 +283,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			b.Entities[id] = e
 			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
+			b.rememberSale(bz, id, name, tick)
 			sold.ForSale = ""
 			if bugTool(name) || name == petFood || b.flowerKind(name) != "" {
 				sold.Placement = Placement{HolderID: id}
@@ -413,6 +414,7 @@ func (b *Town) settleSale(event Event) {
 		return
 	}
 	buyer.Money -= event.Payload.Delta
+	b.rememberSale(bz, event.ActorID, b.Entities[event.Payload.Target].Name, event.Tick)
 	bz.Money += event.Payload.Delta
 	b.Entities[event.ActorID] = buyer
 	b.keepPokerPurse(event.ActorID, -event.Payload.Delta)

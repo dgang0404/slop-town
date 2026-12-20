@@ -115,6 +115,14 @@ func (b *Town) giveFlowers(id string, e SpatialEntity, tick int64) (spatialEffec
 	if b.Phrases["flower-crops"] == "" || seededSample(b.Seed, "flower/offer/"+id, uint64(tick))%uint64(b.numberOf(id, seededNumber{"flower thought", 12, 35})) != 0 || !b.plantFree(id) {
 		return spatialEffect{}, false
 	}
+	if seller := b.plantSeller(id, "florist"); seller != "" && b.Entities[id].AskedFlower != townDay(tick) && b.check("flower/question/"+id, uint64(townDay(tick)), b.rangeFor("flower/interest/"+id, 8, 15), modifier(e.Curious)) {
+		kinds := b.flowers()
+		if len(kinds) > 0 {
+			if answer, fail := b.askFlower(id, kinds[b.rangeFor("flower/ask/"+id, 0, len(kinds)-1)]); fail == nil {
+				return answer, true
+			}
+		}
+	}
 	item := b.heldFlower(id)
 	if item == "" {
 		return spatialEffect{}, false

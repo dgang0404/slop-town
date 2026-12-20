@@ -36,10 +36,20 @@ func (b *Town) flowerOccasion(a, z string, item SpatialEntity) string {
 }
 
 func (b *Town) flowerCommands(id string) []string {
-	if b.Phrases["flower-posy"] == "" || b.heldFlower(id) == "" {
+	var commands []string
+	if b.Phrases["flower-posy"] == "" {
 		return nil
 	}
-	var commands []string
+	if b.plantSeller(id, "florist") != "" {
+		for _, crop := range b.flowers() {
+			if b.Phrases["meaning-"+crop] != "" {
+				commands = append(commands, "ask "+crop)
+			}
+		}
+	}
+	if b.heldFlower(id) == "" {
+		return commands
+	}
 	for _, key := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[key]
 		if e.Placement.HolderID != id || e.Gone || b.flowerKind(e.Name) == "" {
@@ -74,6 +84,9 @@ func (b *Town) arrangements(id string, item SpatialEntity) []string {
 
 func (b *Town) arrangeFlowers(id, command string) (spatialEffect, *actionFailure) {
 	move, name, _ := strings.Cut(command, " ")
+	if move == "ask" {
+		return b.askFlower(id, name)
+	}
 	if b.Phrases["flower-posy"] != "" {
 		for _, key := range slices.Sorted(maps.Keys(b.Entities)) {
 			item := b.Entities[key]

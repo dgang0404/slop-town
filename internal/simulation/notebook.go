@@ -204,6 +204,9 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		if event.Kind == "item_taken_discreetly" {
 			b.fineWork(event.ActorID, event.Tick)
 		}
+	case "flower_explained":
+		effect.entity = b.Entities[event.ActorID]
+		effect.entity.AskedFlower = townDay(event.Tick)
 	case "flowers_declined":
 		b.receivedFlowers(*event)
 	case "item_given":
