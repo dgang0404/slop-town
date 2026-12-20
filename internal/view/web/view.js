@@ -2,7 +2,7 @@
 import {drawStart, waitStart} from "./start.js";
 const el = id => document.getElementById(id);
 const controls = document.querySelector(".pad");
-const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", " ":"wait"};
+const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", w:"north", s:"south", a:"west", d:"east", " ":"wait"};
 let tileset;
 let gameEnded = false;
 let starting = false; // The new-game screen is up and there is no town yet.
@@ -338,8 +338,9 @@ function draw(view) {
 }
 
 // The mouse: resting on a square says what's plainly there, in one line that's
-// replaced as the pointer moves and costs no time. A click examines it, which
-// takes a turn. "What's near me" and "Look closer" do the same without a mouse.
+// replaced as the pointer moves and costs no time. A click opens what can be
+// done with it, from the terminal's own menu, and opening costs no time either.
+// "What's near me" does the same without a mouse.
 let resting = 0;
 function mouseOverMap(rows, looks) {
   const line = el("map-look");
@@ -354,7 +355,12 @@ function mouseOverMap(rows, looks) {
       resting = setTimeout(() => { line.textContent = look.text; line.hidden = false; }, 500);
     };
     cell.onpointerleave = () => { clearTimeout(resting); line.hidden = true; };
-    const closer = look.examine || [];
+    if (hasTerminal && look.things?.length) {
+      cell.classList.add("closer");
+      cell.onclick = () => { if (!actDialog.open) openAct(undefined, look); };
+      continue;
+    }
+    const closer = look.examine || []; // Without a terminal there's only looking closer.
     if (!closer.length) continue;
     cell.classList.add("closer");
     const examine = c => startTurn("examine", c.target, undefined, "examine " + c.label);
@@ -522,12 +528,12 @@ function drawMenu(tree) {
 // One level of the menu as buttons, each with a few words on what it does.
 // Opening an entry shows what's in it, with the way back first.
 function panelLevel(title, items, back) {
-  const buttons = items.map(item => item.items || item.ask ? noteButton(item.label, () => {
-    if (item.items) panelLevel(plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back));
+  const buttons = items.map(item => item.value === "back" && back ? noteButton(item.label, back) : item.items || item.ask ? noteButton(item.label, () => {
+    if (item.items) panelLevel(item.sure || plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back));
     else { actDialog.showModal(); askWords(item, () => actDialog.close()); }
     if (item.items) el("actions").firstElementChild?.focus({preventScroll: true});
   }) : noteButton(item.label, () => choose(item.value)));
-  if (back) {
+  if (back && !items.some(item => item.value === "back")) {
     const button = noteButton("← Back", () => { back(); el("actions").firstElementChild?.focus({preventScroll: true}); });
     button.className = "back";
     buttons.unshift(button);
@@ -545,13 +551,17 @@ function noteButton(label, press) {
   return button;
 }
 
+function walkFor(line) {
+  const said = {approach: "walk to ", go_into: "go into ", go_home: "go home"};
+  const bare = words => words.replace(/\bthe /g, "");
+  return (lastView?.options || []).find(o => said[o.key] && bare(said[o.key] + (o.key === "go_home" ? "" : o.label)) === bare(line));
+}
+
 // A walk goes a step at a time here, so the map follows it and it can be
 // stopped. Anything else is the terminal's command.
 function choose(line) {
   if (blocked()) return;
-  const said = {approach: "walk to ", go_into: "go into ", go_home: "go home"};
-  const bare = words => words.replace(/\bthe /g, "");
-  const walk = (lastView?.options || []).find(o => said[o.key] && bare(said[o.key] + (o.key === "go_home" ? "" : o.label)) === bare(line));
+  const walk = walkFor(line);
   if (walk) startTurn(walk.key, walk.target, undefined, line);
   else run(line);
 }
@@ -624,6 +634,7 @@ async function run(line) {
 }
 
 let stopWalking = false;
+let letGo = false; // Something stopped a held key's walk: it has to be pressed again.
 el("stop").onclick = () => { stopWalking = true; };
 
 function startTurn(key, target, line, label) {
@@ -634,6 +645,7 @@ async function submit(turn) {
   if (busy) return;
   busy = true;
   stopWalking = false;
+  let met = "";
   const journey = ["approach","go_into","go_home"].includes(turn.key);
   el("retry").hidden = true;
   el("stop").hidden = !journey;
@@ -651,16 +663,23 @@ async function submit(turn) {
       drawActions(view);
       el("status").textContent = view.message || "";
       pending = null;
+      if (view.listener) {
+        letGo = true;
+        // They're playing on the map, so the one who came up is answered there.
+        if (hasTerminal && el("field").contains(document.activeElement)) met = view.message || " ";
+      }
       if (!journey || !view.continue || view.listener || stopWalking) break;
       turn = {...turn, id:crypto.randomUUID()};
     }
   } catch (err) {
+    letGo = true;
     el("status").textContent = err.message;
     el("retry").hidden = !pending;
   } finally {
     busy = false;
     el("stop").hidden = true;
   }
+  if (met && !actDialog.open) openAct(undefined, undefined, met.trim());
 }
 
 function act(key) {
@@ -718,7 +737,7 @@ const actList = el("act-list");
 const actReply = el("act-reply");
 let actRevision = 0;
 el("act").onclick = () => openAct();
-const titleOf = item => item.label.split(" // ")[0].replace(/…$/, ""); // Without its hint.
+const titleOf = item => plain(item.label).replace(/…$/, ""); // Without its hint.
 const actBack = back => { el("act-back").hidden = !back; el("act-back").onclick = back; };
 el("act-close").onclick = () => actDialog.close();
 actDialog.onclose = () => { if (!actDialog.open) ++actRevision; };
@@ -734,21 +753,16 @@ actDialog.onkeydown = event => {
 function actLevel(title, choices, back) {
   el("act-title").textContent = title;
   actList.replaceChildren();
-  const add = (label, select) => {
-    const button = document.createElement("button");
-    button.textContent = label.split(" // ")[0];
-    const note = label.split(" // ")[1];
-    if (note) button.append(Object.assign(document.createElement("small"), {textContent: note}));
-    button.onclick = select;
-    actList.append(button);
-  };
+  const add = (label, select) => actList.append(noteButton(label, select));
   const here = () => actLevel(title, choices, back);
   el("act-ask").hidden = true;
   for (const item of choices) {
     add(item.label, () => {
       if (item.ask) askWords(item, here);
-      else if (item.items) actLevel(titleOf(item), item.items, here);
-      else openAct(item.value);
+      else if (item.items) actLevel(item.sure || titleOf(item), item.items, here);
+      else if (item.value === "back" && back) back();
+      else if (walkFor(item.value)) { actDialog.close(); choose(item.value); } // To be watched on the map.
+      else openAct(item.value, actLook);
     });
   }
   actBack(back);
@@ -770,7 +784,7 @@ function askWords(item, back) {
     const words = el("act-words").value.replace(/\s+/g, " ").trim();
     if (!words) return;
     el("act-ask").hidden = true;
-    openAct(item.value + words);
+    openAct(item.value + words, actLook);
   };
   el("act-words").focus();
 }
@@ -778,14 +792,20 @@ el("act-words").onkeydown = event => { // Enter sends, as at the terminal.
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); el("act-ask").requestSubmit(); }
 };
 
-async function openAct(line) {
+// The pop-up shows everything nearby, or, opened by a click on the map, what
+// can be done with the things on that square. Both are parts of the terminal's
+// menu, so whatever is chosen happens there, and is told there too.
+let actLook = null;   // The square clicked, or null.
+let actEnds = "";     // What ends the question shown, if one is.
+async function openAct(line, look, said = "") {
   if (blocked()) return;
   const revision = ++actRevision;
+  actLook = look || null;
   actList.replaceChildren();
   actBack(null);
   el("act-ask").hidden = true;
-  el("act-title").textContent = "What's near me";
-  actReply.textContent = line === undefined ? "" : "One moment…";
+  el("act-title").textContent = look ? look.text : "What's near me";
+  actReply.textContent = line === undefined ? said : "One moment…";
   if (!actDialog.open) actDialog.showModal();
   try {
     let tree;
@@ -793,42 +813,78 @@ async function openAct(line) {
       busy = true;
       const done = await command(line).finally(() => { busy = false; });
       wake();
+      lastReply = done.reply; // The panel beside the map keeps up.
+      menuShown = "";
+      refreshMenu(true);
       if (revision !== actRevision) return;
-      tree = done.tree;
-      if (tree.some(item => item.ends)) { // A conversation, or a question, goes on in the panel.
-        lastReply = done.reply;
-        menuShown = "";
+      if (line === actEnds && !done.tree.some(item => item.ends)) {
         actDialog.close();
-        refreshMenu(true);
+        el("status").textContent = done.reply;
         return;
       }
+      tree = done.tree;
       actReply.textContent = done.reply;
       actReply.scrollTop = 0;
-    } else {
-      tree = await (await request("/menu")).json();
-      if (revision !== actRevision) return;
-      if (tree.some(item => item.ends)) { // Something is being asked already: answer it there.
-        actDialog.close();
-        el("do-title").focus();
-        return;
-      }
-    }
-    const local = tree.find(item => item.act);
-    const choices = local ? [...local.items, {label:"All commands…",items:tree.filter(item => !item.act)}] : tree;
-    actLevel(local ? "What's near me" : "Choose", choices);
+      if (look) await follow(); // What's there now, not before the turn.
+    } else tree = await (await request("/menu")).json();
+    if (revision !== actRevision) return;
+    showAct(tree, typeof line !== "string" && !look && said !== "");
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }
 }
 
+function showAct(tree, unasked) {
+  const ends = tree.find(item => item.ends);
+  actEnds = ends ? ends.value : "";
+  if (ends) { // A conversation, or which of several is meant: only these answer it.
+    actLevel(ends.ends, [...tree.filter(item => item !== ends), ends]);
+    if (unasked) el("act-title").focus(); // A key meant for walking mustn't answer.
+    return;
+  }
+  const local = tree.find(item => item.act);
+  const whole = tree.some(item => item.quick); // Not a hand of cards or a job's next step.
+  if (actLook && whole) {
+    const about = aboutThings(tree, actLook.things);
+    if (about.length === 1) actLevel(titleOf(about[0]), about[0].items);
+    else if (about.length) actLevel("Which one?", about);
+    else {
+      actLevel(actLook.text, []);
+      if (!actReply.textContent) actReply.textContent = "There's nothing you can do with that from here.";
+      el("act-close").focus();
+    }
+    return;
+  }
+  const choices = local ? [...local.items, {label: "All commands…", items: tree.filter(item => !item.act)}] : tree;
+  actLevel(local ? "What's near me" : "Choose", choices);
+}
+
+// The menu's entries for these things, wherever they stand in it. The one
+// thing in reach has its choices listed without a name over them.
+function aboutThings(tree, things) {
+  const found = new Map();
+  const visit = items => {
+    for (const item of items) {
+      if (things.includes(item.of)) {
+        if (!found.has(item.of)) found.set(item.of, {label: item.items && !item.sure ? item.label : item.of, items: []});
+        found.get(item.of).items.push(...(item.items && !item.sure ? item.items : [item]));
+      } else if (item.items) visit(item.items);
+    }
+  };
+  visit(tree);
+  return things.map(name => found.get(name)).filter(Boolean);
+}
+
 document.addEventListener("keydown", event => {
   if (el("act-dialog").open) return;
   if (event.target.closest("select,input,textarea,#scrollback") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key.toLowerCase() === "a" && !event.repeat && !el("act").hidden) { event.preventDefault(); openAct(); return; }
+  if (event.key.toLowerCase() === "e" && !event.repeat && !el("act").hidden) { event.preventDefault(); openAct(); return; }
   if (event.key === " " && event.target.closest("button,summary")) return;
-  if (Object.hasOwn(keys,event.key)) {
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  if (Object.hasOwn(keys, key)) {
     event.preventDefault();
-    if (!event.repeat) act(keys[event.key]);
+    if (!event.repeat) letGo = false;
+    if (!event.repeat || keys[key] !== "wait" && !letGo) act(keys[key]); // Held down, it walks on.
   }
 });
 el("show-credits").onclick = () => el("credits").showModal();
@@ -943,6 +999,7 @@ let historyAt = 0, draft = "";
 // opens it, "back" or Esc goes up a level, and Enter on a command sends it.
 // Where the player is in it is said aloud to a screen reader.
 let menu = null, menuAt = -1, menuUp = [];
+const goesBack = choice => choice.value === "back" || choice.label === "back" && !choice.value;
 function stopBrowsing() { menu = null; menuAt = -1; menuUp = []; }
 function sayChoice(input) {
   input.value = menu[menuAt].label;
@@ -959,9 +1016,9 @@ function openChoice(input) {
   }
   if (choice.items) {
     menuUp.push([menu, menuAt]);
-    menu = [...choice.items, {label: "back"}];
+    menu = choice.items.some(goesBack) ? choice.items : [...choice.items, {label: "back"}];
     menuAt = 0;
-  } else if (choice.label === "back" && !choice.value && menuUp.length) {
+  } else if (goesBack(choice) && menuUp.length) {
     [menu, menuAt] = menuUp.pop();
   } else return false;
   sayChoice(input);

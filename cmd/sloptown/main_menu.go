@@ -99,7 +99,9 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	if offers(options, simulation.ActionNap) {
 		items = append(items, explained("Nap", "nap", "a short sleep"), hoursOf("nap", 1, 4))
 	}
-	return opens("Look after yourself", about, append(items, howTo("looking after yourself")))
+	self := opens("Look after yourself", about, append(items, howTo("looking after yourself")))
+	self.of = "you"
+	return self
 }
 
 // goMenu is where to go: work, home and places first, single steps folded away.
@@ -183,7 +185,7 @@ var howToSubjects = []struct{ key, ask, note, answer string }{
 Time passes when you do something. Reading this, the map or your hours uses none.`},
 	{"getting around", "How do I get around?", "walking, doors and the map", `Choose Go somewhere for the places you can see or have been to. You walk there and open doors on the way.
 You can't go into a place you haven't found yet. Walk along a street and its shops join the list as you see them.
-The arrow keys, or north, south, east and west, take one step.
+The arrow keys, or north, south, east and west, take one step. On the map, so do W, A, S and D: hold one down to keep walking. Click anyone or anything there for what you can do with it.
 From inside a building, go outside first.`},
 	{"talking", "How do I talk to people, or a group?", "one person, a table, or just listening", `To talk to one person, stand beside them, choose Talk to, then their name. Further off, walk up to them first: What's near me, Further off.
 To talk to a group, find two or more people sitting together. Try the table out on the street, where people sit for much of the day, and stand beside it. Inside a café, a tea room or a pub, being in the room is enough. "Everyone at the table" then comes first under Talk to.

@@ -42,7 +42,11 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 				accusations = append(accusations, menuChoice{label: line, value: line})
 				continue
 			}
-			actions = append(actions, menuChoice{label: noted(line, scene.Difficulty, scene.WorkBench), value: line})
+			choice := menuChoice{label: noted(line, scene.Difficulty, scene.WorkBench), value: line}
+			if o.Action == simulation.ActionAttack && (town == nil || !town.Fighting(scene.ObserverID, t.Ref)) {
+				choice = sureToAttack(choice, t.Name)
+			}
+			actions = append(actions, choice)
 			if o.Action == simulation.ActionPost {
 				actions = append(actions, ownLetter(o.Args.Target))
 			}
@@ -50,7 +54,13 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 		if len(accusations) > 0 {
 			actions = append(actions, submenu("accuse them", accusations))
 		}
-		item := menuChoice{label: label + "…", items: actions}
+		if c, ok := throughDoor(t.Name, scene, options); ok {
+			actions = append([]menuChoice{c}, actions...)
+		}
+		for i := range actions {
+			actions[i].of = t.Name // The one thing in reach is listed without its name.
+		}
+		item := menuChoice{label: label + "…", items: actions, of: t.Name}
 		place := ""
 		if tag == "" {
 			place = eggPlace(scene, t.Name)
@@ -91,6 +101,40 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 		return append(slices.Clone(choices[0].items), further...)
 	}
 	return append(choices, further...)
+}
+
+// sureToAttack asks first (owner, 20 December 2026): attack stands in a list
+// among greeting and talking, where a slip is easy and can't be taken back. No
+// comes first, and a fight that's already on isn't asked about at every blow.
+// Typing the whole command is plain enough.
+func sureToAttack(c menuChoice, name string) menuChoice {
+	label, note, noted := strings.Cut(c.label, noteMark)
+	if label += "…"; noted {
+		label += noteMark + note
+	}
+	return menuChoice{label: label, sure: "Are you sure you want to attack the " + name + "?", items: []menuChoice{
+		{label: "No, don't attack the " + name + noteMark + "nothing happens", value: menuBack},
+		{label: "Yes, attack the " + name + noteMark + "they'll remember it, and so will whoever sees", value: c.value},
+	}}
+}
+
+// throughDoor is going in by a door in view: home, or a shop. Going into a
+// place is offered by the place's name, so the door itself didn't have it.
+func throughDoor(door string, scene simulation.Scene, options []simulation.ActionOption) (menuChoice, bool) {
+	place, ok := strings.CutPrefix(door, "door of ")
+	if !ok {
+		return menuChoice{}, false
+	}
+	place = strings.TrimPrefix(place, "the ")
+	for _, o := range options {
+		if o.Action == simulation.ActionGoHome && strings.HasPrefix(place, "your home") ||
+			o.Action == simulation.ActionGoInto && strings.TrimSuffix(place, "'s") == strings.TrimSuffix(o.Args.Target, "'s") ||
+			o.Action == simulation.ActionEnter && place == scene.Workplace {
+			line := sceneCommand(o, scene)
+			return menuChoice{label: noted(line, scene.Difficulty, scene.WorkBench), value: line}, true
+		}
+	}
+	return menuChoice{}, false
 }
 
 // farTarget is someone or something in view and out of reach.
@@ -168,6 +212,13 @@ func (p *actPicker) choose(line string, out io.Writer) (string, *simulation.Scen
 		return line, nil
 	case n >= 1 && n <= len(current):
 		option := current[n-1]
+		if option.value == menuBack && len(p.levels) > 1 {
+			p.levels = p.levels[:len(p.levels)-1]
+			break
+		}
+		if option.sure != "" {
+			fmt.Fprintln(out, option.sure)
+		}
 		if option.ask != "" {
 			*p = actPicker{}
 			fmt.Fprintf(out, "Type %s, then what you want it to say.\n", strings.TrimSpace(option.value))

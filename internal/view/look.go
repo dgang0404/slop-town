@@ -10,13 +10,14 @@ import (
 )
 
 // SquareLook is what resting the pointer on a square of the map says: one line
-// of what's plainly there, which costs no time, and what a click can look at
-// closely, which costs a turn (docs/plans/terminal.md, "Hover looks, click
-// examines").
+// of what's plainly there, which costs no time, the things a click opens a
+// menu for, and what can be looked at closely, which costs a turn
+// (docs/plans/terminal.md, "Playing on the map").
 type SquareLook struct {
 	X       int      `json:"x"`
 	Y       int      `json:"y"`
 	Text    string   `json:"text"`
+	Things  []string `json:"things"` // By the names the menu has them under (MenuItem.Of).
 	Examine []Closer `json:"examine,omitempty"`
 }
 
@@ -58,11 +59,15 @@ func Looks(squares simulation.SquareView, people []simulation.MapTag, options []
 				label := t.Name
 				if t.Detail == simulation.DetailYou {
 					label = "you"
+					look.Things = append(look.Things, label)
 				} else if tags[t.Ref] != "" {
 					label = tags[t.Ref] + " " + label
 				}
 				if t.State != "" && t.State != simulation.StateStanding {
 					label += ", " + strings.ReplaceAll(strings.Replace(t.State, "at_table", "at the table", 1), "_", " ")
+				}
+				if t.Detail != simulation.DetailYou && !slices.Contains(look.Things, t.Name) {
+					look.Things = append(look.Things, t.Name)
 				}
 				if count[label]++; count[label] == 1 {
 					said = append(said, label)

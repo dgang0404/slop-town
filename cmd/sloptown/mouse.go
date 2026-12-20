@@ -298,7 +298,7 @@ func (s townSession) setMouse(line string, input *lineInput) string {
 	case m.terminal:
 		return "The mouse is on. Rest the pointer on the map to see what's there, or click to examine it, which takes a turn. The scroll wheel and selecting text need Shift held while it's on. Type mouse off to stop."
 	case m.page && s.web != nil:
-		return "The mouse is on for the page's map, and off in this terminal. Type mouse on to use it here too, if the terminal can, or mouse off to stop."
+		return "The mouse is on for the page's map, where a click opens what you can do with a thing, and off in this terminal. Type mouse on to use it here too, if the terminal can, or mouse off to stop."
 	case line == "mouse on":
 		return "This terminal can't report the mouse."
 	}
