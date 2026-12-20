@@ -109,7 +109,7 @@ The town plan (`town_plan.go`) already gives a client such as the web view a dra
 
 ## Walking with someone (owner, 20 December 2026)
 
-Base game. The first part, walking with one person, was built on 20 December 2026 (below). "A command called walk with, hike with, run with … This could keep conversations going while moving. This option needs to be consensual so it needs to go off of the nature of the player and the NPC."
+Base game. Walking with one person and in a small group were built on 20 December 2026 (below). "A command called walk with, hike with, run with … This could keep conversations going while moving. This option needs to be consensual so it needs to go off of the nature of the player and the NPC."
 
 - **Asking.** `walk with NAME`, to a place or just for a walk. They say yes or no by their nature, how well they know the asker, how they feel and whether they're due somewhere. Townsfolk ask the player, and each other, by the same rules. A no is an ordinary no.
 - **Going.** They keep beside each other a step at a time, and wait for whoever's slower. It's still walking: each step takes its time and can be interrupted.
@@ -140,4 +140,13 @@ Base game. The first part, walking with one person, was built on 20 December 202
 
 Checked: build, vet, and the short tests for internal/simulation, internal/view, cmd/sloptown, internal/storage and internal/bootstrap. Played on a copy of the owner's save: a yes, a no, a "busy", and being asked.
 
-Still open: `walk with NAME to PLACE` (for now, ask and then go there), groups, running and hiking.
+Still open: `walk with NAME to PLACE` (for now, ask and then go there), running and hiking.
+
+### A small group: built 20 December 2026
+
+- **Size.** One leads, with up to four others. A townsperson takes two to four, and an introverted one two.
+- **Asking.** One person at a time, each answering for themselves. Someone who is at odds with, or distrusts, anyone already along says no. Company suits outgoing people and puts introverted ones off; a friend already along helps.
+- **Joining.** Anyone can ask to join people who are walking, the player included, and townsfolk can ask to join the player. The one asked answers for the walk, and says no if any companion is at odds with whoever asks.
+- **Leaving.** One person going doesn't stop the rest. When the leader goes, the walk is over. `walk alone` says goodbye to everyone.
+- **Talking.** Townsfolk talk with whoever is beside them on the walk, and the player hears one remark at a time.
+

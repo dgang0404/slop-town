@@ -164,7 +164,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
-		if w := actor.WalkWith; w != nil && w.Other == args.Target {
+		if w := actor.WalkWith; w != nil && slices.Contains(b.walkCompany(view.ObserverID), args.Target) {
 			return b.planWalkWith(view, actor, args.Target) // Even round a corner from them.
 		}
 	case ActionToilet:
