@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -17,7 +18,9 @@ type walkNotices struct {
 	interactive bool
 	out         io.Writer
 	pending     []string
-	waiting     bool // The pending notices came on a long wait, not a walk.
+	names       []string // Who each pending notice is about.
+	troubled    []string // Faces seen on a walk with something wrong in them, a few at most.
+	waiting     bool     // The pending notices came on a long wait, not a walk.
 	dim         func(string) string
 	// A long wait's turns, held back until it ends: if only a few people
 	// passed, each turn is printed as it would have been; if more, they're
@@ -26,12 +29,17 @@ type walkNotices struct {
 	heldNoticed  map[string]bool
 	heldAttached map[string]bool
 	heldPassers  map[string]string
+	heldNames    map[string]string
 	lists        [][]string
 }
 
 // waitNoticesPlain is how many passers-by a long wait still tells one by
 // one, as before; more are gathered under one line, as on a walk.
 const waitNoticesPlain = 8
+
+// A walk's summary names the first few people noticed, and tells a few of the
+// troubled faces. The rest are in the list (owner, 19 December 2026).
+const noticesNamed, facesOnWalk = 3, 2
 
 func walkingAction(action simulation.ActionKind) bool {
 	switch action {
@@ -47,16 +55,51 @@ func (s townSession) flushNotices() {
 	}
 }
 
-// Render ordinary stretches together, so tidy can still group them by place.
-// An arrival, expression or other sentence ends the current run immediately,
-// except a passer-by's expression on a long wait (attached), which stays with
-// them in the list.
-func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map[string]bool, passers map[string]string, waiting bool, dim func(string) string) {
-	f.out, f.dim = out, dim
+// walk tells one step of a walk. Everyone noticed on the way is kept for one
+// summary when the walk ends, each with their face if it showed; faces says
+// which lines are faces, and whether they're calm. Anything else is told as it
+// happens. On the last step the summary comes before the arrival.
+func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]bool, names map[string]string, faces map[string]bool, first, last bool, dim func(string) string) {
+	if first {
+		f.flush()
+	}
+	f.out, f.dim, f.waiting = out, dim, false
+	var rest []string
+	for i, line := range lines {
+		calm, face := faces[line]
+		switch {
+		case noticed[line]:
+			f.pending, f.names = append(f.pending, line), append(f.names, names[line])
+		case face:
+			if i > 0 && noticed[lines[i-1]] {
+				f.pending[len(f.pending)-1] += " " + line
+			}
+			if !calm && len(f.troubled) < facesOnWalk && !slices.Contains(f.troubled, line) {
+				f.troubled = append(f.troubled, line)
+			}
+		default:
+			rest = append(rest, line)
+		}
+	}
+	if last && !first {
+		f.flush()
+	}
+	if len(rest) > 0 {
+		fmt.Fprintln(out, tidy(rest, dim))
+	}
+	if last {
+		f.flush()
+	}
+}
+
+// write tells any other turn. A long wait's are held until it ends, and a
+// passer-by's expression then (attached) stays with them in the list.
+func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map[string]bool, passers, names map[string]string, waiting bool, dim func(string) string) {
 	if waiting {
-		if len(f.pending) > 0 {
+		if len(f.pending)+len(f.troubled) > 0 {
 			f.flush()
 		}
+		f.out, f.dim = out, dim
 		f.held = append(f.held, lines)
 		for _, line := range lines {
 			if noticed[line] {
@@ -65,9 +108,9 @@ func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map
 				}
 				f.heldNoticed[line] = true
 				if f.heldPassers == nil {
-					f.heldPassers = map[string]string{}
+					f.heldPassers, f.heldNames = map[string]string{}, map[string]string{}
 				}
-				f.heldPassers[line] = passers[line]
+				f.heldPassers[line], f.heldNames[line] = passers[line], names[line]
 			}
 			if attached[line] {
 				f.heldAttached[line] = true
@@ -75,14 +118,17 @@ func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map
 		}
 		return
 	}
-	f.flushHeld()
-	f.split(lines, noticed)
+	f.flush()
+	f.out, f.dim = out, dim
+	if len(lines) > 0 {
+		fmt.Fprintln(out, tidy(lines, dim))
+	}
 }
 
 // flushHeld prints a long wait's held turns.
 func (f *walkNotices) flushHeld() {
-	held, noticed, attached, passers := f.held, f.heldNoticed, f.heldAttached, f.heldPassers
-	f.held, f.heldNoticed, f.heldAttached, f.heldPassers = nil, nil, nil, nil
+	held, noticed, attached, passers, names := f.held, f.heldNoticed, f.heldAttached, f.heldPassers, f.heldNames
+	f.held, f.heldNoticed, f.heldAttached, f.heldPassers, f.heldNames = nil, nil, nil, nil, nil
 	passed := map[string]bool{}
 	for _, lines := range held {
 		for _, line := range lines {
@@ -100,7 +146,7 @@ func (f *walkNotices) flushHeld() {
 	// Everyone who passed goes in one list, told where the first of them
 	// was noticed; the rest of each minute is told as it would have been.
 	// Each person is listed once, as first noticed.
-	var list []string
+	var list, who []string
 	listed := map[string]bool{}
 	first := -1
 	rests := make([][]string, len(held))
@@ -109,7 +155,7 @@ func (f *walkNotices) flushHeld() {
 			switch {
 			case noticed[line] && listed[passers[line]]:
 			case noticed[line]:
-				list = append(list, line)
+				list, who = append(list, line), append(who, names[line])
 				listed[passers[line]] = true
 				if first < 0 {
 					first = i
@@ -130,30 +176,9 @@ func (f *walkNotices) flushHeld() {
 			fmt.Fprintln(f.out, tidy(rest, f.dim))
 		}
 		if i == first {
-			f.pending, f.waiting = list, true
+			f.pending, f.names, f.waiting = list, who, true
 			f.flush()
 		}
-	}
-}
-
-func (f *walkNotices) split(lines []string, noticed map[string]bool) {
-	out, dim := f.out, f.dim
-	start := 0
-	for i, line := range lines {
-		if !noticed[line] {
-			continue
-		}
-		if i > start {
-			f.flush()
-			fmt.Fprintln(out, tidy(lines[start:i], dim))
-		}
-		f.pending = append(f.pending, line)
-		f.waiting = false
-		start = i + 1
-	}
-	if start < len(lines) {
-		f.flush()
-		fmt.Fprintln(out, tidy(lines[start:], dim))
 	}
 }
 
@@ -172,8 +197,19 @@ func (f *walkNotices) flush() {
 	if len(f.held) > 0 {
 		f.flushHeld()
 	}
-	lines := f.pending
-	f.pending = nil
+	lines, names, troubled := f.pending, f.names, f.troubled
+	f.pending, f.names, f.troubled = nil, nil, nil
+	if len(lines) < 2 || !f.interactive {
+		// Told in full here, with their faces: only the others' are left.
+		troubled = slices.DeleteFunc(troubled, func(face string) bool {
+			return slices.ContainsFunc(lines, func(line string) bool { return strings.HasSuffix(line, " "+face) })
+		})
+	}
+	defer func() {
+		if len(troubled) > 0 {
+			fmt.Fprintln(f.out, strings.Join(troubled, " "))
+		}
+	}()
 	switch {
 	case len(lines) == 0:
 		return
@@ -182,10 +218,13 @@ func (f *walkNotices) flush() {
 		return
 	}
 	id := "terminal-walk-notices"
+	if len(lines) <= noticesNamed {
+		id = "terminal-walk-few"
+	}
 	if f.waiting {
 		id = "terminal-wait-notices"
 	}
-	heading := walkPhrase(id, map[string]string{"count": strconv.Itoa(len(lines))})
+	heading := walkPhrase(id, map[string]string{"count": strconv.Itoa(len(lines)), "names": proseList(names[:min(len(names), noticesNamed)])})
 	if f.interactive {
 		f.lists = append(f.lists, lines)
 		hint := walkPhrase("terminal-open-notices", map[string]string{"number": strconv.Itoa(len(f.lists))})

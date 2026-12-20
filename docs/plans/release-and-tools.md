@@ -127,7 +127,8 @@ A shorter look around (owner, 19 December 2026):
 - **Who they are and a contented face wait for a closer look.** Trouble keeps its own line: someone upset, low, grieving, asleep or dead. One or two people are told in full.
 - **Examining someone now says who they are to you and how they look** (`knownAndLooks`, `narration.go`). It didn't before. Examining the coop counts its eggs, as it did.
 - The page now reads its description from the same turn as the terminal (`map_view.go`), so the two can't differ.
-- Stepping out among three or more people follows the same rule. People noticed on a walk still get a line each.
+- Stepping out among three or more people follows the same rule.
+- **A walk gives one summary at its end** (`walk`, `walk_notices.go`): "On the way you notice 14 people, Alma Novak, Leah Abebe, and Noah Rossi among them." Two or three are just named, and one is told as before. At most two troubled faces are told; `sights 1` lists everyone with their faces. A list was there before, but anyone's expression cut it short, so one walk gave several small lists and loose lines. It's the same for a walk taken on the page. A long wait past more than eight people names the first three too.
 
 Still open:
 

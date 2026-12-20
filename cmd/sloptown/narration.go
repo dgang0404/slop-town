@@ -269,7 +269,11 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// On a long wait, the people who pass are gathered like those passed on
 	// a walk, so a busy street doesn't give each its own line (walk_notices.go).
 	waitingOn := n.notices != nil && cmd.Action == simulation.ActionWait && (cmd.continuation || turn.ContinueWalk)
-	arrivals := 0 // People new in view. In a crowd, who they are waits for a closer look (scene_text.go).
+	// A walk's people are kept for one summary when it ends (walk_notices.go).
+	gathering := n.notices != nil && walkingAction(cmd.Action) && (cmd.continuation || turn.ContinueWalk)
+	names := map[string]string{} // Who each notice is about.
+	faces := map[string]bool{}   // Faces seen on a walk, and whether they're calm.
+	arrivals := 0                // People new in view. In a crowd, who they are waits for a closer look (scene_text.go).
 	for _, obj := range current.Targets {
 		if _, seen := prior.Details[obj.Ref]; !seen && isPerson(current.Details[obj.Ref].State) {
 			arrivals++
@@ -304,12 +308,15 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				if isPerson(now.State) && (strings.Contains(detail, "draws closer") || strings.Contains(detail, "moves farther away")) {
 					shifts = append(shifts, shift{line: len(lines) - 1, near: strings.Contains(detail, "draws closer") && squaredDistance(current.Self.Cell, now.Cell) <= crowdNear})
 				}
-				walking := (cmd.continuation || turn.ContinueWalk) && walkingAction(cmd.Action)
-				if n.notices != nil && isPerson(now.State) && (strings.HasPrefix(detail, "You notice ") && walking || waitingOn && (strings.HasPrefix(detail, "You notice ") || strings.Contains(detail, " comes back into view, "))) {
+				if n.notices != nil && isPerson(now.State) && (strings.HasPrefix(detail, "You notice ") && gathering || waitingOn && (strings.HasPrefix(detail, "You notice ") || strings.Contains(detail, " comes back into view, "))) {
 					if noticed == nil {
 						noticed = make(map[string]bool)
 					}
 					noticed[detail] = true
+					names[detail] = personName(obj.Name)
+					if now.First && !townsperson(obj.Name) {
+						names[detail] = indefinite(obj.Name)
+					}
 					if waitingOn {
 						passing = len(lines) - 1
 						if passers == nil {
@@ -318,6 +325,17 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 						passers[detail] = obj.Ref
 					}
 				}
+			}
+		}
+		face := func(line string) {
+			if gathering && isPerson(now.State) && obj.Ref != target && obj.Ref != arrival.Ref {
+				faces[line] = now.Calm
+			}
+			if passing >= 0 { // Kept with the passer-by's notice if they're gathered in a list.
+				if attached == nil {
+					attached = map[string]bool{}
+				}
+				attached[line] = true
 			}
 		}
 		crowded := !seen && arrivals >= crowdArrives
@@ -333,6 +351,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			// A mood is slow: told once, and again only if it swings the
 			// other way, not each time someone sits down or stands up.
 			lines = append(lines, n.mark(now.MoodLook))
+			face(lines[len(lines)-1])
 			if n.known == nil {
 				n.known = map[string]bool{}
 			}
@@ -343,12 +362,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			!(strings.HasSuffix(now.Expression, " is smiling.") && strings.Contains(turn.Message, "The "+obj.Name+" smiles")) {
 			// “The porter smiles and hands you the mirror” already shows the smile.
 			lines = append(lines, n.mark(now.Expression))
-			if passing >= 0 { // Kept with the passer-by's notice if they're gathered in a list.
-				if attached == nil {
-					attached = map[string]bool{}
-				}
-				attached[lines[len(lines)-1]] = true
-			}
+			face(lines[len(lines)-1])
 		}
 	}
 	if len(shifts) > crowdShifts {
@@ -429,13 +443,18 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			}
 		}
 		lines = countAlike(view.FoldEggs(lines), n.town) // scene_text.go, counted.go
-		if n.notices != nil {
-			n.notices.write(out, lines, noticed, attached, passers, waitingOn, n.dim)
+		if gathering {
+			n.notices.walk(out, lines, noticed, names, faces, !cmd.continuation, !turn.ContinueWalk, n.dim)
+		} else if n.notices != nil {
+			n.notices.write(out, lines, noticed, attached, passers, names, waitingOn, n.dim)
 		} else if n.pretty {
 			fmt.Fprintln(out, tidy(lines, n.dim))
 		} else {
 			fmt.Fprintln(out, strings.Join(lines, " "))
 		}
+	}
+	if len(lines) == 0 && gathering && !turn.ContinueWalk {
+		n.notices.flush() // Nothing else to tell on arriving.
 	}
 	n.rememberFaces(current)
 	if n.told == nil {
