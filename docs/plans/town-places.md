@@ -6,6 +6,8 @@ Status: ideas, 29 November 2026. Nothing here is built. The owner suggested thes
 
 The owner's idea is a hair salon or barber shop where people can raise their charm and make social connections.
 
+**Moved to a pack (owner, 20 December 2026):** "the hair will be hair and nail mod." The salon is planned as the [hair and nails pack](mods.md#a-hair-and-nails-pack-owner-20-december-2026), with nail care beside it; what follows is its design.
+
 - **A place to talk.** Sitting in the chair is a long action on town time, like resting, so a haircut takes a while (perhaps half an hour). The barber and the customer talk while it happens. People waiting their turn sit nearby and can join in or just listen. This makes it a natural place to meet people, hear news and pass it on.
 - **Charm through use.** Charm rises by being used, as with every level ([owner decision 6](group-talk-feelings.md#owner-decisions-29-november-2026)). Chatting in the chair, making the barber laugh or putting a nervous customer at ease all count. A barber or stylist works on their own charm all day, so they would usually have plenty of it.
 - **Looking good.** A fresh haircut could also give a short feeling such as “You feel sharp.” It would show on the turn it starts and fade on town time, like the other feelings in the group-talk draft. It would not raise charm by itself.

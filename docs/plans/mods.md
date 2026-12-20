@@ -287,6 +287,10 @@ Played in a village on seed 42 with the pack: the age question came first, the t
 - **The words:** seeded lists by era and setting in the pack's own word tables, from Victorian oaths to present-day swearing and made-up slang for future towns. None of them are in the base game.
 - **Uses:** the talk menu and its lines, feelings and trust, nature, mood and drink, the word catalog.
 
+### A hair and nails pack (owner, 20 December 2026)
+
+The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nails are a pack: the [barber's or hair salon](town-places.md#a-barber-shop-or-hair-salon) (cuts, styling, colour, talk in the chair, a fresh cut noticed) and nail care, with townsfolk going by the same rules as the player. It builds on the base game's looks ([flipping a look's words](body-needs.md)): a cut or a colour changes the hair line everyone sees, and it grows out again in time. Nothing is built yet; its place in the order is still to agree. Until then the base game's looks stay as the seed and the new game set them.
+
 ### Careers, skills and adventures (dropped)
 
 Dropped by the owner, 15 December 2026: jobs, skills, mentors and quests are now in the base game ([how a shift plays](workplaces-and-economy.md), [mentors](mentors.md), [quests](quests.md)), so this pack's idea is covered there.
