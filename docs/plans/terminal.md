@@ -264,3 +264,9 @@ The simulation samples posture at the turn of the examination. A nearby personâ€
 - C3 built: one free action a turn on hard and above, with the countdown left running. See [difficulty](difficulty.md), "The owner's answers".
 - The adult packs' stage, regulars and rooms upstairs are built. See [mods](mods.md), 19 December 2026.
 - Step 9 is finished (19 December 2026): the constants and the tests on full towns are in the [full-town clean-up](full-town-cleanup.md), steps 5 and 7, and the playtest build is in [release and tools](release-and-tools.md), G5.
+
+## Settings, Back and tips (owner, 20 December 2026)
+
+- **Settings keep their place.** Changing one, such as the narration or the text size, used to go back to the start of the menu each time. It should stay on the same list, on the page and in the terminal's own menu.
+- **Back is easy to reach** on long lists.
+- **Tips:** more of them, and one switch to hide them all, for players who know the game.

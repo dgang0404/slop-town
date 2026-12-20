@@ -106,3 +106,22 @@ The `go test ./...` suite (internal/simulation 1017 s, run with `-timeout 45m`) 
 The field is on the map but isn't a fast travel destination. `go to the sports field` walks there.
 
 The town plan (`town_plan.go`) already gives a client such as the web view a drawn plan of the streets and every shop sign, so a drawn terminal version can come from it.
+
+## Walking with someone (owner, 20 December 2026)
+
+Base game. Not built. "A command called walk with, hike with, run with … This could keep conversations going while moving. This option needs to be consensual so it needs to go off of the nature of the player and the NPC."
+
+- **Asking.** `walk with NAME`, to a place or just for a walk. They say yes or no by their nature, how well they know the asker, how they feel and whether they're due somewhere. Townsfolk ask the player, and each other, by the same rules. A no is an ordinary no.
+- **Going.** They keep beside each other a step at a time, and wait for whoever's slower. It's still walking: each step takes its time and can be interrupted.
+- **Talking on the way.** A conversation goes on while they walk, and what they pass can come up in it.
+- **Stopping.** Either can drop out at any time, without a reason. They also part when one has to be at work, gets too tired, or arrives.
+
+**Order, each its own commit:**
+1. Walking with one person, talking on the way.
+2. A small group.
+3. Running and hiking, by endurance, with somewhere to hike to.
+4. By transport, once trams and buses exist ([big town](big-town.md), step 21 of the roadmap).
+
+**What's there already:** paths and steps, interruptions, a yes or no by nature, and couples' outings where both travel on their own and meet there ([relationships](relationships.md)). Staying together and talking on the way are new.
+
+**Done when:** the player and a townsperson can each ask, be turned down, walk somewhere together while talking, and part; two townsfolk do the same; and a save made halfway goes on from there.

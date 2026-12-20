@@ -51,6 +51,16 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 - **Death stays out of the base game.** In the base game the very old grow frail and slow down, but they don't die. Death comes with packs: the mystery, and the [health pack](mods.md#a-health-pack), where people die of illness or old age, mostly the old and now and then someone young.
 - **Orientation is seeded.** Each grown-up has a seeded orientation (straight, gay, bisexual, asexual and others, in a seeded ratio), and it decides who they can be drawn to. The player's is part of their seeded identity, changeable when choosing everything yourself, as their gender is. An asexual person can still date and love, by their nature, and in the grown-up pack the choices follow it.
 
+## Telling someone you're trans (owner, 20 December 2026)
+
+"they should tell you themselves". Not built yet.
+
+- **They say it, once they trust you.** A trans person may bring it up in talk, by trust, closeness and how open they are by nature. Some say it early, some late, and some never. It's one of the things people share about their life, told in their own seeded words, with no scene made of it.
+- **Nobody notices or guesses.** The narration never says that a character noticed someone is trans, never hints at it from their looks or voice, and never says whether anyone can tell. "Passing" isn't in the game (owner: it "could be hurtful").
+- **Looks stay separate.** The build and face a closer look gives are seeded apart from identity, and so will hair and clothes be.
+- **What's told in trust stays private.** Townsfolk don't pass it on as news or a rumour.
+- **The same for the player,** who can tell someone they trust, or never do.
+
 ## Maybe later: respect, resentment and empathy (owner, 18 December 2026)
 
 Optional. The owner reads the printouts at the end of the roadmap (step 25) first: "if after the print out we feel like it would help spice it up", these can be built; "if it feels like its unneeded we dont have to build it". Nobody builds them before that. In this order:
