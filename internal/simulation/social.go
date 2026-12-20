@@ -24,7 +24,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "review", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "review", nil)})
 	}
 	if b.serving(id, other) {
-		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: "serve", Tone: "plain"}, Words: b.jobLine(id, "serve", nil)})
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: "serve", Tone: "plain"}, Words: b.servingLine(id, "serve")})
 	}
 	if r := b.Entities[id].Record; r.Mistake != "" && r.Mistake != other && townDay(r.SawAt) == townDay(b.now) {
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "work-slip", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "saw", map[string]string{"who": b.theName(r.Mistake)})})

@@ -1091,7 +1091,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return "", args, errors.New("Type let my character do it.")
 	case "work":
-		if len(rest) == 1 && slices.Contains([]string{"easy", "hard", "choices", "sort", "check", "press", "left", "right"}, rest[0]) {
+		if len(rest) == 1 && slices.Contains([]string{"easy", "hard", "choices", "sort", "check", "press", "left", "right", "1", "2"}, rest[0]) {
 			return simulation.ActionWork, simulation.ActionArgs{Stream: rest[0]}, nil
 		}
 		if strings.Join(rest, " ") == "until something happens" {

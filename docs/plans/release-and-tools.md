@@ -180,7 +180,15 @@ Found, and not changed:
 **Work, after the owner's shift at the fishmonger's (20 December 2026).**
 - A customer who's "just looking" isn't told as served: they're left to look round.
 - The sorting game says which tray is which, how far along it is, and whether the last ticket went where it should.
-- `sloptown jobs` lists every job with what its task says when it goes well and badly, and plays each little game, so nobody has to take each job to read it. `-place fishmonger` shows one place, and `-games` plays every job's game. There are only two games, two trays and check or press on; serving is talk. It also shows six tasks that no role does yet.
+- **The trade's own choices (the owner said yes, 20 December 2026).** `work choices` now brings up two to four small moments from the work itself: “The iron's gone from bright orange to dull red. Work 1: put it back in the fire. Work 2: strike while you've got it out.” What's said points to the better one, the seed picks which come up and which answer is offered first, and each says how it turned out. There are 168, in `moments.sql`, where a new one is a row.
+  - Sorting into two trays is left only where the work really is sorting: the post, the papers and the library's returns.
+  - More wrong than right never ends “clean, not a bone left”, and getting them right never ends badly.
+  - Serving opens to fit the place at the school, the surgery, the vet's, the optician's, the museum, the pub and wherever there are tables.
+  - Carrying the post, the papers and the school dinners have their own good and bad endings.
+  - Being sent to a shop's station names it: the slab, where it used to say the workplace's blackboard.
+  - Games begun before this keep the old questions, since a save keeps its own wording.
+  - Still open: six tasks nobody does (watching the door or the room, and serving at the cookhouse), and the line most shops share, “quickly, with a smile”.
+- `sloptown jobs` lists every job with what its task says when it goes well and badly, and plays each little game, so nobody has to take each job to read it. `-place fishmonger` shows one place, and `-games` plays every job's game. Serving is talk, so it has nothing to play there. It also shows six tasks that no role does yet.
 - **The owner finds a shift a bit boring**, "like working a job in real life". They liked that where they stand decides the work: by a customer they serve, by the counter they fillet. The games themselves need another look.
 
 Still open:

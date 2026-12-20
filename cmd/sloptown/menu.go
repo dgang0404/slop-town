@@ -70,7 +70,7 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		if b := s.liveTown(); b != nil {
 			if items := b.TaskOptions(s.player); len(items) > 0 {
 				for _, line := range items {
-					choices = append(choices, menuChoice{label: line, value: line})
+					choices = append(choices, menuChoice{label: line.Label, value: line.Say})
 				}
 				return choices, &scene, nil
 			}

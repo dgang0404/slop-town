@@ -98,6 +98,15 @@ func (b *Town) learnTask(id string, e *SpatialEntity, kind string, tick int64, l
 func (b *Town) resolveTask(id string, e *SpatialEntity, d catalog.Duty, tick int64, choice string, decision int) int {
 	effort := b.effort(id, tick, choice)
 	grade := b.workCheck(id, d, tick, effort, decision)
+	// What they chose shows in how it ends: more wrong than right never comes
+	// out well, and getting it right never comes out badly (work_choices.go).
+	answered := slices.Contains(taskAnswers, choice)
+	switch {
+	case answered && decision < 0:
+		grade = min(grade, partial)
+	case answered && decision >= 2:
+		grade = max(grade, sound)
+	}
 	e.Record.Grade, e.Record.Effort, e.Record.Kind = grade, effort, d.Kind
 	b.review(id, e, grade, tick)
 	b.learnTask(id, e, d.Kind, tick, b.rangeFor("mastery/"+id, 4, 7), false)

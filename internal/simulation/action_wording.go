@@ -26,6 +26,7 @@ var dialoguePhraseIDs = []string{
 var laterPhraseIDs = []string{"preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one",
 	"toilet-detail", "toilet-walk", "sitting-table-name", "sitting-table-detail", // room_comforts.go
 	"closer-build", "closer-face", // What someone looks like (closer.go).
+	"job-moment", "job-serve-school", "job-order-school", "job-serve-surgery", "job-order-surgery", "job-serve-optician", "job-order-optician", "job-serve-museum", "job-order-museum", "job-serve-table", "job-order-table", "job-serve-pub", "job-order-pub", // moments.sql
 	"examine-known-tie", "job-trays", "job-trays-right", "job-trays-wrong", "job-choice-right", "job-choice-wrong", "job-browse", // Examining, and work (work_choices.go).
 	"rest-in-seat", "rest-at-table", "rest-on-bed", "rest-in-home", "rest-indoors", "rest-outdoors"}
 

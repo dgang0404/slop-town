@@ -166,7 +166,7 @@ func (b Town) WorkWays(scene Scene) []string {
 		return ways
 	}
 	ways = append(ways, "choices")
-	if slices.Contains(sortedWork, duties[0].Kind) {
+	if sorts(duties[0], b.wordsFor(scene.ObserverID, duties[0].Action)) {
 		ways = append(ways, "sort")
 	}
 	return ways

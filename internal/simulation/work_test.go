@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -39,7 +40,7 @@ func TestTheMakingIsTheKeepersWhateverItsName(t *testing.T) {
 	if b.PlayerWork != nil && b.PlayerWork.Action == "make" {
 		b.PlayerWork.Action = "forge" // The player's own, if they make (player_job.go).
 	}
-	if b.makingAction() != "forge" || b.making() != words || b.workingAt(player) != "forge" {
+	if b.makingAction() != "forge" || !reflect.DeepEqual(b.making(), words) || b.workingAt(player) != "forge" {
 		t.Fatal(b.makingAction(), b.making())
 	}
 	if d, ok := b.chosenTask(player, ActionArgs{Task: "make"}); !ok || d.Action != "forge" {
