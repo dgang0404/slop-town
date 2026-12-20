@@ -269,7 +269,7 @@ type SpatialEntity struct {
 	SeenLast             map[string]int64 `json:",omitempty"` // The last such day.
 	Together             map[string]int   `json:",omitempty"` // Minutes near each person today, or -1 once today's trust is taken (trust_earned.go).
 	TogetherOn           int64            `json:",omitempty"` // The day those minutes are for.
-	SecondOutDay         int64            `json:",omitempty"` // The free day they last went out a second time (days_off.go).
+	SecondOutDay         int64            `json:",omitempty"` // The day they last went out a second time (days_off.go).
 	TripDay              int64            `json:",omitempty"` // The evening they last decided on a hobby trip (hobby_trip.go).
 	TripKind             string           `json:",omitempty"` // The hobby they're out for this evening, if any.
 	TripUntil            int64            `json:",omitempty"` // When they leave the spot; zero on the way there.

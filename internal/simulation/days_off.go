@@ -12,17 +12,17 @@ import (
 //   - a worker doesn't go to work, and plans the day like anyone else
 //     (needs.go), as long as someone else at their place is working that
 //     day; a place's only worker keeps working until the town has a week
-//     with a quiet Sunday;
-//   - anyone, worker or not, goes out a second time, in the afternoon,
-//     once they're back from the day's first outing: a day out in town;
-//   - and their visits last a seeded hour to two and a half, not the
-//     errand's ten to thirty minutes.
+//     with a quiet Sunday.
 //
-// Townsfolk spent about nine waking minutes in ten at home, on one outing a
-// day, so they rarely met; a free day gives them more time among people.
+// On any day, whoever is free goes out a second time in the afternoon, once
+// they're back from the first, and stays a seeded hour to two and a half.
+// That was for free days only, with errands of ten to thirty minutes on the
+// rest, and people were at home for most of the day (the owner, 19 December
+// 2026: a livelier town). Work comes first: someone at their shift, or due at
+// it, isn't free (townsfolkTurn).
 const (
 	weekLength                     = 7
-	dayOutVisitMin, dayOutVisitMax = 60, 150      // Minutes a visit lasts on a free day, against 10 to 30 on others.
+	shortestVisit, longestVisit    = 60, 150      // Minutes a visit lasts.
 	secondOutFrom, secondOutSpread = 13 * 60, 210 // Minutes: the afternoon outing sets off between 13:00 and 16:30.
 )
 
@@ -72,12 +72,12 @@ func (b *Town) offWork(id string, day int64) bool {
 	return false
 }
 
-// secondOuting starts a free day's afternoon outing: once, after the first,
+// secondOuting starts the day's afternoon outing: once, after the first,
 // from home, at the seeded minute. It clears the day's outing so a new one
 // is chosen (outings.go).
 func (b *Town) secondOuting(id string, e SpatialEntity, tick int64) (SpatialEntity, bool) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
-	if !b.dayOff(id, day) || e.SecondOutDay == day || e.VisitedDay < day || tick < e.VisitUntil || b.homeAt(e.Placement.Cell) != b.homeOf(id) {
+	if e.SecondOutDay == day || e.VisitedDay < day || tick < e.VisitUntil || b.homeAt(e.Placement.Cell) != b.homeOf(id) {
 		return e, false
 	}
 	if minute != b.secondOutStart(id, day) {
