@@ -28,8 +28,7 @@ const (
 	outingEarliest = openingMinute + 30 // 7:30.
 	outingLatest   = closingMinute - 90 // 16:30, the last time to set off.
 	outingWindow   = 60                 // Minutes after the planned time when they can still set off.
-	shortestVisit  = 10
-	longestVisit   = 30
+	leastLeft      = 60                 // Minutes a place must still be open for anyone to set off for it.
 )
 
 // outingStart is the minute of the day this townsperson means to set off.
@@ -41,16 +40,13 @@ func (b *Town) outingStart(id string, day int64) int64 {
 		return end // From work, when the shift ends (cast_homes.go).
 	}
 	if b.Entities[id].SecondOutDay == day {
-		return b.secondOutStart(id, day) // A free day's afternoon outing (days_off.go).
+		return b.secondOutStart(id, day) // The afternoon outing (days_off.go).
 	}
 	return outingEarliest + int64(seededSample(b.Seed, "outing/start/"+id, uint64(day))%uint64(outingLatest-outingEarliest+1))
 }
 
 // visitLength is how many minutes this townsperson stays in the workplace.
 func (b *Town) visitLength(id string, day int64) int64 {
-	if b.dayOff(id, day) {
-		return int64(dayOutVisitMin) + int64(seededSample(b.Seed, "dayoff/stay/"+id, uint64(day))%(dayOutVisitMax-dayOutVisitMin+1)) // Time to spend (days_off.go).
-	}
 	return shortestVisit + int64(seededSample(b.Seed, "outing/stay/"+id, uint64(day))%uint64(longestVisit-shortestVisit+1))
 }
 
@@ -214,7 +210,7 @@ func (b *Town) outingPlan(id string, day int64) (place string, start, until int6
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		k := b.kindOf(bz)
-		if start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) && !b.notShop(bz) && !bz.Shut {
+		if start >= int64(k.Opens*60) && start+leastLeft < int64(k.Closes*60) && !b.notShop(bz) && !bz.Shut {
 			places = append(places, bz.FloorID) // Nobody calls at the station for the company (law.go).
 		}
 	}
@@ -546,12 +542,16 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		}
 		options = append(options, option{outingTable, meets})
 	}
-	if b.workplaceOpen(tick) {
+	own, _, _, _, _ := b.workShiftOf(id) // Nobody goes out to the place they work.
+	if b.workplaceOpen(tick) && b.InteriorID != own {
 		options = append(options, option{b.InteriorID, []string{needCompany}})
 	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if k := b.kindOf(bz); start >= int64(k.Opens*60) && start+longestVisit+30 < int64(k.Closes*60) && !b.notShop(bz) && !bz.Shut {
+		if bz.FloorID == own {
+			continue
+		}
+		if k := b.kindOf(bz); start >= int64(k.Opens*60) && start+leastLeft < int64(k.Closes*60) && !b.notShop(bz) && !bz.Shut {
 			options = append(options, option{bz.FloorID, b.tableMeets(id, bz.FloorID)})
 		}
 	}

@@ -95,6 +95,28 @@ Fixed after the owner couldn't find work, a table or a card game (19 December 20
 - **Long waits.** The page gave up on any answer after 30 seconds. A wait until evening in the owner's town of 420 took up to 111 seconds with two games running at once. The page now waits for it, and says "Time is passing…".
 - Tests: every entry has an explanation, work and the how-to answers are always in the menu, and following the menu from home ends at work.
 
+A livelier town (owner, 19 December 2026):
+
+- The owner asked whether a 25-hour week would free people up. Tried in two large towns, it didn't: the time went to being at home (63% to 67%), and half the open shops had no keeper in. Work hours stay as they are.
+- **Whoever is free now goes out a second time every afternoon, and visits last one to two and a half hours** (`days_off.go`, `outings.go`). Both were for free days only; other visits lasted 10 to 30 minutes. Work still comes first. It is the same on every level.
+- Measured from 8:00 to 22:00 over two days, in a city and three large towns, before and after:
+
+| Average of the four | Before | After |
+|---|---|---|
+| At home | 63% | 60% |
+| Out on the street or visiting | 14% | 18% |
+| Sitting down in town | 0.9% | 2.4% |
+| Places with three or more visitors, at any moment | 0.2 | 0.6 |
+| Conversations, all four towns | 9,678 | 10,480 |
+| People introduced, all four towns | 1,017 | 1,522 |
+| Moves in games and sports, all four towns | 4,714 | 9,022 |
+| Hobby practice, all four towns | 1,907 | 1,710 |
+| Football moves, all four towns | 182 | 140 |
+
+- All four towns moved the same way in every row. Hobby practice and football fell in all four. Shops had their keepers as before. 900 minutes in a large town took about 16 seconds against 15: more people out and talking, and no one slow spot.
+- The tests found three faults in it, now fixed: the baker baked when she called at her workplace on a day off (`jobs.go`); people spent their free afternoon at their own workplace (`outings.go`); and talk at a table wasn't remembered, so the same two could chat again minutes later (`small_talk.go`, `second_table.go`).
+- **Found, not from this:** `TestTownsfolkTalkAtTheTeaRoomTable`, a long test the short run skips, fails on `main` too: in seed 1's large town nobody sits at a tea room's table by one o'clock. For the next full check.
+
 Still open:
 
 - **Card games are hard to start.** Measured over a day in two large towns and a city: three free people were beside one shop's table for a few minutes a day in most places, so euchre and bridge are seldom offered. Poker, which needs one, was offered for hours. For the hobbies work (step 11).

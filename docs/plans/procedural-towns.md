@@ -146,7 +146,7 @@ The `go test ./...` suite (internal/simulation 116 s), the phase 0 check script 
 - **A daily visit** (`outings.go`). Each day the workplace is open, every townsperson goes out once:
   - they come out of their front door, walk up the street and into the workplace;
   - they stay a while, then walk home and go in.
-- **From the seed.** When each person sets off (between 7:30 and 16:30) and how long they stay (10 to 30 minutes) are fresh draws from the seed, for each person each day. Someone who misses the hour they meant to set off, or finds the workplace shut, stays home that day.
+- **From the seed.** When each person sets off (between 7:30 and 16:30) and how long they stay (10 to 30 minutes; one to two and a half hours since 19 December 2026) are fresh draws from the seed, for each person each day. Someone who misses the hour they meant to set off, or finds the workplace shut, stays home that day.
 - **The same commands as the player.** The townsfolk use “go out”, “go into the workplace” and “go home”, one step a minute, so the same rules hold:
   - they open the workplace door on their way;
   - they see and hear what anyone there would, and keep notebooks;
