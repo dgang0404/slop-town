@@ -151,7 +151,7 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		b.tookRoom(actorID, &actor, action, tick) // night_rooms.go
 		b.now = saved
 	}
-	relief := action == ActionToilet || action == ActionEat || action == ActionRest
+	relief := action == ActionToilet && actor.ToiletWent != was.ToiletWent || action == ActionEat || action == ActionRest // Not on the way to the toilet.
 	on := false
 	if relief {
 		_, _, _, on = b.shiftHere(actorID, tick)

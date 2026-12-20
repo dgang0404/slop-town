@@ -130,8 +130,9 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		defer file.Close()
 		marked = newMarkedCopy(stdout, file)
 		stdout = marked
-		simulation.Trace, simulation.Note = marked.record, marked.note
-		defer func() { simulation.Trace, simulation.Note = nil, nil; marked.close() }()
+		simulation.SetTrace(marked.record)
+		simulation.Note = marked.note
+		defer func() { simulation.SetTrace(nil); simulation.Note = nil; marked.close() }()
 	}
 	if town == "" {
 		town = newGameTown // The owner's decision of 13 December 2026: real games are big towns.
@@ -322,6 +323,17 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		*batch = rand.Text()
 	}
 	var leaving simulation.DayRecap // The day before sleep.
+	if *play && marked == nil && !*echo {
+		session.braces = &slotBraces{} // Before the first look, so its words are known too (slots.go).
+		if slotsWanted() {
+			session.braces.set(true)
+		}
+		defer func() {
+			if session.braces.showing() {
+				session.braces.set(false)
+			}
+		}()
+	}
 	scene, err := session.observe()
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -333,7 +345,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		if session.web != nil || terminalBold(stdout) {
 			session.paints = &paints{on: coloursWanted()} // paint.go
 		}
-		stdout = withProperNames(withPaint(stdout, session.paints, scene.Townsfolk), scene.Townsfolk)
+		stdout = withProperNames(withSlots(withPaint(stdout, session.paints, scene.Townsfolk), session.braces), scene.Townsfolk)
 	}
 	if *path != "" {
 		session.activeSave = path

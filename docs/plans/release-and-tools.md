@@ -158,6 +158,31 @@ Found, and not changed:
 
 **Choosing who you are (owner, 19 December 2026).** The new-game menu offers everything the seed draws about the player, and each can be left to it. Under four headings that fold away, on the page and in the terminal: name, pronouns, identity and who they're drawn to; their nature and which shadow sides are strong; what they're good at; and their hobbies, hope, home, starting money and who already knows them. A nature is picked in words ("prickly", "in between", "warm") and the seed draws the level within them, so no number is shown and nobody starts with more than the seed could give a townsperson. The look at the town now says who the player is drawn to, which nothing did before, and on medium says they know the people they work with, not "most faces". What was asked for is kept with the town (`self.go`), so the same seed and picks make the same town; with no picks a town is what it was. A home, money or acquaintance that's picked stands whatever the difficulty. A name someone in town has is asked for again. The flag is `-you "attraction women"`, once for each pick. Age and living with family or flatmates wait for those features.
 
+**Slotted words in braces while playing (owner, 20 December 2026).** "slots on", or Show slotted words in {} under Settings in the terminal and on the page, puts {} round every word the game filled into a line, and "slots off" stops. It's off unless it's turned on, and kept for next time like the colours. It's at every level: it shows wording, not how anyone stands.
+- A slot filled from a line with slots of its own keeps both pairs, as in {to the {south}}. A word with none belongs to its line, or comes from the code.
+- The braces go on as text is written (`cmd/sloptown/slots.go`), from what the simulation says it filled (`trace.go`), so no save, rule or choice has any. The page's "Around you" has them too; its map and buttons don't. With -marked or -echo it isn't there, since a printout must stay plain.
+
+**Toilets, tables and chairs that can be seen (owner, 20 December 2026).** The player saw no toilet anywhere, going to it seemed to do nothing, and cards were hard to start (`room_comforts.go`).
+- **The toilet stands somewhere.** Every home and workplace with a free square has one, in the corner farthest from the door. It's on the map, it can be clicked or examined, and going to it is a walk over to it. Townsfolk walk to it too, a square a minute. A van has no room for one, and works as before.
+- **Why nothing seemed to happen:** the story narration left out the line that says they went. It's told now.
+- **The word** (privy, loo, WC and so on) is still one seeded pick for each town, by era.
+- **Tables.** Cards need a thing called a table, and cafés, pubs and tea rooms had none: only the words "at the table". They have one now, and so do restaurants, cookhouses and houses. Townsfolk go over to it before they sit.
+- **Sitting down says on what:** the armchair, a chair at the table, the edge of the bed, the kerb.
+- **Games begun before this** get their toilets and tables when they're opened, in the plain words, since a save keeps its own copy of the wording.
+- **A fault this showed up:** when someone was killed, the record of the nights they’d slept stayed, and a save with a dead person who has slept is refused. A victim killed after their first night would have stopped the game from loading. It’s cleared at the death now.
+- Chairs as things of their own, and moving furniture, stay with [clothes and furniture](clothes-and-furniture.md) (step 15).
+
+**What a glance tells (owner, 20 December 2026).** Seeing or hearing someone known said who they were married to and how that person identifies. Now a glance or a listen says a familiar face and their job. A closer look adds who they're with, by name. Nobody's identity is told by the narration, the town's description or another person's words. The Creep Sheet still has it.
+- **What someone looks like.** A closer look from beside someone says their build and something about their face, seeded for each grown person and the same every time. It doesn't use or hint at identity. Hair and more clothes come with step 15. Games begun before this keep their own wording, so they don't have it.
+- **Still to build: strangers without names.** On hard the owner wants a look to give just “a person” until a closer look or an introduction. Today everyone is shown by name, and commands, menus and clicks on the map use that name, so this is a step of its own.
+- **Still to decide: how someone's identity comes up.** The owner suggested the narration noticing that a person is trans while they talk. The other way is that people say it themselves once they trust you.
+
+**Work, after the owner's shift at the fishmonger's (20 December 2026).**
+- A customer who's "just looking" isn't told as served: they're left to look round.
+- The sorting game says which tray is which, how far along it is, and whether the last ticket went where it should.
+- `sloptown jobs` lists every job with what its task says when it goes well and badly, and plays each little game, so nobody has to take each job to read it. `-place fishmonger` shows one place, and `-games` plays every job's game. There are only two games, two trays and check or press on; serving is talk. It also shows six tasks that no role does yet.
+- **The owner finds a shift a bit boring**, "like working a job in real life". They liked that where they stand decides the work: by a customer they serve, by the counter they fillet. The games themselves need another look.
+
 Still open:
 
 - **Card games are hard to start.** Measured over a day in two large towns and a city: three free people were beside one shop's table for a few minutes a day in most places, so euchre and bridge are seldom offered. Poker, which needs one, was offered for hours. For the hobbies work (step 11).

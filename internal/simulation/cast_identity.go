@@ -5,10 +5,9 @@ import "fmt"
 
 // A sized town saves an identity and an attraction for every grown
 // person. The draws do not use their name, personality or pronouns.
-// A sized town names a saved identity in a sentence that is already
-// about that person: a marriage, a courtship, or the day someone married them.
-// namedAs is how a sentence names this person. In a sized town, a
-// saved identity follows the name: “Hazel, a trans woman”.
+// namedAs names someone with their saved identity, “Hazel, a trans woman”, for
+// the developers' listings and the Creep Sheet (Ties). Play never says it of
+// anyone: not at a glance, nor in another's words (owner, 20 December 2026).
 func (b *Town) namedAs(id string) string {
 	name := b.theName(id)
 

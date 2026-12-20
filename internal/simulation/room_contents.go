@@ -58,7 +58,7 @@ func (b *Town) placeRoomFixture(id string, fixture catalog.RoomFixture, cell Cel
 }
 
 func (b *Town) validBenchPlacement(id string, e SpatialEntity) bool {
-	if b.validHomeFurnishing(id, e) || id == b.conveniencesID() && b.outdoors(e.Placement.Cell) {
+	if b.validComfort(id, e) || b.validHomeFurnishing(id, e) || id == b.conveniencesID() && b.outdoors(e.Placement.Cell) {
 		return true
 	}
 	if e.Placement.Cell == b.PrepCell {

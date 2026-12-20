@@ -37,3 +37,30 @@ INSERT INTO slot_word VALUES
  ('phrase','closer-shut','The gap beneath the door widens a little at one end.','{}'),
  ('phrase','closer-shut','A pale scuff curves across the foot of the door.','{}'),
  ('phrase','closer-shut','A thread of shadow follows the join between door and frame.','{}');
+
+-- What a grown person looks like, whoever they are: seeded, and the same for life.
+-- Never a word that says or hints how someone identifies.
+INSERT INTO pattern VALUES ('closer-build','{phrase:closer-build}'),('closer-face','{phrase:closer-face}');
+INSERT INTO slot_word VALUES
+ ('phrase','closer-build','Tall, and stoops a little in doorways.','{}'),
+ ('phrase','closer-build','Short and square, and stands very solidly.','{}'),
+ ('phrase','closer-build','Long in the arm and leg.','{}'),
+ ('phrase','closer-build','Slight, and takes up very little room.','{}'),
+ ('phrase','closer-build','Broad across the shoulders.','{}'),
+ ('phrase','closer-build','Of middling height, with a straight back.','{}'),
+ ('phrase','closer-build','Round and comfortable, and light on both feet.','{}'),
+ ('phrase','closer-build','Lean, with large hands.','{}'),
+ ('phrase','closer-build','Heavy-set, and moves without hurry.','{}'),
+ ('phrase','closer-build','Small-boned and quick.','{}'),
+ ('phrase','closer-face','There are freckles across the nose.','{}'),
+ ('phrase','closer-face','The eyebrows are thick and nearly meet.','{}'),
+ ('phrase','closer-face','One eyelid sits a little lower than the other.','{}'),
+ ('phrase','closer-face','There’s a small scar on the chin.','{}'),
+ ('phrase','closer-face','The eyes are dark and deep-set.','{}'),
+ ('phrase','closer-face','The eyes are pale, with lines at the corners.','{}'),
+ ('phrase','closer-face','The nose has been broken at some time.','{}'),
+ ('phrase','closer-face','There’s a mole high on one cheek.','{}'),
+ ('phrase','closer-face','The ears stick out a little.','{}'),
+ ('phrase','closer-face','There’s a gap between the front teeth.','{}'),
+ ('phrase','closer-face','The face is long and narrow.','{}'),
+ ('phrase','closer-face','The cheeks are round, with a dimple in one.','{}');

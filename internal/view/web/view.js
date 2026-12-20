@@ -323,7 +323,7 @@ function draw(view) {
   centerPlayer();
   drawYou(view);
   const paragraphs = [];
-  const lines = groupEggs(view.text.split("\n").filter(Boolean));
+  const lines = groupEggs((view.marked || view.text).split("\n").filter(Boolean));
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
     let end = i + 1;

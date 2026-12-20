@@ -99,6 +99,12 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	if line := b.closerAppearance(ref, at, inReach(observer, at)); line != "" {
 		finding += " " + line
 	}
+	if target.Kind == Actor && !target.Dead && b.knewBefore(view.ObserverID, ref) {
+		if tie := b.tieRole(ref); tie != "" {
+			name := capitalized(b.theName(ref))
+			finding += " " + b.fillPhrase("examine-known-tie", "{Name} is {tie}.", map[string]string{"Name": name, "tie": tie})
+		}
+	}
 	if inReach(observer, at) && !b.dimAt(at) {
 		if target.Kind == Actor {
 			if line := b.appearanceToday(ref); line != "" {

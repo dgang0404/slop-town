@@ -71,6 +71,7 @@ type mapSource struct {
 	out      io.Writer
 	turns    *int64
 	mouse    *mouseSetting
+	slots    *slotBraces
 	read     *mapRead // The town as last read, for the turn it was read on: a save is read once a turn.
 }
 
@@ -178,6 +179,9 @@ func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result
 }
 
 // Mouse reports whether the page's map answers the mouse (mouse.go).
+// Mark puts {} round the slotted words, while they are shown (slots.go).
+func (m mapSource) Mark(text string) string { return m.slots.mark(text) }
+
 func (m mapSource) Mouse() bool { return m.mouse == nil || m.mouse.page }
 
 func (m mapSource) Turns() int64 { return *m.turns }
@@ -238,7 +242,7 @@ func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, 
 		}
 		return result, err
 	}
-	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, web: s.web, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, turns: count, read: &mapRead{}}
+	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, web: s.web, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, slots: s.braces, turns: count, read: &mapRead{}}
 	m.show(view.Handler(src, scope, &turns))
 }
 

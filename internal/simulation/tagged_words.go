@@ -163,7 +163,7 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 	}
 	var picks map[string][]string
 	var traced *string
-	if Trace != nil {
+	if tracing() {
 		picks = map[string][]string{}
 		template := body
 		defer func() { b.traceWords(id, template, vars, picks) }()
@@ -293,5 +293,5 @@ func (b *Town) traceWords(id, body string, vars map[string]string, picks map[str
 	if b.Content != nil {
 		line.Pack = b.Content.VoiceFrom[id]
 	}
-	Trace(line)
+	tellTrace(line)
 }

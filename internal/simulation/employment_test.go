@@ -111,7 +111,7 @@ func TestJobsChoices(t *testing.T) {
 	d.Kind = "keeping"
 	for _, mode := range []string{"choices", "sort"} {
 		e := b.Entities[id]
-		_, line := b.taskChoice(id, &e, d, mode)
+		_, line, _ := b.taskChoice(id, &e, d, mode)
 		b.Entities[id] = e
 		if line == "" || len(b.TaskOptions(id)) != 3 || !restores(t, b, c) {
 			t.Fatal(mode)
@@ -119,7 +119,7 @@ func TestJobsChoices(t *testing.T) {
 		total := e.Choice.Total
 		var score int
 		for range total {
-			score, line = b.taskChoice(id, &e, d, e.Choice.Answer)
+			score, line, _ = b.taskChoice(id, &e, d, e.Choice.Answer)
 		}
 		if line != "" || score != total {
 			t.Fatal(mode, line, score)

@@ -117,9 +117,9 @@ func (b *Town) preview() []string {
 		}
 		switch {
 		case e.Married:
-			about = append(about, "married to "+b.namedAs(e.Partner))
+			about = append(about, "married to "+b.theName(e.Partner))
 		case e.Partner != "":
-			about = append(about, "walking out with "+b.namedAs(e.Partner))
+			about = append(about, "walking out with "+b.theName(e.Partner))
 		}
 		if address := b.Address(id); address != "" {
 			if bz := b.overShop(b.homeOf(id)); bz != nil {

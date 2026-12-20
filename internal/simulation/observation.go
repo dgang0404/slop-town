@@ -155,7 +155,11 @@ func (b *Town) sceneSeeEntityLine(label, location string) string {
 	// "the" stays before a name here: the journal reads these lines back by
 	// it (journal.go, discovery_wording.go), and the terminal drops it.
 	fallback := "You see the " + label + " " + location + "."
-	return fillVars(b.phrase("scene-see-entity", fallback), map[string]string{"label": label, "location": location})
+	body, vars := b.phrase("scene-see-entity", fallback), map[string]string{"label": label, "location": location}
+	if tracing() {
+		b.traceWords("scene-see-entity", body, vars, nil)
+	}
+	return fillVars(body, vars)
 }
 
 func (b *Town) sceneHolderIn(holder string) string {
@@ -588,11 +592,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			detail.Recognition = b.fillPhrase("scene-recognize-intro", "You recognize the "+name+" from their introduction.",
 				map[string]string{"name": name})
 			if b.knewBefore(actorID, id) && !b.introducedTo(actorID, id) {
-				// What they are to you, as anyone in town would know it (owner
-				// request, 2 December 2026): never a feeling or a level.
+				// What they do, as anyone in town would know it (owner request,
+				// 2 December 2026): never a feeling or a level. Who they're
+				// married to waits for a closer look (examine.go).
 				detail.Recognition = b.fillPhrase("scene-familiar-face", "The "+name+" is a familiar face.",
 					map[string]string{"name": name})
-				if role := b.knownRole(id); role != "" {
+				if role := b.workRole(id); role != "" {
 					fallback := "The " + name + " is a familiar face: " + role + "."
 					detail.Recognition = b.fillPhrase("scene-familiar-role", fallback,
 						map[string]string{"name": name, "role": role})
@@ -730,23 +735,29 @@ func (v Observation) MatchingTargets(query string) []ObservedTarget {
 	return short
 }
 
-// knownRole is what someone is in town, as anyone who knows them would know
-// it: their work, or who they're with, or whose child they are.
-func (b *Town) knownRole(id string) string {
-	e := b.Entities[id]
+// workRole is what someone does in town, as anyone who knows them would know it.
+func (b *Town) workRole(id string) string {
 	if bz := b.workplaceOf(id); bz != nil {
 		return "the " + b.kindOf(bz).Job + " at the " + b.shopName(bz)
 	}
 	if h := b.handOf(id); h != nil {
 		return indefinite(h.Role) + " " + h.Role + " at the " + b.Workplace() // “an apprentice” (staff.go)
 	}
+	return ""
+}
+
+// tieRole is who someone is with, or whose child they are, as anyone who
+// knows them would know it. It names them, and never says how anyone
+// identifies: that's theirs to tell (owner, 20 December 2026).
+func (b *Town) tieRole(id string) string {
+	e := b.Entities[id]
 	switch {
 	case e.Married && b.Entities[e.Partner].Dead && b.Mystery != nil && b.Mystery.Found: // Once word has spread.
-		return "married to the late " + b.namedAs(e.Partner)
+		return "married to the late " + b.theName(e.Partner)
 	case e.Married:
-		return "married to " + b.namedAs(e.Partner)
+		return "married to " + b.theName(e.Partner)
 	case e.Partner != "":
-		return "walking out with " + b.namedAs(e.Partner)
+		return "walking out with " + b.theName(e.Partner)
 	case len(e.Parents) > 0:
 		return b.theName(e.Parents[0]) + "'s child"
 	}

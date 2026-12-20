@@ -23,28 +23,37 @@ func TestASentenceAboutAPartnerNamesThem(t *testing.T) {
 		t.Fatal("seed 42 has no married resident")
 	}
 	phrase := b.Entities[partner].IdentityPhrase
-	role := b.knownRole(spouse)
-	if !strings.Contains(role, "married to ") || !strings.Contains(role, b.theName(partner)+", "+phrase) {
+	role := b.tieRole(spouse)
+	if role != "married to "+b.theName(partner) || b.workRole(spouse) != "" {
 		t.Fatal(role)
 	}
 	if !strings.Contains(b.Ties(spouse), b.theName(partner)+", "+phrase) {
-		t.Fatal(b.Ties(spouse))
+		t.Fatal(b.Ties(spouse)) // The Creep Sheet and the developers' listing say it.
 	}
-	var previewed bool
 	for _, line := range b.preview() {
 		if strings.Contains(line, b.theName(partner)+", "+phrase) {
-			previewed = true
+			t.Fatal("the preview tells how someone identifies:", line)
 		}
 	}
-	if !previewed {
-		// The preview names only a few people. The role line is the same wording.
-		if !strings.Contains(role, phrase) {
-			t.Fatal(role)
-		}
-	}
-	reply := b.memoryReply(spouse, KeptMemory{Kind: memoryWed, About: partner})
-	if reply != "I keep thinking of the day I married "+b.namedAs(partner)+"." {
+	if reply := b.memoryReply(spouse, KeptMemory{Kind: memoryWed, About: partner}); reply != "I keep thinking of the day I married "+b.theName(partner)+"." {
 		t.Fatal(reply)
 	}
 
+	// A glance says they're a familiar face; a closer look, who they're with.
+	withTraits(b, spouse, func(e *SpatialEntity) { e.Placement, e.Asleep = b.Entities[player].Placement, false })
+	withTraits(b, player, func(e *SpatialEntity) { e.Asleep = false })
+	if !b.knewBefore(player, spouse) {
+		withTraits(b, player, func(e *SpatialEntity) { e.KnownBefore = append(e.KnownBefore, spouse) })
+	}
+	scene, err := c.Scene(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(scene.Text, "married to ") || !strings.Contains(scene.Details[spouse].Recognition, "familiar face") {
+		t.Fatal(scene.Text)
+	}
+	finding, _ := b.examination(scene.Observation, spouse)
+	if !strings.Contains(finding, role) || strings.Contains(finding, phrase) {
+		t.Fatal(finding)
+	}
 }

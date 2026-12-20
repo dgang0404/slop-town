@@ -192,6 +192,7 @@ func (b *Town) commitCrime(event Event) {
 		b.finishStudy(m.Victim, &v, event.Tick) // Count the sitting cut short (reading.go).
 	}
 	v.Dead, v.Seated, v.HiddenBehind, v.BusyWith, v.BusyUntil, v.ReadingFrom = true, false, "", "", 0, 0
+	v.Asleep, v.WakeAt, v.SleptNight, v.Pause = false, 0, 0, Pause{} // Their nights and breaks are over (validNight).
 	v.CloseDetail = b.weaponHarmText(kind)
 	b.Entities[m.Victim] = v
 	weapon.CloseDetail = b.weaponTraceText(kind)

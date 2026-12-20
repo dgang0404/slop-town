@@ -23,7 +23,11 @@ var dialoguePhraseIDs = []string{
 
 // laterPhraseIDs came after saves that are still played. A new town keeps
 // them; a save without them opens all the same, and says the line in the code.
-var laterPhraseIDs = []string{"preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one"}
+var laterPhraseIDs = []string{"preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one",
+	"toilet-detail", "toilet-walk", "sitting-table-name", "sitting-table-detail", // room_comforts.go
+	"closer-build", "closer-face", // What someone looks like (closer.go).
+	"examine-known-tie", "job-trays", "job-trays-right", "job-trays-wrong", "job-choice-right", "job-choice-wrong", "job-browse", // Examining, and work (work_choices.go).
+	"rest-in-seat", "rest-at-table", "rest-on-bed", "rest-in-home", "rest-indoors", "rest-outdoors"}
 
 var talkMenuPhraseIDs = []string{
 	"rough-line", "rough-verb", "rough-doing", "rough-done", "rough-noun", "rough-funny", "rough-cold",
@@ -508,12 +512,12 @@ func (b *Town) phraseWith(id, fallback string, vars map[string]string) string {
 // catalog has none.
 func (b *Town) phraseBody(id, fallback string) string {
 	body := b.Phrases[id]
-	if Trace != nil {
+	if tracing() {
 		line := TraceLine{ID: id, Text: cmp.Or(body, fallback), Fallback: body == ""}
 		if b.Content != nil && body != "" {
 			line.Pack = b.Content.VoiceFrom[id] // pack_voice.go
 		}
-		Trace(line)
+		tellTrace(line)
 	}
 	return cmp.Or(body, fallback)
 }
@@ -585,9 +589,9 @@ func (b *Town) longStopMessage(id string, action ActionKind) string {
 	return "\n" + b.fillPhrase("long-stop-"+verb, "You stop "+b.longDoing(id, action)+".", b.longWords(id))
 }
 
-func (b *Town) restMessage() string {
+func (b *Town) restMessage(id string) string {
 	if b.longMinutes(ActionRest) > 0 {
-		return b.phrase("rest-begin", "You sit down to rest.")
+		return b.sitMessage(id) // room_comforts.go
 	}
 	return b.phrase("rest-turn", "You rest for a turn.")
 }

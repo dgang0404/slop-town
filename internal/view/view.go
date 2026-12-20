@@ -42,6 +42,7 @@ type page struct {
 	Clock     string                `json:"clock,omitempty"`
 	TimeOfDay string                `json:"time_of_day,omitempty"`
 	Text      string                `json:"text"`
+	Marked    string                `json:"marked,omitempty"` // Text with {} round its slotted words, while a developer has them shown.
 	Options   []control             `json:"options"`
 	Message   string                `json:"message,omitempty"`
 	Continue  bool                  `json:"continue,omitempty"`
@@ -101,10 +102,16 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 		}
 		looks = Looks(squares, scene.People, actions)
 	}
+	text, marked := ShortText(scene, true), ""
+	if m, ok := src.(interface{ Mark(string) string }); ok {
+		if marked = m.Mark(text); marked == text {
+			marked = ""
+		}
+	}
 	w.Header().Set("Content-Type", "application/json")
 	_, terminal := src.(interface{ Terminal() *Terminal })
 	json.NewEncoder(w).Encode(page{
-		SquareView: squares, Text: ShortText(scene, true), Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
+		SquareView: squares, Text: text, Marked: marked, Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk,
 		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Mouse: mouse, Looks: looks,
 	})

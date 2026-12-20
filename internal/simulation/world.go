@@ -666,6 +666,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.addConveniences() // toilet.go
+		b.addComforts()     // Last, on the squares left over (room_comforts.go).
 		b.listJobs()
 		if err := b.startJob(setup.StartingJob); err != nil {
 			return nil, err
