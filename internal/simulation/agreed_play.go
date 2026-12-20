@@ -150,8 +150,7 @@ func (b *Town) playCare(a, z string) {
 	}
 	for _, id := range []string{a, z} {
 		e := b.Entities[id]
-		e.Pleased = max(e.Pleased, 1)
-		e.PleasedFade = max(e.PleasedFade, b.pleasedStepFor(id))
+		b.gladden(id, &e)
 		b.Entities[id] = e
 	}
 }

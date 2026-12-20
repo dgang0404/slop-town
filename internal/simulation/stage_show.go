@@ -148,15 +148,13 @@ func (b *Town) tookShow(id string, e *SpatialEntity, action ActionKind) {
 		e.Mood = max(e.Mood-1, -maxMood)
 		return
 	}
-	e.Pleased = max(e.Pleased, 1)
-	e.PleasedFade = max(e.PleasedFade, b.pleasedStepFor(id))
+	b.gladden(id, e)
 	for _, other := range b.peopleOn(e.Placement.Cell.FloorID) {
 		w := b.Entities[other]
 		if other == id || !w.aware() || !b.drinkGrown(other) {
 			continue
 		}
-		w.Pleased = max(w.Pleased, 1)
-		w.PleasedFade = max(w.PleasedFade, b.pleasedStepFor(other))
+		b.gladden(other, &w)
 		b.Entities[other] = w
 	}
 }

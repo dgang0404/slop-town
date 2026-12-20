@@ -155,6 +155,16 @@ func feel(intensity, left, opposite, oppositeLeft *int, step int, started, grew,
 	return change
 }
 
+// gladden leaves someone pleased, for a while longer if they already were.
+// Embarrassment eases a step first: nobody is both.
+func (b *Town) gladden(id string, e *SpatialEntity) {
+	if e.Pleased > 0 {
+		e.PleasedFade = max(e.PleasedFade, b.pleasedStepFor(id))
+		return
+	}
+	feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(id), FeltPleased, FeltMorePleased, FeltEased)
+}
+
 func (b *Town) validateGroupFeelings(id string, e SpatialEntity) bool {
 	if e.Irritated != 0 || e.IrritatedFade != 0 {
 		if e.Kind != Actor || e.Irritated < 0 || e.Irritated > maxFeeling || (e.Irritated == 0) != (e.IrritatedFade == 0) ||

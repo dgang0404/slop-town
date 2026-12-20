@@ -218,3 +218,36 @@ func TestAShowIsWatched(t *testing.T) {
 		t.Fatal("told twice")
 	}
 }
+
+// A good show cheers the blushing too. It eases the blush, and never leaves
+// someone both embarrassed and pleased, which no town will open with.
+func TestAShowEasesABlush(t *testing.T) {
+	t.Parallel()
+	for seed := int64(1); seed <= 24; seed++ {
+		b := showTown(t, seed)
+		grown := b.closeGrown()
+		if b.stagePlace() == nil || len(grown) < 3 {
+			continue
+		}
+		performer, watcher := grown[1], grown[2]
+		for _, id := range []string{performer, watcher} {
+			e := b.Entities[id]
+			e.Pleased, e.PleasedFade = 0, 0
+			e.Embarrassed, e.EmbarrassedFade = 1, 1
+			if id == watcher {
+				e.Asleep, e.Placement = false, Placement{Cell: b.stagePlace().Entry}
+			}
+			b.Entities[id] = e
+		}
+		if !takeStage(t, b, performer) || !b.StageWell {
+			continue
+		}
+		for _, id := range []string{performer, watcher} {
+			if e := b.Entities[id]; e.Embarrassed != 0 || !b.validateGroupFeelings(id, e) {
+				t.Fatal(seed, id, e.Embarrassed, e.EmbarrassedFade, e.Pleased, e.PleasedFade)
+			}
+		}
+		return
+	}
+	t.Fatal("no show went well")
+}
