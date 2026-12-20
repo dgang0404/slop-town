@@ -119,7 +119,7 @@ Base game. Walking with one person, in a small group, and running were built on 
 **Order, each its own commit:**
 1. Walking with one person, talking on the way.
 2. A small group.
-3. Running and hiking, by endurance, with somewhere to hike to.
+3. Running, by endurance. Hiking comes with the places outside town (step 12).
 4. By transport, once trams and buses exist ([big town](big-town.md), step 21 of the roadmap).
 
 **What's there already:** paths and steps, interruptions, a yes or no by nature, and couples' outings where both travel on their own and meet there ([relationships](relationships.md)). Staying together and talking on the way are new.
@@ -163,4 +163,4 @@ Checked: build, vet, and the short tests for internal/simulation, internal/view,
 - **Townsfolk.** Some are keen runners by seed and body. They ask for a run instead of a walk on some days, and take some of their outings at a run while they're fresh.
 - **Talk** is shorter and rarer, between breaths.
 
-Hiking waits for the owner's choice of where there is to hike to.
+**Hiking waits for step 12** (owner, 20 December 2026, by the question tool), when the woods and other places outside town give it somewhere to go.

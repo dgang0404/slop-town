@@ -11,6 +11,7 @@ import (
 // never uses up a stopped wait or changes the player's preferences.
 func (s townSession) personalMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
 	me := []menuChoice{
+		explained("About me", "about me", "your name, how you look, and what you're like"),
 		explained("My tasks", "tasks", "favours people have asked of you"),
 		explained("My mentor", "mentor", "who can show you how things are done"),
 		explained("Places I’ve visited", "places", "everywhere you have been into"),
@@ -121,4 +122,13 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 	}
 	staying(settings)
 	return append(out, opens("Settings", "text size, fonts, the mouse, tips, how turns are told", settings))
+}
+
+// aboutMe reports whether someone is asking who they are.
+func aboutMe(line string) bool {
+	switch line {
+	case "about me", "who am i", "who am i?", "my name", "what's my name", "what's my name?":
+		return true
+	}
+	return false
 }
