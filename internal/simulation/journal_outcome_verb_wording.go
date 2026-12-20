@@ -59,6 +59,11 @@ func journalRememberedVerb(b *Town, sentence string) (string, bool) {
 			return b.fillPhrase("journal-outcome-verb-make-task", "I "+m.Done+" "+tail, map[string]string{"done": m.Done, "tail": " " + tail}), true
 		}
 	}
+	for _, sat := range [][2]string{{"You sit down ", "I sat down "}, {"You pull out a chair and sit down ", "I pulled out a chair and sat down "}} {
+		if tail, ok := strings.CutPrefix(sentence, sat[0]); ok {
+			return sat[1] + tail, true // What they sat on (room_comforts.go).
+		}
+	}
 	if tail, ok := strings.CutPrefix(sentence, "You give "); ok {
 		return b.fillPhrase("journal-outcome-verb-give", "I gave "+tail, map[string]string{"tail": " " + tail}), true
 	}

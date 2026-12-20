@@ -64,7 +64,7 @@ func TestRestingAcrossRestart(t *testing.T) {
 		t.Fatal("the retry spent more time", again, err)
 	}
 	book := play("journal\n")
-	if strings.Count(book, "I sat down to rest.") != 1 || strings.Contains(book, "keep resting") || strings.Contains(book, "finish resting") {
+	if strings.Count(book, "I sat down ") != 1 || strings.Contains(book, "You sit down ") || strings.Contains(book, "keep resting") || strings.Contains(book, "finish resting") {
 		t.Fatal(book)
 	}
 }

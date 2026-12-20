@@ -174,3 +174,17 @@ func TestSittingAtATable(t *testing.T) {
 	}
 	t.Fatal("no table in town")
 }
+
+// The journal says it as the player would.
+func TestTheJournalSaysWhatYouSatOn(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	for said, want := range map[string]string{
+		"You sit down in the armchair to rest.":           "I sat down in the armchair to rest.",
+		"You pull out a chair and sit down at the table.": "I pulled out a chair and sat down at the table.",
+	} {
+		if got := JournalRemembered(b, said); got != want {
+			t.Error(got)
+		}
+	}
+}
