@@ -64,3 +64,14 @@ On seed 42 in both village and large games I went outside and used `look for wil
 The first short run missed the Questions stage in TestTheMysteryIsHamlet. Wildlife stops could interrupt trips. I moved the stops into idle moments at outdoor destinations. The unchanged focused test then passed. In four unattended days on seed 42, eleven residents made 57 sightings (44 sparrow, 12 pigeon, one squirrel) and 42 fruitless watches. No fox seen in that run.
 
 Catalog rebuild and check, build, vet and short tests for simulation, lexicon and terminal passed. The final simulation run took 899 seconds. No remaining wildlife blocker.
+
+## Fixed as it was merged, 20 December 2026
+
+- A save from before pets still opens. It has none of its own.
+- When a person dies, their pets go to someone who lived with them once the death is known. With nobody left at home the animal strays and can be befriended.
+- A refusal is for now, not for good. The animal, or the person who turned it down, may think again on a later day, by a seeded check.
+- Pet food is on sale at the vet's, greengrocer's, butcher's, fishmonger's, hardware shop and newsagent's. A street with none of them has one other shop that sells it. Before, every shop did, the jeweller's included.
+- `pet feed` works without the name when there's only one animal it could mean. Feeding, petting and gardening leave hands to wash.
+- Nobody is offered a pet in the middle of a game or a long task.
+
+Played seed 11, a village with a dog at home: made its bed, was shied away from, walked it to the field and back, and fed it when it looked for food. In seed 42 the stray rabbit at the field refused me. Adopting through a shop, a litter and a quarrel still haven't been played by hand.

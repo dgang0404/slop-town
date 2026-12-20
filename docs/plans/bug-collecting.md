@@ -122,3 +122,9 @@ Seed 42 in the terminal, then reopened in Chrome at 375 and 1300 pixels. Village
 Four alternating village trials after the tests finished, seed 42, medians without and with the pack. Creating the save took 76 and 125 ms, reopening 36 and 39 ms, and a wait turn including storage 23.52 and 23.79 ms across forty waits per trial. The town snapshot grew from 575,150 to 617,295 bytes with 30 local species. The pack adds about 49 ms on startup here. These are wall times including terminal overhead, not isolated storage benchmarks.
 
 Python importer tests, packcheck, catalog rebuild and check, build, vet and short tests for content, simulation and lexicon passed. The real table was loaded offline. Tests include a synthetic 10,000-entry sample and restore, bad rows, and observation dates and times.
+
+## Fixed as it was merged, 20 December 2026
+
+- A save from before catching still opens.
+- Bug nets and jars are on sale at the toyshop, hardware shop, haberdasher's, stationer's, bookshop, post office and pawnshop, or at one other shop where the street has none of these.
+- Towns made one after another from the same packs each get their local species. The first town used to empty the list.

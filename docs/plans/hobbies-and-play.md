@@ -403,3 +403,9 @@ Initially nobody finished any of the new games in three unattended days in town 
 Football and cricket now keep additional matches and advance each separately. An existing availability gap could count a footballer as free to play elsewhere. Membership now covers all matches. Tests covered independent team matches and finishing either one. I did not manually join a second football or cricket match. The existing join command still targets the first match.
 
 The changed evening routine exposed an assumption in TestGriefSharedDrawsTogether. On seed 4 the pair clash and take two meals to warm by a step. The test now checks both halves for such a pair. The relationship rules are unchanged. Build, vet, focused tests including looking without changing anything, the catalog rebuild and check, and the short tests for simulation and lexicon passed. The final simulation run took 1,182 seconds. A repeat of the unattended run gave the same counts.
+
+### Fixed as it was merged, 20 December 2026
+
+- With several football or cricket matches on, joining picks the one beside you with room, sooner one with somebody you know. Saying yes to an invitation after starting another game no longer puts you in both.
+- "Let my character play" is in every sport and board game, chess and draughts included.
+- A save from before rounders, hockey and archery opens, and isn't offered them.

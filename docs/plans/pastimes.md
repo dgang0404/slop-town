@@ -406,6 +406,6 @@ Dominoes and bingo are in `internal/simulation/dominoes.go` and `bingo.go`. The 
 **Checked:** 20 December 2026, on `8f263b05`: `go vet` and the short tests for view, cmd, storage and bootstrap passed. Simulation passed but for `TestSavesFromBeforeTheCleanUpDontLoad`, which took any save one version back as too old; corrected, and passed by itself.
 
 **Still open:**
-- A toilet or meal prompt can repeat on each short bingo wait, and "carry on" is not a command.
-- Chess and draughts have the window; they still lack "Let my character play".
-- Bingo's notice check uses the target `12` less the hidden bingo skill. Prize shares are a sixth of the pot for a line, a third for two lines, and the rest for a full house.
+- ~~A toilet or meal prompt repeats on each short bingo wait, and "carry on" is not a command.~~ Done 20 December 2026. A need is mentioned once in a game, or while looking after a pet, a garden or a catch, until it's seen to. `carry on` goes back to the task it broke into, and is in the menu under "Wait longer".
+- ~~Chess and draughts lack "Let my character play".~~ Done the same day, with every other sport.
+- ~~Bingo's notice check uses the target `12`.~~ Each person now has their own, from 10 to 14, less the hidden bingo skill. Prize shares are a sixth of the pot for a line, a third for two lines, and the rest for a full house.
