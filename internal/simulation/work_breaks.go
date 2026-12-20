@@ -118,6 +118,9 @@ func (b *Town) lunch(id string, e *SpatialEntity, tick int64) bool {
 		f.ForSale = ""
 		b.Entities[food] = f
 	}
+	if b.mindsWashing(id, "meal", tick) {
+		washHands(e, tick) // washing.go
+	}
 	b.ate(Event{ActorID: id, Tick: tick, Payload: EventPayload{Target: food}}, e)
 	b.relieve(e, ActionEat, tick)
 	return true

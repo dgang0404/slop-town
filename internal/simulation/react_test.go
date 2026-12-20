@@ -55,15 +55,28 @@ func TestALieFoundOutIrritates(t *testing.T) {
 func TestBadNews(t *testing.T) {
 	t.Parallel()
 	for seed := range int64(12) {
-		c, found := untilFound(t, seed)
+		c := mysteryTown(t, seed)
+		awayFromIt(c)
+		// How low each person fell once it was known. By nine they may have had
+		// something else to cheer them.
+		lowest := map[string]int{}
+		found := playUntil(t, c, nil, func() bool {
+			if !c.town.Mystery.Found {
+				return false
+			}
+			for _, id := range c.town.Residents() {
+				lowest[id] = min(lowest[id], c.town.Entities[id].Mood)
+			}
+			return c.town.ClockMinute(c.clock.Tick()) >= 9*60
+		})
 		b := c.town
 		if !found || len(b.homeOf(b.Mystery.Victim).household()) < 2 {
 			continue
 		}
 		m := b.Mystery
 		for _, id := range b.homeOf(m.Victim).household() {
-			if id != m.Victim && b.Entities[id].Mood > -1 {
-				t.Fatal(seed, "someone who lived with them hardly felt it", b.Entities[id].Mood)
+			if id != m.Victim && lowest[id] > -1 {
+				t.Fatal(seed, "someone who lived with them hardly felt it", lowest[id])
 			}
 		}
 		event := Event{Kind: "body_found", ActorID: m.Victim}

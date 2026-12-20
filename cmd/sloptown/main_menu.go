@@ -67,7 +67,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 // they were only listed where they could be done, so someone who needed one
 // and was somewhere else saw nothing of it (owner's playtest, 19 December 2026).
 func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) menuChoice {
-	about := "the toilet, food, rest and sleep"
+	about := "the toilet, washing, food, rest and sleep"
 	word, note := "toilet", "at home, at work, or where you can sit down to eat or drink"
 	if town != nil {
 		w, need, here := town.ToiletNow(scene)
@@ -83,7 +83,7 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	}
 	toilet := explained("Go to the "+word, "go to the toilet", note)
 	toilet.of = word // Clicked on the map, it opens this.
-	items := []menuChoice{toilet}
+	items := append([]menuChoice{toilet}, washMenu(scene, town)...)
 	for _, o := range options {
 		if o.Action == simulation.ActionEat {
 			c := sceneCommand(o, scene)
@@ -199,6 +199,7 @@ Each go at it takes a little time. Keep going until your shift ends.
 No job? Go into a place of work and choose Apply for work.`},
 	{"looking after yourself", "Where do I eat, sleep and find a toilet?", "food, rest, sleep and the toilet", `Choose Look after yourself. It's always there, and says when you need the toilet.
 The toilet: there's one at home and one at work, and one for customers in places where you can sit down to eat or drink, such as a pub, a café or a tea room. Big towns have public conveniences on the main street too. Go inside first, then choose it.
+Washing: there's a washstand with a mirror wherever there's a toilet for you. Wash your hands before a meal if you like, have a bath or a shower at home, or look at yourself in the mirror.
 Food: buy some in an open shop, or look in the pantry at home. Food you carry or can reach is then listed here. Eat once a day.
 Sleep: go home, then choose Sleep. You walk to your bed yourself.
 Rest: sit down where you are, when your legs are tired.`},

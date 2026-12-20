@@ -15,7 +15,7 @@ import (
 func toiletID(floor string) string { return floor + "/toilet" }
 func tableID(floor string) string  { return floor + "/table" }
 
-// addComforts stands a toilet in every home and workplace with the room, and
+// addComforts stands a toilet and a washstand in every home and workplace with the room, and
 // a table in houses and wherever people sit down to eat or drink.
 func (b *Town) addComforts() {
 	taken := map[CellPosition]bool{}
@@ -50,9 +50,11 @@ func (b *Town) addComforts() {
 // comfort puts the toilet in a floor's far corner, and then the table where
 // there's most room round it. A floor with no square left goes without.
 func (b *Town) comfort(floor string, cells [][]TownCell, entry CellPosition, table bool, place string, taken map[CellPosition]bool) {
-	if _, ok := b.Entities[toiletID(floor)]; ok {
+	has := func(id string) bool { _, ok := b.Entities[id]; return ok }
+	if has(toiletID(floor)) && has(washstandID(floor)) {
 		return
 	}
+	table = table && !has(toiletID(floor)) // It came with the toilet, if there was room.
 	var free []CellPosition
 	open := func(x, y int) bool {
 		return y >= 0 && y < len(cells) && x >= 0 && x < len(cells[y]) && !cells[y][x].Wall
@@ -84,27 +86,32 @@ func (b *Town) comfort(floor string, cells [][]TownCell, entry CellPosition, tab
 	words := func(id, fallback string) string {
 		return b.lineAt(id, fallback, nil, wordMoment{stable: true, key: floor, place: place})
 	}
-	stand(toiletID(floor), b.toiletWord(), words("toilet-detail", "kept clean, with a bolt on the door"),
-		most(func(c CellPosition) int { return manhattanDistance(c, entry) }))
-	if !table || len(free) == 0 {
-		return
+	if !has(toiletID(floor)) {
+		stand(toiletID(floor), b.toiletWord(), words("toilet-detail", "kept clean, with a bolt on the door"),
+			most(func(c CellPosition) int { return manhattanDistance(c, entry) }))
 	}
-	stand(tableID(floor), words("sitting-table-name", "table"), words("sitting-table-detail", "chairs pulled up all round it"),
-		most(func(c CellPosition) int {
-			room := 0
-			for _, d := range [][2]int{{0, -1}, {1, 0}, {0, 1}, {-1, 0}} {
-				if open(c.X+d[0], c.Y+d[1]) {
-					room++
+	if table && len(free) > 0 {
+		stand(tableID(floor), words("sitting-table-name", "table"), words("sitting-table-detail", "chairs pulled up all round it"),
+			most(func(c CellPosition) int {
+				room := 0
+				for _, d := range [][2]int{{0, -1}, {1, 0}, {0, 1}, {-1, 0}} {
+					if open(c.X+d[0], c.Y+d[1]) {
+						room++
+					}
 				}
-			}
-			return room
-		}))
+				return room
+			}))
+	}
+	if by := b.Entities[toiletID(floor)].Placement.Cell; len(free) > 0 && !has(washstandID(floor)) {
+		stand(washstandID(floor), words("washstand-name", "washstand"), words("washstand-detail", "a round mirror hangs over it"),
+			most(func(c CellPosition) int { return -manhattanDistance(c, by) })) // By the toilet (washing.go).
+	}
 }
 
 // validComfort is whether a toilet or a table stands on the floor it's for.
 func (b *Town) validComfort(id string, e SpatialEntity) bool {
 	floor := e.Placement.Cell.FloorID
-	return (id == toiletID(floor) || id == tableID(floor) && strings.Contains(strings.ToLower(e.Name), "table")) && b.isFloorCell(e.Placement.Cell)
+	return (id == toiletID(floor) || id == washstandID(floor) || id == tableID(floor) && strings.Contains(strings.ToLower(e.Name), "table")) && b.isFloorCell(e.Placement.Cell)
 }
 
 // toiletRoom is the toilet on the floor this square is on, or downstairs in a

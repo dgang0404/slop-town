@@ -339,7 +339,7 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 		case name == "" && option.Args.Container == "":
 			switch option.Action {
 			case simulation.ActionListen, simulation.ActionAskTable: // In talkMenu.
-			case simulation.ActionToilet, simulation.ActionRest, simulation.ActionSleep, simulation.ActionNap: // In selfMenu.
+			case simulation.ActionToilet, simulation.ActionWash, simulation.ActionBathe, simulation.ActionMirror, simulation.ActionRest, simulation.ActionSleep, simulation.ActionNap: // In selfMenu.
 			default:
 				add("your time", choice)
 			}

@@ -297,6 +297,7 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 			}
 		}
 	}
+	b.dirtyHands(&actor) // washing.go
 	return spatialEffect{
 		kind:     "work_done",
 		payload:  EventPayload{MakingPractice: practice, WorkHelped: worker, Task: duty.Action},

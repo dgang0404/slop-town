@@ -146,7 +146,7 @@ func (b *Town) toiletTaken(id string, tick int64) bool {
 }
 
 func beenToToilet(e *SpatialEntity, tick int64) {
-	e.ToiletBy, e.ToiletWorse, e.ToiletWent = 0, 0, tick+1
+	e.ToiletBy, e.ToiletWorse, e.ToiletWent, e.HandsDirty = 0, 0, tick+1, tick+1 // washing.go
 }
 
 // goToToilet plans going, or says why not.
@@ -234,6 +234,9 @@ func (b *Town) toiletRounds(tick int64) {
 		b.pause(id, &e, ActionToilet, tick)
 		b.relieve(&e, ActionToilet, tick)
 		beenToToilet(&e, tick)
+		if b.mindsWashing(id, "hands", e.HandsDirty) {
+			washHands(&e, tick) // In the same few minutes.
+		}
 		b.Entities[id] = e
 	}
 }
