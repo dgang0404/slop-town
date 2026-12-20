@@ -120,6 +120,13 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.eveningSighting(*event) // A mystery's evening (clues.go).
 	}
 	switch event.Kind {
+	case "garden_picked":
+		key := event.Payload.ItemID
+		if _, exists := b.Entities[key]; exists {
+			return fmt.Errorf("duplicate harvest %q", key)
+		}
+		name, _ := b.cropData(event.Payload.Body, event.Tick)
+		b.Entities[key] = SpatialEntity{Kind: Item, Portable: true, Food: true, Name: name, Placement: Placement{HolderID: event.ActorID}}
 	case "pet_cared":
 		b.applyPet(*event)
 	case "item_eaten":

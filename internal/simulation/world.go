@@ -72,6 +72,7 @@ type SpatialEntity struct {
 	CricketSkill         int               `json:",omitempty"` // Private skill at cricket, from games finished (cricket.go).
 	BugSkill             int               `json:",omitempty"` // Private skill at finding bugs, from looking (bugs.go).
 	BugSearches          int               `json:",omitempty"`
+	Garden               *HomeGarden       `json:",omitempty"`
 	Collecting           *BugCatch         `json:",omitempty"`
 	BugsFound            []string          `json:",omitempty"` // The town's bugs this person has found, by ID, first find first.
 	CricketSessions      int               `json:",omitempty"`
@@ -1058,6 +1059,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validHunger(id, e); err != nil { // hunger.go
+			return err
+		}
+		if err := b.validGarden(id, e); err != nil {
 			return err
 		}
 		if err := b.validFood(id, e); err != nil { // eating.go

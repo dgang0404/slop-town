@@ -181,6 +181,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 
 	offer(ActionSearch, ActionArgs{}) // look_around.go
 
+	for _, choice := range b.gardenOptions(actorID) {
+		offer(ActionGarden, ActionArgs{Body: choice})
+	}
 	for _, choice := range b.petOptions(actorID) {
 		add(ActionPet, ActionArgs{Body: choice.command()})
 	}

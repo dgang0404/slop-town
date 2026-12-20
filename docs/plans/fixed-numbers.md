@@ -146,3 +146,7 @@ An archery end has three arrows. The target has ten scoring rings. A hockey shoo
 ## Dated species observations
 
 The calendar groups twelve months into the game's four seasons, with March as the start of spring. An observed species takes the middle sampling weight on the existing three-step scale. A single record cannot establish rarity. The number of species sampled uses the existing seeded town range.
+
+## Home gardens
+
+Small leaves show after a quarter of the seeded growing time. Weeds appear halfway through it. These are stages of the crop, so they scale with its growing time.
