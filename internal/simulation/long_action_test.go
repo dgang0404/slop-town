@@ -43,7 +43,7 @@ func TestRestingTakesAQuarterHour(t *testing.T) {
 	if len(results) != 15 || c.clock.Tick() != 15 {
 		t.Fatal(len(results), c.clock.Tick())
 	}
-	if results[0].Message != "You sit down to rest." || results[0].Busy || results[1].Message != "You keep resting." || !results[1].Busy ||
+	if !strings.HasPrefix(results[0].Message, "You sit down ") || results[0].Busy || results[1].Message != "You keep resting." || !results[1].Busy ||
 		results[14].Message != "You finish resting." || !results[14].Busy {
 		t.Fatal(results[0], results[1], results[14])
 	}
@@ -52,7 +52,7 @@ func TestRestingTakesAQuarterHour(t *testing.T) {
 		t.Fatal(me)
 	}
 	// Once it is over, resting again starts a new quarter hour.
-	if again := runLong(t, c, player, ActionRest, ActionArgs{}); len(again) != 15 || again[0].Message != "You sit down to rest." {
+	if again := runLong(t, c, player, ActionRest, ActionArgs{}); len(again) != 15 || !strings.HasPrefix(again[0].Message, "You sit down ") {
 		t.Fatal(len(again), again[0])
 	}
 	// Any other action ends it.

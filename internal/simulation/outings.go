@@ -489,6 +489,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		b.Entities[id] = e
 		return spatialEffect{}
 	case there && (place == outingTable || b.hasTable(place)) && tick < e.VisitUntil && !e.Seated:
+		if dir, ok := b.tableStep(at); ok && place != outingTable {
+			return act(Proposal{Action: ActionMove, Args: ActionArgs{Direction: dir}}) // Over to it first (room_comforts.go).
+		}
 		return act(Proposal{Action: ActionRest}) // At the table, or in a café or a pub: they sit down with whoever's there (table_seats.go).
 	case there && tick < e.VisitUntil && b.outingOpen(place, tick):
 		if effect, ok := b.graveTurn(id, e); ok {

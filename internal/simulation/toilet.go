@@ -29,8 +29,9 @@ const ActionToilet ActionKind = "toilet"
 
 var toiletTakes = seededNumber{"toilet takes", 2, 4} // Minutes someone is in there.
 
-// customerToiletKinds are the places with one for their customers.
-var customerToiletKinds = append(slices.Clone(tableKinds), "restaurant", "cookhouse")
+// customerToiletKinds are the places with one for their customers: wherever
+// they can sit down.
+var customerToiletKinds = tableKinds
 
 var toiletPhraseIDs = []string{"toilet-word", "toilet-need", "toilet-need-badly", "toilet-go", "toilet-fidget", "conveniences-name",
 	"conveniences-detail", "fail-toilet-none", "fail-toilet-none-public", "fail-toilet-not-needed", "fail-toilet-taken", "fail-toilet-args"}
@@ -162,6 +163,11 @@ func (b *Town) goToToilet(id string, actor SpatialEntity) (spatialEffect, *actio
 	case b.toiletTaken(id, b.now):
 		return spatialEffect{}, &actionFailure{"target_unavailable", b.toiletLine("fail-toilet-taken", "Someone's in there. You'll have to wait a minute.")}
 	}
+	if next, dir, ok := b.toiletStep(actor.Placement.Cell); ok {
+		actor.Seated = false
+		walk := b.toiletLine("toilet-walk", "You head for the {toilet}.")
+		return b.walkTowards(id, actor, next, dir, walk, walk, false)
+	}
 	beenToToilet(&actor, b.now)
 	return spatialEffect{kind: "toilet_used", entityID: id, entity: actor, message: b.toiletLine("toilet-go", "You go to the {toilet}. That's better.")}, nil
 }
@@ -195,7 +201,7 @@ func (b *Town) fidgetLine(observer, id string) string {
 }
 
 // toiletRounds lets townsfolk who need to go do so as soon as their day has
-// them somewhere with one, one at a time.
+// them somewhere with one, one at a time: a step a minute over to it, then in.
 func (b *Town) toiletRounds(tick int64) {
 	saved := b.now
 	b.now = tick
@@ -208,10 +214,23 @@ func (b *Town) toiletRounds(tick int64) {
 	}
 	slices.Sort(need)
 	for _, id := range need {
-		if e := b.Entities[id]; e.away(tick) || !b.wantsBreak(id, e, tick) || !b.betweenTurns(e, e.BusyWith, tick) || !b.toiletHere(id) || b.toiletTaken(id, tick) {
+		e := b.Entities[id]
+		going := e.away(tick) && e.Pause.For == ActionToilet // On the way there already.
+		if !going && (e.away(tick) || !b.wantsBreak(id, e, tick) || !b.betweenTurns(e, e.BusyWith, tick)) || !b.toiletHere(id) || b.toiletTaken(id, tick) {
 			continue
 		}
-		e := b.Entities[id]
+		if next, _, ok := b.toiletStep(e.Placement.Cell); ok && b.gameOf(id) == "" { // Walked to, as the player does; a hand of cards waits where it is.
+			e.Placement.Cell, e.Seated, e.HiddenBehind = next, false, ""
+			e.Pause.Until, e.Pause.For = tick+2, ActionToilet
+			if e.BusyWith != "" && e.BusyUntil >= tick {
+				e.BusyUntil++
+				if e.ReadingFrom != 0 {
+					e.ReadingFrom++
+				}
+			}
+			b.Entities[id] = e
+			continue
+		}
 		b.pause(id, &e, ActionToilet, tick)
 		b.relieve(&e, ActionToilet, tick)
 		beenToToilet(&e, tick)

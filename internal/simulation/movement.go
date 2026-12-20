@@ -180,7 +180,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot = 0, 0, true, false
 		actor.HiddenBehind = ""
-		message := b.restMessage()
+		message := b.restMessage(view.ObserverID)
 		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
 	case ActionWork:
 		if p.ByName || !validTaskMode(args.Stream) || args.Until != "" && args.Until != "shift" || args != (ActionArgs{Stream: args.Stream, Task: args.Task, Body: args.Body, Until: args.Until}) {

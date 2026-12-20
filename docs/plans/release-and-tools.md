@@ -162,6 +162,23 @@ Found, and not changed:
 - A slot filled from a line with slots of its own keeps both pairs, as in {to the {south}}. A word with none belongs to its line, or comes from the code.
 - The braces go on as text is written (`cmd/sloptown/slots.go`), from what the simulation says it filled (`trace.go`), so no save, rule or choice has any. The page's "Around you" has them too; its map and buttons don't. With -marked or -echo it isn't there, since a printout must stay plain.
 
+**Toilets, tables and chairs that can be seen (owner, 20 December 2026).** The player saw no toilet anywhere, going to it seemed to do nothing, and cards were hard to start (`room_comforts.go`).
+- **The toilet stands somewhere.** Every home and workplace with a free square has one, in the corner farthest from the door. It's on the map, it can be clicked or examined, and going to it is a walk over to it. Townsfolk walk to it too, a square a minute. A van has no room for one, and works as before.
+- **Why nothing seemed to happen:** the story narration left out the line that says they went. It's told now.
+- **The word** (privy, loo, WC and so on) is still one seeded pick for each town, by era.
+- **Tables.** Cards need a thing called a table, and cafés, pubs and tea rooms had none: only the words "at the table". They have one now, and so do restaurants, cookhouses and houses. Townsfolk go over to it before they sit.
+- **Sitting down says on what:** the armchair, a chair at the table, the edge of the bed, the kerb.
+- **Games begun before this** get their toilets and tables when they're opened, in the plain words, since a save keeps its own copy of the wording.
+- Chairs as things of their own, and moving furniture, stay with [clothes and furniture](clothes-and-furniture.md) (step 15).
+
+**What a glance tells (owner, 20 December 2026).** Seeing or hearing someone known said who they were married to and how that person identifies. Now a glance or a listen says a familiar face and their job. A closer look adds who they're with, by name. Nobody's identity is told by the narration, the town's description or another person's words. The Creep Sheet still has it.
+
+**Work, after the owner's shift at the fishmonger's (20 December 2026).**
+- A customer who's "just looking" isn't told as served: they're left to look round.
+- The sorting game says which tray is which, how far along it is, and whether the last ticket went where it should.
+- `sloptown jobs` lists every job with what its task says when it goes well and badly, and plays each little game, so nobody has to take each job to read it. `-place fishmonger` shows one place, and `-games` plays every job's game. There are only two games, two trays and check or press on; serving is talk. It also shows six tasks that no role does yet.
+- **The owner finds a shift a bit boring**, "like working a job in real life". They liked that where they stand decides the work: by a customer they serve, by the counter they fillet. The games themselves need another look.
+
 Still open:
 
 - **Card games are hard to start.** Measured over a day in two large towns and a city: three free people were beside one shop's table for a few minutes a day in most places, so euchre and bridge are seldom offered. Poker, which needs one, was offered for hours. For the hobbies work (step 11).

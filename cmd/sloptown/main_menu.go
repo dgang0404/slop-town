@@ -81,7 +81,9 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 			note = "you don't need to just now"
 		}
 	}
-	items := []menuChoice{explained("Go to the "+word, "go to the toilet", note)}
+	toilet := explained("Go to the "+word, "go to the toilet", note)
+	toilet.of = word // Clicked on the map, it opens this.
+	items := []menuChoice{toilet}
 	for _, o := range options {
 		if o.Action == simulation.ActionEat {
 			c := sceneCommand(o, scene)

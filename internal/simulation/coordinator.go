@@ -727,8 +727,8 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			result.Message += stop
 		}
-		if (p.Action == ActionSleep || p.Action == ActionNap) && primary.kind == "actor_moved" {
-			result.ContinueWalk = !interrupted // On the way to bed: sleep once there (readable.go).
+		if (p.Action == ActionSleep || p.Action == ActionNap || p.Action == ActionToilet) && primary.kind == "actor_moved" {
+			result.ContinueWalk = !interrupted // On the way to bed: sleep once there (readable.go). The toilet the same.
 		} else if nextTown.MinuteClock && nextTown.ClockRules >= longActionsOnTownTime {
 			busy, more, stop := nextTown.trackLongAction(town, actorID, p.Action, p.Args.Minutes, next.Tick(), interrupted || nextTown.addressed(actorID, events))
 			result.Busy, result.ContinueWalk = busy, result.ContinueWalk || more

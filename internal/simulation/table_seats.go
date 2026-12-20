@@ -16,7 +16,7 @@ var tableSeatPhraseIDs = []string{"visible-label-at-table", "visible-state-at-ta
 // tableKinds are the places with a table inside: anyone sitting down in one
 // is at its table (docs/plans/full-town-cleanup.md, step 3, part 2c). Part 5
 // moves fixtures like this into each place kind's data.
-var tableKinds = []string{"cafe", "tea-room", "pub"}
+var tableKinds = []string{"cafe", "tea-room", "pub", "restaurant", "cookhouse"}
 
 // table is one table in town: the street's, at a seat in the open, or a
 // café's or a pub's, the room itself.
