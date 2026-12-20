@@ -254,6 +254,23 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 				return choices[index].value, scene, nil
 			}
 			return string(draft), nil, nil
+		case keyboard.KeyArrowLeft, keyboard.KeyArrowRight: // A word to flip (careful_talk.go).
+			if index < 0 || choices[index].back == "" {
+				continue
+			}
+			for _, l := range up {
+				saved.path = append(saved.path, withoutTip(l.choices[l.index].label))
+			}
+			saved.index = index
+			if events != nil {
+				wipe()
+			} else {
+				fmt.Fprintln(out)
+			}
+			if ev.Key == keyboard.KeyArrowLeft {
+				return choices[index].back, scene, nil
+			}
+			return choices[index].value, scene, nil
 		case keyboard.KeyCtrlC, keyboard.KeyCtrlD:
 			fmt.Fprintln(out)
 			return "", nil, io.EOF

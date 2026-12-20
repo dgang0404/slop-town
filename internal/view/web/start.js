@@ -48,17 +48,36 @@ function textRow(t, send) {
   return make("label", {className: "start-number"}, t.label, input);
 }
 
+// slotRow has the words in a ticked line that can be flipped, each between
+// arrows for the word before and after it in its list.
+function slotRow(field, slots, send) {
+  const row = make("div", {className: "start-slots"});
+  slots.forEach((slot, i) => {
+    const turn = (which, mark, command) => {
+      const button = make("button", {type: "button", onclick: () => send(command)}, mark);
+      button.setAttribute("aria-label", `${which} word for “${slot.word}”, of ${slot.of}`);
+      button.dataset.key = `${field.title} slot ${i} ${which}`;
+      return button;
+    };
+    row.append(make("span", {className: "start-slot"}, turn("Previous", "‹", slot.back), make("span", {className: "word"}, slot.word), turn("Next", "›", slot.on)));
+  });
+  return row;
+}
+
 function fieldBox(field, send) {
   if (field.fields) { // Folded until it's wanted: there can be a lot in it.
     const fold = make("details", {className: "start-fold", open: open.has(field.title)});
     const title = make("summary", {}, field.title + ": ", make("span", {}, field.says));
     title.dataset.key = field.title;
-    fold.append(title, ...field.fields.map(inner => fieldBox(inner, send)));
+    fold.append(title);
+    if (field.note) fold.append(make("p", {className: "start-explain"}, field.note));
+    fold.append(...field.fields.map(inner => fieldBox(inner, send)));
     fold.ontoggle = () => fold.open ? open.add(field.title) : open.delete(field.title);
     return fold;
   }
   const set = make("fieldset", {className: "start-field" + (field.number && !field.number.max ? " one-row" : "")});
   set.append(make("legend", {}, field.title + ": ", make("span", {}, field.says)));
+  if (field.note) set.append(make("p", {className: "start-explain"}, field.note));
   const boxes = make("div", {className: "start-boxes"});
   for (const option of field.options || []) {
     if (option.action) {
@@ -71,6 +90,7 @@ function fieldBox(field, send) {
     input.dataset.key = option.value;
     input.onchange = () => send(option.value);
     boxes.append(make("label", {}, input, option.label));
+    if (option.slots?.length) boxes.append(slotRow(field, option.slots, send));
   }
   set.append(boxes);
   if (field.number) set.append(numberRow(field.number, send));

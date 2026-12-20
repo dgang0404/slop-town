@@ -46,7 +46,7 @@ A game's own rules, how many people a story needs, and how the narrator weighs a
 
 The most or the least something may be: for checking a save or a pack, for keeping a search short, for what fits on a screen, or for keeping a seeded chance from becoming never or always.
 
-`maxListEntries`, `openingMenuSize`, `longestPackLine`, `longestVoiceLine`, `maxSaidLen`, `maxGoalLines`, `goalLineLimit`, `maxKept`, `maxOwnValues`, `maxChildren`, `maxWaitMinutes`, `spareMost`, `shortestPractice`, `interiorTries`, `maxDraws`, `firstNameTries`, `mostVariants`, `roundSearchDays`, `mostMapTags`, `mostOnATile`, `waresOnATile`, `shelfMost`, `mostShopsNamed`, `previewPeople`, `limitedWitness`, `recapBeats`, `shortMenuSize`, `mostHands`, `mostBalancedHelpers`, `fewestOnDuty`, `mainStreetRows`, `sideStreetPlots`, `mostJunctions`, `MinPopulation`, `MaxPopulation`, `pullCap`, `seekHomeMax`, `fondSeekMost`, `breakFloor`
+`maxListEntries`, `openingMenuSize`, `longestPackLine`, `longestVoiceLine`, `maxSaidLen`, `maxGoalLines`, `goalLineLimit`, `maxKept`, `maxOwnValues`, `maxChildren`, `maxWaitMinutes`, `spareMost`, `shortestPractice`, `interiorTries`, `maxDraws`, `firstNameTries`, `mostVariants`, `roundSearchDays`, `mostMapTags`, `mostOnATile`, `waresOnATile`, `shelfMost`, `mostShopsNamed`, `previewPeople`, `limitedWitness`, `recapBeats`, `shortMenuSize`, `mostHands`, `mostBalancedHelpers`, `fewestOnDuty`, `mainStreetRows`, `sideStreetPlots`, `mostJunctions`, `MinPopulation`, `MaxPopulation`, `pullCap`, `seekHomeMax`, `fondSeekMost`, `breakFloor`, `maxWordFit` (the most the words of one line count for or against how it lands, careful_words.go)
 
 ## Structural: names and versions
 

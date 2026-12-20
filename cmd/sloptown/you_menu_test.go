@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/view"
+	"github.com/eiannone/keyboard"
 )
 
 // A name someone in town has is asked for again, and the rest of the picks stay.
@@ -86,5 +88,86 @@ func TestPickingALook(t *testing.T) {
 	}
 	if err := p.askYou([]string{"hair made of string"}); err == nil {
 		t.Fatal("took hair that isn't there")
+	}
+}
+
+// A ticked line's words flip on the form, at the keys and as typed, and what
+// the player ends with is the line with their words.
+func TestFlippingALooksWords(t *testing.T) {
+	p := &newGamePicks{businesses: -1}
+	if err := p.askYou([]string{"hair the hair is auburn, and cut short"}); err != nil || p.self.Look["hair"] != "The hair is auburn, and cut short." {
+		t.Fatal(err, p.self.Look)
+	}
+	choices := newGameChoices()
+	at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == "hair" })
+	field := choices[at].field(p)
+	var ticked *view.StartOption
+	for i, o := range field.Options {
+		if o.Ticked {
+			if ticked != nil {
+				t.Fatal("two ticked", field.Options)
+			}
+			ticked = &field.Options[i]
+		}
+	}
+	if ticked == nil || ticked.Label != "The hair is auburn, and cut short" || len(ticked.Slots) != 1 || ticked.Slots[0].Word != "auburn" || field.Says != "The hair is auburn, and cut short" {
+		t.Fatal(field)
+	}
+	// The command a flip sends is a pick like any other.
+	word, value, _ := strings.Cut(strings.ToLower(ticked.Slots[0].On), " ")
+	if word != "hair" || choices[at].set(p, value) != nil || p.self.Look["hair"] == "The hair is auburn, and cut short." || !strings.HasSuffix(p.self.Look["hair"], ", and cut short.") {
+		t.Fatal(p.self.Look)
+	}
+	// At the keys: Right flips the word under the cursor, and Enter on it too.
+	s := &formScreen{open: field.Title}
+	rows := boxRows(&field)
+	s.box = slices.IndexFunc(rows, func(r formRow) bool { return r.slot == 0 })
+	if s.box < 0 {
+		t.Fatal(rows)
+	}
+	form := &view.StartForm{Fields: []view.StartField{field}}
+	for _, key := range []keyboard.Key{keyboard.KeyArrowRight, keyboard.KeyEnter} {
+		if line, _ := s.press(form, &field, keyboard.KeyEvent{Key: key}); line != ticked.Slots[0].On {
+			t.Fatal(key, line)
+		}
+	}
+	if line, _ := s.press(form, &field, keyboard.KeyEvent{Key: keyboard.KeyArrowLeft}); line != ticked.Slots[0].Back {
+		t.Fatal(line)
+	}
+	if err := choices[at].set(p, "the hair is purple, and cut short"); err == nil {
+		t.Fatal("a word not in the list", p.self.Look)
+	}
+}
+
+// Nature, shadow sides and abilities say what they mean in play, on the form
+// and at the terminal (owner, 20 December 2026).
+func TestNatureIsExplained(t *testing.T) {
+	p := &newGamePicks{businesses: -1}
+	choices := newGameChoices()
+	f := p.form(choices)
+	explainedFolds := 0
+	for _, fold := range f.Fields {
+		if fold.Title == foldNature || fold.Title == foldSkills {
+			if fold.Note == "" {
+				t.Error(fold.Title, "has no explanation")
+			}
+			explainedFolds++
+		}
+		if fold.Title != foldNature {
+			continue
+		}
+		for _, inner := range fold.Fields {
+			if inner.Note == "" || strings.ContainsAny(inner.Note, "0123456789") {
+				t.Error(inner.Title, "explained as", inner.Note)
+			}
+		}
+		s := &formScreen{open: fold.Fields[len(fold.Fields)-1].Title}
+		shown := strings.Join(s.lines(f, &fold.Fields[len(fold.Fields)-1], 80, 40), "\n")
+		if !strings.Contains(shown, "seven shadow sides") {
+			t.Error(shown)
+		}
+	}
+	if explainedFolds != 2 {
+		t.Fatal(explainedFolds)
 	}
 }

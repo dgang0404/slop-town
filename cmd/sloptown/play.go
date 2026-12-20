@@ -543,12 +543,16 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		}
 		if n := cmd.question(); n == &cmd.speech && n.repeatNumber == 0 && cmd.speech.number == 0 {
-			if _, err := strconv.Atoi(line); err != nil {
+			if _, err := strconv.Atoi(strings.TrimSuffix(line, flipBack)); err != nil {
 				// Typing something else ends the conversation and does it instead.
 				cmd = townCommand{}
 			}
 		}
 		if n := cmd.question(); n != nil {
+			back := false
+			if n == &cmd.speech { // “3-”: the word before, on a word to flip (careful_talk.go).
+				line, back = strings.CutSuffix(line, flipBack)
+			}
 			i, err := strconv.Atoi(line)
 			if n.repeatNumber > 0 {
 				if err != nil || i < 1 {
@@ -569,6 +573,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				continue
 			} else {
 				selected := n.options[option]
+				if n == &cmd.speech && s.shape(out, &cmd, selected, back) {
+					continue
+				}
 				n.ref = selected.ref
 				if n == &cmd.speech {
 					cmd.Args.Speech = selected.line

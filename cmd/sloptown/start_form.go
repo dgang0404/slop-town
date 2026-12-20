@@ -135,7 +135,7 @@ func startGroup(word string) string {
 func (c newGameChoice) field(p *newGamePicks) view.StartField {
 	now := c.now(p)
 	_, says, _ := strings.Cut(c.says(p), ": ")
-	f := view.StartField{Group: startGroup(c.word), Title: c.title, Says: says}
+	f := view.StartField{Group: startGroup(c.word), Title: c.title, Says: says, Note: c.explain}
 	if c.word == "seed" {
 		f.Options = []view.StartOption{{Label: "Draw a new seed", Value: "seed " + seedsPick, Action: true}}
 		f.Number = &view.StartNumber{Command: "seed", Label: "The same seed and choices make the same town again:", Now: p.seed, On: true}
@@ -148,7 +148,13 @@ func (c newGameChoice) field(p *newGamePicks) view.StartField {
 	}
 	f.Options = []view.StartOption{{Label: "Let the seed choose", Value: c.word + " " + seedsPick, Ticked: now == ""}}
 	for _, o := range c.options {
-		f.Options = append(f.Options, view.StartOption{Label: capitalized(o.label), Value: c.word + " " + o.value, Ticked: o.value == now || c.ticked(p, o.value)})
+		option := view.StartOption{Label: capitalized(o.label), Value: c.word + " " + o.value, Ticked: o.value == now || c.ticked(p, o.value)}
+		if c.flips != nil {
+			if f := c.flips(p, o.value); f != nil {
+				option = view.StartOption{Label: capitalized(f.label), Value: c.word + " " + f.value, Ticked: true, Slots: f.slots}
+			}
+		}
+		f.Options = append(f.Options, option)
 	}
 	if c.own {
 		f.Text = &view.StartText{Command: c.word, Label: c.ask + ":", Now: now}

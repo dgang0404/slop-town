@@ -21,6 +21,7 @@ type menuChoice struct {
 	of           string       // The thing this is about, as the map names it: a click on it opens this (view.js).
 	stay         bool         // Choosing it leaves the same list open, as a setting does: there may be another to change.
 	sure         string       // Asked before going on, when the choice could be a mistake: "Are you sure…?"
+	back         string       // On a word to flip: Left gives this, the word before; Right and Enter give value (careful_talk.go).
 }
 type menuSource func() ([]menuChoice, *simulation.Scene, error)
 type readMenuLine func(menuSource, bool, <-chan time.Time) (string, *simulation.Scene, error)
@@ -43,6 +44,9 @@ func (s townSession) menuNow(cmd townCommand) ([]menuChoice, *simulation.Scene, 
 		for i, option := range question.options {
 			n := strconv.Itoa(numbers[i])
 			c := menuChoice{label: n + ". " + option.label, value: n}
+			if option.flip {
+				c.back, c.stay = n+flipBack, true
+			}
 			if !question.folds(i) {
 				choices = append(choices, c)
 				continue
@@ -198,7 +202,7 @@ func menuItems(menu menuSource) []view.MenuItem {
 func asMenuItems(choices []menuChoice) []view.MenuItem {
 	items := make([]view.MenuItem, len(choices))
 	for i, c := range choices {
-		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay}
+		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay, Back: c.back}
 		if c.items != nil {
 			items[i].Items = asMenuItems(c.items)
 		}

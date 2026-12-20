@@ -24,6 +24,7 @@ type StartField struct {
 	Group   string        `json:"group,omitempty"` // The heading it goes under.
 	Title   string        `json:"title"`
 	Says    string        `json:"says"`           // The present pick, in words.
+	Note    string        `json:"note,omitempty"` // What it means in play.
 	Many    bool          `json:"many,omitempty"` // Any number of boxes, not just one.
 	Options []StartOption `json:"options,omitempty"`
 	Number  *StartNumber  `json:"number,omitempty"`
@@ -45,6 +46,18 @@ type StartOption struct {
 	Ticked bool   `json:"ticked,omitempty"`
 	Action bool   `json:"action,omitempty"` // A button among the boxes, never ticked.
 	Main   bool   `json:"main,omitempty"`   // The button that goes on.
+	// The words in a ticked line that can be flipped for another, each with
+	// a row of its own under it.
+	Slots []StartSlot `json:"slots,omitempty"`
+}
+
+// StartSlot is a word in a line that can be flipped: Back and On are the
+// commands for the word before it and after it in its list.
+type StartSlot struct {
+	Word string `json:"word"`
+	Back string `json:"back"`
+	On   string `json:"on"`
+	Of   int    `json:"of"` // How many words it can be.
 }
 
 // StartNumber is a number to slide to, or to type when there's no Max.

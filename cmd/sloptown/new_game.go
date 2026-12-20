@@ -54,6 +54,16 @@ type newGameChoice struct {
 	fold                  string // The heading it folds away under, if it does (you_menu.go).
 	many                  bool   // Several can be picked, and picking one again takes it back.
 	own                   bool   // The player's own words, kept as they typed them.
+	explain               string // What it means in play, in a sentence or two (explain.go).
+	// The option's line as the player has it now, with the words in it they
+	// can flip, or nil if the present pick isn't a form of it (you_menu.go).
+	flips func(p *newGamePicks, value string) *flipped
+}
+
+// flipped is an option's line with the player's words in it.
+type flipped struct {
+	label, value string
+	slots        []view.StartSlot
 }
 
 const seedsPick = "seed" // The value that gives a choice back to the seed.
@@ -171,8 +181,8 @@ func (c newGameChoice) says(p *newGamePicks) string {
 	if now == "" {
 		return c.title + ": the seed's choice"
 	}
-	if c.own {
-		return c.title + ": " + now
+	if c.own || c.flips != nil {
+		return c.title + ": " + strings.TrimSuffix(now, ".")
 	}
 	var labels []string
 	for _, o := range c.options {
@@ -333,6 +343,9 @@ func (p *newGamePicks) asks(choices []newGameChoice, out io.Writer) {
 	if p.step < len(choices) {
 		c := choices[p.step]
 		items, title = c.menu(), c.title
+		if c.explain != "" {
+			title += ". " + strings.TrimSuffix(c.explain, ".")
+		}
 	}
 	fmt.Fprintln(out, title+".")
 	for _, i := range items {

@@ -200,6 +200,8 @@ Still open:
 - **Conversation.** The owner picked odd lines on purpose, and it mostly held together. Some answers don't fit what was said: "Can you give me a hand?" got "All right. Here's what we'll do." and then the talk ended.
 - **The town's description:** see [town news](town-news.md#the-look-at-a-new-town-owner-19-december-2026).
 
+**Nature, shadow sides and abilities explained** (owner, 20 December 2026: "the shadow sides are not explained in a tool tip, neither is the moods … don't moods change, so is someone gravitating toward a mood, how does that work? This should be explained in the character creation screen"). Each nature choice, the shadow sides, and the headings "Your nature" and "What you're good at" carry a sentence or two on what they do in play, in plain words with no numbers (`cmd/sloptown/explain.go`). The heading says that a nature is a lean, not today's feeling: the mood moves all the time and drifts back toward even on its own, at a pace the nature sets (calm people get over low spirits sooner, warm ones keep good spirits longer). On the page it's under each heading; at the terminal, under the choice when it's open or under the cursor; typed, after the question. Checked with `TestNatureIsExplained`.
+
 ## G2. Speed at full size
 
 **Why:**
