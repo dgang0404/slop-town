@@ -119,6 +119,9 @@ func (b *Town) giveFlowers(id string, e SpatialEntity, tick int64) (spatialEffec
 	if item == "" {
 		return spatialEffect{}, false
 	}
+	if effect, ok := b.preserveFlowers(id, item); ok {
+		return effect, true
+	}
 	for _, z := range b.sortedActors() {
 		other := b.Entities[z]
 		if z == id || !inReach(e.Placement.Cell, other.Placement.Cell) || !b.knowsForTalk(id, z) || !b.plantFree(z) || e.Bonds[z].FlowerDay == townDay(tick) {

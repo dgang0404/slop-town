@@ -136,6 +136,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		}
 		name, _ := b.cropData(event.Payload.Body, event.Tick)
 		b.Entities[key] = SpatialEntity{Kind: Item, Portable: true, Food: b.flowerKind(name) == "", Name: name, Placement: Placement{HolderID: event.ActorID}}
+		b.Entities[key] = b.cutFlower(b.Entities[key], key, event.Tick)
 	case "pet_cared":
 		b.applyPet(*event)
 	case "item_eaten":

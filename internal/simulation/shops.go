@@ -286,6 +286,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			sold.ForSale = ""
 			if bugTool(name) || name == petFood || b.flowerKind(name) != "" {
 				sold.Placement = Placement{HolderID: id}
+				sold = b.cutFlower(sold, item, tick)
 				b.Entities[item] = sold
 				continue
 			}
@@ -353,6 +354,7 @@ func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialE
 		return spatialEffect{}, failure
 	}
 	item.ForSale, item.Placement = "", Placement{HolderID: actorID}
+	item = b.cutFlower(item, itemID, b.now)
 	message := b.fillPhrase("shop-bought", "You buy the {item} for {price}.", map[string]string{"item": item.Name, "price": b.amount(price)})
 	return spatialEffect{kind: "item_bought", payload: EventPayload{Target: itemID, HolderID: actorID, Delta: price, Shop: bz.FloorID},
 		message: message, entityID: itemID, entity: item}, nil

@@ -28,3 +28,10 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('flowers posy','tie a posy for a celebration'),
  ('flowers sorry','add an apology to your flowers'),
  ('flowers wreath','lay flowers at the funeral');
+INSERT INTO pattern VALUES
+ ('flower-water','You stand the {item} in water.'),
+ ('flower-dry','You press the {item} between sheets of paper to keep it.'),
+ ('flower-fade','Your {item} has faded.');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('flowers water','give the stems water to keep them fresh longer'),
+ ('flowers dry','preserve flowers by pressing them');

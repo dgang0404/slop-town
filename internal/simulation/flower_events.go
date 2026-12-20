@@ -57,6 +57,12 @@ func (b *Town) flowerCommands(id string) []string {
 
 func (b *Town) arrangements(id string, item SpatialEntity) []string {
 	var moves []string
+	if item.FadeAt > 0 {
+		if !item.InWater {
+			moves = append(moves, "water")
+		}
+		moves = append(moves, "dry")
+	}
 	if b.funeralOn(b.now) && b.Entities[id].Placement.Cell.FloorID == b.funeralPlace() {
 		moves = append(moves, "wreath")
 	}
@@ -74,12 +80,21 @@ func (b *Town) arrangeFlowers(id, command string) (spatialEffect, *actionFailure
 			if item.Gone || item.Placement.HolderID != id || !strings.EqualFold(name, item.Name) || b.flowerKind(item.Name) == "" || !slices.Contains(b.arrangements(id, item), move) {
 				continue
 			}
-			item.Arrangement = move
+			switch move {
+			case "water":
+				item.InWater = true
+				item.FadeAt += minutesPerDay * b.minutesOf(key, seededNumber{"vase", 2, 5})
+			case "dry":
+				item.FadeAt = 0
+				item.InWater = false
+			default:
+				item.Arrangement = move
+			}
 			if move == "wreath" {
 				item.Placement = Placement{Cell: b.Entities[id].Placement.Cell}
 				item.Portable = false
 			}
-			return spatialEffect{kind: "flowers_arranged", entityID: key, entity: item, payload: EventPayload{Target: key, Body: move}, message: b.phrase("flower-"+move, "You arrange the flowers.")}, nil
+			return spatialEffect{kind: "flowers_arranged", entityID: key, entity: item, payload: EventPayload{Target: key, Body: move}, message: b.fillPhrase("flower-"+move, "You arrange the flowers.", map[string]string{"item": item.Name})}, nil
 		}
 	}
 	return spatialEffect{}, b.actionUnavailable("flower-busy", "This is a bad moment for flowers.")
