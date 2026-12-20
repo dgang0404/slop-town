@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"maps"
+	"slices"
+	"strings"
+)
+
+var flowerIDs = []string{"flower-crops", "garden-tulips", "garden-fern", "garden-rose", "garden-heather"}
+
+func (b *Town) flowers() []string { return strings.Fields(b.phraseBody("flower-crops", "")) }
+
+func (b *Town) flowerKind(name string) string {
+	if name != "" {
+		for _, crop := range b.flowers() {
+			if _, item, ok := strings.Cut(b.phraseBody("garden-"+crop, ""), "|"); ok && item == name {
+				return crop
+			}
+		}
+	}
+	return ""
+}
+
+// The public planters have a border for cuttings alongside the mint.
+// A home harvest supplies one spare cutting. The grower keeps what they picked.
+func (b *Town) localCuttings(bz *Business, day int64) map[string]int {
+	stock := map[string]int{}
+	if b.breakOn(bz, day) != "" {
+		return stock
+	}
+	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+		e := b.Entities[id]
+		if e.Gone || e.Dead {
+			continue
+		}
+		if e.Kind == Planter {
+			for _, crop := range b.flowers() {
+				if name, season := b.cropData(crop, b.now); season {
+					stock[name] += b.rangeFor("cuttings/"+id+"/"+crop, stockLeast, stockMost)
+					if e.Growth.NewLeaves {
+						stock[name]++
+					}
+				}
+			}
+		}
+		if g := e.Garden; g != nil && g.Spare != "" {
+			if name, season := b.cropData(g.Spare, b.now); season {
+				stock[name]++
+			}
+			copy := *g
+			copy.Spare = ""
+			e.Garden = &copy
+			b.Entities[id] = e
+		}
+	}
+	return stock
+}
+
+func (b *Town) fillBuckets(bz *Business, day int64) {
+	for name, ids := range b.stockOf(bz) {
+		if b.flowerKind(name) != "" {
+			for _, id := range ids {
+				item := b.Entities[id]
+				item.ForSale = ""
+				b.Entities[id] = item
+				b.makeGone(id)
+			}
+		}
+	}
+	stock := b.localCuttings(bz, day)
+	for _, w := range b.waresOf(bz) {
+		if n := stock[w.Name]; n > 0 {
+			b.putOut(bz, w, n)
+		}
+	}
+}

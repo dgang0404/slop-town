@@ -167,7 +167,14 @@ func (b *Town) shopRounds(tick int64) {
 		if b.isWorkplace(bz) || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
 			continue
 		}
+		local := bz.Kind == "florist" && b.Phrases["flower-crops"] != ""
+		if local {
+			b.fillBuckets(bz, day)
+		}
 		for _, w := range b.waresOf(bz) {
+			if local && b.flowerKind(w.Name) != "" {
+				continue
+			}
 			b.putOut(bz, w, stockLeast+int(seededSample(b.Seed, "shop/stock/"+bz.FloorID+"/"+w.Name, uint64(day))%(stockMost-stockLeast+1)))
 		}
 	}
@@ -180,6 +187,9 @@ func (b *Town) restock(bz *Business, day int64) {
 		return
 	}
 	for _, w := range b.waresOf(bz) {
+		if bz.Kind == "florist" && b.flowerKind(w.Name) != "" {
+			continue
+		}
 		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1)))
 	}
 	from, _, ok := b.supplierOf(bz)
