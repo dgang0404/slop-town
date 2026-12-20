@@ -136,6 +136,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 			if hunt, ok := b.bugLookTurn(id, e, tick, act); ok {
 				return hunt
 			}
+			if b.stopsForWildlife(id, e, tick) {
+				return act(Proposal{Action: ActionWildlife})
+			}
 		}
 		return effect
 	}
@@ -513,6 +516,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		}
 		if effect, ok := b.bugLookTurn(id, e, tick, act); ok {
 			return effect // On the field, a curious one looks for bugs now and then (bugs.go).
+		}
+		if b.stopsForWildlife(id, e, tick) {
+			return act(Proposal{Action: ActionWildlife})
 		}
 		return spatialEffect{}
 	case b.businessAt(at) != nil || b.homeAt(at) != nil:

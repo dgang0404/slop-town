@@ -181,6 +181,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 
 	offer(ActionSearch, ActionArgs{}) // look_around.go
 
+	if b.canWatchWildlife(actorID) {
+		offer(ActionWildlife, ActionArgs{})
+	}
 	for _, choice := range b.gardenOptions(actorID) {
 		offer(ActionGarden, ActionArgs{Body: choice})
 	}

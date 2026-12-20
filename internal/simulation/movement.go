@@ -152,6 +152,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 
 		return spatialEffect{kind: "actor_listened", message: b.listenMomentMessage(), entityID: view.ObserverID, entity: actor}, nil
+	case ActionWildlife:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.actionUnavailable("wild-miss", "")
+		}
+		return b.watchWildlife(view.ObserverID)
 	case ActionGarden:
 		if p.ByName || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.actionUnavailable("garden-fail", "")

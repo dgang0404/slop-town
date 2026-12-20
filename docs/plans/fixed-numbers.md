@@ -150,3 +150,7 @@ The calendar groups twelve months into the game's four seasons, with March as th
 ## Home gardens
 
 Small leaves show after a quarter of the seeded growing time. Weeds appear halfway through it. These are stages of the crop, so they scale with its growing time.
+
+## Wildlife
+
+At least one kind lives in town when the setting has an eligible kind. The catalog supplies the active times and the number of stages in each round. The seed picks how long each stage lasts.

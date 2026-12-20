@@ -199,8 +199,8 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 		}
 	}
 	b.Entities[actorID] = actor
-	if b.tableTurn(action) || action == ActionBugs || action == ActionPet || action == ActionGarden {
-		if game := b.gameOf(actorID); game != "" || action == ActionBugs || action == ActionPet || action == ActionGarden {
+	if b.tableTurn(action) || action == ActionBugs || action == ActionPet || action == ActionGarden || action == ActionWildlife {
+		if game := b.gameOf(actorID); game != "" || action == ActionBugs || action == ActionPet || action == ActionGarden || action == ActionWildlife {
 			prompt := b.breakPrompt(actorID, &actor, action, tick)
 			b.Entities[actorID] = actor
 			return busy, false, prompt

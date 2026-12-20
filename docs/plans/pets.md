@@ -54,3 +54,13 @@ Homes can start with pets. Individual appetite, boldness, energy, attachment, a 
 Seed 42 terminal and reopened Chrome games at 375 and 1300 pixels. Amber the rabbit came home with me in the village. I made a bed, bought food and fed Amber. In the large game the same rabbit thumped and moved away. Retrying after reopening still respected that refusal. No real screen reader tried. Direct tests covered manual care for a player and a resident, save state, returning a lost pet, reporting without moving it and remembering refusals. Litter placement and the quarrel were not played by hand.
 
 The first four unattended days showed walks, talk and reunions but no feeding. Households with established pets now have a seeded pantry and can buy more. In three further days town 42 had six feedings, a failed roll, three beds, three walks and a report. Tests caught missing easy-mode hints, now added for pets, bugs and field games. The bad-news test used to look at mood after other events could intervene. It now checks the original threshold when the finder and the household each learn the news. Build, vet, catalog rebuild and check and the short tests for simulation, lexicon and the terminal passed.
+
+## Step 11 wild animals
+
+The seed picks from sparrows, pigeons, squirrels and foxes by setting. The catalog gives each kind active parts of the day and a sequence of visible behaviours with time out of sight. Each street has its own timing. The clock and seed determine what is there, so watching never moves the animals. The player and residents use the same noticing check with curiosity, eyesight and body needs. No hunting, fishing or detailed birdwatching.
+
+On seed 42 in both village and large games I went outside and used `look for wildlife` in the terminal. I saw a pigeon and sometimes missed everything. In both saves reopened in Chrome, at 375 and 1300 pixels, the Act menu showed a squirrel patting down soil on Honeysuckle Row. No real screen reader tried. I changed repeated landings to ongoing behaviour after watching the same pigeon twice.
+
+The first short run missed the Questions stage in TestTheMysteryIsHamlet. Wildlife stops could interrupt trips. I moved the stops into idle moments at outdoor destinations. The unchanged focused test then passed. In four unattended days on seed 42, eleven residents made 57 sightings (44 sparrow, 12 pigeon, one squirrel) and 42 fruitless watches. No fox seen in that run.
+
+Catalog rebuild and check, build, vet and short tests for simulation, lexicon and terminal passed. The final simulation run took 899 seconds. No remaining wildlife blocker.
