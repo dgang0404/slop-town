@@ -65,8 +65,8 @@ func (b *Town) workShiftIndex(tick int64) int64 { return (tick - 1) / (8 * b.rou
 
 // How long each long action takes on town time, and how it is described.
 var (
-	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionWork: 1 /* the task's own length: longMinutesFor */, ActionWater: 5, ActionSleep: 8 * 60, ActionNap: napShortest}
-	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionWork: "working", ActionWater: "watering", ActionSleep: "sleeping", ActionNap: "napping"}
+	longActionMinutes = map[ActionKind]int64{ActionRest: 15, ActionWork: 1 /* the task's own length: longMinutesFor */, ActionWater: 5, ActionSleep: 8 * 60, ActionNap: napShortest, ActionBathe: 15 /* each person's own: longMinutesFor */}
+	longActionVerb    = map[ActionKind]string{ActionRest: "resting", ActionWork: "working", ActionWater: "watering", ActionSleep: "sleeping", ActionNap: "napping", ActionBathe: "bathing"}
 )
 
 // longMinutes is how many minutes an action takes, or 0 for a one-turn action.
@@ -95,6 +95,9 @@ func (b *Town) longMinutesFor(id string, action ActionKind) int64 {
 			return b.taskMinutes(task)
 		}
 		return b.makingMinutes()
+	}
+	if action == ActionBathe && b.longMinutes(action) > 0 {
+		return b.minutesOf(id, batheTakes) // washing.go
 	}
 	return b.longMinutes(action)
 }
@@ -125,6 +128,9 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 			message = b.groggyWakeWords(actor, b.now, b.wakeWords(actor)) // How the night went (sleep_quality.go, sleep_length.go).
 		case ActionNap:
 			message = b.napWakeWords() // sleep_length.go
+		case ActionBathe:
+			b.bathed(actorID, &actor, b.now) // washing.go
+			message = b.phrase("bathe-finish", "You dry off and dress. You feel better for it.")
 		}
 	}
 	return spatialEffect{kind: "actor_waited", message: message, entityID: actorID, entity: actor}, true

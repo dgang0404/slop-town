@@ -250,6 +250,10 @@ type SpatialEntity struct {
 	ToiletBy             int64            `json:",omitempty"` // When they next need to go, and when putting it off starts to tell (toilet.go).
 	ToiletWorse          int64            `json:",omitempty"`
 	ToiletWent           int64            `json:",omitempty"` // The tick they last went, and one more.
+	HandsDirty           int64            `json:",omitempty"` // The tick their hands last wanted washing, and one more, and when they last washed them (washing.go).
+	HandsWashed          int64            `json:",omitempty"`
+	BathedDay            int64            `json:",omitempty"` // The days they last bathed, and last thought anything of the mirror.
+	MirrorDay            int64            `json:",omitempty"`
 	Drink                bool             `json:",omitempty"` // Food that's drunk, not eaten.
 	Hungry               bool             `json:",omitempty"` // Not eaten for a waking day: tires sooner, weaker. Hidden but felt (hunger.go).
 	DaysUnfed            int              `json:",omitempty"` // Wakings in a row with no meal since the last (famished.go).
@@ -1065,6 +1069,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validToilet(id, e); err != nil {
+			return err
+		}
+		if err := b.validWashing(id, e); err != nil {
 			return err
 		}
 		if err := b.validHunger(id, e); err != nil { // hunger.go

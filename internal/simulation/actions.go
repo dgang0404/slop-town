@@ -229,5 +229,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	offer(ActionToilet, ActionArgs{}) // toilet.go. Last, so it does not renumber the others.
 	b.moreActions(view, add, offer)   // more_actions.go
+	offer(ActionWash, ActionArgs{})   // washing.go
+	offer(ActionBathe, ActionArgs{})
+	offer(ActionMirror, ActionArgs{})
+	offer(ActionMirror, ActionArgs{Body: "tidy"})
 	return options, nil
 }

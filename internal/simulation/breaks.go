@@ -19,6 +19,10 @@ func (b *Town) breakLength(id string, forWhat ActionKind) int64 {
 		return b.minutesOf(id, toiletTakes)
 	case ActionRest:
 		return b.longMinutes(ActionRest)
+	case ActionWash:
+		return 1
+	case ActionBathe:
+		return b.minutesOf(id, batheTakes)
 	default:
 		return int64(b.rangeFor("meal/duration/"+id, 9, 24))
 	}
@@ -68,7 +72,7 @@ func (b *Town) exert(e *SpatialEntity, action ActionKind) {
 	}
 }
 func (b *Town) breakPrompt(id string, e *SpatialEntity, action ActionKind, tick int64) string {
-	if action == ActionRest || action == ActionSleep || action == ActionNap || action == ActionWait {
+	if action == ActionRest || action == ActionSleep || action == ActionNap || action == ActionWait || action == ActionBathe {
 		return ""
 	}
 	need := b.breakNeed(id, *e, tick, action, b.tableTurn(action) || b.betweenTurns(*e, action, tick))

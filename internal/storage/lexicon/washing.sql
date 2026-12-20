@@ -1,0 +1,51 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Washing and mirrors (internal/simulation/washing.go). Kept gentle: nobody is
+-- ever told they ought to.
+INSERT INTO pattern VALUES
+ ('washstand-name','{noun:washstand}'),
+ ('washstand-detail','{phrase:washstand-mirror}, and {phrase:washstand-touch}'),
+ ('bath-word','{noun:bath}'),
+ ('wash-walk','You go over to wash.'),
+ ('wash-done','You wash your hands. {phrase:wash-done}'),
+ ('wash-offer','You could wash your hands before you eat.'),
+ ('bathe-begin','You get into the {bath}. {phrase:bathe-water}'),
+ ('bathe-finish','You dry off and dress. {phrase:bathe-after}'),
+ ('long-keep-bathing','{phrase:bathe-keep}'),
+ ('long-stop-bathing','You get out, and dry off in a hurry.'),
+ ('mirror-look','You look in the mirror. {look}'),
+ ('mirror-tidy','{phrase:mirror-tidy}'),
+ ('mirror-weary','{phrase:mirror-weary}'),
+ ('mirror-low','{phrase:mirror-low}'),
+ ('mirror-bright','{phrase:mirror-bright}'),
+ ('mirror-grubby','{phrase:mirror-grubby}'),
+ ('mirror-plain','{phrase:mirror-plain}'),
+ ('mirror-like','{phrase:mirror-like}'),
+ ('mirror-dislike','{phrase:mirror-dislike}'),
+ ('fail-wash-none','There''s nowhere for you to wash here. There''s a place at home, at work, and wherever you can sit down to eat or drink.'),
+ ('fail-bathe-home','You can only do that at home.'),
+ ('fail-bathe-taken','Someone''s in there. You''ll have to wait.'),
+ ('fail-wash-args','Just say wash, have a bath, look at myself or tidy my hair.');
+INSERT INTO slot_word VALUES
+ ('noun','washstand','washstand','{}'),('noun','washstand','basin','{}'),
+ ('noun','washstand','sink','{"era":"present"}'),('noun','washstand','sink','{"era":"future"}'),('noun','washstand','jug and bowl','{"era":"historical"}'),
+ ('noun','bath','bath','{}'),('noun','bath','tin bath','{"era":"historical"}'),('noun','bath','hip bath','{"era":"historical"}'),
+ ('noun','bath','shower','{"era":"present"}'),('noun','bath','shower','{"era":"future"}'),
+ ('phrase','washstand-mirror','a round mirror hangs over it','{}'),('phrase','washstand-mirror','there’s a mirror above, a little spotted at the edges','{}'),('phrase','washstand-mirror','a small square mirror is propped behind it','{}'),('phrase','washstand-mirror','an oval mirror hangs over it, not quite straight','{}'),
+ ('phrase','washstand-touch','a cake of soap sits in a saucer','{}'),('phrase','washstand-touch','the soap smells of lemons','{}'),('phrase','washstand-touch','a striped towel hangs beside it','{}'),('phrase','washstand-touch','someone has left a comb','{}'),('phrase','washstand-touch','there’s a chip in the rim','{}'),
+ ('phrase','wash-done','The water’s cold, and wakes you up.','{}'),('phrase','wash-done','The soap’s down to a sliver.','{}'),('phrase','wash-done','You dry them on the towel.','{}'),('phrase','wash-done','You get under the nails too.','{}'),('phrase','wash-done','That’ll do.','{}'),
+ ('phrase','bathe-water','The water’s just hot enough.','{}'),('phrase','bathe-water','The water’s too hot, and then it isn’t.','{}'),('phrase','bathe-water','The steam gets into everything.','{}'),('phrase','bathe-water','The pipes knock twice and then behave.','{"era":"present"}'),('phrase','bathe-water','It took three kettles, and it was worth it.','{"era":"historical"}'),
+ ('phrase','bathe-keep','You stay in the warm a little longer.','{}'),('phrase','bathe-keep','You wash your hair.','{}'),('phrase','bathe-keep','You think about nothing much.','{}'),
+ ('phrase','bathe-after','You feel a good deal better for it.','{}'),('phrase','bathe-after','You smell of soap.','{}'),('phrase','bathe-after','Everything seems a bit more possible.','{}'),('phrase','bathe-after','Your fingers have gone wrinkly.','{}'),
+ ('phrase','mirror-tidy','You wet the comb and tidy your hair at the mirror.','{}'),('phrase','mirror-tidy','You tidy your hair at the mirror, as far as it lets you.','{}'),('phrase','mirror-tidy','You put your hair to rights, and straighten your collar.','{}'),
+ ('phrase','mirror-weary','You look tired round the eyes.','{}'),('phrase','mirror-weary','You look as if you could sleep standing up.','{}'),('phrase','mirror-weary','It’s been a long day, and it shows.','{}'),
+ ('phrase','mirror-low','You’ve looked happier.','{}'),('phrase','mirror-low','You try a smile. It doesn’t stay.','{}'),('phrase','mirror-low','There’s a crease between the eyebrows that won’t smooth out.','{}'),
+ ('phrase','mirror-bright','You look well.','{}'),('phrase','mirror-bright','There’s a bit of colour in your cheeks.','{}'),('phrase','mirror-bright','You catch yourself smiling.','{}'),
+ ('phrase','mirror-grubby','There’s a smudge from work on your cheek.','{}'),('phrase','mirror-grubby','You’ve brought some of the day’s work home on your face.','{}'),
+ ('phrase','mirror-plain','You look much as you did yesterday.','{}'),('phrase','mirror-plain','Yes, that’s you.','{}'),('phrase','mirror-plain','Nothing has changed since you last looked.','{}'),
+ ('phrase','mirror-like','You’re rather pleased with what you see.','{}'),('phrase','mirror-like','Not bad at all.','{}'),('phrase','mirror-like','You give yourself a nod.','{}'),
+ ('phrase','mirror-dislike','You look away first.','{}'),('phrase','mirror-dislike','You wish you hadn’t looked.','{}'),('phrase','mirror-dislike','You decide it’s the light.','{}');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('wash','your hands: before a meal, or after messy work'),
+ ('have a bath','takes a while, at home, and does you good'),
+ ('look at myself','see how you look in the mirror'),
+ ('tidy my hair','at the mirror');

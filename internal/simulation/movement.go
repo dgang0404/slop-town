@@ -116,6 +116,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	if a, ok := b.extraActivity(action); ok {
 		return b.planActivity(view.ObserverID, actor, p, a)
 	}
+	if action == ActionUse && p.ByName && args == (ActionArgs{Target: "mirror"}) && !b.carriesMirror(view.ObserverID) {
+		return b.planWash(view.ObserverID, actor, ActionMirror, false) // The one on the wall (washing.go).
+	}
 	switch action {
 	case ActionApply:
 		if p.ByName || args != (ActionArgs{}) {
@@ -185,6 +188,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-toilet-args", "Going to the toilet takes no arguments.")
 		}
 		return b.goToToilet(view.ObserverID, actor) // toilet.go
+	case ActionWash, ActionBathe, ActionMirror:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) || args.Body != "" && (action != ActionMirror || args.Body != "tidy") {
+			return spatialEffect{}, b.invalidRequest("fail-wash-args", "Just say wash, have a bath, look at myself or tidy my hair.")
+		}
+		return b.planWash(view.ObserverID, actor, action, args.Body == "tidy") // washing.go
 	case ActionSearch:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-search-args", "Search takes no arguments.")
@@ -203,7 +211,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot = 0, 0, true, false
 		actor.HiddenBehind = ""
-		message := b.restMessage(view.ObserverID)
+		message := b.restMessage(view.ObserverID) + b.washOffer(view.ObserverID, actor)
 		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
 	case ActionWork:
 		if p.ByName || !validTaskMode(args.Stream) || args.Until != "" && args.Until != "shift" || args != (ActionArgs{Stream: args.Stream, Task: args.Task, Body: args.Body, Until: args.Until}) {
