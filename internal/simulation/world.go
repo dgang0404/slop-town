@@ -416,6 +416,7 @@ type Town struct {
 	ClockRules           int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
 	Difficulty           string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
 	Vegan                bool                       `json:",omitempty"` // All its food is vegan (vegan.go).
+	Self                 *Self                      `json:",omitempty"` // Who the player asked to be, or nil (self.go).
 	Contests             map[string]Contest         `json:",omitempty"`
 	SportSkills          map[string]map[string]int  `json:",omitempty"`
 
@@ -451,6 +452,9 @@ type TownSetup struct {
 	// Background and Reason are who the player is and why they're in town, by
 	// ID; the seed picks either that is empty (player_identity.go).
 	Background, Reason string
+	// Self is who the player asked to be; the seed picks the rest (self.go).
+	Self       *Self
+	Identities func() ([]catalog.CastIdentity, []string, error) `json:"-"` // The identities and attractions to choose from.
 	// Vegan is a town whose food is all vegan, for everyone in it (vegan.go).
 	Vegan    bool
 	noPlaces []string // The kinds of place it doesn't have.
@@ -540,6 +544,12 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		held := *setup.Content // A copy: making the town writes its street list, and the same lists may make another town.
 		b.Content = &held      // Before the home and the quest, which draw from its lists.
 	}
+	if err == nil && b != nil && !setup.Self.empty() {
+		if err := setup.Self.validate(b.goalList()); err != nil {
+			return nil, err
+		}
+		b.Self = setup.Self // Before the families, the goals and the home, which draw from it (self.go).
+	}
 	if err == nil && b != nil {
 		err = b.applyStreetBusinesses(setup)
 	}
@@ -567,7 +577,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		}
 		b.addLaw(office)      // Its station after the shops.
 		b.addWorkplaceEntry() // Last on the list, with a plot like theirs (workplace_floor.go).
-		b.homeKind = homeFor(difficulty)
+		if b.homeKind = homeFor(difficulty); b.asked().Home != "" {
+			b.homeKind = b.Self.Home
+		}
 		b.addStreet()
 		if err := b.furnishWorkplace(setup, clock); err != nil {
 			return nil, err
@@ -902,6 +914,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validatePhrases(); err != nil {
+		return err
+	}
+	if err := b.Self.validate(b.goalList()); err != nil {
 		return err
 	}
 	if err := b.validatePlayerIdentity(); err != nil {

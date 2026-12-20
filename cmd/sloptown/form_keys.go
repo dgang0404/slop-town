@@ -30,10 +30,12 @@ const (
 type formScreen struct {
 	page  string
 	left  *formPlace // Where the player was before the question about age.
+	in    string     // The folded choices that are open, or "".
+	outer int        // The row they were opened from.
 	at    int        // The row of the form.
 	open  string     // The title of the field that's open, or "".
 	box   int        // The row in the open field.
-	typed string     // A number being typed.
+	typed string     // A number or words being typed.
 	drawn int        // Lines on the screen now.
 	cols  func() (int, int)
 	out   io.Writer
@@ -75,10 +77,13 @@ func (s *formScreen) read(form func() *view.StartForm, menu menuSource) (string,
 			} else if len(f.Fields) == 1 { // A look at the town: Enter begins.
 				s.at = 1
 			}
-			s.left = nil
+			s.left, s.in = nil, ""
 			if f.Page == "adult" {
 				s.left = &was
 			}
+		}
+		if fold := fieldNamed(f, s.in); fold != nil {
+			f = &view.StartForm{Page: f.Page, Title: fold.Title, Note: f.Note, Fields: fold.Fields, Buttons: []view.StartOption{{Label: "Back", Value: backWord}}}
 		}
 		field := fieldNamed(f, s.open)
 		s.draw(f, field)
@@ -106,7 +111,12 @@ func (s *formScreen) read(form func() *view.StartForm, menu menuSource) (string,
 			}
 			return "", ev.Err
 		}
-		if line, err := s.press(f, field, ev); line != "" || err != nil {
+		line, err := s.press(f, field, ev)
+		if line == backWord {
+			s.in, s.at, s.typed = "", s.outer, ""
+			continue
+		}
+		if line != "" || err != nil {
 			return line, err
 		}
 	}
@@ -118,17 +128,22 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 	row := &s.at
 	if field != nil {
 		rows, row = len(field.Options)+1, &s.box // The boxes, then Done.
-		if field.Number != nil {
+		if field.Number != nil || field.Text != nil {
 			rows++
 		}
 	}
 	// The number under the cursor: the open field's own row, or a closed field's.
 	var number *view.StartNumber
+	var text *view.StartText
 	switch {
 	case field != nil && s.box == len(field.Options):
-		number = field.Number
+		number, text = field.Number, field.Text
 	case field == nil && s.at < len(f.Fields):
-		number = f.Fields[s.at].Number
+		number, text = f.Fields[s.at].Number, f.Fields[s.at].Text
+	}
+	if text != nil && ev.Key == keyboard.KeySpace && s.typed != "" {
+		s.typed += " "
+		return "", nil
 	}
 	switch ev.Key {
 	case keyboard.KeyCtrlC, keyboard.KeyCtrlD:
@@ -139,6 +154,8 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 			s.typed = ""
 		case field != nil:
 			s.open = ""
+		case s.in != "":
+			return backWord, nil
 		case f.Page == "adult":
 			return f.Buttons[len(f.Buttons)-1].Value, nil // No.
 		default:
@@ -155,7 +172,8 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 		}
 	case keyboard.KeyBackspace, keyboard.KeyBackspace2:
 		if s.typed != "" {
-			s.typed = s.typed[:len(s.typed)-1]
+			r := []rune(s.typed)
+			s.typed = string(r[:len(r)-1])
 		}
 	case keyboard.KeyEnter, keyboard.KeyCtrlJ, keyboard.KeySpace:
 		if s.typed != "" && number != nil {
@@ -163,7 +181,16 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 			s.typed = ""
 			return line, nil
 		}
+		if s.typed != "" && text != nil {
+			line := text.Command + " " + strings.TrimSpace(s.typed)
+			s.typed = ""
+			return line, nil
+		}
 		if field == nil {
+			if s.at < len(f.Fields) && f.Fields[s.at].Fields != nil {
+				s.in, s.outer, s.at = f.Fields[s.at].Title, s.at, 0
+				return "", nil
+			}
 			if s.at >= len(f.Fields) {
 				return f.Buttons[s.at-len(f.Fields)].Value, nil
 			}
@@ -178,6 +205,7 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 		switch {
 		case s.box < len(field.Options):
 			return field.Options[s.box].Value, nil
+		case text != nil: // Waiting for the words.
 		case number != nil:
 			if number.Max > 0 { // With only Down and Enter, each press slides it on.
 				if !number.On {
@@ -190,6 +218,9 @@ func (s *formScreen) press(f *view.StartForm, field *view.StartField, ev keyboar
 		}
 	default:
 		if number != nil && unicode.IsDigit(ev.Rune) && ev.Rune < 128 && len(s.typed) < 18 {
+			s.typed += string(ev.Rune)
+		}
+		if text != nil && (unicode.IsLetter(ev.Rune) || s.typed != "" && unicode.IsPrint(ev.Rune)) && len([]rune(s.typed)) < 40 {
 			s.typed += string(ev.Rune)
 		}
 	}
@@ -217,6 +248,16 @@ func slider(n *view.StartNumber, bar int) string {
 	at := int((n.Now - n.Min) * int64(bar-1) / max(1, n.Max-n.Min))
 	at = min(max(at, 0), bar-1)
 	return fmt.Sprintf("%d %s●%s %d", n.Min, strings.Repeat("━", at), strings.Repeat("─", bar-1-at), n.Max)
+}
+
+// backWord leaves the folded choices. It's never sent to the game.
+const backWord = "\x00back"
+
+func (s *formScreen) textNow(t *view.StartText, here bool) string {
+	if here && s.typed != "" {
+		return s.typed + "_"
+	}
+	return t.Now
 }
 
 func box(ticked bool) string {
@@ -274,6 +315,9 @@ func (s *formScreen) lines(f *view.StartForm, field *view.StartField, cols, rows
 				all = append(all, "Type a number: "+s.numberRow(n, here, bar))
 			}
 		}
+		if field.Text != nil {
+			all = append(all, field.Text.Label+" "+s.textNow(field.Text, s.box == len(field.Options)))
+		}
 		all = append(all, "Done")
 		show := min(formRows, max(3, rows-9))
 		from := min(max(0, s.box-show/2), max(0, len(all)-show))
@@ -294,6 +338,9 @@ func (s *formScreen) lines(f *view.StartForm, field *view.StartField, cols, rows
 				help = "Left/Right: slide, or type a number · Esc: back"
 			}
 		}
+		if field.Text != nil && s.box == len(field.Options) {
+			help = "Type it, then Enter · Esc: back"
+		}
 		line(false, help)
 		return out
 	}
@@ -310,7 +357,10 @@ func (s *formScreen) lines(f *view.StartForm, field *view.StartField, cols, rows
 		if n := c.Number; n != nil && (n.On || here && s.typed != "") {
 			says = s.numberRow(n, here, bar)
 		}
-		line(here, fmt.Sprintf("  %-18s %s", c.Title, says))
+		if c.Text != nil && here && s.typed != "" {
+			says = s.typed + "_"
+		}
+		line(here, fmt.Sprintf("  %-20s %s", c.Title, says))
 	}
 	if len(f.Fields) > 0 {
 		line(false, "")
@@ -323,6 +373,12 @@ func (s *formScreen) lines(f *view.StartForm, field *view.StartField, cols, rows
 		line(false, f.Note)
 	}
 	help := "Up/Down: move · Enter: choose · Esc: type instead"
+	if s.in != "" {
+		help = "Up/Down: move · Enter: choose · Esc: back"
+	}
+	if s.at < len(f.Fields) && f.Fields[s.at].Text != nil {
+		help = "Enter: open · or type it, then Enter"
+	}
 	if s.at < len(f.Fields) && f.Fields[s.at].Number != nil {
 		help = "Enter: open · type a number, then Enter"
 		if f.Fields[s.at].Number.Max > 0 {

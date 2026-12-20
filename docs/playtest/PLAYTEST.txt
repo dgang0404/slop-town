@@ -41,7 +41,8 @@ Playing
 
 First choose what kind of town you'd like, or press "See the town" and let the
 seed choose. The packs, such as the murder mystery, are only in a town if you
-tick them.
+tick them. Under "You" you can also say who you are, from your name to your
+shadow sides, or leave any of it to the seed.
 
 On the page, use the buttons, the arrow keys to walk, or A to act. In the text
 window, press Up or Down to see what you can do and Enter to choose it. In

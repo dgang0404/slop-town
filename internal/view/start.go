@@ -27,6 +27,15 @@ type StartField struct {
 	Many    bool          `json:"many,omitempty"` // Any number of boxes, not just one.
 	Options []StartOption `json:"options,omitempty"`
 	Number  *StartNumber  `json:"number,omitempty"`
+	Text    *StartText    `json:"text,omitempty"`
+	Fields  []StartField  `json:"fields,omitempty"` // Choices of its own, folded away until they're wanted.
+}
+
+// StartText is a word or two of the player's own, such as a name.
+type StartText struct {
+	Command string `json:"command"` // Sent with the words after it.
+	Label   string `json:"label"`
+	Now     string `json:"now"`
 }
 
 // StartOption is a box or a button, and the command it sends.

@@ -141,9 +141,13 @@ func (c newGameChoice) field(p *newGamePicks) view.StartField {
 		f.Number = &view.StartNumber{Command: "seed", Label: "The same seed and choices make the same town again:", Now: p.seed, On: true}
 		return f
 	}
+	f.Many = c.many
 	f.Options = []view.StartOption{{Label: "Let the seed choose", Value: c.word + " " + seedsPick, Ticked: now == ""}}
 	for _, o := range c.options {
-		f.Options = append(f.Options, view.StartOption{Label: capitalized(o.label), Value: c.word + " " + o.value, Ticked: o.value == now})
+		f.Options = append(f.Options, view.StartOption{Label: capitalized(o.label), Value: c.word + " " + o.value, Ticked: o.value == now || c.ticked(p, o.value)})
+	}
+	if c.own {
+		f.Text = &view.StartText{Command: c.word, Label: c.ask + ":", Now: now}
 	}
 	if c.most > 0 {
 		n, err := strconv.Atoi(now)
@@ -162,7 +166,15 @@ func (p *newGamePicks) form(choices []newGameChoice) *view.StartForm {
 	}
 	f := &view.StartForm{Page: "choices", Title: startTitle, Note: p.note}
 	for _, c := range choices {
-		f.Fields = append(f.Fields, c.field(p))
+		if c.word == "background" { // Who they are comes before what they do.
+			f.Fields = append(f.Fields, foldField(p, choices, foldIdentity))
+		}
+		if c.fold == "" {
+			f.Fields = append(f.Fields, c.field(p))
+		}
+	}
+	for _, fold := range selfFolds[1:] {
+		f.Fields = append(f.Fields, foldField(p, choices, fold))
 	}
 	order := []string{"The town", "You", "How it plays"}
 	slices.SortStableFunc(f.Fields, func(a, b view.StartField) int {

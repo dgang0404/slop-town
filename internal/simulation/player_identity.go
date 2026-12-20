@@ -38,6 +38,9 @@ func (setup TownSetup) addPlayerIdentity(b *Town) error {
 		}
 		profile.RoleID, profile.Role = roles[i].ID, roles[i].Label
 	}
+	if p, ok := givenPronouns[b.asked().Pronouns]; ok { // self.go
+		profile.Subject, profile.Object, profile.Possessive = p[0], p[1], p[2]
+	}
 	if err := setup.addArrival(b); err != nil {
 		return err
 	}
@@ -101,6 +104,12 @@ func (b *Town) drawPlayerName() (string, error) {
 		if first, _, ok := strings.Cut(name, " "); ok && e.Kind == Actor {
 			usedFirst[first] = true
 		}
+	}
+	if name := b.asked().Name; name != "" { // self.go
+		if used[name] {
+			return "", ErrNameTaken
+		}
+		return name, nil
 	}
 	for try := range uint64(firstNameTries + 16) {
 		first := given[seededSample(b.Seed, "player/name/given", try)%uint64(len(given))]

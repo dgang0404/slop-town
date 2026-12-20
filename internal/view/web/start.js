@@ -8,6 +8,7 @@ const start = document.getElementById("start");
 let drawn = ""; // The form on the screen now, to leave it alone when nothing changed.
 let page = "";
 let held = false; // A slider is being moved.
+const open = new Set(); // The folded choices the player has opened.
 
 function make(tag, props = {}, ...inside) {
   const node = Object.assign(document.createElement(tag), props);
@@ -40,7 +41,22 @@ function numberRow(n, send) {
   return make("label", {className: "start-number" + (n.on ? "" : " off")}, n.label, input, now);
 }
 
+function textRow(t, send) {
+  const input = make("input", {type: "text", value: t.now, name: t.command, maxLength: 40, autocomplete: "off"});
+  input.dataset.key = t.command + " text";
+  input.onchange = () => { if (input.value.trim()) send(`${t.command} ${input.value.trim()}`); };
+  return make("label", {className: "start-number"}, t.label, input);
+}
+
 function fieldBox(field, send) {
+  if (field.fields) { // Folded until it's wanted: there can be a lot in it.
+    const fold = make("details", {className: "start-fold", open: open.has(field.title)});
+    const title = make("summary", {}, field.title + ": ", make("span", {}, field.says));
+    title.dataset.key = field.title;
+    fold.append(title, ...field.fields.map(inner => fieldBox(inner, send)));
+    fold.ontoggle = () => fold.open ? open.add(field.title) : open.delete(field.title);
+    return fold;
+  }
   const set = make("fieldset", {className: "start-field" + (field.number && !field.number.max ? " one-row" : "")});
   set.append(make("legend", {}, field.title + ": ", make("span", {}, field.says)));
   const boxes = make("div", {className: "start-boxes"});
@@ -58,6 +74,7 @@ function fieldBox(field, send) {
   }
   set.append(boxes);
   if (field.number) set.append(numberRow(field.number, send));
+  if (field.text) set.append(textRow(field.text, send));
   return set;
 }
 

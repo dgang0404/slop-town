@@ -140,10 +140,15 @@ func (b *Town) preview() []string {
 		if b.Arrival != nil {
 			intro += " " + b.Arrival.Line
 		}
+		if drawn := b.attractionLine(); drawn != "" {
+			intro += " " + drawn
+		}
 		lines = append(lines, intro)
 	}
 	you := b.phrase("preview-arrived-unknown", "You've just arrived in town, and nobody here knows you yet.")
-	if b.startsAsResident() {
+	if b.knownAtWorkOnly() {
+		you = b.phrase("preview-arrived-work", "You've lived here a while, and know the people you work with.")
+	} else if b.startsAsResident() {
 		you = b.phrase("preview-arrived-known", "You've lived here a while, and know most faces.") // On easy, everyone is known from the start (known_before.go).
 	}
 	if g, ok := b.hoping(b.playerID()); ok {

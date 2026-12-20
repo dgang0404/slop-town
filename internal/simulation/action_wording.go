@@ -18,7 +18,7 @@ var questPhraseIDs = []string{
 
 var dialoguePhraseIDs = []string{
 	"help-intent", "give-base", "give-errand-thanks", "give-reward-thanks",
-	"preview-arrived-unknown", "preview-arrived-known", "intro-already-knows", "intro-self-to",
+	"preview-arrived-unknown", "preview-arrived-known", "preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one", "intro-already-knows", "intro-self-to",
 }
 
 var talkMenuPhraseIDs = []string{

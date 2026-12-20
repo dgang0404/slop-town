@@ -334,7 +334,7 @@ func (b *Town) homePlace(cell CellPosition) PerceptionKind {
 
 // addHome gives the player the home their level comes with.
 func (b *Town) addHome() {
-	kind := homeFor(b.Difficulty)
+	kind := b.playerHome()
 	if kind == "" {
 		return
 	}
@@ -453,13 +453,13 @@ func (b *Town) goOut(actorID string, actor SpatialEntity) (spatialEffect, *actio
 func (b *Town) validHome() error {
 	h := b.Home
 	if h == nil {
-		if homeFor(b.Difficulty) != "" {
+		if b.playerHome() != "" {
 			return fmt.Errorf("missing player home")
 		}
 		return nil
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if h.Kind == "" || h.Kind != homeFor(b.Difficulty) || h.Owner != prefix+"player" || b.Entities[h.Owner].Kind != Actor ||
+	if h.Kind == "" || h.Kind != b.playerHome() || h.Owner != prefix+"player" || b.Entities[h.Owner].Kind != Actor ||
 		h.FloorID != prefix+h.Kind || h.FloorID == b.FloorID {
 		return fmt.Errorf("invalid home")
 	}

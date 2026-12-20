@@ -90,6 +90,9 @@ func (b *Town) giveMoney() {
 		if b.isChild(id) {
 			least, most = pocketLeast, pocketMost
 		}
+		if id == b.playerID() {
+			least, most = b.askedPurse(least, most) // self.go
+		}
 		e.Money = least + int64(seededSample(b.Seed, "money/purse/"+id, 0)%uint64(most-least+1))
 		b.Entities[id] = e
 	}

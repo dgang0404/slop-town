@@ -37,6 +37,9 @@ func TestMenuPicksMatchTheFlags(t *testing.T) {
 			[]string{"-seed", "7", "-town", "village", "-businesses", "3", "-food", "vegan", "-difficulty", "hard", "-background", "drifter", "-reason", "letter"}},
 		{"choose everything\nseed 9\nsize 12\nbusinesses seed\nfood everything\ndifficulty easy\nbackground visitor\nreason work\nsee the town\n",
 			[]string{"-seed", "9", "-town", "12", "-food", "everything", "-difficulty", "easy", "-background", "visitor", "-reason", "work"}},
+		{"size 30\ndifficulty hard\nname ana kim\npronouns she\nidentity trans woman\nattraction people of any gender\nwarm high\nnerves low\nshadow flare\nshadow control\nshadow flare\ncharm high\nhobby painting\nhobby music\nhope learned\nhome house\nmoney high\nknown everyone\nsee the town\n",
+			[]string{"-town", "30", "-difficulty", "hard", "-you", "name Ana Kim", "-you", "pronouns she", "-you", "identity trans woman", "-you", "attraction people of any gender", "-you", "warm high", "-you", "nerves low",
+				"-you", "shadow control", "-you", "charm high", "-you", "hobby music", "-you", "hobby painting", "-you", "hope learned", "-you", "home house", "-you", "money high", "-you", "known everyone"}},
 	} {
 		dir := t.TempDir()
 		playSave(t, filepath.Join(dir, "menu.sqlite"), tc.lines+"job seed\nquit\n")
@@ -65,16 +68,19 @@ func TestEveryNewGamePick(t *testing.T) {
 			t.Fatal(c.word, items)
 		}
 		for _, i := range items[1:] {
-			if i.ask != "" {
+			if i.ask != "" || c.many && i.value == c.word+" "+nextWord {
 				continue
 			}
 			value := strings.TrimPrefix(i.value, c.word+" ")
+			if c.many {
+				c.set(p, "") // One at a time here: some can only have so many.
+			}
 			if err := c.set(p, value); err != nil || c.now(p) != value || strings.Contains(c.says(p), "seed's choice") {
 				t.Error(i.value, err, c.says(p))
 			}
 		}
 		was := c.now(p)
-		if err := c.set(p, "nonsense"); err == nil || c.now(p) != was {
+		if err := c.set(p, "nonsense 12"); err == nil || c.now(p) != was {
 			t.Error(c.word, "took nonsense")
 		}
 		if err := c.set(p, ""); err != nil || c.word != "seed" && c.now(p) != "" {

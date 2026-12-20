@@ -205,6 +205,12 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 .start-field.one-row > * { margin: 0 }
 .start-field.one-row .start-boxes { display: block }
 .start-number input[type=number] { font: inherit; width: 13em; padding: 7px 9px; background: #19221f; color: inherit; border: 1px solid var(--line); border-radius: 4px }
+.start-number input[type=text] { font: inherit; flex: 1 1 220px; max-width: 24em; min-width: 0; padding: 7px 9px; background: #19221f; color: inherit; border: 1px solid var(--line); border-radius: 4px }
+.start-fold { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 10px; padding: 0 10px }
+.start-fold summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; padding: 6px 8px; font-weight: bold; cursor: pointer }
+.start-fold summary::before { content: "▸"; color: var(--muted) }
+.start-fold[open] summary::before { content: "▾" }
+.start-fold summary span { font-weight: normal; color: var(--amber) }
 #start-note { min-height: 1.5em; padding: 4px 6px; color: var(--amber) }
 #start-buttons { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 6px 0; border-top: 1px solid var(--line) }
 #start-buttons button { min-height: 44px }
