@@ -115,6 +115,9 @@ A livelier town (owner, 19 December 2026):
 
 - All four towns moved the same way in every row. Hobby practice and football fell in all four. Shops had their keepers as before. 900 minutes in a large town took about 16 seconds against 15: more people out and talking, and no one slow spot.
 - The tests found three faults in it, now fixed: the baker baked when she called at her workplace on a day off (`jobs.go`); people spent their free afternoon at their own workplace (`outings.go`); and talk at a table wasn't remembered, so the same two could chat again minutes later (`small_talk.go`, `second_table.go`).
+- **Rest first** (owner, 19 December 2026; `days_off.go`, `outings.go`). The second outing took no account of endurance, physical or emotional: of 195 in two large towns, 12 set off with tired legs and 10 worn out by people. Now someone with tired legs, or short of sleep, sits at home for a seeded 15 to 45 minutes first; still short of sleep, they stay in. Someone worn out by people stays in or takes a walk, unless they're outgoing, since company helps them recover. The player decides for themselves.
+  - Measured again: of 194, none set off with tired legs. Nine were still worn out: outgoing people, or out for a walk. The share of the day people spend worn out didn't fall (7.8%, against 7.3%).
+  - The same four towns stayed as lively: 60% at home, 18% out, 2.4% sitting down in town, 0.6 places with three or more visitors, 10,644 conversations, 1,532 introductions, 8,432 moves in games and sports, 1,668 of hobby practice and 155 of football.
 - **Found, not from this:** `TestTownsfolkTalkAtTheTeaRoomTable`, a long test the short run skips, fails on `main` too: in seed 1's large town nobody sits at a tea room's table by one o'clock. For the next full check.
 
 Still open:

@@ -61,6 +61,9 @@ func TestDaysOff(t *testing.T) {
 				b.now = 0
 				key := fmt.Sprint(townDay(tick), id)
 				if !seconds[key] { // Just setting off.
+					if b.tooTired(e) {
+						t.Fatal("went out again without a rest", id)
+					}
 					b.now = tick
 					_, _, from, to, works := b.workShiftOf(id)
 					if m := b.ClockMinute(tick); works && !b.offWork(id, townDay(tick)) && m >= from && m < to {
@@ -117,5 +120,57 @@ func TestADayOffIsNotWorked(t *testing.T) {
 	}
 	if worked == 0 || free == 0 {
 		t.Fatal("worked", worked, "free", free)
+	}
+}
+
+// Someone with tired legs sits down at home before going out again, and
+// someone short of sleep stays in. Someone worn out by people stays home or
+// walks alone, unless they're outgoing.
+func TestTheTiredRestBeforeGoingOutAgain(t *testing.T) {
+	t.Parallel()
+	b := townOf(t, 7, TownTown, 0, nil).town
+	quiet, company := map[string]int{}, 0
+	for k := 1; k <= b.townsfolkCount(); k++ {
+		id := b.TownsfolkID(k)
+		day := int64(2)
+		start := (day-1)*minutesPerDay + b.secondOutStart(id, day) - dayStartMinute
+		later := start + b.minutesOf(id, restFirst)
+		if later-start >= outingWindow {
+			t.Fatal("rests too long to go out", id)
+		}
+		e := b.Entities[id]
+		e.Placement, e.Seated, e.Fatigue, e.Exhausted = Placement{Cell: b.homeOf(id).Entry}, false, 0, false
+		e.VisitedDay, e.VisitUntil, e.SecondOutDay = day, 0, 0
+		goes := func(e SpatialEntity, tick int64) bool { _, ok := b.secondOuting(id, e, tick); return ok }
+		if b.sitsFirst(id, e, start) || !goes(e, start) {
+			t.Fatal("not tired, but didn't set off", id)
+		}
+		tired := e
+		tired.Fatigue = fatigueLimit
+		if !b.sitsFirst(id, tired, start) || goes(tired, start) {
+			t.Fatal("tired, but didn't sit down first", id)
+		}
+		rested := e
+		rested.Seated = true
+		if goes(rested, later-1) || !goes(rested, later) {
+			t.Fatal("didn't go out after the rest", id)
+		}
+		rested.Exhausted = true
+		if goes(rested, later) {
+			t.Fatal("went out short of sleep", id)
+		}
+		e.SecondOutDay, e.SocialWear, e.SocialWearFade = day, e.EmotionalEndurance, 1
+		b.Entities[id] = e
+		switch place := b.chooseOuting(id, start); {
+		case e.Outgoing < outgoingLevel && place != outingHome && place != outingWalk:
+			t.Fatal("worn out by people, and went to", place, id)
+		case e.Outgoing < outgoingLevel:
+			quiet[place]++
+		case place != outingHome && place != outingWalk:
+			company++
+		}
+	}
+	if quiet[outingHome] == 0 || quiet[outingWalk] == 0 || company == 0 {
+		t.Fatal("quiet", quiet, "company", company)
 	}
 }

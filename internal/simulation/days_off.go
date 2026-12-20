@@ -72,15 +72,47 @@ func (b *Town) offWork(id string, day int64) bool {
 	return false
 }
 
+// restFirst is how long someone whose legs are tired sits at home before the
+// afternoon outing. It ends within the hour they have to set off in
+// (outingWindow).
+var restFirst = seededNumber{"rest first", 15, 45}
+
+// tooTired reports whether someone needs a rest before going out again: their
+// legs are tired, or they're short of sleep.
+func (b *Town) tooTired(e SpatialEntity) bool { return e.Fatigue >= fatigueLimit || b.exhausted(e) }
+
+// secondDue reports whether someone's afternoon outing is still to come, and
+// they're at home to start it.
+func (b *Town) secondDue(id string, e SpatialEntity, tick int64) bool {
+	day := townDay(tick)
+	return e.SecondOutDay != day && e.VisitedDay >= day && tick >= e.VisitUntil && b.homeAt(e.Placement.Cell) == b.homeOf(id)
+}
+
+// sitsFirst reports whether someone about to go out again sits down at home
+// instead, for now.
+func (b *Town) sitsFirst(id string, e SpatialEntity, tick int64) bool {
+	return !e.Seated && b.tooTired(e) && b.ClockMinute(tick) == b.secondOutStart(id, townDay(tick)) && b.secondDue(id, e, tick)
+}
+
+// wantsQuiet reports whether people have worn someone out for the afternoon:
+// they stay in, or walk on their own. An outgoing person recovers in company,
+// so they go where they like (emotional_endurance.go).
+func (b *Town) wantsQuiet(id string, day int64) bool {
+	e := b.Entities[id]
+	return e.SecondOutDay == day && b.wornOut(e) && e.Outgoing < outgoingLevel
+}
+
 // secondOuting starts the day's afternoon outing: once, after the first,
-// from home, at the seeded minute. It clears the day's outing so a new one
-// is chosen (outings.go).
+// from home, at the seeded minute, or after a rest if they were tired then.
+// Someone still short of sleep stays in. It clears the day's outing so a new
+// one is chosen (outings.go).
 func (b *Town) secondOuting(id string, e SpatialEntity, tick int64) (SpatialEntity, bool) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
-	if e.SecondOutDay == day || e.VisitedDay < day || tick < e.VisitUntil || b.homeAt(e.Placement.Cell) != b.homeOf(id) {
+	start := b.secondOutStart(id, day)
+	if minute != start && (!e.Seated || minute != start+b.minutesOf(id, restFirst)) {
 		return e, false
 	}
-	if minute != b.secondOutStart(id, day) {
+	if b.tooTired(e) || !b.secondDue(id, e, tick) {
 		return e, false
 	}
 	e.SecondOutDay, e.Outing, e.OutingDay, e.VisitedDay, e.VisitUntil = day, "", 0, day-1, 0
