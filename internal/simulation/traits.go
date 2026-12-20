@@ -94,6 +94,11 @@ func (b *Town) startingTrait(id, name string) int {
 	if id == b.playerID() && (!b.sized() || b.Town == "") {
 		return traitMiddle
 	}
+	if id == b.playerID() {
+		if asked := b.askedLevel(name); asked != 0 { // self.go
+			return asked
+		}
+	}
 	return b.seededTrait(id, name)
 }
 

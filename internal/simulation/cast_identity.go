@@ -33,6 +33,11 @@ func (setup TownSetup) seedCastIdentity(b *Town) error {
 		if err != nil {
 			return err
 		}
+		if id == b.playerID() {
+			if identity, err = setup.askIdentity(b, identity); err != nil { // self.go
+				return err
+			}
+		}
 		actor.Identity = identity.Label
 		actor.IdentityPhrase = identity.Phrase
 		actor.Attraction = identity.Attraction

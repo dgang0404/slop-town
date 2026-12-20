@@ -83,6 +83,14 @@ func (b *Town) shadowMix(id string) (mix shadowMix) {
 		mix[slices.Index(shadowNames[:], name)] = -1
 		pool = slices.DeleteFunc(pool, func(s string) bool { return s == name })
 	}
+	if asked := b.asked().Shadow; len(asked) > 0 && id == b.playerID() { // self.go
+		mix = shadowMix{}
+		for i, name := range shadowNames {
+			if slices.Contains(asked, name) {
+				mix[i] = -1
+			}
+		}
+	}
 	drift := b.Entities[id].ShadowDrift
 	for i, name := range shadowNames {
 		levels := r.Quiet

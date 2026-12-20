@@ -44,7 +44,7 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 			t.Fatal(intro)
 		}
 		for _, line := range town.preview() {
-			if line == intro {
+			if line == intro || line == intro+" "+town.attractionLine() { // The player's own.
 				continue
 			}
 			// A line that already names a partner may follow the name with

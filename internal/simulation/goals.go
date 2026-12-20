@@ -208,6 +208,9 @@ func (b *Town) addGoals() {
 		}
 		e := b.Entities[id]
 		e.Goal = open[seededSample(b.Seed, "goal/"+id, 0)%uint64(len(open))].ID
+		if hope := b.asked().Hope; id == b.playerID() && slices.ContainsFunc(open, func(g Goal) bool { return g.ID == hope }) {
+			e.Goal = hope // self.go
+		}
 		b.Entities[id] = e
 	}
 }

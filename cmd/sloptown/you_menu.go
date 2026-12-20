@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
+	"github.com/dgang0404/slop-town/internal/view"
+)
+
+// Who the player is, for the new-game menu (owner, 19 December 2026: "let the
+// user have the choice to pick" everything that could be seeded). There are a
+// lot of these, so they fold away under four headings. A nature is picked in
+// words, never as a number.
+const (
+	foldIdentity = "Name and identity"
+	foldNature   = "Your nature"
+	foldSkills   = "What you're good at"
+	foldLife     = "Your life"
+)
+
+var selfFolds = []string{foldIdentity, foldNature, foldSkills, foldLife}
+
+const nextWord = "done" // Goes on from a choice with several boxes, in “choose everything”.
+
+// selfChoices are the choices about the player. The packs may bring hopes of
+// their own.
+func selfChoices(packs []string) []newGameChoice {
+	var out []newGameChoice
+	one := func(fold, word, title string, field func(*simulation.Self) *string, options []newGameOption) {
+		out = append(out, newGameChoice{word: word, title: title, fold: fold, options: options,
+			now: func(p *newGamePicks) string { return *field(&p.self) },
+			set: func(p *newGamePicks, v string) error {
+				if v != "" && !slices.ContainsFunc(options, func(o newGameOption) bool { return o.value == v }) {
+					return errors.New("Choose one from the list.")
+				}
+				*field(&p.self) = v
+				return nil
+			}})
+	}
+	several := func(fold, word, title string, most int, field func(*simulation.Self) *[]string, options []newGameOption) {
+		out = append(out, newGameChoice{word: word, title: title, fold: fold, many: true, options: options,
+			now: func(p *newGamePicks) string { return strings.Join(*field(&p.self), ", ") },
+			set: func(p *newGamePicks, v string) error {
+				now := field(&p.self)
+				switch {
+				case v == "":
+					*now = nil
+					return nil
+				case !slices.ContainsFunc(options, func(o newGameOption) bool { return o.value == v }):
+					return errors.New("Choose one from the list.")
+				case slices.Contains(*now, v):
+					*now = slices.DeleteFunc(slices.Clone(*now), func(s string) bool { return s == v })
+				case v == simulation.NoShadow:
+					*now = []string{v}
+				case len(*now) >= most:
+					return fmt.Errorf("That's as many as you can have: %d.", most)
+				default:
+					had := *now
+					*now = nil
+					for _, o := range options { // In the list's order, so the same picks make the same town.
+						if o.value != simulation.NoShadow && (o.value == v || slices.Contains(had, o.value)) {
+							*now = append(*now, o.value)
+						}
+					}
+				}
+				if len(*now) == 0 {
+					*now = nil
+				}
+				return nil
+			}})
+	}
+	level := func(fold, name, title string, low, middle, high string) {
+		one(fold, name, title, nil, []newGameOption{{low, simulation.SelfLow}, {middle, simulation.SelfMiddle}, {high, simulation.SelfHigh}})
+		c := &out[len(out)-1]
+		c.now = func(p *newGamePicks) string { return p.self.Nature[name] }
+		c.set = func(p *newGamePicks, v string) error {
+			if v != "" && !slices.ContainsFunc(c.options, func(o newGameOption) bool { return o.value == v }) {
+				return errors.New("Choose one from the list.")
+			}
+			if v == "" {
+				delete(p.self.Nature, name)
+				return nil
+			}
+			if p.self.Nature == nil {
+				p.self.Nature = map[string]string{}
+			}
+			p.self.Nature[name] = v
+			return nil
+		}
+	}
+
+	out = append(out, newGameChoice{word: "name", title: "Name", fold: foldIdentity, ask: "Your name", askLabel: "A name of your own…", own: true,
+		now: func(p *newGamePicks) string { return p.self.Name },
+		set: func(p *newGamePicks, v string) (err error) {
+			if v != "" {
+				if v, err = simulation.SelfName(v); err != nil {
+					return err
+				}
+			}
+			p.self.Name = v
+			return nil
+		}})
+	one(foldIdentity, "pronouns", "Pronouns", func(s *simulation.Self) *string { return &s.Pronouns }, []newGameOption{{"she and her", "she"}, {"he and him", "he"}, {"they and them", "they"}})
+	var identities, attractions []newGameOption
+	if who, drawn, err := lexicon.Identities(); err == nil {
+		for _, w := range who {
+			identities = append(identities, newGameOption{w.Label, w.Label})
+		}
+		for _, d := range drawn {
+			attractions = append(attractions, newGameOption{d, d})
+		}
+	}
+	one(foldIdentity, "identity", "Identity", func(s *simulation.Self) *string { return &s.Identity }, identities)
+	one(foldIdentity, "attraction", "Drawn to", func(s *simulation.Self) *string { return &s.Attraction }, attractions)
+
+	level(foldNature, "outgoing", "With people", "introverted", "in between", "outgoing")
+	level(foldNature, "curious", "With new things", "set in your ways", "in between", "curious")
+	level(foldNature, "careful", "With plans", "easygoing", "in between", "careful")
+	level(foldNature, "warm", "With feelings", "prickly", "in between", "warm")
+	level(foldNature, "nerves", "Under pressure", "calm", "in between", "focused")
+	shadows := []newGameOption{{"none of them strongly", simulation.NoShadow}}
+	for _, s := range simulation.ShadowSides() {
+		shadows = append(shadows, newGameOption{s.Said, s.Key})
+	}
+	several(foldNature, "shadow", "Shadow sides", len(shadows), func(s *simulation.Self) *[]string { return &s.Shadow }, shadows)
+
+	for _, a := range [][2]string{{"strength", "Strength"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Eyes and ears"}, {"endurance", "Time with people"}} {
+		level(foldSkills, a[0], a[1], "not a strong point", "about average", "a strong point")
+	}
+
+	var hobbies, hopes []newGameOption
+	for _, kind := range simulation.HobbyKinds() {
+		label := kind
+		if said, err := lexicon.Pattern("hobby-" + kind); err == nil && said != "" {
+			label = said
+		}
+		hobbies = append(hobbies, newGameOption{label, kind})
+	}
+	several(foldLife, "hobby", "Hobbies, up to three", 3, func(s *simulation.Self) *[]string { return &s.Hobbies }, hobbies)
+	for _, g := range hopesWith(packs) {
+		hopes = append(hopes, newGameOption{g.Name, g.ID})
+	}
+	one(foldLife, "hope", "You hope for", func(s *simulation.Self) *string { return &s.Hope }, hopes)
+	homes := map[string]string{"house": "a house", "apartment": "an apartment", "van": "a van, parked by the kerb", "basement": "someone's basement"}
+	var places []newGameOption
+	for _, kind := range simulation.HomeKinds() {
+		places = append(places, newGameOption{homes[kind], kind})
+	}
+	one(foldLife, "home", "Home", func(s *simulation.Self) *string { return &s.Home }, places)
+	one(foldLife, "money", "Money to start with", func(s *simulation.Self) *string { return &s.Purse }, []newGameOption{{"not much", simulation.SelfLow}, {"enough", simulation.SelfMiddle}, {"plenty", simulation.SelfHigh}})
+	one(foldLife, "known", "Who knows you", func(s *simulation.Self) *string { return &s.Known }, []newGameOption{{"everyone in town", simulation.KnownByAll}, {"the people at the main workplace", simulation.KnownAtWork}, {"nobody yet", simulation.KnownByNone}})
+	return out
+}
+
+func hopesWith(packs []string) []simulation.Goal {
+	lists, err := composePacks(packs)
+	if err != nil {
+		lists = nil
+	}
+	return simulation.GoalsWith(lists)
+}
+
+// settle lets go of a hope that came from a pack that isn't ticked any more.
+func (p *newGamePicks) settle() {
+	if hope := p.self.Hope; hope != "" && !slices.ContainsFunc(hopesWith(p.packs), func(g simulation.Goal) bool { return g.ID == hope }) {
+		p.self.Hope = ""
+	}
+}
+
+// askYou makes the picks of the -you flags, each written as the menu takes it.
+func (p *newGamePicks) askYou(asked []string) error {
+	choices := selfChoices(p.packs)
+	for _, line := range asked {
+		word, value, _ := strings.Cut(strings.Join(strings.Fields(line), " "), " ")
+		at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == strings.ToLower(word) })
+		if at < 0 || value == "" {
+			var words []string
+			for _, c := range choices {
+				words = append(words, c.word)
+			}
+			return fmt.Errorf("-you %q: begin with one of %s, then your choice", line, strings.Join(words, ", "))
+		}
+		if !choices[at].own {
+			value = strings.ToLower(value)
+		}
+		if err := choices[at].set(p, value); err != nil {
+			return fmt.Errorf("-you %q: %w", line, err)
+		}
+	}
+	return nil
+}
+
+// foldSays is how much under a heading the player has picked.
+func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
+	n := 0
+	for _, c := range choices {
+		if c.fold == fold && c.now(p) != "" {
+			n++
+		}
+	}
+	if n == 0 {
+		return "the seed's choice"
+	}
+	return fmt.Sprintf("%d chosen, the rest by the seed", n)
+}
+
+func foldField(p *newGamePicks, choices []newGameChoice, fold string) view.StartField {
+	f := view.StartField{Group: "You", Title: fold, Says: foldSays(p, choices, fold)}
+	for _, c := range choices {
+		if c.fold == fold {
+			inner := c.field(p)
+			inner.Group = ""
+			f.Fields = append(f.Fields, inner)
+		}
+	}
+	return f
+}

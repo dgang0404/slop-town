@@ -380,6 +380,15 @@ func CastIdentity(draw func(string) uint64) (catalog.CastIdentity, error) {
 	return identity, nil
 }
 
+// Identities lists the identities and attractions a player can choose.
+func Identities() ([]catalog.CastIdentity, []string, error) {
+	c, err := load()
+	if err != nil {
+		return nil, nil, err
+	}
+	return slices.Clone(c.identities), slices.Clone(c.attractions), nil
+}
+
 // WorkplaceKinds returns the kinds a starting workplace can be.
 func WorkplaceKinds() ([]string, error) {
 	c, err := load()

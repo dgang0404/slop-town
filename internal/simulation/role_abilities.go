@@ -23,6 +23,7 @@ func (setup TownSetup) applyPlayerRoleAbilities(b *Town) error {
 	for _, row := range abilities {
 		b.nudgePlayerAbility(&player, row.Name, row.Delta)
 	}
+	b.askNature(&player) // self.go: what they asked for stands, whatever their background.
 	player.OutgoingStart = player.Outgoing
 	b.Entities[id] = player
 	return nil

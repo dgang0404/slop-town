@@ -25,11 +25,17 @@ func (b *Town) knewBefore(listener, speaker string) bool {
 // knownOnStart reports whether, on this town's level, the player starts out
 // knowing this person.
 func (b *Town) knownOnStart(id string) bool {
-	switch LevelName(b.Difficulty) {
-	case Easy:
+	level := LevelName(b.Difficulty)
+	switch known := b.asked().Known; {
+	case known == KnownByAll || known == "" && level == Easy:
 		return true
-	case "":
-		return b.isStaffMember(id)
+	case known == KnownAtWork || known == "" && level == "":
+		if b.isStaffMember(id) {
+			return true
+		}
+		if known == "" {
+			return false
+		}
 	}
 	// From hard up the player is a stranger, except to whoever puts them up.
 	return b.Home != nil && b.Home.Host != "" && id == b.Home.Host
@@ -80,4 +86,11 @@ func (b *Town) introducedTo(listener, speaker string) bool {
 	return slices.ContainsFunc(b.Notebooks[listener], func(e NotebookEntry) bool {
 		return e.Action == ActionIntroduce && e.Subject == speaker
 	})
+}
+
+// knownAtWorkOnly reports whether the player starts out known at the
+// workplace and nowhere else.
+func (b *Town) knownAtWorkOnly() bool {
+	known := b.asked().Known
+	return known == KnownAtWork || known == "" && LevelName(b.Difficulty) == ""
 }

@@ -34,6 +34,17 @@ func formInput(t *testing.T, keys ...any) *lineInput {
 	return in
 }
 
+// toFold is the keys that open one of the folded headings.
+func toFold(fold string) (keys []any) {
+	for _, f := range (&newGamePicks{businesses: -1}).form(newGameChoices()).Fields {
+		if f.Title == fold {
+			break
+		}
+		keys = append(keys, keyboard.KeyArrowDown)
+	}
+	return append(keys, keyboard.KeyEnter)
+}
+
 // The form's boxes, slider and buttons make the same picks as typing them.
 func TestStartFormKeys(t *testing.T) {
 	down, up, right, left, enter, esc := keyboard.KeyArrowDown, keyboard.KeyArrowUp, keyboard.KeyArrowRight, keyboard.KeyArrowLeft, keyboard.KeyEnter, keyboard.KeyEsc
@@ -44,7 +55,13 @@ func TestStartFormKeys(t *testing.T) {
 		"a box":          {[]any{down, enter, down, enter, esc}, func(p *newGamePicks) bool { return p.town == "village" }},
 		"the slider":     {[]any{down, right, right, left, left}, func(p *newGamePicks) bool { return p.town == "140" }},
 		"a typed number": {[]any{down, "25", enter}, func(p *newGamePicks) bool { return p.town == "25" }},
-		"a typed seed":   {[]any{"77", enter}, func(p *newGamePicks) bool { return p.seed == 77 }},
+		"a name": {append(toFold(foldIdentity), "ana", keyboard.KeySpace, "kimm", keyboard.KeyBackspace, enter, down, enter, down, enter, esc, esc), func(p *newGamePicks) bool {
+			return p.self.Name == "Ana Kim" && p.self.Pronouns == "she"
+		}},
+		"shadow sides": {append(toFold(foldNature), up, up, enter, down, down, enter, down, enter, down, enter, enter, esc, up, enter), func(p *newGamePicks) bool {
+			return slices.Equal(p.self.Shadow, []string{"admiration", "hardship"})
+		}},
+		"a typed seed": {[]any{"77", enter}, func(p *newGamePicks) bool { return p.seed == 77 }},
 		"back to the seed": {[]any{down, right, enter, down, up, enter, esc}, func(p *newGamePicks) bool {
 			return p.town == ""
 		}},
@@ -75,7 +92,16 @@ func TestStartFormKeys(t *testing.T) {
 func TestStartFormIsTheMenu(t *testing.T) {
 	choices := newGameChoices()
 	p := &newGamePicks{seed: 5, businesses: -1}
+	var all []view.StartField
 	for _, f := range p.form(choices).Fields {
+		if all = append(all, f.Fields...); f.Fields == nil {
+			all = append(all, f)
+		}
+	}
+	if len(all) != len(choices)+1 && len(all) != len(choices) { // And the packs, where there are any.
+		t.Error(len(all), "on the form, of", len(choices))
+	}
+	for _, f := range all {
 		ticked := 0
 		for _, o := range f.Options {
 			if o.Ticked {

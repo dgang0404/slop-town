@@ -30,6 +30,7 @@ type newGamePicks struct {
 	difficulty, food, background, reason string
 	businesses                           int // -1 for the seed's.
 	packs                                []string
+	self                                 simulation.Self // Who the player asked to be (you_menu.go).
 	setup                                *simulation.TownSetup
 	step                                 int    // Where “Choose everything” has got to, or -1.
 	asking                               string // The adult pack waiting for an answer.
@@ -50,11 +51,14 @@ type newGameChoice struct {
 	// A number to slide to on the form, from least to most (start_form.go).
 	least, most, middling int
 	numberLabel, unit     string
+	fold                  string // The heading it folds away under, if it does (you_menu.go).
+	many                  bool   // Several can be picked, and picking one again takes it back.
+	own                   bool   // The player's own words, kept as they typed them.
 }
 
 const seedsPick = "seed" // The value that gives a choice back to the seed.
 
-func newGameChoices() []newGameChoice {
+func newGameChoices(packs ...string) []newGameChoice {
 	pick := func(field func(*newGamePicks) *string, options []newGameOption) (func(*newGamePicks) string, func(*newGamePicks, string) error) {
 		return func(p *newGamePicks) string { return *field(p) }, func(p *newGamePicks, v string) error {
 			if v != "" && !slices.ContainsFunc(options, func(o newGameOption) bool { return o.value == v }) {
@@ -99,7 +103,7 @@ func newGameChoices() []newGameChoice {
 	background.now, background.set = pick(func(p *newGamePicks) *string { return &p.background }, backgrounds)
 	reason := newGameChoice{word: "reason", title: "Why you're in town", options: reasons}
 	reason.now, reason.set = pick(func(p *newGamePicks) *string { return &p.reason }, reasons)
-	return []newGameChoice{
+	return append([]newGameChoice{
 		{word: "seed", title: "The seed", ask: "A seed, to make the same town again", askLabel: "A seed of your own…",
 			now: func(p *newGamePicks) string { return strconv.FormatInt(p.seed, 10) },
 			set: func(p *newGamePicks, v string) error {
@@ -146,7 +150,7 @@ func newGameChoices() []newGameChoice {
 				return nil
 			}},
 		food, level, background, reason,
-	}
+	}, selfChoices(packs)...)
 }
 
 // newSeed is a fresh seed, short enough to read out to a friend.
@@ -167,13 +171,25 @@ func (c newGameChoice) says(p *newGamePicks) string {
 	if now == "" {
 		return c.title + ": the seed's choice"
 	}
+	if c.own {
+		return c.title + ": " + now
+	}
+	var labels []string
 	for _, o := range c.options {
-		if o.value == now {
+		if o.value == now || c.ticked(p, o.value) {
 			label, _, _ := strings.Cut(o.label, ":")
-			return c.title + ": " + label
+			labels = append(labels, label)
 		}
 	}
+	if len(labels) > 0 {
+		return c.title + ": " + strings.Join(labels, ", ")
+	}
 	return c.title + ": " + strings.ReplaceAll(now, "-", " ")
+}
+
+// ticked reports whether a value is among several picked.
+func (c newGameChoice) ticked(p *newGamePicks, value string) bool {
+	return c.many && slices.Contains(strings.Split(c.now(p), ", "), value)
 }
 
 func (c newGameChoice) menu() []menuChoice {
@@ -187,6 +203,9 @@ func (c newGameChoice) menu() []menuChoice {
 	}
 	if c.ask != "" {
 		out = append(out, menuChoice{label: c.askLabel, value: c.word + " ", ask: c.ask})
+	}
+	if c.many {
+		out = append(out, menuChoice{label: "Go on to the next choice", value: c.word + " " + nextWord})
 	}
 	return out
 }
@@ -282,7 +301,18 @@ func (p *newGamePicks) menu(choices []newGameChoice) []menuChoice {
 	}
 	out := []menuChoice{{label: "Surprise me", value: surpriseWord}, {label: "Choose everything", value: everythingWord}, {label: "See the town", value: makeTownWord}}
 	for _, c := range choices {
-		out = append(out, menuChoice{label: c.says(p) + "…", items: c.menu()})
+		if c.fold == "" {
+			out = append(out, menuChoice{label: c.says(p) + "…", items: c.menu()})
+		}
+	}
+	for _, fold := range selfFolds {
+		group := menuChoice{label: fold + ": " + foldSays(p, choices, fold) + "…"}
+		for _, c := range choices {
+			if c.fold == fold {
+				group.items = append(group.items, menuChoice{label: c.says(p) + "…", items: c.menu()})
+			}
+		}
+		out = append(out, group)
 	}
 	if packs := p.packMenu(); len(packs) > 0 {
 		out = append(out, menuChoice{label: p.packsSay() + "…", items: packs})
@@ -307,7 +337,11 @@ func (p *newGamePicks) asks(choices []newGameChoice, out io.Writer) {
 	fmt.Fprintln(out, title+".")
 	for _, i := range items {
 		if i.ask != "" {
-			fmt.Fprintf(out, "  %s a number: %s\n", strings.TrimSpace(i.value), i.ask)
+			kind := "a number"
+			if p.step < len(choices) && choices[p.step].own {
+				kind = "and the words"
+			}
+			fmt.Fprintf(out, "  %s %s: %s\n", strings.TrimSpace(i.value), kind, i.ask)
 			continue
 		}
 		fmt.Fprintf(out, "  %s: %s\n", i.value, i.label)
@@ -317,20 +351,36 @@ func (p *newGamePicks) asks(choices []newGameChoice, out io.Writer) {
 // choose runs the menu until the player wants to see the town. A line that
 // isn't one of its own is left for the preview, so a script can go straight on.
 func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
-	choices := newGameChoices()
+	choices := newGameChoices(p.packs...)
 	list := func() {
 		fmt.Fprint(out, startTitle+"\n\n")
 		fmt.Fprintln(out, "A new game")
 		for _, c := range choices {
-			fmt.Fprintln(out, "  "+c.says(p))
+			if c.fold == "" || c.now(p) != "" {
+				fmt.Fprintln(out, "  "+c.says(p))
+			}
+		}
+		for _, fold := range selfFolds {
+			var words []string
+			for _, c := range choices {
+				if c.fold == fold && c.now(p) == "" {
+					words = append(words, c.word)
+				}
+			}
+			if len(words) > 0 {
+				fmt.Fprintf(out, "  %s: the seed's choice (%s)\n", fold, strings.Join(words, ", "))
+			}
 		}
 		fmt.Fprintln(out, "  "+p.packsSay())
-		fmt.Fprintln(out, "Type surprise me, choose everything or see the town, or change one, such as size village.")
+		fmt.Fprintln(out, "Type surprise me, choose everything or see the town, or change one, such as size village or attraction women.")
 	}
 	if in.form == nil || in.typing {
 		list()
 	}
-	p.step, p.asking, p.note = -1, "", ""
+	p.step, p.asking = -1, ""
+	if p.note != "" && !in.quiet() { // Why the player is back here.
+		fmt.Fprintln(out, p.note)
+	}
 	say := func(text string) {
 		p.note = text
 		if !in.quiet() {
@@ -370,6 +420,7 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 				return err
 			}
 			say(p.tick(id))
+			choices = newGameChoices(p.packs...)
 		case said == surpriseWord:
 			*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup}
 			return nil
@@ -384,10 +435,22 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 			say(p.tick(strings.ReplaceAll(value, " ", "-")))
 			if len(p.packs) != had {
 				p.note = ""
+				p.settle()
+				choices = newGameChoices(p.packs...)
 			}
 		case at >= 0:
 			if value == seedsPick {
 				value = ""
+			} else if choices[at].own { // As they typed it, capitals and all.
+				_, value, _ = strings.Cut(strings.Join(strings.Fields(line), " "), " ")
+			}
+			if choices[at].many && value == nextWord {
+				if p.step == at {
+					if p.step++; !in.quiet() {
+						p.asks(choices, out)
+					}
+				}
+				continue
 			}
 			if err := choices[at].set(p, value); err != nil {
 				say(err.Error())
@@ -395,7 +458,7 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 			}
 			say(choices[at].says(p) + ".")
 			p.note = "" // The form shows the pick itself.
-			if p.step == at {
+			if p.step == at && (!choices[at].many || value == "") {
 				if p.step++; !in.quiet() {
 					p.asks(choices, out)
 				}
@@ -426,6 +489,8 @@ func (p *newGamePicks) apply() error {
 	s.Background, s.Reason = p.background, p.reason
 	s.Businesses, s.BusinessesChosen = max(p.businesses, 0), p.businesses >= 0
 	s.StartingJob = 0
+	self := p.self
+	s.Self = &self
 	return nil
 }
 
@@ -440,7 +505,12 @@ func (p *newGamePicks) newGame(scope simulation.Scope, in *lineInput, out io.Wri
 			return p.seed, "", err
 		}
 		seed, line, err := chooseTown(p.setup, scope, p.seed, in, out, echo)
-		p.seed = seed
+		p.seed, p.note = seed, ""
+		if errors.Is(err, simulation.ErrNameTaken) {
+			p.note = "Someone in this town is already called " + p.self.Name + ". Choose another name, or let the seed choose."
+			p.self.Name = ""
+			continue
+		}
 		if !errors.Is(err, errChange) {
 			return seed, line, err
 		}
