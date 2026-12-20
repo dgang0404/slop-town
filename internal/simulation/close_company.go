@@ -396,12 +396,11 @@ func (b *Town) endClose(a, z, how string) {
 		case "close":
 			b.warmTo(id, other)
 			e := b.Entities[id]
-			e.Pleased = max(e.Pleased, 1)
-			e.PleasedFade = max(e.PleasedFade, b.pleasedStepFor(id))
+			b.gladden(id, &e)
 			b.Entities[id] = e
 		case "awkward":
 			e := b.Entities[id]
-			e.Embarrassed = max(e.Embarrassed, 1)
+			feel(&e.Embarrassed, &e.EmbarrassedFade, &e.Pleased, &e.PleasedFade, b.embarrassedStepOf(id, e), FeltEmbarrassed, FeltMoreEmbarrassed, FeltEased)
 			b.Entities[id] = e
 		case "flat":
 			b.coolTo(id, other)

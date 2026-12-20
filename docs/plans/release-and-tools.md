@@ -130,6 +130,22 @@ A shorter look around (owner, 19 December 2026):
 - Stepping out among three or more people follows the same rule.
 - **A walk gives one summary at its end** (`walk`, `walk_notices.go`): "On the way you notice 14 people, Alma Novak, Leah Abebe, and Noah Rossi among them." Two or three are just named, and one is told as before. At most two troubled faces are told; `sights 1` lists everyone with their faces. A list was there before, but anyone's expression cut it short, so one walk gave several small lists and loose lines. It's the same for a walk taken on the page. A long wait past more than eight people names the first three too.
 
+**Playing the owner's town through (19 December 2026).** Copies of the 420-person town, with the five 18+ packs, played through two mornings and evenings in a real terminal. Three faults each stopped the game and left a save that wouldn't open again:
+- **Lunch during a poker hand** (`lunch`, `work_breaks.go`). Someone at the table bought their lunch and the table's count of their money wasn't told.
+- **A good show in front of someone blushing** (`stage_show.go`). They were left both pleased and embarrassed, which no one can be. Care after agreed play and a close evening had the same fault. `gladden` (`group_feelings.go`) now eases the blush first.
+- **An evening that ended awkwardly** (`endClose`, `close_company.go`) always did it: the embarrassment had no time to fade by.
+
+A long wait on a busy street is now one summary as well (`flushHeld`, `walk_notices.go`). "Passes close by", "comes back into view", who they are and calm faces are left to the list, and two troubled faces are told. In a real terminal the bold text had kept "comes back into view" out of the list. The wait from early morning to noon went from over 190 such lines to none.
+
+Found, and not changed:
+- In a busy place, "look" still names everyone in a direction, up to twenty-one at once, and so does the end of a wait.
+- The talk menu runs to nineteen to twenty-seven lines.
+- Indoors, a wait still tells each person sitting down and each change of face.
+- A walk tells each person seen practising a hobby on a line of their own.
+- "wait until 19:00" isn't understood, only the parts of the day.
+- The player's attraction is drawn by the seed and can't be chosen. Drawn as "no one", it closes the private evenings for the whole game.
+- On the performer's day off the show waits for a guest to take the stage.
+
 Still open:
 
 - **Card games are hard to start.** Measured over a day in two large towns and a city: three free people were beside one shop's table for a few minutes a day in most places, so euchre and bridge are seldom offered. Poker, which needs one, was offered for hours. For the hobbies work (step 11).

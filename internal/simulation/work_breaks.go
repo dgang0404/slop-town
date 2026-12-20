@@ -114,6 +114,7 @@ func (b *Town) lunch(id string, e *SpatialEntity, tick int64) bool {
 		price := b.priceOf(bz, f.Name, townDay(tick))
 		e.Money -= price
 		bz.Money += price
+		b.keepPokerPurse(id, -price) // A hand can be under way when lunch comes.
 		f.ForSale = ""
 		b.Entities[food] = f
 	}

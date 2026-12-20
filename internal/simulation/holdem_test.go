@@ -257,3 +257,58 @@ func TestPokerKeepsAReserveAndHidesCards(t *testing.T) {
 		t.Fatal("the hand made or lost money", start, total())
 	}
 }
+
+// Someone may buy lunch in the middle of a hand. The table knows what it
+// cost them, or the town would no longer open (validPoker).
+func TestLunchDuringAPokerHand(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	b := c.town
+	upAndAbout(t, b)
+	player, other := b.playerID(), "town/guest"
+	for _, id := range []string{player, other} {
+		withTraits(b, id, func(e *SpatialEntity) { e.Money = int64(b.pokerReserve() + 100*b.pokerStake()) })
+	}
+	moveTo(b, player, Placement{Cell: b.Entities[other].Placement.Cell})
+	for b.now < 100 && !b.acceptsEuchre(other) {
+		b.now++
+	}
+	effect, fail := b.planPoker(player, "")
+	if fail != nil || effect.payload.Poker == nil {
+		t.Fatal(fail, effect.message)
+	}
+	b.installPoker(effect.payload.Poker, b.now)
+
+	for id, food := range b.Entities {
+		if food.Food && food.Placement.HolderID == other {
+			b.makeGone(id)
+		}
+	}
+	ate := false
+	for i := range b.Businesses { // Something to eat on every counter.
+		bz := &b.Businesses[i]
+		if wares := b.waresOf(bz); len(wares) > 0 {
+			b.Entities[bz.FloorID+"/lunch"] = SpatialEntity{Name: wares[0].Name, Kind: Item, Food: true, ForSale: bz.FloorID, Placement: Placement{Cell: bz.Entry}}
+		}
+	}
+	for tick := b.now; tick < b.now+minutesPerDay && !ate; tick++ {
+		for i := range b.Businesses {
+			if ate {
+				break
+			}
+			e := b.Entities[other]
+			before, at := e.Money, e.Placement
+			e.Placement = Placement{Cell: b.Businesses[i].Entry}
+			b.lunch(other, &e, tick)
+			e.Placement = at
+			b.Entities[other] = e
+			ate = e.Money < before
+		}
+	}
+	if !ate {
+		t.Fatal("nobody sold them lunch")
+	}
+	if err := b.validPoker(); err != nil {
+		t.Fatal(err)
+	}
+}

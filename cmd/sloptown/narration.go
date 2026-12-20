@@ -272,7 +272,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// A walk's people are kept for one summary when it ends (walk_notices.go).
 	gathering := n.notices != nil && walkingAction(cmd.Action) && (cmd.continuation || turn.ContinueWalk)
 	names := map[string]string{} // Who each notice is about.
-	faces := map[string]bool{}   // Faces seen on a walk, and whether they're calm.
+	faces := map[string]bool{}   // Faces seen on a walk or a long wait, and whether they're calm.
 	arrivals := 0                // People new in view. In a crowd, who they are waits for a closer look (scene_text.go).
 	for _, obj := range current.Targets {
 		if _, seen := prior.Details[obj.Ref]; !seen && isPerson(current.Details[obj.Ref].State) {
@@ -308,7 +308,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				if isPerson(now.State) && (strings.Contains(detail, "draws closer") || strings.Contains(detail, "moves farther away")) {
 					shifts = append(shifts, shift{line: len(lines) - 1, near: strings.Contains(detail, "draws closer") && squaredDistance(current.Self.Cell, now.Cell) <= crowdNear})
 				}
-				if n.notices != nil && isPerson(now.State) && (strings.HasPrefix(detail, "You notice ") && gathering || waitingOn && (strings.HasPrefix(detail, "You notice ") || strings.Contains(detail, " comes back into view, "))) {
+				if n.notices != nil && isPerson(now.State) && (strings.HasPrefix(detail, "You notice ") && gathering || waitingOn && (strings.HasPrefix(detail, "You notice ") || strings.Contains(ansi.ReplaceAllString(detail, ""), " comes back into view, "))) {
 					if noticed == nil {
 						noticed = make(map[string]bool)
 					}
@@ -328,7 +328,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			}
 		}
 		face := func(line string) {
-			if gathering && isPerson(now.State) && obj.Ref != target && obj.Ref != arrival.Ref {
+			if (gathering || waitingOn) && isPerson(now.State) && obj.Ref != target && obj.Ref != arrival.Ref {
 				faces[line] = now.Calm
 			}
 			if passing >= 0 { // Kept with the passer-by's notice if they're gathered in a list.
@@ -341,6 +341,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		crowded := !seen && arrivals >= crowdArrives
 		if now.Recognition != "" && !crowded && now.Recognition != was.Recognition && !introduced[obj.Ref] && !n.known[obj.Ref+now.Recognition] {
 			lines = append(lines, n.mark(now.Recognition))
+			if waitingOn {
+				faces[lines[len(lines)-1]] = true // Who they are, on a busy street, waits for the list or a look.
+			}
 			if n.known == nil {
 				n.known = map[string]bool{}
 			}
@@ -446,7 +449,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		if gathering {
 			n.notices.walk(out, lines, noticed, names, faces, !cmd.continuation, !turn.ContinueWalk, n.dim)
 		} else if n.notices != nil {
-			n.notices.write(out, lines, noticed, attached, passers, names, waitingOn, n.dim)
+			n.notices.write(out, lines, noticed, attached, passers, names, faces, waitingOn, n.dim)
 		} else if n.pretty {
 			fmt.Fprintln(out, tidy(lines, n.dim))
 		} else {

@@ -408,3 +408,32 @@ func TestThePlayersNoHoldsForTheDay(t *testing.T) {
 	}
 	t.Skip("no pair")
 }
+
+// However an evening ends, and whatever either of them felt before it, the
+// town still opens afterwards.
+func TestEveryEndingLeavesFeelingsThatHold(t *testing.T) {
+	t.Parallel()
+	b := closeTown(t, 42)
+	a, z := closePair(t, b)
+	for _, how := range []string{"close", "awkward", "flat", "stopped"} {
+		for _, before := range []string{"nothing", "pleased", "embarrassed"} {
+			for _, id := range []string{a, z} {
+				e := b.Entities[id]
+				e.Pleased, e.PleasedFade, e.Embarrassed, e.EmbarrassedFade = 0, 0, 0, 0
+				switch before {
+				case "pleased":
+					e.Pleased, e.PleasedFade = 1, 1
+				case "embarrassed":
+					e.Embarrassed, e.EmbarrassedFade = 1, 1
+				}
+				b.Entities[id] = e
+			}
+			b.endClose(a, z, how)
+			for _, id := range []string{a, z} {
+				if e := b.Entities[id]; !b.validateGroupFeelings(id, e) {
+					t.Fatal(how, before, e.Embarrassed, e.EmbarrassedFade, e.Pleased, e.PleasedFade)
+				}
+			}
+		}
+	}
+}

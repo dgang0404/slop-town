@@ -30,6 +30,7 @@ type walkNotices struct {
 	heldAttached map[string]bool
 	heldPassers  map[string]string
 	heldNames    map[string]string
+	heldFaces    map[string]bool // Faces seen, and whether they're calm.
 	lists        [][]string
 }
 
@@ -66,17 +67,14 @@ func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]boo
 	f.out, f.dim, f.waiting = out, dim, false
 	var rest []string
 	for i, line := range lines {
-		calm, face := faces[line]
 		switch {
 		case noticed[line]:
 			f.pending, f.names = append(f.pending, line), append(f.names, names[line])
-		case face:
+		case isFace(line, faces):
 			if i > 0 && noticed[lines[i-1]] {
 				f.pending[len(f.pending)-1] += " " + line
 			}
-			if !calm && len(f.troubled) < facesOnWalk && !slices.Contains(f.troubled, line) {
-				f.troubled = append(f.troubled, line)
-			}
+			f.trouble(line, faces)
 		default:
 			rest = append(rest, line)
 		}
@@ -94,7 +92,7 @@ func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]boo
 
 // write tells any other turn. A long wait's are held until it ends, and a
 // passer-by's expression then (attached) stays with them in the list.
-func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map[string]bool, passers, names map[string]string, waiting bool, dim func(string) string) {
+func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map[string]bool, passers, names map[string]string, faces map[string]bool, waiting bool, dim func(string) string) {
 	if waiting {
 		if len(f.pending)+len(f.troubled) > 0 {
 			f.flush()
@@ -112,8 +110,14 @@ func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map
 				}
 				f.heldPassers[line], f.heldNames[line] = passers[line], names[line]
 			}
-			if attached[line] {
+			if attached[line] && f.heldAttached != nil {
 				f.heldAttached[line] = true
+			}
+			if calm, face := faces[line]; face {
+				if f.heldFaces == nil {
+					f.heldFaces = map[string]bool{}
+				}
+				f.heldFaces[line] = calm
 			}
 		}
 		return
@@ -127,8 +131,8 @@ func (f *walkNotices) write(out io.Writer, lines []string, noticed, attached map
 
 // flushHeld prints a long wait's held turns.
 func (f *walkNotices) flushHeld() {
-	held, noticed, attached, passers, names := f.held, f.heldNoticed, f.heldAttached, f.heldPassers, f.heldNames
-	f.held, f.heldNoticed, f.heldAttached, f.heldPassers, f.heldNames = nil, nil, nil, nil, nil
+	held, noticed, attached, passers, names, faces := f.held, f.heldNoticed, f.heldAttached, f.heldPassers, f.heldNames, f.heldFaces
+	f.held, f.heldNoticed, f.heldAttached, f.heldPassers, f.heldNames, f.heldFaces = nil, nil, nil, nil, nil, nil
 	passed := map[string]bool{}
 	for _, lines := range held {
 		for _, line := range lines {
@@ -145,7 +149,8 @@ func (f *walkNotices) flushHeld() {
 	}
 	// Everyone who passed goes in one list, told where the first of them
 	// was noticed; the rest of each minute is told as it would have been.
-	// Each person is listed once, as first noticed.
+	// Each person is listed once, as first noticed. In such a crowd nobody's
+	// going by is told, and only a few troubled faces are.
 	var list, who []string
 	listed := map[string]bool{}
 	first := -1
@@ -163,9 +168,11 @@ func (f *walkNotices) flushHeld() {
 			case attached[line] && j > 0 && noticed[lines[j-1]]:
 				if list[len(list)-1] == lines[j-1] || strings.HasPrefix(list[len(list)-1], lines[j-1]+" ") {
 					list[len(list)-1] += " " + line
-				} else {
-					rests[i] = append(rests[i], line) // Theirs, but they were listed earlier.
 				}
+				f.trouble(line, faces)
+			case goesBy(line):
+			case isFace(line, faces):
+				f.trouble(line, faces)
 			default:
 				rests[i] = append(rests[i], line)
 			}
@@ -180,6 +187,25 @@ func (f *walkNotices) flushHeld() {
 			f.flush()
 		}
 	}
+}
+
+// trouble keeps a face with something wrong in it to tell after the summary,
+// a few at most.
+func (f *walkNotices) trouble(line string, faces map[string]bool) {
+	if calm, face := faces[line]; face && !calm && len(f.troubled) < facesOnWalk && !slices.Contains(f.troubled, line) {
+		f.troubled = append(f.troubled, line)
+	}
+}
+
+func isFace(line string, faces map[string]bool) bool {
+	_, face := faces[line]
+	return face
+}
+
+// goesBy reports a line that only says someone passed close (social-passing).
+func goesBy(line string) bool {
+	line = ansi.ReplaceAllString(line, "")
+	return strings.HasSuffix(line, " passes close by.") || strings.HasSuffix(line, " goes by within arm’s reach.")
 }
 
 func walkPhrase(id string, vars map[string]string) string {
