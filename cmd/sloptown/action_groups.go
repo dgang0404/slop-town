@@ -337,15 +337,11 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 		case going(option.Action):
 			add("going", choice)
 		case name == "" && option.Args.Container == "":
-			if option.Action == simulation.ActionListen || option.Action == simulation.ActionAskTable {
-				continue // In talkMenu.
-			}
-			add("your time", choice)
 			switch option.Action {
-			case simulation.ActionSleep:
-				add("your time", hoursOf("sleep", 5, 14))
-			case simulation.ActionNap:
-				add("your time", hoursOf("nap", 1, 4))
+			case simulation.ActionListen, simulation.ActionAskTable: // In talkMenu.
+			case simulation.ActionToilet, simulation.ActionRest, simulation.ActionSleep, simulation.ActionNap: // In selfMenu.
+			default:
+				add("your time", choice)
 			}
 		default:
 			_, _, ok := splitCommand(command, name)
