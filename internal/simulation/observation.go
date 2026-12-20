@@ -50,6 +50,7 @@ type Scene struct {
 	Self          ObserverDetail
 	Details       map[string]VisibleDetail
 	Witnessed     []WitnessedAction // During this turn. Empty on a look.
+	Watched       []WatchedGame     // Ball games caught this turn (watched_game.go).
 
 	QuickGreetings bool              // Whether greeting words distinguish familiar people from strangers.
 	WorkBench      string            // Name of the workplace prep surface for command hints, if saved.
@@ -67,6 +68,7 @@ type ObserverDetail struct {
 	Cover                            string         // Reference to the cover the observer is using.
 	Atmosphere                       string         `json:",omitempty"`
 	Sky                              string         `json:",omitempty"` // Out of doors, the light and weather (weather.go).
+	Weather                          string         `json:",omitempty"` // The weather Sky tells of, such as “frost”.
 	ForSale                          string         `json:",omitempty"` // In an open shop, what's for sale and the prices (shops.go).
 }
 
@@ -421,7 +423,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if scene != nil && scene.tick > 0 {
 		now = scene.tick // A scene is seen at the timeline's time.
 	}
-	self.Sky = b.skyLine(at, now, actorID)
+	if self.Sky = b.skyLine(at, now, actorID); self.Sky != "" {
+		self.Weather = b.weatherAt(now)
+	}
 	lines := []string{b.perceptionDescription(self.Place)}
 	if bz := b.businessAt(at); self.Place == InBusiness && bz != nil {
 		shop := b.shopName(bz)

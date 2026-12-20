@@ -68,7 +68,7 @@ func TestDoingsOnAWaitAreToldTogether(t *testing.T) {
 		carries, carrying := seenDoing(doingCarry, "a box of nails", "Gus", "Hal")
 		hobby, whittling := seenDoing(doingHobby, "whittling", "Ivy")
 		wait := func(lines []string, doings map[string]doing) {
-			f.write(&out, lines, nil, nil, nil, nil, nil, doings, true, plain)
+			f.write(&out, lines, nil, nil, nil, nil, doings, true, plain)
 		}
 		wait(sits, sitting)
 		wait(sits[:1], sitting)

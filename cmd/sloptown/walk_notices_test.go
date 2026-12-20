@@ -5,6 +5,8 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
 func plain(s string) string { return s }
@@ -51,7 +53,7 @@ func TestAWalkIsOneSummary(t *testing.T) {
 	// A walk broken off on the page is told before the next thing.
 	out.Reset()
 	f.walk(&out, lines[:1], noticed, names, faces, nil, true, false, plain)
-	f.write(&out, []string{"Someone calls to you."}, nil, nil, nil, nil, nil, nil, false, plain)
+	f.write(&out, []string{"Someone calls to you."}, nil, nil, nil, nil, nil, false, plain)
 	if out.String() != lines[0]+"\nSomeone calls to you.\n" {
 		t.Fatal(out.String())
 	}
@@ -71,7 +73,7 @@ func TestPrintedWalkNoticesKeepEveryDetail(t *testing.T) {
 		t.Fatal(out.String())
 	}
 	out.Reset()
-	f.write(&out, []string{a}, nil, nil, nil, nil, nil, nil, false, plain)
+	f.write(&out, []string{a}, nil, nil, nil, nil, nil, false, plain)
 	if strings.TrimSpace(out.String()) != a || len(f.pending) != 0 {
 		t.Fatal("non-walking notice folded")
 	}
@@ -82,19 +84,19 @@ func TestPrintedWalkNoticesKeepEveryDetail(t *testing.T) {
 func TestABusyWaitIsOneSummary(t *testing.T) {
 	f := &walkNotices{interactive: true}
 	var out bytes.Buffer
-	noticed, passers, names, faces := map[string]bool{}, map[string]string{}, map[string]string{}, map[string]bool{}
+	noticed, names, faces := map[string]bool{}, map[string]string{}, map[string]bool{}
 	var lines []string
 	for _, who := range []string{"Ana", "Ben", "Cai", "Dev", "Eli", "Fay", "Gus", "Hal", "Ivy"} {
 		line := "You notice " + who + " to the south."
 		lines = append(lines, line)
-		noticed[line], passers[line], names[line] = true, who, who
+		noticed[line], names[line] = true, who
 	}
 	back := "Ana \x1b[1mcomes back into view\x1b[0m, to the north."
-	noticed[back], passers[back], names[back] = true, "Ana", "Ana"
+	noticed[back], names[back] = true, "Ana"
 	for line, calm := range map[string]bool{"Ana is smiling.": true, "Familiar face: Ben (the cobbler).": true, "Cai's jaw is set.": false, "Dev frowns.": false, "Eli frowns.": false} {
 		faces[line] = calm
 	}
-	wait := func(lines ...string) { f.write(&out, lines, noticed, nil, passers, names, faces, nil, true, plain) }
+	wait := func(lines ...string) { f.write(&out, lines, noticed, nil, names, faces, nil, true, plain) }
 	wait(append(lines, "Ana is smiling.")...)
 	wait(back, "\x1b[1mBen passes close by.\x1b[0m", "Cai goes by within arm’s reach.", "Familiar face: Ben (the cobbler).")
 	wait("Cai's jaw is set.", "Dev frowns.", "Eli frowns.", "The kettle boils over.")
@@ -103,5 +105,53 @@ func TestABusyWaitIsOneSummary(t *testing.T) {
 		"Cai's jaw is set. Dev frowns.\nThe kettle boils over.\n"
 	if got := out.String(); got != want {
 		t.Fatal(got)
+	}
+}
+
+// Indoors, the few people there are told once each, not at every change of
+// face, and a room with more coming and going is gathered.
+func TestAWaitIndoorsTellsEachFaceOnce(t *testing.T) {
+	var out bytes.Buffer
+	low, jaw, slump, smile := "Ana looks down.", "Ana's jaw is set.", "Ben's shoulders slump.", "Ben is smiling."
+	f := &walkNotices{interactive: true, looks: map[string]string{low: "a", jaw: "a", slump: "b", smile: "b"}}
+	faces := map[string]bool{low: false, jaw: false, slump: false, smile: true, "Familiar face: Ben.": true}
+	wait := func(lines ...string) { f.write(&out, lines, nil, nil, nil, faces, nil, true, plain) }
+	wait(low, "Familiar face: Ben.")
+	wait(jaw, "Cai passes close by.")
+	wait(slump, smile)
+	wait("It is noon now.")
+	f.flush()
+	if want := "Familiar face: Ben.\nCai passes close by.\nAna looks down. Ben's shoulders slump.\nIt is noon now.\n"; out.String() != want {
+		t.Fatal(out.String())
+	}
+	out.Reset()
+	for _, who := range []string{"Cai", "Dev", "Eli", "Fay", "Cai"} {
+		wait("\x1b[1m" + who + " passes close by.\x1b[0m")
+	}
+	wait("It is one now.")
+	f.flush()
+	if want := "While you wait, you notice 4 people, Cai, Dev, and Eli among them. Type “sights 1” for the full list.\nIt is one now.\n"; out.String() != want {
+		t.Fatal(out.String())
+	}
+}
+
+// A ball game seen on a wait is its ending, or who is playing, told before
+// how the wait ended. One only heard gives way to one seen.
+func TestABallGameOnAWaitIsToldOnce(t *testing.T) {
+	var out bytes.Buffer
+	f := &walkNotices{interactive: true}
+	turn := func(line string, games ...simulation.WatchedGame) {
+		f.incoming = games
+		f.write(&out, []string{line}, nil, nil, nil, nil, nil, true, plain)
+	}
+	play := simulation.WatchedGame{Game: "cricket", Brief: "Ana and Ben are playing cricket.", Seen: true}
+	turn("A bell rings.", simulation.WatchedGame{Game: "cricket", Brief: "You hear a bat and a ball."})
+	turn("A door bangs.", play, play)
+	turn("A dog barks.", simulation.WatchedGame{Game: "cricket", Brief: "A game of cricket ends with Ana ahead, five to four.", Seen: true, Over: true})
+	turn("It is noon now.", simulation.WatchedGame{Game: "football", Brief: "Cai and Dev are playing football.", Seen: true})
+	f.flush()
+	want := "A bell rings.\nA door bangs.\nA dog barks.\nA game of cricket ends with Ana ahead, five to four. Cai and Dev are playing football.\nIt is noon now.\n"
+	if out.String() != want {
+		t.Fatal(out.String())
 	}
 }
