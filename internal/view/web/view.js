@@ -258,7 +258,7 @@ function cardRow(title, cards) {
   block.append(h, row);
   return block;
 }
-const gameNames = {poker: "Poker table", euchre: "Euchre table", bridge: "Bridge table"};
+const gameNames = {poker: "Poker table", euchre: "Euchre table", bridge: "Bridge table", chess: "Chess board", draughts: "Draughts board", dominoes: "Dominoes table", bingo: "Bingo card"};
 function drawGame(game) {
   const panel = el("game"), main = document.querySelector("main");
   if (!game) {
@@ -285,9 +285,36 @@ function drawGame(game) {
     seats.append(s);
   }
   parts.push(seats);
-  if (game.hand?.length) parts.push(cardRow("Your hand", game.hand));
+  if (game.hand?.length) {
+    if (game.game === "dominoes") {
+      const p = document.createElement("p");
+      p.textContent = "Your hand: " + game.hand.join(", ");
+      parts.push(p);
+    } else {
+      parts.push(cardRow("Your hand", game.hand));
+    }
+  }
   if (game.dummy?.length) parts.push(cardRow("Dummy", game.dummy));
-  if (game.table?.length) parts.push(cardRow("On the table", game.table));
+  if (game.table?.length) {
+    if (game.game === "dominoes") {
+      const p = document.createElement("p");
+      p.textContent = "On the table: " + game.table.join(" · ");
+      parts.push(p);
+    } else {
+      parts.push(cardRow("On the table", game.table));
+    }
+  }
+  if (game.rows?.length) {
+    const pre = document.createElement("pre");
+    pre.setAttribute("aria-label", game.game === "bingo" ? "Your bingo card" : "The board");
+    pre.textContent = game.rows.join("\n");
+    parts.push(pre);
+  }
+  if (game.called?.length) {
+    const p = document.createElement("p");
+    p.textContent = "Called: " + game.called.join(", ");
+    parts.push(p);
+  }
   const notes = [];
   if (game.trumps) notes.push("Trumps: " + (suitNames[game.trumps] || "no trumps"));
   if (game.pot) notes.push("Pot: " + game.pot);
