@@ -106,6 +106,8 @@ func TestAnyTownCanBeLivedIn(t *testing.T) {
 				case r.Status == "accepted":
 				case r.Code == "ambiguous_target", pick.Action == ActionGoInto && pick.Args.Target == "", pick.Action == ActionAskTable:
 					asked++ // Two things of one name, or a place or a line left to choose: the player's asked which.
+				case r.Code == "line_unavailable" && pick.Args.Body == "" && strings.Contains(r.Message, "\n1. "):
+					asked++ // A game in progress: the player sees their hand, with numbered plays to choose from.
 				default:
 					t.Error("offered, then refused:", pick.Action, pick.Args, r.Message)
 				}
