@@ -342,6 +342,14 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			typed, line = resumed, resumed // Back to the wait that stopped (keep_waiting.go).
 		}
+		if line == "carry on" {
+			command, say := s.waits.carryOn()
+			if command == "" {
+				fmt.Fprintln(out, say)
+				continue
+			}
+			typed, line = command, command
+		}
 		switch line {
 		case "":
 			continue
