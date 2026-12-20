@@ -194,9 +194,9 @@ func (s townSession) slotMenu(scene simulation.Scene) []menuChoice {
 		next++
 	}
 	name := "slot-" + strconv.Itoa(next)
-	out := []menuChoice{{label: "Save a new copy as " + name, value: "save as " + name}, {label: "Save a copy under a name…", value: "save as ", ask: "A name for the copy"}, {label: "List saved copies", value: "saves"}}
+	out := []menuChoice{explained("Save a new copy as "+name, "save as "+name, "to come back to this moment later"), {label: "Save a copy under a name…" + noteMark + "you type the name", value: "save as ", ask: "A name for the copy"}, explained("List saved copies", "saves", "what you've kept, and when")}
 	if s.currentSave() != s.savePath {
-		out = append(out, menuChoice{label: "Continue the original save", value: "load original"})
+		out = append(out, explained("Continue the original save", "load original", "leave this copy and go back to the main game"))
 	}
 	for _, name := range names {
 		if slotPath(s.savePath, name) != s.currentSave() {

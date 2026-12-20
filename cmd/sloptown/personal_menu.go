@@ -50,14 +50,14 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		if s.waits != nil && s.waits.ok {
 			waits = append(waits, explained("Keep waiting", "keep waiting", "go on with the wait that stopped early"))
 		}
-		waits = append(waits, menuChoice{label: "Wait an hour", value: "wait an hour"})
+		waits = append(waits, explained("Wait an hour", "wait an hour", "it stops early if someone wants you or something happens"))
 		for _, when := range []string{"early morning", "morning", "noon", "afternoon", "evening", "late evening", "night"} {
 			waits = append(waits, menuChoice{label: "Wait until " + when, value: "wait until " + when})
 		}
 		for _, minutes := range []string{"5", "10", "15", "30", "45"} {
 			waits = append(waits, menuChoice{label: "Wait " + minutes + " minutes", value: "wait " + minutes})
 		}
-		waits = append(waits, menuChoice{label: "Wait another number of minutes…", value: "wait ", ask: "How many minutes"})
+		waits = append(waits, menuChoice{label: "Wait another number of minutes…" + noteMark + "you type how many", value: "wait ", ask: "How many minutes"})
 		out = append(out, opens("Wait longer", "let minutes or hours go by; it stops if something happens", waits))
 	}
 	settings := []menuChoice{explained("Difficulty and saving", "difficulty", "the level you chose, and what it means"), explained("Map key", "key", "what the marks on the map stand for")}
@@ -66,25 +66,25 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 			explained("The Creep Sheet for who I can see", "creep sheet here", "the same, for the people in sight"))
 	}
 	if n := s.narrator; n != nil {
-		narration := menuChoice{label: "Use story narration", value: "narration story"}
+		narration := explained("Use story narration", "narration story", "each turn told as it would be in a book")
 		if n.style == "story" {
-			narration = menuChoice{label: "Use brief narration", value: "narration brief"}
+			narration = explained("Use brief narration", "narration brief", "each turn told in short, plain lines")
 		}
-		autoplay := menuChoice{label: "Let my character play cards", value: "autoplay on"}
+		autoplay := explained("Let my character play cards", "autoplay on", "they play every hand by their own skill, with no window")
 		if n.autoplay {
-			autoplay = menuChoice{label: "Play cards myself", value: "autoplay off"}
+			autoplay = explained("Play cards myself", "autoplay off", "a window shows the table, and you choose")
 		}
-		animate := menuChoice{label: "Turn animations on", value: "animations on"}
+		animate := explained("Turn animations on", "animations on", "the game window draws itself in")
 		if n.animate {
-			animate = menuChoice{label: "Turn animations off", value: "animations off"}
+			animate = explained("Turn animations off", "animations off", "the game window appears at once")
 		}
 		settings = append(settings, narration, autoplay, animate)
 	}
 	settings = append(settings, fontMenu(s.web != nil)...)
 	if s.paints != nil {
-		c := []menuChoice{{label: "Turn colours on", value: "colours on"}}
+		c := []menuChoice{explained("Turn colours on", "colours on", "names, speech and places each in their own colour")}
 		if s.paints.on {
-			c = []menuChoice{{label: "What the colours mean", value: "colours"}, {label: "Turn colours off", value: "colours off"}}
+			c = []menuChoice{explained("What the colours mean", "colours", "a short list, in the terminal"), explained("Turn colours off", "colours off", "plain text in the terminal")}
 		}
 		settings = append(settings, c...)
 	}
@@ -96,9 +96,9 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		settings = append(settings, c)
 	}
 	if s.mouse != nil && (s.web != nil || s.screen != nil) {
-		m := menuChoice{label: "Turn the mouse on", value: "mouse on"}
+		m := explained("Turn the mouse on", "mouse on", "point at the map to see what's there, and click it")
 		if s.mouse.terminal || s.mouse.page && s.screen == nil {
-			m = menuChoice{label: "Turn the mouse off", value: "mouse off"}
+			m = explained("Turn the mouse off", "mouse off", "the map stops answering to pointing and clicking")
 		}
 		settings = append(settings, m)
 		if s.mouse.page && !s.mouse.terminal && s.screen != nil {
@@ -112,5 +112,13 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 		settings = append(settings, evenings)
 	}
-	return append(out, opens("Settings", "text size, fonts, the mouse, how turns are told", settings))
+	if s.tips != nil {
+		c := explained("Hide the tips", "tips off", "these few words beside each choice, and the notes on the page's buttons")
+		if s.tips.hidden() {
+			c = menuChoice{label: "Show the tips", value: "tips on"}
+		}
+		settings = append(settings, c)
+	}
+	staying(settings)
+	return append(out, opens("Settings", "text size, fonts, the mouse, tips, how turns are told", settings))
 }

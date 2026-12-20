@@ -24,10 +24,12 @@ type Terminal struct {
 	Form  func() *StartForm // What's asked before there's a town (start.go), or nil. Only the input loop touches it.
 }
 
-// Style is the font and the text size the player has chosen for the page.
+// Style is how the player has chosen to have the page: its font, its text size
+// and whether its tips show.
 type Style struct {
 	Font string `json:"font"`
 	Size string `json:"size"`
+	Tips string `json:"tips,omitempty"` // "off" when they're hidden.
 }
 
 func (t *Terminal) SetStyle(s Style) {
@@ -60,6 +62,7 @@ type MenuItem struct {
 	Items []MenuItem `json:"items,omitempty"` // A choice that opens to these.
 	Of    string     `json:"of,omitempty"`    // The thing on the map it's about, by name; "you" for the character.
 	Sure  string     `json:"sure,omitempty"`  // Asked above Items, when going on could be a mistake.
+	Stay  bool       `json:"stay,omitempty"`  // Choosing it leaves the same list open, as a setting does.
 	Ask   string     `json:"ask,omitempty"`   // What to type to finish the command, such as a letter: it follows Value.
 }
 

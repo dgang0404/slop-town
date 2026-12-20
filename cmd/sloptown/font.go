@@ -133,7 +133,7 @@ func (s townSession) saysFont(style view.Style) string {
 
 func fontMenu(web bool) []menuChoice {
 	if !web {
-		return []menuChoice{{label: "Fonts that suit the game", value: "font"}}
+		return []menuChoice{explained("Fonts that suit the game", "font", "free ones to set in the terminal's own settings")}
 	}
 	var names, sizes []menuChoice
 	for _, f := range fonts {
@@ -142,5 +142,5 @@ func fontMenu(web bool) []menuChoice {
 	for _, size := range textSizes {
 		sizes = append(sizes, menuChoice{label: capitalized(size), value: "text " + size})
 	}
-	return []menuChoice{{label: "The page's font…", items: names}, {label: "The page's text size…", items: sizes}, {label: "Fonts for a terminal", value: "font"}}
+	return []menuChoice{opens("The page's font", "including two that are easier to read", names), opens("The page's text size", "normal, large or larger", sizes), explained("Fonts for a terminal", "font", "free ones to set in the terminal's own settings")}
 }

@@ -334,6 +334,9 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 			}
 		}()
 	}
+	if *play && marked == nil && !*echo {
+		session.tips = &tipSwitch{off: readStyle().Tips == "off"}
+	}
 	scene, err := session.observe()
 	if err != nil {
 		fmt.Fprintln(stderr, err)

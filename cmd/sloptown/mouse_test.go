@@ -71,7 +71,7 @@ func TestRestingAndClicking(t *testing.T) {
 	}
 	done := make(chan answer, 1)
 	go func() {
-		line, _, err := editLine(keys, out, nil, false, nil, nil, new([]rune), p)
+		line, _, err := editLine(keys, out, nil, false, nil, nil, new(heldPrompt), p)
 		done <- answer{line, err}
 	}()
 	keys <- keyboard.KeyEvent{Key: keyboard.KeyEsc, Err: errors.New("unknown")}

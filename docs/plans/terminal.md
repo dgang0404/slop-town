@@ -270,3 +270,9 @@ The simulation samples posture at the turn of the examination. A nearby personâ€
 - **Settings keep their place.** Changing one, such as the narration or the text size, used to go back to the start of the menu each time. It should stay on the same list, on the page and in the terminal's own menu.
 - **Back is easy to reach** on long lists.
 - **Tips:** more of them, and one switch to hide them all, for players who know the game.
+
+**Built 20 December 2026.**
+- A choice in Settings is marked to stay (`tips.go`, `staying`). The page, its pop-up and the terminal's own menu open the same list again after it, scrolled to the same place.
+- Back stays at the top of the panel while the list scrolls. In the pop-up it was already at the top.
+- Settings, waiting and saved games have tips now. "Hide the tips" in Settings, or `tips off`, hides them all: the words beside choices, the notes after commands on easy, and the notes on the page's buttons. It's kept with the player's settings, like the font.
+- Checked: build, vet and short tests for cmd/sloptown and internal/view, and the real page in Chrome, changing the narration, text size, colours and tips one after another.
