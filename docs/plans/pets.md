@@ -75,3 +75,5 @@ Catalog rebuild and check, build, vet and short tests for simulation, lexicon an
 - Nobody is offered a pet in the middle of a game or a long task.
 
 Played seed 11, a village with a dog at home: made its bed, was shied away from, walked it to the field and back, and fed it when it looked for food. In seed 42 the stray rabbit at the field refused me. Adopting through a shop, a litter and a quarrel still haven't been played by hand.
+
+**Checked:** vet, and the short tests for the simulation, page, terminal, storage, lexicon, bootstrap and content, all passed on `c141650e`. A copy of a save from before pets opened and played. Five days of a town and six of a village ran unattended without error. Forty ten-hour waits took 35 s against 34 s before. Two failures on the way were real and fixed: two story chapters on one journal page kept only the later, and the walk to the field was offered from behind a locked shop door.
