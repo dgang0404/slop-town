@@ -62,6 +62,7 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 - **The same for the player,** who can tell someone they trust, or never do.
 - **As built.** How much trust it takes is seeded for each person, less for an outgoing one and more for a private one, and about one in six never say it. It's said only when nobody else is near enough to hear. Family, and couples from before the game began, already know. Whoever is told takes it kindly, and the two grow a little closer. No notebook holds it, so it can't be passed on. The player finds it under "Between the two of you…" with someone they know, and can thank whoever tells them. The Creep Sheet lists who someone has told.
 - **How often.** Over three weeks in four towns of five to eight trans people each, one to five tellings a town, the first on day 3.
+- **Checked:** 20 December 2026, on `491dddef`: `go vet` and the short tests for simulation, view, cmd, storage and bootstrap all passed.
 
 ## Maybe later: respect, resentment and empathy (owner, 18 December 2026)
 

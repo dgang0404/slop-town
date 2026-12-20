@@ -12,7 +12,7 @@ import (
 func TestTimesOnEitherClock(t *testing.T) {
 	twelve, full := &clockSetting{twelve: true}, &clockSetting{}
 	for text, want := range map[string]string{
-		"At 19:05, I saw Ana.":                "At 7:05 pm, I saw Ana.",
+		"At 19:05, I saw Ana.":                      "At 7:05 pm, I saw Ana.",
 		"Your shift is 09:00–17:30.":                "Your shift is 9:00 am–5:30 pm.",
 		"0:00 and 12:00 and 24:00":                  "12:00 am and 12:00 pm and 12:00 am",
 		"Day 2, 8:10: they ate. Day 2, 13:45: home": "Day 2, 8:10 am: they ate. Day 2, 1:45 pm: home",
