@@ -32,6 +32,7 @@ type turnNarrator struct {
 	lastTold   []string                            // The last step's lines, not repeated by the next (told_once.go).
 	roomsTold  map[string]bool
 	skyTold    string // The light and weather as last told.
+	skyKind    string // The time of day and weather that was.
 	gameShown  string // The game window as last drawn, or "" while it's closed (game_window.go).
 	animate    bool   // Draw the game window in, a line at a time: a real terminal, animations on.
 	autoplay   bool   // Card games are played by the character (autoplay on), with no window.
@@ -127,7 +128,18 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	if cmd.Action == simulation.ActionExamine {
 		lines = append(lines, n.knownAndLooks(target, current)...)
 	}
+	// On a walk or a long wait, a ball game nearby is told once, when it ends.
+	var ballByBall []string
+	if n.notices != nil && (cmd.continuation || turn.ContinueWalk) && (walkingAction(cmd.Action) || cmd.Action == simulation.ActionWait) {
+		for _, w := range current.Watched {
+			ballByBall = append(ballByBall, w.Line)
+		}
+		n.notices.incoming = append(n.notices.incoming, current.Watched...)
+	}
 	for line := range strings.SplitSeq(news, "\n") {
+		if slices.Contains(ballByBall, line) {
+			continue
+		}
 		// Name a lost destination once below, using its last visible description.
 		if line != "" && !(line == "You lose sight of your destination." && prior.Details[target].Label != "") {
 			lines = append(lines, n.mark(line))
@@ -241,8 +253,12 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		lines = append(lines, n.mark(line))
 	}
 	if sky := current.Self.Sky; sky != "" && sky != n.skyTold && !(cmd.Action == simulation.ActionWait && turn.ContinueWalk) {
-		lines = append(lines, n.mark(sky)) // Stepping out, or the hour or weather turning, once a wait is over (weather.go).
-		n.skyTold = sky
+		// Each street words it its own way. On a walk that isn't news.
+		kind := current.TimeOfDay + "/" + current.Self.Weather
+		if onWalk := walkingAction(cmd.Action) && (cmd.continuation || turn.ContinueWalk); !onWalk || kind != n.skyKind {
+			lines = append(lines, n.mark(sky)) // Stepping out, or the hour or weather turning, once a wait is over (weather.go).
+		}
+		n.skyTold, n.skyKind = sky, kind
 	}
 	if current.Self.Light != prior.Self.Light {
 		if current.Self.Light != "" {
@@ -269,7 +285,6 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	var held []string
 	var shifts []shift // People drawing closer or moving away this turn.
 	var noticed, attached map[string]bool
-	var passers map[string]string // On a long wait, who each notice is about.
 	// On a long wait, the people who pass are gathered like those passed on
 	// a walk, so a busy street doesn't give each its own line (walk_notices.go).
 	waitingOn := n.notices != nil && cmd.Action == simulation.ActionWait && (cmd.continuation || turn.ContinueWalk)
@@ -326,10 +341,6 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 					}
 					if waitingOn {
 						passing = len(lines) - 1
-						if passers == nil {
-							passers = map[string]string{}
-						}
-						passers[detail] = obj.Ref
 					}
 				}
 			}
@@ -337,6 +348,10 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		face := func(line string) {
 			if (gathering || waitingOn) && (isPerson(now.State) || strings.HasPrefix(now.State, "carrying ")) && obj.Ref != target && obj.Ref != arrival.Ref {
 				faces[line] = now.Calm
+				if n.notices.looks == nil {
+					n.notices.looks = map[string]string{}
+				}
+				n.notices.looks[line] = obj.Ref
 			}
 			if passing >= 0 { // Kept with the passer-by's notice if they're gathered in a list.
 				if attached == nil {
@@ -456,7 +471,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		if gathering {
 			n.notices.walk(out, lines, noticed, names, faces, doings, !cmd.continuation, !turn.ContinueWalk, n.dim)
 		} else if n.notices != nil {
-			n.notices.write(out, lines, noticed, attached, passers, names, faces, doings, waitingOn, n.dim)
+			n.notices.write(out, lines, noticed, attached, names, faces, doings, waitingOn, n.dim)
 		} else if n.pretty {
 			fmt.Fprintln(out, tidy(lines, n.dim))
 		} else {

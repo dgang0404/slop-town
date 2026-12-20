@@ -75,7 +75,11 @@
 </main>
 <p id="menu-say" class="for-readers" aria-live="polite"></p>
 <dialog id="act-dialog" aria-labelledby="act-title">
-  <h2 id="act-title">What's near me</h2>
+  <div class="dialog-top">
+    <h2 id="act-title">What's near me</h2>
+    <button id="act-back" hidden>Back</button>
+    <button id="act-close">Close</button>
+  </div>
   <div id="act-reply" role="status"></div>
   <div id="act-list"></div>
   <form id="act-ask" hidden>
@@ -83,10 +87,9 @@
     <textarea id="act-words" rows="3" autocomplete="off"></textarea>
     <button>Send</button>
   </form>
-  <button id="act-close">Close</button>
 </dialog>
 <dialog id="credits">
-  <h2>Credits</h2><p id="credit-text"></p>
-  <form method="dialog"><button>Close</button></form>
+  <form method="dialog" class="dialog-top"><h2>Credits</h2><button>Close</button></form>
+  <p id="credit-text"></p>
 </dialog>
 </body></html>

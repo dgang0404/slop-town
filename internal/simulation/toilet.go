@@ -177,6 +177,14 @@ func (b *Town) toiletNeedLine(e SpatialEntity, tick int64) string {
 	return ""
 }
 
+// ToiletNow is what this person knows of their own need: this town's word for
+// it, whether they need to go, and whether there's one they can use here.
+func (b *Town) ToiletNow(scene Scene) (word string, need, here bool) {
+	at := *b
+	at.now = scene.tick // The live town's own clock is unset between turns.
+	return at.toiletWord(), at.Entities[scene.ObserverID].needsToilet(scene.tick), at.toiletHere(scene.ObserverID)
+}
+
 // fidgetLine is what a friend looking closely at someone may notice.
 func (b *Town) fidgetLine(observer, id string) string {
 	if !b.Entities[id].holdingOn(b.now) || !b.likes(observer, id) && !b.isFamily(observer, id) {

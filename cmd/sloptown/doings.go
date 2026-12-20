@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/view"
 )
 
@@ -43,10 +44,29 @@ func together(all []doing) []doing {
 	return slices.DeleteFunc(once, func(d doing) bool { return count[d.kind] < 2 })
 }
 
+// tellGames tells the ball games caught: how each ended, and the one still
+// going. One only heard is told if none was seen.
+func (f *walkNotices) tellGames() {
+	games := f.games
+	f.games = nil
+	seen := slices.ContainsFunc(games, func(w simulation.WatchedGame) bool { return w.Seen })
+	var out []string
+	for i, w := range games {
+		later := slices.ContainsFunc(games[i+1:], func(next simulation.WatchedGame) bool { return next.Game == w.Game && next.Seen == w.Seen })
+		if w.Seen == seen && (w.Over || !later) && !slices.Contains(out, w.Brief) {
+			out = append(out, w.Brief)
+		}
+	}
+	if len(out) > 0 {
+		fmt.Fprintln(f.out, strings.Join(out, " "))
+	}
+}
+
 // tellDoings tells what people were seen doing, a line for each kind. Names
 // left out are in the list that “sights” opens; with no terminal to open it
 // in, everyone is named.
 func (f *walkNotices) tellDoings() {
+	f.tellGames()
 	all := f.doings
 	f.doings = nil
 	if len(all) == 0 {

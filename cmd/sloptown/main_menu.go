@@ -3,6 +3,7 @@ package main
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -42,9 +43,15 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		quick(opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))),
 		quick(opens("How to play", "new here? start with this", howToMenu())))
 	look := []menuChoice{explained("look", "look", "describe where you are and who is here")}
+	if s.narrator != nil && s.narrator.notices != nil {
+		if n := len(s.narrator.notices.lists); n > 0 {
+			look = append(look, explained("Who you noticed last", "sights "+strconv.Itoa(n), "everyone from your last walk or wait, by name"))
+		}
+	}
 	out = append(out, opens("Look around", "where you are, the town map, or one thing up close", append(look, observationMenu(scene, options)...)))
+	out = append(out, quick(selfMenu(scene, town, options)))
 	if len(kinds["your time"]) > 0 {
-		out = append(out, opens("Spend some time", "rest, practise a hobby, search, sleep", kinds["your time"]))
+		out = append(out, opens("Spend some time", "practise a hobby, read, search, wait a moment", kinds["your time"]))
 	}
 	if len(kinds["other"]) > 0 {
 		out = append(out, opens("Phone, post and hand over", "ring or write to someone, or move something you're holding", kinds["other"]))
@@ -54,6 +61,45 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		out = append(out, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
 	}
 	return append(out, opens("Journal and more", "what you remember, the calendar, help, and leaving the game", more))
+}
+
+// selfMenu is looking after yourself. The toilet and sleep are always in it:
+// they were only listed where they could be done, so someone who needed one
+// and was somewhere else saw nothing of it (owner's playtest, 19 December 2026).
+func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) menuChoice {
+	about := "the toilet, food, rest and sleep"
+	word, note := "toilet", "at home, at work, or where you can sit down to eat or drink"
+	if town != nil {
+		w, need, here := town.ToiletNow(scene)
+		word = w
+		switch {
+		case need && here:
+			about, note = "you need the "+word+", and there's one here", "you need to, and there's one here"
+		case need:
+			about, note = "you need the "+word, "you need to, but there isn't one here: try home, work, a pub or a café"
+		default:
+			note = "you don't need to just now"
+		}
+	}
+	items := []menuChoice{explained("Go to the "+word, "go to the toilet", note)}
+	for _, o := range options {
+		if o.Action == simulation.ActionEat {
+			c := sceneCommand(o, scene)
+			items = append(items, menuChoice{label: noted(c, scene.Difficulty, scene.WorkBench), value: c})
+		}
+	}
+	if offers(options, simulation.ActionRest) {
+		items = append(items, explained("Rest", "rest", "sit down for a while"))
+	}
+	if offers(options, simulation.ActionSleep) {
+		items = append(items, explained("Sleep", "sleep", "eight hours, in your own bed"), hoursOf("sleep", 5, 14))
+	} else {
+		items = append(items, explained("Sleep", "sleep", "only in your own bed: go home first"))
+	}
+	if offers(options, simulation.ActionNap) {
+		items = append(items, explained("Nap", "nap", "a short sleep"), hoursOf("nap", 1, 4))
+	}
+	return opens("Look after yourself", about, append(items, howTo("looking after yourself")))
 }
 
 // goMenu is where to go: work, home and places first, single steps folded away.
@@ -147,6 +193,11 @@ Listen tells you what's in earshot.`},
 Go to work walks you there. Once you're inside, walk up to where the work is done, such as a counter or a bench: the task then comes first under Work.
 Each go at it takes a little time. Keep going until your shift ends.
 No job? Go into a place of work and choose Apply for work.`},
+	{"looking after yourself", "Where do I eat, sleep and find a toilet?", "food, rest, sleep and the toilet", `Choose Look after yourself. It's always there, and says when you need the toilet.
+The toilet: there's one at home and one at work, and one for customers in places where you can sit down to eat or drink, such as a pub, a café or a tea room. Big towns have public conveniences on the main street too. Go inside first, then choose it.
+Food: buy some in an open shop, or look in the pantry at home. Food you carry or can reach is then listed here. Eat once a day.
+Sleep: go home, then choose Sleep. You walk to your bed yourself.
+Rest: sit down where you are, when your legs are tired.`},
 	{"games", "How do I find a game?", "what you need for cards, boards and ball games", `A game appears under Games and sport when you're in the right place with the right people.
 Cards: stand beside a free table. Many shops have one, not only cafés and pubs. Euchre and bridge need three other people beside it who aren't working. Poker needs one, and money to stake.
 Chess and draughts: a free table. Darts and skittles: the pub.

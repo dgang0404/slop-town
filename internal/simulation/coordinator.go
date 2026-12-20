@@ -596,6 +596,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					interrupted = true
 				}
 				if line := nextTown.footballHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+					if w, ok := nextTown.watchedGame(actorID, e, line); ok {
+						scene.Watched = append(scene.Watched, w) // watched_game.go
+					}
 					result.Message += "\n" + line // A kickabout, seen or heard (football.go).
 				}
 			}
@@ -604,6 +607,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					interrupted = true
 				}
 				if line := nextTown.cricketHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+					if w, ok := nextTown.watchedGame(actorID, e, line); ok {
+						scene.Watched = append(scene.Watched, w) // watched_game.go
+					}
 					result.Message += "\n" + line
 				}
 			}
