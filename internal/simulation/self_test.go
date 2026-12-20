@@ -133,3 +133,24 @@ func TestSelfRefusals(t *testing.T) {
 		}
 	}
 }
+
+// A save from before the menu offered any of this still opens.
+func TestASaveWithoutTheLaterWordingOpens(t *testing.T) {
+	c, err := fullTown(TownSetup{Town: TownCustom, Population: 30}).NewCoordinator(Scope{"town", "main"}, 11)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range laterPhraseIDs {
+		if c.town.Phrases[id] == "" {
+			t.Error("a new town has no", id)
+		}
+		delete(c.town.Phrases, id)
+	}
+	data, err := c.town.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RestoreTown(data, "town", c.clock); err != nil {
+		t.Fatal(err)
+	}
+}

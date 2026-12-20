@@ -18,8 +18,12 @@ var questPhraseIDs = []string{
 
 var dialoguePhraseIDs = []string{
 	"help-intent", "give-base", "give-errand-thanks", "give-reward-thanks",
-	"preview-arrived-unknown", "preview-arrived-known", "preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one", "intro-already-knows", "intro-self-to",
+	"preview-arrived-unknown", "preview-arrived-known", "intro-already-knows", "intro-self-to",
 }
+
+// laterPhraseIDs came after saves that are still played. A new town keeps
+// them; a save without them opens all the same, and says the line in the code.
+var laterPhraseIDs = []string{"preview-arrived-work", "preview-drawn-to", "preview-drawn-to-no-one"}
 
 var talkMenuPhraseIDs = []string{
 	"rough-line", "rough-verb", "rough-doing", "rough-done", "rough-noun", "rough-funny", "rough-cold",
@@ -170,6 +174,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, questPhraseIDs...)
 
 	ids = append(ids, dialoguePhraseIDs...)
+	ids = append(ids, laterPhraseIDs...)
 
 	ids = append(ids, talkMenuPhraseIDs...)
 
