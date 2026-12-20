@@ -150,3 +150,5 @@ Still open: `walk with NAME to PLACE` (for now, ask and then go there), running 
 - **Leaving.** One person going doesn't stop the rest. When the leader goes, the walk is over. `walk alone` says goodbye to everyone.
 - **Talking.** Townsfolk talk with whoever is beside them on the walk, and the player hears one remark at a time.
 
+
+Checked: build, vet, and the short tests for internal/simulation, internal/view, cmd/sloptown, internal/storage and internal/bootstrap. `TestAnyTownCanBeLivedIn` failed once, and again on its own: the day reached a card game in progress, where a bare `cards` shows the hand and the numbered plays, and the test took that for a refusal. The test now allows it when the plays are shown, and passed on every size of town. Played on a copy of the owner's save: two people asked one at a time, talk on the way, and a goodbye to both.
