@@ -76,6 +76,11 @@ aside > .panel { flex: none }
 #you { margin: 0 0 8px; color: var(--muted); font-size: 14px }
 #observation p + p { margin-top: 7px }
 dialog { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 8px; max-width: 92vw }
+/* A list's title, Back and Close stay in sight while it scrolls. */
+dialog { padding-top: 0; scroll-padding-top: 5rem }
+.dialog-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 12px 0 8px; background: var(--panel) }
+.dialog-top h2 { flex: 1; min-width: 0; margin: 0 }
+.dialog-top button { min-height: 44px }
 dialog::backdrop { background: #09110ed9 }
 #credit-text { white-space: pre-line; overflow-wrap: anywhere; margin: 16px 0 }
 #actions, #conversation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px }
@@ -156,12 +161,11 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 #act { display: block; margin: 10px auto 0; min-width: 146px; color: var(--amber); font-weight: bold }
 #act kbd { margin-left: .5em; border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px }
 #act-dialog { width: min(30rem, 92vw); max-height: 85dvh; overflow-wrap: anywhere }
-#act-dialog h2 { color: var(--amber); margin-bottom: .6rem }
+#act-dialog h2 { color: var(--amber) }
 #act-reply { white-space: pre-wrap; max-height: 28dvh; overflow: auto }
 #act-list { display: grid; gap: .4rem; margin: .65rem 0 }
 #act-list small { display: block; color: var(--muted) }
 #act-list button { min-height: 44px; text-align: left; white-space: normal }
-#act-close { width: 100% }
 #act-ask { display: grid; gap: .5rem; margin: .65rem 0 }
 #act-words { font: inherit; padding: 8px; background: #19221f; color: inherit; border: 1px solid var(--line); border-radius: 4px; resize: vertical }
 

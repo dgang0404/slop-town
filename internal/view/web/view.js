@@ -718,6 +718,8 @@ const actList = el("act-list");
 const actReply = el("act-reply");
 let actRevision = 0;
 el("act").onclick = () => openAct();
+const titleOf = item => item.label.split(" // ")[0].replace(/…$/, ""); // Without its hint.
+const actBack = back => { el("act-back").hidden = !back; el("act-back").onclick = back; };
 el("act-close").onclick = () => actDialog.close();
 actDialog.onclose = () => { if (!actDialog.open) ++actRevision; };
 actDialog.onkeydown = event => {
@@ -745,23 +747,21 @@ function actLevel(title, choices, back) {
   for (const item of choices) {
     add(item.label, () => {
       if (item.ask) askWords(item, here);
-      else if (item.items) actLevel(item.label.replace(/…$/, ""), item.items, here);
+      else if (item.items) actLevel(titleOf(item), item.items, here);
       else openAct(item.value);
     });
   }
-  if (back) add("Back", back);
+  actBack(back);
   actDialog.scrollTop = 0;
   actList.firstElementChild?.focus({preventScroll:true});
 }
 
 // Only the player's own words are typed, such as a letter: a box opens for them.
 function askWords(item, back) {
-  el("act-title").textContent = item.label.replace(/…$/, "");
+  el("act-title").textContent = titleOf(item);
   actReply.textContent = "";
-  const button = document.createElement("button");
-  button.textContent = "Back";
-  button.onclick = back;
-  actList.replaceChildren(button);
+  actList.replaceChildren();
+  actBack(back);
   el("act-ask-label").textContent = item.ask;
   el("act-words").value = "";
   el("act-ask").hidden = false;
@@ -782,6 +782,7 @@ async function openAct(line) {
   if (blocked()) return;
   const revision = ++actRevision;
   actList.replaceChildren();
+  actBack(null);
   el("act-ask").hidden = true;
   el("act-title").textContent = "What's near me";
   actReply.textContent = line === undefined ? "" : "One moment…";
