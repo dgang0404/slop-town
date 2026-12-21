@@ -13,6 +13,7 @@ import (
 
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"github.com/dgang0404/slop-town/internal/view"
 )
@@ -113,6 +114,34 @@ func newGameChoices(packs ...string) []newGameChoice {
 	reason := newGameChoice{word: "reason", title: "Why you're in town", options: reasons}
 	reason.now, reason.set = pick(func(p *newGamePicks) *string { return &p.reason }, reasons)
 	reason = reasonWords(reason, all) // reason_flips.go
+	// A local's reasons are a local's only (owner, 20 December 2026). A
+	// reason that doesn't fit a picked background is refused; a background
+	// that doesn't fit the picked reason lets go of the reason.
+	localReason := func(id string) bool {
+		at := slices.IndexFunc(all, func(r catalog.PlayerReason) bool { return r.ID == id })
+		return at >= 0 && all[at].Local
+	}
+	setReason := reason.set
+	reason.set = func(p *newGamePicks, v string) error {
+		id, _, _ := strings.Cut(v, reasonSep)
+		if id != "" && p.background != "" && localReason(id) != (p.background == simulation.LocalRole) {
+			if p.background == simulation.LocalRole {
+				return errors.New("That's a reason to come to town, and a local lives here already. Choose another, or let the seed choose who you are.")
+			}
+			return errors.New("That's a local's reason. Choose Local under Who you are, or let the seed choose.")
+		}
+		return setReason(p, v)
+	}
+	setBackground := background.set
+	background.set = func(p *newGamePicks, v string) error {
+		if err := setBackground(p, v); err != nil {
+			return err
+		}
+		if p.reason != "" && p.background != "" && localReason(p.reason) != (p.background == simulation.LocalRole) {
+			p.reason, p.self.ReasonWords = "", nil // It doesn't fit any more: the seed picks one that does.
+		}
+		return nil
+	}
 	return append([]newGameChoice{
 		{word: "seed", title: "The seed", ask: "A seed, to make the same town again", askLabel: "A seed of your own…",
 			now: func(p *newGamePicks) string { return strconv.FormatInt(p.seed, 10) },

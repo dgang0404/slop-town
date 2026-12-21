@@ -247,3 +247,13 @@ The owner: "in the new game is everything slotted that can be slotted, all the b
 - Why you're in town: `ReasonSlots` and `FillReason` (`internal/simulation/reason_words.go`), kept in the player's `Self.ReasonWords`, and the filled lines in the save's Arrival as before. `TestTheWordsOfWhyYoureInTown` (simulation) and `TestFlippingWhyYoureInTown` (terminal) check a picked word is told both ways, and that one off the list is refused. A self with only reason words was first taken for an empty one and dropped; `Self.empty` now counts them.
 - While testing, `TestEveryNewGamePick` wrote the setting into the owner's real settings file; the line was taken out, and the setting now sits on the new-game screen's "Next time" page beside where the game opens, outside the seeded choices that test runs through.
 - **The fill-in-the-blank read, 20 December 2026.** The owner found "Slight" offered for height, a word for build. Every slot was then read in its own line with each of its words: nine fixes in `looks.py` (height's "Slight"; "a dimple in both"; a snub nose "pointed at the tip"; "a chip in one between the front teeth"; "a old limp"; "Quick on the feet, and takes the stairs slowly"; "Long-backed"; "Straight-backed and upright"; "Stands with weight on one leg"). A test can't judge meaning, so each new list is read this way, every word in its line, before it's merged.
+
+### A local (owner, 20 December 2026)
+
+The owner: "I thought we could have lived in the town as an option, not just be from out of town."
+
+- "Who you are" has a fifth choice, Local, which leans warm and charm a step, as each other background leans two of its own.
+- A local has two reasons of their own, and nobody else has them: "born and raised here" ("You were born {a few streets from here}, and you've never {lived anywhere else}.") and "back home" ("You grew up here, went away for {years}, and came back {not long ago}."), with words to flip like every reason. A local's reason makes a local of a seeded background, and anyone else's makes one of the others; a reason that doesn't fit a picked background is refused on the form with a plain reason, and a background that doesn't fit the picked reason lets the reason go.
+- People lean toward knowing a local, unless "who knows you" is picked: on easy and medium everyone, from hard up the people at work, where a newcomer is a stranger. A local never opens with "You've just arrived in town"; one known by nobody opens with "You know these streets, but nobody here really knows you."
+- Seed 42's village now draws a local, so `TestThePreview` expects the local's opening there.
+- Checks: `TestALocal` (simulation), `TestPickingALocal` (terminal).

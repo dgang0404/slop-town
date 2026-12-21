@@ -26,6 +26,14 @@ func (b *Town) knewBefore(listener, speaker string) bool {
 // knowing this person.
 func (b *Town) knownOnStart(id string) bool {
 	level := LevelName(b.Difficulty)
+	if b.asked().Known == "" && b.playerLocal() { // A step warmer for a local, unless picked.
+		switch level {
+		case Easy, "":
+			return true
+		default:
+			return b.isStaffMember(id) || b.Home != nil && b.Home.Host != "" && id == b.Home.Host
+		}
+	}
 	switch known := b.asked().Known; {
 	case known == KnownByAll || known == "" && level == Easy:
 		return true
@@ -92,5 +100,13 @@ func (b *Town) introducedTo(listener, speaker string) bool {
 // workplace and nowhere else.
 func (b *Town) knownAtWorkOnly() bool {
 	known := b.asked().Known
+	if known == "" && b.playerLocal() {
+		return LevelName(b.Difficulty) != Easy && LevelName(b.Difficulty) != ""
+	}
 	return known == KnownAtWork || known == "" && LevelName(b.Difficulty) == ""
+}
+
+// playerLocal reports whether the player lives in town already.
+func (b *Town) playerLocal() bool {
+	return b.Entities[b.playerID()].PlayerRoleID == LocalRole
 }

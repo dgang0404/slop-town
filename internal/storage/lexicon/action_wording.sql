@@ -55,6 +55,7 @@ INSERT INTO pattern VALUES
  ('preview-arrived-unknown','You''ve just arrived in town, and nobody here knows you yet.'),
  ('preview-arrived-work','You''ve lived here a while, and know the people you work with.'),
  ('preview-arrived-known','You''ve lived here a while, and know most faces.'),
+ ('preview-local-unknown','You know these streets, but nobody here really knows you.'),
  ('intro-already-knows','{name} already knows you.'),
  ('intro-self-to','You introduce yourself to {target}.'),
  ('talk-greet','Hello.'),

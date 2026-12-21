@@ -7,7 +7,8 @@ INSERT INTO player_role(id, label) VALUES
  ('newcomer','newcomer'),
  ('traveler','traveler'),
  ('visitor','visitor'),
- ('drifter','drifter');
+ ('drifter','drifter'),
+ ('local','local');
 
 -- Each role nudges a few starting abilities. The player still gets a full
 -- seeded nature; the role only leans it.
@@ -25,7 +26,9 @@ INSERT INTO player_role_ability(role_id, ability, delta) VALUES
  ('visitor','charm',1),
  ('visitor','warm',1),
  ('drifter','coordination',1),
- ('drifter','nerves',1);
+ ('drifter','nerves',1),
+ ('local','charm',1),
+ ('local','warm',1);
 
 CREATE TABLE pronoun_set (
  id TEXT NOT NULL PRIMARY KEY,
@@ -43,12 +46,15 @@ INSERT INTO pattern VALUES
 
 -- Why the player is in town: told before the game begins, and when they
 -- introduce themselves. None says whether anyone knows them, which the
--- difficulty decides.
+-- difficulty decides. A local's reasons are their own (owner, 20 December
+-- 2026: "we could have lived in the town as an option, not just be from
+-- out of town"): a local has one of them, and nobody else does.
 CREATE TABLE player_reason (
  id TEXT NOT NULL PRIMARY KEY,
  label TEXT NOT NULL,
  line TEXT NOT NULL,
- told TEXT NOT NULL
+ told TEXT NOT NULL,
+ local INTEGER NOT NULL DEFAULT 0
 ) WITHOUT ROWID;
 INSERT INTO player_reason(id, label, line, told) VALUES
  ('work','looking for work','You came because somebody told you there was {~reason_work} going.','You say you came looking for {~reason_work}.'),
@@ -57,6 +63,9 @@ INSERT INTO player_reason(id, label, line, told) VALUES
  ('passing-through','only passing through','You were only passing through. That was {~reason_while} ago now.','You say you were only passing through.'),
  ('letter','an old letter','You found a {~reason_letter} in {~reason_found}, and it made this place sound like somewhere to be.','You mention the {~reason_letter} that brought you here.'),
  ('quiet','some peace and quiet','You wanted somewhere {~reason_quiet} enough to hear yourself think.','You say you came for the quiet.');
+INSERT INTO player_reason(id, label, line, told, local) VALUES
+ ('born-here','born and raised here','You were born {~reason_born}, and you''ve never {~reason_left}.','You say you''ve lived here all your life.',1),
+ ('back-home','back home','You grew up here, went away for {~reason_away}, and came back {~reason_back}.','You say you grew up here, and came back.',1);
 
 -- The words in a reason that can be flipped (owner, 20 December 2026,
 -- "maximum slots"): the seed picks one unless the player does, and the same
@@ -70,4 +79,8 @@ INSERT INTO pattern VALUES
  ('words-reason_while','some time|a good while|months|a season'),
  ('words-reason_letter','letter|postcard|note'),
  ('words-reason_found','an old coat|a second-hand book|a drawer|a tin box'),
- ('words-reason_quiet','quiet|still|calm|peaceful');
+ ('words-reason_quiet','quiet|still|calm|peaceful'),
+ ('words-reason_born','a few streets from here|in a house you still walk past|above a shop that''s gone now|at the end of a street you still know'),
+ ('words-reason_left','lived anywhere else|been away for long|wanted to leave|thought of leaving'),
+ ('words-reason_away','years|ten years|most of your life|longer than you meant'),
+ ('words-reason_back','not long ago|a few weeks ago|last month|when the money ran out');

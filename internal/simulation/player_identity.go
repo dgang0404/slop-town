@@ -37,11 +37,13 @@ func (setup TownSetup) addPlayerIdentity(b *Town) error {
 			return fmt.Errorf("there's no background %q", setup.Background)
 		}
 		profile.RoleID, profile.Role = roles[i].ID, roles[i].Label
+	} else if err := setup.roleForReason(b, &profile); err != nil {
+		return err
 	}
 	if p, ok := givenPronouns[b.asked().Pronouns]; ok { // self.go
 		profile.Subject, profile.Object, profile.Possessive = p[0], p[1], p[2]
 	}
-	if err := setup.addArrival(b); err != nil {
+	if err := setup.addArrival(b, profile.RoleID == LocalRole); err != nil {
 		return err
 	}
 	player.IdentityName = name
@@ -65,7 +67,44 @@ func (setup TownSetup) addPlayerIdentity(b *Town) error {
 // themselves. It never decides who knows them, which the difficulty does.
 type Arrival struct{ ID, Line, Told string }
 
-func (setup TownSetup) addArrival(b *Town) error {
+// LocalRole is someone who lives in town already (owner, 20 December 2026),
+// born here or back home after years away. People lean toward knowing them.
+const LocalRole = "local"
+
+// roleForReason keeps a seeded role and a picked reason together: a local's
+// reason makes the player a local, and anyone else's makes them one of the
+// others, drawn as the seed would.
+func (setup TownSetup) roleForReason(b *Town, profile *catalog.PlayerProfile) error {
+	if setup.Reason == "" || setup.PlayerReasons == nil || setup.PlayerRoles == nil {
+		return nil
+	}
+	reasons, err := setup.PlayerReasons()
+	if err != nil {
+		return err
+	}
+	at := slices.IndexFunc(reasons, func(r catalog.PlayerReason) bool { return r.ID == setup.Reason })
+	if at < 0 || reasons[at].Local == (profile.RoleID == LocalRole) {
+		return nil
+	}
+	roles, err := setup.PlayerRoles()
+	if err != nil {
+		return err
+	}
+	var fit []catalog.PlayerRole
+	for _, r := range roles {
+		if (r.ID == LocalRole) == reasons[at].Local {
+			fit = append(fit, r)
+		}
+	}
+	if len(fit) == 0 {
+		return fmt.Errorf("no background fits the reason %q", setup.Reason)
+	}
+	r := fit[seededSample(b.Seed, "player/role/fit", 0)%uint64(len(fit))]
+	profile.RoleID, profile.Role = r.ID, r.Label
+	return nil
+}
+
+func (setup TownSetup) addArrival(b *Town, local bool) error {
 	if setup.PlayerReasons == nil {
 		if setup.Reason != "" {
 			return fmt.Errorf("there's no reason %q", setup.Reason)
@@ -76,12 +115,23 @@ func (setup TownSetup) addArrival(b *Town) error {
 	if err != nil {
 		return err
 	}
+	all := reasons
+	reasons = slices.DeleteFunc(slices.Clone(all), func(r catalog.PlayerReason) bool { return r.Local != local })
+	if !slices.ContainsFunc(all, func(r catalog.PlayerReason) bool { return r.Local }) {
+		reasons = all // A catalog with no local reasons: anyone's will do.
+	}
 	if len(reasons) == 0 {
 		return fmt.Errorf("no reasons to be in town")
 	}
 	i := int(seededSample(b.Seed, "player/reason", 0) % uint64(len(reasons)))
 	if setup.Reason != "" {
 		if i = slices.IndexFunc(reasons, func(r catalog.PlayerReason) bool { return r.ID == setup.Reason }); i < 0 {
+			if slices.ContainsFunc(all, func(r catalog.PlayerReason) bool { return r.ID == setup.Reason }) {
+				if local {
+					return fmt.Errorf("a local isn't in town for %q", setup.Reason)
+				}
+				return fmt.Errorf("only a local is in town for %q", setup.Reason)
+			}
 			return fmt.Errorf("there's no reason %q", setup.Reason)
 		}
 	}
