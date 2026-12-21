@@ -4,11 +4,12 @@ package simulation
 import (
 	"slices"
 	"strconv"
+	"strings"
 )
 
 const ActionYard ActionKind = "yard"
 
-var yardIDs = []string{"yard-roofer", "yard-glazier", "yard-plumber", "yard-electrician", "yard-builder", "yard-order", "yard-step", "yard-site", "yard-mend", "yard-slip", "yard-fixed", "yard-seen", "yard-wait", "yard-lesson", "yard-refuse", "yard-known"}
+var yardIDs = []string{"yard-last", "yard-fit-builder", "yard-fit-glazier", "yard-fit-roofer", "yard-fit-plumber", "yard-fit-electrician", "yard-roofer", "yard-glazier", "yard-plumber", "yard-electrician", "yard-builder", "yard-order", "yard-step", "yard-site", "yard-mend", "yard-slip", "yard-fixed", "yard-seen", "yard-wait", "yard-lesson", "yard-refuse", "yard-known"}
 
 // A work order belongs to the yard. The address stays with the job even
 // if a different household moves in. No general condition is attached to it.
@@ -16,7 +17,7 @@ type YardRepair struct {
 	Floor, Trade, Address string
 	Site                  CellPosition
 	Posted, Next          int64
-	Left                  int
+	Left, Pieces          int
 }
 
 func (b *Town) yardTrade(role string) bool {
@@ -55,6 +56,7 @@ func (b *Town) postRepair(tick int64) {
 		}
 		trade := roles[b.rangeFor(stream+"/role", 0, len(roles)-1)]
 		b.Repair = &YardRepair{Floor: z.FloorID, Site: h.Outside, Address: strconv.Itoa(h.Number) + " " + b.streetNameOn(h.Outside), Trade: trade, Posted: tick, Next: tick + b.minutesOf(stream, seededNumber{"work order interval", 125, 210}), Left: b.rangeFor(stream+"/work", 6, 13)}
+		b.Repair.Pieces = b.Repair.Left
 		b.note(z.Worker, "yard_posted", EventPayload{Body: trade, Shop: z.FloorID})
 		return
 	}
@@ -62,6 +64,24 @@ func (b *Town) postRepair(tick int64) {
 
 func (b *Town) repairWords(key string) string {
 	r := b.Repair
+	if key == "mend" {
+		// The first and last passes have their own lines. Cycle the middle
+		// ones by the work actually done, so a miss does not move them on.
+		parts := strings.Split(b.phraseBody("yard-fit-"+r.Trade, ""), "|")
+		if len(parts) > 2 && r.Pieces >= r.Left {
+			switch {
+			case r.Pieces == r.Left:
+				return parts[0]
+			case r.Left == 2:
+				return parts[len(parts)-1]
+			default:
+				return parts[1+(r.Pieces-r.Left-1)%(len(parts)-2)]
+			}
+		}
+	}
+	if key == "fixed" && b.Phrases["yard-last"] != "" && seededSample(b.Seed, "yard/last", uint64(r.Posted))%2 == 0 {
+		key = "last"
+	}
 	return b.fillPhrase("yard-"+key, "There is a repair at {address}.", map[string]string{"address": r.Address, "fault": b.phrase("yard-"+r.Trade, "a loose frame")})
 }
 

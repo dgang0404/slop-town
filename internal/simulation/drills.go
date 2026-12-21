@@ -5,7 +5,7 @@ import "slices"
 
 const ActionDrill ActionKind = "drill"
 
-var drillIDs = []string{"drill-bell", "drill-start", "drill-ready", "drill-pass", "drill-slip", "drill-done", "drill-watch", "drill-seen", "drill-shaken", "drill-wait"}
+var drillIDs = []string{"drill-hand", "drill-steady", "drill-splash", "drill-bell", "drill-start", "drill-ready", "drill-pass", "drill-slip", "drill-done", "drill-watch", "drill-seen", "drill-shaken", "drill-wait"}
 
 // The line is at the station door. Nobody is bound to a seat or a future turn.
 type BucketDrill struct {
@@ -88,7 +88,14 @@ func (b *Town) drillAction(id, cmd string) (spatialEffect, *actionFailure) {
 	if cmd != "start" {
 		floor = b.Drill.Floor
 	}
-	return spatialEffect{kind: "bucket_" + result, entityID: id, entity: e, payload: EventPayload{Shop: floor, Body: result}, message: b.phrase("drill-"+result, "The drill continues.")}, nil
+	word := result
+	if result == "pass" && b.Phrases["drill-hand"] != "" {
+		words := []string{"pass", "hand", "steady"}
+		word = words[seededSample(b.Seed, "drill/words/"+id, uint64(b.now))%uint64(len(words))]
+	} else if result == "slip" && b.Phrases["drill-splash"] != "" && seededSample(b.Seed, "drill/splash/"+id, uint64(b.now))%2 == 0 {
+		word = "splash"
+	}
+	return spatialEffect{kind: "bucket_" + result, entityID: id, entity: e, payload: EventPayload{Shop: floor, Body: result}, message: b.phrase("drill-"+word, "The drill continues.")}, nil
 }
 
 func (b *Town) finishDrillTurn(event Event) SpatialEntity {

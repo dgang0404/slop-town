@@ -90,3 +90,15 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('yard take','read the repair order while on shift'),
  ('yard go','take one step towards the repair'),
  ('yard mend','work on the repair for a minute');
+
+-- Each trade has its own opening, work in progress and final check.
+INSERT INTO pattern VALUES
+ ('yard-fit-roofer','You lift the cracked tiles clear.|You slide a sound tile under the row above.|You line up another tile with its neighbours.|You check the edge where the rain got in.'),
+ ('yard-fit-glazier','You clear the last of the old putty from the frame.|You work a strip of putty along the edge of the pane.|You smooth the putty into the corner.|You check the pane sits snug against the frame.'),
+ ('yard-fit-builder','You mark where the frame has pulled away.|You tap a thin wedge into a gap.|You bring the edge of the frame back into line.|You swing the door to check it clears the sill.'),
+ ('yard-fit-plumber','You find the joint where the water is seeping through.|You turn the collar a little further.|You ease the pipe into its support.|You wipe the joint dry and watch for a bead of water.'),
+ ('yard-fit-electrician','You take down the faulty porch light.|You seat a fitting against the wall.|You tighten a screw on the lamp housing.|You check the cover sits firmly on the light.'),
+ ('yard-last','One last check and the job at {address} is done.'),
+ ('drill-hand','You catch the handle and swing the bucket on.'),
+ ('drill-steady','You steady the rim and pass the bucket along.'),
+ ('drill-splash','A splash lands on your shoes. You reach for the handle again.');
