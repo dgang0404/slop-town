@@ -24,3 +24,13 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
 - Kept with the town: favours owed, running jokes and their count, and an ask waiting on an answer, all checked when a town loads.
 - Not built yet from this part's list: a slow hour that turns into a chat, someone from another trade dropping in with a delivery. They need townsfolk going out (part 2) first.
 - Checks: `TestWorkingTogether`, `TestShiftMomentsComeUp` (townsfolk moments come up in a morning; the player, on their next working day, pitches in and asks in turn; it all saves).
+
+## Part 2: townsfolk going out, first piece (built 21 December 2026)
+
+- **Where a working day went, before.** Seed 42's large town, about 128 adults, hour by hour: at most 13 were ever in a shop or other place that wasn't their own work, 50 to 86 sat at home through the day, and nobody left work at midday. Evenings already filled the street with walks.
+- **Lunch out** (`lunch_out.go`). When a worker's lunch is due, they go out on a d20 check against 10, with how outgoing they are and +2 if they value their leisure. They pick the nearest open place, other than their own work, with a table to eat a packed lunch at, or food they can afford; a café or a pub first. There they eat what they brought, or buy something and eat it, by the same actions as the player, so whoever's in sees it; then they sit at the table with whoever's there until it's time to head back, 30 to 50 minutes after setting off. One away from a place at a time, so it's never left empty. Back at work, the day goes on as before.
+- **Errands.** Anyone on an outing to a shop now and then buys something there, once a day: the cheapest ware they can spare a third of their money for, by the buy action, on a d20 check against 9 with their outgoing nature for and their carefulness against.
+- Found on the way: only 1 of the town's 17 shops had food for sale, so most lunches out are packed lunches eaten at a café or pub table.
+- Kept with the town and checked when one loads: the day of a lunch out, where, and when they head back; the day of an errand.
+- Check: `TestLunchOut` (some go out for lunch and are back at work fed; someone buys something on an outing; it saves).
+- Still to come in this part: visiting a friend at their work, and stopping to talk on the street.

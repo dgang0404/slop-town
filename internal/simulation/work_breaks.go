@@ -172,6 +172,9 @@ func (b *Town) breakRounds(tick int64) {
 			continue
 		}
 		meal := on && b.lunchDue(id, e, start, end, tick)
+		if meal && e.LunchDay != townDay(tick) && b.goesOutForLunch(id, tick) {
+			continue // Out for lunch, on their own turn (lunch_out.go).
+		}
 		if meal {
 			if e.Attendance.NextLunch > tick {
 				continue

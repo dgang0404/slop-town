@@ -207,6 +207,10 @@ type SpatialEntity struct {
 	Jokes                map[string]int   `json:",omitempty"` // A running joke with each coworker: how many times it's come up.
 	HandAsk              string           `json:",omitempty"` // The coworker waiting on their answer for a hand.
 	HandAskAt            int64            `json:",omitempty"` // The minute they asked.
+	LunchDay             int64            `json:",omitempty"` // The town day they went out for lunch (lunch_out.go).
+	LunchAt              string           `json:",omitempty"` // Where they're having it, until they head back.
+	LunchBack            int64            `json:",omitempty"` // The minute they head back to work.
+	ErrandDay            int64            `json:",omitempty"` // The town day they last thought of buying something on an outing.
 	HeardOf              string           `json:",omitempty"` // Who someone just told them a memory about (follow_up.go).
 	HeardFrom            string           `json:",omitempty"` // Who told it.
 	HeardDay             int64            `json:",omitempty"` // The town day they told it.
@@ -1028,6 +1032,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validShiftTies(id, e); err != nil {
+			return err
+		}
+		if err := b.validLunchOut(id, e); err != nil {
 			return err
 		}
 		if err := b.validTalk(id, e); err != nil {

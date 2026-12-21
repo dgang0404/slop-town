@@ -172,6 +172,10 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.fetchTurn(id, e, act); ok {
 		return effect // Fetching a held-up delivery for a keeper (chain_helpers.go).
 	}
+	if effect, ok := b.lunchOutTurn(scope, id, e, tick, act); ok {
+		return effect // Out for lunch, and back (lunch_out.go).
+	}
+	e = b.Entities[id]
 	if b.hasNeeds() && (!b.worksShifts(id) || b.offWork(id, day) || b.workDone(id, tick)) { // Or a day off (days_off.go), or after work.
 		return b.neededOuting(scope, id, e, tick, act) // Chosen by need (needs.go).
 	}
@@ -567,6 +571,10 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		}
 		return act(Proposal{Action: ActionRest}) // At the table, or in a café or a pub: they sit down with whoever's there (table_seats.go).
 	case there && tick < e.VisitUntil && b.outingOpen(place, tick):
+		if effect, ok := b.errandBuy(id, e, place, tick, act); ok {
+			return effect // Something bought while they're there (lunch_out.go).
+		}
+		e = b.Entities[id]
 		if effect, ok := b.graveTurn(id, e); ok {
 			return effect // To the graveside (graveside.go).
 		}
