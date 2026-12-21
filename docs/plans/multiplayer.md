@@ -40,6 +40,14 @@ This computer's memory is faulty (see `AGENTS.md`). The owner has an EliteDesk w
 
 **Done when:** the short tests pass there twice in a row, and the owner's own save opens there and plays from this computer.
 
+## How joining and moving between towns works (owner, 21 December 2026)
+
+- **Make a character, then pick a server.** A player only creates their character; then they choose which server to join. Each server runs its own town.
+- **Servers differ.** Each server sets its own town: its mods and packs, era, climate, size and the rest of the new-game choices. Some servers are 18+ (they run adult packs, behind the age warning) and some aren't.
+- **Moving to another town.** A player can leave their town and go to a different one, on another server. The way between is **safe transport**: the character travels, and arrives in the other town like any newcomer, the same for townsfolk and players where townsfolk travel too.
+- **When the way is shut.** If the other server has a problem, or the town is 18+ and the player isn't allowed in (a child's account, or no age check), the game says the transport there isn't safe right now, in the game's own words, and the character stays where they are. The age gate is the real reason; the story is only how it's told.
+- **The tunnels are separate.** Safe transport isn't the deep road: the deep road pack's tunnels are an 18+ pack's escorts and repairs through the slop. Its wireframe maze looks the same in every era and climate, so it can join any two towns.
+
 ## Later: payloads between servers (owner, 21 December 2026)
 
 After the store release, once there are enough players and several servers: the deep road pack's tunnels ([mods](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026)) could link one server's town to another's. Towns send and receive payloads and get different things from each other.
