@@ -286,3 +286,7 @@ The clock was built on 20 December 2026 (`clock.go`); temperature waits for a nu
 - **Typing** takes either, whatever the setting: `wait until 19:00` and `wait until 7pm`. Both are, and so are `7:30 pm`, `midnight` and Wait until a time in the menu. On the 12-hour clock, `wait until 7:30` asks whether it's morning or evening and never guesses.
 - **Checked:** 20 December 2026, on `54371c9f`: `go vet` and the short tests for simulation, view, cmd and storage all passed.
 - **Temperature.** The weather is told in words only, with no degrees anywhere. When weather, temperature and climate give a number, it follows a setting of its own, Fahrenheit or Celsius, by the same rules: one unit kept inside the simulation, turned into the other only as it's shown.
+
+## Era and climate in the new-game menu (owner, 21 December 2026, by the question tool)
+
+Today the seed picks the era (present, historical or future, and a setting within it), and climate isn't built. The new-game menu gains two choices, **Era** and **Climate**, each with Surprise me so the seed can still pick. Climate is built with it (cold, temperate, hot, dry, wet; a seeded pick fitting the town's reason nobody leaves and its region) and feeds the weather's words, gardens and growing, birds and wildlife, and gathering. Planned for the slang and era-words step, right after follow-ups ([roadmap](roadmap.md)).
