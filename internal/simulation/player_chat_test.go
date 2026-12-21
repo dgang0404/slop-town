@@ -26,10 +26,10 @@ func TestTownspersonOpensPlayerChat(t *testing.T) {
 	}
 	e := b.Entities[id]
 	e.Placement.Cell = b.streetEnd()
-	e.Outing, e.OutingDay, e.VisitedDay, e.VisitUntil = outingWalk, 1, 1, 180
+	e.Outing, e.OutingDay, e.VisitedDay, e.VisitUntil = outingWalk, 1, 1, 480
 	b.Entities[id] = e
 	moveTo(b, player, e.Placement)
-	for i := range 150 {
+	for i := range 450 { // Long enough for the seeded chance to come up, whoever the stranger is.
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("chat-", i), ActionWait, ActionArgs{}))
 		if r.Status != "accepted" {
 			t.Fatal(r.Message)

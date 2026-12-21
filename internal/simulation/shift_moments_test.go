@@ -79,7 +79,10 @@ func TestShiftMomentsComeUp(t *testing.T) {
 	floor := b.shiftFloor(me)
 	here := func(id string) {
 		moveTo(b, id, Placement{Cell: b.businessOn(floor).Entry})
-		withTraits(b, id, func(e *SpatialEntity) { e.Asleep, e.WakeAt, e.HandAsk, e.HandAskAt, e.WalkWith = false, 0, "", 0, nil })
+		withTraits(b, id, func(e *SpatialEntity) {
+			e.Asleep, e.WakeAt, e.HandAsk, e.HandAskAt, e.WalkWith = false, 0, "", 0, nil
+			e.Exhausted, e.Groggy, e.RestedAt, e.WokeAt = false, false, b.now, b.now // The clock skipped their night: rested, or they'd rightly head for the ward (care.go).
+		})
 	}
 	here(me)
 	other := ""
