@@ -590,6 +590,8 @@ The branch was merged with main and played: choosing a job, applying for one, an
 
 ### Step 12 job centre
 
-Built the work notice board, labour exchange or job centre by size and setting. The board uses the same vacancies and hiring checks as applying at the door. Read it with `jobs list`. Choose a listed application or leave a particular post. Leaving takes effect straight away and keeps a second contract. Permanent owners, officers and the original workplace's permanent staff keep their posts. Townsfolk can also go to the board on an outing. Clerks file notices on shift.
+Built the work notice board, labour exchange or job centre by size and setting. The board uses the same vacancies and hiring checks as applying at the door. Read it with `jobs list`. Choose a listed application or leave a particular post. The owner chose a board or centre in every town. When someone gives notice during the shift they are leaving, that shift finishes and pays before the post opens. Leaving one job keeps the other. Permanent owners, officers and the original workplace's permanent staff keep their posts. Townsfolk can also go to the board on an outing. Clerks file notices on shift.
 
 In large town 42 the centre was closed early. Returned after opening, read the board, left a teaching job and checked that the character was out of work. An unlisted nursing job was refused. Reopened the save, got the listed doctor's job and was turned down for a clerk's post. Added the command prefix and punctuation after seeing the notices run together. The exchange test passed for both a resident and the player. The SQL comparison, ward, roles, street jobs, work, graveyard, business and small staff checks passed. Public doors now leave the graveyard gate at the end of the street.
+
+The last-shift pay test passed in a large town. The resident and player applications, job changes, second employers and free care checks passed again after the owner's answers.

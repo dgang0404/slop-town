@@ -54,7 +54,7 @@ func (b *Town) careChoices(id string) []wardChoice {
 		if b.recognizes(id, p) {
 			name = b.theName(p)
 		}
-		if here && b.serviceShift(id) == z && !x.WardTended {
+		if here && (b.serviceShift(id) == z || b.wardCover(z) == id) && !x.WardTended {
 			out = append(out, wardChoice{"treat " + name, p})
 		}
 		if !b.wardContact(id, p) || e.WardVisitor == p {
@@ -249,6 +249,9 @@ func (b *Town) careTurn(id string) (spatialEffect, bool) {
 	if len(b.Ward) == 0 || !b.freeForService(id) {
 		return spatialEffect{}, false
 	}
+	if !here && z.Worker == "" && b.wardCover(z) == id {
+		return b.toService(id, z)
+	}
 	if here && e.WardVisitor != "" && b.wardVisiting() && b.now < e.WardVisitUntil {
 		if key := b.heldFlower(id); key != "" && b.Entities[e.WardVisitor].Bonds[id].FlowerDay != townDay(b.now) {
 			r, f := b.flowerOffer(id, e.WardVisitor, key, b.flowerKind(b.Entities[key].Name))
@@ -330,4 +333,29 @@ func (b *Town) wardHelp(id string, e SpatialEntity, tick int64) {
 		e.HelpingToWard = ""
 		b.Entities[id] = e
 	}
+}
+
+// Where there was nobody left to hire, a willing neighbour can cover a
+// round. Always check their own hours first, including a second job.
+func (b *Town) wardCover(z *Business) string {
+	if z.Worker != "" || len(b.Ward) == 0 {
+		return ""
+	}
+	var candidates []string
+	for _, who := range b.idsOfKind(Actor) {
+		e := b.Entities[who]
+		if b.serviceShift(who) == z && e.aware() {
+			return ""
+		}
+		if b.isChild(who) || e.WardUntil != 0 || b.serviceShift(who) != nil || !b.freeForService(who) || b.needsWard(e) {
+			continue
+		}
+		if b.check("ward/cover/"+who, uint64(townDay(b.now)), b.rangeFor("ward/willing/"+who, 6, 12), modifier(e.Careful), modifier(e.Warm)) {
+			candidates = append(candidates, who)
+		}
+	}
+	if len(candidates) == 0 {
+		return ""
+	}
+	return candidates[b.rangeFor("ward/cover", 0, len(candidates)-1)]
 }

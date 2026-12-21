@@ -46,7 +46,7 @@ func (b *Town) askEmployer(id string, tick int64, z *Business, posted bool) (spa
 	unavailable := func(key string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.jobLine(id, key, nil)}
 	}
-	if !e.aware() || b.isChild(id) || z == nil || z.Shut || e.HeldUntil != 0 {
+	if e.Leaving != nil || !e.aware() || b.isChild(id) || z == nil || z.Shut || e.HeldUntil != 0 {
 		return unavailable("apply-where")
 	}
 	if b.barred(id, z, tick) {
@@ -142,7 +142,7 @@ func (b *Town) releasePost(id string, e SpatialEntity) {
 // changing jobs. A day off can give a worker time to look elsewhere.
 func (b *Town) lookingForWork(id string, tick int64) bool {
 	e := b.Entities[id]
-	if e.AppliedDay == townDay(tick) || b.isChild(id) || b.isStaffMember(id) || !b.isTownsfolk(id) {
+	if e.Leaving != nil || e.AppliedDay == townDay(tick) || b.isChild(id) || b.isStaffMember(id) || !b.isTownsfolk(id) {
 		return false
 	}
 	if old := b.workplaceOf(id); old != nil && (old.Worker == id || b.notShop(old) && old.Service == nil) {

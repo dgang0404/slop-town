@@ -9,7 +9,7 @@ import (
 
 const ActionJobs ActionKind = "job_board"
 
-var jobsIDs = []string{"job-centre-names", "board-post", "board-desk", "board-work", "board-rough", "board-good", "board-left", "board-gone", "board-empty", "board-list"}
+var jobsIDs = []string{"job-centre-names", "board-post", "board-desk", "board-work", "board-rough", "board-good", "board-left", "board-notice", "board-finished", "board-gone", "board-empty", "board-list"}
 
 func (b *Town) addExchange(row catalog.StreetBusiness) {
 	for _, t := range row.Work {
@@ -40,7 +40,7 @@ type jobNotice struct {
 }
 
 func (b *Town) notices(id string) []jobNotice {
-	if !b.exchangeOpen(id) {
+	if !b.exchangeOpen(id) || b.Entities[id].Leaving != nil {
 		return nil
 	}
 	e := b.Entities[id]
@@ -58,6 +58,9 @@ func (b *Town) notices(id string) []jobNotice {
 }
 func (b *Town) leaveChoices(id string) []string {
 	e := b.Entities[id]
+	if e.Leaving != nil {
+		return nil
+	}
 	var out []string
 	for _, post := range []*Contract{e.Contract, e.SecondJob} {
 		if post != nil {
@@ -98,14 +101,19 @@ func (b *Town) jobsAction(id, cmd string) (spatialEffect, *actionFailure) {
 		}
 		for i, leave := range b.leaveChoices(id) {
 			if strings.EqualFold(cmd, leave) {
-				if i == 0 {
-					e.Contract = e.SecondJob
-				}
-				e.SecondJob = nil
-				e.WorkTask = ""
-				e.Attendance = Attendance{}
-				e.Record.Repute = 0
 				e.AppliedDay = townDay(b.now)
+				second := i != 0
+				if floor, _, start, end, ok := b.workShiftOf(id); ok && !b.offWork(id, townDay(b.now)) && b.ClockMinute(b.now) >= start && b.ClockMinute(b.now) < end {
+					chosen := e.Contract
+					if second {
+						chosen = e.SecondJob
+					}
+					if chosen == nil || chosen.Floor == floor {
+						e.Leaving = &JobNotice{End: tickAt(townDay(b.now), end), Second: second}
+						return spatialEffect{kind: "job_notice", entityID: id, entity: e, message: b.phrase("board-notice", "You will leave at the end of the shift.")}, nil
+					}
+				}
+				endJob(&e, second)
 				return spatialEffect{kind: "job_left", entityID: id, entity: e, message: b.phrase("board-left", "You give up the post.")}, nil
 			}
 		}
@@ -137,4 +145,32 @@ func (b *Town) exchangeTurn(id string, tick int64) (spatialEffect, bool) {
 	n := options[b.rangeFor("notice/"+id, 0, len(options)-1)]
 	r, f := b.askEmployer(id, tick, n.place, true)
 	return r, f == nil
+}
+
+// Leave only the post named. Pay for the last shift still comes from the
+// original employer, before the vacancy opens.
+type JobNotice struct {
+	End    int64
+	Second bool
+}
+
+func endJob(e *SpatialEntity, second bool) {
+	if !second {
+		e.Contract = e.SecondJob
+	}
+	e.SecondJob = nil
+	e.WorkTask = ""
+	e.Attendance = Attendance{}
+	e.Record.Repute = 0
+	e.Leaving = nil
+}
+func (b *Town) finishNotice(id string) {
+	e := b.Entities[id]
+	if e.Leaving == nil {
+		return
+	}
+	endJob(&e, e.Leaving.Second)
+	b.releasePost(id, e)
+	b.Entities[id] = e
+	b.note(id, "notice_finished", EventPayload{})
 }

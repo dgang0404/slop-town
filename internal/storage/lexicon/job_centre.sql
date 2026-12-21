@@ -6,6 +6,7 @@ INSERT INTO pattern VALUES
  ('board-work','the job notices'),
  ('board-rough','You file the notices but leave an old one on the board.'),
  ('board-good','You check each opening and file the notices by trade.'),
+ ('board-notice','You give notice. The post will open when this shift ends.'),('board-finished','Your last shift is over. The post is open.'),
  ('board-left','You give up the post. Someone else can apply for it now.'),
  ('board-gone','That job notice is no longer here.'),
  ('board-empty','There are no openings on the board today.'),
