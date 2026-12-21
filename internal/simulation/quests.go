@@ -214,6 +214,9 @@ func (b *Town) give(actorID string, actor SpatialEntity, itemID, recipient strin
 	if !to.aware() || recipient == actorID || !inReach(actor.Placement.Cell, to.Placement.Cell) {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-give-reach", "You need someone within reach to give it to.")
 	}
+	if crop := b.flowerKind(item.Name); crop != "" {
+		return b.flowerOffer(actorID, recipient, itemID, crop)
+	}
 	if failure := b.canCarry(recipient, item, false); failure != nil {
 		return spatialEffect{}, failure
 	}

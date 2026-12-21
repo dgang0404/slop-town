@@ -62,7 +62,7 @@ func (b *Town) waresOf(bz *Business) []catalog.Ware {
 	}
 	var wares []catalog.Ware
 	for _, w := range b.CatalogWares {
-		if w.Kind == bz.Kind {
+		if w.Kind == bz.Kind || (b.isWorkplace(bz) && b.plantTrade(bz) == w.Kind) {
 			wares = append(wares, w)
 		}
 	}
@@ -164,10 +164,17 @@ func (b *Town) shopRounds(tick int64) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if b.isWorkplace(bz) || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
+		if b.isWorkplace(bz) && b.plantTrade(bz) == "" || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
 			continue
 		}
+		local := b.plantTrade(bz) != ""
+		if local {
+			b.openBuckets(bz, day)
+		}
 		for _, w := range b.waresOf(bz) {
+			if local && b.planted(w.Name) {
+				continue
+			}
 			b.putOut(bz, w, stockLeast+int(seededSample(b.Seed, "shop/stock/"+bz.FloorID+"/"+w.Name, uint64(day))%(stockMost-stockLeast+1)))
 		}
 	}
@@ -179,7 +186,14 @@ func (b *Town) restock(bz *Business, day int64) {
 	if !b.hasMoney() {
 		return
 	}
+	local := b.plantTrade(bz) != ""
+	if local {
+		b.fillBuckets(bz, day)
+	}
 	for _, w := range b.waresOf(bz) {
+		if local && b.planted(w.Name) {
+			continue
+		}
 		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1)))
 	}
 	from, _, ok := b.supplierOf(bz)
@@ -201,7 +215,7 @@ func (b *Town) shoppersBuy(tick int64) {
 	day := townDay(tick)
 	open := map[string]*Business{}
 	for i := range b.Businesses {
-		if bz := &b.Businesses[i]; !b.isWorkplace(bz) && b.shopOpen(bz, tick) {
+		if bz := &b.Businesses[i]; (!b.isWorkplace(bz) || b.plantTrade(bz) != "") && b.shopOpen(bz, tick) {
 			open[bz.FloorID] = bz
 		}
 	}
@@ -238,12 +252,18 @@ func (b *Town) shoppersBuy(tick int64) {
 			}
 			collector := b.bugFeeling(id) == bugsLoved
 			needPet := b.hasPet(id) && len(stock[petFood]) > 0 && b.petSupply(id) == ""
-			if !needPet && !collector && seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
+			flowers := ""
+			if b.plantTrade(bz) == "florist" && b.flowerShopping(id, tick) {
+				flowers = b.pickFlower(id, bz, stock, day)
+			}
+			if flowers == "" && !needPet && !collector && seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
 				continue
 			}
 			name := names[seededSample(b.Seed, "shop/what/"+id, uint64(day))%uint64(len(names))]
 			if needPet {
 				name = petFood
+			} else if flowers != "" {
+				name = flowers
 			} else if collector {
 				net, jar := b.bugKit(id)
 				if !jar && len(stock["bug jar"]) > 0 {
@@ -259,7 +279,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			if !needPet && name == petFood {
 				continue
 			}
-			if (bugTool(name) || name == petFood) && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
+			if (bugTool(name) || name == petFood || b.planted(name)) && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}
 			price := b.priceOf(bz, name, day)
@@ -273,9 +293,14 @@ func (b *Town) shoppersBuy(tick int64) {
 			b.Entities[id] = e
 			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
+			b.rememberSale(bz, id, name, tick)
+			if b.planted(name) {
+				b.note(id, "plant_purchase", EventPayload{Shop: floor, Target: item, Body: name, Delta: price})
+			}
 			sold.ForSale = ""
-			if bugTool(name) || name == petFood {
+			if bugTool(name) || name == petFood || b.planted(name) {
 				sold.Placement = Placement{HolderID: id}
+				sold = b.cutFlower(sold, item, tick)
 				b.Entities[item] = sold
 				continue
 			}
@@ -343,6 +368,7 @@ func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialE
 		return spatialEffect{}, failure
 	}
 	item.ForSale, item.Placement = "", Placement{HolderID: actorID}
+	item = b.cutFlower(item, itemID, b.now)
 	message := b.fillPhrase("shop-bought", "You buy the {item} for {price}.", map[string]string{"item": item.Name, "price": b.amount(price)})
 	return spatialEffect{kind: "item_bought", payload: EventPayload{Target: itemID, HolderID: actorID, Delta: price, Shop: bz.FloorID},
 		message: message, entityID: itemID, entity: item}, nil
@@ -401,6 +427,7 @@ func (b *Town) settleSale(event Event) {
 		return
 	}
 	buyer.Money -= event.Payload.Delta
+	b.rememberSale(bz, event.ActorID, b.Entities[event.Payload.Target].Name, event.Tick)
 	bz.Money += event.Payload.Delta
 	b.Entities[event.ActorID] = buyer
 	b.keepPokerPurse(event.ActorID, -event.Payload.Delta)

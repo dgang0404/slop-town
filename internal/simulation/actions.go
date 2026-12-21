@@ -196,6 +196,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.canWatchWildlife(actorID) {
 		offer(ActionWildlife, ActionArgs{})
 	}
+	for _, cmd := range b.herbOptions(actorID) {
+		offer(ActionHerbs, ActionArgs{Body: cmd})
+	}
+	for _, cmd := range b.flowerCommands(actorID) {
+		offer(ActionFlowers, ActionArgs{Body: cmd})
+	}
 	for _, choice := range b.gardenOptions(actorID) {
 		offer(ActionGarden, ActionArgs{Body: choice})
 	}

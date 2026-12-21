@@ -115,6 +115,7 @@ WITH local(kind,first,second) AS (VALUES
  ('butcher','a length of striped twine','a line of polished hooks'),
  ('fishmonger','a scale shaped like a little boat','a silver scatter of scales'),
  ('pharmacy','a line of brown bottles','a white mortar and pestle'),
+ ('herb-shop','bunches of drying herbs hung upside down from a beam','a row of stoppered jars with handwritten labels'),
  ('post-office','a tray of letters tied in bundles','a scarlet cushion for the stamp'),
  ('pub','a shelf of pewter mugs','a row of little chalk strokes on a board'),
  ('haberdasher','a twist of silk','a card of tiny pearl buttons'),

@@ -44,8 +44,16 @@ func (b *Town) townChanges(tick int64) {
 	}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
+		if e.TonicAt > 0 && tick >= e.TonicAt {
+			b.tonicDue(id, tick)
+			e = b.Entities[id]
+		}
 		if e.Garden != nil {
 			b.growAtHome(id, e, tick)
+		}
+		if !e.Gone && e.FadeAt > 0 && tick >= e.FadeAt {
+			b.makeGone(id)
+			b.note(id, "flower_faded", EventPayload{Target: id, HolderID: e.Placement.HolderID})
 		}
 		if !e.Gone && e.PickedTick > 0 && tick-e.PickedTick >= b.minutesOf(id, wiltMinutes) {
 			b.makeGone(id)

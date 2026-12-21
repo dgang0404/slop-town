@@ -606,6 +606,16 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if game := e.Payload.Contest; game != nil && primary.kind == "sport_watched" && primary.payload.Body == game.Name && nextTown.seesGame(actorID, *game) {
 				result.Message += "\n" + e.Payload.Body
 			}
+			if e.Kind == "tonic_eased" && e.ActorID == actorID {
+				result.Message += "\n" + nextTown.phrase("herb-lift", "The weight of the loss feels lighter.")
+			}
+			if e.Kind == "flower_faded" && e.Payload.HolderID == actorID {
+				result.Message += "\n" + nextTown.fillPhrase("flower-fade", "Your {item} has faded.", map[string]string{"item": nextTown.Entities[e.Payload.Target].Name})
+			}
+			if e.Kind == "item_given" && e.Payload.HolderID == actorID && strings.HasPrefix(e.Payload.Body, "flower/") {
+				result.Message += "\n" + nextTown.fillPhrase("flower-received", "{who} gives you a {item}.", map[string]string{"who": capitalize(nextTown.theName(e.ActorID)), "item": nextTown.Entities[e.Payload.Target].Name})
+				interrupted = true
+			}
 			if line := nextTown.gardenWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line
 			}

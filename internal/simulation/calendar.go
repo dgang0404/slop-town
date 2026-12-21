@@ -17,8 +17,10 @@ func townDateAt(tick int64) TownDate {
 }
 
 // calendarDay names the zero-based day count.
+const daysPerSeason = 7
+
 func calendarDay(day int64) TownDate {
-	const daysPerSeason = 7
+
 	seasons := [...]string{"spring", "summer", "autumn", "winter"}
 	season := day / daysPerSeason
 	const seasonsPerYear = int64(len(seasons))

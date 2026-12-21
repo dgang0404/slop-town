@@ -125,6 +125,15 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.eveningCompany(id, e, tick, act); ok {
 		return effect
 	}
+	if effect, ok := b.benchTurn(id, e, tick); ok {
+		return effect
+	}
+	if effect, ok := b.herbTurn(id, e, tick); ok {
+		return effect
+	}
+	if effect, ok := b.giveFlowers(id, e, tick); ok {
+		return effect
+	}
 	if effect, ok := b.gardenTurn(id, e, tick, act); ok {
 		return effect
 	}
@@ -588,6 +597,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 		return place
 	}
 	if place := b.bugErrand(id, tick); place != "" {
+		return place
+	}
+	if place := b.flowerErrand(id, tick); place != "" {
 		return place
 	}
 	start := b.ClockMinute(tick)

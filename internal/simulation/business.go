@@ -207,7 +207,13 @@ func (b *Town) addBusinesses(chosen int) error {
 	for i := range order {
 		order[i] = i
 	}
-	shuffle(b.Seed, "town/business-kinds", order)
+	if i := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == "herb-shop" }); i >= 0 {
+		order = slices.Delete(order, i, i+1)
+		shuffle(b.Seed, "town/business-kinds", order)
+		order = slices.Insert(order, b.rangeFor("town/herb-shop", 0, len(order)), i)
+	} else {
+		shuffle(b.Seed, "town/business-kinds", order)
+	}
 	b.flavourFirst(kinds, order) // setting_era.go
 	shuffle(b.Seed, "town/workers", workers)
 	for i := range n {

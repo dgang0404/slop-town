@@ -14,6 +14,7 @@ const gardenFail = "That is not something you can do in your garden just now."
 // Each grower has a small patch at home. Growth accrues only while watered
 // and clear of weeds, even when the grower is away from the house.
 type HomeGarden struct {
+	Spare                        string `json:",omitempty"`
 	Crop                         string
 	Sown, Watered, Growth, Ready int64
 	Weeds, Weeded, Rain          bool
@@ -22,7 +23,9 @@ type HomeGarden struct {
 
 var gardenIDs = []string{"garden-crops", "garden-cress", "garden-parsley", "garden-radish", "garden-lettuce", "garden-box", "garden-yard", "garden-sow", "garden-water", "garden-weed", "garden-wet", "garden-dry", "garden-weedy", "garden-small", "garden-seeds", "garden-ripe", "garden-pick", "garden-slow", "garden-wait", "garden-fail", "garden-watch", "garden-watch-pick"}
 
-func (b *Town) crops() []string { return strings.Fields(b.phraseBody("garden-crops", "")) }
+func (b *Town) crops() []string {
+	return slices.Concat(strings.Fields(b.phraseBody("garden-crops", "")), b.flowers(), b.herbs())
+}
 func (b *Town) cropData(crop string, tick int64) (string, bool) {
 	seasons, yield, _ := strings.Cut(b.phraseBody("garden-"+crop, ""), "|")
 	day, _ := minuteClockDay(tick)
@@ -115,7 +118,7 @@ func (b *Town) gardenAction(id, move string) (spatialEffect, *actionFailure) {
 	}
 	key := move
 	if crop, sow := strings.CutPrefix(move, "sow "); sow {
-		g = HomeGarden{Crop: crop, Sown: b.now, Watered: b.now, Ready: b.minutesOf(id+"/"+crop, seededNumber{"garden ready", 12 * 60, 30 * 60}), Picked: g.Picked}
+		g = HomeGarden{Crop: crop, Sown: b.now, Watered: b.now, Ready: b.minutesOf(id+"/"+crop, seededNumber{"garden ready", 12 * 60, 30 * 60}), Picked: g.Picked, Spare: g.Spare}
 		key = "sow"
 	}
 	crop := g.Crop
@@ -147,12 +150,15 @@ func (b *Town) gardenAction(id, move string) (spatialEffect, *actionFailure) {
 		g.Weeds, g.Weeded = false, true
 	case "pick":
 		yield, _ := b.cropData(crop, b.now)
-		if fail := b.canCarry(id, SpatialEntity{Kind: Item, Name: yield, Portable: true, Food: true}, true); fail != nil {
+		if fail := b.canCarry(id, SpatialEntity{Kind: Item, Name: yield, Portable: true, Food: !b.planted(yield)}, true); fail != nil {
 			return spatialEffect{}, fail
 		}
 		kind = "garden_picked"
 		payload.ItemID = fmt.Sprintf("%s/garden-%s-%d", url.PathEscape(b.WorldID), url.PathEscape(id), g.Sown)
-		g = HomeGarden{Picked: payload.ItemID}
+		g = HomeGarden{Picked: payload.ItemID, Spare: g.Spare}
+		if b.planted(yield) {
+			g.Spare = crop
+		}
 		feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(id), FeltPleased, FeltMorePleased, FeltEased)
 	}
 	if kind != "garden_checked" {
@@ -197,7 +203,7 @@ func (b *Town) validGarden(id string, e SpatialEntity) error {
 	if g == nil {
 		return nil
 	}
-	if e.Kind != Actor || g.Sown < 0 || g.Watered < g.Sown || g.Growth < 0 || g.Growth > g.Ready || g.Crop != "" && (!slices.Contains(b.crops(), g.Crop) || g.Ready <= 0) || g.Picked != "" && !b.Entities[g.Picked].Food {
+	if e.Kind != Actor || g.Sown < 0 || g.Watered < g.Sown || g.Growth < 0 || g.Growth > g.Ready || g.Crop != "" && (!slices.Contains(b.crops(), g.Crop) || g.Ready <= 0) || g.Picked != "" && !b.Entities[g.Picked].Food && !b.planted(b.Entities[g.Picked].Name) {
 		return fmt.Errorf("invalid garden for %s", id)
 	}
 	return nil

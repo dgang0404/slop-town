@@ -91,6 +91,9 @@ func (b *Town) bugPlace(id string, view Observation) string {
 			return "planter"
 		}
 	}
+	if b.herbBorder(at) {
+		return "planter"
+	}
 	if b.onField(id) {
 		return "field"
 	}
