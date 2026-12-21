@@ -448,6 +448,7 @@ type Town struct {
 	TableSkills          map[string]map[string]int  `json:",omitempty"` // Dominoes and bingo (dominoes.go).
 	Dominoes             *DominoGame                `json:",omitempty"` // A game of dominoes (dominoes.go).
 	Bingo                *BingoNight                `json:",omitempty"` // The weekly bingo evening (bingo.go).
+	Council              *Council                   `json:",omitempty"` // The town council and its hall (council.go).
 	BingoHeld            int                        `json:",omitempty"` // Evenings finished.
 
 	// now is the tick of the action being resolved. It is not saved; the
@@ -684,7 +685,10 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.addHome()      // Before the history: a basement's host knows the player.
 		b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
 		b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
-		b.nameDoors()    // Once every home is there: a family name the street shares changes its doors' names (readable.go).
+		setup.formCouncil(b)
+		b.addHall(len(setup.Given)) // Beside the graveyard, or on a far row of its own (council.go).
+		b.seatCouncil()             // Once everyone is known to their families.
+		b.nameDoors()               // Once every home is there: a family name the street shares changes its doors' names (readable.go).
 		if err := b.addHomeFurnishings(setup, clock); err != nil {
 			return nil, err
 		}

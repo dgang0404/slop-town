@@ -108,6 +108,9 @@ func (b *Town) kindOf(bz *Business) BusinessKind {
 	if b.isGraveyard(bz) {
 		return graveyardKind // graveyard.go
 	}
+	if b.isHall(bz) {
+		return b.hallKind() // council.go
+	}
 	return BusinessKind{}
 }
 
@@ -328,6 +331,9 @@ func (b *Town) validBusinesses() error {
 	if b.graveyard() != nil {
 		most++ // And the graveyard (graveyard.go).
 	}
+	if b.hall() != nil {
+		most++ // And the council's hall (council.go).
+	}
 	if b.workplaceEntry() != nil {
 		most++ // And the workplace (workplace_floor.go).
 	}
@@ -344,10 +350,14 @@ func (b *Town) validBusinesses() error {
 			continue
 		}
 		k := b.kindOf(bz)
-		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !b.isTownsfolk(bz.Worker) || workers[bz.Worker] {
+		clerkless := b.isHall(bz) && bz.Worker == "" // Kept by the council itself (council.go).
+		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !clerkless && (!b.isTownsfolk(bz.Worker) || workers[bz.Worker]) {
 			return fmt.Errorf("invalid business %q", bz.Kind)
 		}
-		kinds[k.ID], workers[bz.Worker] = true, true
+		kinds[k.ID] = true
+		if !clerkless {
+			workers[bz.Worker] = true
+		}
 		if !b.townKept(bz) {
 			if cells, _, err := b.shopFloor(bz.FloorID); err != nil || !slices.EqualFunc(cells, bz.Cells, slices.Equal) { // Drawn again, it's the same (shop_floor.go).
 				return fmt.Errorf("invalid floor plan for %q", bz.Kind)
@@ -369,6 +379,9 @@ func (b *Town) validBusinesses() error {
 		return err
 	}
 	if err := b.validLaw(workers); err != nil {
+		return err
+	}
+	if err := b.validCouncil(); err != nil { // council.go
 		return err
 	}
 	if err := b.validGraveyard(); err != nil {

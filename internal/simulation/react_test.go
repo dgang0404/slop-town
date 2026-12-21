@@ -57,17 +57,18 @@ func TestBadNews(t *testing.T) {
 	for seed := range int64(12) {
 		c := mysteryTown(t, seed)
 		awayFromIt(c)
-		// How low each person fell once it was known. By nine they may have had
-		// something else to cheer them.
+		// How low each person fell once it was known, or from the moment
+		// someone came across them: the one who finds them feels it then. By
+		// nine they may have had something else to cheer them.
 		lowest := map[string]int{}
 		found := playUntil(t, c, nil, func() bool {
-			if !c.town.Mystery.Found {
+			if c.town.Mystery.FoundBy == "" {
 				return false
 			}
 			for _, id := range c.town.Residents() {
 				lowest[id] = min(lowest[id], c.town.Entities[id].Mood)
 			}
-			return c.town.ClockMinute(c.clock.Tick()) >= 9*60
+			return c.town.Mystery.Found && c.town.ClockMinute(c.clock.Tick()) >= 9*60
 		})
 		b := c.town
 		if !found || len(b.homeOf(b.Mystery.Victim).household()) < 2 {

@@ -58,8 +58,9 @@ func TestSeekersTalkWithWhomTheySought(t *testing.T) {
 				if e.Kind != "actors_conversed" || !c.town.isTownsfolk(e.ActorID) || !c.town.isTownsfolk(e.Payload.Target) {
 					continue
 				}
-				if e.Payload.Dialogue.Statement.Intent == "bond" || e.Payload.Dialogue.Statement.Intent == walkOutIntent {
-					continue
+				if s := e.Payload.Dialogue.Statement; s.Intent == "bond" || s.Intent == walkOutIntent || strings.HasPrefix(s.Topic, walkTopic) ||
+					c.town.Entities[e.ActorID].WalkWith != nil || c.town.Entities[e.Payload.Target].WalkWith != nil {
+					continue // A walk together, asked for or under way, keeps its own talk (walk_together.go).
 				}
 				if e.ActorID == e.Payload.Target {
 					t.Fatal(seed, "someone talked to themselves", e.ActorID)

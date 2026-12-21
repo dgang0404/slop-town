@@ -113,3 +113,18 @@ Every town has somewhere to be looked after, its kind by the town's setting and 
 4. **The hospital:** going in, care, recovery time, visiting.
    - Test: someone down is taken in and recovers in their range; visitors come by closeness; care is free.
 5. **Supplies by chain, and death in the mystery mod.**
+
+## Roadmap step 12: the council (20 December 2026)
+
+The owner, 20 December 2026: "start this part: the council: you can try to join it. It brings the free kitchen, rations when a food chain breaks, and the plays' last moment, a rise to office." The base game's council only; every other form of government is the political pack's ([mods](mods.md)). Built in this order, each its own commit: the hall and the members, meetings and decisions, standing for a seat, the free kitchen and rations, a rise to office.
+
+### Part 1: the hall and the members (built 20 December 2026)
+
+- **The hall** (`council.go`): every sized town has one, on the street's far row beside the graveyard (the row's other plot) or on a row of its own, so no home or shop moves for it. Its name is a seeded pick by setting from `council.sql` (town hall, community hall, meeting house, assembly rooms, co-operative hall, assembly dome, common house), open 9 to 21 for the evening meetings. Its fund is the town's shared money.
+- **Its clerk** is a grown-up with no other work, the seed's pick, but only if that leaves someone free (as the law does) and leaves enough for the people a game asks to place (`given.go`). Otherwise the council keeps the hall itself, with no clerk.
+- **The council's name** is a seeded pick by setting (the town council, the parish council, the colony assembly, the rebuilding council, the co-operative and others).
+- **The members:** at least three, a seeded three to five plus one for every 80 townsfolk (`councilPeoplePerSeat`), never more than a third of the grown-ups, always an odd number so a vote has a winner. They lean toward the well known (how many like or trust them), the charming and the outgoing, with a seeded share of luck, and are never the player at the start. They keep their own jobs. Seats come up one after another across a seeded term of three to six weeks, so one is up every so often.
+- **Checks:** `TestEveryTownHasACouncil` (seeds 3, 42 and 77, villages and towns) and `TestTheHallStandsBesideTheGraveyard`. Older tests that list a town's places now leave the hall out as they do the station.
+- **Two older tests changed by the hall, and why.** The hall moved people's days enough to show two gaps in tests, not in the game:
+  - `TestBadNews`, seed 1: the victim's housemate became the clerk, walked home when the hall closed and found the body. The finder feels it when they come across it, before it's known in town; the test only watched moods once it was known. It now watches from the moment the body is found.
+  - `TestSeekersTalkWithWhomTheySought`, seed 1: the one visited asked their visitor along on a walk, and they talked as they walked. Walk talk keeps its own pace (`walk_together.go`); the test now leaves it out, as it already left out walking off.

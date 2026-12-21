@@ -39,7 +39,9 @@ func (b *Town) addGraveyard() {
 		}
 	}
 	row := b.streetRows() // Counted before the graveyard is on the list.
-	b.growStreet(row + 1)
+	if b.endRows() == 0 {
+		b.growStreet(row + 1)
+	}
 	plan := b.streetPlan(row + 1)
 	p := plan.plots[2*row] // The station's first plot (street_plan.go), unless it stands back from the street's end.
 	if p.along != plan.end() {
@@ -49,14 +51,6 @@ func (b *Town) addGraveyard() {
 	bz.Door, bz.Number, bz.Outside = bz.FloorID+"-door", p.number, b.outsideOf(p)
 	b.Businesses = append(b.Businesses, bz)
 	b.Entities[bz.Door] = SpatialEntity{Name: b.businessDoorName(&bz), Kind: Door, Placement: Placement{Cell: p.door}}
-}
-
-// graveyardRows is the street's extra row for the graveyard: one, or none.
-func (b *Town) graveyardRows() int {
-	if b.graveyard() != nil {
-		return 1
-	}
-	return 0
 }
 
 // graveyard is the town's graveyard, or nil.
@@ -76,7 +70,7 @@ func (b *Town) isGraveyard(bz *Business) bool {
 // townKept reports whether a place is one the town keeps, the law's
 // station or the graveyard, rather than a shop: nobody goes there for
 // company, hides anything there, or helps out there.
-func (b *Town) townKept(bz *Business) bool { return b.isStation(bz) || b.isGraveyard(bz) }
+func (b *Town) townKept(bz *Business) bool { return b.isStation(bz) || b.isGraveyard(bz) || b.isHall(bz) }
 
 // notShop reports whether a business is not one of the town's shops: kept
 // by the town, or the workplace, which is listed and run on its own

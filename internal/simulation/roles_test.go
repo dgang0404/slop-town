@@ -18,8 +18,8 @@ func TestPlaceRoles(t *testing.T) {
 	roles, helpers := map[string]int{}, 0
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if b.isStation(bz) || b.isWorkplace(bz) {
-			continue // The law's own (law.go), and the workplace's staff (staff.go).
+		if b.isStation(bz) || b.isWorkplace(bz) || b.isHall(bz) {
+			continue // The law's own (law.go), the workplace's staff (staff.go) and the hall's clerk (council.go).
 		}
 		list := b.PlaceRoles[bz.Kind]
 		if len(list) == 0 || len(bz.Roles) != len(bz.Helpers) {

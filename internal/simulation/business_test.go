@@ -74,7 +74,7 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 	for i := range b.Businesses {
 		shop := &b.Businesses[i]
 		alias := "town/" + strings.ReplaceAll(b.shopName(shop), " ", "-")
-		if b.isStation(shop) || b.isWorkplace(shop) {
+		if b.isStation(shop) || b.isWorkplace(shop) || b.isHall(shop) {
 			continue
 		}
 		if shop.Kind != "forge" || b.businessNamed(alias) != shop || b.businessNamed(shop.FloorID) != shop {
@@ -119,6 +119,9 @@ func shopCount(b *Town) int {
 	}
 	if b.workplaceEntry() != nil {
 		n-- // The town's own workplace (workplace_floor.go).
+	}
+	if b.hall() != nil {
+		n-- // The council's (council.go).
 	}
 	return n
 }
