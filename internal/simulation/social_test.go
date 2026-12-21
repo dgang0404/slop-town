@@ -29,7 +29,8 @@ func TestPersonalGreeting(t *testing.T) {
 		remember(b, a, NotebookEntry{Subject: z, Action: ActionIntroduce, SourceSequence: 1})
 		for _, c := range b.socialChoices(a, z) {
 			x := b.personalExchange(a, z, c).payload.Dialogue
-			if x.Words != c.Words || x.Reply == "" {
+			theirs := z == b.playerID() && b.Entities[z].Thread != nil // Left for the player to answer (threads.go, feel_back.go).
+			if x.Words != c.Words || x.Reply == "" && !theirs {
 				t.Fatal(c, x)
 			}
 		}
