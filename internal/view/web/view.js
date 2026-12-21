@@ -850,7 +850,7 @@ async function openAct(line, look, said = "", path = []) {
   actBack(null);
   el("act-ask").hidden = true;
   el("act-title").textContent = look ? look.text : "What's near me";
-  actReply.textContent = line === undefined ? said : "One moment…";
+  actReply.textContent = line === undefined && said ? said : "One moment…"; // Never a blank box while it loads.
   if (!actDialog.open) actDialog.showModal();
   try {
     let tree;
@@ -871,7 +871,10 @@ async function openAct(line, look, said = "", path = []) {
       actReply.textContent = done.reply;
       actReply.scrollTop = 0;
       if (look) await follow(); // What's there now, not before the turn.
-    } else tree = await (await request("/menu")).json();
+    } else {
+      tree = await (await request("/menu")).json();
+      if (revision === actRevision) actReply.textContent = said;
+    }
     if (revision !== actRevision) return;
     showAct(tree, typeof line !== "string" && !look && said !== "", path);
     if (at) actDialog.scrollTop = at;
