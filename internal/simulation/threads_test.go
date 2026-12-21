@@ -110,3 +110,53 @@ func TestAThreadInPlay(t *testing.T) {
 	}
 	t.Log(r.Message)
 }
+
+// A townsperson opens a thread with the player, who answers in their own
+// words: a reply, the townsperson leads on, then the player's last word.
+func TestATownspersonOpensAThread(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownTown, 0, -1, nil)
+	b := c.town
+	me := b.playerID()
+	withTraits(b, me, func(e *SpatialEntity) { e.Asleep, e.WakeAt = false, 0 })
+	other := ""
+	for _, id := range b.townsfolkIDs() {
+		if b.knowsForTalk(id, me) && !b.isChild(id) && !b.Entities[id].Dead {
+			other = id
+			break
+		}
+	}
+	if other == "" {
+		t.Skip("nobody knows the player in this town")
+	}
+	f := b.Entities[other]
+	f.Placement, f.Asleep, f.WakeAt = b.Entities[me].Placement, false, 0
+	f.Placement.Cell.X++
+	if !b.isFloorCell(f.Placement.Cell) {
+		f.Placement.Cell.X -= 2
+	}
+	b.Entities[other] = f
+	opener := b.threadChoices(other, me)
+	if len(opener) == 0 {
+		t.Fatal("no thread for them to open")
+	}
+	open := b.threadTalk(other, me, opener[0])
+	if open.payload.Dialogue.Words == "" || open.payload.Dialogue.Reply != "" || b.Entities[me].Thread == nil || b.Entities[me].Thread.Step != "reply" {
+		t.Fatalf("the player wasn't left to answer: %+v", open.payload.Dialogue)
+	}
+	replies := b.threadChoices(me, other)
+	if len(replies) != 2 || replies[0].Line != ThreadReplyLine {
+		t.Fatal("no reply to choose:", replies)
+	}
+	r := c.Submit(me, spatialProposal(c, "reply", ActionSpeak, ActionArgs{Target: other, Speech: ThreadReplyLine}))
+	if r.Status != "accepted" || r.TalkAbout != ThreadLastLine || c.town.Entities[me].Thread.Step != "last" {
+		t.Fatalf("the reply wasn't led on from: %s %q", r.Status, r.Message)
+	}
+	r = c.Submit(me, spatialProposal(c, "last", ActionSpeak, ActionArgs{Target: other, Speech: ThreadLastLine}))
+	if r.Status != "accepted" || c.town.Entities[me].Thread != nil {
+		t.Fatalf("the last word didn't end it: %s %q", r.Status, r.Message)
+	}
+	if err := c.town.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}

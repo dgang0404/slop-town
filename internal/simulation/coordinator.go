@@ -410,8 +410,13 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			nextTown.prepareActivity(*action, p.Action)
 		}
 		nextTown.rememberDeed(town, clock, lastSequence, actorID, p, *action) // rewind.go
-		if action.Kind == "actors_conversed" && strings.HasPrefix(action.Payload.Dialogue.Statement.Topic, threadTopic) && nextTown.Entities[actorID].Thread != nil {
-			result.TalkWith, result.TalkAbout = action.Payload.Target, ThreadOnLine // How to lead on, first in the talk menu (threads.go).
+		if t := nextTown.Entities[actorID].Thread; action.Kind == "actors_conversed" && t != nil && t.With == action.Payload.Target {
+			switch topic := action.Payload.Dialogue.Statement.Topic; {
+			case strings.HasPrefix(topic, threadTopic):
+				result.TalkWith, result.TalkAbout = t.With, ThreadOnLine // How to lead on, first in the talk menu (threads.go).
+			case strings.HasPrefix(topic, threadReplyTopic):
+				result.TalkWith, result.TalkAbout = t.With, ThreadLastLine // And the last word.
+			}
 		}
 		residents, heard, err := nextTown.advanceResidents(&next, *action, nextTown.chatListener(actorID, p, next.Tick()))
 		if err != nil {
@@ -718,6 +723,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					}
 					if e.Payload.Dialogue.Statement.Topic == tellSelf {
 						result.TalkWith, result.TalkAbout = e.ActorID, TellThanksLine // telling.go
+					}
+					if strings.HasPrefix(e.Payload.Dialogue.Statement.Topic, threadTopic) {
+						result.TalkWith, result.TalkAbout = e.ActorID, ThreadReplyLine // A thread opened with them, to answer (threads.go).
 					}
 				case hobbyAskIntent, hobbyInviteIntent, showAskIntent:
 					interrupted = true

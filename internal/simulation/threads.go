@@ -19,15 +19,21 @@ import (
 // opens one and then chooses how to lead on.
 
 const (
-	threadTopic   = "thread/" // An opener: "thread/news". The intent is "personal", like other small talk.
-	threadOnTopic = "thread-on/"
-	threadTarget  = 10 // A warm reply, or asking more: a d20 check against this.
-	threadFresh   = 10 // Minutes a thread the player opened stays open.
+	threadTopic      = "thread/" // An opener: "thread/news". The intent is "personal", like other small talk.
+	threadOnTopic    = "thread-on/"
+	threadReplyTopic = "thread-reply/" // The player's reply to a thread a townsperson opened: warm or cool.
+	threadLastTopic  = "thread-last/"  // And their last word.
+	threadTarget     = 10              // A warm reply, or asking more: a d20 check against this.
+	threadFresh      = 10              // Minutes a thread the player opened stays open.
 )
 
-// TalkThread is a thread the player opened and hasn't led on from yet.
+// TalkThread is a thread the player is in the middle of. Step is what's
+// theirs to say next: "" to lead on from one they opened; "reply" or
+// "last" in one a townsperson opened with them.
 type TalkThread struct {
 	With, Kind string
+	Step       string            `json:",omitempty"`
+	Key        string            `json:",omitempty"` // What its lines are seeded on, when someone else opened it.
 	Keep       map[string]string `json:",omitempty"`
 	Warm       bool              `json:",omitempty"`
 	At         int64
@@ -50,6 +56,13 @@ func threadLists() []string {
 // they open a thread.
 var ThreadOnLine = SpeechLine{Topic: threadOnTopic + "curious", Intent: "personal", Tone: "plain"}
 
+// ThreadReplyLine and ThreadLastLine are the player's warm answers in a
+// thread a townsperson opened, offered first.
+var (
+	ThreadReplyLine = SpeechLine{Topic: threadReplyTopic + "warm", Intent: "personal", Tone: "plain"}
+	ThreadLastLine  = SpeechLine{Topic: threadLastTopic + "warm", Intent: "personal", Tone: "plain"}
+)
+
 func (b *Town) threadKinds() []string { return strings.Fields(b.Phrases["thread-kinds"]) }
 
 // threadLine is a line of a thread: one word of its list, seeded on key,
@@ -67,7 +80,12 @@ func (b *Town) threadKey(id, other string) string {
 
 // threadTalkLine reports whether a talk line is part of a thread.
 func threadTalkLine(line SpeechLine) bool {
-	return strings.HasPrefix(line.Topic, threadTopic) || strings.HasPrefix(line.Topic, threadOnTopic)
+	for _, prefix := range []string{threadTopic, threadOnTopic, threadReplyTopic, threadLastTopic} {
+		if strings.HasPrefix(line.Topic, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 // threadOpener is the thread someone could open with another today, and
@@ -90,11 +108,17 @@ func (b *Town) threadChoices(id, other string) []DialogueChoice {
 		return nil
 	}
 	if t := b.Entities[id].Thread; t != nil && t.With == other && b.now-t.At <= threadFresh {
-		key := b.threadKey(id, other)
+		topic, ways, part := threadOnTopic, []string{"curious", "shrug"}, "on_"
+		switch t.Step {
+		case "reply":
+			topic, ways, part = threadReplyTopic, []string{"warm", "cool"}, "reply_"
+		case "last":
+			topic, ways, part = threadLastTopic, []string{"warm", "cool"}, "last_"
+		}
 		var choices []DialogueChoice
-		for _, way := range []string{"curious", "shrug"} {
+		for _, way := range ways {
 			keep := maps.Clone(t.Keep)
-			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: threadOnTopic + way, Intent: "personal", Tone: "plain"}, Words: b.threadLine(t.Kind, "on_"+way, key, keep)})
+			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: topic + way, Intent: "personal", Tone: "plain"}, Words: b.threadLine(t.Kind, part+way, b.threadKeyOf(id, other, t), keep)})
 		}
 		return choices
 	}
@@ -115,9 +139,55 @@ func (b *Town) warmReply(listener, speaker string) bool {
 	return b.check("thread/warm/"+listener+"/"+speaker, uint64(b.now), threadTarget, modifier(b.Entities[listener].Warm), bonus)
 }
 
+// threadKeyOf is a thread's key: its own, if someone else opened it.
+func (b *Town) threadKeyOf(id, other string, t *TalkThread) string {
+	if t != nil && t.Key != "" {
+		return t.Key
+	}
+	return b.threadKey(id, other)
+}
+
+// threadAnswer is the player answering in a thread a townsperson opened:
+// their reply, then the townsperson leads on by their nature and how warm
+// the reply was; or their last word, which ends it.
+func (b *Town) threadAnswer(id, other string, c DialogueChoice) spatialEffect {
+	e := b.Entities[id]
+	t := e.Thread
+	if t == nil || t.With != other {
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
+	}
+	keep := maps.Clone(t.Keep)
+	if way, ok := strings.CutPrefix(c.Line.Topic, threadReplyTopic); ok {
+		words := b.threadLine(t.Kind, "reply_"+way, t.Key, keep)
+		on := "shrug"
+		o := b.Entities[other]
+		if way == "warm" && b.check("thread/on/"+other, uint64(b.now), threadTarget, modifier(o.Curious), modifier(o.Outgoing)) {
+			on = "curious"
+		}
+		led := b.threadLine(t.Kind, "on_"+on, t.Key, keep)
+		next := *t
+		next.Step, next.Keep, next.Warm, next.At = "last", keep, way == "warm" && on == "curious", b.now
+		e.Thread = &next
+		b.Entities[id] = e
+		effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words, Reply: led})
+		effect.entity = e
+		return effect
+	}
+	way, _ := strings.CutPrefix(c.Line.Topic, threadLastTopic)
+	words := b.threadLine(t.Kind, "last_"+way, t.Key, keep)
+	e.Thread = nil
+	b.Entities[id] = e
+	effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words})
+	effect.entity = e
+	return effect
+}
+
 // threadTalk is a thread: opened, answered, and for townsfolk talked through.
 func (b *Town) threadTalk(id, other string, c DialogueChoice) spatialEffect {
 	key := b.threadKey(id, other)
+	if strings.HasPrefix(c.Line.Topic, threadReplyTopic) || strings.HasPrefix(c.Line.Topic, threadLastTopic) {
+		return b.threadAnswer(id, other, c)
+	}
 	if way, ok := strings.CutPrefix(c.Line.Topic, threadOnTopic); ok {
 		e := b.Entities[id]
 		t := e.Thread
@@ -134,6 +204,12 @@ func (b *Town) threadTalk(id, other string, c DialogueChoice) spatialEffect {
 		return effect
 	}
 	kind, words, keep := b.threadOpener(id, other)
+	if other == b.playerID() { // A townsperson opens one with the player, who answers in their own words.
+		p := b.Entities[other]
+		p.Thread = &TalkThread{With: id, Kind: kind, Step: "reply", Key: key, Keep: keep, At: b.now}
+		b.Entities[other] = p
+		return b.socialEffect(id, other, Exchange{Statement: SpeechLine{Topic: threadTopic + kind, Intent: "personal", Tone: "plain"}, Words: words})
+	}
 	warm := b.warmReply(other, id)
 	part := "reply_cool"
 	if warm {
@@ -169,7 +245,7 @@ func validTalkThread(b *Town, id string, t *TalkThread) error {
 	if t == nil {
 		return nil
 	}
-	if _, ok := b.Entities[t.With]; !ok || t.With == id || !slices.Contains(b.threadKinds(), t.Kind) || t.At < 0 {
+	if _, ok := b.Entities[t.With]; !ok || t.With == id || !slices.Contains(b.threadKinds(), t.Kind) || t.At < 0 || !slices.Contains([]string{"", "reply", "last"}, t.Step) || t.Step != "" && t.Key == "" {
 		return fmt.Errorf("invalid conversation thread kept by %q", id)
 	}
 	return nil

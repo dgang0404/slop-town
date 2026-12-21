@@ -50,9 +50,6 @@ func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
 		return DialogueChoice{}, false
 	}
 	choices := notAboutWalking(b.socialChoices(id, other))
-	if other == b.playerID() { // A thread with the player is the player's to open, for now (threads.go).
-		choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return threadTalkLine(c.Line) })
-	}
 	choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == "bond" })
 	if len(choices) == 0 {
 		return DialogueChoice{}, false
