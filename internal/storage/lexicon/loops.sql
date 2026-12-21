@@ -163,3 +163,25 @@ INSERT INTO pattern VALUES
  ('words-bye_end','Right. Really going now.|Bye, then. Bye. Bye.|Off I go. For real this time.'),
  ('words-bye_end_back','Bye!|Take care, now.|Go on, before you think of something else.'),
  ('words-bye_closes','Sorry, I really do have to run.|I''m going to be late.');
+-- Planning something together, now (loops.go): settled, they go out.
+INSERT INTO pattern VALUES
+ ('words-plan_place','the square'),
+ ('words-plan_what','a cup of tea|a walk'),
+ ('words-plan_what_in','a cup of tea|a bite to eat|a sit-down and a chat'),
+ ('words-plan_what_out','a walk|a breath of fresh air|a stroll'),
+ ('words-plan_open','We should do something, you and me.|Are you busy? We could get out for a bit.|Fancy doing something?'),
+ ('words-plan_open_yes','Go on, then.|What did you have in mind?|I could do with that.'),
+ ('words-plan_open_no','Not today, sorry.|Another time, maybe.'),
+ ('words-plan_idea','How about {~plan_what}?|I could do with {~plan_what}. You?|What about {~plan_what}?'),
+ ('words-plan_idea_keen','Ooh, yes.|Now you''re talking.|That sounds good.'),
+ ('words-plan_idea_unsure','Hmm, maybe not that.|I''m not sure I''m in the mood for that.'),
+ ('words-plan_where','We could meet at {~plan_place}.|What about meeting at {~plan_place}?|Shall we say {~plan_place}?'),
+ ('words-plan_where_keen','Good idea.|That suits me.|Yes, that works.'),
+ ('words-plan_where_unsure','Hmm, {~plan_place}? I don''t know.|Not there, maybe.'),
+ ('words-plan_agree','So, shall we go now?|Right then, let''s go.|Are we doing this?'),
+ ('words-plan_agree_keen','Let''s.|Why not?|Lead the way.'),
+ ('words-plan_agree_unsure','Maybe in a bit.|Let me think about it.'),
+ ('words-plan_settled','See you at {~plan_place}, then.|That''s settled, then: {~plan_place}.'),
+ ('words-plan_end','Never mind. Another time.|Let''s leave it for now.'),
+ ('words-plan_end_back','Another time, then.|Fair enough.'),
+ ('words-plan_closes','It''s not really a good time, sorry.|Let''s do it another day.');

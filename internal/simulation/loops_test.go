@@ -582,3 +582,50 @@ func TestALongGoodbye(t *testing.T) {
 	}
 	t.Fatal("no goodbye ever lingered")
 }
+
+// Two who like each other plan something to do now, going back and forth;
+// settled, they're off together to where they said (loops.go).
+func TestPlanningSomethingTogether(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	for _, id := range folk {
+		e := b.Entities[id]
+		e.Asleep, e.WakeAt = false, 0 // Everyone up.
+		b.Entities[id] = e
+	}
+	opened := false
+	for hour := int64(10); hour < 21; hour++ {
+		b.now = hour * 60
+		for n := 0; n < len(folk)*len(folk); n++ {
+			a, z := folk[n/len(folk)], folk[n%len(folk)]
+			if a == z || b.isChild(a) != b.isChild(z) || !b.freeForTrip(a) || !b.freeForTrip(z) {
+				continue
+			}
+			makeClose(b, a, z)
+			if !b.mayOpen("plan", a, z) {
+				continue // Nowhere open with tables to go to.
+			}
+			opened = true
+			x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "plan/open", Intent: "personal"}}).payload.Dialogue
+			all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+			if strings.Contains(all, "{") || strings.Contains(all, "_") {
+				t.Fatal("an unfilled slot:", all)
+			}
+			if trip := b.Entities[a].OutTogether; trip != nil && trip.Other == z {
+				t.Log(all)
+				if !strings.Contains(all, b.placeName(trip.Place)) {
+					t.Fatal("went somewhere other than they said:", trip.Place)
+				}
+				if err := b.Validate(); err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+		}
+	}
+	if !opened {
+		t.Fatal("no two free friends could ever plan anything")
+	}
+	t.Fatal("no plan was ever settled")
+}
