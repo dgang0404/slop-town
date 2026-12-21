@@ -172,3 +172,38 @@ func TestNatureIsExplained(t *testing.T) {
 	}
 }
 
+// Why you're in town flips its words like a look, and the town tells it
+// with the words picked.
+func TestFlippingWhyYoureInTown(t *testing.T) {
+	p := &newGamePicks{businesses: -1, seed: 5}
+	choices := newGameChoices()
+	at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == "reason" })
+	if err := choices[at].set(p, "family"); err != nil {
+		t.Fatal(err)
+	}
+	field := choices[at].field(p)
+	var ticked *view.StartOption
+	for i, o := range field.Options {
+		if o.Ticked {
+			ticked = &field.Options[i]
+		}
+	}
+	if ticked == nil || len(ticked.Slots) != 2 || !strings.Contains(ticked.Label, "grew up here") || !strings.Contains(choices[at].says(p), "family roots") {
+		t.Fatal(field, choices[at].says(p))
+	}
+	word, value, _ := strings.Cut(ticked.Slots[0].On, " ")
+	if word != "reason" || choices[at].set(p, value) != nil || p.self.ReasonWords["reason_kin"] == ticked.Slots[0].Word {
+		t.Fatal(value, p.self.ReasonWords)
+	}
+	for _, bad := range []string{"family/aunt-in-law/house", "nowhere/street"} {
+		if choices[at].set(p, bad) == nil {
+			t.Error("took", bad)
+		}
+	}
+	if err := choices[at].set(p, "family/great-aunt/square"); err != nil || p.self.ReasonWords["reason_kin"] != "great-aunt" || p.self.ReasonWords["reason_place"] != "square" {
+		t.Fatal(err, p.self.ReasonWords)
+	}
+	if choices[at].set(p, "work") != nil || p.self.ReasonWords != nil { // Another reason goes back to the seed's words.
+		t.Fatal(p.self.ReasonWords)
+	}
+}

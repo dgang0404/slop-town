@@ -89,10 +89,9 @@ func newGameChoices(packs ...string) []newGameChoice {
 			backgrounds = append(backgrounds, newGameOption{r.Label, r.ID})
 		}
 	}
-	if all, err := lexicon.PlayerReasons(); err == nil {
-		for _, r := range all {
-			reasons = append(reasons, newGameOption{r.Label, r.ID})
-		}
+	all, _ := lexicon.PlayerReasons()
+	for _, r := range all {
+		reasons = append(reasons, newGameOption{r.Label, r.ID})
 	}
 	level := newGameChoice{word: "difficulty", title: "Difficulty", options: levels}
 	level.now, level.set = pick(func(p *newGamePicks) *string { return &p.difficulty }, levels)
@@ -113,6 +112,7 @@ func newGameChoices(packs ...string) []newGameChoice {
 	background.now, background.set = pick(func(p *newGamePicks) *string { return &p.background }, backgrounds)
 	reason := newGameChoice{word: "reason", title: "Why you're in town", options: reasons}
 	reason.now, reason.set = pick(func(p *newGamePicks) *string { return &p.reason }, reasons)
+	reason = reasonWords(reason, all) // reason_flips.go
 	return append([]newGameChoice{
 		{word: "seed", title: "The seed", ask: "A seed, to make the same town again", askLabel: "A seed of your own…",
 			now: func(p *newGamePicks) string { return strconv.FormatInt(p.seed, 10) },
@@ -181,7 +181,7 @@ func (c newGameChoice) says(p *newGamePicks) string {
 	if now == "" {
 		return c.title + ": the seed's choice"
 	}
-	if c.own || c.flips != nil {
+	if c.own || c.flips != nil && c.fold == foldLooks { // A look's pick is its line.
 		return c.title + ": " + strings.TrimSuffix(now, ".")
 	}
 	var labels []string
