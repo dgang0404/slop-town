@@ -266,3 +266,11 @@ The owner: "I thought we could have lived in the town as an option, not just be 
 - People lean toward knowing a local, unless "who knows you" is picked: on easy and medium everyone, from hard up the people at work, where a newcomer is a stranger. A local never opens with "You've just arrived in town"; one known by nobody opens with "You know these streets, but nobody here really knows you."
 - Seed 42's village now draws a local, so `TestThePreview` expects the local's opening there.
 - Checks: `TestALocal` (simulation), `TestPickingALocal` (terminal).
+
+## Slang and emojis (owner, 21 December 2026)
+
+The owner: "I haven't seen very much slang; also emojis in conversation could help spice things up, but emojis on/off should be in the settings." Answered by the question tool the same day:
+
+- **Slang, by era and person.** Each setting has its own slang: the twenties, the fifties, the present day, and made-up slang for the colony and the other future settings. Each townsperson uses more or less of it, by their seed, their age and their nature: some talk plain, some talk slangy, and the same person is slangier with friends than with strangers. The player's own lines stay their own. Slang is seeded word lists in the lexicon, filled into slots in what townsfolk say, so a pack can add its own; only free/open words.
+- **Emojis, for feelings only.** An emoji marks how a line lands (a laugh, a sigh, a cross word), in any era, beside the words and never as part of them. **Always through word slots, never hard-coded** (owner, 21 December 2026: "emojis shouldn't be hard coded ever"): seeded lists by feeling in the lexicon, filled like any other slot, so packs can add their own. A switch in Settings turns them on or off; off, the slots are empty.
+- **When:** right after [follow-ups and endings](follow-ups.md), before the rest of roadmap step 12's new places.
