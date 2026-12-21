@@ -38,7 +38,11 @@ func TestThePreview(t *testing.T) {
 		t.Fatal("missing player intro:", lines[len(lines)-2])
 	}
 	g, _ := b.hoping(player)
-	if !strings.HasPrefix(lines[len(lines)-1], "You've just arrived in town") || !strings.HasSuffix(lines[len(lines)-1], g.Pull) {
+	arrived := "You've just arrived in town"
+	if b.playerLocal() { // A local hasn't just arrived, and is known at work (local_test.go).
+		arrived = "You've lived here a while"
+	}
+	if !strings.HasPrefix(lines[len(lines)-1], arrived) || !strings.HasSuffix(lines[len(lines)-1], g.Pull) {
 		t.Fatal(lines[len(lines)-1])
 	}
 	for _, hidden := range []string{"trust", "affection", "goal", "value", "out of", "seed"} {

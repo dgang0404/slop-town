@@ -146,6 +146,9 @@ func (b *Town) preview() []string {
 		lines = append(lines, intro)
 	}
 	you := b.phrase("preview-arrived-unknown", "You've just arrived in town, and nobody here knows you yet.")
+	if b.playerLocal() { // A local hasn't just arrived.
+		you = b.phrase("preview-local-unknown", "You know these streets, but nobody here really knows you.")
+	}
 	if b.knownAtWorkOnly() {
 		you = b.phrase("preview-arrived-work", "You've lived here a while, and know the people you work with.")
 	} else if b.startsAsResident() {

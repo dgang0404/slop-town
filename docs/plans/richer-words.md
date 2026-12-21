@@ -257,3 +257,12 @@ The owner: "some of these character creation could use multiple select to have m
 - Townsfolk get one to three seeded lines on each such part, the same for life. In the new game they're tick boxes: ticking a line adds it, ticking it again takes it back, a line about the same thing as one already ticked takes its place, and each ticked line has its own words to flip. "Something else people notice" is gone from the new game, since what people notice takes three; a town saved before the features keeps one line a part and its second mark.
 - Kept in the save one line to a line, and checked: never more than three, and only on those parts.
 - Checks: `TestSeveralLinesOnAPart` (simulation), `TestPickingSeveralLooks` (terminal). A village on seed 7 was read through: three clashes the first tags let through (soft hands with hard palms, smooth skin with pockmarks, a limp with easy strides) were fixed by the tags above.
+### A local (owner, 20 December 2026)
+
+The owner: "I thought we could have lived in the town as an option, not just be from out of town."
+
+- "Who you are" has a fifth choice, Local, which leans warm and charm a step, as each other background leans two of its own.
+- A local has two reasons of their own, and nobody else has them: "born and raised here" ("You were born {a few streets from here}, and you've never {lived anywhere else}.") and "back home" ("You grew up here, went away for {years}, and came back {not long ago}."), with words to flip like every reason. A local's reason makes a local of a seeded background, and anyone else's makes one of the others; a reason that doesn't fit a picked background is refused on the form with a plain reason, and a background that doesn't fit the picked reason lets the reason go.
+- People lean toward knowing a local, unless "who knows you" is picked: on easy and medium everyone, from hard up the people at work, where a newcomer is a stranger. A local never opens with "You've just arrived in town"; one known by nobody opens with "You know these streets, but nobody here really knows you."
+- Seed 42's village now draws a local, so `TestThePreview` expects the local's opening there.
+- Checks: `TestALocal` (simulation), `TestPickingALocal` (terminal).

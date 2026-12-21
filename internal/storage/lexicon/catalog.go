@@ -136,14 +136,14 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 	if err := hints.Err(); err != nil {
 		return nil, err
 	}
-	reasons, err := conn.QueryContext(ctx, "SELECT id, label, line, told FROM player_reason ORDER BY id")
+	reasons, err := conn.QueryContext(ctx, "SELECT id, label, line, told, local FROM player_reason ORDER BY id")
 	if err != nil {
 		return nil, err
 	}
 	defer reasons.Close()
 	for reasons.Next() {
 		var row catalog.PlayerReason
-		if err := reasons.Scan(&row.ID, &row.Label, &row.Line, &row.Told); err != nil {
+		if err := reasons.Scan(&row.ID, &row.Label, &row.Line, &row.Told, &row.Local); err != nil {
 			return nil, err
 		}
 		c.playerReasons = append(c.playerReasons, row)
