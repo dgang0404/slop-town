@@ -551,3 +551,34 @@ func TestTellingATale(t *testing.T) {
 	}
 	t.Fatal("no tale ever held its listener")
 }
+
+// Two close people take a long time to say goodbye; one with somewhere to be
+// hurries it, and a goodbye that lingers warmly brings them closer (loops.go).
+func TestALongGoodbye(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	for n := 0; n < len(folk)*len(folk); n++ {
+		a, z := folk[n/len(folk)], folk[n%len(folk)]
+		if a == z || b.isChild(a) != b.isChild(z) {
+			continue
+		}
+		makeClose(b, a, z)
+		if !b.mayOpen("bye", a, z) {
+			t.Fatal("no long goodbye between two close people")
+		}
+		x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "bye/open", Intent: "personal"}}).payload.Dialogue
+		all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+		if strings.Contains(all, "{") || strings.Contains(all, "_") {
+			t.Fatal("an unfilled slot:", all)
+		}
+		if x.Loop[2] != "" {
+			t.Log(all)
+			if err := b.Validate(); err != nil {
+				t.Fatal(err)
+			}
+			return
+		}
+	}
+	t.Fatal("no goodbye ever lingered")
+}

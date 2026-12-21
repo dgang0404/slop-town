@@ -146,3 +146,20 @@ INSERT INTO pattern VALUES
  ('words-tale_end','Anyway, that''s enough for now.|Remind me to tell you the rest some time.|But that''s a story for another day.'),
  ('words-tale_end_back','You can''t stop there!|I''ll hold you to that.|Fair enough.'),
  ('words-tale_closes','Sorry, I''ve lost the thread a bit.|Maybe you had to be there.');
+-- A long goodbye between two close people (loops.go).
+INSERT INTO pattern VALUES
+ ('words-bye_open','Right, I really should get going.|Well, I''d better let you go.|I suppose that''s me off, then.'),
+ ('words-bye_open_yes','Already?|Oh, must you?|I suppose so.'),
+ ('words-bye_open_no','Yes, off you go.|Right you are.'),
+ ('words-bye_onemore','Oh, before I forget!|Actually, one more thing.|Wait, did I tell you?'),
+ ('words-bye_onemore_linger','Go on, quickly.|Ha, there''s always one more thing with you.|I''ve got a minute.'),
+ ('words-bye_onemore_hurry','Tell me next time?|Save it for later.'),
+ ('words-bye_promise','We must do this again soon.|Same time next week?|Don''t leave it so long next time.'),
+ ('words-bye_promise_linger','Definitely. I''ll hold you to it.|Wouldn''t miss it.|You''re on.'),
+ ('words-bye_promise_hurry','We''ll see.|Maybe.'),
+ ('words-bye_joke','If I''m not back in an hour, send help.|Don''t do anything I wouldn''t do.|Try not to miss me too much.'),
+ ('words-bye_joke_linger','Ha! I''ll try.|No promises.|Too late.'),
+ ('words-bye_joke_hurry','Very funny.|Mm.'),
+ ('words-bye_end','Right. Really going now.|Bye, then. Bye. Bye.|Off I go. For real this time.'),
+ ('words-bye_end_back','Bye!|Take care, now.|Go on, before you think of something else.'),
+ ('words-bye_closes','Sorry, I really do have to run.|I''m going to be late.');
