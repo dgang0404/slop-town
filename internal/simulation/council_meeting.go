@@ -141,18 +141,7 @@ func (b *Town) councilTurn(scope Scope, id string, tick int64, planned spatialEf
 	if b.atHall(id) {
 		return spatialEffect{} // Sitting through it.
 	}
-	here := b.Entities[id].Placement.Cell
-	if here.FloorID != b.StreetID {
-		if effect, fail := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionGoOut}); fail == nil {
-			return effect
-		}
-	}
-	if inReach(here, h.Outside) || here == h.Outside {
-		if effect, fail := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionGoInto, Args: ActionArgs{Target: h.FloorID}}); fail == nil {
-			return effect
-		}
-	}
-	if step := b.stepToward(scope, id, h.Outside); step.kind != "" {
+	if step := b.walkToHall(scope, id, h); step.kind != "" { // council_kitchen.go
 		return step
 	}
 	return planned

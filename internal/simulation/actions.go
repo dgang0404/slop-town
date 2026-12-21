@@ -259,6 +259,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			add(ActionCouncil, ActionArgs{Body: c.Token})
 		}
 	}
+	if b.kitchenOffered(actorID) {
+		add(ActionKitchen, ActionArgs{}) // council_kitchen.go
+	}
 	if b.standOffered(actorID) {
 		add(ActionCouncil, ActionArgs{Body: "stand"}) // council_seat.go
 	}

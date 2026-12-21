@@ -65,3 +65,17 @@ INSERT INTO pattern VALUES
  ('council-stand','You put your name down to stand for the council. When a seat comes up, the meeting will decide.'),
  ('fail-council-standing','Your name is down already.'),
  ('fail-council-stand','Names are put down at the hall, while it''s open.');
+
+-- The free kitchen and rations (council_kitchen.go). Nothing here is meat,
+-- so a vegan-only town's kitchen reads the same.
+INSERT INTO pattern VALUES
+ ('kitchen-meal','You''re handed a bowl of {~kitchen_meal} and {~kitchen_side}, and find a seat at the long table.'),
+ ('kitchen-ration','You''re handed the day''s ration: {~kitchen_ration}. It fills you, and that''s all it does.'),
+ ('kitchen-seen','{name} sits down to a plate at the long table.'),
+ ('fail-kitchen','The kitchen at the hall isn''t serving just now.'),
+ ('fail-kitchen-fed','You''ve eaten here already.'),
+ ('kitchen-command-note','sit down to the free kitchen''s meal at the hall, when it''s serving'),
+ ('words-kitchen_meal','vegetable soup|lentil stew|barley broth|bean stew|leek and potato soup|pea soup'),
+ ('words-kitchen_side','a heel of bread|a hunk of bread|two slices of bread|a bread roll'),
+ ('words-kitchen_ration','a dry oatcake and a cup of thin soup|a heel of yesterday''s bread and a boiled potato|a hard biscuit and a cup of weak tea|a cold boiled potato and a spoonful of beans');
+INSERT INTO command_hint(prefix,hint) SELECT 'kitchen',body FROM pattern WHERE id='kitchen-command-note';

@@ -11,7 +11,13 @@ import (
 // meetingEvening is a town at half past five on its first meeting day.
 func meetingEvening(t *testing.T, seed int64) (*Coordinator, int64) {
 	t.Helper()
-	c := townWith(t, seed, TownTown, 0, -1, nil)
+	return meetingEveningIn(t, seed, TownTown)
+}
+
+// meetingEveningIn is the same in a town of this size.
+func meetingEveningIn(t *testing.T, seed int64, size string) (*Coordinator, int64) {
+	t.Helper()
+	c := townWith(t, seed, size, 0, -1, nil)
 	b := c.town
 	for day := int64(1); day <= 14; day++ {
 		if b.meetingDay(day) {

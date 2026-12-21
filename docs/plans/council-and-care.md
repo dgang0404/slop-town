@@ -148,3 +148,12 @@ The owner, 20 December 2026: "start this part: the council: you can try to join 
 - The player on the council votes on other matters only as they spoke; a member's hand otherwise goes by their nature, as in part 2.
 - Words read through on seed 42: "puts raising the town's wages a step to the meeting" became "puts it to the meeting: raising the town's wages a step", and a chair whose own seat is up says so.
 - Checks: `TestStandingForASeat`, `TestHandsForTheTrusted`.
+
+### Part 4: the free kitchen and rations (built 21 December 2026)
+
+- The council keeps a kitchen at its hall, serving at midday and early in the evening at seeded times, an hour to an hour and a half each (`council_kitchen.go`). Anyone grown sits down to a plain hot meal there for nothing with `kitchen`, once a sitting, eaten in company like any meal: hunger put right and the days without food counted back to nothing.
+- On a day a food chain breaks (the greengrocer's, the butcher's or the fishmonger's deliveries go wrong), the kitchen hands out rations instead: they fill, and lower the mood a step. The meals and rations are word lists with no meat in them, so a vegan-only town reads the same.
+- Townsfolk who are hungry with nothing in their larder, or have gone a day without food, walk there when they're free, ahead of a visit or a stroll; now and then someone hungry goes for the company. Anyone at the hall sees who sits down.
+- Larders still fill every morning ("food at home, for now", food-and-sleep.md), so a broken chain doesn't empty them; the rations are what the town gets instead of fresh food that day.
+- Walking to the hall from anywhere in a big town now uses the trip into a place (travel.go), for the meetings too: in a large town the first way only knew the main street, and people turned back on a side street.
+- Checks: `TestTheFreeKitchen` (the sittings, once each, fed, a ration day's ration and its lower mood, saved), `TestTheHungryGoToTheKitchen` (in a large town, with food chains).

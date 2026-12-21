@@ -888,6 +888,8 @@ func actionCommand(option simulation.ActionOption) string {
 			return "bingo " + option.Args.Body
 		}
 		return "bingo"
+	case simulation.ActionKitchen:
+		return "kitchen"
 	case simulation.ActionCouncil:
 		if option.Args.Body != "" {
 			return "council " + option.Args.Body
@@ -1106,6 +1108,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionDominoes, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "bingo":
 		return simulation.ActionBingo, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "kitchen":
+		return simulation.ActionKitchen, simulation.ActionArgs{}, nil
 	case "council", "meeting":
 		return simulation.ActionCouncil, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "cricket":
