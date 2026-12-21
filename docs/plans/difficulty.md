@@ -323,3 +323,11 @@ Question 3, the timer and free commands: there's no journal hack, and looks can'
 - **On hard and above:** one free action per turn that costs no time, such as `look`, `journal` or `help`. It doesn't restart the countdown.
 - **On easy and medium:** unlimited free actions.
 - **Built on 19 December 2026** in `cmd/sloptown/free_action.go`, on kinda levels as on their plain ones. A second free action in a turn is refused with a line saying so, and costs nothing. The menu, `actions` and `act`, help on an open question, settings, saving and quitting don't count, so the game can still be played with two keys.
+
+## A nudge on easy (owner idea, 21 December 2026)
+
+On super hard and above, a minute without an answer enters a wait. On easy, a minute without an answer could instead **wiggle one button in the page's menu, and one of the choices under it**, as a helpful suggestion; nothing is entered for the player.
+
+- **How the suggestion is picked:** by the same reasoning townsfolk use to choose what to do, from what presses most on the player's character (hungry, tired, a coworker waiting on them for a hand, a task someone asked for, someone they know close by) and what's on offer right now; the button for that, and the choice under it.
+- Hidden mechanics stay hidden: the wiggle never says why.
+- Planned after the wildlife follow-ups ([follow-ups](follow-ups.md)); the owner: "if the wiggle is too hard, let's not do it". It looks moderate, not hard.

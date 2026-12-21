@@ -295,10 +295,18 @@ The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nail
 
 The owner's reason nobody leaves, and the base game's reasons all still hold: an island, a wall, a seaside with the rest walled, however a town is closed in ([why nobody leaves](procedural-towns.md#why-nobody-leaves-owner-request-14-december-2026)). These packs add what's outside: monsters and horrors. There are still gates. And the towns are linked by something underground that fits the era: a subway, catacombs, old tunnels. Roadmap step 25; not built yet.
 
-- **Waves.** Monsters come into town in waves. The town fends them off and patches the barriers, the player and townsfolk alike, by the same rules.
-- **The deep road.** All in the procedural maze (the first-person arcade, "The long corridors", from step 24): escorting goods from town to town underground, and repairing breaches in the tunnels.
-- **Side by side,** both using the [brawler's pack](#a-brawlers-pack-18) for fights and the first-person maze for getting about. One way of playing leads into the other: creeping up on something in the maze, or seeing a wave coming, can win the first blow before the fight, in the game's own way (the owner's comparison: sneaking round a dungeon to get a first strike before a battle screen, but with our own play, not that game's).
-- **Not for everyone.** Both need the first-person maze, so they can't be played without it. The new-game menu's tooltip for each says so.
+- **Waves, in town, with the brawler's pack only** (owner, 21 December 2026). Monsters come into town in waves. The town fends them off in the [brawler's pack](#a-brawlers-pack-18)'s fights and patches the barriers, the player and townsfolk alike, by the same rules. No first-person maze in this one.
+- **The deep road, in the first-person maze.** All in the procedural maze, which is the arcade game ("The long corridors", from step 24): escorting goods from town to town underground, and repairing breaches in the tunnels. The maze is a shooter (owner, 21 December 2026):
+  - Monsters and horrors take a few shots to wear down. Each kind has its own health: some more, some less.
+  - Some shoot back. Some have a high armour value and don't shoot, but come to get you.
+  - Reaching someone, or being reached, starts a fight in the brawler's pack, and how it starts depends on what happened in the maze. **Four ways in:**
+    1. **Caught out:** a monster reaches you and strikes before you've taken any of its health. You start the fight at a big disadvantage.
+    2. **Met halfway:** you've worn it down some, or it reached you while you were firing. A small disadvantage or an even start.
+    3. **The upper hand:** you've worn it well down, or caught it unaware. A small advantage.
+    4. **A perfect entry:** you've worn its health down and close in cleanly, unseen. A huge advantage.
+  - What a monster has left in the maze carries into the fight, and the fight's outcome carries back.
+- **Side by side.** Both packs use the brawler's pack for fights; only the deep road uses the maze. One way of playing leads into the other, in the game's own way: creeping up on something in the maze, or seeing a wave coming, can win the first blow before the fight.
+- **Not for everyone.** The deep road needs the first-person maze, so it can't be played without it; the new-game menu's tooltip for it says so.
 - Built with the shared systems (step 13: damage and condition, repairs, materials, chains), so barriers and breaches mend like anything else.
 
 ### Careers, skills and adventures (dropped)
