@@ -100,3 +100,12 @@ A pack adds rows to all of these: a new material, a new kind of thing, a new rec
 6. **Packs meet here:** a small test pack adds a material and a kind of harm, and its things take that harm with no code of its own.
 
 **After this:** [clothes and furniture](clothes-and-furniture.md) are made of these materials, and the shared systems are ready for the packs (house fire, harsh weather, building).
+
+## Materials from the tunnels (owner, 21 December 2026)
+
+The deep road pack ([mods](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026)) brings back materials found only in the tunnels. To settle in the building and construction step, before the tunnels pack is built:
+
+- **Their data:** each a material like any other (weight, strength, warmth, wear, sound, rarity), with a rarity and value above the ordinary ones.
+- **What they make:** armour and weapons (melee weapons and spell foci) for whoever goes down; and better versions of everyday things, houses, clothes and furniture, that last longer, wear slower or keep warmer, as the material says.
+- **Prices:** an item's price follows its materials, so tunnel-made things cost more, and the raw materials are dear.
+- **Who makes them:** the town's builders and makers, by the same crafting recipes as data as everything else; townsfolk and the player alike.

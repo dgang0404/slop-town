@@ -316,6 +316,11 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
     3. **The upper hand:** you've worn it well down, or caught it unaware. A small advantage.
     4. **A perfect entry:** you've worn its health down and close in cleanly, unseen. A huge advantage.
   - What a monster has left in the maze carries into the fight, and the fight's outcome carries back.
+  - **What the tunnels give the town** (owner, 21 December 2026): resources found only down there, unique to the deep road, that the town can build better and greater things with.
+    - **Gear for the tunnels:** the town's builders and makers turn them into armour and weapons (melee weapons, and foci for the magical mod's spells) for the townsfolk and the player who go down. Better gear from better finds.
+    - **Better everyday things:** a house, clothes, furniture or anything else made with a tunnel material is better than the ordinary kind (stronger, warmer, longer lasting, as its material says), so it costs more, and the raw material is dear too. Prices follow from the materials' own data, not fixed numbers.
+    - **Supply and demand:** the materials come only as escorts and repair parties bring them back, so what a town can make depends on what its people dare to fetch; trade between towns (and, after the release, between servers) can bring materials a town lacks.
+    - **Settled in the builder step first:** the materials, recipes, armour, weapons and prices are worked out in the building and construction pack's step and the shared materials (step 13, [materials](materials.md)), so by the time the tunnels pack is built there are no gaps.
   - **Jump, duck, cover and height** (owner, 21 December 2026): jumping and ducking to dodge, bunkers and pillars for cover, inclines and perches, as in the arcade's maze ([pastimes](pastimes.md)).
   - **Not just tight corridors** (owner, 21 December 2026): the tunnels open into bigger rooms, pillared halls, platforms and chambers, so there's room to fight, take cover behind pillars and circle round, as in the arcade's maze ([pastimes](pastimes.md)).
 - **Side by side.** Both packs use the brawler's pack for fights; only the deep road uses the maze. One way of playing leads into the other, in the game's own way: creeping up on something in the maze, or seeing a wave coming, can win the first blow before the fight.
