@@ -40,6 +40,12 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	}
 	choices = append(choices, b.tellingChoices(id, other)...) // telling.go
 	choices = append(choices, b.threadChoices(id, other)...)  // threads.go
+	if c, ok := b.lookNowChoice(id, other); ok {
+		choices = append(choices, c) // A change seen in them (look_back.go).
+	}
+	if c, ok := b.lookBackChoice(id, other); ok {
+		choices = append([]DialogueChoice{c}, choices...) // Asking whether it's better.
+	}
 	if c, ok := b.feelBackChoice(id, other); ok {
 		choices = append([]DialogueChoice{c}, choices...) // Asking after them comes first (feel_back.go).
 	}
@@ -91,6 +97,12 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if c.Line.Topic == "feel-back" {
 		return b.feelBack(id, other, c) // feel_back.go
+	}
+	if c.Line.Topic == lookBackTopic {
+		return b.lookBack(id, other, c) // look_back.go
+	}
+	if strings.HasPrefix(c.Line.Topic, lookNowTopic) {
+		return b.lookNow(id, other, c)
 	}
 	if strings.HasPrefix(c.Line.Topic, feelReply) {
 		return b.feelAnswer(id, other, c)
