@@ -217,7 +217,7 @@ Owner request, 14 December 2026. The base game's town is socialist, run by a cou
 
 ### A house fire pack
 
-Owner's answers, 15 December 2026. Not built.
+Owner's answers, 15 December 2026. Not built. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
 - **How fires start,** all rare and seeded:
   - accidents: a candle, a stove, a chip pan, wiring by era, a dropped cigarette, likelier for the careless by nature;
   - weather: lightning or a hot dry spell, more often with the harsh weather pack;
@@ -235,7 +235,7 @@ Owner's answers, 15 December 2026. Not built.
 
 ### A building and construction pack
 
-Owner's answers, 15 December 2026. Not built.
+Owner's answers, 15 December 2026. Not built. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
 - **What can be built:** all of it.
   - repairs to anything damaged by fire, weather or wear: walls, roofs, windows, shopfronts, roads;
   - changes to homes: an extension, a shed, a new room, a porch, a garden wall;
