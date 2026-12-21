@@ -61,6 +61,15 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
 - **Townsfolk listen too, built 21 December 2026.** A townsperson who stops for wildlife sometimes listens first, by their own seeded habit (one stop in 2 to 5, more often the careful than the curious), and a sound they heard brings them back to go after it while it's fresh, the same as the player's `listen` and `investigate`. `TestTownsfolkListenForWildlife`.
 - Part 3 is done. Next: part 4, conversation follow-ups.
 
+## Part 4: conversation follow-ups, first pieces (built 21 December 2026)
+
+- **Nested slots.** A word list's words may hold `{~list}` slots of their own, filled in turn to three lists deep (`slotDepth`); deeper, a slot says its list's name. The journal reads nested lines back. A thread can share a keep, so a list says the same word all through it. `TestNestedWordSlots`; `TestEveryWordSlotHasItsList` now checks nested slots have their lists.
+- **Threads four lines deep** (`threads.go`, words in `threads.sql`). Three kinds to start: news ("Did you hear about the bridge getting a new clock?"), plans, and remembering. The reply is warm or cool by a d20 check with the listener's warmth, +3 if they're fond of the speaker (`threadTarget` 10). The line that leads on asks more or lets it go, and the last word is warm only if they were warm and it led on.
+  - **The player** opens one from the talk menu; after the reply, the talk menu opens again with the two ways to lead on first (ask more, or let it go), open for ten minutes (`threadFresh`).
+  - **Townsfolk** talk one through in one go, asking more by a check with curiosity and outgoingness.
+  - `TestConversationThreads`.
+- **Still to come in this part:** townsfolk opening a thread with the player (for now only the player opens one with townsfolk), more kinds of thread, and things said that come back later: a promise kept or forgotten, a worry that gets an ending, a question answered days later.
+
 ## Notes on easy, and "One moment…" (owner, 21 December 2026)
 
 - The owner saw commands on easy without their `//` note. Checked against every command the menu prints: `arrest`, `join the law`, `train with`, `practise forms`, `refuse`, `turn back time`, `bingo` and `dominoes` (and their parts) had no note, and today's `ask the … for a hand` would have shown the note for asking someone's number. All now have their own; a note can have a `*` for a name in the middle ("ask the * for a hand"), so it's told apart from other commands that start the same way. `listen` now says it may hear an animal, and the new `investigate` has its note.

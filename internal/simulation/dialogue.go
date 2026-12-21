@@ -42,6 +42,8 @@ type Exchange struct {
 	Statement     SpeechLine    `json:",omitzero"`
 	Condition     workCondition `json:",omitempty"`
 	Open          bool          `json:",omitempty"` // The question was heard. The person asked has not answered.
+	ThreadOn      string        `json:",omitempty"` // A thread talked through: the line leading on after the reply (threads.go).
+	ThreadLast    string        `json:",omitempty"` // And the last word.
 	Fragment      bool          `json:",omitempty"` // The reply passes on words without naming a speaker.
 	AskedFor      string        `json:",omitempty"` // The person asked, when someone else at their table answered first.
 	CutIn         string        `json:",omitempty"` // The person at the table whose talk the speaker cut in on.

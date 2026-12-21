@@ -39,6 +39,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: "wed-news"}, Words: words})
 	}
 	choices = append(choices, b.tellingChoices(id, other)...) // telling.go
+	choices = append(choices, b.threadChoices(id, other)...)  // threads.go
 	choices = append(choices, b.bondChoices(id, other)...)
 	return append(choices, b.jokeChoices(id, other)...)
 }
@@ -49,6 +50,9 @@ func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
 		return DialogueChoice{}, false
 	}
 	choices := notAboutWalking(b.socialChoices(id, other))
+	if other == b.playerID() { // A thread with the player is the player's to open, for now (threads.go).
+		choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == threadIntent })
+	}
 	choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == "bond" })
 	if len(choices) == 0 {
 		return DialogueChoice{}, false
@@ -72,6 +76,9 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if telling(c.Line.Topic) {
 		return b.tellingExchange(id, other, c)
+	}
+	if c.Line.Intent == threadIntent || strings.HasPrefix(c.Line.Topic, threadOnTopic) {
+		return b.threadTalk(id, other, c) // threads.go
 	}
 	if c.Line.Topic == "review" {
 		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.reviewReply(id, other)})
