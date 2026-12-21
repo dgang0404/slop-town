@@ -152,3 +152,53 @@ func TestHeardBeforeSeen(t *testing.T) {
 	}
 	b.Phrases[wordListPrefix+"wild_sound_"+heard] = saved
 }
+
+// Someone who saw an animal go home tells someone they talk with where it
+// lives, and then the other knows too; only while it's news, and only once.
+func TestWordOfAnAnimalGoesRound(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	a, z := b.TownsfolkID(1), b.TownsfolkID(2)
+	floor := b.Entities[a].Placement.Cell.FloorID
+	key := hauntKey(floor, "fox")
+	withTraits(b, a, func(e *SpatialEntity) { e.WildNews, e.WildNewsDay, e.Haunts = key, townDay(b.now), []string{key} })
+	effect, ok := b.wildNews(a, z)
+	if !ok || !strings.Contains(effect.message, b.wildHaunt(floor, "fox")) || !b.Entities[z].knowsHaunt(floor, "fox") {
+		t.Fatal("the news isn't told, or not learned:", effect.message)
+	}
+	if _, again := b.wildNews(a, z); again {
+		t.Fatal("told twice to someone who knows")
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	b.now += wildNewsDays * minutesPerDay
+	if _, stale := b.wildNews(a, b.TownsfolkID(3)); stale {
+		t.Fatal("old news told")
+	}
+}
+
+// Looking for anything wild can turn up a bug where no animal is about,
+// with its usual follow-up; a look for bugs does better.
+func TestABugWhileLookingForWildlife(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownTown, 0, -1, nil)
+	b := c.town
+	me := b.playerID()
+	withTraits(b, me, func(e *SpatialEntity) { e.Asleep, e.WakeAt, e.Curious, e.Careful = false, 0, maxStat, maxStat })
+	moveTo(b, me, Placement{Cell: b.Homes[0].Outside})
+	for i := range 900 {
+		c.town.now = c.clock.Tick()
+		r := c.Submit(me, spatialProposal(c, fmt.Sprint("look-", i), ActionWildlife, ActionArgs{}))
+		if r.Status != "accepted" {
+			t.Fatal(r)
+		}
+		if c.town.Entities[me].Collecting != nil && c.town.Entities[me].Collecting.Seen != "" {
+			return // A bug, seen, to catch or leave.
+		}
+		if c.town.Entities[me].Watch != nil { // An animal: let it go, and look again.
+			withTraits(c.town, me, func(e *SpatialEntity) { e.Watch = nil })
+		}
+	}
+	t.Fatal("no bug in fifteen hours of looking for wildlife")
+}

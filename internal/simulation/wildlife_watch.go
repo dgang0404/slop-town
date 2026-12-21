@@ -26,6 +26,7 @@ const (
 	wildKeepTrack = 8  // The number to beat, on a d20, to keep track of it.
 	wildHauntHelp = 3  // What knowing its haunt adds to spotting it there.
 	mostHaunts    = 24 // Haunts anyone keeps: the oldest go first.
+	wildBugLess   = 4  // What looking for anything wild takes off finding a bug, beside looking for bugs.
 )
 
 var wildFollowIDs = []string{"wild-next", "wild-lost", "wild-leaves", "wild-back", "wild-seen-by", "wild-follows-by"}
@@ -85,6 +86,7 @@ func (b *Town) followWatch(id string, e *SpatialEntity, w WildWatch) spatialEffe
 		return result
 	}
 	e.Watch = nil
+	e.WildNews, e.WildNewsDay = hauntKey(w.Floor, w.Kind), townDay(b.now) // Something to tell (wildNews).
 	if key := hauntKey(w.Floor, w.Kind); !slices.Contains(e.Haunts, key) {
 		e.Haunts = append(slices.Clone(e.Haunts), key)
 		if len(e.Haunts) > mostHaunts {
@@ -128,6 +130,9 @@ func (b *Town) validWildWatch(id string, e SpatialEntity) error {
 	}
 	if len(e.Haunts) > mostHaunts {
 		return fmt.Errorf("too many haunts known to %q", id)
+	}
+	if floor, kind, ok := strings.Cut(e.WildNews, "|"); e.WildNews != "" && (!ok || floor == "" || kind == "") || e.WildNewsDay < 0 || e.WildNews == "" && e.WildNewsDay != 0 {
+		return fmt.Errorf("invalid wildlife news kept by %q", id)
 	}
 	return nil
 }
@@ -193,4 +198,31 @@ func (b *Town) wildFound(a wildRoutine, id string) string {
 		return ""
 	}
 	return seen[seededSample(b.Seed, "wild/found/"+id+"/"+a.kind, uint64(b.now))%uint64(len(seen))]
+}
+
+// Telling of it (follow-ups.md, part 3: townsfolk who saw an animal mention
+// it later). Someone who saw an animal go home in the last day or so may
+// tell someone they're talking with, who doesn't know of it, where it lives;
+// and then they know too, so word of a fox's den goes round the town.
+// Their answer is their own, from a seeded list.
+const wildNewsDays = 2 // Town days a sighting stays worth telling.
+
+var wildNewsIDs = []string{"wild-news"}
+
+// wildNews is a sighting someone may tell another now, and its words.
+func (b *Town) wildNews(id, other string) (spatialEffect, bool) {
+	e, o := b.Entities[id], b.Entities[other]
+	if e.WildNews == "" || townDay(b.now)-e.WildNewsDay >= wildNewsDays || slices.Contains(o.Haunts, e.WildNews) || b.isChild(other) && !b.isChild(id) {
+		return spatialEffect{}, false
+	}
+	floor, kind, _ := strings.Cut(e.WildNews, "|")
+	words := b.fillPhrase("wild-news", "I saw a {kind} go into {haunt}, on {street}.", map[string]string{"kind": kind, "haunt": b.wildHaunt(floor, kind), "street": b.streetNameOnFloor(floor)})
+	replies := b.wordList("wild_news_reply")
+	reply := replies[seededSample(b.Seed, "wild/news/reply/"+other, uint64(b.now))%uint64(len(replies))]
+	o.Haunts = append(slices.Clone(o.Haunts), e.WildNews) // Now they know where it lives too.
+	if len(o.Haunts) > mostHaunts {
+		o.Haunts = o.Haunts[1:]
+	}
+	b.Entities[other] = o
+	return b.socialEffect(id, other, Exchange{Statement: SpeechLine{Topic: "wildlife", Intent: "wild_news", Tone: "plain"}, Words: words, Reply: reply}), true
 }

@@ -22,6 +22,9 @@ INSERT INTO pattern VALUES
  -- Heard before seen: a kind with no sounds can't be heard.
  ('wild-heard','You hear {sound}, somewhere close by.'),
  ('wild-tracked','You follow the sound. It''s a {kind}.'),
+ -- Telling someone where an animal lives, and their answer.
+ ('wild-news','I saw a {kind} go into {haunt}, on {street}.'),
+ ('words-wild_news_reply','Did you? I''ll keep an eye out.|Really? I''ve never noticed.|So that''s where it goes.|I thought I''d heard something there.|Oh, I''d love to see that.|Hm. Let''s hope it stays there.'),
  ('words-wild_sound_sparrow','a busy chirping|a sharp cheep-cheep|a flurry of twittering'),
  ('words-wild_sound_squirrel','a rustle and a scrabble of claws on bark|an angry chattering|something small scurrying over leaves'),
  ('words-wild_sound_fox','a short, hoarse bark|an eerie scream that makes you start|a soft rustle in the dark, then nothing'),

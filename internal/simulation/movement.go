@@ -170,7 +170,14 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.actionUnavailable("wild-inside", "Go outside to look for wildlife.")
 		}
-		return b.watchWildlife(view.ObserverID)
+		effect, failure := b.watchWildlife(view.ObserverID)
+		if failure == nil && effect.kind == "wildlife_watched" && b.bugPlace(view.ObserverID, view) != "" {
+			// No animal about: perhaps a bug, though a look for bugs does better (wildlife_watch.go).
+			if bug, fail := b.lookForBugsWith(view, effect.entity, -wildBugLess); fail == nil && bug.payload.Body != "" {
+				return bug, nil
+			}
+		}
+		return effect, failure
 	case ActionYard:
 		if p.ByName || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.actionUnavailable("yard-wait", "There is no yard work here now.")

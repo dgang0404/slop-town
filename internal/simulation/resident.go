@@ -497,6 +497,9 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 	if effect, ok := b.residentFollowUp(view, listener, primary.Tick); ok {
 		return effect // What's on their mind, and the thread from it (resident_follow_up.go).
 	}
+	if effect, ok := b.wildNews(speaker, listener); ok {
+		return effect // An animal seen going home, and where (wildlife_watch.go).
+	}
 	effect, failure := b.checkIn(view, listener)
 	if failure == nil {
 		b.residentDelivery(view, listener, &effect)

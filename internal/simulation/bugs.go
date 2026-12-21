@@ -170,6 +170,12 @@ func (b *Town) bugPace(id string) int {
 
 // lookForBugs is a minute spent looking for bugs where you stand.
 func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect, *actionFailure) {
+	return b.lookForBugsWith(view, actor, 0)
+}
+
+// lookForBugsWith is a look for bugs with a modifier: less, when it's a
+// look for anything wild that happens on a bug (wildlife_watch.go).
+func (b *Town) lookForBugsWith(view Observation, actor SpatialEntity, extra int) (spatialEffect, *actionFailure) {
 	id := view.ObserverID
 	place := b.bugPlace(id, view)
 	if len(b.Bugs) == 0 || place == "" {
@@ -197,7 +203,7 @@ func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect
 		effect.message = b.fillPhrase("bugs-none-about", "You look "+where+" for a while. Nothing seems to be about there at this time of year, or in this weather.", map[string]string{"where": where})
 		return effect, nil
 	}
-	if !b.check("bugs/look/"+id, uint64(b.now), b.number(bugHides), b.eye(id), modifier(actor.Curious), actor.BugSkill/2, quick, b.BodyModifier(id, b.now)) {
+	if !b.check("bugs/look/"+id, uint64(b.now), b.number(bugHides), b.eye(id), modifier(actor.Curious), actor.BugSkill/2, quick, b.BodyModifier(id, b.now), extra) {
 		effect.message = b.fillPhrase("bugs-nothing", "You look "+where+" for a while, but find nothing this time.", map[string]string{"where": where})
 		return effect, nil
 	}
