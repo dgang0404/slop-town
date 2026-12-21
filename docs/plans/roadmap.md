@@ -120,7 +120,7 @@ Every item in the streams below has exactly one place here (owner, 16 December 2
 27. **Servers with their own mods, and multiplayer** ([multiplayer](multiplayer.md), with autopilot for players who are away; the arcade's four-player maze). Other languages (G6) come after, if wanted; until then, no new hard-coded English.
 28. **Getting ready for release** (G3 to G12): the modder's guide (G3), licence checks in packcheck (G4), builds for every system (G5), error reports (G7), the **AI adapters** (G8, [AI adapters](ai-adapters.md)), mod safety (G10), developer tools and technical documentation (G11, the full set; the first tools came at step 3), the in-depth game guide (G12), then the campaign (G9): first a small nightly one, about 10 seeds each run for a game week, checking the town stays consistent (nobody in two places, money adds up, nothing points at a missing person or thing), moved here from step 3 (owner, 17 December 2026); then the full 100-playthrough campaign, and the **bundles** named and checked.
     **Done when:** a fresh download starts with no network on each system, and the campaign passes ([release and tools](release-and-tools.md)).
-29. **The store release.**
+29. **The store release.** After it (owner, 21 December 2026): with enough players and several servers, the deep road's tunnels could carry payloads between servers' towns ([multiplayer](multiplayer.md#later-payloads-between-servers-owner-21-december-2026)).
 
 ### Tracks alongside the main line (other agents)
 

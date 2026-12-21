@@ -39,3 +39,11 @@ This computer's memory is faulty (see `AGENTS.md`). The owner has an EliteDesk w
 - Keep to a user account and folder of its own, so the other project isn't touched.
 
 **Done when:** the short tests pass there twice in a row, and the owner's own save opens there and plays from this computer.
+
+## Later: payloads between servers (owner, 21 December 2026)
+
+After the store release, once there are enough players and several servers: the deep road pack's tunnels ([mods](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026)) could link one server's town to another's. Towns send and receive payloads and get different things from each other.
+
+- **How it could work:** the sending server records a payload leaving (what, who escorts it, which town it's for). The escort's trip is played where they are. On arrival the receiving server checks it as a proposal, like anything from outside, and records it as an event. Neither server trusts the other's world state, only the exchange.
+- **What it needs first:** multiplayer itself (step 27), the deep road pack (step 25), and a way for servers to find each other that the owner agrees (no paid services without asking).
+- Not designed in detail; it waits until there are players to make it worthwhile.
