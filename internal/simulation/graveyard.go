@@ -70,7 +70,9 @@ func (b *Town) isGraveyard(bz *Business) bool {
 // townKept reports whether a place is one the town keeps, the law's
 // station or the graveyard, rather than a shop: nobody goes there for
 // company, hides anything there, or helps out there.
-func (b *Town) townKept(bz *Business) bool { return b.isStation(bz) || b.isGraveyard(bz) || b.isHall(bz) }
+func (b *Town) townKept(bz *Business) bool {
+	return b.isStation(bz) || b.isGraveyard(bz) || b.isHall(bz)
+}
 
 // notShop reports whether a business is not one of the town's shops: kept
 // by the town, or the workplace, which is listed and run on its own

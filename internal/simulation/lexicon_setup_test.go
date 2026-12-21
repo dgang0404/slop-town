@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
@@ -33,7 +34,7 @@ func townCatalog(setup TownSetup) TownSetup {
 		setup.Pronouns = lexicon.Pronouns
 	}
 	if setup.PlayerProfile == nil {
-		setup.PlayerProfile = lexicon.PlayerProfile
+		setup.PlayerProfile = newcomerProfile
 	}
 	if setup.PlayerRoleAbilities == nil {
 		setup.PlayerRoleAbilities = lexicon.PlayerRoleAbilities
@@ -176,4 +177,22 @@ func streetKind(t *testing.T, setup TownSetup, seed int64) string {
 	}
 	t.Fatal("the town has no street places")
 	return ""
+}
+
+// newcomerProfile is the seed's player drawn as before there were locals:
+// most tests are about how someone from out of town starts, and a local
+// starts known (local_test.go tests a local with the catalog's own draw).
+func newcomerProfile(draw func(string) uint64) (catalog.PlayerProfile, error) {
+	p, err := lexicon.PlayerProfile(draw)
+	if err != nil {
+		return p, err
+	}
+	roles, err := lexicon.PlayerRoles()
+	if err != nil {
+		return p, err
+	}
+	roles = slices.DeleteFunc(roles, func(r catalog.PlayerRole) bool { return r.ID == LocalRole })
+	r := roles[draw("role")%uint64(len(roles))]
+	p.RoleID, p.Role = r.ID, r.Label
+	return p, nil
 }
