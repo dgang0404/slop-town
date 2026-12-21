@@ -222,13 +222,13 @@ var plays = []Play{
 		{Title: "At home among friends", Beats: []string{BeatLetIn}},
 		{Title: "A quarrel", Beats: []string{BeatConfront}},
 		{Title: "On unfamiliar ground", Beats: []string{BeatPlace}},
-		{Title: "What was lost", Beats: []string{BeatTownPast}},
+		{Title: "What was lost", Beats: []string{BeatTownPast, BeatUnseated}},
 	}},
 	{ID: "henry-iv-1", Name: "Henry IV, Part 1", Stages: []Stage{
 		{Title: "Unlikely companions", Beats: []string{BeatMet}},
 		{Title: "A reputation in doubt", Beats: []string{BeatRumor}},
 		{Title: "Putting things right", Beats: []string{BeatHelped}},
-		{Title: "Honour earned", Beats: []string{BeatGoal}},
+		{Title: "Honour earned", Beats: []string{BeatGoal, BeatOffice}},
 	}},
 	{ID: "henry-iv-2", Name: "Henry IV, Part 2", Stages: []Stage{
 		{Title: "Uneasy news", Beats: []string{BeatRumor}},
@@ -240,12 +240,12 @@ var plays = []Play{
 		{Title: "New ground", Beats: []string{BeatPlace}},
 		{Title: "An ally found", Beats: []string{BeatMet}},
 		{Title: "Standing together", Beats: []string{BeatHelped, BeatHelpedBy}},
-		{Title: "An accord", Beats: []string{BeatLetIn}},
+		{Title: "An accord", Beats: []string{BeatLetIn, BeatOffice}},
 	}},
 	{ID: "henry-vi-1", Name: "Henry VI, Part 1", Stages: []Stage{
 		{Title: "Old loyalties", Beats: []string{BeatTownPast}},
 		{Title: "New faces", Beats: []string{BeatMet}},
-		{Title: "Factions form", Beats: []string{BeatRumor}},
+		{Title: "Factions form", Beats: []string{BeatRumor, BeatStood}},
 		{Title: "The first breach", Beats: []string{BeatConfront}},
 	}},
 	{ID: "henry-vi-2", Name: "Henry VI, Part 2", Stages: []Stage{
@@ -264,13 +264,13 @@ var plays = []Play{
 		{Title: "A friendly welcome", Beats: []string{BeatMet}},
 		{Title: "A whisper against a friend", Beats: []string{BeatRumor}},
 		{Title: "The mask slips", Beats: []string{BeatSlip, BeatLieFound}},
-		{Title: "Called to account", Beats: []string{BeatConfront, BeatTaken}},
+		{Title: "Called to account", Beats: []string{BeatConfront, BeatTaken, BeatUnseated}},
 	}},
 	{ID: "henry-viii", Name: "Henry VIII", Stages: []Stage{
 		{Title: "A place at the table", Beats: []string{BeatLetIn}},
 		{Title: "A name in doubt", Beats: []string{BeatRumor}},
 		{Title: "The truth owned", Beats: []string{BeatConfessed}},
-		{Title: "A new beginning", Beats: []string{BeatGoal, BeatPlace}},
+		{Title: "A new beginning", Beats: []string{BeatGoal, BeatPlace, BeatOffice}},
 	}},
 	{ID: "macbeth", Name: "Macbeth", Themes: []string{ThemeDeath}, Stages: []Stage{
 		{Title: "A hand in blood", Beats: []string{BeatOwnDeed}},

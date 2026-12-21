@@ -42,9 +42,9 @@ type CouncilMatter struct {
 	// For a seat, who stands for it, and who took it.
 	Candidates []string `json:",omitempty"`
 	Winner     string   `json:",omitempty"`
-	Up      bool   `json:",omitempty"` // For wages, a step up rather than down.
-	Passed  bool   `json:",omitempty"`
-	Settled bool   `json:",omitempty"`
+	Up         bool     `json:",omitempty"` // For wages, a step up rather than down.
+	Passed     bool     `json:",omitempty"`
+	Settled    bool     `json:",omitempty"`
 }
 
 // CouncilVoice is someone speaking to a matter.

@@ -18,10 +18,10 @@ import "slices"
 const ActionKitchen ActionKind = "kitchen"
 
 var (
-	kitchenNoon    = seededNumber{"kitchen noon", 11*60 + 30, 12*60 + 30}  // When the midday meal is served, in minutes after midnight.
+	kitchenNoon    = seededNumber{"kitchen noon", 11*60 + 30, 12*60 + 30} // When the midday meal is served, in minutes after midnight.
 	kitchenEvening = seededNumber{"kitchen evening", 17 * 60, 17*60 + 30} // When the evening meal is served.
-	kitchenOpenFor = seededNumber{"kitchen open for", 60, 90}            // Minutes each meal is served for.
-	kitchenCompany = seededNumber{"kitchen company", 3, 10}              // Out of a hundred: how likely someone hungry with food at home goes for the company, before their nature.
+	kitchenOpenFor = seededNumber{"kitchen open for", 60, 90}             // Minutes each meal is served for.
+	kitchenCompany = seededNumber{"kitchen company", 3, 10}               // Out of a hundred: how likely someone hungry with food at home goes for the company, before their nature.
 )
 
 // foodSuppliers are the trades whose chains carry food.
@@ -182,4 +182,3 @@ func (b *Town) kitchenSeen(viewer string, e Event) string {
 	}
 	return b.fillPhrase("kitchen-seen", "{name} sits down to a plate at the long table.", map[string]string{"name": capitalize(b.theName(e.ActorID))})
 }
-

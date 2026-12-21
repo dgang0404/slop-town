@@ -214,9 +214,35 @@ func (b *Town) seatVote(primary Event, events []Event, clock *Timeline, g *Counc
 	}
 	x.Winner, x.Settled = winner, true
 	c.Decided = append(c.Decided, CouncilMatter{Kind: "seat", Subject: x.Subject, Winner: winner, Passed: x.Passed, Settled: true})
+	settled := *x
+	settled.Candidates = slices.Clone(x.Candidates)
 	g.At++
 	g.Voices = nil
-	return b.councilEvent(primary, events, clock, g, c, line)
+	// The event carries the seat, so a rise to office (beats.go) can be told.
+	effect := b.councilEffect(g.Chair, g, c, line)
+	effect.payload.Seat = &settled
+	event := primary.child(primary.Sequence+uint64(len(events))+1, g.Chair, "spatial", effect.kind, effect.payload)
+	if err := b.applySpatial(&event, effect, clock); err != nil {
+		return nil, err
+	}
+	return append(events, event), nil
+}
+
+// seatBeats are the beats a settled seat gives someone: a rise to office
+// for whoever took it from another, losing it for the one who held it, and
+// having stood for whoever stood and lost. Keeping a seat is no beat.
+func seatBeats(actor string, x *CouncilMatter, add func(kind, who string)) {
+	if x == nil || x.Winner == "" || x.Winner == x.Subject {
+		return
+	}
+	switch {
+	case actor == x.Winner:
+		add(BeatOffice, x.Subject)
+	case actor == x.Subject:
+		add(BeatUnseated, x.Winner)
+	case slices.Contains(x.Candidates, actor):
+		add(BeatStood, x.Winner)
+	}
 }
 
 // standOffered reports whether someone can put their name down: at the hall

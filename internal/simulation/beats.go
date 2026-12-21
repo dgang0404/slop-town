@@ -57,6 +57,9 @@ const (
 	BeatSawTaken   = "saw-taken"   // Saw an officer take someone away (arrest.go).
 	BeatSawCarried = "saw-carried" // Saw the dead carried home (laying_out.go).
 	BeatSawBuried  = "saw-buried"  // Was there when the dead were laid to rest (funeral.go).
+	BeatOffice     = "office"      // Took a seat on the council from someone (council_seat.go): a rise to office.
+	BeatUnseated   = "unseated"    // Lost their council seat to someone.
+	BeatStood      = "stood"       // Stood for a council seat that someone else took.
 )
 
 // Beat is one moment a character's story could be about.
@@ -196,6 +199,8 @@ func (b *Town) Beats(actor string, visit func(func(Event) error) error) ([]Beat,
 			if e.ActorID == actor {
 				add(BeatGoal, "")
 			}
+		case "council_met":
+			seatBeats(actor, p.Seat, add) // council_seat.go
 		case "mystery_accused":
 			switch actor {
 			case e.ActorID:

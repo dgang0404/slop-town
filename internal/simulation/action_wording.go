@@ -215,7 +215,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, journalIndexPhraseIDs...)
 
 	ids = append(ids, journalRecapPhraseIDs...)
-	for _, kind := range []string{BeatCrossed, BeatTownPast, BeatOwnDeed} {
+	for _, kind := range []string{BeatCrossed, BeatTownPast, BeatOwnDeed, BeatOffice, BeatUnseated, BeatStood} {
 		ids = append(ids, "recap-beat-"+kind)
 	}
 	ids = append(ids, "sport-rugby", "rugby-command-note")

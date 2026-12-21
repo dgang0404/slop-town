@@ -157,3 +157,11 @@ The owner, 20 December 2026: "start this part: the council: you can try to join 
 - Larders still fill every morning ("food at home, for now", food-and-sleep.md), so a broken chain doesn't empty them; the rations are what the town gets instead of fresh food that day.
 - Walking to the hall from anywhere in a big town now uses the trip into a place (travel.go), for the meetings too: in a large town the first way only knew the main street, and people turned back on a side street.
 - Checks: `TestTheFreeKitchen` (the sittings, once each, fed, a ration day's ration and its lower mood, saved), `TestTheHungryGoToTheKitchen` (in a large town, with food chains).
+
+### Part 5: a rise to office (built 21 December 2026)
+
+- The plays' last moment ([narration engine](narration-engine.md), step 2). A seat settled at a meeting is carried on its event, and gives three new beats (`beats.go`, `council_seat.go`): **office** for whoever took a seat from someone, **unseated** for the one who lost it, and **stood** for whoever stood and lost. Keeping a seat is no beat. A rise to office is also a town-wide moment for the town's story.
+- The histories follow it: Henry IV Part 1's "Honour earned", Henry V's "An accord" and Henry VIII's "A new beginning" can be reached by a rise to office; Richard II's "What was lost" and Richard III's "Called to account" by losing a seat; Henry VI Part 1's "Factions form" by standing and losing. Weights: office 7, unseated 6, stood 3.
+- The day's recap says it in the first person: "I took the council seat Ada Moss held.", "Ada Moss took my seat on the council.", "I stood for the council, and Ada Moss took the seat."
+- Check: `TestARiseToOffice`.
+- With part 5 the council's five parts are built.

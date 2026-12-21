@@ -231,6 +231,10 @@ func (b *Town) townMoments(before *Town, events []Event) []townMoment {
 			add(e.Tick, e.Sequence, BeatDeath, e.ActorID)
 		case goalReached:
 			add(e.Tick, e.Sequence, BeatGoal, e.ActorID)
+		case "council_met":
+			if x := p.Seat; x != nil && x.Winner != "" && x.Winner != x.Subject {
+				add(e.Tick, e.Sequence, BeatOffice, x.Winner, x.Subject) // A rise to office (council_seat.go).
+			}
 		case "mystery_accused":
 			if p.Verdict == verdictSolved {
 				add(e.Tick, e.Sequence, BeatSolved, e.ActorID, p.Target)
