@@ -110,12 +110,29 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 }
 
 func (b *Town) stopsForWildlife(id string, e SpatialEntity, tick int64) bool {
-	if b.watching(id, tick) != nil && b.canWatchWildlife(id) && !b.residentBusy(id, tick) {
-		return true // Following the animal they're watching to its going (wildlife_watch.go).
+	if (b.watching(id, tick) != nil || b.heardHere(id, tick) != nil) && b.canWatchWildlife(id) && !b.residentBusy(id, tick) {
+		return true // Following the animal they're watching, or a sound they heard (wildlife_watch.go).
 	}
 	if !b.canWatchWildlife(id) || seededSample(b.Seed, "wild/when/"+id, uint64(tick))%uint64(b.numberOf(id, seededNumber{"wild stroll", 6, 18})) != 0 ||
 		b.onShift(id) || b.grieving(id) || b.residentBusy(id, tick) || b.gameOf(id) != "" || e.needsToilet(tick) || b.exhausted(e) {
 		return false
 	}
 	return b.check("wild/curious/"+id, uint64(tick), b.numberOf(id, seededNumber{"wild interest", 9, 16}), modifier(e.Curious), b.BodyModifier(id, tick))
+}
+
+// wildlifeAction is how someone who stops for wildlife goes about it: to
+// what they're watching or heard; otherwise some stop and listen first, by
+// their own seeded habit, more often the careful than the curious.
+func (b *Town) wildlifeAction(id string, e SpatialEntity, tick int64) Proposal {
+	if b.watching(id, tick) != nil || b.heardHere(id, tick) != nil {
+		return Proposal{Action: ActionWildlife}
+	}
+	odds := b.numberOf(id, seededNumber{"wild listen", 2, 5})
+	if e.Careful > e.Curious {
+		odds--
+	}
+	if seededSample(b.Seed, "wild/listen/"+id, uint64(tick))%uint64(max(odds, 1)) == 0 {
+		return Proposal{Action: ActionListen}
+	}
+	return Proposal{Action: ActionWildlife}
 }

@@ -202,3 +202,33 @@ func TestABugWhileLookingForWildlife(t *testing.T) {
 	}
 	t.Fatal("no bug in fifteen hours of looking for wildlife")
 }
+
+// Townsfolk listen as well as look, by their own habit, and go after a
+// sound they heard, the same as the player's listen and investigate.
+func TestTownsfolkListenForWildlife(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	id := b.TownsfolkID(1)
+	e := b.Entities[id]
+	listens, looks := 0, 0
+	for tick := range int64(200) {
+		switch b.wildlifeAction(id, e, b.now+tick).Action {
+		case ActionListen:
+			listens++
+		case ActionWildlife:
+			looks++
+		}
+	}
+	if listens == 0 || looks == 0 {
+		t.Fatalf("listened %d times and looked %d: both should happen", listens, looks)
+	}
+	withTraits(b, id, func(e *SpatialEntity) {
+		e.Heard = &WildWatch{Kind: "fox", Floor: e.Placement.Cell.FloorID, At: b.now}
+	})
+	e = b.Entities[id]
+	for tick := range int64(wildWatchGap) {
+		if got := b.wildlifeAction(id, e, b.now+tick).Action; got != ActionWildlife {
+			t.Fatal("heard something, but didn't go after it:", got)
+		}
+	}
+}
