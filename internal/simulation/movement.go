@@ -162,6 +162,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-listen-args", "Listen takes no arguments.")
 		}
 
+		if line, ok := b.hearWildlife(view.ObserverID, &actor); ok {
+			return spatialEffect{kind: "actor_listened", message: line, entityID: view.ObserverID, entity: actor}, nil // An animal heard (wildlife_watch.go).
+		}
 		return spatialEffect{kind: "actor_listened", message: b.listenMomentMessage(), entityID: view.ObserverID, entity: actor}, nil
 	case ActionWildlife:
 		if p.ByName || args != (ActionArgs{}) {

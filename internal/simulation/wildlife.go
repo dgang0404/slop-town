@@ -68,10 +68,18 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 		return result, nil
 	}
 	e.Watch = nil
+	heard := b.heardHere(id, b.now) // A sound to go after (wildlife_watch.go).
+	e.Heard = nil
 	result := spatialEffect{entityID: id, entity: e, kind: "wildlife_watched", message: b.phrase("wild-quiet", "")}
 	floor := e.Placement.Cell.FloorID
 	for _, a := range b.wildResidents() {
+		if heard != nil && a.kind != heard.Kind {
+			continue // Only after what they heard.
+		}
 		line := b.wildStage(a, e.Placement.Cell.FloorID, b.now)
+		if line == "" && heard != nil {
+			line = b.wildFound(a, id) // Heard, then found where it's keeping out of sight (wildlife_watch.go).
+		}
 		if line == "" {
 			continue
 		}
@@ -80,13 +88,17 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 		if knows {
 			help = wildHauntHelp // They know where to look.
 		}
-		if !b.check("wild/notice/"+id+"/"+a.kind, uint64(b.now), b.numberOf(a.kind, seededNumber{"wild caution", 9, 16}), b.eye(id), modifier(e.Curious), b.BodyModifier(id, b.now), help) {
+
+		if heard == nil && !b.check("wild/notice/"+id+"/"+a.kind, uint64(b.now), b.numberOf(a.kind, seededNumber{"wild caution", 9, 16}), b.eye(id), modifier(e.Curious), b.BodyModifier(id, b.now), help) {
 			result.message = b.phrase("wild-miss", "")
 			continue
 		}
 		result.kind = "wildlife_seen"
 		result.payload.Body = a.kind
 		result.message = line
+		if heard != nil {
+			result.message = b.fillPhrase("wild-tracked", "You follow the sound. It's a {kind}.", map[string]string{"kind": a.kind}) + " " + line
+		}
 		if knows {
 			result.message += " " + b.fillPhrase("wild-back", "It's by {haunt} again, where it lives.", map[string]string{"haunt": b.wildHaunt(floor, a.kind)})
 		}

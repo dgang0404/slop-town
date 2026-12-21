@@ -94,3 +94,61 @@ func TestAKnownHaunt(t *testing.T) {
 	}
 	t.Fatal("never saw the fox go")
 }
+
+// Heard before seen: listening out of doors catches an animal without
+// naming it; looking soon after goes after the sound and finds it, and the
+// watch goes on from there. A kind with no sounds is never heard.
+func TestHeardBeforeSeen(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownTown, 0, -1, nil)
+	b := c.town
+	me := b.playerID()
+	withTraits(b, me, func(e *SpatialEntity) { e.Asleep, e.WakeAt, e.Careful, e.Curious = false, 0, maxStat, maxStat })
+	moveTo(b, me, Placement{Cell: b.Homes[0].Outside})
+	heard := ""
+	for i := range 600 {
+		c.town.now = c.clock.Tick()
+		r := c.Submit(me, spatialProposal(c, fmt.Sprint("listen-", i), ActionListen, ActionArgs{}))
+		if r.Status != "accepted" {
+			t.Fatal(r)
+		}
+		if h := c.town.Entities[me].Heard; h != nil {
+			heard = h.Kind
+			if strings.Contains(r.Message, heard) {
+				t.Fatal("a sound names its animal:", r.Message)
+			}
+			break
+		}
+	}
+	if heard == "" {
+		t.Fatal("nothing heard in ten hours of listening")
+	}
+	found := false
+	for i := range 5 { // Going after it, a few times if it keeps out of sight.
+		c.town.now = c.clock.Tick()
+		r := c.Submit(me, spatialProposal(c, fmt.Sprint("after-", i), ActionWildlife, ActionArgs{}))
+		if strings.Contains(r.Message, "follow the sound") {
+			if !strings.Contains(r.Message, heard) || c.town.Entities[me].Watch == nil {
+				t.Fatal("tracked down the wrong thing:", r.Message)
+			}
+			found = true
+			break
+		}
+		if c.town.Entities[me].Heard == nil {
+			break // Looked, and lost it: the sound is spent.
+		}
+	}
+	if !found {
+		t.Fatal("went after the", heard, "and never found it")
+	}
+	if !restores(t, c.town, c) {
+		t.Fatal("not saved")
+	}
+	b = c.town
+	saved := b.Phrases[wordListPrefix+"wild_sound_"+heard]
+	b.Phrases[wordListPrefix+"wild_sound_"+heard] = ""
+	if len(b.wildSounds(heard)) != 0 {
+		t.Fatal("a silent kind has sounds")
+	}
+	b.Phrases[wordListPrefix+"wild_sound_"+heard] = saved
+}

@@ -118,6 +118,9 @@ func (b *Town) validWildWatch(id string, e SpatialEntity) error {
 	if w := e.Watch; w != nil && (e.Kind != Actor || w.Kind == "" || w.Floor == "" || w.Step < 0 || w.Step > 1) {
 		return fmt.Errorf("invalid wildlife watch for %q", id)
 	}
+	if h := e.Heard; h != nil && (e.Kind != Actor || h.Kind == "" || h.Floor == "" || h.Step != 0) {
+		return fmt.Errorf("invalid wildlife heard by %q", id)
+	}
 	for _, key := range e.Haunts {
 		if floor, kind, ok := strings.Cut(key, "|"); !ok || floor == "" || kind == "" {
 			return fmt.Errorf("invalid haunt known to %q", id)
@@ -127,4 +130,67 @@ func (b *Town) validWildWatch(id string, e SpatialEntity) error {
 		return fmt.Errorf("too many haunts known to %q", id)
 	}
 	return nil
+}
+
+// Listening (owner, 21 December 2026): some animals can be heard before
+// they're seen. Listening out of doors may catch one that's about on the
+// street, by a check with the listener's ear, without saying what it is.
+// Looking for wildlife (or investigating) soon after goes after that sound
+// and always finds what it was; the watch goes on from there. Only kinds with sounds
+// in the catalog can be heard: a pack adds its own.
+var wildHearIDs = []string{"wild-heard", "wild-tracked"}
+
+// wildSounds are the sounds a kind makes, or none.
+func (b *Town) wildSounds(kind string) []string {
+	if b.Phrases[wordListPrefix+"wild_sound_"+kind] == "" {
+		return nil
+	}
+	return b.wordList("wild_sound_" + kind)
+}
+
+// hearWildlife is listening out of doors: an animal heard, if any, and the
+// line for it.
+func (b *Town) hearWildlife(id string, e *SpatialEntity) (string, bool) {
+	if !b.canWatchWildlife(id) {
+		return "", false
+	}
+	floor := e.Placement.Cell.FloorID
+	for _, a := range b.wildResidents() {
+		sounds := b.wildSounds(a.kind)
+		if len(sounds) == 0 || !slices.Contains(a.active, b.timeOfDay(b.now)) {
+			continue // Silent, or not about at this hour.
+		}
+		if !b.check("wild/hear/"+id+"/"+a.kind, uint64(b.now), b.numberOf(a.kind, seededNumber{"wild caution", 9, 16}), b.eye(id), modifier(e.Careful)) {
+			continue
+		}
+		sound := sounds[seededSample(b.Seed, "wild/sound/"+id+"/"+a.kind, uint64(b.now))%uint64(len(sounds))]
+		e.Heard = &WildWatch{Kind: a.kind, Floor: floor, At: b.now}
+		return b.fillPhrase("wild-heard", "You hear {sound}, somewhere close by.", map[string]string{"sound": sound}), true
+	}
+	return "", false
+}
+
+// heardHere is a sound someone heard on this street lately, to go after.
+func (b *Town) heardHere(id string, tick int64) *WildWatch {
+	e := b.Entities[id]
+	h := e.Heard
+	if h == nil || h.Floor != e.Placement.Cell.FloorID || tick-h.At > wildWatchGap {
+		return nil
+	}
+	return h
+}
+
+// wildFound is what someone sees of an animal they went after by its sound
+// and found keeping out of sight: one of its seen stages, by the seed.
+func (b *Town) wildFound(a wildRoutine, id string) string {
+	var seen []string
+	for _, stage := range a.stages {
+		if stage != "-" {
+			seen = append(seen, stage)
+		}
+	}
+	if len(seen) == 0 {
+		return ""
+	}
+	return seen[seededSample(b.Seed, "wild/found/"+id+"/"+a.kind, uint64(b.now))%uint64(len(seen))]
 }

@@ -19,6 +19,13 @@ INSERT INTO pattern VALUES
  ('wild-back','It''s by {haunt} again, where it lives.'),
  ('wild-seen-by','{name} stops to watch a {kind}.'),
  ('wild-follows-by','{name} watches the {kind} go.'),
+ -- Heard before seen: a kind with no sounds can't be heard.
+ ('wild-heard','You hear {sound}, somewhere close by.'),
+ ('wild-tracked','You follow the sound. It''s a {kind}.'),
+ ('words-wild_sound_sparrow','a busy chirping|a sharp cheep-cheep|a flurry of twittering'),
+ ('words-wild_sound_squirrel','a rustle and a scrabble of claws on bark|an angry chattering|something small scurrying over leaves'),
+ ('words-wild_sound_fox','a short, hoarse bark|an eerie scream that makes you start|a soft rustle in the dark, then nothing'),
+ ('words-wild_sound_pigeon','a soft, throaty cooing|a clatter of wings|a low burbling from somewhere above'),
  ('words-wild_next_sparrow','flutters up onto a sill and scolds the street|tugs at a scrap of string twice its length|is joined by another, and they squabble over a crumb|dips into a puddle and shakes itself all over|cocks its head at you, then carries on'),
  ('words-wild_leaves_sparrow','flits up and away into|darts off with a crumb into|whirrs off, low, into'),
  ('words-wild_haunt_sparrow','the ivy on the end wall|the hedge by the corner|a gap under the eaves|the gutter above the shop'),
