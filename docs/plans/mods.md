@@ -305,6 +305,7 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
     3. **The upper hand:** you've worn it well down, or caught it unaware. A small advantage.
     4. **A perfect entry:** you've worn its health down and close in cleanly, unseen. A huge advantage.
   - What a monster has left in the maze carries into the fight, and the fight's outcome carries back.
+  - **Not just tight corridors** (owner, 21 December 2026): the tunnels open into bigger rooms, pillared halls, platforms and chambers, so there's room to fight, take cover behind pillars and circle round, as in the arcade's maze ([pastimes](pastimes.md)).
 - **Side by side.** Both packs use the brawler's pack for fights; only the deep road uses the maze. One way of playing leads into the other, in the game's own way: creeping up on something in the maze, or seeing a wave coming, can win the first blow before the fight.
 - **Not for everyone.** The deep road needs the first-person maze, so it can't be played without it; the new-game menu's tooltip for it says so.
 - Built with the shared systems (step 13: damage and condition, repairs, materials, chains), so barriers and breaches mend like anything else.
