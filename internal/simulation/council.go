@@ -29,6 +29,9 @@ type Council struct {
 	WageStep int             `json:",omitempty"`
 	Carriers map[string]int  `json:",omitempty"`
 	Decided  []CouncilMatter `json:",omitempty"`
+	// Standing are those who've put their names down for the next seat
+	// that comes up (council_seat.go).
+	Standing []string `json:",omitempty"`
 }
 
 // CouncilSeat is one member's seat, from the day they were chosen to the day
@@ -46,6 +49,10 @@ func (c *Council) clone() *Council {
 	next.Seats = slices.Clone(c.Seats)
 	next.Carriers = maps.Clone(c.Carriers)
 	next.Decided = slices.Clone(c.Decided)
+	for i := range next.Decided {
+		next.Decided[i].Candidates = slices.Clone(next.Decided[i].Candidates)
+	}
+	next.Standing = slices.Clone(c.Standing)
 	return &next
 }
 
@@ -253,6 +260,12 @@ func (b *Town) validCouncil() error {
 			return fmt.Errorf("invalid council seat %q", s.ID)
 		}
 		seen[s.ID] = true
+	}
+	for _, id := range c.Standing {
+		if b.Entities[id].Kind != Actor || b.isChild(id) || b.onCouncil(id) || seen["standing/"+id] {
+			return fmt.Errorf("invalid candidate %q", id)
+		}
+		seen["standing/"+id] = true
 	}
 	return nil
 }

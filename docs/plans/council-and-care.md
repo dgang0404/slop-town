@@ -138,3 +138,13 @@ The owner, 20 December 2026: "start this part: the council: you can try to join 
 - Members present vote by a show of hands: a seeded lean of their own, their nature (the warm lean toward higher wages and helping a shop), and the voices they heard, as far as they trust and like each speaker. Too few members there and the matter waits.
 - What passes changes the town. A wage step is a tenth of every wage, at most two steps either way. Each added carrier makes that business's chain steadier, at most two carriers a business. Decisions are kept with the council and saved.
 - Checks: `TestACouncilMeeting` (opens, takes up matters, the player speaks, hands go up, decisions kept and saved, members walk there), `TestAVoiceSwaysTheTrusting`, `TestTheCouncilChangesTheTown`.
+
+### Part 3: standing for a seat (built 20 December 2026)
+
+- A seat comes up when its term ends, and the next meeting takes it first (`council_seat.go`). Whoever holds it stands again unless the seed has them step down (one in ten to three in ten, by person); anyone who put their name down stands; and now and then someone well known stands on the night.
+- The player puts their name down at the hall while it's open, or during a meeting, with `council stand`. When their seat comes up they can say their piece with `council for`.
+- Each who stands says their piece, then everyone grown at the meeting puts a hand up for the one they like and trust most, by a lean of their own; those who stand vote for themselves, and the player's hand goes only as they spoke. The tally is told ("Hands go up: 3 for Xiomara Bianchi and 2 for you. Xiomara Bianchi keeps the seat."). Ties go to the holder.
+- The winner sits a new seeded term. A member who loses goes back to being one of the town, the player too. If nobody stands the seat stands empty, but the council never falls below three: then the holder carries on.
+- The player on the council votes on other matters only as they spoke; a member's hand otherwise goes by their nature, as in part 2.
+- Words read through on seed 42: "puts raising the town's wages a step to the meeting" became "puts it to the meeting: raising the town's wages a step", and a chair whose own seat is up says so.
+- Checks: `TestStandingForASeat`, `TestHandsForTheTrusted`.

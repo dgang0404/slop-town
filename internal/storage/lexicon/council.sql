@@ -23,7 +23,7 @@ INSERT INTO pattern VALUES
 INSERT INTO pattern VALUES
  ('council-open','{chair} opens the meeting of {council}.'),
  ('council-close','The meeting is closed, and chairs scrape back.'),
- ('council-raise','{chair} puts {matter} to the meeting.'),
+ ('council-raise','{chair} puts it to the meeting: {matter}.'),
  ('council-matter-carrier','another carrier for {place}, whose deliveries keep going wrong'),
  ('council-matter-wages-up','raising the town''s wages a step'),
  ('council-matter-wages-down','lowering the town''s wages a step, to keep the shared money'),
@@ -42,3 +42,26 @@ INSERT INTO pattern VALUES
  ('fail-council-speak','It isn''t the time to speak to that.'),
  ('council-command-note','sit in on the council''s meeting, or speak for or against what''s put to it');
 INSERT INTO command_hint(prefix,hint) SELECT 'council',body FROM pattern WHERE id='council-command-note';
+
+-- Standing for a seat (council_seat.go).
+INSERT INTO pattern VALUES
+ ('council-matter-seat','the seat {holder} holds, with {standing} standing'),
+ ('council-matter-seat-empty','the seat {holder} held, with nobody standing'),
+ ('council-raise-seat','{chair} says the seat {holder} holds has come up. Standing for it: {standing}.'),
+ ('council-raise-seat-none','{chair} says the seat {holder} holds has come up, and nobody stands for it.'),
+ ('council-tally','Hands go up: {tally}.'),
+ ('council-raise-own','{chair} says their own seat has come up. Standing for it: {standing}.'),
+ ('council-raise-own-none','{chair} says their own seat has come up, and nobody stands for it.'),
+ ('council-stands-says','{name} stands and says why the seat should be theirs.'),
+ ('council-say-self','Say why the seat should be yours'),
+ ('council-you-self','You stand and say why the seat should be yours. Heads turn.'),
+ ('council-seat-gone','The seat was settled already.'),
+ ('council-seat-empty','Nobody stands for it, and the seat stands empty for now.'),
+ ('council-seat-kept','Nobody stands against {name}, who keeps the seat.'),
+ ('council-seat-you','The seat is yours.'),
+ ('council-seat-held','{name} keeps the seat.'),
+ ('council-seat-won','{name} takes the seat.'),
+ ('council-seat-you-lost','Your seat is someone else''s now.'),
+ ('council-stand','You put your name down to stand for the council. When a seat comes up, the meeting will decide.'),
+ ('fail-council-standing','Your name is down already.'),
+ ('fail-council-stand','Names are put down at the hall, while it''s open.');

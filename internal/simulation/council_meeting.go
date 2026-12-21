@@ -37,8 +37,11 @@ var (
 
 // CouncilMatter is one thing put to a meeting.
 type CouncilMatter struct {
-	Kind    string // "wages" or "carrier".
-	Subject string `json:",omitempty"` // For a carrier, the business's floor.
+	Kind    string // "wages", "carrier" or "seat" (council_seat.go).
+	Subject string `json:",omitempty"` // For a carrier, the business's floor; for a seat, who holds it.
+	// For a seat, who stands for it, and who took it.
+	Candidates []string `json:",omitempty"`
+	Winner     string   `json:",omitempty"`
 	Up      bool   `json:",omitempty"` // For wages, a step up rather than down.
 	Passed  bool   `json:",omitempty"`
 	Settled bool   `json:",omitempty"`
@@ -66,6 +69,9 @@ func (m *CouncilMeeting) clone() *CouncilMeeting {
 	}
 	next := *m
 	next.Matters = slices.Clone(m.Matters)
+	for i := range next.Matters {
+		next.Matters[i].Candidates = slices.Clone(m.Matters[i].Candidates)
+	}
 	next.Voices = slices.Clone(m.Voices)
 	return &next
 }
@@ -178,6 +184,9 @@ func (b *Town) chainBreaks(bz *Business, day int64) int {
 // breaking, worst first, then wages, a step up or down as the seed has it.
 func (b *Town) councilMattersFor(day int64) []CouncilMatter {
 	var out []CouncilMatter
+	if x, ok := b.seatMatter(day); ok { // A seat that's come up goes first (council_seat.go).
+		out = append(out, x)
+	}
 	worst, worstFloor := councilBreaksToRaise-1, ""
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
@@ -213,6 +222,8 @@ func (b *Town) matterWords(x CouncilMatter) string {
 			name = "the " + b.shopName(bz)
 		}
 		return b.fillPhrase("council-matter-carrier", "another carrier for "+name+", whose deliveries keep going wrong", map[string]string{"place": name})
+	case "seat":
+		return b.seatWords(x)
 	case "wages":
 		if x.Up {
 			return b.phrase("council-matter-wages-up", "raising the town's wages a step")
@@ -316,9 +327,15 @@ func (b *Town) advanceCouncil(primary Event, events []Event, clock *Timeline) ([
 	switch {
 	case into == 0:
 		g.Voices = nil
-		line := b.fillPhrase("council-raise", "{chair} puts {matter} to the meeting.", map[string]string{"chair": capitalize(b.theName(g.Chair)), "matter": b.matterWords(x)})
+		line := b.fillPhrase("council-raise", "{chair} puts it to the meeting: {matter}.", map[string]string{"chair": capitalize(b.theName(g.Chair)), "matter": b.matterWords(x)})
+		if x.Kind == "seat" {
+			line = b.seatRaised(g.Chair, x) // council_seat.go
+		}
 		return b.councilEvent(primary, events, clock, g, nil, line)
 	case into == 3 || into == 6 || into == 9:
+		if x.Kind == "seat" {
+			return b.candidateSpeaks(primary, events, clock, g, t) // council_seat.go
+		}
 		id, ok := b.nextVoice(g, t)
 		if !ok {
 			return events, nil
@@ -326,6 +343,8 @@ func (b *Town) advanceCouncil(primary Event, events []Event, clock *Timeline) ([
 		v := CouncilVoice{ID: id, For: b.matterLean(id, x, g.Day) > 0}
 		g.Voices = append(g.Voices, v)
 		return b.councilEvent(primary, events, clock, g, nil, b.voiceLine(id, v.For))
+	case into == 11 && x.Kind == "seat":
+		return b.seatVote(primary, events, clock, g) // council_seat.go
 	case into == 11:
 		return b.councilVote(primary, events, clock, g)
 	}
@@ -362,6 +381,18 @@ func (b *Town) councilVote(primary Event, events []Event, clock *Timeline, g *Co
 	yes, no := 0, 0
 	for _, s := range b.Council.Seats {
 		if !b.atMeeting(s.ID) {
+			continue
+		}
+		if s.ID == b.playerID() { // The player's hand goes as they spoke, or stays down.
+			at := slices.IndexFunc(g.Voices, func(v CouncilVoice) bool { return v.ID == s.ID })
+			if at < 0 {
+				continue
+			}
+			if g.Voices[at].For {
+				yes++
+			} else {
+				no++
+			}
 			continue
 		}
 		if b.votesFor(s.ID, g) {
@@ -450,6 +481,12 @@ func (b *Town) councilChoices(id string) []euchreChoice {
 	if into < 0 || into >= 11 || slices.ContainsFunc(g.Voices, func(v CouncilVoice) bool { return v.ID == id }) {
 		return nil
 	}
+	if x := g.Matters[g.At]; x.Kind == "seat" {
+		if !slices.Contains(x.Candidates, id) {
+			return nil // A seat is spoken for by those who stand.
+		}
+		return []euchreChoice{{Token: "for", Label: b.phrase("council-say-self", "Say why the seat should be yours")}}
+	}
 	return []euchreChoice{
 		{Token: "for", Label: b.phrase("council-say-for", "Speak for it")},
 		{Token: "against", Label: b.phrase("council-say-against", "Speak against it")},
@@ -459,6 +496,9 @@ func (b *Town) councilChoices(id string) []euchreChoice {
 // planCouncil is the player's action at the meeting: sitting in, or speaking.
 func (b *Town) planCouncil(id, body string) (spatialEffect, *actionFailure) {
 	body = strings.TrimSpace(strings.ToLower(body))
+	if body == "stand" {
+		return b.planStand(id) // council_seat.go
+	}
 	if !b.councilOffered(id) {
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-council", "There's no meeting here just now.")}
 	}
@@ -475,6 +515,9 @@ func (b *Town) planCouncil(id, body string) (spatialEffect, *actionFailure) {
 	}
 	g.Voices = append(g.Voices, CouncilVoice{ID: id, For: body == "for"})
 	line := b.phrase("council-you-for", "You stand and speak for it. Heads turn.")
+	if g.Matters[g.At].Kind == "seat" {
+		line = b.phrase("council-you-self", "You stand and say why the seat should be yours. Heads turn.")
+	}
 	if body == "against" {
 		line = b.phrase("council-you-against", "You stand and speak against it. Heads turn.")
 	}
@@ -517,8 +560,13 @@ func (b *Town) validMeeting() error {
 		return fmt.Errorf("invalid meeting")
 	}
 	for _, x := range g.Matters {
-		if x.Kind != "wages" && x.Kind != "carrier" {
+		if x.Kind != "wages" && x.Kind != "carrier" && x.Kind != "seat" {
 			return fmt.Errorf("invalid matter %q", x.Kind)
+		}
+		for _, id := range x.Candidates {
+			if b.Entities[id].Kind != Actor {
+				return fmt.Errorf("invalid candidate %q", id)
+			}
 		}
 	}
 	return nil

@@ -259,6 +259,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			add(ActionCouncil, ActionArgs{Body: c.Token})
 		}
 	}
+	if b.standOffered(actorID) {
+		add(ActionCouncil, ActionArgs{Body: "stand"}) // council_seat.go
+	}
 	if b.cricketOffered(actorID) {
 		if b.Cricket != nil && b.Cricket.Phase == "ask" && b.Cricket.Asked == actorID {
 			add(ActionCricket, ActionArgs{Body: "yes"}) // cricket.go. Up and down can accept or refuse.
