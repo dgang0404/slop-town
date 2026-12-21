@@ -207,12 +207,17 @@ func (b *Town) addBusinesses(chosen int) error {
 	for i := range order {
 		order[i] = i
 	}
-	if i := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == "herb-shop" }); i >= 0 {
-		order = slices.Delete(order, i, i+1)
-		shuffle(b.Seed, "town/business-kinds", order)
-		order = slices.Insert(order, b.rangeFor("town/herb-shop", 0, len(order)), i)
-	} else {
-		shuffle(b.Seed, "town/business-kinds", order)
+	// Give later trades independent draws, keeping the original streets in order.
+	var later []int
+	for _, kind := range []string{"herb-shop", "fire-station", "builders-yard"} {
+		if i := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == kind }); i >= 0 {
+			later = append(later, i)
+			order = slices.DeleteFunc(order, func(j int) bool { return j == i })
+		}
+	}
+	shuffle(b.Seed, "town/business-kinds", order)
+	for _, i := range later {
+		order = slices.Insert(order, b.rangeFor("town/"+kinds[i].ID, 0, len(order)), i)
 	}
 	b.flavourFirst(kinds, order) // setting_era.go
 	shuffle(b.Seed, "town/workers", workers)

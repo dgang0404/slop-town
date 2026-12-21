@@ -1,0 +1,54 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Original Slop Town places, tasks and words.
+INSERT INTO street_business(list_order,kind,place,job,name,job_name,opens,closes) VALUES
+ (47,'fire-station','station','firefighter','fire station','fire chief',7,19),
+ (48,'builders-yard','workshop','builder','builder''s yard','builder',7,17);
+INSERT INTO place_in_setting VALUES
+ ('present-day','fire-station',NULL,NULL),('twenties','fire-station','fire brigade','brigade captain'),
+ ('fifties','fire-station','fire station','station officer'),('garden-town','fire-station','bucket shed','brigade leader'),
+ ('colony','fire-station','fire post','fire officer'),('after-the-floods','fire-station','brigade shed','brigade leader'),
+ ('present-day','builders-yard',NULL,NULL),('twenties','builders-yard',NULL,NULL),
+ ('fifties','builders-yard',NULL,NULL),('garden-town','builders-yard','builders'' court','master builder'),
+ ('colony','builders-yard','construction yard','site builder'),('after-the-floods','builders-yard','repair yard','builder');
+INSERT INTO place_role VALUES
+ ('fire-station',1,'firefighter',1,5),
+ ('builders-yard',1,'roofer',1,1),('builders-yard',2,'glazier',1,1),
+ ('builders-yard',3,'plumber',1,1),('builders-yard',4,'electrician',1,1);
+INSERT INTO street_station VALUES ('fire-station','bench'),('builders-yard','bench');
+INSERT INTO choice VALUES ('station-brigade','noun','bench'),('station-brigade','noun','workbench'),
+ ('tool-brigade','noun','bucket'),('tool-brigade','noun','rope');
+INSERT INTO room_fixture(location,fixture_order,fixture_id,entity_kind,noun_role,detail_pattern,name_pattern,placement) VALUES
+ ('*shop/fire-station',1,'station','bench','station-brigade','station-detail','fixture-name','station'),
+ ('*shop/fire-station',2,'supplies','container','supply-container','container-detail','fixture-name','shop-supplies'),
+ ('*shop/fire-station',3,'tool','item','tool-brigade','utensil-detail','fixture-name','shop-tool'),
+ ('*shop/builders-yard',1,'station','bench','station-carpenter','station-detail','fixture-name','station'),
+ ('*shop/builders-yard',2,'supplies','container','supply-container','container-detail','fixture-name','shop-supplies'),
+ ('*shop/builders-yard',3,'tool','item','tool-carpenter','utensil-detail','fixture-name','shop-tool');
+INSERT INTO workplace_stock VALUES ('fire-station','coil of rope',2,5,3,6),('builders-yard','stack of boards',5,9,3,6);
+INSERT INTO shop_ware(kind,list_order,name,least,most) VALUES
+ ('builders-yard',1,'length of timber',4,8),('builders-yard',2,'block of stone',5,9),('builders-yard',3,'bag of nails',1,3);
+INSERT INTO work_task VALUES ('inspect','bench','making');
+INSERT INTO task_practice VALUES ('inspect','perception'),('inspect','coordination');
+INSERT INTO task_words VALUES
+ ('fire-station','inspect','fit','fitting','fitted','the bucket handles','You fit the bucket handles but one still rattles.','You fit the bucket handles snugly against the rims.',4,8,30,50),
+ ('builders-yard','plane','plane','planing','planed','the frame','You plane the frame but leave a ridge at the joint.','You plane the frame until the joint sits flush.',5,9,35,60);
+INSERT INTO role_work(kind,role,action) VALUES
+ ('fire-station','','inspect'),('fire-station','firefighter','inspect'),
+ ('builders-yard','','plane'),('builders-yard','roofer','plane'),('builders-yard','glazier','plane'),
+ ('builders-yard','plumber','plane'),('builders-yard','electrician','plane');
+INSERT INTO task_moment VALUES
+ ('fire-station','inspect',1,'A handle rattles.','check the pin','oil the grip','The pin slips back into place.','The handle still rattles.'),
+ ('fire-station','inspect',2,'A bucket leaves a wet ring.','test it over the trough','put it away','A fine trickle gives the split away.','A puddle spreads across the shelf.'),
+ ('fire-station','inspect',3,'Two buckets stick together.','ease them apart','tug the handle','They part with a soft pop.','The handle bends.'),
+ ('builders-yard','plane',1,'The grain turns at a knot.','reverse the board','push harder','The blade skims the knot.','A chip tears away.'),
+ ('builders-yard','plane',2,'The joint rocks.','mark the high spot','trim both ends','One shaving does it.','The gap widens.'),
+ ('builders-yard','plane',3,'The timber shifts.','tighten the clamp','carry on','The next pass runs true.','The plane leaves a track.');
+INSERT INTO slot_word VALUES
+ ('phrase','motto','Every bucket in its place.','{"place":"fire-station"}'),
+ ('phrase','motto','Keep the doorway clear.','{"place":"fire-station"}'),
+ ('phrase','keepsake','a brass bell pull','{"place":"fire-station"}'),
+ ('phrase','keepsake','a dented helmet','{"place":"fire-station"}'),
+ ('phrase','motto','A good fit lasts.','{"place":"builders-yard"}'),
+ ('phrase','motto','Leave a clean edge.','{"place":"builders-yard"}'),
+ ('phrase','keepsake','a folding rule','{"place":"builders-yard"}'),
+ ('phrase','keepsake','a worn marking gauge','{"place":"builders-yard"}');

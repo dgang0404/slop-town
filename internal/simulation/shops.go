@@ -62,7 +62,7 @@ func (b *Town) waresOf(bz *Business) []catalog.Ware {
 	}
 	var wares []catalog.Ware
 	for _, w := range b.CatalogWares {
-		if w.Kind == bz.Kind || (b.isWorkplace(bz) && b.plantTrade(bz) == w.Kind) {
+		if w.Kind == bz.Kind || (b.isWorkplace(bz) && b.InteriorKind == w.Kind && (b.plantTrade(bz) != "" || b.InteriorKind == "builders-yard")) {
 			wares = append(wares, w)
 		}
 	}
@@ -164,7 +164,7 @@ func (b *Town) shopRounds(tick int64) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if b.isWorkplace(bz) && b.plantTrade(bz) == "" || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
+		if b.isWorkplace(bz) && b.plantTrade(bz) == "" && b.InteriorKind != "builders-yard" || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
 			continue
 		}
 		local := b.plantTrade(bz) != ""
@@ -215,7 +215,7 @@ func (b *Town) shoppersBuy(tick int64) {
 	day := townDay(tick)
 	open := map[string]*Business{}
 	for i := range b.Businesses {
-		if bz := &b.Businesses[i]; (!b.isWorkplace(bz) || b.plantTrade(bz) != "") && b.shopOpen(bz, tick) {
+		if bz := &b.Businesses[i]; (!b.isWorkplace(bz) || b.plantTrade(bz) != "" || b.InteriorKind == "builders-yard") && b.shopOpen(bz, tick) {
 			open[bz.FloorID] = bz
 		}
 	}
