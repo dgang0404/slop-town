@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"github.com/dgang0404/slop-town/internal/view"
 	"github.com/eiannone/keyboard"
 )
@@ -74,8 +75,15 @@ func TestPickingALook(t *testing.T) {
 	choices := selfChoices(nil)
 	at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == "look" })
 	looks := map[string]bool{}
+	book, _ := simulation.LookBookFrom(lexicon.Pattern)
+	offered := 0
+	for _, part := range simulation.LookParts() {
+		if book.Offered(part) {
+			offered++
+		}
+	}
 	for range 20 {
-		if err := choices[at].set(p, "surprise"); err != nil || len(p.self.Look) != len(simulation.LookParts()) {
+		if err := choices[at].set(p, "surprise"); err != nil || len(p.self.Look) != offered || choices[at].now(p) != "surprise" {
 			t.Fatal(err, p.self.Look)
 		}
 		looks[p.self.Look["hair"]+p.self.Look["build"]] = true
@@ -205,5 +213,60 @@ func TestFlippingWhyYoureInTown(t *testing.T) {
 	}
 	if choices[at].set(p, "work") != nil || p.self.ReasonWords != nil { // Another reason goes back to the seed's words.
 		t.Fatal(p.self.ReasonWords)
+	}
+}
+
+// A face takes up to three lines, ticked and unticked; a line about the same
+// thing as one already ticked takes its place, and a flipped word changes
+// only its own line (owner, 20 December 2026).
+func TestPickingSeveralLooks(t *testing.T) {
+	p := &newGamePicks{businesses: -1}
+	choices := newGameChoices()
+	at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == "face" })
+	if at < 0 || !choices[at].many || slices.ContainsFunc(choices, func(c newGameChoice) bool { return c.word == "mark2" }) {
+		t.Fatal("the face doesn't take several, or a second mark is still asked")
+	}
+	if slices.ContainsFunc(choices, func(c newGameChoice) bool { return c.word == "height" && c.many }) {
+		t.Fatal("height takes several")
+	}
+	face := choices[at]
+	pick := func(v string) error { return face.set(p, v) }
+	for _, v := range []string{"The chin is square.", "The ears stick out a little.", "The face is long and narrow."} {
+		if err := pick(v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if lines := simulation.LookLines(p.self.Look["face"]); len(lines) != 3 {
+		t.Fatal(lines)
+	}
+	if pick("The mouth turns up at one corner.") == nil {
+		t.Fatal("took a fourth")
+	}
+	// Another shape of face takes the long face's place.
+	if err := pick("The face is broad and open."); err != nil || strings.Contains(p.self.Look["face"], "long and narrow") || !strings.Contains(p.self.Look["face"], "broad and open") {
+		t.Fatal(err, p.self.Look["face"])
+	}
+	// Every ticked line is ticked on the form, with its own words to flip.
+	field := face.field(p)
+	var ticked []view.StartOption
+	for _, o := range field.Options {
+		if o.Ticked && o.Label != "Let the seed choose" {
+			ticked = append(ticked, o)
+		}
+	}
+	if len(ticked) != 3 || !strings.Contains(field.Says, "The chin is square") {
+		t.Fatal(ticked, field.Says)
+	}
+	chin := ticked[slices.IndexFunc(ticked, func(o view.StartOption) bool { return strings.HasPrefix(o.Label, "The chin") })]
+	_, flip, _ := strings.Cut(chin.Slots[0].On, " ")
+	if err := pick(flip); err != nil || strings.Contains(p.self.Look["face"], "chin is square") || len(simulation.LookLines(p.self.Look["face"])) != 3 {
+		t.Fatal(err, p.self.Look["face"])
+	}
+	// Ticked again, it's taken back.
+	if err := pick(flip); err != nil || len(simulation.LookLines(p.self.Look["face"])) != 2 {
+		t.Fatal(err, p.self.Look["face"])
+	}
+	if err := pick(""); err != nil || p.self.Look != nil {
+		t.Fatal(err, p.self.Look)
 	}
 }

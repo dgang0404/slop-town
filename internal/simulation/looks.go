@@ -34,27 +34,132 @@ func lookOf(part string) string {
 	return part
 }
 
+// Several lines on one part (owner, 20 December 2026): the face, skin,
+// voice, hands, arms and legs, what people notice and how someone carries
+// themselves can each have up to lookMost lines, never two about the same
+// thing (look-features-PART). Everyone gets one to lookMost by the seed, and
+// the player picks theirs. A town saved before the features has one line a
+// part, and a second thing people notice.
+const lookMost = 3
+
+var manyLooks = []string{"face", "skin", "voice", "hands", "limbs", "mark", "carriage"}
+
+const lookFeaturePrefix = "look-features-"
+
+func lookFeatureIDs() []string {
+	var ids []string
+	for _, part := range manyLooks {
+		ids = append(ids, lookFeaturePrefix+part)
+	}
+	return ids
+}
+
+// LookMany reports whether a part can take several lines.
+func LookMany(part string) bool { return slices.Contains(manyLooks, part) }
+
+// lookFeatures are what each of a part's flip patterns is about, in order.
+func (b *Town) lookFeatures(part string) []string {
+	body := b.Phrases[lookFeaturePrefix+part]
+	if body == "" {
+		return nil
+	}
+	return strings.Split(body, "|")
+}
+
+// manyLooksOn reports whether this town's words give a part several lines.
+func (b *Town) manyLooksOn(part string) bool {
+	return LookMany(part) && len(b.lookFeatures(part)) > 0
+}
+
+// lookFeature is what a line of a part is about: its pattern's feature, or
+// the line itself where the words don't say.
+func (b *Town) lookFeature(part, line string) string {
+	flip := b.lookFlip(part, line)
+	if at := slices.Index(b.lookFlips(part), flip); flip != "" && at >= 0 {
+		if features := b.lookFeatures(part); at < len(features) {
+			return features[at]
+		}
+	}
+	return strings.ToLower(strings.TrimSpace(line))
+}
+
+// LookLines are a part's lines as kept: several are one to a line.
+func LookLines(said string) []string {
+	var out []string
+	for line := range strings.SplitSeq(said, "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
 // Of a child only these are told.
 var childLook = []string{"hair", "eyes"}
 
 // lookPart is one part of how someone looks, in a sentence.
 func (b *Town) lookPart(id, part string) string {
+	if part == "mark2" && b.manyLooksOn("mark") {
+		return "" // What people notice takes several lines instead.
+	}
 	if id == b.playerID() {
 		if asked := b.asked().Look[part]; asked != "" {
-			return asked
+			return strings.Join(LookLines(asked), " ")
 		}
 	}
-	key := "closer-" + lookOf(part)
-	if b.isChild(id) {
-		key += "-child"
+	if b.manyLooksOn(part) && !b.isChild(id) {
+		return strings.Join(b.someLooks(id, part), " ")
 	}
-	m := wordMoment{person: id, key: id, tick: b.now, stable: true}
-	said := b.lineAt(key, "", nil, m)
+	return b.oneLook(id, part, id)
+}
+
+// lookShares is a part whose lines can't say what an earlier part's already
+// said: a limp and long, easy strides are both how someone walks.
+var lookShares = map[string]string{"carriage": "limbs"}
+
+// someLooks are one to lookMost seeded lines of a part, each about a
+// different thing, the same for life.
+func (b *Town) someLooks(id, part string) []string {
+	n := 1 + int(seededSample(b.Seed, "look/many/"+part+"/"+id, 0)%lookMost)
+	var lines, about, said []string
+	if earlier := lookShares[part]; earlier != "" {
+		for _, line := range b.someLooks(id, earlier) {
+			said = append(said, b.lookFeature(earlier, line))
+		}
+	}
+	for try := 0; len(lines) < n && try < n*markTries; try++ {
+		key := id
+		if try > 0 {
+			key = fmt.Sprintf("%s/many/%d", id, try)
+		}
+		line := b.oneLook(id, part, key)
+		if line == "" {
+			break
+		}
+		if feature := b.lookFeature(part, line); !slices.Contains(about, feature) && !slices.Contains(said, feature) {
+			lines, about = append(lines, line), append(about, feature)
+		}
+	}
+	return lines
+}
+
+// oneLook is a seeded line of a part, drawn by key.
+func (b *Town) oneLook(id, part, key string) string {
+	seedKey := "look/" + part + "/" + id
+	if key != id {
+		seedKey = "look/" + part + "/" + key
+	}
+	catalog := "closer-" + lookOf(part)
+	if b.isChild(id) {
+		catalog += "-child"
+	}
+	m := wordMoment{person: id, key: key, tick: b.now, stable: true}
+	said := b.lineAt(catalog, "", nil, m)
 	if part == "mark2" && said != "" { // Another of the first's lines, never the same one.
 		first := said
 		for try := 2; try < markTries && said == first; try++ {
 			m.key = fmt.Sprintf("%s/%d", id, try)
-			said = b.lineAt(key, "", nil, m)
+			said = b.lineAt(catalog, "", nil, m)
 		}
 		if said == first {
 			return ""
@@ -72,7 +177,7 @@ func (b *Town) lookPart(id, part string) string {
 		if tracing() {
 			picks = map[string][]string{}
 		}
-		said = b.fillSlotsRecording(flip, "look/"+part+"/"+id, picks)
+		said = b.fillSlotsRecording(flip, seedKey, picks)
 		if picks != nil {
 			b.traceWords(lookFlipPrefix+part, flip, nil, picks)
 		}
@@ -217,7 +322,7 @@ func LookBookFrom(pattern func(string) (string, error)) (LookBook, error) {
 		return LookBook{}, err
 	}
 	b.Phrases = map[string]string{}
-	for _, id := range lookFlipIDs() {
+	for _, id := range append(lookFlipIDs(), lookFeatureIDs()...) {
 		if body, err := pattern(id); err == nil { // An older catalog has none: the lines stay as they are.
 			b.Phrases[id] = body
 		}
@@ -293,6 +398,44 @@ func (k LookBook) Slots(part, said string) []LookSlot {
 	return slots
 }
 
+// Many reports whether a part takes several lines, up to LookMost.
+func (k LookBook) Many(part string) bool { return k.b.manyLooksOn(part) }
+
+// LookMost is how many lines a part that takes several can have.
+func LookMost() int { return lookMost }
+
+// Offered reports whether the new game offers a part: a second thing people
+// notice only where what people notice takes one line.
+func (k LookBook) Offered(part string) bool {
+	return len(k.Lines[part]) > 0 && (part != "mark2" || !k.Many("mark"))
+}
+
+// Feature is what a line of a part is about; two lines about the same thing
+// never stand together.
+func (k LookBook) Feature(part, said string) string {
+	if i := k.Line(part, said); i >= 0 {
+		return k.b.lookFeature(part, k.Lines[part][i])
+	}
+	return strings.ToLower(said)
+}
+
+// Some is one line of a part, or for a part that takes several, one to
+// LookMost of them about different things, one to a line.
+func (k LookBook) Some(part string, draw func(int) int) string {
+	if !k.Many(part) {
+		return k.Any(part, draw)
+	}
+	n := 1 + draw(lookMost)
+	var lines, about []string
+	for try := 0; len(lines) < n && try < n*markTries; try++ {
+		line := k.Any(part, draw)
+		if feature := k.Feature(part, line); line != "" && !slices.Contains(about, feature) {
+			lines, about = append(lines, line), append(about, feature)
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
 // Any is one of a part's lines, with its words flipped at random as well:
 // draw is any random number source, such as rand.IntN.
 func (k LookBook) Any(part string, draw func(int) int) string {
@@ -347,8 +490,14 @@ func LookWords(pattern func(string) (string, error)) (map[string][]string, error
 
 func validLook(look map[string]string) bool {
 	for part, said := range look {
-		if !slices.Contains(LookParts(), part) || said == "" || strings.ContainsAny(said, "{}") || !plainText(said, 120) {
+		lines := LookLines(said)
+		if !slices.Contains(LookParts(), part) || len(lines) == 0 || len(lines) > 1 && !LookMany(part) || len(lines) > lookMost {
 			return false
+		}
+		for _, line := range lines {
+			if strings.ContainsAny(line, "{}") || !plainText(line, 120) {
+				return false
+			}
 		}
 	}
 	return true

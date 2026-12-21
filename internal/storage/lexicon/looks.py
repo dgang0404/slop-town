@@ -8,6 +8,13 @@ L = {}   # list name -> words
 def li(name, words): L[name] = words
 P = {}   # part -> [(template)]
 def part(name, *templates): P[name] = list(templates)
+# What each line of a part that can take several lines is about, in order
+# (owner, 20 December 2026: "it will not work to be described as tall and
+# short at the same time but it would work to describe your face"). Two lines
+# about the same thing never stand together, and how someone walks is one
+# thing across arms and legs and how they carry themselves.
+F = {}
+def features(name, *tags): F[name] = list(tags)
 
 li('tall','Tall|Very tall|Lanky|Long-legged'); li('little','a little|a lot|out of habit')
 li('middling','middling|ordinary|average|no particular')
@@ -179,6 +186,16 @@ for ts in list(P.values()) + list(child_flips.values()):
 for n in L:
     if n not in used: sys.exit('unused list '+n)
 
+features('face','brows','nose','ears','shape','cheeks','chin','cheekbones','nose','shape','mouth')
+features('skin','surface','sun','surface','lines','flush','surface','surface','glow')
+features('voice','sound','speech','sound','sound','accent','laugh','sound','habit')
+features('hands','hands','fingers','nails','ring','knuckles','hands','shake','warmth')
+features('limbs','legs','arms','legs','stride','arms','legs','joints','arms')
+features('mark','freckles','scar','mole','teeth','burn','ink','scar','finger','birthmark','tattoo','ear')
+features('carriage','stride','still','lean','hands','hands','stride','talk','gaze','head','habit')
+for p, tags in F.items():
+    if len(tags) != len(P[p]): sys.exit('features for '+p+' don\'t match its lines')
+
 order = ['height','build','hair','face','eyes','skin','voice','hands','limbs','mark','carriage']
 out = ["-- What a person looks like, whoever they are: seeded, and the same for life",
 "-- (internal/simulation/looks.go). The player can pick from the untagged ones.",
@@ -210,12 +227,17 @@ fl = ["-- The words in a look's line that can be flipped for another (owner, 20"
 "-- Each look-flips-PART holds the lines of closer.sql, split by |, each with a",
 "-- {~list} slot for every word that can change, and each words-look_LIST holds",
 "-- that word, first, and the others it can be. Never a word that says or hints",
-"-- how someone identifies, and no colour of skin.",
+"-- how someone identifies, and no colour of skin. Each look-features-PART says",
+"-- what each of a part's lines is about, in the same order: someone can have",
+"-- up to three of that part's lines, never two about the same thing.",
 "INSERT INTO pattern VALUES"]
 rows = []
 for p in order:
     ts = P[p] + child_flips.get(p, [])
     rows.append(f" ('look-flips-{p}','{q('|'.join(ts))}')")
+for p in order:
+    if p in F:
+        rows.append(f" ('look-features-{p}','{'|'.join(F[p])}')")
 for n in L:
     rows.append(f" ('words-look_{n}','{q(L[n])}')")
 fl.append(",\n".join(rows)+";")

@@ -177,10 +177,12 @@ func lookChoices() []newGameChoice {
 	const another = "surprise"
 	out := []newGameChoice{{word: "look", title: "The whole look", fold: foldLooks, options: []newGameOption{{"every part picked: choose this again for another look", another}},
 		now: func(p *newGamePicks) string {
-			if len(p.self.Look) == len(simulation.LookParts()) {
-				return another
+			for _, part := range simulation.LookParts() {
+				if book.Offered(part) && p.self.Look[part] == "" {
+					return ""
+				}
 			}
-			return ""
+			return another
 		},
 		set: func(p *newGamePicks, v string) error {
 			switch v {
@@ -189,7 +191,9 @@ func lookChoices() []newGameChoice {
 			case another:
 				look := map[string]string{}
 				for _, part := range simulation.LookParts() {
-					look[part] = book.Any(part, rand.IntN)
+					if book.Offered(part) {
+						look[part] = book.Some(part, rand.IntN)
+					}
 				}
 				p.self.Look = look
 			default:
@@ -200,6 +204,13 @@ func lookChoices() []newGameChoice {
 	titles := map[string]string{"height": "Height", "build": "Build", "hair": "Hair", "face": "Face", "eyes": "Eyes", "skin": "Skin", "voice": "Voice",
 		"hands": "Hands", "limbs": "Arms and legs", "mark": "What people notice", "mark2": "Something else people notice", "carriage": "How you carry yourself"}
 	for _, part := range simulation.LookParts() {
+		if !book.Offered(part) {
+			continue
+		}
+		if book.Many(part) {
+			out = append(out, manyLookChoice(book, part, titles[part]))
+			continue
+		}
 		var options []newGameOption
 		for _, w := range book.Lines[part] {
 			options = append(options, newGameOption{strings.TrimSuffix(w, "."), w})
@@ -243,6 +254,81 @@ func lookChoices() []newGameChoice {
 			}})
 	}
 	return out
+}
+
+// manyLookChoice is a part that takes up to three lines (owner, 20 December
+// 2026), kept one to a line. Ticking a line adds it, ticking it again takes
+// it back, and a line about the same thing as one already ticked takes its
+// place: a face can have a broken nose and a dimple, not two noses.
+func manyLookChoice(book simulation.LookBook, part, title string) newGameChoice {
+	var options []newGameOption
+	for _, w := range book.Lines[part] {
+		options = append(options, newGameOption{strings.TrimSuffix(w, "."), w})
+	}
+	// mine is which of the ticked lines is a form of the option line, or -1.
+	mine := func(p *newGamePicks, line string) (int, []string) {
+		lines := simulation.LookLines(p.self.Look[part])
+		want := book.Line(part, line)
+		return slices.IndexFunc(lines, func(l string) bool { return want >= 0 && book.Line(part, l) == want }), lines
+	}
+	return newGameChoice{word: part, title: title + fmt.Sprintf(" (up to %d)", simulation.LookMost()), fold: foldLooks, many: true, options: options,
+		now: func(p *newGamePicks) string { return p.self.Look[part] },
+		flips: func(p *newGamePicks, line string) *flipped {
+			at, lines := mine(p, line)
+			if at < 0 {
+				return nil
+			}
+			now := lines[at]
+			f := &flipped{label: strings.TrimSuffix(now, "."), value: now}
+			for _, s := range book.Slots(part, now) {
+				f.slots = append(f.slots, view.StartSlot{Word: s.Word, Back: part + " " + s.Back, On: part + " " + s.On, Of: s.Of})
+			}
+			return f
+		},
+		set: func(p *newGamePicks, v string) error {
+			look := maps.Clone(p.self.Look)
+			if look == nil {
+				look = map[string]string{}
+			}
+			if v == "" {
+				delete(look, part)
+			} else {
+				typed := strings.TrimSpace(strings.ReplaceAll(v, "'", "’"))
+				if !strings.HasSuffix(typed, ".") {
+					typed += "."
+				}
+				said := book.Said(part, typed)
+				if said == "" {
+					return errors.New("Choose one from the list.")
+				}
+				at, lines := mine(p, said)
+				switch {
+				case at >= 0 && strings.EqualFold(lines[at], said): // Ticked again: taken back.
+					lines = slices.Delete(lines, at, at+1)
+				case at >= 0: // A word flipped.
+					lines[at] = said
+				default:
+					feature := book.Feature(part, said)
+					if same := slices.IndexFunc(lines, func(l string) bool { return book.Feature(part, l) == feature }); same >= 0 {
+						lines[same] = said // About the same thing: it takes that one's place.
+					} else if len(lines) >= simulation.LookMost() {
+						return fmt.Errorf("That's %d already. Untick one first.", simulation.LookMost())
+					} else {
+						lines = append(lines, said)
+					}
+				}
+				if len(lines) == 0 {
+					delete(look, part)
+				} else {
+					look[part] = strings.Join(lines, "\n")
+				}
+			}
+			if len(look) == 0 {
+				look = nil
+			}
+			p.self.Look = look
+			return nil
+		}}
 }
 
 func hopesWith(packs []string) []simulation.Goal {

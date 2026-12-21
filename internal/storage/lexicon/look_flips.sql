@@ -5,7 +5,9 @@
 -- Each look-flips-PART holds the lines of closer.sql, split by |, each with a
 -- {~list} slot for every word that can change, and each words-look_LIST holds
 -- that word, first, and the others it can be. Never a word that says or hints
--- how someone identifies, and no colour of skin.
+-- how someone identifies, and no colour of skin. Each look-features-PART says
+-- what each of a part's lines is about, in the same order: someone can have
+-- up to three of that part's lines, never two about the same thing.
 INSERT INTO pattern VALUES
  ('look-flips-height','{~look_tall}, and stoops {~look_little} in doorways.|Of {~look_middling} height.|{~look_short}, and stands {~look_solidly}.|A {~look_head_measure} taller than most.|{~look_bit} shorter than most.|Tall enough to see over {~look_over}.|{~look_small}, and quick to {~look_slip} past people.|{~look_about} the height of a doorway, and no more.'),
  ('look-flips-build','{~look_broad_word} across the {~look_broad}.|{~look_slight}, and takes up {~look_room} room.|{~look_round} and {~look_comfortable}, and light on both feet.|{~look_lean} and {~look_spare}.|{~look_heavy}, and moves {~look_hurry}.|Small-boned and {~look_quick}.|{~look_square}, and stands as if {~look_planted}.|{~look_strong}, like someone who {~look_for_living} for a living.|{~look_soft}-edged and {~look_gentle}-looking.|{~look_straight}-backed and {~look_neat}.'),
@@ -18,6 +20,13 @@ INSERT INTO pattern VALUES
  ('look-flips-limbs','Long in the {~look_limbs}.|The arms are {~look_arms} from {~look_arms_from}.|The legs are {~look_legs} and {~look_legs2}.|Walks with a {~look_limp} limp.|The arms are {~look_freckled} to the {~look_elbow}.|{~look_long_legged}, and takes the stairs {~look_stairs}.|The {~look_joints} {~look_click} on the stairs.|{~look_wiry} arms, with a {~look_reach} reach.'),
  ('look-flips-mark','There are freckles across the {~look_freckles}.|There’s a {~look_scar_size} scar on the {~look_scar_at}.|There’s a mole {~look_mole_at}.|There’s a {~look_gap} between the front teeth.|There’s an old burn on the {~look_burn_at}.|There’s ink on {~look_ink_on}, and it never quite goes.|There’s a thin white scar through one {~look_thin_scar}.|The {~look_finger} of one hand is {~look_crooked}.|There’s a birthmark on the {~look_birthmark_at}, the shape of a {~look_birthmark_shape}.|There’s a tattoo of {~look_tattoo} on one {~look_tattoo_at}.|One ear is pierced {~look_pierced}.'),
  ('look-flips-carriage','Walks with {~look_strides} strides.|Never quite {~look_still_how}.|Leans {~look_lean_dir} to {~look_lean_in}.|Holds both hands {~look_hands_held}.|Stands with {~look_stands_with}.|Walks {~look_softly}, and turns up beside people.|Talks with {~look_talks_with}.|Looks at the {~look_thinking} when {~look_when}.|Carries the head {~look_head}.|{~look_hums}, and doesn’t seem to know it.'),
+ ('look-features-face','brows|nose|ears|shape|cheeks|chin|cheekbones|nose|shape|mouth'),
+ ('look-features-skin','surface|sun|surface|lines|flush|surface|surface|glow'),
+ ('look-features-voice','sound|speech|sound|sound|accent|laugh|sound|habit'),
+ ('look-features-hands','hands|fingers|nails|ring|knuckles|hands|shake|warmth'),
+ ('look-features-limbs','legs|arms|legs|stride|arms|legs|joints|arms'),
+ ('look-features-mark','freckles|scar|mole|teeth|burn|ink|scar|finger|birthmark|tattoo|ear'),
+ ('look-features-carriage','stride|still|lean|hands|hands|stride|talk|gaze|head|habit'),
  ('words-look_tall','Tall|Very tall|Lanky|Long-legged'),
  ('words-look_little','a little|a lot|out of habit'),
  ('words-look_middling','middling|ordinary|average|no particular'),

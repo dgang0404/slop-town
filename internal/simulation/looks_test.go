@@ -23,6 +23,12 @@ func TestEveryoneHasALook(t *testing.T) {
 		}
 		for _, part := range LookParts() {
 			said := b.lookPart(id, part)
+			if part == "mark2" && b.manyLooksOn("mark") {
+				if said != "" {
+					t.Fatal("a second thing noticed beside several", said)
+				}
+				continue
+			}
 			if part == "mark2" && said == b.lookPart(id, "mark") {
 				t.Fatal("the same thing noticed twice", said)
 			}
@@ -36,6 +42,9 @@ func TestEveryoneHasALook(t *testing.T) {
 		}
 	}
 	for _, part := range LookParts() {
+		if part == "mark2" && b.manyLooksOn("mark") {
+			continue
+		}
 		if len(seen[part]) < 5 {
 			t.Error("everyone's is alike:", part, seen[part])
 		}
@@ -103,5 +112,73 @@ func TestAnOldSaveHasLooks(t *testing.T) {
 	}
 	if a, z := strings.Join(b.looks(me), " "), strings.Join(b.looks(me), " "); a != z || strings.Count(a, ".") < len(plainLooks) {
 		t.Fatal(a, z)
+	}
+}
+
+// The face, skin, voice, hands, arms and legs, what people notice and how
+// someone carries themselves take one to three lines each, never two about
+// the same thing; some people have one, some three (owner, 20 December 2026).
+func TestSeveralLinesOnAPart(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	counts := map[int]int{}
+	for _, id := range b.Residents() {
+		if b.isChild(id) {
+			continue
+		}
+		for _, part := range manyLooks {
+			if !b.manyLooksOn(part) {
+				t.Fatal("no features for", part)
+			}
+			lines := b.someLooks(id, part)
+			counts[len(lines)]++
+			if len(lines) < 1 || len(lines) > lookMost {
+				t.Fatal(part, lines)
+			}
+			about := map[string]bool{}
+			for _, line := range lines {
+				f := b.lookFeature(part, line)
+				if about[f] {
+					t.Fatal("two about", f, lines)
+				}
+				about[f] = true
+			}
+			if again := b.someLooks(id, part); strings.Join(again, " ") != strings.Join(lines, " ") || b.lookPart(id, part) != strings.Join(lines, " ") {
+				t.Fatal("not the same for life", lines, again)
+			}
+		}
+		strides := 0
+		for _, part := range []string{"limbs", "carriage"} {
+			for _, line := range b.someLooks(id, part) {
+				if b.lookFeature(part, line) == "stride" {
+					strides++
+				}
+			}
+		}
+		if strides > 1 {
+			t.Fatal("how they walk is told twice", b.lookPart(id, "limbs"), b.lookPart(id, "carriage"))
+		}
+		if b.lookPart(id, "height") == "" || strings.Count(b.lookPart(id, "height"), ".") != 1 {
+			t.Fatal("height takes one line", b.lookPart(id, "height"))
+		}
+	}
+	for n := 1; n <= lookMost; n++ {
+		if counts[n] == 0 {
+			t.Fatal("nobody has", n, counts)
+		}
+	}
+	// What the player keeps: several lines, one to a line, only on these parts.
+	good := map[string]string{"face": "The chin is square.\nThe ears stick out a little."}
+	if !validLook(good) {
+		t.Fatal("refused", good)
+	}
+	for _, bad := range []map[string]string{
+		{"hair": "The hair is dark, and cut short.\nThe head is shaved smooth."},
+		{"face": "The chin is square.\nThe ears stick out a little.\nThe face is long and narrow.\nThe mouth turns up at one corner."},
+		{"face": "\n"},
+	} {
+		if validLook(bad) {
+			t.Error("took", bad)
+		}
 	}
 }
