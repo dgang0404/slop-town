@@ -23,12 +23,15 @@ type Self struct {
 	Attraction string            `json:",omitempty"` // As it's said: "women", "no one".
 	Nature     map[string]string `json:",omitempty"` // A trait or an ability: SelfLow, SelfMiddle or SelfHigh.
 	Look       map[string]string `json:",omitempty"` // A part of their look, as it's told (looks.go).
-	Shadow     []string          `json:",omitempty"` // The sides that are strong, by key, or NoShadow alone.
-	Hobbies    []string          `json:",omitempty"` // One to three kinds.
-	Hope       string            `json:",omitempty"` // A goal's ID. One that has already come true is left to the seed.
-	Home       string            `json:",omitempty"` // A kind of home, whatever the difficulty.
-	Purse      string            `json:",omitempty"` // SelfLow, SelfMiddle or SelfHigh of what a purse here can hold.
-	Known      string            `json:",omitempty"` // Who knows them: KnownByAll, KnownAtWork or KnownByNone.
+	// ReasonWords are the words picked in why they're in town, by list name
+	// (reason_words.go).
+	ReasonWords map[string]string `json:",omitempty"`
+	Shadow      []string          `json:",omitempty"` // The sides that are strong, by key, or NoShadow alone.
+	Hobbies     []string          `json:",omitempty"` // One to three kinds.
+	Hope        string            `json:",omitempty"` // A goal's ID. One that has already come true is left to the seed.
+	Home        string            `json:",omitempty"` // A kind of home, whatever the difficulty.
+	Purse       string            `json:",omitempty"` // SelfLow, SelfMiddle or SelfHigh of what a purse here can hold.
+	Known       string            `json:",omitempty"` // Who knows them: KnownByAll, KnownAtWork or KnownByNone.
 }
 
 const (
@@ -106,7 +109,7 @@ func SelfName(typed string) (string, error) {
 
 func (s *Self) empty() bool {
 	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
-		len(s.Hobbies) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Known == ""
+		len(s.Hobbies) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Known == "" && len(s.ReasonWords) == 0
 }
 
 // validate checks everything but the identity, which the catalog holds.

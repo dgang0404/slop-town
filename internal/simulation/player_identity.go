@@ -85,7 +85,12 @@ func (setup TownSetup) addArrival(b *Town) error {
 			return fmt.Errorf("there's no reason %q", setup.Reason)
 		}
 	}
-	b.Arrival = &Arrival{ID: reasons[i].ID, Line: reasons[i].Line, Told: reasons[i].Told}
+	slots, err := ReasonSlots(reasons[i], setup.Phrases, b.asked().ReasonWords, b.Seed) // reason_words.go
+	if err != nil {
+		return err
+	}
+	r := FillReason(reasons[i], slots)
+	b.Arrival = &Arrival{ID: r.ID, Line: r.Line, Told: r.Told}
 	return nil
 }
 
