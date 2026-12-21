@@ -16,7 +16,7 @@ func TestHomesOnTheStreet(t *testing.T) {
 	c := townOf(t, 42, TownTown, 0, nil)
 	b := c.town
 	homes := len(b.Homes)
-	if b.ContentVersion != latestContentVersion || b.streetRows() != (homes+len(b.Businesses)+1)/2 || len(b.Cells) != b.streetPlan(b.streetStations()).height || b.StreetName() == "" { // The workplace takes a plot too (workplace_floor.go).
+	if b.ContentVersion != latestContentVersion || b.streetRows() != (homes+len(b.Businesses)-b.publicRows()+1)/2 || len(b.Cells) != b.streetPlan(b.streetStations()).height || b.StreetName() == "" { // The workplace takes a plot too (workplace_floor.go).
 		t.Fatal(b.ContentVersion, len(b.Cells), b.Street)
 	}
 	numbers := map[int]bool{}

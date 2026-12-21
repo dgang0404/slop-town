@@ -54,6 +54,12 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 			if b.isStation(&b.Businesses[i]) || b.isWorkplace(&b.Businesses[i]) {
 				continue // The law's (law.go), and the town's own workplace.
 			}
+			if z := b.publicPlace(k.ID); z != nil {
+				if k.Name != b.serviceName(k.ID) || len(b.PlaceWork[k.ID]) == 0 {
+					t.Fatal(seed, k)
+				}
+				continue
+			}
 			if !fromCatalog(k) {
 				t.Fatal(seed, k)
 			}

@@ -42,8 +42,13 @@ func (b *Town) townChanges(tick int64) {
 	if !b.MinuteClock {
 		return
 	}
+	b.wardRound(tick)
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
+		if e.HelpingToWard != "" || e.down() {
+			b.wardHelp(id, e, tick)
+			e = b.Entities[id]
+		}
 		if e.TonicAt > 0 && tick >= e.TonicAt {
 			b.tonicDue(id, tick)
 			e = b.Entities[id]

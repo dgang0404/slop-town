@@ -24,7 +24,7 @@ func (b *Town) flatsOverShops() []flatPair {
 		}
 	}
 	for i := range b.Businesses {
-		if !b.isGraveyard(&b.Businesses[i]) {
+		if b.Businesses[i].Service == nil && !b.isGraveyard(&b.Businesses[i]) {
 			shops = append(shops, i)
 		}
 	}

@@ -63,6 +63,12 @@ type SpatialEntity struct {
 	RepairOrder          int64             `json:",omitempty"`
 	YardLesson           int64             `json:",omitempty"`
 	Joinery              int               `json:",omitempty"`
+	WardUntil            int64             `json:",omitempty"`
+	WardTended           bool              `json:",omitempty"`
+	WardVisitor          string            `json:",omitempty"`
+	WardVisitUntil       int64             `json:",omitempty"`
+	WardAsked            string            `json:",omitempty"`
+	HelpingToWard        string            `json:",omitempty"`
 	DrilledDay           int64             `json:",omitempty"`
 	Bookmarks            map[string]uint64 `json:",omitempty"`
 	Hobbies              []Hobby           `json:",omitempty"` // Their interests, with private skill (hobbies.go).
@@ -325,6 +331,7 @@ type SpatialEntity struct {
 // key and the SQLite column are both town.
 type Town struct {
 	Repair               *YardRepair  `json:",omitempty"`
+	Ward                 []string     `json:",omitempty"`
 	Drill                *BucketDrill `json:",omitempty"`
 	SupplyHolder         string       `json:",omitempty"`
 	WorldID              string
@@ -690,7 +697,10 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.addHome()      // Before the history: a basement's host knows the player.
 		b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
 		b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
-		b.nameDoors()    // Once every home is there: a family name the street shares changes its doors' names (readable.go).
+		if err := b.addServices(setup); err != nil {
+			return nil, err
+		}
+		b.nameDoors() // Once every home is there: a family name the street shares changes its doors' names (readable.go).
 		if err := b.addHomeFurnishings(setup, clock); err != nil {
 			return nil, err
 		}

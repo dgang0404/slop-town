@@ -1,0 +1,17 @@
+-- SPDX-License-Identifier: CC0-1.0
+-- Original town services. Each pair names the village and larger ward.
+INSERT INTO pattern VALUES
+ ('hospital-names','twenties=cottage infirmary/town infirmary|fifties=cottage hospital/district hospital|colony=aid post/med bay|garden-town=healing house/infirmary|after-the-floods=relief hut/relief hospital|*=health centre/general hospital'),
+ ('hospital-bed','ward bed'),('hospital-porter','porter'),('hospital-nurse','nurse'),
+ ('hospital-goods','bandages and medicines'),
+ ('ward-unavailable','There is nobody here who needs that just now.'),
+ ('ward-seen','You settle on a ward bed. There is no charge for care.'),
+ ('ward-treat','You check the bedside notes and see to the patient.'),
+ ('ward-visit','You draw up a chair and keep them company.'),
+ ('ward-recovered','You feel well enough to leave the ward.'),
+ ('ward-stay','You are resting on the ward. You can leave whenever you like.'),
+ ('ward-hours','The ward takes patients all day and night. Visiting is in the afternoon.'),
+ ('ward-carry','You help them towards the ward.'),
+ ('ward-ask','You ask after them and hear they are on the ward.');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('care','Ask to be seen, visit someone in the afternoon or tend a patient on shift.');

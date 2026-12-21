@@ -113,3 +113,9 @@ Every town has somewhere to be looked after, its kind by the town's setting and 
 4. **The hospital:** going in, care, recovery time, visiting.
    - Test: someone down is taken in and recovers in their range; visitors come by closeness; care is free.
 5. **Supplies by chain, and death in the mystery mod.**
+
+### Step 12 hospital work
+
+Built the ward, free care, visiting, supplies and jobs. The ward has its own street plot and takes names from the setting and size. The surgery still trades separately. The care commands include `care be seen`, `care treat NAME` and `care visit NAME`. Wounds, exhaustion and hunger use existing states. The health pack keeps serious illness. Death arrangements follow with the undertaker.
+
+Played a nurse in large town 42, reached the general hospital and dressed a wound. The first preview exposed a missing job list because the names loaded too late. Fixed this and checked the preview again. The ward test passed on large towns 11, 42 and 77, including restoring each town and checking timed free care for the player and a resident. The street, town size and looking checks passed. The SQL rebuild and comparison passed.

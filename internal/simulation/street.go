@@ -55,7 +55,7 @@ func (b *Town) streetRows() int {
 	if len(b.SideStreets) > 0 {
 		return mainStreetRows // The rest stand on side streets (side_streets.go).
 	}
-	return (len(b.Homes) + len(b.Businesses) + b.playerPlots() - b.graveyardRows() + 1) / 2 // The graveyard has a row of its own (graveyard.go).
+	return (len(b.Homes) + len(b.Businesses) + b.playerPlots() - b.graveyardRows() - b.publicRows() + 1) / 2 // The graveyard has a row of its own (graveyard.go).
 }
 
 // playerPlots is 1 when the player's home stands on a plot of its own: a

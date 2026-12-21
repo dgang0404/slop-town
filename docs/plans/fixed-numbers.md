@@ -164,3 +164,5 @@ ActionHerbs names a single action at the bench, at the counter or with a carried
 ActionDrill names the command for one step of a practice drill. Each successful pass moves one bucket.
 
 ActionYard identifies one turn of learning, taking a work order, travelling or fitting one piece at the address. A teacher shows one step at a time.
+
+ActionCare identifies a ward request. A staffed town ward has a doctor, a nurse and a porter before the seed draws extra nurses. A village starts with one post. The bed is beside the entrance on the fixed public floor.

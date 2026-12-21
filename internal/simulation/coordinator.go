@@ -613,6 +613,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				}
 				result.Message += "\n" + line
 			}
+			if e.ActorID == actorID && e.Kind == "ward_recovered" {
+				result.Message += "\n" + nextTown.phrase("ward-recovered", "You feel better.")
+				interrupted = true
+			}
 			if e.ActorID == actorID && e.Kind == "practice_bell" {
 				result.Message += "\n" + nextTown.phrase("bucket-drill-bell", "The practice bell rings.")
 				interrupted = true
