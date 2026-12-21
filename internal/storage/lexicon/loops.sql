@@ -3,7 +3,7 @@
 INSERT INTO pattern VALUES
  -- Catching up with someone not talked to for a while.
  ('words-catch_kin','your mother|your youngest|your brother|your sister|your other half|your cousin'),
- ('words-catch_titbit','the {~thread_place} is getting a new {~thread_fixture}|they''ve finally mended the {~thread_fixture} by the {~thread_place}|there was a right commotion at the {~thread_place}|someone''s taken over the old shop by the {~thread_place}'),
+ ('words-catch_titbit','the {~thread_place} is getting a new {~thread_fixture}|they''ve finally mended the {~thread_fixture} by the {~thread_place}|there was quite a commotion at the {~thread_place}|someone''s taken over the old shop by the {~thread_place}'),
  ('words-catch_open','Well, look who it is! It''s been ages.|Hello, stranger. Where have you been hiding?|I haven''t seen you in days. How are things?'),
  ('words-catch_open_yes','I know, I know. Life gets busy.|Hello! It has been a while, hasn''t it?|Oh, it''s good to see you.'),
  ('words-catch_open_no','Can''t stop, sorry. Another time.|I''m in a bit of a rush, I''m afraid.'),
@@ -46,7 +46,7 @@ INSERT INTO pattern VALUES
  ('words-haggle_open_no','Price is on it. Take it or leave it.|We don''t haggle here, I''m afraid.'),
  ('words-haggle_offer','I''ll give you half.|Knock a bit off and it''s yours.|What about a little less, for cash in hand?'),
  ('words-haggle_offer_give','Go on, then, I''ll take a bit off.|You drive a hard bargain. A little off.|For you, I can shave a bit off.'),
- ('words-haggle_offer_firm','Half? You''re having a laugh.|I''d be robbing myself.|Not at that price.'),
+ ('words-haggle_offer_firm','Half? You''re joking.|I''d be robbing myself.|Not at that price.'),
  ('words-haggle_reason','I''m a regular, you know.|It''s got a bit of a mark on it.|They''re cheaper across town.|I''d buy it today, if the price were right.'),
  ('words-haggle_reason_give','Fair point. I''ll see what I can do.|All right, all right. A bit off.|I suppose I can meet you somewhere.'),
  ('words-haggle_reason_firm','Then buy it across town.|It''s worth every penny.|That doesn''t change the price.'),
@@ -148,9 +148,9 @@ INSERT INTO pattern VALUES
  ('words-tale_closes','Sorry, I''ve lost the thread a bit.|Maybe you had to be there.');
 -- A long goodbye between two close people (loops.go).
 INSERT INTO pattern VALUES
- ('words-bye_open','Right, I really should get going.|Well, I''d better let you go.|I suppose that''s me off, then.'),
+ ('words-bye_open','Right, I really should get going.|Well, I''d better let you go.|I suppose I''d better be off, then.'),
  ('words-bye_open_yes','Already?|Oh, must you?|I suppose so.'),
- ('words-bye_open_no','Yes, off you go.|Right you are.'),
+ ('words-bye_open_no','Yes, off you go.|All right, then.'),
  ('words-bye_onemore','Oh, before I forget!|Actually, one more thing.|Wait, did I tell you?'),
  ('words-bye_onemore_linger','Go on, quickly.|Ha, there''s always one more thing with you.|I''ve got a minute.'),
  ('words-bye_onemore_hurry','Tell me next time?|Save it for later.'),
