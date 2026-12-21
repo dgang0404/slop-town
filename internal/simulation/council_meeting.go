@@ -237,7 +237,7 @@ func (b *Town) matterLean(id string, x CouncilMatter, day int64) int {
 	case "carrier":
 		lean += 1 + (e.Warm-5)/3 // Most want the shop's deliveries to come.
 	}
-	return lean
+	return lean + e.Swayed[swayKey(x, day)] // Talked round today (debate.go).
 }
 
 // sways is how much a voice moves someone: trust in the speaker's word, and

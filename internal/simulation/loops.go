@@ -56,6 +56,9 @@ var loopKinds = map[string]loopKind{
 	"flirt":   {words: "flirt_", moves: []string{"compliment", "tease", "ask", "end"}, good: "warm", bad: "cool"},
 	"comfort": {words: "comfort_", moves: []string{"listen", "remember", "stay", "end"}, good: "open", bad: "withdrawn"},
 	"tale":    {words: "tale_", moves: []string{"goon", "twist", "best", "end"}, good: "rapt", bad: "bored"},
+	"bye":     {words: "bye_", moves: []string{"onemore", "promise", "joke", "end"}, good: "linger", bad: "hurry"},
+	"plan":    {words: "plan_", moves: []string{"idea", "where", "agree", "end"}, good: "keen", bad: "unsure"},
+	"debate":  {words: "debate_", moves: []string{"point", "grant", "press", "end"}, good: "swayed", bad: "unmoved"},
 }
 
 // gossipFacts are what gossip can say about someone, each true of them: a
@@ -92,7 +95,7 @@ type Haggled struct {
 }
 
 // loopOrder is the order loops are offered in.
-var loopOrder = []string{"comfort", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "row"}
+var loopOrder = []string{"comfort", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "plan", "debate", "row", "bye"}
 
 var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
@@ -106,11 +109,11 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 func loopListIDs() []string {
 	ids := slices.Clone(loopIDs)
 	ids = append(ids, "words-catch_kin", "words-catch_titbit", "words-banter_thing", "words-banter_look")
-	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead", "words-tale_hero", "words-tale_where", "words-tale_thing")
+	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead", "words-tale_hero", "words-tale_where", "words-tale_thing", "words-plan_place", "words-plan_what", "words-plan_what_in", "words-plan_what_out", "words-plan_settled", "words-debate_matter", "words-debate_side", "words-debate_for", "words-debate_against")
 	for _, fact := range gossipFacts {
 		ids = append(ids, "words-gossip_dish_"+fact, "words-gossip_dish_"+fact+"_lean", "words-gossip_dish_"+fact+"_prim")
 	}
-	for _, kind := range []string{"catch", "tease", "haggle", "gossip", "flirt", "comfort", "tale"} {
+	for _, kind := range []string{"catch", "tease", "haggle", "gossip", "flirt", "comfort", "tale", "bye", "plan", "debate"} {
 		k := loopKinds[kind]
 		ids = append(ids, "words-"+k.words+"open", "words-"+k.words+"open_yes", "words-"+k.words+"open_no", "words-"+k.words+"end_back", "words-"+k.words+"closes")
 		for _, m := range k.moves {
@@ -186,6 +189,14 @@ func (b *Town) mayOpen(kind, id, other string) bool {
 		return dead != "" && dead != id && !b.Entities[other].Dead && (b.closeEnough(id, other) || b.likes(id, other))
 	case "tale":
 		return b.knowsForTalk(id, other) && b.Entities[id].Outgoing >= traitMiddle // The outgoing tell tales.
+	case "bye":
+		return b.closeEnough(id, other) // Those close find parting hard.
+	case "debate":
+		_, _, strong := b.debateMatter(id) // A matter coming up tonight they feel strongly about.
+		return strong && b.knowsForTalk(id, other) && !b.isChild(id) && !b.isChild(other)
+	case "plan":
+		liked := b.Entities[id].Affection[other] >= likedLevel || b.closeEnough(id, other)
+		return liked && b.knowsForTalk(id, other) && b.freeForTrip(id) && b.freeForTrip(other) // Something to do now, together.
 	case "flirt":
 		e, o := b.Entities[id], b.Entities[other]
 		if e.Partner == other && o.Partner == id && !b.isChild(id) {
@@ -261,6 +272,18 @@ func (b *Town) haggleWare(id, other string) string {
 func (b *Town) loopKeep(kind, id, other string) map[string]string {
 	keep := map[string]string{}
 	switch kind {
+	case "heart":
+		b.worryKeep(id, keep) // A real worry, if there is one (worry.go).
+	case "debate":
+		b.debateKeep(id, keep) // The matter and their side (debate.go).
+	case "plan":
+		place, inside := b.meetingPlace(id, other, b.now)
+		keep["plan_place"] = b.placeName(place) // Where arrangeTrip sends them: in, or by the door.
+		what := "plan_what_out"                 // A walk, meeting by the door.
+		if inside {
+			what = "plan_what_in" // Tea or a bite, at a table.
+		}
+		keep["plan_what"] = b.pickWord(what, "plan/"+id+"/"+other)
 	case "haggle":
 		keep["haggle_ware"] = b.haggleWare(id, other)
 	case "comfort":
@@ -382,6 +405,24 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 		case move == "defend" && b.fond(other, who):
 			bonus += 3
 		}
+	case "debate":
+		bonus += b.sways(other, id) - l.Bad // Trust and liking, less once they've dug in.
+		if move == "grant" {
+			bonus++ // Granting a point disarms.
+		}
+		if move == "press" && l.Good == 0 {
+			bonus -= 2 // Pushing before any ground is won.
+		}
+	case "plan":
+		bonus += modifier(o.Outgoing)
+		if b.fond(other, id) {
+			bonus += 2
+		}
+	case "bye":
+		bonus += modifier(o.Warm) - l.Turn // Harder to keep lingering.
+		if b.onShift(other) || o.BusyUntil > b.now {
+			bonus -= 3 // Somewhere to be.
+		}
 	case "tale":
 		bonus += modifier(o.Curious) + modifier(b.charmNow(b.Entities[id])) - l.Bad // A curious ear, a charming teller.
 		if move == "best" && l.Good == 0 {
@@ -433,9 +474,14 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 	}
 	if b.goesWell(l, id, other, move) {
 		l.Good++
+		b.heardWorry(id, other, l, move) // Heard openly, it's kept (worry.go).
 		reply = b.loopWords(moveList(l, move)+"_"+k.good, l.Key, l.Turn, l.Keep)
 		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
+			done = true
+		}
+		if l.Kind == "plan" && l.Good >= loopDeep {
+			reply += " " + b.loopWords("plan_settled", l.Key, l.Turn, l.Keep) // Settled.
 			done = true
 		}
 		if l.Kind == "haggle" && l.Good >= loopDeep {
@@ -470,6 +516,15 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		if who := l.Keep["!who"]; b.Entities[id].Affection[who] == 0 && who != "" {
 			b.coolTo(other, who) // Gossip from someone who doesn't like them sours the listener a little.
 		}
+	case l.Kind == "debate" && l.Good >= loopDeep:
+		b.swayed(other, l) // Leaning their way tonight (debate.go).
+	case l.Kind == "plan" && l.Good >= loopDeep:
+		if b.freeForTrip(id) && b.freeForTrip(other) {
+			b.arrangeTrip(id, other, "time", b.now) // Off they go, if both still can: a promise to meet, not a teleport (shared_trip.go).
+		}
+	case l.Kind == "bye" && l.Good >= loopDeep:
+		b.warmTo(id, other)
+		b.warmTo(other, id)
 	case l.Kind == "tale" && l.Good >= loopDeep:
 		b.warmTo(other, id) // Held by a good tale.
 	case l.Kind == "comfort" && l.Good >= loopDeep:
@@ -583,6 +638,10 @@ func (b *Town) loopMove(id string, l *TalkLoop, i int) string {
 		}
 	case "tale":
 		move = []string{"goon", "twist", "best"}[min(i, 2)] // A tale in order: on, a twist, the best bit.
+	case "plan":
+		move = []string{"idea", "where", "agree"}[min(i, 2)] // What, where, and agreed.
+	case "debate":
+		move = []string{"point", "grant", "press"}[min(i, 2)] // A point, a point granted, then pressing it.
 	case "comfort":
 		move = []string{"listen", "stay", "remember"}[(int(pick)+i)%3]
 		if !moveOffered(l, move) {

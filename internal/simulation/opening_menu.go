@@ -49,7 +49,7 @@ func (b *Town) openingGroup(line SpeechLine) string {
 		return b.phrase("talk-between", "Between the two of you…")
 	case "personal":
 		switch {
-		case line.Topic == "shake" || line.Topic == "salute" || threadTalkLine(line) || line.Topic == "feel-back" || feelAnswerLine(line) || loopLine(line):
+		case line.Topic == "shake" || line.Topic == "salute" || threadTalkLine(line) || line.Topic == "feel-back" || feelAnswerLine(line) || loopLine(line) || lookLine(line) || dishLine(line) || line.Topic == worryTopic:
 			return b.phrase("talk-small", "Small talk…")
 		case line.Topic == tellSelf:
 			return b.phrase("talk-between", "Between the two of you…") // telling.go

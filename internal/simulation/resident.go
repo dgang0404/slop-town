@@ -506,6 +506,15 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 	if c, ok := b.feelBackChoice(speaker, listener); ok {
 		return b.feelBack(speaker, listener, c) // Asking after someone who was low (feel_back.go).
 	}
+	if c, ok := b.worryEndChoice(speaker, listener); ok {
+		return b.worryEnd(speaker, listener, c) // Telling how a worry ended (worry.go).
+	}
+	if c, ok := b.dishChoice(speaker, listener); ok {
+		return b.dishBack(speaker, listener, c) // Asking about a meal they saw eaten (dish_back.go).
+	}
+	if c, ok := b.lookBackChoice(speaker, listener); ok {
+		return b.lookBack(speaker, listener, c) // Asking whether a change seen is better (look_back.go).
+	}
 	if effect, ok := b.wildNews(speaker, listener); ok {
 		return effect // An animal seen going home, and where (wildlife_watch.go).
 	}

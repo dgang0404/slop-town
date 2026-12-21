@@ -744,7 +744,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					if e.Payload.Dialogue.Statement.Topic == loopTopic+"sorry" {
 						result.TalkWith, result.TalkAbout = e.ActorID, MakeUpYesLine // Someone says sorry for a row (loops.go).
 					}
-					if e.Payload.Dialogue.Statement.Topic == "feel-back" {
+					if e.Payload.Dialogue.Statement.Topic == dishTopic {
+						result.TalkWith, result.TalkAbout = e.ActorID, DishLikedLine // Asked about a meal: theirs to answer (dish_back.go).
+					}
+					if t := e.Payload.Dialogue.Statement.Topic; t == "feel-back" || t == lookBackTopic {
 						result.TalkWith, result.TalkAbout = e.ActorID, FeelBetterLine // Asked after: theirs to answer (feel_back.go).
 					}
 					if strings.HasPrefix(e.Payload.Dialogue.Statement.Topic, threadBackTopic) {

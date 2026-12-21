@@ -40,10 +40,23 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	}
 	choices = append(choices, b.tellingChoices(id, other)...) // telling.go
 	choices = append(choices, b.threadChoices(id, other)...)  // threads.go
+	if c, ok := b.lookNowChoice(id, other); ok {
+		choices = append(choices, c) // A change seen in them (look_back.go).
+	}
+	if c, ok := b.worryEndChoice(id, other); ok {
+		choices = append([]DialogueChoice{c}, choices...) // How a worry ended (worry.go).
+	}
+	if c, ok := b.dishChoice(id, other); ok {
+		choices = append(choices, c) // A meal they were seen eating (dish_back.go).
+	}
+	if c, ok := b.lookBackChoice(id, other); ok {
+		choices = append([]DialogueChoice{c}, choices...) // Asking whether it's better.
+	}
 	if c, ok := b.feelBackChoice(id, other); ok {
 		choices = append([]DialogueChoice{c}, choices...) // Asking after them comes first (feel_back.go).
 	}
 	choices = append(b.feelAnswers(id, other), choices...)  // Answering when asked after.
+	choices = append(b.dishAnswers(id, other), choices...)  // Answering about a meal (dish_back.go).
 	choices = append(b.sorryAnswers(id, other), choices...) // Answering a sorry (loops.go).
 	if l := b.Entities[id].Loop; l != nil && l.With == other {
 		choices = append(b.loopChoices(id, other), choices...) // A loop under way comes first (loops.go).
@@ -91,6 +104,21 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if c.Line.Topic == "feel-back" {
 		return b.feelBack(id, other, c) // feel_back.go
+	}
+	if c.Line.Topic == worryTopic {
+		return b.worryEnd(id, other, c) // worry.go
+	}
+	if c.Line.Topic == dishTopic {
+		return b.dishBack(id, other, c) // dish_back.go
+	}
+	if strings.HasPrefix(c.Line.Topic, dishReply) {
+		return b.dishAnswer(id, other, c)
+	}
+	if c.Line.Topic == lookBackTopic {
+		return b.lookBack(id, other, c) // look_back.go
+	}
+	if strings.HasPrefix(c.Line.Topic, lookNowTopic) {
+		return b.lookNow(id, other, c)
 	}
 	if strings.HasPrefix(c.Line.Topic, feelReply) {
 		return b.feelAnswer(id, other, c)
