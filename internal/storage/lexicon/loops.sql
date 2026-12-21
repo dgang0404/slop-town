@@ -106,3 +106,22 @@ INSERT INTO pattern VALUES
  ('words-flirt_end','I''d better let you go. For now.|I''ll see you around, I hope.|Until next time, then.'),
  ('words-flirt_end_back','I''ll look forward to it.|You''d better.|Don''t be long about it.'),
  ('words-flirt_closes','I think you might have the wrong idea about me.|I''m flattered, honestly, but no.');
+-- Comforting someone grieving (loops.go). comfort_dead is set to the dead's
+-- name before the talk starts; only someone who knew them remembers them.
+INSERT INTO pattern VALUES
+ ('words-comfort_dead','them'),
+ ('words-comfort_open','How are you holding up?|I keep thinking about you. How are you doing, really?|I''m here, if you want to talk.'),
+ ('words-comfort_open_yes','Honestly? Not great.|Some moments are better than others.|I don''t really know.'),
+ ('words-comfort_open_no','I''d rather not, if that''s all right.|I can''t. Not yet.'),
+ ('words-comfort_listen','You don''t have to say anything. I''ll just sit with you.|Tell me whatever you want. Or nothing at all.|Take your time.'),
+ ('words-comfort_listen_open','It''s the little things. I keep expecting to see {~comfort_dead}.|Thank you. It helps, not having to pretend.|Everyone keeps saying they''re sorry. You just listened.'),
+ ('words-comfort_listen_withdrawn','I''m fine.|There''s nothing to say.'),
+ ('words-comfort_remember','I keep thinking about {~comfort_dead}, too.|Do you remember how {~comfort_dead} used to laugh?|{~comfort_dead} was always good to me.'),
+ ('words-comfort_remember_open','Yes. Yes, I remember. Thank you for saying it.|Nobody else talks about {~comfort_dead}. I''m glad you do.|That''s just how they were.'),
+ ('words-comfort_remember_withdrawn','Please, not now.|I can''t talk about {~comfort_dead} yet.'),
+ ('words-comfort_stay','Is there anything I can do? Anything at all?|Let me bring you something to eat later.|I''ll come by tomorrow, if you''d like the company.'),
+ ('words-comfort_stay_open','Would you? I''d like that.|That''s kind. I haven''t been looking after myself.|Just knowing someone''s coming helps.'),
+ ('words-comfort_stay_withdrawn','No, thank you. I''ll manage.|I''d rather be on my own.'),
+ ('words-comfort_end','I''ll let you be. But I''m not far.|Look after yourself.|Send for me, any time.'),
+ ('words-comfort_end_back','Thank you. Really.|I will.|You''re a good friend.'),
+ ('words-comfort_closes','I need to be on my own now.|Please. Just leave me be.');

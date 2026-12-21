@@ -47,13 +47,14 @@ type loopKind struct {
 }
 
 var loopKinds = map[string]loopKind{
-	"heart":  {words: "h2h_", moves: []string{"share", "ask", "reassure", "end"}, good: "open", bad: "guarded"},
-	"row":    {words: "row_", moves: []string{"press", "soften", "concede", "end"}, good: "cool", bad: "heated"},
-	"catch":  {words: "catch_", moves: []string{"family", "work", "news", "end"}, good: "chatty", bad: "short"},
-	"tease":  {words: "banter_", moves: []string{"tease", "top", "backhand", "end"}, good: "laugh", bad: "stung"},
-	"haggle": {words: "haggle_", moves: []string{"offer", "reason", "leave", "end"}, good: "give", bad: "firm"},
-	"gossip": {words: "gossip_", moves: []string{"dish", "ask", "defend", "end"}, good: "lean", bad: "prim"},
-	"flirt":  {words: "flirt_", moves: []string{"compliment", "tease", "ask", "end"}, good: "warm", bad: "cool"},
+	"heart":   {words: "h2h_", moves: []string{"share", "ask", "reassure", "end"}, good: "open", bad: "guarded"},
+	"row":     {words: "row_", moves: []string{"press", "soften", "concede", "end"}, good: "cool", bad: "heated"},
+	"catch":   {words: "catch_", moves: []string{"family", "work", "news", "end"}, good: "chatty", bad: "short"},
+	"tease":   {words: "banter_", moves: []string{"tease", "top", "backhand", "end"}, good: "laugh", bad: "stung"},
+	"haggle":  {words: "haggle_", moves: []string{"offer", "reason", "leave", "end"}, good: "give", bad: "firm"},
+	"gossip":  {words: "gossip_", moves: []string{"dish", "ask", "defend", "end"}, good: "lean", bad: "prim"},
+	"flirt":   {words: "flirt_", moves: []string{"compliment", "tease", "ask", "end"}, good: "warm", bad: "cool"},
+	"comfort": {words: "comfort_", moves: []string{"listen", "remember", "stay", "end"}, good: "open", bad: "withdrawn"},
 }
 
 // gossipFacts are what gossip can say about someone, each true of them: a
@@ -69,8 +70,18 @@ func moveList(l *TalkLoop, move string) string {
 	return loopKinds[l.Kind].words + move
 }
 
-// gossipFactKey keeps which fact gossip is about; its "!" never fills a slot.
-const gossipFactKey = "!fact"
+// gossipFactKey keeps which fact gossip is about, and knewKey whether a
+// comforter knew the dead; their "!" never fills a slot.
+const (
+	gossipFactKey = "!fact"
+	knewKey       = "!knew"
+)
+
+// moveOffered reports whether a move may be made in this talk: a memory of
+// the dead only from someone who knew them.
+func moveOffered(l *TalkLoop, move string) bool {
+	return !(l.Kind == "comfort" && move == "remember" && l.Keep[knewKey] == "")
+}
 
 // Haggled is what a buyer haggled off a ware at a shop, for that town day.
 type Haggled struct {
@@ -80,7 +91,7 @@ type Haggled struct {
 }
 
 // loopOrder is the order loops are offered in.
-var loopOrder = []string{"heart", "flirt", "catch", "tease", "gossip", "haggle", "row"}
+var loopOrder = []string{"comfort", "heart", "flirt", "catch", "tease", "gossip", "haggle", "row"}
 
 var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
@@ -94,11 +105,11 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 func loopListIDs() []string {
 	ids := slices.Clone(loopIDs)
 	ids = append(ids, "words-catch_kin", "words-catch_titbit", "words-banter_thing", "words-banter_look")
-	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with")
+	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead")
 	for _, fact := range gossipFacts {
 		ids = append(ids, "words-gossip_dish_"+fact, "words-gossip_dish_"+fact+"_lean", "words-gossip_dish_"+fact+"_prim")
 	}
-	for _, kind := range []string{"catch", "tease", "haggle", "gossip", "flirt"} {
+	for _, kind := range []string{"catch", "tease", "haggle", "gossip", "flirt", "comfort"} {
 		k := loopKinds[kind]
 		ids = append(ids, "words-"+k.words+"open", "words-"+k.words+"open_yes", "words-"+k.words+"open_no", "words-"+k.words+"end_back", "words-"+k.words+"closes")
 		for _, m := range k.moves {
@@ -169,6 +180,9 @@ func (b *Town) mayOpen(kind, id, other string) bool {
 	case "gossip":
 		who, _, _ := b.gossipAbout(id, other)
 		return who != ""
+	case "comfort":
+		dead := b.mourns(other)
+		return dead != "" && dead != id && !b.Entities[other].Dead && (b.closeEnough(id, other) || b.likes(id, other))
 	case "flirt":
 		e, o := b.Entities[id], b.Entities[other]
 		if e.Partner == other && o.Partner == id && !b.isChild(id) {
@@ -246,6 +260,12 @@ func (b *Town) loopKeep(kind, id, other string) map[string]string {
 	switch kind {
 	case "haggle":
 		keep["haggle_ware"] = b.haggleWare(id, other)
+	case "comfort":
+		dead := b.mourns(other)
+		keep["comfort_dead"] = b.shortName(dead)
+		if b.knowsForTalk(id, dead) {
+			keep[knewKey] = "yes" // Only someone who knew them shares a memory of them.
+		}
 	case "gossip":
 		who, fact, with := b.gossipAbout(id, other)
 		keep["gossip_who"], keep[gossipFactKey], keep["!who"] = b.shortName(who), fact, who
@@ -298,7 +318,7 @@ func (b *Town) loopChoices(id, other string) []DialogueChoice {
 		k := loopKinds[l.Kind]
 		var choices []DialogueChoice
 		for _, move := range k.moves {
-			if move != "end" && (l.Turn >= loopMost || b.usedUp(moveList(l, move), l.Keep)) {
+			if move != "end" && (l.Turn >= loopMost || b.usedUp(moveList(l, move), l.Keep) || !moveOffered(l, move)) {
 				continue // It has gone round enough, or there's nothing more of that to say.
 			}
 			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + l.Kind + "/" + move, Intent: "personal", Tone: "plain"}, Words: b.loopWords(moveList(l, move), l.Key, l.Turn, maps.Clone(l.Keep))})
@@ -358,6 +378,18 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 			bonus -= 4 // They won't hear it of a friend.
 		case move == "defend" && b.fond(other, who):
 			bonus += 3
+		}
+	case "comfort":
+		bonus += l.Good
+		switch way := b.griefWay(other); { // Each grieves in their own way (grief.go).
+		case way == griefOpen:
+			bonus += 3
+		case way == griefQuiet && move == "listen", way == griefBrisk && move == "stay":
+			bonus += 2
+		case way == griefRaw:
+			bonus -= 3
+		case way == griefBrisk && move == "remember":
+			bonus--
 		}
 	case "flirt":
 		couple := o.Partner == id && b.Entities[id].Partner == other
@@ -430,6 +462,15 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		if who := l.Keep["!who"]; b.Entities[id].Affection[who] == 0 && who != "" {
 			b.coolTo(other, who) // Gossip from someone who doesn't like them sours the listener a little.
 		}
+	case l.Kind == "comfort" && l.Good >= loopDeep:
+		b.warmTo(other, id) // Comfort that reached them lifts their mood a step.
+		o := b.Entities[other]
+		o.Mood = min(maxMood, o.Mood+1)
+		o.MoodFade = 0
+		if o.Mood != 0 {
+			o.MoodFade = b.moodStepFor(other, o.Mood)
+		}
+		b.Entities[other] = o
 	case l.Kind == "flirt" && l.Good >= loopDeep:
 		b.growClose(other, id, townDay(b.now)) // A little more drawn, both ways.
 		b.growClose(id, other, townDay(b.now))
@@ -529,6 +570,11 @@ func (b *Town) loopMove(id string, l *TalkLoop, i int) string {
 			move = "soften" // The warm look for a way out.
 		case l.Bad > 0 && pick == 2:
 			move = "concede"
+		}
+	case "comfort":
+		move = []string{"listen", "stay", "remember"}[(int(pick)+i)%3]
+		if !moveOffered(l, move) {
+			move = "listen"
 		}
 	case "gossip":
 		move = "dish"

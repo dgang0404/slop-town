@@ -465,3 +465,56 @@ func TestFlirting(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Someone close can comfort the grieving, who answer by their own way of
+// grieving; only someone who knew the dead shares a memory of them, and
+// comfort that reaches them lifts their mood a step (loops.go, grief.go).
+func TestComfortingTheGrieving(t *testing.T) {
+	t.Parallel()
+	for seed := range int64(12) {
+		c, found := untilFound(t, seed)
+		if !found {
+			continue
+		}
+		b := c.town
+		dead := b.Mystery.Victim
+		for _, mourner := range b.townsfolkIDs() {
+			if b.mourns(mourner) == "" {
+				continue
+			}
+			for _, a := range b.townsfolkIDs() {
+				if a == mourner || a == dead || b.Entities[a].Dead {
+					continue
+				}
+				makeClose(b, a, mourner)
+				if !b.mayOpen("comfort", a, mourner) {
+					continue
+				}
+				keep := b.loopKeep("comfort", a, mourner)
+				if keep["comfort_dead"] != b.shortName(dead) {
+					t.Fatal("comfort about someone else:", keep)
+				}
+				moodBefore := b.Entities[mourner].Mood
+				x := b.loopTalk(a, mourner, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "comfort/open", Intent: "personal"}}).payload.Dialogue
+				all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+				if strings.Contains(all, "{") || strings.Contains(all, "_") {
+					t.Fatal("an unfilled slot:", all)
+				}
+				if !b.knowsForTalk(a, dead) && slices.ContainsFunc(x.Loop[:], func(line string) bool { return slices.Contains(b.wordList("comfort_remember"), line) }) {
+					t.Fatal("a memory of the dead from someone who never knew them")
+				}
+				if x.Loop[0] == "" {
+					continue
+				}
+				t.Log(b.griefWay(mourner), ":", all)
+				if b.Entities[mourner].Mood > moodBefore {
+					if err := b.Validate(); err != nil {
+						t.Fatal(err)
+					}
+					return
+				}
+			}
+		}
+	}
+	t.Fatal("no comfort ever reached someone grieving")
+}
