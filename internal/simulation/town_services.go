@@ -112,6 +112,9 @@ func (b *Town) addServices(setup TownSetup) error {
 		b.addService(k, tasks, roles, b.phrase("hospital-bed", "ward bed"))
 	}
 	for _, row := range rows {
+		if row.ID == "carpenter" {
+			b.addUndertaker(row)
+		}
 		if row.ID == "library" {
 			b.addExchange(row)
 		}

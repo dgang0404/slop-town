@@ -63,6 +63,7 @@ type SpatialEntity struct {
 	RepairOrder          int64             `json:",omitempty"`
 	YardLesson           int64             `json:",omitempty"`
 	Joinery              int               `json:",omitempty"`
+	SignedCondolences    bool              `json:",omitempty"`
 	Leaving              *JobNotice        `json:",omitempty"`
 	WardUntil            int64             `json:",omitempty"`
 	WardTended           bool              `json:",omitempty"`

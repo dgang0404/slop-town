@@ -244,6 +244,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	case "item_bought":
 		b.Entities[effect.entityID] = effect.entity
 		b.settleSale(*event) // shops.go
+	case "funeral_certify", "funeral_prepare", "funeral_sign":
+		effect.entity = b.finishFuneralRequest(*event)
 	case "job_left":
 		b.releasePost(event.ActorID, effect.entity)
 	case "job_asked":

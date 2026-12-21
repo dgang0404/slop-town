@@ -168,3 +168,5 @@ ActionYard identifies one turn of learning, taking a work order, travelling or f
 ActionCare identifies a ward request. A staffed town ward has a doctor, a nurse and a porter before the seed draws extra nurses. A village starts with one post. The bed is beside the entrance on the fixed public floor.
 
 ActionJobs identifies a turn at the employment board. The two exchange posts cover the desk and the notices when there are enough residents.
+
+ActionFuneral names one request about the arrangements, from certifying a death to leading the burial. It uses the funeral's existing dates and duration.

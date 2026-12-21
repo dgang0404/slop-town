@@ -121,3 +121,5 @@ Built the ward, free care, visiting, supplies and jobs. The ward has its own str
 Played a nurse in large town 42, reached the general hospital and dressed a wound. The first preview exposed a missing job list because the names loaded too late. Fixed this and checked the preview again. The ward test passed on large towns 11, 42 and 77, including restoring each town and checking timed free care for the player and a resident. The street, town size and looking checks passed. The SQL rebuild and comparison passed.
 
 Owner's answers for step 12. Fight injuries, hunger and exhaustion are the base ailments. Where there is no free grown-up to hire, a resident can cover a ward round outside their usual shift. The hospital can still advertise through the exchange.
+
+The doctor can now certify the death after the town hears the news. The existing funeral carries on even if the ward is uncovered. The undertaker's results are in the workplace plan.

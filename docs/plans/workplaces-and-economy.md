@@ -595,3 +595,9 @@ Built the work notice board, labour exchange or job centre by size and setting. 
 In large town 42 the centre was closed early. Returned after opening, read the board, left a teaching job and checked that the character was out of work. An unlisted nursing job was refused. Reopened the save, got the listed doctor's job and was turned down for a clerk's post. Added the command prefix and punctuation after seeing the notices run together. The exchange test passed for both a resident and the player. The SQL comparison, ward, roles, street jobs, work, graveyard, business and small staff checks passed. Public doors now leave the graveyard gate at the end of the street.
 
 The last-shift pay test passed in a large town. The resident and player applications, job changes, second employers and free care checks passed again after the owner's answers.
+
+### Step 12 undertaker's
+
+Built where the town allows death, as the owner wanted for towns with funerals. The office has a paid post, a joinery bench, funeral details and condolence cards. Once discovery becomes public, a doctor on duty can certify the death. The undertaker can then prepare the coffin and help bring it to the graveyard and lead the burial. The existing officer, sexton and family arrangements remain available when nobody can take the post. The funeral still has a single date and burial.
+
+Played the undertaker in large town 42 with the mystery pack, walked to work and fitted a lid. No funeral details were disclosed before discovery. The SQL comparison passed. The large-town office test checked restoration, no premature announcement, discovery, certification, preparation, the original scheduled hour, signing once and absence without death. The graveyard, exchange, last pay and hospital tests passed alongside it. The full funeral from discovery to burial was not played by hand.
