@@ -49,7 +49,7 @@ func TestAHeartToHeart(t *testing.T) {
 		f.Placement.Cell.X -= 2
 	}
 	b.Entities[other] = f
-	open := b.loopChoices(me, other)
+	open := slices.DeleteFunc(b.loopChoices(me, other), func(c DialogueChoice) bool { return c.Line.Topic != loopTopic+"heart/open" })
 	if len(open) != 1 {
 		t.Fatal("no heart-to-heart to open:", open)
 	}
@@ -198,6 +198,44 @@ func TestArguingAndMakingUp(t *testing.T) {
 			}
 			break
 		}
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Catching up with someone not seen for days, and banter between friends,
+// go round like the other loops, each with its own words (loops.go).
+func TestCatchingUpAndBanter(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	seen := map[string]int{}
+	for n := 0; n < len(folk)*len(folk) && (seen["catch"] == 0 || seen["tease"] == 0); n++ {
+		a, z := folk[n/len(folk)], folk[n%len(folk)]
+		if a == z || b.isChild(a) != b.isChild(z) || !b.knowsForTalk(a, z) || b.Entities[a].Outgoing < traitMiddle {
+			continue
+		}
+		withTraits(b, a, func(e *SpatialEntity) { e.SmallTalked = setDay(e.SmallTalked, z, 1) })
+		makeClose(b, a, z)
+		b.now = max(b.now, catchUpDays*minutesPerDay+1)
+		for _, kind := range []string{"catch", "tease"} {
+			if !b.mayOpen(kind, a, z) {
+				continue
+			}
+			x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + kind + "/open", Intent: "personal"}}).payload.Dialogue
+			all := x.Words + x.Reply + strings.Join(x.Loop[:], "")
+			if strings.Contains(all, "{") || strings.Contains(all, "_") {
+				t.Fatal("an unfilled slot or list name:", all)
+			}
+			if x.Loop[0] != "" {
+				seen[kind]++
+				t.Log(kind+":", x.Words, "/", x.Reply, "/", strings.Join(x.Loop[:], " / "))
+			}
+		}
+	}
+	if seen["catch"] == 0 || seen["tease"] == 0 {
+		t.Fatal("a kind of loop never went round:", seen)
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)

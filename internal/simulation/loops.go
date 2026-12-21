@@ -29,12 +29,13 @@ import (
 // moves by their nature.
 
 const (
-	loopTopic  = "loop/"
-	loopMost   = 4  // Turns a loop goes round at most, besides opening and ending.
-	loopTarget = 11 // A good answer: a d20 check against this.
-	loopDeep   = 2  // Good answers that settle a loop: deep enough, or made up.
-	rowDays    = 7  // Town days a falling-out stays to be made up.
-	rowEdge    = 2  // What being confronted takes off answering an argument calmly.
+	loopTopic   = "loop/"
+	loopMost    = 4  // Turns a loop goes round at most, besides opening and ending.
+	loopTarget  = 11 // A good answer: a d20 check against this.
+	loopDeep    = 2  // Good answers that settle a loop: deep enough, or made up.
+	rowDays     = 7  // Town days a falling-out stays to be made up.
+	rowEdge     = 2  // What being confronted takes off answering an argument calmly.
+	catchUpDays = 3  // Town days without small talk before catching up.
 )
 
 // loopKind is what a kind of loop says and how it goes.
@@ -47,7 +48,12 @@ type loopKind struct {
 var loopKinds = map[string]loopKind{
 	"heart": {words: "h2h_", moves: []string{"share", "ask", "reassure", "end"}, good: "open", bad: "guarded"},
 	"row":   {words: "row_", moves: []string{"press", "soften", "concede", "end"}, good: "cool", bad: "heated"},
+	"catch": {words: "catch_", moves: []string{"family", "work", "news", "end"}, good: "chatty", bad: "short"},
+	"tease": {words: "banter_", moves: []string{"tease", "top", "backhand", "end"}, good: "laugh", bad: "stung"},
 }
+
+// loopOrder is the order loops are offered in.
+var loopOrder = []string{"heart", "catch", "tease", "row"}
 
 var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
@@ -56,6 +62,23 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 	"words-row_press", "words-row_press_cool", "words-row_press_heated", "words-row_soften", "words-row_soften_cool", "words-row_soften_heated",
 	"words-row_concede", "words-row_concede_cool", "words-row_concede_heated", "words-row_end", "words-row_end_back", "words-row_closes", "words-row_made",
 	"words-row_sorry", "words-row_sorry_yes", "words-row_sorry_no"}
+
+// loopListIDs are every loop kind's word lists, for laterPhraseIDs.
+func loopListIDs() []string {
+	ids := slices.Clone(loopIDs)
+	ids = append(ids, "words-catch_kin", "words-catch_titbit", "words-banter_thing", "words-banter_look")
+	for _, kind := range []string{"catch", "tease"} {
+		k := loopKinds[kind]
+		ids = append(ids, "words-"+k.words+"open", "words-"+k.words+"open_yes", "words-"+k.words+"open_no", "words-"+k.words+"end_back", "words-"+k.words+"closes")
+		for _, m := range k.moves {
+			ids = append(ids, "words-"+k.words+m)
+			if m != "end" {
+				ids = append(ids, "words-"+k.words+m+"_"+k.good, "words-"+k.words+m+"_"+k.bad)
+			}
+		}
+	}
+	return ids
+}
 
 // TalkLoop is a loop the player is in, with whom, and how it has gone:
 // Good and Bad count the other's answers.
@@ -82,7 +105,7 @@ func loopFirst(kind string) SpeechLine {
 	if kind == "row" {
 		return RowSoftenLine
 	}
-	return HeartShareLine
+	return SpeechLine{Topic: loopTopic + kind + "/" + loopKinds[kind].moves[0], Intent: "personal", Tone: "plain"}
 }
 
 // closeEnough are two people close enough for a heart-to-heart.
@@ -101,6 +124,11 @@ func (b *Town) mayOpen(kind, id, other string) bool {
 	case "row":
 		_, fallenOut := b.Entities[id].Rows[other]
 		return b.Entities[id].Irritated > 0 && !fallenOut && b.knowsForTalk(id, other) && b.isChild(id) == b.isChild(other)
+	case "catch":
+		last := b.Entities[id].SmallTalked[other]
+		return b.knowsForTalk(id, other) && last > 0 && townDay(b.now)-townDay(last) >= catchUpDays
+	case "tease":
+		return b.fond(id, other) && b.Entities[id].Outgoing >= traitMiddle && b.isChild(id) == b.isChild(other)
 	}
 	return false
 }
@@ -158,7 +186,7 @@ func (b *Town) loopChoices(id, other string) []DialogueChoice {
 	if c, ok := b.sorryChoice(id, other); ok {
 		choices = append(choices, c)
 	}
-	for _, kind := range []string{"heart", "row"} {
+	for _, kind := range loopOrder {
 		if b.mayOpen(kind, id, other) {
 			key := b.loopKey(kind, id, other)
 			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + kind + "/open", Intent: "personal", Tone: "plain"}, Words: b.loopWords(loopKinds[kind].words+"open", key, 0, map[string]string{})})
@@ -192,6 +220,13 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 		case "concede":
 			bonus += 2
 		}
+	case "catch":
+		bonus += modifier(o.Outgoing) // The outgoing are chatty.
+	case "tease":
+		bonus += modifier(o.Outgoing) - l.Bad // A thick skin, until it wears thin.
+		if move == "top" {
+			bonus-- // Topping them is riskier.
+		}
 	}
 	return b.check("loop/well/"+l.Key, uint64(l.Turn), loopTarget, modifier(o.Warm), bonus)
 }
@@ -207,7 +242,7 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 	if b.goesWell(l, id, other, move) {
 		l.Good++
 		reply = b.loopWords(k.words+move+"_"+k.good, l.Key, l.Turn, l.Keep)
-		if l.Kind == "row" && l.Good >= loopDeep {
+		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
 			done = true
 		}
@@ -228,9 +263,11 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 // both cooler, irritated, and fallen out until one makes it up.
 func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 	switch {
-	case l.Kind == "heart" && l.Good >= loopDeep:
+	case (l.Kind == "heart" || l.Kind == "catch" || l.Kind == "tease") && l.Good >= loopDeep:
 		b.warmTo(id, other)
 		b.warmTo(other, id)
+	case l.Kind == "tease" && l.Bad >= 2:
+		b.coolTo(other, id) // It went too far.
 	case l.Kind == "row" && l.Bad > l.Good:
 		for _, p := range [][2]string{{id, other}, {other, id}} {
 			b.coolTo(p[0], p[1])
@@ -317,6 +354,8 @@ func (b *Town) loopMove(id string, l *TalkLoop, i int) string {
 		case l.Bad > 0 && pick == 2:
 			move = "concede"
 		}
+	default:
+		move = loopKinds[l.Kind].moves[(int(pick)+i)%3]
 	}
 	k := loopKinds[l.Kind]
 	for _, m := range k.moves { // Something left to say, or end it.
