@@ -12,7 +12,7 @@ INSERT INTO pattern VALUES
  ('words-thread_when','this evening|at the weekend|after work|tomorrow'),
  ('words-thread_plan','walk down by the {~thread_place}|fix that {~thread_fixture} at last|have a quiet night in|visit family|try a new recipe|sort out the shed'),
  ('words-thread_old','old {~thread_fixture}|summer fair|big tree|brass band|horse that wouldn''t go'),
- ('words-thread_news_thing','the {~thread_place} flooding again|the {~thread_place} getting a new {~thread_fixture}|whoever left a {~thread_object} outside the {~thread_place}|the racket from the {~thread_place} last night'),
+ ('words-thread_news_thing','the {~thread_place} flooding again|the {~thread_place} getting a new {~thread_fixture}|whoever left a {~thread_object} by the {~thread_place}|the racket from the {~thread_place} last night'),
  -- News.
  ('words-thread_news_open','Did you hear about {~thread_news_thing}?|Have you heard? It''s {~thread_news_thing}.|You''ll never guess: {~thread_news_thing}.'),
  ('words-thread_news_reply_warm','No! What happened?|I heard something, but not the half of it.|Go on, tell me.|You''re joking.'),
