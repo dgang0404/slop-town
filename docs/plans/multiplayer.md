@@ -46,4 +46,6 @@ After the store release, once there are enough players and several servers: the 
 
 - **How it could work:** the sending server records a payload leaving (what, who escorts it, which town it's for). The escort's trip is played where they are. On arrival the receiving server checks it as a proposal, like anything from outside, and records it as an event. Neither server trusts the other's world state, only the exchange.
 - **What it needs first:** multiplayer itself (step 27), the deep road pack (step 25), and a way for servers to find each other that the owner agrees (no paid services without asking).
+- **Load into any town** (owner, 21 December 2026): with several servers, a player could choose to play in any of their towns, not only one.
+- **Monuments in the tunnels and looking inside payloads** (owner, 21 December 2026): the tunnels between servers' towns could have monuments, and the player or townsfolk on an escort can look inside the payload to see what's in it (see [mods](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026), "Looking inside a payload"). What a monument marks or shows is to settle with the owner when this is designed.
 - Not designed in detail; it waits until there are players to make it worthwhile.
