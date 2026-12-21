@@ -41,7 +41,7 @@ func noted(command, difficulty, workBench string) string {
 	replacer := strings.NewReplacer("{bench}", workBench)
 	best := ""
 	for start := range loadCommandNotes() {
-		if (command == start || strings.HasPrefix(command, start+" ") || strings.HasPrefix(command, start+":")) && len(start) > len(best) {
+		if notes(command, start) && len(start) > len(best) {
 			best = start
 		}
 	}
@@ -49,4 +49,15 @@ func noted(command, difficulty, workBench string) string {
 		return command
 	}
 	return command + noteMark + replacer.Replace(loadCommandNotes()[best])
+}
+
+// notes reports whether a hint is for this command: its start, or, for a
+// hint with a * for a name in the middle ("ask the * for a hand"), its start
+// and its end around any name.
+func notes(command, hint string) bool {
+	if head, tail, ok := strings.Cut(hint, " * "); ok {
+		rest, found := strings.CutPrefix(command, head+" ")
+		return found && strings.Contains(rest, " "+tail) && !strings.HasPrefix(rest, tail)
+	}
+	return command == hint || strings.HasPrefix(command, hint+" ") || strings.HasPrefix(command, hint+":")
 }

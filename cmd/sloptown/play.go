@@ -1118,6 +1118,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionBingo, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "kitchen":
 		return simulation.ActionKitchen, simulation.ActionArgs{}, nil
+	case "investigate":
+		if len(rest) > 0 {
+			return "", args, errors.New("Just type investigate, to go after something you heard.")
+		}
+		return simulation.ActionWildlife, simulation.ActionArgs{}, nil // After a sound heard, or looking for wildlife (wildlife_watch.go).
 	case "pitch":
 		if len(rest) != 1 || rest[0] != "in" {
 			return "", args, errors.New("Use pitch in.")
