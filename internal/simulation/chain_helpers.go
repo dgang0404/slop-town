@@ -40,8 +40,8 @@ func (b *Town) lendHands(d *Delivery, day int64) {
 	}
 	bz := b.chainCustomer(d.To)
 	var near []string
-	for _, id := range b.peopleOn(bz.Entry.FloorID) {
-		if manhattanDistance(b.Entities[id].Placement.Cell, bz.Entry) <= nearDoor {
+	for _, id := range b.peopleOn(bz.Outside.FloorID) { // Passing in the street, close by its door.
+		if manhattanDistance(b.Entities[id].Placement.Cell, bz.Outside) <= nearDoor {
 			near = append(near, id)
 		}
 	}
