@@ -54,7 +54,7 @@ var moodLines = map[string][]moodLine{
 		{"mood-weary-1", "You feel {~worn_thin}.", "I felt {~worn_thin}.", false, ""},
 		{"mood-weary-2", "Everything seems to take a little more out of you.", "Everything seemed to take a little more out of me.", false, "soft"},
 		{"mood-weary-3", "You're tired in a way sleep won't mend.", "I was tired in a way sleep wouldn't mend.", true, ""},
-		{"mood-weary-4", "All you want is a {~quiet} {~corner}.", "All I wanted was a {~quiet} {~corner}.", true, "blunt"},
+		{"mood-weary-4", "All you want is a {~corner} somewhere quiet.", "All I wanted was a {~corner} somewhere quiet.", true, "blunt"},
 	},
 	"lonely": {
 		{"mood-lonely-1", "You feel {~a_little} lonely.", "I felt {~a_little} lonely.", false, ""},

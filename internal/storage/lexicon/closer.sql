@@ -165,7 +165,7 @@ INSERT INTO slot_word VALUES
  ('phrase','closer-hair-child','The hair is in two plaits, one coming undone.','{}'),
  ('phrase','closer-hair-child','The hair is cut in a fringe, not quite level.','{}'),
  ('phrase','closer-hair-child','The hair is curly, with a leaf in it.','{}'),
- ('phrase','closer-hair-child','The hair is dark, and falls in both eyes.','{}'),
+ ('phrase','closer-hair-child','The hair is dark, and falls into the eyes.','{}'),
  ('phrase','closer-hair-child','The hair is fair, and was combed this morning.','{}'),
  ('phrase','closer-eyes-child','The eyes are brown and very round.','{}'),
  ('phrase','closer-eyes-child','The eyes are blue, and miss nothing.','{}'),

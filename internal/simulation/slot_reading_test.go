@@ -30,10 +30,7 @@ func TestEverySlottedLineReads(t *testing.T) {
 	})
 	lines := 0
 	for _, id := range ids {
-		bodies := []string{b.Phrases[id]}
-		if strings.HasPrefix(id, wordListPrefix) {
-			bodies = strings.Split(b.Phrases[id], "|") // A list's words, each read on its own.
-		}
+		bodies := strings.Split(b.Phrases[id], "|") // A list's words, or a line's choices, each read on its own.
 		for _, body := range bodies {
 			slots := wordSlot.FindAllStringSubmatchIndex(body, -1)
 			if len(slots) == 0 {
