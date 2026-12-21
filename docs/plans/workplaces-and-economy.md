@@ -315,7 +315,7 @@ When: with step 3 (the player's workplace from any place) and step 4 (choosing o
 
 "We should have a flower shop and an apothecary shop in the base game. We already have plants and stuff like this, so it adds another layer of flavour. I feel like it's just words in a db at this point."
 
-The florist is in every setting, but today it's a name and three wares. Each should be a place with something to do. This holds for every place on the list: **a place earns its row by doing something** in town.
+The florist is in every setting. It began with a name and three wares. Each should be a place with something to do. This holds for every place on the list: **a place earns its row by doing something** in town.
 
 **The florist:**
 - **Flowers from the town's own growing.** Garden plots and the planters supply it ([supply chains](supply-chains.md)), so its stock follows the season ([town calendar](town-calendar.md)) and a broken chain empties its buckets.
@@ -337,6 +337,64 @@ The florist is in every setting, but today it's a name and three wares. Each sho
   - [bug collecting](bug-collecting.md): its herb beds draw bees and butterflies;
   - hedge magic (pack): a natural place for charms;
   - [the newspaper](town-news.md): a column of the season's herbs.
+
+### Built and checked on florist-apothecary, step 12
+
+The florist takes seasonal cuttings from planter borders and spare home harvests.
+The herb shop has beds too. Where a greengrocer can send a carrier, the shelves
+wait for the delivery. Elsewhere the shops gather locally. A shortage can leave
+them empty. A pack that supplies its own routes keeps control of them.
+
+Both trades have shifts. People can shop for flowers, ask about them, arrange
+them, keep them in water, press them or offer them. Taste and timing affect
+acceptance. Warmth goes through the existing ties. A row can end a courtship.
+Birthdays and the town day use seeded dates in the current short year. Staff
+remember buyers they recognised and saw. The meanings and herb stories are
+original town lore, released under CC0 in the two shop files.
+
+The base herb shop has its own identity alongside the pharmacy and the
+hedge-magic shop. People can ask for a lesson, use their own herbs at a bench,
+prepare shop stock on shift and try tea, a draught or a tonic. A teacher can
+decline and can only teach what they know. Responses vary by person. Illness,
+the hospital, larger growing systems and newspaper work remain outside this step.
+
+**Play checks.** In new village and large-town saves I worked shifts at both
+shops, bought and offered flowers, brewed and drank a draught and a tonic,
+then reopened saves. The draught made the character sleepy. The tonic taken
+without a recent loss made no difference. That checks the circumstances,
+not a person with no response at all. Aisha declined a rose and Nora took it
+in the village. In the large town Linden welcomed a favourite. In another
+large town I saw Ingrid bring the bucket after an empty morning, then bought
+a rose. With hedge magic enabled, large seed 4 had both kinds of apothecary.
+In a separate browser session I tried the buttons at phone and desktop widths
+for asking, pressing, watering, preparing tea and drinking a draught.
+
+**Five days without a player** in each of four 24-person towns, seeds 11, 32,
+41 and 43, on 4a242d34. Residents bought four flowers or plants and seven
+herbs or remedies. There were 38 accepted flower gifts, including 11 favourites,
+11 quiet refusals and two rows. People arranged four apologies. They made
+eight teas, three draughts and four tonics, spilled 13 batches, took four
+remedies and received eight lessons. Garden flowers also pass between people,
+so gifts need no matching shop sale.
+
+**Checks and limits.** Build, vet and the final short tests passed for the
+simulation, word catalogue and terminal. The rebuilt catalogue matched the SQL.
+A save made on main opened with its original four garden crops and no new
+commands. The oldest save version stays at 279. In six alternating pairs of
+fresh village saves on seed 42, waiting from 5 am to 3 pm took a median
+1.43 seconds on main and 1.42 here, including reopening and closing the game.
+No other tests or town runs were running during that comparison.
+
+During development I corrected stock left marked for sale after brewing,
+shift timing at the bench, room wording and a change to existing job draws.
+The delivery and wilt checks passed twice separately after investigation.
+One intermediate run crashed inside Go during TestReadingThreeWeeks. Both
+isolated reruns passed. One private save reported a concurrent change during
+a walk. It reopened and the walk succeeded on retry. The cause is unknown.
+I did not witness a funeral wreath, a courtship starting or ending, staff
+naming a past buyer, a successful lesson as the player, a permanent shortage,
+or the later effects on sleep and grief in person. No full check or printout
+replay was run.
 
 ## More places and jobs (owner, 14 December 2026: "as many as we can think of")
 
