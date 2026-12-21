@@ -204,6 +204,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		if event.Kind == "item_taken_discreetly" {
 			b.fineWork(event.ActorID, event.Tick)
 		}
+	case "bucket_start", "bucket_pass", "bucket_watch", "bucket_slip", "bucket_done":
+		effect.entity = b.finishDrillTurn(*event)
 	case "herb_story":
 		effect.entity = b.Entities[event.ActorID]
 		effect.entity.LoreDay = townDay(event.Tick)

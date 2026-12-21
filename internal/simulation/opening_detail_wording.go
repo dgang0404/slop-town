@@ -16,7 +16,7 @@ var openingDetailPhraseIDs = []string{
 }
 
 func (b *Town) workplaceAgeLine(years string) string {
-	workplace := b.workplaceKind()
+	workplace := b.Workplace()
 	fallback := "The " + workplace + " has stood here for " + years + " years"
 
 	return b.fillPhrase("setting-town-workplace-age", fallback, map[string]string{

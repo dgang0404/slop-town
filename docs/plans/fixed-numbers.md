@@ -160,3 +160,5 @@ At least one kind lives in town when the setting has an eligible kind. The catal
 ActionFlowers identifies the single-turn command for arranging and caring for flowers. The existing daysPerSeason value is shared by dates and occasions so birthdays use the town's current year. A garden harvest provides one spare cutting alongside the grower's own plant.
 
 ActionHerbs names a single action at the bench, at the counter or with a carried remedy. A shop preparing a batch needs a portion of each ingredient and keeps one portion for sale. A sleeping draught can bring a poor night up to the middle of the existing sleep scale.
+
+ActionDrill names the command for one step of a practice drill. Each successful pass moves one bucket.

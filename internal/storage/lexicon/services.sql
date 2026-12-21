@@ -52,3 +52,20 @@ INSERT INTO slot_word VALUES
  ('phrase','motto','Leave a clean edge.','{"place":"builders-yard"}'),
  ('phrase','keepsake','a folding rule','{"place":"builders-yard"}'),
  ('phrase','keepsake','a worn marking gauge','{"place":"builders-yard"}');
+
+INSERT INTO pattern VALUES
+ ('drill-bell','The practice bell rings. The bucket drill is outside the station.'),
+ ('drill-start','You ring the practice bell for a bucket drill outside.'),
+ ('drill-ready','Buckets stand in a line outside for the drill.'),
+ ('drill-pass','You pass a full bucket down the line.'),
+ ('drill-slip','Water sloshes over your cuffs. Try that pass again.'),
+ ('drill-done','The last bucket reaches the far end. The drill is over.'),
+ ('drill-watch','You watch how the buckets change hands, one handle at a time.'),
+ ('drill-seen','Someone passes a bucket along the practice line.'),
+ ('drill-shaken','The sudden clang leaves you a little shaky.'),
+ ('drill-wait','There is no drill for you to do here just now.');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('drill start','ring the practice bell while on shift'),
+ ('drill respond','go out to the bucket line'),
+ ('drill pass','try passing a bucket down the line'),
+ ('drill watch','watch the bucket drill outside the station');

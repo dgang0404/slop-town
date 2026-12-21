@@ -606,6 +606,20 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if game := e.Payload.Contest; game != nil && primary.kind == "sport_watched" && primary.payload.Body == game.Name && nextTown.seesGame(actorID, *game) {
 				result.Message += "\n" + e.Payload.Body
 			}
+			if e.ActorID == actorID && e.Kind == "practice_bell" {
+				result.Message += "\n" + nextTown.phrase("drill-bell", "The practice bell rings.")
+				interrupted = true
+			}
+			if e.ActorID == actorID && e.Kind == "practice_startled" {
+				result.Message += "\n" + nextTown.phrase("drill-shaken", "The bell startles you.")
+			}
+			if e.ActorID != actorID && (e.Kind == "bucket_pass" || e.Kind == "bucket_done") && inReach(nextTown.Entities[e.ActorID].Placement.Cell, nextTown.Entities[actorID].Placement.Cell) {
+				key := "drill-seen"
+				if e.Kind == "bucket_done" {
+					key = "drill-done"
+				}
+				result.Message += "\n" + nextTown.phrase(key, "A bucket changes hands.")
+			}
 			if e.Kind == "tonic_eased" && e.ActorID == actorID {
 				result.Message += "\n" + nextTown.phrase("herb-lift", "The weight of the loss feels lighter.")
 			}
