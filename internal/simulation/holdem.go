@@ -234,11 +234,11 @@ func (b *Town) pokerOffered(id string) bool {
 	if b.Poker != nil || b.Euchre != nil || b.Bridge != nil || !b.canStake(id) {
 		return false
 	}
-	_, _, ok := b.cardTable(id)
+	at, _, ok := b.cardTable(id)
 	if !ok || !b.footballFree(id, b.now) {
 		return false
 	}
-	for _, other := range b.euchreCompany(id, b.Entities[id].Placement.Cell) {
+	for _, other := range b.euchreCompany(id, at) { // The table's company, as offerPoker deals to.
 		if b.canStake(other) && b.footballFree(other, b.now) {
 			return true
 		}
