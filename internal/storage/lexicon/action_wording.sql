@@ -2288,7 +2288,7 @@ INSERT INTO pattern VALUES
  ('words-hole','hole|gap|hollow|missing piece'),
  ('words-a_little','a little|faintly|slightly|a touch'),
  ('words-moment','moment|minute|instant|second'),
- ('words-fool','fool|idiot|dunce|clown'),
+ ('words-fool','fool|nitwit|dunce|clown'),
  ('words-out_of_sorts','out of sorts|on edge|ruffled|crotchety'),
  ('words-jaw','jaw|teeth|fists'),
  ('words-very_much','very much|dearly|badly|more than anything'),

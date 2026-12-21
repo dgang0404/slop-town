@@ -146,7 +146,7 @@ INSERT INTO pattern VALUES
  ('words-look_rough_voice','rough|hoarse|sing-song'),
  ('words-look_before','speaking|answering|saying anything important'),
  ('words-look_freckles','nose|cheeks|shoulders|backs of the hands|forehead'),
- ('words-look_scar_size','small|thin|pale|old'),
+ ('words-look_scar_size','small|thin|pale|faded'),
  ('words-look_scar_at','chin|lip|cheek|forehead|jaw|knuckles'),
  ('words-look_mole_at','high on one cheek|above the lip|on the neck|by one eye|on the chin'),
  ('words-look_gap','gap|small gap|wide gap'),

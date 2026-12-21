@@ -40,7 +40,7 @@ INSERT INTO pattern VALUES
 -- Haggling over a ware with whoever serves (loops.go). haggle_ware is set
 -- to the real ware before the talk starts; the list is only for reading.
 INSERT INTO pattern VALUES
- ('words-haggle_ware','that|this one'),
+ ('words-haggle_ware','thing'),
  ('words-haggle_open','What''s the best you can do on the {~haggle_ware}?|Is there any give in the price of the {~haggle_ware}?|That {~haggle_ware} looks a bit dear to me.'),
  ('words-haggle_open_yes','Depends what you had in mind.|Well, I might be able to do something.|Make me an offer.'),
  ('words-haggle_open_no','Price is on it. Take it or leave it.|We don''t haggle here, I''m afraid.'),
