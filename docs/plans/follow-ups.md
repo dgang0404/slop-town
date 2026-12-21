@@ -76,6 +76,19 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
 - **Asking after someone, built 21 December 2026** (`feel_back.go`). Someone who was told, in a check-in, that the other was having a hard time or worn out may ask after them an hour or more later, that day or the next: "You weren't yourself earlier. Feeling any better?" The answer is true to how they are now ("Better than I was. It's kind of you to ask." or "Still the same, I'm afraid."), and the one who asked closes it ("Glad to hear it." or "I'm around, if it helps."). Once for each time they were told. The player can ask after townsfolk this way from the talk menu (it comes first); townsfolk asking after the player waits for the player's own answer, as with threads. `TestAskingAfterSomeone`.
 - **Still to come in this part:** townsfolk asking after the player; a change someone sees in another (new clothes, a haircut, looking tired) remarked on and asked about later; a dish or a plan mentioned in other talk, not only threads, coming back; a worry that gets an ending the player may hear about.
 - **Conversation loops** (owner, 21 December 2026): threads that can go round more than four lines, a turn at a time, until one of the two ends it. First wanted for the grown-up pack's intimate evenings ([mods](mods.md#a-grown-up-mod)), which need follow-ups the same night, the next morning and on later days; the loop itself is a base-game mechanism and can serve long talks in the base game too, such as a heart-to-heart.
+- **Where else talk goes round** (owner, 21 December 2026: "any other spots … something that would typically go around and around in real life"). Each is a loop: a turn, an answer, and round again until one ends it, by the same mechanism, for townsfolk and the player alike:
+  - **A heart-to-heart** between close friends or family: one opens up, the other listens, asks, offers; it deepens or closes by trust and mood.
+  - **Arguing, and making up:** a disagreement that goes back and forth, heats or cools by each side's nature and shadow sides, and ends in a row, a stalemate or an apology; making up later is a loop of its own.
+  - **Haggling** at a shop or the market: offer, counter, a sigh, a last offer, until a deal or a walk-away (with money).
+  - **Catching up** with someone not seen for a while: "And how's your…?" round and round through family, work and news.
+  - **Banter and teasing** between friends, each line topping the last, until someone laughs or it goes too far.
+  - **Gossip,** one titbit leading to another, until one of them thinks better of it.
+  - **Flirting and a date's talk** in the base game (not explicit): going well or awkward, turn by turn.
+  - **Comforting someone grieving,** at their pace, saying little or a lot.
+  - **Planning something together:** a party, a trip, mending something, ideas going back and forth until it's settled or dropped.
+  - **Telling a story at the table,** with the listeners' interruptions, questions and "no!", until the end or until it's lost them.
+  - **A council debate,** motions and objections going round the table until a vote.
+  - **A long goodbye:** "Well, I'd better go…" and another thing to say, round again, as people do.
 - **After this part: check every slotted word** (owner, 21 December 2026). Once the conversation words and nested slots are done, go through every word list and every line with slots to make sure each word reads right in each line it can fill, so no slot makes a sentence incoherent. A test that fills every slotted line with each of its words, for reading, as part of that check.
 
 ## Notes on easy, and "One moment…" (owner, 21 December 2026)
