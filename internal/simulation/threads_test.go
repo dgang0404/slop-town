@@ -56,7 +56,8 @@ func TestConversationThreads(t *testing.T) {
 	for day := range int64(12) {
 		b.now += day * minutesPerDay
 		c := b.threadChoices(a, z)
-		if len(c) == 0 {
+		if len(c) == 0 || strings.HasPrefix(c[0].Line.Topic, threadBackTopic) {
+			withTraits(b, a, func(e *SpatialEntity) { e.ThreadBack = nil }) // Coming back to one: TestComingBackToAThread.
 			continue
 		}
 		y := b.threadTalk(a, z, c[0]).payload.Dialogue
@@ -157,6 +158,69 @@ func TestATownspersonOpensAThread(t *testing.T) {
 		t.Fatalf("the last word didn't end it: %s %q", r.Status, r.Message)
 	}
 	if err := c.town.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Someone who asked more in a warm thread comes back to it on a later day,
+// within a week: the other says whether it happened, the player in their
+// own words.
+func TestComingBackToAThread(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	me := b.playerID()
+	a := ""
+	for _, id := range b.townsfolkIDs() {
+		if b.knowsForTalk(id, me) && !b.isChild(id) {
+			a = id
+			break
+		}
+	}
+	z := b.TownsfolkID(1)
+	if z == a {
+		z = b.TownsfolkID(2)
+	}
+	if a == "" {
+		t.Skip("nobody knows the player in this town")
+	}
+	keep := map[string]string{}
+	b.threadLine("plans", "reply_warm", "k", keep)
+	b.keepToComeBack(a, z, "plans", keep)
+	if c := b.threadChoices(a, z); len(c) > 0 && strings.HasPrefix(c[0].Line.Topic, threadBackTopic) {
+		t.Fatal("came back to it the same day")
+	}
+	b.now += minutesPerDay
+	c := b.threadChoices(a, z)
+	if len(c) == 0 || !strings.HasPrefix(c[0].Line.Topic, threadBackTopic) || !strings.Contains(c[0].Words, keep["thread_plan"]) {
+		t.Fatal("didn't come back to it, or lost its words:", c, keep)
+	}
+	x := b.threadTalk(a, z, c[0]).payload.Dialogue
+	if x.Reply == "" || b.Entities[a].ThreadBack != nil {
+		t.Fatalf("not answered, or kept after: %+v", x)
+	}
+	t.Log(x.Words, "/", x.Reply)
+	// With the player, who answers.
+	b.keepToComeBack(a, me, "food", keep)
+	b.now += minutesPerDay
+	b.threadTalk(a, me, b.threadChoices(a, me)[0])
+	if th := b.Entities[me].Thread; th == nil || th.Step != "back" {
+		t.Fatal("the player wasn't left to answer")
+	}
+	answers := b.threadChoices(me, a)
+	if len(answers) != 2 || answers[0].Line != ThreadBackLine {
+		t.Fatal("no answer to choose:", answers)
+	}
+	b.threadTalk(me, a, answers[1])
+	if b.Entities[me].Thread != nil {
+		t.Fatal("the answer didn't end it")
+	}
+	b.now += threadBackDays * minutesPerDay
+	b.keepToComeBack(a, z, "news", keep)
+	b.now += (threadBackDays + 1) * minutesPerDay
+	if c := b.threadChoices(a, z); len(c) > 0 && strings.HasPrefix(c[0].Line.Topic, threadBackTopic) {
+		t.Fatal("came back to it after a week")
+	}
+	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
 }

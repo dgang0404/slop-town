@@ -54,4 +54,20 @@ INSERT INTO pattern VALUES
  ('words-thread_food_on_curious','Oh, {~thread_dish}? You''ll have to tell me how it''s done.|That sounds good. Is it hard to get right?'),
  ('words-thread_food_on_shrug','Fair enough.|Sounds about right.'),
  ('words-thread_food_last_warm','It''s easier than it looks.|I''ll write it down for you.|Come round and try some.'),
- ('words-thread_food_last_cool','It''s only food.|Mm.|We''ll see.');
+ ('words-thread_food_last_cool','It''s only food.|Mm.|We''ll see.'),
+ -- Coming back to it on a later day: did it happen?
+ ('words-thread_plans_back_open','So, did you get to {~thread_plan}?|Did you ever get to {~thread_plan}?'),
+ ('words-thread_plans_back_done','I did! It was just what I needed.|I did, and you should have come.'),
+ ('words-thread_plans_back_not','I never got round to it.|Something came up. Next time.'),
+ ('words-thread_news_back_open','Did anyone ever get to the bottom of {~thread_news_thing}?|Any more about {~thread_news_thing}?'),
+ ('words-thread_news_back_done','They did, in the end. Nothing to it, really.|It''s all sorted now, so they say.'),
+ ('words-thread_news_back_not','Not that I''ve heard.|Still a mystery.'),
+ ('words-thread_remember_back_open','I''ve been asking about the {~thread_old}, you know.|I can''t stop thinking about the {~thread_old} since we talked.'),
+ ('words-thread_remember_back_done','Have you? You''ll have to tell me what you find.|Me neither. We should go and look.'),
+ ('words-thread_remember_back_not','Some things are best left in the past.|I''d forgotten all about it.'),
+ ('words-thread_work_back_open','How''s work been since the {~thread_work_thing}?'),
+ ('words-thread_work_back_done','Calmer, thank goodness.|Back to normal, near enough.'),
+ ('words-thread_work_back_not','Worse, if anything.|Don''t get me started.'),
+ ('words-thread_food_back_open','Did you ever have {~thread_dish} again?'),
+ ('words-thread_food_back_done','I did. Better the second time.|Every week now, near enough.'),
+ ('words-thread_food_back_not','No, I''ve gone off it.|Not yet. Soon.');

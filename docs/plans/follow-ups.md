@@ -71,7 +71,8 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
 - **Townsfolk open threads with the player too, built 21 December 2026.** Someone who knows the player may open one in passing. The player answers in their own words: a reply (warm or cool, the warm first in the talk menu), then the townsperson leads on, asking more by their curiosity and outgoingness only if the reply was warm, then the player's last word. `TestATownspersonOpensAThread`; `TestAThreadInPlay` covers the player's own opener through the coordinator.
 - **Threads in older saves:** a save keeps the words it was made with, so threads show in towns made from 21 December 2026 on; an older save opens without them.
 - **Two more kinds, built 21 December 2026:** work and food, five in all. Weather is left to the weather's own lines, so a thread never talks of rain on a dry day.
-- **Still to come in this part:** things said that come back later: a promise kept or forgotten, a worry that gets an ending, a question answered days later.
+- **Coming back to a thread, built 21 December 2026.** Whoever asked more in a warm thread keeps it, and on a later day within a week (`threadBackDays`) may come back to it with the same person, keeping its words: "So, did you get to fix that door at last?" The other answers whether it happened, by a check with their carefulness ("I did, and you should have come." or "Something came up. Next time."), so a plan is kept or forgotten; the player answers in their own words, the "it happened" answer first. Townsfolk and the player alike, either way round. `TestComingBackToAThread`.
+- **Still to come in this part:** a worry shared that gets an ending the player may hear about, and things said in other talk (not only threads) coming back.
 
 ## Notes on easy, and "One moment…" (owner, 21 December 2026)
 
