@@ -48,3 +48,44 @@ func TestAskingAfterSomeone(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A townsperson asks after the player, who answers in their own words.
+func TestATownspersonAsksAfterThePlayer(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	me := b.playerID()
+	a := ""
+	for _, id := range b.townsfolkIDs() {
+		if b.knowsForTalk(id, me) && !b.isChild(id) {
+			a = id
+			break
+		}
+	}
+	if a == "" {
+		t.Skip("nobody knows the player")
+	}
+	if b.Notebooks == nil {
+		b.Notebooks = map[string][]NotebookEntry{}
+	}
+	b.Notebooks[a] = append(slices.Clone(b.Notebooks[a]), NotebookEntry{Tick: b.now, Subject: me, Action: ActionSpeak, Condition: needsSeat})
+	b.now += feelBackAfter
+	c, ok := b.feelBackChoice(a, me)
+	if !ok {
+		t.Fatal("didn't ask after the player")
+	}
+	if x := b.feelBack(a, me, c).payload.Dialogue; x.Reply != "" {
+		t.Fatal("answered for the player:", x.Reply)
+	}
+	answers := b.feelAnswers(me, a)
+	if len(answers) != 2 || answers[0].Line != FeelBetterLine {
+		t.Fatal("no answer to choose:", answers)
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	x := b.feelAnswer(me, a, answers[1]).payload.Dialogue
+	if x.Words == "" || x.Reply == "" || b.Entities[me].Thread != nil {
+		t.Fatalf("the answer didn't close it: %+v", x)
+	}
+	t.Log(c.Words, "/", x.Words, "/", x.Reply)
+}

@@ -40,9 +40,10 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	}
 	choices = append(choices, b.tellingChoices(id, other)...) // telling.go
 	choices = append(choices, b.threadChoices(id, other)...)  // threads.go
-	if c, ok := b.feelBackChoice(id, other); ok && other != b.playerID() {
+	if c, ok := b.feelBackChoice(id, other); ok {
 		choices = append([]DialogueChoice{c}, choices...) // Asking after them comes first (feel_back.go).
 	}
+	choices = append(b.feelAnswers(id, other), choices...) // Answering when asked after.
 	choices = append(choices, b.bondChoices(id, other)...)
 	return append(choices, b.jokeChoices(id, other)...)
 }
@@ -79,6 +80,9 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if c.Line.Topic == "feel-back" {
 		return b.feelBack(id, other, c) // feel_back.go
+	}
+	if strings.HasPrefix(c.Line.Topic, feelReply) {
+		return b.feelAnswer(id, other, c)
 	}
 	if threadTalkLine(c.Line) {
 		return b.threadTalk(id, other, c) // threads.go

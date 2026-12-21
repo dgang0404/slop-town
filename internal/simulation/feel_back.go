@@ -13,7 +13,15 @@ import (
 // better?" The answer is true to how they feel now, and the one who asked
 // has a word to close it. Once for each time they were told.
 
-const feelBackAfter = 60 // Minutes before it's worth asking after someone again.
+const (
+	feelBackAfter = 60 // Minutes before it's worth asking after someone again.
+	feelKind      = "feel"
+	feelReply     = "feel-back-reply/" // The player's answer when asked after: better or still.
+)
+
+// FeelBetterLine is the player's answer, better, when someone asks after
+// them, offered first.
+var FeelBetterLine = SpeechLine{Topic: feelReply + "better", Intent: "personal", Tone: "plain"}
 
 var feelBackIDs = []string{"words-feel_back_shaken", "words-feel_back_worn", "words-feel_back_better", "words-feel_back_still", "words-feel_back_glad", "words-feel_back_offer", "feel-back-earlier", "feel-back-yesterday"}
 
@@ -79,8 +87,50 @@ func (b *Town) feelBack(id, other string, c DialogueChoice) spatialEffect {
 	e := b.Entities[id]
 	e.AskedAfter = setDay(e.AskedAfter, other, told.Tick)
 	b.Entities[id] = e
+	if other == b.playerID() { // The player answers in their own words.
+		p := b.Entities[other]
+		p.Thread = &TalkThread{With: id, Kind: feelKind, Step: feelKind, Key: key, At: b.now}
+		b.Entities[other] = p
+		effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: b.feelBackWords(id, other, told)})
+		effect.entity = e
+		return effect
+	}
 	x := Exchange{Statement: c.Line, Words: b.feelBackWords(id, other, told), Reply: b.pickWord(reply, key), ThreadOn: b.pickWord(close, key)}
 	effect := b.socialEffect(id, other, x)
 	effect.entity = e
 	return effect
 }
+
+// feelAnswers are the player's answers when someone has asked after them.
+func (b *Town) feelAnswers(id, other string) []DialogueChoice {
+	t := b.Entities[id].Thread
+	if t == nil || t.Step != feelKind || t.With != other || b.now-t.At > threadFresh {
+		return nil
+	}
+	return []DialogueChoice{
+		{Line: FeelBetterLine, Words: b.pickWord("feel_back_better", t.Key)},
+		{Line: SpeechLine{Topic: feelReply + "still", Intent: "personal", Tone: "plain"}, Words: b.pickWord("feel_back_still", t.Key)},
+	}
+}
+
+// feelAnswer is the player's answer; the one who asked closes it.
+func (b *Town) feelAnswer(id, other string, c DialogueChoice) spatialEffect {
+	e := b.Entities[id]
+	t := e.Thread
+	if t == nil || t.Step != feelKind || t.With != other {
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
+	}
+	how, _ := strings.CutPrefix(c.Line.Topic, feelReply)
+	close := "feel_back_offer"
+	if how == "better" {
+		close = "feel_back_glad"
+	}
+	e.Thread = nil
+	b.Entities[id] = e
+	effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: b.pickWord("feel_back_"+how, t.Key), Reply: b.pickWord(close, t.Key)})
+	effect.entity = e
+	return effect
+}
+
+// feelAnswerLine reports whether a talk line answers being asked after.
+func feelAnswerLine(line SpeechLine) bool { return strings.HasPrefix(line.Topic, feelReply) }

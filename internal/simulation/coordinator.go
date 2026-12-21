@@ -727,6 +727,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					if strings.HasPrefix(e.Payload.Dialogue.Statement.Topic, threadTopic) {
 						result.TalkWith, result.TalkAbout = e.ActorID, ThreadReplyLine // A thread opened with them, to answer (threads.go).
 					}
+					if e.Payload.Dialogue.Statement.Topic == "feel-back" {
+						result.TalkWith, result.TalkAbout = e.ActorID, FeelBetterLine // Asked after: theirs to answer (feel_back.go).
+					}
 					if strings.HasPrefix(e.Payload.Dialogue.Statement.Topic, threadBackTopic) {
 						result.TalkWith, result.TalkAbout = e.ActorID, ThreadBackLine // Asked whether it happened (threads.go).
 					}
