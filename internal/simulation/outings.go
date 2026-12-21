@@ -320,6 +320,10 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if err != nil {
 		return nil, nil, err
 	}
+	events, err = b.advanceShiftMoments(primary, events, clock) // shift_moments.go
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, action := range events[before:] {
 		heard = b.soundsDuringAction(heard, primary, action)
 	}

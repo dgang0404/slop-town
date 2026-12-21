@@ -125,6 +125,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			if b.familiarGreeting(actorID, target.Ref) {
 				offer(ActionGreet, args)
 			}
+			if b.handOffered(actorID, target.Ref) {
+				offer(ActionAskHand, args) // shift_moments.go
+			}
 			if !b.familiar(target.Ref, actorID) {
 				offer(ActionIntroduce, args)
 			}
@@ -267,6 +270,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	if b.kitchenOffered(actorID) {
 		add(ActionKitchen, ActionArgs{}) // council_kitchen.go
+	}
+	if b.Entities[actorID].HandAsk != "" {
+		add(ActionPitchIn, ActionArgs{}) // shift_moments.go
 	}
 	if b.standOffered(actorID) {
 		add(ActionCouncil, ActionArgs{Body: "stand"}) // council_seat.go

@@ -306,6 +306,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-dominoes", "There is no table free for dominoes.")
 		}
 		return b.planDominoes(view.ObserverID, args.Body) // dominoes.go
+	case ActionPitchIn:
+		return b.planPitchIn(view.ObserverID) // shift_moments.go
 	case ActionKitchen:
 		if args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-kitchen", "The kitchen at the hall isn't serving just now.")
@@ -394,7 +396,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-use-args", "Choose one thing to use.")
 		}
 
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionApproach, ActionHide, ActionAttack, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionAttack, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -461,6 +463,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionRead {
 		return b.read(view.ObserverID, actor, args.Target)
+	}
+	if action == ActionAskHand {
+		return b.planAskHand(view.ObserverID, args.Target) // shift_moments.go
 	}
 	if action == ActionGreet {
 		effect, failure := b.greet(view, args.Target)
