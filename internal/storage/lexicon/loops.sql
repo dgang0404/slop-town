@@ -57,3 +57,34 @@ INSERT INTO pattern VALUES
  ('words-haggle_end_back','Any time.|You know where I am.|Pleasure doing business.'),
  ('words-haggle_closes','That''s my last word on it.|I''ve gone as low as I''m going.'),
  ('words-haggle_deal','And that''s as low as I go.|Don''t tell anyone I did that.|We''ve a deal, then.');
+-- Gossip about someone both know (loops.go). gossip_who and gossip_with are
+-- set to real names before the talk starts, and what's dished is true of
+-- them: gossip_dish_row a real falling-out, _fond a real friend, or their
+-- nature. The two name lists are only for reading.
+INSERT INTO pattern VALUES
+ ('words-gossip_who','you know who'),
+ ('words-gossip_with','someone'),
+ ('words-gossip_open','Can I tell you something about {~gossip_who}?|You''ll never guess about {~gossip_who}.|Have you heard the latest on {~gossip_who}?'),
+ ('words-gossip_open_yes','Ooh, go on.|Tell me everything.|I''m all ears.'),
+ ('words-gossip_open_no','I''d rather not, if it''s about someone.|Leave it, eh?'),
+ ('words-gossip_dish_row','{~gossip_who} and {~gossip_with} have fallen out, you know.|I hear {~gossip_who} isn''t speaking to {~gossip_with}.|There''s been words between {~gossip_who} and {~gossip_with}.'),
+ ('words-gossip_dish_fond','{~gossip_who} has a real soft spot for {~gossip_with}.|Have you noticed {~gossip_who} and {~gossip_with} are thick as thieves?|{~gossip_who} lights up whenever {~gossip_with} walks in.'),
+ ('words-gossip_dish_outgoing','{~gossip_who} could talk the hind legs off a donkey.|Ever tried to get a word in with {~gossip_who}?|{~gossip_who} knows everybody''s business, I swear.'),
+ ('words-gossip_dish_introverted','You never see {~gossip_who} at anything, do you?|Nobody really knows {~gossip_who}, do they?|{~gossip_who} hardly says two words to anyone.'),
+ ('words-gossip_dish_row_lean','No! Since when?|I wondered why things were frosty.|Well, that explains a lot.'),
+ ('words-gossip_dish_row_prim','That''s between the two of them.|I don''t think that''s ours to talk about.'),
+ ('words-gossip_dish_fond_lean','I had noticed that, now you say it.|Aww. Good for them.|I knew it!'),
+ ('words-gossip_dish_fond_prim','Let them be.|And what of it?'),
+ ('words-gossip_dish_outgoing_lean','Oh, don''t I know it.|Ha! Once they start, there''s no stopping them.|I''ve lost whole afternoons that way.'),
+ ('words-gossip_dish_outgoing_prim','I like a bit of chat, myself.|There are worse things.'),
+ ('words-gossip_dish_introverted_lean','Funny you should say that. I''ve always wondered.|Still waters, eh?|I''ve never had more than a nod out of them.'),
+ ('words-gossip_dish_introverted_prim','Some people like their peace.|Nothing wrong with keeping quiet.'),
+ ('words-gossip_ask','What do you make of {~gossip_who}, honestly?|Have you heard anything about {~gossip_who}?|Between you and me, what''s {~gossip_who} really like?'),
+ ('words-gossip_ask_lean','Oh, I could tell you a thing or two.|Between us? Ask me again over a cup of tea.|Funny you should ask.'),
+ ('words-gossip_ask_prim','I''d rather not talk about people behind their backs.|I''ve no complaints.'),
+ ('words-gossip_defend','Mind you, {~gossip_who} has always been decent to me.|Still, you can''t help liking {~gossip_who}.|In fairness, {~gossip_who} means well.'),
+ ('words-gossip_defend_lean','That''s true, to be fair.|Oh, there''s no harm in them.|No, I''ve nothing against {~gossip_who} really.'),
+ ('words-gossip_defend_prim','Well, you would say that.|That''s not what I''ve heard.'),
+ ('words-gossip_end','Anyway, you didn''t hear it from me.|Mum''s the word, eh?|I''ve said too much already.'),
+ ('words-gossip_end_back','My lips are sealed.|Not a word.|Our secret.'),
+ ('words-gossip_closes','I don''t want to hear any more.|That''s enough of that.');

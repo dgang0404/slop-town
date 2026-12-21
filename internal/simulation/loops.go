@@ -52,7 +52,24 @@ var loopKinds = map[string]loopKind{
 	"catch":  {words: "catch_", moves: []string{"family", "work", "news", "end"}, good: "chatty", bad: "short"},
 	"tease":  {words: "banter_", moves: []string{"tease", "top", "backhand", "end"}, good: "laugh", bad: "stung"},
 	"haggle": {words: "haggle_", moves: []string{"offer", "reason", "leave", "end"}, good: "give", bad: "firm"},
+	"gossip": {words: "gossip_", moves: []string{"dish", "ask", "defend", "end"}, good: "lean", bad: "prim"},
 }
+
+// gossipFacts are what gossip can say about someone, each true of them: a
+// row, a friend, or their nature, one of the two kept for every talk.
+var gossipFacts = []string{"row", "fond", "outgoing", "introverted"}
+
+// moveList is the word list a move's lines come from: the kind's own, but
+// what gossip dishes depends on what's true of the one talked about.
+func moveList(l *TalkLoop, move string) string {
+	if l.Kind == "gossip" && move == "dish" {
+		return "gossip_dish_" + l.Keep[gossipFactKey]
+	}
+	return loopKinds[l.Kind].words + move
+}
+
+// gossipFactKey keeps which fact gossip is about; its "!" never fills a slot.
+const gossipFactKey = "!fact"
 
 // Haggled is what a buyer haggled off a ware at a shop, for that town day.
 type Haggled struct {
@@ -62,7 +79,7 @@ type Haggled struct {
 }
 
 // loopOrder is the order loops are offered in.
-var loopOrder = []string{"heart", "catch", "tease", "haggle", "row"}
+var loopOrder = []string{"heart", "catch", "tease", "gossip", "haggle", "row"}
 
 var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
@@ -76,12 +93,19 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 func loopListIDs() []string {
 	ids := slices.Clone(loopIDs)
 	ids = append(ids, "words-catch_kin", "words-catch_titbit", "words-banter_thing", "words-banter_look")
-	ids = append(ids, "words-haggle_ware", "words-haggle_deal")
-	for _, kind := range []string{"catch", "tease", "haggle"} {
+	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with")
+	for _, fact := range gossipFacts {
+		ids = append(ids, "words-gossip_dish_"+fact, "words-gossip_dish_"+fact+"_lean", "words-gossip_dish_"+fact+"_prim")
+	}
+	for _, kind := range []string{"catch", "tease", "haggle", "gossip"} {
 		k := loopKinds[kind]
 		ids = append(ids, "words-"+k.words+"open", "words-"+k.words+"open_yes", "words-"+k.words+"open_no", "words-"+k.words+"end_back", "words-"+k.words+"closes")
 		for _, m := range k.moves {
 			ids = append(ids, "words-"+k.words+m)
+			if m == "dish" && kind == "gossip" {
+				ids = ids[:len(ids)-1] // Its lines are by fact, above.
+				continue
+			}
 			if m != "end" {
 				ids = append(ids, "words-"+k.words+m+"_"+k.good, "words-"+k.words+m+"_"+k.bad)
 			}
@@ -141,8 +165,46 @@ func (b *Town) mayOpen(kind, id, other string) bool {
 		return b.fond(id, other) && b.Entities[id].Outgoing >= traitMiddle && b.isChild(id) == b.isChild(other)
 	case "haggle":
 		return b.haggleWare(id, other) != ""
+	case "gossip":
+		who, _, _ := b.gossipAbout(id, other)
+		return who != ""
 	}
 	return false
+}
+
+// gossipAbout is who two people could gossip about, someone both know,
+// seeded on the day, with something true to say of them: a row with
+// someone, someone they're fond of, or else their nature; and that other
+// one, for a row or a friend.
+func (b *Town) gossipAbout(id, other string) (who, fact, with string) {
+	if !b.knowsForTalk(id, other) || b.isChild(id) != b.isChild(other) {
+		return "", "", ""
+	}
+	var known []string
+	for _, s := range b.townsfolkIDs() {
+		if s != id && s != other && !b.Entities[s].Dead && !b.Entities[s].Gone && b.knowsForTalk(id, s) && b.knowsForTalk(other, s) {
+			known = append(known, s)
+		}
+	}
+	if len(known) == 0 {
+		return "", "", ""
+	}
+	who = known[seededSample(b.Seed, "gossip/"+id+"/"+other, uint64(townDay(b.now)))%uint64(len(known))]
+	s := b.Entities[who]
+	for _, x := range slices.Sorted(maps.Keys(s.Rows)) {
+		if x != id && x != other {
+			return who, "row", x
+		}
+	}
+	for _, x := range slices.Sorted(maps.Keys(s.Affection)) {
+		if x != id && x != other && b.fond(who, x) && b.Entities[x].Kind == Actor {
+			return who, "fond", x
+		}
+	}
+	if s.Outgoing >= traitMiddle {
+		return who, "outgoing", ""
+	}
+	return who, "introverted", ""
 }
 
 // haggleWare is the ware someone could haggle over with whoever serves the
@@ -172,8 +234,15 @@ func (b *Town) haggleWare(id, other string) string {
 // loopKeep is what a loop starts with in its keep: a haggle, the ware.
 func (b *Town) loopKeep(kind, id, other string) map[string]string {
 	keep := map[string]string{}
-	if kind == "haggle" {
+	switch kind {
+	case "haggle":
 		keep["haggle_ware"] = b.haggleWare(id, other)
+	case "gossip":
+		who, fact, with := b.gossipAbout(id, other)
+		keep["gossip_who"], keep[gossipFactKey], keep["!who"] = b.shortName(who), fact, who
+		if with != "" {
+			keep["gossip_with"] = b.shortName(with)
+		}
 	}
 	return keep
 }
@@ -220,10 +289,10 @@ func (b *Town) loopChoices(id, other string) []DialogueChoice {
 		k := loopKinds[l.Kind]
 		var choices []DialogueChoice
 		for _, move := range k.moves {
-			if move != "end" && (l.Turn >= loopMost || b.usedUp(k.words+move, l.Keep)) {
+			if move != "end" && (l.Turn >= loopMost || b.usedUp(moveList(l, move), l.Keep)) {
 				continue // It has gone round enough, or there's nothing more of that to say.
 			}
-			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + l.Kind + "/" + move, Intent: "personal", Tone: "plain"}, Words: b.loopWords(k.words+move, l.Key, l.Turn, maps.Clone(l.Keep))})
+			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + l.Kind + "/" + move, Intent: "personal", Tone: "plain"}, Words: b.loopWords(moveList(l, move), l.Key, l.Turn, maps.Clone(l.Keep))})
 		}
 		return choices
 	}
@@ -272,6 +341,15 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 		if move == "top" {
 			bonus-- // Topping them is riskier.
 		}
+	case "gossip":
+		bonus += modifier(o.Outgoing) - modifier(o.Careful) // The careful don't care for it.
+		who := l.Keep["!who"]
+		switch {
+		case move == "dish" && b.fond(other, who):
+			bonus -= 4 // They won't hear it of a friend.
+		case move == "defend" && b.fond(other, who):
+			bonus += 3
+		}
 	case "haggle":
 		bonus -= l.Good + modifier(o.Careful) // Each give is harder; the careful mind the takings.
 		switch move {
@@ -288,13 +366,13 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 // answer, and how the talk stands after it. done is true when it's over.
 func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, reply string, done bool) {
 	k := loopKinds[l.Kind]
-	words = b.loopWords(k.words+move, l.Key, l.Turn, l.Keep)
+	words = b.loopWords(moveList(l, move), l.Key, l.Turn, l.Keep)
 	if move == "end" {
 		return words, b.loopWords(k.words+"end_back", l.Key, l.Turn, l.Keep), true
 	}
 	if b.goesWell(l, id, other, move) {
 		l.Good++
-		reply = b.loopWords(k.words+move+"_"+k.good, l.Key, l.Turn, l.Keep)
+		reply = b.loopWords(moveList(l, move)+"_"+k.good, l.Key, l.Turn, l.Keep)
 		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
 			done = true
@@ -305,7 +383,7 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		}
 	} else {
 		l.Bad++
-		reply = b.loopWords(k.words+move+"_"+k.bad, l.Key, l.Turn, l.Keep)
+		reply = b.loopWords(moveList(l, move)+"_"+k.bad, l.Key, l.Turn, l.Keep)
 		if l.Bad >= 2 {
 			reply += " " + b.loopWords(k.words+"closes", l.Key, l.Turn, l.Keep)
 			done = true
@@ -325,6 +403,12 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		b.warmTo(other, id)
 	case l.Kind == "tease" && l.Bad >= 2:
 		b.coolTo(other, id) // It went too far.
+	case l.Kind == "gossip" && l.Good >= loopDeep:
+		b.warmTo(id, other) // Shared confidences.
+		b.warmTo(other, id)
+		if who := l.Keep["!who"]; b.Entities[id].Affection[who] == 0 && who != "" {
+			b.coolTo(other, who) // Gossip from someone who doesn't like them sours the listener a little.
+		}
 	case l.Kind == "haggle" && l.Good > 0:
 		e := b.Entities[id] // What they gave stands for the day, even if it ended badly.
 		e.Haggled = &Haggled{Shop: e.Placement.Cell.FloorID, Ware: l.Keep["haggle_ware"], Day: townDay(b.now), Off: l.Good * haggleOff}
@@ -418,12 +502,20 @@ func (b *Town) loopMove(id string, l *TalkLoop, i int) string {
 		case l.Bad > 0 && pick == 2:
 			move = "concede"
 		}
+	case "gossip":
+		move = "dish"
+		switch {
+		case pick == 0 && i < 2:
+			move = "ask"
+		case i > 0 && pick == 2 && b.fond(id, l.Keep["!who"]):
+			move = "defend" // Only for someone they like, and after something's been said.
+		}
 	default:
 		move = loopKinds[l.Kind].moves[(int(pick)+i)%3]
 	}
 	k := loopKinds[l.Kind]
 	for _, m := range k.moves { // Something left to say, or end it.
-		if !b.usedUp(k.words+move, l.Keep) {
+		if !b.usedUp(moveList(l, move), l.Keep) {
 			break
 		}
 		move = m
@@ -438,7 +530,7 @@ func (b *Town) loopThrough(id, other string, l *TalkLoop, x *Exchange) {
 	i := 0
 	for ; i < turns; i++ {
 		move := b.loopMove(id, l, i)
-		if move == "end" || b.usedUp(loopKinds[l.Kind].words+move, l.Keep) {
+		if move == "end" || b.usedUp(moveList(l, move), l.Keep) {
 			break // Said all they have to say.
 		}
 		words, reply, done := b.loopRound(id, other, l, move)

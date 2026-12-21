@@ -323,3 +323,64 @@ func TestHaggling(t *testing.T) {
 		t.Fatal("no seller ever gave a little")
 	}
 }
+
+// Gossip is about someone both know, and what's said of them is true: a
+// real row, a real friend, or their nature (loops.go).
+func TestGossipIsTrue(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	// Give someone a row, so a row can come up.
+	for _, p := range [][2]string{{folk[2], folk[3]}, {folk[3], folk[2]}} {
+		e := b.Entities[p[0]]
+		e.Rows = setDay(e.Rows, p[1], townDay(b.now)+1)
+		b.Entities[p[0]] = e
+	}
+	facts := map[string]int{}
+	for n := 0; n < len(folk)*len(folk) && len(facts) < 3; n++ {
+		a, z := folk[n/len(folk)], folk[n%len(folk)]
+		if a == z || !b.mayOpen("gossip", a, z) {
+			continue
+		}
+		who, fact, with := b.gossipAbout(a, z)
+		switch fact {
+		case "row":
+			if _, ok := b.Entities[who].Rows[with]; !ok {
+				t.Fatal("gossip of a row that never was")
+			}
+		case "fond":
+			if !b.fond(who, with) {
+				t.Fatal("gossip of a friendship that isn't")
+			}
+		case "outgoing", "introverted":
+			if (b.Entities[who].Outgoing >= traitMiddle) != (fact == "outgoing") {
+				t.Fatal("gossip gets their nature wrong")
+			}
+		}
+		x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "gossip/open", Intent: "personal"}}).payload.Dialogue
+		all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+		if strings.Contains(all, "{") || strings.Contains(all, "_") || strings.Contains(all, "you know who") || strings.Contains(all, "!") && strings.Contains(all, "!fact") {
+			t.Fatal("an unfilled slot:", all)
+		}
+		if !strings.Contains(x.Words, b.shortName(who)) {
+			t.Fatal("gossip opened without naming who:", x.Words, b.shortName(who))
+		}
+		for _, line := range x.Loop {
+			if strings.Contains(line, "fallen out") || strings.Contains(line, "soft spot") {
+				if !strings.Contains(line, b.shortName(with)) {
+					t.Fatal("a row or friend without the other's name:", line)
+				}
+			}
+		}
+		if x.Loop[0] != "" {
+			facts[fact]++
+			t.Log(fact+":", all)
+		}
+	}
+	if len(facts) < 2 {
+		t.Fatal("gossip only ever said one kind of thing:", facts)
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
