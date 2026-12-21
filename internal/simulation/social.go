@@ -44,6 +44,11 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		choices = append([]DialogueChoice{c}, choices...) // Asking after them comes first (feel_back.go).
 	}
 	choices = append(b.feelAnswers(id, other), choices...) // Answering when asked after.
+	if l := b.Entities[id].Loop; l != nil && l.With == other {
+		choices = append(b.heartChoices(id, other), choices...) // A heart-to-heart under way comes first (loops.go).
+	} else if other != b.playerID() || id == b.playerID() {
+		choices = append(choices, b.heartChoices(id, other)...)
+	}
 	choices = append(choices, b.bondChoices(id, other)...)
 	return append(choices, b.jokeChoices(id, other)...)
 }
@@ -77,6 +82,9 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if telling(c.Line.Topic) {
 		return b.tellingExchange(id, other, c)
+	}
+	if loopLine(c.Line) {
+		return b.heartTalk(id, other, c) // loops.go
 	}
 	if c.Line.Topic == "feel-back" {
 		return b.feelBack(id, other, c) // feel_back.go

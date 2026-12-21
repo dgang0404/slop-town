@@ -28,41 +28,42 @@ type DialogueChoice struct {
 // Exchange keeps player-facing lines or the intent of a background conversation.
 // Each report source points into the notebook of the person who spoke.
 type Exchange struct {
-	Delivery      string        `json:",omitempty"`
-	Reception     string        `json:",omitempty"`
-	Words         string        `json:",omitempty"`
-	Reply         string        `json:",omitempty"`
-	Gesture       string        `json:",omitempty"` // What the one replying does as they answer, such as “shrugs” (reply_gestures.go).
-	SpeakerSource uint64        `json:",omitempty"`
-	ReplySource   uint64        `json:",omitempty"`
-	ContactGiver  string        `json:"AddressGiver,omitempty"`
-	Number        string        `json:",omitempty"`
-	Address       string        `json:",omitempty"`
-	Question      SpeechLine    `json:",omitzero"`
-	Statement     SpeechLine    `json:",omitzero"`
-	Condition     workCondition `json:",omitempty"`
-	Open          bool          `json:",omitempty"` // The question was heard. The person asked has not answered.
-	ThreadOn      string        `json:",omitempty"` // A thread talked through: the line leading on after the reply (threads.go).
-	ThreadLast    string        `json:",omitempty"` // And the last word.
-	Fragment      bool          `json:",omitempty"` // The reply passes on words without naming a speaker.
-	AskedFor      string        `json:",omitempty"` // The person asked, when someone else at their table answered first.
-	CutIn         string        `json:",omitempty"` // The person at the table whose talk the speaker cut in on.
-	Lost          bool          `json:",omitempty"` // The cut-in was talked over and nobody heard it.
-	TalkedOverBy  string        `json:",omitempty"` // The person at the table who talked over the speaker.
-	SpokeUp       int           `json:",omitempty"` // Experience the person who replied earned by speaking up while introverted.
-	Complaint     bool          `json:",omitempty"` // The speaker complained about being talked over.
-	RumorWitness  string        `json:",omitempty"` // The speaker passed on a rumor: this person saw RumorAbout, or else the listener, sit down.
-	RumorAbout    string        `json:",omitempty"` // Who the rumor is about, when it isn't the listener.
-	RumorFrom     string        `json:",omitempty"` // Who the speaker says told them, when passing on a rumor they heard.
-	Request       string        `json:",omitempty"` // The quest the listener told the speaker about.
-	WorkGiven     bool          `json:",omitempty"` // The worker gave the speaker something to do (lend_a_hand.go).
-	Smoothed      bool          `json:",omitempty"` // The speaker's apology eased the listener's irritation.
-	Consoled      bool          `json:",omitempty"` // The speaker consoled the listener (ways.go).
-	Response      string        `json:",omitempty"` // What someone confronted with a lie did (confront.go).
-	Recalled      uint64        `json:",omitempty"` // The listener told the kept memory of this event (memories.go).
-	FedWith       string        `json:",omitempty"` // The food the listener handed the speaker, who asked for something to eat (famished.go).
-	TurnedAway    bool          `json:",omitempty"` // The listener turned away someone asking for food (famished.go).
-	RecalledAt    int64         `json:",omitempty"` // And its time: before the story, it has no event (history.go).
+	Delivery      string                     `json:",omitempty"`
+	Reception     string                     `json:",omitempty"`
+	Words         string                     `json:",omitempty"`
+	Reply         string                     `json:",omitempty"`
+	Gesture       string                     `json:",omitempty"` // What the one replying does as they answer, such as “shrugs” (reply_gestures.go).
+	SpeakerSource uint64                     `json:",omitempty"`
+	ReplySource   uint64                     `json:",omitempty"`
+	ContactGiver  string                     `json:"AddressGiver,omitempty"`
+	Number        string                     `json:",omitempty"`
+	Address       string                     `json:",omitempty"`
+	Question      SpeechLine                 `json:",omitzero"`
+	Statement     SpeechLine                 `json:",omitzero"`
+	Condition     workCondition              `json:",omitempty"`
+	Open          bool                       `json:",omitempty"` // The question was heard. The person asked has not answered.
+	ThreadOn      string                     `json:",omitempty"` // A thread talked through: the line leading on after the reply (threads.go).
+	ThreadLast    string                     `json:",omitempty"` // And the last word.
+	Loop          [2 * (loopMost + 1)]string `json:",omitzero"`  // A loop talked through: each turn's line and answer, after the opening (loops.go).
+	Fragment      bool                       `json:",omitempty"` // The reply passes on words without naming a speaker.
+	AskedFor      string                     `json:",omitempty"` // The person asked, when someone else at their table answered first.
+	CutIn         string                     `json:",omitempty"` // The person at the table whose talk the speaker cut in on.
+	Lost          bool                       `json:",omitempty"` // The cut-in was talked over and nobody heard it.
+	TalkedOverBy  string                     `json:",omitempty"` // The person at the table who talked over the speaker.
+	SpokeUp       int                        `json:",omitempty"` // Experience the person who replied earned by speaking up while introverted.
+	Complaint     bool                       `json:",omitempty"` // The speaker complained about being talked over.
+	RumorWitness  string                     `json:",omitempty"` // The speaker passed on a rumor: this person saw RumorAbout, or else the listener, sit down.
+	RumorAbout    string                     `json:",omitempty"` // Who the rumor is about, when it isn't the listener.
+	RumorFrom     string                     `json:",omitempty"` // Who the speaker says told them, when passing on a rumor they heard.
+	Request       string                     `json:",omitempty"` // The quest the listener told the speaker about.
+	WorkGiven     bool                       `json:",omitempty"` // The worker gave the speaker something to do (lend_a_hand.go).
+	Smoothed      bool                       `json:",omitempty"` // The speaker's apology eased the listener's irritation.
+	Consoled      bool                       `json:",omitempty"` // The speaker consoled the listener (ways.go).
+	Response      string                     `json:",omitempty"` // What someone confronted with a lie did (confront.go).
+	Recalled      uint64                     `json:",omitempty"` // The listener told the kept memory of this event (memories.go).
+	FedWith       string                     `json:",omitempty"` // The food the listener handed the speaker, who asked for something to eat (famished.go).
+	TurnedAway    bool                       `json:",omitempty"` // The listener turned away someone asking for food (famished.go).
+	RecalledAt    int64                      `json:",omitempty"` // And its time: before the story, it has no event (history.go).
 }
 
 func (c *Coordinator) DialogueChoices(actor, listener string) ([]DialogueChoice, error) {

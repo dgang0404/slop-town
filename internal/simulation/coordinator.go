@@ -410,6 +410,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			nextTown.prepareActivity(*action, p.Action)
 		}
 		nextTown.rememberDeed(town, clock, lastSequence, actorID, p, *action) // rewind.go
+		if l := nextTown.Entities[actorID].Loop; action.Kind == "actors_conversed" && l != nil && l.With == action.Payload.Target && loopLine(action.Payload.Dialogue.Statement) {
+			result.TalkWith, result.TalkAbout = l.With, HeartShareLine // The next turn, first in the talk menu (loops.go).
+			if l.Turn >= loopMost {
+				result.TalkAbout = SpeechLine{Topic: loopTopic + "heart/end", Intent: "personal", Tone: "gentle"}
+			}
+		}
 		if t := nextTown.Entities[actorID].Thread; action.Kind == "actors_conversed" && t != nil && t.With == action.Payload.Target {
 			switch topic := action.Payload.Dialogue.Statement.Topic; {
 			case strings.HasPrefix(topic, threadTopic):
