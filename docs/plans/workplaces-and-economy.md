@@ -609,3 +609,9 @@ The first four overlapping short runs built and passed vet. The word and termina
 The focused checks for streets, walking, running, the preview, supplied residents, grief, vegan towns, village hiring and the delivery chain passed. Four failures passed twice individually after the staffing fix (big decisions, finding a secret, town purposes and naming a partner). Joining the law failed twice alone on this branch and passed on the starting commit. The test now waits for the officer to be free to answer on the same shift, then checks both refusals as before. It passed on its own. The police rules did not change.
 
 Played village 7, saved and reopened it and read the vacancies at the board. Its list included a nursing vacancy at the healing house. Went there and checked the ward and visiting information.
+
+### Final short checks for these three places
+
+At ef725d16 the build and vet passed. The short runs for the terminal and lexicon passed. The simulation short run finished in about 36 minutes. The new tests, police training, village hiring, graveyard, door and supply checks passed. Three other tests reported invalid hobby shares, including one on a door and one on a cupboard. TestTheDeadAreLaidOut, TestSeeingTheFall and TestTheLargestTown each passed twice when run alone without caching. Under the owner's memory-fault rule these are recorded as intermittent failures. No hobby code was changed. The combined run itself returned failure. No full check or printout replay was run.
+
+The hospital, job centre and undertaker's are built on new-places. The other new places and hiking remain separate work. The council work on main was outside this branch.
