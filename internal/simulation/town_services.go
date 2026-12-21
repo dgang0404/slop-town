@@ -111,5 +111,19 @@ func (b *Town) addServices(setup TownSetup) error {
 		k := BusinessKind{"hospital", b.serviceName("hospital"), row.Job, b.rangeFor("ward/open", 7, 8), b.rangeFor("ward/close", 18, 21), row.Station}
 		b.addService(k, tasks, roles, b.phrase("hospital-bed", "ward bed"))
 	}
+	for _, row := range rows {
+		if row.ID == "library" {
+			b.addExchange(row)
+		}
+	}
+	// The sexton was hired first, but the gate still belongs at the far end.
+	if g := b.graveyard(); g != nil && b.publicRows() > 0 {
+		last := &b.Businesses[len(b.Businesses)-1]
+		g.Number, last.Number = last.Number, g.Number
+		g.Outside, last.Outside = last.Outside, g.Outside
+		gate, door := b.Entities[g.Door], b.Entities[last.Door]
+		gate.Placement, door.Placement = door.Placement, gate.Placement
+		b.Entities[g.Door], b.Entities[last.Door] = gate, door
+	}
 	return nil
 }

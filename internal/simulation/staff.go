@@ -348,6 +348,7 @@ func (b *Town) hireToBalance(spare []int) {
 	}
 	need := grownUps*b.rangeFor("town/employment", 65, 69)/100 - (grownUps - len(spare))
 	if b.Population > townLargest {
+		need -= 2 // The exchange clerk and an assistant.
 		need -= 3 + b.rangeFor("ward/nurses", 1, 3)
 	}
 	order := make([]int, len(b.Businesses))

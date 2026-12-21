@@ -115,6 +115,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.studyBeforeShift(id, tick); ok {
 		return effect
 	}
+	if effect, ok := b.exchangeTurn(id, tick); ok {
+		return effect
+	}
 	if effect, ok := b.applicationTurn(id, e, tick); ok {
 		return effect
 	}

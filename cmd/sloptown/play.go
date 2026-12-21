@@ -913,6 +913,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "yard " + option.Args.Body
 	case simulation.ActionCare:
 		return "care " + option.Args.Body
+	case simulation.ActionJobs:
+		return "jobs " + option.Args.Body
 	case simulation.ActionDrill:
 		return "drill " + option.Args.Body
 	case simulation.ActionHerbs:
@@ -1384,6 +1386,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionYard, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "care":
 		return simulation.ActionCare, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "jobs":
+		return simulation.ActionJobs, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "drill":
 		return simulation.ActionDrill, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "herbs":

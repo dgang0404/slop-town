@@ -587,3 +587,9 @@ The branch was merged with main and played: choosing a job, applying for one, an
 - **Having chosen to carry on, the player was asked about a meal again and again.** Each task in a shift counted as a fresh start. In one measured shift of 274 minutes the question came up 55 times, and now comes once (`TestAShiftFromBed`).
 - **`go to work`** walks to wherever the player has a job today, from bed if need be. It wasn't understood before.
 - **Working too early** now says when the shift starts, and working in the wrong place says so. Both used to get the line for a shift that's over.
+
+### Step 12 job centre
+
+Built the work notice board, labour exchange or job centre by size and setting. The board uses the same vacancies and hiring checks as applying at the door. Read it with `jobs list`. Choose a listed application or leave a particular post. Leaving takes effect straight away and keeps a second contract. Permanent owners, officers and the original workplace's permanent staff keep their posts. Townsfolk can also go to the board on an outing. Clerks file notices on shift.
+
+In large town 42 the centre was closed early. Returned after opening, read the board, left a teaching job and checked that the character was out of work. An unlisted nursing job was refused. Reopened the save, got the listed doctor's job and was turned down for a clerk's post. Added the command prefix and punctuation after seeing the notices run together. The exchange test passed for both a resident and the player. The SQL comparison, ward, roles, street jobs, work, graveyard, business and small staff checks passed. Public doors now leave the graveyard gate at the end of the street.
