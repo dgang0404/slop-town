@@ -13,7 +13,7 @@ li('tall','Tall|Very tall|Lanky|Long-legged'); li('little','a little|a lot|out o
 li('middling','middling|ordinary|average|no particular')
 li('short','Short|Quite short|Not tall'); li('solidly','very solidly|very straight|squarely|with feet apart')
 li('head_measure','head|hand|little'); li('bit','A little|A good deal|A head')
-li('over','a crowd|most hedges|the shop counters'); li('small','Small|Slight|Short'); li('slip','slip|squeeze|duck')
+li('over','a crowd|most hedges|the shop counters'); li('small','Small|Short|Not tall'); li('slip','slip|squeeze|duck')
 li('about','About|Nearly|Just under')
 part('height',
  '{~look_tall}, and stoops {~look_little} in doorways.', 'Of {~look_middling} height.', '{~look_short}, and stands {~look_solidly}.',
@@ -29,7 +29,7 @@ li('quick','quick|nimble|neat|light')
 li('square','Stocky|Sturdy|Square|Compact'); li('planted','planted|rooted|nailed down')
 li('strong','Strong-looking|Solid|Hard-muscled'); li('for_living','carries things|digs|lifts things|works outdoors')
 li('soft','Soft|Round'); li('gentle','gentle|kind|sleepy')
-li('straight','Straight|Stiff|Long'); li('neat','neat|tidy|upright')
+li('straight','Straight|Stiff'); li('neat','neat|tidy|trim')
 part('build',
  '{~look_broad_word} across the {~look_broad}.', '{~look_slight}, and takes up {~look_room} room.',
  '{~look_round} and {~look_comfortable}, and light on both feet.', '{~look_lean} and {~look_spare}.',
@@ -60,9 +60,9 @@ part('hair',
 li('brows','thick|dark|heavy|bushy|fair'); li('meet','nearly meet|arch high|frown easily')
 li('broken','at some time|more than once|and set a little crooked'); li('ears','a little|a lot|at the top')
 li('face_long','long and narrow|long and thin|narrow|heart-shaped|oval')
-li('cheeks','round|full|rosy|freckled'); li('dimple','one|both')
+li('cheeks','round|full|rosy|freckled'); li('dimple','one|each')
 li('chin','square|pointed|small|strong|dimpled'); li('cheekbones','high and sharp|high|wide|broad')
-li('nose','long|short|snub|hooked|wide|small'); li('nose_tip','a little red|turned up|pointed')
+li('nose','long|short|snub|hooked|wide|small'); li('nose_tip','a little red|freckled|a little pink')
 li('face_open','broad and open|wide and friendly|round and open|square and frank')
 li('up_down','up|down'); li('corner','one corner|both corners')
 part('face',
@@ -104,8 +104,8 @@ part('hands',
 li('limbs','arm and leg|leg|arm|body|neck')
 li('arms','strong|thick|hard|wiry'); li('arms_from','work|lifting|years of rowing|digging')
 li('legs','short|long|thin'); li('legs2','sturdy|quick|bowed a little')
-li('limp','slight|small|careful|old'); li('freckled','freckled|scratched|scarred'); li('elbow','elbow|wrist|shoulder')
-li('long_legged','Long-legged|Quick on the feet'); li('stairs','two at a time|at a run|slowly')
+li('limp','slight|small|careful'); li('freckled','freckled|scratched|scarred'); li('elbow','elbow|wrist|shoulder')
+li('long_legged','Long-legged|Long in the leg'); li('stairs','two at a time|at a run|slowly')
 li('joints','knees|ankles'); li('click','click|creak|ache')
 li('wiry','Wiry|Thin|Strong'); li('reach','long|short')
 part('limbs',
@@ -129,7 +129,7 @@ part('voice',
 li('freckles','nose|cheeks|shoulders|backs of the hands|forehead')
 li('scar_size','small|thin|pale|old'); li('scar_at','chin|lip|cheek|forehead|jaw|knuckles')
 li('mole_at','high on one cheek|above the lip|on the neck|by one eye|on the chin')
-li('gap','gap|small gap|chip in one')
+li('gap','gap|small gap|wide gap')
 li('burn_at','back of one hand|forearm|wrist|palm of one hand'); li('ink_on','two fingers|one thumb|the side of one hand')
 li('thin_scar','eyebrow|earlobe'); li('finger','little finger|ring finger|thumb'); li('crooked','crooked|bent|stiff')
 li('birthmark_at','neck|wrist|shoulder|cheek|temple'); li('birthmark_shape','leaf|coin|bird|cloud|thumbprint|kite')
@@ -146,7 +146,7 @@ li('strides','long, easy|short, quick|slow, heavy|light, springing|careful')
 li('still_how','stands still|sits still|stops moving')
 li('lean_dir','in|forward'); li('lean_in','listen|hear better|talk')
 li('hands_held','behind the back|clasped in front|in the pockets|at the hips')
-li('stands_with','folded arms|hands in pockets|arms loose|one hand on a hip|weight on one leg')
+li('stands_with','folded arms|hands in pockets|arms loose|one hand on a hip|the weight on one leg')
 li('softly','softly|quietly|lightly'); li('talks_with','both hands|one hand|the eyebrows|the whole face')
 li('thinking','ground|sky|ceiling|far wall'); li('when','thinking|listening|unsure')
 li('head','high|a little forward|to one side|low')
