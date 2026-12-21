@@ -651,7 +651,7 @@ function tell(line, reply) {
 async function run(line, stay) {
   if (blocked()) return;
   busy = true;
-  el("status").textContent = "";
+  el("status").textContent = "One moment…"; // Straight away, so a second's work never looks like nothing happening.
   // A long wait in a full town takes a while to play out. Say so, and don't
   // let anything be pressed meanwhile.
   const slow = setTimeout(() => { el("status").textContent = "Time is passing…"; }, 1500);
