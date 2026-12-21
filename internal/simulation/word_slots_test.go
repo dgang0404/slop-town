@@ -55,9 +55,46 @@ func TestEveryWordSlotHasItsList(t *testing.T) {
 	}
 	for _, name := range wordListNames {
 		for _, w := range b.wordList(name) {
-			if w == "" || strings.ContainsAny(w, "{}|") {
+			if w == "" || strings.ContainsAny(wordSlot.ReplaceAllString(w, ""), "{}|") {
 				t.Errorf("words-%s: bad word %q", name, w)
 			}
+			for _, inner := range slotNames(w) { // A nested slot needs its list too.
+				if strings.TrimSpace(b.Phrases[wordListPrefix+inner]) == "" {
+					t.Errorf("words-%s: no words for nested {~%s}", name, inner)
+				}
+			}
+		}
+	}
+}
+
+// A list's word may hold slots of its own, filled to slotDepth deep and read
+// back by the journal; a thread's keep says the same word all through it.
+func TestNestedWordSlots(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	b.Phrases["words-test-thing"] = "the {~test-size} mill|the old {~test-size} bridge"
+	b.Phrases["words-test-size"] = "big|small|{~test-deep} odd"
+	b.Phrases["words-test-deep"] = "very {~test-thing}"
+	seen := map[string]bool{}
+	for i := range 40 {
+		line := b.fillSlots("Did you hear about {~test-thing}?", "k"+string(rune('a'+i)))
+		if strings.Contains(line, "{") {
+			t.Fatal("a nested slot left unfilled:", line)
+		}
+		if _, ok := b.slotsSaid("Did you hear about {~test-thing}?", line); !ok {
+			t.Fatal("the journal can't read back a nested line:", line)
+		}
+		seen[line] = true
+	}
+	if len(seen) < 4 {
+		t.Fatal("nested slots never varied:", seen)
+	}
+	keep := map[string]string{}
+	first := b.fillSlotsKeeping("Did you hear about {~test-thing}?", "t1", keep)
+	thing := keep["test-thing"]
+	for i := range 10 {
+		if next := b.fillSlotsKeeping("Not {~test-thing} again.", "t2"+string(rune('a'+i)), keep); next != "Not "+thing+" again." {
+			t.Fatal("the thread lost its thread:", first, "/", next)
 		}
 	}
 }

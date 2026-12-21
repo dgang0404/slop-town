@@ -21,6 +21,16 @@ import (
 //     the day, so a replay reads the same, and the same line about the same
 //     thing reads the same all day.
 //   - Never the same word twice in one line from one list.
+//   - Nested (follow-ups.md, part 4): a list's word may hold {~list} slots
+//     of its own, filled in turn, to slotDepth lists deep, so a line that
+//     comes up often reads differently from one time to the next. Deeper
+//     than that, a slot says its list's name.
+//   - Kept within a thread: a conversation's lines can share a keep, so the
+//     same list says the same word all through it and the talk holds
+//     together ("the mill" stays the mill).
+
+// slotDepth is how many lists deep a slot's word may hold slots of its own.
+const slotDepth = 3
 
 // wordSlot matches a {~list} slot.
 var wordSlot = regexp.MustCompile(`\{~([a-z0-9_-]+)\}`)
@@ -89,6 +99,16 @@ func (b *Town) slotKey(id string, vars map[string]string) string {
 // fillSlots puts a word from its list in each {~list} slot, seeded on key.
 func (b *Town) fillSlots(text, key string) string { return b.fillSlotsRecording(text, key, nil) }
 func (b *Town) fillSlotsRecording(text, key string, picks map[string][]string) string {
+	return b.fillSlotsKept(text, key, picks, nil, 0)
+}
+
+// fillSlotsKeeping fills a line's slots, taking a list's word from keep
+// where a line before it in the thread already said one, and adding its own.
+func (b *Town) fillSlotsKeeping(text, key string, keep map[string]string) string {
+	return b.fillSlotsKept(text, key, nil, keep, 0)
+}
+
+func (b *Town) fillSlotsKept(text, key string, picks map[string][]string, keep map[string]string, depth int) string {
 	if !strings.Contains(text, "{~") {
 		return text
 	}
@@ -96,6 +116,16 @@ func (b *Town) fillSlotsRecording(text, key string, picks map[string][]string) s
 	n := 0
 	return wordSlot.ReplaceAllStringFunc(text, func(slot string) string {
 		name := slot[2 : len(slot)-1]
+		if depth >= slotDepth {
+			return strings.ReplaceAll(name, "_", " ") // Too deep: the list's own name.
+		}
+		if w, ok := keep[name]; ok && len(used[name]) == 0 {
+			used[name] = append(used[name], -1)
+			if picks != nil {
+				picks[slot] = append(picks[slot], w)
+			}
+			return w
+		}
 		words := b.wordList(name)
 		pick := int(seededSample(b.Seed, "slot/"+key+"/"+name, uint64(n)) % uint64(len(words)))
 		n++
@@ -106,11 +136,44 @@ func (b *Town) fillSlotsRecording(text, key string, picks map[string][]string) s
 			pick = (pick + 1) % len(words)
 		}
 		used[name] = append(used[name], pick)
-		if picks != nil {
-			picks[slot] = append(picks[slot], words[pick])
+		word := b.fillSlotsKept(words[pick], key+"/"+name, nil, keep, depth+1) // Its own slots, if any.
+		if keep != nil {
+			if _, ok := keep[name]; !ok {
+				keep[name] = word
+			}
 		}
-		return words[pick]
+		if picks != nil {
+			picks[slot] = append(picks[slot], word)
+		}
+		return word
 	})
+}
+
+// slotWordPattern is a pattern for a list's word as it could be said: its
+// own slots any word of theirs, to slotDepth deep.
+func (b *Town) slotWordPattern(word string, depth int) string {
+	if !strings.Contains(word, "{~") {
+		return regexp.QuoteMeta(word)
+	}
+	var re strings.Builder
+	last := 0
+	for _, m := range wordSlot.FindAllStringSubmatchIndex(word, -1) {
+		re.WriteString(regexp.QuoteMeta(word[last:m[0]]))
+		name := word[m[2]:m[3]]
+		if depth+1 >= slotDepth {
+			re.WriteString(regexp.QuoteMeta(strings.ReplaceAll(name, "_", " ")))
+		} else {
+			inner := b.wordList(name)
+			alts := make([]string, len(inner))
+			for k, w := range inner {
+				alts[k] = b.slotWordPattern(w, depth+1)
+			}
+			re.WriteString("(?:" + strings.Join(alts, "|") + ")")
+		}
+		last = m[1]
+	}
+	re.WriteString(regexp.QuoteMeta(word[last:]))
+	return re.String()
 }
 
 // slotNames are the lists a line's slots draw on, in order.
@@ -140,7 +203,7 @@ func (b *Town) slotMatcher(template string) *regexp.Regexp {
 			words := b.wordList(m[1])
 			quoted := make([]string, len(words))
 			for k, w := range words {
-				quoted[k] = regexp.QuoteMeta(w)
+				quoted[k] = b.slotWordPattern(w, 0)
 			}
 			re.WriteString("(" + strings.Join(quoted, "|") + ")")
 		} else {
