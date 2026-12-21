@@ -100,6 +100,16 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
   - **Always from slotted words** (owner, 21 December 2026): every turn of a loop draws its words from lists with nested slots, as threads do, so it reads at least a little different every time, while the loop's keep holds the subject steady within one talk.
 - **After this part: check every slotted word** (owner, 21 December 2026). Once the conversation words and nested slots are done, go through every word list and every line with slots to make sure each word reads right in each line it can fill, so no slot makes a sentence incoherent. A test that fills every slotted line with each of its words, for reading, as part of that check.
 
+### Merging the hospital, job centre and undertaker's (21 December 2026)
+
+The other branch (`new-places`) merged into this step's work as `8e9a0735`. The public places take a row each past the homes, and the graveyard (moved to the end as before) shares the far row with the council's hall, placed after them. Each branch passed its tests alone; together, four failed, every one rerun alone and failing the same way, so none was the faulty memory:
+
+- `TestAnyTownCanBeLivedIn` (village 12): a save wouldn't reopen ("invalid study"). Someone reading was set to teach a fighting lesson, or to practise forms, without putting the book down (`master.go`, older than either branch). Fixed with `finishStudy` first.
+- The same test: the police station's door was offered at 17:59 and locked when the player acted. A turn moves the clock on a minute before it acts, but the menu checked the minute before (`actions.go`). The menu now checks the minute the choice is acted on. With that, poker was offered and refused: the menu looked for company round the player, the deal round the card table (`holdem.go`). Both look at the table now.
+- `TestShiftMomentsComeUp`: the test jumps the clock a night without sleep, so a coworker was exhausted and rightly left for the new hospital mid-shift. The test now rests those it moves.
+- `TestTownspersonOpensPlayerChat`: in the merged town the stranger the test picks is someone else, whose seeded chance to say hello didn't come within the test's minutes. The test gives it longer.
+- `TestTownsfolkLendAHand` failed twice on the merge alone and passed on each branch alone; with flirting, comforting and tales in, it passed. A logged run showed why it swings: over six days two people heard of seven held-up deliveries, and one helped. It's left as it is, to watch.
+
 ## Notes on easy, and "One moment…" (owner, 21 December 2026)
 
 - The owner saw commands on easy without their `//` note. Checked against every command the menu prints: `arrest`, `join the law`, `train with`, `practise forms`, `refuse`, `turn back time`, `bingo` and `dominoes` (and their parts) had no note, and today's `ask the … for a hand` would have shown the note for asking someone's number. All now have their own; a note can have a `*` for a name in the middle ("ask the * for a hand"), so it's told apart from other commands that start the same way. `listen` now says it may hear an animal, and the new `investigate` has its note.
