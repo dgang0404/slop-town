@@ -401,6 +401,32 @@ replay was run.
 - **The herb shop had no keepsake words for its rooms.** Every shop has two of its own in `descriptions.sql`, for "In the corner, …" and "The light catches …". On the branch no test village had a herb shop, so nothing noticed; once merged with main, the village on seed 42 drew one and `TestRoomWordsBelongToTrade` failed every time. It now has bunches of drying herbs hung from a beam and a row of stoppered jars with handwritten labels. A new kind of place needs these two lines.
 - **Lists both branches added to:** `laterPhraseIDs` (action_wording.go) and the SQL file list (build.py) were combined, and `words.sqlite3` rebuilt from both.
 
+## The fire station and the builder's yard: places that do something
+
+### Owner's answers and scope for step 12
+
+**The fire station.** Drills only in the base game. From a bucket shed to a
+modern station, the crew checks equipment and practises a response outdoors.
+People within earshot hear a practice bell. The crew goes out and practises
+passing buckets, one turn at a time. Neighbours can watch or join in.
+People can talk to the crew, practise and learn. A sudden bell can shake a
+witness. A drill cannot cost anyone a home, belongings or their life.
+
+**The builder's yard.** Only the paid crew undertakes repair work. People can
+buy timber, stone and nails or ask to learn a trade. Builders, roofers,
+glaziers and, where the era fits, plumbers and electricians have shifts.
+Ordinary faults such as a leak or a broken pane give them work at an address.
+A repair takes several turns. If someone leaves, the job can wait for another
+worker. Wages come through the working week.
+
+**Later.** The owner chose the house fire pack for actual fires. In a village
+without a station that means neighbours can raise the alarm and help and
+a small fire can die down on its own. The only immediate consequence requested
+here was shaken witnesses. Fire repairs, repairs by neighbours and the shared
+rules for materials and condition wait for step 13. Gathering stone at a quarry
+waits for gathering. Arson, injuries, lost belongings and rehousing belong
+with the pack and its later systems.
+
 ## More places and jobs (owner, 14 December 2026: "as many as we can think of")
 
 These add to "Places a town is still missing" and the florist and apothecary above. Each line says what the place gives the town, since a place earns its row by doing something. Each is named for its era and fits only some settings.
