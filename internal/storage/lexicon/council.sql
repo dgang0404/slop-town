@@ -18,3 +18,27 @@ INSERT INTO pattern VALUES
  ('words-council_hall-garden-town','co-operative hall|common house|meeting house'),
  ('words-council_name','the town council'),
  ('words-council_hall','town hall');
+
+-- The meetings (council_meeting.go).
+INSERT INTO pattern VALUES
+ ('council-open','{chair} opens the meeting of {council}.'),
+ ('council-close','The meeting is closed, and chairs scrape back.'),
+ ('council-raise','{chair} puts {matter} to the meeting.'),
+ ('council-matter-carrier','another carrier for {place}, whose deliveries keep going wrong'),
+ ('council-matter-wages-up','raising the town''s wages a step'),
+ ('council-matter-wages-down','lowering the town''s wages a step, to keep the shared money'),
+ ('council-voice-for','{name} stands and speaks for it.'),
+ ('council-voice-against','{name} stands and speaks against it.'),
+ ('council-carried','Hands go up, {yes} to {no}. It''s carried.'),
+ ('council-lost','Hands go up, {yes} to {no}. It falls.'),
+ ('council-no-hands','Too few of the council are here to decide it. It waits for another night.'),
+ ('council-say-for','Speak for it'),
+ ('council-say-against','Speak against it'),
+ ('council-sit','You find a seat and listen.'),
+ ('council-now','They''re on {matter}.'),
+ ('council-you-for','You stand and speak for it. Heads turn.'),
+ ('council-you-against','You stand and speak against it. Heads turn.'),
+ ('fail-council','There''s no meeting here just now.'),
+ ('fail-council-speak','It isn''t the time to speak to that.'),
+ ('council-command-note','sit in on the council''s meeting, or speak for or against what''s put to it');
+INSERT INTO command_hint(prefix,hint) SELECT 'council',body FROM pattern WHERE id='council-command-note';

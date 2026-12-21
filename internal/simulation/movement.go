@@ -296,6 +296,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-dominoes", "There is no table free for dominoes.")
 		}
 		return b.planDominoes(view.ObserverID, args.Body) // dominoes.go
+	case ActionCouncil:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-council", "There's no meeting here just now.")
+		}
+		return b.planCouncil(view.ObserverID, args.Body) // council_meeting.go
 	case ActionBingo:
 		if args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-bingo", "Bingo isn't on here just now.")

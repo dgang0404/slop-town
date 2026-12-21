@@ -120,7 +120,7 @@ func (b *Town) wageOf(place, id string) int64 {
 	if b.standing(id) == BeyondSatisfactory {
 		wage += max(1, wage/int64(b.rangeFor("raise/"+id, 4, 9)))
 	}
-	return wage
+	return b.councilWage(wage) // As the council has set it (council_meeting.go).
 }
 
 // payWages pays everyone whose shift ends this minute and who worked today.

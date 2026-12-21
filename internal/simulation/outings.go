@@ -310,6 +310,10 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if err != nil {
 		return nil, nil, err
 	}
+	events, err = b.advanceCouncil(primary, events, clock) // council_meeting.go
+	if err != nil {
+		return nil, nil, err
+	}
 	for _, action := range events[before:] {
 		heard = b.soundsDuringAction(heard, primary, action)
 	}
@@ -339,7 +343,8 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 		if !handled && b.isStaffMember(id) && !b.castAway(id, clock.Tick()) {
 			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), spatialEffect{}) // bingo.go. After work, staff can still go.
-			if effect.kind == "" && !b.inBingo(id) {
+			effect = b.councilTurn(primary.Scope, id, clock.Tick(), effect)        // And to the council's meeting (council_meeting.go).
+			if effect.kind == "" && !b.inBingo(id) && !b.atMeeting(id) {
 				continue // At their post, their job takes their turn (resident.go).
 			}
 			handled = true
@@ -371,6 +376,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.euchreTurn(id, clock.Tick(), effect)                         // cards_gather.go
 			effect = b.pokerTurn(id, clock.Tick(), effect)                          // holdem.go
 			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect)           // bingo.go
+			effect = b.councilTurn(primary.Scope, id, clock.Tick(), effect)         // council_meeting.go
 			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
 			effect = b.cricketTurn(id, clock.Tick(), effect)                        // cricket.go
 			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)

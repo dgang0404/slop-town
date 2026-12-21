@@ -196,7 +196,7 @@ type supplyChain struct {
 // breakOn is what goes wrong with this business's supply today, if anything.
 func (b *Town) breakOn(bz *Business, day int64) string {
 	chance := breakLeast + int(seededSample(b.Seed, "chain/reliability/"+bz.FloorID, 0)%(breakMost-breakLeast+1))
-	chance = max(breakFloor, chance-b.numberOf(bz.FloorID, helpSteadies)*b.helpsWith(bz.FloorID, day)) // Steadier for the help it's had.
+	chance = max(breakFloor, chance-b.numberOf(bz.FloorID, helpSteadies)*b.helpsWith(bz.FloorID, day)-b.councilSteadies(bz)) // Steadier for the help it's had, and the council's carriers (council_meeting.go).
 	if !b.chance("chain/break/"+bz.FloorID, uint64(day), uint64(100), int64(chance)) {
 		return ""
 	}

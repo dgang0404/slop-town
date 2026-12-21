@@ -197,6 +197,8 @@ type EventPayload struct {
 	Poker             *HoldemTable    `json:",omitempty"` // A hand of poker after this step (holdem.go).
 	Dominoes          *DominoGame     `json:",omitempty"` // A game of dominoes after this step (dominoes.go).
 	Bingo             *BingoNight     `json:",omitempty"` // The bingo evening after this step (bingo.go).
+	Meeting           *CouncilMeeting `json:",omitempty"` // The council's meeting after this step (council_meeting.go).
+	Council           *Council        `json:",omitempty"` // The council, when a meeting has changed it.
 	Viewers           string          `json:",omitempty"` // Who saw this person where they met and knows them, space-separated (faces_met.go).
 	Quiet             bool            `json:",omitempty"` // A deft hand set the dropped item down without its sound.
 	Verdict           string          `json:",omitempty"` // How an accusation turned out (accuse.go).
@@ -658,6 +660,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			if line := nextTown.bingoHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line
+			}
+			if line := nextTown.councilHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line // council_meeting.go
 			}
 			if line := nextTown.dominoHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line

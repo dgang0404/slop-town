@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -22,6 +23,12 @@ type Council struct {
 	Name  string        // As the town says it: "the town council".
 	Hall  string        // Where it meets: "town hall".
 	Seats []CouncilSeat `json:",omitempty"`
+	// What its meetings have decided (council_meeting.go): wages, steps
+	// up or down from where the seed set them, and the carriers added to
+	// chains that kept breaking, by business floor.
+	WageStep int             `json:",omitempty"`
+	Carriers map[string]int  `json:",omitempty"`
+	Decided  []CouncilMatter `json:",omitempty"`
 }
 
 // CouncilSeat is one member's seat, from the day they were chosen to the day
@@ -37,6 +44,8 @@ func (c *Council) clone() *Council {
 	}
 	next := *c
 	next.Seats = slices.Clone(c.Seats)
+	next.Carriers = maps.Clone(c.Carriers)
+	next.Decided = slices.Clone(c.Decided)
 	return &next
 }
 
@@ -224,6 +233,9 @@ func (b *Town) validCouncil() error {
 	}
 	if halls > 1 {
 		return fmt.Errorf("two halls")
+	}
+	if err := b.validMeeting(); err != nil { // council_meeting.go
+		return err
 	}
 	c := b.Council
 	if c == nil {

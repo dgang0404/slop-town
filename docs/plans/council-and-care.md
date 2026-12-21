@@ -128,3 +128,13 @@ The owner, 20 December 2026: "start this part: the council: you can try to join 
 - **Two older tests changed by the hall, and why.** The hall moved people's days enough to show two gaps in tests, not in the game:
   - `TestBadNews`, seed 1: the victim's housemate became the clerk, walked home when the hall closed and found the body. The finder feels it when they come across it, before it's known in town; the test only watched moods once it was known. It now watches from the moment the body is found.
   - `TestSeekersTalkWithWhomTheySought`, seed 1: the one visited asked their visitor along on a walk, and they talked as they walked. Walk talk keeps its own pace (`walk_together.go`); the test now leaves it out, as it already left out walking off.
+
+### Part 2: meetings and decisions (built 20 December 2026)
+
+- The council meets at its hall on a seeded weekday evening, every week or every other week as the seed has it, for an hour from a seeded time between half past six and half past seven (`council_meeting.go`).
+- Members always go. Anyone else goes along by a habit of their own and how outgoing and warm they are, and walks there like any other evening out; children don't.
+- The longest-sitting member chairs. A meeting takes up at most two matters: another carrier for the business whose deliveries went wrong most in the past week (two bad days or more), and wages a step up or down.
+- On each matter up to three people speak, the outgoing first. The player can speak for or against it once, with `council for` or `council against`, or just sit in with `council`. Anyone at the hall hears it all.
+- Members present vote by a show of hands: a seeded lean of their own, their nature (the warm lean toward higher wages and helping a shop), and the voices they heard, as far as they trust and like each speaker. Too few members there and the matter waits.
+- What passes changes the town. A wage step is a tenth of every wage, at most two steps either way. Each added carrier makes that business's chain steadier, at most two carriers a business. Decisions are kept with the council and saved.
+- Checks: `TestACouncilMeeting` (opens, takes up matters, the player speaks, hands go up, decisions kept and saved, members walk there), `TestAVoiceSwaysTheTrusting`, `TestTheCouncilChangesTheTown`.

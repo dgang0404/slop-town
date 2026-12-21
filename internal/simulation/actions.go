@@ -253,6 +253,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.bingoOffered(actorID) {
 		add(ActionBingo, ActionArgs{}) // bingo.go
 	}
+	if b.councilOffered(actorID) {
+		add(ActionCouncil, ActionArgs{}) // council_meeting.go
+		for _, c := range b.councilChoices(actorID) {
+			add(ActionCouncil, ActionArgs{Body: c.Token})
+		}
+	}
 	if b.cricketOffered(actorID) {
 		if b.Cricket != nil && b.Cricket.Phase == "ask" && b.Cricket.Asked == actorID {
 			add(ActionCricket, ActionArgs{Body: "yes"}) // cricket.go. Up and down can accept or refuse.

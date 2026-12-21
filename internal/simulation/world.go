@@ -449,6 +449,7 @@ type Town struct {
 	Dominoes             *DominoGame                `json:",omitempty"` // A game of dominoes (dominoes.go).
 	Bingo                *BingoNight                `json:",omitempty"` // The weekly bingo evening (bingo.go).
 	Council              *Council                   `json:",omitempty"` // The town council and its hall (council.go).
+	Meeting              *CouncilMeeting            `json:",omitempty"` // The council's meeting this evening (council_meeting.go).
 	BingoHeld            int                        `json:",omitempty"` // Evenings finished.
 
 	// now is the tick of the action being resolved. It is not saved; the

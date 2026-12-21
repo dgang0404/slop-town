@@ -110,6 +110,9 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	if event.Payload.Dominoes != nil {
 		b.installDominoes(event.Payload.Dominoes, event.Tick) // dominoes.go
 	}
+	if event.Payload.Meeting != nil || event.Payload.Council != nil {
+		b.installCouncil(event.Payload) // council_meeting.go
+	}
 	if event.Payload.Bingo != nil {
 		b.installBingo(event.Payload.Bingo, event.Tick) // bingo.go
 		if b.Entities[effect.entityID].Kind == Actor {
