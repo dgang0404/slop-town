@@ -110,6 +110,8 @@ The other branch (`new-places`) merged into this step's work as `8e9a0735`. The 
 - `TestShiftMomentsComeUp`: the test jumps the clock a night without sleep, so a coworker was exhausted and rightly left for the new hospital mid-shift. The test now rests those it moves.
 - `TestTownspersonOpensPlayerChat`: in the merged town the stranger the test picks is someone else, whose seeded chance to say hello didn't come within the test's minutes. The test gives it longer.
 - `TestTownsfolkLendAHand` failed twice on the merge alone and passed on each branch alone; with flirting, comforting and tales in, it passed. A logged run showed why it swings: over six days two people heard of seven held-up deliveries, and one helped. It's left as it is, to watch.
+- The full run at `7ad9f4d9` then failed `TestShiftMomentsComeUp` and `TestSeeingTheFall`, both on restoring a save: "invalid hobby share" for a picture and for a larder egg. Each passed alone twice, so by the faulty-memory rule nothing was changed. But the other branch saw the same message three times, so five failures have landed on one field: worth looking at as a real fault that only shows sometimes (an order that isn't fixed, or two things writing at once) once the memory is replaced, or sooner if it comes back.
+- Merged into `main` as `683ca85f`.
 
 ## Notes on easy, and "One moment…" (owner, 21 December 2026)
 
