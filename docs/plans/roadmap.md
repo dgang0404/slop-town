@@ -82,7 +82,7 @@ Every item in the streams below has exactly one place here (owner, 16 December 2
     **Done when:** each is marked built in its plan.
 
 
-15. **Clothes and furniture** (D7, [clothes and furniture](clothes-and-furniture.md)), with townsfolk rearranging their homes (master design 9.7), and money's step for paying for them (A16).
+15. **Clothes and furniture** (D7, [clothes and furniture](clothes-and-furniture.md)), with townsfolk rearranging their homes (master design 9.7), and money's step for paying for them (A16). Dyes come from flowers, and making things uses the [building and materials pack](mods.md#a-building-and-construction-pack) (owner, 20 December 2026).
     **Done when:** the plan's steps are marked built.
 16. **The calendar** (A7, [town calendar](town-calendar.md)): season length, weekdays and shop hours, market days, festivals, birthdays.
     **Done when:** the plan's steps are marked built.
