@@ -6,13 +6,13 @@
 INSERT INTO pattern VALUES
  ('thread-kinds','news plans remember work food'),
  -- What the town talks about.
- ('words-thread_place','mill|old chapel|bridge|market hall|corner shop|water tower|allotments|station|bandstand|laundry'),
+ ('words-thread_place','mill|old chapel|bridge|market hall|post office|water tower|park|station|bandstand|laundry'),
  ('words-thread_fixture','door|sign|bench|clock|lamp|railing|gate'),
  ('words-thread_object','pram|sack of potatoes|bicycle|goat|grandfather clock|wheelbarrow full of turnips'),
  ('words-thread_when','this evening|at the weekend|after work|tomorrow'),
- ('words-thread_plan','walk down by the {~thread_place}|fix that {~thread_fixture} at last|have a quiet one in|see my family|try a new recipe|sort out the shed'),
- ('words-thread_old','old {~thread_fixture}|summer fair|terrible flood|brass band|horse that wouldn''t go'),
- ('words-thread_news_thing','the {~thread_place} flooding again|the {~thread_place} getting a new {~thread_fixture}|whoever left a {~thread_object} on the steps of the {~thread_place}|the racket from the {~thread_place} last night'),
+ ('words-thread_plan','walk down by the {~thread_place}|fix that {~thread_fixture} at last|have a quiet night in|visit family|try a new recipe|sort out the shed'),
+ ('words-thread_old','old {~thread_fixture}|summer fair|big tree|brass band|horse that wouldn''t go'),
+ ('words-thread_news_thing','the {~thread_place} flooding again|the {~thread_place} getting a new {~thread_fixture}|whoever left a {~thread_object} by the {~thread_place}|the racket from the {~thread_place} last night'),
  -- News.
  ('words-thread_news_open','Did you hear about {~thread_news_thing}?|Have you heard? It''s {~thread_news_thing}.|You''ll never guess: {~thread_news_thing}.'),
  ('words-thread_news_reply_warm','No! What happened?|I heard something, but not the half of it.|Go on, tell me.|You''re joking.'),
@@ -38,7 +38,7 @@ INSERT INTO pattern VALUES
  ('words-thread_remember_last_warm','Someone must know. We should ask round.|Gone the way of everything, I expect. Shame.|I''ll ask about. Someone''s bound to remember.'),
  ('words-thread_remember_last_cool','Things move on.|I suppose.|Mm.'),
  -- Work.
- ('words-thread_work_thing','rush on just before closing|new {~thread_fixture} put in|customer who wanted everything twice|delivery that came a day early|quiet hour, for once'),
+ ('words-thread_work_thing','rush just before closing|new {~thread_fixture} put in|customer who wanted everything twice|delivery that came a day early|leak in the roof'),
  ('words-thread_work_open','How''s work treating you?|Busy day?|Do they keep you on your toes at work?'),
  ('words-thread_work_reply_warm','Not bad, as it goes. We had a {~thread_work_thing}.|Busy, but I don''t mind it. There was a {~thread_work_thing}.'),
  ('words-thread_work_reply_cool','Same as ever.|It''s work.|Don''t ask.'),

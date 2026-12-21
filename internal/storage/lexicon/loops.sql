@@ -25,7 +25,7 @@ INSERT INTO pattern VALUES
  ('words-banter_open_no','Not today, eh?|I''m not in the mood.'),
  ('words-banter_tease','Did you get dressed in the dark again?|Is that a new {~banter_thing}, or are you just pleased to see me?|You''re looking very {~banter_look} today.'),
  ('words-banter_thing','hat|coat|scarf|haircut|walk'),
- ('words-banter_look','dashing|distinguished|windswept|well rested, for once'),
+ ('words-banter_look','dashing|distinguished|windswept|well rested'),
  ('words-banter_tease_laugh','Says you!|I''ll have you know this is the height of fashion.|Ha! You''re one to talk.'),
  ('words-banter_tease_stung','That''s a bit much.|Was that meant to be funny?'),
  ('words-banter_top','I''ve seen better company in a sack of turnips.|You''d lose a race to a snail on a Sunday.|If I wanted your opinion, I''d have asked the cat.'),
@@ -40,7 +40,7 @@ INSERT INTO pattern VALUES
 -- Haggling over a ware with whoever serves (loops.go). haggle_ware is set
 -- to the real ware before the talk starts; the list is only for reading.
 INSERT INTO pattern VALUES
- ('words-haggle_ware','that|this one'),
+ ('words-haggle_ware','thing'),
  ('words-haggle_open','What''s the best you can do on the {~haggle_ware}?|Is there any give in the price of the {~haggle_ware}?|That {~haggle_ware} looks a bit dear to me.'),
  ('words-haggle_open_yes','Depends what you had in mind.|Well, I might be able to do something.|Make me an offer.'),
  ('words-haggle_open_no','Price is on it. Take it or leave it.|We don''t haggle here, I''m afraid.'),
@@ -128,7 +128,7 @@ INSERT INTO pattern VALUES
 -- Storytelling (loops.go): an old tale told in turns. The hero, the place
 -- and the thing are kept for the whole telling.
 INSERT INTO pattern VALUES
- ('words-tale_hero','a tinker|a ferryman''s daughter|an old shepherd|a travelling fiddler|two sisters|a clockmaker'),
+ ('words-tale_hero','a tinker|a ferryman''s daughter|an old shepherd|a travelling fiddler|a miller''s widow|a clockmaker'),
  ('words-tale_where','the old bridge|the crossroads|the top of the hill|the edge of the marsh|the mill pond|the empty house on the corner'),
  ('words-tale_thing','a silver key|a lantern that never went out|a box nobody could open|a letter with no name on it|a coat with deep pockets'),
  ('words-tale_open','Have I ever told you the one about {~tale_hero}?|There''s an old story my grandmother used to tell.|You''ll like this one. It''s about {~tale_hero} and {~tale_thing}.'),
@@ -140,7 +140,7 @@ INSERT INTO pattern VALUES
  ('words-tale_twist','But when they got there, someone was already waiting.|And that''s when {~tale_thing} began to hum.|Only, the road back wasn''t there any more.'),
  ('words-tale_twist_rapt','No!|Who was it?|I''ve got goosebumps.'),
  ('words-tale_twist_bored','Right.|I think I can guess.'),
- ('words-tale_best','And to this day, they say you can still see the light at {~tale_where}.|And {~tale_hero} never told a soul what was inside.|And that, my friend, is why nobody crosses {~tale_where} after dark.'),
+ ('words-tale_best','And to this day, they say you can still see the light at {~tale_where}.|And {~tale_hero} never told a soul what was inside.|And that, my friend, is why nobody goes by {~tale_where} after dark.'),
  ('words-tale_best_rapt','That''s a good one. I''ll be thinking about that all day.|You tell it so well.|I''m never going near {~tale_where} at night again.'),
  ('words-tale_best_bored','Is that it?|Huh.'),
  ('words-tale_end','Anyway, that''s enough for now.|Remind me to tell you the rest some time.|But that''s a story for another day.'),
