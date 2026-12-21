@@ -54,16 +54,16 @@ INSERT INTO slot_word VALUES
  ('phrase','keepsake','a worn marking gauge','{"place":"builders-yard"}');
 
 INSERT INTO pattern VALUES
- ('drill-bell','The practice bell rings. The bucket drill is outside the station.'),
- ('drill-start','You ring the practice bell for a bucket drill outside.'),
- ('drill-ready','Buckets stand in a line outside for the drill.'),
- ('drill-pass','You pass a full bucket down the line.'),
- ('drill-slip','Water sloshes over your cuffs. Try that pass again.'),
- ('drill-done','The last bucket reaches the far end. The drill is over.'),
- ('drill-watch','You watch how the buckets change hands, one handle at a time.'),
- ('drill-seen','Someone passes a bucket along the practice line.'),
- ('drill-shaken','The sudden clang leaves you a little shaky.'),
- ('drill-wait','There is no drill for you to do here just now.');
+ ('bucket-drill-bell','The practice bell rings. The bucket drill is outside the station.'),
+ ('bucket-drill-start','You ring the practice bell for a bucket drill outside.'),
+ ('bucket-drill-ready','Buckets stand in a line outside for the drill.'),
+ ('bucket-drill-pass','You pass a full bucket down the line.'),
+ ('bucket-drill-slip','Water sloshes over your cuffs. Try that pass again.'),
+ ('bucket-drill-done','The last bucket reaches the far end. The drill is over.'),
+ ('bucket-drill-watch','You watch how the buckets change hands, one handle at a time.'),
+ ('bucket-drill-seen','Someone passes a bucket along the practice line.'),
+ ('bucket-drill-shaken','The sudden clang leaves you a little shaky.'),
+ ('bucket-drill-wait','There is no drill for you to do here just now.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('drill start','ring the practice bell while on shift'),
  ('drill respond','go out to the bucket line'),
@@ -99,6 +99,6 @@ INSERT INTO pattern VALUES
  ('yard-fit-plumber','You find the joint where the water is seeping through.|You turn the collar a little further.|You ease the pipe into its support.|You wipe the joint dry and watch for a bead of water.'),
  ('yard-fit-electrician','You take down the faulty porch light.|You seat a fitting against the wall.|You tighten a screw on the lamp housing.|You check the cover sits firmly on the light.'),
  ('yard-last','One last check and the job at {address} is done.'),
- ('drill-hand','You catch the handle and swing the bucket on.'),
- ('drill-steady','You steady the rim and pass the bucket along.'),
- ('drill-splash','A splash lands on your shoes. You reach for the handle again.');
+ ('bucket-drill-hand','You catch the handle and swing the bucket on.'),
+ ('bucket-drill-steady','You steady the rim and pass the bucket along.'),
+ ('bucket-drill-splash','A splash lands on your shoes. You reach for the handle again.');

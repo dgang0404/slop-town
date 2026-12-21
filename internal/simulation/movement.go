@@ -175,7 +175,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.yardAction(view.ObserverID, args.Body)
 	case ActionDrill:
 		if p.ByName || args != (ActionArgs{Body: args.Body}) {
-			return spatialEffect{}, b.actionUnavailable("drill-wait", "There is no drill here now.")
+			return spatialEffect{}, b.actionUnavailable("bucket-drill-wait", "There is no drill here now.")
 		}
 		return b.drillAction(view.ObserverID, args.Body)
 	case ActionHerbs:

@@ -614,16 +614,16 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + line
 			}
 			if e.ActorID == actorID && e.Kind == "practice_bell" {
-				result.Message += "\n" + nextTown.phrase("drill-bell", "The practice bell rings.")
+				result.Message += "\n" + nextTown.phrase("bucket-drill-bell", "The practice bell rings.")
 				interrupted = true
 			}
 			if e.ActorID == actorID && e.Kind == "practice_startled" {
-				result.Message += "\n" + nextTown.phrase("drill-shaken", "The bell startles you.")
+				result.Message += "\n" + nextTown.phrase("bucket-drill-shaken", "The bell startles you.")
 			}
 			if e.ActorID != actorID && (e.Kind == "bucket_pass" || e.Kind == "bucket_done") && inReach(nextTown.Entities[e.ActorID].Placement.Cell, nextTown.Entities[actorID].Placement.Cell) {
-				key := "drill-seen"
+				key := "bucket-drill-seen"
 				if e.Kind == "bucket_done" {
-					key = "drill-done"
+					key = "bucket-drill-done"
 				}
 				result.Message += "\n" + nextTown.phrase(key, "A bucket changes hands.")
 			}

@@ -465,7 +465,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	if d := b.Drill; d != nil && d.Left > 0 && now < d.Until {
 		if z := b.businessOn(d.Floor); z != nil && (at.FloorID == d.Floor || inReach(at, z.Outside)) {
-			lines = append(lines, b.phrase("drill-ready", "A drill is under way."))
+			lines = append(lines, b.phrase("bucket-drill-ready", "A drill is under way."))
 		}
 	}
 	if scene != nil && self.Sky == "" && !b.dimAt(at) {
