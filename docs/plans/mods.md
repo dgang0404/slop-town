@@ -297,7 +297,9 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
 
 - **Waves, in town, with the brawler's pack only** (owner, 21 December 2026). Monsters come into town in waves. The town fends them off in the [brawler's pack](#a-brawlers-pack-18)'s fights and patches the barriers, the player and townsfolk alike, by the same rules. No first-person maze in this one.
 - **The deep road, in the first-person maze.** All in the procedural maze, which is the arcade game ("The long corridors", from step 24): escorting goods from town to town underground, and repairing breaches in the tunnels. The maze is a shooter (owner, 21 December 2026):
-  - Monsters and horrors take a few shots to wear down. Each kind has its own health: some more, some less.
+  - **No guns: magic** (owner, 21 December 2026). The shooting is spells, so the deep road needs the [magical mod](#a-magical-mod) as well as the brawler's pack. It runs on the same rules as the magic shooter in the arcade ([below](#the-magic-shooter-owner-21-december-2026)): five kinds of magic, ten health and ten shield, potions.
+  - **In the tunnels your own stats count** (the arcade's don't): strength sets how many potions you can carry (5 to 10), and intellect sets how much your spells do, for everyone, player and townsfolk alike. You start with one mana potion and two health potions, and find more in the maze.
+  - Monsters and horrors take a few spells to wear down. Each kind has its own health: some more, some less, and a kind of magic of their own, with its weakness and strength.
   - Some shoot back. Some have a high armour value and don't shoot, but come to get you.
   - Reaching someone, or being reached, starts a fight in the brawler's pack, and how it starts depends on what happened in the maze. **Four ways in:**
     1. **Caught out:** a monster reaches you and strikes before you've taken any of its health. You start the fight at a big disadvantage.
@@ -307,8 +309,20 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
   - What a monster has left in the maze carries into the fight, and the fight's outcome carries back.
   - **Not just tight corridors** (owner, 21 December 2026): the tunnels open into bigger rooms, pillared halls, platforms and chambers, so there's room to fight, take cover behind pillars and circle round, as in the arcade's maze ([pastimes](pastimes.md)).
 - **Side by side.** Both packs use the brawler's pack for fights; only the deep road uses the maze. One way of playing leads into the other, in the game's own way: creeping up on something in the maze, or seeing a wave coming, can win the first blow before the fight.
-- **Not for everyone.** The deep road needs the first-person maze, so it can't be played without it; the new-game menu's tooltip for it says so.
+- **Not for everyone.** The deep road needs the first-person maze and the magical mod, so it can't be played without them; the new-game menu's tooltip for it says so.
 - Built with the shared systems (step 13: damage and condition, repairs, materials, chains), so barriers and breaches mend like anything else.
+
+### The magic shooter (owner, 21 December 2026)
+
+With the [magical mod](#a-magical-mod), the arcade's first-person maze ("The long corridors", [pastimes](pastimes.md)) gains a shooting game played with spells, not guns. It runs on the same logic as the deep road ([above](#beyond-the-walls-two-monster-packs-owner-21-december-2026)), but with no brawler's fight: everything happens in the maze. Without the magical mod the base game's maze stays a walk with no shooting.
+
+- **Five kinds of magic:** fire, electric, ice, water and gas (a poison cloud; the owner's "gas, idk what kind", so the name is still open). Using a kind makes you that kind, so you take on its weakness and strength.
+- **Each kind is strong against one and weak against one,** in a ring. Proposed, for the owner to confirm: fire melts ice, ice smothers electric, electric shocks water, water washes away gas, gas chokes fire. A spell of the kind you're weak to does more to your health, and one you're strong against does less.
+- **Switching kinds is quick,** one key or button, with a cooldown of about 20 seconds before you can switch again.
+- **Ten health and ten shield.** The shield is your mana: casting spends it and hits take it first. It slowly comes back while you aren't being hit. Health doesn't come back on its own.
+- **Potions and other items,** found in the maze: some restore health or mana at once, some over time.
+- **In the arcade, everyone is equal:** the same stats for every player, so the character's own strength and intellect don't carry over. In the deep road's tunnels they do (above).
+- **Not without the mod:** the new-game menu's tooltip says the magic shooter and the deep road need the magical mod.
 
 ### Careers, skills and adventures (dropped)
 
