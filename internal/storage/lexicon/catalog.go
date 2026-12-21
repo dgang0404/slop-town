@@ -993,11 +993,14 @@ func Workplace(kind string, draw func(string) uint64) (catalog.Workplace, error)
 		// The fallback draw follows the same independent choice as a town
 		// with settings. Adding the herb shop leaves other trades in order.
 		kinds := c.workplaceKinds
-		if i := slices.Index(kinds, "herb-shop"); i >= 0 && len(kinds) > 1 {
-			if draw("herb-shop")%uint64(len(kinds)) == 0 {
-				kind = kinds[i]
-			} else {
-				kinds = slices.Delete(slices.Clone(kinds), i, i+1)
+		for _, later := range []string{"builders-yard", "fire-station", "herb-shop"} {
+			if i := slices.Index(kinds, later); i >= 0 && len(kinds) > 1 {
+				if draw(later)%uint64(len(kinds)) == 0 {
+					kind = kinds[i]
+					break
+				} else {
+					kinds = slices.Delete(slices.Clone(kinds), i, i+1)
+				}
 			}
 		}
 		if kind == "" {

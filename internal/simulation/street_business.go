@@ -99,9 +99,9 @@ func (setup TownSetup) workplaceKind(b *Town) (BusinessKind, error) {
 	if len(kinds) == 0 {
 		return BusinessKind{}, fmt.Errorf("no places for the workplace")
 	}
-	if len(kinds) > 1 {
-		if i := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == "herb-shop" }); i >= 0 {
-			if b.rangeFor("workplace/herb-shop", 0, len(kinds)-1) == 0 {
+	for _, kind := range []string{"builders-yard", "fire-station", "herb-shop"} {
+		if i := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == kind }); i >= 0 && len(kinds) > 1 {
+			if b.rangeFor("workplace/"+kind, 0, len(kinds)-1) == 0 {
 				return kinds[i], nil
 			}
 			kinds = slices.Delete(kinds, i, i+1)

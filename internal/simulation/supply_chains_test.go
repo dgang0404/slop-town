@@ -79,6 +79,11 @@ func TestSupplyChainsBreak(t *testing.T) {
 		c := townWith(t, seed, TownLarge, 0, -1, nil)
 		var chain supplyChain
 		for _, ch := range c.town.supplyChainsOn(1) {
+			// A carrier on a day off never sets out. To exercise dropping
+			// the parcel, find a round they are scheduled to walk.
+			if ch.broken == breakDropped && c.town.offWork(ch.carrier, 1) {
+				continue
+			}
 			if ch.broken != "" && !found[ch.broken] && ch.minute < 14*60 {
 				chain = ch
 				break

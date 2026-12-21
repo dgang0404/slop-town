@@ -59,7 +59,7 @@ func TestStaffRolesDontClashWithTheTable(t *testing.T) {
 // other roles, each with its task (hands are drawn from both, staff.go).
 func TestBigTownCareers(t *testing.T) {
 	kinds, err := StreetBusinesses()
-	if err != nil || len(kinds) != 46 || kinds[45].ID != "herb-shop" || kinds[9].ID != "library" || kinds[40].ID == "" {
+	if err != nil || len(kinds) != 48 || kinds[46].ID != "fire-station" || kinds[47].ID != "builders-yard" || kinds[45].ID != "herb-shop" || kinds[9].ID != "library" || kinds[40].ID == "" {
 		t.Fatal(len(kinds), err)
 	}
 	workplaces, err := WorkplaceKinds()

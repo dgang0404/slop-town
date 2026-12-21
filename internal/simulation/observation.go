@@ -456,6 +456,18 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines[0] = b.fillPhrase("scene-in-home", fallback, map[string]string{"who": who, "address": address})
 		}
 	}
+	if r := b.Repair; r != nil && r.Left > 0 {
+		if inReach(at, r.Site) {
+			lines = append(lines, b.repairWords("site"))
+		} else if at.FloorID == r.Floor && b.employedAt(b.businessOn(r.Floor), actorID) {
+			lines = append(lines, b.repairWords("order"))
+		}
+	}
+	if d := b.Drill; d != nil && d.Left > 0 && now < d.Until {
+		if z := b.businessOn(d.Floor); z != nil && (at.FloorID == d.Floor || inReach(at, z.Outside)) {
+			lines = append(lines, b.phrase("bucket-drill-ready", "A drill is under way."))
+		}
+	}
 	if scene != nil && self.Sky == "" && !b.dimAt(at) {
 		self.Atmosphere = b.roomWords(at, false)
 		if self.Atmosphere != "" {
