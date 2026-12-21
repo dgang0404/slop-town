@@ -43,8 +43,8 @@ var threadIDs = []string{"thread-kinds"}
 
 // threadLists are the word lists the threads draw on, for laterPhraseIDs.
 func threadLists() []string {
-	ids := []string{"words-thread_place", "words-thread_fixture", "words-thread_object", "words-thread_when", "words-thread_plan", "words-thread_old", "words-thread_news_thing"}
-	for _, kind := range []string{"news", "plans", "remember"} {
+	ids := []string{"words-thread_place", "words-thread_fixture", "words-thread_object", "words-thread_when", "words-thread_plan", "words-thread_old", "words-thread_news_thing", "words-thread_work_thing", "words-thread_dish"}
+	for _, kind := range []string{"news", "plans", "remember", "work", "food"} {
 		for _, part := range []string{"open", "reply_warm", "reply_cool", "on_curious", "on_shrug", "last_warm", "last_cool"} {
 			ids = append(ids, "words-thread_"+kind+"_"+part)
 		}

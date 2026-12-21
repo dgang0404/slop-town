@@ -4,7 +4,7 @@
 -- last word. Each line is a word list whose words hold nested slots; one
 -- thread keeps a list's word all through, so "the mill" stays the mill.
 INSERT INTO pattern VALUES
- ('thread-kinds','news plans remember'),
+ ('thread-kinds','news plans remember work food'),
  -- What the town talks about.
  ('words-thread_place','mill|old chapel|bridge|market hall|corner shop|water tower|allotments|station|bandstand|laundry'),
  ('words-thread_fixture','door|sign|bench|clock|lamp|railing|gate'),
@@ -36,4 +36,22 @@ INSERT INTO pattern VALUES
  ('words-thread_remember_on_curious','Whatever happened to the {~thread_old}, do you think?|I''ve often wondered what became of the {~thread_old}.'),
  ('words-thread_remember_on_shrug','Ah well, things change.|Funny what sticks with you.'),
  ('words-thread_remember_last_warm','Someone must know. We should ask round.|Gone the way of everything, I expect. Shame.|I''ll ask about. Someone''s bound to remember.'),
- ('words-thread_remember_last_cool','Things move on.|I suppose.|Mm.');
+ ('words-thread_remember_last_cool','Things move on.|I suppose.|Mm.'),
+ -- Work.
+ ('words-thread_work_thing','rush on just before closing|new {~thread_fixture} put in|customer who wanted everything twice|delivery that came a day early|quiet hour, for once'),
+ ('words-thread_work_open','How''s work treating you?|Busy day?|Do they keep you on your toes at work?'),
+ ('words-thread_work_reply_warm','Not bad, as it goes. We had a {~thread_work_thing}.|Busy, but I don''t mind it. There was a {~thread_work_thing}.'),
+ ('words-thread_work_reply_cool','Same as ever.|It''s work.|Don''t ask.'),
+ ('words-thread_work_on_curious','And how did you get on with the {~thread_work_thing}?|The {~thread_work_thing}? Go on.'),
+ ('words-thread_work_on_shrug','Well, it pays the bills.|Better you than me.'),
+ ('words-thread_work_last_warm','We managed, in the end.|You''d have laughed if you''d seen it.|Not too badly. I''ll tell you about it some time.'),
+ ('words-thread_work_last_cool','It''s done now.|Same as always.|Mm.'),
+ -- Food.
+ ('words-thread_dish','a stew|a pie with too much pepper in it|fresh bread|a soup my family swears by|something with beans'),
+ ('words-thread_food_open','What are you having for supper tonight?|Have you eaten anything good lately?'),
+ ('words-thread_food_reply_warm','I''m trying my hand at {~thread_dish}.|I had {~thread_dish} the other day, and it was the best thing all week.'),
+ ('words-thread_food_reply_cool','Whatever''s in the cupboard.|Not really.|Nothing special.'),
+ ('words-thread_food_on_curious','Oh, {~thread_dish}? You''ll have to tell me how it''s done.|That sounds good. Is it hard to get right?'),
+ ('words-thread_food_on_shrug','Fair enough.|Sounds about right.'),
+ ('words-thread_food_last_warm','It''s easier than it looks.|I''ll write it down for you.|Come round and try some.'),
+ ('words-thread_food_last_cool','It''s only food.|Mm.|We''ll see.');

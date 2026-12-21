@@ -70,7 +70,8 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
   - `TestConversationThreads`.
 - **Townsfolk open threads with the player too, built 21 December 2026.** Someone who knows the player may open one in passing. The player answers in their own words: a reply (warm or cool, the warm first in the talk menu), then the townsperson leads on, asking more by their curiosity and outgoingness only if the reply was warm, then the player's last word. `TestATownspersonOpensAThread`; `TestAThreadInPlay` covers the player's own opener through the coordinator.
 - **Threads in older saves:** a save keeps the words it was made with, so threads show in towns made from 21 December 2026 on; an older save opens without them.
-- **Still to come in this part:** more kinds of thread, and things said that come back later: a promise kept or forgotten, a worry that gets an ending, a question answered days later.
+- **Two more kinds, built 21 December 2026:** work and food, five in all. Weather is left to the weather's own lines, so a thread never talks of rain on a dry day.
+- **Still to come in this part:** and things said that come back later: a promise kept or forgotten, a worry that gets an ending, a question answered days later.
 
 ## Notes on easy, and "One moment…" (owner, 21 December 2026)
 
