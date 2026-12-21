@@ -348,8 +348,8 @@ func validTalkThread(b *Town, id string, t *TalkThread) error {
 	if t == nil {
 		return nil
 	}
-	if t.Kind == feelKind && t.Step == feelKind && t.Key != "" && t.At >= 0 && t.With != id && b.Entities[t.With].Kind == Actor {
-		return nil // Asked after, to answer (feel_back.go).
+	if (t.Kind == feelKind && t.Step == feelKind || t.Kind == "sorry" && t.Step == "sorry") && t.Key != "" && t.At >= 0 && t.With != id && b.Entities[t.With].Kind == Actor {
+		return nil // Asked after, or said sorry to, to answer (feel_back.go, loops.go).
 	}
 	if _, ok := b.Entities[t.With]; !ok || t.With == id || !slices.Contains(b.threadKinds(), t.Kind) || t.At < 0 || !slices.Contains([]string{"", "reply", "last", "back"}, t.Step) || t.Step != "" && t.Key == "" {
 		return fmt.Errorf("invalid conversation thread kept by %q", id)

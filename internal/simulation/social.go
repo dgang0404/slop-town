@@ -43,11 +43,14 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	if c, ok := b.feelBackChoice(id, other); ok {
 		choices = append([]DialogueChoice{c}, choices...) // Asking after them comes first (feel_back.go).
 	}
-	choices = append(b.feelAnswers(id, other), choices...) // Answering when asked after.
+	choices = append(b.feelAnswers(id, other), choices...)  // Answering when asked after.
+	choices = append(b.sorryAnswers(id, other), choices...) // Answering a sorry (loops.go).
 	if l := b.Entities[id].Loop; l != nil && l.With == other {
-		choices = append(b.heartChoices(id, other), choices...) // A heart-to-heart under way comes first (loops.go).
+		choices = append(b.loopChoices(id, other), choices...) // A loop under way comes first (loops.go).
 	} else if other != b.playerID() || id == b.playerID() {
-		choices = append(choices, b.heartChoices(id, other)...)
+		choices = append(choices, b.loopChoices(id, other)...)
+	} else if c, ok := b.sorryChoice(id, other); ok {
+		choices = append(choices, c) // A townsperson may say sorry to the player.
 	}
 	choices = append(choices, b.bondChoices(id, other)...)
 	return append(choices, b.jokeChoices(id, other)...)
@@ -84,7 +87,7 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 		return b.tellingExchange(id, other, c)
 	}
 	if loopLine(c.Line) {
-		return b.heartTalk(id, other, c) // loops.go
+		return b.loopTalk(id, other, c) // loops.go
 	}
 	if c.Line.Topic == "feel-back" {
 		return b.feelBack(id, other, c) // feel_back.go

@@ -20,3 +20,27 @@ INSERT INTO pattern VALUES
  ('words-h2h_end','Thank you for listening.|I feel lighter for saying it.|Let''s do this again some time.'),
  ('words-h2h_end_back','Any time.|My door''s always open.|Look after yourself.'),
  ('words-h2h_closes','I think that''s enough for today.|I should get on, if that''s all right.');
+-- An argument (loops.go): row_fault is what the opener holds against the
+-- other, row_their_fault what the other throws back; each kept all through.
+INSERT INTO pattern VALUES
+ ('words-row_fault','talk over me|leave me to clear up after you|make everything about you|forget what I''ve asked|act like I''m not there|go behind my back'),
+ ('words-row_their_fault','take everything so personally|bring up old things|expect me to read your mind|keep score|never let anything go'),
+ ('words-row_open','Can we talk about what you said?|I need to get something off my chest.|Something''s been bothering me, and it''s you.'),
+ ('words-row_open_yes','Go on, then.|What now?|All right. Say it.'),
+ ('words-row_open_no','Not now.|I''m not doing this today.'),
+ ('words-row_press','You never listen, that''s the trouble.|I''m not imagining it. You {~row_fault}.|Every time, you {~row_fault}.'),
+ ('words-row_press_cool','Maybe you''re right. I hadn''t seen it like that.|I''m listening. Go on.|Fair enough. I didn''t know it bothered you.'),
+ ('words-row_press_heated','Oh, and you''re perfect, are you? You {~row_their_fault}.|Here we go again.|That''s rich, coming from you.'),
+ ('words-row_soften','I don''t want to fight about this.|Look, I''m not trying to start anything.|Can we start again?'),
+ ('words-row_soften_cool','No. Neither do I.|All right. Let''s.|I''d like that.'),
+ ('words-row_soften_heated','Bit late for that.|You should have thought of that before.'),
+ ('words-row_concede','Maybe I was unfair.|You''ve got a point. I''m sorry.|I could have said it better.'),
+ ('words-row_concede_cool','Thank you for saying that.|I wasn''t easy either.|Let''s leave it there, then.'),
+ ('words-row_concede_heated','Too right you were.|Sorry doesn''t fix it.'),
+ ('words-row_end','I''m not doing this.|Forget I said anything.|I need some air.'),
+ ('words-row_end_back','Fine.|Suit yourself.|Walk away, then.'),
+ ('words-row_closes','That''s it. I''ve had enough.|Don''t talk to me.'),
+ ('words-row_made','We''re all right, aren''t we?|Good. I hate falling out.'),
+ ('words-row_sorry','About the other day. I''m sorry.|I''ve been thinking about what I said. I was out of order.|Can we put the other day behind us?'),
+ ('words-row_sorry_yes','Water under the bridge.|Me too. I''m sorry as well.|Thank you. I''ve missed talking to you.'),
+ ('words-row_sorry_no','I''m not ready yet.|It''s going to take more than that.');

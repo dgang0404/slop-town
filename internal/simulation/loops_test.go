@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -33,7 +34,7 @@ func TestAHeartToHeart(t *testing.T) {
 			continue
 		}
 		makeClose(b, me, id)
-		if b.closeEnough(me, id) && b.opensUp(id, me, fmt.Sprintf("heart/%s/%s/%d", me, id, townDay(b.now+1)), 0, 0) {
+		if b.closeEnough(me, id) && b.goesWell(&TalkLoop{Kind: "heart", Key: fmt.Sprintf("heart/%s/%s/%d", me, id, townDay(b.now+1))}, me, id, "open") {
 			other = id
 			break
 		}
@@ -48,7 +49,7 @@ func TestAHeartToHeart(t *testing.T) {
 		f.Placement.Cell.X -= 2
 	}
 	b.Entities[other] = f
-	open := b.heartChoices(me, other)
+	open := b.loopChoices(me, other)
 	if len(open) != 1 {
 		t.Fatal("no heart-to-heart to open:", open)
 	}
@@ -58,7 +59,7 @@ func TestAHeartToHeart(t *testing.T) {
 	}
 	lines := []string{}
 	for turn := 0; c.town.Entities[me].Loop != nil; turn++ {
-		moves := c.town.heartChoices(me, other)
+		moves := c.town.loopChoices(me, other)
 		r := c.Submit(me, spatialProposal(c, "turn-"+string(rune('a'+turn)), ActionSpeak, ActionArgs{Target: other, Speech: moves[0].Line}))
 		if r.Status != "accepted" || strings.Contains(r.Message, "{") {
 			t.Fatal(r.Status, r.Message)
@@ -99,7 +100,7 @@ func TestAHeartToHeart(t *testing.T) {
 	}
 	for day := range 10 {
 		c.town.now += minutesPerDay
-		x := c.town.heartTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "heart/open", Intent: "personal"}}).payload.Dialogue
+		x := c.town.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "heart/open", Intent: "personal"}}).payload.Dialogue
 		if x.Loop[0] == "" {
 			continue // Not today.
 		}
@@ -110,4 +111,95 @@ func TestAHeartToHeart(t *testing.T) {
 		return
 	}
 	t.Fatal("townsfolk never talked one through")
+}
+
+// An argument goes round until it's a row or they make up; a row leaves both
+// cooler and fallen out, and a sorry on a later day can make it up, the
+// player answering in their own words (loops.go).
+func TestArguingAndMakingUp(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	rows, madeUp := 0, 0
+	for n := 0; n < len(folk)*len(folk) && (rows == 0 || madeUp == 0); n++ {
+		a, z := folk[n/len(folk)], folk[n%len(folk)]
+		if a == z {
+			continue
+		}
+		if !b.knowsForTalk(a, z) || b.isChild(a) != b.isChild(z) {
+			continue
+		}
+		withTraits(b, a, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, b.irritatedStepOf(a, *e) })
+		if !b.mayOpen("row", a, z) {
+			t.Fatal("someone irritated can't have it out with someone they know")
+		}
+		x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "row/open", Intent: "personal"}}).payload.Dialogue
+		if strings.Contains(x.Words+x.Reply+strings.Join(x.Loop[:], ""), "{") {
+			t.Fatal("an unfilled slot:", x)
+		}
+		if _, fell := b.Entities[a].Rows[z]; fell {
+			rows++
+			t.Log("row:", x.Words, "/", x.Reply, "/", strings.Join(x.Loop[:], " / "))
+			if _, both := b.Entities[z].Rows[a]; !both {
+				t.Fatal("a row on one side only")
+			}
+		} else if x.Loop[0] != "" {
+			madeUp++
+		}
+	}
+	if rows == 0 || madeUp == 0 {
+		t.Fatal("arguments always went one way: rows", rows, "made up", madeUp)
+	}
+	// Saying sorry on a later day.
+	var a, z string
+	for _, id := range folk {
+		for other := range b.Entities[id].Rows {
+			a, z = id, other
+		}
+	}
+	if _, ok := b.sorryChoice(a, z); ok {
+		t.Fatal("sorry offered the same day")
+	}
+	b.now += minutesPerDay
+	c, ok := b.sorryChoice(a, z)
+	if !ok {
+		t.Fatal("no sorry to say the next day")
+	}
+	x := b.loopTalk(a, z, c).payload.Dialogue
+	t.Log("sorry:", x.Words, "/", x.Reply)
+	_, still := b.Entities[a].Rows[z]
+	if accepted := slices.Contains(b.wordList("row_sorry_yes"), x.Reply); accepted == still {
+		t.Fatalf("made up %v, but still fallen out %v", accepted, still)
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	// A townsperson says sorry to the player, who answers.
+	me := b.playerID()
+	for _, id := range folk {
+		if b.knowsForTalk(id, me) && !b.isChild(id) {
+			for _, p := range [][2]string{{id, me}, {me, id}} {
+				e := b.Entities[p[0]]
+				e.Rows = setDay(e.Rows, p[1], townDay(b.now)-1)
+				b.Entities[p[0]] = e
+			}
+			sorry, ok := b.sorryChoice(id, me)
+			if !ok {
+				t.Fatal("no sorry to the player")
+			}
+			b.loopTalk(id, me, sorry)
+			answers := b.sorryAnswers(me, id)
+			if len(answers) != 2 || answers[0].Line != MakeUpYesLine {
+				t.Fatal("no answer to the sorry:", answers)
+			}
+			b.loopTalk(me, id, answers[0])
+			if _, fell := b.Entities[me].Rows[id]; fell || b.Entities[me].Thread != nil {
+				t.Fatal("the player's yes didn't make it up")
+			}
+			break
+		}
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
 }

@@ -109,3 +109,4 @@ The deep road pack ([mods](mods.md#beyond-the-walls-two-monster-packs-owner-21-d
 - **What they make:** armour and weapons (melee weapons and spell foci) for whoever goes down; and better versions of everyday things, houses, clothes and furniture, that last longer, wear slower or keep warmer, as the material says.
 - **Prices:** an item's price follows its materials, so tunnel-made things cost more, and the raw materials are dear.
 - **Who makes them:** the town's builders and makers, by the same crafting recipes as data as everything else; townsfolk and the player alike.
+- **Kitchenware, pottery and ceramics** (owner, 21 December 2026): with clay and the other materials the town has, makers can make new pots, pans, bowls, plates and jugs, and pottery and ceramics. Made with a tunnel material they're better still, and cooking with better kitchenware makes better food (the food plan's quality, step 8 of [food and sleep](food-and-sleep.md)).

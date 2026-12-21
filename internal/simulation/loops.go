@@ -11,52 +11,98 @@ import (
 // Conversation loops (docs/plans/follow-ups.md, part 4, "Where else talk
 // goes round"). A loop is talk that goes round, a turn at a time, until one
 // of the two ends it: the opener says something, the other answers, and
-// round again. The first is a heart-to-heart between two close people.
-//   - Each turn the opener chooses a move: share what's on their mind, ask
-//     how the other really is, reassure them, or end it.
-//   - The other answers open or guarded, by a d20 check with their warmth,
-//     how fond they are, and how deep the talk has gone. Guarded twice and
-//     they end it themselves.
-//   - The words come from lists with nested slots, and the talk's keep
-//     holds what's on each one's mind steady all through it.
-//   - A talk that went deep leaves both a little closer.
-//   - The player chooses their turns; townsfolk talk one through in one go,
-//     choosing their moves by their nature.
+// round again. Each kind has its own moves and its own two answers, a good
+// one and a bad one:
+//   - a heart-to-heart between two close people: share, ask, reassure; the
+//     other opens up or holds back. Holding back twice ends it; a talk that
+//     went deep leaves both a little closer.
+//   - an argument, opened by someone irritated: press, soften, concede; the
+//     other cools or heats. Heated twice and it's a row that lasts (both
+//     cooler to each other, irritated, and a falling-out to make up later);
+//     cool twice and they've made up.
+//
+// Every move can also end it. The other's answer is a d20 check with their
+// warmth, how fond they are, and how the talk has gone. The words come from
+// lists with nested slots, the talk's keep holds what's on each one's mind
+// steady all through it, and no line is said twice in one talk. The player
+// chooses their turns; townsfolk talk one through in one go, choosing their
+// moves by their nature.
 
 const (
 	loopTopic  = "loop/"
 	loopMost   = 4  // Turns a loop goes round at most, besides opening and ending.
-	loopTarget = 11 // An open answer: a d20 check against this.
-	loopDeep   = 2  // Open answers that make a talk deep enough to bring two closer.
+	loopTarget = 11 // A good answer: a d20 check against this.
+	loopDeep   = 2  // Good answers that settle a loop: deep enough, or made up.
+	rowDays    = 7  // Town days a falling-out stays to be made up.
+	rowEdge    = 2  // What being confronted takes off answering an argument calmly.
 )
 
-var heartMoves = []string{"share", "ask", "reassure", "end"}
+// loopKind is what a kind of loop says and how it goes.
+type loopKind struct {
+	words     string   // The prefix of its word lists: "h2h_".
+	moves     []string // The opener's moves, "end" last.
+	good, bad string   // The other's answers: their lists' suffixes.
+}
+
+var loopKinds = map[string]loopKind{
+	"heart": {words: "h2h_", moves: []string{"share", "ask", "reassure", "end"}, good: "open", bad: "guarded"},
+	"row":   {words: "row_", moves: []string{"press", "soften", "concede", "end"}, good: "cool", bad: "heated"},
+}
 
 var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
-	"words-h2h_reassure", "words-h2h_reassure_open", "words-h2h_reassure_guarded", "words-h2h_end", "words-h2h_end_back", "words-h2h_closes"}
+	"words-h2h_reassure", "words-h2h_reassure_open", "words-h2h_reassure_guarded", "words-h2h_end", "words-h2h_end_back", "words-h2h_closes",
+	"words-row_fault", "words-row_their_fault", "words-row_open", "words-row_open_yes", "words-row_open_no",
+	"words-row_press", "words-row_press_cool", "words-row_press_heated", "words-row_soften", "words-row_soften_cool", "words-row_soften_heated",
+	"words-row_concede", "words-row_concede_cool", "words-row_concede_heated", "words-row_end", "words-row_end_back", "words-row_closes", "words-row_made",
+	"words-row_sorry", "words-row_sorry_yes", "words-row_sorry_no"}
 
-// TalkLoop is a loop the player is in, with whom, and how it has gone.
+// TalkLoop is a loop the player is in, with whom, and how it has gone:
+// Good and Bad count the other's answers.
 type TalkLoop struct {
 	With, Kind, Key string
 	Keep            map[string]string `json:",omitempty"`
-	Turn, Depth     int               `json:",omitempty"`
-	Guarded         int               `json:",omitempty"`
+	Turn, Good, Bad int               `json:",omitempty"`
 	At              int64
 }
 
-// HeartShareLine is the player's first move in a heart-to-heart, offered
-// first after it opens.
-var HeartShareLine = SpeechLine{Topic: loopTopic + "heart/share", Intent: "personal", Tone: "gentle"}
+// HeartShareLine and RowSoftenLine are the player's first moves, offered
+// first after a loop opens; MakeUpYesLine their yes when someone says sorry
+// for a row.
+var (
+	HeartShareLine = SpeechLine{Topic: loopTopic + "heart/share", Intent: "personal", Tone: "plain"}
+	RowSoftenLine  = SpeechLine{Topic: loopTopic + "row/soften", Intent: "personal", Tone: "plain"}
+	MakeUpYesLine  = SpeechLine{Topic: loopTopic + "sorry-yes", Intent: "personal", Tone: "plain"}
+)
 
 func loopLine(line SpeechLine) bool { return strings.HasPrefix(line.Topic, loopTopic) }
 
-// close are two people close enough for a heart-to-heart.
+// loopFirst is the move offered first in a kind of loop.
+func loopFirst(kind string) SpeechLine {
+	if kind == "row" {
+		return RowSoftenLine
+	}
+	return HeartShareLine
+}
+
+// closeEnough are two people close enough for a heart-to-heart.
 func (b *Town) closeEnough(id, other string) bool {
 	if b.isChild(id) != b.isChild(other) && !b.isFamily(id, other) {
 		return false
 	}
 	return b.fond(id, other) || b.isFamily(id, other)
+}
+
+// mayOpen reports whether someone could open this kind of loop with another.
+func (b *Town) mayOpen(kind, id, other string) bool {
+	switch kind {
+	case "heart":
+		return b.closeEnough(id, other)
+	case "row":
+		_, fallenOut := b.Entities[id].Rows[other]
+		return b.Entities[id].Irritated > 0 && !fallenOut && b.knowsForTalk(id, other) && b.isChild(id) == b.isChild(other)
+	}
+	return false
 }
 
 // loopWords are a line of a loop, one of its list's words, seeded on the
@@ -89,55 +135,87 @@ func (b *Town) usedUp(list string, keep map[string]string) bool {
 // leading "!" can't be a list's name, so it never fills a slot.
 func saidMark(list string, n int) string { return fmt.Sprintf("!%s/%d", list, n) }
 
-// heartChoices are the player's talk choices for a heart-to-heart: to open
-// one, or their moves in one under way.
-func (b *Town) heartChoices(id, other string) []DialogueChoice {
-	if !b.closeEnough(id, other) {
-		return nil
-	}
+func (b *Town) loopKey(kind, id, other string) string {
+	return fmt.Sprintf("%s/%s/%s/%d", kind, id, other, townDay(b.now))
+}
+
+// loopChoices are the talk choices for loops: to open one, or the player's
+// moves in one under way, or saying sorry for a row.
+func (b *Town) loopChoices(id, other string) []DialogueChoice {
 	l := b.Entities[id].Loop
-	if l == nil || l.With != other || b.now-l.At > threadFresh {
-		key := fmt.Sprintf("heart/%s/%s/%d", id, other, townDay(b.now))
-		return []DialogueChoice{{Line: SpeechLine{Topic: loopTopic + "heart/open", Intent: "personal", Tone: "gentle"}, Words: b.loopWords("h2h_open", key, 0, map[string]string{})}}
+	if l != nil && l.With == other && b.now-l.At <= threadFresh {
+		k := loopKinds[l.Kind]
+		var choices []DialogueChoice
+		for _, move := range k.moves {
+			if move != "end" && (l.Turn >= loopMost || b.usedUp(k.words+move, l.Keep)) {
+				continue // It has gone round enough, or there's nothing more of that to say.
+			}
+			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + l.Kind + "/" + move, Intent: "personal", Tone: "plain"}, Words: b.loopWords(k.words+move, l.Key, l.Turn, maps.Clone(l.Keep))})
+		}
+		return choices
 	}
 	var choices []DialogueChoice
-	for _, move := range heartMoves {
-		if move != "end" && (l.Turn >= loopMost || b.usedUp("h2h_"+move, l.Keep)) {
-			continue // It has gone round enough, or there's nothing more of that to say.
+	if c, ok := b.sorryChoice(id, other); ok {
+		choices = append(choices, c)
+	}
+	for _, kind := range []string{"heart", "row"} {
+		if b.mayOpen(kind, id, other) {
+			key := b.loopKey(kind, id, other)
+			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + kind + "/open", Intent: "personal", Tone: "plain"}, Words: b.loopWords(loopKinds[kind].words+"open", key, 0, map[string]string{})})
 		}
-		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "heart/" + move, Intent: "personal", Tone: "gentle"}, Words: b.loopWords("h2h_"+move, l.Key, l.Turn, maps.Clone(l.Keep))})
 	}
 	return choices
 }
 
-// opensUp is whether the other answers openly this turn.
-func (b *Town) opensUp(other, id, key string, turn, depth int) bool {
-	bonus := depth
+// goesWell is whether the other answers well this turn: by their warmth,
+// how fond they are, how they feel, and how the talk has gone.
+func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
+	o := b.Entities[other]
+	bonus := 0
 	if b.fond(other, id) {
 		bonus += 3
 	}
-	if b.feelsLow(b.Entities[other]) {
+	if b.feelsLow(o) {
 		bonus -= 2
 	}
-	return b.check("loop/open/"+key, uint64(turn), loopTarget, modifier(b.Entities[other].Warm), bonus)
+	switch l.Kind {
+	case "heart":
+		bonus += l.Good // Easier the deeper it goes.
+	case "row":
+		bonus -= l.Bad + rowEdge // Harder the hotter it gets, and being told off gets anyone's back up.
+		if o.Irritated > 0 {
+			bonus -= 2
+		}
+		switch move {
+		case "press":
+			bonus -= 2
+		case "concede":
+			bonus += 2
+		}
+	}
+	return b.check("loop/well/"+l.Key, uint64(l.Turn), loopTarget, modifier(o.Warm), bonus)
 }
 
-// heartRound is one turn of a heart-to-heart: the opener's line and the
-// other's answer, and how the talk stands after it. done is true when it's
-// over, by the opener's end or the other's.
-func (b *Town) heartRound(id, other string, l *TalkLoop, move string) (words, reply string, done bool) {
-	words = b.loopWords("h2h_"+move, l.Key, l.Turn, l.Keep)
+// loopRound is one turn of a loop: the opener's line and the other's
+// answer, and how the talk stands after it. done is true when it's over.
+func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, reply string, done bool) {
+	k := loopKinds[l.Kind]
+	words = b.loopWords(k.words+move, l.Key, l.Turn, l.Keep)
 	if move == "end" {
-		return words, b.loopWords("h2h_end_back", l.Key, l.Turn, l.Keep), true
+		return words, b.loopWords(k.words+"end_back", l.Key, l.Turn, l.Keep), true
 	}
-	if b.opensUp(other, id, l.Key, l.Turn, l.Depth) {
-		l.Depth++
-		reply = b.loopWords("h2h_"+move+"_open", l.Key, l.Turn, l.Keep)
+	if b.goesWell(l, id, other, move) {
+		l.Good++
+		reply = b.loopWords(k.words+move+"_"+k.good, l.Key, l.Turn, l.Keep)
+		if l.Kind == "row" && l.Good >= loopDeep {
+			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
+			done = true
+		}
 	} else {
-		l.Guarded++
-		reply = b.loopWords("h2h_"+move+"_guarded", l.Key, l.Turn, l.Keep)
-		if l.Guarded >= 2 {
-			reply += " " + b.loopWords("h2h_closes", l.Key, l.Turn, l.Keep)
+		l.Bad++
+		reply = b.loopWords(k.words+move+"_"+k.bad, l.Key, l.Turn, l.Keep)
+		if l.Bad >= 2 {
+			reply += " " + b.loopWords(k.words+"closes", l.Key, l.Turn, l.Keep)
 			done = true
 		}
 	}
@@ -145,54 +223,66 @@ func (b *Town) heartRound(id, other string, l *TalkLoop, move string) (words, re
 	return words, reply, done
 }
 
-// heartEnded closes a heart-to-heart: deep enough, and both are a little
-// closer for it.
-func (b *Town) heartEnded(id, other string, l *TalkLoop) {
-	if l.Depth >= loopDeep {
+// loopEnded is what a loop leaves behind: a deep heart-to-heart brings
+// two closer; a row that went bad, or was walked out of while hot, leaves
+// both cooler, irritated, and fallen out until one makes it up.
+func (b *Town) loopEnded(id, other string, l *TalkLoop) {
+	switch {
+	case l.Kind == "heart" && l.Good >= loopDeep:
 		b.warmTo(id, other)
 		b.warmTo(other, id)
+	case l.Kind == "row" && l.Bad > l.Good:
+		for _, p := range [][2]string{{id, other}, {other, id}} {
+			b.coolTo(p[0], p[1])
+			e := b.Entities[p[0]]
+			b.irritate(&e, p[0], 1)
+			e.Rows = setDay(e.Rows, p[1], townDay(b.now))
+			b.Entities[p[0]] = e
+		}
 	}
 }
 
-// heartTalk is a heart-to-heart: the player's turn, or townsfolk talking
-// one through.
-func (b *Town) heartTalk(id, other string, c DialogueChoice) spatialEffect {
-	move := strings.TrimPrefix(c.Line.Topic, loopTopic+"heart/")
+// loopTalk is a loop: the player's turn, or townsfolk talking one through.
+func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
+	rest := strings.TrimPrefix(c.Line.Topic, loopTopic)
+	if strings.HasPrefix(rest, "sorry") {
+		return b.sorryTalk(id, other, c)
+	}
+	kind, move, _ := strings.Cut(rest, "/")
+	k, known := loopKinds[kind]
 	e := b.Entities[id]
-	if move == "open" {
-		key := fmt.Sprintf("heart/%s/%s/%d", id, other, townDay(b.now))
-		l := &TalkLoop{With: other, Kind: "heart", Key: key, Keep: map[string]string{}, At: b.now}
-		words := b.loopWords("h2h_open", key, 0, l.Keep)
-		if !b.opensUp(other, id, key, 0, 0) {
-			e.Loop = nil
-			b.Entities[id] = e
-			effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words, Reply: b.loopWords("h2h_open_no", key, 0, l.Keep)})
+	if move == "open" && known {
+		key := b.loopKey(kind, id, other)
+		l := &TalkLoop{With: other, Kind: kind, Key: key, Keep: map[string]string{}, At: b.now}
+		words := b.loopWords(k.words+"open", key, 0, l.Keep)
+		if !b.goesWell(l, id, other, "open") {
+			effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(k.words+"open_no", key, 0, l.Keep)})
 			effect.entity = e
 			return effect
 		}
-		x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords("h2h_open_yes", key, 0, l.Keep)}
+		x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(k.words+"open_yes", key, 0, l.Keep)}
 		if id == b.playerID() {
 			e.Loop = l
+			b.Entities[id] = e
 		} else {
-			b.heartThrough(id, other, l, &x) // Townsfolk talk it through.
+			b.loopThrough(id, other, l, &x) // Townsfolk talk it through.
 		}
-		b.Entities[id] = e
 		effect := b.socialEffect(id, other, x)
 		effect.entity = b.Entities[id]
 		return effect
 	}
 	l := e.Loop
-	if l == nil || l.With != other || !slices.Contains(heartMoves, move) {
+	if l == nil || l.With != other || l.Kind != kind || !slices.Contains(k.moves, move) {
 		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
 	}
 	next := *l
 	next.Keep = maps.Clone(l.Keep)
-	words, reply, done := b.heartRound(id, other, &next, move)
+	words, reply, done := b.loopRound(id, other, &next, move)
 	next.At = b.now
 	if done {
 		e.Loop = nil
 		b.Entities[id] = e
-		b.heartEnded(id, other, &next)
+		b.loopEnded(id, other, &next)
 		e = b.Entities[id]
 	} else {
 		e.Loop = &next
@@ -203,15 +293,15 @@ func (b *Town) heartTalk(id, other string, c DialogueChoice) spatialEffect {
 	return effect
 }
 
-// heartThrough is townsfolk talking a heart-to-heart through: moves by the
-// opener's nature, a seeded number of turns, each line in the exchange's
-// loop.
-func (b *Town) heartThrough(id, other string, l *TalkLoop, x *Exchange) {
+// loopMove is the move a townsperson makes on a turn, by their nature.
+func (b *Town) loopMove(id string, l *TalkLoop, i int) string {
 	o := b.Entities[id]
-	turns := b.numberOf(id, seededNumber{"heart turns", 2, loopMost})
-	for i := 0; i < turns; i++ {
-		move := "share"
-		switch pick := seededSample(b.Seed, "loop/move/"+l.Key, uint64(i)) % 3; {
+	pick := seededSample(b.Seed, "loop/move/"+l.Key, uint64(i)) % 3
+	var move string
+	switch l.Kind {
+	case "heart":
+		move = "share"
+		switch {
 		case i == 0 && o.Outgoing < traitMiddle && pick != 0:
 			move = "ask" // The introverted often ask first.
 		case i > 0 && pick == 1:
@@ -219,37 +309,148 @@ func (b *Town) heartThrough(id, other string, l *TalkLoop, x *Exchange) {
 		case i > 0 && pick == 2 && o.Warm >= traitMiddle:
 			move = "reassure"
 		}
-		for _, m := range []string{move, "share", "ask", "reassure"} {
-			if !b.usedUp("h2h_"+m, l.Keep) {
-				move = m
-				break
-			}
+	case "row":
+		move = "press"
+		switch {
+		case o.Warm >= traitMiddle && pick != 0:
+			move = "soften" // The warm look for a way out.
+		case l.Bad > 0 && pick == 2:
+			move = "concede"
 		}
-		if b.usedUp("h2h_"+move, l.Keep) {
+	}
+	k := loopKinds[l.Kind]
+	for _, m := range k.moves { // Something left to say, or end it.
+		if !b.usedUp(k.words+move, l.Keep) {
+			break
+		}
+		move = m
+	}
+	return move
+}
+
+// loopThrough is townsfolk talking a loop through: moves by the opener's
+// nature, a seeded number of turns, each line in the exchange's loop.
+func (b *Town) loopThrough(id, other string, l *TalkLoop, x *Exchange) {
+	turns := b.numberOf(id, seededNumber{"loop turns", 2, loopMost})
+	i := 0
+	for ; i < turns; i++ {
+		move := b.loopMove(id, l, i)
+		if move == "end" || b.usedUp(loopKinds[l.Kind].words+move, l.Keep) {
 			break // Said all they have to say.
 		}
-		words, reply, done := b.heartRound(id, other, l, move)
+		words, reply, done := b.loopRound(id, other, l, move)
 		x.Loop[2*i], x.Loop[2*i+1] = words, reply
 		if done {
-			b.heartEnded(id, other, l)
+			b.loopEnded(id, other, l)
 			return
 		}
 	}
-	words, reply, _ := b.heartRound(id, other, l, "end")
-	i := 0
-	for i < len(x.Loop) && x.Loop[i] != "" {
-		i += 2
+	words, reply, _ := b.loopRound(id, other, l, "end")
+	x.Loop[2*i], x.Loop[2*i+1] = words, reply
+	b.loopEnded(id, other, l)
+}
+
+// sorryChoice is saying sorry for a row, on a later day within a week.
+func (b *Town) sorryChoice(id, other string) (DialogueChoice, bool) {
+	day, fellOut := b.Entities[id].Rows[other]
+	if !fellOut || townDay(b.now) <= day || townDay(b.now)-day > rowDays {
+		return DialogueChoice{}, false
 	}
-	x.Loop[i], x.Loop[i+1] = words, reply
-	b.heartEnded(id, other, l)
+	key := fmt.Sprintf("sorry/%s/%s/%d", id, other, day)
+	return DialogueChoice{Line: SpeechLine{Topic: loopTopic + "sorry", Intent: "personal", Tone: "plain"}, Words: b.loopWords("row_sorry", key, 0, map[string]string{})}, true
+}
+
+// sorryTalk is making up after a row: the other accepts by their warmth,
+// whether they still like them, and the days since; the player answers in
+// their own words.
+func (b *Town) sorryTalk(id, other string, c DialogueChoice) spatialEffect {
+	e := b.Entities[id]
+	if c.Line.Topic == loopTopic+"sorry-yes" || c.Line.Topic == loopTopic+"sorry-no" {
+		t := e.Thread
+		if t == nil || t.Step != "sorry" || t.With != other {
+			return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
+		}
+		e.Thread = nil
+		b.Entities[id] = e
+		if c.Line == MakeUpYesLine {
+			b.madeUp(id, other)
+		}
+		effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
+		effect.entity = b.Entities[id]
+		return effect
+	}
+	day, fellOut := e.Rows[other]
+	if !fellOut {
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
+	}
+	key := fmt.Sprintf("sorry/%s/%s/%d", id, other, day)
+	words := b.loopWords("row_sorry", key, 0, map[string]string{})
+	if other == b.playerID() { // The player answers in their own words.
+		p := b.Entities[other]
+		p.Thread = &TalkThread{With: id, Kind: "sorry", Step: "sorry", Key: key, At: b.now}
+		b.Entities[other] = p
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words})
+	}
+	bonus := int(townDay(b.now) - day)
+	if b.Entities[other].Affection[id] > 0 {
+		bonus += 2
+	}
+	x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords("row_sorry_no", key, 0, map[string]string{})}
+	if b.check("loop/sorry/"+key, uint64(townDay(b.now)), loopTarget, modifier(b.Entities[other].Warm), bonus) {
+		x.Reply = b.loopWords("row_sorry_yes", key, 0, map[string]string{})
+		b.madeUp(id, other)
+	}
+	effect := b.socialEffect(id, other, x)
+	effect.entity = b.Entities[id]
+	return effect
+}
+
+// sorryAnswers are the player's answers when someone says sorry for a row.
+func (b *Town) sorryAnswers(id, other string) []DialogueChoice {
+	t := b.Entities[id].Thread
+	if t == nil || t.Step != "sorry" || t.With != other || b.now-t.At > threadFresh {
+		return nil
+	}
+	return []DialogueChoice{
+		{Line: MakeUpYesLine, Words: b.loopWords("row_sorry_yes", t.Key, 1, map[string]string{})},
+		{Line: SpeechLine{Topic: loopTopic + "sorry-no", Intent: "personal", Tone: "plain"}, Words: b.loopWords("row_sorry_no", t.Key, 1, map[string]string{})},
+	}
+}
+
+// madeUp ends a falling-out on both sides, and they warm a little again.
+func (b *Town) madeUp(id, other string) {
+	for _, p := range [][2]string{{id, other}, {other, id}} {
+		e := b.Entities[p[0]]
+		if _, ok := e.Rows[p[1]]; ok {
+			next := maps.Clone(e.Rows)
+			delete(next, p[1])
+			if len(next) == 0 {
+				next = nil
+			}
+			e.Rows = next
+			b.Entities[p[0]] = e
+		}
+		b.warmTo(p[0], p[1])
+	}
 }
 
 func validTalkLoop(b *Town, id string, l *TalkLoop) error {
 	if l == nil {
 		return nil
 	}
-	if _, ok := b.Entities[l.With]; !ok || l.With == id || l.Kind != "heart" || l.Key == "" || l.Turn < 0 || l.Turn > loopMost || l.Depth < 0 || l.Guarded < 0 || l.Guarded > 1 || l.At < 0 {
+	_, known := loopKinds[l.Kind]
+	_, with := b.Entities[l.With]
+	if !known || !with || l.With == id || l.Key == "" || l.Turn < 0 || l.Turn > loopMost || l.Good < 0 || l.Good >= loopDeep && l.Kind == "row" || l.Bad < 0 || l.Bad > 1 || l.At < 0 {
 		return fmt.Errorf("invalid conversation loop kept by %q", id)
+	}
+	return nil
+}
+
+func validRows(b *Town, id string, rows map[string]int64) error {
+	for other, day := range rows {
+		if _, ok := b.Entities[other]; !ok || other == id || day < 1 {
+			return fmt.Errorf("invalid falling-out kept by %q", id)
+		}
 	}
 	return nil
 }

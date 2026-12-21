@@ -219,6 +219,7 @@ type SpatialEntity struct {
 	ThreadBack           *ThreadBack      `json:",omitempty"` // A thread they asked more about, to come back to on a later day.
 	AskedAfter           map[string]int64 `json:",omitempty"` // The tick of what each person told them they asked after, last (feel_back.go).
 	Loop                 *TalkLoop        `json:",omitempty"` // A conversation loop the player is in (loops.go).
+	Rows                 map[string]int64 `json:",omitempty"` // Who they've fallen out with, and the town day of the row (loops.go).
 	WildNewsDay          int64            `json:",omitempty"` // The town day they saw it.
 	HeardOf              string           `json:",omitempty"` // Who someone just told them a memory about (follow_up.go).
 	HeardFrom            string           `json:",omitempty"` // Who told it.
@@ -1044,6 +1045,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validLunchOut(id, e); err != nil {
+			return err
+		}
+		if err := validRows(b, id, e.Rows); err != nil {
 			return err
 		}
 		if err := validTalkLoop(b, id, e.Loop); err != nil {

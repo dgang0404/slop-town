@@ -411,9 +411,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		nextTown.rememberDeed(town, clock, lastSequence, actorID, p, *action) // rewind.go
 		if l := nextTown.Entities[actorID].Loop; action.Kind == "actors_conversed" && l != nil && l.With == action.Payload.Target && loopLine(action.Payload.Dialogue.Statement) {
-			result.TalkWith, result.TalkAbout = l.With, HeartShareLine // The next turn, first in the talk menu (loops.go).
+			result.TalkWith, result.TalkAbout = l.With, loopFirst(l.Kind) // The next turn, first in the talk menu (loops.go).
 			if l.Turn >= loopMost {
-				result.TalkAbout = SpeechLine{Topic: loopTopic + "heart/end", Intent: "personal", Tone: "gentle"}
+				result.TalkAbout = SpeechLine{Topic: loopTopic + l.Kind + "/end", Intent: "personal", Tone: "plain"}
 			}
 		}
 		if t := nextTown.Entities[actorID].Thread; action.Kind == "actors_conversed" && t != nil && t.With == action.Payload.Target {
@@ -732,6 +732,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					}
 					if strings.HasPrefix(e.Payload.Dialogue.Statement.Topic, threadTopic) {
 						result.TalkWith, result.TalkAbout = e.ActorID, ThreadReplyLine // A thread opened with them, to answer (threads.go).
+					}
+					if e.Payload.Dialogue.Statement.Topic == loopTopic+"sorry" {
+						result.TalkWith, result.TalkAbout = e.ActorID, MakeUpYesLine // Someone says sorry for a row (loops.go).
 					}
 					if e.Payload.Dialogue.Statement.Topic == "feel-back" {
 						result.TalkWith, result.TalkAbout = e.ActorID, FeelBetterLine // Asked after: theirs to answer (feel_back.go).
