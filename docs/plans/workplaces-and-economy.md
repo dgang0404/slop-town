@@ -427,6 +427,60 @@ rules for materials and condition wait for step 13. Gathering stone at a quarry
 waits for gathering. Arson, injuries, lost belongings and rehousing belong
 with the pack and its later systems.
 
+### Built and checked on fire-builders
+
+The station and yard can be the starting workplace or a street business.
+Each has two room details, its own work at the bench, paid shifts and a Work
+menu shared by the terminal and page. All new words are original CC0 material
+in the catalogue. The station crew fits bucket handles and practises passing
+buckets. The yard sells timber, stone and nails. Crew members can teach joinery
+or decline. The garden and flood settings leave out the plumber and electrician.
+
+- At the station, use `drill start` while on duty, then `drill respond` to go
+  outside. Use `drill pass` or `drill watch` by the line. The practice bell
+  reaches people nearby. The drill ends with the last bucket or runs out of
+  time. Watching and passing use the existing practice rules.
+- At the yard, `yard learn` asks a worker nearby for a lesson. On shift use
+  `yard take` to read the current order, `yard go` for each step to the address
+  and `yard mend` for each attempt. Later shifts can get another order once
+  the first is done. A crew can share a repair. The yard handles one order at
+  a time across the town. The regular wage pays for the work. No extra fee
+  is taken from a household.
+
+**Played by hand.** In village 47 and large town 1 I fitted handles and rang
+the practice bell. I went outside and tried a pass alongside the crew. I
+reopened a drill in progress. In village 147 I bought nails, planed a frame
+and worked on a broken window at 8 Puddle Lane, including resuming from a
+save. In large town 3 I worked as a roofer and finished a loose door frame at
+23 Willowbank Street. I used the Work menu through the page's Act button in
+a separate browser session at 375 and 1300 pixels, trying both yard travel
+and drill buttons. A village save made on main opened without the new choices.
+I did not personally receive a successful lesson or play every type of fault.
+A townsperson received a lesson in the large town. Real fires were excluded
+by the owner.
+
+**Five days unattended per village on the final code.** Seed 47 started and
+finished five drills. There were six turns spent watching, 13 hearings of the
+bell and three startled reactions. Seed 147 completed all 13 posted repairs.
+Six lesson requests were refused and five met someone who knew no more than
+the pupil. Seed 42 had neither place and no events from either.
+
+**Checks.** Build, vet, catalogue rebuild and comparison, and the short tests
+for simulation, lexicon and terminal passed. The largest-town test crashed in
+two earlier package runs and passed both isolated reruns and the final run.
+The police lesson and dropped-delivery failures each repeated twice alone.
+The bucket drill now uses separate words from police training. The new shops
+changed which carrier the delivery test found. On seed 6 that person had the
+day off. The test now picks a scheduled carrier for the drop and still checks
+the parcel actually lands in the street. It found one on seed 23. No tests
+were removed. The first village also caught an equipment mismatch, fixed by
+making fitting handles a bench task. No full check or printouts.
+
+With no other tests or simulation runs active, six alternating pairs of fresh
+village saves on seed 42 waited 600 minutes from 5 am to 3 pm. Including
+reopening and quitting, the median was 1.004 seconds at main dd919e35 and
+0.935 seconds here. This measures a village without either new place.
+
 ## More places and jobs (owner, 14 December 2026: "as many as we can think of")
 
 These add to "Places a town is still missing" and the florist and apothecary above. Each line says what the place gives the town, since a place earns its row by doing something. Each is named for its era and fits only some settings.
