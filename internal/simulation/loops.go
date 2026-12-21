@@ -264,6 +264,8 @@ func (b *Town) haggleWare(id, other string) string {
 func (b *Town) loopKeep(kind, id, other string) map[string]string {
 	keep := map[string]string{}
 	switch kind {
+	case "heart":
+		b.worryKeep(id, keep) // A real worry, if there is one (worry.go).
 	case "haggle":
 		keep["haggle_ware"] = b.haggleWare(id, other)
 	case "comfort":
@@ -441,6 +443,7 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 	}
 	if b.goesWell(l, id, other, move) {
 		l.Good++
+		b.heardWorry(id, other, l, move) // Heard openly, it's kept (worry.go).
 		reply = b.loopWords(moveList(l, move)+"_"+k.good, l.Key, l.Turn, l.Keep)
 		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.

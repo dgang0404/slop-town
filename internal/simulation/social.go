@@ -43,6 +43,9 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	if c, ok := b.lookNowChoice(id, other); ok {
 		choices = append(choices, c) // A change seen in them (look_back.go).
 	}
+	if c, ok := b.worryEndChoice(id, other); ok {
+		choices = append([]DialogueChoice{c}, choices...) // How a worry ended (worry.go).
+	}
 	if c, ok := b.dishChoice(id, other); ok {
 		choices = append(choices, c) // A meal they were seen eating (dish_back.go).
 	}
@@ -101,6 +104,9 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if c.Line.Topic == "feel-back" {
 		return b.feelBack(id, other, c) // feel_back.go
+	}
+	if c.Line.Topic == worryTopic {
+		return b.worryEnd(id, other, c) // worry.go
 	}
 	if c.Line.Topic == dishTopic {
 		return b.dishBack(id, other, c) // dish_back.go
