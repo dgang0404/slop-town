@@ -25,7 +25,7 @@ func (b *Town) assignRoles() {
 		}
 		var order []string
 		for j, r := range roles {
-			if bz.Kind == "builders-yard" && (b.Setting == "garden-town" || b.Setting == "after-the-floods") && (r.Role == "electrician" || r.Role == "plumber") {
+			if bz.Kind == "builders-yard" && !b.yardTrade(r.Role) {
 				continue
 			}
 			n := r.Least + int(seededSample(b.Seed, "town/roles/"+bz.FloorID, uint64(j))%uint64(r.Most-r.Least+1))

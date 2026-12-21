@@ -606,6 +606,13 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if game := e.Payload.Contest; game != nil && primary.kind == "sport_watched" && primary.payload.Body == game.Name && nextTown.seesGame(actorID, *game) {
 				result.Message += "\n" + e.Payload.Body
 			}
+			if e.ActorID != actorID && (e.Kind == "yard_mend" || e.Kind == "yard_fixed") && inReach(nextTown.Entities[e.ActorID].Placement.Cell, nextTown.Entities[actorID].Placement.Cell) {
+				line := nextTown.phrase("yard-seen", "Someone fits a piece into place.")
+				if e.Kind == "yard_fixed" {
+					line = nextTown.repairWords("fixed")
+				}
+				result.Message += "\n" + line
+			}
 			if e.ActorID == actorID && e.Kind == "practice_bell" {
 				result.Message += "\n" + nextTown.phrase("drill-bell", "The practice bell rings.")
 				interrupted = true

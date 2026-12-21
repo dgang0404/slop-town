@@ -162,3 +162,5 @@ ActionFlowers identifies the single-turn command for arranging and caring for fl
 ActionHerbs names a single action at the bench, at the counter or with a carried remedy. A shop preparing a batch needs a portion of each ingredient and keeps one portion for sale. A sleeping draught can bring a poor night up to the middle of the existing sleep scale.
 
 ActionDrill names the command for one step of a practice drill. Each successful pass moves one bucket.
+
+ActionYard identifies one turn of learning, taking a work order, travelling or fitting one piece at the address. A teacher shows one step at a time.

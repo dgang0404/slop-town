@@ -328,7 +328,7 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 		name := option.Args.Target
 		add := func(kind string, c menuChoice) { kinds[kind] = append(kinds[kind], c) }
 		switch {
-		case option.Action == simulation.ActionWork || option.Action == simulation.ActionApply:
+		case option.Action == simulation.ActionWork || option.Action == simulation.ActionApply || option.Action == simulation.ActionDrill || option.Action == simulation.ActionYard:
 			add("work", choice)
 		case game(option.Action):
 			if option.Action != simulation.ActionPoker || option.Args.Body == "" { // The hand has a place of its own (gameMenu).

@@ -15,6 +15,9 @@ type Contract struct {
 
 func (b *Town) listJobs() {
 	add := func(floor, role string, d catalog.Duty) {
+		if b.serviceKind(b.businessOn(floor)) == "builders-yard" && !b.yardTrade(role) {
+			return
+		}
 		if role == "" || d.Action == "" || slices.ContainsFunc(b.Postings, func(c Contract) bool { return c.Floor == floor && c.Role == role }) {
 			return
 		}

@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 func (b *Town) startingUtensilID() string { return b.workplaceFixtureID(toolSlot) }
@@ -40,7 +42,11 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	}
 	b.InteriorKind = work.Kind
 	b.handRoles = slices.Clone(work.Hands) // staff.go
-	b.pickPlayerJob(work)                  // player_job.go
+	if work.Kind == "builders-yard" {
+		b.handRoles = slices.DeleteFunc(b.handRoles, func(h catalog.HandRole) bool { return !b.yardTrade(h.Job) })
+		work.Hands = b.handRoles
+	}
+	b.pickPlayerJob(work) // player_job.go
 	b.WorkplaceGoods = work.Goods
 	for _, words := range work.Tasks {
 		if err := validTaskWords(words); err != nil {

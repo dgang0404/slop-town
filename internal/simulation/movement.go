@@ -168,6 +168,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.actionUnavailable("wild-inside", "Go outside to look for wildlife.")
 		}
 		return b.watchWildlife(view.ObserverID)
+	case ActionYard:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.actionUnavailable("yard-wait", "There is no yard work here now.")
+		}
+		return b.yardAction(view.ObserverID, args.Body)
 	case ActionDrill:
 		if p.ByName || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.actionUnavailable("drill-wait", "There is no drill here now.")

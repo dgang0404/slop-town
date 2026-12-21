@@ -69,3 +69,24 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('drill respond','go out to the bucket line'),
  ('drill pass','try passing a bucket down the line'),
  ('drill watch','watch the bucket drill outside the station');
+
+INSERT INTO pattern VALUES
+ ('yard-roofer','a leaking roof'),('yard-glazier','a broken window'),
+ ('yard-plumber','a leaking pipe'),('yard-electrician','a faulty porch light'),
+ ('yard-builder','a loose door frame'),
+ ('yard-order','The yard has a job at {address}. The note mentions {fault}.'),
+ ('yard-step','You head towards the repair at {address}.'),
+ ('yard-site','At {address} you can see {fault}.'),
+ ('yard-mend','You fit another piece into place. There is still work to do.'),
+ ('yard-slip','The piece sits crooked. You take it off to try again.'),
+ ('yard-fixed','The last piece fits. The repair at {address} is finished.'),
+ ('yard-seen','Someone from the yard fits a piece into place.'),
+ ('yard-wait','There is no yard work for you here just now.'),
+ ('yard-lesson','“Watch the corner as I bring the edges together. Now try.”'),
+ ('yard-refuse','“I can’t give you a lesson today.”'),
+ ('yard-known','“You know that joint as well as I do.”');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('yard learn','ask someone at the yard to show you a joint'),
+ ('yard take','read the repair order while on shift'),
+ ('yard go','take one step towards the repair'),
+ ('yard mend','work on the repair for a minute');

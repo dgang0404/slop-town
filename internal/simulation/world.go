@@ -60,6 +60,9 @@ const (
 )
 
 type SpatialEntity struct {
+	RepairOrder          int64             `json:",omitempty"`
+	YardLesson           int64             `json:",omitempty"`
+	Joinery              int               `json:",omitempty"`
 	DrilledDay           int64             `json:",omitempty"`
 	Bookmarks            map[string]uint64 `json:",omitempty"`
 	Hobbies              []Hobby           `json:",omitempty"` // Their interests, with private skill (hobbies.go).
@@ -321,6 +324,7 @@ type SpatialEntity struct {
 // IDs are independent of position, inventory and timeline. The save snapshot
 // key and the SQLite column are both town.
 type Town struct {
+	Repair               *YardRepair  `json:",omitempty"`
 	Drill                *BucketDrill `json:",omitempty"`
 	SupplyHolder         string       `json:",omitempty"`
 	WorldID              string
