@@ -146,6 +146,12 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.ate(*event, &effect.entity) // eating.go
 	case "kitchen_meal":
 		b.ateAtKitchen(*event, &effect.entity) // council_kitchen.go
+	case "shift_moment":
+		if x := event.Payload.Shift; x != nil {
+			b.Entities[effect.entityID] = effect.entity
+			b.applyShiftMoment(*x, event.Tick) // shift_moments.go
+			effect.entity = b.Entities[effect.entityID]
+		}
 	case "crime_committed":
 		b.commitCrime(*event) // A mystery's crime (crime.go).
 		b.sawFall(*event)     // fear.go

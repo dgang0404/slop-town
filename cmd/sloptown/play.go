@@ -890,6 +890,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "bingo"
 	case simulation.ActionKitchen:
 		return "kitchen"
+	case simulation.ActionAskHand:
+		return "ask the " + option.Args.Target + " for a hand"
+	case simulation.ActionPitchIn:
+		return "pitch in"
 	case simulation.ActionCouncil:
 		if option.Args.Body != "" {
 			return "council " + option.Args.Body
@@ -1110,6 +1114,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionBingo, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "kitchen":
 		return simulation.ActionKitchen, simulation.ActionArgs{}, nil
+	case "pitch":
+		if len(rest) != 1 || rest[0] != "in" {
+			return "", args, errors.New("Use pitch in.")
+		}
+		return simulation.ActionPitchIn, simulation.ActionArgs{}, nil
 	case "council", "meeting":
 		return simulation.ActionCouncil, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "cricket":
@@ -1453,6 +1462,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		if len(rest) >= 4 && strings.Join(rest[len(rest)-3:], " ") == askNews && noun(rest[:len(rest)-3]) != "" {
 			// Asking someone what they've seen, as “what's good, NAME?” says too (words.go).
 			return simulation.ActionSpeak, simulation.ActionArgs{Target: noun(rest[:len(rest)-3]), Speech: simulation.NewsLine}, nil
+		}
+		if len(rest) >= 4 && strings.Join(rest[len(rest)-3:], " ") == "for a hand" && noun(rest[:len(rest)-3]) != "" {
+			return simulation.ActionAskHand, simulation.ActionArgs{Target: noun(rest[:len(rest)-3])}, nil // A coworker on shift (shift_moments.go).
 		}
 		if len(rest) < 4 || strings.Join(rest[len(rest)-3:], " ") != "for their number" || noun(rest[:len(rest)-3]) == "" {
 			return "", args, errors.New("Use ask NAME for their number.")
