@@ -21,8 +21,11 @@ func TestEveryoneHasALook(t *testing.T) {
 			}
 			continue
 		}
-		for i, said := range b.looks(id) {
-			part := LookParts()[i]
+		for _, part := range LookParts() {
+			said := b.lookPart(id, part)
+			if part == "mark2" && said == b.lookPart(id, "mark") {
+				t.Fatal("the same thing noticed twice", said)
+			}
 			if seen[part] == nil {
 				seen[part] = map[string]bool{}
 			}
@@ -50,7 +53,7 @@ func TestThePlayerPicksPartOfALook(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, part := range LookParts() {
-		if len(words[part]) < 8 || len(plainLooks[part]) == 0 {
+		if len(words[part]) < 8 {
 			t.Fatal("too few", part, words[part])
 		}
 	}
@@ -98,7 +101,7 @@ func TestAnOldSaveHasLooks(t *testing.T) {
 	for _, part := range LookParts() {
 		delete(b.Phrases, "closer-"+part)
 	}
-	if a, z := strings.Join(b.looks(me), " "), strings.Join(b.looks(me), " "); a != z || strings.Count(a, ".") < len(LookParts()) {
+	if a, z := strings.Join(b.looks(me), " "), strings.Join(b.looks(me), " "); a != z || strings.Count(a, ".") < len(plainLooks) {
 		t.Fatal(a, z)
 	}
 }

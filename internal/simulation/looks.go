@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"regexp"
 	"slices"
 	"strings"
@@ -13,7 +14,25 @@ import (
 // No part says or hints how someone identifies.
 
 // LookParts are the parts of a look, in the order they're told.
-func LookParts() []string { return []string{"build", "hair", "face", "eyes", "mark", "carriage"} }
+// Height, skin, voice, hands, arms and legs and a second thing people notice
+// came with maximum slots (owner, 20 December 2026); a town saved before has
+// no words for them, and they're left out of it.
+func LookParts() []string {
+	return []string{"height", "build", "hair", "face", "eyes", "skin", "voice", "hands", "limbs", "mark", "mark2", "carriage"}
+}
+
+// lookOf is the catalog's part a part draws on: the second thing people
+// notice is another of the first's lines.
+// markTries is how many seeded draws the second thing people notice gets to
+// find a line other than the first's.
+const markTries = 8
+
+func lookOf(part string) string {
+	if part == "mark2" {
+		return "mark"
+	}
+	return part
+}
 
 // Of a child only these are told.
 var childLook = []string{"hair", "eyes"}
@@ -25,13 +44,26 @@ func (b *Town) lookPart(id, part string) string {
 			return asked
 		}
 	}
-	key := "closer-" + part
+	key := "closer-" + lookOf(part)
 	if b.isChild(id) {
 		key += "-child"
 	}
 	m := wordMoment{person: id, key: id, tick: b.now, stable: true}
 	said := b.lineAt(key, "", nil, m)
+	if part == "mark2" && said != "" { // Another of the first's lines, never the same one.
+		first := said
+		for try := 2; try < markTries && said == first; try++ {
+			m.key = fmt.Sprintf("%s/%d", id, try)
+			said = b.lineAt(key, "", nil, m)
+		}
+		if said == first {
+			return ""
+		}
+	}
 	if said == "" {
+		if len(plainLooks[part]) == 0 { // A part this town has no words for.
+			return ""
+		}
 		return plainLooks[part][seededSample(b.Seed, "look/"+part+"/"+id, 0)%uint64(len(plainLooks[part]))]
 	}
 	// The seed flips the line's words as a player could, the same for life.
@@ -58,28 +90,37 @@ func (b *Town) lookPart(id, part string) string {
 
 const lookFlipPrefix = "look-flips-"
 
-// lookFlipLists are the lists the flip patterns draw on.
-var lookFlipLists = []string{"tall", "square", "limbs", "slight", "broad", "back", "round", "lean", "hands", "heavy", "quick",
-	"hair_colour", "hair_long", "curls", "grey_at", "bright_hair", "braids", "pale_hair",
-	"brows", "ears", "face_long", "cheeks", "chin", "cheekbones", "nose", "face_open", "up_down",
-	"eye_colour", "freckles", "scar_at", "mole_at", "burn_at", "ink_on", "thin_scar", "finger", "birthmark_at", "birthmark_shape", "voice",
-	"strides", "lean_in", "hands_held", "stands_with", "talks_with", "thinking", "head", "hums"}
-
 func lookFlipIDs() []string {
 	var ids []string
 	for _, part := range LookParts() {
-		ids = append(ids, lookFlipPrefix+part)
-	}
-	for _, name := range lookFlipLists {
-		ids = append(ids, wordListPrefix+"look_"+name)
+		if lookOf(part) == part {
+			ids = append(ids, lookFlipPrefix+part)
+		}
 	}
 	return ids
+}
+
+// loadLookLists reads the word lists the flip patterns name, so a pack's
+// pattern can bring lists of its own. A town saved before them has none.
+func (b *Town) loadLookLists(pattern func(string) (string, error)) {
+	for _, part := range LookParts() {
+		for _, flip := range b.lookFlips(part) {
+			for _, name := range slotNames(flip) {
+				if _, ok := b.Phrases[wordListPrefix+name]; ok {
+					continue
+				}
+				if body, err := pattern(wordListPrefix + name); err == nil {
+					b.Phrases[wordListPrefix+name] = body
+				}
+			}
+		}
+	}
 }
 
 // lookFlips are a part's flip patterns, in the catalog's order.
 func (b *Town) lookFlips(part string) []string {
 	var flips []string
-	for flip := range strings.SplitSeq(b.Phrases[lookFlipPrefix+part], "|") {
+	for flip := range strings.SplitSeq(b.Phrases[lookFlipPrefix+lookOf(part)], "|") {
 		if flip = strings.TrimSpace(flip); strings.Contains(flip, "{~") {
 			flips = append(flips, flip)
 		}
@@ -181,9 +222,10 @@ func LookBookFrom(pattern func(string) (string, error)) (LookBook, error) {
 			b.Phrases[id] = body
 		}
 	}
+	b.loadLookLists(pattern)
 	lines := map[string][]string{}
 	for _, part := range LookParts() {
-		for _, w := range b.Words["{phrase:closer-"+part+"}"] {
+		for _, w := range b.Words["{phrase:closer-"+lookOf(part)+"}"] {
 			if len(w.Tags) == 0 && !slices.Contains(lines[part], w.Word) {
 				lines[part] = append(lines[part], w.Word)
 			}
@@ -278,7 +320,9 @@ func (b *Town) looks(id string) []string {
 	}
 	var said []string
 	for _, part := range parts {
-		said = append(said, b.lookPart(id, part))
+		if line := b.lookPart(id, part); line != "" {
+			said = append(said, line)
+		}
 	}
 	return said
 }
@@ -292,7 +336,7 @@ func LookWords(pattern func(string) (string, error)) (map[string][]string, error
 	}
 	words := map[string][]string{}
 	for _, part := range LookParts() {
-		for _, w := range b.Words["{phrase:closer-"+part+"}"] {
+		for _, w := range b.Words["{phrase:closer-"+lookOf(part)+"}"] {
 			if len(w.Tags) == 0 && !slices.Contains(words[part], w.Word) {
 				words[part] = append(words[part], w.Word)
 			}

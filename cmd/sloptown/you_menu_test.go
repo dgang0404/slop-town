@@ -110,7 +110,7 @@ func TestFlippingALooksWords(t *testing.T) {
 			ticked = &field.Options[i]
 		}
 	}
-	if ticked == nil || ticked.Label != "The hair is auburn, and cut short" || len(ticked.Slots) != 1 || ticked.Slots[0].Word != "auburn" || field.Says != "The hair is auburn, and cut short" {
+	if ticked == nil || ticked.Label != "The hair is auburn, and cut short" || len(ticked.Slots) != 2 || ticked.Slots[0].Word != "auburn" || ticked.Slots[1].Word != "short" || field.Says != "The hair is auburn, and cut short" {
 		t.Fatal(field)
 	}
 	// The command a flip sends is a pick like any other.
@@ -171,3 +171,4 @@ func TestNatureIsExplained(t *testing.T) {
 		t.Fatal(explainedFolds)
 	}
 }
+

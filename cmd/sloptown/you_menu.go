@@ -197,7 +197,8 @@ func lookChoices() []newGameChoice {
 			}
 			return nil
 		}}}
-	titles := map[string]string{"build": "Build", "hair": "Hair", "face": "Face", "eyes": "Eyes", "mark": "What people notice", "carriage": "How you carry yourself"}
+	titles := map[string]string{"height": "Height", "build": "Build", "hair": "Hair", "face": "Face", "eyes": "Eyes", "skin": "Skin", "voice": "Voice",
+		"hands": "Hands", "limbs": "Arms and legs", "mark": "What people notice", "mark2": "Something else people notice", "carriage": "How you carry yourself"}
 	for _, part := range simulation.LookParts() {
 		var options []newGameOption
 		for _, w := range book.Lines[part] {
