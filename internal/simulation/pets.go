@@ -233,7 +233,7 @@ func (b *Town) petErrand(id string, tick int64) string {
 		if b.notShop(bz) || !b.shopOpen(bz, tick) || b.employedAt(bz, id) || b.barred(id, bz, tick) {
 			continue
 		}
-		if len(b.stockOf(bz)[petFood]) > 0 && b.Entities[id].Money-b.priceOf(bz, petFood, townDay(tick)) >= b.minutesOf(id, shopperKeeps) {
+		if len(b.stockOf(bz)[petFood]) > 0 && b.Entities[id].Money-b.priceFor(id, bz, petFood, townDay(tick)) >= b.minutesOf(id, shopperKeeps) {
 			shops = append(shops, bz.FloorID)
 		}
 	}

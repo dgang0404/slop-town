@@ -241,3 +241,85 @@ func TestCatchingUpAndBanter(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Haggling with whoever serves takes money off the real ware for that buyer
+// that day, townsfolk and the player alike (loops.go, shops.go).
+func TestHaggling(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownTown, 0, -1, nil)
+	b := c.town
+	for i := range 4 * 60 { // To about eleven, when shops are open and staffed.
+		if r := c.Submit(b.playerID(), spatialProposal(c, fmt.Sprint("w-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+	}
+	b = c.town
+	b.now = c.clock.Tick()
+	var bz *Business
+	var seller string
+	for i := range b.Businesses {
+		if b.notShop(&b.Businesses[i]) || !b.shopOpen(&b.Businesses[i], b.now) {
+			continue
+		}
+		for _, w := range staffOf(&b.Businesses[i]) {
+			if w != "" && bz == nil && b.serves(&b.Businesses[i], w, b.now) {
+				bz, seller = &b.Businesses[i], w
+			}
+		}
+	}
+	if bz == nil {
+		t.Fatal("no shop with anyone serving")
+	}
+	deals := 0
+	for _, buyer := range b.townsfolkIDs() {
+		if buyer == seller || b.isChild(buyer) || b.employedAt(bz, buyer) || b.Entities[buyer].Asleep {
+			continue
+		}
+		at := b.Entities[seller].Placement
+		at.HolderID = ""
+		moveTo(b, buyer, at)
+		ware := b.haggleWare(buyer, seller)
+		if ware == "" {
+			t.Fatal("nothing to haggle over in a shop with someone serving")
+		}
+		before := b.priceFor(buyer, bz, ware, townDay(b.now))
+		x := b.loopTalk(buyer, seller, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "haggle/open", Intent: "personal"}}).payload.Dialogue
+		all := x.Words + x.Reply + strings.Join(x.Loop[:], " ")
+		if strings.Contains(all, "{") || strings.Contains(all, "_") {
+			t.Fatal("an unfilled slot:", all)
+		}
+		if !strings.Contains(x.Words, ware) && !strings.Contains(x.Words, "dear") {
+			t.Fatal("the haggle isn't about the ware:", x.Words, ware)
+		}
+		h := b.Entities[buyer].Haggled
+		if h == nil {
+			if b.haggleWare(buyer, seller) == "" {
+				t.Fatal("a haggle with nothing given still counted for the day")
+			}
+			continue
+		}
+		deals++
+		t.Log("haggle:", all, "|", ware, before, "->", b.priceFor(buyer, bz, ware, townDay(b.now)))
+		if after := b.priceFor(buyer, bz, ware, townDay(b.now)); after >= before {
+			t.Fatal("a haggle took nothing off:", before, after)
+		}
+		if b.priceFor(seller, bz, ware, townDay(b.now)) != b.priceOf(bz, ware, townDay(b.now)) {
+			t.Fatal("someone else got the haggled price")
+		}
+		if b.priceFor(buyer, bz, ware, townDay(b.now)+1) != b.priceOf(bz, ware, townDay(b.now)+1) {
+			t.Fatal("a haggled price lasted past the day")
+		}
+		if b.haggleWare(buyer, seller) != "" {
+			t.Fatal("haggled twice in a day")
+		}
+		if err := b.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		if deals >= 2 {
+			return
+		}
+	}
+	if deals == 0 {
+		t.Fatal("no seller ever gave a little")
+	}
+}

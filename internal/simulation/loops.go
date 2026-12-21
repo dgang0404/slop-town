@@ -36,6 +36,7 @@ const (
 	rowDays     = 7  // Town days a falling-out stays to be made up.
 	rowEdge     = 2  // What being confronted takes off answering an argument calmly.
 	catchUpDays = 3  // Town days without small talk before catching up.
+	haggleOff   = 5  // Per cent off a ware for each time the seller gives a little.
 )
 
 // loopKind is what a kind of loop says and how it goes.
@@ -46,14 +47,22 @@ type loopKind struct {
 }
 
 var loopKinds = map[string]loopKind{
-	"heart": {words: "h2h_", moves: []string{"share", "ask", "reassure", "end"}, good: "open", bad: "guarded"},
-	"row":   {words: "row_", moves: []string{"press", "soften", "concede", "end"}, good: "cool", bad: "heated"},
-	"catch": {words: "catch_", moves: []string{"family", "work", "news", "end"}, good: "chatty", bad: "short"},
-	"tease": {words: "banter_", moves: []string{"tease", "top", "backhand", "end"}, good: "laugh", bad: "stung"},
+	"heart":  {words: "h2h_", moves: []string{"share", "ask", "reassure", "end"}, good: "open", bad: "guarded"},
+	"row":    {words: "row_", moves: []string{"press", "soften", "concede", "end"}, good: "cool", bad: "heated"},
+	"catch":  {words: "catch_", moves: []string{"family", "work", "news", "end"}, good: "chatty", bad: "short"},
+	"tease":  {words: "banter_", moves: []string{"tease", "top", "backhand", "end"}, good: "laugh", bad: "stung"},
+	"haggle": {words: "haggle_", moves: []string{"offer", "reason", "leave", "end"}, good: "give", bad: "firm"},
+}
+
+// Haggled is what a buyer haggled off a ware at a shop, for that town day.
+type Haggled struct {
+	Shop, Ware string
+	Day        int64
+	Off        int // Per cent off.
 }
 
 // loopOrder is the order loops are offered in.
-var loopOrder = []string{"heart", "catch", "tease", "row"}
+var loopOrder = []string{"heart", "catch", "tease", "haggle", "row"}
 
 var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
@@ -67,7 +76,8 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 func loopListIDs() []string {
 	ids := slices.Clone(loopIDs)
 	ids = append(ids, "words-catch_kin", "words-catch_titbit", "words-banter_thing", "words-banter_look")
-	for _, kind := range []string{"catch", "tease"} {
+	ids = append(ids, "words-haggle_ware", "words-haggle_deal")
+	for _, kind := range []string{"catch", "tease", "haggle"} {
 		k := loopKinds[kind]
 		ids = append(ids, "words-"+k.words+"open", "words-"+k.words+"open_yes", "words-"+k.words+"open_no", "words-"+k.words+"end_back", "words-"+k.words+"closes")
 		for _, m := range k.moves {
@@ -129,8 +139,43 @@ func (b *Town) mayOpen(kind, id, other string) bool {
 		return b.knowsForTalk(id, other) && last > 0 && townDay(b.now)-townDay(last) >= catchUpDays
 	case "tease":
 		return b.fond(id, other) && b.Entities[id].Outgoing >= traitMiddle && b.isChild(id) == b.isChild(other)
+	case "haggle":
+		return b.haggleWare(id, other) != ""
 	}
 	return false
+}
+
+// haggleWare is the ware someone could haggle over with whoever serves the
+// shop they're both in, seeded on the day; "" if there's none, or they've
+// haggled there today already.
+func (b *Town) haggleWare(id, other string) string {
+	e := b.Entities[id]
+	bz := b.businessOn(e.Placement.Cell.FloorID)
+	if bz == nil || b.notShop(bz) || b.isChild(id) || b.employedAt(bz, id) || !b.serves(bz, other, b.now) {
+		return ""
+	}
+	if h := e.Haggled; h != nil && h.Shop == bz.FloorID && h.Day == townDay(b.now) {
+		return ""
+	}
+	var names []string
+	for _, w := range b.waresOf(bz) {
+		if b.priceOf(bz, w.Name, townDay(b.now)) > 1 {
+			names = append(names, w.Name)
+		}
+	}
+	if len(names) == 0 {
+		return ""
+	}
+	return names[seededSample(b.Seed, "haggle/"+id+"/"+bz.FloorID, uint64(townDay(b.now)))%uint64(len(names))]
+}
+
+// loopKeep is what a loop starts with in its keep: a haggle, the ware.
+func (b *Town) loopKeep(kind, id, other string) map[string]string {
+	keep := map[string]string{}
+	if kind == "haggle" {
+		keep["haggle_ware"] = b.haggleWare(id, other)
+	}
+	return keep
 }
 
 // loopWords are a line of a loop, one of its list's words, seeded on the
@@ -189,7 +234,7 @@ func (b *Town) loopChoices(id, other string) []DialogueChoice {
 	for _, kind := range loopOrder {
 		if b.mayOpen(kind, id, other) {
 			key := b.loopKey(kind, id, other)
-			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + kind + "/open", Intent: "personal", Tone: "plain"}, Words: b.loopWords(loopKinds[kind].words+"open", key, 0, map[string]string{})})
+			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + kind + "/open", Intent: "personal", Tone: "plain"}, Words: b.loopWords(loopKinds[kind].words+"open", key, 0, b.loopKeep(kind, id, other))})
 		}
 	}
 	return choices
@@ -227,6 +272,14 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 		if move == "top" {
 			bonus-- // Topping them is riskier.
 		}
+	case "haggle":
+		bonus -= l.Good + modifier(o.Careful) // Each give is harder; the careful mind the takings.
+		switch move {
+		case "offer":
+			bonus -= 2 // A low offer.
+		case "leave":
+			bonus++ // Nobody likes to lose a sale.
+		}
 	}
 	return b.check("loop/well/"+l.Key, uint64(l.Turn), loopTarget, modifier(o.Warm), bonus)
 }
@@ -244,6 +297,10 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		reply = b.loopWords(k.words+move+"_"+k.good, l.Key, l.Turn, l.Keep)
 		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
+			done = true
+		}
+		if l.Kind == "haggle" && l.Good >= loopDeep {
+			reply += " " + b.loopWords("haggle_deal", l.Key, l.Turn, l.Keep) // As low as they'll go.
 			done = true
 		}
 	} else {
@@ -268,6 +325,10 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		b.warmTo(other, id)
 	case l.Kind == "tease" && l.Bad >= 2:
 		b.coolTo(other, id) // It went too far.
+	case l.Kind == "haggle" && l.Good > 0:
+		e := b.Entities[id] // What they gave stands for the day, even if it ended badly.
+		e.Haggled = &Haggled{Shop: e.Placement.Cell.FloorID, Ware: l.Keep["haggle_ware"], Day: townDay(b.now), Off: l.Good * haggleOff}
+		b.Entities[id] = e
 	case l.Kind == "row" && l.Bad > l.Good:
 		for _, p := range [][2]string{{id, other}, {other, id}} {
 			b.coolTo(p[0], p[1])
@@ -290,7 +351,10 @@ func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
 	e := b.Entities[id]
 	if move == "open" && known {
 		key := b.loopKey(kind, id, other)
-		l := &TalkLoop{With: other, Kind: kind, Key: key, Keep: map[string]string{}, At: b.now}
+		if !b.mayOpen(kind, id, other) {
+			return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
+		}
+		l := &TalkLoop{With: other, Kind: kind, Key: key, Keep: b.loopKeep(kind, id, other), At: b.now}
 		words := b.loopWords(k.words+"open", key, 0, l.Keep)
 		if !b.goesWell(l, id, other, "open") {
 			effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(k.words+"open_no", key, 0, l.Keep)})
@@ -481,6 +545,16 @@ func validTalkLoop(b *Town, id string, l *TalkLoop) error {
 	_, with := b.Entities[l.With]
 	if !known || !with || l.With == id || l.Key == "" || l.Turn < 0 || l.Turn > loopMost || l.Good < 0 || l.Good >= loopDeep && l.Kind == "row" || l.Bad < 0 || l.Bad > 1 || l.At < 0 {
 		return fmt.Errorf("invalid conversation loop kept by %q", id)
+	}
+	return nil
+}
+
+func validHaggled(b *Town, id string, h *Haggled) error {
+	if h == nil {
+		return nil
+	}
+	if b.businessOn(h.Shop) == nil || h.Ware == "" || h.Day < 1 || h.Off < haggleOff || h.Off > loopDeep*haggleOff {
+		return fmt.Errorf("invalid haggled price kept by %q", id)
 	}
 	return nil
 }

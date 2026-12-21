@@ -37,3 +37,23 @@ INSERT INTO pattern VALUES
  ('words-banter_end','Right, I''ve wasted enough of my day on you.|Off you go, then. Shoo.|Go on, I''ve got things to do.'),
  ('words-banter_end_back','Same time tomorrow, then.|You''ll miss me.|Don''t pretend you didn''t enjoy that.'),
  ('words-banter_closes','You''ve gone too far this time.|I''m not laughing.');
+-- Haggling over a ware with whoever serves (loops.go). haggle_ware is set
+-- to the real ware before the talk starts; the list is only for reading.
+INSERT INTO pattern VALUES
+ ('words-haggle_ware','that|this one'),
+ ('words-haggle_open','What''s the best you can do on the {~haggle_ware}?|Is there any give in the price of the {~haggle_ware}?|That {~haggle_ware} looks a bit dear to me.'),
+ ('words-haggle_open_yes','Depends what you had in mind.|Well, I might be able to do something.|Make me an offer.'),
+ ('words-haggle_open_no','Price is on it. Take it or leave it.|We don''t haggle here, I''m afraid.'),
+ ('words-haggle_offer','I''ll give you half.|Knock a bit off and it''s yours.|What about a little less, for cash in hand?'),
+ ('words-haggle_offer_give','Go on, then, I''ll take a bit off.|You drive a hard bargain. A little off.|For you, I can shave a bit off.'),
+ ('words-haggle_offer_firm','Half? You''re having a laugh.|I''d be robbing myself.|Not at that price.'),
+ ('words-haggle_reason','I''m a regular, you know.|It''s got a bit of a mark on it.|They''re cheaper across town.|I''d buy it today, if the price were right.'),
+ ('words-haggle_reason_give','Fair point. I''ll see what I can do.|All right, all right. A bit off.|I suppose I can meet you somewhere.'),
+ ('words-haggle_reason_firm','Then buy it across town.|It''s worth every penny.|That doesn''t change the price.'),
+ ('words-haggle_leave','Shame. I''ll leave it, then.|Never mind. I''ll look elsewhere.|Oh well. Maybe another day.'),
+ ('words-haggle_leave_give','Wait, wait. I can do a little better.|Hang on. Let''s not be hasty.'),
+ ('words-haggle_leave_firm','Suit yourself.|It''ll still be here if you change your mind.'),
+ ('words-haggle_end','Fair enough. Thanks anyway.|Let me think about it.|I''ll bear that in mind.'),
+ ('words-haggle_end_back','Any time.|You know where I am.|Pleasure doing business.'),
+ ('words-haggle_closes','That''s my last word on it.|I''ve gone as low as I''m going.'),
+ ('words-haggle_deal','And that''s as low as I go.|Don''t tell anyone I did that.|We''ve a deal, then.');
