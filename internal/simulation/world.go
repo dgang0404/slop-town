@@ -217,6 +217,7 @@ type SpatialEntity struct {
 	WildNews             string           `json:",omitempty"` // The last animal they saw go home, to tell: "floor|kind".
 	Thread               *TalkThread      `json:",omitempty"` // A conversation thread the player opened, to lead on from (threads.go).
 	ThreadBack           *ThreadBack      `json:",omitempty"` // A thread they asked more about, to come back to on a later day.
+	AskedAfter           map[string]int64 `json:",omitempty"` // The tick of what each person told them they asked after, last (feel_back.go).
 	WildNewsDay          int64            `json:",omitempty"` // The town day they saw it.
 	HeardOf              string           `json:",omitempty"` // Who someone just told them a memory about (follow_up.go).
 	HeardFrom            string           `json:",omitempty"` // Who told it.

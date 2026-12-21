@@ -497,6 +497,9 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 	if effect, ok := b.residentFollowUp(view, listener, primary.Tick); ok {
 		return effect // What's on their mind, and the thread from it (resident_follow_up.go).
 	}
+	if c, ok := b.feelBackChoice(speaker, listener); ok && listener != b.playerID() {
+		return b.feelBack(speaker, listener, c) // Asking after someone who was low (feel_back.go).
+	}
 	if effect, ok := b.wildNews(speaker, listener); ok {
 		return effect // An animal seen going home, and where (wildlife_watch.go).
 	}
