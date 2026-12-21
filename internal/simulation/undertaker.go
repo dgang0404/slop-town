@@ -13,7 +13,7 @@ var undertakerIDs = []string{"undertaker-names", "undertaker-role", "undertaker-
 
 // The public notice follows the existing funeral schedule. Discovery and
 // burial are still owned by findBody and buriedApply.
-func (b *Town) addUndertaker(row catalog.StreetBusiness) {
+func (b *Town) addUndertaker(row catalog.StreetBusiness, reserved int) {
 	if !b.allows(ThemeDeath) {
 		return
 	}
@@ -27,7 +27,7 @@ func (b *Town) addUndertaker(row catalog.StreetBusiness) {
 		t.Words.Thing = b.phrase("undertaker-thing", "the coffin lid")
 		t.Words.Rough = b.phrase("undertaker-rough", "One edge still catches.")
 		t.Words.Good = b.phrase("undertaker-good", "The lid fits neatly.")
-		b.addService(BusinessKind{"undertaker", b.serviceName("undertaker"), role, b.rangeFor("undertaker/open", 7, 9), b.rangeFor("undertaker/close", 17, 19), t.Duty.Equipment}, []catalog.PlaceTask{t}, nil, b.phrase("undertaker-bench", "workbench"))
+		b.addService(BusinessKind{"undertaker", b.serviceName("undertaker"), role, b.rangeFor("undertaker/open", 7, 9), b.rangeFor("undertaker/close", 17, 19), t.Duty.Equipment}, []catalog.PlaceTask{t}, nil, b.phrase("undertaker-bench", "workbench"), reserved)
 	}
 }
 

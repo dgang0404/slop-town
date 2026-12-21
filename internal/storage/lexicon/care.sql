@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: CC0-1.0
 -- Original town services. Each pair names the village and larger ward.
 INSERT INTO pattern VALUES
- ('hospital-names','twenties=cottage infirmary/town infirmary|fifties=cottage hospital/district hospital|colony=aid post/med bay|garden-town=healing house/infirmary|after-the-floods=relief hut/relief hospital|*=health centre/general hospital'),
+ ('hospital-names','twenties=cottage infirmary/town infirmary|fifties=cottage hospital/district hospital|colony=aid post/medical ward|garden-town=healing house/infirmary|after-the-floods=relief hut/relief hospital|*=health centre/general hospital'),
  ('hospital-bed','ward bed'),('hospital-porter','porter'),('hospital-nurse','nurse'),
  ('hospital-goods','bandages and medicines'),
  ('ward-unavailable','There is nobody here who needs that just now.'),

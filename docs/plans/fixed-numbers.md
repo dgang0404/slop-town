@@ -170,3 +170,5 @@ ActionCare identifies a ward request. A staffed town ward has a doctor, a nurse 
 ActionJobs identifies a turn at the employment board. The two exchange posts cover the desk and the notices when there are enough residents.
 
 ActionFuneral names one request about the arrangements, from certifying a death to leading the burial. It uses the funeral's existing dates and duration.
+
+Public hiring leaves at least one resident available if there is one left, so a village can have an applicant. People supplied at setup also need an unassigned place each.

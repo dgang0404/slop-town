@@ -11,7 +11,7 @@ const ActionJobs ActionKind = "job_board"
 
 var jobsIDs = []string{"job-centre-names", "board-post", "board-desk", "board-work", "board-rough", "board-good", "board-left", "board-notice", "board-finished", "board-gone", "board-empty", "board-list"}
 
-func (b *Town) addExchange(row catalog.StreetBusiness) {
+func (b *Town) addExchange(row catalog.StreetBusiness, reserved int) {
 	for _, t := range row.Work {
 		if t.Duty.Action != "keep" {
 			continue
@@ -23,7 +23,7 @@ func (b *Town) addExchange(row catalog.StreetBusiness) {
 		t.Words.Thing = b.phrase("board-work", "the vacancies")
 		t.Words.Rough = b.phrase("board-rough", "One notice is out of date.")
 		t.Words.Good = b.phrase("board-good", "The work notices are in order.")
-		b.addService(BusinessKind{"job-centre", b.serviceName("job-centre"), role, b.rangeFor("exchange/open", 7, 9), b.rangeFor("exchange/close", 16, 18), t.Duty.Equipment}, []catalog.PlaceTask{t}, []string{role}, b.phrase("board-desk", "notice board"))
+		b.addService(BusinessKind{"job-centre", b.serviceName("job-centre"), role, b.rangeFor("exchange/open", 7, 9), b.rangeFor("exchange/close", 16, 18), t.Duty.Equipment}, []catalog.PlaceTask{t}, []string{role}, b.phrase("board-desk", "notice board"), reserved)
 		return
 	}
 }

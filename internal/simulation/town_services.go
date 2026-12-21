@@ -43,7 +43,7 @@ func (b *Town) serviceName(kind string) string {
 
 // Use the same floor and door rules as the graveyard. The places keep
 // their catalog tasks even when the corresponding shop isn't in this era.
-func (b *Town) addService(k BusinessKind, tasks []catalog.PlaceTask, roles []string, fixture string) {
+func (b *Town) addService(k BusinessKind, tasks []catalog.PlaceTask, roles []string, fixture string, reserved int) {
 	if k.Name == "" || b.streetRows() == 0 || len(tasks) == 0 {
 		return
 	}
@@ -54,7 +54,11 @@ func (b *Town) addService(k BusinessKind, tasks []catalog.PlaceTask, roles []str
 	}
 	z := Business{Service: &k, Kind: k.ID, FloorID: b.shopFloorID(len(b.Businesses), k.ID)}
 	z.Money = fundLeast + int64(seededSample(b.Seed, "money/fund/"+z.FloorID, 0)%(fundMost-fundLeast+1))
-	for j, i := range b.spareGrownUps("service/" + k.ID) {
+	spare := b.spareGrownUps("service/" + k.ID)
+	// Leave room for people supplied by the caller and for someone to
+	// answer the notices. In a tiny village the ward can share cover.
+	free := max(1, reserved)
+	for j, i := range spare[:max(0, len(spare)-free)] {
 		if j == 0 {
 			z.Worker = b.TownsfolkID(i)
 			continue
@@ -109,14 +113,14 @@ func (b *Town) addServices(setup TownSetup) error {
 			}
 		}
 		k := BusinessKind{"hospital", b.serviceName("hospital"), row.Job, b.rangeFor("ward/open", 7, 8), b.rangeFor("ward/close", 18, 21), row.Station}
-		b.addService(k, tasks, roles, b.phrase("hospital-bed", "ward bed"))
+		b.addService(k, tasks, roles, b.phrase("hospital-bed", "ward bed"), len(setup.Given))
 	}
 	for _, row := range rows {
 		if row.ID == "carpenter" {
-			b.addUndertaker(row)
+			b.addUndertaker(row, len(setup.Given))
 		}
 		if row.ID == "library" {
-			b.addExchange(row)
+			b.addExchange(row, len(setup.Given))
 		}
 	}
 	// The sexton was hired first, but the gate still belongs at the far end.

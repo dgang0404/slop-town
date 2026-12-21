@@ -123,3 +123,5 @@ Played a nurse in large town 42, reached the general hospital and dressed a woun
 Owner's answers for step 12. Fight injuries, hunger and exhaustion are the base ailments. Where there is no free grown-up to hire, a resident can cover a ward round outside their usual shift. The hospital can still advertise through the exchange.
 
 The doctor can now certify the death after the town hears the news. The existing funeral carries on even if the ward is uncovered. The undertaker's results are in the workplace plan.
+
+The large-town visit and rounds test passed. A doctor shortened the stay, a visitor came during visiting hours and the patient left fed and rested. Staff and visitors have to be free, including having attended to their own needs.

@@ -19,7 +19,7 @@ func TestThePreview(t *testing.T) {
 	if !strings.HasPrefix(lines[0], "Present day. ") || !strings.Contains(lines[0], "village") || strings.Contains(lines[0], "{") {
 		t.Fatal("the world doesn't come first:", lines[0])
 	}
-	if !strings.HasPrefix(lines[1], "A village of 10 people on ") || !strings.HasSuffix(lines[1], " and a police station.") {
+	if !strings.HasPrefix(lines[1], "A village of 10 people on ") || !strings.Contains(lines[1], "a police station") || !strings.Contains(lines[1], b.serviceName("hospital")) || !strings.Contains(lines[1], b.serviceName("job-centre")) {
 		t.Fatal(lines[1])
 	}
 	if !strings.HasPrefix(lines[2], b.StreetName()+" ") || !strings.HasPrefix(lines[3], "The "+b.Workplace()+" has stood here for ") {

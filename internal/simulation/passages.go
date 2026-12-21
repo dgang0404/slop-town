@@ -35,7 +35,7 @@ func passageIDs() []string {
 // A sign belongs to the door, so someone need not go in to read it.
 func (b *Town) doorText(ref string) string {
 	for _, bz := range b.Businesses {
-		if bz.Door != ref || bz.Service != nil || b.isGraveyard(&bz) {
+		if bz.Door != ref || b.isGraveyard(&bz) {
 			continue
 		}
 		m := wordMoment{key: "door/" + ref, place: bz.Kind, stable: true}
@@ -60,7 +60,7 @@ func (b *Town) doorText(ref string) string {
 func (b *Town) doorPlace(ref string) (place int) {
 	draw := func(door string) uint64 { return seededSample(b.Seed, "plaque/"+door, 0) }
 	for _, bz := range b.Businesses {
-		if bz.Service == nil && !b.isGraveyard(&bz) && bz.Door != ref && draw(bz.Door) < draw(ref) {
+		if !b.isGraveyard(&bz) && bz.Door != ref && draw(bz.Door) < draw(ref) {
 			place++
 		}
 	}
