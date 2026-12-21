@@ -39,3 +39,20 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
 - **A visit as well as lunch.** A worker going out for lunch goes first where someone they like is working, so lunch is also a visit to a friend at their work.
 - Already in the game before this part, and left as they are: seeking a friend looks for them at work during their shift (`seek.go`), and small talk stops two who know each other on the street or in a shop (`small_talk.go`).
 - **Speed.** Shift moments are looked for every 10 minutes at each place, with ten times the chance, not every minute; unanswered asks are found without sorting the cast; and a lunch out checks the cheap things first. The cast of a large town makes per-minute passes over everyone costly.
+
+## Part 3: wildlife follow-ups, first piece (built 21 December 2026)
+
+- `wildlife_watch.go`. A sighting starts a short watch, the same for the player and the townsfolk who stop to look:
+  - **What it does next.** Looking again within 10 minutes follows the same animal: "The fox lifts its head and looks straight at you." Keeping track is a d20 check against 8 with their eye and carefulness; missed, "You look away for a moment, and the fox is gone."
+  - **An ending, and where.** Looked at once more, it goes: "The squirrel scampers along the fence and into the big plane tree, and is gone." Whoever saw it go knows its haunt on that street from then on (24 at most, the oldest forgotten first). The next sighting there is +3 easier and told as "It's by the big plane tree again, where it lives." Each animal's haunt on a street is a seeded pick, so it's the same place for everyone.
+  - **Seen by others.** Anyone on the same street sees someone stop to watch: "Lina Rossi stops to watch a fox." and "… watches the fox go."
+  - Townsfolk who stop for wildlife follow their watch to its end on their own turns.
+- All the words are seeded lists for each kind in `wildlife.sql` (what it does next, how it goes, where it lives); none are in the Go code.
+- Kept with the town and checked when one loads: a watch under way, and the haunts someone knows.
+- Checks: `TestWildlifeFollowsOn`, `TestAKnownHaunt`.
+
+### Looking and listening (owner, 21 December 2026, by the question tool)
+
+- **One `look for wildlife`, and narrower looks.** `look for wildlife` finds anything wild that's about, from the base game or a pack. Narrower commands focus on one group and do better at it: `look for bugs` in the base game, and packs add their own (`look for birds`, `look for frogs`). Each group keeps its own follow-ups (bugs: the net and the jar). Some things are a low chance by looking, such as fish.
+- **Listening as well as looking.** Birds and some bugs make sounds; others don't. Hearing something (a rustle, a call, a chirp) is a follow-up in itself; another command investigates it and gives access to whatever it was, with its usual follow-up. Listening serves hunting too, in the hunting and fishing pack (a rustle in the undergrowth).
+- Still to come in this part: bugs joining `look for wildlife`, listening and investigating, and townsfolk who saw an animal mentioning it later.

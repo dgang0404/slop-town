@@ -62,25 +62,45 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, b.actionUnavailable("wild-inside", "Go outside to look for wildlife.")
 	}
 	e := b.Entities[id]
+	if w := b.watching(id, b.now); w != nil {
+		result := b.followWatch(id, &e, *w) // What it does next, or where it goes (wildlife_watch.go).
+		result.entity = e
+		return result, nil
+	}
+	e.Watch = nil
 	result := spatialEffect{entityID: id, entity: e, kind: "wildlife_watched", message: b.phrase("wild-quiet", "")}
+	floor := e.Placement.Cell.FloorID
 	for _, a := range b.wildResidents() {
 		line := b.wildStage(a, e.Placement.Cell.FloorID, b.now)
 		if line == "" {
 			continue
 		}
-		if !b.check("wild/notice/"+id+"/"+a.kind, uint64(b.now), b.numberOf(a.kind, seededNumber{"wild caution", 9, 16}), b.eye(id), modifier(e.Curious), b.BodyModifier(id, b.now)) {
+		knows := e.knowsHaunt(floor, a.kind)
+		help := 0
+		if knows {
+			help = wildHauntHelp // They know where to look.
+		}
+		if !b.check("wild/notice/"+id+"/"+a.kind, uint64(b.now), b.numberOf(a.kind, seededNumber{"wild caution", 9, 16}), b.eye(id), modifier(e.Curious), b.BodyModifier(id, b.now), help) {
 			result.message = b.phrase("wild-miss", "")
 			continue
 		}
 		result.kind = "wildlife_seen"
 		result.payload.Body = a.kind
 		result.message = line
+		if knows {
+			result.message += " " + b.fillPhrase("wild-back", "It's by {haunt} again, where it lives.", map[string]string{"haunt": b.wildHaunt(floor, a.kind)})
+		}
+		e.Watch = &WildWatch{Kind: a.kind, Floor: floor, At: b.now} // Look again to follow it (wildlife_watch.go).
+		result.entity = e
 		break
 	}
 	return result, nil
 }
 
 func (b *Town) stopsForWildlife(id string, e SpatialEntity, tick int64) bool {
+	if b.watching(id, tick) != nil && b.canWatchWildlife(id) && !b.residentBusy(id, tick) {
+		return true // Following the animal they're watching to its going (wildlife_watch.go).
+	}
 	if !b.canWatchWildlife(id) || seededSample(b.Seed, "wild/when/"+id, uint64(tick))%uint64(b.numberOf(id, seededNumber{"wild stroll", 6, 18})) != 0 ||
 		b.onShift(id) || b.grieving(id) || b.residentBusy(id, tick) || b.gameOf(id) != "" || e.needsToilet(tick) || b.exhausted(e) {
 		return false

@@ -690,6 +690,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.kitchenSeen(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line // council_kitchen.go
 			}
+			if line := nextTown.wildSeenBy(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line // wildlife_watch.go
+			}
 			if line := nextTown.shiftHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line // shift_moments.go
 				if x := e.Payload.Shift; x.Kind == "asked" && x.B == actorID {

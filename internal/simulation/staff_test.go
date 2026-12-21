@@ -96,6 +96,10 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 					onShift[id]++ // Out with a delivery, and back (supply_chains.go).
 					continue
 				}
+				if now.Entities[id].LunchAt != "" {
+					onShift[id]++ // Out for lunch, and back (lunch_out.go).
+					continue
+				}
 				switch {
 				case in && clock >= start+60 && clock < end:
 					onShift[id]++

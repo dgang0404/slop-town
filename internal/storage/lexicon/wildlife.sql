@@ -9,6 +9,27 @@ INSERT INTO pattern VALUES
  ('wild-pigeon','all|early morning,morning,around noon,afternoon,evening|A grey pigeon struts along the pavement.|A pigeon pecks at a scattering of crumbs.|A pigeon preens its wing feathers.|-'),
  ('wild-inside','Go outside to look for wildlife.'),
  ('wild-miss','You watch for movement, but nothing catches your eye.'),
- ('wild-quiet','You look about for a moment. No wild animal comes into view.');
+ ('wild-quiet','You look about for a moment. No wild animal comes into view.'),
+ -- Following on (wildlife_watch.go): what it does next, losing it, its going
+ -- and where it lives, and others seeing someone watch. Each kind has its
+ -- own seeded lists.
+ ('wild-next','The {kind} {next}.'),
+ ('wild-lost','You look away for a moment, and the {kind} is gone.'),
+ ('wild-leaves','The {kind} {leaves} {haunt}, and is gone.'),
+ ('wild-back','It''s by {haunt} again, where it lives.'),
+ ('wild-seen-by','{name} stops to watch a {kind}.'),
+ ('wild-follows-by','{name} watches the {kind} go.'),
+ ('words-wild_next_sparrow','flutters up onto a sill and scolds the street|tugs at a scrap of string twice its length|is joined by another, and they squabble over a crumb|dips into a puddle and shakes itself all over|cocks its head at you, then carries on'),
+ ('words-wild_leaves_sparrow','flits up and away into|darts off with a crumb into|whirrs off, low, into'),
+ ('words-wild_haunt_sparrow','the ivy on the end wall|the hedge by the corner|a gap under the eaves|the gutter above the shop'),
+ ('words-wild_next_squirrel','sits up on its haunches, nibbling something held in its paws|freezes, tail flicking, as a door bangs|races up a drainpipe and down again|buries something and looks round to see who''s watching'),
+ ('words-wild_leaves_squirrel','bounds away and spirals up into|scampers along the fence and into|leaps for a branch and is up into'),
+ ('words-wild_haunt_squirrel','the big plane tree|the oak at the end of the street|the old lime tree by the gate|the chestnut tree'),
+ ('words-wild_next_fox','lifts its head and looks straight at you|noses at a bin lid until it rattles|scratches behind its ear with a hind foot|trots a few steps, stops, and looks back'),
+ ('words-wild_leaves_fox','slips under a gate and through to|melts into the shadows by|trots off without hurry towards'),
+ ('words-wild_haunt_fox','the gap in the garden wall|the overgrown yard behind the shops|the scrubby bank by the railway|the shed at the end of the gardens'),
+ ('words-wild_next_pigeon','puffs itself up and turns in a circle, cooing|walks right past your feet, unbothered|squabbles with another over a crust|bobs along the kerb, head going like a clock'),
+ ('words-wild_leaves_pigeon','clatters up and away to|flaps up heavily onto|glides off and settles on'),
+ ('words-wild_haunt_pigeon','the ledge above the shop sign|the chimney pots across the road|the roof of the hall|the window ledges of the end house');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('look for wildlife','watch for wild animals on this street');
