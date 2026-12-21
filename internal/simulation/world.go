@@ -229,6 +229,7 @@ type SpatialEntity struct {
 	Loop                *TalkLoop        `json:",omitempty"` // A conversation loop the player is in (loops.go).
 	Rows                map[string]int64 `json:",omitempty"` // Who they've fallen out with, and the town day of the row (loops.go).
 
+	Swayed               map[string]int   `json:",omitempty"` // Leans moved by being talked round on today's council matters, "wages/12" (debate.go).
 	DishAsked            map[string]int64 `json:",omitempty"` // Whose meal they last asked about, and the tick it was eaten and one more (dish_back.go).
 	SeenChange           map[string]int64 `json:",omitempty"` // A change seen in someone ("tired|id"), and the tick it was remarked on and one more; the same below nought once asked about (look_back.go).
 	Haggled              *Haggled         `json:",omitempty"` // What they haggled off a ware today (loops.go).
@@ -1077,6 +1078,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := validHeardWorry(b, id, e.HeardWorry); err != nil {
+			return err
+		}
+		if err := validSwayed(id, e.Swayed); err != nil {
 			return err
 		}
 		if err := validTalkLoop(b, id, e.Loop); err != nil {

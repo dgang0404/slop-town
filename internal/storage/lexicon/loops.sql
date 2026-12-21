@@ -185,3 +185,24 @@ INSERT INTO pattern VALUES
  ('words-plan_end','Never mind. Another time.|Let''s leave it for now.'),
  ('words-plan_end_back','Another time, then.|Fair enough.'),
  ('words-plan_closes','It''s not really a good time, sorry.|Let''s do it another day.');
+-- Talking over a council matter on a meeting day (debate.go, loops.go).
+INSERT INTO pattern VALUES
+ ('words-debate_matter','the wages'),
+ ('words-debate_side','for it|against it'),
+ ('words-debate_for','all for it|for it, and I''ll say so|in favour'),
+ ('words-debate_against','against it|dead set against it|not having it'),
+ ('words-debate_open','The meeting tonight is about {~debate_matter}. I''m {~debate_side}.|Tonight the council takes up {~debate_matter}. I''m {~debate_side}.'),
+ ('words-debate_open_yes','Oh? Go on.|Are you, now? Why?|I hadn''t made my mind up.'),
+ ('words-debate_open_no','I''d rather not talk politics.|Let''s not get into it.'),
+ ('words-debate_point','Think about who it helps.|It''s the fair thing, if you ask me.|Somebody has to say it.'),
+ ('words-debate_point_swayed','I hadn''t thought of it like that.|That''s a fair point.|Hm. You might be right.'),
+ ('words-debate_point_unmoved','I don''t see it.|That''s one way of looking at it.|I''m not so sure.'),
+ ('words-debate_grant','I know, there''s another side to it.|I''ll grant you, it isn''t simple.|You''re not wrong, but still.'),
+ ('words-debate_grant_swayed','Well, that''s honest of you.|All right, I''m listening.'),
+ ('words-debate_grant_unmoved','Exactly. So why push it?|Then let''s leave it to the vote.'),
+ ('words-debate_press','So you''ll be there tonight?|Come and say your piece.|Will you think about it, at least?'),
+ ('words-debate_press_swayed','You know what, I will.|I''ll think about it. You''ve given me something to chew on.'),
+ ('words-debate_press_unmoved','I''ll make up my own mind, thanks.|We''ll see.'),
+ ('words-debate_end','Anyway, see you there.|Well, I''ve said my bit.'),
+ ('words-debate_end_back','See you tonight.|Fair enough.'),
+ ('words-debate_closes','Let''s agree to differ.|I don''t think we''ll agree on this one.');
