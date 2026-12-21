@@ -19,7 +19,7 @@ import (
 // opens one and then chooses how to lead on.
 
 const (
-	threadIntent  = "thread"
+	threadTopic   = "thread/" // An opener: "thread/news". The intent is "personal", like other small talk.
 	threadOnTopic = "thread-on/"
 	threadTarget  = 10 // A warm reply, or asking more: a d20 check against this.
 	threadFresh   = 10 // Minutes a thread the player opened stays open.
@@ -65,6 +65,11 @@ func (b *Town) threadKey(id, other string) string {
 	return fmt.Sprintf("%s/%s/%d", id, other, townDay(b.now))
 }
 
+// threadTalkLine reports whether a talk line is part of a thread.
+func threadTalkLine(line SpeechLine) bool {
+	return strings.HasPrefix(line.Topic, threadTopic) || strings.HasPrefix(line.Topic, threadOnTopic)
+}
+
 // threadOpener is the thread someone could open with another today, and
 // the words they keep.
 func (b *Town) threadOpener(id, other string) (string, string, map[string]string) {
@@ -97,7 +102,7 @@ func (b *Town) threadChoices(id, other string) []DialogueChoice {
 	if words == "" {
 		return nil
 	}
-	return []DialogueChoice{{Line: SpeechLine{Topic: "thread/" + kind, Intent: threadIntent, Tone: "plain"}, Words: words}}
+	return []DialogueChoice{{Line: SpeechLine{Topic: threadTopic + kind, Intent: "personal", Tone: "plain"}, Words: words}}
 }
 
 // warmReply is whether the listener answers warmly: by a check with their
@@ -135,7 +140,7 @@ func (b *Town) threadTalk(id, other string, c DialogueChoice) spatialEffect {
 		part = "reply_warm"
 	}
 	reply := b.threadLine(kind, part, key, keep)
-	x := Exchange{Statement: SpeechLine{Topic: "thread/" + kind, Intent: threadIntent, Tone: "plain"}, Words: words, Reply: reply}
+	x := Exchange{Statement: SpeechLine{Topic: threadTopic + kind, Intent: "personal", Tone: "plain"}, Words: words, Reply: reply}
 	e := b.Entities[id]
 	if id == b.playerID() {
 		e.Thread = &TalkThread{With: other, Kind: kind, Keep: keep, Warm: warm, At: b.now} // Theirs to lead on from.

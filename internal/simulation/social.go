@@ -51,7 +51,7 @@ func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
 	}
 	choices := notAboutWalking(b.socialChoices(id, other))
 	if other == b.playerID() { // A thread with the player is the player's to open, for now (threads.go).
-		choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == threadIntent })
+		choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return threadTalkLine(c.Line) })
 	}
 	choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == "bond" })
 	if len(choices) == 0 {
@@ -77,7 +77,7 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	if telling(c.Line.Topic) {
 		return b.tellingExchange(id, other, c)
 	}
-	if c.Line.Intent == threadIntent || strings.HasPrefix(c.Line.Topic, threadOnTopic) {
+	if threadTalkLine(c.Line) {
 		return b.threadTalk(id, other, c) // threads.go
 	}
 	if c.Line.Topic == "review" {

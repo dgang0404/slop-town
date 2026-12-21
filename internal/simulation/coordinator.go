@@ -410,7 +410,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			nextTown.prepareActivity(*action, p.Action)
 		}
 		nextTown.rememberDeed(town, clock, lastSequence, actorID, p, *action) // rewind.go
-		if action.Kind == "actors_conversed" && action.Payload.Dialogue.Statement.Intent == threadIntent && nextTown.Entities[actorID].Thread != nil {
+		if action.Kind == "actors_conversed" && strings.HasPrefix(action.Payload.Dialogue.Statement.Topic, threadTopic) && nextTown.Entities[actorID].Thread != nil {
 			result.TalkWith, result.TalkAbout = action.Payload.Target, ThreadOnLine // How to lead on, first in the talk menu (threads.go).
 		}
 		residents, heard, err := nextTown.advanceResidents(&next, *action, nextTown.chatListener(actorID, p, next.Tick()))

@@ -24,7 +24,7 @@ func TestConversationThreads(t *testing.T) {
 		t.Skip("the player knows nobody to talk with in this town")
 	}
 	opener := b.threadChoices(me, other)
-	if len(opener) != 1 || opener[0].Line.Intent != threadIntent || strings.Contains(opener[0].Words, "{") {
+	if len(opener) != 1 || !strings.HasPrefix(opener[0].Line.Topic, threadTopic) || strings.Contains(opener[0].Words, "{") {
 		t.Fatal("no thread to open:", opener)
 	}
 	open := b.threadTalk(me, other, opener[0])
@@ -69,4 +69,44 @@ func TestConversationThreads(t *testing.T) {
 	if len(kinds) < 2 {
 		t.Fatal("always the same kind of thread:", kinds)
 	}
+}
+
+// Through the coordinator: the player's opener is accepted, the talk menu
+// is set to open again with the line that leads on, and leading on ends it.
+func TestAThreadInPlay(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownTown, 0, -1, nil)
+	b := c.town
+	me := b.playerID()
+	withTraits(b, me, func(e *SpatialEntity) { e.Asleep, e.WakeAt = false, 0 })
+	other := ""
+	for _, id := range b.townsfolkIDs() {
+		if b.knowsForTalk(me, id) && !b.isChild(id) && !b.Entities[id].Dead {
+			other = id
+			break
+		}
+	}
+	if other == "" {
+		t.Skip("the player knows nobody in this town")
+	}
+	f := b.Entities[other]
+	f.Placement, f.Asleep = b.Entities[me].Placement, false
+	f.Placement.Cell.X++
+	if !b.isFloorCell(f.Placement.Cell) {
+		f.Placement.Cell.X -= 2
+	}
+	b.Entities[other] = f
+	opener := b.threadChoices(me, other)
+	if len(opener) == 0 {
+		t.Fatal("no thread to open")
+	}
+	r := c.Submit(me, spatialProposal(c, "open", ActionSpeak, ActionArgs{Target: other, Speech: opener[0].Line}))
+	if r.Status != "accepted" || r.TalkWith != other || r.TalkAbout != ThreadOnLine || !strings.Contains(r.Message, opener[0].Words) {
+		t.Fatalf("the opener wasn't taken up: %s %q %v", r.Status, r.Message, r.TalkAbout)
+	}
+	r = c.Submit(me, spatialProposal(c, "on", ActionSpeak, ActionArgs{Target: other, Speech: ThreadOnLine}))
+	if r.Status != "accepted" || c.town.Entities[me].Thread != nil {
+		t.Fatalf("leading on failed: %s %q", r.Status, r.Message)
+	}
+	t.Log(r.Message)
 }
