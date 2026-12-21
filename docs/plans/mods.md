@@ -291,6 +291,16 @@ Played in a village on seed 42 with the pack: the age question came first, the t
 
 The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nails are a pack: the [barber's or hair salon](town-places.md#a-barber-shop-or-hair-salon) (cuts, styling, colour, talk in the chair, a fresh cut noticed) and nail care, with townsfolk going by the same rules as the player. It builds on the base game's looks ([flipping a look's words](body-needs.md)): a cut or a colour changes the hair line everyone sees, and it grows out again in time. Nothing is built yet; its place in the order is still to agree. Until then the base game's looks stay as the seed and the new game set them.
 
+### Beyond the walls: two monster packs (owner, 21 December 2026)
+
+The owner's reason nobody leaves, and the base game's reasons all still hold: an island, a wall, a seaside with the rest walled, however a town is closed in ([why nobody leaves](procedural-towns.md#why-nobody-leaves-owner-request-14-december-2026)). These packs add what's outside: monsters and horrors. There are still gates. And the towns are linked by something underground that fits the era: a subway, catacombs, old tunnels. Roadmap step 25; not built yet.
+
+- **Waves.** Monsters come into town in waves. The town fends them off and patches the barriers, the player and townsfolk alike, by the same rules.
+- **The deep road.** All in the procedural maze (the first-person arcade, "The long corridors", from step 24): escorting goods from town to town underground, and repairing breaches in the tunnels.
+- **Side by side,** both using the [brawler's pack](#a-brawlers-pack-18) for fights and the first-person maze for getting about. One way of playing leads into the other: creeping up on something in the maze, or seeing a wave coming, can win the first blow before the fight, in the game's own way (the owner's comparison: sneaking round a dungeon to get a first strike before a battle screen, but with our own play, not that game's).
+- **Not for everyone.** Both need the first-person maze, so they can't be played without it. The new-game menu's tooltip for each says so.
+- Built with the shared systems (step 13: damage and condition, repairs, materials, chains), so barriers and breaches mend like anything else.
+
 ### Careers, skills and adventures (dropped)
 
 Dropped by the owner, 15 December 2026: jobs, skills, mentors and quests are now in the base game ([how a shift plays](workplaces-and-economy.md), [mentors](mentors.md), [quests](quests.md)), so this pack's idea is covered there.

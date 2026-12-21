@@ -66,7 +66,7 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 
 ## Maybe later: respect, resentment and empathy (owner, 18 December 2026)
 
-Optional. The owner reads the printouts at the end of the roadmap (step 25) first: "if after the print out we feel like it would help spice it up", these can be built; "if it feels like its unneeded we dont have to build it". Nobody builds them before that. In this order:
+Optional. The owner reads the printouts at the end of the roadmap (step 26) first: "if after the print out we feel like it would help spice it up", these can be built; "if it feels like its unneeded we dont have to build it". Nobody builds them before that. In this order:
 1. **Respect,** earned by good work, keeping promises and how someone treats people. It's separate from liking: someone can respect a boss they don't like. Strong respect is admiration, with no state of its own.
 2. **Resentment,** built from what the game already tracks, such as broken promises, unfair treatment at work or a harsh no. It fades with time or an apology.
 3. **Empathy,** a trait that shapes how people comfort, refuse and apologise. Suggested limit, from the rule that consent comes first: it changes how a no is said, never whether someone can say it.

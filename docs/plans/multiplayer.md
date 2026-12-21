@@ -1,6 +1,6 @@
 # Multiplayer, and the server
 
-Status: planning only, nothing built. Written 20 December 2026 from the owner's notes and answers. Multiplayer itself is step 26 of the [roadmap](roadmap.md); the owner agreed that day not to bring it forward. How the clock, waits and time limits work on a server is already answered in [the big town](big-town.md) ("The server"), and difficulty in parts is in [difficulty](difficulty.md). This plan adds autopilot and where the server runs.
+Status: planning only, nothing built. Written 20 December 2026 from the owner's notes and answers. Multiplayer itself is step 27 of the [roadmap](roadmap.md); the owner agreed that day not to bring it forward. How the clock, waits and time limits work on a server is already answered in [the big town](big-town.md) ("The server"), and difficulty in parts is in [difficulty](difficulty.md). This plan adds autopilot and where the server runs.
 
 ## Autopilot (owner, 20 December 2026)
 
@@ -31,7 +31,7 @@ This computer's memory is faulty (see `AGENTS.md`). The owner has an EliteDesk w
 
 1. **Run the tests there.** The code is copied over, the tests run there and the result comes back. Small.
 2. **Play a solo game there from this computer.** The game runs there and its page opens here, through a private connection between the two. The page answers only the machine it runs on, and stays that way: no open port on the network. The save moves by copying it, with the original kept. Small.
-3. **Real multiplayer.** Step 26, as planned.
+3. **Real multiplayer.** Step 27, as planned (26 until 21 December 2026).
 
 **Before any of it:**
 - Test the EliteDesk's memory, even though the machine is new. A second faulty machine would be worse than one that's known.
