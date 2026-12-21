@@ -61,7 +61,7 @@ func (b *Town) lunchFood(id, floor string, tick int64) string {
 		if f.Gone || !f.Food || f.Drink || f.ForSale != floor || f.Placement.HolderID != "" {
 			continue
 		}
-		p := b.priceOf(bz, f.Name, townDay(tick))
+		p := b.priceFor(id, bz, f.Name, townDay(tick))
 		if p <= money && (best == "" || p < price || p == price && k < best) {
 			best, price = k, p
 		}
@@ -183,7 +183,7 @@ func (b *Town) errandBuy(id string, e SpatialEntity, place string, tick int64, a
 		if w.Gone || w.ForSale != place || w.Placement.HolderID != "" || w.Kind != Item {
 			continue
 		}
-		p := b.priceOf(bz, w.Name, day)
+		p := b.priceFor(id, bz, w.Name, day)
 		if p*3 <= e.Money && (ware == "" || p < price || p == price && k < ware) {
 			ware, price = k, p
 		}

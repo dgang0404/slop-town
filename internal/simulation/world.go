@@ -63,6 +63,14 @@ type SpatialEntity struct {
 	RepairOrder          int64             `json:",omitempty"`
 	YardLesson           int64             `json:",omitempty"`
 	Joinery              int               `json:",omitempty"`
+	SignedCondolences    bool              `json:",omitempty"`
+	Leaving              *JobNotice        `json:",omitempty"`
+	WardUntil            int64             `json:",omitempty"`
+	WardTended           bool              `json:",omitempty"`
+	WardVisitor          string            `json:",omitempty"`
+	WardVisitUntil       int64             `json:",omitempty"`
+	WardAsked            string            `json:",omitempty"`
+	HelpingToWard        string            `json:",omitempty"`
 	DrilledDay           int64             `json:",omitempty"`
 	Bookmarks            map[string]uint64 `json:",omitempty"`
 	Hobbies              []Hobby           `json:",omitempty"` // Their interests, with private skill (hobbies.go).
@@ -220,6 +228,7 @@ type SpatialEntity struct {
 	AskedAfter           map[string]int64 `json:",omitempty"` // The tick of what each person told them they asked after, last (feel_back.go).
 	Loop                 *TalkLoop        `json:",omitempty"` // A conversation loop the player is in (loops.go).
 	Rows                 map[string]int64 `json:",omitempty"` // Who they've fallen out with, and the town day of the row (loops.go).
+	Haggled              *Haggled         `json:",omitempty"` // What they haggled off a ware today (loops.go).
 	WildNewsDay          int64            `json:",omitempty"` // The town day they saw it.
 	HeardOf              string           `json:",omitempty"` // Who someone just told them a memory about (follow_up.go).
 	HeardFrom            string           `json:",omitempty"` // Who told it.
@@ -343,6 +352,7 @@ type SpatialEntity struct {
 // key and the SQLite column are both town.
 type Town struct {
 	Repair               *YardRepair  `json:",omitempty"`
+	Ward                 []string     `json:",omitempty"`
 	Drill                *BucketDrill `json:",omitempty"`
 	SupplyHolder         string       `json:",omitempty"`
 	WorldID              string
@@ -710,8 +720,11 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.addHome()      // Before the history: a basement's host knows the player.
 		b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
 		b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
+		if err := b.addServices(setup); err != nil {
+			return nil, err
+		}
 		setup.formCouncil(b)
-		b.addHall(len(setup.Given)) // Beside the graveyard, or on a far row of its own (council.go).
+		b.addHall(len(setup.Given)) // On the far row beside the graveyard, past the public places, or on a far row of its own (council.go).
 		b.seatCouncil()             // Once everyone is known to their families.
 		b.nameDoors()               // Once every home is there: a family name the street shares changes its doors' names (readable.go).
 		if err := b.addHomeFurnishings(setup, clock); err != nil {
@@ -1045,6 +1058,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validLunchOut(id, e); err != nil {
+			return err
+		}
+		if err := validHaggled(b, id, e.Haggled); err != nil {
 			return err
 		}
 		if err := validRows(b, id, e.Rows); err != nil {

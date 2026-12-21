@@ -367,6 +367,7 @@ With the [magical mod](#a-magical-mod), the arcade's first-person maze ("The lon
 - **Potions and other items,** found in the maze: some restore health or mana at once, some over time.
 - **In the arcade, everyone is equal:** the same stats for every player, so the character's own strength and intellect don't carry over. In the deep road's tunnels they do (above).
 - **Not without the mod:** the new-game menu's tooltip says the magic shooter and the deep road need the magical mod.
+- **Five against five, with the deep road installed** (owner, 21 December 2026): a player who has the 18+ deep road pack gets extra arcade options: teams of up to five against five, friendly fire on or off, and slop creatures on or off. Without that pack the arcade stays as it is, for everyone. (With slop creatures on it uses the deep road's monsters, which is why it comes with that pack.)
 
 ### Careers, skills and adventures (dropped)
 

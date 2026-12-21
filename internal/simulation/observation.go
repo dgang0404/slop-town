@@ -463,6 +463,15 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines = append(lines, b.repairWords("order"))
 		}
 	}
+	if z := b.businessAt(at); z != nil && z.Service != nil && z.Kind == "hospital" {
+		lines = append(lines, b.phrase("ward-hours", "Visiting is in the afternoon."))
+		if b.Entities[actorID].WardUntil > 0 {
+			lines = append(lines, b.phrase("ward-stay", "You are on the ward."))
+		}
+	}
+	if m := b.Mystery; m != nil && m.Certifier != "" && m.PreparedBy == "" && m.Buried == 0 && b.serviceKind(b.businessAt(at)) == "undertaker" {
+		lines = append(lines, b.phrase("undertaker-quiet", "The ward has sent word."))
+	}
 	if d := b.Drill; d != nil && d.Left > 0 && now < d.Until {
 		if z := b.businessOn(d.Floor); z != nil && (at.FloorID == d.Floor || inReach(at, z.Outside)) {
 			lines = append(lines, b.phrase("bucket-drill-ready", "A drill is under way."))

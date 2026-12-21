@@ -42,8 +42,17 @@ func (b *Town) townChanges(tick int64) {
 	if !b.MinuteClock {
 		return
 	}
+	b.wardRound(tick)
+	var leaving []string
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
+		if e.Leaving != nil && tick >= e.Leaving.End {
+			leaving = append(leaving, id)
+		}
+		if e.HelpingToWard != "" || e.down() {
+			b.wardHelp(id, e, tick)
+			e = b.Entities[id]
+		}
 		if e.TonicAt > 0 && tick >= e.TonicAt {
 			b.tonicDue(id, tick)
 			e = b.Entities[id]
@@ -65,6 +74,9 @@ func (b *Town) townChanges(tick int64) {
 	b.layEggs(tick)      // food_eggs.go
 	b.supplyRounds(tick) // supply_chains.go
 	b.payWages(tick)     // money.go
+	for _, id := range leaving {
+		b.finishNotice(id)
+	}
 	b.toiletRounds(tick)
 	b.washRounds(tick) // washing.go
 	b.breakRounds(tick)

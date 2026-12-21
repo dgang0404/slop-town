@@ -82,6 +82,12 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.reactTurn(id, e, tick, act); ok {
 		return effect // To a fight (fight.go).
 	}
+	if effect, ok := b.undertakingTurn(id); ok {
+		return effect
+	}
+	if effect, ok := b.careTurn(id); ok {
+		return effect
+	}
 	if effect, ok := b.yardTurn(id); ok {
 		return effect
 	}
@@ -110,6 +116,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // The master's morning forms (master.go).
 	}
 	if effect, ok := b.studyBeforeShift(id, tick); ok {
+		return effect
+	}
+	if effect, ok := b.exchangeTurn(id, tick); ok {
 		return effect
 	}
 	if effect, ok := b.applicationTurn(id, e, tick); ok {
@@ -615,6 +624,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 			return outingWalk
 		}
 		return outingHome
+	}
+	if place := b.respectsTrip(id, tick); place != "" {
+		return place
 	}
 	if place := b.jobVisit(id, tick); place != "" {
 		return place

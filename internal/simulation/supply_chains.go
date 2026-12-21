@@ -220,6 +220,11 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 	links := b.supplyLinkList()
 	// A local round uses the existing carriers, shortages, delays and pay.
 	// A pack replacing the routes owns the whole list.
+	if bz.Service != nil && bz.Kind == "hospital" && (b.Content == nil || !b.Content.OwnSupplyLinks) {
+		for _, supplier := range []string{"pharmacy", "herb-shop"} {
+			links = append(slices.Clip(links), SupplyLink{"ward-" + supplier, bz.Kind, supplier, b.phrase("hospital-goods", "bandages")})
+		}
+	}
 	if kind := b.plantTrade(bz); kind != "" && (b.Content == nil || !b.Content.OwnSupplyLinks) {
 		if from, goods, ok := strings.Cut(b.phraseBody("plant-route-"+kind, ""), "|"); ok && from != "" && goods != "" {
 			links = append(slices.Clip(links), SupplyLink{"garden-to-" + kind, bz.Kind, from, goods})

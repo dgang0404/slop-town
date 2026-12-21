@@ -590,8 +590,9 @@ func (b *Town) junctionPlots() []plot {
 }
 
 // streetStations is how many stations the main street has: one for each
-// row of homes, and the far row of the graveyard and the hall (council.go).
-func (b *Town) streetStations() int { return b.streetRows() + b.endRows() }
+// row of homes, a row for each public place, and the far row of the
+// graveyard and the hall (town_services.go, council.go).
+func (b *Town) streetStations() int { return b.streetRows() + b.publicRows() + b.endRows() }
 
 // growStreet lays the main street out to this many stations: the floor
 // grows at its far end and takes the plan's squares there; what's already

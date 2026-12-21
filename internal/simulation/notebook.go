@@ -217,6 +217,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		}
 	case "yard_take", "yard_mend", "yard_slip", "yard_fixed", "yard_lesson", "yard_refuse", "yard_known":
 		effect.entity = b.finishYardTurn(*event)
+	case "ward_seen", "ward_treat", "ward_visit", "ward_ask", "ward_carry":
+		effect.entity = b.finishCare(*event)
 	case "bucket_start", "bucket_pass", "bucket_watch", "bucket_slip", "bucket_done":
 		effect.entity = b.finishDrillTurn(*event)
 	case "herb_story":
@@ -253,6 +255,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	case "item_bought":
 		b.Entities[effect.entityID] = effect.entity
 		b.settleSale(*event) // shops.go
+	case "funeral_certify", "funeral_prepare", "funeral_sign":
+		effect.entity = b.finishFuneralRequest(*event)
+	case "job_left":
+		b.releasePost(event.ActorID, effect.entity)
 	case "job_asked":
 		b.changePost(event.ActorID, effect.entity)
 	case "work_done":

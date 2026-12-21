@@ -157,7 +157,7 @@ func (b *Town) addHall(given int) {
 			}
 		}
 	}
-	row := b.streetRows() // Counted without the far row's places.
+	row := b.streetRows() + b.publicRows() // Past the public places' rows (town_services.go), without the far row's places.
 	if b.endRows() == 0 {
 		b.growStreet(row + 1)
 	}

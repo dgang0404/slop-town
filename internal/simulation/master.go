@@ -139,6 +139,7 @@ func (b *Town) planTrain(view Observation, p Proposal, actor SpatialEntity) (spa
 			return spatialEffect{}, b.actionUnavailable("fail-forms-room", "There isn't room here. Forms want the street.")
 		}
 		actor.FormsDay = day
+		b.finishStudy(view.ObserverID, &actor, b.now) // Reading put down first (reading.go).
 		actor.BusyWith, actor.BusyUntil = ActionTrain, b.now+b.minutes(lessonMinutes)-1
 		message := b.phrase("forms-alone", "You go through what you can remember of a few moves. Without someone to show you, it's only exercise.")
 		return spatialEffect{kind: "forms_practised", message: message, entityID: view.ObserverID, entity: actor}, nil
@@ -201,6 +202,7 @@ func (b *Town) taught(event Event) {
 	switch event.Kind {
 	case "fighting_lesson":
 		t := b.Entities[event.Payload.Target]
+		b.finishStudy(event.Payload.Target, &t, event.Tick) // A teacher who was reading puts the book down first (reading.go).
 		t.BusyWith, t.BusyUntil = ActionTrain, event.Tick+b.minutes(lessonMinutes)-1
 		b.Entities[event.Payload.Target] = t
 	case "forms_practised":

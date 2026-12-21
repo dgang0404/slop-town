@@ -84,6 +84,11 @@ func TestJoinLaw(t *testing.T) {
 	for range c.town.number(lessonMinutes) {
 		submit(ActionWait, ActionArgs{})
 	}
+	// The keeper can pick up another task as the lesson ends. Ask again
+	// when they can answer, still on the same shift.
+	for c.town.residentBusy(keeper, c.clock.Tick()+1) && c.town.ClockMinute(c.clock.Tick()) < int64(c.town.Law.Closes)*60 {
+		submit(ActionWait, ActionArgs{})
+	}
 	ask(ActionTrain, ActionArgs{Target: keeper}, "One drill a shift")
 	p := c.town.Entities[player]
 	p.DrillDay, p.Fighting = 0, c.town.Entities[keeper].Fighting

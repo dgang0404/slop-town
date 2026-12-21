@@ -37,3 +37,112 @@ INSERT INTO pattern VALUES
  ('words-banter_end','Right, I''ve wasted enough of my day on you.|Off you go, then. Shoo.|Go on, I''ve got things to do.'),
  ('words-banter_end_back','Same time tomorrow, then.|You''ll miss me.|Don''t pretend you didn''t enjoy that.'),
  ('words-banter_closes','You''ve gone too far this time.|I''m not laughing.');
+-- Haggling over a ware with whoever serves (loops.go). haggle_ware is set
+-- to the real ware before the talk starts; the list is only for reading.
+INSERT INTO pattern VALUES
+ ('words-haggle_ware','that|this one'),
+ ('words-haggle_open','What''s the best you can do on the {~haggle_ware}?|Is there any give in the price of the {~haggle_ware}?|That {~haggle_ware} looks a bit dear to me.'),
+ ('words-haggle_open_yes','Depends what you had in mind.|Well, I might be able to do something.|Make me an offer.'),
+ ('words-haggle_open_no','Price is on it. Take it or leave it.|We don''t haggle here, I''m afraid.'),
+ ('words-haggle_offer','I''ll give you half.|Knock a bit off and it''s yours.|What about a little less, for cash in hand?'),
+ ('words-haggle_offer_give','Go on, then, I''ll take a bit off.|You drive a hard bargain. A little off.|For you, I can shave a bit off.'),
+ ('words-haggle_offer_firm','Half? You''re having a laugh.|I''d be robbing myself.|Not at that price.'),
+ ('words-haggle_reason','I''m a regular, you know.|It''s got a bit of a mark on it.|They''re cheaper across town.|I''d buy it today, if the price were right.'),
+ ('words-haggle_reason_give','Fair point. I''ll see what I can do.|All right, all right. A bit off.|I suppose I can meet you somewhere.'),
+ ('words-haggle_reason_firm','Then buy it across town.|It''s worth every penny.|That doesn''t change the price.'),
+ ('words-haggle_leave','Shame. I''ll leave it, then.|Never mind. I''ll look elsewhere.|Oh well. Maybe another day.'),
+ ('words-haggle_leave_give','Wait, wait. I can do a little better.|Hang on. Let''s not be hasty.'),
+ ('words-haggle_leave_firm','Suit yourself.|It''ll still be here if you change your mind.'),
+ ('words-haggle_end','Fair enough. Thanks anyway.|Let me think about it.|I''ll bear that in mind.'),
+ ('words-haggle_end_back','Any time.|You know where I am.|Pleasure doing business.'),
+ ('words-haggle_closes','That''s my last word on it.|I''ve gone as low as I''m going.'),
+ ('words-haggle_deal','And that''s as low as I go.|Don''t tell anyone I did that.|We''ve a deal, then.');
+-- Gossip about someone both know (loops.go). gossip_who and gossip_with are
+-- set to real names before the talk starts, and what's dished is true of
+-- them: gossip_dish_row a real falling-out, _fond a real friend, or their
+-- nature. The two name lists are only for reading.
+INSERT INTO pattern VALUES
+ ('words-gossip_who','you know who'),
+ ('words-gossip_with','someone'),
+ ('words-gossip_open','Can I tell you something about {~gossip_who}?|You''ll never guess about {~gossip_who}.|Have you heard the latest on {~gossip_who}?'),
+ ('words-gossip_open_yes','Ooh, go on.|Tell me everything.|I''m all ears.'),
+ ('words-gossip_open_no','I''d rather not, if it''s about someone.|Leave it, eh?'),
+ ('words-gossip_dish_row','{~gossip_who} and {~gossip_with} have fallen out, you know.|I hear {~gossip_who} isn''t speaking to {~gossip_with}.|There''s been words between {~gossip_who} and {~gossip_with}.'),
+ ('words-gossip_dish_fond','{~gossip_who} has a real soft spot for {~gossip_with}.|Have you noticed {~gossip_who} and {~gossip_with} are thick as thieves?|{~gossip_who} lights up whenever {~gossip_with} walks in.'),
+ ('words-gossip_dish_outgoing','{~gossip_who} could talk the hind legs off a donkey.|Ever tried to get a word in with {~gossip_who}?|{~gossip_who} knows everybody''s business, I swear.'),
+ ('words-gossip_dish_introverted','You never see {~gossip_who} at anything, do you?|Nobody really knows {~gossip_who}, do they?|{~gossip_who} hardly says two words to anyone.'),
+ ('words-gossip_dish_row_lean','No! Since when?|I wondered why things were frosty.|Well, that explains a lot.'),
+ ('words-gossip_dish_row_prim','That''s between the two of them.|I don''t think that''s ours to talk about.'),
+ ('words-gossip_dish_fond_lean','I had noticed that, now you say it.|Aww. Good for them.|I knew it!'),
+ ('words-gossip_dish_fond_prim','Let them be.|And what of it?'),
+ ('words-gossip_dish_outgoing_lean','Oh, don''t I know it.|Ha! Once they start, there''s no stopping them.|I''ve lost whole afternoons that way.'),
+ ('words-gossip_dish_outgoing_prim','I like a bit of chat, myself.|There are worse things.'),
+ ('words-gossip_dish_introverted_lean','Funny you should say that. I''ve always wondered.|Still waters, eh?|I''ve never had more than a nod out of them.'),
+ ('words-gossip_dish_introverted_prim','Some people like their peace.|Nothing wrong with keeping quiet.'),
+ ('words-gossip_ask','What do you make of {~gossip_who}, honestly?|Have you heard anything about {~gossip_who}?|Between you and me, what''s {~gossip_who} really like?'),
+ ('words-gossip_ask_lean','Oh, I could tell you a thing or two.|Between us? Ask me again over a cup of tea.|Funny you should ask.'),
+ ('words-gossip_ask_prim','I''d rather not talk about people behind their backs.|I''ve no complaints.'),
+ ('words-gossip_defend','Mind you, {~gossip_who} has always been decent to me.|Still, you can''t help liking {~gossip_who}.|In fairness, {~gossip_who} means well.'),
+ ('words-gossip_defend_lean','That''s true, to be fair.|Oh, there''s no harm in them.|No, I''ve nothing against {~gossip_who} really.'),
+ ('words-gossip_defend_prim','Well, you would say that.|That''s not what I''ve heard.'),
+ ('words-gossip_end','Anyway, you didn''t hear it from me.|Mum''s the word, eh?|I''ve said too much already.'),
+ ('words-gossip_end_back','My lips are sealed.|Not a word.|Our secret.'),
+ ('words-gossip_closes','I don''t want to hear any more.|That''s enough of that.');
+-- Flirting (loops.go): only between grown-ups who could fancy each other,
+-- neither with someone else. Kept warm and light; nothing past a flirt.
+INSERT INTO pattern VALUES
+ ('words-flirt_open','I was hoping I''d run into you.|You''ve brightened my day just by turning up.|Is it me, or does this place get nicer when you''re in it?'),
+ ('words-flirt_open_yes','Have you, now?|Funny, I was thinking the same.|Well, that''s a nice thing to hear.'),
+ ('words-flirt_open_no','Oh. Thanks. Anyway.|That''s kind of you.'),
+ ('words-flirt_compliment','That colour really suits you.|You''ve got the best laugh in town, you know.|I could listen to you talk all day.|You always know just what to say.'),
+ ('words-flirt_compliment_warm','Stop it, you''ll make me blush.|You''re not so bad yourself.|Flatterer. Keep going.'),
+ ('words-flirt_compliment_cool','Oh. Right. Thanks.|That''s, um, kind.'),
+ ('words-flirt_tease','Do you practise looking that pleased with yourself?|I bet you say that to everyone.|Careful, people will start to talk.'),
+ ('words-flirt_tease_warm','Let them talk.|Only to the ones I like.|Ha! Maybe I do.'),
+ ('words-flirt_tease_cool','I''m not sure what you mean.|That''s a bit much.'),
+ ('words-flirt_ask','So what do you do when you''re not working?|Tell me something nobody else knows about you.|What would your perfect evening be?'),
+ ('words-flirt_ask_warm','Now that would be telling. Maybe over a drink sometime.|Ask me again when there''s fewer people about.|Somewhere quiet, with good company.'),
+ ('words-flirt_ask_cool','Oh, nothing much.|I keep myself to myself, really.'),
+ ('words-flirt_end','I''d better let you go. For now.|I''ll see you around, I hope.|Until next time, then.'),
+ ('words-flirt_end_back','I''ll look forward to it.|You''d better.|Don''t be long about it.'),
+ ('words-flirt_closes','I think you might have the wrong idea about me.|I''m flattered, honestly, but no.');
+-- Comforting someone grieving (loops.go). comfort_dead is set to the dead's
+-- name before the talk starts; only someone who knew them remembers them.
+INSERT INTO pattern VALUES
+ ('words-comfort_dead','them'),
+ ('words-comfort_open','How are you holding up?|I keep thinking about you. How are you doing, really?|I''m here, if you want to talk.'),
+ ('words-comfort_open_yes','Honestly? Not great.|Some moments are better than others.|I don''t really know.'),
+ ('words-comfort_open_no','I''d rather not, if that''s all right.|I can''t. Not yet.'),
+ ('words-comfort_listen','You don''t have to say anything. I''ll just sit with you.|Tell me whatever you want. Or nothing at all.|Take your time.'),
+ ('words-comfort_listen_open','It''s the little things. I keep expecting to see {~comfort_dead}.|Thank you. It helps, not having to pretend.|Everyone keeps saying they''re sorry. You just listened.'),
+ ('words-comfort_listen_withdrawn','I''m fine.|There''s nothing to say.'),
+ ('words-comfort_remember','I keep thinking about {~comfort_dead}, too.|Do you remember how {~comfort_dead} used to laugh?|{~comfort_dead} was always good to me.'),
+ ('words-comfort_remember_open','Yes. Yes, I remember. Thank you for saying it.|Nobody else talks about {~comfort_dead}. I''m glad you do.|That''s just how they were.'),
+ ('words-comfort_remember_withdrawn','Please, not now.|I can''t talk about {~comfort_dead} yet.'),
+ ('words-comfort_stay','Is there anything I can do? Anything at all?|Let me bring you something to eat later.|I''ll come by tomorrow, if you''d like the company.'),
+ ('words-comfort_stay_open','Would you? I''d like that.|That''s kind. I haven''t been looking after myself.|Just knowing someone''s coming helps.'),
+ ('words-comfort_stay_withdrawn','No, thank you. I''ll manage.|I''d rather be on my own.'),
+ ('words-comfort_end','I''ll let you be. But I''m not far.|Look after yourself.|Send for me, any time.'),
+ ('words-comfort_end_back','Thank you. Really.|I will.|You''re a good friend.'),
+ ('words-comfort_closes','I need to be on my own now.|Please. Just leave me be.');
+-- Storytelling (loops.go): an old tale told in turns. The hero, the place
+-- and the thing are kept for the whole telling.
+INSERT INTO pattern VALUES
+ ('words-tale_hero','a tinker|a ferryman''s daughter|an old shepherd|a travelling fiddler|two sisters|a clockmaker'),
+ ('words-tale_where','the old bridge|the crossroads|the top of the hill|the edge of the marsh|the mill pond|the empty house on the corner'),
+ ('words-tale_thing','a silver key|a lantern that never went out|a box nobody could open|a letter with no name on it|a coat with deep pockets'),
+ ('words-tale_open','Have I ever told you the one about {~tale_hero}?|There''s an old story my grandmother used to tell.|You''ll like this one. It''s about {~tale_hero} and {~tale_thing}.'),
+ ('words-tale_open_yes','Go on, then.|No, I don''t think so. Tell me.|I love a good story.'),
+ ('words-tale_open_no','Maybe another time.|I''ve heard all your stories.'),
+ ('words-tale_goon','So {~tale_hero} goes out to {~tale_where} one night, carrying {~tale_thing}.|Nobody in the village believed it, but {~tale_hero} swore by it.|Every year, on the longest night, {~tale_hero} went back to {~tale_where}.'),
+ ('words-tale_goon_rapt','And then what?|At night? On their own?|Go on, go on.'),
+ ('words-tale_goon_bored','Mm.|Is this going anywhere?'),
+ ('words-tale_twist','But when they got there, someone was already waiting.|And that''s when {~tale_thing} began to hum.|Only, the road back wasn''t there any more.'),
+ ('words-tale_twist_rapt','No!|Who was it?|I''ve got goosebumps.'),
+ ('words-tale_twist_bored','Right.|I think I can guess.'),
+ ('words-tale_best','And to this day, they say you can still see the light at {~tale_where}.|And {~tale_hero} never told a soul what was inside.|And that, my friend, is why nobody crosses {~tale_where} after dark.'),
+ ('words-tale_best_rapt','That''s a good one. I''ll be thinking about that all day.|You tell it so well.|I''m never going near {~tale_where} at night again.'),
+ ('words-tale_best_bored','Is that it?|Huh.'),
+ ('words-tale_end','Anyway, that''s enough for now.|Remind me to tell you the rest some time.|But that''s a story for another day.'),
+ ('words-tale_end_back','You can''t stop there!|I''ll hold you to that.|Fair enough.'),
+ ('words-tale_closes','Sorry, I''ve lost the thread a bit.|Maybe you had to be there.');

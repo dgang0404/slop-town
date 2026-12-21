@@ -76,6 +76,9 @@ func (b *Town) graveID() string { return url.PathEscape(b.WorldID) + "/grave" }
 // they're alive and up, else an officer who is.
 func (b *Town) fetchBearer() string {
 	m := b.Mystery
+	if id := m.PreparedBy; id != "" && id != b.playerID() && id != m.Culprit && b.freeForService(id) && b.Entities[id].WardUntil == 0 {
+		return id
+	}
 	if g := b.graveyard(); g != nil && g.Worker != m.Culprit && b.Entities[g.Worker].aware() && b.Entities[g.Worker].HeldUntil == 0 {
 		return g.Worker
 	}
@@ -139,6 +142,9 @@ func (b *Town) mourner(id string) bool {
 	if id == m.Victim || !b.isTownsfolk(id) || !e.aware() || e.HeldUntil > 0 {
 		return false
 	}
+	if m.PreparedBy == id && b.graveyard() != nil {
+		return true
+	}
 	if g := b.graveyard(); g != nil && g.Worker == id {
 		return true
 	}
@@ -148,6 +154,9 @@ func (b *Town) mourner(id string) bool {
 // funeralLead is who says the words: the sexton, at a graveyard, or else
 // the first of the family who is there.
 func (b *Town) funeralLead(place string) string {
+	if id := b.Mystery.PreparedBy; id != "" && id != b.playerID() && b.graveyard() != nil && b.atGraveyard() && b.mourner(id) && b.Entities[id].Placement.Cell.FloorID == place {
+		return id
+	}
 	if g := b.graveyard(); g != nil && b.Entities[g.Worker].aware() && b.Entities[g.Worker].Placement.Cell.FloorID == place && g.Worker != b.Mystery.Victim {
 		return g.Worker
 	}
@@ -349,6 +358,9 @@ func (b *Town) validFuneral() bool {
 	if m == nil {
 		_, grave := b.Entities[b.graveID()]
 		return !grave
+	}
+	if m.Certifier != "" && (!m.Found || b.Entities[m.Certifier].Kind != Actor || b.publicPlace("hospital") == nil) || m.PreparedBy != "" && (m.Certifier == "" || b.Entities[m.PreparedBy].Kind != Actor || b.publicPlace("undertaker") == nil) {
+		return false
 	}
 	if m.FuneralTick != 0 && (m.LaidOut == 0 || m.FuneralTick < m.LaidOut) || m.Buried != 0 && (m.FuneralTick == 0 || m.Buried < m.FuneralTick) {
 		return false

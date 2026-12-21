@@ -57,6 +57,11 @@ func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEf
 		switch {
 		case m.Done || !e.aware():
 			return spatialEffect{}, true
+		case m.Place == PlaceHome && b.homeAt(at) != ownHome:
+			if b.businessAt(at) != nil || b.atHome(at) {
+				return act(Proposal{Action: ActionGoOut}), true
+			}
+			return act(Proposal{Action: ActionGoHome}), true
 		case m.Place == PlaceStreet && !late && b.atHome(at):
 			return act(Proposal{Action: ActionGoOut}), true // Some evening air.
 		case m.Place == PlaceStreet && late && !b.atHome(at):
@@ -116,7 +121,7 @@ func (b *Town) mysteryTurn(scope Scope, id string, tick int64) (effect spatialEf
 		return act(Proposal{Action: ActionTake, Args: ActionArgs{Target: m.Weapon}}), true
 	case !holding:
 		return act(Proposal{Action: ActionGoHome}), true
-	case inReach(at, victim.Placement.Cell) && !victim.Dead && (m.Place != PlaceStreet || victim.Placement.Cell == b.streetEnd()):
+	case inReach(at, victim.Placement.Cell) && !victim.Dead && (m.Place == PlaceHome && b.homeAt(victim.Placement.Cell) == b.homeOf(m.Victim) || m.Place == PlaceStreet && victim.Placement.Cell == b.streetEnd()):
 		if b.watched(scope, id, m.Victim) {
 			return spatialEffect{}, true // Wait for a moment nobody sees.
 		}

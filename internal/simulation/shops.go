@@ -119,6 +119,16 @@ func (b *Town) priceOf(bz *Business, name string, day int64) int64 {
 	return 0
 }
 
+// priceFor is what a ware costs this buyer at this shop today: the shop's
+// price, less what they haggled off it today (loops.go).
+func (b *Town) priceFor(id string, bz *Business, name string, day int64) int64 {
+	price := b.priceOf(bz, name, day)
+	if h := b.Entities[id].Haggled; h != nil && h.Shop == bz.FloorID && h.Ware == name && h.Day == day && price > 1 {
+		price = max(1, price-max(1, price*int64(h.Off)/100))
+	}
+	return price
+}
+
 // shopOpen reports whether a business is open at this tick.
 func (b *Town) shopOpen(bz *Business, tick int64) bool {
 	k, minute := b.kindOf(bz), b.ClockMinute(tick)
@@ -282,7 +292,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			if (bugTool(name) || name == petFood || b.planted(name)) && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}
-			price := b.priceOf(bz, name, day)
+			price := b.priceFor(id, bz, name, day)
 			if e.Money-price < b.minutesOf(id, shopperKeeps) || len(stock[name]) == 0 {
 				continue
 			}
@@ -350,7 +360,7 @@ func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialE
 	if !b.staffedNow(bz) { // Open, with someone to pay: its door is locked to customers otherwise.
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-nobody-to-pay", "There's nobody here to pay.")
 	}
-	price := b.priceOf(bz, item.Name, townDay(b.now))
+	price := b.priceFor(actorID, bz, item.Name, townDay(b.now))
 	if b.freeMeal(actorID, actor, bz, item, price, townDay(b.now)) {
 		if failure := b.canCarry(actorID, item, true); failure != nil {
 			return spatialEffect{}, failure

@@ -33,7 +33,7 @@ func (b *Town) listJobs() {
 	}
 	for i := range b.Businesses {
 		z := &b.Businesses[i]
-		if b.notShop(z) {
+		if b.notShop(z) && z.Service == nil {
 			continue
 		}
 		for _, task := range b.PlaceWork[z.Kind] {

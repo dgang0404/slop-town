@@ -55,7 +55,7 @@ func (b *Town) streetRows() int {
 	if len(b.SideStreets) > 0 {
 		return mainStreetRows // The rest stand on side streets (side_streets.go).
 	}
-	return (len(b.Homes) + len(b.Businesses) + b.playerPlots() - b.endPlaces() + 1) / 2 // The graveyard and the hall have a row of their own (council.go).
+	return (len(b.Homes) + len(b.Businesses) + b.playerPlots() - b.endPlaces() - b.publicRows() + 1) / 2 // The public places have a row each, and the graveyard and the hall share the far row (town_services.go, council.go).
 }
 
 // playerPlots is 1 when the player's home stands on a plot of its own: a

@@ -63,7 +63,8 @@ var businessKinds = []BusinessKind{
 // Business is one business in town: its kind, its shop floor, its front
 // door, and who works there.
 type Business struct {
-	Kind     string // The ID of its kind, from the business list.
+	Service  *BusinessKind `json:",omitempty"`
+	Kind     string        // The ID of its kind, from the business list.
 	FloorID  string
 	Cells    [][]TownCell
 	Entry    CellPosition // Where someone arrives inside.
@@ -94,6 +95,9 @@ func (b *Town) businessList() []BusinessKind {
 
 // kindOf is a business's kind.
 func (b *Town) kindOf(bz *Business) BusinessKind {
+	if bz.Service != nil {
+		return *bz.Service
+	}
 	if b.isWorkplace(bz) {
 		return b.workplaceBusinessKind() // workplace_floor.go
 	}
@@ -168,6 +172,9 @@ func (b *Town) workplaceOf(id string) *Business {
 func (b *Town) openAt(bz *Business, tick int64) bool {
 	if b.isWorkplace(bz) {
 		return b.workplaceOpen(tick) // Its staff's hours (town_time.go).
+	}
+	if bz.Service != nil && bz.Kind == "hospital" {
+		return true
 	}
 	if b.isGraveyard(bz) && b.funeralOn(tick) {
 		return true // Open for the funeral, kept or not (funeral.go).
@@ -329,7 +336,7 @@ func (b *Town) validBusinesses() error {
 	if len(b.Businesses) == 0 {
 		return nil
 	}
-	most := min(b.mostBusinesses(), b.townsfolkCount())
+	most := b.publicRows() + min(b.mostBusinesses(), b.townsfolkCount())
 	if b.station() != nil {
 		most++ // The station besides (law.go).
 	}
@@ -356,7 +363,7 @@ func (b *Town) validBusinesses() error {
 		}
 		k := b.kindOf(bz)
 		clerkless := b.isHall(bz) && bz.Worker == "" // Kept by the council itself (council.go).
-		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !clerkless && (!b.isTownsfolk(bz.Worker) || workers[bz.Worker]) {
+		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !clerkless && (bz.Service == nil || bz.Worker != "") && (!b.isTownsfolk(bz.Worker) || workers[bz.Worker]) || bz.Service != nil && (k.ID != bz.Kind || !validBusinessKind(k) || kinds[k.ID]) {
 			return fmt.Errorf("invalid business %q", bz.Kind)
 		}
 		kinds[k.ID] = true

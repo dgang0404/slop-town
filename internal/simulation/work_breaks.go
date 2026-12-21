@@ -94,7 +94,7 @@ func (b *Town) lunch(id string, e *SpatialEntity, tick int64) bool {
 				continue
 			}
 			bz := b.businessOn(f.ForSale)
-			if bz == nil || b.barred(id, bz, tick) || !b.shopOpen(bz, tick) || b.priceOf(bz, f.Name, townDay(tick)) > e.Money {
+			if bz == nil || b.barred(id, bz, tick) || !b.shopOpen(bz, tick) || b.priceFor(id, bz, f.Name, townDay(tick)) > e.Money {
 				continue
 			}
 			if f.ForSale == e.Placement.Cell.FloorID {
@@ -111,7 +111,7 @@ func (b *Town) lunch(id string, e *SpatialEntity, tick int64) bool {
 		food = best
 		f := b.Entities[food]
 		bz := b.businessOn(f.ForSale)
-		price := b.priceOf(bz, f.Name, townDay(tick))
+		price := b.priceFor(id, bz, f.Name, townDay(tick))
 		e.Money -= price
 		bz.Money += price
 		b.keepPokerPurse(id, -price) // A hand can be under way when lunch comes.

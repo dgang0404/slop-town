@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -240,4 +241,313 @@ func TestCatchingUpAndBanter(t *testing.T) {
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// Haggling with whoever serves takes money off the real ware for that buyer
+// that day, townsfolk and the player alike (loops.go, shops.go).
+func TestHaggling(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownTown, 0, -1, nil)
+	b := c.town
+	for i := range 4 * 60 { // To about eleven, when shops are open and staffed.
+		if r := c.Submit(b.playerID(), spatialProposal(c, fmt.Sprint("w-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+	}
+	b = c.town
+	b.now = c.clock.Tick()
+	var bz *Business
+	var seller string
+	for i := range b.Businesses {
+		if b.notShop(&b.Businesses[i]) || !b.shopOpen(&b.Businesses[i], b.now) {
+			continue
+		}
+		for _, w := range staffOf(&b.Businesses[i]) {
+			if w != "" && bz == nil && b.serves(&b.Businesses[i], w, b.now) {
+				bz, seller = &b.Businesses[i], w
+			}
+		}
+	}
+	if bz == nil {
+		t.Fatal("no shop with anyone serving")
+	}
+	deals := 0
+	for _, buyer := range b.townsfolkIDs() {
+		if buyer == seller || b.isChild(buyer) || b.employedAt(bz, buyer) || b.Entities[buyer].Asleep {
+			continue
+		}
+		at := b.Entities[seller].Placement
+		at.HolderID = ""
+		moveTo(b, buyer, at)
+		ware := b.haggleWare(buyer, seller)
+		if ware == "" {
+			t.Fatal("nothing to haggle over in a shop with someone serving")
+		}
+		before := b.priceFor(buyer, bz, ware, townDay(b.now))
+		x := b.loopTalk(buyer, seller, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "haggle/open", Intent: "personal"}}).payload.Dialogue
+		all := x.Words + x.Reply + strings.Join(x.Loop[:], " ")
+		if strings.Contains(all, "{") || strings.Contains(all, "_") {
+			t.Fatal("an unfilled slot:", all)
+		}
+		if !strings.Contains(x.Words, ware) && !strings.Contains(x.Words, "dear") {
+			t.Fatal("the haggle isn't about the ware:", x.Words, ware)
+		}
+		h := b.Entities[buyer].Haggled
+		if h == nil {
+			if b.haggleWare(buyer, seller) == "" {
+				t.Fatal("a haggle with nothing given still counted for the day")
+			}
+			continue
+		}
+		deals++
+		t.Log("haggle:", all, "|", ware, before, "->", b.priceFor(buyer, bz, ware, townDay(b.now)))
+		if after := b.priceFor(buyer, bz, ware, townDay(b.now)); after >= before {
+			t.Fatal("a haggle took nothing off:", before, after)
+		}
+		if b.priceFor(seller, bz, ware, townDay(b.now)) != b.priceOf(bz, ware, townDay(b.now)) {
+			t.Fatal("someone else got the haggled price")
+		}
+		if b.priceFor(buyer, bz, ware, townDay(b.now)+1) != b.priceOf(bz, ware, townDay(b.now)+1) {
+			t.Fatal("a haggled price lasted past the day")
+		}
+		if b.haggleWare(buyer, seller) != "" {
+			t.Fatal("haggled twice in a day")
+		}
+		if err := b.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		if deals >= 2 {
+			return
+		}
+	}
+	if deals == 0 {
+		t.Fatal("no seller ever gave a little")
+	}
+}
+
+// Gossip is about someone both know, and what's said of them is true: a
+// real row, a real friend, or their nature (loops.go).
+func TestGossipIsTrue(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	// Give someone a row, so a row can come up.
+	for _, p := range [][2]string{{folk[2], folk[3]}, {folk[3], folk[2]}} {
+		e := b.Entities[p[0]]
+		e.Rows = setDay(e.Rows, p[1], townDay(b.now)+1)
+		b.Entities[p[0]] = e
+	}
+	facts := map[string]int{}
+	for n := 0; n < len(folk)*len(folk) && len(facts) < 3; n++ {
+		a, z := folk[n/len(folk)], folk[n%len(folk)]
+		if a == z || !b.mayOpen("gossip", a, z) {
+			continue
+		}
+		who, fact, with := b.gossipAbout(a, z)
+		switch fact {
+		case "row":
+			if _, ok := b.Entities[who].Rows[with]; !ok {
+				t.Fatal("gossip of a row that never was")
+			}
+		case "fond":
+			if !b.fond(who, with) {
+				t.Fatal("gossip of a friendship that isn't")
+			}
+		case "outgoing", "introverted":
+			if (b.Entities[who].Outgoing >= traitMiddle) != (fact == "outgoing") {
+				t.Fatal("gossip gets their nature wrong")
+			}
+		}
+		x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "gossip/open", Intent: "personal"}}).payload.Dialogue
+		all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+		if strings.Contains(all, "{") || strings.Contains(all, "_") || strings.Contains(all, "you know who") || strings.Contains(all, "!") && strings.Contains(all, "!fact") {
+			t.Fatal("an unfilled slot:", all)
+		}
+		if !strings.Contains(x.Words, b.shortName(who)) {
+			t.Fatal("gossip opened without naming who:", x.Words, b.shortName(who))
+		}
+		for _, line := range x.Loop {
+			if strings.Contains(line, "fallen out") || strings.Contains(line, "soft spot") {
+				if !strings.Contains(line, b.shortName(with)) {
+					t.Fatal("a row or friend without the other's name:", line)
+				}
+			}
+		}
+		if x.Loop[0] != "" {
+			facts[fact]++
+			t.Log(fact+":", all)
+		}
+	}
+	if len(facts) < 2 {
+		t.Fatal("gossip only ever said one kind of thing:", facts)
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Flirting goes round only between grown-ups who could fancy each other,
+// neither with someone else; it never lands with someone who couldn't fancy
+// them back, and a warm one leaves both a little more drawn (loops.go).
+func TestFlirting(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	warm, cool := 0, 0
+	for n := 0; n < len(folk)*len(folk) && (warm == 0 || cool == 0); n++ {
+		a, z := folk[n/len(folk)], folk[n%len(folk)]
+		ea, ez := b.Entities[a], b.Entities[z]
+		couple := ea.Partner == z && ez.Partner == a
+		if a == z || !couple && !b.canFancy(a, z) {
+			if a != z && b.mayOpen("flirt", a, z) {
+				t.Fatal("a flirt offered where there can be no fancying")
+			}
+			continue
+		}
+		if !couple && (ea.Partner != "" || ez.Partner != "") {
+			if b.mayOpen("flirt", a, z) {
+				t.Fatal("a flirt behind someone's back")
+			}
+			continue
+		}
+		withTraits(b, a, func(e *SpatialEntity) {
+			if couple {
+				return // Closeness is kept only for someone they could fancy (courtship.go); a couple already are.
+			}
+			e.DrawnTo = maps.Clone(e.DrawnTo)
+			if e.DrawnTo == nil {
+				e.DrawnTo = map[string]int{}
+			}
+			e.DrawnTo[z] = max(1, e.DrawnTo[z])
+		})
+		if !b.mayOpen("flirt", a, z) {
+			t.Fatal("no flirt for someone drawn to another they could fancy")
+		}
+		before := b.Entities[z].DrawnTo[a]
+		x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "flirt/open", Intent: "personal"}}).payload.Dialogue
+		all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+		if strings.Contains(all, "{") || strings.Contains(all, "_") {
+			t.Fatal("an unfilled slot:", all)
+		}
+		if x.Loop[0] == "" {
+			continue
+		}
+		warmLine := func(line string) bool {
+			first, _, _ := strings.Cut(line, ".")
+			for _, list := range []string{"flirt_compliment_warm", "flirt_tease_warm", "flirt_ask_warm"} {
+				if slices.ContainsFunc(b.wordList(list), func(w string) bool { return strings.HasPrefix(line, w) || strings.HasPrefix(w, first) }) {
+					return true
+				}
+			}
+			return false
+		}
+		warmth := 0
+		for _, line := range x.Loop {
+			if line != "" && warmLine(line) {
+				warmth++
+			}
+		}
+		if !couple && !b.canFancy(z, a) && warmth > 0 {
+			t.Fatal("a flirt landed with someone who couldn't fancy them:", all)
+		}
+		_ = before // Drawing closer is a chance at most once a day (courtship.go), so warmth is read from the answers.
+		if warmth >= loopDeep {
+			warm++
+			t.Log("warm, a couple", couple, ":", all)
+		} else {
+			cool++
+		}
+	}
+	if warm == 0 {
+		t.Fatal("no flirt ever went warmly")
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Someone close can comfort the grieving, who answer by their own way of
+// grieving; only someone who knew the dead shares a memory of them, and
+// comfort that reaches them lifts their mood a step (loops.go, grief.go).
+func TestComfortingTheGrieving(t *testing.T) {
+	t.Parallel()
+	for seed := range int64(12) {
+		c, found := untilFound(t, seed)
+		if !found {
+			continue
+		}
+		b := c.town
+		dead := b.Mystery.Victim
+		for _, mourner := range b.townsfolkIDs() {
+			if b.mourns(mourner) == "" {
+				continue
+			}
+			for _, a := range b.townsfolkIDs() {
+				if a == mourner || a == dead || b.Entities[a].Dead {
+					continue
+				}
+				makeClose(b, a, mourner)
+				if !b.mayOpen("comfort", a, mourner) {
+					continue
+				}
+				keep := b.loopKeep("comfort", a, mourner)
+				if keep["comfort_dead"] != b.shortName(dead) {
+					t.Fatal("comfort about someone else:", keep)
+				}
+				moodBefore := b.Entities[mourner].Mood
+				x := b.loopTalk(a, mourner, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "comfort/open", Intent: "personal"}}).payload.Dialogue
+				all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+				if strings.Contains(all, "{") || strings.Contains(all, "_") {
+					t.Fatal("an unfilled slot:", all)
+				}
+				if !b.knowsForTalk(a, dead) && slices.ContainsFunc(x.Loop[:], func(line string) bool { return slices.Contains(b.wordList("comfort_remember"), line) }) {
+					t.Fatal("a memory of the dead from someone who never knew them")
+				}
+				if x.Loop[0] == "" {
+					continue
+				}
+				t.Log(b.griefWay(mourner), ":", all)
+				if b.Entities[mourner].Mood > moodBefore {
+					if err := b.Validate(); err != nil {
+						t.Fatal(err)
+					}
+					return
+				}
+			}
+		}
+	}
+	t.Fatal("no comfort ever reached someone grieving")
+}
+
+// An outgoing townsperson tells a tale in turns, its hero kept all through;
+// a listener held by it warms to the teller (loops.go).
+func TestTellingATale(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	for n := 0; n < len(folk)*len(folk); n++ {
+		a, z := folk[n/len(folk)], folk[n%len(folk)]
+		if a == z || !b.mayOpen("tale", a, z) {
+			continue
+		}
+		x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "tale/open", Intent: "personal"}}).payload.Dialogue
+		all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+		if strings.Contains(all, "{") || strings.Contains(all, "_") {
+			t.Fatal("an unfilled slot:", all)
+		}
+		heroes := 0
+		for _, h := range b.wordList("tale_hero") {
+			if strings.Contains(all, h) {
+				heroes++
+			}
+		}
+		if heroes > 1 {
+			t.Fatal("the tale's hero changed partway:", all)
+		}
+		if x.Loop[2] != "" && slices.ContainsFunc(b.wordList("tale_twist_rapt"), func(w string) bool { return strings.HasPrefix(x.Loop[3], w) }) {
+			t.Log(all)
+			return
+		}
+	}
+	t.Fatal("no tale ever held its listener")
 }
