@@ -127,6 +127,12 @@ func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialE
 	id := url.PathEscape(scope.WorldID) + "/" + role
 	goal, station := b.shiftStation(id, clock.Tick())
 	actor := b.Entities[id]
+	if effect, ok := b.undertakingTurn(id); ok {
+		return effect, nil, nil
+	}
+	if effect, ok := b.careTurn(id); ok {
+		return effect, nil, nil
+	}
 	if effect, ok := b.yardTurn(id); ok {
 		return effect, nil, nil
 	}

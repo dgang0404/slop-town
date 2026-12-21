@@ -587,3 +587,31 @@ The branch was merged with main and played: choosing a job, applying for one, an
 - **Having chosen to carry on, the player was asked about a meal again and again.** Each task in a shift counted as a fresh start. In one measured shift of 274 minutes the question came up 55 times, and now comes once (`TestAShiftFromBed`).
 - **`go to work`** walks to wherever the player has a job today, from bed if need be. It wasn't understood before.
 - **Working too early** now says when the shift starts, and working in the wrong place says so. Both used to get the line for a shift that's over.
+
+### Step 12 job centre
+
+Built the work notice board, labour exchange or job centre by size and setting. The board uses the same vacancies and hiring checks as applying at the door. Read it with `jobs list`. Choose a listed application or leave a particular post. The owner chose a board or centre in every town. When someone gives notice during the shift they are leaving, that shift finishes and pays before the post opens. Leaving one job keeps the other. Permanent owners, officers and the original workplace's permanent staff keep their posts. Townsfolk can also go to the board on an outing. Clerks file notices on shift.
+
+In large town 42 the centre was closed early. Returned after opening, read the board, left a teaching job and checked that the character was out of work. An unlisted nursing job was refused. Reopened the save, got the listed doctor's job and was turned down for a clerk's post. Added the command prefix and punctuation after seeing the notices run together. The exchange test passed for both a resident and the player. The SQL comparison, ward, roles, street jobs, work, graveyard, business and small staff checks passed. Public doors now leave the graveyard gate at the end of the street.
+
+The last-shift pay test passed in a large town. The resident and player applications, job changes, second employers and free care checks passed again after the owner's answers.
+
+### Step 12 undertaker's
+
+Built where the town allows death, as the owner wanted for towns with funerals. The office has a paid post, a joinery bench, funeral details and condolence cards. Once discovery becomes public, a doctor on duty can certify the death. The undertaker can then prepare the coffin and help bring it to the graveyard and lead the burial. The existing officer, sexton and family arrangements remain available when nobody can take the post. The funeral still has a single date and burial.
+
+Played the undertaker in large town 42 with the mystery pack, walked to work and fitted a lid. No funeral details were disclosed before discovery. The SQL comparison passed. The large-town office test checked restoration, no premature announcement, discovery, certification, preparation, the original scheduled hour, signing once and absence without death. The graveyard, exchange, last pay and hospital tests passed alongside it. The full funeral from discovery to burial was not played by hand.
+
+### Step 12 checks across the three places
+
+The first four overlapping short runs built and passed vet. The word and terminal packages passed where run, but the simulation runs reached the hour limit and exposed problems. Public places now leave space for residents given by the caller and someone to apply for work. Their doors get signs. A colony's ward has a distinct name from its surgery so the original door still validates on restore. A village has a hiring office with a board inside. Its earlier wording put people inside the board. In a mystery a longer walk could leave someone outside for an event due at home. They now return home first.
+
+The focused checks for streets, walking, running, the preview, supplied residents, grief, vegan towns, village hiring and the delivery chain passed. Four failures passed twice individually after the staffing fix (big decisions, finding a secret, town purposes and naming a partner). Joining the law failed twice alone on this branch and passed on the starting commit. The test now waits for the officer to be free to answer on the same shift, then checks both refusals as before. It passed on its own. The police rules did not change.
+
+Played village 7, saved and reopened it and read the vacancies at the board. Its list included a nursing vacancy at the healing house. Went there and checked the ward and visiting information.
+
+### Final short checks for these three places
+
+At ef725d16 the build and vet passed. The short runs for the terminal and lexicon passed. The simulation short run finished in about 36 minutes. The new tests, police training, village hiring, graveyard, door and supply checks passed. Three other tests reported invalid hobby shares, including one on a door and one on a cupboard. TestTheDeadAreLaidOut, TestSeeingTheFall and TestTheLargestTown each passed twice when run alone without caching. Under the owner's memory-fault rule these are recorded as intermittent failures. No hobby code was changed. The combined run itself returned failure. No full check or printout replay was run.
+
+The hospital, job centre and undertaker's are built on new-places. The other new places and hiking remain separate work. The council work on main was outside this branch.

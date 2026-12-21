@@ -207,7 +207,7 @@ func (b *Town) validLayingOut() bool {
 		return true
 	}
 	if m.Bearer != "" && (!m.Found || m.Buried != 0 || b.Entities[m.Bearer].Kind != Actor ||
-		!(b.station() != nil && slices.Contains(staffOf(b.station()), m.Bearer) || b.graveyard() != nil && b.graveyard().Worker == m.Bearer)) {
+		!(m.Bearer == m.PreparedBy && m.LaidOut != 0 || b.station() != nil && slices.Contains(staffOf(b.station()), m.Bearer) || b.graveyard() != nil && b.graveyard().Worker == m.Bearer)) {
 		return false
 	}
 	if m.LaidOut != 0 && (!m.Found || m.LaidOut < m.FoundTick || b.homeOf(m.Victim) == nil) {

@@ -48,6 +48,9 @@ func (b *Town) validPlaceWork() error {
 				k, ok = c, true
 			}
 		}
+		if z := b.publicPlace(kind); z != nil {
+			k, ok = *z.Service, true
+		}
 		if !ok || len(work) == 0 {
 			return fmt.Errorf("work for unknown place %q", kind)
 		}

@@ -74,7 +74,7 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 	for i := range b.Businesses {
 		shop := &b.Businesses[i]
 		alias := "town/" + strings.ReplaceAll(b.shopName(shop), " ", "-")
-		if b.isStation(shop) || b.isWorkplace(shop) || b.isHall(shop) {
+		if b.notShop(shop) {
 			continue
 		}
 		if shop.Kind != "forge" || b.businessNamed(alias) != shop || b.businessNamed(shop.FloorID) != shop {
@@ -113,7 +113,7 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 
 // shopCount is how many businesses a town has besides the law's station.
 func shopCount(b *Town) int {
-	n := len(b.Businesses)
+	n := len(b.Businesses) - b.publicRows()
 	if b.station() != nil {
 		n--
 	}
@@ -206,7 +206,7 @@ func TestTownKeepsEachPlacesWork(t *testing.T) {
 	b := c.town
 	crafts := 0
 	for kind, work := range b.PlaceWork {
-		if !slices.ContainsFunc(b.businessList(), func(k BusinessKind) bool { return k.ID == kind }) {
+		if b.publicPlace(kind) == nil && !slices.ContainsFunc(b.businessList(), func(k BusinessKind) bool { return k.ID == kind }) {
 			t.Fatal("work for a kind not in town:", kind)
 		}
 		for _, task := range work {

@@ -165,3 +165,15 @@ The owner, 20 December 2026: "start this part: the council: you can try to join 
 - The day's recap says it in the first person: "I took the council seat Ada Moss held.", "Ada Moss took my seat on the council.", "I stood for the council, and Ada Moss took the seat."
 - Check: `TestARiseToOffice`.
 - With part 5 the council's five parts are built.
+
+### Step 12 hospital work
+
+Built the ward, free care, visiting, supplies and jobs. The ward has its own street plot and takes names from the setting and size. The surgery still trades separately. The care commands include `care be seen`, `care treat NAME` and `care visit NAME`. Wounds, exhaustion and hunger use existing states. The health pack keeps serious illness. Death arrangements follow with the undertaker.
+
+Played a nurse in large town 42, reached the general hospital and dressed a wound. The first preview exposed a missing job list because the names loaded too late. Fixed this and checked the preview again. The ward test passed on large towns 11, 42 and 77, including restoring each town and checking timed free care for the player and a resident. The street, town size and looking checks passed. The SQL rebuild and comparison passed.
+
+Owner's answers for step 12. Fight injuries, hunger and exhaustion are the base ailments. Where there is no free grown-up to hire, a resident can cover a ward round outside their usual shift. The hospital can still advertise through the exchange.
+
+The doctor can now certify the death after the town hears the news. The existing funeral carries on even if the ward is uncovered. The undertaker's results are in the workplace plan.
+
+The large-town visit and rounds test passed. A doctor shortened the stay, a visitor came during visiting hours and the patient left fed and rested. Staff and visitors have to be free, including having attended to their own needs.

@@ -164,3 +164,11 @@ ActionHerbs names a single action at the bench, at the counter or with a carried
 ActionDrill names the command for one step of a practice drill. Each successful pass moves one bucket.
 
 ActionYard identifies one turn of learning, taking a work order, travelling or fitting one piece at the address. A teacher shows one step at a time.
+
+ActionCare identifies a ward request. A staffed town ward has a doctor, a nurse and a porter before the seed draws extra nurses. A village starts with one post. The bed is beside the entrance on the fixed public floor.
+
+ActionJobs identifies a turn at the employment board. The two exchange posts cover the desk and the notices when there are enough residents.
+
+ActionFuneral names one request about the arrangements, from certifying a death to leading the burial. It uses the funeral's existing dates and duration.
+
+Public hiring leaves at least one resident available if there is one left, so a village can have an applicant. People supplied at setup also need an unassigned place each.

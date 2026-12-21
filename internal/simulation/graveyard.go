@@ -29,6 +29,10 @@ func (b *Town) addGraveyard() {
 		return
 	}
 	bz := Business{Kind: graveyardKind.ID, FloorID: b.shopFloorID(len(b.Businesses), graveyardKind.ID), Worker: b.TownsfolkID(spare[0])}
+	b.addPublicDoor(bz, b.streetRows())
+}
+
+func (b *Town) addPublicDoor(bz Business, row int) {
 	bz.Cells = newCells(roomHeight)
 	for y, line := range splitPlan(shopFloorPlan) {
 		for x, tile := range line {
@@ -38,8 +42,7 @@ func (b *Town) addGraveyard() {
 			}
 		}
 	}
-	row := b.streetRows() // Counted before the graveyard is on the list.
-	if b.endRows() == 0 {
+	if bz.Service != nil || b.endRows() == 0 { // A public place's own row, or the far row, if it isn't there yet.
 		b.growStreet(row + 1)
 	}
 	plan := b.streetPlan(row + 1)
@@ -71,7 +74,7 @@ func (b *Town) isGraveyard(bz *Business) bool {
 // station or the graveyard, rather than a shop: nobody goes there for
 // company, hides anything there, or helps out there.
 func (b *Town) townKept(bz *Business) bool {
-	return b.isStation(bz) || b.isGraveyard(bz) || b.isHall(bz)
+	return bz.Service != nil || b.isStation(bz) || b.isGraveyard(bz) || b.isHall(bz)
 }
 
 // notShop reports whether a business is not one of the town's shops: kept
