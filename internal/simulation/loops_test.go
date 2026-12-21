@@ -518,3 +518,36 @@ func TestComfortingTheGrieving(t *testing.T) {
 	}
 	t.Fatal("no comfort ever reached someone grieving")
 }
+
+// An outgoing townsperson tells a tale in turns, its hero kept all through;
+// a listener held by it warms to the teller (loops.go).
+func TestTellingATale(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	for n := 0; n < len(folk)*len(folk); n++ {
+		a, z := folk[n/len(folk)], folk[n%len(folk)]
+		if a == z || !b.mayOpen("tale", a, z) {
+			continue
+		}
+		x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "tale/open", Intent: "personal"}}).payload.Dialogue
+		all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+		if strings.Contains(all, "{") || strings.Contains(all, "_") {
+			t.Fatal("an unfilled slot:", all)
+		}
+		heroes := 0
+		for _, h := range b.wordList("tale_hero") {
+			if strings.Contains(all, h) {
+				heroes++
+			}
+		}
+		if heroes > 1 {
+			t.Fatal("the tale's hero changed partway:", all)
+		}
+		if x.Loop[2] != "" && slices.ContainsFunc(b.wordList("tale_twist_rapt"), func(w string) bool { return strings.HasPrefix(x.Loop[3], w) }) {
+			t.Log(all)
+			return
+		}
+	}
+	t.Fatal("no tale ever held its listener")
+}

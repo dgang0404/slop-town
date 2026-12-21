@@ -125,3 +125,24 @@ INSERT INTO pattern VALUES
  ('words-comfort_end','I''ll let you be. But I''m not far.|Look after yourself.|Send for me, any time.'),
  ('words-comfort_end_back','Thank you. Really.|I will.|You''re a good friend.'),
  ('words-comfort_closes','I need to be on my own now.|Please. Just leave me be.');
+-- Storytelling (loops.go): an old tale told in turns. The hero, the place
+-- and the thing are kept for the whole telling.
+INSERT INTO pattern VALUES
+ ('words-tale_hero','a tinker|a ferryman''s daughter|an old shepherd|a travelling fiddler|two sisters|a clockmaker'),
+ ('words-tale_where','the old bridge|the crossroads|the top of the hill|the edge of the marsh|the mill pond|the empty house on the corner'),
+ ('words-tale_thing','a silver key|a lantern that never went out|a box nobody could open|a letter with no name on it|a coat with deep pockets'),
+ ('words-tale_open','Have I ever told you the one about {~tale_hero}?|There''s an old story my grandmother used to tell.|You''ll like this one. It''s about {~tale_hero} and {~tale_thing}.'),
+ ('words-tale_open_yes','Go on, then.|No, I don''t think so. Tell me.|I love a good story.'),
+ ('words-tale_open_no','Maybe another time.|I''ve heard all your stories.'),
+ ('words-tale_goon','So {~tale_hero} goes out to {~tale_where} one night, carrying {~tale_thing}.|Nobody in the village believed it, but {~tale_hero} swore by it.|Every year, on the longest night, {~tale_hero} went back to {~tale_where}.'),
+ ('words-tale_goon_rapt','And then what?|At night? On their own?|Go on, go on.'),
+ ('words-tale_goon_bored','Mm.|Is this going anywhere?'),
+ ('words-tale_twist','But when they got there, someone was already waiting.|And that''s when {~tale_thing} began to hum.|Only, the road back wasn''t there any more.'),
+ ('words-tale_twist_rapt','No!|Who was it?|I''ve got goosebumps.'),
+ ('words-tale_twist_bored','Right.|I think I can guess.'),
+ ('words-tale_best','And to this day, they say you can still see the light at {~tale_where}.|And {~tale_hero} never told a soul what was inside.|And that, my friend, is why nobody crosses {~tale_where} after dark.'),
+ ('words-tale_best_rapt','That''s a good one. I''ll be thinking about that all day.|You tell it so well.|I''m never going near {~tale_where} at night again.'),
+ ('words-tale_best_bored','Is that it?|Huh.'),
+ ('words-tale_end','Anyway, that''s enough for now.|Remind me to tell you the rest some time.|But that''s a story for another day.'),
+ ('words-tale_end_back','You can''t stop there!|I''ll hold you to that.|Fair enough.'),
+ ('words-tale_closes','Sorry, I''ve lost the thread a bit.|Maybe you had to be there.');

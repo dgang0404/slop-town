@@ -55,6 +55,7 @@ var loopKinds = map[string]loopKind{
 	"gossip":  {words: "gossip_", moves: []string{"dish", "ask", "defend", "end"}, good: "lean", bad: "prim"},
 	"flirt":   {words: "flirt_", moves: []string{"compliment", "tease", "ask", "end"}, good: "warm", bad: "cool"},
 	"comfort": {words: "comfort_", moves: []string{"listen", "remember", "stay", "end"}, good: "open", bad: "withdrawn"},
+	"tale":    {words: "tale_", moves: []string{"goon", "twist", "best", "end"}, good: "rapt", bad: "bored"},
 }
 
 // gossipFacts are what gossip can say about someone, each true of them: a
@@ -91,7 +92,7 @@ type Haggled struct {
 }
 
 // loopOrder is the order loops are offered in.
-var loopOrder = []string{"comfort", "heart", "flirt", "catch", "tease", "gossip", "haggle", "row"}
+var loopOrder = []string{"comfort", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "row"}
 
 var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
@@ -105,11 +106,11 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 func loopListIDs() []string {
 	ids := slices.Clone(loopIDs)
 	ids = append(ids, "words-catch_kin", "words-catch_titbit", "words-banter_thing", "words-banter_look")
-	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead")
+	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead", "words-tale_hero", "words-tale_where", "words-tale_thing")
 	for _, fact := range gossipFacts {
 		ids = append(ids, "words-gossip_dish_"+fact, "words-gossip_dish_"+fact+"_lean", "words-gossip_dish_"+fact+"_prim")
 	}
-	for _, kind := range []string{"catch", "tease", "haggle", "gossip", "flirt", "comfort"} {
+	for _, kind := range []string{"catch", "tease", "haggle", "gossip", "flirt", "comfort", "tale"} {
 		k := loopKinds[kind]
 		ids = append(ids, "words-"+k.words+"open", "words-"+k.words+"open_yes", "words-"+k.words+"open_no", "words-"+k.words+"end_back", "words-"+k.words+"closes")
 		for _, m := range k.moves {
@@ -183,6 +184,8 @@ func (b *Town) mayOpen(kind, id, other string) bool {
 	case "comfort":
 		dead := b.mourns(other)
 		return dead != "" && dead != id && !b.Entities[other].Dead && (b.closeEnough(id, other) || b.likes(id, other))
+	case "tale":
+		return b.knowsForTalk(id, other) && b.Entities[id].Outgoing >= traitMiddle // The outgoing tell tales.
 	case "flirt":
 		e, o := b.Entities[id], b.Entities[other]
 		if e.Partner == other && o.Partner == id && !b.isChild(id) {
@@ -379,6 +382,11 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 		case move == "defend" && b.fond(other, who):
 			bonus += 3
 		}
+	case "tale":
+		bonus += modifier(o.Curious) + modifier(b.charmNow(b.Entities[id])) - l.Bad // A curious ear, a charming teller.
+		if move == "best" && l.Good == 0 {
+			bonus -= 2 // The best bit, too soon.
+		}
 	case "comfort":
 		bonus += l.Good
 		switch way := b.griefWay(other); { // Each grieves in their own way (grief.go).
@@ -462,6 +470,8 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		if who := l.Keep["!who"]; b.Entities[id].Affection[who] == 0 && who != "" {
 			b.coolTo(other, who) // Gossip from someone who doesn't like them sours the listener a little.
 		}
+	case l.Kind == "tale" && l.Good >= loopDeep:
+		b.warmTo(other, id) // Held by a good tale.
 	case l.Kind == "comfort" && l.Good >= loopDeep:
 		b.warmTo(other, id) // Comfort that reached them lifts their mood a step.
 		o := b.Entities[other]
@@ -571,6 +581,8 @@ func (b *Town) loopMove(id string, l *TalkLoop, i int) string {
 		case l.Bad > 0 && pick == 2:
 			move = "concede"
 		}
+	case "tale":
+		move = []string{"goon", "twist", "best"}[min(i, 2)] // A tale in order: on, a twist, the best bit.
 	case "comfort":
 		move = []string{"listen", "stay", "remember"}[(int(pick)+i)%3]
 		if !moveOffered(l, move) {
