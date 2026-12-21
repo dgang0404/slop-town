@@ -17,11 +17,14 @@ func (c *Coordinator) AvailableActions(actorID string) ([]ActionOption, error) {
 	return c.town.AvailableActionsAt(c.scope, actorID, c.clock.Tick())
 }
 
-// AvailableActionsAt checks opening hours against the saved clock. The live
-// town's temporary action clock is normally unset between turns.
+// AvailableActionsAt checks opening hours against the saved clock, at the
+// minute a choice would be acted on: a turn moves the clock on one before it
+// acts (coordinator.go, Resolve), so a door that locks on the hour isn't
+// offered the minute before and then refused. The live town's temporary
+// action clock is normally unset between turns.
 func (b *Town) AvailableActionsAt(scope Scope, actorID string, tick int64) ([]ActionOption, error) {
 	copy := *b
-	copy.now = tick
+	copy.now = tick + 1
 	return copy.AvailableActions(scope, actorID)
 }
 
