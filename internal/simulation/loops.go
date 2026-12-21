@@ -181,7 +181,8 @@ func (b *Town) gossipAbout(id, other string) (who, fact, with string) {
 		return "", "", ""
 	}
 	var known []string
-	for _, s := range b.townsfolkIDs() {
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		s := b.TownsfolkID(n)
 		if s != id && s != other && !b.Entities[s].Dead && !b.Entities[s].Gone && b.knowsForTalk(id, s) && b.knowsForTalk(other, s) {
 			known = append(known, s)
 		}
