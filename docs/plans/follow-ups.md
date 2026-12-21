@@ -33,4 +33,6 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
 - Found on the way: only 1 of the town's 17 shops had food for sale, so most lunches out are packed lunches eaten at a café or pub table.
 - Kept with the town and checked when one loads: the day of a lunch out, where, and when they head back; the day of an errand.
 - Check: `TestLunchOut` (some go out for lunch and are back at work fed; someone buys something on an outing; it saves).
-- Still to come in this part: visiting a friend at their work, and stopping to talk on the street.
+- **A visit as well as lunch.** A worker going out for lunch goes first where someone they like is working, so lunch is also a visit to a friend at their work.
+- Already in the game before this part, and left as they are: seeking a friend looks for them at work during their shift (`seek.go`), and small talk stops two who know each other on the street or in a shop (`small_talk.go`).
+- **Speed.** Shift moments are looked for every 10 minutes at each place, with ten times the chance, not every minute; unanswered asks are found without sorting the cast; and a lunch out checks the cheap things first. The cast of a large town makes per-minute passes over everyone costly.

@@ -21,8 +21,8 @@ const lunchOutTarget = 10 // A worker goes out for lunch on a d20 check against 
 var lunchOutLength = seededNumber{"lunch out", 30, 50} // Minutes a lunch out takes, there and back.
 
 // lunchPlace is the nearest open place, other than their own work, with a
-// table to eat a packed lunch at, or food someone can afford: one with a
-// table first.
+// table to eat a packed lunch at, or food someone can afford: where someone
+// they like is working first, then one with a table.
 func (b *Town) lunchPlace(id string, tick int64) string {
 	e := b.Entities[id]
 	own, _, _, _, _ := b.workShiftOf(id)
@@ -39,6 +39,9 @@ func (b *Town) lunchPlace(id string, tick int64) string {
 		score := 1000 - manhattanDistance(e.Placement.Cell, bz.Outside)
 		if b.hasTable(bz.FloorID) {
 			score += 500
+		}
+		if slices.ContainsFunc(staffOf(bz), func(w string) bool { return e.Affection[w] >= likedLevel && b.onShiftHere(w) }) {
+			score += 800 // Where someone they like is working: a visit as well as lunch.
 		}
 		if best == "" || score > bestScore {
 			best, bestScore = bz.FloorID, score
@@ -81,6 +84,9 @@ func (b *Town) goesOutForLunch(id string, tick int64) bool {
 func (b *Town) lunchOutTurn(scope Scope, id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	day := townDay(tick)
 	if e.LunchDay != day {
+		if e.Attendance.MealDay == day || e.Attendance.NextLunch > tick || b.businessAt(e.Placement.Cell) == nil {
+			return spatialEffect{}, false // Fed, or not at work: nothing to decide (cheap first; it's every turn).
+		}
 		bz, start, end, on := b.shiftHere(id, tick)
 		if !on || bz == nil || e.Attendance.MealDay == day || e.Attendance.NextLunch > tick || !b.lunchDue(id, e, start, end, tick) ||
 			b.breakInProgress(bz.FloorID, tick) || b.isChild(id) || !b.goesOutForLunch(id, tick) {

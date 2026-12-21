@@ -33,9 +33,10 @@ const (
 	shiftHandTarget             = 11         // A hand is given on a check against this.
 	shiftCatchTarget            = 12         // A slip is caught on a check against this.
 	shiftJokeFond               = 6          // How much each must like the other for a running joke.
+	shiftMomentEvery            = 10         // Minutes between looks for a moment at each place, the chance scaled to match.
 )
 
-var shiftMomentChance = seededNumber{"shift moment chance", 1, 3} // Out of a hundred, each minute, that something passes between two on shift at a place.
+var shiftMomentChance = seededNumber{"shift moment chance", 1, 3} // Out of a hundred, each minute, that something passes between two on shift at a place (looked for every shiftMomentEvery minutes).
 
 // ShiftMoment is one thing that passed between two on shift.
 type ShiftMoment struct {
@@ -132,15 +133,25 @@ func (b *Town) advanceShiftMoments(primary Event, events []Event, clock *Timelin
 	if !b.MinuteClock {
 		return events, nil
 	}
-	for _, id := range b.sortedActors() {
+	var asked []string
+	for id, e := range b.Entities {
+		if e.HandAsk != "" {
+			asked = append(asked, id)
+		}
+	}
+	slices.Sort(asked)
+	for _, id := range asked {
 		e := b.Entities[id]
-		if e.HandAsk != "" && (tick-e.HandAskAt > shiftHandWait || !b.onShiftHere(id) || !b.onShiftHere(e.HandAsk)) {
+		if tick-e.HandAskAt > shiftHandWait || !b.onShiftHere(id) || !b.onShiftHere(e.HandAsk) {
 			x := ShiftMoment{Kind: "lapsed", A: e.HandAsk, B: id, Floor: e.Placement.Cell.FloorID}
 			var err error
 			if events, err = b.shiftEvent(primary, events, clock, x); err != nil {
 				return nil, err
 			}
 		}
+	}
+	if b.ClockMinute(tick)%shiftMomentEvery != 0 {
+		return events, nil // Looked for every few minutes, not every one: the cast is large.
 	}
 	groups := b.shiftGroups()
 	floors := make([]string, 0, len(groups))
@@ -149,7 +160,7 @@ func (b *Town) advanceShiftMoments(primary Event, events []Event, clock *Timelin
 	}
 	slices.Sort(floors)
 	for _, floor := range floors {
-		if !b.chance("shift/moment/"+floor, uint64(tick), 100, int64(b.numberOf(floor, shiftMomentChance))) {
+		if !b.chance("shift/moment/"+floor, uint64(tick), 100, int64(shiftMomentEvery*b.numberOf(floor, shiftMomentChance))) {
 			continue
 		}
 		ids := slices.Clone(groups[floor])
