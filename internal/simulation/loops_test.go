@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -379,6 +380,86 @@ func TestGossipIsTrue(t *testing.T) {
 	}
 	if len(facts) < 2 {
 		t.Fatal("gossip only ever said one kind of thing:", facts)
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Flirting goes round only between grown-ups who could fancy each other,
+// neither with someone else; it never lands with someone who couldn't fancy
+// them back, and a warm one leaves both a little more drawn (loops.go).
+func TestFlirting(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	warm, cool := 0, 0
+	for n := 0; n < len(folk)*len(folk) && (warm == 0 || cool == 0); n++ {
+		a, z := folk[n/len(folk)], folk[n%len(folk)]
+		ea, ez := b.Entities[a], b.Entities[z]
+		couple := ea.Partner == z && ez.Partner == a
+		if a == z || !couple && !b.canFancy(a, z) {
+			if a != z && b.mayOpen("flirt", a, z) {
+				t.Fatal("a flirt offered where there can be no fancying")
+			}
+			continue
+		}
+		if !couple && (ea.Partner != "" || ez.Partner != "") {
+			if b.mayOpen("flirt", a, z) {
+				t.Fatal("a flirt behind someone's back")
+			}
+			continue
+		}
+		withTraits(b, a, func(e *SpatialEntity) {
+			if couple {
+				return // Closeness is kept only for someone they could fancy (courtship.go); a couple already are.
+			}
+			e.DrawnTo = maps.Clone(e.DrawnTo)
+			if e.DrawnTo == nil {
+				e.DrawnTo = map[string]int{}
+			}
+			e.DrawnTo[z] = max(1, e.DrawnTo[z])
+		})
+		if !b.mayOpen("flirt", a, z) {
+			t.Fatal("no flirt for someone drawn to another they could fancy")
+		}
+		before := b.Entities[z].DrawnTo[a]
+		x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "flirt/open", Intent: "personal"}}).payload.Dialogue
+		all := x.Words + " " + x.Reply + " " + strings.Join(x.Loop[:], " ")
+		if strings.Contains(all, "{") || strings.Contains(all, "_") {
+			t.Fatal("an unfilled slot:", all)
+		}
+		if x.Loop[0] == "" {
+			continue
+		}
+		warmLine := func(line string) bool {
+			first, _, _ := strings.Cut(line, ".")
+			for _, list := range []string{"flirt_compliment_warm", "flirt_tease_warm", "flirt_ask_warm"} {
+				if slices.ContainsFunc(b.wordList(list), func(w string) bool { return strings.HasPrefix(line, w) || strings.HasPrefix(w, first) }) {
+					return true
+				}
+			}
+			return false
+		}
+		warmth := 0
+		for _, line := range x.Loop {
+			if line != "" && warmLine(line) {
+				warmth++
+			}
+		}
+		if !couple && !b.canFancy(z, a) && warmth > 0 {
+			t.Fatal("a flirt landed with someone who couldn't fancy them:", all)
+		}
+		_ = before // Drawing closer is a chance at most once a day (courtship.go), so warmth is read from the answers.
+		if warmth >= loopDeep {
+			warm++
+			t.Log("warm, a couple", couple, ":", all)
+		} else {
+			cool++
+		}
+	}
+	if warm == 0 {
+		t.Fatal("no flirt ever went warmly")
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)

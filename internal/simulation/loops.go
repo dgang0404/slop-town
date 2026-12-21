@@ -53,6 +53,7 @@ var loopKinds = map[string]loopKind{
 	"tease":  {words: "banter_", moves: []string{"tease", "top", "backhand", "end"}, good: "laugh", bad: "stung"},
 	"haggle": {words: "haggle_", moves: []string{"offer", "reason", "leave", "end"}, good: "give", bad: "firm"},
 	"gossip": {words: "gossip_", moves: []string{"dish", "ask", "defend", "end"}, good: "lean", bad: "prim"},
+	"flirt":  {words: "flirt_", moves: []string{"compliment", "tease", "ask", "end"}, good: "warm", bad: "cool"},
 }
 
 // gossipFacts are what gossip can say about someone, each true of them: a
@@ -79,7 +80,7 @@ type Haggled struct {
 }
 
 // loopOrder is the order loops are offered in.
-var loopOrder = []string{"heart", "catch", "tease", "gossip", "haggle", "row"}
+var loopOrder = []string{"heart", "flirt", "catch", "tease", "gossip", "haggle", "row"}
 
 var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
@@ -97,7 +98,7 @@ func loopListIDs() []string {
 	for _, fact := range gossipFacts {
 		ids = append(ids, "words-gossip_dish_"+fact, "words-gossip_dish_"+fact+"_lean", "words-gossip_dish_"+fact+"_prim")
 	}
-	for _, kind := range []string{"catch", "tease", "haggle", "gossip"} {
+	for _, kind := range []string{"catch", "tease", "haggle", "gossip", "flirt"} {
 		k := loopKinds[kind]
 		ids = append(ids, "words-"+k.words+"open", "words-"+k.words+"open_yes", "words-"+k.words+"open_no", "words-"+k.words+"end_back", "words-"+k.words+"closes")
 		for _, m := range k.moves {
@@ -168,6 +169,13 @@ func (b *Town) mayOpen(kind, id, other string) bool {
 	case "gossip":
 		who, _, _ := b.gossipAbout(id, other)
 		return who != ""
+	case "flirt":
+		e, o := b.Entities[id], b.Entities[other]
+		if e.Partner == other && o.Partner == id && !b.isChild(id) {
+			return true // A couple flirting with each other (a couple counts as family, so canFancy says no).
+		}
+		free := e.Partner == "" && o.Partner == "" // Never behind someone's back here.
+		return free && b.canFancy(id, other) && e.DrawnTo[other] > 0
 	}
 	return false
 }
@@ -351,6 +359,18 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 		case move == "defend" && b.fond(other, who):
 			bonus += 3
 		}
+	case "flirt":
+		couple := o.Partner == id && b.Entities[id].Partner == other
+		if !couple && !b.canFancy(other, id) {
+			return false // Not someone they could fancy: it never lands, however it's said.
+		}
+		bonus += o.DrawnTo[id]/2 + l.Good
+		if couple {
+			bonus += 2 // Their own partner.
+		}
+		if move == "tease" && b.humour(other) != "tease" {
+			bonus -= 2
+		}
 	case "haggle":
 		bonus -= l.Good + modifier(o.Careful) // Each give is harder; the careful mind the takings.
 		switch move {
@@ -410,6 +430,13 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		if who := l.Keep["!who"]; b.Entities[id].Affection[who] == 0 && who != "" {
 			b.coolTo(other, who) // Gossip from someone who doesn't like them sours the listener a little.
 		}
+	case l.Kind == "flirt" && l.Good >= loopDeep:
+		b.growClose(other, id, townDay(b.now)) // A little more drawn, both ways.
+		b.growClose(id, other, townDay(b.now))
+	case l.Kind == "flirt" && l.Bad >= 2:
+		e := b.Entities[id]
+		b.embarrass(&e, id, 1)
+		b.Entities[id] = e
 	case l.Kind == "haggle" && l.Good > 0:
 		e := b.Entities[id] // What they gave stands for the day, even if it ended badly.
 		e.Haggled = &Haggled{Shop: e.Placement.Cell.FloorID, Ware: l.Keep["haggle_ware"], Day: townDay(b.now), Off: l.Good * haggleOff}

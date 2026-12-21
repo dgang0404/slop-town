@@ -88,3 +88,21 @@ INSERT INTO pattern VALUES
  ('words-gossip_end','Anyway, you didn''t hear it from me.|Mum''s the word, eh?|I''ve said too much already.'),
  ('words-gossip_end_back','My lips are sealed.|Not a word.|Our secret.'),
  ('words-gossip_closes','I don''t want to hear any more.|That''s enough of that.');
+-- Flirting (loops.go): only between grown-ups who could fancy each other,
+-- neither with someone else. Kept warm and light; nothing past a flirt.
+INSERT INTO pattern VALUES
+ ('words-flirt_open','I was hoping I''d run into you.|You''ve brightened my day just by turning up.|Is it me, or does this place get nicer when you''re in it?'),
+ ('words-flirt_open_yes','Have you, now?|Funny, I was thinking the same.|Well, that''s a nice thing to hear.'),
+ ('words-flirt_open_no','Oh. Thanks. Anyway.|That''s kind of you.'),
+ ('words-flirt_compliment','That colour really suits you.|You''ve got the best laugh in town, you know.|I could listen to you talk all day.|You always know just what to say.'),
+ ('words-flirt_compliment_warm','Stop it, you''ll make me blush.|You''re not so bad yourself.|Flatterer. Keep going.'),
+ ('words-flirt_compliment_cool','Oh. Right. Thanks.|That''s, um, kind.'),
+ ('words-flirt_tease','Do you practise looking that pleased with yourself?|I bet you say that to everyone.|Careful, people will start to talk.'),
+ ('words-flirt_tease_warm','Let them talk.|Only to the ones I like.|Ha! Maybe I do.'),
+ ('words-flirt_tease_cool','I''m not sure what you mean.|That''s a bit much.'),
+ ('words-flirt_ask','So what do you do when you''re not working?|Tell me something nobody else knows about you.|What would your perfect evening be?'),
+ ('words-flirt_ask_warm','Now that would be telling. Maybe over a drink sometime.|Ask me again when there''s fewer people about.|Somewhere quiet, with good company.'),
+ ('words-flirt_ask_cool','Oh, nothing much.|I keep myself to myself, really.'),
+ ('words-flirt_end','I''d better let you go. For now.|I''ll see you around, I hope.|Until next time, then.'),
+ ('words-flirt_end_back','I''ll look forward to it.|You''d better.|Don''t be long about it.'),
+ ('words-flirt_closes','I think you might have the wrong idea about me.|I''m flattered, honestly, but no.');
