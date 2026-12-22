@@ -262,6 +262,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 ### A brawler's pack (18+)
 
 Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)). It goes well with the expletives pack. Not built.
+- **Melee only, unless the magical mod is on** (owner, 22 December 2026, by the question tool): the brawler's pack is street fights, gangs and criminals, with **no first person**. Without the [magical mod](#a-magical-mod) its fights are melee only. With the magical mod on, it fights by the **same system as Slop Waves** (the ring, the shield as mana, the kind powers). The brawler's pack and Slop Waves can be in the same town together, with other packs; how they share it is talked through in step 13.
 - **Already agreed** ([law and combat](law-and-combat.md)): the player starts strong at fighting, the law is weaker, fights against the law can be won, and getting away is possible.
 - **A rowdier town:** it raises the bad-day dial (the base game's 2% average), so fights happen more often among townsfolk too.
 - **Fight clubs and boxing:** a boxing ring or back-room bouts, with bets, reputations and rivalries.
@@ -315,6 +316,7 @@ The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nail
 
 The owner's reason nobody leaves, and the base game's reasons all still hold: an island, a wall, a seaside with the rest walled, however a town is closed in ([why nobody leaves](procedural-towns.md#why-nobody-leaves-owner-request-14-december-2026)). These packs add what's outside: monsters and horrors. There are still gates. And the towns are linked by something underground that fits the era: a subway, catacombs, old tunnels. Roadmap step 25; not built yet.
 
+- **The packs' names** (owner, 22 December 2026, by the question tool): the waves pack is **Slop Waves**, and the deep road's pack is **The Underslop**. Below, "waves" means Slop Waves and "the deep road" the Underslop pack. Inside it, **the deep road** and **the Underslop** both stay as names in the world: two names for parts of the same thing, or for the same thing in different tellings and histories, which keeps it mysterious, and is part of why towns differ (their eras, some with magic, some with ghosts). The brawler's pack keeps its name.
 - **Waves, in town, with no first-person maze** (owner, 21 December 2026). Monsters come into town in waves. The town fends them off in the [brawler's pack](#a-brawlers-pack-18)'s fights and patches the barriers, the player and townsfolk alike, by the same rules.
   - **It needs three packs, and the maze for slop zones** (owner, 21 December 2026, later; the maze 22 December 2026): the brawler's pack for the fights, the [magical mod](#a-magical-mod) for magic, and the [building and construction pack](#a-building-and-construction-pack) with its materials, to rebuild what the monsters wrecked in town: walls, barriers, houses and shops, mended with the shared materials and repairs (step 13).
 - **The Underslop** (owner's name, 22 December 2026, by the question tool): the slop world under the towns that connects them, with its tunnels, slop cities and nests. The deep road is the way through it, and the jobs done there. A slop zone in town is where the Underslop has broken through.
@@ -633,3 +635,8 @@ The `go test ./...` suite (internal/simulation 380 s), the phase 0 check script 
 6. ~~Where are the adult files kept?~~ Settled on 18 December 2026: their own local git repository beside the game, with no remote until the owner chooses one. See “Where the adult files are kept”.
 
 The `go test ./...` suite (internal/simulation 133 s), the phase 0 check script and the seed-42 smoke command passed for this change. The smoke hash repeated unchanged.
+
+## Every pack's lore in the base game (owner, 22 December 2026)
+
+Whatever packs are on, the base game's townsfolk know of the worlds every pack brings, as lore, rumour, history and wishes, never as fact they've seen. The Underslop and the deep road are talked of already (`threads.go`). The same holds for all the others: ghosts in a town with no ghosts and ghouls pack, magic in a town with no magic, and the everyday packs too: someone wishing they could do something about their nails ("I wish I could make my nails look cute"), or that there were a builder's yard to fix the roof. It's also how the eras and differences between towns are explained: different histories, different tellings. With the pack on, the lore turns out to have something in it; without it, it stays talk. Each pack's lore is a thread kind or word lists of its own, opened by those with a reason by nature and their past, as the Underslop's is.
+
