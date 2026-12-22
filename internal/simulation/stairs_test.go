@@ -35,13 +35,13 @@ func TestStairsJoinTwoFloors(t *testing.T) {
 	if r := submitUnchanged(t, c, player, spatialProposal(c, "down", ActionMove, ActionArgs{Direction: Down})); r.Message != "There are no stairs here." {
 		t.Fatal(r)
 	}
-	if r := c.Submit(player, spatialProposal(c, "up", ActionMove, ActionArgs{Direction: Up})); r.Status != "accepted" || r.Message != "You climb the stairs." || c.town.Entities[player].Placement.Cell != head {
+	if r := c.Submit(player, spatialProposal(c, "up", ActionMove, ActionArgs{Direction: Up})); r.Status != "accepted" || !c.town.saidAs("spatial-stairs-up", r.Message) || c.town.Entities[player].Placement.Cell != head {
 		t.Fatal(r)
 	}
 	if !restores(t, c.town, c) {
 		t.Fatal("rejected a save with a stair")
 	}
-	if r := c.Submit(player, spatialProposal(c, "down", ActionMove, ActionArgs{Direction: Down})); r.Status != "accepted" || r.Message != "You go down the stairs." || c.town.Entities[player].Placement.Cell != foot {
+	if r := c.Submit(player, spatialProposal(c, "down", ActionMove, ActionArgs{Direction: Down})); r.Status != "accepted" || !c.town.saidAs("spatial-stairs-down", r.Message) || c.town.Entities[player].Placement.Cell != foot {
 		t.Fatal(r)
 	}
 	// From up the street, a walk upstairs goes along the street and up.

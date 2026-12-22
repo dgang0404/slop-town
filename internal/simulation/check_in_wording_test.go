@@ -9,7 +9,7 @@ func TestCheckInAccountPhrasesLoadFromCatalog(t *testing.T) {
 	if !b.sized() || b.Phrases["check-in-repeat"] == "" || b.Phrases["confront-reply-confessed"] == "" {
 		t.Fatal("missing check-in account phrases", b.ContentVersion)
 	}
-	if b.repeatWords() != "Could you say that again? I missed what you said." {
+	if !b.saidAs("check-in-repeat", b.repeatWords()) {
 		t.Fatal("repeat wording", b.repeatWords())
 	}
 	if b.checkInStatePhrase(doingFine) != "felt fine" {
