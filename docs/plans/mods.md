@@ -266,6 +266,13 @@ Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate do
 - **A rowdier town:** it raises the bad-day dial (the base game's 2% average), so fights happen more often among townsfolk too.
 - **Fight clubs and boxing:** a boxing ring or back-room bouts, with bets, reputations and rivalries.
 - **Gangs and grudges:** groups who stick together, feuds that last, and payback.
+- **Criminals among the townsfolk** (owner, 22 December 2026): some townsfolk are criminals, a seeded few, as many as fits the town's size. Who they are comes from their nature and their past ([shadow sides](shadow-sides.md), grudges, debts, a hard life), never a label shown to the player; they're found out by what they do. The kinds of crime suggested here are still to be agreed with the owner:
+  - pickpockets and thieves, a check of their deft hands against the other's perception;
+  - burglars, who go into homes and shops when nobody's in;
+  - fences, who buy what's stolen and sell it on quietly;
+  - protection rackets run by the gangs above;
+  - smugglers, with the deep road and the waves packs: goods, and slop material, brought up from the Underslop outside the law.
+  - **Same rules for everyone:** the player can turn to crime by the same means, and townsfolk can be the victims, the witnesses, the ones who tell the law, or the ones who look the other way. The law finds criminals the way the murder mystery finds a culprit: by clues, what people saw and what they say. In the brawler's pack the law is weaker, so some get away with it for a long time.
 - **Uses:** combat and the law, trust and grudges, money and bets, memories and talk.
 - **With other packs:** expletives, political (an uprising), hard life.
 - **The kind powers in turn-based fights** (owner, 22 December 2026): the brawler's fights have their own versions of the maze's kind powers (below), so the two feel like one game. Fast gives an extra move or goes first in the round; flying puts you out of reach of a melee blow for a turn and lets you cross what's in the way; teleport swaps squares with a short hop; more health and more shield as in the maze; and slop shots heal slop-type allies, so healing comes easily to a slop party.
