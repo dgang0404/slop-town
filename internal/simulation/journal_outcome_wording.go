@@ -76,6 +76,14 @@ var journalOutcomeByYou = map[string]string{
 }
 
 // JournalRemembered turns a second-person action outcome into first-person journal prose.
+// journalOutcomeByScene are the self lines the journal remembers, by the
+// room view's line for them.
+var journalOutcomeByScene = map[string]string{
+	"scene-good-spirits":         "journal-outcome-good-spirits",
+	"scene-feeling-low":          "journal-outcome-feel-low",
+	"scene-had-enough-of-people": "journal-outcome-enough-people",
+}
+
 func JournalRemembered(b *Town, sentence string) string {
 	if b == nil {
 		b = &Town{}
@@ -86,6 +94,11 @@ func JournalRemembered(b *Town, sentence string) string {
 	}
 	if id, ok := journalOutcomeByYou[key]; ok {
 		return b.phrase(id, journalOutcomeFallback[id])
+	}
+	for scene, id := range journalOutcomeByScene { // Their words vary by slot, so they're read by template.
+		if b.saidAs(scene, sentence) {
+			return b.phrase(id, journalOutcomeFallback[id])
+		}
 	}
 	if host, ok := strings.CutPrefix(sentence, "You go down to "); ok && strings.HasSuffix(host, "'s basement.") {
 		return b.fillPhrase("journal-outcome-hosted-basement", journalOutcomeFallback["journal-outcome-hosted-basement"], map[string]string{"host": strings.TrimSuffix(host, "'s basement.")})

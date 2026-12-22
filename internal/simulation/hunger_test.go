@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 )
 
@@ -71,7 +70,7 @@ func TestHungerOnceADay(t *testing.T) {
 		t.Fatal("a day without food and the player isn't hungry")
 	}
 	view, err := b.Observe(c.scope, player)
-	if err != nil || !strings.Contains(view.Text, "You're hungry.") {
+	if err != nil || !feelsIt(b, view.Text, Hungry) {
 		t.Fatal("hunger isn't felt:", view.Text, err)
 	}
 	if me.Strength > 1 && b.strengthNow(me) != me.Strength-1 {

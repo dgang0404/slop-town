@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 )
 
@@ -46,7 +45,7 @@ func TestWalkingPractice(t *testing.T) {
 			if step == 0 && trained && (actor.Fatigue != 0 || actor.Strides != 0) {
 				t.Fatalf("a trained walker's first step cost something: %+v", actor)
 			}
-			if tired := strings.Contains(r.Observation.Text, "Your legs feel tired."); tired != (actor.Fatigue == fatigueLimit) {
+			if tired := feelsIt(c.town, r.Observation.Text, TiredLegs); tired != (actor.Fatigue == fatigueLimit) {
 				t.Fatalf("step %d at fatigue %d: %s", step, actor.Fatigue, r.Observation.Text)
 			}
 		}

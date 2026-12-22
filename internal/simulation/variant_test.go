@@ -107,3 +107,14 @@ func TestWordingsKeepWhatARepliesDoes(t *testing.T) {
 		}
 	}
 }
+
+// feelsIt reports whether a line of text is the character feeling k, with
+// whichever words its slots drew.
+func feelsIt(b *Town, text string, k PerceptionKind) bool {
+	for _, line := range strings.Split(text, "\n") {
+		if line == k.Description() || b.saidAs(scenePhraseID(k), line) {
+			return true
+		}
+	}
+	return false
+}

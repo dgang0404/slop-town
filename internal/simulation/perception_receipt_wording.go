@@ -48,6 +48,16 @@ func scenePhraseID(k PerceptionKind) string {
 	return "scene-" + strings.ReplaceAll(string(k), "_", "-")
 }
 
+// SelfLine is how the character feels a state of their own (hungry, low,
+// tired legs), in the town's words with its word slots filled; with no town,
+// the plain line.
+func (b *Town) SelfLine(k PerceptionKind) string {
+	if b == nil {
+		return k.Description()
+	}
+	return b.perceptionDescription(k)
+}
+
 func (b *Town) perceptionDescription(k PerceptionKind) string {
 	if k == "" {
 		return ""

@@ -572,14 +572,14 @@ func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string
 	if now.Condition == simulation.SittingDown && was.Condition != simulation.SittingDown {
 		lines = append(lines, n.mark(n.narrLine("narr-sit-down", "You sit down.", nil)))
 	} else if now.Condition != "" && now.Condition != was.Condition {
-		lines = append(lines, n.mark(now.Condition.Description()))
+		lines = append(lines, n.mark(n.town.SelfLine(now.Condition)))
 	}
 	if now.Mood != was.Mood || now.MoodWords != was.MoodWords {
 		switch {
 		case now.MoodWords != "":
 			lines = append(lines, n.mark(now.MoodWords)) // Worded by where it comes from (mood_words.go).
 		case now.Mood != "":
-			lines = append(lines, n.mark(now.Mood.Description()))
+			lines = append(lines, n.mark(n.town.SelfLine(now.Mood)))
 		case was.Mood == simulation.GoodSpirits:
 			lines = append(lines, n.mark(n.narrLine("narr-good-spirits-settle", "Your good spirits settle.", nil)))
 		default:
@@ -588,13 +588,13 @@ func (n *turnNarrator) describeSelf(was, now simulation.ObserverDetail) []string
 	}
 	if now.Social != was.Social {
 		if now.Social != "" {
-			lines = append(lines, n.mark(now.Social.Description()))
+			lines = append(lines, n.mark(n.town.SelfLine(now.Social)))
 		} else {
 			lines = append(lines, n.mark(n.narrLine("narr-social-ready", "You feel ready for company again.", nil)))
 		}
 	}
 	if now.Feeling != was.Feeling {
-		feeling := now.Feeling.Description()
+		feeling := n.town.SelfLine(now.Feeling)
 		if feeling == "" {
 			feeling = n.narrLine("narr-relief-passes", "The feeling of relief passes.", nil)
 		}

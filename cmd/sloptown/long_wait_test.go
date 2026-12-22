@@ -3,6 +3,7 @@ package main
 
 import (
 	"bytes"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -143,12 +144,12 @@ func TestReliefLastsAboutAnHourAcrossRestart(t *testing.T) {
 	}
 	walk := strings.Repeat(paceLine(t, "-seed", "42"), 10) // Up and down the street from the workplace's doorstep.
 	tired := play(walk+"rest\n", "-seed", "42")
-	if !strings.Contains(tired, "Your legs feel tired.") || !strings.Contains(tired, "You feel relieved.") {
+	if !saysLine(t, tired, "scene-tired-legs") || !saysLine(t, tired, "scene-feeling-relieved") {
 		t.Fatal(tired)
 	}
 	// Half an hour later a little relief lingers. An hour after it started, it has gone.
 	later := play("wait 15\nlook\n")
-	if !strings.Contains(lookAfter(later), "A little of that relief lingers.") {
+	if !saysLine(t, lookAfter(later), "scene-lingering-relief") {
 		t.Fatal(later)
 	}
 	// A long wait can stop early at a check-in, so wait more than once.
@@ -176,4 +177,37 @@ func TestHourWaitsInAVillage(t *testing.T) {
 		t.Fatal(cp, err)
 	}
 	t.Log("tick", cp.Tick)
+}
+
+// saysLine reports whether text holds the catalog line id, with whichever
+// words its slots drew.
+func saysLine(t *testing.T, text, id string) bool {
+	t.Helper()
+	body, err := lexicon.Pattern(id)
+	if err != nil {
+		t.Fatal(id, err)
+	}
+	var re strings.Builder
+	for rest := body; ; {
+		i := strings.Index(rest, "{~")
+		if i < 0 {
+			re.WriteString(regexp.QuoteMeta(rest))
+			break
+		}
+		j := strings.IndexByte(rest[i:], '}')
+		words, err := lexicon.Pattern("words-" + rest[i+2:i+j])
+		if err != nil {
+			t.Fatal(id, err)
+		}
+		re.WriteString(regexp.QuoteMeta(rest[:i]) + "(?:")
+		for k, w := range strings.Split(words, "|") {
+			if k > 0 {
+				re.WriteString("|")
+			}
+			re.WriteString(regexp.QuoteMeta(w))
+		}
+		re.WriteString(")")
+		rest = rest[i+j+1:]
+	}
+	return regexp.MustCompile(re.String()).MatchString(text)
 }

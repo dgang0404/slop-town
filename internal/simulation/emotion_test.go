@@ -62,7 +62,7 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 					t.Fatalf("tick %d: %s has %d turns of relief, want %d", tick, worker, got, want)
 				}
 				obs, err := c.Observe(worker)
-				if err != nil || strings.Contains(obs.Text, "You feel relieved.") != (want == length) || strings.Contains(obs.Text, "A little of that relief lingers.") != (want > 0 && want < length) {
+				if err != nil || feelsIt(c.town, obs.Text, FeelingRelieved) != (want == length) || feelsIt(c.town, obs.Text, LingeringRelief) != (want > 0 && want < length) {
 					t.Fatalf("tick %d: %s: %v, %s", tick, worker, err, obs.Text)
 				}
 			}
@@ -90,7 +90,7 @@ func TestReliefFromPlayersOwnRest(t *testing.T) {
 	withTraits(c.town, player, func(e *SpatialEntity) { e.Fatigue, e.Strides = fatigueLimit, 0 }) // Worn out.
 	start := c.clock.Tick()
 	rest := runLong(t, c, player, ActionRest, ActionArgs{})
-	if !strings.Contains(rest[0].Observation.Text, "You feel relieved.") {
+	if !feelsIt(c.town, rest[0].Observation.Text, FeelingRelieved) {
 		t.Fatal(rest[0])
 	}
 	length := c.town.reliefLength()
