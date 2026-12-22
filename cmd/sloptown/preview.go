@@ -55,6 +55,7 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 		}
 		setup.StartingJob = 0
 		jobs := c.Town().StartingJobs()
+		jobNotes := jobExplanations(c.Town(), jobs) // What each job's work is and how it plays.
 		list := func() {
 			fmt.Fprintln(out, "Choose a job with job NUMBER, type job none to apply later, or job seed to keep the town’s pick. Type shift in town to check your hours, and go to work to set off.")
 			for i, label := range jobs {
@@ -70,11 +71,13 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 		if in.form == nil || in.typing { // The form lists the jobs itself.
 			list()
 		}
-		menu := func() ([]menuChoice, *simulation.Scene, error) { return previewMenu(jobs, regenerate), nil, nil }
+		menu := func() ([]menuChoice, *simulation.Scene, error) {
+			return previewMenu(jobs, jobNotes, regenerate), nil, nil
+		}
 		for again := true; again; {
 			again = false
 			line, err := in.ask(func() *view.StartForm {
-				return previewForm(seed, lines, jobs, setup.StartingJob, regenerate, note)
+				return previewForm(seed, lines, jobs, jobNotes, setup.StartingJob, regenerate, note)
 			}, menu, setup.Difficulty)
 			if errors.Is(err, errTyping) {
 				list()
@@ -93,6 +96,9 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 				again = true
 				if n, ok := startingJob(arg, jobs); ok {
 					setup.StartingJob = n
+					if n > 0 && jobNotes[n-1] != "" && !in.quiet() && in.form == nil {
+						fmt.Fprintln(out, jobNotes[n-1]) // In the terminal; the page shows it under the jobs.
+					}
 				} else if note = "Choose a job from the list."; !in.quiet() {
 					fmt.Fprintln(out, note)
 				}
@@ -132,12 +138,16 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 }
 
 // previewMenu is the new-game screen's choices for Up and Down and the page.
-func previewMenu(jobs []string, regenerate bool) []menuChoice {
+func previewMenu(jobs, notes []string, regenerate bool) []menuChoice {
 	choices := []menuChoice{{label: "Begin in this town", value: beginWord}}
 	if len(jobs) > 0 {
 		work := []menuChoice{{label: "The job the town picks", value: "job seed"}, {label: "No job yet: apply later", value: "job none"}}
 		for i, label := range jobs {
-			work = append(work, menuChoice{label: label, value: "job " + strconv.Itoa(i+1)})
+			choice := menuChoice{label: label, value: "job " + strconv.Itoa(i+1)}
+			if i < len(notes) && notes[i] != "" {
+				choice = explained(label, choice.value, notes[i]) // What the work is, and how a shift plays.
+			}
+			work = append(work, choice)
 		}
 		choices = append(choices, menuChoice{label: "Choose a job and begin…", items: work})
 	}

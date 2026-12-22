@@ -222,7 +222,7 @@ func (p *newGamePicks) form(choices []newGameChoice) *view.StartForm {
 // pickJob is a job ticked on the form, before beginning with it.
 const pickJob = "pick job "
 
-func previewForm(seed int64, lines, jobs []string, chosen int, regenerate bool, note string) *view.StartForm {
+func previewForm(seed int64, lines, jobs, notes []string, chosen int, regenerate bool, note string) *view.StartForm {
 	f := &view.StartForm{Page: "town " + strconv.FormatInt(seed, 10), Title: "A look at your town", Lines: lines, Note: note}
 	if len(jobs) > 0 {
 		work := view.StartField{Title: "Your job", Options: []view.StartOption{
@@ -235,6 +235,10 @@ func previewForm(seed int64, lines, jobs []string, chosen int, regenerate bool, 
 			if o.Ticked {
 				work.Says = o.Label
 			}
+		}
+		work.Note = "Tick a job to see what its work is and how a shift of it plays."
+		if chosen > 0 && chosen <= len(notes) && notes[chosen-1] != "" {
+			work.Note = notes[chosen-1] // The ticked job's work, and its game.
 		}
 		f.Fields = []view.StartField{work}
 	}

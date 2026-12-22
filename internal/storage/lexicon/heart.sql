@@ -3,7 +3,7 @@
 -- time. h2h_worry is what's on the opener's mind and h2h_own_worry the
 -- other's; each is kept for the whole talk, so it holds together.
 INSERT INTO pattern VALUES
- ('words-h2h_worry','my family|money, if I''m honest|whether I''m any good at my job|getting older|someone I used to be close to|what people think of me|the future, all of it|how quiet the house gets'),
+ ('words-h2h_worry','my family|money, if I''m honest|whether I''m any good at my job|getting older|someone I used to be close to|what people think of me|the future, all of it|how quiet the house gets|my health|the rent going up|a friend who''s not well|my mother|letters I haven''t answered|work, mostly|whether I made the right choice|the noise next door|the winter|being on my own too much|my eyes going|a promise I can''t keep'),
  ('words-h2h_own_worry','my family|money|whether I''m doing the right thing|getting older|an old friend I''ve lost touch with|my health|what comes next|my work|the rent|someone I let down|the house|a letter I haven''t answered|the way things are going|a decision I keep putting off|being on my own|something I said|whether people like me|the winter coming|the leak over the kitchen|a cough that won''t clear|my sister|my brother|my mother|my father|an argument at work|money owed to a friend|sleep, or the lack of it|what people are saying|a promise I made|the {~thread_fixture} at home that keeps breaking'),
  ('words-h2h_open','Can I talk to you about something?|Have you got a minute? Just you and me.|Can I tell you something, between us?'),
  ('words-h2h_open_yes','Of course. What is it?|Always. Go on.|Sit down. I''m listening.'),
