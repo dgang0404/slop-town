@@ -100,9 +100,6 @@ func runChronicle(args []string, stdout, stderr io.Writer) int {
 			continue
 		}
 		fmt.Fprintln(stdout, formatTownDate(day.Date))
-		if day.Epigraph != "" {
-			fmt.Fprintln(stdout, day.Epigraph)
-		}
 		for _, line := range day.Lines {
 			if *sources {
 				fmt.Fprintf(stdout, "%s  %s [event %d]\n", line.Time, line.Text, line.Sequence)

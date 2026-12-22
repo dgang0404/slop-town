@@ -43,8 +43,7 @@ const (
 
 // Seeded: each draws its own (seeded_number.go).
 var (
-	shapeEvery = seededNumber{"shape every", 2, 3} // The narrator follows the goal's story on one day in about this many.
-	pullEvery  = seededNumber{"pull every", 2, 4}  // The player feels the pull on one morning in about this many.
+	pullEvery = seededNumber{"pull every", 2, 4} // The player feels the pull on one morning in about this many.
 )
 
 // Goal is something a person may hope for in life.
@@ -55,7 +54,7 @@ type Goal struct {
 	Hope    string   // How someone tells it: “I'd like to find someone to love, one day.”
 	Pull    string   // How the player feels it: “You find yourself wondering who you might love.”
 	Done    string   // How someone remembers it coming true: “I found someone to love.”
-	Lines   []string // The epigraphs (narrator.go) that suit its story.
+	Lines   []string // Quoted lines that suit its story, kept only in packs for a possible Shakespearean voice; never shown.
 	Touches []string `json:",omitempty"` // The kinds of beat (beats.go) that bear on it, which weigh more in its story (story.go).
 	Play    string   `json:",omitempty"` // The play (plays.go) its story follows, on a tie.
 }
@@ -66,25 +65,25 @@ var goals = []Goal{
 		"I'd like to find someone to love, one day.",
 		"You find yourself wondering who, in this town, you might come to love.",
 		"I found someone to love.",
-		[]string{"course-of-true-love", "food-of-love", "whats-in-a-name"},
+		nil, // No quoted lines in the base game (narrator.go, Epigraph).
 		[]string{BeatMet, BeatLetIn, BeatFelt}, "twelfth-night"},
 	{goalLiked, "being well liked", needCompany,
 		"I'd like people round here to think well of me.",
 		"You find yourself wondering what the people on the street make of you.",
 		"People round here like me now.",
-		[]string{"touch-of-nature", "little-candle", "worlds-a-stage"},
+		nil, // No quoted lines in the base game (narrator.go, Epigraph).
 		[]string{BeatMet, BeatLetIn, BeatFelt}, "as-you-like-it"},
 	{goalTrusted, "being trusted by the whole street", needCompany,
 		"I'd like to be someone the whole street can trust.",
 		"You find yourself thinking how good it would be to have this street's trust.",
 		"The whole street trusts me.",
-		[]string{"love-all", "little-candle", "three-hours-too-soon"},
+		nil, // No quoted lines in the base game (narrator.go, Epigraph).
 		[]string{BeatRumor, BeatLieFound, BeatSlip, BeatAccused, BeatSolved, BeatAccusedBy}, "much-ado"},
 	{goalLearned, "becoming learned", needSolitude,
 		"I'd like to know a great deal more than I do.",
 		"You find yourself longing to understand more than you do.",
 		"I've learned so much.",
-		[]string{"thinking-makes-it-so", "wise-man", "such-stuff"},
+		nil, // No quoted lines in the base game (narrator.go, Epigraph).
 		[]string{BeatPlace, BeatRumor}, "the-tempest"},
 }
 
@@ -269,25 +268,6 @@ func (b *Town) DayPull(actor string, tick int64) string {
 		return g.Pull
 	}
 	return ""
-}
-
-// shapedEpigraph is the day's line drawn from the player's goal's story, if
-// the narrator follows it today.
-func (b *Town) shapedEpigraph(day int64) (Epigraph, bool) {
-	g, ok := b.hopedOn(b.playerID(), day)
-	if !ok || seededSample(b.Seed, "epigraph/shape", uint64(day))%uint64(b.number(shapeEvery)) != 0 {
-		return Epigraph{}, false
-	}
-	var suit []Epigraph
-	for _, e := range b.epigraphList() {
-		if slices.Contains(g.Lines, e.ID) {
-			suit = append(suit, e)
-		}
-	}
-	if len(suit) == 0 {
-		return Epigraph{}, false
-	}
-	return b.catalogEpigraph(suit[seededSample(b.Seed, "epigraph/shaped", uint64(day))%uint64(len(suit))]), true
 }
 
 // GoalOf describes someone's goal, for developer tools.

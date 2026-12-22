@@ -19,69 +19,13 @@ import (
 //     who went out, into the workplace or a shop, and home; what was asked for,
 //     brought and dropped; what was baked, used up and worn away. It sees the
 //     whole town, so it isn't for players (AGENTS.md).
-//   - Words to begin the day. Each day opens with a line from Shakespeare,
-//     whose plays are in the public domain, picked by the seed (an owner
-//     idea, 1 December 2026). The player's journal shows it under each day's
-//     heading; it states no fact, so it tells the player nothing they
-//     couldn't know. Packs can change the list.
 
-// quoteShakespeare is whether the narration quotes Shakespeare's lines: the
-// day's opening line, a play's line on its days, and a chapter's line in the
-// book. It doesn't (the owner, 14 December 2026): the plays give the shape
-// of people's stories, the way modern stories still carry his themes, and
-// quoted lines would read out of place and corny in an everyday town. The
-// lists stay, packs' included, for an optional Shakespearean voice if one
-// is tried later; for now none of them is shown.
-const quoteShakespeare = false
-
-// Epigraph is a line to open a day with, and where it comes from.
+// Epigraph is a quoted line and where it comes from. The base game quotes
+// nothing (owner, 14 and 21 December 2026): the plays give the shape of
+// people's stories, and quoted lines read out of place and corny in an
+// everyday town. Packs may still carry lines, for a possible Shakespearean
+// voice later; none is shown.
 type Epigraph struct{ ID, Text, Source string }
-
-// epigraphs are the base game's: well-known lines from Shakespeare's plays,
-// which are in the public domain, in their modern-spelling form.
-var epigraphs = []Epigraph{
-	{"worlds-a-stage", "All the world's a stage, and all the men and women merely players.", "As You Like It, Act 2, Scene 7"},
-	{"whats-in-a-name", "What's in a name? That which we call a rose by any other name would smell as sweet.", "Romeo and Juliet, Act 2, Scene 2"},
-	{"course-of-true-love", "The course of true love never did run smooth.", "A Midsummer Night's Dream, Act 1, Scene 1"},
-	{"little-candle", "How far that little candle throws his beams! So shines a good deed in a naughty world.", "The Merchant of Venice, Act 5, Scene 1"},
-	{"such-stuff", "We are such stuff as dreams are made on, and our little life is rounded with a sleep.", "The Tempest, Act 4, Scene 1"},
-	{"but-little", "Though she be but little, she is fierce.", "A Midsummer Night's Dream, Act 3, Scene 2"},
-	{"uses-of-adversity", "Sweet are the uses of adversity.", "As You Like It, Act 2, Scene 1"},
-	{"touch-of-nature", "One touch of nature makes the whole world kin.", "Troilus and Cressida, Act 3, Scene 3"},
-	{"joys-soul", "Things won are done; joy's soul lies in the doing.", "Troilus and Cressida, Act 1, Scene 2"},
-	{"thinking-makes-it-so", "There is nothing either good or bad, but thinking makes it so.", "Hamlet, Act 2, Scene 2"},
-	{"love-all", "Love all, trust a few, do wrong to none.", "All's Well That Ends Well, Act 1, Scene 1"},
-	{"food-of-love", "If music be the food of love, play on.", "Twelfth Night, Act 1, Scene 1"},
-	{"three-hours-too-soon", "Better three hours too soon than a minute too late.", "The Merry Wives of Windsor, Act 2, Scene 2"},
-	{"wise-man", "The fool doth think he is wise, but the wise man knows himself to be a fool.", "As You Like It, Act 5, Scene 1"},
-}
-
-func (b *Town) epigraphList() []Epigraph {
-	if b.Content != nil && len(b.Content.Epigraphs) > 0 {
-		return b.Content.Epigraphs
-	}
-	return epigraphs
-}
-
-// epigraphFor is the line that opens a town day, from the seed.
-func (b *Town) epigraphFor(day int64) Epigraph {
-	if e, ok := b.shapedEpigraph(day); ok {
-		return e // The player's hope shapes the telling (goals.go).
-	}
-	list := b.epigraphList()
-	return b.catalogEpigraph(list[seededSample(b.Seed, "epigraph", uint64(day))%uint64(len(list))])
-}
-
-// DayOpening is how a day of this town begins in the player's journal: “All
-// the world's a stage…” — As You Like It, Act 2, Scene 7. Empty in a town
-// made before the narrator.
-func (b *Town) DayOpening(tick int64) string {
-	if !quoteShakespeare || !b.MinuteClock {
-		return ""
-	}
-	e := b.epigraphFor(townDay(tick))
-	return "“" + e.Text + "” — " + e.Source
-}
 
 // townNote is a change to the town to record as an event this turn.
 type townNote struct {
@@ -110,10 +54,9 @@ func (b *Town) recordChanges(events []Event) []Event {
 
 // ChronicleDay is one town day as the chronicle tells it.
 type ChronicleDay struct {
-	Heading  string // Set instead of a date for the town's past (history.go).
-	Date     TownDate
-	Epigraph string
-	Lines    []ChronicleLine
+	Heading string // Set instead of a date for the town's past (history.go).
+	Date    TownDate
+	Lines   []ChronicleLine
 }
 
 // ChronicleLine is one sentence and the event it stands for.
@@ -144,7 +87,7 @@ func (b *Town) Chronicle(visit func(func(Event) error) error) ([]ChronicleDay, e
 		}
 		if d := townDay(e.Tick); d != day || len(days) == 0 {
 			day = d
-			days = append(days, ChronicleDay{Date: b.dateAt(e.Tick), Epigraph: b.DayOpening(e.Tick)})
+			days = append(days, ChronicleDay{Date: b.dateAt(e.Tick)})
 		}
 		minute := b.ClockMinute(e.Tick)
 		days[len(days)-1].Lines = append(days[len(days)-1].Lines, ChronicleLine{Time: fmt.Sprintf("%d:%02d", minute/60, minute%60), Text: text, Sequence: e.Sequence})

@@ -201,9 +201,6 @@ func composeJournal(entries []simulation.JournalEntry, town *simulation.Town) []
 			if namesPlace {
 				describedPlace = place
 			}
-			if newDay && entry.Opening != "" {
-				addPassage(entry.Opening, "") // A line to open the day (narrator.go).
-			}
 			if newDay && entry.Pull != "" {
 				addPassage(entry.Pull, "") // A pull toward the player's life goal (goals.go).
 			}

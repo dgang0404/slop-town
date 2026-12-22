@@ -3,31 +3,18 @@ package simulation
 
 import "testing"
 
-func TestPackEpigraphPhrasesLoadFromCatalog(t *testing.T) {
+func TestAPacksQuotesAreKeptButNotCatalogued(t *testing.T) {
 	t.Parallel()
 	lists, err := ComposeContent([]Pack{{Ref: PackRef{"murder", 1}, Epigraphs: &ListEdit[Epigraph]{
 		Mode:    ListAdd,
 		Entries: []Epigraph{{"murder-most-foul", "Murder most foul, as in the best it is.", "Hamlet, Act 1, Scene 5"}},
 	}}})
-	if err != nil {
-		t.Fatal(err)
+	if err != nil || len(lists.Epigraphs) != 1 {
+		t.Fatal(err, lists.Epigraphs) // The base game has none of its own (narrator.go, Epigraph).
 	}
 	b := townWith(t, 42, TownVillage, 0, 0, lists).town
-	if !b.sized() {
-		t.Fatal("content version", b.ContentVersion)
-	}
-	if b.Phrases["epigraph-murder-most-foul-text"] == "" {
-		t.Fatal("missing pack epigraph phrase")
-	}
-	var found Epigraph
-	for _, e := range b.epigraphList() {
-		if e.ID == "murder-most-foul" {
-			found = b.catalogEpigraph(e)
-			break
-		}
-	}
-	if found.Text != "Murder most foul, as in the best it is." {
-		t.Fatal(found.Text)
+	if b.Phrases["epigraph-murder-most-foul-text"] != "" {
+		t.Fatal("a pack's quote was catalogued")
 	}
 }
 

@@ -42,7 +42,7 @@ A pack is a folder with two files ([content packs](../../docs/content-packs.md))
 
     The motive is told only in the last two lines, once the mystery is over.
 - **The town's own lists, changed to suit.**
-  - **`epigraphs`** with `"mode": "add"`: eight more lines from Shakespeare on murder and its coming to light, such as “Truth will come to light; murder cannot be hid long.”. They join the base game's lines that open each day, rather than replacing them.
+  - **`epigraphs`** with `"mode": "add"`: eight more lines from Shakespeare on murder and its coming to light, such as “Truth will come to light; murder cannot be hid long.”. They stay in the pack for a possible Shakespearean voice later; the game shows no quotes (owner, 21 December 2026).
   - **`values`** with `"mode": "change"`: the town leans toward honesty (`"lean": 1`). More of its people hold honesty, so they mind a lie found out more.
 - **`voice`**: everyday small talk reads tense. A friend greets you with “Oh. It's you. Good.”, has nothing to tell (“Nothing. I've kept my head down.”) and gives a tight nod. The lines claim nothing: in a mystery, a cagey “nothing” must not read as a clue.
 

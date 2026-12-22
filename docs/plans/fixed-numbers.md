@@ -40,7 +40,7 @@ The grain of a check that runs every so many minutes, or what a chance is out of
 
 A game's own rules, how many people a story needs, and how the narrator weighs a moment. Changing one makes it another game, or leaves a story that can't be told. The dominoes pair is the double-six deal; the bingo pair is the 90-ball card; the bingo hours are the evening.
 
-`euchreHigh`, `skittleHands`, `movePage`, `footballPlayersMax`, `spareReserve`, `spareStake`, `minWeapons`, `purposePeople`, `settledYears`, `wellLikedBy`, `matteredWeight`, `hopeWeight`, `firstWeight`, `maxStages`, `quoteShakespeare`, `heldForGood`, `togetherDone`, `famishedFrom`, `coopAnimals`, `dominoHand`, `dominoSet`, `bingoHigh`, `bingoCard`, `bingoFrom`, `bingoTill`, `bingoSeats`
+`euchreHigh`, `skittleHands`, `movePage`, `footballPlayersMax`, `spareReserve`, `spareStake`, `minWeapons`, `purposePeople`, `settledYears`, `wellLikedBy`, `matteredWeight`, `hopeWeight`, `firstWeight`, `maxStages`, `heldForGood`, `togetherDone`, `famishedFrom`, `coopAnimals`, `dominoHand`, `dominoSet`, `bingoHigh`, `bingoCard`, `bingoFrom`, `bingoTill`, `bingoSeats`
 
 ## Structural: limits
 
@@ -90,7 +90,6 @@ Each is the least, the most or the spread of something the seed draws.
 | gatherBefore | 30 | 50 | `funeral.go` |
 | funeralLength | 35 | 60 | `funeral.go` |
 | fetchBefore | 75 | 110 | `funeral.go` |
-| shapeEvery | 2 | 3 | `goals.go` |
 | pullEvery | 2 | 4 | `goals.go` |
 | tripPractiseOneIn | 6 | 10 | `hobby_trip.go` |
 | practiceSeenFor | 90 | 3 * 60 | `hobby_trip.go` |
@@ -109,7 +108,6 @@ Each is the least, the most or the spread of something the seed draws.
 | roomsOpenUntil | 9 * 60 | 11 * 60 | `night_rooms.go` |
 | passerKnown | 3 | 5 | `passing_by.go` |
 | passerDear | 7 | 9 | `passing_by.go` |
-| playShapeEvery | 2 | 3 | `plays.go` |
 | postCollect | 20 | 40 | `post_round.go` |
 | regularWarm | 5 | 15 | `regulars.go` |
 | gestureOdds | 2 | 4 | `reply_gestures.go` |

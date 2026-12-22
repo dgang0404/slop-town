@@ -34,7 +34,6 @@ type JournalSpeech struct {
 // and discoveries in the action's saved observation. Entries are in turn order.
 type JournalEntry struct {
 	Date           TownDate
-	Opening        string             // The line the day opens with, in a town with a narrator (narrator.go).
 	Pull           string             // A pull the player feels toward their life goal that morning (goals.go).
 	Recap          DayRecap           // On a day's first entry: the day before, looked back on, in the voice it ended in (recap.go).
 	Stage          string             // A stage of the play the story resembles, reached on this entry (plays.go).
@@ -69,7 +68,7 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 	var lastTick int64
 	entryAt := func(tick int64) *JournalEntry {
 		if len(entries) == 0 || tick != lastTick {
-			entries = append(entries, JournalEntry{Date: b.dateAt(tick), Opening: b.DayOpening(tick), Pull: b.DayPull(actor, tick)})
+			entries = append(entries, JournalEntry{Date: b.dateAt(tick), Pull: b.DayPull(actor, tick)})
 			ticks = append(ticks, tick)
 			lastTick = tick
 		}
@@ -326,14 +325,6 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 					title = entries[i].Stage + "; " + title // No page left.
 				}
 				entries[i].Stage = title
-			}
-			for i := range entries {
-				if entries[i].Opening == "" {
-					continue
-				}
-				if line := b.playOpening(play, ticks[i]); line != "" {
-					entries[i].Opening = line
-				}
 			}
 		}
 	}

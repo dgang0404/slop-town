@@ -82,9 +82,6 @@ func (b *Town) Book(actor string, now int64, visit func(func(Event) error) error
 			}
 			if stage >= 0 {
 				chapter.Title = strings.Join(titles, " · ")
-				if lines := play.Play.Stages[stage].Lines; quoteShakespeare && len(lines) > 0 {
-					chapter.Line = b.playStageLineQuoted(lines[0])
-				}
 			}
 			current = stage
 			book.Chapters = append(book.Chapters, chapter)

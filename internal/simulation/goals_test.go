@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"slices"
 	"testing"
 )
 
@@ -107,8 +106,7 @@ func TestThePlayerFeelsThePull(t *testing.T) {
 	t.Parallel()
 	b := townWith(t, 1, TownTown, 0, -1, nil).town
 	withTraits(b, player, func(e *SpatialEntity) { e.Goal = goalLove })
-	pulls, shaped := 0, 0
-	before := map[int64]string{}
+	pulls := 0
 	for day := range int64(30) {
 		tick := day * minutesPerDay
 		if p := b.DayPull(player, tick); p != "" {
@@ -120,30 +118,14 @@ func TestThePlayerFeelsThePull(t *testing.T) {
 		if b.DayPull(guest, tick) != "" {
 			t.Fatal("someone else's journal felt a pull")
 		}
-		e := b.epigraphFor(day)
-		before[day] = e.ID
-		if slices.Contains(goals[0].Lines, e.ID) {
-			shaped++
-		}
 	}
-	if pulls == 0 || pulls > 20 || shaped < 10 {
-		t.Fatal("pulls", pulls, "shaped", shaped)
+	if pulls == 0 || pulls > 20 {
+		t.Fatal("pulls", pulls)
 	}
 	withTraits(b, player, func(e *SpatialEntity) { e.GoalMet = 15 * minutesPerDay })
-	plain := *b
-	plain.Entities = map[string]SpatialEntity{}
-	for id, e := range b.Entities {
-		plain.Entities[id] = e
-	}
-	withTraits(&plain, player, func(e *SpatialEntity) { e.Goal, e.GoalMet = "", 0 })
 	metDay := townDay(15 * minutesPerDay)
 	for day := range int64(30) {
-		switch {
-		case day < metDay && b.epigraphFor(day).ID != before[day]:
-			t.Fatal("a day already told changed", day)
-		case day >= metDay && b.epigraphFor(day) != plain.epigraphFor(day):
-			t.Fatal("the narrator kept to a goal that came true", day)
-		case day >= metDay && b.DayPull(player, day*minutesPerDay) != "":
+		if day >= metDay && b.DayPull(player, day*minutesPerDay) != "" {
 			t.Fatal("a pull toward a goal that came true", day)
 		}
 	}

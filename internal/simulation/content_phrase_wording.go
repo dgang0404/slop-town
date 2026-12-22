@@ -3,7 +3,7 @@ package simulation
 
 import "strings"
 
-// contentPackPhraseIDs lists catalog phrase IDs for pack goals, epigraphs and
+// contentPackPhraseIDs lists catalog phrase IDs for pack goals and
 // settings on this town's merged content that are not already loaded from the base lists.
 func (b *Town) contentPackPhraseIDs() []string {
 	seen := map[string]bool{}
@@ -11,9 +11,6 @@ func (b *Town) contentPackPhraseIDs() []string {
 		if strings.HasPrefix(id, "goal-") {
 			seen[id] = true
 		}
-	}
-	for _, id := range epigraphPhraseIDs {
-		seen[id] = true
 	}
 	for _, id := range settingPhraseIDs {
 		seen[id] = true
@@ -25,16 +22,6 @@ func (b *Town) contentPackPhraseIDs() []string {
 	for _, g := range b.goalList() {
 		for _, suffix := range []string{"-hope", "-pull", "-done"} {
 			id := "goal-" + g.ID + suffix
-			if seen[id] {
-				continue
-			}
-			extra = append(extra, id)
-			seen[id] = true
-		}
-	}
-	for _, e := range b.epigraphList() {
-		for _, suffix := range []string{"-text", "-source"} {
-			id := "epigraph-" + e.ID + suffix
 			if seen[id] {
 				continue
 			}
@@ -99,17 +86,6 @@ func (b *Town) contentPackPhraseIDs() []string {
 			}
 			extra = append(extra, id)
 			seen[id] = true
-		}
-		for _, s := range p.Stages {
-			for _, l := range s.Lines {
-				for _, id := range []string{playLineTextID(l.ID), playLineSourceID(l.ID)} {
-					if seen[id] {
-						continue
-					}
-					extra = append(extra, id)
-					seen[id] = true
-				}
-			}
 		}
 	}
 	if b.Content != nil {

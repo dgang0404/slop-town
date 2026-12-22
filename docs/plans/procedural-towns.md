@@ -350,7 +350,7 @@ Following the master design's narrative engine (§38): the simulation produces f
 
   `-sources` ends each line with the event it stands for. The chronicle sees the whole town, so it is a developer tool, as AGENTS.md asks: “7:01 Bramble Oakhollow sets off from 2 Honeysuckle Row.”, “7:17 The worker bakes the day's bread. It turns out good.”, “8:00 Wren Briarwell would like a mint sprig.”
 - **A line to open each day.** Each town day opens with a line from Shakespeare, picked by the seed. The player's journal shows it at the start of each day's chapter, and the chronicle under each day's date. It states no fact, so it tells the player nothing they couldn't know.
-  - The base game's list, `epigraphs`, has fourteen well-known lines from the public-domain plays: As You Like It, Romeo and Juliet, A Midsummer Night's Dream, The Merchant of Venice, The Tempest, Troilus and Cressida, Hamlet, All's Well That Ends Well, Twelfth Night and The Merry Wives of Windsor.
+  - The base game's list, `epigraphs`, has fourteen well-known lines from the public-domain plays: As You Like It, Romeo and Juliet, A Midsummer Night's Dream, The Merchant of Venice, The Tempest, Troilus and Cressida, Hamlet, All's Well That Ends Well, Twelfth Night and The Merry Wives of Windsor. (Taken out on 21 December 2026 by the owner's decision: the base game quotes nothing.)
   - Each is in its modern-spelling form, with its play, act and scene.
   - Packs can change the list.
 - **Only in a town with a narrator.** Today's workplace has no line to open its days and records no town changes, so its journal and history are as they were.

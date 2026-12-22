@@ -225,7 +225,7 @@ func TestTheMurderMysteryPack(t *testing.T) {
 		t.Fatal(c.Themes, c.Weapons, c.Motives)
 	}
 	// The example pack also shows the other lists: Shakespeare's lines on
-	// murder added to the base game's, a town that prizes honesty, and the
+	// murder, kept in the pack for a possible voice (the base game has none), a town that prizes honesty, and the
 	// motive told when the mystery ends.
 	base, err := simulation.ComposeContent(nil)
 	if err != nil {
@@ -235,7 +235,7 @@ func TestTheMurderMysteryPack(t *testing.T) {
 	for _, e := range c.Epigraphs {
 		ids[e.ID] = true
 	}
-	if len(c.Epigraphs) != len(base.Epigraphs)+8 || !ids["murder-most-foul"] || !ids["worlds-a-stage"] {
+	if len(base.Epigraphs) != 0 || len(c.Epigraphs) != 8 || !ids["murder-most-foul"] || ids["worlds-a-stage"] {
 		t.Fatal(len(c.Epigraphs), len(base.Epigraphs))
 	}
 	if i := slices.IndexFunc(c.Values, func(v simulation.Value) bool { return v.ID == "honesty" }); i < 0 || c.Values[i].Lean != 1 || len(c.Values) != len(base.Values) {
