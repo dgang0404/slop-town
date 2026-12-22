@@ -243,6 +243,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 ### A building and construction pack
 
 Owner's answers, 15 December 2026. Not built. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
+- **Damaging doors, walls and things** (owner, 22 December 2026): townsfolk and players can damage and break doors, walls and other things, and mend them, by the materials' strength and wear ([materials](materials.md)). It lives in this pack; the brawler's pack depends on it for the breakage its fights cause.
 - **What can be built:** all of it.
   - repairs to anything damaged by fire, weather or wear: walls, roofs, windows, shopfronts, roads;
   - changes to homes: an extension, a shed, a new room, a porch, a garden wall;
@@ -262,6 +263,8 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 ### A brawler's pack (18+)
 
 Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate download with the age warning ([adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026)). It goes well with the expletives pack. Not built.
+- **It needs the building and construction pack** (owner, 22 December 2026): fights break things, and breaking doors, walls and other things is the building pack's (below), so the brawler's pack depends on it, beside any other packs it needs.
+- **Followed and overheard** (owner, 22 December 2026): someone can follow you around and eavesdrop on what you say, typed words included, unless you do something about it: shake them off, talk behind a closed door, confront them, or call for help. Townsfolk can do it too, by the same rules, and can be caught at it.
 - **Melee only, unless the magical mod is on** (owner, 22 December 2026, by the question tool): the brawler's pack is street fights, gangs and criminals, with **no first person**. Without the [magical mod](#a-magical-mod) its fights are melee only. With the magical mod on, it fights by the **same system as Slop Waves** (the ring, the shield as mana, the kind powers). The brawler's pack and Slop Waves can be in the same town together, with other packs; how they share it is talked through in step 13.
 - **Already agreed** ([law and combat](law-and-combat.md)): the player starts strong at fighting, the law is weaker, fights against the law can be won, and getting away is possible.
 - **A rowdier town:** it raises the bad-day dial (the base game's 2% average), so fights happen more often among townsfolk too.

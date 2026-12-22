@@ -17,3 +17,7 @@ Added 22 December 2026, from the same archive: a picture for each fixed thing th
 Added 22 December 2026, from the same archive, for the town's new animals: a duck 25,7, a bat 26,8, and 30,8 for the badger; the other birds share the bird 26,7, the mouse and the weasel the squirrel's 31,8, and the rest the animal 29,7. The bug jar is 34,14 empty and 34,13 with a bug in it.
 
 Added 22 December 2026, from the same archive, for things people carry and leave about, by what they are: tin 34,19, meat 33,16, fish 33,17, bread and cakes 34,16, a bowl 46,2, herbs 43,3, drink 33,19, book 45,5, paper 34,15, jewellery 44,2, hat 45,2, clothes 47,7, candle 31,11, clock 39,12, pen 42,6, key 32,11, music 39,16, cards 32,17, toy 43,15 and sewing things 41,5; fruit reuses the apple 33,18 and flowers 16,6.
+
+Added 22 December 2026, from the same archive, for the ground drawn under every square by the kind of place: street cobbles 3,0, graveyard grass 7,0 (it was 5,0); indoor floors now use 5,0 (they were 16,0, which read as a wall).
+
+Added 22 December 2026, from the same archive: 15 more people for everyone's own figure, appended to `figures` in tileset.json (24,0 24,1 26,1 30,1 31,1 24,2 29,2 31,2 24,6 25,6 27,9 28,9 29,9 30,9 31,9), chosen as ordinary townsfolk: none holding a weapon or shield, and no witch's hat.

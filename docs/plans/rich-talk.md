@@ -43,4 +43,16 @@ Asked with the question tool after word batch 15:
 - **Lying is an act in the base game, and it can be found out.** Anyone, player or townsfolk, can say something untrue about a topic. Someone who knows better can catch it, and it costs trust when they do. People with the "denying things" [shadow side](shadow-sides.md) lean that way more.
 - **When: at roadmap step 5**, Talk and relationships, as the plan says. The word batches carry on until then.
 
+### Your own words, now and then (owner, 22 December 2026, by the question tool)
+
+Asked whether a player, or an AI agent playing one, can really express themselves only by choosing lines: the answer was no, so typing your own words is added, held back so the lists stay the main way to talk.
+
+- **Earned, not always there.** Now and then a player gets a **free line**: a chance to say something in their own words. When it comes depends on their mood and nature and what's happening around them, seeded like everything else, so it's never on a timer.
+- **0 to 3 a town day**, by the same seed, and each free line holds at most **280 characters**.
+- **Who reads it.** Other players and agent players see the exact words. Townsfolk run offline, with nothing inside that can read anything at all, so (proposed, to settle when it's built) they take what they can from it: the act (ask, tell, promise, confide, lie), a topic from what they know, and the tone. What they can't make out, they meet as words they didn't quite follow, by their nature: a polite nod, a puzzled look, a "Sorry?".
+- **Words can be overheard** (owner, 22 December 2026): a free line is said aloud, so townsfolk within earshot can hear it, keep it, and pass it on to someone else, players outside the speaker's party included, as any overheard talk spreads. It's the same hearing the base game already has for group talk and rumours: anyone listening nearby, player or townsfolk, hears what's said around them. Only behind closed doors is it safe from them.
+- **Kept as an event,** as every accepted AI proposal is, so a town's record shows what was said.
+- **On every server's rules.** Typed words are filtered by the server's settings (and never carried between 18+ and other servers, which are kept apart in any case), with a way to report a line.
+- **When: with this part 2, at roadmap step 5**, beside choosing an act then a topic.
+
 Rules that hold throughout: same rules for players and townsfolk; only what the speaker could know; seeded and varied per person; offline; nothing forced (a loop can be missed or dropped).

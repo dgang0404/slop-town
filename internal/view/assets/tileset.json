@@ -27,9 +27,9 @@
       "color": "#dfae79"
     },
     "floor": {
-      "label": "Open ground",
-      "image": "16-0.png",
-      "color": "#61695c"
+      "label": "Floor",
+      "image": "5-0.png",
+      "color": "#6b604f"
     },
     "unseen": {
       "label": "Out of sight",
@@ -113,8 +113,13 @@
     },
     "graveyard.floor": {
       "label": "Graveyard ground",
-      "image": "5-0.png",
-      "color": "#788668"
+      "image": "7-0.png",
+      "color": "#5f7552"
+    },
+    "street.floor": {
+      "label": "Street",
+      "image": "3-0.png",
+      "color": "#626a66"
     },
     "animal": {
       "label": "Animal",
@@ -496,6 +501,21 @@
     "30-4.png",
     "31-4.png",
     "24-9.png",
-    "25-9.png"
+    "25-9.png",
+    "24-0.png",
+    "24-1.png",
+    "26-1.png",
+    "30-1.png",
+    "31-1.png",
+    "24-2.png",
+    "29-2.png",
+    "31-2.png",
+    "24-6.png",
+    "25-6.png",
+    "27-9.png",
+    "28-9.png",
+    "29-9.png",
+    "30-9.png",
+    "31-9.png"
   ]
 }
