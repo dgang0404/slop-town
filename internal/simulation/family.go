@@ -231,7 +231,7 @@ func (b *Town) familyNames() error {
 				if try == firstNameTries+16 {
 					return fmt.Errorf("the name lists are too short for this town's families")
 				}
-				name = given[seededSample(b.Seed, "name/family-given/"+id, try)%uint64(len(given))].Name + " " + family
+				name = pickName(given, seededSample(b.Seed, "name/family-given/"+id, try)).Name + " " + family
 			}
 			if name != e.Name {
 				delete(used, e.Name)

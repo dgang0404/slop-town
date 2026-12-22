@@ -151,8 +151,8 @@ func TestTownsfolkStayHome(t *testing.T) {
 func TestTownNamesFromPacks(t *testing.T) {
 	t.Parallel()
 	pack := Pack{Ref: PackRef{"names", 1},
-		GivenNames:  &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"ada", "Ada"}, {"bo", "Bo"}, {"cy", "Cy"}}},
-		FamilyNames: &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"stone", "Stone"}, {"brook", "Brook"}, {"hill", "Hill"}}},
+		GivenNames:  &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{ID: "ada", Name: "Ada"}, {ID: "bo", Name: "Bo"}, {ID: "cy", Name: "Cy"}}},
+		FamilyNames: &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{ID: "stone", Name: "Stone"}, {ID: "brook", Name: "Brook"}, {ID: "hill", Name: "Hill"}}},
 	}
 	lists, err := ComposeContent([]Pack{pack})
 	if err != nil {
@@ -169,7 +169,7 @@ func TestTownNamesFromPacks(t *testing.T) {
 	if _, err := (TownSetup{Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, Town: TownCustom, Population: 9, Content: lists}).NewCoordinator(Scope{"town", "main"}, 42); err == nil {
 		t.Fatal("nine names made ten people")
 	}
-	bad := Pack{Ref: PackRef{"bad", 1}, GivenNames: &ListEdit[NameEntry]{Entries: []NameEntry{{"two-words", "Mary Ann"}}}}
+	bad := Pack{Ref: PackRef{"bad", 1}, GivenNames: &ListEdit[NameEntry]{Entries: []NameEntry{{ID: "two-words", Name: "Mary Ann"}}}}
 	if _, err := ComposeContent([]Pack{bad}); err == nil {
 		t.Fatal("a name with a space was accepted")
 	}

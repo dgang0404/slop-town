@@ -33,3 +33,33 @@ func TestRareThingsComeUpRarely(t *testing.T) {
 		t.Errorf("each common flower came up %.0f times, uncommon %.0f, rare %.0f", each(rarityCommon), each(rarityUncommon), each(rarityRare))
 	}
 }
+
+// Names are the other way round (owner, 22 December 2026): the everyday ones
+// are the rare finds, and David the rarest of all. A list with no rarities,
+// as a pack's, is drawn from evenly.
+func TestEverydayNamesAreTheRareOnes(t *testing.T) {
+	b := fullTownCoordinator(t, 7).town
+	given := b.givenNameList()
+	rarity := map[string]string{}
+	for _, n := range given {
+		rarity[n.Name] = n.Rarity
+	}
+	if rarity["David"] != rarityVeryRare || rarity["Michael"] != rarityRare || rarity["Thaddeus"] != "" {
+		t.Fatalf("David %q, Michael %q, Thaddeus %q", rarity["David"], rarity["Michael"], rarity["Thaddeus"])
+	}
+	per, got := map[string]int{}, map[string]int{}
+	for _, r := range rarity {
+		per[r]++
+	}
+	for n := range uint64(200000) {
+		got[pickName(given, seededSample(7, "names", n)).Rarity]++
+	}
+	each := func(r string) float64 { return float64(got[r]) / float64(per[r]) }
+	if !(each("") > each(rarityUncommon) && each(rarityUncommon) > each(rarityRare) && each(rarityRare) > each(rarityVeryRare) && got[rarityVeryRare] > 0) {
+		t.Errorf("each common name came up %.0f times, uncommon %.0f, rare %.0f, David %d", each(""), each(rarityUncommon), each(rarityRare), got[rarityVeryRare])
+	}
+	plain := []NameEntry{{ID: "ada", Name: "Ada"}, {ID: "bo", Name: "Bo"}}
+	if pickName(plain, 0).Name != "Ada" || pickName(plain, 1).Name != "Bo" {
+		t.Error("a list with no rarities isn't drawn evenly")
+	}
+}

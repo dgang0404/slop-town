@@ -45,3 +45,12 @@ INSERT INTO pattern VALUES
   'Whitlock|Wilde|Wojcik|Wu|Yamada|Yang|Yeboah|Yildiz|Zamora|Zhang|Zuniga|Ashdown|Bramble|Copperfield|Dunwiddie'||'|'||
   'Elderberry|Fairweather|Greenaway|Hollyhock|Kettlewell|Larkspur|Merriweather|Nettlefold|Oakhurst|Pennywhistle'||'|'||
   'Quickthorn|Rosewater|Sorrel|Tumbleweed|Underhill|Wintergreen');
+-- Rare finds (owner, 22 December 2026): the names usually common in real
+-- life are the rare ones here, and David rarest of all. A name these lists
+-- hold that the lists above don't is added. A name in none is common.
+INSERT INTO pattern VALUES
+ ('words-given_names_rare','Daniel|Samuel|Grace|Noah|Sara|Julia|Ruth|Leah|Ana|Albert|Alice|Andrea|Clara|Esther|Gabriel|Isaac|Marcus|Adrian|Fiona|Irene|Isabel|Nathaniel|Penelope|Edith|Agnes|Felix|Hugo|Leon|Elena|Sofia|Maya|Luis|Rosa|Lucia|Carmen|Javier|Jorge|Pablo|Rafael|Santiago|Emil|Lena|Ivan|Omar|Ahmed|Matilda|Harriet|Georgia|Gemma|Xavier|Theo|Tobias|Michael|Sarah|John|Emma|James|Mary|Anna|Laura|Peter|Paul|Mark|Thomas|Elizabeth|Jennifer|Chris|Matthew|Emily|Jessica|Robert|Sophie|Olivia|Jack|William|Lucy|Kate'),
+ ('words-given_names_very_rare','David'),
+ ('words-given_names_uncommon','Mateo|Diego|Ingrid|Lars|Sven|Jonas|Oskar|Nora|Mira|Lina|Priya|Mei|Yuki|Kenji|Hassan|Ravi|Rahul|Hana|Zara|Tomas|Kai|Alma|Hector|Magnus|Gustav|Milan|Luca|Lorenzo|Enzo|Bruno|Camille|Chiara|Cecilia|Astrid|Annika|Ida|Greta|Heidi|Helga|Klaus|Karin|Petra|Vera|Olga|Dmitri|Nikolai|Tatiana'),
+ ('words-family_names_rare','Brown|Murphy|Garcia|Lopez|Kim|Lee|Wong|Chen|Evans|Clarke|Stewart|Sullivan|Murray|Doyle|Walsh|Hughes|Johansson|Fischer|Rossi|Santos|Patel|Nguyen|Smith|Jones|Johnson|Williams|Miller|Davis|Wilson|Taylor|Anderson|Moore|Jackson|White|Harris'),
+ ('words-family_names_uncommon','Silva|Torres|Cruz|Diaz|Perez|Gomez|Ruiz|Ramirez|Rivera|Mendoza|Morales|Reyes|Kowalski|Novak|Tanaka|Sato|Suzuki|Yamada|Wang|Zhang|Huang|Wu|Yang|Kumar|Sharma|Gupta|Khan|Ali|Schmidt|Muller|Meyer|Weber|Wagner|Becker|Hoffmann|Klein|Larsen|Hansen|Nielsen|Jensen|Olsen');

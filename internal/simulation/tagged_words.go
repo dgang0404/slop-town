@@ -49,7 +49,7 @@ func validateWords(words []TaggedWord) error {
 			case "climate":
 				values = []string{climateCold, climateTemperate, climateHot, climateDry, climateWet}
 			case "rarity":
-				values = []string{rarityCommon, rarityUncommon, rarityRare}
+				values = []string{rarityCommon, rarityUncommon, rarityRare, rarityVeryRare}
 			case "weather":
 				values = []string{"clear", "cloud", "rain", "wind", "fog", "snow", "frost"}
 			case "mood":
