@@ -189,3 +189,5 @@ Batch 28 (22 December 2026): the talk slots (`t_`: keeping busy, it happens to e
 Batch 29 (22 December 2026): banter and goodbyes, 32 lists, grow by eight lines each, most to about twenty, and the things teased about (`banter_thing`, `banter_look`) by eight. Caught on the way: "a umbrella" (now a brolly), and plurals that "Is that a new {~banter_thing}" can't take (boots, gloves), which the reading test can't see, so they're a flat cap and a tie.
 
 Batch 30 (22 December 2026): comfort and gossip, 39 lists, grow by eight lines each, most to about twenty.
+
+Batch 31 (22 December 2026): heart-to-heart, row and flirt, 49 lists, grow by eight lines each, most to about twenty.
