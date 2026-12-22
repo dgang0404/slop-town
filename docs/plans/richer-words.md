@@ -297,4 +297,34 @@ The owner, 21 December 2026: "can we have a midwest setting as well as this engl
   - **"No, yeah" reassures.** "You don't mind?" "No, yeah, it's fine." Also used to say "no, you're right" and turn to a new point.
   - **It brushes off praise.** "That pie was wonderful." "Yeah, no, it was just a box mix."
   - **Chains.** "Yeah, no, yeah": started one way and turned round, or "I hear you, but no, actually yes". The final word still decides, and a chain sounds warm and a little flustered.
-  - **In the game:** these go in the Midwest's word lists for answers (yes, no, reassuring, turning down, taking a compliment), chosen to fit what the line actually says, so a "yeah, no" never opens a plain yes. Seeded per person: some say it all the time, some never, and outgoing or anxious people more. The same pattern is ready for any other region that wants it.
+  - **Many forms, each with its own meaning** (owner, 22 December 2026: "it has like 20, maybe more, ways of doing it and they mean different things"). Gathered from Midwest guides and talk, which are informal and don't always agree; the owner corrects any that are wrong. Tone (drawn out, quick, a sigh) changes them too, so the game picks a form from what the person means, never the other way round:
+
+    | Said | Means | Said when |
+    |---|---|---|
+    | No, yeah | Yes | Agreeing, often after a worry or a question put negatively |
+    | No, yeah, for sure | Definitely yes | Happy to, no trouble |
+    | No, yeah, absolutely | A strong yes | Keen agreement |
+    | No, yeah, totally | Yes, I agree completely | Agreeing with an opinion |
+    | Yeah, no, for sure | Definitely yes (the "for sure" decides) | Agreeing warmly |
+    | Yeah, no, totally | Yes, agreed | Agreeing with what was said |
+    | Oh, yeah (drawn out) | Yes, very much | Something obvious or good |
+    | You bet / you betcha | Yes, happy to | Being asked a favour, or thanked |
+    | Yeah, yeah, for sure | Yes, eagerly | Quick agreement |
+    | Yeah, no, yeah | Sorry, but yes | A yes the speaker isn't glad to give |
+    | Yeah, no, I s'pose | A reluctant yes | Giving in |
+    | Yeah, no | No, softened | Turning something down kindly |
+    | Yeah, no, I don't think so | A polite but firm no | Declining an idea |
+    | Oh, yeah, no | No, on second thought | Thinking it over, then declining |
+    | Yeah... no (with a pause) | A dry no | An idea that's plainly bad |
+    | Oh, no, no, no | No, I couldn't (but ask again) | Turning down an offer, food or payment, expecting a second offer |
+    | No, yeah, no | Oh no, you're fine | Reassuring someone who apologised or worried |
+    | Yeah, no, it's fine | It's fine (and maybe it isn't) | Brushing off a bother, politely |
+    | Yeah, no, it really wasn't | Agreed, it wasn't | Agreeing with something put negatively |
+    | No, no, yeah | No, you're right | Taking back a doubt, agreeing |
+    | Yeah, no, I hear ya | I hear you, but I'm not saying yes | Acknowledging without agreeing |
+    | Yeah, no, I know | I know (a little defensive) | Being reminded of something |
+    | Yeah, yeah, yeah (drawn out) | I don't believe you, or don't care | Brushing someone off |
+    | Ope, yeah, no | Startled, then no | Caught off guard by a request |
+    | Yeah, no, it was nothing | Brushing off thanks or praise | Taking a compliment |
+
+  - **In the game:** these go in the Midwest's word lists for answers by what the answer means (the rows above: yes, a strong yes, a reluctant yes, a soft no, a firm no, an offer turned down to be made again, reassuring, agreeing with a negative, hearing without agreeing, brushing off thanks), chosen to fit what the line actually says, so a "yeah, no" never opens a plain yes. Seeded per person: some say it all the time, some never, and outgoing or anxious people more. The same pattern is ready for any other region that wants it.
