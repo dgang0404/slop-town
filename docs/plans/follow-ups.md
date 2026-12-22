@@ -213,3 +213,5 @@ Batch 39 (22 December 2026): the lists still under twenty (tales, rows' faults, 
 Full check at batch 39 (`ca123a8c`, 22 December 2026): `go test -short ./...` clean. Merged with the plan notes after it, which are docs only.
 
 Batch 40 (22 December 2026): the last stretch to thirty, first half: banter, goodbyes, comfort, dish, flirt, gossip, heart-to-heart and haggle, 71 lists. Caught: "a new new coat", "a overcoat", "a new shoes", "your scarf again", so the things teased about are all single things now (a mac, a gilet, a smock, a boater).
+
+Batch 41 (22 December 2026): the last stretch to thirty, second half: plans, rows, the talk slots, tales and the threads, 107 lists. Caught: "Have a easy one day" (wrong-shaped words in `t_good`, taken out), "the the oldest miner" (names in `thread_us_who` take no "the" of their own), and words that don't sit in their lines though the test can't see it ("We all have weeks like that like that", "What have you seen, then round the square?", "Doing all right, appreciated."), taken out, and "noticed lately lately, round here", which turned up once those were gone.
