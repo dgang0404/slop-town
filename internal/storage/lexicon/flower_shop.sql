@@ -9,7 +9,7 @@ INSERT INTO pattern VALUES
 INSERT INTO shop_ware(kind,list_order,name,least,most) VALUES
  ('florist',4,'spray of heather',3,6);
 INSERT INTO pattern VALUES
- ('flower-busy','This is a bad moment for flowers.'),
+ ('flower-busy','This is {~fl_bad_moment} for flowers.'),
  ('flower-love','{who} takes the {item} with both hands. “My favourite!”'),
  ('flower-yes','{who} smiles and takes the {item}.'),
  ('flower-plain','{who} takes the {item} with a nod.'),

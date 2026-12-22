@@ -59,7 +59,7 @@ func TestLookingForBugs(t *testing.T) {
 				if strings.Contains(effect.message, "never found one before") {
 					firsts++
 				}
-				if want := map[string]string{bugsLoved: "watch it for hours", bugsCreepy: "skin crawls"}[b.bugFeeling(player)]; want != "" && !strings.Contains(effect.message, want) {
+				if want := map[string]string{bugsLoved: "could watch it for", bugsCreepy: "Your skin "}[b.bugFeeling(player)]; want != "" && !strings.Contains(effect.message, want) {
 					t.Fatalf("a find without the player's feeling about it: %q", effect.message)
 				}
 				for _, bug := range b.Bugs {

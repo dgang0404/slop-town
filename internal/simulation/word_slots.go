@@ -205,6 +205,10 @@ func (b *Town) loadSlotLists(pattern func(string) (string, error)) {
 // said on any day, whichever words its word slots drew. A line with no word
 // slot must match as it is said, so "You are in the {workplace}." isn't taken
 // for every place.
+// SaidAs reports whether text is the line id as said, whichever words its
+// slots drew, for the terminal to know a line whose words vary.
+func (b *Town) SaidAs(id, text string) bool { return b != nil && b.saidAs(id, text) }
+
 func (b *Town) saidAs(id, text string) bool {
 	switch body := b.Phrases[id]; {
 	case body == "":

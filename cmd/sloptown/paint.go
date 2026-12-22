@@ -73,7 +73,7 @@ var (
 		`|^ +\d+\. ` + // A numbered choice.
 		`|\b(?:[Tt]ype|[Aa]sk) “[^”]+”` + // Something to type.
 		`|“[^”]*”?` + // Speech.
-		`|You stop waiting\.|You pause your walk\.`)
+		`|You stop waiting\.|You [a-z]+(?: [a-z]+)? your walk\.`) // Pausing a walk, in whichever words.
 	nameWord = regexp.MustCompile(`\p{Lu}[\p{L}-]*`)
 	labels   = func() *regexp.Regexp {
 		var all []string

@@ -9,7 +9,7 @@ func TestSpatialPhrasesLoadFromCatalog(t *testing.T) {
 	if !b.sized() || b.Phrases["spatial-knock-on"] == "" || b.Phrases["spatial-pause-walk"] == "" {
 		t.Fatal("missing spatial wording phrases", b.ContentVersion)
 	}
-	if b.knockOnMessage("door") != "You knock on the door." || b.walkPausedMessage() != "You pause your walk." {
+	if b.knockOnMessage("door") != "You knock on the door." || !b.saidAs("spatial-pause-walk", b.walkPausedMessage()) {
 		t.Fatal("spatial wording")
 	}
 	if b.takeItemMessage("spoon", false) != "You take the spoon." || b.goIntoPlaceMessage("workplace") != "You go into workplace." {
