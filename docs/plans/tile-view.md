@@ -136,6 +136,10 @@ The owner: some people will play mainly on the map, with WASD and the mouse, and
 3. **Pictures for more kinds.** Stairs (up and down), animals by kind (fox, bird, cat and the rest), bugs, and the main kinds of items, not one picture for every item. New art is free/open, like the rest.
 4. **A bigger map.** Zoom in and out, a larger view of the floor, and more of the town in view, for players who live on the map.
 
+### Each fixed thing its own picture (owner, 22 December 2026)
+
+The simulation tells the map what each fixed thing is in a plain word (`look` on a seen thing: toilet, washstand, table, seat, picture, bedside, station, counter, supplies, cupboard, wardrobe, pantry, coop, stand, stage), worked out from the thing's id (`internal/simulation/thing_looks.go`), never how it looks. The page picks a picture by kind and that word (`bench.toilet`, `container.coop`), and falls back to the kind's own picture. Before this, the sink, the armchair and the loo were all a bench, and the cupboard, the coop and the food basket all a box. Checked live in headless Chrome: a home (washstand, bed, seat, toilet, cupboard), the street (coop, stall) and a school (work station, phone, washstand, toilet, cupboard). Next: trees, bushes and flowers out of doors.
+
 ### Sneakers on the map (owner, 22 December 2026)
 
 With the waves pack's sneaking ([mods](mods.md), "Sneaking past slops in the waves"), the map draws people by what its viewer has noticed: a sneaker you haven't noticed isn't drawn, one you're suspicious of is drawn see-through, and once you've noticed them or been hit they're drawn plainly. Your own figure is drawn faded while you sneak unseen, with an eye beside the map (shut, half open, open) for how noticed you are. The page only ever draws what the character perceives, so this is the simulation saying who is noticed and how well; the page draws three strengths of a figure.
