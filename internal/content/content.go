@@ -289,11 +289,18 @@ func Load(dirs []string) ([]simulation.Pack, error) {
 
 // Compose loads the chosen packs and applies them to the base game's lists.
 func Compose(dirs []string) (*simulation.TownContent, error) {
+	return ComposeWithWords(dirs, nil)
+}
+
+// ComposeWithWords is Compose with the townsfolk names read from the word
+// store (pattern is its lookup) as the base the packs' name edits apply to.
+func ComposeWithWords(dirs []string, pattern func(string) (string, error)) (*simulation.TownContent, error) {
 	packs, err := Load(dirs)
 	if err != nil {
 		return nil, err
 	}
-	return simulation.ComposeContent(packs)
+	given, family := simulation.NamesFromWords(pattern)
+	return simulation.ComposeContentWithNames(packs, given, family)
 }
 
 // SearchDirs are where packs named by ID are found, in order: packs the

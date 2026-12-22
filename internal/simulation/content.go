@@ -31,7 +31,7 @@ const (
 	ListChange  = "change"
 	ListReplace = "replace"
 
-	maxListEntries = 200
+	maxListEntries = 420
 )
 
 // PackRef names one content pack and its version.
@@ -119,12 +119,22 @@ func ValidPackID(id string) bool { return len(id) <= 64 && contentID.MatchString
 
 // ComposeContent applies packs, in order, to the base game's lists.
 func ComposeContent(packs []Pack) (*TownContent, error) {
+	return ComposeContentWithNames(packs, nil, nil)
+}
+
+// ComposeContentWithNames applies packs to the base game's lists, with the
+// townsfolk names given (the word store's, from NamesFromWords) as the base
+// for the packs' name edits. Nil names are the shorter lists in town.go.
+func ComposeContentWithNames(packs []Pack, given, family []NameEntry) (*TownContent, error) {
+	if len(given) == 0 || len(family) == 0 {
+		given, family = givenNames, familyNames
+	}
 	c := &TownContent{
 		BasementReasons: slices.Clone(basementReasons),
 		QuestWants:      slices.Clone(questWants),
 		Keepsakes:       slices.Clone(keepsakes),
-		GivenNames:      slices.Clone(givenNames),
-		FamilyNames:     slices.Clone(familyNames),
+		GivenNames:      slices.Clone(given),
+		FamilyNames:     slices.Clone(family),
 		StreetNames:     slices.Clone(streetNames),
 		Businesses:      slices.Clone(businessKinds),
 		Settings:        slices.Clone(settingLines),

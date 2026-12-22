@@ -399,6 +399,7 @@ type Town struct {
 	Home                 *Home                   `json:",omitempty"` // The player's place to live, on a floor of its own.
 	Quests               []Quest                 `json:",omitempty"` // Residents' requests and what they give back.
 	Content              *TownContent            `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
+	Names                *NameLists              `json:",omitempty"` // The word store's townsfolk names, when no pack set them (town.go).
 	Town                 string                  `json:",omitempty"` // The size of town the player chose: village, town or custom.
 	Population           int                     `json:",omitempty"` // How many residents live in town, the four included.
 	Homes                []Home                  `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
@@ -625,6 +626,11 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		err = b.applyStreetBusinesses(setup)
 	}
 	if err == nil && b != nil && setup.Town != "" {
+		if setup.Content == nil {
+			if given, family := NamesFromWords(setup.Phrases); given != nil {
+				b.Names = &NameLists{Given: given, Family: family}
+			}
+		}
 		if err := b.addTownsfolk(setup.Town, setup.Population); err != nil { // Before the stats, so everyone gets them.
 			return nil, err
 		}

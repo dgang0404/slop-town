@@ -47,13 +47,14 @@ func check(name string, release bool) (content.Manifest, error) {
 		if err != nil {
 			return m, err
 		}
-		lists, err := content.Compose(dirs)
+		lists, err := content.ComposeWithWords(dirs, lexicon.Pattern)
 		if err == nil && len(p.Words) > 0 {
 			err = simulation.CheckWordLists(lexicon.Pattern, lists)
 		}
 		return m, err
 	}
-	lists, err := simulation.ComposeContent([]simulation.Pack{p})
+	given, family := simulation.NamesFromWords(lexicon.Pattern)
+	lists, err := simulation.ComposeContentWithNames([]simulation.Pack{p}, given, family)
 	if err == nil && len(p.Words) > 0 {
 		err = simulation.CheckWordLists(lexicon.Pattern, lists)
 	}

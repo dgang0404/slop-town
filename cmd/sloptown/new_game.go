@@ -327,7 +327,7 @@ func composePacks(packs []string) (*simulation.TownContent, error) {
 	if err != nil {
 		return nil, err
 	}
-	return content.Compose(dirs)
+	return content.ComposeWithWords(dirs, lexicon.Pattern)
 }
 
 func (p *newGamePicks) menu(choices []newGameChoice) []menuChoice {

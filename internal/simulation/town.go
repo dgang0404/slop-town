@@ -117,9 +117,49 @@ func populationRange(size string) (least, most int) {
 	return 0, 0
 }
 
+// NameLists are the townsfolk names a town without packs drew from the
+// word store, kept with the save so later draws (children, stories) match.
+type NameLists struct {
+	Given, Family []NameEntry
+}
+
+// NamesFromWords reads the townsfolk names kept in the word store
+// (words-given_names and words-family_names, names.sql), or nil.
+func NamesFromWords(pattern func(string) (string, error)) (given, family []NameEntry) {
+	read := func(id string) []NameEntry {
+		body, err := pattern(wordListPrefix + id)
+		if err != nil {
+			return nil
+		}
+		var names []NameEntry
+		seen := map[string]bool{}
+		for name := range strings.SplitSeq(body, "|") {
+			name = strings.TrimSpace(name)
+			key := strings.ToLower(name)
+			if name == "" || seen[key] || !ValidPackID(key) || len(names) == maxListEntries {
+				continue
+			}
+			seen[key] = true
+			names = append(names, NameEntry{ID: key, Name: name})
+		}
+		return names
+	}
+	if pattern == nil {
+		return nil, nil
+	}
+	given, family = read("given_names"), read("family_names")
+	if len(given) == 0 || len(family) == 0 {
+		return nil, nil
+	}
+	return given, family
+}
+
 func (b *Town) givenNameList() []NameEntry {
 	if b.Content != nil && len(b.Content.GivenNames) > 0 {
 		return b.Content.GivenNames
+	}
+	if b.Names != nil && len(b.Names.Given) > 0 {
+		return b.Names.Given
 	}
 	return givenNames
 }
@@ -127,6 +167,9 @@ func (b *Town) givenNameList() []NameEntry {
 func (b *Town) familyNameList() []NameEntry {
 	if b.Content != nil && len(b.Content.FamilyNames) > 0 {
 		return b.Content.FamilyNames
+	}
+	if b.Names != nil && len(b.Names.Family) > 0 {
+		return b.Names.Family
 	}
 	return familyNames
 }
