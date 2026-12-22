@@ -952,6 +952,37 @@ document.addEventListener("keydown", event => {
 });
 el("show-credits").onclick = () => el("credits").showModal();
 
+// Zoom and the big map (tile-view.md, "Everything seen gets a tile", 4), for
+// players who live on the map. The browser keeps them: they're how this page
+// is shown, not part of the game.
+const zooms = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5];
+let zoom = zooms.indexOf(Number(localStorage.getItem("slop-map-zoom"))) >= 0 ? Number(localStorage.getItem("slop-map-zoom")) : 1;
+function setZoom(step) {
+  const at = zooms.indexOf(zoom);
+  zoom = zooms[Math.max(0, Math.min(zooms.length - 1, at + step))];
+  el("map").style.setProperty("--zoom", zoom);
+  el("zoom-out").disabled = zoom === zooms[0];
+  el("zoom-in").disabled = zoom === zooms[zooms.length - 1];
+  localStorage.setItem("slop-map-zoom", String(zoom));
+  centerPlayer();
+}
+function setBigMap(on) {
+  document.querySelector("main").classList.toggle("big-map", on);
+  el("big-map").setAttribute("aria-pressed", String(on));
+  localStorage.setItem("slop-big-map", on ? "1" : "");
+  centerPlayer();
+}
+el("zoom-out").onclick = () => setZoom(-1);
+el("zoom-in").onclick = () => setZoom(1);
+el("big-map").onclick = () => setBigMap(el("big-map").getAttribute("aria-pressed") !== "true");
+el("field").addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(-1); }
+  if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(1); }
+});
+setZoom(0);
+setBigMap(localStorage.getItem("slop-big-map") === "1");
+
 const main = document.querySelector("main");
 document.querySelector(".sections").onclick = event => {
   const button = event.target.closest("button");

@@ -37,7 +37,15 @@ button:disabled { opacity: .5; cursor: default }
 .heading span, .map-bar span { font: 14px monospace; color: var(--muted) }
 #field { overflow: auto; background: #111a17; padding: 10px; scrollbar-color: #536258 #19221f }
 #field:focus-visible { outline-offset: -3px }
-#map { width: max-content; margin: auto; background: #1a2420; --cell: clamp(32px, 3.6vw, 46px) }
+#map { width: max-content; margin: auto; background: #1a2420; --cell: calc(clamp(32px, 3.6vw, 46px) * var(--zoom, 1)) }
+.map-bar .zoom { display: flex; gap: 4px }
+.map-bar .zoom button { padding: 4px 10px }
+main.big-map { grid-template-columns: minmax(0, 5fr) minmax(200px, 1fr) }
+main.big-map.with-terminal { grid-template-columns: minmax(0, 2.4fr) minmax(200px, .6fr) minmax(0, 1fr) }
+main.big-map.with-game { grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr) minmax(180px, .8fr) }
+main.big-map.with-terminal.with-game { grid-template-columns: minmax(0, 2fr) minmax(220px, .9fr) minmax(180px, .6fr) minmax(0, 1fr) }
+main.big-map #maps { grid-template-rows: minmax(0, 1fr) }
+main.big-map #maps .minimap { display: none }
 .row { display: flex }
 .cell { flex: none; width: var(--cell); height: var(--cell); border: 1px solid #39463c; padding: 3px; background: #303d33; display: grid; grid-auto-rows: minmax(0, 1fr); place-items: center; gap: 1px; overflow: hidden }
 .cell.fog { border-color: #222d28; background: #222d28 }

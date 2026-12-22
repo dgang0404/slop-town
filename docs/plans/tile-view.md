@@ -148,3 +148,5 @@ Everyone's own figure, built the same day: 24 ordinary people from the same CC0 
 
 Change 2, first part, built the same day: a bug let go lingers where it was let go for the 1 to 4 minutes a bug just found does, so it shows on the map and can be caught again; the same for townsfolk. Test: `TestABugLetGoStaysOnTheMap`. Still to come: a caught bug shown while held or set down in its jar.
 
+Change 4, built the same day: zoom out and in (− and + by the map, or the keys − and + on the map; half size to two and a half times), and **Big map**, which gives the map most of the page and drops the small town map, in every layout (with the terminal, the game window, or both). The browser remembers both; they're how the page is shown, not part of the game. Checked live in headless Chrome on a new village (seed 42): the map drew, zoom went to 1.5, the big map gave the map 850 of 1,500 pixels across and the full height, `figure 3` drew the third figure, and the page showed no error.
+
