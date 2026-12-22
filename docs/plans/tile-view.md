@@ -136,6 +136,10 @@ The owner: some people will play mainly on the map, with WASD and the mouse, and
 3. **Pictures for more kinds.** Stairs (up and down), animals by kind (fox, bird, cat and the rest), bugs, and the main kinds of items, not one picture for every item. New art is free/open, like the rest.
 4. **A bigger map.** Zoom in and out, a larger view of the floor, and more of the town in view, for players who live on the map.
 
+### Sneakers on the map (owner, 22 December 2026)
+
+With the waves pack's sneaking ([mods](mods.md), "Sneaking past slops in the waves"), the map draws people by what its viewer has noticed: a sneaker you haven't noticed isn't drawn, one you're suspicious of is drawn see-through, and once you've noticed them or been hit they're drawn plainly. Your own figure is drawn faded while you sneak unseen, with an eye beside the map (shut, half open, open) for how noticed you are. The page only ever draws what the character perceives, so this is the simulation saying who is noticed and how well; the page draws three strengths of a figure.
+
 ### Everyone's own figure (owner, 22 December 2026)
 
 The tile set has about 24 ordinary-looking people (CC0, the same pack). Each townsperson gets one by the seed, so the map isn't a crowd of the same figure. The player picks theirs in the new-game menu and can change it later with a setting (chosen by the question tool); the choice is kept in the save. Armoured, magical and bony figures are left for packs.
