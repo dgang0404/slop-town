@@ -211,3 +211,5 @@ Batch 38 (22 December 2026): the thread lines, 63 lists, grow by up to ten lines
 Batch 39 (22 December 2026): the lists still under twenty (tales, rows' faults, plans, a few threads, and every talk slot `t_`), 40 lists, grow to about thirty. Caught: "taken in in the square" (dropped "taken in" from `t_seen`), "You always always have to be right" (now "have to be right every time"), and a line starting with a lowercase dish ("stuffed peppers? Where did you learn that?", now "Where did you learn to make {~thread_dish}?").
 
 Full check at batch 39 (`ca123a8c`, 22 December 2026): `go test -short ./...` clean. Merged with the plan notes after it, which are docs only.
+
+Batch 40 (22 December 2026): the last stretch to thirty, first half: banter, goodbyes, comfort, dish, flirt, gossip, heart-to-heart and haggle, 71 lists. Caught: "a new new coat", "a overcoat", "a new shoes", "your scarf again", so the things teased about are all single things now (a mac, a gilet, a smock, a boater).
