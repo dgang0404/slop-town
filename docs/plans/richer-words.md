@@ -267,6 +267,10 @@ The owner: "I thought we could have lived in the town as an option, not just be 
 - Seed 42's village now draws a local, so `TestThePreview` expects the local's opening there.
 - Checks: `TestALocal` (simulation), `TestPickingALocal` (terminal).
 
+### Lists of 10–50+ words, and the AI test (owner, 21 December 2026)
+
+The aim for talk grows: lots of word choices and lines, deep follow-up with conversation loops, nested slots, and slot lists of 10–50+ words where lines are seen often (up from 8–12). The test: an AI agent living in a huge town among other AI agents, able to talk only through Slop Town's conversation, should be able to say what it means. Long lists stay coherent by being tagged (rough, warm, old-timey, by mood) rather than piling up near-synonyms. Having more things to say (topics, acts and follow-up loops) is its own plan: [rich talk](rich-talk.md).
+
 ## Slang and emojis (owner, 21 December 2026)
 
 The owner: "I haven't seen very much slang; also emojis in conversation could help spice things up, but emojis on/off should be in the settings." Answered by the question tool the same day:
