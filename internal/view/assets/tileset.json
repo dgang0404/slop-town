@@ -115,6 +115,46 @@
       "label": "Graveyard ground",
       "image": "5-0.png",
       "color": "#788668"
+    },
+    "animal": {
+      "label": "Animal",
+      "image": "29-7.png",
+      "color": "#c8a878"
+    },
+    "animal.fox": {
+      "label": "Fox",
+      "image": "31-7.png",
+      "color": "#e0884a"
+    },
+    "animal.sparrow": {
+      "label": "Sparrow",
+      "image": "26-7.png",
+      "color": "#b89a70"
+    },
+    "animal.pigeon": {
+      "label": "Pigeon",
+      "image": "26-7.png",
+      "color": "#a0a8b8"
+    },
+    "animal.squirrel": {
+      "label": "Squirrel",
+      "image": "31-8.png",
+      "color": "#b07850"
+    },
+    "bug": {
+      "label": "Bug",
+      "image": "26-5.png",
+      "color": "#9ccf6a"
+    },
+    "stairs.up": {
+      "label": "Stairs up",
+      "image": "2-6.png",
+      "color": "#d9ceb2"
+    },
+    "stairs.down": {
+      "label": "Stairs down",
+      "image": "2-6-mirror.png",
+      "color": "#a89e86"
     }
   }
 }
