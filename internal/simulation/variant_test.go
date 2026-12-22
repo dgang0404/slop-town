@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -70,8 +71,17 @@ func wordingsOf(b *Town, id string) []string {
 // saysAny reports whether a message says one of a reply's wordings.
 func saysAny(b *Town, message, id string) bool {
 	for _, w := range wordingsOf(b, id) {
-		if w != "" && strings.Contains(message, w) {
-			return true
+		switch {
+		case w == "":
+		case !strings.Contains(w, "{~"):
+			if strings.Contains(message, w) {
+				return true
+			}
+		default: // A template: any of its words in its slots.
+			anchored := b.slotMatcher(w).String()
+			if regexp.MustCompile(anchored[1 : len(anchored)-1]).MatchString(message) {
+				return true
+			}
 		}
 	}
 	return false
@@ -79,7 +89,9 @@ func saysAny(b *Town, message, id string) bool {
 
 // isAny reports whether text is exactly one of a reply's wordings.
 func isAny(b *Town, text, id string) bool {
-	return text != "" && slices.Contains(wordingsOf(b, id), text)
+	return text != "" && slices.ContainsFunc(wordingsOf(b, id), func(w string) bool {
+		return w == text || strings.Contains(w, "{~") && b.slotMatcher(w).MatchString(text)
+	})
 }
 
 // A wording never changes what a reply does: thanks stay thanks, and nothing

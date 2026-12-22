@@ -97,7 +97,7 @@ func TestMakingPhrases(t *testing.T) {
 	if !c.town.sized() || c.town.Phrases["recap-empty"] == "" {
 		t.Fatal("missing journal recap phrases")
 	}
-	if RecapEmpty(c.town) != "Nothing much has happened today." {
+	if !c.town.saidAs("recap-empty", RecapEmpty(c.town)) {
 		t.Fatal("recap empty phrase")
 	}
 	if !c.town.sized() || c.town.Phrases["recap-voice-low-quiet-morning"] == "" {
