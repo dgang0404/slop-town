@@ -126,3 +126,12 @@ In Chrome, a browser command read the clock, a grouped Walk to targeted an obser
 ## No banner while playing (13 December 2026)
 
 The owner's decision: the game's name isn't shown on the page while playing. "Slop Town" stays as the browser tab's title. The top bar keeps just the clock and a smaller Art credits button, which gives the panels about 40 pixels more. Checked in headless Chrome at 1300 and 420 pixels wide; `go test ./internal/view/` passed.
+
+## Everything seen gets a tile (owner, 22 December 2026)
+
+The owner: some people will play mainly on the map, with WASD and the mouse, and use the terminal only to read. So what the character notices must show on the map, not only in the words. The owner saw a fox and no tile appeared, and bugs and small things leave nothing behind. Four changes, built in this order (roadmap step 9, started 22 December 2026):
+
+1. **Sightings on the map.** An animal or a bug the character has seen shows on the square where they saw it, for as long as the sighting lasts, then goes. Only what this character noticed: a missed roll shows nothing, and a good roll on look closer can bring up a tile that wasn't there. The simulation still reasons about places; the square is just where it was seen. Townsfolk see by the same rules; only the player's map draws it.
+2. **What you drop or let go stays visible.** A dropped item already shows. A bug let go shows on its square until it wanders off; a caught bug shows while held or set down in its jar.
+3. **Pictures for more kinds.** Stairs (up and down), animals by kind (fox, bird, cat and the rest), bugs, and the main kinds of items, not one picture for every item. New art is free/open, like the rest.
+4. **A bigger map.** Zoom in and out, a larger view of the floor, and more of the town in view, for players who live on the map.
