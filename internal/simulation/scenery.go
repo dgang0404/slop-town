@@ -49,12 +49,25 @@ func (b *Town) addScenery() {
 	open := func(x, y int) bool {
 		return y >= 0 && y < len(b.Cells) && x >= 0 && x < len(b.Cells[y]) && !b.Cells[y][x].Wall && b.Cells[y][x].SpaceID == b.StreetID
 	}
-	door := func(x, y int) bool { return open(x, y) && !plan.isWalk(CellPosition{FloorID: b.FloorID, X: x, Y: y}) }
+	offWalk := func(x, y int) bool { return open(x, y) && !plan.isWalk(CellPosition{FloorID: b.FloorID, X: x, Y: y}) }
+	// The street's real doors, but not a graveyard's gate: a pack that brings
+	// the graveyard doesn't move a tree (graveyard.go).
+	gate := ""
+	if g := b.graveyard(); g != nil {
+		gate = g.Door
+	}
+	doors := map[[2]int]bool{}
+	for id, e := range b.Entities {
+		if e.Kind == Door && id != gate && e.Placement.HolderID == "" && e.Placement.Cell.FloorID == b.FloorID {
+			doors[[2]int{e.Placement.Cell.X, e.Placement.Cell.Y}] = true
+		}
+	}
+	door := func(x, y int) bool { return doors[[2]int{x, y}] }
 	start := b.Entities[b.playerID()].Placement.Cell
 	for y, row := range b.Cells {
 		for x := range row {
 			at := CellPosition{FloorID: b.FloorID, X: x, Y: y}
-			if !open(x, y) || door(x, y) || at == start || plan.steep(at) || plan.onBridge(at) {
+			if !open(x, y) || offWalk(x, y) || door(x, y) || at == start || plan.steep(at) || plan.onBridge(at) {
 				continue
 			}
 			nearDoor := false
