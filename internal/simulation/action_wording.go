@@ -417,6 +417,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 		b.Phrases[id] = body
 	}
 	b.loadLookLists(setup.Phrases) // looks.go
+	b.loadSlotLists(setup.Phrases) // word_slots.go
 	return nil
 }
 

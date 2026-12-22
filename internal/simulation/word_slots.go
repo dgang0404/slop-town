@@ -176,6 +176,31 @@ func (b *Town) slotWordPattern(word string, depth int) string {
 	return re.String()
 }
 
+// loadSlotLists reads every word list a loaded line names, and the lists
+// those lists name in turn, so a new line's lists load without being added to
+// wordListNames by hand. A list the catalog lacks stays out: its slot says the
+// list's own name, as wordList does.
+func (b *Town) loadSlotLists(pattern func(string) (string, error)) {
+	queue := make([]string, 0, len(b.Phrases))
+	for _, body := range b.Phrases {
+		queue = append(queue, body)
+	}
+	for len(queue) > 0 {
+		body := queue[len(queue)-1]
+		queue = queue[:len(queue)-1]
+		for _, name := range slotNames(body) {
+			id := wordListPrefix + name
+			if _, ok := b.Phrases[id]; ok {
+				continue
+			}
+			if list, err := pattern(id); err == nil {
+				b.Phrases[id] = list
+				queue = append(queue, list)
+			}
+		}
+	}
+}
+
 // slotNames are the lists a line's slots draw on, in order.
 func slotNames(text string) []string {
 	var names []string

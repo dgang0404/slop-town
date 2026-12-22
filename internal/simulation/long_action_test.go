@@ -43,8 +43,8 @@ func TestRestingTakesAQuarterHour(t *testing.T) {
 	if len(results) != 15 || c.clock.Tick() != 15 {
 		t.Fatal(len(results), c.clock.Tick())
 	}
-	if !strings.HasPrefix(results[0].Message, "You sit down ") || results[0].Busy || results[1].Message != "You keep resting." || !results[1].Busy ||
-		results[14].Message != "You finish resting." || !results[14].Busy {
+	if !strings.HasPrefix(results[0].Message, "You sit down ") || results[0].Busy || !c.town.slotMatcher(c.town.Phrases["long-keep-resting"]).MatchString(results[1].Message) || !results[1].Busy ||
+		!c.town.slotMatcher(c.town.Phrases["long-finish-resting"]).MatchString(results[14].Message) || !results[14].Busy {
 		t.Fatal(results[0], results[1], results[14])
 	}
 	me := c.town.Entities[player]
@@ -99,10 +99,10 @@ func TestMakingTakesTheTasksMinutes(t *testing.T) {
 	// Someone introducing themselves would stop it; choosing it again
 	// carries on to the end.
 	watered := runLong(t, w, player, ActionWater, ActionArgs{Target: "town/mint"})
-	for try := 0; try < 4 && watered[len(watered)-1].Message != "You finish watering."; try++ { // Each newcomer stops it again.
+	for try := 0; try < 4 && !c.town.slotMatcher(c.town.Phrases["long-finish-watering"]).MatchString(watered[len(watered)-1].Message); try++ { // Each newcomer stops it again.
 		watered = append(watered, runLong(t, w, player, ActionWater, ActionArgs{Target: "town/mint"})...)
 	}
-	if len(watered) < 5 || watered[0].Message != "You water the mint planter using its spout." || watered[len(watered)-1].Message != "You finish watering." ||
+	if len(watered) < 5 || watered[0].Message != "You water the mint planter using its spout." || !c.town.slotMatcher(c.town.Phrases["long-finish-watering"]).MatchString(watered[len(watered)-1].Message) ||
 		w.town.Entities["town/mint"].Growth.WateredTick != 1 {
 		t.Fatal(len(watered), watered[len(watered)-1].Message)
 	}
@@ -142,11 +142,11 @@ func TestBeingAddressedStopsALongAction(t *testing.T) {
 		before.Entities[id] = e
 	}
 	busy, more, stop := c.town.trackLongAction(&before, player, ActionRest, 0, 2, true)
-	if !busy || more || stop != "\nYou stop resting." {
+	if !busy || more || !strings.HasPrefix(stop, "\n") || !c.town.slotMatcher(c.town.Phrases["long-stop-resting"]).MatchString(stop[1:]) {
 		t.Fatal(busy, more, stop)
 	}
 	// Resting again carries on for the rest of the quarter hour.
-	if more := runLong(t, c, player, ActionRest, ActionArgs{}); !more[0].Busy || c.clock.Tick() != 15 || more[len(more)-1].Message != "You finish resting." {
+	if more := runLong(t, c, player, ActionRest, ActionArgs{}); !more[0].Busy || c.clock.Tick() != 15 || !c.town.slotMatcher(c.town.Phrases["long-finish-resting"]).MatchString(more[len(more)-1].Message) {
 		t.Fatal(len(more), more[0], c.clock.Tick())
 	}
 }
