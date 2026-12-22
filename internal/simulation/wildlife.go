@@ -102,7 +102,8 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 		if knows {
 			result.message += " " + b.fillPhrase("wild-back", "It's by {haunt} again, where it lives.", map[string]string{"haunt": b.wildHaunt(floor, a.kind)})
 		}
-		e.Watch = &WildWatch{Kind: a.kind, Floor: floor, At: b.now} // Look again to follow it (wildlife_watch.go).
+		spot := b.wildSpot(id, e.Placement.Cell, a.kind)
+		e.Watch = &WildWatch{Kind: a.kind, Floor: floor, At: b.now, Spot: &spot} // Look again to follow it (wildlife_watch.go).
 		result.entity = e
 		break
 	}

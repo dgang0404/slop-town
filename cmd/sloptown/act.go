@@ -88,6 +88,9 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 			choices = append(choices, item)
 		}
 	}
+	if tag == "" {
+		choices = append(choices, sightingChoices(scene, options)...)
+	}
 	for i, c := range choices {
 		if c.items == nil && c.value != "" {
 			choices[i] = eggBunch(c.value, eggs[c.value])
@@ -256,4 +259,35 @@ func (s townSession) openAct(line string, out io.Writer) (actPicker, error) {
 	picker := actPicker{&scene, [][]menuChoice{items}}
 	picker.show(out)
 	return picker, nil
+}
+
+// sightingChoices are the menu's entries for an animal or a bug seen on the
+// map (sightings.go): keep watching the animal, catch or look at the bug.
+func sightingChoices(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
+	var out []menuChoice
+	for _, s := range scene.Sightings {
+		var actions []menuChoice
+		for _, o := range options {
+			if s.Kind == simulation.SightAnimal && o.Action == simulation.ActionWildlife ||
+				s.Kind == simulation.SightBug && o.Action == simulation.ActionBugs && (o.Args.Body == "catch" || o.Args.Body == "") {
+				line := sceneCommand(o, scene)
+				actions = append(actions, menuChoice{label: noted(line, scene.Difficulty, scene.WorkBench), value: line, of: s.Name})
+			}
+		}
+		if len(actions) > 0 {
+			out = append(out, menuChoice{label: s.Name + "…", items: actions, of: s.Name})
+		}
+	}
+	for _, o := range options { // The stairs on the map: up from the foot, down from the head.
+		if o.Action != simulation.ActionMove || o.Args.Direction != simulation.Up && o.Args.Direction != simulation.Down {
+			continue
+		}
+		name := simulation.StairsUp
+		if o.Args.Direction == simulation.Down {
+			name = simulation.StairsDown
+		}
+		line := sceneCommand(o, scene)
+		out = append(out, menuChoice{label: name + "…", items: []menuChoice{{label: noted(line, scene.Difficulty, scene.WorkBench), value: line, of: name}}, of: name})
+	}
+	return out
 }

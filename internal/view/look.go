@@ -66,7 +66,10 @@ func Looks(squares simulation.SquareView, people []simulation.MapTag, options []
 				if t.State != "" && t.State != simulation.StateStanding {
 					label += ", " + strings.ReplaceAll(strings.Replace(t.State, "at_table", "at the table", 1), "_", " ")
 				}
-				if t.Detail != simulation.DetailYou && !slices.Contains(look.Things, t.Name) {
+				onIt := x == squares.You.X && y == squares.You.Y
+				if t.Kind == simulation.KindStairs && !onIt {
+					// From further off a click walks there, like any open square.
+				} else if t.Detail != simulation.DetailYou && !slices.Contains(look.Things, t.Name) {
 					look.Things = append(look.Things, t.Name)
 				}
 				if count[label]++; count[label] == 1 {

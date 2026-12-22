@@ -38,6 +38,7 @@ type WildWatch struct {
 	Floor string
 	Step  int
 	At    int64
+	Spot  *CellPosition `json:",omitempty"` // The square it was seen on, for the map (sightings.go).
 }
 
 // hauntKey names an animal's haunt on a street, as someone knows it.
