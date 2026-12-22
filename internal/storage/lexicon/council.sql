@@ -22,7 +22,7 @@ INSERT INTO pattern VALUES
 -- The meetings (council_meeting.go).
 INSERT INTO pattern VALUES
  ('council-open','{chair} opens the meeting of {council}.'),
- ('council-close','The meeting is closed, and chairs scrape back.'),
+ ('council-close','The meeting is closed, and chairs {~c_scrape} back.'),
  ('council-raise','{chair} puts it to the meeting: {matter}.'),
  ('council-matter-carrier','another carrier for {place}, whose deliveries keep going wrong'),
  ('council-matter-wages-up','raising the town''s wages a step'),
@@ -34,10 +34,10 @@ INSERT INTO pattern VALUES
  ('council-no-hands','Too few of the council are here to decide it. It waits for another night.'),
  ('council-say-for','Speak for it'),
  ('council-say-against','Speak against it'),
- ('council-sit','You find a seat and listen.'),
+ ('council-sit','You find a {~c_seat} and listen.'),
  ('council-now','They''re on {matter}.'),
- ('council-you-for','You stand and speak for it. Heads turn.'),
- ('council-you-against','You stand and speak against it. Heads turn.'),
+ ('council-you-for','You stand and speak for it. {~c_heads}.'),
+ ('council-you-against','You stand and speak against it. {~c_heads}.'),
  ('fail-council','There''s no meeting here just now.'),
  ('fail-council-speak','It isn''t the time to speak to that.'),
  ('council-command-note','sit in on the council''s meeting, or speak for or against what''s put to it');
@@ -54,7 +54,7 @@ INSERT INTO pattern VALUES
  ('council-raise-own-none','{chair} says their own seat has come up, and nobody stands for it.'),
  ('council-stands-says','{name} stands and says why the seat should be theirs.'),
  ('council-say-self','Say why the seat should be yours'),
- ('council-you-self','You stand and say why the seat should be yours. Heads turn.'),
+ ('council-you-self','You stand and say why the seat should be yours. {~c_heads}.'),
  ('council-seat-gone','The seat was settled already.'),
  ('council-seat-empty','Nobody stands for it, and the seat stands empty for now.'),
  ('council-seat-kept','Nobody stands against {name}, who keeps the seat.'),

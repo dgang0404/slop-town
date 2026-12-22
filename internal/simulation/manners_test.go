@@ -51,7 +51,7 @@ func TestSympathyForTheGrieving(t *testing.T) {
 		}
 		warmth := b.Entities[who].Affection[player]
 		r := sayTo(t, c, who, "sorry", choices[0].Line)
-		if r.Status != "accepted" || !strings.Contains(r.Message, b.griefReply(player, who, b.Mystery.Victim)) || strings.Contains(r.Message, "Thank") {
+		if r.Status != "accepted" || !saysAGriefReply(c.town, who, r.Message) || strings.Contains(r.Message, "Thank") {
 			t.Fatal(seed, r)
 		}
 		if got := c.town.Entities[who].Affection[player]; (got <= warmth) != (b.griefWay(who) == griefRaw) {
@@ -88,4 +88,23 @@ func TestBrokenMannersAreRejected(t *testing.T) {
 			t.Fatal(name, "was accepted")
 		}
 	}
+}
+
+// saysAGriefReply reports whether message holds one of the grieving person's
+// answers, with whichever words its slots drew.
+func saysAGriefReply(b *Town, who, message string) bool {
+	ids := []string{"condole-reply-parent", "condole-reply-child", "condole-reply-partner"}
+	for i := range griefReplyFallbackByWay[b.griefWay(who)] {
+		ids = append(ids, griefReplyPhraseID(b.griefWay(who), i))
+	}
+	for _, line := range strings.Split(message, "\n") {
+		_, said, ok := strings.Cut(line, "replies, “")
+		said = strings.TrimSuffix(said, "”")
+		for _, id := range ids {
+			if ok && b.saidAs(id, said) {
+				return true
+			}
+		}
+	}
+	return false
 }

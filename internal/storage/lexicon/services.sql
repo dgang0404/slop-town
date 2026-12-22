@@ -54,15 +54,15 @@ INSERT INTO slot_word VALUES
  ('phrase','keepsake','a worn marking gauge','{"place":"builders-yard"}');
 
 INSERT INTO pattern VALUES
- ('bucket-drill-bell','The practice bell rings. The bucket drill is outside the station.'),
+ ('bucket-drill-bell','The practice bell {~b_rings}. The bucket drill is {~b_outside} the station.'),
  ('bucket-drill-start','You ring the practice bell for a bucket drill outside.'),
- ('bucket-drill-ready','Buckets stand in a line outside for the drill.'),
- ('bucket-drill-pass','You pass a full bucket down the line.'),
- ('bucket-drill-slip','Water sloshes over your cuffs. Try that pass again.'),
- ('bucket-drill-done','The last bucket reaches the far end. The drill is over.'),
+ ('bucket-drill-ready','Buckets {~b_stand} in a line outside for the drill.'),
+ ('bucket-drill-pass','You pass a {~b_full} bucket down the line.'),
+ ('bucket-drill-slip','Water {~b_sloshes} over your cuffs. Try that pass again.'),
+ ('bucket-drill-done','The last bucket {~b_reaches} the far end. The drill is over.'),
  ('bucket-drill-watch','You watch how the buckets change hands, one handle at a time.'),
- ('bucket-drill-seen','Someone passes a bucket along the practice line.'),
- ('bucket-drill-shaken','The sudden clang leaves you a little shaky.'),
+ ('bucket-drill-seen','Someone {~b_passes} a bucket along the practice line.'),
+ ('bucket-drill-shaken','The sudden {~b_clang} leaves you a little shaky.'),
  ('bucket-drill-wait','There is no drill for you to do here just now.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('drill start','ring the practice bell while on shift'),
@@ -99,6 +99,6 @@ INSERT INTO pattern VALUES
  ('yard-fit-plumber','You find the joint where the water is seeping through.|You turn the collar a little further.|You ease the pipe into its support.|You wipe the joint dry and watch for a bead of water.'),
  ('yard-fit-electrician','You take down the faulty porch light.|You seat a fitting against the wall.|You tighten a screw on the lamp housing.|You check the cover sits firmly on the light.'),
  ('yard-last','One last check and the job at {address} is done.'),
- ('bucket-drill-hand','You catch the handle and swing the bucket on.'),
- ('bucket-drill-steady','You steady the rim and pass the bucket along.'),
- ('bucket-drill-splash','A splash lands on your shoes. You reach for the handle again.');
+ ('bucket-drill-hand','You {~b_catch} the handle and swing the bucket on.'),
+ ('bucket-drill-steady','You steady the rim and pass the bucket {~b_along}.'),
+ ('bucket-drill-splash','A splash lands on your {~b_shoes}. You reach for the handle again.');
