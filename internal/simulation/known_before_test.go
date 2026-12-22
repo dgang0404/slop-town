@@ -44,7 +44,7 @@ func TestOnEasyEveryoneKnowsThePlayer(t *testing.T) {
 	}
 	// Someone who knows you greets you as an old acquaintance.
 	view, _ := b.Observe(Scope{"town", "main"}, baker)
-	if x := b.answer(player, view, DialogueChoice{Line: SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, Words: "Hello."}); x.Reply != "Good to see you again." {
+	if x := b.answer(player, view, DialogueChoice{Line: SpeechLine{Topic: "greeting", Intent: "greet", Tone: "warm"}, Words: "Hello."}); !b.saidAs("reply-greet-known", x.Reply) {
 		t.Fatal(x.Reply)
 	}
 	// The table counts the player as familiar company.
