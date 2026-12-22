@@ -50,3 +50,34 @@ func TestSightingsShowOnTheMap(t *testing.T) {
 		t.Fatal("still on the map after it's gone", fox, bug)
 	}
 }
+
+// A bug let go stays on the map where it was let go, a little while.
+func TestABugLetGoStaysOnTheMap(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownTown, 0, -1, nil)
+	b := c.town
+	me := b.playerID()
+	moveTo(b, me, Placement{Cell: b.Homes[0].Outside})
+	key := b.Bugs[0].ID
+	withTraits(b, me, func(e *SpatialEntity) { e.Collecting = &BugCatch{Caught: key} })
+	effect, fail := b.bugAction(me, "let go")
+	if fail != nil {
+		t.Fatal(fail)
+	}
+	b.Entities[me] = effect.entity
+	at := b.Entities[me].Placement.Cell
+	seen := func() []Sighting {
+		scene, err := c.Scene(me)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return scene.Sightings
+	}
+	if got := seen(); len(got) != 1 || got[0].Kind != SightBug || got[0].Cell != at {
+		t.Fatal("the bug let go isn't on the map", got)
+	}
+	b.now = b.Entities[me].Collecting.Until + 1
+	if got := seen(); len(got) != 0 {
+		t.Fatal("still there after it's gone", got)
+	}
+}

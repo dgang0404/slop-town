@@ -146,3 +146,5 @@ Changes 1 and 3, first part: an animal seen stands on a seeded square near whoev
 
 Everyone's own figure, built the same day: 24 ordinary people from the same CC0 sheet, listed under `figures` in tileset.json. The page picks each person's by their ref, and the player's by their choice: `figure` says which you are, `figure 7` picks one, `figure seed` gives it back to the seed. Also in Settings and the new-game menu ("Your figure on the map"). The choice is the save's own, in storage's view settings, never the town's, so the simulation doesn't see it. Tests: `TestYourOwnFigure`, `TestViewSettingsAreKeptInTheSave`.
 
+Change 2, first part, built the same day: a bug let go lingers where it was let go for the 1 to 4 minutes a bug just found does, so it shows on the map and can be caught again; the same for townsfolk. Test: `TestABugLetGoStaysOnTheMap`. Still to come: a caught bug shown while held or set down in its jar.
+

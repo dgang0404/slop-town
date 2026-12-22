@@ -90,6 +90,8 @@ func (b *Town) bugAction(id, move string) (spatialEffect, *actionFailure) {
 		}
 		c.Seen = ""
 	case "let go":
+		// It lingers where it was let go a little, as a bug just found does, so the map shows it (sightings.go).
+		c.Seen, c.At, c.Until = c.Caught, e.Placement.Cell, b.now+b.minutesOf(id, seededNumber{"bug lingers", 1, 4})
 		c.Caught, c.InJar = "", false
 		key = "bug-released"
 	case "keep for a while":
