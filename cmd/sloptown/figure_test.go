@@ -44,3 +44,22 @@ func TestYourOwnFigure(t *testing.T) {
 		t.Fatal("the seed's again", s.figure())
 	}
 }
+
+// The new-game menu shows each figure as it looks on the map (owner, 22
+// December 2026: players should see the figure they pick).
+func TestTheMenuShowsEachFigure(t *testing.T) {
+	f := figureChoice().field(&newGamePicks{})
+	pictures := 0
+	for _, o := range f.Options {
+		if o.Image == "" {
+			continue
+		}
+		pictures++
+		if _, err := os.Stat(filepath.Join("../../internal/view", o.Image)); err != nil {
+			t.Error(o.Label, "has no picture:", err)
+		}
+	}
+	if pictures != view.FigureCount() || pictures == 0 {
+		t.Fatal(pictures, "pictures for", view.FigureCount(), "figures")
+	}
+}

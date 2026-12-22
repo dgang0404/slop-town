@@ -46,6 +46,7 @@ type StartOption struct {
 	Ticked bool   `json:"ticked,omitempty"`
 	Action bool   `json:"action,omitempty"` // A button among the boxes, never ticked.
 	Main   bool   `json:"main,omitempty"`   // The button that goes on.
+	Image  string `json:"image,omitempty"`  // A picture beside the words, such as a figure on the map.
 	// The words in a ticked line that can be flipped for another, each with
 	// a row of its own under it.
 	Slots []StartSlot `json:"slots,omitempty"`

@@ -89,7 +89,15 @@ function fieldBox(field, send) {
     const input = make("input", {type: field.many ? "checkbox" : "radio", name: field.title, checked: !!option.ticked});
     input.dataset.key = option.value;
     input.onchange = () => send(option.value);
-    boxes.append(make("label", {}, input, option.label));
+    const label = make("label", {}, input);
+    if (option.image) { // A figure on the map, drawn as the map draws you.
+      const picture = make("span", {className: "start-picture"});
+      picture.style.setProperty("--image", `url("${option.image}")`);
+      picture.setAttribute("aria-hidden", "true");
+      label.append(picture);
+    }
+    label.append(option.label);
+    boxes.append(label);
     if (option.slots?.length) boxes.append(slotRow(field, option.slots, send));
   }
   set.append(boxes);
