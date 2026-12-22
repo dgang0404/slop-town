@@ -345,6 +345,21 @@
       "label": "Badger",
       "image": "30-8.png",
       "color": "#c8c8c8"
+    },
+    "item.jar": {
+      "label": "Bug jar",
+      "image": "34-14.png",
+      "color": "#b8d8e0"
+    },
+    "item.jar-full": {
+      "label": "Bug jar with a bug in it",
+      "image": "34-13.png",
+      "color": "#9ccf6a"
+    },
+    "bug.held": {
+      "label": "Caught bug, held",
+      "image": "26-5.png",
+      "color": "#d8e070"
     }
   },
   "figures": [

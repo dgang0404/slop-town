@@ -17,3 +17,26 @@ func TestFixedThingsSayWhatTheyAre(t *testing.T) {
 		}
 	}
 }
+
+// A caught bug shows on the map: in its jar, or held beside its catcher.
+func TestTheMapShowsACaughtBug(t *testing.T) {
+	b := fullTownCoordinator(t, 7).town
+	me := b.playerID()
+	e := b.Entities[me]
+	e.Collecting = &BugCatch{Caught: "ladybird"}
+	b.Entities[me] = e
+	if held, ok := b.heldBug(me, e); !ok || held.Kind != "bug" || held.Look != "held" {
+		t.Fatalf("a bug held in the hand isn't drawn: %+v", held)
+	}
+	if b.jarLook(me) != "jar" {
+		t.Fatal("an empty jar shows a bug")
+	}
+	e.Collecting.InJar = true
+	b.Entities[me] = e
+	if _, ok := b.heldBug(me, e); ok || b.jarLook(me) != "jar-full" {
+		t.Fatal("a bug in its jar isn't drawn in the jar")
+	}
+	if b.jarLook("") != "jar" {
+		t.Fatal("a jar on the floor shows a bug")
+	}
+}
