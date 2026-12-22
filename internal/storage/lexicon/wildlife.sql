@@ -9,8 +9,8 @@ INSERT INTO pattern VALUES
  ('wild-fox','present-day twenties fifties garden-town after-the-floods|early morning,evening,late evening,night|A fox trots out into the open.|A fox stops to sniff the ground.|A fox stands with its ears pricked.|-'),
  ('wild-pigeon','all|early morning,morning,around noon,afternoon,evening|A grey pigeon struts along the pavement.|A pigeon pecks at a scattering of crumbs.|A pigeon preens its wing feathers.|-'),
  ('wild-inside','Go outside to look for wildlife.'),
- ('wild-miss','You watch for movement, but nothing catches your eye.'),
- ('wild-quiet','You look about for a moment. No wild animal comes into view.'),
+ ('wild-miss','You watch for {~t_movement}, but nothing catches your eye.'),
+ ('wild-quiet','You look about for a moment. {~t_no_animal}.'),
  -- Following on (wildlife_watch.go): what it does next, losing it, its going
  -- and where it lives, and others seeing someone watch. Each kind has its
  -- own seeded lists.

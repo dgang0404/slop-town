@@ -41,3 +41,46 @@ func fixedLook(id string) string {
 	}
 	return ""
 }
+
+// What a carried or loose thing is, by a word in its name, for the map's
+// picture (owner, 22 December 2026: use more of the open sprites). The
+// first kind whose word is in the name wins; a name with none is drawn as a
+// plain item. Food eggs keep their own picture, and a bug jar its jar.
+var itemLooks = []struct{ look, words string }{
+	{"tin", "tin"},
+	{"meat", "sausages pork bacon ham"},
+	{"fish", "kippers crab fish"},
+	{"fruit", "apple apples carrots strawberries pear"},
+	{"baked", "loaf bun pasty scone cake pie bread"},
+	{"bowl", "stew soup eggs crisps"},
+	{"herbs", "sprig bundle chamomile lavender nettle heather mint"},
+	{"flowers", "tulips rose fern flowers"},
+	{"drink", "ale coffee tea tonic draught oil"},
+	{"book", "book novel notebook guidebook bookmark"},
+	{"paper", "newspaper magazine poster postcard envelopes stamps photograph"},
+	{"jewellery", "ring earrings"},
+	{"hat", "hat"},
+	{"clothes", "scarf gloves laces"},
+	{"candle", "candles candle"},
+	{"clock", "clock watch"},
+	{"pen", "pen"},
+	{"key", "key padlock"},
+	{"music", "fiddle"},
+	{"cards", "cards"},
+	{"toy", "jigsaw top kite"},
+	{"sewing", "thread ribbon buttons string"},
+}
+
+func itemLook(name string) string {
+	words := strings.Fields(strings.ToLower(name))
+	for _, l := range itemLooks {
+		for _, w := range strings.Fields(l.words) {
+			for _, n := range words {
+				if n == w {
+					return l.look
+				}
+			}
+		}
+	}
+	return ""
+}

@@ -46,8 +46,8 @@ var threadIDs = []string{"thread-kinds"}
 
 // threadLists are the word lists the threads draw on, for laterPhraseIDs.
 func threadLists() []string {
-	ids := []string{"words-thread_place", "words-thread_fixture", "words-thread_object", "words-thread_when", "words-thread_plan", "words-thread_old", "words-thread_news_thing", "words-thread_work_thing", "words-thread_dish"}
-	for _, kind := range []string{"news", "plans", "remember", "work", "food"} {
+	ids := []string{"words-thread_place", "words-thread_fixture", "words-thread_object", "words-thread_when", "words-thread_plan", "words-thread_old", "words-thread_news_thing", "words-thread_work_thing", "words-thread_dish", "words-thread_us_place", "words-thread_us_heard", "words-thread_us_who"}
+	for _, kind := range []string{"news", "plans", "remember", "work", "food", "underslop"} {
 		for _, part := range []string{"open", "reply_warm", "reply_cool", "on_curious", "on_shrug", "last_warm", "last_cool", "back_open", "back_done", "back_not"} {
 			ids = append(ids, "words-thread_"+kind+"_"+part)
 		}
@@ -111,7 +111,11 @@ func (b *Town) threadOpener(id, other string) (string, string, map[string]string
 		return "", "", nil
 	}
 	key := b.threadKey(id, other)
-	kind := kinds[seededSample(b.Seed, "thread/kind/"+key, 0)%uint64(len(kinds))]
+	at := int(seededSample(b.Seed, "thread/kind/"+key, 0) % uint64(len(kinds)))
+	kind := kinds[at]
+	if kind == "underslop" && !b.speaksOfUnderslop(id) && len(kinds) > 1 {
+		kind = kinds[(at+1)%len(kinds)] // Only some talk of it (below).
+	}
 	keep := map[string]string{}
 	return kind, b.threadLine(kind, "open", key, keep), keep
 }
@@ -356,3 +360,15 @@ func validTalkThread(b *Town, id string, t *TalkThread) error {
 	}
 	return nil
 }
+
+// Talk of the Underslop and the deep road, even in the base game, where
+// nobody has seen either (owner, 22 December 2026): only some bring it up,
+// by nature or their past. The curious do, and a seeded few with a brush
+// with it in their past: a relative who worked the deep road, something
+// heard under a cellar floor.
+var underslopPast = seededNumber{"underslop past", 4, 7} // One in this many has such a past.
+
+func (b *Town) speaksOfUnderslop(id string) bool {
+	return b.Entities[id].Curious > b.rangeFor("underslop/curious/"+id, traitMiddle, maxStat) || seededSample(b.Seed, "underslop/past/"+id, 0)%uint64(b.number(underslopPast)) == 0
+}
+

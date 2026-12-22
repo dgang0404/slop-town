@@ -385,3 +385,13 @@ Fifteen printouts no longer matched their scripts. Most had stopped matching whe
   - **The town's dial:** the 2% average is pack data, not a fixed number. The brawler's pack raises it and a gentler pack lowers it, which controls how much happens in town.
   - The player has the same chance for their character only when playing by roll. Playing by hand, the player chooses.
 - **A brawler's pack, not the base game:** the player starts with high fighting skill and the law is weaker. Fights can be won against the law, and getting away is possible. It's a mod, so the base game stays wholesome.
+
+## Getting away and calling for help in a fight (owner, 22 December 2026)
+
+For the base game and the brawler's pack alike, the player and townsfolk by the same rules:
+
+- **Get away.** A fight always offers a way out: try to get away. Whether it works is a check (deft hands and how hurt you are, against the other's), never a coin flip. Townsfolk take it by nature, as some already head home from a fight.
+- **Call for help, many ways.** Shouting is built (`alarm.go`) and the station can be phoned. Add the ways a town has to hand: **phoning** from a street or home phone, **ringing a bell** (the town's alarm bell, a shop bell, a church bell where there is one), **blowing a whistle** (officers carry one; anyone can buy one). Each carries its own distance: a whistle further than a shout, a bell across the whole street, a phone straight to the station. Anyone can call for help: the one in trouble, or someone who sees it.
+- **Others choose what to do.** Whoever is told, by hearing it or by a phone call, chooses by nature and how they feel about those involved: **join the fight**, **get someone to safety** (help the hurt or the weak away and indoors), **protect someone** (stand by them, between them and the trouble), go for the law, or keep out of it. Nobody is made to come. The mystery's pieces can be built on: who heard what and passes it on, the officer who answers a shout, the reactions by nature in `fight.go`.
+- **The same in the waves pack,** where a whole town, or parts of it, are in the encounter at once (mods.md, waves).
+

@@ -360,6 +360,116 @@
       "label": "Caught bug, held",
       "image": "26-5.png",
       "color": "#d8e070"
+    },
+    "item.tin": {
+      "label": "Tin",
+      "image": "34-19.png",
+      "color": "#c0c8d0"
+    },
+    "item.meat": {
+      "label": "Meat",
+      "image": "33-16.png",
+      "color": "#d89080"
+    },
+    "item.fish": {
+      "label": "Fish",
+      "image": "33-17.png",
+      "color": "#90b8d0"
+    },
+    "item.fruit": {
+      "label": "Fruit and veg",
+      "image": "33-18.png",
+      "color": "#d8604a"
+    },
+    "item.baked": {
+      "label": "Bread and cakes",
+      "image": "34-16.png",
+      "color": "#e0c070"
+    },
+    "item.bowl": {
+      "label": "Bowl of something hot",
+      "image": "46-2.png",
+      "color": "#d0a070"
+    },
+    "item.herbs": {
+      "label": "Herbs",
+      "image": "43-3.png",
+      "color": "#80c070"
+    },
+    "item.flowers": {
+      "label": "Flowers",
+      "image": "16-6.png",
+      "color": "#e08ab8"
+    },
+    "item.drink": {
+      "label": "Drink",
+      "image": "33-19.png",
+      "color": "#b0a0e0"
+    },
+    "item.book": {
+      "label": "Book",
+      "image": "45-5.png",
+      "color": "#c09060"
+    },
+    "item.paper": {
+      "label": "Paper",
+      "image": "34-15.png",
+      "color": "#e8e8e0"
+    },
+    "item.jewellery": {
+      "label": "Jewellery",
+      "image": "44-2.png",
+      "color": "#f0d060"
+    },
+    "item.hat": {
+      "label": "Hat",
+      "image": "45-2.png",
+      "color": "#a0a0b0"
+    },
+    "item.clothes": {
+      "label": "Clothes",
+      "image": "47-7.png",
+      "color": "#90a8e0"
+    },
+    "item.candle": {
+      "label": "Candle",
+      "image": "31-11.png",
+      "color": "#f0e0a0"
+    },
+    "item.clock": {
+      "label": "Clock or watch",
+      "image": "39-12.png",
+      "color": "#d0c090"
+    },
+    "item.pen": {
+      "label": "Pen",
+      "image": "42-6.png",
+      "color": "#8090d0"
+    },
+    "item.key": {
+      "label": "Key",
+      "image": "32-11.png",
+      "color": "#e0c060"
+    },
+    "item.music": {
+      "label": "Music",
+      "image": "39-16.png",
+      "color": "#e0a0d0"
+    },
+    "item.cards": {
+      "label": "Cards",
+      "image": "32-17.png",
+      "color": "#e8e8e8"
+    },
+    "item.toy": {
+      "label": "Toy",
+      "image": "43-15.png",
+      "color": "#e09060"
+    },
+    "item.sewing": {
+      "label": "Sewing things",
+      "image": "41-5.png",
+      "color": "#d0b0d0"
     }
   },
   "figures": [

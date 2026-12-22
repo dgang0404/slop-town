@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 )
@@ -70,5 +71,28 @@ func TestEachBugJarHasItsOwnName(t *testing.T) {
 	}
 	if len(names) < 4 {
 		t.Errorf("only %d jar names in 30 jars", len(names))
+	}
+}
+
+// Loose and carried things are drawn by what they are, from a word in their
+// name, and every such word has its picture in the map's tileset.
+func TestThingsPeopleCarrySayWhatTheyAre(t *testing.T) {
+	for name, want := range map[string]string{
+		"loaf of bread": "baked", "tin of throat sweets": "tin", "pair of kippers": "fish", "calming tea": "drink",
+		"bundle of lavender": "herbs", "recipe book": "book", "spare key": "key", "pocket watch": "clock",
+		"felt hat": "hat", "box of candles": "candle", "old fiddle": "music", "wooden spoon": "", "kite": "toy",
+	} {
+		if got := itemLook(name); got != want {
+			t.Errorf("itemLook(%q) = %q, want %q", name, got, want)
+		}
+	}
+	data, err := os.ReadFile("../view/assets/tileset.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range itemLooks {
+		if !strings.Contains(string(data), `"item.`+l.look+`"`) {
+			t.Errorf("no picture for item.%s", l.look)
+		}
 	}
 }

@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -222,5 +223,36 @@ func TestComingBackToAThread(t *testing.T) {
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Some townsfolk talk of the Underslop and the deep road, even in the base
+// game: the curious and a few with a past brush with it, not everyone.
+func TestSomeTalkOfTheUnderslop(t *testing.T) {
+	b := fullTownCoordinator(t, 7).town
+	if !slices.Contains(b.threadKinds(), "underslop") {
+		t.Fatal("no Underslop thread")
+	}
+	some, all := 0, b.townsfolkCount()
+	for n := 1; n <= all; n++ {
+		if b.speaksOfUnderslop(b.TownsfolkID(n)) {
+			some++
+		}
+	}
+	if some == 0 || some == all {
+		t.Fatalf("%d of %d talk of the Underslop", some, all)
+	}
+	for n := 1; n <= all; n++ {
+		id := b.TownsfolkID(n)
+		for day := range int64(40) {
+			b.now = day * 1440
+			kind, words, _ := b.threadOpener(id, b.TownsfolkID(1+n%all))
+			if kind == "underslop" && !b.speaksOfUnderslop(id) {
+				t.Fatalf("%s opens the Underslop with no reason to: %s", id, words)
+			}
+			if strings.Contains(words, "{") || strings.Contains(words, "_") {
+				t.Fatalf("an unfilled line: %s", words)
+			}
+		}
 	}
 }
