@@ -181,3 +181,5 @@ Batch 24 (22 December 2026): every thread kind's lines (food, news, plans, remem
 Batch 25 (22 December 2026): the heart-to-heart, row and flirt loops, 51 lists, get about five more lines each, and the faults people throw at each other in a row six more ("borrow things and never bring them back", "sulk for days").
 
 Batch 26 (22 December 2026): the haggle, plan, tale and dish loops, 50 lists, get about five more lines each.
+
+Batch 27 (22 December 2026): the banter, goodbye, comfort and gossip loops, 48 lists, get four more lines each, so most now stand at eleven or twelve.
