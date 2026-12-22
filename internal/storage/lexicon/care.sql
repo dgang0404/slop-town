@@ -6,12 +6,12 @@ INSERT INTO pattern VALUES
  ('hospital-goods','bandages and medicines'),
  ('ward-unavailable','There is nobody here who needs that just now.'),
  ('ward-seen','You settle on a ward bed. There is no charge for care.'),
- ('ward-treat','You check the bedside notes and see to the patient.'),
- ('ward-visit','You draw up a chair and keep them company.'),
- ('ward-recovered','You feel well enough to leave the ward.'),
+ ('ward-treat','You check the bedside notes and {~wd_see_to} the patient.'),
+ ('ward-visit','You {~wd_draw_up} a chair and keep them company.'),
+ ('ward-recovered','You feel {~wd_well} to leave the ward.'),
  ('ward-stay','You are resting on the ward. You can leave whenever you like.'),
  ('ward-hours','The ward takes patients all day and night. Visiting is in the afternoon.'),
- ('ward-carry','You help them towards the ward.'),
- ('ward-ask','You ask after them and hear they are on the ward.');
+ ('ward-carry','You {~wd_help} them towards the ward.'),
+ ('ward-ask','You ask after them and hear they are {~wd_on_ward}.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('care','Ask to be seen, visit someone in the afternoon or tend a patient on shift.');
