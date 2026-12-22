@@ -314,3 +314,9 @@ INSERT INTO pattern VALUES
  ('play-stage-the-tempest-0-title-resident','Home shores'),
  ('play-stage-comedy-of-errors-0-title-resident','A busy street'),
  ('play-stage-pericles-0-title-resident','Out of one''s way');
+
+-- The role words only the recap lines used.
+INSERT INTO slot_word(role,list,word) VALUES
+ ('phrase','at-odds','wanted different things'),('phrase','at-odds','had different hopes about walking out together'),
+ ('phrase','old-days','the way things used to be'),('phrase','old-days','the old days'),
+ ('verb-past','struck','struck down'),('verb-past','struck','cut down');
