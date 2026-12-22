@@ -381,11 +381,30 @@ With the [magical mod](#a-magical-mod), the arcade's first-person maze ("The lon
   - **Switching to and from slop** (owner, 21 December 2026): slop has **its own button**, apart from the one that cycles the five kinds. Switching from slop back to another kind leaves your mana **only half full**; switching between the five kinds leaves your mana where it was.
   - **No shield while slop type** (owner, 21 December 2026): the shield is mana, and slop doesn't use it, so while you're slop type you have no shield and every hit goes straight to health. Free casting at a price.
   - **Melee still hurts slop creatures** (owner, 21 December 2026): a melee blow isn't slop magic, so it hurts a slop-type creature even when the one striking is slop type. Only slop shots heal slop. It has its own animated wireframe and colour like the others. Still to settle when the step is built: how strong it is beside the five (it costs nothing, so it should be the plainest), whether it crosses streams with them, and whether any slop creatures use it.
-- **Switching kinds is quick,** one key or button, with a cooldown of about 20 seconds before you can switch again.
+- **Switching kinds is quick,** a number key or Q (the keys below), with a cooldown of about 20 seconds before you can switch again.
 - **Melee** too, close up, at no mana (above). **Ten health and ten shield.** The shield is your mana: casting spends it and hits take it first. It slowly comes back while you aren't being hit. Health doesn't come back on its own.
 - **Each kind's power** (owner, 22 December 2026, pairing chosen by the question tool): being a kind's type gives a power while you stay that type, as slop heals slop. **Gas lets you fly** (you float over gaps and low monsters); **fire makes you really fast**; **electric lets you teleport** a short way, a zap from place to place; **water gives you more health**; **ice gives you more shield** (more mana). Slop keeps its heal. Slop creatures of a kind have its power too. How far, how fast and for how long are settled when the step is built, each balanced against the kind's weakness in the ring.
 - **Defending** (owner, 22 December 2026): hold defend to raise your armour (AC), so creatures' rolls against you need more to hit, and your mana (the shield) comes back faster while you defend. You can't cast or strike while defending. Slop creatures defend too, by the same rule.
+  - **Defending as slop** (owner, 22 December 2026): slop type has no mana to refill, so defending as slop gives you back a little health instead, and lets out a **slop blast all around you**, a full circle. Like any slop, it heals whoever in it is slop type, and hurts the rest. How much health and how far the blast reaches are settled when the step is built.
 - **No walking through others** (owner, 22 December 2026): in the maze, players, townsfolk and creatures take up space and can't move through one another. You can be blocked in, and **flanked**: hit from the side or behind, or by two at once, is easier to hit. That's how the melee fighters get you, and how a party can trap a creature.
+- **The keys in the maze** (owner, 22 December 2026, by the question tool), every one changeable in Settings:
+
+  | What | Key |
+  |---|---|
+  | Move and aim | WASD and the mouse |
+  | Cast a spell / melee | left click / right click |
+  | Defend | hold the middle mouse button, or V |
+  | Jump / duck | Space / Ctrl or C |
+  | Sneak | hold Shift, or Caps Lock to keep sneaking |
+  | Pick one of the five kinds | 1 to 5 |
+  | Step through the five kinds | Q |
+  | Slop | Z |
+  | Your kind's power (fly, dash, teleport) | E |
+  | Health potion / mana potion | R / F |
+  | Open and close the talk window | T |
+
+  The mouse wheel doesn't switch kinds: it would get muddled with defending on the middle button. With the talk window open, 1 to 9 say its lines instead of picking kinds, and Q still steps through the kinds.
+- **The talk window** (owner, 22 December 2026, by the question tool): in the deep road's tunnels, T opens a small terminal window on the first-person screen, with the town's own conversation, the same lines and rules as in town, numbered so the number keys say them. It's for talking with the party mid-fight, which can help in a fight, and for good talk in the safe rooms, which need it anyway. **The fight never stops while it's open:** time keeps going, so talking mid-fight is a risk you choose, the same for every player. Players can hide it. **Not in the arcade:** the arcade's magic shooter has no talk window.
 - **Potions and other items,** found in the maze: some restore health or mana at once, some over time.
 - **In the arcade, everyone is equal:** the same stats for every player, so the character's own strength and intellect don't carry over. In the deep road's tunnels they do (above).
 - **Not without the mod:** the new-game menu's tooltip says the magic shooter and the deep road need the magical mod.
