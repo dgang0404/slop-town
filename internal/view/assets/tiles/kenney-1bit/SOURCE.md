@@ -15,3 +15,5 @@ Added 22 December 2026: 24 people for everyone's own figure, listed in order und
 Added 22 December 2026, from the same archive: a picture for each fixed thing the map is told about by its plain word (`look`): toilet 13,9; washstand 13,8; table 2,8; seat 14,9; picture 1,10; bedside table 11,8; work station 4,7; counter 9,7; supplies 11,6; cupboard 12,7; wardrobe 5,7; pantry 11,7; coop 4,11; stall 5,11; stage 6,7. The bed moved from 14,9 to the bed at 5,8.
 
 Added 22 December 2026, from the same archive, for the town's new animals: a duck 25,7, a bat 26,8, and 30,8 for the badger; the other birds share the bird 26,7, the mouse and the weasel the squirrel's 31,8, and the rest the animal 29,7. The bug jar is 34,14 empty and 34,13 with a bug in it.
+
+Added 22 December 2026, from the same archive, for things people carry and leave about, by what they are: tin 34,19, meat 33,16, fish 33,17, bread and cakes 34,16, a bowl 46,2, herbs 43,3, drink 33,19, book 45,5, paper 34,15, jewellery 44,2, hat 45,2, clothes 47,7, candle 31,11, clock 39,12, pen 42,6, key 32,11, music 39,16, cards 32,17, toy 43,15 and sewing things 41,5; fruit reuses the apple 33,18 and flowers 16,6.

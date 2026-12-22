@@ -158,3 +158,6 @@ Change 2, first part, built the same day: a bug let go lingers where it was let 
 
 Change 4, built the same day: zoom out and in (− and + by the map, or the keys − and + on the map; half size to two and a half times), and **Big map**, which gives the map most of the page and drops the small town map, in every layout (with the terminal, the game window, or both). The browser remembers both; they're how the page is shown, not part of the game. Checked live in headless Chrome on a new village (seed 42): the map drew, zoom went to 1.5, the big map gave the map 850 of 1,500 pixels across and the full height, `figure 3` drew the third figure, and the page showed no error.
 
+### Things people carry, each by what it is (22 December 2026)
+
+Loose and carried things are drawn by a word in their name (`itemLooks`, `thing_looks.go`): a loaf or a bun as bread and cakes, kippers as fish, a bundle of lavender as herbs, a felt hat as a hat, a spare key as a key, and so on, 22 kinds in all from the same open 1-bit sheet. A name with no such word is still the plain item. Food eggs keep the egg, and a bug jar its jar. The map key lists each picture, as it builds itself from the tileset.
