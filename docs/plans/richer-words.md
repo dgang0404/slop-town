@@ -280,6 +280,15 @@ The owner: "I haven't seen very much slang; also emojis in conversation could he
 - **Emojis, for feelings only.** An emoji marks how a line lands (a laugh, a sigh, a cross word), in any era, beside the words and never as part of them. **Always through word slots, never hard-coded** (owner, 21 December 2026: "emojis shouldn't be hard coded ever"): seeded lists by feeling in the lexicon, filled like any other slot, so packs can add their own. A switch in Settings turns them on or off; off, the slots are empty.
 - **When:** right after [follow-ups and endings](follow-ups.md), before the rest of roadmap step 12's new places.
 
+## Rare finds in big lists (owner, 22 December 2026)
+
+The owner: big lists (bugs, birds, names, plants) shouldn't all come up evenly. Some things should be rarer than others, so a player comes across one now and then and thinks "I've never seen this one before."
+
+- **Three rarities:** common, uncommon and rare. A word list marks them with a `rarity` tag. A common word comes up about six times as often as a rare one, and an uncommon one three times as often (`internal/simulation/rarity.go`). A list with no rarity tags is picked from evenly, as before, so nothing else changes.
+- **Plants first** (22 December 2026): the 452 trees, bushes and flowers are about half common, a third uncommon and a sixth rare within each climate, the familiar ones commonest. Every plant from another era is rare.
+- **Bugs** already have their own rarity, 1 to 3 ([bug collecting](bug-collecting.md)).
+- **Still to do:** birds (the birdwatching pack, and the town's own animals), and names. Names need care: common names should be common and unusual ones rare, by era and region, without making any one person feel odd. Each gets the same three rarities when its list grows.
+
 ## A Midwest region (owner, 21 December 2026)
 
 The owner, 21 December 2026: "can we have a midwest setting as well as this englishy one we already got?" By the question tool: everything, plus the look of towns, built with the slang step.
