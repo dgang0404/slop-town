@@ -26,7 +26,7 @@ func TestMakingPhrases(t *testing.T) {
 	if !c.town.sized() || c.town.Phrases["reply-private"] == "" || !c.town.saidAs("reply-private", c.town.privateReply()) {
 		t.Fatal("missing dialogue reply phrases", c.town.ContentVersion, c.town.Phrases["reply-private"], c.town.privateReply())
 	}
-	if !c.town.sized() || c.town.Phrases["reply-no-news"] == "" || c.town.noMemoryReply("news") != "Nothing comes to mind." {
+	if !c.town.sized() || c.town.Phrases["reply-no-news"] == "" || !c.town.saidAs("reply-no-news", c.town.noMemoryReply("news")) {
 		t.Fatal("missing composed dialogue phrases", c.town.ContentVersion, c.town.noMemoryReply("news"))
 	}
 	if !c.town.sized() || c.town.Phrases["reply-notice-no"] == "" || !c.town.saidAs("reply-notice-no", c.town.noticeNoReply()) {
