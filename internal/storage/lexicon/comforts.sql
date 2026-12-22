@@ -34,7 +34,7 @@ INSERT INTO pattern VALUES
 INSERT INTO slot_word(role,list,word) VALUES
  ('phrase','job-trays','Orders go in two trays'),('phrase','job-trays','There are two trays for the tickets'),('phrase','job-trays','The slips go into two piles'),
  ('phrase','job-trays-right','That’s where it goes.'),('phrase','job-trays-right','In it goes.'),('phrase','job-trays-right','Right first time.'),
- ('phrase','job-trays-wrong','Wrong side. You fish it out again.'),('phrase','job-trays-wrong','It belonged on the other side.'),('phrase','job-trays-wrong','That one will turn up in the wrong place later.'),
- ('phrase','job-choice-right','Good call.'),('phrase','job-choice-right','That was what it needed.'),('phrase','job-choice-right','Just as well you did.'),
+ ('phrase','job-trays-wrong','Wrong side. You fish it out again.'),('phrase','job-trays-wrong','Oops. Wrong side. You fish it out again.'),('phrase','job-trays-wrong','It belonged on the other side.'),('phrase','job-trays-wrong','That one will turn up in the wrong place later.'),
+ ('phrase','job-choice-right','Good call.'),('phrase','job-choice-right','Well done.'),('phrase','job-choice-right','Nicely done.'),('phrase','job-choice-right','That was what it needed.'),('phrase','job-choice-right','Just as well you did.'),
  ('phrase','job-choice-wrong','That wasn’t what it needed.'),('phrase','job-choice-wrong','It would have gone better the other way.'),
  ('phrase','job-browse','You leave them to look round, and say where you’ll be.'),('phrase','job-browse','You let them browse, and straighten what’s on the counter.'),('phrase','job-browse','You nod, and find something to tidy while they look.');
