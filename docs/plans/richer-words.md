@@ -336,4 +336,6 @@ The owner, 21 December 2026: "can we have a midwest setting as well as this engl
     | Ope, yeah, no | Startled, then no | Caught off guard by a request |
     | Yeah, no, it was nothing | Brushing off thanks or praise | Taking a compliment |
 
+  - **The owner checked the table** (22 December 2026): "seems right to me".
+  - **On easy, a note says what it means** (owner, 22 December 2026: "it will be funny"): in conversation on easy, a "yeah, no" form carries a // note after it with its meaning from the table, as easy's commands carry theirs ("Yeah, no, yeah. // Sorry, but yes."). Medium and hard leave it to the player. The note is the table's own "Means" column, so the two never drift apart.
   - **In the game:** these go in the Midwest's word lists for answers by what the answer means (the rows above: yes, a strong yes, a reluctant yes, a soft no, a firm no, an offer turned down to be made again, reassuring, agreeing with a negative, hearing without agreeing, brushing off thanks), chosen to fit what the line actually says, so a "yeah, no" never opens a plain yes. Seeded per person: some say it all the time, some never, and outgoing or anxious people more. The same pattern is ready for any other region that wants it.
