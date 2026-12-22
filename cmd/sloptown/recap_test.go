@@ -17,7 +17,7 @@ func TestTheDayInAFewLines(t *testing.T) {
 	input := "story\ngo home\nwalk to bed\n" + strings.Repeat("wait an hour\n", 4) + "sleep\nstory\n"
 	out := playSave(t, save, input, "-seed", "42", "-town", "village")
 	for _, want := range []string{
-		"Nothing much has happened today.",
+		" has happened today.", // Nothing much, not a lot, as the day's words draw it.
 		"You lie down and go to sleep.\nLooking back on the day: The morning passed ", // Quietly, gently, as their nature has it.
 		"The day so far: The morning passed ", " at home. The afternoon passed ", // Asleep from 11:00 ends the morning (version 237).
 	} {
