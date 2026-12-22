@@ -183,3 +183,17 @@ Batch 25 (22 December 2026): the heart-to-heart, row and flirt loops, 51 lists, 
 Batch 26 (22 December 2026): the haggle, plan, tale and dish loops, 50 lists, get about five more lines each.
 
 Batch 27 (22 December 2026): the banter, goodbye, comfort and gossip loops, 48 lists, get four more lines each, so most now stand at eleven or twelve.
+
+Batch 28 (22 December 2026): the talk slots (`t_`: keeping busy, it happens to everyone, take care, the wildlife lines) and the gossip lines and quiet replies grow, 24 lists, with two new nested lists (`t_soon_day`, `t_weather`: "It'll be forgotten by Sunday", "Mind the puddles"). "Have a easy day" was caught and "easy" swapped for "calm".
+
+Batch 29 (22 December 2026): banter and goodbyes, 32 lists, grow by eight lines each, most to about twenty, and the things teased about (`banter_thing`, `banter_look`) by eight. Caught on the way: "a umbrella" (now a brolly), and plurals that "Is that a new {~banter_thing}" can't take (boots, gloves), which the reading test can't see, so they're a flat cap and a tie.
+
+Batch 30 (22 December 2026): comfort and gossip, 39 lists, grow by eight lines each, most to about twenty.
+
+Batch 31 (22 December 2026): heart-to-heart, row and flirt, 49 lists, grow by eight lines each, most to about twenty.
+
+Batch 32 (22 December 2026): haggle, plan, tale and dish, 52 lists, grow by about eight lines each.
+
+Batch 33 (22 December 2026): the thread lines (food, news, plans, memories, work, the Underslop, and the Underslop's places, sounds and old townsfolk), 63 lists, grow by eight each, most to about twenty. Caught: "a quiet night in in the end" again, and "a old organ".
+
+Full check at batch 33 (`be566fd2`, 22 December 2026): `go test -short ./...` clean. Merged with the plan notes after it, which are docs only.
