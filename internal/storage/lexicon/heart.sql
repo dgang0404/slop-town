@@ -27,7 +27,7 @@ INSERT INTO pattern VALUES
  ('words-row_their_fault','take everything so personally|bring up old things|expect me to read your mind|keep score|never let anything go'),
  ('words-row_open','Can we talk about what you said?|I need to get something off my chest.|Something''s been bothering me, and it''s you.'),
  ('words-row_open_yes','Go on, then.|What now?|All right. Say it.|Okay. Go on.'),
- ('words-row_open_no','Not now.|I''m not doing this today.'),
+ ('words-row_open_no','Not now.|I''m not doing this today.|Nope. Not now.'),
  ('words-row_press','You never listen, that''s the trouble.|I''m not imagining it. You {~row_fault}.|Every time, you {~row_fault}.'),
  ('words-row_press_cool','Maybe you''re right. I hadn''t seen it like that.|I''m listening. Go on.|Fair enough. I didn''t know it bothered you.'),
  ('words-row_press_heated','Oh, and you''re perfect, are you? You {~row_their_fault}.|Here we go again.|That''s rich, coming from you.'),
