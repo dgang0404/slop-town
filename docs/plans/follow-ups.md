@@ -171,3 +171,15 @@ Batch 21 (22 December 2026), rich talk item 1: the 61 talk lists that had only o
 Rich talk items 2 and 3 (22 December 2026): eleven lines that were fixed sentences now have slots (`talk_slots.sql`): what the player asks ("What's been on your mind {~t_lately}?", "What have you {~t_seen} {~t_about}?"), how they leave and console, the warm and chatty "doing all right" and "good to see you", and watching for wildlife. Some of the new lists nest a slot of their own ("See you {~t_soon}", "We all have {~t_days} like that", "Run off my feet, but {~t_happy}"). Three lines stay fixed because the game recognises them by their words: the curt "Nothing. I've been working.", the egg shrug and the silent confront reply.
 
 Talk of the Underslop and the deep road (owner, 22 December 2026: "some of the townsfolk, based on nature and past experience, need to talk about the Underslop as well as the deep road, even in the base game"). A sixth thread kind, `underslop` (`threads.sql`), opened only by those with a reason (`speaksOfUnderslop`, `threads.go`): the curious, by a seeded level of their own, and a seeded few with a brush with it in their past. The listener answers warm (a nan who told of it, something heard down there) or cool (a story to keep children out of cellars) by nature and how they get on, as any thread. Its slots keep one place, one sound and one old townsperson through the whole talk: the grate by the old mill, a low hum, the old well-digger. Nobody in the base game has seen either; it's only ever heard of.
+
+Batch 22 (22 December 2026): the comfort, gossip, banter and goodbye lists, two or three lines each, have seven or eight now (57 lists). Read through: "keeps to themselves, doesn't they?" and two banter lines that didn't fit every `banter_thing` were put right before testing.
+
+Batch 23 (22 December 2026): 91 more talk lists of three or four lines get three or four more each: the dish, flirt, heart-to-heart, haggle, plan, row and tale loops, the threads' answers and last words, and the goodbyes. The one-word lists (`ra_said`, `ck_goes` and the like) stay as they are: they're near-synonyms, and more would cost sense. A line that began with a place ("{~plan_place}, then.") was reworded so it starts with a capital.
+
+Batch 24 (22 December 2026): every thread kind's lines (food, news, plans, remembering, work and the Underslop) get four or five more each, 62 lists, and the Underslop's places, sounds and old townsfolk six more each (a culvert under the lane, a drip, drip, drip, a retired miner). "Did you manage to have a quiet night in in the end" turned up again and was reworded.
+
+Batch 25 (22 December 2026): the heart-to-heart, row and flirt loops, 51 lists, get about five more lines each, and the faults people throw at each other in a row six more ("borrow things and never bring them back", "sulk for days").
+
+Batch 26 (22 December 2026): the haggle, plan, tale and dish loops, 50 lists, get about five more lines each.
+
+Batch 27 (22 December 2026): the banter, goodbye, comfort and gossip loops, 48 lists, get four more lines each, so most now stand at eleven or twelve.
