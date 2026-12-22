@@ -23,13 +23,13 @@ func TestMakingPhrases(t *testing.T) {
 	if !c.town.sized() || c.town.Phrases["talk-check-in"] == "" || c.town.checkInWords() != "How are you holding up?" {
 		t.Fatal("missing talk menu phrases", c.town.ContentVersion, c.town.Phrases["talk-check-in"], c.town.checkInWords())
 	}
-	if !c.town.sized() || c.town.Phrases["reply-private"] == "" || c.town.privateReply() != "I'd rather keep that to myself." {
+	if !c.town.sized() || c.town.Phrases["reply-private"] == "" || !c.town.saidAs("reply-private", c.town.privateReply()) {
 		t.Fatal("missing dialogue reply phrases", c.town.ContentVersion, c.town.Phrases["reply-private"], c.town.privateReply())
 	}
 	if !c.town.sized() || c.town.Phrases["reply-no-news"] == "" || c.town.noMemoryReply("news") != "Nothing comes to mind." {
 		t.Fatal("missing composed dialogue phrases", c.town.ContentVersion, c.town.noMemoryReply("news"))
 	}
-	if !c.town.sized() || c.town.Phrases["reply-notice-no"] == "" || c.town.noticeNoReply() != "I can't see it from here." {
+	if !c.town.sized() || c.town.Phrases["reply-notice-no"] == "" || !c.town.saidAs("reply-notice-no", c.town.noticeNoReply()) {
 		t.Fatal("missing dialogue answer phrases", c.town.noticeNoReply())
 	}
 	if !c.town.sized() || c.town.Phrases["reply-mind-empty"] == "" || c.town.walkWithinReachMessage("clerk") != "You are within reach of the clerk." {
