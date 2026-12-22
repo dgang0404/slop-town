@@ -2,9 +2,10 @@
 package simulation
 
 import (
-	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 func TestRoleSlotsAndPackWords(t *testing.T) {

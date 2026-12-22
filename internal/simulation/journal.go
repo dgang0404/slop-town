@@ -35,8 +35,6 @@ type JournalSpeech struct {
 type JournalEntry struct {
 	Date           TownDate
 	Pull           string             // A pull the player feels toward their life goal that morning (goals.go).
-	Recap          DayRecap           // On a day's first entry: the day before, looked back on, in the voice it ended in (recap.go).
-	Stage          string             // A stage of the play the story resembles, reached on this entry (plays.go).
 	Place          JournalObservation // Location stated in the observer's own receipt, when present.
 	Conversation   JournalSpeech
 	Felt           string // How the reader felt when their line was received, in the past tense.
@@ -291,42 +289,6 @@ func (b *Town) Journal(scope Scope, actor string, visit func(func(Event) error) 
 		last := memory.latest[ref]
 		page := &entries[last.page]
 		page.LastSeen = append(page.LastSeen, b.locatedDiscovery(last.target, last.description, last.place))
-	}
-	if b.recaps() && len(entries) > 0 {
-		// Each day that has ended is looked back on as the next one begins (recap.go).
-		story, err := b.Story(actor, visit)
-		if err != nil {
-			return nil, err
-		}
-		for i := 1; i < len(entries); i++ {
-			if day := townDay(ticks[i-1]); townDay(ticks[i]) != day {
-				entries[i].Recap = DayRecap{Lines: b.dayRecap(actor, story, day), Voice: b.Entities[actor].DayVoices[day]}
-			}
-		}
-		// The play the story resembles: a chapter for each stage reached, and
-		// its lines to open the days after (plays.go).
-		beats, err := b.Beats(actor, visit)
-		if err != nil {
-			return nil, err
-		}
-		if play, ok := b.playOf(actor, beats); ok {
-			for stage, tick := range play.Reached {
-				i := slices.IndexFunc(ticks, func(t int64) bool { return t >= tick })
-				if i < 0 {
-					continue
-				}
-				// Two stages can be reached between one page and the next. Each
-				// keeps its chapter: the later one opens the page after.
-				for i+1 < len(entries) && entries[i].Stage != "" {
-					i++
-				}
-				title := b.playStageTitle(play.Play, stage)
-				if entries[i].Stage != "" {
-					title = entries[i].Stage + "; " + title // No page left.
-				}
-				entries[i].Stage = title
-			}
-		}
 	}
 	return entries, nil
 }

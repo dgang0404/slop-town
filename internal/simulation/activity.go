@@ -4,10 +4,11 @@ package simulation
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // Empty rules mean nearby facilities, no replacement, free to step away.

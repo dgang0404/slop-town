@@ -51,17 +51,6 @@ func TownJournal(path string, scope simulation.Scope, actor string) ([]simulatio
 	})
 }
 
-// TownChronicle tells a saved town's days from its events, for developer tools.
-func TownChronicle(path string, scope simulation.Scope) ([]simulation.ChronicleDay, error) {
-	var days []simulation.ChronicleDay
-	err := withTownEvents(path, scope, func(b *simulation.Town, _ int64, visit func(func(simulation.Event) error) error) error {
-		var err error
-		days, err = b.Chronicle(visit)
-		return err
-	})
-	return days, err
-}
-
 // TownBeats lists the moments of a saved character's story, each with when
 // it happened and how much it weighed, and the quiet stretches between, for
 // developer tools (narration engine, steps 1 and 2).
@@ -87,31 +76,6 @@ func TownBeats(path string, scope simulation.Scope, actor string) ([]string, err
 		return err
 	})
 	return lines, err
-}
-
-// TownRecap tells a saved character's day so far, short (narration engine, step 3).
-func TownRecap(path string, scope simulation.Scope, actor string) (simulation.DayRecap, error) {
-	var lines simulation.DayRecap
-	err := withTownEvents(path, scope, func(b *simulation.Town, tick int64, visit func(func(simulation.Event) error) error) error {
-		var err error
-		lines, err = b.Recap(actor, tick, visit)
-		return err
-	})
-	return lines, err
-}
-
-// TownBook builds a saved character's story as a book (narration engine, step 7).
-func TownBook(path string, scope simulation.Scope, actor string) (simulation.Book, error) {
-	var book simulation.Book
-	err := withTownEvents(path, scope, func(b *simulation.Town, tick int64, visit func(func(simulation.Event) error) error) error {
-		if b.Entities[actor].Kind != simulation.Actor {
-			return fmt.Errorf("no saved actor %q", actor)
-		}
-		var err error
-		book, err = b.Book(actor, tick, visit)
-		return err
-	})
-	return book, err
 }
 
 // withTownEvents opens a saved town and visits its events in order.

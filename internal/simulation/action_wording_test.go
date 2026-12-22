@@ -82,9 +82,6 @@ func TestMakingPhrases(t *testing.T) {
 	if !c.town.sized() || c.town.Phrases["setting-town-workplace-age"] == "" {
 		t.Fatal("missing opening detail phrases")
 	}
-	if !c.town.sized() || c.town.Phrases["chronicle-go-out"] == "" {
-		t.Fatal("missing chronicle phrases")
-	}
 	if !c.town.sized() || c.town.Phrases["observed-verb-open"] == "" {
 		t.Fatal("missing witness wording phrases")
 	}
@@ -93,18 +90,6 @@ func TestMakingPhrases(t *testing.T) {
 	}
 	if JournalSightingLine(c.town, Discovery{Label: "spoon", Location: LocationHere}, false) != "I saw the spoon here." {
 		t.Fatal("journal sighting phrase")
-	}
-	if !c.town.sized() || c.town.Phrases["recap-empty"] == "" {
-		t.Fatal("missing journal recap phrases")
-	}
-	if !c.town.saidAs("recap-empty", RecapEmpty(c.town)) {
-		t.Fatal("recap empty phrase")
-	}
-	if !c.town.sized() || c.town.Phrases["recap-voice-low-quiet-morning"] == "" {
-		t.Fatal("missing voiced recap phrases")
-	}
-	if c.town.RecapVoiceQuiet(VoiceLow, QuietMorning) != "The morning dragged by {where}." {
-		t.Fatal("voiced quiet phrase")
 	}
 	if !c.town.sized() || c.town.Phrases["clue-ask-last-night"] == "" ||
 		c.town.Phrases["goal-find-love-hope"] == "" || c.town.catalogGoal(Goal{ID: goalLove, Hope: "x"}).Hope != "I'd like to find someone to love, one day." {

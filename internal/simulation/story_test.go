@@ -101,26 +101,3 @@ func TestOldGoalsStayCanonical(t *testing.T) {
 		t.Fatal(string(data), err)
 	}
 }
-
-func TestBusyMorningRecallsOnlyPersonalEvents(t *testing.T) {
-	t.Parallel()
-	b := townWith(t, 42, TownLarge, 0, -1, nil).town
-	b.Notebooks = make(map[string][]NotebookEntry)
-	me, friend, other := b.playerID(), b.TownsfolkID(1), b.TownsfolkID(2)
-	events := []Event{
-		{Tick: 1, ActorID: me, Kind: "plant_watered"},
-		{Tick: 2, ActorID: friend, Kind: "actors_conversed", Payload: EventPayload{Target: me}},
-		{Tick: 3, ActorID: other, Kind: "item_eaten"},
-		{Tick: 4, ActorID: me, Kind: "item_given", Payload: EventPayload{HolderID: friend}},
-		{Tick: 250, ActorID: me, Kind: "actor_waited"},
-	}
-	b.Notebooks[me] = []NotebookEntry{{Tick: 5, Subject: other, Action: ActionOpen}, {Tick: 6, Subject: b.TownsfolkID(3), Action: ActionOpen, Reported: 1}}
-	moments, err := b.Story(me, visitOf(events))
-	if err != nil {
-		t.Fatal(err)
-	}
-	got := b.dayRecap(me, moments, townDay(1))
-	if len(got) != 4 || got[0].Kind != "plant_watered" || got[1].Who != b.called(friend) || got[2].Kind != "item_given" || got[3].Who != b.called(other) {
-		t.Fatalf("recap: %+v", got)
-	}
-}

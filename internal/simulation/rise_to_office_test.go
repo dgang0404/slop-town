@@ -47,7 +47,4 @@ func TestARiseToOffice(t *testing.T) {
 	if p := progressIn(henry, steps); len(p.Reached) != len(henry.Stages) {
 		t.Fatal("a rise to office doesn't end Henry V", p.Reached)
 	}
-	if b.phrase("recap-beat-office", "") == "" || b.phrase("recap-beat-unseated", "") == "" || b.phrase("recap-beat-stood", "") == "" {
-		t.Fatal("no words for a rise to office")
-	}
 }

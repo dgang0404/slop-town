@@ -193,10 +193,6 @@ func TestReadingIsSeenSavedAndSlow(t *testing.T) {
 	if seen != 1 {
 		t.Fatal("still at it is not news again", seen)
 	}
-	journal := b.journalWitnessLine(b.witnessedAction(NotebookEntry{Subject: id, Action: ActionStudy}))
-	if !strings.Contains(journal, "reading") || numberIn(journal) {
-		t.Fatal("journal", journal)
-	}
 	// A careful sitting is not a whole step. Filling the tally is one step, and not two.
 	withTraits(b, id, func(e *SpatialEntity) { e.Careful = 9 })
 	if b.studyCredit(id, 70, 2) >= studyNeed(before) {

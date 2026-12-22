@@ -319,18 +319,6 @@ func (b *Town) hostOf(floor, visitor string) string {
 	return ""
 }
 
-// knew reports whether a character knew of an event: they took part in it,
-// it's in their notebook or memories, or it was news to the whole town.
-func (b *Town) knew(actor string, e Event) bool {
-	if e.ActorID == actor || e.Payload.Target == actor || e.Kind == "body_found" {
-		return true
-	}
-	if slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence }) {
-		return true
-	}
-	return slices.ContainsFunc(b.Entities[actor].Kept, func(k KeptMemory) bool { return k.Sequence == e.Sequence })
-}
-
 // StoryBeats finds a character's beats from this coordinator's history.
 func (c *Coordinator) StoryBeats(actor string) ([]Beat, error) {
 	c.mu.Lock()
@@ -397,4 +385,16 @@ func exchangeBeat(e Event) string {
 		return BeatTownPast
 	}
 	return ""
+}
+
+// knew reports whether a character knew of an event: they took part in it,
+// it's in their notebook or memories, or it was news to the whole town.
+func (b *Town) knew(actor string, e Event) bool {
+	if e.ActorID == actor || e.Payload.Target == actor || e.Kind == "body_found" {
+		return true
+	}
+	if slices.ContainsFunc(b.Notebooks[actor], func(n NotebookEntry) bool { return n.SourceSequence == e.Sequence }) {
+		return true
+	}
+	return slices.ContainsFunc(b.Entities[actor].Kept, func(k KeptMemory) bool { return k.Sequence == e.Sequence })
 }

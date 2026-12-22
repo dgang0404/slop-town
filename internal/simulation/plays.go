@@ -395,17 +395,6 @@ func (b *Town) playOf(actor string, beats []Beat) (PlayProgress, bool) {
 	return best, found
 }
 
-// stageOn is the stage a play had reached before a town day began, or -1.
-func (p PlayProgress) stageOn(day int64) int {
-	stage := -1
-	for i, tick := range p.Reached {
-		if townDay(tick) < day {
-			stage = i
-		}
-	}
-	return stage
-}
-
 // PlayLine describes a character's play for developer tools: “Hamlet, 3 of 4
 // stages: A death; Questions; The conscience caught”.
 func (b *Town) PlayLine(actor string, visit func(func(Event) error) error) (string, error) {
@@ -422,4 +411,15 @@ func (b *Town) PlayLine(actor string, visit func(func(Event) error) error) (stri
 		titles = append(titles, b.playStageTitle(p.Play, i))
 	}
 	return fmt.Sprintf("%s, %d of %d stages: %s", p.Play.Name, len(p.Reached), len(p.Play.Stages), strings.Join(titles, "; ")), nil
+}
+
+// stageOn is the stage a play had reached before a town day began, or -1.
+func (p PlayProgress) stageOn(day int64) int {
+	stage := -1
+	for i, tick := range p.Reached {
+		if townDay(tick) < day {
+			stage = i
+		}
+	}
+	return stage
 }

@@ -21,7 +21,7 @@ func TestNewStoryMoments(t *testing.T) {
 		}
 		for _, kind := range []string{BeatCrossed, BeatTownPast, BeatOwnDeed} {
 			found := slices.ContainsFunc(beats, func(m Beat) bool { return m.Kind == kind })
-			if found != (id == c || id == a && kind != BeatOwnDeed) || b.RecapPlainBeat(kind) == "" || !validBeatSpec(kind) {
+			if found != (id == c || id == a && kind != BeatOwnDeed) || !validBeatSpec(kind) {
 				t.Fatal(id, kind, beats)
 			}
 		}

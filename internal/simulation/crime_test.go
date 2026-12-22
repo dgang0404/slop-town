@@ -57,16 +57,6 @@ func TestTheCrime(t *testing.T) {
 		if want == "" || !strings.Contains(news, want) {
 			t.Fatal(seed, "the town didn't hear the news:", news, want)
 		}
-		days, _ := b.Chronicle(historyVisit(c))
-		var told []string
-		for _, d := range days {
-			for _, l := range d.Lines {
-				told = append(told, l.Text)
-			}
-		}
-		if !strings.Contains(strings.Join(told, "\n"), " strikes "+victim.Name+" with the "+weapon.Name+".") || !strings.Contains(strings.Join(told, "\n"), want) {
-			t.Fatal(seed, "the chronicle doesn't tell it")
-		}
 	}
 	if happened < 10 {
 		t.Fatal("the crime happened in only", happened, "of 12 towns")

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "maps"
-import "slices"
+import (
+	"maps"
+	"slices"
+)
 
 // BreakUntil is exclusive. A paused task keeps its remaining minutes and
 // its original effect. Declining a break silences that need for this task.

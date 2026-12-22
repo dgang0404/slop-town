@@ -7,8 +7,6 @@ package simulation
 // newcomer keeps “A stranger's days” and “A stranger in town”. Older towns
 // keep the stranger wording.
 
-var residentFramingPhraseIDs = []string{"book-lead-stranger", "book-lead-resident"}
-
 // startsAsResident is the opening's rule: the player starts known in town.
 func (b *Town) startsAsResident() bool {
 	return b.knownOnStart(b.TownsfolkID(1))
@@ -18,26 +16,6 @@ func (b *Town) residentFraming() bool {
 	return b.startsAsResident()
 }
 
-// bookLead opens the book's subtitle: “A stranger's days” or “A neighbour's days”.
-func (b *Town) bookLead() string {
-	if b.residentFraming() {
-		return b.phrase("book-lead-resident", "A neighbour's days")
-	}
-	return b.phrase("book-lead-stranger", "A stranger's days")
-}
-
 func playStageResidentTitleID(playID string, index int) string {
 	return playStageTitleID(playID, index) + "-resident"
-}
-
-func (b *Town) residentStagePhraseIDs() []string {
-	var ids []string
-	for _, p := range b.playList() {
-		for i := range p.Stages {
-			if b.residentTitle(p, i) != "" {
-				ids = append(ids, playStageResidentTitleID(p.ID, i))
-			}
-		}
-	}
-	return ids
 }

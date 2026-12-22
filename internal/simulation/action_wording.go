@@ -214,10 +214,8 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 
 	ids = append(ids, journalIndexPhraseIDs...)
 
-	ids = append(ids, journalRecapPhraseIDs...)
-	for _, kind := range []string{BeatCrossed, BeatTownPast, BeatOwnDeed, BeatOffice, BeatUnseated, BeatStood} {
-		ids = append(ids, "recap-beat-"+kind)
-	}
+	ids = append(ids, journalRecapPhraseIDs...) // The people you have met, and memories on meeting them.
+
 	ids = append(ids, "sport-rugby", "rugby-command-note")
 	ids = append(ids, "sport-athletics", "athletics-command-note")
 	ids = append(ids, "sport-hide-and-seek", "hide-and-seek-command-note")
@@ -229,10 +227,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, "sport-chess", "chess-command-note")
 	ids = append(ids, "sport-skittles", "skittles-command-note")
 	ids = append(ids, "sport-darts")
-	ids = append(ids, "journal-outcome-verb-give", "journal-passers",
-		"recap-beat-talked", "recap-beat-noticed", "recap-beat-plant_watered", "recap-beat-plant_harvested", "recap-beat-item_given", "recap-beat-item_eaten")
-
-	ids = append(ids, journalRecapVoicePhraseIDs...)
+	ids = append(ids, "journal-outcome-verb-give", "journal-passers")
 
 	ids = append(ids, journalOutcomeVerbPhraseIDs...)
 
@@ -241,8 +236,6 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, settingPhraseIDs...)
 
 	ids = append(ids, openingDetailPhraseIDs...)
-
-	ids = append(ids, chroniclePhraseIDs...)
 
 	ids = append(ids, witnessPhraseIDs...)
 
@@ -260,7 +253,6 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 
 	ids = append(ids, crimePlacePhraseIDs...)
 	ids = append(ids, "phone-share-number")
-	ids = append(ids, b.playStagePhraseIDs()...)
 
 	ids = append(ids, checkInAccountPhraseIDs...)
 
@@ -300,8 +292,6 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 
 	ids = append(ids, indoorFloorPhraseIDs...)
 
-	ids = append(ids, alibiBeatPhraseIDs...)
-
 	ids = append(ids, alibiPronounPhraseIDs...)
 
 	ids = append(ids, workplaceGoodsPhraseIDs...)
@@ -322,8 +312,6 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, loanPhraseIDs...)
 	ids = append(ids, postRoundPhraseIDs...)
 	ids = append(ids, bugPhraseIDs...)
-
-	ids = append(ids, heardSympathyPhraseIDs...)
 
 	ids = append(ids, passingByPhraseIDs...)
 
@@ -377,9 +365,6 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, reputationPhraseIDs...)
 
 	ids = append(ids, lookAroundPhraseIDs...)
-
-	ids = append(ids, residentFramingPhraseIDs...)
-	ids = append(ids, b.residentStagePhraseIDs()...)
 
 	ids = append(ids, coordinatorPhraseIDs...)
 
@@ -730,11 +715,6 @@ func (b *Town) validatePhrases() error {
 		}
 	}
 
-	for _, id := range journalRecapVoicePhraseIDs {
-		if b.Phrases[id] == "" {
-			return fmt.Errorf("missing phrase %q", id)
-		}
-	}
 	return nil
 }
 

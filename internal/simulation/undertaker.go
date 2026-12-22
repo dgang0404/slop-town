@@ -2,9 +2,10 @@
 package simulation
 
 import (
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"slices"
 	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 const ActionFuneral ActionKind = "funeral"

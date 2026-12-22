@@ -3,9 +3,10 @@ package simulation
 
 import (
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"maps"
 	"slices"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 type Skill struct {
