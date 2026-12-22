@@ -4,7 +4,7 @@
 -- last word. Each line is a word list whose words hold nested slots; one
 -- thread keeps a list's word all through, so "the mill" stays the mill.
 INSERT INTO pattern VALUES
- ('thread-kinds','news plans remember work food'),
+ ('thread-kinds','news plans remember work food underslop'),
  -- What the town talks about.
  ('words-thread_place','mill|old chapel|bridge|market hall|post office|water tower|park|station|bandstand|laundry|library|town hall|fountain|public baths|corner shop|school|church hall|allotments|duck pond|canal|footbridge|clock tower|almshouses|old well|cattle market|harbour wall|sawmill|cinema|tannery|water mill|bus shelter|old school|reading room|cricket ground|bowling green|chemist|tram stop|village green|signal box|boathouse'),
  ('words-thread_fixture','door|sign|bench|clock|lamp|railing|gate|roof|window|weathervane|noticeboard|drain|step|fence|bell|chimney|pump|shutter|letterbox|flagpole|stile|clock face|drinking fountain|lamppost|horse trough|bus stop|sundial|statue|war memorial|bridge rail|street sign'),
@@ -70,4 +70,18 @@ INSERT INTO pattern VALUES
  ('words-thread_work_back_not','Worse, if anything.|Don''t get me started.|Still a mess.|No better.|Worse, honestly.|Don''t ask.'),
  ('words-thread_food_back_open','Did you ever have {~thread_dish} again?|Did you have {~thread_dish} again in the end?|How did the {~thread_dish} go?|Did you get round to {~thread_dish} again?'),
  ('words-thread_food_back_done','I did. Better the second time.|Every week now, near enough.|I did, and I''ll have it again.|Twice since. Can''t get enough.|Yes, and it came out even better.|I did. Not bad at all.'),
- ('words-thread_food_back_not','No, I''ve gone off it.|Not yet. Soon.|Not yet. Haven''t had the time.|No. Once was enough.|I keep meaning to.|Not since.');
+ ('words-thread_food_back_not','No, I''ve gone off it.|Not yet. Soon.|Not yet. Haven''t had the time.|No. Once was enough.|I keep meaning to.|Not since.'),
+ -- The Underslop and the deep road, talked of even in the base game (owner, 22 December 2026).
+ ('words-thread_us_place','the grate by the old mill|the sealed tunnel past the last house|the cellar steps behind the hall|the old well on the green|the drain by the bridge|the boarded-up shaft in the yard'),
+ ('words-thread_us_heard','scratching|a low hum|something like breathing|water running where there''s no water|a knocking, slow and steady|voices, or something like them'),
+ ('words-thread_us_who','old carter|night watchman|woman who kept the lamp shop|old well-digger|man who mended the drains|lad who used to sweep the hall'),
+ ('words-thread_underslop_open','Have you ever heard of the Underslop?|The {~thread_us_who} used to talk about the deep road, you know.|Do you believe all that about the Underslop?|I heard {~thread_us_heard} by {~thread_us_place} again last night.|They say the deep road runs right under {~thread_us_place}.'),
+ ('words-thread_underslop_reply_warm','Oh, go on. Tell me.|The Underslop? My nan used to scare us with that.|I''ve heard {~thread_us_heard} down there myself, I''m sure of it.|Tell me. I love a story like that.|The deep road? I''ve always wondered where it goes.'),
+ ('words-thread_underslop_reply_cool','That''s just a story to keep children out of cellars.|I''d rather not talk about that, if it''s all the same.|The Underslop? Nonsense.|Don''t start on that again.|It''s only the pipes settling.'),
+ ('words-thread_underslop_on_curious','The {~thread_us_who} swore there''s a whole town of slop down there.|They say the deep road goes from town to town, under everything.|Some nights I put my ear to {~thread_us_place}. You can hear it.|What would it take to go and look, do you think?|Nobody who goes down the deep road talks about it after.'),
+ ('words-thread_underslop_on_shrug','Probably nothing.|Ah, it''s only talk.|Still, I keep away from {~thread_us_place}.|Best left alone, whatever it is.|Maybe I dreamed it.'),
+ ('words-thread_underslop_last_warm','I''ll listen out for it.|Tell me if you hear {~thread_us_heard} again.|We should go and look one day. In daylight.|Gives me shivers, that does.|I''ll ask about. Somebody must know.'),
+ ('words-thread_underslop_last_cool','Sleep well, then.|You and your stories.|Leave it be, that''s my advice.|Mm.|If you say so.'),
+ ('words-thread_underslop_back_open','Heard any more from {~thread_us_place}?|Been thinking about the Underslop since we talked.|Did you ever ask about the deep road?'),
+ ('words-thread_underslop_back_done','I did. Right under my feet, {~thread_us_heard}.|The {~thread_us_who} told me more. I wish they hadn''t.|I went and looked at {~thread_us_place}. It''s sealed tight.'),
+ ('words-thread_underslop_back_not','Not a sound. Maybe it''s gone quiet.|I''ve stopped listening. It''s better that way.|No, and I''m glad.');
