@@ -73,7 +73,7 @@ INSERT INTO pattern VALUES
  ('words-look_close','close|very close|right down'),
  ('words-look_smooth','smooth|close|clean'),
  ('words-look_pale_hair','white|silver|pale blond|ash-blond'),
- ('words-look_fine_as','thread|silk|cobweb'),
+ ('words-look_fine_as','silk|a baby''s'),
  ('words-look_needs','a comb|a cut|a brush'),
  ('words-look_brows','thick|dark|heavy|bushy|fair'),
  ('words-look_meet','nearly meet|arch high|frown easily'),

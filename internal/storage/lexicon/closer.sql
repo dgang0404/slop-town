@@ -86,7 +86,7 @@ INSERT INTO slot_word VALUES
  ('phrase','closer-hair','The hair is in small neat braids.','{}'),
  ('phrase','closer-hair','The hair is cropped close to the head.','{}'),
  ('phrase','closer-hair','The head is shaved smooth.','{}'),
- ('phrase','closer-hair','The hair is white and fine as thread.','{}'),
+ ('phrase','closer-hair','The hair is white and fine as silk.','{}'),
  ('phrase','closer-hair','The hair is dark, and needs a comb.','{}'),
  ('phrase','closer-face','The eyebrows are thick and nearly meet.','{}'),
  ('phrase','closer-face','The nose has been broken at some time.','{}'),
