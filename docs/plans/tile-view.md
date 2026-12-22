@@ -174,3 +174,8 @@ The owner's asks after the word batches: another pass at the sprites, every comm
 - **Commands, on the map bar.** One press opens the terminal's whole menu, each entry with its note, the same as "All commands…" at the end of What's near me. A question waiting (a conversation, which-one) comes first.
 - **Checked:** the seed's large town save, played on the page at 1400 × 900, in the fishmonger, normal and big; Commands listed all fourteen groups. `go vet` and the short tests for `internal/view` and `cmd/sloptown` passed.
 
+### Built: more figures (22 December 2026)
+
+- **39 figures for people, up from 24.** In a town of 200 or more the same 24 faces came round often. Fifteen more from the same CC0 sheet, all ordinary townsfolk (long hair, a bearded old man, hoods and shawls, hats and caps); the sheet's armed figures, shields and the witch's hat are left out. Each person's figure is still picked from their ref, so the whole town reshuffles once with this change (nothing is released, so no save minds), and the player can still choose their own from the larger set.
+- **Checked:** on the large town's street (1400 × 900, big map) the street draws with its cobbles and the new figures; `go test -short` for `internal/view` and `cmd/sloptown` (the figure picker's pictures match the count) passed.
+
