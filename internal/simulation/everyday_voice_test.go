@@ -36,7 +36,12 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 	// Each voice is worded several ways (reply_variants.go), all of them said in time.
 	wordings := func(voice string) []string {
 		if voice == "" {
-			return []string{plain, b.Phrases["reply-no-news-2"], b.Phrases["reply-no-news-3"]}
+			ids := []string{"reply-no-news-2", "reply-no-news-3"} // Their word slots filled as said.
+			lines := []string{plain}
+			for _, id := range ids {
+				lines = append(lines, b.lineAt(id, "", nil, wordMoment{person: porter, key: player}))
+			}
+			return lines
 		}
 		var lines []string
 		for _, id := range []string{"reply-no-news~" + voice, "reply-no-news-2~" + voice, "reply-no-news-3~" + voice} {

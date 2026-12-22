@@ -34,4 +34,13 @@ Put together, a chosen act about a chosen topic, worded through long nested slot
 1. **The word batches carry on** (the words work, now): the busiest lists grow towards 30–50, tagged where fit needs it, and more lines become nested slots. No mechanics change.
 2. **This plan, talked through with the owner before any code:** the list of topics and acts, how a loop is stored and ended, how a reply is chosen from what the speaker knows and feels, and how it looks in the terminal (choosing an act, then a topic) without a wall of options. Then it's built in roadmap step 5, Talk and relationships, as a design change, not more words.
 
+### The owner's answers (22 December 2026)
+
+Asked with the question tool after word batch 15:
+
+- **Choosing what to say: act, then topic.** A short list of acts first (ask about…, tell about…, promise…, confide…), then a topic from your own notes. Two small menus instead of one long one, and typing works too ("tell Ana about the fire").
+- **How long a loop stays open: seeded per person.** Each person forgets at their own pace: some bring it up a week later, some drop it after a day. A loop can end well, badly, or just fade.
+- **Lying is an act in the base game, and it can be found out.** Anyone, player or townsfolk, can say something untrue about a topic. Someone who knows better can catch it, and it costs trust when they do. People with the "denying things" [shadow side](shadow-sides.md) lean that way more.
+- **When: at roadmap step 5**, Talk and relationships, as the plan says. The word batches carry on until then.
+
 Rules that hold throughout: same rules for players and townsfolk; only what the speaker could know; seeded and varied per person; offline; nothing forced (a loop can be missed or dropped).
