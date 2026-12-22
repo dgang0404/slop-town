@@ -27,9 +27,9 @@
       "color": "#dfae79"
     },
     "floor": {
-      "label": "Open ground",
-      "image": "16-0.png",
-      "color": "#61695c"
+      "label": "Floor",
+      "image": "5-0.png",
+      "color": "#6b604f"
     },
     "unseen": {
       "label": "Out of sight",
@@ -113,8 +113,13 @@
     },
     "graveyard.floor": {
       "label": "Graveyard ground",
-      "image": "5-0.png",
-      "color": "#788668"
+      "image": "7-0.png",
+      "color": "#5f7552"
+    },
+    "street.floor": {
+      "label": "Street",
+      "image": "3-0.png",
+      "color": "#626a66"
     },
     "animal": {
       "label": "Animal",

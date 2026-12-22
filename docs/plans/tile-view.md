@@ -161,3 +161,16 @@ Change 4, built the same day: zoom out and in (− and + by the map, or the keys
 ### Things people carry, each by what it is (22 December 2026)
 
 Loose and carried things are drawn by a word in their name (`itemLooks`, `thing_looks.go`): a loaf or a bun as bread and cakes, kippers as fish, a bundle of lavender as herbs, a felt hat as a hat, a spare key as a key, and so on, 22 kinds in all from the same open 1-bit sheet. A name with no such word is still the plain item. Food eggs keep the egg, and a bug jar its jar. The map key lists each picture, as it builds itself from the tileset.
+
+## The UI pass (owner, 22 December 2026)
+
+The owner's asks after the word batches: another pass at the sprites, every command reachable from the map, and a way for the map to take up more of the page. Done a piece at a time, each checked on the page in headless Chrome.
+
+### Built: the ground, the big map and Commands (22 December 2026)
+
+- **The ground under every square.** Indoor floors were drawn with a brick picture (16,0) that read as wall, so a room looked like solid stone, and the floor vanished under anything standing on it. Now the ground is drawn beneath whatever is on a square, faint, by the kind of place (`groundOf` in `view.js`): a quiet floor indoors (5,0), cobbles on the street (3,0), grass in the graveyard (7,0). An empty square says which in its label.
+- **The big map fills its room.** "Big map" used to widen the panel but leave the squares the same size, so a shop sat small in a corner. Now it fits the squares to the space (`fitMap`, from 28 to 112 pixels a square), refitted on resize, with zoom still on top; pictures grow with their squares instead of stopping at 32 pixels.
+- **More room for the map.** With the terminal beside it, the big map folds away the middle column (walk, the menu, "Around you"); the map and the terminal share the page. Walking stays on the keys, and everything in the folded column is under Commands and What's near me (E). On a narrow screen the tabs stay as they were.
+- **Commands, on the map bar.** One press opens the terminal's whole menu, each entry with its note, the same as "All commands…" at the end of What's near me. A question waiting (a conversation, which-one) comes first.
+- **Checked:** the seed's large town save, played on the page at 1400 × 900, in the fishmonger, normal and big; Commands listed all fourteen groups. `go vet` and the short tests for `internal/view` and `cmd/sloptown` passed.
+

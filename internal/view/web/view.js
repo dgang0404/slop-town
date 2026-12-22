@@ -70,25 +70,37 @@ function tileKey(thing) {
   return "item";
 }
 
-function square(observed, graveyard) {
+// The ground under a square, by the kind of place: drawn beneath whatever
+// stands on it, so a floor doesn't vanish under a chair.
+function groundOf(place) {
+  return place === "graveyard" ? "graveyard.floor" : place === "street" ? "street.floor" : "floor";
+}
+
+function square(observed, ground) {
   const cell = document.createElement("div");
   cell.className = "cell";
   cell.setAttribute("role", "cell");
   const things = observed.in_sight ? observed.things || [] : [];
   const counts = new Map();
   const names = new Set();
+  const labels = [];
   for (const thing of things) {
     const key = tileKey(thing);
     counts.set(key, (counts.get(key) || 0) + 1);
     names.add(thing.detail === "you" ? "You" : thing.name);
   }
   if (!observed.in_sight) counts.set("unseen", 1);
-  else if (!things.length || observed.ground === "wall") counts.set(graveyard && observed.ground === "floor" ? "graveyard.floor" : observed.ground, 1);
+  else if (observed.ground === "wall") counts.set("wall", 1);
+  const floored = observed.in_sight && observed.ground === "floor" && tileset.tiles[ground];
+  if (floored) {
+    cell.style.setProperty("--ground", 'url("/' + tileset.directory + tileset.tiles[ground].image + '")');
+    cell.style.setProperty("--ground-tint", tileset.tiles[ground].color);
+    if (!things.length) labels.push(tileset.tiles[ground].label);
+  }
   cell.classList.toggle("fog", !observed.in_sight);
-  cell.classList.toggle("ground", counts.has("floor") || counts.has("graveyard.floor"));
+  cell.classList.toggle("floored", !!floored);
   cell.classList.toggle("player", things.some(thing => thing.detail === "you"));
   cell.style.gridTemplateColumns = "repeat(" + Math.ceil(Math.sqrt(counts.size)) + ", minmax(0,1fr))";
-  const labels = [];
   for (const [key, count] of counts) {
     const chip = document.createElement("span");
     chip.className = "chip";
@@ -236,7 +248,19 @@ function askTravel(place) {
   actDialog.showModal();
 }
 
+// The big map fits its squares to the room it has, so a small room fills the
+// panel and a street shows as much as will fit; zoom still works on top.
+function fitMap() {
+  const map = el("map"), field = el("field");
+  if (!document.querySelector("main").classList.contains("big-map") || !map.children.length) { map.style.removeProperty("--fit"); return; }
+  const rows = map.children.length, cols = Math.max(...[...map.children].map(row => row.children.length), 1);
+  const across = (field.clientWidth - 22) / cols, down = (field.clientHeight - 22) / rows;
+  map.style.setProperty("--fit", Math.max(28, Math.min(112, Math.floor(Math.min(across, down)))) + "px");
+}
+addEventListener("resize", () => { fitMap(); centerPlayer(); });
+
 function centerPlayer() {
+  fitMap();
   const field = el("field");
   const player = field.querySelector(".player");
   if (player) {
@@ -350,13 +374,13 @@ function draw(view) {
   const clock = el("clock");
   clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
-  const graveyard = view.place === "graveyard";
+  const ground = groundOf(view.place);
   ownFigure = view.figure || 0;
   const rows = view.squares.map(squares => {
     const row = document.createElement("div");
     row.className = "row";
     row.setAttribute("role", "row");
-    for (const observed of squares) row.append(square(observed, graveyard));
+    for (const observed of squares) row.append(square(observed, ground));
     return row;
   });
   el("map").replaceChildren(...rows);
@@ -975,6 +999,28 @@ function setBigMap(on) {
 el("zoom-out").onclick = () => setZoom(-1);
 el("zoom-in").onclick = () => setZoom(1);
 el("big-map").onclick = () => setBigMap(el("big-map").getAttribute("aria-pressed") !== "true");
+// Every command from the map: the terminal's whole menu, as "All commands…"
+// in What's near me, opened in one press.
+el("all-commands").onclick = async () => {
+  if (blocked()) return;
+  const revision = ++actRevision;
+  actLook = null;
+  actList.replaceChildren();
+  actBack(null);
+  el("act-ask").hidden = true;
+  el("act-title").textContent = "Commands";
+  actReply.textContent = "One moment…";
+  if (!actDialog.open) actDialog.showModal();
+  try {
+    const tree = await (await request("/menu")).json();
+    if (revision !== actRevision) return;
+    actReply.textContent = "";
+    if (tree.some(item => item.ends)) { showAct(tree, false); return; } // A question waiting comes first.
+    actLevel("Commands", tree.filter(item => !item.act));
+  } catch (err) {
+    if (revision === actRevision) actReply.textContent = err.message;
+  }
+};
 el("field").addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(-1); }
@@ -1264,6 +1310,7 @@ try {
   drawActions(first);
   busy = false;
   el("act").hidden = !first.terminal;
+  el("all-commands").hidden = !first.terminal;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
   while (!gameEnded) {
     await new Promise(resolve => { wake = resolve; setTimeout(resolve, pause()); });
