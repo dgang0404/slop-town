@@ -181,6 +181,8 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 #act { display: block; margin: 10px auto 0; min-width: 146px; color: var(--amber); font-weight: bold }
 #act kbd { margin-left: .5em; border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px }
 #act-dialog { width: min(30rem, 92vw); max-height: 85dvh; overflow-wrap: anywhere }
+#act-dialog::backdrop { background: transparent } /* The map stays in plain view behind the menu (owner, 22 December 2026). */
+@media (min-width: 901px) { #act-dialog { margin: 56px 16px auto auto; max-height: calc(100dvh - 72px); box-shadow: 0 6px 24px #000a } } /* Docked at the right, off the map. */
 #act-dialog h2 { color: var(--amber) }
 #act-reply { white-space: pre-wrap; max-height: 28dvh; overflow: auto }
 #act-list { display: grid; gap: .4rem; margin: .65rem 0 }
