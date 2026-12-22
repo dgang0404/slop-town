@@ -187,3 +187,5 @@ Batch 27 (22 December 2026): the banter, goodbye, comfort and gossip loops, 48 l
 Batch 28 (22 December 2026): the talk slots (`t_`: keeping busy, it happens to everyone, take care, the wildlife lines) and the gossip lines and quiet replies grow, 24 lists, with two new nested lists (`t_soon_day`, `t_weather`: "It'll be forgotten by Sunday", "Mind the puddles"). "Have a easy day" was caught and "easy" swapped for "calm".
 
 Batch 29 (22 December 2026): banter and goodbyes, 32 lists, grow by eight lines each, most to about twenty, and the things teased about (`banter_thing`, `banter_look`) by eight. Caught on the way: "a umbrella" (now a brolly), and plurals that "Is that a new {~banter_thing}" can't take (boots, gloves), which the reading test can't see, so they're a flat cap and a tie.
+
+Batch 30 (22 December 2026): comfort and gossip, 39 lists, grow by eight lines each, most to about twenty.
