@@ -61,7 +61,7 @@ INSERT INTO pattern VALUES
  ('words-look_cut','short|very short|close|in a straight line'),
  ('words-look_hair_long','long|shoulder-length|long and dark|long and fair|long and red|long and grey'),
  ('words-look_tied','tied back|pinned up|in a tail|loose'),
- ('words-look_curls','curly|wavy|wiry|frizzy|springy'),
+ ('words-look_curls','curly|wavy|wiry|frizzy|springy|coiled|tightly curled|kinked|ringleted|loose-curled|corkscrewed'),
  ('words-look_does','does as it likes|won’t lie flat|stands up in the wind'),
  ('words-look_going','grey|white|thin'),
  ('words-look_grey_at','sides|temples|front|crown'),

@@ -167,8 +167,8 @@ INSERT INTO pattern VALUES
 INSERT INTO pattern VALUES
  ('words-plan_place','the square'),
  ('words-plan_what','a cup of tea|a walk'),
- ('words-plan_what_in','a cup of tea|a bite to eat|a sit-down and a chat'),
- ('words-plan_what_out','a walk|a breath of fresh air|a stroll'),
+ ('words-plan_what_in','a cup of tea|a bite to eat|a sit-down and a chat|a slice of cake|a hot drink somewhere warm|a sandwich and a natter|a pot of tea for two|a bowl of soup|a game of cards over tea|a sit by the window|a lemonade and a rest'),
+ ('words-plan_what_out','a walk|a breath of fresh air|a stroll|a turn round the square|a walk by the water|some fresh air together|a wander round the shops|a look at the gardens|a walk to the end of the street|a ramble|a sit on a bench outside'),
  ('words-plan_open','We should do something, you and me.|Are you busy? We could get out for a bit.|Fancy doing something?'),
  ('words-plan_open_yes','Go on, then.|What did you have in mind?|I could do with that.'),
  ('words-plan_open_no','Not today, sorry.|Another time, maybe.'),
