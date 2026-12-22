@@ -183,3 +183,5 @@ Batch 25 (22 December 2026): the heart-to-heart, row and flirt loops, 51 lists, 
 Batch 26 (22 December 2026): the haggle, plan, tale and dish loops, 50 lists, get about five more lines each.
 
 Batch 27 (22 December 2026): the banter, goodbye, comfort and gossip loops, 48 lists, get four more lines each, so most now stand at eleven or twelve.
+
+Batch 28 (22 December 2026): the talk slots (`t_`: keeping busy, it happens to everyone, take care, the wildlife lines) and the gossip lines and quiet replies grow, 24 lists, with two new nested lists (`t_soon_day`, `t_weather`: "It'll be forgotten by Sunday", "Mind the puddles"). "Have a easy day" was caught and "easy" swapped for "calm".
