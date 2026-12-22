@@ -13,3 +13,5 @@ Added 22 December 2026, from the same archive (its SHA-256 checked again): the f
 Added 22 December 2026: 24 people for everyone's own figure, listed in order under `figures` in tileset.json (25,0 25,1 27,1 28,1 29,1 25,2 26,2 24,3 25,3 26,3 27,3 28,3 29,3 30,3 24,4 25,4 26,4 27,4 28,4 29,4 30,4 31,4 24,9 25,9).
 
 Added 22 December 2026, from the same archive: a picture for each fixed thing the map is told about by its plain word (`look`): toilet 13,9; washstand 13,8; table 2,8; seat 14,9; picture 1,10; bedside table 11,8; work station 4,7; counter 9,7; supplies 11,6; cupboard 12,7; wardrobe 5,7; pantry 11,7; coop 4,11; stall 5,11; stage 6,7. The bed moved from 14,9 to the bed at 5,8.
+
+Added 22 December 2026, from the same archive, for the town's new animals: a duck 25,7, a bat 26,8, and 30,8 for the badger; the other birds share the bird 26,7, the mouse and the weasel the squirrel's 31,8, and the rest the animal 29,7.
