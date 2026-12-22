@@ -176,8 +176,15 @@ func TestTheMirror(t *testing.T) {
 	c := villageAt(t, Easy, 42)
 	atHomeAwake(t, c)
 	r, _ := untilDone(t, c, ActionMirror, ActionArgs{})
-	if !strings.Contains(r.Message, c.town.lookPart(player, "hair")) || strings.ContainsAny(r.Message, "0123456789{}") || c.town.Entities[player].MirrorDay == 0 {
-		t.Fatal(r.Message)
+	// One part of the look, not the whole of it (owner, 22 December 2026).
+	shown := 0
+	for _, line := range c.town.looks(player) {
+		if strings.Contains(r.Message, line) {
+			shown++
+		}
+	}
+	if shown != 1 || strings.ContainsAny(r.Message, "0123456789{}") || c.town.Entities[player].MirrorDay == 0 {
+		t.Fatal(shown, r.Message)
 	}
 	was := c.town.Entities[player]
 	r, _ = untilDone(t, c, ActionMirror, ActionArgs{Body: "tidy"})
@@ -186,8 +193,15 @@ func TestTheMirror(t *testing.T) {
 	}
 	p := spatialProposal(c, "by-name", ActionUse, ActionArgs{Target: "mirror"})
 	p.ByName = true
-	if r := c.Submit(player, p); r.Status != "accepted" || !strings.Contains(r.Message, c.town.lookPart(player, "hair")) {
-		t.Fatal("look in the mirror:", r.Status, r.Message)
+	r = c.Submit(player, p)
+	shown = 0
+	for _, line := range c.town.looks(player) {
+		if strings.Contains(r.Message, line) {
+			shown++
+		}
+	}
+	if r.Status != "accepted" || shown != 1 {
+		t.Fatal("look in the mirror:", r.Status, shown, r.Message)
 	}
 	// Over many people and days, most think little of it, and some do.
 	b, felt := c.town, map[int]int{}
