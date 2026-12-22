@@ -3,7 +3,7 @@
 INSERT INTO pattern VALUES
  -- Catching up with someone not talked to for a while.
  ('words-catch_kin','your mother|your youngest|your brother|your sister|your other half|your cousin|your father|your eldest|your nan|your grandad|your aunt|your uncle|your little one|your niece|your nephew|your gran|your dad|your mum'),
- ('words-catch_titbit','the {~thread_place} is getting a new {~thread_fixture}|they''ve finally mended the {~thread_fixture} by the {~thread_place}|there was quite a commotion at the {~thread_place}|someone''s taken over the old shop by the {~thread_place}'),
+ ('words-catch_titbit','the {~thread_place} is getting a new {~thread_fixture}|they''ve finally mended the {~thread_fixture} by the {~thread_place}|there was quite a commotion at the {~thread_place}|someone''s taken over the old shop by the {~thread_place}|they''re putting a new {~thread_fixture} at the {~thread_place}|the {~thread_place} is closing for repairs|somebody saw a fox by the {~thread_place}|there''s a new face working at the {~thread_place}|the {~thread_fixture} by the {~thread_place} came down in the wind|they''re painting the {~thread_place} at last|there''s talk of a dance at the {~thread_place}|the queue at the {~thread_place} went right round the corner'),
  ('words-catch_open','Well, look who it is! It''s been ages.|Hello, stranger. Where have you been hiding?|I haven''t seen you in days. How are things?'),
  ('words-catch_open_yes','I know, I know. Life gets busy.|Hello! It has been a while, hasn''t it?|Oh, it''s good to see you.'),
  ('words-catch_open_no','Can''t stop, sorry. Another time.|I''m in a bit of a rush, I''m afraid.'),
