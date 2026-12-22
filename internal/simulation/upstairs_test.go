@@ -29,7 +29,7 @@ func TestThePlayerWakesUpstairs(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal("rejected a save with an upstairs")
 	}
-	if r := c.Submit(player, spatialProposal(c, "out", ActionGoOut, ActionArgs{})); r.Status != "accepted" || r.Message != "You go down the stairs." {
+	if r := c.Submit(player, spatialProposal(c, "out", ActionGoOut, ActionArgs{})); r.Status != "accepted" || !c.town.saidAs("spatial-stairs-down", r.Message) {
 		t.Fatal(r)
 	}
 	if at := c.town.Entities[player].Placement.Cell; at.FloorID != home.FloorID || c.town.homePlace(at) == InBedroom {

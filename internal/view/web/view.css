@@ -206,6 +206,7 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 .start-boxes label { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 8px; border-radius: 6px; cursor: pointer }
 .start-boxes label:hover { background: #323f37 }
 .start-explain { margin: 2px 8px 8px; color: var(--muted); font-size: .9em; line-height: 1.5; max-width: 60em }
+.start-picture { flex: none; width: 32px; height: 32px; mask: var(--image) center / contain no-repeat; background: var(--amber); image-rendering: pixelated }
 .start-slots { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 4px 8px 8px 38px }
 .start-slot { display: inline-flex; align-items: center; gap: 6px }
 .start-slot .word { color: var(--amber); min-width: 4em; text-align: center }

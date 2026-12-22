@@ -165,7 +165,7 @@ func TestDrawnAttentionCycle(t *testing.T) {
 	if r := s.say(s.player, s.baker, checkInQuestion); !saysAny(c.town, r.Message, "check-in-fine") || c.town.Entities[s.baker].Attention != "" || c.town.Entities[s.baker].Occupied {
 		t.Fatal(r)
 	}
-	const missed, following, again = "I missed what they said.", "I was following another conversation.", "Could you say that again? I missed what you said."
+	const missed, following, again = "I missed what they said.", "I was following another conversation.", "I missed what you said."
 	// Heard from the other table: the street table's speaker, by role.
 	other := s.c.town.Entities[s.clerk].Name
 	heardIt := func(text string) bool {

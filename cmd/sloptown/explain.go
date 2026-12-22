@@ -8,15 +8,15 @@ package main
 // words, no numbers: what a choice leans toward, never a promise.
 
 var selfExplained = map[string]string{
-	"outgoing": "Outgoing people start conversations and get games up more readily. Introverted people are happier with quiet and keep more to themselves. Both are good.",
-	"curious":  "Curious people notice more and go looking: they catch talk from farther off, want fresh air and wander. Set in your ways means happier with what you know.",
-	"careful":  "Careful people think first: they choose their words for the listener, and play safe in games. Easygoing people act first and think after.",
-	"warm":     "Warm people take to others readily, and good spirits stay with them longer. Prickly people are slower to warm and lose good spirits sooner, but blunt words bother them less.",
-	"nerves":   "Calm people get over low spirits quickly. Focused people feel pressure more: low spirits linger, and their moods can swing further.",
-	"shadow":   "Everyone has seven shadow sides, from barely there to strong: needing to be admired, feeling hard done by, liking control, finding fault, all or nothing, flaring up, and denying things. They show now and then in what someone says and does, most on a bad day, and others notice and talk. They make friction, never cruelty, and never change whether a no is heard. Tick the ones you want strong in you; the seed decides the rest.",
+	"outgoing": "Outgoing people start conversations and get games up more readily. Introverted people are happier with quiet and keep more to themselves. Both are good. This one moves with what you do: speaking up in company slowly makes you more outgoing, and quiet time on your own, such as gardening, more introverted.",
+	"curious":  "Curious people notice more and go looking: they catch talk from farther off, want fresh air and wander. Set in your ways means happier with what you know. It stays as you set it; your mood is what changes day to day.",
+	"careful":  "Careful people think first: they choose their words for the listener, and play safe in games. Easygoing people act first and think after. It stays as you set it; your mood is what changes day to day.",
+	"warm":     "Warm people take to others readily, and good spirits stay with them longer. Prickly people are slower to warm and lose good spirits sooner, but blunt words bother them less. It stays as you set it; your mood is what changes day to day.",
+	"nerves":   "Calm people get over low spirits quickly. Focused people feel pressure more: low spirits linger, and their moods can swing further. It stays as you set it; your mood is what changes day to day.",
+	"shadow":   "Everyone has seven shadow sides, from barely there to strong: needing to be admired, feeling hard done by, liking control, finding fault, all or nothing, flaring up, and denying things. They show now and then in what someone says and does, most on a bad day, and others notice and talk. They make friction, never cruelty, and never change whether a no is heard. Tick the ones you want strong in you; the seed decides the rest. What you pick is where you start: a loss or an embarrassment can make a shadow side a little stronger, and someone you trust gently calling you on it can ease it.",
 }
 
 var foldExplained = map[string]string{
-	foldNature: "Your nature is how you lean, not how you feel today. Your mood moves all the time: up with good company and good news, down with slights, a bad night or too many people. With nothing new it drifts back toward even on its own, and your nature sets how fast. Everyone in town works the same way, and a nature can shift a little over a long time.",
+	foldNature: "Your nature is how you lean, not how you feel today. Your mood moves all the time: up with good company and good news, down with slights, a bad night or too many people. With nothing new it drifts back toward even on its own, and your nature sets how fast. What you pick here is where you start, and each choice below says whether it can change. Everyone in town works the same way.",
 	foldSkills: "What you're good at counts in every check that uses it: a strong point makes it go well more often, never always. Time with people is how long company stays easy before you need a rest from it.",
 }

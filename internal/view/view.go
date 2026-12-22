@@ -275,15 +275,32 @@ func (c *Coordinator) Submit(p simulation.Proposal, _ string) simulation.Result 
 }
 func (c *Coordinator) Turns() int64 { return c.turns }
 
-// FigureCount is how many figures the map has for people (tileset.json's
-// figures; tile-view.md, "Everyone's own figure").
-func FigureCount() int {
+// figureSet is tileset.json's figures for people, and the folder they're in.
+func figureSet() (directory string, figures []string) {
 	var set struct {
-		Figures []string `json:"figures"`
+		Directory string   `json:"directory"`
+		Figures   []string `json:"figures"`
 	}
 	data, err := bundled.ReadFile("assets/tileset.json")
 	if err != nil || json.Unmarshal(data, &set) != nil {
-		return 0
+		return "", nil
 	}
-	return len(set.Figures)
+	return set.Directory, set.Figures
+}
+
+// FigureCount is how many figures the map has for people (tileset.json's
+// figures; tile-view.md, "Everyone's own figure").
+func FigureCount() int {
+	_, figures := figureSet()
+	return len(figures)
+}
+
+// FigureImage is where the page finds figure n's picture, from 1, so the
+// new-game menu can show each figure; "" if there's no such figure.
+func FigureImage(n int) string {
+	directory, figures := figureSet()
+	if n < 1 || n > len(figures) {
+		return ""
+	}
+	return "/" + directory + figures[n-1]
 }

@@ -167,6 +167,10 @@ func (c newGameChoice) field(p *newGamePicks) view.StartField {
 				option = view.StartOption{Label: capitalized(f.label), Value: c.word + " " + f.value, Ticked: true, Slots: f.slots}
 			}
 		}
+		if c.word == figureWord { // The page shows each figure as it looks on the map.
+			n, _ := strconv.Atoi(o.value)
+			option.Image = view.FigureImage(n)
+		}
 		f.Options = append(f.Options, option)
 	}
 	if c.own {
