@@ -9,3 +9,5 @@ Each PNG here is a 16 × 16 crop from Tilesheet/monochrome_transparent_packed.pn
 The two files ending in `-side.png` rotate the named crop 90 degrees counterclockwise for a person lying down. The gate uses 4,4 and 5,4, the headstone uses 0,14 and graveyard grass uses 5,0. All six use the same CC0 archive above.
 
 Added 22 December 2026, from the same archive (its SHA-256 checked again): the fox 31,7, a bird 26,7 (sparrow and pigeon), a squirrel 31,8, any other animal 29,7, a bug 26,5, and stairs 2,6, mirrored left to right in `2-6-mirror.png` for stairs going down.
+
+Added 22 December 2026: 24 people for everyone's own figure, listed in order under `figures` in tileset.json (25,0 25,1 27,1 28,1 29,1 25,2 26,2 24,3 25,3 26,3 27,3 28,3 29,3 30,3 24,4 25,4 26,4 27,4 28,4 29,4 30,4 31,4 24,9 25,9).

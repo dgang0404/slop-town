@@ -73,7 +73,8 @@ type mapSource struct {
 	mouse    *mouseSetting
 	slots    *slotBraces
 	clock    *clockSetting
-	read     *mapRead // The town as last read, for the turn it was read on: a save is read once a turn.
+	figure   func() int // The player's own figure (figure.go).
+	read     *mapRead   // The town as last read, for the turn it was read on: a save is read once a turn.
 }
 
 type mapRead struct {
@@ -185,6 +186,14 @@ func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result
 // Mark puts {} round the slotted words, while they are shown (slots.go).
 func (m mapSource) Mark(text string) string { return m.slots.mark(text) }
 
+// Figure is the player's own figure on the map, from 1, or 0 for the seed's.
+func (m mapSource) Figure() int {
+	if m.figure == nil {
+		return 0
+	}
+	return m.figure()
+}
+
 func (m mapSource) Mouse() bool { return m.mouse == nil || m.mouse.page }
 
 func (m mapSource) Turns() int64 { return *m.turns }
@@ -245,7 +254,7 @@ func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, 
 		}
 		return result, err
 	}
-	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, web: s.web, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, slots: s.braces, clock: s.clock, turns: count, read: &mapRead{}}
+	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, web: s.web, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, slots: s.braces, clock: s.clock, figure: s.figure, turns: count, read: &mapRead{}}
 	m.show(view.Handler(src, scope, &turns))
 }
 

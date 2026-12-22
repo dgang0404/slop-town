@@ -29,7 +29,8 @@ type newGamePicks struct {
 	seed                                 int64
 	town                                 string // As -town takes it.
 	difficulty, food, background, reason string
-	businesses                           int // -1 for the seed's.
+	figure                               string // The player's figure on the map, from 1, or "" for the seed's (figure.go).
+	businesses                           int    // -1 for the seed's.
 	packs                                []string
 	self                                 simulation.Self // Who the player asked to be (you_menu.go).
 	setup                                *simulation.TownSetup
@@ -188,7 +189,7 @@ func newGameChoices(packs ...string) []newGameChoice {
 				p.businesses = n
 				return nil
 			}},
-		food, level, background, reason,
+		food, level, background, reason, figureChoice(),
 	}, selfChoices(packs)...)
 }
 

@@ -48,7 +48,20 @@ function sprite(key) {
   return icon;
 }
 
+// Everyone's own figure (tile-view.md): each person a figure picked by their
+// ref, and the player the one they chose, if they did.
+let ownFigure = 0;
+function figureOf(ref) {
+  let h = 0;
+  for (const ch of ref) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % tileset.figures.length;
+}
+
 function tileKey(thing) {
+  if (thing.kind === "actor" && tileset.figures?.length && thing.state !== "laid_out" && thing.state !== "lying_still") {
+    if (thing.detail === "you") return "you." + (ownFigure > 0 && ownFigure <= tileset.figures.length ? ownFigure - 1 : figureOf(thing.ref));
+    return "figure." + figureOf(thing.ref);
+  }
   if (thing.detail === "gate") return "gate." + thing.state;
   if (thing.detail === "grave") return "grave";
   for (const key of [thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
@@ -338,6 +351,7 @@ function draw(view) {
   clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
   const graveyard = view.place === "graveyard";
+  ownFigure = view.figure || 0;
   const rows = view.squares.map(squares => {
     const row = document.createElement("div");
     row.className = "row";
@@ -1193,9 +1207,14 @@ try {
     request("/view").then(r => r.json())
   ]);
   tileset = config;
+  for (const [i, image] of (tileset.figures || []).entries()) { // Drawn as tiles, not listed in the legend.
+    tileset.tiles["figure." + i] = {label: "Someone", image, color: tileset.tiles.actor.color, figure: true};
+    tileset.tiles["you." + i] = {label: "You", image, color: tileset.tiles["actor.you"].color, figure: true};
+  }
   el("credit-text").textContent = credits.trim();
   applyStyle();
   for (const [key, tile] of Object.entries(tileset.tiles)) {
+    if (tile.figure) continue;
     const item = document.createElement("span");
     item.className = "legend-item" + (key === "unseen" ? " fog" : "");
     item.append(sprite(key), tile.label);

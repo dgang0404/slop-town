@@ -93,7 +93,7 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 		settings = append(settings, c...)
 	}
-	settings = append(settings, resolutionMenu())
+	settings = append(settings, resolutionMenu(), figureMenu())
 	if s.braces != nil {
 		c := explained("Show slotted words in {}", "slots on", "for developers: which words the game filled in")
 		if s.braces.showing() {
