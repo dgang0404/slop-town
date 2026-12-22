@@ -177,3 +177,5 @@ Batch 22 (22 December 2026): the comfort, gossip, banter and goodbye lists, two 
 Batch 23 (22 December 2026): 91 more talk lists of three or four lines get three or four more each: the dish, flirt, heart-to-heart, haggle, plan, row and tale loops, the threads' answers and last words, and the goodbyes. The one-word lists (`ra_said`, `ck_goes` and the like) stay as they are: they're near-synonyms, and more would cost sense. A line that began with a place ("{~plan_place}, then.") was reworded so it starts with a capital.
 
 Batch 24 (22 December 2026): every thread kind's lines (food, news, plans, remembering, work and the Underslop) get four or five more each, 62 lists, and the Underslop's places, sounds and old townsfolk six more each (a culvert under the lane, a drip, drip, drip, a retired miner). "Did you manage to have a quiet night in in the end" turned up again and was reworded.
+
+Batch 25 (22 December 2026): the heart-to-heart, row and flirt loops, 51 lists, get about five more lines each, and the faults people throw at each other in a row six more ("borrow things and never bring them back", "sulk for days").
