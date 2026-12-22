@@ -202,13 +202,15 @@ func (b *Town) loadSlotLists(pattern func(string) (string, error)) {
 }
 
 // saidAs reports whether text is the catalog line id as it could have been
-// said on any day, whichever words its slots drew.
+// said on any day, whichever words its word slots drew. A line with no word
+// slot must match as it is said, so "You are in the {workplace}." isn't taken
+// for every place.
 func (b *Town) saidAs(id, text string) bool {
 	switch body := b.Phrases[id]; {
 	case body == "":
 		return false
-	case !strings.Contains(body, "{"):
-		return text == body
+	case !strings.Contains(body, "{~"): // Only word slots vary; the rest is matched as the line is said.
+		return text == b.phrase(id, body)
 	default:
 		return b.slotMatcher(body).MatchString(text)
 	}
