@@ -197,3 +197,5 @@ Batch 32 (22 December 2026): haggle, plan, tale and dish, 52 lists, grow by abou
 Batch 33 (22 December 2026): the thread lines (food, news, plans, memories, work, the Underslop, and the Underslop's places, sounds and old townsfolk), 63 lists, grow by eight each, most to about twenty. Caught: "a quiet night in in the end" again, and "a old organ".
 
 Full check at batch 33 (`be566fd2`, 22 December 2026): `go test -short ./...` clean. Merged with the plan notes after it, which are docs only.
+
+Batch 34 (22 December 2026): banter and goodbyes, 32 lists, grow by up to ten lines each, to about 28 on average (lines already there are skipped). Caught: "a apron", now a pinny.
