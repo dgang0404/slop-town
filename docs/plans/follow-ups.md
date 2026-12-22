@@ -199,3 +199,5 @@ Batch 33 (22 December 2026): the thread lines (food, news, plans, memories, work
 Full check at batch 33 (`be566fd2`, 22 December 2026): `go test -short ./...` clean. Merged with the plan notes after it, which are docs only.
 
 Batch 34 (22 December 2026): banter and goodbyes, 32 lists, grow by up to ten lines each, to about 28 on average (lines already there are skipped). Caught: "a apron", now a pinny.
+
+Batch 35 (22 December 2026): comfort and gossip, 39 lists, grow by up to ten lines each, toward thirty.
