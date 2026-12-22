@@ -17,7 +17,7 @@ func (b *Town) personalObservation(text string) JournalObservation {
 		return JournalObservation{Kind: kind, Text: text} // mood_words.go
 	}
 	for kind := range receiptDescriptions {
-		if text == b.perceptionDescription(kind) || text == receiptDescriptions[kind] {
+		if text == receiptDescriptions[kind] || b.saidAs(scenePhraseID(kind), text) {
 			return JournalObservation{Kind: kind, Text: text}
 		}
 	}

@@ -53,7 +53,7 @@ func TestNappingAndOversleeping(t *testing.T) {
 		r = submit(ActionSleep, 11*60)
 	}
 	me = c.town.Entities[player]
-	if !strings.HasSuffix(r.Message, "You've slept too long.") || !me.Groggy || me.WokeAt != c.clock.Tick() {
+	if !strings.Contains(r.Message, "You've slept too long") || !me.Groggy || me.WokeAt != c.clock.Tick() {
 		t.Fatal("oversleeping", r.Message, me.Groggy)
 	}
 	view, err := c.town.Observe(c.scope, player)

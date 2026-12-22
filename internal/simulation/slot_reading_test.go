@@ -40,6 +40,9 @@ func TestEverySlottedLineReads(t *testing.T) {
 			fmt.Fprintf(&out, "\n%s: %s\n", id, strings.TrimSpace(body))
 			for s, at := range slots {
 				name := body[at[2]:at[3]]
+				if b.Phrases[wordListPrefix+name] == "" { // Otherwise the slot says its list's own name.
+					t.Errorf("%s: {~%s} has no list loaded", id, name)
+				}
 				for w, word := range b.wordList(name) {
 					line := body[:at[0]] + word + body[at[1]:]
 					filled := readable(b.fillSlots(line, fmt.Sprintf("read/%s/%d/%d", id, s, w)))

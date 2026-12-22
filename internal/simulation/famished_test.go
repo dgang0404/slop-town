@@ -1,6 +1,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"strings"
 	"testing"
@@ -28,7 +29,7 @@ func TestGoingDaysWithoutFood(t *testing.T) {
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", i), ActionWait, ActionArgs{}))
 		lines := strings.Split(r.Message, "\n")
 		line := lines[len(lines)-1]
-		if r.Status != "accepted" || !slicesContainsFallback(line) || line == last {
+		if r.Status != "accepted" || !isHungerLine(c.town, line) || line == last {
 			t.Fatal(i, "no fresh hunger line:", r.Message)
 		}
 		last = line
@@ -74,10 +75,11 @@ func TestGoingDaysWithoutFood(t *testing.T) {
 	}
 }
 
-// slicesContainsFallback reports whether a line is one of the hunger lines.
-func slicesContainsFallback(line string) bool {
-	for _, l := range famishedFallbacks {
-		if l == line {
+// isHungerLine reports whether line is one of the hunger lines, with
+// whichever words its slots drew.
+func isHungerLine(b *Town, line string) bool {
+	for id, l := range famishedFallbacks {
+		if b.slotMatcher(cmp.Or(b.Phrases[id], l)).MatchString(line) {
 			return true
 		}
 	}

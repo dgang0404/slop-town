@@ -54,14 +54,14 @@ var famishedLines = map[bool][]string{
 }
 
 var famishedFallbacks = map[string]string{
-	"famished-stomach":      "Your stomach won't be quiet.",
-	"famished-bread":        "Your thoughts keep drifting to bread.",
-	"famished-smell":        "A smell of cooking from somewhere stops you in your tracks.",
-	"famished-weak":         "Your legs feel weak; it's been days since you ate.",
-	"famished-thoughts":     "You can't think of much but food.",
-	"famished-nervy-shaky":  "Your hands are shaking with hunger.",
-	"famished-nervy-dread":  "A dull dread sits where your last meal should be.",
-	"famished-nervy-hollow": "You feel hollow and light-headed.",
+	"famished-stomach":      "Your stomach won't {~f_quiet}.",
+	"famished-bread":        "Your thoughts keep drifting to {~f_food_thought}.",
+	"famished-smell":        "A smell of {~f_cooking} from somewhere stops you in your tracks.",
+	"famished-weak":         "Your legs feel {~f_weak}; it's been days since you ate.",
+	"famished-thoughts":     "You can't think of much but {~f_food}.",
+	"famished-nervy-shaky":  "Your hands are {~f_shaking} with hunger.",
+	"famished-nervy-dread":  "A dull {~f_dread} sits where your last meal should be.",
+	"famished-nervy-hollow": "You feel {~f_hollow} and {~f_light_headed}.",
 }
 
 // famishedLine is the line someone famished hears after an action, or "";

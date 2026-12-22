@@ -56,7 +56,7 @@ func TestThePlayerStaysInAHostsBasement(t *testing.T) {
 	walkHome(t, c)
 	scene, err := c.Scene(player)
 	if err != nil || scene.Self.Place != InHostedBasement || scene.Self.Light != DimLight ||
-		!strings.HasPrefix(scene.Text, "You are in the basement.\nThe light is dim here.\n") || !strings.Contains(scene.Text, "You see the cot") {
+		!strings.HasPrefix(scene.Text, "You are in the basement.\n") || !c.town.saidAs("scene-dim-light", strings.Split(scene.Text, "\n")[1]) || !strings.Contains(scene.Text, "You see the cot") {
 		t.Fatal(scene.Text, err)
 	}
 	if view, _ := c.town.Observe(Scope{"town", "main"}, host); view.hasTarget(player) {

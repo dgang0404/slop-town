@@ -176,6 +176,46 @@ func (b *Town) slotWordPattern(word string, depth int) string {
 	return re.String()
 }
 
+// loadSlotLists reads every word list a loaded line names, and the lists
+// those lists name in turn, so a new line's lists load without being added to
+// wordListNames by hand. A list the catalog lacks stays out: its slot says the
+// list's own name, as wordList does.
+func (b *Town) loadSlotLists(pattern func(string) (string, error)) {
+	queue := make([]string, 0, len(b.Phrases))
+	for _, body := range b.Phrases {
+		queue = append(queue, body)
+	}
+	for len(queue) > 0 {
+		body := queue[len(queue)-1]
+		queue = queue[:len(queue)-1]
+		for _, name := range slotNames(body) {
+			id := wordListPrefix + name
+			if _, ok := b.Phrases[id]; ok {
+				continue
+			}
+			if list, err := pattern(id); err == nil {
+				b.Phrases[id] = list
+				queue = append(queue, list)
+			}
+		}
+	}
+}
+
+// saidAs reports whether text is the catalog line id as it could have been
+// said on any day, whichever words its word slots drew. A line with no word
+// slot must match as it is said, so "You are in the {workplace}." isn't taken
+// for every place.
+func (b *Town) saidAs(id, text string) bool {
+	switch body := b.Phrases[id]; {
+	case body == "":
+		return false
+	case !strings.Contains(body, "{~"): // Only word slots vary; the rest is matched as the line is said.
+		return text == b.phrase(id, body)
+	default:
+		return b.slotMatcher(body).MatchString(text)
+	}
+}
+
 // slotNames are the lists a line's slots draw on, in order.
 func slotNames(text string) []string {
 	var names []string
