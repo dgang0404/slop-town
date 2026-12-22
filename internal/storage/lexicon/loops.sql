@@ -128,9 +128,9 @@ INSERT INTO pattern VALUES
 -- Storytelling (loops.go): an old tale told in turns. The hero, the place
 -- and the thing are kept for the whole telling.
 INSERT INTO pattern VALUES
- ('words-tale_hero','a tinker|a ferryman''s daughter|an old shepherd|a travelling fiddler|a miller''s widow|a clockmaker'),
- ('words-tale_where','the old bridge|the crossroads|the top of the hill|the edge of the marsh|the mill pond|the empty house on the corner'),
- ('words-tale_thing','a silver key|a lantern that never went out|a box nobody could open|a letter with no name on it|a coat with deep pockets'),
+ ('words-tale_hero','a tinker|a ferryman''s daughter|an old shepherd|a travelling fiddler|a miller''s widow|a clockmaker|a blacksmith''s apprentice|a lighthouse keeper|a girl who could whistle any tune|a beekeeper|a gravedigger|a boy who never slept|an old woman with a cart|a peddler|a night watchman|a goose girl|a lame soldier'),
+ ('words-tale_where','the old bridge|the crossroads|the top of the hill|the edge of the marsh|the mill pond|the empty house on the corner|the well in the woods|the churchyard gate|the far side of the lake|the lighthouse|the standing stones|the bottom of the quarry|the ruined mill|the crossroads inn|the hollow oak|the frozen pond'),
+ ('words-tale_thing','a silver key|a lantern that never went out|a box nobody could open|a letter with no name on it|a coat with deep pockets|a music box|a mirror that showed tomorrow|a bag of seeds that never ran out|a red thread|a candle stub|a map with one street missing|a pocket watch that ran backwards|a bell with no clapper|a jar of starlight|a wooden bird'),
  ('words-tale_open','Have I ever told you the one about {~tale_hero}?|There''s an old story my grandmother used to tell.|You''ll like this one. It''s about {~tale_hero} and {~tale_thing}.'),
  ('words-tale_open_yes','Go on, then.|No, I don''t think so. Tell me.|I love a good story.'),
  ('words-tale_open_no','Maybe another time.|I''ve heard all your stories.'),
@@ -167,8 +167,8 @@ INSERT INTO pattern VALUES
 INSERT INTO pattern VALUES
  ('words-plan_place','the square'),
  ('words-plan_what','a cup of tea|a walk'),
- ('words-plan_what_in','a cup of tea|a bite to eat|a sit-down and a chat'),
- ('words-plan_what_out','a walk|a breath of fresh air|a stroll'),
+ ('words-plan_what_in','a cup of tea|a bite to eat|a sit-down and a chat|a slice of cake|a hot drink somewhere warm|a sandwich and a natter|a pot of tea for two|a bowl of soup|a game of cards over tea|a sit by the window|a lemonade and a rest'),
+ ('words-plan_what_out','a walk|a breath of fresh air|a stroll|a turn round the square|a walk by the water|some fresh air together|a wander round the shops|a look at the gardens|a walk to the end of the street|a ramble|a sit on a bench outside'),
  ('words-plan_open','We should do something, you and me.|Are you busy? We could get out for a bit.|Fancy doing something?'),
  ('words-plan_open_yes','Go on, then.|What did you have in mind?|I could do with that.'),
  ('words-plan_open_no','Not today, sorry.|Another time, maybe.'),
