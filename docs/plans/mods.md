@@ -269,6 +269,9 @@ Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate do
 - **Uses:** combat and the law, trust and grudges, money and bets, memories and talk.
 - **With other packs:** expletives, political (an uprising), hard life.
 - **The kind powers in turn-based fights** (owner, 22 December 2026): the brawler's fights have their own versions of the maze's kind powers (below), so the two feel like one game. Fast gives an extra move or goes first in the round; flying puts you out of reach of a melee blow for a turn and lets you cross what's in the way; teleport swaps squares with a short hop; more health and more shield as in the maze; and slop shots heal slop-type allies, so healing comes easily to a slop party.
+- **No battle screen: the town is always in turns** (owner, 22 December 2026): a brawler fight doesn't cut away to a separate battle screen. It looks just like the rest of Slop Town, the same view, map and terminal, because the town already moves a turn at a time; a fight is simply what those turns are spent on.
+- **Switching kinds in turns** (owner, 22 December 2026): the brawler's fights follow the maze's rule that the cooldown depends on mana, counted in turns. At full mana a switch costs 2 turns before you can switch again, from 75% up to just under full 1 turn, and below 75% no turns. Switching to slop counts the mana you had, as in the maze.
+- **Sneaking past slops in the waves** (owner, 22 December 2026): in the waves pack you can sneak past slops in town by the same rule as in the maze: their perception against your deft hands, sharper the closer and more in sight you are, with cover helping. It runs on the town's own sneaking and noticing, so townsfolk can slip past a wave too. **It shows on the map** (owner, 22 December 2026): each viewer's map draws only what they've noticed, as in the maze. A sneaker you haven't noticed isn't drawn on your map at all; one you're suspicious of is drawn see-through; once noticed or hit, they're drawn plainly. Your own figure is drawn faded while you're sneaking unseen, and the same eye as the maze's (shut, half open, open) sits by the map to show how noticed you are.
 - **Flanking** (owner, 22 December 2026), in the turn-based fights and the first-person maze alike: someone attacked from the side or behind, or by two at once, is easier to hit (a modifier on the roll against their AC). Fighters can position to flank, and to keep from being flanked.
 - **Waits for:** fighting as a choice in the moment (roadmap A14), and roadmap step 17. Plan only for now; not built.
 
@@ -383,7 +386,16 @@ With the [magical mod](#a-magical-mod), the arcade's first-person maze ("The lon
   - **Switching to and from slop** (owner, 21 December 2026): slop has **its own button**, apart from the one that cycles the five kinds. Switching from slop back to another kind leaves your mana **only half full**; switching between the five kinds leaves your mana where it was.
   - **No shield while slop type** (owner, 21 December 2026): the shield is mana, and slop doesn't use it, so while you're slop type you have no shield and every hit goes straight to health. Free casting at a price.
   - **Melee still hurts slop creatures** (owner, 21 December 2026): a melee blow isn't slop magic, so it hurts a slop-type creature even when the one striking is slop type. Only slop shots heal slop. It has its own animated wireframe and colour like the others. Still to settle when the step is built: how strong it is beside the five (it costs nothing, so it should be the plainest), whether it crosses streams with them, and whether any slop creatures use it.
-- **Switching kinds is quick,** a number key or Q (the keys below), with a cooldown of about 20 seconds before you can switch again.
+- **Switching kinds is quick,** a number key or Q (the keys below), with a cooldown before you can switch again that **depends on your mana** (owner, 22 December 2026, by the question tool): holding a full shield makes a switch dear, and running low frees you to switch.
+
+  | Your mana | Cooldown after a switch |
+  |---|---|
+  | Full | 20 seconds |
+  | 75% up to just under full | 10 seconds |
+  | 40% up to just under 75% | 5 seconds |
+  | Below 40% | none |
+
+  Switching to slop (Z) takes the cooldown for the mana you had; switching out of slop leaves your mana half full, as before, so it takes the 5-second step. The cooldown left is shown as a number on screen.
 - **Melee** too, close up, at no mana (above). **Ten health and ten shield.** The shield is your mana: casting spends it and hits take it first. It slowly comes back while you aren't being hit. Health doesn't come back on its own.
 - **Each kind's power** (owner, 22 December 2026, pairing chosen by the question tool): being a kind's type gives a power while you stay that type, as slop heals slop. **Gas lets you fly** (you float over gaps and low monsters); **fire makes you really fast**; **electric lets you teleport** a short way, a zap from place to place; **water gives you more health**; **ice gives you more shield** (more mana). Slop keeps its heal. Slop creatures of a kind have its power too. How far, how fast and for how long are settled when the step is built, each balanced against the kind's weakness in the ring.
 - **Defending** (owner, 22 December 2026): hold defend to raise your armour (AC), so creatures' rolls against you need more to hit, and your mana (the shield) comes back faster while you defend. You can't cast or strike while defending. Slop creatures defend too, by the same rule.
@@ -405,7 +417,7 @@ With the [magical mod](#a-magical-mod), the arcade's first-person maze ("The lon
   | Health potion / mana potion | R / F |
   | Open and close the talk window | T |
 
-  The mouse wheel doesn't switch kinds: it would get muddled with defending on the middle button. With the talk window open, 1 to 9 say its lines instead of picking kinds, and Q still steps through the kinds.
+  The mouse wheel doesn't switch kinds: it would get muddled with defending on the middle button. With the talk window open, 1 to 9 say its lines instead of picking kinds; that's all the window takes away. Q still steps through the kinds, Z still switches to slop, and every other key keeps working.
 - **The talk window** (owner, 22 December 2026, by the question tool): in the deep road's tunnels, T opens a small terminal window on the first-person screen, with the town's own conversation, the same lines and rules as in town, numbered so the number keys say them. It's for talking with the party mid-fight, which can help in a fight, and for good talk in the safe rooms, which need it anyway. **The fight never stops while it's open:** time keeps going, so talking mid-fight is a risk you choose, the same for every player. Players can hide it. **Not in the arcade:** the arcade's magic shooter has no talk window.
 - **Potions and other items,** found in the maze: some restore health or mana at once, some over time.
 - **In the arcade, everyone is equal:** the same stats for every player, so the character's own strength and intellect don't carry over. In the deep road's tunnels they do (above).
