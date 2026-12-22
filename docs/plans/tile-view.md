@@ -135,3 +135,12 @@ The owner: some people will play mainly on the map, with WASD and the mouse, and
 2. **What you drop or let go stays visible.** A dropped item already shows. A bug let go shows on its square until it wanders off; a caught bug shows while held or set down in its jar.
 3. **Pictures for more kinds.** Stairs (up and down), animals by kind (fox, bird, cat and the rest), bugs, and the main kinds of items, not one picture for every item. New art is free/open, like the rest.
 4. **A bigger map.** Zoom in and out, a larger view of the floor, and more of the town in view, for players who live on the map.
+
+### Everyone's own figure (owner, 22 December 2026)
+
+The tile set has about 24 ordinary-looking people (CC0, the same pack). Each townsperson gets one by the seed, so the map isn't a crowd of the same figure. The player picks theirs in the new-game menu and can change it later with a setting (chosen by the question tool); the choice is kept in the save. Armoured, magical and bony figures are left for packs.
+
+### Built, 22 December 2026
+
+Changes 1 and 3, first part: an animal seen stands on a seeded square near whoever saw it, for as long as the watch lasts (`sightings.go`), and a bug seen shows on the finder's square while it lingers; neither shows once it's gone, and a missed look shows nothing. Stairs show at their foot (up) and head (down). Clicking a seen animal offers to keep watching, a bug to catch it, and the stairs you stand on to go up or down; from further off a click on stairs walks there. Pictures for the fox, the sparrow and pigeon, the squirrel, any other animal, bugs, and stairs up and down, cropped from the same CC0 sheet (its checksum checked again). Tests: `TestSightingsShowOnTheMap`; the view, terminal and map tests passed.
+
