@@ -15,7 +15,7 @@ func TestReceiptScenePhrasesLoadedOnSizedTown(t *testing.T) {
 		if body == "" {
 			t.Fatal("missing scene phrase", id, kind)
 		}
-		if got := b.perceptionDescription(kind); got != fillVars(body, map[string]string{"workplace": b.Workplace()}) {
+		if got := b.perceptionDescription(kind); !b.slotMatcher(fillVars(body, map[string]string{"workplace": b.Workplace()})).MatchString(got) || !b.saidAs(id, got) {
 			t.Fatal("perception line", kind, got, body)
 		}
 	}

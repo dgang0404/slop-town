@@ -201,6 +201,19 @@ func (b *Town) loadSlotLists(pattern func(string) (string, error)) {
 	}
 }
 
+// saidAs reports whether text is the catalog line id as it could have been
+// said on any day, whichever words its slots drew.
+func (b *Town) saidAs(id, text string) bool {
+	switch body := b.Phrases[id]; {
+	case body == "":
+		return false
+	case !strings.Contains(body, "{"):
+		return text == body
+	default:
+		return b.slotMatcher(body).MatchString(text)
+	}
+}
+
 // slotNames are the lists a line's slots draw on, in order.
 func slotNames(text string) []string {
 	var names []string
