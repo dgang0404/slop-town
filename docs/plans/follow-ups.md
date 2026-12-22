@@ -197,3 +197,17 @@ Batch 32 (22 December 2026): haggle, plan, tale and dish, 52 lists, grow by abou
 Batch 33 (22 December 2026): the thread lines (food, news, plans, memories, work, the Underslop, and the Underslop's places, sounds and old townsfolk), 63 lists, grow by eight each, most to about twenty. Caught: "a quiet night in in the end" again, and "a old organ".
 
 Full check at batch 33 (`be566fd2`, 22 December 2026): `go test -short ./...` clean. Merged with the plan notes after it, which are docs only.
+
+Batch 34 (22 December 2026): banter and goodbyes, 32 lists, grow by up to ten lines each, to about 28 on average (lines already there are skipped). Caught: "a apron", now a pinny.
+
+Batch 35 (22 December 2026): comfort and gossip, 39 lists, grow by up to ten lines each, toward thirty.
+
+Batch 36 (22 December 2026): heart-to-heart, row and flirt, 49 lists, grow by up to ten lines each, toward thirty.
+
+Batch 37 (22 December 2026): haggle, plan, tale and dish, 52 lists, grow by up to ten lines each, toward thirty.
+
+Batch 38 (22 December 2026): the thread lines, 63 lists, grow by up to ten lines each, toward thirty; the Underslop's places, sounds and old townsfolk by six.
+
+Batch 39 (22 December 2026): the lists still under twenty (tales, rows' faults, plans, a few threads, and every talk slot `t_`), 40 lists, grow to about thirty. Caught: "taken in in the square" (dropped "taken in" from `t_seen`), "You always always have to be right" (now "have to be right every time"), and a line starting with a lowercase dish ("stuffed peppers? Where did you learn that?", now "Where did you learn to make {~thread_dish}?").
+
+Full check at batch 39 (`ca123a8c`, 22 December 2026): `go test -short ./...` clean. Merged with the plan notes after it, which are docs only.
