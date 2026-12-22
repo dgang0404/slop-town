@@ -230,6 +230,26 @@
       "image": "6-7.png",
       "label": "Stage",
       "color": "#c8a888"
+    },
+    "plant.tree": {
+      "label": "Tree",
+      "image": "4-1.png",
+      "color": "#7fae68"
+    },
+    "plant.bush": {
+      "label": "Bush",
+      "image": "5-2.png",
+      "color": "#8fbf73"
+    },
+    "plant.flowers": {
+      "label": "Flowers",
+      "image": "16-6.png",
+      "color": "#e6a0b8"
+    },
+    "plant": {
+      "label": "Growing thing",
+      "image": "5-2.png",
+      "color": "#8fbf73"
     }
   },
   "figures": [

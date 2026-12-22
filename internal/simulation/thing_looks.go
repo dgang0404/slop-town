@@ -25,6 +25,7 @@ var thingLooks = map[string]string{
 	"food-stand":  "stand",
 	"stage":       "stage",
 	"tool":        "tool",
+	"tree":        "tree", "bush": "bush", "flowers": "flowers", // scenery.go
 }
 
 // fixedLook is a fixed thing's plain word, from the last part of its id.

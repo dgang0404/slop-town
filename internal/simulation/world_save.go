@@ -128,6 +128,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	if err != nil || !bytes.Equal(data, canonical) {
 		return nil, fmt.Errorf("invalid canonical workplace snapshot")
 	}
+	b.addScenery()  // So does a game begun before its trees (scenery.go).
 	b.addComforts() // A game begun before them gets them now (room_comforts.go).
 	return b, nil
 }

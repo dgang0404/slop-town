@@ -46,6 +46,8 @@ func validateWords(words []TaggedWord) error {
 				values = []string{eraHistorical, eraPresent, eraFuture}
 			case "season":
 				values = []string{"spring", "summer", "autumn", "winter"}
+			case "climate":
+				values = []string{climateCold, climateTemperate, climateHot, climateDry, climateWet}
 			case "weather":
 				values = []string{"clear", "cloud", "rain", "wind", "fog", "snow", "frost"}
 			case "mood":
@@ -117,6 +119,8 @@ func (b *Town) fitsWord(w TaggedWord, m wordMoment) bool {
 			got = b.Era
 		case "setting":
 			got = b.Setting
+		case "climate":
+			got = b.climate()
 		case "place":
 			got = m.place
 		case "mood":

@@ -57,6 +57,7 @@ const (
 	Item      EntityKind = "item"
 	Planter   EntityKind = "planter" // A fixed outdoor planter with its own watering spout.
 	Bed       EntityKind = "bed"     // Somewhere to sleep at home.
+	Plant     EntityKind = "plant"   // A tree, a bush or flowers growing out of doors (scenery.go).
 )
 
 type SpatialEntity struct {
@@ -472,6 +473,7 @@ type Town struct {
 	Shadow               *ShadowRates                `json:",omitempty"`
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
+	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities             map[string]SpatialEntity
 	Contacts             []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
@@ -749,6 +751,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.addConveniences() // toilet.go
+		b.addScenery()      // scenery.go
 		b.addComforts()     // Last, on the squares left over (room_comforts.go).
 		b.listJobs()
 		if err := b.startJob(setup.StartingJob); err != nil {
@@ -1201,6 +1204,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validEgg(id, e); err != nil { // food_eggs.go
+			return err
+		}
+		if err := b.validScenery(id, e); err != nil {
 			return err
 		}
 		if err := b.validChanges(id, e); err != nil {

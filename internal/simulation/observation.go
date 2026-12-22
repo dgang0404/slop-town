@@ -568,6 +568,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		e.Name = b.nameSeenBy(actorID, id) // own_door.go
 		view.Targets = append(view.Targets, ObservedTarget{Ref: id, Name: e.Name})
 		seen.add(b, actorID, id, e, pos)
+		if e.Kind == Plant {
+			continue // Seen and on the map, but not told at every step (scenery.go).
+		}
 		if e.Kind == Planter {
 			if view.Plants == nil {
 				view.Plants = make(map[string]PlantCondition)
