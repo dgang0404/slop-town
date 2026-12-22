@@ -18,7 +18,7 @@ INSERT INTO pattern VALUES
  ('words-h2h_reassure_open','That means a lot.|I needed to hear that.|Thank you. Really.'),
  ('words-h2h_reassure_guarded','If you say so.|Maybe.'),
  ('words-h2h_end','Thank you for listening.|I feel lighter for saying it.|Let''s do this again some time.'),
- ('words-h2h_end_back','Any time.|My door''s always open.|Look after yourself.'),
+ ('words-h2h_end_back','Any time.|My door''s always open.|Look after yourself.|You''re welcome.|No problem.|My pleasure.|Don''t mention it.'),
  ('words-h2h_closes','I think that''s enough for today.|I should get on, if that''s all right.');
 -- An argument (loops.go): row_fault is what the opener holds against the
 -- other, row_their_fault what the other throws back; each kept all through.

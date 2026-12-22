@@ -14,7 +14,7 @@ INSERT INTO pattern VALUES
  ('words-catch_work_chatty','Still there! You wouldn''t believe the week I''ve had.|Busier than ever, but I don''t mind it.|Same place, new faces. You know how it is.'),
  ('words-catch_work_short','Still there.|Can''t complain.'),
  ('words-catch_news','Did you hear {~catch_titbit}?|Have you heard that {~catch_titbit}?'),
- ('words-catch_news_chatty','No! When was this?|I did hear something. Go on, tell me everything.|Well, I never. About time.|Really? Go on.'),
+ ('words-catch_news_chatty','No! When was this?|I did hear something. Go on, tell me everything.|Well, I never. About time.|Really? Go on.|Wow. Go on.|Gosh, really?|Oh my. Since when?'),
  ('words-catch_news_short','Mm. I heard.|Oh, right.'),
  ('words-catch_end','Anyway, I''d better let you get on.|Well, it''s been lovely catching up.|Don''t be a stranger.'),
  ('words-catch_end_back','You too. Don''t leave it so long next time.|Lovely to see you.|Take care of yourself.'),
@@ -30,7 +30,7 @@ INSERT INTO pattern VALUES
  ('words-banter_tease_stung','That''s a bit much.|Was that meant to be funny?'),
  ('words-banter_top','I''ve seen better company in a sack of turnips.|You''d lose a race to a snail on a Sunday.|If I wanted your opinion, I''d have asked the cat.'),
  ('words-banter_top_laugh','Oh, you''re on form today!|I walked into that one.|That''s it, I''m telling everyone you said that.'),
- ('words-banter_top_stung','Steady on.|All right, no need for that.'),
+ ('words-banter_top_stung','Steady on.|All right, no need for that.|Jeez. Steady on.|Oh, come on.'),
  ('words-banter_backhand','You''re not as daft as you look.|For you, that''s almost clever.|I''d say you''re the best of a bad bunch.'),
  ('words-banter_backhand_laugh','I''ll take it.|From you, that''s practically a love letter.|Careful, I''ll start thinking you like me.'),
  ('words-banter_backhand_stung','Thanks, I think.|Was that a compliment?'),
@@ -46,7 +46,7 @@ INSERT INTO pattern VALUES
  ('words-haggle_open_no','Price is on it. Take it or leave it.|We don''t haggle here, I''m afraid.'),
  ('words-haggle_offer','I''ll give you half.|Knock a bit off and it''s yours.|What about a little less, for cash in hand?'),
  ('words-haggle_offer_give','Go on, then, I''ll take a bit off.|You drive a hard bargain. A little off.|For you, I can shave a bit off.'),
- ('words-haggle_offer_firm','Half? You''re joking.|I''d be robbing myself.|Not at that price.'),
+ ('words-haggle_offer_firm','Half? You''re joking.|I''d be robbing myself.|Not at that price.|Seriously? Half?|You''re kidding.'),
  ('words-haggle_reason','I''m a regular, you know.|It''s got a bit of a mark on it.|They''re cheaper across town.|I''d buy it today, if the price were right.'),
  ('words-haggle_reason_give','Fair point. I''ll see what I can do.|All right, all right. A bit off.|I suppose I can meet you somewhere.'),
  ('words-haggle_reason_firm','Then buy it across town.|It''s worth every penny.|That doesn''t change the price.'),
@@ -54,7 +54,7 @@ INSERT INTO pattern VALUES
  ('words-haggle_leave_give','Wait, wait. I can do a little better.|Hang on. Let''s not be hasty.'),
  ('words-haggle_leave_firm','Suit yourself.|It''ll still be here if you change your mind.'),
  ('words-haggle_end','Fair enough. Thanks anyway.|Let me think about it.|I''ll bear that in mind.|Okay, never mind.'),
- ('words-haggle_end_back','Any time.|You know where I am.|Pleasure doing business.'),
+ ('words-haggle_end_back','Any time.|You know where I am.|Pleasure doing business.|Cheers.|No problem.'),
  ('words-haggle_closes','That''s my last word on it.|I''ve gone as low as I''m going.'),
  ('words-haggle_deal','And that''s as low as I go.|Don''t tell anyone I did that.|We''ve a deal, then.');
 -- Gossip about someone both know (loops.go). gossip_who and gossip_with are
@@ -139,8 +139,8 @@ INSERT INTO pattern VALUES
  ('words-tale_goon_rapt','And then what?|At night? On their own?|Go on, go on.'),
  ('words-tale_goon_bored','Mm.|Is this going anywhere?'),
  ('words-tale_twist','But when they got there, someone was already waiting.|And that''s when {~tale_thing} began to hum.|Only, the road back wasn''t there any more.'),
- ('words-tale_twist_rapt','No!|Who was it?|I''ve got goosebumps.'),
- ('words-tale_twist_bored','Right.|I think I can guess.|Okay.|Hmm.'),
+ ('words-tale_twist_rapt','No!|Who was it?|I''ve got goosebumps.|Wow.|Yikes.|Oh my.|Seriously?'),
+ ('words-tale_twist_bored','Right.|I think I can guess.|Okay.|Hmm.|I guess.|If you say so.'),
  ('words-tale_best','And to this day, they say you can still see the light at {~tale_where}.|And {~tale_hero} never told a soul what was inside.|And that, my friend, is why nobody goes by {~tale_where} after dark.'),
  ('words-tale_best_rapt','That''s a good one. I''ll be thinking about that all day.|You tell it so well.|I''m never going near {~tale_where} at night again.'),
  ('words-tale_best_bored','Is that it?|Huh.'),
@@ -149,7 +149,7 @@ INSERT INTO pattern VALUES
  ('words-tale_closes','Sorry, I''ve lost the thread a bit.|Maybe you had to be there.');
 -- A long goodbye between two close people (loops.go).
 INSERT INTO pattern VALUES
- ('words-bye_open','Right, I really should get going.|Well, I''d better let you go.|I suppose I''d better be off, then.'),
+ ('words-bye_open','Right, I really should get going.|Well, I''d better let you go.|I suppose I''d better be off, then.|Anyway, I should get going.'),
  ('words-bye_open_yes','Already?|Oh, must you?|I suppose so.'),
  ('words-bye_open_no','Yes, off you go.|All right, then.|Okay, see you.|Yeah, go on.'),
  ('words-bye_onemore','Oh, before I forget!|Actually, one more thing.|Wait, did I tell you?'),
@@ -161,8 +161,8 @@ INSERT INTO pattern VALUES
  ('words-bye_joke','If I''m not back in an hour, send help.|Don''t do anything I wouldn''t do.|Try not to miss me too much.'),
  ('words-bye_joke_linger','Ha! I''ll try.|No promises.|Too late.'),
  ('words-bye_joke_hurry','Very funny.|Mm.'),
- ('words-bye_end','Right. Really going now.|Bye, then. Bye. Bye.|Off I go. For real this time.'),
- ('words-bye_end_back','Bye!|Take care, now.|Go on, before you think of something else.'),
+ ('words-bye_end','Right. Really going now.|Bye, then. Bye. Bye.|Off I go. For real this time.|Okay, bye for real.'),
+ ('words-bye_end_back','Bye!|Take care, now.|Go on, before you think of something else.|See ya.|Cheers, bye.|Cheerio.'),
  ('words-bye_closes','Sorry, I really do have to run.|I''m going to be late.');
 -- Planning something together, now (loops.go): settled, they go out.
 INSERT INTO pattern VALUES
