@@ -92,6 +92,10 @@ The fixture contains only metadata. Validation runs offline and requires no cred
 
 Community realism packs may replace the foundation’s food-egg supply chain and introduce adult intimacy or character death. This is a design boundary for future mods. [Base-game rules](plans/phase-6.md#base-game-food-and-community-realism-mods)
 
+## A pack's own lines get word slots (owner, 21 December 2026)
+
+Every line a pack adds that a player reads in play is written as a template with word slots, the same as the base game's, not as one fixed sentence. A line seen often gets a longer list, 8 to 12 words; a rare line can do with 3 or 4. Each list must read right in every line that uses it, filled with each of its words, and the check `TestEverySlottedLineReads` writes them all out to read. A pack's list names start with the pack's own short prefix, so they don't clash with the base game's or another pack's. Commands, help text, names, sport rules and the choices a player types stay plain. A pack's README lists its lines and lists, and says they were read filled.
+
 ## Adding words to slots
 
 In `lists.json` add a top-level `words` array. Each row supplies one spelling. Packs stack in load order and the town saves the combined lists. For example,

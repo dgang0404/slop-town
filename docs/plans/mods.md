@@ -469,6 +469,10 @@ With many packs, some stack better than others. Named bundles say which go toget
   - *After dark (18+)*: grown-up, brawler's, expletives and hard life. It isn't shipped with the game: it comes only inside the separate adult download, behind the same gates.
 - **Making your own.** `newbundle ID` starts one from a template, and the [content pack guide](../content-packs.md) gets a section on bundles, so other people can make and share theirs.
 
+## A mod's lines are templates (owner, 21 December 2026)
+
+The owner, 21 December 2026: the word and conversation work "is the main part of slop town, we make this good everything else will be good"; every new mod's own lines get the same work. So each mod in this list, when it's built, writes its lines as templates with word slots and reads every list filled in every line (see [content packs](../content-packs.md), "A pack's own lines get word slots"). A mod's plan names its lines and lists before it's built; its done-note says they were read.
+
 ## Mods work together (owner rule, 14 December 2026)
 
 "All the mods need to be synergistic." A mod should make others richer when they're on together, not just sit beside them. The owner's examples:
