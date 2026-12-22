@@ -30,7 +30,7 @@ func newVillage(scope simulation.Scope, seed int64, mods ...string) (*simulation
 		if err != nil {
 			return nil, err
 		}
-		setup.Content, err = content.Compose(dirs)
+		setup.Content, err = content.ComposeWithWords(dirs, lexicon.Pattern)
 		if err != nil {
 			return nil, err
 		}

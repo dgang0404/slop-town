@@ -17,8 +17,8 @@ What the counts mean:
   commands and help, sentences shown in play, pieces of sentences, food-egg
   dishes, pages of books, sport rules, and the notes and memories told in "I".
   The dropped journal's words are in archive/journal.sql, which isn't loaded.
-- Townsfolk names are counted from internal/simulation/town.go until they move
-  into the word store.
+- Townsfolk names are counted from names.sql (the lists named words-given_names
+  and words-family_names).
 - A nested list is a word list whose words hold slots of their own.
 """
 from collections import Counter, defaultdict
@@ -121,15 +121,10 @@ def main(args):
     hints = db.execute("SELECT COUNT(*) FROM command_hint").fetchone()[0]
     print(f"\nCOMMANDS\n  {hints} easy-mode command notes")
 
-    town = Path(__file__).resolve().parents[2] / "simulation" / "town.go"
-    if town.exists():
-        text = town.read_text()
-        print("\nTOWNSFOLK NAMES")
-        for var, label in (("givenNames", "first names"), ("familyNames", "family names")):
-            start = text.find("var " + var)
-            body = text[start:text.find("\n}\n", start)] if start >= 0 else ""
-            count = len(NAME_ENTRY.findall(body))
-            print(f"  {count} {label}")
+    print("\nTOWNSFOLK NAMES (names.sql)")
+    for list_id, label in (("words-given_names", "first names"), ("words-family_names", "family names")):
+        row = db.execute("SELECT body FROM pattern WHERE id=?", (list_id,)).fetchone()
+        print(f"  {len(row[0].split('|')) if row else 0} {label}")
     archived = Path(__file__).with_name("archive") / "journal.sql"
     if archived.exists():
         print(f"\nARCHIVED\n  {archived.read_text().count(chr(10) + ' (')} lines of the dropped journal, not loaded (archive/journal.sql)")

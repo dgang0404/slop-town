@@ -146,7 +146,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 			fmt.Fprintln(stderr, "content pack:", err)
 			return 1
 		}
-		lists, err := content.Compose(dirs)
+		lists, err := content.ComposeWithWords(dirs, lexicon.Pattern)
 		if err != nil {
 			fmt.Fprintln(stderr, "content pack:", err)
 			return 1
