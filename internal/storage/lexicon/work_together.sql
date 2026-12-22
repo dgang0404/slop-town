@@ -33,6 +33,6 @@ INSERT INTO pattern VALUES
  ('fail-shift-pitch','Nobody''s asked you for a hand just now.'),
  ('pitch-command-note','pitch in: give a hand to a coworker who asked for one'),
  ('words-shift_hand','a heavy load|the lifting|a tangle of orders|the counting|a stubborn lid|the far shelves|a ladder that needs holding|the sorting|the last of the tidying|a job that needs two pairs of hands'),
- ('words-shift_slip','a number written down wrong|something put back in the wrong place|a lid left loose|an order mixed up with another|a tally that doesn''t add up|a label stuck on upside down|a door left on the latch'),
+ ('words-shift_slip','a number written down wrong|something put back in the wrong place|a lid left loose|an order mixed up with another|a tally that doesn''t add up|a label stuck on upside down|a door left on the latch|a sum carried wrong|a name spelled wrong on a ticket|two boxes swapped|a tap left running|the wrong change given|a page missed in the book|a delivery note filed under the wrong day'),
  ('words-shift_joke','the squeaky door|the clock that runs five minutes fast|the regular who always wants the same thing|the chair nobody sits in|the draught under the window|the kettle that takes an age|a sign nobody reads|the drawer that sticks|the cat that wanders in|the umbrella nobody claims');
 INSERT INTO command_hint(prefix,hint) SELECT 'pitch',body FROM pattern WHERE id='pitch-command-note';
