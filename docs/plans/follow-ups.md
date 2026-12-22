@@ -195,3 +195,5 @@ Batch 31 (22 December 2026): heart-to-heart, row and flirt, 49 lists, grow by ei
 Batch 32 (22 December 2026): haggle, plan, tale and dish, 52 lists, grow by about eight lines each.
 
 Batch 33 (22 December 2026): the thread lines (food, news, plans, memories, work, the Underslop, and the Underslop's places, sounds and old townsfolk), 63 lists, grow by eight each, most to about twenty. Caught: "a quiet night in in the end" again, and "a old organ".
+
+Full check at batch 33 (`be566fd2`, 22 December 2026): `go test -short ./...` clean. Merged with the plan notes after it, which are docs only.
