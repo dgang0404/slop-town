@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"strings"
 	"testing"
 )
 
@@ -68,7 +67,7 @@ func TestPeopleWearYouOut(t *testing.T) {
 		t.Fatal("not worn out", p.SocialWear)
 	}
 	scene, _ := c.Scene(player)
-	if scene.Self.Social != HadEnoughOfPeople || !strings.Contains(scene.Text, "You've had enough of people for now.") {
+	if scene.Self.Social != HadEnoughOfPeople || !feelsIt(b, scene.Text, HadEnoughOfPeople) {
 		t.Fatal(scene.Text)
 	}
 	b.warmTo(player, guest)

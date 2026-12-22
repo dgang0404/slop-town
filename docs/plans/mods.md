@@ -475,7 +475,7 @@ With many packs, some stack better than others. Named bundles say which go toget
 
 The owner, 21 December 2026: the word and conversation work "is the main part of slop town, we make this good everything else will be good"; every new mod's own lines get the same work. So each mod in this list, when it's built, writes its lines as templates with word slots and reads every list filled in every line (see [content packs](../content-packs.md), "A pack's own lines get word slots"). A mod's plan names its lines and lists before it's built; its done-note says they were read.
 
-Several mods may change only speech. How their lines merge, and which wins, is settled with the owner at roadmap step 13 (owner, 21 December 2026).
+Several mods may change only speech. How their lines merge, and which wins, is settled with the owner at roadmap step 13 (owner, 21 December 2026). With several ticked, each person talks in one of them, drawn by the seed (not by nature), and the player can pick their own character's; every speech mod is vetted first.
 
 ## Mods work together (owner rule, 14 December 2026)
 

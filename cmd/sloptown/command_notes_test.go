@@ -18,7 +18,7 @@ func TestEasyCommandNotes(t *testing.T) {
 		"go out to the street":         "go out to the street // walk out, opening doors on the way",
 		"go out":                       "go out // step outside",
 		"write to the baker: Hello.":   "write to the baker: Hello. // post this letter",
-		"journal leads":                "journal leads // see which witnesses you could ask",
+		"leads":                        "leads // see which witnesses you could ask",
 		"give my number to the porter": "give my number to the porter // let them phone you",
 	} {
 		if got := noted(command, simulation.Easy, "prep bench"); got != want {

@@ -71,8 +71,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runPlay(args[1:], os.Stdin, stdout, stderr)
 		case "town":
 			return runTown(args[1:], os.Stdin, stdout, stderr)
-		case "journal":
-			return runJournal(args[1:], stdout, stderr)
 		case "notebook", "profile":
 			return runActorInspection(args[0], args[1:], stdout, stderr)
 		case "census":
@@ -81,12 +79,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runCreep(args[1:], stdout, stderr)
 		case "balance":
 			return runBalance(args[1:], stdout, stderr)
-		case "chronicle":
-			return runChronicle(args[1:], stdout, stderr)
 		case "beats":
 			return runBeats(args[1:], stdout, stderr)
-		case "book":
-			return runBook(args[1:], stdout, stderr)
 		case "mods":
 			return runMods(args[1:], stdout, stderr)
 		case "newmod":

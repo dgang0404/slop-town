@@ -102,7 +102,7 @@ func TestFocusMoodAndFeeling(t *testing.T) {
 		t.Fatal("a day without company didn't tell", p.Mood, p.NeedFelt)
 	}
 	view, err := b.Observe(c.scope, player)
-	if err != nil || !strings.Contains(view.Text, "You'd like some company.") {
+	if err != nil || !feelsIt(b, view.Text, WantCompany) {
 		t.Fatal("the player didn't notice", view.Text, err)
 	}
 }

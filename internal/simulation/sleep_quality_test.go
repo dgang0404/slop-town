@@ -120,7 +120,7 @@ func TestEveryoneSleepsWellOrBadly(t *testing.T) {
 	me.Irritable = true
 	b.Entities[player] = me
 	view, err := b.Observe(c.scope, player)
-	if err != nil || !strings.Contains(view.Text, "You're irritable.") {
+	if err != nil || !feelsIt(b, view.Text, Irritable) {
 		t.Fatal("irritable isn't felt:", view.Text, err)
 	}
 }

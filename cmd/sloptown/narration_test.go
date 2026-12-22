@@ -22,19 +22,13 @@ func TestWitnessedSpoonTransferIsToldOnce(t *testing.T) {
 	held := simulation.Scene{Witnessed: []simulation.WitnessedAction{{Actor: baker, Action: simulation.ActionTake, Target: spoon}}}
 	n := turnNarrator{previous: inCrate, style: "story"}
 	inCrate.Witnessed = []simulation.WitnessedAction{{Actor: baker, Action: simulation.ActionPut, Target: spoon, Container: crate}}
-	var live, book bytes.Buffer
-	var entries []simulation.JournalEntry
+	var live bytes.Buffer
 	for _, scene := range []simulation.Scene{held, inCrate} {
 		cmd := townCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}}
 		n.write(&live, cmd, simulation.Turn{Result: simulation.Result{Message: "You wait."}, Scene: scene})
-		entries = append(entries, simulation.JournalEntry{Action: simulation.ActionWait, Witnessed: scene.Witnessed})
 	}
 	if got := strings.TrimSpace(live.String()); got != "The baker takes the wooden spoon.\n\nThe baker puts the wooden spoon in the crate." {
 		t.Fatal(got)
-	}
-	if err := writeJournal(&book, entries, nil); err != nil || !strings.HasSuffix(book.String(),
-		"I saw the baker take the wooden spoon.\nI saw the baker put the wooden spoon in the crate.\n") {
-		t.Fatal(&book, err)
 	}
 }
 

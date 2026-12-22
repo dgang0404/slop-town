@@ -59,58 +59,6 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// runChronicle is a developer tool: it tells a saved town's days from its
-// events, as the narrator would (docs/plans/procedural-towns.md, step 8).
-// It sees the whole town, so it isn't for players.
-func runChronicle(args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("sloptown chronicle", flag.ContinueOnError)
-	flags.SetOutput(stderr)
-	path := flags.String("db", "", "existing SQLite save")
-	world := flags.String("world", "town", "saved world")
-	timeline := flags.String("timeline", "main", "saved timeline")
-	sources := flags.Bool("sources", false, "end each line with the event it stands for")
-	if err := flags.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return 0
-		}
-		return 2
-	}
-	scope := simulation.Scope{WorldID: *world, TimelineID: *timeline}
-	if flags.NArg() != 0 || *path == "" || !scope.Valid() {
-		flags.Usage()
-		return 2
-	}
-	days, err := storage.TownChronicle(*path, scope)
-	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return 1
-	}
-	if len(days) == 0 {
-		fmt.Fprintln(stdout, "Nothing has happened in town yet.")
-	}
-	for i, day := range days {
-		if i > 0 {
-			fmt.Fprintln(stdout)
-		}
-		if day.Heading != "" {
-			fmt.Fprintln(stdout, day.Heading) // The town's past, before the story (history.go).
-			for _, line := range day.Lines {
-				fmt.Fprintln(stdout, line.Text)
-			}
-			continue
-		}
-		fmt.Fprintln(stdout, formatTownDate(day.Date))
-		for _, line := range day.Lines {
-			if *sources {
-				fmt.Fprintf(stdout, "%s  %s [event %d]\n", line.Time, line.Text, line.Sequence)
-			} else {
-				fmt.Fprintf(stdout, "%s  %s\n", line.Time, line.Text)
-			}
-		}
-	}
-	return 0
-}
-
 // runBeats lists the moments of one character's story, from what they knew:
 // a developer tool for the narration engine (docs/plans/narration-engine.md).
 func runBeats(args []string, stdout, stderr io.Writer) int {
@@ -141,38 +89,6 @@ func runBeats(args []string, stdout, stderr io.Writer) int {
 	}
 	for _, line := range lines {
 		fmt.Fprintln(stdout, line)
-	}
-	return 0
-}
-
-// runBook prints a saved character's story as a book: the printout of a
-// played game (narration engine, step 7).
-func runBook(args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("sloptown book", flag.ContinueOnError)
-	flags.SetOutput(stderr)
-	path := flags.String("db", "", "existing SQLite save")
-	world := flags.String("world", "town", "saved world")
-	timeline := flags.String("timeline", "main", "saved timeline")
-	actor := flags.String("actor", "town/player", "whose story")
-	if err := flags.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return 0
-		}
-		return 2
-	}
-	scope := simulation.Scope{WorldID: *world, TimelineID: *timeline}
-	if flags.NArg() != 0 || *path == "" || !scope.Valid() {
-		flags.Usage()
-		return 2
-	}
-	book, err := storage.TownBook(*path, scope, *actor)
-	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return 1
-	}
-	if err := writeBook(stdout, book, nil); err != nil {
-		fmt.Fprintln(stderr, err)
-		return 1
 	}
 	return 0
 }

@@ -60,7 +60,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if saves := s.slotMenu(scene); len(saves) > 0 {
 		out = append(out, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
 	}
-	return append(out, opens("Journal and more", "what you remember, the calendar, help, and leaving the game", more))
+	return append(out, opens("Notes and more", "what you've noted, the calendar, help, and leaving the game", more))
 }
 
 // selfMenu is looking after yourself. The toilet and sleep are always in it:

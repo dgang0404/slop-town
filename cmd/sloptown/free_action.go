@@ -40,8 +40,8 @@ func (t *turnLeft) asked() {
 
 func freeAction(line string) bool {
 	switch line {
-	case "look", "l", "time", "calendar", "help", "?", "hobbies", "tasks", "quests", "money", "count money", "places", "shift", "mentor", "story",
-		"book", "export book", leadsCommand, "town map", mapInWords, "map of the town", "key", "map key", "legend":
+	case "look", "l", "time", "calendar", "help", "?", "hobbies", "tasks", "quests", "money", "count money", "places", "shift", "mentor", "accounts",
+		leadsCommand, "town map", mapInWords, "map of the town", "key", "map key", "legend":
 		return true
 	}
 	if aboutMe(line) {
@@ -50,5 +50,5 @@ func freeAction(line string) bool {
 	if command, _ := sightingQuery(line); command != "" {
 		return true
 	}
-	return strings.HasPrefix(line, "how to play") || strings.HasPrefix(line, "journal") || strings.HasPrefix(line, "export ")
+	return strings.HasPrefix(line, "how to play")
 }

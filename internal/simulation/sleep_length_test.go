@@ -57,7 +57,7 @@ func TestNappingAndOversleeping(t *testing.T) {
 		t.Fatal("oversleeping", r.Message, me.Groggy)
 	}
 	view, err := c.town.Observe(c.scope, player)
-	if err != nil || !strings.Contains(view.Text, "You're groggy.") {
+	if err != nil || !feelsIt(c.town, view.Text, Groggy) {
 		t.Fatal("groggy isn't felt:", view.Text, err)
 	}
 	if !restores(t, c.town, c) {
@@ -71,7 +71,7 @@ func TestNappingAndOversleeping(t *testing.T) {
 		}
 	}
 	view, err = c.town.Observe(c.scope, player)
-	if err != nil || !strings.Contains(view.Text, "You're exhausted.") || strings.Contains(view.Text, "You're groggy.") {
+	if err != nil || !feelsIt(c.town, view.Text, Exhausted) || feelsIt(c.town, view.Text, Groggy) {
 		t.Fatal("exhaustion isn't felt:", view.Text, err)
 	}
 	b = c.town // The townsfolk slept the night through, so none of them is.

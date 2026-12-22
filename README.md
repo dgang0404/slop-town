@@ -111,7 +111,7 @@ Each turn is one minute of town time, from 7:00 on day one. `time` and `calendar
 
 The difficulty decides your start and how saving works. On easy everyone knows you and you live in a house; on medium the workers know you and you have an apartment; on hard you arrive a stranger with a van; from super hard you're down on your luck in someone's basement. `go home` walks you there. On easy and medium `save as NAME` keeps a copy you can go back to, `saves` lists them, and `places` with `travel to PLACE` takes you back to somewhere you've been. From hard up there's one save and no take-backs, and every command is typed in full; from super hard each prompt also has a real-time limit. `difficulty` reminds you of your story. [Difficulty plan](docs/plans/difficulty.md)
 
-Your character keeps a `journal` of what they saw and did, in dated chapters. `journal discoveries` and `journal last seen` look things up, `journal people` lists who you know, `story` gives your day so far, and `book` your whole story. `export journal`, `export illustrated journal` and `export book` save copies beside the game. None of this takes game time.
+Your character keeps notes of what they've seen and heard: `discoveries` and `last seen` look things up, `people` lists who you know, and `accounts` and `leads` recall who told you what. None of this takes game time. The terminal's scrollback is the record of your game.
 
 Add `-echo` to `-play` to print each command as it's read, so the output reads as a transcript; `-pretty` lays it out as in a terminal. The [printouts](docs/printouts/README.md) are whole games played this way, each with the command that replays it.
 
@@ -119,8 +119,7 @@ Add `-echo` to `-play` to print each command as it's read, so the output reads a
 
 These read a save and never show anything in play, but for the Creep Sheet. Each takes `-db PATH`.
 
-- `go run ./cmd/sloptown journal -db PATH > visit.txt` exports a journal (`-illustrated` for the HTML book with maps); `book` prints the story as a book.
-- `census` lists who lives in town; `chronicle` tells everything that happened, day by day; `beats [-actor ID]` lists the moments one character's story could be about.
+- `census` lists who lives in town; `beats [-actor ID]` lists the moments one character's story could be about.
 - `creep` prints the Creep Sheet, everything about everyone in town (`-name NAME` for one person, `-html` for a page to search). Easy and medium also have it in play: `creep sheet`, `creep sheet here` and `creep sheet NAME`.
 - `profile -actor ID` shows someone's hidden traits, stats and feelings; `notebook -actor ID` shows what they've seen.
 - `checkpoint` and `replay -from SEQ` bookmark a save and check its history replays to the same state.
