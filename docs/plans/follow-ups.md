@@ -175,3 +175,5 @@ Talk of the Underslop and the deep road (owner, 22 December 2026: "some of the t
 Batch 22 (22 December 2026): the comfort, gossip, banter and goodbye lists, two or three lines each, have seven or eight now (57 lists). Read through: "keeps to themselves, doesn't they?" and two banter lines that didn't fit every `banter_thing` were put right before testing.
 
 Batch 23 (22 December 2026): 91 more talk lists of three or four lines get three or four more each: the dish, flirt, heart-to-heart, haggle, plan, row and tale loops, the threads' answers and last words, and the goodbyes. The one-word lists (`ra_said`, `ck_goes` and the like) stay as they are: they're near-synonyms, and more would cost sense. A line that began with a place ("{~plan_place}, then.") was reworded so it starts with a capital.
+
+Batch 24 (22 December 2026): every thread kind's lines (food, news, plans, remembering, work and the Underslop) get four or five more each, 62 lists, and the Underslop's places, sounds and old townsfolk six more each (a culvert under the lane, a drip, drip, drip, a retired miner). "Did you manage to have a quiet night in in the end" turned up again and was reworded.
