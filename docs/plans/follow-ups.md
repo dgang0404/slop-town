@@ -191,3 +191,5 @@ Batch 29 (22 December 2026): banter and goodbyes, 32 lists, grow by eight lines 
 Batch 30 (22 December 2026): comfort and gossip, 39 lists, grow by eight lines each, most to about twenty.
 
 Batch 31 (22 December 2026): heart-to-heart, row and flirt, 49 lists, grow by eight lines each, most to about twenty.
+
+Batch 32 (22 December 2026): haggle, plan, tale and dish, 52 lists, grow by about eight lines each.
