@@ -236,8 +236,6 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 
 	ids = append(ids, journalOutcomeVerbPhraseIDs...)
 
-	ids = append(ids, epigraphPhraseIDs...)
-
 	ids = append(ids, b.contentPackPhraseIDs()...)
 
 	ids = append(ids, settingPhraseIDs...)

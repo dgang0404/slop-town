@@ -33,11 +33,6 @@ const (
 	maxStages = 8
 )
 
-// Seeded: each draws its own (seeded_number.go).
-var (
-	playShapeEvery = seededNumber{"play shape every", 2, 3} // The play gives the day's line on about one day in this many.
-)
-
 // Play is one of Shakespeare's plays, as a story shape.
 type Play struct {
 	ID     string
@@ -54,76 +49,51 @@ type Stage struct {
 	ResidentTitle string     `json:",omitempty"`
 	Beats         []string   // The beats that reach it: a kind, or "felt:FEELING".
 	Same          bool       `json:",omitempty"` // It must be with the same person as the stage before.
-	Lines         []Epigraph `json:",omitempty"` // Lines from the play for the days in this stage.
+	Lines         []Epigraph `json:",omitempty"` // Lines from the play, kept only in packs for a possible Shakespearean voice; never shown (owner, 21 December 2026).
 }
 
 // plays are the base game's: comedies and romances the town's own life can
 // follow, and three tragedies for towns with death.
 var plays = []Play{
 	{ID: "twelfth-night", Name: "Twelfth Night", Stages: []Stage{
-		{Title: "A stranger in town", ResidentTitle: "A familiar town", Beats: []string{BeatPlace}, Lines: []Epigraph{
-			{"food-of-love", "If music be the food of love, play on.", "Twelfth Night, Act 1, Scene 1"}}},
-		{Title: "A new face", Beats: []string{BeatMet}, Lines: []Epigraph{
-			{"greatness", "Some are born great, some achieve greatness, and some have greatness thrust upon 'em.", "Twelfth Night, Act 2, Scene 5"}}},
-		{Title: "Fond of someone", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Same: true, Lines: []Epigraph{
-			{"love-unsought", "Love sought is good, but given unsought is better.", "Twelfth Night, Act 3, Scene 1"}}},
-		{Title: "An understanding", Beats: []string{BeatGoal}, Lines: []Epigraph{
-			{"journeys-end", "Journeys end in lovers meeting.", "Twelfth Night, Act 2, Scene 3"}}},
+		{Title: "A stranger in town", ResidentTitle: "A familiar town", Beats: []string{BeatPlace}},
+		{Title: "A new face", Beats: []string{BeatMet}},
+		{Title: "Fond of someone", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Same: true},
+		{Title: "An understanding", Beats: []string{BeatGoal}},
 	}},
 	{ID: "as-you-like-it", Name: "As You Like It", Stages: []Stage{
-		{Title: "A stranger in town", ResidentTitle: "A familiar town", Beats: []string{BeatPlace}, Lines: []Epigraph{
-			{"worlds-a-stage", "All the world's a stage, and all the men and women merely players.", "As You Like It, Act 2, Scene 7"}}},
-		{Title: "New faces", Beats: []string{BeatMet}, Lines: []Epigraph{
-			{"uses-of-adversity", "Sweet are the uses of adversity.", "As You Like It, Act 2, Scene 1"}}},
-		{Title: "A welcome", Beats: []string{BeatLetIn, "felt:" + feelPleased}, Lines: []Epigraph{
-			{"wise-man", "The fool doth think he is wise, but the wise man knows himself to be a fool.", "As You Like It, Act 5, Scene 1"}}},
-		{Title: "A place among them", Beats: []string{BeatGoal}, Lines: []Epigraph{
-			{"mirth-in-heaven", "Then is there mirth in heaven, when earthly things made even atone together.", "As You Like It, Act 5, Scene 4"}}},
+		{Title: "A stranger in town", ResidentTitle: "A familiar town", Beats: []string{BeatPlace}},
+		{Title: "New faces", Beats: []string{BeatMet}},
+		{Title: "A welcome", Beats: []string{BeatLetIn, "felt:" + feelPleased}},
+		{Title: "A place among them", Beats: []string{BeatGoal}},
 	}},
 	{ID: "much-ado", Name: "Much Ado About Nothing", Stages: []Stage{
-		{Title: "Idle talk", Beats: []string{BeatRumor}, Lines: []Epigraph{
-			{"friendship-constant", "Friendship is constant in all other things save in the office and affairs of love.", "Much Ado About Nothing, Act 2, Scene 1"}}},
-		{Title: "Found out", Beats: []string{BeatLieFound, BeatSlip}, Lines: []Epigraph{
-			{"slanderous-tongues", "Done to death by slanderous tongues.", "Much Ado About Nothing, Act 5, Scene 3"}}},
-		{Title: "Trust mended", Beats: []string{BeatGoal, "felt:" + feelPleased}, Lines: []Epigraph{
-			{"silence-herald", "Silence is the perfectest herald of joy.", "Much Ado About Nothing, Act 2, Scene 1"}}},
+		{Title: "Idle talk", Beats: []string{BeatRumor}},
+		{Title: "Found out", Beats: []string{BeatLieFound, BeatSlip}},
+		{Title: "Trust mended", Beats: []string{BeatGoal, "felt:" + feelPleased}},
 	}},
 	{ID: "the-tempest", Name: "The Tempest", Stages: []Stage{
-		{Title: "A strange shore", ResidentTitle: "Home shores", Beats: []string{BeatPlace}, Lines: []Epigraph{
-			{"brave-new-world", "O brave new world, that has such people in't!", "The Tempest, Act 5, Scene 1"}}},
-		{Title: "Tales told", Beats: []string{BeatRumor, BeatMet}, Lines: []Epigraph{
-			{"past-is-prologue", "What's past is prologue.", "The Tempest, Act 2, Scene 1"}}},
-		{Title: "Wiser", Beats: []string{BeatGoal}, Lines: []Epigraph{
-			{"such-stuff", "We are such stuff as dreams are made on, and our little life is rounded with a sleep.", "The Tempest, Act 4, Scene 1"}}},
+		{Title: "A strange shore", ResidentTitle: "Home shores", Beats: []string{BeatPlace}},
+		{Title: "Tales told", Beats: []string{BeatRumor, BeatMet}},
+		{Title: "Wiser", Beats: []string{BeatGoal}},
 	}},
 	{ID: "hamlet", Name: "Hamlet", Themes: []string{ThemeDeath}, Stages: []Stage{
-		{Title: "A death", Beats: []string{BeatDeath, BeatFoundDead, BeatSawFall, BeatCondoled, BeatCondoledBy}, Lines: []Epigraph{
-			{"something-rotten", "Something is rotten in the state of Denmark.", "Hamlet, Act 1, Scene 4"}}},
-		{Title: "Questions", Beats: []string{BeatRumor, BeatAlibi, BeatCaught, BeatOverheard, BeatConfided}, Lines: []Epigraph{
-			{"method-in-madness", "Though this be madness, yet there is method in't.", "Hamlet, Act 2, Scene 2"}}},
-		{Title: "The conscience caught", Beats: []string{BeatSlip, BeatLieFound, BeatConfront, BeatConfessed, BeatWeapon, BeatCaught, BeatOverheard, BeatConfided}, Lines: []Epigraph{
-			{"plays-the-thing", "The play's the thing wherein I'll catch the conscience of the king.", "Hamlet, Act 2, Scene 2"}}},
-		{Title: "The truth named", Beats: []string{BeatSolved}, Lines: []Epigraph{
-			{"rest-is-silence", "The rest is silence.", "Hamlet, Act 5, Scene 2"}}},
+		{Title: "A death", Beats: []string{BeatDeath, BeatFoundDead, BeatSawFall, BeatCondoled, BeatCondoledBy}},
+		{Title: "Questions", Beats: []string{BeatRumor, BeatAlibi, BeatCaught, BeatOverheard, BeatConfided}},
+		{Title: "The conscience caught", Beats: []string{BeatSlip, BeatLieFound, BeatConfront, BeatConfessed, BeatWeapon, BeatCaught, BeatOverheard, BeatConfided}},
+		{Title: "The truth named", Beats: []string{BeatSolved}},
 	}},
 	{ID: "othello", Name: "Othello", Themes: []string{ThemeDeath}, Stages: []Stage{
-		{Title: "Trust given", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Lines: []Epigraph{
-			{"what-they-seem", "Men should be what they seem.", "Othello, Act 3, Scene 3"}}},
-		{Title: "Poisoned words", Beats: []string{BeatRumor}, Lines: []Epigraph{
-			{"green-eyed-monster", "O, beware, my lord, of jealousy; it is the green-eyed monster which doth mock the meat it feeds on.", "Othello, Act 3, Scene 3"}}},
-		{Title: "Lies laid bare", Beats: []string{BeatLieFound, BeatConfront, BeatCalledOut}, Lines: []Epigraph{
-			{"not-what-i-am", "I am not what I am.", "Othello, Act 1, Scene 1"}}},
-		{Title: "A death", Beats: []string{BeatDeath, BeatFoundDead, BeatSawFall, BeatCondoled, BeatCondoledBy}, Lines: []Epigraph{
-			{"loved-too-well", "One that loved not wisely but too well.", "Othello, Act 5, Scene 2"}}},
+		{Title: "Trust given", Beats: []string{"felt:" + feelPleased, BeatLetIn}},
+		{Title: "Poisoned words", Beats: []string{BeatRumor}},
+		{Title: "Lies laid bare", Beats: []string{BeatLieFound, BeatConfront, BeatCalledOut}},
+		{Title: "A death", Beats: []string{BeatDeath, BeatFoundDead, BeatSawFall, BeatCondoled, BeatCondoledBy}},
 	}},
 	// The lovers' tragedy: the one you grew fond of is the one who dies.
 	{ID: "romeo-and-juliet", Name: "Romeo and Juliet", Themes: []string{ThemeDeath}, Stages: []Stage{
-		{Title: "Two households", Beats: []string{BeatMet}, Lines: []Epigraph{
-			{"two-households", "Two households, both alike in dignity, in fair Verona, where we lay our scene.", "Romeo and Juliet, Prologue"}}},
-		{Title: "A secret bond", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Same: true, Lines: []Epigraph{
-			{"boundless-as-the-sea", "My bounty is as boundless as the sea, my love as deep.", "Romeo and Juliet, Act 2, Scene 2"}}},
-		{Title: "Parted", Beats: []string{BeatDeath, BeatFoundDead}, Same: true, Lines: []Epigraph{
-			{"story-of-more-woe", "For never was a story of more woe than this of Juliet and her Romeo.", "Romeo and Juliet, Act 5, Scene 3"}}},
+		{Title: "Two households", Beats: []string{BeatMet}},
+		{Title: "A secret bond", Beats: []string{"felt:" + feelPleased, BeatLetIn}, Same: true},
+		{Title: "Parted", Beats: []string{BeatDeath, BeatFoundDead}, Same: true},
 	}},
 	// More of the comedies, romances and problem plays (the owner, 14 December
 	// 2026: all of Shakespeare's works, so a big town's parts can tell
@@ -434,22 +404,6 @@ func (p PlayProgress) stageOn(day int64) int {
 		}
 	}
 	return stage
-}
-
-// playOpening is the day's line from the character's play, on the days the
-// play gives it, or "".
-func (b *Town) playOpening(p PlayProgress, tick int64) string {
-	day := townDay(tick)
-	stage := p.stageOn(day)
-	if !quoteShakespeare || stage < 0 || seededSample(b.Seed, "play/line", uint64(day))%uint64(b.number(playShapeEvery)) != 0 {
-		return ""
-	}
-	lines := p.Play.Stages[stage].Lines
-	if len(lines) == 0 {
-		return ""
-	}
-	e := lines[seededSample(b.Seed, "play/line/pick", uint64(day))%uint64(len(lines))]
-	return b.playStageLineQuoted(e)
 }
 
 // PlayLine describes a character's play for developer tools: “Hamlet, 3 of 4

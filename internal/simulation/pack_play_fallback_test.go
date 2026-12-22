@@ -3,7 +3,7 @@ package simulation
 
 import "testing"
 
-// Pack-only play stages and lines use JSON text when SQLite has no optional row.
+// Pack-only play stages use JSON text when SQLite has no optional row.
 func TestPackOnlyPlayStageUsesJSONFallback(t *testing.T) {
 	t.Parallel()
 	packPlay := Play{
@@ -26,9 +26,5 @@ func TestPackOnlyPlayStageUsesJSONFallback(t *testing.T) {
 	}
 	if got := b.playStageTitle(packPlay, 0); got != "Pack-only stage" {
 		t.Fatal("stage title", got)
-	}
-	line := packPlay.Stages[0].Lines[0]
-	if got := b.playStageLineQuoted(line); got != "“Unique pack quote.” — Pack source" {
-		t.Fatal("stage line", got)
 	}
 }

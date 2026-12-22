@@ -2,7 +2,6 @@
 package simulation
 
 var sceneAppearancePhraseIDs = []string{
-	"play-line-quoted",
 	"visible-label-open", "visible-label-closed",
 	"visible-state-open", "visible-state-closed",
 	"visible-label-sitting", "visible-label-crouching", "visible-label-lying-still",

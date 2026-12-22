@@ -68,8 +68,10 @@ func TestMakingPhrases(t *testing.T) {
 	if JournalRemembered(c.town, "You are in your apartment.") != "I was in my apartment." {
 		t.Fatal("journal outcome verb phrase")
 	}
-	if !c.town.sized() || c.town.Phrases["epigraph-worlds-a-stage-text"] == "" {
-		t.Fatal("missing epigraph phrases")
+	for id := range c.town.Phrases { // The base game quotes nothing (narrator.go, Epigraph).
+		if strings.HasPrefix(id, "epigraph-") || strings.HasPrefix(id, "play-line-") {
+			t.Fatal("a quote in the catalog:", id)
+		}
 	}
 	if !c.town.sized() {
 		t.Fatal("content phrase version", c.town.ContentVersion)
@@ -85,9 +87,6 @@ func TestMakingPhrases(t *testing.T) {
 	}
 	if !c.town.sized() || c.town.Phrases["observed-verb-open"] == "" {
 		t.Fatal("missing witness wording phrases")
-	}
-	if c.town.DayOpening(60*24) != "" {
-		t.Fatal("a day opened with a quote") // Themes, not lines (narrator.go).
 	}
 	if !c.town.sized() || c.town.Phrases["journal-leads-title"] == "" {
 		t.Fatal("missing journal index phrases")

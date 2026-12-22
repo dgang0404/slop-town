@@ -127,7 +127,6 @@ func ComposeContent(packs []Pack) (*TownContent, error) {
 		FamilyNames:     slices.Clone(familyNames),
 		StreetNames:     slices.Clone(streetNames),
 		Businesses:      slices.Clone(businessKinds),
-		Epigraphs:       slices.Clone(epigraphs),
 		Settings:        slices.Clone(settingLines),
 		Currencies:      slices.Clone(currencies),
 		SupplyLinks:     slices.Clone(supplyLinks),
