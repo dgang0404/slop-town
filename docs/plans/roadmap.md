@@ -245,7 +245,7 @@ Found when checking the roadmap. Each is worked out in detail in [getting ready 
 
 From the master design, not to be built: the Storyteller, a director that steers spotlight events (16.1, 16.2, 16.4), and generated scene images (7.8). Added 16 December 2026 ([master design check](master-design-coverage.md)): a Godot client (phase 9), blends of a town's feel and content-strength settings (15; packs and bundles do this), branching "what if" saves and redo after turning back time (37, 44), and exporting the story (17). Don't raise them again unless the owner does.
 
-**The journal and the book, for now (owner, 17 December 2026):** no journal or book work at all. They stay in the game as they are, nothing new is built for them, and no step's done-when counts them; the terminal's scrollback is the record. The feature may be picked up again later.
+**The journal is dropped (owner, 21 December 2026):** the journal, its exports, the book, the chronicle tool and the in-play recap (`story` and the bedtime look-back) are taken out; the terminal's scrollback is the record. The notes you look up in play stay, renamed: `people`, `accounts`, `leads`, `discoveries` and `last seen`. Their words stay in the word store, so a journal or a bedtime look-back can come back as a mod later. (Before: 17 December 2026, no journal or book work at all.)
 
 ## Later
 

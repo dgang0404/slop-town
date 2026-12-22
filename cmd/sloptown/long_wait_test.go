@@ -42,8 +42,8 @@ func TestParseLongWaits(t *testing.T) {
 	}
 }
 
-// Resting takes a quarter hour as one command. The journal keeps one line for
-// sitting down, and retrying the batch spends no more time.
+// Resting takes a quarter hour as one command, and retrying the batch spends
+// no more time.
 func TestRestingAcrossRestart(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "workplace.sqlite")
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
@@ -63,10 +63,6 @@ func TestRestingAcrossRestart(t *testing.T) {
 	play("rest\n", "-batch", "sit")
 	if again, err := storage.SaveCheckpoint(path, scope); err != nil || again.Tick != cp.Tick {
 		t.Fatal("the retry spent more time", again, err)
-	}
-	book := play("journal\n")
-	if strings.Count(book, "I sat down ") != 1 || strings.Contains(book, "You sit down ") || strings.Contains(book, "keep resting") || strings.Contains(book, "finish resting") {
-		t.Fatal(book)
 	}
 }
 

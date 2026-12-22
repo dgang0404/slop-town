@@ -278,8 +278,6 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		session.dialogue = func(listener string) ([]simulation.DialogueChoice, error) { return c.DialogueChoices(player, listener) }
 		session.table = func() ([]simulation.DialogueChoice, error) { return c.TableChoices(player) }
 		session.journal = func() ([]simulation.JournalEntry, error) { return c.Journal(player) }
-		session.story = func() (simulation.DayRecap, error) { return c.Recap(player) }
-		session.book = func() (simulation.Book, error) { return c.BookOf(player) }
 		session.liveTown = c.Town
 		if session.narrator != nil {
 			session.narrator.town = c.Town()
@@ -308,8 +306,6 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		}
 		session.table = func() ([]simulation.DialogueChoice, error) { return storage.TownTableChoices(*path, scope, player) }
 		session.journal = func() ([]simulation.JournalEntry, error) { return storage.TownJournal(*path, scope, player) }
-		session.story = func() (simulation.DayRecap, error) { return storage.TownRecap(*path, scope, player) }
-		session.book = func() (simulation.Book, error) { return storage.TownBook(*path, scope, player) }
 		session.accounts = func() ([]simulation.HeardAccount, error) { return storage.TownAccounts(*path, scope, player) }
 		session.available = func() ([]simulation.ActionOption, error) { return storage.TownActions(*path, scope, player) }
 		submit = func(p simulation.Proposal, input *simulation.CommandInput) (simulation.Turn, error) {
@@ -322,7 +318,6 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	if *batch == "" {
 		*batch = rand.Text()
 	}
-	var leaving simulation.DayRecap // The day before sleep.
 	if *play && marked == nil && !*echo {
 		session.braces = &slotBraces{} // Before the first look, so its words are known too (slots.go).
 		if slotsWanted() {
@@ -369,7 +364,6 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 				return simulation.Scene{}, err
 			}
 			*path, scene = dest, next
-			leaving = simulation.DayRecap{}
 			return next, nil
 		}
 	}
@@ -383,9 +377,6 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		session.clear = clearScreen(stdout)
 	}
 	session.act = func(cmd townCommand) (simulation.Result, error) {
-		if cmd.Action == simulation.ActionSleep && cmd.receipt == nil && !cmd.continuation {
-			leaving, _ = session.story()
-		}
 		var turn simulation.Turn
 		if cmd.receipt != nil {
 			turn = simulation.Turn{Result: cmd.receipt.Result, Repeated: true}
@@ -420,12 +411,6 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 			fmt.Fprintln(stdout, "This action was already completed.")
 		} else {
 			fmt.Fprintf(stdout, "\n%s\n%s\n%s\n", turn.Message, turn.Observation.Text, turn.Observation.Grid)
-		}
-		if strings.Contains(turn.Message, "You lie down") {
-			if text := recapText(frameSleep, leaving, sessionTown(session)); text != "" {
-				fmt.Fprintln(stdout, text)
-			}
-			leaving = simulation.DayRecap{}
 		}
 		for _, memory := range turn.Remembered {
 			if text := rememberText(memory, sessionTown(session)); text != "" {

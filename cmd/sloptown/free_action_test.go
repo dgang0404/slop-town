@@ -15,7 +15,7 @@ func TestOneFreeActionATurn(t *testing.T) {
 	const spent = "already had your one free action"
 	for level, want := range map[string]int{"easy": 0, "medium": 0, "hard": 2, "kinda-hard": 2} {
 		var out, diag bytes.Buffer
-		lines := "job seed\nlook\njournal\nactions\nhelp\nwait\nhelp\nquit\n"
+		lines := "job seed\nlook\nplaces\nactions\nhelp\nwait\nhelp\nquit\n"
 		if code := runTown([]string{"-play", "-seed", "42", "-town", "village", "-difficulty", level}, strings.NewReader(lines), &out, &diag); code != 0 {
 			t.Fatal(level, code, &diag)
 		}
