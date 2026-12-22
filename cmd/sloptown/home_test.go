@@ -3,6 +3,7 @@ package main
 
 import (
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -21,7 +22,11 @@ func TestSleepAtHome(t *testing.T) {
 
 func TestLargeTownWalkHomeOnce(t *testing.T) {
 	out := playSave(t, filepath.Join(t.TempDir(), "home.sqlite"), "go out\ngo out\ngo to the post office\ngo home\n", "-town", "large", "-seed", "42", "-difficulty", "easy")
-	if strings.Count(out, "You head home") != 1 {
+	if len(headingHome.FindAllString(out, -1)) != 1 { // In whichever words the line drew.
 		t.Fatal(out)
 	}
 }
+
+// headingHome is “You head home” in any of its words (spatial-home-enter-*,
+// spatial-head-home-walking).
+var headingHome = regexp.MustCompile(`You (?:head|go|make your way|wander|head back|set off|walk) home\b`)

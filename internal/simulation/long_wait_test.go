@@ -74,7 +74,7 @@ func TestALongWaitRunsItsLength(t *testing.T) {
 		t.Fatal(c.town.ClockMinute(c.clock.Tick()), r)
 	}
 	// A wait of one minute is an ordinary wait.
-	if r := c.Submit(player, spatialProposal(c, "one", ActionWait, ActionArgs{Minutes: 1})); r.Status != "accepted" || r.ContinueWalk || r.Message != "You wait." {
+	if r := c.Submit(player, spatialProposal(c, "one", ActionWait, ActionArgs{Minutes: 1})); r.Status != "accepted" || r.ContinueWalk || !c.town.saidAs("spatial-wait", r.Message) {
 		t.Fatal(r)
 	}
 }

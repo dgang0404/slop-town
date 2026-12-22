@@ -150,7 +150,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			continue
 		}
 		// Name a lost destination once below, using its last visible description.
-		if line != "" && !(line == "You lose sight of your destination." && prior.Details[target].Label != "") {
+		if line != "" && !((line == "You lose sight of your destination." || n.town.SaidAs("spatial-lose-destination", line)) && prior.Details[target].Label != "") {
 			lines = append(lines, n.mark(line))
 		}
 	}

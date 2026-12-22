@@ -79,9 +79,14 @@ var journalOutcomeByYou = map[string]string{
 // journalOutcomeByScene are the self lines the journal remembers, by the
 // room view's line for them.
 var journalOutcomeByScene = map[string]string{
-	"scene-good-spirits":         "journal-outcome-good-spirits",
-	"scene-feeling-low":          "journal-outcome-feel-low",
-	"scene-had-enough-of-people": "journal-outcome-enough-people",
+	"scene-good-spirits":           "journal-outcome-good-spirits",
+	"scene-feeling-low":            "journal-outcome-feel-low",
+	"scene-had-enough-of-people":   "journal-outcome-enough-people",
+	"spatial-pause-walk":           "journal-outcome-pause-walk",
+	"spatial-destination-moved":    "journal-outcome-destination-moved",
+	"spatial-lose-destination":     "journal-outcome-lose-destination",
+	"spatial-home-enter-apartment": "journal-outcome-head-apartment",
+	"spatial-home-enter-house":     "journal-outcome-head-house",
 }
 
 func JournalRemembered(b *Town, sentence string) string {
