@@ -287,7 +287,8 @@ The owner: big lists (bugs, birds, names, plants) shouldn't all come up evenly. 
 - **Three rarities:** common, uncommon and rare. A word list marks them with a `rarity` tag. A common word comes up about six times as often as a rare one, and an uncommon one three times as often (`internal/simulation/rarity.go`). A list with no rarity tags is picked from evenly, as before, so nothing else changes.
 - **Plants first** (22 December 2026): the 452 trees, bushes and flowers are about half common, a third uncommon and a sixth rare within each climate, the familiar ones commonest. Every plant from another era is rare.
 - **Bugs** already have their own rarity, 1 to 3 ([bug collecting](bug-collecting.md)).
-- **Still to do:** birds (the birdwatching pack, and the town's own animals), and names. Names need care: common names should be common and unusual ones rare, by era and region, without making any one person feel odd. Each gets the same three rarities when its list grows.
+- **Still to do:** birds (the birdwatching pack, and the town's own animals), and names, each with the same three rarities when its list grows.
+- **Names are the other way round** (owner, 22 December 2026): in town, the names that are usually common in real life are the rare ones, and less usual names are the common ones. So meeting someone with an everyday name is the find. **David is one of the rarest of all**, the owner's joke. Rarity is only how often a name comes up, never anything said about the person.
 
 ## A Midwest region (owner, 21 December 2026)
 
