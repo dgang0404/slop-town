@@ -155,7 +155,7 @@ func TestDominoesBreakUp(t *testing.T) {
 	}
 	withTraits(b, player, func(e *SpatialEntity) { e.Placement.Cell = b.homeOf(player).Entry })
 	events, err := b.advanceDominoes(Event{Scope: c.scope, ActorID: player, Tick: b.now}, nil, c.clock)
-	if err != nil || len(events) != 1 || b.Dominoes != nil || !strings.Contains(events[0].Payload.Body, "breaks up") {
+	if err != nil || len(events) != 1 || b.Dominoes != nil || !b.saidAs("domino-broken", events[0].Payload.Body) {
 		t.Fatal(err, events, b.Dominoes)
 	}
 }
