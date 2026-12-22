@@ -30,8 +30,8 @@ var sceneryFallback = map[string][2]string{
 }
 
 // sceneryEvery is how many free squares there are, on average, to one
-// growing thing.
-const sceneryEvery = 5
+// growing thing: each town its own, some leafier than others.
+var sceneryEvery = seededNumber{"scenery every", 3, 7}
 
 // addScenery plants the street once; a town that has its growing things
 // keeps them.
@@ -66,7 +66,7 @@ func (b *Town) addScenery() {
 			}
 			roll := seededSample(b.Seed, fmt.Sprintf("scenery/%d/%d", x, y), 0)
 			middle := plan.middle[[2]int{x, y}] && !plan.patch[[2]int{x, y}]
-			every := uint64(sceneryEvery)
+			every := uint64(b.number(sceneryEvery))
 			if middle {
 				every *= 3 // The walk itself gets the odd tub of flowers, no more.
 			}
