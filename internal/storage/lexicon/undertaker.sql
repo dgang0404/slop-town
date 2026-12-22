@@ -4,8 +4,8 @@ INSERT INTO pattern VALUES
  ('undertaker-names','twenties=undertaker''s/funeral parlour|colony=memorial room/remembrance hall|garden-town=memorial cottage/house of remembrance|after-the-floods=memorial room/funeral parlour|*=undertaker''s/funeral home'),
  ('undertaker-role','undertaker'),('undertaker-bench','joinery bench'),
  ('undertaker-thing','the coffin lid'),
- ('undertaker-rough','You plane the lid, but one corner still catches.'),
- ('undertaker-good','The last shaving curls away and the lid fits snugly.'),
+ ('undertaker-rough','You plane the lid, but one corner still {~u_catches}.'),
+ ('undertaker-good','The last shaving curls away and the lid fits {~u_snug}.'),
  ('undertaker-wait','There is nothing to arrange here just now.'),
  ('undertaker-pending','The family have yet to set a time for the funeral.'),
  ('undertaker-today','today'),
@@ -13,7 +13,7 @@ INSERT INTO pattern VALUES
  ('undertaker-certify','You certify the death and send word to the undertaker.'),
  ('undertaker-sign','You leave your name on a card for the family.'),
  ('undertaker-quiet','The ward has sent word. The funeral arrangements need seeing to.'),
- ('undertaker-notice','The mourners are gathering now.'),
- ('undertaker-led','You say a few words and let the silence settle.');
+ ('undertaker-notice','The mourners are {~u_gathering} now.'),
+ ('undertaker-led','You say {~u_words} and let the silence settle.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('funeral','Check the arrangements or leave a card. Staff can see to the funeral on duty.');

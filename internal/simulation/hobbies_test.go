@@ -34,12 +34,13 @@ func TestHobbiesInTown(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var want []string
-		for _, h := range e.Hobbies {
-			want = append(want, b.Phrases["hobby-"+h.Kind])
+		if len(scene.Hobbies) != len(e.Hobbies) {
+			t.Fatal(id, scene.Hobbies, e.Hobbies)
 		}
-		if !reflect.DeepEqual(scene.Hobbies, want) {
-			t.Fatal(id, scene.Hobbies, want)
+		for i, h := range e.Hobbies {
+			if !c.town.saidAs("hobby-"+h.Kind, scene.Hobbies[i]) {
+				t.Fatal(id, scene.Hobbies[i], b.Phrases["hobby-"+h.Kind])
+			}
 		}
 	}
 	e := b.Entities[player] // No hobbies loads: a save from before them, or someone given from outside.

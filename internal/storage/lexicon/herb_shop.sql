@@ -46,11 +46,11 @@ INSERT INTO pattern VALUES
  ('herb-draught','sleeping draught|lavender'),
  ('herb-tonic','herbal tonic|nettle'),
  ('herb-missing','You do not have what you need for that.'),
- ('herb-quiet','The warmth takes the edge off things.'),
+ ('herb-quiet','The warmth {~h_eases}.'),
  ('herb-still','You finish the {item}. Nothing feels different.'),
- ('herb-drowsy','You finish the draught. Your eyelids feel heavy.'),
- ('herb-sip','The last sip leaves a bitter taste.'),
- ('herb-lift','For a moment the weight of the loss feels lighter.');
+ ('herb-drowsy','You finish the draught. Your eyelids feel {~h_heavy}.'),
+ ('herb-sip','The last sip leaves a {~h_bitter} taste.'),
+ ('herb-lift','For a moment the {~h_weight} of the loss feels lighter.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('herbs','ask about herbs or use a preparation you carry'),
  ('herbs drink','drink a preparation from your belongings');
@@ -60,7 +60,7 @@ INSERT INTO shop_ware(kind,list_order,name,least,most) VALUES
  ('herb-shop',7,'herbal tonic',5,8);
 INSERT INTO pattern VALUES
  ('herb-brew','You strain the leaves and pour the {item} into a stoppered bottle.'),
- ('herb-spill','The cloth slips. The leaves and liquid spill across the bench.'),
+ ('herb-spill','The cloth slips. The leaves and liquid {~h_spill} across the bench.'),
  ('herb-lesson','“Watch the fold in the cloth. Hold it here while you pour. Now have a go.”'),
  ('herb-refuse','“I cannot show you today.”'),
  ('herb-taught','“You already know as much as I do about that.”');
