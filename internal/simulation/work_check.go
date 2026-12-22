@@ -2,9 +2,10 @@
 package simulation
 
 import (
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"maps"
 	"slices"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 type Proficiency struct {

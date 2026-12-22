@@ -108,9 +108,6 @@ func TestAlibiBeat(t *testing.T) {
 		if got := kind(); got != BeatAlibi {
 			t.Fatal(seed, "the alibi was told as", got)
 		}
-		if got := c.town.RecapPlainBeat(BeatAlibi); got != "{Who} told me where they'd been that night." {
-			t.Fatal("alibi wording", got)
-		}
 		i := slices.IndexFunc(plays, func(p Play) bool { return p.ID == "hamlet" })
 		if i < 0 || !slices.Contains(plays[i].Stages[1].Beats, BeatAlibi) {
 			t.Fatal("Hamlet's questions don't count an alibi")

@@ -129,28 +129,6 @@ func (b *Town) recordAccusation(event Event) {
 	}
 }
 
-// accusationLine tells an accusation in the chronicle.
-func (b *Town) accusationLine(e Event) string {
-	p := e.Payload
-	where := "on the street"
-	if p.Body == PlaceHome {
-		where = "at home"
-	}
-	who := capitalize(b.called(e.ActorID))
-	target := b.called(p.Target)
-	weapon := b.Entities[p.ItemID].Name
-	vars := map[string]string{"who": who, "target": target, "where": where, "weapon": weapon}
-	line := b.chroniclePhrase("chronicle-accuse", "{who} accuses {target}, {where}, with the {weapon}.", vars)
-	switch p.Verdict {
-	case verdictSolved:
-		return line + b.chroniclePhrase("chronicle-accuse-truth", " It's the truth.", nil)
-	case verdictEscaped:
-		culprit := b.called(b.Mystery.Culprit)
-		return line + b.chroniclePhrase("chronicle-accuse-escaped", " It's wrong, and {culprit} gets away.", map[string]string{"culprit": culprit})
-	}
-	return line + b.chroniclePhrase("chronicle-accuse-wrong", " It's wrong.", nil)
-}
-
 func (b *Town) validAccusations() error {
 	m := b.Mystery
 	if m == nil || (m.Solved == "" && !m.Escaped && len(m.Wrong) == 0) {

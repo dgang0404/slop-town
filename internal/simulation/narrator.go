@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"fmt"
 	"strings"
 )
 
@@ -52,13 +51,6 @@ func (b *Town) recordChanges(events []Event) []Event {
 	return events
 }
 
-// ChronicleDay is one town day as the chronicle tells it.
-type ChronicleDay struct {
-	Heading string // Set instead of a date for the town's past (history.go).
-	Date    TownDate
-	Lines   []ChronicleLine
-}
-
 // ChronicleLine is one sentence and the event it stands for.
 type ChronicleLine struct {
 	Time     string
@@ -68,37 +60,6 @@ type ChronicleLine struct {
 
 // batchWords are how each batch of bread turned out.
 var batchWords = map[int]string{denseBatch: "dense", plainBatch: "plain", goodBatch: "good", excellentBatch: "excellent"}
-
-// Chronicle tells the town's days from its events, for developer tools.
-func (b *Town) Chronicle(visit func(func(Event) error) error) ([]ChronicleDay, error) {
-	var days []ChronicleDay
-	if past := b.Past(); len(past) > 0 {
-		before := ChronicleDay{Heading: "Before the story"}
-		for _, line := range past {
-			before.Lines = append(before.Lines, ChronicleLine{Text: line})
-		}
-		days = append(days, before)
-	}
-	var day int64 = -1
-	err := visit(func(e Event) error {
-		text := b.chronicleLine(e)
-		if text == "" {
-			return nil
-		}
-		if d := townDay(e.Tick); d != day || len(days) == 0 {
-			day = d
-			days = append(days, ChronicleDay{Date: b.dateAt(e.Tick)})
-		}
-		minute := b.ClockMinute(e.Tick)
-		days[len(days)-1].Lines = append(days[len(days)-1].Lines, ChronicleLine{Time: fmt.Sprintf("%d:%02d", minute/60, minute%60), Text: text, Sequence: e.Sequence})
-		return nil
-	})
-	return days, err
-}
-
-// chronicleLine is the sentence for one event, or "" if it isn't one the
-// chronicle tells.
-func (b *Town) chronicleLine(e Event) string { return b.chronicleEventLine(e) }
 
 // called is how the chronicle names someone: a townsperson by name, a
 // resident by their role, and the player as the player.

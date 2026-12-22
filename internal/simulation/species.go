@@ -3,9 +3,10 @@ package simulation
 
 import (
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"regexp"
 	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // Species is the part of a documented specimen record used during play.

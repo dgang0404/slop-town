@@ -28,12 +28,6 @@ const (
 
 var voices = []string{VoiceLow, VoiceBright, VoiceBlunt, VoiceWarm}
 
-// DayRecap is a day's recap and the voice it's told in.
-type DayRecap struct {
-	Lines []RecapLine
-	Voice string
-}
-
 // voiceOf is the voice someone's story is told in now.
 func (b *Town) voiceOf(id string) string {
 	e := b.Entities[id]

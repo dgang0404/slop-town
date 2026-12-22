@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -90,51 +89,9 @@ func TestTheMysteryIsHamlet(t *testing.T) {
 		if err != nil || line != "Hamlet, 4 of 4 stages: A death; Questions; The conscience caught; The truth named" {
 			t.Fatal(seed, line, err)
 		}
-		entries, _ := c.Journal(player)
-		var stages []string
-		for _, e := range entries {
-			if e.Stage != "" {
-				stages = append(stages, e.Stage)
-			}
-		}
-		if fmt.Sprint(stages) != "[A death Questions The conscience caught The truth named]" {
-			t.Fatal(seed, "the journal's chapters:", stages)
-		}
 		return
 	}
 	t.Fatal("no mystery to solve in 12 towns")
-}
-
-// After a stage is reached, the day's line comes from the play on some days,
-// and never before that stage's day is over.
-func TestThePlayOpensTheDays(t *testing.T) {
-	t.Parallel()
-	c := townWith(t, 42, TownVillage, 0, -1, nil)
-	for i := range 40 {
-		if c.town.inPlace(c.town.Entities[player].Placement.Cell, c.town.InteriorID) {
-			break
-		}
-		c.Submit(player, spatialProposal(c, fmt.Sprint("in-", i), ActionGoInto, ActionArgs{Target: c.town.InteriorID}))
-	}
-	waitMinutes(t, c, 8*minutesPerDay, "days")
-	entries, err := c.Journal(player)
-	if err != nil {
-		t.Fatal(err)
-	}
-	beats, _ := c.StoryBeats(player)
-	play, ok := c.town.playOf(player, beats)
-	if !ok || len(play.Reached) == 0 || entries[0].Stage != "" && townDay(play.Reached[0]) != 1 {
-		t.Fatal("no play after a first visit", play)
-	}
-	stageSeen := false
-	for _, e := range entries {
-		for i := range play.Reached { // Stages reached in the same minute share one chapter, the last.
-			stageSeen = stageSeen || e.Stage == play.Play.Stages[i].Title
-		}
-	}
-	if !stageSeen {
-		t.Fatal("no stage chapter")
-	}
 }
 
 // A pack can add a play; broken plays are rejected.

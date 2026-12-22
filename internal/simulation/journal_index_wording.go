@@ -93,29 +93,6 @@ func journalSightingFallback(lastSeen bool, loc DiscoveryLocation) string {
 	return journalFirstSawFallback[loc]
 }
 
-// JournalBookTitle is the heading for the exported journal book.
-func JournalBookTitle(b *Town) string {
-	if b == nil {
-		b = &Town{}
-	}
-	return b.phrase("journal-book-title", "My journal")
-}
-
-func JournalChapterHeading(b *Town, number int, title string) string {
-	if b == nil {
-		b = &Town{}
-	}
-	vars := map[string]string{"number": itoa(number), "title": title}
-	return b.fillPhrase("journal-chapter-heading", "Chapter "+itoa(number)+" — "+title, vars)
-}
-
-func JournalWalkArrival(b *Town, name string) string {
-	if b == nil {
-		b = &Town{}
-	}
-	return b.fillPhrase("journal-walk-arrival", "I reached the "+name+".", map[string]string{"object": name})
-}
-
 func JournalIndexTitle(b *Town, lastSeen bool) string {
 	if b == nil {
 		b = &Town{}
@@ -254,18 +231,4 @@ func JournalObservationPhrase(b *Town, kind PerceptionKind, youForm string) stri
 		return b.phrase("journal-perception-"+string(kind), body)
 	}
 	return JournalRemembered(b, youForm)
-}
-
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	var buf [20]byte
-	i := len(buf)
-	for n > 0 {
-		i--
-		buf[i] = byte('0' + n%10)
-		n /= 10
-	}
-	return string(buf[i:])
 }

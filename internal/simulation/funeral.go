@@ -373,4 +373,4 @@ func (b *Town) validFuneral() bool {
 }
 
 var funeralPhraseIDs = []string{"funeral-grave-detail", "funeral-taken-seen", "funeral-buried-seen", "funeral-carried-seen", "observed-laid-to-rest",
-	"funeral-news-when", "funeral-news-buried", "funeral-tomorrow", "funeral-day-after", "funeral-in-days", "journal-saw-laid-to-rest", "recap-beat-saw-buried"}
+	"funeral-news-when", "funeral-news-buried", "funeral-tomorrow", "funeral-day-after", "funeral-in-days", "journal-saw-laid-to-rest"}

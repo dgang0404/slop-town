@@ -20,8 +20,6 @@ func TestReportsNamePeopleProperly(t *testing.T) {
 		{b.sightingWords(NotebookEntry{Subject: player, Action: ActionTake, Target: utensil}, guest, false), "I saw " + me + " take the " + utensilName + "."},
 		{b.sightingWords(NotebookEntry{Subject: lina, Action: ActionIntroduce, Target: guest}, player, false), linaName + " introduced " + self + " to me."},
 		{b.sightingWords(NotebookEntry{Subject: lina, Action: ActionIntroduce, Target: guest}, player, true), "So " + linaName + " introduced " + self + " to you?"},
-		{b.journalWitnessLine(b.witnessedAction(NotebookEntry{Subject: lina, Action: ActionRest})), "I saw " + linaName + " sit down."},
-		{b.journalWitnessLine(b.witnessedAction(NotebookEntry{Subject: lina, Action: ActionIntroduce, Target: player})), linaName + " introduced " + self + " to me."},
 		{b.sightingWords(NotebookEntry{Subject: porter, Action: ActionRest}, guest, false), "I saw " + b.Entities[porter].Name + " sit down."},
 	}
 	for _, tc := range cases {

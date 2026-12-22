@@ -12,22 +12,6 @@ func accuse(c *Coordinator, request, id, place, weapon string) Result {
 	return c.Submit("town/player", spatialProposal(c, request, ActionAccuse, ActionArgs{Target: id, Place: place, Weapon: weapon}))
 }
 
-// chronicleText is the whole chronicle, one line after another.
-func chronicleText(t *testing.T, c *Coordinator) string {
-	t.Helper()
-	days, err := c.town.Chronicle(historyVisit(c))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var lines []string
-	for _, d := range days {
-		for _, l := range d.Lines {
-			lines = append(lines, l.Text)
-		}
-	}
-	return strings.Join(lines, "\n")
-}
-
 // solvedTown is a town where the crime has happened and the body been found.
 func solvedTown(t *testing.T) *Coordinator {
 	t.Helper()
@@ -53,9 +37,6 @@ func TestAccusingRightly(t *testing.T) {
 		"{place}": b.crimePlace(), "{weapon}": weapon, "{motive}": b.motiveText()})
 	if r.Status != "accepted" || solved == "" || !strings.Contains(r.Message, solved) || b.Mystery.Solved != "town/player" || len(b.Mystery.Wrong) != 0 {
 		t.Fatal(r, solved, b.Mystery)
-	}
-	if !strings.Contains(chronicleText(t, c), "accuses "+b.Entities[m.Culprit].Name) || !strings.Contains(chronicleText(t, c), "It's the truth.") {
-		t.Fatal("the chronicle doesn't tell it")
 	}
 	if r := accuse(c, "again", m.Culprit, m.Place, weapon); r.Status == "accepted" || !strings.Contains(r.Message, "It's over now.") {
 		t.Fatal("accused again", r)
@@ -97,9 +78,6 @@ func TestAccusingWrongly(t *testing.T) {
 	}
 	if r := accuse(c, "after", m.Culprit, m.Place, weapon); r.Status == "accepted" {
 		t.Fatal("accused after it was over", r)
-	}
-	if !strings.Contains(chronicleText(t, c), "gets away.") {
-		t.Fatal("the chronicle doesn't tell the escape")
 	}
 	if !restores(t, c.town, c) {
 		t.Fatal(c.town.Validate())

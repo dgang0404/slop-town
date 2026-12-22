@@ -86,11 +86,3 @@ func (b *Town) observedActionVerb(action ActionKind) string {
 	}
 	return fallback
 }
-
-func (b *Town) batchQualityWord(batch int) string {
-	fallback := batchWords[batch]
-	if id, ok := batchQualityPhraseID[batch]; ok {
-		return b.phrase(id, fallback)
-	}
-	return fallback
-}

@@ -14,8 +14,11 @@ What the counts mean:
 - Slotted: the line has at least one word slot, {~list}, so its words vary.
 - Name gaps only: it has {name}-style gaps (a person, a place) but no word slot.
 - Fixed: no gap at all; the same sentence every time. Fixed lines are split into
-  commands and help, sentences shown in play, pieces of sentences, names,
-  chapter titles, sport rules and the dropped journal's words (kept for a mod).
+  commands and help, sentences shown in play, pieces of sentences, food-egg
+  dishes, pages of books, sport rules, and the notes and memories told in "I".
+  The dropped journal's words are in archive/journal.sql, which isn't loaded.
+- Townsfolk names are counted from internal/simulation/town.go until they move
+  into the word store.
 - A nested list is a word list whose words hold slots of their own.
 """
 from collections import Counter, defaultdict
@@ -29,9 +32,10 @@ sys.dont_write_bytecode = True
 DB = Path(__file__).with_name("words.sqlite3")
 SLOT = re.compile(r"\{~([a-z0-9_]+)\}")
 GAP = re.compile(r"\{[^}]+\}")
+NAME_ENTRY = re.compile(r'\{"[a-z]+", "[^"]+"\}')
 
 COMMAND_PREFIXES = ("fail", "help", "about", "goal", "decision")
-JOURNAL_PREFIXES = ("journal", "chronicle", "recap", "book")
+NOTES_PREFIXES = ("journal", "remember")  # The notes kept in play (people, discoveries…) and memories on meeting.
 
 
 def kind(line_id, body):
@@ -41,10 +45,12 @@ def kind(line_id, body):
         return "chapter titles"
     if head in COMMAND_PREFIXES or line_id.endswith("-args") or "command" in line_id or "hint" in line_id:
         return "commands and help"
-    if head in JOURNAL_PREFIXES:
-        return "journal (dropped, kept for a mod)"
+    if head in NOTES_PREFIXES:
+        return "notes and memories (I-lines)"
     if head == "egg":
-        return "names"
+        return "food-egg dishes"
+    if head == "book":
+        return "pages of books read in town"
     if head == "sport":
         return "sport rules"
     text = body.strip()
@@ -114,6 +120,19 @@ def main(args):
 
     hints = db.execute("SELECT COUNT(*) FROM command_hint").fetchone()[0]
     print(f"\nCOMMANDS\n  {hints} easy-mode command notes")
+
+    town = Path(__file__).resolve().parents[2] / "simulation" / "town.go"
+    if town.exists():
+        text = town.read_text()
+        print("\nTOWNSFOLK NAMES")
+        for var, label in (("givenNames", "first names"), ("familyNames", "family names")):
+            start = text.find("var " + var)
+            body = text[start:text.find("\n}\n", start)] if start >= 0 else ""
+            count = len(NAME_ENTRY.findall(body))
+            print(f"  {count} {label}")
+    archived = Path(__file__).with_name("archive") / "journal.sql"
+    if archived.exists():
+        print(f"\nARCHIVED\n  {archived.read_text().count(chr(10) + ' (')} lines of the dropped journal, not loaded (archive/journal.sql)")
 
     if args and args[0] == "--fixed":
         want = args[1] if len(args) > 1 else ""

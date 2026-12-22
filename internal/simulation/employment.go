@@ -3,8 +3,9 @@ package simulation
 
 import (
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"slices"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // A contract is separate from the permanent posts. It travels with a save.

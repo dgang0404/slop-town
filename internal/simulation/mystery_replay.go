@@ -29,5 +29,3 @@ var indoorFloorPhraseIDs = []string{"examine-item-on-floor"}
 
 // BeatAlibi is being told an alibi by the one it's about.
 const BeatAlibi = "alibi"
-
-var alibiBeatPhraseIDs = []string{"recap-beat-alibi"}

@@ -13,13 +13,6 @@ package simulation
 // The Tempest's first chapter also gets a resident's title, as the comedies'
 // do: “Home shores”, not “A strange shore”.
 
-// knownPlaceBeat reports whether a moment is a first visit to the workplace
-// or a shop by someone who had been there before the story began.
-func (b *Town) knownPlaceBeat(actor string, m StoryMoment) bool {
-	return !m.Quiet && m.Beat.Kind == BeatPlace && b.homeOn(m.Beat.Place) == nil &&
-		(actor != b.playerID() || b.startsAsResident())
-}
-
 // residentTitle is a stage's title for a player known in town, if it has
 // one at this town's version: The Tempest's only in a sized town.
 func (b *Town) residentTitle(p Play, index int) string {

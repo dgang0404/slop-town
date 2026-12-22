@@ -6,7 +6,7 @@ import "testing"
 func TestPlayStagePhrasesLoadFromCatalog(t *testing.T) {
 	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
-	if !b.sized() || b.Phrases["play-stage-hamlet-0-title"] == "" || b.Phrases["crime-place-home"] == "" {
+	if !b.sized() || b.Phrases["crime-place-home"] == "" {
 		t.Fatal("missing play stage phrases", b.ContentVersion)
 	}
 	hamlet := plays[4] // hamlet in base list

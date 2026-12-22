@@ -3,9 +3,10 @@ package simulation
 
 import (
 	"fmt"
-	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"slices"
 	"strconv"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 type TaskChoice struct {

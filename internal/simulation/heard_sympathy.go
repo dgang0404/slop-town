@@ -15,8 +15,6 @@ package simulation
 // BeatSympathyHeard is sympathy overheard, offered by one person to another.
 const BeatSympathyHeard = "sympathy-heard"
 
-var heardSympathyPhraseIDs = []string{"recap-beat-sympathy-heard"}
-
 // heardSympathy reports whether actor overheard the sympathy offered in the
 // event with this sequence (grief.go records it as an aside).
 func (b *Town) heardSympathy(actor string, sequence uint64) bool {
