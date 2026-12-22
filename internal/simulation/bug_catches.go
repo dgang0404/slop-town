@@ -25,8 +25,8 @@ func (b *Town) bugKit(id string) (net, jar bool) {
 		if item.Gone || item.Placement.HolderID != id || item.Kind != Item {
 			continue
 		}
-		net = net || item.Name == "bug net"
-		jar = jar || item.Name == "bug jar"
+		net = net || item.wareName() == "bug net"
+		jar = jar || item.wareName() == "bug jar"
 	}
 	return
 }

@@ -148,7 +148,7 @@ func (b *Town) stockOf(bz *Business) map[string][]string {
 	stock := map[string][]string{}
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		if e := b.Entities[id]; e.ForSale == bz.FloorID && !e.Gone && e.Placement.HolderID == "" {
-			stock[e.Name] = append(stock[e.Name], id)
+			stock[e.wareName()] = append(stock[e.wareName()], id)
 		}
 	}
 	return stock
@@ -162,6 +162,7 @@ func (b *Town) putOut(bz *Business, w catalog.Ware, n int) {
 		id := fmt.Sprintf("%s/ware-%d", url.PathEscape(b.WorldID), b.WaresMade)
 		b.Entities[id] = SpatialEntity{Name: w.Name, Kind: Item, Portable: true, Food: w.Food && b.eats(), Drink: w.Drink && b.eats(), ForSale: bz.FloorID,
 			Placement: Placement{Cell: b.counterOf(bz)}}
+		b.nameWare(id)
 	}
 }
 
@@ -239,7 +240,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			if stocks[e.ForSale] == nil {
 				stocks[e.ForSale] = map[string][]string{}
 			}
-			stocks[e.ForSale][e.Name] = append(stocks[e.ForSale][e.Name], id)
+			stocks[e.ForSale][e.wareName()] = append(stocks[e.ForSale][e.wareName()], id)
 		}
 	}
 	for _, floor := range slices.Sorted(maps.Keys(people)) {
@@ -360,7 +361,7 @@ func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialE
 	if !b.staffedNow(bz) { // Open, with someone to pay: its door is locked to customers otherwise.
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-nobody-to-pay", "There's nobody here to pay.")
 	}
-	price := b.priceFor(actorID, bz, item.Name, townDay(b.now))
+	price := b.priceFor(actorID, bz, item.wareName(), townDay(b.now))
 	if b.freeMeal(actorID, actor, bz, item, price, townDay(b.now)) {
 		if failure := b.canCarry(actorID, item, true); failure != nil {
 			return spatialEffect{}, failure
@@ -437,7 +438,7 @@ func (b *Town) settleSale(event Event) {
 		return
 	}
 	buyer.Money -= event.Payload.Delta
-	b.rememberSale(bz, event.ActorID, b.Entities[event.Payload.Target].Name, event.Tick)
+	b.rememberSale(bz, event.ActorID, b.Entities[event.Payload.Target].wareName(), event.Tick)
 	bz.Money += event.Payload.Delta
 	b.Entities[event.ActorID] = buyer
 	b.keepPokerPurse(event.ActorID, -event.Payload.Delta)
@@ -483,7 +484,7 @@ func (b *Town) validShops() error {
 		}
 		bz := b.businessOn(e.ForSale)
 		if !b.hasMoney() || bz == nil || e.Kind != Item || e.Gone || e.Placement.HolderID != "" || e.Placement.Cell.FloorID != bz.FloorID ||
-			!slices.ContainsFunc(b.waresOf(bz), func(w catalog.Ware) bool { return w.Name == e.Name }) {
+			!slices.ContainsFunc(b.waresOf(bz), func(w catalog.Ware) bool { return w.Name == e.wareName() }) {
 			return fmt.Errorf("invalid ware %q", id)
 		}
 	}

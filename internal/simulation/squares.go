@@ -147,7 +147,7 @@ func (v *SquareView) add(b *Town, actorID, id string, e SpatialEntity, at CellPo
 	if !e.Portable && e.Kind != Actor {
 		thing.Look = fixedLook(id)
 	}
-	if e.Kind == Item && e.Name == "bug jar" {
+	if e.Kind == Item && e.wareName() == "bug jar" {
 		thing.Look = b.jarLook(e.Placement.HolderID)
 	}
 	switch {
