@@ -1,7 +1,7 @@
 -- A meal someone was seen eating, asked about later (dish_back.go).
 INSERT INTO pattern VALUES
- ('words-dish_back_ask','How was the {food}?|I saw you having the {food}. Any good?|Was the {food} worth it?|Did you enjoy the {food}?|How did you find the {food}?|Would you have the {food} again?'),
- ('words-dish_back_liked','Lovely, thanks.|Very good, actually.|I''d have it again.|Delicious.|Better than I expected.|Not bad at all.|Really good, thanks.'),
- ('words-dish_back_not','Not really to my taste.|It was all right, I suppose.|I wouldn''t have it again.|I guess it was all right.|Ugh. Not for me.'),
- ('words-dish_back_try','I might try it, then.|Good to know.|I''ll have to get one.|I''ll give it a go, then.|Sounds worth a try.|Maybe next time I''m in.|I''ll keep it in mind.'),
- ('words-dish_back_steer','I''ll steer clear, then.|Ah well. Something else next time.|Good to know.|Right. I''ll give it a miss.|Noted.|Fair enough, then.|I''ll try something else.');
+ ('words-dish_back_ask','How was the {food}?|I saw you having the {food}. Any good?|Was the {food} worth it?|Did you enjoy the {food}?|How did you find the {food}?|Would you have the {food} again?|So, the {food}. Good?|What did you make of the {food}?|Was the {food} as good as it looked?'),
+ ('words-dish_back_liked','Lovely, thanks.|Very good, actually.|I''d have it again.|Delicious.|Better than I expected.|Not bad at all.|Really good, thanks.|Very tasty.|Spot on.|Really lovely.|I''d go back for it.|Good as anything.'),
+ ('words-dish_back_not','Not really to my taste.|It was all right, I suppose.|I wouldn''t have it again.|I guess it was all right.|Ugh. Not for me.|Not my thing.|Bit disappointing.|I wouldn''t again.|Too salty for me.|Not great, honestly.'),
+ ('words-dish_back_try','I might try it, then.|Good to know.|I''ll have to get one.|I''ll give it a go, then.|Sounds worth a try.|Maybe next time I''m in.|I''ll keep it in mind.|Maybe I''ll try it.|I''ll have that next time.|Sounds good.|I''ll give it a whirl.|Worth a go.'),
+ ('words-dish_back_steer','I''ll steer clear, then.|Ah well. Something else next time.|Good to know.|Right. I''ll give it a miss.|Noted.|Fair enough, then.|I''ll try something else.|I''ll avoid it, then.|Thanks for the warning.|I''ll pick something else.|Right, noted.');
