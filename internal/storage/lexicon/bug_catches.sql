@@ -16,7 +16,11 @@ INSERT INTO pattern VALUES
  ('bug-witness-look','Someone nearby bends down to look for bugs.'),
  ('bug-witness-catch','Someone nearby makes a quick grab for a bug.'),
  ('bug-witness-release','Someone nearby lets a little creature go.'),
- ('bug-witness-hold','Someone nearby peers into a bug jar.');
+ ('bug-witness-hold','Someone nearby peers into a bug jar.'),
+ -- Each bug jar is a little different (ware_names.go): whatever someone keeps bugs in.
+ ('ware-bug-jar','{~bug_keep_age} {~bug_keep}'),
+ ('words-bug_keep_age','old|battered|dented|chipped|little|trusty|faded|well-used|scuffed|scratched'),
+ ('words-bug_keep','jam jar|biscuit tin|matchbox|shoebox|tobacco tin|cigar box|pickle jar|sweet tin|tea caddy|honey jar|mustard jar|button box|pencil tin|lunch tin|pill box|coffee jar|bottle with a cork|tin with holes in the lid|wooden box|cardboard box|tobacco box|little wooden crate|trinket box|wooden box with a sliding lid');
 
 INSERT INTO command_hint(prefix,hint) VALUES
  ('bugs','choose what to do with a find'),

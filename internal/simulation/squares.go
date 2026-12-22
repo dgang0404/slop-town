@@ -93,6 +93,9 @@ func (b *Town) Squares(scope Scope, actorID string) (SquareView, error) {
 	me := b.Entities[actorID] // The character, on their own square.
 	here := &seen.Squares[seen.You.Y][seen.You.X]
 	here.Things = append([]ObservedThing{{Ref: actorID, Name: me.Name, Kind: string(Actor), Detail: DetailYou, State: b.seenState(me)}}, here.Things...)
+	if held, ok := b.heldBug(actorID, me); ok {
+		here.Things = append([]ObservedThing{here.Things[0], held}, here.Things[1:]...)
+	}
 	seen.Place = b.placeKind(me.Placement.Cell)
 	return seen, nil
 }
@@ -144,6 +147,9 @@ func (v *SquareView) add(b *Town, actorID, id string, e SpatialEntity, at CellPo
 	if !e.Portable && e.Kind != Actor {
 		thing.Look = fixedLook(id)
 	}
+	if e.Kind == Item && e.wareName() == "bug jar" {
+		thing.Look = b.jarLook(e.Placement.HolderID)
+	}
 	switch {
 	case e.Egg != "":
 		thing.Detail = DetailEgg
@@ -162,7 +168,27 @@ func (v *SquareView) add(b *Town, actorID, id string, e SpatialEntity, at CellPo
 	}
 	if at.Y < len(v.Squares) && at.X < len(v.Squares[at.Y]) {
 		v.Squares[at.Y][at.X].Things = append(v.Squares[at.Y][at.X].Things, thing)
+		if held, ok := b.heldBug(id, e); ok {
+			v.Squares[at.Y][at.X].Things = append(v.Squares[at.Y][at.X].Things, held)
+		}
 	}
+}
+
+// A caught bug can be seen in its jar, or held in the hand or the net
+// (bug_catches.go): the map draws the jar with the bug in it, or the bug
+// beside whoever holds it.
+func (b *Town) jarLook(holder string) string {
+	if c := b.Entities[holder].Collecting; holder != "" && c != nil && c.Caught != "" && c.InJar {
+		return "jar-full"
+	}
+	return "jar"
+}
+
+func (b *Town) heldBug(id string, e SpatialEntity) (ObservedThing, bool) {
+	if e.Kind != Actor || e.Collecting == nil || e.Collecting.Caught == "" || e.Collecting.InJar {
+		return ObservedThing{}, false
+	}
+	return ObservedThing{Ref: id + "/catch", Name: "a caught bug", Kind: "bug", Look: "held", In: id}, true
 }
 
 // seenState is the state a thing is seen in, as a stable word.

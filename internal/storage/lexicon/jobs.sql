@@ -97,7 +97,7 @@ INSERT INTO slot_word VALUES
  ('phrase','job-partial','You spot a loose end just as you finish.','{"nature":"introverted"}');
 INSERT INTO pattern VALUES ('job-slip','{phrase:job-slip}');
 INSERT INTO slot_word VALUES
- ('phrase','job-slip','You’ll have to start that bit again.','{}'),
+ ('phrase','job-slip','You’ll have to start that bit again.','{}'),('phrase','job-slip','Oops. You lose your place and start that bit again.','{}'),
  ('phrase','job-slip','It takes a while to put things right.','{}'),
  ('phrase','job-slip','You lose the thread and have to go back.','{"mood":"weary"}');
 INSERT INTO pattern VALUES ('job-saw','{phrase:job-saw} {who}.');
@@ -466,7 +466,7 @@ INSERT INTO slot_word VALUES
  ('phrase','job-tip','“Start with the part you know. You can check the rest as you go.”','{}');
 INSERT INTO pattern VALUES ('job-praise','{who} says, {phrase:job-praise}');
 INSERT INTO slot_word VALUES
- ('phrase','job-praise','“That’s nicely done!”','{}'),
+ ('phrase','job-praise','“That’s nicely done!”','{}'),('phrase','job-praise','“Well done!”','{}'),('phrase','job-praise','“Well done, you. That was spot on.”','{}'),
  ('phrase','job-praise','“You’ve got the hang of it.”','{}'),
  ('phrase','job-praise','“That was a pleasure to watch.”','{"nature":"warm"}');
 INSERT INTO pattern VALUES ('job-rusty','{who} says, {phrase:job-rusty}');

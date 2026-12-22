@@ -128,3 +128,7 @@ Python importer tests, packcheck, catalog rebuild and check, build, vet and shor
 - A save from before catching still opens.
 - Bug nets and jars are on sale at the toyshop, hardware shop, haberdasher's, stationer's, bookshop, post office and pawnshop, or at one other shop where the street has none of these.
 - Towns made one after another from the same packs each get their local species. The first town used to empty the list.
+
+## What people keep bugs in (22 December 2026)
+
+Each bug jar a shop puts out has a name of its own, drawn from two slots: how worn it is (old, battered, dented, trusty) and what it is (a jam jar, a biscuit tin, a matchbox, a wooden box, a cigar box…), so one person carries an old biscuit tin and another a battered matchbox (`ware-bug-jar` in `bug_catches.sql`, `ware_names.go`). Underneath it stays a bug jar: shops stock and price it as one, catching knows it, and a command finds it by either name ("buy bug jar", "take tin"). On the map a jar shows empty or with its bug in it, and a bug held in the hand or net shows beside whoever caught it.

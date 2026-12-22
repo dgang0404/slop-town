@@ -110,6 +110,7 @@ type Observation struct {
 type ObservedTarget struct {
 	Ref  string `json:"ref"`
 	Name string `json:"name"`
+	Also string `json:"also,omitempty"` // What a shop calls it, when its own name is drawn: "bug jar" (ware_names.go).
 }
 
 type Result struct {

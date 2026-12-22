@@ -566,7 +566,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		}
 
 		e.Name = b.nameSeenBy(actorID, id) // own_door.go
-		view.Targets = append(view.Targets, ObservedTarget{Ref: id, Name: e.Name})
+		view.Targets = append(view.Targets, ObservedTarget{Ref: id, Name: e.Name, Also: e.Ware})
 		seen.add(b, actorID, id, e, pos)
 		if e.Kind == Plant {
 			continue // Seen and on the map, but not told at every step (scenery.go).
@@ -749,13 +749,13 @@ func (v Observation) MatchingTargets(query string) []ObservedTarget {
 	folded := strings.ToLower(query)
 	var exact, foldedExact, short []ObservedTarget
 	for _, target := range v.Targets {
-		name := strings.ToLower(target.Name)
+		name, also := strings.ToLower(target.Name), strings.ToLower(target.Also)
 		switch {
 		case target.Name == query:
 			exact = append(exact, target)
-		case name == folded:
+		case name == folded || also != "" && also == folded:
 			foldedExact = append(foldedExact, target)
-		case strings.Contains(" "+name+" ", " "+folded+" "):
+		case strings.Contains(" "+name+" ", " "+folded+" ") || also != "" && strings.Contains(" "+also+" ", " "+folded+" "):
 			short = append(short, target)
 		}
 	}

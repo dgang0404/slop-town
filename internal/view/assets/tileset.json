@@ -250,6 +250,116 @@
       "label": "Growing thing",
       "image": "5-2.png",
       "color": "#8fbf73"
+    },
+    "animal.blackbird": {
+      "label": "Blackbird",
+      "image": "26-7.png",
+      "color": "#5a5a5a"
+    },
+    "animal.robin": {
+      "label": "Robin",
+      "image": "26-7.png",
+      "color": "#d8703a"
+    },
+    "animal.starling": {
+      "label": "Starling",
+      "image": "26-7.png",
+      "color": "#7a6aa0"
+    },
+    "animal.magpie": {
+      "label": "Magpie",
+      "image": "26-7.png",
+      "color": "#e8e8e8"
+    },
+    "animal.crow": {
+      "label": "Crow",
+      "image": "26-7.png",
+      "color": "#6a6a6a"
+    },
+    "animal.gull": {
+      "label": "Gull",
+      "image": "26-7.png",
+      "color": "#e0e4e8"
+    },
+    "animal.wren": {
+      "label": "Wren",
+      "image": "26-7.png",
+      "color": "#a8805a"
+    },
+    "animal.thrush": {
+      "label": "Thrush",
+      "image": "26-7.png",
+      "color": "#b89070"
+    },
+    "animal.jackdaw": {
+      "label": "Jackdaw",
+      "image": "26-7.png",
+      "color": "#8a8a98"
+    },
+    "animal.woodpecker": {
+      "label": "Woodpecker",
+      "image": "26-7.png",
+      "color": "#c05a4a"
+    },
+    "animal.kingfisher": {
+      "label": "Kingfisher",
+      "image": "26-7.png",
+      "color": "#4ab0e0"
+    },
+    "animal.owl": {
+      "label": "Owl",
+      "image": "26-7.png",
+      "color": "#c8a878"
+    },
+    "animal.heron": {
+      "label": "Heron",
+      "image": "26-7.png",
+      "color": "#a8b0b8"
+    },
+    "animal.swift": {
+      "label": "Swift",
+      "image": "26-7.png",
+      "color": "#7a7a88"
+    },
+    "animal.duck": {
+      "label": "Duck",
+      "image": "25-7.png",
+      "color": "#b8c880"
+    },
+    "animal.bat": {
+      "label": "Bat",
+      "image": "26-8.png",
+      "color": "#9a8aa8"
+    },
+    "animal.mouse": {
+      "label": "Mouse",
+      "image": "31-8.png",
+      "color": "#a89a88"
+    },
+    "animal.weasel": {
+      "label": "Weasel",
+      "image": "31-8.png",
+      "color": "#c08850"
+    },
+    "animal.badger": {
+      "label": "Badger",
+      "image": "30-8.png",
+      "color": "#c8c8c8"
+    },
+    "item.jar": {
+      "label": "Bug jar",
+      "image": "34-14.png",
+      "color": "#b8d8e0"
+    },
+    "item.jar-full": {
+      "label": "Bug jar with a bug in it",
+      "image": "34-13.png",
+      "color": "#9ccf6a"
+    },
+    "bug.held": {
+      "label": "Caught bug, held",
+      "image": "26-5.png",
+      "color": "#d8e070"
     }
   },
   "figures": [

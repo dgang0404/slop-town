@@ -11,7 +11,7 @@ func TestLocalActionsFollowReachAndSight(t *testing.T) {
 	var s Scene
 	s.ObserverID = "observer"
 	s.Self.Cell = CellPosition{FloorID: "street", X: 6, Y: 5}
-	s.Targets = []ObservedTarget{{"far", "door"}, {"near", "River"}, {"carried", "pen"}, {"other", "window"}}
+	s.Targets = []ObservedTarget{{Ref: "far", Name: "door"}, {Ref: "near", Name: "River"}, {Ref: "carried", Name: "pen"}, {Ref: "other", Name: "window"}}
 	s.Details = map[string]VisibleDetail{
 		"far":     {Cell: CellPosition{FloorID: "street", X: 4, Y: 4}},
 		"near":    {Cell: CellPosition{FloorID: "street", X: 5, Y: 5}},

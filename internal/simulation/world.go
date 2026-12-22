@@ -106,6 +106,7 @@ type SpatialEntity struct {
 	ForSale             string            `json:",omitempty"` // The shop whose counter it's on, for sale (shops.go).
 	RequestedItem       string            `json:",omitempty"` // Tool named on a workroom supply order.
 	Name                string
+	Ware                string `json:",omitempty"` // The ware a drawn name stands for: "bug jar" (ware_names.go).
 	IdentityName        string `json:",omitempty"` // The player's person name, when seeded separately from the role id.
 	PlayerRole          string `json:",omitempty"` // How the opening describes their situation, from the catalog.
 	PlayerRoleID        string `json:",omitempty"` // Catalog id for the role, for saved ability nudges.

@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -61,5 +62,36 @@ func TestEverydayNamesAreTheRareOnes(t *testing.T) {
 	plain := []NameEntry{{ID: "ada", Name: "Ada"}, {ID: "bo", Name: "Bo"}}
 	if pickName(plain, 0).Name != "Ada" || pickName(plain, 1).Name != "Bo" {
 		t.Error("a list with no rarities isn't drawn evenly")
+	}
+}
+
+// The town's animals are rare finds too: across many towns, a rare animal
+// lives in far fewer than a common one, and every animal has its round.
+func TestRareAnimalsLiveInFewTowns(t *testing.T) {
+	b := fullTownCoordinator(t, 7).town
+	rarity := map[string]string{}
+	for _, pair := range strings.Fields(b.phraseBody("wild-rarity", "")) {
+		kind, r, _ := strings.Cut(pair, ":")
+		rarity[kind] = r
+	}
+	for _, kind := range wildKinds {
+		if b.phraseBody("wild-"+kind, "") == "" || rarity[kind] == "" {
+			t.Errorf("%s has no round or no rarity", kind)
+		}
+	}
+	towns := map[string]int{}
+	per := map[string]int{}
+	for _, r := range rarity {
+		per[r]++
+	}
+	for seed := range int64(400) {
+		b.Seed = seed
+		for _, a := range b.wildResidents() {
+			towns[rarity[a.kind]]++
+		}
+	}
+	each := func(r string) float64 { return float64(towns[r]) / float64(per[r]) }
+	if towns[rarityRare] == 0 || each(rarityCommon) < 2*each(rarityRare) {
+		t.Errorf("a common animal lives in %.0f towns of 400, uncommon %.0f, rare %.0f", each(rarityCommon), each(rarityUncommon), each(rarityRare))
 	}
 }

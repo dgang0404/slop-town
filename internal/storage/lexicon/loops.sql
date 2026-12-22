@@ -27,16 +27,16 @@ INSERT INTO pattern VALUES
  ('words-banter_thing','hat|coat|scarf|haircut|walk'),
  ('words-banter_look','dashing|distinguished|windswept|well rested'),
  ('words-banter_tease_laugh','Says you!|I''ll have you know this is the height of fashion.|Ha! You''re one to talk.'),
- ('words-banter_tease_stung','That''s a bit much.|Was that meant to be funny?'),
+ ('words-banter_tease_stung','That''s a bit much.|Was that meant to be funny?|Steady on.|Ouch, that''s not fair.|Hey, that''s not nice.|I don''t think that''s funny.|Easy, now.|That one hurt a bit, actually.'),
  ('words-banter_top','I''ve seen better company in a sack of turnips.|You''d lose a race to a snail on a Sunday.|If I wanted your opinion, I''d have asked the cat.'),
  ('words-banter_top_laugh','Oh, you''re on form today!|I walked into that one.|That''s it, I''m telling everyone you said that.'),
  ('words-banter_top_stung','Steady on.|All right, no need for that.|Jeez. Steady on.|Oh, come on.'),
  ('words-banter_backhand','You''re not as daft as you look.|For you, that''s almost clever.|I''d say you''re the best of a bad bunch.'),
  ('words-banter_backhand_laugh','I''ll take it.|From you, that''s practically a love letter.|Careful, I''ll start thinking you like me.'),
- ('words-banter_backhand_stung','Thanks, I think.|Was that a compliment?'),
+ ('words-banter_backhand_stung','Thanks, I think.|Was that a compliment?|Charming.|I''ll take that as a compliment, shall I?|Ouch.|Was there a nice bit in there somewhere?|Lovely. Thanks for that.|Well, that stung a bit.'),
  ('words-banter_end','Right, I''ve wasted enough of my day on you.|Off you go, then. Shoo.|Go on, I''ve got things to do.'),
  ('words-banter_end_back','Same time tomorrow, then.|You''ll miss me.|Don''t pretend you didn''t enjoy that.'),
- ('words-banter_closes','You''ve gone too far this time.|I''m not laughing.');
+ ('words-banter_closes','You''ve gone too far this time.|I''m not laughing.|All right, that''s enough now.|That wasn''t funny.|I think I''ll go, before one of us says something worse.|You''ve spoiled it now.|Let''s leave it there.');
 -- Haggling over a ware with whoever serves (loops.go). haggle_ware is set
 -- to the real ware before the talk starts; the list is only for reading.
 INSERT INTO pattern VALUES
@@ -51,11 +51,11 @@ INSERT INTO pattern VALUES
  ('words-haggle_reason_give','Fair point. I''ll see what I can do.|All right, all right. A bit off.|I suppose I can meet you somewhere.'),
  ('words-haggle_reason_firm','Then buy it across town.|It''s worth every penny.|That doesn''t change the price.'),
  ('words-haggle_leave','Shame. I''ll leave it, then.|Never mind. I''ll look elsewhere.|Oh well. Maybe another day.'),
- ('words-haggle_leave_give','Wait, wait. I can do a little better.|Hang on. Let''s not be hasty.'),
- ('words-haggle_leave_firm','Suit yourself.|It''ll still be here if you change your mind.'),
+ ('words-haggle_leave_give','Wait, wait. I can do a little better.|Hang on. Let''s not be hasty.|Hold on, don''t go.|All right, all right. Come back.|Let''s see what I can do.|Wait. Maybe we can work something out.|Don''t be like that. Come here.'),
+ ('words-haggle_leave_firm','Suit yourself.|It''ll still be here if you change your mind.|Your loss.|Fair enough. Off you go.|Have a look round, then.|Come back when you''re ready.|Right you are.'),
  ('words-haggle_end','Fair enough. Thanks anyway.|Let me think about it.|I''ll bear that in mind.|Okay, never mind.'),
  ('words-haggle_end_back','Any time.|You know where I am.|Pleasure doing business.|Cheers.|No problem.'),
- ('words-haggle_closes','That''s my last word on it.|I''ve gone as low as I''m going.'),
+ ('words-haggle_closes','That''s my last word on it.|I''ve gone as low as I''m going.|Take it or leave it.|That''s as low as it goes.|I can''t do any better than that.|Final offer.|That''s the price, I''m afraid.'),
  ('words-haggle_deal','And that''s as low as I go.|Don''t tell anyone I did that.|We''ve a deal, then.');
 -- Gossip about someone both know (loops.go). gossip_who and gossip_with are
 -- set to real names before the talk starts, and what's dished is true of
@@ -93,19 +93,19 @@ INSERT INTO pattern VALUES
 INSERT INTO pattern VALUES
  ('words-flirt_open','I was hoping I''d run into you.|You''ve brightened my day just by turning up.|Is it me, or does this place get nicer when you''re in it?'),
  ('words-flirt_open_yes','Have you, now?|Funny, I was thinking the same.|Well, that''s a nice thing to hear.'),
- ('words-flirt_open_no','Oh. Thanks. Anyway.|That''s kind of you.'),
+ ('words-flirt_open_no','Oh. Thanks. Anyway.|That''s kind of you.|Right. Thanks.|Oh. Well. Anyway.|That''s nice. So, anyway.|Ha. Okay.|Thanks. Moving on.'),
  ('words-flirt_compliment','That colour really suits you.|You''ve got the best laugh in town, you know.|I could listen to you talk all day.|You always know just what to say.'),
  ('words-flirt_compliment_warm','Stop it, you''ll make me blush.|You''re not so bad yourself.|Flatterer. Keep going.'),
- ('words-flirt_compliment_cool','Oh. Right. Thanks.|That''s, um, kind.'),
+ ('words-flirt_compliment_cool','Oh. Right. Thanks.|That''s, um, kind.|Oh. Thanks, I suppose.|Right. Well.|That''s nice of you to say.|Okay. Thanks.|Hm. Thanks.'),
  ('words-flirt_tease','Do you practise looking that pleased with yourself?|I bet you say that to everyone.|Careful, people will start to talk.'),
  ('words-flirt_tease_warm','Let them talk.|Only to the ones I like.|Ha! Maybe I do.'),
- ('words-flirt_tease_cool','I''m not sure what you mean.|That''s a bit much.'),
+ ('words-flirt_tease_cool','I''m not sure what you mean.|That''s a bit much.|Not sure I follow.|Hm.|If you say so.|Let''s not, eh?|That''s not really my thing.'),
  ('words-flirt_ask','So what do you do when you''re not working?|Tell me something nobody else knows about you.|What would your perfect evening be?'),
  ('words-flirt_ask_warm','Now that would be telling. Maybe over a drink sometime.|Ask me again when there''s fewer people about.|Somewhere quiet, with good company.'),
- ('words-flirt_ask_cool','Oh, nothing much.|I keep myself to myself, really.'),
+ ('words-flirt_ask_cool','Oh, nothing much.|I keep myself to myself, really.|Not a lot, to be honest.|This and that.|Nothing worth telling.|Oh, you know. The usual.|Work, mostly.'),
  ('words-flirt_end','I''d better let you go. For now.|I''ll see you around, I hope.|Until next time, then.'),
  ('words-flirt_end_back','I''ll look forward to it.|You''d better.|Don''t be long about it.'),
- ('words-flirt_closes','I think you might have the wrong idea about me.|I''m flattered, honestly, but no.');
+ ('words-flirt_closes','I think you might have the wrong idea about me.|I''m flattered, honestly, but no.|Let''s just leave it at friends, eh?|I''m not looking for anything like that.|Sorry, it''s not going to happen.|I''d rather we didn''t, if that''s all right.|You''re nice, but no.');
 -- Comforting someone grieving (loops.go). comfort_dead is set to the dead's
 -- name before the talk starts; only someone who knew them remembers them.
 INSERT INTO pattern VALUES
@@ -137,16 +137,16 @@ INSERT INTO pattern VALUES
  ('words-tale_open_no','Maybe another time.|I''ve heard all your stories.|Nope, I''ve heard that one.'),
  ('words-tale_goon','So {~tale_hero} goes out to {~tale_where} one night, carrying {~tale_thing}.|Nobody in the village believed it, but {~tale_hero} swore by it.|Every year, on the longest night, {~tale_hero} went back to {~tale_where}.'),
  ('words-tale_goon_rapt','And then what?|At night? On their own?|Go on, go on.'),
- ('words-tale_goon_bored','Mm.|Is this going anywhere?'),
+ ('words-tale_goon_bored','Mm.|Is this going anywhere?|Right.|Uh-huh.|Go on, then.|Is it long?|Mm-hm.|Okay.'),
  ('words-tale_twist','But when they got there, someone was already waiting.|And that''s when {~tale_thing} began to hum.|Only, the road back wasn''t there any more.'),
  ('words-tale_twist_rapt','No!|Who was it?|I''ve got goosebumps.|Wow.|Yikes.|Oh my.|Seriously?'),
  ('words-tale_twist_bored','Right.|I think I can guess.|Okay.|Hmm.|I guess.|If you say so.'),
  ('words-tale_best','And to this day, they say you can still see the light at {~tale_where}.|And {~tale_hero} never told a soul what was inside.|And that, my friend, is why nobody goes by {~tale_where} after dark.'),
  ('words-tale_best_rapt','That''s a good one. I''ll be thinking about that all day.|You tell it so well.|I''m never going near {~tale_where} at night again.'),
- ('words-tale_best_bored','Is that it?|Huh.'),
+ ('words-tale_best_bored','Is that it?|Huh.|Oh.|Right.|Was that the end?|Okay.|And then?|Mm, I see.'),
  ('words-tale_end','Anyway, that''s enough for now.|Remind me to tell you the rest some time.|But that''s a story for another day.'),
  ('words-tale_end_back','You can''t stop there!|I''ll hold you to that.|Fair enough.'),
- ('words-tale_closes','Sorry, I''ve lost the thread a bit.|Maybe you had to be there.');
+ ('words-tale_closes','Sorry, I''ve lost the thread a bit.|Maybe you had to be there.|Anyway. Where was I?|Never mind. It''s not much of a story.|I''ll tell it better another day.|It was funnier at the time.|Forget it.');
 -- A long goodbye between two close people (loops.go).
 INSERT INTO pattern VALUES
  ('words-bye_open','Right, I really should get going.|Well, I''d better let you go.|I suppose I''d better be off, then.|Anyway, I should get going.'),
@@ -154,16 +154,16 @@ INSERT INTO pattern VALUES
  ('words-bye_open_no','Yes, off you go.|All right, then.|Okay, see you.|Yeah, go on.'),
  ('words-bye_onemore','Oh, before I forget!|Actually, one more thing.|Wait, did I tell you?'),
  ('words-bye_onemore_linger','Go on, quickly.|Ha, there''s always one more thing with you.|I''ve got a minute.'),
- ('words-bye_onemore_hurry','Tell me next time?|Save it for later.'),
+ ('words-bye_onemore_hurry','Tell me next time?|Save it for later.|Quickly, then.|Can it wait till tomorrow?|Go on, but be quick.|I''ll hear it next time.|Hold that thought.'),
  ('words-bye_promise','We must do this again soon.|Same time next week?|Don''t leave it so long next time.'),
  ('words-bye_promise_linger','Definitely. I''ll hold you to it.|Wouldn''t miss it.|You''re on.'),
- ('words-bye_promise_hurry','We''ll see.|Maybe.'),
+ ('words-bye_promise_hurry','We''ll see.|Maybe.|If I can.|We''ll see how it goes.|I''ll try.|No promises.|Possibly.|Yes, yes, we''ll see.'),
  ('words-bye_joke','If I''m not back in an hour, send help.|Don''t do anything I wouldn''t do.|Try not to miss me too much.'),
  ('words-bye_joke_linger','Ha! I''ll try.|No promises.|Too late.'),
- ('words-bye_joke_hurry','Very funny.|Mm.'),
+ ('words-bye_joke_hurry','Very funny.|Mm.|Ha. Bye.|Yes, very good.|Save the jokes for later.|Ha, ha. Got to go.|Cheeky. Bye now.'),
  ('words-bye_end','Right. Really going now.|Bye, then. Bye. Bye.|Off I go. For real this time.|Okay, bye for real.'),
  ('words-bye_end_back','Bye!|Take care, now.|Go on, before you think of something else.|See ya.|Cheers, bye.|Cheerio.'),
- ('words-bye_closes','Sorry, I really do have to run.|I''m going to be late.');
+ ('words-bye_closes','Sorry, I really do have to run.|I''m going to be late.|I''m sorry, I''ve really got to go.|I''ll catch you later, all right?|I''m already late, sorry.|Got to dash. Bye!|Another time, I promise.');
 -- Planning something together, now (loops.go): settled, they go out.
 INSERT INTO pattern VALUES
  ('words-plan_place','the square'),
@@ -175,17 +175,17 @@ INSERT INTO pattern VALUES
  ('words-plan_open_no','Not today, sorry.|Another time, maybe.|Nope, can''t today.|Nah, not today.'),
  ('words-plan_idea','How about {~plan_what}?|I could do with {~plan_what}. You?|What about {~plan_what}?'),
  ('words-plan_idea_keen','Ooh, yes.|Now you''re talking.|That sounds good.'),
- ('words-plan_idea_unsure','Hmm, maybe not that.|I''m not sure I''m in the mood for that.'),
+ ('words-plan_idea_unsure','Hmm, maybe not that.|I''m not sure I''m in the mood for that.|Not sure about that.|Hmm. Not really.|I don''t fancy that much.|Maybe something else?|I''d rather not.'),
  ('words-plan_where','We could meet at {~plan_place}.|What about meeting at {~plan_place}?|Shall we say {~plan_place}?'),
  ('words-plan_where_keen','Good idea.|That suits me.|Yes, that works.|Okay, sounds good.|Yeah, let''s.'),
- ('words-plan_where_unsure','Hmm, {~plan_place}? I don''t know.|Not there, maybe.'),
+ ('words-plan_where_unsure','Hmm, {~plan_place}? I don''t know.|Not there, maybe.|Hmm, {~plan_place}? Maybe.|What, {~plan_place}? Not sure.|Not {~plan_place}, I don''t think.|Somewhere else, maybe?|I''m not sure about there.'),
  ('words-plan_agree','So, shall we go now?|Right then, let''s go.|Are we doing this?'),
  ('words-plan_agree_keen','Let''s.|Why not?|Lead the way.'),
- ('words-plan_agree_unsure','Maybe in a bit.|Let me think about it.'),
+ ('words-plan_agree_unsure','Maybe in a bit.|Let me think about it.|Possibly.|Not sure yet.|I might.|Let me see how I feel.|Could do.|Ask me again later.'),
  ('words-plan_settled','See you at {~plan_place}, then.|That''s settled, then: {~plan_place}.'),
- ('words-plan_end','Never mind. Another time.|Let''s leave it for now.'),
+ ('words-plan_end','Never mind. Another time.|Let''s leave it for now.|Forget it, then.|Some other time.|Never mind, it was only an idea.|Let''s drop it.|Oh well. Another day.'),
  ('words-plan_end_back','Another time, then.|Fair enough.|Okay, another time.|No worries.'),
- ('words-plan_closes','It''s not really a good time, sorry.|Let''s do it another day.');
+ ('words-plan_closes','It''s not really a good time, sorry.|Let''s do it another day.|Sorry, not today.|I''m too busy just now.|Can we leave it?|Maybe next week.|Another time, eh?');
 -- Talking over a council matter on a meeting day (debate.go, loops.go).
 INSERT INTO pattern VALUES
  ('words-debate_matter','the wages'),

@@ -8,7 +8,27 @@ import (
 
 const ActionWildlife ActionKind = "wildlife"
 
-var wildlifeIDs = []string{"wild-kinds", "wild-sparrow", "wild-fox", "wild-squirrel", "wild-pigeon", "wild-inside", "wild-miss", "wild-quiet"}
+var wildlifeIDs = append([]string{"wild-kinds", "wild-rarity", "wild-inside", "wild-miss", "wild-quiet"}, wildKindIDs()...)
+
+// wildKinds are every animal a town's streets can have (wildlife.sql); a
+// town has a few of them, the rare ones seldom.
+var wildKinds = strings.Fields(`sparrow squirrel fox pigeon blackbird robin starling magpie crow gull mouse rabbit
+	hedgehog wren thrush jackdaw duck bat frog owl badger heron woodpecker kingfisher hare weasel toad swift`)
+
+// How many kinds of animal live about a town's streets.
+var wildKindsInTown = seededNumber{"wild kinds", 4, 9}
+
+// wildKindIDs are each kind's round and its word lists.
+func wildKindIDs() []string {
+	var ids []string
+	for _, kind := range wildKinds {
+		ids = append(ids, "wild-"+kind)
+		for _, list := range []string{"sound", "next", "leaves", "haunt"} {
+			ids = append(ids, wordListPrefix+"wild_"+list+"_"+kind)
+		}
+	}
+	return ids
+}
 
 type wildRoutine struct {
 	kind           string
@@ -29,9 +49,28 @@ func (b *Town) wildResidents() []wildRoutine {
 	if len(animals) == 0 {
 		return nil
 	}
-	count := b.rangeFor("wild/kinds", 1, len(animals))
+	count := min(len(animals), b.number(wildKindsInTown))
+	rarity := map[string]string{} // Rare finds (owner, 22 December 2026): a rare animal lives in few towns.
+	for _, pair := range strings.Fields(b.phraseBody("wild-rarity", "")) {
+		if kind, r, ok := strings.Cut(pair, ":"); ok {
+			rarity[kind] = r
+		}
+	}
+	weight := func(kind string) uint64 {
+		if w, ok := rarityWeight[rarity[kind]]; ok {
+			return w
+		}
+		return rarityWeight[rarityCommon]
+	}
 	for i := range count {
-		j := b.rangeFor("wild/pick/"+animals[i].kind, i, len(animals)-1)
+		var total uint64
+		for _, a := range animals[i:] {
+			total += weight(a.kind)
+		}
+		at, j := seededSample(b.Seed, "wild/pick/"+animals[i].kind, 0)%total, i
+		for ; j < len(animals)-1 && at >= weight(animals[j].kind); j++ {
+			at -= weight(animals[j].kind)
+		}
 		animals[i], animals[j] = animals[j], animals[i]
 	}
 	return animals[:count]
