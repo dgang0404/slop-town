@@ -665,6 +665,15 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		}
 	}
 	view.People = b.tagPeople(tiles, at, people) // map_tags.go
+	view.Sightings = b.sightings(actorID, at, visible)
+	if seen != nil {
+		seen.addStairs(b, at, visible)
+		for _, s := range view.Sightings {
+			if s.Cell.Y < len(seen.Squares) && s.Cell.X < len(seen.Squares[s.Cell.Y]) {
+				seen.Squares[s.Cell.Y][s.Cell.X].Things = append(seen.Squares[s.Cell.Y][s.Cell.X].Things, ObservedThing{Ref: s.Ref, Name: s.Name, Kind: s.Kind, Detail: s.detail()})
+			}
+		}
+	}
 	if scene != nil {
 		scene.Self = self
 		scene.MailBook = b.contactBook(actorID, ActionPost)

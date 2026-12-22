@@ -257,6 +257,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		var err error
 		picks := newGamePicks{seed: *seed, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
 		*seed, session.firstLine, err = picks.newGame(scope, session.input, stdout, *echo) // The new-game menu (new_game.go), then the preview.
+		session.figurePick = picks.figure                                                  // Kept in the save once it's there (figure.go).
 		if errors.Is(err, errLeft) {
 			return 0 // Closed at the preview: nothing was begun, so nothing is saved.
 		}

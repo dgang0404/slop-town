@@ -51,7 +51,8 @@ type page struct {
 	Plan      simulation.TownPlan   `json:"plan"`
 	Mouse     bool                  `json:"mouse,omitempty"` // Resting on the map looks, and a click examines.
 	Looks     []SquareLook          `json:"looks,omitempty"`
-	Game      *simulation.GameBoard `json:"game,omitempty"` // The card game the character sits at, for the game window.
+	Game      *simulation.GameBoard `json:"game,omitempty"`   // The card game the character sits at, for the game window.
+	Figure    int                   `json:"figure,omitempty"` // The player's own figure on the map, from 1; 0 is the seed's (tile-view.md).
 }
 
 func writeView(w http.ResponseWriter, src Source, result simulation.Result, listener string) {
@@ -91,6 +92,10 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 		}
 	}
 	mouse, looks := true, []SquareLook(nil)
+	figure := 0
+	if f, ok := src.(interface{ Figure() int }); ok {
+		figure = f.Figure()
+	}
 	if m, ok := src.(interface{ Mouse() bool }); ok {
 		mouse = m.Mouse()
 	}
@@ -113,7 +118,7 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	json.NewEncoder(w).Encode(page{
 		SquareView: squares, Text: text, Marked: marked, Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk,
-		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Mouse: mouse, Looks: looks,
+		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Mouse: mouse, Looks: looks, Figure: figure,
 	})
 }
 
@@ -269,3 +274,16 @@ func (c *Coordinator) Submit(p simulation.Proposal, _ string) simulation.Result 
 	return result
 }
 func (c *Coordinator) Turns() int64 { return c.turns }
+
+// FigureCount is how many figures the map has for people (tileset.json's
+// figures; tile-view.md, "Everyone's own figure").
+func FigureCount() int {
+	var set struct {
+		Figures []string `json:"figures"`
+	}
+	data, err := bundled.ReadFile("assets/tileset.json")
+	if err != nil || json.Unmarshal(data, &set) != nil {
+		return 0
+	}
+	return len(set.Figures)
+}

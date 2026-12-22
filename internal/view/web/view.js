@@ -48,7 +48,20 @@ function sprite(key) {
   return icon;
 }
 
+// Everyone's own figure (tile-view.md): each person a figure picked by their
+// ref, and the player the one they chose, if they did.
+let ownFigure = 0;
+function figureOf(ref) {
+  let h = 0;
+  for (const ch of ref) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % tileset.figures.length;
+}
+
 function tileKey(thing) {
+  if (thing.kind === "actor" && tileset.figures?.length && thing.state !== "laid_out" && thing.state !== "lying_still") {
+    if (thing.detail === "you") return "you." + (ownFigure > 0 && ownFigure <= tileset.figures.length ? ownFigure - 1 : figureOf(thing.ref));
+    return "figure." + figureOf(thing.ref);
+  }
   if (thing.detail === "gate") return "gate." + thing.state;
   if (thing.detail === "grave") return "grave";
   for (const key of [thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
@@ -338,6 +351,7 @@ function draw(view) {
   clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
   const graveyard = view.place === "graveyard";
+  ownFigure = view.figure || 0;
   const rows = view.squares.map(squares => {
     const row = document.createElement("div");
     row.className = "row";
@@ -938,6 +952,37 @@ document.addEventListener("keydown", event => {
 });
 el("show-credits").onclick = () => el("credits").showModal();
 
+// Zoom and the big map (tile-view.md, "Everything seen gets a tile", 4), for
+// players who live on the map. The browser keeps them: they're how this page
+// is shown, not part of the game.
+const zooms = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5];
+let zoom = zooms.indexOf(Number(localStorage.getItem("slop-map-zoom"))) >= 0 ? Number(localStorage.getItem("slop-map-zoom")) : 1;
+function setZoom(step) {
+  const at = zooms.indexOf(zoom);
+  zoom = zooms[Math.max(0, Math.min(zooms.length - 1, at + step))];
+  el("map").style.setProperty("--zoom", zoom);
+  el("zoom-out").disabled = zoom === zooms[0];
+  el("zoom-in").disabled = zoom === zooms[zooms.length - 1];
+  localStorage.setItem("slop-map-zoom", String(zoom));
+  centerPlayer();
+}
+function setBigMap(on) {
+  document.querySelector("main").classList.toggle("big-map", on);
+  el("big-map").setAttribute("aria-pressed", String(on));
+  localStorage.setItem("slop-big-map", on ? "1" : "");
+  centerPlayer();
+}
+el("zoom-out").onclick = () => setZoom(-1);
+el("zoom-in").onclick = () => setZoom(1);
+el("big-map").onclick = () => setBigMap(el("big-map").getAttribute("aria-pressed") !== "true");
+el("field").addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(-1); }
+  if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(1); }
+});
+setZoom(0);
+setBigMap(localStorage.getItem("slop-big-map") === "1");
+
 const main = document.querySelector("main");
 document.querySelector(".sections").onclick = event => {
   const button = event.target.closest("button");
@@ -1193,9 +1238,14 @@ try {
     request("/view").then(r => r.json())
   ]);
   tileset = config;
+  for (const [i, image] of (tileset.figures || []).entries()) { // Drawn as tiles, not listed in the legend.
+    tileset.tiles["figure." + i] = {label: "Someone", image, color: tileset.tiles.actor.color, figure: true};
+    tileset.tiles["you." + i] = {label: "You", image, color: tileset.tiles["actor.you"].color, figure: true};
+  }
   el("credit-text").textContent = credits.trim();
   applyStyle();
   for (const [key, tile] of Object.entries(tileset.tiles)) {
+    if (tile.figure) continue;
     const item = document.createElement("span");
     item.className = "legend-item" + (key === "unseen" ? " fog" : "");
     item.append(sprite(key), tile.label);

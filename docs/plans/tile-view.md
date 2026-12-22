@@ -126,3 +126,27 @@ In Chrome, a browser command read the clock, a grouped Walk to targeted an obser
 ## No banner while playing (13 December 2026)
 
 The owner's decision: the game's name isn't shown on the page while playing. "Slop Town" stays as the browser tab's title. The top bar keeps just the clock and a smaller Art credits button, which gives the panels about 40 pixels more. Checked in headless Chrome at 1300 and 420 pixels wide; `go test ./internal/view/` passed.
+
+## Everything seen gets a tile (owner, 22 December 2026)
+
+The owner: some people will play mainly on the map, with WASD and the mouse, and use the terminal only to read. So what the character notices must show on the map, not only in the words. The owner saw a fox and no tile appeared, and bugs and small things leave nothing behind. Four changes, built in this order (roadmap step 9, started 22 December 2026):
+
+1. **Sightings on the map.** An animal or a bug the character has seen shows on the square where they saw it, for as long as the sighting lasts, then goes. Only what this character noticed: a missed roll shows nothing, and a good roll on look closer can bring up a tile that wasn't there. The simulation still reasons about places; the square is just where it was seen. Townsfolk see by the same rules; only the player's map draws it.
+2. **What you drop or let go stays visible.** A dropped item already shows. A bug let go shows on its square until it wanders off; a caught bug shows while held or set down in its jar.
+3. **Pictures for more kinds.** Stairs (up and down), animals by kind (fox, bird, cat and the rest), bugs, and the main kinds of items, not one picture for every item. New art is free/open, like the rest.
+4. **A bigger map.** Zoom in and out, a larger view of the floor, and more of the town in view, for players who live on the map.
+
+### Everyone's own figure (owner, 22 December 2026)
+
+The tile set has about 24 ordinary-looking people (CC0, the same pack). Each townsperson gets one by the seed, so the map isn't a crowd of the same figure. The player picks theirs in the new-game menu and can change it later with a setting (chosen by the question tool); the choice is kept in the save. Armoured, magical and bony figures are left for packs.
+
+### Built, 22 December 2026
+
+Changes 1 and 3, first part: an animal seen stands on a seeded square near whoever saw it, for as long as the watch lasts (`sightings.go`), and a bug seen shows on the finder's square while it lingers; neither shows once it's gone, and a missed look shows nothing. Stairs show at their foot (up) and head (down). Clicking a seen animal offers to keep watching, a bug to catch it, and the stairs you stand on to go up or down; from further off a click on stairs walks there. Pictures for the fox, the sparrow and pigeon, the squirrel, any other animal, bugs, and stairs up and down, cropped from the same CC0 sheet (its checksum checked again). Tests: `TestSightingsShowOnTheMap`; the view, terminal and map tests passed.
+
+Everyone's own figure, built the same day: 24 ordinary people from the same CC0 sheet, listed under `figures` in tileset.json. The page picks each person's by their ref, and the player's by their choice: `figure` says which you are, `figure 7` picks one, `figure seed` gives it back to the seed. Also in Settings and the new-game menu ("Your figure on the map"). The choice is the save's own, in storage's view settings, never the town's, so the simulation doesn't see it. Tests: `TestYourOwnFigure`, `TestViewSettingsAreKeptInTheSave`.
+
+Change 2, first part, built the same day: a bug let go lingers where it was let go for the 1 to 4 minutes a bug just found does, so it shows on the map and can be caught again; the same for townsfolk. Test: `TestABugLetGoStaysOnTheMap`. Still to come: a caught bug shown while held or set down in its jar.
+
+Change 4, built the same day: zoom out and in (− and + by the map, or the keys − and + on the map; half size to two and a half times), and **Big map**, which gives the map most of the page and drops the small town map, in every layout (with the terminal, the game window, or both). The browser remembers both; they're how the page is shown, not part of the game. Checked live in headless Chrome on a new village (seed 42): the map drew, zoom went to 1.5, the big map gave the map 850 of 1,500 pixels across and the full height, `figure 3` drew the third figure, and the page showed no error.
+

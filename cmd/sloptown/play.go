@@ -66,6 +66,7 @@ type townSession struct {
 	available  func() ([]simulation.ActionOption, error)
 	recall     func() (*simulation.Receipt, error)
 	savePath   string  // The original save, or empty for an in-memory visit.
+	figurePick string  // The new game's figure, until the save is there to keep it (figure.go).
 	activeSave *string // The slot being played. The storage callbacks use this same path.
 	openSlot   func(string) (simulation.Scene, error)
 	refreshMap func()
@@ -348,6 +349,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			typed, line = command, command
 		}
+		if n := strings.TrimPrefix(line, figureWord+" "); n != line && n != "seed" {
+			fmt.Fprintln(out, s.setFigure(line)) // “figure 7” (figure.go).
+			continue
+		}
 		switch line {
 		case "":
 			continue
@@ -448,6 +453,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		case resolutionWord, resolutionWord + " high", resolutionWord + " medium", resolutionWord + " low":
 			fmt.Fprintln(out, s.setResolution(line)) // resolution.go
+			continue
+		case figureWord, figureWord + " seed":
+			fmt.Fprintln(out, s.setFigure(line)) // figure.go
 			continue
 		case "slots", "slots on", "slots off":
 			fmt.Fprintln(out, s.setSlots(line))
