@@ -167,8 +167,8 @@ func (b *Town) drawPlayerName() (string, error) {
 		return name, nil
 	}
 	for try := range uint64(firstNameTries + 16) {
-		first := given[seededSample(b.Seed, "player/name/given", try)%uint64(len(given))]
-		last := family[seededSample(b.Seed, "player/name/family", try)%uint64(len(family))]
+		first := pickName(given, seededSample(b.Seed, "player/name/given", try))
+		last := pickName(family, seededSample(b.Seed, "player/name/family", try))
 		full := first.Name + " " + last.Name
 		// A first name already in town is drawn again, as anyone's is,
 		// unless the list runs short (town.go).

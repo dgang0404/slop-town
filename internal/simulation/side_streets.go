@@ -122,14 +122,14 @@ func (b *Town) streetNameOn(at CellPosition) string {
 // street's draw from the first list stays as it was. A pack's street names
 // replace both.
 var sideStreetNames = []NameEntry{
-	{"hollyhock-lane", "Hollyhock Lane"}, {"gooseberry-row", "Gooseberry Row"}, {"kettle-street", "Kettle Street"},
-	{"button-lane", "Button Lane"}, {"lantern-row", "Lantern Row"}, {"biscuit-street", "Biscuit Street"},
-	{"peppercorn-lane", "Peppercorn Lane"}, {"clover-close", "Clover Close"}, {"inkwell-street", "Inkwell Street"},
-	{"candlewick-row", "Candlewick Row"}, {"saffron-lane", "Saffron Lane"}, {"copperpot-street", "Copperpot Street"},
-	{"quill-lane", "Quill Lane"}, {"treacle-row", "Treacle Row"}, {"thistle-street", "Thistle Street"},
-	{"nutmeg-lane", "Nutmeg Lane"}, {"bobbin-row", "Bobbin Row"}, {"hazelnut-street", "Hazelnut Street"},
-	{"ladle-lane", "Ladle Lane"}, {"lavender-row", "Lavender Row"}, {"cobble-street", "Cobble Street"},
-	{"wicker-lane", "Wicker Lane"}, {"plum-row", "Plum Row"}, {"acorn-street", "Acorn Street"},
+	{ID: "hollyhock-lane", Name: "Hollyhock Lane"}, {ID: "gooseberry-row", Name: "Gooseberry Row"}, {ID: "kettle-street", Name: "Kettle Street"},
+	{ID: "button-lane", Name: "Button Lane"}, {ID: "lantern-row", Name: "Lantern Row"}, {ID: "biscuit-street", Name: "Biscuit Street"},
+	{ID: "peppercorn-lane", Name: "Peppercorn Lane"}, {ID: "clover-close", Name: "Clover Close"}, {ID: "inkwell-street", Name: "Inkwell Street"},
+	{ID: "candlewick-row", Name: "Candlewick Row"}, {ID: "saffron-lane", Name: "Saffron Lane"}, {ID: "copperpot-street", Name: "Copperpot Street"},
+	{ID: "quill-lane", Name: "Quill Lane"}, {ID: "treacle-row", Name: "Treacle Row"}, {ID: "thistle-street", Name: "Thistle Street"},
+	{ID: "nutmeg-lane", Name: "Nutmeg Lane"}, {ID: "bobbin-row", Name: "Bobbin Row"}, {ID: "hazelnut-street", Name: "Hazelnut Street"},
+	{ID: "ladle-lane", Name: "Ladle Lane"}, {ID: "lavender-row", Name: "Lavender Row"}, {ID: "cobble-street", Name: "Cobble Street"},
+	{ID: "wicker-lane", Name: "Wicker Lane"}, {ID: "plum-row", Name: "Plum Row"}, {ID: "acorn-street", Name: "Acorn Street"},
 }
 
 // sideNamePrefixes name a side street after another when the names run
@@ -144,7 +144,7 @@ func (b *Town) sideStreetNameList() []NameEntry {
 	}
 	for _, prefix := range sideNamePrefixes {
 		for _, n := range b.streetNameList() {
-			names = append(names, NameEntry{strings.ToLower(prefix) + "-" + n.ID, prefix + " " + n.Name})
+			names = append(names, NameEntry{ID: strings.ToLower(prefix) + "-" + n.ID, Name: prefix + " " + n.Name})
 		}
 	}
 	return names

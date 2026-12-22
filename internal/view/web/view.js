@@ -64,7 +64,7 @@ function tileKey(thing) {
   }
   if (thing.detail === "gate") return "gate." + thing.state;
   if (thing.detail === "grave") return "grave";
-  for (const key of [thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
+  for (const key of [thing.kind + "." + thing.look, thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
     if (Object.hasOwn(tileset.tiles, key)) return key;
   }
   return "item";

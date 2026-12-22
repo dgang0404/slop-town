@@ -46,6 +46,10 @@ func validateWords(words []TaggedWord) error {
 				values = []string{eraHistorical, eraPresent, eraFuture}
 			case "season":
 				values = []string{"spring", "summer", "autumn", "winter"}
+			case "climate":
+				values = []string{climateCold, climateTemperate, climateHot, climateDry, climateWet}
+			case "rarity":
+				values = []string{rarityCommon, rarityUncommon, rarityRare, rarityVeryRare}
 			case "weather":
 				values = []string{"clear", "cloud", "rain", "wind", "fog", "snow", "frost"}
 			case "mood":
@@ -117,6 +121,10 @@ func (b *Town) fitsWord(w TaggedWord, m wordMoment) bool {
 			got = b.Era
 		case "setting":
 			got = b.Setting
+		case "climate":
+			got = b.climate()
+		case "rarity":
+			continue // How often, not whether (rarity.go).
 		case "place":
 			got = m.place
 		case "mood":
@@ -227,7 +235,7 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 			plain = strings.ReplaceAll(plain, "_", " ")
 			return agree(article, plain) + plain
 		}
-		pick := choices[seededSample(b.Seed, "form/"+key+slot, n)%uint64(len(choices))]
+		pick := b.pickByRarity(slot, choices, seededSample(b.Seed, "form/"+key+slot, n))
 		if picks != nil {
 			picks[slot] = append(picks[slot], pick)
 		}

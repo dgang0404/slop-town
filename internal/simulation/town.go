@@ -49,7 +49,10 @@ const (
 const firstNameTries = 48
 
 // NameEntry is one name on a name list. Its ID is what a mod's list can change.
-type NameEntry struct{ ID, Name string }
+type NameEntry struct {
+	ID, Name string
+	Rarity   string `json:",omitempty"` // How often it comes up: none is common (rarity.go).
+}
 
 // givenNames and familyNames are the base game's name lists: varied names
 // from many places, ordinary and unusual alike (owner request, 2 December
@@ -57,25 +60,25 @@ type NameEntry struct{ ID, Name string }
 // whimsical English ones such as Tansy Mossgrove, a few of which stay.
 // Each is one word, so a family's name is a person's last word.
 var givenNames = []NameEntry{
-	{"maya", "Maya"}, {"daniel", "Daniel"}, {"amara", "Amara"}, {"luis", "Luis"}, {"priya", "Priya"}, {"samuel", "Samuel"}, {"mei", "Mei"}, {"omar", "Omar"},
-	{"hana", "Hana"}, {"kofi", "Kofi"}, {"sofia", "Sofia"}, {"arjun", "Arjun"}, {"leila", "Leila"}, {"mateo", "Mateo"}, {"grace", "Grace"}, {"tomas", "Tomas"},
-	{"aisha", "Aisha"}, {"kenji", "Kenji"}, {"nadia", "Nadia"}, {"diego", "Diego"}, {"fatima", "Fatima"}, {"ivan", "Ivan"}, {"zara", "Zara"}, {"elena", "Elena"},
-	{"malik", "Malik"}, {"rosa", "Rosa"}, {"wei", "Wei"}, {"ingrid", "Ingrid"}, {"tariq", "Tariq"}, {"lucia", "Lucia"}, {"noah", "Noah"}, {"yuki", "Yuki"},
-	{"sara", "Sara"}, {"ravi", "Ravi"}, {"anya", "Anya"}, {"marcus", "Marcus"}, {"imani", "Imani"}, {"felipe", "Felipe"}, {"nora", "Nora"}, {"hassan", "Hassan"},
-	{"lina", "Lina"}, {"jonas", "Jonas"}, {"ama", "Ama"}, {"kai", "Kai"}, {"esther", "Esther"}, {"ahmed", "Ahmed"}, {"clara", "Clara"}, {"rahul", "Rahul"},
-	{"julia", "Julia"}, {"emeka", "Emeka"}, {"mira", "Mira"}, {"pablo", "Pablo"}, {"ruth", "Ruth"}, {"sven", "Sven"}, {"leah", "Leah"}, {"dev", "Dev"},
-	{"alma", "Alma"}, {"kwame", "Kwame"}, {"ana", "Ana"}, {"oskar", "Oskar"}, {"thaddeus", "Thaddeus"}, {"ottilie", "Ottilie"}, {"isolde", "Isolde"}, {"caspian", "Caspian"},
-	{"anouk", "Anouk"}, {"oluwaseun", "Oluwaseun"}, {"xiomara", "Xiomara"}, {"leopold", "Leopold"}, {"saffron", "Saffron"}, {"wren", "Wren"}, {"bartholomew", "Bartholomew"}, {"soraya", "Soraya"},
+	{ID: "maya", Name: "Maya"}, {ID: "daniel", Name: "Daniel"}, {ID: "amara", Name: "Amara"}, {ID: "luis", Name: "Luis"}, {ID: "priya", Name: "Priya"}, {ID: "samuel", Name: "Samuel"}, {ID: "mei", Name: "Mei"}, {ID: "omar", Name: "Omar"},
+	{ID: "hana", Name: "Hana"}, {ID: "kofi", Name: "Kofi"}, {ID: "sofia", Name: "Sofia"}, {ID: "arjun", Name: "Arjun"}, {ID: "leila", Name: "Leila"}, {ID: "mateo", Name: "Mateo"}, {ID: "grace", Name: "Grace"}, {ID: "tomas", Name: "Tomas"},
+	{ID: "aisha", Name: "Aisha"}, {ID: "kenji", Name: "Kenji"}, {ID: "nadia", Name: "Nadia"}, {ID: "diego", Name: "Diego"}, {ID: "fatima", Name: "Fatima"}, {ID: "ivan", Name: "Ivan"}, {ID: "zara", Name: "Zara"}, {ID: "elena", Name: "Elena"},
+	{ID: "malik", Name: "Malik"}, {ID: "rosa", Name: "Rosa"}, {ID: "wei", Name: "Wei"}, {ID: "ingrid", Name: "Ingrid"}, {ID: "tariq", Name: "Tariq"}, {ID: "lucia", Name: "Lucia"}, {ID: "noah", Name: "Noah"}, {ID: "yuki", Name: "Yuki"},
+	{ID: "sara", Name: "Sara"}, {ID: "ravi", Name: "Ravi"}, {ID: "anya", Name: "Anya"}, {ID: "marcus", Name: "Marcus"}, {ID: "imani", Name: "Imani"}, {ID: "felipe", Name: "Felipe"}, {ID: "nora", Name: "Nora"}, {ID: "hassan", Name: "Hassan"},
+	{ID: "lina", Name: "Lina"}, {ID: "jonas", Name: "Jonas"}, {ID: "ama", Name: "Ama"}, {ID: "kai", Name: "Kai"}, {ID: "esther", Name: "Esther"}, {ID: "ahmed", Name: "Ahmed"}, {ID: "clara", Name: "Clara"}, {ID: "rahul", Name: "Rahul"},
+	{ID: "julia", Name: "Julia"}, {ID: "emeka", Name: "Emeka"}, {ID: "mira", Name: "Mira"}, {ID: "pablo", Name: "Pablo"}, {ID: "ruth", Name: "Ruth"}, {ID: "sven", Name: "Sven"}, {ID: "leah", Name: "Leah"}, {ID: "dev", Name: "Dev"},
+	{ID: "alma", Name: "Alma"}, {ID: "kwame", Name: "Kwame"}, {ID: "ana", Name: "Ana"}, {ID: "oskar", Name: "Oskar"}, {ID: "thaddeus", Name: "Thaddeus"}, {ID: "ottilie", Name: "Ottilie"}, {ID: "isolde", Name: "Isolde"}, {ID: "caspian", Name: "Caspian"},
+	{ID: "anouk", Name: "Anouk"}, {ID: "oluwaseun", Name: "Oluwaseun"}, {ID: "xiomara", Name: "Xiomara"}, {ID: "leopold", Name: "Leopold"}, {ID: "saffron", Name: "Saffron"}, {ID: "wren", Name: "Wren"}, {ID: "bartholomew", Name: "Bartholomew"}, {ID: "soraya", Name: "Soraya"},
 }
 
 var familyNames = []NameEntry{
-	{"garcia", "Garcia"}, {"nguyen", "Nguyen"}, {"okafor", "Okafor"}, {"patel", "Patel"}, {"kim", "Kim"}, {"silva", "Silva"}, {"haddad", "Haddad"}, {"novak", "Novak"},
-	{"mensah", "Mensah"}, {"rossi", "Rossi"}, {"tanaka", "Tanaka"}, {"kowalski", "Kowalski"}, {"fischer", "Fischer"}, {"rahman", "Rahman"}, {"murphy", "Murphy"}, {"johansson", "Johansson"},
-	{"mendoza", "Mendoza"}, {"chowdhury", "Chowdhury"}, {"adeyemi", "Adeyemi"}, {"petrov", "Petrov"}, {"santos", "Santos"}, {"moreau", "Moreau"}, {"yilmaz", "Yilmaz"}, {"sato", "Sato"},
-	{"lopez", "Lopez"}, {"ali", "Ali"}, {"cohen", "Cohen"}, {"brown", "Brown"}, {"osei", "Osei"}, {"kaur", "Kaur"}, {"dubois", "Dubois"}, {"bianchi", "Bianchi"},
-	{"reyes", "Reyes"}, {"nakamura", "Nakamura"}, {"jensen", "Jensen"}, {"abebe", "Abebe"}, {"shah", "Shah"}, {"morales", "Morales"}, {"walsh", "Walsh"}, {"wong", "Wong"},
-	{"hughes", "Hughes"}, {"castillo", "Castillo"}, {"lindqvist", "Lindqvist"}, {"farah", "Farah"}, {"torres", "Torres"}, {"popescu", "Popescu"},
-	{"thistlewood", "Thistlewood"}, {"okonkwo", "Okonkwo"}, {"vasquez", "Vasquez"}, {"achterberg", "Achterberg"}, {"featherstone", "Featherstone"}, {"delacroix", "Delacroix"}, {"blackwood", "Blackwood"}, {"zielinski", "Zielinski"},
+	{ID: "garcia", Name: "Garcia"}, {ID: "nguyen", Name: "Nguyen"}, {ID: "okafor", Name: "Okafor"}, {ID: "patel", Name: "Patel"}, {ID: "kim", Name: "Kim"}, {ID: "silva", Name: "Silva"}, {ID: "haddad", Name: "Haddad"}, {ID: "novak", Name: "Novak"},
+	{ID: "mensah", Name: "Mensah"}, {ID: "rossi", Name: "Rossi"}, {ID: "tanaka", Name: "Tanaka"}, {ID: "kowalski", Name: "Kowalski"}, {ID: "fischer", Name: "Fischer"}, {ID: "rahman", Name: "Rahman"}, {ID: "murphy", Name: "Murphy"}, {ID: "johansson", Name: "Johansson"},
+	{ID: "mendoza", Name: "Mendoza"}, {ID: "chowdhury", Name: "Chowdhury"}, {ID: "adeyemi", Name: "Adeyemi"}, {ID: "petrov", Name: "Petrov"}, {ID: "santos", Name: "Santos"}, {ID: "moreau", Name: "Moreau"}, {ID: "yilmaz", Name: "Yilmaz"}, {ID: "sato", Name: "Sato"},
+	{ID: "lopez", Name: "Lopez"}, {ID: "ali", Name: "Ali"}, {ID: "cohen", Name: "Cohen"}, {ID: "brown", Name: "Brown"}, {ID: "osei", Name: "Osei"}, {ID: "kaur", Name: "Kaur"}, {ID: "dubois", Name: "Dubois"}, {ID: "bianchi", Name: "Bianchi"},
+	{ID: "reyes", Name: "Reyes"}, {ID: "nakamura", Name: "Nakamura"}, {ID: "jensen", Name: "Jensen"}, {ID: "abebe", Name: "Abebe"}, {ID: "shah", Name: "Shah"}, {ID: "morales", Name: "Morales"}, {ID: "walsh", Name: "Walsh"}, {ID: "wong", Name: "Wong"},
+	{ID: "hughes", Name: "Hughes"}, {ID: "castillo", Name: "Castillo"}, {ID: "lindqvist", Name: "Lindqvist"}, {ID: "farah", Name: "Farah"}, {ID: "torres", Name: "Torres"}, {ID: "popescu", Name: "Popescu"},
+	{ID: "thistlewood", Name: "Thistlewood"}, {ID: "okonkwo", Name: "Okonkwo"}, {ID: "vasquez", Name: "Vasquez"}, {ID: "achterberg", Name: "Achterberg"}, {ID: "featherstone", Name: "Featherstone"}, {ID: "delacroix", Name: "Delacroix"}, {ID: "blackwood", Name: "Blackwood"}, {ID: "zielinski", Name: "Zielinski"},
 }
 
 // ParseTown reads a player's choice of town: village, town, or a number of
@@ -151,7 +154,7 @@ func NamesFromWords(pattern func(string) (string, error)) (given, family []NameE
 	if len(given) == 0 || len(family) == 0 {
 		return nil, nil
 	}
-	return given, family
+	return withRarity(given, read, "given_names"), withRarity(family, read, "family_names")
 }
 
 func (b *Town) givenNameList() []NameEntry {
@@ -211,8 +214,8 @@ func (b *Town) addTownsfolk(size string, population int) error {
 	street := b.Entities[b.playerID()].Placement.Cell
 	draw := func(id string) (string, error) {
 		for try := range uint64(firstNameTries + 16) {
-			first := given[seededSample(b.Seed, "name/given/"+id, try)%uint64(len(given))]
-			last := family[seededSample(b.Seed, "name/family/"+id, try)%uint64(len(family))]
+			first := pickName(given, seededSample(b.Seed, "name/given/"+id, try))
+			last := pickName(family, seededSample(b.Seed, "name/family/"+id, try))
 			// A first name already in town is drawn again, unless the list
 			// runs short (owner request, 2 December 2026).
 			if full := first.Name + " " + last.Name; !used[full] && (!usedFirst[first.Name] || try >= firstNameTries) {

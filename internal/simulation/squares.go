@@ -39,6 +39,7 @@ type ObservedThing struct {
 	Detail string `json:"detail,omitempty"` // More particular, where it can be seen: food, an egg, or the player.
 	State  string `json:"state,omitempty"`  // One of the State words below.
 	In     string `json:"in,omitempty"`     // The container or person it's in or held by.
+	Look   string `json:"look,omitempty"`   // What a fixed thing is, in a plain word: toilet, seat, cupboard (thing_looks.go).
 }
 
 // The ground of a square in sight.
@@ -140,6 +141,9 @@ func (v *SquareView) add(b *Town, actorID, id string, e SpatialEntity, at CellPo
 		return
 	}
 	thing := ObservedThing{Ref: id, Name: e.Name, Kind: string(e.Kind), State: b.seenState(e), In: e.Placement.HolderID}
+	if !e.Portable && e.Kind != Actor {
+		thing.Look = fixedLook(id)
+	}
 	switch {
 	case e.Egg != "":
 		thing.Detail = DetailEgg

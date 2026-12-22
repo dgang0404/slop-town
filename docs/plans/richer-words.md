@@ -280,6 +280,16 @@ The owner: "I haven't seen very much slang; also emojis in conversation could he
 - **Emojis, for feelings only.** An emoji marks how a line lands (a laugh, a sigh, a cross word), in any era, beside the words and never as part of them. **Always through word slots, never hard-coded** (owner, 21 December 2026: "emojis shouldn't be hard coded ever"): seeded lists by feeling in the lexicon, filled like any other slot, so packs can add their own. A switch in Settings turns them on or off; off, the slots are empty.
 - **When:** right after [follow-ups and endings](follow-ups.md), before the rest of roadmap step 12's new places.
 
+## Rare finds in big lists (owner, 22 December 2026)
+
+The owner: big lists (bugs, birds, names, plants) shouldn't all come up evenly. Some things should be rarer than others, so a player comes across one now and then and thinks "I've never seen this one before."
+
+- **Three rarities:** common, uncommon and rare. A word list marks them with a `rarity` tag. A common word comes up about six times as often as a rare one, and an uncommon one three times as often (`internal/simulation/rarity.go`). A list with no rarity tags is picked from evenly, as before, so nothing else changes.
+- **Plants first** (22 December 2026): the 452 trees, bushes and flowers are about half common, a third uncommon and a sixth rare within each climate, the familiar ones commonest. Every plant from another era is rare.
+- **Bugs** already have their own rarity, 1 to 3 ([bug collecting](bug-collecting.md)).
+- **Still to do:** birds (the birdwatching pack, and the town's own animals), and names, each with the same three rarities when its list grows.
+- **Names are the other way round** (owner, 22 December 2026): in town, the names that are usually common in real life are the rare ones, and less usual names are the common ones. So meeting someone with an everyday name is the find. **David is one of the rarest of all**, the owner's joke. Rarity is only how often a name comes up, never anything said about the person. Built 22 December 2026 (`names.sql`, `rarity.go`): about 80 everyday given names are rare, among them ones the list lacked and now has (Michael, Sarah, John, Emma and others), with about 50 familiar international names uncommon; David alone is a fourth step, very rare. Family names likewise: everyday ones such as Smith, Jones, Brown and Murphy rare, about 40 more uncommon. Nobody's name is left out (owner: these names stay in town, just fewer of them). A pack's own name list, or a save's from before, is drawn from evenly as always.
+
 ## A Midwest region (owner, 21 December 2026)
 
 The owner, 21 December 2026: "can we have a midwest setting as well as this englishy one we already got?" By the question tool: everything, plus the look of towns, built with the slang step.
@@ -291,3 +301,42 @@ The owner, 21 December 2026: "can we have a midwest setting as well as this engl
 - **The look of towns:** grain elevators and silos at the edge, a main street with the diner, church suppers and county-fair days among the town's moments, corn and soybean farms for the farm step, tornado weather (a word-only kind of storm in the base game; the harsh weather pack can do more).
 - **Its own word lists (owner, 21 December 2026):** the Midwest gets the same template work as the base game: its own lines are templates, its region words go into the lists (diner talk, "ope", "you bet"), and every list is read filled in every line it fills, in both regions.
 - **Checks to add:** every line read in both regions, filled; no English-only word in a Midwest town and the other way about.
+- **"Yeah, no" and "no, yeah"** (owner, 22 December 2026: "in the midwest ppl will say 'yeh no yeh' or 'yeh no'... it would be cool if we got it right"). Linguists call these discourse markers, not contradictions. The fullest study is of Australian English (Burridge and Florey, 2002); in the United States they're heard widely and are claimed by the Upper Midwest among other places, so they belong in Midwest towns without being only theirs. How they work, so the game gets them right:
+  - **The last word carries the answer; the first one says "I heard you."** "Yeah, no, I can't make it Saturday" is a no, softened: the yeah acknowledges the asker, the no answers. "No, yeah, that's fine" is a yes: the no waves off the worry, the yeah agrees.
+  - **"Yeah, no" agrees with something put negatively.** "That wasn't much of a game." "Yeah, no, it really wasn't." The yeah agrees with the speaker, and the no agrees with their no (Anne Curzan, University of Michigan).
+  - **"No, yeah" reassures.** "You don't mind?" "No, yeah, it's fine." Also used to say "no, you're right" and turn to a new point.
+  - **It brushes off praise.** "That pie was wonderful." "Yeah, no, it was just a box mix."
+  - **Chains.** "Yeah, no, yeah": started one way and turned round, or "I hear you, but no, actually yes". The final word still decides, and a chain sounds warm and a little flustered.
+  - **Many forms, each with its own meaning** (owner, 22 December 2026: "it has like 20, maybe more, ways of doing it and they mean different things"). Gathered from Midwest guides and talk, which are informal and don't always agree; the owner corrects any that are wrong. Tone (drawn out, quick, a sigh) changes them too, so the game picks a form from what the person means, never the other way round:
+
+    | Said | Means | Said when |
+    |---|---|---|
+    | No, yeah | Yes | Agreeing, often after a worry or a question put negatively |
+    | No, yeah, for sure | Definitely yes | Happy to, no trouble |
+    | No, yeah, absolutely | A strong yes | Keen agreement |
+    | No, yeah, totally | Yes, I agree completely | Agreeing with an opinion |
+    | Yeah, no, for sure | Definitely yes (the "for sure" decides) | Agreeing warmly |
+    | Yeah, no, totally | Yes, agreed | Agreeing with what was said |
+    | Oh, yeah (drawn out) | Yes, very much | Something obvious or good |
+    | You bet / you betcha | Yes, happy to | Being asked a favour, or thanked |
+    | Yeah, yeah, for sure | Yes, eagerly | Quick agreement |
+    | Yeah, no, yeah | Sorry, but yes | A yes the speaker isn't glad to give |
+    | Yeah, no, I s'pose | A reluctant yes | Giving in |
+    | Yeah, no | No, softened | Turning something down kindly |
+    | Yeah, no, I don't think so | A polite but firm no | Declining an idea |
+    | Oh, yeah, no | No, on second thought | Thinking it over, then declining |
+    | Yeah... no (with a pause) | A dry no | An idea that's plainly bad |
+    | Oh, no, no, no | No, I couldn't (but ask again) | Turning down an offer, food or payment, expecting a second offer |
+    | No, yeah, no | Oh no, you're fine | Reassuring someone who apologised or worried |
+    | Yeah, no, it's fine | It's fine (and maybe it isn't) | Brushing off a bother, politely |
+    | Yeah, no, it really wasn't | Agreed, it wasn't | Agreeing with something put negatively |
+    | No, no, yeah | No, you're right | Taking back a doubt, agreeing |
+    | Yeah, no, I hear ya | I hear you, but I'm not saying yes | Acknowledging without agreeing |
+    | Yeah, no, I know | I know (a little defensive) | Being reminded of something |
+    | Yeah, yeah, yeah (drawn out) | I don't believe you, or don't care | Brushing someone off |
+    | Ope, yeah, no | Startled, then no | Caught off guard by a request |
+    | Yeah, no, it was nothing | Brushing off thanks or praise | Taking a compliment |
+
+  - **The owner checked the table** (22 December 2026): "seems right to me".
+  - **On easy, a note says what it means** (owner, 22 December 2026: "it will be funny"): in conversation on easy, a "yeah, no" form carries a // note after it with its meaning from the table, as easy's commands carry theirs ("Yeah, no, yeah. // Sorry, but yes."). Medium and hard leave it to the player. The note is the table's own "Means" column, so the two never drift apart.
+  - **In the game:** these go in the Midwest's word lists for answers by what the answer means (the rows above: yes, a strong yes, a reluctant yes, a soft no, a firm no, an offer turned down to be made again, reassuring, agreeing with a negative, hearing without agreeing, brushing off thanks), chosen to fit what the line actually says, so a "yeah, no" never opens a plain yes. Seeded per person: some say it all the time, some never, and outgoing or anxious people more. The same pattern is ready for any other region that wants it.

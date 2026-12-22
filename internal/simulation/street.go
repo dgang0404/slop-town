@@ -25,9 +25,9 @@ import (
 
 // streetNames are the base game's street names.
 var streetNames = []NameEntry{
-	{"puddle-lane", "Puddle Lane"}, {"honeysuckle-row", "Honeysuckle Row"}, {"crumpet-street", "Crumpet Street"},
-	{"thimble-lane", "Thimble Lane"}, {"bramblewood-road", "Bramblewood Road"}, {"teacup-lane", "Teacup Lane"},
-	{"marmalade-row", "Marmalade Row"}, {"willowbank-street", "Willowbank Street"},
+	{ID: "puddle-lane", Name: "Puddle Lane"}, {ID: "honeysuckle-row", Name: "Honeysuckle Row"}, {ID: "crumpet-street", Name: "Crumpet Street"},
+	{ID: "thimble-lane", Name: "Thimble Lane"}, {ID: "bramblewood-road", Name: "Bramblewood Road"}, {ID: "teacup-lane", Name: "Teacup Lane"},
+	{ID: "marmalade-row", Name: "Marmalade Row"}, {ID: "willowbank-street", Name: "Willowbank Street"},
 }
 
 func (b *Town) streetNameList() []NameEntry {

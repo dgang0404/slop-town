@@ -20,7 +20,7 @@ func TestTownsfolkNamesComeFromTheWordStore(t *testing.T) {
 	if b.Names == nil || len(b.givenNameList()) != len(given) || len(b.familyNameList()) != len(family) {
 		t.Fatal("the town didn't keep the word store's names")
 	}
-	pack := Pack{Ref: PackRef{"more-names", 1}, GivenNames: &ListEdit[NameEntry]{Mode: ListAdd, Entries: []NameEntry{{"wendell", "Wendell"}}}}
+	pack := Pack{Ref: PackRef{"more-names", 1}, GivenNames: &ListEdit[NameEntry]{Mode: ListAdd, Entries: []NameEntry{{ID: "wendell", Name: "Wendell"}}}}
 	content, err := ComposeContentWithNames([]Pack{pack}, given, family)
 	if err != nil || len(content.GivenNames) != len(given)+1 || !slices.ContainsFunc(content.GivenNames, func(n NameEntry) bool { return n.ID == "wendell" }) {
 		t.Fatal("a pack's names on top of the word store's", err)

@@ -93,7 +93,7 @@ func TestWalkingDownTheStreet(t *testing.T) {
 // the first step keeps its one short street.
 func TestBrokenStreetIsRejected(t *testing.T) {
 	t.Parallel()
-	lists, err := ComposeContent([]Pack{{Ref: PackRef{"lanes", 1}, StreetNames: &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{"gin-lane", "Gin Lane"}}}}})
+	lists, err := ComposeContent([]Pack{{Ref: PackRef{"lanes", 1}, StreetNames: &ListEdit[NameEntry]{Mode: ListReplace, Entries: []NameEntry{{ID: "gin-lane", Name: "Gin Lane"}}}}})
 	if err != nil {
 		t.Fatal(err)
 	}

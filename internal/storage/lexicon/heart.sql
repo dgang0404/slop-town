@@ -6,7 +6,7 @@ INSERT INTO pattern VALUES
  ('words-h2h_worry','my family|money, if I''m honest|whether I''m any good at my job|getting older|someone I used to be close to|what people think of me|the future, all of it|how quiet the house gets|my health|the rent going up|a friend who''s not well|my mother|letters I haven''t answered|work, mostly|whether I made the right choice|the noise next door|the winter|being on my own too much|my eyes going|a promise I can''t keep'),
  ('words-h2h_own_worry','my family|money|whether I''m doing the right thing|getting older|an old friend I''ve lost touch with|my health|what comes next|my work|the rent|someone I let down|the house|a letter I haven''t answered|the way things are going|a decision I keep putting off|being on my own|something I said|whether people like me|the winter coming|the leak over the kitchen|a cough that won''t clear|my sister|my brother|my mother|my father|an argument at work|money owed to a friend|sleep, or the lack of it|what people are saying|a promise I made|the {~thread_fixture} at home that keeps breaking'),
  ('words-h2h_open','Can I talk to you about something?|Have you got a minute? Just you and me.|Can I tell you something, between us?'),
- ('words-h2h_open_yes','Of course. What is it?|Always. Go on.|Sit down. I''m listening.'),
+ ('words-h2h_open_yes','Of course. What is it?|Always. Go on.|Sit down. I''m listening.|Yeah, of course. What''s up?'),
  ('words-h2h_open_no','Not now, if you don''t mind.|Can it wait? I''m not up to much today.'),
  ('words-h2h_share','I''ve been worried about {~h2h_worry}.|It''s {~h2h_worry}. It keeps me up at night.|I can''t stop thinking about {~h2h_worry}.'),
  ('words-h2h_share_open','I know that feeling. With me it''s {~h2h_own_worry}.|You''re not the only one. I''ve been the same about {~h2h_own_worry}.|That''s a lot to carry. Thank you for telling me.'),
@@ -18,7 +18,7 @@ INSERT INTO pattern VALUES
  ('words-h2h_reassure_open','That means a lot.|I needed to hear that.|Thank you. Really.'),
  ('words-h2h_reassure_guarded','If you say so.|Maybe.'),
  ('words-h2h_end','Thank you for listening.|I feel lighter for saying it.|Let''s do this again some time.'),
- ('words-h2h_end_back','Any time.|My door''s always open.|Look after yourself.'),
+ ('words-h2h_end_back','Any time.|My door''s always open.|Look after yourself.|You''re welcome.|No problem.|My pleasure.|Don''t mention it.'),
  ('words-h2h_closes','I think that''s enough for today.|I should get on, if that''s all right.');
 -- An argument (loops.go): row_fault is what the opener holds against the
 -- other, row_their_fault what the other throws back; each kept all through.
@@ -26,8 +26,8 @@ INSERT INTO pattern VALUES
  ('words-row_fault','talk over me|leave me to clear up after you|make everything about you|forget what I''ve asked|act like I''m not there|go behind my back'),
  ('words-row_their_fault','take everything so personally|bring up old things|expect me to read your mind|keep score|never let anything go'),
  ('words-row_open','Can we talk about what you said?|I need to get something off my chest.|Something''s been bothering me, and it''s you.'),
- ('words-row_open_yes','Go on, then.|What now?|All right. Say it.'),
- ('words-row_open_no','Not now.|I''m not doing this today.'),
+ ('words-row_open_yes','Go on, then.|What now?|All right. Say it.|Okay. Go on.'),
+ ('words-row_open_no','Not now.|I''m not doing this today.|Nope. Not now.'),
  ('words-row_press','You never listen, that''s the trouble.|I''m not imagining it. You {~row_fault}.|Every time, you {~row_fault}.'),
  ('words-row_press_cool','Maybe you''re right. I hadn''t seen it like that.|I''m listening. Go on.|Fair enough. I didn''t know it bothered you.'),
  ('words-row_press_heated','Oh, and you''re perfect, are you? You {~row_their_fault}.|Here we go again.|That''s rich, coming from you.'),

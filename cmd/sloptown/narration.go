@@ -614,7 +614,10 @@ type shift struct {
 const crowdShifts, crowdNear = 3, 9
 
 func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simulation.Scene, explained simulation.WitnessedAction, reached bool) string {
-	now := scene.Details[obj.Ref]
+	now, told := scene.Details[obj.Ref]
+	if !told {
+		return "" // Near, but not told of at every step: a tree, a bush, flowers (scenery.go).
+	}
 	was, seen := n.previous.Details[obj.Ref]
 	switch {
 	case !seen && explained.Action == simulation.ActionPut && explained.Container.Ref != "" && now.Holder == explained.Container.Ref:

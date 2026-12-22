@@ -78,7 +78,7 @@
     },
     "bed": {
       "label": "Bed",
-      "image": "14-9.png",
+      "image": "5-8.png",
       "color": "#c6bda7"
     },
     "bench": {
@@ -155,6 +155,101 @@
       "label": "Stairs down",
       "image": "2-6-mirror.png",
       "color": "#a89e86"
+    },
+    "bench.toilet": {
+      "image": "13-9.png",
+      "label": "Toilet",
+      "color": "#c9c4b4"
+    },
+    "bench.washstand": {
+      "image": "13-8.png",
+      "label": "Washstand",
+      "color": "#a9c4c8"
+    },
+    "bench.table": {
+      "image": "2-8.png",
+      "label": "Table",
+      "color": "#cbac89"
+    },
+    "bench.seat": {
+      "image": "14-9.png",
+      "label": "Seat",
+      "color": "#c79a7a"
+    },
+    "bench.picture": {
+      "image": "1-10.png",
+      "label": "Picture",
+      "color": "#d6c08a"
+    },
+    "bench.bedside": {
+      "image": "11-8.png",
+      "label": "Bedside table",
+      "color": "#bfa283"
+    },
+    "bench.station": {
+      "image": "4-7.png",
+      "label": "Work station",
+      "color": "#d2b48c"
+    },
+    "bench.counter": {
+      "image": "9-7.png",
+      "label": "Counter",
+      "color": "#cbac89"
+    },
+    "container.supplies": {
+      "image": "11-6.png",
+      "label": "Supplies",
+      "color": "#d99d73"
+    },
+    "container.cupboard": {
+      "image": "12-7.png",
+      "label": "Cupboard",
+      "color": "#c89a6e"
+    },
+    "container.wardrobe": {
+      "image": "5-7.png",
+      "label": "Wardrobe",
+      "color": "#b98d68"
+    },
+    "container.pantry": {
+      "image": "11-7.png",
+      "label": "Pantry",
+      "color": "#c8a070"
+    },
+    "container.coop": {
+      "image": "4-11.png",
+      "label": "Coop",
+      "color": "#d8b878"
+    },
+    "container.stand": {
+      "image": "5-11.png",
+      "label": "Stall",
+      "color": "#e0a868"
+    },
+    "item.stage": {
+      "image": "6-7.png",
+      "label": "Stage",
+      "color": "#c8a888"
+    },
+    "plant.tree": {
+      "label": "Tree",
+      "image": "4-1.png",
+      "color": "#7fae68"
+    },
+    "plant.bush": {
+      "label": "Bush",
+      "image": "5-2.png",
+      "color": "#8fbf73"
+    },
+    "plant.flowers": {
+      "label": "Flowers",
+      "image": "16-6.png",
+      "color": "#e6a0b8"
+    },
+    "plant": {
+      "label": "Growing thing",
+      "image": "5-2.png",
+      "color": "#8fbf73"
     }
   },
   "figures": [

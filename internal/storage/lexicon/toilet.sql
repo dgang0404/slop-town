@@ -17,7 +17,7 @@ INSERT INTO pattern VALUES
 INSERT INTO slot_word(role,list,word) VALUES
  ('noun','toilet','toilet'),('noun','toilet','lavatory'),
  ('phrase','toilet-badly','You badly need'),('phrase','toilet-badly','You can''t think of much but'),('phrase','toilet-badly','You really can''t put off'),
- ('phrase','toilet-better','That''s better.'),('phrase','toilet-better','Much better.'),('phrase','toilet-better','What a relief.'),('phrase','toilet-better','You can think again.'),
+ ('phrase','toilet-better','That''s better.'),('phrase','toilet-better','Much better.'),('phrase','toilet-better','What a relief.'),('phrase','toilet-better','You can think again.'),('phrase','toilet-better','Phew.'),
  ('phrase','toilet-fidget','can''t seem to stand still'),('phrase','toilet-fidget','keeps shifting from foot to foot'),('phrase','toilet-fidget','is only half listening, and keeps glancing about'),
  ('adjective','conveniences','green'),('adjective','conveniences','blue'),('adjective','conveniences','freshly painted'),('adjective','conveniences','well-scrubbed');
 INSERT INTO slot_word VALUES
