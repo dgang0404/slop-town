@@ -14,7 +14,7 @@ INSERT INTO pattern VALUES
  ('words-catch_work_chatty','Still there! You wouldn''t believe the week I''ve had.|Busier than ever, but I don''t mind it.|Same place, new faces. You know how it is.'),
  ('words-catch_work_short','Still there.|Can''t complain.'),
  ('words-catch_news','Did you hear {~catch_titbit}?|Have you heard that {~catch_titbit}?'),
- ('words-catch_news_chatty','No! When was this?|I did hear something. Go on, tell me everything.|Well, I never. About time.'),
+ ('words-catch_news_chatty','No! When was this?|I did hear something. Go on, tell me everything.|Well, I never. About time.|Really? Go on.'),
  ('words-catch_news_short','Mm. I heard.|Oh, right.'),
  ('words-catch_end','Anyway, I''d better let you get on.|Well, it''s been lovely catching up.|Don''t be a stranger.'),
  ('words-catch_end_back','You too. Don''t leave it so long next time.|Lovely to see you.|Take care of yourself.'),
@@ -53,7 +53,7 @@ INSERT INTO pattern VALUES
  ('words-haggle_leave','Shame. I''ll leave it, then.|Never mind. I''ll look elsewhere.|Oh well. Maybe another day.'),
  ('words-haggle_leave_give','Wait, wait. I can do a little better.|Hang on. Let''s not be hasty.'),
  ('words-haggle_leave_firm','Suit yourself.|It''ll still be here if you change your mind.'),
- ('words-haggle_end','Fair enough. Thanks anyway.|Let me think about it.|I''ll bear that in mind.'),
+ ('words-haggle_end','Fair enough. Thanks anyway.|Let me think about it.|I''ll bear that in mind.|Okay, never mind.'),
  ('words-haggle_end_back','Any time.|You know where I am.|Pleasure doing business.'),
  ('words-haggle_closes','That''s my last word on it.|I''ve gone as low as I''m going.'),
  ('words-haggle_deal','And that''s as low as I go.|Don''t tell anyone I did that.|We''ve a deal, then.');
@@ -121,7 +121,7 @@ INSERT INTO pattern VALUES
  ('words-comfort_remember_withdrawn','Please, not now.|I can''t talk about {~comfort_dead} yet.'),
  ('words-comfort_stay','Is there anything I can do? Anything at all?|Let me bring you something to eat later.|I''ll come by tomorrow, if you''d like the company.'),
  ('words-comfort_stay_open','Would you? I''d like that.|That''s kind. I haven''t been looking after myself.|Just knowing someone''s coming helps.'),
- ('words-comfort_stay_withdrawn','No, thank you. I''ll manage.|I''d rather be on my own.'),
+ ('words-comfort_stay_withdrawn','No, thank you. I''ll manage.|I''d rather be on my own.|Nah, I''m okay. Thanks, though.'),
  ('words-comfort_end','I''ll let you be. But I''m not far.|Look after yourself.|Send for me, any time.'),
  ('words-comfort_end_back','Thank you. Really.|I will.|You''re a good friend.'),
  ('words-comfort_closes','I need to be on my own now.|Please. Just leave me be.');
@@ -140,7 +140,7 @@ INSERT INTO pattern VALUES
  ('words-tale_goon_bored','Mm.|Is this going anywhere?'),
  ('words-tale_twist','But when they got there, someone was already waiting.|And that''s when {~tale_thing} began to hum.|Only, the road back wasn''t there any more.'),
  ('words-tale_twist_rapt','No!|Who was it?|I''ve got goosebumps.'),
- ('words-tale_twist_bored','Right.|I think I can guess.'),
+ ('words-tale_twist_bored','Right.|I think I can guess.|Okay.|Hmm.'),
  ('words-tale_best','And to this day, they say you can still see the light at {~tale_where}.|And {~tale_hero} never told a soul what was inside.|And that, my friend, is why nobody goes by {~tale_where} after dark.'),
  ('words-tale_best_rapt','That''s a good one. I''ll be thinking about that all day.|You tell it so well.|I''m never going near {~tale_where} at night again.'),
  ('words-tale_best_bored','Is that it?|Huh.'),
@@ -151,7 +151,7 @@ INSERT INTO pattern VALUES
 INSERT INTO pattern VALUES
  ('words-bye_open','Right, I really should get going.|Well, I''d better let you go.|I suppose I''d better be off, then.'),
  ('words-bye_open_yes','Already?|Oh, must you?|I suppose so.'),
- ('words-bye_open_no','Yes, off you go.|All right, then.'),
+ ('words-bye_open_no','Yes, off you go.|All right, then.|Okay, see you.|Yeah, go on.'),
  ('words-bye_onemore','Oh, before I forget!|Actually, one more thing.|Wait, did I tell you?'),
  ('words-bye_onemore_linger','Go on, quickly.|Ha, there''s always one more thing with you.|I''ve got a minute.'),
  ('words-bye_onemore_hurry','Tell me next time?|Save it for later.'),
@@ -177,14 +177,14 @@ INSERT INTO pattern VALUES
  ('words-plan_idea_keen','Ooh, yes.|Now you''re talking.|That sounds good.'),
  ('words-plan_idea_unsure','Hmm, maybe not that.|I''m not sure I''m in the mood for that.'),
  ('words-plan_where','We could meet at {~plan_place}.|What about meeting at {~plan_place}?|Shall we say {~plan_place}?'),
- ('words-plan_where_keen','Good idea.|That suits me.|Yes, that works.'),
+ ('words-plan_where_keen','Good idea.|That suits me.|Yes, that works.|Okay, sounds good.|Yeah, let''s.'),
  ('words-plan_where_unsure','Hmm, {~plan_place}? I don''t know.|Not there, maybe.'),
  ('words-plan_agree','So, shall we go now?|Right then, let''s go.|Are we doing this?'),
  ('words-plan_agree_keen','Let''s.|Why not?|Lead the way.'),
  ('words-plan_agree_unsure','Maybe in a bit.|Let me think about it.'),
  ('words-plan_settled','See you at {~plan_place}, then.|That''s settled, then: {~plan_place}.'),
  ('words-plan_end','Never mind. Another time.|Let''s leave it for now.'),
- ('words-plan_end_back','Another time, then.|Fair enough.'),
+ ('words-plan_end_back','Another time, then.|Fair enough.|Okay, another time.|No worries.'),
  ('words-plan_closes','It''s not really a good time, sorry.|Let''s do it another day.');
 -- Talking over a council matter on a meeting day (debate.go, loops.go).
 INSERT INTO pattern VALUES

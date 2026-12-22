@@ -15,12 +15,12 @@ INSERT INTO pattern VALUES
  ('words-thread_news_thing','the {~thread_place} flooding again|the {~thread_place} getting a new {~thread_fixture}|whoever left a {~thread_object} by the {~thread_place}|the racket from the {~thread_place} last night|the {~thread_place} closing early|a {~thread_object} turning up at the {~thread_place}|the row at the {~thread_place}|the new {~thread_fixture} at the {~thread_place}|the lights on at the {~thread_place} all night|the queue outside the {~thread_place}|the strange smell by the {~thread_place}|the fuss about the {~thread_fixture} at the {~thread_place}|the {~thread_place} being sold|a fox seen at the {~thread_place}|the {~thread_fixture} at the {~thread_place} coming down|the {~thread_place} getting a lick of paint|the queue at the {~thread_place}|the lights going out at the {~thread_place}|the new people by the {~thread_place}|that business at the {~thread_place}|the row over the {~thread_fixture}|the {~thread_place} shutting for a week'),
  -- News.
  ('words-thread_news_open','Did you hear about {~thread_news_thing}?|Have you heard? It''s {~thread_news_thing}.|You''ll never guess: {~thread_news_thing}.'),
- ('words-thread_news_reply_warm','No! What happened?|I heard something, but not the half of it.|Go on, tell me.|You''re joking.'),
+ ('words-thread_news_reply_warm','No! What happened?|I heard something, but not the half of it.|Go on, tell me.|You''re joking.|Really?|What? No way.'),
  ('words-thread_news_reply_cool','I don''t pay much mind to that sort of thing.|Can''t say I did.|Mm. And?'),
  ('words-thread_news_on_curious','Well, it''s {~thread_news_thing}, and everyone''s got a different story about it.|Honestly, {~thread_news_thing}. The whole street''s talking.|It''s {~thread_news_thing}. You''d think someone would say something.'),
  ('words-thread_news_on_shrug','Oh, it''s nothing, really.|Never mind. It''ll blow over.'),
  ('words-thread_news_last_warm','Well I never.|Whatever next?|I''ll go and have a look myself.|That''s this town for you.'),
- ('words-thread_news_last_cool','If you say so.|Takes all sorts.|Right.'),
+ ('words-thread_news_last_cool','If you say so.|Takes all sorts.|Right.|Okay.|Hmm. Right.'),
  -- Plans.
  ('words-thread_plans_open','Got anything on {~thread_when}?|What are you up to {~thread_when}?'),
  ('words-thread_plans_reply_warm','Not much. I thought I might {~thread_plan}.|I''m going to {~thread_plan}, if the weather holds.|I''ve been meaning to {~thread_plan}.'),
