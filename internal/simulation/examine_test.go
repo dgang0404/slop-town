@@ -125,15 +125,16 @@ func TestExamineKeepsTheChosenSpoon(t *testing.T) {
 	if take.Status != "accepted" {
 		t.Fatal(take)
 	}
-	if r := submitUnchanged(t, c, player, choice); r.Code != "target_unavailable" || strings.Contains(r.Message, "blue") {
+	if r := submitUnchanged(t, c, player, choice); r.Code != "target_unavailable" || strings.Contains(r.Message, "stained blue") {
 		t.Fatal("the other spoon or a private detail slipped into the answer", r)
 	}
+	// The spoon's private detail, not any blue: eyes can be grey-blue (word batch 17).
 	person := c.Submit(player, spatialProposal(c, "see-baker", ActionExamine, ActionArgs{Target: baker}))
-	if person.Status != "accepted" || strings.Contains(person.Message, "spoon") || strings.Contains(person.Message, "blue") {
+	if person.Status != "accepted" || strings.Contains(person.Message, "spoon") || strings.Contains(person.Message, "stained blue") {
 		t.Fatal("examining the baker disclosed a private possession", person)
 	}
 	choice.Observed.Target = first
-	if r := c.Submit(player, choice); r.Status != "accepted" || !strings.Contains(r.Message, "its handle worn smooth from use") || strings.Contains(r.Message, "blue") {
+	if r := c.Submit(player, choice); r.Status != "accepted" || !strings.Contains(r.Message, "its handle worn smooth from use") || strings.Contains(r.Message, "stained blue") {
 		t.Fatal("the remaining spoon lost its own mark", r)
 	}
 }
