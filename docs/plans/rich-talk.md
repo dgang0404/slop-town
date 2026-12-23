@@ -340,3 +340,12 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - The same for townsfolk: teases and in-jokes are among their social lines.
 - Test: `TestTeasingAndInJokes`; `TestTheActMenu` now has Tease… after Joke….
 - Next in step 5: humour step 6, behind the grown-up pack's theme.
+
+### Built: step 5 — humour step 6, with the grown-up pack (23 December 2026)
+
+- With close company switched on, a grown-up with a drink in them (loosened by ale) finds jokes funnier (`drinkLaugh`), unless the drink goes the other way that day, a seeded one day in `maudlinOutOf`, and they're maudlin and find nothing funny (`drunk_humour.go`).
+- Judgement goes: a drinker reaches for a tease even if teasing isn't their humour, and teases even those they barely know. A drinker's tease lands better with another drinker and worse with the sober; one that stings a sober listener starts a falling-out between them, to be made up as any row is.
+- The pack's own drunken joke, if it brings one (`drink-joke`, a pack line), is offered under Joke….
+- The base town is unchanged; children are left out, as with all drink. The same for the player and the townsfolk.
+- Test: `TestDrinkAndHumour`. Also recorded in `docs/plans/humour.md`, step 6.
+- With this, step 5 is built. Next: step 6, free lines.

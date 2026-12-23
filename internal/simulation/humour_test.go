@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -87,5 +88,57 @@ func TestTeasingAndInJokes(t *testing.T) {
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// With the grown-up pack, a drink makes jokes land easier, unless the
+// drinker's maudlin that day; a drinker teases readily, and their tease
+// stinging a sober listener starts a falling-out. The base town is left as it is.
+func TestDrinkAndHumour(t *testing.T) {
+	t.Parallel()
+	base := townWith(t, 42, TownVillage, 0, -1, nil).town
+	e := base.Entities[base.playerID()]
+	e.LooseUntil = base.now + 60
+	base.Entities[base.playerID()] = e
+	if base.tipsy(base.playerID()) || base.drinkHumour(base.playerID(), base.TownsfolkID(1), "pun") != 0 {
+		t.Fatal("drink changed humour in the base town")
+	}
+	b := drinkTown(t, 42)
+	me, other := b.playerID(), b.TownsfolkID(1)
+	b.now = 20 * 60
+	for b.maudlin(me) || b.rangeFor("maudlin/"+me+"/"+strconv.FormatInt(townDay(b.now), 10), 0, maudlinOutOf-1) == 0 {
+		b.now += 24 * 60
+	}
+	loosen := func(id string) {
+		e := b.Entities[id]
+		e.LooseUntil = b.now + 60
+		b.Entities[id] = e
+	}
+	loosen(me)
+	if !b.tipsy(me) || b.drinkHumour(me, other, "pun") != drinkLaugh {
+		t.Fatal("a drink didn't make a joke land easier")
+	}
+	if b.drinkHumour(other, me, "tease") != -drinkLaugh {
+		t.Fatal("a drinker's tease landed as well with the sober")
+	}
+	if !hasTopic(b.drinkJokes(me, other, nil), "tease") {
+		t.Fatal("a drinker didn't reach for a tease")
+	}
+	b.drunkSting(me, other, b.now)
+	if _, ok := b.Entities[other].Rows[me]; !ok {
+		t.Fatal("a drunken sting started no falling-out")
+	}
+	for day := 0; ; day++ {
+		if b.maudlin(me) {
+			if b.drinkHumour(me, other, "pun") >= 0 {
+				t.Fatal("a maudlin drinker found it funny")
+			}
+			break
+		}
+		if day > 200 {
+			t.Fatal("never maudlin")
+		}
+		b.now += 24 * 60
+		loosen(me)
 	}
 }
