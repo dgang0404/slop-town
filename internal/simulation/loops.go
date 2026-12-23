@@ -356,7 +356,7 @@ func (b *Town) loopChoices(id, other string) []DialogueChoice {
 		choices = append(choices, c)
 	}
 	for _, kind := range loopOrder {
-		if b.mayOpen(kind, id, other) {
+		if b.mayOpen(kind, id, other) && b.hasWordList(loopKinds[kind].words+"open") { // A save made before a kind's words has none to say (owner, 22 December 2026: "gossip open" was shown).
 			key := b.loopKey(kind, id, other)
 			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + kind + "/open", Intent: "personal", Tone: "plain"}, Words: b.loopWords(loopKinds[kind].words+"open", key, 0, b.loopKeep(kind, id, other))})
 		}
