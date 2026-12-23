@@ -711,7 +711,11 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			x.Reply = b.noticeYesReply()
 		}
 	case AskAboutIntent:
-		x.Reply, x.ReplySource = b.answerAbout(listener, speaker, line.Topic)
+		var lied bool
+		x.Reply, x.ReplySource, lied = b.answerAboutOrDeny(listener, speaker, line.Topic)
+		if lied {
+			x.Delivery = "denied" // Knowing, they said they didn't (lies_told.go).
+		}
 	case "ask":
 		x.Reply = b.noMemoryReply(line.Topic)
 		entries := b.Notebooks[listener]
