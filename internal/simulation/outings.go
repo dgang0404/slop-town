@@ -407,13 +407,14 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.followBackTurn(id, clock.Tick(), effect)                     // follow_ups.go
 			effect = b.lieFoundTurn(id, clock.Tick(), effect)                       // lies_told.go
 			effect = b.confideTurnSecret(id, clock.Tick(), effect)                  // confidences.go
-			effect = b.euchreTurn(id, clock.Tick(), effect)                         // cards_gather.go
-			effect = b.pokerTurn(id, clock.Tick(), effect)                          // holdem.go
-			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect)           // bingo.go
-			effect = b.councilTurn(primary.Scope, id, clock.Tick(), effect)         // council_meeting.go
-			effect = b.kitchenTurn(primary.Scope, id, clock.Tick(), effect)         // council_kitchen.go
-			effect = b.footballTurn(id, clock.Tick(), effect)                       // football.go
-			effect = b.cricketTurn(id, clock.Tick(), effect)                        // cricket.go
+			effect = b.gossipTurn(id, clock.Tick(), effect)
+			effect = b.euchreTurn(id, clock.Tick(), effect)                 // cards_gather.go
+			effect = b.pokerTurn(id, clock.Tick(), effect)                  // holdem.go
+			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect)   // bingo.go
+			effect = b.councilTurn(primary.Scope, id, clock.Tick(), effect) // council_meeting.go
+			effect = b.kitchenTurn(primary.Scope, id, clock.Tick(), effect) // council_kitchen.go
+			effect = b.footballTurn(id, clock.Tick(), effect)               // football.go
+			effect = b.cricketTurn(id, clock.Tick(), effect)                // cricket.go
 			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
 			effect = b.courtshipTurn(id, clock.Tick(), effect) // courtship.go
 		}
