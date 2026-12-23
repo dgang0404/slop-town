@@ -65,7 +65,7 @@ func (b *Town) followUp(asker, with, about string) *FollowUp {
 // asking again on a later day, it ends badly.
 func (b *Town) keepFollowUp(e *SpatialEntity, asker, with, about string, x Exchange) {
 	again := b.followUp(asker, with, about) != nil
-	e.FollowUps = slices.DeleteFunc(e.FollowUps, func(f FollowUp) bool {
+	e.FollowUps = slices.DeleteFunc(slices.Clone(e.FollowUps), func(f FollowUp) bool {
 		return f.With == with && f.About == about || !b.followUpLive(asker, f)
 	})
 	if x.ReplySource != 0 || again {
