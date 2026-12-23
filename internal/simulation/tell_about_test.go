@@ -22,6 +22,11 @@ func TestCrowdedMemoriesSitUnderTellThemAbout(t *testing.T) {
 			t.Fatal(key, r)
 		}
 	}
+	// Meeting people isn't news to pass on (worth_telling.go); seeing them at
+	// a hobby is.
+	for i, key := range []string{"spare", "asker", "calm"} {
+		remember(c.town, player, NotebookEntry{Tick: c.town.now, SourceSequence: uint64(900000 + i), Subject: c.town.GivenID(key), Action: hobbyAction("painting")})
+	}
 	putAt(c, player, c.town.Entities[baker].Placement, false)
 	choices, err := c.DialogueChoices(player, baker)
 	if err != nil {
@@ -29,13 +34,13 @@ func TestCrowdedMemoriesSitUnderTellThemAbout(t *testing.T) {
 	}
 	var told []DialogueChoice
 	for _, choice := range choices {
-		if strings.HasPrefix(choice.Group, "Ask ") { // The ways of asking are lists of their own.
+		if strings.HasPrefix(choice.Group, "Ask ") || choice.Group == "About someone…" { // The ways of asking are lists of their own.
 			continue
 		}
 		if choice.Group == "" {
 			continue
 		}
-		if choice.Group != "Tell them about…" {
+		if !strings.HasPrefix(choice.Group, "Tell them about…") {
 			t.Fatal(choice)
 		}
 		told = append(told, choice)

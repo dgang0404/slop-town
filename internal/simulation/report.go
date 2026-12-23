@@ -7,7 +7,7 @@ import (
 )
 
 func (e NotebookEntry) isObservation() bool {
-	if performKind(e.Action) != "" || sharedGame(e.Action) || e.Action == SightFace {
+	if performKind(e.Action) != "" || sharedGame(e.Action) || e.Action == SightFace || e.Action.Hobby() != "" {
 		return true // Shows and games, which those who were there share (shared_events.go).
 	}
 	switch e.Action {
@@ -205,7 +205,7 @@ func (b *Town) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLine
 	if e.rumorNote() || e.Checked != 0 {
 		return SpeechLine{}, "" // Rumors aren't passed on, and checking one isn't news.
 	}
-	if e.Action == SightForms || e.Action.Hobby() != "" {
+	if e.Action == SightForms {
 		return SpeechLine{}, "" // Someone's morning forms aren't news (master.go).
 	}
 	if e.Reported == 0 {
@@ -389,11 +389,8 @@ func (b *Town) residentReport(scope Scope, speaker, listener string) spatialEffe
 	entries := b.Notebooks[speaker]
 	for i := len(entries) - 1; i >= 0; i-- {
 		fact := entries[i]
-		if !fact.isObservation() || fact.Subject == listener || told[fact.SourceSequence] {
+		if !fact.isObservation() || !b.worthTelling(fact) || fact.Subject == listener || told[fact.SourceSequence] {
 			continue
-		}
-		if fact.Action == SightFace && !b.sawThemThen(speaker, listener, fact.Tick) {
-			continue // A face is news only to someone who was there too (faces_met.go).
 		}
 		view, err := b.Observe(scope, speaker)
 		if err != nil {

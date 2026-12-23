@@ -136,3 +136,46 @@ With these the design is settled and building starts, in the order above.
 - **Next in step 1:** asking about a topic (`ask NAME about TOPIC`), then typing `tell NAME about TOPIC`; then step 2, answers by check.
 
 Full check at `e7e8dece` (22 December 2026): `go test -short ./...` clean.
+
+### Built: step 1, last part — asking about a topic, and typing it (22 December 2026)
+
+- **Ask… › About someone…** lists "What do you know about NAME?" for each person in your own notebook, freshest first (`talk_topics.go`). The answer comes from the listener's notebook: the most telling thing they have on that person, else the freshest, else "I don't know much about NAME." Step 2 turns this into a check on what they know and how they feel about you.
+- **Typing:** `ask NAME about SOMEONE` and `tell NAME about SOMEONE`, by full or first name, any case. The simulation matches the typed name to a line on offer (`byName`), so any front end can use it. Telling picks the most telling thing you know of them, and a face merely seen only when there's nothing more. A name you know nothing of says "You don't know anything about them to go on." and takes no time.
+- Each line that tells of someone carries who it's about (`DialogueChoice.About`).
+- Played on the owner's save: `ask Marisol about Samuel Shah` ("I don't know much about Samuel Shah."), `tell Marisol about kai` ("I saw Kai Tanaka's lips press thin."), `tell Marisol about samuel` ("I saw Samuel Shah's jaw tighten.").
+- Test: `TestAskAndTellAbout`.
+- **Step 1 is done.** Next: step 2, answers by check from the listener's knowledge.
+
+### The owner's playtest notes and answers (22 December 2026)
+
+What people tell each other about others is trivial ("I saw this person sit down"); it should be at least seeing someone at a hobby or catching a bug. Answers by the question tool:
+
+- **Unasked, only news.** Offering news unasked, to the player or each other, needs it to be worth telling: hobbies, bugs caught, wildlife, games and shows, a feeling on a face, falls, fights, kindness, arrests, something taken on the sly. Asked directly about a time or a person, people still answer with the small things, so a mystery's clues still work.
+- **The same rule for the player:** the small things leave the Tell menu, and still come out when someone is asked.
+- **A busier town**, all three: townsfolk doing more in sight (hobbies, errands, chores, bug hunting, wildlife watching out in the street); more said aloud between townsfolk nearby, to overhear; and the "around you" lines saying what nearby people are busy with, not just where they stand. Built after "worth telling", before step 2.
+
+### Built: worth telling (22 December 2026)
+
+- **News offered unasked has to be worth telling** (`worth_telling.go`), for townsfolk telling each other (`residentReport`), an outgoing person's news on a greeting (`outgoingNews`), and the player's Tell menu alike: a hobby, a show or a game, a feeling on a face, how someone said they were unless fine, a fall, a fight, a kindness, an arrest, the dead, someone hiding, and what someone else told of such things. Sitting down, doors, coming and going, taking and putting, and faces merely seen aren't offered.
+- **Asked, people still answer with the small things**: asking about a person, a time, or what someone saw goes on as before, so a mystery's clues still come out.
+- **Hobbies can be told** now: seeing someone at a hobby counts as something seen (`isObservation`), and was never offered before.
+- The "Who you've seen about…" topic is gone with the faces, and so is `sawThemThen`, which only that used.
+- On the owner's save in the fishmonger's: Tell went from 15 lines to 8; no faces, no "they said they felt fine".
+- Tests: `TestTellTopics` rewritten for the rule, `TestCrowdedMemoriesSitUnderTellThemAbout` given a hobby to tell. Fixed with it: `AskAboutIntent` is a plain constant (the constants check).
+- Not yet: seeing someone catch a bug isn't noted by anyone, so it can't be told; that comes with the busier town, next.
+
+### Plan: a busier town (owner's ask, 22 December 2026; before step 2)
+
+Found first: townsfolk practise hobbies only at home in the evening; nobody but the player looks for bugs or watches wildlife; a visit to a place (`outings.go`) is walking in and standing about; and the "around you" lines say who is where ("You notice Lina Brown to the east, a familiar face"), never what they're doing. So there's little to see and less to tell. Three pieces, each its own commit, the simulation owning what happens and the words, the terminal and the page only showing them:
+
+1. **What people are busy with, in the "around you" lines.** Each person in sight is said to be doing what they're doing this minute: serving at the counter, stocking shelves, sitting over a drink, eating, reading, at a hobby, looking for bugs, watching the birds, talking with someone, walking along. Worded from seeded word lists, said once when it starts and again only when it changes, so the lines don't repeat every turn. Only what can be seen: never where they're going or why.
+2. **Things to do in sight.** After work and on days off, a free townsperson sometimes goes out to do something where it can be seen: a hobby that suits the open air (sketching, music, a ball game) in its place, looking for bugs where bugs live, watching wildlife, a walk; how often by their nature and the seed, and never at night. They use the player's own commands and checks (`look for bugs`, `look for wildlife`, the hobby's practice), so a catch is a roll like the player's. Anyone there notes it, and a bug caught is worth telling (`worth_telling.go`).
+3. **More said aloud.** Two townsfolk who meet out and about talk more often, a short exchange of news worth telling, heard as overheard words by anyone within earshot; outgoing people more often, introverted ones more quietly. What's heard goes in the hearer's notebook like any overheard talk.
+
+### Built: a busier town, piece 1 — what people are busy with (22 December 2026)
+
+- **Everyone in sight carries what they're doing this minute** (`busy.go`, `VisibleDetail.Doing`): a long action they're at (resting, reading, eating, watering, a hobby, looking for bugs, watching for wildlife, gardening, a pet), else working in their own place, sitting, or looking round a place they're visiting. Reading, eating and washing show only indoors, since the clock can still count them when someone has walked out.
+- **Words from seeded lists**, one for each thing, picked for each person each day (`busy.sql`); a town saved before the lists came gets plain words.
+- **Said where it reads well:** `look` groups people by what they're doing ("Marisol Nightingale, Felipe Torres and Priya Moreau are taking a look round."); noticing someone adds it ("You notice Lina Brown to the east, a familiar face, taking a look round."); and someone who stays put and turns to something else is told once ("Kai Tanaka is now reading.").
+- Played on the owner's save: in the fishmonger's, the customers are taking a look round and the worker is busy at work.
+- Found doing it: in the big town townsfolk hardly ever have a long action, so until piece 2 most of what shows is work, sitting and looking round.

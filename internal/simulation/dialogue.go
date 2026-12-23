@@ -4,6 +4,7 @@ package simulation
 import (
 	"net/url"
 	"slices"
+	"strings"
 )
 
 // SpeechLine is the stable identity behind a displayed utterance. A memory
@@ -23,7 +24,9 @@ type DialogueChoice struct {
 	Line  SpeechLine
 	Words string
 	Group string `json:",omitempty"` // A submenu the line sits under, such as “Tell them about…”; empty for the menu itself. A path, its parts joined by GroupStep, nests one inside another.
-	Label string `json:",omitempty"` // What the menu shows, when it isn't the words themselves: “Whatever seems worth saying”.
+	Label string `json:",omitempty"`
+	// About is who the line is about, for asking or telling by name (talk_topics.go).
+	About string `json:",omitempty"` // What the menu shows, when it isn't the words themselves: “Whatever seems worth saying”.
 }
 
 // GroupStep joins the parts of a submenu's path: “Tell them about… › Kai Tanaka…”.
@@ -174,10 +177,14 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	}
 
 	for i := len(entries) - 1; i >= 0 && len(choices) < memoryLimit; i-- {
-		if entries[i].Reported == 0 && entries[i].Action == SightFace {
-			continue // Faces seen about wait under their own topic (talk_topics.go).
+		if !b.worthTelling(entries[i]) {
+			continue // Only news is offered unasked (worth_telling.go).
 		}
+		n := len(choices)
 		add(b.memoryLine(entries[i], view.ObserverID, listener))
+		if len(choices) > n {
+			choices[n].About = b.noteAbout(entries[i]) // So “tell Ana about Kai” finds it (talk_topics.go).
+		}
 	}
 
 	add(SpeechLine{Topic: "conversation", Intent: "ask", Tone: "curious"}, "Have you had a chance to talk with anyone lately?")
@@ -254,6 +261,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	// menu holds only a few, and news must not be crowded off it. They
 	// come very last, so they never renumber a line.
 	choices = append(choices, b.tellTopics(entries, view.ObserverID, listener, seen)...)
+	choices = append(choices, b.askAboutLines(entries, view.ObserverID, listener)...) // talk_topics.go
 
 	choices = b.toneChoices(view.ObserverID, listener, choices)
 	choices = append(choices, b.socialChoices(view.ObserverID, listener)...)
@@ -444,6 +452,13 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 		choices = b.contactChoices(view.ObserverID, listener)
 	} else {
 		choices = b.dialogueChoices(view, listener, line.Intent == "ask_witness")
+	}
+	if named, ok := b.byName(choices, line); ok {
+		line = named // “ask Ana about Kai”, “tell Ana about Kai” (talk_topics.go).
+	} else if line.Intent == AskAboutIntent || line.Intent == TellAboutIntent {
+		if _, typed := strings.CutPrefix(line.Topic, ByName); typed {
+			return spatialEffect{}, b.invalidRequest("fail-about", b.phrase("fail-about", "You don't know anything about them to go on."))
+		}
 	}
 	if len(choices) == 0 {
 		return spatialEffect{}, b.walkOverFirst(view, listener)
@@ -672,6 +687,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		if view.hasTarget(line.Topic) {
 			x.Reply = b.noticeYesReply()
 		}
+	case AskAboutIntent:
+		x.Reply, x.ReplySource = b.answerAbout(listener, speaker, line.Topic)
 	case "ask":
 		x.Reply = b.noMemoryReply(line.Topic)
 		entries := b.Notebooks[listener]

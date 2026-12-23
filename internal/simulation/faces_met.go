@@ -43,15 +43,3 @@ func (b *Town) applyFaces(primary Event, events []Event, clock *Timeline, faces 
 	}
 	return events, nil
 }
-
-// sawThemThen reports whether id noted other's face in the same sweep as
-// something seen at tick: the two were in the same place then.
-func (b *Town) sawThemThen(id, other string, tick int64) bool {
-	entries := b.Notebooks[id]
-	for i := len(entries) - 1; i >= 0 && entries[i].Tick >= tick; i-- {
-		if e := entries[i]; e.Tick == tick && e.Action == SightFace && e.Subject == other {
-			return true
-		}
-	}
-	return false
-}

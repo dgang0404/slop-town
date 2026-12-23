@@ -414,3 +414,13 @@ Dominoes and bingo are in `internal/simulation/dominoes.go` and `bingo.go`. The 
 - ~~A toilet or meal prompt repeats on each short bingo wait, and "carry on" is not a command.~~ Done 20 December 2026. A need is mentioned once in a game, or while looking after a pet, a garden or a catch, until it's seen to. `carry on` goes back to the task it broke into, and is in the menu under "Wait longer".
 - ~~Chess and draughts lack "Let my character play".~~ Done the same day, with every other sport.
 - ~~Bingo's notice check uses the target `12`.~~ Each person now has their own, from 10 to 14, less the hidden bingo skill. Prize shares are a sixth of the pot for a line, a third for two lines, and the rest for a full house.
+
+## The collection viewer (owner, 22 December 2026)
+
+"When do we build the mini game-asset viewer for cards and chess and art pics, and if there are open-source bug pics or bird pics, as long as they're open source, in the bug jar, and when you get it you can view the asset in the viewer. This mini window will be different from the FPS arcade and the Underslop."
+
+Answers by the question tool:
+
+- **In roadmap step 9**, with the map, the UI step: a small window of its own, separate from the game window (card games, chess), the first-person arcade and the Underslop.
+- **What it shows:** the base game's own things you have: a bug in your jar once you've caught it, cards, a chess set, paintings. Packs add their pictures when they're built: birds you've seen (the birdwatching pack), the arts pack's pictures. Like every view, only what the character has or has seen.
+- **Pictures:** free, open licences only, from the fixed list in [release and tools](release-and-tools.md) (CC0, public domain, CC BY 4.0, CC BY-SA 4.0 and the rest). Old public-domain natural history drawings first, for no credit needed and one look; a CC0 or CC BY photo only where no drawing exists, with its credit shown in the viewer. Each picture's licence is checked and recorded when it's added.

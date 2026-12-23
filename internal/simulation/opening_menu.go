@@ -98,7 +98,7 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 	switch line.Intent {
 	case "greet", condoleIntent, gravesideIntent:
 		return find("greet")
-	case "ask", "notice", "ask_witness", "ask_address", "ask_number", oldDaysIntent, eggIntent, goodsIntent, mindIntent, thingIntent, hobbyAskIntent, askQuietlyIntent, askFoodIntent, showAskIntent:
+	case "ask", AskAboutIntent, "notice", "ask_witness", "ask_address", "ask_number", oldDaysIntent, eggIntent, goodsIntent, mindIntent, thingIntent, hobbyAskIntent, askQuietlyIntent, askFoodIntent, showAskIntent:
 		return find("ask")
 	case "share", "relay", "confirm", "confirm_source", "offer_address", "offer_number", "wild_news", tellPartIntent, rumorIntent, passRumorIntent, correctIntent:
 		return find("tell")

@@ -311,6 +311,9 @@ func (b *Town) talkWithSought(scope Scope, id, target string, tick int64) spatia
 	if start := b.Entities[id].VisitUntil - b.visitLength(id, townDay(tick)); (tick-start)%b.minutesOf(id, seekTalkEvery) != 0 {
 		return spatialEffect{}
 	}
+	if target < id && b.cameToSee(target, id, tick) {
+		return spatialEffect{} // Each came to see the other: one of them leads, so one pace holds for both.
+	}
 	talk := b.pairConversation(Event{Scope: scope, Tick: tick}, id, target) // They know each other: the seeker likes them.
 	if talk.entityID != id || talk.payload.Target != target {
 		return spatialEffect{} // Only what the seeker says, on their own turn.

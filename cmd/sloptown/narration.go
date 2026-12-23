@@ -337,6 +337,10 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 				}
 				n.known[obj.Ref+now.Recognition] = true
 			}
+			if now.Doing != "" && strings.HasPrefix(detail, "You notice ") {
+				// And what they're busy with: “…, a familiar face, taking a look round.” (busy.go)
+				detail = strings.TrimSuffix(detail, ".") + ", " + n.mark(now.Doing) + "."
+			}
 			if !brief || strings.HasPrefix(detail, "You notice ") || obj.Ref == arrival.Ref || explained[obj.Ref].Action != "" {
 				lines = append(lines, detail)
 				if carried, ok := strings.CutPrefix(now.State, "carrying "); ok && strings.Contains(ansi.ReplaceAllString(detail, ""), " "+now.State+" ") {
@@ -645,6 +649,12 @@ func (n *turnNarrator) describeTarget(obj simulation.ObservedTarget, scene simul
 		}
 		return n.narrLine("narr-notice-person", "You notice {person} {location}.", map[string]string{
 			"person": n.mark(person), "location": now.Location,
+		})
+	case seen && isPerson(now.State) && now.Doing != "" && now.Doing != was.Doing && now.Cell == was.Cell:
+		// Someone in sight turns to something else: sits down to rest, gets
+		// out a book (busy.go). Said once, when it starts.
+		return n.narrLine("narr-person-doing", "{person} is now {doing}.", map[string]string{
+			"person": capitalizeFirst(personName(obj.Name)), "doing": n.mark(now.Doing),
 		})
 	case !seen && n.town.QuietWalks() && n.toldUnchanged(obj.Ref, now) && !isPerson(now.State):
 		return "" // Back in view as it was when last seen (connected_beats.go).
