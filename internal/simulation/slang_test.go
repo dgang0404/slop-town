@@ -67,3 +67,46 @@ func TestSlangByEraAndPerson(t *testing.T) {
 		}
 	}
 }
+
+// The real slang words: a slangy townsperson greeting a friend uses their own
+// town's slang, and never another era's or setting's.
+func TestSlangFitsTheTown(t *testing.T) {
+	t.Parallel()
+	settingsSeen := map[string]bool{}
+	for seed := int64(1); seed <= 30 && len(settingsSeen) < 4; seed++ {
+		c := villageAt(t, Easy, seed)
+		b := c.town
+		if settingsSeen[b.Setting] {
+			continue
+		}
+		settingsSeen[b.Setting] = true
+		slangWords := map[string]TaggedWord{}
+		for _, w := range b.Words["{phrase:social-salute}"] {
+			if w.Tags["register"] == registerSlang {
+				slangWords[w.Word] = w
+			}
+		}
+		if len(slangWords) == 0 {
+			t.Fatal("no slang words loaded")
+		}
+		speaker := ""
+		for _, id := range b.Residents() {
+			if id != player && b.isTownsfolk(id) && (speaker == "" || b.slangHabit(id) > b.slangHabit(speaker)) {
+				speaker = id
+			}
+		}
+		used := 0
+		for tick := range int64(80) {
+			got := b.lineAt("social-salute", "", nil, wordMoment{person: speaker, key: player, tick: tick + 1})
+			if w, ok := slangWords[got]; ok {
+				used++
+				if !b.fitsWord(w, wordMoment{person: speaker, tick: tick + 1}) {
+					t.Fatal(b.Setting, "slang from another time:", got)
+				}
+			}
+		}
+		if used == 0 {
+			t.Fatal(b.Setting, b.Era, "the slangiest townsperson never used slang", b.slangHabit(speaker))
+		}
+	}
+}
