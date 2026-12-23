@@ -12,6 +12,7 @@ import (
 func TestWordSlots(t *testing.T) {
 	t.Parallel()
 	b := villageAt(t, Easy, 42).town
+	b.Region = regionEnglish // Read back as written; a Midwest town's spelling is tested below.
 	b.Phrases["words-test-wet"] = "wet|damp|rain-dark|slick"
 	b.Phrases["test-slot-line"] = "The pavements of {street} are {~test-wet}, {~test-wet} and {~no_such_list}."
 	vars := map[string]string{"street": "Honeysuckle Row"}
@@ -26,6 +27,13 @@ func TestWordSlots(t *testing.T) {
 	if !ok || len(words) != 3 || words[0] == words[1] || !slices.Contains(b.wordList("test-wet"), words[0]) {
 		t.Fatal(first, words, ok)
 	}
+	b.Region = regionMidwest
+	if spelled := b.fillPhrase("test-slot-line", "", vars); !strings.Contains(spelled, "sidewalks") {
+		t.Fatal(spelled)
+	} else if words, ok := b.slotsSaid(b.Phrases["test-slot-line"], spelled); !ok || len(words) != 3 {
+		t.Fatal("a Midwest spelling isn't read back:", spelled, words)
+	}
+	b.Region = regionEnglish
 	// Other streets, and other days, read differently in time.
 	seen := map[string]bool{}
 	for _, street := range []string{"A Row", "B Lane", "C Street", "D Walk", "E Hill", "F Close", "G Yard", "H Way"} {

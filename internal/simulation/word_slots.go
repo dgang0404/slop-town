@@ -238,6 +238,18 @@ func slotNames(text string) []string {
 // slotMatcher is a pattern that matches a line as it could be said: each
 // {~list} slot any word of its list, each {name} slot anything.
 func (b *Town) slotMatcher(template string) *regexp.Regexp {
+	return b.slotMatcherSpelled(template, false)
+}
+
+// slotMatcherSpelled is slotMatcher that, spelled, also knows a line and its
+// words as a Midwest speaker spells them (region.go).
+func (b *Town) slotMatcherSpelled(template string, spell bool) *regexp.Regexp {
+	sp := func(s string) string {
+		if spell {
+			return b.spelled(s, regionMidwest)
+		}
+		return s
+	}
 	var re strings.Builder
 	re.WriteString("^")
 	rest := template
@@ -247,13 +259,16 @@ func (b *Town) slotMatcher(template string) *regexp.Regexp {
 		if i < 0 || j < 0 {
 			break
 		}
-		re.WriteString(regexp.QuoteMeta(rest[:i]))
+		re.WriteString(regexp.QuoteMeta(sp(rest[:i])))
 		slot := rest[i : i+j+1]
 		if m := wordSlot.FindStringSubmatch(slot); m != nil {
 			words := b.wordList(m[1])
 			quoted := make([]string, len(words))
 			for k, w := range words {
 				quoted[k] = b.slotWordPattern(w, 0)
+				if s := sp(w); s != w && !strings.Contains(w, "{") { // A slot's own name stays.
+					quoted[k] += "|" + b.slotWordPattern(s, 0)
+				}
 			}
 			re.WriteString("(" + strings.Join(quoted, "|") + ")")
 		} else {
@@ -261,7 +276,7 @@ func (b *Town) slotMatcher(template string) *regexp.Regexp {
 		}
 		rest = rest[i+j+1:]
 	}
-	re.WriteString(regexp.QuoteMeta(rest) + "$")
+	re.WriteString(regexp.QuoteMeta(sp(rest)) + "$")
 	if m, ok := slotMatchers.Load(re.String()); ok {
 		return m.(*regexp.Regexp)
 	}
@@ -276,9 +291,12 @@ var slotMatchers sync.Map
 // slotsSaid are the words a said line's slots hold, if it is the template.
 func (b *Town) slotsSaid(template, said string) ([]string, bool) {
 	if !strings.Contains(template, "{~") {
-		return nil, template == said
+		return nil, template == said || b.spelledTemplate(template) == said
 	}
 	m := b.slotMatcher(template).FindStringSubmatch(said)
+	if m == nil && b.region() == regionMidwest { // Said with a Midwest spelling (region.go).
+		m = b.slotMatcherSpelled(template, true).FindStringSubmatch(said)
+	}
 	if m == nil {
 		return nil, false
 	}
