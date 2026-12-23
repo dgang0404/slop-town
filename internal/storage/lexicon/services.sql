@@ -55,12 +55,12 @@ INSERT INTO slot_word VALUES
 
 INSERT INTO pattern VALUES
  ('bucket-drill-bell','The practice bell {~b_rings}. The bucket drill is {~b_outside} the station.'),
- ('bucket-drill-start','You ring the practice bell for a bucket drill outside.'),
+ ('bucket-drill-start','You {~bk_ring} the practice bell for a bucket drill outside.'),
  ('bucket-drill-ready','Buckets {~b_stand} in a line outside for the drill.'),
  ('bucket-drill-pass','You pass a {~b_full} bucket down the line.'),
  ('bucket-drill-slip','Water {~b_sloshes} over your cuffs. Try that pass again.'),
  ('bucket-drill-done','The last bucket {~b_reaches} the far end. The drill is over.'),
- ('bucket-drill-watch','You watch how the buckets change hands, one handle at a time.'),
+ ('bucket-drill-watch','You watch how the buckets change hands, {~bk_handle}.'),
  ('bucket-drill-seen','Someone {~b_passes} a bucket along the practice line.'),
  ('bucket-drill-shaken','The sudden {~b_clang} leaves you a little shaky.'),
  ('bucket-drill-wait','There is no drill for you to do here just now.');
@@ -83,8 +83,8 @@ INSERT INTO pattern VALUES
  ('yard-seen','Someone from the yard {~y_fits} a piece into place.'),
  ('yard-wait','There is no yard work for you here just now.'),
  ('yard-lesson','“Watch the corner as I bring the edges together. Now try.”'),
- ('yard-refuse','“I can’t give you a lesson today.”'),
- ('yard-known','“You know that joint as well as I do.”');
+ ('yard-refuse','“I can’t give you a lesson {~yd_today}.”'),
+ ('yard-known','“You know that joint {~yd_well}.”');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('yard learn','ask someone at the yard to show you a joint'),
  ('yard take','read the repair order while on shift'),

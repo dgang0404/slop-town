@@ -34,7 +34,7 @@ INSERT INTO pattern VALUES
  ('pet-reunite','You bring {name} back to the right door.'),
  ('pet-word','You pass on where you saw {name}.'),
  ('pet-litter','“There’s a little {kind} that needs a home. Would you like to take {name}?”'),
- ('pet-no','“No, thank you. I can’t take on a pet.”'),
+ ('pet-no','“No, thank you. I can’t {~pt_take} a pet.”'),
  ('pet-yes','“Yes, I’d like to give {name} a home.”'),
  ('pet-talk','“How’s {name} getting on?” “Settling in. Just now the {kind} {does}.”'),
  ('pet-quiet','“Can we talk about {name}?” “Another time, perhaps.”'),

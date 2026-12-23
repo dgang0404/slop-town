@@ -62,8 +62,8 @@ INSERT INTO pattern VALUES
  ('herb-brew','You strain the leaves and pour the {item} into a stoppered bottle.'),
  ('herb-spill','The cloth slips. The leaves and liquid {~h_spill} across the bench.'),
  ('herb-lesson','“Watch the fold in the cloth. Hold it here while you pour. Now have a go.”'),
- ('herb-refuse','“I cannot show you today.”'),
- ('herb-taught','“You already know as much as I do about that.”');
+ ('herb-refuse','“I cannot show you {~yd_today}.”'),
+ ('herb-taught','“You already know {~hb_much} about that.”');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('herbs brew','use the herbs you carry at a nearby bench'),
  ('herbs learn','ask the herbalist for a lesson'),

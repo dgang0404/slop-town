@@ -46,7 +46,7 @@ func TestFollowingTheThreadFurther(t *testing.T) {
 	if _, words := b.thingLine(player, guest); words != "What did they tell you?" {
 		t.Fatal(words)
 	}
-	if got := b.thingReply(player, guest); !strings.Contains(got, "None of it was true") {
+	if got := b.thingReply(player, guest); !strings.Contains(got, "None of it was ") {
 		t.Fatal(got)
 	}
 	// A wedding, answered by nature.

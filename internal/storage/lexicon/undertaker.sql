@@ -7,12 +7,12 @@ INSERT INTO pattern VALUES
  ('undertaker-rough','You plane the lid, but one corner still {~u_catches}.'),
  ('undertaker-good','The last shaving curls away and the lid fits {~u_snug}.'),
  ('undertaker-wait','There is nothing to arrange here just now.'),
- ('undertaker-pending','The family have yet to set a time for the funeral.'),
+ ('undertaker-pending','The family have yet to {~ut_set} for the funeral.'),
  ('undertaker-today','today'),
- ('undertaker-prepare','You take the particulars from the ward and get the coffin ready.'),
- ('undertaker-certify','You certify the death and send word to the undertaker.'),
- ('undertaker-sign','You leave your name on a card for the family.'),
- ('undertaker-quiet','The ward has sent word. The funeral arrangements need seeing to.'),
+ ('undertaker-prepare','You take the particulars from the ward and get the coffin {~ut_ready}.'),
+ ('undertaker-certify','You certify the death and {~ut_word} to the undertaker.'),
+ ('undertaker-sign','You leave your name on a card for {~ut_family}.'),
+ ('undertaker-quiet','The ward has sent word. The funeral arrangements {~ut_need}.'),
  ('undertaker-notice','The mourners are {~u_gathering} now.'),
  ('undertaker-led','You say {~u_words} and let the silence settle.');
 INSERT INTO command_hint(prefix,hint) VALUES
