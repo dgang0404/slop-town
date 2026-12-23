@@ -135,3 +135,44 @@ func TestTellingOnASecret(t *testing.T) {
 		t.Fatal("found out who told, and no falling-out")
 	}
 }
+
+// Confided in, they promised to keep it: kept for its owner's few days, the
+// owner, beside them, trusts them more, once; a second-hand holder earns
+// nothing, having promised nothing.
+func TestASecretKeptIsAPromiseKept(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	var others []string
+	for _, id := range b.Residents() {
+		if id != player && b.isTownsfolk(id) {
+			others = append(others, id)
+		}
+	}
+	if len(others) < 3 {
+		t.Skip("too few townsfolk")
+	}
+	owner, keeper, about := others[0], others[1], others[2]
+	street := b.Entities[owner].Placement
+	street.Cell = b.workplaceDoorstep()
+	for _, id := range []string{owner, keeper} {
+		e := b.Entities[id]
+		e.Placement, e.Asleep, e.Rows = street, false, nil
+		b.Entities[id] = e
+	}
+	b.holdSecret(keeper, Secret{From: owner, Kind: secretFond, About: about, Tick: 100})
+	before := b.Entities[owner].Trust[keeper]
+	b.secretKeptTurn(owner, 200)
+	if b.Entities[owner].Trust[keeper] != before {
+		t.Fatal("trusted for keeping it the same day")
+	}
+	b.secretKeptTurn(owner, 100+8*24*60)
+	if b.Entities[owner].Trust[keeper] <= before || !b.Entities[keeper].Secrets[0].Kept {
+		t.Fatal("kept for eight days, no more trusted", b.Entities[owner].Trust[keeper], before)
+	}
+	again := b.Entities[owner].Trust[keeper]
+	b.secretKeptTurn(owner, 100+9*24*60)
+	if b.Entities[owner].Trust[keeper] != again {
+		t.Fatal("trusted more twice for one secret kept")
+	}
+}

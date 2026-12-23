@@ -286,3 +286,9 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - The one told checks it as they would a lie told them (`seesThrough`): seen through, it costs the one who made it up; believed, they keep it, knowing who passed it on, and may pass it on in turn. Each who finds it out (beside the one it was about) holds it against the one who made it up, and says so next time beside them: "That story about Kai Tanaka going round? It started with you, and it isn't true." (`lie_found_passed`). A lie that travels can cost its maker with several people.
 - Test: `TestALieBelievedPassesOn`.
 - Step 4 is done for now, apart from townsfolk choosing to lie (step 7). Next, by the owner's order: step 3's leftovers.
+
+### Built: step 3 leftovers — the promise to keep a secret (23 December 2026)
+
+- Confided in, the listener's answer ("I won't tell a soul.") is a promise, settled by what happens (`confidences.go`). **Broken**: told on and found out, the betrayal costs a step more of trust when the teller had it first-hand and so had promised. **Kept**: after the owner's own seeded few days (3 to 7) with nothing come back to them, a townsperson whose secret it is, beside the one they told, trusts them more, once. Someone who heard it second-hand promised nothing and earns nothing.
+- Fixed alongside: lists kept by a person (follow-ups, lies heard, secrets) are copied before they're changed, as everywhere else in the town.
+- Test: `TestASecretKeptIsAPromiseKept`.

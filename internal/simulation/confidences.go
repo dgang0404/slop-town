@@ -24,6 +24,7 @@ type Secret struct {
 	About string // Who it's about.
 	Tick  int64
 	By    string `json:",omitempty"` // Who passed it on to them, if not its owner.
+	Kept  bool   `json:",omitempty"` // Told it first-hand, they promised to keep it, and its owner has come to trust them for keeping it.
 }
 
 const (
@@ -40,6 +41,7 @@ const (
 	TellSecretIntent = "tell_secret"
 	letSlipIntent    = "let_slip"
 	secretTellOutOf  = 48 // A day's chance to tell on a secret is the teller's outgoing level in this many.
+	secretPromised   = 1  // What breaking the promise to keep a secret adds to its betrayal's cost.
 )
 
 // secretsOf are the secrets someone has to confide to this listener: about
@@ -136,7 +138,7 @@ func (b *Town) holdSecret(id string, s Secret) {
 		return
 	}
 	e := b.Entities[id]
-	e.Secrets = append(e.Secrets, s)
+	e.Secrets = append(slices.Clone(e.Secrets), s)
 	if len(e.Secrets) > secretsMost {
 		e.Secrets = e.Secrets[len(e.Secrets)-secretsMost:]
 	}
@@ -255,11 +257,11 @@ func (b *Town) noteToldOn(event Event) {
 		s.Tick, s.By = event.Tick, teller
 		b.holdSecret(listener, s)
 		if s.From != listener && b.hearsBreach(s.From, event) {
-			b.betrayed(s.From, teller, event)
+			b.betrayed(s.From, teller, s, event)
 		}
 	case letSlipIntent:
 		if by := b.secretBy(teller, s); by != "" && listener == s.From {
-			b.betrayed(s.From, by, event)
+			b.betrayed(s.From, by, s, event)
 		}
 	}
 }
@@ -274,11 +276,14 @@ func (b *Town) secretBy(id string, s Secret) string {
 }
 
 // betrayed is someone finding out who told on their secret.
-func (b *Town) betrayed(owner, teller string, event Event) {
+func (b *Town) betrayed(owner, teller string, s Secret, event Event) {
 	if owner == teller || b.Entities[owner].Kind != Actor || b.Entities[teller].Kind != Actor {
 		return
 	}
 	cost := lieCost + 1
+	if b.holdsSecret(teller, s) && b.secretBy(teller, s) == "" {
+		cost += secretPromised // Told it first-hand, they'd promised to keep it.
+	}
 	if b.holds(owner, valuePrivacy) {
 		cost++
 	}
@@ -329,6 +334,43 @@ func (b *Town) gossipTurn(id string, tick int64, planned spatialEffect) spatialE
 		}
 	}
 	return planned
+}
+
+// The promise to keep a secret (step 3; owner's answer: promises the game
+// can check). Whoever is confided in answers with a promise ("I won't tell a
+// soul."). Broken, told on and found out, the betrayal costs a step more.
+// Kept, its owner comes to trust them for it, once: after a seeded few days
+// with nothing come back to them, a townsperson whose secret it is, beside
+// the one they told, trusts them more.
+
+var secretKeptDays = seededNumber{"secret kept days", 3, 7} // Town days before someone feels a secret has been kept.
+
+// secretKeptTurn is a townsperson beside someone who has kept their secret
+// long enough: they trust them more, once. It takes no turn.
+func (b *Town) secretKeptTurn(id string, tick int64) {
+	e := b.Entities[id]
+	if !b.isTownsfolk(id) || !e.aware() {
+		return
+	}
+	for _, other := range b.sortedActors() {
+		o := b.Entities[other]
+		if other == id || !inReach(e.Placement.Cell, o.Placement.Cell) {
+			continue
+		}
+		for i, s := range o.Secrets {
+			if s.From != id || s.By != "" || s.Kept || townDay(tick)-townDay(s.Tick) < int64(b.numberOf(id, secretKeptDays)) {
+				continue
+			}
+			if _, row := e.Rows[other]; row {
+				continue // Fallen out with them since, perhaps over this.
+			}
+			o.Secrets = slices.Clone(o.Secrets)
+			o.Secrets[i].Kept = true
+			b.Entities[other] = o
+			b.trustMore(id, other)
+			return
+		}
+	}
 }
 
 func validSecrets(b *Town, id string, list []Secret) error {
