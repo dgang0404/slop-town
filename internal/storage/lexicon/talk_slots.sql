@@ -46,4 +46,6 @@ INSERT INTO pattern VALUES
  ('words-secret_told_row','{from} told me, between us, that they''ve fallen out with {name}.|Don''t say I said, but {from} and {name} aren''t speaking.|Keep this quiet: {from} can''t forgive {name}.'),
  ('words-secret_heard','Did they now?|Well, well.|I''d never have guessed.|You didn''t hear it from me, then.|Goodness. I''ll say nothing.'),
  ('words-secret_slip_fond','{by} told me you''re fond of {name}.|I hear from {by} you''re sweet on {name}.|{by} says you like {name}. Is it true?'),
- ('words-secret_slip_row','{by} told me you''ve fallen out with {name}.|I hear from {by} you and {name} aren''t speaking.|{by} says you can''t forgive {name}. Is it true?');
+ ('words-secret_slip_row','{by} told me you''ve fallen out with {name}.|I hear from {by} you and {name} aren''t speaking.|{by} says you can''t forgive {name}. Is it true?'),
+ -- A denial found out (lies_told.go, rich talk step 4).
+ ('words-lie_found_denied','You told me you didn''t know anything about {name}. You did.|You said you knew nothing about {name}. I heard you talking about them.|"I don''t know much about {name}," you said. Funny, that.|Why did you tell me you didn''t know about {name}?');

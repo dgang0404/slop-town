@@ -30,6 +30,7 @@ type LieHeard struct {
 	Liar, About, Claim string
 	Tick               int64
 	Found              bool // Found out, and not yet said to the liar's face.
+	Denied             bool `json:",omitempty"` // They said they knew nothing of About, and did.
 }
 
 const (
@@ -41,7 +42,7 @@ const (
 
 var lieTarget = seededNumber{"see through a lie", 13, 18} // The number to beat, for each listener, to see through a lie at once.
 
-var lieIDs = []string{"words-lie_claim", "words-lie_caught", "words-lie_believed", "words-lie_found"}
+var lieIDs = []string{"words-lie_claim", "words-lie_caught", "words-lie_believed", "words-lie_found", "words-lie_found_denied"}
 
 // lieClaim is what someone could claim to have seen of a person today.
 func (b *Town) lieClaim(liar, about string) string {
@@ -109,10 +110,20 @@ func (b *Town) lieReply(listener string, caught bool) string {
 	return said
 }
 
-// noteLie is a lie told: caught, it costs the liar; believed, it's kept.
+// noteLie is a lie told: caught, it costs the liar; believed, it's kept. A
+// denial ("I don't know much about Kai Tanaka.", knowing) is kept by the one
+// who asked, believed.
 func (b *Town) noteLie(event Event) {
 	x := event.Payload.Dialogue
-	if event.Kind != "actors_conversed" || x.Statement.Intent != LieIntent {
+	if event.Kind != "actors_conversed" {
+		return
+	}
+	b.catchDenial(event)
+	if x.Statement.Intent == AskAboutIntent && x.Delivery == "denied" {
+		b.keepLie(event.ActorID, LieHeard{Liar: event.Payload.Target, About: x.Statement.Topic, Tick: event.Tick, Denied: true})
+		return
+	}
+	if x.Statement.Intent != LieIntent {
 		return
 	}
 	liar, listener, about := event.ActorID, event.Payload.Target, x.Statement.Topic
@@ -121,16 +132,56 @@ func (b *Town) noteLie(event Event) {
 		b.coolTo(listener, liar)
 		return
 	}
-	e := b.Entities[listener]
 	claim := strings.TrimSuffix(x.Words, ".")
 	if i := strings.Index(claim, " saw "); i >= 0 {
 		claim = claim[i+len(" saw "):]
 	}
-	e.LiesHeard = append(e.LiesHeard, LieHeard{Liar: liar, About: about, Claim: claim, Tick: event.Tick})
+	b.keepLie(listener, LieHeard{Liar: liar, About: about, Claim: claim, Tick: event.Tick})
+}
+
+func (b *Town) keepLie(id string, l LieHeard) {
+	e := b.Entities[id]
+	e.LiesHeard = append(e.LiesHeard, l)
 	if len(e.LiesHeard) > liesHeardMost {
 		e.LiesHeard = e.LiesHeard[len(e.LiesHeard)-liesHeardMost:]
 	}
-	b.Entities[listener] = e
+	b.Entities[id] = e
+}
+
+// catchDenial is someone who was told "I don't know" hearing the one who
+// said it tell what they know of that person after all, told it or within
+// earshot: found out.
+func (b *Town) catchDenial(event Event) {
+	x := event.Payload.Dialogue
+	teller, source := event.ActorID, x.SpeakerSource
+	if source == 0 {
+		teller, source = event.Payload.Target, x.ReplySource
+	}
+	if source == 0 {
+		return
+	}
+	fact, ok := b.entryAt(teller, source)
+	if !ok {
+		return
+	}
+	about := b.noteAbout(fact)
+	for _, id := range b.sortedActors() {
+		e := b.Entities[id]
+		for i, l := range e.LiesHeard {
+			if !l.Denied || l.Found || l.Liar != teller || l.About != about || l.Tick >= event.Tick {
+				continue
+			}
+			told := id == event.ActorID || id == event.Payload.Target
+			if !told && !(e.aware() && b.withinEarshot(id, b.Entities[teller].Placement.Cell, conversationReach)) {
+				continue
+			}
+			e.LiesHeard[i].Found = true
+			b.Entities[id] = e
+			b.trustLess(id, teller, b.lieCost(id, ""))
+			b.coolTo(id, teller)
+			e = b.Entities[id]
+		}
+	}
 }
 
 // lieFoundTurn is a townsperson finding out a lie they believed, on meeting
@@ -146,7 +197,7 @@ func (b *Town) lieFoundTurn(id string, tick int64, planned spatialEffect) spatia
 	for i, l := range e.LiesHeard {
 		about, liar := b.Entities[l.About], b.Entities[l.Liar]
 		switch {
-		case !l.Found && l.Tick < tick && about.aware() && inReach(e.Placement.Cell, about.Placement.Cell) &&
+		case !l.Found && !l.Denied && l.Tick < tick && about.aware() && inReach(e.Placement.Cell, about.Placement.Cell) &&
 			b.check("lie/found/"+id+"/"+l.Liar+"/"+l.About, uint64(townDay(tick)), b.numberOf(id, lieTarget), b.eye(id), 4):
 			e.LiesHeard[i].Found = true // The one it was about knows it isn't so.
 			b.Entities[id] = e
@@ -157,9 +208,12 @@ func (b *Town) lieFoundTurn(id string, tick int64, planned spatialEffect) spatia
 			e = b.Entities[id]
 			e.LiesHeard = append(e.LiesHeard[:i:i], e.LiesHeard[i+1:]...)
 			b.Entities[id] = e
-			said := "You told me you saw {name} {claim}. That wasn't true."
-			if b.hasWordList("lie_found") {
-				said = b.fillSlots("{~lie_found}", "lie/found/words/"+id+"/"+strconv.FormatInt(tick, 10))
+			said, list := "You told me you saw {name} {claim}. That wasn't true.", "lie_found"
+			if l.Denied {
+				said, list = "You told me you didn't know anything about {name}. You did.", "lie_found_denied"
+			}
+			if b.hasWordList(list) {
+				said = b.fillSlots("{~"+list+"}", "lie/found/words/"+id+"/"+strconv.FormatInt(tick, 10))
 			}
 			name := about.Name
 			if l.About == l.Liar {
@@ -177,7 +231,7 @@ func validLiesHeard(b *Town, id string, list []LieHeard) error {
 		return fmt.Errorf("too many lies kept by %q", id)
 	}
 	for _, l := range list {
-		if b.Entities[l.Liar].Kind != Actor || b.Entities[l.About].Kind != Actor || l.Liar == id || l.Claim == "" || l.Tick < 0 {
+		if b.Entities[l.Liar].Kind != Actor || b.Entities[l.About].Kind != Actor || l.Liar == id || l.Claim == "" && !l.Denied || l.Tick < 0 {
 			return fmt.Errorf("invalid lie kept by %q", id)
 		}
 	}

@@ -141,15 +141,27 @@ func (b *Town) askAboutLines(entries []NotebookEntry, speaker, listener string) 
 // someone they don't trust. Failing it, they keep it back in their own way:
 // refuse, say they couldn't say, ask why, or change the subject.
 func (b *Town) answerAbout(listener, asker, about string) (string, uint64) {
+	words, source, _ := b.answerAboutOrDeny(listener, asker, about)
+	return words, source
+}
+
+// answerAboutOrDeny is answerAbout, and whether the answer was a lie: someone
+// who knows, keeping it back on a day their denying side shows, says they
+// know nothing (step 4; lies_told.go).
+func (b *Town) answerAboutOrDeny(listener, asker, about string) (string, uint64, bool) {
 	words, source := b.toldOf(listener, asker, about, -1)
 	name := b.Entities[about].Name
+	none := strings.ReplaceAll(b.phrase("reply-ask-about-none", "I don't know much about {name}."), "{name}", name)
 	if words == "" {
-		return strings.ReplaceAll(b.phrase("reply-ask-about-none", "I don't know much about {name}."), "{name}", name), 0
+		return none, 0, false
 	}
 	if b.tellsAbout(listener, asker, about) {
-		return words, source
+		return words, source, false
 	}
-	return b.keepsBack(listener, name), 0
+	if b.ShadowAt(listener, asker)[denial].Shows {
+		return none, 0, true
+	}
+	return b.keepsBack(listener, name), 0, false
 }
 
 var askAboutTarget = seededNumber{"tell about", 8, 13} // The number to beat, for each listener, to tell what they know of someone.

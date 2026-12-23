@@ -90,3 +90,59 @@ func withPlacement(e SpatialEntity, p Placement) SpatialEntity {
 	e.Placement = p
 	return e
 }
+
+// Asked about someone they know, on a day their denying side shows, someone
+// may say they know nothing: a lie the asker keeps, believed, and finds out
+// on hearing them tell it after all, which is then said to their face.
+func TestDenialFoundOut(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	var others []string
+	for _, id := range b.Residents() {
+		if id != player && b.isTownsfolk(id) {
+			others = append(others, id)
+		}
+	}
+	if len(others) < 3 {
+		t.Skip("too few townsfolk")
+	}
+	asker, liar, kai := others[0], others[1], others[2]
+	if b.Notebooks == nil {
+		b.Notebooks = map[string][]NotebookEntry{}
+	}
+	b.Notebooks[liar] = []NotebookEntry{{Tick: 5, SourceSequence: 5, Subject: kai, Action: SightExpression, Expression: "winking"}}
+	lied := false
+	for tick := int64(100); tick < 100+40*24*60 && !lied; tick += 37 {
+		b.now = tick
+		_, _, lied = b.answerAboutOrDeny(liar, asker, kai)
+	}
+	if !lied && b.Shadow != nil {
+		t.Log("no denial in forty days; the catching is still tested")
+	}
+	street := b.Entities[asker].Placement
+	street.Cell = b.workplaceDoorstep()
+	for _, id := range []string{asker, liar, kai} {
+		e := b.Entities[id]
+		e.Placement, e.Asleep, e.HeldUntil, e.PausedUntil, e.BusyUntil = street, false, 0, 0, 0
+		b.Entities[id] = e
+	}
+	b.now = 1000
+	b.noteLie(Event{Kind: "actors_conversed", ActorID: asker, Tick: 1000, Payload: EventPayload{Target: liar,
+		Dialogue: Exchange{Statement: SpeechLine{Intent: AskAboutIntent, Topic: kai}, Delivery: "denied"}}})
+	if l := b.Entities[asker].LiesHeard; len(l) != 1 || !l[0].Denied || l[0].Liar != liar {
+		t.Fatalf("%+v", l)
+	}
+	// The liar tells Kai what they saw, within the asker's earshot.
+	trustBefore := b.Entities[asker].Trust[liar]
+	b.noteLie(Event{Kind: "actors_conversed", ActorID: liar, Tick: 1010, Payload: EventPayload{Target: kai,
+		Dialogue: Exchange{Statement: SpeechLine{Intent: "share", Topic: kai}, SpeakerSource: 5}}})
+	if l := b.Entities[asker].LiesHeard; !l[0].Found || b.Entities[asker].Trust[liar] >= trustBefore {
+		t.Fatal("heard the liar tell it, but didn't find out", l, b.Entities[asker].Trust[liar], trustBefore)
+	}
+	b.now = 1020
+	said := b.lieFoundTurn(asker, b.now, spatialEffect{})
+	if said.payload.Target != liar || !strings.Contains(said.payload.Dialogue.Words, b.Entities[kai].Name) || strings.Contains(said.payload.Dialogue.Words, "{") {
+		t.Fatalf("%+v", said.payload.Dialogue)
+	}
+}

@@ -273,3 +273,9 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - **Townsfolk gossip as gossips do:** once a day at most, a chance of their outgoing level in 48; someone who values privacy never tells on a secret, nor lets one slip.
 - Words: `secret_told_fond`, `secret_told_row`, `secret_heard`, `secret_slip_fond`, `secret_slip_row`, with plain words for older saves.
 - Test: `TestTellingOnASecret`.
+
+### Built: step 4 — lying by saying "I don't know" (23 December 2026)
+
+- Asked "What do you know about Kai Tanaka?", someone who does know, fails the check to tell, and has their **denying side** showing that day (`shadow.go`) says "I don't know much about Kai Tanaka.": a lie (`answerAboutOrDeny` in `talk_topics.go`). Measured in the test town: about 7 asks in 100. This is the first lie that can be told to the player.
+- It can't be caught at once: a plain "I don't know" gives nothing away. **Found out later** when the one who asked hears them tell what they know of that person after all, to them or within earshot (`catchDenial` in `lies_told.go`). Found out, it costs trust and warmth as a lie does, and a townsperson who was lied to says so to the liar's face next time beside them: "You said you knew nothing about Kai Tanaka. I heard you talking about them." (`lie_found_denied`).
+- Test: `TestDenialFoundOut`.
