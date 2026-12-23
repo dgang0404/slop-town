@@ -88,8 +88,33 @@ func TestAskAndTellAbout(t *testing.T) {
 		b.Notebooks = map[string][]NotebookEntry{}
 	}
 	b.Notebooks[listener] = []NotebookEntry{{Tick: 5, SourceSequence: 5, Subject: kai, Action: SightExpression, Expression: "winking"}}
-	if words, _ := b.answerAbout(listener, player, kai); !strings.Contains(words, b.Entities[kai].Name) || strings.Contains(words, "don't know") {
-		t.Fatal(words)
+	// Asked, a check (step 2): warm and trusting, they mostly tell, and it
+	// passes on as hearsay; distrustful, they mostly keep it back, in words
+	// of their own, and nothing passes on.
+	feel := func(liking, trust int) (told, kept int) {
+		e := b.Entities[listener]
+		e.Affection, e.Trust = map[string]int{player: liking}, map[string]int{player: trust}
+		e.Outgoing, e.Careful, e.Mood = 5, 5, 0 // An ordinary nature, so it's the feeling that counts.
+		b.Entities[listener] = e
+		for tick := int64(1); tick <= 40; tick++ {
+			b.now = tick
+			words, source := b.answerAbout(listener, player, kai)
+			if strings.Contains(words, "{") || words == "" {
+				t.Fatal("bad words:", words)
+			}
+			if source != 0 {
+				told++
+			} else {
+				kept++
+			}
+		}
+		return
+	}
+	if told, kept := feel(10, 10); told <= kept {
+		t.Fatal("warm and trusting, they kept it back more often than not", told, kept)
+	}
+	if told, kept := feel(1, -5); kept <= told {
+		t.Fatal("distrustful, they told more often than not", told, kept)
 	}
 	if words, _ := b.answerAbout(listener, player, ana); !strings.Contains(words, "don't know much") {
 		t.Fatal(words)

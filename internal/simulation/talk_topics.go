@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "strings"
+import (
+	"strconv"
+	"strings"
+)
 
 // Topics (docs/plans/rich-talk.md, part 2, step 1; owner, 22 December 2026).
 // What someone can tell is gathered from their own notebook, never the
@@ -124,9 +127,16 @@ func (b *Town) askAboutLines(entries []NotebookEntry, speaker, listener string) 
 	return out
 }
 
-// answerAbout is what the listener says, asked about someone: the most
-// telling note they have on them, else the freshest, else that they don't
-// know much.
+// answerAbout is what the listener says, asked about someone (step 2,
+// answers by check; owner's rule, 18 December 2026: a check with modifiers,
+// never a coin flip). Knowing nothing, they say so. Knowing something, they
+// tell it if the check succeeds: the most telling note they have, else the
+// freshest, which goes into the asker's notebook as hearsay from them. The
+// check weighs how they feel about the asker (liking, trust), their nature
+// (outgoing tells, careful keeps quiet), today's mood, hunger and sleep,
+// who else can hear, and whether it's someone they're fond of and the asker
+// someone they don't trust. Failing it, they keep it back in their own way:
+// refuse, say they couldn't say, ask why, or change the subject.
 func (b *Town) answerAbout(listener, asker, about string) (string, uint64) {
 	entries := b.Notebooks[listener]
 	words, source := "", uint64(0)
@@ -147,11 +157,83 @@ func (b *Town) answerAbout(listener, asker, about string) (string, uint64) {
 			break
 		}
 	}
+	name := b.Entities[about].Name
 	if words == "" {
-		return strings.ReplaceAll(b.phrase("reply-ask-about-none", "I don't know much about {name}."), "{name}", b.Entities[about].Name), 0
+		return strings.ReplaceAll(b.phrase("reply-ask-about-none", "I don't know much about {name}."), "{name}", name), 0
 	}
-	return words, source
+	if b.tellsAbout(listener, asker, about) {
+		return words, source
+	}
+	return b.keepsBack(listener, name), 0
 }
+
+var askAboutTarget = seededNumber{"tell about", 8, 13} // The number to beat, for each listener, to tell what they know of someone.
+
+// tellsAbout is the check to tell what they know of someone.
+func (b *Town) tellsAbout(listener, asker, about string) bool {
+	e := b.Entities[listener]
+	mods := []int{modifier(e.Affection[asker]), modifier(e.Outgoing), -modifier(e.Careful), b.BodyModifier(listener, b.now)}
+	switch t := e.Trust[asker]; {
+	case t < 0:
+		mods = append(mods, -3) // They don't trust the asker's use of it.
+	case t > 0:
+		mods = append(mods, modifier(t))
+	}
+	switch {
+	case e.Mood >= 2:
+		mods = append(mods, 1)
+	case e.Mood <= -2:
+		mods = append(mods, -1)
+	}
+	if e.Affection[about] >= 7 && !b.trusts(listener, asker) {
+		mods = append(mods, -2) // Someone they're fond of, to someone they don't trust.
+	}
+	mods = append(mods, -min(3, b.othersInEarshot(listener, asker))) // People nearby make them careful.
+	return b.check("ask/about/"+listener+"/"+asker+"/"+about, uint64(b.now), b.numberOf(listener, askAboutTarget), mods...)
+}
+
+// othersInEarshot is how many people besides these two could hear them.
+func (b *Town) othersInEarshot(id, other string) int {
+	at, n := b.Entities[id].Placement.Cell, 0
+	for ref, e := range b.Entities {
+		if ref != id && ref != other && e.Kind == Actor && e.aware() && !e.Dead && e.Placement.Cell.FloorID == at.FloorID && b.withinEarshot(ref, at, smallTalkReach) {
+			n++
+		}
+	}
+	return n
+}
+
+// keepsBack is how someone keeps back what they know, by their nature: the
+// careful refuse, the introverted say they couldn't say, the curious ask
+// why, and the rest change the subject.
+func (b *Town) keepsBack(listener, name string) string {
+	e := b.Entities[listener]
+	var ways []string
+	if e.Careful >= 6 {
+		ways = append(ways, "refuse")
+	}
+	if e.Outgoing > 0 && e.Outgoing <= introvertedLevel {
+		ways = append(ways, "dodge")
+	}
+	if e.Curious >= 6 {
+		ways = append(ways, "ask_back")
+	}
+	if len(ways) == 0 || e.Outgoing >= outgoingLevel {
+		ways = append(ways, "change")
+	}
+	way := ways[seededSample(b.Seed, "ask/about/way/"+listener, uint64(b.now))%uint64(len(ways))]
+	list := "answer_" + way
+	said := keepBackPlain[way]
+	if b.hasWordList(list) {
+		said = b.fillSlots("{~"+list+"}", "ask/about/words/"+listener+"/"+strconv.FormatInt(b.now, 10))
+	}
+	return strings.ReplaceAll(said, "{name}", name)
+}
+
+// keepBackPlain are the plain words, for a town saved before the lists came.
+var keepBackPlain = map[string]string{"refuse": "I'd rather not say.", "dodge": "I couldn't really say.", "ask_back": "Why do you want to know?", "change": "Never mind {name}. How are you keeping?"}
+
+var keepBackIDs = []string{"words-answer_refuse", "words-answer_dodge", "words-answer_ask_back", "words-answer_change"}
 
 // byName matches a line that names its topic, as typed, to one on offer:
 // asking about that person, or the first (the most telling) thing to tell of
