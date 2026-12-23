@@ -173,3 +173,28 @@ func (b *Town) askWrongTurn(id string, tick int64, planned spatialEffect) spatia
 	}
 	return planned
 }
+
+// A clue to the cause, now and then (owner, 23 December 2026): someone whose
+// feeling comes from a person close by, and in sight, keeps glancing at them.
+// It holds for an hour at a time, so it isn't told afresh each turn.
+const (
+	faceClueReach = 5 // Squares away the one behind a feeling may be.
+	faceClueOutOf = 3 // A face comes with its clue one hour in this many.
+)
+
+func (b *Town) faceClue(id string, at CellPosition, seen func(CellPosition) bool) string {
+	cause, ok := b.wrongCause(id)
+	if !ok || cause.About == "" || cause.About == id || b.Entities[cause.About].Kind != Actor {
+		return ""
+	}
+	pos, err := b.PositionOf(cause.About)
+	if err != nil || pos.FloorID != at.FloorID || manhattanDistance(pos, at) > faceClueReach || !seen(pos) ||
+		!b.chance("face/clue/"+id+"/"+cause.About, uint64(b.now/60), faceClueOutOf, 1) {
+		return ""
+	}
+	key := "face/clue/" + id + "/" + strconv.FormatInt(b.now/60, 10)
+	if cause.Feeling == feelPleased {
+		return b.wrongWords("face_glance_glad", key, "They keep looking over at {name}.", b.Entities[cause.About].Name)
+	}
+	return b.wrongWords("face_glance", key, "They keep glancing at {name}.", b.Entities[cause.About].Name)
+}

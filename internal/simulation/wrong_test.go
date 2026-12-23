@@ -86,3 +86,53 @@ func TestAskingWhatsWrong(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A face now and then glances at the person behind the feeling, when they're
+// close by and in sight (owner, 23 December 2026).
+func TestAFaceGlancesAtItsCause(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	var others []string
+	for _, id := range b.Residents() {
+		if id != player && b.isTownsfolk(id) && b.knowsForTalk(player, id) {
+			others = append(others, id)
+		}
+	}
+	if len(others) < 2 {
+		t.Skip("too few townsfolk the player knows")
+	}
+	sore, kai := others[0], others[1]
+	street := b.Entities[player].Placement
+	street.Cell = b.workplaceDoorstep()
+	p := b.Entities[player]
+	p.Placement = street
+	b.Entities[player] = p
+	for _, id := range []string{sore, kai} {
+		e := b.Entities[id]
+		e.Placement, e.Asleep, e.WakeAt, e.HeldUntil, e.PausedUntil, e.BusyUntil = street, false, 0, 0, 0, 0
+		b.Entities[id] = e
+	}
+	b.now = 20 * 60
+	e := b.Entities[sore]
+	e.Irritated, e.IrritatedFade = 2, 30
+	e.Kept = append(e.Kept[:0:0], KeptMemory{Sequence: 1, Tick: b.now - 30, Kind: memoryQuarel, About: kai, Feeling: feelIrritated, Strength: 5})
+	b.Entities[sore] = e
+	glanced := 0
+	for hour := range 12 {
+		b.now = 20*60 + int64(hour)*60
+		e := b.Entities[sore]
+		e.Kept[0].Tick = b.now - 30
+		b.Entities[sore] = e
+		face := sceneOf(t, c, player).Details[sore].Expression
+		if b.sceneExpression(sore, b.Entities[sore]) == "" {
+			t.Skip("this person hides irritation")
+		}
+		if strings.Contains(face, b.Entities[kai].Name) {
+			glanced++
+		}
+	}
+	if glanced == 0 || glanced == 12 {
+		t.Fatal("the glance should come now and then", glanced)
+	}
+}

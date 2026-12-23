@@ -214,4 +214,6 @@ INSERT INTO pattern VALUES
  ('words-wrong_drawn','{name} brought me into the talk earlier. It was nice.|{name} made me feel welcome, that''s all.|It''s {name}. They took the time to include me.'),
  ('words-wrong_death','It''s {name}. I keep thinking about them.|I can''t stop thinking about {name}.|It''s {name}. I miss them.'),
  ('words-wrong_who','It''s {name}. Let''s leave it at that.|{name}, if you must know.|It''s to do with {name}. I''d rather not go into it.'),
- ('words-wrong_glad_who','It''s {name}, really.|{name}, if you must know.|Oh, it''s {name}. They make me smile.');
+ ('words-wrong_glad_who','It''s {name}, really.|{name}, if you must know.|Oh, it''s {name}. They make me smile.'),
+ ('words-face_glance','They keep glancing at {name}.|Their eyes keep going to {name}.|They look over at {name}, then away.|They won''t look at {name}.|They shoot a look at {name}.'),
+ ('words-face_glance_glad','They keep looking over at {name}.|Their eyes keep finding {name}.|They catch {name}''s eye and smile.|They glance at {name} and smile again.');
