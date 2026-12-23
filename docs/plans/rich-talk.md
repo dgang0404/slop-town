@@ -101,3 +101,12 @@ Written after looking at what the game has now, so part 2 builds on it rather th
 7. Townsfolk choosing acts and topics by the same rules, checked over a few days in a full town.
 
 **Done when:** an agent talking only through the game can ask a particular person about a particular person or happening and get an answer that depends on what that listener knows and how they feel; a promise comes back days later and ends well or badly; a lie can be caught at once and later; the talk menu never shows a flat wall of lines; townsfolk do all of it among themselves; the short tests pass.
+
+### The owner's answers to the draft (22 December 2026, by the question tool)
+
+- **Promises: only what the game can check.** Meet at a place and time, bring or give a thing, help with a task, keep a secret, pay back money. Kept or broken is settled by what happens, for the player and townsfolk alike.
+- **Which note is told: pick, or let it choose.** After the topic come the notes about it, freshest and most telling first, with "whatever seems worth saying" at the top, which picks by the speaker's nature and what the listener would care about. Three short menus at most: act, topic, note.
+- **Secrets can be passed on, at a cost.** Anyone can tell on a confidence. If the one who confided it finds out (overhears it, or it comes back round), trust drops hard and it's kept as a memory. The loyal rarely do it; gossips more.
+- **All the acts, always, in the same order.** The first menu always lists every act in one fixed order, so each is always in the same place; one that can't be used just now says why when chosen (nothing to tell, nothing promised to ask after).
+
+With these the design is settled and building starts, in the order above.
