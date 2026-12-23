@@ -114,7 +114,7 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("apologise")
 	case "joke":
 		return find("joke")
-	case confideIntent:
+	case confideIntent, SecretIntent:
 		return find("confide")
 	case walkOutIntent, closeIntent, openIntent, hobbyInviteIntent:
 		return find("invite")

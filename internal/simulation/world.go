@@ -230,6 +230,7 @@ type SpatialEntity struct {
 	FollowUps           []FollowUp       `json:",omitempty"` // Questions they asked and weren't answered, kept in mind for a few days (follow_ups.go).
 	Promise             *Promise         `json:",omitempty"` // A meeting they promised (promises.go).
 	LiesHeard           []LieHeard       `json:",omitempty"` // Made-up sightings they were told and believed (lies_told.go).
+	Secrets             []Secret         `json:",omitempty"` // Secrets confided in them (secrets.go).
 	AskedAfter          map[string]int64 `json:",omitempty"` // The tick of what each person told them they asked after, last (feel_back.go).
 	Loop                *TalkLoop        `json:",omitempty"` // A conversation loop the player is in (loops.go).
 	Rows                map[string]int64 `json:",omitempty"` // Who they've fallen out with, and the town day of the row (loops.go).
@@ -1109,6 +1110,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := validLiesHeard(b, id, e.LiesHeard); err != nil {
+			return err
+		}
+		if err := validSecrets(b, id, e.Secrets); err != nil {
 			return err
 		}
 		if err := validTalkThread(b, id, e.Thread); err != nil {
