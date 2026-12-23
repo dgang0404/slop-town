@@ -17,9 +17,9 @@ INSERT INTO pattern VALUES
  ('flower-row','{who} pushes the {item} back. “I cannot stand those.”'),
  ('flower-received','{who} gives you a {item}.');
 INSERT INTO pattern VALUES
- ('flower-posy','You tie the stems with ribbon for a little posy.'),
+ ('flower-posy','You tie the stems with {~fl_tie} for a little posy.'),
  ('flower-sorry','You tuck a note among the stems. “I am sorry.”'),
- ('flower-wreath','You lay a wreath with the other tributes.'),
+ ('flower-wreath','You lay a wreath {~fl_lay}.'),
  ('flower-birthday','“You remembered my birthday!”'),
  ('flower-festival','“A posy for the town celebrations!”'),
  ('flower-apology','“Thank you for saying sorry.”');

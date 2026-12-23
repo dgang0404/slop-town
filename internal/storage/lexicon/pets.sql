@@ -25,7 +25,7 @@ INSERT INTO pattern VALUES
  ('pet-back','You settle {name} back at home.'),
  ('pet-wary','{name} {away}. You give the {kind} room.'),
  ('pet-kind','{name} {close}.'),
- ('pet-allergy','Your eyes itch when you get close.'),
+ ('pet-allergy','Your eyes {~pa_itch} when you get close.'),
  ('pet-miss','You fumble with the food. {name} draws back.'),
  ('pet-adopt','You take {name}, the {kind}, into your care.'),
  ('pet-stray','A stray {kind} lingers here.'),
