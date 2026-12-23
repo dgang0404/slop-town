@@ -58,8 +58,8 @@ func validateWords(words []TaggedWord) error {
 				values = strings.Fields("introverted outgoing warm prickly")
 			case "register":
 				values = []string{registerSlang} // slang.go
-			case "setting", "place":
-				continue // Host and pack IDs are open-ended.
+			case "setting", "place", "region":
+				continue // Host and pack IDs are open-ended; a pack may bring its own region (region.go).
 			default:
 				return fmt.Errorf("unknown word tag %q", k)
 			}
@@ -125,6 +125,8 @@ func (b *Town) fitsWord(w TaggedWord, m wordMoment) bool {
 			got = b.Setting
 		case "climate":
 			got = b.climate()
+		case "region":
+			got = b.region() // region.go
 		case "rarity", "register":
 			continue // How often, not whether (rarity.go); slang is chosen in wordsAt (slang.go).
 		case "place":

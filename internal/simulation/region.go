@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+)
+
+// Regions (owner, 21 December 2026, by the question tool): a town is English,
+// as every town was before, or Midwest, chosen in the new-game menu with
+// Surprise me leaving it to the seed. A Midwest town calls its places by
+// their Midwest names, has Midwest streets, counts in dollars (owner, 23
+// December 2026, by the question tool) and says the words tagged for it.
+const (
+	regionEnglish = "english"
+	regionMidwest = "midwest"
+)
+
+// Regions are the regions a town can be in, for the new-game menu.
+func Regions() []string { return []string{regionEnglish, regionMidwest} }
+
+// region is the town's; a town from before there were regions is English.
+func (b *Town) region() string {
+	if b.Region == "" {
+		return regionEnglish
+	}
+	return b.Region
+}
+
+// pickRegion sets the region asked for, or the seed's, and gives the places'
+// names there by kind.
+func (b *Town) pickRegion(setup TownSetup) (map[string]catalog.SettingPlace, error) {
+	region := setup.Region
+	if region != "" && !slices.Contains(Regions(), region) {
+		return nil, fmt.Errorf("unknown region %q", region)
+	}
+	if region == "" {
+		region = Regions()[seededSample(b.Seed, "region", 0)%uint64(len(Regions()))]
+	}
+	b.Region = region
+	names := map[string]catalog.SettingPlace{}
+	if setup.RegionPlaces == nil || region == regionEnglish {
+		return names, nil
+	}
+	all, err := setup.RegionPlaces()
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range all[region] {
+		names[p.Kind] = p
+	}
+	return names, nil
+}
+
+// regional is a list as the town's region has it. Every pack's lists start
+// from the base game's English ones, so a Midwest town swaps those for its
+// own and keeps whatever a pack added; a pack that replaced the list keeps
+// its own.
+func regional[T comparable](b *Town, list, english, midwest []T) []T {
+	if b.region() != regionMidwest {
+		return list
+	}
+	var out []T
+	base := false
+	for _, v := range list {
+		if slices.Contains(english, v) {
+			base = true
+		} else {
+			out = append(out, v)
+		}
+	}
+	if base {
+		out = append(slices.Clone(midwest), out...)
+	}
+	return out
+}
+
+// dollars are a Midwest town's money.
+var dollars = Currency{"dollar", "dollar", "dollars"}
+
+// midwestStreetNames are a Midwest town's main streets: trees, the prairie,
+// the railroad depot, and numbers.
+var midwestStreetNames = []NameEntry{
+	{ID: "main-street", Name: "Main Street"}, {ID: "elm-street", Name: "Elm Street"}, {ID: "maple-avenue", Name: "Maple Avenue"},
+	{ID: "depot-street", Name: "Depot Street"}, {ID: "prairie-road", Name: "Prairie Road"}, {ID: "second-street", Name: "Second Street"},
+	{ID: "cottonwood-avenue", Name: "Cottonwood Avenue"}, {ID: "county-road-nine", Name: "County Road 9"},
+}
+
+// midwestSideStreetNames are more for side streets only.
+var midwestSideStreetNames = []NameEntry{
+	{ID: "oak-street", Name: "Oak Street"}, {ID: "walnut-street", Name: "Walnut Street"}, {ID: "third-street", Name: "Third Street"},
+	{ID: "fourth-street", Name: "Fourth Street"}, {ID: "church-street", Name: "Church Street"}, {ID: "mill-road", Name: "Mill Road"},
+	{ID: "lincoln-avenue", Name: "Lincoln Avenue"}, {ID: "birch-lane", Name: "Birch Lane"}, {ID: "orchard-drive", Name: "Orchard Drive"},
+	{ID: "sunflower-court", Name: "Sunflower Court"}, {ID: "elevator-road", Name: "Elevator Road"}, {ID: "creek-road", Name: "Creek Road"},
+	{ID: "hickory-street", Name: "Hickory Street"}, {ID: "linden-avenue", Name: "Linden Avenue"}, {ID: "park-avenue", Name: "Park Avenue"},
+	{ID: "school-street", Name: "School Street"}, {ID: "fairground-road", Name: "Fairground Road"}, {ID: "willow-drive", Name: "Willow Drive"},
+}
+
+// midwestNamePrefixes name a side street after another when the names run
+// out: “North Elm Street”.
+var midwestNamePrefixes = []string{"North", "South", "East", "West"}

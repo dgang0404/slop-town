@@ -21,7 +21,7 @@ func TestMoneyAndWages(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	b := c.town
-	if !slices.Contains(currencies, b.currency()) {
+	if !slices.Contains(currencies, b.currency()) && b.currency() != dollars { // A Midwest town's are dollars (region.go).
 		t.Fatal("currency not from the list:", b.currency())
 	}
 	total := func() int64 {

@@ -163,6 +163,10 @@ func TestEraAndClimateInTheMenu(t *testing.T) {
 			t.Fatalf("%+v", tc)
 		}
 	}
+	region := regionChoice()
+	if len(region.options) != 2 || region.set(&p, "midwest") != nil || p.apply() != nil || p.setup.Region != "midwest" || region.set(&p, "lapland") == nil {
+		t.Fatal("Region in the menu:", p.setup.Region)
+	}
 	if era.set(&p, "jurassic") == nil || climate.set(&p, "balmy") == nil {
 		t.Fatal("a pick not on the list was taken")
 	}

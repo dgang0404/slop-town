@@ -92,3 +92,23 @@ var errChooseFromList = choiceError("Choose one from the list.")
 type choiceError string
 
 func (e choiceError) Error() string { return string(e) }
+
+var regionNames = map[string]string{"english": "English: tea rooms, pavements and mum", "midwest": "Midwest: diners, sidewalks, mom and \"ope\""}
+
+func regionChoice() newGameChoice {
+	var options []newGameOption
+	for _, r := range simulation.Regions() {
+		options = append(options, newGameOption{regionNames[r], r})
+	}
+	c := newGameChoice{word: "region", title: "Region",
+		options: options, explain: "Where the town is: its places, its streets, its money and how people talk."}
+	c.now = func(p *newGamePicks) string { return p.region }
+	c.set = func(p *newGamePicks, v string) error {
+		if v != "" && !slices.Contains(simulation.Regions(), v) {
+			return errChooseFromList
+		}
+		p.region = v
+		return nil
+	}
+	return c
+}

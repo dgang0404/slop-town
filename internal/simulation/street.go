@@ -32,9 +32,9 @@ var streetNames = []NameEntry{
 
 func (b *Town) streetNameList() []NameEntry {
 	if b.Content != nil && len(b.Content.StreetNames) > 0 {
-		return b.Content.StreetNames
+		return regional(b, b.Content.StreetNames, streetNames, midwestStreetNames) // region.go
 	}
-	return streetNames
+	return regional(b, streetNames, streetNames, midwestStreetNames)
 }
 
 // StreetName is the name of the town's street, or "".

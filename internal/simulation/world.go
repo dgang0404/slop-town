@@ -482,6 +482,7 @@ type Town struct {
 	Shadow               *ShadowRates                `json:",omitempty"`
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
+	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
 	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities             map[string]SpatialEntity
@@ -544,7 +545,11 @@ type TownSetup struct {
 	// settings, and Climate cold, temperate, hot, dry or wet; the seed picks
 	// whichever is empty (setting_era.go, scenery.go).
 	Era, Setting, Climate string
-	noPlaces              []string // The kinds of place it doesn't have.
+	// Region is english or midwest, or empty for the seed's (region.go), and
+	// RegionPlaces the places' names in each region but England's.
+	Region       string
+	RegionPlaces func() (map[string][]catalog.SettingPlace, error)
+	noPlaces     []string // The kinds of place it doesn't have.
 	// Content is the lists from content packs, made by ComposeContent. Nil
 	// keeps the base game's.
 	Content *TownContent

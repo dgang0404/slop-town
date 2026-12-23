@@ -30,7 +30,16 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A place from the catalog, under its own words or the setting's (setting_era.go).
+	regionPlaces, err := lexicon.RegionPlaces()
+	if err != nil {
+		t.Fatal(err)
+	}
 	fromCatalog := func(k BusinessKind) bool {
+		for _, p := range regionPlaces[regionMidwest] { // A Midwest town's names (region.go).
+			if p.Kind == k.ID && (p.Name == "" || p.Name == k.Name) && (p.Job == "" || p.Job == k.Job) {
+				return true
+			}
+		}
 		return slices.ContainsFunc(rows, func(row catalog.StreetBusiness) bool {
 			return row.ID == k.ID && row.Name == k.Name && row.Job == k.Job
 		}) || slices.ContainsFunc(settings, func(s catalog.Setting) bool {

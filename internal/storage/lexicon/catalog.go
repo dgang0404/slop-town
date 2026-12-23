@@ -43,6 +43,7 @@ type wordIndex struct {
 	attractions      []string
 	streetBusinesses []catalog.StreetBusiness
 	settings         []catalog.Setting
+	regionPlaces     map[string][]catalog.SettingPlace
 	placeRoles       map[string][]catalog.PlaceRole
 	wares            []catalog.Ware
 	lawOffices       []catalog.LawOffice
@@ -272,6 +273,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		return nil, err
 	}
 	if err := c.readPlaceRoles(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.readRegionPlaces(ctx, conn); err != nil {
 		return nil, err
 	}
 	if err := c.readSettings(ctx, conn); err != nil {
@@ -694,6 +698,35 @@ func (c *wordIndex) readSettings(ctx context.Context, conn *sql.Conn) error {
 		c.settings[i].Flavours = append(c.settings[i].Flavours, f)
 	}
 	return flavours.Err()
+}
+
+func (c *wordIndex) readRegionPlaces(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, `SELECT p.region,p.kind,COALESCE(p.name,''),COALESCE(p.job_name,'')
+		FROM place_in_region p JOIN street_business b ON b.kind=p.kind ORDER BY p.region,b.list_order`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	c.regionPlaces = map[string][]catalog.SettingPlace{}
+	for rows.Next() {
+		var region string
+		var p catalog.SettingPlace
+		if err := rows.Scan(&region, &p.Kind, &p.Name, &p.Job); err != nil {
+			return err
+		}
+		c.regionPlaces[region] = append(c.regionPlaces[region], p)
+	}
+	return rows.Err()
+}
+
+// RegionPlaces are the places' names in each region besides England's own:
+// a Midwest town's diner and drugstore.
+func RegionPlaces() (map[string][]catalog.SettingPlace, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	return maps.Clone(c.regionPlaces), nil
 }
 
 // Settings lists the eras a new town can be set in.

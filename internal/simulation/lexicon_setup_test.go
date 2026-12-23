@@ -45,6 +45,7 @@ func townCatalog(setup TownSetup) TownSetup {
 	if setup.StreetBusinesses == nil {
 		setup.StreetBusinesses = lexicon.StreetBusinesses
 		setup.Settings = lexicon.Settings
+		setup.RegionPlaces = lexicon.RegionPlaces
 		setup.PlaceRoles = lexicon.PlaceRoles
 	}
 	if setup.VeganFood == nil {

@@ -57,9 +57,9 @@ func (b *Town) hasMoney() bool { return b.MinuteClock }
 
 func (b *Town) currencyList() []Currency {
 	if b.Content != nil && len(b.Content.Currencies) > 0 {
-		return b.Content.Currencies
+		return regional(b, b.Content.Currencies, currencies, []Currency{dollars}) // region.go
 	}
-	return currencies
+	return regional(b, currencies, currencies, []Currency{dollars})
 }
 
 // currency is the town's, picked by the seed.

@@ -29,7 +29,7 @@ type newGamePicks struct {
 	seed                                 int64
 	town                                 string // As -town takes it.
 	difficulty, food, background, reason string
-	era, climate                         string // A setting or an era, and a climate; "" for the seed's (era_climate.go).
+	era, climate, region                 string // A setting or an era, a climate and a region; "" for the seed's (era_climate.go).
 	figure                               string // The player's figure on the map, from 1, or "" for the seed's (figure.go).
 	businesses                           int    // -1 for the seed's.
 	packs                                []string
@@ -190,7 +190,7 @@ func newGameChoices(packs ...string) []newGameChoice {
 				p.businesses = n
 				return nil
 			}},
-		eraChoice(), climateChoice(), food, level, background, reason, figureChoice(),
+		eraChoice(), climateChoice(), regionChoice(), food, level, background, reason, figureChoice(),
 	}, selfChoices(packs)...)
 }
 
@@ -534,7 +534,7 @@ func (p *newGamePicks) apply() error {
 	s.Town, s.Population, s.Content = size, population, lists
 	s.Difficulty, s.Vegan = p.difficulty, p.food == "vegan"
 	s.Era, s.Setting = splitEra(p.era) // era_climate.go
-	s.Climate = p.climate
+	s.Climate, s.Region = p.climate, p.region
 	s.Background, s.Reason = p.background, p.reason
 	s.Businesses, s.BusinessesChosen = max(p.businesses, 0), p.businesses >= 0
 	s.StartingJob = 0
