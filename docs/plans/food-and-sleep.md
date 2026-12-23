@@ -593,4 +593,4 @@ Once a day and the hungry ailment are already in (step 6). This adds what happen
 - **Being fed is remembered.** Someone fed when they asked is warmer toward the person who fed them. Those who turned them away are remembered too.
 - **Mods build on it, never against it** ([mods work together](mods.md)): a health pack can add illness from going hungry, and a harsher pack could allow starving.
 
-Not yet built. Checks when it is: a player who doesn't eat for three days gets the varied lines and only the ask-for-food talk, and is fed when they ask; a townsperson who goes hungry gets the same; no printout script goes three days without a meal by accident.
+**Built since** (17 December 2026, `famished.go`; this line said "not yet built" until the roadmap check of 22 December 2026). Checks: a player who doesn't eat for three days gets the varied lines and only the ask-for-food talk, and is fed when they ask; a townsperson who goes hungry gets the same; no printout script goes three days without a meal by accident.
