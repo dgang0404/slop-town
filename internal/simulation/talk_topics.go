@@ -10,10 +10,9 @@ import "strings"
 // Samuel said of Kai. “Tell them about…” lists the topics, freshest first,
 // and each topic its notes, with “Whatever seems worth saying” at the top,
 // which says the most telling of them (owner's answer: pick, or let it
-// choose). A topic with one note is that note, with nothing to open. Faces
-// merely seen about the place, the most of what anyone knows, share one
-// topic, so the list isn't a wall of them (owner's playtest, 22 December
-// 2026: 28 and more on the first morning).
+// choose). A topic with one note is that note, with nothing to open. Only
+// news is offered (worth_telling.go), so a face merely seen about the place
+// isn't on the list (owner's playtest, 22 December 2026).
 
 // tellTopics are the notes the speaker could tell, each under its topic.
 func (b *Town) tellTopics(entries []NotebookEntry, speaker, listener string, seen map[string]bool) []DialogueChoice {
@@ -26,15 +25,15 @@ func (b *Town) tellTopics(entries []NotebookEntry, speaker, listener string, see
 	notes := map[string][]note{}
 	for i := len(entries) - 1; i >= 0; i-- {
 		e := entries[i]
+		if !b.worthTelling(e) {
+			continue // Only news is offered unasked (worth_telling.go).
+		}
 		line, words := b.memoryLine(e, speaker, listener)
 		if words == "" || seen[words] {
 			continue
 		}
 		seen[words] = true
 		topic := b.topicName(b.noteAbout(e), speaker, listener)
-		if e.Reported == 0 && e.Action == SightFace {
-			topic = b.phrase("talk-topic-seen", "Who you've seen about…") // A face seen is little news on its own: one topic for them all.
-		}
 		if _, ok := notes[topic]; !ok {
 			order = append(order, topic)
 		}
@@ -100,12 +99,12 @@ func (b *Town) topicName(about, speaker, listener string) string {
 // under Ask. The answer comes from the listener's notebook: the most telling
 // thing they have on that person, or that they don't know much. (Step 2 makes
 // it a check on what they know and how they feel about the asker.)
+// AskAboutIntent, TellAboutIntent and ByName let a typed “ask Ana about Kai”
+// or “tell Ana about Kai” name its topic: the line is matched to one on offer
+// (byName).
 const (
-	askAboutIntent = "ask_about"
-	// TellAboutIntent and ByName let a typed “tell Ana about Kai” name its
-	// topic: the line is matched to one on offer (byName).
+	AskAboutIntent  = "ask_about"
 	TellAboutIntent = "tell_about"
-	AskAboutIntent  = askAboutIntent
 	ByName          = "name:"
 )
 
@@ -120,7 +119,7 @@ func (b *Town) askAboutLines(entries []NotebookEntry, speaker, listener string) 
 		}
 		had[about] = true
 		words := strings.ReplaceAll(b.phrase("talk-ask-about", "What do you know about {name}?"), "{name}", b.Entities[about].Name)
-		out = append(out, DialogueChoice{Line: SpeechLine{Topic: about, Intent: askAboutIntent, Tone: "curious"}, Words: words, Group: group, About: about})
+		out = append(out, DialogueChoice{Line: SpeechLine{Topic: about, Intent: AskAboutIntent, Tone: "curious"}, Words: words, Group: group, About: about})
 	}
 	return out
 }
@@ -156,28 +155,20 @@ func (b *Town) answerAbout(listener, asker, about string) (string, uint64) {
 
 // byName matches a line that names its topic, as typed, to one on offer:
 // asking about that person, or the first (the most telling) thing to tell of
-// them, and only if there's nothing more, that you saw them about. A full name or a first name does, any case.
+// them. A full name or a first name does, any case.
 func (b *Town) byName(choices []DialogueChoice, line SpeechLine) (SpeechLine, bool) {
 	name, ok := strings.CutPrefix(line.Topic, ByName)
-	if !ok || (line.Intent != askAboutIntent && line.Intent != TellAboutIntent) {
+	if !ok || (line.Intent != AskAboutIntent && line.Intent != TellAboutIntent) {
 		return line, false
 	}
 	name = strings.ToLower(strings.TrimSpace(name))
-	seen := b.phrase("talk-topic-seen", "Who you've seen about…")
-	var plain SpeechLine // A face merely seen, if there's nothing more.
 	for _, c := range choices {
 		full := strings.ToLower(b.Entities[c.About].Name)
 		first, _, _ := strings.Cut(full, " ")
-		if c.About == "" || (name != full && name != first) || (c.Line.Intent == askAboutIntent) != (line.Intent == askAboutIntent) {
-			continue
-		}
-		if strings.HasSuffix(c.Group, seen) {
-			if plain == (SpeechLine{}) {
-				plain = c.Line
-			}
+		if c.About == "" || (name != full && name != first) || (c.Line.Intent == AskAboutIntent) != (line.Intent == AskAboutIntent) {
 			continue
 		}
 		return c.Line, true
 	}
-	return plain, plain != (SpeechLine{})
+	return line, false
 }

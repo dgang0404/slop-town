@@ -177,8 +177,8 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	}
 
 	for i := len(entries) - 1; i >= 0 && len(choices) < memoryLimit; i-- {
-		if entries[i].Reported == 0 && entries[i].Action == SightFace {
-			continue // Faces seen about wait under their own topic (talk_topics.go).
+		if !b.worthTelling(entries[i]) {
+			continue // Only news is offered unasked (worth_telling.go).
 		}
 		n := len(choices)
 		add(b.memoryLine(entries[i], view.ObserverID, listener))
@@ -455,7 +455,7 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 	}
 	if named, ok := b.byName(choices, line); ok {
 		line = named // “ask Ana about Kai”, “tell Ana about Kai” (talk_topics.go).
-	} else if line.Intent == askAboutIntent || line.Intent == TellAboutIntent {
+	} else if line.Intent == AskAboutIntent || line.Intent == TellAboutIntent {
 		if _, typed := strings.CutPrefix(line.Topic, ByName); typed {
 			return spatialEffect{}, b.invalidRequest("fail-about", b.phrase("fail-about", "You don't know anything about them to go on."))
 		}
@@ -687,7 +687,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		if view.hasTarget(line.Topic) {
 			x.Reply = b.noticeYesReply()
 		}
-	case askAboutIntent:
+	case AskAboutIntent:
 		x.Reply, x.ReplySource = b.answerAbout(listener, speaker, line.Topic)
 	case "ask":
 		x.Reply = b.noMemoryReply(line.Topic)

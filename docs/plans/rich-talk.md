@@ -136,3 +136,30 @@ With these the design is settled and building starts, in the order above.
 - **Next in step 1:** asking about a topic (`ask NAME about TOPIC`), then typing `tell NAME about TOPIC`; then step 2, answers by check.
 
 Full check at `e7e8dece` (22 December 2026): `go test -short ./...` clean.
+
+### Built: step 1, last part — asking about a topic, and typing it (22 December 2026)
+
+- **Ask… › About someone…** lists "What do you know about NAME?" for each person in your own notebook, freshest first (`talk_topics.go`). The answer comes from the listener's notebook: the most telling thing they have on that person, else the freshest, else "I don't know much about NAME." Step 2 turns this into a check on what they know and how they feel about you.
+- **Typing:** `ask NAME about SOMEONE` and `tell NAME about SOMEONE`, by full or first name, any case. The simulation matches the typed name to a line on offer (`byName`), so any front end can use it. Telling picks the most telling thing you know of them, and a face merely seen only when there's nothing more. A name you know nothing of says "You don't know anything about them to go on." and takes no time.
+- Each line that tells of someone carries who it's about (`DialogueChoice.About`).
+- Played on the owner's save: `ask Marisol about Samuel Shah` ("I don't know much about Samuel Shah."), `tell Marisol about kai` ("I saw Kai Tanaka's lips press thin."), `tell Marisol about samuel` ("I saw Samuel Shah's jaw tighten.").
+- Test: `TestAskAndTellAbout`.
+- **Step 1 is done.** Next: step 2, answers by check from the listener's knowledge.
+
+### The owner's playtest notes and answers (22 December 2026)
+
+What people tell each other about others is trivial ("I saw this person sit down"); it should be at least seeing someone at a hobby or catching a bug. Answers by the question tool:
+
+- **Unasked, only news.** Offering news unasked, to the player or each other, needs it to be worth telling: hobbies, bugs caught, wildlife, games and shows, a feeling on a face, falls, fights, kindness, arrests, something taken on the sly. Asked directly about a time or a person, people still answer with the small things, so a mystery's clues still work.
+- **The same rule for the player:** the small things leave the Tell menu, and still come out when someone is asked.
+- **A busier town**, all three: townsfolk doing more in sight (hobbies, errands, chores, bug hunting, wildlife watching out in the street); more said aloud between townsfolk nearby, to overhear; and the "around you" lines saying what nearby people are busy with, not just where they stand. Built after "worth telling", before step 2.
+
+### Built: worth telling (22 December 2026)
+
+- **News offered unasked has to be worth telling** (`worth_telling.go`), for townsfolk telling each other (`residentReport`), an outgoing person's news on a greeting (`outgoingNews`), and the player's Tell menu alike: a hobby, a show or a game, a feeling on a face, how someone said they were unless fine, a fall, a fight, a kindness, an arrest, the dead, someone hiding, and what someone else told of such things. Sitting down, doors, coming and going, taking and putting, and faces merely seen aren't offered.
+- **Asked, people still answer with the small things**: asking about a person, a time, or what someone saw goes on as before, so a mystery's clues still come out.
+- **Hobbies can be told** now: seeing someone at a hobby counts as something seen (`isObservation`), and was never offered before.
+- The "Who you've seen about…" topic is gone with the faces, and so is `sawThemThen`, which only that used.
+- On the owner's save in the fishmonger's: Tell went from 15 lines to 8; no faces, no "they said they felt fine".
+- Tests: `TestTellTopics` rewritten for the rule, `TestCrowdedMemoriesSitUnderTellThemAbout` given a hobby to tell. Fixed with it: `AskAboutIntent` is a plain constant (the constants check).
+- Not yet: seeing someone catch a bug isn't noted by anyone, so it can't be told; that comes with the busier town, next.
