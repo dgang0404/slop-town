@@ -10,11 +10,13 @@ Printouts of conversations alone, not whole games. Each is a short scene set up 
 - **tone**: plain, warm, sharp, teasing, tipsy and the rest, and how a line lands;
 - **people stay themselves**: each townsperson shifts with mood and the moment but is still recognisably themselves across scenes.
 
-It is far quicker than finding each kind of talk in play.
+It is far quicker than finding each kind of talk in play. And it has to happen before release (owner, 23 December 2026): players must not be the ones who find the talk is off. They would notice straight away, the game would lose its magic and feel broken.
 
 ## The scenes
 
-Many kinds, several of each, across seeds, eras and natures: at work, intimacy and courtship, a date, sport and games, bugs and wildlife, small talk, greetings and depth, jokes, teases and in-jokes, drink, grief and condolence, a grudge and making up, a lie told and caught, a warning, a promise kept or broken, a missed meeting, a loan, secrets and confidences, free lines, group talk, and townsfolk talking only among themselves. The same person turns up in several scenes, so the reader can tell whether they stay themselves.
+Many kinds, several of each, across seeds, eras and natures: at work, intimacy and courtship, a date, sport and games, bugs and wildlife, small talk, greetings and depth, jokes, teases and in-jokes, drink, grief and condolence, a grudge and making up, a lie told and caught, a warning, a promise kept or broken, a missed meeting, a loan, secrets and confidences, free lines, group talk, and townsfolk talking only among themselves.
+
+**The grown-up packs too** (owner, 23 December 2026): with the 18+ packs on, scenes for everything adult the game has: expletives in talk, the burlesque show, the night-time intimate scenes, and the rest of the grown-up packs' talk, read the same way for coherence, tone and people staying themselves. The same person turns up in several scenes, so the reader can tell whether they stay themselves.
 
 ## How
 
