@@ -146,3 +146,70 @@ func TestDenialFoundOut(t *testing.T) {
 		t.Fatalf("%+v", said.payload.Dialogue)
 	}
 }
+
+// A lie believed passes on: told to someone else beside them, it's kept with
+// who passed it on, or seen through at a cost to the one who made it up; and
+// found out, it's said to the liar as a story going round.
+func TestALieBelievedPassesOn(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	var others []string
+	for _, id := range b.Residents() {
+		if id != player && b.isTownsfolk(id) {
+			others = append(others, id)
+		}
+	}
+	if len(others) < 3 {
+		t.Skip("too few townsfolk")
+	}
+	teller, hearer, kai := others[0], others[1], others[2]
+	street := b.Entities[teller].Placement
+	street.Cell = b.workplaceDoorstep()
+	for _, id := range b.sortedActors() {
+		e := b.Entities[id]
+		e.Placement.Cell.FloorID = "elsewhere-" + id
+		b.Entities[id] = e
+	}
+	for _, id := range []string{teller, hearer} {
+		e := b.Entities[id]
+		e.Placement, e.Asleep, e.HeldUntil, e.PausedUntil, e.BusyUntil, e.Outgoing = street, false, 0, 0, 0, 10
+		b.Entities[id] = e
+	}
+	if !b.knowsForTalk(teller, hearer) {
+		t.Skip("they don't know each other")
+	}
+	b.keepLie(teller, LieHeard{Liar: player, About: kai, Claim: b.Entities[kai].Name + " fall asleep on a bench", Tick: 1})
+	var passed spatialEffect
+	for day := int64(0); day < 60 && passed.kind == ""; day++ {
+		b.now = 20*60 + day*24*60
+		passed = b.passLieTurn(teller, b.now, spatialEffect{})
+	}
+	x := passed.payload.Dialogue
+	if passed.payload.Target != hearer || !strings.Contains(x.Words, b.Entities[player].Name) || !strings.Contains(x.Words, "bench") || strings.Contains(x.Words, "{") {
+		t.Fatalf("%+v", x)
+	}
+	trustBefore := b.Entities[hearer].Trust[player]
+	event := Event{Kind: "actors_conversed", ActorID: teller, Tick: b.now, Payload: passed.payload}
+	b.noteLie(event)
+	if x.Delivery == "caught" {
+		if b.Entities[hearer].Trust[player] >= trustBefore {
+			t.Fatal("seen through, but no cost to the one who made it up")
+		}
+		return
+	}
+	heard := b.Entities[hearer].LiesHeard
+	if len(heard) != 1 || heard[0].Liar != player || heard[0].By != teller {
+		t.Fatalf("%+v", heard)
+	}
+	e := b.Entities[hearer]
+	e.LiesHeard[0].Found = true
+	b.Entities[hearer] = e
+	p := b.Entities[player]
+	p.Placement, p.Asleep = street, false
+	b.Entities[player] = p
+	said := b.lieFoundTurn(hearer, b.now+1, spatialEffect{})
+	if said.payload.Target != player || said.payload.Dialogue.Words == "" || strings.Contains(said.payload.Dialogue.Words, "{") {
+		t.Fatalf("%+v", said.payload.Dialogue)
+	}
+}

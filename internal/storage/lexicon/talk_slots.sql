@@ -48,4 +48,7 @@ INSERT INTO pattern VALUES
  ('words-secret_slip_fond','{by} told me you''re fond of {name}.|I hear from {by} you''re sweet on {name}.|{by} says you like {name}. Is it true?'),
  ('words-secret_slip_row','{by} told me you''ve fallen out with {name}.|I hear from {by} you and {name} aren''t speaking.|{by} says you can''t forgive {name}. Is it true?'),
  -- A denial found out (lies_told.go, rich talk step 4).
- ('words-lie_found_denied','You told me you didn''t know anything about {name}. You did.|You said you knew nothing about {name}. I heard you talking about them.|"I don''t know much about {name}," you said. Funny, that.|Why did you tell me you didn''t know about {name}?');
+ ('words-lie_found_denied','You told me you didn''t know anything about {name}. You did.|You said you knew nothing about {name}. I heard you talking about them.|"I don''t know much about {name}," you said. Funny, that.|Why did you tell me you didn''t know about {name}?'),
+ -- A lie believed, passed on (lies_told.go, rich talk step 4).
+ ('words-lie_pass','{liar} told me they saw {name} {claim}.|Have you heard? {liar} saw {name} {claim}.|According to {liar}, {name} was seen to {claim}.|{liar} says {name} went and did {claim}, of all things.'),
+ ('words-lie_found_passed','I hear you''ve been saying you saw {name} {claim}. It isn''t true.|You told people {name} did {claim}. They didn''t.|That story about {name} going round? It started with you, and it isn''t true.');
