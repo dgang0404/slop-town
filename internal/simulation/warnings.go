@@ -71,7 +71,7 @@ func (b *Town) warnLines(speaker, listener string) []DialogueChoice {
 	var out []DialogueChoice
 	for _, about := range b.warnable(speaker, listener) {
 		words := b.warnWords("warn_about", "warn/words/"+speaker+"/"+about+"/"+strconv.FormatInt(townDay(b.now), 10), "Watch yourself around {name}.", b.Entities[about].Name)
-		out = append(out, DialogueChoice{Line: SpeechLine{Intent: WarnIntent, Topic: about, Tone: "low"}, Words: words, Group: group, About: about})
+		out = append(out, DialogueChoice{Line: SpeechLine{Intent: WarnIntent, Topic: about, Tone: "plain"}, Words: words, Group: group, About: about})
 	}
 	return out
 }

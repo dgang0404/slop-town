@@ -33,17 +33,21 @@ func (b *Town) townsfolkCanAct(id string, tick int64, planned spatialEffect) boo
 	if planned.kind != "" || !b.isTownsfolk(id) {
 		return false
 	}
-	e := b.Entities[id]
-	return e.aware() && e.HeldUntil == 0 && e.PausedUntil <= tick && !b.residentBusy(id, tick) && !b.onShift(id)
+	return b.smallTalkFree(id, tick) && !b.onShift(id) && b.Entities[id].VisitUntil <= tick // Not seeking or visiting (seek.go).
 }
 
-// besideFor are the people beside someone, free to be talked to.
-func (b *Town) besideFor(id string) []string {
+// besideFor are the people beside someone, free to be talked to, and not
+// chatted with too lately: an act is a chat, paced as small talk is (small_talk.go).
+func (b *Town) besideFor(id string, tick int64) []string {
 	e := b.Entities[id]
 	var out []string
 	for _, other := range b.sortedActors() {
 		o := b.Entities[other]
-		if other != id && o.aware() && o.HeldUntil == 0 && inReach(e.Placement.Cell, o.Placement.Cell) {
+		if last, ok := e.SmallTalked[other]; ok && tick-last < b.smallTalkGap(id, other, tick) || e.SmallTalkWith != "" || o.SmallTalkWith != "" {
+			continue // Chatted too lately, or one is already on their way to a chat (small_talk.go).
+		}
+		if other != id && o.aware() && o.HeldUntil == 0 && inReach(e.Placement.Cell, o.Placement.Cell) && !b.talkedLately(id, other, tick) &&
+			!b.onShift(other) && o.VisitUntil <= tick && (other == b.playerID() || b.smallTalkFree(other, tick)) { // Not someone at work, busy, seeking or visiting.
 			out = append(out, other)
 		}
 	}
@@ -57,7 +61,7 @@ func (b *Town) warnTurn(id string, tick int64, planned spatialEffect) spatialEff
 	}
 	e := b.Entities[id]
 	day := uint64(townDay(tick))
-	for _, other := range b.besideFor(id) {
+	for _, other := range b.besideFor(id, tick) {
 		if b.actedToday(id, "warn", other, tick) || e.Affection[other] < fondLevel || !b.knowsForTalk(id, other) {
 			continue
 		}
@@ -67,7 +71,7 @@ func (b *Town) warnTurn(id string, tick int64, planned spatialEffect) spatialEff
 		}
 		who := about[seededSample(b.Seed, "warn/who/"+id+"/"+other, day)%uint64(len(about))]
 		taken := b.takesWarning(other, id)
-		x := Exchange{Statement: SpeechLine{Intent: WarnIntent, Topic: who, Tone: "low"}, Delivery: "shrugged",
+		x := Exchange{Statement: SpeechLine{Intent: WarnIntent, Topic: who, Tone: "plain"}, Delivery: "shrugged",
 			Words: b.warnWords("warn_about", "warn/words/"+id+"/"+who+"/"+strconv.FormatUint(day, 10), "Watch yourself around {name}.", b.Entities[who].Name)}
 		if taken {
 			x.Delivery = "taken"
@@ -87,7 +91,7 @@ func (b *Town) lieTurn(id string, tick int64, planned spatialEffect) spatialEffe
 	}
 	e := b.Entities[id]
 	day := uint64(townDay(tick))
-	for _, other := range b.besideFor(id) {
+	for _, other := range b.besideFor(id, tick) {
 		if b.actedToday(id, "lie", other, tick) || !b.knowsForTalk(id, other) || !b.ShadowAt(id, other)[denial].Shows ||
 			!b.chance("lie/turn/"+id+"/"+other, day, townsfolkActOutOf, int64(max(e.Outgoing, 1))) {
 			continue
@@ -117,7 +121,7 @@ func (b *Town) repayPromiseTurn(id string, tick int64, planned spatialEffect) sp
 	}
 	e := b.Entities[id]
 	day := uint64(townDay(tick))
-	for _, other := range b.besideFor(id) {
+	for _, other := range b.besideFor(id, tick) {
 		i := b.owed(other, id)
 		if i < 0 || b.actedToday(id, "repay", other, tick) || b.Debts[i].Promised || b.Debts[i].Due < townDay(tick) ||
 			!b.chance("repay/turn/"+id+"/"+other, day, townsfolkActOutOf, int64(max(e.Careful, 1))) {
@@ -163,7 +167,16 @@ func (b *Town) noteTownsfolkAct(event Event) {
 		e.ActedOn = map[string]int64{}
 	}
 	e.ActedOn[act+"/"+event.Payload.Target] = today
+	other := event.Payload.Target
+	if other != b.playerID() && !b.isTownsfolk(other) {
+		b.Entities[event.ActorID] = e
+		return
+	}
+	e.SmallTalked = setDay(e.SmallTalked, other, max(event.Tick, 1)) // A chat, for pacing the next.
 	b.Entities[event.ActorID] = e
+	o := b.Entities[other]
+	o.SmallTalked = setDay(o.SmallTalked, event.ActorID, max(event.Tick, 1))
+	b.Entities[other] = o
 }
 
 func validActedOn(b *Town, id string, e SpatialEntity) error {

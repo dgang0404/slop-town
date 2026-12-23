@@ -85,7 +85,11 @@ func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned s
 	if other, since := e.SmallTalkWith, e.SmallTalkSince; other != "" {
 		e.SmallTalkWith, e.SmallTalkSince = "", 0
 		b.Entities[id] = e
-		if tick-since <= b.minutesOf(id, smallTalkGoOver) && b.chatWithinReach(scope, id, other, listener, tick) {
+		talkedSince := false
+		if last, ok := e.SmallTalked[other]; ok && last >= since {
+			talkedSince = true // They've had a word since setting out (townsfolk_acts.go): no need to go over.
+		}
+		if !talkedSince && tick-since <= b.minutesOf(id, smallTalkGoOver) && b.chatWithinReach(scope, id, other, listener, tick) {
 			return b.goOverToChat(scope, id, other, tick, since)
 		}
 	}
