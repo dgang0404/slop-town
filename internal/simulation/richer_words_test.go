@@ -71,6 +71,13 @@ func TestRepliesAnswerTheRemark(t *testing.T) {
 			}
 		}
 	}
+	// Asked for a hand, whoever takes over or hears it out answers that ask,
+	// not with a line that promises more and stops (a playtest note).
+	for _, reply := range []string{"rescue", "hear-out"} {
+		if words := b.answerRemark(other, id, reply, "burden"); !holds(reply+"-lean", words) {
+			t.Error(reply, words)
+		}
+	}
 	if words := b.answerRemark(other, id, "enough", "scene"); !holds("enough", words) {
 		t.Error(words) // A scene is what the general replies were written for.
 	}

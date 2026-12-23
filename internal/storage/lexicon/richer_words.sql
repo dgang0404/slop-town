@@ -513,7 +513,7 @@ INSERT INTO pattern VALUES
  ('aside-owned','{phrase:owned}'),('aside-denied','{phrase:denied}'),
  ('aside-hear-out-pedestal','{phrase:modest}'),
  ('aside-enough-brag','{phrase:enough-brag}'),('aside-limit-brag','{phrase:limit-brag}'),('aside-repair-brag','{phrase:repair-brag}'),
- ('aside-enough-lean','{phrase:enough-lean}'),('aside-limit-lean','{phrase:limit-lean}'),('aside-repair-lean','{phrase:repair-lean}'),
+ ('aside-rescue-lean','{phrase:rescue-lean}'),('aside-hear-out-lean','{phrase:hear-out-lean}'),('aside-enough-lean','{phrase:enough-lean}'),('aside-limit-lean','{phrase:limit-lean}'),('aside-repair-lean','{phrase:repair-lean}'),
  ('aside-enough-boss','{phrase:enough-boss}'),('aside-limit-boss','{phrase:limit-boss}'),('aside-repair-boss','{phrase:repair-boss}'),
  ('aside-enough-quibble','{phrase:enough-quibble}'),('aside-limit-quibble','{phrase:limit-quibble}'),('aside-repair-quibble','{phrase:repair-quibble}'),
  ('aside-enough-swing','{phrase:enough-swing}'),('aside-limit-swing','{phrase:limit-swing}'),('aside-repair-swing','{phrase:repair-swing}');
@@ -524,6 +524,8 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('phrase','enough-brag','It did come out nicely.'),('phrase','enough-brag','I noticed. Good work.'),('phrase','enough-brag','You did do well.'),
  ('phrase','limit-brag','So you keep saying.'),('phrase','limit-brag','I''m sure somebody will put up a statue.'),('phrase','limit-brag','Other people work here too, you know.'),
  ('phrase','repair-brag','You did well. You needn''t tell me, I saw.'),('phrase','repair-brag','I''m proud of you. I would be on a bad day too.'),
+ ('phrase','rescue-lean','Give it here. I''ll see to it.'),('phrase','rescue-lean','Leave it with me. I''ll have it sorted by tonight.'),('phrase','rescue-lean','Of course. Show me what needs doing and I''ll take it from there.'),('phrase','rescue-lean','Don''t you worry about it. I''ll do it.'),
+ ('phrase','hear-out-lean','What do you need doing?'),('phrase','hear-out-lean','Maybe. What is it?'),('phrase','hear-out-lean','Depends what it is. Go on.'),
  ('phrase','enough-lean','That does sound like a lot.'),('phrase','enough-lean','Let me see what I can do.'),('phrase','enough-lean','Poor you. Where are you stuck?'),
  ('phrase','limit-lean','I''ve my own work to do.'),('phrase','limit-lean','Not this time.'),('phrase','limit-lean','You''ll manage. People do.'),
  ('phrase','repair-lean','You''re better at this than you think. Have a go, and I''ll stay close.'),('phrase','repair-lean','Sit down a minute. We''ll look at it together.'),
