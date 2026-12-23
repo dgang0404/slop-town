@@ -243,3 +243,5 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Word lists `promise_meet`, `promise_yes`, `promise_no`; older saves use plain words.
 - Tests: `TestPromisesToMeet` (kept and broken, played through to the time), `TestTheActMenu` (Promise in its place).
 - Still to come for promises: bringing or giving a thing, helping with a task, keeping a secret, paying back money; townsfolk promising to each other (step 7).
+
+**Full checks, 23 December 2026:** clean at `0b913ab4` (step 2), `62c94aad` (questions kept in mind), `6dcfa507` (a hand asked for) and `6dd2e257` (promises to meet); each merged and installed after its own clean check.
