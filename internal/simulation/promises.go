@@ -33,11 +33,12 @@ const (
 	promiseMeet   = "meet"
 	promiseBring  = "bring"
 	promiseRepay  = "repay"
+	promiseHelp   = "help"
 )
 
 var promiseMeetTarget = seededNumber{"agree to meet", 8, 13} // The number to beat, for each listener, to agree to meet.
 
-var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken", "words-promise_bring", "words-promise_bring_reply", "words-promise_repay"}
+var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken", "words-promise_bring", "words-promise_bring_reply", "words-promise_repay", "words-promise_help"}
 
 // promiseMeetAt is when a meeting promised now would be: twenty minutes to
 // an hour and a half on, on the five minutes, as a hobby meeting's.
@@ -64,6 +65,13 @@ func (b *Town) promiseLines(speaker, listener string) []DialogueChoice {
 		bring = b.fillSlots("{~promise_bring}", "promise/bring/"+speaker+"/"+listener+"/"+strconv.FormatInt(b.now, 10))
 	}
 	lines = append(lines, DialogueChoice{Line: SpeechLine{Intent: PromiseIntent, Topic: promiseBring, Tone: "warm"}, Words: bring})
+	if b.workplaceOf(listener) != nil && b.workplaceOf(listener) != b.workplaceOf(speaker) {
+		help := "I'll come and give you a hand at work tomorrow."
+		if b.hasWordList("promise_help") {
+			help = b.fillSlots("{~promise_help}", "promise/help/"+speaker+"/"+listener+"/"+strconv.FormatInt(b.now, 10))
+		}
+		lines = append(lines, DialogueChoice{Line: SpeechLine{Intent: PromiseIntent, Topic: promiseHelp, Tone: "warm"}, Words: help})
+	}
 	if i := b.owed(listener, speaker); i >= 0 && !b.Debts[i].Promised && b.Debts[i].Due >= townDay(b.now) {
 		lines = append(lines, DialogueChoice{Line: SpeechLine{Intent: PromiseIntent, Topic: promiseRepay, Tone: "plain"}, Words: b.repayWords(speaker, b.Debts[i].Due)})
 	}
@@ -123,14 +131,19 @@ func (b *Town) bringReply(listener string) string {
 	return said
 }
 
-// keptBringing settles a thing promised, given before the time.
+// keptBringing settles a thing promised, given before the time, or a hand
+// promised at someone's work, lent before the time (lend_a_hand.go).
 func (b *Town) keptBringing(event Event) {
-	if event.Kind != "item_given" && event.Kind != "flowers_declined" {
+	giver, to, kind := event.ActorID, event.Payload.HolderID, promiseBring
+	switch {
+	case event.Kind == "item_given" || event.Kind == "flowers_declined":
+	case event.Payload.WorkHelped != "":
+		to, kind = event.Payload.WorkHelped, promiseHelp
+	default:
 		return
 	}
-	giver, to := event.ActorID, event.Payload.HolderID
 	p := b.Entities[giver].Promise
-	if p == nil || p.Kind != promiseBring || p.With != to {
+	if p == nil || p.Kind != kind || p.With != to {
 		return
 	}
 	e := b.Entities[giver]
@@ -183,9 +196,9 @@ func (b *Town) notePromise(event Event) {
 		b.promiseToRepay(speaker, listener)
 		return
 	}
-	if x.Statement.Topic == promiseBring {
+	if x.Statement.Topic == promiseBring || x.Statement.Topic == promiseHelp {
 		e := b.Entities[speaker]
-		e.Promise = &Promise{With: listener, Kind: promiseBring, Meet: b.bringDue(event.Tick), Coming: true}
+		e.Promise = &Promise{With: listener, Kind: x.Statement.Topic, Meet: b.bringDue(event.Tick), Coming: true}
 		b.Entities[speaker] = e
 		return
 	}
@@ -215,7 +228,7 @@ func (b *Town) applyPromises(primary Event, events []Event, clock *Timeline) ([]
 	tick := clock.Tick()
 	for _, id := range b.sortedActors() {
 		p := b.Entities[id].Promise
-		if p != nil && p.Kind == promiseBring && p.Meet == tick {
+		if p != nil && (p.Kind == promiseBring || p.Kind == promiseHelp) && p.Meet == tick {
 			e := b.Entities[id]
 			e.Promise = nil
 			b.Entities[id] = e
@@ -267,7 +280,7 @@ func validPromise(b *Town, id string, p *Promise) error {
 		return nil
 	}
 	if _, ok := b.Entities[p.With]; !ok || p.With == id || p.Meet < 1 ||
-		p.Kind == promiseMeet && !strings.HasPrefix(p.Place, "floor:") || p.Kind == promiseBring && p.Place != "" || p.Kind != promiseMeet && p.Kind != promiseBring {
+		p.Kind == promiseMeet && !strings.HasPrefix(p.Place, "floor:") || p.Kind != promiseMeet && p.Place != "" || p.Kind != promiseMeet && p.Kind != promiseBring && p.Kind != promiseHelp {
 		return fmt.Errorf("invalid promise kept by %q", id)
 	}
 	return nil

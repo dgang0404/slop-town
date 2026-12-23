@@ -306,3 +306,9 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - The loan settles it as before, a step further each way: paid in full in time, the lender warms to you as well as trusting you more; late, it costs two steps of trust, not one.
 - Test: `TestPayingBackPromised`.
 - Still to come of promises: helping with a task.
+
+### Built: step 3 leftovers — a hand promised at someone's work (23 December 2026)
+
+- To someone with a workplace not your own, **Promise…** offers "I'll come and give you a hand at work tomorrow." (`promise_help`). Kept by lending them a hand at their work (`lend_a_hand.go`) before the end of tomorrow's evening, settled from the work's own event: trusted more, and warmed to. Broken when the time passes without it: trusted less.
+- With this, every promise the owner listed is built: meeting, bringing a thing, helping with a task, keeping a secret, paying back money.
+- Test: `TestAThingPromised` covers bringing and helping, kept and broken.

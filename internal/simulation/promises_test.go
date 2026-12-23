@@ -37,7 +37,7 @@ func TestPromisesToMeet(t *testing.T) {
 		k.Affection = map[string]int{other: 8}
 		b.Entities[player] = k
 		lines := b.promiseLines(player, other)
-		if len(lines) != 2 || b.actOf(lines[0].Line).key != "promise" || lines[0].Line.Topic != promiseMeet || !strings.Contains(lines[0].Words, ":") || lines[1].Line.Topic != promiseBring {
+		if len(lines) < 2 || b.actOf(lines[0].Line).key != "promise" || lines[0].Line.Topic != promiseMeet || !strings.Contains(lines[0].Words, ":") || lines[1].Line.Topic != promiseBring {
 			t.Fatalf("%+v", lines)
 		}
 		b.notePromise(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: other,
@@ -85,7 +85,11 @@ func TestPromisesToMeet(t *testing.T) {
 // by the time passing with nothing given, it costs trust.
 func TestAThingPromised(t *testing.T) {
 	t.Parallel()
-	for _, keep := range []bool{true, false} {
+	for _, run := range []struct {
+		kind string
+		keep bool
+	}{{promiseBring, true}, {promiseBring, false}, {promiseHelp, true}, {promiseHelp, false}} {
+		keep := run.keep
 		c := villageAt(t, Easy, 42)
 		b := c.town
 		var other string
@@ -98,15 +102,19 @@ func TestAThingPromised(t *testing.T) {
 		if other == "" {
 			t.Skip("no townsfolk")
 		}
-		line := SpeechLine{Intent: PromiseIntent, Topic: promiseBring, Tone: "warm"}
+		line := SpeechLine{Intent: PromiseIntent, Topic: run.kind, Tone: "warm"}
 		b.notePromise(Event{Kind: "actors_conversed", ActorID: player, Tick: c.clock.Tick(), Payload: EventPayload{Target: other, Dialogue: Exchange{Statement: line}}})
 		p := b.Entities[player].Promise
-		if p == nil || p.Kind != promiseBring || p.With != other || p.Meet <= c.clock.Tick() || b.Entities[other].Promise != nil {
+		if p == nil || p.Kind != run.kind || p.With != other || p.Meet <= c.clock.Tick() || b.Entities[other].Promise != nil {
 			t.Fatalf("%+v", p)
 		}
 		before := b.Entities[other].Trust[player]
 		if keep {
-			b.keptBringing(Event{Kind: "item_given", ActorID: player, Payload: EventPayload{HolderID: other, Target: "something"}})
+			kept := Event{Kind: "item_given", ActorID: player, Payload: EventPayload{HolderID: other, Target: "something"}}
+			if run.kind == promiseHelp {
+				kept = Event{Kind: "work_done", ActorID: player, Payload: EventPayload{WorkHelped: other}}
+			}
+			b.keptBringing(kept)
 		} else {
 			e := b.Entities[player]
 			e.Promise.Meet = c.clock.Tick()

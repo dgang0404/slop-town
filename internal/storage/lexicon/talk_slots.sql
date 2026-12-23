@@ -56,4 +56,6 @@ INSERT INTO pattern VALUES
  ('words-promise_bring','I''ll bring you a little something by tomorrow evening.|I''ll have something for you by tomorrow night. You''ll see.|Leave it with me. I''ll bring you something tomorrow.|I owe you a little something. You''ll have it by tomorrow evening.'),
  ('words-promise_bring_reply','Oh, you don''t have to.|I''ll hold you to that.|Go on, then. I''ll look forward to it.|You needn''t, but thank you.'),
  -- Paying back promised (promises.go, rich talk step 3).
- ('words-promise_repay','I''ll pay you back {when}, I promise.|You''ll have your money {when}. I promise.|I haven''t forgotten what I owe you. {when}, I promise.|I''ll settle up {when}, on my word.');
+ ('words-promise_repay','I''ll pay you back {when}, I promise.|You''ll have your money {when}. I promise.|I haven''t forgotten what I owe you. {when}, I promise.|I''ll settle up {when}, on my word.'),
+ -- A hand promised at someone's work (promises.go, rich talk step 3).
+ ('words-promise_help','I''ll come and give you a hand at work tomorrow.|Save me a job tomorrow. I''ll come and help.|I''ll lend you a hand at work tomorrow, I promise.|Tomorrow I''ll come by and help with the work.');
