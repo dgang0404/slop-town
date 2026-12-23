@@ -122,6 +122,9 @@ func (b *Town) askAboutLines(entries []NotebookEntry, speaker, listener string) 
 		}
 		had[about] = true
 		words := strings.ReplaceAll(b.phrase("talk-ask-about", "What do you know about {name}?"), "{name}", b.Entities[about].Name)
+		if b.followUp(speaker, listener, about) != nil {
+			words = b.askAgainWords(speaker, about) // follow_ups.go
+		}
 		out = append(out, DialogueChoice{Line: SpeechLine{Topic: about, Intent: AskAboutIntent, Tone: "curious"}, Words: words, Group: group, About: about})
 	}
 	return out
@@ -138,25 +141,7 @@ func (b *Town) askAboutLines(entries []NotebookEntry, speaker, listener string) 
 // someone they don't trust. Failing it, they keep it back in their own way:
 // refuse, say they couldn't say, ask why, or change the subject.
 func (b *Town) answerAbout(listener, asker, about string) (string, uint64) {
-	entries := b.Notebooks[listener]
-	words, source := "", uint64(0)
-	for i := len(entries) - 1; i >= 0; i-- {
-		e := entries[i]
-		if b.noteAbout(e) != about {
-			continue
-		}
-		line, said := b.memoryLine(e, listener, asker)
-		if said == "" {
-			continue
-		}
-		telling := e.Expression != "" || e.Condition != "" || e.Strength > 0 || e.Reported != 0
-		if words == "" || telling {
-			words, source = said, line.Source
-		}
-		if telling {
-			break
-		}
-	}
+	words, source := b.toldOf(listener, asker, about, -1)
 	name := b.Entities[about].Name
 	if words == "" {
 		return strings.ReplaceAll(b.phrase("reply-ask-about-none", "I don't know much about {name}."), "{name}", name), 0
@@ -189,6 +174,9 @@ func (b *Town) tellsAbout(listener, asker, about string) bool {
 		mods = append(mods, -2) // Someone they're fond of, to someone they don't trust.
 	}
 	mods = append(mods, -min(3, b.othersInEarshot(listener, asker))) // People nearby make them careful.
+	if b.followUp(asker, listener, about) != nil {
+		mods = append(mods, 2) // Asked again on a later day: it matters to them (follow_ups.go).
+	}
 	return b.check("ask/about/"+listener+"/"+asker+"/"+about, uint64(b.now), b.numberOf(listener, askAboutTarget), mods...)
 }
 
