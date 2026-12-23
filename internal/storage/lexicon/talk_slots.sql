@@ -40,4 +40,10 @@ INSERT INTO pattern VALUES
  -- A secret confided (confidences.go, rich talk step 4).
  ('words-secret_fond','Between us, I''m fond of {name}.|Don''t tell anyone, but I''m rather fond of {name}.|Can I tell you something? I like {name} more than I let on.|Keep this to yourself: I think the world of {name}.'),
  ('words-secret_row','Between us, I''ve fallen out with {name}, and it still rankles.|Don''t repeat this, but {name} and I aren''t speaking.|Keep it quiet: I can''t forgive {name}.|Between you and me, {name} and I had words, and I''m still sore.'),
- ('words-secret_kept','I won''t tell a soul.|That stays with me.|Your secret''s safe.|I''ll keep it to myself.|Thank you for trusting me.');
+ ('words-secret_kept','I won''t tell a soul.|That stays with me.|Your secret''s safe.|I''ll keep it to myself.|Thank you for trusting me.'),
+ -- A secret told on, or let slip to its owner (confidences.go, rich talk step 4).
+ ('words-secret_told_fond','{from} told me, between us, that they''re fond of {name}.|Don''t say I said, but {from} is sweet on {name}.|Keep this quiet: {from} likes {name} more than they let on.'),
+ ('words-secret_told_row','{from} told me, between us, that they''ve fallen out with {name}.|Don''t say I said, but {from} and {name} aren''t speaking.|Keep this quiet: {from} can''t forgive {name}.'),
+ ('words-secret_heard','Did they now?|Well, well.|I''d never have guessed.|You didn''t hear it from me, then.|Goodness. I''ll say nothing.'),
+ ('words-secret_slip_fond','{by} told me you''re fond of {name}.|I hear from {by} you''re sweet on {name}.|{by} says you like {name}. Is it true?'),
+ ('words-secret_slip_row','{by} told me you''ve fallen out with {name}.|I hear from {by} you and {name} aren''t speaking.|{by} says you can''t forgive {name}. Is it true?');

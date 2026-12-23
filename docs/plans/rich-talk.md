@@ -265,3 +265,11 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Words: `secret_fond`, `secret_row`, `secret_kept`, with plain words for older saves.
 - Test: `TestConfidingASecret`.
 - Next: telling on a secret, and finding out who told.
+
+### Built: step 4 — telling on a secret, and finding out who told (23 December 2026)
+
+- **Tell… › A secret…** passes on a secret you hold to anyone but its owner: "Kai Tanaka told me, between us, that they're fond of Ana Shah." The one told keeps it, and remembers who told them (`Secret.By`, `confidences.go`).
+- **The owner finds out who told** by catching it being retold within earshot (the same check as a date told in confidence, `hearsBreach`), or **when it comes back round**: someone who heard it second-hand, beside its owner, lets it slip: "Lina Brown told me you're fond of Ana Shah." Found out, it's a falling-out: trust drops hard (more for someone who values privacy), they cool, it's kept as a memory of a quarrel, and it's a row to make up through the "sorry" talk that exists (`loops.go`).
+- **Townsfolk gossip as gossips do:** once a day at most, a chance of their outgoing level in 48; someone who values privacy never tells on a secret, nor lets one slip.
+- Words: `secret_told_fond`, `secret_told_row`, `secret_heard`, `secret_slip_fond`, `secret_slip_row`, with plain words for older saves.
+- Test: `TestTellingOnASecret`.

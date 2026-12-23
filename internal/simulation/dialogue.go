@@ -239,8 +239,9 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		// Remarking on the eggs comes very last, so it never renumbers a line (egg_talk.go).
 		choices = append(choices, DialogueChoice{Line: EggLine, Words: b.eggWords(view.ObserverID)})
 	}
-	choices = append(choices, b.promiseLines(view.ObserverID, listener)...) // promises.go
-	choices = append(choices, b.confideLines(view.ObserverID, listener)...) // confidences.go
+	choices = append(choices, b.promiseLines(view.ObserverID, listener)...)    // promises.go
+	choices = append(choices, b.confideLines(view.ObserverID, listener)...)    // confidences.go
+	choices = append(choices, b.tellSecretLines(view.ObserverID, listener)...) // confidences.go
 	for _, choice := range b.hobbyLines(view.ObserverID, listener) {
 		// Asking about a hobby, or answering an invitation, comes last too (hobby_share.go).
 		choices = append(choices, choice)
@@ -581,6 +582,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		}
 	case SecretIntent:
 		x.Statement, x.Reply = line, b.secretKeptReply(listener) // confidences.go
+	case TellSecretIntent:
+		x.Statement, x.Reply = line, b.secretHeardReply(listener)
 	case LieIntent:
 		caught := b.seesThrough(listener, speaker, line.Topic) // lies_told.go
 		x.Statement, x.Reply, x.Delivery = line, b.lieReply(listener, caught), "believed"
