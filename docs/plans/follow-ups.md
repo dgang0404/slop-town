@@ -230,3 +230,5 @@ From the owner's play: "Ama Bianchi's lips are pressed thin. Anya Castillo's bro
 - **A clue to the cause, now and then.** The face sometimes comes with something to see that points at the cause (glancing back at a shop, a letter in hand), from what made them feel so.
 - **Fewer faces, only when it matters.** A face is shown when the feeling is strong or the person is someone the player knows, not for everyone passed.
 Built with the words jobs, as a follow-up: before slang and emojis.
+
+- **Built: fewer faces (23 December 2026).** A face shows to anyone only when the feeling is strong (`faceStrong`, the second of three steps); a milder one shows only to someone who knows the person, by having known them before or been introduced (`faceTold`, `faces.go`). The same for townsfolk: a face not told is not remembered (`noticeExpressions`). A snort of laughter still shows to anyone. `TestMildFacesAreForThoseWhoKnowThem`; the two older face tests now use a strong feeling, since they watch strangers.

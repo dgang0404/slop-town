@@ -117,3 +117,12 @@ func (b *Town) FaceWaysOf(id string) []string {
 	}
 	return ways
 }
+
+// A face is told when it matters (owner, 23 December 2026): a feeling this
+// strong shows to anyone, a milder one only to someone who knows the person.
+// The same for townsfolk and the player: a face not told isn't remembered.
+const faceStrong = 2
+
+func (b *Town) faceTold(watcher, id string, e SpatialEntity) bool {
+	return max(e.Embarrassed, e.Irritated, e.Pleased) >= faceStrong || b.knewBefore(watcher, id) || b.introducedTo(watcher, id)
+}
