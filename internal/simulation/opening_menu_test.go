@@ -61,10 +61,13 @@ func TestTheActMenu(t *testing.T) {
 		t.Fatal("lines were lost or added", len(got), len(all), why)
 	}
 	fixed := []string{"Greet…", "Ask…", "Tell…", "Answer…", "Chat…", "Offer…", "Promise…", "Apologise…", "Joke…", "Tease…", "Confide…", "Lie…", "Warn…", "Invite…", "Disagree…"}
+	for i := range fixed {
+		fixed[i] = b.spelled(fixed[i], b.region()) // A Midwest town's spelling (region.go).
+	}
 	if !slices.Equal(order, fixed) {
 		t.Fatal("the acts aren't in their order:", order)
 	}
-	if !why["Apologise…"] || !why["Confide…"] || !why["Promise…"] || !why["Lie…"] || !why["Warn…"] || len(why) != 5 {
+	if !why[b.spelled("Apologise…", b.region())] || !why["Confide…"] || !why["Promise…"] || !why["Lie…"] || !why["Warn…"] || len(why) != 5 {
 		t.Fatal("an empty act doesn't say why:", why)
 	}
 }

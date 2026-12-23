@@ -31,7 +31,7 @@ func TestCameToSeeSaysWhy(t *testing.T) {
 		t.Fatal("with nothing to tell or ask, they didn't come to chat:", why, words)
 	}
 	b.Quests = append(b.Quests, Quest{ID: "test-favour", Giver: seeker, Want: "x"})
-	if words, why = b.cameToSeeWords(c.scope, seeker, player); why != seekForFavour || !strings.Contains(words, "favour") || cameAbout(why) != HelpLine {
+	if words, why = b.cameToSeeWords(c.scope, seeker, player); why != seekForFavour || !strings.Contains(words, b.spelled("favour", b.region())) || cameAbout(why) != HelpLine {
 		t.Fatal("with a favour to ask, they didn't ask it:", why, words)
 	}
 	b.Quests[len(b.Quests)-1].Told = []string{player}
