@@ -73,4 +73,17 @@ INSERT INTO pattern VALUES
  -- Teasing about a topic, and in-jokes brought back (humour.go, rich talk step 5).
  ('words-tease_work','Still at {place}? They''ll be putting your name over the door.|Do they ever let you out of {place}, or is this a day off?|I hear {place} would fall down without you. Is that true, or did you say it?|Off to {place} again? You must love it there.'),
  ('words-tease_rain','Did you swim here?|You look like you walked here through the river.|Is it raining, or have you just washed?|Lovely weather for ducks, and here you are.'),
- ('words-in_joke','I still laugh about the other day, you know.|Every time I think of the other day, I start again.|You know what you said the other day? I can''t get it out of my head.|I told myself I wouldn''t bring up the other day. I lied.');
+ ('words-in_joke','I still laugh about the other day, you know.|Every time I think of the other day, I start again.|You know what you said the other day? I can''t get it out of my head.|I told myself I wouldn''t bring up the other day. I lied.'),
+ -- Free lines: the words townsfolk pick out, and how they answer (free_lines.go, rich talk step 6).
+ ('words-scan_thanks','thanks|thank|cheers|grateful|ta'),
+ ('words-scan_sorry','sorry|apologise|apologize|forgive|apologies'),
+ ('words-scan_warm','love|lovely|glad|happy|kind|great|wonderful|nice|good|friend|lucky|beautiful'),
+ ('words-scan_cross','hate|stupid|idiot|angry|annoying|rubbish|awful|shut|useless|fool'),
+ ('words-free_lost_quiet','Mm.|Oh. Right.|I see.|Yes. Well.'),
+ ('words-free_lost_outgoing','Sorry, what was that?|You''ve lost me there.|Come again?|I didn''t quite follow you.'),
+ ('words-free_thanks_back','You''re welcome.|Any time.|Oh, it was nothing.|Don''t mention it.'),
+ ('words-free_sorry_back','Thank you for saying so.|That''s all right.|Let''s say no more about it.'),
+ ('words-free_warm_back','That''s kind of you.|Oh, you''re sweet.|Well, that''s nice to hear.|You''ve made my day.'),
+ ('words-free_cross_back','There''s no call for that.|Steady on.|I don''t think I deserved that.|Well. Charming.'),
+ ('words-free_heard','Is that so?|Really?|Well I never.|You don''t say.'),
+ ('words-free_heard_about','About {name}? Is that so?|{name}? Well I never.|I didn''t know that about {name}.');

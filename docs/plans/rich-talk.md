@@ -349,3 +349,20 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - The base town is unchanged; children are left out, as with all drink. The same for the player and the townsfolk.
 - Test: `TestDrinkAndHumour`. Also recorded in `docs/plans/humour.md`, step 6.
 - With this, step 5 is built. Next: step 6, free lines.
+
+### Built: step 6 — free lines, the simulation's side (23 December 2026)
+
+- **How many.** A player gets 0 to 3 free lines a town day (`freeMost`, `free_lines.go`): a seeded 0 or 1 for the day, and one more each for a strong mood, being outgoing (as they are now, drink included), and something that has stirred them (pleased, irritated or embarrassed). Townsfolk speak by their lists and take none. Each holds at most 280 characters (`freeLineLen`), printable text only.
+- **How it's said.** A speak proposal whose line carries the marker: `Intent` "free", the act as its topic (ask, tell, thank, apologise, joke, greet, promise, confide, warn, invite, agree, disagree, or none) and an optional tone (warm, plain, low, cross, teasing); the words go in `Said`, kept as said in the event, so they're overheard as any talk is.
+- **How townsfolk make sense of it**, by the marker and a scan of the words against word lists (`scan_thanks`, `scan_sorry`, `scan_warm`, `scan_cross`, and the names of people the listener knows):
+  - cross words or tone: "There's no call for that." They cool and are irritated.
+  - thanks: "You're welcome." Warmed.
+  - sorry: "Thank you for saying so." Heard kindly, but it makes up no row; that takes Apologise….
+  - asked about someone they know by name: they answer as if asked about them under Ask….
+  - told about someone they know by name: "About Kai Tanaka? Is that so?"
+  - a joke: lands or falls flat by their humour.
+  - warm words or tone: "That's kind of you." Warmed.
+  - anything else they can't make out: "Mm." from the introverted, "Sorry, what was that?" from the outgoing.
+- Later, with the multiplayer server: other players see the exact words, filtered by the server's settings, with a way to report a line.
+- Test: `TestFreeLines`.
+- Next: the terminal's command for saying a free line.

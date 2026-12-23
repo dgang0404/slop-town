@@ -303,6 +303,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.noteToldOn(*event)
 		b.noteMissed(*event)    // follow_ups.go
 		b.noteWarning(*event)   // warnings.go
+		b.noteFreeLine(*event)  // free_lines.go
 		b.noteHobbyShow(*event) // hobby_show.go
 	}
 	if event.Kind == "walked_out" {
