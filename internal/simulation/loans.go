@@ -44,6 +44,7 @@ type Debt struct {
 	Amount           int64 // Still owed.
 	Day, Due         int64 // Lent on, and due by.
 	Late             bool  `json:",omitempty"` // The lender's trust has already gone down for it.
+	Promised         bool  `json:",omitempty"` // The borrower promised, face to face, to pay it back by the day (promises.go).
 }
 
 func (b *Town) loanAmount() int64 {
@@ -141,6 +142,9 @@ func (b *Town) paidBack(borrower, lender string, amount int64, tick int64) {
 	}
 	if !b.Debts[i].Late && townDay(tick) <= b.Debts[i].Due {
 		b.trustMore(lender, borrower) // Paid as promised.
+		if b.Debts[i].Promised {
+			b.warmTo(lender, borrower) // And they'd said so to their face (promises.go).
+		}
 	}
 	b.Debts = slices.Delete(b.Debts, i, i+1)
 	if len(b.Debts) == 0 {
@@ -160,7 +164,11 @@ func (b *Town) loanRounds(tick int64) {
 		if !d.Late && day > d.Due {
 			b.Debts = slices.Clone(b.Debts)
 			b.Debts[i].Late = true
-			b.trustLess(d.Lender, d.Borrower, 1)
+			steps := 1
+			if d.Promised {
+				steps++ // A promise to pay it back, broken (promises.go).
+			}
+			b.trustLess(d.Lender, d.Borrower, steps)
 		}
 		r, l := b.Entities[d.Borrower], b.Entities[d.Lender]
 		if d.Borrower == b.playerID() || !r.aware() || !l.aware() || r.Money <= b.minutesOf(d.Borrower, shopperKeeps) ||

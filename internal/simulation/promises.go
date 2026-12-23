@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -31,11 +32,12 @@ const (
 	PromiseIntent = "promise"
 	promiseMeet   = "meet"
 	promiseBring  = "bring"
+	promiseRepay  = "repay"
 )
 
 var promiseMeetTarget = seededNumber{"agree to meet", 8, 13} // The number to beat, for each listener, to agree to meet.
 
-var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken", "words-promise_bring", "words-promise_bring_reply"}
+var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken", "words-promise_bring", "words-promise_bring_reply", "words-promise_repay"}
 
 // promiseMeetAt is when a meeting promised now would be: twenty minutes to
 // an hour and a half on, on the five minutes, as a hobby meeting's.
@@ -61,7 +63,39 @@ func (b *Town) promiseLines(speaker, listener string) []DialogueChoice {
 	if b.hasWordList("promise_bring") {
 		bring = b.fillSlots("{~promise_bring}", "promise/bring/"+speaker+"/"+listener+"/"+strconv.FormatInt(b.now, 10))
 	}
-	return append(lines, DialogueChoice{Line: SpeechLine{Intent: PromiseIntent, Topic: promiseBring, Tone: "warm"}, Words: bring})
+	lines = append(lines, DialogueChoice{Line: SpeechLine{Intent: PromiseIntent, Topic: promiseBring, Tone: "warm"}, Words: bring})
+	if i := b.owed(listener, speaker); i >= 0 && !b.Debts[i].Promised && b.Debts[i].Due >= townDay(b.now) {
+		lines = append(lines, DialogueChoice{Line: SpeechLine{Intent: PromiseIntent, Topic: promiseRepay, Tone: "plain"}, Words: b.repayWords(speaker, b.Debts[i].Due)})
+	}
+	return lines
+}
+
+// Paying back promised (step 3's leftovers; owner's answer: pay back money).
+// Owing someone, you can promise to their face to pay them back by the day
+// it's due: "I'll pay you back by tomorrow, I promise." The loan settles it
+// as before (loans.go), a step further each way: paid in time, they warm to
+// you as well as trusting you more; late, it costs two steps of trust, not one.
+
+func (b *Town) repayWords(speaker string, due int64) string {
+	when := "by tomorrow"
+	if days := due - townDay(b.now); days <= 0 {
+		when = "by tonight"
+	} else if days > 1 {
+		when = "within " + []string{"", "", "two", "three", "four", "five", "six", "seven"}[min(days, 7)] + " days"
+	}
+	said := "I'll pay you back {when}, I promise."
+	if b.hasWordList("promise_repay") {
+		said = b.fillSlots("{~promise_repay}", "promise/repay/"+speaker+"/"+strconv.FormatInt(b.now, 10))
+	}
+	return strings.ReplaceAll(said, "{when}", when)
+}
+
+// promiseToRepay marks a loan promised.
+func (b *Town) promiseToRepay(borrower, lender string) {
+	if i := b.owed(lender, borrower); i >= 0 {
+		b.Debts = slices.Clone(b.Debts)
+		b.Debts[i].Promised = true
+	}
 }
 
 // A thing promised (step 3's leftovers; owner's answer: bring or give a
@@ -145,6 +179,10 @@ func (b *Town) notePromise(event Event) {
 		return
 	}
 	speaker, listener := event.ActorID, event.Payload.Target
+	if x.Statement.Topic == promiseRepay {
+		b.promiseToRepay(speaker, listener)
+		return
+	}
 	if x.Statement.Topic == promiseBring {
 		e := b.Entities[speaker]
 		e.Promise = &Promise{With: listener, Kind: promiseBring, Meet: b.bringDue(event.Tick), Coming: true}

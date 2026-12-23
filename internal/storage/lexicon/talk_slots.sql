@@ -54,4 +54,6 @@ INSERT INTO pattern VALUES
  ('words-lie_found_passed','I hear you''ve been saying you saw {name} {claim}. It isn''t true.|You told people {name} did {claim}. They didn''t.|That story about {name} going round? It started with you, and it isn''t true.'),
  -- A thing promised (promises.go, rich talk step 3).
  ('words-promise_bring','I''ll bring you a little something by tomorrow evening.|I''ll have something for you by tomorrow night. You''ll see.|Leave it with me. I''ll bring you something tomorrow.|I owe you a little something. You''ll have it by tomorrow evening.'),
- ('words-promise_bring_reply','Oh, you don''t have to.|I''ll hold you to that.|Go on, then. I''ll look forward to it.|You needn''t, but thank you.');
+ ('words-promise_bring_reply','Oh, you don''t have to.|I''ll hold you to that.|Go on, then. I''ll look forward to it.|You needn''t, but thank you.'),
+ -- Paying back promised (promises.go, rich talk step 3).
+ ('words-promise_repay','I''ll pay you back {when}, I promise.|You''ll have your money {when}. I promise.|I haven''t forgotten what I owe you. {when}, I promise.|I''ll settle up {when}, on my word.');

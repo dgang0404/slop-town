@@ -299,3 +299,10 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - **Kept** by any gift from them to the one promised before the end of tomorrow's evening, flowers turned down included: trusted more, and warmed to. **Broken** when the time passes with nothing given: trusted less. Settled from the gift's own event, whichever way it's given (`keptBringing`, called for every event in `notebook.go`).
 - Test: `TestAThingPromised`; `TestPromisesToMeet` updated for the second line.
 - Still to come of promises: helping with a task, paying back money.
+
+### Built: step 3 leftovers — paying back promised (23 December 2026)
+
+- Owing someone, **Promise…** offers "I'll pay you back by tomorrow, I promise." (or "by tonight", "within three days", from the loan's own due day; `promise_repay`). Promised once per loan (`Debt.Promised`, `loans.go`).
+- The loan settles it as before, a step further each way: paid in full in time, the lender warms to you as well as trusting you more; late, it costs two steps of trust, not one.
+- Test: `TestPayingBackPromised`.
+- Still to come of promises: helping with a task.
