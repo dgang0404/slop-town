@@ -82,6 +82,9 @@ type Purpose struct {
 	// A decision's only (big_decision.go).
 	Decides int64          `json:",omitempty"` // When they make up their mind.
 	Sway    map[string]int `json:",omitempty"` // Who has said what: 1 for the change, -1 for leaving things be.
+	// A shop closed for good (shop_reopen.go).
+	Reopens  int64  `json:",omitempty"` // When somebody new may take it on.
+	Reopened string `json:",omitempty"` // Who did.
 }
 
 func (p Purpose) about(id string) bool { return id == p.Keeper || id == p.Other }
@@ -560,6 +563,10 @@ func (b *Town) purposeRounds(tick int64) {
 	for i, p := range b.Purposes {
 		if p.Kind == purposeDecision && p.Ended == "" && tick >= p.Decides {
 			b.decide(i, tick)
+			continue
+		}
+		if p.Kind == purposeDecision && p.Ended == endedChanged && p.Reopens != 0 && p.Reopened == "" && tick >= p.Reopens {
+			b.reopen(i, tick) // shop_reopen.go
 			continue
 		}
 		if p.Kind == purposeDebt && p.Ended == "" && b.owed(p.Other, p.Keeper) < 0 {

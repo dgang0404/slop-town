@@ -147,6 +147,9 @@ func (b *Town) decide(i int, tick int64) {
 			b.warmTo(p.Other, p.Keeper)
 		} else {
 			b.Businesses[j].Shut = true
+			b.changePurpose(i, func(p *Purpose) {
+				p.Reopens = b.reopenTick(fmt.Sprint("purpose/", i, "/reopens"), tick, reopenLeast, reopenMost)
+			})
 		}
 	}
 	b.changePurpose(i, func(p *Purpose) { p.Ended, p.EndTick = how, tick })
@@ -166,5 +169,5 @@ func (b *Town) validDecision(p Purpose) error {
 			return fmt.Errorf("invalid say in %q for %q", p.Story, id)
 		}
 	}
-	return nil
+	return b.validReopening(p) // shop_reopen.go
 }

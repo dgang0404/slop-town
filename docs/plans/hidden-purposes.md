@@ -76,7 +76,7 @@ Code: `big_decision.go`.
 - **What happens:** the shop really does close for good, change hands or stay as it was. The sign on the door says which, and the keeper will talk about it.
 - **Limits:** only shops one person keeps alone are in it, and only a shop that sells no food can close.
 
-Not built: a closed shop doesn't reopen under somebody new, and its keeper doesn't look for other work. Both belong with jobs (roadmap step 6).
+Not built at first: a closed shop reopening under somebody new, and its keeper looking for other work. Both built with jobs, roadmap step 6's leftovers, 23 December 2026 ([workplaces](workplaces-and-economy.md#roadmap-step-6s-leftovers-23-december-2026)).
 
 ### Checks on the finished branch, 18 December 2026
 

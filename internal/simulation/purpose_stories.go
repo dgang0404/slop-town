@@ -149,6 +149,9 @@ var oldDaysPhraseIDs = func() []string {
 			for _, part := range []string{swayKeep, swayChange, "after-" + endedKept, "after-" + endedChanged, "sign-" + endedKept, "sign-" + endedChanged} {
 				ids = append(ids, storyPrefix[s.kind]+s.id+"-"+part)
 			}
+			if s.id != "handon" { // Only a shop closed for good opens again (shop_reopen.go).
+				ids = append(ids, storyPrefix[s.kind]+s.id+"-sign-reopened")
+			}
 		}
 	}
 	return ids
