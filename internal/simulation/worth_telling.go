@@ -5,7 +5,7 @@ package simulation
 // each other about other people are the most trivial things, like I saw this
 // person sit down; it needs to be like seeing someone do a hobby or get a bug
 // at least"). News offered unasked, by townsfolk to each other and by the
-// player under Tell, has to be worth telling: a hobby, a show or a game, a
+// player under Tell, has to be worth telling: a hobby, a bug caught, a show or a game, a
 // feeling on a face, how someone said they were (unless fine), a fall, a fight, a kindness,
 // an arrest, the dead, someone hiding, and what someone else told of such
 // things. Sitting down, opening a door, walking off, taking and putting
@@ -29,7 +29,7 @@ func (b *Town) worthTelling(e NotebookEntry) bool {
 		return true
 	}
 	switch e.Action {
-	case SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial, SightBody, ActionHide:
+	case SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial, SightBody, ActionHide, SightBugCatch:
 		return true
 	}
 	return false

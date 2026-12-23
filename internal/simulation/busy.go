@@ -29,6 +29,10 @@ func (b *Town) doing(id string, e SpatialEntity) string {
 	if e.BusyWith == "" || e.BusyUntil < b.now {
 		bz := b.businessOn(e.Placement.Cell.FloorID)
 		switch {
+		case e.Collecting != nil && (e.Collecting.Caught != "" || e.Collecting.Until >= b.now):
+			return b.doingWords(id, "bugs") // A bug spotted, or one in hand (bug_catches.go).
+		case b.watching(id, b.now) != nil:
+			return b.doingWords(id, "wildlife") // wildlife_watch.go
 		case bz != nil && worksAt(bz, id) || b.atWork(e.Placement.Cell) && b.onShift(id):
 			return b.doingWords(id, "work")
 		case e.Seated:

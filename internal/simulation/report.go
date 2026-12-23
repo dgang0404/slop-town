@@ -11,7 +11,7 @@ func (e NotebookEntry) isObservation() bool {
 		return true // Shows and games, which those who were there share (shared_events.go).
 	}
 	switch e.Action {
-	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove, SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial, SightBody:
+	case ActionRest, ActionOpen, ActionClose, ActionKnock, ActionHarvest, ActionTake, ActionPut, ActionDrop, ActionHide, SightHandMovement, ActionListen, ActionGoOut, ActionGoHome, ActionMove, SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial, SightBody, SightBugCatch:
 		return true
 	}
 	return false
@@ -71,6 +71,9 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	}
 	if fact.Action == SightBurial {
 		return b.burialPhrase(fact) // funeral.go
+	}
+	if fact.Action == SightBugCatch {
+		return b.fillPhrase("observed-bug-catch", who+" catch a bug", map[string]string{"who": who}) // bug_catches.go
 	}
 	if fact.Action == SightFall {
 		// “Alma Delacroix fall, with Wei Vasquez beside them” (fear.go).

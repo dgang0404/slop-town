@@ -17,7 +17,12 @@ type BugCatch struct {
 	Collection []string
 }
 
-var catchIDs = []string{"bug-caught", "bug-escaped", "bug-released", "bug-held", "bug-saved", "bug-collection", "bug-gone", "bug-witness-look", "bug-witness-catch", "bug-witness-release", "bug-witness-hold"}
+var catchIDs = []string{"observed-bug-catch", "bug-caught", "bug-escaped", "bug-released", "bug-held", "bug-saved", "bug-collection", "bug-gone", "bug-witness-look", "bug-witness-catch", "bug-witness-release", "bug-witness-hold"}
+
+// SightBugCatch is seeing someone catch a bug: news worth telling (owner,
+// 22 December 2026: "seeing someone do a hobby or get a bug at least";
+// worth_telling.go).
+const SightBugCatch ActionKind = "caught_bug"
 
 func bugTool(name string) bool { return name == "bug net" || name == "bug jar" }
 func (b *Town) bugKit(id string) (net, jar bool) {
