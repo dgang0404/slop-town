@@ -139,10 +139,14 @@ var sideNamePrefixes = []string{"Back", "Little", "Upper", "Lower"}
 // sideStreetNameList is every name a side street can take.
 func (b *Town) sideStreetNameList() []NameEntry {
 	names := slices.Clone(b.streetNameList())
-	if b.Content == nil || len(b.Content.StreetNames) == 0 {
-		names = append(names, sideStreetNames...)
+	prefixes := sideNamePrefixes
+	if b.region() == regionMidwest {
+		prefixes = midwestNamePrefixes // region.go
 	}
-	for _, prefix := range sideNamePrefixes {
+	if b.Content == nil || len(b.Content.StreetNames) == 0 {
+		names = append(names, regional(b, sideStreetNames, sideStreetNames, midwestSideStreetNames)...)
+	}
+	for _, prefix := range prefixes {
 		for _, n := range b.streetNameList() {
 			names = append(names, NameEntry{ID: strings.ToLower(prefix) + "-" + n.ID, Name: prefix + " " + n.Name})
 		}

@@ -343,19 +343,20 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, storyPullPhraseIDs...)
 	ids = append(ids, hobbyPhraseIDs...)
 	ids = append(ids, hobbyPracticePhraseIDs...)
-	ids = append(ids, busyPhraseIDs...) // busy.go
-	ids = append(ids, overheardIDs...)  // overheard_talk.go
-	ids = append(ids, keepBackIDs...)   // talk_topics.go
-	ids = append(ids, followUpIDs...)   // follow_ups.go
-	ids = append(ids, missedIDs...)     // follow_ups.go
-	ids = append(ids, warnIDs...)       // warnings.go
-	ids = append(ids, wrongIDs...)      // wrong.go
-	ids = append(ids, emojiIDs...)      // emoji.go
-	ids = append(ids, teaseIDs...)      // humour.go
-	ids = append(ids, freeIDs...)       // free_lines.go
-	ids = append(ids, promiseIDs...)    // promises.go
-	ids = append(ids, lieIDs...)        // lies_told.go
-	ids = append(ids, secretIDs...)     // confidences.go
+	ids = append(ids, busyPhraseIDs...)                                // busy.go
+	ids = append(ids, overheardIDs...)                                 // overheard_talk.go
+	ids = append(ids, keepBackIDs...)                                  // talk_topics.go
+	ids = append(ids, followUpIDs...)                                  // follow_ups.go
+	ids = append(ids, missedIDs...)                                    // follow_ups.go
+	ids = append(ids, warnIDs...)                                      // warnings.go
+	ids = append(ids, wrongIDs...)                                     // wrong.go
+	ids = append(ids, "words-midwest_spelling", "words-yeah_no_means") // region.go
+	ids = append(ids, emojiIDs...)                                     // emoji.go
+	ids = append(ids, teaseIDs...)                                     // humour.go
+	ids = append(ids, freeIDs...)                                      // free_lines.go
+	ids = append(ids, promiseIDs...)                                   // promises.go
+	ids = append(ids, lieIDs...)                                       // lies_told.go
+	ids = append(ids, secretIDs...)                                    // confidences.go
 	ids = append(ids, hobbySharePhraseIDs...)
 	ids = append(ids, hobbyShowPhraseIDs...)
 	ids = append(ids, euchrePhraseIDs...)
@@ -507,7 +508,7 @@ func (b *Town) phrase(id, fallback string) string {
 // phraseWith is the catalog's line with its word slots filled (word_slots.go),
 // seeded on the line, the values going into its other slots, and the day.
 func (b *Town) phraseWith(id, fallback string, vars map[string]string) string {
-	return b.wordsAt(b.phraseBody(id, fallback), id, vars, wordMoment{tick: b.now})
+	return b.spelled(b.wordsAt(b.phraseBody(id, fallback), id, vars, wordMoment{tick: b.now}), b.region()) // region.go
 }
 
 // phraseBody is the catalog's phrase for id, or the fallback where the

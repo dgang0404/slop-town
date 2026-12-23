@@ -17,8 +17,8 @@ func TestEveryEraFillsEverySlot(t *testing.T) {
 	for setting, era := range settings {
 		town := *b
 		town.Era, town.Setting = era, setting
-		for _, climate := range Climates() {
-			town.Climate = climate
+		for i, climate := range Climates() {
+			town.Climate, town.Region = climate, Regions()[i%len(Regions())]
 			for slot, words := range town.Words {
 				fits := 0
 				for _, w := range words {
@@ -28,9 +28,12 @@ func TestEveryEraFillsEverySlot(t *testing.T) {
 					if e := w.Tags["era"]; e != "" && e != era && town.fitsWord(w, wordMoment{tick: 1}) {
 						t.Fatal(setting, "a word from another era fits:", slot, w.Word)
 					}
+					if r := w.Tags["region"]; r != "" && r != town.region() && town.fitsWord(w, wordMoment{tick: 1}) {
+						t.Fatal(town.region(), "a word from another region fits:", slot, w.Word)
+					}
 				}
 				if fits == 0 && !strings.Contains(slot, "scenery") && !hasOnlyTaggedFor(words, "mood", "nature", "place", "season", "weather") {
-					t.Errorf("%s, %s: nothing fits %s", setting, climate, slot)
+					t.Errorf("%s, %s, %s: nothing fits %s", setting, climate, town.region(), slot)
 				}
 			}
 		}

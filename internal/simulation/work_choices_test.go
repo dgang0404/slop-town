@@ -63,7 +63,7 @@ func TestWorkHasMomentsOfItsOwn(t *testing.T) {
 			score, said := 0, ""
 			for step := 0; prompt != ""; step++ {
 				q := e.Choice
-				if len(q.Options) != 2 || seen[q.Options[0]] || seen[q.Options[1]] || !strings.Contains(prompt, q.Options[0]) {
+				if len(q.Options) != 2 || seen[q.Options[0]] || seen[q.Options[1]] || !strings.Contains(prompt, b.spelled(q.Options[0], b.region())) { // A Midwest town's spelling (region.go).
 					t.Fatal(row.ID, d.Action, prompt)
 				}
 				seen[q.Options[0]], seen[q.Options[1]] = true, true

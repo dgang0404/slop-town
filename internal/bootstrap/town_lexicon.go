@@ -48,6 +48,9 @@ func init() {
 		if setup.Settings == nil {
 			setup.Settings = lexicon.Settings
 		}
+		if setup.RegionPlaces == nil {
+			setup.RegionPlaces = lexicon.RegionPlaces
+		}
 		if setup.VeganFood == nil {
 			setup.VeganFood = lexicon.VeganFood
 		}

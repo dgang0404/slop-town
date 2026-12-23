@@ -434,6 +434,7 @@ type Town struct {
 	residentIndex        map[string]int              // Where each person's home is in Homes, by who lives there (home.go); not saved.
 	residentsIndexed     int                         // How many homes that index was made from.
 	planCache            map[int]streetPlan          // The main street laid out, by its stations (street_plan.go); not saved.
+	spellings            *speller                    // A Midwest speaker's spelling, read once (region.go); not saved.
 	lawOfficers          []int                       // The townsfolk the law takes on, while a town is made (law.go).
 	homeKind             string                      // The player's home to come, while a town is made, so the street keeps it a plot (street.go).
 	homePlot             *plot                       // That plot, until the home is built on it (home.go).
@@ -482,6 +483,9 @@ type Town struct {
 	Shadow               *ShadowRates                `json:",omitempty"`
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
+	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
+	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
+	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
 	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities             map[string]SpatialEntity
@@ -544,7 +548,14 @@ type TownSetup struct {
 	// settings, and Climate cold, temperate, hot, dry or wet; the seed picks
 	// whichever is empty (setting_era.go, scenery.go).
 	Era, Setting, Climate string
-	noPlaces              []string // The kinds of place it doesn't have.
+	// Region is english or midwest, or empty for the seed's (region.go), and
+	// RegionPlaces the places' names in each region but England's.
+	Region       string
+	RegionPlaces func() (map[string][]catalog.SettingPlace, error)
+	// TalkMix is talkLocal or talkMixed, and GrewUp the region the player
+	// grew up in, or empty for the town's (region.go).
+	TalkMix, GrewUp string
+	noPlaces        []string // The kinds of place it doesn't have.
 	// Content is the lists from content packs, made by ComposeContent. Nil
 	// keeps the base game's.
 	Content *TownContent

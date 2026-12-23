@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 
@@ -32,6 +33,10 @@ func (b *Town) inSetting(setup TownSetup, kinds []BusinessKind) ([]BusinessKind,
 		return nil, err
 	}
 	if err := b.pickClimate(setup.Climate); err != nil { // scenery.go
+		return nil, err
+	}
+	regionNames, err := b.pickRegion(setup) // region.go
+	if err != nil {
 		return nil, err
 	}
 	// The era or setting asked for in the new-game menu, if one was.
@@ -75,6 +80,9 @@ func (b *Town) inSetting(setup TownSetup, kinds []BusinessKind) ([]BusinessKind,
 		k, ok := byKind[p.Kind]
 		if !ok {
 			return nil, fmt.Errorf("setting %q has unknown place %q", s.ID, p.Kind)
+		}
+		if r, ok := regionNames[p.Kind]; ok { // The setting's own names win.
+			k.Name, k.Job = cmp.Or(r.Name, k.Name), cmp.Or(r.Job, k.Job)
 		}
 		if p.Name != "" {
 			k.Name = p.Name
