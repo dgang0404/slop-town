@@ -83,6 +83,7 @@ type VisibleDetail struct {
 	Cell                           CellPosition
 	Line                           string `json:",omitempty"` // The sentence that says where they are.
 	Calm                           bool   `json:",omitempty"` // Their face shows nothing wrong: pleased, relieved or in good spirits.
+	Doing                          string `json:",omitempty"` // What they're plainly busy with this minute, worded (busy.go).
 }
 
 // ChoiceLocation keeps a bearing when disambiguating several visible namesakes.
@@ -549,6 +550,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	slices.Sort(nearby)
 	var people []seenPerson
+	doingAt, doingWho := map[string]int{}, map[string][]string{} // Who's doing what, said once for all (busy.go).
 	for _, id := range nearby {
 		if id == actorID {
 			continue
@@ -629,6 +631,15 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			}
 			lines = append(lines, detail.Recognition)
 		}
+		if id != actorID {
+			if detail.Doing = b.doing(id, e); detail.Doing != "" {
+				if _, ok := doingAt[detail.Doing]; !ok {
+					doingAt[detail.Doing] = len(lines)
+					lines = append(lines, "")
+				}
+				doingWho[detail.Doing] = append(doingWho[detail.Doing], capitalFirst(label))
+			}
+		}
 		if e.ReliefTurns == b.reliefLength() {
 			name := e.Name
 			detail.Expression = b.fillPhrase("scene-shoulders-relaxed", "The "+name+"'s shoulders look relaxed.",
@@ -665,6 +676,14 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		*tile = strings.TrimPrefix(*tile, ".") + glyph
 		if e.Kind == Actor {
 			people = append(people, seenPerson{id: id, state: state, at: pos})
+		}
+	}
+	for what, i := range doingAt {
+		who := doingWho[what]
+		lines[i] = b.fillPhrase("scene-doing", who[0]+" is "+what+".", map[string]string{"name": who[0], "doing": what})
+		if len(who) > 1 {
+			names := strings.Join(who[:len(who)-1], ", ") + " and " + who[len(who)-1]
+			lines[i] = b.fillPhrase("scene-doing-many", names+" are "+what+".", map[string]string{"names": names, "doing": what})
 		}
 	}
 	view.People = b.tagPeople(tiles, at, people) // map_tags.go
