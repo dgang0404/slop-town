@@ -434,6 +434,7 @@ type Town struct {
 	residentIndex        map[string]int              // Where each person's home is in Homes, by who lives there (home.go); not saved.
 	residentsIndexed     int                         // How many homes that index was made from.
 	planCache            map[int]streetPlan          // The main street laid out, by its stations (street_plan.go); not saved.
+	spellings            *speller                    // A Midwest speaker's spelling, read once (region.go); not saved.
 	lawOfficers          []int                       // The townsfolk the law takes on, while a town is made (law.go).
 	homeKind             string                      // The player's home to come, while a town is made, so the street keeps it a plot (street.go).
 	homePlot             *plot                       // That plot, until the home is built on it (home.go).

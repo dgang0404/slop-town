@@ -285,7 +285,7 @@ func agree(article, word string) string {
 }
 
 func (b *Town) lineAt(id, fallback string, vars map[string]string, m wordMoment) string {
-	return b.dropTheBeforeNames(fillVars(b.wordsAt(b.phraseBody(id, fallback), id, vars, m), vars), vars)
+	return b.spelled(b.dropTheBeforeNames(fillVars(b.wordsAt(b.phraseBody(id, fallback), id, vars, m), vars), vars), b.grewUp(m.person)) // region.go
 }
 
 var tracedSlot = regexp.MustCompile(`\{~?[a-zA-Z0-9_:-]+\}`)

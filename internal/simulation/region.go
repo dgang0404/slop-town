@@ -4,7 +4,9 @@ package simulation
 import (
 	"cmp"
 	"fmt"
+	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
@@ -145,6 +147,64 @@ func (b *Town) grewUp(id string) string {
 		return town
 	}
 	return others[(roll/incomerOutOf)%uint64(len(others))]
+}
+
+// A Midwest speaker spells the American way and says a few everyday words
+// their own way (color, neighbor, sidewalk, mom), from the catalog's list
+// "midwest_spelling", phrases first; narration takes the town's region.
+type speller struct {
+	phrases *strings.Replacer
+	words   map[string]string
+}
+
+var spellWord = regexp.MustCompile(`[A-Za-z]+`)
+
+func (b *Town) spelled(text, region string) string {
+	if region != regionMidwest || text == "" {
+		return text
+	}
+	if b.spellings == nil {
+		sp := &speller{words: map[string]string{}}
+		var phrases []string
+		if b.hasWordList("midwest_spelling") {
+			for _, pair := range b.wordList("midwest_spelling") {
+				from, to, ok := strings.Cut(pair, "=")
+				if !ok {
+					continue
+				}
+				if strings.Contains(from, " ") || strings.Contains(from, "-") {
+					phrases = append(phrases, from, to)
+					if up := upperFirst(from); up != from {
+						phrases = append(phrases, up, upperFirst(to))
+					}
+				} else {
+					sp.words[from] = to
+				}
+			}
+		}
+		sp.phrases = strings.NewReplacer(phrases...)
+		if len(sp.words) == 0 {
+			return text // The catalog's words aren't loaded yet.
+		}
+		b.spellings = sp
+	}
+	text = b.spellings.phrases.Replace(text)
+	return spellWord.ReplaceAllStringFunc(text, func(w string) string {
+		if to, ok := b.spellings.words[w]; ok {
+			return to
+		}
+		if to, ok := b.spellings.words[strings.ToLower(w[:1])+w[1:]]; ok && w[:1] != strings.ToLower(w[:1]) {
+			return upperFirst(to)
+		}
+		return w
+	})
+}
+
+func upperFirst(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToUpper(s[:1]) + s[1:]
 }
 
 // dollars are a Midwest town's money.

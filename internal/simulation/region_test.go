@@ -171,3 +171,26 @@ func TestTalkComesFromWhereYouGrewUp(t *testing.T) {
 		t.Fatal(err, town.PlayerGrewUp, town.TalkMix)
 	}
 }
+
+// A Midwest speaker spells the American way and says mom and sidewalk; an
+// English one doesn't; narration follows the town.
+func TestMidwestSpelling(t *testing.T) {
+	t.Parallel()
+	b := fullTownCoordinator(t, 7).town
+	b.Region, b.TalkMix = regionMidwest, talkMixed
+	got := b.spelled("An autumn evening. My mum's favourite colour is grey, and the Pavement is wet by the car park.", regionMidwest)
+	if want := "A fall evening. My mom's favorite color is gray, and the Sidewalk is wet by the parking lot."; got != want {
+		t.Fatalf("%q", got)
+	}
+	if got := b.spelled("My mum's favourite colour.", regionEnglish); got != "My mum's favourite colour." {
+		t.Fatal(got)
+	}
+	line := b.lineAt("sky-lamps-still-on", "", map[string]string{"street": "Main Street"}, wordMoment{tick: 1})
+	if !strings.Contains(line, "color of") {
+		t.Fatal("narration in a Midwest town:", line)
+	}
+	b.Region = regionEnglish
+	if line := b.lineAt("sky-lamps-still-on", "", map[string]string{"street": "Main Street"}, wordMoment{tick: 1}); !strings.Contains(line, "colour of") {
+		t.Fatal("narration in an English town:", line)
+	}
+}
