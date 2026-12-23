@@ -71,7 +71,7 @@ func (b *Town) warnLines(speaker, listener string) []DialogueChoice {
 	var out []DialogueChoice
 	for _, about := range b.warnable(speaker, listener) {
 		words := b.warnWords("warn_about", "warn/words/"+speaker+"/"+about+"/"+strconv.FormatInt(townDay(b.now), 10), "Watch yourself around {name}.", b.Entities[about].Name)
-		out = append(out, DialogueChoice{Line: SpeechLine{Intent: WarnIntent, Topic: about, Tone: "low"}, Words: words, Group: group, About: about})
+		out = append(out, DialogueChoice{Line: SpeechLine{Intent: WarnIntent, Topic: about, Tone: "plain"}, Words: words, Group: group, About: about})
 	}
 	return out
 }
@@ -103,8 +103,11 @@ func (b *Town) noteWarning(event Event) {
 		return
 	}
 	about := x.Statement.Topic
-	b.trustLess(listener, about, 1)
 	e := b.Entities[listener]
+	if !slices.ContainsFunc(e.Warnings, func(w Warning) bool { return w.About == about }) {
+		b.trustLess(listener, about, 1) // Warned again, they trust them no less than before.
+		e = b.Entities[listener]
+	}
 	e.Warnings = append(slices.DeleteFunc(slices.Clone(e.Warnings), func(w Warning) bool { return w.About == about }),
 		Warning{By: speaker, About: about, Tick: event.Tick, Trust: e.Trust[about]})
 	if len(e.Warnings) > warningsMost {

@@ -412,6 +412,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.passLieTurn(id, clock.Tick(), effect)                // lies_told.go
 			effect = b.missedTurn(id, clock.Tick(), effect)                 // follow_ups.go
 			effect = b.warnBackTurn(id, clock.Tick(), effect)               // warnings.go
+			effect = b.warnTurn(id, clock.Tick(), effect)                   // townsfolk_acts.go
+			effect = b.lieTurn(id, clock.Tick(), effect)                    // townsfolk_acts.go
+			effect = b.repayPromiseTurn(id, clock.Tick(), effect)           // townsfolk_acts.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)                 // cards_gather.go
 			effect = b.pokerTurn(id, clock.Tick(), effect)                  // holdem.go
 			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect)   // bingo.go
