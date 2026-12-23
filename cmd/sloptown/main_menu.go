@@ -48,7 +48,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 			look = append(look, explained("Who you noticed last", "sights "+strconv.Itoa(n), "everyone from your last walk or wait, by name"))
 		}
 	}
-	out = append(out, opens("Look around", "where you are, the town map, or one thing up close", append(look, observationMenu(scene, options)...)))
+	out = append(out, opens("Look around", "where you are, and the town map", append(look, withoutNear(observationMenu(scene, options), out)...)))
 	out = append(out, quick(selfMenu(scene, town, options)))
 	if len(kinds["your time"]) > 0 {
 		out = append(out, opens("Spend some time", "practise a hobby, read, search, wait a moment", kinds["your time"]))
@@ -101,7 +101,7 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	if offers(options, simulation.ActionNap) {
 		items = append(items, explained("Nap", "nap", "a short sleep"), hoursOf("nap", 1, 4))
 	}
-	self := opens("Look after yourself", about, append(items, howTo("looking after yourself")))
+	self := opens("Look after yourself", about, items)
 	self.of = "you"
 	return self
 }
@@ -134,7 +134,17 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 	if len(steps) > 0 {
 		places = append(places, opens("One step", "north, south, east, west, or the stairs", steps))
 	}
-	return append(places, howTo("getting around"))
+	return places // The how-to questions are under How to play, once (owner, 22 December 2026).
+}
+
+// withoutNear leaves Look closer out when What's near me is there, since it
+// offers every person and thing up close already, so each is in the menu once
+// (owner, 22 December 2026: "we are over loded with the same comands").
+func withoutNear(items, before []menuChoice) []menuChoice {
+	if !slices.ContainsFunc(before, func(c menuChoice) bool { return c.act }) {
+		return items
+	}
+	return slices.DeleteFunc(slices.Clone(items), func(c menuChoice) bool { return strings.HasPrefix(c.label, "Look closer") })
 }
 
 // knownPlaces are the places the character has been, each a walk there in
@@ -193,15 +203,14 @@ func workMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	if c, ok := toWork(scene, town, options); ok {
 		items = append(items, c)
 	}
-	return append(items, explained("My hours today", "shift", "when your shift starts and ends, and what your job is"), howTo("working"))
+	return append(items, explained("My hours today", "shift", "when your shift starts and ends, and what your job is"))
 }
 
 func gamesMenu(options []simulation.ActionOption, games []menuChoice) []menuChoice {
-	items := slices.Clone(games)
-	if offers(options, simulation.ActionGoField) {
-		items = append(items, explained("Go to the sports field", "go to the field", "football, cricket and other ball games are played there"))
+	if len(games) == 0 {
+		return []menuChoice{howTo("games")} // Never an empty list.
 	}
-	return append(items, howTo("games"))
+	return slices.Clone(games) // The sports field is under Go somewhere, a place like any other.
 }
 
 // How to play, a subject at a time. Every answer says which button or command

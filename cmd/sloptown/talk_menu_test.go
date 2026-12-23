@@ -29,7 +29,7 @@ func TestTalkAndListenAreEasyToFind(t *testing.T) {
 		label, _, _ := strings.Cut(c.label, noteMark)
 		said = append(said, label+"="+c.value)
 	}
-	if !slices.Equal(said, []string{"Everyone at the table=talk to the table", "Ana Kim=talk to the Ana Kim", "How do I talk to people, or a group?=how to play talking"}) {
+	if !slices.Equal(said, []string{"Everyone at the table=talk to the table", "Ana Kim=talk to the Ana Kim"}) {
 		t.Fatal(said)
 	}
 	nameMenu(menu, personNames([]string{"Ana Kim"}))
