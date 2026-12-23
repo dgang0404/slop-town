@@ -245,3 +245,5 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Still to come for promises: bringing or giving a thing, helping with a task, keeping a secret, paying back money; townsfolk promising to each other (step 7).
 
 **Full checks, 23 December 2026:** clean at `0b913ab4` (step 2), `62c94aad` (questions kept in mind), `6dcfa507` (a hand asked for) and `6dd2e257` (promises to meet); each merged and installed after its own clean check.
+
+**Order from here (owner, 23 December 2026):** step 4, lies and catching them, next; then step 3's leftovers: the other kinds of promise (bring a thing, help with a task, keep a secret, pay back money), plans, confidences and warnings as follow-ups, and the thread's come-back folded into follow-ups; then step 5.
