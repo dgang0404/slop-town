@@ -307,6 +307,10 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	if err != nil {
 		return nil, nil, err
 	}
+	events, err = b.applyPromises(primary, events, clock) // promises.go
+	if err != nil {
+		return nil, nil, err
+	}
 	before := len(events)
 	events, err = b.applyOccasion(primary, events, clock) // hobby_show.go
 	if err != nil {

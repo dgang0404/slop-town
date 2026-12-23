@@ -234,3 +234,12 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - "Can you give me a hand?" is a "leans on others" remark (`burden`). Three of its five replies already had words for it; the other two used general lines: whoever takes over said "All right. Here's what we'll do." and then nothing, and whoever hears it out said "I didn't know that." Both now answer the ask: "Give it here. I'll see to it.", "Leave it with me. I'll have it sorted by tonight.", "What do you need doing?", "Depends what it is. Go on." (`rescue-lean`, `hear-out-lean` in `richer_words.sql`). An older save keeps its general lines.
 - Test: `TestRepliesAnswerTheRemark`.
 - Later in step 3, with the promise act: a hand offered becomes a promise kept in mind, to come back to.
+
+### Built: step 3 — the Promise act, first kind: meeting again (23 December 2026)
+
+- **Promise… is now an act** in the menu, in its fixed place after Offer. Its first line: "I'll meet you back here at 9:45." (twenty minutes to an hour and a half on), out of doors or in a shop, to someone you know, with no promise already pending (`promises.go`). An empty Promise act says "There's nothing you could promise them just now."
+- **They agree or not by a check** (d20 against a number seeded per person, 8 to 13): liking and trust of the one asking, outgoing or introverted, mood, hunger and sleep. On the owner's save, Felipe Torres's chance was 8 in 20.
+- **Agreed, both have promised.** Townsfolk mean to come as to a hobby meeting (more often if careful) and wait about until it; the player keeps it by being there. At the time, each who came sees whether it was kept: "Felipe Torres is here, as promised." or "You waited, but Felipe Torres didn't come." Kept, each trusts and warms to the other; broken, the one who came trusts the other less.
+- Word lists `promise_meet`, `promise_yes`, `promise_no`; older saves use plain words.
+- Tests: `TestPromisesToMeet` (kept and broken, played through to the time), `TestTheActMenu` (Promise in its place).
+- Still to come for promises: bringing or giving a thing, helping with a task, keeping a secret, paying back money; townsfolk promising to each other (step 7).

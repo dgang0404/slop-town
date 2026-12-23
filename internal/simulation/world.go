@@ -228,6 +228,7 @@ type SpatialEntity struct {
 	Thread              *TalkThread      `json:",omitempty"` // A conversation thread the player opened, to lead on from (threads.go).
 	ThreadBack          *ThreadBack      `json:",omitempty"` // A thread they asked more about, to come back to on a later day.
 	FollowUps           []FollowUp       `json:",omitempty"` // Questions they asked and weren't answered, kept in mind for a few days (follow_ups.go).
+	Promise             *Promise         `json:",omitempty"` // A meeting they promised (promises.go).
 	AskedAfter          map[string]int64 `json:",omitempty"` // The tick of what each person told them they asked after, last (feel_back.go).
 	Loop                *TalkLoop        `json:",omitempty"` // A conversation loop the player is in (loops.go).
 	Rows                map[string]int64 `json:",omitempty"` // Who they've fallen out with, and the town day of the row (loops.go).
@@ -1101,6 +1102,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := validFollowUps(b, id, e.FollowUps); err != nil {
+			return err
+		}
+		if err := validPromise(b, id, e.Promise); err != nil {
 			return err
 		}
 		if err := validTalkThread(b, id, e.Thread); err != nil {
