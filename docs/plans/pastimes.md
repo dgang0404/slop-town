@@ -276,6 +276,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
 - **A race:** strength, endurance and skill.
 - **Diving:** bold or careful.
 - **Era:** open-air lidos in the twenties and fifties, an indoor pool now, a recycling-water pool in the colony.
+- **All water is base game** (owner, 22 December 2026, by the question tool: "swimming should be in the base game"). Wherever the town has water: swimming baths and lidos, wild swimming in the sea, a lake or a river where the town's seeded setting has one, paddling, boating and rowing, surfing where it fits the coast, and hot tubs, saunas and spas fitting the era. Cold water and weather follow the [calendar](town-calendar.md)'s words. The fishing pack and the harsh weather pack use the same rivers, lakes and coast through shared places, never directly. Townsfolk swim and soak by the same rules as the player, by their nature and the seed. Not designed in detail or built.
 
 ### Observatory (short play, at night)
 - **On a clear night** ([town calendar](town-calendar.md) weather words), look for something.
