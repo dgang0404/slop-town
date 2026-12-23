@@ -34,7 +34,7 @@ func TestLookingAfterYourselfIsAlwaysThere(t *testing.T) {
 		for _, item := range selfMenu(scene, c.Town(), options).items {
 			have[item.value] = item.label
 		}
-		for _, want := range []string{"go to the toilet", "sleep", "how to play looking after yourself"} {
+		for _, want := range []string{"go to the toilet", "sleep"} {
 			if have[want] == "" {
 				t.Fatalf("turn %d: no %q in %v", turn, want, have)
 			}

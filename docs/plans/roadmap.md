@@ -99,7 +99,7 @@ Every item in the streams below has exactly one place here (owner, 16 December 2
     
 18. **Growing and money's later steps** (A15, A16; [growing](growing.md), [money](money.md)), with the produce data (E4), trampling, seeds that spread and animals in gardens (master design 29). Then the **foodie pack** (pack 1 in the owner's order).
     **Done when:** both plans are marked built, and the foodie pack passes packcheck and stacks with the base.
-19. **The harsh weather, house fire and building packs**, together (pack 2), with lasting changes to the town.
+19. **The harsh weather, house fire and building packs**, together (pack 2), with lasting changes to the town. **Then the seasonal activity pass** (owner, 22 December 2026: after the building and materials work), so fires, shelters and gathered wood are there to use: bonfires and fireplaces for winter, and the same for the other seasons ([town calendar](town-calendar.md), "A pass on what each season brings to do").
     **Done when:** all three pass packcheck and stack with each other and the base.
     
 20. **The rest of the packs, in the owner's order:** arts (with E3's books and music; on by default), health, schooling, birdwatching, reptiles and amphibians (owner, 17 December 2026: like bug collecting, birdwatching and fishing they start by a seeded townsperson's easy task; [mods](mods.md#a-reptiles-and-amphibians-pack)), political, hunting and fishing (with the foodie pack on too, its catch gives the foodie recipes new dishes and starts new supply chains: owner, 17 December 2026; [mods](mods.md#mods-work-together-owner-rule-14-december-2026)), the Card Room ([card room](card-room.md)), the first-person fight maze, faith and spirit last.

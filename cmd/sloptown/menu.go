@@ -158,7 +158,10 @@ func talkMenu(options []simulation.ActionOption) []menuChoice {
 	if len(talk) == 0 {
 		note = "nobody is close enough just now"
 	}
-	people := opens("Talk to", note, append(talk, howTo("talking")))
+	if len(talk) == 0 {
+		talk = []menuChoice{howTo("talking")} // Never an empty list.
+	}
+	people := opens("Talk to", note, talk)
 	people.quick = true
 	return append([]menuChoice{people}, listen...)
 }

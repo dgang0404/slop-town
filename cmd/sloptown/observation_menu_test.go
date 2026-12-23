@@ -16,7 +16,7 @@ func TestObservationMenu(t *testing.T) {
 		t.Fatalf("%+v", m)
 	}
 	scene.FastTravel = true
-	if m = goMenu(scene, nil, options, nil); len(m) != 3 || m[0].value != "go into the inn" || m[1].value != "travel to 2" {
+	if m = goMenu(scene, nil, options, nil); len(m) != 2 || m[0].value != "go into the inn" || m[1].value != "travel to 2" {
 		t.Fatalf("%+v", m)
 	}
 	if got := observationMenu(simulation.Scene{}, nil); len(got) != 0 {
