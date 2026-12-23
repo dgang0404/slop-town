@@ -59,3 +59,45 @@ Asked whether a player, or an AI agent playing one, can really express themselve
 - **When: with this part 2, at roadmap step 5**, beside choosing an act then a topic.
 
 Rules that hold throughout: same rules for players and townsfolk; only what the speaker could know; seeded and varied per person; offline; nothing forced (a loop can be missed or dropped).
+
+## Part 2: the design (draft, 22 December 2026, for the owner to go through)
+
+Written after looking at what the game has now, so part 2 builds on it rather than beside it.
+
+### What's there already
+
+- Every line already carries a **topic, an intent and a tone** (`SpeechLine`), and what's said goes into the listener's notebook with who said it, so news spreads (rumours, hearsay, corrections).
+- **Threads** (four lines deep) and **loops** (heart-to-heart, argument, gossip, banter, comfort and the rest) run several turns, and a thread asked about can be **come back to on a later day** ("did it happen?").
+- **Kept memories** come back when someone's asked what's on their mind; **lies** can be found out and **confronted** (a made-up rumour, a culprit's alibi), costing or winning back trust.
+- **Humour** steps 1 to 5: a seeded sense of humour, jokes and teasing that land or fall flat, funny moments retold, in-jokes, old public-domain jokes.
+
+### What's wrong with it now (seen in play, 22 December 2026)
+
+- **"Tell them about…" is a wall:** one line per notebook entry, 28 and more in a shop on the first morning, most of them "I saw X out and about". Nothing groups them, and nothing says what you're doing (telling, warning, promising).
+- **"Ask them about…" has five general questions** and nothing about a particular person, place or happening.
+- **Talk is wide but not deep** outside the loops: one line, one reply. A playtest line, "Can you give me a hand?", got "All right. Here's what we'll do." and the talk ended.
+- **A bug:** "Small talk…" offered a line reading "gossip open", a word-list name shown where the line should be.
+
+### The design
+
+1. **Topics, from your own notebook.** What you can talk about is gathered from what you know, never the world's: **people** (each person you know of, with what you've seen or heard of them), **places**, **happenings** (a fight, a death, a sighting, a funny moment), **things** (a keepsake, a lost glove), **rumours**, **plans** (yours, or one you were told), and **your own feelings**. One topic stands for all your notes about it: "Kai Tanaka" holds that you saw them out and about, that their lips pressed thin, and that Samuel told you something about them. Topics about the person you're talking to, about people nearby, and fresh ones come first.
+2. **Acts.** ask, tell, answer, promise, refuse, apologise, thank, joke, tease, confide, lie, warn, invite, agree, disagree, change the subject, end the talk. Not every act fits every topic: you warn about a person, place or happening; promise a plan or a favour; confide a feeling or a secret; lie about anything you could tell.
+3. **The menu: act, then topic** (owner's answer). Talking to someone shows the acts that fit now, then the topics for that act, then the line, worded through nested slots. The ready-made lines (hello, a phone number, walk with me, the loops) stay, under the act they belong to. Typing works too: `tell Ana about the fire`, `ask Ana about Kai`, `warn Ana about the dog`, `promise Ana help tomorrow`.
+4. **Answers that depend on who's asked.** The reply is a check with modifiers (owner's rule, never a coin flip) from: what the listener knows of the topic (their own notebook), how they feel about the speaker (warmth, trust), their nature and shadow side, today's mood, and **who can hear** (people nearby make them careful). They answer with what they know, say they don't know, refuse, change the subject, ask back, or lie if that's their lean. What they tell goes into the asker's notebook as hearsay, from them.
+5. **Follow-ups that run for days.** Some acts open a loop between two people about a topic: a promise, a question that couldn't be answered, a plan, a confidence, a warning. Each person keeps it in mind for a seeded time (owner's answer: some for a week, some a day), and it comes up in a later talk ("You said you'd…", "Did you ever find…?", "I told her what you said"). It ends **well** (the promise kept, the answer found), **badly** (broken, or a lie found out) or **fades**. Each person keeps a few at most. The thread's come-back-later is folded into this.
+6. **Lies, and catching them** (owner's answer: base game, catchable). A lie is telling something about a topic that the speaker's own notes say isn't so: a sighting that didn't happen, saying you weren't somewhere, saying you don't know. The listener may catch it at once (a check: what they know against what they're told), or later, when something they see or hear says otherwise; then the confronting that exists already takes over. Caught, it costs trust; the "denying things" shadow side leans toward lying.
+7. **Humour in the acts** (owner, 22 December 2026: humour's leftover work goes in step 5): **joke** and **tease** become acts about a topic (a joke about the weather, a tease about the lost glove), landing by the listener's sense of humour as now; a funny moment is a topic to retell; an in-joke comes back as a follow-up between the two who shared it. Humour's own **step 6, the grown-up pack's changes** (drink making jokes easier and riskier, the maudlin drunk, the pack's own lines), is built in this step too, behind the pack's theme as the adult work is.
+8. **Free lines** (above): earned, 0 to 3 a town day, 280 characters, read by markers and a word scan, overheard and passed on, kept as an event.
+9. **The same for townsfolk.** They choose an act and a topic by their nature, needs and what's on their mind, through the same rules, so their talk among themselves makes the same notes, loops and lies.
+
+### How it's built, in commits that can each be checked
+
+1. Topics from the notebook, and the act-then-topic menu, replacing the flat "Tell them about…" and "Ask them about…"; typing `tell NAME about TOPIC` and `ask NAME about TOPIC`. Fix "gossip open".
+2. Answers by check, from the listener's own knowledge, passing on what they know.
+3. Follow-up loops with seeded memory, ending well, badly or fading; the thread's come-back folded in. The "give me a hand" ending looked at here.
+4. Lies and catching them.
+5. Joke and tease as acts on a topic, in-jokes as follow-ups; then humour step 6 behind the grown-up pack's theme.
+6. Free lines, markers and the word scan.
+7. Townsfolk choosing acts and topics by the same rules, checked over a few days in a full town.
+
+**Done when:** an agent talking only through the game can ask a particular person about a particular person or happening and get an answer that depends on what that listener knows and how they feel; a promise comes back days later and ends well or badly; a lie can be caught at once and later; the talk menu never shows a flat wall of lines; townsfolk do all of it among themselves; the short tests pass.
