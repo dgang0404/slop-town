@@ -188,7 +188,7 @@ func (b *Town) mirrorWords(id string, e *SpatialEntity, tidy bool) string {
 	if tidy {
 		lines = append(lines, say("tidy", "You tidy your hair at the mirror."))
 	} else {
-		lines = append(lines, b.fillPhrase("mirror-look", "You look in the mirror. {look}", map[string]string{"look": strings.Join(b.looks(id), " ")}))
+		lines = append(lines, b.fillPhrase("mirror-look", "You look in the mirror. {look}", map[string]string{"look": b.mirrorLook(id)}))
 	}
 	switch {
 	case e.HandsDirty > e.HandsWashed && e.HandsDirty != e.ToiletWent:
@@ -209,6 +209,17 @@ func (b *Town) mirrorWords(id string, e *SpatialEntity, tidy bool) string {
 		lines = append(lines, say("dislike", "You look away first."))
 	}
 	return strings.Join(lines, " ")
+}
+
+// mirrorLook is one part of how someone looks, picked by the moment, not the
+// whole of it (owner, 22 December 2026): a glance catches the hair one day,
+// the eyes another.
+func (b *Town) mirrorLook(id string) string {
+	looks := b.looks(id)
+	if len(looks) == 0 {
+		return ""
+	}
+	return looks[seededSample(b.Seed, "mirror/look/"+id, uint64(b.now))%uint64(len(looks))]
 }
 
 // carriesMirror is whether someone has a mirror of their own, such as the

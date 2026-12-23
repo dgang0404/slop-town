@@ -91,6 +91,7 @@ function square(observed, ground) {
   }
   if (!observed.in_sight) counts.set("unseen", 1);
   else if (observed.ground === "wall") counts.set("wall", 1);
+  if (observed.way_out) { counts.set("door.open", 1); labels.push("Way out"); cell.classList.add("way-out"); } // Indoors, the door you came in at.
   const floored = observed.in_sight && observed.ground === "floor" && tileset.tiles[ground];
   if (floored) {
     cell.style.setProperty("--ground", 'url("/' + tileset.directory + tileset.tiles[ground].image + '")');
@@ -384,7 +385,15 @@ function draw(view) {
     return row;
   });
   el("map").replaceChildren(...rows);
+  el("map").classList.toggle("outdoors", view.place === "street"); // Out of sight is grey out of doors, dark indoors.
   mouseOverMap(rows, view.mouse ? view.looks || [] : []);
+  view.squares.forEach((squares, y) => squares.forEach((observed, x) => {
+    if (!observed.way_out || !hasTerminal) return;
+    const cell = rows[y].children[x];
+    cell.classList.add("closer");
+    cell.title = "Way out: click to go out";
+    cell.onclick = () => { if (!blocked() && !actDialog.open) run("go out"); };
+  }));
   centerPlayer();
   drawYou(view);
   const paragraphs = [];

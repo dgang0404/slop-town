@@ -180,3 +180,16 @@ The owner's asks after the word batches: another pass at the sprites, every comm
 - **Checked:** on the large town's street (1400 × 900, big map) the street draws with its cobbles and the new figures; `go test -short` for `internal/view` and `cmd/sloptown` (the figure picker's pictures match the count) passed.
 
 Full check at `59d6eeaa` (22 December 2026): `go test -short ./...` clean.
+
+### From the owner's play, 22 December 2026
+
+- **The mirror shows one part of your look,** picked by the moment (the hair one day, the eyes or the hands another), not the whole description at once (`mirrorLook`, `washing.go`). `TestTheMirror` checks exactly one part is told.
+- **The menu no longer hides the map.** What's near me and Commands opened over a dark sheet that hid the map. Now nothing darkens behind them, and on a wide screen the menu sits at the right, over the terminal side, so the map stays in full view while choosing.
+- **The braces round words** the owner saw in a mirror reading come from the developer setting for braces round slotted words (20 December 2026), which was on; with it off the line reads plainly.
+- **One way out in the menu.** Go somewhere offered both "go out" and "go out to the street", which do the same from a shop or home; only "go out" stays.
+- **Every place you know from Go somewhere.** After go home, go to work and go out, each place the character has been is a choice, "Go to the post office", walked there in one command (`knownPlaces`, `main_menu.go`); fast travel stays below it on easy and medium. From home, going into a shop or other place steps out of the front door first and goes on, as going to work already did, for townsfolk too (`enterBusiness`, `goInto`).
+- **The way out shows indoors.** Going out leaves from anywhere inside, so no door was drawn; now the square someone arrives at inside is marked as the way out (`WayOut`, `wayOut`, `squares.go`), drawn as an open door with a dashed outline, and clicking it goes out. `TestTheMapShowsTheWayOut`.
+- **Out of sight is grey out of doors.** On the street, squares out of sight are grey rather than near black; indoors they stay dark (owner's choice).
+- **Left for the next UI pass:** drawing more of the town round a street so it isn't a thin strip. Indoors is right as it is (owner, 22 December 2026): you see into the next room through a doorway and out of a window, never through a wall. Thinning the repeated commands across the whole menu is being done now.
+
+Full check at `2b90657e` (22 December 2026): `go test -short ./...` clean.

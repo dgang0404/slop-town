@@ -124,7 +124,7 @@ func (b *Town) goInto(actorID string, actor SpatialEntity, space string) (spatia
 		return b.goOut(actorID, actor) // “Go out to the street” from a shop or home goes out.
 	}
 	if b.atHome(at) {
-		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
+		return b.goOut(actorID, actor) // Out of the front door first, then on, as to work.
 	}
 	if b.inPlace(at, space) {
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})

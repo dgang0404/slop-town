@@ -269,6 +269,8 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
 	case !b.outdoors(at) && b.businessAt(at) != nil && b.businessAt(at).FloorID != b.FloorID:
 		return b.goOut(actorID, actor) // From one shop to another: out first (long_wait.go).
+	case b.atHome(at):
+		return b.goOut(actorID, actor) // Out of the front door first, then on (owner, 22 December 2026).
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
 	case !b.openAt(bz, b.now) && !b.employedAt(bz, actorID) && !b.keyHolder(bz, actorID):

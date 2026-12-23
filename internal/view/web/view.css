@@ -50,6 +50,8 @@ main.big-map #maps .minimap { display: none }
 .row { display: flex }
 .cell { flex: none; width: var(--cell); height: var(--cell); border: 1px solid #39463c; padding: 3px; background: #303d33; display: grid; grid-auto-rows: minmax(0, 1fr); place-items: center; gap: 1px; overflow: hidden }
 .cell.fog { border-color: #222d28; background: #222d28 }
+.cell.way-out { outline: 2px dashed var(--amber); outline-offset: -3px } /* The way out, even when people stand on it. */
+#map.outdoors .cell.fog { border-color: #3b4440; background: #3b4440 } /* Out of doors, what's out of sight is grey (owner, 22 December 2026). */
 .cell { position: relative }
 .cell.floored::before { content: ""; position: absolute; inset: 0; mask: var(--ground) center / 100% 100% no-repeat; background: var(--ground-tint); image-rendering: pixelated; opacity: .45; pointer-events: none }
 .cell.floored .chip { z-index: 1 }
@@ -181,6 +183,8 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 #act { display: block; margin: 10px auto 0; min-width: 146px; color: var(--amber); font-weight: bold }
 #act kbd { margin-left: .5em; border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px }
 #act-dialog { width: min(30rem, 92vw); max-height: 85dvh; overflow-wrap: anywhere }
+#act-dialog::backdrop { background: transparent } /* The map stays in plain view behind the menu (owner, 22 December 2026). */
+@media (min-width: 901px) { #act-dialog { margin: 56px 16px auto auto; max-height: calc(100dvh - 72px); box-shadow: 0 6px 24px #000a } } /* Docked at the right, off the map. */
 #act-dialog h2 { color: var(--amber) }
 #act-reply { white-space: pre-wrap; max-height: 28dvh; overflow: auto }
 #act-list { display: grid; gap: .4rem; margin: .65rem 0 }
