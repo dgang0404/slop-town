@@ -195,3 +195,5 @@ Full check at `59d6eeaa` (22 December 2026): `go test -short ./...` clean.
 Full check at `2b90657e` (22 December 2026): `go test -short ./...` clean.
 
 - **Each command in the menu once** (owner, 22 December 2026: "we are over loded with the same comands and it is cluddering the UI"). Counted in a fishmonger's: 143 commands, 19 of them repeats; now 129. Look around no longer has Look closer when What's near me is there, which already offers every person and thing (`withoutNear`, `main_menu.go`); the how-to questions sit under How to play only, not again in each group; the sports field is under Go somewhere only. Kept on purpose: Talk to lists the people close enough to talk to, the thing wanted most often, and a group with nothing else in it (Talk to with nobody near, Games and sport with no game) keeps its how-to so it never opens empty.
+
+Full check at `48a5d089` (22 December 2026): `go test -short ./...` clean.
