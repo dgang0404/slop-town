@@ -5,11 +5,11 @@ INSERT INTO pattern VALUES
  ('hospital-bed','ward bed'),('hospital-porter','porter'),('hospital-nurse','nurse'),
  ('hospital-goods','bandages and medicines'),
  ('ward-unavailable','There is nobody here who needs that just now.'),
- ('ward-seen','You settle on a ward bed. There is no charge for care.'),
+ ('ward-seen','You settle on a ward bed. There is no charge for {~wd_care}.'),
  ('ward-treat','You check the bedside notes and {~wd_see_to} the patient.'),
  ('ward-visit','You {~wd_draw_up} a chair and keep them company.'),
  ('ward-recovered','You feel {~wd_well} to leave the ward.'),
- ('ward-stay','You are resting on the ward. You can leave whenever you like.'),
+ ('ward-stay','You are resting on the ward. You can leave {~wd_leave}.'),
  ('ward-hours','The ward takes patients all day and night. Visiting is in the afternoon.'),
  ('ward-carry','You {~wd_help} them towards the ward.'),
  ('ward-ask','You ask after them and hear they are {~wd_on_ward}.');

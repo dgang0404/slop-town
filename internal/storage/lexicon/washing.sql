@@ -7,7 +7,7 @@ INSERT INTO pattern VALUES
  ('bath-word','{noun:bath}'),
  ('wash-walk','You {~ww_go} over to wash.'),
  ('wash-done','You wash your hands. {phrase:wash-done}'),
- ('wash-offer','You could wash your hands before you eat.'),
+ ('wash-offer','You could {~ws_wash} before you eat.'),
  ('bathe-begin','You get into the {bath}. {phrase:bathe-water}'),
  ('bathe-finish','You dry off and dress. {phrase:bathe-after}'),
  ('long-keep-bathing','{phrase:bathe-keep}'),

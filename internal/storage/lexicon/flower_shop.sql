@@ -20,9 +20,9 @@ INSERT INTO pattern VALUES
  ('flower-posy','You tie the stems with {~fl_tie} for a little posy.'),
  ('flower-sorry','You tuck a note among the stems. “I am sorry.”'),
  ('flower-wreath','You lay a wreath {~fl_lay}.'),
- ('flower-birthday','“You remembered my birthday!”'),
- ('flower-festival','“A posy for the town celebrations!”'),
- ('flower-apology','“Thank you for saying sorry.”');
+ ('flower-birthday','“You remembered my birthday{~fl_bday}”'),
+ ('flower-festival','“A posy for the town {~fl_fest}!”'),
+ ('flower-apology','“Thank you for {~fl_sorry}.”');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('flowers','arrange or care for flowers you carry'),
  ('flowers posy','tie a posy for a celebration'),
