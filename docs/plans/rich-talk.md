@@ -245,3 +245,14 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Still to come for promises: bringing or giving a thing, helping with a task, keeping a secret, paying back money; townsfolk promising to each other (step 7).
 
 **Full checks, 23 December 2026:** clean at `0b913ab4` (step 2), `62c94aad` (questions kept in mind), `6dcfa507` (a hand asked for) and `6dd2e257` (promises to meet); each merged and installed after its own clean check.
+
+**Order from here (owner, 23 December 2026):** step 4, lies and catching them, next; then step 3's leftovers: the other kinds of promise (bring a thing, help with a task, keep a secret, pay back money), plans, confidences and warnings as follow-ups, and the thread's come-back folded into follow-ups; then step 5.
+
+### Built: step 4, first part — the Lie act, made-up sightings, caught at once or later (23 December 2026)
+
+- **Lie… is now an act**, in its fixed place after Confide. **Lie… › About someone…** offers a made-up sighting for each person you've noted, six at most: "I saw Kai Tanaka fall asleep on a bench." (`lies_told.go`; claims from the `lie_claim` list, plain ones for older saves). About the listener it's "I saw you walk into a lamp post." The made-up rumor that names a witness (`lies.go`) now sits under Lie too, otherwise as it was. A prickly person never makes things up.
+- **Caught at once** by the listener's check (d20 against a number seeded per person, 13 to 18): sharper if they notice things, +3 if they already distrust the liar, +3 if they saw that person themselves in the last hour, less against a charming liar. A lie about the listener is always caught. Caught: "That's not true, and you know it." and it costs trust as a made-up rumor does, and warmth.
+- **Believed:** "Really? Fancy that." The listener keeps it in mind (at most five). **Found out later:** beside the one it was about, a check each day (+4: they can ask). Found out, it costs the same, and the next time they're beside the liar they say so: "You told me you saw Kai Tanaka fall asleep on a bench. That wasn't true."
+- The player lies and is caught by the same rules as anyone. Townsfolk choosing to lie, and the "denying things" shadow side leaning toward it, come in step 7; then the player can be lied to and catch it the same way.
+- Not yet: a believed lie isn't passed on as news; lying by saying "I don't know"; secrets told on at a cost (a confidence passed on).
+- Test: `TestLiesToldAndCaught`; `TestTheActMenu` updated.

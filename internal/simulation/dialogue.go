@@ -263,6 +263,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	// come very last, so they never renumber a line.
 	choices = append(choices, b.tellTopics(entries, view.ObserverID, listener, seen)...)
 	choices = append(choices, b.askAboutLines(entries, view.ObserverID, listener)...) // talk_topics.go
+	choices = append(choices, b.lieLines(entries, view.ObserverID, listener)...)      // lies_told.go
 
 	choices = b.toneChoices(view.ObserverID, listener, choices)
 	choices = append(choices, b.socialChoices(view.ObserverID, listener)...)
@@ -576,6 +577,12 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			x.Reply = b.hobbyYesReply(speaker, listener)
 		} else {
 			x.Reply = b.hobbyNoReply()
+		}
+	case LieIntent:
+		caught := b.seesThrough(listener, speaker, line.Topic) // lies_told.go
+		x.Statement, x.Reply, x.Delivery = line, b.lieReply(listener, caught), "believed"
+		if caught {
+			x.Delivery = "caught"
 		}
 	case PromiseIntent:
 		yes := b.agreesToMeet(listener, speaker) // promises.go

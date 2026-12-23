@@ -37,7 +37,7 @@ var talkActs = []talkAct{
 	{"joke", "Joke…", "No joke comes to mind.", true},
 	{"tease", "Tease…", "", false},
 	{"confide", "Confide…", "There's nothing you'd confide in them just now.", true},
-	{"lie", "Lie…", "", false},
+	{"lie", "Lie…", "There's nobody you could make something up about just now.", true},
 	{"warn", "Warn…", "", false},
 	{"invite", "Invite…", "There's nothing to ask them along to just now.", true},
 	{"agree", "Agree…", "", false},
@@ -100,7 +100,7 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("greet")
 	case "ask", AskAboutIntent, "notice", "ask_witness", "ask_address", "ask_number", oldDaysIntent, eggIntent, goodsIntent, mindIntent, thingIntent, hobbyAskIntent, askQuietlyIntent, askFoodIntent, showAskIntent:
 		return find("ask")
-	case "share", "relay", "confirm", "confirm_source", "offer_address", "offer_number", "wild_news", tellPartIntent, rumorIntent, passRumorIntent, correctIntent:
+	case "share", "relay", "confirm", "confirm_source", "offer_address", "offer_number", "wild_news", tellPartIntent, passRumorIntent, correctIntent:
 		return find("tell")
 	case "respond", "answer_first", "pick_up", "answer_bond", hobbyYesIntent, hobbyNoIntent, showYesIntent, showNoIntent:
 		return find("answer")
@@ -108,6 +108,8 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("offer")
 	case PromiseIntent:
 		return find("promise")
+	case LieIntent, rumorIntent:
+		return find("lie")
 	case apologyIntent:
 		return find("apologise")
 	case "joke":
