@@ -56,4 +56,4 @@ The first funny moments are noisy mishaps and one-sided card games. People who s
 
 The historical, present and future pig stories and the verse use ideas from Mark Lemon’s public-domain [The Jest Book](https://www.gutenberg.org/ebooks/20352), entries MCCCXXX and MCCCXXXI. The words are new. The catalog credits the source alongside the lines.
 
-The short tests checked replies to teasing, shared recollection and the filled lines. Unsupported tags found in the first catalog checks were corrected. Step 6 remains outside this work.
+The short tests checked replies to teasing, shared recollection and the filled lines. Unsupported tags found in the first catalog checks were corrected. Step 6 remains outside this work. **Step 6 built 23 December 2026** with rich talk step 5 (`drunk_humour.go`): a drink makes jokes land easier unless the drinker's maudlin that day; drinkers tease readily, and a drinker's tease stinging a sober listener starts a falling-out; the pack's own drunken joke line is offered if the pack brings one. Notes in [rich talk](rich-talk.md).

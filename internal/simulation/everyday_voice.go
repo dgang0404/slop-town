@@ -64,6 +64,9 @@ func ownWords(said string, question bool) string {
 // question's own words, in a sized town, if they're everyday words.
 // Anything else is left unsaid.
 func (b *Town) saidAllowed(args ActionArgs) string {
+	if args.Speech.Intent == FreeIntent {
+		return FreeWords(args.Said) // A free line's own words (free_lines.go).
+	}
 	if ownWords(args.Said, false) == "" {
 		return ""
 	}

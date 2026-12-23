@@ -340,3 +340,38 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - The same for townsfolk: teases and in-jokes are among their social lines.
 - Test: `TestTeasingAndInJokes`; `TestTheActMenu` now has Tease… after Joke….
 - Next in step 5: humour step 6, behind the grown-up pack's theme.
+
+### Built: step 5 — humour step 6, with the grown-up pack (23 December 2026)
+
+- With close company switched on, a grown-up with a drink in them (loosened by ale) finds jokes funnier (`drinkLaugh`), unless the drink goes the other way that day, a seeded one day in `maudlinOutOf`, and they're maudlin and find nothing funny (`drunk_humour.go`).
+- Judgement goes: a drinker reaches for a tease even if teasing isn't their humour, and teases even those they barely know. A drinker's tease lands better with another drinker and worse with the sober; one that stings a sober listener starts a falling-out between them, to be made up as any row is.
+- The pack's own drunken joke, if it brings one (`drink-joke`, a pack line), is offered under Joke….
+- The base town is unchanged; children are left out, as with all drink. The same for the player and the townsfolk.
+- Test: `TestDrinkAndHumour`. Also recorded in `docs/plans/humour.md`, step 6.
+- With this, step 5 is built. Next: step 6, free lines.
+
+### Built: step 6 — free lines, the simulation's side (23 December 2026)
+
+- **How many.** A player gets 0 to 3 free lines a town day (`freeMost`, `free_lines.go`): a seeded 0 or 1 for the day, and one more each for a strong mood, being outgoing (as they are now, drink included), and something that has stirred them (pleased, irritated or embarrassed). Townsfolk speak by their lists and take none. Each holds at most 280 characters (`freeLineLen`), printable text only.
+- **How it's said.** A speak proposal whose line carries the marker: `Intent` "free", the act as its topic (ask, tell, thank, apologise, joke, greet, promise, confide, warn, invite, agree, disagree, or none) and an optional tone (warm, plain, low, cross, teasing); the words go in `Said`, kept as said in the event, so they're overheard as any talk is.
+- **How townsfolk make sense of it**, by the marker and a scan of the words against word lists (`scan_thanks`, `scan_sorry`, `scan_warm`, `scan_cross`, and the names of people the listener knows):
+  - cross words or tone: "There's no call for that." They cool and are irritated.
+  - thanks: "You're welcome." Warmed.
+  - sorry: "Thank you for saying so." Heard kindly, but it makes up no row; that takes Apologise….
+  - asked about someone they know by name: they answer as if asked about them under Ask….
+  - told about someone they know by name: "About Kai Tanaka? Is that so?"
+  - a joke: lands or falls flat by their humour.
+  - warm words or tone: "That's kind of you." Warmed.
+  - anything else they can't make out: "Mm." from the introverted, "Sorry, what was that?" from the outgoing.
+- Later, with the multiplayer server: other players see the exact words, filtered by the server's settings, with a way to report a line.
+- Test: `TestFreeLines`.
+- Next: the terminal's command for saying a free line.
+
+### Built: step 6 — free lines in the terminal (23 December 2026)
+
+- When the player has a free line left today, a person's menu offers **say something in your own words (2 left today)…**, then what it is: just say it, as a question, telling them something, thanking them, saying sorry, as a joke, a promise, in confidence, a warning, an invitation, agreeing, disagreeing. The game then asks for the words, at most 280 characters (`cmd/sloptown/free_lines.go`).
+- Typed, it's `say to NAME: WORDS`, with an act and a tone before `to` if wanted: `say ask to NAME: …`, `say warm thank to NAME: …`. The help text says so, and on easy the menu entry carries its note.
+- With none left: "You've no words of your own left in you today; choose a line instead."
+- Tried on a copy of a save: "Thanks ever so much." met "You're welcome."; "You are a lovely man, Leopold." met "That's kind of you."; a question about someone the listener didn't know met "Sorry, what was that?"; the third line that day was refused.
+- Test: `TestSayingAFreeLine`.
+- With this, step 6 is built. Next: step 7, townsfolk choosing acts and topics by the same rules, warning and lying among them.

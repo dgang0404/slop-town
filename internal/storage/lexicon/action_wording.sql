@@ -1530,6 +1530,8 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('map key','what the maps symbols mean'),
  ('legend','what the maps symbols mean'),
  ('write to','post a letter to someone'),
+ ('say something in your own words','type your own words to them, now and then'),
+ ('say to the','say this in your own words'),
  ('call','phone someone, or 999 for the police'),
  ('raise the alarm','call out to anyone in earshot'),
  ('join the police','ask to join the law, at the police station'),

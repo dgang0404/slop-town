@@ -499,6 +499,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		return effect, failure
 	}
+	if action == ActionSpeak && args.Speech.Intent == FreeIntent {
+		return b.freeLine(view, args.Target, args.Speech, args.Said) // free_lines.go
+	}
 	if action == ActionSpeak {
 		effect, failure := b.speak(view, args.Target, args.Speech)
 		if failure == nil {

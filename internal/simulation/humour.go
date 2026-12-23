@@ -81,6 +81,7 @@ func (b *Town) jokeChoices(id, other string) []DialogueChoice {
 		choices = append(choices, b.socialChoice(id, other, topic, "joke"))
 	}
 	choices = append(choices, b.inJokeChoice(id, other)...)
+	choices = append(choices, b.drinkJokes(id, other, choices)...) // drunk_humour.go
 	return append(choices, b.teaseChoices(id, other)...)
 }
 func (b *Town) amused(id, teller, style string, tick int64) bool {
@@ -94,7 +95,7 @@ func (b *Town) amused(id, teller, style string, tick int64) bool {
 	}
 	// A check of how well it's told, by how much they like that sort of joke.
 	return b.check("laugh/"+id+"/"+teller+"/"+style, uint64(tick), b.rangeFor("laugh/target/"+id, 11, 14)+modifier(a.Nerves),
-		b.taste(id, style)-traitMiddle, a.Mood, modifier(b.charmNow(b.Entities[teller])), familiar, weighed)
+		b.taste(id, style)-traitMiddle, a.Mood, modifier(b.charmNow(b.Entities[teller])), familiar, weighed, b.drinkHumour(id, teller, style)) // drunk_humour.go
 }
 func (b *Town) tellJoke(id, other string, c DialogueChoice) spatialEffect {
 	outcome, gesture := "flat", "blank"
@@ -134,6 +135,7 @@ func (b *Town) rememberJoke(e Event) {
 		}
 	case "sting":
 		b.coolTo(z, a)
+		b.drunkSting(a, z, e.Tick) // drunk_humour.go
 	}
 }
 func (b *Town) jokeReactions(e Event) []reaction {
@@ -232,8 +234,8 @@ func (b *Town) humourWords(list, key, fallback string, slots map[string]string) 
 
 // teaseChoices are the teases someone could make to this listener.
 func (b *Town) teaseChoices(id, other string) []DialogueChoice {
-	if b.solemn(id) || b.solemn(other) || b.mourns(other) != "" || !b.knowsForTalk(id, other) {
-		return nil
+	if b.solemn(id) || b.solemn(other) || b.mourns(other) != "" || !b.knowsForTalk(id, other) && !b.tipsy(id) {
+		return nil // A drinker teases even those they barely know (drunk_humour.go).
 	}
 	key := "tease/" + id + "/" + other + "/" + strconv.FormatInt(townDay(b.now), 10)
 	var out []DialogueChoice
@@ -293,6 +295,8 @@ func (b *Town) jokeStyle(line SpeechLine, listener string) string {
 		return "tease"
 	case line.Topic == inJokeTopic:
 		return b.humour(listener) // Their own favourite: shared, it lands easier.
+	case line.Topic == "drink-joke":
+		return "silly"
 	}
 	return line.Topic
 }
