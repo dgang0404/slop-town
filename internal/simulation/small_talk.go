@@ -77,7 +77,8 @@ func (b *Town) talkSpot(id, other string) bool {
 // smallTalk is a townsperson with nothing else to do this minute starting a
 // chat, perhaps, or going over to the one they meant to chat with.
 func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned spatialEffect) spatialEffect {
-	if planned.kind != "" || !b.smallTalkFree(id, tick) {
+	walking := planned.kind == "actor_moved" && b.strolling(id, b.Entities[id], tick) // Out on their way, they may stop for a word (stroll.go).
+	if planned.kind != "" && !walking || !b.smallTalkFree(id, tick) {
 		return planned
 	}
 	e := b.Entities[id]
