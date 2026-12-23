@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -82,6 +83,21 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		vegan, foodChoice = choice == "vegan", choice
 		return nil
 	})
+	var eraPick, climatePick string
+	flags.Func("era", "when a new town is set: historical, present or future, or one of its settings, such as twenties or colony; the seed picks if not given", func(choice string) error {
+		if !knownEra(choice) { // era_climate.go
+			return errors.New("choose " + strings.Join(eraValues(), ", "))
+		}
+		eraPick = choice
+		return nil
+	})
+	flags.Func("climate", "a new town's climate: "+strings.Join(simulation.Climates(), ", ")+"; the seed picks if not given", func(choice string) error {
+		if !slices.Contains(simulation.Climates(), choice) {
+			return errors.New("choose " + strings.Join(simulation.Climates(), ", "))
+		}
+		climatePick = choice
+		return nil
+	})
 	businesses := -1
 	flags.Func("businesses", "how many businesses besides the starting workplace a new town made with -town has; the seed picks if not given", func(value string) error {
 		n, err := strconv.Atoi(value)
@@ -92,7 +108,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		return nil
 	})
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-food everything|vegan] [-background WHO] [-reason WHY] [-you \"WORD CHOICE\"] [-mod PACK] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-era WHEN] [-climate cold|temperate|hot|dry|wet] [-food everything|vegan] [-background WHO] [-reason WHY] [-you \"WORD CHOICE\"] [-mod PACK] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
 		fmt.Fprintln(stderr, "sloptown town is the older name for this command.")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | work | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
@@ -138,8 +154,9 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		town = newGameTown // The owner's decision of 13 December 2026: real games are big towns.
 	}
 	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
-	setup := simulation.TownSetup{Workplace: workplaceCatalog, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, PlayerRoles: lexicon.PlayerRoles, PlayerReasons: lexicon.PlayerReasons, CastIdentity: lexicon.CastIdentity, Identities: lexicon.Identities, Difficulty: *difficulty, Town: town, Population: population, Vegan: vegan, Background: *background, Reason: *reason,
+	setup := simulation.TownSetup{Workplace: workplaceCatalog, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures, Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile, PlayerRoleAbilities: lexicon.PlayerRoleAbilities, PlayerRoles: lexicon.PlayerRoles, PlayerReasons: lexicon.PlayerReasons, CastIdentity: lexicon.CastIdentity, Identities: lexicon.Identities, Difficulty: *difficulty, Town: town, Population: population, Vegan: vegan, Climate: climatePick, Background: *background, Reason: *reason,
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
+	setup.Era, setup.Setting = splitEra(eraPick) // era_climate.go
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)
 		if err != nil {
@@ -255,7 +272,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	}
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
-		picks := newGamePicks{seed: *seed, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
+		picks := newGamePicks{seed: *seed, era: eraPick, climate: climatePick, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
 		*seed, session.firstLine, err = picks.newGame(scope, session.input, stdout, *echo) // The new-game menu (new_game.go), then the preview.
 		session.figurePick = picks.figure                                                  // Kept in the save once it's there (figure.go).
 		if errors.Is(err, errLeft) {

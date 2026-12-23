@@ -31,7 +31,17 @@ func (b *Town) inSetting(setup TownSetup, kinds []BusinessKind) ([]BusinessKind,
 	if err != nil {
 		return nil, err
 	}
+	if err := b.pickClimate(setup.Climate); err != nil { // scenery.go
+		return nil, err
+	}
+	// The era or setting asked for in the new-game menu, if one was.
+	settings = slices.DeleteFunc(slices.Clone(settings), func(s catalog.Setting) bool {
+		return setup.Setting != "" && s.ID != setup.Setting || setup.Era != "" && s.Era != setup.Era
+	})
 	if len(settings) == 0 {
+		if setup.Setting != "" || setup.Era != "" {
+			return nil, fmt.Errorf("no setting %q in era %q", setup.Setting, setup.Era)
+		}
 		return nil, fmt.Errorf("missing settings")
 	}
 	// The era first, then a setting in it, so a long list of one era doesn't

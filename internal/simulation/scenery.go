@@ -4,6 +4,7 @@ package simulation
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -130,7 +131,26 @@ const (
 	climateWet       = "wet"
 )
 
-// climate is the town's, or temperate until a town can choose one.
+// Climates are the climates a town can have, for the new-game menu.
+func Climates() []string {
+	return []string{climateCold, climateTemperate, climateHot, climateDry, climateWet}
+}
+
+// pickClimate is the climate asked for, or the seed's (owner, 21 December
+// 2026: chosen in the new-game menu, with Surprise me leaving it to the seed).
+func (b *Town) pickClimate(asked string) error {
+	climates := Climates()
+	if asked != "" && !slices.Contains(climates, asked) {
+		return fmt.Errorf("unknown climate %q", asked)
+	}
+	if asked == "" {
+		asked = climates[seededSample(b.Seed, "climate", 0)%uint64(len(climates))]
+	}
+	b.Climate = asked
+	return nil
+}
+
+// climate is the town's; a town from before there were climates is temperate.
 func (b *Town) climate() string {
 	if b.Climate == "" {
 		return climateTemperate

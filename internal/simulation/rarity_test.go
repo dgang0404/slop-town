@@ -12,6 +12,7 @@ import (
 // still come up now and then.
 func TestRareThingsComeUpRarely(t *testing.T) {
 	b := fullTownCoordinator(t, 7).town
+	b.Climate = climateTemperate // The longest list; the climate's own isn't the point here.
 	rarity := map[string]string{}
 	for _, w := range b.Words["{noun:scenery-flowers}"] {
 		if b.fitsWord(w, wordMoment{stable: true, place: "street"}) {

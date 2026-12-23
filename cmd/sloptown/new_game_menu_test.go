@@ -132,3 +132,38 @@ func TestAdultPacksAsk(t *testing.T) {
 		t.Fatal("asked again, or wouldn't untick", p.packs, out)
 	}
 }
+
+// Era and Climate are in the new-game menu, and a pick reaches the town's setup.
+func TestEraAndClimateInTheMenu(t *testing.T) {
+	choices := newGameChoices()
+	var era, climate *newGameChoice
+	for i := range choices {
+		switch choices[i].word {
+		case "era":
+			era = &choices[i]
+		case "climate":
+			climate = &choices[i]
+		}
+	}
+	if era == nil || climate == nil || len(era.options) < 6 || len(climate.options) != 5 {
+		t.Fatal("Era or Climate missing from the menu")
+	}
+	p := newGamePicks{businesses: -1, setup: &simulation.TownSetup{}}
+	for _, tc := range []struct{ era, wantEra, wantSetting string }{{"twenties", "", "twenties"}, {"future", "future", ""}, {"", "", ""}} {
+		if err := era.set(&p, tc.era); err != nil {
+			t.Fatal(err)
+		}
+		if err := climate.set(&p, "dry"); err != nil {
+			t.Fatal(err)
+		}
+		if err := p.apply(); err != nil {
+			t.Fatal(err)
+		}
+		if p.setup.Era != tc.wantEra || p.setup.Setting != tc.wantSetting || p.setup.Climate != "dry" {
+			t.Fatalf("%+v", tc)
+		}
+	}
+	if era.set(&p, "jurassic") == nil || climate.set(&p, "balmy") == nil {
+		t.Fatal("a pick not on the list was taken")
+	}
+}

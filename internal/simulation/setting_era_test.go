@@ -159,3 +159,35 @@ func TestSettingEras(t *testing.T) {
 	}
 	t.Log(picked)
 }
+
+// The new-game menu's Era and Climate (owner, 21 December 2026): a setting
+// asked for is the town's; an era asked for picks a setting in it; a climate
+// asked for is the town's; and each left empty is the seed's.
+func TestEraAndClimateAsked(t *testing.T) {
+	t.Parallel()
+	kinds := []BusinessKind{{"smithy", "smithy", "blacksmith", 7, 17, ""}}
+	old := catalog.Setting{ID: "old-town", Era: eraHistorical, Name: "an old market town", OldestLeast: 60, OldestMost: 150, Places: []catalog.SettingPlace{{Kind: "smithy"}}}
+	older := catalog.Setting{ID: "older-town", Era: eraHistorical, Name: "an older town", OldestLeast: 60, OldestMost: 150, Places: []catalog.SettingPlace{{Kind: "smithy"}}}
+	far := catalog.Setting{ID: "colony", Era: eraFuture, Name: "a colony town", OldestLeast: 5, OldestMost: 20, Places: []catalog.SettingPlace{{Kind: "smithy"}}}
+	settings := func() ([]catalog.Setting, error) { return []catalog.Setting{old, older, far}, nil }
+	climates := map[string]bool{}
+	for seed := int64(1); seed <= 30; seed++ {
+		town := &Town{Seed: seed}
+		if _, err := town.inSetting(TownSetup{Settings: settings, Setting: "colony", Climate: climateWet}, kinds); err != nil || town.Setting != "colony" || town.Climate != climateWet {
+			t.Fatal(seed, err, town.Setting, town.Climate)
+		}
+		town = &Town{Seed: seed}
+		if _, err := town.inSetting(TownSetup{Settings: settings, Era: eraHistorical}, kinds); err != nil || town.Era != eraHistorical {
+			t.Fatal(seed, err, town.Era)
+		}
+		climates[town.Climate] = true
+	}
+	if len(climates) < 4 {
+		t.Fatal("the seed's climates are too few:", climates)
+	}
+	for _, bad := range []TownSetup{{Settings: settings, Setting: "atlantis"}, {Settings: settings, Era: eraPresent}, {Settings: settings, Climate: "balmy"}} {
+		if _, err := (&Town{Seed: 1}).inSetting(bad, kinds); err == nil {
+			t.Fatalf("accepted %+v", bad)
+		}
+	}
+}
