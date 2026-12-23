@@ -258,6 +258,7 @@ func (b *Town) applyPromises(primary Event, events []Event, clock *Timeline) ([]
 			} else {
 				verdict, line, fallback = "broken", "promise-broken", "You waited, but {who} didn't come."
 				b.trustLess(me, them, 1)
+				b.keepMissed(me, them, tick) // To bring up on a later day (follow_ups.go).
 			}
 			body := ""
 			if me == b.playerID() {

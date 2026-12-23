@@ -105,3 +105,52 @@ func TestFollowUps(t *testing.T) {
 		t.Fatal("ten days on, still in mind")
 	}
 }
+
+// A meeting missed: the one who waited keeps it in mind; on a later day a
+// townsperson brings it up to the one who didn't come, and the player can
+// ask; said, it's settled.
+func TestAMissedMeetingComesUp(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	var other string
+	for _, id := range b.Residents() {
+		if id != player && b.isTownsfolk(id) {
+			other = id
+			break
+		}
+	}
+	if other == "" {
+		t.Skip("no townsfolk")
+	}
+	street := b.Entities[player].Placement
+	street.Cell = b.workplaceDoorstep()
+	for _, id := range []string{player, other} {
+		e := b.Entities[id]
+		e.Placement, e.Asleep, e.HeldUntil, e.PausedUntil, e.BusyUntil = street, false, 0, 0, 0
+		b.Entities[id] = e
+	}
+	b.now = 20 * 60 // Evenings, off shift.
+	b.keepMissed(player, other, b.now)
+	b.keepMissed(other, player, b.now)
+	if len(b.missedLines(player, other)) != 0 {
+		t.Fatal("brought up the same day")
+	}
+	b.now += 24 * 60
+	lines := b.missedLines(player, other)
+	if len(lines) != 1 || b.actOf(lines[0].Line).key != "ask" || strings.Contains(lines[0].Words, "{") {
+		t.Fatalf("%+v", lines)
+	}
+	if b.followUp(player, other, other) != nil {
+		t.Fatal("a missed meeting worded as a question about someone")
+	}
+	said := b.missedTurn(other, b.now, spatialEffect{})
+	if said.payload.Target != player || said.payload.Dialogue.Words == "" {
+		t.Fatalf("%+v", said.payload)
+	}
+	b.noteMissed(Event{Kind: "actors_conversed", ActorID: other, Payload: said.payload})
+	b.noteMissed(Event{Kind: "actors_conversed", ActorID: player, Payload: EventPayload{Target: other, Dialogue: Exchange{Statement: lines[0].Line}}})
+	if b.missedWith(other, player) || b.missedWith(player, other) {
+		t.Fatal("brought up, but still in mind")
+	}
+}

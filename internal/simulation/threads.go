@@ -25,7 +25,6 @@ const (
 	threadLastTopic  = "thread-last/"  // And their last word.
 	threadBackTopic  = "thread-back/"  // Coming back to a thread on a later day.
 	threadBackReply  = "thread-back-reply/"
-	threadBackDays   = 7  // Town days a thread stays worth coming back to.
 	threadTarget     = 10 // A warm reply, or asking more: a d20 check against this.
 	threadFresh      = 10 // Minutes a thread the player opened stays open.
 )
@@ -166,7 +165,9 @@ func (b *Town) warmReply(listener, speaker string) bool {
 // backTo is a thread someone could come back to with another today.
 func (b *Town) backTo(id, other string) *ThreadBack {
 	cb := b.Entities[id].ThreadBack
-	if cb == nil || cb.With != other || townDay(b.now) <= cb.Day || townDay(b.now)-cb.Day > threadBackDays {
+	// A follow-up like any other: kept at the person's own pace, a day for
+	// some, a week for others (follow_ups.go; rich talk step 3).
+	if cb == nil || cb.With != other || townDay(b.now) <= cb.Day || townDay(b.now)-cb.Day > int64(b.numberOf(id, followUpDays)) {
 		return nil
 	}
 	return cb
@@ -371,4 +372,3 @@ var underslopPast = seededNumber{"underslop past", 4, 7} // One in this many has
 func (b *Town) speaksOfUnderslop(id string) bool {
 	return b.Entities[id].Curious > b.rangeFor("underslop/curious/"+id, traitMiddle, maxStat) || seededSample(b.Seed, "underslop/past/"+id, 0)%uint64(b.number(underslopPast)) == 0
 }
-
