@@ -638,6 +638,34 @@ func StreetBusinesses() ([]catalog.StreetBusiness, error) {
 	return out, nil
 }
 
+// FrontWork says who does each of a kind of place's tasks by the door, as
+// their second duty (role_work.front_action; "" is the keeper): a
+// workplace's door watched by its porter, its customers served by its cook.
+func FrontWork() (map[string]map[string][]string, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]map[string][]string{}
+	for kind, roles := range c.roleWork {
+		for role, rw := range roles {
+			if rw.front == "" || rw.front == rw.action {
+				continue
+			}
+			if out[kind] == nil {
+				out[kind] = map[string][]string{}
+			}
+			out[kind][rw.front] = append(out[kind][rw.front], role)
+		}
+	}
+	for _, actions := range out {
+		for action := range actions {
+			slices.Sort(actions[action])
+		}
+	}
+	return out, nil
+}
+
 func (c *wordIndex) readSettings(ctx context.Context, conn *sql.Conn) error {
 	rows, err := conn.QueryContext(ctx, "SELECT id,era,name,oldest_least,oldest_most FROM setting ORDER BY id")
 	if err != nil {

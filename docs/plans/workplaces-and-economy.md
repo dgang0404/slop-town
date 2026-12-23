@@ -615,3 +615,9 @@ Played village 7, saved and reopened it and read the vacancies at the board. Its
 At ef725d16 the build and vet passed. The short runs for the terminal and lexicon passed. The simulation short run finished in about 36 minutes. The new tests, police training, village hiring, graveyard, door and supply checks passed. Three other tests reported invalid hobby shares, including one on a door and one on a cupboard. TestTheDeadAreLaidOut, TestSeeingTheFall and TestTheLargestTown each passed twice when run alone without caching. Under the owner's memory-fault rule these are recorded as intermittent failures. No hobby code was changed. The combined run itself returned failure. No full check or printout replay was run.
 
 The hospital, job centre and undertaker's are built on new-places. The other new places and hiking remain separate work. The council work on main was outside this branch.
+
+## Roadmap step 6's leftovers (23 December 2026)
+
+The owner's order: step 6's leftovers straight after step 5 closed, then step 9's map piece.
+
+- **The six tasks "nobody yet" (built).** They were all done already: watching the door at the four food workplaces and the restaurant's room, and serving at the cookhouse, are the second duty of a post by the door (`role_work.front_action`: the porter, steward, salesperson or server watches; the cook serves). `sloptown jobs` listed only each role's own task, so it showed nobody. It now lists those done by the door too ("porter (by the door): watch the door"), read from the word store by `lexicon.FrontWork`. Test: `TestEveryTaskHasSomeoneToDoIt`.

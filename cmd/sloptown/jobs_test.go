@@ -27,3 +27,15 @@ func TestJobsAreListedWithTheirGames(t *testing.T) {
 		t.Error("work at a place there isn't")
 	}
 }
+
+// Every task at every place has someone to do it, as their own work or by the
+// door as a second duty (roadmap step 6's leftovers, 23 December 2026).
+func TestEveryTaskHasSomeoneToDoIt(t *testing.T) {
+	var out, diag bytes.Buffer
+	if code := runJobs(nil, &out, &diag); code != 0 {
+		t.Fatal(code, diag.String())
+	}
+	if got := out.String(); strings.Contains(got, "nobody yet") || !strings.Contains(got, "porter (by the door): watch the door") {
+		t.Fatal(got)
+	}
+}

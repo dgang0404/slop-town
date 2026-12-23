@@ -39,6 +39,11 @@ func runJobs(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
+	front, err := lexicon.FrontWork()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
 	c, err := measureSetup(simulation.MinPopulation).NewCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, *seed)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -59,6 +64,12 @@ func runJobs(args []string, stdout, stderr io.Writer) int {
 				if role == "" {
 					roles[i] = row.Job
 				}
+			}
+			for _, role := range front[row.ID][task.Duty.Action] { // Done by the door, as a second duty.
+				if role == "" {
+					role = row.Job
+				}
+				roles = append(roles, role+" (by the door)")
 			}
 			if len(roles) == 0 {
 				roles = []string{"nobody yet"} // Work with no one to do it: a gap worth seeing.
