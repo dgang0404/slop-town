@@ -5,7 +5,7 @@ import "slices"
 
 var asideIDs = []string{"repair", "pedestal", "dismiss", "disown", "insist", "swing", "twist", "swing-back", "twist-back", "credit", "blame", "burden", "order", "rescue", "brag", "lean", "boss", "credit-back", "burden-back", "order-back", "grumble", "faint", "scene", "enough", "limit", "answer-back", "hear-out", "quibble", "fuss", "raise", "mess", "bad", "ruin", "ruining", "ruined",
 	"owned", "denied", "hear-out-pedestal",
-	"enough-brag", "limit-brag", "repair-brag", "enough-lean", "limit-lean", "repair-lean", "enough-boss", "limit-boss", "repair-boss",
+	"enough-brag", "limit-brag", "repair-brag", "rescue-lean", "hear-out-lean", "enough-lean", "limit-lean", "repair-lean", "enough-boss", "limit-boss", "repair-boss",
 	"enough-quibble", "limit-quibble", "repair-quibble", "enough-swing", "limit-swing", "repair-swing"}
 
 // Saying it to the person's face. Any other remark about someone is gossip.

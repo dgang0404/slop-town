@@ -228,3 +228,9 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Word lists `ask_again`, `follow_back`, `follow_thanks`, with plain words for older saves.
 - Test: `TestFollowUps`.
 - Still in step 3: promises, plans, confidences and warnings as follow-ups (each needs its act first), the thread's come-back folded in, and the "give me a hand" ending.
+
+### Fixed: the "give me a hand" ending (step 3; playtest note, release-and-tools.md)
+
+- "Can you give me a hand?" is a "leans on others" remark (`burden`). Three of its five replies already had words for it; the other two used general lines: whoever takes over said "All right. Here's what we'll do." and then nothing, and whoever hears it out said "I didn't know that." Both now answer the ask: "Give it here. I'll see to it.", "Leave it with me. I'll have it sorted by tonight.", "What do you need doing?", "Depends what it is. Go on." (`rescue-lean`, `hear-out-lean` in `richer_words.sql`). An older save keeps its general lines.
+- Test: `TestRepliesAnswerTheRemark`.
+- Later in step 3, with the promise act: a hand offered becomes a promise kept in mind, to come back to.
