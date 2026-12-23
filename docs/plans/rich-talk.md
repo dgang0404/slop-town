@@ -198,3 +198,5 @@ Full check at `0f1fc2f2` (22 December 2026): `go test -short ./...` clean. The s
 - **Anyone out on an outing** (a walk, a shop, the table, seeing someone) may stop along the street on the way (`stroll.go`): a bug lover to look for bugs by a planter or a wall, anyone who notices wildlife to watch or listen for it, by the field's own rules and checks. Not someone heading home or on shift.
 - **The same day measured again:** bug looks 3 → 11, animals seen 8 → 20, followed 16 → 36, stopping to listen 6 → 16.
 - Test: `TestStopsOnTheWay`.
+
+Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merged into `main`.
