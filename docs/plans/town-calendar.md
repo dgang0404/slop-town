@@ -16,6 +16,10 @@ Two gaps:
   
   Each brings stalls, bunting, music, people out of doors, and things to do, such as games and contests, joined like the sports.
 - **Seasons that are felt:** the first frost, the longest day, school holidays when the children are about all day.
+- **A pass on what each season brings to do** (owner, 22 December 2026: "we should have bon fiers and fier places and stuff like that for winter … we might need a sesola activity pass"). Not designed in detail or built; where it sits in the roadmap is to agree with the owner. The base game gets a seasonal activity pass so every season has things people do out of doors and in, by era and setting, for the player and townsfolk alike:
+  - **Winter:** bonfires out of doors (a bonfire night, or burning the garden clippings), fireplaces, stoves and hearths at home and in the pub and inn, where people gather to warm up and talk; sledging, snowball fights and skating where the town freezes; carol singing and a midwinter feast.
+  - **Spring, summer and autumn,** in the same pass: planting days and spring cleaning; swimming and outdoor water, picnics and long evenings out ([pastimes](pastimes.md), all water is base game); harvest, apple picking, conkers and kite flying.
+  - **Fire follows the same rules as everything:** warmth from the [materials](materials.md) plan, wood and coal from [gathering](gathering.md), and someone has to lay and tend it. A fire left alone can go out, or spread in the harsh weather pack.
 - **Birthdays.** Everyone has one, player included. Friends remember, or forget, by their nature and how close they are. A card in the post, a cake from the workplace, a small gathering.
 - **Everyone knows it:** the paper prints what's coming up ([town news](town-news.md)), people talk about it beforehand, and remember it after.
 
