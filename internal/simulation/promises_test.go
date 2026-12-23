@@ -37,7 +37,7 @@ func TestPromisesToMeet(t *testing.T) {
 		k.Affection = map[string]int{other: 8}
 		b.Entities[player] = k
 		lines := b.promiseLines(player, other)
-		if len(lines) != 1 || b.actOf(lines[0].Line).key != "promise" || !strings.Contains(lines[0].Words, ":") {
+		if len(lines) < 2 || b.actOf(lines[0].Line).key != "promise" || lines[0].Line.Topic != promiseMeet || !strings.Contains(lines[0].Words, ":") || lines[1].Line.Topic != promiseBring {
 			t.Fatalf("%+v", lines)
 		}
 		b.notePromise(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: other,
@@ -77,6 +77,112 @@ func TestPromisesToMeet(t *testing.T) {
 			t.Fatal("kept:", after, trustBefore, said[max(0, len(said)-300):])
 		case !keep && (!strings.Contains(said, "didn't come") || after >= trustBefore):
 			t.Fatal("broken:", after, trustBefore, said[max(0, len(said)-300):])
+		}
+	}
+}
+
+// A thing promised: kept by a gift before the time, it earns trust; broken
+// by the time passing with nothing given, it costs trust.
+func TestAThingPromised(t *testing.T) {
+	t.Parallel()
+	for _, run := range []struct {
+		kind string
+		keep bool
+	}{{promiseBring, true}, {promiseBring, false}, {promiseHelp, true}, {promiseHelp, false}} {
+		keep := run.keep
+		c := villageAt(t, Easy, 42)
+		b := c.town
+		var other string
+		for _, id := range b.Residents() {
+			if id != player && b.isTownsfolk(id) {
+				other = id
+				break
+			}
+		}
+		if other == "" {
+			t.Skip("no townsfolk")
+		}
+		line := SpeechLine{Intent: PromiseIntent, Topic: run.kind, Tone: "warm"}
+		b.notePromise(Event{Kind: "actors_conversed", ActorID: player, Tick: c.clock.Tick(), Payload: EventPayload{Target: other, Dialogue: Exchange{Statement: line}}})
+		p := b.Entities[player].Promise
+		if p == nil || p.Kind != run.kind || p.With != other || p.Meet <= c.clock.Tick() || b.Entities[other].Promise != nil {
+			t.Fatalf("%+v", p)
+		}
+		before := b.Entities[other].Trust[player]
+		if keep {
+			kept := Event{Kind: "item_given", ActorID: player, Payload: EventPayload{HolderID: other, Target: "something"}}
+			if run.kind == promiseHelp {
+				kept = Event{Kind: "work_done", ActorID: player, Payload: EventPayload{WorkHelped: other}}
+			}
+			b.keptBringing(kept)
+		} else {
+			e := b.Entities[player]
+			e.Promise.Meet = c.clock.Tick()
+			b.Entities[player] = e
+			if _, err := b.applyPromises(Event{}, nil, c.clock); err != nil {
+				t.Fatal(err)
+			}
+		}
+		after := b.Entities[other].Trust[player]
+		switch {
+		case b.Entities[player].Promise != nil:
+			t.Fatal("still promised")
+		case keep && after <= before:
+			t.Fatal("brought, but no more trusted", after, before)
+		case !keep && after >= before:
+			t.Fatal("not brought, but no less trusted", after, before)
+		}
+	}
+}
+
+// Owing someone, a promise to pay them back by the day: late, it costs two
+// steps of trust, not one.
+func TestPayingBackPromised(t *testing.T) {
+	t.Parallel()
+	for _, promised := range []bool{false, true} {
+		c := villageAt(t, Easy, 42)
+		b := c.town
+		if !b.hasMoney() {
+			t.Skip("no money in this town")
+		}
+		var other string
+		for _, id := range b.Residents() {
+			if id != player && b.isTownsfolk(id) && b.knowsForTalk(player, id) {
+				other = id
+				break
+			}
+		}
+		if other == "" {
+			t.Skip("nobody the player knows")
+		}
+		street := b.Entities[player].Placement
+		street.Cell = b.workplaceDoorstep()
+		k := b.Entities[player]
+		k.Placement = street
+		b.Entities[player] = k
+		e := b.Entities[other]
+		e.Asleep, e.Trust, e.Placement = false, map[string]int{player: 5}, street
+		b.Entities[other] = e
+		today := townDay(c.clock.Tick())
+		b.Debts = []Debt{{Lender: other, Borrower: player, Amount: 5, Day: today, Due: today + 1}}
+		lines := b.promiseLines(player, other)
+		if len(lines) == 0 || lines[len(lines)-1].Line.Topic != promiseRepay || strings.Contains(lines[len(lines)-1].Words, "{") {
+			t.Fatalf("%+v", lines)
+		}
+		if promised {
+			b.notePromise(Event{Kind: "actors_conversed", ActorID: player, Tick: c.clock.Tick(), Payload: EventPayload{Target: other, Dialogue: Exchange{Statement: lines[len(lines)-1].Line}}})
+			again := b.promiseLines(player, other)
+			if !b.Debts[0].Promised || again[len(again)-1].Line.Topic == promiseRepay {
+				t.Fatal("promised, but not marked, or offered again")
+			}
+		}
+		b.loanRounds(c.clock.Tick() + 3*24*60)
+		want := 4
+		if promised {
+			want = 3
+		}
+		if got := b.Entities[other].Trust[player]; got != want {
+			t.Fatalf("promised %v: late, trust %d, want %d", promised, got, want)
 		}
 	}
 }

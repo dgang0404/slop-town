@@ -591,6 +591,10 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			x.Delivery = "caught"
 		}
 	case PromiseIntent:
+		if line.Topic == promiseBring || line.Topic == promiseRepay || line.Topic == promiseHelp {
+			x.Statement, x.Reply = line, b.bringReply(listener) // promises.go
+			break
+		}
 		yes := b.agreesToMeet(listener, speaker) // promises.go
 		x.Statement, x.Reply, x.Delivery = line, b.promiseReply(listener, yes), "no"
 		if yes {

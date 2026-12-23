@@ -286,3 +286,29 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - The one told checks it as they would a lie told them (`seesThrough`): seen through, it costs the one who made it up; believed, they keep it, knowing who passed it on, and may pass it on in turn. Each who finds it out (beside the one it was about) holds it against the one who made it up, and says so next time beside them: "That story about Kai Tanaka going round? It started with you, and it isn't true." (`lie_found_passed`). A lie that travels can cost its maker with several people.
 - Test: `TestALieBelievedPassesOn`.
 - Step 4 is done for now, apart from townsfolk choosing to lie (step 7). Next, by the owner's order: step 3's leftovers.
+
+### Built: step 3 leftovers — the promise to keep a secret (23 December 2026)
+
+- Confided in, the listener's answer ("I won't tell a soul.") is a promise, settled by what happens (`confidences.go`). **Broken**: told on and found out, the betrayal costs a step more of trust when the teller had it first-hand and so had promised. **Kept**: after the owner's own seeded few days (3 to 7) with nothing come back to them, a townsperson whose secret it is, beside the one they told, trusts them more, once. Someone who heard it second-hand promised nothing and earns nothing.
+- Fixed alongside: lists kept by a person (follow-ups, lies heard, secrets) are copied before they're changed, as everywhere else in the town.
+- Test: `TestASecretKeptIsAPromiseKept`.
+
+### Built: step 3 leftovers — a thing promised (23 December 2026)
+
+- **Promise…** now offers a second line: "I'll bring you a little something by tomorrow evening." (`promise_bring`). It's offered freely, so there's nothing to agree to; the one promised answers in their own words ("I'll hold you to that.", `promise_bring_reply`). Only the one who promised keeps it (`Promise.Kind` "bring", `promises.go`).
+- **Kept** by any gift from them to the one promised before the end of tomorrow's evening, flowers turned down included: trusted more, and warmed to. **Broken** when the time passes with nothing given: trusted less. Settled from the gift's own event, whichever way it's given (`keptBringing`, called for every event in `notebook.go`).
+- Test: `TestAThingPromised`; `TestPromisesToMeet` updated for the second line.
+- Still to come of promises: helping with a task, paying back money.
+
+### Built: step 3 leftovers — paying back promised (23 December 2026)
+
+- Owing someone, **Promise…** offers "I'll pay you back by tomorrow, I promise." (or "by tonight", "within three days", from the loan's own due day; `promise_repay`). Promised once per loan (`Debt.Promised`, `loans.go`).
+- The loan settles it as before, a step further each way: paid in full in time, the lender warms to you as well as trusting you more; late, it costs two steps of trust, not one.
+- Test: `TestPayingBackPromised`.
+- Still to come of promises: helping with a task.
+
+### Built: step 3 leftovers — a hand promised at someone's work (23 December 2026)
+
+- To someone with a workplace not your own, **Promise…** offers "I'll come and give you a hand at work tomorrow." (`promise_help`). Kept by lending them a hand at their work (`lend_a_hand.go`) before the end of tomorrow's evening, settled from the work's own event: trusted more, and warmed to. Broken when the time passes without it: trusted less.
+- With this, every promise the owner listed is built: meeting, bringing a thing, helping with a task, keeping a secret, paying back money.
+- Test: `TestAThingPromised` covers bringing and helping, kept and broken.

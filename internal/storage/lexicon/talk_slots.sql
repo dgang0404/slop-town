@@ -51,4 +51,11 @@ INSERT INTO pattern VALUES
  ('words-lie_found_denied','You told me you didn''t know anything about {name}. You did.|You said you knew nothing about {name}. I heard you talking about them.|"I don''t know much about {name}," you said. Funny, that.|Why did you tell me you didn''t know about {name}?'),
  -- A lie believed, passed on (lies_told.go, rich talk step 4).
  ('words-lie_pass','{liar} told me they saw {name} {claim}.|Have you heard? {liar} saw {name} {claim}.|According to {liar}, {name} was seen to {claim}.|{liar} says {name} went and did {claim}, of all things.'),
- ('words-lie_found_passed','I hear you''ve been saying you saw {name} {claim}. It isn''t true.|You told people {name} did {claim}. They didn''t.|That story about {name} going round? It started with you, and it isn''t true.');
+ ('words-lie_found_passed','I hear you''ve been saying you saw {name} {claim}. It isn''t true.|You told people {name} did {claim}. They didn''t.|That story about {name} going round? It started with you, and it isn''t true.'),
+ -- A thing promised (promises.go, rich talk step 3).
+ ('words-promise_bring','I''ll bring you a little something by tomorrow evening.|I''ll have something for you by tomorrow night. You''ll see.|Leave it with me. I''ll bring you something tomorrow.|I owe you a little something. You''ll have it by tomorrow evening.'),
+ ('words-promise_bring_reply','Oh, you don''t have to.|I''ll hold you to that.|Go on, then. I''ll look forward to it.|You needn''t, but thank you.'),
+ -- Paying back promised (promises.go, rich talk step 3).
+ ('words-promise_repay','I''ll pay you back {when}, I promise.|You''ll have your money {when}. I promise.|I haven''t forgotten what I owe you. {when}, I promise.|I''ll settle up {when}, on my word.'),
+ -- A hand promised at someone's work (promises.go, rich talk step 3).
+ ('words-promise_help','I''ll come and give you a hand at work tomorrow.|Save me a job tomorrow. I''ll come and help.|I''ll lend you a hand at work tomorrow, I promise.|Tomorrow I''ll come by and help with the work.');

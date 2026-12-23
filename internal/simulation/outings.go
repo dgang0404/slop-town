@@ -408,6 +408,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.lieFoundTurn(id, clock.Tick(), effect)                       // lies_told.go
 			effect = b.confideTurnSecret(id, clock.Tick(), effect)                  // confidences.go
 			effect = b.gossipTurn(id, clock.Tick(), effect)
+			b.secretKeptTurn(id, clock.Tick())                              // confidences.go
 			effect = b.passLieTurn(id, clock.Tick(), effect)                // lies_told.go
 			effect = b.euchreTurn(id, clock.Tick(), effect)                 // cards_gather.go
 			effect = b.pokerTurn(id, clock.Tick(), effect)                  // holdem.go

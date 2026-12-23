@@ -149,7 +149,7 @@ func (b *Town) noteLie(event Event) {
 
 func (b *Town) keepLie(id string, l LieHeard) {
 	e := b.Entities[id]
-	e.LiesHeard = append(e.LiesHeard, l)
+	e.LiesHeard = append(slices.Clone(e.LiesHeard), l)
 	if len(e.LiesHeard) > liesHeardMost {
 		e.LiesHeard = e.LiesHeard[len(e.LiesHeard)-liesHeardMost:]
 	}
@@ -183,6 +183,7 @@ func (b *Town) catchDenial(event Event) {
 			if !told && !(e.aware() && b.withinEarshot(id, b.Entities[teller].Placement.Cell, conversationReach)) {
 				continue
 			}
+			e.LiesHeard = slices.Clone(e.LiesHeard)
 			e.LiesHeard[i].Found = true
 			b.Entities[id] = e
 			b.trustLess(id, teller, b.lieCost(id, ""))
@@ -207,6 +208,7 @@ func (b *Town) lieFoundTurn(id string, tick int64, planned spatialEffect) spatia
 		switch {
 		case !l.Found && !l.Denied && l.Tick < tick && about.aware() && inReach(e.Placement.Cell, about.Placement.Cell) &&
 			b.check("lie/found/"+id+"/"+l.Liar+"/"+l.About, uint64(townDay(tick)), b.numberOf(id, lieTarget), b.eye(id), 4):
+			e.LiesHeard = slices.Clone(e.LiesHeard)
 			e.LiesHeard[i].Found = true // The one it was about knows it isn't so.
 			b.Entities[id] = e
 			b.trustLess(id, l.Liar, b.lieCost(id, ""))
