@@ -179,3 +179,13 @@ Found first: townsfolk practise hobbies only at home in the evening; nobody but 
 - **Said where it reads well:** `look` groups people by what they're doing ("Marisol Nightingale, Felipe Torres and Priya Moreau are taking a look round."); noticing someone adds it ("You notice Lina Brown to the east, a familiar face, taking a look round."); and someone who stays put and turns to something else is told once ("Kai Tanaka is now reading.").
 - Played on the owner's save: in the fishmonger's, the customers are taking a look round and the worker is busy at work.
 - Found doing it: in the big town townsfolk hardly ever have a long action, so until piece 2 most of what shows is work, sitting and looking round.
+
+### Built: a busier town, piece 2, first part — bugs and wildlife seen and told (22 December 2026)
+
+- **Found:** much of piece 2 was there already: bug lovers look for and catch bugs on the field and along the street (`bug_catches.go`, `bugs.go`), townsfolk stop to watch wildlife (`wildlife.go`), and hobby trips go out (`hobby_trip.go`). None of it showed or could be told: they're one-minute actions, which never set `BusyWith`, and a catch wasn't noted by anyone.
+- **Seeing someone catch a bug is noted** (`SightBugCatch`), and it's news worth telling: "I saw Kai Tanaka catch a bug." Letting one go isn't noted.
+- **The lines show it:** someone with a bug spotted or in hand is "looking for bugs", and someone watching an animal is "watching for wildlife" (`busy.go`).
+- Test: `TestABugCatchSeenIsNews`.
+- **Next in piece 2:** measure a day on the street, to see how often townsfolk are out doing these things, and tune it if it's still too quiet.
+
+Full check at `e477f3ce` (22 December 2026): `go test -short ./...` clean, after one fix: `TestSeekersTalkWithWhomTheySought` failed every time (two townsfolk who had each come to see the other kept their own pace and talked 6 minutes apart); now one of them leads. Merged into `main`.

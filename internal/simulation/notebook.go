@@ -617,6 +617,11 @@ func (b *Town) recordWitnesses(event Event) {
 			return // Only sitting down is observable.
 		}
 		entry.Action = ActionRest
+	case "bug_handled":
+		if event.Payload.Body != "bug-caught" {
+			return
+		}
+		entry.Action = SightBugCatch // bug_catches.go
 	case "actor_hid":
 		entry.Action = ActionHide // The witness sees the actor duck before cover blocks the view.
 	case "plant_harvested":
@@ -922,9 +927,9 @@ func (b *Town) validateNotebooks(tick int64) error {
 				introduced[e.Subject] = true
 			case ActionGoOut, ActionGoHome, ActionMove:
 				// Checked by validClueNote.
-			case ActionRest:
+			case ActionRest, SightBugCatch:
 				if e.Target != "" {
-					return fmt.Errorf("unexpected target in a rest sighting")
+					return fmt.Errorf("unexpected target in a rest or bug-catch sighting")
 				}
 			case ActionHide:
 				if !b.Entities[e.Target].ProvidesCover {

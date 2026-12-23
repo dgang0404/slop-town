@@ -15,6 +15,7 @@ INSERT INTO pattern VALUES
  ('bug-gone','You can’t do that with a bug just now.'),
  ('bug-witness-look','Someone nearby bends down to look for bugs.'),
  ('bug-witness-catch','Someone nearby makes a quick grab for a bug.'),
+ ('observed-bug-catch','{who} catch a bug'),
  ('bug-witness-release','Someone nearby lets a little creature go.'),
  ('bug-witness-hold','Someone nearby peers into a bug jar.'),
  -- Each bug jar is a little different (ware_names.go): whatever someone keeps bugs in.
