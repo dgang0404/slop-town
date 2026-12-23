@@ -323,3 +323,11 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Whoever came to a meeting promised and waited in vain keeps it in mind at their own pace (a follow-up of kind "missed", `follow_ups.go`). On a later day, beside the one who didn't come, a townsperson brings it up: "You never came, the other day. I waited." The other answers sorry if they're careful ("I know. I let you down. I'm sorry."), else with an excuse ("I got held up. These things happen."). The player who waited can ask under **Ask…**: "Why didn't you come, the other day?" Said, it's settled.
 - Words: `missed_open`, `missed_sorry`, `missed_excuse`, `missed_ask`.
 - Test: `TestAMissedMeetingComesUp`.
+
+### Built: step 3 leftovers — warnings as follow-ups (23 December 2026)
+
+- Under **Warn… › About someone…**, anyone can warn someone they know about a person they distrust, have fallen out with, or can't warm to: "Watch yourself around {name}." (`warn_about`, up to `warnedMost` people offered). The listener takes it, trusting that person a step less, unless they distrust the one warning ("I'd rather judge for myself.").
+- Taken, it's kept in mind at the listener's own pace (`followUpDays`, `Warnings`, `warnings.go`). On a later day, beside the one who warned them, a townsperson says how it turned out by their own trust since: fallen two steps (`warnTurned`), "You were right about {name}." and they trust and warm to the one who warned them; risen two steps, "You were wrong about {name}." and they trust them less. Otherwise it fades.
+- Townsfolk choosing to warn comes with step 7, as with lying.
+- Test: `TestWarningsComeBack`; `TestTheActMenu` now has Warn… after Lie….
+- With this, step 3's leftovers are all built: every promise, plans (a missed meeting), confidences (a secret kept, a secret told on), warnings, and the thread's come-back folded into follow-ups.
