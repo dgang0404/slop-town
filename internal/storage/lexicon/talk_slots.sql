@@ -58,4 +58,9 @@ INSERT INTO pattern VALUES
  -- Paying back promised (promises.go, rich talk step 3).
  ('words-promise_repay','I''ll pay you back {when}, I promise.|You''ll have your money {when}. I promise.|I haven''t forgotten what I owe you. {when}, I promise.|I''ll settle up {when}, on my word.'),
  -- A hand promised at someone's work (promises.go, rich talk step 3).
- ('words-promise_help','I''ll come and give you a hand at work tomorrow.|Save me a job tomorrow. I''ll come and help.|I''ll lend you a hand at work tomorrow, I promise.|Tomorrow I''ll come by and help with the work.');
+ ('words-promise_help','I''ll come and give you a hand at work tomorrow.|Save me a job tomorrow. I''ll come and help.|I''ll lend you a hand at work tomorrow, I promise.|Tomorrow I''ll come by and help with the work.'),
+ -- A missed meeting brought up (follow_ups.go, rich talk step 3).
+ ('words-missed_open','You never came, the other day. I waited.|I waited for you, you know. You didn''t come.|What happened to you the other day? I stood there like a lemon.|You said you''d meet me. I waited a good while.'),
+ ('words-missed_sorry','I''m sorry. I should have come.|You''re right, and I''m sorry. It won''t happen again.|I know. I let you down. I''m sorry.'),
+ ('words-missed_excuse','Something came up. I couldn''t get away.|I got held up. These things happen.|Did we say that day? I must have muddled it.|I meant to, honestly. The day ran away with me.'),
+ ('words-missed_ask','Why didn''t you come, the other day?|I waited for you. What happened?|You said you''d meet me. Where were you?');

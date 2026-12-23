@@ -36,7 +36,8 @@ type FollowUp struct {
 const (
 	followUnknown = "unknown"
 	followKept    = "kept"
-	followUpsMost = 3 // Questions someone keeps in mind at once.
+	followMissed  = "missed" // A meeting promised that the other never came to (promises.go).
+	followUpsMost = 3        // Questions someone keeps in mind at once.
 	followBack    = "follow-back/"
 )
 
@@ -53,7 +54,7 @@ func (b *Town) followUpLive(id string, f FollowUp) bool {
 // asked on an earlier day, or nil.
 func (b *Town) followUp(asker, with, about string) *FollowUp {
 	for i, f := range b.Entities[asker].FollowUps {
-		if f.With == with && f.About == about && townDay(f.Since) < townDay(b.now) && b.followUpLive(asker, f) && b.followUpLive(with, f) {
+		if f.With == with && f.About == about && f.Kind != followMissed && townDay(f.Since) < townDay(b.now) && b.followUpLive(asker, f) && b.followUpLive(with, f) {
 			return &b.Entities[asker].FollowUps[i]
 		}
 	}
@@ -184,12 +185,108 @@ func (b *Town) settleFollowUps(event Event) {
 	b.Entities[asker] = e
 }
 
+// A missed meeting comes up (step 3's leftovers: plans as follow-ups). Whoever
+// came to a meeting promised, and waited in vain, keeps it in mind at their
+// own pace. On a later day, beside the one who didn't come, a townsperson
+// brings it up ("You never came, yesterday. I waited."), and the other
+// answers with an excuse, or says sorry if they're careful; the player who
+// waited can ask "Why didn't you come yesterday?" under Ask. Either way it's
+// settled: said, it's over.
+
+const missedIntent = "ask_missed"
+
+var missedIDs = []string{"words-missed_open", "words-missed_sorry", "words-missed_excuse", "words-missed_ask"}
+
+// keepMissed is someone who came, keeping the one who didn't in mind.
+func (b *Town) keepMissed(id, other string, tick int64) {
+	e := b.Entities[id]
+	e.FollowUps = append(slices.DeleteFunc(slices.Clone(e.FollowUps), func(f FollowUp) bool {
+		return f.Kind == followMissed && f.With == other || !b.followUpLive(id, f)
+	}), FollowUp{With: other, About: other, Kind: followMissed, Since: tick})
+	if len(e.FollowUps) > followUpsMost {
+		e.FollowUps = e.FollowUps[len(e.FollowUps)-followUpsMost:]
+	}
+	b.Entities[id] = e
+}
+
+// missedWith is the meeting someone missed with another, still in mind on a later day.
+func (b *Town) missedWith(id, other string) bool {
+	for _, f := range b.Entities[id].FollowUps {
+		if f.Kind == followMissed && f.With == other && townDay(f.Since) < townDay(b.now) && b.followUpLive(id, f) {
+			return true
+		}
+	}
+	return false
+}
+
+func (b *Town) dropMissed(id, other string) {
+	e := b.Entities[id]
+	e.FollowUps = slices.DeleteFunc(slices.Clone(e.FollowUps), func(f FollowUp) bool { return f.Kind == followMissed && f.With == other })
+	b.Entities[id] = e
+}
+
+func (b *Town) missedWords(list, key, fallback string) string {
+	if b.hasWordList(list) {
+		return b.fillSlots("{~"+list+"}", key)
+	}
+	return fallback
+}
+
+// missedReply is the one who didn't come answering: sorry, if careful, or an excuse.
+func (b *Town) missedReply(id string) string {
+	key := "missed/reply/" + id + "/" + strconv.FormatInt(b.now, 10)
+	if b.Entities[id].Careful >= 6 {
+		return b.missedWords("missed_sorry", key, "I'm sorry. I should have come.")
+	}
+	return b.missedWords("missed_excuse", key, "Something came up. I couldn't get away.")
+}
+
+// missedLines is the player's question, if they waited in vain for this listener.
+func (b *Town) missedLines(speaker, listener string) []DialogueChoice {
+	if !b.missedWith(speaker, listener) {
+		return nil
+	}
+	words := b.missedWords("missed_ask", "missed/ask/"+speaker+"/"+strconv.FormatInt(b.now, 10), "Why didn't you come, the other day?")
+	return []DialogueChoice{{Line: SpeechLine{Intent: missedIntent, Topic: listener, Tone: "plain"}, Words: words}}
+}
+
+// noteMissed settles a missed meeting once it's been brought up.
+func (b *Town) noteMissed(event Event) {
+	if event.Kind == "actors_conversed" && event.Payload.Dialogue.Statement.Intent == missedIntent {
+		b.dropMissed(event.ActorID, event.Payload.Target)
+	}
+}
+
+// missedTurn is a townsperson beside someone who didn't come, bringing it up.
+func (b *Town) missedTurn(id string, tick int64, planned spatialEffect) spatialEffect {
+	if planned.kind != "" || !b.isTownsfolk(id) {
+		return planned
+	}
+	e := b.Entities[id]
+	if !e.aware() || e.HeldUntil > 0 || e.PausedUntil > tick || b.residentBusy(id, tick) || b.onShift(id) {
+		return planned
+	}
+	for _, f := range e.FollowUps {
+		o := b.Entities[f.With]
+		if f.Kind != followMissed || !b.missedWith(id, f.With) || !o.aware() || o.HeldUntil > 0 || !inReach(e.Placement.Cell, o.Placement.Cell) {
+			continue
+		}
+		x := Exchange{Statement: SpeechLine{Intent: missedIntent, Topic: f.With, Tone: "plain"},
+			Words: b.missedWords("missed_open", "missed/open/"+id+"/"+strconv.FormatInt(tick, 10), "You never came, the other day. I waited.")}
+		if f.With != b.playerID() {
+			x.Reply = b.missedReply(f.With)
+		}
+		return b.socialEffect(id, f.With, x)
+	}
+	return planned
+}
+
 func validFollowUps(b *Town, id string, list []FollowUp) error {
 	if len(list) > followUpsMost {
 		return fmt.Errorf("too many follow-ups kept by %q", id)
 	}
 	for _, f := range list {
-		if _, ok := b.Entities[f.With]; !ok || f.With == id || b.Entities[f.About].Kind != Actor || f.Kind != followUnknown && f.Kind != followKept || f.Since < 0 {
+		if _, ok := b.Entities[f.With]; !ok || f.With == id || b.Entities[f.About].Kind != Actor || f.Kind != followUnknown && f.Kind != followKept && f.Kind != followMissed || f.Since < 0 {
 			return fmt.Errorf("invalid follow-up kept by %q", id)
 		}
 	}

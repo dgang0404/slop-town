@@ -317,3 +317,9 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 
 - Coming back to a thread ("So, did you get to fix that door at last?", `threads.go`) is now kept like any follow-up, at the person's own seeded pace, a day to a week (`followUpDays`), not a fixed week; `threadBackDays` is gone.
 - Test: `TestComingBackToAThread` updated.
+
+### Built: step 3 leftovers — plans as follow-ups: a missed meeting comes up (23 December 2026)
+
+- Whoever came to a meeting promised and waited in vain keeps it in mind at their own pace (a follow-up of kind "missed", `follow_ups.go`). On a later day, beside the one who didn't come, a townsperson brings it up: "You never came, the other day. I waited." The other answers sorry if they're careful ("I know. I let you down. I'm sorry."), else with an excuse ("I got held up. These things happen."). The player who waited can ask under **Ask…**: "Why didn't you come, the other day?" Said, it's settled.
+- Words: `missed_open`, `missed_sorry`, `missed_excuse`, `missed_ask`.
+- Test: `TestAMissedMeetingComesUp`.
