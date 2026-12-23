@@ -71,6 +71,12 @@ func (b *Town) wordList(name string) []string {
 	return words
 }
 
+// hasWordList reports whether the catalog has words for a list, so a line
+// built only from it isn't offered as the list's own name.
+func (b *Town) hasWordList(name string) bool {
+	return strings.TrimSpace(strings.ReplaceAll(b.Phrases[wordListPrefix+name], "|", "")) != ""
+}
+
 // slotDay is the day a line's words hold for.
 func (b *Town) slotDay() int64 {
 	if b.MinuteClock {
