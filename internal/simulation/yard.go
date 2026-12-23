@@ -67,16 +67,20 @@ func (b *Town) repairWords(key string) string {
 	if key == "mend" {
 		// The first and last passes have their own lines. Cycle the middle
 		// ones by the work actually done, so a miss does not move them on.
-		parts := strings.Split(b.phraseBody("yard-fit-"+r.Trade, ""), "|")
+		id := "yard-fit-" + r.Trade
+		parts := strings.Split(b.phraseBody(id, ""), "|")
 		if len(parts) > 2 && r.Pieces >= r.Left {
+			var part string
 			switch {
 			case r.Pieces == r.Left:
-				return parts[0]
+				part = parts[0]
 			case r.Left == 2:
-				return parts[len(parts)-1]
+				part = parts[len(parts)-1]
 			default:
-				return parts[1+(r.Pieces-r.Left-1)%(len(parts)-2)]
+				part = parts[1+(r.Pieces-r.Left-1)%(len(parts)-2)]
 			}
+			// The pass's words, its slots filled and spelled as the town spells.
+			return b.spelled(b.wordsAt(part, id, map[string]string{"left": strconv.Itoa(r.Left)}, wordMoment{tick: b.now}), b.region())
 		}
 	}
 	if key == "fixed" && b.Phrases["yard-last"] != "" && seededSample(b.Seed, "yard/last", uint64(r.Posted))%2 == 0 {

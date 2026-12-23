@@ -61,7 +61,7 @@ INSERT INTO shop_ware(kind,list_order,name,least,most) VALUES
 INSERT INTO pattern VALUES
  ('herb-brew','You strain the leaves and pour the {item} into a stoppered bottle.'),
  ('herb-spill','The cloth slips. The leaves and liquid {~h_spill} across the bench.'),
- ('herb-lesson','“Watch the fold in the cloth. Hold it here while you pour. Now have a go.”'),
+ ('herb-lesson','“Watch the fold in the cloth. Hold it here while you pour. {~ls_go}”'),
  ('herb-refuse','“I cannot show you {~yd_today}.”'),
  ('herb-taught','“You already know {~hb_much} about that.”');
 INSERT INTO command_hint(prefix,hint) VALUES
@@ -70,8 +70,8 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('herbs prepare','make stock from the shop’s own herbs while on duty');
 -- Original Slop Town folklore. No historical or medicinal claims.
 INSERT INTO pattern VALUES
- ('lore-mint','“The old tale here is that a mint leaf in your shoe remembers the way home.”'),
- ('lore-chamomile','“Our story goes that the moon left little white buttons behind. Those became the first chamomile flowers.”'),
- ('lore-lavender','“There is an old saying here that a lost dream sleeps in the lavender until you brush past.”'),
- ('lore-nettle','“In the story I grew up with, the nettles stand guard over a gate that only opens in winter.”');
+ ('lore-mint','“{~lr_story} a mint leaf in your shoe remembers the way home.”'),
+ ('lore-chamomile','“{~lr_story} the moon left little white buttons behind. Those became the first chamomile flowers.”'),
+ ('lore-lavender','“{~lr_story} a lost dream sleeps in the lavender until you brush past.”'),
+ ('lore-nettle','“{~lr_story} the nettles stand guard over a gate that only opens in winter.”');
 INSERT INTO command_hint(prefix,hint) VALUES ('herbs ask','ask about the old stories of a herb');

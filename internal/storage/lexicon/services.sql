@@ -82,7 +82,7 @@ INSERT INTO pattern VALUES
  ('yard-fixed','The last piece fits. The repair at {address} is finished.'),
  ('yard-seen','Someone from the yard {~y_fits} a piece into place.'),
  ('yard-wait','There is no yard work for you here {~wa_now}.'),
- ('yard-lesson','“Watch the corner as I bring the edges together. Now try.”'),
+ ('yard-lesson','“Watch the corner as I bring the edges together. {~ls_go}”'),
  ('yard-refuse','“I can’t give you a lesson {~yd_today}.”'),
  ('yard-known','“You know that joint {~yd_well}.”');
 INSERT INTO command_hint(prefix,hint) VALUES
@@ -93,11 +93,11 @@ INSERT INTO command_hint(prefix,hint) VALUES
 
 -- Each trade has its own opening, work in progress and final check.
 INSERT INTO pattern VALUES
- ('yard-fit-roofer','You lift the cracked tiles clear.|You slide a sound tile under the row above.|You line up another tile with its neighbours.|You check the edge where the rain got in.'),
- ('yard-fit-glazier','You clear the last of the old putty from the frame.|You work a strip of putty along the edge of the pane.|You smooth the putty into the corner.|You check the pane sits snug against the frame.'),
- ('yard-fit-builder','You mark where the frame has pulled away.|You tap a thin wedge into a gap.|You bring the edge of the frame back into line.|You swing the door to check it clears the sill.'),
- ('yard-fit-plumber','You find the joint where the water is seeping through.|You turn the collar a little further.|You ease the pipe into its support.|You wipe the joint dry and watch for a bead of water.'),
- ('yard-fit-electrician','You take down the faulty porch light.|You seat a fitting against the wall.|You tighten a screw on the lamp housing.|You check the cover sits firmly on the light.'),
+ ('yard-fit-roofer','You {~yf_lift} the cracked tiles clear.|You slide a sound tile under the row above.|You line up another tile with its neighbours.|You {~yf_look} the edge where the rain got in.'),
+ ('yard-fit-glazier','You {~yf_clear} the last of the old putty from the frame.|You work a strip of putty along the edge of the pane.|You smooth the putty into the corner.|You {~yf_check} the pane sits snug against the frame.'),
+ ('yard-fit-builder','You {~yf_mark} where the frame has pulled away.|You tap a thin wedge into a gap.|You bring the edge of the frame back into line.|You swing the door to {~yf_check} it clears the sill.'),
+ ('yard-fit-plumber','You {~yf_find} the joint where the water is seeping through.|You turn the collar a little further.|You ease the pipe into its support.|You wipe the joint dry and watch for a bead of water.'),
+ ('yard-fit-electrician','You {~yf_take} the faulty porch light.|You seat a fitting against the wall.|You tighten a screw on the lamp housing.|You {~yf_check} the cover sits firmly on the light.'),
  ('yard-last','One last check and the job at {address} is done.'),
  ('bucket-drill-hand','You {~b_catch} the handle and swing the bucket on.'),
  ('bucket-drill-steady','You steady the rim and pass the bucket {~b_along}.'),

@@ -1181,13 +1181,13 @@ The {name} talks over you, and nobody hears your question.'),
  ('basement-reason-teapot-house','A charm you bought at a fair turned your house into a rather small teapot, and the {host} took you in until it wears off.'),
  ('basement-reason-lost-shadow','You lost your shadow at cards, and the {host} let you stay in the basement, where nobody minds a missing shadow.'),
  ('basement-reason-hen-house','The witch you rented from turned your rooms back into the hen house they once were, and the {host} took you in.'),
- ('keepsake-use-pocket-mirror','You spend a minute looking yourself over in the pocket mirror.'),
- ('keepsake-use-brass-compass','You spend a minute with the brass compass. Its needle swings round to point at you, and you see yourself plainly.'),
- ('keepsake-use-pocket-watch','You spend a minute with the old pocket watch. Its hands show you yourself instead of the time.'),
- ('keepsake-use-silver-locket','You spend a minute with the silver locket open. The portrait inside is you, true to the last detail.'),
- ('keepsake-use-kaleidoscope','You spend a minute turning the tin kaleidoscope. The pieces settle into a picture of you.'),
- ('keepsake-use-scrying-glass','You spend a minute gazing into the scrying glass, and the mist inside clears to show you as you really are.'),
- ('keepsake-use-talking-locket','You open the talking locket, and for a minute it tells you, rather frankly, what you''re made of.'),
+ ('keepsake-use-pocket-mirror','You {~ks_spend} looking yourself over in the pocket mirror.'),
+ ('keepsake-use-brass-compass','You {~ks_spend} with the brass compass. Its needle swings round to point at you, and you see yourself plainly.'),
+ ('keepsake-use-pocket-watch','You {~ks_spend} with the old pocket watch. Its hands show you yourself instead of the time.'),
+ ('keepsake-use-silver-locket','You {~ks_spend} with the silver locket open. The portrait inside is you, true to the last detail.'),
+ ('keepsake-use-kaleidoscope','You {~ks_spend} turning the tin kaleidoscope. The pieces settle into a picture of you.'),
+ ('keepsake-use-scrying-glass','You {~ks_spend} gazing into the scrying glass, and the mist inside clears to show you as you really are.'),
+ ('keepsake-use-talking-locket','You open the talking locket, and for a minute it tells you, {~ks_frankly}, what you''re made of.'),
  ('weapon-harm-rolling-pin','a long, rounded bruise at the temple'),
  ('weapon-trace-rolling-pin','a smear of flour on its handle, and a dent in the wood'),
  ('weapon-look-rolling-pin','It''s long and round, and heavy at the ends'),
@@ -1347,7 +1347,7 @@ The {name} talks over you, and nobody hears your question.'),
  ('bugs-loved','You could watch it for {~bg_hours}.'),
  ('bugs-creepy','Your skin {~bg_crawls}, and you {~bg_step_back}.'),
  ('bugs-found','You find {a} {detail} {bug} {where}.'),
- ('bugs-first','You''ve never found one before.'),
+ ('bugs-first','You''ve never {~bg_found} one before.'),
  ('bugs-nothing','You look {where} for a while, but find nothing this time.'),
  ('bugs-where-planter','in the planter'),
  ('bugs-where-field','in the grass'),
@@ -1638,9 +1638,9 @@ INSERT INTO pattern VALUES ('hobby-command-note','spend time on one of your inte
 INSERT INTO command_hint(prefix,hint) SELECT 'practise',body FROM pattern WHERE id='hobby-command-note';
 
 INSERT INTO pattern VALUES
- ('euchre-offer','Shall we play a hand of euchre?'),
- ('euchre-yes','Yes, deal me in.'),
- ('euchre-no','Not just now.'),
+ ('euchre-offer','{~gm_shall} a hand of euchre?'),
+ ('euchre-yes','{~gm_yes}'),
+ ('euchre-no','{~gm_no}'),
  ('euchre-lead','Your lead.'),
  ('euchre-trick','{~eu_nice} trick.'),
  ('euchre-out','{name} is out of {suit}.'),
@@ -1657,7 +1657,7 @@ INSERT INTO pattern VALUES
  ('euchre-discard','Discard the {card}.'),
  ('fail-euchre','There is no table free for cards.'),
  ('euchre-sit','{names} sit down to euchre.'),
- ('euchre-fourth','We need a fourth. Will you play?'),
+ ('euchre-fourth','We need a fourth. {~eu_will}'),
  ('euchre-alone-out','{name} goes alone.'),
  ('euchre-hand','{names} take the hand.'),
  ('euchre-win','{names} win, {score} to {other}.'),
@@ -1667,7 +1667,7 @@ INSERT INTO pattern VALUES ('euchre-command-note','offer a game of euchre, or ta
 INSERT INTO command_hint(prefix,hint) SELECT 'euchre',body FROM pattern WHERE id='euchre-command-note';
 
 INSERT INTO pattern VALUES
- ('bridge-offer','Shall we play a hand of bridge?'),
+ ('bridge-offer','{~gm_shall} a hand of bridge?'),
  ('bridge-pass','I''ll pass.'),
  ('bridge-double','Double.'),
  ('bridge-redouble','Redouble.'),
@@ -1705,8 +1705,8 @@ INSERT INTO command_hint(prefix,hint) SELECT 'perform',body FROM pattern WHERE i
 
 INSERT INTO pattern VALUES
  ('football-start','{name} kicks a ball about with {who}.'),
- ('football-ask','Shall we kick a ball about?'),
- ('football-no','Not this time.'),
+ ('football-ask','{~fb_kick} a ball about?'),
+ ('football-no','{~pf_no}'),
  ('football-refused','{name} says, “Not this time.”'),
  ('football-join','{name} joins the game.'),
  ('football-without','The game {~sp_goes_on} without you.'),
@@ -1779,7 +1779,7 @@ INSERT INTO pattern VALUES
 INSERT INTO pattern VALUES ('observed-face','{who} out and about');
 
 INSERT INTO pattern VALUES
- ('poker-offer','Shall we play a hand of poker?'),
+ ('poker-offer','{~gm_shall} a hand of poker?'),
  ('poker-yes','Yes. {~pk_sit}'),
  ('poker-no','{name} says, “Not just now.”'),
  ('poker-sit','{name} deals a hand of poker with {who}.'),
@@ -1803,7 +1803,7 @@ INSERT INTO pattern VALUES
  ('poker-folds','Everyone else folds. {name} takes the stake, and still has enough for the day.'),
  ('poker-take','{name} takes the hand, with {hand}. Everyone still has enough for the day.'),
  ('poker-lucky','{name} says, “Lucky again.”'),
- ('poker-see','You see a game of poker.'),
+ ('poker-see','You see {~pk_see}.'),
  ('poker-hear','You hear {~pk_cards}.'),
  ('fail-poker','There is no table free for a hand of poker.'),
  ('poker-spare','You haven''t enough to spare, and you still have enough {~ps_day}.');
@@ -1813,8 +1813,8 @@ INSERT INTO command_hint(prefix,hint) SELECT 'poker',body FROM pattern WHERE id=
 
 INSERT INTO pattern VALUES
  ('cricket-start','On the sports field, {name} bowls to {who}.'),
- ('cricket-ask','Shall we play a little cricket?'),
- ('cricket-no','Not this time.'),
+ ('cricket-ask','{~gm_shall} a little cricket?'),
+ ('cricket-no','{~pf_no}'),
  ('cricket-refused','{name} says, “Not this time.”'),
  ('cricket-join','{name} joins the game.'),
  ('cricket-without','The game {~sp_goes_on} without you.'),
@@ -1830,10 +1830,10 @@ INSERT INTO pattern VALUES
  ('watched-playing','{names} are playing {game}.'),
  ('watched-over','A game of {game} ends with {who} ahead, {high} to {low}.'),
  ('watched-level','A game of {game} ends level, {high} each.'),
- ('cricket-hear','You hear a bat and a ball.'),
+ ('cricket-hear','You hear {~cr_hear}.'),
  ('fail-cricket','Nobody here is free for a game.'),
- ('field-head','You head for the sports field.'),
- ('field-arrive','You reach the sports field.'),
+ ('field-head','You {~fd_head} the sports field.'),
+ ('field-arrive','You {~sp_arrive} the sports field.'),
  ('field-already','You are already on the sports field.'),
  ('fail-field','There is no sports field here.');
 
@@ -1847,16 +1847,16 @@ INSERT INTO pattern VALUES ('journal-passers','I noticed {count} people in passi
 INSERT INTO pattern VALUES ('recap-beat-talked','I spoke with {who}.');
 INSERT INTO pattern VALUES ('recap-beat-noticed','I noticed {who} nearby.');
 INSERT INTO pattern VALUES ('recap-beat-plant_watered','I {~rp_watered} a plant.');
-INSERT INTO pattern VALUES ('recap-beat-plant_harvested','I gathered a sprig.');
+INSERT INTO pattern VALUES ('recap-beat-plant_harvested','I gathered {~rb_sprig}.');
 INSERT INTO pattern VALUES ('recap-beat-item_given','I gave {who} a gift.');
 INSERT INTO pattern VALUES ('recap-beat-item_eaten','I had {~rp_eat}.');
 
 -- Letting the character play a card game (autoplay.go).
 INSERT INTO pattern VALUES
  ('game-auto-choice','Let my character play.'),
- ('game-auto-1','You play on instinct.'),
- ('game-auto-2','You stop thinking it over and let your hands play.'),
- ('game-auto-3','You play the way you always do, by feel.');
+ ('game-auto-1','You play {~ga_instinct}.'),
+ ('game-auto-2','You stop thinking it over and {~ga_hands}.'),
+ ('game-auto-3','You play the way you always do, {~ga_feel}.');
 
 INSERT INTO pattern VALUES ('sport-darts','Start at 301 and reach zero exactly. A bust wipes out this visit.');
 INSERT INTO pattern VALUES ('darts-command-note','play friendly 301 at the pub');

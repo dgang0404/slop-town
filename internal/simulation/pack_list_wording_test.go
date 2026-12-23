@@ -17,7 +17,7 @@ func TestPackListPhrasesLoadFromCatalog(t *testing.T) {
 	if !strings.Contains(story, b.Entities["town/clerk"].Name) {
 		t.Fatal("home story wording", story)
 	}
-	if b.keepsakeUseLine(keepsakes[0]) != keepsakes[0].Use {
+	if got := b.keepsakeUseLine(keepsakes[0]); !b.saidAs("keepsake-use-"+keepsakes[0].ID, got) { // In whichever words it drew.
 		t.Fatal("keepsake use wording")
 	}
 }

@@ -7,7 +7,7 @@ INSERT INTO pattern VALUES
  ('domino-pass','A player {~dm_passes}.'),
  ('domino-win','The hand is {~dw_empty}.'),
  ('domino-block','Neither side can {~dw_play}.'),
- ('domino-draw-game','The game is drawn.'),
+ ('domino-draw-game','The game {~dm_game_drawn}.'),
  ('domino-leave','You {~gm_leave} the game.'),
  ('domino-broken','The game of dominoes {~dm_breaks}.'),
  ('fail-dominoes','There is no table free for dominoes.'),
