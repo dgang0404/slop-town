@@ -16,7 +16,7 @@ INSERT INTO pattern VALUES
  ('garden-seeds','Nothing has broken the surface of your {plot} yet.'),
  ('garden-ripe','Your {crop} is ready to pick.'),
  ('garden-pick','You pick a {yield} from your {plot}.'),
- ('garden-slow','You stop before you damage the seedlings. They need another try.'),
+ ('garden-slow','You stop before you {~gs_harm} the seedlings. They need another try.'),
  ('garden-wait','Your {crop} is out of season. Growth has stopped for now.'),
  ('garden-fail','That is not something you can do in your garden just now.'),
  ('garden-watch','Someone tends a little patch of {crop}.'),

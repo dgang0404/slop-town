@@ -69,7 +69,7 @@ func TestConfrontingALie(t *testing.T) {
 		}
 		want := b.confrontResponse(lie, player, m.Culprit)
 		r := ask(t, c, m.Culprit, "confront", choice.Line)
-		if r.Status != "accepted" || !strings.Contains(r.Message, c.town.confrontReplyText(want, true)) {
+		if r.Status != "accepted" || !saysReply(c.town, confrontReplyID(want, true), r.Message) {
 			t.Fatal(seed, r, want)
 		}
 		seen[want] = true
@@ -198,4 +198,16 @@ func TestBrokenConfrontationsAreRejected(t *testing.T) {
 			t.Fatal("a tampered confrontation was accepted", notes[i])
 		}
 	}
+}
+
+// saysReply reports whether any quoted part of a message is the catalog line,
+// in any of its words.
+func saysReply(b *Town, id, message string) bool {
+	for _, part := range strings.Split(message, "“")[1:] {
+		said, _, _ := strings.Cut(part, "”")
+		if b.saidAs(id, said) || said == b.phrase(id, "") {
+			return true
+		}
+	}
+	return false
 }

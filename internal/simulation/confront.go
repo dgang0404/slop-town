@@ -45,13 +45,20 @@ var confrontReplies = map[string]string{
 // confrontReplyText is what the response says: insisting on an alibi is about where they were.
 func (b *Town) confrontReplyText(response string, alibi bool) string {
 	if response == insisted && alibi {
-		return b.phrase("confront-reply-insisted-alibi", "Then they've forgotten. I know where I was.")
+		return b.phrase(confrontReplyID(response, alibi), "Then they've forgotten. I know where I was.")
 	}
-	id := map[string]string{
+	return b.phrase(confrontReplyID(response, alibi), confrontReplies[response])
+}
+
+// confrontReplyID is the catalog line a response is said by.
+func confrontReplyID(response string, alibi bool) string {
+	if response == insisted && alibi {
+		return "confront-reply-insisted-alibi"
+	}
+	return map[string]string{
 		confessed: "confront-reply-confessed", silent: "confront-reply-silent",
 		insisted: "confront-reply-insisted", admitted: "confront-reply-admitted",
 	}[response]
-	return b.phrase(id, confrontReplies[response])
 }
 
 // foundLie is a claim someone told the owner firsthand, and the check that

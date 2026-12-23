@@ -197,3 +197,11 @@ Full check at `2b90657e` (22 December 2026): `go test -short ./...` clean.
 - **Each command in the menu once** (owner, 22 December 2026: "we are over loded with the same comands and it is cluddering the UI"). Counted in a fishmonger's: 143 commands, 19 of them repeats; now 129. Look around no longer has Look closer when What's near me is there, which already offers every person and thing (`withoutNear`, `main_menu.go`); the how-to questions sit under How to play only, not again in each group; the sports field is under Go somewhere only. Kept on purpose: Talk to lists the people close enough to talk to, the thing wanted most often, and a group with nothing else in it (Talk to with nobody near, Games and sport with no game) keeps its how-to so it never opens empty.
 
 Full check at `48a5d089` (22 December 2026): `go test -short ./...` clean.
+
+### The owner's asks for step 9's map piece (23 December 2026)
+
+From the owner's play on the page, to build with step 9's map piece, after the words jobs and step 6:
+- **The menu takes the terminal's place.** With a menu open (What's near me, Commands, which-one), it stands where the terminal is, not over it with the terminal showing behind; clicking the map puts the terminal back.
+- **Stairs, both ways.** Clicking the stairs offers walk up (or down) and walk over; and standing on the stairs and clicking them goes up or down as it does now. Both work.
+- **Move here, from the map alone.** Clicking a square the player can see, then Enter while the map has the focus, walks there: no trip to the menu or the terminal to choose "move to this square". Only squares in the player's own view.
+- **The Big map button says which it is.** It reads "Big map" when the map is small and "Small map" when it's big.
