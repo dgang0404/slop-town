@@ -16,7 +16,16 @@ import (
 // quicker to make; TestNewGamesAreLargeTowns checks the real default.
 func TestMain(m *testing.M) {
 	newGameTown = simulation.TownVillage
-	os.Exit(m.Run())
+	// Tests never read this computer's own settings (braces round slotted
+	// words, a font, the clock): each starts from a settings folder of its own.
+	config, err := os.MkdirTemp("", "sloptown-test-config")
+	if err != nil {
+		panic(err)
+	}
+	os.Setenv("XDG_CONFIG_HOME", config)
+	code := m.Run()
+	os.RemoveAll(config)
+	os.Exit(code)
 }
 
 // TestNewGamesAreLargeTowns checks the owner's decision of 13 December 2026:
