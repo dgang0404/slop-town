@@ -139,7 +139,11 @@ func TestTheMenuHoldsEveryAction(t *testing.T) {
 				names := personNames(scene.Townsfolk)
 				for _, o := range options {
 					kinds[o.Action] = true
-					if command := names.Replace(sceneCommand(o, *scene)); !have[command] {
+					command := names.Replace(sceneCommand(o, *scene))
+					if command == "go out to the street" && have["go out"] {
+						continue // From a shop or home they're the same, and the menu has one (main_menu.go).
+					}
+					if !have[command] {
 						t.Errorf("town %d, turn %d: %q is allowed, and isn't in the menu", n, turn, command)
 					}
 				}

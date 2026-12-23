@@ -116,9 +116,14 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 			places = append(places, c)
 		}
 	}
+	if slices.ContainsFunc(places, func(c menuChoice) bool { return c.value == "go out" }) {
+		// One way out (owner, 22 December 2026): from a shop or home, out to the street is going out.
+		places = slices.DeleteFunc(places, func(c menuChoice) bool { return c.value == "go out to the street" })
+	}
 	if c, ok := toWork(scene, town, options); ok && c.value != "go out" {
 		places = append([]menuChoice{c}, places...)
 	}
+	places = append(places, knownPlaces(scene, places)...)
 	if m := scene.TownMap; m != nil && scene.FastTravel {
 		for _, st := range m.Streets {
 			for _, p := range st.Places {
@@ -130,6 +135,29 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 		places = append(places, opens("One step", "north, south, east, west, or the stairs", steps))
 	}
 	return append(places, howTo("getting around"))
+}
+
+// knownPlaces are the places the character has been, each a walk there in
+// one command, so every place is a choice from the map (owner, 22 December
+// 2026). Home and the place they're in are left out, home being its own choice.
+func knownPlaces(scene simulation.Scene, have []menuChoice) []menuChoice {
+	if scene.TownMap == nil {
+		return nil
+	}
+	var out []menuChoice
+	for _, st := range scene.TownMap.Streets {
+		for _, p := range st.Places {
+			if p.Here || strings.HasPrefix(p.Name, "home:") {
+				continue
+			}
+			value := "go into " + p.Name
+			if slices.ContainsFunc(have, func(c menuChoice) bool { return c.value == value }) {
+				continue
+			}
+			out = append(out, explained("Go to "+p.Name, value, "walk there, on "+st.Name))
+		}
+	}
+	return out
 }
 
 // toWork is how to get to the player's job from here, if they have one and
