@@ -29,6 +29,7 @@ type ObservedSquare struct {
 	InSight bool            `json:"in_sight"`
 	Ground  string          `json:"ground,omitempty"` // GroundWall or GroundFloor, when in sight.
 	Things  []ObservedThing `json:"things,omitempty"`
+	WayOut  bool            `json:"way_out,omitempty"` // Indoors, the square by the door you came in at: going out leaves from here.
 }
 
 // ObservedThing is one thing the character sees on a square.
@@ -136,6 +137,22 @@ func (v *SquareView) groundOf(b *Town, at CellPosition, visible [][]bool) {
 			}
 		}
 	}
+	if way, ok := b.wayOut(at); ok && way.Y < len(v.Squares) && way.X < len(v.Squares[way.Y]) && v.Squares[way.Y][way.X].InSight {
+		v.Squares[way.Y][way.X].WayOut = true
+	}
+}
+
+// wayOut is where the door out of an indoor place is, as the map shows it:
+// the square someone arrives at inside (owner, 22 December 2026: "i dont see
+// the door way to go outside"). Going out leaves from anywhere inside.
+func (b *Town) wayOut(at CellPosition) (CellPosition, bool) {
+	if bz := b.businessOn(at.FloorID); bz != nil && bz.Entry.FloorID == at.FloorID {
+		return bz.Entry, true
+	}
+	if h := b.homeAt(at); h != nil && h.Entry.FloorID == at.FloorID { // As going out finds it (home.go).
+		return h.Entry, true
+	}
+	return CellPosition{}, false
 }
 
 // add puts one thing the character sees on its square, or among what they carry.

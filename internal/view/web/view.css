@@ -50,6 +50,8 @@ main.big-map #maps .minimap { display: none }
 .row { display: flex }
 .cell { flex: none; width: var(--cell); height: var(--cell); border: 1px solid #39463c; padding: 3px; background: #303d33; display: grid; grid-auto-rows: minmax(0, 1fr); place-items: center; gap: 1px; overflow: hidden }
 .cell.fog { border-color: #222d28; background: #222d28 }
+.cell.way-out { outline: 2px dashed var(--amber); outline-offset: -3px } /* The way out, even when people stand on it. */
+#map.outdoors .cell.fog { border-color: #3b4440; background: #3b4440 } /* Out of doors, what's out of sight is grey (owner, 22 December 2026). */
 .cell { position: relative }
 .cell.floored::before { content: ""; position: absolute; inset: 0; mask: var(--ground) center / 100% 100% no-repeat; background: var(--ground-tint); image-rendering: pixelated; opacity: .45; pointer-events: none }
 .cell.floored .chip { z-index: 1 }

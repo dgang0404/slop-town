@@ -137,3 +137,38 @@ func TestSquaresHoldWhatIsSeen(t *testing.T) {
 		}
 	}
 }
+
+// Indoors, the map shows the way out: the square by the door, the one place
+// marked, and only once it's in sight (owner, 22 December 2026).
+func TestTheMapShowsTheWayOut(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	atHomeAwake(t, c)
+	entry := c.town.homeOf(player).Entry
+	v, err := c.Squares(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ways []CellPosition
+	for y, row := range v.Squares {
+		for x, sq := range row {
+			if sq.WayOut {
+				ways = append(ways, CellPosition{FloorID: v.Floor, X: x, Y: y})
+			}
+		}
+	}
+	if len(ways) != 1 || ways[0] != entry {
+		t.Fatal(ways, entry)
+	}
+	if out := c.Submit(player, spatialProposal(c, "out", ActionGoOut, ActionArgs{})); out.Status != "accepted" {
+		t.Fatal(out)
+	}
+	v, _ = c.Squares(player)
+	for _, row := range v.Squares {
+		for _, sq := range row {
+			if sq.WayOut {
+				t.Fatal("a way out marked on the street")
+			}
+		}
+	}
+}
