@@ -44,4 +44,17 @@ INSERT INTO slot_word(role,list,word,tags) VALUES
  ('phrase','job-decline-lesson','Oh, yeah, no. Another day, maybe?','{"region":"midwest","habit":"yeah-no"}'),
  ('phrase','social-rumour-date-yes','Yeah, no, I hear ya. I''d want their side.','{"region":"midwest","habit":"yeah-no"}'),
  ('phrase','social-kin-yes','No, yeah, totally. I miss our talks.','{"region":"midwest","habit":"yeah-no"}'),
- ('phrase','walk-run-yes','Yeah, no, I s''pose. Not too fast.','{"region":"midwest","habit":"yeah-no"}');
+ ('phrase','walk-run-yes','Yeah, no, I s''pose. Not too fast.','{"region":"midwest","habit":"yeah-no"}'),
+ -- The look of a Midwest town: the skyline and tornado weather, in words only.
+ ('noun','skyline','a weathervane','{}'),
+ ('noun','skyline','a chimney pot','{}'),
+ ('noun','skyline','a roof ridge','{}'),
+ ('noun','skyline','a gable','{}'),
+ ('noun','skyline','the grain elevator','{"region":"midwest"}'),
+ ('noun','skyline','the water tower','{"region":"midwest"}'),
+ ('noun','skyline','the silos past the edge of town','{"region":"midwest"}'),
+ ('phrase','heavy-cloud','The light has the stillness of a held breath.','{}'),
+ ('phrase','heavy-cloud','The light has the hush of a held breath.','{}'),
+ ('phrase','heavy-cloud','The light has gone flat and still, waiting.','{}'),
+ ('phrase','heavy-cloud','The sky has gone a strange green. Tornado weather, people call it, and they keep an eye on the west.','{"region":"midwest"}'),
+ ('phrase','heavy-cloud','The air is close and yellowish. Somebody’s radio is giving out the weather, twice.','{"region":"midwest","era":"present"}');

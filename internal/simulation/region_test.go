@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -244,5 +245,33 @@ func TestYeahNo(t *testing.T) {
 	b.Difficulty = Hard
 	if got := b.yeahNoNote("Yeah, no, yeah.", speaker); got != "Yeah, no, yeah." {
 		t.Fatal("a note on hard:", got)
+	}
+}
+
+// The look of a Midwest town, in words: its skyline has a grain elevator or a
+// water tower among the roofs, and heavy cloud can be tornado weather.
+func TestTheLookOfAMidwestTown(t *testing.T) {
+	t.Parallel()
+	b := fullTownCoordinator(t, 7).town
+	seen := map[string]bool{}
+	for _, region := range Regions() {
+		b.Region = region
+		for n := range 200 {
+			m := wordMoment{tick: 1, key: strconv.Itoa(n)}
+			for _, id := range []string{"sky-weathervane", "sky-held-breath"} {
+				line := b.lineAt(id, "", map[string]string{"street": "Elm Street"}, m)
+				if strings.Contains(line, "{") {
+					t.Fatal(line)
+				}
+				for _, w := range []string{"grain elevator", "water tower", "silos", "Tornado weather"} {
+					if strings.Contains(line, w) {
+						seen[region+" "+w] = true
+					}
+				}
+			}
+		}
+	}
+	if seen["english grain elevator"] || seen["english Tornado weather"] || !seen["midwest Tornado weather"] || !seen["midwest grain elevator"] && !seen["midwest water tower"] {
+		t.Fatal(seen)
 	}
 }

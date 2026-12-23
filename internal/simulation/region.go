@@ -200,6 +200,25 @@ func (b *Town) spelled(text, region string) string {
 	})
 }
 
+// spelledTemplate is a line's template with a Midwest spelling outside its
+// slots, so a slot's own name (such as {~grey}) stays as it is.
+func (b *Town) spelledTemplate(template string) string {
+	if b.region() != regionMidwest {
+		return template
+	}
+	var out strings.Builder
+	last := 0
+	for _, at := range slotSpan.FindAllStringIndex(template, -1) {
+		out.WriteString(b.spelled(template[last:at[0]], regionMidwest))
+		out.WriteString(template[at[0]:at[1]])
+		last = at[1]
+	}
+	out.WriteString(b.spelled(template[last:], regionMidwest))
+	return out.String()
+}
+
+var slotSpan = regexp.MustCompile(`\{[^{}]*\}`)
+
 func upperFirst(s string) string {
 	if s == "" {
 		return s
