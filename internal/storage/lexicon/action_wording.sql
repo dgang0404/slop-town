@@ -30,7 +30,7 @@ INSERT INTO pattern VALUES
  ('help-ask-errand','If you could bring me a {item}, I''d be ever so grateful.'),
  ('help-reason-work','I can''t get away from work.'),
  ('help-reason-home','I''d rather not go out today.'),
- ('work-offer','Could I lend a hand with the work?'),
+ ('work-offer','Could I {~rt_hand} with the work?'),
  ('talk-tell-about','Tell them about…'),
  ('talk-ask-about','Ask them about…'),
  ('talk-small','Small talk…'),
@@ -58,10 +58,10 @@ INSERT INTO pattern VALUES
  ('preview-local-unknown','You know these streets, but nobody here really knows you.'),
  ('intro-already-knows','{name} already knows you.'),
  ('intro-self-to','You introduce yourself to {target}.'),
- ('talk-greet','Hello.'),
- ('talk-check-in','How are you holding up?'),
+ ('talk-greet','{~pg_hello}'),
+ ('talk-check-in','How are you {~pg_holding}?'),
  ('talk-mind','What''s been on your mind {~t_lately}?'),
- ('talk-apology','I''m sorry if I upset you.'),
+ ('talk-apology','I''m sorry if I {~pg_upset} you.'),
  ('talk-goods','How''s the {goods} today?'),
  ('talk-news','What have you {~t_seen} {~t_about}?'),
  ('talk-console','Don''t be hard on yourself. {~t_happens}.'),
@@ -2159,8 +2159,8 @@ INSERT INTO pattern VALUES
  ('reply-quiet-4','Maybe {~rq_another}.'),
  ('reply-witness-denied-2','I didn''t see {~rx_anything} like that.'),
  ('reply-witness-denied-3','That''s {~rx_news} to me. I saw no such thing.'),
- ('talk-short-reply-2','And you.'),
- ('talk-short-reply-3','Take care.');
+ ('talk-short-reply-2','{~pg_and_you}'),
+ ('talk-short-reply-3','{~pg_care}');
 
 -- Word lists for {~slots} (word_slots.go), first for the mood lines; each named by its plain word.
 INSERT INTO pattern VALUES

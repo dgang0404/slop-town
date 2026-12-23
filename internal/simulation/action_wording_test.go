@@ -20,7 +20,7 @@ func TestMakingPhrases(t *testing.T) {
 	if got := c.town.makingMessage(false); got != c.town.making().Rough || got == "" {
 		t.Fatal(got)
 	}
-	if !c.town.sized() || c.town.Phrases["talk-check-in"] == "" || c.town.checkInWords() != "How are you holding up?" {
+	if !c.town.sized() || c.town.Phrases["talk-check-in"] == "" || !c.town.saidAs("talk-check-in", c.town.checkInWords()) {
 		t.Fatal("missing talk menu phrases", c.town.ContentVersion, c.town.Phrases["talk-check-in"], c.town.checkInWords())
 	}
 	if !c.town.sized() || c.town.Phrases["reply-private"] == "" || !c.town.saidAs("reply-private", c.town.privateReply()) {

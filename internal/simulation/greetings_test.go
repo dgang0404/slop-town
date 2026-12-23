@@ -43,10 +43,17 @@ func TestQuickGreetingDoesNotChooseSympathy(t *testing.T) {
 			continue
 		}
 		moveTo(b, player, b.Entities[id].Placement)
-		if r := c.Submit(player, spatialProposal(c, "plain-hello", ActionGreet, ActionArgs{Target: id})); r.Status != "accepted" || !strings.Contains(r.Message, "You say, “Hello.”") || strings.Contains(r.Message, "You say, “I'm so sorry") {
+		if r := c.Submit(player, spatialProposal(c, "plain-hello", ActionGreet, ActionArgs{Target: id})); r.Status != "accepted" || !b.saidAs("talk-greet", saidIn(r.Message)) || strings.Contains(r.Message, "You say, “I'm so sorry") {
 			t.Fatal(r)
 		}
 		return
 	}
 	t.Fatal("no mourner to greet")
+}
+
+// saidIn is the words in a message's first "You say, “…”".
+func saidIn(message string) string {
+	_, rest, _ := strings.Cut(message, "You say, “")
+	words, _, _ := strings.Cut(rest, "”")
+	return words
 }

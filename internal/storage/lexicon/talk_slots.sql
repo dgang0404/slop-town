@@ -305,4 +305,10 @@ INSERT INTO pattern VALUES
  ('words-yf_clear','clear|scrape|pick|dig'),
  ('words-yf_find','find|track down|trace|feel for'),
  ('words-yf_lift','lift|prise|work|ease'),
- ('words-rb_sprig','a sprig|a few leaves|a handful|a little bunch');
+ ('words-rb_sprig','a sprig|a few leaves|a handful|a little bunch'),
+ -- Word batch 26: the player's own lines, varied as said (owner, 23 December 2026, by the question tool).
+ ('words-pg_hello','Hello.|Hi.|Hello there.|Hi there.|Hey.|Hiya.'),
+ ('words-pg_holding','holding up|getting on|keeping|doing|bearing up'),
+ ('words-pg_upset','upset|hurt|offended|put you out|rubbed you up the wrong way'),
+ ('words-pg_and_you','And you.|You too.|Same to you.|And you as well.'),
+ ('words-pg_care','Take care.|Look after yourself.|Mind how you go.|See you around.|Go well.');
