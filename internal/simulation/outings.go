@@ -172,6 +172,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.hobbyTrip(id, e, tick, act); ok {
 		return effect // An evening out for a hobby (hobby_trip.go).
 	}
+	if effect, ok := b.strollTurn(id, e, tick, act); ok {
+		return effect // A stop on a walk (stroll.go).
+	}
 	// Stepping away from the end of a walk to chat shouldn't send them
 	// home before they can speak. Small talk checks the listener again.
 	if e.SmallTalkWith != "" && e.SmallTalkWith == b.playerID() && tick-e.SmallTalkSince <= b.minutesOf(id, smallTalkGoOver) && tick < e.VisitUntil {
