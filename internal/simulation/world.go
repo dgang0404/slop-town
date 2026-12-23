@@ -539,8 +539,12 @@ type TownSetup struct {
 	Self       *Self
 	Identities func() ([]catalog.CastIdentity, []string, error) `json:"-"` // The identities and attractions to choose from.
 	// Vegan is a town whose food is all vegan, for everyone in it (vegan.go).
-	Vegan    bool
-	noPlaces []string // The kinds of place it doesn't have.
+	Vegan bool
+	// Era is historical, present or future, or Setting one of the catalog's
+	// settings, and Climate cold, temperate, hot, dry or wet; the seed picks
+	// whichever is empty (setting_era.go, scenery.go).
+	Era, Setting, Climate string
+	noPlaces              []string // The kinds of place it doesn't have.
 	// Content is the lists from content packs, made by ComposeContent. Nil
 	// keeps the base game's.
 	Content *TownContent

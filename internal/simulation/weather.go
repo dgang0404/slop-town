@@ -134,7 +134,7 @@ func (b *Town) weatherAt(tick int64) string {
 		start += hours * 60
 		spell++
 	}
-	kinds, total := weatherKinds[season], 0
+	kinds, total := b.climateWeather(season), 0
 	for _, k := range kinds {
 		total += k.chance
 	}
@@ -147,7 +147,7 @@ func (b *Town) weatherAt(tick int64) string {
 		}
 		pick -= k.chance
 	}
-	if kind == "clear" && minute < 10*60 && (season == "autumn" || season == "winter") {
+	if kind == "clear" && minute < 10*60 && (season == "autumn" || season == "winter" || season == "spring" && b.climate() == climateCold) && b.climate() != climateHot {
 		return "frost"
 	}
 	return kind
@@ -181,4 +181,53 @@ func (b *Town) skyLine(at CellPosition, tick int64, observer string) string {
 		line += " " + b.lineAt(seasonal[seededSample(b.Seed, daily, 1)%uint64(len(seasonal))], "", vars, m)
 	}
 	return line
+}
+
+// climateWeather is a season's weather as the town's climate shades it
+// (owner, 21 December 2026). Temperate is the season's own; cold brings snow
+// through more of the year and more wind, hot more sun and no snow, dry little
+// rain or fog, and wet more rain, cloud and fog.
+func (b *Town) climateWeather(season string) []struct {
+	kind   string
+	chance int
+} {
+	kinds := weatherKinds[season]
+	shade := map[string]map[string]int{
+		climateCold: {"snow": 3, "wind": 2, "fog": 1},
+		climateHot:  {"clear": 6, "snow": -9, "fog": -9, "rain": -1},
+		climateDry:  {"clear": 5, "rain": -9, "fog": -9, "wind": 1},
+		climateWet:  {"rain": 4, "cloud": 2, "fog": 2},
+	}[b.climate()]
+	if len(shade) == 0 {
+		return kinds
+	}
+	out := make([]struct {
+		kind   string
+		chance int
+	}, 0, len(kinds)+1)
+	seen := map[string]bool{}
+	for _, k := range kinds {
+		seen[k.kind] = true
+		if k.chance += shade[k.kind]; k.chance > 0 {
+			out = append(out, k)
+		}
+	}
+	if b.climate() == climateCold && season != "summer" && !seen["snow"] {
+		out = append(out, struct {
+			kind   string
+			chance int
+		}{"snow", 2})
+	}
+	if b.climate() == climateDry && !slices.ContainsFunc(out, func(k struct {
+		kind   string
+		chance int
+	}) bool {
+		return k.kind == "rain"
+	}) {
+		out = append(out, struct {
+			kind   string
+			chance int
+		}{"rain", 1}) // Even a dry town has the odd shower.
+	}
+	return out
 }

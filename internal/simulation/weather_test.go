@@ -20,6 +20,7 @@ func TestWeatherAndLight(t *testing.T) {
 	if !b.inPlace(street, b.StreetID) {
 		t.Fatal("the player doesn't start out of doors")
 	}
+	b.Climate = climateTemperate // The seasons' own weather; climates are tested below.
 	seen, changes := map[string]bool{}, 0
 	for day := int64(0); day < 4*7; day++ {
 		last := ""
@@ -58,5 +59,36 @@ func TestWeatherAndLight(t *testing.T) {
 	}
 	if line := b.skyLine(b.Businesses[0].Entry, 0, player); line != "" {
 		t.Fatal("a sky indoors:", line)
+	}
+}
+
+// Each climate shades the weather (owner, 21 December 2026): cold snows more
+// and through more of the year, hot never snows or frosts, dry seldom rains,
+// wet rains most.
+func TestClimateShadesTheWeather(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	count := map[string]map[string]int{}
+	for _, climate := range Climates() {
+		b.Climate = climate
+		count[climate] = map[string]int{}
+		for day := range int64(4 * 28) {
+			for hour := range int64(24) {
+				count[climate][b.weatherAt(day*minutesPerDay+hour*60)]++
+			}
+		}
+	}
+	t.Log(count)
+	if count[climateHot]["snow"]+count[climateHot]["frost"] != 0 {
+		t.Fatal("snow or frost in a hot town")
+	}
+	if count[climateCold]["snow"] <= count[climateTemperate]["snow"] {
+		t.Fatal("a cold town snows no more than a temperate one")
+	}
+	if count[climateDry]["rain"] >= count[climateTemperate]["rain"]/3 {
+		t.Fatal("a dry town rains too much")
+	}
+	if count[climateWet]["rain"] <= count[climateTemperate]["rain"] {
+		t.Fatal("a wet town rains no more than a temperate one")
 	}
 }
