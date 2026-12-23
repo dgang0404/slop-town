@@ -11,11 +11,11 @@ func TestHomeEnterExitLinesUseCatalog(t *testing.T) {
 	}
 	style := b.styleOf(b.Home)
 	enterID := homeEnterPhraseID(b, b.Home, style)
-	if got := b.homeEnterLine(b.Home); got != b.phrase(enterID, homeSpatialFallback(enterID)) {
+	if got := b.homeEnterLine(b.Home); !b.saidAs(enterID, got) {
 		t.Fatal("home enter", got)
 	}
 	exitID := homeExitPhraseID(b, b.Home, style)
-	if got := b.homeExitLine(b.Home); got != b.phrase(exitID, homeSpatialFallback(exitID)) {
+	if got := b.homeExitLine(b.Home); !b.saidAs(exitID, got) {
 		t.Fatal("home exit", got)
 	}
 }

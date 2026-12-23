@@ -10,7 +10,7 @@ func TestGriefReplyPhrasesLoadFromCatalog(t *testing.T) {
 		t.Fatal("missing grief reply phrases", b.ContentVersion)
 	}
 	got := b.griefReplyLine(griefQuiet, 1)
-	if got != "I know. I can't say much yet." {
+	if !b.saidAs("grief-reply-quiet-1", got) {
 		t.Fatal("grief reply line", got)
 	}
 }

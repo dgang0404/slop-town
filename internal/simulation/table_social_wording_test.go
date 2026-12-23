@@ -9,7 +9,7 @@ func TestTableSocialPhrasesLoadFromCatalog(t *testing.T) {
 	if !b.sized() || b.Phrases["complaint-body"] == "" || b.Phrases["table-talk-question"] == "" {
 		t.Fatal("missing table social phrases", b.ContentVersion)
 	}
-	if b.tableTalkQuestion() != "Shall we come back after closing?" {
+	if !b.saidAs("table-talk-question", b.tableTalkQuestion()) {
 		t.Fatal("table talk wording", b.tableTalkQuestion())
 	}
 }

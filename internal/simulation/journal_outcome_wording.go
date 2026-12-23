@@ -52,13 +52,9 @@ var journalOutcomeByYou = map[string]string{
 	"You pause your walk.":                           "journal-outcome-pause-walk",
 	"Your destination moved. You pause.":             "journal-outcome-destination-moved",
 	"You lose sight of your destination.":            "journal-outcome-lose-destination",
-	"You rest for a turn.":                           "journal-outcome-rest-turn",
-	"You sit down to rest.":                          "journal-outcome-rest-sit",
 	"You head home to your apartment.":               "journal-outcome-head-apartment",
 	"You go out onto the street.":                    "journal-outcome-go-street",
 	"You are in your apartment.":                     "journal-outcome-in-apartment",
-	"You climb into your van.":                       "journal-outcome-into-van",
-	"You climb out onto the street.":                 "journal-outcome-out-van",
 	"You are in your van.":                           "journal-outcome-in-van",
 	"You're in good spirits.":                        "journal-outcome-good-spirits",
 	"You feel low.":                                  "journal-outcome-feel-low",
@@ -68,11 +64,15 @@ var journalOutcomeByYou = map[string]string{
 	"You are in your house.":                         "journal-outcome-in-house",
 	"You are in your living room.":                   "journal-outcome-in-living-room",
 	"You are in your bedroom.":                       "journal-outcome-in-bedroom",
+	"You rest for a turn.":                           "journal-outcome-rest-turn",
+	"You sit down to rest.":                          "journal-outcome-rest-sit",
+	"You climb into your van.":                       "journal-outcome-into-van",
+	"You climb out onto the street.":                 "journal-outcome-out-van",
 	"You go down to the basement.":                   "journal-outcome-down-basement",
+	"You climb up to the street.":                    "journal-outcome-up-street",
 	"You climb the stairs into the {workplace}.":     "journal-outcome-stairs-workplace",
 	"You are in the basement.":                       "journal-outcome-in-basement",
 	"You are in the basement under the {workplace}.": "journal-outcome-in-workplace-basement",
-	"You climb up to the street.":                    "journal-outcome-up-street",
 }
 
 // JournalRemembered turns a second-person action outcome into first-person journal prose.
@@ -87,6 +87,12 @@ var journalOutcomeByScene = map[string]string{
 	"spatial-lose-destination":     "journal-outcome-lose-destination",
 	"spatial-home-enter-apartment": "journal-outcome-head-apartment",
 	"spatial-home-enter-house":     "journal-outcome-head-house",
+	"rest-turn":                    "journal-outcome-rest-turn",
+	"rest-begin":                   "journal-outcome-rest-sit",
+	"spatial-home-enter-van":       "journal-outcome-into-van",
+	"spatial-home-exit-van":        "journal-outcome-out-van",
+	"spatial-home-enter-basement":  "journal-outcome-down-basement",
+	"spatial-home-exit-up-street":  "journal-outcome-up-street",
 }
 
 func JournalRemembered(b *Town, sentence string) string {

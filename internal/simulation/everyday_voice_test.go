@@ -33,32 +33,27 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 		}
 		return seen
 	}
-	// Each voice is worded several ways (reply_variants.go), all of them said in time.
-	wordings := func(voice string) []string {
-		if voice == "" {
-			ids := []string{"reply-no-news-2", "reply-no-news-3"} // Their word slots filled as said.
-			lines := []string{plain}
-			for _, id := range ids {
-				lines = append(lines, b.lineAt(id, "", nil, wordMoment{person: porter, key: player}))
-			}
-			return lines
-		}
-		var lines []string
-		for _, id := range []string{"reply-no-news~" + voice, "reply-no-news-2~" + voice, "reply-no-news-3~" + voice} {
-			lines = append(lines, b.lineAt(id, "", nil, wordMoment{person: porter, key: player}))
-		}
-		return lines
+	// Each voice is worded several ways (reply_variants.go), all of them said
+	// in time, and read by template since their words are slotted.
+	plainIDs := []string{"reply-no-news", "reply-no-news-2", "reply-no-news-3"}
+	said := func(id, line string) bool { // A slotted line by template; one with gaps of other kinds as drawn.
+		return b.saidAs(id, line) || line == b.lineAt(id, "", nil, wordMoment{person: porter, key: player})
 	}
-	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !slices.Equal(sorted(got), sorted(wordings("curt"))) || !slices.Contains(got, "Nothing. I've been working.") {
+	voiceIDs := func(voice string) []string {
+		return []string{"reply-no-news~" + voice, "reply-no-news-2~" + voice, "reply-no-news-3~" + voice}
+	}
+	// The curt lines are all slotted, so each is read by its template.
+	curt := voiceIDs("curt")
+	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); len(got) != len(curt) || !everySaidAs(said, got, curt) {
 		t.Fatal("irritated", got)
 	}
-	if got := voices(func(e *SpatialEntity) { e.Irritated, e.Outgoing = 0, 9 }); !slices.Equal(sorted(got), sorted(append(wordings(""), wordings("chatty")...))) {
+	if got := voices(func(e *SpatialEntity) { e.Irritated, e.Outgoing = 0, 9 }); !everySaidAs(said, got, append(plainIDs, voiceIDs("chatty")...)) {
 		t.Fatal("outgoing", got)
 	}
-	if got := voices(func(e *SpatialEntity) { e.Outgoing = 2 }); !slices.Equal(sorted(got), sorted(append(wordings(""), wordings("brief")...))) {
+	if got := voices(func(e *SpatialEntity) { e.Outgoing = 2 }); !everySaidAs(said, got, append(plainIDs, voiceIDs("brief")...)) {
 		t.Fatal("introverted", got)
 	}
-	if got := voices(func(e *SpatialEntity) { e.Outgoing = traitMiddle }); !slices.Equal(sorted(got), sorted(wordings(""))) {
+	if got := voices(func(e *SpatialEntity) { e.Outgoing = traitMiddle }); !everySaidAs(said, got, plainIDs) {
 		t.Fatal("in the middle", got)
 	}
 	for range 10 {
@@ -71,7 +66,7 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 	}
 	// A pack that leaves a voice out keeps the plain words.
 	delete(b.Phrases, "reply-no-news~curt")
-	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !slices.Equal(sorted(got), sorted(wordings(""))) {
+	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !everySaidAs(said, got, plainIDs) {
 		t.Fatal("no curt row", got)
 	}
 	// Own words are allowed only on a greeting or a news question, and only in a newer town.
@@ -85,4 +80,17 @@ func sorted(s []string) []string {
 	s = slices.Clone(s)
 	slices.Sort(s)
 	return s
+}
+
+// everySaidAs reports whether each line is one of ids as said, and each id is said.
+func everySaidAs(saidAs func(id, line string) bool, lines, ids []string) bool {
+	said := map[string]bool{}
+	for _, line := range lines {
+		i := slices.IndexFunc(ids, func(id string) bool { return saidAs(id, line) })
+		if i < 0 {
+			return false
+		}
+		said[ids[i]] = true
+	}
+	return len(said) == len(ids)
 }

@@ -111,14 +111,14 @@ func (b *Town) roughHeard(speaker, listener, reply string) {
 	if !b.roughTalk() || speaker == "" || listener == "" || speaker == listener || reply == "" {
 		return
 	}
-	switch reply {
-	case b.phrase("rough-cold", "I'd rather you didn't talk like that."):
+	switch { // Their words vary by slot, so they're read by template.
+	case b.saidAs("rough-cold", reply) || reply == "I'd rather you didn't talk like that.":
 		b.coolTo(listener, speaker)
 		b.trustLess(listener, speaker, 1)
 		them := b.Entities[listener]
 		b.irritate(&them, listener, 1)
 		b.Entities[listener] = them
-	case b.phrase("rough-funny", "Ha. Fair enough."):
+	case b.saidAs("rough-funny", reply) || reply == "Ha. Fair enough.":
 	default:
 		b.warmTo(listener, speaker)
 	}

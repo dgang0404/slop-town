@@ -33,7 +33,7 @@ func TestNappingAndOversleeping(t *testing.T) {
 	woke, quality := me.WokeAt, me.SleepQuality
 	start := c.clock.Tick()
 	r := submit(ActionNap, 2*60)
-	if r.Status != "accepted" || r.Message != "You settle down for a nap." || !c.town.Entities[player].Asleep {
+	if r.Status != "accepted" || !b.saidAs("nap-begin", r.Message) || !c.town.Entities[player].Asleep {
 		t.Fatal("nap", r)
 	}
 	for r.ContinueWalk {

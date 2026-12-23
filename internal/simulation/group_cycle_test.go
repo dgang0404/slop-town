@@ -165,11 +165,19 @@ func TestDrawnAttentionCycle(t *testing.T) {
 	if r := s.say(s.player, s.baker, checkInQuestion); !saysAny(c.town, r.Message, "check-in-fine") || c.town.Entities[s.baker].Attention != "" || c.town.Entities[s.baker].Occupied {
 		t.Fatal(r)
 	}
-	const missed, following, again = "I missed what they said.", "I was following another conversation.", "I missed what you said."
+	const again = "I missed what you said."
+	aside := func(text string) bool { // The aside in whichever words it drew.
+		for _, line := range strings.Split(text, "\n") {
+			if s.c.town.saidAs("check-in-aside-elsewhere", strings.TrimSpace(line)) {
+				return true
+			}
+		}
+		return false
+	}
 	// Heard from the other table: the street table's speaker, by role.
 	other := s.c.town.Entities[s.clerk].Name
 	heardIt := func(text string) bool {
-		return strings.Contains(text, other) && !strings.Contains(text, following)
+		return strings.Contains(text, other) && !aside(text)
 	}
 	free := func(id string) bool {
 		e := s.c.town.Entities[id]
@@ -187,7 +195,7 @@ func TestDrawnAttentionCycle(t *testing.T) {
 		// 2. The split.
 		s.toldAside(id("missed"))
 		asker, baker := s.lastPage(s.asker), s.lastPage(s.baker)
-		if !strings.Contains(asker, following+" "+missed) || strings.Contains(asker, other) || !heardIt(baker) {
+		if !aside(asker) || strings.Contains(asker, other) || !heardIt(baker) {
 			t.Fatal(round, "split:", asker, "|", baker)
 		}
 		if !logged {

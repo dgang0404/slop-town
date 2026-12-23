@@ -119,7 +119,7 @@ func TestAskingAboutLastNight(t *testing.T) {
 					t.Fatal(seed, w, i, r, want)
 				}
 			}
-			if r := ask(t, c, w, "ask-again", LastNightLine); !strings.Contains(r.Message, "That's all I noticed last night.") {
+			if r := ask(t, c, w, "ask-again", LastNightLine); !b.saidAs("clue-last-night-done", replyIn(r.Message)) {
 				t.Fatal(seed, "they went on", r)
 			}
 			accounts, _ := c.Accounts("town/player")
@@ -152,8 +152,8 @@ func TestTheCulpritLies(t *testing.T) {
 			continue
 		}
 		r := ask(t, c, m.Culprit, "ask-culprit", LastNightLine)
-		want := "I was at home all evening. Ask " + b.Entities[w].Name + ". " + capitalize(b.pronounSubject(w)) + " saw me there."
-		if r.Status != "accepted" || !strings.Contains(r.Message, want) {
+		want := " Ask " + b.Entities[w].Name + ". " + capitalize(b.pronounSubject(w)) + " saw me there."
+		if r.Status != "accepted" || !strings.HasSuffix(replyIn(r.Message), want) || !b.saidAs("clue-alibi", strings.TrimSuffix(replyIn(r.Message), want)) {
 			t.Fatal(seed, r, want)
 		}
 		accounts, _ := c.Accounts("town/player")
@@ -205,4 +205,11 @@ func TestBrokenCluesAreRejected(t *testing.T) {
 	if plain.validateNotebooks(1) == nil {
 		t.Fatal("an evening sighting without a mystery was accepted")
 	}
+}
+
+// replyIn is the words of the first reply in a message ("… replies, “…”").
+func replyIn(message string) string {
+	_, rest, _ := strings.Cut(message, "replies, “")
+	reply, _, _ := strings.Cut(rest, "”")
+	return reply
 }

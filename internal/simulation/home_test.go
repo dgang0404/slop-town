@@ -108,7 +108,7 @@ func TestTheBasementHasAHostAndAReason(t *testing.T) {
 	if scene, _ := c.Scene(player); scene.Self.Place != InHostedBasement || scene.Self.Light != DimLight {
 		t.Fatal(scene.Text)
 	}
-	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || r.Message != "You climb up to the street." || c.town.Entities[player].Placement.Cell != c.town.Home.Outside {
+	if r := goHome(t, c, ActionGoOut); r.Status != "accepted" || !c.town.saidAs("spatial-home-exit-up-street", r.Message) || c.town.Entities[player].Placement.Cell != c.town.Home.Outside {
 		t.Fatal(r)
 	}
 	if !restores(t, c.town, c) {

@@ -43,7 +43,7 @@ func TestFollowingTheThreadFurther(t *testing.T) {
 	}
 	// A lie found out.
 	heard(KeptMemory{Tick: -2, Kind: memoryLie, About: lina, Feeling: feelIrritated, Strength: 5})
-	if _, words := b.thingLine(player, guest); words != "What did they tell you?" {
+	if _, words := b.thingLine(player, guest); !b.saidAs("follow-up-lie", words) {
 		t.Fatal(words)
 	}
 	if got := b.thingReply(player, guest); !strings.Contains(got, "None of it was ") {
