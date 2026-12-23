@@ -384,3 +384,4 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
   - **Promising to pay back**: owing someone and beside them, before it's due, the careful likelier.
 - Said to the player, each stops what they're doing and is told, as other talk addressed to them is.
 - Test: `TestTownsfolkChooseActs`.
+- **Found in the two-day run, and fixed** (23 December 2026): a day's chance that came up stayed true all day, so a townsperson warned a friend every minute they were together (8,735 warnings in two town days on a copy of a save). Each townsfolk act is now taken at most once a day per person (`ActedOn`), and a warning the listener already holds about someone costs that person no more trust, from townsfolk or player.

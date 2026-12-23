@@ -301,10 +301,11 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.noteLie(*event)     // lies_told.go
 		b.keepSecret(*event)  // confidences.go
 		b.noteToldOn(*event)
-		b.noteMissed(*event)    // follow_ups.go
-		b.noteWarning(*event)   // warnings.go
-		b.noteFreeLine(*event)  // free_lines.go
-		b.noteHobbyShow(*event) // hobby_show.go
+		b.noteMissed(*event)       // follow_ups.go
+		b.noteWarning(*event)      // warnings.go
+		b.noteFreeLine(*event)     // free_lines.go
+		b.noteTownsfolkAct(*event) // townsfolk_acts.go
+		b.noteHobbyShow(*event)    // hobby_show.go
 	}
 	if event.Kind == "walked_out" {
 		b.beginWalkingOut(event.ActorID, event.Payload.Target, townDay(event.Tick))

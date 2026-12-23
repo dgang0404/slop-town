@@ -49,6 +49,20 @@ func TestTownsfolkChooseActs(t *testing.T) {
 				t.Fatalf("%+v", got.payload)
 			}
 			warned++
+			trust := b.Entities[z].Trust[kai]
+			for range 2 {
+				b.noteWarning(Event{Kind: "actors_conversed", ActorID: a, Tick: tick, Payload: EventPayload{Target: z, Dialogue: Exchange{Statement: got.payload.Dialogue.Statement, Delivery: "taken"}}})
+			}
+			if b.Entities[z].Trust[kai] < trust-1 {
+				t.Fatal("warned again, trusted less again")
+			}
+			b.noteTownsfolkAct(Event{Kind: "actors_conversed", ActorID: a, Tick: tick, Payload: got.payload})
+			if b.warnTurn(a, tick+1, spatialEffect{}).kind != "" {
+				t.Fatal("warned again the same day")
+			}
+			z1 := b.Entities[z]
+			z1.Warnings = nil
+			b.Entities[z] = z1
 		}
 	}
 	if warned == 0 || warned > 50 {
@@ -66,11 +80,15 @@ func TestTownsfolkChooseActs(t *testing.T) {
 				t.Fatalf("%+v", got.payload)
 			}
 			b.notePromise(Event{Kind: "actors_conversed", ActorID: a, Tick: b.now, Payload: got.payload})
+			b.noteTownsfolkAct(Event{Kind: "actors_conversed", ActorID: a, Tick: b.now, Payload: got.payload})
 			if !b.Debts[0].Promised || b.repayPromiseTurn(a, b.now, spatialEffect{}).kind != "" {
 				t.Fatal("not marked promised, or promised twice")
 			}
 			promised++
 		}
+	}
+	if err := validActedOn(b, a, b.Entities[a]); err != nil || len(b.Entities[a].ActedOn) == 0 {
+		t.Fatal(err)
 	}
 	if promised == 0 || promised > 50 {
 		t.Fatalf("promised to pay back %d days in 60", promised)

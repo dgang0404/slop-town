@@ -234,6 +234,7 @@ type SpatialEntity struct {
 	Warnings            []Warning        `json:",omitempty"` // Warnings they took about someone, kept in mind (warnings.go).
 	FreeDay             int64            `json:",omitempty"` // The town day of their free lines counted (free_lines.go).
 	FreeUsed            int              `json:",omitempty"` // Free lines said that day.
+	ActedOn             map[string]int64 `json:",omitempty"` // A townsperson's acts taken today, by act and person (townsfolk_acts.go).
 	AskedAfter          map[string]int64 `json:",omitempty"` // The tick of what each person told them they asked after, last (feel_back.go).
 	Loop                *TalkLoop        `json:",omitempty"` // A conversation loop the player is in (loops.go).
 	Rows                map[string]int64 `json:",omitempty"` // Who they've fallen out with, and the town day of the row (loops.go).
@@ -1122,6 +1123,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := validFreeLines(id, e); err != nil {
+			return err
+		}
+		if err := validActedOn(b, id, e); err != nil {
 			return err
 		}
 		if err := validTalkThread(b, id, e.Thread); err != nil {

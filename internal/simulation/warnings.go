@@ -103,8 +103,11 @@ func (b *Town) noteWarning(event Event) {
 		return
 	}
 	about := x.Statement.Topic
-	b.trustLess(listener, about, 1)
 	e := b.Entities[listener]
+	if !slices.ContainsFunc(e.Warnings, func(w Warning) bool { return w.About == about }) {
+		b.trustLess(listener, about, 1) // Warned again, they trust them no less than before.
+		e = b.Entities[listener]
+	}
 	e.Warnings = append(slices.DeleteFunc(slices.Clone(e.Warnings), func(w Warning) bool { return w.About == about }),
 		Warning{By: speaker, About: about, Tick: event.Tick, Trust: e.Trust[about]})
 	if len(e.Warnings) > warningsMost {

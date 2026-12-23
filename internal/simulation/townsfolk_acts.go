@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "strconv"
+import (
+	"fmt"
+	"maps"
+	"strconv"
+	"strings"
+)
 
 // Townsfolk choosing acts (docs/plans/rich-talk.md, step 7): the acts built
 // for the player, taken by the townsfolk by the same rules, so their talk
@@ -17,7 +22,9 @@ import "strconv"
 //   - Promising to pay back. Owing someone and beside them, a townsperson who
 //     can't pay yet may promise to by the day it's due (promises.go); the
 //     careful are the likelier.
-// Each is a seeded chance a day per pair, so nothing comes on a timer.
+// Each is a seeded chance a day per pair, so nothing comes on a timer, and
+// taken at most once a day per pair (ActedOn), so a chance that comes up
+// isn't taken again each minute they're together.
 
 const townsfolkActOutOf = 48 // A day's chance of a townsperson's act is their own measure in this many.
 
@@ -51,7 +58,7 @@ func (b *Town) warnTurn(id string, tick int64, planned spatialEffect) spatialEff
 	e := b.Entities[id]
 	day := uint64(townDay(tick))
 	for _, other := range b.besideFor(id) {
-		if e.Affection[other] < fondLevel || !b.knowsForTalk(id, other) {
+		if b.actedToday(id, "warn", other, tick) || e.Affection[other] < fondLevel || !b.knowsForTalk(id, other) {
 			continue
 		}
 		about := b.warnable(id, other)
@@ -81,7 +88,7 @@ func (b *Town) lieTurn(id string, tick int64, planned spatialEffect) spatialEffe
 	e := b.Entities[id]
 	day := uint64(townDay(tick))
 	for _, other := range b.besideFor(id) {
-		if !b.knowsForTalk(id, other) || !b.ShadowAt(id, other)[denial].Shows ||
+		if b.actedToday(id, "lie", other, tick) || !b.knowsForTalk(id, other) || !b.ShadowAt(id, other)[denial].Shows ||
 			!b.chance("lie/turn/"+id+"/"+other, day, townsfolkActOutOf, int64(max(e.Outgoing, 1))) {
 			continue
 		}
@@ -112,7 +119,7 @@ func (b *Town) repayPromiseTurn(id string, tick int64, planned spatialEffect) sp
 	day := uint64(townDay(tick))
 	for _, other := range b.besideFor(id) {
 		i := b.owed(other, id)
-		if i < 0 || b.Debts[i].Promised || b.Debts[i].Due < townDay(tick) ||
+		if i < 0 || b.actedToday(id, "repay", other, tick) || b.Debts[i].Promised || b.Debts[i].Due < townDay(tick) ||
 			!b.chance("repay/turn/"+id+"/"+other, day, townsfolkActOutOf, int64(max(e.Careful, 1))) {
 			continue
 		}
@@ -123,4 +130,48 @@ func (b *Town) repayPromiseTurn(id string, tick int64, planned spatialEffect) sp
 		return b.socialEffect(id, other, x)
 	}
 	return planned
+}
+
+// actedToday reports whether a townsperson has already taken this act with
+// this person today.
+func (b *Town) actedToday(id, act, other string, tick int64) bool {
+	day, ok := b.Entities[id].ActedOn[act+"/"+other]
+	return ok && day == townDay(tick)
+}
+
+// noteTownsfolkAct marks a townsperson's act as taken today, letting earlier days go.
+func (b *Town) noteTownsfolkAct(event Event) {
+	if event.Kind != "actors_conversed" || !b.isTownsfolk(event.ActorID) {
+		return
+	}
+	act := ""
+	switch st := event.Payload.Dialogue.Statement; {
+	case st.Intent == WarnIntent:
+		act = "warn"
+	case st.Intent == LieIntent:
+		act = "lie"
+	case st.Intent == PromiseIntent && st.Topic == promiseRepay:
+		act = "repay"
+	default:
+		return
+	}
+	e := b.Entities[event.ActorID]
+	today := townDay(event.Tick)
+	e.ActedOn = maps.Clone(e.ActedOn)
+	maps.DeleteFunc(e.ActedOn, func(_ string, day int64) bool { return day != today })
+	if e.ActedOn == nil {
+		e.ActedOn = map[string]int64{}
+	}
+	e.ActedOn[act+"/"+event.Payload.Target] = today
+	b.Entities[event.ActorID] = e
+}
+
+func validActedOn(b *Town, id string, e SpatialEntity) error {
+	for key, day := range e.ActedOn {
+		act, other, ok := strings.Cut(key, "/")
+		if !ok || act != "warn" && act != "lie" && act != "repay" || b.Entities[other].Kind != Actor || day < 0 || e.Kind != Actor {
+			return fmt.Errorf("invalid act taken by %q", id)
+		}
+	}
+	return nil
 }
