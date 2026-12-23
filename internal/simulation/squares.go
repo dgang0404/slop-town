@@ -26,10 +26,11 @@ type SquareView struct {
 
 // ObservedSquare is one square of the character's floor.
 type ObservedSquare struct {
-	InSight bool            `json:"in_sight"`
-	Ground  string          `json:"ground,omitempty"` // GroundWall or GroundFloor, when in sight.
-	Things  []ObservedThing `json:"things,omitempty"`
-	WayOut  bool            `json:"way_out,omitempty"` // Indoors, the square by the door you came in at: going out leaves from here.
+	InSight  bool            `json:"in_sight"`
+	Ground   string          `json:"ground,omitempty"` // GroundWall or GroundFloor, when in sight.
+	Things   []ObservedThing `json:"things,omitempty"`
+	WayOut   bool            `json:"way_out,omitempty"`   // Indoors, the square by the door you came in at: going out leaves from here.
+	YourDoor bool            `json:"your_door,omitempty"` // Out of doors, your own front door, drawn in its own colour (owner, 22 December 2026).
 }
 
 // ObservedThing is one thing the character sees on a square.
@@ -118,7 +119,7 @@ func (b *Town) placeKind(at CellPosition) string {
 
 // groundOf lays out the character's floor: walls and floor in sight, and
 // the rest unknown.
-func (v *SquareView) groundOf(b *Town, at CellPosition, visible [][]bool) {
+func (v *SquareView) groundOf(b *Town, actorID string, at CellPosition, visible [][]bool) {
 	if v == nil {
 		return
 	}
@@ -139,6 +140,11 @@ func (v *SquareView) groundOf(b *Town, at CellPosition, visible [][]bool) {
 	}
 	if way, ok := b.wayOut(at); ok && way.Y < len(v.Squares) && way.X < len(v.Squares[way.Y]) && v.Squares[way.Y][way.X].InSight {
 		v.Squares[way.Y][way.X].WayOut = true
+	}
+	if h := b.homeOf(actorID); h != nil && h.Door != "" {
+		if door := b.Entities[h.Door].Placement.Cell; door.FloorID == at.FloorID && door.Y < len(v.Squares) && door.X < len(v.Squares[door.Y]) && v.Squares[door.Y][door.X].InSight {
+			v.Squares[door.Y][door.X].YourDoor = true
+		}
 	}
 }
 

@@ -92,6 +92,7 @@ function square(observed, ground) {
   if (!observed.in_sight) counts.set("unseen", 1);
   else if (observed.ground === "wall") counts.set("wall", 1);
   if (observed.way_out) { counts.set("door.open", 1); labels.push("Way out"); cell.classList.add("way-out"); } // Indoors, the door you came in at.
+  if (observed.your_door) { labels.push("Your front door"); cell.classList.add("your-door"); } // Out of doors, your own door in its own colour.
   const floored = observed.in_sight && observed.ground === "floor" && tileset.tiles[ground];
   if (floored) {
     cell.style.setProperty("--ground", 'url("/' + tileset.directory + tileset.tiles[ground].image + '")');
@@ -256,7 +257,10 @@ function fitMap() {
   if (!document.querySelector("main").classList.contains("big-map") || !map.children.length) { map.style.removeProperty("--fit"); return; }
   const rows = map.children.length, cols = Math.max(...[...map.children].map(row => row.children.length), 1);
   const across = (field.clientWidth - 22) / cols, down = (field.clientHeight - 22) / rows;
-  map.style.setProperty("--fit", Math.max(28, Math.min(112, Math.floor(Math.min(across, down)))) + "px");
+  // Out of doors the squares stay big, as indoors, and the map scrolls with you;
+  // the town map underneath gets you around (owner, 22 December 2026).
+  const fit = map.classList.contains("outdoors") ? 72 : Math.floor(Math.min(across, down));
+  map.style.setProperty("--fit", Math.max(28, Math.min(112, fit)) + "px");
 }
 addEventListener("resize", () => { fitMap(); centerPlayer(); });
 
@@ -386,8 +390,18 @@ function draw(view) {
   });
   el("map").replaceChildren(...rows);
   el("map").classList.toggle("outdoors", view.place === "street"); // Out of sight is grey out of doors, dark indoors.
+  document.querySelector("main").classList.toggle("out-of-doors", view.place === "street"); // The big map shows the town map too, out of doors.
   mouseOverMap(rows, view.mouse ? view.looks || [] : []);
   view.squares.forEach((squares, y) => squares.forEach((observed, x) => {
+    const stairs = (observed.things || []).find(t => t.kind === "stairs");
+    if (stairs && hasTerminal && (observed.things || []).some(t => t.detail === "you")) {
+      // Standing on the stairs, one click takes them: walk there, then click (owner, 22 December 2026).
+      const cell = rows[y].children[x];
+      cell.classList.add("closer");
+      cell.title = stairs.name + ": click to take them";
+      cell.onclick = () => { if (!blocked() && !actDialog.open) run(stairs.detail); };
+      return;
+    }
     if (!observed.way_out || !hasTerminal) return;
     const cell = rows[y].children[x];
     cell.classList.add("closer");
@@ -832,6 +846,12 @@ el("act").onclick = () => openAct();
 const titleOf = item => plain(item.label).replace(/…$/, ""); // Without its hint.
 const actBack = back => { el("act-back").hidden = !back; el("act-back").onclick = back; };
 el("act-close").onclick = () => actDialog.close();
+// A click on the map, or anywhere outside the menu, closes it (owner, 22 December 2026).
+actDialog.addEventListener("click", event => {
+  if (event.target !== actDialog) return;
+  const r = actDialog.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) actDialog.close();
+});
 actDialog.onclose = () => { if (!actDialog.open) ++actRevision; };
 actDialog.onkeydown = event => {
   if (!["ArrowUp","ArrowDown"].includes(event.key) || event.target.closest("textarea")) return;

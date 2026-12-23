@@ -409,7 +409,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		}
 	}
 	tiles[at.Y][at.X] = "@"
-	seen.groundOf(b, at, visible)
+	seen.groundOf(b, actorID, at, visible)
 	view := Observation{Scope: scope, Version: contractVersion, ObserverID: actorID}
 	doorway := b.Entities[b.workplaceDoorID()].Placement.Cell
 	self := ObserverDetail{Cell: at, Place: b.visiblePlace(at, doorway)}
