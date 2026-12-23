@@ -104,10 +104,12 @@ func (b *Town) wantFor(id string) (QuestWant, bool) {
 		return QuestWant{id, goods}, true // A delivery that hasn't come (supply_chains.go).
 	}
 	wants := b.questWantList()
-	if id == "wooden-spoon" && b.SupplyHolder != "" {
-		id = "starting-utensil"
-	}
 	i := slices.IndexFunc(wants, func(w QuestWant) bool { return w.ID == id })
+	if i < 0 && id == "wooden-spoon" && b.SupplyHolder != "" {
+		// An older request for the built-in utensil follows the generated
+		// object; a town whose own list still names it keeps that want.
+		i = slices.IndexFunc(wants, func(w QuestWant) bool { return w.ID == "starting-utensil" })
+	}
 	if i < 0 {
 		return QuestWant{}, false
 	}

@@ -123,3 +123,26 @@ func besidePlanter(t *testing.T, b *Town, id string) {
 	}
 	t.Fatal("no open square beside the planter")
 }
+
+// A town whose own want list still names the wooden spoon, with a supply
+// holder, keeps a request for it valid (found in a two-day run, 23 December 2026).
+func TestAWoodenSpoonRequestStaysValid(t *testing.T) {
+	t.Parallel()
+	b := villageAt(t, Easy, 42).town
+	if b.SupplyHolder == "" {
+		t.Skip("no supply holder in this town")
+	}
+	content := TownContent{}
+	if b.Content != nil {
+		content = *b.Content
+	}
+	content.QuestWants = []QuestWant{{"wooden-spoon", "old wooden spoon"}}
+	b.Content = &content
+	if _, ok := b.wantFor("wooden-spoon"); !ok {
+		t.Fatal("the town's own wooden spoon want wasn't found")
+	}
+	b.Content = nil
+	if w, ok := b.wantFor("wooden-spoon"); !ok || w.ID != "starting-utensil" {
+		t.Fatal("an older request didn't follow the generated utensil", w)
+	}
+}
