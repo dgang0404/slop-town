@@ -110,3 +110,12 @@ Written after looking at what the game has now, so part 2 builds on it rather th
 - **All the acts, always, in the same order.** The first menu always lists every act in one fixed order, so each is always in the same place; one that can't be used just now says why when chosen (nothing to tell, nothing promised to ask after).
 
 With these the design is settled and building starts, in the order above.
+
+### Built: step 1, first part — topics in "Tell them about…" (22 December 2026)
+
+- **Topics from the speaker's own notebook** (`talk_topics.go`): each note goes under who it's about, and a person with several notes gets a topic of their own, opening to "Whatever seems worth saying" (the most telling note, else the freshest) and then each note, freshest first. A topic with one note is that note.
+- **Faces merely seen share one topic,** "Who you've seen about…", so the plain "I saw X out and about" lines no longer make a wall. Counted on the owner's save, talking to someone in the fishmonger's on the first morning: "Tell them about…" went from 44 lines to 15.
+- **Submenus inside submenus** in the terminal and the page: a group is a path (`GroupStep`), numbered level by level, so every line keeps one number of its own and a one-level menu numbers as before (`talk_groups.go`). A menu label can differ from the words said (`DialogueChoice.Label`).
+- **Fixed:** a conversation loop whose words a save doesn't have is no longer offered under its list's name ("gossip open" in Small talk on a save made before the gossip lists).
+- Tests: `TestTellTopics`, `TestNestedTalkGroups`.
+- **Next in step 1:** the act menu (every act, always, in one fixed order) and asking about a topic.

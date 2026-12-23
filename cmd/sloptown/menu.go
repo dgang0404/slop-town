@@ -51,13 +51,14 @@ func (s townSession) menuNow(cmd townCommand) ([]menuChoice, *simulation.Scene, 
 				choices = append(choices, c)
 				continue
 			}
-			at, ok := groups[option.group]
+			top := topGroup(option.group)
+			at, ok := groups[top]
 			if !ok {
 				at = len(choices)
-				groups[option.group] = at
-				choices = append(choices, menuChoice{label: option.group})
+				groups[top] = at
+				choices = append(choices, menuChoice{label: top})
 			}
-			choices[at].items = append(choices[at].items, c)
+			choices[at].items = nestLine(choices[at].items, strings.Split(option.group, simulation.GroupStep)[1:], c)
 		}
 		if question == &cmd.speech && question.repeatNumber == 0 {
 			leads.label = "See who else you could ask" // Not a line to say.
@@ -260,5 +261,20 @@ func observationMenu(scene simulation.Scene, options []simulation.ActionOption) 
 	if len(closer) > 0 {
 		items = append(items, opens("Look closer", "study one person or thing: it takes a moment", closer))
 	}
+	return items
+}
+
+// nestLine puts a line in the submenu its path names, inside items, making
+// each submenu on the way the first time it's met (talk_groups.go).
+func nestLine(items []menuChoice, path []string, c menuChoice) []menuChoice {
+	if len(path) == 0 {
+		return append(items, c)
+	}
+	at := slices.IndexFunc(items, func(i menuChoice) bool { return i.value == "" && i.label == path[0] })
+	if at < 0 {
+		at = len(items)
+		items = append(items, menuChoice{label: path[0]})
+	}
+	items[at].items = nestLine(items[at].items, path[1:], c)
 	return items
 }

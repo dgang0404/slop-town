@@ -22,8 +22,12 @@ type SpeechLine struct {
 type DialogueChoice struct {
 	Line  SpeechLine
 	Words string
-	Group string `json:",omitempty"` // A submenu the line sits under, such as “Tell them about…”; empty for the menu itself.
+	Group string `json:",omitempty"` // A submenu the line sits under, such as “Tell them about…”; empty for the menu itself. A path, its parts joined by GroupStep, nests one inside another.
+	Label string `json:",omitempty"` // What the menu shows, when it isn't the words themselves: “Whatever seems worth saying”.
 }
+
+// GroupStep joins the parts of a submenu's path: “Tell them about… › Kai Tanaka…”.
+const GroupStep = " › "
 
 // Exchange keeps player-facing lines or the intent of a background conversation.
 // Each report source points into the notebook of the person who spoke.
@@ -170,6 +174,9 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	}
 
 	for i := len(entries) - 1; i >= 0 && len(choices) < memoryLimit; i-- {
+		if entries[i].Reported == 0 && entries[i].Action == SightFace {
+			continue // Faces seen about wait under their own topic (talk_topics.go).
+		}
 		add(b.memoryLine(entries[i], view.ObserverID, listener))
 	}
 
@@ -246,13 +253,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	// Every other memory, newest first, under “Tell them about…”: the
 	// menu holds only a few, and news must not be crowded off it. They
 	// come very last, so they never renumber a line.
-	group := b.phrase("talk-tell-about", "Tell them about…")
-	for i := len(entries) - 1; i >= 0; i-- {
-		if line, words := b.memoryLine(entries[i], view.ObserverID, listener); words != "" && !seen[words] {
-			choices = append(choices, DialogueChoice{Line: line, Words: words, Group: group})
-			seen[words] = true
-		}
-	}
+	choices = append(choices, b.tellTopics(entries, view.ObserverID, listener, seen)...)
 
 	choices = b.toneChoices(view.ObserverID, listener, choices)
 	choices = append(choices, b.socialChoices(view.ObserverID, listener)...)
