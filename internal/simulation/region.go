@@ -207,6 +207,46 @@ func upperFirst(s string) string {
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 
+// "Yeah, no" and "no, yeah" (owner, 22 December 2026): the last word carries
+// the answer, the first says "I heard you". Its forms are words tagged
+// habit yeah-no, said by those who grew up in the Midwest and have the habit:
+// seeded per person, outgoing or anxious people more. On easy, the line
+// carries a note of what the form means (owner: "it will be funny").
+const (
+	habitYeahNo = "yeah-no"
+	// yeahNoHabit: a seeded 0 to 10, said at this or more (fixed-numbers.md).
+	yeahNoHabit = 6
+)
+
+func (b *Town) saysYeahNo(id string) bool {
+	e, ok := b.Entities[id]
+	if !ok || e.Kind != Actor || id == b.playerID() || b.grewUp(id) != regionMidwest {
+		return false
+	}
+	n := b.rangeFor("yeah-no/habit/"+id, 0, 10)
+	if e.Outgoing >= outgoingLevel {
+		n += 2
+	}
+	if b.moodState(id) == "anxious" {
+		n += 2
+	}
+	return n >= yeahNoHabit
+}
+
+// yeahNoNote adds, on easy, what a "yeah, no" in the line means.
+func (b *Town) yeahNoNote(line, speaker string) string {
+	if b.difficulty() != Easy || speaker == "" || !strings.Contains(strings.ToLower(line), "yeah") && !strings.Contains(strings.ToLower(line), "you bet") || !b.hasWordList("yeah_no_means") {
+		return line
+	}
+	for _, pair := range b.wordList("yeah_no_means") { // Longest first.
+		form, means, ok := strings.Cut(pair, "=")
+		if ok && strings.Contains(line, form) {
+			return line + " // " + means + "."
+		}
+	}
+	return line
+}
+
 // dollars are a Midwest town's money.
 var dollars = Currency{"dollar", "dollar", "dollars"}
 

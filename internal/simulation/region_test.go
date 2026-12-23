@@ -194,3 +194,55 @@ func TestMidwestSpelling(t *testing.T) {
 		t.Fatal("narration in an English town:", line)
 	}
 }
+
+// "Yeah, no" (owner, 22 December 2026): said only by Midwest folk with the
+// habit, never by the player or an incomer; on easy the line says what it
+// means, and on hard it doesn't.
+func TestYeahNo(t *testing.T) {
+	t.Parallel()
+	b := fullTownCoordinator(t, 7).town
+	b.Region, b.TalkMix = regionMidwest, talkMixed
+	form := TaggedWord{Word: "Yeah, no, yeah.", Tags: map[string]string{"region": regionMidwest, "habit": habitYeahNo}}
+	says, not := 0, 0
+	for id, e := range b.Entities {
+		if e.Kind != Actor {
+			continue
+		}
+		fits := b.fitsWord(form, wordMoment{person: id})
+		if fits && (id == b.playerID() || b.grewUp(id) != regionMidwest) {
+			t.Fatal("said by", id)
+		}
+		if fits {
+			says++
+		} else if b.grewUp(id) == regionMidwest {
+			not++
+		}
+	}
+	if says == 0 || not == 0 {
+		t.Fatal("everyone or nobody has the habit:", says, not)
+	}
+	var speaker string
+	for id := range b.Entities {
+		if b.saysYeahNo(id) {
+			speaker = id
+			break
+		}
+	}
+	b.Difficulty = Easy
+	if got := b.yeahNoNote("“Yeah, no, yeah. Not a word.”", speaker); got != "“Yeah, no, yeah. Not a word.” // Sorry, but yes." {
+		t.Fatal(got)
+	}
+	if got := b.yeahNoNote("Oh, you betcha.", speaker); got != "Oh, you betcha. // Yes, happy to." {
+		t.Fatal(got)
+	}
+	if got := b.yeahNoNote("I know, yeah.", speaker); got != "I know, yeah." {
+		t.Fatal("a note on a line with no form in it:", got)
+	}
+	if got := b.yeahNoNote("Yeah, no.", speaker); got != "Yeah, no. // No, softened." {
+		t.Fatal(got)
+	}
+	b.Difficulty = Hard
+	if got := b.yeahNoNote("Yeah, no, yeah.", speaker); got != "Yeah, no, yeah." {
+		t.Fatal("a note on hard:", got)
+	}
+}

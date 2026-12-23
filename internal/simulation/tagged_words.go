@@ -58,6 +58,8 @@ func validateWords(words []TaggedWord) error {
 				values = strings.Fields("introverted outgoing warm prickly")
 			case "register":
 				values = []string{registerSlang} // slang.go
+			case "habit":
+				values = []string{habitYeahNo} // region.go
 			case "setting", "place", "region":
 				continue // Host and pack IDs are open-ended; a pack may bring its own region (region.go).
 			default:
@@ -127,6 +129,11 @@ func (b *Town) fitsWord(w TaggedWord, m wordMoment) bool {
 			got = b.climate()
 		case "region":
 			got = b.grewUp(m.person) // The speaker's, or the town's for narration (region.go).
+		case "habit":
+			if want == habitYeahNo && b.saysYeahNo(m.person) { // region.go
+				continue
+			}
+			return false
 		case "rarity", "register":
 			continue // How often, not whether (rarity.go); slang is chosen in wordsAt (slang.go).
 		case "place":
@@ -285,7 +292,7 @@ func agree(article, word string) string {
 }
 
 func (b *Town) lineAt(id, fallback string, vars map[string]string, m wordMoment) string {
-	return b.spelled(b.dropTheBeforeNames(fillVars(b.wordsAt(b.phraseBody(id, fallback), id, vars, m), vars), vars), b.grewUp(m.person)) // region.go
+	return b.yeahNoNote(b.spelled(b.dropTheBeforeNames(fillVars(b.wordsAt(b.phraseBody(id, fallback), id, vars, m), vars), vars), b.grewUp(m.person)), m.person) // region.go
 }
 
 var tracedSlot = regexp.MustCompile(`\{~?[a-zA-Z0-9_:-]+\}`)

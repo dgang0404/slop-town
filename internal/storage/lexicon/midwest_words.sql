@@ -32,4 +32,16 @@ INSERT INTO slot_word(role,list,word,tags) VALUES
  ('phrase','tell-self-reply','Gee, thanks for telling me. That''s real swell.','{"region":"midwest","register":"slang","setting":"fifties"}'),
  ('phrase','social-salute','Oh, hey! How ya been?','{"region":"midwest","register":"slang","era":"present"}'),
  ('phrase','social-hand','Oh, for sure.','{"region":"midwest","register":"slang","era":"present"}'),
- ('phrase','grumble','Oh, that''s not great.','{"region":"midwest","register":"slang","era":"present"}');
+ ('phrase','grumble','Oh, that''s not great.','{"region":"midwest","register":"slang","era":"present"}'),
+ ('phrase','walk-yes','No, yeah, for sure. Let''s go.','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','walk-yes','Oh, you betcha.','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','walk-join-yes','Yeah, yeah, for sure. Come on.','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','social-time-yes','No, yeah, absolutely. See you there.','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','social-agree','Yeah, no, totally. That''s settled.','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','modest','Yeah, no, it was nothing.','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','social-secret-yes','Yeah, no, yeah. Not a word.','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','job-decline','“Yeah, no, I don''t think so. Not today.”','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','job-decline-lesson','Oh, yeah, no. Another day, maybe?','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','social-rumour-date-yes','Yeah, no, I hear ya. I''d want their side.','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','social-kin-yes','No, yeah, totally. I miss our talks.','{"region":"midwest","habit":"yeah-no"}'),
+ ('phrase','walk-run-yes','Yeah, no, I s''pose. Not too fast.','{"region":"midwest","habit":"yeah-no"}');
