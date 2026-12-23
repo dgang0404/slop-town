@@ -134,3 +134,5 @@ With these the design is settled and building starts, in the order above.
 - Played on the owner's save in the fishmonger's: 11 acts; Tell opens to the topics; Answer, Chat, Apologise and Disagree say why.
 - Tests: `TestTheActMenu` (replacing the old long-list test), `TestTellThemAboutFoldsAndOpens` updated. `openingMenuSize` is gone, so it's off the constants list.
 - **Next in step 1:** asking about a topic (`ask NAME about TOPIC`), then typing `tell NAME about TOPIC`; then step 2, answers by check.
+
+Full check at `e7e8dece` (22 December 2026): `go test -short ./...` clean.
