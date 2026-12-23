@@ -68,14 +68,14 @@ func (b *Town) expressionWords(s NotebookEntry) string {
 	return b.fillPhrase("account-expression-saw", fallback, map[string]string{"who": who, "detail": detail})
 }
 
-type face struct{ embarrassed, irritated, pleased int }
+type face struct{ embarrassed, irritated, pleased, mood int }
 
 // faces records how everyone looks before this turn's feelings are applied.
 func (b *Town) faces() map[string]face {
 	faces := make(map[string]face)
 	for id, e := range b.Entities {
 		if e.Kind == Actor {
-			faces[id] = face{e.Embarrassed, e.Irritated, e.Pleased}
+			faces[id] = face{e.Embarrassed, e.Irritated, e.Pleased, e.Mood}
 		}
 	}
 	return faces

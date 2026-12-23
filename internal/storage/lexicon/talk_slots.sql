@@ -216,4 +216,10 @@ INSERT INTO pattern VALUES
  ('words-wrong_who','It''s {name}. Let''s leave it at that.|{name}, if you must know.|It''s to do with {name}. I''d rather not go into it.'),
  ('words-wrong_glad_who','It''s {name}, really.|{name}, if you must know.|Oh, it''s {name}. They make me smile.'),
  ('words-face_glance','They keep glancing at {name}.|Their eyes keep going to {name}.|They look over at {name}, then away.|They won''t look at {name}.|They shoot a look at {name}.'),
- ('words-face_glance_glad','They keep looking over at {name}.|Their eyes keep finding {name}.|They catch {name}''s eye and smile.|They glance at {name} and smile again.');
+ ('words-face_glance_glad','They keep looking over at {name}.|Their eyes keep finding {name}.|They catch {name}''s eye and smile.|They glance at {name} and smile again.'),
+ -- Emojis, for how a line lands (emoji.go, owner 21 December 2026). The terminal's switch leaves them out.
+ ('words-emoji_laugh','😂|😄|🤣|😆|😁'),
+ ('words-emoji_smile','🙂|😊|☺️|😌'),
+ ('words-emoji_cross','😠|😤|😒|🙄'),
+ ('words-emoji_blush','😳|😅|🫣'),
+ ('words-emoji_sigh','😔|😞|😟');

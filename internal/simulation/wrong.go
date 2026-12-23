@@ -14,6 +14,10 @@ import (
 // feeling, if they're willing to tell it; the same for townsfolk and the player.
 const askWrongIntent = "ask_wrong"
 
+var wrongIDs = []string{"words-wrong_ask", "words-wrong_ask_glad", "words-wrong_keep", "words-wrong_glad_keep", "words-wrong_none",
+	"words-wrong_shamed", "words-wrong_glad_none", "words-wrong_quarrel", "words-wrong_lie", "words-wrong_help", "words-wrong_wed",
+	"words-wrong_drawn", "words-wrong_death", "words-wrong_who", "words-wrong_glad_who", "words-face_glance", "words-face_glance_glad"}
+
 // wrongFresh is how long after seeing a face someone may still ask about it.
 const wrongFresh = 3 * 60
 

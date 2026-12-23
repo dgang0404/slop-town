@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// Emojis, for how a line lands (owner, 21 December 2026; docs/plans/
+// richer-words.md, "Slang and emojis"). Never part of the words and never
+// hard-coded: each comes from a lexicon list by feeling, so packs can add
+// their own, and the terminal's switch can leave them out. A line that moves
+// the listener carries one: a joke that pleases gets a laugh, other pleasure a
+// smile, a line that irritates a cross face, one that embarrasses a blush, and
+// one that lowers their spirits a sigh. A line that moves nobody has none.
+
+var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh"}
+
+// emojiList is the list for how the listener took it, or "".
+func emojiList(x Exchange, was face, now SpatialEntity) string {
+	switch {
+	case now.Pleased > was.pleased:
+		if isJoke(x.Statement) || x.Delivery == "laugh" {
+			return "emoji_laugh"
+		}
+		return "emoji_smile"
+	case now.Irritated > was.irritated:
+		return "emoji_cross"
+	case now.Embarrassed > was.embarrassed:
+		return "emoji_blush"
+	case now.Mood < was.mood:
+		return "emoji_sigh"
+	}
+	return ""
+}
+
+// markEmojis gives each exchange this turn the emoji for how it landed.
+func (b *Town) markEmojis(before map[string]face, events []Event) []Event {
+	if before == nil {
+		return events
+	}
+	events = slices.Clone(events)
+	for i, ev := range events {
+		x := ev.Payload.Dialogue
+		listener := ev.Payload.Target
+		was, ok := before[listener]
+		if ev.Kind != "actors_conversed" || !ok || x.Emoji != "" {
+			continue
+		}
+		list := emojiList(x, was, b.Entities[listener])
+		if list == "" || !b.hasWordList(list) {
+			continue
+		}
+		events[i].Payload.Dialogue.Emoji = b.fillSlots("{~"+list+"}", "emoji/"+listener+"/"+strconv.FormatUint(ev.Sequence, 10))
+	}
+	return events
+}
+
+// withEmoji puts the emoji beside the quoted reply in a message.
+func withEmoji(message string, x Exchange) string {
+	if x.Emoji == "" || x.Reply == "" {
+		return message
+	}
+	quoted := "“" + x.Reply + "”"
+	return strings.Replace(message, quoted, quoted+" "+x.Emoji, 1)
+}
