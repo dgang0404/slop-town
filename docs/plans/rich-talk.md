@@ -375,3 +375,12 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Tried on a copy of a save: "Thanks ever so much." met "You're welcome."; "You are a lovely man, Leopold." met "That's kind of you."; a question about someone the listener didn't know met "Sorry, what was that?"; the third line that day was refused.
 - Test: `TestSayingAFreeLine`.
 - With this, step 6 is built. Next: step 7, townsfolk choosing acts and topics by the same rules, warning and lying among them.
+
+### Built: step 7 — townsfolk choosing acts by the same rules (23 December 2026)
+
+- Townsfolk already told, asked, confided, told on secrets, passed on lies, came back to follow-ups, joked and teased (`residentSocial` picks from the same social lines as the player, teases and in-jokes included). Step 7 gives them the rest (`townsfolk_acts.go`), each a seeded chance a day per pair (their own measure in `townsfolkActOutOf`):
+  - **Warning**: beside someone they're fond of, a townsperson may warn them about a person they distrust, have fallen out with, or can't warm to; the fonder, the likelier. Taken or shrugged off, and later right or wrong, as the player's warnings are.
+  - **Lying**: one whose shadow side leans to denying things, and shows with this listener, may make up a sighting of someone; the more outgoing, the likelier. Caught or believed, passed on and found out, as the player's lies are. Never the prickly.
+  - **Promising to pay back**: owing someone and beside them, before it's due, the careful likelier.
+- Said to the player, each stops what they're doing and is told, as other talk addressed to them is.
+- Test: `TestTownsfolkChooseActs`.
