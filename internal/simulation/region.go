@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 
@@ -40,6 +41,9 @@ func (b *Town) pickRegion(setup TownSetup) (map[string]catalog.SettingPlace, err
 		region = Regions()[seededSample(b.Seed, "region", 0)%uint64(len(Regions()))]
 	}
 	b.Region = region
+	if err := b.pickTalk(setup); err != nil {
+		return nil, err
+	}
 	names := map[string]catalog.SettingPlace{}
 	if setup.RegionPlaces == nil || region == regionEnglish {
 		return names, nil
@@ -75,6 +79,72 @@ func regional[T comparable](b *Town, list, english, midwest []T) []T {
 		out = append(slices.Clone(midwest), out...)
 	}
 	return out
+}
+
+// Who talks which way (owner, 23 December 2026, by the question tool): the
+// town owns its places, streets and money, but how someone talks comes from
+// where they grew up. The mix is the new-game menu's: mostly the town's way,
+// with a seeded few from elsewhere, or an even seeded mix. The player picks
+// where they grew up.
+const (
+	talkLocal = "local"
+	talkMixed = "mixed"
+	// incomerOutOf: in a local town, one in this many grew up elsewhere.
+	incomerOutOf = 8
+)
+
+// TalkMixes are the new-game menu's choices of who talks the town's way.
+func TalkMixes() []string { return []string{talkLocal, talkMixed} }
+
+func (b *Town) pickTalk(setup TownSetup) error {
+	if setup.TalkMix != "" && !slices.Contains(TalkMixes(), setup.TalkMix) {
+		return fmt.Errorf("unknown talk mix %q", setup.TalkMix)
+	}
+	if setup.GrewUp != "" && !slices.Contains(Regions(), setup.GrewUp) {
+		return fmt.Errorf("unknown region %q", setup.GrewUp)
+	}
+	mix := setup.TalkMix
+	if mix == "" {
+		mix = TalkMixes()[seededSample(b.Seed, "talk-mix", 0)%uint64(len(TalkMixes()))]
+	}
+	b.TalkMix, b.PlayerGrewUp = mix, setup.GrewUp
+	return nil
+}
+
+// grewUp is the region someone grew up in, and talks like: the player's
+// pick, or the seed's by the town's mix; with nobody, the town's own. A town
+// from before the mix has everyone talking its way.
+func (b *Town) grewUp(id string) string {
+	town := b.region()
+	if id == "" {
+		return town
+	}
+	if id == b.playerID() {
+		return cmp.Or(b.PlayerGrewUp, town)
+	}
+	var others []string
+	for _, r := range Regions() {
+		if r != town {
+			others = append(others, r)
+		}
+	}
+	if len(others) == 0 {
+		return town
+	}
+	roll := seededSample(b.Seed, "grew-up/"+id, 0)
+	switch b.TalkMix {
+	case talkLocal:
+		if roll%incomerOutOf != 0 {
+			return town
+		}
+	case talkMixed:
+		if roll%uint64(len(others)+1) == 0 {
+			return town
+		}
+	default:
+		return town
+	}
+	return others[(roll/incomerOutOf)%uint64(len(others))]
 }
 
 // dollars are a Midwest town's money.

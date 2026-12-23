@@ -483,6 +483,8 @@ type Town struct {
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
 	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
+	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
+	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
 	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities             map[string]SpatialEntity
@@ -549,7 +551,10 @@ type TownSetup struct {
 	// RegionPlaces the places' names in each region but England's.
 	Region       string
 	RegionPlaces func() (map[string][]catalog.SettingPlace, error)
-	noPlaces     []string // The kinds of place it doesn't have.
+	// TalkMix is talkLocal or talkMixed, and GrewUp the region the player
+	// grew up in, or empty for the town's (region.go).
+	TalkMix, GrewUp string
+	noPlaces        []string // The kinds of place it doesn't have.
 	// Content is the lists from content packs, made by ComposeContent. Nil
 	// keeps the base game's.
 	Content *TownContent

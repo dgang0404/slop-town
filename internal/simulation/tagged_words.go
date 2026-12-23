@@ -126,7 +126,7 @@ func (b *Town) fitsWord(w TaggedWord, m wordMoment) bool {
 		case "climate":
 			got = b.climate()
 		case "region":
-			got = b.region() // region.go
+			got = b.grewUp(m.person) // The speaker's, or the town's for narration (region.go).
 		case "rarity", "register":
 			continue // How often, not whether (rarity.go); slang is chosen in wordsAt (slang.go).
 		case "place":

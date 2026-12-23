@@ -3,6 +3,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
@@ -108,6 +109,48 @@ func regionChoice() newGameChoice {
 			return errChooseFromList
 		}
 		p.region = v
+		return nil
+	}
+	return c
+}
+
+// Who talks which way (owner, 23 December 2026, by the question tool): how
+// someone talks comes from where they grew up. The town's mix is a choice;
+// the player picks where they grew up, the town's region unless they choose
+// another, so they can be the incomer.
+var talkNames = map[string]string{"local": "mostly the town's way, with a few who grew up elsewhere", "mixed": "an even mix of both ways"}
+
+func talkChoice() newGameChoice {
+	var options []newGameOption
+	for _, m := range simulation.TalkMixes() {
+		options = append(options, newGameOption{talkNames[m], m})
+	}
+	c := newGameChoice{word: "talk", title: "How people talk", options: options,
+		explain: "People talk the way of where they grew up. Most grew up here, or the town is an even mix."}
+	c.now = func(p *newGamePicks) string { return p.talk }
+	c.set = func(p *newGamePicks, v string) error {
+		if v != "" && !slices.Contains(simulation.TalkMixes(), v) {
+			return errChooseFromList
+		}
+		p.talk = v
+		return nil
+	}
+	return c
+}
+
+func grewUpChoice() newGameChoice {
+	var options []newGameOption
+	for _, r := range simulation.Regions() {
+		options = append(options, newGameOption{strings.SplitN(regionNames[r], ":", 2)[0], r})
+	}
+	c := newGameChoice{word: "upbringing", title: "Where you grew up", options: options,
+		explain: "How you talk. Pick the other region to be the one from out of town."}
+	c.now = func(p *newGamePicks) string { return p.grewUp }
+	c.set = func(p *newGamePicks, v string) error {
+		if v != "" && !slices.Contains(simulation.Regions(), v) {
+			return errChooseFromList
+		}
+		p.grewUp = v
 		return nil
 	}
 	return c

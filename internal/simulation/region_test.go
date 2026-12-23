@@ -109,3 +109,65 @@ func TestRegionKeepsAPacksOwn(t *testing.T) {
 		t.Fatal("an English town's list changed")
 	}
 }
+
+// How someone talks comes from where they grew up (owner, 23 December 2026):
+// in a local town most talk its way and a seeded few another; in a mixed town
+// it's about even; the player talks the way of where they chose to grow up;
+// and a word tagged for a region is said only by those who grew up there.
+func TestTalkComesFromWhereYouGrewUp(t *testing.T) {
+	t.Parallel()
+	b := fullTownCoordinator(t, 7).town
+	b.Region, b.PlayerGrewUp = regionMidwest, ""
+	count := func(mix string) (here, away int) {
+		b.TalkMix = mix
+		for id, e := range b.Entities {
+			if e.Kind != Actor || id == b.playerID() {
+				continue
+			}
+			if b.grewUp(id) == regionMidwest {
+				here++
+			} else {
+				away++
+			}
+		}
+		return
+	}
+	if here, away := count(talkLocal); away == 0 || away*3 > here {
+		t.Fatal("a local town:", here, away)
+	}
+	if here, away := count(talkMixed); here == 0 || away == 0 || here > 3*away || away > 3*here {
+		t.Fatal("a mixed town:", here, away)
+	}
+	if here, away := count(""); away != 0 {
+		t.Fatal("a town from before the mix has incomers:", here, away)
+	}
+	if b.grewUp(b.playerID()) != regionMidwest || b.grewUp("") != regionMidwest {
+		t.Fatal("the player, or the narration, doesn't follow the town")
+	}
+	b.PlayerGrewUp = regionEnglish
+	if b.grewUp(b.playerID()) != regionEnglish {
+		t.Fatal("the player's own pick is lost")
+	}
+	b.TalkMix = talkMixed
+	var local, incomer string
+	for id, e := range b.Entities {
+		if e.Kind == Actor && id != b.playerID() {
+			if b.grewUp(id) == regionMidwest {
+				local = id
+			} else {
+				incomer = id
+			}
+		}
+	}
+	ope := TaggedWord{Word: "Ope", Tags: map[string]string{"region": regionMidwest}}
+	if !b.fitsWord(ope, wordMoment{person: local}) || b.fitsWord(ope, wordMoment{person: incomer}) || !b.fitsWord(ope, wordMoment{}) {
+		t.Fatal("a Midwest word goes by the wrong person")
+	}
+	town := &Town{Seed: 3}
+	if err := town.pickTalk(TownSetup{TalkMix: "babel"}); err == nil {
+		t.Fatal("an unknown mix was taken")
+	}
+	if err := town.pickTalk(TownSetup{GrewUp: regionMidwest}); err != nil || town.PlayerGrewUp != regionMidwest || town.TalkMix == "" {
+		t.Fatal(err, town.PlayerGrewUp, town.TalkMix)
+	}
+}

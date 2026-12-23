@@ -167,6 +167,10 @@ func TestEraAndClimateInTheMenu(t *testing.T) {
 	if len(region.options) != 2 || region.set(&p, "midwest") != nil || p.apply() != nil || p.setup.Region != "midwest" || region.set(&p, "lapland") == nil {
 		t.Fatal("Region in the menu:", p.setup.Region)
 	}
+	talk, grew := talkChoice(), grewUpChoice()
+	if talk.set(&p, "mixed") != nil || grew.set(&p, "english") != nil || p.apply() != nil || p.setup.TalkMix != "mixed" || p.setup.GrewUp != "english" || talk.set(&p, "babel") == nil || grew.set(&p, "mars") == nil {
+		t.Fatal("How people talk, or Where you grew up, in the menu:", p.setup.TalkMix, p.setup.GrewUp)
+	}
 	if era.set(&p, "jurassic") == nil || climate.set(&p, "balmy") == nil {
 		t.Fatal("a pick not on the list was taken")
 	}
