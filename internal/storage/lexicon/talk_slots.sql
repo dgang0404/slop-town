@@ -63,4 +63,10 @@ INSERT INTO pattern VALUES
  ('words-missed_open','You never came, the other day. I waited.|I waited for you, you know. You didn''t come.|What happened to you the other day? I stood there like a lemon.|You said you''d meet me. I waited a good while.'),
  ('words-missed_sorry','I''m sorry. I should have come.|You''re right, and I''m sorry. It won''t happen again.|I know. I let you down. I''m sorry.'),
  ('words-missed_excuse','Something came up. I couldn''t get away.|I got held up. These things happen.|Did we say that day? I must have muddled it.|I meant to, honestly. The day ran away with me.'),
- ('words-missed_ask','Why didn''t you come, the other day?|I waited for you. What happened?|You said you''d meet me. Where were you?');
+ ('words-missed_ask','Why didn''t you come, the other day?|I waited for you. What happened?|You said you''d meet me. Where were you?'),
+ -- A warning, and how it turned out (warnings.go, rich talk step 3).
+ ('words-warn_about','Watch yourself around {name}.|I''d keep an eye on {name}, if I were you.|Be careful with {name}. That''s all I''ll say.|Don''t let {name} take you in.'),
+ ('words-warn_taken','Thanks. I''ll bear it in mind.|Oh? I''ll watch out, then.|Good to know. Thank you.'),
+ ('words-warn_shrug','I''ll make up my own mind, thanks.|That''s your view.|I''d rather judge for myself.'),
+ ('words-warn_right','You were right about {name}.|You warned me about {name}. I should have listened.|I see what you meant about {name} now.'),
+ ('words-warn_wrong','You were wrong about {name}. They''ve been nothing but kind.|I don''t know why you warned me off {name}. They''re lovely.|{name}''s been good to me. You had them wrong.');

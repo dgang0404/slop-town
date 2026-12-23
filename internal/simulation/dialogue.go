@@ -241,6 +241,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	}
 	choices = append(choices, b.promiseLines(view.ObserverID, listener)...)    // promises.go
 	choices = append(choices, b.missedLines(view.ObserverID, listener)...)     // follow_ups.go
+	choices = append(choices, b.warnLines(view.ObserverID, listener)...)       // warnings.go
 	choices = append(choices, b.confideLines(view.ObserverID, listener)...)    // confidences.go
 	choices = append(choices, b.tellSecretLines(view.ObserverID, listener)...) // confidences.go
 	for _, choice := range b.hobbyLines(view.ObserverID, listener) {
@@ -580,6 +581,12 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			x.Reply = b.hobbyYesReply(speaker, listener)
 		} else {
 			x.Reply = b.hobbyNoReply()
+		}
+	case WarnIntent:
+		taken := b.takesWarning(listener, speaker) // warnings.go
+		x.Statement, x.Reply, x.Delivery = line, b.warnReply(listener, taken), "shrugged"
+		if taken {
+			x.Delivery = "taken"
 		}
 	case missedIntent:
 		x.Statement, x.Reply = line, b.missedReply(listener) // follow_ups.go

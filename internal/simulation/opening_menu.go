@@ -38,7 +38,7 @@ var talkActs = []talkAct{
 	{"tease", "Tease…", "", false},
 	{"confide", "Confide…", "There's nothing you'd confide in them just now.", true},
 	{"lie", "Lie…", "There's nobody you could make something up about just now.", true},
-	{"warn", "Warn…", "", false},
+	{"warn", "Warn…", "There's nobody you'd warn them about just now.", true},
 	{"invite", "Invite…", "There's nothing to ask them along to just now.", true},
 	{"agree", "Agree…", "", false},
 	{"disagree", "Disagree…", "They haven't said anything you'd dispute.", true},
@@ -108,6 +108,8 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("offer")
 	case PromiseIntent:
 		return find("promise")
+	case WarnIntent:
+		return find("warn")
 	case LieIntent, rumorIntent:
 		return find("lie")
 	case apologyIntent:
