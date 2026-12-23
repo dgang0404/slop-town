@@ -279,3 +279,10 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Asked "What do you know about Kai Tanaka?", someone who does know, fails the check to tell, and has their **denying side** showing that day (`shadow.go`) says "I don't know much about Kai Tanaka.": a lie (`answerAboutOrDeny` in `talk_topics.go`). Measured in the test town: about 7 asks in 100. This is the first lie that can be told to the player.
 - It can't be caught at once: a plain "I don't know" gives nothing away. **Found out later** when the one who asked hears them tell what they know of that person after all, to them or within earshot (`catchDenial` in `lies_told.go`). Found out, it costs trust and warmth as a lie does, and a townsperson who was lied to says so to the liar's face next time beside them: "You said you knew nothing about Kai Tanaka. I heard you talking about them." (`lie_found_denied`).
 - Test: `TestDenialFoundOut`.
+
+### Built: step 4 — a lie believed passes on (23 December 2026)
+
+- A townsperson who believed a made-up sighting may pass it on as news, once a day at most (a chance of their outgoing level in 48), to someone beside them they know: "Felipe Torres told me they saw Kai Tanaka fall asleep on a bench." (`passLieTurn` in `lies_told.go`, words `lie_pass`).
+- The one told checks it as they would a lie told them (`seesThrough`): seen through, it costs the one who made it up; believed, they keep it, knowing who passed it on, and may pass it on in turn. Each who finds it out (beside the one it was about) holds it against the one who made it up, and says so next time beside them: "That story about Kai Tanaka going round? It started with you, and it isn't true." (`lie_found_passed`). A lie that travels can cost its maker with several people.
+- Test: `TestALieBelievedPassesOn`.
+- Step 4 is done for now, apart from townsfolk choosing to lie (step 7). Next, by the owner's order: step 3's leftovers.

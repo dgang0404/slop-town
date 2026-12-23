@@ -100,7 +100,7 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("greet")
 	case "ask", AskAboutIntent, "notice", "ask_witness", "ask_address", "ask_number", oldDaysIntent, eggIntent, goodsIntent, mindIntent, thingIntent, hobbyAskIntent, askQuietlyIntent, askFoodIntent, showAskIntent:
 		return find("ask")
-	case "share", "relay", "confirm", "confirm_source", "offer_address", "offer_number", "wild_news", tellPartIntent, passRumorIntent, correctIntent, TellSecretIntent:
+	case "share", "relay", "confirm", "confirm_source", "offer_address", "offer_number", "wild_news", tellPartIntent, passRumorIntent, correctIntent, TellSecretIntent, passLieIntent:
 		return find("tell")
 	case "respond", "answer_first", "pick_up", "answer_bond", hobbyYesIntent, hobbyNoIntent, showYesIntent, showNoIntent:
 		return find("answer")
