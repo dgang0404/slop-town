@@ -30,7 +30,7 @@ var talkActs = []talkAct{
 	{"answer", "Answer…", "There's nothing to answer: they haven't asked you anything.", true},
 	{"chat", "Chat…", "Nothing comes to mind to chat about.", true},
 	{"offer", "Offer…", "There's nothing you could offer them just now.", true},
-	{"promise", "Promise…", "", false},
+	{"promise", "Promise…", "There's nothing you could promise them just now.", true},
 	{"refuse", "Refuse…", "", false},
 	{"apologise", "Apologise…", "You've nothing to apologise for.", true},
 	{"thank", "Thank…", "", false},
@@ -106,6 +106,8 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("answer")
 	case helpIntent, workIntent, consoleIntent:
 		return find("offer")
+	case PromiseIntent:
+		return find("promise")
 	case apologyIntent:
 		return find("apologise")
 	case "joke":

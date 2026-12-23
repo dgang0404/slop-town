@@ -25,4 +25,10 @@ INSERT INTO pattern VALUES
  -- A question kept in mind and come back to (follow_ups.go, rich talk step 3).
  ('words-ask_again','Did you ever hear any more about {name}?|Any news of {name} since?|Did you find out anything about {name}?|I asked you about {name} the other day. Anything since?|Heard anything about {name} yet?'),
  ('words-follow_back','You asked me about {name}.|You were asking about {name}, weren''t you?|About {name}, since you asked:|I''ve heard something about {name}, since you asked.|Remember you asked about {name}?'),
- ('words-follow_thanks','Thanks for telling me.|Oh, good to know.|Thank you, I''d wondered.|So that''s how it is. Thanks.|I''m glad you remembered.');
+ ('words-follow_thanks','Thanks for telling me.|Oh, good to know.|Thank you, I''d wondered.|So that''s how it is. Thanks.|I''m glad you remembered.'),
+ -- A meeting promised (promises.go, rich talk step 3).
+ ('words-promise_meet','I''ll meet you back here at {when}.|Meet me here again at {when}?|I''ll be back here at {when}. Will you?|Let''s meet here at {when}. I promise I''ll come.|Same spot at {when}? I''ll be here.'),
+ ('words-promise_yes','All right. I''ll be here.|Yes, I''ll come.|I''ll be here, then.|Go on, then. I''ll see you here.|You''re on.'),
+ ('words-promise_no','Not today, I''m afraid.|I can''t promise that.|Better not. I don''t know where I''ll be.|Another time, perhaps.|I''d only let you down.'),
+ ('promise-kept','{who} is here, as promised.'),
+ ('promise-broken','You waited, but {who} didn''t come.');

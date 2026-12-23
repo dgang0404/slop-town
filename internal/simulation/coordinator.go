@@ -604,6 +604,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				interrupted = interrupted || e.Kind == "walk_ended" // Someone leaving doesn't stop the rest.
 				result.Message += "\n" + e.Payload.Body             // walk_together.go
 			}
+			if e.Kind == "promise_settled" && e.Payload.Body != "" && e.ActorID == actorID {
+				interrupted = true
+				result.Message += "\n" + e.Payload.Body // A meeting promised, kept or not (promises.go).
+			}
 			if e.Kind == "hobby_shared" && e.Payload.Body != "" && (e.ActorID == actorID || e.Payload.Target == actorID) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // A hobby kept, or missed (hobby_share.go).
