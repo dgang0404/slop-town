@@ -118,7 +118,7 @@ func (b *Town) noticeExpressions(before map[string]face, events []Event) []Event
 				continue
 			}
 			view, err := b.sightOf(cause.Scope, observer)
-			if err != nil || !view.hasTarget(person) {
+			if err != nil || !view.hasTarget(person) || !b.faceTold(observer, person, e) {
 				continue
 			}
 			memory := cause.child(events[len(events)-1].Sequence+1, observer, "perception", "expression_seen", EventPayload{Target: person, Expression: kind})

@@ -2,7 +2,9 @@
 package simulation
 
 import (
+	"maps"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -74,11 +76,11 @@ func TestPersonalFacesAreSeenOrStayHidden(t *testing.T) {
 				e.Embarrassed, e.Irritated, e.Pleased, e.Occupied = 0, 0, 0, false
 				switch feeling {
 				case flushed:
-					e.Embarrassed, e.EmbarrassedFade = 1, 30
+					e.Embarrassed, e.EmbarrassedFade = faceStrong, 30
 				case setJaw:
-					e.Irritated, e.IrritatedFade = 1, 30
+					e.Irritated, e.IrritatedFade = faceStrong, 30
 				case smiling:
-					e.Pleased, e.PleasedFade = 1, b.pleasedStepFor(guest)
+					e.Pleased, e.PleasedFade = faceStrong, b.pleasedStepFor(guest)
 				}
 			})
 			// Only this subject changes; a witness out of sight misses it.
@@ -190,7 +192,7 @@ func TestPersonalFacesAreForOtherObservers(t *testing.T) {
 		if b.expressionKindFor(player, smiling) == "" {
 			continue
 		}
-		withTraits(b, player, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 1, b.pleasedStepFor(player) })
+		withTraits(b, player, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = faceStrong, b.pleasedStepFor(player) })
 		moveTo(b, "town/guest", b.Entities[player].Placement)
 		own, err := c.Scene(player)
 		if err != nil || own.Details[player].Expression != "" {
@@ -203,4 +205,53 @@ func TestPersonalFacesAreForOtherObservers(t *testing.T) {
 		return
 	}
 	t.Fatal("no visible player expression")
+}
+
+// A mild feeling shows only to someone who knows the person; a strong one to
+// anyone (owner, 23 December 2026).
+func TestMildFacesAreForThoseWhoKnowThem(t *testing.T) {
+	t.Parallel()
+	for seed := int64(0); seed < 100; seed++ {
+		c := townWith(t, seed, TownVillage, 0, 0, nil)
+		b := c.town
+		var stranger string
+		for _, id := range b.sortedActors() {
+			if id != player && b.expressionKindFor(id, setJaw) != "" && !b.knewBefore(player, id) && !b.introducedTo(player, id) {
+				stranger = id
+				break
+			}
+		}
+		if stranger == "" {
+			continue
+		}
+		moveTo(b, stranger, b.Entities[player].Placement)
+		withTraits(b, stranger, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade, e.Asleep, e.WakeAt = 1, 30, false, 0 })
+		if sceneOf(t, c, player).Details[stranger].Expression != "" {
+			t.Fatal(seed, "a stranger's mild face was told", sceneOf(t, c, player).Details[stranger].Expression, b.knewBefore(player, stranger))
+		}
+		withTraits(b, stranger, func(e *SpatialEntity) { e.Irritated = faceStrong })
+		if sceneOf(t, c, player).Details[stranger].Expression == "" {
+			t.Fatal(seed, "a strong face wasn't told")
+		}
+		withTraits(b, stranger, func(e *SpatialEntity) { e.Irritated = 1 })
+		b.Notebooks = maps.Clone(b.Notebooks)
+		if b.Notebooks == nil {
+			b.Notebooks = map[string][]NotebookEntry{}
+		}
+		b.Notebooks[player] = append(slices.Clone(b.Notebooks[player]), NotebookEntry{Tick: b.now, Subject: stranger, Action: ActionIntroduce})
+		if sceneOf(t, c, player).Details[stranger].Expression == "" {
+			t.Fatal(seed, "a mild face wasn't told to someone who knows them")
+		}
+		return
+	}
+	t.Fatal("no stranger with a face")
+}
+
+func sceneOf(t *testing.T, c *Coordinator, id string) Scene {
+	t.Helper()
+	s, err := c.Scene(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
 }

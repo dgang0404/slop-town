@@ -57,6 +57,7 @@ This computer's memory is faulty (see `AGENTS.md`). The owner has an EliteDesk w
 - **Friend requests and invitations** between players: a request to be friends, and an invitation (to a town, a party, a plan) once you are.
 - **Earned first.** A request can only be sent after a few interactions together in the game (talks, plans kept, time spent), so friendships are built in play, by the same rules as townsfolk's bonds ([relationships](relationships.md)), never handed out. How many, and which count, is settled when it's built.
 - Typed words between players come as free lines, now and then, 0 to 3 a town day ([rich talk](rich-talk.md), "Your own words, now and then").
+- **No free lines for players under 18** (owner, 23 December 2026). In multiplayer, a player under 18 never gets free lines: they talk only through the game's own lines (acts, topics and tones), and nobody's typed words reach them as typed words either; a free line said near them reaches them only as the townsfolk would retell it. The same age check that guards the grown-up packs decides it.
 
 ## Later: payloads between servers (owner, 21 December 2026)
 

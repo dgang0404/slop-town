@@ -39,7 +39,7 @@ INSERT INTO pattern VALUES
  ('pet-talk','“How’s {name} getting on?” “Settling in. Just now the {kind} {does}.”'),
  ('pet-quiet','“Can we talk about {name}?” “Another time, perhaps.”'),
  ('pet-row','“Do keep an eye on {name}. That {kind} {mischief}.” “I’ll see to it.”'),
- ('pet-failed','That pet needs something else just now.'),
+ ('pet-failed','That pet needs something else {~wa_now}.'),
  ('pet-seen-feed','Someone sets out food for a {kind}.'),
  ('pet-seen-walk','A {kind} walks beside someone nearby.'),
  ('pet-seen-care','Someone nearby tends to a {kind}.'),

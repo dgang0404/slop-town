@@ -21,3 +21,7 @@ Many kinds, several of each, across seeds, eras and natures: at work, intimacy a
 ## How
 
 A developer command (in `cmd/sloptown` or `cmd/slopdev`) builds each scene on a full seeded town with the simulation's own rules, as the tests do, and writes the talk as the terminal would show it, with a heading saying who, where and what the scene sets up. Each scene can be printed with its marked copy (slot values and catalog lines, as in the [marked printouts](full-town-cleanup.md)) for checking a line's source. Nothing here is recorded as a fixed printout; they are made fresh to read.
+
+## Read, fix, print again (owner, 23 December 2026)
+
+Step 10 doesn't end with the first read. It runs as a loop: the owner reads the printouts and notes what's off; those notes go back up to the words and talk work (word lists, templates, the talk rules) to be fixed; then the printouts are made again and read again. Round and round until the talk feels right. The owner expects the first read to find things off. Step 11 starts only when the owner says the talk reads right.

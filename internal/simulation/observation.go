@@ -648,7 +648,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		} else if id != actorID && e.Asleep && b.nightOn() {
 			detail.Expression = b.asleepLine(id) // night.go
 		} else if id != actorID && !e.Dead {
-			detail.Expression = b.sceneExpression(id, e)
+			if b.faceTold(actorID, id, e) || e.Comic != nil && e.Comic.Tick == b.now {
+				detail.Expression = b.sceneExpression(id, e)
+				if clue := b.faceClue(id, pos, func(c CellPosition) bool { return c.FloorID == at.FloorID && c.Y >= 0 && c.Y < len(visible) && c.X >= 0 && c.X < len(visible[c.Y]) && visible[c.Y][c.X] }); detail.Expression != "" && clue != "" {
+					detail.Expression += " " + clue
+				}
+			}
 			detail.Calm = detail.Expression != "" && e.Pleased > 0 && e.Embarrassed == 0 && e.Irritated == 0 && (e.Comic == nil || e.Comic.Tick != b.now)
 			if detail.Expression == "" {
 				detail.Expression = b.griefFace(id) // death_hits.go

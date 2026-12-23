@@ -4,7 +4,7 @@ INSERT INTO pattern VALUES
  ('hospital-names','twenties=cottage infirmary/town infirmary|fifties=cottage hospital/district hospital|colony=aid post/medical ward|garden-town=healing house/infirmary|after-the-floods=relief hut/relief hospital|*=health centre/general hospital'),
  ('hospital-bed','ward bed'),('hospital-porter','porter'),('hospital-nurse','nurse'),
  ('hospital-goods','bandages and medicines'),
- ('ward-unavailable','There is nobody here who needs that just now.'),
+ ('ward-unavailable','There is nobody here who needs {~wa_that} just now.'),
  ('ward-seen','You settle on a ward bed. There is no charge for {~wd_care}.'),
  ('ward-treat','You check the bedside notes and {~wd_see_to} the patient.'),
  ('ward-visit','You {~wd_draw_up} a chair and keep them company.'),
