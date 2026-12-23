@@ -160,13 +160,7 @@ func (b *Town) noteTownsfolkAct(event Event) {
 		return
 	}
 	e := b.Entities[event.ActorID]
-	today := townDay(event.Tick)
-	e.ActedOn = maps.Clone(e.ActedOn)
-	maps.DeleteFunc(e.ActedOn, func(_ string, day int64) bool { return day != today })
-	if e.ActedOn == nil {
-		e.ActedOn = map[string]int64{}
-	}
-	e.ActedOn[act+"/"+event.Payload.Target] = today
+	e.ActedOn = withActToday(e.ActedOn, act+"/"+event.Payload.Target, townDay(event.Tick))
 	other := event.Payload.Target
 	if other != b.playerID() && !b.isTownsfolk(other) {
 		b.Entities[event.ActorID] = e
@@ -179,10 +173,21 @@ func (b *Town) noteTownsfolkAct(event Event) {
 	b.Entities[other] = o
 }
 
+// withActToday is the acts taken today with this one added, letting earlier days go.
+func withActToday(acted map[string]int64, key string, today int64) map[string]int64 {
+	acted = maps.Clone(acted)
+	maps.DeleteFunc(acted, func(_ string, day int64) bool { return day != today })
+	if acted == nil {
+		acted = map[string]int64{}
+	}
+	acted[key] = today
+	return acted
+}
+
 func validActedOn(b *Town, id string, e SpatialEntity) error {
 	for key, day := range e.ActedOn {
 		act, other, ok := strings.Cut(key, "/")
-		if !ok || act != "warn" && act != "lie" && act != "repay" || b.Entities[other].Kind != Actor || day < 0 || e.Kind != Actor {
+		if !ok || act != "warn" && act != "lie" && act != "repay" && act != "wrong" || b.Entities[other].Kind != Actor || day < 0 || e.Kind != Actor {
 			return fmt.Errorf("invalid act taken by %q", id)
 		}
 	}

@@ -198,4 +198,20 @@ INSERT INTO pattern VALUES
  ('words-st_smell','smells of it|gives off its smell|smells hot and sweet|sticks to your shoes'),
  ('words-cs_decide','the meeting will decide|the meeting decides|those at the meeting will choose|it''s put to the meeting'),
  ('words-vg_eggs','the eggs in the coop|the eggs the coop lays|the coop''s eggs|the last egg in the coop'),
- ('words-ps_day','for the day|to get through today|for today''s needs|for the day ahead');
+ ('words-ps_day','for the day|to get through today|for today''s needs|for the day ahead'),
+ -- Asking what's wrong (wrong.go, owner 23 December 2026).
+ ('words-wrong_ask','Is something the matter?|Is something wrong?|You look out of sorts. All right?|What''s up? You look bothered.|Everything all right?|Something on your mind?|You don''t look yourself. What''s wrong?|What''s the matter?'),
+ ('words-wrong_ask_glad','What''s put you in such a good mood?|You look pleased with yourself. What''s happened?|What''s got you smiling?|Good news?|You''re beaming. What is it?|Something nice happen?'),
+ ('words-wrong_keep','It''s nothing. I''m fine.|Nothing. Really.|I''d rather not say.|Oh, it''s nothing to bother you with.|I''m all right. Leave it.|It''ll pass.'),
+ ('words-wrong_glad_keep','Oh, nothing much.|Wouldn''t you like to know.|Just smiling, that''s all.|Never you mind.|Oh, nothing.'),
+ ('words-wrong_none','Oh, just one of those days.|Nothing in particular. I''m just out of sorts.|I got out of the wrong side of bed.|Everything and nothing.|Just a bad day.'),
+ ('words-wrong_shamed','I made a fool of myself earlier. Let''s leave it.|I said something daft. I''d rather forget it.|I put my foot in it, that''s all.|Oh, just something silly I did.'),
+ ('words-wrong_glad_none','Just a good day, that''s all.|Nothing special. I just feel good.|The sun''s out, isn''t it?|No reason. Sometimes it''s just a good day.'),
+ ('words-wrong_quarrel','I had words with {name}. It''s still with me.|{name} and I fell out. I can''t shake it.|It''s {name}. We had a row.|{name} and me, we had a falling-out.'),
+ ('words-wrong_lie','{name} told me something that wasn''t true.|{name} lied to me, and I believed it.|I found out {name} had been telling stories.|It''s {name}. They told me a fib and I fell for it.'),
+ ('words-wrong_help','{name} did me a good turn, that''s all.|{name} helped me out. It made my day.|It''s {name}. They were so kind to me.|{name} came through for me.'),
+ ('words-wrong_wed','I''m married! {name} and me.|{name} and I got married!|I''m wed, to {name}. Can you believe it?'),
+ ('words-wrong_drawn','{name} brought me into the talk earlier. It was nice.|{name} made me feel welcome, that''s all.|It''s {name}. They took the time to include me.'),
+ ('words-wrong_death','It''s {name}. I keep thinking about them.|I can''t stop thinking about {name}.|It''s {name}. I miss them.'),
+ ('words-wrong_who','It''s {name}. Let''s leave it at that.|{name}, if you must know.|It''s to do with {name}. I''d rather not go into it.'),
+ ('words-wrong_glad_who','It''s {name}, really.|{name}, if you must know.|Oh, it''s {name}. They make me smile.');
