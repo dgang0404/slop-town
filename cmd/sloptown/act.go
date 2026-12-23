@@ -54,6 +54,11 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 		if len(accusations) > 0 {
 			actions = append(actions, submenu("accuse them", accusations))
 		}
+		if town != nil && slices.ContainsFunc(t.Options, func(o simulation.ActionOption) bool { return o.Action == simulation.ActionSpeak }) {
+			if left := town.FreeLinesLeft(scene.ObserverID); left > 0 {
+				actions = append(actions, freeLineMenu(t.Name, left, scene.Difficulty)) // free_lines.go
+			}
+		}
 		if c, ok := throughDoor(t.Name, scene, options); ok {
 			actions = append([]menuChoice{c}, actions...)
 		}

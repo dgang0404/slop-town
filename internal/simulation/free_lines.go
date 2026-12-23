@@ -153,8 +153,11 @@ func (b *Town) freeWordsFrom(list, key, fallback string, slots map[string]string
 // freeLine is a free line said to a listener: what they make of it.
 func (b *Town) freeLine(view Observation, listener string, line SpeechLine, said string) (spatialEffect, *actionFailure) {
 	speaker := view.ObserverID
-	if said == "" || !slices.Contains(FreeActs, line.Topic) || !slices.Contains(FreeTones, line.Tone) || b.FreeLinesLeft(speaker) <= 0 {
+	if said == "" || !slices.Contains(FreeActs, line.Topic) || !slices.Contains(FreeTones, line.Tone) {
 		return spatialEffect{}, b.lineUnavailable()
+	}
+	if b.FreeLinesLeft(speaker) <= 0 {
+		return spatialEffect{}, b.actionFail("line_unavailable", "fail-no-free-line", "You've no words of your own left in you today; choose a line instead.")
 	}
 	if !b.canTalk(view, listener) || b.famished(speaker) {
 		return spatialEffect{}, b.lineUnavailable()

@@ -366,3 +366,12 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Later, with the multiplayer server: other players see the exact words, filtered by the server's settings, with a way to report a line.
 - Test: `TestFreeLines`.
 - Next: the terminal's command for saying a free line.
+
+### Built: step 6 — free lines in the terminal (23 December 2026)
+
+- When the player has a free line left today, a person's menu offers **say something in your own words (2 left today)…**, then what it is: just say it, as a question, telling them something, thanking them, saying sorry, as a joke, a promise, in confidence, a warning, an invitation, agreeing, disagreeing. The game then asks for the words, at most 280 characters (`cmd/sloptown/free_lines.go`).
+- Typed, it's `say to NAME: WORDS`, with an act and a tone before `to` if wanted: `say ask to NAME: …`, `say warm thank to NAME: …`. The help text says so, and on easy the menu entry carries its note.
+- With none left: "You've no words of your own left in you today; choose a line instead."
+- Tried on a copy of a save: "Thanks ever so much." met "You're welcome."; "You are a lovely man, Leopold." met "That's kind of you."; a question about someone the listener didn't know met "Sorry, what was that?"; the third line that day was refused.
+- Test: `TestSayingAFreeLine`.
+- With this, step 6 is built. Next: step 7, townsfolk choosing acts and topics by the same rules, warning and lying among them.
