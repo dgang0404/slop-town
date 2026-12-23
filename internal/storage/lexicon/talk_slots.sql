@@ -21,4 +21,8 @@ INSERT INTO pattern VALUES
  ('words-answer_refuse','I''d rather not say.|That''s not mine to tell.|I''ll keep that to myself, if it''s all the same.|Best you ask {name} yourself.'),
  ('words-answer_dodge','I couldn''t really say.|Can''t say I know much.|I wouldn''t know, honestly.|Oh, I couldn''t tell you.'),
  ('words-answer_ask_back','Why do you want to know?|What''s it to you?|Why, what have you heard?|Why do you ask?'),
- ('words-answer_change','Never mind {name}. How are you keeping?|Oh, let''s not. Have you been busy?|Never mind all that. What brings you out?|Let''s talk about something nicer.');
+ ('words-answer_change','Never mind {name}. How are you keeping?|Oh, let''s not. Have you been busy?|Never mind all that. What brings you out?|Let''s talk about something nicer.'),
+ -- A question kept in mind and come back to (follow_ups.go, rich talk step 3).
+ ('words-ask_again','Did you ever hear any more about {name}?|Any news of {name} since?|Did you find out anything about {name}?|I asked you about {name} the other day. Anything since?|Heard anything about {name} yet?'),
+ ('words-follow_back','You asked me about {name}.|You were asking about {name}, weren''t you?|About {name}, since you asked:|I''ve heard something about {name}, since you asked.|Remember you asked about {name}?'),
+ ('words-follow_thanks','Thanks for telling me.|Oh, good to know.|Thank you, I''d wondered.|So that''s how it is. Thanks.|I''m glad you remembered.');

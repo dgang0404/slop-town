@@ -218,3 +218,13 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - **On the owner's save:** Felipe Torres, asked about Kai Tanaka, told: "I saw Kai Tanaka's lips press thin."; others asked who knew nothing said "I don't know much about Kai Tanaka."
 - Test: `TestAskAndTellAbout`. With an ordinary nature, warm and trusting they mostly tell; distrustful they mostly keep it back, in words with no slot left unfilled.
 - Next: step 3, follow-up loops; a question kept back is a loop to come back to.
+
+### Built: step 3, first part — questions kept in mind (23 December 2026)
+
+- **Asked about someone and not told** (they didn't know, or kept it back), the asker keeps the question in mind: a follow-up, with whom and about whom (`FollowUps` on the asker, at most three, `follow_ups.go`). Each person keeps one for their own seeded number of town days, 1 to 7 (owner's answer: some a week, some a day).
+- **It ends well** when, on a later day, the asker asks again, worded as a question come back to ("Did you ever hear any more about Kai Tanaka?"; asked again adds 2 to the check), and is told; or when a townsperson who didn't know then has seen something since, is beside the asker, and comes back with it unasked ("You asked me about Kai Tanaka. I saw…"), once a day at most, readier if outgoing. What's told passes on as hearsay, as any answer does.
+- **It ends badly** when, asked again on a later day, they keep it back a second time; it's dropped. **It fades** when either one's pace runs out.
+- The same for everyone: the player's questions are kept like anyone's, and townsfolk will ask through the same path once they choose acts (step 7).
+- Word lists `ask_again`, `follow_back`, `follow_thanks`, with plain words for older saves.
+- Test: `TestFollowUps`.
+- Still in step 3: promises, plans, confidences and warnings as follow-ups (each needs its act first), the thread's come-back folded in, and the "give me a hand" ending.

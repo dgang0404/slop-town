@@ -531,6 +531,9 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 		}
 		speaker := b.Entities[view.ObserverID]
 		b.practiseCharm(&speaker, line)
+		if line.Intent == AskAboutIntent {
+			b.keepFollowUp(&speaker, view.ObserverID, listener, line.Topic, exchange) // follow_ups.go
+		}
 		b.voiceReply(&exchange, line, view.ObserverID, listener) // In the listener's voice (everyday_voice.go).
 		message := b.dialogueMessage(exchange, b.Entities[listener].Name)
 		if retold := b.retoldMessage(exchange, line, view.ObserverID, listener); retold != "" {

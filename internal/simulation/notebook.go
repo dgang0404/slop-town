@@ -586,6 +586,7 @@ func (b *Town) recordWitnesses(event Event) {
 		}
 		heard(entry.Target, entry.Subject, x.SpeakerSource)
 		heard(entry.Subject, entry.Target, x.ReplySource)
+		b.settleFollowUps(event) // follow_ups.go
 		return
 	case "actor_introduced":
 		// Familiarity starts with the person addressed. Keep the source of
