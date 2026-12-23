@@ -14,7 +14,8 @@ What the counts mean:
 - Slotted: the line has at least one word slot, {~list}, so its words vary.
 - Name gaps only: it has {name}-style gaps (a person, a place) but no word slot.
 - Fixed: no gap at all; the same sentence every time. Fixed lines are split into
-  commands and help, sentences shown in play, pieces of sentences, food-egg
+  commands and help, sentences shown in play, sentences kept plain on purpose
+  (KEPT_PLAIN, each with why), pieces of sentences, food-egg
   dishes, pages of books, sport rules, and the notes and memories told in "I".
   The dropped journal's words are in archive/journal.sql, which isn't loaded.
 - Townsfolk names are counted from names.sql (the lists named words-given_names
@@ -35,6 +36,27 @@ GAP = re.compile(r"\{[^}]+\}")
 NAME_ENTRY = re.compile(r'\{"[a-z]+", "[^"]+"\}')
 
 COMMAND_PREFIXES = ("fail", "help", "about", "goal", "decision")
+
+# Sentences shown in play that stay fixed on purpose (owner, 21 December 2026:
+# commands, help and error messages stay plain; the calls a player chooses
+# stay plain, since they are instructions and choices). Each with why.
+KEPT_PLAIN = {
+    **dict.fromkeys(["bridge-double", "bridge-nothing", "bridge-pass", "bridge-redouble", "euchre-alone",
+                     "euchre-lead", "euchre-nothing", "euchre-order", "euchre-pass", "poker-bet", "poker-call",
+                     "poker-check", "poker-fold", "game-auto-choice", "bingo-remind"], "a game's calls and prompts"),
+    **dict.fromkeys(["talk-ask-about", "talk-between", "talk-small", "talk-tell-about", "tone-bluntly",
+                     "tone-gently", "tone-teasing"], "menu labels"),
+    "clue-ask-last-night": "the mystery's question, read word for word (fear.go)",
+    **dict.fromkeys(["bug-gone", "herb-missing", "terminal-no-notices", "wild-inside", "field-already",
+                     "poker-none", "ward-hours"], "rules and error messages"),
+    **dict.fromkeys(["scene-in-apartment", "scene-in-bedroom", "scene-in-hosted-basement", "scene-in-house",
+                     "scene-in-living-room", "scene-in-square", "scene-in-van", "scene-on-bridge", "scene-on-green",
+                     "scene-on-steep-lane", "scene-on-steps", "scene-on-street"],
+                    "where you are, read by the map and the memories (\"You are in …\")"),
+    **dict.fromkeys(["scene-music", "scene-shout-for-help"], "what's heard, read word for word by hearing"),
+    **dict.fromkeys(["preview-arrived-known", "preview-arrived-unknown", "preview-arrived-work",
+                     "preview-drawn-to-no-one", "preview-local-unknown"], "the new-game screen's preview"),
+}
 NOTES_PREFIXES = ("journal", "remember")  # The notes kept in play (people, discoveries…) and memories on meeting.
 
 
@@ -53,6 +75,8 @@ def kind(line_id, body):
         return "pages of books read in town"
     if head == "sport":
         return "sport rules"
+    if line_id in KEPT_PLAIN:
+        return "sentences kept plain on purpose"
     text = body.strip()
     if not re.search(r"[.?!…”’\"]$", text) or text[:1].islower() or text[:1] in " '":
         return "pieces of sentences"
@@ -128,6 +152,14 @@ def main(args):
     archived = Path(__file__).with_name("archive") / "journal.sql"
     if archived.exists():
         print(f"\nARCHIVED\n  {archived.read_text().count(chr(10) + ' (')} lines of the dropped journal, not loaded (archive/journal.sql)")
+
+    kept = groups["sentences kept plain on purpose"]
+    print("\nSENTENCES KEPT PLAIN ON PURPOSE, BY WHY")
+    for why, n in Counter(KEPT_PLAIN[i] for i, _ in kept).most_common():
+        print(f"    {n:4}  {why}")
+    stale = sorted(set(KEPT_PLAIN) - {i for i, _ in kept})
+    if stale:
+        print("  Named as kept plain but slotted or gone now: " + ", ".join(stale))
 
     if args and args[0] == "--fixed":
         want = args[1] if len(args) > 1 else ""
