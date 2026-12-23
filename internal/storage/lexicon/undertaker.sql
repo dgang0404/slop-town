@@ -6,7 +6,7 @@ INSERT INTO pattern VALUES
  ('undertaker-thing','the coffin lid'),
  ('undertaker-rough','You plane the lid, but one corner still {~u_catches}.'),
  ('undertaker-good','The last shaving curls away and the lid fits {~u_snug}.'),
- ('undertaker-wait','There is nothing to arrange here just now.'),
+ ('undertaker-wait','There is nothing to arrange here {~wa_now}.'),
  ('undertaker-pending','The family have yet to {~ut_set} for the funeral.'),
  ('undertaker-today','today'),
  ('undertaker-prepare','You take the particulars from the ward and get the coffin {~ut_ready}.'),

@@ -62,7 +62,7 @@ INSERT INTO pattern VALUES
  ('council-seat-held','{name} keeps the seat.'),
  ('council-seat-won','{name} takes the seat.'),
  ('council-seat-you-lost','Your seat is someone else''s {~cn_now}.'),
- ('council-stand','You put your name down to stand for the council. When a seat comes up, the meeting will decide.'),
+ ('council-stand','You put your name down to stand for the council. When a seat comes up, {~cs_decide}.'),
  ('fail-council-standing','Your name is down already.'),
  ('fail-council-stand','Names are put down at the hall, while it''s open.');
 

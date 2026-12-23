@@ -1,12 +1,12 @@
 -- Dominoes and bingo (docs/plans/pastimes.md).
 INSERT INTO pattern VALUES
- ('domino-offer','Shall we play dominoes?'),
+ ('domino-offer','Shall we {~dm_play}?'),
  ('domino-start','You sit down to {~dm_game}.'),
  ('domino-play','A tile {~dm_goes_down}.'),
  ('domino-draw','A tile is {~dm_drawn}.'),
  ('domino-pass','A player {~dm_passes}.'),
- ('domino-win','The hand is empty.'),
- ('domino-block','Neither side can play.'),
+ ('domino-win','The hand is {~dw_empty}.'),
+ ('domino-block','Neither side can {~dw_play}.'),
  ('domino-draw-game','The game is drawn.'),
  ('domino-leave','You {~gm_leave} the game.'),
  ('domino-broken','The game of dominoes {~dm_breaks}.'),

@@ -29,7 +29,7 @@ INSERT INTO vegan_task VALUES
  ('cafe','cook','the plant eggs','You fry the plant eggs, but they catch on the pan.','You fry the plant eggs golden on both sides.'),
  ('pub','cook','the plant eggs','You fry the plant eggs, but they catch on the pan.','You fry the plant eggs golden on both sides.');
 INSERT INTO pattern VALUES
- ('vegan-town','Everything eaten here is vegan, down to the eggs in the coop.'),
+ ('vegan-town','Everything eaten here is vegan, down to {~vg_eggs}.'),
  ('egg-name-hen-chickpea','chickpea nugget egg'),('egg-inside-hen-chickpea','chickpea nuggets'),
  ('egg-name-hen-cauliflower','cauliflower wing egg'),('egg-inside-hen-cauliflower','crisp cauliflower wings'),
  ('egg-name-hen-mushroom-pie','mushroom pie egg'),('egg-inside-hen-mushroom-pie','mushroom pot pie'),

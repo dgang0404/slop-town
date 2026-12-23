@@ -18,7 +18,7 @@ INSERT INTO pattern VALUES
  ('garden-pick','You pick a {yield} from your {plot}.'),
  ('garden-slow','You stop before you {~gs_harm} the seedlings. They need another try.'),
  ('garden-wait','Your {crop} is out of season. Growth has stopped for now.'),
- ('garden-fail','That is not something you can do in your garden just now.'),
+ ('garden-fail','That is not something you can do in your garden {~wa_now}.'),
  ('garden-watch','Someone tends a little patch of {crop}.'),
  ('garden-watch-pick','Someone picks a {yield}.');
 INSERT INTO command_hint(prefix,hint) VALUES

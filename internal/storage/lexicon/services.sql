@@ -63,7 +63,7 @@ INSERT INTO pattern VALUES
  ('bucket-drill-watch','You watch how the buckets change hands, {~bk_handle}.'),
  ('bucket-drill-seen','Someone {~b_passes} a bucket along the practice line.'),
  ('bucket-drill-shaken','The sudden {~b_clang} leaves you a little shaky.'),
- ('bucket-drill-wait','There is no drill for you to do here just now.');
+ ('bucket-drill-wait','There is no drill for you to do here {~wa_now}.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('drill start','ring the practice bell while on shift'),
  ('drill respond','go out to the bucket line'),
@@ -81,7 +81,7 @@ INSERT INTO pattern VALUES
  ('yard-slip','The piece sits {~y_crooked}. You take it off to try again.'),
  ('yard-fixed','The last piece fits. The repair at {address} is finished.'),
  ('yard-seen','Someone from the yard {~y_fits} a piece into place.'),
- ('yard-wait','There is no yard work for you here just now.'),
+ ('yard-wait','There is no yard work for you here {~wa_now}.'),
  ('yard-lesson','“Watch the corner as I bring the edges together. Now try.”'),
  ('yard-refuse','“I can’t give you a lesson {~yd_today}.”'),
  ('yard-known','“You know that joint {~yd_well}.”');
