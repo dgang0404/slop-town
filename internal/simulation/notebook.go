@@ -296,8 +296,9 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.rememberJoke(*event)
 		b.noteTalk(*event) // connected_beats.go
 		b.noteHobbyShare(*event)
-		b.notePromise(*event) // promises.go
-		b.noteLie(*event)     // lies_told.go
+		b.notePromise(*event)   // promises.go
+		b.noteLie(*event)       // lies_told.go
+		b.keepSecret(*event)    // confidences.go
 		b.noteHobbyShow(*event) // hobby_show.go
 	}
 	if event.Kind == "walked_out" {

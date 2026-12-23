@@ -240,6 +240,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		choices = append(choices, DialogueChoice{Line: EggLine, Words: b.eggWords(view.ObserverID)})
 	}
 	choices = append(choices, b.promiseLines(view.ObserverID, listener)...) // promises.go
+	choices = append(choices, b.confideLines(view.ObserverID, listener)...) // confidences.go
 	for _, choice := range b.hobbyLines(view.ObserverID, listener) {
 		// Asking about a hobby, or answering an invitation, comes last too (hobby_share.go).
 		choices = append(choices, choice)
@@ -578,6 +579,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		} else {
 			x.Reply = b.hobbyNoReply()
 		}
+	case SecretIntent:
+		x.Statement, x.Reply = line, b.secretKeptReply(listener) // confidences.go
 	case LieIntent:
 		caught := b.seesThrough(listener, speaker, line.Topic) // lies_told.go
 		x.Statement, x.Reply, x.Delivery = line, b.lieReply(listener, caught), "believed"

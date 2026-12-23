@@ -256,3 +256,12 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - The player lies and is caught by the same rules as anyone. Townsfolk choosing to lie, and the "denying things" shadow side leaning toward it, come in step 7; then the player can be lied to and catch it the same way.
 - Not yet: a believed lie isn't passed on as news; lying by saying "I don't know"; secrets told on at a cost (a confidence passed on).
 - Test: `TestLiesToldAndCaught`; `TestTheActMenu` updated.
+
+### Built: step 4 — confiding a secret (23 December 2026)
+
+- **A secret is something true about the one who tells it:** that they're fond of someone (affection 8 or more, not a partner or family), or that they've fallen out with someone and it still rankles (`confidences.go`). It's offered under **Confide…** only to someone you know, with nobody else in earshot: "Between us, I'm fond of Kai Tanaka." The listener answers "I won't tell a soul." and keeps it (at most five).
+- **Townsfolk confide too:** once a day at most, in someone they trust well, beside them with nobody else in earshot, readier if outgoing. Told to the player, it stops a wait as anything said to you does.
+- The older kind, a date seen and told in confidence (`secrets.go`), is unchanged.
+- Words: `secret_fond`, `secret_row`, `secret_kept`, with plain words for older saves.
+- Test: `TestConfidingASecret`.
+- Next: telling on a secret, and finding out who told.

@@ -36,4 +36,8 @@ INSERT INTO pattern VALUES
  ('words-lie_claim','drop their shopping|argue with the post|talk to a pigeon|fall asleep on a bench|sing to themselves in the street|take two buns and pay for one|walk into a lamp post|cry outside the pub|hide behind a hedge|count their money twice|kick a bucket over|dance on their own|give a stranger a parcel|leave a shop in a hurry|lose their hat in the wind'),
  ('words-lie_caught','That''s not true, and you know it.|No, you didn''t.|I don''t believe a word of that.|Now why would you say a thing like that?|That never happened.'),
  ('words-lie_believed','Really? Fancy that.|No! Did they?|Well, I never.|Are you sure? Goodness.|Huh. You don''t say.'),
- ('words-lie_found','You told me you saw {name} {claim}. That wasn''t true.|{name} never did {claim}, did they? You made that up.|I asked about what you told me. It wasn''t so.|You lied to me about {name}. Why?');
+ ('words-lie_found','You told me you saw {name} {claim}. That wasn''t true.|{name} never did {claim}, did they? You made that up.|I asked about what you told me. It wasn''t so.|You lied to me about {name}. Why?'),
+ -- A secret confided (confidences.go, rich talk step 4).
+ ('words-secret_fond','Between us, I''m fond of {name}.|Don''t tell anyone, but I''m rather fond of {name}.|Can I tell you something? I like {name} more than I let on.|Keep this to yourself: I think the world of {name}.'),
+ ('words-secret_row','Between us, I''ve fallen out with {name}, and it still rankles.|Don''t repeat this, but {name} and I aren''t speaking.|Keep it quiet: I can''t forgive {name}.|Between you and me, {name} and I had words, and I''m still sore.'),
+ ('words-secret_kept','I won''t tell a soul.|That stays with me.|Your secret''s safe.|I''ll keep it to myself.|Thank you for trusting me.');
