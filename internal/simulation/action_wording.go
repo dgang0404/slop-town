@@ -349,6 +349,8 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, followUpIDs...)   // follow_ups.go
 	ids = append(ids, missedIDs...)     // follow_ups.go
 	ids = append(ids, warnIDs...)       // warnings.go
+	ids = append(ids, wrongIDs...)      // wrong.go
+	ids = append(ids, emojiIDs...)      // emoji.go
 	ids = append(ids, teaseIDs...)      // humour.go
 	ids = append(ids, freeIDs...)       // free_lines.go
 	ids = append(ids, promiseIDs...)    // promises.go

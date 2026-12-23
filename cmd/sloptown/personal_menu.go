@@ -93,6 +93,13 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 		settings = append(settings, c...)
 	}
+	if s.emojis != nil {
+		c := explained("Turn emojis on", "emojis on", "beside a line, how it landed")
+		if s.emojis.on {
+			c = explained("Turn emojis off", "emojis off", "the words alone")
+		}
+		settings = append(settings, c)
+	}
 	settings = append(settings, resolutionMenu(), figureMenu())
 	if s.braces != nil {
 		c := explained("Show slotted words in {}", "slots on", "for developers: which words the game filled in")

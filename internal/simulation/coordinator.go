@@ -457,6 +457,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		nextTown.advanceFeeding(events) // famished.go
 		nextTown.advanceTrust(events)
 		events = nextTown.noticeExpressions(faces, events)
+		events = nextTown.markEmojis(faces, events) // emoji.go
+		if len(events) > 1 && events[1].Kind == "actors_conversed" {
+			message = withEmoji(message, events[1].Payload.Dialogue)
+		}
 		var slipped []string
 		events, slipped = nextTown.noticeSlips(events, actorID) // slips.go
 		nextTown.advanceGrowth(events)

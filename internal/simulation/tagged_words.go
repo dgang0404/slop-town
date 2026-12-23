@@ -56,6 +56,8 @@ func validateWords(words []TaggedWord) error {
 				values = strings.Fields("grieving ashamed frustrated weary lonely anxious sad flat warm at-ease cheerful buoyant content neutral")
 			case "nature":
 				values = strings.Fields("introverted outgoing warm prickly")
+			case "register":
+				values = []string{registerSlang} // slang.go
 			case "setting", "place":
 				continue // Host and pack IDs are open-ended.
 			default:
@@ -123,8 +125,8 @@ func (b *Town) fitsWord(w TaggedWord, m wordMoment) bool {
 			got = b.Setting
 		case "climate":
 			got = b.climate()
-		case "rarity":
-			continue // How often, not whether (rarity.go).
+		case "rarity", "register":
+			continue // How often, not whether (rarity.go); slang is chosen in wordsAt (slang.go).
 		case "place":
 			got = m.place
 		case "mood":
@@ -211,8 +213,16 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 			return match
 		}
 		var choices, fresh, local []string
+		slang := false // Slang that fits, and the speaker reaching for it now (slang.go).
 		for _, w := range b.Words[slot] {
-			if b.fitsWord(w, m) && !slices.Contains(choices, w.Word) {
+			if w.Tags["register"] == registerSlang && b.fitsWord(w, m) {
+				slang = true
+				break
+			}
+		}
+		slang = slang && b.slangNow(m, slot)
+		for _, w := range b.Words[slot] {
+			if (w.Tags["register"] == registerSlang) == slang && b.fitsWord(w, m) && !slices.Contains(choices, w.Word) {
 				choices = append(choices, w.Word)
 				if m.stable && m.place != "" && w.Tags["place"] == m.place {
 					local = append(local, w.Word)

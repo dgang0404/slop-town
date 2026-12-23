@@ -33,6 +33,11 @@ func TestAskingWhatsWrong(t *testing.T) {
 	if len(b.wrongLines(player, listener)) != 0 {
 		t.Fatal("asked with no face seen")
 	}
+	for _, id := range wrongIDs {
+		if !b.hasWordList(strings.TrimPrefix(id, wordListPrefix)) {
+			t.Fatal("word list not loaded:", id)
+		}
+	}
 	l = b.Entities[listener]
 	l.Irritated, l.IrritatedFade = 2, 30
 	l.Kept = append(l.Kept[:0:0], KeptMemory{Sequence: 1, Tick: b.now - 30, Kind: memoryQuarel, About: kai, Feeling: feelIrritated, Strength: 5})

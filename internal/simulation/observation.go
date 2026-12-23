@@ -650,7 +650,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		} else if id != actorID && !e.Dead {
 			if b.faceTold(actorID, id, e) || e.Comic != nil && e.Comic.Tick == b.now {
 				detail.Expression = b.sceneExpression(id, e)
-				if clue := b.faceClue(id, pos, func(c CellPosition) bool { return c.FloorID == at.FloorID && c.Y >= 0 && c.Y < len(visible) && c.X >= 0 && c.X < len(visible[c.Y]) && visible[c.Y][c.X] }); detail.Expression != "" && clue != "" {
+				if clue := b.faceClue(id, pos, func(c CellPosition) bool {
+					return c.FloorID == at.FloorID && c.Y >= 0 && c.Y < len(visible) && c.X >= 0 && c.X < len(visible[c.Y]) && visible[c.Y][c.X]
+				}); detail.Expression != "" && clue != "" {
 					detail.Expression += " " + clue
 				}
 			}
