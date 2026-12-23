@@ -191,3 +191,12 @@ Found first: townsfolk practise hobbies only at home in the evening; nobody but 
 Full check at `e477f3ce` (22 December 2026): `go test -short ./...` clean, after one fix: `TestSeekersTalkWithWhomTheySought` failed every time (two townsfolk who had each come to see the other kept their own pace and talked 6 minutes apart); now one of them leads. Merged into `main`.
 
 Full check at `0f1fc2f2` (22 December 2026): `go test -short ./...` clean. The short tests had caught that a save with a "caught a bug" note wouldn't load (the restore list of notebook actions); fixed, with a save-and-restore in `TestABugCatchSeenIsNews`. Merged into `main`.
+
+### Built: a busier town, piece 2, second part — stops on the way (22 December 2026)
+
+- **Measured first** (one day in a test town of 11): outdoors, townsfolk mostly walk from place to place (512 steps); looking for bugs and watching wildlife happened only on the sports field (3 bug looks, 8 animals seen, 16 followed). On the owner's save, eight hours on the street outside the player's door showed nobody stopping for anything.
+- **Anyone out on an outing** (a walk, a shop, the table, seeing someone) may stop along the street on the way (`stroll.go`): a bug lover to look for bugs by a planter or a wall, anyone who notices wildlife to watch or listen for it, by the field's own rules and checks. Not someone heading home or on shift.
+- **The same day measured again:** bug looks 3 → 11, animals seen 8 → 20, followed 16 → 36, stopping to listen 6 → 16.
+- Test: `TestStopsOnTheWay`.
+
+Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merged into `main`.
