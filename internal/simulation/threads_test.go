@@ -215,9 +215,9 @@ func TestComingBackToAThread(t *testing.T) {
 	if b.Entities[me].Thread != nil {
 		t.Fatal("the answer didn't end it")
 	}
-	b.now += threadBackDays * minutesPerDay
+	b.now += 7 * minutesPerDay
 	b.keepToComeBack(a, z, "news", keep)
-	b.now += (threadBackDays + 1) * minutesPerDay
+	b.now += 8 * minutesPerDay // Past anyone's pace (followUpDays).
 	if c := b.threadChoices(a, z); len(c) > 0 && strings.HasPrefix(c[0].Line.Topic, threadBackTopic) {
 		t.Fatal("came back to it after a week")
 	}
