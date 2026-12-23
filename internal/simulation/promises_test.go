@@ -37,7 +37,7 @@ func TestPromisesToMeet(t *testing.T) {
 		k.Affection = map[string]int{other: 8}
 		b.Entities[player] = k
 		lines := b.promiseLines(player, other)
-		if len(lines) != 1 || b.actOf(lines[0].Line).key != "promise" || !strings.Contains(lines[0].Words, ":") {
+		if len(lines) != 2 || b.actOf(lines[0].Line).key != "promise" || lines[0].Line.Topic != promiseMeet || !strings.Contains(lines[0].Words, ":") || lines[1].Line.Topic != promiseBring {
 			t.Fatalf("%+v", lines)
 		}
 		b.notePromise(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: other,
@@ -77,6 +77,52 @@ func TestPromisesToMeet(t *testing.T) {
 			t.Fatal("kept:", after, trustBefore, said[max(0, len(said)-300):])
 		case !keep && (!strings.Contains(said, "didn't come") || after >= trustBefore):
 			t.Fatal("broken:", after, trustBefore, said[max(0, len(said)-300):])
+		}
+	}
+}
+
+// A thing promised: kept by a gift before the time, it earns trust; broken
+// by the time passing with nothing given, it costs trust.
+func TestAThingPromised(t *testing.T) {
+	t.Parallel()
+	for _, keep := range []bool{true, false} {
+		c := villageAt(t, Easy, 42)
+		b := c.town
+		var other string
+		for _, id := range b.Residents() {
+			if id != player && b.isTownsfolk(id) {
+				other = id
+				break
+			}
+		}
+		if other == "" {
+			t.Skip("no townsfolk")
+		}
+		line := SpeechLine{Intent: PromiseIntent, Topic: promiseBring, Tone: "warm"}
+		b.notePromise(Event{Kind: "actors_conversed", ActorID: player, Tick: c.clock.Tick(), Payload: EventPayload{Target: other, Dialogue: Exchange{Statement: line}}})
+		p := b.Entities[player].Promise
+		if p == nil || p.Kind != promiseBring || p.With != other || p.Meet <= c.clock.Tick() || b.Entities[other].Promise != nil {
+			t.Fatalf("%+v", p)
+		}
+		before := b.Entities[other].Trust[player]
+		if keep {
+			b.keptBringing(Event{Kind: "item_given", ActorID: player, Payload: EventPayload{HolderID: other, Target: "something"}})
+		} else {
+			e := b.Entities[player]
+			e.Promise.Meet = c.clock.Tick()
+			b.Entities[player] = e
+			if _, err := b.applyPromises(Event{}, nil, c.clock); err != nil {
+				t.Fatal(err)
+			}
+		}
+		after := b.Entities[other].Trust[player]
+		switch {
+		case b.Entities[player].Promise != nil:
+			t.Fatal("still promised")
+		case keep && after <= before:
+			t.Fatal("brought, but no more trusted", after, before)
+		case !keep && after >= before:
+			t.Fatal("not brought, but no less trusted", after, before)
 		}
 	}
 }

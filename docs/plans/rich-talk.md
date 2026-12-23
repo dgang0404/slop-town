@@ -292,3 +292,10 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Confided in, the listener's answer ("I won't tell a soul.") is a promise, settled by what happens (`confidences.go`). **Broken**: told on and found out, the betrayal costs a step more of trust when the teller had it first-hand and so had promised. **Kept**: after the owner's own seeded few days (3 to 7) with nothing come back to them, a townsperson whose secret it is, beside the one they told, trusts them more, once. Someone who heard it second-hand promised nothing and earns nothing.
 - Fixed alongside: lists kept by a person (follow-ups, lies heard, secrets) are copied before they're changed, as everywhere else in the town.
 - Test: `TestASecretKeptIsAPromiseKept`.
+
+### Built: step 3 leftovers — a thing promised (23 December 2026)
+
+- **Promise…** now offers a second line: "I'll bring you a little something by tomorrow evening." (`promise_bring`). It's offered freely, so there's nothing to agree to; the one promised answers in their own words ("I'll hold you to that.", `promise_bring_reply`). Only the one who promised keeps it (`Promise.Kind` "bring", `promises.go`).
+- **Kept** by any gift from them to the one promised before the end of tomorrow's evening, flowers turned down included: trusted more, and warmed to. **Broken** when the time passes with nothing given: trusted less. Settled from the gift's own event, whichever way it's given (`keptBringing`, called for every event in `notebook.go`).
+- Test: `TestAThingPromised`; `TestPromisesToMeet` updated for the second line.
+- Still to come of promises: helping with a task, paying back money.

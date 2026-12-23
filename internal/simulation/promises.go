@@ -21,20 +21,21 @@ import (
 // Promise is a meeting someone has promised.
 type Promise struct {
 	With   string
-	Kind   string // promiseMeet.
-	Place  string // "floor:" and the floor, as a hobby meeting's.
-	Meet   int64  // The tick.
+	Kind   string // promiseMeet or promiseBring.
+	Place  string // "floor:" and the floor, as a hobby meeting's; none for a thing to bring.
+	Meet   int64  // The tick: of the meeting, or by which the thing is to be brought.
 	Coming bool   // They mean to come.
 }
 
 const (
 	PromiseIntent = "promise"
 	promiseMeet   = "meet"
+	promiseBring  = "bring"
 )
 
 var promiseMeetTarget = seededNumber{"agree to meet", 8, 13} // The number to beat, for each listener, to agree to meet.
 
-var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken"}
+var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken", "words-promise_bring", "words-promise_bring_reply"}
 
 // promiseMeetAt is when a meeting promised now would be: twenty minutes to
 // an hour and a half on, on the five minutes, as a hobby meeting's.
@@ -55,7 +56,54 @@ func (b *Town) promiseLines(speaker, listener string) []DialogueChoice {
 	if b.hasWordList("promise_meet") {
 		said = b.fillSlots("{~promise_meet}", "promise/words/"+speaker+"/"+listener+"/"+strconv.FormatInt(b.now, 10))
 	}
-	return []DialogueChoice{{Line: SpeechLine{Intent: PromiseIntent, Topic: promiseMeet, Tone: "plain"}, Words: strings.ReplaceAll(said, "{when}", when)}}
+	lines := []DialogueChoice{{Line: SpeechLine{Intent: PromiseIntent, Topic: promiseMeet, Tone: "plain"}, Words: strings.ReplaceAll(said, "{when}", when)}}
+	bring := "I'll bring you a little something by tomorrow evening."
+	if b.hasWordList("promise_bring") {
+		bring = b.fillSlots("{~promise_bring}", "promise/bring/"+speaker+"/"+listener+"/"+strconv.FormatInt(b.now, 10))
+	}
+	return append(lines, DialogueChoice{Line: SpeechLine{Intent: PromiseIntent, Topic: promiseBring, Tone: "warm"}, Words: bring})
+}
+
+// A thing promised (step 3's leftovers; owner's answer: bring or give a
+// thing). "I'll bring you a little something by tomorrow evening." It's
+// offered freely, so there's nothing to agree to; the one promised answers
+// in their own words. Kept by any gift from the one who promised to the one
+// promised before the time, flowers turned down included: they trust and
+// warm to them. Broken when the time passes with nothing given: they trust
+// them less.
+
+// bringDue is the end of tomorrow's evening, by which a thing promised now is due.
+func (b *Town) bringDue(now int64) int64 {
+	due := now + 24*60
+	for townDay(due+1) == townDay(now+24*60) {
+		due++
+	}
+	return min(due, now+24*60+12*60)
+}
+
+func (b *Town) bringReply(listener string) string {
+	said := "Oh, you don't have to."
+	if b.hasWordList("promise_bring_reply") {
+		said = b.fillSlots("{~promise_bring_reply}", "promise/bring/reply/"+listener+"/"+strconv.FormatInt(b.now, 10))
+	}
+	return said
+}
+
+// keptBringing settles a thing promised, given before the time.
+func (b *Town) keptBringing(event Event) {
+	if event.Kind != "item_given" && event.Kind != "flowers_declined" {
+		return
+	}
+	giver, to := event.ActorID, event.Payload.HolderID
+	p := b.Entities[giver].Promise
+	if p == nil || p.Kind != promiseBring || p.With != to {
+		return
+	}
+	e := b.Entities[giver]
+	e.Promise = nil
+	b.Entities[giver] = e
+	b.trustMore(to, giver)
+	b.warmTo(to, giver)
 }
 
 // agreesToMeet is the listener's check: how they like and trust the one
@@ -93,10 +141,19 @@ func (b *Town) promiseReply(listener string, yes bool) string {
 // notePromise is a meeting agreed: both have promised it.
 func (b *Town) notePromise(event Event) {
 	x := event.Payload.Dialogue
-	if event.Kind != "actors_conversed" || x.Statement.Intent != PromiseIntent || x.Delivery != "yes" {
+	if event.Kind != "actors_conversed" || x.Statement.Intent != PromiseIntent {
 		return
 	}
 	speaker, listener := event.ActorID, event.Payload.Target
+	if x.Statement.Topic == promiseBring {
+		e := b.Entities[speaker]
+		e.Promise = &Promise{With: listener, Kind: promiseBring, Meet: b.bringDue(event.Tick), Coming: true}
+		b.Entities[speaker] = e
+		return
+	}
+	if x.Delivery != "yes" {
+		return
+	}
 	meet := b.promiseMeetAt(speaker, listener, event.Tick)
 	place := "floor:" + b.Entities[speaker].Placement.Cell.FloorID
 	for _, pair := range [][2]string{{speaker, listener}, {listener, speaker}} {
@@ -120,7 +177,14 @@ func (b *Town) applyPromises(primary Event, events []Event, clock *Timeline) ([]
 	tick := clock.Tick()
 	for _, id := range b.sortedActors() {
 		p := b.Entities[id].Promise
-		if p == nil || p.Meet != tick || id > p.With {
+		if p != nil && p.Kind == promiseBring && p.Meet == tick {
+			e := b.Entities[id]
+			e.Promise = nil
+			b.Entities[id] = e
+			b.trustLess(p.With, id, 1) // Nothing brought by the time (keptBringing).
+			continue
+		}
+		if p == nil || p.Kind != promiseMeet || p.Meet != tick || id > p.With {
 			continue
 		}
 		other := p.With
@@ -164,7 +228,8 @@ func validPromise(b *Town, id string, p *Promise) error {
 	if p == nil {
 		return nil
 	}
-	if _, ok := b.Entities[p.With]; !ok || p.With == id || p.Kind != promiseMeet || !strings.HasPrefix(p.Place, "floor:") || p.Meet < 1 {
+	if _, ok := b.Entities[p.With]; !ok || p.With == id || p.Meet < 1 ||
+		p.Kind == promiseMeet && !strings.HasPrefix(p.Place, "floor:") || p.Kind == promiseBring && p.Place != "" || p.Kind != promiseMeet && p.Kind != promiseBring {
 		return fmt.Errorf("invalid promise kept by %q", id)
 	}
 	return nil
