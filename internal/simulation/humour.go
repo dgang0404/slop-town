@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import (
+	"slices"
+	"strconv"
+	"strings"
+)
+
 var jokeStyles = []string{"pun", "tease", "dry", "silly", "dark", "reserved"}
 
 // Personal draws stay stable across saves. An occasion uses a separate stream.
@@ -74,7 +80,8 @@ func (b *Town) jokeChoices(id, other string) []DialogueChoice {
 		}
 		choices = append(choices, b.socialChoice(id, other, topic, "joke"))
 	}
-	return choices
+	choices = append(choices, b.inJokeChoice(id, other)...)
+	return append(choices, b.teaseChoices(id, other)...)
 }
 func (b *Town) amused(id, teller, style string, tick int64) bool {
 	a := b.Entities[id]
@@ -91,9 +98,9 @@ func (b *Town) amused(id, teller, style string, tick int64) bool {
 }
 func (b *Town) tellJoke(id, other string, c DialogueChoice) spatialEffect {
 	outcome, gesture := "flat", "blank"
-	if b.amused(other, id, c.Line.Topic, b.now) {
+	if b.amused(other, id, b.jokeStyle(c.Line, other), b.now) {
 		outcome, gesture = "laugh", "grin"
-	} else if c.Line.Topic == "tease" {
+	} else if c.Line.Topic == "tease" || c.Line.Intent == teaseIntent {
 		outcome = "sting"
 	}
 	x := Exchange{Statement: c.Line, Words: c.Words, Reply: b.socialLine(other, id, outcome), Gesture: b.socialLine(other, id, gesture), Delivery: outcome}
@@ -107,12 +114,18 @@ func (b *Town) laughWeight(id string) int {
 }
 func (b *Town) rememberJoke(e Event) {
 	a, z, x := e.ActorID, e.Payload.Target, e.Payload.Dialogue
-	if x.Statement.Intent != "joke" {
+	if !isJoke(x.Statement) {
 		return
+	}
+	if x.Statement.Topic == inJokeTopic {
+		b.spendInJoke(a, z) // Brought back once, it's spent.
+	} else if x.Delivery == "laugh" && x.Statement.Topic != "zero" && x.Statement.Topic != "callback" {
+		b.keepInJoke(a, z, e.Tick)
+		b.keepInJoke(z, a, e.Tick)
 	}
 	switch x.Delivery {
 	case "laugh":
-		if x.Statement.Topic == "zero" || x.Statement.Topic == "callback" {
+		if x.Statement.Topic == "zero" || x.Statement.Topic == "callback" || x.Statement.Topic == inJokeTopic {
 			b.trustMore(z, a)
 			b.warmTo(a, z)
 		}
@@ -183,3 +196,105 @@ func (b *Town) comicWitnesses(e Event) {
 		}
 	}
 }
+
+// Teasing as an act (docs/plans/rich-talk.md, step 5: joke and tease as acts
+// about a topic). Under Tease…, anyone can tease someone they know about
+// what they know of them: their work ("Still at the Corner Shop? They'll be
+// putting your name over the door."), or the rain, when it rains. The
+// general tease from a teasing sense of humour sits here too. A tease lands
+// by the listener's taste for teasing, as a joke does by theirs, and falls
+// flat as a sting.
+//
+// In-jokes as follow-ups. A joke or tease that lands is kept in mind by both,
+// at each one's own pace (followUpDays). On a later day either may bring it
+// back ("I still laugh about the other day, you know."); it lands by the
+// listener's own favourite sort of humour, and brings the two a step closer,
+// as a callback does. Brought back once, it's spent.
+
+const (
+	teaseIntent  = "tease"
+	followInJoke = "injoke"
+	inJokeTopic  = "injoke"
+)
+
+var teaseIDs = []string{"words-tease_work", "words-tease_rain", "words-in_joke"}
+
+func (b *Town) humourWords(list, key, fallback string, slots map[string]string) string {
+	said := fallback
+	if b.hasWordList(list) {
+		said = b.fillSlots("{~"+list+"}", key)
+	}
+	for k, v := range slots {
+		said = strings.ReplaceAll(said, "{"+k+"}", v)
+	}
+	return said
+}
+
+// teaseChoices are the teases someone could make to this listener.
+func (b *Town) teaseChoices(id, other string) []DialogueChoice {
+	if b.solemn(id) || b.solemn(other) || b.mourns(other) != "" || !b.knowsForTalk(id, other) {
+		return nil
+	}
+	key := "tease/" + id + "/" + other + "/" + strconv.FormatInt(townDay(b.now), 10)
+	var out []DialogueChoice
+	if z := b.workplaceOf(other); z != nil && z != b.workplaceOf(id) {
+		place := b.placeName(z.FloorID)
+		out = append(out, DialogueChoice{Line: SpeechLine{Intent: teaseIntent, Topic: "tease-work", Tone: "plain"},
+			Words: b.humourWords("tease_work", key+"/work", "Still at {place}? They'll be putting your name over the door.", map[string]string{"place": place})})
+	}
+	if b.weatherAt(b.now) == "rain" {
+		out = append(out, DialogueChoice{Line: SpeechLine{Intent: teaseIntent, Topic: "tease-rain", Tone: "plain"},
+			Words: b.humourWords("tease_rain", key+"/rain", "Did you swim here?", nil)})
+	}
+	return out
+}
+
+// inJokeChoice is an in-joke this speaker shares with the listener, to bring back.
+func (b *Town) inJokeChoice(id, other string) []DialogueChoice {
+	if !b.hasInJoke(id, other) || b.solemn(id) || b.solemn(other) {
+		return nil
+	}
+	words := b.humourWords("in_joke", "injoke/"+id+"/"+strconv.FormatInt(b.now, 10), "I still laugh about the other day, you know.", nil)
+	return []DialogueChoice{{Line: SpeechLine{Intent: "joke", Topic: inJokeTopic, Tone: "plain"}, Words: words}}
+}
+
+func (b *Town) hasInJoke(id, other string) bool {
+	for _, f := range b.Entities[id].FollowUps {
+		if f.Kind == followInJoke && f.With == other && townDay(f.Since) < townDay(b.now) && b.followUpLive(id, f) {
+			return true
+		}
+	}
+	return false
+}
+
+func (b *Town) keepInJoke(id, other string, tick int64) {
+	e := b.Entities[id]
+	e.FollowUps = append(slices.DeleteFunc(slices.Clone(e.FollowUps), func(f FollowUp) bool {
+		return f.Kind == followInJoke && f.With == other || !b.followUpLive(id, f)
+	}), FollowUp{With: other, About: other, Kind: followInJoke, Since: tick})
+	if len(e.FollowUps) > followUpsMost {
+		e.FollowUps = e.FollowUps[len(e.FollowUps)-followUpsMost:]
+	}
+	b.Entities[id] = e
+}
+
+func (b *Town) spendInJoke(id, other string) {
+	for _, pair := range [][2]string{{id, other}, {other, id}} {
+		e := b.Entities[pair[0]]
+		e.FollowUps = slices.DeleteFunc(slices.Clone(e.FollowUps), func(f FollowUp) bool { return f.Kind == followInJoke && f.With == pair[1] })
+		b.Entities[pair[0]] = e
+	}
+}
+
+// jokeStyle is the sort of humour a line is, for how it lands.
+func (b *Town) jokeStyle(line SpeechLine, listener string) string {
+	switch {
+	case line.Intent == teaseIntent:
+		return "tease"
+	case line.Topic == inJokeTopic:
+		return b.humour(listener) // Their own favourite: shared, it lands easier.
+	}
+	return line.Topic
+}
+
+func isJoke(line SpeechLine) bool { return line.Intent == "joke" || line.Intent == teaseIntent }

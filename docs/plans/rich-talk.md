@@ -331,3 +331,12 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - Townsfolk choosing to warn comes with step 7, as with lying.
 - Test: `TestWarningsComeBack`; `TestTheActMenu` now has Warn… after Lie….
 - With this, step 3's leftovers are all built: every promise, plans (a missed meeting), confidences (a secret kept, a secret told on), warnings, and the thread's come-back folded into follow-ups.
+
+### Built: step 5 — teasing as an act, and in-jokes as follow-ups (23 December 2026)
+
+- **Tease…** is built (`humour.go`). Anyone can tease someone they know about what they know of them: their work elsewhere ("Still at {place}? They'll be putting your name over the door.", `tease_work`), or the rain when it rains ("Did you swim here?", `tease_rain`). A teasing sense of humour's own general line moves here from Joke…. A tease lands by the listener's taste for teasing, as any joke lands by theirs, and falls flat as a sting.
+- **In-jokes as follow-ups.** A joke or tease that lands is kept in mind by both, at each one's own pace (`followUpDays`, follow-up kind "injoke"). On a later day either may bring it back under Joke… ("I still laugh about the other day, you know.", `in_joke`). It lands by the listener's own favourite sort of humour, and brings the two a step closer, as a shared callback does. Brought back once, it's spent.
+- Jokes about a topic: the weather already has its own jokes when it rains (`social-rain`); teasing carries the rest of a topic.
+- The same for townsfolk: teases and in-jokes are among their social lines.
+- Test: `TestTeasingAndInJokes`; `TestTheActMenu` now has Tease… after Joke….
+- Next in step 5: humour step 6, behind the grown-up pack's theme.

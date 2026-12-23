@@ -129,7 +129,7 @@ func (b *Town) deliver(effect *spatialEffect, c DialogueChoice) {
 }
 
 func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
-	if line.Intent == "answer_bond" || line.Intent == "bond" || line.Intent == "personal" || line.Intent == "joke" {
+	if line.Intent == "answer_bond" || line.Intent == "bond" || line.Intent == "personal" || isJoke(line) {
 		if b.canTalk(view, listener) && !b.famished(view.ObserverID) {
 			for _, c := range b.socialChoices(view.ObserverID, listener) {
 				if c.Line == line {

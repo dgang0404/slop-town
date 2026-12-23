@@ -54,7 +54,7 @@ func (b *Town) followUpLive(id string, f FollowUp) bool {
 // asked on an earlier day, or nil.
 func (b *Town) followUp(asker, with, about string) *FollowUp {
 	for i, f := range b.Entities[asker].FollowUps {
-		if f.With == with && f.About == about && f.Kind != followMissed && townDay(f.Since) < townDay(b.now) && b.followUpLive(asker, f) && b.followUpLive(with, f) {
+		if f.With == with && f.About == about && f.Kind != followMissed && f.Kind != followInJoke && townDay(f.Since) < townDay(b.now) && b.followUpLive(asker, f) && b.followUpLive(with, f) {
 			return &b.Entities[asker].FollowUps[i]
 		}
 	}
@@ -286,7 +286,7 @@ func validFollowUps(b *Town, id string, list []FollowUp) error {
 		return fmt.Errorf("too many follow-ups kept by %q", id)
 	}
 	for _, f := range list {
-		if _, ok := b.Entities[f.With]; !ok || f.With == id || b.Entities[f.About].Kind != Actor || f.Kind != followUnknown && f.Kind != followKept && f.Kind != followMissed || f.Since < 0 {
+		if _, ok := b.Entities[f.With]; !ok || f.With == id || b.Entities[f.About].Kind != Actor || f.Kind != followUnknown && f.Kind != followKept && f.Kind != followMissed && f.Kind != followInJoke || f.Since < 0 {
 			return fmt.Errorf("invalid follow-up kept by %q", id)
 		}
 	}
