@@ -145,7 +145,7 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 		}
 		return b.bondExchange(id, other, c)
 	}
-	if c.Line.Intent == "joke" {
+	if isJoke(c.Line) {
 		return b.tellJoke(id, other, c)
 	}
 	x := Exchange{Statement: c.Line, Words: c.Words}

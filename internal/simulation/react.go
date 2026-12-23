@@ -56,7 +56,7 @@ func (b *Town) reactionsTo(e Event) []reaction {
 	if telling(e.Payload.Dialogue.Statement.Topic) {
 		return b.tellingReactions(e) // telling.go
 	}
-	if e.Payload.Dialogue.Statement.Intent == "joke" {
+	if isJoke(e.Payload.Dialogue.Statement) {
 		return b.jokeReactions(e)
 	}
 	if e.Kind == "actors_conversed" {

@@ -24,7 +24,8 @@ func TestTheActMenu(t *testing.T) {
 		"Answer…":   {line("answer_bond", "date")},
 		"Chat…":     {line("personal", "review"), line("bond", "flirt"), line("remark", "mess")},
 		"Offer…":    {line(helpIntent, "help")},
-		"Joke…":     {line("joke", "tease")},
+		"Joke…":     {line("joke", "pun")},
+		"Tease…":    {line("joke", "tease"), line(teaseIntent, "tease-work")},
 		"Invite…":   {line(closeIntent, "ask")},
 		"Disagree…": {line(confrontIntent, "lie")},
 	}
@@ -59,7 +60,7 @@ func TestTheActMenu(t *testing.T) {
 	if len(got) != len(all)+len(why) {
 		t.Fatal("lines were lost or added", len(got), len(all), why)
 	}
-	fixed := []string{"Greet…", "Ask…", "Tell…", "Answer…", "Chat…", "Offer…", "Promise…", "Apologise…", "Joke…", "Confide…", "Lie…", "Warn…", "Invite…", "Disagree…"}
+	fixed := []string{"Greet…", "Ask…", "Tell…", "Answer…", "Chat…", "Offer…", "Promise…", "Apologise…", "Joke…", "Tease…", "Confide…", "Lie…", "Warn…", "Invite…", "Disagree…"}
 	if !slices.Equal(order, fixed) {
 		t.Fatal("the acts aren't in their order:", order)
 	}

@@ -35,7 +35,7 @@ var talkActs = []talkAct{
 	{"apologise", "Apologise…", "You've nothing to apologise for.", true},
 	{"thank", "Thank…", "", false},
 	{"joke", "Joke…", "No joke comes to mind.", true},
-	{"tease", "Tease…", "", false},
+	{"tease", "Tease…", "Nothing to tease them about just now.", true},
 	{"confide", "Confide…", "There's nothing you'd confide in them just now.", true},
 	{"lie", "Lie…", "There's nobody you could make something up about just now.", true},
 	{"warn", "Warn…", "There's nobody you'd warn them about just now.", true},
@@ -115,7 +115,12 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 	case apologyIntent:
 		return find("apologise")
 	case "joke":
+		if line.Topic == "tease" {
+			return find("tease") // A teasing sense of humour's own line.
+		}
 		return find("joke")
+	case teaseIntent:
+		return find("tease")
 	case confideIntent, SecretIntent:
 		return find("confide")
 	case walkOutIntent, closeIntent, openIntent, hobbyInviteIntent:

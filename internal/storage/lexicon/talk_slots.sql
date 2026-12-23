@@ -69,4 +69,8 @@ INSERT INTO pattern VALUES
  ('words-warn_taken','Thanks. I''ll bear it in mind.|Oh? I''ll watch out, then.|Good to know. Thank you.'),
  ('words-warn_shrug','I''ll make up my own mind, thanks.|That''s your view.|I''d rather judge for myself.'),
  ('words-warn_right','You were right about {name}.|You warned me about {name}. I should have listened.|I see what you meant about {name} now.'),
- ('words-warn_wrong','You were wrong about {name}. They''ve been nothing but kind.|I don''t know why you warned me off {name}. They''re lovely.|{name}''s been good to me. You had them wrong.');
+ ('words-warn_wrong','You were wrong about {name}. They''ve been nothing but kind.|I don''t know why you warned me off {name}. They''re lovely.|{name}''s been good to me. You had them wrong.'),
+ -- Teasing about a topic, and in-jokes brought back (humour.go, rich talk step 5).
+ ('words-tease_work','Still at {place}? They''ll be putting your name over the door.|Do they ever let you out of {place}, or is this a day off?|I hear {place} would fall down without you. Is that true, or did you say it?|Off to {place} again? You must love it there.'),
+ ('words-tease_rain','Did you swim here?|You look like you walked here through the river.|Is it raining, or have you just washed?|Lovely weather for ducks, and here you are.'),
+ ('words-in_joke','I still laugh about the other day, you know.|Every time I think of the other day, I start again.|You know what you said the other day? I can''t get it out of my head.|I told myself I wouldn''t bring up the other day. I lied.');
