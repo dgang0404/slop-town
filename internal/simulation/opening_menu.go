@@ -1,63 +1,135 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-// Opening a talk offered eighteen to twenty-two lines to everyone in a large
-// town (owner, 19 December 2026). What most talks open with, and anything
-// particular to this person (a loss, an account to check, an answer owed),
-// stays on the list. The rest sits under what it's for. Nothing is taken
-// away, and a list this short is left as it is.
-const openingMenuSize = 8
+import "strings"
 
-// OpeningChoices puts the lines of a long opening list into submenus.
-func (b *Town) OpeningChoices(choices []DialogueChoice) []DialogueChoice {
-	shown, groups := 0, map[string]bool{}
-	for _, c := range choices {
-		if c.Group == "" || !groups[c.Group] {
-			shown++
-		}
-		groups[c.Group] = true
-	}
-	if b == nil || shown <= openingMenuSize {
-		return choices
-	}
-	folded := make([]DialogueChoice, len(choices))
-	for i, c := range choices {
-		if c.Group == "" {
-			c.Group = b.openingGroup(c.Line)
-		}
-		folded[i] = c
-	}
-	return folded
+// The act menu (docs/plans/rich-talk.md, part 2; owner, 22 December 2026).
+// Opening a talk lists what you can do, every built act, always in one fixed
+// order so each is always in the same place: Greet, Ask, Tell, Answer, Chat,
+// Offer, Promise, Refuse, Apologise, Thank, Joke, Tease, Confide, Lie, Warn,
+// Invite, Agree, Disagree, Change the subject, End the talk. Each line goes
+// under its act; a submenu it already had (a topic, a tone) opens inside its
+// act. An act joins the list once it's built; a built act with nothing to say
+// just now still shows, with a line that says why (WhyIntent), which the
+// terminal shows without saying anything. Nothing is taken away.
+
+// WhyIntent marks a line that only says why an act has nothing just now.
+const WhyIntent = "why"
+
+// talkAct is an act in the menu: its key, and the phrases for its name and
+// for why it has nothing just now. built: whether the game has it yet.
+type talkAct struct {
+	key, label, why string
+	built           bool
 }
 
-// openingGroup is the submenu an opening line belongs in, or "" for the list.
-func (b *Town) openingGroup(line SpeechLine) string {
-	ask := func() string { return b.phrase("talk-ask-about", "Ask them about…") }
-	switch line.Intent {
-	case "ask":
-		if line == checkInQuestion || line == NewsLine || line.Topic == lastNightTopic {
-			return ""
-		}
-		return ask()
-	case "notice", oldDaysIntent, eggIntent, goodsIntent, mindIntent, "ask_address", "ask_number":
-		return ask()
-	case "share", "relay", "confirm", "offer_address", "offer_number":
-		return b.phrase("talk-tell-about", "Tell them about…")
-	case "joke", "remark", roughTalkIntent:
-		return b.phrase("talk-small", "Small talk…")
-	case "bond", walkOutIntent, closeIntent, openIntent:
-		return b.phrase("talk-between", "Between the two of you…")
-	case "personal":
-		switch {
-		case line.Topic == "shake" || line.Topic == "salute" || threadTalkLine(line) || line.Topic == "feel-back" || feelAnswerLine(line) || loopLine(line) || lookLine(line) || dishLine(line) || line.Topic == worryTopic:
-			return b.phrase("talk-small", "Small talk…")
-		case line.Topic == tellSelf:
-			return b.phrase("talk-between", "Between the two of you…") // telling.go
-		case asksToWalk(line.Topic):
-			return b.phrase("talk-between", "Between the two of you…") // walk_together.go
-		case lessonTopic(line.Topic):
-			return ask()
-		}
+var talkActs = []talkAct{
+	{"greet", "Greet…", "You've said hello already.", true},
+	{"ask", "Ask…", "There's nothing you can think to ask just now.", true},
+	{"tell", "Tell…", "You've nothing to tell them just now.", true},
+	{"answer", "Answer…", "There's nothing to answer: they haven't asked you anything.", true},
+	{"chat", "Chat…", "Nothing comes to mind to chat about.", true},
+	{"offer", "Offer…", "There's nothing you could offer them just now.", true},
+	{"promise", "Promise…", "", false},
+	{"refuse", "Refuse…", "", false},
+	{"apologise", "Apologise…", "You've nothing to apologise for.", true},
+	{"thank", "Thank…", "", false},
+	{"joke", "Joke…", "No joke comes to mind.", true},
+	{"tease", "Tease…", "", false},
+	{"confide", "Confide…", "There's nothing you'd confide in them just now.", true},
+	{"lie", "Lie…", "", false},
+	{"warn", "Warn…", "", false},
+	{"invite", "Invite…", "There's nothing to ask them along to just now.", true},
+	{"agree", "Agree…", "", false},
+	{"disagree", "Disagree…", "They haven't said anything you'd dispute.", true},
+	{"change", "Change the subject…", "", false},
+	{"end", "End the talk…", "", false},
+}
+
+// OpeningChoices puts an opening's lines under their acts, in the acts' order.
+func (b *Town) OpeningChoices(choices []DialogueChoice) []DialogueChoice {
+	if b == nil || len(choices) == 0 {
+		return choices
 	}
-	return ""
+	under := map[string][]DialogueChoice{}
+	for _, c := range choices {
+		act := b.actOf(c.Line)
+		label := b.actLabel(act)
+		switch {
+		case c.Group == "":
+			c.Group = label
+		case strings.HasPrefix(c.Group, b.phrase("talk-tell-about", "Tell them about…")):
+			c.Group = label + strings.TrimPrefix(c.Group, b.phrase("talk-tell-about", "Tell them about…")) // A topic opens inside Tell (talk_topics.go).
+		default:
+			inner := c.Group // A tone, or careful words, inside its act: “Ask gently…” reads “Gently…” there.
+			if rest, ok := strings.CutPrefix(inner, "Ask "); ok && rest != "" {
+				inner = strings.ToUpper(rest[:1]) + rest[1:]
+			}
+			c.Group = label + GroupStep + inner
+		}
+		under[act.key] = append(under[act.key], c)
+	}
+	var out []DialogueChoice
+	for _, act := range talkActs {
+		if !act.built && len(under[act.key]) == 0 {
+			continue
+		}
+		lines := under[act.key]
+		if len(lines) == 0 {
+			lines = []DialogueChoice{{Line: SpeechLine{Topic: act.key, Intent: WhyIntent}, Words: b.phrase("talk-why-"+act.key, act.why), Group: b.actLabel(act)}}
+		}
+		out = append(out, lines...)
+	}
+	return out
+}
+
+func (b *Town) actLabel(act talkAct) string { return b.phrase("talk-act-"+act.key, act.label) }
+
+// actOf is the act a line is.
+func (b *Town) actOf(line SpeechLine) talkAct {
+	find := func(key string) talkAct {
+		for _, a := range talkActs {
+			if a.key == key {
+				return a
+			}
+		}
+		return talkActs[4] // Chat.
+	}
+	switch line.Intent {
+	case "greet", condoleIntent, gravesideIntent:
+		return find("greet")
+	case "ask", "notice", "ask_witness", "ask_address", "ask_number", oldDaysIntent, eggIntent, goodsIntent, mindIntent, thingIntent, hobbyAskIntent, askQuietlyIntent, askFoodIntent, showAskIntent:
+		return find("ask")
+	case "share", "relay", "confirm", "confirm_source", "offer_address", "offer_number", "wild_news", tellPartIntent, rumorIntent, passRumorIntent, correctIntent:
+		return find("tell")
+	case "respond", "answer_first", "pick_up", "answer_bond", hobbyYesIntent, hobbyNoIntent, showYesIntent, showNoIntent:
+		return find("answer")
+	case helpIntent, workIntent, consoleIntent:
+		return find("offer")
+	case apologyIntent:
+		return find("apologise")
+	case "joke":
+		return find("joke")
+	case confideIntent:
+		return find("confide")
+	case walkOutIntent, closeIntent, openIntent, hobbyInviteIntent:
+		return find("invite")
+	case confrontIntent:
+		return find("disagree")
+	}
+	switch {
+	case line.Topic == "shake" || line.Topic == "salute":
+		return find("greet")
+	case line.Topic == "serve":
+		return find("offer")
+	case line == WalkYesLine || line == WalkNoLine || feelAnswerLine(line):
+		return find("answer")
+	case asksToWalk(line.Topic):
+		return find("invite")
+	case lessonTopic(line.Topic):
+		return find("ask")
+	case line.Topic == tellSelf:
+		return find("tell")
+	}
+	return find("chat")
 }

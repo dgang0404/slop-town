@@ -27,11 +27,11 @@ func TestTellThemAboutFoldsAndOpens(t *testing.T) {
 	if got := out.String(); got != group+"\n  4. I saw the porter open the painted door.\n  5. I heard the clerk speak from the other table.\n" {
 		t.Fatalf("%q", got)
 	}
-	// One memory alone shows as itself.
+	// One memory alone still folds, so a submenu is always where it was (the act menu, opening_menu.go).
 	one := promptChoice{options: n.options[:3]}
 	out.Reset()
 	one.printOptions(&out)
-	if !strings.Contains(out.String(), "3. I saw the porter") || one.last() != 3 {
+	if !strings.Contains(out.String(), "3. Tell them about…") || one.last() != 4 {
 		t.Fatalf("%q", out.String())
 	}
 	// The arrow menu folds it into a submenu.

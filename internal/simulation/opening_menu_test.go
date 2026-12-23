@@ -3,50 +3,67 @@ package simulation
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
-// A long opening list folds under what each line is for, with nothing lost.
-// What's particular to this person stays on the list, and a short list is
-// left alone.
-func TestALongOpeningListFolds(t *testing.T) {
+// Opening a talk lists the acts, always in one fixed order (rich talk part 2;
+// owner, 22 December 2026): every line under its act, nothing lost, a built
+// act with nothing in it saying why, an act not built yet left out, and a
+// submenu a line had opening inside its act.
+func TestTheActMenu(t *testing.T) {
 	t.Parallel()
 	b := townOf(t, 42, TownVillage, 0, nil).town
 	line := func(intent, topic string) DialogueChoice {
 		return DialogueChoice{Line: SpeechLine{Topic: topic, Intent: intent}, Words: intent + " " + topic}
 	}
-	open := []DialogueChoice{line(condoleIntent, "loss"), line("greet", "greeting"), {Line: checkInQuestion, Words: "How are you?"},
-		{Line: NewsLine, Words: "What's new?"}, line(helpIntent, "help"), line("ask_witness", "town/guest"), line("answer_bond", "date"), line("personal", "review")}
-	folded := map[string][]DialogueChoice{
-		"Ask them about…":         {line("ask", "sounds"), line("ask", "hearsay"), line(eggIntent, "eggs"), line("personal", "ask/bridge")},
-		"Tell them about…":        {line("share", "town/guest"), line("offer_number", "phone")},
-		"Small talk…":             {line("joke", "tease"), line("personal", "shake"), line("remark", "mess")},
-		"Between the two of you…": {line("bond", "flirt"), line(closeIntent, "ask")},
+	want := map[string][]DialogueChoice{
+		"Greet…":    {line(condoleIntent, "loss"), line("greet", "greeting"), line("personal", "shake")},
+		"Ask…":      {{Line: checkInQuestion, Words: "How are you?"}, {Line: NewsLine, Words: "What's new?"}, line("ask_witness", "town/guest"), line(eggIntent, "eggs")},
+		"Tell…":     {line("share", "town/guest"), line("offer_number", "phone")},
+		"Answer…":   {line("answer_bond", "date")},
+		"Chat…":     {line("personal", "review"), line("bond", "flirt"), line("remark", "mess")},
+		"Offer…":    {line(helpIntent, "help")},
+		"Joke…":     {line("joke", "tease")},
+		"Invite…":   {line(closeIntent, "ask")},
+		"Disagree…": {line(confrontIntent, "lie")},
 	}
-	if got := b.OpeningChoices(open); !slices.Equal(got, open) {
-		t.Fatal("a short list folded", got)
-	}
-	all := slices.Clone(open)
-	for _, lines := range folded {
+	var all []DialogueChoice
+	for _, lines := range want {
 		all = append(all, lines...)
 	}
-	all = append(all, DialogueChoice{Line: line("ask", "news").Line, Words: "News. Go.", Group: "Ask bluntly…"})
+	blunt := DialogueChoice{Line: line("ask", "news").Line, Words: "News. Go.", Group: "Ask bluntly…"}
+	all = append(all, blunt)
 	got := b.OpeningChoices(all)
-	if len(got) != len(all) {
-		t.Fatal("lines were lost", len(got), len(all))
-	}
-	for i, c := range got {
-		if c.Line != all[i].Line || c.Words != all[i].Words {
-			t.Fatal("a line changed", c)
+	var order []string
+	why := map[string]bool{}
+	for _, c := range got {
+		top, _, _ := strings.Cut(c.Group, GroupStep)
+		if len(order) == 0 || order[len(order)-1] != top {
+			order = append(order, top)
 		}
-		want := all[i].Group
-		for group, lines := range folded {
-			if slices.Contains(lines, all[i]) {
-				want = group
+		if c.Line.Intent == WhyIntent {
+			why[top] = true
+			continue
+		}
+		if c.Line == blunt.Line && c.Words == blunt.Words {
+			if c.Group != "Ask…"+GroupStep+"Bluntly…" {
+				t.Fatal("a tone submenu isn't inside its act:", c.Group)
 			}
+			continue
 		}
-		if c.Group != want {
-			t.Fatalf("%q is under %q, not %q", c.Words, c.Group, want)
+		if !slices.ContainsFunc(want[c.Group], func(w DialogueChoice) bool { return w.Line == c.Line && w.Words == c.Words }) {
+			t.Fatalf("%q is under %q", c.Words, c.Group)
 		}
+	}
+	if len(got) != len(all)+len(why) {
+		t.Fatal("lines were lost or added", len(got), len(all), why)
+	}
+	fixed := []string{"Greet…", "Ask…", "Tell…", "Answer…", "Chat…", "Offer…", "Apologise…", "Joke…", "Confide…", "Invite…", "Disagree…"}
+	if !slices.Equal(order, fixed) {
+		t.Fatal("the acts aren't in their order:", order)
+	}
+	if !why["Apologise…"] || !why["Confide…"] || len(why) != 2 {
+		t.Fatal("an empty act doesn't say why:", why)
 	}
 }

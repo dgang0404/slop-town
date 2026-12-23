@@ -43,11 +43,11 @@ func (n *promptChoice) groupSize(group string) int {
 	return count
 }
 
-// folds reports whether option i belongs inside a submenu. One line alone stays
-// in the list.
+// folds reports whether option i belongs inside a submenu. Every submenu
+// folds, even with one line, so the acts are always where they were
+// (opening_menu.go).
 func (n *promptChoice) folds(i int) bool {
-	g := n.options[i].group
-	return g != "" && n.groupSize(topGroup(g)) > 1
+	return n.options[i].group != ""
 }
 
 // children are what sits directly in a submenu, in order: each a line (its

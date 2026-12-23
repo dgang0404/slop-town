@@ -539,6 +539,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				continue
 			} else {
 				selected := n.options[option]
+				if selected.line.Intent == simulation.WhyIntent { // An act with nothing just now says why, and nothing is said (opening_menu.go).
+					fmt.Fprintln(out, selected.label)
+					continue
+				}
 				if n == &cmd.speech && s.shape(out, &cmd, selected, back) {
 					continue
 				}

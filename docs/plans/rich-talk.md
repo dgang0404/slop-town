@@ -119,3 +119,20 @@ With these the design is settled and building starts, in the order above.
 - **Fixed:** a conversation loop whose words a save doesn't have is no longer offered under its list's name ("gossip open" in Small talk on a save made before the gossip lists).
 - Tests: `TestTellTopics`, `TestNestedTalkGroups`.
 - **Next in step 1:** the act menu (every act, always, in one fixed order) and asking about a topic.
+
+### The owner's answers on the act menu (22 December 2026, by the question tool)
+
+- **Three more acts: Greet, Chat and Offer.** The fixed order is Greet, Ask, Tell, Answer, Chat, Offer, Promise, Refuse, Apologise, Thank, Joke, Tease, Confide, Lie, Warn, Invite, Agree, Disagree, Change the subject, End the talk. Hello goes under Greet, the talk loops (heart-to-heart, banter, gossip, flirting) under Chat, offering help under Offer.
+- **An act joins the menu once it's built,** in its fixed place, so nothing shows that can't be done yet. A built act with nothing to say just now still shows, and says why when chosen.
+
+### Built: step 1, second part — the act menu (22 December 2026)
+
+- **Opening a talk lists the acts** (`opening_menu.go`), always in the owner's fixed order, the built ones only: Greet, Ask, Tell, Answer, Chat, Offer, Apologise, Joke, Confide, Invite, Disagree. Promise, Refuse, Thank, Tease, Lie, Warn, Agree, Change the subject and End the talk join in their places as each is built.
+- **Every line goes under its act,** by what it is (a greeting, a question, telling, an answer, offering help, an invitation, confronting a lie); a topic opens inside Tell, and a tone inside its act ("Gently…", "Bluntly…").
+- **An act with nothing just now says why** when chosen ("You've nothing to apologise for."), and nothing is said and no time passes.
+- **Every submenu folds,** even with one line, so the acts are always where they were.
+- Played on the owner's save in the fishmonger's: 11 acts; Tell opens to the topics; Answer, Chat, Apologise and Disagree say why.
+- Tests: `TestTheActMenu` (replacing the old long-list test), `TestTellThemAboutFoldsAndOpens` updated. `openingMenuSize` is gone, so it's off the constants list.
+- **Next in step 1:** asking about a topic (`ask NAME about TOPIC`), then typing `tell NAME about TOPIC`; then step 2, answers by check.
+
+Full check at `e7e8dece` (22 December 2026): `go test -short ./...` clean.

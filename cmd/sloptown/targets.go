@@ -337,8 +337,9 @@ func (s townSession) openTalk(cmd *townCommand) error {
 	for i, o := range options {
 		choices[i] = o.asChoice()
 	}
-	for i, c := range sessionTown(s).OpeningChoices(choices) { // opening_menu.go
-		options[i].group = c.Group
+	cmd.speech.options = cmd.speech.options[:0]
+	for _, c := range sessionTown(s).OpeningChoices(choices) { // Under their acts, in the acts' order (opening_menu.go).
+		cmd.speech.options = append(cmd.speech.options, talkOption(c))
 	}
 	s.addCareful(cmd)
 	return nil
