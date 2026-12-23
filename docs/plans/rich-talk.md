@@ -189,3 +189,5 @@ Found first: townsfolk practise hobbies only at home in the evening; nobody but 
 - **Next in piece 2:** measure a day on the street, to see how often townsfolk are out doing these things, and tune it if it's still too quiet.
 
 Full check at `e477f3ce` (22 December 2026): `go test -short ./...` clean, after one fix: `TestSeekersTalkWithWhomTheySought` failed every time (two townsfolk who had each come to see the other kept their own pace and talked 6 minutes apart); now one of them leads. Merged into `main`.
+
+Full check at `0f1fc2f2` (22 December 2026): `go test -short ./...` clean. The short tests had caught that a save with a "caught a bug" note wouldn't load (the restore list of notebook actions); fixed, with a save-and-restore in `TestABugCatchSeenIsNews`. Merged into `main`.
