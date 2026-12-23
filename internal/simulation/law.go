@@ -97,7 +97,9 @@ func (b *Town) stationPhoneID() string { return url.PathEscape(b.WorldID) + "/st
 // has no law of its own.
 func (b *Town) pickOfficers() []int {
 	spare := b.spareGrownUps("town/law")
-	return spare[:max(0, min(b.officersWanted(), len(spare)))]
+	// The workplace's posts are filled first, so a small town's law takes
+	// only the grown-ups those leave over (staff.go).
+	return spare[:max(0, min(b.officersWanted(), len(spare)-len(b.staffPosts())))]
 }
 
 // addLaw opens the station, kept by the officers picked for it.
