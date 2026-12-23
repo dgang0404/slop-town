@@ -23,4 +23,6 @@ INSERT INTO pattern VALUES
  ('words-doing_painting','painting|working at a painting|dabbing at a canvas'),
  ('scene-doing','{name} is {doing}.'),
  ('scene-doing-many','{names} are {doing}.'),
- ('narr-person-doing','{person} is now {doing}.');
+ ('narr-person-doing','{person} is now {doing}.'),
+ ('talk-overheard','{who} says to {other}, “{words}”'),
+ ('talk-overheard-reply','{other} answers, “{reply}”');

@@ -543,6 +543,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		interrupted := false
 		stopped := func(by, line string) { scene.Interrupted = append(scene.Interrupted, Interruption{by, line}) } // interruption.go
+		overheard := 0
 		for _, e := range events {
 			if e.Kind == "actor_attacked" { // fight.go
 				switch {
@@ -723,6 +724,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					interrupted = true
 					stopped(StoppedByPerson, line) // A coworker waits on an answer.
 				}
+			}
+			if line := nextTown.talkHeard(actorID, e); line != "" && overheard < overheardMost && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line // Two others talking nearby (overheard_talk.go).
+				overheard++
 			}
 			if line := nextTown.dominoHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line

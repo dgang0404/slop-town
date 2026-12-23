@@ -9,11 +9,17 @@ package simulation
 // wildlife to watch for it, by the same rules and checks as on the field
 // (bugs.go, wildlife.go). A minute's stop at a time, so the walk goes on.
 
+// strolling reports whether someone is out of doors on an outing of their
+// own, free to stop on the way: not heading home, not on shift.
+func (b *Town) strolling(id string, e SpatialEntity, tick int64) bool {
+	at := e.Placement.Cell
+	return e.Outing != "" && e.Outing != outingHome && e.OutingDay == townDay(tick) && !b.onShift(id) &&
+		(b.inPlace(at, b.StreetID) || b.sideStreetOn(at.FloorID) != nil)
+}
+
 // strollTurn is a stop on the way, if they make one this minute.
 func (b *Town) strollTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
-	at := e.Placement.Cell
-	if e.Outing == "" || e.Outing == outingHome || e.OutingDay != townDay(tick) || b.onShift(id) ||
-		!b.inPlace(at, b.StreetID) && b.sideStreetOn(at.FloorID) == nil {
+	if !b.strolling(id, e, tick) {
 		return spatialEffect{}, false
 	}
 	if len(b.Bugs) > 0 && b.bugFeeling(id) == bugsLoved &&

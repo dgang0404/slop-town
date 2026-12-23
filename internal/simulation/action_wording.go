@@ -344,6 +344,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, hobbyPhraseIDs...)
 	ids = append(ids, hobbyPracticePhraseIDs...)
 	ids = append(ids, busyPhraseIDs...) // busy.go
+	ids = append(ids, overheardIDs...)  // overheard_talk.go
 	ids = append(ids, hobbySharePhraseIDs...)
 	ids = append(ids, hobbyShowPhraseIDs...)
 	ids = append(ids, euchrePhraseIDs...)

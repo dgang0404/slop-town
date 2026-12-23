@@ -200,3 +200,12 @@ Full check at `0f1fc2f2` (22 December 2026): `go test -short ./...` clean. The s
 - Test: `TestStopsOnTheWay`.
 
 Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merged into `main`.
+
+### Built: a busier town, piece 3 — more said aloud, and overheard (22 December 2026)
+
+- **Found:** small talk (`small_talk.go`) only started in a minute when a townsperson had nothing else planned, so anyone walking never stopped for a word; and talk between two others wasn't told to anyone standing by (only a table's talk and check-ins were). Sixteen hours on the street in a test town: one chat within earshot, not told.
+- **Out on their own time, they stop for a word:** someone walking on an outing of their own (not to work or home, not on shift) may start small talk with someone they know nearby, by the same chance and the same four to eight hours between the same two (`strolling` in `stroll.go`).
+- **Talk nearby is heard:** two others talking within earshot reach the turn with their words and the answer, at most two exchanges a turn (`overheard_talk.go`): "Felipe Torres says to Malik Zielinski, “Lina Brown would pick holes in a blue sky.” Malik Zielinski answers, “People are complicated.”"
+- **Measured:** the test town's day, chats within earshot 1 → 4, all told. On the owner's save, four afternoon hours on the street: 10 exchanges overheard (in the morning, people walking to work don't stop, as meant).
+- Not yet: what's overheard isn't remembered (it isn't in the hearer's notebook), so it can't be passed on; that waits for step 2 or later.
+- Test: `TestTalkOverheard`.
