@@ -209,3 +209,12 @@ Full check at `fde0143a` (22 December 2026): `go test -short ./...` clean. Merge
 - **Measured:** the test town's day, chats within earshot 1 → 4, all told. On the owner's save, four afternoon hours on the street: 10 exchanges overheard (in the morning, people walking to work don't stop, as meant).
 - Not yet: what's overheard isn't remembered (it isn't in the hearer's notebook), so it can't be passed on; that waits for step 2 or later.
 - Test: `TestTalkOverheard`.
+- Full check clean at `b9b906e6` (after adding `overheardMost` to `fixed-numbers.md`); merged.
+
+### Built: step 2 — answers by check (23 December 2026)
+
+- **Asked "What do you know about NAME?"**, someone who knows nothing says so. Someone who knows something tells it only if a check succeeds (a d20 with modifiers against a number seeded per person, 8 to 13; owner's rule, never a coin flip). The modifiers: how they like the asker and trust their word (distrust costs 3), outgoing or introverted, careful or easygoing, today's mood, hunger and sleep, up to 3 off for others within earshot, and 2 off for telling on someone they're fond of to someone they don't trust (`tellsAbout` in `talk_topics.go`).
+- **Told**, it passes on as hearsay from them, as before. **Kept back**, it's in their own way, by nature: the careful refuse ("That's not mine to tell."), the introverted say they couldn't say, the curious ask why you want to know, the rest change the subject. Each has its own word list (`answer_refuse`, `answer_dodge`, `answer_ask_back`, `answer_change`), with plain words for older saves.
+- **On the owner's save:** Felipe Torres, asked about Kai Tanaka, told: "I saw Kai Tanaka's lips press thin."; others asked who knew nothing said "I don't know much about Kai Tanaka."
+- Test: `TestAskAndTellAbout`. With an ordinary nature, warm and trusting they mostly tell; distrustful they mostly keep it back, in words with no slot left unfilled.
+- Next: step 3, follow-up loops; a question kept back is a loop to come back to.
