@@ -20,7 +20,7 @@ var replyGesturePhraseIDs = func() []string {
 			ids = append(ids, "gesture-"+id+"~"+v)
 		}
 	}
-	return append(ids, "gesture-check-in-fine~flat")
+	return append(ids, "gesture-check-in-fine~flat", "gesture-reply-greet-known~flat")
 }()
 
 // gestureOdds is out of ten: the chance someone of middling nature gestures

@@ -152,6 +152,9 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 		if voice != "flat" || strings.Contains(said, "!") || strings.Contains(said, "well") {
 			t.Fatalf("below even, %s: %q", voice, said)
 		}
+		if said, voice := b.voicedAs("reply-greet-known", plain, porter, player, tick); voice != "flat" || strings.Contains(said, "Lovely") || strings.Contains(said, "!") {
+			t.Fatalf("a hello below even, %s: %q", voice, said)
+		}
 	}
 	b.Entities[porter] = saved
 	// A pack that leaves a voice out keeps the plain words.

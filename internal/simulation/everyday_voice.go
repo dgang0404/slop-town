@@ -38,7 +38,7 @@ var everydayVoicePhraseIDs = func() []string {
 			ids = append(ids, id+"~"+v)
 		}
 	}
-	return append(ids, "check-in-fine~flat") // Fine, on a dim day: the one flat voice.
+	return append(ids, "check-in-fine~flat", "reply-greet-known~flat") // Fine, or hello, on a dim day: the flat voices.
 }()
 
 const maxSaidLen = 32
@@ -201,8 +201,8 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 	}
 	choices := []said{{plain, "plain"}}
 	for _, v := range replyVoices {
-		fits := v == "warm" && b.likes(speaker, asker) ||
-			v == "chatty" && e.Outgoing >= outgoingLevel ||
+		fits := v == "warm" && b.likes(speaker, asker) && e.Mood >= 0 ||
+			v == "chatty" && e.Outgoing >= outgoingLevel && e.Mood >= 0 || // No bubbling over below even ("Lovely to see you again!" at mood −2 read wrong: owner, 24 December 2026).
 			v == "brief" && e.Outgoing > 0 && e.Outgoing <= introvertedLevel
 		if words := b.phrase(id+"~"+v, ""); fits && words != "" && !b.mutedByGrief(speaker, v) { // grief_voice.go
 			choices = append(choices, said{words, v})
