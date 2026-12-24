@@ -3,7 +3,7 @@
 Proposed 14 December 2026, when the owner asked what's missing that would make the town feel broken without it. Agreed the same day (answers below), and worked out in detail in "The design in detail". Not built.
 
 Two gaps:
-1. **Every day is the same day.** People have seeded days off ([days off](../../internal/simulation/days_off.go)), but the town has no weekdays, no quiet Sunday, no market day, no festivals and no birthdays. After a week of play the days blur together.
+1. **Every day is the same day.** People have seeded days off ([days off](../../internal/simulation/days_off.go)), but the town has no named weekdays (the council already meets on a seeded day of a seven-day cycle, `council_meeting.go`, which the calendar's weekdays take over), no quiet Sunday, no market day, no festivals and no birthdays. After a week of play the days blur together.
 2. **Nobody's life moves on.** Nobody has an age that changes. Children don't grow up, nobody is born, grows old or moves in. Over a season or two the town feels frozen.
 
 ## The calendar

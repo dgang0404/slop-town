@@ -2,7 +2,7 @@
 
 The owner, 20 December 2026: "working in the game is boring … like real life, it should be fun. Everyone is working at their job, workplace; no one goes out really to other spots … I feel like wildlife needs work. I saw a fox and it just said I saw a fox, no follow up or resolution. I feel like in conversation there could be more follow up and resolution as well with some dialogue. Workplaces need more collaboration."
 
-One problem in four places: things begin and stop. A moment should lead somewhere, and often come back later with an ending. Money, supply chains and materials (roadmap steps 13, 15 and 18) will add errands and reasons to move about, but they don't give a sighting an ending or make a shift fun, so this is a step of its own.
+One problem in four places: things begin and stop. A moment should lead somewhere, and often come back later with an ending. Materials, money and supply chains (roadmap steps 13, 15, 18 and 21) will add errands and reasons to move about, but they don't give a sighting an ending or make a shift fun, so this is a step of its own.
 
 **When:** right after the council, before the rest of roadmap step 12's new places (owner, 20 December 2026). **Order,** as the owner ticked it:
 
@@ -40,6 +40,10 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
 - **A visit as well as lunch.** A worker going out for lunch goes first where someone they like is working, so lunch is also a visit to a friend at their work.
 - Already in the game before this part, and left as they are: seeking a friend looks for them at work during their shift (`seek.go`), and small talk stops two who know each other on the street or in a shop (`small_talk.go`).
 - **Speed.** Shift moments are looked for every 10 minutes at each place, with ten times the chance, not every minute; unanswered asks are found without sorting the cast; and a lunch out checks the cheap things first. The cast of a large town makes per-minute passes over everyone costly.
+
+### Going out in free time, the rest (owner, 24 December 2026, by the question tool)
+
+With step 12's new places ([roadmap](roadmap.md), step 12, item 7): on evenings and days off, each townsperson picks where to go by nature and liking. The outgoing go to the pub, inn or village hall, the active hike ([travel](travel.md#hiking-owner-24-december-2026)), and the introverted go to the library, park or allotment. They sometimes ask a friend along, and seeded habits give each person favourite spots. The player's own outings follow the same places and rules.
 
 ## Part 3: wildlife follow-ups, first piece (built 21 December 2026)
 

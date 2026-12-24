@@ -1,6 +1,6 @@
 # The town council and the hospital
 
-Owner requests, 14 December 2026. Worked out in detail below ("The design in detail"). Not built.
+Owner requests, 14 December 2026. Worked out in detail below ("The design in detail"). **Status, 24 December 2026:** the council's five parts and the hospital are built (roadmap step 12, below); the shelter and the council matters still to build are listed under "Still to build".
 
 ## The council
 
@@ -55,7 +55,7 @@ Every town has somewhere to be looked after, its kind by the town's setting and 
   
   A meeting is a few turns of the story, like a showing: matters raised, a few voices, a show of hands.
 - **What it decides,** each a real change in the simulation, never just words:
-  - **Wages and the shared pot:** wages a seeded step up or down within the range, paid from the town's shared money.
+  - **Wages and the budget:** wages a seeded step up or down within the range, paid from the council's budget, which taxes fund.
   - **The shelter and the free meals:** opening hours, and who runs them. Nobody is ever turned away in the base game.
   - **A broken supply chain:** when a chain has broken often, the council can add a carrier or a second supplier, which is streamlining by decision.
   - **Opening a new place:** when the town lacks something it could have (a second worker in a large town), a new business by the setting's list.
@@ -120,7 +120,7 @@ The owner, 20 December 2026: "start this part: the council: you can try to join 
 
 ### Part 1: the hall and the members (built 20 December 2026)
 
-- **The hall** (`council.go`): every sized town has one, on the street's far row beside the graveyard (the row's other plot) or on a row of its own, so no home or shop moves for it. Its name is a seeded pick by setting from `council.sql` (town hall, community hall, meeting house, assembly rooms, co-operative hall, assembly dome, common house), open 9 to 21 for the evening meetings. Its fund is the town's shared money.
+- **The hall** (`council.go`): every sized town has one, on the street's far row beside the graveyard (the row's other plot) or on a row of its own, so no home or shop moves for it. Its name is a seeded pick by setting from `council.sql` (town hall, community hall, meeting house, assembly rooms, co-operative hall, assembly dome, common house), open 9 to 21 for the evening meetings. Its fund is the council's budget, which taxes fund ("Still to build", below).
 - **Its clerk** is a grown-up with no other work, the seed's pick, but only if that leaves someone free (as the law does) and leaves enough for the people a game asks to place (`given.go`). Otherwise the council keeps the hall itself, with no clerk.
 - **The council's name** is a seeded pick by setting (the town council, the parish council, the colony assembly, the rebuilding council, the co-operative and others).
 - **The members:** at least three, a seeded three to five plus one for every 80 townsfolk (`councilPeoplePerSeat`), never more than a third of the grown-ups, always an odd number so a vote has a winner. They lean toward the well known (how many like or trust them), the charming and the outgoing, with a seeded share of luck, and are never the player at the start. They keep their own jobs. Seats come up one after another across a seeded term of three to six weeks, so one is up every so often.
@@ -162,11 +162,13 @@ The owner, 20 December 2026: "start this part: the council: you can try to join 
 
 - The plays' last moment ([narration engine](narration-engine.md), step 2). A seat settled at a meeting is carried on its event, and gives three new beats (`beats.go`, `council_seat.go`): **office** for whoever took a seat from someone, **unseated** for the one who lost it, and **stood** for whoever stood and lost. Keeping a seat is no beat. A rise to office is also a town-wide moment for the town's story.
 - The histories follow it: Henry IV Part 1's "Honour earned", Henry V's "An accord" and Henry VIII's "A new beginning" can be reached by a rise to office; Richard II's "What was lost" and Richard III's "Called to account" by losing a seat; Henry VI Part 1's "Factions form" by standing and losing. Weights: office 7, unseated 6, stood 3.
-- The day's recap says it in the first person: "I took the council seat Ada Moss held.", "Ada Moss took my seat on the council.", "I stood for the council, and Ada Moss took the seat."
+- The day's recap said it in the first person ("I took the council seat Ada Moss held."). The recap was taken out with the journal on 21 December 2026 ([follow-ups](follow-ups.md)); the seat still changes hands as before.
 - Check: `TestARiseToOffice`.
 - With part 5 the council's five parts are built.
 
 ### Step 12 hospital work
+
+Built on the same branch as the job centre and the undertaker's; their shared checks are in [workplaces](workplaces-and-economy.md#step-12-checks-across-the-three-places). Death and funerals: [the undertaker's](workplaces-and-economy.md#step-12-undertakers) and the [murder mystery](murder-mystery.md).
 
 Built the ward, free care, visiting, supplies and jobs. The ward has its own street plot and takes names from the setting and size. The surgery still trades separately. The care commands include `care be seen`, `care treat NAME` and `care visit NAME`. Wounds, exhaustion and hunger use existing states. The health pack keeps serious illness. Death arrangements follow with the undertaker.
 
@@ -177,3 +179,13 @@ Owner's answers for step 12. Fight injuries, hunger and exhaustion are the base 
 The doctor can now certify the death after the town hears the news. The existing funeral carries on even if the ward is uncovered. The undertaker's results are in the workplace plan.
 
 The large-town visit and rounds test passed. A doctor shortened the stay, a visitor came during visiting hours and the patient left fed and rested. Staff and visitors have to be free, including having attended to their own needs.
+
+## Still to build (24 December 2026)
+
+What the design above promises and parts 1 to 5 didn't build, in one place:
+- **The shelter** (owner, 24 December 2026: roadmap step 12): beds and the free kitchen's meals for anyone, player or townsperson, who has lost a home or their money. The money, casino, food and growing plans point here.
+- **Taxes fund the council's budget** (owner, 24 December 2026: "it is always taxes"). Today the budget is a seeded fund. Places and wage earners are to pay taxes into it, and it pays the officers, the free kitchen, approved builds and the shelter. The rate and how it's collected come with money's later steps (roadmap step 18), and the political pack's other governments tax their own ways.
+- **The other council matters.** Part 2 built two (another carrier, and wages); the design's other matters (the shelter, shops opening, the town's own days, the law's hours, new places, a matter anyone raises) are still to come, each with the step that brings what it decides on.
+- **Building decisions** belong to the council too, from the [building pack](mods.md#a-building-and-construction-pack): asking for a plot, paying for approved builds, giving out unused buildings and taking buildings handed back.
+- **Rations by difficulty.** The owner's newest answer (15 December 2026, [supply chains](supply-chains.md)) is that from hard up some people go a day short when a chain breaks. The built rations (part 4) feed everyone, so this is still to do.
+- The command is `council stand` as built (the design's `stand for the council` above reads as that).

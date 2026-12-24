@@ -1,6 +1,6 @@
 # Money
 
-Status: the owner decided on 13 December 2026 that the game needs money, built right after the supply chains' streamlining step. Not designed in detail or built. The [master design](../design/Slop_Town_Master_Design_Revised_v7.docx) already plans it, in "Economy, law, and social order" and "Social and Economic Simulation": a lightweight, emergent economy of the town's own, with money, wages, prices, debts, property and theft, where people and businesses hold money, and where trust, favours and reputation shape who trades with whom.
+Status: the owner decided on 13 December 2026 that the game needs money, built right after the supply chains' streamlining step. Steps 1 to 4 are built (14 December 2026, below); the later steps are roadmap step 18's. The [master design](../design/Slop_Town_Master_Design_Revised_v7.docx) already plans it, in "Economy, law, and social order" and "Social and Economic Simulation": a lightweight, emergent economy of the town's own, with money, wages, prices, debts, property and theft, where people and businesses hold money, and where trust, favours and reputation shape who trades with whom.
 
 ## Why now
 
@@ -79,7 +79,7 @@ Not yet: buying and selling (step 2), so for now money only moves as wages and b
 
 - Food someone can't afford at a café, tea room, greengrocer's, butcher's or fishmonger's is given free, "on the town", once a day each: "The {item} is on the town: you haven't the money, and nobody here goes hungry." A hungry townsperson without the money who is in such a shop is fed there the same way.
 - `TestShopsAndSales` now also checks, at eleven on seed 42, that a player with no money gets one free meal and not a second the same day, with the town's total unchanged. Passed.
-- The shelter waits for the new public buildings ([the council and the hospital](council-and-care.md)); loans and debts are still to come.
+- The shelter waits for the new public buildings ([the council and the hospital](council-and-care.md), both built); the owner put it in roadmap step 12 (24 December 2026). Loans and debts are still to come.
 
 ### Checks for steps 1, 2 and 4's free meals (14 December 2026)
 

@@ -1,6 +1,6 @@
 # Workplaces, services and the town's economy
 
-Owner request, 14 December 2026: "we need more than two workplaces, as many as we can get. The workplace always coming up is a bug. There should be a school and a hospital, a spot for the law enforcement, businesses that help the supply chains stay coordinated, an entire economy, a casino, a fire department. All these places will need multiple workers, and they will need to fit the town's time period and overall vibe, the setting of the town. We most likely need more data in the db, more columns, maybe another reference table or two." Not built yet.
+Owner request, 14 December 2026: "we need more than two workplaces, as many as we can get. The workplace always coming up is a bug. There should be a school and a hospital, a spot for the law enforcement, businesses that help the supply chains stay coordinated, an entire economy, a casino, a fire department. All these places will need multiple workers, and they will need to fit the town's time period and overall vibe, the setting of the town. We most likely need more data in the db, more columns, maybe another reference table or two." **Status, 24 December 2026:** steps 1, 2 and 4 are built, and so are step 12's florist and apothecary, fire station and builder's yard, job centre and undertaker's (below); the rest of the new places are in [the roadmap](roadmap.md), step 12.
 
 ## Where things stand (14 December 2026)
 
@@ -40,7 +40,7 @@ Each job declares what it touches in data, as seeded ranges.
    - **Fire station:** answers fires and the damage the shared systems bring ([mods work together](mods.md)).
    - **Council or town hall:** the socialist council ([council and care](council-and-care.md)).
    - **Casino or gaming house:** where the setting allows ([casino](casino.md)).
-   - **A goods yard or market hall:** a dispatcher who keeps the supply chains coordinated. They send another carrier when one is held up, and redirect goods when a shop runs short ([supply chains](supply-chains.md)).
+   - **A goods yard or market hall:** a dispatcher who keeps the supply chains coordinated. They send another carrier when one is held up, and redirect goods when a shop runs short ([supply chains](supply-chains.md)). Two pieces exist already: townsfolk lending a hand ([streamlining](supply-chains.md#streamlining-14-december-2026)) and the council voting another carrier ([council](council-and-care.md#part-2-meetings-and-decisions-built-20-december-2026)). The dispatcher adds the day-to-day: seeing a held-up round at once and sending someone, and moving goods between shops.
    - **Farms and a mill:** farming.
    - **A depot:** transport, in the big towns and cities ([big town](big-town.md)).
 4. **Any workplace for the player.** The player starts in any job the town has, by the seed or by choice, not only at a workplace. Each job's tasks come from the job tables, which already exist for the workplace (`work_task`, `task_practice`, `business_task`), filled in for every kind of place. Kneading becomes one task among many.
@@ -423,7 +423,7 @@ worker. Wages come through the working week.
 without a station that means neighbours can raise the alarm and help and
 a small fire can die down on its own. The only immediate consequence requested
 here was shaken witnesses. Fire repairs, repairs by neighbours and the shared
-rules for materials and condition wait for step 13. Gathering stone at a quarry
+rules for materials and condition wait for step 13 (who may mend and break what, base game and pack: [materials](materials.md#base-game-or-pack-who-wears-mends-and-breaks-24-december-2026)). Gathering stone at a quarry
 waits for gathering. Arson, injuries, lost belongings and rehousing belong
 with the pack and its later systems.
 
@@ -504,7 +504,7 @@ These add to "Places a town is still missing" and the florist and apothecary abo
   - cider press and orchard;
   - honey from a beekeeper: bees from the bug-collecting hobby;
   - street food carts and a night market in big towns;
-  - soup kitchen run by the council: nobody goes hungry ([money](money.md)).
+  - soup kitchen run by the council: built as the council's free kitchen ([council and care](council-and-care.md#part-4-the-free-kitchen-and-rations-built-21-december-2026)).
 - **Looking after people and animals:**
   - hairdresser's and beauty parlour, besides the barber: haircuts noticed;
   - bathhouse and sauna;
@@ -603,6 +603,8 @@ Built where the town allows death, as the owner wanted for towns with funerals. 
 Played the undertaker in large town 42 with the mystery pack, walked to work and fitted a lid. No funeral details were disclosed before discovery. The SQL comparison passed. The large-town office test checked restoration, no premature announcement, discovery, certification, preparation, the original scheduled hour, signing once and absence without death. The graveyard, exchange, last pay and hospital tests passed alongside it. The full funeral from discovery to burial was not played by hand.
 
 ### Step 12 checks across the three places
+
+The three are the hospital ([council and care](council-and-care.md#step-12-hospital-work)), the job centre and the undertaker's.
 
 The first four overlapping short runs built and passed vet. The word and terminal packages passed where run, but the simulation runs reached the hour limit and exposed problems. Public places now leave space for residents given by the caller and someone to apply for work. Their doors get signs. A colony's ward has a distinct name from its surgery so the original door still validates on restore. A village has a hiring office with a board inside. Its earlier wording put people inside the board. In a mystery a longer walk could leave someone outside for an event due at home. They now return home first.
 

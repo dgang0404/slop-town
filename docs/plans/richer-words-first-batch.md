@@ -1,6 +1,6 @@
 # Richer words: a first batch to read
 
-Written 14 December 2026, and rewritten on 15 December 2026 with far more slots (owner: the first version was "pretty much hard coded"). Nothing here is in the game yet ([richer words](richer-words.md)).
+Written 14 December 2026, and rewritten on 15 December 2026 with far more slots (owner: the first version was "pretty much hard coded"). The words push (B2, roadmap step 4) rewrote this batch into the game ([richer words](richer-words.md)).
 
 ## How it works
 

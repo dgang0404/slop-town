@@ -165,3 +165,12 @@ Checked: build, vet, and the short tests for internal/simulation, internal/view,
 - **Checked:** 20 December 2026, on `e0cee442`, together with the Creep Sheet changes: `go vet` and the short tests for simulation, view, cmd and storage all passed.
 
 **Hiking waits for step 12** (owner, 20 December 2026, by the question tool), when the woods and other places outside town give it somewhere to go.
+
+### Hiking (owner, 24 December 2026)
+
+Step 12 ([roadmap](roadmap.md)), with the edge of town's wood, quarry, mine and clay pit ([gathering](gathering.md)). By the question tool, all four:
+- **Wildlife and finds.** More and rarer animals, bugs and plants than in town, by the [rarity rule](bug-collecting.md), each with its usual follow-up ([follow-ups](follow-ups.md)), and a little gathering where it's allowed.
+- **Talk on the way.** `hike with NAME` keeps a conversation going as walking with someone does: a good place for heart-to-hearts and plans.
+- **Tiredness and fitness.** A hike tires by endurance, as running does, and grows it with practice. Rain, mud and frost make it harder.
+- **Getting lost.** On harder levels or in fog, a hiker can lose the path for a while, by a check with their carefulness and how well they know the way.
+The same for townsfolk: the active and outdoorsy hike on their days off ([follow-ups](follow-ups.md)).

@@ -66,6 +66,13 @@ A pack adds rows to all of these: a new material, a new kind of thing, a new rec
 - How well, and how fast, follows their hidden skill.
 - Anyone can try to mend something themselves at the right bench, by the same rules as crafting. A failure can make it worse.
 
+#### Base game or pack: who wears, mends and breaks (24 December 2026)
+
+The newest owner answers (24 December 2026, [building pack](mods.md#a-building-and-construction-pack)) settle what the older lines left open:
+- **Base game:** things and buildings wear and take damage from weather, fire and use, by their materials, through the shared damage-and-condition system (step 13). Anyone can mend a thing at the right bench. Building repairs are the builder's yard crew's work ([workplaces](workplaces-and-economy.md)).
+- **The building pack:** breaking doors, walls and buildings on purpose, new builds and changes to homes, anyone (not only the crew) mending a building, unasked or not, and taking buildings down.
+- So harsh weather without the building pack still wears things, and they're mended the ordinary way; the brawler's pack breaks doors and walls only with the building pack on.
+
 ### Crafting
 
 - **At a bench that fits,** with the inputs in hand: `make a stool` at the carpenter's bench, `make a scarf` with wool and needles, `make a pot` at the wheel.

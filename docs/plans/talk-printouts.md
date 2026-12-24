@@ -1,6 +1,6 @@
 # Talk printouts (owner, 23 December 2026)
 
-Roadmap step 10: after the conversation and richer-words work, and before anything on step 11.
+Roadmap step 10: after the conversation and richer-words work, and before anything on step 11 (built 20 December, before this step was added, so in practice before step 12).
 
 ## What the owner asked for
 

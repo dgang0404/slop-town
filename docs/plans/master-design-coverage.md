@@ -1,5 +1,7 @@
 # The master design, checked against the plans
 
+**Read with the date in mind (24 December 2026):** the table below is as of 16 December. Much it calls planned or a gap has been built since (money, effort, tone, shadow sides, wild animals in the base town, the notebook), the Godot client and the journal were dropped, and the AI adapters come before the store release (answer 1 below). For what's built now, read [the roadmap](roadmap.md).
+
 Written 16 December 2026, at the owner's request, after an earlier check (15 December) was given only in conversation and lost. This page is the record: every section of the [master design](../design/Slop_Town_Master_Design_Revised_v7.docx), where it stands, and the gaps with the owner's answers. Update it when a gap is settled or an item is built.
 
 What the words in the "Where it stands" column mean:

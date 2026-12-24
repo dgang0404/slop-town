@@ -71,7 +71,7 @@ Owner decisions of 11 December 2026, from re-recording the printouts:
 
 ## Roadmap step 8: the plan (17 December 2026)
 
-Moved up by the owner to come right after varied layouts. **The owner's answers (17 December 2026, by the question tool):** the free kitchen and rations when a food chain breaks wait for the council (roadmap step 12); until then someone who has gone days without food is fed by whoever they ask, by that person's nature and what they have. Vegan-only towns are a new-game choice ([release and tools](release-and-tools.md): "food: everything, or a vegan-only town"), set in the town's setup until the new-game menu (roadmap step 9) offers it.
+Moved up by the owner to come right after varied layouts. **The owner's answers (17 December 2026, by the question tool):** the free kitchen and rations when a food chain breaks wait for the council (roadmap step 12; [built 21 December 2026](council-and-care.md#part-4-the-free-kitchen-and-rations-built-21-december-2026)); until then someone who has gone days without food is fed by whoever they ask, by that person's nature and what they have. Vegan-only towns are a new-game choice ([release and tools](release-and-tools.md): "food: everything, or a vegan-only town"), set in the town's setup until the new-game menu (roadmap step 9) offers it.
 
 **The parts, in order:**
 1. **Going days without food** (below): days counted up, from the third day a seeded hungry line with every action, talk narrowed to asking for food, fed by whoever is asked by their nature, and being fed or turned away remembered. The same for townsfolk.
@@ -435,7 +435,7 @@ A wait now stops for what's noticed. The same rule holds for anyone waiting.
   - The busy-street rule of a big town still holds: there, only someone who matters stops a wait at all.
 - **Things happening still stop a wait every time:** being spoken to or called, someone coming into your home, a fall, a fight, a shout for help. Seeing someone taken away is now one of them: “Julia Achterberg takes Caspian Osei away to the police station. You stop waiting.” (`long_wait.go`).
 - **Keeping on waiting.** When a wait stops early, `keep waiting` goes on with it: until the same time of day, or for the minutes that were left (`cmd/sloptown/keep_waiting.go`). This works even after a word with whoever stopped it. Another wait replaces it, and a wait that ran its course leaves nothing to keep on with: “You aren't in the middle of a wait.”
-- **Not yet: what someone who comes up does next.** Townsfolk don't yet set out to find anyone (step 12), so nobody comes up to the player on purpose. An officer coming to a shout or to arrest someone already ends a wait with what they do. Holding a wait until whoever came up has said what they came for belongs with the seekers of step 12.
+- **Not yet: what someone who comes up does next.** Townsfolk don't yet set out to find anyone (this plan's step 12), so nobody comes up to the player on purpose. An officer coming to a shout or to arrest someone already ends a wait with what they do. Holding a wait until whoever came up has said what they came for belongs with the seekers of step 12.
 
 Tests:
 - `TestPassersByCaughtByPerception` checks that duller senses catch fewer passers-by than sharp ones, that someone known is easier to catch, and that the sharpest eyes catch everyone.

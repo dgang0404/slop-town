@@ -399,7 +399,7 @@ Found: after six hours all three parts were in As You Like It. The base game has
 
 "We should use all of Shakespeare's works; we might need that for cities that need multiple stories."
 
-**Steps 2 to 4 built in the words push, 18 December 2026.** Only the rise to office waits for the council in roadmap step 12. The plays supply themes and stages. No lines from them are spoken.
+**Steps 2 to 4 built in the words push, 18 December 2026.** The rise to office came with the council in roadmap step 12 (built 21 December 2026). The plays supply themes and stages. No lines from them are spoken.
 
 - The two people in a declined invitation can remember crossed affections. Neither learns a third person’s private feelings. The town’s past enters through someone actually telling a memory from before play. The culprit knows their own deed, and a witness still has to have seen the fall. Personal beats keep their event numbers.
 - The 18 earlier shapes are joined by three comedies and romances, ten histories and seven tragedies, making 38. The histories use loyalties, rumour, help and reversals. The new tragedies require the death theme. The magic pack changes the existing midsummer play and supplies its own titles.

@@ -417,7 +417,7 @@ Each piece is its own commit or few, with its short tests, recorded here.
 
 **The owner's answers on the start (17 December 2026, by the question tool):**
 - **Everyone wakes at home.** A new game starts where everyone last slept: the player in their home (house, apartment, van or basement, by difficulty), the townsfolk in theirs, a little before work, by the seed. Each sets off at their own time and walks to work, so the first morning's streets fill with people. The same rule for the player and the townsfolk. This replaces the start on the workplace's doorstep (piece 1, below), which stays only as where the walk to work arrives.
-- **Starting with no job** (roadmap step 6) **doesn't change the home:** the same homes by difficulty. No shelter for now.
+- **Starting with no job** (roadmap step 6) **doesn't change the home:** the same homes by difficulty. No shelter for now; the council's shelter comes in roadmap step 12 ([council and care](council-and-care.md#still-to-build-24-december-2026)).
 
 **What this adds, as pieces 1b and 1c, before stairs:**
 - **1b. The player's home on a plot of its own,** like the townsfolk's homes, with its own door on the street (the gap below). Until then the home opens onto the old corner's square.

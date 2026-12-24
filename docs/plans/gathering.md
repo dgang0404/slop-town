@@ -1,6 +1,6 @@
 # Gathering raw materials
 
-Owner, 16 December 2026. Not built. The [materials](materials.md) plan says crafting's inputs come from shops and [supply chains](supply-chains.md) (timber from the builder's yard, clay from the pottery), but nothing said where they come from first. Gathering is that first link: felling a tree, quarrying stone, digging clay, mining ore.
+Owner, 16 December 2026. Not built: the places (the wood, quarry, mine and clay pit) come in roadmap step 12 with hiking, and gathering itself with step 13's shared systems. The [materials](materials.md) plan says crafting's inputs come from shops and [supply chains](supply-chains.md) (timber from the builder's yard, clay from the pottery), but nothing said where they come from first. Gathering is that first link: felling a tree, quarrying stone, digging clay, mining ore.
 
 ## The owner's answers (16 December 2026)
 
@@ -12,6 +12,8 @@ Owner, 16 December 2026. Not built. The [materials](materials.md) plan says craf
 ## What a town can gather
 
 Each by the seed, only where the land, climate and era fit, and named for the setting (a colony's mine is an ore dig):
+
+The edge of town, in one place: these sites come in roadmap step 12 with **hiking** out to them ([travel](travel.md#hiking-owner-24-december-2026)), beside the farms and orchards ([growing](growing.md), also step 12).
 
 | Material | Where | What it's for |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Richer words: something worth reading
 
-Status: the owner's request, recorded 14 December 2026. Not designed in detail or built.
+Status: the owner's request, recorded 14 December 2026. Step 1 and much since are built (below, up to 23 December 2026).
 
 ## The owner's request
 

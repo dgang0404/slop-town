@@ -249,6 +249,6 @@ Not yet: the round walked in the street, with the post bag carried, and helping 
 
 ## The owner's answers (14 December 2026)
 
-- **When a food chain breaks,** the base game has the council's food rations: nobody goes hungry, but rations aren't tasty, and mood goes down. In mods and other packs, people can go hungry.
+- **When a food chain breaks,** the base game has the council's food rations: they aren't tasty, and mood goes down. By difficulty (owner, 15 December 2026, under "How hard a break bites"): on easy and medium nobody goes hungry; from hard up some people go a day short ([still to build](council-and-care.md#still-to-build-24-december-2026)). In mods and other packs, people can go hungry.
 - **Animals:** not the shopkeepers' job. Every townsperson and player can have pets and a small garden, as hobbies ([hobbies and play](hobbies-and-play.md)).
 - **The three-hands rule everywhere:** shopkeepers get their stock through the same three-part chain as the eggs. It needs to be used all over the place, for every kind of goods.

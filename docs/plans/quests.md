@@ -1,6 +1,6 @@
 # Quests
 
-Status: the first quest is built (30 November 2026, content version 63, `questVersion`). The rules are in `internal/simulation/quests.go`. It builds the owner's [mirror item](stats.md#the-mirror-item), and gives the mods a starting point for tasks, quests and adventures ([mods](mods.md#careers-skills-and-adventures)).
+Status: the first quest is built (30 November 2026, content version 63, `questVersion`). The rules are in `internal/simulation/quests.go`. It builds the owner's [mirror item](stats.md#the-mirror-item), and gives the mods a starting point for tasks, quests and adventures ([mods](mods.md#careers-skills-and-adventures-dropped)).
 
 ## What a quest is
 

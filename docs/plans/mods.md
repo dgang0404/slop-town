@@ -1,6 +1,6 @@
 # Mods: directions from the owner
 
-Status: recorded 30 November 2026 from the owner's description. The content loader is built (see “How a mod reaches the game”); the example mods aren't yet. Each mod would get its own plan before any code. It builds on the existing boundary between the base game and community mods ([Phase 6](phase-6.md#base-game-food-and-community-realism-mods)) and on the [content pack manifests](../content-packs.md).
+Status: recorded 30 November 2026 from the owner's description. The content loader is built (see “How a mod reaches the game”); the murder mystery, hedge magic and grown-up packs are built, and others are planned below. Each mod would get its own plan before any code. It builds on the existing boundary between the base game and community mods ([Phase 6](phase-6.md#base-game-food-and-community-realism-mods)) and on the [content pack manifests](../content-packs.md).
 
 **Battle plan.** [Controls](#combat-controls) · [Attack rolls](#one-attack-in-turns-and-in-first-person) · [Magic and cooldowns](#powers-and-supplies) · [Aiming together](#combining-spells-before-impact) · [Pairs](#crossing-streams) · [Triples](#three-way-spells) · [Creatures](#thirty-slops-thirty-ways-to-fight) · [Open decisions](#next-decisions)
 
@@ -240,7 +240,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - **What's lost:** rooms and belongings burn by their material ([materials](materials.md)). A keepsake can be lost for good, and people grieve it. Rebuilding is work for neighbours and the building pack. Without that pack, the council repairs the home over seeded days.
 - **Uses:** materials and condition, the law, care, grief, memories, talk and news.
 - **With other packs:** building (the rebuild), harsh weather (dry spells and lightning), hedge magic (misfires, and charms that help), political (how the rulers respond).
-- **Waits for:** materials (A8), the fire station (A6), care.
+- **Waits for:** materials (A8). The fire station and the hospital are built (step 12).
 
 ### A building and construction pack
 
@@ -252,7 +252,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
   - new houses and shops on free plots, so the town grows as people arrive (lives that move on, roadmap A11);
   - town works: a bridge, a well, a hall, a market roof, raised by many hands over many days.
 - **Who builds:**
-  - the builder's yard (roadmap A6): builders, a carpenter and a mason, by era;
+  - the builder's yard (built in step 12; [its crew](workplaces-and-economy.md#the-fire-station-and-the-builders-yard-places-that-do-something): builders, roofers, glaziers and, by era, plumbers and electricians), with the town's carpenter and a mason by era;
   - anyone can lend a hand, by skill and nature, getting better with practice and taught by mentors;
   - raising days: neighbours gather for a big job, with food, talk and tired backs, a social event like any other.
 - **Materials and money:** timber, stone, brick, glass and nails come through the supply chains as materials, and cost money. A broken chain stalls the job. The council pays for repairs after a disaster.
@@ -262,7 +262,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - **Asking the council for a plot** (owner, 24 December 2026): anyone, player or townsperson, asks the [council](council-and-care.md) for a free plot and a plan. It says yes, no or not yet, by the town's need and its own members' natures, and a no can be asked again later. The political pack can change who decides.
 - **Designs** (owner, 24 December 2026): a few designs seeded by the era, the kind of building and the plot, with a few things to change (a room more or less, a porch, what it's built from). The seed gives only the town's first buildings and what's in them. **A new build starts empty** (owner, 24 December 2026): everything in it, the furniture, the cloth, the fittings, is crafted in the game and put there, by townsfolk or the player, so a whole building can be made from nothing seeded at all.
 - **Flaws by the checks** (owner, 24 December 2026): a poor check leaves a flaw that shows itself later, a draught, a leak, a sagging beam, and can be mended like any damage. A bad enough job can come down; on easy it hurts nobody.
-- **Who pays goes by the town's government** (owner, 24 December 2026): in the base game's socialist town the council pays for approved builds from the town's purse and people give their labour; the political pack's other governments pay their own ways (owners buying plots, rulers paying for their own works).
+- **Who pays goes by the town's government** (owner, 24 December 2026): in the base game's socialist town the council pays for approved builds from its budget, which taxes fund, and people give their labour; the political pack's other governments pay their own ways (owners buying plots, rulers paying for their own works).
 - **Townsfolk build on their own** (owner, 24 December 2026, by the question tool), by need and nature, by the same rules as the player: a growing family asks for an extension, a keen gardener for a shed, a newcomer for a house. They ask the council, gather hands and build.
 - **A stalled build stands as a site** (owner, 24 December 2026): when a chain breaks, the hands go or the council changes its mind, the scaffolding and half wall stay on the map and in people's talk. Weather wears it slowly, and anyone can pick it back up.
 - **Defences, with Slop Waves** (owner, 24 December 2026), all four: barriers, walls and gates at a slop zone's edges, mended between waves, each with its material's strength; lookouts that see a wave coming and shelters for those who can't fight; traps and chokepoints (pits, narrowed streets, doors that funnel slops), which can catch townsfolk as well as slops; and sealing the breaches where the Underslop broke through, as the deep road's repair jobs do underground.
@@ -278,7 +278,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - **Accidents on a site** (owner, 24 December 2026): a badly failed check can give a light ailment, a bruise or a sprain, on medium and up, and none on easy. The hospital treats it, and the [health pack](#a-health-pack) can make it worse. The same rules for townsfolk and the player.
 - **Tools are real items** (owner, 24 December 2026): hammers, trowels, saws and ladders are crafted, wear and need mending. The right tool helps a check and a missing one adds a penalty. Scaffolding is built and taken down, and its timber comes back. Tools and materials left on a site can be stolen.
 - **The builder lays out the inside** (owner, 24 December 2026, by the question tool): whoever builds marks out each room, door and stair themselves, within the plot and the design's walls. Townsfolk do it by their own needs and natures, by the same rules.
-- **Anyone can take a building down** (owner, 24 December 2026), even a slop. Guards and the law protect buildings, because businesses pay taxes and taxes pay the guards. Taking one down that isn't yours is harm, noticed and answered like busting a door ("Buildings have health" above).
+- **Anyone can take a building down** (owner, 24 December 2026), even a slop. The law's officers guard buildings, because businesses pay taxes into the council's budget and the budget pays the officers ([council and care](council-and-care.md#still-to-build-24-december-2026)). Taking one down that isn't yours is harm, noticed and answered like busting a door ("Buildings have health" above).
 - **How a build shows** (owner, 24 December 2026): on the map and in what people see when they look around (scaffolding, a half wall, stacked materials, changing course by course); in talk (what's going up, who's building, a stalled site, a flaw that showed); and in the [town news](town-news.md) (approvals, raising days, finished builds, collapses). Each player chooses which of the three they get, in the settings.
 - **In multiplayer, the owner invites** (owner, 24 December 2026): only the players the one who asked for the plot invites can work on it. Townsfolk still lend a hand by the usual rules.
 - **Size by plot and era** (owner, 24 December 2026, by the question tool): the plot sets the footprint, and the height goes up to the era's usual (two or three floors in a historical town, more in a future one). Cellars are allowed where the ground isn't wet. Building taller needs a better check and stronger materials.
@@ -288,7 +288,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - **Newcomers** who need new houses arrive by the town's one way in, at a seeded rate ([town calendar](town-calendar.md), A11).
 - **Uses:** materials and crafting recipes (A8), supply chains, money, jobs and tasks, skills and mentors.
 - **With other packs:** house fire and harsh weather (damage to put right), hedge magic (charms that help building), political (town works decided by the rulers).
-- **Waits for:** materials and recipes (A8), the builder's yard (A6), money.
+- **Waits for:** materials and recipes (A8). The builder's yard and money's first steps are built.
 
 ### A brawler's pack (18+)
 
@@ -1401,7 +1401,7 @@ Dropped by the owner, 15 December 2026: jobs, skills, mentors and quests are now
 Procedural towns and their residents come first, before every mod (owner decision, 1 December 2026): the base game is done first. See [procedural towns](procedural-towns.md).
 
 1. ~~The content loader, which every mod needs.~~ Built 30 November 2026.
-2. The murder mystery mod. Planned in [its own plan](murder-mystery.md). Step 1, death for mod towns, is built. The victim is one of the town's residents, so it builds on [procedural towns](procedural-towns.md).
+2. The murder mystery mod. Planned in [its own plan](murder-mystery.md). All nine of its steps are built. The victim is one of the town's residents, so it builds on [procedural towns](procedural-towns.md).
 3. The grown-up mod: sex and drugs. Its sub-packs (kink, burlesque and cabaret, clubs and inns) come after it, since each needs it.
 4. Hedge magic, the second example, and a check that mods stack (owner request, 2 December 2026: “top priority”). *Built (see “Stacking” below).*
 
@@ -1530,7 +1530,7 @@ How that works without mods knowing about each other:
   
   A mod adds to these lists and rules. Another mod picks up what it added because it reads the same lists.
 - **So the base game needs those systems first**, general enough for mods to plug into:
-  - **Damage and condition** for buildings and things: worn, damaged, broken, burnt. Anything can cause it (weather, fire, a fight), and anything can fix it (mending, building, magic).
+  - **Damage and condition** for buildings and things: worn, damaged, broken, burnt. Anything can cause it (weather, fire, a fight), and anything can fix it (mending, building, magic). What is base game and what the building pack adds: [materials](materials.md#base-game-or-pack-who-wears-mends-and-breaks-24-december-2026) (24 December 2026).
   - **Crafting recipes as data**, so magic can add a way to make things and a foodie pack can add dishes.
   - **Chains with more than one input**, so a dish waits on all its supplies.
   - **Skills as data**, so a mod can add one, and another mod can speed it up or teach it.

@@ -34,6 +34,8 @@ A restaurant doesn't need its own building. Depending on the town, it could be i
 
 Town generation would choose the place from the buildings the town has and how big they are. This builds on the [planned restaurant scenario](phase-6.md#planned-scenario--a-restaurant-supplied-by-the-town). The second table outside the workplace is a small first step toward seated groups of diners.
 
+**Both ways** (owner, 24 December 2026, by the question tool): a restaurant can be its own building, the street kind the clean-up made ([full-town clean-up](full-town-cleanup.md), piece 6), or a dining room in a manor, a park pavilion or a workplace big enough. The seed picks by what the town has, so towns differ. Built in roadmap step 12.
+
 ## Open questions for the owner
 
 All three were answered on 14 December 2026, below; on 16 December the owner added that clothes as well as haircuts change how someone looks.

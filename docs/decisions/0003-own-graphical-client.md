@@ -40,3 +40,5 @@ How they come in:
 - **Swappable.** The client maps the observation's symbols to tiles through a small tileset file, so a pack can be replaced without touching the client.
 
 Nothing is downloaded until the client is built in Phase 9.
+
+**Update, 24 December 2026:** the open tile pack was downloaded and is in use ([tile view](../plans/tile-view.md)), and the phases were replaced by the numbered steps in [the roadmap](../plans/roadmap.md).

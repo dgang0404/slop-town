@@ -2,7 +2,7 @@
 
 Owner request, 15 December 2026: "Do we need to go over gardening? Do we have all the fruits and vegetables figured out, and orchards and grape vines and all of that? … The next mod should be the foodie one, where we really utilise the supply chain we made and have it everywhere. One dish could have seven different supply chains, and the dishes can have recipes and be real. There should be free food stuff somewhere; we just need words. It's nice this game is all in the terminal, so finding free open-sourced words can be done!"
 
-Not built. It comes after the job step (owner, 15 December 2026): cooks, farmhands, pickers and the greengrocer need [jobs at any place](workplaces-and-economy.md) first.
+**Status, 24 December 2026:** home gardens and window boxes are built (step 11, below). Farms, orchards, allotments, greenhouses and the produce data come with the farms in roadmap step 12 (owner, 24 December 2026: moved from step 18); trampling, seeds that spread and animals in gardens stay at step 18. It came after the job step (owner, 15 December 2026): cooks, farmhands, pickers and the greengrocer need [jobs at any place](workplaces-and-economy.md) first.
 
 ## Where things stand
 
