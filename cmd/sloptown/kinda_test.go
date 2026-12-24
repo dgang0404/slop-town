@@ -18,7 +18,7 @@ func TestKindaKeepsTheQuickCommands(t *testing.T) {
 	} {
 		out := playSave(t, filepath.Join(t.TempDir(), level+".sqlite"), "s\nl\ndifficulty\n", "-seed", "1", "-difficulty", level)
 		// On a timed level a refused shortcut is spent as a wait.
-		blocked := strings.Contains(out, typeInFullMessage) || strings.Contains(out, "That isn't something you can do, so you wait.")
+		blocked := strings.Contains(out, curled(typeInFullMessage)) || strings.Contains(out, "That isn’t something you can do, so you wait.")
 		if blocked == quick {
 			t.Fatal(level, out)
 		}
@@ -31,7 +31,7 @@ func TestKindaKeepsTheQuickCommands(t *testing.T) {
 	}
 	// Full words always work.
 	out := playSave(t, filepath.Join(t.TempDir(), "words.sqlite"), "south\nlook\n", "-seed", "1", "-difficulty", "hard")
-	if strings.Contains(out, typeInFullMessage) {
+	if strings.Contains(out, curled(typeInFullMessage)) {
 		t.Fatal(out)
 	}
 	for line, want := range map[string]bool{"n": true, "go w": true, "l": true, "north": false, "look": false, "take spoon": false, "walk to s": false} {

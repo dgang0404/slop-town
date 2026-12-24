@@ -75,7 +75,7 @@ func TestNoTakeBacksOnHard(t *testing.T) {
 		name := strings.ReplaceAll(level, "-", " ")
 		for _, want := range []string{
 			"Difficulty: " + name + ". There are no take-backs: this save is the only one, and every visit carries it on.",
-			"On " + name + " there are no take-backs, so you can't keep copies of this save.",
+			"On " + name + " there are no take-backs, so you can’t keep copies of this save.",
 		} {
 			if !strings.Contains(out, want) {
 				t.Fatal(want, out)
@@ -95,7 +95,7 @@ func TestSavingNeedsASaveFile(t *testing.T) {
 	if code := runTown([]string{"-play", "-seed", "42"}, strings.NewReader("save as x\n"), &out, &diag); code != 0 {
 		t.Fatal(code, &diag)
 	}
-	if !strings.Contains(out.String(), "This visit isn't being saved. Start with -db PATH to keep a save you can copy.") {
+	if !strings.Contains(out.String(), "This visit isn’t being saved. Start with -db PATH to keep a save you can copy.") {
 		t.Fatal(out.String())
 	}
 	out.Reset()

@@ -42,7 +42,7 @@ func withReleased(out io.Writer) io.Writer { return releasedWriter{out} }
 type releasedWriter struct{ io.Writer }
 
 func (w releasedWriter) Write(b []byte) (int, error) {
-	if _, err := io.WriteString(w.Writer, simulation.Released(string(b))); err != nil {
+	if _, err := io.WriteString(w.Writer, simulation.Released(curled(string(b)))); err != nil {
 		return 0, err
 	}
 	return len(b), nil
@@ -125,4 +125,31 @@ func (s townSession) setEmojis(line string) string {
 		return "Emojis are text faces: beside a line, how it landed. ¯\\_(ツ)_/¯ Type “emojis on” for pictures, or “emojis off” to leave them out."
 	}
 	return "Emojis are on: beside a line, how it landed. 😄 Type “emojis faces” for text faces, or “emojis off” to leave them out."
+}
+
+// curled gives the screen one kind of apostrophe, the curly one that goes
+// with the curly speech marks: the catalog's lines were written with both,
+// so a scene read "I haven’t the time" beside "I'd like that." (owner, 24
+// December 2026: "make sure all the punctuation is the best fit"). Only an
+// apostrophe between two letters turns, as in don't or O'Brien. A typed
+// command shown back ("> ...") stays as typed, and so does a line holding a
+// released brace, which may be code (word_slots.go).
+func curled(text string) string {
+	if !strings.Contains(text, "'") || strings.ContainsAny(text, "\uE000\uE001") {
+		return text
+	}
+	lines := strings.SplitAfter(text, "\n")
+	for i, line := range lines {
+		if strings.HasPrefix(line, "> ") {
+			continue
+		}
+		r := []rune(line)
+		for j := 1; j+1 < len(r); j++ {
+			if r[j] == '\'' && unicode.IsLetter(r[j-1]) && unicode.IsLetter(r[j+1]) {
+				r[j] = '’'
+			}
+		}
+		lines[i] = string(r)
+	}
+	return strings.Join(lines, "")
 }

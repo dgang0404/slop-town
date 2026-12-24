@@ -51,7 +51,7 @@ func TestTimeRunsOutOnSuperHard(t *testing.T) {
 	if code := runTown([]string{"-play", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
 		t.Fatal(code, &diag)
 	}
-	timeouts := strings.Count(out.String(), "Time's up.")
+	timeouts := strings.Count(out.String(), "Time’s up.")
 	if timeouts == 0 {
 		t.Fatal(out.String())
 	}
@@ -67,7 +67,7 @@ func TestTimedLevelsWaitForUnknownCommands(t *testing.T) {
 	shortLimits(t, 10*time.Second)
 	path := filepath.Join(t.TempDir(), "timed.sqlite")
 	out := playSave(t, path, "dance a jig\nwait 30\ndifficulty\n", "-seed", "42", "-difficulty", "super-duper-duper-duper-hard")
-	if !strings.Contains(out, "That isn't something you can do, so you wait.") || strings.Contains(out, "Time's up.") {
+	if !strings.Contains(out, "That isn’t something you can do, so you wait.") || strings.Contains(out, "Time’s up.") {
 		t.Fatal(out)
 	}
 	if !strings.Contains(out, "Difficulty: super duper duper duper hard. There are no take-backs") || !strings.Contains(out, "You have 30 seconds to answer each prompt, or you wait.") {
@@ -78,7 +78,7 @@ func TestTimedLevelsWaitForUnknownCommands(t *testing.T) {
 	}
 	// Without a limit an unknown command costs nothing.
 	plain := filepath.Join(t.TempDir(), "plain.sqlite")
-	if out := playSave(t, plain, "dance a jig\n", "-seed", "42", "-difficulty", "hard"); !strings.Contains(out, "I don't understand that command.") {
+	if out := playSave(t, plain, "dance a jig\n", "-seed", "42", "-difficulty", "hard"); !strings.Contains(out, "I don’t understand that command.") {
 		t.Fatal(out)
 	}
 	if got := timedTick(t, plain); got != 0 {
@@ -106,12 +106,12 @@ func TestTimeRunsOutDuringAChoice(t *testing.T) {
 	}
 	text := out.String()
 	choose := strings.Index(text, "What do you say?")
-	up := strings.Index(text, "Time's up.")
+	up := strings.Index(text, "Time’s up.")
 	if choose < 0 || up < choose {
 		t.Fatal(text)
 	}
 	// The late "1" is no longer an answer: it isn't a command, so it is a wait too.
-	if !strings.Contains(text[up:], "That isn't something you can do, so you wait.") {
+	if !strings.Contains(text[up:], "That isn’t something you can do, so you wait.") {
 		t.Fatal(text)
 	}
 }

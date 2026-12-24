@@ -54,3 +54,19 @@ func TestTextFacesAndReleasedBraces(t *testing.T) {
 		t.Fatal("still on")
 	}
 }
+
+// One kind of apostrophe on screen, the curly one, except in a typed command
+// shown back or in code (owner, 24 December 2026).
+func TestApostrophesAreCurled(t *testing.T) {
+	for in, want := range map[string]string{
+		"I'd like that. I haven’t the time.": "I’d like that. I haven’t the time.",
+		"O'Brien's cat":                      "O’Brien’s cat",
+		"> talk to O'Brien\nIt's late.":      "> talk to O'Brien\nIt’s late.",
+		"'Quoted' alone":                     "'Quoted' alone",
+		"if x == 'a' \uE000 y \uE001":        "if x == 'a' \uE000 y \uE001",
+	} {
+		if got := curled(in); got != want {
+			t.Errorf("curled(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

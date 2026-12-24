@@ -75,7 +75,7 @@ func TestTheCountdownRunsOn(t *testing.T) {
 	waitFor("Enter one command per line")
 	go io.WriteString(typing, "time\n")
 	waitFor("> time")
-	waitFor("Time's up.") // Without another word typed.
+	waitFor("Time’s up.") // Without another word typed.
 	typing.Close()
 	if code := <-done; code != 0 {
 		t.Fatal(code)
