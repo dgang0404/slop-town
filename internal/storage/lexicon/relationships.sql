@@ -10,7 +10,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-shake','Shall we shake hands?','{}'),
  ('phrase','social-shake','How about a handshake?','{}'),
  ('phrase','social-hand','Gladly.','{}'),
- ('phrase','social-hand','Of course. Good to see you.','{}'),
+ ('phrase','social-hand','Of course. A good firm hand.','{}'),
  ('phrase','social-wave','I’ll just wave, if that’s all right.','{}'),
  ('phrase','social-wave','Let’s leave it at a hello.','{}'),
  ('phrase','social-salute','Good to see you. I recognised your step.','{}'),('phrase','social-salute','Hey, how’s it going?','{}'),('phrase','social-salute','How’s it going? I haven’t seen you about.','{}'),
