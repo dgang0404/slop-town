@@ -135,13 +135,16 @@ func (b *Town) roughChoice(speaker, listener string) (SpeechLine, string) {
 	return SpeechLine{Topic: "rough", Intent: roughTalkIntent, Tone: "blunt"}, b.roughWords(speaker, listener)
 }
 
+// roughBackLevel is the habit at which someone swears back, and never scolds.
+const roughBackLevel = 4
+
 func (b *Town) roughReply(speaker, listener string) string {
 	warm := modifier(b.Entities[listener].Warm)
 	ok := b.check("rough/hear/"+listener+"/"+speaker, uint64(max(b.now, 1)), 12, warm, modifier(b.Entities[listener].Outgoing))
 	switch {
-	case ok && b.roughHabit(listener) >= 4 && !b.childNear(listener):
+	case ok && b.roughHabit(listener) >= roughBackLevel && !b.childNear(listener):
 		return b.roughWords(listener, speaker)
-	case ok:
+	case ok || b.roughHabit(listener) >= roughBackLevel: // Someone who swears a lot doesn't scold another for it.
 		return b.phrase("rough-funny", "Ha. Fair enough.")
 	default:
 		return b.phrase("rough-cold", "I'd rather you didn't talk like that.")

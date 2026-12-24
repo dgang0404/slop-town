@@ -237,3 +237,17 @@ func TestAChildIsLeftOutOfRoughTalk(t *testing.T) {
 		t.Fatal("no child in the seeds tried")
 	}
 }
+
+// A pack's oaths take the place of the base's mild stand-ins, slot by slot:
+// a slot the pack leaves alone keeps them.
+func TestAPacksOathsReplaceTheStandIns(t *testing.T) {
+	b := townWith(t, 42, TownVillage, 0, -1, roughPack()).town
+	for _, w := range b.Words["{exclamation:rough}"] {
+		if w.Word == "Oh" || w.Word == "Well" {
+			t.Fatal("a stand-in beside the pack's oaths:", w.Word)
+		}
+	}
+	if len(b.Words["{noun:rough}"]) == 0 {
+		t.Fatal("a slot the pack left alone lost its words")
+	}
+}

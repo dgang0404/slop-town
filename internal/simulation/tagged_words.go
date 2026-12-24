@@ -9,6 +9,9 @@ import (
 	"strings"
 )
 
+// roughList is the word list of rough talk (rough_talk.go).
+const roughList = "rough"
+
 // TaggedWord adds one spelling to a slot. Forms are independent so a pack
 // can offer just an interjection or an irregular participle.
 type TaggedWord struct {
@@ -99,9 +102,16 @@ func (b *Town) loadWords(pattern func(string) (string, error)) error {
 		if err := validateWords(b.Content.Words); err != nil {
 			return err
 		}
+		standIns := map[string]bool{}
 		for _, w := range b.Content.Words {
 			if len(b.Words[w.slot()]) == 0 {
 				return fmt.Errorf("no catalog slot %s", w.slot())
+			}
+			if w.List == roughList && !standIns[w.slot()] {
+				// The base's rough words are mild stand-ins ("spoiled") until a
+				// pack brings real oaths: then the oaths speak for themselves.
+				standIns[w.slot()] = true
+				b.Words[w.slot()] = nil
 			}
 			b.Words[w.slot()] = append(b.Words[w.slot()], w)
 		}
