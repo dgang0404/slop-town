@@ -15,7 +15,7 @@ func TestATalkPrintoutPlaysItsScene(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"# " + talkScenes[0].title, "Seed 42, 10:00", "> talk to ", "Greet…", "You say, “", "replies"} {
+	for _, want := range []string{"# " + talkScenes[0].title, "Seed 42, day 1, 10:00", "> talk to ", "Greet…", "You say, “", "replies"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("no %q in:\n%s", want, text)
 		}
