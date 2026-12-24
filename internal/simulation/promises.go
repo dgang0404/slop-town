@@ -274,6 +274,11 @@ func (b *Town) applyPromises(primary Event, events []Event, clock *Timeline) ([]
 			case here[them]:
 				b.trustMore(me, them)
 				b.warmTo(me, them)
+				if b.isTownsfolk(me) { // Met as promised: they stay a few minutes for a word, as when spoken to.
+					e := b.Entities[me]
+					e.PausedUntil = max(e.PausedUntil, tick+b.minutes(talkPause))
+					b.Entities[me] = e
+				}
 			default:
 				verdict, line, fallback = "broken", "promise-broken", "You waited, but {who} didn't come."
 				b.trustLess(me, them, 1)
