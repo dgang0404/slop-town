@@ -70,3 +70,36 @@ func TestFontsCarryTheirLicences(t *testing.T) {
 		t.Fatal(n, err)
 	}
 }
+
+// Six palettes, chosen in Settings or by name, each kept with the settings;
+// every one the menu offers is styled on the page (owner, 23 December 2026).
+func TestChoosingAPalette(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	s := townSession{web: &mapOutput{Terminal: view.NewTerminal()}}
+	css, err := os.ReadFile(filepath.Join("..", "..", "internal", "view", "web", "view.css"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	menu := fontMenu(true)[2]
+	if len(menu.items) != 6 {
+		t.Fatal("not six palettes:", len(menu.items))
+	}
+	for _, c := range menu.items {
+		if out := s.setPalette(c.value); !strings.HasPrefix(out, "The page's colours are") || strings.Contains(out, "couldn't") {
+			t.Fatal(c.value, out)
+		}
+		if id := readStyle().Palette; id != "" && !strings.Contains(string(css), `:root[data-palette="`+id+`"]`) {
+			t.Fatal("no colours on the page for", id)
+		}
+	}
+	if out := s.setPalette("palette night"); readStyle().Palette != "night" || s.web.Style().Palette != "night" {
+		t.Fatal(out)
+	}
+	if out := s.setPalette("palette usual"); readStyle().Palette != "" {
+		t.Fatal(out)
+	}
+	if out := s.setPalette("palette neon"); !strings.Contains(out, "no palette called") {
+		t.Fatal(out)
+	}
+}

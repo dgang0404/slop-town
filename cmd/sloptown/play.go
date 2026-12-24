@@ -234,6 +234,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			fmt.Fprintln(out, s.setFont(line)) // font.go
 			continue
 		}
+		if line == "palette" || strings.HasPrefix(line, "palette ") {
+			fmt.Fprintln(out, s.setPalette(line)) // font.go
+			continue
+		}
 		if aboutMe(line) {
 			// No game time, and nothing the character wouldn't say of themselves.
 			scene, err := s.observe()

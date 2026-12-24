@@ -30,6 +30,9 @@ type Style struct {
 	Font string `json:"font"`
 	Size string `json:"size"`
 	Tips string `json:"tips,omitempty"` // "off" when they're hidden.
+	// The page's colours, and its terminal's with them: "" for the usual
+	// dark green, or light, contrast, colour-blind, night or kawaii.
+	Palette string `json:"palette,omitempty"`
 }
 
 func (t *Terminal) SetStyle(s Style) {

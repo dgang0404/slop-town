@@ -2,6 +2,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -49,11 +50,14 @@ func readStyle() view.Style {
 	if !slices.Contains(textSizes, s.Size) {
 		s.Size = textSizes[0]
 	}
+	if !slices.ContainsFunc(palettes, func(p paletteChoice) bool { return p.id == s.Palette }) {
+		s.Palette = ""
+	}
 	return s
 }
 
 func saveStyle(s view.Style) error {
-	return saveSettings(map[string]any{"font": s.Font, "size": s.Size})
+	return saveSettings(map[string]any{"font": s.Font, "size": s.Size, "palette": s.Palette})
 }
 
 func saveSettings(changed map[string]any) error {
@@ -141,5 +145,58 @@ func fontMenu(web bool) []menuChoice {
 	for _, size := range textSizes {
 		sizes = append(sizes, menuChoice{label: capitalized(size), value: "text " + size})
 	}
-	return []menuChoice{opens("The page's font", "including two that are easier to read", names), opens("The page's text size", "normal, large or larger", sizes), explained("Fonts for a terminal", "font", "free ones to set in the terminal's own settings")}
+	var colours []menuChoice
+	for _, p := range palettes {
+		colours = append(colours, menuChoice{label: p.name + ", " + p.about, value: "palette " + cmp.Or(p.id, "usual")})
+	}
+	return []menuChoice{opens("The page's font", "including two that are easier to read", names), opens("The page's text size", "normal, large or larger", sizes), opens("The page's colours", "six palettes, the terminal's colours with them", colours), explained("Fonts for a terminal", "font", "free ones to set in the terminal's own settings")}
+}
+
+// Colour palettes for the page (owner, 23 December 2026): the dark green
+// stays, and five more join it. Each sets the page's colours and the colours
+// of the terminal shown on it together (view.css).
+type paletteChoice struct{ id, name, about string }
+
+var palettes = []paletteChoice{
+	{"", "Dark green", "the usual"},
+	{"light", "Light", "dark text on a warm paper page"},
+	{"contrast", "High contrast", "black and white with strong bright highlights, for low vision"},
+	{"colour-blind", "Colour-blind safe", "names, speech and places easy to tell apart with the common kinds of colour blindness"},
+	{"night", "Night", "dim warm browns for late at night"},
+	{"kawaii", "Kawaii", "soft pastel pinks, mints and lilacs"},
+}
+
+// setPalette answers "palette" and "palette NAME".
+func (s townSession) setPalette(line string) string {
+	if s.web == nil {
+		return "The palettes colour the page; this terminal keeps its own colours, set in its own settings."
+	}
+	style := readStyle()
+	_, value, _ := strings.Cut(line, " ")
+	says := func() string {
+		i := slices.IndexFunc(palettes, func(p paletteChoice) bool { return p.id == style.Palette })
+		return "The page's colours are " + strings.ToLower(palettes[i].name) + "."
+	}
+	if value == "" {
+		var names []string
+		for _, p := range palettes {
+			names = append(names, cmp.Or(p.id, "usual"))
+		}
+		return says() + " Type palette and one of: " + strings.Join(names, ", ") + "."
+	}
+	i := slices.IndexFunc(palettes, func(p paletteChoice) bool {
+		return p.id == value || strings.EqualFold(p.name, value) || p.id == "" && value == "usual"
+	})
+	if i < 0 {
+		return "There's no palette called " + value + " here."
+	}
+	style.Palette = palettes[i].id
+	s.web.SetStyle(style)
+	if s.refreshMap != nil {
+		s.refreshMap()
+	}
+	if err := saveStyle(style); err != nil {
+		return says() + fmt.Sprintf(" It couldn't be saved for next time: %v.", err)
+	}
+	return says()
 }

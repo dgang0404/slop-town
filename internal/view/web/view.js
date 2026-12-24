@@ -1165,6 +1165,7 @@ async function applyStyle() {
     const style = await (await request("/style")).json();
     document.documentElement.dataset.font = style.font || "usual";
     document.documentElement.dataset.size = style.size || "normal";
+    document.documentElement.dataset.palette = style.palette || "usual"; // view.css
     for (const [button, tip] of tipped) style.tips === "off" ? button.removeAttribute("title") : button.title = tip;
     followEnd(); // Once now, and again when the new letters arrive.
     await document.fonts.ready;
