@@ -15,12 +15,16 @@ import (
 // smile, a line that irritates a cross face, one that embarrasses a blush, and
 // one that lowers their spirits a sigh. A line that moves nobody has none.
 // Someone feeling low who's pleased all the same gives a wan smile, never a
-// beam or a laugh (owner, 24 December 2026, from the talk printouts).
+// beam or a laugh (owner, 24 December 2026, from the talk printouts). A tease
+// that lands gets a cheeky face, and pleasure from someone the listener is
+// fond of a fond one. Every emoji is one a terminal font from 2016 on shows:
+// none newer, and none that needs a hidden modifier (owner, 24 December 2026:
+// "some are just squares").
 
-var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_wan", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh"}
+var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_wan", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh", "words-emoji_tease", "words-emoji_fond"}
 
 // emojiList is the list for how the listener took it, or "".
-func (b *Town) emojiList(x Exchange, was face, now SpatialEntity) string {
+func (b *Town) emojiList(x Exchange, speaker string, was face, now SpatialEntity) string {
 	switch {
 	case now.Pleased > was.pleased:
 		low := now
@@ -28,8 +32,14 @@ func (b *Town) emojiList(x Exchange, was face, now SpatialEntity) string {
 		if b.feelsLow(low) {
 			return "emoji_wan" // Glad of it, on a low day (mood_threshold.go).
 		}
+		if x.Statement.Intent == teaseIntent || x.Statement.Intent == "joke" && x.Statement.Topic == "tease" {
+			return "emoji_tease" // Taken in good part.
+		}
 		if isJoke(x.Statement) || x.Delivery == "laugh" {
 			return "emoji_laugh"
+		}
+		if now.Affection[speaker] >= fondLevel {
+			return "emoji_fond"
 		}
 		return "emoji_smile"
 	case now.Irritated > was.irritated:
@@ -55,7 +65,7 @@ func (b *Town) markEmojis(before map[string]face, events []Event) []Event {
 		if ev.Kind != "actors_conversed" || !ok || x.Emoji != "" {
 			continue
 		}
-		list := b.emojiList(x, was, b.Entities[listener])
+		list := b.emojiList(x, ev.ActorID, was, b.Entities[listener])
 		if list == "" || !b.hasWordList(list) {
 			continue
 		}
