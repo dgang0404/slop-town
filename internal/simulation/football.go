@@ -594,7 +594,8 @@ func (b *Town) gatherFootball(id string, tick int64) spatialEffect {
 	playerNear := b.footballFree(player, tick) && b.knowsForTalk(id, player) && b.Entities[player].Kind == Actor
 	if playerNear {
 		at := b.Entities[player].Placement.Cell
-		playerNear = at == b.Entities[id].Placement.Cell || inReach(at, b.Entities[id].Placement.Cell)
+		playerNear = (at == b.Entities[id].Placement.Cell || inReach(at, b.Entities[id].Placement.Cell)) &&
+			(at == spot || inReach(at, spot)) // Near enough the pitch to say yes (answerFootball).
 	}
 	yes, _ := b.footballAnswers(id, tick, true)
 	if len(yes) == 0 && !playerNear {
