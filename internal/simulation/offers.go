@@ -64,7 +64,7 @@ func (b *Town) answerOffer(a, z string, c DialogueChoice) spatialEffect {
 	if c.Line.Topic == walkOutIntent && x.Delivery == "yes" {
 		effect.kind = "walked_out"
 		effect.payload.Body = b.walkOutDidLine(a, z)
-		effect.message += "\n" + effect.payload.Body
+		effect.message += "\n" + b.walkOutToldLine(a, z)
 	}
 	return effect
 }

@@ -166,6 +166,15 @@ func TestWalkOutIsAChoiceSeenAndSaved(t *testing.T) {
 	if numberIn(effect.message) || !strings.Contains(effect.message, "walking out") {
 		t.Fatal(effect.message)
 	}
+	// The player reads "You and …", never their own name; the record others
+	// see keeps both names (owner's read of the talk printouts).
+	if !strings.Contains(effect.message, "You and "+b.personName(other)+" start walking out") || strings.Contains(effect.message, b.personName(player)) ||
+		!strings.Contains(effect.payload.Body, b.personName(player)) {
+		t.Fatal(effect.message, "|", effect.payload.Body)
+	}
+	if got := b.walkOutToldLine(other, player); !strings.HasPrefix(got, "You and "+b.personName(other)) {
+		t.Fatal("the other way round:", got)
+	}
 	line := b.WalkOutSightLine(player, other)
 	if !strings.Contains(line, "walking out together") || numberIn(line) {
 		t.Fatal(line)

@@ -1765,6 +1765,7 @@ INSERT INTO pattern VALUES
  ('walk-out-yes','Yes. {~wo_like}'),
  ('walk-out-no','{~wo_no}'),
  ('walk-out-did','{who} and {other} start walking out together.'),
+ ('walk-out-did-you','You and {other} start walking out together.'),
  ('walk-out-seen','You see {who} and {other} walking out together.'),
  ('walk-out-journal','I saw {who} and {other} walking out together.'),
  ('observed-walk-out','{who} and {other} walking out together'),

@@ -28,7 +28,7 @@ const (
 )
 
 var courtshipPhraseIDs = []string{
-	"walk-out-ask", "walk-out-yes", "walk-out-no", "walk-out-did", "walk-out-seen",
+	"walk-out-ask", "walk-out-yes", "walk-out-no", "walk-out-did", "walk-out-did-you", "walk-out-seen",
 	"walk-out-journal", "observed-walk-out", "fail-walk-out", "walk-out-command-note",
 }
 
@@ -258,6 +258,19 @@ func (b *Town) walkOutDidLine(a, c string) string {
 		map[string]string{"who": b.personName(a), "other": b.personName(c)})
 }
 
+// walkOutToldLine is the same, told to one of the two: the player reads
+// "You and Rhys Danso", never their own name (owner, 24 December 2026, from
+// the talk printouts). Others keep both names (walkOutDidLine).
+func (b *Town) walkOutToldLine(a, c string) string {
+	if c == b.playerID() {
+		a, c = c, a
+	}
+	if a != b.playerID() {
+		return b.walkOutDidLine(a, c)
+	}
+	return b.fillPhrase("walk-out-did-you", "You and {other} start walking out together.", map[string]string{"other": b.personName(c)})
+}
+
 func (b *Town) WalkOutSightLine(a, c string) string {
 	return b.fillPhrase("walk-out-seen", "You see {who} and {other} walking out together.",
 		map[string]string{"who": b.personName(a), "other": b.personName(c)})
@@ -290,7 +303,7 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 
 	x := Exchange{Words: ask, Reply: b.socialLine(other, id, "exclusive-yes"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 	return spatialEffect{kind: "walked_out", payload: EventPayload{Target: other, Dialogue: x, Body: b.walkOutDidLine(id, other)},
-		message:  b.dialogueMessage(x, b.Entities[other].Name) + "\n" + b.walkOutDidLine(id, other),
+		message:  b.dialogueMessage(x, b.Entities[other].Name) + "\n" + b.walkOutToldLine(id, other),
 		entityID: id, entity: actor}, nil
 }
 
@@ -345,7 +358,7 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 
 	x := Exchange{Words: b.socialLine(id, other, "exclusive"), Reply: b.socialLine(other, id, "exclusive-yes"), Statement: SpeechLine{Topic: other, Intent: walkOutIntent, Tone: "warm"}}
 	return spatialEffect{kind: "walked_out", payload: EventPayload{Target: other, Dialogue: x, Body: b.walkOutDidLine(id, other)},
-		message: b.walkOutDidLine(id, other), entityID: id, entity: e}
+		message: b.walkOutToldLine(id, other), entityID: id, entity: e}
 }
 
 func (b *Town) walkOutLines(speaker, listener string) []DialogueChoice {
