@@ -101,6 +101,9 @@ func (c *Coordinator) StageTalk(st TalkStage) (StagedTalk, error) {
 	}
 	c.town.setNature(c.town.playerID(), st.Player)
 	c.town.setNature(staged.With, st.Them)
+	if staged.Second != "" {
+		c.town.setNature(staged.Second, st.Them) // Two of a kind, in a scene of two townsfolk.
+	}
 	if len(st.Past) == 0 {
 		return staged, err
 	}
