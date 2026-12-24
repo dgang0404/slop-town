@@ -96,6 +96,8 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return talkActs[4] // Chat.
 	}
 	switch line.Intent {
+	case WhyIntent:
+		return find(line.Topic) // Why an act has nothing just now, given by the line itself.
 	case "greet", condoleIntent, gravesideIntent:
 		return find("greet")
 	case "ask", AskAboutIntent, missedIntent, askWrongIntent, "notice", "ask_witness", "ask_address", "ask_number", oldDaysIntent, eggIntent, goodsIntent, mindIntent, thingIntent, hobbyAskIntent, askQuietlyIntent, askFoodIntent, showAskIntent:

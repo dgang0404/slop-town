@@ -697,6 +697,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if who := b.companionToSeek(id, townDay(tick)); who != "" {
 		options = append(options, option{seekPrefix + who, []string{needCompany, needAir}})
 	}
+	if who := b.sorryDue(id); who != "" {
+		options = append(options, option{seekPrefix + who, []string{needCompany, needCompany, needCompany}}) // To say sorry again (loops.go).
+	}
 	if friend := b.friendToSeek(id, townDay(tick)); friend != "" {
 		options = append(options, option{seekPrefix + friend, []string{needCompany, needCompany}}) // Someone in particular (seek.go).
 	}

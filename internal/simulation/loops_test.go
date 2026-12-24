@@ -644,3 +644,122 @@ func TestPlanningSomethingTogether(t *testing.T) {
 	}
 	t.Fatal("no plan was ever settled")
 }
+
+// A sorry turned down ("Give me a few days.") is tried again (owner, 24
+// December 2026: "if a line alludes to follow up there needs to be"): not
+// before a seeded wait, then in its own words with its own answers, for a
+// week more; a townsperson goes to find the one they'd said it to; the
+// player, asked to wait, is told why the act is empty; and making up clears
+// it. The same either way round, player or townsfolk.
+func TestASorryTurnedDownIsTriedAgain(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	b := c.town
+	b.now += 2 * minutesPerDay // A row yesterday must fall on a town day of its own.
+	me := b.playerID()
+	var folk []string
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if id := b.TownsfolkID(n); !b.isChild(id) && !b.Entities[id].Dead {
+			folk = append(folk, id)
+		}
+	}
+	fallOut := func(a, z string) {
+		for _, p := range [][2]string{{a, z}, {z, a}} {
+			e := b.Entities[p[0]]
+			e.Rows = setDay(e.Rows, p[1], townDay(b.now)-1)
+			b.Entities[p[0]] = e
+		}
+	}
+	a, z := folk[0], folk[1]
+	fallOut(a, z)
+	if _, ok := b.sorryChoice(a, z); !ok {
+		t.Fatal("no sorry the day after a row")
+	}
+	b.turnedDown(a, z)
+	today, again := townDay(b.now), b.Entities[a].SorryAgain[z]
+	if again <= today || again > today+3 {
+		t.Fatal("the wait isn't a few days:", today, again)
+	}
+	if _, ok := b.sorryChoice(a, z); ok || b.sorryDue(a) != "" {
+		t.Fatal("asked to wait, they could say sorry again the same day")
+	}
+	if !b.freshRow(z, a) {
+		t.Fatal("the row doesn't stand while they wait")
+	}
+	start := b.now
+	b.now += (again - today) * minutesPerDay
+	sorry, ok := b.sorryChoice(a, z)
+	if !ok || b.sorryDue(a) != z {
+		t.Fatal("the day they may try again, they can't")
+	}
+	if !slices.Contains(b.wordList("row_sorry_again"), sorry.Words) {
+		t.Fatal("said again, but not in words for a second try:", sorry.Words)
+	}
+	x := b.loopTalk(a, z, sorry).payload.Dialogue
+	t.Log("again:", x.Words, "/", x.Reply)
+	if !slices.Contains(b.wordList("row_sorry_again_yes"), x.Reply) && !slices.Contains(b.wordList("row_sorry_again_no"), x.Reply) {
+		t.Fatal("the answer doesn't fit a second try:", x.Reply)
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	fallOut(a, z)
+	b.turnedDown(a, z)
+	b.now += (b.Entities[a].SorryAgain[z] - townDay(b.now) + rowDays + 1) * minutesPerDay
+	if _, ok := b.sorryChoice(a, z); ok {
+		t.Fatal("a sorry can still be said long after the week to try in")
+	}
+	b.madeUp(a, z)
+	if b.Entities[a].SorryAgain != nil {
+		t.Fatal("making up didn't clear the sorry to say again")
+	}
+	b.now = start
+
+	// The player turns a townsperson's sorry down: they come back to say it.
+	y := folk[2]
+	fallOut(y, me)
+	said, ok := b.sorryChoice(y, me)
+	if !ok {
+		t.Fatal("no sorry to the player")
+	}
+	b.loopTalk(y, me, said)
+	answers := b.sorryAnswers(me, y)
+	if len(answers) != 2 {
+		t.Fatal("no answers to the sorry:", answers)
+	}
+	b.loopTalk(me, y, answers[1])
+	back, waiting := b.Entities[y].SorryAgain[me]
+	if !waiting {
+		t.Fatal("turned down by the player, they won't try again")
+	}
+	b.now += (back - townDay(b.now)) * minutesPerDay
+	if b.sorryDue(y) != me {
+		t.Fatal("they don't mean to find the player to say it again")
+	}
+	effect, ok := b.sorryVisit(y, me) // Found (seek.go).
+	if !ok {
+		t.Fatal("found, they don't say sorry again")
+	}
+	if effect.kind != "actors_conversed" || effect.payload.Verdict != seekForSorry || !slices.Contains(b.wordList("row_sorry_again"), effect.payload.Dialogue.Words) || !strings.Contains(effect.payload.Body, effect.payload.Dialogue.Words) {
+		t.Fatal("found, they didn't say sorry again:", effect.kind, effect.payload.Verdict, effect.payload.Body)
+	}
+	t.Log("came back:", effect.payload.Body)
+	if answers := b.sorryAnswers(me, y); len(answers) != 2 || !slices.Contains(b.wordList("row_sorry_again_yes"), answers[0].Words) {
+		t.Fatal("the player can't answer the second try in its own words:", answers)
+	}
+
+	// The player, asked to wait, is told so under Apologise.
+	w := folk[3]
+	fallOut(me, w)
+	b.turnedDown(me, w)
+	menu := b.OpeningChoices(b.loopChoices(me, w))
+	i := slices.IndexFunc(menu, func(c DialogueChoice) bool {
+		return c.Line.Intent == WhyIntent && c.Words == "They asked you to give them a few days."
+	})
+	if i < 0 || menu[i].Group != b.phrase("talk-act-apologise", "Apologise…") {
+		t.Fatal("asked to wait, the player isn't told why there's no sorry:", menu)
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -595,7 +595,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + e.Payload.Body // alarm.go
 				stopped(StoppedByDanger, e.Payload.Body)
 			}
-			if e.Payload.Target == actorID && (e.Kind == CameToSee || e.Kind == "actors_conversed" && e.Payload.Verdict == seekForChat) {
+			if e.Payload.Target == actorID && (e.Kind == CameToSee || e.Kind == "actors_conversed" && (e.Payload.Verdict == seekForChat || e.Payload.Verdict == seekForSorry)) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
 				stopped(StoppedByPerson, e.Payload.Body)

@@ -106,7 +106,8 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 	"words-row_sorry_apology", "words-row_sorry_apology_yes", "words-row_sorry_apology_no",
 	"words-row_sorry_forgive", "words-row_sorry_forgive_yes", "words-row_sorry_forgive_no",
 	"words-row_sorry_mend", "words-row_sorry_mend_yes", "words-row_sorry_mend_no",
-	"words-row_sorry_miss", "words-row_sorry_miss_yes", "words-row_sorry_miss_no"}
+	"words-row_sorry_miss", "words-row_sorry_miss_yes", "words-row_sorry_miss_no",
+	"words-row_sorry_again", "words-row_sorry_again_yes", "words-row_sorry_again_no"}
 
 // loopListIDs are every loop kind's word lists, for laterPhraseIDs.
 func loopListIDs() []string {
@@ -357,6 +358,8 @@ func (b *Town) loopChoices(id, other string) []DialogueChoice {
 	var choices []DialogueChoice
 	if c, ok := b.sorryChoice(id, other); ok {
 		choices = append(choices, c)
+	} else if again, ok := b.Entities[id].SorryAgain[other]; ok && id == b.playerID() && townDay(b.now) < again && b.freshRow(id, other) {
+		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "apologise", Intent: WhyIntent}, Words: b.phrase("talk-why-apologise-wait", "They asked you to give them a few days.")}) // Under Apologise (opening_menu.go).
 	}
 	for _, kind := range loopOrder {
 		if b.mayOpen(kind, id, other) && b.hasWordList(loopKinds[kind].words+"open") { // A save made before a kind's words has none to say (owner, 22 December 2026: "gossip open" was shown).
@@ -703,6 +706,9 @@ var sorryKinds = []string{"apology", "forgive", "mend", "miss"}
 // sorry itself, "_yes" or "_no" for the answer. The kind is seeded by the
 // sorry, so the sorry and its answer always share one.
 func (b *Town) sorryList(key, part string) string {
+	if strings.Contains(key, "/again/") {
+		return "row_sorry_again" + part // Said again, after being asked to wait.
+	}
 	kind := sorryKinds[seededSample(b.Seed, "sorry-kind/"+key, 0)%uint64(len(sorryKinds))]
 	return "row_sorry_" + kind + part
 }
@@ -711,16 +717,76 @@ func (b *Town) sorryList(key, part string) string {
 // still be made up in.
 func (b *Town) freshRow(id, other string) bool {
 	day, fellOut := b.Entities[id].Rows[other]
-	return fellOut && townDay(b.now)-day <= rowDays
+	return fellOut && townDay(b.now)-b.rowOpenFrom(id, other, day) <= rowDays
+}
+
+// Asked to wait (owner, 24 December 2026: "if a line alludes to follow up
+// there needs to be"). A sorry turned down ("Give me a few days.") is kept
+// by the one who said it, with the day they may try again: a seeded wait of
+// a few days. Not before, and from then a week more to try in, the same
+// week a row stays to be made up in. A sorry said again comes in its own
+// words, and a townsperson goes to find them to say it (seek.go). The same
+// for the player and the townsfolk, either side.
+var sorryWait = seededNumber{"sorry wait", 1, 3} // Town days someone asked to wait leaves it before trying again.
+
+// rowOpenFrom is the day a row's week to make it up in runs from: the row,
+// or a sorry turned down since, on either side.
+func (b *Town) rowOpenFrom(id, other string, day int64) int64 {
+	if again, ok := b.Entities[id].SorryAgain[other]; ok {
+		day = max(day, again)
+	}
+	if again, ok := b.Entities[other].SorryAgain[id]; ok {
+		day = max(day, again)
+	}
+	return day
+}
+
+// sorryKey is the key a sorry for a row is worded and checked by: a sorry
+// said again has its own, so it's said in other words.
+func (b *Town) sorryKey(id, other string, day int64) string {
+	key := fmt.Sprintf("sorry/%s/%s/%d", id, other, day)
+	if again, ok := b.Entities[id].SorryAgain[other]; ok {
+		key += fmt.Sprintf("/again/%d", again)
+	}
+	return key
+}
+
+// turnedDown keeps a sorry turned down: the one who said it may try again
+// after a seeded wait.
+func (b *Town) turnedDown(id, other string) {
+	e := b.Entities[id]
+	next := maps.Clone(e.SorryAgain)
+	if next == nil {
+		next = map[string]int64{}
+	}
+	next[other] = townDay(b.now) + int64(b.numberOf(id, sorryWait))
+	e.SorryAgain = next
+	b.Entities[id] = e
+}
+
+// sorryDue is someone this townsperson said sorry to, was asked to wait,
+// and may now try again with, or "".
+func (b *Town) sorryDue(id string) string {
+	for _, other := range slices.Sorted(maps.Keys(b.Entities[id].SorryAgain)) {
+		if o := b.Entities[other]; !o.Dead && !o.Gone && o.Kind == Actor {
+			if _, ok := b.sorryChoice(id, other); ok {
+				return other
+			}
+		}
+	}
+	return ""
 }
 
 // sorryChoice is saying sorry for a row, on a later day within a week.
 func (b *Town) sorryChoice(id, other string) (DialogueChoice, bool) {
 	day, fellOut := b.Entities[id].Rows[other]
-	if !fellOut || townDay(b.now) <= day || townDay(b.now)-day > rowDays {
+	if !fellOut || townDay(b.now) <= day || townDay(b.now)-b.rowOpenFrom(id, other, day) > rowDays {
 		return DialogueChoice{}, false
 	}
-	key := fmt.Sprintf("sorry/%s/%s/%d", id, other, day)
+	if again, ok := b.Entities[id].SorryAgain[other]; ok && townDay(b.now) < again {
+		return DialogueChoice{}, false // Asked to give it a few days.
+	}
+	key := b.sorryKey(id, other, day)
 	return DialogueChoice{Line: SpeechLine{Topic: loopTopic + "sorry", Intent: "personal", Tone: "plain"}, Words: b.loopWords(b.sorryList(key, ""), key, 0, map[string]string{})}, true
 }
 
@@ -738,6 +804,8 @@ func (b *Town) sorryTalk(id, other string, c DialogueChoice) spatialEffect {
 		b.Entities[id] = e
 		if c.Line == MakeUpYesLine {
 			b.madeUp(id, other)
+		} else {
+			b.turnedDown(other, id) // They may try again in a few days.
 		}
 		effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
 		effect.entity = b.Entities[id]
@@ -747,7 +815,7 @@ func (b *Town) sorryTalk(id, other string, c DialogueChoice) spatialEffect {
 	if !fellOut {
 		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
 	}
-	key := fmt.Sprintf("sorry/%s/%s/%d", id, other, day)
+	key := b.sorryKey(id, other, day)
 	words := b.loopWords(b.sorryList(key, ""), key, 0, map[string]string{})
 	if other == b.playerID() { // The player answers in their own words.
 		p := b.Entities[other]
@@ -763,6 +831,8 @@ func (b *Town) sorryTalk(id, other string, c DialogueChoice) spatialEffect {
 	if b.check("loop/sorry/"+key, uint64(townDay(b.now)), loopTarget, modifier(b.Entities[other].Warm), bonus) {
 		x.Reply = b.loopWords(b.sorryList(key, "_yes"), key, 0, map[string]string{})
 		b.madeUp(id, other)
+	} else {
+		b.turnedDown(id, other) // Asked to wait: they may try again in a few days.
 	}
 	effect := b.socialEffect(id, other, x)
 	effect.entity = b.Entities[id]
@@ -785,6 +855,14 @@ func (b *Town) sorryAnswers(id, other string) []DialogueChoice {
 func (b *Town) madeUp(id, other string) {
 	for _, p := range [][2]string{{id, other}, {other, id}} {
 		e := b.Entities[p[0]]
+		if _, ok := e.SorryAgain[p[1]]; ok {
+			next := maps.Clone(e.SorryAgain)
+			delete(next, p[1])
+			if len(next) == 0 {
+				next = nil
+			}
+			e.SorryAgain = next
+		}
 		if _, ok := e.Rows[p[1]]; ok {
 			next := maps.Clone(e.Rows)
 			delete(next, p[1])
@@ -792,8 +870,8 @@ func (b *Town) madeUp(id, other string) {
 				next = nil
 			}
 			e.Rows = next
-			b.Entities[p[0]] = e
 		}
+		b.Entities[p[0]] = e
 		b.warmTo(p[0], p[1])
 	}
 }
@@ -816,6 +894,15 @@ func validHaggled(b *Town, id string, h *Haggled) error {
 	}
 	if b.businessOn(h.Shop) == nil || h.Ware == "" || h.Day < 1 || h.Off < haggleOff || h.Off > loopDeep*haggleOff {
 		return fmt.Errorf("invalid haggled price kept by %q", id)
+	}
+	return nil
+}
+
+func validSorryAgain(b *Town, id string, again map[string]int64) error {
+	for other, day := range again {
+		if _, ok := b.Entities[other]; !ok || other == id || day < 1 {
+			return fmt.Errorf("invalid sorry to say again kept by %q", id)
+		}
 	}
 	return nil
 }

@@ -206,6 +206,7 @@ const (
 	seekForNews   = "news"   // Why they came: to share news…
 	seekForFavour = "favour" // …to ask a favour…
 	seekForChat   = "chat"   // …or just to see how they are.
+	seekForSorry  = "sorry"  // To say sorry again, once asked to wait (loops.go).
 )
 
 // Seeded: each draws its own (seeded_number.go).
@@ -221,6 +222,8 @@ func cameAbout(why string) SpeechLine {
 		return HelpLine
 	case seekForChat:
 		return greetingLine
+	case seekForSorry:
+		return MakeUpYesLine // Theirs to answer.
 	}
 	return NewsLine
 }
@@ -281,6 +284,10 @@ func (b *Town) seekOuting(scope Scope, id string, e SpatialEntity, target string
 		b.growClose(id, target, day) // courtship.go
 		e = b.Entities[id]
 		e.VisitedDay, e.VisitUntil = day, tick+b.visitLength(id, day)
+		b.Entities[id] = e
+		if effect, ok := b.sorryVisit(id, target); ok {
+			return effect, true
+		}
 		if !b.isTownsfolk(target) && b.Entities[target].aware() {
 			words, why := b.cameToSeeWords(scope, id, target)
 			return spatialEffect{kind: CameToSee, payload: EventPayload{Target: target, Body: words, Verdict: why}, entityID: id, entity: e, message: words}, true
@@ -359,6 +366,23 @@ func (b *Town) cameToSeeWords(scope Scope, id, target string) (words, why string
 	return b.fillPhrase("seek-chat", name+" comes up to you. “There you are. Thought I'd see how you were.”", vars), seekForChat
 }
 
+// sorryVisit is saying sorry again on finding the one they came to see, if
+// they'd been asked to wait and may now try again (loops.go). The player
+// is told who came up to them and what they said, and answers it.
+func (b *Town) sorryVisit(id, target string) (spatialEffect, bool) {
+	c, ok := b.sorryChoice(id, target)
+	if !ok || !b.Entities[target].aware() {
+		return spatialEffect{}, false
+	}
+	effect := b.sorryTalk(id, target, c)
+	if !b.isTownsfolk(target) {
+		name := capitalize(b.called(id))
+		effect.payload.Verdict = seekForSorry
+		effect.payload.Body = b.fillPhrase("seek-sorry", name+" comes up to you. “"+effect.payload.Dialogue.Words+"”", map[string]string{"name": name, "words": effect.payload.Dialogue.Words})
+	}
+	return effect, true
+}
+
 // cameToSee reports whether this townsperson came looking for the other
 // today, found them, and is still with them.
 func (b *Town) cameToSee(id, other string, tick int64) bool {
@@ -379,7 +403,7 @@ func (b *Town) hasNewsFor(scope Scope, id, target string) bool {
 }
 
 var seekPhraseIDs = []string{"seek-favour-shy", "seek-favour", "seek-news-warm", "seek-news-outgoing", "seek-news-shy", "seek-news",
-	"seek-chat-warm", "seek-chat-outgoing", "seek-chat-shy", "seek-chat", "seek-greet-back"}
+	"seek-chat-warm", "seek-chat-outgoing", "seek-chat-shy", "seek-chat", "seek-greet-back", "seek-sorry"}
 
 // Friends seek each other out (the owner's decision, 13 December 2026). In
 // a sized town, people from different homes met about once a week, so a
