@@ -81,7 +81,7 @@ var talkScenes = []talkScene{
 	{"at-the-pub", "An evening at the pub", 20, simulation.TalkStage{Where: "pub", Liking: 6, Mood: 1, Player: simulation.Nature{Outgoing: 8}, Them: simulation.Nature{Outgoing: 7}, Past: []string{simulation.PastComic}},
 		[]string{"talk", "say ~greet/", "talk", "say ~joke/", "talk", "say ~personal/loop/tale/open", "loop tale 5", "talk", "open tease|tale|gossip 3", "talk", "open gossip|catch|tale 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"on-the-field", "Looking for bugs on the field", 16, simulation.TalkStage{Where: "field", Liking: 5},
-		[]string{"look for bugs", "talk", "say ~greet/", "talk", "say ~ask/sounds", "look for bugs", "talk", "say? ~ask/news/", "talk", "say ~personal/loop/plan/open", "loop plan 3", "look for bugs", "talk", "open tale|catch|plan 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
+		[]string{"look for bugs", "talk", "say ~greet/", "talk", "say ~ask/sounds", "look for bugs", "talk", "say? ~ask/news/", "talk", "open plan|catch|tale 3", "look for bugs", "talk", "say? ~ask_about/town", "talk", "say? ~joke/dry", "talk", "say? ~ask/condition/", "talk", "open tale|plan|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"a-lie", "A lie told", 11, simulation.TalkStage{Liking: 5, Trust: 6, Pick: 6, Player: simulation.Nature{Warm: 6, Charm: 6}, Past: []string{simulation.PastSeen}},
 		[]string{"talk", "say ~greet/", "talk", "say ~lie_saw/", "talk", "say ~ask/condition/gently", "talk", "say? ~ask/news/", "talk", "open gossip|catch|tale 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"a-warning", "A warning", 13, simulation.TalkStage{Liking: 6, Trust: 5, Pick: 7, Them: simulation.Nature{Warm: 7}, Past: []string{simulation.PastWary}},
@@ -183,6 +183,10 @@ type scriptReader struct {
 	waited  int                                // Waits an "until" step has taken.
 	walks   int                                // Times the player walked over to them, there and then out of reach.
 }
+
+// stageLater is how many hours after its own a scene may start, if
+// nobody fits at first.
+const stageLater = 2
 
 // walksMost is how often a scene walks over to someone across the way
 // before taking it that they've gone.
@@ -457,7 +461,9 @@ func playTalkScene(sc talkScene, seed int64, adultDir string) (string, error) {
 	var heading strings.Builder
 	stageHook = func(c *simulation.Coordinator, player string) error {
 		scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
-		day, last := 1, -1
+		day, last, at := 1, -1, sc.hour
+		var staged simulation.StagedTalk
+	staging:
 		for turn := 0; ; turn++ {
 			scene, err := c.Scene(player)
 			if err != nil {
@@ -468,18 +474,22 @@ func playTalkScene(sc talkScene, seed int64, adultDir string) (string, error) {
 				day++ // Past midnight.
 			}
 			last = atoi(hour)
-			if day >= max(1, sc.day) && last >= sc.hour {
-				break
+			if day >= max(1, sc.day) && last >= at {
+				var err error
+				staged, err = c.StageTalk(sc.stage)
+				switch {
+				case err == nil:
+					break staging
+				case !errors.Is(err, simulation.ErrNobodyToStage) || at >= sc.hour+stageLater:
+					return err
+				}
+				at++ // Nobody fits yet: an hour on, someone may.
 			}
 			if turn > 24*60*max(1, sc.day) {
 				return errors.New("the hour never came")
 			}
 			p := simulation.Proposal{Scope: scope, Version: 1, RequestID: fmt.Sprintf("talk-wait-%d", turn), Action: simulation.ActionWait}
 			c.SubmitTurn(player, p)
-		}
-		staged, err := c.StageTalk(sc.stage)
-		if err != nil {
-			return err
 		}
 		scene, err := c.Scene(player)
 		if err != nil {
