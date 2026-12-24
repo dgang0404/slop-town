@@ -408,3 +408,4 @@ INSERT INTO place_in_setting(setting, kind) VALUES
  ('garden-town','confectionery'),
  ('garden-town','cookhouse'),
  ('garden-town','restaurant');
+

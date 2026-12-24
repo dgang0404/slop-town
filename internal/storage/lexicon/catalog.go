@@ -725,7 +725,32 @@ func (c *wordIndex) readSettings(ctx context.Context, conn *sql.Conn) error {
 		f.Places = strings.Fields(kinds)
 		c.settings[i].Flavours = append(c.settings[i].Flavours, f)
 	}
-	return flavours.Err()
+	if err := flavours.Err(); err != nil {
+		return err
+	}
+	roles, err := conn.QueryContext(ctx, `SELECT setting,kind,role,name FROM role_in_setting ORDER BY setting,kind,role`)
+	if err != nil {
+		return err
+	}
+	defer roles.Close()
+	for roles.Next() {
+		var id, kind, role, name string
+		if err := roles.Scan(&id, &kind, &role, &name); err != nil {
+			return err
+		}
+		i, ok := index[id]
+		if !ok {
+			return fmt.Errorf("role name in unknown setting %q", id)
+		}
+		if c.settings[i].Roles == nil {
+			c.settings[i].Roles = map[string]map[string]string{}
+		}
+		if c.settings[i].Roles[kind] == nil {
+			c.settings[i].Roles[kind] = map[string]string{}
+		}
+		c.settings[i].Roles[kind][role] = name
+	}
+	return roles.Err()
 }
 
 func (c *wordIndex) readRegionPlaces(ctx context.Context, conn *sql.Conn) error {

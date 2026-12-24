@@ -248,8 +248,8 @@ The town has 61 helpers in 18 roles, from shop assistants (12) and apprentices (
 
 Not yet:
 - roles with their own hours (a night porter, an early worker);
-- roles named for the setting (a colony's med bay has a medic as keeper, but still "nurses");
-- roles doing different things at work.
+- roles named for the setting (a colony's med bay has a medic as keeper, but still "nurses") — built 23 December 2026, below;
+- roles doing different things at work — built since, by `role_work`.
 
 The ERD has 30 tables.
 
@@ -626,4 +626,10 @@ The owner's order: step 6's leftovers straight after step 5 closed, then step 9'
 - **One village couldn't be made (fixed, 23 December 2026).** Seed 217's village (7 people) has a builder's yard as the workplace, with 5 posts. The families leave enough grown-ups for the workplace's posts and two more, but the law was picked first and wanted more officers than two, so the yard came up short ("a town of 7 hasn't enough grown-ups for the builders-yard's 5 posts"; it failed on `main` too). The law now takes officers only from the grown-ups the workplace's posts leave over (`law.go`). That changes only towns that couldn't be made before. 400 village seeds now all make a town. Test: `TestASmallVillageStaffsItsWorkplaceBeforeTheLaw`. Short tests for `internal/simulation` and `cmd/sloptown` pass.
 - **Working together's last two (built).** A slow hour turns into a chat, and a carrier from another trade drops in for a word ([follow-ups](follow-ups.md#part-1-work-together-built-21-december-2026)).
 - **Checked: roles doing different things at work.** Built since step 2's "Not yet": each role has its own task by `role_work`, and a workplace's posts a second one by the door.
-- **Roles named for the setting (owner, 23 December 2026, by the question tool: build it now).** A colony's surgery is a med bay kept by a medic, but its helpers were still "nurses". Each role gets its own name in each setting where it differs, shown wherever the role is said (careers, menus, the jobs list), while the role underneath stays the same, so its work doesn't change.
+- **Roles named for the setting (built; owner, 23 December 2026, by the question tool: build it now).** A colony's surgery is a med bay kept by a medic, but its helpers were still "nurses". A new table, `role_in_setting` (`role_names.sql`, made last since some places join a setting in later files), names 86 roles in the five settings other than the present day, where the name differs. Some examples:
+  - a colony's med techs and intake clerks;
+  - a garden town's solar fitters and bike couriers;
+  - the twenties' and fifties' firemen and chemist's assistants;
+  - an after-the-floods town's glass menders and swap clerks.
+  The town keeps its setting's names with the save (`RoleNames`), and says them in careers, contracts and what anyone knows of someone's work (`roles.go`, `roleName`). The role underneath, and so its work and the yard's trades, stays the same. The terminal's `jobs` listing, a tool for checking the catalog, keeps the catalog's role names. Test: `TestRolesAreNamedForTheSetting`.
+  - Not done: names by region (a Midwest town's shop assistants are still shop assistants, though its places have Midwest names). That would be a second table of the same shape, if wanted.

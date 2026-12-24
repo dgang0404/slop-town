@@ -389,6 +389,7 @@ type Town struct {
 	Arrival              *Arrival                       `json:",omitempty"` // Why the player is in town (player_identity.go).
 	PackPlaces           []string                       `json:",omitempty"` // The places packs add, put early on the street (street_business.go).
 	PlaceRoles           map[string][]catalog.PlaceRole `json:",omitempty"` // Who works at each kind of place besides its keeper (roles.go).
+	RoleNames            map[string]map[string]string   `json:",omitempty"` // What those roles are called in the town's setting, where it differs (roles.go).
 	InteriorID           string
 	InteriorKind         string                       `json:",omitempty"`
 	InteriorName         string                       `json:",omitempty"` // What the workplace is called in its setting, if not its kind (piece 6).

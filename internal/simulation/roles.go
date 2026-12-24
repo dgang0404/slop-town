@@ -44,6 +44,16 @@ func (b *Town) assignRoles() {
 	}
 }
 
+// roleName is what a role at a kind of place is called in the town's
+// setting: a colony's nurses are med techs (owner, 23 December 2026). Only
+// the name changes; the role underneath does the same work.
+func (b *Town) roleName(kind, role string) string {
+	if name := b.RoleNames[kind][role]; name != "" {
+		return name
+	}
+	return role
+}
+
 // roleOf is a helper's role at a place, or "" for its keeper and anyone
 // hired before there were roles.
 func roleOf(bz *Business, id string) string {
@@ -54,6 +64,13 @@ func roleOf(bz *Business, id string) string {
 }
 
 func (b *Town) validRoles() error {
+	for kind, names := range b.RoleNames {
+		for role, name := range names {
+			if kind == "" || role == "" || !plainText(name, 40) {
+				return fmt.Errorf("invalid name %q for the %s's %q", name, kind, role)
+			}
+		}
+	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		if len(bz.Roles) == 0 {

@@ -49,7 +49,7 @@ func (b *Town) listJobs() {
 }
 func (b *Town) jobTitle(j Contract) string {
 	if z := b.businessOn(j.Floor); z != nil {
-		return j.Role + " at the " + b.shopName(z)
+		return b.roleName(z.Kind, j.Role) + " at the " + b.shopName(z)
 	}
 	return j.Role
 }

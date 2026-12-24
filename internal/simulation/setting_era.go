@@ -4,6 +4,7 @@ package simulation
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
@@ -91,6 +92,12 @@ func (b *Town) inSetting(setup TownSetup, kinds []BusinessKind) ([]BusinessKind,
 			k.Job = p.Job
 		}
 		kept = append(kept, k)
+		if names := s.Roles[p.Kind]; len(names) > 0 {
+			if b.RoleNames == nil {
+				b.RoleNames = map[string]map[string]string{}
+			}
+			b.RoleNames[p.Kind] = maps.Clone(names) // roles.go
+		}
 	}
 	if len(kept) == 0 {
 		return nil, fmt.Errorf("setting %q has no places", s.ID)

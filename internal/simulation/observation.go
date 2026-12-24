@@ -800,7 +800,11 @@ func (b *Town) workRole(id string) string {
 		return "the " + b.kindOf(bz).Job + " at the " + b.shopName(bz)
 	}
 	if h := b.handOf(id); h != nil {
-		return indefinite(h.Role) + " " + h.Role + " at the " + b.Workplace() // “an apprentice” (staff.go)
+		role := h.Role
+		if bz := b.workplaceEntry(); bz != nil {
+			role = b.roleName(bz.Kind, role)
+		}
+		return indefinite(role) + " " + role + " at the " + b.Workplace() // “an apprentice” (staff.go)
 	}
 	return ""
 }

@@ -310,7 +310,7 @@ func (b *Town) Career(id string) string {
 	if bz := b.workplaceOf(id); bz != nil {
 		k := b.kindOf(bz)
 		if role := roleOf(bz, id); role != "" {
-			return role + " at the " + k.Name // roles.go
+			return b.roleName(bz.Kind, role) + " at the " + k.Name // roles.go
 		}
 		return k.Job + " at the " + k.Name
 	}
@@ -318,7 +318,7 @@ func (b *Town) Career(id string) string {
 		return b.PlayerJob + " at the " + b.Workplace() // player_job.go
 	}
 	if bz := b.workplaceEntry(); bz != nil && worksAt(bz, id) { // Its posts and hands, by the same rule (workplace_staff.go).
-		return cmp.Or(roleOf(bz, id), bz.Job) + " at the " + b.Workplace()
+		return cmp.Or(b.roleName(bz.Kind, roleOf(bz, id)), bz.Job) + " at the " + b.Workplace()
 	}
 	return ""
 }

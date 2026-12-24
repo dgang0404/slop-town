@@ -132,6 +132,9 @@ type Setting struct {
 	OldestLeast, OldestMost int
 	Places                  []SettingPlace
 	Flavours                []Flavour // What kind of town it can be within the setting.
+	// What a place's roles are called in the setting, by kind of place and
+	// role, where it differs: a colony's nurses are med techs.
+	Roles map[string]map[string]string
 }
 
 // Flavour is what kind of town it is within its setting, such as a harbour
