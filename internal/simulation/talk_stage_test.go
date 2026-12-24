@@ -33,6 +33,17 @@ func TestStagingATalk(t *testing.T) {
 	if pair.Second == "" || b.Entities[pair.With].Affection[pair.Second] != 7 || near(b.Entities[pair.With].Placement.Cell, b.Entities[pair.Second].Placement.Cell) != 1 {
 		t.Fatal("pair", pair)
 	}
+	// Strangers have never met: neither greets the other as someone known (dialogue.go), so never "good to see you".
+	met, err := c.StageTalk(TalkStage{Where: PlaceStreet, Strangers: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.knowsGreeting(met.With, me) || b.knowsGreeting(me, met.With) || b.likes(met.With, me) {
+		t.Fatal("staged strangers know each other:", met.With)
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // near is how many squares apart two squares on one floor are, along the

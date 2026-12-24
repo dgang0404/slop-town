@@ -44,7 +44,7 @@ type talkScene struct {
 // the terminal has just shown, as a player would.
 
 var talkScenes = []talkScene{
-	{"strangers", "Two strangers on the street", 10, simulation.TalkStage{Where: simulation.PlaceStreet, Liking: 3},
+	{"strangers", "Two strangers on the street", 10, simulation.TalkStage{Where: simulation.PlaceStreet, Strangers: true},
 		[]string{"talk", "say Greet", "talk", "say Chat", "talk", "say Ask", "wait", "bye"}},
 	{"old-friends", "Old friends meet", 11, simulation.TalkStage{Liking: 9, Trust: 8, Mood: 2, Pick: 1},
 		[]string{"talk", "say Greet 3", "talk", "say Chat", "talk", "say Joke", "talk", "say Confide", "wait", "bye"}},

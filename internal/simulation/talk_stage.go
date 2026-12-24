@@ -4,6 +4,7 @@ package simulation
 import (
 	"errors"
 	"maps"
+	"slices"
 )
 
 // The talk printouts (docs/plans/talk-printouts.md, roadmap step 10): short
@@ -24,6 +25,10 @@ type TalkStage struct {
 	Drawn  int    // How drawn to each other they are, 1 to 10; 0 leaves it.
 	Row    bool   // They fell out yesterday.
 	Pair   bool   // Two townsfolk who talk to each other, with the player standing by.
+	// Strangers: the two have never met. Someone who isn't family, a friend
+	// or a regular of the player's, and neither knows the other from before;
+	// Liking and Trust are left unset, as between people who've never met.
+	Strangers bool
 }
 
 // StagedTalk is who a scene is with, and where.
@@ -48,6 +53,9 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		e := b.Entities[id]
 		if id == player || e.Kind != Actor || b.homeOf(id) == nil || e.Asleep || e.Dead || e.Gone || e.Placement.HolderID != "" {
 			return false
+		}
+		if st.Strangers && (b.isFamily(id, player) || e.Bonds[player].Rank > 0 || b.Entities[player].Bonds[id].Rank > 0 || b.regulars(id, player) || b.introducedTo(id, player) || b.introducedTo(player, id)) {
+			return false // Someone they'd know however the town began.
 		}
 		kind := b.placeKind(e.Placement.Cell)
 		switch st.Where {
@@ -104,7 +112,34 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 	}
 	b.putForTalk(player, mine)
 	b.stageFeelings(with, player, st)
+	if st.Strangers {
+		b.unmeet(with, player)
+	}
 	return staged, nil
+}
+
+// unmeet makes two people strangers: neither knew the other before the
+// town began, and neither has feelings for the other yet.
+func (b *Town) unmeet(a, z string) {
+	for _, pair := range [][2]string{{a, z}, {z, a}} {
+		e := b.Entities[pair[0]]
+		e.KnownBefore = slices.DeleteFunc(slices.Clone(e.KnownBefore), func(id string) bool { return id == pair[1] })
+		if len(e.KnownBefore) == 0 {
+			e.KnownBefore = nil
+		}
+		e.Affection, e.Trust = maps.Clone(e.Affection), maps.Clone(e.Trust)
+		delete(e.Affection, pair[1])
+		delete(e.Trust, pair[1])
+		if len(e.Affection) == 0 {
+			e.Affection = nil // None at all is kept as none (affection.go).
+		}
+		if len(e.Trust) == 0 {
+			e.Trust = nil
+		}
+		e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, pair[1], b.affectionStepOf(pair[0]))
+		e.TrustFade = b.renewed(e.TrustFade, e.Trust, pair[1], b.trustStepOf(pair[0]))
+		b.Entities[pair[0]] = e
+	}
 }
 
 // besideSquare is a floor square next to a square, not one of those taken.
@@ -136,18 +171,23 @@ func (b *Town) stageFeelings(a, z string, st TalkStage) {
 		if st.Liking > 0 {
 			e.Affection = maps.Clone(e.Affection)
 			e.Affection = setTo(e.Affection, pair[1], st.Liking)
+			e.AffectionFade = b.renewed(e.AffectionFade, e.Affection, pair[1], b.affectionStepOf(pair[0])) // Its own while before it fades (fading.go).
 		}
 		if st.Trust != 0 {
 			e.Trust = setTo(maps.Clone(e.Trust), pair[1], st.Trust)
+			e.TrustFade = b.renewed(e.TrustFade, e.Trust, pair[1], b.trustStepOf(pair[0]))
 		}
 		if st.Drawn > 0 {
 			e.DrawnTo = setTo(maps.Clone(e.DrawnTo), pair[1], st.Drawn)
 		}
 		if st.Row {
-			e.Rows = setDay(e.Rows, pair[1], townDay(b.now)-1)
+			e.Rows = setDay(e.Rows, pair[1], max(1, townDay(b.now)-1)) // Yesterday, or the first day.
 		}
 		if pair[0] == a {
-			e.Mood = max(-3, min(3, st.Mood))
+			e.Mood, e.MoodFade = max(-3, min(3, st.Mood)), 0
+			if e.Mood != 0 {
+				e.MoodFade = b.moodStepFor(pair[0], e.Mood) // Its own while before it eases (mood.go).
+			}
 		}
 		b.Entities[pair[0]] = e
 	}
