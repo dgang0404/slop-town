@@ -928,13 +928,15 @@ For separate shots, try leaving a short trace of the first impact until the pair
 
 The five grades in the monster list just group the 30 slops by toughness. Each row covers one creature of each of the six kinds. Health and shield are already agreed. The stats, skills and experience (XP) below are a first proposal. The shield and hit counts describe shielded kinds. Creatures with slop magic have zero shield at every grade. **Water and ice slops get their kind's gift** (owner, 24 December 2026): a water slop has 3 more health and an ice slop 3 more shield than its row, at every grade. So a grade 1 water Swarmer or ice Ambusher takes three hits rather than two, and the Behemoth 25 rather than 24. The last column assumes clean neutral hits for 4 with no healing or potion use.
 
-| Slop | Shield | Health | Strength and intellect | Coordination and perception | Fighting and magic | XP | Hits to beat |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1, common | 3 | 3 | 2–4 | 2–4 | 0–1 | 1 | 2 |
-| 2 | 6 | 6 | 3–5 | 3–5 | 1–3 | 3 | 3 |
-| 3 | 12 | 12 | 4–6 | 4–6 | 3–5 | 12 | 6 |
-| 4 | 24 | 24 | 5–7 | 5–7 | 5–7 | 120 | 12 |
-| 5, rare boss | 48 | 48 | 6–8 | 6–8 | 7–9 | 1,200 | 24 |
+| Slop | Shield | Health | Strength and intellect | Coordination and perception | Fighting and magic | XP | Hits to beat | Water or ice | Slop magic |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1, common | 3 | 3 | 2–4 | 2–4 | 0–1 | 1 | 2 | 3 | 1 |
+| 2 | 6 | 6 | 3–5 | 3–5 | 1–3 | 3 | 3 | 4 | 2 |
+| 3 | 12 | 12 | 4–6 | 4–6 | 3–5 | 12 | 6 | 7 | 3 |
+| 4 | 24 | 24 | 5–7 | 5–7 | 5–7 | 120 | 12 | 13 | 6 |
+| 5, rare boss | 48 | 48 | 6–8 | 6–8 | 7–9 | 1,200 | 24 | 25 | 12 |
+
+The hit columns count clean neutral hits of 4 to take a slop from full shield and health to nothing, with no healing. "Hits to beat" is for fire, gas and electric slops. "Water or ice" adds their gift, 3 more health or 3 more shield. "Slop magic" has no shield, only health, though a slop-type ally can heal it back up. In a [group](#how-many-slops-turn-up-together), each water or ice slop adds a hit or so to the counts there.
 
 Give most creatures a trade-off within each pair: a value at the top of its range and its partner at the bottom. Leaders and all-rounders such as the Pack leader, Lure and Breaker sit in the middle of a pair instead. A charging grade 3 might have strength 6, intellect 4, coordination 4, perception 6, fighting 5 and magic 3. It hits for 6 in melee and 4 with a spell. A caster with the opposite strengths reverses those damage numbers. Neither gets a hidden bonus for its grade.
 
