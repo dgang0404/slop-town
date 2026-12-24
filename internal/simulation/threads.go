@@ -51,6 +51,9 @@ func threadLists() []string {
 			ids = append(ids, "words-thread_"+kind+"_"+part)
 		}
 	}
+	for _, when := range []string{"morning", "midday", "afternoon", "evening"} {
+		ids = append(ids, "words-thread_food_open_"+when)
+	}
 	return ids
 }
 
@@ -83,8 +86,24 @@ func (b *Town) threadKinds() []string { return strings.Fields(b.Phrases["thread-
 // filled keeping the thread's words.
 func (b *Town) threadLine(kind, part, key string, keep map[string]string) string {
 	words := b.wordList("thread_" + kind + "_" + part)
+	if now := "thread_" + kind + "_" + part + "_" + b.mealPart(b.now); b.hasWordList(now) {
+		words = append(slices.Clone(words), b.wordList(now)...) // And those that fit the hour: no "Had lunch yet?" at night.
+	}
 	pick := words[seededSample(b.Seed, "thread/"+key+"/"+part, 0)%uint64(len(words))]
 	return b.fillSlotsKeeping(pick, key+"/"+part, keep)
+}
+
+// mealPart is the part of the day as meals go, for lines that name one.
+func (b *Town) mealPart(tick int64) string {
+	switch m := b.ClockMinute(tick); {
+	case m >= 4*60 && m < 10*60+30:
+		return "morning"
+	case m >= 10*60+30 && m < 14*60+30:
+		return "midday"
+	case m >= 14*60+30 && m < 17*60:
+		return "afternoon"
+	}
+	return "evening"
 }
 
 // threadKey is what a thread between two is seeded on: the two and the day.

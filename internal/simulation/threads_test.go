@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -252,6 +253,32 @@ func TestSomeTalkOfTheUnderslop(t *testing.T) {
 			}
 			if strings.Contains(words, "{") || strings.Contains(words, "_") {
 				t.Fatalf("an unfilled line: %s", words)
+			}
+		}
+	}
+}
+
+// A question about a meal fits the hour it's asked (owner, 24 December 2026:
+// "Had lunch yet?" was asked at nine at night): the timeless questions, and
+// those for this part of the day, and never another part's.
+func TestFoodTalkFitsTheHour(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	parts := []string{"morning", "midday", "afternoon", "evening"}
+	for _, when := range parts {
+		if !b.hasWordList("thread_food_open_" + when) {
+			t.Fatal("no food questions for", when)
+		}
+	}
+	for _, hour := range []int64{7, 12, 15, 19, 21, 23} {
+		b.now = hour * 60
+		now := b.mealPart(b.now)
+		for i := range 40 {
+			said := b.threadLine("food", "open", fmt.Sprintf("hour/%d/%d", hour, i), nil)
+			for _, other := range parts {
+				if other != now && slices.Contains(b.wordList("thread_food_open_"+other), said) && !slices.Contains(b.wordList("thread_food_open_"+now), said) {
+					t.Fatalf("at %d:00 (%s), a %s question: %q", hour, now, other, said)
+				}
 			}
 		}
 	}
