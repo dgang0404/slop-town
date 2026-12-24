@@ -11,7 +11,7 @@ import (
 // on screen and a line of it said, and an answer (talk-printouts.md).
 func TestATalkPrintoutPlaysItsScene(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	text, err := playTalkScene(talkScenes[0], 42)
+	text, err := playTalkScene(talkScenes[0], 42, "")
 	if err != nil {
 		t.Fatal(err)
 	}

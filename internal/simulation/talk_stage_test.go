@@ -26,13 +26,6 @@ func TestStagingATalk(t *testing.T) {
 	if _, ok := them.Rows[me]; !ok {
 		t.Fatal("no row")
 	}
-	pair, err := c.StageTalk(TalkStage{Liking: 7, Pair: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if pair.Second == "" || b.Entities[pair.With].Affection[pair.Second] != 7 || near(b.Entities[pair.With].Placement.Cell, b.Entities[pair.Second].Placement.Cell) != 1 {
-		t.Fatal("pair", pair)
-	}
 	// Strangers have never met: neither greets the other as someone known (dialogue.go), so never "good to see you".
 	met, err := c.StageTalk(TalkStage{Where: PlaceStreet, Strangers: true})
 	if err != nil {
@@ -41,7 +34,42 @@ func TestStagingATalk(t *testing.T) {
 	if b.knowsGreeting(met.With, me) || b.knowsGreeting(me, met.With) || b.likes(met.With, me) {
 		t.Fatal("staged strangers know each other:", met.With)
 	}
+	// A pair, at noon when people are out: on their feet, side by side, the second come out to see the first.
+	waitUntilTick(t, c, 720)
+	b = c.town // Each turn gives the coordinator a new town.
+	pair, err := c.StageTalk(TalkStage{Liking: 7, Pair: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	second := b.Entities[pair.Second]
+	if pair.Second == "" || b.Entities[pair.With].Affection[pair.Second] != 7 || near(b.Entities[pair.With].Placement.Cell, second.Placement.Cell) != 1 || second.Seated || second.Outing != seekPrefix+pair.With || !b.cameToSee(pair.Second, pair.With, c.clock.Tick()+1) {
+		t.Fatal("pair", pair, second.Seated, second.Outing)
+	}
 	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	// What happened before, and the natures a scene asks for, are kept as
+	// the town keeps them, so the talk they lead to is offered.
+	past, err := c.StageTalk(TalkStage{Liking: 6, Trust: 6, Pick: 1, Past: []string{PastFond, PastWary, PastSeen, PastComic, PastLied},
+		Player: Nature{Outgoing: 9, Warm: 6, Rough: 10}, Them: Nature{Warm: 2, Rough: 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b = c.town
+	if b.Entities[me].Outgoing != 9 || b.Entities[me].Warm != 6 || b.Entities[past.With].Warm != 2 {
+		t.Fatal("natures", b.Entities[me].Outgoing, b.Entities[me].Warm, b.Entities[past.With].Warm)
+	}
+	if b.roughHabit(me) != 10 || b.roughHabit(past.With) > 2 { // Kept, not drawn from the seed; outgoing adds one, to ten at most.
+		t.Fatal("swearing habits", b.roughHabit(me), b.roughHabit(past.With))
+	}
+	if len(b.secretsOf(me, past.With)) == 0 || len(b.warnable(me, past.With)) == 0 || len(b.liesToConfront(me, past.With)) != 1 ||
+		len(b.lieLines(b.Notebooks[me], me, past.With)) == 0 || b.Entities[me].Comic == nil || b.Entities[past.With].Comic == nil {
+		t.Fatal("what happened before didn't take")
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.validateNotebooks(c.clock.Tick()); err != nil {
 		t.Fatal(err)
 	}
 }

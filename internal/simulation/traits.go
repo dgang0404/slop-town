@@ -160,6 +160,9 @@ func (b *Town) longestStep(e SpatialEntity, step int) int {
 }
 
 func (b *Town) validTraits(id string, e SpatialEntity) error {
+	if e.RoughHabit < 0 || e.RoughHabit > 10 || e.RoughHabit != 0 && e.Kind != Actor {
+		return fmt.Errorf("invalid swearing habit for %q", id)
+	}
 	set := 0
 	for _, name := range traitNames {
 		if level := *e.trait(name); level != 0 {

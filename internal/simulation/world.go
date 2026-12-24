@@ -133,6 +133,7 @@ type SpatialEntity struct {
 	Careful             int         `json:"Steady,omitempty"`     // Hidden personality trait, 1 to 10: easygoing to careful. Saved under its first name.
 	Warm                int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.
 	Nerves              int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
+	RoughHabit          int         `json:",omitempty"`           // How readily they swear, 1 to 10, where a pack allows it; 0 leaves it to the seed (rough_talk.go).
 	EmotionalEndurance  int         `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
 	SocialWear          int         `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
 	SocialWearFade      int         `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
