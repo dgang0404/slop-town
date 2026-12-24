@@ -1,0 +1,9 @@
+{
+  "themes": ["agreed-play"],
+  "lines": {
+    "play-ask": "Could we agree what we're up for, and what's off limits?",
+    "play-yes": "Yes. That, and not the rest.",
+    "play-no": "No. Not that.",
+    "play-safeword": "Safeword."
+  }
+}

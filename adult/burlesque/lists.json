@@ -1,0 +1,24 @@
+{
+  "themes": ["stage-show"],
+  "rules": {
+    "Activities": {
+      "show": {"Label": "the show", "Minutes": 20}
+    }
+  },
+  "businesses": {
+    "mode": "add",
+    "entries": [
+      {"id": "music-hall", "name": "music hall", "job": "host", "opens": 17, "closes": 22}
+    ]
+  },
+  "lines": {
+    "words-bq_entrance": "in a cloud of feathers|to a slow drumroll|in long satin gloves|under a single spotlight|with a fan in each hand|to a burst of brass|in a sequinned gown|with a wink to the front row",
+    "words-bq_act": "The fans open and close like wings, never quite showing what they hide|A glove comes off one finger at a time, to whoops from the back|A feather boa goes out round the room and back to the stage|A torch song, sung low, with one stocking peeled down by the last verse|The act is half comedy and half tease, and the timing is perfect|A slow dance behind a lit screen throws a shadow everyone leans toward|A string of pearls comes undone and falls, bead by bead|The music quickens, and so does the tease|A chair, a hat and a great deal of nerve make the whole act|A parasol twirls, dips and hides the moment that matters",
+    "words-bq_crowd_well": "The room roars its approval.|Whistles and stamping feet follow the last bow.|Someone at the back calls for more.|The applause runs on after the lights come down.|Hats go up in the air.|The front row is on its feet.|Laughter and cheers fill the hall.|The crowd won't let the curtain fall.",
+    "words-bq_crowd_badly": "A heel catches in the hem, and the laughter isn't kind.|The music starts late, and the room never quite warms.|A few polite claps, and the curtain falls.|A heckler gets a bigger laugh than the act.|The fans tangle, and the moment is lost.|Half the room is talking by the end.",
+    "show-watch": "{name} takes the stage {~bq_entrance}.",
+    "show-well": "{~bq_act}. {~bq_crowd_well}",
+    "show-badly": "{~bq_act}. {~bq_crowd_badly}",
+    "show-full": "The show goes on, and this telling stays with the grown-ups who asked for it."
+  }
+}
