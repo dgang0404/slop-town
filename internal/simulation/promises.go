@@ -38,7 +38,7 @@ const (
 
 var promiseMeetTarget = seededNumber{"agree to meet", 8, 13} // The number to beat, for each listener, to agree to meet.
 
-var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken", "promise-missed", "words-promise_bring", "words-promise_bring_reply", "words-promise_repay", "words-promise_help"}
+var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken", "promise-missed", "promise-passed", "words-promise_bring", "words-promise_bring_reply", "words-promise_repay", "words-promise_help"}
 
 // promiseMeetAt is when a meeting promised now would be: twenty minutes to
 // an hour and a half on, on the five minutes, as a hobby meeting's.
@@ -266,6 +266,11 @@ func (b *Town) applyPromises(primary Event, events []Event, clock *Timeline) ([]
 				// Both came, but to different ends of the place: a missed
 				// meeting, nobody's fault, so trust stays as it was.
 				verdict, line, fallback = "missed", "promise-missed", "You wait about, but don't see {who}."
+			case here[them] && !meant[them]:
+				// Only passing by, on their way somewhere else: broken all the same.
+				verdict, line, fallback = "broken", "promise-passed", "{who} goes by without stopping."
+				b.trustLess(me, them, 1)
+				b.keepMissed(me, them, tick)
 			case here[them]:
 				b.trustMore(me, them)
 				b.warmTo(me, them)

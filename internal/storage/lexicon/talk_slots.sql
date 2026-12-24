@@ -33,6 +33,7 @@ INSERT INTO pattern VALUES
  ('promise-kept','{who} is here, as promised.'),
  ('promise-broken','You waited, but {who} didn''t come.'),
  ('promise-missed','You wait about, but don''t see {who}.'),
+ ('promise-passed','{who} goes by without stopping.'),
  -- A made-up sighting, and catching it (lies_told.go, rich talk step 4).
  ('words-lie_claim','drop their shopping|argue with the post|talk to a pigeon|fall asleep on a bench|sing to themselves in the street|take two buns and pay for one|walk into a lamp post|cry outside the pub|hide behind a hedge|count their money twice|kick a bucket over|dance on their own|give a stranger a parcel|leave a shop in a hurry|lose their hat in the wind'),
  ('words-lie_caught','That''s not true, and you know it.|No, you didn''t.|I don''t believe a word of that.|Now why would you say a thing like that?|That never happened.'),

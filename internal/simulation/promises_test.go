@@ -12,8 +12,8 @@ import (
 // trusts the other less.
 func TestPromisesToMeet(t *testing.T) {
 	t.Parallel()
-	for _, how := range []string{"kept", "broken", "missed"} {
-		keep := how != "broken"
+	for _, how := range []string{"kept", "broken", "missed", "passed"} {
+		keep := how == "kept" || how == "missed"
 		c := villageAt(t, Easy, 42)
 		b := c.town
 		var other string
@@ -50,7 +50,7 @@ func TestPromisesToMeet(t *testing.T) {
 		o = b.Entities[other]
 		o.Promise.Coming = keep
 		o.PausedUntil = 0
-		if keep {
+		if keep || how == "passed" { // A passer-by stays in sight, not meaning to come.
 			o.PausedUntil = mine.Meet
 		}
 		b.Entities[other] = o
@@ -60,7 +60,7 @@ func TestPromisesToMeet(t *testing.T) {
 		trustBefore := b.Entities[player].Trust[other]
 		meet, said := mine.Meet, ""
 		for minute := 0; b.now < meet+1 && minute < 120; minute++ {
-			if !keep && minute == 1 {
+			if how == "broken" && minute == 1 {
 				far := c.town.Entities[other]
 				far.Placement.Cell.FloorID = "nowhere-near"
 				c.town.Entities[other] = far
@@ -80,11 +80,13 @@ func TestPromisesToMeet(t *testing.T) {
 		switch {
 		case b.Entities[player].Promise != nil || b.Entities[other].Promise != nil:
 			t.Fatal("still promised after the time")
+		case how == "passed" && (!strings.Contains(said, name+" goes by without stopping.") || after >= trustBefore):
+			t.Fatal("passed:", after, trustBefore, strings.ReplaceAll(said, "You wait a while.", ""))
 		case how == "missed" && (!strings.Contains(said, "don't see "+name) || strings.Contains(said, "as promised") || after != trustBefore):
 			t.Fatal("missed:", after, trustBefore, said[max(0, len(said)-300):])
 		case how == "kept" && (!strings.Contains(said, name+" is here, as promised.") || after <= trustBefore):
 			t.Fatal("kept:", after, trustBefore, said[max(0, len(said)-300):])
-		case !keep && (!strings.Contains(said, "didn't come") || after >= trustBefore):
+		case how == "broken" && (!strings.Contains(said, "didn't come") || after >= trustBefore):
 			t.Fatal("broken:", after, trustBefore, said[max(0, len(said)-300):])
 		}
 	}
