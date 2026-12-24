@@ -310,7 +310,9 @@ func (b *Town) loopKeep(kind, id, other string) map[string]string {
 
 // loopWords are a line of a loop, one of its list's words, seeded on the
 // talk and the turn, keeping the talk's words. A line once said isn't said
-// again in the same talk while its list has others.
+// again in the same talk while its list has others. A line opens with a
+// capital, even when its first word is filled in ("{~tale_hero} heard
+// footsteps.").
 func (b *Town) loopWords(list, key string, turn int, keep map[string]string) string {
 	words := b.wordList(list)
 	n := int(seededSample(b.Seed, "loop/"+key+"/"+list, uint64(turn)) % uint64(len(words)))
@@ -321,7 +323,7 @@ func (b *Town) loopWords(list, key string, turn int, keep map[string]string) str
 		n = (n + 1) % len(words)
 	}
 	keep[saidMark(list, n)] = ""
-	return b.fillSlotsKeeping(words[n], fmt.Sprintf("%s/%s/%d", key, list, turn), keep)
+	return capitalized(b.fillSlotsKeeping(words[n], fmt.Sprintf("%s/%s/%d", key, list, turn), keep))
 }
 
 // usedUp reports whether every line of a list has been said in this talk.
