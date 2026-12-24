@@ -20,7 +20,7 @@ func TestEmojisForHowALineLands(t *testing.T) {
 		}
 	}
 	lists := map[string]string{}
-	for _, list := range []string{"emoji_laugh", "emoji_smile", "emoji_cross", "emoji_blush", "emoji_sigh"} {
+	for _, list := range []string{"emoji_laugh", "emoji_smile", "emoji_wan", "emoji_cross", "emoji_blush", "emoji_sigh"} {
 		if !b.hasWordList(list) {
 			t.Fatal("missing list", list)
 		}
@@ -39,6 +39,13 @@ func TestEmojisForHowALineLands(t *testing.T) {
 		{plain, func(e *SpatialEntity) { e.Embarrassed, e.EmbarrassedFade = 1, 30 }, "emoji_blush"},
 		{plain, func(e *SpatialEntity) { e.Mood, e.MoodFade = -1, b.moodStepFor(listener, -1) }, "emoji_sigh"},
 		{plain, func(e *SpatialEntity) {}, ""},
+		// Glad of it on a low day: a wan smile, for a joke too, never a beam or a laugh.
+		{plain, func(e *SpatialEntity) {
+			e.Pleased, e.PleasedFade, e.Mood, e.MoodFade = 1, b.pleasedStepFor(listener), -maxMood, b.moodStepFor(listener, -maxMood)
+		}, "emoji_wan"},
+		{joke, func(e *SpatialEntity) {
+			e.Pleased, e.PleasedFade, e.Mood, e.MoodFade = 1, b.pleasedStepFor(listener), -maxMood, b.moodStepFor(listener, -maxMood)
+		}, "emoji_wan"},
 	} {
 		c := *b
 		c.Entities = maps.Clone(b.Entities)

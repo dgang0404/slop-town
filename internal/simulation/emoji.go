@@ -14,13 +14,20 @@ import (
 // the listener carries one: a joke that pleases gets a laugh, other pleasure a
 // smile, a line that irritates a cross face, one that embarrasses a blush, and
 // one that lowers their spirits a sigh. A line that moves nobody has none.
+// Someone feeling low who's pleased all the same gives a wan smile, never a
+// beam or a laugh (owner, 24 December 2026, from the talk printouts).
 
-var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh"}
+var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_wan", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh"}
 
 // emojiList is the list for how the listener took it, or "".
-func emojiList(x Exchange, was face, now SpatialEntity) string {
+func (b *Town) emojiList(x Exchange, was face, now SpatialEntity) string {
 	switch {
 	case now.Pleased > was.pleased:
+		low := now
+		low.Mood = min(now.Mood, was.mood) // Low when it was said, though it lifts them a little.
+		if b.feelsLow(low) {
+			return "emoji_wan" // Glad of it, on a low day (mood_threshold.go).
+		}
 		if isJoke(x.Statement) || x.Delivery == "laugh" {
 			return "emoji_laugh"
 		}
@@ -48,7 +55,7 @@ func (b *Town) markEmojis(before map[string]face, events []Event) []Event {
 		if ev.Kind != "actors_conversed" || !ok || x.Emoji != "" {
 			continue
 		}
-		list := emojiList(x, was, b.Entities[listener])
+		list := b.emojiList(x, was, b.Entities[listener])
 		if list == "" || !b.hasWordList(list) {
 			continue
 		}
