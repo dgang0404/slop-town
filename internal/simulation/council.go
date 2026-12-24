@@ -137,7 +137,7 @@ func (b *Town) endRows() int { return min(1, b.endPlaces()) }
 
 // addHall opens the hall on the street's far row, beside the graveyard if
 // the town has one. Its clerk is a grown-up with no other work, if that
-// leaves someone free. Its fund is the town's shared money.
+// leaves someone free. Its fund is the council's budget.
 func (b *Town) addHall(given int) {
 	if b.Council == nil || b.streetRows() == 0 {
 		b.Council = nil
@@ -147,7 +147,7 @@ func (b *Town) addHall(given int) {
 	if spare := b.spareGrownUps("town/clerk"); len(spare) > 1+given { // Leaving someone free, as the law does (law.go), and the people a game asks for (given.go).
 		bz.Worker = b.TownsfolkID(spare[0])
 	}
-	bz.Money = fundLeast + int64(seededSample(b.Seed, "money/fund/"+bz.FloorID, 0)%(fundMost-fundLeast+1)) // The town's shared money (money.go).
+	bz.Money = fundLeast + int64(seededSample(b.Seed, "money/fund/"+bz.FloorID, 0)%(fundMost-fundLeast+1)) // The council's budget (money.go).
 	bz.Cells = newCells(roomHeight)
 	for y, line := range splitPlan(shopFloorPlan) {
 		for x, tile := range line {

@@ -217,7 +217,7 @@ func (b *Town) matterWords(x CouncilMatter) string {
 		if x.Up {
 			return b.phrase("council-matter-wages-up", "raising the town's wages a step")
 		}
-		return b.phrase("council-matter-wages-down", "lowering the town's wages a step, to keep the shared money")
+		return b.phrase("council-matter-wages-down", "lowering the town's wages a step, to keep within the council's budget")
 	}
 	return ""
 }
