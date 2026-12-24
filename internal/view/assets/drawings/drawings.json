@@ -1,0 +1,137 @@
+{
+  "directory": "assets/drawings/",
+  "bugs": {
+    "azure-damselfly": {
+      "image": "bugs/azure-damselfly.jpg",
+      "credit": "W. J. Lucas, British Dragonflies, plate 26 (1900). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:British_dragonflies_(Plate_XXVI)_(6002342676).jpg"
+    },
+    "banded-snail": {
+      "image": "bugs/banded-snail.jpg",
+      "credit": "Jacob Sturm, Deutschlands Fauna in Abbildungen nach der Natur (1806). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Deutschlands_Fauna_in_Abbildungen_nach_der_Natur_mit_Beschreibungen_-_6._Abt._Die_W%C3%BCrmer,_Heft_2_-_Helix_nemoralis.jpg"
+    },
+    "brimstone": {
+      "image": "bugs/brimstone.jpg",
+      "credit": "John Curtis, British Entomology, plate 173 (1827). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Britishentomologyvolume5Plate173.jpg"
+    },
+    "brown-centipede": {
+      "image": "bugs/brown-centipede.jpg",
+      "credit": "Paul Gervais, Atlas de Zoologie, plate 56 (1844). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:1844_Atlas_de_Zoologie_P56_f1.jpg"
+    },
+    "buff-tailed-bumblebee": {
+      "image": "bugs/buff-tailed-bumblebee.jpg",
+      "credit": "Jardine's Naturalist's Library, Bees, plate 14 (1840). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Jardine_Naturalist%27s_library_Bees_Plate_14.jpg"
+    },
+    "cockchafer": {
+      "image": "bugs/cockchafer.jpg",
+      "credit": "Johann Stephan Capieux, Der Maikäfer (about 1800). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:CapieuxCockchafer.jpg"
+    },
+    "elephant-hawk-moth": {
+      "image": "bugs/elephant-hawk-moth.jpg",
+      "credit": "Eleazar Albin, A Natural History of English Insects, plate 9 (1720). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Elephant_Hawk-moth_on_Bedstraw_by_Eleazar_Albin_1720.jpg"
+    },
+    "garden-spider": {
+      "image": "bugs/garden-spider.jpg",
+      "credit": "John Blackwall, A History of the Spiders of Great Britain and Ireland, figure 258 (1864). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Blackwall_1864_A_history_of_the_spiders_of_Great_Britain_and_Ireland_pl._XXVI_fig._258a_Ep%C3%ABira_diadema.jpg"
+    },
+    "garden-tiger-moth": {
+      "image": "bugs/garden-tiger-moth.jpg",
+      "credit": "Edward Donovan, The Natural History of British Insects (1792). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:The_natural_history_of_British_insects_(6069988309).jpg"
+    },
+    "glow-worm": {
+      "image": "bugs/glow-worm.jpg",
+      "credit": "John Curtis, British Entomology, plate 698 (1840). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Britishentomologyvolume2Plate698.jpg"
+    },
+    "green-lacewing": {
+      "image": "bugs/green-lacewing.jpg",
+      "credit": "W. G. Schneider, Symbolae ad monographiam generis Chrysopae, plate 8 (1851). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Symbolae_ad_monographiam_generis_chrysopae,_Leach_(6288921757).jpg"
+    },
+    "harvestman": {
+      "image": "bugs/harvestman.jpg",
+      "credit": "Carl Ludwig Koch, Die Arachniden, figure 1508 (1847). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Koch_1847_Die_Arachniden_fig._1508_Cerastoma_curvicorne.jpg"
+    },
+    "honeybee": {
+      "image": "bugs/honeybee.jpg",
+      "credit": "John Curtis, British Entomology, plate 769 (1840). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Britishentomologyvolume4Plate769.jpg"
+    },
+    "meadow-brown": {
+      "image": "bugs/meadow-brown.jpg",
+      "credit": "Popular Science Monthly, volume 27 (1885). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:PSM_V27_D616_A_butterfly_hipparchia_janira.jpg"
+    },
+    "orange-tip": {
+      "image": "bugs/orange-tip.jpg",
+      "credit": "F. O. Morris, A History of British Butterflies, plate 12 (1890 edition). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:A_history_of_British_butterflies_(6073062639).jpg"
+    },
+    "peacock-butterfly": {
+      "image": "bugs/peacock-butterfly.jpg",
+      "credit": "F. O. Morris, A History of British Butterflies (1890 edition). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:A_history_of_British_butterflies_(6073067789).jpg"
+    },
+    "red-admiral": {
+      "image": "bugs/red-admiral.jpg",
+      "credit": "F. O. Morris, A History of British Butterflies (1890 edition). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:A_history_of_British_butterflies_(6073608048).jpg"
+    },
+    "seven-spot-ladybird": {
+      "image": "bugs/seven-spot-ladybird.jpg",
+      "credit": "Emil Hochdanz, Calwer's Käferbuch, plate 46 (1876). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Coccinella.septempunctata.-.calwer.46.17.jpg"
+    },
+    "small-tortoiseshell": {
+      "image": "bugs/small-tortoiseshell.jpg",
+      "credit": "Hippolyte Lucas, Histoire naturelle des lépidoptères d'Europe, plate 2 (1845). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Histoire_naturelle_des_l%C3%A9pidopt%C3%A8res_d%27Europe_(Plate_02)_(6053792198).jpg"
+    },
+    "small-white": {
+      "image": "bugs/small-white.jpg",
+      "credit": "Ernst and Engramelle, Papillons d'Europe, plate 49 (1790). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Papillons_d%27Europe,_peints_d%27apr%C3%A8s_nature.PlateXLIX_(P._rapae).jpg"
+    },
+    "stag-beetle": {
+      "image": "bugs/stag-beetle.jpg",
+      "credit": "Emil Hochdanz, Calwer's Käferbuch, plate 22 (1876). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Lucanus.cervus.male.-.calwer.22.20-2.jpg"
+    },
+    "zebra-spider": {
+      "image": "bugs/zebra-spider.jpg",
+      "credit": "Carl Ludwig Koch, Die Arachniden, figure 1119 (1846). Public domain, via Wikimedia Commons.",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Koch_1846_Die_Arachniden_fig._1119_Calliethera_aulica.jpg"
+    }
+  }
+}

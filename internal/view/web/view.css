@@ -238,7 +238,7 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 #things { display: block; margin: 8px auto 0; min-width: 146px }
 #things-board { padding: 10px 14px; display: flex; flex-direction: column; gap: 12px }
 .thing-view { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px }
-.thing-view img { max-width: 100%; max-height: 46vh; border-radius: 4px; background: #f4f0e4; box-shadow: 0 1px 4px #0008 }
+.thing-view img { width: 100%; max-width: 420px; max-height: 46vh; object-fit: contain; border-radius: 4px; background: #f4f0e4; box-shadow: 0 1px 4px #0008 }
 .thing-view .sprite.big { width: 128px; height: 128px; image-rendering: pixelated }
 .thing-view figcaption { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center }
 .thing-view figcaption span, .thing-view small { color: var(--muted) }

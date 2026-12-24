@@ -1,6 +1,12 @@
 1-Bit Pack (1.1) by Kenney · CC0 1.0
 https://opengameart.org/content/1-bit-pack
 
+Old drawings of bugs, in the public domain, via Wikimedia Commons:
+John Curtis, Eleazar Albin, Edward Donovan, F. O. Morris, Jardine's Naturalist's Library,
+Ernst and Engramelle, Hippolyte Lucas, John Blackwall, Carl Ludwig Koch, Emil Hochdanz,
+W. G. Schneider, Paul Gervais, W. J. Lucas, Johann Stephan Capieux, Jacob Sturm,
+Popular Science Monthly. Each is credited beside it in Your things.
+
 Fonts, each under the SIL Open Font License 1.1:
 Atkinson Hyperlegible · Copyright 2020 Braille Institute of America, Inc.
 /assets/fonts/atkinson-hyperlegible/OFL.txt
