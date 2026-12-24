@@ -294,6 +294,13 @@ With six kinds, the base game can cover hundreds of jobs, and a pack adds a job 
 2. **A few choices along the way.** Seeded moments, such as "the dough's sticky: dust it with flour, let it rest, or push on", picked with Up/Down and Enter. They shape how it turns out.
 3. **An optional mini-game,** only where one fits the task (sorting the post, stacking a cellar), with "let my character do it" always on offer.
 
+**The jobs' mini-games (owner, 24 December 2026, by the question tool):**
+- **A mix by task.** Mostly small turn-based puzzles played at your own pace in the game window, a move a town minute; a timing game only where the task is about timing (a fire, a pour).
+- **One per task kind first:** five games, for making, carrying, tending, keeping and watching (serving stays talk), each worded by the job: sorting the post and filing are both keeping. Then step 12 tunes the eight new places with them.
+- **Doing well counts like a good roll:** a well-played game makes the work turn out as a high roll would (better goods, a pleased customer, skill and mood up, a word from the boss), and never better than the best roll, so "let my character do it" stays fair.
+- **Difficulty changes size and mistakes:** easy has smaller boards, a hint and undo; hard has bigger boards, no undo, and mistakes that cost (a spilt pot, a wrong pill caught by the boss), as the jobs' mistakes by difficulty.
+- **Same rules for townsfolk:** they never open a window; their work is the roll, as now.
+
 **Serving is talk, not a mini-game.** Customers are townsfolk who come in on their own day, so serving goes through the ordinary talk: regulars, gossip, complaints, someone who takes a liking to you.
 
 **Shifts are seeded,** and a shift can be worked through like a long wait: "work until something happens" runs the ticks and stops for a customer, a choice or trouble.
