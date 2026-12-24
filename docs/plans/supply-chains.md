@@ -118,6 +118,15 @@ The developer tools can show every chain, its links and its breaks, for balancin
 
 ## Steps
 
+**Step 6, the chains beyond goods, is roadmap step 12's** (owner, 24 December 2026, moved from step 21).
+
+**The gaps, and the owner's answers (24 December 2026, by the question tool; all of it in roadmap step 12).** This plan's step 6 is its own numbering, not the roadmap's step 6 (jobs), which is done.
+- **The new places join the chains:** the fire station (rope and buckets from the chandler's and the smithy), the builder's yard (timber from the carpenter's and nails from the smithy, then from the wood and the quarry once the edge of town is built), the undertaker's (coffins from the carpenter's, flowers from the florist's) and the council's free kitchen (food from the greengrocer's, the butcher's and the egg coop). Each breaks and is helped like the rest.
+- **The chains beyond goods, in this order:** jobs, care, funerals, games and hobbies, learning. The law's chain waits for the law (roadmap step 17).
+- **The round is real:** a carrier's or postie's day is walked through the streets with the post bag or the goods, and the day's real deliveries are the stops in the round mini-game ([workplaces](workplaces-and-economy.md)). A missed round can be helped with. Townsfolk carriers walk theirs too.
+- **Townsfolk as the player:** those free and willing by nature take on chain requests they hear of, and a supplier short of a carrier asks someone they trust, player or townsperson.
+- Also in the step: rations by difficulty (from hard some people go a day short, the owner's 15 December answer), and the egg chain's own streamlining (a shorter route, a second coop, a bigger crate).
+
 1. **The egg chain, plain.** Coops with keepers on side streets, a carter's round, and eggs handed out at a shop and the street stand. Larders fill from what people take home, not by magic. The old coop on the main street becomes the stand. No breaks yet; the balance tool checks nobody goes hungry over a week in a large town.
 2. **Breaks.** Seeded breaks on each link; what people notice and say about them; going without when a break bites.
 3. **Help and tasks.** Lending a hand on a link, and the tasks a break gives rise to, by the quest rules.

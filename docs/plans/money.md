@@ -34,6 +34,18 @@ Several things are waiting on it:
 
 ## Steps
 
+**Steps 6 and 7, and taxes into the council's budget, are roadmap step 12's** (owner, 24 December 2026); step 5 comes as each thing to pay for is built.
+
+**The gaps, and the owner's answers (24 December 2026, by the question tool; all in roadmap step 12):**
+- **Taxes, from businesses and wages:** a share of every sale and every wage, taken as it's paid; the rate is the town's, seeded, and the council can vote it up or down as a matter. The council's budget pays the public workers (the hospital, fire station, council and job centre), the free kitchen, the shelter, approved builds and funerals.
+- **No rent:** homes are the council's and free to live in, paid for by taxes, so losing money never loses a home. A political pack can bring rent and landlords.
+- **Savings at the bank, no interest:** anyone can put money in and take it out at the bank, a real place with a teller; careful natures save, others spend, and saving for something shows in talk.
+- **Townsfolk shop by need:** what they need and want (food, gifts, treats, tools for their hobbies), by nature and purse, taken home; prices rise a little when something's short.
+- **A business in trouble:** one that runs low cuts hours, asks the council for help, or closes for a while, and its staff go to the job centre.
+- **Funerals paid** from the council's budget, so no family pays; the undertaker's is paid from it.
+- **Plain money words:** narration names money plainly ("you've 12 dollars left"), not "what you can spare".
+- **Real money by region** (replacing "no real currency" of 13 December): a Midwest town counts in dollars and cents, an English town in pounds and pence. The made-up money (tallies, bobbins and the rest) stays for settings that want it, such as the garden town, and for packs.
+
 1. Money held by people and businesses, a starting purse from the seed, and wages from work.
 2. Buying from shops, with prices, and the delivery between businesses as a sale.
 3. Poker stakes in money, with the reserve. The hand-over notes are in [hobbies and play](hobbies-and-play.md), step 10: replace `giveSpare`'s starting allowance, connect `canStake`, the table's `Purse` and `installPoker` to the same balances as the shops, check that a saved hand counts each stake once, and check that paying out the pot keeps the total.
