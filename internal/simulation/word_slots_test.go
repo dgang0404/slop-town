@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -104,5 +105,26 @@ func TestNestedWordSlots(t *testing.T) {
 		if next := b.fillSlotsKeeping("Not {~test-thing} again.", "t2"+string(rune('a'+i)), keep); next != "Not "+thing+" again." {
 			t.Fatal("the thread lost its thread:", first, "/", next)
 		}
+	}
+}
+
+// A backslash releases the character after it, as in EDI messages, so a word
+// can hold a bar, a brace or a backslash, and a released brace is never read
+// as a slot however often the line is filled (owner, 24 December 2026).
+func TestReleasedCharactersInWords(t *testing.T) {
+	t.Parallel()
+	got := splitWords(`a\|b|¯\\_(ツ)_/¯| c |\{~x\}|`)
+	if len(got) != 4 || got[0] != "a|b" || got[2] != "c" || got[1] != `¯\_(ツ)_/¯` || Released(got[3]) != "{~x}" {
+		t.Fatalf("%q", got)
+	}
+	b := &Town{Seed: 1, Phrases: map[string]string{wordListPrefix + "code": `if x \{ y() \}|\{~code\}`, wordListPrefix + "x": "{~code}"}}
+	for i := range 20 {
+		said := Released(b.fillSlots("Look: {~x}", fmt.Sprint(i)))
+		if said != "Look: if x { y() }" && said != "Look: {~code}" {
+			t.Fatalf("%q", said)
+		}
+	}
+	if Released("plain {name}") != "plain {name}" {
+		t.Fatal("unreleased text changed")
 	}
 }

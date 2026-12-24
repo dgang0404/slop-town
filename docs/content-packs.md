@@ -97,6 +97,20 @@ Community realism packs may replace the foundation’s food-egg supply chain and
 
 Every line a pack adds that a player reads in play is written as a template with word slots, the same as the base game's, not as one fixed sentence. A line seen often gets a longer list, 8 to 12 words; a rare line can do with 3 or 4. Each list must read right in every line that uses it, filled with each of its words, and the check `TestEverySlottedLineReads` writes them all out to read. A pack's list names start with the pack's own short prefix, so they don't clash with the base game's or another pack's. Commands, help text, names, sport rules and the choices a player types stay plain. A pack's README lists its lines and lists, and says they were read filled.
 
+## A bar or a brace in a word (owner, 24 December 2026)
+
+A list's words are parted by bars, `|`, and a line's slots are written in braces, `{~list}` and `{name}`. A word that needs to show one of these releases it with a backslash, as the release character does in EDI messages:
+
+| Write | To show |
+|---|---|
+| `\|` | a bar, `|` |
+| `\{` and `\}` | a brace, `{` or `}` |
+| `\\` | a backslash, `\` |
+
+So the shrug face is written `¯\\_(ツ)_/¯`, and a face with bars in it, `乁\| ･ 〰 ･ \|ㄏ`. A backslash before any other character just shows that character.
+
+**A brace that isn't released is read as a slot.** Code shown in play, `if x \{ y() \}`, must release every brace, or the game tries to fill it. A released brace is never read as a slot however often its line is filled, because the town holds it as a stand-in from Unicode's private use area (U+E000 for `{`, U+E001 for `}`) until the words leave it. Every screen gives the stand-ins back as braces with `simulation.Released`, as the last step before the reader sees the text: the terminal does this in one writer, nearest the screen. A new screen or adapter must do the same, or players see the stand-ins. `TestReleasedCharactersInWords` checks all of this.
+
 ## Adding words to slots
 
 In `lists.json` add a top-level `words` array. Each row supplies one spelling. Packs stack in load order and the town saves the combined lists. For example,

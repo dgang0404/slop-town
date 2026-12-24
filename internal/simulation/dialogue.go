@@ -41,6 +41,7 @@ type Exchange struct {
 	Reply         string                     `json:",omitempty"`
 	Gesture       string                     `json:",omitempty"` // What the one replying does as they answer, such as “shrugs” (reply_gestures.go).
 	Emoji         string                     `json:",omitempty"` // How the line landed with the listener, beside the words (emoji.go).
+	Face          string                     `json:",omitempty"` // The same, as a text face, for a screen set to show those (emoji.go).
 	SpeakerSource uint64                     `json:",omitempty"`
 	ReplySource   uint64                     `json:",omitempty"`
 	ContactGiver  string                     `json:"AddressGiver,omitempty"`

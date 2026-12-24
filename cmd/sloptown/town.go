@@ -384,8 +384,13 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		if session.web != nil || terminalBold(stdout) {
 			session.paints = &paints{on: coloursWanted()} // paint.go
 		}
-		session.emojis = &emojiSetting{on: emojisWanted()} // emojis.go
-		stdout = withProperNames(withSlots(withPaint(withClock(withEmojis(stdout, session.emojis), session.clock), session.paints, scene.Townsfolk), session.braces), scene.Townsfolk)
+		session.emojis = emojisWanted() // emojis.go
+		if session.narrator != nil {
+			session.narrator.emojis = session.emojis // Faces in the emojis' place, where wanted.
+		}
+		stdout = withProperNames(withSlots(withPaint(withClock(withEmojis(withReleased(stdout), session.emojis), session.clock), session.paints, scene.Townsfolk), session.braces), scene.Townsfolk)
+	} else {
+		stdout = withReleased(stdout)
 	}
 	if *path != "" {
 		session.activeSave = path

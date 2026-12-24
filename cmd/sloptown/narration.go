@@ -22,6 +22,7 @@ type turnNarrator struct {
 	town       *simulation.Town // Live town for catalogued narration on new saves, if available.
 	style      string
 	bold       bool
+	emojis     *emojiSetting                       // Text faces in the emojis' place, if set so (emojis.go).
 	walking    bool                                // A live step of this command has already been narrated.
 	known      map[string]bool                     // Who has been told as someone you know, this session.
 	seen       map[string]bool                     // Everyone seen this session, for telling who's new.
@@ -96,7 +97,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	// talk pauses (quiet_talk.go). Faces and expressions are still told.
 	talking := (cmd.Action == simulation.ActionSpeak || cmd.Action == simulation.ActionGreet) && n.town.HoldsSceneDuringTalk()
 	prior := n.previous
-	message := turn.Message
+	message := n.emojis.shown(turn.Result)
 	var arrival simulation.ObservedTarget
 	if cmd.Action == simulation.ActionApproach {
 		message, arrival = turn.SplitWalkArrival()

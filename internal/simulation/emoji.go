@@ -19,9 +19,15 @@ import (
 // that lands gets a cheeky face, and pleasure from someone the listener is
 // fond of a fond one. Every emoji is one a terminal font from 2016 on shows:
 // none newer, and none that needs a hidden modifier (owner, 24 December 2026:
-// "some are just squares").
+// "some are just squares"). A warning shrugged off gets a shrug.
+//
+// Each feeling has text faces too, in a face_ list beside its emoji_ one
+// (owner, 24 December 2026): the town picks both, and a screen set to faces
+// shows the face, ¯\_(ツ)_/¯ and the like, in the emoji's place. A face may
+// hold a bar or a brace, released with a backslash (word_slots.go).
 
-var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_wan", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh", "words-emoji_tease", "words-emoji_fond"}
+var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_wan", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh", "words-emoji_tease", "words-emoji_fond", "words-emoji_shrug",
+	"words-face_laugh", "words-face_smile", "words-face_wan", "words-face_cross", "words-face_blush", "words-face_sigh", "words-face_tease", "words-face_fond", "words-face_shrug"}
 
 // emojiList is the list for how the listener took it, or "".
 func (b *Town) emojiList(x Exchange, speaker string, was face, now SpatialEntity) string {
@@ -48,6 +54,8 @@ func (b *Town) emojiList(x Exchange, speaker string, was face, now SpatialEntity
 		return "emoji_blush"
 	case now.Mood < was.mood:
 		return "emoji_sigh"
+	case x.Delivery == "shrugged":
+		return "emoji_shrug" // Not moved at all, and showing it.
 	}
 	return ""
 }
@@ -69,7 +77,11 @@ func (b *Town) markEmojis(before map[string]face, events []Event) []Event {
 		if list == "" || !b.hasWordList(list) {
 			continue
 		}
-		events[i].Payload.Dialogue.Emoji = b.fillSlots("{~"+list+"}", "emoji/"+listener+"/"+strconv.FormatUint(ev.Sequence, 10))
+		key := "emoji/" + listener + "/" + strconv.FormatUint(ev.Sequence, 10)
+		events[i].Payload.Dialogue.Emoji = b.fillSlots("{~"+list+"}", key)
+		if faces := "face_" + strings.TrimPrefix(list, "emoji_"); b.hasWordList(faces) {
+			events[i].Payload.Dialogue.Face = b.fillSlots("{~"+faces+"}", key)
+		}
 	}
 	return events
 }

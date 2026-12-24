@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"maps"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -20,12 +21,12 @@ func TestEmojisForHowALineLands(t *testing.T) {
 		}
 	}
 	lists := map[string]string{}
-	for _, list := range []string{"emoji_laugh", "emoji_smile", "emoji_wan", "emoji_cross", "emoji_blush", "emoji_sigh", "emoji_tease", "emoji_fond"} {
+	for _, list := range []string{"emoji_laugh", "emoji_smile", "emoji_wan", "emoji_cross", "emoji_blush", "emoji_sigh", "emoji_tease", "emoji_fond", "emoji_shrug"} {
 		if !b.hasWordList(list) {
 			t.Fatal("missing list", list)
 		}
 		for _, e := range b.wordList(list) { // One a 2016 font shows: a single character, none newer than Unicode 9 (owner: "some are just squares").
-			if r := []rune(e); len(r) != 1 || r[0] >= 0x1F900 && r[0] != 0x1F917 && r[0] != 0x1F923 { // Of the newer block, only 🤗 (Unicode 8) and 🤣 (9).
+			if r := []rune(e); len(r) != 1 || r[0] >= 0x1F900 && r[0] != 0x1F917 && r[0] != 0x1F923 && r[0] != 0x1F937 { // Of the newer block, only 🤗 (Unicode 8), 🤣 and 🤷 (9).
 				t.Fatal("an emoji old terminals show as a square:", list, e)
 			}
 		}
@@ -76,5 +77,34 @@ func TestEmojisForHowALineLands(t *testing.T) {
 		if msg := withEmoji("They reply, “"+tc.x.Reply+"”", Exchange{Reply: tc.x.Reply, Emoji: got}); got != "" && !strings.HasSuffix(msg, "” "+got) {
 			t.Fatal(msg)
 		}
+	}
+}
+
+// Every feeling has text faces beside its emojis, picked with them, and a
+// face's bars, braces and backslashes come through whole (owner, 24 December
+// 2026).
+func TestTextFacesBesideEmojis(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	for _, id := range emojiIDs {
+		list := strings.TrimPrefix(id, "words-")
+		if !b.hasWordList(list) {
+			t.Fatal("missing list", list)
+		}
+		if feeling, ok := strings.CutPrefix(list, "emoji_"); ok && !b.hasWordList("face_"+feeling) {
+			t.Fatal("no text faces for", feeling)
+		}
+	}
+	for _, want := range []string{"¯\\_(ツ)_/¯", "乁| ･ 〰 ･ |ㄏ", "/ᐠ｡ꞈ｡ᐟ\\"} {
+		found := false
+		for _, list := range []string{"face_shrug", "face_fond"} {
+			found = found || slices.Contains(b.wordList(list), want)
+		}
+		if !found {
+			t.Fatalf("%q not kept whole", want)
+		}
+	}
+	if got := Released(b.wordList("face_tease")[slices.IndexFunc(b.wordList("face_tease"), func(w string) bool { return strings.HasSuffix(w, ":‑)") })]); got != "}:‑)" {
+		t.Fatalf("a released brace: %q", got)
 	}
 }

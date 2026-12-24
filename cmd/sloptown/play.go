@@ -456,7 +456,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		case "colours", "colours on", "colours off", "colors", "colors on", "colors off":
 			fmt.Fprintln(out, s.setColours(line))
 			continue
-		case "emojis", "emojis on", "emojis off":
+		case "emojis", "emojis on", "emojis faces", "emojis off":
 			fmt.Fprintln(out, s.setEmojis(line)) // emojis.go
 			continue
 		case resolutionWord, resolutionWord + " high", resolutionWord + " medium", resolutionWord + " low":

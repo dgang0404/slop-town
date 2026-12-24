@@ -2,6 +2,8 @@
 package main
 
 import (
+	"fmt"
+	"github.com/dgang0404/slop-town/internal/simulation"
 	"strings"
 	"testing"
 )
@@ -24,5 +26,31 @@ func TestEmojisCanBeLeftOut(t *testing.T) {
 	w.Write([]byte("“Ha!” 😂"))
 	if out.String() != "“Ha!” 😂" {
 		t.Fatal("left out while on:", out.String())
+	}
+}
+
+// Set to faces, a turn shows the text face the town picked in its emoji's
+// place, and a brace a word released reaches the screen as a brace (owner,
+// 24 December 2026).
+func TestTextFacesAndReleasedBraces(t *testing.T) {
+	r := simulation.Result{Message: "You joke. They reply, “Ha!” 😂", Emoji: "😂", Face: `¯\_(ツ)_/¯`}
+	if got := (&emojiSetting{on: true, faces: true}).shown(r); got != `You joke. They reply, “Ha!” ¯\_(ツ)_/¯` {
+		t.Fatal(got)
+	}
+	if got := (&emojiSetting{on: true}).shown(r); got != r.Message {
+		t.Fatal(got)
+	}
+	var out strings.Builder
+	fmt.Fprint(withReleased(&out), simulation.Released("x")+"if a \uE000 b \uE001")
+	if out.String() != "xif a { b }" {
+		t.Fatalf("%q", out.String())
+	}
+	s := townSession{emojis: &emojiSetting{on: true}}
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	if msg := s.setEmojis("emojis faces"); !s.emojis.on || !s.emojis.faces || !strings.Contains(msg, "text faces") {
+		t.Fatal(msg)
+	}
+	if s.setEmojis("emojis off"); s.emojis.on || s.emojis.faces {
+		t.Fatal("still on")
 	}
 }

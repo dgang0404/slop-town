@@ -59,12 +59,7 @@ func wordListIDs() []string {
 
 // wordList is a list's words, or its own name when the catalog has none.
 func (b *Town) wordList(name string) []string {
-	var words []string
-	for w := range strings.SplitSeq(b.Phrases[wordListPrefix+name], "|") {
-		if w = strings.TrimSpace(w); w != "" {
-			words = append(words, w)
-		}
-	}
+	words := splitWords(b.Phrases[wordListPrefix+name])
 	if len(words) == 0 {
 		return []string{strings.ReplaceAll(name, "_", " ")}
 	}
@@ -74,7 +69,67 @@ func (b *Town) wordList(name string) []string {
 // hasWordList reports whether the catalog has words for a list, so a line
 // built only from it isn't offered as the list's own name.
 func (b *Town) hasWordList(name string) bool {
-	return strings.TrimSpace(strings.ReplaceAll(b.Phrases[wordListPrefix+name], "|", "")) != ""
+	return len(splitWords(b.Phrases[wordListPrefix+name])) > 0
+}
+
+// releaseChar makes the character after it itself, as the release character
+// does in EDI messages: a list's words are parted by bars, so a word holding
+// one writes it \|, and a brace \{ or \}, and a backslash itself \\
+// (owner, 24 December 2026, for text faces such as ¯\_(ツ)_/¯). A released
+// brace is never read as a slot, however often the line is filled: it's held
+// as a stand-in (releasedOpen, releasedClose) until the words leave the town,
+// and each screen gives it back as a brace with Released. So a pack can show
+// code, {x} and all (docs/content-packs.md, "A bar or a brace in a word").
+const releaseChar = '\\'
+
+// The stand-ins for a released brace, from Unicode's private use area, which
+// no word of its own holds.
+const (
+	releasedOpen  = '\uE000'
+	releasedClose = '\uE001'
+)
+
+// Released is text with each released brace given back, for a screen to
+// show: the one step every adapter takes before words reach a reader.
+func Released(text string) string {
+	if !strings.ContainsAny(text, string([]rune{releasedOpen, releasedClose})) {
+		return text
+	}
+	return strings.NewReplacer(string(releasedOpen), "{", string(releasedClose), "}").Replace(text)
+}
+
+// splitWords parts a list's body at each bar not released, and releases the rest.
+func splitWords(body string) []string {
+	var words []string
+	var w strings.Builder
+	release := false
+	end := func() {
+		if s := strings.TrimSpace(w.String()); s != "" {
+			words = append(words, s)
+		}
+		w.Reset()
+	}
+	for _, r := range body {
+		switch {
+		case release && r == '{':
+			w.WriteRune(releasedOpen)
+			release = false
+		case release && r == '}':
+			w.WriteRune(releasedClose)
+			release = false
+		case release:
+			w.WriteRune(r)
+			release = false
+		case r == releaseChar:
+			release = true
+		case r == '|':
+			end()
+		default:
+			w.WriteRune(r)
+		}
+	}
+	end()
+	return words
 }
 
 // slotDay is the day a line's words hold for.

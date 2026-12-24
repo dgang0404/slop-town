@@ -126,6 +126,8 @@ type Result struct {
 	Busy           bool        `json:"busy,omitempty"`        // This turn carried on a long action started earlier.
 	Remembered     []RecapLine `json:"remembered,omitempty"`  // Memories the player recalled on seeing someone (remember.go).
 	TalkWith       string      `json:"talk_with,omitempty"`   // Someone who came to see the actor and is waiting for an answer (seek.go).
+	Emoji          string      `json:"emoji,omitempty"`       // The emoji beside the reply in Message, if any (emoji.go).
+	Face           string      `json:"face,omitempty"`        // The text face for the same feeling, for a screen to show in its place.
 	TalkAbout      SpeechLine  `json:"talk_about,omitzero"`   // The line that answers why they came.
 	StoryPull      string      `json:"story_pull,omitempty"`  // How the town's story pulls the player today, felt once a day (pull.go).
 }
@@ -459,8 +461,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		nextTown.advanceTrust(events)
 		events = nextTown.noticeExpressions(faces, events)
 		events = nextTown.markEmojis(faces, events) // emoji.go
+		var emoji, textFace string
 		if len(events) > 1 && events[1].Kind == "actors_conversed" {
 			message = withEmoji(message, events[1].Payload.Dialogue)
+			emoji, textFace = events[1].Payload.Dialogue.Emoji, events[1].Payload.Dialogue.Face
 		}
 		var slipped []string
 		events, slipped = nextTown.noticeSlips(events, actorID) // slips.go
@@ -524,6 +528,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		result.Message = message
+		if emoji != "" && strings.Contains(message, emoji) {
+			result.Emoji, result.Face = emoji, textFace
+		}
 		if line := nextTown.famishedLine(actorID, next.Tick()); line != "" {
 			result.Message += "\n" + line // Days without food, in everything (famished.go).
 		}

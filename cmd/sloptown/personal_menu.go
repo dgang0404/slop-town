@@ -99,11 +99,17 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 	}
 	look = append(look, figureMenu())
 	if s.emojis != nil {
-		c := explained("Turn emojis on", "emojis on", "beside a line, how it landed")
-		if s.emojis.on {
-			c = explained("Turn emojis off", "emojis off", "the words alone")
+		pictures := explained("Turn emojis on", "emojis on", "beside a line, how it landed")
+		faces := explained("Text faces for emojis", "emojis faces", "¯\\_(ツ)_/¯ and the like, in their place")
+		off := explained("Turn emojis off", "emojis off", "the words alone")
+		switch {
+		case !s.emojis.on:
+			told = append(told, pictures, faces)
+		case s.emojis.faces:
+			told = append(told, explained("Picture emojis", "emojis on", "😄 and the like, in the faces' place"), off)
+		default:
+			told = append(told, faces, off)
 		}
-		told = append(told, c)
 	}
 	if s.braces != nil {
 		c := explained("Show slotted words in {}", "slots on", "for developers: which words the game filled in")

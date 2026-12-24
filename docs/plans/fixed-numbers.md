@@ -54,6 +54,8 @@ The most or the least something may be: for checking a save or a pack, for keepi
 
 Not amounts: marks, states and the numbers a save is checked against.
 
+`releaseChar`, `releasedOpen` and `releasedClose` are characters, not amounts: the backslash that releases the next character in a word, and the stand-ins a released brace is held as (word_slots.go).
+
 `InBusiness`, `Thud`, `upMark`, `seekGoing`, `seekFound`, `seekMissed`, `contractVersion`, `notebookContentVersion`, `personalityContentVersion`, `practiceContentVersion`, `relationshipContentVersion`, `groupConversationVersion`, `affectionVersion`, `trustVersion`, `fadeVersion`, `traitsVersion`, `tuningVersion`, `latestTableVersion`, `townVersion`, `latestContentVersion`, `oldestSaveVersion`, `routineOnTownTime`, `longActionsOnTownTime`, `plantsOnTownTime`, `mailOnTownTime`, `openingHours`, `bakingOnTownTime`, `fatigueOnTownTime`, `feelingsOnTownTime`, `latestClockRules`
 
 ## Seeded ranges
