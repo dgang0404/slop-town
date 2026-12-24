@@ -180,7 +180,7 @@ func (r *scriptReader) nextLine() string {
 	case strings.HasPrefix(step, "say "):
 		act, n, _ := strings.Cut(strings.TrimPrefix(step, "say "), " ")
 		for _, m := range menuEntry.FindAllStringSubmatch(lastPart(r.shown.String()), -1) {
-			if strings.TrimSuffix(m[2], "…") == act {
+			if sameActName(strings.TrimSuffix(m[2], "…"), act) {
 				r.pending = []string{"\x00pick " + cmp.Or(n, "1")}
 				return m[1]
 			}
@@ -290,4 +290,10 @@ func describeStaged(town *simulation.Town, id, known string) string {
 		parts = append(parts, "known to you as "+known)
 	}
 	return strings.Join(parts, ", ")
+}
+
+// sameActName matches an act's name in either spelling a town may use
+// ("Apologise" or "Apologize").
+func sameActName(shown, act string) bool {
+	return strings.ReplaceAll(shown, "z", "s") == strings.ReplaceAll(act, "z", "s")
 }

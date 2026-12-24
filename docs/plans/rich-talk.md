@@ -129,7 +129,7 @@ With these the design is settled and building starts, in the order above.
 
 - **Opening a talk lists the acts** (`opening_menu.go`), always in the owner's fixed order, the built ones only: Greet, Ask, Tell, Answer, Chat, Offer, Apologise, Joke, Confide, Invite, Disagree. Promise, Refuse, Thank, Tease, Lie, Warn, Agree, Change the subject and End the talk join in their places as each is built.
 - **Every line goes under its act,** by what it is (a greeting, a question, telling, an answer, offering help, an invitation, confronting a lie); a topic opens inside Tell, and a tone inside its act ("Gently…", "Bluntly…").
-- **An act with nothing just now says why** when chosen ("You've nothing to apologise for."), and nothing is said and no time passes.
+- **An act with nothing just now says why** when chosen ("There's nothing you owe them an apology for."), and nothing is said and no time passes.
 - **Every submenu folds,** even with one line, so the acts are always where they were.
 - Played on the owner's save in the fishmonger's: 11 acts; Tell opens to the topics; Answer, Chat, Apologise and Disagree say why.
 - Tests: `TestTheActMenu` (replacing the old long-list test), `TestTellThemAboutFoldsAndOpens` updated. `openingMenuSize` is gone, so it's off the constants list.

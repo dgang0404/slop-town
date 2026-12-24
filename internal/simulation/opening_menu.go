@@ -32,7 +32,7 @@ var talkActs = []talkAct{
 	{"offer", "Offer…", "There's nothing you could offer them just now.", true},
 	{"promise", "Promise…", "There's nothing you could promise them just now.", true},
 	{"refuse", "Refuse…", "", false},
-	{"apologise", "Apologise…", "You've nothing to apologise for.", true},
+	{"apologise", "Apologise…", "There's nothing you owe them an apology for.", true},
 	{"thank", "Thank…", "", false},
 	{"joke", "Joke…", "No joke comes to mind.", true},
 	{"tease", "Tease…", "Nothing to tease them about just now.", true},
@@ -129,6 +129,10 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("disagree")
 	}
 	switch {
+	case line.Topic == loopTopic+"sorry":
+		return find("apologise") // Saying sorry for a row (loops.go).
+	case line.Topic == loopTopic+"sorry-yes" || line.Topic == loopTopic+"sorry-no":
+		return find("answer") // Taking a sorry, or not.
 	case line.Topic == "shake" || line.Topic == "salute":
 		return find("greet")
 	case line.Topic == "serve":

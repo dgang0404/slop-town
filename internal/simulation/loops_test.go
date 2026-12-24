@@ -166,6 +166,9 @@ func TestArguingAndMakingUp(t *testing.T) {
 	if !ok {
 		t.Fatal("no sorry to say the next day")
 	}
+	if act := b.actLabel(b.actOf(c.Line)); act != b.phrase("talk-act-apologise", "Apologise…") {
+		t.Fatal("saying sorry for a row isn't under Apologise:", act) // Owner's read of the talk printouts, 24 December 2026.
+	}
 	x := b.loopTalk(a, z, c).payload.Dialogue
 	t.Log("sorry:", x.Words, "/", x.Reply)
 	_, still := b.Entities[a].Rows[z]
@@ -192,6 +195,11 @@ func TestArguingAndMakingUp(t *testing.T) {
 			answers := b.sorryAnswers(me, id)
 			if len(answers) != 2 || answers[0].Line != MakeUpYesLine {
 				t.Fatal("no answer to the sorry:", answers)
+			}
+			for _, c := range answers {
+				if act := b.actLabel(b.actOf(c.Line)); act != b.phrase("talk-act-answer", "Answer…") {
+					t.Fatal("an answer to a sorry isn't under Answer:", act)
+				}
 			}
 			b.loopTalk(me, id, answers[0])
 			if _, fell := b.Entities[me].Rows[id]; fell || b.Entities[me].Thread != nil {
