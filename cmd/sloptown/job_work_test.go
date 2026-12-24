@@ -2,6 +2,7 @@
 package main
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -33,5 +34,21 @@ func TestAJobExplainsItsWork(t *testing.T) {
 				t.Errorf("%q has %q", got, w)
 			}
 		}
+	}
+}
+
+// In play, "job" explains the player's own job as the new-game screen did,
+// and without one says they're looking (owner, 24 December 2026: "add a
+// command to show the job's mini game in game").
+func TestMyJobExplainedInPlay(t *testing.T) {
+	count := func(answer, then string) int {
+		out := playSave(t, filepath.Join(t.TempDir(), "job.sqlite"), answer+"\n"+then+"quit\n", "-seed", "42", "-town", "village", "-difficulty", "easy")
+		return strings.Count(out, "The work: ")
+	}
+	if count("job 1", "job\n") != count("job 1", "")+1 {
+		t.Fatal("no explanation of the job in play")
+	}
+	if count("job none", "job\n") != count("job none", "") {
+		t.Fatal("explained a job they haven't got")
 	}
 }

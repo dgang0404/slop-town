@@ -203,7 +203,8 @@ func workMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	if c, ok := toWork(scene, town, options); ok {
 		items = append(items, c)
 	}
-	return append(items, explained("My hours today", "shift", "when your shift starts and ends, and what your job is"))
+	return append(items, explained("My hours today", "shift", "when your shift starts and ends, and what your job is"),
+		explained("How my work plays", "job", "what your job's work is, and its game"))
 }
 
 func gamesMenu(options []simulation.ActionOption, games []menuChoice) []menuChoice {

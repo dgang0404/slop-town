@@ -48,6 +48,17 @@ func jobExplanation(w simulation.JobWork) string {
 	return strings.Join(says, " ")
 }
 
+// myJobExplanation is the player's own job explained in play, as on the
+// new-game screen (owner, 24 December 2026: "add a command to show the job's
+// mini game in game").
+func myJobExplanation(town *simulation.Town, scene simulation.Scene) string {
+	w, ok := town.MyJobWork(scene)
+	if !ok {
+		return town.MyShift(scene) // Looking for work, in the town's own words.
+	}
+	return jobExplanation(w)
+}
+
 // jobExplanations are the explanations of a town's jobs on offer, in order.
 func jobExplanations(town *simulation.Town, jobs []string) []string {
 	notes := make([]string, len(jobs))

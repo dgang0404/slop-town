@@ -371,6 +371,15 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		case "scenes", "scenes cut", "scenes full":
 			fmt.Fprintln(out, s.setScenes(line))
 			continue
+		case "job", "my job":
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			if town := sessionTown(s); town != nil {
+				fmt.Fprintln(out, myJobExplanation(town, scene)) // job_work.go
+			}
+			continue
 		case "shift":
 			scene, err := s.observe()
 			if err != nil {
