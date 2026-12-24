@@ -111,6 +111,10 @@ So the shrug face is written `¯\\_(ツ)_/¯`, and a face with bars in it, `乁\
 
 **A brace that isn't released is read as a slot.** Code shown in play, `if x \{ y() \}`, must release every brace, or the game tries to fill it. A released brace is never read as a slot however often its line is filled, because the town holds it as a stand-in from Unicode's private use area (U+E000 for `{`, U+E001 for `}`) until the words leave it. Every screen gives the stand-ins back as braces with `simulation.Released`, as the last step before the reader sees the text: the terminal does this in one writer, nearest the screen. A new screen or adapter must do the same, or players see the stand-ins. `TestReleasedCharactersInWords` checks all of this.
 
+## A word list of the pack's own (owner, 24 December 2026)
+
+A line whose id is `words-` and a list's name, such as `words-emoji_close`, is a word list the pack brings, its words parted by bars (`"😏|😊|😈"`), for a list the base game doesn't have. As with any pack line, it can't replace a list the game already has. The grown-up pack brings `emoji_close` and `face_close` this way: the emojis and text faces for a warm close-company line, a yes or a staying, never a check, a stop, a safeword or a no. Without the pack those lines carry none.
+
 ## Adding words to slots
 
 In `lists.json` add a top-level `words` array. Each row supplies one spelling. Packs stack in load order and the town saves the combined lists. For example,

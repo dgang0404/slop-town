@@ -31,6 +31,12 @@ import (
 // well as words (owner, 24 December 2026). A line that tells the listener
 // something new, a secret, a rumour or a warning taken to heart, surprises
 // them, and comfort that lands gets a hug.
+//
+// A grown-up pack can bring an emoji_close list of its own, with a face_close
+// beside it, for its warm close-company lines: asking, saying yes, staying
+// (owner, 24 December 2026: 😈 on "some of the adult lines but not over
+// used"). The base game has no such list, so its lines go by the others. A
+// check, a stop, a safeword or a no never gets one.
 
 var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_wan", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh", "words-emoji_tease", "words-emoji_fond", "words-emoji_shrug", "words-emoji_surprise", "words-emoji_hug",
 	"words-face_laugh", "words-face_smile", "words-face_wan", "words-face_cross", "words-face_blush", "words-face_sigh", "words-face_tease", "words-face_fond", "words-face_shrug", "words-face_surprise", "words-face_hug"}
@@ -69,6 +75,9 @@ func toldNews(x Exchange) bool {
 func (b *Town) emojiList(x Exchange, speaker string, was face, now SpatialEntity) string {
 	if toldNews(x) && now.Irritated <= was.irritated && now.Mood >= was.mood {
 		return "emoji_surprise"
+	}
+	if warmClose(x) && b.hasWordList("emoji_close") {
+		return "emoji_close" // A pack's own, for its warm moments.
 	}
 	if x.Consoled || x.Statement.Intent == condoleIntent && (now.Pleased > was.pleased || now.Mood > was.mood) {
 		return "emoji_hug" // Comfort that lands, on a low day above all.
@@ -135,4 +144,23 @@ func withEmoji(message string, x Exchange) string {
 	}
 	quoted := "“" + x.Reply + "”"
 	return strings.Replace(message, quoted, quoted+" "+x.Emoji, 1)
+}
+
+// warmClose is a close-company line that lands warmly, a yes or a staying,
+// never one that checks, slows, stops, waits or says no. These lines move
+// bonds, not the moment's pleasure, so they're read by what was said.
+func warmClose(x Exchange) bool {
+	line := x.Statement
+	if line.Intent != closeIntent || line.Tone == "no" {
+		return false
+	}
+	switch line.Topic {
+	case "ask", "play-ask":
+		return x.Delivery == "yes"
+	case "answer":
+		return line.Tone == "yes"
+	case "stay", "full", "play-yes":
+		return x.Delivery != "stop" && x.Delivery != "no"
+	}
+	return false
 }

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"slices"
+	"strings"
+	"testing"
+)
 
 func TestAPackBringsItsOwnLines(t *testing.T) {
 	lines, err := ComposeContent([]Pack{{
@@ -35,6 +39,9 @@ func TestPackLinesAreChecked(t *testing.T) {
 		{"ok": ""},
 		{"ok": " leading"},
 		{"ok~warm": "a voice"},
+		{"words-Bad_list": "a|b"},
+		{"other-emoji_close": "a|b"},
+		{"words-gaps": "a||b"},
 	} {
 		if _, err := ComposeContent([]Pack{{Ref: PackRef{ID: "plain-lines", Version: 1}, Lines: lines}}); err == nil {
 			t.Fatalf("accepted %v", lines)
@@ -51,6 +58,18 @@ func TestPackLinesAreChecked(t *testing.T) {
 	b.Content = taken
 	if err := b.applyPackLines(); err == nil {
 		t.Fatal("a pack line replaced a catalog line")
+	}
+	own, err := ComposeContent([]Pack{{
+		Ref:   PackRef{ID: "plain-lines", Version: 1},
+		Lines: map[string]string{"words-emoji_close": "😏|😈", "words-long_list": strings.Repeat("A word for this list, written out to make it long|", 9) + "end"},
+	}})
+	if err != nil {
+		t.Fatal("a pack's own word list:", err)
+	}
+	b = townWith(t, 7, TownVillage, 0, -1, nil).town
+	b.Content = own
+	if err := b.applyPackLines(); err != nil || !slices.Equal(b.wordList("emoji_close"), []string{"😏", "😈"}) {
+		t.Fatal("the pack's list:", err, b.wordList("emoji_close"))
 	}
 }
 

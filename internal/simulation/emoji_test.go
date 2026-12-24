@@ -162,3 +162,37 @@ func TestEachPersonHasTheirOwnEmojis(t *testing.T) {
 		}
 	}
 }
+
+// A grown-up pack's own list goes on its warm close-company lines only, and
+// the base game, with no such list, keeps to the others (owner, 24 December
+// 2026).
+func TestAPacksCloseEmojisOnWarmLinesOnly(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	glad := SpatialEntity{Pleased: 1}
+	ask := Exchange{Statement: SpeechLine{Topic: "ask", Intent: closeIntent, Tone: "plain"}, Delivery: "yes"}
+	if got := b.emojiList(ask, "someone", face{}, glad); got == "emoji_close" {
+		t.Fatal("the base game has no close list")
+	}
+	b.Phrases[wordListPrefix+"emoji_close"] = "😏|😊|😈"
+	if got := b.emojiList(ask, "someone", face{}, SpatialEntity{}); got != "emoji_close" {
+		t.Fatalf("an ask that got a yes: %q", got)
+	}
+	for _, d := range []string{"pending", "no"} {
+		if got := b.emojiList(Exchange{Statement: ask.Statement, Delivery: d}, "someone", face{}, glad); got == "emoji_close" {
+			t.Errorf("an ask, %s, got the close list", d)
+		}
+	}
+	for _, line := range []SpeechLine{
+		{Topic: "check", Intent: closeIntent, Tone: "plain"},
+		{Topic: "stop", Intent: closeIntent, Tone: "plain"},
+		{Topic: "safeword", Intent: closeIntent, Tone: "plain"},
+		{Topic: "slow", Intent: closeIntent, Tone: "plain"},
+		{Topic: "answer", Intent: closeIntent, Tone: "no"},
+		{Topic: "play-no", Intent: closeIntent, Tone: "no"},
+	} {
+		if got := b.emojiList(Exchange{Statement: line}, "someone", face{}, glad); got == "emoji_close" {
+			t.Errorf("%s/%s got the close list", line.Topic, line.Tone)
+		}
+	}
+}
