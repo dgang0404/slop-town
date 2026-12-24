@@ -233,7 +233,7 @@ INSERT INTO pattern VALUES
  -- Emojis, for how a line lands (emoji.go, owner 21 December 2026). The terminal's switch leaves them out.
  ('words-emoji_laugh','😂|😄|🤣|😆|😁|😃|😀'),
  ('words-emoji_smile','🙂|😊|😌|😀|😃'),
- ('words-emoji_wan','🙂|😌'),
+ ('words-emoji_wan','😌'),
  ('words-emoji_cross','😠|😤|😒|🙄|😡|😑|😣|👿'),
  ('words-emoji_blush','😳|😅|😬|🙈|😖'),
  ('words-emoji_sigh','😔|😞|😟|😕|😢|😓|😥'),

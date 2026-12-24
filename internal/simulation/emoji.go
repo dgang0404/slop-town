@@ -86,8 +86,8 @@ func (b *Town) emojiList(x Exchange, speaker string, was face, now SpatialEntity
 	case now.Pleased > was.pleased:
 		low := now
 		low.Mood = min(now.Mood, was.mood) // Low when it was said, though it lifts them a little.
-		if b.feelsLow(low) {
-			return "emoji_wan" // Glad of it, on a low day (mood_threshold.go).
+		if b.feelsLow(low) || x.Condition == needsSeat || x.Condition == shaken {
+			return "emoji_wan" // Glad of it, on a low day (mood_threshold.go), or glad to be asked when they've said they're not good.
 		}
 		if x.Statement.Intent == teaseIntent || x.Statement.Intent == "joke" && x.Statement.Topic == "tease" {
 			return "emoji_tease" // Taken in good part.
