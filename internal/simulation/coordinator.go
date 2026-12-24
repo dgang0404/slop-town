@@ -595,7 +595,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + e.Payload.Body // alarm.go
 				stopped(StoppedByDanger, e.Payload.Body)
 			}
-			if e.Payload.Target == actorID && (e.Kind == CameToSee || e.Kind == "actors_conversed" && (e.Payload.Verdict == seekForChat || e.Payload.Verdict == seekForSorry)) {
+			if e.Payload.Target == actorID && (e.Kind == CameToSee || e.Kind == "actors_conversed" && (e.Payload.Verdict == seekForChat || e.Payload.Verdict == seekForSorry || e.Payload.Verdict == seekForOwed)) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
 				stopped(StoppedByPerson, e.Payload.Body)
@@ -759,6 +759,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					}
 					if e.Payload.Dialogue.Statement.Topic == loopTopic+"sorry" {
 						result.TalkWith, result.TalkAbout = e.ActorID, MakeUpYesLine // Someone says sorry for a row (loops.go).
+					}
+					if owedLine(e.Payload.Dialogue.Statement) {
+						result.TalkWith, result.TalkAbout = e.ActorID, OwedYesLine // Someone comes back to what they said they would: theirs to answer (owed.go).
 					}
 					if e.Payload.Dialogue.Statement.Topic == dishTopic {
 						result.TalkWith, result.TalkAbout = e.ActorID, DishLikedLine // Asked about a meal: theirs to answer (dish_back.go).

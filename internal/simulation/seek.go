@@ -206,7 +206,8 @@ const (
 	seekForNews   = "news"   // Why they came: to share news…
 	seekForFavour = "favour" // …to ask a favour…
 	seekForChat   = "chat"   // …or just to see how they are.
-	seekForSorry  = "sorry"  // To say sorry again, once asked to wait (loops.go).
+	seekForSorry  = "sorry"  // To say sorry again, once asked to wait (loops.go)…
+	seekForOwed   = "owed"   // …or to come back to something they said they would (owed.go).
 )
 
 // Seeded: each draws its own (seeded_number.go).
@@ -224,6 +225,8 @@ func cameAbout(why string) SpeechLine {
 		return greetingLine
 	case seekForSorry:
 		return MakeUpYesLine // Theirs to answer.
+	case seekForOwed:
+		return greetingLine
 	}
 	return NewsLine
 }
@@ -367,18 +370,23 @@ func (b *Town) cameToSeeWords(scope Scope, id, target string) (words, why string
 }
 
 // sorryVisit is saying sorry again on finding the one they came to see, if
-// they'd been asked to wait and may now try again (loops.go). The player
-// is told who came up to them and what they said, and answers it.
+// they'd been asked to wait and may now try again (loops.go), or coming
+// back to something they said they would (owed.go). The player is told who
+// came up to them and what they said, and answers it.
 func (b *Town) sorryVisit(id, target string) (spatialEffect, bool) {
 	c, ok := b.sorryChoice(id, target)
+	why, phrase := seekForSorry, "seek-sorry"
+	if o, owed := b.owedTo(id, target); !ok && owed && owedSeek(o.Kind) {
+		c, ok, why, phrase = DialogueChoice{Line: SpeechLine{Topic: owedTopic + o.Kind, Intent: "personal", Tone: "plain"}}, true, seekForOwed, "seek-owed" // Come back to it, as they said they would (owed.go).
+	}
 	if !ok || !b.Entities[target].aware() {
 		return spatialEffect{}, false
 	}
-	effect := b.sorryTalk(id, target, c)
+	effect := b.loopTalk(id, target, c)
 	if !b.isTownsfolk(target) {
 		name := capitalize(b.called(id))
-		effect.payload.Verdict = seekForSorry
-		effect.payload.Body = b.fillPhrase("seek-sorry", name+" comes up to you. “"+effect.payload.Dialogue.Words+"”", map[string]string{"name": name, "words": effect.payload.Dialogue.Words})
+		effect.payload.Verdict = why
+		effect.payload.Body = b.fillPhrase(phrase, name+" comes up to you. “"+effect.payload.Dialogue.Words+"”", map[string]string{"name": name, "words": effect.payload.Dialogue.Words})
 	}
 	return effect, true
 }
@@ -403,7 +411,7 @@ func (b *Town) hasNewsFor(scope Scope, id, target string) bool {
 }
 
 var seekPhraseIDs = []string{"seek-favour-shy", "seek-favour", "seek-news-warm", "seek-news-outgoing", "seek-news-shy", "seek-news",
-	"seek-chat-warm", "seek-chat-outgoing", "seek-chat-shy", "seek-chat", "seek-greet-back", "seek-sorry"}
+	"seek-chat-warm", "seek-chat-outgoing", "seek-chat-shy", "seek-chat", "seek-greet-back", "seek-sorry", "seek-owed"}
 
 // Friends seek each other out (the owner's decision, 13 December 2026). In
 // a sized town, people from different homes met about once a week, so a

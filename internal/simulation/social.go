@@ -58,6 +58,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	choices = append(b.feelAnswers(id, other), choices...)  // Answering when asked after.
 	choices = append(b.dishAnswers(id, other), choices...)  // Answering about a meal (dish_back.go).
 	choices = append(b.sorryAnswers(id, other), choices...) // Answering a sorry (loops.go).
+	choices = append(b.owedChoices(id, other), choices...)  // What's owed between them, either way (owed.go).
 	if l := b.Entities[id].Loop; l != nil && l.With == other {
 		choices = append(b.loopChoices(id, other), choices...) // A loop under way comes first (loops.go).
 	} else if other != b.playerID() || id == b.playerID() {
@@ -78,6 +79,9 @@ func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
 	choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return c.Line.Intent == "bond" })
 	if len(choices) == 0 {
 		return DialogueChoice{}, false
+	}
+	if c, ok := owedPriority(choices); ok {
+		return c, true // Something they said they'd come back to comes first (owed.go).
 	}
 	return choices[seededSample(b.Seed, "greeting/"+id+"/"+other, uint64(townDay(b.now)))%uint64(len(choices))], true
 }

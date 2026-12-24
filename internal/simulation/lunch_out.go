@@ -173,18 +173,26 @@ func (b *Town) errandBuy(id string, e SpatialEntity, place string, tick int64, a
 	if e.ErrandDay == day || bz == nil || b.notShop(bz) || !b.staffedNow(bz) || e.Placement.Cell.FloorID != place || b.isChild(id) {
 		return spatialEffect{}, false
 	}
+	back := ""
+	if o, ok := b.owedHaggleAt(id, place); ok { // Back for a ware they said they'd think over (owed.go).
+		yes := b.owedYes(id, o.With, o)
+		b.settleOwed(id, o.With, o, yes)
+		if e = b.Entities[id]; yes {
+			back = o.Keep["haggle_ware"]
+		}
+	}
 	e.ErrandDay = day // Once a day, bought or not.
 	b.Entities[id] = e
-	if !b.check("errand/"+id, uint64(day), errandTarget, -modifier(e.Careful), modifier(e.Outgoing)) {
+	if back == "" && !b.check("errand/"+id, uint64(day), errandTarget, -modifier(e.Careful), modifier(e.Outgoing)) {
 		return spatialEffect{}, false
 	}
 	ware, price := "", int64(0)
 	for k, w := range b.Entities {
-		if w.Gone || w.ForSale != place || w.Placement.HolderID != "" || w.Kind != Item {
+		if w.Gone || w.ForSale != place || w.Placement.HolderID != "" || w.Kind != Item || back != "" && w.Name != back {
 			continue
 		}
 		p := b.priceFor(id, bz, w.Name, day)
-		if p*3 <= e.Money && (ware == "" || p < price || p == price && k < ware) {
+		if (p*3 <= e.Money || back != "" && p <= e.Money) && (ware == "" || p < price || p == price && k < ware) {
 			ware, price = k, p
 		}
 	}

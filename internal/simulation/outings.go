@@ -697,8 +697,13 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if who := b.companionToSeek(id, townDay(tick)); who != "" {
 		options = append(options, option{seekPrefix + who, []string{needCompany, needAir}})
 	}
-	if who := b.sorryDue(id); who != "" {
-		options = append(options, option{seekPrefix + who, []string{needCompany, needCompany, needCompany}}) // To say sorry again (loops.go).
+	if who := cmp.Or(b.sorryDue(id), b.owedDue(id)); who != "" {
+		options = append(options, option{seekPrefix + who, []string{needCompany, needCompany, needCompany}}) // To say sorry again (loops.go), or come back to what they said they would (owed.go).
+	}
+	if shop := b.owedShop(id); shop != "" && shop != own {
+		if bz := b.businessOn(shop); bz != nil && b.shopOpen(bz, tick) && !bz.Shut {
+			options = append(options, option{shop, []string{needCompany, needCompany, needCompany}}) // Back for a ware they said they'd think over (owed.go).
+		}
 	}
 	if friend := b.friendToSeek(id, townDay(tick)); friend != "" {
 		options = append(options, option{seekPrefix + friend, []string{needCompany, needCompany}}) // Someone in particular (seek.go).

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -79,6 +80,7 @@ func moveList(l *TalkLoop, move string) string {
 const (
 	gossipFactKey = "!fact"
 	knewKey       = "!knew"
+	unsureKey     = "!unsure" // A plan's "let me think about it".
 )
 
 // moveOffered reports whether a move may be made in this talk: a memory of
@@ -111,7 +113,7 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 
 // loopListIDs are every loop kind's word lists, for laterPhraseIDs.
 func loopListIDs() []string {
-	ids := slices.Clone(loopIDs)
+	ids := append(slices.Clone(loopIDs), owedListIDs()...)
 	ids = append(ids, "words-catch_kin", "words-catch_titbit", "words-banter_thing", "words-banter_look")
 	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead", "words-tale_hero", "words-tale_where", "words-tale_thing", "words-plan_place", "words-plan_what", "words-plan_what_in", "words-plan_what_out", "words-plan_settled", "words-debate_matter", "words-debate_side", "words-debate_for", "words-debate_against")
 	for _, fact := range gossipFacts {
@@ -474,14 +476,41 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 // answer, and how the talk stands after it. done is true when it's over.
 func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, reply string, done bool) {
 	k := loopKinds[l.Kind]
-	words = b.loopWords(moveList(l, move), l.Key, l.Turn, l.Keep)
 	if move == "end" {
-		return words, b.loopWords(k.words+"end_back", l.Key, l.Turn, l.Keep), true
+		said, back := moveList(l, move), k.words+"end_back"
+		if b.saysLater(id, l, move) { // An end that leaves something to come back to (owed.go).
+			switch l.Kind {
+			case "tale":
+				said, back = "tale_end_later", "tale_end_later_back"
+				b.owe(id, other, owedTale, l.Key, l.Keep)
+			case "haggle":
+				said = "haggle_end_later"
+				keep := maps.Clone(l.Keep)
+				keep["!shop"], keep["!off"] = b.Entities[id].Placement.Cell.FloorID, strconv.Itoa(l.Good*haggleOff)
+				b.owe(id, other, owedHaggle, l.Key, keep)
+			case "comfort":
+				said = "comfort_end_later"
+				b.owe(id, other, owedCheckIn, l.Key, l.Keep)
+			}
+		}
+		return b.loopWords(said, l.Key, l.Turn, l.Keep), b.loopWords(back, l.Key, l.Turn, l.Keep), true
 	}
+	words = b.loopWords(moveList(l, move), l.Key, l.Turn, l.Keep)
 	if b.goesWell(l, id, other, move) {
 		l.Good++
 		b.heardWorry(id, other, l, move) // Heard openly, it's kept (worry.go).
-		reply = b.loopWords(moveList(l, move)+"_"+k.good, l.Key, l.Turn, l.Keep)
+		answer := moveList(l, move) + "_" + k.good
+		switch {
+		case l.Kind == "flirt" && move == "ask" && b.saysLater(other, l, move):
+			answer = "flirt_ask_later" // An answer kept back, owed (owed.go).
+			b.owe(other, id, owedFlirt, l.Key, l.Keep)
+		case l.Kind == "gossip" && move == "ask" && b.saysLater(other, l, move):
+			answer = "gossip_ask_later" // Not in company: another day.
+			b.owe(other, id, owedGossip, l.Key, l.Keep)
+		case l.Kind == "bye" && move == "promise":
+			b.owe(id, other, owedVisit, l.Key, l.Keep) // A visit promised, and welcomed.
+		}
+		reply = b.loopWords(answer, l.Key, l.Turn, l.Keep)
 		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
 			done = true
@@ -497,8 +526,22 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 	} else {
 		l.Bad++
 		reply = b.loopWords(moveList(l, move)+"_"+k.bad, l.Key, l.Turn, l.Keep)
+		if l.Kind == "plan" && move == "agree" {
+			l.Keep[unsureKey] = "yes" // Not sure yet: they'll think it over (owed.go).
+		}
 		if l.Bad >= 2 {
-			reply += " " + b.loopWords(k.words+"closes", l.Key, l.Turn, l.Keep)
+			closes := k.words + "closes"
+			if b.saysLater(other, l, "closes") {
+				switch l.Kind {
+				case "bye":
+					closes = "bye_closes_later" // Rushing off, with why to come.
+					b.owe(other, id, owedExplain, l.Key, l.Keep)
+				case "plan":
+					closes = "plan_closes_later" // Another day.
+					b.owe(other, id, owedPlan, l.Key, l.Keep)
+				}
+			}
+			reply += " " + b.loopWords(closes, l.Key, l.Turn, l.Keep)
 			done = true
 		}
 	}
@@ -527,6 +570,10 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 	case l.Kind == "plan" && l.Good >= loopDeep:
 		if b.freeForTrip(id) && b.freeForTrip(other) {
 			b.arrangeTrip(id, other, "time", b.now) // Off they go, if both still can: a promise to meet, not a teleport (shared_trip.go).
+		}
+	case l.Kind == "plan" && l.Keep[unsureKey] != "":
+		if _, owed := b.owedTo(other, id); !owed {
+			b.owe(other, id, owedPlan, l.Key, l.Keep) // They said they'd think it over (owed.go).
 		}
 	case l.Kind == "bye" && l.Good >= loopDeep:
 		b.warmTo(id, other)
@@ -570,6 +617,9 @@ func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
 	if strings.HasPrefix(rest, "sorry") {
 		return b.sorryTalk(id, other, c)
 	}
+	if owedLine(c.Line) {
+		return b.owedTalk(id, other, c) // owed.go
+	}
 	kind, move, _ := strings.Cut(rest, "/")
 	k, known := loopKinds[kind]
 	e := b.Entities[id]
@@ -603,6 +653,7 @@ func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
 	next := *l
 	next.Keep = maps.Clone(l.Keep)
 	words, reply, done := b.loopRound(id, other, &next, move)
+	e = b.Entities[id] // The round may leave something owed (owed.go).
 	next.At = b.now
 	if done {
 		e.Loop = nil

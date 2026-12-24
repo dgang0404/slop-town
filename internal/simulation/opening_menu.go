@@ -131,6 +131,8 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("disagree")
 	}
 	switch {
+	case owedLine(line):
+		return find(owedAct(line)) // A follow-up (owed.go).
 	case line.Topic == loopTopic+"sorry":
 		return find("apologise") // Saying sorry for a row (loops.go).
 	case line.Topic == loopTopic+"sorry-yes" || line.Topic == loopTopic+"sorry-no":
