@@ -32,6 +32,7 @@ INSERT INTO pattern VALUES
  ('words-promise_no','Not today, I''m afraid.|I can''t promise that.|Better not. I don''t know where I''ll be.|Another time, perhaps.|I''d only let you down.'),
  ('promise-kept','{who} is here, as promised.'),
  ('promise-broken','You waited, but {who} didn''t come.'),
+ ('promise-missed','You wait about, but don''t see {who}.'),
  -- A made-up sighting, and catching it (lies_told.go, rich talk step 4).
  ('words-lie_claim','drop their shopping|argue with the post|talk to a pigeon|fall asleep on a bench|sing to themselves in the street|take two buns and pay for one|walk into a lamp post|cry outside the pub|hide behind a hedge|count their money twice|kick a bucket over|dance on their own|give a stranger a parcel|leave a shop in a hurry|lose their hat in the wind'),
  ('words-lie_caught','That''s not true, and you know it.|No, you didn''t.|I don''t believe a word of that.|Now why would you say a thing like that?|That never happened.'),

@@ -73,6 +73,9 @@ func (b *Town) walkFree(id string) bool {
 	if m := b.Mystery; m != nil && !m.Done && (id == m.Victim || id == m.Culprit) {
 		return false
 	}
+	if p := e.Promise; p != nil && p.Kind == promiseMeet && p.Coming && p.Meet >= b.now {
+		return false // Waiting about for a meeting they mean to keep (promises.go).
+	}
 	return b.freeForTrip(id) && !b.famished(id) && !b.bedDue(id, e, b.now) && (b.isTownsfolk(id) || b.castAway(id, b.now))
 }
 

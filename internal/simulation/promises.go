@@ -38,7 +38,7 @@ const (
 
 var promiseMeetTarget = seededNumber{"agree to meet", 8, 13} // The number to beat, for each listener, to agree to meet.
 
-var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken", "words-promise_bring", "words-promise_bring_reply", "words-promise_repay", "words-promise_help"}
+var promiseIDs = []string{"words-promise_meet", "words-promise_yes", "words-promise_no", "promise-kept", "promise-broken", "promise-missed", "words-promise_bring", "words-promise_bring_reply", "words-promise_repay", "words-promise_help"}
 
 // promiseMeetAt is when a meeting promised now would be: twenty minutes to
 // an hour and a half on, on the five minutes, as a hobby meeting's.
@@ -222,6 +222,12 @@ func (b *Town) atPromise(id string, p *Promise) bool {
 	return e.aware() && e.HeldUntil == 0 && "floor:"+e.Placement.Cell.FloorID == p.Place
 }
 
+// seesPerson reports whether this person has the other in view.
+func (b *Town) seesPerson(id, other string) bool {
+	view, err := b.sightOf(Scope{b.WorldID, "watch"}, id)
+	return err == nil && view.hasTarget(other)
+}
+
 // applyPromises settles meetings due this minute: each who came sees who
 // kept it, and trusts them more, or the one who didn't less.
 func (b *Town) applyPromises(primary Event, events []Event, clock *Timeline) ([]Event, error) {
@@ -241,6 +247,9 @@ func (b *Town) applyPromises(primary Event, events []Event, clock *Timeline) ([]
 		other := p.With
 		q := b.Entities[other].Promise
 		here := map[string]bool{id: b.atPromise(id, p), other: q != nil && b.atPromise(other, q)}
+		// Who set out to keep it: one who didn't, and happens to be along the
+		// street, broke it all the same.
+		meant := map[string]bool{id: p.Coming || id == b.playerID(), other: q != nil && (q.Coming || other == b.playerID())}
 		for _, who := range []string{id, other} {
 			e := b.Entities[who]
 			e.Promise = nil
@@ -252,10 +261,15 @@ func (b *Town) applyPromises(primary Event, events []Event, clock *Timeline) ([]
 				continue
 			}
 			verdict, line, fallback := "kept", "promise-kept", "{who} is here, as promised."
-			if here[them] {
+			switch {
+			case here[them] && !b.seesPerson(me, them) && meant[them]:
+				// Both came, but to different ends of the place: a missed
+				// meeting, nobody's fault, so trust stays as it was.
+				verdict, line, fallback = "missed", "promise-missed", "You wait about, but don't see {who}."
+			case here[them]:
 				b.trustMore(me, them)
 				b.warmTo(me, them)
-			} else {
+			default:
 				verdict, line, fallback = "broken", "promise-broken", "You waited, but {who} didn't come."
 				b.trustLess(me, them, 1)
 				b.keepMissed(me, them, tick) // To bring up on a later day (follow_ups.go).

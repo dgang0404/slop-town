@@ -12,7 +12,8 @@ import (
 // trusts the other less.
 func TestPromisesToMeet(t *testing.T) {
 	t.Parallel()
-	for _, keep := range []bool{true, false} {
+	for _, how := range []string{"kept", "broken", "missed"} {
+		keep := how != "broken"
 		c := villageAt(t, Easy, 42)
 		b := c.town
 		var other string
@@ -53,6 +54,9 @@ func TestPromisesToMeet(t *testing.T) {
 			o.PausedUntil = mine.Meet
 		}
 		b.Entities[other] = o
+		if keep && b.walkFree(other) {
+			t.Fatal("free to walk off before a meeting they mean to keep")
+		}
 		trustBefore := b.Entities[player].Trust[other]
 		meet, said := mine.Meet, ""
 		for minute := 0; b.now < meet+1 && minute < 120; minute++ {
@@ -60,6 +64,9 @@ func TestPromisesToMeet(t *testing.T) {
 				far := c.town.Entities[other]
 				far.Placement.Cell.FloorID = "nowhere-near"
 				c.town.Entities[other] = far
+			}
+			if how == "missed" && minute == 1 { // Along the same street, out of sight, waiting there.
+				outOfSight(t, c, other)
 			}
 			r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
 			if r.Status != "accepted" {
@@ -73,12 +80,36 @@ func TestPromisesToMeet(t *testing.T) {
 		switch {
 		case b.Entities[player].Promise != nil || b.Entities[other].Promise != nil:
 			t.Fatal("still promised after the time")
-		case keep && (!strings.Contains(said, name+" is here, as promised.") || after <= trustBefore):
+		case how == "missed" && (!strings.Contains(said, "don't see "+name) || strings.Contains(said, "as promised") || after != trustBefore):
+			t.Fatal("missed:", after, trustBefore, said[max(0, len(said)-300):])
+		case how == "kept" && (!strings.Contains(said, name+" is here, as promised.") || after <= trustBefore):
 			t.Fatal("kept:", after, trustBefore, said[max(0, len(said)-300):])
 		case !keep && (!strings.Contains(said, "didn't come") || after >= trustBefore):
 			t.Fatal("broken:", after, trustBefore, said[max(0, len(said)-300):])
 		}
 	}
+}
+
+// outOfSight moves someone to a cell of the same floor the player can't see.
+func outOfSight(t *testing.T, c *Coordinator, id string) {
+	t.Helper()
+	b := c.town
+	e := b.Entities[id]
+	mask := b.maskFor(e.Placement.Cell.FloorID)
+	for y := len(mask) - 1; y >= 0; y-- {
+		for x := len(mask[y]) - 1; x >= 0; x-- {
+			cell := CellPosition{FloorID: e.Placement.Cell.FloorID, X: x, Y: y}
+			if !b.isFloorCell(cell) {
+				continue
+			}
+			e.Placement.Cell = cell
+			b.Entities[id] = e
+			if !b.seesPerson(player, id) {
+				return
+			}
+		}
+	}
+	t.Skip("nowhere on this floor is out of sight")
 }
 
 // A thing promised: kept by a gift before the time, it earns trust; broken
