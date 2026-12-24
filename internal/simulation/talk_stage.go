@@ -83,6 +83,7 @@ var errNoPast = errors.New("the town has too few others for what happened before
 type StagedTalk struct {
 	With, Second string // The townsperson, and for a pair the second.
 	Where        string // The kind of place they're in.
+	Coworker     bool   // At work with the player, not only at their own work.
 }
 
 var errNobodyToStage = errors.New("nobody there fits the scene")
@@ -133,7 +134,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		if st.Free && (b.onShift(id) || b.residentBusy(id, b.now) || b.isStaffMember(id) && b.workplaceOf(id) != nil && b.workplaceOf(id).FloorID == e.Placement.Cell.FloorID) {
 			return false
 		}
-		if (st.Fancy || st.FancyPlay) && (!b.closeFancy(id, player) || !b.closeFancy(player, id)) {
+		if (st.Fancy || st.FancyPlay) && (!b.closeFancy(id, player) || !b.closeFancy(player, id) || e.Partner != "" && e.Partner != player || b.Entities[player].Partner != "" && b.Entities[player].Partner != id) { // Never behind someone's back.
 			return false
 		}
 		if st.FancyPlay && b.sharedPlay(id, player) == "" {
@@ -172,6 +173,10 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 	}
 	with := found[st.Pick%len(found)]
 	staged := StagedTalk{With: with, Where: b.placeKind(b.Entities[with].Placement.Cell)}
+	staged.Coworker = st.Where == "work" && work != nil && b.workplaceOf(with) == work
+	if st.Where == "field" {
+		staged.Where = "field" // The field lies along a street.
+	}
 	at := b.Entities[with].Placement.Cell
 	if st.Pair {
 		second := ""
@@ -209,6 +214,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 			return StagedTalk{}, errNobodyToStage
 		}
 		b.putForTalk(player, mine)
+		b.comfortable(player, with, second)
 		return staged, nil
 	}
 	mine, ok := b.besideSquare(at, nil)
@@ -216,11 +222,24 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		return StagedTalk{}, errNobodyToStage
 	}
 	b.putForTalk(player, mine)
+	b.comfortable(player, with)
 	b.stageFeelings(with, player, st)
 	if st.Strangers {
 		b.unmeet(with, player)
 	}
 	return staged, nil
+}
+
+// comfortable starts those in a scene fed and with no need of the bathroom,
+// so the talk is what's read, not "Go now or carry on?" in the middle of it
+// (owner, 24 December 2026, from the talk printouts).
+func (b *Town) comfortable(ids ...string) {
+	for _, id := range ids {
+		e := b.Entities[id]
+		beenToToilet(&e, b.now)            // toilet.go
+		e.AteBy, e.Hungry = b.now+1, false // eating.go
+		b.Entities[id] = e
+	}
 }
 
 // unmeet makes two people strangers: neither knew the other before the
