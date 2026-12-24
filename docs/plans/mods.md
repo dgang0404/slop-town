@@ -302,15 +302,15 @@ The Brawler, Slop Waves, the deep road and the magic shooter share these rules w
 
 #### Combat controls
 
-Use these controls for the Brawler, Slop Waves, the Underslop and the arcade wherever the action is available. All first-person bindings can be changed in Settings. In turns, type a command or use Up/Down and Enter or the page buttons. Replace a number with a visible name if you prefer. Choosing a target or browsing the menu spends no action. In first person the fight keeps moving while you choose.
+Use these controls for the Brawler, Slop Waves, the Underslop and the arcade wherever the action is available. The Brawler has no first person, so it uses only the turn-based column. All first-person bindings can be changed in Settings. In turns, type a command or use Up/Down and Enter or the page buttons. Replace a number with a visible name if you prefer. Choosing a target or browsing the menu spends no action. In first person the fight keeps moving while you choose.
 
 | Action | First person | Turn-based examples |
 | --- | --- | --- |
 | Walk and aim | WASD and mouse | `walk north`, `aim 2` |
 | Run | X toggles running | `run north` |
 | Dodge | C with a direction | `dodge east` |
-| Jump / duck | Space / Ctrl on the ground | `jump`, `duck` |
-| Sneak | Hold Shift or toggle Caps Lock | `sneak north` |
+| Jump / duck | Space / Shift on the ground | `jump`, `duck` |
+| Sneak | Toggle Caps Lock | `sneak north` |
 | Ordinary melee | Release right click before 0.5 seconds | `attack 2` |
 | Heavy melee | Hold right click for at least 0.5 seconds, then release | `heavy attack 2` |
 | Defend or block with a ready sword | Hold middle mouse or V | `defend` |
@@ -319,8 +319,8 @@ Use these controls for the Brawler, Slop Waves, the Underslop and the arcade whe
 | Slop magic | Z | `switch slop` |
 | Fire speed / start gas flight | E | `power` for fire, `fly` for gas |
 | Fly horizontally | WASD, with X for fast flight | `fly north`, `fly north up` |
-| Ascend / descend in flight | Space / Ctrl | `ascend`, `ascend 5`, `descend`, `descend 5` |
-| Land | Descend with Ctrl to the ground | `land` |
+| Ascend / descend in flight | Space / Shift | `ascend`, `ascend 5`, `descend`, `descend 5` |
+| Land | Descend with Shift to the ground | `land` |
 | Electric teleport | Aim, hold E to preview, release to teleport | `teleport 3` to visible landing 3 |
 | Cast the current spell | Left click once | `cast 2` |
 | Mark a shared shot | Aim and tap J | `mark 2` |
@@ -331,7 +331,7 @@ Use these controls for the Brawler, Slop Waves, the Underslop and the arcade whe
 | Other potions | Hold P, scroll to a bottle, release P to drink. Escape cancels | `drink strength` or choose a bottle by name |
 | Talk | T opens or closes tunnel talk | `talk to 2` in town |
 
-X changes pace without moving you. Starting to sneak cancels running. While flying, release movement controls to hover. Previewing an invalid landing or cancelling a bottle selection spends nothing. The wheel never switches magic. While talk is open, 1–9 choose lines, Q and Z still change magic and the other controls stay live.
+Duck and descend use Shift, never Ctrl, so a held W can't become Ctrl+W and close a browser window; sneaking is Caps Lock alone (owner, 24 December 2026). E does nothing for water and ice, which have no active power, or for slop, whose power comes from defending. X changes pace without moving you. Starting to sneak cancels running. While flying, release movement controls to hover. Previewing an invalid landing or cancelling a bottle selection spends nothing. The wheel never switches magic. While talk is open, 1–9 choose lines, Q and Z still change magic and the other controls stay live.
 
 Both views have two melee attacks, ordinary and heavy. Keep `hit NAME` and `fight NAME` as aliases for ordinary melee. Blocking stops or softens an incoming blow without striking back. Fighters occupy space and cannot push one another aside. The spell type determines the shot automatically, including the water arc and gas spread.
 
@@ -341,7 +341,7 @@ Both views have two melee attacks, ordinary and heavy. Keep `hit NAME` and `figh
 
 #### One fight seen from two angles
 
-**Owner’s decisions.** Going top-down shows the same moment from above. Keep the actual layout, cover, position, height, direction, speed, powers, attack progress, projectiles, damage, effects and time left on every cooldown. Carry them back the same way. Opening the view spends no time and gives nobody a fresh action.
+**Owner’s decisions.** Going top-down shows the same moment from above. **A close likeness is enough** (owner, 24 December 2026): the same fighters, with the same health, shield and magic type, in roughly the same formation (who's flying, who's behind cover, who's in front), not every exact position. Keep the actual layout, cover, position, height, direction, speed, powers, attack progress, projectiles, damage, effects and time left on every cooldown. Carry them back the same way. Opening the view spends no time and gives nobody a fresh action.
 
 | Encounter | View |
 | --- | --- |
@@ -357,18 +357,18 @@ Use the [approach to the fight](#beyond-the-walls-two-monster-packs-owner-21-dec
 - **Already fired.** A spell that has left the caster keeps moving even if they are silenced or stunned. It can still miss, meet a wall or be blocked. Show the remaining flight from its current position. A spell moving at 50 feet per second with 10 feet left takes another fifth of a second. Spend mana at release. Interrupting the cast before then costs no mana.
 - **Time in turns.** [One complete round](#one-turn-per-fighter) advances one second of combat, including time already elapsed in a partial round. Keep the time left on a marked shot and any first impact still eligible to combine.
 - **Which hit lands first.** Resolve the earliest arrival first, including healing. Only if the arrival times really match, roll a seeded d20 for each tied event, highest first. Reroll tied results only. Record the order once for everyone. Two hits drawn in the same frame can still arrive at different times. Apply each result to the health and shield left by the last.
-- **Returning after retreat.** Grade 3 and higher can recover health, replenish potions they are allowed to carry and stay alert for the party’s return. Only grade 5 carries potions. Try using elapsed time, available supplies and what the guards actually saw. Grades 1 and 2 get no special recovery on retreat. Ordinary shielding and healing shots still work for everyone eligible. Cleared nests stay cleared.
+- **Returning after retreat.** Grade 3 and higher can recover health and stay alert for the party’s return. Only the bosses, grade 5, carry potions, and only they replenish them (owner, 24 December 2026). Try using elapsed time, available supplies and what the guards actually saw. Grades 1 and 2 get no special recovery on retreat. Ordinary shielding and healing shots still work for everyone eligible. Cleared nests stay cleared.
 - **More slops arrive in town.** A wave joins the town’s ongoing turns. Existing slops, defenders, buildings and nests carry on from their present state. No separate battle, fresh initiative roll or reset when waves overlap.
 
 #### Who acts first
 
 **The town is always in initiative.** Continue the existing turn order through street fights and waves. For a new Underslop battle order only, try this rule. When both sides notice each other together, roll a seeded d20 per fighter and add half their coordination and half their perception, rounding each down. Higher totals act first. Break ties by perception, then a seeded draw. Keep the order for the fight. A newcomer rolls when joining and never gets a second action in the same round.
 
-Try +2 on the opening round for a slight advantage. A big advantage gives the winning side the first moves in that round, ordered by their rolls. Apply the same rule to an ambush by slops. Return to ordinary order next round. Keep wounds, spent mana and cooldowns from the approach. Never repeat a blow already struck in first person. A perfect entry gives a chance to finish a weakened group. Check the existing 98 in 100 aim against actual fights.
+Try +2 on the opening round for a slight advantage. A big advantage gives the winning side the first moves in that round, ordered by their rolls. Apply the same rule to an ambush by slops. Return to ordinary order next round. Keep wounds, spent mana and cooldowns from the approach. Never repeat a blow already struck in first person. **A perfect entry** (owner, 24 December 2026) leaves at most one or two slops when the view changes, each at half health or less, so the first round can usually finish them. That replaces the earlier aim of wiping out a whole group in the first round 98 times in 100, which one action per fighter can't reach.
 
 #### One turn per fighter
 
-One complete combat round covers one second, whether two fighters or twenty take part. Each fighter gets one turn per round in initiative order. Keep fractional seconds for shots, movement and cooldowns. Everyone shares the same second. Never advance all the projectiles once per fighter or skip the town’s ordinary ticks.
+One complete combat round covers one second, whether two fighters or twenty take part. **Rounds inside the town's minutes** (a proposal for step 13): a town turn is a minute on the minute clock. While a fight is on, those in it take one-second rounds, and the rest of the town keeps its own turns; the town's next minute starts once sixty rounds have passed or the fight ends, so nobody's time jumps. Each fighter gets one turn per round in initiative order. Keep fractional seconds for shots, movement and cooldowns. Everyone shares the same second. Never advance all the projectiles once per fighter or skip the town’s ordinary ticks.
 
 - **Movement and one action.** Move before or after one ordinary or heavy blow, spell, aimed preparation, defence or drink. Running and flying allow the same actions. Dodging replaces ordinary movement and still allows one action. In turns, `aim` spends the action on lining up the next shot. Merely selecting a target is free.
 - **No double spending.** Two attacks, a drink and an attack, or defending and attacking cannot share a turn. A combined cast uses the caster’s one attack. A projectile still travelling from a previous round leaves the caster free to act.
@@ -400,7 +400,7 @@ Distances are feet per second in first person and feet per full turn in combat. 
 
 **Owner’s direction.** Keep sword blows dangerous. Let a fighter stop the whole blow by raising a sword.
 
-Use the same defend action in both views. Armour raises AC against melee and spells equally. Defending adds 3 AC against either and speeds mana recovery when mana is available. A ready sword adds another 2 AC only against a frontal melee blow. A sheathed sword gives no bonus. Apply flanking separately. In a non-magical brawl only the defence bonuses apply.
+Use the same defend action in both views. Armour raises AC against melee and spells equally. Defending adds 3 AC against either and speeds mana recovery when mana is available, to 1 a second from 1 every 2 ([attack speed and mana](#attack-speed-and-mana)). A ready sword adds another 2 AC only against a frontal melee blow. A sheathed sword gives no bonus. Apply flanking separately. In a non-magical brawl only the defence bonuses apply.
 
 In turns, guard until your next action comes up. In first person, guard while holding defend. You can turn to face a threat. Finish any swing already underway before raising guard. You cannot strike or cast while guarding.
 
@@ -439,7 +439,7 @@ Measure reach in three dimensions. A target 3 feet ahead and 4 feet higher is 5 
 
 #### One attack in turns and in first person
 
-**Working proposal for step 13.** The same attack should hurt just as much in a street fight, a wave, a slop zone and the deep road. The arcade gives everyone the same stats. The ordinary town keeps its existing fight rules.
+**Working proposal for step 13.** The same attack should hurt just as much in a street fight, a wave, a slop zone and the deep road. The arcade gives everyone the same stats. Without the brawler's pack the ordinary town keeps its existing fight rules. **With the pack on, every fight in town uses the pack's rules** (owner, 24 December 2026), as close to first person as turns allow: this attack roll, the [health and shield table](#starting-health-and-town-wounds) and the same damage.
 
 1. **Can it reach?** In first person, aim the shot or swing. In turns, choose a target in reach with a clear path. A dodge that takes someone clear, solid cover or a stream blocked by the stronger kind stops the attack here. Even a natural 20 cannot go through a wall.
 2. **How well did it land?** Roll one seeded d20. Start with the town's attack bonus of half coordination. Start defence at 8 plus a quarter of the defender's combined coordination and perception. Round each division down. Add the skill bonuses for aim and defence below. Use fighting for a blow and magic for a spell, including when defending against one. Armour adds to defence.
@@ -682,7 +682,7 @@ Neither has a chance to recover shield in this exchange. The caster’s possible
 
 A heavy critical uses 7 × 1.5 × 2 before rounding. The result is 21 damage. Even a healthy, unshielded fighter with 20 health can go down in one hit. Test the half-second warning and [sword defence](#blocking-with-a-sword) in both views.
 
-**Check in play.** When hits land together, the seeded order can decide which reaches health first and gets its ring multiplier. Test both orders against the same opponent. The base game gives the law extra defence. Whether the pack keeps that bonus is still open.
+**Check in play.** When hits land together, the seeded order can decide which reaches health first and gets its ring multiplier. Test both orders against the same opponent. The base game gives the law extra defence. Under the brawler's pack the law has none, since in this pack the law is weaker and fights against it can be won ([already agreed](law-and-combat.md)).
 
 #### Attack speed and mana
 
@@ -723,7 +723,7 @@ Both views use these timings and distances. Try 1 point of healing or damage per
   - **Melee still hurts slop creatures** (owner, 21 December 2026): a melee blow isn't slop magic, so it hurts a slop-type creature even when the one striking is slop type. Only slop shots heal slop. It has its own animated wireframe and colour like the others. Slop shots have the same strength as ordinary spells. Five creatures have permanent slop magic, one per grade. For the first trial keep slop shots separate from allied combinations too.
 - **Defending** (owner, 22 December 2026): hold defend to raise your defence (AC), so creatures' rolls against you need more to hit, and your mana (the shield) comes back faster while you defend. You can't cast or strike while defending. Slop creatures defend too, by the same rule.
   - **Defending as slop** (owner, 22 December 2026). Slop type has no mana and no shield, leaving just its health. Defending as slop gives you back a little health instead, and lets out a **slop blast all around you**, a full circle, which is an attack as well: it hurts whoever in it isn't slop type, and heals whoever is. See the blast values above.
-  - **Slop heals slop, any time** (owner, 22 December 2026, by the question tool): players and townsfolk can switch to slop to recover health. Slop-type players can defend, or **shoot each other** (a little faster), to heal back up, in a fight or after it, and creatures with slop magic heal one another the same way. That gives a slop-type fighter a way back to full health while exposed.
+  - **Slop heals slop, any time** (owner, 22 December 2026, by the question tool): players and townsfolk can switch to slop to recover health. Slop-type players can defend, or **shoot each other** (a little faster: a healing shot restores 1 more than its damage), to heal back up, in a fight or after it, and creatures with slop magic heal one another the same way. That gives a slop-type fighter a way back to full health while exposed.
 - **Cooldowns on powers and on low mana** (owner, 22 December 2026): The active power (gas flight, fire speed or electric teleport) has a **4-second cooldown**, and so does **slop's defend**, its heal and its blast. The blast reaches **15 feet all round** and hits everyone and everything in it, as above: it hurts whoever isn't slop type and heals whoever is. Running low lifts the cooldown, by the same thinking as switching kinds: **gas, fire and electric** use their power with no cooldown at **30% mana or below**, and **slop** defends with none at **10% health or below** (slop has no mana).
   - **Water and ice have no active power:** their gift is always on (more health for water, more shield for ice). Instead, **their attacks do more damage when mana runs low**: water's at **30% mana or below**, ice's at **40% or below**.
 
@@ -738,7 +738,7 @@ The separate switching wait depends on mana before switching, except when leavin
 | 40% up to just under 75% | 5 seconds |
 | Below 40% | none |
 
-Switching to slop takes the cooldown for the mana you had; switching out of slop leaves your mana half full, as before, so it takes the 5-second step. The cooldown left is shown as a number on screen.
+**Switching to slop needs full mana** (owner, 24 December 2026), so it always takes the 20-second wait; switching out of slop leaves your mana half full, so it takes the 5-second step. Going in full and coming out half full means switching can never make shield from nothing. The cooldown left is shown as a number on screen.
 
 For example, switch from gas to electric after 7 seconds of flight. Flight ends, the remaining 13 seconds are lost and, at ordinary mana without gear bonuses, teleport is available 4 seconds later. Try starting the same wait when a power ends naturally, or immediately after teleporting. The low-mana exception can waive a new wait after normal use. Switching cannot clear an existing wait. Cutting a power short by switching still starts the wait, even at low mana.
 
@@ -926,7 +926,7 @@ For separate shots, try leaving a short trace of the first impact until the pair
 
 #### How much practice a slop gives
 
-The five grades in the monster list just group the 30 slops by toughness. Each row covers one creature of each of the six kinds. Health and shield are already agreed. The stats, skills and experience (XP) below are a first proposal. The shield and hit counts describe shielded kinds. Creatures with slop magic have zero shield at every grade. The last column assumes clean neutral hits for 4 with no healing or potion use.
+The five grades in the monster list just group the 30 slops by toughness. Each row covers one creature of each of the six kinds. Health and shield are already agreed. The stats, skills and experience (XP) below are a first proposal. The shield and hit counts describe shielded kinds. Creatures with slop magic have zero shield at every grade. **Water and ice slops get their kind's gift** (owner, 24 December 2026): a water slop has 3 more health and an ice slop 3 more shield than its row, at every grade. So a grade 1 water Swarmer or ice Ambusher takes three hits rather than two, and the Behemoth 25 rather than 24. The last column assumes clean neutral hits for 4 with no healing or potion use.
 
 | Slop | Shield | Health | Strength and intellect | Coordination and perception | Fighting and magic | XP | Hits to beat |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -936,15 +936,15 @@ The five grades in the monster list just group the 30 slops by toughness. Each r
 | 4 | 24 | 24 | 5–7 | 5–7 | 5–7 | 120 | 12 |
 | 5, rare boss | 48 | 48 | 6–8 | 6–8 | 7–9 | 1,200 | 24 |
 
-Give each creature a trade-off within each pair. Put a value at the top of its range and its partner goes at the bottom. A charging grade 3 might have strength 6, intellect 4, coordination 4, perception 6, fighting 5 and magic 3. It hits for 6 in melee and 4 with a spell. A caster with the opposite strengths reverses those damage numbers. Neither gets a hidden bonus for its grade.
+Give most creatures a trade-off within each pair: a value at the top of its range and its partner at the bottom. Leaders and all-rounders such as the Pack leader, Lure and Breaker sit in the middle of a pair instead. A charging grade 3 might have strength 6, intellect 4, coordination 4, perception 6, fighting 5 and magic 3. It hits for 6 in melee and 4 with a spell. A caster with the opposite strengths reverses those damage numbers. Neither gets a hidden bonus for its grade.
 
-- Use the row’s XP as the full award per participant when the slop is beaten. A hit, a block that stopped an attack or healing a wound from that fight counts. Watching, swinging at air and landing the last blow give no extra credit. Keep the same record when switching views.
+- **One rule for experience** (owner's go-ahead, 24 December 2026). The row’s XP is the full award for each participant who did at least a quarter of the party’s useful work against that slop; someone who did less earns that part of a quarter (5% earns a fifth). Useful work is the damage it took from you (shield and health), the damage you stopped (a block or defence that turned a hit) and the wounds it caused that you healed, each counted once. Watching, swinging at air and landing the last blow give no extra credit. Keep the same record when switching views.
 - Split each person's award in proportion to useful actions with each skill. Keep fractions. Against a grade 3, three useful spells and one blow earn 9 magic XP and 3 fighting XP. A companion who earns a full share solely by blocking streams with ice earns 12 magic XP.
 - For a street bout without slops, try 1 fighting XP for each active fighter who lands or stops a blow, win or lose, once per opponent per town day. Use the same split if spells are allowed. Count an encounter only once across ordinary training and pack practice.
 
-- **Experience.** Test proportional party credit as follows. Count only actual harm from that opponent, protection against it and healing of wounds it caused. A wound can earn healing credit once. Exclude self-inflicted and allied damage. Keep one award per opponent across retreat, save and view changes. Compare a healer’s earnings with a front-line fighter’s.
+- **Experience.** Test the one rule above. A wound can earn healing credit once. Exclude self-inflicted and allied damage. Keep one award per opponent across retreat, save and view changes. Compare a healer’s earnings with a front-line fighter’s.
 
-- **Party practice.** Try full XP for doing at least a quarter of the party’s useful work against one opponent. Below that, award a proportional share. A fighter doing 5% earns 20% of the award, or 240 XP from a boss. Compare with full awards in large parties and check the result for weaker helpers.
+- **Party practice.** By the one rule, a fighter doing 5% of the useful work against a boss earns a fifth of its award, 240 XP. Check the result for weaker helpers in large parties.
 
 #### Factorial experience for each skill
 
@@ -965,7 +965,7 @@ Try a cost of the next skill number factorial. Multiply the previous step's cost
 | 9 | 362,880 | 409,113 |
 | 10 | 3,628,800 | 4,037,913 |
 
-At 12 XP for a grade 3, one win using only magic takes a beginner to magic 3 with 3 XP towards 4. At 1,200 XP a boss, the last step alone takes 3,024 boss wins. The first boss could also take a beginner straight to 6 for a single block. Decide how much help earns a full share before settling those rewards.
+At 12 XP for a grade 3, one win using only magic takes a beginner to magic 3 with 3 XP towards 4. At 1,200 XP a boss, the last step alone takes 3,024 boss wins. Under the one rule, a single block is a sliver of a boss fight's useful work, so it earns a sliver of the award, not a jump to skill 6.
 
 #### Training in town
 
@@ -983,7 +983,7 @@ Keep the proposed daily limit per opponent. A lesson cannot teach past the mento
 
 #### How many slops turn up together
 
-**Owner’s direction.** Difficulty changes group size, the mix of grades and how well slops cooperate. A given slop keeps the same stats, equipment rules and rolls on every difficulty.
+**Owner’s direction.** Difficulty changes group size, the mix of grades and how well slops cooperate. **First person has difficulties of its own** (owner, 24 December 2026): it's a game mode apart, so its levels are set separately from the town's, under the same names. A given slop keeps the same stats, equipment rules and rolls on every difficulty.
 
 **Second trial.** Keep the chances of meeting each grade. Roll once for the strongest creature in the group. A grade 1 group is a loose bunch with no boss. From grade 2 up, one stronger slop leads a crowd of weaker ones, as when they escort a larger slop into a building during a wave. Only grade 5 gets the boss’s potions.
 
@@ -1060,7 +1060,7 @@ For example, a fire Pursuer can grow into a Pack leader, Elementalist, Reinforce
 
 **A slop keeps its magic type for life, even a boss.** It can fight in melee or cast its own magic. Combining different kinds takes teamwork. Any creature with slop magic can shoot another slop-type creature to heal it, whatever their grades.
 
-**During a fight**, two slop-type enemies can take turns shooting each other to stay alive. If you wound one, the other can spend its next shot healing it. A shot worth 4 damage restores up to 4 missing health. Getting a wall between them cuts off that help. The same shot hurts a target of any other magic type.
+**During a fight**, two slop-type enemies can take turns shooting each other to stay alive. If you wound one, the other can spend its next shot healing it. A shot worth 4 damage restores up to 5 missing health, one more than it would hurt. Getting a wall between them cuts off that help. The same shot hurts a target of any other magic type.
 
 **Proposed roles.** Each creature has a favourite tactic. A Healer looks for wounded allies first, but any creature with slop magic can heal another slop type. Leaders can call for help or signal a plan. Only companions who notice and can act can follow it.
 
@@ -1186,7 +1186,7 @@ The following are design proposals and open questions for playtesting. No combat
 | Advanced melee | Check ordinary and heavy swings, sword defence, flanking and the half-second threshold. |
 | Status effects | Check all eight effects, repeated hits and time remaining across views. |
 | Crossing streams | Compare the ten triples against ordinary pair attacks. Check cover, ties and missed joins. |
-| Mana recovery | Check the pause while casting and repeated switching back from slop at low mana. |
+| Mana recovery | Check the pause while casting, and that slop needs full mana to switch to. |
 | Enemy intelligence | Set target priorities and when a slop retreats, panics or regroups after losing its leader. |
 | Boss battles | Set pursuit limits, where reinforcements come from and whether wounded bosses change tactics. |
 | Party combat | Decide how to request formations, protection and rescues, and when companions can refuse. |
@@ -1200,7 +1200,7 @@ The following are design proposals and open questions for playtesting. No combat
 #### Combat numbers to check in play
 
 1. **How long should a fight last?** Four damage takes five clean hits against 10 shield and 10 health if neither spends mana or recovers. Check a street bout without shields separately.
-2. **How long can someone keep shooting?** Check the agreed recovery pause while casting and test switching out of slop for half mana when starting nearly empty.
+2. **How long can someone keep shooting?** Check the agreed recovery pause while casting and check that switching to slop needs full mana, so nobody can cycle through slop for free shield.
 3. **Crossing streams.** Test steering the joined shot, the contact radius, opposing shots striking a combined spell and all ten triple effects. Check that repeated ricochets or collisions never award damage or XP twice.
 4. **How powerful is each kind?** Compare the trial powers in turns and first person. Test repeated switching and defending at low health.
 5. **How long can a party keep going?** Check the trial bottle weights and decide which replacements can turn up underground. Test the proposed groups against solo travellers and parties.
@@ -1241,6 +1241,7 @@ The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nail
 The owner's reason nobody leaves, and the base game's reasons all still hold: an island, a wall, a seaside with the rest walled, however a town is closed in ([why nobody leaves](procedural-towns.md#why-nobody-leaves-owner-request-14-december-2026)). These packs add what's outside: monsters and horrors. There are still gates. And the towns are linked by something underground that fits the era: a subway, catacombs, old tunnels. Roadmap step 25; not built yet.
 
 - **The packs' names** (owner, 22 December 2026, by the question tool): the waves pack is **Slop Waves**, and the deep road's pack is **The Underslop**. Below, "waves" means Slop Waves and "the deep road" the Underslop pack. Inside it, **the deep road** and **the Underslop** both stay as names in the world: two names for parts of the same thing, or for the same thing in different tellings and histories, which keeps it mysterious, and is part of why towns differ (their eras, some with magic, some with ghosts). The brawler's pack keeps its name.
+- **Adults only, all three** (owner, 24 December 2026): the [brawler's pack](#a-brawlers-pack-18), Slop Waves and the Underslop are all 18+, separate downloads behind the age warning like the other [adult packs](#adult-packs-are-a-separate-download-owner-decision-14-december-2026). **A character stays on their side.** One made in a game without the adult packs can never load them there, and one made with them can never join a game or server for under-18s. A character from an under-18 game can be moved into an 18+ one (a player who has grown up and wants to try the Underslop, say), once and one way: it can never go back. The arcade stays as it is.
 - **Waves in town outside slop zones** (owner, 21 December 2026). Monsters come into town in waves. The town fends them off in the [brawler's pack](#a-brawlers-pack-18)'s fights and patches the barriers, the player and townsfolk alike, by the same rules.
   - **The brawler's pack and the magic mod are what Slop Waves depends on** (owner, 22 December 2026, by the question tool): the two together give Slop Waves its way of fighting, so the new-game menu won't offer Slop Waves without both. The groundwork for that (packs naming the packs they need, and the shared fight numbers) is laid in [roadmap step 13](roadmap.md); Slop Waves itself is still built in step 25, after the maze it needs for slop zones.
   - **It needs three packs, and the maze for slop zones** (owner, 21 December 2026, later; the maze 22 December 2026): the brawler's pack for the fights, the [magical mod](#a-magical-mod) for magic, and the [building and construction pack](#a-building-and-construction-pack) with its materials, to rebuild what the monsters wrecked in town: walls, barriers, houses and shops, mended with the shared materials and repairs (step 13).
@@ -1261,7 +1262,7 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
   - What a monster has left in the maze carries into the fight, and the fight's outcome carries back.
   - **Which fights go to the battle screen** (owner, 22 December 2026). Use the [encounter table](#one-fight-seen-from-two-angles). The first-person approach can give either side a slight or big advantage, or leave them evenly matched.
   - **The battle screen** (owner, 22 December 2026). Show the current room, hall or cavern from above on a map like the town’s. Keep its pillars, bunkers, distances and cover. See [one fight seen from two angles](#one-fight-seen-from-two-angles).
-  - **A good approach can end it fast** (owner, 22 December 2026): with a big advantage and a kind strong against the slops already picked, you go first and can wipe them out in the first round, nearly always (about 98 times in 100). The attacks are ready at the first prompt, so nobody wades through commands to reach them; what you'd pick is one key or one word away.
+  - **A good approach can end it fast** (owner, 22 December 2026): with a big advantage and a kind strong against the slops already picked, a perfect entry leaves at most one or two slops at half health or less when the turns begin, and you go first, so the first round can usually finish them (owner, 24 December 2026; [who acts first](#who-acts-first)). The attacks are ready at the first prompt, so nobody wades through commands to reach them; what you'd pick is one key or one word away.
   - **Attacks ready in every fight** (owner, 22 December 2026): not only with the advantage. Whoever goes first, and at any disadvantage, a fighter's attack commands are ready in the terminal and in the middle panel's buttons from the moment their turn comes, in the brawler pack in town as on the deep road's battle screen.
   - **Back to first person.** Keep the same fight state, including defeated slops.
   - **What the tunnels give the town** (owner, 21 December 2026): resources found only down there, unique to the deep road, that the town can build better and greater things with.
