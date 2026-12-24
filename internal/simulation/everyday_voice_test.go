@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -64,6 +65,39 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 	if got := voices(func(e *SpatialEntity) {}); !slices.Contains(got, "Not much, I'm afraid.") {
 		t.Fatal("fond", got)
 	}
+	// The day after a row, a hello is never warm: curt from someone prickly,
+	// stiff from someone warmer, either from someone in between (owner's read
+	// of the talk printouts, 24 December 2026). A row too old to make up no
+	// longer colours it.
+	rowVoices := func(warm int, day int64) map[string]bool {
+		withTraits(b, porter, func(e *SpatialEntity) {
+			e.Irritated, e.Outgoing, e.Warm = 0, traitMiddle, warm
+			e.Rows = map[string]int64{player: day}
+		})
+		seen := map[string]bool{}
+		for tick := range int64(60) {
+			words, voice := b.voicedAs("reply-greet-known", b.greetKnownReply(), porter, player, tick)
+			if words == "" || strings.Contains(words, "{") {
+				t.Fatal("an unfilled reply after a row:", words)
+			}
+			seen[voice] = true
+		}
+		return seen
+	}
+	yesterday := townDay(b.now) - 1
+	if got := rowVoices(2, yesterday); len(got) != 1 || !got["curt"] {
+		t.Fatal("prickly, after a row:", got)
+	}
+	if got := rowVoices(9, yesterday); len(got) != 1 || !got["stiff"] {
+		t.Fatal("warm, after a row:", got)
+	}
+	if got := rowVoices(traitMiddle, yesterday); len(got) != 2 || !got["curt"] || !got["stiff"] {
+		t.Fatal("in between, after a row:", got)
+	}
+	if got := rowVoices(9, yesterday-rowDays-1); !got["warm"] || got["stiff"] {
+		t.Fatal("a row long past still colours the hello:", got)
+	}
+	withTraits(b, porter, func(e *SpatialEntity) { e.Rows = nil })
 	// A pack that leaves a voice out keeps the plain words.
 	delete(b.Phrases, "reply-no-news~curt")
 	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !everySaidAs(said, got, plainIDs) {

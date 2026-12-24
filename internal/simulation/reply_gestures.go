@@ -16,7 +16,7 @@ import "strings"
 var replyGesturePhraseIDs = func() []string {
 	ids := []string{"dialogue-say-gesture", "dialogue-ask-gesture"}
 	for _, id := range voicedReplies {
-		for _, v := range []string{"plain", "curt", "warm", "chatty", "brief"} {
+		for _, v := range []string{"plain", "curt", "stiff", "warm", "chatty", "brief"} {
 			ids = append(ids, "gesture-"+id+"~"+v)
 		}
 	}
@@ -33,7 +33,7 @@ func (b *Town) replyGesture(id, voice, speaker string, tick int64) string {
 	if b.griefStillsGesture(speaker, voice) { // grief_voice.go
 		return ""
 	}
-	if voice != "curt" && !b.chance("gesture/"+speaker+"/"+id, uint64(tick), uint64(10), int64(b.numberOf(speaker, gestureOdds)+b.Entities[speaker].Outgoing/2)) {
+	if voice != "curt" && voice != "stiff" && !b.chance("gesture/"+speaker+"/"+id, uint64(tick), uint64(10), int64(b.numberOf(speaker, gestureOdds)+b.Entities[speaker].Outgoing/2)) {
 		return ""
 	}
 	return b.phrase("gesture-"+id+"~"+voice, "")

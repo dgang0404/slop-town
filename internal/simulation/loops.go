@@ -707,6 +707,13 @@ func (b *Town) sorryList(key, part string) string {
 	return "row_sorry_" + kind + part
 }
 
+// freshRow reports whether id fell out with other within the days it can
+// still be made up in.
+func (b *Town) freshRow(id, other string) bool {
+	day, fellOut := b.Entities[id].Rows[other]
+	return fellOut && townDay(b.now)-day <= rowDays
+}
+
 // sorryChoice is saying sorry for a row, on a later day within a week.
 func (b *Town) sorryChoice(id, other string) (DialogueChoice, bool) {
 	day, fellOut := b.Entities[id].Rows[other]

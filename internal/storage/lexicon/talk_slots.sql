@@ -166,6 +166,10 @@ INSERT INTO pattern VALUES
  -- Word batch 23 (the fixed lines become templates, 23 December 2026).
  ('words-gk_brief_again','Hi again.|Hello again.|You again. Hi.|Oh, hi again.|Hiya again.'),
  ('words-gk_friendly','a friendly face|someone I know|a face I like|a bit of company|someone to chat to'),
+ ('words-st_hello','Oh. Hello.|Hello.|Ah. Hello.|Oh, it''s you. Hello.|Hello, then.|Oh. Hi.|Right. Hello.|Hello. I didn''t think you''d stop.|Hi. I wasn''t sure you''d want to talk.|Oh. Hello again.|Hello. This is a bit awkward.|Hi. Are we speaking, then?|Hello. Are we all right?|Oh. Hi. I''ve been thinking about the other day.|Hello. I wasn''t sure what to say to you.|Hi. It''s been a funny few days.'),
+ ('words-st_no_news','Nothing, no.|Not really.|No. Nothing.|Nothing much.|Not that I''d say just now.|Nothing comes to mind.|No, not really.|Nothing. Sorry.|I haven''t heard much.|Nothing worth telling.|No. I''ve kept to myself.|Nothing, I''m afraid.'),
+ ('words-st_help_no','I''ll manage, thanks.|No. Thank you.|I''m fine, thanks.|I can manage on my own.|No, it''s all right.|I''ve got it, thanks.|Thanks. I''m all right.|No need. Thank you, though.|I''ll be fine.|I''d rather do it myself, thanks.|It''s kind of you. No.|I''m all right on my own.'),
+ ('words-st_fine','Fine.|I''m all right.|Fine, thanks.|Getting by.|All right, I suppose.|I''ve been better. I''m fine.|Not bad. You?|Fine. It''s been a long few days.|I''m managing.|Well enough.|All right. Thanks for asking.|Fine, I think.'),
  ('words-gk_curt_you','Oh. You.|You.|Ah. You.|Oh. It''s you.'),
  ('words-gk_wanting','wanting someone to talk to|hoping for a bit of company|dying for a chat|after someone to talk at|needing a natter'),
  ('words-gk_hm','Hm.|Mm.|Oh.|Right.'),

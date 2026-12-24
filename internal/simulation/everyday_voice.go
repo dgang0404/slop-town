@@ -15,7 +15,10 @@ import (
 //   - Small-talk replies come in the listener's voice: curt while irritated;
 //     otherwise warm with someone they like, chattier when outgoing, briefer
 //     when introverted, or plain, picked by a seeded draw among those that fit.
-//     The facts stay the same. Every voice is a catalog row (id~voice) a pack
+//     After a row between them, within the week it can be made up in, the
+//     warm voice is gone: a prickly person is curt, and a warmer one stiff
+//     (awkward, guarded), by a seeded draw where both fit (owner's read of
+//     the talk printouts, 24 December 2026). The facts stay the same. Every voice is a catalog row (id~voice) a pack
 //     can replace or leave out.
 
 // The replies that come in a voice, and the voices each may have.
@@ -31,7 +34,7 @@ var everydayVoicePhraseIDs = func() []string {
 	}
 	slices.Sort(ids[2:])
 	for _, id := range voicedReplies {
-		for _, v := range append([]string{"curt"}, replyVoices...) {
+		for _, v := range append([]string{"curt", "stiff"}, replyVoices...) {
 			ids = append(ids, id+"~"+v)
 		}
 	}
@@ -156,6 +159,20 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 		return reworded(plain, "plain"), "plain"
 	}
 	type said struct{ words, voice string }
+	if b.freshRow(speaker, asker) {
+		var choices []said
+		if words := b.phrase(id+"~curt", ""); words != "" && e.Warm <= traitMiddle {
+			choices = append(choices, said{words, "curt"})
+		}
+		if words := b.phrase(id+"~stiff", ""); words != "" && e.Warm >= traitMiddle {
+			choices = append(choices, said{words, "stiff"})
+		}
+		if len(choices) == 0 {
+			return reworded(plain, "plain"), "plain"
+		}
+		c := choices[seededSample(b.Seed, "voice/"+speaker+"/"+id, uint64(tick))%uint64(len(choices))]
+		return reworded(c.words, c.voice), c.voice
+	}
 	choices := []said{{plain, "plain"}}
 	for _, v := range replyVoices {
 		fits := v == "warm" && b.likes(speaker, asker) ||
