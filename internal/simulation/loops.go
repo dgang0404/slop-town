@@ -359,9 +359,7 @@ func (b *Town) loopChoices(id, other string) []DialogueChoice {
 	}
 	var choices []DialogueChoice
 	if c, ok := b.sorryChoice(id, other); ok {
-		choices = append(choices, c)
-	} else if again, ok := b.Entities[id].SorryAgain[other]; ok && id == b.playerID() && townDay(b.now) < again && b.freshRow(id, other) {
-		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "apologise", Intent: WhyIntent}, Words: b.phrase("talk-why-apologise-wait", "They asked you to give them a few days.")}) // Under Apologise (opening_menu.go).
+		choices = append(choices, c) // Asked to wait, there's none until the days are up.
 	}
 	for _, kind := range loopOrder {
 		if b.mayOpen(kind, id, other) && b.hasWordList(loopKinds[kind].words+"open") { // A save made before a kind's words has none to say (owner, 22 December 2026: "gossip open" was shown).

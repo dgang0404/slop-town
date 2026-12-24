@@ -748,16 +748,15 @@ func TestASorryTurnedDownIsTriedAgain(t *testing.T) {
 		t.Fatal("the player can't answer the second try in its own words:", answers)
 	}
 
-	// The player, asked to wait, is told so under Apologise.
+	// The player, asked to wait, has no sorry to say until the days are up, and no Apologise in the menu.
 	w := folk[3]
 	fallOut(me, w)
 	b.turnedDown(me, w)
 	menu := b.OpeningChoices(b.loopChoices(me, w))
-	i := slices.IndexFunc(menu, func(c DialogueChoice) bool {
-		return c.Line.Intent == WhyIntent && c.Words == "They asked you to give them a few days."
-	})
-	if i < 0 || menu[i].Group != b.phrase("talk-act-apologise", "Apologise…") {
-		t.Fatal("asked to wait, the player isn't told why there's no sorry:", menu)
+	if slices.ContainsFunc(menu, func(c DialogueChoice) bool {
+		return strings.HasPrefix(c.Group, b.phrase("talk-act-apologise", "Apologise…"))
+	}) {
+		t.Fatal("asked to wait, the player is still offered Apologise:", menu)
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)

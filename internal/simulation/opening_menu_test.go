@@ -8,9 +8,9 @@ import (
 )
 
 // Opening a talk lists the acts, always in one fixed order (rich talk part 2;
-// owner, 22 December 2026): every line under its act, nothing lost, a built
-// act with nothing in it saying why, an act not built yet left out, and a
-// submenu a line had opening inside its act.
+// owner, 22 December 2026): every line under its act, nothing lost, an act
+// with nothing to do left out (owner, 24 December 2026: "the menu is for
+// doing things"), and a submenu a line had opening inside its act.
 func TestTheActMenu(t *testing.T) {
 	t.Parallel()
 	b := townOf(t, 42, TownVillage, 0, nil).town
@@ -37,15 +37,10 @@ func TestTheActMenu(t *testing.T) {
 	all = append(all, blunt)
 	got := b.OpeningChoices(all)
 	var order []string
-	why := map[string]bool{}
 	for _, c := range got {
 		top, _, _ := strings.Cut(c.Group, GroupStep)
 		if len(order) == 0 || order[len(order)-1] != top {
 			order = append(order, top)
-		}
-		if c.Line.Intent == WhyIntent {
-			why[top] = true
-			continue
 		}
 		if c.Line == blunt.Line && c.Words == blunt.Words {
 			if c.Group != "Ask…"+GroupStep+"Bluntly…" {
@@ -57,17 +52,15 @@ func TestTheActMenu(t *testing.T) {
 			t.Fatalf("%q is under %q", c.Words, c.Group)
 		}
 	}
-	if len(got) != len(all)+len(why) {
-		t.Fatal("lines were lost or added", len(got), len(all), why)
+	if len(got) != len(all) {
+		t.Fatal("lines were lost or added", len(got), len(all))
 	}
-	fixed := []string{"Greet…", "Ask…", "Tell…", "Answer…", "Chat…", "Offer…", "Promise…", "Apologise…", "Joke…", "Tease…", "Confide…", "Lie…", "Warn…", "Invite…", "Disagree…"}
+	fixed := []string{"Greet…", "Ask…", "Tell…", "Answer…", "Chat…", "Offer…", "Joke…", "Tease…", "Invite…", "Disagree…"} // Promise, Apologise, Confide, Lie and Warn have nothing here.
 	for i := range fixed {
 		fixed[i] = b.spelled(fixed[i], b.region()) // A Midwest town's spelling (region.go).
 	}
 	if !slices.Equal(order, fixed) {
 		t.Fatal("the acts aren't in their order:", order)
 	}
-	if !why[b.spelled("Apologise…", b.region())] || !why["Confide…"] || !why["Promise…"] || !why["Lie…"] || !why["Warn…"] || len(why) != 5 {
-		t.Fatal("an empty act doesn't say why:", why)
-	}
+
 }

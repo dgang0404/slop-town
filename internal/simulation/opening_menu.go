@@ -9,41 +9,35 @@ import "strings"
 // Offer, Promise, Refuse, Apologise, Thank, Joke, Tease, Confide, Lie, Warn,
 // Invite, Agree, Disagree, Change the subject, End the talk. Each line goes
 // under its act; a submenu it already had (a topic, a tone) opens inside its
-// act. An act joins the list once it's built; a built act with nothing to say
-// just now still shows, with a line that says why (WhyIntent), which the
-// terminal shows without saying anything. Nothing is taken away.
+// act. An act joins the list once it's built. An act with nothing to do just
+// now isn't shown at all (owner, 24 December 2026: "the menu is for doing
+// things", not for trying something and being told no); the acts that are
+// shown keep their order.
 
-// WhyIntent marks a line that only says why an act has nothing just now.
-const WhyIntent = "why"
-
-// talkAct is an act in the menu: its key, and the phrases for its name and
-// for why it has nothing just now. built: whether the game has it yet.
-type talkAct struct {
-	key, label, why string
-	built           bool
-}
+// talkAct is an act in the menu: its key and the phrase for its name.
+type talkAct struct{ key, label string }
 
 var talkActs = []talkAct{
-	{"greet", "Greet…", "You've said hello already.", true},
-	{"ask", "Ask…", "There's nothing you can think to ask just now.", true},
-	{"tell", "Tell…", "You've nothing to tell them just now.", true},
-	{"answer", "Answer…", "There's nothing to answer: they haven't asked you anything.", true},
-	{"chat", "Chat…", "Nothing comes to mind to chat about.", true},
-	{"offer", "Offer…", "There's nothing you could offer them just now.", true},
-	{"promise", "Promise…", "There's nothing you could promise them just now.", true},
-	{"refuse", "Refuse…", "", false},
-	{"apologise", "Apologise…", "There's nothing you owe them an apology for.", true},
-	{"thank", "Thank…", "", false},
-	{"joke", "Joke…", "No joke comes to mind.", true},
-	{"tease", "Tease…", "Nothing to tease them about just now.", true},
-	{"confide", "Confide…", "There's nothing you'd confide in them just now.", true},
-	{"lie", "Lie…", "There's nobody you could make something up about just now.", true},
-	{"warn", "Warn…", "There's nobody you'd warn them about just now.", true},
-	{"invite", "Invite…", "There's nothing to ask them along to just now.", true},
-	{"agree", "Agree…", "", false},
-	{"disagree", "Disagree…", "They haven't said anything you'd dispute.", true},
-	{"change", "Change the subject…", "", false},
-	{"end", "End the talk…", "", false},
+	{"greet", "Greet…"},
+	{"ask", "Ask…"},
+	{"tell", "Tell…"},
+	{"answer", "Answer…"},
+	{"chat", "Chat…"},
+	{"offer", "Offer…"},
+	{"promise", "Promise…"},
+	{"refuse", "Refuse…"},
+	{"apologise", "Apologise…"},
+	{"thank", "Thank…"},
+	{"joke", "Joke…"},
+	{"tease", "Tease…"},
+	{"confide", "Confide…"},
+	{"lie", "Lie…"},
+	{"warn", "Warn…"},
+	{"invite", "Invite…"},
+	{"agree", "Agree…"},
+	{"disagree", "Disagree…"},
+	{"change", "Change the subject…"},
+	{"end", "End the talk…"},
 }
 
 // OpeningChoices puts an opening's lines under their acts, in the acts' order.
@@ -71,14 +65,7 @@ func (b *Town) OpeningChoices(choices []DialogueChoice) []DialogueChoice {
 	}
 	var out []DialogueChoice
 	for _, act := range talkActs {
-		if !act.built && len(under[act.key]) == 0 {
-			continue
-		}
-		lines := under[act.key]
-		if len(lines) == 0 {
-			lines = []DialogueChoice{{Line: SpeechLine{Topic: act.key, Intent: WhyIntent}, Words: b.phrase("talk-why-"+act.key, act.why), Group: b.actLabel(act)}}
-		}
-		out = append(out, lines...)
+		out = append(out, under[act.key]...)
 	}
 	return out
 }
@@ -96,8 +83,6 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return talkActs[4] // Chat.
 	}
 	switch line.Intent {
-	case WhyIntent:
-		return find(line.Topic) // Why an act has nothing just now, given by the line itself.
 	case "greet", condoleIntent, gravesideIntent:
 		return find("greet")
 	case "ask", AskAboutIntent, missedIntent, askWrongIntent, "notice", "ask_witness", "ask_address", "ask_number", oldDaysIntent, eggIntent, goodsIntent, mindIntent, thingIntent, hobbyAskIntent, askQuietlyIntent, askFoodIntent, showAskIntent:
