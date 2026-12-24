@@ -639,7 +639,8 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 					doingAt[detail.Doing] = len(lines)
 					lines = append(lines, "")
 				}
-				doingWho[detail.Doing] = append(doingWho[detail.Doing], capitalFirst(label))
+				// The name alone: the label may already say "sitting at the table".
+				doingWho[detail.Doing] = append(doingWho[detail.Doing], capitalFirst(e.Name))
 			}
 		}
 		if e.ReliefTurns == b.reliefLength() {
