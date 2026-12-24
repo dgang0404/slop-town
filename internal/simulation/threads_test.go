@@ -283,3 +283,31 @@ func TestFoodTalkFitsTheHour(t *testing.T) {
 		}
 	}
 }
+
+// Someone cool toward the one talking answers warmly less often than
+// someone fond of them (owner, 24 December 2026, from the talk printouts).
+func TestACoolListenerRarelyAnswersWarmly(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	other := "town/" + b.staffPosts()[1].LocalID()
+	warmFor := func(liking int) int {
+		withTraits(b, other, func(e *SpatialEntity) {
+			e.Warm = traitMiddle
+			e.Affection = map[string]int{player: liking}
+			e.AffectionFade = b.renewed(nil, e.Affection, player, b.affectionStepOf(other))
+		})
+		n := 0
+		for tick := range int64(400) {
+			b.now = tick
+			if b.warmReply(other, player) {
+				n++
+			}
+		}
+		return n
+	}
+	cool, fond := warmFor(2), warmFor(fondLevel+1)
+	if cool*2 > fond {
+		t.Fatalf("warm replies: %d when cool, %d when fond", cool, fond)
+	}
+}

@@ -26,6 +26,7 @@ const (
 	threadBackTopic  = "thread-back/"  // Coming back to a thread on a later day.
 	threadBackReply  = "thread-back-reply/"
 	threadTarget     = 10 // A warm reply, or asking more: a d20 check against this.
+	threadFondBonus  = 3  // On a warm reply: for being fond of the one talking, or against for being cool toward them.
 	threadFresh      = 10 // Minutes a thread the player opened stays open.
 )
 
@@ -172,11 +173,16 @@ func (b *Town) threadChoices(id, other string) []DialogueChoice {
 }
 
 // warmReply is whether the listener answers warmly: by a check with their
-// warmth, and how fond they are of the one talking.
+// warmth, and how fond they are of the one talking, or how cool toward them:
+// someone who barely likes you rarely answers "No! What happened?" (owner,
+// 24 December 2026, from the talk printouts).
 func (b *Town) warmReply(listener, speaker string) bool {
 	bonus := 0
-	if b.fond(listener, speaker) {
-		bonus = 3
+	switch {
+	case b.fond(listener, speaker):
+		bonus = threadFondBonus
+	case b.coolToward(listener, speaker):
+		bonus = -2 * threadFondBonus // Coolness shows more readily than fondness.
 	}
 	return b.check("thread/warm/"+listener+"/"+speaker, uint64(b.now), threadTarget, modifier(b.Entities[listener].Warm), bonus)
 }
