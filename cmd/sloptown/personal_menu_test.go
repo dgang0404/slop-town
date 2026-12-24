@@ -3,6 +3,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -48,5 +49,39 @@ func TestPersonalMenu(t *testing.T) {
 	visit(s.personalMenu(scene, opts))
 	if slices.Contains(commands, "keep waiting") || !slices.Contains(commands, "autoplay off") || !slices.Contains(commands, "animations on") || !slices.Contains(commands, "hobbies") {
 		t.Fatal(commands)
+	}
+}
+
+// Settings opens to a few groups, each with its note, none empty, and each
+// setting in its group (owner, 24 December 2026: "it has gotten kind of big").
+func TestSettingsComeInGroups(t *testing.T) {
+	var scene simulation.Scene
+	scene.Clock = "5:00"
+	s := townSession{narrator: &turnNarrator{style: "story"}, clock: &clockSetting{}, tips: &tipSwitch{}}
+	var settings menuChoice
+	for _, c := range s.personalMenu(scene, nil) {
+		if strings.HasPrefix(c.label, "Settings…") {
+			settings = c
+		}
+	}
+	want := map[string][]string{"The game": {"difficulty", "key"}, "How turns are told": {"narration brief"}, "The look of the page": {"animations on"}, "Playing": {"autoplay on", "clock 12", "tips off"}}
+	if len(settings.items) != len(want) {
+		t.Fatal("settings in", len(settings.items), "groups:", settings.items)
+	}
+	for _, g := range settings.items {
+		name := strings.SplitN(g.label, "…", 2)[0]
+		if !strings.Contains(g.label, noteMark) || len(g.items) == 0 {
+			t.Fatal("a group with no note, or nothing in it:", g.label)
+		}
+		for _, value := range want[name] {
+			if !slices.ContainsFunc(g.items, func(c menuChoice) bool { return c.value == value }) {
+				t.Fatal(value, "isn't under", name)
+			}
+		}
+		for _, c := range g.items {
+			if !c.stay && c.items == nil {
+				t.Fatal("a setting that closes the menu:", c.label)
+			}
+		}
 	}
 }

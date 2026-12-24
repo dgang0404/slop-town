@@ -95,7 +95,7 @@ func (s townSession) setResolution(line string) string {
 // resolutionMenu is the setting's place in Settings.
 func resolutionMenu() menuChoice {
 	now := slotResolution()
-	c := menuChoice{label: "Slot resolution: " + now + "…"}
+	c := menuChoice{label: "Slot resolution: " + now + "…" + noteMark + "how much of a line you can change when you choose your words"}
 	for _, r := range resolutions {
 		if r != now {
 			c.items = append(c.items, explained("Slot resolution "+r, resolutionWord+" "+r, strings.ToLower(strings.TrimSuffix(strings.SplitN(resolutionSays(r), ": ", 2)[1], "."))))

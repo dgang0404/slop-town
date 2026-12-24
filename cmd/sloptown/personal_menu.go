@@ -65,9 +65,11 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		waits = append(waits, menuChoice{label: "Wait another number of minutes…" + noteMark + "you type how many", value: "wait ", ask: "How many minutes"})
 		out = append(out, opens("Wait longer", "let minutes or hours go by; it stops if something happens", waits))
 	}
-	settings := []menuChoice{explained("Difficulty and saving", "difficulty", "the level you chose, and what it means"), explained("Map key", "key", "what the marks on the map stand for")}
+	// Settings, in four (owner, 24 December 2026: "it has gotten kind of big").
+	game := []menuChoice{explained("Difficulty and saving", "difficulty", "the level you chose, and what it means"), explained("Map key", "key", "what the marks on the map stand for")}
+	var told, look, playing []menuChoice
 	if creepAllowed(scene.Difficulty) {
-		settings = append(settings, explained("The Creep Sheet", "creep sheet", "everything about everyone in town, on a page of its own"),
+		game = append(game, explained("The Creep Sheet", "creep sheet", "everything about everyone in town, on a page of its own"),
 			explained("The Creep Sheet for who I can see", "creep sheet here", "the same, for the people in sight"))
 	}
 	if n := s.narrator; n != nil {
@@ -83,64 +85,84 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		if n.animate {
 			animate = explained("Turn animations off", "animations off", "the game window appears at once")
 		}
-		settings = append(settings, narration, autoplay, animate)
+		told = append(told, narration)
+		playing = append(playing, autoplay)
+		look = append(look, animate)
 	}
-	settings = append(settings, fontMenu(s.web != nil)...)
+	look = append(fontMenu(s.web != nil), look...)
 	if s.paints != nil {
 		c := []menuChoice{explained("Turn colours on", "colours on", "names, speech and places each in their own colour")}
 		if s.paints.on {
 			c = []menuChoice{explained("What the colours mean", "colours", "a short list, in the terminal"), explained("Turn colours off", "colours off", "plain text in the terminal")}
 		}
-		settings = append(settings, c...)
+		look = append(look, c...)
 	}
+	look = append(look, figureMenu())
 	if s.emojis != nil {
 		c := explained("Turn emojis on", "emojis on", "beside a line, how it landed")
 		if s.emojis.on {
 			c = explained("Turn emojis off", "emojis off", "the words alone")
 		}
-		settings = append(settings, c)
+		told = append(told, c)
 	}
-	settings = append(settings, resolutionMenu(), figureMenu())
 	if s.braces != nil {
 		c := explained("Show slotted words in {}", "slots on", "for developers: which words the game filled in")
 		if s.braces.showing() {
 			c = menuChoice{label: "Stop showing slotted words in {}", value: "slots off"}
 		}
-		settings = append(settings, c)
+		told = append(told, c)
 	}
 	if s.mouse != nil && (s.web != nil || s.screen != nil) {
 		m := explained("Turn the mouse on", "mouse on", "point at the map to see what's there, and click it")
 		if s.mouse.terminal || s.mouse.page && s.screen == nil {
 			m = explained("Turn the mouse off", "mouse off", "the map stops answering to pointing and clicking")
 		}
-		settings = append(settings, m)
+		playing = append(playing, m)
 		if s.mouse.page && !s.mouse.terminal && s.screen != nil {
-			settings = append(settings, menuChoice{label: "Turn the page's mouse off", value: "mouse off"})
+			playing = append(playing, menuChoice{label: "Turn the page's mouse off", value: "mouse off"})
 		}
 	}
+	playing = append(playing, resolutionMenu())
 	if town := sessionTown(s); town != nil && town.CloseCompanyOn() {
 		evenings := menuChoice{label: "Have private evenings told in full", value: "scenes full"}
 		if town.ScenesFull {
 			evenings = menuChoice{label: "Have private evenings cut away", value: "scenes cut"}
 		}
-		settings = append(settings, evenings)
+		told = append(told, evenings)
 	}
 	if s.clock != nil {
 		c := explained("Use the 12-hour clock", "clock 12", "times such as 7:05 pm, not 19:05")
 		if s.clock.twelve {
 			c = explained("Use the 24-hour clock", "clock 24", "military time")
 		}
-		settings = append(settings, c)
+		playing = append(playing, c)
 	}
 	if s.tips != nil {
 		c := explained("Hide the tips", "tips off", "these few words beside each choice, and the notes on the page's buttons")
 		if s.tips.hidden() {
 			c = menuChoice{label: "Show the tips", value: "tips on"}
 		}
-		settings = append(settings, c)
+		playing = append(playing, c)
+	}
+	gameNote := "difficulty, saving and the map key"
+	if creepAllowed(scene.Difficulty) {
+		gameNote = "difficulty, saving, the map key and the Creep Sheet"
+	}
+	settings := []menuChoice{opens("The game", gameNote, game)}
+	for _, g := range []struct {
+		label, note string
+		items       []menuChoice
+	}{
+		{"How turns are told", "narration, emojis, private evenings, the words filled in", told},
+		{"The look of the page", "text size, fonts, colours, your figure, animations", look},
+		{"Playing", "cards, the mouse, the clock, the tips, choosing your words", playing},
+	} {
+		if len(g.items) > 0 {
+			settings = append(settings, opens(g.label, g.note, g.items))
+		}
 	}
 	staying(settings)
-	return append(out, opens("Settings", "text size, fonts, the clock, the mouse, tips, how turns are told", settings))
+	return append(out, opens("Settings", "the game, how turns are told, the look of the page, playing", settings))
 }
 
 // aboutMe reports whether someone is asking who they are.

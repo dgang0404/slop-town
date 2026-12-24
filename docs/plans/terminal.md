@@ -277,6 +277,14 @@ The simulation samples posture at the turn of the examination. A nearby personâ€
 - Settings, waiting and saved games have tips now. "Hide the tips" in Settings, or `tips off`, hides them all: the words beside choices, the notes after commands on easy, and the notes on the page's buttons. It's kept with the player's settings, like the font.
 - Checked: build, vet and short tests for cmd/sloptown and internal/view, and the real page in Chrome, changing the narration, text size, colours and tips one after another.
 
+**Settings in groups (owner, 24 December 2026: "the setting page needs some sub menus, it has gotten kind of big").** Settings opens to four lists, each with its note, and a list with nothing in it isn't shown:
+- *The game*: difficulty and saving, the map key, and the Creep Sheet where the level allows it.
+- *How turns are told*: narration, emojis, private evenings, and the slotted words in {}.
+- *The look of the page*: fonts, text size, colours, your figure, animations.
+- *Playing*: playing cards yourself or not, the mouse, the clock, the tips, and slot resolution, which now has a note of its own, as the easy level asks of every command.
+
+Each setting still stays on its list once changed. `TestSettingsComeInGroups` checks the groups, their notes and where each setting is. Checked: build, vet and the short tests for cmd/sloptown. Not yet seen on the real page.
+
 ## Clock and temperature (owner, 20 December 2026)
 
 The clock was built on 20 December 2026 (`clock.go`); temperature waits for a number to show. "we need to be able to switch between military time and regular time, same with Fahrenheit and Celsius when we do weather and temp and climate."
