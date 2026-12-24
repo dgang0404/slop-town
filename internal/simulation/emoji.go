@@ -25,12 +25,54 @@ import (
 // (owner, 24 December 2026): the town picks both, and a screen set to faces
 // shows the face, ¯\_(ツ)_/¯ and the like, in the emoji's place. A face may
 // hold a bar or a brace, released with a backslash (word_slots.go).
+//
+// Each person keeps a few of each list as their own, drawn from the seed, so
+// one laughs 😂 and another 😆, and townsfolk emote differently in emojis as
+// well as words (owner, 24 December 2026). A line that tells the listener
+// something new, a secret, a rumour or a warning taken to heart, surprises
+// them, and comfort that lands gets a hug.
 
-var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_wan", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh", "words-emoji_tease", "words-emoji_fond", "words-emoji_shrug",
-	"words-face_laugh", "words-face_smile", "words-face_wan", "words-face_cross", "words-face_blush", "words-face_sigh", "words-face_tease", "words-face_fond", "words-face_shrug"}
+var emojiIDs = []string{"words-emoji_laugh", "words-emoji_smile", "words-emoji_wan", "words-emoji_cross", "words-emoji_blush", "words-emoji_sigh", "words-emoji_tease", "words-emoji_fond", "words-emoji_shrug", "words-emoji_surprise", "words-emoji_hug",
+	"words-face_laugh", "words-face_smile", "words-face_wan", "words-face_cross", "words-face_blush", "words-face_sigh", "words-face_tease", "words-face_fond", "words-face_shrug", "words-face_surprise", "words-face_hug"}
+
+// emojiHabit is how many of a list's emojis someone keeps as their own.
+var emojiHabit = seededNumber{"emoji habit", 2, 4}
+
+// ownEmoji is one of the few emojis of a list this person uses, for a line.
+func (b *Town) ownEmoji(person, list, key string) string {
+	words := b.wordList(list)
+	own := slices.Clone(words)
+	if n := b.numberOf(person, emojiHabit); n < len(words) {
+		own = own[:0]
+		for i := 0; len(own) < n; i++ { // Distinct, drawn by the seed.
+			w := words[seededSample(b.Seed, "emoji-habit/"+person+"/"+list, uint64(i))%uint64(len(words))]
+			if !slices.Contains(own, w) {
+				own = append(own, w)
+			}
+		}
+	}
+	return own[seededSample(b.Seed, key, 0)%uint64(len(own))]
+}
+
+// toldNews is a line that tells the listener something they didn't know.
+func toldNews(x Exchange) bool {
+	switch x.Statement.Intent {
+	case confideIntent, rumorIntent, SecretIntent, TellSecretIntent, letSlipIntent:
+		return true
+	case WarnIntent:
+		return x.Delivery != "shrugged"
+	}
+	return false
+}
 
 // emojiList is the list for how the listener took it, or "".
 func (b *Town) emojiList(x Exchange, speaker string, was face, now SpatialEntity) string {
+	if toldNews(x) && now.Irritated <= was.irritated && now.Mood >= was.mood {
+		return "emoji_surprise"
+	}
+	if x.Consoled || x.Statement.Intent == condoleIntent && (now.Pleased > was.pleased || now.Mood > was.mood) {
+		return "emoji_hug" // Comfort that lands, on a low day above all.
+	}
 	switch {
 	case now.Pleased > was.pleased:
 		low := now
@@ -78,9 +120,9 @@ func (b *Town) markEmojis(before map[string]face, events []Event) []Event {
 			continue
 		}
 		key := "emoji/" + listener + "/" + strconv.FormatUint(ev.Sequence, 10)
-		events[i].Payload.Dialogue.Emoji = b.fillSlots("{~"+list+"}", key)
+		events[i].Payload.Dialogue.Emoji = b.ownEmoji(listener, list, key)
 		if faces := "face_" + strings.TrimPrefix(list, "emoji_"); b.hasWordList(faces) {
-			events[i].Payload.Dialogue.Face = b.fillSlots("{~"+faces+"}", key)
+			events[i].Payload.Dialogue.Face = b.ownEmoji(listener, faces, key)
 		}
 	}
 	return events

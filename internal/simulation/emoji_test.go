@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -21,7 +22,7 @@ func TestEmojisForHowALineLands(t *testing.T) {
 		}
 	}
 	lists := map[string]string{}
-	for _, list := range []string{"emoji_laugh", "emoji_smile", "emoji_wan", "emoji_cross", "emoji_blush", "emoji_sigh", "emoji_tease", "emoji_fond", "emoji_shrug"} {
+	for _, list := range []string{"emoji_laugh", "emoji_smile", "emoji_wan", "emoji_cross", "emoji_blush", "emoji_sigh", "emoji_tease", "emoji_fond", "emoji_shrug", "emoji_surprise", "emoji_hug"} {
 		if !b.hasWordList(list) {
 			t.Fatal("missing list", list)
 		}
@@ -106,5 +107,58 @@ func TestTextFacesBesideEmojis(t *testing.T) {
 	}
 	if got := Released(b.wordList("face_tease")[slices.IndexFunc(b.wordList("face_tease"), func(w string) bool { return strings.HasSuffix(w, ":‑)") })]); got != "}:‑)" {
 		t.Fatalf("a released brace: %q", got)
+	}
+}
+
+// Each person keeps a few of each list's emojis as their own, so townsfolk
+// emote differently; news surprises, and comfort that lands gets a hug
+// (owner, 24 December 2026).
+func TestEachPersonHasTheirOwnEmojis(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	people := []string{}
+	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
+		if b.Entities[id].Kind == "actor" && len(people) < 12 {
+			people = append(people, id)
+		}
+	}
+	kept := map[string]string{}
+	for _, list := range []string{"emoji_laugh", "face_laugh", "emoji_sigh"} {
+		for _, id := range people {
+			own := map[string]bool{}
+			for i := range 200 {
+				own[b.ownEmoji(id, list, fmt.Sprint("line/", i))] = true
+			}
+			if len(own) < emojiHabit.least || len(own) > emojiHabit.most {
+				t.Fatalf("%s uses %d of %s", id, len(own), list)
+			}
+			kept[id] += fmt.Sprint(own)
+		}
+	}
+	differ := map[string]bool{}
+	for _, v := range kept {
+		differ[v] = true
+	}
+	if len(differ) < len(people)/2 {
+		t.Fatal("townsfolk mostly share their emojis", len(differ))
+	}
+	face0 := face{}
+	for _, tc := range []struct {
+		x    Exchange
+		now  SpatialEntity
+		want string
+	}{
+		{Exchange{Statement: SpeechLine{Intent: confideIntent}}, SpatialEntity{}, "emoji_surprise"},
+		{Exchange{Statement: SpeechLine{Intent: rumorIntent}}, SpatialEntity{Pleased: 1}, "emoji_surprise"},
+		{Exchange{Statement: SpeechLine{Intent: WarnIntent}, Delivery: "shrugged"}, SpatialEntity{}, "emoji_shrug"},
+		{Exchange{Statement: SpeechLine{Intent: confideIntent}}, SpatialEntity{Irritated: 1}, "emoji_cross"},
+		{Exchange{Statement: SpeechLine{Intent: consoleIntent}, Consoled: true}, SpatialEntity{}, "emoji_hug"},
+		{Exchange{Statement: SpeechLine{Intent: condoleIntent}}, SpatialEntity{Pleased: 1}, "emoji_hug"},
+		{Exchange{Statement: SpeechLine{Intent: condoleIntent}}, SpatialEntity{Mood: 1}, "emoji_hug"},
+		{Exchange{Statement: SpeechLine{Intent: SecretIntent}}, SpatialEntity{Pleased: 1}, "emoji_surprise"},
+	} {
+		if got := b.emojiList(tc.x, "someone", face0, tc.now); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.x.Statement.Intent, got, tc.want)
+		}
 	}
 }
