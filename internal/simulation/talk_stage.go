@@ -86,7 +86,8 @@ type StagedTalk struct {
 	Coworker     bool   // At work with the player, not only at their own work.
 }
 
-var errNobodyToStage = errors.New("nobody there fits the scene")
+// ErrNobodyToStage is a scene nobody there fits, at that hour.
+var ErrNobodyToStage = errors.New("nobody there fits the scene")
 
 // StageTalk sets a scene up. It changes the town, as a test does.
 func (c *Coordinator) StageTalk(st TalkStage) (StagedTalk, error) {
@@ -172,7 +173,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		}
 	}
 	if len(found) == 0 {
-		return StagedTalk{}, errNobodyToStage
+		return StagedTalk{}, ErrNobodyToStage
 	}
 	with := found[st.Pick%len(found)]
 	staged := StagedTalk{With: with, Where: b.placeKind(b.Entities[with].Placement.Cell)}
@@ -190,11 +191,11 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 			}
 		}
 		if second == "" {
-			return StagedTalk{}, errNobodyToStage
+			return StagedTalk{}, ErrNobodyToStage
 		}
 		next, ok := b.besideSquare(at, nil)
 		if !ok {
-			return StagedTalk{}, errNobodyToStage
+			return StagedTalk{}, ErrNobodyToStage
 		}
 		b.putForTalk(second, next)
 		staged.Second = second
@@ -214,7 +215,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		b.Entities[second] = e
 		mine, ok := b.besideSquare(at, []CellPosition{next})
 		if !ok {
-			return StagedTalk{}, errNobodyToStage
+			return StagedTalk{}, ErrNobodyToStage
 		}
 		b.putForTalk(player, mine)
 		b.comfortable(player, with, second)
@@ -222,7 +223,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 	}
 	mine, ok := b.besideSquare(at, nil)
 	if !ok {
-		return StagedTalk{}, errNobodyToStage
+		return StagedTalk{}, ErrNobodyToStage
 	}
 	b.putForTalk(player, mine)
 	b.comfortable(player, with)
