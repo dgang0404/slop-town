@@ -104,3 +104,18 @@ Step 10 doesn't end with the first read. It runs as a loop: the owner reads the 
   Past its while it lapses. The words that ended a talk with a promise and no follow-up were moved to the `_later` lists or reworded to promise nothing (`tale_end`, `tale_closes`, `bye_closes`, `bye_promise`, `comfort_end`, `plan_closes`, `plan_where_unsure`, `haggle_end`, `haggle_leave`, `thread_plans_last_warm` and others). Soft refusals ("Another time.") are left as they are, since asking again is open to anyone. Checked by `TestWhatsPromisedIsFollowedUp`: each place a promise is said leaves it owed, each kind is brought up and asked after in its own words with its effect, it lapses past its while, the player's owed visit is under Greet, a townsperson's plan is answered by the player, and a townsperson who owes the player a story's end comes to find them and tells it.
 - Short tests passed for `internal/storage/...`, `internal/simulation`, `internal/view` and `cmd/sloptown` with both (the stiff hello was committed first, checked then by its own tests and the row test).
 - **Round 2 printed, 24 December 2026.** 21 scenes × seeds 42, 7 and 101 (63 files, the five xxx- scenes included), plus six scenes on seed 42 with text faces, in `outputs/talk-printouts/round-2/` with a README of what changed since round 1. Made from the commit before the two devil emojis. Seed 7's pub scene still can't be set up, as in round 1.
+- **Round 2 read (owner, 24 December 2026): the file names and what's in them don't line up.** "These new print outs are comicly bad… we need to keep looping on this until we get it right." Read again scene by scene on seed 42, against what each name promises:
+  - **The day after a row:** no sorry is ever said. The scenes start on the town's first day, so "yesterday's" row was dated today, and a sorry is only offered on a later day; the script then quietly said bye.
+  - **A secret shared, a warning, a disagreement, agreed play, two people drawn to each other:** the second act the scene was for (a second confidence, a second warning, Disagree again, the answer, the tease) wasn't on the menu, and the script quietly said bye.
+  - **A disagreement:** the first Disagree gets an instant confession ("You're right. I made it up."), so there's no disagreement.
+  - **Two strangers:** a stranger is told the town's rumours and asked "How are you bearing up?", and no names are swapped.
+  - **Someone who doesn't like you:** they answer news with an eager "No! What happened?"
+  - **Two people drawn to each other:** the talk is a rumour and a turned-down walk; nothing shows the pull.
+  - **Two townsfolk talk; you stand by:** one exchange, then five waits with nothing.
+  - **A promise made:** the meeting is set for ten minutes on and never comes; the scene ends first.
+  - **Looking for bugs on the field:** looking for bugs shows nothing, and nobody talks about bugs.
+  - **A coworker on shift:** nothing about the work.
+  - **A night at the show:** no show is seen.
+  - **A private evening:** after the yes, three waits and nothing told.
+  - **Rough talk:** someone at mood −2 greets with "Lovely to see you again!", and the player swears out of nowhere ("Christ! That's awful.").
+  - **What's changed in the tool:** a step whose act or line isn't offered now leaves a note in the printout (`[The scene wanted …, but the menu didn't offer it.]`) instead of quietly saying bye, and a scene can start on day 2.
