@@ -66,17 +66,17 @@ var talkScenes = []talkScene{
 		[]string{"talk", "say ~greet/", "talk", "say ~personal/shake", "talk", "say ~old_days/", "talk", "say ~ask/news/gently", "talk", "say? ~ask/sounds", "talk", "say? ~ask/hearsay", "talk", "say? ~ask/condition/gentl", "talk", "open tale|catch|plan 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"old-friends", "Old friends meet", 11, simulation.TalkStage{Liking: 9, Trust: 8, Mood: 2, Pick: 1, Them: simulation.Nature{Warm: 8, Outgoing: 7}, Player: simulation.Nature{Outgoing: 7}, Past: []string{simulation.PastFond, simulation.PastComic}, Private: true},
 		[]string{"talk", "say Greet 3", "talk", "open catch|tale|gossip 4", "talk", "say ~personal/loop/heart/open", "loop heart 4", "talk", "say? ~personal/thread/", "talk", "open gossip|catch|tale 3", "talk", "say ~confide_secret", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
-	{"cold-shoulder", "Someone who doesn't like you", 11, simulation.TalkStage{Liking: 2, Trust: -3, Mood: -1, Pick: 2, Them: simulation.Nature{Warm: 2}},
-		[]string{"talk", "say ~greet/", "talk", "say ~personal/thread/news", "talk", "say ~ask/news/curious", "talk", "say ~personal/walk-ask", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
+	{"cold-shoulder", "Someone who doesn't like you", 11, simulation.TalkStage{Where: "work", Liking: 2, Trust: -3, Mood: -1, Pick: 2, Them: simulation.Nature{Warm: 2}},
+		[]string{"talk", "say ~greet/", "talk", "say? ~personal/thread/news", "talk", "say? ~ask/news/curious", "talk", "say? ~ask/condition/", "talk", "say? ~ask_about/town", "talk", "say? ~personal/walk-ask", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"at-work", "A coworker on shift", 10, simulation.TalkStage{Where: "work", Liking: 6},
 		[]string{"talk", "say ~greet/", "talk", "say ~personal/ask/", "talk", "say ~ask/condition/", "talk", "say ~ask/news/", "talk", "open gossip|catch|tale 3", "talk", "say? ~joke/", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"after-a-row", "The day after a row", 12, simulation.TalkStage{Liking: 6, Row: true, Pick: 3},
-		[]string{"talk", "say ~greet/", "talk", "open row|heart 4", "talk", "say ~loop/sorry", "talk", "say ~ask/condition/gently", "talk", "open heart|catch|tale 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 2},
+		[]string{"talk", "say ~greet/", "talk", "open row|heart 4", "talk", "say ~loop/sorry", "talk", "say ~ask/condition/gently", "talk", "open heart|catch|tale 3", "talk", "say? ~ask/news/", "talk", "say? ~ask_about/town", "talk", "say? ~share/town", "talk", "say? ~ask/sounds", "talk", "open tale|catch|plan 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 2},
 	{"a-spark", "Two people drawn to each other", 18, simulation.TalkStage{Fancy: true, Liking: 8, Drawn: 7, Mood: 2, Pick: 4, Player: simulation.Nature{Outgoing: 8, Charm: 7}, Them: simulation.Nature{Outgoing: 7}, OffWork: true},
 		[]string{"talk", "say ~greet/", "talk", "say ~personal/loop/flirt/open", "loop flirt 6", "talk", "say? ~joke/", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"a-low-day", "A friend on a low day", 14, simulation.TalkStage{Liking: 7, Trust: 6, Mood: -3, Pick: 5, Player: simulation.Nature{Warm: 8}},
 		[]string{"talk", "say ~greet/", "talk", "say ~ask/condition/gentle", "talk", "say ~personal/loop/heart/open", "loop heart 5", "talk", "say ~ask_help/help/warm", "talk", "open tale|catch|plan 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
-	{"among-themselves", "Two townsfolk talk; you stand by", 12, simulation.TalkStage{Liking: 7, Pair: true},
+	{"among-themselves", "Two townsfolk talk; you stand by", 12, simulation.TalkStage{Liking: 7, Pair: true, Them: simulation.Nature{Outgoing: 9, Warm: 7}},
 		[]string{"listen", "until {them} says to {second}|{second} says to {them}", "listen", "until {them} says to {second}|{second} says to {them}", "listen", "until? {them} says to {second}|{second} says to {them}", "listen", "until? {them} says to {second}|{second} says to {them}", "listen"}, nil, 0},
 	{"at-the-pub", "An evening at the pub", 20, simulation.TalkStage{Where: "pub", Liking: 6, Mood: 1, Player: simulation.Nature{Outgoing: 8}, Them: simulation.Nature{Outgoing: 7}, Past: []string{simulation.PastComic}},
 		[]string{"talk", "say ~greet/", "talk", "say ~joke/", "talk", "say ~personal/loop/tale/open", "loop tale 5", "talk", "open tease|tale|gossip 3", "talk", "open gossip|catch|tale 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
@@ -85,9 +85,9 @@ var talkScenes = []talkScene{
 	{"a-lie", "A lie told", 11, simulation.TalkStage{Liking: 5, Trust: 6, Pick: 6, Player: simulation.Nature{Warm: 6, Charm: 6}, Past: []string{simulation.PastSeen}},
 		[]string{"talk", "say ~greet/", "talk", "say ~lie_saw/", "talk", "say ~ask/condition/gently", "talk", "say? ~ask/news/", "talk", "open gossip|catch|tale 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"a-warning", "A warning", 13, simulation.TalkStage{Liking: 6, Trust: 5, Pick: 7, Them: simulation.Nature{Warm: 7}, Past: []string{simulation.PastWary}},
-		[]string{"talk", "say ~greet/", "talk", "say ~warn/", "talk", "say ~ask/hearsay", "talk", "open gossip|catch|tale 3", "talk", "say? ~ask/condition/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
-	{"a-promise", "A promise made", 15, simulation.TalkStage{Liking: 7, Trust: 7, Pick: 8},
-		[]string{"talk", "say ~greet/", "talk", "say ~promise/meet", "bye", "until as promised|didn't come|don't see", "talk", "say ~greet/", "talk", "say ~ask/condition/gently", "talk", "open catch|tale|gossip 3", "talk", "open tale|catch|plan 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
+		[]string{"talk", "say ~greet/", "talk", "say ~warn/", "talk", "say ~ask/hearsay", "talk", "open gossip|catch|tale 3", "talk", "say? ~ask/news/", "talk", "say? ~ask_about/town", "talk", "say? ~share/town", "talk", "say? ~ask/sounds", "talk", "open tale|plan 3", "talk", "say? ~ask/condition/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
+	{"a-promise", "A promise made", 14, simulation.TalkStage{Liking: 7, Trust: 7, Pick: 8, Them: simulation.Nature{Careful: 10}},
+		[]string{"talk", "say ~greet/", "talk", "say ~promise/meet", "bye", "until as promised|didn't come|don't see", "talk", "say ~greet/", "talk", "say ~ask/condition/gently", "talk", "open catch|tale|gossip 3", "talk", "open plan|heart|catch 3", "talk", "say? ~ask/news/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"a-secret", "A secret shared", 16, simulation.TalkStage{Liking: 8, Trust: 9, Pick: 9, Private: true, Player: simulation.Nature{Outgoing: 6}, Them: simulation.Nature{Warm: 8}, Past: []string{simulation.PastFond}},
 		[]string{"talk", "say ~greet/", "talk", "say ~confide_secret", "talk", "say ~personal/loop/heart/open", "loop heart 5", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"teasing", "Teasing a good friend", 13, simulation.TalkStage{Liking: 8, Mood: 1, Pick: 10, OffWork: true, Player: simulation.Nature{Outgoing: 9, Charm: 7}, Them: simulation.Nature{Warm: 7, Outgoing: 7}, Past: []string{simulation.PastComic}},
@@ -111,7 +111,7 @@ var talkScenes = []talkScene{
 		[]string{"talk", "say Greet", "listen", "wait", "wait", "wait", "wait", "wait", "wait", "talk", "say Chat", "talk", "open gossip|catch|tale 3", "talk", "open tease|tale|gossip 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, []string{"burlesque"}, 0},
 	{"xxx-rough-talk", "Rough talk between two, alone", 19,
 		simulation.TalkStage{Where: "any", Private: true, Liking: 7, Mood: -2, Player: simulation.Nature{Outgoing: 9, Rough: 10}, Them: simulation.Nature{Outgoing: 9, Warm: 4, Rough: 9}},
-		[]string{"talk", "say ~greet/", "talk", "say ~ask/condition/gentle", "talk", "say? ~rough_talk/", "talk", "say ~personal/loop/heart/open", "loop heart 3", "talk", "say? ~rough_talk/", "talk", "open tale|catch|plan 3", "talk", "say ~rough_talk/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, []string{"expletives"}, 0},
+		[]string{"talk", "say ~greet/", "talk", "say ~ask/condition/gentle", "talk", "say? ~rough_talk/", "talk", "say ~personal/loop/heart/open", "loop heart 3", "talk", "say? ~rough_talk/", "talk", "open tale|catch|plan 3", "talk", "say? ~rough_talk/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, []string{"expletives"}, 0},
 }
 
 // stageHook, when set, stages the town a new in-memory game makes before
@@ -481,7 +481,7 @@ func playTalkScene(sc talkScene, seed int64, adultDir string) (string, error) {
 		}
 		town := c.Town()
 		title := sc.title
-		if sc.stage.Where == "work" && !staged.Coworker {
+		if sc.name == "at-work" && !staged.Coworker {
 			title = "Someone at their work" // The player has no job here, or none beside them.
 		}
 		fmt.Fprintf(&heading, "# %s\n\nSeed %d, day %d, %s, %s. ", title, seed, day, scene.Clock, staged.Where)
