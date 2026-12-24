@@ -164,6 +164,7 @@ type Delivery struct {
 	Dropped bool   `json:",omitempty"` // It was dropped, and lies where it fell or is in someone else's hands.
 	Waiting bool   `json:",omitempty"` // Set aside at the supplier for a carrier who's late or off: anyone may take it.
 	Helper  string `json:",omitempty"` // A townsperson who offered to fetch it (chain_helpers.go).
+	Stopped bool   `json:",omitempty"` // Whether its carrier stops for a word there has been decided (shift_moments.go).
 }
 
 // Shortage is a business that went without its delivery today, or a

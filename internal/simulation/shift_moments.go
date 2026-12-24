@@ -22,7 +22,9 @@ import (
 //   - A running joke, only between two who already like each other. It
 //     comes back on later days, and grows on them.
 //   - A rush, at a shop that's open: worked side by side, and both are glad
-//     of it after.
+//     of it after. A slow hour, with nobody in, turns into a chat instead.
+//   - A drop-in: someone from another trade bringing a delivery may stop
+//     for a word with whoever's on shift, the more outgoing they are.
 // Each is an event: told to whoever is there, kept, and it changes how the
 // two get on. Nothing makes anyone a friend.
 
@@ -40,7 +42,7 @@ var shiftMomentChance = seededNumber{"shift moment chance", 1, 3} // Out of a hu
 
 // ShiftMoment is one thing that passed between two on shift.
 type ShiftMoment struct {
-	Kind     string // "hand", "asked", "lapsed", "slip", "joke" or "rush".
+	Kind     string // "hand", "asked", "lapsed", "slip", "joke", "rush", "chat" or "dropin".
 	A, B     string // Who started it, and the other.
 	Floor    string // Where.
 	Topic    string `json:",omitempty"` // A running joke's subject.
@@ -150,6 +152,12 @@ func (b *Town) advanceShiftMoments(primary Event, events []Event, clock *Timelin
 			}
 		}
 	}
+	for _, x := range b.dropIns(tick) {
+		var err error
+		if events, err = b.shiftEvent(primary, events, clock, x); err != nil {
+			return nil, err
+		}
+	}
 	if b.ClockMinute(tick)%shiftMomentEvery != 0 {
 		return events, nil // Looked for every few minutes, not every one: the cast is large.
 	}
@@ -184,7 +192,11 @@ func (b *Town) shiftMoment(floor, a, z string, tick int64) (ShiftMoment, bool) {
 		kinds = append(kinds, "joke", "joke")
 	}
 	if bz := b.businessOn(floor); bz != nil && b.shopOpen(bz, tick) {
-		kinds = append(kinds, "rush")
+		if b.slowHour(bz) {
+			kinds = append(kinds, "chat") // Nobody in: they get talking.
+		} else {
+			kinds = append(kinds, "rush")
+		}
 	}
 	kind := kinds[seededSample(b.Seed, "shift/kind/"+floor, uint64(tick))%uint64(len(kinds))]
 	me := b.playerID()
@@ -283,7 +295,51 @@ func (b *Town) applyShiftMoment(x ShiftMoment, tick int64) {
 	case "rush":
 		pleased(x.A)
 		pleased(x.B)
+	case "chat", "dropin":
+		b.warmTo(x.A, x.B)
+		b.warmTo(x.B, x.A)
 	}
+}
+
+// slowHour reports whether an open shop has nobody in but those who work
+// there.
+func (b *Town) slowHour(bz *Business) bool {
+	for id, e := range b.Entities {
+		if e.Kind == Actor && !e.Dead && e.Placement.Cell.FloorID == bz.FloorID && !worksAt(bz, id) && !b.onShiftHere(id) {
+			return false
+		}
+	}
+	return true
+}
+
+// dropIns are the carriers who, bringing a delivery in from another trade,
+// stop for a word with someone on shift there: decided once for each
+// delivery, the more outgoing the carrier, the likelier.
+func (b *Town) dropIns(tick int64) []ShiftMoment {
+	var out []ShiftMoment
+	for i, d := range b.Deliveries {
+		carrier := b.Entities[d.Carrier]
+		if d.Stopped || carrier.Placement.Cell.FloorID != d.To || b.Entities[d.Item].Placement.HolderID != d.Carrier {
+			continue
+		}
+		var here []string
+		for _, id := range b.shiftGroups()[d.To] {
+			if id != d.Carrier && b.Entities[id].aware() {
+				here = append(here, id)
+			}
+		}
+		if len(here) == 0 {
+			continue
+		}
+		b.Deliveries = slices.Clone(b.Deliveries)
+		b.Deliveries[i].Stopped = true
+		if !b.chance("shift/dropin/"+d.Item, uint64(tick), maxStat, int64(carrier.Outgoing)) {
+			continue
+		}
+		shuffle(b.Seed, fmt.Sprintf("shift/dropin/%s/%d", d.To, tick), here)
+		out = append(out, ShiftMoment{Kind: "dropin", A: d.Carrier, B: here[0], Floor: d.To})
+	}
+	return out
 }
 
 // shiftLine is a moment as viewer is told it, or "" for nothing to tell.
@@ -375,6 +431,23 @@ func (b *Town) shiftLine(x ShiftMoment, viewer string) string {
 			return b.fillPhrase("shift-rush-you", "A rush comes in, and you and {other} work side by side until it's done.", map[string]string{"other": who(other)})
 		}
 		return pick("shift-rush", "A rush comes in, and {a} and {b} work side by side until it's done.")
+	case "chat":
+		if you != "" {
+			other := x.B
+			if viewer == x.B {
+				other = x.A
+			}
+			return b.fillPhrase("shift-chat-you", "It's quiet, and you and {other} get talking about {~shift_chat}.", map[string]string{"other": who(other)})
+		}
+		return pick("shift-chat", "It's quiet, and {a} and {b} get talking about {~shift_chat}.")
+	case "dropin":
+		switch you {
+		case "-you-a":
+			return pick("shift-dropin-you-a", "You stop for a word with {b} as you hand over the delivery.")
+		case "-you-b":
+			return pick("shift-dropin-you-b", "{a} comes in with a delivery, and stops for a word with you.")
+		}
+		return pick("shift-dropin", "{a} comes in with a delivery, and stops for a word with {b}.")
 	}
 	return ""
 }

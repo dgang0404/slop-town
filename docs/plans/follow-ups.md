@@ -26,6 +26,7 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
 - The player is the same as anyone. Asked for a hand, they're told so ("Type pitch in to help."); a wait stops for it. `pitch in` helps; after 15 minutes the coworker manages alone, and a favour owed then cools them. `ask NAME for a hand` asks a coworker on shift. Others at the place hear each moment told; nobody else does.
 - Kept with the town: favours owed, running jokes and their count, and an ask waiting on an answer, all checked when a town loads.
 - Not built yet from this part's list: a slow hour that turns into a chat, someone from another trade dropping in with a delivery. They need townsfolk going out (part 2) first.
+- **Built, 23 December 2026 (roadmap step 6's leftovers):** a slow hour, at an open shop with nobody in but those who work there, turns into a chat in place of a rush ("It's a lull, and Ada and Bram get talking about a recipe that never comes out right."); and someone bringing a delivery in from another trade may stop for a word with whoever's on shift, decided once for each delivery, the more outgoing the carrier, the likelier. Both warm the two to each other. Test: `TestASlowHourAndADropIn`.
 - Checks: `TestWorkingTogether`, `TestShiftMomentsComeUp` (townsfolk moments come up in a morning; the player, on their next working day, pitches in and asks in turn; it all saves).
 
 ## Part 2: townsfolk going out, first piece (built 21 December 2026)

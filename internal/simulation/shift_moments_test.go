@@ -111,3 +111,71 @@ func TestShiftMomentsComeUp(t *testing.T) {
 		t.Fatal("not saved")
 	}
 }
+
+// A slow hour turns into a chat, and someone bringing a delivery in from
+// another trade may stop for a word, once for each delivery (follow-ups.md,
+// part 1; roadmap step 6's leftovers, 23 December 2026).
+func TestASlowHourAndADropIn(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	me := c.town.playerID()
+	for minute := range 240 { // Into the morning's work.
+		c.Submit(me, spatialProposal(c, fmt.Sprint("w-", minute), ActionWait, ActionArgs{}))
+	}
+	b := c.town
+	b.now = c.clock.Tick()
+	groups := b.shiftGroups()
+	floor := ""
+	for f, ids := range groups {
+		if bz := b.businessOn(f); bz != nil && len(ids) > 0 && (floor == "" || f < floor) {
+			floor = f
+		}
+	}
+	if floor == "" {
+		t.Fatal("nobody on shift anywhere")
+	}
+	bz := b.businessOn(floor)
+	for id, e := range b.Entities { // Everyone else out of the shop.
+		if e.Kind == Actor && e.Placement.Cell.FloorID == floor && !worksAt(bz, id) && !b.onShiftHere(id) {
+			moveTo(b, id, b.Entities[me].Placement)
+		}
+	}
+	if !b.slowHour(bz) {
+		t.Fatal("a shop with only its workers in isn't slow")
+	}
+	a, z := groups[floor][0], b.TownsfolkID(1)
+	if z == a {
+		z = b.TownsfolkID(2)
+	}
+	before := b.Entities[a].Affection[z]
+	b.applyShiftMoment(ShiftMoment{Kind: "chat", A: a, B: z, Floor: floor}, b.now)
+	if b.Entities[a].Affection[z] <= before {
+		t.Fatal("a chat warms nobody")
+	}
+	if line := b.shiftLine(ShiftMoment{Kind: "chat", A: a, B: z, Floor: floor}, ""); strings.Contains(line, "{") || !strings.Contains(line, "get talking about") {
+		t.Fatal(line)
+	}
+	// A carrier from elsewhere comes in holding a delivery.
+	carrier := ""
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if id := b.TownsfolkID(n); !worksAt(bz, id) && !b.onShiftHere(id) && !b.isChild(id) && id != me {
+			carrier = id
+			break
+		}
+	}
+	moveTo(b, carrier, Placement{Cell: bz.Entry})
+	withTraits(b, carrier, func(e *SpatialEntity) { e.Outgoing = maxStat })
+	item := b.GivenID("test-delivery")
+	b.Entities[item] = SpatialEntity{Name: "crate", Kind: Item, Placement: Placement{HolderID: carrier}}
+	b.Deliveries = append(b.Deliveries, Delivery{Item: item, Carrier: carrier, To: floor, Until: b.now + 60})
+	x := b.dropIns(b.now)
+	if len(x) != 1 || x[0].A != carrier || x[0].Kind != "dropin" || worksAt(bz, carrier) {
+		t.Fatal("no drop-in", x)
+	}
+	if again := b.dropIns(b.now + 1); len(again) != 0 {
+		t.Fatal("a drop-in twice for one delivery")
+	}
+	if line := b.shiftLine(x[0], x[0].B); strings.Contains(line, "{") || !strings.Contains(line, "with you") {
+		t.Fatal(line)
+	}
+}
