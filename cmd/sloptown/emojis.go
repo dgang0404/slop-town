@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 	"unicode"
 )
@@ -19,11 +18,7 @@ func (e *emojiSetting) showing() bool { return e == nil || e.on }
 
 func emojisWanted() bool {
 	var saved struct{ Emojis string }
-	if path, err := settingsPath(); err == nil {
-		if data, err := os.ReadFile(path); err == nil {
-			json.Unmarshal(data, &saved)
-		}
-	}
+	json.Unmarshal(settingsData(), &saved) // The save's own, over the last used (save_settings.go).
 	return saved.Emojis != "off"
 }
 

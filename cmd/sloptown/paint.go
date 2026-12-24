@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
 	"regexp"
 	"strings"
 )
@@ -169,11 +168,7 @@ func paintMap(row string) string {
 // coloursWanted is the player's saved choice: on, unless turned off.
 func coloursWanted() bool {
 	var saved struct{ Colours string }
-	if path, err := settingsPath(); err == nil {
-		if data, err := os.ReadFile(path); err == nil {
-			json.Unmarshal(data, &saved)
-		}
-	}
+	json.Unmarshal(settingsData(), &saved) // The save's own, over the last used (save_settings.go).
 	return saved.Colours != "off"
 }
 

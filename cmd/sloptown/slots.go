@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -302,11 +301,7 @@ func wordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
 // slotsWanted is the developer's saved choice: off, unless turned on.
 func slotsWanted() bool {
 	var saved struct{ Slots string }
-	if path, err := settingsPath(); err == nil {
-		if data, err := os.ReadFile(path); err == nil {
-			json.Unmarshal(data, &saved)
-		}
-	}
+	json.Unmarshal(settingsData(), &saved) // The save's own, over the last used (save_settings.go).
 	return saved.Slots == "on"
 }
 

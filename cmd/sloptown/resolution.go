@@ -4,7 +4,6 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/view"
@@ -34,11 +33,7 @@ func slotResolution() string {
 	var saved struct {
 		Resolution string `json:"slot_resolution"`
 	}
-	if path, err := settingsPath(); err == nil {
-		if data, err := os.ReadFile(path); err == nil {
-			json.Unmarshal(data, &saved)
-		}
-	}
+	json.Unmarshal(settingsData(), &saved) // The save's own, over the last used (save_settings.go).
 	for _, r := range resolutions {
 		if saved.Resolution == r {
 			return r

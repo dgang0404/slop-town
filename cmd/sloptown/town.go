@@ -347,6 +347,10 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	}
 	if *play && marked == nil && !*echo {
 		session.braces = &slotBraces{} // Before the first look, so its words are known too (slots.go).
+		useSaveSettings(*path)         // Its own settings, or the last used (save_settings.go).
+		if session.web != nil {
+			session.web.SetStyle(readStyle())
+		}
 		if slotsWanted() {
 			session.braces.set(true)
 		}
@@ -364,6 +368,9 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
+	}
+	if *play && marked == nil && !*echo {
+		useSaveSettings(*path) // A new game is saved now: it keeps the settings it began with.
 	}
 	if *play {
 		// Everything from the first look on writes here, so the townsfolk's

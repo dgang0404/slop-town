@@ -42,11 +42,7 @@ func settingsPath() (string, error) {
 // readStyle is the player's saved font and text size, or the usual ones.
 func readStyle() view.Style {
 	var s view.Style
-	if path, err := settingsPath(); err == nil {
-		if data, err := os.ReadFile(path); err == nil {
-			json.Unmarshal(data, &s)
-		}
-	}
+	json.Unmarshal(settingsData(), &s) // The save's own, over the last used (save_settings.go).
 	if !slices.ContainsFunc(fonts, func(f fontChoice) bool { return f.id == s.Font }) {
 		s.Font = fonts[0].id
 	}
@@ -73,6 +69,9 @@ func saveSettings(changed map[string]any) error {
 		}
 	}
 	maps.Copy(all, changed)
+	if err := keepInSave(changed); err != nil { // And in the save in use (save_settings.go).
+		return err
+	}
 	data, err := json.MarshalIndent(all, "", "  ")
 	if err != nil {
 		return err

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -24,11 +23,7 @@ func (c *clockSetting) twelveHour() bool { return c != nil && c.twelve }
 // clockWanted is the player's saved choice: 24-hour unless they chose 12.
 func clockWanted() bool {
 	var saved struct{ Clock string }
-	if path, err := settingsPath(); err == nil {
-		if data, err := os.ReadFile(path); err == nil {
-			json.Unmarshal(data, &saved)
-		}
-	}
+	json.Unmarshal(settingsData(), &saved) // The save's own, over the last used (save_settings.go).
 	return saved.Clock == "12"
 }
 
