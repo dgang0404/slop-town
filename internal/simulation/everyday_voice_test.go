@@ -136,6 +136,24 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 		}
 		b.Entities[porter] = saved
 	}
+	// Below even but not low, "fine" comes without the shine, however
+	// outgoing and warm: never "Plenty to keep me going!" over a worried face
+	// (owner's read of the printouts).
+	withTraits(b, porter, func(e *SpatialEntity) {
+		e.Irritated, e.Outgoing, e.Warm, e.Rows, e.Mood, e.MoodFade = 0, 9, 8, nil, -1, 60
+		e.Affection = map[string]int{player: fondLevel + 1}
+		e.AffectionFade = b.renewed(nil, e.Affection, player, b.affectionStepOf(porter))
+	})
+	if b.feelsLow(b.Entities[porter]) {
+		t.Fatal("staged low, not below even")
+	}
+	for tick := range int64(40) {
+		said, voice := b.voicedAs("check-in-fine", b.checkInReply(doingFine), porter, player, tick)
+		if voice != "flat" || strings.Contains(said, "!") || strings.Contains(said, "well") {
+			t.Fatalf("below even, %s: %q", voice, said)
+		}
+	}
+	b.Entities[porter] = saved
 	// A pack that leaves a voice out keeps the plain words.
 	delete(b.Phrases, "reply-no-news~curt")
 	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !everySaidAs(said, got, plainIDs) {

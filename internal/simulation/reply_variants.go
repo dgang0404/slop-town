@@ -50,6 +50,8 @@ var replyVariants = map[string]string{
 	"check-in-fine-3~chatty": "Doing well, thanks. Plenty to keep me going!",
 	"check-in-fine-2~brief":  "Fine.",
 	"check-in-fine-3~brief":  "Can't complain.",
+	"check-in-fine-2~flat":   "Oh, you know. Getting by.",
+	"check-in-fine-3~flat":   "Not too bad, I suppose.",
 
 	"reply-report-thanks-2":  "Good to know. Thank you.",
 	"reply-report-thanks-3":  "Thank you. I appreciate you telling me.",

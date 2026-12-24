@@ -38,7 +38,7 @@ var everydayVoicePhraseIDs = func() []string {
 			ids = append(ids, id+"~"+v)
 		}
 	}
-	return ids
+	return append(ids, "check-in-fine~flat") // Fine, on a dim day: the one flat voice.
 }()
 
 const maxSaidLen = 32
@@ -190,6 +190,14 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 		}
 		c := choices[seededSample(b.Seed, "voice/"+speaker+"/"+id, uint64(tick))%uint64(len(choices))]
 		return reworded(c.words, c.voice), c.voice
+	}
+	// Below even but not low, someone says they're fine without the shine:
+	// never "Doing well, thanks. Plenty to keep me going!" over a worried
+	// face (owner, 24 December 2026, from the talk printouts).
+	if e.Mood < 0 {
+		if words := b.phrase(id+"~flat", ""); words != "" {
+			return reworded(words, "flat"), "flat"
+		}
 	}
 	choices := []said{{plain, "plain"}}
 	for _, v := range replyVoices {

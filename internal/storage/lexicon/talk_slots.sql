@@ -186,6 +186,8 @@ INSERT INTO pattern VALUES
  ('words-ci_plenty','Plenty to keep me going!|Never short of something to do!|Always something on the go!|Keeping busy, keeping happy!'),
  ('words-ci_thanks','thank you for asking|thanks for wondering|thank you kindly|and thank you'),
  ('words-ci_by','Getting by.|Managing.|Surviving.|Ticking over.'),
+ ('words-ci_flat','Getting by, thanks.|Hanging in there.|Could be better, could be worse.|So-so, thanks.|Bearing up.|Oh, I''m all right. Mostly.|Not the best day, but I''ll live.|Plodding along.'),
+ ('words-ci_soso','Not too bad|Could be worse|All right, more or less|So-so'),
  ('words-ci_same','Same as ever.|No change.|Same old.|As ever.'),
  ('words-dm_play','play dominoes|have a game of dominoes|knock a few dominoes about|set out the dominoes'),
  ('words-pk_sit','I''ll sit.|Deal me in.|Pull up a chair for me.|Count me in.'),
