@@ -103,7 +103,10 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 	"words-row_fault", "words-row_their_fault", "words-row_open", "words-row_open_yes", "words-row_open_no",
 	"words-row_press", "words-row_press_cool", "words-row_press_heated", "words-row_soften", "words-row_soften_cool", "words-row_soften_heated",
 	"words-row_concede", "words-row_concede_cool", "words-row_concede_heated", "words-row_end", "words-row_end_back", "words-row_closes", "words-row_made",
-	"words-row_sorry", "words-row_sorry_yes", "words-row_sorry_no"}
+	"words-row_sorry_apology", "words-row_sorry_apology_yes", "words-row_sorry_apology_no",
+	"words-row_sorry_forgive", "words-row_sorry_forgive_yes", "words-row_sorry_forgive_no",
+	"words-row_sorry_mend", "words-row_sorry_mend_yes", "words-row_sorry_mend_no",
+	"words-row_sorry_miss", "words-row_sorry_miss_yes", "words-row_sorry_miss_no"}
 
 // loopListIDs are every loop kind's word lists, for laterPhraseIDs.
 func loopListIDs() []string {
@@ -690,6 +693,20 @@ func (b *Town) loopThrough(id, other string, l *TalkLoop, x *Exchange) {
 	b.loopEnded(id, other, l)
 }
 
+// sorryKinds are the kinds of sorry for a row, each answered in its own
+// words, so the answer fits what was said (owner's read of the talk
+// printouts, 24 December 2026): a plain apology, asking to be forgiven,
+// asking to put it right, and missing them.
+var sorryKinds = []string{"apology", "forgive", "mend", "miss"}
+
+// sorryList is the word list for one sorry (its key) and part: "" for the
+// sorry itself, "_yes" or "_no" for the answer. The kind is seeded by the
+// sorry, so the sorry and its answer always share one.
+func (b *Town) sorryList(key, part string) string {
+	kind := sorryKinds[seededSample(b.Seed, "sorry-kind/"+key, 0)%uint64(len(sorryKinds))]
+	return "row_sorry_" + kind + part
+}
+
 // sorryChoice is saying sorry for a row, on a later day within a week.
 func (b *Town) sorryChoice(id, other string) (DialogueChoice, bool) {
 	day, fellOut := b.Entities[id].Rows[other]
@@ -697,7 +714,7 @@ func (b *Town) sorryChoice(id, other string) (DialogueChoice, bool) {
 		return DialogueChoice{}, false
 	}
 	key := fmt.Sprintf("sorry/%s/%s/%d", id, other, day)
-	return DialogueChoice{Line: SpeechLine{Topic: loopTopic + "sorry", Intent: "personal", Tone: "plain"}, Words: b.loopWords("row_sorry", key, 0, map[string]string{})}, true
+	return DialogueChoice{Line: SpeechLine{Topic: loopTopic + "sorry", Intent: "personal", Tone: "plain"}, Words: b.loopWords(b.sorryList(key, ""), key, 0, map[string]string{})}, true
 }
 
 // sorryTalk is making up after a row: the other accepts by their warmth,
@@ -724,7 +741,7 @@ func (b *Town) sorryTalk(id, other string, c DialogueChoice) spatialEffect {
 		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
 	}
 	key := fmt.Sprintf("sorry/%s/%s/%d", id, other, day)
-	words := b.loopWords("row_sorry", key, 0, map[string]string{})
+	words := b.loopWords(b.sorryList(key, ""), key, 0, map[string]string{})
 	if other == b.playerID() { // The player answers in their own words.
 		p := b.Entities[other]
 		p.Thread = &TalkThread{With: id, Kind: "sorry", Step: "sorry", Key: key, At: b.now}
@@ -735,9 +752,9 @@ func (b *Town) sorryTalk(id, other string, c DialogueChoice) spatialEffect {
 	if b.Entities[other].Affection[id] > 0 {
 		bonus += 2
 	}
-	x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords("row_sorry_no", key, 0, map[string]string{})}
+	x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(b.sorryList(key, "_no"), key, 0, map[string]string{})}
 	if b.check("loop/sorry/"+key, uint64(townDay(b.now)), loopTarget, modifier(b.Entities[other].Warm), bonus) {
-		x.Reply = b.loopWords("row_sorry_yes", key, 0, map[string]string{})
+		x.Reply = b.loopWords(b.sorryList(key, "_yes"), key, 0, map[string]string{})
 		b.madeUp(id, other)
 	}
 	effect := b.socialEffect(id, other, x)
@@ -752,8 +769,8 @@ func (b *Town) sorryAnswers(id, other string) []DialogueChoice {
 		return nil
 	}
 	return []DialogueChoice{
-		{Line: MakeUpYesLine, Words: b.loopWords("row_sorry_yes", t.Key, 1, map[string]string{})},
-		{Line: SpeechLine{Topic: loopTopic + "sorry-no", Intent: "personal", Tone: "plain"}, Words: b.loopWords("row_sorry_no", t.Key, 1, map[string]string{})},
+		{Line: MakeUpYesLine, Words: b.loopWords(b.sorryList(t.Key, "_yes"), t.Key, 1, map[string]string{})},
+		{Line: SpeechLine{Topic: loopTopic + "sorry-no", Intent: "personal", Tone: "plain"}, Words: b.loopWords(b.sorryList(t.Key, "_no"), t.Key, 1, map[string]string{})},
 	}
 }
 

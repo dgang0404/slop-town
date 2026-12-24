@@ -169,10 +169,17 @@ func TestArguingAndMakingUp(t *testing.T) {
 	if act := b.actLabel(b.actOf(c.Line)); act != b.phrase("talk-act-apologise", "Apologise…") {
 		t.Fatal("saying sorry for a row isn't under Apologise:", act) // Owner's read of the talk printouts, 24 December 2026.
 	}
+	key := fmt.Sprintf("sorry/%s/%s/%d", a, z, b.Entities[a].Rows[z])
 	x := b.loopTalk(a, z, c).payload.Dialogue
 	t.Log("sorry:", x.Words, "/", x.Reply)
 	_, still := b.Entities[a].Rows[z]
-	if accepted := slices.Contains(b.wordList("row_sorry_yes"), x.Reply); accepted == still {
+	if !slices.Contains(b.wordList(b.sorryList(key, "")), x.Words) {
+		t.Fatal("the sorry isn't from its kind's list:", x.Words)
+	}
+	if !slices.Contains(b.wordList(b.sorryList(key, "_yes")), x.Reply) && !slices.Contains(b.wordList(b.sorryList(key, "_no")), x.Reply) {
+		t.Fatal("the answer doesn't fit the kind of sorry:", x.Words, "/", x.Reply) // Owner's read of the talk printouts, 24 December 2026.
+	}
+	if accepted := slices.Contains(b.wordList(b.sorryList(key, "_yes")), x.Reply); accepted == still {
 		t.Fatalf("made up %v, but still fallen out %v", accepted, still)
 	}
 	if err := b.Validate(); err != nil {
