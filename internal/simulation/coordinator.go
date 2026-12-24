@@ -122,11 +122,12 @@ type Result struct {
 	Observation    Observation `json:"observation,omitzero"`
 	SelectedTarget string      `json:"selected_target,omitempty"`
 	ContinueWalk   bool        `json:"continue_walk,omitempty"`
-	Busy           bool        `json:"busy,omitempty"`       // This turn carried on a long action started earlier.
-	Remembered     []RecapLine `json:"remembered,omitempty"` // Memories the player recalled on seeing someone (remember.go).
-	TalkWith       string      `json:"talk_with,omitempty"`  // Someone who came to see the actor and is waiting for an answer (seek.go).
-	TalkAbout      SpeechLine  `json:"talk_about,omitzero"`  // The line that answers why they came.
-	StoryPull      string      `json:"story_pull,omitempty"` // How the town's story pulls the player today, felt once a day (pull.go).
+	WalkPaused     bool        `json:"walk_paused,omitempty"` // A trip stopped short for something on the way, and can go on (travel.go).
+	Busy           bool        `json:"busy,omitempty"`        // This turn carried on a long action started earlier.
+	Remembered     []RecapLine `json:"remembered,omitempty"`  // Memories the player recalled on seeing someone (remember.go).
+	TalkWith       string      `json:"talk_with,omitempty"`   // Someone who came to see the actor and is waiting for an answer (seek.go).
+	TalkAbout      SpeechLine  `json:"talk_about,omitzero"`   // The line that answers why they came.
+	StoryPull      string      `json:"story_pull,omitempty"`  // How the town's story pulls the player today, felt once a day (pull.go).
 }
 
 // Event is a developer-facing record. ParentID points to an earlier event
@@ -818,6 +819,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			result.SelectedTarget = ref
 			// An addressed introduction leaves the next decision to the walker.
 			switch {
+			case strings.HasPrefix(ref, squarePrefix): // A square in sight (square_walk.go).
+				result.ContinueWalk, result.WalkPaused = nextTown.squareWalkGoesOn(actorID, ref, interrupted, events)
+				if result.WalkPaused {
+					result.Message += "\n" + nextTown.walkPausedMessage()
+				}
 			case interrupted:
 				result.Message += "\n" + nextTown.walkPausedMessage()
 			case !scene.hasTarget(ref):
@@ -882,6 +888,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if p.Action == ActionGoField || p.Action == ActionGoInto || p.Action == ActionGoHome || p.Action == ActionTravel {
 			var paused bool
 			result.ContinueWalk, paused = nextTown.tripGoesOn(p, actorID, interrupted, events)
+			result.WalkPaused = paused
 			if paused {
 				result.Message += "\n" + nextTown.walkPausedMessage()
 			}

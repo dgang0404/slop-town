@@ -311,4 +311,8 @@ INSERT INTO pattern VALUES
  ('words-pg_holding','holding up|getting on|keeping|doing|bearing up'),
  ('words-pg_upset','upset|hurt|offended|put you out|rubbed you up the wrong way'),
  ('words-pg_and_you','And you.|You too.|Same to you.|And you as well.'),
- ('words-pg_care','Take care.|Look after yourself.|Mind how you go.|See you around.|Go well.');
+ ('words-pg_care','Take care.|Look after yourself.|Mind how you go.|See you around.|Go well.'),
+ ('words-ws_walk','walk|head|step|make your way|wander'),
+ ('words-ws_there','over there|that way|over to the spot|across'),
+ ('words-ws_already','already|standing|right'),
+ ('words-ws_spot','spot|square|place');

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "net/url"
+import (
+	"net/url"
+	"slices"
+)
 
 // Going into a place in one command (docs/plans/travel.md, owner decision of
 // 30 November 2026). “go into the workplace” walks to the way in, opens the door
@@ -204,8 +207,17 @@ func (b *Town) tripGoesOn(p Proposal, actorID string, interrupted bool, events [
 	switch {
 	case b.arrivedFor(p, actorID):
 		return false, false
-	case interrupted || b.addressed(actorID, events):
+	case interrupted || b.addressed(actorID, events) || b.helpCalled(actorID, events):
 		return false, true
 	}
 	return true, false
+}
+
+// helpCalled reports whether someone else shouted for help within earshot:
+// a walk stops for it (owner, 23 December 2026), as for someone speaking to
+// the walker. The same for anyone walking.
+func (b *Town) helpCalled(actorID string, events []Event) bool {
+	return slices.ContainsFunc(events, func(e Event) bool {
+		return e.Kind == "alarm_raised" && e.ActorID != actorID && b.withinEarshot(actorID, e.Payload.Destination, shoutReach)
+	})
 }

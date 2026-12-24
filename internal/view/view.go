@@ -46,6 +46,7 @@ type page struct {
 	Options   []control             `json:"options"`
 	Message   string                `json:"message,omitempty"`
 	Continue  bool                  `json:"continue,omitempty"`
+	Paused    bool                  `json:"paused,omitempty"` // A walk stopped for something on the way: it can go on.
 	Listener  string                `json:"listener,omitempty"`
 	Turns     int64                 `json:"turns"`
 	Plan      simulation.TownPlan   `json:"plan"`
@@ -117,7 +118,7 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	_, terminal := src.(interface{ Terminal() *Terminal })
 	json.NewEncoder(w).Encode(page{
 		SquareView: squares, Text: text, Marked: marked, Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
-		Options: options, Message: result.Message, Continue: result.ContinueWalk,
+		Options: options, Message: result.Message, Continue: result.ContinueWalk, Paused: result.WalkPaused,
 		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Mouse: mouse, Looks: looks, Figure: figure,
 	})
 }

@@ -431,6 +431,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	default:
 		return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
 	}
+	if action == ActionApproach && strings.HasPrefix(args.Target, squarePrefix) {
+		return b.approachSquare(view.ObserverID, args.Target) // A square in sight (square_walk.go).
+	}
 	var failure *actionFailure
 	asked := args.Target
 	args.Target, failure = b.selectTarget(view, args.Target, p.ByName, p.Observed.Target)
