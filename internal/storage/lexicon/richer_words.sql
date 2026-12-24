@@ -404,7 +404,7 @@ INSERT INTO pattern VALUES
  ('tone-gently-check-3','How has the day {phrase:day-treat} you?'),
  ('tone-bluntly-check-2','Well? Good day or {adjective:bad-day}?'),
  ('tone-bluntly-check-3','You. How are you {verb-ing:hold} up?'),
- ('tone-teasing-check-2','Not {phrase:worn} yet, are you?'),
+ ('tone-teasing-check-2','How are you keeping? Not {phrase:worn} yet?'),
  ('tone-teasing-check-3','Has anybody let you {phrase:let-you} today?'),
  ('tone-gently-news-2','I''d love to hear what you''ve {verb-past:notice}, if there''s anything.'),
  ('tone-gently-news-3','Has anything caught your {noun:eye} lately?'),
