@@ -433,6 +433,15 @@ func (b *Town) answerCheckIn(view Observation, listener string, choice DialogueC
 		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
+// heldNote is what's seen of a check-in held back: no answer yet
+// (foundation.go), however the question was put.
+func (b *Town) heldNote(x Exchange, listener string) string {
+	if !x.Open || x.Reply != "" {
+		return ""
+	}
+	return "\n" + b.theWhoCap(b.Entities[listener].Name) + " doesn't answer straight away."
+}
+
 func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	if line == checkInQuestion {
 		effect, failure := b.checkIn(view, listener)
@@ -444,9 +453,7 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 			if retold := b.retoldMessage(*x, line, view.ObserverID, listener); retold != "" {
 				effect.message = retold // retold_questions.go
 			}
-			if x.Open && x.Reply == "" {
-				effect.message += "\n" + b.theWhoCap(b.Entities[listener].Name) + " doesn't answer straight away." // A held check-in (foundation.go).
-			}
+			effect.message += b.heldNote(*x, listener)
 		}
 		return effect, failure
 	}

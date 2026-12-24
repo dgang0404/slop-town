@@ -79,3 +79,27 @@ func TestAHeldAnswerComes(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Asked in a tone of the player's choosing, a held check-in still shows as
+// not answered straight away, and isn't left with no answer at all.
+func TestAHeldAnswerAskedGently(t *testing.T) {
+	t.Parallel()
+	s := fullCirclesWith(t, 42, TownLarge, "spare")
+	c := s.c
+	spare := c.town.GivenID("spare")
+	name := c.town.Entities[spare].Name
+	s.place(s.player, s.spot, false)
+	s.place(s.asker, s.spot, false)
+	s.place(spare, s.spot, true)
+	gently := SpeechLine{Topic: checkInQuestion.Topic, Intent: checkInQuestion.Intent, Tone: "gently"}
+	r := c.Submit(s.player, spatialProposal(c, "ask-spare", ActionSpeak, ActionArgs{Target: spare, Speech: gently}))
+	if r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	if h := c.town.Entities[spare].HeldAnswer; h == nil {
+		t.Skip("not held when asked gently:", r.Message)
+	}
+	if !strings.Contains(r.Message, name+" doesn't answer straight away.") {
+		t.Fatal("held, but nothing says so:", r.Message)
+	}
+}

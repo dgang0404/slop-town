@@ -129,7 +129,7 @@ func (b *Town) deliver(effect *spatialEffect, c DialogueChoice) {
 		effect.message = b.askChimeMessage(speaker, x.AskedFor, listener, x.Words, x.Reply)
 		return
 	}
-	effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
+	effect.message = b.dialogueMessage(*x, b.Entities[listener].Name) + b.heldNote(*x, listener)
 }
 
 func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
