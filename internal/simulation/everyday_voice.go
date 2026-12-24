@@ -160,6 +160,16 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 		}
 		return b.lineAt(which, replyVariants[which], nil, wordMoment{person: speaker, tick: tick, key: asker})
 	}
+	// Irritated by something else, someone keeps it off a person they're fond
+	// of, unless they're prickly and at the end of their tether: a curt "Ah.
+	// You." for someone at liking 9 read wrong (owner, 24 December 2026, from
+	// the talk printouts). The irritation still shows, in fewer words.
+	if e.Irritated > 0 && e.Affection[asker] >= fondLevel && !b.freshRow(speaker, asker) && (e.Warm >= traitMiddle || e.Irritated < maxFeeling) {
+		if words := b.phrase(id+"~brief", ""); words != "" {
+			return reworded(words, "brief"), "brief"
+		}
+		return reworded(plain, "plain"), "plain"
+	}
 	if e.Irritated > 0 {
 		if words := b.phrase(id+"~curt", ""); words != "" {
 			return reworded(words, "curt"), "curt"

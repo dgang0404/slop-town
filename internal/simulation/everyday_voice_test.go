@@ -117,6 +117,25 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 		}
 		b.Entities[porter] = saved
 	}
+	// Irritated by something else, someone keeps it off a person they're
+	// fond of, never "Ah. You." at liking 9, unless they're prickly and at the
+	// end of their tether (owner's read of the private-evening printout).
+	for _, tc := range []struct {
+		warm, irritated int
+		curt            bool
+	}{{8, 2, false}, {8, maxFeeling, false}, {2, 1, false}, {2, maxFeeling, true}} {
+		withTraits(b, porter, func(e *SpatialEntity) {
+			e.Irritated, e.IrritatedFade, e.Warm, e.Rows = tc.irritated, 60, tc.warm, nil
+			e.Affection = map[string]int{player: fondLevel + 1}
+			e.AffectionFade = b.renewed(nil, e.Affection, player, b.affectionStepOf(porter))
+		})
+		for tick := range int64(30) {
+			if _, voice := b.voicedAs("reply-greet-known", b.greetKnownReply(), porter, player, tick); (voice == "curt") != tc.curt {
+				t.Fatalf("warm %d, irritated %d, fond of the player: %s", tc.warm, tc.irritated, voice)
+			}
+		}
+		b.Entities[porter] = saved
+	}
 	// A pack that leaves a voice out keeps the plain words.
 	delete(b.Phrases, "reply-no-news~curt")
 	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !everySaidAs(said, got, plainIDs) {
