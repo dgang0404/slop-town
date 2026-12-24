@@ -98,6 +98,25 @@ func TestEverydayWordsAndVoices(t *testing.T) {
 		t.Fatal("a row long past still colours the hello:", got)
 	}
 	withTraits(b, porter, func(e *SpatialEntity) { e.Rows = nil })
+	// Someone who barely likes the player, or doesn't trust them, answers a
+	// hello the same way, however outgoing: never "Good, I've been hoping for
+	// a bit of company" (owner's read of the cold-shoulder printout).
+	saved := b.Entities[porter]
+	for _, cool := range []func(e *SpatialEntity){
+		func(e *SpatialEntity) { e.Affection = map[string]int{player: 2} },
+		func(e *SpatialEntity) { e.Trust = map[string]int{player: -trustedLevel} },
+	} {
+		withTraits(b, porter, func(e *SpatialEntity) {
+			e.Irritated, e.Outgoing, e.Warm = 0, 9, 2
+			cool(e)
+		})
+		for tick := range int64(60) {
+			if _, voice := b.voicedAs("reply-greet-known", b.greetKnownReply(), porter, player, tick); voice != "curt" {
+				t.Fatal("someone cool toward the player answered", voice)
+			}
+		}
+		b.Entities[porter] = saved
+	}
 	// A pack that leaves a voice out keeps the plain words.
 	delete(b.Phrases, "reply-no-news~curt")
 	if got := voices(func(e *SpatialEntity) { e.Irritated = 2 }); !everySaidAs(said, got, plainIDs) {

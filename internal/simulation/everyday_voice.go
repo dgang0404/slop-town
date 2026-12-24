@@ -137,6 +137,14 @@ func (b *Town) voiced(id, plain, speaker, asker string, tick int64) string {
 	return words
 }
 
+// coolToward reports whether someone holds the asker at arm's length: they
+// don't trust them, or barely like them (as warnings.go reads it). They
+// answer as after a row, curt or stiff by their warmth, never chatty or warm.
+func (b *Town) coolToward(id, asker string) bool {
+	a := b.Entities[id].Affection[asker]
+	return b.distrusts(id, asker) || a > 0 && a <= 2
+}
+
 // voicedAs is the reply and the voice it came in ("plain" for the plain words).
 func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, string) {
 	e := b.Entities[speaker]
@@ -159,7 +167,7 @@ func (b *Town) voicedAs(id, plain, speaker, asker string, tick int64) (string, s
 		return reworded(plain, "plain"), "plain"
 	}
 	type said struct{ words, voice string }
-	if b.freshRow(speaker, asker) {
+	if b.freshRow(speaker, asker) || b.coolToward(speaker, asker) {
 		var choices []said
 		if words := b.phrase(id+"~curt", ""); words != "" && e.Warm <= traitMiddle {
 			choices = append(choices, said{words, "curt"})
