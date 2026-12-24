@@ -30,12 +30,14 @@ func TestFeelingsMoveTheMood(t *testing.T) {
 	}
 	before := cloneTown(b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 1, 60 })
+	b.driftMoods()
 	b.advanceMood(before)
 	if p := b.Entities[player]; p.Mood != 1 || p.MoodFade != b.moodStepFor(player, 1) {
 		t.Fatal(p.Mood, p.MoodFade, b.moodStepFor(player, 1))
 	}
 	before = cloneTown(b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Pleased = 2 })
+	b.driftMoods()
 	b.advanceMood(before)
 	if b.Entities[player].Mood != 2 {
 		t.Fatal(b.Entities[player].Mood)
@@ -46,17 +48,20 @@ func TestFeelingsMoveTheMood(t *testing.T) {
 		t.Fatal(scene.Text)
 	}
 	for range b.Entities[player].MoodFade - 1 {
+		b.driftMoods()
 		b.advanceMood(cloneTown(b))
 	}
 	if b.Entities[player].Mood != 2 {
 		t.Fatal("the mood drifted back early", b.Entities[player].Mood)
 	}
+	b.driftMoods()
 	b.advanceMood(cloneTown(b))
 	if b.Entities[player].Mood != 1 {
 		t.Fatal("the mood didn't drift back in its own time", b.Entities[player].Mood)
 	}
 	before = cloneTown(b)
 	withTraits(b, player, func(e *SpatialEntity) { e.Irritated, e.IrritatedFade = 1, 60 })
+	b.driftMoods()
 	b.advanceMood(before)
 	if b.Entities[player].Mood != 0 || b.Entities[player].MoodFade != 0 {
 		t.Fatal("irritation didn't lower the mood", b.Entities[player].Mood)
@@ -65,6 +70,7 @@ func TestFeelingsMoveTheMood(t *testing.T) {
 	withTraits(b, player, func(e *SpatialEntity) {
 		e.SocialWear, e.SocialWearFade, e.SocialWornOut = e.EmotionalEndurance, 30, true
 	})
+	b.driftMoods()
 	b.advanceMood(before)
 	if b.Entities[player].Mood != -1 {
 		t.Fatal("being worn out didn't lower the mood", b.Entities[player].Mood)

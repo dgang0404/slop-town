@@ -451,16 +451,33 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		nextTown.advanceRelief(events)
 
 		nextTown.advanceWeight()
+		drift := nextTown.driftMoods() // mood.go
 		faces := nextTown.faces()
+		// How each looked when the turn began, for the emojis: a line's own
+		// blush or bristle has already landed by now, and would otherwise
+		// read as a sigh. A mood easing by itself, or worn down by the
+		// hour, isn't the line's doing.
+		started := town.faces()
+		for id, d := range drift {
+			if f, ok := started[id]; ok {
+				f.mood += d
+				started[id] = f
+			}
+		}
 		nextTown.advanceGroupFeelings(events)
 		nextTown.advanceEmotionalEndurance(scope, events)
-		nextTown.advanceMood(town)
+		for id, d := range nextTown.advanceMood(town) {
+			if f, ok := started[id]; ok {
+				f.mood += d // Tiredness, as drift: not the line's doing.
+				started[id] = f
+			}
+		}
 		nextTown.fadeRelationships()
 		nextTown.advanceAffection(events)
 		nextTown.advanceFeeding(events) // famished.go
 		nextTown.advanceTrust(events)
 		events = nextTown.noticeExpressions(faces, events)
-		events = nextTown.markEmojis(faces, events) // emoji.go
+		events = nextTown.markEmojis(started, events) // emoji.go
 		var emoji, textFace string
 		if len(events) > 1 && events[1].Kind == "actors_conversed" {
 			message = withEmoji(message, events[1].Payload.Dialogue)

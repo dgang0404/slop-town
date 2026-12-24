@@ -47,26 +47,42 @@ func (b *Town) lowStep(e SpatialEntity, step int) int {
 	return step
 }
 
-// advanceMood lets moods drift, then moves them by how this turn's feelings changed.
-func (b *Town) advanceMood(before *Town) {
+// driftMoods lets moods drift back toward even, each at their own pace. It
+// runs before the turn's faces are taken, so a mood easing by itself is never
+// read as the turn's talk saddening someone: a sad emoji on a friendly "Mm.
+// Hello." (owner, 24 December 2026, from the talk printouts).
+func (b *Town) driftMoods() map[string]int {
+	drift := map[string]int{}
+	for id, e := range b.Entities {
+		if e.Kind != Actor || e.Mood == 0 {
+			continue
+		}
+		if e.MoodFade--; e.MoodFade <= 0 {
+			if e.Mood > 0 {
+				e.Mood--
+				drift[id] = -1
+			} else {
+				e.Mood++
+				drift[id] = 1
+			}
+			e.MoodFade = 0
+			if e.Mood != 0 {
+				e.MoodFade = b.moodStepFor(id, e.Mood) // Each at their own pace (mood_pace.go).
+			}
+		}
+		b.Entities[id] = e
+	}
+	return drift
+}
+
+// advanceMood moves moods by how this turn's feelings changed.
+func (b *Town) advanceMood(before *Town) map[string]int {
+	tired := map[string]int{} // Dips from tiredness alone: nobody's words did that.
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
 		}
 		was := before.Entities[id]
-		if e.Mood != 0 {
-			if e.MoodFade--; e.MoodFade <= 0 {
-				if e.Mood > 0 {
-					e.Mood--
-				} else {
-					e.Mood++
-				}
-				e.MoodFade = 0
-				if e.Mood != 0 {
-					e.MoodFade = b.moodStepFor(id, e.Mood) // Each at their own pace (mood_pace.go).
-				}
-			}
-		}
 		shift := 0
 		if e.Pleased > was.Pleased {
 			shift++
@@ -74,12 +90,17 @@ func (b *Town) advanceMood(before *Town) {
 		if e.Embarrassed > was.Embarrassed || e.Irritated > was.Irritated {
 			shift--
 		}
-		if b.wornOut(e) && !b.wornOut(was) {
+		wearing := b.wornOut(e) && !b.wornOut(was)
+		if wearing {
 			shift--
 		}
 		if shift != 0 {
 			shift *= b.moodSwing(id) // Some swing further (mood_pace.go).
+			mood := e.Mood
 			e.Mood = min(max(e.Mood+shift, -maxMood), maxMood)
+			if wearing && shift < 0 && e.Pleased <= was.Pleased && e.Embarrassed <= was.Embarrassed && e.Irritated <= was.Irritated {
+				tired[id] = e.Mood - mood
+			}
 			e.MoodFade = 0
 			if e.Mood != 0 {
 				e.MoodFade = b.moodStepFor(id, e.Mood)
@@ -87,6 +108,7 @@ func (b *Town) advanceMood(before *Town) {
 		}
 		b.Entities[id] = e
 	}
+	return tired
 }
 
 // MoodOf is a character's mood, for developer tools.

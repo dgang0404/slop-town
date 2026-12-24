@@ -50,6 +50,7 @@ func TestMoodsMoveAtEachPersonsPace(t *testing.T) {
 	a, _ := unrelated(t, b)
 	withTraits(b, a, func(e *SpatialEntity) { e.Mood, e.MoodFade = -2, b.moodStepFor(a, -2) })
 	before := cloneTown(b)
+	b.driftMoods()
 	b.advanceMood(before)
 	if got := b.Entities[a].MoodFade; got != b.moodStepFor(a, -2)-1 {
 		t.Fatal("the fade isn't the person's own", got)
