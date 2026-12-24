@@ -156,6 +156,9 @@ dialog::backdrop { background: var(--veil) }
 /* The small map of the town. */
 #map-look { position: sticky; bottom: 0; margin: 4px 0 0; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; font-size: 14px; pointer-events: none }
 .cell.closer { cursor: pointer }
+.cell.building { background: var(--fog-out); border-color: var(--fog-out) } /* A house or shop behind its front door. */
+.cell.remembered { opacity: .5 } /* Street seen before, out of sight now. */
+.cell.void { background: transparent; border-color: transparent }
 .cell.chosen { outline: 2px dashed var(--chosen, #f0d070); outline-offset: -2px }
 #minimap-field { flex: 1; min-height: 0; background: var(--deep); padding: 4px }
 #minimap { display: block; width: 100%; height: 100% }

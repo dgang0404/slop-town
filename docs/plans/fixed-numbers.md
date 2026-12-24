@@ -30,6 +30,8 @@ Squares within reach, earshot and sight. They fit one another and the size of a 
 
 `shoutReach`, `conversationReach`, `fragmentReach`, `murmurReach`, `quietReach`, `nearDoor`, `closeWatch`, `closeEnough`, `regularReach`, `smallTalkReach`, `smallTalkNeighbours`, `sharpEyesReach`, `footballSeeReach`, `footballHearReach`, `roomWidth`, `roomHeight`, `headWidth`
 
+`buildingDepth` is how many squares back from its door a house or shop is drawn out of doors (building_fronts.go): only what the map shows, not where anything is. Two rows give a front and a roof behind it without running into the next street.
+
 ## Structural: how often the town looks
 
 The grain of a check that runs every so many minutes, or what a chance is out of. The chance itself is seeded or comes from the people.

@@ -76,10 +76,38 @@ function groundOf(place) {
   return place === "graveyard" ? "graveyard.floor" : place === "street" ? "street.floor" : "floor";
 }
 
+// A house or shop seen from the street, behind its front door (owner, 23
+// December 2026): its picture on the square behind the door, roof on the
+// rest. Houses and shops each have a few looks, picked by the door.
+function buildingTile(building) {
+  if (!building.front) return "building.roof";
+  const looks = tileset.buildings?.[building.kind];
+  if (looks?.length) {
+    let n = 0;
+    for (const ch of building.door) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+    return "building." + building.kind + "." + (n % looks.length);
+  }
+  return tileset.tiles["building." + building.kind] ? "building." + building.kind : "building.roof";
+}
+
 function square(observed, ground) {
   const cell = document.createElement("div");
   cell.className = "cell";
   cell.setAttribute("role", "cell");
+  if (observed.void) { cell.className = "cell void"; cell.setAttribute("aria-hidden", "true"); return cell; } // Past the street, with nothing seen there.
+  if (observed.building && !(observed.in_sight && observed.ground === "floor")) {
+    const key = buildingTile(observed.building);
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.setAttribute("aria-hidden", "true");
+    chip.append(sprite(key));
+    cell.append(chip);
+    cell.classList.add("building", "building-" + observed.building.kind);
+    cell.classList.toggle("remembered", !!observed.remembered);
+    cell.title = observed.building.name;
+    cell.setAttribute("aria-label", (observed.remembered ? "Remembered: " : "") + observed.building.name);
+    return cell;
+  }
   const things = observed.in_sight ? observed.things || [] : [];
   const counts = new Map();
   const names = new Set();
@@ -118,9 +146,64 @@ function square(observed, ground) {
     labels.push((tileset.tiles[key]?.label || key) + (count > 1 ? " " + badge : ""));
     cell.append(chip);
   }
-  cell.setAttribute("aria-label", [...new Set([...labels, ...names])].join(", "));
+  if (observed.remembered) cell.classList.add("remembered");
+  cell.setAttribute("aria-label", (observed.remembered ? "Remembered: " : "") + [...new Set([...labels, ...names])].join(", "));
   return cell;
 }
+
+// The map's memory out of doors (owner, 23 December 2026): street seen once
+// stays drawn, dimmed, when it's out of sight, with what's fixed there (doors,
+// planters, trees) but nobody and nothing that moves. Kept in this browser,
+// by town and street.
+const moving = new Set(["actor", "item", "animal", "bug"]);
+function remembered(view) {
+  const outdoors = view.place === "street" || view.squares.some(row => row.some(s => s.building));
+  pad = {x: 0, y: 0};
+  if (!outdoors) return view.squares;
+  const town = (view.plan?.streets || []).map(s => s.name).join("|");
+  const key = "slop-seen:" + town + ":" + view.floor;
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(key) || "{}"); } catch { seen = {}; }
+  view.squares.forEach((row, y) => row.forEach((s, x) => {
+    if (s.in_sight) seen[x + "," + y] = {ground: s.ground, things: (s.things || []).filter(t => !moving.has(t.kind) && t.detail !== "you"), your_door: s.your_door, building: s.building};
+    else if (s.building) seen[x + "," + y] = {...seen[x + "," + y], building: s.building};
+  }));
+  const beyond = new Map();
+  for (const [at, old] of Object.entries(seen)) if (at.startsWith("b")) beyond.set(at.slice(1), {building: old, remembered: true});
+  for (const b of view.beyond || []) {
+    seen["b" + b.x + "," + b.y] = b;
+    beyond.set(b.x + "," + b.y, {building: b});
+  }
+  try { localStorage.setItem(key, JSON.stringify(seen)); } catch { /* A full store only forgets. */ }
+  const squares = view.squares.map((row, y) => row.map((s, x) => {
+    const old = seen[x + "," + y];
+    if (s.in_sight || s.building || !old || old.x !== undefined) return s;
+    return {...old, in_sight: !!old.ground, remembered: true};
+  }));
+  return padded(squares, beyond);
+}
+
+// The map grows past the street's own squares for the buildings there,
+// remembering where the street's own square (0, 0) is drawn.
+let pad = {x: 0, y: 0};
+function padded(squares, beyond) {
+  const h = squares.length, w = squares[0]?.length || 0;
+  let left = 0, top = 0, right = 0, bottom = 0;
+  for (const at of beyond.keys()) {
+    const [x, y] = at.split(",").map(Number);
+    left = Math.max(left, -x); top = Math.max(top, -y); right = Math.max(right, x - w + 1); bottom = Math.max(bottom, y - h + 1);
+  }
+  pad = {x: left, y: top};
+  if (!left && !top && !right && !bottom) return squares;
+  const out = [];
+  for (let y = -top; y < h + bottom; y++) {
+    const row = [];
+    for (let x = -left; x < w + right; x++) row.push(squares[y]?.[x] || beyond.get(x + "," + y) || {void: true});
+    out.push(row);
+  }
+  return out;
+}
+const cellAt = (x, y) => el("map").children[y + pad.y]?.children[x + pad.x];
 
 // How the character is now and what they carry, as they know it themselves.
 // What they feel is told in the look below it.
@@ -381,19 +464,19 @@ function draw(view) {
   clock.hidden = !clock.textContent;
   const ground = groundOf(view.place);
   ownFigure = view.figure || 0;
-  const rows = view.squares.map(squares => {
+  const rows = remembered(view).map(squares => {
     const row = document.createElement("div");
     row.className = "row";
     row.setAttribute("role", "row");
     for (const observed of squares) row.append(square(observed, ground));
     return row;
   });
-  el("map").replaceChildren(...rows);
+  el("map").replaceChildren(...rows); // Squares are found by cellAt, past any margin.
   el("map").classList.toggle("outdoors", view.place === "street"); // Out of sight is grey out of doors, dark indoors.
   document.querySelector("main").classList.toggle("out-of-doors", view.place === "street"); // The big map shows the town map too, out of doors.
   mouseOverMap(rows, view.mouse ? view.looks || [] : []);
   view.squares.forEach((squares, y) => squares.forEach((observed, x) => {
-    const cell = rows[y].children[x], here = x === view.you.X && y === view.you.Y;
+    const cell = cellAt(x, y), here = x === view.you.X && y === view.you.Y;
     if (observed.in_sight && observed.ground === "floor" && !here) {
       // A square in sight is picked by a click; Enter, with the map in focus,
       // walks there (owner, 23 December 2026).
@@ -448,7 +531,7 @@ function mouseOverMap(rows, looks) {
   clearTimeout(resting);
   line.hidden = true;
   for (const look of looks) {
-    const cell = rows[look.y]?.children[look.x];
+    const cell = cellAt(look.x, look.y);
     if (!cell) continue;
     cell.onpointerenter = event => {
       if (event.pointerType !== "mouse") return;
@@ -820,7 +903,7 @@ let chosen = null;
 function pickSquare(x, y) {
   chosen = {x, y, floor: lastView?.you?.FloorID};
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
-  el("map").children[y]?.children[x]?.classList.add("chosen");
+  cellAt(x, y)?.classList.add("chosen");
   el("field").focus({preventScroll: true});
 }
 function walkToSquare(x, y, label = "walk over there") {
@@ -1395,6 +1478,10 @@ try {
     request("/view").then(r => r.json())
   ]);
   tileset = config;
+  for (const [kind, looks] of Object.entries(tileset.buildings || {})) { // Each house and shop by its door; the key lists one.
+    const like = tileset.tiles["building." + kind];
+    looks.forEach((image, i) => { tileset.tiles["building." + kind + "." + i] = {label: like.label, image, color: like.color, figure: true}; });
+  }
   for (const [i, image] of (tileset.figures || []).entries()) { // Drawn as tiles, not listed in the legend.
     tileset.tiles["figure." + i] = {label: "Someone", image, color: tileset.tiles.actor.color, figure: true};
     tileset.tiles["you." + i] = {label: "You", image, color: tileset.tiles["actor.you"].color, figure: true};

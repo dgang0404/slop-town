@@ -475,6 +475,31 @@
       "label": "Sewing things",
       "image": "41-5.png",
       "color": "#d0b0d0"
+    },
+    "building.house": {
+      "label": "House",
+      "image": "0-19.png",
+      "color": "#c9a27a"
+    },
+    "building.flats": {
+      "label": "Flats",
+      "image": "3-21.png",
+      "color": "#b0aec0"
+    },
+    "building.shop": {
+      "label": "Shop",
+      "image": "4-21.png",
+      "color": "#d8b26a"
+    },
+    "building.public": {
+      "label": "Public building",
+      "image": "5-20.png",
+      "color": "#b8c8cc"
+    },
+    "building.roof": {
+      "label": "Roof",
+      "image": "1-17.png",
+      "color": "#7d5c4a"
     }
   },
   "figures": [
@@ -517,5 +542,22 @@
     "29-9.png",
     "30-9.png",
     "31-9.png"
-  ]
+  ],
+  "buildings": {
+    "house": [
+      "0-19.png",
+      "1-19.png",
+      "0-20.png",
+      "1-20.png",
+      "0-21.png",
+      "1-21.png",
+      "2-21.png"
+    ],
+    "shop": [
+      "4-21.png",
+      "5-21.png",
+      "6-21.png",
+      "7-21.png"
+    ]
+  }
 }

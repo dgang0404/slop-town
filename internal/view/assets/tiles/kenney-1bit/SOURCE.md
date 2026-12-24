@@ -21,3 +21,5 @@ Added 22 December 2026, from the same archive, for things people carry and leave
 Added 22 December 2026, from the same archive, for the ground drawn under every square by the kind of place: street cobbles 3,0, graveyard grass 7,0 (it was 5,0); indoor floors now use 5,0 (they were 16,0, which read as a wall).
 
 Added 22 December 2026, from the same archive: 15 more people for everyone's own figure, appended to `figures` in tileset.json (24,0 24,1 26,1 30,1 31,1 24,2 29,2 31,2 24,6 25,6 27,9 28,9 29,9 30,9 31,9), chosen as ordinary townsfolk: none holding a weapon or shield, and no witch's hat.
+
+Added 24 December 2026, from the same archive (its SHA-256 checked again), for the houses and shops drawn along a street: houses 0,19 1,19 0,20 1,20 0,21 1,21 2,21; flats 3,21; shopfronts 4,21 5,21 6,21 7,21; a public building 5,20; and the roof 1,17 for the squares behind and beside a front.

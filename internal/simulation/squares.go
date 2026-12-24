@@ -22,15 +22,17 @@ type SquareView struct {
 	You     CellPosition       `json:"you"`
 	Squares [][]ObservedSquare `json:"squares"` // Rows, north to south; squares west to east.
 	Carried []ObservedThing    `json:"carried,omitempty"`
+	Beyond  []BeyondBuilding   `json:"beyond,omitempty"` // Out of doors, buildings past the edge of these squares (building_fronts.go).
 }
 
 // ObservedSquare is one square of the character's floor.
 type ObservedSquare struct {
-	InSight  bool            `json:"in_sight"`
-	Ground   string          `json:"ground,omitempty"` // GroundWall or GroundFloor, when in sight.
-	Things   []ObservedThing `json:"things,omitempty"`
-	WayOut   bool            `json:"way_out,omitempty"`   // Indoors, the square by the door you came in at: going out leaves from here.
-	YourDoor bool            `json:"your_door,omitempty"` // Out of doors, your own front door, drawn in its own colour (owner, 22 December 2026).
+	InSight  bool              `json:"in_sight"`
+	Ground   string            `json:"ground,omitempty"` // GroundWall or GroundFloor, when in sight.
+	Things   []ObservedThing   `json:"things,omitempty"`
+	WayOut   bool              `json:"way_out,omitempty"`   // Indoors, the square by the door you came in at: going out leaves from here.
+	YourDoor bool              `json:"your_door,omitempty"` // Out of doors, your own front door, drawn in its own colour (owner, 22 December 2026).
+	Building *ObservedBuilding `json:"building,omitempty"`  // Out of doors, a house or shop behind a front door in sight (building_fronts.go).
 }
 
 // ObservedThing is one thing the character sees on a square.
@@ -146,6 +148,7 @@ func (v *SquareView) groundOf(b *Town, actorID string, at CellPosition, visible 
 			v.Squares[door.Y][door.X].YourDoor = true
 		}
 	}
+	v.addBuildings(b, actorID, at) // building_fronts.go
 }
 
 // wayOut is where the door out of an indoor place is, as the map shows it:
