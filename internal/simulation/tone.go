@@ -125,6 +125,10 @@ func (b *Town) deliver(effect *spatialEffect, c DialogueChoice) {
 		x.Reception = b.toneReception(speaker, listener, x.Delivery, fit)
 		x.Gesture = b.lineAt("tone-"+x.Reception, "", nil, wordMoment{person: listener, key: speaker, tick: b.now})
 	}
+	if x.AskedFor != "" { // Someone else answered first: say so, as chimeIn did.
+		effect.message = b.askChimeMessage(speaker, x.AskedFor, listener, x.Words, x.Reply)
+		return
+	}
 	effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
 }
 

@@ -1056,8 +1056,7 @@ The {name} replies, “{reply}”'),
 Nobody at the table answers.'),
  ('dialogue-table-ask-reply','You ask the table, “{words}”
 The {name} replies, “{reply}”'),
- ('dialogue-ask-chime','You ask the {asked}, “{words}”
-The {name} answers first, “{reply}”'),
+ ('dialogue-ask-chime','You ask {asked}, “{words}” {name} answers first, “{reply}”'),
  ('dialogue-quiet-ask','You quietly ask the {name}, “{words}”
 The {name} answers quietly, “{reply}”'),
  ('dialogue-draw-in','You turn to the {name}. “{address}”

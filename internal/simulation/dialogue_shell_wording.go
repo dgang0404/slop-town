@@ -31,8 +31,11 @@ func (b *Town) tableAskReplyMessage(name, words, reply string) string {
 	return b.fillPhrase("dialogue-table-ask-reply", fallback, map[string]string{"name": name, "words": words, "reply": reply})
 }
 
-func (b *Town) askChimeMessage(asked, name, words, reply string) string {
-	fallback := "You ask the " + asked + ", “" + words + "”\nThe " + name + " answers first, “" + reply + "”"
+// askChimeMessage tells of someone else answering first, with the names as
+// the asker knows them: "the porter", or a known person's own name.
+func (b *Town) askChimeMessage(asker, askedID, nameID, words, reply string) string {
+	asked, name := b.theWho(b.nameSeenBy(asker, askedID)), b.theWhoCap(b.nameSeenBy(asker, nameID))
+	fallback := "You ask " + asked + ", “" + words + "” " + name + " answers first, “" + reply + "”"
 	return b.fillPhrase("dialogue-ask-chime", fallback, map[string]string{"asked": asked, "name": name, "words": words, "reply": reply})
 }
 
