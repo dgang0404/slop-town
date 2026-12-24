@@ -86,8 +86,8 @@ var talkScenes = []talkScene{
 		[]string{"talk", "say ~greet/", "talk", "say ~lie_saw/", "talk", "say ~ask/condition/gently", "talk", "say? ~ask/news/", "talk", "open gossip|catch|tale 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"a-warning", "A warning", 13, simulation.TalkStage{Liking: 6, Trust: 5, Pick: 7, Them: simulation.Nature{Warm: 7}, Past: []string{simulation.PastWary}},
 		[]string{"talk", "say ~greet/", "talk", "say ~warn/", "talk", "say ~ask/hearsay", "talk", "open gossip|catch|tale 3", "talk", "say? ~ask_about/town", "talk", "say? ~share/town", "talk", "say? ~ask/sounds", "talk", "open tale|plan 3", "talk", "say? ~ask/condition/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
-	{"a-promise", "A promise made", 14, simulation.TalkStage{Liking: 7, Trust: 7, Pick: 8, Them: simulation.Nature{Careful: 10}},
-		[]string{"talk", "say ~greet/", "talk", "say ~promise/meet", "bye", "until as promised|didn't come|don't see", "talk", "say ~greet/", "talk", "say ~ask/condition/gently", "talk", "open catch|tale|gossip 3", "talk", "open plan|heart|catch 3", "talk", "say? ~ask/news/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
+	{"a-promise", "A promise made", 14, simulation.TalkStage{Liking: 7, Trust: 7, Pick: 8, Them: simulation.Nature{Careful: 10, Outgoing: 8}},
+		[]string{"talk", "say ~greet/", "talk", "say ~promise/meet", "bye", "until? as promised|didn't come|don't see|goes by without", "talk", "say ~greet/", "talk", "say ~ask/condition/gently", "talk", "open catch|tale|gossip 3", "talk", "open plan|heart|catch 3", "talk", "say? ~ask/news/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"a-secret", "A secret shared", 16, simulation.TalkStage{Liking: 8, Trust: 9, Pick: 9, Private: true, Player: simulation.Nature{Outgoing: 6}, Them: simulation.Nature{Warm: 8}, Past: []string{simulation.PastFond}},
 		[]string{"talk", "say ~greet/", "talk", "say ~confide_secret", "talk", "say ~personal/loop/heart/open", "loop heart 5", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"teasing", "Teasing a good friend", 13, simulation.TalkStage{Liking: 8, Mood: 1, Pick: 10, OffWork: true, Player: simulation.Nature{Outgoing: 9, Charm: 7}, Them: simulation.Nature{Warm: 7, Outgoing: 7}, Past: []string{simulation.PastComic}},
@@ -181,7 +181,12 @@ type scriptReader struct {
 	choices func() []simulation.DialogueChoice // What the player could say to them now, from the simulation.
 	retry   *simulation.DialogueChoice         // The line being reached, to look for in the whole menu if it isn't shown.
 	waited  int                                // Waits an "until" step has taken.
+	walks   int                                // Times the player walked over to them, there and then out of reach.
 }
+
+// walksMost is how often a scene walks over to someone across the way
+// before taking it that they've gone.
+const walksMost = 3
 
 // kindOf is how a step names a line by its kind: its intent and topic.
 func kindOf(c simulation.DialogueChoice) string {
@@ -321,6 +326,11 @@ func (r *scriptReader) nextLine() string {
 	}
 	if len(r.steps) == 0 {
 		return "quit"
+	}
+	if last := lastPart(r.shown.String()); strings.Contains(last, "too far away to talk to") && r.walks < walksMost {
+		r.walks++
+		r.steps = append([]string{"talk"}, r.steps...) // In sight, but across the way: walk over, as a player would, and try again.
+		return "walk to " + r.name
 	}
 	if last := lastPart(r.shown.String()); strings.Contains(last, "too far away to talk to") || strings.Contains(plainCase(last), "can't see that from here") { // They walked off: that's the scene.
 		r.steps = nil
