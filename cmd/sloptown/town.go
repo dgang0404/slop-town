@@ -301,6 +301,12 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
+		if stageHook != nil { // The talk printouts' scene (talk_printouts.go).
+			if err := stageHook(c, player); err != nil {
+				fmt.Fprintln(stderr, err)
+				return 1
+			}
+		}
 		session.observe = func() (simulation.Scene, error) { return c.Scene(player) }
 		session.dialogue = func(listener string) ([]simulation.DialogueChoice, error) { return c.DialogueChoices(player, listener) }
 		session.table = func() ([]simulation.DialogueChoice, error) { return c.TableChoices(player) }

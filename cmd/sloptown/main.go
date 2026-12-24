@@ -93,6 +93,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runDays(args[1:], stdout, stderr)
 		case "why":
 			return runWhy(args[1:], stdout, stderr)
+		case "talk":
+			return runTalkPrintouts(args[1:], stdout, stderr) // talk_printouts.go
+
 		case "step":
 			return runStep(args[1:], stdout, stderr)
 		case "checkpoint", "replay":
