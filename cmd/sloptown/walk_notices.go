@@ -17,6 +17,7 @@ import (
 // list stays available while the player scrolls back through this session.
 type walkNotices struct {
 	interactive bool
+	offered     bool // The last line printed offered “sights N”, so a bare number opens it.
 	out         io.Writer
 	pending     []string
 	names       []string // Who each pending notice is about.
@@ -373,6 +374,7 @@ func (f *walkNotices) flush() {
 		f.listed = len(f.lists)
 		hint := walkPhrase("terminal-open-notices", map[string]string{"number": strconv.Itoa(len(f.lists))})
 		fmt.Fprintln(f.out, heading, hint)
+		f.offered = true
 		return
 	}
 	fmt.Fprintln(f.out, heading)
@@ -385,9 +387,14 @@ func (f *walkNotices) open(out io.Writer, line string) bool {
 	if f == nil || !f.interactive {
 		return false
 	}
+	offered := f.offered
+	f.offered = false
 	value, ok := strings.CutPrefix(line, "sights ")
 	if !ok {
-		return false
+		if _, err := strconv.Atoi(line); err != nil || !offered {
+			return false
+		}
+		value = line // A bare number, right after the line that offered it (owner, 23 December 2026).
 	}
 	id, err := strconv.Atoi(value)
 	if err != nil || id < 1 || id > len(f.lists) {

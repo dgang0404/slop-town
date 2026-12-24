@@ -247,7 +247,7 @@ function askTravel(place) {
   el("act-ask").hidden = true;
   actReply.textContent = "";
   actLevel(`Travel to ${place.name.replace(/^home: /, "")}?`, [{label: "Travel there", value: "travel to " + place.tag}]);
-  actDialog.showModal();
+  showMenu();
 }
 
 // The big map fits its squares to the room it has, so a small room fills the
@@ -393,17 +393,30 @@ function draw(view) {
   document.querySelector("main").classList.toggle("out-of-doors", view.place === "street"); // The big map shows the town map too, out of doors.
   mouseOverMap(rows, view.mouse ? view.looks || [] : []);
   view.squares.forEach((squares, y) => squares.forEach((observed, x) => {
+    const cell = rows[y].children[x], here = x === view.you.X && y === view.you.Y;
+    if (observed.in_sight && observed.ground === "floor" && !here) {
+      // A square in sight is picked by a click; Enter, with the map in focus,
+      // walks there (owner, 23 December 2026).
+      cell.addEventListener("pointerdown", () => pickSquare(x, y));
+      if (chosen && chosen.x === x && chosen.y === y && chosen.floor === view.you.FloorID) cell.classList.add("chosen");
+    }
     const stairs = (observed.things || []).find(t => t.kind === "stairs");
+    if (stairs && hasTerminal && !here) {
+      // From further off, the stairs offer both: walk up (or down), or walk
+      // over to them (owner, 23 December 2026).
+      cell.classList.add("closer");
+      cell.title = stairs.name + ": click to walk " + stairs.detail + " or over";
+      cell.onclick = () => { if (!blocked() && !actDialog.open) stairsChoice(x, y, stairs); };
+      return;
+    }
     if (stairs && hasTerminal && (observed.things || []).some(t => t.detail === "you")) {
       // Standing on the stairs, one click takes them: walk there, then click (owner, 22 December 2026).
-      const cell = rows[y].children[x];
       cell.classList.add("closer");
       cell.title = stairs.name + ": click to take them";
       cell.onclick = () => { if (!blocked() && !actDialog.open) run(stairs.detail); };
       return;
     }
     if (!observed.way_out || !hasTerminal) return;
-    const cell = rows[y].children[x];
     cell.classList.add("closer");
     cell.title = "Way out: click to go out";
     cell.onclick = () => { if (!blocked() && !actDialog.open) run("go out"); };
@@ -464,7 +477,7 @@ function mouseOverMap(rows, looks) {
         button.onclick = () => { actDialog.close(); examine(c); };
         actList.append(button);
       }
-      actDialog.showModal();
+      showMenu();
       actList.firstElementChild?.focus({preventScroll: true});
     };
   }
@@ -626,7 +639,7 @@ function drawMenu(tree, path = []) {
 function panelLevel(title, items, back, path = []) {
   const buttons = items.map(item => item.value === "back" && back ? noteButton(item.label, back) : item.items || item.ask ? noteButton(item.label, () => {
     if (item.items) panelLevel(item.sure || plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back, path), [...path, titleOf(item)]);
-    else { actDialog.showModal(); askWords(item, () => actDialog.close()); }
+    else { showMenu(); askWords(item, () => actDialog.close()); }
     if (item.items) el("actions").firstElementChild?.focus({preventScroll: true});
   }) : noteButton(item.label, () => choose(item.value, item.stay && path)));
   if (back && !items.some(item => item.value === "back")) {
@@ -650,7 +663,15 @@ function noteButton(label, press) {
 function walkFor(line) {
   const said = {approach: "walk to ", go_into: "go into ", go_home: "go home"};
   const bare = words => words.replace(/\bthe /g, "");
-  return (lastView?.options || []).find(o => said[o.key] && bare(said[o.key] + (o.key === "go_home" ? "" : o.label)) === bare(line));
+  const offered = (lastView?.options || []).find(o => said[o.key] && bare(said[o.key] + (o.key === "go_home" ? "" : o.label)) === bare(line));
+  if (offered) return offered;
+  // A place known from before, out of sight: walked a step at a time too, so
+  // the map follows and the walk stops for what happens on the way (owner,
+  // 23 December 2026). The same reference the terminal's go into gives it.
+  const place = /^(?:go into|enter) (?:the )?(.+)$/.exec(line.trim())?.[1];
+  if (!place || !hasTerminal) return undefined;
+  const id = ({"shop": "workplace"})[place] || place.replace(/ /g, "-").replace(/['’]/g, "");
+  return {key: "go_into", target: "town/" + id, label: place};
 }
 
 // A walk goes a step at a time here, so the map follows it and it can be
@@ -751,9 +772,10 @@ async function submit(turn) {
   if (busy) return;
   busy = true;
   stopWalking = false;
-  let met = "";
+  let met = "", paused = false;
   const journey = ["approach","go_into","go_home"].includes(turn.key);
   el("retry").hidden = true;
+  el("keep-going").hidden = true;
   el("stop").hidden = !journey;
   try {
     while (true) {
@@ -774,6 +796,7 @@ async function submit(turn) {
         // They're playing on the map, so the one who came up is answered there.
         if (hasTerminal && el("field").contains(document.activeElement)) met = view.message || " ";
       }
+      paused = journey && !!view.paused;
       if (!journey || !view.continue || view.listener || stopWalking) break;
       turn = {...turn, id:crypto.randomUUID()};
     }
@@ -785,7 +808,41 @@ async function submit(turn) {
     busy = false;
     el("stop").hidden = true;
   }
+  if (paused) { // Stopped for something on the way: go on, or stay (owner, 23 December 2026).
+    el("keep-going").hidden = false;
+    el("keep-going").onclick = () => { el("keep-going").hidden = true; startTurn(turn.key, turn.target, undefined, turn.label); };
+  }
   if (met && !actDialog.open) openAct(undefined, undefined, met.trim());
+}
+
+// The square picked on the map, to walk to with Enter.
+let chosen = null;
+function pickSquare(x, y) {
+  chosen = {x, y, floor: lastView?.you?.FloorID};
+  for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
+  el("map").children[y]?.children[x]?.classList.add("chosen");
+  el("field").focus({preventScroll: true});
+}
+function walkToSquare(x, y, label = "walk over there") {
+  chosen = null;
+  return submit({id: crypto.randomUUID(), key: "approach", target: "square/" + x + "/" + y, label});
+}
+function stairsChoice(x, y, stairs) {
+  actReply.textContent = "";
+  actLevel(stairs.name, []);
+  const way = stairs.detail === "up" ? "Walk up" : "Walk down";
+  for (const [label, press] of [[way, async () => {
+    await walkToSquare(x, y, "walk to the " + stairs.name);
+    const you = lastView?.you;
+    if (you && you.X === x && you.Y === y) run(stairs.detail);
+  }], ["Walk over", () => walkToSquare(x, y, "walk to the " + stairs.name)]]) {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.onclick = () => { actDialog.close(); press(); };
+    actList.append(button);
+  }
+  showMenu();
+  actList.firstElementChild?.focus({preventScroll: true});
 }
 
 function act(key) {
@@ -852,7 +909,21 @@ actDialog.addEventListener("click", event => {
   const r = actDialog.getBoundingClientRect();
   if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) actDialog.close();
 });
-actDialog.onclose = () => { if (!actDialog.open) ++actRevision; };
+actDialog.onclose = () => {
+  if (!actDialog.open) ++actRevision;
+  document.querySelector("main").classList.remove("menu-in-terminal"); // The terminal comes back.
+  actDialog.removeAttribute("style");
+};
+// On a wide screen the menu takes the terminal's place, in its box, rather
+// than over it with the terminal showing behind (owner, 23 December 2026).
+function showMenu() {
+  if (!actDialog.open) actDialog.showModal();
+  const terminal = el("terminal");
+  if (!matchMedia("(min-width: 901px)").matches || terminal.hidden || !terminal.offsetWidth) return;
+  const r = terminal.getBoundingClientRect();
+  Object.assign(actDialog.style, {position: "fixed", margin: "0", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", maxWidth: "none", maxHeight: r.height + "px", boxSizing: "border-box"});
+  document.querySelector("main").classList.add("menu-in-terminal");
+}
 actDialog.onkeydown = event => {
   if (!["ArrowUp","ArrowDown"].includes(event.key) || event.target.closest("textarea")) return;
   event.preventDefault();
@@ -918,7 +989,7 @@ async function openAct(line, look, said = "", path = []) {
   el("act-ask").hidden = true;
   el("act-title").textContent = look ? look.text : "What's near me";
   actReply.textContent = line === undefined && said ? said : "One moment…"; // Never a blank box while it loads.
-  if (!actDialog.open) actDialog.showModal();
+  if (!actDialog.open) showMenu();
   try {
     let tree;
     if (typeof line === "string") {
@@ -1022,6 +1093,8 @@ function setZoom(step) {
 function setBigMap(on) {
   document.querySelector("main").classList.toggle("big-map", on);
   el("big-map").setAttribute("aria-pressed", String(on));
+  el("big-map").textContent = on ? "Small map" : "Big map"; // Says which it would give (owner, 23 December 2026).
+  el("big-map").title = on ? "Give the terminal its half of the page back" : "Give the map most of the page";
   localStorage.setItem("slop-big-map", on ? "1" : "");
   centerPlayer();
 }
@@ -1039,7 +1112,7 @@ el("all-commands").onclick = async () => {
   el("act-ask").hidden = true;
   el("act-title").textContent = "Commands";
   actReply.textContent = "One moment…";
-  if (!actDialog.open) actDialog.showModal();
+  if (!actDialog.open) showMenu();
   try {
     const tree = await (await request("/menu")).json();
     if (revision !== actRevision) return;
@@ -1052,6 +1125,7 @@ el("all-commands").onclick = async () => {
 };
 el("field").addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === "Enter" && chosen && !blocked() && !actDialog.open) { event.preventDefault(); walkToSquare(chosen.x, chosen.y); return; }
   if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(-1); }
   if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(1); }
 });
@@ -1114,6 +1188,13 @@ function coloured(text) {
     const name = i && colourNames[parts[i - 1]];
     if (!parts[i]) continue;
     if (!name) { out.append(parts[i]); continue; }
+    const typed = name === "type" && /^“([^”]+)”$/.exec(parts[i]);
+    if (typed) { // Something the game says to type, such as “sights 1”: a click types it (owner, 23 December 2026).
+      const link = Object.assign(document.createElement("a"), {className: "t-type t-run", href: "#", textContent: parts[i], title: "Do this"});
+      link.onclick = event => { event.preventDefault(); run(typed[1]); };
+      out.append(link);
+      continue;
+    }
     out.append(Object.assign(document.createElement("span"), {className: "t-" + name, textContent: parts[i]}));
   }
   return out;

@@ -178,3 +178,33 @@ func TestASoundThatGoesOnIsToldOnce(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+// A bare number typed straight after a walk that offered “sights N” opens
+// that list; typed later, after something else, it's left for the commands
+// (owner, 23 December 2026: typed 1 and got "I don't understand").
+func TestABareNumberOpensTheSightsJustOffered(t *testing.T) {
+	f := &walkNotices{interactive: true}
+	var out bytes.Buffer
+	noticed, names := map[string]bool{}, map[string]string{}
+	var lines []string
+	for _, who := range []string{"Wei Novak", "the baker", "Kenji Wong", "Mei Osei"} {
+		line := "You notice " + who + " to the south."
+		lines = append(lines, line)
+		noticed[line], names[line] = true, who
+	}
+	f.walk(&out, lines, noticed, names, nil, nil, true, true, plain)
+	if !strings.Contains(out.String(), "“sights 1”") {
+		t.Fatal(out.String())
+	}
+	out.Reset()
+	if !f.open(&out, "1") || !strings.Contains(out.String(), lines[2]) {
+		t.Fatal("a bare 1 doesn't open the sights:", out.String())
+	}
+	if f.open(&out, "1") {
+		t.Fatal("a bare number is taken for sights when nothing was just offered")
+	}
+	f.walk(&out, lines, noticed, names, nil, nil, true, true, plain)
+	if f.open(&out, "look") || f.open(&out, "2") {
+		t.Fatal("a bare number after another command is taken for sights")
+	}
+}

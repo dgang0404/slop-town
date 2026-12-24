@@ -190,7 +190,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			fmt.Fprintln(out, "The conversation ends.")
 			continue
 		}
-		if s.narrator != nil && s.narrator.notices.open(out, line) {
+		if s.narrator != nil && cmd.question() == nil && s.narrator.notices.open(out, line) {
 			continue
 		}
 		// Everyday words for some commands, such as “chill” or “hi NAME” (words.go).

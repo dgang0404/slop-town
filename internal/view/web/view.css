@@ -113,6 +113,7 @@ dialog::backdrop { background: #09110ed9 }
 /* The small map of the town. */
 #map-look { position: sticky; bottom: 0; margin: 4px 0 0; padding: 6px 10px; background: #19221f; border: 1px solid var(--line); border-radius: 4px; font-size: 14px; pointer-events: none }
 .cell.closer { cursor: pointer }
+.cell.chosen { outline: 2px dashed var(--chosen, #f0d070); outline-offset: -2px }
 #minimap-field { flex: 1; min-height: 0; background: #111a17; padding: 4px }
 #minimap { display: block; width: 100%; height: 100% }
 .plan-street { fill: #5c685e }
@@ -140,6 +141,8 @@ dialog::backdrop { background: #09110ed9 }
 .t-said { color: #a9dba2 }
 .t-where { color: #a3bdf0 }
 .t-type { color: #e0b0e6 }
+.t-run { text-decoration: underline dotted; cursor: pointer }
+.t-run:hover, .t-run:focus { text-decoration-style: solid }
 .t-stop { color: var(--amber); font-weight: bold }
 #scrollback:focus-visible { outline-offset: -3px }
 #command-form { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--line) }
@@ -189,6 +192,7 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 #act-dialog::backdrop { background: transparent } /* The map stays in plain view behind the menu (owner, 22 December 2026). */
 @media (min-width: 901px) { #act-dialog { margin: 56px 16px auto auto; max-height: calc(100dvh - 72px); box-shadow: 0 6px 24px #000a } } /* Docked at the right, off the map. */
 #act-dialog h2 { color: var(--amber) }
+main.menu-in-terminal #terminal { visibility: hidden } /* The menu stands in its place. */
 #act-reply { white-space: pre-wrap; max-height: 28dvh; overflow: auto }
 #act-list { display: grid; gap: .4rem; margin: .65rem 0 }
 #act-list small { display: block; color: var(--muted) }
