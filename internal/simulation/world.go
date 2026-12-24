@@ -240,6 +240,7 @@ type SpatialEntity struct {
 	Rows                map[string]int64 `json:",omitempty"` // Who they've fallen out with, and the town day of the row (loops.go).
 	SorryAgain          map[string]int64 `json:",omitempty"` // Whom they said sorry to and were asked to give it a few days, and the town day they may ask again (loops.go).
 	Owing               []Owed           `json:",omitempty"` // What they said they'd come back to with someone: a story's end, a visit (owed.go).
+	HeldAnswer          *HeldAnswer      `json:",omitempty"` // An answer they held back, to give in a moment (held_answer.go).
 
 	Swayed               map[string]int   `json:",omitempty"` // Leans moved by being talked round on today's council matters, "wages/12" (debate.go).
 	DishAsked            map[string]int64 `json:",omitempty"` // Whose meal they last asked about, and the tick it was eaten and one more (dish_back.go).
@@ -1111,6 +1112,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := validOwing(b, id, e.Owing); err != nil {
+			return err
+		}
+		if err := validHeldAnswer(b, id, e.HeldAnswer); err != nil {
 			return err
 		}
 		if err := validSeenChange(b, id, e.SeenChange); err != nil {

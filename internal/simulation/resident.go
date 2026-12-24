@@ -127,6 +127,9 @@ func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialE
 	id := url.PathEscape(scope.WorldID) + "/" + role
 	goal, station := b.shiftStation(id, clock.Tick())
 	actor := b.Entities[id]
+	if effect, ok := b.heldAnswerTurn(scope, id); ok {
+		return effect, nil, nil // An answer held back a moment ago (held_answer.go).
+	}
 	if effect, ok := b.undertakingTurn(id); ok {
 		return effect, nil, nil
 	}

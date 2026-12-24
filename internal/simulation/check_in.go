@@ -59,6 +59,7 @@ func (b *Town) checkIn(view Observation, listener string) (spatialEffect, *actio
 	if b.holdsCheckIn(view, listener) {
 		// Sitting is visible. Someone who can see both people may answer before the person asked.
 		x.Condition, x.Open, x.Words = "", true, b.checkInWords()
+		b.holdAnswer(listener, view.ObserverID) // To give in a moment (held_answer.go).
 	}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil

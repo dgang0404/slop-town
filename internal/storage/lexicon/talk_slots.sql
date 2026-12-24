@@ -166,6 +166,7 @@ INSERT INTO pattern VALUES
  -- Word batch 23 (the fixed lines become templates, 23 December 2026).
  ('words-gk_brief_again','Hi again.|Hello again.|You again. Hi.|Oh, hi again.|Hiya again.'),
  ('words-gk_friendly','a friendly face|someone I know|a face I like|a bit of company|someone to chat to'),
+ ('words-held_lead','Sorry, miles away.|Sorry, I was thinking.|Oh, sorry. You asked how I was.|Sorry, where was I? You asked how I am.|To answer you:|Sorry, I drifted off.|Forgive me, I was miles off.|Sorry, it took me a moment.|You asked how I was. Well,|Sorry, I''m slow today.'),
  ('words-seek_owed_open','There you are.|I was hoping I''d find you.|Have you got a minute?|I''ve been looking for you.|Oh, good, I found you.|I hoped you''d be here.|Can I stop you a minute?|There you are at last.|Just the person.|I came to find you.'),
  ('words-seek_sorry_open','Have you got a minute?|Could I have a word?|I was hoping I''d find you.|There you are.|Can we talk?|I came to find you.|Have you a moment?|I''ve been looking for you.|Can I stop you a minute?|I hoped you''d be here.'),
  ('words-st_hello','Oh. Hello.|Hello.|Ah. Hello.|Oh, it''s you. Hello.|Hello, then.|Oh. Hi.|Right. Hello.|Hello. I didn''t think you''d stop.|Hi. I wasn''t sure you''d want to talk.|Oh. Hello again.|Hello. This is a bit awkward.|Hi. Are we speaking, then?|Hello. Are we all right?|Oh. Hi. I''ve been thinking about the other day.|Hello. I wasn''t sure what to say to you.|Hi. It''s been a funny few days.'),
