@@ -384,21 +384,106 @@ function cardRow(title, cards) {
   return block;
 }
 const gameNames = {poker: "Poker table", euchre: "Euchre table", bridge: "Bridge table", chess: "Chess board", draughts: "Draughts board", dominoes: "Dominoes table", bingo: "Bingo card"};
-function drawGame(game) {
-  const panel = el("game"), main = document.querySelector("main");
-  if (!game) {
+// The small window (docs/plans/pastimes.md): the game the character sits
+// at, and their things (owner, 24 December 2026: "the window will be used
+// for the mini games like chess and cards"). One window, a tab for each when
+// both are open; a game starting comes to the front.
+let thingsOpen = false, windowTab = "game", hadGame = false, windowView = null, chosenThing = "", drawings = {};
+function drawWindow(view) {
+  windowView = view;
+  const game = view.game, panel = el("game"), main = document.querySelector("main");
+  if (game && !hadGame) windowTab = "game";
+  hadGame = !!game;
+  if (!game) windowTab = "things";
+  if (!game && !thingsOpen) {
     if (panel.hidden || panel.classList.contains("closing")) return;
     panel.classList.add("closing");
-    el("menu-say").textContent = "The game window closes.";
+    el("menu-say").textContent = "The window closes.";
     setTimeout(() => { panel.hidden = true; panel.classList.remove("closing"); main.classList.remove("with-game"); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250);
     return;
   }
-  if (panel.hidden) {
-    el("menu-say").textContent = "The " + (gameNames[game.game] || "game").toLowerCase() + " opens.";
+  if (panel.hidden || panel.classList.contains("closing")) {
+    el("menu-say").textContent = windowTab === "game" ? "The " + (gameNames[game.game] || "game").toLowerCase() + " opens." : "Your things open.";
+    panel.classList.remove("closing");
     panel.hidden = false;
     main.classList.add("with-game");
   }
-  el("game-title").textContent = gameNames[game.game] || "Game";
+  for (const [tab, board] of [["game", "game-board"], ["things", "things-board"]]) {
+    el("tab-" + tab).hidden = !game;
+    el("tab-" + tab).setAttribute("aria-selected", windowTab === tab);
+    el(board).hidden = windowTab !== tab;
+  }
+  el("close-things").hidden = !thingsOpen;
+  el("things").setAttribute("aria-expanded", thingsOpen);
+  el("game-title").textContent = windowTab === "things" ? "Your things" : gameNames[game.game] || "Game";
+  if (game) drawGame(game);
+  if (windowTab === "things") drawThings(view.things || []);
+}
+function openThings(open = !thingsOpen) {
+  thingsOpen = open;
+  windowTab = open ? "things" : "game";
+  if (windowView) drawWindow(windowView);
+  if (open) el("things-board").querySelector("[aria-pressed=true]")?.focus();
+}
+el("things").onclick = () => openThings();
+el("close-things").onclick = () => { openThings(false); el("things").focus(); };
+el("tab-game").onclick = () => { windowTab = "game"; drawWindow(windowView); };
+el("tab-things").onclick = () => { thingsOpen = true; windowTab = "things"; drawWindow(windowView); };
+
+const keptWords = {"in hand": "In your hand", "in the jar": "In your bug jar", "kept for good": "Kept at home, for good", carried: "Carried", "at home": "At home"};
+// Your things: a list, and the one chosen drawn large: a bug by an old
+// drawing where the game has one, with its credit, else by its map picture.
+function drawThings(things) {
+  const board = el("things-board");
+  if (!things.length) {
+    const p = document.createElement("p");
+    p.className = "game-note";
+    p.textContent = "Nothing to look at yet. A bug you catch and keep, a book or a pack of cards you carry, or the things you keep at home show here.";
+    board.replaceChildren(p);
+    return;
+  }
+  if (!things.some(t => t.ref === chosenThing)) chosenThing = things[0].ref;
+  const list = document.createElement("div");
+  list.className = "thing-list";
+  list.setAttribute("aria-label", "Your things");
+  for (const thing of things) {
+    const b = document.createElement("button");
+    b.className = "thing";
+    b.setAttribute("aria-pressed", thing.ref === chosenThing);
+    b.append(sprite(thing.kind === "bug" ? "bug" : tileset.tiles["item." + thing.kind] ? "item." + thing.kind : "item"), thing.name);
+    b.onclick = () => { chosenThing = thing.ref; drawThings(things); board.querySelector("[aria-pressed=true]")?.focus(); };
+    list.append(b);
+  }
+  const thing = things.find(t => t.ref === chosenThing);
+  const figure = document.createElement("figure");
+  figure.className = "thing-view";
+  const drawing = thing.bug && drawings.bugs?.[thing.bug];
+  if (drawing) {
+    const img = document.createElement("img");
+    img.src = "/" + drawings.directory + drawing.image;
+    img.alt = "An old drawing of a " + thing.name.split(" ").slice(1).join(" ");
+    figure.append(img);
+  } else {
+    const big = sprite(thing.kind === "bug" ? "bug" : tileset.tiles["item." + thing.kind] ? "item." + thing.kind : "item");
+    big.classList.add("big");
+    figure.append(big);
+  }
+  const caption = document.createElement("figcaption");
+  const name = document.createElement("strong");
+  name.textContent = thing.name[0].toUpperCase() + thing.name.slice(1);
+  const where = document.createElement("span");
+  where.textContent = keptWords[thing.where] || thing.where;
+  caption.append(name, where);
+  if (drawing) {
+    const credit = document.createElement("small");
+    credit.textContent = drawing.credit;
+    caption.append(credit);
+  }
+  figure.append(caption);
+  board.replaceChildren(figure, list);
+}
+
+function drawGame(game) {
   const parts = [];
   const seats = document.createElement("div");
   seats.className = "seats";
@@ -454,7 +539,7 @@ function drawGame(game) {
 }
 
 function draw(view) {
-  drawGame(view.game);
+  drawWindow(view);
   const location = view.text.split("\n", 1)[0];
   // A village observation may just say "the street". Its plan names that one street.
   const street = view.place === "street" && view.plan?.streets?.length === 1 ? view.plan.streets[0].name : "";
@@ -1149,6 +1234,7 @@ document.addEventListener("keydown", event => {
   if (el("act-dialog").open) return;
   if (event.target.closest("select,input,textarea,#scrollback") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key.toLowerCase() === "e" && !event.repeat && !el("act").hidden) { event.preventDefault(); openAct(); return; }
+  if (event.key.toLowerCase() === "i" && !event.repeat) { event.preventDefault(); openThings(); return; }
   if (event.key === " " && event.target.closest("button,summary")) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (Object.hasOwn(keys, key)) {
@@ -1472,12 +1558,14 @@ async function startGame() {
 }
 
 try {
-  let [config, credits, first] = await Promise.all([
+  let [config, credits, first, pictures] = await Promise.all([
     request("/assets/tileset.json").then(r => r.json()),
     request("/assets/credits.txt").then(r => r.text()),
-    request("/view").then(r => r.json())
+    request("/view").then(r => r.json()),
+    request("/assets/drawings/drawings.json").then(r => r.json()).catch(() => ({}))
   ]);
   tileset = config;
+  drawings = pictures;
   for (const [kind, looks] of Object.entries(tileset.buildings || {})) { // Each house and shop by its door; the key lists one.
     const like = tileset.tiles["building." + kind];
     looks.forEach((image, i) => { tileset.tiles["building." + kind + "." + i] = {label: like.label, image, color: like.color, figure: true}; });

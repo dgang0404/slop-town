@@ -35,8 +35,15 @@
     </section>
   </div>
   <section id="game" class="panel" aria-labelledby="game-title" hidden>
-    <div class="heading"><h2 id="game-title">Card table</h2></div>
-    <div id="game-board"></div>
+    <div class="heading"><h2 id="game-title">Card table</h2>
+      <div class="window-tabs" role="tablist" aria-label="In this window">
+        <button id="tab-game" role="tab" aria-controls="game-board">The game</button>
+        <button id="tab-things" role="tab" aria-controls="things-board">Your things</button>
+      </div>
+      <button id="close-things" title="Close your things (I)">Close</button>
+    </div>
+    <div id="game-board" role="tabpanel" aria-labelledby="tab-game"></div>
+    <div id="things-board" role="tabpanel" aria-labelledby="tab-things" hidden></div>
   </section>
   <aside id="play">
     <section class="panel controls">
@@ -49,6 +56,7 @@
         <button data-key="south" aria-label="Walk south" title="Walk one step south (down arrow)">↓</button>
       </div>
       <button id="act" aria-keyshortcuts="E" aria-haspopup="dialog" hidden title="Everything you can do with the people and things near you. Press E.">What's near me <kbd>E</kbd></button>
+      <button id="things" aria-keyshortcuts="I" aria-controls="game" title="Look at the things you have: a bug you caught, a book you carry. Press I.">Your things <kbd>I</kbd></button>
       <p>Arrow keys or W A S D to walk, held down to keep going · Space to wait · Click anyone or anything on the map</p>
       <p id="status" role="status"></p>
       <button id="retry" hidden>Retry turn</button>

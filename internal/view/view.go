@@ -38,22 +38,23 @@ type Source interface {
 
 type page struct {
 	simulation.SquareView
-	Terminal  bool                  `json:"terminal,omitempty"`
-	Clock     string                `json:"clock,omitempty"`
-	TimeOfDay string                `json:"time_of_day,omitempty"`
-	Text      string                `json:"text"`
-	Marked    string                `json:"marked,omitempty"` // Text with {} round its slotted words, while a developer has them shown.
-	Options   []control             `json:"options"`
-	Message   string                `json:"message,omitempty"`
-	Continue  bool                  `json:"continue,omitempty"`
-	Paused    bool                  `json:"paused,omitempty"` // A walk stopped for something on the way: it can go on.
-	Listener  string                `json:"listener,omitempty"`
-	Turns     int64                 `json:"turns"`
-	Plan      simulation.TownPlan   `json:"plan"`
-	Mouse     bool                  `json:"mouse,omitempty"` // Resting on the map looks, and a click examines.
-	Looks     []SquareLook          `json:"looks,omitempty"`
-	Game      *simulation.GameBoard `json:"game,omitempty"`   // The card game the character sits at, for the game window.
-	Figure    int                   `json:"figure,omitempty"` // The player's own figure on the map, from 1; 0 is the seed's (tile-view.md).
+	Terminal  bool                        `json:"terminal,omitempty"`
+	Clock     string                      `json:"clock,omitempty"`
+	TimeOfDay string                      `json:"time_of_day,omitempty"`
+	Text      string                      `json:"text"`
+	Marked    string                      `json:"marked,omitempty"` // Text with {} round its slotted words, while a developer has them shown.
+	Options   []control                   `json:"options"`
+	Message   string                      `json:"message,omitempty"`
+	Continue  bool                        `json:"continue,omitempty"`
+	Paused    bool                        `json:"paused,omitempty"` // A walk stopped for something on the way: it can go on.
+	Listener  string                      `json:"listener,omitempty"`
+	Turns     int64                       `json:"turns"`
+	Plan      simulation.TownPlan         `json:"plan"`
+	Mouse     bool                        `json:"mouse,omitempty"` // Resting on the map looks, and a click examines.
+	Looks     []SquareLook                `json:"looks,omitempty"`
+	Game      *simulation.GameBoard       `json:"game,omitempty"`   // The card game the character sits at, for the game window.
+	Things    []simulation.CollectedThing `json:"things,omitempty"` // What the character has, for the collection viewer in the same window.
+	Figure    int                         `json:"figure,omitempty"` // The player's own figure on the map, from 1; 0 is the seed's (tile-view.md).
 }
 
 func writeView(w http.ResponseWriter, src Source, result simulation.Result, listener string) {
@@ -119,7 +120,7 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	json.NewEncoder(w).Encode(page{
 		SquareView: squares, Text: text, Marked: marked, Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk, Paused: result.WalkPaused,
-		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Mouse: mouse, Looks: looks, Figure: figure,
+		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Mouse: mouse, Looks: looks, Figure: figure,
 	})
 }
 

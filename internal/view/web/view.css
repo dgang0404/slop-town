@@ -231,6 +231,21 @@ main.with-terminal.with-game { grid-template-columns: minmax(0, 1fr) minmax(240p
 .card.red { color: #b3261e }
 .game-note { color: var(--muted); font-size: 14px }
 @media (max-width: 900px) { #game { flex: none } }
+#game .heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.window-tabs { display: flex; gap: 4px; margin-left: auto }
+.window-tabs [aria-selected=true] { border-color: var(--amber); color: var(--amber) }
+#close-things { margin-left: auto }
+#things { display: block; margin: 8px auto 0; min-width: 146px }
+#things-board { padding: 10px 14px; display: flex; flex-direction: column; gap: 12px }
+.thing-view { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px }
+.thing-view img { max-width: 100%; max-height: 46vh; border-radius: 4px; background: #f4f0e4; box-shadow: 0 1px 4px #0008 }
+.thing-view .sprite.big { width: 128px; height: 128px; image-rendering: pixelated }
+.thing-view figcaption { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center }
+.thing-view figcaption span, .thing-view small { color: var(--muted) }
+.thing-list { display: flex; flex-direction: column; gap: 4px }
+.thing { display: flex; align-items: center; gap: 8px; text-align: left }
+.thing .sprite { width: 24px; height: 24px; flex: none }
+.thing[aria-pressed=true] { border-color: var(--amber) }
 
 #act { display: block; margin: 10px auto 0; min-width: 146px; color: var(--amber); font-weight: bold }
 #act kbd { margin-left: .5em; border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px }
