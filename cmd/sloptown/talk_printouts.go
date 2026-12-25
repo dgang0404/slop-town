@@ -408,7 +408,7 @@ func (r *scriptReader) nextLine() string {
 			if optional {
 				return r.nextLine()
 			}
-			return r.missed("to see “" + named + "”")
+			return r.missedBecause("to see “"+named+"”", "it never came")
 		}
 		r.steps = append([]string{step}, r.steps...)
 		return "wait 10"
@@ -480,7 +480,12 @@ func firstWords(words string) string {
 // didn't offer, so a scene that misses its point says so, then ends the
 // talk. A printout with such a note needs its staging or script put right.
 func (r *scriptReader) missed(what string) string {
-	fmt.Fprintf(r.shown, "\n%s %s, but the menu didn't offer it.]\n", missedMark, what)
+	return r.missedBecause(what, "the menu didn't offer it")
+}
+
+// missedBecause is a missed step's note, with why.
+func (r *scriptReader) missedBecause(what, why string) string {
+	fmt.Fprintf(r.shown, "\n%s %s, but %s.]\n", missedMark, what, why)
 	return "bye"
 }
 
