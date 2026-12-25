@@ -18,7 +18,8 @@ const closeIntent = "close"
 const closeFrom = 17 * 60 // A private evening is asked for from here to the morning.
 
 // CloseScene is a private evening under way. Only a scene the player is in
-// is shown. Townsfolk keep theirs off screen.
+// is shown. Townsfolk keep theirs off screen. Each pair has their own: one
+// couple's evening doesn't keep the rest of the town from theirs.
 type CloseScene struct {
 	A, Z string
 	Tick int64
@@ -35,6 +36,21 @@ func (s CloseScene) steps() int {
 }
 
 func (b *Town) closeCompany() bool { return b.allows(ThemeCloseCompany) }
+
+// closeOf is the private evening these two are having, or nil.
+func (b *Town) closeOf(a, z string) *CloseScene {
+	for i := range b.Closes {
+		if s := &b.Closes[i]; s.A == a && s.Z == z || s.A == z && s.Z == a {
+			return s
+		}
+	}
+	return nil
+}
+
+// inAnyClose is whether this person is in a private evening with anyone.
+func (b *Town) inAnyClose(id string) bool {
+	return slices.ContainsFunc(b.Closes, func(s CloseScene) bool { return s.A == id || s.Z == id })
+}
 
 // closeAdults is two grown-ups who are not relatives. Partners and
 // housemates are allowed; adults() treats those as family for other rules.
@@ -137,7 +153,7 @@ func (b *Town) closeTied(a, z string) bool {
 }
 
 func (b *Town) closeReady(a, z string) bool {
-	return b.closeHour() && b.closeWilling(a, z) && b.closePrivate(a, z) && b.Close == nil
+	return b.closeHour() && b.closeWilling(a, z) && b.closePrivate(a, z) && !b.inAnyClose(a) && !b.inAnyClose(z)
 }
 
 // closeHour is the evening and the night: nobody asks anyone to stay the
@@ -165,8 +181,7 @@ func (b *Town) closeWilling(a, z string) bool {
 }
 
 func (b *Town) inClose(id, other string) bool {
-	s := b.Close
-	return s != nil && (s.A == id && s.Z == other || s.A == other && s.Z == id)
+	return b.closeOf(id, other) != nil
 }
 
 func (b *Town) closeAskWords(id, other string) string {
@@ -219,7 +234,7 @@ func (b *Town) closeSceneLines(speaker, listener string) []DialogueChoice {
 		{Line: SpeechLine{Topic: "check", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-check", "Are you all right?")},
 		{Line: SpeechLine{Topic: "stop", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stop", "Let's stop.")},
 	}
-	if b.Close != nil && b.Close.Full && b.outgoingNow(speaker) >= outgoingLevel {
+	if s := b.closeOf(speaker, listener); s != nil && s.Full && b.outgoingNow(speaker) >= outgoingLevel {
 		if words := b.closeLine("close-full-ask", ""); words != "" {
 			choices = append(choices[:3], append([]DialogueChoice{{
 				Line: SpeechLine{Topic: "full", Intent: closeIntent, Tone: "plain"}, Words: words,
@@ -261,10 +276,10 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 	default:
 		x.Delivery = line.Topic
 		x.Reply = b.closeBeat(listener, speaker, line.Topic)
-		if b.inClose(speaker, listener) && b.Close.Step+1 >= b.Close.steps() && (speaker == b.playerID() || listener == b.playerID()) {
+		if s := b.closeOf(speaker, listener); s != nil && s.Step+1 >= s.steps() && (speaker == b.playerID() || listener == b.playerID()) {
 			effect := b.socialEffect(speaker, listener, x) // The last of it: how it ended, told to the player.
 			cut := b.closeLine("close-cut", "The evening goes on, and the telling cuts away.") + " "
-			if b.Close.Full {
+			if s.Full {
 				cut = ""
 			}
 			effect.message += "\n" + cut + b.closeAfterWords(b.closeWent(speaker, listener))
@@ -351,17 +366,17 @@ func (b *Town) finishCloseAsk(asker, asked string, yes bool, tick int64) {
 	if !b.closeAdults(asker, asked) || !b.canChoose(asker) || !b.canChoose(asked) {
 		return
 	}
-	b.Close = &CloseScene{A: asker, Z: asked, Tick: tick, Full: b.ScenesFull}
+	b.Closes = append(slices.Clone(b.Closes), CloseScene{A: asker, Z: asked, Tick: tick, Full: b.ScenesFull}) // A copy: a staged town shares the list (coordinator.go).
 }
 
 func (b *Town) advanceClose(a, z string) {
-	if !b.inClose(a, z) {
+	if b.closeOf(a, z) == nil {
 		return
 	}
-	next := *b.Close
-	next.Step++
-	b.Close = &next
-	if next.Step >= next.steps() {
+	b.Closes = slices.Clone(b.Closes) // A staged town shares the list (coordinator.go).
+	s := b.closeOf(a, z)
+	s.Step++
+	if s.Step >= s.steps() {
 		b.endClose(a, z, b.closeWent(a, z))
 	}
 }
@@ -382,7 +397,10 @@ func (b *Town) closeWent(a, z string) string {
 }
 
 func (b *Town) endClose(a, z, how string) {
-	b.Close = nil
+	b.Closes = slices.DeleteFunc(slices.Clone(b.Closes), func(s CloseScene) bool { return s.A == a && s.Z == z || s.A == z && s.Z == a })
+	if len(b.Closes) == 0 {
+		b.Closes = nil
+	}
 	for _, p := range [][2]string{{a, z}, {z, a}} {
 		b.changeBond(p[0], p[1], func(r *Bond) { r.CloseDay = townDay(b.now) })
 	}
@@ -435,14 +453,14 @@ func (b *Town) closeResident(speaker, listener string) (spatialEffect, bool) {
 		choice := b.closeSceneLines(speaker, listener)[0]
 		if b.closeWantsStop(speaker, listener) {
 			choice = DialogueChoice{Line: SpeechLine{Topic: "stop", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stop", "Let's stop.")}
-		} else if b.Close.Step == 0 {
+		} else if b.closeOf(speaker, listener).Step == 0 {
 			choice = b.closeSceneLines(speaker, listener)[1] // Take it slow first, sometimes.
 			if b.outgoingNow(speaker) >= outgoingLevel {
 				choice = b.closeSceneLines(speaker, listener)[0]
 			}
 		}
 		effect := b.closeSpeak(speaker, listener, choice)
-		if b.Close != nil && b.Close.Step+1 >= 2 && choice.Line.Topic != "stop" && choice.Line.Topic != "check" {
+		if s := b.closeOf(speaker, listener); s != nil && s.Step+1 >= 2 && choice.Line.Topic != "stop" && choice.Line.Topic != "check" {
 			effect.message = b.closeLine("close-cut", "The evening goes on, and the telling cuts away.")
 		}
 		return effect, true

@@ -160,7 +160,7 @@ func TestAskingSomeoneUp(t *testing.T) {
 	}
 	b.changeBond(z, a, func(r *Bond) { r.CloseNo = 0 })
 	b.finishRoomAsk(a, z, true, b.now)
-	if !b.mayGoUp(z, CellPosition{FloorID: bz.FloorID}) || b.Close != nil {
+	if !b.mayGoUp(z, CellPosition{FloorID: bz.FloorID}) || len(b.Closes) > 0 {
 		t.Fatal("a yes to going up should open the stair and nothing more")
 	}
 }

@@ -142,7 +142,7 @@ func TestANoOrAStopEndsACloseEvening(t *testing.T) {
 		b.applyClose(Event{ActorID: a, Tick: b.now, Payload: EventPayload{Target: z, Dialogue: Exchange{
 			Statement: SpeechLine{Topic: "ask", Intent: closeIntent}, Delivery: "no",
 		}}})
-		if b.Close != nil {
+		if len(b.Closes) > 0 {
 			t.Fatal("a no started an evening", seed)
 		}
 		if b.closeReady(a, z) {
@@ -155,13 +155,13 @@ func TestANoOrAStopEndsACloseEvening(t *testing.T) {
 		}
 		a, z = closePair(t, b)
 		b.finishCloseAsk(a, z, true, b.now)
-		if b.Close == nil {
+		if len(b.Closes) == 0 {
 			t.Fatal("a yes did not start the evening", seed)
 		}
 		b.applyClose(Event{ActorID: z, Tick: b.now, Payload: EventPayload{Target: a, Dialogue: Exchange{
 			Statement: SpeechLine{Topic: "stop", Intent: closeIntent}, Delivery: "stop",
 		}}})
-		if b.Close != nil {
+		if len(b.Closes) > 0 {
 			t.Fatal("a stop did not end the evening", seed)
 		}
 	}
@@ -249,14 +249,14 @@ func TestTownsfolkKeepACloseEveningByTheSameRules(t *testing.T) {
 			b.now = tick
 			if effect, ok := b.closeResident(a, z); ok {
 				b.applyClose(Event{ActorID: effect.entityID, Tick: tick, Payload: effect.payload})
-				if b.Close != nil || b.Entities[z].Bonds[a].CloseNo == townDay(tick) {
+				if len(b.Closes) > 0 || b.Entities[z].Bonds[a].CloseNo == townDay(tick) {
 					started++
 					break
 				}
 			}
 			if effect, ok := b.closeResident(z, a); ok {
 				b.applyClose(Event{ActorID: effect.entityID, Tick: tick, Payload: effect.payload})
-				if b.Close != nil || b.Entities[a].Bonds[z].CloseNo == townDay(tick) {
+				if len(b.Closes) > 0 || b.Entities[a].Bonds[z].CloseNo == townDay(tick) {
 					started++
 					break
 				}
@@ -324,14 +324,14 @@ func TestThePlayerCanStayOrStop(t *testing.T) {
 	if !found {
 		t.Fatal("the player was not offered a private evening")
 	}
-	if b.Close == nil && b.Entities[z].Bonds[player].CloseNo == 0 {
+	if len(b.Closes) == 0 && b.Entities[z].Bonds[player].CloseNo == 0 {
 		t.Fatal("the ask was neither accepted nor refused")
 	}
-	if b.Close != nil {
+	if len(b.Closes) > 0 {
 		stop := DialogueChoice{Line: SpeechLine{Topic: "stop", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stop", "Let's stop.")}
 		effect := b.closeSpeak(player, z, stop)
 		b.applyClose(Event{ActorID: player, Tick: b.now, Payload: effect.payload})
-		if b.Close != nil {
+		if len(b.Closes) > 0 {
 			t.Fatal("the player could not stop")
 		}
 	}
@@ -401,7 +401,7 @@ func TestThePlayersNoHoldsForTheDay(t *testing.T) {
 		}
 		b.finishCloseAsk(a, z, true, tick)
 		say("stop", "plain")
-		if b.Close != nil || b.closeReady(a, z) || b.closeReady(z, a) {
+		if len(b.Closes) > 0 || b.closeReady(a, z) || b.closeReady(z, a) {
 			t.Fatal(seed, "asked again after the player stopped")
 		}
 		return
@@ -435,5 +435,45 @@ func TestEveryEndingLeavesFeelingsThatHold(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// One couple's private evening doesn't stop another's: each pair has their
+// own, and ending one leaves the other going.
+func TestTwoPrivateEveningsAtOnce(t *testing.T) {
+	b := closeTown(t, 5)
+	a, z := closePair(t, b)
+	var c, d string
+	grown := b.closeGrown()
+	for i, id := range grown {
+		for _, other := range grown[i+1:] {
+			if id != a && id != z && other != a && other != z && b.closeFancy(id, other) && b.closeFancy(other, id) {
+				c, d = id, other
+				break
+			}
+		}
+		if c != "" {
+			break
+		}
+	}
+	if c == "" {
+		t.Skip("no second pair in this town")
+	}
+	b.Closes = []CloseScene{{A: c, Z: d, Tick: b.now}}
+	if b.inClose(a, z) || !b.inClose(d, c) {
+		t.Fatal("the wrong pair is in a private evening")
+	}
+	b.finishCloseAsk(a, z, true, b.now)
+	if !b.inClose(a, z) || !b.inClose(c, d) {
+		t.Fatal("a second couple's evening couldn't begin while the first went on:", b.Closes)
+	}
+	before := b.Closes
+	b.advanceClose(a, z)
+	if before[1].Step != 0 {
+		t.Fatal("moving one evening on changed a copy of the town")
+	}
+	b.endClose(c, d, "stopped")
+	if b.inClose(c, d) || !b.inClose(a, z) {
+		t.Fatal("ending one evening ended the other")
 	}
 }

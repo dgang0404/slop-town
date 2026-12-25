@@ -477,7 +477,7 @@ type Town struct {
 	Shortages            []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
 	FirstSeen            map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
-	Close                *CloseScene                 `json:",omitempty"` // A private evening under way (close_company.go).
+	Closes               []CloseScene                `json:",omitempty"` // The private evenings under way, a pair each (close_company.go).
 	ScenesFull           bool                        `json:",omitempty"` // How a private evening is told; off means it cuts away.
 	StageDay             int64                       `json:",omitempty"` // The day a stage show was judged (stage_show.go).
 	StageBy              string                      `json:",omitempty"` // Who performed that night.

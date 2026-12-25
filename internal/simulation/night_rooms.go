@@ -334,7 +334,7 @@ func (b *Town) nightRoomTurn(id string, e SpatialEntity, tick int64, act func(Pr
 	if at.FloorID != bz.FloorID && at.FloorID != roomsFloor(bz) {
 		return spatialEffect{}, false // Gone off: on with the evening.
 	}
-	if tick >= r.Leave || b.Close == nil && r.With != "" && (b.Entities[r.Who].Bonds[r.With].CloseNo == townDay(tick) || b.Entities[r.With].Bonds[r.Who].CloseNo == townDay(tick)) {
+	if tick >= r.Leave || r.With != "" && b.closeOf(r.Who, r.With) == nil && (b.Entities[r.Who].Bonds[r.With].CloseNo == townDay(tick) || b.Entities[r.With].Bonds[r.Who].CloseNo == townDay(tick)) {
 		return act(Proposal{Action: ActionGoHome}), true
 	}
 	goal := b.Entities[roomBedID(bz, r.Room)].Placement.Cell
