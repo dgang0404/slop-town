@@ -95,6 +95,8 @@ type SpatialEntity struct {
 	Savings             int64             `json:",omitempty"` // What they have saved at the bank (bank.go).
 	GiftFor             string            `json:",omitempty"` // A thing bought as a gift: who it's for (shop_needs.go).
 	Shopping            bool              `json:",omitempty"` // Carrying a gift, or food for home, bought by need (shop_needs.go).
+	CheckedOnDay        int64             `json:",omitempty"` // The day after the one a friend told them, unwell, to get seen to (care_chain.go).
+	CheckedOnBy         string            `json:",omitempty"`
 	Brewing             int               `json:",omitempty"`
 	LoreDay             int64             `json:",omitempty"`
 	HerbLesson          int64             `json:",omitempty"`

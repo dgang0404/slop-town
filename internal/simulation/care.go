@@ -260,7 +260,7 @@ func (b *Town) careTurn(id string) (spatialEffect, bool) {
 		return b.toService(id, z)
 	}
 	here := e.Placement.Cell.FloorID == z.FloorID
-	if b.needsWard(e) && (e.Hurt > 0 || b.exhausted(e) || b.famished(id)) && b.check("ward/seek/"+id, uint64(townDay(b.now)), b.rangeFor("ward/reluctance/"+id, 9, 16), e.Hurt, modifier(e.Careful)) {
+	if b.needsWard(e) && (e.Hurt > 0 || b.exhausted(e) || b.famished(id)) && b.check("ward/seek/"+id, uint64(townDay(b.now)), b.rangeFor("ward/reluctance/"+id, 9, 16), e.Hurt, modifier(e.Careful), b.checkedOn(id)) { // Told to by a friend (care_chain.go).
 		if !here {
 			return b.toService(id, z)
 		}
