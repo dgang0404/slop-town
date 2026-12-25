@@ -198,14 +198,26 @@ func kindOf(c simulation.DialogueChoice) string {
 	return c.Line.Intent + "/" + c.Line.Topic + "/" + c.Line.Tone
 }
 
-// ofKind is the first line now on offer whose kind holds this.
-func (r *scriptReader) ofKind(kind string) (simulation.DialogueChoice, bool) {
-	if r.choices != nil {
-		for _, c := range r.choices() {
-			if strings.Contains(kindOf(c), kind) && c.Words != "" {
-				return c, true
-			}
+// ofKind is the first line now on offer whose kind holds this, and not
+// said already in the scene unless again is true and nothing else is.
+func (r *scriptReader) ofKind(kind string, again bool) (simulation.DialogueChoice, bool) {
+	if r.choices == nil {
+		return simulation.DialogueChoice{}, false
+	}
+	var said *simulation.DialogueChoice
+	for _, c := range r.choices() {
+		if !strings.Contains(kindOf(c), kind) || c.Words == "" {
+			continue
 		}
+		if r.used["said/"+c.Words] == 0 {
+			return c, true
+		}
+		if said == nil {
+			said = &c
+		}
+	}
+	if again && said != nil {
+		return *said, true
 	}
 	return simulation.DialogueChoice{}, false
 }
@@ -241,6 +253,10 @@ func (r *scriptReader) loopMove(kind string) (simulation.DialogueChoice, bool) {
 // and if it isn't among the few lines shown after the last one, the whole
 // menu again, once.
 func (r *scriptReader) reach(c simulation.DialogueChoice) string {
+	if r.used == nil {
+		r.used = map[string]int{}
+	}
+	r.used["said/"+c.Words]++
 	r.pending = nil
 	for _, part := range groupParts(c) {
 		r.pending = append(r.pending, "\x00open "+part)
@@ -377,7 +393,7 @@ func (r *scriptReader) nextLine() string {
 		listed := strings.Split(kinds, "|")
 		fresh := slices.DeleteFunc(slices.Clone(listed), func(kind string) bool { return r.used["open/"+kind] > 0 })
 		for _, kind := range fresh { // Never one already tried in this scene: a loop asked for twice reads as a script.
-			if c, ok := r.ofKind("loop/" + kind + "/open"); ok {
+			if c, ok := r.ofKind("loop/"+kind+"/open", true); ok {
 				if r.used == nil {
 					r.used = map[string]int{}
 				}
@@ -395,18 +411,18 @@ func (r *scriptReader) nextLine() string {
 				return r.reach(c)
 			}
 		}
-		if c, ok := r.ofKind("loop/" + kind + "/end"); ok {
+		if c, ok := r.ofKind("loop/"+kind+"/end", true); ok {
 			return r.reach(c)
 		}
 		return r.nextLine()
 	case strings.HasPrefix(step, "say? ~"): // A move in a talk that may not have started: skipped if it isn't on offer.
-		if c, ok := r.ofKind(strings.TrimPrefix(step, "say? ~")); ok {
+		if c, ok := r.ofKind(strings.TrimPrefix(step, "say? ~"), false); ok {
 			return r.reach(c)
 		}
 		return r.nextLine()
 	case strings.HasPrefix(step, "say ~"): // A line of a kind, wherever it sits.
 		kind := strings.TrimPrefix(step, "say ~")
-		c, ok := r.ofKind(kind)
+		c, ok := r.ofKind(kind, true)
 		if !ok {
 			return r.missed("a line of the kind " + kind)
 		}
