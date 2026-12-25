@@ -339,6 +339,20 @@ Tests: [TestFuneralPapers](../../internal/simulation/papers_game_test.go).
 
 Tests: [TestWardRound](../../internal/simulation/ward_round_test.go), [TestRegularsNoticeGettingBetter](../../internal/simulation/regulars_notice_test.go), [TestHarderWorkTeachesTwice](../../internal/simulation/harder_work_test.go).
 
+**Built, 24 December 2026: money, step 12 item 6a, part one** (owner, 24 December 2026: "continue with supply chains and money"):
+- **Real money by region** (`money.go`). English towns count in pounds and Midwest towns in dollars; the far-off settings keep the made-up money, and a pack's money still adds to the list.
+- **Plain money words.** Poker says "Bet 5 pounds." and "{name} bets 5 pounds.", and the poker help and the job's teaching say each bet is a set amount and some money is always kept back.
+- **Taxes** (`taxes.go`). A seeded 5 to 15 in a hundred of every wage and every sale goes into the council's budget (the town hall's money) as it's paid, the same for the player as for anyone. The council pays its own staff untaxed. Some meetings take up taxes in place of wages: up when the budget runs low, down when it's flush, else as the seed has it, between 1 and 25 in a hundred. The warm lean towards paying for public things, the careful towards keeping their own money. The town's money total doesn't change.
+- Still to build in item 6a: savings at the bank (no interest), townsfolk shopping by need, a business in trouble, funerals paid by the council, cents and pence; and on the chains, the new places' deliveries, chains beyond goods, the round walked for real, and townsfolk taking chain requests.
+
+**Built, 24 December 2026: words** (owner, 24 December 2026):
+- **Mild Midwest oaths in the base game** (`midwest_words.sql`, 93 words; "frack is fine dang is fine shoot as well or frik dangit we need lots of these ones!"). Said only by those who grew up in the Midwest.
+- **The Midwest list in the expletives pack** (owner: "approved, put the midwest expletives in the pack"). 376 words by era and mood, tagged `region: midwest`; the 23 English-only words (bloody, bugger, arse and the like) are now tagged `region: english`, so neither side borrows the other's.
+- **Swearing habits** (`rough_habits.go`; owner: "some words need to be ues by some townfolk more than some other ones and u can pick up saying swer words from others"). Each person has two favourite words of each kind among those that fit them, and reaches for them from half the time to nearly always, by how set in their ways they are. Hearing a rough line well taken from someone they like, live with or see often, a grown-up may pick up one of that person's favourites and use it from then on; up to four picked-up words of each kind, the oldest fading first.
+- **The ward round's game in beds and paces**, not in the work game's holes.
+
+Tests: [TestTaxesFillTheBudget](../../internal/simulation/taxes_test.go), [TestMoneyBySettingAndRegion](../../internal/simulation/region_test.go), [TestSwearingHabits](../../internal/simulation/rough_habits_test.go).
+
 Tests: [TestTreatingIsAGame](../../internal/simulation/care_game_test.go) plays it well and badly.
 
 **Serving is talk, not a mini-game.** Customers are townsfolk who come in on their own day, so serving goes through the ordinary talk: regulars, gossip, complaints, someone who takes a liking to you.
