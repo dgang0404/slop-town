@@ -190,7 +190,7 @@ INSERT INTO pattern VALUES
  ('words-plan_closes','It''s not really a good time, sorry.|Sorry, not today.|I''m too busy just now.|Can we leave it?|Another time, eh?|Can''t today, sorry.|I''m tied up.|Let''s not.|Not today.|I can''t, sorry.|Too busy.|Sorry.|Can''t, sorry.|I''m busy.|Another time.|No, sorry.|Too much on.|Not now.|I''ll pass.|Sorry, no.|I can''t make it.|Not this time, sorry.|I''ve too much on.|I''ll have to say no.');
 -- Talking over a council matter on a meeting day (debate.go, loops.go).
 INSERT INTO pattern VALUES
- ('words-debate_matter','the wages'),
+ ('words-debate_matter','the wages|the rates|the market tolls|the tax on bread|the council''s borrowing|the cost of mending the road'),
  ('words-debate_side','for it|against it'),
  ('words-debate_for','all for it|for it, and I''ll say so|in favour'),
  ('words-debate_against','against it|dead set against it|not having it'),
