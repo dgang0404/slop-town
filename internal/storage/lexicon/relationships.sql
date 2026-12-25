@@ -388,6 +388,7 @@ INSERT INTO slot_word VALUES
 INSERT INTO pattern VALUES
  ('social-heard','{who} {phrase:social-heard}, “{words}”'),
  ('held-answer','{~held_lead} {words}'),
+ ('told-again','{~told_again_lead} {words}'),
  ('social-agree','{phrase:social-agree}'),
  ('social-respect','{phrase:social-respect}');
 INSERT INTO slot_word VALUES

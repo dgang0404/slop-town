@@ -353,6 +353,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, "words-midwest_spelling", "words-yeah_no_means") // region.go
 	ids = append(ids, emojiIDs...)                                     // emoji.go
 	ids = append(ids, heldAnswerIDs...)                                // held_answer.go
+	ids = append(ids, toldAgainIDs...)                                 // dialogue.go
 	ids = append(ids, teaseIDs...)                                     // humour.go
 	ids = append(ids, freeIDs...)                                      // free_lines.go
 	ids = append(ids, promiseIDs...)                                   // promises.go

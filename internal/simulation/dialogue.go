@@ -744,6 +744,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		}
 	case "ask":
 		x.Reply = b.noMemoryReply(line.Topic)
+		nothing := x.Reply
+		var again *NotebookEntry // Told this asker already: said again only if there's nothing else.
 		entries := b.Notebooks[listener]
 		skip := 0
 		if line.Topic == moreNewsTopic {
@@ -813,6 +815,12 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 				x.Reply = b.unansweredWords(fact, speaker)
 				break
 			}
+			if line.Topic == "conversation" && fact.Heard && b.toldAlready(listener, speaker, fact.SourceSequence) {
+				if again == nil {
+					again = &fact
+				}
+				continue
+			}
 			if line.Topic == "conversation" && fact.Heard {
 				x.Reply = b.stoodWords(fact, speaker)
 				x.ReplySource = fact.SourceSequence
@@ -837,10 +845,24 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 					skip--
 					continue
 				}
+				if b.toldAlready(listener, speaker, fact.SourceSequence) {
+					if again == nil {
+						again = &fact
+					}
+					continue
+				}
 				x.Reply = b.sightingWordsBy(fact, listener, speaker, false)
 				x.ReplySource = fact.SourceSequence
 				break
 			}
+		}
+		if again != nil && x.Reply == nothing { // Only the one thing to tell, told already: as they said.
+			words := b.sightingWordsBy(*again, listener, speaker, false)
+			if again.Heard && line.Topic == "conversation" {
+				words = b.stoodWords(*again, speaker)
+			}
+			x.Reply = b.lineAt("told-again", "As I said: {words}", map[string]string{"words": words}, wordMoment{person: listener, key: speaker, tick: b.now})
+			x.ReplySource = again.SourceSequence
 		}
 		if line.Topic == "news" {
 			if words, ok := b.shortageWords(listener); ok {
@@ -877,4 +899,14 @@ func (b *Town) noMemoryReply(topic string) string {
 		return b.phrase("reply-no-conversation", "I don't remember anyone checking in lately.")
 	}
 	return b.phrase("reply-no-intro", "I don't remember an introduction.")
+}
+
+var toldAgainIDs = []string{"told-again", "words-told_again_lead"}
+
+// toldAlready is whether teller has told hearer of this entry of theirs:
+// the hearer's notebook keeps who told them what.
+func (b *Town) toldAlready(teller, hearer string, source uint64) bool {
+	return source != 0 && slices.ContainsFunc(b.Notebooks[hearer], func(e NotebookEntry) bool {
+		return e.Subject == teller && e.Reported == source && e.Action == ActionSpeak
+	})
 }
