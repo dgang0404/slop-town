@@ -124,6 +124,17 @@ var supplyLinks = []SupplyLink{
 	{"bank-from-stationer", "bank", "stationer", "box of ledgers"},
 	{"tailor-from-cobbler", "tailor", "cobbler", "box of buttons"},
 	{"vet-from-greengrocer", "vet", "greengrocer", "sack of carrots"},
+	// The new places (owner, 24 December 2026, by the question tool). The
+	// wood and the quarry supply the builder's yard once the edge of town is
+	// built; the free kitchen's eggs, once the town has a coop.
+	{"fire-station-from-chandler", "fire-station", "chandler", "coil of rope"},
+	{"fire-station-from-smithy", "fire-station", "smithy", "stack of buckets"},
+	{"builders-yard-from-carpenter", "builders-yard", "carpenter", "load of timber"},
+	{"builders-yard-from-smithy", "builders-yard", "smithy", "keg of nails"},
+	{"undertaker-from-carpenter", "undertaker", "carpenter", "plain coffin"},
+	{"undertaker-from-florist", "undertaker", "florist", "funeral wreath"},
+	{hallKindID + "-from-greengrocer", hallKindID, "greengrocer", "sack of vegetables"},
+	{hallKindID + "-from-butcher", hallKindID, "butcher", "parcel of meat"},
 }
 
 // workplaceSource stands for the town's own workplace,
@@ -479,6 +490,7 @@ func (b *Town) supplyRounds(tick int64) {
 		}
 		switch {
 		case takenIn:
+			b.broughtIn(holder, d.Carrier) // Counted on (job_chain.go).
 			b.makeGone(d.Item) // Taken in by whoever works there, and into the day's work.
 			if bz := b.businessOn(d.To); bz != nil {
 				b.restock(bz, day) // And onto the counter, paid for (shops.go).

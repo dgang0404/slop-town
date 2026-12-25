@@ -24,6 +24,7 @@ type Bond struct {
 	LastOuting                                                     string
 	Rank                                                           int
 	SawSkill                                                       int   `json:",omitempty"` // How skilled at their work this regular last remarked them (regulars_notice.go).
+	Brought                                                        int   `json:",omitempty"` // Deliveries the other brought that this one took in (job_chain.go).
 	GiftDay                                                        int64 `json:",omitempty"` // The last day one gave the other a gift (shop_needs.go).
 	SawDay                                                         int64 `json:",omitempty"` // The day of that remark: one a day at most.
 }
