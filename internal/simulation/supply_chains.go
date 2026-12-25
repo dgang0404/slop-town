@@ -490,6 +490,7 @@ func (b *Town) supplyRounds(tick int64) {
 		}
 		switch {
 		case takenIn:
+			b.broughtIn(holder, d.Carrier) // Counted on (job_chain.go).
 			b.makeGone(d.Item) // Taken in by whoever works there, and into the day's work.
 			if bz := b.businessOn(d.To); bz != nil {
 				b.restock(bz, day) // And onto the counter, paid for (shops.go).

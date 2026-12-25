@@ -192,7 +192,7 @@ func (b *Town) shiftMoment(floor, a, z string, tick int64) (ShiftMoment, bool) {
 		kinds = append(kinds, "joke", "joke")
 	}
 	if bz := b.businessOn(floor); bz != nil && b.shopOpen(bz, tick) {
-		if b.slowHour(bz) {
+		if b.slowHour(bz) || b.slowDay(bz) { // Nothing came to work with (job_chain.go).
 			kinds = append(kinds, "chat") // Nobody in: they get talking.
 		} else {
 			kinds = append(kinds, "rush")
