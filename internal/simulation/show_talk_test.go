@@ -7,8 +7,8 @@ import (
 )
 
 // Two who were on the floor for tonight's show may talk it over, and the
-// answer follows how it went; the one who took the stage isn't asked, and
-// nobody is asked anywhere else.
+// answer follows how it went, once; the one who took the stage isn't asked,
+// and nobody is asked anywhere else.
 func TestTonightsShowIsTalkedOver(t *testing.T) {
 	b := showTown(t, 5)
 	grown := b.closeGrown()
@@ -43,5 +43,12 @@ func TestTonightsShowIsTalkedOver(t *testing.T) {
 	name := b.shortName(performer)
 	if !slices.ContainsFunc(b.wordList(list), func(w string) bool { return fillVars(w, map[string]string{"name": name}) == x.Reply }) {
 		t.Fatalf("an answer not of %s: %q", list, x.Reply)
+	}
+	b.noteShowTalk(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: other, Dialogue: x}})
+	if _, ok := b.showTalkChoice(player, other); ok {
+		t.Fatal("tonight's show talked over, and asked about again")
+	}
+	if _, ok := b.showTalkChoice(other, player); ok {
+		t.Fatal("tonight's show talked over, and the other asked about it again")
 	}
 }
