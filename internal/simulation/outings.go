@@ -366,7 +366,11 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 		effect, handled := b.mysteryTurn(primary.Scope, id, clock.Tick()) // The mystery comes first (crime.go).
 		if !handled && b.Entities[id].PausedUntil > clock.Tick() {
-			continue // Stopped to talk.
+			held, ok := b.heldAnswerTurn(primary.Scope, id)
+			if !ok {
+				continue // Stopped to talk.
+			}
+			effect, handled = held, true // Talking, and the answer they held comes now (held_answer.go).
 		}
 		if !handled && b.waitsForAct(id, clock.Tick()) {
 			continue // Waiting for tonight's act (stage_show.go).
@@ -432,7 +436,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
 			effect = b.courtshipTurn(id, clock.Tick(), effect) // courtship.go
 		}
-		if effect.kind == "" || spokeThisMinute(events, id, effect) {
+		if effect.kind == "" || spokeThisMinute(events, id, effect) && effect.payload.Dialogue.Statement.Topic != heldTopic { // A held answer is to an earlier question, so it comes as well.
 			continue
 		}
 		action := primary.child(primary.Sequence+uint64(len(events))+1, id, "spatial", effect.kind, effect.payload)
