@@ -37,7 +37,7 @@ var (
 
 // CouncilMatter is one thing put to a meeting.
 type CouncilMatter struct {
-	Kind    string // "wages", "taxes" (taxes.go), "carrier" or "seat" (council_seat.go).
+	Kind    string // "wages", "taxes" (taxes.go), "help" (trouble.go), "carrier" or "seat" (council_seat.go).
 	Subject string `json:",omitempty"` // For a carrier, the business's floor; for a seat, who holds it.
 	// For a seat, who stands for it, and who took it.
 	Candidates []string `json:",omitempty"`
@@ -176,6 +176,9 @@ func (b *Town) councilMattersFor(day int64) []CouncilMatter {
 	if x, ok := b.seatMatter(day); ok { // A seat that's come up goes first (council_seat.go).
 		out = append(out, x)
 	}
+	if x, ok := b.helpMatter(); ok { // A business that's asked for help (trouble.go).
+		out = append(out, x)
+	}
 	worst, worstFloor := councilBreaksToRaise-1, ""
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
@@ -217,6 +220,12 @@ func (b *Town) matterWords(x CouncilMatter) string {
 		return b.fillPhrase("council-matter-carrier", "another carrier for "+name+", whose deliveries keep going wrong", map[string]string{"place": name})
 	case "seat":
 		return b.seatWords(x)
+	case "help":
+		name := "a shop"
+		if bz := b.businessOn(x.Subject); bz != nil {
+			name = "the " + b.shopName(bz)
+		}
+		return b.fillPhrase("council-matter-help", "help for "+name+", which is short of money to pay its staff", map[string]string{"place": name})
 	case "taxes":
 		if x.Up {
 			return b.phrase("council-matter-taxes-up", "raising taxes a little, to fill the council's budget")
@@ -245,6 +254,8 @@ func (b *Town) matterLean(id string, x CouncilMatter, day int64) int {
 		}
 	case "carrier":
 		lean += 1 + (e.Warm-5)/3 // Most want the shop's deliveries to come.
+	case "help":
+		lean += helpLean(e) // trouble.go
 	case "taxes": // The warm want the public things paid for; the careful, their own money kept.
 		if x.Up {
 			lean += (e.Warm - e.Careful) / 2
@@ -406,6 +417,9 @@ func (b *Town) councilVote(primary Event, events []Event, clock *Timeline, g *Co
 		}
 	}
 	x.Passed, x.Settled = yes > no, true
+	if x.Kind == "help" {
+		b.helpDecided(x.Subject, x.Passed, townDay(primary.Tick)) // trouble.go
+	}
 	c := b.Council.clone()
 	if x.Passed {
 		switch x.Kind {
@@ -573,7 +587,7 @@ func (b *Town) validMeeting() error {
 		return fmt.Errorf("invalid meeting")
 	}
 	for _, x := range g.Matters {
-		if x.Kind != "wages" && x.Kind != "taxes" && x.Kind != "carrier" && x.Kind != "seat" {
+		if x.Kind != "wages" && x.Kind != "taxes" && x.Kind != "help" && x.Kind != "carrier" && x.Kind != "seat" {
 			return fmt.Errorf("invalid matter %q", x.Kind)
 		}
 		for _, id := range x.Candidates {

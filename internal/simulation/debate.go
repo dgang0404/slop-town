@@ -80,7 +80,7 @@ func validSwayed(id string, swayed map[string]int) error {
 	for k, v := range swayed {
 		kind, day, ok := strings.Cut(k, "/")
 		d, err := strconv.ParseInt(day, 10, 64)
-		if !ok || err != nil || d < 1 || kind != "wages" && kind != "taxes" && kind != "carrier" || v < -debateMost || v > debateMost || v == 0 {
+		if !ok || err != nil || d < 1 || kind != "wages" && kind != "taxes" && kind != "help" && kind != "carrier" || v < -debateMost || v > debateMost || v == 0 {
 			return fmt.Errorf("invalid sway for %q", id)
 		}
 	}

@@ -81,6 +81,10 @@ type Business struct {
 	Upstairs [][]TownCell `json:",omitempty"` // An inn's rooms, with a pack (night_rooms.go).
 	Rooms    []NightRoom  `json:",omitempty"` // Who has them tonight.
 	Money    int64        `json:",omitempty"` // Its money, for wages and supplies (money.go).
+	// In trouble for money (trouble.go): short time, the council asked, or
+	// closed for a while; and the day that began, or, closed, it opens again.
+	Trouble    int   `json:",omitempty"`
+	TroubleDay int64 `json:",omitempty"`
 }
 
 func (b *Town) businessList() []BusinessKind {

@@ -147,6 +147,8 @@ func (b *Town) lookingForWork(id string, tick int64) bool {
 	}
 	if old := b.workplaceOf(id); old != nil && (old.Worker == id || b.notShop(old) && old.Service == nil) {
 		return false
+	} else if b.closedForAWhile(old) {
+		return true // Its helpers look for work (trouble.go).
 	}
 	if b.worksShifts(id) && (e.Curious < b.rangeFor("job-change/"+id, traitMiddle, maxStat) || !b.offWork(id, townDay(tick))) {
 		return false

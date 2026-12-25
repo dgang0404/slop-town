@@ -132,7 +132,7 @@ func (b *Town) priceFor(id string, bz *Business, name string, day int64) int64 {
 // shopOpen reports whether a business is open at this tick.
 func (b *Town) shopOpen(bz *Business, tick int64) bool {
 	k, minute := b.kindOf(bz), b.ClockMinute(tick)
-	return !bz.Shut && minute >= int64(k.Opens*60) && minute < int64(k.Closes*60)
+	return !bz.Shut && !b.closedForAWhile(bz) && minute >= int64(k.Opens*60) && minute < int64(b.troubleCloses(bz, k.Closes)*60) // trouble.go
 }
 
 // counterOf is where a shop's wares are put out.
@@ -176,6 +176,9 @@ func (b *Town) shopRounds(tick int64) {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		if b.isWorkplace(bz) && b.plantTrade(bz) == "" && b.InteriorKind != "builders-yard" || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
+			continue
+		}
+		if b.checkTrouble(bz, day); b.closedForAWhile(bz) { // The keeper's look at the till (trouble.go).
 			continue
 		}
 		local := b.plantTrade(bz) != ""

@@ -95,7 +95,7 @@ func (b *Town) funeralDetails() string {
 	if g := b.graveyard(); g != nil {
 		where = "at the " + b.shopName(g)
 	}
-	return b.fillPhrase("funeral-news-when", "The funeral has been arranged.", map[string]string{"name": name, "when": when, "where": where, "hour": hourWords(b.ClockMinute(m.FuneralTick) / 60)})
+	return b.fillPhrase("funeral-news-when", "The funeral has been arranged.", map[string]string{"name": name, "when": when, "where": where, "hour": hourWords(b.ClockMinute(m.FuneralTick) / 60)}) + b.funeralPaidWords() // public_pay.go
 }
 func (b *Town) funeralAction(id, cmd string) (spatialEffect, *actionFailure) {
 	cmd = strings.ToLower(cmd)

@@ -55,11 +55,14 @@ func (b *Town) shiftPay(id string, j Contract, tick int64) {
 	if e.Attendance.Worked != townDay(tick) {
 		return
 	}
-	fund := &z.Money
+	fund := b.wageFund(z) // public_pay.go
 	if b.isWorkplace(z) {
 		fund = &b.WorkplaceMoney
 	}
-	wage := b.wageOf(j.Floor, id)
+	wage := b.troubleWage(z, b.wageOf(j.Floor, id)) // trouble.go
+	if wage == 0 {
+		return
+	}
 	b.pay(id, fund, max(1, wage*(end-start)/int64(b.rangeFor("full-hours/"+j.Floor, 7*60, 9*60))))
 }
 

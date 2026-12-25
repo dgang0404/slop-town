@@ -46,6 +46,9 @@ func (b *Town) dayOff(id string, day int64) bool {
 // someone else at their place is working that day, so a place is never left
 // with nobody: the police station always has a constable on.
 func (b *Town) offWork(id string, day int64) bool {
+	if b.closedForAWhile(b.workplaceOf(id)) {
+		return true // Closed for a while (trouble.go).
+	}
 	if b.Entities[id].Contract != nil {
 		return b.dayOff(id, day)
 	}
