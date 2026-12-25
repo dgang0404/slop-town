@@ -122,8 +122,10 @@ func (b *Town) roughHeard(speaker, listener, reply string) {
 		b.irritate(&them, listener, 1)
 		b.Entities[listener] = them
 	case b.saidAs("rough-funny", reply) || reply == "Ha. Fair enough.":
+		b.pickUpRough(speaker, listener) // rough_habits.go
 	default:
 		b.warmTo(listener, speaker)
+		b.pickUpRough(speaker, listener)
 	}
 }
 
