@@ -229,6 +229,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		// Following the thread of what they just said comes last too (follow_up.go).
 		choices = append(choices, DialogueChoice{Line: line, Words: words})
 	}
+	choices = append(choices, b.viewLines(view.ObserverID, listener)...) // Agreeing with their view, or not (views.go).
 	if line, words := b.thingLine(view.ObserverID, listener); words != "" {
 		choices = append(choices, DialogueChoice{Line: line, Words: words}) // follow_up_thing.go
 	}
@@ -636,7 +637,9 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 	case workIntent:
 		x.Reply, x.WorkGiven = b.workReply(speaker, listener)
 	case likeIntent:
-		x.Reply, x.Statement = b.likeReply(listener, line.Topic), line // follow_up.go
+		x.Reply, x.Statement, x.Delivery = b.likeReply(listener, line.Topic), line, b.likeKind(listener, line.Topic) // follow_up.go
+	case agreeViewIntent, disagreeViewIntent:
+		x.Reply, x.Statement = b.viewReply(listener, speaker, line), line // views.go
 	case thingIntent:
 		x.Reply, x.Statement = b.thingReply(speaker, listener), line // follow_up_thing.go
 	case mentionBook:
