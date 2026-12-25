@@ -12,10 +12,15 @@ INSERT INTO pattern VALUES
  ('ward-stay','You are resting on the ward. You can leave {~wd_leave}.'),
  ('ward-hours','The ward takes patients all day and night. Visiting is in the afternoon.'),
  ('ward-carry','You {~wd_help} them towards the ward.'),
- ('ward-ask','You ask after them and hear they are {~wd_on_ward}.');
+ ('ward-ask','You ask after them and hear they are {~wd_on_ward}.'),
+ ('round-thing','the ward'),
+ ('round-game-start','You plan your round of the ward: {spots} beds, and the shortest way round is best.'),
+ ('round-neat','You go round the beds, and everyone is seen to.'),
+ ('round-muddled','You go round the beds, but lose track of who''s had what.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('care','Ask to be seen, visit someone in the afternoon or tend a patient on shift.'),
  ('care treat','tend a patient on shift; add “game” to play it in the game window'),
+ ('care round','go round every bed on the ward; add “game” to plan the way yourself'),
  ('care up','raise the patient''s comfort a notch'),
  ('care down','lower the patient''s comfort a notch'),
  ('care hold','leave the patient''s comfort as it is'),

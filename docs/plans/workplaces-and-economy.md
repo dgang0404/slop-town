@@ -331,6 +331,14 @@ Each new task has three seeded moments. Keeping (the kit book) and tending (a me
 
 Tests: [TestFuneralPapers](../../internal/simulation/papers_game_test.go).
 
+**Built, 24 December 2026: a ward round** (`ward_round.go`). Hospital staff on shift go round the beds every seeded 90 to 150 minutes once two or more are in: a check by eye and care, for townsfolk and player alike. A neat round takes a seeded 3 to 6 minutes off every stay; a muddled one changes nothing. `care round game` plans the way as carrying's game, "the round", with `care 1` and so on for each bed.
+
+**Built, 24 December 2026: getting better shows** (owner, 24 December 2026: "pair harder tasks with extra practice", "continue with the regulars noticing too"):
+- **Regulars notice** (`regulars_notice.go`, `shift_extras.sql`). A regular in the place where someone they know is on shift may remark on their work once their skill has grown since the last time, by how outgoing and warm they are, once a day at most: "Yohannes Hamid stops to watch you carrying the dinners. “You've got the hang of that now.”" The worker warms to them. The player says their own words in talk.
+- **Harder jobs, twice the practice** (`work_check.go`). Once someone is skilled at a kind of work (a seeded two or three), the boss gives them the harder jobs: the check's target rises by 2, and a harder job done soundly or better counts twice toward practice.
+
+Tests: [TestWardRound](../../internal/simulation/ward_round_test.go), [TestRegularsNoticeGettingBetter](../../internal/simulation/regulars_notice_test.go), [TestHarderWorkTeachesTwice](../../internal/simulation/harder_work_test.go).
+
 Tests: [TestTreatingIsAGame](../../internal/simulation/care_game_test.go) plays it well and badly.
 
 **Serving is talk, not a mini-game.** Customers are townsfolk who come in on their own day, so serving goes through the ordinary talk: regulars, gossip, complaints, someone who takes a liking to you.

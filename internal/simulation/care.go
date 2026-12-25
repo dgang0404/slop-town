@@ -9,7 +9,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
-var careIDs = []string{"hospital-names", "hospital-bed", "hospital-porter", "hospital-nurse", "hospital-goods", "ward-unavailable", "ward-seen", "ward-treat", "ward-visit", "ward-recovered", "ward-stay", "ward-hours", "ward-carry", "ward-ask"}
+var careIDs = []string{"hospital-names", "hospital-bed", "hospital-porter", "hospital-nurse", "hospital-goods", "ward-unavailable", "ward-seen", "ward-treat", "ward-visit", "ward-recovered", "ward-stay", "ward-hours", "ward-carry", "ward-ask", "round-thing", "round-game-start", "round-neat", "round-muddled"}
 
 const ActionCare ActionKind = "care"
 
@@ -31,6 +31,7 @@ func (b *Town) careOptions(id string) []string {
 			commands = append(commands, option.command+" game") // Treating played as a game (treatGame).
 		}
 	}
+	commands = append(commands, b.roundOptions(id)...) // ward_round.go
 	return commands
 }
 
@@ -101,6 +102,9 @@ func (b *Town) careAction(id, cmd string) (spatialEffect, *actionFailure) {
 	if r, ok := b.treatGame(id, cmd); ok {
 		return r, nil
 	}
+	if r, ok := b.roundAction(id, cmd); ok { // ward_round.go
+		return r, nil
+	}
 	for _, c := range b.careChoices(id) {
 		if !strings.EqualFold(c.command, cmd) {
 			continue
@@ -158,6 +162,8 @@ func (b *Town) finishCare(ev Event) SpatialEntity {
 		e.WardVisitUntil = tick + b.minutesOf(id, seededNumber{"ward visit", 12, 35})
 	case "ward_ask":
 		e.WardAsked = p
+	case "ward_round":
+		b.finishRound(ev) // ward_round.go
 	case "ward_carry":
 		e.HelpingToWard = p
 	}
@@ -281,6 +287,9 @@ func (b *Town) careTurn(id string) (spatialEffect, bool) {
 			r, f := b.careAction(id, c.command)
 			return r, f == nil
 		}
+	}
+	if b.roundDue(id) { // Every patient seen to, now and then (ward_round.go).
+		return b.roundAction(id, "round")
 	}
 	if !b.wardVisiting() || b.serviceShift(id) != nil {
 		return spatialEffect{}, false
@@ -447,5 +456,5 @@ func (b *Town) treatGameOptions(id string) []string {
 // notWorkGame says a game in someone's choice belongs to another act than
 // work: treating a patient, or the funeral papers (undertaker.go).
 func notWorkGame(task string) bool {
-	return strings.HasPrefix(task, "treat:") || task == papersTask
+	return strings.HasPrefix(task, "treat:") || task == papersTask || task == roundTask
 }
