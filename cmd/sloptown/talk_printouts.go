@@ -376,7 +376,7 @@ func (r *scriptReader) nextLine() string {
 		kinds, left, _ := strings.Cut(strings.TrimPrefix(step, "open "), " ")
 		listed := strings.Split(kinds, "|")
 		fresh := slices.DeleteFunc(slices.Clone(listed), func(kind string) bool { return r.used["open/"+kind] > 0 })
-		for _, kind := range append(fresh, listed...) { // One not yet tried in this scene first: a loop asked for twice reads as a script.
+		for _, kind := range fresh { // Never one already tried in this scene: a loop asked for twice reads as a script.
 			if c, ok := r.ofKind("loop/" + kind + "/open"); ok {
 				if r.used == nil {
 					r.used = map[string]int{}
