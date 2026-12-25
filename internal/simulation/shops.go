@@ -267,11 +267,20 @@ func (b *Town) shoppersBuy(tick int64) {
 			if b.plantTrade(bz) == "florist" && b.flowerShopping(id, tick) {
 				flowers = b.pickFlower(id, bz, stock, day)
 			}
-			if flowers == "" && !needPet && !collector && seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
+			needed := "" // What presses most on them (shop_needs.go).
+			if flowers == "" && !needPet && !collector {
+				keep := b.minutesOf(id, shopperKeeps)
+				needed = b.neededWare(id, bz, names, day, func(name string, price int64, staple bool) bool {
+					return len(stock[name]) > 0 && (e.Money >= price && staple || e.Money-price >= keep)
+				})
+			}
+			if flowers == "" && !needPet && !collector && needed == "" && seededSample(b.Seed, "shop/buys/"+id, uint64(day))%uint64(b.numberOf(id, shopperBuysIn)) != 0 {
 				continue
 			}
 			name := names[seededSample(b.Seed, "shop/what/"+id, uint64(day))%uint64(len(names))]
-			if needPet {
+			if needed != "" {
+				name = needed
+			} else if needPet {
 				name = petFood
 			} else if flowers != "" {
 				name = flowers
@@ -290,17 +299,18 @@ func (b *Town) shoppersBuy(tick int64) {
 			if !needPet && name == petFood {
 				continue
 			}
-			if (bugTool(name) || name == petFood || b.planted(name)) && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
+			kept := bugTool(name) || name == petFood || b.planted(name) || b.keptBought(bz, name) // Carried, not taken straight home.
+			if kept && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}
 			price := b.priceFor(id, bz, name, day)
-			if e.Money-price < b.minutesOf(id, shopperKeeps) || len(stock[name]) == 0 {
+			if (name != needed || e.Money < price) && e.Money-price < b.minutesOf(id, shopperKeeps) || len(stock[name]) == 0 {
 				continue
 			}
 			item := stock[name][0]
 			stock[name] = stock[name][1:]
 			e.Money -= price
-			bz.Money += price
+			b.takeSale(bz, price) // taxes.go
 			b.Entities[id] = e
 			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
@@ -309,10 +319,11 @@ func (b *Town) shoppersBuy(tick int64) {
 				b.note(id, "plant_purchase", EventPayload{Shop: floor, Target: item, Body: name, Delta: price})
 			}
 			sold.ForSale = ""
-			if bugTool(name) || name == petFood || b.planted(name) {
+			if kept {
 				sold.Placement = Placement{HolderID: id}
 				sold = b.cutFlower(sold, item, tick)
 				b.Entities[item] = sold
+				b.boughtFor(id, item, bz, day) // A gift remembers who it's for (shop_needs.go).
 				continue
 			}
 			b.Entities[item] = sold
@@ -439,9 +450,12 @@ func (b *Town) settleSale(event Event) {
 	}
 	buyer.Money -= event.Payload.Delta
 	b.rememberSale(bz, event.ActorID, b.Entities[event.Payload.Target].wareName(), event.Tick)
-	bz.Money += event.Payload.Delta
+	b.takeSale(bz, event.Payload.Delta) // taxes.go
 	b.Entities[event.ActorID] = buyer
 	b.keepPokerPurse(event.ActorID, -event.Payload.Delta)
+	if event.ActorID != b.playerID() {
+		b.boughtFor(event.ActorID, event.Payload.Target, bz, townDay(event.Tick)) // shop_needs.go
+	}
 }
 
 // forSaleWords is what look says in a shop: what's for sale, and for how much.

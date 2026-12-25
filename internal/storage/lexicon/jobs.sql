@@ -395,7 +395,7 @@ INSERT INTO slot_word VALUES
 INSERT INTO how_to VALUES ('bridge',2,1,'bid','job-teach-bridge-bid');
 INSERT INTO pattern VALUES ('job-teach-poker-stake','{phrase:job-teach-poker-stake}');
 INSERT INTO slot_word VALUES
- ('phrase','job-teach-poker-stake','Set aside only what you can spare.','{}'),
+ ('phrase','job-teach-poker-stake','Only stake money you can afford to lose.','{}'),
  ('phrase','job-teach-poker-stake','You need money to put in the pot.','{}');
 INSERT INTO how_to VALUES ('poker',1,1,'stake','job-teach-poker-stake');
 INSERT INTO pattern VALUES ('job-teach-poker-fold','{phrase:job-teach-poker-fold}');

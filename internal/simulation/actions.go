@@ -286,6 +286,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.kitchenOffered(actorID) {
 		add(ActionKitchen, ActionArgs{}) // council_kitchen.go
 	}
+	for _, a := range b.bankOptions(actorID) {
+		add(ActionBank, a) // bank.go
+	}
 	if b.Entities[actorID].HandAsk != "" {
 		add(ActionPitchIn, ActionArgs{}) // shift_moments.go
 	}

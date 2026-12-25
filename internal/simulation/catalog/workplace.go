@@ -121,6 +121,10 @@ type Ware struct {
 	Least, Most int64
 	Food        bool `json:",omitempty"`
 	Drink       bool `json:",omitempty"` // Food that's drunk.
+	// What it's for, so townsfolk shop by need: staple, treat, gift, useful or
+	// hobby (shop_needs.go); a hobby's ware names the hobby.
+	Use   string `json:"use,omitempty"`
+	Hobby string `json:"hobby,omitempty"`
 }
 
 // Setting is an era a town can be set in (docs/plans/workplaces-and-economy.md):

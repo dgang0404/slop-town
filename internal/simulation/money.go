@@ -4,14 +4,16 @@ package simulation
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
 )
 
 // Money (docs/plans/money.md, step 1; owner decisions of 13 December 2026:
 // a whole town economy, exact amounts when counted, a currency picked by the
 // seed from a list). In a sized town on the minute clock:
-//   - The currency. The seed picks one from a list packs can add to or
-//     replace. No real currency is on it.
+//   - The currency. Real money by region in the past and present, pounds
+//     or dollars; the seed picks from a made-up list in the future
+//     settings, which packs can add to or replace (currencyList).
 //   - Who holds it. Every adult starts with a purse from the seed; a child
 //     has a little pocket money. Each business, and the workplace, starts with
 //     money of its own for wages and supplies. Nothing is made from nothing
@@ -55,12 +57,43 @@ var moneyPhraseIDs = []string{"money-count", "money-count-none"}
 // hasMoney reports whether this town keeps money.
 func (b *Town) hasMoney() bool { return b.MinuteClock }
 
+// currencyList is the money the town can count in. Real money by region
+// (owner, 24 December 2026): a town of the past or present counts in its
+// region's own money, pounds in England and dollars in the Midwest; the
+// made-up money (tallies and the rest) is for the future settings, such as
+// the garden town, and for packs, whose added money stays on the list.
 func (b *Town) currencyList() []Currency {
+	list := currencies
 	if b.Content != nil && len(b.Content.Currencies) > 0 {
-		return regional(b, b.Content.Currencies, currencies, []Currency{dollars}) // region.go
+		list = b.Content.Currencies
 	}
-	return regional(b, currencies, currencies, []Currency{dollars})
+	if b.Era == eraFuture {
+		return list
+	}
+	real := pounds
+	if b.region() == regionMidwest {
+		real = dollars
+	}
+	var out []Currency
+	base := false
+	for _, c := range list {
+		if slices.Contains(currencies, c) {
+			base = true
+		} else {
+			out = append(out, c)
+		}
+	}
+	if base {
+		out = append(out, real)
+	}
+	if len(out) == 0 {
+		return list
+	}
+	return out
 }
+
+// pounds are an English town's money.
+var pounds = Currency{"pound", "pound", "pounds"}
 
 // currency is the town's, picked by the seed.
 func (b *Town) currency() Currency {
@@ -168,6 +201,11 @@ func (b *Town) pay(id string, fund *int64, wage int64) {
 		return
 	}
 	*fund -= pay
+	if budget := b.budget(); budget != nil && budget != fund {
+		tax := b.taxOn(pay) // taxes.go
+		*budget += tax
+		pay -= tax
+	}
 	e := b.Entities[id]
 	e.Money += pay
 	b.Entities[id] = e
@@ -179,7 +217,7 @@ func (b *Town) pay(id string, fund *int64, wage int64) {
 func (b *Town) moneyTotal() int64 {
 	n := b.WorkplaceMoney
 	for _, e := range b.Entities {
-		n += e.Money
+		n += e.Money + e.Savings // bank.go
 	}
 	for _, bz := range b.Businesses {
 		n += bz.Money

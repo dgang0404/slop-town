@@ -231,7 +231,7 @@ func (b *Town) tookRoom(id string, e *SpatialEntity, action ActionKind, tick int
 	}
 	price := b.roomPrice(bz)
 	e.Money -= price
-	bz.Money += price
+	b.takeSale(bz, price) // taxes.go
 	b.keepPokerPurse(id, -price)
 	rooms := slices.DeleteFunc(slices.Clone(bz.Rooms), func(r NightRoom) bool { return r.Until <= tick })
 	bz.Rooms = append(rooms, NightRoom{Room: n, Who: id, Leave: tick + int64(b.rangeFor("night/wait/"+id, 40, 80)),

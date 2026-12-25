@@ -27,6 +27,8 @@ INSERT INTO pattern VALUES
  ('council-matter-carrier','another carrier for {place}, whose deliveries keep going wrong'),
  ('council-matter-wages-up','raising the town''s wages a step'),
  ('council-matter-wages-down','lowering the town''s wages a step, to keep within the council''s budget'),
+ ('council-matter-taxes-up','raising taxes a little, to fill the council''s budget'),
+ ('council-matter-taxes-down','lowering taxes a little, since the council''s budget can manage'),
  ('council-voice-for','{name} stands and speaks for it.'),
  ('council-voice-against','{name} stands and speaks against it.'),
  ('council-carried','Hands go up, {yes} to {no}. It''s carried.'),

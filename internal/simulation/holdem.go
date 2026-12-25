@@ -254,7 +254,7 @@ func (b *Town) pokerChoices(g *HoldemTable, seat int) []euchreChoice {
 	if g.Owed == 0 {
 		choices = append(choices, euchreChoice{"check", b.phrase("poker-check", "Check.")})
 		if g.canPay(seat) {
-			choices = append(choices, euchreChoice{"bet", b.phrase("poker-bet", "Bet what you can spare.")})
+			choices = append(choices, euchreChoice{"bet", b.fillPhrase("poker-bet", "Bet {amount}.", map[string]string{"amount": b.amount(int64(g.stake()))})})
 		}
 	} else {
 		if g.canPay(seat) {
@@ -435,9 +435,9 @@ func (b *Town) pokerAct(g *HoldemTable, seat int, token string, you bool) string
 		}
 		g.Paid[seat] = true
 		if you {
-			line = b.phrase("poker-bet", "Bet what you can spare.")
+			line = b.fillPhrase("poker-bet", "Bet {amount}.", map[string]string{"amount": b.amount(int64(g.Owed))})
 		} else {
-			line = b.fillPhrase("poker-npc-bet", "{name} puts in what they can spare.", map[string]string{"name": capitalized(b.theName(id))})
+			line = b.fillPhrase("poker-npc-bet", "{name} bets {amount}.", map[string]string{"name": capitalized(b.theName(id)), "amount": b.amount(int64(g.Owed))})
 		}
 	case "call":
 		if g.Owed == 0 || !g.pay(seat) {

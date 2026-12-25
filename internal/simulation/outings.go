@@ -152,6 +152,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.herbTurn(id, e, tick); ok {
 		return effect
 	}
+	if effect, ok := b.giftTurn(id, e, tick); ok {
+		return effect // A gift for the one it's for (shop_needs.go).
+	}
 	if effect, ok := b.giveFlowers(id, e, tick); ok {
 		return effect
 	}
@@ -585,6 +588,7 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		b.Entities[id] = e
 	}
 	if b.homeAt(at) == b.homeOf(id) {
+		b.stowShopping(id) // Food carried home goes in the larder (shop_needs.go).
 		if e.VisitedDay >= day || minute < start || minute >= start+outingWindow {
 			return spatialEffect{}
 		}
@@ -619,6 +623,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		}
 		return act(Proposal{Action: ActionRest}) // At the table, or in a café or a pub: they sit down with whoever's there (table_seats.go).
 	case there && tick < e.VisitUntil && b.outingOpen(place, tick):
+		if effect, ok := b.bankTurn(id, e, place, tick, act); ok {
+			return effect // At the teller's counter (bank.go).
+		}
 		if effect, ok := b.errandBuy(id, e, place, tick, act); ok {
 			return effect // Something bought while they're there (lunch_out.go).
 		}
@@ -669,6 +676,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if place := b.jobVisit(id, tick); place != "" {
 		return place
+	}
+	if place := b.bankErrand(id, tick); place != "" {
+		return place // To save, or take some out (bank.go).
 	}
 	if place := b.petErrand(id, tick); place != "" {
 		return place

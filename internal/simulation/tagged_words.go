@@ -264,6 +264,7 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 			plain = strings.ReplaceAll(plain, "_", " ")
 			return agree(article, plain) + plain
 		}
+		choices = b.roughWeighted(slot, choices, m, n) // Their favourite swear words, most of the time (rough_habits.go).
 		pick := b.pickByRarity(slot, choices, seededSample(b.Seed, "form/"+key+slot, n))
 		if picks != nil {
 			picks[slot] = append(picks[slot], pick)

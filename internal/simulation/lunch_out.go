@@ -183,16 +183,34 @@ func (b *Town) errandBuy(id string, e SpatialEntity, place string, tick int64, a
 	}
 	e.ErrandDay = day // Once a day, bought or not.
 	b.Entities[id] = e
-	if back == "" && !b.check("errand/"+id, uint64(day), errandTarget, -modifier(e.Careful), modifier(e.Outgoing)) {
+	// What presses most on them, by what they can spare (shop_needs.go):
+	// food for an empty larder doesn't wait on the whim.
+	var names []string
+	for _, w := range b.Entities {
+		if !w.Gone && w.ForSale == place && w.Placement.HolderID == "" && w.Kind == Item && !slices.Contains(names, w.wareName()) {
+			names = append(names, w.wareName())
+		}
+	}
+	needed := ""
+	if back == "" {
+		needed = b.neededWare(id, bz, names, day, func(name string, price int64, staple bool) bool {
+			return staple && price <= e.Money || price*3 <= e.Money
+		})
+	}
+	staple := false
+	if w, ok := b.wareNamed(bz, needed); ok {
+		staple = wareUse(w) == wareStaple
+	}
+	if back == "" && !staple && !b.check("errand/"+id, uint64(day), errandTarget, -modifier(e.Careful), modifier(e.Outgoing)) {
 		return spatialEffect{}, false
 	}
 	ware, price := "", int64(0)
 	for k, w := range b.Entities {
-		if w.Gone || w.ForSale != place || w.Placement.HolderID != "" || w.Kind != Item || back != "" && w.Name != back {
+		if w.Gone || w.ForSale != place || w.Placement.HolderID != "" || w.Kind != Item || back != "" && w.Name != back || needed != "" && w.wareName() != needed {
 			continue
 		}
 		p := b.priceFor(id, bz, w.Name, day)
-		if (p*3 <= e.Money || back != "" && p <= e.Money) && (ware == "" || p < price || p == price && k < ware) {
+		if (p*3 <= e.Money || (back != "" || staple) && p <= e.Money) && (ware == "" || p < price || p == price && k < ware) {
 			ware, price = k, p
 		}
 	}

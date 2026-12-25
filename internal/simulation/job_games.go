@@ -228,6 +228,14 @@ func (b *Town) jobGameAsk(id string, q TaskChoice, m catalog.TaskWords) string {
 		line, fallback = "job-game-ask-carrying", "You're {where}. Which stop next? ({step} of {total})"
 		vars["near"] = fmt.Sprint(b.jobNearest(id, q) + 1)
 		hintLine, hint = "job-game-hint-carrying", "Stop {near} is the nearest."
+		if q.Task == roundTask { // A ward round goes bed to bed (ward_round.go).
+			vars["where"] = "at the ward door"
+			if n := len(g.Places); n > 0 {
+				vars["where"] = fmt.Sprintf("at bed %d", g.Places[n-1]+1)
+			}
+			line, fallback = "round-game-ask", "You're {where}. Which bed next? ({step} of {total})"
+			hintLine, hint = "round-game-hint", "Bed {near} is the nearest."
+		}
 	case "making":
 		line, fallback = "job-game-ask-making", "It's at {level} of {line}. More, or stop?"
 		vars["next"] = fmt.Sprint(b.jobPour(key, g.Step))
@@ -294,6 +302,9 @@ func (b *Town) jobGameMove(id string, g *TaskGame, q TaskChoice, m catalog.TaskW
 				g.Spilt = true // So late it's spoilt by the time it comes.
 			}
 			return "", true
+		}
+		if q.Task == roundTask {
+			return told("round-game-on", "Bed {n} seen to.", map[string]string{"n": fmt.Sprint(n)}), true
 		}
 		return told("job-game-carrying-on", "Stop {n} done.", map[string]string{"n": fmt.Sprint(n)}), true
 	case "making":
@@ -364,6 +375,15 @@ func (b *Town) jobGameEnd(id string, q TaskChoice, m catalog.TaskWords) string {
 	case "carrying":
 		walked, best := b.jobRoute(id, q, g.Places), b.jobBestRoute(id, q)
 		vars["walked"], vars["best"] = fmt.Sprint(walked), fmt.Sprint(best)
+		if q.Task == roundTask { // Paces on a ward, not blocks of town (ward_round.go).
+			switch {
+			case g.Spilt:
+				return b.lineAt("round-game-late", "Round done, but {walked} paces for a {best}-pace round: the patients were kept waiting.", vars, wordMoment{person: id, key: "end", tick: b.now})
+			case walked == best:
+				return b.lineAt("round-game-best", "Round done the shortest way: {walked} paces.", vars, wordMoment{person: id, key: "end", tick: b.now})
+			}
+			return b.lineAt("round-game-done", "Round done: {walked} paces, where {best} would have done.", vars, wordMoment{person: id, key: "end", tick: b.now})
+		}
 		switch {
 		case g.Spilt:
 			return b.lineAt("job-game-carrying-late", "Round done, but {walked} blocks for a {best}-block round: it's late.", vars, wordMoment{person: id, key: "end", tick: b.now})

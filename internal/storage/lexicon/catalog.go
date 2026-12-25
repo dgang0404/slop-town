@@ -554,14 +554,14 @@ func LawOffices() ([]catalog.LawOffice, error) {
 }
 
 func (c *wordIndex) readWares(ctx context.Context, conn *sql.Conn) error {
-	rows, err := conn.QueryContext(ctx, "SELECT kind,name,least,most,food,drink FROM shop_ware ORDER BY kind,list_order")
+	rows, err := conn.QueryContext(ctx, "SELECT kind,name,least,most,food,drink,use,hobby FROM shop_ware ORDER BY kind,list_order")
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var row catalog.Ware
-		if err := rows.Scan(&row.Kind, &row.Name, &row.Least, &row.Most, &row.Food, &row.Drink); err != nil {
+		if err := rows.Scan(&row.Kind, &row.Name, &row.Least, &row.Most, &row.Food, &row.Drink, &row.Use, &row.Hobby); err != nil {
 			return err
 		}
 		c.wares = append(c.wares, row)

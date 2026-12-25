@@ -92,6 +92,9 @@ type SpatialEntity struct {
 	CricketTick         int64             `json:",omitempty"`
 	Spare               int               `json:",omitempty"` // What this person can spend. A reserve stays (holdem.go). Hidden.
 	Money               int64             `json:",omitempty"` // What this person has, in the town's currency (money.go).
+	Savings             int64             `json:",omitempty"` // What they have saved at the bank (bank.go).
+	GiftFor             string            `json:",omitempty"` // A thing bought as a gift: who it's for (shop_needs.go).
+	Shopping            bool              `json:",omitempty"` // Carrying a gift, or food for home, bought by need (shop_needs.go).
 	Brewing             int               `json:",omitempty"`
 	LoreDay             int64             `json:",omitempty"`
 	HerbLesson          int64             `json:",omitempty"`
@@ -244,127 +247,128 @@ type SpatialEntity struct {
 	HeldAnswer          *HeldAnswer      `json:",omitempty"` // An answer they held back, to give in a moment (held_answer.go).
 	ToldName            *ToldName        `json:",omitempty"` // Who last introduced themselves to them, and when (intro_back.go).
 
-	Swayed               map[string]int   `json:",omitempty"` // Leans moved by being talked round on today's council matters, "wages/12" (debate.go).
-	DishAsked            map[string]int64 `json:",omitempty"` // Whose meal they last asked about, and the tick it was eaten and one more (dish_back.go).
-	SeenChange           map[string]int64 `json:",omitempty"` // A change seen in someone ("tired|id"), and the tick it was remarked on and one more; the same below nought once asked about (look_back.go).
-	Haggled              *Haggled         `json:",omitempty"` // What they haggled off a ware today (loops.go).
-	WildNewsDay          int64            `json:",omitempty"` // The town day they saw it.
-	HeardOf              string           `json:",omitempty"` // Who someone just told them a memory about (follow_up.go).
-	HeardFrom            string           `json:",omitempty"` // Who told it.
-	HeardDay             int64            `json:",omitempty"` // The town day they told it.
-	HeardSeq             uint64           `json:",omitempty"` // The memory told: its event (follow_up_thing.go).
-	HeardAt              int64            `json:",omitempty"` // And its tick.
-	HeardAsked           bool             `json:",omitempty"` // They asked what happened.
-	TalkedTo             string           `json:",omitempty"` // Who they last said something to (connected_beats.go).
-	TalkedAt             int64            `json:",omitempty"` // When.
-	Disconnected         bool             `json:",omitempty"` // A fixed telephone whose line is out of service.
-	Growth               plantGrowth      `json:",omitzero"`
-	ShowsSelf            bool             `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
-	Keepsake             string           `json:",omitempty"` // Which kind of keepsake, from the keepsakes list. Empty is the pocket mirror.
-	Weight               int              `json:",omitempty"` // How heavy an item is, 1 to 10; 1 when unset. Hidden.
-	Strength             int              `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
-	StrengthPractice     int              `json:",omitempty"` // Sessions of practice toward the next level.
-	StrengthTick         int64            `json:",omitempty"` // Last session of strength practice, on town time.
-	Intellect            int              `json:",omitempty"` // How well this actor reads and works things out, 1 to 10. Hidden.
-	IntellectPractice    int              `json:",omitempty"` // Sessions of study toward the next level.
-	IntellectTick        int64            `json:",omitempty"` // Last session of study, on town time.
-	Study                int              `json:",omitempty"` // Minutes of reading counted toward the next step of intellect. Hidden.
-	ReadingFrom          int64            `json:",omitempty"` // The tick this sitting down to read began, while it lasts.
-	ReadingLevel         int              `json:",omitempty"` // The intellect it takes to read this item, if it has writing.
-	Charm                int              `json:",omitempty"` // This actor's way with people, 1 to 10. Hidden.
-	CharmPractice        int              `json:",omitempty"` // Sessions of friendly conversation toward the next level.
-	CharmTick            int64            `json:",omitempty"` // Last session of charm practice, on town time.
-	Coordination         int              `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
-	CoordinationPractice int              `json:",omitempty"` // Sessions of fine work toward the next level.
-	Fighting             int              `json:",omitempty"` // Hidden stat, 1 to 10, in a sized town (master.go).
-	FightingPractice     int              `json:",omitempty"` // Lessons toward the next level.
-	FightingTick         int64            `json:",omitempty"`
-	LessonDay            int64            `json:",omitempty"` // The town day of their last lesson.
-	FormsDay             int64            `json:",omitempty"` // The town day they last practised forms.
-	DrillDay             int64            `json:",omitempty"` // The town day of a recruit's last drill (join_law.go).
-	CoordinationTick     int64            `json:",omitempty"` // Last session of fine work, on town time.
-	Perception           int              `json:",omitempty"` // How sharp this actor's eyes and ears are, 1 to 10. Hidden.
-	Hurt                 int              `json:",omitempty"` // Wounds, 0 to 8: bruised from 1, hurt from 3, down from 6 (fight.go). Hidden.
-	HurtTick             int64            `json:",omitempty"` // The last blow or healing step, on town time.
-	HeldUntil            int64            `json:",omitempty"` // In the cell at the station until this tick (arrest.go).
-	PerceptionPractice   int              `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
-	PerceptionTick       int64            `json:",omitempty"` // Last session of looking and listening closely, on town time.
-	BakedDay             int64            `json:",omitempty"` // The town day this baker last baked a batch.
-	Batch                int              `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
-	RestockedDay         int64            `json:",omitempty"` // The town day this porter last fetched in the workplace's stock.
-	Dead                 bool             `json:",omitempty"` // Mod towns only: this character has died.
-	VisitedDay           int64            `json:",omitempty"` // The town day this townsperson last came into the workplace.
-	VisitUntil           int64            `json:",omitempty"` // The last minute of that visit.
-	Met                  map[string]int64 `json:",omitempty"` // When each need was last met (needs.go).
-	NeedFelt             PerceptionKind   `json:",omitempty"` // The strong need this person feels now, if any.
-	Outing               string           `json:",omitempty"` // Where this townsperson chose to go on OutingDay (outings.go).
-	OutingDay            int64            `json:",omitempty"`
-	Kept                 []KeptMemory     `json:",omitempty"` // The few strongest memories this person keeps (memories.go).
-	Goal                 string           `json:",omitempty"` // What this person hopes for in life (goals.go).
-	GoalMet              int64            `json:",omitempty"` // When it came true.
-	Loss                 lossResponse     `json:",omitzero"`  // A passing change after hearing of a death (hardened.go).
-	RecalledDay          map[string]int64 `json:",omitempty"` // The town day the player last recalled a memory of each person (remember.go).
-	DayVoices            map[int64]string `json:",omitempty"` // The voice each of the player\'s days ended in, when not plain (voice.go).
-	PausedUntil          int64            `json:",omitempty"` // A townsperson spoken to stays put until this minute (talk_pause.go).
-	Asleep               bool             `json:",omitempty"` // Asleep: sees and hears nothing, and can't be talked to (night.go).
-	WakeAt               int64            `json:",omitempty"` // When a sleeping townsperson wakes (night.go).
-	SleptNight           int64            `json:",omitempty"` // The day whose night they last went to bed (night.go).
-	WokeAt               int64            `json:",omitempty"` // When they last woke (hunger.go).
-	ToiletBy             int64            `json:",omitempty"` // When they next need to go, and when putting it off starts to tell (toilet.go).
-	ToiletWorse          int64            `json:",omitempty"`
-	ToiletWent           int64            `json:",omitempty"` // The tick they last went, and one more.
-	HandsDirty           int64            `json:",omitempty"` // The tick their hands last wanted washing, and one more, and when they last washed them (washing.go).
-	HandsWashed          int64            `json:",omitempty"`
-	BathedDay            int64            `json:",omitempty"` // The days they last bathed, and last thought anything of the mirror.
-	MirrorDay            int64            `json:",omitempty"`
-	Drink                bool             `json:",omitempty"` // Food that's drunk, not eaten.
-	Hungry               bool             `json:",omitempty"` // Not eaten for a waking day: tires sooner, weaker. Hidden but felt (hunger.go).
-	DaysUnfed            int              `json:",omitempty"` // Wakings in a row with no meal since the last (famished.go).
-	FamishedLine         string           `json:",omitempty"` // The last hunger line told, so the next is another (famished.go).
-	SleepQuality         int              `json:",omitempty"` // How well they slept, or are sleeping, 1 to 5. Hidden (sleep_quality.go).
-	Irritable            bool             `json:",omitempty"` // After a night of 1: a lower mood until a better night. Hidden but felt (sleep_quality.go).
-	WrongAt              int64            `json:",omitempty"` // When they last struck a blow or made up a rumour (sleep_quality.go).
-	SleptAt              int64            `json:",omitempty"` // When they last lay down to sleep or nap (sleep_length.go).
-	RestedAt             int64            `json:",omitempty"` // From when their time awake counts, after a night or a nap (sleep_length.go).
-	Groggy               bool             `json:",omitempty"` // After more than 10 hours asleep: dull senses for the morning. Hidden but felt (sleep_length.go).
-	Exhausted            bool             `json:",omitempty"` // A whole day awake: tires sooner, slower, misses what's said. Hidden but felt (sleep_length.go).
-	HeardWorry           worries          `json:",omitempty"` // Real worries others shared with them: "ward|id" or "work|", by who worried (worry.go).
-	SoughtDay            int64            `json:",omitempty"` // The day they last gave up looking for someone (seek.go).
-	HeartDay             int64            `json:",omitempty"` // The evening they last thought of going to see someone they're drawn to (heart_call.go).
-	HeartFor             string           `json:",omitempty"` // Whom they're looking for now.
-	HeartUntil           int64            `json:",omitempty"` // When they give up.
-	SeekHomeDay          int64            `json:",omitempty"` // The day they last went on to look for someone at home (seek.go).
-	PullFeltDay          int64            `json:",omitempty"` // The day the player last felt the town's story pull (pull.go).
-	VisitWarmed          map[string]int64 `json:",omitempty"` // The tick each visitor last warmed this person, or tried to (visit_warmth.go).
-	ChatWarmed           map[string]int64 `json:",omitempty"` // The day each speaker's friendly talk last reached this person (chat_warmth.go).
-	SmallTalked          map[string]int64 `json:",omitempty"` // The tick of this townsperson's last small talk with each other (small_talk.go).
-	SeenDays             map[string]int   `json:",omitempty"` // Days they've shared a place with each townsperson (regulars.go).
-	SeenLast             map[string]int64 `json:",omitempty"` // The last such day.
-	Together             map[string]int   `json:",omitempty"` // Minutes near each person today, or -1 once today's trust is taken (trust_earned.go).
-	TogetherOn           int64            `json:",omitempty"` // The day those minutes are for.
-	SecondOutDay         int64            `json:",omitempty"` // The day they last went out a second time (days_off.go).
-	TripDay              int64            `json:",omitempty"` // The evening they last decided on a hobby trip (hobby_trip.go).
-	TripKind             string           `json:",omitempty"` // The hobby they're out for this evening, if any.
-	TripUntil            int64            `json:",omitempty"` // When they leave the spot; zero on the way there.
-	SmallTalkWith        string           `json:",omitempty"` // Whom they're going over to chat with (small_talk.go).
-	SmallTalkSince       int64            `json:",omitempty"` // When they set off to chat with SmallTalkWith.
-	DayStart             dayMark          `json:",omitzero"`  // Every stat as it was on waking, for the night to settle (practice_counts.go).
-	Partner              string           `json:",omitempty"` // Who this townsperson is dating or married to.
-	Married              bool             `json:",omitempty"`
-	DrawnTo              map[string]int   `json:",omitempty"` // Hidden closeness toward someone, 1 to 10 (courtship.go).
-	DrawnDay             map[string]int64 `json:",omitempty"` // The last day that feeling grew.
-	DrawnMet             map[string]int64 `json:",omitempty"` // The last day they met this person.
-	DrawnFade            map[string]int64 `json:",omitempty"` // The last day that feeling cooled.
-	WalkedDay            int64            `json:",omitempty"` // The day they started walking out in play. Zero for a couple the seed made.
-	Parents              []string         `json:",omitempty"` // A child's parents, sorted.
-	Gone                 bool             `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
-	Food                 bool             `json:",omitempty"` // Something to eat (eating.go).
-	Egg                  string           `json:",omitempty"` // The animal that laid this food egg (food_eggs.go).
-	AteBy                int64            `json:",omitempty"` // The tick by which this person last finished eating: the meal's tick plus one, so never zero (eating.go).
-	PickedTick           int64            `json:",omitempty"` // When a sprig was picked; it wilts a day later.
-	Measures             int              `json:",omitempty"` // Days of work left in the workplace's stock once it has been used.
-	Weapon               string           `json:",omitempty"` // A mystery weapon's ID on the pack's list (mystery.go).
-	Carrying             string           `json:",omitempty"` // A delivery this townsperson is carrying to another business (supply_chains.go).
+	Swayed               map[string]int      `json:",omitempty"` // Leans moved by being talked round on today's council matters, "wages/12" (debate.go).
+	DishAsked            map[string]int64    `json:",omitempty"` // Whose meal they last asked about, and the tick it was eaten and one more (dish_back.go).
+	SeenChange           map[string]int64    `json:",omitempty"` // A change seen in someone ("tired|id"), and the tick it was remarked on and one more; the same below nought once asked about (look_back.go).
+	Haggled              *Haggled            `json:",omitempty"` // What they haggled off a ware today (loops.go).
+	WildNewsDay          int64               `json:",omitempty"` // The town day they saw it.
+	HeardOf              string              `json:",omitempty"` // Who someone just told them a memory about (follow_up.go).
+	HeardFrom            string              `json:",omitempty"` // Who told it.
+	HeardDay             int64               `json:",omitempty"` // The town day they told it.
+	HeardSeq             uint64              `json:",omitempty"` // The memory told: its event (follow_up_thing.go).
+	HeardAt              int64               `json:",omitempty"` // And its tick.
+	HeardAsked           bool                `json:",omitempty"` // They asked what happened.
+	TalkedTo             string              `json:",omitempty"` // Who they last said something to (connected_beats.go).
+	TalkedAt             int64               `json:",omitempty"` // When.
+	Disconnected         bool                `json:",omitempty"` // A fixed telephone whose line is out of service.
+	Growth               plantGrowth         `json:",omitzero"`
+	ShowsSelf            bool                `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
+	Keepsake             string              `json:",omitempty"` // Which kind of keepsake, from the keepsakes list. Empty is the pocket mirror.
+	Weight               int                 `json:",omitempty"` // How heavy an item is, 1 to 10; 1 when unset. Hidden.
+	Strength             int                 `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
+	StrengthPractice     int                 `json:",omitempty"` // Sessions of practice toward the next level.
+	StrengthTick         int64               `json:",omitempty"` // Last session of strength practice, on town time.
+	Intellect            int                 `json:",omitempty"` // How well this actor reads and works things out, 1 to 10. Hidden.
+	IntellectPractice    int                 `json:",omitempty"` // Sessions of study toward the next level.
+	IntellectTick        int64               `json:",omitempty"` // Last session of study, on town time.
+	Study                int                 `json:",omitempty"` // Minutes of reading counted toward the next step of intellect. Hidden.
+	ReadingFrom          int64               `json:",omitempty"` // The tick this sitting down to read began, while it lasts.
+	ReadingLevel         int                 `json:",omitempty"` // The intellect it takes to read this item, if it has writing.
+	Charm                int                 `json:",omitempty"` // This actor's way with people, 1 to 10. Hidden.
+	CharmPractice        int                 `json:",omitempty"` // Sessions of friendly conversation toward the next level.
+	CharmTick            int64               `json:",omitempty"` // Last session of charm practice, on town time.
+	Coordination         int                 `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
+	CoordinationPractice int                 `json:",omitempty"` // Sessions of fine work toward the next level.
+	Fighting             int                 `json:",omitempty"` // Hidden stat, 1 to 10, in a sized town (master.go).
+	FightingPractice     int                 `json:",omitempty"` // Lessons toward the next level.
+	FightingTick         int64               `json:",omitempty"`
+	LessonDay            int64               `json:",omitempty"` // The town day of their last lesson.
+	FormsDay             int64               `json:",omitempty"` // The town day they last practised forms.
+	DrillDay             int64               `json:",omitempty"` // The town day of a recruit's last drill (join_law.go).
+	CoordinationTick     int64               `json:",omitempty"` // Last session of fine work, on town time.
+	Perception           int                 `json:",omitempty"` // How sharp this actor's eyes and ears are, 1 to 10. Hidden.
+	Hurt                 int                 `json:",omitempty"` // Wounds, 0 to 8: bruised from 1, hurt from 3, down from 6 (fight.go). Hidden.
+	HurtTick             int64               `json:",omitempty"` // The last blow or healing step, on town time.
+	HeldUntil            int64               `json:",omitempty"` // In the cell at the station until this tick (arrest.go).
+	PerceptionPractice   int                 `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
+	PerceptionTick       int64               `json:",omitempty"` // Last session of looking and listening closely, on town time.
+	BakedDay             int64               `json:",omitempty"` // The town day this baker last baked a batch.
+	Batch                int                 `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
+	RestockedDay         int64               `json:",omitempty"` // The town day this porter last fetched in the workplace's stock.
+	Dead                 bool                `json:",omitempty"` // Mod towns only: this character has died.
+	VisitedDay           int64               `json:",omitempty"` // The town day this townsperson last came into the workplace.
+	VisitUntil           int64               `json:",omitempty"` // The last minute of that visit.
+	Met                  map[string]int64    `json:",omitempty"` // When each need was last met (needs.go).
+	NeedFelt             PerceptionKind      `json:",omitempty"` // The strong need this person feels now, if any.
+	Outing               string              `json:",omitempty"` // Where this townsperson chose to go on OutingDay (outings.go).
+	OutingDay            int64               `json:",omitempty"`
+	Kept                 []KeptMemory        `json:",omitempty"` // The few strongest memories this person keeps (memories.go).
+	Goal                 string              `json:",omitempty"` // What this person hopes for in life (goals.go).
+	GoalMet              int64               `json:",omitempty"` // When it came true.
+	Loss                 lossResponse        `json:",omitzero"`  // A passing change after hearing of a death (hardened.go).
+	RecalledDay          map[string]int64    `json:",omitempty"` // The town day the player last recalled a memory of each person (remember.go).
+	DayVoices            map[int64]string    `json:",omitempty"` // The voice each of the player\'s days ended in, when not plain (voice.go).
+	PausedUntil          int64               `json:",omitempty"` // A townsperson spoken to stays put until this minute (talk_pause.go).
+	Asleep               bool                `json:",omitempty"` // Asleep: sees and hears nothing, and can't be talked to (night.go).
+	WakeAt               int64               `json:",omitempty"` // When a sleeping townsperson wakes (night.go).
+	SleptNight           int64               `json:",omitempty"` // The day whose night they last went to bed (night.go).
+	WokeAt               int64               `json:",omitempty"` // When they last woke (hunger.go).
+	ToiletBy             int64               `json:",omitempty"` // When they next need to go, and when putting it off starts to tell (toilet.go).
+	ToiletWorse          int64               `json:",omitempty"`
+	ToiletWent           int64               `json:",omitempty"` // The tick they last went, and one more.
+	HandsDirty           int64               `json:",omitempty"` // The tick their hands last wanted washing, and one more, and when they last washed them (washing.go).
+	HandsWashed          int64               `json:",omitempty"`
+	BathedDay            int64               `json:",omitempty"` // The days they last bathed, and last thought anything of the mirror.
+	MirrorDay            int64               `json:",omitempty"`
+	Drink                bool                `json:",omitempty"` // Food that's drunk, not eaten.
+	Hungry               bool                `json:",omitempty"` // Not eaten for a waking day: tires sooner, weaker. Hidden but felt (hunger.go).
+	DaysUnfed            int                 `json:",omitempty"` // Wakings in a row with no meal since the last (famished.go).
+	FamishedLine         string              `json:",omitempty"` // The last hunger line told, so the next is another (famished.go).
+	SleepQuality         int                 `json:",omitempty"` // How well they slept, or are sleeping, 1 to 5. Hidden (sleep_quality.go).
+	Irritable            bool                `json:",omitempty"` // After a night of 1: a lower mood until a better night. Hidden but felt (sleep_quality.go).
+	WrongAt              int64               `json:",omitempty"` // When they last struck a blow or made up a rumour (sleep_quality.go).
+	SleptAt              int64               `json:",omitempty"` // When they last lay down to sleep or nap (sleep_length.go).
+	RestedAt             int64               `json:",omitempty"` // From when their time awake counts, after a night or a nap (sleep_length.go).
+	Groggy               bool                `json:",omitempty"` // After more than 10 hours asleep: dull senses for the morning. Hidden but felt (sleep_length.go).
+	Exhausted            bool                `json:",omitempty"` // A whole day awake: tires sooner, slower, misses what's said. Hidden but felt (sleep_length.go).
+	HeardWorry           worries             `json:",omitempty"` // Real worries others shared with them: "ward|id" or "work|", by who worried (worry.go).
+	SoughtDay            int64               `json:",omitempty"` // The day they last gave up looking for someone (seek.go).
+	HeartDay             int64               `json:",omitempty"` // The evening they last thought of going to see someone they're drawn to (heart_call.go).
+	HeartFor             string              `json:",omitempty"` // Whom they're looking for now.
+	HeartUntil           int64               `json:",omitempty"` // When they give up.
+	SeekHomeDay          int64               `json:",omitempty"` // The day they last went on to look for someone at home (seek.go).
+	PullFeltDay          int64               `json:",omitempty"` // The day the player last felt the town's story pull (pull.go).
+	VisitWarmed          map[string]int64    `json:",omitempty"` // The tick each visitor last warmed this person, or tried to (visit_warmth.go).
+	ChatWarmed           map[string]int64    `json:",omitempty"` // The day each speaker's friendly talk last reached this person (chat_warmth.go).
+	SmallTalked          map[string]int64    `json:",omitempty"` // The tick of this townsperson's last small talk with each other (small_talk.go).
+	SeenDays             map[string]int      `json:",omitempty"` // Days they've shared a place with each townsperson (regulars.go).
+	SeenLast             map[string]int64    `json:",omitempty"` // The last such day.
+	Together             map[string]int      `json:",omitempty"` // Minutes near each person today, or -1 once today's trust is taken (trust_earned.go).
+	TogetherOn           int64               `json:",omitempty"` // The day those minutes are for.
+	SecondOutDay         int64               `json:",omitempty"` // The day they last went out a second time (days_off.go).
+	TripDay              int64               `json:",omitempty"` // The evening they last decided on a hobby trip (hobby_trip.go).
+	TripKind             string              `json:",omitempty"` // The hobby they're out for this evening, if any.
+	TripUntil            int64               `json:",omitempty"` // When they leave the spot; zero on the way there.
+	SmallTalkWith        string              `json:",omitempty"` // Whom they're going over to chat with (small_talk.go).
+	SmallTalkSince       int64               `json:",omitempty"` // When they set off to chat with SmallTalkWith.
+	DayStart             dayMark             `json:",omitzero"`  // Every stat as it was on waking, for the night to settle (practice_counts.go).
+	Partner              string              `json:",omitempty"` // Who this townsperson is dating or married to.
+	Married              bool                `json:",omitempty"`
+	DrawnTo              map[string]int      `json:",omitempty"` // Hidden closeness toward someone, 1 to 10 (courtship.go).
+	DrawnDay             map[string]int64    `json:",omitempty"` // The last day that feeling grew.
+	DrawnMet             map[string]int64    `json:",omitempty"` // The last day they met this person.
+	DrawnFade            map[string]int64    `json:",omitempty"` // The last day that feeling cooled.
+	WalkedDay            int64               `json:",omitempty"` // The day they started walking out in play. Zero for a couple the seed made.
+	Parents              []string            `json:",omitempty"` // A child's parents, sorted.
+	Gone                 bool                `json:",omitempty"` // Used up or worn away: on record, but nowhere in the world.
+	Food                 bool                `json:",omitempty"` // Something to eat (eating.go).
+	Egg                  string              `json:",omitempty"` // The animal that laid this food egg (food_eggs.go).
+	AteBy                int64               `json:",omitempty"` // The tick by which this person last finished eating: the meal's tick plus one, so never zero (eating.go).
+	PickedTick           int64               `json:",omitempty"` // When a sprig was picked; it wilts a day later.
+	Measures             int                 `json:",omitempty"` // Days of work left in the workplace's stock once it has been used.
+	Weapon               string              `json:",omitempty"` // A mystery weapon's ID on the pack's list (mystery.go).
+	Carrying             string              `json:",omitempty"` // A delivery this townsperson is carrying to another business (supply_chains.go).
+	RoughPicked          map[string][]string `json:",omitempty"` // Swear words picked up from others, by slot (rough_habits.go).
 }
 
 // Town is the authoritative world. Cells are in row-major order and entity
@@ -931,6 +935,9 @@ func (b *Town) Validate() error {
 	}
 	if err := b.validBugs(); err != nil { // bugs.go
 		return err
+	}
+	if !b.validSavings() { // bank.go
+		return fmt.Errorf("invalid savings")
 	}
 	if err := b.validDebts(); err != nil { // loans.go
 		return err
