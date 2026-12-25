@@ -766,3 +766,33 @@ func TestASorryTurnedDownIsTriedAgain(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A meeting place turned down, then settled on: they've been talked round,
+// and say so, instead of settling as if they'd never minded.
+func TestAPlaceTurnedDownIsComeRoundTo(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	b.now = 11 * 60
+	a, z := b.townsfolkIDs()[0], b.townsfolkIDs()[1]
+	makeClose(b, a, z)
+	round := b.wordList("plan_settled_open")
+	for turn := range 60 {
+		keep := b.loopKeep("plan", a, z)
+		keep[whereNoKey] = "yes"
+		l := &TalkLoop{With: z, Kind: "plan", Key: fmt.Sprint("plan/test/", turn), Keep: keep, Turn: turn, Good: loopDeep - 1}
+		_, reply, done := b.loopRound(a, z, l, "agree")
+		if !done || l.Good < loopDeep {
+			continue
+		}
+		for _, w := range b.wordList("plan_settled") {
+			if strings.Contains(reply, capitalize(b.fillSlotsKeeping(w, "", keep))) {
+				t.Fatal("settled on the place turned down as if never minded:", reply)
+			}
+		}
+		if len(round) == 0 || !strings.Contains(strings.ToLower(reply), strings.ToLower(keep["plan_place"])) {
+			t.Fatal("no coming round, or not to the place:", reply)
+		}
+		return
+	}
+	t.Fatal("the plan never settled")
+}

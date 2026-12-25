@@ -82,6 +82,7 @@ const (
 	knewKey       = "!knew"
 	unsureKey     = "!unsure"  // A plan's "let me think about it".
 	outsideKey    = "!outside" // A plan out of doors: they meet by a door, not inside.
+	whereNoKey    = "!whereno" // A plan's meeting place turned down at first: settled on, they've been talked round.
 )
 
 // moveOffered reports whether a move may be made in this talk: a memory of
@@ -116,7 +117,7 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 func loopListIDs() []string {
 	ids := append(slices.Clone(loopIDs), owedListIDs()...)
 	ids = append(ids, "words-catch_kin", "words-catch_titbit", "words-banter_thing", "words-banter_look")
-	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead", "words-tale_hero", "words-tale_where", "words-tale_thing", "words-plan_place", "words-plan_what", "words-plan_what_in", "words-plan_what_out", "words-plan_where_out", "words-plan_settled", "words-debate_matter", "words-debate_side", "words-debate_for", "words-debate_against")
+	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead", "words-tale_hero", "words-tale_where", "words-tale_thing", "words-plan_place", "words-plan_what", "words-plan_what_in", "words-plan_what_out", "words-plan_where_out", "words-plan_settled", "words-plan_settled_open", "words-debate_matter", "words-debate_side", "words-debate_for", "words-debate_against")
 	for _, fact := range gossipFacts {
 		ids = append(ids, "words-gossip_dish_"+fact, "words-gossip_dish_"+fact+"_lean", "words-gossip_dish_"+fact+"_prim")
 	}
@@ -523,7 +524,11 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 			done = true
 		}
 		if l.Kind == "plan" && l.Good >= loopDeep {
-			reply += " " + b.loopWords("plan_settled", l.Key, l.Turn, l.Keep) // Settled.
+			settled := "plan_settled"
+			if l.Keep[whereNoKey] != "" {
+				settled = "plan_settled_open" // The place they'd turned down, after all: talked round.
+			}
+			reply += " " + b.loopWords(settled, l.Key, l.Turn, l.Keep) // Settled.
 			done = true
 		}
 		if l.Kind == "haggle" && l.Good >= loopDeep {
@@ -535,6 +540,9 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		reply = b.loopWords(moveList(l, move)+"_"+k.bad, l.Key, l.Turn, l.Keep)
 		if l.Kind == "plan" && move == "agree" {
 			l.Keep[unsureKey] = "yes" // Not sure yet: they'll think it over (owed.go).
+		}
+		if l.Kind == "plan" && move == "where" {
+			l.Keep[whereNoKey] = "yes"
 		}
 		if l.Bad >= 2 {
 			closes := k.words + "closes"
