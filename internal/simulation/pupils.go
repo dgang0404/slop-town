@@ -62,6 +62,7 @@ func (b *Town) pupilTurn(id string, tick int64, planned spatialEffect) spatialEf
 		x.entity.Teaching.Asked = townDay(tick)
 		return x
 	}
+	b.wantsToReadUp(id, subject) // Nobody to ask (learning_chain.go).
 	return planned
 }
 func (b *Town) answerPupil(id, pupil string, c DialogueChoice) spatialEffect {

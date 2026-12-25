@@ -168,6 +168,7 @@ func (b *Town) finishStudy(id string, e *SpatialEntity, tick int64) {
 	salt := uint64(e.ReadingFrom)
 	e.ReadingFrom = 0
 	b.bankStudy(id, e, spent, salt)
+	b.readUp(e) // The books (learning_chain.go).
 }
 
 // planStudy settles the actor down to read, if this is a place for it.

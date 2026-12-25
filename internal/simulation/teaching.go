@@ -161,6 +161,7 @@ func (b *Town) explain(pupil, teacher string, c DialogueChoice) spatialEffect {
 		lines = append(lines, b.lessonWords(teacher, steps[i].Line))
 	}
 	if len(lines) == 1 {
+		b.wantsToReadUp(pupil, key) // learning_chain.go
 		return reply("limit")
 	}
 	x.Reply = strings.Join(lines, " ")
