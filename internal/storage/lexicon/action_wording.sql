@@ -1804,11 +1804,11 @@ INSERT INTO pattern VALUES
  ('poker-no','{name} says, “Not just now.”'),
  ('poker-sit','{name} deals a hand of poker with {who}.'),
  ('poker-check','Check.'),
- ('poker-bet','Bet what you can spare.'),
+ ('poker-bet','Bet {amount}.'),
  ('poker-call','Call.'),
  ('poker-fold','Fold.'),
  ('poker-npc-check','{name} checks.'),
- ('poker-npc-bet','{name} puts in what they can spare.'),
+ ('poker-npc-bet','{name} bets {amount}.'),
  ('poker-npc-call','{name} matches it.'),
  ('poker-npc-fold','{name} folds.'),
  ('poker-hole','Your cards: {cards}.'),
@@ -1828,7 +1828,7 @@ INSERT INTO pattern VALUES
  ('fail-poker','There is no table free for a hand of poker.'),
  ('poker-spare','You haven''t enough to spare, and you still have enough {~ps_day}.');
 
-INSERT INTO pattern VALUES ('poker-command-note','play a hand of poker, staking only what you can spare');
+INSERT INTO pattern VALUES ('poker-command-note','play a hand of poker; each bet is a set amount, and you always keep some money back');
 INSERT INTO command_hint(prefix,hint) SELECT 'poker',body FROM pattern WHERE id='poker-command-note';
 
 INSERT INTO pattern VALUES

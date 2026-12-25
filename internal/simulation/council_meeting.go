@@ -37,7 +37,7 @@ var (
 
 // CouncilMatter is one thing put to a meeting.
 type CouncilMatter struct {
-	Kind    string // "wages", "carrier" or "seat" (council_seat.go).
+	Kind    string // "wages", "taxes" (taxes.go), "carrier" or "seat" (council_seat.go).
 	Subject string `json:",omitempty"` // For a carrier, the business's floor; for a seat, who holds it.
 	// For a seat, who stands for it, and who took it.
 	Candidates []string `json:",omitempty"`
@@ -192,6 +192,10 @@ func (b *Town) councilMattersFor(day int64) []CouncilMatter {
 	if worstFloor != "" {
 		out = append(out, CouncilMatter{Kind: "carrier", Subject: worstFloor})
 	}
+	if x, ok := b.taxMatter(day); ok { // Some meetings take up taxes instead of wages (taxes.go).
+		out = append(out, x)
+		return out[:min(len(out), councilMatters)]
+	}
 	up := seededSample(b.Seed, "council/wages", uint64(day))%2 == 0
 	if up && b.Council.WageStep >= councilWageSteps {
 		up = false
@@ -213,6 +217,11 @@ func (b *Town) matterWords(x CouncilMatter) string {
 		return b.fillPhrase("council-matter-carrier", "another carrier for "+name+", whose deliveries keep going wrong", map[string]string{"place": name})
 	case "seat":
 		return b.seatWords(x)
+	case "taxes":
+		if x.Up {
+			return b.phrase("council-matter-taxes-up", "raising taxes a little, to fill the council's budget")
+		}
+		return b.phrase("council-matter-taxes-down", "lowering taxes a little, since the council's budget can manage")
 	case "wages":
 		if x.Up {
 			return b.phrase("council-matter-wages-up", "raising the town's wages a step")
@@ -236,6 +245,12 @@ func (b *Town) matterLean(id string, x CouncilMatter, day int64) int {
 		}
 	case "carrier":
 		lean += 1 + (e.Warm-5)/3 // Most want the shop's deliveries to come.
+	case "taxes": // The warm want the public things paid for; the careful, their own money kept.
+		if x.Up {
+			lean += (e.Warm - e.Careful) / 2
+		} else {
+			lean += (e.Careful - e.Warm) / 2
+		}
 	}
 	return lean + e.Swayed[swayKey(x, day)] // Talked round today (debate.go).
 }
@@ -400,6 +415,12 @@ func (b *Town) councilVote(primary Event, events []Event, clock *Timeline, g *Co
 			} else {
 				c.WageStep--
 			}
+		case "taxes":
+			if x.Up {
+				c.TaxRate += taxStep
+			} else {
+				c.TaxRate = max(taxFloor, c.TaxRate-taxStep)
+			}
 		case "carrier":
 			if c.Carriers == nil {
 				c.Carriers = map[string]int{}
@@ -534,6 +555,9 @@ func (b *Town) validMeeting() error {
 	if c := b.Council; c != nil && (c.WageStep < -councilWageSteps || c.WageStep > councilWageSteps) {
 		return fmt.Errorf("invalid council wages")
 	}
+	if !b.validTaxes() {
+		return fmt.Errorf("invalid tax rate")
+	}
 	if c := b.Council; c != nil {
 		for floor, n := range c.Carriers {
 			if n < 0 || n > councilCarriersMost || b.businessOn(floor) == nil {
@@ -549,7 +573,7 @@ func (b *Town) validMeeting() error {
 		return fmt.Errorf("invalid meeting")
 	}
 	for _, x := range g.Matters {
-		if x.Kind != "wages" && x.Kind != "carrier" && x.Kind != "seat" {
+		if x.Kind != "wages" && x.Kind != "taxes" && x.Kind != "carrier" && x.Kind != "seat" {
 			return fmt.Errorf("invalid matter %q", x.Kind)
 		}
 		for _, id := range x.Candidates {

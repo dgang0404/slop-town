@@ -300,7 +300,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			item := stock[name][0]
 			stock[name] = stock[name][1:]
 			e.Money -= price
-			bz.Money += price
+			b.takeSale(bz, price) // taxes.go
 			b.Entities[id] = e
 			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
@@ -439,7 +439,7 @@ func (b *Town) settleSale(event Event) {
 	}
 	buyer.Money -= event.Payload.Delta
 	b.rememberSale(bz, event.ActorID, b.Entities[event.Payload.Target].wareName(), event.Tick)
-	bz.Money += event.Payload.Delta
+	b.takeSale(bz, event.Payload.Delta) // taxes.go
 	b.Entities[event.ActorID] = buyer
 	b.keepPokerPurse(event.ActorID, -event.Payload.Delta)
 }

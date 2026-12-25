@@ -27,6 +27,7 @@ type Council struct {
 	// up or down from where the seed set them, and the carriers added to
 	// chains that kept breaking, by business floor.
 	WageStep int             `json:",omitempty"`
+	TaxRate  int             `json:",omitempty"` // In a hundred: the share of every wage and sale paid to the council's budget (taxes.go).
 	Carriers map[string]int  `json:",omitempty"`
 	Decided  []CouncilMatter `json:",omitempty"`
 	// Standing are those who've put their names down for the next seat
@@ -147,6 +148,7 @@ func (b *Town) addHall(given int) {
 	if spare := b.spareGrownUps("town/clerk"); len(spare) > 1+given { // Leaving someone free, as the law does (law.go), and the people a game asks for (given.go).
 		bz.Worker = b.TownsfolkID(spare[0])
 	}
+	b.Council.TaxRate = b.rangeFor("tax/rate", taxLeast, taxMost)                                          // taxes.go
 	bz.Money = fundLeast + int64(seededSample(b.Seed, "money/fund/"+bz.FloorID, 0)%(fundMost-fundLeast+1)) // The council's budget (money.go).
 	bz.Cells = newCells(roomHeight)
 	for y, line := range splitPlan(shopFloorPlan) {

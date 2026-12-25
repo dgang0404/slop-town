@@ -37,8 +37,8 @@ func TestAMidwestTown(t *testing.T) {
 	if got := m.amount(3); got != "3 dollars" || m.amount(1) != "1 dollar" {
 		t.Fatal(got)
 	}
-	if strings.Contains(e.amount(3), "dollar") {
-		t.Fatal("an English town counts in dollars")
+	if got := e.amount(3); got != "3 pounds" || e.amount(1) != "1 pound" {
+		t.Fatal("an English town counts in pounds (owner, 24 December 2026):", got)
 	}
 	english := map[string]string{"tea-room": "tea room", "greengrocer": "greengrocer's", "pharmacy": "pharmacy", "fishmonger": "fishmonger's", "pub": "pub"}
 	midwest := map[string]string{"tea-room": "diner", "greengrocer": "grocery store", "pharmacy": "drugstore", "fishmonger": "bait and tackle shop", "pub": "tavern"}
@@ -273,5 +273,26 @@ func TestTheLookOfAMidwestTown(t *testing.T) {
 	}
 	if seen["english grain elevator"] || seen["english Tornado weather"] || !seen["midwest Tornado weather"] || !seen["midwest grain elevator"] && !seen["midwest water tower"] {
 		t.Fatal(seen)
+	}
+}
+
+// Real money by region in the past and present; the made-up money is for
+// the future settings (owner, 24 December 2026; money.go).
+func TestMoneyBySettingAndRegion(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct{ region, setting, want string }{
+		{regionEnglish, "twenties", "pound"},
+		{regionMidwest, "fifties", "dollar"},
+		{regionEnglish, "garden-town", ""},
+		{regionMidwest, "colony", ""},
+	} {
+		co, err := fullTown(TownSetup{Region: c.region, Setting: c.setting}).NewCoordinator(Scope{"town", "main"}, 7)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := co.town.currency().One
+		if c.want != "" && got != c.want || c.want == "" && (got == "pound" || got == "dollar") {
+			t.Fatal(c.region, c.setting, "counts in", got)
+		}
 	}
 }

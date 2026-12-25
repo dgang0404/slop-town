@@ -48,6 +48,10 @@ The jobs' mini-games (job_games.go) have fixed shapes, so a board reads the same
 
 Harder work (work_check.go): `harderBy` (2) is how much the boss's harder jobs raise the check's target once someone is skilled; small, so a skilled worker still mostly does it well, and the extra practice is worth it.
 
+Taxes (taxes.go): `taxLeast` and `taxMost` (5 and 15) bound the seeded rate, in a hundred, of every wage and sale paid to the council's budget; `taxStep` (2) is how far a council vote moves it, `taxFloor` (1) and `taxCeiling` (25) the furthest it goes. Rates a reader would call ordinary, and a vote's change small enough to argue about.
+
+Swearing habits (rough_habits.go): `roughFavourites` (2) is how many favourite words each person has for each kind of word, and `roughPickedMost` (4) how many picked up from others they keep for each; a few, so a habit shows without one word crowding out the rest.
+
 ## Structural: limits
 
 The most or the least something may be: for checking a save or a pack, for keeping a search short, for what fits on a screen, or for keeping a seeded chance from becoming never or always.
