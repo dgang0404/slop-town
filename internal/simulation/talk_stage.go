@@ -156,7 +156,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		if _, door := b.doorAt(e.Placement.Cell); door {
 			return false // In a doorway, where a closed door would stop the talk's sound.
 		}
-		kind := b.placeKind(e.Placement.Cell)
+		kind := b.stageKind(e.Placement.Cell)
 		switch st.Where {
 		case "": // Anywhere but someone's home.
 			return kind != PlaceHome
@@ -171,7 +171,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 			return z != nil && e.Placement.Cell.FloorID == z.FloorID
 		case "work": // A coworker on shift, or with no work of their own, someone at theirs.
 			theirs := b.workplaceOf(id)
-			return theirs != nil && (work == nil || theirs == work) && kind == theirs.Kind && kind != PlaceStreet
+			return theirs != nil && (work == nil || theirs == work) && b.placeKind(e.Placement.Cell) == theirs.Kind && kind != PlaceStreet
 		}
 		return kind == st.Where
 	}
@@ -185,7 +185,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		return StagedTalk{}, ErrNobodyToStage
 	}
 	with := found[st.Pick%len(found)]
-	staged := StagedTalk{With: with, Where: b.placeKind(b.Entities[with].Placement.Cell)}
+	staged := StagedTalk{With: with, Where: b.stageKind(b.Entities[with].Placement.Cell)}
 	staged.Coworker = st.Where == "work" && work != nil && b.workplaceOf(with) == work
 	if st.Where == "field" {
 		staged.Where = "field" // The field lies along a street.
@@ -437,4 +437,14 @@ func (b *Town) stageOthers(player, with string) []string {
 		out = append(out, id)
 	}
 	return out
+}
+
+// stageKind is the kind of place, with the town's own workplace named for
+// what it is: in a town whose gathering place is its pub, that's a pub.
+func (b *Town) stageKind(at CellPosition) string {
+	kind := b.placeKind(at)
+	if at.FloorID == b.InteriorID && (kind == PlaceInside || kind == "workplace") {
+		return b.workplaceKind()
+	}
+	return kind
 }

@@ -82,3 +82,21 @@ func near(a, z CellPosition) int {
 	}
 	return max(a.X-z.X, z.X-a.X) + max(a.Y-z.Y, z.Y-a.Y)
 }
+
+// A town whose gathering place is its pub has a pub to stage a talk in,
+// though the pub isn't one of its shops.
+func TestTheTownsOwnPubIsAPub(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	b := c.town
+	b.InteriorKind = "pub"
+	for i := range b.Businesses {
+		if b.Businesses[i].Kind == "pub" {
+			b.Businesses[i].Kind = "tea-room" // Only the gathering place is a pub here.
+		}
+	}
+	at := CellPosition{FloorID: b.InteriorID, X: 1, Y: 1}
+	if b.stageKind(at) != "pub" {
+		t.Fatal("the town's pub is", b.placeKind(at), b.stageKind(at))
+	}
+}
