@@ -12,6 +12,6 @@ var checkInAccountPhraseIDs = []string{
 	"check-in-aside-elsewhere", "check-in-aside-missed", "check-in-aside-other-table",
 	"check-in-aside-complaint", "check-in-aside-yield", "check-in-stood",
 	"confront-reply-confessed", "confront-reply-silent", "confront-reply-insisted",
-	"confront-reply-insisted-alibi", "confront-reply-admitted",
+	"confront-reply-insisted-alibi", "confront-reply-admitted", "confront-reply-pressed-gave", "confront-reply-pressed-held", "confront-press", "confront-press-me",
 	"mail-address-box",
 }
