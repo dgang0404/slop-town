@@ -78,7 +78,7 @@ func (s townSession) showGameWindow(out io.Writer, auto bool) {
 	opening := n.gameShown == ""
 	n.gameShown = board
 	if opening {
-		fmt.Fprintln(out, gameWindowTitles[scene.Game.Game]+" opens.")
+		fmt.Fprintln(out, gameWindowName(*scene.Game)+" opens.")
 	}
 	if !opening || !n.animate {
 		fmt.Fprintln(out, board)
@@ -90,9 +90,18 @@ func (s townSession) showGameWindow(out io.Writer, auto bool) {
 	}
 }
 
+// gameWindowName is the window's name: a card game's own, or a job's
+// mini-game's, in the job's words (job_games.go).
+func gameWindowName(g simulation.GameBoard) string {
+	if g.Title != "" {
+		return g.Title
+	}
+	return gameWindowTitles[g.Game]
+}
+
 // gameWindowText frames the board in box characters.
 func gameWindowText(g simulation.GameBoard) string {
-	title := strings.TrimPrefix(gameWindowTitles[g.Game], "The ")
+	title := strings.TrimPrefix(gameWindowName(g), "The ")
 	if title != "" {
 		title = strings.ToUpper(title[:1]) + title[1:]
 	}
@@ -111,7 +120,9 @@ func gameWindowText(g simulation.GameBoard) string {
 		}
 		seats = append(seats, name)
 	}
-	rows = append(rows, wrapRow("Seats: ", strings.Join(seats, " · "))...)
+	if len(seats) > 0 { // A job's mini-game has no seats.
+		rows = append(rows, wrapRow("Seats: ", strings.Join(seats, " · "))...)
+	}
 	if len(g.Hand) > 0 {
 		if g.Game == "dominoes" {
 			rows = append(rows, wrapRow("Your hand: ", strings.Join(g.Hand, " "))...)

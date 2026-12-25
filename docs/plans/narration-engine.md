@@ -860,7 +860,7 @@ Three weeks on seed 7:
 - Liking outside families rose to 9–10 pairs; trusting pairs ended at 37, and steps of trust at 333.
 - **Still no account outside a family checked out.** Shows and games are rare in this town: on most days nobody noted one, and never more than four notes in a day among the town's 18 townsfolk. So the rule works (`TestAGameBothPlayedChecksOut`), but there's too little for it to work on.
 
-Next: what people see of each other where they meet, such as who was at the café this morning. That's needed before trust can grow between friends. It's for the owner to decide, because it adds a note for each person seen, each day.
+**Answered (owner, 24 December 2026, by the question tool): yes, light notes.** Each person keeps a short note of who they saw at each place that day, forgotten after a few days; when friends compare, matching accounts build trust and a mismatch raises doubt. The same for the player, in what they've seen. Next: what people see of each other where they meet, such as who was at the café this morning. That's needed before trust can grow between friends. It's for the owner to decide, because it adds a note for each person seen, each day.
 
 Printouts: town-28-talking was recorded again: one of the family chats again sooner, so Noah Kim is already beside the player when the script asks to talk to him. All the others replay unchanged, and the smoke hash is unchanged.
 

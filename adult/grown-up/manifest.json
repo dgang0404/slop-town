@@ -1,0 +1,8 @@
+{
+  "manifest_version": 1,
+  "content_api": 1,
+  "id": "grown-up",
+  "version": 1,
+  "dependencies": [],
+  "adult": true
+}

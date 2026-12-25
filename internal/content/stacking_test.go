@@ -170,16 +170,16 @@ func firstDifference(path string, a, b any) string {
 //     the base lists or the magic pack.
 //   - The order the packs are named in doesn't matter.
 func TestModsStack(t *testing.T) {
-	magic, err := Compose([]string{"../../content/hedge-magic"})
+	magic, err := Compose([]string{"../../content/magic"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for seed := range int64(12) {
 		base := stackedTown(t, seed)
 		mystery := stackedTown(t, seed, "murder-mystery")
-		magicTown := stackedTown(t, seed, "hedge-magic")
-		both := stackedTown(t, seed, "hedge-magic", "murder-mystery")
-		reversed := stackedTown(t, seed, "murder-mystery", "hedge-magic")
+		magicTown := stackedTown(t, seed, "magic")
+		both := stackedTown(t, seed, "magic", "murder-mystery")
+		reversed := stackedTown(t, seed, "murder-mystery", "magic")
 
 		if mystery.Mystery == nil || both.Mystery == nil || base.Mystery != nil || magicTown.Mystery != nil {
 			t.Fatal(seed, "the mystery is where it shouldn't be, or missing")
@@ -233,7 +233,7 @@ func TestModsStack(t *testing.T) {
 // mystery's voice wins whichever order they're named in, and the magic's
 // other lines stay.
 func TestPackVoicesStack(t *testing.T) {
-	for _, order := range [][]string{{"hedge-magic", "murder-mystery"}, {"murder-mystery", "hedge-magic"}} {
+	for _, order := range [][]string{{"magic", "murder-mystery"}, {"murder-mystery", "magic"}} {
 		lists, err := Compose([]string{"../../content/" + order[0], "../../content/" + order[1]})
 		if err != nil {
 			t.Fatal(err)
@@ -248,7 +248,7 @@ func TestPackVoicesStack(t *testing.T) {
 			t.Fatal(order, got)
 		}
 	}
-	lists, err := Compose([]string{"../../content/hedge-magic"})
+	lists, err := Compose([]string{"../../content/magic"})
 	if err != nil {
 		t.Fatal(err)
 	}

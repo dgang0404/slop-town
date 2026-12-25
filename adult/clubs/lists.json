@@ -1,0 +1,23 @@
+{
+  "themes": ["night-places"],
+  "rules": {
+    "Activities": {
+      "room": {"Label": "a room for the night", "Minutes": 1}
+    }
+  },
+  "lines": {
+    "room-ask": "I've taken a room upstairs. Would you like to come up with me?",
+    "room-yes": "Yes. I'd like that.",
+    "room-no": "No. I'll stay down here.",
+    "room-taken": "You take a room upstairs for {price}. It's yours until the morning.",
+    "room-guests-only": "The rooms upstairs are for tonight's guests."
+  },
+  "businesses": {
+    "mode": "add",
+    "entries": [
+      {"id": "cabaret", "name": "cabaret", "job": "host", "opens": 17, "closes": 22},
+      {"id": "club", "name": "club", "job": "steward", "opens": 17, "closes": 22},
+      {"id": "inn", "name": "inn", "job": "innkeeper", "opens": 11, "closes": 22}
+    ]
+  }
+}

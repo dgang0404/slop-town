@@ -35,6 +35,9 @@ func jobExplanation(w simulation.JobWork) string {
 		if w.Sorts {
 			says = append(says, "Or type “work sort” for a sorting game: each ticket goes in the left tray or the right one by its number.")
 		}
+		if game := jobGameHelp[w.Kind]; game != "" {
+			says = append(says, "Or type “work game” for its mini-game in the game window: "+game+" Each move is a minute of town time.")
+		}
 	}
 	var trains []string
 	for _, s := range w.Practice {
@@ -76,4 +79,13 @@ func joinAnd(items []string) string {
 		return strings.Join(items, "")
 	}
 	return strings.Join(items[:len(items)-1], ", ") + " and " + items[len(items)-1]
+}
+
+// jobGameHelp says what each kind of work's mini-game is (job_games.go).
+var jobGameHelp = map[string]string{
+	"keeping":  "put each numbered thing in the right pigeonhole.",
+	"carrying": "pick the order of the stops, and the shortest way round does best.",
+	"making":   "add a bit at a time up to the line, and stop before you go past it.",
+	"tending":  "it drifts on its own; nudge it up, down or hold, to keep it where it should be.",
+	"watching": "something stirs, and you work out where to look from what you hear and see.",
 }

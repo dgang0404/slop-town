@@ -21,7 +21,7 @@ Recorded again on 14 December 2026: memories that don't fit on the talk menu now
 Everything below is exactly what the player's terminal showed: each command the player typed (after `>`), and everything the game printed back, maps included. Nothing is cut. It's played on easy, so “What can I do here?” shows a note beside each action, and in the tidy layout. The player's commands are in [scripts/town-42-magic.txt](scripts/town-42-magic.txt). To play it again:
 
 ```
-go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -town village -mod hedge-magic -seed 42 < docs/printouts/scripts/town-42-magic.txt
+go run ./cmd/sloptown town -play -echo -pretty -difficulty easy -town village -mod magic -seed 42 < docs/printouts/scripts/town-42-magic.txt
 ```
 
 ```

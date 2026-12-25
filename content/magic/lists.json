@@ -11,7 +11,7 @@
   "given_names": {"entries": [
     {"id": "rowan", "name": "Rowan"}, {"id": "sorrel", "name": "Sorrel"}, {"id": "juniper", "name": "Juniper"},
     {"id": "anwen", "name": "Anwen"}, {"id": "briony", "name": "Briony"}, {"id": "linden", "name": "Linden"},
-    {"id": "marisol", "name": "Marisol"}, {"id": "ember", "name": "Ember"}
+    {"id": "ember", "name": "Ember"}
   ]},
   "family_names": {"entries": [
     {"id": "thornbury", "name": "Thornbury"}, {"id": "ashgrove", "name": "Ashgrove"}, {"id": "nightingale", "name": "Nightingale"},

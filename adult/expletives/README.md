@@ -1,0 +1,5 @@
+# Expletives
+
+An adults-only pack. It switches on rough talk. Grown-ups swear by a seeded habit, more when the mood is low or they are hurt, less around a child or a boss. Some keep to one oath; others vary. The words are tagged by era: historical, present and future each have their own.
+
+Check it with `go run ./cmd/packcheck` from the game folder, after the pack is linked into `mods/`.

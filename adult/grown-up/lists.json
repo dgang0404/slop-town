@@ -1,0 +1,46 @@
+{
+  "themes": ["close-company"],
+  "rules": {
+    "Activities": {
+      "powder": {"Label": "the powder", "Minutes": 5},
+      "party": {"Label": "the party dose", "Minutes": 5}
+    },
+    "Needs": {
+      "heavy-drink": {"Relief": "rest", "Stages": [{"After": 1, "Low": 2, "High": 3}, {"After": 20, "Low": 4, "High": 6}]},
+      "hangover": {"Relief": "rest", "Stages": [{"After": 1, "Low": 1, "High": 2}, {"After": 180, "Low": 2, "High": 4}]},
+      "dose-powder": {"Relief": "rest", "Stages": [{"After": 1, "Low": 2, "High": 3}, {"After": 15, "Low": 4, "High": 6}]},
+      "dose-party": {"Relief": "rest", "Stages": [{"After": 1, "Low": 2, "High": 3}, {"After": 15, "Low": 4, "High": 6}]},
+      "habit-powder": {"Relief": "activity-powder", "Stages": [{"After": 360, "Low": 1, "High": 2}, {"After": 720, "Low": 2, "High": 4}]},
+      "habit-party": {"Relief": "activity-party", "Stages": [{"After": 360, "Low": 1, "High": 2}, {"After": 720, "Low": 2, "High": 4}]}
+    }
+  },
+  "lines": {
+    "words-emoji_close": "😏|😊|💕|😘|😍|💋|😈",
+    "words-face_close": "(｡♥‿♥｡)|( ˘ ³˘)♥|(≖ ‿ ≖)|( ͡° ͜ʖ ͡°)|♥‿♥|\\}:‑)",
+    "close-ask-quiet": "Would you like to stay the night?",
+    "close-ask": "Stay the night with me?",
+    "close-yes": "I'd like that.",
+    "close-no": "Not tonight.",
+    "close-stay": "Stay the night.",
+    "close-slow": "Take it slow.",
+    "close-check": "Are you all right?",
+    "close-stop": "Let's stop.",
+    "close-stopped": "They stop. That's the end of it.",
+    "close-check-ok": "I'm all right.",
+    "close-stay-back": "Yes. Stay.",
+    "close-slow-back": "Slow is fine.",
+    "close-cut": "They stay, and the telling cuts away.",
+    "close-after-close": "Afterwards they feel a little closer.",
+    "close-after-awkward": "Afterwards it's a little awkward.",
+    "close-after-flat": "Afterwards it feels as if it fell flat.",
+    "open-ask-quiet": "Could we talk about seeing other people?",
+    "open-ask": "May we each see other people?",
+    "open-yes": "Yes. We can each see other people.",
+    "open-no": "No. I'd rather we didn't.",
+    "open-date": "Could we meet for a date?",
+    "house-ask": "Could someone else live here with us?",
+    "house-yes": "Yes. They can live here.",
+    "house-no": "No. Not here.",
+    "drink-heavy": "The drink has gone to your head."
+  }
+}

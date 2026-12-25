@@ -21,7 +21,7 @@ cd "$work/source"
 export CGO_ENABLED=0 GOFLAGS=-mod=readonly GOWORK=off
 
 # The packs that come with the game. Adult packs are refused.
-packs="example-lists hedge-magic murder-mystery"
+packs="example-lists magic murder-mystery"
 for pack in $packs; do
 	go run ./cmd/packcheck -release "content/$pack"
 done

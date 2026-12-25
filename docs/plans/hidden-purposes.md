@@ -7,7 +7,7 @@ What a town is secretly about (roadmap A19, master design 13.2). The [murder mys
 - **Four kinds:** an old secret, a missing person, a debt, and a big decision.
 - **How many:** one in a village or a town, more as the population grows, by a seeded ratio, as [the town's stories](narration-engine.md#more-than-one-story-in-a-big-town-owner-request-14-december-2026) work. With the mystery pack on, the murder counts as one of them.
 - **When:** now, in roadmap step 7, reusing the mystery's clues, secrets and trust.
-- A curse, which the master design also names, is left for the hedge magic pack.
+- A curse, which the master design also names, is left for the magical mod.
 
 ## Already settled by the master design
 

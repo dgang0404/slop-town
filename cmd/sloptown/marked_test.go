@@ -49,10 +49,10 @@ func TestMarkTextNamesSlotsAndPacks(t *testing.T) {
 	text := "The pavements of Honeysuckle Row are still rain-dark.\nWell met again, old friend!\n"
 	used := []simulation.TraceLine{
 		{ID: "sky-wet", Text: "The pavements of {street} are still {~wet}."},
-		{ID: "reply-greet-known", Text: "Well met again, old friend!", Pack: "hedge-magic"},
+		{ID: "reply-greet-known", Text: "Well met again, old friend!", Pack: "magic"},
 	}
 	got := markText(text, used)
-	want := "⟨sky-wet⟩The pavements of {Honeysuckle Row ← street} are still {rain-dark ← ~wet}.\n⟨reply-greet-known · hedge-magic⟩Well met again, old friend!\n"
+	want := "⟨sky-wet⟩The pavements of {Honeysuckle Row ← street} are still {rain-dark ← ~wet}.\n⟨reply-greet-known · magic⟩Well met again, old friend!\n"
 	if got != want {
 		t.Fatalf("got\n%s\nwant\n%s", got, want)
 	}
