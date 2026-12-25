@@ -4,6 +4,7 @@
 INSERT INTO pattern VALUES
  ('toilet-detail','{phrase:toilet-room}, with {phrase:toilet-touch}'),
  ('toilet-walk','You head for the {toilet}.'),
+ ('toilet-public','door to the {toilet}'),
  ('sitting-table-name','{noun:sitting-table}'),
  ('sitting-table-detail','{phrase:table-top}, with {phrase:table-chairs}'),
  ('rest-in-seat','You sit down {on} the {seat} to rest.'),

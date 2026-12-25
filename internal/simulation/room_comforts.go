@@ -87,7 +87,11 @@ func (b *Town) comfort(floor string, cells [][]TownCell, entry CellPosition, tab
 		return b.lineAt(id, fallback, nil, wordMoment{stable: true, key: floor, place: place})
 	}
 	if !has(toiletID(floor)) {
-		stand(toiletID(floor), b.toiletWord(), words("toilet-detail", "kept clean, with a bolt on the door"),
+		name := b.toiletWord()
+		if place != "home" { // Away from home it's a little room behind a door, not furniture in the bank (owner, 25 December 2026).
+			name = b.fillPhrase("toilet-public", "door to the "+name, map[string]string{"toilet": name})
+		}
+		stand(toiletID(floor), name, words("toilet-detail", "kept clean, with a bolt on the door"),
 			most(func(c CellPosition) int { return manhattanDistance(c, entry) }))
 	}
 	if table && len(free) > 0 {
