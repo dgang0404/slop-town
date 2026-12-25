@@ -176,6 +176,11 @@ func (b *Town) helpReply(speaker, listener string) (reply, quest string) {
 		return b.fillPhrase("help-done-speaker", "Not any more. Thank you again for the {item}.", vars), ""
 	case q.DoneBy != "":
 		return b.fillPhrase("help-done-other", "Not any more, thanks. Someone already brought me the {item}.", vars), ""
+	case q.From != "" && b.coolToward(listener, speaker):
+		vars["place"] = b.placeName(q.From)
+		return b.fillPhrase("help-ask-chain-cool", "The {item} from {place} hasn't come. Fetch it, if you're offering.", vars), q.ID // At arm's length (everyday_voice.go).
+	case q.isErrand() && b.coolToward(listener, speaker):
+		return b.fillPhrase("help-ask-errand-cool", "If you're offering, a {item}.", vars) + b.reasonWords(q), q.ID
 	case q.From != "":
 		vars["place"] = b.placeName(q.From)
 		return b.fillPhrase("help-ask-chain", "The {item} from {place} hasn't come. If you could fetch it, I'd be ever so grateful.", vars), q.ID

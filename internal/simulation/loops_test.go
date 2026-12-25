@@ -146,6 +146,10 @@ func TestArguingAndMakingUp(t *testing.T) {
 			}
 		} else if x.Loop[0] != "" {
 			madeUp++
+			said := strings.Join(x.Loop[:], " ")
+			if slices.ContainsFunc(b.wordList("row_made"), func(w string) bool { return w != "" && strings.Contains(said, w) }) && b.mayOpen("row", a, z) {
+				t.Fatal("made up, and straight away ready to have it out again:", said)
+			}
 		}
 	}
 	if rows == 0 || madeUp == 0 {
@@ -760,5 +764,55 @@ func TestASorryTurnedDownIsTriedAgain(t *testing.T) {
 	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// A meeting place turned down, then settled on: they've been talked round,
+// and say so, instead of settling as if they'd never minded.
+func TestAPlaceTurnedDownIsComeRoundTo(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	b.now = 11 * 60
+	a, z := b.townsfolkIDs()[0], b.townsfolkIDs()[1]
+	makeClose(b, a, z)
+	round := b.wordList("plan_settled_open")
+	for turn := range 60 {
+		keep := b.loopKeep("plan", a, z)
+		keep[whereNoKey] = "yes"
+		l := &TalkLoop{With: z, Kind: "plan", Key: fmt.Sprint("plan/test/", turn), Keep: keep, Turn: turn, Good: loopDeep - 1}
+		_, reply, done := b.loopRound(a, z, l, "agree")
+		if !done || l.Good < loopDeep {
+			continue
+		}
+		for _, w := range b.wordList("plan_settled") {
+			if strings.Contains(reply, capitalize(b.fillSlotsKeeping(w, "", keep))) {
+				t.Fatal("settled on the place turned down as if never minded:", reply)
+			}
+		}
+		if len(round) == 0 || !strings.Contains(strings.ToLower(reply), strings.ToLower(keep["plan_place"])) {
+			t.Fatal("no coming round, or not to the place:", reply)
+		}
+		return
+	}
+	t.Fatal("the plan never settled")
+}
+
+// A tale told to its best bit is over: it never ends as if there's more to
+// come, and isn't owed.
+func TestATaleToldToItsEndIsNotContinued(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	b.now = 11 * 60
+	a, z := b.townsfolkIDs()[0], b.townsfolkIDs()[1]
+	later := b.wordList("tale_end_later")
+	for turn := range 80 {
+		l := &TalkLoop{With: z, Kind: "tale", Key: fmt.Sprint("tale/test/", turn), Keep: b.loopKeep("tale", a, z), Turn: 2}
+		b.loopRound(a, z, l, "best")
+		words, _, _ := b.loopRound(a, z, l, "end")
+		for _, w := range later {
+			if words == capitalize(b.fillSlotsKeeping(w, "", l.Keep)) || words == w {
+				t.Fatal("a finished tale ends as if to be continued:", words)
+			}
+		}
 	}
 }

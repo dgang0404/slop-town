@@ -404,7 +404,7 @@ INSERT INTO pattern VALUES
  ('tone-gently-check-3','How has the day {phrase:day-treat} you?'),
  ('tone-bluntly-check-2','Well? Good day or {adjective:bad-day}?'),
  ('tone-bluntly-check-3','You. How are you {verb-ing:hold} up?'),
- ('tone-teasing-check-2','Not {phrase:worn} yet, are you?'),
+ ('tone-teasing-check-2','How are you keeping? Not {phrase:worn} yet?'),
  ('tone-teasing-check-3','Has anybody let you {phrase:let-you} today?'),
  ('tone-gently-news-2','I''d love to hear what you''ve {verb-past:notice}, if there''s anything.'),
  ('tone-gently-news-3','Has anything caught your {noun:eye} lately?'),
@@ -462,9 +462,10 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('phrase','straight','Plain answer'),
  ('verb-ing','plot','hatching'),('verb-ing','survive','coming through'),
  ('phrase','a-hand','an extra pair of hands'),('phrase','opens','softens, and stands a bit easier'),
- ('phrase','closes','gives a tight little smile');
+ ('phrase','closes','gives a tight little smile'),
+ ('phrase','opens-low','looks grateful to be asked'),('phrase','opens-low','lets out a breath'),('phrase','opens-low','nods slowly'),('phrase','opens-low','meets your eyes');
 INSERT INTO slot_word VALUES
- ('phrase','opens','laughs out loud','{"nature":"outgoing"}'),('phrase','opens','gives a small, real smile','{"nature":"introverted"}'),
+ ('phrase','opens','brightens all over','{"nature":"outgoing"}'),('phrase','opens','gives a small, real smile','{"nature":"introverted"}'),
  ('phrase','opens','beams','{"nature":"warm"}'),('phrase','opens','almost smiles','{"nature":"prickly"}'),
  ('phrase','closes','says nothing for a moment','{"nature":"introverted"}'),('phrase','closes','raises both eyebrows','{"nature":"outgoing"}'),
  ('phrase','closes','looks a little hurt','{"nature":"warm"}'),('phrase','closes','snorts','{"nature":"prickly"}');

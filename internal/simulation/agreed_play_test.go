@@ -118,11 +118,11 @@ func TestASafewordEndsTheEvening(t *testing.T) {
 			continue
 		}
 		closePairOn(b, a, z)
-		b.Close = &CloseScene{A: a, Z: z, Tick: b.now}
+		b.Closes = []CloseScene{{A: a, Z: z, Tick: b.now}}
 		b.applyPlay(Event{ActorID: a, Tick: b.now, Payload: EventPayload{Target: z, Dialogue: Exchange{
 			Statement: SpeechLine{Topic: "safeword", Intent: closeIntent},
 		}}})
-		if b.Close != nil {
+		if len(b.Closes) > 0 {
 			t.Fatal("a safeword did not end the evening", seed)
 		}
 		ended++
@@ -205,7 +205,7 @@ func TestTownsfolkCanAgreeToPlay(t *testing.T) {
 func TestCareFollowsAnAgreedEvening(t *testing.T) {
 	b, a, z := findPlayPair(t)
 	b.finishPlayAsk(a, z, true)
-	b.Close = &CloseScene{A: a, Z: z, Tick: b.now}
+	b.Closes = []CloseScene{{A: a, Z: z, Tick: b.now}}
 	b.endClose(a, z, "close")
 	b.playCare(a, z)
 	if b.Entities[a].Pleased == 0 || b.Entities[z].Pleased == 0 {

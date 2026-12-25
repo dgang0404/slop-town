@@ -73,6 +73,9 @@ func toldNews(x Exchange) bool {
 
 // emojiList is the list for how the listener took it, or "".
 func (b *Town) emojiList(x Exchange, speaker string, was face, now SpatialEntity) string {
+	if quietClose(x) {
+		return "" // A check, a stop, a safeword or a no never gets a face (owner, 24 December 2026).
+	}
 	if toldNews(x) && now.Irritated <= was.irritated && now.Mood >= was.mood {
 		return "emoji_surprise"
 	}
@@ -86,8 +89,8 @@ func (b *Town) emojiList(x Exchange, speaker string, was face, now SpatialEntity
 	case now.Pleased > was.pleased:
 		low := now
 		low.Mood = min(now.Mood, was.mood) // Low when it was said, though it lifts them a little.
-		if b.feelsLow(low) {
-			return "emoji_wan" // Glad of it, on a low day (mood_threshold.go).
+		if b.feelsLow(low) || x.Condition == needsSeat || x.Condition == shaken {
+			return "emoji_wan" // Glad of it, on a low day (mood_threshold.go), or glad to be asked when they've said they're not good.
 		}
 		if x.Statement.Intent == teaseIntent || x.Statement.Intent == "joke" && x.Statement.Topic == "tease" {
 			return "emoji_tease" // Taken in good part.
@@ -149,6 +152,16 @@ func withEmoji(message string, x Exchange) string {
 // warmClose is a close-company line that lands warmly, a yes or a staying,
 // never one that checks, slows, stops, waits or says no. These lines move
 // bonds, not the moment's pleasure, so they're read by what was said.
+// quietClose is a close-company line that is a check, a stop, a safeword
+// or a no, or answered with one.
+func quietClose(x Exchange) bool {
+	line := x.Statement
+	if line.Intent != closeIntent {
+		return false
+	}
+	return line.Tone == "no" || x.Delivery == "stop" || x.Delivery == "no" || slices.Contains([]string{"check", "stop", "safeword"}, line.Topic)
+}
+
 func warmClose(x Exchange) bool {
 	line := x.Statement
 	if line.Intent != closeIntent || line.Tone == "no" {

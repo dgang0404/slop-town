@@ -433,6 +433,15 @@ func (b *Town) answerCheckIn(view Observation, listener string, choice DialogueC
 		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: view.ObserverID, entity: b.Entities[view.ObserverID]}, nil
 }
 
+// heldNote is what's seen of a check-in held back: no answer yet
+// (foundation.go), however the question was put.
+func (b *Town) heldNote(x Exchange, listener string) string {
+	if !x.Open || x.Reply != "" {
+		return ""
+	}
+	return "\n" + b.theWhoCap(b.Entities[listener].Name) + " doesn't answer straight away."
+}
+
 func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
 	if line == checkInQuestion {
 		effect, failure := b.checkIn(view, listener)
@@ -444,9 +453,7 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 			if retold := b.retoldMessage(*x, line, view.ObserverID, listener); retold != "" {
 				effect.message = retold // retold_questions.go
 			}
-			if x.Open && x.Reply == "" {
-				effect.message += "\n" + b.theWhoCap(b.Entities[listener].Name) + " doesn't answer straight away." // A held check-in (foundation.go).
-			}
+			effect.message += b.heldNote(*x, listener)
 		}
 		return effect, failure
 	}
@@ -737,6 +744,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		}
 	case "ask":
 		x.Reply = b.noMemoryReply(line.Topic)
+		nothing := x.Reply
+		var again *NotebookEntry // Told this asker already: said again only if there's nothing else.
 		entries := b.Notebooks[listener]
 		skip := 0
 		if line.Topic == moreNewsTopic {
@@ -806,6 +815,12 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 				x.Reply = b.unansweredWords(fact, speaker)
 				break
 			}
+			if line.Topic == "conversation" && fact.Heard && b.toldAlready(listener, speaker, fact.SourceSequence) {
+				if again == nil {
+					again = &fact
+				}
+				continue
+			}
 			if line.Topic == "conversation" && fact.Heard {
 				x.Reply = b.stoodWords(fact, speaker)
 				x.ReplySource = fact.SourceSequence
@@ -830,10 +845,24 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 					skip--
 					continue
 				}
+				if b.toldAlready(listener, speaker, fact.SourceSequence) {
+					if again == nil {
+						again = &fact
+					}
+					continue
+				}
 				x.Reply = b.sightingWordsBy(fact, listener, speaker, false)
 				x.ReplySource = fact.SourceSequence
 				break
 			}
+		}
+		if again != nil && x.Reply == nothing { // Only the one thing to tell, told already: as they said.
+			words := b.sightingWordsBy(*again, listener, speaker, false)
+			if again.Heard && line.Topic == "conversation" {
+				words = b.stoodWords(*again, speaker)
+			}
+			x.Reply = b.lineAt("told-again", "As I said: {words}", map[string]string{"words": words}, wordMoment{person: listener, key: speaker, tick: b.now})
+			x.ReplySource = again.SourceSequence
 		}
 		if line.Topic == "news" {
 			if words, ok := b.shortageWords(listener); ok {
@@ -870,4 +899,14 @@ func (b *Town) noMemoryReply(topic string) string {
 		return b.phrase("reply-no-conversation", "I don't remember anyone checking in lately.")
 	}
 	return b.phrase("reply-no-intro", "I don't remember an introduction.")
+}
+
+var toldAgainIDs = []string{"told-again", "words-told_again_lead"}
+
+// toldAlready is whether teller has told hearer of this entry of theirs:
+// the hearer's notebook keeps who told them what.
+func (b *Town) toldAlready(teller, hearer string, source uint64) bool {
+	return source != 0 && slices.ContainsFunc(b.Notebooks[hearer], func(e NotebookEntry) bool {
+		return e.Subject == teller && e.Reported == source && e.Action == ActionSpeak
+	})
 }

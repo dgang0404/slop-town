@@ -251,3 +251,46 @@ func TestAShowEasesABlush(t *testing.T) {
 	}
 	t.Fatal("no show went well")
 }
+
+// A guest who's come to the room with the stage on a show night waits for
+// the act instead of wandering off, and not once it's been on.
+func TestAGuestWaitsForTheAct(t *testing.T) {
+	b := showTown(t, 5)
+	bz := b.stagePlace()
+	if bz == nil {
+		t.Fatal("no stage")
+	}
+	guest := ""
+	for _, id := range b.closeGrown() {
+		if b.isTownsfolk(id) && !b.isStaffMember(id) && !b.performs(id) && !b.wantsShow(id) && !b.onShift(id) {
+			guest = id
+			break
+		}
+	}
+	if guest == "" {
+		t.Fatal("no guest")
+	}
+	e := b.Entities[guest]
+	if b.waitsForAct(guest, b.now) {
+		t.Fatal("waits for an act somewhere else")
+	}
+	e.Asleep, e.Placement = false, Placement{Cell: bz.Entry}
+	b.Entities[guest] = e
+	if !b.waitsForAct(guest, b.now) {
+		t.Fatal("wanders off before the act")
+	}
+	if b.waitsForAct(guest, b.now-5*60) {
+		t.Fatal("waits in the afternoon")
+	}
+	performer := ""
+	for _, id := range b.closeGrown() {
+		if id != guest {
+			performer = id
+			break
+		}
+	}
+	takeStage(t, b, performer)
+	if b.waitsForAct(guest, b.now) {
+		t.Fatal("still waiting once the act has been on")
+	}
+}

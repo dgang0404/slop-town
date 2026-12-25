@@ -130,6 +130,9 @@ func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialE
 	if effect, ok := b.heldAnswerTurn(scope, id); ok {
 		return effect, nil, nil // An answer held back a moment ago (held_answer.go).
 	}
+	if effect, ok := b.introBackTurn(scope, id, clock.Tick()); ok {
+		return effect, nil, nil // Their own name, in turn (intro_back.go).
+	}
 	if effect, ok := b.undertakingTurn(id); ok {
 		return effect, nil, nil
 	}

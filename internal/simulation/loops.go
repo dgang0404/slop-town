@@ -80,7 +80,9 @@ func moveList(l *TalkLoop, move string) string {
 const (
 	gossipFactKey = "!fact"
 	knewKey       = "!knew"
-	unsureKey     = "!unsure" // A plan's "let me think about it".
+	unsureKey     = "!unsure"  // A plan's "let me think about it".
+	outsideKey    = "!outside" // A plan out of doors: they meet by a door, not inside.
+	whereNoKey    = "!whereno" // A plan's meeting place turned down at first: settled on, they've been talked round.
 )
 
 // moveOffered reports whether a move may be made in this talk: a memory of
@@ -115,7 +117,7 @@ var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open
 func loopListIDs() []string {
 	ids := append(slices.Clone(loopIDs), owedListIDs()...)
 	ids = append(ids, "words-catch_kin", "words-catch_titbit", "words-banter_thing", "words-banter_look")
-	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead", "words-tale_hero", "words-tale_where", "words-tale_thing", "words-plan_place", "words-plan_what", "words-plan_what_in", "words-plan_what_out", "words-plan_settled", "words-debate_matter", "words-debate_side", "words-debate_for", "words-debate_against")
+	ids = append(ids, "words-haggle_ware", "words-haggle_deal", "words-gossip_who", "words-gossip_with", "words-comfort_dead", "words-tale_hero", "words-tale_where", "words-tale_thing", "words-plan_place", "words-plan_what", "words-plan_what_in", "words-plan_what_out", "words-plan_where_out", "words-plan_settled", "words-plan_settled_open", "words-debate_matter", "words-debate_side", "words-debate_for", "words-debate_against")
 	for _, fact := range gossipFacts {
 		ids = append(ids, "words-gossip_dish_"+fact, "words-gossip_dish_"+fact+"_lean", "words-gossip_dish_"+fact+"_prim")
 	}
@@ -288,6 +290,8 @@ func (b *Town) loopKeep(kind, id, other string) map[string]string {
 		what := "plan_what_out"                 // A walk, meeting by the door.
 		if inside {
 			what = "plan_what_in" // Tea or a bite, at a table.
+		} else {
+			keep[outsideKey] = "yes"
 		}
 		keep["plan_what"] = b.pickWord(what, "plan/"+id+"/"+other)
 	case "haggle":
@@ -310,7 +314,9 @@ func (b *Town) loopKeep(kind, id, other string) map[string]string {
 
 // loopWords are a line of a loop, one of its list's words, seeded on the
 // talk and the turn, keeping the talk's words. A line once said isn't said
-// again in the same talk while its list has others.
+// again in the same talk while its list has others. A line opens with a
+// capital, even when its first word is filled in ("{~tale_hero} heard
+// footsteps.").
 func (b *Town) loopWords(list, key string, turn int, keep map[string]string) string {
 	words := b.wordList(list)
 	n := int(seededSample(b.Seed, "loop/"+key+"/"+list, uint64(turn)) % uint64(len(words)))
@@ -321,7 +327,7 @@ func (b *Town) loopWords(list, key string, turn int, keep map[string]string) str
 		n = (n + 1) % len(words)
 	}
 	keep[saidMark(list, n)] = ""
-	return b.fillSlotsKeeping(words[n], fmt.Sprintf("%s/%s/%d", key, list, turn), keep)
+	return capitalized(b.fillSlotsKeeping(words[n], fmt.Sprintf("%s/%s/%d", key, list, turn), keep))
 }
 
 // usedUp reports whether every line of a list has been said in this talk.
@@ -332,6 +338,16 @@ func (b *Town) usedUp(list string, keep map[string]string) bool {
 		}
 	}
 	return true
+}
+
+// toldBest is whether a tale's best bit has been told in this talk.
+func toldBest(l *TalkLoop) bool {
+	for k := range l.Keep {
+		if strings.HasPrefix(k, "!tale_best/") {
+			return true
+		}
+	}
+	return false
 }
 
 // saidMark marks a line of a list as said in a talk, in its keep. Its
@@ -476,7 +492,7 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 	k := loopKinds[l.Kind]
 	if move == "end" {
 		said, back := moveList(l, move), k.words+"end_back"
-		if b.saysLater(id, l, move) { // An end that leaves something to come back to (owed.go).
+		if b.saysLater(id, l, move) && !(l.Kind == "tale" && toldBest(l)) { // An end that leaves something to come back to (owed.go); a tale told to its best bit has none.
 			switch l.Kind {
 			case "tale":
 				said, back = "tale_end_later", "tale_end_later_back"
@@ -493,7 +509,11 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		}
 		return b.loopWords(said, l.Key, l.Turn, l.Keep), b.loopWords(back, l.Key, l.Turn, l.Keep), true
 	}
-	words = b.loopWords(moveList(l, move), l.Key, l.Turn, l.Keep)
+	list := moveList(l, move)
+	if l.Kind == "plan" && move == "where" && l.Keep[outsideKey] != "" {
+		list = "plan_where_out" // Outside the place, for a walk from its door.
+	}
+	words = b.loopWords(list, l.Key, l.Turn, l.Keep)
 	if b.goesWell(l, id, other, move) {
 		l.Good++
 		b.heardWorry(id, other, l, move) // Heard openly, it's kept (worry.go).
@@ -514,7 +534,11 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 			done = true
 		}
 		if l.Kind == "plan" && l.Good >= loopDeep {
-			reply += " " + b.loopWords("plan_settled", l.Key, l.Turn, l.Keep) // Settled.
+			settled := "plan_settled"
+			if l.Keep[whereNoKey] != "" {
+				settled = "plan_settled_open" // The place they'd turned down, after all: talked round.
+			}
+			reply += " " + b.loopWords(settled, l.Key, l.Turn, l.Keep) // Settled.
 			done = true
 		}
 		if l.Kind == "haggle" && l.Good >= loopDeep {
@@ -526,6 +550,9 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		reply = b.loopWords(moveList(l, move)+"_"+k.bad, l.Key, l.Turn, l.Keep)
 		if l.Kind == "plan" && move == "agree" {
 			l.Keep[unsureKey] = "yes" // Not sure yet: they'll think it over (owed.go).
+		}
+		if l.Kind == "plan" && move == "where" {
+			l.Keep[whereNoKey] = "yes"
 		}
 		if l.Bad >= 2 {
 			closes := k.words + "closes"
@@ -606,6 +633,14 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 			e.Rows = setDay(e.Rows, p[1], townDay(b.now))
 			b.Entities[p[0]] = e
 		}
+	case l.Kind == "row" && l.Good >= loopDeep: // Had it out and made up: the irritation that started it is spent, so it isn't had out again.
+		for _, who := range []string{id, other} {
+			e := b.Entities[who]
+			e.Irritated, e.IrritatedFade = 0, 0
+			b.Entities[who] = e
+		}
+	case l.Kind == "row":
+		b.letOffSteam(id) // Said, if not settled: some of the steam is gone.
 	}
 }
 

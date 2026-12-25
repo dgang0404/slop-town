@@ -60,6 +60,12 @@ func TestEmojisForHowALineLands(t *testing.T) {
 		{joke, func(e *SpatialEntity) {
 			e.Pleased, e.PleasedFade, e.Mood, e.MoodFade = 1, b.pleasedStepFor(listener), -maxMood, b.moodStepFor(listener, -maxMood)
 		}, "emoji_wan"},
+		// A check answered with a stop: no face at all, however they feel.
+		{Exchange{Words: "Are you all right?", Reply: "Let's stop.", Delivery: "stop", Statement: SpeechLine{Topic: "check", Intent: closeIntent, Tone: "plain"}},
+			func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 1, b.pleasedStepFor(listener) }, ""},
+		// Asked how they are, and not good: glad to be asked, but no beam.
+		{Exchange{Words: "How are you holding up?", Reply: "Not so good, to be honest.", Condition: needsSeat, Statement: checkInQuestion},
+			func(e *SpatialEntity) { e.Pleased, e.PleasedFade = 1, b.pleasedStepFor(listener) }, "emoji_wan"},
 	} {
 		c := *b
 		c.Entities = maps.Clone(b.Entities)

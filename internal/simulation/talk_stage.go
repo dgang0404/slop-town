@@ -25,6 +25,7 @@ type TalkStage struct {
 	Mood   int    // The townsperson's mood, -3 to 3.
 	Drawn  int    // How drawn to each other they are, 1 to 10; 0 leaves it.
 	Row    bool   // They fell out yesterday.
+	Cross  bool   // The player is cross, as at being told something that wasn't so: enough to have it out (a row, loops.go).
 	Pair   bool   // Two townsfolk off work who talk to each other, with the player standing by: the second came out to see the first and has just found them (seek.go).
 	// Strangers: the two have never met. Someone who isn't family, a friend
 	// or a regular of the player's, and neither knows the other from before;
@@ -86,7 +87,11 @@ type StagedTalk struct {
 	Coworker     bool   // At work with the player, not only at their own work.
 }
 
-var errNobodyToStage = errors.New("nobody there fits the scene")
+// crossSteps is how cross a scene that wants it makes the player.
+const crossSteps = 2
+
+// ErrNobodyToStage is a scene nobody there fits, at that hour.
+var ErrNobodyToStage = errors.New("nobody there fits the scene")
 
 // StageTalk sets a scene up. It changes the town, as a test does.
 func (c *Coordinator) StageTalk(st TalkStage) (StagedTalk, error) {
@@ -100,7 +105,15 @@ func (c *Coordinator) StageTalk(st TalkStage) (StagedTalk, error) {
 		return staged, err
 	}
 	c.town.setNature(c.town.playerID(), st.Player)
+	if st.Cross {
+		p := c.town.Entities[c.town.playerID()]
+		c.town.irritate(&p, c.town.playerID(), crossSteps)
+		c.town.Entities[c.town.playerID()] = p
+	}
 	c.town.setNature(staged.With, st.Them)
+	if staged.Second != "" {
+		c.town.setNature(staged.Second, st.Them) // Two of a kind, in a scene of two townsfolk.
+	}
 	if len(st.Past) == 0 {
 		return staged, err
 	}
@@ -122,8 +135,8 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		if st.Pair && (!b.isTownsfolk(id) || b.residentBusy(id, b.now) || e.PausedUntil > b.now || b.onShift(id)) {
 			return false // Free to stop for a word, and not at work (small_talk.go).
 		}
-		if st.Strangers && (b.isFamily(id, player) || e.Bonds[player].Rank > 0 || b.Entities[player].Bonds[id].Rank > 0 || b.regulars(id, player) || b.introducedTo(id, player) || b.introducedTo(player, id)) {
-			return false // Someone they'd know however the town began.
+		if st.Strangers && (!b.isTownsfolk(id) || b.isFamily(id, player) || e.Bonds[player].Rank > 0 || b.Entities[player].Bonds[id].Rank > 0 || b.regulars(id, player) || b.introducedTo(id, player) || b.introducedTo(player, id)) {
+			return false // Someone they'd know however the town began, or staff off shift, who take no turns to give their name.
 		}
 		if st.OffWork && (b.onShift(id) || b.residentBusy(id, b.now) || b.workplaceOf(id) == nil || b.workplaceOf(id) == work) {
 			return false
@@ -143,7 +156,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		if _, door := b.doorAt(e.Placement.Cell); door {
 			return false // In a doorway, where a closed door would stop the talk's sound.
 		}
-		kind := b.placeKind(e.Placement.Cell)
+		kind := b.stageKind(e.Placement.Cell)
 		switch st.Where {
 		case "": // Anywhere but someone's home.
 			return kind != PlaceHome
@@ -158,7 +171,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 			return z != nil && e.Placement.Cell.FloorID == z.FloorID
 		case "work": // A coworker on shift, or with no work of their own, someone at theirs.
 			theirs := b.workplaceOf(id)
-			return theirs != nil && (work == nil || theirs == work) && kind == theirs.Kind && kind != PlaceStreet
+			return theirs != nil && (work == nil || theirs == work) && b.placeKind(e.Placement.Cell) == theirs.Kind && kind != PlaceStreet
 		}
 		return kind == st.Where
 	}
@@ -169,10 +182,10 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		}
 	}
 	if len(found) == 0 {
-		return StagedTalk{}, errNobodyToStage
+		return StagedTalk{}, ErrNobodyToStage
 	}
 	with := found[st.Pick%len(found)]
-	staged := StagedTalk{With: with, Where: b.placeKind(b.Entities[with].Placement.Cell)}
+	staged := StagedTalk{With: with, Where: b.stageKind(b.Entities[with].Placement.Cell)}
 	staged.Coworker = st.Where == "work" && work != nil && b.workplaceOf(with) == work
 	if st.Where == "field" {
 		staged.Where = "field" // The field lies along a street.
@@ -187,11 +200,11 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 			}
 		}
 		if second == "" {
-			return StagedTalk{}, errNobodyToStage
+			return StagedTalk{}, ErrNobodyToStage
 		}
 		next, ok := b.besideSquare(at, nil)
 		if !ok {
-			return StagedTalk{}, errNobodyToStage
+			return StagedTalk{}, ErrNobodyToStage
 		}
 		b.putForTalk(second, next)
 		staged.Second = second
@@ -211,7 +224,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		b.Entities[second] = e
 		mine, ok := b.besideSquare(at, []CellPosition{next})
 		if !ok {
-			return StagedTalk{}, errNobodyToStage
+			return StagedTalk{}, ErrNobodyToStage
 		}
 		b.putForTalk(player, mine)
 		b.comfortable(player, with, second)
@@ -219,7 +232,7 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 	}
 	mine, ok := b.besideSquare(at, nil)
 	if !ok {
-		return StagedTalk{}, errNobodyToStage
+		return StagedTalk{}, ErrNobodyToStage
 	}
 	b.putForTalk(player, mine)
 	b.comfortable(player, with)
@@ -424,4 +437,14 @@ func (b *Town) stageOthers(player, with string) []string {
 		out = append(out, id)
 	}
 	return out
+}
+
+// stageKind is the kind of place, with the town's own workplace named for
+// what it is: in a town whose gathering place is its pub, that's a pub.
+func (b *Town) stageKind(at CellPosition) string {
+	kind := b.placeKind(at)
+	if at.FloorID == b.InteriorID && (kind == PlaceInside || kind == "workplace") {
+		return b.workplaceKind()
+	}
+	return kind
 }

@@ -232,3 +232,19 @@ func TestTownsfolkListenForWildlife(t *testing.T) {
 		}
 	}
 }
+
+// Watching an owl reads "an owl", and a wren "a wren".
+func TestAnOwlIsWatched(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	me, other := b.playerID(), b.TownsfolkID(1)
+	withTraits(b, me, func(e *SpatialEntity) { e.Asleep = false })
+	withTraits(b, other, func(e *SpatialEntity) { e.Asleep = false })
+	moveTo(b, other, b.Entities[me].Placement)
+	for kind, want := range map[string]string{"owl": "watch an owl.", "wren": "watch a wren."} {
+		line := b.wildSeenBy(me, Event{Kind: "wildlife_seen", ActorID: other, Payload: EventPayload{Body: kind}})
+		if !strings.HasSuffix(line, want) {
+			t.Fatalf("%q, not ending %q", line, want)
+		}
+	}
+}

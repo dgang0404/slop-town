@@ -10,7 +10,7 @@ import (
 var deliveries = []string{"gently", "bluntly", "teasing"}
 
 func toneIDs() []string {
-	ids := []string{"tone-welcomed", "tone-bristled"}
+	ids := []string{"tone-welcomed", "tone-welcomed-low", "tone-bristled"}
 	for _, tone := range deliveries {
 		ids = append(ids, "tone-"+tone)
 		for _, key := range []string{"check", "news", "help", "mind", "work"} {
@@ -82,6 +82,9 @@ func (b *Town) toneReception(speaker, listener, tone string, words int) string {
 	if speaker == listener || a.Kind != Actor || e.Kind != Actor {
 		return ""
 	}
+	if day, fell := e.Rows[speaker]; fell && day == townDay(b.now) {
+		return "bristled" // Fallen out today: no question is welcome (loops.go).
+	}
 	ease := e.Mood + e.Trust[speaker] - e.Irritated
 	if b.likes(listener, speaker) {
 		ease += e.Warm
@@ -123,13 +126,17 @@ func (b *Town) deliver(effect *spatialEffect, c DialogueChoice) {
 			Note(TraceNote{Kind: "words", Text: fmt.Sprintf("%s → %s: the words count %+d", b.Entities[speaker].Name, b.Entities[listener].Name, fit)})
 		}
 		x.Reception = b.toneReception(speaker, listener, x.Delivery, fit)
-		x.Gesture = b.lineAt("tone-"+x.Reception, "", nil, wordMoment{person: listener, key: speaker, tick: b.now})
+		gesture := "tone-" + x.Reception
+		if x.Reception == "welcomed" && b.feelsLow(b.Entities[listener]) {
+			gesture = "tone-welcomed-low" // Glad to be asked, but in no mood to beam (owner: "the best fit").
+		}
+		x.Gesture = b.lineAt(gesture, "", nil, wordMoment{person: listener, key: speaker, tick: b.now})
 	}
 	if x.AskedFor != "" { // Someone else answered first: say so, as chimeIn did.
 		effect.message = b.askChimeMessage(speaker, x.AskedFor, listener, x.Words, x.Reply)
 		return
 	}
-	effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
+	effect.message = b.dialogueMessage(*x, b.Entities[listener].Name) + b.heldNote(*x, listener)
 }
 
 func (b *Town) speak(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {

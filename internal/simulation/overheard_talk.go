@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "strings"
+
 // Talk overheard (docs/plans/rich-talk.md, "a busier town", piece 3; owner,
 // 22 December 2026: more said aloud, to overhear). When two others talk
 // within earshot, whoever is near hears their words, as anyone standing there
@@ -11,7 +13,7 @@ package simulation
 
 const overheardMost = 2 // Exchanges overheard told in one turn.
 
-var overheardIDs = []string{"talk-overheard", "talk-overheard-reply"}
+var overheardIDs = []string{"talk-overheard", "talk-overheard-reply", "talk-overheard-quiet"}
 
 // talkHeard is what the listener hears of two others talking nearby, or nothing.
 func (b *Town) talkHeard(listener string, e Event) string {
@@ -33,5 +35,27 @@ func (b *Town) talkHeard(listener string, e Event) string {
 	if reply != "" {
 		line += " " + b.fillPhrase("talk-overheard-reply", capitalized(other)+" answers, “"+reply+"”", map[string]string{"other": capitalized(other), "reply": reply})
 	}
-	return line
+	return line + b.loopHeard(x, who, other)
+}
+
+// loopHeard is the rest of a loop two townsfolk talk through, as it's
+// heard: each line and answer, but only that they talk quietly a while when
+// it's a heart-to-heart or comfort, which isn't said for the room.
+func (b *Town) loopHeard(x Exchange, who, other string) string {
+	if !loopLine(x.Statement) || x.Loop[0] == "" {
+		return ""
+	}
+	kind, _, _ := strings.Cut(strings.TrimPrefix(x.Statement.Topic, loopTopic), "/")
+	vars := map[string]string{"who": who, "other": other}
+	if kind == "heart" || kind == "comfort" {
+		return " " + b.fillPhrase("talk-overheard-quiet", who+" and "+other+" talk quietly a while.", vars)
+	}
+	heard := ""
+	for i := 0; i+1 < len(x.Loop) && x.Loop[i] != ""; i += 2 {
+		heard += "\n" + b.fillPhrase("talk-overheard", who+" says to "+other+", “"+x.Loop[i]+"”", map[string]string{"who": who, "other": other, "words": x.Loop[i]})
+		if x.Loop[i+1] != "" {
+			heard += " " + b.fillPhrase("talk-overheard-reply", capitalized(other)+" answers, “"+x.Loop[i+1]+"”", map[string]string{"other": capitalized(other), "reply": x.Loop[i+1]})
+		}
+	}
+	return heard
 }

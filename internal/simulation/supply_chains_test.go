@@ -78,10 +78,15 @@ func TestSupplyChainsBreak(t *testing.T) {
 	for seed := int64(1); seed <= 60 && len(found) < 3; seed++ {
 		c := townWith(t, seed, TownLarge, 0, -1, nil)
 		var chain supplyChain
-		for _, ch := range c.town.supplyChainsOn(1) {
-			// A carrier on a day off never sets out. To exercise dropping
-			// the parcel, find a round they are scheduled to walk.
-			if ch.broken == breakDropped && c.town.offWork(ch.carrier, 1) {
+		rounds := c.town.supplyChainsOn(1)
+		for _, ch := range rounds {
+			// A carrier on a day off never sets out, and one with another
+			// round may still be on it. To exercise dropping the parcel,
+			// find a round they are free to walk.
+			others := slices.ContainsFunc(rounds, func(o supplyChain) bool {
+				return o.carrier == ch.carrier && o.customer.FloorID != ch.customer.FloorID
+			})
+			if ch.broken == breakDropped && (c.town.offWork(ch.carrier, 1) || others) {
 				continue
 			}
 			if ch.broken != "" && !found[ch.broken] && ch.minute < 14*60 {

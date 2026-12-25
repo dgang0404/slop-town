@@ -169,6 +169,7 @@ INSERT INTO pattern VALUES
  ('words-gk_brief_again','Hi again.|Hello again.|You again. Hi.|Oh, hi again.|Hiya again.'),
  ('words-gk_friendly','a friendly face|someone I know|a face I like|a bit of company|someone to chat to'),
  ('words-held_lead','Sorry, miles away.|Sorry, I was thinking.|Oh, sorry. You asked how I was.|Sorry, where was I? You asked how I am.|To answer you:|Sorry, I drifted off.|Forgive me, I was miles off.|Sorry, it took me a moment.|You asked how I was. Well,|Sorry, I''m slow today.'),
+ ('words-told_again_lead','As I said:|Like I told you:|Only what I said before:|Same as I said:|I told you already:|Nothing new. As I said:'),
  ('words-seek_owed_open','There you are.|I was hoping I''d find you.|Have you got a minute?|I''ve been looking for you.|Oh, good, I found you.|I hoped you''d be here.|Can I stop you a minute?|There you are at last.|Just the person.|I came to find you.'),
  ('words-seek_sorry_open','Have you got a minute?|Could I have a word?|I was hoping I''d find you.|There you are.|Can we talk?|I came to find you.|Have you a moment?|I''ve been looking for you.|Can I stop you a minute?|I hoped you''d be here.'),
  ('words-st_hello','Oh. Hello.|Hello.|Ah. Hello.|Oh, it''s you. Hello.|Hello, then.|Oh. Hi.|Right. Hello.|Hello. I didn''t think you''d stop.|Hi. I wasn''t sure you''d want to talk.|Oh. Hello again.|Hello. This is a bit awkward.|Hi. Are we speaking, then?|Hello. Are we all right?|Oh. Hi. I''ve been thinking about the other day.|Hello. I wasn''t sure what to say to you.|Hi. It''s been a funny few days.'),
@@ -196,7 +197,7 @@ INSERT INTO pattern VALUES
  ('words-dm_play','play dominoes|have a game of dominoes|knock a few dominoes about|set out the dominoes'),
  ('words-pk_sit','I''ll sit.|Deal me in.|Pull up a chair for me.|Count me in.'),
  ('words-pf_there','be there|come|be in the crowd|make sure of it'),
- ('words-rt_help','help with|do|lend a hand with|take off their hands'),
+ ('words-rt_help','help with|do|lend a hand with|take off {their} hands'),
  ('words-rt_hand','lend a hand|help|pitch in|muck in'),
  ('words-wo_walk','walk out|step out|go walking out|come walking out'),
  ('words-af_spare','spare something to eat|spare a bite|spare anything at all|spare a crust'),
@@ -233,7 +234,7 @@ INSERT INTO pattern VALUES
  -- Emojis, for how a line lands (emoji.go, owner 21 December 2026). The terminal's switch leaves them out.
  ('words-emoji_laugh','😂|😄|🤣|😆|😁|😃|😀'),
  ('words-emoji_smile','🙂|😊|😌|😀|😃'),
- ('words-emoji_wan','🙂|😌'),
+ ('words-emoji_wan','😌'),
  ('words-emoji_cross','😠|😤|😒|🙄|😡|😑|😣|👿'),
  ('words-emoji_blush','😳|😅|😬|🙈|😖'),
  ('words-emoji_sigh','😔|😞|😟|😕|😢|😓|😥'),
@@ -250,7 +251,7 @@ INSERT INTO pattern VALUES
  ('words-face_fond','ʕっ•ᴥ•ʔっ|(✿ ♡‿♡)|(｡♡‿♡｡)|(◍•ᴗ•◍)❤|(♡ω♡ ) ~♪|♡(> ਊ <)♡|( ˘ ³˘)♥|(灬º‿º灬)♡|(人 •͈ᴗ•͈)|ʕ·ᴥ·ʔ|ʕ ꈍᴥꈍʔ|(ᵔᴥᵔ)|ฅ^•ﻌ•^ฅ|/ᐠ｡ꞈ｡ᐟ\\|V●ᴥ●V|U^ｪ^U|▼・ᴥ・▼|(◕ᴥ◕)|Ꮚ˘ ꈊ ˘ Ꮚ|(´・(oo)・｀)|(=｀ェ´=)'),
  ('words-face_hug','(づ｡◕‿‿◕｡)づ|༼ つ ◕‿◕ ༽つ|(づ￣ ³￣)づ|(⊃｡•́‿•̀｡)⊃|(っ.❛ ᴗ ❛.)っ|⊂(・▽・⊂)|╰(＾3＾)╯|⊂(◉‿◉)つ|╰(⸝⸝⸝´꒳`⸝⸝⸝)╯|ʕっ•ᴥ•ʔっ'),
  ('words-face_shrug','¯\\_(ツ)_/¯|┐( ˘_˘)┌|┐(´ー｀)┌|╮(. ❛ ᴗ ❛.)╭|┐( ∵ )┌|乁( •_• )ㄏ|¯\\(°_o)/¯|╮(＾▽＾)╭|乁\| ･ 〰 ･ \|ㄏ|┐(‘～`;)┌|乁 ˘ o ˘ ㄏ|¯\\_(⊙_ʖ⊙)_/¯|乁[ ◕ ᴥ ◕ ]ㄏ|┐(´(エ)｀)┌|¯\\_༼ •́ ͜ʖ •̀ ༽_/¯'),
- ('words-emoji_surprise','😮|😲|😯|🙀'),
+ ('words-emoji_surprise','😮|😲|😯'),
  ('words-face_surprise','(･o･;)|(゜o゜;|(・o・)|w(°ｏ°)w|(☉｡☉)!|＼(°o°)／|ヽ((◎д◎))ゝ|(@_@)|✧\\(>o<)ﾉ✧|ヽ(｡◕o◕｡)ﾉ.|ヾ(*’Ｏ’*)/|＼(◎o◎)／|щ(゜ロ゜щ)|⋋✿ ⁰ o ⁰ ✿⋌|ヽ༼⁰o⁰；༽ノ|⊙.☉|(ﾉﾟ0ﾟ)ﾉ~|(⑉⊙ȏ⊙)|(‘◉⌓◉’)|(ʘᗩʘ’)|O_o|:-O|(✿☉｡☉)|(´⊙ω⊙`)！|⊙﹏⊙|(⊙_◎)|(●__●)'),
  ('words-emoji_shrug','🤷|😐|😶'),
  -- A Midwest speaker's spelling and everyday words (region.go): phrases first.
@@ -266,7 +267,7 @@ INSERT INTO pattern VALUES
  ('words-nn_working','working|busy|at work all day|run off my feet|too busy to hear anything'),
  ('words-nn_brief','Not much.|Not a lot.|Nothing much.|Not really.|Nope.|Nah, nothing.'),
  ('words-nn_none','Nothing.|Nothing at all.|Not a thing.|Nothing new.|Nothing, no.'),
- ('words-nn_know','know|know of|''ve heard|can think of'),
+ ('words-nn_know','know|know of|have heard|can think of'),
  ('words-nn_curt','No. Nothing.|Nothing.|No.|Nope. Nothing.|Not a thing.'),
  ('words-ci_curt','Fine.|Alive.|Well enough.|Could be worse.|Fine. Why?'),
  ('words-ci_brief','All right.|Fine.|Okay.|Not bad.|Can''t complain.|Good, thanks.'),
@@ -346,3 +347,10 @@ INSERT INTO pattern VALUES
  ('words-ws_there','over there|that way|over to the spot|across'),
  ('words-ws_already','already|standing|right'),
  ('words-ws_spot','spot|square|place');
+
+-- Tonight's show, talked over by two who saw it (show_talk.go). {name} is
+-- whoever took the stage.
+INSERT INTO pattern VALUES
+ ('words-show_talk_ask','What did you make of the show?|Wasn''t that something, the show?|What did you think of {name} up there?|Did you enjoy the act?|How did you find tonight''s show?|What did you make of {name}?|Well? The show?|Did {name} win you over?'),
+ ('words-show_talk_well','Wonderful. I haven''t laughed like that in ages.|{name} had the whole room.|I''d come back tomorrow for that.|The timing was perfect.|Best night out in a long while.|I didn''t want it to end.|{name} was on form tonight.|I''m still smiling.'),
+ ('words-show_talk_badly','It didn''t quite come off, did it?|Poor {name}. Some nights it doesn''t go.|I''ve seen {name} do better.|Not their night, was it?|The room never warmed up.|I felt for {name}, honestly.|It dragged a bit.|Well, they tried.');

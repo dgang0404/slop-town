@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Staging a talk puts the player beside someone awake and out of their
 // home, and sets how the two feel both ways; a pair stand together with
@@ -81,4 +84,49 @@ func near(a, z CellPosition) int {
 		return -1
 	}
 	return max(a.X-z.X, z.X-a.X) + max(a.Y-z.Y, z.Y-a.Y)
+}
+
+// A town whose gathering place is its pub has a pub to stage a talk in,
+// though the pub isn't one of its shops.
+func TestTheTownsOwnPubIsAPub(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	b := c.town
+	b.InteriorKind = "pub"
+	for i := range b.Businesses {
+		if b.Businesses[i].Kind == "pub" {
+			b.Businesses[i].Kind = "tea-room" // Only the gathering place is a pub here.
+		}
+	}
+	at := CellPosition{FloorID: b.InteriorID, X: 1, Y: 1}
+	if b.stageKind(at) != "pub" {
+		t.Fatal("the town's pub is", b.placeKind(at), b.stageKind(at))
+	}
+}
+
+// Two strangers swap names: told the player's, the townsperson gives theirs.
+func TestNamesAreSwapped(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	waitUntilTick(t, c, 300)
+	met, err := c.StageTalk(TalkStage{Where: PlaceStreet, Strangers: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.town.isTownsfolk(met.With) {
+		t.Fatal("a stranger staged who takes no turns of their own:", met.With) // As the clerk, off shift (cast_homes.go).
+	}
+	me := c.town.playerID()
+	r := c.Submit(me, spatialProposal(c, "intro", ActionIntroduce, ActionArgs{Target: met.With}))
+	if r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	back := strings.Contains(r.Message, "to you")
+	for n := 0; n < introBackWithin && !back; n++ {
+		r = c.Submit(me, spatialProposal(c, "wait-"+string(rune('a'+n)), ActionWait, ActionArgs{}))
+		back = strings.Contains(r.Message, "to you")
+	}
+	if !back || !c.town.introducedTo(me, met.With) {
+		t.Fatal("told the player's name, they didn't give theirs:", r.Message)
+	}
 }

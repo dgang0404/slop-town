@@ -274,6 +274,13 @@ func (b *Town) applyPromises(primary Event, events []Event, clock *Timeline) ([]
 			case here[them]:
 				b.trustMore(me, them)
 				b.warmTo(me, them)
+				if b.isTownsfolk(me) { // Met as promised: they come over and keep the other company a while, as on a visit (seek.go).
+					e := b.Entities[me]
+					day := townDay(tick)
+					e.Outing, e.OutingDay, e.VisitedDay = seekPrefix+them, day, day
+					e.VisitUntil = tick + 1 + b.visitLength(me, day)
+					b.Entities[me] = e
+				}
 			default:
 				verdict, line, fallback = "broken", "promise-broken", "You waited, but {who} didn't come."
 				b.trustLess(me, them, 1)
