@@ -82,6 +82,9 @@ func (b *Town) toneReception(speaker, listener, tone string, words int) string {
 	if speaker == listener || a.Kind != Actor || e.Kind != Actor {
 		return ""
 	}
+	if day, fell := e.Rows[speaker]; fell && day == townDay(b.now) {
+		return "bristled" // Fallen out today: no question is welcome (loops.go).
+	}
 	ease := e.Mood + e.Trust[speaker] - e.Irritated
 	if b.likes(listener, speaker) {
 		ease += e.Warm
