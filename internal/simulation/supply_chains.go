@@ -60,7 +60,7 @@ import (
 // same rule as the carrier.
 
 var supplyChainPhraseIDs = []string{"chain-ran-short", "chain-never-came", "chain-not-yet", "chain-waiting", "chain-better-way",
-	"help-ask-chain", "task-open-chain", "task-done-chain"}
+	"help-ask-chain", "help-ask-carry", "task-open-chain", "task-done-chain"}
 
 // deliveryWant starts the want of a request for a delivery that hasn't come;
 // the goods follow.
@@ -171,11 +171,12 @@ type Delivery struct {
 	Carrier string
 	To      string // The business's floor.
 	Until   int64
-	DropAt  int64  `json:",omitempty"` // On a bad day, the tick from when the carrier drops it in the street.
-	Dropped bool   `json:",omitempty"` // It was dropped, and lies where it fell or is in someone else's hands.
-	Waiting bool   `json:",omitempty"` // Set aside at the supplier for a carrier who's late or off: anyone may take it.
-	Helper  string `json:",omitempty"` // A townsperson who offered to fetch it (chain_helpers.go).
-	Stopped bool   `json:",omitempty"` // Whether its carrier stops for a word there has been decided (shift_moments.go).
+	DropAt  int64    `json:",omitempty"` // On a bad day, the tick from when the carrier drops it in the street.
+	Dropped bool     `json:",omitempty"` // It was dropped, and lies where it fell or is in someone else's hands.
+	Waiting bool     `json:",omitempty"` // Set aside at the supplier for a carrier who's late or off: anyone may take it.
+	Asked   []string `json:",omitempty"` // Asked by the supplier's keeper to carry it (trusted_carrier.go).
+	Helper  string   `json:",omitempty"` // A townsperson who offered to fetch it (chain_helpers.go).
+	Stopped bool     `json:",omitempty"` // Whether its carrier stops for a word there has been decided (shift_moments.go).
 }
 
 // Shortage is a business that went without its delivery today, or a
@@ -491,7 +492,7 @@ func (b *Town) supplyRounds(tick int64) {
 		switch {
 		case takenIn:
 			b.broughtIn(holder, d.Carrier) // Counted on (job_chain.go).
-			b.makeGone(d.Item) // Taken in by whoever works there, and into the day's work.
+			b.makeGone(d.Item)             // Taken in by whoever works there, and into the day's work.
 			if bz := b.businessOn(d.To); bz != nil {
 				b.restock(bz, day) // And onto the counter, paid for (shops.go).
 			}
@@ -524,7 +525,8 @@ func (b *Town) supplyRounds(tick int64) {
 		}
 		waiting := slices.IndexFunc(b.Deliveries, func(d Delivery) bool { return d.Item == id && d.Waiting })
 		if waiting >= 0 {
-			b.lendHands(&b.Deliveries[waiting], day) // chain_helpers.go
+			b.lendHands(&b.Deliveries[waiting], day)  // chain_helpers.go
+			b.askTrusted(&b.Deliveries[waiting], day) // trusted_carrier.go
 		}
 		if c.broken == breakShort && minute == c.minute {
 			// The source ran short: its people know from when it would have gone.

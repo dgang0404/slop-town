@@ -163,6 +163,9 @@ func (b *Town) questBy(giver string) (int, bool) {
 // helpReply is how listener answers someone asking if they can help, and the
 // quest it tells them about, if any.
 func (b *Town) helpReply(speaker, listener string) (reply, quest string) {
+	if reply, quest := b.carryAsk(speaker, listener); reply != "" {
+		return reply, quest // A supplier short of a carrier (trusted_carrier.go).
+	}
 	i, ok := b.questBy(listener)
 	if !ok {
 		return b.phrase("help-no", "Not right now, thanks."), ""
@@ -204,6 +207,9 @@ func (b *Town) noteRequest(event Event) {
 		return
 	}
 	i, ok := b.questBy(event.Payload.Target)
+	if j := slices.IndexFunc(b.Quests, func(q Quest) bool { return q.ID == x.Request }); j >= 0 {
+		i, ok = j, true // Asked on another's behalf (trusted_carrier.go).
+	}
 	if !ok || slices.Contains(b.Quests[i].Told, event.ActorID) {
 		return
 	}
