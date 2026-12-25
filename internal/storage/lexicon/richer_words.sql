@@ -464,7 +464,7 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('phrase','a-hand','an extra pair of hands'),('phrase','opens','softens, and stands a bit easier'),
  ('phrase','closes','gives a tight little smile');
 INSERT INTO slot_word VALUES
- ('phrase','opens','laughs out loud','{"nature":"outgoing"}'),('phrase','opens','gives a small, real smile','{"nature":"introverted"}'),
+ ('phrase','opens','brightens all over','{"nature":"outgoing"}'),('phrase','opens','gives a small, real smile','{"nature":"introverted"}'),
  ('phrase','opens','beams','{"nature":"warm"}'),('phrase','opens','almost smiles','{"nature":"prickly"}'),
  ('phrase','closes','says nothing for a moment','{"nature":"introverted"}'),('phrase','closes','raises both eyebrows','{"nature":"outgoing"}'),
  ('phrase','closes','looks a little hurt','{"nature":"warm"}'),('phrase','closes','snorts','{"nature":"prickly"}');
