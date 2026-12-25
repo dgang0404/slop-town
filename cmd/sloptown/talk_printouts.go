@@ -109,7 +109,8 @@ var talkScenes = []talkScene{
 	{"xxx-a-night-out", "A night out", 21,
 		simulation.TalkStage{Where: "night", Free: true, Liking: 7, Mood: 2, Player: simulation.Nature{Outgoing: 8}, Them: simulation.Nature{Outgoing: 8}, Past: []string{simulation.PastComic}},
 		[]string{"listen", "talk", "say ~greet/", "talk", "say? ~personal/thread/", "talk", "say? ~joke/", "talk", "open tale|catch|plan 3", "talk", "say? ~ask/news/", "talk", "say? ~ask_about/town", "talk", "open flirt|tease|plan 3", "talk", "say? ~personal/walk-ask", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, []string{"clubs"}, 0},
-	{"xxx-the-show", "A night at the show", 19,
+	// From six, before the act: it goes on between half six and half seven.
+	{"xxx-the-show", "A night at the show", 18,
 		simulation.TalkStage{Where: "stage", Free: true, Liking: 6, Mood: 1, Them: simulation.Nature{Outgoing: 7}},
 		[]string{"talk", "say Greet", "listen", "until? takes the stage", "talk", "say? ~personal/show-talk", "talk", "say? ~ask/news/", "talk", "say? ~personal/thread/", "talk", "open gossip|catch|tale 3", "talk", "open tease|tale|gossip 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, []string{"burlesque"}, 0},
 	{"xxx-rough-talk", "Rough talk between two, alone", 19,
