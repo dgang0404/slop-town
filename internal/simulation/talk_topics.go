@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -149,11 +150,18 @@ func (b *Town) answerAbout(listener, asker, about string) (string, uint64) {
 // who knows, keeping it back on a day their denying side shows, says they
 // know nothing (step 4; lies_told.go).
 func (b *Town) answerAboutOrDeny(listener, asker, about string) (string, uint64, bool) {
-	words, source := b.toldOf(listener, asker, about, -1)
+	words, source, worth := b.toldOfWorth(listener, asker, about, -1)
 	name := b.Entities[about].Name
+	if family := b.familyAnswer(listener, about); family != "" && !worth {
+		return family, 0, false // Nobody says they hardly know their own brother.
+	}
 	none := strings.ReplaceAll(b.phrase("reply-ask-about-none", "I don't know much about {name}."), "{name}", name)
 	if words == "" {
 		return none, 0, false
+	}
+	if !worth {
+		// Only seen about: someone sitting down is nothing to tell of them.
+		words, source = b.fillPhrase("reply-ask-about-seen", "Not much. I've seen "+b.pronounObject(about)+" about.", map[string]string{"them": b.pronounObject(about), "key": listener + "/" + about}), 0
 	}
 	if b.tellsAbout(listener, asker, about) {
 		return words, source, false
@@ -233,7 +241,7 @@ func (b *Town) keepsBack(listener, name string) string {
 // keepBackPlain are the plain words, for a town saved before the lists came.
 var keepBackPlain = map[string]string{"refuse": "I'd rather not say.", "dodge": "I couldn't really say.", "ask_back": "Why do you want to know?", "change": "Never mind {name}. How are you keeping?"}
 
-var keepBackIDs = []string{"words-answer_refuse", "words-answer_dodge", "words-answer_ask_back", "words-answer_change"}
+var keepBackIDs = []string{"reply-ask-about-seen", "words-answer_seen", "reply-ask-about-kin", "reply-ask-about-home", "words-answer_kin", "words-answer_home", "words-answer_refuse", "words-answer_dodge", "words-answer_ask_back", "words-answer_change"}
 
 // byName matches a line that names its topic, as typed, to one on offer:
 // asking about that person, or the first (the most telling) thing to tell of
@@ -253,4 +261,43 @@ func (b *Town) byName(choices []DialogueChoice, line SpeechLine) (SpeechLine, bo
 		return c.Line, true
 	}
 	return line, false
+}
+
+// familyAnswer is what someone says of their own family when asked about
+// them with nothing to tell: who they are to them. "" for anyone else.
+func (b *Town) familyAnswer(listener, about string) string {
+	l, a := b.Entities[listener], b.Entities[about]
+	if listener == about || a.Kind != Actor {
+		return ""
+	}
+	he := b.pronounSubject(about)
+	pick := func(male, female string) string {
+		switch he {
+		case "he":
+			return male
+		case "she":
+			return female
+		}
+		return ""
+	}
+	rel := ""
+	switch {
+	case l.Partner == about && l.Married:
+		rel = pick("husband", "wife")
+	case l.Partner == about:
+		rel = "partner"
+	case slices.Contains(l.Parents, about):
+		rel = pick("father", "mother")
+	case slices.Contains(a.Parents, listener):
+		rel = pick("son", "daughter")
+	case len(l.Parents) > 0 && slices.ContainsFunc(l.Parents, func(p string) bool { return slices.Contains(a.Parents, p) }):
+		rel = pick("brother", "sister")
+	case !b.isFamily(listener, about):
+		return ""
+	}
+	vars := map[string]string{"name": a.Name, "them": b.pronounObject(about), "rel": rel, "key": listener + "/" + about}
+	if rel == "" {
+		return capitalize(b.fillPhrase("reply-ask-about-home", "{name}? That's family.", vars))
+	}
+	return capitalize(b.fillPhrase("reply-ask-about-kin", "{name}? That's my {rel}.", vars))
 }

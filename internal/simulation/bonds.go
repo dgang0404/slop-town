@@ -29,6 +29,7 @@ type Bond struct {
 	SawDay                                                         int64  `json:",omitempty"` // The day of that remark: one a day at most.
 	ViewOf, ViewKind                                               string `json:",omitempty"` // A view of someone this one was given today, to agree with or not (views.go).
 	ViewDay                                                        int64  `json:",omitempty"`
+	ShowTalked                                                     int64  `json:",omitempty"` // The day of the show they last talked over (show_talk.go).
 	ThankedFor                                                     uint64 `json:",omitempty"` // The last thing this one told the other that was thanked for (thanks.go).
 }
 

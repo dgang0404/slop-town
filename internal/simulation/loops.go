@@ -101,7 +101,7 @@ type Haggled struct {
 // loopOrder is the order loops are offered in.
 var loopOrder = []string{"comfort", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "plan", "debate", "row", "bye"}
 
-var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no",
+var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no", "words-h2h_open_no_bright", "words-banter_open_no_bright",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
 	"words-h2h_reassure", "words-h2h_reassure_open", "words-h2h_reassure_guarded", "words-h2h_end", "words-h2h_end_back", "words-h2h_closes",
 	"words-row_fault", "words-row_their_fault", "words-row_open", "words-row_open_yes", "words-row_open_no",
@@ -664,7 +664,11 @@ func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
 		l := &TalkLoop{With: other, Kind: kind, Key: key, Keep: b.loopKeep(kind, id, other), At: b.now}
 		words := b.loopWords(k.words+"open", key, 0, l.Keep)
 		if !b.goesWell(l, id, other, "open") {
-			effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(k.words+"open_no", key, 0, l.Keep)})
+			no := k.words + "open_no"
+			if b.Entities[other].Mood > 0 && b.hasWordList(no+"_bright") {
+				no += "_bright" // Turned down in good spirits: not “I'm not up to it.”
+			}
+			effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(no, key, 0, l.Keep)})
 			effect.entity = e
 			return effect
 		}

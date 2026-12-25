@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Told someone's view of a person, you can agree or say otherwise, the same
 // day, once; agreeing warms them to you.
@@ -74,5 +77,55 @@ func TestToldAboutSomeoneYouCanAskTheirView(t *testing.T) {
 	b.noteMention(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: baker, Dialogue: x}})
 	if _, words := b.followUpLine(player, baker); words != "" {
 		t.Fatalf("told nothing, still offered %q", words)
+	}
+}
+
+// Asked what they know of someone they've only seen sit down, they know
+// them by sight; a fall is worth telling.
+func TestOnlySeenSittingIsNothingToTell(t *testing.T) {
+	t.Parallel()
+	b := fullFeelingsTown(t, 42).town
+	player := b.playerID()
+	baker := workerID(t, b, 0)
+	other := workerID(t, b, 1)
+	b.now = tickAt(1, 600)
+	sat := NotebookEntry{Tick: b.now - 30, SourceSequence: 60, Subject: other, Action: ActionRest}
+	b.Notebooks = map[string][]NotebookEntry{baker: {sat}}
+	if words, source, worth := b.toldOfWorth(baker, player, other, -1); words == "" || source == 0 || worth {
+		t.Fatalf("only seen sitting, told %q (source %d, worth %v)", words, source, worth)
+	}
+	words, source, _ := b.answerAboutOrDeny(baker, player, other)
+	if source != 0 || strings.Contains(words, "sit") {
+		t.Fatalf("asked about someone only seen sitting, said %q (source %d)", words, source)
+	}
+	fell := NotebookEntry{Tick: b.now - 20, SourceSequence: 70, Subject: other, Action: SightFall}
+	b.Notebooks = map[string][]NotebookEntry{baker: {sat, fell}}
+	if _, source, worth := b.toldOfWorth(baker, player, other, -1); source != fell.SourceSequence || !worth {
+		t.Fatalf("seen falling, told source %d, worth %v", source, worth)
+	}
+}
+
+// Asked about their own parent with nothing to tell, someone says who they
+// are to them, never that they hardly know them.
+func TestAskedAboutFamily(t *testing.T) {
+	t.Parallel()
+	b := fullFeelingsTown(t, 42).town
+	player := b.playerID()
+	child, parent := workerID(t, b, 0), workerID(t, b, 1)
+	e := b.Entities[child]
+	e.Parents = []string{parent}
+	b.Entities[child] = e
+	b.now = tickAt(1, 600)
+	b.Notebooks = map[string][]NotebookEntry{}
+	words, source, _ := b.answerAboutOrDeny(child, player, parent)
+	if source != 0 || words == "" || strings.Contains(words, "know much") {
+		t.Fatalf("asked about their own parent, said %q", words)
+	}
+	if got := b.familyAnswer(player, parent); got != "" && !b.isFamily(player, parent) {
+		t.Fatalf("someone not family answered as family: %q", got)
+	}
+	want := map[string]string{"he": "father", "she": "mother"}[b.pronounSubject(parent)]
+	if want != "" && !strings.Contains(words, want) {
+		t.Fatalf("asked about their %s, said %q", want, words)
 	}
 }
