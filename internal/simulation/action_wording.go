@@ -77,7 +77,7 @@ var dialogueRelayPhraseIDs = []string{
 	"overheard-relay-confirm-self", "overheard-relay-confirm-other",
 	"overheard-relay-report-self", "overheard-relay-report-other",
 	"overheard-passed",
-	"overheard-checkin-open", "overheard-account-confirm", "overheard-account-report",
+	"overheard-checkin-open", "overheard-account-confirm", "overheard-account-report", "overheard-no-answer",
 }
 
 var sightingClausePhraseIDs = []string{

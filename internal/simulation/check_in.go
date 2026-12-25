@@ -394,6 +394,9 @@ func (b *Town) overheardAccount(e NotebookEntry, aboutAsker, aboutListener, conf
 		whoAnswered = "you"
 	}
 	said := b.saidOfThemselves(e.Target, state) + "."
+	if e.Condition == "" {
+		said = b.phrase("overheard-no-answer", "I didn't catch the answer.") // Heard asked, not answered.
+	}
 	return b.fillPeoplePhrase("overheard-account-report",
 		"I heard "+whoAsked+" check in on "+whoAnswered+". "+said,
 		map[string]string{"asked": whoAsked, "answered": whoAnswered, "said": said})

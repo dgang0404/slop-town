@@ -41,3 +41,21 @@ func TestNewsToldAgainSaysSo(t *testing.T) {
 		t.Fatal("told again as if new:", again.Reply)
 	}
 }
+
+// A check-in overheard before it was answered is told as asked, with the
+// answer missed, never as an answer with nothing in it.
+func TestAnUnansweredCheckInHeard(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	var others []string
+	for _, id := range b.Residents() {
+		if id != player {
+			others = append(others, id)
+		}
+	}
+	words := b.overheardAccount(NotebookEntry{Subject: others[0], Target: others[1], Action: ActionSpeak, Overheard: true, Open: true}, false, false, false)
+	if !strings.HasSuffix(words, "I didn’t catch the answer.") && !strings.HasSuffix(words, "I didn't catch the answer.") {
+		t.Fatal(words)
+	}
+}
