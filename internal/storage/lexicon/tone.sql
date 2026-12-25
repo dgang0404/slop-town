@@ -15,7 +15,7 @@ INSERT INTO pattern VALUES
  ('tone-gently-work','Could you use {phrase:a-hand} with the work?'),
  ('tone-bluntly-work','What job can I {verb:take} off your hands?'),
  ('tone-teasing-work','Any work for a {adjective:willing} volunteer?'),
- ('tone-welcomed','{phrase:opens}'),('tone-bristled','{phrase:closes}');
+ ('tone-welcomed','{phrase:opens}'),('tone-welcomed-low','{phrase:opens-low}'),('tone-bristled','{phrase:closes}');
 INSERT INTO slot_word(role,list,word) VALUES
  ('adverb','really','really'),('adverb','really','honestly'),
  ('phrase','straight','Tell me straight'),('phrase','straight','Out with it'),('phrase','straight','No hedging'),

@@ -462,7 +462,8 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('phrase','straight','Plain answer'),
  ('verb-ing','plot','hatching'),('verb-ing','survive','coming through'),
  ('phrase','a-hand','an extra pair of hands'),('phrase','opens','softens, and stands a bit easier'),
- ('phrase','closes','gives a tight little smile');
+ ('phrase','closes','gives a tight little smile'),
+ ('phrase','opens-low','looks grateful to be asked'),('phrase','opens-low','lets out a breath'),('phrase','opens-low','nods slowly'),('phrase','opens-low','meets your eyes');
 INSERT INTO slot_word VALUES
  ('phrase','opens','brightens all over','{"nature":"outgoing"}'),('phrase','opens','gives a small, real smile','{"nature":"introverted"}'),
  ('phrase','opens','beams','{"nature":"warm"}'),('phrase','opens','almost smiles','{"nature":"prickly"}'),
