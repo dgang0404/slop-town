@@ -751,6 +751,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		if line.Topic == moreNewsTopic {
 			skip = 1 // Drawn out, they go past what they'd tell first.
 		}
+		worthy := (line.Topic == "news" || line.Topic == moreNewsTopic) && b.hasNewsWorthTelling(listener, speaker)
 		for i := len(entries) - 1; i >= 0; i-- {
 			fact := entries[i]
 			if line.Topic == "hearsay" {
@@ -838,8 +839,11 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			if (line.Topic == "news" || line.Topic == moreNewsTopic) && (fact.Subject == speaker || fact.Target == speaker) {
 				continue // News isn't telling someone what they did themselves (talk_pause.go).
 			}
+			if worthy && newsSighting(fact) && !b.worthTelling(fact) {
+				continue // Someone sitting down isn't news while there's something that is (worth_telling.go).
+			}
 			if (line.Topic == "sounds" && fact.Action == ActionListen) ||
-				((line.Topic == "news" || line.Topic == moreNewsTopic) && fact.Reported == 0 && !fact.rumorNote() && !fact.Aside && !fact.Joined && !fact.Bridged && !fact.Fragment && !fact.Murmur && fact.Action != ActionListen) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
+				((line.Topic == "news" || line.Topic == moreNewsTopic) && newsSighting(fact)) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
 				(fact.Action == ActionIntroduce && fact.Subject == line.Topic) {
 				if skip > 0 {
 					skip--
