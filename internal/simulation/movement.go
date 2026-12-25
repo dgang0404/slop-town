@@ -333,6 +333,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.planDominoes(view.ObserverID, args.Body) // dominoes.go
 	case ActionPitchIn:
 		return b.planPitchIn(view.ObserverID) // shift_moments.go
+	case ActionBank:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-bank-how", "Say how much: bank save 10, or bank take out 10.")
+		}
+		return b.planBank(view.ObserverID, args.Body) // bank.go
 	case ActionKitchen:
 		if args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-kitchen", "The kitchen at the hall isn't serving just now.")

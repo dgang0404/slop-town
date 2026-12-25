@@ -217,7 +217,7 @@ func (b *Town) pay(id string, fund *int64, wage int64) {
 func (b *Town) moneyTotal() int64 {
 	n := b.WorkplaceMoney
 	for _, e := range b.Entities {
-		n += e.Money
+		n += e.Money + e.Savings // bank.go
 	}
 	for _, bz := range b.Businesses {
 		n += bz.Money

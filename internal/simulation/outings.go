@@ -606,6 +606,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		}
 		return act(Proposal{Action: ActionRest}) // At the table, or in a café or a pub: they sit down with whoever's there (table_seats.go).
 	case there && tick < e.VisitUntil && b.outingOpen(place, tick):
+		if effect, ok := b.bankTurn(id, e, place, tick, act); ok {
+			return effect // At the teller's counter (bank.go).
+		}
 		if effect, ok := b.errandBuy(id, e, place, tick, act); ok {
 			return effect // Something bought while they're there (lunch_out.go).
 		}
@@ -656,6 +659,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if place := b.jobVisit(id, tick); place != "" {
 		return place
+	}
+	if place := b.bankErrand(id, tick); place != "" {
+		return place // To save, or take some out (bank.go).
 	}
 	if place := b.petErrand(id, tick); place != "" {
 		return place

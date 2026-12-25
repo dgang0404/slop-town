@@ -92,6 +92,7 @@ type SpatialEntity struct {
 	CricketTick         int64             `json:",omitempty"`
 	Spare               int               `json:",omitempty"` // What this person can spend. A reserve stays (holdem.go). Hidden.
 	Money               int64             `json:",omitempty"` // What this person has, in the town's currency (money.go).
+	Savings             int64             `json:",omitempty"` // What they have saved at the bank (bank.go).
 	Brewing             int               `json:",omitempty"`
 	LoreDay             int64             `json:",omitempty"`
 	HerbLesson          int64             `json:",omitempty"`
@@ -931,6 +932,9 @@ func (b *Town) Validate() error {
 	}
 	if err := b.validBugs(); err != nil { // bugs.go
 		return err
+	}
+	if !b.validSavings() { // bank.go
+		return fmt.Errorf("invalid savings")
 	}
 	if err := b.validDebts(); err != nil { // loans.go
 		return err
