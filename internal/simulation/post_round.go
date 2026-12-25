@@ -129,7 +129,7 @@ func (b *Town) letterArrives(l letter) int64 {
 	for day := townDay(earliest); day < townDay(earliest)+roundSearchDays; day++ {
 		for _, r := range b.postRoundsOn(po, day) {
 			if at := tickOf(day, r.minute); r.carrier != "" && at >= earliest {
-				return at
+				return at + b.stopMinute(l.Address) // Its door's minute of the round (post_walk.go).
 			}
 		}
 	}
