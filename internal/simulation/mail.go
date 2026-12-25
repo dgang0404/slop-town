@@ -35,6 +35,9 @@ func (b *Town) addressOf(person string) string {
 	if !ok || b.Entities[person].Kind != Actor {
 		return ""
 	}
+	if address := b.homeAddress(person); address != "" {
+		return address // The post box at home (post_round.go).
+	}
 	if role == "player" {
 		return b.fillPhrase("mail-address-box", "Box 1, Town Post", map[string]string{"box": "1"})
 	}
@@ -134,7 +137,7 @@ func (b *Town) validateCorrespondence(tick int64) error {
 			}
 			seenNumbers[key] = true
 		} else {
-			if c.Address == "" || c.Address != b.addressOf(c.Person) || seen[key].Sequence != 0 {
+			if c.Address == "" || seen[key].Sequence != 0 { // Not checked against where they live now: people move.
 				return fmt.Errorf("invalid shared mailing address")
 			}
 			seen[key] = c

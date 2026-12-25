@@ -32,7 +32,7 @@ var (
 	postCollect = seededNumber{"post collect", 20, 40} // Minutes from posting before a round can take a letter.
 )
 
-var postRoundPhraseIDs = []string{"post-round-missed"}
+var postRoundPhraseIDs = []string{"post-round-missed", "mail-address-home", "mail-address-over"}
 
 // postRound is one of the day's rounds: when, and who takes it, if anyone.
 type postRound struct {
@@ -84,6 +84,30 @@ func (b *Town) postRoundsOn(po *Business, day int64) []postRound {
 		}
 	}
 	return rounds
+}
+
+// homeAddress is the address of someone's home: its number and street, the
+// flat over a shop, or the house of whoever they stay with; or "" for none.
+func (b *Town) homeAddress(id string) string {
+	h := b.homeOf(id)
+	if h == nil {
+		return ""
+	}
+	if h.Host != "" && h.Host != id {
+		if host := b.homeOf(h.Host); host != nil && host != h && host.Host == "" {
+			h = host
+		}
+	}
+	street := b.streetNameOn(h.Outside)
+	switch {
+	case h.Number > 0:
+		return b.fillPhrase("mail-address-home", "{number} {street}", map[string]string{"number": fmt.Sprint(h.Number), "street": street})
+	case h.Over != "":
+		if bz := b.businessOn(h.Over); bz != nil {
+			return b.fillPhrase("mail-address-over", "Over the {shop}, {street}", map[string]string{"shop": b.shopName(bz), "street": b.streetNameOn(bz.Outside)})
+		}
+	}
+	return ""
 }
 
 // tickOf is the tick at a minute of a town day.
