@@ -88,3 +88,28 @@ func TestALowSpiritAfterARest(t *testing.T) {
 		t.Fatal("rested and fine in spirit, but says", got)
 	}
 }
+
+// Someone who holds you at arm's length still lets you run an errand, but
+// asks it coolly, not as if they'd be ever so grateful.
+func TestAnErrandAskedCoolly(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	giver := b.TownsfolkID(1)
+	wants := b.questWantList()
+	b.Quests = append(b.Quests, Quest{ID: errandPrefix + "1-1", Giver: giver, Want: wants[len(wants)-1].ID, Day: 1, Reason: reasonWork})
+	e := b.Entities[giver]
+	if e.Affection == nil {
+		e.Affection = map[string]int{}
+	}
+	e.Affection[player] = 8
+	b.Entities[giver] = e
+	if warm, _ := b.helpReply(player, giver); !strings.Contains(warm, "grateful") {
+		t.Fatal("a friend's errand:", warm)
+	}
+	e.Affection[player] = 2
+	b.Entities[giver] = e
+	if cool, _ := b.helpReply(player, giver); strings.Contains(cool, "grateful") || !strings.Contains(strings.ToLower(cool), "you're offering") && !strings.Contains(strings.ToLower(cool), "you’re offering") {
+		t.Fatal("asked warmly by someone who barely likes you:", cool)
+	}
+}

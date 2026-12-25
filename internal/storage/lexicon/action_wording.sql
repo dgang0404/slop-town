@@ -28,6 +28,8 @@ INSERT INTO pattern VALUES
  ('task-done-errand','Brought {giver} a {item}.'),
  ('task-done-keepsake','Brought {giver} a {item} for their {reward}.'),
  ('help-ask-errand','If you could bring me a {item}, I''d be ever so grateful.'),
+ ('help-ask-errand-cool','If you''re offering, a {item}.'),
+ ('help-ask-chain-cool','The {item} from {place} hasn''t come. Fetch it, if you''re offering.'),
  ('help-reason-work','I can''t get away from work.'),
  ('help-reason-home','I''d rather not go out today.'),
  ('work-offer','Could I {~rt_hand} with the work?'),

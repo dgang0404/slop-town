@@ -14,7 +14,7 @@ var makePhraseIDs = []string{"work-need-station", "station-door"}
 
 var questPhraseIDs = []string{
 	"task-open-errand", "task-open-keepsake", "task-done-errand", "task-done-keepsake",
-	"help-ask-errand", "help-ask-keepsake", "help-no", "help-done-speaker", "help-done-other",
+	"help-ask-errand", "help-ask-errand-cool", "help-ask-chain-cool", "help-ask-keepsake", "help-no", "help-done-speaker", "help-done-other",
 }
 
 var dialoguePhraseIDs = []string{
