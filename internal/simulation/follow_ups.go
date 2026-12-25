@@ -91,8 +91,15 @@ func (b *Town) knowsNothingOf(id, about string) bool {
 // toldOf is what someone would tell of a person, from notes made after a
 // tick: the most telling, else the freshest.
 func (b *Town) toldOf(id, to, about string, after int64) (string, uint64) {
+	words, source, _ := b.toldOfWorth(id, to, about, after)
+	return words, source
+}
+
+// toldOfWorth is toldOf, and whether it's worth telling: a plain sighting,
+// someone sitting down, isn't (worth_telling.go).
+func (b *Town) toldOfWorth(id, to, about string, after int64) (string, uint64, bool) {
 	entries := b.Notebooks[id]
-	words, source := "", uint64(0)
+	words, source, worth := "", uint64(0), false
 	for i := len(entries) - 1; i >= 0 && entries[i].Tick > after; i-- {
 		e := entries[i]
 		if b.noteAbout(e) != about {
@@ -102,15 +109,15 @@ func (b *Town) toldOf(id, to, about string, after int64) (string, uint64) {
 		if said == "" {
 			continue
 		}
-		telling := e.Expression != "" || e.Condition != "" || e.Strength > 0 || e.Reported != 0
+		telling := e.Expression != "" || e.Condition != "" || e.Strength > 0 || e.Reported != 0 || b.worthTelling(e)
 		if words == "" || telling {
-			words, source = said, line.Source
+			words, source, worth = said, line.Source, telling
 		}
 		if telling {
 			break
 		}
 	}
-	return words, source
+	return words, source, worth
 }
 
 // askAgainWords are the words of a question asked again on a later day.

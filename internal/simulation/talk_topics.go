@@ -149,11 +149,15 @@ func (b *Town) answerAbout(listener, asker, about string) (string, uint64) {
 // who knows, keeping it back on a day their denying side shows, says they
 // know nothing (step 4; lies_told.go).
 func (b *Town) answerAboutOrDeny(listener, asker, about string) (string, uint64, bool) {
-	words, source := b.toldOf(listener, asker, about, -1)
+	words, source, worth := b.toldOfWorth(listener, asker, about, -1)
 	name := b.Entities[about].Name
 	none := strings.ReplaceAll(b.phrase("reply-ask-about-none", "I don't know much about {name}."), "{name}", name)
 	if words == "" {
 		return none, 0, false
+	}
+	if !worth {
+		// Only seen about: someone sitting down is nothing to tell of them.
+		words, source = b.fillPhrase("reply-ask-about-seen", "Not much. I've seen "+b.pronounObject(about)+" about.", map[string]string{"them": b.pronounObject(about), "key": listener + "/" + about}), 0
 	}
 	if b.tellsAbout(listener, asker, about) {
 		return words, source, false
@@ -233,7 +237,7 @@ func (b *Town) keepsBack(listener, name string) string {
 // keepBackPlain are the plain words, for a town saved before the lists came.
 var keepBackPlain = map[string]string{"refuse": "I'd rather not say.", "dodge": "I couldn't really say.", "ask_back": "Why do you want to know?", "change": "Never mind {name}. How are you keeping?"}
 
-var keepBackIDs = []string{"words-answer_refuse", "words-answer_dodge", "words-answer_ask_back", "words-answer_change"}
+var keepBackIDs = []string{"reply-ask-about-seen", "words-answer_seen", "words-answer_refuse", "words-answer_dodge", "words-answer_ask_back", "words-answer_change"}
 
 // byName matches a line that names its topic, as typed, to one on offer:
 // asking about that person, or the first (the most telling) thing to tell of
