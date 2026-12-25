@@ -218,8 +218,9 @@ func (b *Town) restock(bz *Business, day int64) {
 	if s := b.businessOn(from.floor); s != nil {
 		fund = &s.Money
 	}
-	price := min(bz.Money, deliveryLeast+int64(seededSample(b.Seed, "shop/delivery-price/"+bz.FloorID, 0)%(deliveryMost-deliveryLeast+1)))
-	bz.Money -= price
+	payer := b.wageFund(bz) // A place the town keeps pays from the council's budget (public_pay.go).
+	price := min(*payer, deliveryLeast+int64(seededSample(b.Seed, "shop/delivery-price/"+bz.FloorID, 0)%(deliveryMost-deliveryLeast+1)))
+	*payer -= price
 	*fund += price
 }
 
