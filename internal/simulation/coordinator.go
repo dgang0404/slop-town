@@ -192,6 +192,7 @@ type EventPayload struct {
 	Errand            string          `json:",omitempty"` // The request a give brought what was asked for (changes.go).
 	Goal              string          `json:",omitempty"` // The life goal that came true (goals.go).
 	Batch             int             `json:",omitempty"` // How a batch of bread turned out (work_outcomes.go).
+	Die               int             `json:",omitempty"` // The die a mini-game stood for, when one was played (care.go).
 	Reading           *MirrorReading  `json:",omitempty"` // What the user of a mirror saw of themselves.
 	Euchre            *EuchreTable    `json:",omitempty"` // A card game after this step, when one is being played (cards.go).
 	Bridge            *BridgeTable    `json:",omitempty"` // A game of bridge after this step (bridge.go).

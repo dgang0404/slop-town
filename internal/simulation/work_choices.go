@@ -166,7 +166,7 @@ type TaskOption struct{ Label, Say string }
 
 func (b *Town) TaskOptions(id string) []TaskOption {
 	q := b.Entities[id].Choice
-	if q.Task == "" {
+	if q.Task == "" || notWorkGame(q.Task) { // A treatment's or the papers' game has its own moves.
 		return nil
 	}
 	if q.Game != nil {

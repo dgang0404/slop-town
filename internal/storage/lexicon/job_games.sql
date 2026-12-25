@@ -30,3 +30,9 @@ INSERT INTO pattern VALUES
  ('job-game-watching-cost','Nothing there: it was {spot}, and by the time you turn it''s gone.'),
  ('job-game-watching-right','There it is, at {spot}: you were right to look.'),
  ('job-game-watching-wrong','Nothing there: it was {spot}.');
+
+-- Treating a patient played as tending's game (internal/simulation/care.go).
+INSERT INTO pattern VALUES
+ ('treat-game-start','You look after {thing}: their comfort has to stay between {low} and {high}.'),
+ ('treat-game-auto','To leave it to your own judgement, type “{command}” again.'),
+ ('treat-game-bed','the patient in bed {bed}');

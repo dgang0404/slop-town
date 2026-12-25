@@ -325,6 +325,14 @@ With six kinds, the base game can cover hundreds of jobs, and a pack adds a job 
 
 Each new task has three seeded moments. Keeping (the kit book) and tending (a mend) need a desk or a chair, which these places don't have yet; they come with the places' own rooms. Drills, too, wait for that.
 
+**Built, 24 December 2026: treating a patient as a game** (`care.go`, `job_games.sql`). On shift at the hospital, `care treat NAME game` starts tending's game, keeping the patient's comfort between two numbers; `care up`, `care down` and `care hold` are the moves, and `care treat NAME` again leaves it to the roll. When it ends, the game's die stands in for the treatment's roll: played well, it's a 20 and skilled care; badly, a 1. A patient the nurse doesn't know is "the patient in bed 2", as in the command. Townsfolk still roll.
+
+**Built, 24 December 2026: the funeral papers as a game** (`undertaker.go`; owner, 24 December 2026: "yes sloppy papers put the funeral back"). Preparing for a funeral is now a check for everyone, by care and wits: sloppy papers put the funeral back a seeded 60 to 120 minutes (held over if its time isn't set yet). The undertaker who plays it types `funeral prepare game` and sorts the papers into pigeonholes with `funeral 1` and so on; the game's die stands in for the roll. The job centre's filing, the undertaker's coffin lid and the hospital's own nursing were already work tasks, so `work game` plays them. A ward round comes next.
+
+Tests: [TestFuneralPapers](../../internal/simulation/papers_game_test.go).
+
+Tests: [TestTreatingIsAGame](../../internal/simulation/care_game_test.go) plays it well and badly.
+
 **Serving is talk, not a mini-game.** Customers are townsfolk who come in on their own day, so serving goes through the ordinary talk: regulars, gossip, complaints, someone who takes a liking to you.
 
 **Shifts are seeded,** and a shift can be worked through like a long wait: "work until something happens" runs the ticks and stops for a customer, a choice or trouble.

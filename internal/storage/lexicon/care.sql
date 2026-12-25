@@ -14,4 +14,9 @@ INSERT INTO pattern VALUES
  ('ward-carry','You {~wd_help} them towards the ward.'),
  ('ward-ask','You ask after them and hear they are {~wd_on_ward}.');
 INSERT INTO command_hint(prefix,hint) VALUES
- ('care','Ask to be seen, visit someone in the afternoon or tend a patient on shift.');
+ ('care','Ask to be seen, visit someone in the afternoon or tend a patient on shift.'),
+ ('care treat','tend a patient on shift; add “game” to play it in the game window'),
+ ('care up','raise the patient''s comfort a notch'),
+ ('care down','lower the patient''s comfort a notch'),
+ ('care hold','leave the patient''s comfort as it is'),
+ ('care undo','take back the last move (easy only)');
