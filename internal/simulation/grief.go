@@ -155,8 +155,16 @@ func (b *Town) callingStart(id string) int64 {
 // them, nobody in the family has had it from them, and they haven't given up
 // looking today.
 func (b *Town) callOn(id string, tick int64) string {
+	if b.Mystery == nil {
+		return ""
+	}
 	start := b.callingStart(id)
-	if start < 0 || townDay(tick) != b.callingDay() || b.ClockMinute(tick) < start || b.ClockMinute(tick) >= 18*60 {
+	if townDay(tick) != b.callingDay() && b.nextCaller(townDay(tick)) == id { // Their day to look in (funeral_chain.go).
+		start = 10*60 + int64(seededSample(b.Seed, "grief/next-time/"+id, uint64(townDay(tick)))%(6*60))
+	} else if townDay(tick) != b.callingDay() {
+		return ""
+	}
+	if start < 0 || b.ClockMinute(tick) < start || b.ClockMinute(tick) >= 18*60 {
 		return ""
 	}
 	if b.Entities[id].SoughtDay == townDay(tick) {
