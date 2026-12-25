@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -373,8 +374,14 @@ func (r *scriptReader) nextLine() string {
 		return "wait 10"
 	case strings.HasPrefix(step, "open "): // The first of these loops on offer, kept going.
 		kinds, left, _ := strings.Cut(strings.TrimPrefix(step, "open "), " ")
-		for _, kind := range strings.Split(kinds, "|") {
+		listed := strings.Split(kinds, "|")
+		fresh := slices.DeleteFunc(slices.Clone(listed), func(kind string) bool { return r.used["open/"+kind] > 0 })
+		for _, kind := range append(fresh, listed...) { // One not yet tried in this scene first: a loop asked for twice reads as a script.
 			if c, ok := r.ofKind("loop/" + kind + "/open"); ok {
+				if r.used == nil {
+					r.used = map[string]int{}
+				}
+				r.used["open/"+kind]++
 				r.steps = append([]string{"loop " + kind + " " + left}, r.steps...)
 				return r.reach(c)
 			}
