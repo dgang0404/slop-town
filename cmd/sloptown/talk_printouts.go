@@ -67,7 +67,7 @@ var talkScenes = []talkScene{
 	{"old-friends", "Old friends meet", 11, simulation.TalkStage{Liking: 9, Trust: 8, Mood: 2, Pick: 1, Them: simulation.Nature{Warm: 8, Outgoing: 7}, Player: simulation.Nature{Outgoing: 7}, Past: []string{simulation.PastFond, simulation.PastComic}, Private: true},
 		[]string{"talk", "say ~greet/", "talk", "open catch|tale|gossip 4", "talk", "say ~personal/loop/heart/open", "loop heart 4", "talk", "say? ~personal/thread/", "talk", "open gossip|catch|tale 3", "talk", "say? ~confide_secret", "talk", "say? ~old_days/", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"cold-shoulder", "Someone who doesn't like you", 11, simulation.TalkStage{Where: "work", Liking: 2, Trust: -3, Mood: -1, Pick: 2, Them: simulation.Nature{Warm: 2}},
-		[]string{"talk", "say ~greet/", "talk", "say? ~personal/thread/news", "talk", "say? ~ask/news/curious", "talk", "say? ~ask/condition/", "talk", "say? ~ask_about/town", "talk", "say? ~ask/conversation", "talk", "say? ~joke/dry", "talk", "say? ~ask_help/", "talk", "say? ~personal/walk-ask", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
+		[]string{"talk", "say ~greet/", "talk", "say? ~personal/thread/news", "talk", "say? ~ask/news/curious", "talk", "say? ~ask/conversation", "talk", "say? ~ask/condition/", "talk", "say? ~ask_about/town", "talk", "say? ~joke/dry", "talk", "say? ~ask_help/", "talk", "say? ~personal/walk-ask", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"at-work", "A coworker on shift", 10, simulation.TalkStage{Where: "work", Liking: 6},
 		[]string{"talk", "say ~greet/", "talk", "say ~personal/ask/", "talk", "say ~ask/condition/", "talk", "say ~ask/news/", "talk", "open gossip|catch|tale 3", "talk", "say? ~joke/", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"after-a-row", "The day after a row", 12, simulation.TalkStage{Liking: 6, Row: true, Pick: 3},
@@ -92,8 +92,8 @@ var talkScenes = []talkScene{
 		[]string{"talk", "say ~greet/", "talk", "say ~confide_secret", "talk", "say ~personal/loop/heart/open", "loop heart 5", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"teasing", "Teasing a good friend", 13, simulation.TalkStage{Liking: 8, Mood: 1, Pick: 10, OffWork: true, Player: simulation.Nature{Outgoing: 9, Charm: 7}, Them: simulation.Nature{Warm: 7, Outgoing: 7}, Past: []string{simulation.PastComic}},
 		[]string{"talk", "say ~greet/", "talk", "say ~personal/loop/tease/open", "loop tease 6", "talk", "say? ~joke/", "talk", "open tale|catch|plan 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
-	{"disagreeing", "A disagreement", 12, simulation.TalkStage{Liking: 5, Pick: 11, Past: []string{simulation.PastLied}, Them: simulation.Nature{Warm: 3, Nerves: 2}},
-		[]string{"talk", "say ~greet/", "talk", "say ~confront/", "talk", "open debate|row|tale 3", "talk", "say ~ask/condition/bluntly", "talk", "open row|heart 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
+	{"disagreeing", "A disagreement", 12, simulation.TalkStage{Liking: 5, Pick: 11, Cross: true, Past: []string{simulation.PastLied}, Them: simulation.Nature{Warm: 3, Nerves: 2}},
+		[]string{"talk", "say ~greet/", "talk", "say ~confront/", "talk", "open row|debate 4", "talk", "say? ~loop/sorry", "talk", "say? ~ask/conversation", "talk", "say ~ask/condition/bluntly", "talk", "open heart|debate|catch 3", "talk", "say? ~ask/news/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 
 	// For adults: made only with -adult, from the adult repository's packs,
 	// on a machine where the age question was answered yes in the game.
@@ -524,6 +524,9 @@ func playTalkScene(sc talkScene, seed int64, adultDir string) (string, error) {
 		}
 		if sc.stage.Row {
 			set = append(set, "they fell out yesterday")
+		}
+		if sc.stage.Cross {
+			set = append(set, "you're cross")
 		}
 		set = append(set, natureSaid("your", sc.stage.Player)...)
 		set = append(set, natureSaid("their", sc.stage.Them)...)
