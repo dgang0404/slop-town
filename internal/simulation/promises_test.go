@@ -86,8 +86,8 @@ func TestPromisesToMeet(t *testing.T) {
 			t.Fatal("missed:", after, trustBefore, said[max(0, len(said)-300):])
 		case how == "kept" && (!strings.Contains(said, name+" is here, as promised.") || after <= trustBefore):
 			t.Fatal("kept:", after, trustBefore, said[max(0, len(said)-300):])
-		case how == "kept" && b.Entities[other].PausedUntil <= mine.Meet:
-			t.Fatal("kept, but they don't stay for a word")
+		case how == "kept" && (b.Entities[other].Outing != seekPrefix+player || b.Entities[other].VisitUntil <= mine.Meet+1):
+			t.Fatal("kept, but they don't come over to keep company")
 		case how == "broken" && (!strings.Contains(said, "didn't come") || after >= trustBefore):
 			t.Fatal("broken:", after, trustBefore, said[max(0, len(said)-300):])
 		}
