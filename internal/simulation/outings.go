@@ -85,6 +85,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.heldAnswerTurn(scope, id); ok {
 		return effect // An answer held back a moment ago (held_answer.go).
 	}
+	if effect, ok := b.introBackTurn(scope, id, tick); ok {
+		return effect // Their own name, in turn (intro_back.go).
+	}
 	if effect, ok := b.undertakingTurn(id); ok {
 		return effect
 	}
@@ -367,6 +370,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		effect, handled := b.mysteryTurn(primary.Scope, id, clock.Tick()) // The mystery comes first (crime.go).
 		if !handled && b.Entities[id].PausedUntil > clock.Tick() {
 			held, ok := b.heldAnswerTurn(primary.Scope, id)
+			if !ok {
+				held, ok = b.introBackTurn(primary.Scope, id, clock.Tick()) // Their own name, in turn (intro_back.go).
+			}
 			if !ok {
 				continue // Stopped to talk.
 			}

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Staging a talk puts the player beside someone awake and out of their
 // home, and sets how the two feel both ways; a pair stand together with
@@ -98,5 +101,33 @@ func TestTheTownsOwnPubIsAPub(t *testing.T) {
 	at := CellPosition{FloorID: b.InteriorID, X: 1, Y: 1}
 	if b.stageKind(at) != "pub" {
 		t.Fatal("the town's pub is", b.placeKind(at), b.stageKind(at))
+	}
+}
+
+// Two strangers swap names: told the player's, the townsperson gives theirs.
+func TestNamesAreSwapped(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	waitUntilTick(t, c, 300)
+	var met StagedTalk
+	for pick := 0; pick < 20 && !c.town.isTownsfolk(met.With); pick++ {
+		staged, err := c.StageTalk(TalkStage{Where: PlaceStreet, Strangers: true, Pick: pick})
+		if err != nil {
+			t.Fatal(err)
+		}
+		met = staged
+	}
+	me := c.town.playerID()
+	r := c.Submit(me, spatialProposal(c, "intro", ActionIntroduce, ActionArgs{Target: met.With}))
+	if r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	back := strings.Contains(r.Message, "to you")
+	for n := 0; n < introBackWithin && !back; n++ {
+		r = c.Submit(me, spatialProposal(c, "wait-"+string(rune('a'+n)), ActionWait, ActionArgs{}))
+		back = strings.Contains(r.Message, "to you")
+	}
+	if !back || !c.town.introducedTo(me, met.With) {
+		t.Fatal("told the player's name, they didn't give theirs:", r.Message)
 	}
 }
