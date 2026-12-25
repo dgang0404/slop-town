@@ -101,6 +101,9 @@ func (b *Town) postieTurn(id string, e SpatialEntity, tick int64, act func(Propo
 	}
 	_, set, ok := b.roundUnderway(id, tick)
 	if !ok {
+		if b.offersToTakeRound(id, tick) { // A missed round, taken out late (missed_round.go).
+			return spatialEffect{}, true
+		}
 		return spatialEffect{}, false
 	}
 	goal, ok := b.nextDoor(set, tick)

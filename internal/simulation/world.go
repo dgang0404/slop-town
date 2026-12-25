@@ -507,6 +507,7 @@ type Town struct {
 	Entities             map[string]SpatialEntity
 	Contacts             []sharedContact            `json:"Addresses,omitempty"` // Original save field for contact disclosures.
 	Letters              []letter                   `json:",omitempty"`
+	TakenRounds          []TakenRound               `json:",omitempty"` // Missed rounds taken out late (missed_round.go).
 	Notebooks            map[string][]NotebookEntry `json:",omitempty"`
 	History              []PastEvent                `json:",omitempty"` // What happened before the story, oldest first (history.go).
 	MinuteClock          bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.

@@ -83,7 +83,7 @@ func (b *Town) postRoundsOn(po *Business, day int64) []postRound {
 			}
 		}
 	}
-	return rounds
+	return b.takenRounds(rounds, day) // Missed rounds taken out late (missed_round.go).
 }
 
 // homeAddress is the address of someone's home: its number and street, the

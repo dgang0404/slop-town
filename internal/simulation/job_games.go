@@ -88,6 +88,9 @@ func (b *Town) jobGameTurn(id string, e *SpatialEntity, d catalog.Duty, m catalo
 		case "keeping":
 			g.Size = 4 + tier
 		case "carrying":
+			if r, ok := b.missedRound(id, b.now); ok && len(b.roundStops(id, b.now)) == 0 {
+				b.takeRound(id, r, b.now) // Taking a missed round out late (missed_round.go).
+			}
 			if stops := b.roundStops(id, b.now); len(stops) > 0 {
 				g.Stops, g.Spots = stops, len(stops) // The day's real letters (post_walk.go).
 			}

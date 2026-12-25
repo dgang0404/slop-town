@@ -103,6 +103,9 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 		}
 	}
 
+	if err := b.validTakenRounds(); err != nil {
+		return nil, err
+	}
 	if err := b.validateCorrespondence(clock.Tick()); err != nil {
 		return nil, err
 	}
