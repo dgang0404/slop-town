@@ -16,6 +16,7 @@ INSERT INTO pattern VALUES
  ('job-game-making-over','Too far: past the line.'),
  ('job-game-making-spoilt','Too far, past the line, and it''s spoilt.'),
  ('job-game-making-stop','You stop at {level} of {line}.'),
+ ('job-arcade-no-move','That''s not a move in this game. Try one of the ones listed.'),
  ('job-game-no-undo','There''s no taking that back.'),
  ('job-game-none','There''s no game to this work: it goes as it goes.'),
  ('job-game-tending-drift','It''s drifted to {level}.'),

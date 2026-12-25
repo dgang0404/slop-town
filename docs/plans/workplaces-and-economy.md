@@ -702,3 +702,10 @@ The owner's order: step 6's leftovers straight after step 5 closed, then step 9'
   - an after-the-floods town's glass menders and swap clerks.
   The town keeps its setting's names with the save (`RoleNames`), and says them in careers, contracts and what anyone knows of someone's work (`roles.go`, `roleName`). The role underneath, and so its work and the yard's trades, stays the same. The terminal's `jobs` listing, a tool for checking the catalog, keeps the catalog's role names. Test: `TestRolesAreNamedForTheSetting`.
   - Not done: names by region (a Midwest town's shop assistants are still shop assistants, though its places have Midwest names). That would be a second table of the same shape, if wanted.
+
+### The job arcade (owner, 25 December 2026)
+
+"We need a job mini game arcade game where u can play all the jobs mini games that are in the mini game window … so they can play them all and i can test them all." Asked where it lives, the owner chose both: a practice command, and a cabinet in a real arcade built as a place in town.
+
+- **Built: the practice command** (`job_arcade.go` in the simulation and the terminal). `job arcade` lists every job game with a game window: the pigeonholes, the round, the line, keeping it steady, the watch, the post round on letters, the ward round, the funeral papers and looking after a patient. A number, or a number and easy, medium or hard, starts one with its window and moves; `back` returns to the list, `leave` closes it. It plays on a copy of the town in which only the player's game moves, so no time passes and nothing is paid, learnt or saved. Tests: [TestTheJobArcadePlaysEveryGame](../../internal/simulation/job_arcade_test.go) plays all nine through on easy and hard and checks the town is untouched; [TestTheJobArcadeCommand](../../cmd/sloptown/job_arcade_test.go) types into it.
+- **Next: the arcade as a place**, fitting each era, with the job cabinet as its first machine, played by anyone by the same rules; the open-source arcade games of [pastimes](pastimes.md) join it later.

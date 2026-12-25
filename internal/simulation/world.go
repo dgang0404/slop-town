@@ -443,6 +443,7 @@ type Town struct {
 	floorCache           map[EntityKind]map[string][]string // Doors and containers on each floor (observation.go); not saved.
 	floorCacheKey        kindCacheKey
 	tableCache           []string         // Things named as a table (cards.go); not saved.
+	practiceTier         int              // The job arcade's chosen difficulty plus one, on its copy of the town (job_arcade.go); not saved.
 	nextCalled           map[int64]string // Who looks in on the bereaved each day after the first (funeral_chain.go); not saved.
 	prefix, prefixFor    string           // The town's ID made safe for a path (fast_travel.go); not saved.
 	tableCacheKey        kindCacheKey

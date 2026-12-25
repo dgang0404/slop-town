@@ -57,6 +57,9 @@ const (
 )
 
 func (b *Town) jobGameTier() int {
+	if b.practiceTier > 0 {
+		return b.practiceTier - 1 // Chosen in the job arcade (job_arcade.go).
+	}
 	t := slices.Index(Difficulties, b.difficulty())
 	if t < 0 {
 		return 1
