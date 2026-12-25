@@ -38,7 +38,7 @@ type TalkStage struct {
 	// the same kind of agreed play as the player (agreed_play.go). Only
 	// where a pack switched those themes on.
 	Fancy, FancyPlay bool
-	FancyIfAny       bool // Fancy when anyone there fits, and anyone at all when nobody does: a night out may or may not have someone to ask up.
+	FancyIfAny       bool     // Fancy when anyone there fits, and anyone at all when nobody does: a night out may or may not have someone to ask up.
 	Free             bool     // Not at work, or busy at their post: a guest, not the staff.
 	Past             []string // What happened before the scene: PastFond, PastWary, PastSeen, PastComic, PastDated, PastLied.
 	// The natures the scene needs, for the player and for the townsperson:
