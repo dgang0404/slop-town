@@ -21,6 +21,16 @@ func innTown(t *testing.T) (*Coordinator, *Business) {
 	return nil, nil
 }
 
+// backFromBreak brings the inn's staff back from any break, so there's
+// someone to pay whatever minute the test asks.
+func backFromBreak(b *Town, bz *Business) {
+	for _, id := range staffOf(bz) {
+		e := b.Entities[id]
+		e.Pause, e.PausedUntil = Pause{}, 0
+		b.Entities[id] = e
+	}
+}
+
 func standAt(b *Town, id string, at CellPosition) {
 	e := b.Entities[id]
 	e.Asleep, e.Seated, e.Placement = false, false, Placement{Cell: at}
@@ -273,10 +283,11 @@ func TestACoupleTakeARoom(t *testing.T) {
 			e := b.Entities[p[0]]
 			e.Partner, e.Asleep, e.Seated = p[1], false, false
 			e.DrawnTo, e.Affection, e.Trust = map[string]int{p[1]: maxDrawn}, map[string]int{p[1]: maxAffection}, map[string]int{p[1]: maxAffection}
-			e.Placement, e.Money = Placement{Cell: bz.Entry}, 500
+			e.Placement, e.Money = Placement{Cell: bz.Entry}, b.coins(500)
 			b.Entities[p[0]] = e
 		}
 		b.now = c.clock.Tick()
+		backFromBreak(b, bz)
 		e := b.Entities[a]
 		b.tookRoom(a, &e, roomActivity, b.now)
 		b.Entities[a] = e
@@ -331,15 +342,16 @@ func TestThePlayerTakesARoomAndGoesUp(t *testing.T) {
 	}
 	standAt(b, player, bz.Entry)
 	e := b.Entities[player]
-	e.Money, e.BusyWith = 100, ""
+	e.Money, e.BusyWith = b.coins(100), ""
 	b.Entities[player] = e
+	backFromBreak(b, bz)
 	if r := do(ActionMove, ActionArgs{Direction: Up}); r.Status == "accepted" {
 		t.Fatal("up with no room", r.Message)
 	}
 	if r := do(roomActivity, ActionArgs{}); r.Status != "accepted" {
 		t.Fatal(r.Message)
 	}
-	if _, _, ok := b.nightRoom(player); !ok || b.Entities[player].Money != 100-b.roomPrice(bz) {
+	if _, _, ok := b.nightRoom(player); !ok || b.Entities[player].Money != b.coins(100)-b.roomPrice(bz) {
 		t.Fatal("the room said to be taken wasn't", b.Entities[player].Money)
 	}
 	if r := do(roomActivity, ActionArgs{}); r.Status == "accepted" {

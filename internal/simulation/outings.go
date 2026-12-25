@@ -427,6 +427,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 				effect = b.occasionTurn(id, clock.Tick()) // hobby_show.go
 			}
 			effect = b.readingTurn(id, clock.Tick(), effect)                        // reading.go
+			effect = b.cabinetTurn(id, clock.Tick(), effect)                        // job_cabinet.go
 			effect = b.smallTalk(primary.Scope, id, listener, clock.Tick(), effect) // small_talk.go
 			effect = b.walkAskTurn(id, listener, clock.Tick(), effect)              // walk_together.go
 			effect = b.tellingTurn(id, clock.Tick(), effect)                        // telling.go

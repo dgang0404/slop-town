@@ -139,6 +139,7 @@ WITH local(kind,first,second) AS (VALUES
  ('newsagent','a rack of folded papers','a bundle of yesterday’s news'),
  ('photographer','a portrait of a laughing couple','a picture of the street in snow'),
  ('museum','a cabinet of shells','a little card describing something no longer there'),
+ ('arcade','a row of cabinets humming to themselves','a glass jar of coins by the change counter'),
  ('locksmith','a ring of keys too big for any pocket','a board of brass handles'),
  ('print-shop','a stack of proofs','a tray of metal letters'),
  ('brewery','a barrel with a fresh hoop','a sack of grain split at one seam'),

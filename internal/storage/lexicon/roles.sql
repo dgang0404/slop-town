@@ -384,3 +384,16 @@ INSERT INTO role_experience VALUES
  ('restaurant','','strength'),
  ('restaurant','server','charm'),
  ('restaurant','server','strength');
+
+-- The arcade (job_cabinet.go).
+INSERT INTO place_role(kind, list_order, role, least, most) VALUES
+ ('arcade', 1, 'change giver', 1, 2),
+ ('arcade', 2, 'mechanic', 0, 1);
+INSERT INTO task_words VALUES
+ ('arcade','keep','empty','emptying','emptied','the coin boxes','You empty the coin boxes, but lose count halfway.','You empty the coin boxes and bag the coins by the hundred.',4,7,40,60),
+ ('arcade','serve','serve','serving','served','a customer','You serve a customer, but give them the wrong coins for the machines.','You serve a customer, counting their coins out into a cupped hand.',2,4,30,50),
+ ('arcade','watch','watch','watching','watched','the machines','You watch the machines, but miss one that''s stuck.','You watch the machines, and free a stuck coin before anyone thumps the cabinet.',5,10,40,60);
+INSERT INTO role_work(kind, role, action) VALUES
+ ('arcade','','keep'),
+ ('arcade','change giver','serve'),
+ ('arcade','mechanic','watch');

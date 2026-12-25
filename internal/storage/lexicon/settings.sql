@@ -409,3 +409,12 @@ INSERT INTO place_in_setting(setting, kind) VALUES
  ('garden-town','cookhouse'),
  ('garden-town','restaurant');
 
+-- The arcade, by era: an amusement hall in the twenties, an amusement
+-- arcade in the fifties, a games room in a colony (job_cabinet.go).
+INSERT INTO place_in_setting(setting, kind, name, job_name) VALUES
+ ('present-day', 'arcade', NULL, NULL),
+ ('twenties', 'arcade', 'amusement hall', NULL),
+ ('fifties', 'arcade', 'amusement arcade', NULL),
+ ('colony', 'arcade', 'games room', 'games attendant'),
+ ('after-the-floods', 'arcade', 'games hall', NULL),
+ ('garden-town', 'arcade', NULL, NULL);

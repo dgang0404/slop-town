@@ -1079,6 +1079,8 @@ func Workplace(kind string, draw func(string) uint64) (catalog.Workplace, error)
 		// The fallback draw follows the same independent choice as a town
 		// with settings. Adding the herb shop leaves other trades in order.
 		kinds := c.workplaceKinds
+		arcade := slices.Contains(kinds, "arcade") // Added after the rest, with its own draw, so no other town's pick changes.
+		kinds = slices.DeleteFunc(slices.Clone(kinds), func(k string) bool { return k == "arcade" })
 		for _, later := range []string{"builders-yard", "fire-station", "herb-shop"} {
 			if i := slices.Index(kinds, later); i >= 0 && len(kinds) > 1 {
 				if draw(later)%uint64(len(kinds)) == 0 {
@@ -1088,6 +1090,9 @@ func Workplace(kind string, draw func(string) uint64) (catalog.Workplace, error)
 					kinds = slices.Delete(slices.Clone(kinds), i, i+1)
 				}
 			}
+		}
+		if kind == "" && arcade && draw("arcade")%uint64(len(kinds)+1) == 0 {
+			kind = "arcade"
 		}
 		if kind == "" {
 			kind = kinds[draw("kind")%uint64(len(kinds))]
@@ -1190,9 +1195,10 @@ func (c *wordIndex) workplaceFixtures(kind string) []roomFixtureRow {
 			rows = append(rows, row)
 		}
 	}
-	for _, row := range c.fixtures[c.workplaceKinds[0]] {
-		if row.placement == "phone" {
-			rows = append(rows, row)
+	for _, k := range c.workplaceKinds { // The first kind with a phone of its own: the bakery's.
+		i := slices.IndexFunc(c.fixtures[k], func(r roomFixtureRow) bool { return r.placement == "phone" })
+		if i >= 0 {
+			return append(rows, c.fixtures[k][i])
 		}
 	}
 	return rows

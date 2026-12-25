@@ -35,6 +35,11 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			}
 		}
 	}
+	if b.cabinetOffered(id) {
+		for _, g := range b.JobArcadeGames() {
+			add(ActionCabinet, ActionArgs{Body: g.Key}) // job_cabinet.go
+		}
+	}
 	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
 	offer(ActionRun, ActionArgs{})                  // running.go
 	offer(ActionRun, ActionArgs{Body: "stop"})

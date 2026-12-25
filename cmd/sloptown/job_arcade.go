@@ -24,6 +24,19 @@ type jobArcade struct {
 	practice *simulation.JobPractice
 	tier     int
 	round    int
+	cabinet  bool // A go on the cabinet at the arcade: one game, then it closes.
+}
+
+// openCabinet starts a go on the arcade's job cabinet, already paid for: the
+// same game window as practice, for one game.
+func openCabinet(town *simulation.Town, difficulty, key string, out io.Writer) *jobArcade {
+	a := openJobArcade(town, difficulty)
+	a.cabinet = true
+	a.start(key, out)
+	if a.practice == nil {
+		return nil
+	}
+	return a
 }
 
 func openJobArcade(town *simulation.Town, difficulty string) *jobArcade {
@@ -45,6 +58,11 @@ func (a *jobArcade) list(out io.Writer) {
 
 // handle takes a line typed in the arcade, and reports whether it closed.
 func (a *jobArcade) handle(line string, out io.Writer) bool {
+	switch {
+	case a.cabinet && (line == "leave" || line == "back" || line == "stop"):
+		fmt.Fprintln(out, "You step back from the cabinet.")
+		return true
+	}
 	switch line {
 	case "leave", "quit arcade", "leave arcade", "close arcade":
 		fmt.Fprintln(out, "You leave the job arcade.")
@@ -61,6 +79,10 @@ func (a *jobArcade) handle(line string, out io.Writer) bool {
 	said := a.practice.Move(line)
 	fmt.Fprintln(out, said)
 	a.show(out)
+	if a.practice.Over && a.cabinet {
+		fmt.Fprintf(out, "The cabinet's game is over. That stands for a roll of %d.\n", a.practice.Die)
+		return true
+	}
 	if a.practice.Over {
 		fmt.Fprintf(out, "That game stands for a roll of %d. Type a number for another game, back for the list, or leave.\n", a.practice.Die)
 	}
@@ -109,7 +131,11 @@ func (a *jobArcade) show(out io.Writer) {
 		fmt.Fprintln(out, gameWindowText(*board))
 	}
 	if labels := a.practice.MoveLabels(); len(labels) > 0 {
-		fmt.Fprintln(out, "Moves: "+strings.Join(labels, " · ")+" (back for the list)")
+		if a.cabinet {
+			fmt.Fprintln(out, "Moves: "+strings.Join(labels, " · ")+" (leave to step back)")
+		} else {
+			fmt.Fprintln(out, "Moves: "+strings.Join(labels, " · ")+" (back for the list)")
+		}
 	}
 }
 
@@ -120,6 +146,9 @@ func (a *jobArcade) menu() []menuChoice {
 		labels := a.practice.MoveLabels()
 		for i, move := range a.practice.Moves() {
 			out = append(out, menuChoice{label: labels[i], value: move})
+		}
+		if a.cabinet {
+			return append(out, menuChoice{label: "Step back from the cabinet", value: "leave"})
 		}
 		return append(out, menuChoice{label: "Back to the list of games", value: "back"}, menuChoice{label: "Leave the job arcade", value: "leave"})
 	}

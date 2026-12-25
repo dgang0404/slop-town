@@ -2333,3 +2333,16 @@ INSERT INTO pattern VALUES
  ('words-quicker','quicker|faster|brisker'),
  ('words-steam','steam|smoke'),
  ('words-washing','washing|sheets|laundry');
+
+-- The job cabinet at the arcade (job_cabinet.go).
+INSERT INTO pattern VALUES
+ ('cabinet-play','You put {price} in the cabinet and choose {game}.'),
+ ('cabinet-play-free','You press the button on the cabinet and choose {game}.'),
+ ('fail-cabinet-where','There''s no cabinet here to play.'),
+ ('fail-cabinet-game','The cabinet hasn''t a game by that name.'),
+ ('fail-cabinet-coins','You haven''t the coins for a go.'),
+ ('long-keep-playing','You {~l_keep_on} playing.'),
+ ('long-finish-playing','You {~l_finish} your go on the cabinet.'),
+ ('long-stop-playing','You {~l_stop} playing.'),
+ ('cabinet-command-note','play a job''s game on the cabinet at the arcade, for a coin');
+INSERT INTO command_hint(prefix,hint) SELECT 'cabinet',body FROM pattern WHERE id='cabinet-command-note';

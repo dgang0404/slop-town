@@ -189,6 +189,7 @@ WITH said(kind,first,second) AS (VALUES
  ('bookshop','Come in for one. Leave with four.','Reading on the stairs is permitted.'),
  ('library','Quiet, but not unfriendly.','Late books forgiven on Fridays.'),
  ('museum','Please don''t touch. We know you want to.','It was all new once.'),
+ ('arcade','A coin buys a go. The rest is up to you.','Nobody wins much. Everybody plays.'),
  ('school','Ask why.','Wipe your feet and mind your sums.'),
  ('post-office','It will get there.','Good news, bad news and parcels.'),
  ('bank','Your rainy day, kept dry.','Please form a hopeful line.'),

@@ -390,3 +390,13 @@ INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_
  ('*shop/restaurant', 1, 'station', 'bench', 'station-restaurant', 'station-detail', 'fixture-name', 'station'),
  ('*shop/restaurant', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'shop-supplies'),
  ('*shop/restaurant', 3, 'tool', 'item', 'tool-restaurant', 'utensil-detail', 'fixture-name', 'shop-tool');
+
+-- The arcade keeps its takings at a desk (job_cabinet.go).
+INSERT INTO street_station VALUES ('arcade','desk');
+INSERT INTO choice VALUES
+ ('station-arcade','noun','counter'),('station-arcade','noun','desk'),
+ ('tool-arcade','noun','cashbox'),('tool-arcade','noun','spanner'),('tool-arcade','noun','key');
+INSERT INTO room_fixture(location, fixture_order, fixture_id, entity_kind, noun_role, detail_pattern, name_pattern, placement) VALUES
+ ('*shop/arcade', 1, 'station', 'bench', 'station-arcade', 'station-detail', 'fixture-name', 'station'),
+ ('*shop/arcade', 2, 'supplies', 'container', 'supply-container', 'container-detail', 'fixture-name', 'shop-supplies'),
+ ('*shop/arcade', 3, 'tool', 'item', 'tool-arcade', 'utensil-detail', 'fixture-name', 'shop-tool');

@@ -365,7 +365,7 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 // game reports whether an action is a game or a match.
 func game(action simulation.ActionKind) bool {
 	switch action {
-	case simulation.ActionCards, simulation.ActionBridge, simulation.ActionPoker, simulation.ActionFootball, simulation.ActionCricket, simulation.ActionSport, simulation.ActionDominoes, simulation.ActionBingo:
+	case simulation.ActionCards, simulation.ActionBridge, simulation.ActionPoker, simulation.ActionFootball, simulation.ActionCricket, simulation.ActionSport, simulation.ActionDominoes, simulation.ActionBingo, simulation.ActionCabinet:
 		return true
 	}
 	return false

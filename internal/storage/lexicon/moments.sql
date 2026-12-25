@@ -254,3 +254,12 @@ INSERT INTO slot_word VALUES
  ('phrase','job-order-pub','A half of whatever’s good.','{}'),
  ('phrase','job-order-pub','Something to warm me up.','{}'),
  ('phrase','job-order-pub','What have you got on today?','{}');
+
+-- The arcade (job_cabinet.go).
+INSERT INTO task_moment VALUES
+ ('arcade','keep',1,'One coin box is heavier than it should be. Somebody''s been feeding it buttons.','tip it out on the counter and sort it','bag it up as it is','The buttons go in a jar of their own, and the count comes out right.','The bank sends the bag back, rattling.'),
+ ('arcade','keep',2,'The tally in the book is a column short.','add it again from the top','carry the total over','You find the column you missed, in your own hand.','Tomorrow''s count starts wrong too.'),
+ ('arcade','keep',3,'The bag''s full, and there''s still a box to go.','fetch a second bag','squeeze the last in','Two tidy bags, tied off.','The seam goes, and coins roll under the cabinets.'),
+ ('arcade','watch',1,'A child is shaking a cabinet that has kept their coin.','go over and free it','tell them to stop','The coin drops, and the game starts with a cheer.','They kick it instead.'),
+ ('arcade','watch',2,'One machine has gone quiet, its lights still on.','open the back and look','put an out-of-order card on it','A loose wire, pushed home. It hums again.','Nobody plays the card''s side of the room all afternoon.'),
+ ('arcade','watch',3,'Two regulars are getting loud over whose go it is.','offer them a game each, one after the other','leave them to it','They take turns, grumbling and grinning.','One storms out, and doesn''t come back for a week.');

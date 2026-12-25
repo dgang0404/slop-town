@@ -338,6 +338,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-bank-how", "Say how much: bank save 10, or bank take out 10.")
 		}
 		return b.planBank(view.ObserverID, args.Body) // bank.go
+	case ActionCabinet:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-cabinet-game", "The cabinet hasn't a game by that name.")
+		}
+		return b.planCabinet(view.ObserverID, strings.TrimSpace(strings.ToLower(args.Body))) // job_cabinet.go
 	case ActionKitchen:
 		if args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-kitchen", "The kitchen at the hall isn't serving just now.")

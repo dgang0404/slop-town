@@ -435,3 +435,9 @@ INSERT INTO shop_ware(kind, list_order, name, least, most, food) VALUES
  ('restaurant', 1, 'plate of fish', 8, 14, 1), ('restaurant', 2, 'bowl of soup', 4, 7, 1);
 
 UPDATE shop_ware SET drink = 1 WHERE name IN ('pot of tea','pint of ale','cup of coffee','bottle of ale');
+
+-- The arcade (owner, 25 December 2026: "Build the arcade now"): its first
+-- machine is the job cabinet, which plays any job's game (job_cabinet.go).
+INSERT INTO street_business(list_order, kind, place, job, name, job_name, opens, closes) VALUES
+ (49, 'arcade', 'amusement_arcade', 'attendant', 'arcade', 'attendant', 11, 21);
+INSERT INTO workplace_stock VALUES ('arcade','bag of coins',2,4,5,9);

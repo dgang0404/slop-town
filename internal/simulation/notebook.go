@@ -258,6 +258,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	case "item_bought":
 		b.Entities[effect.entityID] = effect.entity
 		b.settleSale(*event) // shops.go
+	case "cabinet_played":
+		b.Entities[effect.entityID] = effect.entity
+		b.payCabinet(*event) // job_cabinet.go
+		effect.entity = b.Entities[event.ActorID]
 	case "funeral_certify", "funeral_prepare", "funeral_sign":
 		effect.entity = b.finishFuneralRequest(*event)
 	case "job_left":

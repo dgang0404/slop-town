@@ -82,6 +82,9 @@ func (b *Town) longMinutes(action ActionKind) int64 {
 	if action == ActionTrain {
 		return b.minutes(lessonMinutes) // master.go
 	}
+	if action == ActionCabinet {
+		return b.minutes(cabinetMinutes) // job_cabinet.go
+	}
 	return longActionMinutes[action]
 }
 

@@ -716,6 +716,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		if result.Status == "accepted" {
 			s.showGameWindow(out, cmd.Args.Body == "auto") // game_window.go
 		}
+		if result.Status == "accepted" && cmd.Action == simulation.ActionCabinet { // A go on the job cabinet (job_arcade.go).
+			if town := sessionTown(s); town != nil {
+				scene, _ := s.observe()
+				arcade = openCabinet(town, scene.Difficulty, cmd.Args.Body, out)
+			}
+		}
 		if result.Status == "accepted" && cmd.Action == simulation.ActionSpeak {
 			next, err := s.nextExchange(cmd)
 			if err != nil {
@@ -892,6 +898,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "bingo"
 	case simulation.ActionBank:
 		return "bank " + option.Args.Body
+	case simulation.ActionCabinet:
+		return "cabinet " + option.Args.Body
 	case simulation.ActionKitchen:
 		return "kitchen"
 	case simulation.ActionAskHand:
@@ -1141,6 +1149,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionBingo, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "bank":
 		return simulation.ActionBank, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "cabinet":
+		return simulation.ActionCabinet, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "kitchen":
 		return simulation.ActionKitchen, simulation.ActionArgs{}, nil
 	case "investigate":

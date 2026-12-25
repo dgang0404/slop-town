@@ -99,6 +99,14 @@ func (setup TownSetup) workplaceKind(b *Town) (BusinessKind, error) {
 	if len(kinds) == 0 {
 		return BusinessKind{}, fmt.Errorf("no places for the workplace")
 	}
+	// The arcade came after the rest (job_cabinet.go): it has a draw of its
+	// own, last, so no other town's workplace changes.
+	arcade := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == arcadeKind })
+	var arcadeRow BusinessKind
+	if arcade >= 0 && len(kinds) > 1 {
+		arcadeRow = kinds[arcade]
+		kinds = slices.Delete(slices.Clone(kinds), arcade, arcade+1)
+	}
 	for _, kind := range []string{"builders-yard", "fire-station", "herb-shop"} {
 		if i := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == kind }); i >= 0 && len(kinds) > 1 {
 			if b.rangeFor("workplace/"+kind, 0, len(kinds)-1) == 0 {
@@ -106,6 +114,9 @@ func (setup TownSetup) workplaceKind(b *Town) (BusinessKind, error) {
 			}
 			kinds = slices.Delete(kinds, i, i+1)
 		}
+	}
+	if arcadeRow.ID != "" && b.rangeFor("workplace/"+arcadeKind, 0, len(kinds)) == 0 {
+		return arcadeRow, nil
 	}
 	return kinds[seededSample(b.Seed, "workplace/kind", 0)%uint64(len(kinds))], nil
 }
