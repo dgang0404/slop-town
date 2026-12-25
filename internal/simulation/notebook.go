@@ -599,6 +599,7 @@ func (b *Town) recordWitnesses(event Event) {
 		b.settleFollowUps(event) // follow_ups.go
 		return
 	case "actor_introduced":
+		b.toldName(entry.Target, entry.Subject, event.Tick) // To give their own in turn (intro_back.go).
 		// Familiarity starts with the person addressed. Keep the source of
 		// their first introduction even if the speaker repeats it later.
 		if !b.recognizes(entry.Target, entry.Subject) {
