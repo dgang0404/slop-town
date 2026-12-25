@@ -196,7 +196,7 @@ INSERT INTO pattern VALUES
  ('words-dm_play','play dominoes|have a game of dominoes|knock a few dominoes about|set out the dominoes'),
  ('words-pk_sit','I''ll sit.|Deal me in.|Pull up a chair for me.|Count me in.'),
  ('words-pf_there','be there|come|be in the crowd|make sure of it'),
- ('words-rt_help','help with|do|lend a hand with|take off their hands'),
+ ('words-rt_help','help with|do|lend a hand with|take off {their} hands'),
  ('words-rt_hand','lend a hand|help|pitch in|muck in'),
  ('words-wo_walk','walk out|step out|go walking out|come walking out'),
  ('words-af_spare','spare something to eat|spare a bite|spare anything at all|spare a crust'),
