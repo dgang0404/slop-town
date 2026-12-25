@@ -95,8 +95,8 @@ var talkScenes = []talkScene{
 		[]string{"talk", "say ~greet/", "talk", "say ~confide_secret", "talk", "say ~personal/loop/heart/open", "loop heart 5", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"teasing", "Teasing a good friend", 13, simulation.TalkStage{Liking: 8, Mood: 1, Pick: 10, OffWork: true, Player: simulation.Nature{Outgoing: 9, Charm: 7}, Them: simulation.Nature{Warm: 7, Outgoing: 7}, Past: []string{simulation.PastComic}},
 		[]string{"talk", "say ~greet/", "talk", "say ~personal/loop/tease/open", "loop tease 6", "talk", "say? ~joke/", "talk", "open tale|catch|plan 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
-	{"disagreeing", "A disagreement", 12, simulation.TalkStage{Liking: 5, Pick: 11, Cross: true, Past: []string{simulation.PastLied}, Them: simulation.Nature{Warm: 3, Nerves: 2}},
-		[]string{"talk", "say ~greet/", "talk", "say ~confront/", "talk", "open row|debate 4", "talk", "say? ~loop/sorry", "talk", "say? ~ask/conversation", "talk", "say ~ask/condition/bluntly", "talk", "open heart|debate|catch 3", "talk", "say? ~ask/news/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
+	{"disagreeing", "A disagreement", 12, simulation.TalkStage{Liking: 5, Pick: 11, Cross: true, Past: []string{simulation.PastLied}, Player: simulation.Nature{Outgoing: 8}, Them: simulation.Nature{Warm: 3, Nerves: 2}},
+		[]string{"talk", "say ~greet/", "talk", "say ~confront/", "talk", "open row|debate 4", "talk", "say? ~loop/sorry", "talk", "say? ~ask/conversation", "talk", "say ~ask/condition/bluntly", "talk", "open heart|debate|catch 3", "talk", "say? ~ask/news/", "talk", "say? ~ask/hearsay", "talk", "say? ~ask_about/town", "talk", "open tale|gossip|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 
 	// For adults: made only with -adult, from the adult repository's packs,
 	// on a machine where the age question was answered yes in the game.
