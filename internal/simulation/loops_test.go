@@ -816,3 +816,36 @@ func TestATaleToldToItsEndIsNotContinued(t *testing.T) {
 		}
 	}
 }
+
+// Someone in good spirits turns a heart-to-heart down cheerfully, never
+// with “I'm not up to it.”
+func TestACheerfulNo(t *testing.T) {
+	t.Parallel()
+	b := fullFeelingsTown(t, 42).town
+	bright := b.wordList("h2h_open_no_bright")
+	if len(bright) == 0 {
+		t.Fatal("no cheerful refusals")
+	}
+	folk := b.townsfolkIDs()
+	for i := 0; i+1 < len(folk); i++ {
+		a, z := folk[i], folk[i+1]
+		if b.isChild(a) || b.isChild(z) {
+			continue
+		}
+		for range 6 {
+			b.now += minutesPerDay
+			e := b.Entities[z]
+			e.Mood = 2
+			b.Entities[z] = e
+			x := b.loopTalk(a, z, DialogueChoice{Line: SpeechLine{Topic: loopTopic + "heart/open", Intent: "personal"}}).payload.Dialogue
+			if x.Loop[0] != "" || x.Reply == "" {
+				continue
+			}
+			if !slices.Contains(bright, x.Reply) {
+				t.Fatalf("turned down in good spirits with %q", x.Reply)
+			}
+			return
+		}
+	}
+	t.Skip("nobody turned a heart-to-heart down")
+}
