@@ -113,8 +113,7 @@ func TestAskingAboutLastNight(t *testing.T) {
 			}
 			for i, fact := range saw {
 				r := ask(t, c, w, fmt.Sprint("ask-", i), LastNightLine)
-				minute := b.ClockMinute(fact.Tick)
-				want := fmt.Sprintf("At %d:%02d, I %s.", minute/60, minute%60, b.perceivedActTold(fact, w, "town/player"))
+				want := "At " + b.spokenClock(b.ClockMinute(fact.Tick)) + ", I " + b.perceivedActTold(fact, w, "town/player") + "." // As said (spoken_time.go).
 				if r.Status != "accepted" || !strings.Contains(r.Message, want) {
 					t.Fatal(seed, w, i, r, want)
 				}
