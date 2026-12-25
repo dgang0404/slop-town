@@ -261,7 +261,7 @@ func (r *scriptReader) reach(c simulation.DialogueChoice) string {
 	for _, part := range groupParts(c) {
 		r.pending = append(r.pending, "\x00open "+part)
 	}
-	r.pending = append(r.pending, "\x00find "+firstWords(c.Words))
+	r.pending = append(r.pending, "\x00find "+c.Words)
 	r.retry = &c
 	return r.nextLine()
 }
@@ -308,8 +308,14 @@ func (r *scriptReader) nextLine() string {
 		}
 		if words, ok := strings.CutPrefix(line, "\x00find "); ok { // The line now shown with these words.
 			entries := menuEntry.FindAllStringSubmatch(lastPart(r.shown.String()), -1)
-			for _, m := range entries {
-				if strings.Contains(plainCase(m[2]), plainCase(words)) {
+			for _, m := range entries { // The very line first, so two lines that start alike aren't mixed up.
+				if plainCase(m[2]) == plainCase(words) {
+					r.retry = nil
+					return m[1]
+				}
+			}
+			for _, m := range entries { // Then by its start, in case the town spells the rest its own way.
+				if strings.Contains(plainCase(m[2]), plainCase(firstWords(words))) {
 					r.retry = nil
 					return m[1]
 				}
@@ -321,7 +327,7 @@ func (r *scriptReader) nextLine() string {
 				for _, part := range groupParts(c) {
 					r.pending = append(r.pending, "\x00open "+part)
 				}
-				r.pending = append(r.pending, "\x00find "+firstWords(c.Words))
+				r.pending = append(r.pending, "\x00find "+c.Words)
 				return "talk to " + r.name
 			}
 			if len(entries) > 0 && strings.HasSuffix(entries[0][2], "…") {
