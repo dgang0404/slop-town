@@ -34,7 +34,7 @@ var laterPhraseIDs = append(slices.Concat(bankPhraseIDs, publicPayIDs, troublePh
 	"rest-in-seat", "rest-at-table", "rest-on-bed", "rest-in-home", "rest-indoors", "rest-outdoors"}...)
 
 var talkMenuPhraseIDs = []string{
-	"rough-line", "rough-verb", "rough-doing", "rough-done", "rough-noun", "rough-funny", "rough-cold",
+	"rough-line", "rough-verb", "rough-doing", "rough-done", "rough-noun", "rough-week", "rough-sick", "rough-weave", "rough-funny", "rough-cold",
 	"talk-greet", "talk-check-in", "talk-mind", "talk-apology", "talk-news",
 	"talk-console", "talk-console-reply", "talk-more-news", "talk-short", "talk-short-reply",
 }

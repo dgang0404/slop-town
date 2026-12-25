@@ -53,6 +53,9 @@ func (b *Town) checkIn(view Observation, listener string) (spatialEffect, *actio
 		return spatialEffect{}, b.walkOverFirst(view, listener)
 	}
 	x := Exchange{Question: checkInQuestion, Condition: b.conditionOf(listener)}
+	if words := b.roughened(listener, view.ObserverID, b.checkInReply(x.Condition)); words != b.checkInReply(x.Condition) {
+		x.Words, x.Reply = b.checkInWords(), words // Sworn into, by someone who swears (rough_talk.go).
+	}
 
 	// Existing explicit check-ins predate structured conversation memories.
 
