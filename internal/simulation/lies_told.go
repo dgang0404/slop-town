@@ -46,7 +46,7 @@ const (
 
 var lieTarget = seededNumber{"see through a lie", 13, 18} // The number to beat, for each listener, to see through a lie at once.
 
-var lieIDs = []string{"words-lie_claim", "words-lie_caught", "words-lie_believed", "words-lie_found", "words-lie_found_denied", "words-lie_pass", "words-lie_found_passed"}
+var lieIDs = []string{"words-lie_claim", "words-rumor_act", "words-lie_caught", "words-lie_believed", "words-lie_found", "words-lie_found_denied", "words-lie_pass", "words-lie_found_passed"}
 
 // lieClaim is what someone could claim to have seen of a person today.
 func (b *Town) lieClaim(liar, about string) string {

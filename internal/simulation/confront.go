@@ -100,7 +100,7 @@ func (b *Town) confrontWords(lie foundLie, listener string) string {
 		who = b.theName(lie.claim.About)
 	}
 	witness := capitalize(b.theName(lie.claim.Witness))
-	act := claimedAct(lie.claim)
+	act := b.claimedAct(lie.claim)
 	fallback := witness + " doesn't remember seeing " + who + act + "."
 	return capitalize(b.fillPhrase("confront-prompt", fallback, map[string]string{
 		"witness": witness, "who": who, "act": act,

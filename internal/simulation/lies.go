@@ -55,11 +55,25 @@ func ownTelling(owner string, e NotebookEntry) bool {
 	return e.Joined && e.Target == owner && e.Subject != e.Target
 }
 
-func (b *Town) rumorWords(witness string) string {
+// rumorAct is what a rumor says the witness saw its subject do. It's the
+// same in every telling, so it's drawn for the two of them: something worth
+// a word, and worth a dispute if it isn't so ("take money from the till"),
+// where it used to be sitting down for every rumor (owner, 25 December
+// 2026: "the disagrement is about somthing silly"). A town without the
+// list keeps sitting down.
+func (b *Town) rumorAct(about, witness string) string {
+	if !b.hasWordList("rumor_act") {
+		return rumoredAct
+	}
+	return " " + b.fillSlots("{~rumor_act}", "rumor/act/"+about+"/"+witness)
+}
+
+func (b *Town) rumorWords(witness, about string) string {
 	name := b.Entities[witness].Name
 	subject := b.pronounSubject(witness)
-	line := "The " + name + " told me " + subject + " saw you sit down"
-	return b.fillPhrase("rumor-made-up", line+".", map[string]string{"name": name, "subject": subject})
+	act := b.rumorAct(about, witness)
+	line := "The " + name + " told me " + subject + " saw you" + act
+	return b.fillPhrase("rumor-made-up", line+".", map[string]string{"name": name, "subject": subject, "act": act})
 }
 
 // rumorLines are the made-up accounts a speaker can pass on to this listener,
@@ -77,7 +91,7 @@ func (b *Town) rumorLines(speaker, listener string) []DialogueChoice {
 		}
 	}) {
 		line := SpeechLine{Topic: w, Intent: rumorIntent, Tone: "plain"}
-		lines = append(lines, DialogueChoice{Line: line, Words: "Make up: “" + b.rumorWords(w) + "”"})
+		lines = append(lines, DialogueChoice{Line: line, Words: "Make up: “" + b.rumorWords(w, listener) + "”"})
 	}
 	return lines
 }
@@ -87,7 +101,7 @@ func (b *Town) tellRumor(view Observation, listener string, line SpeechLine) (sp
 	if b.Entities[w].Kind != Actor || w == listener || w == view.ObserverID {
 		return spatialEffect{}, b.lineUnavailable()
 	}
-	words, name := b.rumorWords(w), b.Entities[listener].Name
+	words, name := b.rumorWords(w, listener), b.Entities[listener].Name
 	reply := b.rumorReplyFor(w)
 	x := Exchange{Words: words, Reply: reply, Statement: line, RumorWitness: w}
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
@@ -188,7 +202,7 @@ func (b *Town) rumorQuestions(speaker, listener string) []DialogueChoice {
 		if e.About == e.Subject {
 			who = b.pronounObject(e.About) // “Tansy Mossgrove said you saw her at home last evening.”
 		}
-		act := claimedAct(e)
+		act := b.claimedAct(e)
 		words := b.rumorWitnessAsk(capitalize(b.theName(e.Subject)), who, act)
 		if e.From != "" {
 			words = b.rumorWitnessAskFrom(b.Entities[e.Subject].Name, b.Entities[e.From].Name,
@@ -202,7 +216,13 @@ func (b *Town) rumorQuestions(speaker, listener string) []DialogueChoice {
 	return choices
 }
 
-func (b *Town) sawSitDown(witness, about string) (NotebookEntry, bool) {
+// sawRumored is the witness's own sighting of what a rumor claims they saw.
+// Only sitting down is ever seen this way: a made-up rumor of anything worth
+// a word (rumorAct) wasn't seen by anyone, so its witness never bears it out.
+func (b *Town) sawRumored(witness, about string) (NotebookEntry, bool) {
+	if b.rumorAct(about, witness) != rumoredAct {
+		return NotebookEntry{}, false
+	}
 	for _, e := range b.Notebooks[witness] {
 		if e.Reported == 0 && e.Action == ActionRest && e.Subject == about {
 			return e, true
@@ -217,7 +237,7 @@ func (b *Town) answerRumor(x *Exchange, rumor NotebookEntry, speaker, listener s
 	if rumor.Witness != listener || rumor.Alibi {
 		return // Nobody saw the culprit at home: they weren't there.
 	}
-	if fact, ok := b.sawSitDown(listener, rumor.About); ok {
+	if fact, ok := b.sawRumored(listener, rumor.About); ok {
 		x.Reply = b.sightingWordsBy(fact, listener, speaker, false)
 		x.ReplySource = fact.SourceSequence
 	}
@@ -249,7 +269,7 @@ func (b *Town) namedWitnessHears(event Event) {
 	if heard, ok := b.entryAt(w, event.Sequence); !ok || heard.Witness != w {
 		return
 	}
-	if _, saw := b.sawSitDown(w, rumorAbout(event)); !saw {
+	if _, saw := b.sawRumored(w, rumorAbout(event)); !saw {
 		b.trustLess(w, event.ActorID, b.lieCost(w, x.RumorFrom))
 		b.coolTo(w, event.ActorID)
 	}
@@ -329,7 +349,7 @@ func (b *Town) rumorTableWords(fact NotebookEntry, owner, asker string) string {
 	if fact.About == asker {
 		them = "you"
 	}
-	act := rumoredAct
+	act := b.rumorAct(fact.About, fact.Witness)
 	if fact.From != "" {
 		return b.passedTableWords(fact, owner, asker)
 	}
@@ -363,7 +383,7 @@ func (b *Town) rumorAccounts(owner string) []HeardAccount {
 		if !ok {
 			i = len(accounts)
 			index[key] = i
-			accounts = append(accounts, HeardAccount{Witness: b.Entities[e.Witness].Name, Act: b.rumoredWho(e.About, owner) + claimedAct(e)})
+			accounts = append(accounts, HeardAccount{Witness: b.Entities[e.Witness].Name, Act: b.rumoredWho(e.About, owner) + b.claimedAct(e)})
 		}
 		teller := b.Entities[e.Subject].Name
 		if !slices.ContainsFunc(accounts[i].Tellings, func(t AccountTelling) bool { return t.Teller == teller }) {
@@ -438,9 +458,10 @@ func (b *Town) passedClaim(fact NotebookEntry, hearer string) string {
 	}
 	witness := b.Entities[fact.Witness].Name
 	sourceName := b.Entities[source].Name
-	fallback := "the " + sourceName + " said the " + witness + " saw " + who + rumoredAct + "."
+	act := b.rumorAct(fact.About, fact.Witness)
+	fallback := "the " + sourceName + " said the " + witness + " saw " + who + act + "."
 	return b.fillPhrase("rumor-retell-passed-claim", fallback,
-		map[string]string{"source": sourceName, "witness": witness, "about": who, "act": rumoredAct})
+		map[string]string{"source": sourceName, "witness": witness, "about": who, "act": act})
 }
 
 // passWords is how the speaker passes on a rumor they heard to this listener.
@@ -448,9 +469,10 @@ func (b *Town) passWords(rumor NotebookEntry, speaker, listener string) string {
 	about := b.rumorAboutPass(rumor.About, speaker, listener)
 	teller := b.Entities[rumor.Subject].Name
 	witness := b.Entities[rumor.Witness].Name
-	fallback := "The " + teller + " told me the " + witness + " saw " + about + rumoredAct + "."
+	act := b.rumorAct(rumor.About, rumor.Witness)
+	fallback := "The " + teller + " told me the " + witness + " saw " + about + act + "."
 	return b.fillPhrase("rumor-retell-pass-on", fallback,
-		map[string]string{"teller": teller, "witness": witness, "about": about, "act": rumoredAct})
+		map[string]string{"teller": teller, "witness": witness, "about": about, "act": act})
 }
 
 // passable are the open rumors this speaker could pass on to this listener:

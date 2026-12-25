@@ -332,10 +332,10 @@ func (b *Town) asideWords(fact NotebookEntry) string {
 		if fact.About != "" {
 			sat = fact.About
 		}
-		object := b.pronounObject(sat)
-		fallback := "I heard the " + subject + " tell the " + target + " that " + b.theWho(b.Entities[fact.Witness].Name) + " saw " + object + " sit down."
+		object, act := b.pronounObject(sat), b.rumorAct(sat, fact.Witness)
+		fallback := "I heard the " + subject + " tell the " + target + " that " + b.theWho(b.Entities[fact.Witness].Name) + " saw " + object + act + "."
 		heard = b.fillPeoplePhrase("check-in-aside-witness-sit", fallback, map[string]string{
-			"subject": subject, "target": target, "witness": b.Entities[fact.Witness].Name, "object": object,
+			"subject": subject, "target": target, "witness": b.Entities[fact.Witness].Name, "object": object, "act": act,
 		})
 		if fact.From != "" || fact.About != fact.Target {
 			claim := b.passedClaim(fact, "")

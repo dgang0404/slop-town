@@ -20,7 +20,7 @@ func TestSpeechUsesSavedPronouns(t *testing.T) {
 		b.Entities[id] = e
 	}
 	set(baker, "she", "her", "her")
-	if got := b.rumorWords(baker); got != named(c.town, "The first worker told me she saw you sit down.") {
+	if got := b.rumorWords(baker, guest); got != named(c.town, "The first worker told me she saw you"+b.rumorAct(guest, baker)+".") {
 		t.Fatal(got)
 	}
 	if got := b.rumorReplyFor(baker); got != "Oh? Did she?" {
@@ -28,14 +28,14 @@ func TestSpeechUsesSavedPronouns(t *testing.T) {
 	}
 	set(clerk, "he", "him", "his")
 	fact := NotebookEntry{Joined: true, Subject: baker, Target: guest, Witness: baker, About: clerk}
-	if got := b.rumorTableWords(fact, guest, ""); got != named(c.town, "I told the clerk that the first worker saw him sit down.") {
+	if got := b.rumorTableWords(fact, guest, ""); got != named(c.town, "I told the clerk that the first worker saw him"+b.rumorAct(clerk, baker)+".") {
 		t.Fatal(got)
 	}
 	if got := b.saidOfThemselves(baker, "felt fine"); got != "She said she felt fine" {
 		t.Fatal(got)
 	}
 	set(baker, "", "", "")
-	if got := b.rumorWords(baker); got != named(c.town, "The first worker told me they saw you sit down.") {
+	if got := b.rumorWords(baker, guest); got != named(c.town, "The first worker told me they saw you"+b.rumorAct(guest, baker)+".") {
 		t.Fatal(got)
 	}
 }
@@ -49,8 +49,8 @@ func TestASizedTownSpeaksInItsSavedPronouns(t *testing.T) {
 	if person.PronounSubject == "" {
 		t.Fatal("the baker has no pronouns")
 	}
-	want := person.Name + " told me " + person.PronounSubject + " saw you sit down."
-	if got := b.rumorWords(baker); got != want {
+	want := person.Name + " told me " + person.PronounSubject + " saw you" + b.rumorAct(b.playerID(), baker) + "."
+	if got := b.rumorWords(baker, b.playerID()); got != want {
 		t.Fatal(got)
 	}
 	if got := b.rumorReplyFor(baker); got != "Oh? Did "+person.PronounSubject+"?" {

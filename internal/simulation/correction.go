@@ -42,7 +42,7 @@ func (b *Town) heardRumorsNaming(witness, listener string) []NotebookEntry {
 		if e.Witness != witness || e.Target != listener || e.Subject == listener || corrected[e.SourceSequence] {
 			continue
 		}
-		if _, saw := b.sawSitDown(witness, e.About); saw {
+		if _, saw := b.sawRumored(witness, e.About); saw {
 			continue
 		}
 		key := [3]string{e.Subject, e.From, e.About}
@@ -62,15 +62,16 @@ func (b *Town) correctionWords(rumor NotebookEntry, listener string) string {
 		who = "you"
 	}
 	teller := b.Entities[rumor.Subject].Name
+	act := b.rumorAct(rumor.About, rumor.Witness)
 	if rumor.From != "" {
 		source := b.Entities[rumor.From].Name
-		fallback := "The " + teller + " told you the " + source + " said I saw " + who + rumoredAct + ". I never saw that."
+		fallback := "The " + teller + " told you the " + source + " said I saw " + who + act + ". I never saw that."
 		return b.fillPhrase("correction-full-passed", fallback,
-			map[string]string{"teller": teller, "source": source, "who": who, "act": rumoredAct})
+			map[string]string{"teller": teller, "source": source, "who": who, "act": act})
 	}
-	fallback := "The " + teller + " told you I saw " + who + rumoredAct + ". I never saw that."
+	fallback := "The " + teller + " told you I saw " + who + act + ". I never saw that."
 	return b.fillPhrase("correction-full-direct", fallback,
-		map[string]string{"teller": teller, "who": who, "act": rumoredAct})
+		map[string]string{"teller": teller, "who": who, "act": act})
 }
 
 func (b *Town) correctionLines(speaker, listener string) []DialogueChoice {

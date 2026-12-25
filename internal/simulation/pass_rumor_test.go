@@ -39,18 +39,18 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 		player: {{Tick: 5, SourceSequence: 50, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk}},
 	}
 	lines := b.passRumorLines(player, porter)
-	if len(lines) != 1 || lines[0].Words != named(b, "Pass on: “The guest told me the first worker saw the clerk sit down.”") {
+	if len(lines) != 1 || lines[0].Words != named(b, "Pass on: “The guest told me the first worker saw the clerk"+b.rumorAct(clerk, baker)+".”") {
 		t.Fatal(lines)
 	}
 	// Not to the witness, who'd be asked instead, nor back to the one who told it.
 	if len(b.passRumorLines(player, baker)) != 0 || len(b.passRumorLines(player, guest)) != 0 {
 		t.Fatal("offered to the witness or the teller")
 	}
-	if got := b.passRumorLines(player, clerk); len(got) != 1 || got[0].Words != named(b, "Pass on: “The guest told me the first worker saw you sit down.”") {
+	if got := b.passRumorLines(player, clerk); len(got) != 1 || got[0].Words != named(b, "Pass on: “The guest told me the first worker saw you"+b.rumorAct(clerk, baker)+".”") {
 		t.Fatal(got)
 	}
 	effect, failure := b.passRumor(Observation{ObserverID: player}, porter, lines[0].Line)
-	if failure != nil || effect.message != named(b, "You tell the second worker, “The guest told me the first worker saw the clerk sit down.”\nThe second worker replies, “Oh? Did ")+b.pronounSubject(baker)+"?”" {
+	if failure != nil || effect.message != named(b, "You tell the second worker, “The guest told me the first worker saw the clerk"+b.rumorAct(clerk, baker)+".”\nThe second worker replies, “Oh? Did ")+b.pronounSubject(baker)+"?”" {
 		t.Fatal(effect.message, failure)
 	}
 	told := Event{Kind: effect.kind, Tick: 6, Sequence: 60, ActorID: player, Payload: effect.payload}
@@ -62,7 +62,7 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 		t.Fatal("offered twice")
 	}
 	q := b.rumorQuestions(porter, baker)
-	if len(q) != 1 || q[0].Words != named(b, "The player said the guest told them you saw the clerk sit down. Is that right?") {
+	if len(q) != 1 || q[0].Words != named(b, "The player said the guest told them you saw the clerk"+b.rumorAct(clerk, baker)+". Is that right?") {
 		t.Fatal(q)
 	}
 	x := b.answer(porter, Observation{ObserverID: baker, Scope: Scope{"town", "main"}}, q[0])

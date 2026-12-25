@@ -198,11 +198,11 @@ func (b *Town) recordAlibi(event Event) bool {
 }
 
 // claimedAct is what a rumor says its witness saw.
-func claimedAct(e NotebookEntry) string {
+func (b *Town) claimedAct(e NotebookEntry) string {
 	if e.Alibi {
 		return alibiAct
 	}
-	return rumoredAct
+	return b.rumorAct(e.About, e.Witness)
 }
 
 func (b *Town) validClueNote(owner string, e NotebookEntry) error {
