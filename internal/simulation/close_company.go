@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -100,6 +101,49 @@ func (b *Town) CloseCompanyOn() bool { return b.closeCompany() }
 
 func (b *Town) closeLine(id, fallback string) string {
 	return b.packLine(id, fallback)
+}
+
+// closeStepLine is a line for where two are in their evening. Told in full,
+// a pack may give each step its own words ("close-stay-2"), and a kind of
+// play agreed between them its own again ("close-stay-held-2"). Otherwise
+// it's the plain line.
+func (b *Town) closeStepLine(id, a, z, fallback string) string {
+	if s := b.closeOf(a, z); s != nil && s.Full && b.Content != nil {
+		for _, try := range b.closeStepIDs(id, a, z, s.Step) {
+			if b.Content.Lines[try] != "" {
+				return b.closeLine(try, fallback)
+			}
+		}
+	}
+	return b.closeLine(id, fallback)
+}
+
+func (b *Town) closeStepIDs(id, a, z string, step int) []string {
+	var ids []string
+	if b.playAgreed(a, z) {
+		ids = append(ids, fmt.Sprintf("%s-%s-%d", id, b.Entities[a].Bonds[z].PlayKind, step+1))
+	}
+	return append(ids, fmt.Sprintf("%s-%d", id, step+1))
+}
+
+// closeTold is what happens at this step of an evening told in full, said
+// to the player in the second person, with the other named. Nothing when
+// it cuts away, or when the pack tells nothing for the step.
+func (b *Town) closeTold(speaker, listener string) string {
+	s := b.closeOf(speaker, listener)
+	if s == nil || !s.Full || b.Content == nil {
+		return ""
+	}
+	other := speaker
+	if other == b.playerID() {
+		other = listener
+	}
+	for _, try := range b.closeStepIDs("close-told", speaker, listener, s.Step) {
+		if b.Content.Lines[try] != "" {
+			return fillVars(b.closeLine(try, ""), map[string]string{"name": b.theName(other)})
+		}
+	}
+	return ""
 }
 
 // impairingNeed is a pack need whose last stage leaves someone unable to choose.
@@ -229,13 +273,13 @@ func (b *Town) closeAnswerLines(speaker, listener string) []DialogueChoice {
 
 func (b *Town) closeSceneLines(speaker, listener string) []DialogueChoice {
 	choices := []DialogueChoice{
-		{Line: SpeechLine{Topic: "stay", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stay", "Stay.")},
-		{Line: SpeechLine{Topic: "slow", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-slow", "Take it slow.")},
-		{Line: SpeechLine{Topic: "check", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-check", "Are you all right?")},
+		{Line: SpeechLine{Topic: "stay", Intent: closeIntent, Tone: "plain"}, Words: b.closeStepLine("close-stay", speaker, listener, "Stay.")},
+		{Line: SpeechLine{Topic: "slow", Intent: closeIntent, Tone: "plain"}, Words: b.closeStepLine("close-slow", speaker, listener, "Take it slow.")},
+		{Line: SpeechLine{Topic: "check", Intent: closeIntent, Tone: "plain"}, Words: b.closeCheckLine("close-check", speaker, listener, "Are you all right?")},
 		{Line: SpeechLine{Topic: "stop", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stop", "Let's stop.")},
 	}
 	if s := b.closeOf(speaker, listener); s != nil && s.Full && b.outgoingNow(speaker) >= outgoingLevel {
-		if words := b.closeLine("close-full-ask", ""); words != "" {
+		if words := b.closeStepLine("close-full-ask", speaker, listener, ""); words != "" {
 			choices = append(choices[:3], append([]DialogueChoice{{
 				Line: SpeechLine{Topic: "full", Intent: closeIntent, Tone: "plain"}, Words: words,
 			}}, choices[3:]...)...)
@@ -271,18 +315,27 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 		if b.closeWantsStop(listener, speaker) {
 			x.Delivery, x.Reply = "stop", b.closeLine("close-stop", "Let's stop.")
 		} else {
-			x.Delivery, x.Reply = "check", b.closeLine("close-check-ok", "I'm all right.")
+			x.Delivery, x.Reply = "check", b.closeCheckLine("close-check-ok", speaker, listener, "I'm all right.")
 		}
 	default:
 		x.Delivery = line.Topic
 		x.Reply = b.closeBeat(listener, speaker, line.Topic)
-		if s := b.closeOf(speaker, listener); s != nil && s.Step+1 >= s.steps() && (speaker == b.playerID() || listener == b.playerID()) {
-			effect := b.socialEffect(speaker, listener, x) // The last of it: how it ended, told to the player.
-			cut := b.closeLine("close-cut", "The evening goes on, and the telling cuts away.") + " "
+		if s := b.closeOf(speaker, listener); s != nil && (speaker == b.playerID() || listener == b.playerID()) {
+			effect := b.socialEffect(speaker, listener, x)
+			if told := b.closeTold(speaker, listener); told != "" {
+				effect.message += "\n" + told
+			}
+			if s.Step+1 < s.steps() {
+				return effect
+			}
+			cut := b.closeLine("close-cut", "The evening goes on, and the telling cuts away.") + " " // The last of it: how it ended, told to the player.
 			if s.Full {
 				cut = ""
 			}
 			effect.message += "\n" + cut + b.closeAfterWords(b.closeWent(speaker, listener))
+			if b.playAgreed(speaker, listener) && b.Content != nil && b.Content.Lines["play-care"] != "" {
+				effect.message += " " + b.closeLine("play-care", "") // The care afterwards (agreed_play.go).
+			}
 			return effect
 		}
 	}
@@ -309,14 +362,14 @@ func (b *Town) closeWantsStop(id, other string) bool {
 
 func (b *Town) closeBeat(listener, speaker, topic string) string {
 	if topic == "slow" {
-		return b.closeLine("close-slow-back", "Slow is fine.")
+		return b.closeStepLine("close-slow-back", speaker, listener, "Slow is fine.")
 	}
 	if topic == "full" {
-		if words := b.closeLine("close-full-back", ""); words != "" {
+		if words := b.closeStepLine("close-full-back", speaker, listener, ""); words != "" {
 			return words
 		}
 	}
-	return b.closeLine("close-stay-back", "Yes. Stay.")
+	return b.closeStepLine("close-stay-back", speaker, listener, "Yes. Stay.")
 }
 
 func (b *Town) applyClose(e Event) {
@@ -429,7 +482,7 @@ func (b *Town) endClose(a, z, how string) {
 func (b *Town) closeAfterWords(how string) string {
 	switch how {
 	case "close":
-		return b.closeLine("close-after-close", "Afterwards they feel a little closer.")
+		return b.closeLine("close-after-close", "Afterwards you both feel a little closer.")
 	case "awkward":
 		return b.closeLine("close-after-awkward", "Afterwards it's a little awkward.")
 	case "flat":
