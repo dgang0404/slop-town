@@ -796,3 +796,23 @@ func TestAPlaceTurnedDownIsComeRoundTo(t *testing.T) {
 	}
 	t.Fatal("the plan never settled")
 }
+
+// A tale told to its best bit is over: it never ends as if there's more to
+// come, and isn't owed.
+func TestATaleToldToItsEndIsNotContinued(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	b.now = 11 * 60
+	a, z := b.townsfolkIDs()[0], b.townsfolkIDs()[1]
+	later := b.wordList("tale_end_later")
+	for turn := range 80 {
+		l := &TalkLoop{With: z, Kind: "tale", Key: fmt.Sprint("tale/test/", turn), Keep: b.loopKeep("tale", a, z), Turn: 2}
+		b.loopRound(a, z, l, "best")
+		words, _, _ := b.loopRound(a, z, l, "end")
+		for _, w := range later {
+			if words == capitalize(b.fillSlotsKeeping(w, "", l.Keep)) || words == w {
+				t.Fatal("a finished tale ends as if to be continued:", words)
+			}
+		}
+	}
+}

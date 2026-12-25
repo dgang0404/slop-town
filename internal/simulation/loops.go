@@ -340,6 +340,16 @@ func (b *Town) usedUp(list string, keep map[string]string) bool {
 	return true
 }
 
+// toldBest is whether a tale's best bit has been told in this talk.
+func toldBest(l *TalkLoop) bool {
+	for k := range l.Keep {
+		if strings.HasPrefix(k, "!tale_best/") {
+			return true
+		}
+	}
+	return false
+}
+
 // saidMark marks a line of a list as said in a talk, in its keep. Its
 // leading "!" can't be a list's name, so it never fills a slot.
 func saidMark(list string, n int) string { return fmt.Sprintf("!%s/%d", list, n) }
@@ -482,7 +492,7 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 	k := loopKinds[l.Kind]
 	if move == "end" {
 		said, back := moveList(l, move), k.words+"end_back"
-		if b.saysLater(id, l, move) { // An end that leaves something to come back to (owed.go).
+		if b.saysLater(id, l, move) && !(l.Kind == "tale" && toldBest(l)) { // An end that leaves something to come back to (owed.go); a tale told to its best bit has none.
 			switch l.Kind {
 			case "tale":
 				said, back = "tale_end_later", "tale_end_later_back"
