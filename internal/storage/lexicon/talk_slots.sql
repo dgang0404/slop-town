@@ -267,7 +267,7 @@ INSERT INTO pattern VALUES
  ('words-nn_working','working|busy|at work all day|run off my feet|too busy to hear anything'),
  ('words-nn_brief','Not much.|Not a lot.|Nothing much.|Not really.|Nope.|Nah, nothing.'),
  ('words-nn_none','Nothing.|Nothing at all.|Not a thing.|Nothing new.|Nothing, no.'),
- ('words-nn_know','know|know of|''ve heard|can think of'),
+ ('words-nn_know','know|know of|have heard|can think of'),
  ('words-nn_curt','No. Nothing.|Nothing.|No.|Nope. Nothing.|Not a thing.'),
  ('words-ci_curt','Fine.|Alive.|Well enough.|Could be worse.|Fine. Why?'),
  ('words-ci_brief','All right.|Fine.|Okay.|Not bad.|Can''t complain.|Good, thanks.'),

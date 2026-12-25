@@ -195,3 +195,22 @@ func TestEveryKindCanBeTheWorkplace(t *testing.T) {
 		}
 	}
 }
+
+// A word in a list is put after a space, so none starts with an apostrophe
+// ("Not that I 've heard."), found reading round 3's field printout.
+func TestWordsDontStartWithAnApostrophe(t *testing.T) {
+	c, err := load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, body := range c.patterns {
+		if !strings.HasPrefix(id, "words-") {
+			continue
+		}
+		for _, w := range strings.Split(body, "|") {
+			if strings.HasPrefix(w, "'") || strings.HasPrefix(w, "’") {
+				t.Errorf("%s: %q", id, w)
+			}
+		}
+	}
+}
