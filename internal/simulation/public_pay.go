@@ -32,7 +32,7 @@ func (b *Town) payFuneral() {
 	if !b.hasMoney() || u == nil || budget == nil {
 		return
 	}
-	fee := min(*budget, int64(b.number(funeralFee)))
+	fee := min(*budget, b.coins(int64(b.number(funeralFee))))
 	*budget -= fee
 	u.Money += fee
 }

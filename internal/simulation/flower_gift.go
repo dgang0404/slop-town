@@ -183,7 +183,7 @@ func (b *Town) pickFlower(id string, bz *Business, stock map[string][]string, da
 	best := ""
 	for _, crop := range b.flowers() {
 		_, name, ok := strings.Cut(b.phraseBody("garden-"+crop, ""), "|")
-		if !ok || len(stock[name]) == 0 || b.Entities[id].Money-b.priceFor(id, bz, name, day) < b.minutesOf(id, shopperKeeps) || b.canCarry(id, b.Entities[stock[name][0]], false) != nil {
+		if !ok || len(stock[name]) == 0 || b.Entities[id].Money-b.priceFor(id, bz, name, day) < b.moneyKeptBack(id) || b.canCarry(id, b.Entities[stock[name][0]], false) != nil {
 			continue
 		}
 		if taste := b.flowerTaste(id, crop); taste > 0 {

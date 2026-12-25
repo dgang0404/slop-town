@@ -212,7 +212,7 @@ func (b *Town) bugErrand(id string, tick int64) string {
 		if b.notShop(bz) || !b.shopOpen(bz, tick) || b.employedAt(bz, id) || b.barred(id, bz, tick) {
 			continue
 		}
-		if len(b.stockOf(bz)["bug jar"]) > 0 && e.Money-b.priceFor(id, bz, "bug jar", day) >= b.minutesOf(id, shopperKeeps) {
+		if len(b.stockOf(bz)["bug jar"]) > 0 && e.Money-b.priceFor(id, bz, "bug jar", day) >= b.moneyKeptBack(id) {
 			shops = append(shops, bz.FloorID)
 		}
 	}

@@ -55,7 +55,7 @@ func (b *Town) bankOpen(tick int64) *Business {
 // bankSpare is what someone would put away: all they carry above what they
 // keep on them.
 func (b *Town) bankSpare(id string) int64 {
-	keep := b.minutesOf(id, shopperKeeps) * int64(b.numberOf(id, bankKeepTimes))
+	keep := b.moneyKeptBack(id) * int64(b.numberOf(id, bankKeepTimes))
 	return max(0, b.Entities[id].Money-keep)
 }
 
@@ -86,9 +86,9 @@ func (b *Town) planBank(id, body string) (spatialEffect, *actionFailure) {
 	if len(words) < 2 {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-bank-how", "Say how much: bank save 10, or bank take out 10.")
 	}
-	n, err := strconv.ParseInt(words[len(words)-1], 10, 64)
+	n, ok := b.typedSum(words[len(words)-1]) // Whole money, or pounds and pence (money.go).
 	what := strings.Join(words[:len(words)-1], " ")
-	if err != nil || n <= 0 || what != "save" && what != "take out" && what != "withdraw" {
+	if !ok || n <= 0 || what != "save" && what != "take out" && what != "withdraw" {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-bank-how", "Say how much: bank save 10, or bank take out 10.")
 	}
 	vars := map[string]string{"amount": b.amount(n)}
@@ -142,7 +142,7 @@ func (b *Town) bankNeed(id string, day int64) string {
 	if id == b.playerID() || b.isChild(id) || e.Dead || !b.hasMoney() {
 		return ""
 	}
-	if e.Savings > 0 && e.Money < b.minutesOf(id, shopperKeeps) {
+	if e.Savings > 0 && e.Money < b.moneyKeptBack(id) {
 		return "take out"
 	}
 	every := int64(b.numberOf(id, bankSaveEvery))
@@ -177,8 +177,8 @@ func (b *Town) bankTurn(id string, e SpatialEntity, place string, tick int64, ac
 	case "save":
 		body = "save " + strconv.FormatInt(b.bankSpare(id), 10)
 	case "take out":
-		want := b.minutesOf(id, shopperKeeps) * int64(b.numberOf(id, bankKeepTimes))
-		body = "take out " + strconv.FormatInt(max(1, min(e.Savings, want-e.Money)), 10)
+		want := b.moneyKeptBack(id) * int64(b.numberOf(id, bankKeepTimes))
+		body = "take out " + b.sumTyped(max(1, min(e.Savings, want-e.Money)))
 	default:
 		return spatialEffect{}, false
 	}

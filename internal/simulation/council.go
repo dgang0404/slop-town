@@ -149,7 +149,7 @@ func (b *Town) addHall(given int) {
 		bz.Worker = b.TownsfolkID(spare[0])
 	}
 	b.Council.TaxRate = b.rangeFor("tax/rate", taxLeast, taxMost)                                          // taxes.go
-	bz.Money = fundLeast + int64(seededSample(b.Seed, "money/fund/"+bz.FloorID, 0)%(fundMost-fundLeast+1)) // The council's budget (money.go).
+	bz.Money = b.coinsBetween("money/fund/"+bz.FloorID, 0, fundLeast, fundMost) // The council's budget (money.go).
 	bz.Cells = newCells(roomHeight)
 	for y, line := range splitPlan(shopFloorPlan) {
 		for x, tile := range line {

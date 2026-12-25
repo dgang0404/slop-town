@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Money (docs/plans/money.md, step 1; owner decisions of 13 December 2026:
@@ -101,9 +102,105 @@ func (b *Town) currency() Currency {
 	return list[seededSample(b.Seed, "currency", 0)%uint64(len(list))]
 }
 
-// amount says a sum in the town's currency: "1 tally", "47 tallies".
+// Cents and pence (owner, 24 December 2026). A town counting in pounds or
+// dollars, made since, keeps every sum in pence or cents (Pence), drawn at
+// that size so a loaf can cost £1.40; one made before keeps whole units,
+// so its save means what it did. Made-up money stays whole.
+
+// coin is how many of the town's sums make one of its money: a hundred in
+// a town counting in pence or cents, else one.
+func (b *Town) coin() int64 {
+	if b.Pence {
+		return 100
+	}
+	return 1
+}
+
+// coins is a sum of whole money in the town's own units.
+func (b *Town) coins(n int64) int64 { return n * b.coin() }
+
+// coinsBetween is a seeded sum from least to most whole money, to the penny
+// or cent where the town counts in them.
+func (b *Town) coinsBetween(key string, salt uint64, least, most int64) int64 {
+	c := b.coin()
+	return least*c + int64(seededSample(b.Seed, key, salt)%uint64((most-least)*c+1))
+}
+
+// moneyKeptBack is what someone keeps back when they shop, lend or pay back.
+func (b *Town) moneyKeptBack(id string) int64 { return b.coins(b.minutesOf(id, shopperKeeps)) }
+
+// typedSum reads a sum as someone types it: whole money ("10", "£10",
+// "$10"), and where the town counts in pence or cents, "3.40", "£3.40",
+// "40p" or "75c" too. It gives the sum in the town's own units.
+func (b *Town) typedSum(word string) (int64, bool) {
+	word = strings.TrimLeft(strings.TrimSpace(word), "£$")
+	small := ""
+	for _, end := range []string{"p", "c", "cents", "cent", "pence"} {
+		if rest, ok := strings.CutSuffix(word, end); ok && rest != "" {
+			word, small = rest, end
+			break
+		}
+	}
+	if small != "" {
+		n, err := strconv.ParseInt(word, 10, 64)
+		if err != nil || !b.Pence || n < 0 {
+			return 0, false
+		}
+		return n, true
+	}
+	whole, part, dotted := strings.Cut(word, ".")
+	n, err := strconv.ParseInt(whole, 10, 64)
+	if err != nil || n < 0 {
+		return 0, false
+	}
+	if !dotted {
+		return b.coins(n), true
+	}
+	if !b.Pence || len(part) == 0 || len(part) > 2 {
+		return 0, false
+	}
+	p, err := strconv.ParseInt(part, 10, 64)
+	if err != nil {
+		return 0, false
+	}
+	if len(part) == 1 {
+		p *= 10
+	}
+	return n*100 + p, true
+}
+
+// sumTyped is a sum as it would be typed: "12", or "3.40" in pence.
+func (b *Town) sumTyped(n int64) string {
+	if b.Pence {
+		return fmt.Sprintf("%d.%02d", n/100, n%100)
+	}
+	return strconv.FormatInt(n, 10)
+}
+
+// amount says a sum in the town's currency: "1 tally", "47 tallies"; in
+// pence or cents "£3.40", "40p", "$3.40", "75 cents".
 func (b *Town) amount(n int64) string {
 	c := b.currency()
+	if b.Pence {
+		whole, part := n/100, n%100
+		switch {
+		case c.ID == "dollar" && n < 100:
+			if n == 1 {
+				return "1 cent"
+			}
+			return strconv.FormatInt(n, 10) + " cents"
+		case n < 100:
+			return strconv.FormatInt(n, 10) + "p"
+		}
+		sign := "£"
+		if c.ID == "dollar" {
+			sign = "$"
+		}
+		if part == 0 {
+			return sign + strconv.FormatInt(whole, 10)
+		}
+		return fmt.Sprintf("%s%d.%02d", sign, whole, part)
+	}
 	if n == 1 {
 		return "1 " + c.One
 	}
@@ -115,6 +212,7 @@ func (b *Town) giveMoney() {
 	if !b.hasMoney() {
 		return
 	}
+	b.Pence = b.currency() == pounds || b.currency() == dollars // Cents and pence, from now on.
 	for id, e := range b.Entities {
 		if e.Kind != Actor {
 			continue
@@ -126,16 +224,16 @@ func (b *Town) giveMoney() {
 		if id == b.playerID() {
 			least, most = b.askedPurse(least, most) // self.go
 		}
-		e.Money = least + int64(seededSample(b.Seed, "money/purse/"+id, 0)%uint64(most-least+1))
+		e.Money = b.coinsBetween("money/purse/"+id, 0, least, most)
 		b.Entities[id] = e
 	}
 	for i := range b.Businesses {
 		if b.isWorkplace(&b.Businesses[i]) {
 			continue // Its money is its own (WorkplaceMoney).
 		}
-		b.Businesses[i].Money = fundLeast + int64(seededSample(b.Seed, "money/fund/"+b.Businesses[i].FloorID, 0)%(fundMost-fundLeast+1))
+		b.Businesses[i].Money = b.coinsBetween("money/fund/"+b.Businesses[i].FloorID, 0, fundLeast, fundMost)
 	}
-	b.WorkplaceMoney = fundLeast + int64(seededSample(b.Seed, "money/fund/"+workplaceFund, 0)%(fundMost-fundLeast+1))
+	b.WorkplaceMoney = b.coinsBetween("money/fund/"+workplaceFund, 0, fundLeast, fundMost)
 }
 
 // wageOf is a day's wage for this person's job at this place.
@@ -149,7 +247,7 @@ func (b *Town) wageOf(place, id string) int64 {
 			job = h.Role
 		}
 	}
-	wage := wageLeast + int64(seededSample(b.Seed, "money/wage/"+place+"/"+job, 0)%(wageMost-wageLeast+1))
+	wage := b.coinsBetween("money/wage/"+place+"/"+job, 0, wageLeast, wageMost)
 	if b.standing(id) == BeyondSatisfactory {
 		wage += max(1, wage/int64(b.rangeFor("raise/"+id, 4, 9)))
 	}

@@ -431,6 +431,7 @@ type Town struct {
 	Street               string                  `json:",omitempty"` // The ID of the street's name, from the street names list.
 	Businesses           []Business              `json:",omitempty"` // The town's businesses besides the workplace.
 	WorkplaceMoney       int64                   `json:",omitempty"` // The workplace's own money (money.go).
+	Pence                bool                    `json:",omitempty"` // Sums are kept in pence or cents (money.go, cents and pence).
 	WaresMade            int64                   `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
 	ShoppedDay           map[string]int64        `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
 	FedDay               map[string]int64        `json:",omitempty"` // The day after someone's last free meal (shops.go).

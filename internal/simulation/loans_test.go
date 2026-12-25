@@ -37,8 +37,8 @@ func TestLoans(t *testing.T) {
 		t.Fatal("borrowed with money to spare:", r.Message)
 	}
 	b = c.town
-	withTraits(b, player, func(e *SpatialEntity) { e.Money = 5 })
-	withTraits(b, friend, func(e *SpatialEntity) { e.Money = 200 })
+	withTraits(b, player, func(e *SpatialEntity) { e.Money = b.coins(5) })
+	withTraits(b, friend, func(e *SpatialEntity) { e.Money = b.coins(200) })
 	befriend(b, friend, player)
 	start = b.moneyTotal()
 
@@ -46,7 +46,7 @@ func TestLoans(t *testing.T) {
 	r := submit(ActionBorrow, friend)
 	b = c.town
 	amount := b.loanAmount()
-	if r.Status != "accepted" || !strings.Contains(r.Message, "lends you") || b.Entities[player].Money != 5+amount || len(b.Debts) != 1 {
+	if r.Status != "accepted" || !strings.Contains(r.Message, "lends you") || b.Entities[player].Money != b.coins(5)+amount || len(b.Debts) != 1 {
 		t.Fatal("no loan:", r.Message, b.Entities[player].Money, b.Debts)
 	}
 	if b.moneyTotal() != start {
@@ -67,7 +67,7 @@ func TestLoans(t *testing.T) {
 	}
 	b = c.town
 	trust := b.Entities[friend].Trust[player]
-	withTraits(b, player, func(e *SpatialEntity) { e.Money = 10 })
+	withTraits(b, player, func(e *SpatialEntity) { e.Money = b.coins(10) })
 	start = b.moneyTotal()
 	if r := submit(ActionRepay, friend); r.Status != "accepted" || !strings.Contains(r.Message, "square") {
 		t.Fatal("not paid off:", r.Message)
@@ -79,11 +79,11 @@ func TestLoans(t *testing.T) {
 
 	// A stranger says no.
 	stranger := "town/clerk"
-	withTraits(b, stranger, func(e *SpatialEntity) { e.Money = 200 })
+	withTraits(b, stranger, func(e *SpatialEntity) { e.Money = b.coins(200) })
 	if b.likes(stranger, player) || b.trusts(stranger, player) {
 		t.Fatal(named(c.town, "the clerk already likes the player"))
 	}
-	withTraits(b, player, func(e *SpatialEntity) { e.Money = 5 })
+	withTraits(b, player, func(e *SpatialEntity) { e.Money = b.coins(5) })
 	moveTo(b, player, Placement{Cell: b.Entities[stranger].Placement.Cell})
 	if r := submit(ActionBorrow, stranger); r.Status != "accepted" || !strings.Contains(r.Message, "can't") || len(c.town.Debts) != 0 {
 		t.Fatal("a stranger lent:", r.Message)
@@ -103,13 +103,13 @@ func TestLoans(t *testing.T) {
 
 	// Townsfolk: one running short borrows from a friend in the same
 	// place, and pays back when face to face with money to spare.
-	withTraits(b, stranger, func(e *SpatialEntity) { e.Money = 3 })
+	withTraits(b, stranger, func(e *SpatialEntity) { e.Money = b.coins(3) })
 	befriend(b, friend, stranger)
 	start = b.moneyTotal()
 	if !b.askForLoan(stranger, []string{friend}, 0) || len(b.Debts) != 1 || b.moneyTotal() != start {
 		t.Fatal("a townsperson didn't borrow")
 	}
-	withTraits(b, stranger, func(e *SpatialEntity) { e.Money = 100 })
+	withTraits(b, stranger, func(e *SpatialEntity) { e.Money = b.coins(100) })
 	moveTo(b, stranger, Placement{Cell: b.Entities[friend].Placement.Cell})
 	start = b.moneyTotal()
 	b.loanRounds(1)

@@ -107,7 +107,7 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 		hobbies = append(hobbies, level(h.Kind, h.Skill))
 	}
 	add("Interests, with skill", hobbies...)
-	add("Money", fmt.Sprint(e.Money))
+	add("Money", b.amount(e.Money))
 
 	levels := func(of map[string]int) []string {
 		ids := slices.Collect(maps.Keys(of))

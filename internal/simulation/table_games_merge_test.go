@@ -23,7 +23,7 @@ func bingoNight(t *testing.T, difficulty string) (*Coordinator, string) {
 	}
 	withTraits(b, player, func(e *SpatialEntity) {
 		e.Placement, e.Asleep, e.WakeAt, e.PausedUntil, e.BusyWith, e.BusyUntil, e.HeldUntil = Placement{Cell: at}, false, 0, 0, "", 0, 0
-		e.ToiletBy, e.ToiletWorse, e.Pause, e.Money = 0, 0, Pause{}, 100
+		e.ToiletBy, e.ToiletWorse, e.Pause, e.Money = 0, 0, Pause{}, b.coins(100)
 	})
 	b.now = tickAt(day, bingoFrom) + 1
 	return c, b.TownsfolkID(1)
@@ -85,7 +85,7 @@ func TestBingoLastToLeave(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if b.moneyTotal() != before || b.Bingo.Pot != 0 || b.Entities[player].Money != 100 {
+	if b.moneyTotal() != before || b.Bingo.Pot != 0 || b.Entities[player].Money != b.coins(100) {
 		t.Fatal(b.moneyTotal(), before, b.Bingo.Pot, b.Entities[player].Money)
 	}
 }

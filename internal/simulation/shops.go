@@ -109,7 +109,7 @@ func (b *Town) priceOf(bz *Business, name string, day int64) int64 {
 		if w.Name != name {
 			continue
 		}
-		price := w.Least + int64(seededSample(b.Seed, "shop/price/"+bz.FloorID+"/"+name, 0)%uint64(w.Most-w.Least+1))
+		price := b.coinsBetween("shop/price/"+bz.FloorID+"/"+name, 0, w.Least, w.Most)
 		if slices.ContainsFunc(b.Shortages, func(s Shortage) bool { return s.Floor == bz.FloorID && s.Day == day && !s.Short }) {
 			up := dearerLeast + int64(seededSample(b.Seed, "shop/dearer/"+bz.FloorID, uint64(day))%(dearerMost-dearerLeast+1))
 			price += max(1, price*up/100)
@@ -219,7 +219,7 @@ func (b *Town) restock(bz *Business, day int64) {
 		fund = &s.Money
 	}
 	payer := b.wageFund(bz) // A place the town keeps pays from the council's budget (public_pay.go).
-	price := min(*payer, deliveryLeast+int64(seededSample(b.Seed, "shop/delivery-price/"+bz.FloorID, 0)%(deliveryMost-deliveryLeast+1)))
+	price := min(*payer, b.coinsBetween("shop/delivery-price/"+bz.FloorID, 0, deliveryLeast, deliveryMost))
 	*payer -= price
 	*fund += price
 }
@@ -273,7 +273,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			}
 			needed := "" // What presses most on them (shop_needs.go).
 			if flowers == "" && !needPet && !collector {
-				keep := b.minutesOf(id, shopperKeeps)
+				keep := b.moneyKeptBack(id)
 				needed = b.neededWare(id, bz, names, day, func(name string, price int64, staple bool) bool {
 					return len(stock[name]) > 0 && (e.Money >= price && staple || e.Money-price >= keep)
 				})
@@ -308,7 +308,7 @@ func (b *Town) shoppersBuy(tick int64) {
 				continue
 			}
 			price := b.priceFor(id, bz, name, day)
-			if (name != needed || e.Money < price) && e.Money-price < b.minutesOf(id, shopperKeeps) || len(stock[name]) == 0 {
+			if (name != needed || e.Money < price) && e.Money-price < b.moneyKeptBack(id) || len(stock[name]) == 0 {
 				continue
 			}
 			item := stock[name][0]

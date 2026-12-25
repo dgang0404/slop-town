@@ -179,7 +179,7 @@ func (b *Town) roomFree(bz *Business) (int, bool) {
 }
 
 func (b *Town) roomPrice(bz *Business) int64 {
-	return int64(b.rangeFor("night/room/"+bz.FloorID, 12, 30))
+	return b.coins(int64(b.rangeFor("night/room/"+bz.FloorID, 12, 30)))
 }
 
 // roomOffer is the room someone can take where they stand, and its price.

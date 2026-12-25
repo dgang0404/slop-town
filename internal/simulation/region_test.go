@@ -34,10 +34,10 @@ func TestAMidwestTown(t *testing.T) {
 			t.Fatal("a Midwest side street:", name)
 		}
 	}
-	if got := m.amount(3); got != "3 dollars" || m.amount(1) != "1 dollar" {
+	if got := m.amount(340); got != "$3.40" || m.amount(75) != "75 cents" || m.amount(1) != "1 cent" { // Cents and pence.
 		t.Fatal(got)
 	}
-	if got := e.amount(3); got != "3 pounds" || e.amount(1) != "1 pound" {
+	if got := e.amount(340); got != "£3.40" || e.amount(40) != "40p" || e.amount(300) != "£3" {
 		t.Fatal("an English town counts in pounds (owner, 24 December 2026):", got)
 	}
 	english := map[string]string{"tea-room": "tea room", "greengrocer": "greengrocer's", "pharmacy": "pharmacy", "fishmonger": "fishmonger's", "pub": "pub"}

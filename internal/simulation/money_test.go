@@ -42,7 +42,7 @@ func TestMoneyAndWages(t *testing.T) {
 		if b.isChild(id) {
 			least, most = pocketLeast, pocketMost
 		}
-		if e.Money < least || e.Money > most {
+		if e.Money < b.coins(least) || e.Money > b.coins(most) {
 			t.Fatalf("%s starts with %d", e.Name, e.Money)
 		}
 	}
@@ -50,7 +50,7 @@ func TestMoneyAndWages(t *testing.T) {
 		if b.isWorkplace(&bz) {
 			continue // Its money is WorkplaceMoney.
 		}
-		if bz.Money < fundLeast || bz.Money > fundMost {
+		if bz.Money < b.coins(fundLeast) || bz.Money > b.coins(fundMost) {
 			t.Fatal("a business starts with", bz.Money)
 		}
 	}
@@ -83,7 +83,7 @@ func TestMoneyAndWages(t *testing.T) {
 	if paid < 20 {
 		t.Fatal("too few paid")
 	}
-	if words := b.MoneyWords(b.playerID()); !strings.HasPrefix(words, "You count your money: ") || !strings.Contains(words, b.currency().Many) {
+	if words := b.MoneyWords(b.playerID()); !strings.HasPrefix(words, "You count your money: ") || !strings.Contains(words, b.amount(b.Entities[b.playerID()].Money)) {
 		t.Fatal(words)
 	}
 	if !restores(t, b, c) {
@@ -210,7 +210,7 @@ func TestShopsAndSales(t *testing.T) {
 	}
 	b = c.town
 	shop = b.businessOn(shop.FloorID)
-	if b.Entities[stock[name][0]].Placement.HolderID != player || b.Entities[player].Money != had-price || shop.Money < till+price {
+	if b.Entities[stock[name][0]].Placement.HolderID != player || b.Entities[player].Money != had-price || shop.Money < till+price-b.taxOn(price) { // Less the tax (taxes.go).
 		t.Fatal("the money or the thing didn't change hands")
 	}
 	if len(stock[name]) > 1 {

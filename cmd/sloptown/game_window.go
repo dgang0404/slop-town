@@ -154,7 +154,9 @@ func gameWindowText(g simulation.GameBoard) string {
 	if g.Trumps != "" {
 		extra = append(extra, "trumps "+suitFace(g.Trumps))
 	}
-	if g.Pot > 0 {
+	if g.PotSaid != "" {
+		extra = append(extra, "pot "+g.PotSaid)
+	} else if g.Pot > 0 {
 		extra = append(extra, fmt.Sprint("pot ", g.Pot))
 	}
 	if len(g.Score) == 2 {

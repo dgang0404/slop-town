@@ -54,7 +54,7 @@ func (b *Town) addService(k BusinessKind, tasks []catalog.PlaceTask, roles []str
 		}
 	}
 	z := Business{Service: &k, Kind: k.ID, FloorID: b.shopFloorID(len(b.Businesses), k.ID)}
-	z.Money = fundLeast + int64(seededSample(b.Seed, "money/fund/"+z.FloorID, 0)%(fundMost-fundLeast+1))
+	z.Money = b.coinsBetween("money/fund/"+z.FloorID, 0, fundLeast, fundMost)
 	spare := b.spareGrownUps("service/" + k.ID)
 	// Leave room for people supplied by the caller and for someone to
 	// answer the notices. In a tiny village the ward can share cover.

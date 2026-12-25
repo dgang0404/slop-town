@@ -145,11 +145,11 @@ var (
 )
 
 func (b *Town) pokerStake() int {
-	return pokerStakes[seededSample(b.Seed, "poker/stake", 0)%uint64(len(pokerStakes))]
+	return pokerStakes[seededSample(b.Seed, "poker/stake", 0)%uint64(len(pokerStakes))] * int(b.coin())
 }
 
 func (b *Town) pokerReserve() int {
-	return pokerReserves[seededSample(b.Seed, "poker/reserve", 0)%uint64(len(pokerReserves))]
+	return pokerReserves[seededSample(b.Seed, "poker/reserve", 0)%uint64(len(pokerReserves))] * int(b.coin())
 }
 
 // pokerFunds is what someone has to play with: their money, or in a town

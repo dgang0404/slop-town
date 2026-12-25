@@ -14,18 +14,19 @@ import (
 // hands stay hidden, except a bridge dummy once it's laid down. Someone
 // watching, not playing, gets no board; the story tells them what they see.
 type GameBoard struct {
-	Game   string     `json:"game"`            // "poker", "euchre", "bridge", "chess", "draughts", "dominoes" or "bingo"; "job-keeping" and the like for a job's mini-game.
-	Title  string     `json:"title,omitempty"` // A job's mini-game: its window's name, in the job's words.
-	Seats  []GameSeat `json:"seats"`           // In seating order.
-	Hand   []string   `json:"hand,omitempty"`  // The character's cards, as two-letter codes: "AS", "TD". Dominoes: the character's tiles.
-	Table  []string   `json:"table,omitempty"` // Face up for everyone: poker's shared cards, the trick being played, the domino chain.
-	Dummy  []string   `json:"dummy,omitempty"` // Bridge: the dummy's hand, once shown.
-	Pot    int        `json:"pot,omitempty"`   // Poker, or the bingo pot.
-	Trumps string     `json:"trumps,omitempty"`
-	Score  []int      `json:"score,omitempty"` // Euchre and bridge: each partnership's points.
-	Rows   []string   `json:"rows,omitempty"`  // Chess, draughts or a bingo card, row by row.
-	Called []int      `json:"called,omitempty"`
-	Over   bool       `json:"over,omitempty"`
+	Game    string     `json:"game"`               // "poker", "euchre", "bridge", "chess", "draughts", "dominoes" or "bingo"; "job-keeping" and the like for a job's mini-game.
+	Title   string     `json:"title,omitempty"`    // A job's mini-game: its window's name, in the job's words.
+	Seats   []GameSeat `json:"seats"`              // In seating order.
+	Hand    []string   `json:"hand,omitempty"`     // The character's cards, as two-letter codes: "AS", "TD". Dominoes: the character's tiles.
+	Table   []string   `json:"table,omitempty"`    // Face up for everyone: poker's shared cards, the trick being played, the domino chain.
+	Dummy   []string   `json:"dummy,omitempty"`    // Bridge: the dummy's hand, once shown.
+	Pot     int        `json:"pot,omitempty"`      // Poker, or the bingo pot.
+	PotSaid string     `json:"pot_said,omitempty"` // The pot in the town's money: "£3.40".
+	Trumps  string     `json:"trumps,omitempty"`
+	Score   []int      `json:"score,omitempty"` // Euchre and bridge: each partnership's points.
+	Rows    []string   `json:"rows,omitempty"`  // Chess, draughts or a bingo card, row by row.
+	Called  []int      `json:"called,omitempty"`
+	Over    bool       `json:"over,omitempty"`
 }
 
 // GameSeat is one seat at the table.
@@ -47,7 +48,7 @@ func (b *Town) gameBoard(viewer string) *GameBoard {
 	switch {
 	case b.Poker != nil && b.Poker.seatOf(viewer) >= 0:
 		g := b.Poker
-		board := &GameBoard{Game: "poker", Table: slices.Clone(g.Board), Pot: g.Pot, Over: g.Phase == "over"}
+		board := &GameBoard{Game: "poker", Table: slices.Clone(g.Board), Pot: g.Pot, PotSaid: b.potSaid(g.Pot), Over: g.Phase == "over"}
 		for i, id := range g.Seats {
 			board.Seats = append(board.Seats, GameSeat{Name: b.theName(id), You: id == viewer, Turn: i == g.Turn && g.Phase != "over", Out: g.Folded[i]})
 		}
@@ -99,7 +100,7 @@ func (b *Town) gameBoard(viewer string) *GameBoard {
 		return board
 	case b.Bingo != nil && b.Bingo.Phase != "over" && b.Bingo.seatOf(viewer) >= 0:
 		g := b.Bingo
-		board := &GameBoard{Game: "bingo", Pot: g.Pot, Called: slices.Clone(g.Called), Over: g.Phase == "over"}
+		board := &GameBoard{Game: "bingo", Pot: g.Pot, PotSaid: b.potSaid(g.Pot), Called: slices.Clone(g.Called), Over: g.Phase == "over"}
 		for _, s := range g.Seats {
 			board.Seats = append(board.Seats, GameSeat{Name: b.theName(s.ID), You: s.ID == viewer})
 		}
@@ -175,4 +176,12 @@ func bingoRows(s BingoSeat, called []int) []string {
 		rows = append(rows, strings.Join(cells, " "))
 	}
 	return rows
+}
+
+// potSaid is a pot in the town's money, or "" in a town without money.
+func (b *Town) potSaid(n int) string {
+	if !b.hasMoney() || n <= 0 {
+		return ""
+	}
+	return b.amount(int64(n))
 }

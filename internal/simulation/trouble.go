@@ -109,7 +109,7 @@ func (b *Town) closeForAWhile(bz *Business, day int64) {
 // putting in what they can spare of their own.
 func (b *Town) reopenFromTrouble(bz *Business, low int64) {
 	if k, ok := b.Entities[bz.Worker]; ok && !k.Dead {
-		in := min(low, max(0, k.Money-b.minutesOf(bz.Worker, shopperKeeps)))
+		in := min(low, max(0, k.Money-b.moneyKeptBack(bz.Worker)))
 		k.Money -= in
 		bz.Money += in
 		b.Entities[bz.Worker] = k

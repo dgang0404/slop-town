@@ -58,7 +58,7 @@ func TestAskedSelf(t *testing.T) {
 		if len(e.Hobbies) != 2 || e.Hobbies[0].Kind == e.Hobbies[1].Kind || !slices.Contains(asked.Hobbies, e.Hobbies[0].Kind) {
 			t.Error(level, e.Hobbies)
 		}
-		if e.Money < purseMost-(purseMost-purseLeast)/3 || e.Money > purseMost {
+		if e.Money < b.coins(purseMost-(purseMost-purseLeast)/3) || e.Money > b.coins(purseMost) {
 			t.Error(level, "money", e.Money)
 		}
 		for id, other := range b.Entities {

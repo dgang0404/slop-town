@@ -48,7 +48,7 @@ func TestTheCouncilPaysPublicWorkersAndFunerals(t *testing.T) {
 	uHad, budget := u.Money, *b.budget()
 	b.payFuneral()
 	fee := u.Money - uHad
-	if fee < 30 || fee > 60 || *b.budget() != budget-fee {
+	if fee < b.coins(30) || fee > b.coins(60) || *b.budget() != budget-fee {
 		t.Fatal("the funeral's fee:", fee)
 	}
 	if !strings.Contains(b.funeralPaidWords(), "council pays") {

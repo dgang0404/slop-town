@@ -187,7 +187,7 @@ func (b *Town) atBingoPlace(id string) bool {
 var bingoStakeRange = seededNumber{"bingo-stake", 1, 3}
 
 func (b *Town) bingoStake() int {
-	return b.number(bingoStakeRange)
+	return b.number(bingoStakeRange) * int(b.coin())
 }
 
 func (b *Town) canBingo(id string) bool {
