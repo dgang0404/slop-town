@@ -222,11 +222,21 @@ func (r *scriptReader) ofKind(kind string, again bool) (simulation.DialogueChoic
 	return simulation.DialogueChoice{}, false
 }
 
+// toldBest is whether a tale's best bit has been told in this scene.
+func (r *scriptReader) toldBest() bool {
+	for k, n := range r.used {
+		if n > 0 && strings.Contains(k, "loop/tale/best") {
+			return true
+		}
+	}
+	return false
+}
+
 // loopMove is a move of this talk loop now on offer, neither its opener nor
 // its close: the kind used least so far, so a long talk goes round its moves.
 func (r *scriptReader) loopMove(kind string) (simulation.DialogueChoice, bool) {
-	if r.choices == nil {
-		return simulation.DialogueChoice{}, false
+	if r.choices == nil || kind == "tale" && r.toldBest() {
+		return simulation.DialogueChoice{}, false // A tale told to its best bit is over: no going on after the end.
 	}
 	var best simulation.DialogueChoice
 	found := false
