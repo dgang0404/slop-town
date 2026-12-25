@@ -346,3 +346,10 @@ INSERT INTO pattern VALUES
  ('words-ws_there','over there|that way|over to the spot|across'),
  ('words-ws_already','already|standing|right'),
  ('words-ws_spot','spot|square|place');
+
+-- Tonight's show, talked over by two who saw it (show_talk.go). {name} is
+-- whoever took the stage.
+INSERT INTO pattern VALUES
+ ('words-show_talk_ask','What did you make of the show?|Wasn''t that something, the show?|What did you think of {name} up there?|Did you enjoy the act?|How did you find tonight''s show?|What did you make of {name}?|Well? The show?|Did {name} win you over?'),
+ ('words-show_talk_well','Wonderful. I haven''t laughed like that in ages.|{name} had the whole room.|I''d come back tomorrow for that.|The timing was perfect.|Best night out in a long while.|I didn''t want it to end.|{name} was on form tonight.|I''m still smiling.'),
+ ('words-show_talk_badly','It didn''t quite come off, did it?|Poor {name}. Some nights it doesn''t go.|I''ve seen {name} do better.|Not their night, was it?|The room never warmed up.|I felt for {name}, honestly.|It dragged a bit.|Well, they tried.');

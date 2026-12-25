@@ -49,6 +49,9 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	if c, ok := b.dishChoice(id, other); ok {
 		choices = append(choices, c) // A meal they were seen eating (dish_back.go).
 	}
+	if c, ok := b.showTalkChoice(id, other); ok {
+		choices = append(choices, c) // Tonight's show, both there to see it (show_talk.go).
+	}
 	if c, ok := b.lookBackChoice(id, other); ok {
 		choices = append([]DialogueChoice{c}, choices...) // Asking whether it's better.
 	}
@@ -114,6 +117,9 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if c.Line.Topic == dishTopic {
 		return b.dishBack(id, other, c) // dish_back.go
+	}
+	if c.Line.Topic == showTalkTopic {
+		return b.showTalk(id, other, c) // show_talk.go
 	}
 	if strings.HasPrefix(c.Line.Topic, dishReply) {
 		return b.dishAnswer(id, other, c)
