@@ -178,11 +178,11 @@ func (b *Town) payWages(tick int64) {
 		if !ok || end != minute || b.offWork(id, day) {
 			continue
 		}
-		fund := &b.WorkplaceMoney
+		fund, wage := &b.WorkplaceMoney, b.wageOf(place, id)
 		if bz := b.businessOn(place); bz != nil {
-			fund = &bz.Money
+			fund, wage = &bz.Money, b.troubleWage(bz, wage) // trouble.go
 		}
-		b.pay(id, fund, b.wageOf(place, id))
+		b.pay(id, fund, wage)
 	}
 	if minute == closingMinute {
 		prefix := url.PathEscape(b.WorldID) + "/"

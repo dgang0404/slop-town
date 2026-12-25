@@ -935,6 +935,9 @@ func (b *Town) Validate() error {
 	if err := b.validBugs(); err != nil { // bugs.go
 		return err
 	}
+	if !b.validTrouble() { // trouble.go
+		return fmt.Errorf("invalid trouble")
+	}
 	if !b.validSavings() { // bank.go
 		return fmt.Errorf("invalid savings")
 	}

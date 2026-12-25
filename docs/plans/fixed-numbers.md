@@ -52,6 +52,8 @@ Taxes (taxes.go): `taxLeast` and `taxMost` (5 and 15) bound the seeded rate, in 
 
 Swearing habits (rough_habits.go): `roughFavourites` (2) is how many favourite words each person has for each kind of word, and `roughPickedMost` (4) how many picked up from others they keep for each; a few, so a habit shows without one word crowding out the rest.
 
+A business in trouble (trouble.go): `troubleShort`, `troubleAsked` and `troubleClosed` (1 to 3) name its stages, in order; on short time a wage is three in four of what it was (`troubleShareOf`, 4), a cut someone would feel without it being ruin.
+
 ## Structural: limits
 
 The most or the least something may be: for checking a save or a pack, for keeping a search short, for what fits on a screen, or for keeping a seeded chance from becoming never or always.
