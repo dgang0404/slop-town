@@ -744,6 +744,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		}
 	case AskAboutIntent:
 		var lied bool
+		x.Statement = line // Kept, so a denial can be found out, a follow-up kept and a view asked after.
 		x.Reply, x.ReplySource, lied = b.answerAboutOrDeny(listener, speaker, line.Topic)
 		if lied {
 			x.Delivery = "denied" // Knowing, they said they didn't (lies_told.go).
