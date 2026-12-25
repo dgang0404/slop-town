@@ -315,7 +315,7 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 		if b.closeWantsStop(listener, speaker) {
 			x.Delivery, x.Reply = "stop", b.closeLine("close-stop", "Let's stop.")
 		} else {
-			x.Delivery, x.Reply = "check", b.closeCheckLine("close-check-ok", speaker, listener, "I'm all right.")
+			x.Delivery, x.Reply = "check", b.closeCheckLine("close-check-ok", speaker, listener, "Yes. Keep going.")
 		}
 	default:
 		x.Delivery = line.Topic
