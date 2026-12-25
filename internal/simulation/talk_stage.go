@@ -25,6 +25,7 @@ type TalkStage struct {
 	Mood   int    // The townsperson's mood, -3 to 3.
 	Drawn  int    // How drawn to each other they are, 1 to 10; 0 leaves it.
 	Row    bool   // They fell out yesterday.
+	Cross  bool   // The player is cross, as at being told something that wasn't so: enough to have it out (a row, loops.go).
 	Pair   bool   // Two townsfolk off work who talk to each other, with the player standing by: the second came out to see the first and has just found them (seek.go).
 	// Strangers: the two have never met. Someone who isn't family, a friend
 	// or a regular of the player's, and neither knows the other from before;
@@ -86,6 +87,9 @@ type StagedTalk struct {
 	Coworker     bool   // At work with the player, not only at their own work.
 }
 
+// crossSteps is how cross a scene that wants it makes the player.
+const crossSteps = 2
+
 // ErrNobodyToStage is a scene nobody there fits, at that hour.
 var ErrNobodyToStage = errors.New("nobody there fits the scene")
 
@@ -101,6 +105,11 @@ func (c *Coordinator) StageTalk(st TalkStage) (StagedTalk, error) {
 		return staged, err
 	}
 	c.town.setNature(c.town.playerID(), st.Player)
+	if st.Cross {
+		p := c.town.Entities[c.town.playerID()]
+		c.town.irritate(&p, c.town.playerID(), crossSteps)
+		c.town.Entities[c.town.playerID()] = p
+	}
 	c.town.setNature(staged.With, st.Them)
 	if staged.Second != "" {
 		c.town.setNature(staged.Second, st.Them) // Two of a kind, in a scene of two townsfolk.
