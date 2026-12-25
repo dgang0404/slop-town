@@ -55,7 +55,7 @@ func (b *Town) shiftPay(id string, j Contract, tick int64) {
 	if e.Attendance.Worked != townDay(tick) {
 		return
 	}
-	fund := &z.Money
+	fund := b.wageFund(z) // public_pay.go
 	if b.isWorkplace(z) {
 		fund = &b.WorkplaceMoney
 	}

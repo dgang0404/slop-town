@@ -250,6 +250,7 @@ func (b *Town) buriedApply(event Event) {
 	next := *b.Mystery
 	next.Buried = event.Tick
 	b.Mystery = &next
+	b.payFuneral() // public_pay.go
 	place := event.Payload.Destination.FloorID
 	entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: victim, Action: SightBurial}
 	for _, id := range b.sortedActors() {

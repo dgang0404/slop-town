@@ -180,7 +180,7 @@ func (b *Town) payWages(tick int64) {
 		}
 		fund, wage := &b.WorkplaceMoney, b.wageOf(place, id)
 		if bz := b.businessOn(place); bz != nil {
-			fund, wage = &bz.Money, b.troubleWage(bz, wage) // trouble.go
+			fund, wage = b.wageFund(bz), b.troubleWage(bz, wage) // public_pay.go, trouble.go
 		}
 		b.pay(id, fund, wage)
 	}

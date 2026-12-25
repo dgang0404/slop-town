@@ -21,3 +21,5 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('funeral','Check the arrangements or leave a card. Staff can see to the funeral on duty.'),
  ('funeral prepare game','sort the funeral papers yourself, in the game window'),
  ('funeral undo','take back the last paper (easy only)');
+INSERT INTO pattern(id, body) VALUES
+ ('funeral-council-pays','The council pays for it, as it does for every funeral.');
