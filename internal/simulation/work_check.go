@@ -44,6 +44,12 @@ func (b *Town) effort(id string, tick int64, choice string) int {
 // The natural extremes of the die still stand. Distance from the target
 // separates a close call from a bad mistake or particularly fine work.
 func (b *Town) workCheck(id string, d catalog.Duty, tick int64, effort, decision int) int {
+	return b.workCheckDie(id, d, tick, effort, decision, 0)
+}
+
+// workCheckDie is the check with the die given, when a job's mini-game stands
+// in for it (job_games.go); 0 rolls it.
+func (b *Town) workCheckDie(id string, d catalog.Duty, tick int64, effort, decision, given int) int {
 	e := b.Entities[id]
 	skill := e.Record.Skills[d.Kind]
 	sum := 0
@@ -63,8 +69,13 @@ func (b *Town) workCheck(id string, d catalog.Duty, tick int64, effort, decision
 	target := b.rangeFor("demand/"+d.Action, 8, 13) + max(0, slices.Index(Difficulties, b.difficulty()))
 	bonus := stat + skill.Skill + min(skill.Practice, modifier(maxStat)) + modifier(effort) + e.Mood + personal + decision + b.BodyModifier(id, tick)
 	die := int(seededSample(b.Seed, stream, uint64(tick))%20) + 1
+	hit := b.check(stream, uint64(tick), target, bonus)
+	if given > 0 {
+		die = given
+		hit = die == 20 || die != 1 && die+bonus >= target
+	}
 	margin := die + bonus - target
-	if b.check(stream, uint64(tick), target, bonus) {
+	if hit {
 		if die == 20 || margin >= b.rangeFor("fine/"+id, 4, 7) {
 			return fine
 		}
@@ -97,11 +108,16 @@ func (b *Town) learnTask(id string, e *SpatialEntity, kind string, tick int64, l
 	r.Skills[kind] = p
 }
 func (b *Town) resolveTask(id string, e *SpatialEntity, d catalog.Duty, tick int64, choice string, decision int) int {
+	return b.resolveTaskDie(id, e, d, tick, choice, decision, 0)
+}
+
+// resolveTaskDie is resolveTask with a job's mini-game standing in for the die.
+func (b *Town) resolveTaskDie(id string, e *SpatialEntity, d catalog.Duty, tick int64, choice string, decision, given int) int {
 	effort := b.effort(id, tick, choice)
-	grade := b.workCheck(id, d, tick, effort, decision)
+	grade := b.workCheckDie(id, d, tick, effort, decision, given)
 	// What they chose shows in how it ends: more wrong than right never comes
 	// out well, and getting it right never comes out badly (work_choices.go).
-	answered := slices.Contains(taskAnswers, choice)
+	answered := slices.Contains(taskAnswers, choice) && given == 0
 	switch {
 	case answered && decision < 0:
 		grade = min(grade, partial)

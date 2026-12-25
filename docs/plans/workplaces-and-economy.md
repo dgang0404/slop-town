@@ -301,6 +301,23 @@ With six kinds, the base game can cover hundreds of jobs, and a pack adds a job 
 - **Difficulty changes size and mistakes:** easy has smaller boards, a hint and undo; hard has bigger boards, no undo, and mistakes that cost (a spilt pot, a wrong pill caught by the boss), as the jobs' mistakes by difficulty.
 - **Same rules for townsfolk:** they never open a window; their work is the roll, as now.
 
+**Built, 24 December 2026** (`job_games.go`, words in `job_games.sql`): "work game" at the station starts the kind's game in the game window, and each move is a town minute.
+- **Keeping, the pigeonholes:** each numbered thing goes in the hole whose range holds it; from hard the holes are shown out of order, and a wrong one costs.
+- **Carrying, the round:** the stops on a small map; pick the order, and the shortest way round does best; from hard a round half as long again comes in late, a natural 1.
+- **Making, the line:** each go adds 2 to 4; stop between the band and the line; going past is a low score on easy and medium, and spoils the work from hard.
+- **Tending, keeping it steady:** it drifts each round, told as falling or rising, a little or fast; work up, down or hold to keep it in the band; from hard, losing it far out ends the work.
+- **Watching, the watch:** places to look, each near or far, high or low, lit or in shadow; a clue says all of it on easy, otherwise only enough to single the place out; from hard a wrong look costs.
+- **How it counts:** the game's result stands in for the die in the work's check (a perfect game is a natural 20), so stats and skill still count and a game is never better than the best roll. Easy has a hint each move and "work undo"; "let my character do it" hands the rest to the roll at any point. Serving says there's no game to it.
+- **The window** draws each board (the holes and the number in hand, the map with @ for you, the bar to the line, the steady band, the places and their looks), named in the job's words, and the menu offers the moves. The new-game screen and "job" explain the game in a sentence.
+- Checked: `TestJobGamesPlayWellAndBadly` (each kind on easy, medium and hard: played well comes to 20, 17 or more for making; played badly lower), `TestJobGamesByDifficulty` (easy's hint and undo, hard's spoilt pot, serving has none) and `TestAJobGameStandsInForTheDie`.
+- **Next (step 12, item 1):** tune them in the eight new places, each worded by its work.
+
+**Step 12, item 1: the owner's answers (24 December 2026, by the question tool).**
+- **Two or three tasks a place,** each of a different kind with its own mini-game. For example the fire station keeps its kit in order (keeping), keeps the fire watch (watching) and drills; each builder's trade has its own work (the roofer lays slates, the glazier cuts glass, the plumber mends a leak); the florist arranges (making) and keeps the stock fresh (tending).
+- **The hospital, council, job centre and undertaker's** keep their own menus (`care treat NAME`, `jobs`, `funeral`), and their acts get a mini-game where one fits: treating is tending, the notices and the funeral papers are keeping, a ward round is a round.
+- **A shift is lively with all four:** townsfolk coming in with their own seeded reasons, turning into talk and follow-ups; small things going wrong, dealt with by game, choice or roll; getting better showing (the words, regulars noticing, harder tasks from the boss); and colleagues on the same shift doing their own work, chatting, helping or getting in the way, by their natures.
+- **The hitches about deliveries and money** join the real supply chains and money, which the owner moved into step 12 too.
+
 **Serving is talk, not a mini-game.** Customers are townsfolk who come in on their own day, so serving goes through the ordinary talk: regulars, gossip, complaints, someone who takes a liking to you.
 
 **Shifts are seeded,** and a shift can be worked through like a long wait: "work until something happens" runs the ticks and stops for a customer, a choice or trouble.

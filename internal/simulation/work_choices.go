@@ -13,11 +13,12 @@ type TaskChoice struct {
 	Cell                         CellPosition
 	Task, Mode, Answer, Question string
 	Step, Total, Bonus           int
-	Options                      []string `json:",omitempty"` // The two things to do, as offered: “work 1” and “work 2”.
-	Began                        int64    `json:",omitempty"` // The minute it began, which picks its moments.
+	Options                      []string  `json:",omitempty"` // The two things to do, as offered: “work 1” and “work 2”.
+	Began                        int64     `json:",omitempty"` // The minute it began, which picks its moments.
+	Game                         *TaskGame `json:",omitempty"` // A job's mini-game, played with “work game” (job_games.go).
 }
 
-var taskModes = []string{"", "easy", "hard", "choices", "sort", "check", "press", "left", "right", "1", "2", "auto"}
+var taskModes = append([]string{"", "easy", "hard", "choices", "sort", "check", "press", "left", "right", "auto"}, jobGameMoves...)
 
 // taskAnswers are the ones that answer the work's question.
 var taskAnswers = []string{"check", "press", "left", "right", "1", "2"}
@@ -167,6 +168,9 @@ func (b *Town) TaskOptions(id string) []TaskOption {
 	q := b.Entities[id].Choice
 	if q.Task == "" {
 		return nil
+	}
+	if q.Game != nil {
+		return b.jobGameOptions(id)
 	}
 	auto := TaskOption{"let my character do it", "let my character do it"}
 	switch {

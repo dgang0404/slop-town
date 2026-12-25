@@ -227,7 +227,11 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-need-station",
 			"You need to stand at the "+words["station"]+" to "+b.TaskCommand(duty.Action)+".", words)
 	}
-	decision, prompt, said := b.taskChoice(actorID, &actor, duty, m, args.Stream)
+	gameDie, prompt, said, playing := b.jobGameTurn(actorID, &actor, duty, m, args.Stream) // job_games.go
+	decision := 0
+	if !playing {
+		decision, prompt, said = b.taskChoice(actorID, &actor, duty, m, args.Stream)
+	}
 	if prompt != "" {
 		return spatialEffect{kind: "actor_waited", message: prompt, entityID: actorID, entity: actor}, nil
 	}
@@ -236,7 +240,7 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		actor.Attendance.Worked = townDay(b.now)
 	}
 	making := duty.Kind == "making"
-	grade := b.resolveTask(actorID, &actor, duty, b.now, args.Stream, decision)
+	grade := b.resolveTaskDie(actorID, &actor, duty, b.now, args.Stream, decision, gameDie)
 	practice := false
 	if making { // The making is learned: two sessions with a rest between (making.go).
 
