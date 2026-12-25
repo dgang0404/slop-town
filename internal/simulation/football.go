@@ -217,6 +217,9 @@ func (b *Town) footballGatherChance(id string) int {
 	case b.setInWays(id):
 		chance /= 2
 	}
+	if b.footballRegular(id) {
+		chance *= 2 // The regular (game_chain.go).
+	}
 	if chance < 1 {
 		chance = 1
 	}
@@ -500,7 +503,7 @@ func (b *Town) footballAnswers(id string, tick int64, askPlayer bool) (yes, refu
 		if !b.footballKnowsAll(other, append([]string{id}, yes...)) {
 			continue
 		}
-		if !b.acceptsFootball(other, tick) {
+		if !b.acceptsFootball(other, tick) && !b.regularYes(id, other, tick) { // game_chain.go
 			refused = append(refused, b.fillPhrase("football-refused", "{name} says, “Not this time.”", map[string]string{
 				"name": b.theName(other),
 			}))
@@ -779,6 +782,7 @@ func (b *Town) installFootball(g *Kickabout, tick int64) {
 				b.practiseFootball(id, tick)
 			}
 			b.footballWarmth(saved, tick)
+			b.gotGameUp(saved) // game_chain.go
 		}
 	}
 	b.Football, b.OtherFootball = recordMatch(b.Football, b.OtherFootball, saved, saved.Phase)
