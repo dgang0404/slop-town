@@ -373,6 +373,7 @@ type SpatialEntity struct {
 type Town struct {
 	Repair               *YardRepair  `json:",omitempty"`
 	Ward                 []string     `json:",omitempty"`
+	WardRound            int64        `json:",omitempty"` // When the last ward round was done (ward_round.go).
 	Drill                *BucketDrill `json:",omitempty"`
 	SupplyHolder         string       `json:",omitempty"`
 	WorldID              string

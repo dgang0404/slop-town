@@ -325,6 +325,22 @@ With six kinds, the base game can cover hundreds of jobs, and a pack adds a job 
 
 Each new task has three seeded moments. Keeping (the kit book) and tending (a mend) need a desk or a chair, which these places don't have yet; they come with the places' own rooms. Drills, too, wait for that.
 
+**Built, 24 December 2026: treating a patient as a game** (`care.go`, `job_games.sql`). On shift at the hospital, `care treat NAME game` starts tending's game, keeping the patient's comfort between two numbers; `care up`, `care down` and `care hold` are the moves, and `care treat NAME` again leaves it to the roll. When it ends, the game's die stands in for the treatment's roll: played well, it's a 20 and skilled care; badly, a 1. A patient the nurse doesn't know is "the patient in bed 2", as in the command. Townsfolk still roll.
+
+**Built, 24 December 2026: the funeral papers as a game** (`undertaker.go`; owner, 24 December 2026: "yes sloppy papers put the funeral back"). Preparing for a funeral is now a check for everyone, by care and wits: sloppy papers put the funeral back a seeded 60 to 120 minutes (held over if its time isn't set yet). The undertaker who plays it types `funeral prepare game` and sorts the papers into pigeonholes with `funeral 1` and so on; the game's die stands in for the roll. The job centre's filing, the undertaker's coffin lid and the hospital's own nursing were already work tasks, so `work game` plays them. A ward round comes next.
+
+Tests: [TestFuneralPapers](../../internal/simulation/papers_game_test.go).
+
+**Built, 24 December 2026: a ward round** (`ward_round.go`). Hospital staff on shift go round the beds every seeded 90 to 150 minutes once two or more are in: a check by eye and care, for townsfolk and player alike. A neat round takes a seeded 3 to 6 minutes off every stay; a muddled one changes nothing. `care round game` plans the way as carrying's game, "the round", with `care 1` and so on for each bed.
+
+**Built, 24 December 2026: getting better shows** (owner, 24 December 2026: "pair harder tasks with extra practice", "continue with the regulars noticing too"):
+- **Regulars notice** (`regulars_notice.go`, `shift_extras.sql`). A regular in the place where someone they know is on shift may remark on their work once their skill has grown since the last time, by how outgoing and warm they are, once a day at most: "Yohannes Hamid stops to watch you carrying the dinners. “You've got the hang of that now.”" The worker warms to them. The player says their own words in talk.
+- **Harder jobs, twice the practice** (`work_check.go`). Once someone is skilled at a kind of work (a seeded two or three), the boss gives them the harder jobs: the check's target rises by 2, and a harder job done soundly or better counts twice toward practice.
+
+Tests: [TestWardRound](../../internal/simulation/ward_round_test.go), [TestRegularsNoticeGettingBetter](../../internal/simulation/regulars_notice_test.go), [TestHarderWorkTeachesTwice](../../internal/simulation/harder_work_test.go).
+
+Tests: [TestTreatingIsAGame](../../internal/simulation/care_game_test.go) plays it well and badly.
+
 **Serving is talk, not a mini-game.** Customers are townsfolk who come in on their own day, so serving goes through the ordinary talk: regulars, gossip, complaints, someone who takes a liking to you.
 
 **Shifts are seeded,** and a shift can be worked through like a long wait: "work until something happens" runs the ticks and stops for a customer, a choice or trouble.

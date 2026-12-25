@@ -205,6 +205,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, cmd := range b.yardOptions(actorID) {
 		offer(ActionYard, ActionArgs{Body: cmd})
 	}
+	for _, cmd := range b.treatGameOptions(actorID) {
+		offer(ActionCare, ActionArgs{Body: cmd})
+	}
 	for _, cmd := range b.careOptions(actorID) {
 		offer(ActionCare, ActionArgs{Body: cmd})
 	}

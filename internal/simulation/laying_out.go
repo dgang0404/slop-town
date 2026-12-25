@@ -142,7 +142,7 @@ func (b *Town) carried(event Event) {
 	from := b.Entities[victim].Placement.Cell
 	next := *b.Mystery
 	next.Bearer, next.LaidOut = "", event.Tick
-	next.FuneralTick = b.funeralTickFor(event.Tick) // funeral.go
+	next.FuneralTick = b.funeralTickFor(event.Tick) + next.PutBack // funeral.go; later for sloppy papers (undertaker.go)
 	if event.Payload.Verdict != carriedFromHome {
 		next.FellAt = from // Where it happened, for the telling (crime.go).
 	}

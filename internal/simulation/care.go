@@ -5,9 +5,11 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
-var careIDs = []string{"hospital-names", "hospital-bed", "hospital-porter", "hospital-nurse", "hospital-goods", "ward-unavailable", "ward-seen", "ward-treat", "ward-visit", "ward-recovered", "ward-stay", "ward-hours", "ward-carry", "ward-ask"}
+var careIDs = []string{"hospital-names", "hospital-bed", "hospital-porter", "hospital-nurse", "hospital-goods", "ward-unavailable", "ward-seen", "ward-treat", "ward-visit", "ward-recovered", "ward-stay", "ward-hours", "ward-carry", "ward-ask", "round-thing", "round-game-start", "round-neat", "round-muddled"}
 
 const ActionCare ActionKind = "care"
 
@@ -25,7 +27,11 @@ func (b *Town) careOptions(id string) []string {
 	var commands []string
 	for _, option := range b.careChoices(id) {
 		commands = append(commands, option.command)
+		if strings.HasPrefix(option.command, "treat ") && b.Entities[id].Choice.Task != "treat:"+option.patient {
+			commands = append(commands, option.command+" game") // Treating played as a game (treatGame).
+		}
 	}
+	commands = append(commands, b.roundOptions(id)...) // ward_round.go
 	return commands
 }
 
@@ -93,6 +99,12 @@ func (b *Town) missingAtPost(id, p string, ward *Business) bool {
 	return false
 }
 func (b *Town) careAction(id, cmd string) (spatialEffect, *actionFailure) {
+	if r, ok := b.treatGame(id, cmd); ok {
+		return r, nil
+	}
+	if r, ok := b.roundAction(id, cmd); ok { // ward_round.go
+		return r, nil
+	}
 	for _, c := range b.careChoices(id) {
 		if !strings.EqualFold(c.command, cmd) {
 			continue
@@ -127,7 +139,14 @@ func (b *Town) finishCare(ev Event) SpatialEntity {
 	case "ward_treat":
 		x.WardTended = true
 		saved := b.minutesOf(p, seededNumber{"ward comfort", 6, 12})
-		if b.check("ward/treatment/"+id+"/"+p, uint64(tick), b.rangeFor("ward/skill/"+p, 8, 14), modifier(e.Perception), modifier(e.Careful), b.BodyModifier(id, tick)) {
+		target, mods := b.rangeFor("ward/skill/"+p, 8, 14), modifier(e.Perception)+modifier(e.Careful)+b.BodyModifier(id, tick)
+		skilled := false
+		if d := ev.Payload.Die; d > 0 { // A treatment played as a game stands in for the die (treatGame).
+			skilled = d == 20 || d != 1 && d+mods >= target
+		} else {
+			skilled = b.check("ward/treatment/"+id+"/"+p, uint64(tick), target, mods)
+		}
+		if skilled {
 			saved += b.minutesOf(p, seededNumber{"skilled care", 14, 22})
 		}
 		if slices.ContainsFunc(b.Shortages, func(s Shortage) bool {
@@ -143,6 +162,8 @@ func (b *Town) finishCare(ev Event) SpatialEntity {
 		e.WardVisitUntil = tick + b.minutesOf(id, seededNumber{"ward visit", 12, 35})
 	case "ward_ask":
 		e.WardAsked = p
+	case "ward_round":
+		b.finishRound(ev) // ward_round.go
 	case "ward_carry":
 		e.HelpingToWard = p
 	}
@@ -267,6 +288,9 @@ func (b *Town) careTurn(id string) (spatialEffect, bool) {
 			return r, f == nil
 		}
 	}
+	if b.roundDue(id) { // Every patient seen to, now and then (ward_round.go).
+		return b.roundAction(id, "round")
+	}
 	if !b.wardVisiting() || b.serviceShift(id) != nil {
 		return spatialEffect{}, false
 	}
@@ -358,4 +382,79 @@ func (b *Town) wardCover(z *Business) string {
 		return ""
 	}
 	return candidates[b.rangeFor("ward/cover", 0, len(candidates)-1)]
+}
+
+// treatGame plays treating a patient as tending's game, "keeping it
+// steady": "care treat NAME game" starts it, "care up", "care down" and
+// "care hold" are the moves, and "care treat NAME" again leaves it to the
+// roll. When it ends, the treatment is given with the game's die
+// (job_games.go), so a well-kept patient is skilled care.
+func (b *Town) treatGame(id, cmd string) (spatialEffect, bool) {
+	e := b.Entities[id]
+	q := e.Choice
+	live := q.Game != nil && strings.HasPrefix(q.Task, "treat:")
+	choice, mode, found := wardChoice{}, "", false
+	for _, c := range b.careChoices(id) {
+		verb, _, _ := strings.Cut(c.command, " ")
+		if verb != "treat" {
+			continue
+		}
+		if strings.EqualFold(cmd, c.command+" game") {
+			choice, mode, found = c, "game", true
+		}
+		if live && q.Task == "treat:"+c.patient {
+			if slices.Contains([]string{"up", "down", "hold", "undo"}, strings.ToLower(cmd)) {
+				choice, mode, found = c, strings.ToLower(cmd), true
+			}
+			if strings.EqualFold(cmd, c.command) {
+				e.Choice = TaskChoice{} // Back to the roll.
+				b.Entities[id] = e
+				return spatialEffect{}, false
+			}
+		}
+	}
+	if !found {
+		return spatialEffect{}, false
+	}
+	if mode == "game" && live {
+		e.Choice = TaskChoice{}
+	}
+	duty := catalog.Duty{Action: "treat:" + choice.patient, Kind: "tending"}
+	who := b.theName(choice.patient)
+	if !b.recognizes(id, choice.patient) { // Known only by the bed, as in the command.
+		who = b.lineAt("treat-game-bed", "the patient in bed {bed}", map[string]string{"bed": strings.TrimPrefix(choice.command, "treat ")}, wordMoment{person: id, key: "bed", tick: b.now})
+	}
+	words := catalog.TaskWords{Verb: "look after", Thing: who}
+	die, prompt, said, _ := b.jobGameTurn(id, &e, duty, words, mode)
+	if mode == "game" && e.Choice.Game != nil { // Its own opening: what's kept steady is the patient's comfort.
+		vars := b.jobGameVars(id, e.Choice, words)
+		vars["command"] = "care " + choice.command
+		prompt = b.lineAt("treat-game-start", "You look after {thing}: their comfort has to stay between {low} and {high}.", vars, wordMoment{person: id, key: "start", tick: b.now}) +
+			" " + b.jobGameAsk(id, e.Choice, words) + " " +
+			b.lineAt("treat-game-auto", "To leave it to your own judgement, type “{command}” again.", vars, wordMoment{person: id, key: "auto", tick: b.now})
+	}
+	if prompt != "" {
+		return spatialEffect{kind: "actor_waited", message: prompt, entityID: id, entity: e}, true
+	}
+	msg := strings.TrimSpace(said + " " + b.phrase("ward-treat", "You stop by the ward."))
+	return spatialEffect{entityID: id, entity: e, kind: "ward_treat", payload: EventPayload{Target: choice.patient, Die: die}, message: msg}, true
+}
+
+// treatGameOptions are the moves of a treatment game going on.
+func (b *Town) treatGameOptions(id string) []string {
+	q := b.Entities[id].Choice
+	if q.Game == nil || !strings.HasPrefix(q.Task, "treat:") {
+		return nil
+	}
+	out := []string{"up", "down", "hold"}
+	if q.Game.Prev != nil {
+		out = append(out, "undo")
+	}
+	return out
+}
+
+// notWorkGame says a game in someone's choice belongs to another act than
+// work: treating a patient, or the funeral papers (undertaker.go).
+func notWorkGame(task string) bool {
+	return strings.HasPrefix(task, "treat:") || task == papersTask || task == roundTask
 }

@@ -145,6 +145,7 @@ type Mystery struct {
 	// With the law (mystery_law.go).
 	Certifier  string `json:",omitempty"`
 	PreparedBy string `json:",omitempty"`
+	PutBack    int64  `json:",omitempty"` // Minutes the funeral is put back by sloppy papers, if it isn't yet set (undertaker.go).
 	FoundTick  int64  `json:",omitempty"` // When the town heard of it.
 	FoundBy    string `json:",omitempty"` // Who came across the body (body_found.go).
 	SeenTick   int64  `json:",omitempty"` // When they did.

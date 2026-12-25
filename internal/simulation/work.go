@@ -202,7 +202,7 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 			return spatialEffect{}, &actionFailure{"action_unavailable", b.notOnShift(actorID)}
 		}
 	}
-	if q := actor.Choice; q.Task != "" && q.Cell == actor.Placement.Cell && args.Task == "" && args.Body == "" {
+	if q := actor.Choice; q.Task != "" && !notWorkGame(q.Task) && q.Cell == actor.Placement.Cell && args.Task == "" && args.Body == "" {
 		args.Task = q.Task
 	}
 	duty, ok := b.chosenTask(actorID, args)

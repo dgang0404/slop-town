@@ -229,13 +229,13 @@ func (b *Town) jobGameAsk(id string, q TaskChoice, m catalog.TaskWords) string {
 		vars["near"] = fmt.Sprint(b.jobNearest(id, q) + 1)
 		hintLine, hint = "job-game-hint-carrying", "Stop {near} is the nearest."
 	case "making":
-		line, fallback = "job-game-ask-making", "It's at {level} of {line}. Work more, or work stop?"
+		line, fallback = "job-game-ask-making", "It's at {level} of {line}. More, or stop?"
 		vars["next"] = fmt.Sprint(b.jobPour(key, g.Step))
 		hintLine, hint = "job-game-hint-making", "The next go adds {next}."
 	case "tending":
 		drift := b.jobDrift(key, g.Step)
 		vars["drift"] = b.lineAt("job-game-drift-"+jobDriftWord(drift), jobDriftWords[jobDriftWord(drift)], nil, wordMoment{person: id, key: "drift", tick: b.now})
-		line, fallback = "job-game-ask-tending", "It's at {level}, and {drift}. Work up, work down or work hold? ({step} of {total})"
+		line, fallback = "job-game-ask-tending", "It's at {level}, and {drift}. Up, down or hold? ({step} of {total})"
 		vars["exact"] = fmt.Sprint(drift)
 		if drift > 0 {
 			vars["exact"] = "+" + vars["exact"]

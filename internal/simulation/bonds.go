@@ -23,6 +23,8 @@ type Bond struct {
 	Outings, Support                                               int
 	LastOuting                                                     string
 	Rank                                                           int
+	SawSkill                                                       int   `json:",omitempty"` // How skilled at their work this regular last remarked them (regulars_notice.go).
+	SawDay                                                         int64 `json:",omitempty"` // The day of that remark: one a day at most.
 }
 
 func (b *Town) changeBond(a, z string, change func(*Bond)) {
