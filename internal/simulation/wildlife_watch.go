@@ -104,10 +104,10 @@ func (b *Town) wildSeenBy(viewer string, e Event) string {
 	if e.ActorID == viewer || e.Payload.Body == "" || !b.Entities[viewer].aware() || b.Entities[viewer].Placement.Cell.FloorID != b.Entities[e.ActorID].Placement.Cell.FloorID {
 		return ""
 	}
-	vars := map[string]string{"name": capitalize(b.theName(e.ActorID)), "kind": e.Payload.Body}
+	vars := map[string]string{"name": capitalize(b.theName(e.ActorID)), "kind": e.Payload.Body, "a": indefinite(e.Payload.Body)}
 	switch e.Kind {
 	case "wildlife_seen":
-		return b.fillPhrase("wild-seen-by", "{name} stops to watch a {kind}.", vars)
+		return b.fillPhrase("wild-seen-by", "{name} stops to watch {a} {kind}.", vars)
 	case "wildlife_followed":
 		if e.Payload.Address != "" {
 			return b.fillPhrase("wild-follows-by", "{name} watches the {kind} go.", vars)
@@ -217,7 +217,7 @@ func (b *Town) wildNews(id, other string) (spatialEffect, bool) {
 		return spatialEffect{}, false
 	}
 	floor, kind, _ := strings.Cut(e.WildNews, "|")
-	words := b.fillPhrase("wild-news", "I saw a {kind} go into {haunt}, on {street}.", map[string]string{"kind": kind, "haunt": b.wildHaunt(floor, kind), "street": b.streetNameOnFloor(floor)})
+	words := b.fillPhrase("wild-news", "I saw {a} {kind} go into {haunt}, on {street}.", map[string]string{"kind": kind, "a": indefinite(kind), "haunt": b.wildHaunt(floor, kind), "street": b.streetNameOnFloor(floor)})
 	replies := b.wordList("wild_news_reply")
 	reply := replies[seededSample(b.Seed, "wild/news/reply/"+other, uint64(b.now))%uint64(len(replies))]
 	o.Haunts = append(slices.Clone(o.Haunts), e.WildNews) // Now they know where it lives too.

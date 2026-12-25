@@ -136,7 +136,7 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 		result.payload.Body = a.kind
 		result.message = line
 		if heard != nil {
-			result.message = b.fillPhrase("wild-tracked", "You follow the sound. It's a {kind}.", map[string]string{"kind": a.kind}) + " " + line
+			result.message = b.fillPhrase("wild-tracked", "You follow the sound. It's {a} {kind}.", map[string]string{"kind": a.kind, "a": indefinite(a.kind)}) + " " + line
 		}
 		if knows {
 			result.message += " " + b.fillPhrase("wild-back", "It's by {haunt} again, where it lives.", map[string]string{"haunt": b.wildHaunt(floor, a.kind)})

@@ -18,13 +18,13 @@ INSERT INTO pattern VALUES
  ('wild-lost','You look away for a moment, and the {kind} is gone.'),
  ('wild-leaves','The {kind} {leaves} {haunt}, and is gone.'),
  ('wild-back','It''s by {haunt} again, where it lives.'),
- ('wild-seen-by','{name} stops to watch a {kind}.'),
+ ('wild-seen-by','{name} stops to watch {a} {kind}.'),
  ('wild-follows-by','{name} watches the {kind} go.'),
  -- Heard before seen: a kind with no sounds can't be heard.
  ('wild-heard','You hear {sound}, somewhere close by.'),
- ('wild-tracked','You follow the sound. It''s a {kind}.'),
+ ('wild-tracked','You follow the sound. It''s {a} {kind}.'),
  -- Telling someone where an animal lives, and their answer.
- ('wild-news','I saw a {kind} go into {haunt}, on {street}.'),
+ ('wild-news','I saw {a} {kind} go into {haunt}, on {street}.'),
  ('words-wild_news_reply','Did you? I''ll keep an eye out.|Really? I''ve never noticed.|So that''s where it goes.|I thought I''d heard something there.|Oh, I''d love to see that.|Hm. Let''s hope it stays there.'),
  ('words-wild_sound_sparrow','a busy chirping|a sharp cheep-cheep|a flurry of twittering'),
  ('words-wild_sound_squirrel','a rustle and a scrabble of claws on bark|an angry chattering|something small scurrying over leaves'),
