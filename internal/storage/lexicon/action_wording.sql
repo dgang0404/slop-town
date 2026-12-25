@@ -2233,7 +2233,7 @@ INSERT INTO pattern VALUES
  ('words-short','short|quick|clipped'),
  ('words-sharp','sharp|hard|harsh'),
  ('words-sag','sag|droop|slump'),
- ('words-tired','tired|weary|heavy|bleary|weary-eyed|drawn|worn|heavy-lidded|sleepy|spent|pale'),
+ ('words-tired','tired|weary|heavy|bleary|worn|heavy-lidded|sleepy'),
  ('words-passes','passes|goes by|walks past|comes near'),
  ('words-talk','talk|chat|laugh together'),
  ('words-button','button|cuff|sleeve|loose thread|pocket'),
