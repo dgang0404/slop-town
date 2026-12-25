@@ -696,6 +696,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if e.Kind == "flower_faded" && e.Payload.HolderID == actorID {
 				result.Message += "\n" + nextTown.fillPhrase("flower-fade", "Your {item} has faded.", map[string]string{"item": nextTown.Entities[e.Payload.Target].Name})
 			}
+			if e.Kind == "item_given" && e.Payload.HolderID == actorID && e.Payload.Body == "gift" {
+				result.Message += "\n" + nextTown.fillPhrase("gift-received", "{who} gives you a {item}. “I saw it and thought of you.”", map[string]string{"who": capitalize(nextTown.theName(e.ActorID)), "item": nextTown.Entities[e.Payload.Target].Name})
+				interrupted = true
+			}
 			if e.Kind == "item_given" && e.Payload.HolderID == actorID && strings.HasPrefix(e.Payload.Body, "flower/") {
 				result.Message += "\n" + nextTown.fillPhrase("flower-received", "{who} gives you a {item}.", map[string]string{"who": capitalize(nextTown.theName(e.ActorID)), "item": nextTown.Entities[e.Payload.Target].Name})
 				interrupted = true

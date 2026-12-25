@@ -93,6 +93,8 @@ type SpatialEntity struct {
 	Spare               int               `json:",omitempty"` // What this person can spend. A reserve stays (holdem.go). Hidden.
 	Money               int64             `json:",omitempty"` // What this person has, in the town's currency (money.go).
 	Savings             int64             `json:",omitempty"` // What they have saved at the bank (bank.go).
+	GiftFor             string            `json:",omitempty"` // A thing bought as a gift: who it's for (shop_needs.go).
+	Shopping            bool              `json:",omitempty"` // Carrying a gift, or food for home, bought by need (shop_needs.go).
 	Brewing             int               `json:",omitempty"`
 	LoreDay             int64             `json:",omitempty"`
 	HerbLesson          int64             `json:",omitempty"`

@@ -149,6 +149,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.herbTurn(id, e, tick); ok {
 		return effect
 	}
+	if effect, ok := b.giftTurn(id, e, tick); ok {
+		return effect // A gift for the one it's for (shop_needs.go).
+	}
 	if effect, ok := b.giveFlowers(id, e, tick); ok {
 		return effect
 	}
@@ -572,6 +575,7 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		b.Entities[id] = e
 	}
 	if b.homeAt(at) == b.homeOf(id) {
+		b.stowShopping(id) // Food carried home goes in the larder (shop_needs.go).
 		if e.VisitedDay >= day || minute < start || minute >= start+outingWindow {
 			return spatialEffect{}
 		}
