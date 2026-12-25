@@ -57,6 +57,8 @@ type talkScene struct {
 //     "loop" it N moves;
 //   - "loop KIND N": up to N moves of that talk loop as they're offered,
 //     each time the kind least used, then its close if offered;
+//   - "if-promised A;B": these steps, only if the player holds a promise
+//     to meet them;
 //   - "bye" ends the talk, if it's still going;
 //   - anything else is typed as it stands: "wait", "listen".
 // The menu's numbers change from scene to scene, so a step reads the menu
@@ -83,12 +85,12 @@ var talkScenes = []talkScene{
 		[]string{"talk", "say ~greet/", "talk", "say ~joke/", "talk", "say ~personal/loop/tale/open", "loop tale 5", "talk", "open tease|tale|gossip 3", "talk", "open gossip|catch|tale 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"on-the-field", "Looking for bugs on the field", 16, simulation.TalkStage{Where: "field", Liking: 6, Player: simulation.Nature{Outgoing: 8}},
 		[]string{"look for bugs", "talk", "say ~greet/", "talk", "say ~ask/sounds", "look for bugs", "talk", "say? ~ask/news/", "talk", "open plan|catch|tale 3", "look for bugs", "talk", "say? ~ask_about/town", "talk", "say? ~joke/dry", "talk", "say? ~ask/condition/", "talk", "open tale|plan|catch 3", "look for bugs", "talk", "say? ~joke/", "talk", "say? ~ask/hearsay", "talk", "open gossip|tease|heart 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
-	{"a-lie", "A lie told", 11, simulation.TalkStage{Liking: 5, Trust: 6, Pick: 6, Player: simulation.Nature{Warm: 6, Charm: 6}, Past: []string{simulation.PastSeen}},
+	{"a-lie", "A lie told", 11, simulation.TalkStage{Liking: 5, Trust: 6, Pick: 6, Player: simulation.Nature{Warm: 6, Charm: 6, Outgoing: 8}, Past: []string{simulation.PastSeen}},
 		[]string{"talk", "say ~greet/", "talk", "say ~lie_saw/", "talk", "say? ~ask/hearsay", "talk", "say ~ask/condition/gently", "talk", "say? ~ask/news/", "talk", "open gossip|catch|tale 3", "talk", "say? ~ask_about/town", "talk", "say? ~joke/", "talk", "open tale|heart|plan 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
-	{"a-warning", "A warning", 13, simulation.TalkStage{Liking: 6, Trust: 5, Pick: 7, Them: simulation.Nature{Warm: 7}, Past: []string{simulation.PastWary}},
+	{"a-warning", "A warning", 13, simulation.TalkStage{Liking: 6, Trust: 5, Pick: 7, Player: simulation.Nature{Outgoing: 8}, Them: simulation.Nature{Warm: 7}, Past: []string{simulation.PastWary}},
 		[]string{"talk", "say ~greet/", "talk", "say ~warn/", "talk", "say ~ask/hearsay", "talk", "open gossip|catch|tale 3", "talk", "say? ~ask_about/town", "talk", "say? ~share/town", "talk", "say? ~ask/sounds", "talk", "open tale|plan 3", "talk", "say? ~ask/condition/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
-	{"a-promise", "A promise made", 14, simulation.TalkStage{Liking: 8, Trust: 8, Mood: 2, Pick: 8, Them: simulation.Nature{Careful: 10, Outgoing: 9}},
-		[]string{"talk", "say ~greet/", "talk", "say ~promise/meet", "bye", "until? as promised|didn't come|don't see|goes by without", "talk", "say ~greet/", "talk", "say ~ask/condition/gently", "talk", "open catch|tale|gossip 3", "talk", "open plan|heart|catch 3", "talk", "say? ~ask/news/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
+	{"a-promise", "A promise asked", 14, simulation.TalkStage{Liking: 8, Trust: 8, Mood: 2, Pick: 8, Them: simulation.Nature{Careful: 10, Outgoing: 9}},
+		[]string{"talk", "say ~greet/", "talk", "say ~promise/meet", "if-promised bye;until? as promised|didn't come|don't see|goes by without;talk;say ~greet/", "talk", "say ~ask/condition/gently", "talk", "open catch|tale|gossip 3", "talk", "open plan|heart|catch 3", "talk", "say? ~ask/news/", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"a-secret", "A secret shared", 16, simulation.TalkStage{Liking: 8, Trust: 9, Pick: 9, Private: true, Player: simulation.Nature{Outgoing: 6}, Them: simulation.Nature{Warm: 8}, Past: []string{simulation.PastFond}},
 		[]string{"talk", "say ~greet/", "talk", "say ~confide_secret", "talk", "say ~personal/loop/heart/open", "loop heart 5", "talk", "open plan|tale|catch 3", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "bye"}, nil, 0},
 	{"teasing", "Teasing a good friend", 13, simulation.TalkStage{Liking: 8, Mood: 1, Pick: 10, OffWork: true, Player: simulation.Nature{Outgoing: 9, Charm: 7}, Them: simulation.Nature{Warm: 7, Outgoing: 7}, Past: []string{simulation.PastComic}},
@@ -171,18 +173,19 @@ func runTalkPrintouts(args []string, stdout, stderr io.Writer) int {
 // then the scene's steps once it's staged, each read against what the
 // terminal has shown so far.
 type scriptReader struct {
-	first   *strings.Reader
-	shown   *bytes.Buffer // Everything the terminal has written.
-	steps   []string
-	name    string
-	second  string         // For a pair, the second townsperson.
-	used    map[string]int // How often a loop step chose each kind and line.
-	pending []string       // Lines a step still has to type.
-	line    *strings.Reader
-	choices func() []simulation.DialogueChoice // What the player could say to them now, from the simulation.
-	retry   *simulation.DialogueChoice         // The line being reached, to look for in the whole menu if it isn't shown.
-	waited  int                                // Waits an "until" step has taken.
-	walks   int                                // Times the player walked over to them, there and then out of reach.
+	first    *strings.Reader
+	shown    *bytes.Buffer // Everything the terminal has written.
+	steps    []string
+	name     string
+	second   string         // For a pair, the second townsperson.
+	used     map[string]int // How often a loop step chose each kind and line.
+	pending  []string       // Lines a step still has to type.
+	line     *strings.Reader
+	choices  func() []simulation.DialogueChoice // What the player could say to them now, from the simulation.
+	promised func() bool                        // Whether the player holds a promise to meet them, as the player knows.
+	retry    *simulation.DialogueChoice         // The line being reached, to look for in the whole menu if it isn't shown.
+	waited   int                                // Waits an "until" step has taken.
+	walks    int                                // Times the player walked over to them, there and then out of reach.
 }
 
 // stageLater is how many hours after its own a scene may start, if
@@ -386,6 +389,11 @@ func (r *scriptReader) nextLine() string {
 			r.choices()
 		}
 		return "talk to " + r.name
+	case strings.HasPrefix(step, "if-promised "): // These steps, ";" between them, only if a meeting was promised.
+		if r.promised != nil && r.promised() {
+			r.steps = append(strings.Split(strings.TrimPrefix(step, "if-promised "), ";"), r.steps...)
+		}
+		return r.nextLine()
 	case strings.HasPrefix(step, "until "), strings.HasPrefix(step, "until? "): // Wait, ten minutes at a time, until one of these is told.
 		optional := strings.HasPrefix(step, "until? ")
 		named := strings.NewReplacer("{them}", r.name, "{second}", r.second).Replace(strings.TrimPrefix(strings.TrimPrefix(step, "until? "), "until "))
@@ -580,6 +588,10 @@ func playTalkScene(sc talkScene, seed int64, adultDir string) (string, error) {
 		}
 		heading.WriteString(".\n")
 		in.steps, in.name, in.second = sc.steps, names[staged.With], names[staged.Second]
+		in.promised = func() bool {
+			p := c.Town().Entities[player].Promise
+			return p != nil && p.With == staged.With
+		}
 		in.choices = func() []simulation.DialogueChoice {
 			choices, _ := c.DialogueChoices(player, staged.With)
 			choices = c.Town().OpeningChoices(choices)  // Each under its act, as the menu shows it.
