@@ -615,6 +615,14 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 			e.Rows = setDay(e.Rows, p[1], townDay(b.now))
 			b.Entities[p[0]] = e
 		}
+	case l.Kind == "row" && l.Good >= loopDeep: // Had it out and made up: the irritation that started it is spent, so it isn't had out again.
+		for _, who := range []string{id, other} {
+			e := b.Entities[who]
+			e.Irritated, e.IrritatedFade = 0, 0
+			b.Entities[who] = e
+		}
+	case l.Kind == "row":
+		b.letOffSteam(id) // Said, if not settled: some of the steam is gone.
 	}
 }
 

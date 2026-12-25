@@ -146,6 +146,10 @@ func TestArguingAndMakingUp(t *testing.T) {
 			}
 		} else if x.Loop[0] != "" {
 			madeUp++
+			said := strings.Join(x.Loop[:], " ")
+			if slices.ContainsFunc(b.wordList("row_made"), func(w string) bool { return w != "" && strings.Contains(said, w) }) && b.mayOpen("row", a, z) {
+				t.Fatal("made up, and straight away ready to have it out again:", said)
+			}
 		}
 	}
 	if rows == 0 || madeUp == 0 {
