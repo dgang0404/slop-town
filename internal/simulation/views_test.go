@@ -104,3 +104,28 @@ func TestOnlySeenSittingIsNothingToTell(t *testing.T) {
 		t.Fatalf("seen falling, told source %d, worth %v", source, worth)
 	}
 }
+
+// Asked about their own parent with nothing to tell, someone says who they
+// are to them, never that they hardly know them.
+func TestAskedAboutFamily(t *testing.T) {
+	t.Parallel()
+	b := fullFeelingsTown(t, 42).town
+	player := b.playerID()
+	child, parent := workerID(t, b, 0), workerID(t, b, 1)
+	e := b.Entities[child]
+	e.Parents = []string{parent}
+	b.Entities[child] = e
+	b.now = tickAt(1, 600)
+	b.Notebooks = map[string][]NotebookEntry{}
+	words, source, _ := b.answerAboutOrDeny(child, player, parent)
+	if source != 0 || words == "" || strings.Contains(words, "know much") {
+		t.Fatalf("asked about their own parent, said %q", words)
+	}
+	if got := b.familyAnswer(player, parent); got != "" && !b.isFamily(player, parent) {
+		t.Fatalf("someone not family answered as family: %q", got)
+	}
+	want := map[string]string{"he": "father", "she": "mother"}[b.pronounSubject(parent)]
+	if want != "" && !strings.Contains(words, want) {
+		t.Fatalf("asked about their %s, said %q", want, words)
+	}
+}
