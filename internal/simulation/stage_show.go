@@ -19,6 +19,7 @@ const (
 	showActivityKind ActionKind = "activity-show"
 	performerRole               = "performer"
 	showFrom                    = 18 * 60 // No show before the evening.
+	showWaitMost                = 3 * 60  // Minutes after six a guest waits for tonight's act.
 )
 
 // stageKinds are the places a stage may stand in, the likeliest first.
@@ -216,4 +217,21 @@ func (b *Town) showTurn(id string, e SpatialEntity, act func(Proposal) spatialEf
 		return effect, true
 	}
 	return spatialEffect{}, false
+}
+
+// waitsForAct is a grown-up guest in the room with the stage on a show
+// night, before tonight's act: they've come for it, so they wait for it
+// rather than wander off, until it's been on or it's plainly not coming.
+// Not the staff, and not anyone who needs to eat. The player decides for
+// themselves.
+func (b *Town) waitsForAct(id string, tick int64) bool {
+	bz, e := b.stagePlace(), b.Entities[id]
+	if bz == nil || !b.showActivity() || !b.isTownsfolk(id) || !b.drinkGrown(id) || !e.aware() || e.Placement.Cell.FloorID != bz.FloorID {
+		return false
+	}
+	if b.StageDay == townDay(tick) || b.isStaffMember(id) || b.onShift(id) || b.famished(id) || b.performs(id) || b.wantsShow(id) {
+		return false
+	}
+	minute := b.ClockMinute(tick)
+	return minute >= showFrom && minute < showFrom+showWaitMost
 }

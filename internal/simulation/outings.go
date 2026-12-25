@@ -368,6 +368,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		if !handled && b.Entities[id].PausedUntil > clock.Tick() {
 			continue // Stopped to talk.
 		}
+		if !handled && b.waitsForAct(id, clock.Tick()) {
+			continue // Waiting for tonight's act (stage_show.go).
+		}
 		if !handled {
 			effect, handled = b.funeralTurn(primary.Scope, id, clock.Tick()) // To the funeral (funeral.go).
 		}
