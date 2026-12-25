@@ -67,6 +67,9 @@ func (b *Town) workCheckDie(id string, d catalog.Duty, tick int64, effort, decis
 	}
 	stream := "task/check/" + id + "/" + d.Action
 	target := b.rangeFor("demand/"+d.Action, 8, 13) + max(0, slices.Index(Difficulties, b.difficulty()))
+	if b.harderWork(id, d.Kind) {
+		target += harderBy // The boss hands the skilled the harder jobs.
+	}
 	bonus := stat + skill.Skill + min(skill.Practice, modifier(maxStat)) + modifier(effort) + e.Mood + personal + decision + b.BodyModifier(id, tick)
 	die := int(seededSample(b.Seed, stream, uint64(tick))%20) + 1
 	hit := b.check(stream, uint64(tick), target, bonus)
@@ -127,6 +130,9 @@ func (b *Town) resolveTaskDie(id string, e *SpatialEntity, d catalog.Duty, tick 
 	e.Record.Grade, e.Record.Effort, e.Record.Kind = grade, effort, d.Kind
 	b.review(id, e, grade, tick)
 	b.learnTask(id, e, d.Kind, tick, b.rangeFor("mastery/"+id, 4, 7), false)
+	if grade >= sound && b.harderWork(id, d.Kind) {
+		b.extraPractice(id, e, d.Kind, b.rangeFor("mastery/"+id, 4, 7)) // A harder job done well teaches twice over.
+	}
 	if effort >= focusedLevel {
 		e.ActiveMinutes += b.rangeFor("pushed/"+id, 4, 12)
 	}
@@ -195,4 +201,30 @@ func (b *Town) taskRound(id string, e *SpatialEntity, tick int64) {
 	b.Entities[id] = *e
 	b.afterTask(id, tick)
 	*e = b.Entities[id]
+}
+
+// Harder work (owner, 24 December 2026: "pair harder tasks with extra
+// practice"). Once someone is skilled at a kind of work, a seeded two or
+// three, the boss gives them the harder jobs: the check's target rises,
+// and a harder job done soundly or better counts twice toward practice.
+// The same for townsfolk and player.
+const harderBy = 2 // How much harder the harder jobs are, in docs/plans/fixed-numbers.md.
+
+func (b *Town) harderWork(id, kind string) bool {
+	return b.Entities[id].Record.Skills[kind].Skill >= b.rangeFor("harder/"+id, 2, 3)
+}
+
+// extraPractice adds a second session's practice, up to the limit.
+func (b *Town) extraPractice(id string, e *SpatialEntity, kind string, limit int) {
+	p := e.Record.Skills[kind]
+	if p.Skill >= limit {
+		return
+	}
+	p.Practice++
+	if p.Practice >= b.rangeFor("sessions/"+id+"/"+kind, 2, 5) {
+		p.Skill++
+		p.Practice = 0
+	}
+	e.Record.Skills = maps.Clone(e.Record.Skills)
+	e.Record.Skills[kind] = p
 }
