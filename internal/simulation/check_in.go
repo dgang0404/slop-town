@@ -27,8 +27,8 @@ var checkInRemembered = map[workCondition]string{
 func (b *Town) conditionOf(id string) workCondition {
 	e := b.Entities[id]
 	c := e.workCondition()
-	if c == doingFine && b.feelsLow(e) {
-		return shaken
+	if (c == doingFine || c == relieved) && b.feelsLow(e) {
+		return shaken // A rest helps the legs, not low spirits.
 	}
 	return c
 }

@@ -59,3 +59,32 @@ func TestAnUnansweredCheckInHeard(t *testing.T) {
 		t.Fatal(words)
 	}
 }
+
+// Someone low who has just had a rest says how they are in spirit: better
+// legs aren't better spirits.
+func TestALowSpiritAfterARest(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	var id string
+	for _, r := range b.Residents() {
+		if r != player {
+			id = r
+			break
+		}
+	}
+	e := b.Entities[id]
+	e.ReliefTurns, e.Mood = 3, -3
+	b.Entities[id] = e
+	if !b.feelsLow(e) {
+		t.Fatal("not low at mood -3")
+	}
+	if got := b.conditionOf(id); got != shaken {
+		t.Fatal("low and rested, but says", got)
+	}
+	e.Mood = 0
+	b.Entities[id] = e
+	if got := b.conditionOf(id); got != relieved {
+		t.Fatal("rested and fine in spirit, but says", got)
+	}
+}
