@@ -148,7 +148,7 @@ func (b *Town) addHall(given int) {
 	if spare := b.spareGrownUps("town/clerk"); len(spare) > 1+given { // Leaving someone free, as the law does (law.go), and the people a game asks for (given.go).
 		bz.Worker = b.TownsfolkID(spare[0])
 	}
-	b.Council.TaxRate = b.rangeFor("tax/rate", taxLeast, taxMost)                                          // taxes.go
+	b.Council.TaxRate = b.rangeFor("tax/rate", taxLeast, taxMost)               // taxes.go
 	bz.Money = b.coinsBetween("money/fund/"+bz.FloorID, 0, fundLeast, fundMost) // The council's budget (money.go).
 	bz.Cells = newCells(roomHeight)
 	for y, line := range splitPlan(shopFloorPlan) {

@@ -24,7 +24,9 @@ func TestCheckedOnByAFriend(t *testing.T) {
 	}
 	b.now = tickAt(3, 10*60)
 	moveTo(b, friend, Placement{Cell: b.Entities[ill].Placement.Cell})
-	withTraits(b, friend, func(e *SpatialEntity) { e.Asleep, e.WakeAt, e.Affection = false, 0, map[string]int{ill: likedLevel + 2} })
+	withTraits(b, friend, func(e *SpatialEntity) {
+		e.Asleep, e.WakeAt, e.Affection = false, 0, map[string]int{ill: likedLevel + 2}
+	})
 	withTraits(b, ill, func(e *SpatialEntity) { e.Asleep, e.WakeAt, e.Hurt = false, 0, 0 })
 	if b.checkedOn(ill) != 0 {
 		t.Fatal("checked on while well")
