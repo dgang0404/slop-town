@@ -242,6 +242,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		choices = append(choices, DialogueChoice{Line: EggLine, Words: b.eggWords(view.ObserverID)})
 	}
 	choices = append(choices, b.promiseLines(view.ObserverID, listener)...) // promises.go
+	choices = append(choices, b.thankLines(view.ObserverID, listener)...)   // thanks.go
 	choices = append(choices, b.missedLines(view.ObserverID, listener)...)
 	choices = append(choices, b.wrongLines(view.ObserverID, listener)...)      // wrong.go     // follow_ups.go
 	choices = append(choices, b.warnLines(view.ObserverID, listener)...)       // warnings.go
@@ -648,6 +649,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply = b.eggReply(listener) // egg_talk.go
 	case apologyIntent:
 		x.Reply, x.Smoothed = b.apologyAcceptance(listener), true
+	case thankIntent:
+		x.Reply, x.Statement = b.thankReply(listener), line // thanks.go
 	case condoleIntent:
 		x.Reply, x.Statement = b.condoleReply(listener, line.Topic), line // manners.go
 		if b.hasGrief() {

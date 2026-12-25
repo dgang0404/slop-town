@@ -101,6 +101,8 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("lie")
 	case apologyIntent:
 		return find("apologise")
+	case thankIntent:
+		return find("thank")
 	case "joke":
 		if line.Topic == "tease" {
 			return find("tease") // A teasing sense of humour's own line.
