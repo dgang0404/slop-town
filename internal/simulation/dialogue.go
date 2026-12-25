@@ -900,7 +900,7 @@ func (b *Town) noMemoryReply(topic string) string {
 	switch topic {
 	case "hearsay":
 
-		return b.phrase("reply-no-hearsay-firsthand", "I haven't heard a firsthand account I can pass on.")
+		return b.phrase("reply-no-hearsay-firsthand", "Nobody's told me anything lately.")
 
 	case "news", "sounds":
 		return b.phrase("reply-no-news", "Nothing comes to mind.")
