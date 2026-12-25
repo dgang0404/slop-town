@@ -10,7 +10,7 @@ The owner: a player can be the porter, say who they saw and how they felt, and t
 
 - **Hobbies.** Townsfolk have hobbies, and can have more than one. Examples: yo-yo, playing music, dancing, whittling, painting.
 - **Getting good at one.** Someone who specialises in a hobby gets the chance to compete or perform in it.
-- **Sports.** Some sport as a text mini-game. How football, American football, baseball or tennis would work in text is still an open question.
+- **Sports.** Some sport as a text mini-game. How football, American football, baseball or tennis would work in text is still an open question. **Answered (owner, 24 December 2026, by the question tool): like the card games.** Each sport is turn-based in the game window, on a drawn pitch, court or diamond; each turn the player picks a play (pass, shoot, serve wide, swing or hold), settled by checks on the players' stats against the other side. Townsfolk play by the roll, and "let my character play" works. One shared engine, with each sport as data.
 - **Card games.** A few card games that the player, NPCs and townsfolk can play together.
 - **In the base game.** This belongs in the foundation, not a mod, so every town has it.
 

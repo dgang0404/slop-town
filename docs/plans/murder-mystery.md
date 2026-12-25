@@ -317,6 +317,13 @@ Limits: "knocks and gets no answer" does not lead to a discovery by itself; a de
 
 Build and vet are clean. The short tests pass: terminal 234 s, storage 22 s, lexicon 4 s, view, content and packcheck. The simulation's (330 s) had one failure, in `TestUnnamedCulprit`, which moves the discovery back in time; the check it hit was dropped and the mystery tests were run again. The full suite and the printout replays were not run.
 
+## Still to build (owner, 24 December 2026, by the question tool)
+
+- **Townsfolk solve it too:** a seeded few by nature (the nosy, the clever, the bereaved, the constable) gather what they hear and see and can accuse, rightly or wrongly; a wrong accusation costs them trust. The player can be beaten to it, or work with them.
+- **More mysteries by size and time:** one at a time, but a big town or a long game can have another after a seeded gap of weeks or more, each fair and solvable ([several stories](narration-engine.md)).
+- **The law and a hearing:** the culprit is taken by the law, and once the magistrates' court comes with the law (roadmap step 17) there's a hearing where witnesses speak, and a weak case can see them freed. Until then, as now.
+- **A knock that gets no answer** leads someone to look, so a death at home can be found from the door (a limit noted in step 10).
+
 ## Questions for the owner
 
 **Step 10 and after (owner, 16 December 2026):** finish step 10 as a small step after jobs: the body found by whoever comes across it, mourners speaking at the graveside, the grave visited, and callers finding the bereaved where they are. Then the mystery is done. Other hidden purposes for a seed are designed with the owner after that ([roadmap](roadmap.md), A19). The mystery itself is finished; they have their own plan now: [hidden purposes](hidden-purposes.md).
