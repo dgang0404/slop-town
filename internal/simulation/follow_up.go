@@ -4,14 +4,15 @@ package simulation
 import "fmt"
 
 // Following the thread (docs/plans/depth.md, later play notes: give a reply
-// its own follow-up choices; a first step). In a sized town, when
-// someone tells you a memory about another person, “I keep thinking of the
-// day Oskar Novak brought me the carrot I'd asked for”, you can ask them
-// about that person the same day: “What's Oskar Novak like?” They answer
-// from their own view of them, in words: fond of them, trusting them, wary
-// of them, or not knowing them well. It is their view, so two people can
-// answer differently, and nothing is shown as a number. Asking once closes
-// the thread. The same rules hold for anyone who asks.
+// its own follow-up choices; a first step). In a sized town, when someone
+// tells you a memory about another person, “I keep thinking of the day Oskar
+// Novak brought me the carrot I'd asked for”, or what they know of them when
+// asked, you can ask them about that person the same day: “What's Oskar
+// Novak like?” They answer from their own view of them, in words: fond of
+// them, trusting them, wary of them, or not knowing them well. It is their
+// view, so two people can answer differently, and nothing is shown as a
+// number. Asking once closes the thread, and the view can then be agreed
+// with or not (views.go). The same rules hold for anyone who asks.
 
 const likeIntent = "ask_like"
 
@@ -44,6 +45,9 @@ func (b *Town) noteMention(event Event) {
 		return // askedThing closes it.
 	default:
 		about := b.mentionedIn(event)
+		if x.Statement.Intent == AskAboutIntent && x.ReplySource != 0 && b.Entities[x.Statement.Topic].Kind == Actor && x.Statement.Topic != event.Payload.Target {
+			about = x.Statement.Topic // Told what they know of someone, you can ask what they make of them.
+		}
 		if about == "" {
 			return
 		}

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "slices"
+
 // Worth telling (owner, 22 December 2026, playtest: "everything people say to
 // each other about other people are the most trivial things, like I saw this
 // person sit down; it needs to be like seeing someone do a hobby or get a bug
@@ -33,4 +35,19 @@ func (b *Town) worthTelling(e NotebookEntry) bool {
 		return true
 	}
 	return false
+}
+
+// newsSighting is a note of the owner's own that could be told as news.
+func newsSighting(e NotebookEntry) bool {
+	return e.Reported == 0 && !e.rumorNote() && !e.Aside && !e.Joined && !e.Bridged && !e.Fragment && !e.Murmur && e.Action != ActionListen
+}
+
+// hasNewsWorthTelling is whether the owner saw anything worth telling the
+// asker, other than what the asker did themselves. Asked for news, they tell
+// that before someone sitting down or out and about (owner, 25 December
+// 2026: "would a real person say this, about this, here?").
+func (b *Town) hasNewsWorthTelling(owner, asker string) bool {
+	return slices.ContainsFunc(b.Notebooks[owner], func(e NotebookEntry) bool {
+		return newsSighting(e) && e.Subject != asker && e.Target != asker && b.worthTelling(e)
+	})
 }

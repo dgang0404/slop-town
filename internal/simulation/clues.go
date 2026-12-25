@@ -146,12 +146,8 @@ func (b *Town) answerLastNight(x *Exchange, speaker, listener string) {
 		if told[fact.SourceSequence] {
 			continue
 		}
-		minute := b.ClockMinute(fact.Tick)
-		hour, min := minute/60, minute%60
-		act := b.perceivedActTold(fact, listener, speaker)
-		x.Reply = b.fillPhrase("clue-last-night-at",
-			fmt.Sprintf("At %d:%02d, I %s.", hour, min, act),
-			map[string]string{"hour": fmt.Sprint(hour), "minute": fmt.Sprintf("%02d", min), "act": act})
+		act, at := b.perceivedActTold(fact, listener, speaker), b.spokenClock(b.ClockMinute(fact.Tick))
+		x.Reply = b.fillPhrase("clue-last-night-at", "At "+at+", I "+act+".", map[string]string{"time": at, "act": act}) // As said, not the clock (spoken_time.go).
 		x.ReplySource = fact.SourceSequence
 		return
 	}
@@ -198,11 +194,11 @@ func (b *Town) recordAlibi(event Event) bool {
 }
 
 // claimedAct is what a rumor says its witness saw.
-func claimedAct(e NotebookEntry) string {
+func (b *Town) claimedAct(e NotebookEntry) string {
 	if e.Alibi {
 		return alibiAct
 	}
-	return rumoredAct
+	return b.rumorAct(e.About, e.Witness)
 }
 
 func (b *Town) validClueNote(owner string, e NotebookEntry) error {

@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import "testing"
+
+// Told someone's view of a person, you can agree or say otherwise, the same
+// day, once; agreeing warms them to you.
+func TestAgreeingOrNotWithAView(t *testing.T) {
+	t.Parallel()
+	b := fullFeelingsTown(t, 42).town
+	player := b.playerID()
+	baker := workerID(t, b, 0)
+	other := workerID(t, b, 1)
+	b.now = tickAt(1, 600)
+	if got := b.viewLines(player, baker); len(got) != 0 {
+		t.Fatalf("no view given, offered %q", got[0].Words)
+	}
+	ask := DialogueChoice{Line: SpeechLine{Topic: other, Intent: likeIntent, Tone: "curious"}}
+	view := Observation{ObserverID: baker, Scope: Scope{"town", "main"}}
+	x := b.answer(player, view, ask)
+	if x.Delivery == "" {
+		t.Fatalf("their view %q kept no kind", x.Reply)
+	}
+	b.noteView(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: baker, Dialogue: x}})
+	got := b.viewLines(player, baker)
+	if len(got) == 0 {
+		t.Fatalf("after %q, nothing to agree with", x.Reply)
+	}
+	acts := map[string]bool{}
+	for _, c := range got {
+		acts[b.actOf(c.Line).key] = true
+		if c.Words == "" {
+			t.Fatalf("an empty line under %q", b.actOf(c.Line).label)
+		}
+	}
+	if !acts["agree"] || x.Delivery != "unsure" && !acts["disagree"] {
+		t.Fatalf("after a %s view, offered %v", x.Delivery, acts)
+	}
+	before := b.Entities[baker].Affection[player]
+	y := b.answer(player, view, got[0])
+	if y.Reply == "" || y.Statement.Intent != agreeViewIntent {
+		t.Fatalf("agreed with, they answered %q", y.Reply)
+	}
+	b.noteView(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: baker, Dialogue: y}})
+	if after := b.Entities[baker].Affection[player]; after < before {
+		t.Fatalf("agreed with, they liked the player less (%d to %d)", before, after)
+	}
+	if again := b.viewLines(player, baker); len(again) != 0 {
+		t.Fatalf("agreed once, still offered %q", again[0].Words)
+	}
+	b.noteView(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: baker, Dialogue: x}})
+	b.now = tickAt(2, 600)
+	if later := b.viewLines(player, baker); len(later) != 0 {
+		t.Fatal("yesterday's view still offered")
+	}
+}
+
+// Told what someone knows of a person, you can ask what they make of them.
+func TestToldAboutSomeoneYouCanAskTheirView(t *testing.T) {
+	t.Parallel()
+	b := fullFeelingsTown(t, 42).town
+	player := b.playerID()
+	baker := workerID(t, b, 0)
+	other := workerID(t, b, 1)
+	b.now = tickAt(1, 600)
+	x := Exchange{Statement: SpeechLine{Topic: other, Intent: AskAboutIntent, Tone: "curious"}, Reply: "They keep bees.", ReplySource: 77}
+	b.noteMention(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: baker, Dialogue: x}})
+	line, words := b.followUpLine(player, baker)
+	if line.Intent != likeIntent || line.Topic != other || words == "" {
+		t.Fatalf("told about them, the follow-up was %q (%+v)", words, line)
+	}
+	x.ReplySource = 0
+	b.Entities[player] = func(e SpatialEntity) SpatialEntity { e.HeardOf, e.HeardFrom, e.HeardDay = "", "", 0; return e }(b.Entities[player])
+	b.noteMention(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: baker, Dialogue: x}})
+	if _, words := b.followUpLine(player, baker); words != "" {
+		t.Fatalf("told nothing, still offered %q", words)
+	}
+}

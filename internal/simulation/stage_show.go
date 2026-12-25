@@ -161,9 +161,13 @@ func (b *Town) tookShow(id string, e *SpatialEntity, action ActionKind) {
 }
 
 func (b *Town) showLine(well bool) string {
-	if b.ScenesFull {
-		if line := b.packLine("show-full", ""); line != "" {
-			return line
+	if b.ScenesFull && b.Content != nil { // Told in full: the act as it goes, with nothing cut.
+		id := "show-badly-full"
+		if well {
+			id = "show-well-full"
+		}
+		if b.Content.Lines[id] != "" {
+			return b.packLine(id, "")
 		}
 	}
 	if well {

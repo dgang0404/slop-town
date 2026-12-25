@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 // Agreed play belongs to a pack that switches on the theme, on top of a
 // private evening. Two grown-ups agree beforehand what they are up for and
@@ -34,6 +37,26 @@ func (b *Town) sharedPlay(a, z string) string {
 	return ""
 }
 
+// playLine is a line about a kind of play, in the pack's words for that
+// kind when it has them ("play-ask-held"), so what's agreed is named.
+func (b *Town) playLine(id, kind, fallback string) string {
+	if kind != "" && b.Content != nil && b.Content.Lines[id+"-"+kind] != "" {
+		return b.closeLine(id+"-"+kind, fallback)
+	}
+	return b.closeLine(id, fallback)
+}
+
+// closeCheckLine is a check-in during an evening. With play agreed it's the
+// traffic light when the pack has it ("Colour?", "Green.").
+func (b *Town) closeCheckLine(id, a, z, fallback string) string {
+	if b.playAgreed(a, z) && b.Content != nil {
+		if play := "play" + strings.TrimPrefix(id, "close"); b.Content.Lines[play] != "" {
+			return b.closeLine(play, fallback)
+		}
+	}
+	return b.closeLine(id, fallback)
+}
+
 func (b *Town) playAgreed(a, z string) bool {
 	kind := b.Entities[a].Bonds[z].PlayKind
 	return kind != "" && kind == b.Entities[z].Bonds[a].PlayKind
@@ -58,8 +81,8 @@ func (b *Town) playLines(speaker, listener string) []DialogueChoice {
 	}
 	if r := b.Entities[speaker].Bonds[listener]; r.Offer == "play-ask" && townDay(r.OfferTick) == townDay(b.now) {
 		return []DialogueChoice{
-			{Line: SpeechLine{Topic: "play-yes", Intent: closeIntent, Tone: "yes"}, Words: b.closeLine("play-yes", "Yes. That, and not the rest.")},
-			{Line: SpeechLine{Topic: "play-no", Intent: closeIntent, Tone: "no"}, Words: b.closeLine("play-no", "No. Not that.")},
+			{Line: SpeechLine{Topic: "play-yes", Intent: closeIntent, Tone: "yes"}, Words: b.playLine("play-yes", b.sharedPlay(listener, speaker), "Yes. That, and not the rest.")},
+			{Line: SpeechLine{Topic: "play-no", Intent: closeIntent, Tone: "no"}, Words: b.playLine("play-no", b.sharedPlay(listener, speaker), "No. Not that.")},
 		}
 	}
 	if b.inClose(speaker, listener) {
@@ -71,7 +94,7 @@ func (b *Town) playLines(speaker, listener string) []DialogueChoice {
 		return nil
 	}
 	return []DialogueChoice{{
-		Line: SpeechLine{Topic: "play-ask", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("play-ask", "Could we agree what we're up for?"),
+		Line: SpeechLine{Topic: "play-ask", Intent: closeIntent, Tone: "plain"}, Words: b.playLine("play-ask", b.sharedPlay(speaker, listener), "Could we agree what we're up for?"),
 	}}
 }
 
@@ -84,9 +107,9 @@ func (b *Town) playSpeak(speaker, listener string, choice DialogueChoice) spatia
 			return b.socialEffect(speaker, listener, x)
 		}
 		if b.playAgrees(listener, speaker) {
-			x.Delivery, x.Reply = "yes", b.closeLine("play-yes", "Yes. That, and not the rest.")
+			x.Delivery, x.Reply = "yes", b.playLine("play-yes", b.sharedPlay(speaker, listener), "Yes. That, and not the rest.")
 		} else {
-			x.Delivery, x.Reply = "no", b.closeLine("play-no", "No. Not that.")
+			x.Delivery, x.Reply = "no", b.playLine("play-no", b.sharedPlay(speaker, listener), "No. Not that.")
 		}
 	case "play-yes", "play-no":
 		x.Delivery = choice.Line.Tone

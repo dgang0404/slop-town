@@ -100,6 +100,8 @@ func (b *Town) roughWords(id, listener string) string {
 		{"rough-doing", "This is {verb-ing:rough} my day."},
 		{"rough-done", "My day's {verb-past:rough}."},
 		{"rough-noun", "What a {noun:rough}."},
+		{"rough-week", "I've had a {adjective:rough} week."},
+		{"rough-sick", "{exclamation:rough}. I'm sick of the lot of it."},
 	}
 	pick := frames[0]
 	if !b.roughNarrow(id) {
@@ -140,11 +142,29 @@ func (b *Town) roughChoice(speaker, listener string) (SpeechLine, string) {
 // roughBackLevel is the habit at which someone swears back, and never scolds.
 const roughBackLevel = 4
 
+// roughFoulLevel is the habit at which someone always swears back, in any
+// mood: rough words are how they talk.
+const roughFoulLevel = 7
+
+// roughened is an answer with an oath in front, now and then, from someone
+// who swears: "Shit. Not so good, to be honest." By the same chance as a
+// rough line, so the same for the player and the townsfolk.
+func (b *Town) roughened(id, listener, line string) string {
+	if line == "" || b.roughHabit(id) < roughBackLevel {
+		return line
+	}
+	chance := b.roughChance(id, listener)
+	if chance == 0 || !b.chance("rough/weave/"+id+"/"+listener, uint64(max(b.now, 1)), 100, int64(chance)) {
+		return line
+	}
+	return b.lineAt("rough-weave", "{exclamation:rough}.", nil, wordMoment{person: id, key: listener, tick: b.now}) + " " + line
+}
+
 func (b *Town) roughReply(speaker, listener string) string {
 	warm := modifier(b.Entities[listener].Warm)
 	ok := b.check("rough/hear/"+listener+"/"+speaker, uint64(max(b.now, 1)), 12, warm, modifier(b.Entities[listener].Outgoing))
 	switch {
-	case ok && b.roughHabit(listener) >= roughBackLevel && !b.childNear(listener):
+	case (ok || b.roughHabit(listener) >= roughFoulLevel) && b.roughHabit(listener) >= roughBackLevel && !b.childNear(listener):
 		return b.roughWords(listener, speaker)
 	case ok || b.roughHabit(listener) >= roughBackLevel: // Someone who swears a lot doesn't scold another for it.
 		return b.phrase("rough-funny", "Ha. Fair enough.")

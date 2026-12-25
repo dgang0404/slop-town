@@ -34,21 +34,28 @@ func rumorDay(t *testing.T, seed int64) *Coordinator {
 
 // The player can follow up a rumor with its witness. A witness who saw it
 // confirms it, and the teller is trusted more; one who didn't denies it, and
-// the teller is trusted less.
+// the teller is trusted less. Only sitting down can be seen that way: a
+// rumor of something worth a dispute (rumorAct) was made up, and its
+// witness denies it even having seen the person sit down.
 func TestThePlayerChecksARumor(t *testing.T) {
 	t.Parallel()
 	const player, guest, clerk = "town/player", "town/guest", "town/clerk"
-	for _, saw := range []bool{false, true} {
+	for _, c := range []struct{ sighting, sitting bool }{{false, false}, {true, true}, {true, false}} {
+		saw := c.sighting && c.sitting
 		b := fullFeelingsTown(t, 42).town
+		if c.sitting {
+			b.Phrases = maps.Clone(b.Phrases) // A town without the list: every rumor is sitting down.
+			delete(b.Phrases, "words-rumor_act")
+		}
 		baker := workerID(t, b, 0)
 		b.Notebooks = map[string][]NotebookEntry{
 			player: {{Tick: 5, SourceSequence: 50, Subject: guest, Action: ActionSpeak, Witness: baker, About: clerk}},
 		}
-		if saw {
+		if c.sighting {
 			b.Notebooks[baker] = []NotebookEntry{{Tick: 3, SourceSequence: 30, Subject: clerk, Action: ActionRest}}
 		}
 		questions := b.rumorQuestions(player, baker)
-		if len(questions) != 1 || questions[0].Words != named(b, "The guest said you saw the clerk sit down. Is that right?") || len(b.rumorQuestions(player, guest)) != 0 {
+		if len(questions) != 1 || questions[0].Words != named(b, "The guest said you saw the clerk"+b.rumorAct(clerk, baker)+". Is that right?") || len(b.rumorQuestions(player, guest)) != 0 {
 			t.Fatal(questions)
 		}
 		view := Observation{ObserverID: baker, Scope: Scope{"town", "main"}}

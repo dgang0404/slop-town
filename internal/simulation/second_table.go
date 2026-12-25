@@ -95,7 +95,7 @@ func (b *Town) tableTalk(primary Event, t table) spatialEffect {
 	} else if pass, ok := b.residentPassRumor(speaker, listener, primary.Tick); ok {
 		b.fillPassedRumor(&x, pass, speaker, listener)
 	} else if witness := b.residentRumor(speaker, listener, primary.Tick); witness != "" {
-		x.Words, x.Reply, x.RumorWitness = b.rumorWords(witness), b.rumorReplyFor(witness), witness
+		x.Words, x.Reply, x.RumorWitness = b.rumorWords(witness, listener), b.rumorReplyFor(witness), witness
 	} else if effect, ok := b.tableFollowUp(primary, speaker, listener); ok {
 		return effect // What's on their mind, and the thread from it (resident_follow_up.go).
 	}

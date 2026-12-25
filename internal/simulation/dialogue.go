@@ -229,6 +229,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		// Following the thread of what they just said comes last too (follow_up.go).
 		choices = append(choices, DialogueChoice{Line: line, Words: words})
 	}
+	choices = append(choices, b.viewLines(view.ObserverID, listener)...) // Agreeing with their view, or not (views.go).
 	if line, words := b.thingLine(view.ObserverID, listener); words != "" {
 		choices = append(choices, DialogueChoice{Line: line, Words: words}) // follow_up_thing.go
 	}
@@ -242,6 +243,7 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 		choices = append(choices, DialogueChoice{Line: EggLine, Words: b.eggWords(view.ObserverID)})
 	}
 	choices = append(choices, b.promiseLines(view.ObserverID, listener)...) // promises.go
+	choices = append(choices, b.thankLines(view.ObserverID, listener)...)   // thanks.go
 	choices = append(choices, b.missedLines(view.ObserverID, listener)...)
 	choices = append(choices, b.wrongLines(view.ObserverID, listener)...)      // wrong.go     // follow_ups.go
 	choices = append(choices, b.warnLines(view.ObserverID, listener)...)       // warnings.go
@@ -635,7 +637,9 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 	case workIntent:
 		x.Reply, x.WorkGiven = b.workReply(speaker, listener)
 	case likeIntent:
-		x.Reply, x.Statement = b.likeReply(listener, line.Topic), line // follow_up.go
+		x.Reply, x.Statement, x.Delivery = b.likeReply(listener, line.Topic), line, b.likeKind(listener, line.Topic) // follow_up.go
+	case agreeViewIntent, disagreeViewIntent:
+		x.Reply, x.Statement = b.viewReply(listener, speaker, line), line // views.go
 	case thingIntent:
 		x.Reply, x.Statement = b.thingReply(speaker, listener), line // follow_up_thing.go
 	case mentionBook:
@@ -648,6 +652,8 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		x.Reply = b.eggReply(listener) // egg_talk.go
 	case apologyIntent:
 		x.Reply, x.Smoothed = b.apologyAcceptance(listener), true
+	case thankIntent:
+		x.Reply, x.Statement = b.thankReply(listener), line // thanks.go
 	case condoleIntent:
 		x.Reply, x.Statement = b.condoleReply(listener, line.Topic), line // manners.go
 		if b.hasGrief() {
@@ -751,6 +757,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 		if line.Topic == moreNewsTopic {
 			skip = 1 // Drawn out, they go past what they'd tell first.
 		}
+		worthy := (line.Topic == "news" || line.Topic == moreNewsTopic) && b.hasNewsWorthTelling(listener, speaker)
 		for i := len(entries) - 1; i >= 0; i-- {
 			fact := entries[i]
 			if line.Topic == "hearsay" {
@@ -838,8 +845,11 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			if (line.Topic == "news" || line.Topic == moreNewsTopic) && (fact.Subject == speaker || fact.Target == speaker) {
 				continue // News isn't telling someone what they did themselves (talk_pause.go).
 			}
+			if worthy && newsSighting(fact) && !b.worthTelling(fact) {
+				continue // Someone sitting down isn't news while there's something that is (worth_telling.go).
+			}
 			if (line.Topic == "sounds" && fact.Action == ActionListen) ||
-				((line.Topic == "news" || line.Topic == moreNewsTopic) && fact.Reported == 0 && !fact.rumorNote() && !fact.Aside && !fact.Joined && !fact.Bridged && !fact.Fragment && !fact.Murmur && fact.Action != ActionListen) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
+				((line.Topic == "news" || line.Topic == moreNewsTopic) && newsSighting(fact)) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
 				(fact.Action == ActionIntroduce && fact.Subject == line.Topic) {
 				if skip > 0 {
 					skip--

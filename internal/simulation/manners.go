@@ -116,12 +116,11 @@ func (b *Town) greetWithNews(x *Exchange, speaker, listener string) {
 	if !ok || b.hasGrief() && b.mourns(listener) != "" && b.griefWay(listener) == griefQuiet {
 		return
 	}
-	minute := b.ClockMinute(fact.Tick)
 	opening := " Have you heard?"
 	if b.mourns(listener) != "" {
 		x.Reply, opening = "Hello.", " I keep thinking about last night." // Gently, grieving.
 	}
-	x.Reply += fmt.Sprintf("%s At %d:%02d, I %s.", opening, minute/60, minute%60, b.perceivedActTold(fact, listener, speaker))
+	x.Reply += opening + " " + b.whenAgo(fact.Tick) + ", I " + b.perceivedActTold(fact, listener, speaker) + "." // As said, not the clock (spoken_time.go).
 	x.ReplySource = fact.SourceSequence
 }
 

@@ -32,6 +32,12 @@ const (
 	silent    = "silent"
 	insisted  = "insisted"
 	admitted  = "admitted"
+
+	// Pressed on it once more, the same day, after insisting: they come
+	// round, or hold to it.
+	pressedGave = "pressed-gave"
+	pressedHeld = "pressed-held"
+	pressTone   = "press"
 )
 
 // confrontReplies are what each response says.
@@ -40,6 +46,9 @@ var confrontReplies = map[string]string{
 	silent:    "I've nothing more to say to you.",
 	insisted:  "Then they've forgotten. I know what I was told.",
 	admitted:  "You're right. I made it up. I'm sorry.",
+
+	pressedGave: "Maybe I heard it wrong. I'm sorry.",
+	pressedHeld: "Believe what you like.",
 }
 
 // confrontReplyText is what the response says: insisting on an alibi is about where they were.
@@ -58,6 +67,7 @@ func confrontReplyID(response string, alibi bool) string {
 	return map[string]string{
 		confessed: "confront-reply-confessed", silent: "confront-reply-silent",
 		insisted: "confront-reply-insisted", admitted: "confront-reply-admitted",
+		pressedGave: "confront-reply-pressed-gave", pressedHeld: "confront-reply-pressed-held",
 	}[response]
 }
 
@@ -100,7 +110,7 @@ func (b *Town) confrontWords(lie foundLie, listener string) string {
 		who = b.theName(lie.claim.About)
 	}
 	witness := capitalize(b.theName(lie.claim.Witness))
-	act := claimedAct(lie.claim)
+	act := b.claimedAct(lie.claim)
 	fallback := witness + " doesn't remember seeing " + who + act + "."
 	return capitalize(b.fillPhrase("confront-prompt", fallback, map[string]string{
 		"witness": witness, "who": who, "act": act,
@@ -145,11 +155,67 @@ func (b *Town) confrontLines(speaker, listener string) []DialogueChoice {
 		line := SpeechLine{Topic: lie.claim.Witness, Intent: confrontIntent, Tone: "firm", Source: lie.claim.SourceSequence}
 		lines = append(lines, DialogueChoice{Line: line, Words: b.confrontWords(lie, listener)})
 	}
+	for _, claim := range b.pressable(speaker, listener) {
+		line := SpeechLine{Topic: claim.Witness, Intent: confrontIntent, Tone: pressTone, Source: claim.SourceSequence}
+		lines = append(lines, DialogueChoice{Line: line, Words: b.pressWords(claim, speaker)})
+	}
 	return lines
 }
 
+// pressable are the lies the speaker confronted the listener with today
+// and heard insisted on, not yet pressed: a dispute goes on past "Then
+// they've forgotten" (owner, 25 December 2026, reading round 3's
+// disagreement). Once a lie, the same for everyone.
+func (b *Town) pressable(speaker, listener string) []NotebookEntry {
+	pressed := map[uint64]bool{}
+	for _, n := range b.Notebooks[speaker] {
+		if n.Confronted != 0 && (n.Response == pressedGave || n.Response == pressedHeld) {
+			pressed[n.Confronted] = true
+		}
+	}
+	var out []NotebookEntry
+	for _, n := range b.Notebooks[speaker] {
+		if n.Confronted == 0 || n.Subject != listener || n.Response != insisted || pressed[n.Confronted] || townDay(n.Tick) != townDay(b.now) {
+			continue
+		}
+		if claim, ok := b.entryAt(speaker, n.Confronted); ok && !claim.Alibi {
+			pressed[n.Confronted] = true
+			out = append(out, claim)
+		}
+	}
+	return out
+}
+
+// pressWords stand up for whoever the lie was about.
+func (b *Town) pressWords(claim NotebookEntry, speaker string) string {
+	if claim.About == speaker {
+		return b.phrase("confront-press-me", "I'd never do that, and you know it.")
+	}
+	who := b.theName(claim.About)
+	return capitalize(b.fillPhrase("confront-press", who+" would never do that, and you know it.", map[string]string{"who": who}))
+}
+
+// pressResponse: someone fond of the speaker comes round; anyone else holds
+// to it, now and then giving way all the same.
+func (b *Town) pressResponse(speaker, listener string) string {
+	if b.Entities[listener].Affection[speaker] >= likedLevel || b.chance("confront/press/"+listener+"/"+speaker, uint64(max(b.now, 1)), 3, 1) {
+		return pressedGave
+	}
+	return pressedHeld
+}
+
 // confrontExchange is the speaker confronting the listener with the lie told at this sequence.
-func (b *Town) confrontExchange(speaker, listener string, sequence uint64) (Exchange, bool) {
+func (b *Town) confrontExchange(speaker, listener string, sequence uint64, press bool) (Exchange, bool) {
+	if press {
+		for _, claim := range b.pressable(speaker, listener) {
+			if claim.SourceSequence == sequence {
+				response := b.pressResponse(speaker, listener)
+				return Exchange{Words: b.pressWords(claim, speaker), Reply: b.confrontReplyText(response, false), Response: response,
+					Statement: SpeechLine{Topic: claim.Witness, Intent: confrontIntent, Tone: pressTone, Source: sequence}}, true
+			}
+		}
+		return Exchange{}, false
+	}
 	lies := b.liesToConfront(speaker, listener)
 	i := slices.IndexFunc(lies, func(l foundLie) bool { return l.claim.SourceSequence == sequence })
 	if i < 0 {
@@ -161,7 +227,7 @@ func (b *Town) confrontExchange(speaker, listener string, sequence uint64) (Exch
 }
 
 func (b *Town) confront(view Observation, listener string, line SpeechLine) (spatialEffect, *actionFailure) {
-	x, ok := b.confrontExchange(view.ObserverID, listener, line.Source)
+	x, ok := b.confrontExchange(view.ObserverID, listener, line.Source, line.Tone == pressTone)
 	if !ok {
 		return spatialEffect{}, b.lineUnavailable()
 	}
@@ -173,9 +239,14 @@ func (b *Town) confront(view Observation, listener string, line SpeechLine) (spa
 func (b *Town) residentConfront(speaker, listener string) spatialEffect {
 	lies := b.liesToConfront(speaker, listener)
 	if len(lies) == 0 {
+		if pressed := b.pressable(speaker, listener); len(pressed) > 0 {
+			x, _ := b.confrontExchange(speaker, listener, pressed[0].SourceSequence, true)
+			return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
+				message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
+		}
 		return spatialEffect{}
 	}
-	x, _ := b.confrontExchange(speaker, listener, lies[0].claim.SourceSequence)
+	x, _ := b.confrontExchange(speaker, listener, lies[0].claim.SourceSequence, false)
 	return spatialEffect{kind: "actors_conversed", payload: EventPayload{Target: listener, Dialogue: x},
 		message: b.dialogueMessage(x, b.Entities[listener].Name), entityID: speaker, entity: b.Entities[speaker]}
 }
@@ -194,7 +265,7 @@ func (b *Town) recordConfront(event Event) {
 // confrontTrust: owning up wins back a step of trust, and insisting on a lie costs one more.
 func (b *Town) confrontTrust(event Event) {
 	switch event.Payload.Dialogue.Response {
-	case admitted:
+	case admitted, pressedGave:
 		b.trustMore(event.ActorID, event.Payload.Target)
 	case insisted:
 		b.trustLess(event.ActorID, event.Payload.Target, 1)

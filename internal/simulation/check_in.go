@@ -53,6 +53,9 @@ func (b *Town) checkIn(view Observation, listener string) (spatialEffect, *actio
 		return spatialEffect{}, b.walkOverFirst(view, listener)
 	}
 	x := Exchange{Question: checkInQuestion, Condition: b.conditionOf(listener)}
+	if words := b.roughened(listener, view.ObserverID, b.checkInReply(x.Condition)); words != b.checkInReply(x.Condition) {
+		x.Words, x.Reply = b.checkInWords(), words // Sworn into, by someone who swears (rough_talk.go).
+	}
 
 	// Existing explicit check-ins predate structured conversation memories.
 
@@ -329,10 +332,10 @@ func (b *Town) asideWords(fact NotebookEntry) string {
 		if fact.About != "" {
 			sat = fact.About
 		}
-		object := b.pronounObject(sat)
-		fallback := "I heard the " + subject + " tell the " + target + " that " + b.theWho(b.Entities[fact.Witness].Name) + " saw " + object + " sit down."
+		object, act := b.pronounObject(sat), b.rumorAct(sat, fact.Witness)
+		fallback := "I heard the " + subject + " tell the " + target + " that " + b.theWho(b.Entities[fact.Witness].Name) + " saw " + object + act + "."
 		heard = b.fillPeoplePhrase("check-in-aside-witness-sit", fallback, map[string]string{
-			"subject": subject, "target": target, "witness": b.Entities[fact.Witness].Name, "object": object,
+			"subject": subject, "target": target, "witness": b.Entities[fact.Witness].Name, "object": object, "act": act,
 		})
 		if fact.From != "" || fact.About != fact.Target {
 			claim := b.passedClaim(fact, "")
