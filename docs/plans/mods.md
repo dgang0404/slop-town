@@ -107,7 +107,7 @@ A town with magic in it. A player on super hard needs a magical reason to be sta
 - **Normal, with feelings by nature:** magic is part of town life, and people feel differently about it by nature: some admire it, some are wary, some think it's showing off. Misusing it (a spell to harm or steal) is a crime like any other, kept by the law.
 - **Learned from books and practice:** spellbooks from the library or bookshop, and practice alone. That's how magic grows in a town without fighting. With the brawler's pack, Slop Waves or the Underslop on, experience and damage stay as the [battle rules](#getting-better-at-fighting-and-magic) set them (practice from fights and slops, [training in town](#training-in-town)), unless a later change is needed.
 
-*Started 2 December 2026 as [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists only: magical basement reasons in place of the base ones, its own street names, names added to the base lists, an apothecary and a charm shop, two keepsakes, a hope to learn the old charms, lines from The Tempest and A Midsummer Night's Dream, and A Midsummer Night's Dream as a story shape. Magic that does something needs rules, and a plan of its own first.*
+*Started 2 December 2026 as [hedge magic](../../content/magic/README.md), a pack of words and lists only: magical basement reasons in place of the base ones, its own street names, names added to the base lists, an apothecary and a charm shop, two keepsakes, a hope to learn the old charms, lines from The Tempest and A Midsummer Night's Dream, and A Midsummer Night's Dream as a story shape. Magic that does something needs rules, and a plan of its own first.*
 
 ### A hunting and fishing pack
 
@@ -259,7 +259,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
   - accidents: a candle, a stove, a chip pan, wiring by era, a dropped cigarette, likelier for the careless by nature;
   - weather: lightning or a hot dry spell, more often with the harsh weather pack;
   - arson: set on purpose (a grudge, covering a crime), a crime the law investigates as it does the mystery;
-  - magic gone wrong, with hedge magic on.
+  - magic gone wrong, with the magical mod on.
 - **Danger, by difficulty:** smoke and burns hurt people, who need care ([council and care](council-and-care.md)). On hard and above, someone trapped can die, with grief and a funeral through the systems the mystery already uses.
 - **Who deals with it:**
   - the fire station (roadmap A6) gets real work: the alarm, the crew turning out, from a bucket brigade to a fire engine by era;
@@ -267,7 +267,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
   - the council finds the household somewhere to stay and helps them rebuild.
 - **What's lost:** rooms and belongings burn by their material ([materials](materials.md)). A keepsake can be lost for good, and people grieve it. Rebuilding is work for neighbours and the building pack. Without that pack, the council repairs the home over seeded days.
 - **Uses:** materials and condition, the law, care, grief, memories, talk and news.
-- **With other packs:** building (the rebuild), harsh weather (dry spells and lightning), hedge magic (misfires, and charms that help), political (how the rulers respond).
+- **With other packs:** building (the rebuild), harsh weather (dry spells and lightning), the magical mod (misfires, and charms that help), political (how the rulers respond).
 - **Waits for:** materials (A8). The fire station and the hospital are built (step 12).
 
 ### A building and construction pack
@@ -320,7 +320,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - **Slop-fortified things are near unbreakable** (owner, 24 December 2026: "items or buildings fortified with slop … have tons of health and they don't decay or get weathered; a storm or slop or people have to try hard to smash a slop fortified thing"): a building, wall, door or item made or fortified with slop material has a great deal of health, doesn't decay from neglect and isn't worn by weather. A storm, slops or people have to work hard and long to smash one. Its draw on slops ([building with slop material](#a-building-and-construction-pack), above) is the price. **Nothing starts out fortified** (owner, 24 December 2026): no seeded town, building or item begins with slop material; every slop-fortified thing is crafted in play, by the player or townsfolk.
 - **Newcomers** who need new houses arrive by the town's one way in, at a seeded rate ([town calendar](town-calendar.md), A11).
 - **Uses:** materials and crafting recipes (A8), supply chains, money, jobs and tasks, skills and mentors.
-- **With other packs:** house fire and harsh weather (damage to put right), hedge magic (charms that help building), political (town works decided by the rulers).
+- **With other packs:** house fire and harsh weather (damage to put right), the magical mod (charms that help building), political (town works decided by the rulers).
 - **Waits for:** materials and recipes (A8). The builder's yard and money's first steps are built.
 
 ### A brawler's pack (18+)
@@ -1529,13 +1529,13 @@ With many packs, some stack better than others. Named bundles say which go toget
 - **Bundles that ship with the game,** each checked on every release (names agreed by the owner, 16 December 2026):
   - *The base game*: the arts pack only, ticked by default; untick it for the bare base game.
   - *A whodunit*: the murder mystery.
-  - *Hedge and hearth*: hedge magic with the mystery (already shown to stack).
+  - *Hedge and hearth*: the magical mod with the mystery (already shown to stack).
   - *A hard winter*: harsh weather with fishing and trapping.
   - *Old town*: arts, and faith and spirit.
   - *Grown-ups only*: the grown-up pack, with "Your own art" (the arts pack's 18+ add-on), never in another shipped bundle.
   
   **Proposed (15 December 2026); the owner kept these names (16 December 2026), and any can be renamed after playing:**
-  - *Storm and rebuild*: harsh weather, house fire and hedge magic. Disasters, and the town putting itself right.
+  - *Storm and rebuild*: harsh weather, house fire and the magical mod. Disasters, and the town putting itself right.
   - **Building stays its own pack** (owner, 15 December 2026), not folded into a bundle. Other packs can name it as a dependency instead, so turning one on loads building too, the way `-mod` already loads a pack's dependencies. Which packs need it, and which only go well with it, is decided with each pack. House fire, for one, still works without it, because the council repairs.
   - *Kitchen garden*: foodie, birdwatching and arts. Growing, cooking and quiet hobbies.
   - *Civic life*: political, faith and spirit, schooling and health. A town that argues, believes, learns and gets ill.

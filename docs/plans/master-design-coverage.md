@@ -69,7 +69,7 @@ What the words in the "Where it stands" column mean:
 | 15 | Blends of feel (cozy with spooky, 30% this and 70% that) | Gap 5: today a town has one setting and one flavour |
 | 15 | Content settings: maturity, violence, horror strength | Thin: the adult packs have an age warning. Gap 5 |
 | 16.1, 16.2, 16.4 | The opportunity generator, pivotal scenes, the Storyteller | Dropped (owner, 15 Dec) |
-| 16.3 | Hidden magic, never announced | Pack: the hedge-magic pack |
+| 16.3 | Hidden magic, never announced | Pack: the magical mod (once hedge magic) |
 | 16.5 | Leads and open threads | Built in part (the mystery's leads, the journal); story pulls are roadmap step 10 |
 | 16.6 | Telekinesis that obeys weight and physics | Pack: for a magic pack, using A8's shared systems |
 | 17 | The Book: narrator, chapters, journal, exporting the story | Last priority (owner, 12 Dec: the terminal is the journal). Export: gap 9 |

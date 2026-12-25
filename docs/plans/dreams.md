@@ -38,7 +38,7 @@ Owner request, 14 December 2026: "npcs and players should have a chance to have 
 | `dream_image` | kind, words | Images that stand in for something: for a weapon, a place, a sound, a person. Used by nightmares' riddles (below). Example: for a heavy thing, "a stone that kept getting heavier in your pocket". |
 | `dream_setting` | fragment, setting | Fragments that only fit some settings: the colony dreams of open sky, the flood town of dry land. |
 
-Packs add fragments and images, so a hedge-magic pack's dreams are full of its own strangeness.
+Packs add fragments and images, so the magical mod's dreams are full of its own strangeness.
 
 ### A night's dream
 

@@ -29,7 +29,7 @@ The rule throughout is that hand-written fragments give the beauty and the seed 
 
 - **Large towns and screen readers.** Description must not swamp a busy street or slow a screen reader. One descriptive line at a time, at moments that matter: arriving, looking, stopping to read. Waits and crowds stay quiet, as now ([terminal](terminal.md)).
 - **Offline.** All of it is in the bundled database. A future AI adapter may propose new fragments, validated and recorded like any other proposal, but the game never needs one.
-- **Packs.** A pack adds or replaces fragments for its own world, such as hedge magic's moonlit lanes.
+- **Packs.** A pack adds or replaces fragments for its own world, such as the magical mod's moonlit lanes.
 - **No real works.** Nothing quoted from real books, songs or poems.
 
 ## Questions for the owner
@@ -174,7 +174,7 @@ The owner, after asking for feelings to be worded by where they come from ([narr
 
 "The richer words plan needs to correlate with the mods. This will make everything feel more coherent, like one piece."
 - **Mods add to the same word lists.** A slot's list is data, and every pack can add words tagged for it, like any other list ([mods work together](mods.md#mods-work-together-owner-rule-14-december-2026)):
-  - hedge magic brings words for a shimmer in the air and a charm hung on a door;
+  - the magical mod brings words for a shimmer in the air and a charm hung on a door;
   - harsh weather brings storm-battered shutters and puddles that never quite drain;
   - the foodie pack brings the smells from kitchens;
   - a setting brings its era's words (gas lamps, solar tiles).

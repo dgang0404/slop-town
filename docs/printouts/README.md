@@ -265,7 +265,7 @@ The four things left open after playing the base game alone are fixed, and all s
 
 ## Two mods stacked (2 December 2026, content version 103)
 
-The owner asked for a stacking check as the top priority: the base game, the mystery mod alone, a magic mod alone, and both together on seed 42, with a test that each mod adds only its own things, then printouts of the stacked town. The magic mod is new, [hedge magic](../../content/hedge-magic/README.md), a pack of words and lists with no rules of its own.
+The owner asked for a stacking check as the top priority: the base game, the mystery mod alone, a magic mod alone, and both together on seed 42, with a test that each mod adds only its own things, then printouts of the stacked town. The magic mod is new, [hedge magic](../../content/magic/README.md), a pack of words and lists with no rules of its own.
 - [Hedge magic alone](town-42-magic.md): the base game's commands in the same town shape with the mod's names, Moonwell Row and a charm shop, told in its folksy voice. Nobody dies. The book is told after Twelfth Night.
 - Hedge magic and the mystery, stacked: the first day's commands get exactly the same day, plus the mystery's trowel and flat iron. Rowan Popescu is found dead; the mystery's route, under this town's names, finds Yuki Thistlewood's alibi false and the bookend in their home. The book is told after Hamlet.
 

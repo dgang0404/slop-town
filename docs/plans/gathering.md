@@ -43,4 +43,4 @@ Leather and furs come from the hunting pack, and wool and flax from farms ([grow
 - **The law:** some land is the council's or someone's own, so gathering there needs leave, or it's theft by the same rules as anything else ([law and combat](law-and-combat.md)).
 - **Danger:** heavy work can hurt: a strained back, a crushed hand, a fall in the quarry. Injuries heal with care. No deaths in the base game; the harsh weather and house fire packs' rules for danger by difficulty can reach a mine too.
 - **Same rules for everyone:** townsfolk gather by their job, their nature and the seed, and talk about the oak that came down.
-- **With other packs:** the building pack builds with the timber and stone; hedge magic can have a charm for a straight trunk; harsh weather closes the mine in a flood.
+- **With other packs:** the building pack builds with the timber and stone; the magical mod can have a charm for a straight trunk; harsh weather closes the mine in a flood.
