@@ -54,3 +54,25 @@ func TestAgreeingOrNotWithAView(t *testing.T) {
 		t.Fatal("yesterday's view still offered")
 	}
 }
+
+// Told what someone knows of a person, you can ask what they make of them.
+func TestToldAboutSomeoneYouCanAskTheirView(t *testing.T) {
+	t.Parallel()
+	b := fullFeelingsTown(t, 42).town
+	player := b.playerID()
+	baker := workerID(t, b, 0)
+	other := workerID(t, b, 1)
+	b.now = tickAt(1, 600)
+	x := Exchange{Statement: SpeechLine{Topic: other, Intent: AskAboutIntent, Tone: "curious"}, Reply: "They keep bees.", ReplySource: 77}
+	b.noteMention(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: baker, Dialogue: x}})
+	line, words := b.followUpLine(player, baker)
+	if line.Intent != likeIntent || line.Topic != other || words == "" {
+		t.Fatalf("told about them, the follow-up was %q (%+v)", words, line)
+	}
+	x.ReplySource = 0
+	b.Entities[player] = func(e SpatialEntity) SpatialEntity { e.HeardOf, e.HeardFrom, e.HeardDay = "", "", 0; return e }(b.Entities[player])
+	b.noteMention(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: baker, Dialogue: x}})
+	if _, words := b.followUpLine(player, baker); words != "" {
+		t.Fatalf("told nothing, still offered %q", words)
+	}
+}
