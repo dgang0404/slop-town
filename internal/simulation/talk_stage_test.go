@@ -109,13 +109,12 @@ func TestNamesAreSwapped(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	waitUntilTick(t, c, 300)
-	var met StagedTalk
-	for pick := 0; pick < 20 && !c.town.isTownsfolk(met.With); pick++ {
-		staged, err := c.StageTalk(TalkStage{Where: PlaceStreet, Strangers: true, Pick: pick})
-		if err != nil {
-			t.Fatal(err)
-		}
-		met = staged
+	met, err := c.StageTalk(TalkStage{Where: PlaceStreet, Strangers: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.town.isTownsfolk(met.With) {
+		t.Fatal("a stranger staged who takes no turns of their own:", met.With) // As the clerk, off shift (cast_homes.go).
 	}
 	me := c.town.playerID()
 	r := c.Submit(me, spatialProposal(c, "intro", ActionIntroduce, ActionArgs{Target: met.With}))

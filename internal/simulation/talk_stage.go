@@ -135,8 +135,8 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		if st.Pair && (!b.isTownsfolk(id) || b.residentBusy(id, b.now) || e.PausedUntil > b.now || b.onShift(id)) {
 			return false // Free to stop for a word, and not at work (small_talk.go).
 		}
-		if st.Strangers && (b.isFamily(id, player) || e.Bonds[player].Rank > 0 || b.Entities[player].Bonds[id].Rank > 0 || b.regulars(id, player) || b.introducedTo(id, player) || b.introducedTo(player, id)) {
-			return false // Someone they'd know however the town began.
+		if st.Strangers && (!b.isTownsfolk(id) || b.isFamily(id, player) || e.Bonds[player].Rank > 0 || b.Entities[player].Bonds[id].Rank > 0 || b.regulars(id, player) || b.introducedTo(id, player) || b.introducedTo(player, id)) {
+			return false // Someone they'd know however the town began, or staff off shift, who take no turns to give their name.
 		}
 		if st.OffWork && (b.onShift(id) || b.residentBusy(id, b.now) || b.workplaceOf(id) == nil || b.workplaceOf(id) == work) {
 			return false
