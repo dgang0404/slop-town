@@ -177,6 +177,9 @@ CREATE TABLE role_work (
  PRIMARY KEY (kind, role),
  FOREIGN KEY (kind, action) REFERENCES task_words(place, action)
 ) WITHOUT ROWID;
+-- The florist's assistant takes the orders out.
+INSERT INTO task_words VALUES
+ ('florist','carry','deliver','delivering','delivered','the orders','You deliver the orders, but a bunch gets crushed on the way.','You deliver the orders, every bunch fresh at the door.',4,7,40,60);
 INSERT INTO role_work(kind, role, action) VALUES
  ('bank','','keep'),
  ('bank','teller','serve'),
@@ -211,7 +214,7 @@ INSERT INTO role_work(kind, role, action) VALUES
  ('fishmonger','','prepare'),
  ('fishmonger','counter hand','serve'),
  ('florist','','arrange'),
- ('florist','florist''s assistant','arrange'),
+ ('florist','florist''s assistant','carry'),
  ('greengrocer','','prepare'),
  ('greengrocer','shop assistant','serve'),
  ('greengrocer','delivery hand','carry'),

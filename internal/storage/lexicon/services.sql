@@ -27,22 +27,38 @@ INSERT INTO room_fixture(location,fixture_order,fixture_id,entity_kind,noun_role
 INSERT INTO workplace_stock VALUES ('fire-station','coil of rope',2,5,3,6),('builders-yard','stack of boards',5,9,3,6);
 INSERT INTO shop_ware(kind,list_order,name,least,most) VALUES
  ('builders-yard',1,'length of timber',4,8),('builders-yard',2,'block of stone',5,9),('builders-yard',3,'bag of nails',1,3);
-INSERT INTO work_task VALUES ('inspect','bench','making');
-INSERT INTO task_practice VALUES ('inspect','perception'),('inspect','coordination');
+INSERT INTO work_task VALUES ('inspect','bench','making'),('cut-glass','bench','making'),('solder','bench','making');
+INSERT INTO task_practice VALUES ('inspect','perception'),('inspect','coordination'),('cut-glass','coordination'),('cut-glass','perception'),('solder','coordination'),('solder','intellect');
 INSERT INTO task_words VALUES
- ('fire-station','inspect','fit','fitting','fitted','the bucket handles','You fit the bucket handles but one still rattles.','You fit the bucket handles snugly against the rims.',4,8,30,50),
- ('builders-yard','plane','plane','planing','planed','the frame','You plane the frame but leave a ridge at the joint.','You plane the frame until the joint sits flush.',5,9,35,60);
+ ('fire-station','inspect','fit','fitting','fitted','the buckets','You fit the buckets to their hooks, but one hangs crooked and won''t come free.','You fit the buckets to their hooks, each ready to snatch down.',5,9,40,60),
+ ('fire-station','watch','keep','keeping','kept','the fire watch','You keep the fire watch, but your eyes drift from the rooftops.','You keep the fire watch, and not a wisp of smoke gets past you.',5,15,40,70),
+ ('builders-yard','plane','plane','planing','planed','the frame','You plane the frame but leave a ridge at the joint.','You plane the frame until the joint sits flush.',5,9,35,60),
+ ('builders-yard','carry','carry','carrying','carried','the slates','You carry the slates, but one cracks on the way.','You carry the slates, stacked on edge and not one cracked.',4,7,40,60),
+ ('builders-yard','solder','solder','soldering','soldered','the pipe joint','You solder the pipe joint, but the seam is lumpy and weeps.','You solder the pipe joint smooth and tight.',5,9,40,60),
+ ('builders-yard','cut-glass','cut','cutting','cut','the pane','You cut the pane, but the score runs off at the corner.','You cut the pane clean along the score.',5,9,35,60);
 INSERT INTO role_work(kind,role,action) VALUES
- ('fire-station','','inspect'),('fire-station','firefighter','inspect'),
- ('builders-yard','','plane'),('builders-yard','roofer','plane'),('builders-yard','glazier','plane'),
- ('builders-yard','plumber','plane'),('builders-yard','electrician','plane');
+ ('fire-station','','inspect'),('fire-station','firefighter','watch'),
+ ('builders-yard','','plane'),('builders-yard','roofer','carry'),('builders-yard','glazier','cut-glass'),
+ ('builders-yard','plumber','solder'),('builders-yard','electrician','plane');
 INSERT INTO task_moment VALUES
- ('fire-station','inspect',1,'A handle rattles.','check the pin','oil the grip','The pin slips back into place.','The handle still rattles.'),
- ('fire-station','inspect',2,'A bucket leaves a wet ring.','test it over the trough','put it away','A fine trickle gives the split away.','A puddle spreads across the shelf.'),
- ('fire-station','inspect',3,'Two buckets stick together.','ease them apart','tug the handle','They part with a soft pop.','The handle bends.'),
+ ('fire-station','inspect',1,'A handle rattles.','check the rivets and tighten them','hang it up anyway','It holds firm.','The handle comes away in your hand.'),
+ ('fire-station','inspect',2,'A bucket leaves a wet ring.','turn it over and look for the leak','wipe the floor','There''s a pinhole, and it goes for mending.','It leaks all the way to the next fire.'),
+ ('fire-station','inspect',3,'Two buckets stick together.','ease them apart gently','yank them','They come apart with a clank.','One dents on the floor.'),
+ ('builders-yard','solder',1,'The pipe is still wet inside.','drain it and dry it first','solder it now','The solder flows round clean.','It spits and won''t take.'),
+ ('builders-yard','solder',2,'The flux tin is nearly empty.','fetch a new tin','spread what''s left thin','The joint takes evenly.','One side stays bare.'),
+ ('builders-yard','solder',3,'The joint''s too close to a wooden beam.','put a tile behind it','work quickly','The beam is only warm.','A dark scorch mark spreads up the beam.'),
+ ('fire-station','watch',1,'Something grey rises over the roofs.','look again, and longer','call it in at once','It''s only someone''s chimney, drawing.','The crew turns out for a chimney.'),
+ ('fire-station','watch',2,'A child is playing with matches by the wall.','go and have a word','shout from the door','The matches are handed over, sheepishly.','They run off, matches and all.'),
+ ('fire-station','watch',3,'The wind is getting up.','tell the crew to be ready','carry on watching','The buckets are filled and by the door.','A gust slams the door, and nobody is ready.'),
  ('builders-yard','plane',1,'The grain turns at a knot.','reverse the board','push harder','The blade skims the knot.','A chip tears away.'),
  ('builders-yard','plane',2,'The joint rocks.','mark the high spot','trim both ends','One shaving does it.','The gap widens.'),
- ('builders-yard','plane',3,'The timber shifts.','tighten the clamp','carry on','The next pass runs true.','The plane leaves a track.');
+ ('builders-yard','plane',3,'The timber shifts.','tighten the clamp','carry on','The next pass runs true.','The plane leaves a track.'),
+ ('builders-yard','carry',1,'The barrow tips on the cobbles.','steady it and slow down','push on through','Nothing slides off.','Two slates go down and crack.'),
+ ('builders-yard','carry',2,'The stack is taller than you can see over.','take half and come back','carry it all at once','Two trips, and every slate whole.','You walk into the gatepost.'),
+ ('builders-yard','carry',3,'Rain starts as you load up.','cover the load','hurry and leave it bare','The slates stay dry and clean.','They''re slick and hard to hold.'),
+ ('builders-yard','cut-glass',1,'There''s a bubble near the edge.','cut around it','cut straight through','The pane comes out clear.','It cracks along the bubble.'),
+ ('builders-yard','cut-glass',2,'The cutter skips on the glass.','oil the wheel and score again','press harder','The new score runs true.','The glass chips at the skip.'),
+ ('builders-yard','cut-glass',3,'The measure doesn''t match the frame.','measure the frame again','trust the order slip','The frame was a hair smaller.','The pane is too big by a finger.');
 INSERT INTO slot_word VALUES
  ('phrase','motto','Every bucket in its place.','{"place":"fire-station"}'),
  ('phrase','motto','Keep the doorway clear.','{"place":"fire-station"}'),
