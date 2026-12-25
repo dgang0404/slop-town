@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // The one who takes the round goes out onto the street and walks to the
 // door of each letter, in the order they're due, and a letter is in its box
@@ -99,6 +102,73 @@ func TestThePostieWalksTheRound(t *testing.T) {
 		}
 		if _, ok := b.nextDoor(set, b.now); ok {
 			t.Fatal(seed, "a door left with the bag empty")
+		}
+		return
+	}
+	t.Skip("no large town with a post office and a round")
+}
+
+// The round game at the post office has the day's real letters for its
+// stops, each at its address, and the usual stops with an empty bag
+// (post_walk.go, job_games.go). The same for whoever takes the round.
+func TestTheRoundGameOnRealLetters(t *testing.T) {
+	t.Parallel()
+	for seed := int64(1); seed < 40; seed++ {
+		b := townWith(t, seed, TownLarge, 0, -1, nil).town
+		po := b.postOffice()
+		if po == nil {
+			continue
+		}
+		var round postRound
+		var set int64
+		for d := int64(2); d < 6 && set == 0; d++ {
+			for _, r := range b.postRoundsOn(po, d) {
+				if r.carrier != "" {
+					round, set = r, tickOf(d, r.minute)
+					break
+				}
+			}
+		}
+		if set == 0 {
+			continue
+		}
+		d, m := taskOfKind(t, "carrying")
+		start := func() *TaskGame {
+			e := b.Entities[round.carrier]
+			e.Choice = TaskChoice{}
+			if _, prompt, _, playing := b.jobGameTurn(round.carrier, &e, d, m, "game"); !playing || e.Choice.Game == nil {
+				t.Fatal(seed, "no round game:", prompt)
+			}
+			b.Entities[round.carrier] = e
+			return e.Choice.Game
+		}
+		b.now = set - 30
+		if g := start(); len(g.Stops) != 0 {
+			t.Fatal(seed, "real stops with nothing in the bag")
+		}
+		var want []string
+		for i, id := range b.sortedActors() {
+			if id == round.carrier || worksAt(po, id) || b.homeAddress(id) == "" || len(want) == 3 || b.homeAddress(id) != "" && strings.Contains(strings.Join(want, "|"), b.homeAddress(id)) {
+				continue
+			}
+			b.Letters = append(b.Letters, letter{Post: uint64(1<<40 + i), From: b.playerID(), To: id, Address: b.homeAddress(id), Body: "Hello.", Tick: set - 60})
+			want = append(want, b.homeAddress(id))
+		}
+		g := start()
+		if len(g.Stops) != len(want) || g.Spots != len(want) || g.Size != len(want) {
+			t.Fatal(seed, "the round's stops aren't the letters:", g.Stops, want)
+		}
+		for _, address := range want {
+			if !strings.Contains(strings.Join(g.Stops, "|"), address) {
+				t.Fatal(seed, "a letter's address isn't a stop:", address)
+			}
+		}
+		board := strings.Join(b.gameBoard(round.carrier).Rows, "\n")
+		if !strings.Contains(board, "1 · "+g.Stops[0]) {
+			t.Fatal(seed, "the board doesn't name the stops:\n"+board)
+		}
+		if len(b.jobStops(round.carrier, b.Entities[round.carrier].Choice)) != len(want) {
+			t.Fatal(seed, "the map hasn't a place for each letter")
 		}
 		return
 	}

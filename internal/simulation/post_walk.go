@@ -56,6 +56,43 @@ func (b *Town) nextDoor(set, tick int64) (CellPosition, bool) {
 	return CellPosition{}, false
 }
 
+// roundStops are the addresses of the letters on the round this person is
+// walking now, or else today's next round they take: at most five, the most
+// the round game has room for, in the order they're due.
+func (b *Town) roundStops(id string, tick int64) []string {
+	po := b.postOffice()
+	if po == nil || !worksAt(po, id) {
+		return nil
+	}
+	_, set, ok := b.roundUnderway(id, tick)
+	if !ok {
+		day := townDay(tick)
+		for _, r := range b.postRoundsOn(po, day) {
+			if at := tickOf(day, r.minute); r.carrier == id && at > tick {
+				set, ok = at, true
+				break
+			}
+		}
+	}
+	if !ok {
+		return nil
+	}
+	var due []letter
+	for _, l := range b.Letters {
+		if at := b.letterArrives(l); !l.Delivered && l.Address != "" && at-b.stopMinute(l.Address) == set {
+			due = append(due, l)
+		}
+	}
+	slices.SortFunc(due, func(x, y letter) int { return int(b.letterArrives(x) - b.letterArrives(y)) })
+	var stops []string
+	for _, l := range due {
+		if !slices.Contains(stops, l.Address) && len(stops) < 5 {
+			stops = append(stops, l.Address)
+		}
+	}
+	return stops
+}
+
 // postieTurn is a townsperson's move on the round: out of the post office,
 // then on to the next door.
 func (b *Town) postieTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {

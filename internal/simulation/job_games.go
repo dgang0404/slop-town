@@ -35,6 +35,7 @@ type TaskGame struct {
 	Level  int       // Making: how full; tending: where the level stands.
 	Got    int       // Right moves, less costly mistakes.
 	Places []int     `json:",omitempty"` // Carrying: the stops, in the order walked.
+	Stops  []string  `json:",omitempty"` // Carrying at the post office: the round's real addresses (post_walk.go).
 	Spilt  bool      `json:",omitempty"` // A costly mistake that spoils the work.
 	Prev   *TaskGame `json:",omitempty"` // Easy only: the game before the last move, for "work undo".
 }
@@ -87,6 +88,9 @@ func (b *Town) jobGameTurn(id string, e *SpatialEntity, d catalog.Duty, m catalo
 		case "keeping":
 			g.Size = 4 + tier
 		case "carrying":
+			if stops := b.roundStops(id, b.now); len(stops) > 0 {
+				g.Stops, g.Spots = stops, len(stops) // The day's real letters (post_walk.go).
+			}
 			g.Size = g.Spots
 		case "making":
 			g.Size = jobLine // At most; it ends when they stop.
@@ -224,6 +228,9 @@ func (b *Town) jobGameAsk(id string, q TaskChoice, m catalog.TaskWords) string {
 		vars["where"] = "at the start"
 		if n := len(g.Places); n > 0 {
 			vars["where"] = fmt.Sprintf("at stop %d", g.Places[n-1]+1)
+			if len(g.Stops) > 0 {
+				vars["where"] = "at " + g.Stops[g.Places[n-1]]
+			}
 		}
 		line, fallback = "job-game-ask-carrying", "You're {where}. Which stop next? ({step} of {total})"
 		vars["near"] = fmt.Sprint(b.jobNearest(id, q) + 1)
@@ -437,6 +444,16 @@ func (b *Town) jobStops(id string, q TaskChoice) []jobPoint {
 	key := jobGameKey(id, q)
 	taken := map[jobPoint]bool{{0, 0}: true}
 	var stops []jobPoint
+	for _, address := range q.Game.Stops { // Each address in its own place on the map, every round.
+		for i := 0; ; i++ {
+			p := jobPoint{b.rangeFor(fmt.Sprintf("post/map/%s/x/%d", address, i), 0, jobGridWide-1), b.rangeFor(fmt.Sprintf("post/map/%s/y/%d", address, i), 0, jobGridHigh-1)}
+			if !taken[p] {
+				taken[p] = true
+				stops = append(stops, p)
+				break
+			}
+		}
+	}
 	for i := 0; len(stops) < q.Game.Spots; i++ {
 		p := jobPoint{b.rangeFor(fmt.Sprintf("%s/x/%d", key, i), 0, jobGridWide-1), b.rangeFor(fmt.Sprintf("%s/y/%d", key, i), 0, jobGridHigh-1)}
 		if !taken[p] {
@@ -646,6 +663,9 @@ func (b *Town) jobGameBoard(viewer string) *GameBoard {
 			board.Rows = append(board.Rows, strings.Join(cells, " "))
 		}
 		board.Rows = append(board.Rows, fmt.Sprintf("@ you, S the start. Walked %d blocks.", b.jobRoute(viewer, q, g.Places)))
+		for i, address := range g.Stops {
+			board.Rows = append(board.Rows, fmt.Sprintf("%d · %s", i+1, address)) // The letters in the bag.
+		}
 	case "making":
 		low := jobLine - jobBand(g.Tier)
 		bar := ""
