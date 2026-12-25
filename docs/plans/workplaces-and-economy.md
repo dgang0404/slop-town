@@ -318,6 +318,13 @@ With six kinds, the base game can cover hundreds of jobs, and a pack adds a job 
 - **A shift is lively with all four:** townsfolk coming in with their own seeded reasons, turning into talk and follow-ups; small things going wrong, dealt with by game, choice or roll; getting better showing (the words, regulars noticing, harder tasks from the boss); and colleagues on the same shift doing their own work, chatting, helping or getting in the way, by their natures.
 - **The hitches about deliveries and money** join the real supply chains and money, which the owner moved into step 12 too.
 
+**Built, 24 December 2026: more than one kind of task at the new places** (`services.sql`, `roles.sql`, `moments.sql`). A task must be done where the place has room for it: its station (here a bench), its supplies or its door. So the tasks were picked to fit:
+- **The fire station:** the chief fits the buckets (making); the firefighters keep the fire watch at the door (watching).
+- **The builder's yard:** the builder planes the frame and the electrician works the same bench (making); the roofer carries the slates (carrying); the glazier cuts the pane and the plumber solders the joint (making, each a new task with its own words and moments).
+- **The florist:** the florist arranges; the assistant delivers the orders (carrying).
+
+Each new task has three seeded moments. Keeping (the kit book) and tending (a mend) need a desk or a chair, which these places don't have yet; they come with the places' own rooms. Drills, too, wait for that.
+
 **Serving is talk, not a mini-game.** Customers are townsfolk who come in on their own day, so serving goes through the ordinary talk: regulars, gossip, complaints, someone who takes a liking to you.
 
 **Shifts are seeded,** and a shift can be worked through like a long wait: "work until something happens" runs the ticks and stops for a customer, a choice or trouble.
