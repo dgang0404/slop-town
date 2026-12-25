@@ -25,4 +25,5 @@ INSERT INTO pattern VALUES
  ('scene-doing-many','{names} are {doing}.'),
  ('narr-person-doing','{person} is now {doing}.'),
  ('talk-overheard','{who} says to {other}, “{words}”'),
+ ('talk-overheard-quiet','{who} and {other} talk quietly a while.'),
  ('talk-overheard-reply','{other} answers, “{reply}”');
