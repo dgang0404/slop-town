@@ -283,6 +283,10 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 
 	ids = append(ids, talkActIDs...)
 
+	ids = append(ids, feelTellIDs()...)
+
+	ids = append(ids, kindnessIDs...)
+
 	ids = append(ids, viewPhraseIDs...)
 
 	ids = append(ids, followUpThingPhraseIDs...)

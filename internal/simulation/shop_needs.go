@@ -265,6 +265,7 @@ func (b *Town) receivedGift(event Event) {
 	}
 	day := townDay(event.Tick)
 	b.changeBond(a, z, func(r *Bond) { r.GiftDay = day })
+	b.kindnessDone(z, a, kindGift, event.Tick) // To thank them for (kindness.go).
 	b.warmTo(z, a)
 	them := b.Entities[z]
 	feel(&them.Pleased, &them.PleasedFade, &them.Embarrassed, &them.EmbarrassedFade, b.pleasedStepFor(z), FeltPleased, FeltMorePleased, FeltEased)

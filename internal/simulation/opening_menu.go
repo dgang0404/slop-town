@@ -89,6 +89,10 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("change")
 	case endsTalk(line):
 		return find("end")
+	case feelTellLine(line):
+		return find("tell") // How they feel (feelings_told.go).
+	case thankKindLine(line):
+		return find("thank") // For a kindness (kindness.go).
 	}
 	switch line.Intent {
 	case "greet", condoleIntent, gravesideIntent:

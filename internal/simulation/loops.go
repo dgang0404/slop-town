@@ -610,6 +610,7 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		b.warmTo(other, id) // Held by a good tale.
 	case l.Kind == "comfort" && l.Good >= loopDeep:
 		b.warmTo(other, id) // Comfort that reached them lifts their mood a step.
+		b.kindnessDone(other, id, kindComfort, b.now)
 		o := b.Entities[other]
 		o.Mood = min(maxMood, o.Mood+1)
 		o.MoodFade = 0

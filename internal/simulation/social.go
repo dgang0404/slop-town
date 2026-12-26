@@ -71,6 +71,17 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	}
 	choices = append(choices, b.bondChoices(id, other)...)
 	choices = append(choices, b.jokeChoices(id, other)...)
+	if c, ok := b.thankKindChoice(id, other); ok {
+		choices = append(choices, c) // Thanks for a kindness (kindness.go).
+	}
+	feelings := b.feelTellChoices(id, other) // How they feel (feelings_told.go).
+	if id != b.playerID() && len(feelings) > 0 {
+		feelings = feelings[:1] // Townsfolk tell the feeling uppermost, and never only that they're all right.
+		if feelings[0].Line.Topic == feelTellTopic+"fine" {
+			feelings = nil
+		}
+	}
+	choices = append(choices, feelings...)
 	if c, ok := b.endTalkChoice(id, other); ok {
 		choices = append(choices, c) // A goodbye (talk_acts.go).
 	}
@@ -121,6 +132,12 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if c.Line.Topic == dishTopic {
 		return b.dishBack(id, other, c) // dish_back.go
+	}
+	if feelTellLine(c.Line) {
+		return b.feelTell(id, other, c) // feelings_told.go
+	}
+	if thankKindLine(c.Line) {
+		return b.thankKind(id, other, c) // kindness.go
 	}
 	if c.Line.Topic == endTalkTopic {
 		return b.endTalk(id, other, c) // talk_acts.go

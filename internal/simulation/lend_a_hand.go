@@ -161,6 +161,7 @@ func (b *Town) thankForWork(event Event) {
 	person := b.Entities[worker]
 	feel(&person.Pleased, &person.PleasedFade, &person.Embarrassed, &person.EmbarrassedFade, b.pleasedStepFor(worker), FeltPleased, FeltMorePleased, FeltEased)
 	b.Entities[worker] = person
+	b.kindnessDone(worker, event.ActorID, kindHand, event.Tick) // To thank them for again (kindness.go).
 	b.warmTo(worker, event.ActorID)
 }
 

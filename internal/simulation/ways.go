@@ -88,6 +88,7 @@ func (b *Town) console(event Event) {
 		}
 	}
 	b.Entities[id] = e
+	b.kindnessDone(id, event.ActorID, kindComfort, event.Tick) // To thank them for (kindness.go).
 	b.warmTo(id, event.ActorID)
 }
 
