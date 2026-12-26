@@ -9,7 +9,7 @@ import (
 
 // Agreeing and disagreeing about more than a person (docs/plans/rich-talk.md,
 // the acts; views.go has a person's view). Anyone can ask someone they know
-// what they make of the matter before the council tonight, or of how the
+// what they make of the matter before the council's next meeting, or of how the
 // town is doing, and is given their own view: for or against the matter by
 // how they lean, or not sure; the town doing well or badly by how life is
 // going for them. A rumour told is a view too. The same day, the one who
@@ -32,19 +32,23 @@ var opinionIDs = []string{"words-opinion_ask_council", "words-opinion_ask_town",
 	"words-agree_town_good", "words-agree_town_bad", "words-disagree_town_good", "words-disagree_town_bad",
 	"words-agree_rumour", "words-disagree_rumour", "words-disagreed_firm_rumour", "words-disagreed_firm_rumour_saw"}
 
-// councilTonight is the first matter before the council tonight that can be
-// for or against, if there's a meeting still to come today.
-func (b *Town) councilTonight() (CouncilMatter, bool) {
-	day := townDay(b.now)
-	if !b.meetingDay(day) || b.Meeting != nil && b.Meeting.Day == day && b.Meeting.Over {
-		return CouncilMatter{}, false
-	}
-	for _, x := range b.councilMattersFor(day) {
-		if x.Kind != "seat" {
-			return x, true
+// councilNext is the first matter before the council's next meeting that
+// can be for or against, and that meeting's day: today's, if it's still to
+// come, or one within a fortnight.
+func (b *Town) councilNext() (CouncilMatter, int64, bool) {
+	today := townDay(b.now)
+	for day := today; day < today+14; day++ {
+		if !b.meetingDay(day) || day == today && b.Meeting != nil && b.Meeting.Day == day && b.Meeting.Over {
+			continue
 		}
+		for _, x := range b.councilMattersFor(day) {
+			if x.Kind != "seat" {
+				return x, day, true
+			}
+		}
+		return CouncilMatter{}, 0, false
 	}
-	return CouncilMatter{}, false
+	return CouncilMatter{}, 0, false
 }
 
 // opinionAsks are the questions about a matter, not yet asked them today.
@@ -58,7 +62,7 @@ func (b *Town) opinionAsks(id, other string) []DialogueChoice {
 	}
 	key := fmt.Sprintf("%s/%s/%d", id, other, townDay(b.now))
 	var out []DialogueChoice
-	if x, ok := b.councilTonight(); ok && !asked("council") && b.hasWordList("opinion_ask_council") {
+	if x, _, ok := b.councilNext(); ok && !asked("council") && b.hasWordList("opinion_ask_council") {
 		words := fillVars(b.pickWord("opinion_ask_council", key), map[string]string{"matter": b.matterWords(x)})
 		out = append(out, DialogueChoice{Line: SpeechLine{Topic: opinionAskTopic + "council", Intent: "personal", Tone: "curious"}, Words: words})
 	}
@@ -71,8 +75,8 @@ func (b *Town) opinionAsks(id, other string) []DialogueChoice {
 func opinionAskLine(line SpeechLine) bool { return strings.HasPrefix(line.Topic, opinionAskTopic) }
 
 // councilLeaning is how someone stands on tonight's matter: for, against or unsure.
-func (b *Town) councilLeaning(id string, x CouncilMatter) string {
-	switch lean := b.matterLean(id, x, townDay(b.now)); {
+func (b *Town) councilLeaning(id string, x CouncilMatter, day int64) string {
+	switch lean := b.matterLean(id, x, day); {
 	case lean >= debateLean:
 		return "for"
 	case lean <= -debateLean:
@@ -101,8 +105,8 @@ func (b *Town) opinionAsked(id, other string, c DialogueChoice) spatialEffect {
 	x := Exchange{Statement: c.Line, Words: c.Words}
 	switch what {
 	case "council":
-		if m, ok := b.councilTonight(); ok {
-			x.Delivery = b.councilLeaning(other, m)
+		if m, day, ok := b.councilNext(); ok {
+			x.Delivery = b.councilLeaning(other, m, day)
 			x.Reply = fillVars(b.pickWord("opinion_council_"+x.Delivery, key), map[string]string{"matter": b.matterWords(m)})
 			x.Statement.Topic = opinionAskTopic + "council/" + m.Kind
 		}

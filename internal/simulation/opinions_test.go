@@ -48,20 +48,14 @@ func TestAgreeingAboutMattersAndRumours(t *testing.T) {
 		t.Fatal("agreed once, still offered")
 	}
 
-	// Tonight's council matter, on a meeting day.
-	for day := int64(1); day <= 21; day++ {
-		b.now = tickAt(day, 600)
-		if _, ok := b.councilTonight(); ok {
-			break
-		}
-	}
-	if m, ok := b.councilTonight(); ok {
+	// The matter before the council's next meeting.
+	if m, day, ok := b.councilNext(); ok {
 		council, ok := asks()[opinionAskTopic+"council"]
 		if !ok {
-			t.Fatal("no asking about tonight's matter")
+			t.Fatal("no asking about the council's matter")
 		}
 		x := b.opinionAsked(player, other, council).payload.Dialogue
-		if x.Delivery != b.councilLeaning(other, m) || x.Reply == "" {
+		if x.Delivery != b.councilLeaning(other, m, day) || x.Reply == "" {
 			t.Fatalf("asked about %s: %q (%q)", m.Kind, x.Reply, x.Delivery)
 		}
 		b.noteOpinion(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: other, Dialogue: x}})
