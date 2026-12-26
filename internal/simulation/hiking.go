@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // Hiking (owner, 24 December 2026; travel.md, "Hiking"). A hike is a walk out
 // along the trail to the town's edge (trail.go), taken minute by minute like
@@ -14,6 +17,7 @@ import "fmt"
 const ActionHike ActionKind = "hike"
 
 var hikePhraseIDs = []string{"hike-head", "hike-on", "hike-arrive", "hike-spent", "fail-hike-none", "fail-hike-there", "fail-hike-tired",
+	"hike-lost", "hike-searching", "hike-found",
 	"trail-weather-clear", "trail-weather-cloud", "trail-weather-rain", "trail-weather-wind", "trail-weather-fog", "trail-weather-snow", "trail-weather-frost"}
 
 // hikeOffered reports whether someone could set out on a hike now.
@@ -45,12 +49,75 @@ func (b *Town) planHike(id string, actor SpatialEntity) (spatialEffect, *actionF
 		return spatialEffect{}, b.invalidRequest("fail-hike-none", "There's no path out of town to walk.")
 	}
 	vars := map[string]string{"trail": b.trailName(), "edge": b.townEdge()}
+	if actor.LostUntil > b.now {
+		return spatialEffect{kind: "actor_waited", message: b.fillPhrase("hike-searching", "You still can't see the path. You pick your way about, looking for it.", vars), entityID: id, entity: actor}, nil
+	}
+	found := actor.LostUntil != 0
+	actor.LostUntil = 0
+	if !found && b.losesThePath(id, actor, next) {
+		actor.LostUntil = b.now + int64(b.number(lostFor))
+		return spatialEffect{kind: "actor_waited", message: b.fillPhrase("hike-lost", "Somewhere back there you've wandered off the path. You stop and look about you.", vars), entityID: id, entity: actor}, nil
+	}
 	walking := b.fillPhrase("hike-head", "You head for {trail}.", vars)
 	if b.onTrail(actor.Placement.Cell) {
 		walking = b.fillPhrase("hike-on", "You walk on along {trail}.", vars)
 	}
+	if found {
+		walking = b.fillPhrase("hike-found", "There it is: you find the path again, and go on.", vars)
+	}
 	arriving := b.fillPhrase("hike-arrive", "You reach the end of {trail}.", vars)
-	return b.walkTowards(id, actor, next, dir, walking, arriving, arrived(next))
+	effect, failure := b.walkTowards(id, actor, next, dir, walking, arriving, arrived(next))
+	if failure == nil && effect.entityID == id && effect.entity.Placement.Cell == end {
+		effect.entity.Hikes = min(effect.entity.Hikes+1, hikesKnown) // They know the way a little better.
+	}
+	return effect, failure
+}
+
+// Getting lost (owner, 24 December 2026): in fog, or on hard and above, a
+// hiker can lose the path for a while. Each new stretch of the trail is a
+// check: a twenty-sided die with their perception, their carefulness and how
+// well they know the way, against a number to beat that fog and the harder
+// levels raise. Lost, they look for it for a seeded few minutes, then find it
+// again and go on.
+const (
+	hikesKnown    = 5 // Hikes that each help to know the way, up to +2 (docs/plans/fixed-numbers.md).
+	lostFog       = 9 // To beat in fog, on easy or medium.
+	lostHard      = 5 // To beat on hard, in clear weather; each harder level adds 2, and fog adds lostFog-lostHard.
+	lostLevelStep = 2
+)
+
+var lostFor = seededNumber{"lost for", 3, 8} // Minutes spent looking for the path.
+
+// losesThePath reports whether someone stepping onto a new stretch of the
+// trail loses the path there.
+func (b *Town) losesThePath(id string, actor SpatialEntity, next CellPosition) bool {
+	at := actor.Placement.Cell
+	if !b.onTrail(at) || !b.onTrail(next) || next == b.Trail.far() || (at.X+at.Y)/trailStretch == (next.X+next.Y)/trailStretch {
+		return false
+	}
+	target := b.lostTarget()
+	if target == 0 {
+		return false
+	}
+	return !b.check("hike/lost/"+id, uint64(b.now), target, modifier(actor.Perception), modifier(actor.Careful), actor.Hikes*2/hikesKnown)
+}
+
+// lostTarget is the number to beat to keep the path now, or 0 where nobody
+// loses it: in clear weather on easy and medium.
+func (b *Town) lostTarget() int {
+	fog := b.hasSky() && b.weatherAt(b.now) == "fog"
+	harder := slices.Index(Difficulties, b.difficulty()) - slices.Index(Difficulties, Hard)
+	switch {
+	case harder < 0 && !fog:
+		return 0
+	case harder < 0:
+		return lostFog
+	}
+	target := lostHard + harder*lostLevelStep
+	if fog {
+		target += lostFog - lostHard
+	}
+	return target
 }
 
 // hikeOver reports whether a hike has ended: at the trail's end, or with the

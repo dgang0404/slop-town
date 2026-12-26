@@ -37,7 +37,7 @@ func TestHiking(t *testing.T) {
 	}
 	b = c.town
 	end := b.Entities[player]
-	if end.Placement.Cell != b.Trail.far() || end.Fatigue == 0 || b.hikeOffered(player) {
+	if end.Placement.Cell != b.Trail.far() || end.Fatigue == 0 || b.hikeOffered(player) || end.Hikes != 1 {
 		t.Fatal("the hike didn't end at the trail's end, tired:", last.Message, end.Placement.Cell, end.Fatigue)
 	}
 	if r := c.Submit(player, spatialProposal(c, "hike-again", ActionHike, ActionArgs{})); r.Status == "accepted" {
@@ -103,5 +103,70 @@ func TestHiking(t *testing.T) {
 	}
 	if line := b.trailWeather(b.Homes[0].Outside, wet); line != "" {
 		t.Fatal("the trail's weather on the street:", line)
+	}
+}
+
+// Getting lost: on easy in clear weather nobody loses the path; in fog on a
+// hard level hikers do, are told, look for it for a few minutes, find it and
+// go on to the end; knowing the way and a careful eye make it rarer
+// (hiking.go).
+func TestGettingLostOnAHike(t *testing.T) {
+	t.Parallel()
+	hike := func(level string, weather func(string) bool, seed int64) (lost, end, tried bool) {
+		c, err := fullTown(TownSetup{Town: TownLarge, Difficulty: level}).NewCoordinator(Scope{"town", "main"}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := c.town
+		start := int64(-1)
+		for tick := int64(6 * 60); tick < 60*24*200; tick += 60 {
+			if weather(b.weatherAt(tick)) {
+				start = tick
+				break
+			}
+		}
+		if start < 0 {
+			return false, false, false // No such weather in this town's first months.
+		}
+		b.now = start
+		moveTo(b, player, Placement{Cell: b.Trail.mouth()})
+		e := b.Entities[player]
+		e.Asleep, e.EnduranceBouts = false, trainedBouts
+		for i := 0; i < 300; i++ {
+			e.Fatigue, e.Strides, e.Exhausted, e.Hungry = 0, 0, false, false // Fresh legs: only the path is being tested.
+			b.Entities[player] = e
+			effect, fail := b.planHike(player, e)
+			if fail != nil {
+				t.Log(level, seed, fail.message)
+				break
+			}
+			e = effect.entity
+			b.now++
+			lost = lost || e.LostUntil != 0
+			if e.Placement.Cell == b.Trail.far() {
+				return lost, true, true
+			}
+		}
+		return lost, false, true
+	}
+	lostOnce, foggy := false, 0
+	for seed := int64(1); seed <= 4; seed++ {
+		if lost, end, _ := hike(Easy, func(w string) bool { return w == "clear" }, seed); lost || !end {
+			t.Fatal("lost on easy in clear weather, or never got there, seed", seed, lost, end)
+		}
+		lost, end, tried := hike(SuperHard, func(w string) bool { return w == "fog" }, seed)
+		if tried && !end {
+			t.Fatal("never found the path again, seed", seed)
+		}
+		if tried {
+			foggy++
+		}
+		lostOnce = lostOnce || lost
+	}
+	if foggy == 0 {
+		t.Fatal("no foggy hour in any town")
+	}
+	if !lostOnce {
+		t.Fatal("nobody lost the path in fog on super hard")
 	}
 }

@@ -46,13 +46,13 @@ func TestTheTrailOutOfTown(t *testing.T) {
 		}
 		_, at := b.trailLines(tr.Corner)
 		first, end := b.trailLines(tr.far())
-		if len(at) != 1 || !strings.Contains(at[0], b.townEdge()) || first == "" || len(end) != 1 || !strings.Contains(end[0], b.townEdge()) {
+		if len(at) != 1 || !strings.Contains(at[0], b.townEdge()) || first == "" || len(end) == 0 || !strings.Contains(end[0], b.townEdge()) {
 			t.Fatal("the trail isn't told:", at, first, end)
 		}
 		along := map[string]bool{}
 		for k := 1; k < tr.along()-1; k++ {
 			_, more := b.trailLines(tr.square(k))
-			if len(more) != 1 || strings.Contains(more[0], "{") {
+			if len(more) == 0 || strings.Contains(more[0], "{") { // What's beside it, then the weather (hiking.go).
 				t.Fatal("nothing along the path:", k, more)
 			}
 			along[more[0]] = true

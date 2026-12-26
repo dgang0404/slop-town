@@ -29,3 +29,10 @@ INSERT INTO pattern VALUES
  ('words-trail_frost','Frost has set the ruts hard, and the path is slippery.|The path is white with frost, and your breath smokes.|Ice glazes the puddles on the path.'),
  ('hike-command-note','walk out along the path out of town to its end');
 INSERT INTO command_hint(prefix,hint) SELECT 'hike',body FROM pattern WHERE id='hike-command-note';
+INSERT INTO pattern VALUES
+ ('hike-lost','{~hike_lost}'),
+ ('hike-searching','{~hike_searching}'),
+ ('hike-found','{~hike_found}'),
+ ('words-hike_lost','Somewhere back there you''ve wandered off the path. You stop and look about you.|The path isn''t under your feet any more. You stop, and can''t see where it went.|You''ve lost the path. Everything round you looks the same.'),
+ ('words-hike_searching','You still can''t see the path. You pick your way about, looking for it.|You cast about for the path, going a few steps one way and then the other.|You stop and listen, and look for a worn patch of ground.'),
+ ('words-hike_found','There it is: you find the path again, and go on.|Your foot finds the worn ground of the path. You go on.|You come back onto the path, a little further on than you thought.');

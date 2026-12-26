@@ -48,6 +48,12 @@ The jobs' mini-games (job_games.go) have fixed shapes, so a board reads the same
 
 The trail out of town (trail.go): `trailStretch` (6) is how many squares of the path share one line of what's beside it, so a walk out reads as going somewhere without a new line every step.
 
+Getting lost on a hike (hiking.go). These numbers set how hard it is to keep the path, and weigh the same for everyone:
+- `hikesKnown` (5) is how many finished hikes count toward knowing the way, worth up to +2.
+- `lostFog` (9) is the number to beat in fog on easy and medium.
+- `lostHard` (5) is the number to beat on hard in clear weather.
+- `lostLevelStep` (2) is added for each level harder than hard.
+
 The cabinet's high scores (job_cabinet.go): `cabinetPip` (5) is the points each pip of die and modifiers is worth, so a perfect game by a practised hand comes to about a hundred; it only sets the scale, since the player and townsfolk score by the same sum.
 
 Harder work (work_check.go): `harderBy` (2) is how much the boss's harder jobs raise the check's target once someone is skilled; small, so a skilled worker still mostly does it well, and the extra practice is worth it.

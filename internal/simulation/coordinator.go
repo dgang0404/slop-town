@@ -924,6 +924,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if paused {
 				result.Message += "\n" + nextTown.walkPausedMessage()
 			}
+			if p.Action == ActionHike && nextTown.Entities[actorID].LostUntil != 0 && town.Entities[actorID].LostUntil == 0 {
+				result.ContinueWalk = false // Lost the path: told, and the hiker chooses (hiking.go).
+			}
 			if p.Action == ActionHike && !result.ContinueWalk && !paused && primary.kind == "actor_moved" {
 				if spent := nextTown.hikeSpent(actorID); spent != "" {
 					result.Message += "\n" + spent // Worn out short of the end (hiking.go).

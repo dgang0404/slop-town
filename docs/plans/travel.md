@@ -186,7 +186,7 @@ The same for townsfolk: the active and outdoorsy hike on their days off ([follow
 
 **Built, 25 December 2026: the sites at the edge of town** (`trail_sites.go`, `edge_sites.sql`). There are four new kinds of place: a wood, a quarry, a mine and a clay pit. Each has a keeper and hands, its own tasks, shifts, moments, fixtures and stock. Names vary by era: in a colony the wood is a tree belt and its keeper a tree keeper; in the twenties the mine is the pit.
 - *Which sites a town has.* `closed_in_site` says which sites each reason for being cut off allows. An island has a wood and a clay pit, a crater a quarry and a mine, and the end of the line any of the four. The seed opens one or more of them, drawn after every other place, so no other town's places change.
-- *Their people.* Each site is kept by a grown townsperson who has no other work. Sites are never the player's workplace, but the player can take a job at one ("woodcutter at the tree belt") and go to work there along the trail.
+- *Their people.* Each site is kept by a grown townsperson who has no other work, and at least half of those with no work stay free, so a village may have none. Sites are never the player's workplace, but the player can take a job at one ("woodcutter at the tree belt") and go to work there along the trail.
 - *On the trail.* Each site's gate stands beside the path, spaced out from the street's end to the edge: "You see the closed gate into the tree belt to the east." The sites take no plot or row on the street, and nobody has a flat over them.
 - *Small fixes that came with it.* The trail now counts as the street, as a side street does. Going out of a site says "You go out onto the old path out of town." Addresses and "You are on" name the trail. The street's weather lines, which are about pavements, stay off the trail, which gets its own weather with hiking.
 - *What waits.* Felling, quarrying and what the sites give wait for step 13's shared systems ([gathering](gathering.md)). Inside, a site is for now a room like the builder's yard.
@@ -198,6 +198,14 @@ Test: [TestTheSitesAtTheEdgeOfTown](../../internal/simulation/trail_sites_test.g
 - *Tiredness.* The trail's squares now tire and train a walker as the street's do. Mud after rain, snow and frost each take an extra stride out of the legs. Worn out short of the end, the hiker stops: "You're puffed. You stop where you are and catch your breath." Rest, then hike on or go home.
 - *Weather.* On the trail, the weather is told as it is out there, the same for an hour: "The path is churned to mud, and every step sucks at your boots."
 - *Who can hike.* It's offered to anyone free and not worn out while the town has a trail, by the same rules as the player.
-- *Still to come.* Getting lost, wildlife and finds, `hike with NAME`, and townsfolk hiking on their days off.
+- *Still to come.* Wildlife and finds, `hike with NAME`, and townsfolk hiking on their days off.
 
 Test: [TestHiking](../../internal/simulation/hiking_test.go). It checks the hike reaches the end tired, and won't go on from there. A worn-out hiker stops short and is told so. A wet hour costs more strides than a dry one. The trail's weather is told on the trail and not on the street. `hike` joins [TestEveryTypedCommandHasANote](../../cmd/sloptown/typed_command_notes_test.go).
+
+**Built, 25 December 2026: hiking, part 2: getting lost** (`hiking.go`).
+- *When it can happen.* Only in fog, or on hard and above. On easy and medium in clear weather, nobody loses the path.
+- *The check.* At each new stretch of the trail, a hiker makes a check: a twenty-sided die, plus their perception, their carefulness, and up to +2 for knowing the way (a hike finished counts, up to five). The number to beat is 9 in fog on easy or medium, and 5 on hard in clear weather. Each harder level adds 2, and fog adds 4 on top.
+- *Lost.* The hike stops and says so: "You've lost the path. Everything round you looks the same." `hike` goes on looking for a seeded 3 to 8 minutes ("You cast about for the path, going a few steps one way and then the other."). Then the hiker finds it again and walks on: "Your foot finds the worn ground of the path. You go on."
+- *Who it applies to.* Everyone, by the same rules.
+
+Test: [TestGettingLostOnAHike](../../internal/simulation/hiking_test.go). On easy in clear weather, nobody gets lost over four towns. In fog on super hard someone does, and every lost hiker finds the path and reaches the end. Seeds with no foggy hour in their first 200 days are skipped. [TestHiking](../../internal/simulation/hiking_test.go) checks that a finished hike counts toward knowing the way.

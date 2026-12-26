@@ -177,6 +177,8 @@ type SpatialEntity struct {
 	Bonds               map[string]Bond  `json:",omitempty"`
 	OutTogether         *SharedTrip      `json:",omitempty"`
 	Running             bool             `json:",omitempty"` // Going at a run till they slow down (running.go).
+	Hikes               int              `json:",omitempty"` // Hikes walked to the trail's end, to know the way by, up to hikesKnown (hiking.go).
+	LostUntil           int64            `json:",omitempty"` // Off the trail's path till this tick, looking for it (hiking.go).
 	WalkWith            *SharedWalk      `json:",omitempty"` // Who they're walking with (walk_together.go).
 	WalkAsked           *WalkAsk         `json:",omitempty"` // Someone waiting to hear whether they'll walk along.
 	WalkDays            map[string]int64 `json:",omitempty"` // The last day each person's company on a walk warmed them.
