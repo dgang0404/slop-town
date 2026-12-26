@@ -190,7 +190,11 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 		}
 		const player = "town/player"
 		keeper, id := chain.customer.Worker, "town/delivery-1-"+url.PathEscape(chain.customer.FloorID)
-		for i := 0; c.town.ClockMinute(c.clock.Tick()) <= c.town.noticedAt(chain); i++ {
+		asks := func() bool { // At work, and noticing it: from its minute, or once back from a break.
+			_, open := c.town.openRequest(keeper)
+			return open
+		}
+		for i := 0; c.town.ClockMinute(c.clock.Tick()) <= c.town.noticedAt(chain) || !asks() && c.town.ClockMinute(c.clock.Tick()) < chain.minute-5; i++ {
 			if r := c.Submit(player, spatialProposal(c, fmt.Sprint("w-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 				t.Fatal(r)
 			}

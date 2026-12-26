@@ -536,7 +536,7 @@ func (b *Town) supplyRounds(tick int64) {
 	for _, c := range b.supplyChainsOn(day) {
 		id := fmt.Sprintf("%s/delivery-%d-%s", url.PathEscape(b.WorldID), day, url.PathEscape(c.customer.FloorID))
 		_, sent := b.Entities[id]
-		if minute == b.noticedAt(c) {
+		if noticed := b.noticedAt(c); minute >= noticed && minute < noticed+60 { // Out on a break just then, they notice when they're back.
 			b.askForDelivery(c, id, day)
 		}
 		if !sent && c.broken != breakShort && minute == c.expected && minute < c.until-b.minutes(deliveryBeforeEnd) && !b.carrierFree(c, day) {
