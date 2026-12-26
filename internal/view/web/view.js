@@ -562,6 +562,7 @@ function draw(view) {
   mouseOverMap(rows, view.mouse ? view.looks || [] : []);
   view.squares.forEach((squares, y) => squares.forEach((observed, x) => {
     const cell = cellAt(x, y), here = x === view.you.X && y === view.you.Y;
+    if (here && chosen?.walking && chosen.x === x && chosen.y === y) chosen = null; // Arrived.
     if (observed.in_sight && observed.ground === "floor" && !here) {
       // A click on an empty square in sight walks there (owner, 26 December
       // 2026: "if there is nothing there to act on I should walk there").
@@ -570,7 +571,10 @@ function draw(view) {
       if ((observed.things || []).length === 0 && !observed.way_out) {
         cell.classList.add("closer");
         cell.title = "Click to walk here";
-        cell.onclick = () => { if (!blocked() && !actDialog.open) walkToSquare(x, y); };
+        cell.onclick = () => {
+          if (blocked() || actDialog.open) return;
+          walkToSquare(x, y, "walk over there", true); // Marked until they stand on it.
+        };
         return;
       }
       cell.addEventListener("pointerdown", () => pickSquare(x, y));
@@ -999,8 +1003,15 @@ function pickSquare(x, y) {
   cellAt(x, y)?.classList.add("chosen");
   el("field").focus({preventScroll: true});
 }
-function walkToSquare(x, y, label = "walk over there") {
+function walkToSquare(x, y, label = "walk over there", mark = false) {
   chosen = null;
+  if (mark) {
+    // The square walked to stays outlined until they get there (owner, 26
+    // December 2026).
+    chosen = {x, y, floor: lastView?.you?.FloorID, walking: true};
+    for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
+    cellAt(x, y)?.classList.add("chosen");
+  }
   return submit({id: crypto.randomUUID(), key: "approach", target: "square/" + x + "/" + y, label});
 }
 function stairsChoice(x, y, stairs) {
@@ -1302,7 +1313,7 @@ el("all-commands").onclick = async () => {
 };
 el("field").addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key === "Enter" && chosen && !blocked() && !actDialog.open) { event.preventDefault(); walkToSquare(chosen.x, chosen.y); return; }
+  if (event.key === "Enter" && chosen && !blocked() && !actDialog.open) { event.preventDefault(); walkToSquare(chosen.x, chosen.y, "walk over there", true); return; }
   if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(-1); }
   if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(1); }
 });
