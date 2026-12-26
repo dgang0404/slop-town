@@ -1,6 +1,18 @@
 {
   "themes": ["agreed-play"],
   "lines": {
+    "close-told-watched-6": "{~pl_watched_6}",
+    "close-told-watched-5": "{~pl_watched_5}",
+    "close-told-led-6": "{~pl_led_6}",
+    "close-told-led-5": "{~pl_led_5}",
+    "close-told-held-6": "{~pl_held_6}",
+    "close-told-held-5": "{~pl_held_5}",
+    "words-pl_watched_6": "You come with {name}'s eyes on you the whole way, and then pull {name} down to finish together.|You come apart under {name}'s gaze, and then, at last, under {name}'s hands too.|When you come, {name} watches it all, and then kisses you through the last of it.",
+    "words-pl_watched_5": "\"Come here,\" you say, and {name} is on you in a second, still watching your face as you pull {name} inside.|You let {name} touch at last, only with a mouth, only where you say, while you keep your own hand going.|You go faster, louder, for an audience of one, and {name} says your name like a prayer.",
+    "words-pl_led_6": "\"Now,\" {name} says at last, and you come so hard you cry out, and {name} follows on your name.|{name} makes you wait, and wait, and then gives you leave, and it hits like a wave.|\"Come for me,\" {name} says, and you do, all at once, and {name} isn't far behind.",
+    "words-pl_led_5": "\"Harder,\" {name} says, and you go harder. \"Don't come yet.\" You hold on, shaking.|{name} has you on your knees, fucking you with your face in the pillow, telling you how good you're being.|Every order is shorter now: faster, there, don't stop. You do all of it.",
+    "words-pl_held_6": "You come pinned beneath {name}, shaking, and only then does the grip on your wrists let go.|{name} holds you down right through it, until you come hard and loud, and the grip turns into fingers laced with yours.|You come with your hands still held fast over your head, and {name} comes a moment after, buried deep.",
+    "words-pl_held_5": "{name} holds you down harder now, and fucks you harder too, and you beg for more without meaning to.|Your wrists are pinned, your legs are shaking, and {name} won't let you move except to come closer.|{name} leans all that weight on your wrists and drives into you until the bed hits the wall.",
     "play-ask": "Could we agree what we're up for, and what's off limits?",
     "play-yes": "Yes. That, and not the rest.",
     "play-no": "No. Not that.",
@@ -27,7 +39,7 @@
     "words-pl_held_1": "{name} takes both your wrists in one hand and lifts them over your head, and waits for your nod before kissing you.|{name} backs you onto the bed and holds you there by the wrists, just firm enough that you feel it.",
     "words-pl_held_2": "Your clothes come off with {name} deciding the order, and every time you reach out your wrists are put back where they were.|Pinned under {name}'s weight, you can only arch and wait while the buttons are undone one by one.",
     "words-pl_held_3": "{name} holds you down and takes you slowly, watching your face for any sign of red, and finding only green.|You strain against the grip on your wrists, not to get free, and {name} grins and holds on harder.",
-    "words-pl_held_4": "It ends with your hands still held fast and your whole body shaking, and only then does {name} let go.|You come apart pinned beneath {name}, and the grip on your wrists turns into fingers laced with yours.",
+    "words-pl_held_4": "{name} pins your wrists to the pillow and pushes into you, slow and deep, and you can't do a thing but take it.|Held flat by the wrists, you can only lift your hips while {name} fucks you, steady and unhurried.|{name} grinds down on you with your hands held fast, and every time you strain against the grip, {name} goes slower.",
     "close-told-led-1": "{~pl_led_1}",
     "close-told-led-2": "{~pl_led_2}",
     "close-told-led-3": "{~pl_led_3}",
@@ -35,7 +47,7 @@
     "words-pl_led_1": "\"On your knees,\" {name} says, quiet and certain, and the evening's game begins.|{name} sits back in the chair and tells you, one word at a time, exactly how to kiss.",
     "words-pl_led_2": "\"Slower,\" {name} says, as you undress. \"Again. Slower.\" You do as you're told.|{name} has you undress and stand in the lamplight, and doesn't let you move until told to.",
     "words-pl_led_3": "Every touch comes on {name}'s word: where, how hard, how long. You've never wanted to obey anyone so much.|{name} talks you through it in a low voice, and you follow every word.",
-    "words-pl_led_4": "\"Now,\" {name} says at last, and you do, all at once.|{name} makes you wait, and wait, and then gives you leave, and it hits like a wave.",
+    "words-pl_led_4": "\"Get on me,\" {name} says, and you do, and {name} tells you how fast to ride, and when to stop.|{name} tells you to touch yourself and not to stop, and watches you obey, hand on your thigh.|\"Put your mouth on me. Slowly.\" You do, and {name} talks you through every stroke.",
     "close-told-watched-1": "{~pl_watched_1}",
     "close-told-watched-2": "{~pl_watched_2}",
     "close-told-watched-3": "{~pl_watched_3}",
@@ -43,6 +55,6 @@
     "words-pl_watched_1": "{name} settles into the chair by the bed, hands folded, eyes on you and nowhere else.|You light the lamp so {name} can see everything, and {name} doesn't look away once.",
     "words-pl_watched_2": "You undress slowly for an audience of one, and {name}'s breathing gives away how much it's liked.|Every piece of clothing you drop, {name} watches fall, and says nothing, and doesn't need to.",
     "words-pl_watched_3": "You touch yourself while {name} watches, and the hunger in that look is better than any hand.|{name} leans forward in the chair, gripping its arms, keeping to the bargain with visible effort.",
-    "words-pl_watched_4": "You finish with {name}'s eyes on you the whole way, and then, at last, you say come here.|When it's over you hold out a hand, and {name} crosses the room in two strides."
+    "words-pl_watched_4": "You slide a hand between your legs and take your time, and {name} watches every stroke, breathing hard.|You touch yourself on the bed for {name} to see, legs open, and {name} grips the chair to keep from coming over.|You show {name} exactly how you like it, slow fingers, and {name} can't look anywhere else."
   }
 }
