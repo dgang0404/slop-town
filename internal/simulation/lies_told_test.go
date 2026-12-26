@@ -213,3 +213,20 @@ func TestALieBelievedPassesOn(t *testing.T) {
 		t.Fatalf("%+v", said.payload.Dialogue)
 	}
 }
+
+// Gossip names the player as it names anyone, never “the player”.
+func TestGossipNamesThePlayer(t *testing.T) {
+	b := &Town{Entities: map[string]SpatialEntity{
+		"town/player": {Kind: Actor, Name: "player", IdentityName: "Ada Reed"},
+		"town/a":      {Kind: Actor, Name: "Una Fraser"}, "town/b": {Kind: Actor, Name: "Fern Lindgren"}, "town/c": {Kind: Actor, Name: "Peter Saito"},
+	}}
+	rumor := NotebookEntry{Subject: "town/a", Witness: "town/player", About: "town/b"}
+	for _, line := range []string{
+		b.passWords(rumor, "town/c", "town/b"), b.passedClaim(rumor, "town/c"), b.rumorWords("town/player", "town/b"),
+		b.rumorParty("town/player", "town/b"), b.rumorAboutPass("town/player", "town/a", "town/b"),
+	} {
+		if strings.Contains(line, "player") || !strings.Contains(line, "Ada Reed") {
+			t.Error(line)
+		}
+	}
+}

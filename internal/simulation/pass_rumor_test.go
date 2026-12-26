@@ -62,7 +62,7 @@ func TestThePlayerPassesARumorOn(t *testing.T) {
 		t.Fatal("offered twice")
 	}
 	q := b.rumorQuestions(porter, baker)
-	if len(q) != 1 || q[0].Words != named(b, "The player said the guest told them you saw the clerk"+b.rumorAct(clerk, baker)+". Is that right?") {
+	if len(q) != 1 || q[0].Words != named(b, "The "+b.calledName(player)+" said the guest told them you saw the clerk"+b.rumorAct(clerk, baker)+". Is that right?") {
 		t.Fatal(q)
 	}
 	x := b.answer(porter, Observation{ObserverID: baker, Scope: Scope{"town", "main"}}, q[0])

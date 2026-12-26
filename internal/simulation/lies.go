@@ -69,7 +69,7 @@ func (b *Town) rumorAct(about, witness string) string {
 }
 
 func (b *Town) rumorWords(witness, about string) string {
-	name := b.Entities[witness].Name
+	name := b.calledName(witness)
 	subject := b.pronounSubject(witness)
 	act := b.rumorAct(about, witness)
 	line := "The " + name + " told me " + subject + " saw you" + act
@@ -174,6 +174,15 @@ func (b *Town) theName(id string) string {
 	return b.theWho(b.Entities[id].Name)
 }
 
+// calledName is the name alone, for lines that put their own “the” before it:
+// the player's own, never “player”.
+func (b *Town) calledName(id string) string {
+	if name := b.Entities[id].IdentityName; name != "" {
+		return name
+	}
+	return b.Entities[id].Name
+}
+
 // theWho is a person as others speak of them: "the" and a role ("the
 // baker", "the player"), or someone's own name alone ("Arjun Farah").
 func (b *Town) theWho(name string) string {
@@ -205,7 +214,7 @@ func (b *Town) rumorQuestions(speaker, listener string) []DialogueChoice {
 		act := b.claimedAct(e)
 		words := b.rumorWitnessAsk(capitalize(b.theName(e.Subject)), who, act)
 		if e.From != "" {
-			words = b.rumorWitnessAskFrom(b.Entities[e.Subject].Name, b.Entities[e.From].Name,
+			words = b.rumorWitnessAskFrom(b.calledName(e.Subject), b.calledName(e.From),
 				b.pronounObject(e.Subject), b.rumoredWho(e.About, speaker), act)
 		}
 		if !seen[words] {
@@ -315,7 +324,7 @@ func (b *Town) rumorParty(id, asker string) string {
 	if id == asker {
 		return "you"
 	}
-	return b.theWho(b.Entities[id].Name)
+	return b.theName(id)
 }
 
 func (b *Town) rumorAboutPass(about, speaker, listener string) string {
@@ -325,7 +334,7 @@ func (b *Town) rumorAboutPass(about, speaker, listener string) string {
 	case speaker:
 		return "me"
 	default:
-		return b.theWho(b.Entities[about].Name)
+		return b.theName(about)
 	}
 }
 
@@ -383,9 +392,9 @@ func (b *Town) rumorAccounts(owner string) []HeardAccount {
 		if !ok {
 			i = len(accounts)
 			index[key] = i
-			accounts = append(accounts, HeardAccount{Witness: b.Entities[e.Witness].Name, Act: b.rumoredWho(e.About, owner) + b.claimedAct(e)})
+			accounts = append(accounts, HeardAccount{Witness: b.calledName(e.Witness), Act: b.rumoredWho(e.About, owner) + b.claimedAct(e)})
 		}
-		teller := b.Entities[e.Subject].Name
+		teller := b.calledName(e.Subject)
 		if !slices.ContainsFunc(accounts[i].Tellings, func(t AccountTelling) bool { return t.Teller == teller }) {
 			accounts[i].Tellings = append(accounts[i].Tellings, AccountTelling{Teller: teller, Date: b.dateAt(e.Tick)})
 		}
@@ -452,12 +461,12 @@ func (b *Town) passedClaim(fact NotebookEntry, hearer string) string {
 	if fact.From != "" {
 		source = fact.From
 	}
-	who := b.theWho(b.Entities[fact.About].Name)
+	who := b.theName(fact.About)
 	if fact.About == hearer {
 		who = "you"
 	}
-	witness := b.Entities[fact.Witness].Name
-	sourceName := b.Entities[source].Name
+	witness := b.calledName(fact.Witness)
+	sourceName := b.calledName(source)
 	act := b.rumorAct(fact.About, fact.Witness)
 	fallback := "the " + sourceName + " said the " + witness + " saw " + who + act + "."
 	return b.fillPhrase("rumor-retell-passed-claim", fallback,
@@ -467,8 +476,8 @@ func (b *Town) passedClaim(fact NotebookEntry, hearer string) string {
 // passWords is how the speaker passes on a rumor they heard to this listener.
 func (b *Town) passWords(rumor NotebookEntry, speaker, listener string) string {
 	about := b.rumorAboutPass(rumor.About, speaker, listener)
-	teller := b.Entities[rumor.Subject].Name
-	witness := b.Entities[rumor.Witness].Name
+	teller := b.calledName(rumor.Subject)
+	witness := b.calledName(rumor.Witness)
 	act := b.rumorAct(rumor.About, rumor.Witness)
 	fallback := "The " + teller + " told me the " + witness + " saw " + about + act + "."
 	return b.fillPhrase("rumor-retell-pass-on", fallback,
