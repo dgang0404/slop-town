@@ -88,6 +88,7 @@ type SpatialEntity struct {
 	Garden              *HomeGarden       `json:",omitempty"`
 	Plot                *AllotmentPlot    `json:",omitempty"` // Their plot at the allotments (plots.go).
 	Bench               *AllotmentPlot    `json:",omitempty"` // And their bench in the greenhouse.
+	ShowUntil           int64             `json:",omitempty"` // At the allotment show until this tick (allotment_show.go).
 	PlotUntil           int64             `json:",omitempty"` // Out at the allotments or the greenhouse until this tick.
 	Collecting          *BugCatch         `json:",omitempty"`
 	Cabinet             *CabinetGo        `json:",omitempty"` // A go on the arcade's job cabinet, until its score is in (job_cabinet.go).
@@ -533,6 +534,7 @@ type Town struct {
 	Dominoes             *DominoGame                `json:",omitempty"` // A game of dominoes (dominoes.go).
 	Bingo                *BingoNight                `json:",omitempty"` // The weekly bingo evening (bingo.go).
 	Council              *Council                   `json:",omitempty"` // The town council and its hall (council.go).
+	PlotShow             *AllotmentShow             `json:",omitempty"` // The last allotment show, or the one on today (allotment_show.go).
 	Meeting              *CouncilMeeting            `json:",omitempty"` // The council's meeting this evening (council_meeting.go).
 	BingoHeld            int                        `json:",omitempty"` // Evenings finished.
 
@@ -960,6 +962,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validBugs(); err != nil { // bugs.go
+		return err
+	}
+	if err := b.validShow(); err != nil { // allotment_show.go
 		return err
 	}
 	if err := b.validCrops(); err != nil { // crops.go

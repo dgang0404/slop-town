@@ -219,9 +219,15 @@ func (b *Town) freePlot(glass bool) int {
 	return 0
 }
 
-// plotOptions are what someone can do on a plot now, the most pressing job
-// first after a look.
+// plotOptions are what someone can do on a plot now, and what they could
+// enter in the allotment show while it's on (allotment_show.go).
 func (b *Town) plotOptions(id string) []string {
+	return append(b.plotJobs(id), b.showOptions(id)...)
+}
+
+// plotJobs are what someone can do on a plot now, the most pressing job
+// first after a look.
+func (b *Town) plotJobs(id string) []string {
 	glass, there := b.ownPlotAt(id)
 	if !there || b.isChild(id) || len(b.plotCrops()) == 0 {
 		return nil
@@ -289,6 +295,9 @@ func (b *Town) plotRefusal(id, move string, options []string) string {
 	if _, there := b.ownPlotAt(id); !there && b.ownPlotPlace(false) != nil {
 		return b.phrase("plot-where", plotFail)
 	}
+	if strings.HasPrefix(move, "enter") {
+		return b.phrase("show-fail", plotFail)
+	}
 	if strings.HasPrefix(move, "sow") {
 		var crops []string
 		for _, o := range options {
@@ -307,6 +316,9 @@ func (b *Town) plotAction(id, move string) (spatialEffect, *actionFailure) {
 	options := b.plotOptions(id)
 	if !slices.Contains(options, move) {
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.plotRefusal(id, move, options)}
+	}
+	if name, ok := strings.CutPrefix(move, "enter "); ok {
+		return b.enterShow(id, name), nil
 	}
 	e := b.Entities[id]
 	glass, _ := b.ownPlotAt(id)

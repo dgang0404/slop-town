@@ -184,5 +184,16 @@ Tests: [TestABenchUnderGlass](../../internal/simulation/plots_test.go), which so
 
 *Still to come:* the greenhouse sending the greengrocer's something in winter, when the farm has nothing.
 
-*Next:* the seeded show day and swaps ([town calendar](town-calendar.md)).
+### The allotment show
+
+**Built, 26 December 2026** (`allotment_show.go`).
+- *When.* Once in summer and once in autumn, on a day the seed picks. A card on the allotments' shed gives notice some days before, then a table is out for a couple of hours.
+- *Entering.* `plot enter bag of carrots`: one thing each, grown by whoever enters it, on a plot, a greenhouse bench or at home. The player and townsfolk enter alike. Townsfolk who are free and have something in the larder, or ripe on their plot, may walk over with it and stay for the judging.
+- *Judging.* A roll with the grower's care and coordination. The secretary reads out the first three, who are pleased, and the best has a red rosette to keep.
+
+Tests: [TestTheAllotmentShow and TestTownsfolkGoToTheShow](../../internal/simulation/allotment_show_test.go).
+
+*Still to come:* the paper and people's talk bringing the show up before and after ([town calendar](town-calendar.md)).
+
+*Next:* swaps at the allotments.
 

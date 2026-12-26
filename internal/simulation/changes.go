@@ -43,6 +43,7 @@ func (b *Town) townChanges(tick int64) {
 		return
 	}
 	b.wardRound(tick)
+	b.judgeShow(tick) // allotment_show.go
 	var leaving []string
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]

@@ -132,6 +132,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.eveningSighting(*event) // A mystery's evening (clues.go).
 	}
 	switch event.Kind {
+	case "show_entered":
+		if err := b.installEntry(*event); err != nil { // allotment_show.go
+			return err
+		}
 	case "plot_picked":
 		c, ok := b.plotCrop(event.Payload.Body)
 		if _, exists := b.Entities[event.Payload.ItemID]; exists || !ok {
