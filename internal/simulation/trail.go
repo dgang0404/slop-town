@@ -183,6 +183,9 @@ func (b *Town) trailLines(at CellPosition) (first string, more []string) {
 		return "", nil
 	}
 	first = b.fillPhrase("trail-here", "You are on {trail}.", vars)
+	if weather := b.trailWeather(at, b.now); weather != "" {
+		defer func() { more = append(more, weather) }() // After what's beside the path (hiking.go).
+	}
 	switch at {
 	case t.mouth():
 		more = append(more, b.fillPhrase("trail-start", "Behind you, the path comes out on {street}.", vars))

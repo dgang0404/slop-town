@@ -172,6 +172,9 @@ func (b *Town) arrivedFor(p Proposal, actorID string) bool {
 	if p.Action == ActionGoField {
 		return b.onField(actorID)
 	}
+	if p.Action == ActionHike {
+		return b.hikeOver(actorID) // hiking.go
+	}
 	if p.Action == ActionGoHome {
 		return b.atHome(at)
 	}

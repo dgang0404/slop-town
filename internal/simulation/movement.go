@@ -304,6 +304,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-cricket", "Nobody here is free for a game.")
 		}
 		return b.planCricket(view.ObserverID, args.Body) // cricket.go
+	case ActionHike:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-hike-none", "There's no path out of town to walk.")
+		}
+		return b.planHike(view.ObserverID, actor) // hiking.go
 	case ActionGoField:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-field", "There is no sports field here.")
@@ -638,8 +643,11 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 	actor.Placement.Cell = dest
 	actor.HiddenBehind = ""
 
-	if dest.FloorID == b.FloorID { // Only the town's own floor counts: not a home or a shop.
+	if dest.FloorID == b.FloorID || b.onTrail(dest) { // Only the town's own floor and the trail out of it count: not a home or a shop.
 		actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
+		if b.onTrail(dest) && b.heavyGoing(b.now) {
+			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Mud, snow or frost underfoot (hiking.go).
+		}
 		if from.FloorID == b.FloorID && b.cellAt(dest).Level > b.cellAt(from).Level {
 			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Uphill, tiring sooner (street_plan.go).
 		}

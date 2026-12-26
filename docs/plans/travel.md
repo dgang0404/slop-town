@@ -192,3 +192,12 @@ The same for townsfolk: the active and outdoorsy hike on their days off ([follow
 - *What waits.* Felling, quarrying and what the sites give wait for step 13's shared systems ([gathering](gathering.md)). Inside, a site is for now a room like the builder's yard.
 
 Test: [TestTheSitesAtTheEdgeOfTown](../../internal/simulation/trail_sites_test.go), over 16 seeds. It checks that each site fits the town's edge, is never the workplace, has a keeper, stands on the trail, and can be walked into from the street's end. At least three kinds come up.
+
+**Built, 25 December 2026: hiking, part 1: out along the trail** (`hiking.go`, `hiking.sql`).
+- *The walk.* `hike` walks out along the trail to its end, minute by minute like any trip: out of the door, along the street, and onto the path. "You reach the end of the old path out of town. It's very quiet this far out."
+- *Tiredness.* The trail's squares now tire and train a walker as the street's do. Mud after rain, snow and frost each take an extra stride out of the legs. Worn out short of the end, the hiker stops: "You're puffed. You stop where you are and catch your breath." Rest, then hike on or go home.
+- *Weather.* On the trail, the weather is told as it is out there, the same for an hour: "The path is churned to mud, and every step sucks at your boots."
+- *Who can hike.* It's offered to anyone free and not worn out while the town has a trail, by the same rules as the player.
+- *Still to come.* Getting lost, wildlife and finds, `hike with NAME`, and townsfolk hiking on their days off.
+
+Test: [TestHiking](../../internal/simulation/hiking_test.go). It checks the hike reaches the end tired, and won't go on from there. A worn-out hiker stops short and is told so. A wet hour costs more strides than a dry one. The trail's weather is told on the trail and not on the street. `hike` joins [TestEveryTypedCommandHasANote](../../cmd/sloptown/typed_command_notes_test.go).

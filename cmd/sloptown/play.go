@@ -890,6 +890,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "cricket"
 	case simulation.ActionGoField:
 		return "go to the field"
+	case simulation.ActionHike:
+		return "hike"
 	case simulation.ActionPoker:
 		if option.Args.Body != "" {
 			return "poker " + option.Args.Body
@@ -1199,6 +1201,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionRun, simulation.ActionArgs{Body: "stop"}, nil
 	case "field":
 		return simulation.ActionGoField, args, nil
+	case "hike":
+		if len(rest) > 0 {
+			return "", args, errors.New("Type hike to walk out along the path out of town.")
+		}
+		return simulation.ActionHike, args, nil
 	case "bridge":
 		return simulation.ActionBridge, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "perform":
