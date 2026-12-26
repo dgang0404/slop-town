@@ -138,3 +138,22 @@ Step 10 doesn't end with the first read. It runs as a loop: the owner reads the 
   - **Left as they are:** on seed 42 a refused tease and a joke that fell flat end the teasing scene after three lines; on seed 101 nobody keeps the inn, so there's no word at the door and no room upstairs.
   - **Found in the printed files, fixed for round 6:** a goodbye answered with theirs left the talk going (`5bcdec2c`, `15a10e7c`); someone told, as news, of their own check-in with the player (`98dce36b`); someone at mood −3 answering a tale "I'm hooked!" (`15616a28`); seed 7's staged friend didn't know the player to talk to (`136eb7c9`); "Sounds right. Right, the pub it is." (`92037951`); "I can't." to "Can we have a word?" (`22c95ef9`). Also printed: "shy" left what people say (`a74cb69b`), and staging keeps the one you came to see waiting while you ask at the door (`ef710633`), though on seeds 42 and 7 they were still out of sight afterwards and the night out ends after four lines.
   - **Tests:** the short tests of each package touched passed after each change. The full short tests are recorded under round 6. No failures needed a rerun.
+- **Round 6 printed, 26 December 2026.** The same 27 scenes × seeds 42, 7 and 101 (81 files), in `outputs/talk-printouts/round-6/` with a README of what changed since round 5. Made from `talk-loop` at `63a58995`.
+  - **The owner's read of round 5:** a private evening should talk, not fade to black, and adult talk should loop; every conversation should reach at least 6 on the scale from hard-coded (1) to fully procedural (10). Done:
+    - talk between the steps of a private evening: what each likes, asked and told, with the next step following it; praise; a laugh at a clumsy moment (`4a910978`, `32423968`);
+    - pillow talk as a loop of its own (`4a910978`);
+    - four to six wordings for every grown-up line (`69f0b082`, `a971c431`);
+    - the scene that shows them (`acbb4824`).
+  - **The menus (owner, 26 December 2026):** after Chat, Joke or Tease you stay in that act (`a4c4036a`). Greet hides once you've greeted, until the talk is over (`bcfae140`), and a handshake can still follow (`2a12d2e7`). Empty acts were already hidden. Folding Joke and Tease into Chat is for the owner to decide.
+  - **Read line by line, and fixed:**
+    - a staged old friend greeted as a stranger (`136eb7c9`, `63a58995`);
+    - the night out's keeper now stands beside you (`c4ec8034`);
+    - news of a check-in told to either one of the pair, whoever asked (`a15d8057`);
+    - "I'll be back here at 14:40." now says the time in words (`b9bbf1c6`).
+    - A small-talk test now leaves out pairs out walking together. `08d8d745` exposed a check-in made while walking (`b6280780`).
+  - **Left as they are:**
+    - **Seed 42 teasing:** the pawnshop worker walks back to her post while still stopped to talk. Once she's out of reach, the talk ends. It isn't an ordinary step or event, and the cause isn't found yet.
+    - **Night out on 42 and 7:** the one you came to see has gone, or goes out of sight when the room is taken.
+    - **Private evening:** a townsperson's offer of friendship can break into it.
+    - **Seed 7, of one mind:** still no opinion asks.
+    - **Seed 101:** nobody keeps the inn.
