@@ -107,6 +107,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 				// A break can finish after closing. Check departure when it ends.
 				case in && strings.HasPrefix(now.Entities[id].Outing, seekPrefix):
 				// Back after their shift, to see a friend there (seek.go).
+				case in && clock > end && now.Entities[id].BusyWith == ActionStudy:
+				// Stayed on after their shift with a book (reading.go).
 				case in && (clock > end+5 || clock < start-60):
 					offShift[id]++
 				}

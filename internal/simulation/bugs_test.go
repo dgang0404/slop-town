@@ -16,8 +16,14 @@ func TestLookingForBugs(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	b := c.town
-	if n := len(b.Bugs); n < bugsLeast || n > bugsMost {
-		t.Fatalf("%d bugs in town", n)
+	wild := 0
+	for _, bug := range b.Bugs {
+		if bug.Place == bugsWild {
+			wild++
+		}
+	}
+	if n := len(b.Bugs) - wild; n < bugsLeast || n > bugsMost || wild < wildBugs.least || wild > wildBugs.most {
+		t.Fatalf("%d bugs in town, %d beside the trail", n, wild)
 	}
 	again := townWith(t, 42, TownLarge, 0, -1, nil).town
 	for i := range b.Bugs {

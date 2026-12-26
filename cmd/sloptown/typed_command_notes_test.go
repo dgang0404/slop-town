@@ -24,6 +24,8 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"go out to the street",
 		"go home",
 		"go out",
+		"hike",
+		"hike with Ada",
 		"places",
 		"town map",
 		"map of the town",

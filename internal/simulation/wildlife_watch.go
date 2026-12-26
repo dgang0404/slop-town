@@ -161,7 +161,7 @@ func (b *Town) hearWildlife(id string, e *SpatialEntity) (string, bool) {
 		return "", false
 	}
 	floor := e.Placement.Cell.FloorID
-	for _, a := range b.wildResidents() {
+	for _, a := range b.wildResidentsAt(floor) {
 		sounds := b.wildSounds(a.kind)
 		if len(sounds) == 0 || !slices.Contains(a.active, b.timeOfDay(b.now)) {
 			continue // Silent, or not about at this hour.

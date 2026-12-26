@@ -20,7 +20,7 @@ func TestSpeciesSample(t *testing.T) {
 	}
 	b := townWith(t, 42, TownVillage, 0, -1, c).town
 	again := townWith(t, 42, TownVillage, 0, -1, c).town
-	if !reflect.DeepEqual(b.Bugs, again.Bugs) || len(b.Bugs) > 2*bugsMost || len(b.Content.byCountry) != 0 || b.validBugs() != nil {
+	if !reflect.DeepEqual(b.Bugs, again.Bugs) || len(b.Bugs) > 2*bugsMost+wildBugs.most || len(b.Content.byCountry) != 0 || b.validBugs() != nil {
 		t.Fatal("sample not stable or bounded", len(b.Bugs))
 	}
 	var count int

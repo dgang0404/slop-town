@@ -696,6 +696,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if place := b.cabinetErrand(id, tick); place != "" {
 		return place // A go on the arcade's cabinet (job_cabinet.go).
 	}
+	if b.hikeOuting(id, tick) {
+		return outingHike // Out along the trail on a day off (hiking.go).
+	}
 	start := b.ClockMinute(tick)
 	type option struct {
 		place string
@@ -793,7 +796,7 @@ func (b *Town) outingOpen(place string, tick int64) bool {
 	if strings.HasPrefix(place, seekPrefix) {
 		return true
 	}
-	if place == outingWalk || place == outingTable || place == outingHome || b.homeOn(place) != nil {
+	if place == outingWalk || place == outingTable || place == outingHome || place == outingHike || b.homeOn(place) != nil {
 		return true
 	}
 	return b.placeOpen(place, tick)
@@ -816,6 +819,8 @@ func (b *Town) outingThere(place string, at CellPosition) bool {
 		return false
 	case place == outingWalk:
 		return at == b.streetEnd()
+	case place == outingHike:
+		return b.Trail != nil && at == b.Trail.far()
 	case place == outingTable:
 		spot, ok := b.tableSpot()
 		return ok && at == spot.Cell
@@ -828,6 +833,9 @@ func (b *Town) outingThere(place string, at CellPosition) bool {
 // outingStep is one step toward the chosen place.
 func (b *Town) outingStep(id string, e SpatialEntity, place string, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	at := e.Placement.Cell
+	if place == outingHike {
+		return b.hikeStep(id, e, act) // hiking.go
+	}
 	goal := b.streetEnd()
 	if spot, ok := b.tableSpot(); ok && place == outingTable {
 		goal = spot.Cell

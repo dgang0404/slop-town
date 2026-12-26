@@ -256,6 +256,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.fieldOffered(actorID) {
 		offer(ActionGoField, ActionArgs{}) // cricket.go
 	}
+	if b.hikeOffered(actorID) {
+		offer(ActionHike, ActionArgs{}) // hiking.go
+	}
 	if words := b.pokerMenu(actorID); len(words) > 0 {
 		for _, word := range words {
 			add(ActionPoker, ActionArgs{Body: word}) // holdem.go

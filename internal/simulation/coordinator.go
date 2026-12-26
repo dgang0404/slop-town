@@ -917,12 +917,20 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if bz := nextTown.businessAt(nextTown.Entities[actorID].Placement.Cell); p.Action == ActionGoOut && bz != nil && bz.Upstairs != nil && !interrupted {
 			result.ContinueWalk = true // Down from a room at an inn, then out of its door.
 		}
-		if p.Action == ActionGoField || p.Action == ActionGoInto || p.Action == ActionGoHome || p.Action == ActionTravel {
+		if p.Action == ActionGoField || p.Action == ActionGoInto || p.Action == ActionGoHome || p.Action == ActionTravel || p.Action == ActionHike {
 			var paused bool
 			result.ContinueWalk, paused = nextTown.tripGoesOn(p, actorID, interrupted, events)
 			result.WalkPaused = paused
 			if paused {
 				result.Message += "\n" + nextTown.walkPausedMessage()
+			}
+			if p.Action == ActionHike && nextTown.Entities[actorID].LostUntil != 0 && town.Entities[actorID].LostUntil == 0 {
+				result.ContinueWalk = false // Lost the path: told, and the hiker chooses (hiking.go).
+			}
+			if p.Action == ActionHike && !result.ContinueWalk && !paused && primary.kind == "actor_moved" {
+				if spent := nextTown.hikeSpent(actorID); spent != "" {
+					result.Message += "\n" + spent // Worn out short of the end (hiking.go).
+				}
 			}
 		}
 		if w := nextTown.Entities[actorID].WalkWith; p.Action == ActionWalkWith && w != nil && !w.Leads && town.Entities[actorID].WalkWith != nil {

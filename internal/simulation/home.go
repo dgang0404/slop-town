@@ -435,7 +435,7 @@ func (b *Town) goOut(actorID string, actor SpatialEntity) (spatialEffect, *actio
 		}
 		actor.Placement.Cell, actor.HiddenBehind, actor.Seated = bz.Outside, "", false
 		return spatialEffect{kind: "actor_went_out", payload: EventPayload{Destination: bz.Outside, Target: b.placeLeft(bz.FloorID)},
-			message: b.homeExitStreetMessage(), entityID: actorID, entity: actor}, nil
+			message: b.goOutTo(bz.Outside), entityID: actorID, entity: actor}, nil
 	}
 	if home == nil {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-cant-go-out-from-here", "You aren't inside anywhere you can go out from.")

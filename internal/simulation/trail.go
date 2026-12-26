@@ -25,7 +25,7 @@ type Trail struct {
 
 var trailLong = seededNumber{"trail long", 24, 40} // Squares from the street's end to the edge.
 
-var trailPhraseIDs = []string{"trail-name", "trail-here", "trail-start", "trail-end", "trail-from-street",
+var trailPhraseIDs = []string{"trail-name", "trail-here", "trail-go-out", "trail-start", "trail-end", "trail-from-street",
 	"trail-along-island", "trail-along-walled-city", "trail-along-valley", "trail-along-oasis",
 	"trail-along-forest", "trail-along-lake", "trail-along-crater", "trail-along-end-of-the-line"}
 
@@ -96,6 +96,7 @@ func (b *Town) layTrail() {
 				continue
 			}
 			b.Trail = b.newTrail(end, way)
+			b.placeTrailSites(b.Trail) // trail_sites.go
 			return
 		}
 	}
@@ -127,12 +128,18 @@ func (b *Town) newTrail(from CellPosition, way Direction) *Trail {
 func (b *Town) validTrail() error {
 	t := b.Trail
 	if t == nil {
+		if b.trailSiteCount() > 0 {
+			return fmt.Errorf("sites at the edge of town with no trail")
+		}
 		return nil
 	}
 	if b.ClosedIn == nil || !slices.Contains(b.streetPlan(b.streetStations()).walk, t.Corner) || t.FloorID != b.StreetID+"-trail" || turnRound(t.Way) == "" || len(t.Cells) == 0 {
 		return fmt.Errorf("invalid trail")
 	}
-	path := map[CellPosition]bool{}
+	path, err := b.validTrailSites() // The sites' ways in (trail_sites.go).
+	if err != nil {
+		return err
+	}
 	for k := range t.along() {
 		path[t.square(k)] = true
 	}
@@ -176,6 +183,9 @@ func (b *Town) trailLines(at CellPosition) (first string, more []string) {
 		return "", nil
 	}
 	first = b.fillPhrase("trail-here", "You are on {trail}.", vars)
+	if weather := b.trailWeather(at, b.now); weather != "" {
+		defer func() { more = append(more, weather) }() // After what's beside the path (hiking.go).
+	}
 	switch at {
 	case t.mouth():
 		more = append(more, b.fillPhrase("trail-start", "Behind you, the path comes out on {street}.", vars))

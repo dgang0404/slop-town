@@ -728,18 +728,20 @@ func (c *wordIndex) readSettings(ctx context.Context, conn *sql.Conn) error {
 	if err := flavours.Err(); err != nil {
 		return err
 	}
-	closed, err := conn.QueryContext(ctx, `SELECT s.setting,c.id,c.name,c.edge,c.large_only FROM closed_in_setting s
-		JOIN closed_in c ON c.id=s.closed_in ORDER BY s.setting,c.id`)
+	closed, err := conn.QueryContext(ctx, `SELECT s.setting,c.id,c.name,c.edge,c.large_only,COALESCE((SELECT group_concat(kind,' ') FROM
+		(SELECT x.kind FROM closed_in_site x JOIN street_business k ON k.kind=x.kind WHERE x.closed_in=c.id ORDER BY k.list_order)),'')
+		FROM closed_in_setting s JOIN closed_in c ON c.id=s.closed_in ORDER BY s.setting,c.id`)
 	if err != nil {
 		return err
 	}
 	defer closed.Close()
 	for closed.Next() {
-		var id string
+		var id, sites string
 		var r catalog.ClosedIn
-		if err := closed.Scan(&id, &r.ID, &r.Name, &r.Edge, &r.Large); err != nil {
+		if err := closed.Scan(&id, &r.ID, &r.Name, &r.Edge, &r.Large, &sites); err != nil {
 			return err
 		}
+		r.Sites = strings.Fields(sites)
 		i, ok := index[id]
 		if !ok {
 			return fmt.Errorf("why nobody leaves, in unknown setting %q", id)
@@ -1101,7 +1103,9 @@ func Workplace(kind string, draw func(string) uint64) (catalog.Workplace, error)
 		// with settings. Adding the herb shop leaves other trades in order.
 		kinds := c.workplaceKinds
 		arcade := slices.Contains(kinds, "arcade") // Added after the rest, with its own draw, so no other town's pick changes.
-		kinds = slices.DeleteFunc(slices.Clone(kinds), func(k string) bool { return k == "arcade" })
+		kinds = slices.DeleteFunc(slices.Clone(kinds), func(k string) bool {
+			return k == "arcade" || slices.Contains(trailSites, k) // The edge of town's sites are never the workplace.
+		})
 		for _, later := range []string{"builders-yard", "fire-station", "herb-shop"} {
 			if i := slices.Index(kinds, later); i >= 0 && len(kinds) > 1 {
 				if draw(later)%uint64(len(kinds)) == 0 {
@@ -1233,3 +1237,7 @@ func Choices(role string) []string {
 	}
 	return slices.Clone(c.words[role])
 }
+
+// trailSites are the kinds of place at the edge of town, along the trail
+// (edge_sites.sql), never the player's workplace.
+var trailSites = []string{"wood", "quarry", "mine", "clay-pit"}

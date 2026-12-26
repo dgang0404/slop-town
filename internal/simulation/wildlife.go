@@ -35,9 +35,27 @@ type wildRoutine struct {
 	active, stages []string
 }
 
+// wildResidentsAt are the animals about this floor: the town's, or out on
+// the trail more kinds of them, and the rare ones less rare (hiking.go).
+func (b *Town) wildResidentsAt(floor string) []wildRoutine {
+	if b.Trail != nil && floor == b.Trail.FloorID {
+		return b.wildPick("wild/trail/pick/", b.number(wildKindsOnTrail), 1)
+	}
+	return b.wildResidents()
+}
+
+// How many kinds of animal live along the trail.
+var wildKindsOnTrail = seededNumber{"wild kinds on trail", 10, 16}
+
 // Draw the town's species before checking the time, so the inhabitants
 // don't change when night falls. No observation advances their rounds.
 func (b *Town) wildResidents() []wildRoutine {
+	return b.wildPick("wild/pick/", b.number(wildKindsInTown), 0)
+}
+
+// wildPick draws count of the setting's animals by rarity, each rarer one
+// counted as commoner by wilder steps.
+func (b *Town) wildPick(stream string, count, wilder int) []wildRoutine {
 	var animals []wildRoutine
 	for _, kind := range strings.Fields(b.phraseBody("wild-kinds", "")) {
 		row := strings.Split(b.phraseBody("wild-"+kind, ""), "|")
@@ -49,25 +67,27 @@ func (b *Town) wildResidents() []wildRoutine {
 	if len(animals) == 0 {
 		return nil
 	}
-	count := min(len(animals), b.number(wildKindsInTown))
+	count = min(len(animals), count)
 	rarity := map[string]string{} // Rare finds (owner, 22 December 2026): a rare animal lives in few towns.
 	for _, pair := range strings.Fields(b.phraseBody("wild-rarity", "")) {
 		if kind, r, ok := strings.Cut(pair, ":"); ok {
 			rarity[kind] = r
 		}
 	}
+	tiers := []string{rarityCommon, rarityUncommon, rarityRare, rarityVeryRare}
 	weight := func(kind string) uint64 {
-		if w, ok := rarityWeight[rarity[kind]]; ok {
-			return w
+		tier := slices.Index(tiers, rarity[kind])
+		if tier < 0 {
+			tier = 0
 		}
-		return rarityWeight[rarityCommon]
+		return rarityWeight[tiers[max(0, tier-wilder)]]
 	}
 	for i := range count {
 		var total uint64
 		for _, a := range animals[i:] {
 			total += weight(a.kind)
 		}
-		at, j := seededSample(b.Seed, "wild/pick/"+animals[i].kind, 0)%total, i
+		at, j := seededSample(b.Seed, stream+animals[i].kind, 0)%total, i
 		for ; j < len(animals)-1 && at >= weight(animals[j].kind); j++ {
 			at -= weight(animals[j].kind)
 		}
@@ -111,7 +131,7 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 	e.Heard = nil
 	result := spatialEffect{entityID: id, entity: e, kind: "wildlife_watched", message: b.phrase("wild-quiet", "")}
 	floor := e.Placement.Cell.FloorID
-	for _, a := range b.wildResidents() {
+	for _, a := range b.wildResidentsAt(floor) {
 		if heard != nil && a.kind != heard.Kind {
 			continue // Only after what they heard.
 		}

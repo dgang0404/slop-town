@@ -99,6 +99,7 @@ func (setup TownSetup) workplaceKind(b *Town) (BusinessKind, error) {
 	if len(kinds) == 0 {
 		return BusinessKind{}, fmt.Errorf("no places for the workplace")
 	}
+	kinds = slices.DeleteFunc(slices.Clone(kinds), func(k BusinessKind) bool { return slices.Contains(trailSiteKinds, k.ID) }) // Never the workplace (trail_sites.go).
 	// The arcade came after the rest (job_cabinet.go): it has a draw of its
 	// own, last, so no other town's workplace changes.
 	arcade := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == arcadeKind })

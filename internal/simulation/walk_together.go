@@ -28,6 +28,7 @@ type SharedWalk struct {
 	Party  []string `json:",omitempty"`
 	Leads  bool     `json:",omitempty"`
 	Runs   bool     `json:",omitempty"` // A companion who said yes to running.
+	Hike   bool     `json:",omitempty"` // Out along the trail to its end (hiking.go).
 	Place  string   `json:",omitempty"` // Where they're headed, when a townsperson leads: a business's floor.
 	Inside bool     `json:",omitempty"` // Headed in, not only to its door.
 	From   string   `json:",omitempty"` // The building they set out from.
@@ -44,6 +45,7 @@ type WalkAsk struct {
 	Place  string // Where they said they were going.
 	Inside bool   `json:",omitempty"`
 	Run    bool   `json:",omitempty"`
+	Hike   bool   `json:",omitempty"` // For a hike out along the trail (hiking.go).
 	Join   bool   `json:",omitempty"` // They asked to come along, not to be followed.
 	Tick   int64
 }
@@ -58,7 +60,7 @@ var (
 
 // asksToWalk reports whether a line asks for company, at any pace.
 func asksToWalk(topic string) bool {
-	return topic == walkTopic+"ask" || topic == walkTopic+"ask-run" || topic == walkTopic+"join"
+	return topic == walkTopic+"ask" || topic == walkTopic+"ask-run" || topic == walkTopic+"ask-hike" || topic == walkTopic+"join"
 }
 
 // walkFree reports whether someone could set off on a walk now.
@@ -166,6 +168,15 @@ func (b *Town) walkAnswer(id, asker string, run bool) string {
 // the others who'd be there. Nobody has to walk with someone they're at odds
 // with, and a crowd suits some more than others.
 func (b *Town) walkWelcome(id, asker string, others []string, run bool) string {
+	key, pace := "walk/answer/", 0
+	if run {
+		key, pace = "run/answer/", b.runWelcome(id) // Asked another thing, they think again.
+	}
+	return b.walkWelcomeAt(id, asker, others, key, pace)
+}
+
+// walkWelcomeAt is walkWelcome for a walk of some kind: a run, a hike.
+func (b *Town) walkWelcomeAt(id, asker string, others []string, key string, pace int) string {
 	e := b.Entities[id]
 	friends := 0
 	for _, other := range append([]string{asker}, others...) {
@@ -183,10 +194,7 @@ func (b *Town) walkWelcome(id, asker string, others []string, run bool) string {
 	case out > 0 && out <= introvertedLevel:
 		crowd = -2 * len(others)
 	}
-	means, key, pace := int64(b.rangeFor("walk/means/"+id, 60, 180)), "walk/answer/", 0
-	if run {
-		key, pace = "run/answer/", b.runWelcome(id) // Asked another thing, they think again.
-	}
+	means := int64(b.rangeFor("walk/means/"+id, 60, 180))
 	if b.check(key+id+"/"+asker, uint64(b.now/means), b.rangeFor("walk/target/"+id, 8, 13)+modifier(e.Careful),
 		min(e.Affection[asker]/2, 4), e.Trust[asker]/2, modifier(e.Warm), modifier(b.outgoingNow(id)), modifier(b.charmNow(b.Entities[asker])), e.Mood, -e.Fatigue/2, crowd, friends, pace) {
 		return "yes"
@@ -252,6 +260,12 @@ func (b *Town) walkChoices(id, other string) []DialogueChoice {
 			}
 			return []DialogueChoice{line("yes", "run-yes", "Yes, let's run."), no}
 		}
+		if b.Entities[id].WalkAsked.Hike {
+			if !b.hikeOffered(id) {
+				return []DialogueChoice{no}
+			}
+			return []DialogueChoice{line("yes", "hike-yes", "Yes, let's go for a hike."), no}
+		}
 		return []DialogueChoice{line("yes", "yes", "Yes, let's walk."), no}
 	}
 	switch {
@@ -261,6 +275,9 @@ func (b *Town) walkChoices(id, other string) []DialogueChoice {
 		choices := []DialogueChoice{b.walkAskChoice(id, other, false)}
 		if b.mayAskToRun(id) {
 			choices = append(choices, b.walkAskChoice(id, other, true))
+		}
+		if b.mayAskToHike(id) {
+			choices = append(choices, b.hikeAskChoice(id, other)) // hiking.go
 		}
 		return choices
 	case b.mayAskToJoin(id, other):
@@ -338,18 +355,24 @@ func (b *Town) walkTalk(id, other string, c DialogueChoice) spatialEffect {
 	told := ""
 	player := b.playerID()
 	switch c.Line.Topic {
-	case walkTopic + "ask", walkTopic + "ask-run":
+	case walkTopic + "ask", walkTopic + "ask-run", walkTopic + "ask-hike":
 		run := c.Line.Topic == walkTopic+"ask-run"
 		if other == player {
 			x.Delivery = "pending"
 			break
 		}
 		x.Delivery = b.walkAnswer(other, id, run)
+		if c.Line.Topic == walkTopic+"ask-hike" {
+			x.Delivery = b.hikeAnswer(other, id) // hiking.go
+		}
 		switch x.Delivery {
 		case "yes":
 			x.Reply = b.walkLine(other, id, "yes", "Yes, let's walk.")
 			if run {
 				x.Reply = b.walkLine(other, id, "run-yes", "Yes, let's run.")
+			}
+			if c.Line.Topic == walkTopic+"ask-hike" {
+				x.Reply = b.walkLine(other, id, "hike-yes", "Yes, let's go for a hike.")
 			}
 			told = b.walkLine(id, other, "beside", "{who} comes along beside you.")
 		case "busy":
@@ -358,6 +381,9 @@ func (b *Town) walkTalk(id, other string, c DialogueChoice) spatialEffect {
 			x.Reply = b.walkLine(other, id, "no", "Not just now, thanks.")
 			if run {
 				x.Reply = b.walkLine(other, id, "run-no", "Not at a run. My legs won't have it.")
+			}
+			if c.Line.Topic == walkTopic+"ask-hike" {
+				x.Reply = b.walkLine(other, id, "hike-no", "Not a hike, not today.")
 			}
 		}
 	case walkTopic + "join":
@@ -381,6 +407,11 @@ func (b *Town) walkTalk(id, other string, c DialogueChoice) spatialEffect {
 				break
 			}
 			place = a.Place
+			if a.Hike {
+				x.Reply = b.walkLine(other, id, "off", "Good. Come on, then.")
+				told = b.lineAt(walkTopic+"hike-off", "You set off together for a hike along {trail}. Walk with {who} to keep up.", map[string]string{"trail": b.trailName(), "who": b.theName(other)}, wordMoment{person: id, key: other, tick: b.now})
+				break
+			}
 		}
 		x.Reply = b.walkLine(other, id, "off", "Good. Come on, then.")
 		told = b.lineAt(walkTopic+"set-off", "You set off together for {place}. Walk with {who} to keep up.", map[string]string{"place": b.placeName(place), "who": b.theName(other)}, wordMoment{person: id, key: other, tick: b.now})
@@ -412,8 +443,9 @@ func (b *Town) applyWalk(e Event) {
 		b.Entities[id] = me
 	}
 	switch x.Statement.Topic {
-	case walkTopic + "ask", walkTopic + "ask-run", walkTopic + "join":
+	case walkTopic + "ask", walkTopic + "ask-run", walkTopic + "ask-hike", walkTopic + "join":
 		run := x.Statement.Topic == walkTopic+"ask-run"
+		hike := x.Statement.Topic == walkTopic+"ask-hike"
 		join := x.Statement.Topic == walkTopic+"join"
 		me := b.Entities[id]
 		me.WalkAskDays = setDay(me.WalkAskDays, other, townDay(e.Tick))
@@ -421,14 +453,19 @@ func (b *Town) applyWalk(e Event) {
 		switch x.Delivery {
 		case "pending":
 			them := b.Entities[other]
-			them.WalkAsked = &WalkAsk{From: id, Join: join, Run: run, Tick: e.Tick}
-			if !join {
+			them.WalkAsked = &WalkAsk{From: id, Join: join, Run: run, Hike: hike, Tick: e.Tick}
+			if !join && !hike {
 				them.WalkAsked.Place, them.WalkAsked.Inside = b.walkGoal(id, other, e.Tick)
 			}
 			b.Entities[other] = them
 		case "yes":
 			if join {
 				b.startWalk(b.walkLeader(other), id, "", false, e.Tick)
+				break
+			}
+			if hike {
+				b.startWalk(id, other, "", false, e.Tick)
+				b.startHike(id, other, e.Tick) // hiking.go
 				break
 			}
 			place, inside := b.walkGoal(id, other, e.Tick)
@@ -450,6 +487,9 @@ func (b *Town) applyWalk(e Event) {
 			b.startWalk(other, id, asked.Place, asked.Inside, e.Tick)
 			if asked.Run {
 				b.startRun(other, id)
+			}
+			if asked.Hike {
+				b.startHike(other, id, e.Tick) // hiking.go
 			}
 		}
 	case walkTopic + "no":
@@ -768,6 +808,9 @@ func (b *Town) walkTurn(scope Scope, id string, e SpatialEntity, tick int64, act
 			return spatialEffect{}, true // Waits for whoever is slowest.
 		}
 	}
+	if w.Hike {
+		return b.hikeLead(id, e, act) // Out along the trail (hiking.go).
+	}
 	bz := b.businessOn(w.Place)
 	if bz == nil || b.building(at) == w.Place {
 		return spatialEffect{}, true
@@ -856,6 +899,9 @@ func (b *Town) walkAskTurn(id, listener string, tick int64, planned spatialEffec
 		return b.walkTalk(id, other, b.walkChoices(id, other)[0])
 	}
 	run := b.mayAskToRun(id) && b.keenRunner(id) && b.Entities[id].Fatigue <= 1 && b.chance("run/ask/"+id, uint64(townDay(tick)), 100, int64(b.rangeFor("run/asks/"+id, 30, 70)))
+	if !run && b.asksForAHike(id, tick) {
+		return b.walkTalk(id, other, b.hikeAskChoice(id, other)) // hiking.go
+	}
 	return b.walkTalk(id, other, b.walkAskChoice(id, other, run))
 }
 
@@ -1054,7 +1100,7 @@ func (b *Town) validWalk(id string, e SpatialEntity) bool {
 		return false
 	}
 	person := func(z string) bool { return z != id && b.Entities[z].Kind == Actor }
-	if a := e.WalkAsked; a != nil && (e.Kind != Actor || !person(a.From) || a.Tick <= 0 || !a.Join && b.businessOn(a.Place) == nil) {
+	if a := e.WalkAsked; a != nil && (e.Kind != Actor || !person(a.From) || a.Tick <= 0 || !a.Join && !a.Hike && b.businessOn(a.Place) == nil || a.Hike && (a.Run || a.Join || b.Trail == nil)) {
 		return false
 	}
 	for _, days := range []map[string]int64{e.WalkDays, e.WalkAskDays} {
@@ -1068,7 +1114,7 @@ func (b *Town) validWalk(id string, e SpatialEntity) bool {
 	if w == nil {
 		return true
 	}
-	if e.Kind != Actor || !person(w.Other) || w.Since <= 0 || w.Until <= w.Since || w.Apart < 0 || w.Said < 0 || w.Place != "" && b.businessOn(w.Place) == nil {
+	if e.Kind != Actor || !person(w.Other) || w.Since <= 0 || w.Until <= w.Since || w.Apart < 0 || w.Said < 0 || w.Place != "" && b.businessOn(w.Place) == nil || w.Hike && (w.Place != "" || b.Trail == nil) {
 		return false
 	}
 	if !w.Leads {

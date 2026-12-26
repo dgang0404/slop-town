@@ -156,7 +156,7 @@ func (b *Town) weatherAt(tick int64) string {
 // skyLine is what someone out of doors sees of the sky on this street now,
 // or "" indoors or where there's no fragment for it.
 func (b *Town) skyLine(at CellPosition, tick int64, observer string) string {
-	if !b.hasSky() || !b.inPlace(at, b.StreetID) && b.sideStreetOn(at.FloorID) == nil {
+	if !b.hasSky() || !b.inPlace(at, b.StreetID) && b.sideStreetOn(at.FloorID) == nil || b.onTrail(at) { // The street's words are of pavements; the trail's weather comes with hiking (trail.go).
 		return ""
 	}
 	part, weather := b.timeOfDay(tick), b.weatherAt(tick)

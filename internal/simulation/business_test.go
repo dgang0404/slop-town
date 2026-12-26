@@ -42,9 +42,13 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 		k := b.kindOf(bz)
 		door := b.Entities[bz.Door]
 		address := fmt.Sprint(bz.Number, " ", b.streetNameOn(bz.Outside))
-		if kinds[k.ID] || workers[bz.Worker] || numbers[address] || door.Name != "door of the "+k.Name || door.Kind != Door ||
+		way := "door of the "
+		if b.trailSite(bz) {
+			way = "gate into the " // On the trail (trail_sites.go).
+		}
+		if kinds[k.ID] || workers[bz.Worker] || numbers[address] || door.Name != way+k.Name || door.Kind != Door ||
 			b.Career(bz.Worker) != k.Job+" at the "+k.Name || !inReach(bz.Outside, door.Placement.Cell) {
-			t.Fatal(bz, door, b.Career(bz.Worker))
+			t.Fatal(bz.Kind, address, door.Name, b.Career(bz.Worker), bz.Outside, door.Placement.Cell)
 		}
 		kinds[k.ID], workers[bz.Worker], numbers[address] = true, true, true
 	}
@@ -113,7 +117,7 @@ func TestBrokenBusinessIsRejected(t *testing.T) {
 
 // shopCount is how many businesses a town has besides the law's station.
 func shopCount(b *Town) int {
-	n := len(b.Businesses) - b.publicRows()
+	n := len(b.Businesses) - b.publicRows() - b.trailSiteCount() // The sites at the edge of town (trail_sites.go).
 	if b.station() != nil {
 		n--
 	}

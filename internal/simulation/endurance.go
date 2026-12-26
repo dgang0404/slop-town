@@ -51,13 +51,16 @@ func (actor *SpatialEntity) recoverEndurance() bool {
 
 func (b *Town) validatePractice(id string, actor SpatialEntity) error {
 	if actor.Kind != Actor {
-		if actor.EnduranceBouts != 0 || actor.WalkedCells != 0 {
+		if actor.EnduranceBouts != 0 || actor.WalkedCells != 0 || actor.Hikes != 0 || actor.LostUntil != 0 {
 			return fmt.Errorf("unexpected endurance practice for %q", id)
 		}
 		return nil
 	}
 	if actor.EnduranceBouts < 0 || actor.EnduranceBouts > trainedBouts {
 		return fmt.Errorf("invalid endurance practice for %q", id)
+	}
+	if actor.Hikes < 0 || actor.Hikes > hikesKnown || actor.LostUntil < 0 || actor.LostUntil != 0 && b.Trail == nil {
+		return fmt.Errorf("invalid hiking for %q", id) // hiking.go
 	}
 	perLevel := b.stridesPerLevel()
 	if actor.Strides < 0 || actor.Strides >= perLevel || (actor.Strides != 0 && (perLevel == 1 || actor.Fatigue == fatigueLimit)) {

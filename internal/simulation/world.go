@@ -177,6 +177,8 @@ type SpatialEntity struct {
 	Bonds               map[string]Bond  `json:",omitempty"`
 	OutTogether         *SharedTrip      `json:",omitempty"`
 	Running             bool             `json:",omitempty"` // Going at a run till they slow down (running.go).
+	Hikes               int              `json:",omitempty"` // Hikes walked to the trail's end, to know the way by, up to hikesKnown (hiking.go).
+	LostUntil           int64            `json:",omitempty"` // Off the trail's path till this tick, looking for it (hiking.go).
 	WalkWith            *SharedWalk      `json:",omitempty"` // Who they're walking with (walk_together.go).
 	WalkAsked           *WalkAsk         `json:",omitempty"` // Someone waiting to hear whether they'll walk along.
 	WalkDays            map[string]int64 `json:",omitempty"` // The last day each person's company on a walk warmed them.
@@ -701,8 +703,11 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err != nil {
 			return nil, err
 		}
-		b.addLaw(office)      // Its station after the shops.
-		b.addWorkplaceEntry() // Last on the list, with a plot like theirs (workplace_floor.go).
+		b.addLaw(office)                          // Its station after the shops.
+		b.addWorkplaceEntry()                     // Last on the list, with a plot like theirs (workplace_floor.go).
+		if err := b.addTrailSites(); err != nil { // After them, on the trail (trail_sites.go).
+			return nil, err
+		}
 		if b.homeKind = homeFor(difficulty); b.asked().Home != "" {
 			b.homeKind = b.Self.Home
 		}

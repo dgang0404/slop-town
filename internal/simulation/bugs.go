@@ -36,6 +36,7 @@ const ActionBugs ActionKind = "look_for_bugs"
 
 const (
 	bugsLeast, bugsMost       = 26, 34 // How many of the catalog's creatures a town has.
+	bugsWild                  = "wild" // Beside the trail out of town (hiking.go).
 	bugPaceLeast, bugPaceMost = 4, 8   // Looks for each step of skill: seeded for each person.
 	bugSkillMost              = 10
 )
@@ -44,9 +45,10 @@ const (
 var (
 	bugLookChanceIn = seededNumber{"bug look chance in", 8, 16} // A curious townsperson out on the field looks for bugs one minute in this many.
 	bugHides        = seededNumber{"bug hides", 16, 20}         // What a look has to beat to find something (rolls.go).
+	wildBugs        = seededNumber{"wild bugs", 9, 13}          // How many of the trail's own creatures live beside it (hiking.go).
 )
 
-var bugPhraseIDs = []string{"bugs-loved", "bugs-creepy", "bugs-none-about", "bugs-found", "bugs-first", "bugs-nothing", "bugs-where-planter", "bugs-where-field", "bugs-where-wall", "fail-bugs-indoors", "observed-verb-bugs"}
+var bugPhraseIDs = []string{"bugs-loved", "bugs-creepy", "bugs-none-about", "bugs-found", "bugs-first", "bugs-nothing", "bugs-where-planter", "bugs-where-field", "bugs-where-wall", "bugs-where-wild", "fail-bugs-indoors", "observed-verb-bugs"}
 
 // TownBug is one of the town's own creatures, with its seeded detail.
 type TownBug struct {
@@ -60,20 +62,29 @@ func (b *Town) chooseBugs(list []catalog.Bug, details []string) {
 	if !b.MinuteClock || len(list) == 0 || len(details) == 0 { // Called for a town the player sized (street_business.go).
 		return
 	}
-	order := slices.Clone(list)
-	slices.SortStableFunc(order, func(x, y catalog.Bug) int {
-		a, c := seededSample(b.Seed, "bugs/pick/"+x.ID, 0), seededSample(b.Seed, "bugs/pick/"+y.ID, 0)
-		switch {
-		case a < c:
-			return -1
-		case a > c:
-			return 1
-		}
-		return strings.Compare(x.ID, y.ID)
-	})
+	seeded := func(stream string, from []catalog.Bug) []catalog.Bug {
+		order := slices.Clone(from)
+		slices.SortStableFunc(order, func(x, y catalog.Bug) int {
+			a, c := seededSample(b.Seed, stream+x.ID, 0), seededSample(b.Seed, stream+y.ID, 0)
+			switch {
+			case a < c:
+				return -1
+			case a > c:
+				return 1
+			}
+			return strings.Compare(x.ID, y.ID)
+		})
+		return order
+	}
+	wild := func(bug catalog.Bug) bool { return bug.Place == bugsWild }
+	order := seeded("bugs/pick/", slices.DeleteFunc(slices.Clone(list), wild))
 	n := min(len(order), bugsLeast+int(seededSample(b.Seed, "bugs/count", 0)%(bugsMost-bugsLeast+1)))
+	order = order[:n]
+	// The trail's own, by a draw of their own, so no town's street bugs change (hiking.go).
+	out := seeded("bugs/wild/pick/", slices.DeleteFunc(slices.Clone(list), func(bug catalog.Bug) bool { return !wild(bug) }))
+	order = append(order, out[:min(len(out), b.number(wildBugs))]...)
 	b.Bugs = nil
-	for _, bug := range order[:n] {
+	for _, bug := range order {
 		b.Bugs = append(b.Bugs, TownBug{Bug: bug, Detail: details[seededSample(b.Seed, "bugs/detail/"+bug.ID, 0)%uint64(len(details))]})
 	}
 	slices.SortFunc(b.Bugs, func(x, y TownBug) int { return strings.Compare(x.ID, y.ID) })
@@ -85,6 +96,9 @@ func (b *Town) bugPlace(id string, view Observation) string {
 	at := b.Entities[id].Placement.Cell
 	if !b.inPlace(at, b.StreetID) && b.sideStreetOn(at.FloorID) == nil {
 		return "" // Indoors: the same test as the sky (weather.go).
+	}
+	if b.onTrail(at) {
+		return bugsWild // The long grass beside the path (hiking.go).
 	}
 	for _, t := range view.Targets {
 		if e := b.Entities[t.Ref]; e.Kind == Planter && inReach(at, e.Placement.Cell) {
@@ -182,7 +196,8 @@ func (b *Town) lookForBugsWith(view Observation, actor SpatialEntity, extra int)
 		return spatialEffect{}, b.actionUnavailable("fail-bugs-indoors", "There's nowhere to look for bugs here.")
 	}
 	where := map[string]string{"planter": b.phrase("bugs-where-planter", "in the planter"), "field": b.phrase("bugs-where-field", "in the grass"),
-		"wall": b.phrase("bugs-where-wall", "along the foot of the wall")}[place]
+		"wall":   b.phrase("bugs-where-wall", "along the foot of the wall"),
+		bugsWild: b.phrase("bugs-where-wild", "in the long grass beside the path")}[place]
 	if actor.Collecting != nil {
 		next := *actor.Collecting
 		next.Seen = ""
@@ -275,7 +290,7 @@ func (b *Town) validBugs() error {
 			seen[bug.ID] = true
 			continue
 		}
-		if bug.ID == "" || seen[bug.ID] || bug.Detail == "" || bug.Rarity < 1 || bug.Rarity > 3 || !slices.Contains([]string{"planter", "field", "wall"}, bug.Place) {
+		if bug.ID == "" || seen[bug.ID] || bug.Detail == "" || bug.Rarity < 1 || bug.Rarity > 3 || !slices.Contains([]string{"planter", "field", "wall", bugsWild}, bug.Place) {
 			return fmt.Errorf("invalid bug %q", bug.ID)
 		}
 		seen[bug.ID] = true

@@ -90,8 +90,8 @@ func (b *Town) walkTowards(actorID string, actor SpatialEntity, next CellPositio
 // inPlace reports whether this square is properly inside a place, past its
 // doorway.
 func (b *Town) inPlace(cell CellPosition, space string) bool {
-	if space == b.StreetID && b.sideStreetOn(cell.FloorID) != nil {
-		return true // A side street is the street too (side_streets.go).
+	if space == b.StreetID && (b.sideStreetOn(cell.FloorID) != nil || b.onTrail(cell) && b.isFloorCell(cell)) {
+		return true // A side street is the street too (side_streets.go), and so is the trail out of town (trail.go).
 	}
 	if space == b.InteriorID {
 		return cell.FloorID == b.InteriorID && b.isFloorCell(cell) // Its own floor (workplace_floor.go).
@@ -171,6 +171,9 @@ func (b *Town) arrivedFor(p Proposal, actorID string) bool {
 	p.Args.Target = b.resolveWorkplace(p.Args.Target)
 	if p.Action == ActionGoField {
 		return b.onField(actorID)
+	}
+	if p.Action == ActionHike {
+		return b.hikeOver(actorID) // hiking.go
 	}
 	if p.Action == ActionGoHome {
 		return b.atHome(at)

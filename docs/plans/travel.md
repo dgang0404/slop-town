@@ -183,3 +183,55 @@ The same for townsfolk: the active and outdoorsy hike on their days off ([follow
 **Built, 25 December 2026: why nobody leaves** (`closed_in.go`, `settings.sql`). It was planned ([procedural towns](procedural-towns.md#why-nobody-leaves-owner-request-14-december-2026)) but never built, and the trail needs it. The seed picks one reason from those the town's setting has: an island, a walled town (a big town only), a valley ringed by mountains, an oasis, a clearing in a deep forest, a town on a lake, a crater town, or the end of the line (not in a colony or a garden town). The overview says it after the town's beginnings, in one of three gentle lines a reason ("Mountains ring the valley, and the one pass out has been snowed in for as long as anyone can say."). Each reason has its edge, where the trail will end: the shore, the wall, the foot of the mountains, the edge of the sands, the edge of the forest, the marsh, the crater wall, the end of the old track. Test: [TestWhyNobodyLeaves](../../internal/simulation/closed_in_test.go), over 24 seeds in large towns and villages.
 
 **Built, 25 December 2026: the trail out of town** (`trail.go`). A path leads off the street's far end, the way nothing else opens (off the town's ground, or through a hedge with no door in it; where the very end is hemmed in, from the nearest square back along the street), and runs a seeded 24 to 40 squares to the town's edge. It's a floor of its own, three squares across, with the path down the middle. Its squares are the street's, so it's out of doors under the town's sky and weather, and walks and routes cross onto it and back as they do onto a side street. At the street's end: "A path leads off south from here, out of town towards the foot of the mountains." On it, "You are on the path out of town.", with what's beside it by the town's edge, a line for every six squares ("Gorse grows close along the path, and somewhere ahead you can hear the sea."), and at its end "The path gives out at the wall, and goes no further." Test: [TestTheTrailOutOfTown](../../internal/simulation/trail_test.go), over 12 seeds.
+
+**Built, 25 December 2026: the sites at the edge of town** (`trail_sites.go`, `edge_sites.sql`). There are four new kinds of place: a wood, a quarry, a mine and a clay pit. Each has a keeper and hands, its own tasks, shifts, moments, fixtures and stock. Names vary by era: in a colony the wood is a tree belt and its keeper a tree keeper; in the twenties the mine is the pit.
+- *Which sites a town has.* `closed_in_site` says which sites each reason for being cut off allows. An island has a wood and a clay pit, a crater a quarry and a mine, and the end of the line any of the four. The seed opens one or more of them, drawn after every other place, so no other town's places change.
+- *Their people.* Only big towns have sites: a village or a town needs its few free grown-ups for the graveyard, walks, the job centre and people given from outside. Each site is kept by a grown townsperson who has no other work, and at least half of those with no work stay free. The first full check on the sites failed in some forty tests across small towns for this reason. Every big town checked (80 seeds) gets its trail, so no site is ever left without one. Sites are never the player's workplace, but the player can take a job at one ("woodcutter at the tree belt") and go to work there along the trail.
+- *On the trail.* Each site's gate stands beside the path, spaced out from the street's end to the edge: "You see the closed gate into the tree belt to the east." The sites take no plot or row on the street, and nobody has a flat over them.
+- *Small fixes that came with it.* The trail now counts as the street, as a side street does. Going out of a site says "You go out onto the old path out of town." Addresses and "You are on" name the trail. The street's weather lines, which are about pavements, stay off the trail, which gets its own weather with hiking.
+- *What waits.* Felling, quarrying and what the sites give wait for step 13's shared systems ([gathering](gathering.md)). Inside, a site is for now a room like the builder's yard.
+
+Test: [TestTheSitesAtTheEdgeOfTown](../../internal/simulation/trail_sites_test.go), over 16 seeds. It checks that each site fits the town's edge, is never the workplace, has a keeper, stands on the trail, and can be walked into from the street's end. At least three kinds come up.
+
+**Built, 25 December 2026: hiking, part 1: out along the trail** (`hiking.go`, `hiking.sql`).
+- *The walk.* `hike` walks out along the trail to its end, minute by minute like any trip: out of the door, along the street, and onto the path. "You reach the end of the old path out of town. It's very quiet this far out."
+- *Tiredness.* The trail's squares now tire and train a walker as the street's do. Mud after rain, snow and frost each take an extra stride out of the legs. Worn out short of the end, the hiker stops: "You're puffed. You stop where you are and catch your breath." Rest, then hike on or go home.
+- *Weather.* On the trail, the weather is told as it is out there, the same for an hour: "The path is churned to mud, and every step sucks at your boots."
+- *Who can hike.* It's offered to anyone free and not worn out while the town has a trail, by the same rules as the player.
+- *Since built:* getting lost, wildlife and finds, townsfolk hiking and `hike with NAME` (below).
+
+Test: [TestHiking](../../internal/simulation/hiking_test.go). It checks the hike reaches the end tired, and won't go on from there. A worn-out hiker stops short and is told so. A wet hour costs more strides than a dry one. The trail's weather is told on the trail and not on the street. `hike` joins [TestEveryTypedCommandHasANote](../../cmd/sloptown/typed_command_notes_test.go).
+
+**Built, 25 December 2026: hiking, part 2: getting lost** (`hiking.go`).
+- *When it can happen.* Only in fog, or on hard and above. On easy and medium in clear weather, nobody loses the path.
+- *The check.* At each new stretch of the trail, a hiker makes a check: a twenty-sided die, plus their perception, their carefulness, and up to +2 for knowing the way (a hike finished counts, up to five). The number to beat is 9 in fog on easy or medium, and 5 on hard in clear weather. Each harder level adds 2, and fog adds 4 on top.
+- *Lost.* The hike stops and says so: "You've lost the path. Everything round you looks the same." `hike` goes on looking for a seeded 3 to 8 minutes ("You cast about for the path, going a few steps one way and then the other."). Then the hiker finds it again and walks on: "Your foot finds the worn ground of the path. You go on."
+- *Who it applies to.* Everyone, by the same rules.
+
+Test: [TestGettingLostOnAHike](../../internal/simulation/hiking_test.go). On easy in clear weather, nobody gets lost over four towns. In fog on super hard someone does, and every lost hiker finds the path and reaches the end. Seeds with no foggy hour in their first 200 days are skipped. [TestHiking](../../internal/simulation/hiking_test.go) checks that a finished hike counts toward knowing the way.
+
+**Built, 25 December 2026: hiking, part 3: wildlife and finds on the trail** (`hiking.go`, `bugs.go`, `wildlife.go`, `bugs.sql`).
+- *Bugs.* The long grass beside the path is a place of its own for bugs: "You look in the long grass beside the path for a while." Fifteen real creatures live there and nowhere in town, from the wood ant and the speckled wood butterfly to the rare dark green fritillary, emperor moth and minotaur beetle. A town has a seeded 9 to 13 of them, by a draw of their own, so no town's street bugs change.
+- *Animals.* The trail has more kinds of animal than the street, a seeded 10 to 16 against the town's 4 to 9. Each animal counts one step commoner there, so the rare ones turn up more often. The town's own animals are drawn as before.
+- *Follow-ups.* Catching, watching, following a sound and telling others work out there as they do in town.
+- *What waits.* The little gathering waits for step 13 ([gathering](gathering.md)).
+
+Test: [TestWildlifeOnTheTrail](../../internal/simulation/hiking_test.go), over six towns. On the trail, bugs are looked for in the long grass, and something lives there in summer. The trail has more kinds of animal than the town, and more of the rare ones. [TestLookingForBugs](../../internal/simulation/bugs_test.go) counts the town's bugs and the trail's apart.
+
+**Built, 25 December 2026: hiking, part 4: townsfolk hike on their days off** (`hiking.go`, `outings.go`).
+- *Who hikes.* The active and outdoorsy: a seeded keenness from 1 to 10, plus their strength, their curiosity and how fit they are. Those at 9 or more are hikers.
+- *When.* A hiker takes some of their free days' outings as a hike, a seeded 20 to 60 days in a hundred. Mud, snow, frost and fog keep them home unless they're very keen (12 or more).
+- *How.* They walk it by the same hike as the player, getting lost the same way. They sit down for a rest when their legs give out, then go on, and stay a while at the end before going home.
+- *In a real run.* Fifteen hours on seed 2's large town: one townsperson set off on a hike and reached the end.
+
+Test: [TestTownsfolkHikeOnDaysOff](../../internal/simulation/hiking_test.go). Some townsfolk are hikers and some aren't. Nobody who isn't keen goes. A hiker goes on a free day within sixty days and never on a working one. Tired quickly on purpose, they rest on the way and still reach the end.
+
+**Built, 26 December 2026: hiking, part 5: `hike with NAME`** (`hiking.go`, `walk_together.go`).
+- *How it works.* A hike together is a walk whose way is the hike's. Whoever leads hikes, and the rest keep beside them, talking on the way as on any walk.
+- *Asking.* "Will you come for a hike with me, out of town?", or "I'm walking out of town for a bit. You could come, if you like." from an introvert.
+- *The answer.* It's the walking one, plus how keen and fresh they are for a hike, less something for mud or fog: "Go on, then. I'll get my boots muddy." or "That's too far for me just now."
+- *The walk.* A hike together lasts a seeded 90 to 180 minutes, against a walk's 25 to 70.
+- *Townsfolk.* Keen hikers ask too, on their free days, and lead: on along the trail by the same hike, resting when their legs give out. The player says yes with `hike with NAME`, or from the talk menu, and keeps up with `walk with NAME`.
+- *Menus.* The talk menu offers the hike after the walk and the run, and only while a hike is possible.
+
+Test: [TestHikingTogether](../../internal/simulation/hiking_test.go). A keen close friend says yes and keeps beside the player along the trail to its end, with every line filled. A townsperson asks the player, the save stays valid, the player's yes starts a hike they lead, and the leader goes on along the trail. `hike with NAME` joins [TestEveryTypedCommandHasANote](../../cmd/sloptown/typed_command_notes_test.go).
