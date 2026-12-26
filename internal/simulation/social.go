@@ -70,7 +70,11 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		choices = append(choices, c) // A townsperson may say sorry to the player.
 	}
 	choices = append(choices, b.bondChoices(id, other)...)
-	return append(choices, b.jokeChoices(id, other)...)
+	choices = append(choices, b.jokeChoices(id, other)...)
+	if c, ok := b.endTalkChoice(id, other); ok {
+		choices = append(choices, c) // A goodbye (talk_acts.go).
+	}
+	return choices
 }
 
 func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
@@ -117,6 +121,9 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if c.Line.Topic == dishTopic {
 		return b.dishBack(id, other, c) // dish_back.go
+	}
+	if c.Line.Topic == endTalkTopic {
+		return b.endTalk(id, other, c) // talk_acts.go
 	}
 	if c.Line.Topic == showTalkTopic {
 		return b.showTalk(id, other, c) // show_talk.go

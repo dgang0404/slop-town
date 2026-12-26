@@ -371,6 +371,9 @@ func (b *Town) loopChoices(id, other string) []DialogueChoice {
 			}
 			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + l.Kind + "/" + move, Intent: "personal", Tone: "plain"}, Words: b.loopWords(moveList(l, move), l.Key, l.Turn, maps.Clone(l.Keep))})
 		}
+		if c, ok := b.changeChoice(id, l); ok {
+			choices = append(choices, c) // Changing the subject (talk_acts.go).
+		}
 		return choices
 	}
 	var choices []DialogueChoice
@@ -684,6 +687,9 @@ func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
 		return effect
 	}
 	l := e.Loop
+	if move == changeMove && l != nil && l.With == other && l.Kind == kind {
+		return b.changeSubject(id, other, c) // talk_acts.go
+	}
 	if l == nil || l.With != other || l.Kind != kind || !slices.Contains(k.moves, move) {
 		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
 	}
@@ -775,6 +781,12 @@ func (b *Town) loopThrough(id, other string, l *TalkLoop, x *Exchange) {
 		words, reply, done := b.loopRound(id, other, l, move)
 		x.Loop[2*i], x.Loop[2*i+1] = words, reply
 		if done {
+			b.loopEnded(id, other, l)
+			return
+		}
+		if c, ok := b.changeChoice(id, l); ok && l.Bad > l.Good && i+1 < turns && b.changesTack(id, l, i) {
+			i++ // Going badly: they change the subject (talk_acts.go).
+			x.Loop[2*i], x.Loop[2*i+1] = c.Words, b.changeReply(other, l)
 			b.loopEnded(id, other, l)
 			return
 		}

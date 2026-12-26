@@ -82,6 +82,14 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		}
 		return talkActs[4] // Chat.
 	}
+	switch { // Refuse, Change the subject and End the talk (talk_acts.go).
+	case refuses(line):
+		return find("refuse")
+	case changesSubject(line):
+		return find("change")
+	case endsTalk(line):
+		return find("end")
+	}
 	switch line.Intent {
 	case "greet", condoleIntent, gravesideIntent:
 		return find("greet")
