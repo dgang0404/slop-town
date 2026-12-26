@@ -286,6 +286,9 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		event.Payload.Target = event.Payload.Bridge.SpokenTo
 	}
 	b.keptBringing(*event) // A thing promised, given (promises.go).
+	if event.Kind == "actor_introduced" {
+		b.noteGreeted(*event) // An introduction is a hello too (talk_acts.go).
+	}
 	if event.Kind == "actors_conversed" {
 		b.takeOnWork(*event)   // After the speaker's own effect (lend_a_hand.go).
 		b.noteMention(*event)  // follow_up.go

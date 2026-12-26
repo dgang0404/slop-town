@@ -277,8 +277,8 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 	choices = b.toneChoices(view.ObserverID, listener, choices)
 	choices = append(choices, b.socialChoices(view.ObserverID, listener)...)
 	if b.greetedNow(view.ObserverID, listener) {
-		choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { // Greeted already, this talk (talk_acts.go): a handshake may follow a hello.
-			return b.actOf(c.Line).key == "greet" && c.Line.Topic != "shake"
+		choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { // Hello said and answered, and not apart since (talk_acts.go).
+			return b.actOf(c.Line).key == "greet"
 		})
 	}
 	if c := b.asideFor(view.ObserverID, listener); c.Words != "" {

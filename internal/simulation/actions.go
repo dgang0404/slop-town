@@ -125,7 +125,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 				offer(ActionBorrow, args) // loans.go: only when running short, and asked of anyone in reach.
 				offer(ActionRepay, args)
 			}
-			if b.familiarGreeting(actorID, target.Ref) {
+			if b.familiarGreeting(actorID, target.Ref) && !b.greetedNow(actorID, target.Ref) {
 				offer(ActionGreet, args)
 			}
 			if b.handOffered(actorID, target.Ref) {

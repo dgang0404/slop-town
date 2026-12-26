@@ -14,6 +14,9 @@ func (b *Town) familiarGreeting(speaker, listener string) bool {
 }
 
 func (b *Town) greet(view Observation, listener string) (spatialEffect, *actionFailure) {
+	if b.greetedNow(view.ObserverID, listener) {
+		return spatialEffect{}, &actionFailure{code: "greeted", message: b.phrase("greeted-already", "You’ve already said hello.")}
+	}
 	if !b.canTalk(view, listener) {
 		return spatialEffect{}, b.walkOverFirst(view, listener)
 	}

@@ -661,6 +661,7 @@ INSERT INTO slot_word VALUES
  ('phrase','social-blank','waits for the rest of it','{}'),
  ('phrase','social-blank','blinks','{}'),
  ('phrase','social-flat','Is there more to it?','{}'),
+ ('phrase','greeted-already','You’ve already said hello.','{}'),
  ('phrase','social-flat','Don’t give up your day’s work for it.','{"nature":"prickly"}'),
  ('phrase','social-sting','Find someone else to laugh at.','{}'),
  ('phrase','social-sting','Oh. Is that what you think of me?','{"nature":"introverted"}'),

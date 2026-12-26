@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 )
 
@@ -150,29 +151,67 @@ func (b *Town) changeSubject(id, other string, c DialogueChoice) spatialEffect {
 	return effect
 }
 
-// greetedNow reports whether id greeted other in a talk still going: no
-// goodbye since, and spoken to within the half hour. Their greeting lines
-// wait until the next time (owner, 25 December 2026).
+// Saying hello (owner, 26 December 2026). Once two have said hello and it
+// was answered, neither greets the other again, from the menu or typed,
+// until they have been apart, out of each other's sight, for a while: each
+// person's own while, seeded. A goodbye doesn't bring it back; being apart
+// does. The same holds for townsfolk.
+var greetApart = seededNumber{"greet apart", 60, 120} // Minutes apart before hello again.
+
+const (
+	greetLook  = 5  // Minutes between looks at who is still together, for hello again.
+	greetSight = 12 // Squares on the same floor within which two are still in each other's sight.
+)
+
+// greetedNow reports whether id has said hello to other, or been greeted,
+// and they haven't been apart long enough since for another.
 func (b *Town) greetedNow(id, other string) bool {
 	r := b.Entities[id].Bonds[other]
-	return r.Greeted > 0 && b.now-max(r.Greeted, r.LastTalk) <= endTalkRecent
+	return r.Greeted > 0 && b.now-max(r.Greeted, r.GreetNear) < b.minutesOf(id, greetApart)
 }
 
-// noteGreeted keeps a greeting until the talk ends, by either's goodbye.
+// noteGreeted keeps a hello answered, on both sides.
 func (b *Town) noteGreeted(event Event) {
-	x := event.Payload.Dialogue
 	id, other := event.ActorID, event.Payload.Target
 	if other == "" || b.Entities[other].Kind != Actor {
 		return
 	}
-	switch {
-	case x.Statement.Intent == "greet":
-		b.changeBond(id, other, func(r *Bond) { r.Greeted = event.Tick })
-	case EndsTalk(x.Statement) || strings.HasPrefix(x.Statement.Topic, loopTopic+"bye/"):
+	if event.Kind == "actor_introduced" || event.Payload.Dialogue.Statement.Intent == "greet" {
 		for _, p := range [][2]string{{id, other}, {other, id}} {
-			if b.Entities[p[0]].Bonds[p[1]].Greeted > 0 {
-				b.changeBond(p[0], p[1], func(r *Bond) { r.Greeted = 0 })
+			b.changeBond(p[0], p[1], func(r *Bond) { r.Greeted, r.GreetNear = event.Tick, event.Tick })
+		}
+	}
+}
+
+// inSight reports whether two are near enough to see each other: on the
+// same floor, within a short way.
+func (b *Town) inSight(a, z string) bool {
+	x, y := b.Entities[a].Placement.Cell, b.Entities[z].Placement.Cell
+	return b.Entities[a].Placement.HolderID == "" && b.Entities[z].Placement.HolderID == "" && x.FloorID == y.FloorID && manhattanDistance(x, y) <= greetSight
+}
+
+// keepGreetings notes, every few minutes, who is still together since a
+// hello, so the hello comes back only once they've been apart a while.
+func (b *Town) keepGreetings(tick int64) {
+	if tick%greetLook != 0 {
+		return
+	}
+	for _, id := range b.sortedActors() {
+		e := b.Entities[id]
+		var near []string
+		for other, r := range e.Bonds {
+			if r.Greeted > 0 && r.GreetNear < tick && tick-max(r.Greeted, r.GreetNear) < b.minutesOf(id, greetApart) && b.inSight(id, other) {
+				near = append(near, other)
 			}
+		}
+		if len(near) > 0 {
+			e.Bonds = maps.Clone(e.Bonds) // Shared with saved copies (bonds.go).
+			for _, other := range near {
+				r := e.Bonds[other]
+				r.GreetNear = tick
+				e.Bonds[other] = r
+			}
+			b.Entities[id] = e
 		}
 	}
 }
