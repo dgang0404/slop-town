@@ -198,7 +198,7 @@ Test: [TestTheSitesAtTheEdgeOfTown](../../internal/simulation/trail_sites_test.g
 - *Tiredness.* The trail's squares now tire and train a walker as the street's do. Mud after rain, snow and frost each take an extra stride out of the legs. Worn out short of the end, the hiker stops: "You're puffed. You stop where you are and catch your breath." Rest, then hike on or go home.
 - *Weather.* On the trail, the weather is told as it is out there, the same for an hour: "The path is churned to mud, and every step sucks at your boots."
 - *Who can hike.* It's offered to anyone free and not worn out while the town has a trail, by the same rules as the player.
-- *Still to come.* `hike with NAME`, and townsfolk hiking on their days off.
+- *Still to come.* `hike with NAME`.
 
 Test: [TestHiking](../../internal/simulation/hiking_test.go). It checks the hike reaches the end tired, and won't go on from there. A worn-out hiker stops short and is told so. A wet hour costs more strides than a dry one. The trail's weather is told on the trail and not on the street. `hike` joins [TestEveryTypedCommandHasANote](../../cmd/sloptown/typed_command_notes_test.go).
 
@@ -217,3 +217,11 @@ Test: [TestGettingLostOnAHike](../../internal/simulation/hiking_test.go). On eas
 - *What waits.* The little gathering waits for step 13 ([gathering](gathering.md)).
 
 Test: [TestWildlifeOnTheTrail](../../internal/simulation/hiking_test.go), over six towns. On the trail, bugs are looked for in the long grass, and something lives there in summer. The trail has more kinds of animal than the town, and more of the rare ones. [TestLookingForBugs](../../internal/simulation/bugs_test.go) counts the town's bugs and the trail's apart.
+
+**Built, 25 December 2026: hiking, part 4: townsfolk hike on their days off** (`hiking.go`, `outings.go`).
+- *Who hikes.* The active and outdoorsy: a seeded keenness from 1 to 10, plus their strength, their curiosity and how fit they are. Those at 9 or more are hikers.
+- *When.* A hiker takes some of their free days' outings as a hike, a seeded 20 to 60 days in a hundred. Mud, snow, frost and fog keep them home unless they're very keen (12 or more).
+- *How.* They walk it by the same hike as the player, getting lost the same way. They sit down for a rest when their legs give out, then go on, and stay a while at the end before going home.
+- *In a real run.* Fifteen hours on seed 2's large town: one townsperson set off on a hike and reached the end.
+
+Test: [TestTownsfolkHikeOnDaysOff](../../internal/simulation/hiking_test.go). Some townsfolk are hikers and some aren't. Nobody who isn't keen goes. A hiker goes on a free day within sixty days and never on a working one. Tired quickly on purpose, they rest on the way and still reach the end.

@@ -216,3 +216,78 @@ func TestWildlifeOnTheTrail(t *testing.T) {
 		t.Fatal("the rare ones no commoner on the trail", rareTrail, rareTown)
 	}
 }
+
+// Townsfolk hike on their days off: the keen ones only, on a free day, and
+// out along the trail by the same hike, resting when their legs give out,
+// until they reach its end (hiking.go).
+func TestTownsfolkHikeOnDaysOff(t *testing.T) {
+	t.Parallel()
+	c, err := fullTown(TownSetup{Town: TownLarge}).NewCoordinator(Scope{"town", "main"}, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := c.town
+	hiker, keen := "", 0
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		id := b.TownsfolkID(n)
+		if !b.hiker(id) {
+			if b.hikeOuting(id, tickAt(3, 9*60)) {
+				t.Fatal("someone who isn't keen went hiking", id)
+			}
+			continue
+		}
+		keen++
+		if hiker == "" {
+			hiker = id
+		}
+	}
+	if keen == 0 || keen == b.townsfolkCount() {
+		t.Fatal("hikers:", keen, "of", b.townsfolkCount())
+	}
+	went := int64(-1)
+	for day := int64(1); day <= 60 && went < 0; day++ {
+		tick := tickAt(day, 9*60)
+		withTraits(b, hiker, func(e *SpatialEntity) {
+			e.Asleep, e.Fatigue, e.Strides, e.Exhausted, e.Hungry = false, 0, 0, false, false
+		})
+		b.now = tick
+		if b.hikeOuting(hiker, tick) {
+			if !b.dayOff(hiker, day) {
+				t.Fatal("a hike on a working day")
+			}
+			went = day
+		}
+	}
+	if went < 0 {
+		t.Fatal("a keen hiker never went in sixty days")
+	}
+	moveTo(b, hiker, Placement{Cell: b.Trail.mouth()})
+	b.now = tickAt(went, 9*60)
+	rested := false
+	act := func(p Proposal) spatialEffect {
+		effect, fail := b.resolveSpatial(hiker, Proposal{Scope: c.scope, Action: p.Action, Args: p.Args})
+		if fail != nil {
+			return spatialEffect{}
+		}
+		return effect
+	}
+	for i := 0; i < 400; i++ {
+		e := b.Entities[hiker]
+		if b.outingThere(outingHike, e.Placement.Cell) {
+			break
+		}
+		effect, ok := b.hikeStep(hiker, e, act)
+		if !ok {
+			t.Fatal("the hike stopped short:", e.Placement.Cell, e.Fatigue)
+		}
+		rested = rested || effect.kind == "actor_rested"
+		b.Entities[hiker] = effect.entity
+		b.now++
+		if i%3 == 0 { // Tire them quickly, so they have to rest on the way.
+			withTraits(b, hiker, func(e *SpatialEntity) { e.Fatigue = min(e.Fatigue+2, fatigueLimit) })
+		}
+	}
+	if !b.outingThere(outingHike, b.Entities[hiker].Placement.Cell) || !rested {
+		t.Fatal("never reached the end, or never rested:", b.Entities[hiker].Placement.Cell, rested)
+	}
+}

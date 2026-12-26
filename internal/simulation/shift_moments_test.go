@@ -145,7 +145,7 @@ func TestASlowHourAndADropIn(t *testing.T) {
 	}
 	a, z, warmed := groups[floor][0], "", false
 	withTraits(b, a, func(e *SpatialEntity) { e.SocialWear = 0 }) // Fresh: a worn-out worker warms to nobody (emotional_endurance.go).
-	for n := 1; n <= 8 && !warmed; n++ { // Some pairs clash, and warm by half steps (kinship.go).
+	for n := 1; n <= 8 && !warmed; n++ {                          // Some pairs clash, and warm by half steps (kinship.go).
 		if z = b.TownsfolkID(n); z == a {
 			continue
 		}

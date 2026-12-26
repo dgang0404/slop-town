@@ -157,3 +157,49 @@ func (b *Town) trailWeather(at CellPosition, tick int64) string {
 	weather := b.weatherAt(tick)
 	return b.lineAt("trail-weather-"+weather, "", nil, wordMoment{tick: tick, place: PlaceStreet, key: fmt.Sprint("trail/weather/", day, "/", minute/60, "/", weather)})
 }
+
+// Townsfolk hike on their days off (owner, 24 December 2026): the active and
+// outdoorsy, by a seeded leaning helped by strength, curiosity and fitness,
+// on some of their free days, and seldom in heavy going unless they're very
+// keen. They walk it as the player does, by the same hike, and sit down for
+// a rest when their legs are done before going on.
+
+// hiker is someone who likes a hike.
+func (b *Town) hiker(id string) bool {
+	e := b.Entities[id]
+	return b.hikeKeenness(id) >= hikerAt && !b.isChild(id) && e.Kind == Actor
+}
+
+func (b *Town) hikeKeenness(id string) int {
+	e := b.Entities[id]
+	return b.rangeFor("hike/keen/"+id, 1, 10) + modifier(e.Strength) + modifier(e.Curious) + e.EnduranceBouts
+}
+
+const (
+	hikerAt     = 9  // How keen a hiker is (docs/plans/fixed-numbers.md).
+	hikeDiehard = 12 // So keen they go in mud and frost.
+)
+
+var hikeOften = seededNumber{"hike often", 20, 60} // A hiker's chance in a hundred of a hike on a free day.
+
+// hikeOuting reports whether a townsperson takes today's outing as a hike.
+func (b *Town) hikeOuting(id string, tick int64) bool {
+	day := townDay(tick)
+	if b.Trail == nil || id == b.playerID() || !b.dayOff(id, day) || !b.hiker(id) || !b.hikeOffered(id) {
+		return false
+	}
+	if (b.heavyGoing(tick) || b.hasSky() && b.weatherAt(tick) == "fog") && b.hikeKeenness(id) < hikeDiehard {
+		return false
+	}
+	return b.chance("hike/today/"+id, uint64(day), 100, int64(b.numberOf(id, hikeOften)))
+}
+
+// hikeStep is a townsperson's next minute of a hike: on along the trail, or a
+// rest where their legs gave out.
+func (b *Town) hikeStep(id string, e SpatialEntity, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+	if e.Fatigue >= fatigueLimit || b.exhausted(e) {
+		return act(Proposal{Action: ActionRest}), true
+	}
+	effect := act(Proposal{Action: ActionHike})
+	return effect, effect.kind != ""
+}
