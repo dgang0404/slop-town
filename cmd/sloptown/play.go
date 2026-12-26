@@ -17,8 +17,6 @@ import (
 // toiletWords are the names for it the player can type, whatever the town's is.
 var toiletWords = map[string]bool{"toilet": true, "loo": true, "lavatory": true, "wc": true, "privy": true, "washroom": true, "conveniences": true, "public conveniences": true}
 
-const townHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon or wait until 7pm on the minute clock, keep waiting to go on with a wait that stopped early, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter once its door is open. Use go into the workplace or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, or town map to see the town's streets with the places you've been into numbered on them, and on easy and medium use travel to PLACE, or travel to a number from the map, to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours, or sleep 10 to choose from 5 to 14 hours, and nap or nap 2 for a short sleep of 1 to 4 hours. Use act to choose a person or thing, or act 2 for a map number. Use examine NAME to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. Try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. The people on the map carry numbers, named under it; a number works for a name, as in examine 2 or talk to 1. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Use ask NAME about SOMEONE to ask what they know of a person, and tell NAME about SOMEONE to tell what you know. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Type count money to count what you have, and in an open shop, buy NAME to buy something on its counter; look says what's for sale and the prices. Out of doors, look for bugs by a planter, on the field or along a wall. When you're short, borrow from NAME asks someone face to face for a loan, and pay back NAME pays it back. Use ITEM to use something you carry, such as a compass, or look in a mirror. Use read NAME to read something you carry, such as a book, and eat NAME to eat food you carry. Go to the toilet when you need to, at home, at work, or as a customer where you can sit down to eat or drink. In a mystery, once the body is found, accuse NAME on the street or at home with WEAPON, face to face. Short names work. Use it for the last object you acted on. n, s, e and w walk and l looks, on every level. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, key to explain the map's symbols, or quit to leave. Now and then you get a free line: say to NAME: YOUR WORDS says something in your own words, up to 280 characters, and say ask to NAME: or say warm thank to NAME: marks what it is; a person's menu says how many you have left today. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number, or call 999 for the police station. Type shout for help, or raise the alarm, to bring an officer who hears it. Type attack NAME to start a fight. Use train with NAME to ask someone for a lesson in fighting, or practise forms in the street. At the police station, join the police to ask to join the law; on shift, arrest NAME takes in whoever started a fight, and train with an officer to drill. Use people to recall the people you have met. Add a name to read one entry. Use accounts to recall who told you about a sight or sound, or leads to see which witnesses you could ask. Use discoveries for first sightings or last seen for the latest. Add a name to search either list. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies. At a table with three people free nearby, type euchre to offer a game, or bridge for a game of bridge, then a numbered line to play or to say something. When a chance comes to play music, dance, or show another interest, type perform. When people nearby are free, type football to kick a ball about, or football no to turn one down. Type go to the field for the sports field at the end of the street, and cricket there to play a little cricket, or cricket no to turn one down. At a table, type poker for a hand: each bet is a set amount, and you always keep some money back. Type dominoes at a table for a game of dominoes, and bingo on the weekly evening. The choices are check, bet, call and fold, by number or from the menu. In any card game, the last numbered line, Let my character play, has your character play the hand by their own skill; type autoplay on to have them play every game, and autoplay off to play yourself. While you play by hand, a window shows the table; type animations off to stop it drawing in. Type tips off to hide the few words beside each choice, and tips on to see them again. Type colours off for plain text, or colours to see what each one means. Type emojis off to leave out the emojis beside a line that say how it landed, and emojis on to show them. Type slots on to put {} round the words the game filled into each line, for developers, and slots off to stop. On easy and medium, creep sheet shows everything about everyone in town, creep sheet here about everyone you can see, and creep sheet NAME about one person; it takes no time. At home, at a library or a bookshop, or out where a hobby takes people, type read or study to settle down with a book. Use walk with NAME to ask someone along: if they say yes, go where you like and they keep beside you, or walk with NAME again to keep up when they lead. Ask up to four people, one at a time, or ask to join people already walking. Type job arcade to play any job's game in the game window as practice, taking no time and changing nothing. Type about me for who you are. Type wash to wash your hands, have a bath at home, and look at myself for the mirror. Type walk alone to part. Type run to go twice as far in a minute and tire sooner, stop running to slow down, or run with NAME to ask someone along. Type hike to walk out along the path out of town to its end, or hike with NAME to ask someone along. Use talk to NAME to ask for a casual date. After a date, walk out with NAME asks to be an exclusive couple."
-
 const peopleCommand = "people"
 const leadsCommand = "leads"
 const firstSightingsCommand = "discoveries"
@@ -94,7 +92,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	if scene, err := s.observe(); err == nil && scene.HomeStory != "" {
 		fmt.Fprintln(out, scene.HomeStory) // Where the story finds you, on the hardest levels.
 	}
-	fmt.Fprintln(out, "Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.")
+	fmt.Fprintln(out, "Enter one command per line. Ask “What can I do here?” for choices, type “help” for commands or “quit” to leave. Your game saves itself as you go.")
 	var cmd townCommand
 	var last string
 	var picker actPicker
@@ -350,6 +348,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			fmt.Fprintln(out, answer)
 			continue
 		}
+		if answer, ok := helpAnswer(line); ok && cmd.question() == nil {
+			fmt.Fprintln(out, answer)
+			continue
+		}
 		if handled, err := s.saveCommand(out, line); handled || err != nil {
 			if err != nil {
 				return err
@@ -410,7 +412,8 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		case "mentor":
 			if s.liveTown != nil {
 				if b := s.liveTown(); b != nil {
-					fmt.Fprintln(out, b.MentorReminder())
+					said, _, _ := strings.Cut(b.MentorReminder(), " Type “mentor”") // They've just typed it.
+					fmt.Fprintln(out, said)
 				}
 			}
 			continue
@@ -419,7 +422,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				cmd.fullPrompt(out, n) // How to answer the open question, which stays open.
 				continue
 			}
-			fmt.Fprintln(out, townHelp)
+			fmt.Fprintln(out, helpTopics())
 			if s.words != (gameWords{}) {
 				fmt.Fprintln(out, s.words.help()) // This game's everyday words (words.go).
 			}
@@ -1325,10 +1328,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionKind(verb), args, nil
 	case "enter":
-		if t := noun(rest); t != "" && !slices.Contains(workplaceKinds, t) {
-			return "", args, errors.New("Use enter the workplace.")
-		}
-		return simulation.ActionEnter, args, nil
+		return enterPlace(noun(rest))
 	case "travel", "fast":
 		// travel to the workplace, fast travel to the bookshop, travel home.
 		words := rest
@@ -1417,10 +1417,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionGoOut, args, nil
 		}
 		if len(rest) > 0 && (rest[0] == "in" || rest[0] == "inside" || rest[0] == "into") {
-			if t := noun(rest[1:]); t != "" && !slices.Contains(workplaceKinds, t) {
-				return "", args, errors.New("Use enter the workplace.")
-			}
-			return simulation.ActionEnter, args, nil
+			return enterPlace(noun(rest[1:]))
 		}
 		if verb == "walk" && len(rest) > 0 && rest[0] == "to" {
 			target := noun(rest[1:])
@@ -1789,4 +1786,14 @@ func (s townSession) travelOnMap(line string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+// enterPlace is entering somewhere by name: the same walk there as go into.
+// With no name, it's the doorway the player stands at.
+func enterPlace(place string) (simulation.ActionKind, simulation.ActionArgs, error) {
+	switch place {
+	case "", "workplace", "shop":
+		return simulation.ActionEnter, simulation.ActionArgs{}, nil
+	}
+	return parseTownAction(append([]string{"go", "into"}, strings.Fields(place)...))
 }

@@ -36,7 +36,7 @@ INSERT INTO pattern VALUES
  ('shift-dropin-you-b','{a} comes in with a delivery, and stops for {~shift_word} with you.'),
  ('words-shift_quiet','quiet|a slow hour|dead in here|all quiet|a lull'),
  ('words-shift_word','a word|a chat|a quick natter|a minute''s talk|a bit of gossip'),
- ('words-shift_chat','the weather|what''s on at the weekend|who''s courting whom|a recipe that never comes out right|how the town''s changed|a cousin''s wedding|the price of things|a good walk nearby|what they''d do with a day off|a song neither can get out of their head|the worst job either ever had|a dog they both know'),
+ ('words-shift_chat','the weather|what''s on at the weekend|who''s courting whom|a recipe that never comes out right|how the town''s changed|a cousin''s wedding|the price of things|a good walk nearby|what to do with a day off|a song neither can get out of their head|the worst job either ever had|a dog from down the street'),
  ('fail-shift-hand','You can ask someone on shift with you for a hand.'),
  ('fail-shift-pitch','Nobody''s asked you for a hand just now.'),
  ('pitch-command-note','pitch in: give a hand to a coworker who asked for one'),

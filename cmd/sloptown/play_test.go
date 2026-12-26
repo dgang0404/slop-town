@@ -50,7 +50,10 @@ func TestParseTownAction(t *testing.T) {
 	if action, args, err := parseTownAction(strings.Fields("go into the crate")); err != nil || action != simulation.ActionGoInto || args.Target != "town/crate" {
 		t.Errorf("go into the crate produced %q %+v, %v", action, args, err)
 	}
-	for _, line := range []string{"rest baker", "wait twice", "open the", "pick", "pick up", "discreetly", "quietly take the", "quietly open crate", "go northeast", "east twice", "put spoon", "put the in crate", "put spoon in", "enter the crate", "dance"} {
+	if action, args, err := parseTownAction(strings.Fields("enter the crate")); err != nil || action != simulation.ActionGoInto || args.Target != "town/crate" {
+		t.Errorf("enter the crate produced %q %+v, %v", action, args, err)
+	}
+	for _, line := range []string{"rest baker", "wait twice", "open the", "pick", "pick up", "discreetly", "quietly take the", "quietly open crate", "go northeast", "east twice", "put spoon", "put the in crate", "put spoon in", "dance"} {
 		if _, _, err := parseTownAction(strings.Fields(line)); err == nil {
 			t.Errorf("accepted malformed command %q", line)
 		}

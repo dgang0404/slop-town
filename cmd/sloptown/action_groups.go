@@ -47,8 +47,17 @@ func groupActions(options []simulation.ActionOption, scene simulation.Scene) ([]
 	}
 	targets := map[string]*listedTarget{}
 	var order []string
+	into := map[string]bool{}
+	for _, option := range options {
+		if place, ok := strings.CutPrefix(sceneCommand(option, scene), "go into "); ok {
+			into[place] = true
+		}
+	}
 	for _, option := range options {
 		command := sceneCommand(option, scene)
+		if place, ok := strings.CutPrefix(command, "enter "); ok && into[place] {
+			continue // The same walk, told once.
+		}
 		full := noted(command, scene.WorkBench)
 		every = append(every, full)
 		name := option.Args.Target

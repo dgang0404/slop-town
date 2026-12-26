@@ -50,5 +50,5 @@ func freeAction(line string) bool {
 	if command, _ := sightingQuery(line); command != "" {
 		return true
 	}
-	return strings.HasPrefix(line, "how to play")
+	return strings.HasPrefix(line, "how to play") || strings.HasPrefix(line, "help ")
 }
