@@ -31,7 +31,7 @@ func (b *Town) worthTelling(e NotebookEntry) bool {
 		return true
 	}
 	switch e.Action {
-	case SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial, SightBody, ActionHide, SightBugCatch:
+	case SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial, SightBody, ActionHide, SightBugCatch, SightCabinetBest:
 		return true
 	}
 	return false

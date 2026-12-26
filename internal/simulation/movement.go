@@ -110,6 +110,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	if kind := action.Hobby(); kind != "" {
 		return b.planHobby(view.ObserverID, actor, p, kind)
 	}
+	if moves, ok := strings.CutPrefix(args.Body, "score"); action == ActionCabinet && ok && (moves == "" || moves[0] == ' ') && actor.Cabinet != nil {
+		return b.planCabinetScore(view.ObserverID, moves) // The end of a go on the cabinet (job_cabinet.go); once it's in, the go carries on.
+	}
 	if effect, ok := b.busyMinute(view.ObserverID, action); ok {
 		return effect, nil
 	}

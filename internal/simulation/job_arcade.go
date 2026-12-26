@@ -57,18 +57,24 @@ func (b *Town) JobArcadeGames() []JobArcadeGame {
 
 // JobPractice is one practice game in progress.
 type JobPractice struct {
-	town  *Town
-	entry jobArcadeEntry
-	duty  catalog.Duty
-	words catalog.TaskWords
-	Over  bool // Finished, or left.
-	Die   int  // What the finished game stands for, 1 to 20.
+	town   *Town
+	entry  jobArcadeEntry
+	duty   catalog.Duty
+	words  catalog.TaskWords
+	Over   bool     // Finished, or left.
+	Die    int      // What the finished game stands for, 1 to 20.
+	Played []string // The moves played, in order (job_cabinet.go replays them for a score).
 }
 
 // PracticeJobGame starts a practice game by its key at a difficulty (0
 // easy, 1 medium, 2 hard), the round-th of the session so each board is
 // new, and gives its opening.
 func (b *Town) PracticeJobGame(key string, tier, round int) (*JobPractice, string, error) {
+	return b.practiceAt(key, tier, b.now+int64(round)*minutesPerDay*7) // A fresh board each round.
+}
+
+// practiceAt starts a game whose board is the one for this minute.
+func (b *Town) practiceAt(key string, tier int, now int64) (*JobPractice, string, error) {
 	i := slices.IndexFunc(jobArcadeEntries, func(g jobArcadeEntry) bool { return g.key == key })
 	if i < 0 {
 		return nil, "", fmt.Errorf("no job game called %q", key)
@@ -77,7 +83,7 @@ func (b *Town) PracticeJobGame(key string, tier, round int) (*JobPractice, strin
 	practice := *b // A copy: only the player's game changes, in its own copy of the people.
 	practice.Entities = maps.Clone(b.Entities)
 	practice.practiceTier = min(max(tier, 0), 2) + 1
-	practice.now = b.now + int64(round)*minutesPerDay*7 // A fresh board each round.
+	practice.now = now
 	p := &JobPractice{town: &practice, entry: g}
 	p.duty = catalog.Duty{Action: g.task, Kind: g.kind}
 	p.words = catalog.TaskWords{Verb: g.verb, Thing: g.thing}
@@ -186,6 +192,7 @@ func (p *JobPractice) Move(move string) string {
 	}
 	id := p.town.playerID()
 	e := p.town.Entities[id]
+	p.Played = append(p.Played, move)
 	die, prompt, said, _ := p.town.jobGameTurn(id, &e, p.duty, p.words, move)
 	p.town.Entities[id] = e
 	if die > 0 {

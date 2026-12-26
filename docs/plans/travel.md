@@ -174,3 +174,8 @@ Step 12 ([roadmap](roadmap.md)), with the edge of town's wood, quarry, mine and 
 - **Tiredness and fitness.** A hike tires by endurance, as running does, and grows it with practice. Rain, mud and frost make it harder.
 - **Getting lost.** On harder levels or in fog, a hiker can lose the path for a while, by a check with their carefulness and how well they know the way.
 The same for townsfolk: the active and outdoorsy hike on their days off ([follow-ups](follow-ups.md)).
+
+**How the edge of town is laid out (owner, 25 December 2026, by the question tool):**
+- **A trail out of town.** A path leads off the street's far end into an outdoor area of its own, with the seed's sites spaced along it, so a hike is really walked, minute by minute, with the wildlife, weather and getting lost on the way. Item 3's farms and allotments can join the same trail.
+- **Workers now, gathering later.** Each site has its staff, shifts, moments and a job game, like the other new places. Felling, quarrying and the materials they give wait for step 13 ([gathering](gathering.md)).
+- **Why the town is cut off shapes the sites.** Each reason the town is closed in allows some sites and rules out others (an island has a shore and a wood and no mine; a crater town may have a quarry in its walls), and the trail ends at the town's boundary: the wall, the shore, the valley's sides.

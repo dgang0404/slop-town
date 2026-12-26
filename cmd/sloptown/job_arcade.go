@@ -25,18 +25,31 @@ type jobArcade struct {
 	tier     int
 	round    int
 	cabinet  bool // A go on the cabinet at the arcade: one game, then it closes.
+	scored   bool // The cabinet's game is over and its moves were handed in.
 }
 
 // openCabinet starts a go on the arcade's job cabinet, already paid for: the
-// same game window as practice, for one game.
-func openCabinet(town *simulation.Town, difficulty, key string, out io.Writer) *jobArcade {
-	a := openJobArcade(town, difficulty)
-	a.cabinet = true
-	a.start(key, out)
-	if a.practice == nil {
+// same game window as practice, for one game, at the cabinet's own setting
+// and on the board for the minute the coin went in.
+func openCabinet(town *simulation.Town, out io.Writer) *jobArcade {
+	p, opening, err := town.CabinetGame()
+	if err != nil {
 		return nil
 	}
+	a := &jobArcade{town: town, practice: p, cabinet: true}
+	fmt.Fprintln(out, opening)
+	a.show(out)
 	return a
+}
+
+// cabinetMoves are the moves of the cabinet's game, once, when it's over:
+// the town plays them again for the score (job_cabinet.go).
+func (a *jobArcade) cabinetMoves() (string, bool) {
+	if !a.cabinet || a.scored || a.practice == nil || !a.practice.Over {
+		return "", false
+	}
+	a.scored = true
+	return strings.Join(a.practice.Played, " "), true
 }
 
 func openJobArcade(town *simulation.Town, difficulty string) *jobArcade {
@@ -80,8 +93,7 @@ func (a *jobArcade) handle(line string, out io.Writer) bool {
 	fmt.Fprintln(out, said)
 	a.show(out)
 	if a.practice.Over && a.cabinet {
-		fmt.Fprintf(out, "The cabinet's game is over. That stands for a roll of %d.\n", a.practice.Die)
-		return true
+		return true // Its score comes from the town (play.go).
 	}
 	if a.practice.Over {
 		fmt.Fprintf(out, "That game stands for a roll of %d. Type a number for another game, back for the list, or leave.\n", a.practice.Die)

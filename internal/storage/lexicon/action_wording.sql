@@ -2349,3 +2349,21 @@ INSERT INTO pattern VALUES
  ('long-stop-playing','You {~l_stop} playing.'),
  ('cabinet-command-note','play a job''s game on the cabinet at the arcade, for a coin');
 INSERT INTO command_hint(prefix,hint) SELECT 'cabinet',body FROM pattern WHERE id='cabinet-command-note';
+
+-- The cabinet's high scores (job_cabinet.go).
+INSERT INTO pattern VALUES
+ ('cabinet-score','{~cab_score_said} {points}.'),
+ ('words-cab_score_said','The cabinet gives you|The screen shows|Your score comes up:|The cabinet tots it up:|The score reads'),
+ ('cabinet-first','{~cab_first_said}'),
+ ('words-cab_first_said','Yours is the first score on the board for {game}.|Your initials are the first on the board for {game}.|The board for {game} was empty: yours is the first score on it.'),
+ ('cabinet-best','{~cab_best_said}'),
+ ('words-cab_best_said','That''s the best on the board for {game}.|That puts you at the top of the board for {game}.|Nobody has done better at {game} on this cabinet.|Your initials go up at the top of the board for {game}.'),
+ ('cabinet-place','{~cab_place_said}'),
+ ('words-cab_place_said','That puts you {place} on the board.|Your initials go up {place} on the board.|That''s good enough to come {place} on the board.'),
+ ('cabinet-off-board','{~cab_off_said}'),
+ ('words-cab_off_said','It isn''t enough for the board.|The board''s scores are all higher.|It falls short of the board.'),
+ ('cabinet-board','The board for {game} reads {scores}.'),
+ ('fail-cabinet-score','You haven''t a go on the cabinet to score.'),
+ ('fail-cabinet-unfinished','The cabinet''s game isn''t over yet.'),
+ ('observed-cabinet-best','{who} {~cab_top_seen}'),
+ ('words-cab_top_seen','top the board on the arcade''s cabinet|get the best score on the cabinet at the arcade|put their initials at the top of the cabinet''s board');

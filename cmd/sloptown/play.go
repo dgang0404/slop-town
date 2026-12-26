@@ -174,7 +174,17 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(typed)), " "), ".")
 		if arcade != nil {
-			if arcade.handle(line, out) {
+			closed := arcade.handle(line, out)
+			if moves, ok := arcade.cabinetMoves(); ok { // The cabinet's game is over: hand in its moves for the score.
+				score, _, err := s.command(simulation.ActionCabinet, simulation.ActionArgs{Body: "score " + moves}, last)
+				if err != nil {
+					return err
+				}
+				if _, err := s.execute(score); err != nil { // Its message is shown as any turn's is.
+					return err
+				}
+			}
+			if closed {
 				arcade = nil
 			}
 			continue
@@ -716,10 +726,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		if result.Status == "accepted" {
 			s.showGameWindow(out, cmd.Args.Body == "auto") // game_window.go
 		}
-		if result.Status == "accepted" && cmd.Action == simulation.ActionCabinet { // A go on the job cabinet (job_arcade.go).
+		if result.Status == "accepted" && cmd.Action == simulation.ActionCabinet && !strings.HasPrefix(cmd.Args.Body, "score") { // A go on the job cabinet (job_arcade.go).
 			if town := sessionTown(s); town != nil {
-				scene, _ := s.observe()
-				arcade = openCabinet(town, scene.Difficulty, cmd.Args.Body, out)
+				arcade = openCabinet(town, out)
 			}
 		}
 		if result.Status == "accepted" && cmd.Action == simulation.ActionSpeak {

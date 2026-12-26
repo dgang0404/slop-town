@@ -9,6 +9,8 @@ Owner, 16 December 2026. Not built: the places (the wood, quarry, mine and clay 
 - **Who gathers:** workers and anyone. Woodcutters, quarrymen and miners are jobs; anyone, the player included, can also gather a little for their own making, where it's allowed.
 - **When:** with the shared systems for mods (roadmap step 13), alongside materials and crafting recipes as data. The places themselves (a wood, a quarry, a mine, a clay pit) are added with new places (step 12).
 
+- **Step 12's part (owner, 25 December 2026, by the question tool):** the sites lie along a trail out of town, with workers, shifts and everyday work now; the gathering task and its materials stay step 13's. Why the town is cut off decides which sites it has ([travel](travel.md#hiking-owner-24-december-2026)).
+
 ## What a town can gather
 
 Each by the seed, only where the land, climate and era fit, and named for the setting (a colony's mine is an ore dig):

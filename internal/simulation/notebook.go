@@ -262,6 +262,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.Entities[effect.entityID] = effect.entity
 		b.payCabinet(*event) // job_cabinet.go
 		effect.entity = b.Entities[event.ActorID]
+	case "cabinet_scored":
+		b.recordCabinetScore(*event) // job_cabinet.go
 	case "funeral_certify", "funeral_prepare", "funeral_sign":
 		effect.entity = b.finishFuneralRequest(*event)
 	case "job_left":
@@ -644,6 +646,11 @@ func (b *Town) recordWitnesses(event Event) {
 			return
 		}
 		entry.Action = SightBugCatch // bug_catches.go
+	case "cabinet_scored":
+		if event.Payload.Value != 1 {
+			return // Only topping the board is worth a look.
+		}
+		entry.Action = SightCabinetBest // job_cabinet.go
 	case "actor_hid":
 		entry.Action = ActionHide // The witness sees the actor duck before cover blocks the view.
 	case "plant_harvested":
@@ -949,7 +956,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				introduced[e.Subject] = true
 			case ActionGoOut, ActionGoHome, ActionMove:
 				// Checked by validClueNote.
-			case ActionRest, SightBugCatch:
+			case ActionRest, SightBugCatch, SightCabinetBest:
 				if e.Target != "" {
 					return fmt.Errorf("unexpected target in a rest or bug-catch sighting")
 				}

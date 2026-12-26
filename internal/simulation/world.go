@@ -87,6 +87,7 @@ type SpatialEntity struct {
 	BugSearches         int               `json:",omitempty"`
 	Garden              *HomeGarden       `json:",omitempty"`
 	Collecting          *BugCatch         `json:",omitempty"`
+	Cabinet             *CabinetGo        `json:",omitempty"` // A go on the arcade's job cabinet, until its score is in (job_cabinet.go).
 	BugsFound           []string          `json:",omitempty"` // The town's bugs this person has found, by ID, first find first.
 	CricketSessions     int               `json:",omitempty"`
 	CricketTick         int64             `json:",omitempty"`
@@ -420,25 +421,26 @@ type Town struct {
 	Seed                 int64
 	GeneratorVersion     int
 	ContentVersion       int
-	Cells                [][]TownCell            // Rows north to south; roomHeight rows, and more for a town's street.
-	Home                 *Home                   `json:",omitempty"` // The player's place to live, on a floor of its own.
-	Quests               []Quest                 `json:",omitempty"` // Residents' requests and what they give back.
-	Content              *TownContent            `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
-	Names                *NameLists              `json:",omitempty"` // The word store's townsfolk names, when no pack set them (town.go).
-	Town                 string                  `json:",omitempty"` // The size of town the player chose: village, town or custom.
-	Population           int                     `json:",omitempty"` // How many residents live in town, the four included.
-	Homes                []Home                  `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
-	Street               string                  `json:",omitempty"` // The ID of the street's name, from the street names list.
-	Businesses           []Business              `json:",omitempty"` // The town's businesses besides the workplace.
-	WorkplaceMoney       int64                   `json:",omitempty"` // The workplace's own money (money.go).
-	Pence                bool                    `json:",omitempty"` // Sums are kept in pence or cents (money.go, cents and pence).
-	WaresMade            int64                   `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
-	ShoppedDay           map[string]int64        `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
-	FedDay               map[string]int64        `json:",omitempty"` // The day after someone's last free meal (shops.go).
-	Debts                []Debt                  `json:",omitempty"` // Money lent and not yet paid back (loans.go).
-	Purposes             []Purpose               `json:",omitempty"` // What the town is secretly about (purposes.go).
-	WorkplaceWentWithout int64                   `json:",omitempty"` // The last day the workplace's own delivery didn't come (supply_chains.go).
-	kindCache            map[EntityKind][]string // Doors' and containers' IDs (observation.go); not saved.
+	Cells                [][]TownCell              // Rows north to south; roomHeight rows, and more for a town's street.
+	Home                 *Home                     `json:",omitempty"` // The player's place to live, on a floor of its own.
+	Quests               []Quest                   `json:",omitempty"` // Residents' requests and what they give back.
+	Content              *TownContent              `json:",omitempty"` // Lists changed by content packs, and the packs. Nil is the base game's.
+	Names                *NameLists                `json:",omitempty"` // The word store's townsfolk names, when no pack set them (town.go).
+	Town                 string                    `json:",omitempty"` // The size of town the player chose: village, town or custom.
+	Population           int                       `json:",omitempty"` // How many residents live in town, the four included.
+	Homes                []Home                    `json:",omitempty"` // The townsfolk's homes, in order: the nth belongs to townsfolk-n.
+	Street               string                    `json:",omitempty"` // The ID of the street's name, from the street names list.
+	Businesses           []Business                `json:",omitempty"` // The town's businesses besides the workplace.
+	WorkplaceMoney       int64                     `json:",omitempty"` // The workplace's own money (money.go).
+	Pence                bool                      `json:",omitempty"` // Sums are kept in pence or cents (money.go, cents and pence).
+	WaresMade            int64                     `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
+	ShoppedDay           map[string]int64          `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
+	FedDay               map[string]int64          `json:",omitempty"` // The day after someone's last free meal (shops.go).
+	Debts                []Debt                    `json:",omitempty"` // Money lent and not yet paid back (loans.go).
+	CabinetScores        map[string][]CabinetScore `json:",omitempty"` // Each arcade's board of best scores, by floor and game (job_cabinet.go).
+	Purposes             []Purpose                 `json:",omitempty"` // What the town is secretly about (purposes.go).
+	WorkplaceWentWithout int64                     `json:",omitempty"` // The last day the workplace's own delivery didn't come (supply_chains.go).
+	kindCache            map[EntityKind][]string   // Doors' and containers' IDs (observation.go); not saved.
 	kindCacheKey         kindCacheKey
 	floorCache           map[EntityKind]map[string][]string // Doors and containers on each floor (observation.go); not saved.
 	floorCacheKey        kindCacheKey

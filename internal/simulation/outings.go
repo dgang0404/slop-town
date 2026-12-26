@@ -693,6 +693,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if place := b.flowerErrand(id, tick); place != "" {
 		return place
 	}
+	if place := b.cabinetErrand(id, tick); place != "" {
+		return place // A go on the arcade's cabinet (job_cabinet.go).
+	}
 	start := b.ClockMinute(tick)
 	type option struct {
 		place string

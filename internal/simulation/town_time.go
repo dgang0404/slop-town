@@ -226,6 +226,9 @@ func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, 
 	if actor.BusyWith == "" || actor.BusyUntil <= tick {
 		return busy, false, ""
 	}
+	if action == ActionCabinet && !busy {
+		return busy, false, "" // The coin's in: the game window opens before the go's minutes pass (job_cabinet.go).
+	}
 	if addressed {
 		if _, ok := b.extraActivity(action); ok {
 			return busy, false, ""
