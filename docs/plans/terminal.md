@@ -121,6 +121,12 @@ From the owner's test:
 
 Checked in headless Chrome at both widths: after `quit` on the page, no requests at all in the next ten seconds.
 
+**Leaving says it's saved** (owner, 26 December 2026: "quiting in the game needs to be better … when u quit it needs to say somthing about how your save is saved"):
+- **Save and quit** stands at the top right of the page, on every level. It says the game is already saved, right up to now, and offers Quit or Keep playing.
+- After it, or after `quit` typed on the page or in the terminal, the whole page says "Your game is saved", that it can be closed, and how to go on next time. The terminal says the same as it closes. The game now waits a moment for an open page to hear that it's over.
+- A town started without a save file (a developer's visit) says instead that it isn't kept.
+- "quit game" leaves from anywhere, the job arcade included, where a bare `quit` doesn't (`quit.go`, `TestLeavingSaysItsSaved`, `TestAnOpenPageHearsTheEnd`).
+
 
 ## Menus in levels, for two keys and a screen reader (13 December 2026)
 

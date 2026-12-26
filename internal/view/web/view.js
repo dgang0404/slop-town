@@ -16,7 +16,7 @@ async function request(path, options) {
   if (!response.ok) {
     const err = new Error((await response.text()).trim() || "Could not read your view.");
     err.status = response.status;
-    if (response.status === 410) endGame("The game has ended. Start a new game in the terminal, then reload this page.");
+    if (response.status === 410) leftGame();
     throw err;
   }
   return response;
@@ -34,6 +34,39 @@ function endGame(message) {
   wake();
   for (const item of document.querySelectorAll("#command-form input, #command-form button, .pad button, #go-home, #end-talk, #actions :is(button, select), #conversation button")) item.disabled = true;
 }
+
+// Leaving, by the button, by typing quit here or in the terminal: a page
+// that says plainly whether the game is kept (owner, 26 December 2026).
+let saved = false;
+function leftGame() {
+  if (gameEnded) return;
+  endGame("");
+  for (const box of document.querySelectorAll("dialog[open]")) box.close();
+  el("left-title").textContent = saved ? "Your game is saved" : "You've left the game";
+  el("left-text").textContent = (saved ? "Everything is kept, right up to now. " : "") +
+    "You can close this page. To play again, start Slop Town again" + (saved ? " and carry on from here." : ".");
+  el("left").hidden = false;
+  el("left-title").focus();
+}
+el("leave").onclick = () => {
+  el("leave-text").textContent = saved
+    ? "Your game is already saved, right up to now. You can carry on from here next time."
+    : "This town has no save file, so leaving is the end of it.";
+  el("leave-error").textContent = "";
+  el("leave-dialog").showModal();
+};
+el("leave-no").onclick = () => el("leave-dialog").close();
+el("leave-yes").onclick = async () => {
+  el("leave-yes").disabled = true;
+  try {
+    await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify("quit game")});
+    leftGame();
+  } catch (err) {
+    if (!gameEnded) el("leave-error").textContent = "That didn't go through, so you're still playing. " + err.message;
+  } finally {
+    el("leave-yes").disabled = false;
+  }
+};
 
 function sprite(key) {
   const tile = tileset.tiles[key];
@@ -542,6 +575,8 @@ function drawGame(game) {
 
 function draw(view) {
   drawWindow(view);
+  if (filledAt !== null && filledAt !== view.turns) clearFill(); // Things have moved on since that click.
+  document.querySelector("main").classList.toggle("no-menu", !!view.no_menu && !!view.terminal);
   const location = view.text.split("\n", 1)[0];
   // A village observation may just say "the street". Its plan names that one street.
   const street = view.place === "street" && view.plan?.streets?.length === 1 ? view.plan.streets[0].name : "";
@@ -575,8 +610,6 @@ function draw(view) {
     const stairs = (observed.things || []).find(t => t.kind === "stairs");
     if (stairs && hasTerminal && !here) {
       // From further off, the stairs offer both: walk up (or down), or walk
-  if (filledAt !== null && filledAt !== view.turns) clearFill(); // Things have moved on since that click.
-  document.querySelector("main").classList.toggle("no-menu", !!view.no_menu && !!view.terminal);
       // over to them (owner, 23 December 2026).
       cell.classList.add("closer");
       cell.title = stairs.name + ": click to walk " + stairs.detail + " or over";
@@ -600,6 +633,10 @@ function draw(view) {
       cell.onclick = () => { if (!blocked() && !actDialog.open) fillCommand(look, [{label: "go out // step outside", value: "go out"}]); };
     } else if (observed.building) buildingClick(view, cell, observed.building);
   }));
+  for (const b of view.beyond || []) { // Fronts and roofs past the street's own squares.
+    const cell = cellAt(b.x, b.y);
+    if (cell && hasTerminal) buildingClick(view, cell, b);
+  }
   centerPlayer();
   drawYou(view);
   const paragraphs = [];
@@ -615,6 +652,17 @@ function draw(view) {
   }
   el("observation").replaceChildren(...paragraphs);
   el("observation").scrollTop = 0;
+}
+
+// A house or shop is clicked as its front door is.
+function buildingClick(view, cell, building) {
+  let look;
+  view.squares.forEach((row, y) => row.forEach((s, x) => {
+    if ((s.things || []).some(t => t.ref === building.door)) look = (view.looks || []).find(l => l.x === x && l.y === y);
+  }));
+  if (!look) return;
+  cell.classList.add("closer");
+  cell.onclick = () => { if (!blocked() && !actDialog.open) fillCommand(look); };
 }
 
 // The mouse: resting on a square says what's plainly there, in one line that's
@@ -633,10 +681,6 @@ function mouseOverMap(rows, looks) {
       if (event.pointerType !== "mouse") return;
       clearTimeout(resting);
       resting = setTimeout(() => { line.textContent = look.text; line.hidden = false; }, 500);
-  for (const b of view.beyond || []) { // Fronts and roofs past the street's own squares.
-    const cell = cellAt(b.x, b.y);
-    if (cell && hasTerminal) buildingClick(view, cell, b);
-  }
     };
     cell.onpointerleave = () => { clearTimeout(resting); line.hidden = true; };
     if (hasTerminal && look.things?.length) {
@@ -654,17 +698,6 @@ function mouseOverMap(rows, looks) {
       // Several things share the square, so ask which. Asking costs nothing.
       actReply.textContent = "";
       actLevel("Look closer at", []);
-// A house or shop is clicked as its front door is.
-function buildingClick(view, cell, building) {
-  let look;
-  view.squares.forEach((row, y) => row.forEach((s, x) => {
-    if ((s.things || []).some(t => t.ref === building.door)) look = (view.looks || []).find(l => l.x === x && l.y === y);
-  }));
-  if (!look) return;
-  cell.classList.add("closer");
-  cell.onclick = () => { if (!blocked() && !actDialog.open) fillCommand(look); };
-}
-
       for (const c of closer) {
         const button = document.createElement("button");
         button.textContent = [c.tag, c.label].filter(Boolean).join(" ");
@@ -974,6 +1007,10 @@ async function submit(turn) {
   const journey = ["approach","go_into","go_home"].includes(turn.key);
   el("retry").hidden = true;
   el("keep-going").hidden = true;
+  // Where they can be reached: on the map when the panel beside it is away.
+  const away = lastView?.no_menu || document.querySelector("main").classList.contains("big-map") && !el("play").offsetParent;
+  if (away) el("walk-bar").append(el("stop"), el("keep-going"));
+  else el("talk-reply").before(el("stop"), el("keep-going"));
   el("stop").hidden = !journey;
   try {
     while (true) {
@@ -1007,10 +1044,6 @@ async function submit(turn) {
     el("stop").hidden = true;
   }
   if (paused) { // Stopped for something on the way: go on, or stay (owner, 23 December 2026).
-  // Where they can be reached: on the map when the panel beside it is away.
-  const away = lastView?.no_menu || document.querySelector("main").classList.contains("big-map") && !el("play").offsetParent;
-  if (away) el("walk-bar").append(el("stop"), el("keep-going"));
-  else el("talk-reply").before(el("stop"), el("keep-going"));
     el("keep-going").hidden = false;
     el("keep-going").onclick = () => { el("keep-going").hidden = true; startTurn(turn.key, turn.target, undefined, turn.label); };
   }
@@ -1020,6 +1053,8 @@ async function submit(turn) {
 // The square picked on the map, to walk to with Enter.
 let chosen = null;
 function pickSquare(x, y) {
+  fills++;
+  clearFill(); // Whatever was clicked before is let go.
   chosen = {x, y, floor: lastView?.you?.FloorID};
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   cellAt(x, y)?.classList.add("chosen");
@@ -1034,6 +1069,26 @@ let filledAt = null; // The turn a click filled the box on, while it's still the
 function clearFill() {
   filledAt = null;
   const input = el("command");
+  if (menu && menu[menuAt] && input.value === menu[menuAt].label) {
+    input.value = "";
+    stopBrowsing();
+  }
+  if (!chosen) mapHint("");
+}
+// What someone clicking most likely wants comes first: a word with a person,
+// the way into a place, then the rest as the menu has it. A closer look, and a
+// fight, are never the first thing Enter does if there's anything else.
+function likely(choice) {
+  const order = [/^talk to /, /^(go into|enter|go home|go out)\b/, /^introduce yourself/, /^(open|take|pick up) /, /^(go to the|wash)\b/i];
+  const at = order.findIndex(o => o.test(choice.value || choice.label));
+  if (at >= 0) return at;
+  return /^attack /.test(choice.value || choice.label) ? 9 : /^examine /.test(choice.value || "") ? 7 : /^discreetly /.test(choice.value || "") ? 8 : 6;
+}
+const bareWords = words => (words || "").toLowerCase().replace(/\bthe /g, "");
+let fills = 0; // Of clicks close together, only the last fills the box.
+async function fillCommand(look, first = []) {
+  const input = el("command"), mine = ++fills;
+  clearFill();
   let tree = [];
   try {
     tree = await (await request("/menu")).json();
@@ -1060,8 +1115,14 @@ function clearFill() {
   if (look.things.includes("you")) add(aboutThings(tree, ["you"]).flatMap(a => a.items));
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   chosen = null;
+  if (!choices.length) {
+    clearFill();
+    mapHint("There's nothing to do with that just now.");
+    return;
+  }
   menu = choices, menuAt = 0, menuUp = [];
   draft = "";
+  filledAt = turns;
   sayChoice(input);
   input.focus({preventScroll: true});
   input.select();
@@ -1069,8 +1130,6 @@ function clearFill() {
 }
 // mapHint shows a line under the map, or hides it with none.
 function mapHint(text) {
-  fills++;
-  clearFill(); // Whatever was clicked before is let go.
   const hint = el("map-hint");
   if (!hint) return;
   hint.textContent = text || "";
@@ -1083,26 +1142,6 @@ function walkToSquare(x, y, label = "walk over there", mark = false) {
     // The square walked to stays outlined until they get there (owner, 26
     // December 2026).
     chosen = {x, y, floor: lastView?.you?.FloorID, walking: true};
-  if (menu && menu[menuAt] && input.value === menu[menuAt].label) {
-    input.value = "";
-    stopBrowsing();
-  }
-  if (!chosen) mapHint("");
-}
-// What someone clicking most likely wants comes first: a word with a person,
-// the way into a place, then the rest as the menu has it. A closer look, and a
-// fight, are never the first thing Enter does if there's anything else.
-function likely(choice) {
-  const order = [/^talk to /, /^(go into|enter|go home|go out)\b/, /^introduce yourself/, /^(open|take|pick up) /, /^(go to the|wash)\b/i];
-  const at = order.findIndex(o => o.test(choice.value || choice.label));
-  if (at >= 0) return at;
-  return /^attack /.test(choice.value || choice.label) ? 9 : /^examine /.test(choice.value || "") ? 7 : /^discreetly /.test(choice.value || "") ? 8 : 6;
-}
-const bareWords = words => (words || "").toLowerCase().replace(/\bthe /g, "");
-let fills = 0; // Of clicks close together, only the last fills the box.
-async function fillCommand(look, first = []) {
-  const input = el("command"), mine = ++fills;
-  clearFill();
     for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
     cellAt(x, y)?.classList.add("chosen");
   }
@@ -1115,14 +1154,8 @@ function stairsChoice(x, y, stairs) {
   for (const [label, press] of [[way, async () => {
     await walkToSquare(x, y, "walk to the " + stairs.name);
     const you = lastView?.you;
-  if (!choices.length) {
-    clearFill();
-    mapHint("There's nothing to do with that just now.");
-    return;
-  }
     if (you && you.X === x && you.Y === y) run(stairs.detail);
   }], ["Walk over", () => walkToSquare(x, y, "walk to the " + stairs.name)]]) {
-  filledAt = turns;
     const button = document.createElement("button");
     button.textContent = label;
     button.onclick = () => { actDialog.close(); press(); };
@@ -1420,6 +1453,7 @@ el("all-commands").onclick = async () => {
 };
 el("field").addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target.closest("button")) return;
   if (event.key === "Enter" && chosen && !blocked() && !actDialog.open) { event.preventDefault(); walkToSquare(chosen.x, chosen.y, "walk over there", true); return; }
   if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(-1); }
   if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(1); }
@@ -1453,7 +1487,6 @@ el("scrollback").onscroll = event => {
 };
 new ResizeObserver(followEnd).observe(el("scrollback"));
 
-  if (event.target.closest("button")) return;
 // The font, text size and tips chosen in Settings (cmd/sloptown/font.go, tips.go).
 const tipped = [...document.querySelectorAll("[title]")].map(button => [button, button.title]);
 async function applyStyle() {
@@ -1526,39 +1559,6 @@ function appendTranscript(log, text) {
   log.append(unfinished);
 }
 
-let transcriptEnd = 0;
-async function readTerminal() {
-  const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
-  const log = el("scrollback");
-  if (chunk.reset) log.replaceChildren();
-  if (chunk.text) appendTranscript(log, chunk.text);
-  if (!transcriptEnd) following = true;
-  if (chunk.text) followEnd();
-  transcriptEnd = chunk.end;
-  return chunk.text !== "";
-}
-
-const history = [];
-let historyAt = 0, draft = "";
-// Up and Down browse the choices the game offers at its prompt now, as in the
-// terminal, and Enter sends the one shown; Esc goes back to typing. With no
-// choices to offer, they step through the commands sent before
-// (docs/plans/terminal.md, step 2).
-// The menu is a tree, as in the terminal: Enter on a kind ("People…")
-// opens it, "back" or Esc goes up a level, and Enter on a command sends it.
-// Where the player is in it is said aloud to a screen reader.
-let menu = null, menuAt = -1, menuUp = [];
-const goesBack = choice => choice.value === "back" || choice.label === "back" && !choice.value;
-function stopBrowsing() { menu = null; menuAt = -1; menuUp = []; }
-function sayChoice(input) {
-  input.value = menu[menuAt].label;
-  el("menu-say").textContent = `${menu[menuAt].label}, ${menuAt + 1} of ${menu.length}`;
-}
-function openChoice(input) {
-  const choice = menu && menu[menuAt];
-  if (!choice || input.value !== choice.label) return false;
-  if (choice.ask) { // Typed the rest of the way.
-    stopBrowsing();
 // The numbered lines of the question open now can be clicked, not only typed
 // (owner, 26 December 2026: "I like the links in the terminal"). Only a number
 // the game would take this moment is a link, and an older list's stop being.
@@ -1607,6 +1607,41 @@ const lineOf = number => {
   return text;
 };
 
+let transcriptEnd = 0;
+async function readTerminal() {
+  const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
+  const log = el("scrollback");
+  if (chunk.reset) log.replaceChildren();
+  if (chunk.text) appendTranscript(log, chunk.text);
+  if (!transcriptEnd) following = true;
+  if (chunk.text) followEnd();
+  transcriptEnd = chunk.end;
+  if (chunk.text && !starting) linkChoices(log);
+  if (chunk.over) leftGame(); // Quit there, or typed here.
+  return chunk.text !== "";
+}
+
+const history = [];
+let historyAt = 0, draft = "";
+// Up and Down browse the choices the game offers at its prompt now, as in the
+// terminal, and Enter sends the one shown; Esc goes back to typing. With no
+// choices to offer, they step through the commands sent before
+// (docs/plans/terminal.md, step 2).
+// The menu is a tree, as in the terminal: Enter on a kind ("People…")
+// opens it, "back" or Esc goes up a level, and Enter on a command sends it.
+// Where the player is in it is said aloud to a screen reader.
+let menu = null, menuAt = -1, menuUp = [];
+const goesBack = choice => choice.value === "back" || choice.label === "back" && !choice.value;
+function stopBrowsing() { menu = null; menuAt = -1; menuUp = []; }
+function sayChoice(input) {
+  input.value = menu[menuAt].label;
+  el("menu-say").textContent = `${menu[menuAt].label}, ${menuAt + 1} of ${menu.length}`;
+}
+function openChoice(input) {
+  const choice = menu && menu[menuAt];
+  if (!choice || input.value !== choice.label) return false;
+  if (choice.ask) { // Typed the rest of the way.
+    stopBrowsing();
     input.value = choice.value;
     el("menu-say").textContent = choice.ask + ", then Enter.";
     return true;
@@ -1775,7 +1810,8 @@ try {
   drawActions(first);
   busy = false;
   el("act").hidden = !first.terminal || !!first.no_menu;
-  el("all-commands").hidden = !first.terminal;
+  el("all-commands").hidden = el("leave").hidden = !first.terminal;
+  saved = !!first.saved;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
   while (!gameEnded) {
     await new Promise(resolve => { wake = resolve; setTimeout(resolve, pause()); });

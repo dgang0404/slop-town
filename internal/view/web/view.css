@@ -54,6 +54,16 @@
 body { margin: 0 auto; max-width: 1800px; height: 100dvh; display: flex; flex-direction: column; padding: 0 clamp(12px, 2vw, 30px) 14px }
 header, .heading { display: flex; align-items: center; justify-content: space-between }
 header { flex: none; padding: 4px 0; gap: 8px; min-height: 28px } /* The game's name is the tab's title, not a banner. */
+.corner { display: flex; gap: 8px; margin-left: auto }
+#leave { padding: 3px 12px; font-size: 13px }
+#leave-dialog { padding: 20px 24px; max-width: min(28rem, 92vw) }
+#leave-dialog p { margin: 12px 0 0; line-height: 1.5 }
+.leave-choices { display: flex; gap: 10px; margin-top: 18px }
+.leave-choices button { min-height: 44px; flex: 1 }
+#left { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; background: var(--bg) }
+#left[hidden] { display: none }
+#left h1 { font: normal clamp(28px, 4vw, 42px) var(--headings); color: var(--amber); margin: 0; outline: none }
+#left p { max-width: 34rem; line-height: 1.6 }
 #show-credits { padding: 3px 10px; font-size: 13px; color: var(--muted); background: none; border-color: var(--button-line) }
 h2, p { margin: 0 }
 h2 { font-family: var(--headings); font-weight: normal }
@@ -161,6 +171,11 @@ dialog::backdrop { background: var(--veil) }
 .cell.void { background: transparent; border-color: transparent }
 .cell.chosen { outline: 3px solid var(--chosen, #f0d070); outline-offset: -3px; box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--chosen, #f0d070) 35%, transparent) } /* Picked: shaded and outlined (owner, 26 December 2026). */
 #map-hint { position: sticky; bottom: 0; margin: 4px 0 0; padding: 6px 10px; background: var(--bg); border: 1px solid var(--chosen, #f0d070); border-radius: 4px; font-size: 14px; text-align: center }
+#walk-bar { position: sticky; bottom: 0; left: 0; display: flex; justify-content: center }
+#walk-bar > button { margin: 4px }
+main.no-menu #do { display: none } /* From hard up the terminal is the menu, so there's no empty box here. */
+.t-pick { cursor: pointer }
+.t-pick:hover, .t-pick:focus-visible { text-decoration: underline dotted; background: var(--button) }
 #minimap-field { flex: 1; min-height: 0; background: var(--deep); padding: 4px }
 #minimap { display: block; width: 100%; height: 100% }
 .plan-street { fill: var(--plan-street) }
@@ -171,11 +186,6 @@ dialog::backdrop { background: var(--veil) }
 .plan-place.field circle { stroke: var(--said) }
 .plan-place text { fill: var(--fg); font-family: sans-serif }
 .plan-place.goes { cursor: pointer }
-#walk-bar { position: sticky; bottom: 0; left: 0; display: flex; justify-content: center }
-#walk-bar > button { margin: 4px }
-main.no-menu #do { display: none } /* From hard up the terminal is the menu, so there's no empty box here. */
-.t-pick { cursor: pointer }
-.t-pick:hover, .t-pick:focus-visible { text-decoration: underline dotted; background: var(--button) }
 #minimap-list { list-style: none; margin: 0; padding: 0 12px 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; max-height: 7rem; overflow-y: auto }
 #minimap-list button { font: inherit; padding: 3px 8px }
 .plan-you { fill: var(--amber); stroke: #fff; stroke-width: 1; animation: plan-pulse 1.6s ease-in-out infinite }

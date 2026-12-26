@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 	"unicode"
 )
 
@@ -21,6 +22,10 @@ type Terminal struct {
 	log   []byte
 	end   int64
 	style Style
+	asked time.Time // When a page last looked for more to print.
+	tell  sync.Once
+	told  chan struct{}     // Closed once a page has heard that the game is over.
+	Saved bool              // The game has a save file, so leaving loses nothing. Set before the page is served.
 	Form  func() *StartForm // What's asked before there's a town (start.go), or nil. Only the input loop touches it.
 }
 
@@ -71,7 +76,34 @@ type MenuItem struct {
 }
 
 func NewTerminal() *Terminal {
-	return &Terminal{Input: make(chan TerminalInput), Done: make(chan struct{})}
+	return &Terminal{Input: make(chan TerminalInput), Done: make(chan struct{}), told: make(chan struct{})}
+}
+
+// End is the game over: it tells an open page, which asks again within the
+// second, so quitting in the terminal shows there too. With no page
+// open there's nobody to wait for.
+func (t *Terminal) End() {
+	close(t.Done)
+	t.mu.Lock()
+	open := time.Since(t.asked) < 3*time.Second
+	t.mu.Unlock()
+	if !open {
+		return
+	}
+	select {
+	case <-t.told:
+	case <-time.After(1500 * time.Millisecond):
+	}
+}
+
+// over reports whether the game has ended, to be told to a page.
+func (t *Terminal) over() bool {
+	select {
+	case <-t.Done:
+		return true
+	default:
+		return false
+	}
 }
 
 // Only game output goes into scrollback. The physical editor draws separately.
@@ -111,7 +143,9 @@ func (t *Terminal) handler(game http.Handler) http.Handler {
 	})
 	mux.HandleFunc("GET /terminal", func(w http.ResponseWriter, r *http.Request) {
 		after, _ := strconv.ParseInt(r.URL.Query().Get("after"), 10, 64)
+		over := t.over()
 		t.mu.Lock()
+		t.asked = time.Now()
 		start := t.end - int64(len(t.log))
 		reset := after < start || after > t.end
 		if reset {
@@ -124,7 +158,11 @@ func (t *Terminal) handler(game http.Handler) http.Handler {
 			Text  string `json:"text"`
 			End   int64  `json:"end"`
 			Reset bool   `json:"reset"`
-		}{text, end, reset})
+			Over  bool   `json:"over,omitempty"` // The game has been left.
+		}{text, end, reset, over})
+		if over {
+			t.tell.Do(func() { close(t.told) })
+		}
 	})
 	mux.HandleFunc("POST /command", func(w http.ResponseWriter, r *http.Request) {
 		var line string

@@ -233,7 +233,7 @@ func (m *mapServer) show(page http.Handler) {
 }
 
 func (m *mapServer) stop() {
-	close(m.terminal.Done)
+	m.terminal.End()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	if err := m.server.Shutdown(ctx); err != nil {
@@ -255,6 +255,7 @@ func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, 
 		}
 		return result, err
 	}
+	s.web.Terminal.Saved = s.kept()
 	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, web: s.web, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, slots: s.braces, clock: s.clock, figure: s.figure, turns: count, read: &mapRead{}}
 	m.show(view.Handler(src, scope, &turns))
 }

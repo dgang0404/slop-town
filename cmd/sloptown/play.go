@@ -92,7 +92,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	if scene, err := s.observe(); err == nil && scene.HomeStory != "" {
 		fmt.Fprintln(out, scene.HomeStory) // Where the story finds you, on the hardest levels.
 	}
-	fmt.Fprintln(out, "Enter one command per line. Ask “What can I do here?” for choices, type “help” for commands or “quit” to leave. Your game saves itself as you go.")
+	fmt.Fprintln(out, "Enter one command per line. Ask “What can I do here?” for choices, type “help” for commands or type “quit” to leave. Your game saves itself as you go.")
 	var cmd townCommand
 	var last string
 	var picker actPicker
@@ -166,6 +166,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			cmd, typed, selectedScene = townCommand{}, "wait", nil
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(typed)), " "), ".")
+		if quits(line, arcade != nil) {
+			s.farewell(out)
+			return nil
+		}
 		if arcade != nil {
 			closed := arcade.handle(line, out)
 			if moves, ok := arcade.cabinetMoves(); ok { // The cabinet's game is over: hand in its moves for the score.
@@ -344,11 +348,11 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			continue
 		}
-		if answer, ok := howToAnswer(line); ok {
+		if answer, ok := helpAnswer(line); ok && cmd.question() == nil {
 			fmt.Fprintln(out, answer)
 			continue
 		}
-		if answer, ok := helpAnswer(line); ok && cmd.question() == nil {
+		if answer, ok := howToAnswer(line); ok {
 			fmt.Fprintln(out, answer)
 			continue
 		}
@@ -386,8 +390,6 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			cmd = townCommand{}
 			fmt.Fprintln(out, "Cancelled.")
 			continue
-		case "quit", "exit":
-			return nil
 		case "scenes", "scenes cut", "scenes full":
 			fmt.Fprintln(out, s.setScenes(line))
 			continue

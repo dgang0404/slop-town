@@ -10,7 +10,7 @@
 <body>
 <header>
   <p id="clock" hidden></p>
-  <button id="show-credits">Credits</button>
+  <span class="corner"><button id="show-credits">Credits</button><button id="leave" aria-haspopup="dialog" hidden>Save and quit</button></span>
 </header>
 <nav class="sections" aria-label="Game panels">
   <button aria-controls="maps" aria-pressed="true">Maps</button>
@@ -99,6 +99,16 @@
     <button>Send</button>
   </form>
 </dialog>
+<dialog id="leave-dialog" aria-labelledby="leave-title">
+  <h2 id="leave-title">Leave the game?</h2>
+  <p id="leave-text"></p>
+  <div class="leave-choices"><button id="leave-yes">Quit</button><button id="leave-no">Keep playing</button></div>
+  <p id="leave-error" role="status"></p>
+</dialog>
+<section id="left" aria-labelledby="left-title" hidden>
+  <h1 id="left-title" tabindex="-1"></h1>
+  <p id="left-text"></p>
+</section>
 <dialog id="credits">
   <form method="dialog" class="dialog-top"><h2>Credits</h2><button>Close</button></form>
   <p id="credit-text"></p>

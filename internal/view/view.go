@@ -56,6 +56,7 @@ type page struct {
 	Game      *simulation.GameBoard       `json:"game,omitempty"`    // The card game the character sits at, for the game window.
 	Things    []simulation.CollectedThing `json:"things,omitempty"`  // What the character has, for the collection viewer in the same window.
 	Figure    int                         `json:"figure,omitempty"`  // The player's own figure on the map, from 1; 0 is the seed's (tile-view.md).
+	Saved     bool                        `json:"saved,omitempty"`   // The game is kept in a save file.
 	NoMenu    bool                        `json:"no_menu,omitempty"` // From hard up, unless kinda: no action menu beside the map, only the terminal.
 }
 
@@ -131,11 +132,11 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 		}
 	}
 	w.Header().Set("Content-Type", "application/json")
-	_, terminal := src.(interface{ Terminal() *Terminal })
+	joined, terminal := src.(interface{ Terminal() *Terminal })
 	json.NewEncoder(w).Encode(page{
 		SquareView: squares, Text: bare.Replace(text), Marked: bare.Replace(marked), Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk, Paused: result.WalkPaused,
-		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Mouse: mouse, Looks: looks, Figure: figure, NoMenu: !scene.QuickCommands,
+		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Mouse: mouse, Looks: looks, Figure: figure, NoMenu: !scene.QuickCommands, Saved: terminal && joined.Terminal() != nil && joined.Terminal().Saved,
 	})
 }
 
