@@ -61,7 +61,7 @@ func TestAWalkIsOneSummary(t *testing.T) {
 		t.Fatal("command handling")
 	} // “noticed” alone opens the latest list, with no number to puzzle over.
 	out.Reset()
-	if !f.open(&out, "noticed") || out.String() != lines[1]+" The baker's jaw is set.\n" {
+	if !f.open(&out, "noticed") || out.String() != lines[0]+"\n"+lines[1]+"\n" { // The last walk's list.
 		t.Fatal(out.String())
 	}
 }
