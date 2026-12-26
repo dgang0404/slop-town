@@ -774,8 +774,8 @@ Shield and mana are the same pool. Starting with 10 shield, three ordinary spell
 | Fire | Double movement speed for 20 seconds |
 | Gas | Fly for 20 seconds where there is headroom |
 | Electric | Teleport up to 100 feet to a clear landing in sight |
-| Water | Try +3 maximum health |
-| Ice | Try +3 maximum shield |
+| Water | Try +3 maximum shield; hits soak the target |
+| Ice | Try +3 maximum shield; hits chill the target |
 | Slop | Full spell strength. Heal slop types and hurt everyone else. |
 
 Both views use these timings and distances. Try 1 point of healing or damage per defensive blast within 15 feet, counting the caster once.
@@ -790,7 +790,8 @@ Both views use these timings and distances. Try 1 point of healing or damage per
   - **Defending as slop** (owner, 22 December 2026). Slop type has no mana and no shield, leaving just its health. Defending as slop gives you back a little health instead, and lets out a **slop blast all around you**, a full circle, which is an attack as well: it hurts whoever in it isn't slop type, and heals whoever is. See the blast values above.
   - **Slop heals slop, any time** (owner, 22 December 2026, by the question tool): players and townsfolk can switch to slop to recover health. Slop-type players can defend, or **shoot each other** (a little faster: a healing shot restores 1 more than its damage), to heal back up, in a fight or after it, and creatures with slop magic heal one another the same way. That gives a slop-type fighter a way back to full health while exposed.
 - **Cooldowns on powers and on low mana** (owner, 22 December 2026): The active power (gas flight, fire speed or electric teleport) has a **4-second cooldown**, and so does **slop's defend**, its heal and its blast. The blast reaches **15 feet all round** and hits everyone and everything in it, as above: it hurts whoever isn't slop type and heals whoever is. Running low lifts the cooldown, by the same thinking as switching kinds: **gas, fire and electric** use their power with no cooldown at **30% mana or below**, and **slop** defends with none at **10% health or below** (slop has no mana).
-  - **Water and ice have no active power:** their gift is always on (more health for water, more shield for ice). Instead, **their attacks do more damage when mana runs low**: water's at **30% mana or below**, ice's at **40% or below**.
+  - **Water and ice have no active power:** their gift is always on. Instead, **their attacks do more damage when mana runs low**: water's at **30% mana or below**, ice's at **40% or below**.
+  - **Water and ice evened up** (owner, 26 December 2026, by the question tool: the two kinds with no power looked weaker than the rest). Both now give **+3 maximum shield**, where water gave +3 health, and each one's hits put a **status effect on the target** for a few seconds: **ice chills**, so the target moves and attacks slower, and **water soaks**, so the target's shield comes back slower and their power's cooldown runs longer. They **keep the low-mana damage boost** as well. The owner: "make sure the enemies get the boosts as well": slop creatures with water or ice magic get the shield, the hit effects and the low-mana boost by exactly the same rules as players and townsfolk, in the brawler's fights and the first-person underslop alike. To try: how long each effect lasts (start at 3 seconds), how much slower a chilled target is (start at a quarter), and whether a fresh hit renews the effect or stacks (start with renewing, no stacking).
 
 **Switching kinds (owner’s decision).** Only players and townsfolk can change magic. Switching ends an active power immediately. Any power cooldown already running keeps its remaining time across kinds. If switching cuts speed or flight short, the wait starts at the switch. The new kind cannot use its power until that wait ends. Switching back never restores unused time. The separate wait between kind changes still applies.
 
