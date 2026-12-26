@@ -45,7 +45,8 @@ func (b *Town) trailSiteCount() int {
 }
 
 // addTrailSites opens the sites the town's edge allows, a seeded one or
-// more of them, each kept by a grown townsperson with no other work.
+// more of them, each kept by a grown townsperson with no other work. They
+// leave at least half of those with no work free.
 func (b *Town) addTrailSites() error {
 	if b.ClosedIn == nil || !b.sized() || b.Town == "" {
 		return nil
@@ -70,12 +71,12 @@ func (b *Town) addTrailSites() error {
 			workers = append(workers, id)
 		}
 	}
-	if len(kinds) == 0 || len(workers) == 0 {
+	if len(kinds) == 0 || len(workers) < 2 {
 		return nil
 	}
 	shuffle(b.Seed, "trail/site-kinds", kinds)
 	shuffle(b.Seed, "trail/site-workers", workers)
-	n := min(b.rangeFor("trail/sites", 1, len(kinds)), len(workers))
+	n := min(b.rangeFor("trail/sites", 1, len(kinds)), len(workers)/2) // At least half of those free stay free, for a walk or a game.
 	for i := range n {
 		bz := Business{Kind: kinds[i].ID, FloorID: b.shopFloorID(len(b.Businesses), kinds[i].ID), Worker: workers[i]}
 		cells, marks, err := b.shopFloor(bz.FloorID)
