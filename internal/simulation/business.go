@@ -224,7 +224,7 @@ func (b *Town) addBusinesses(chosen int) error {
 	}
 	// Give later trades independent draws, keeping the original streets in order.
 	var later []int
-	for _, kind := range []string{"herb-shop", "fire-station", "builders-yard"} {
+	for _, kind := range []string{"herb-shop", "fire-station", "builders-yard", allotmentsKind} {
 		if i := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == kind }); i >= 0 {
 			later = append(later, i)
 			order = slices.DeleteFunc(order, func(j int) bool { return j == i })
@@ -246,7 +246,7 @@ func (b *Town) addBusinesses(chosen int) error {
 		bz.Cells, bz.Entry = cells, marks['e']
 		b.Businesses = append(b.Businesses, bz)
 	}
-	return nil
+	return b.addAllotments(chosen, kinds, workers[min(n, len(workers)):]) // allotments.go
 }
 
 // shuffle puts a list in an order the seed picks.

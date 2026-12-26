@@ -198,6 +198,7 @@ WITH said(kind,first,second) AS (VALUES
  ('orchard','Windfalls are free.','Mind the ladders.'),
  ('mill','Mind the dust.','Grist to the mill.'),
  ('press','Pressed today, poured tomorrow.','Mind the wasps.'),
+ ('allotments','Shut the gate. Rabbits.','Grow what you eat.'),
  ('school','Ask why.','Wipe your feet and mind your sums.'),
  ('post-office','It will get there.','Good news, bad news and parcels.'),
  ('bank','Your rainy day, kept dry.','Please form a hopeful line.'),

@@ -149,3 +149,15 @@ Test: [TestFieldsThroughTheYear](../../internal/simulation/crops_test.go). Wheat
 
 Test: [TestFlourAndJuiceGoOn](../../internal/simulation/crops_test.go). The mill sends oatmeal, and the press sends cider in a past town and apple juice in a future one, but nothing in spring.
 
+### The allotments
+
+**Built, 26 December 2026: part 1, the place** (`allotments.sql`, `allotments.go`).
+- *Where.* Allotments are a place on the street, kept by the allotment secretary and one or two plot stewards. Their work is digging the empty beds and carrying the watering cans round, each with three moments (a spade hitting an old bottle, a neighbour leaning on the fence to chat), plus mottoes, keepsakes and things to notice.
+- *By era.* A colony has grow plots, a town rebuilt after the floods raised beds, and a garden town a community garden.
+- *Which towns.* They have a draw of their own among the street's places, like the herb shop, and are never the player's workplace. A big town the draw left without them has them all the same, as one more place on its street, so every big town has them.
+- *Found on the way:* the shift test wanted a front hand at their post all but half an hour. Meeting people at the workplace door takes a little more, so it allows three quarters of an hour.
+
+Test: [TestTheAllotments](../../internal/simulation/allotments_test.go). Four big towns each have one allotments on the street, kept, not on the trail, and not the workplace, and the save is valid.
+
+*Next:* a plot of your own there, growing the town's real crops, for the player and for keen townsfolk on their free days.
+
