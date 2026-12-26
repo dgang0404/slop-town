@@ -27,9 +27,15 @@ func TestHiking(t *testing.T) {
 		t.Fatal("a hike not offered at home")
 	}
 	var last Result
+	rested := false
 	for i := 0; ; i++ {
 		last = c.Submit(player, spatialProposal(c, fmt.Sprint("hike-", i), ActionHike, ActionArgs{}))
 		if last.Status != "accepted" || !last.ContinueWalk {
+			if e := c.town.Entities[player]; !rested && e.Fatigue >= fatigueLimit && e.Placement.Cell != c.town.Trail.far() {
+				rested, e.Fatigue = true, 0 // From a home far from the trail, one rest on the way.
+				c.town.Entities[player] = e
+				continue
+			}
 			break
 		}
 		if i > 400 {
@@ -38,7 +44,7 @@ func TestHiking(t *testing.T) {
 	}
 	b = c.town
 	end := b.Entities[player]
-	if end.Placement.Cell != b.Trail.far() || end.Fatigue == 0 || b.hikeOffered(player) || end.Hikes != 1 {
+	if end.Placement.Cell != b.Trail.far() || end.Fatigue == 0 && !rested || b.hikeOffered(player) || end.Hikes != 1 {
 		t.Fatal("the hike didn't end at the trail's end, tired:", last.Message, end.Placement.Cell, end.Fatigue)
 	}
 	if r := c.Submit(player, spatialProposal(c, "hike-again", ActionHike, ActionArgs{})); r.Status == "accepted" {

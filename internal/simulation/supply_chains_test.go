@@ -202,6 +202,9 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 		b := c.town
 		b.now = c.clock.Tick()
 		t.Logf("seed %d: %s from %s to %s, due %d, late to %d", seed, chain.goods, chain.supplier.kind, chain.customer.Kind, chain.expected, chain.minute)
+		if !asks() || !slices.ContainsFunc(b.Deliveries, func(d Delivery) bool { return d.Item == id && d.Waiting }) {
+			continue // Someone has gone for it already, or the keeper's away: another town.
+		}
 		item := b.Entities[id]
 		if item.Kind != Item || item.Placement.HolderID != "" || len(b.Deliveries) == 0 {
 			t.Skip("nobody at the supplier to set it aside") // Allowed: then nothing waits.

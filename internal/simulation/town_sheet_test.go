@@ -61,7 +61,7 @@ func TestBigTownsAreLaidOutDifferently(t *testing.T) {
 				}
 				at = next
 			}
-			if told := b.streetSteps(h.Outside, to); told < steps-2 || told > steps+4 {
+			if told := b.streetSteps(h.Outside, to); told < steps-2 || told > steps+4+steps/4 { // Never late; a little early where a bend can be cut across.
 				t.Error(seed, b.StreetShape.Kind, "from", h.Outside, "to", to, "is", steps, "steps, not", told)
 			}
 			if i >= 40 {

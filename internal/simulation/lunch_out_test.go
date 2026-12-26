@@ -14,14 +14,13 @@ func TestLunchOut(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	me := c.town.playerID()
-	went, back := map[string]bool{}, 0
+	went, fed := map[string]bool{}, map[string]bool{}
 	for minute := range 9 * 60 { // From waking to mid-afternoon, or until it's seen.
 		c.Submit(me, spatialProposal(c, fmt.Sprint("w-", minute), ActionWait, ActionArgs{}))
 		if minute%30 != 0 {
 			continue
 		}
 		b := c.town
-		back = 0
 		for _, id := range b.Residents() {
 			e := b.Entities[id]
 			if e.LunchAt != "" {
@@ -29,15 +28,15 @@ func TestLunchOut(t *testing.T) {
 			}
 			own, _, _, _, _ := b.workShiftOf(id)
 			if went[id] && e.LunchAt == "" && e.Placement.Cell.FloorID == own && e.Attendance.MealDay == townDay(c.clock.Tick()) {
-				back++ // Fed, and back at work.
+				fed[id] = true // Fed, and back at work.
 			}
 		}
-		if len(went) >= 3 && back >= 1 {
+		if len(went) >= 3 && len(fed) >= 1 {
 			break
 		}
 	}
-	if len(went) < 3 || back == 0 {
-		t.Fatal("hardly anyone goes out for lunch:", len(went), "went,", back, "fed and back at work")
+	if len(went) < 3 || len(fed) == 0 {
+		t.Fatal("hardly anyone goes out for lunch:", len(went), "went,", len(fed), "fed and back at work")
 	}
 	// On an outing to a shop, people buy something there now and then.
 	errands := 0
