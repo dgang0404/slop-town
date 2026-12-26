@@ -853,3 +853,31 @@ func TestACheerfulNo(t *testing.T) {
 	}
 	t.Skip("nobody turned a heart-to-heart down")
 }
+
+// Someone low says yes to a story in a low mood's words: never "I'm
+// hooked!" at mood −3 (loops.go, lowList).
+func TestALowListenerHearsATaleQuietly(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	z := folk[1]
+	e := b.Entities[z]
+	e.Mood = -3
+	b.Entities[z] = e
+	if got := b.lowList("tale_goon_rapt", z); got != "tale_goon_rapt_low" {
+		t.Fatal("a low listener's list:", got)
+	}
+	if got := b.lowList("tale_goon_rapt", folk[0]); b.Entities[folk[0]].Mood > -2 && got != "tale_goon_rapt" {
+		t.Fatal("a listener not low got:", got)
+	}
+	if got := b.lowList("catch_open_yes", z); got != "catch_open_yes" {
+		t.Fatal("a list with no low words:", got)
+	}
+	for _, list := range []string{"tale_open_yes_low", "tale_goon_rapt_low", "tale_twist_rapt_low", "tale_best_rapt_low"} {
+		for _, w := range b.wordList(list) {
+			if strings.Contains(w, "!") {
+				t.Fatal("a low listener exclaims:", w)
+			}
+		}
+	}
+}

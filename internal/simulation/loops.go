@@ -101,7 +101,7 @@ type Haggled struct {
 // loopOrder is the order loops are offered in.
 var loopOrder = []string{"comfort", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "plan", "debate", "row", "bye"}
 
-var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no", "words-h2h_open_no_bright", "words-banter_open_no_bright",
+var loopIDs = []string{"words-tale_open_yes_low", "words-tale_goon_rapt_low", "words-tale_twist_rapt_low", "words-tale_best_rapt_low", "words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no", "words-h2h_open_no_bright", "words-banter_open_no_bright",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
 	"words-h2h_reassure", "words-h2h_reassure_open", "words-h2h_reassure_guarded", "words-h2h_end", "words-h2h_end_back", "words-h2h_closes",
 	"words-row_fault", "words-row_their_fault", "words-row_open", "words-row_open_yes", "words-row_open_no",
@@ -531,7 +531,7 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		case l.Kind == "bye" && move == "promise":
 			b.owe(id, other, owedVisit, l.Key, l.Keep) // A visit promised, and welcomed.
 		}
-		reply = b.loopWords(answer, l.Key, l.Turn, l.Keep)
+		reply = b.loopWords(b.lowList(answer, other), l.Key, l.Turn, l.Keep)
 		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
 			done = true
@@ -676,7 +676,7 @@ func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
 			effect.entity = e
 			return effect
 		}
-		x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(k.words+"open_yes", key, 0, l.Keep)}
+		x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(b.lowList(k.words+"open_yes", other), key, 0, l.Keep)}
 		if id == b.playerID() {
 			e.Loop = l
 			b.Entities[id] = e
@@ -1015,4 +1015,13 @@ func validRows(b *Town, id string, rows map[string]int64) error {
 		}
 	}
 	return nil
+}
+
+// lowList is a loop's list in a low mood's words, if it has one: a yes to a
+// story from someone at mood −3 is "Go on, then.", never "I'm hooked!".
+func (b *Town) lowList(list, id string) string {
+	if b.Entities[id].Mood <= -2 && b.hasWordList(list+"_low") {
+		return list + "_low"
+	}
+	return list
 }
