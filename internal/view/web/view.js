@@ -1087,6 +1087,10 @@ function likely(choice) {
 const bareWords = words => (words || "").toLowerCase().replace(/\bthe /g, "");
 let fills = 0; // Of clicks close together, only the last fills the box.
 async function fillCommand(look, first = []) {
+  if (!el("command").offsetParent && document.querySelector("main").classList.contains("beside-menu")) {
+    openAct(undefined, look); // The command box is away, so what can be done is listed instead.
+    return;
+  }
   const input = el("command"), mine = ++fills;
   clearFill();
   let tree = [];
@@ -1126,7 +1130,6 @@ async function fillCommand(look, first = []) {
   sayChoice(input);
   input.focus({preventScroll: true});
   input.select();
-  mapHint(choices.length > 1 ? `In the command box: ${choices.length} choices. Tab for the next, Enter to send, Esc to clear.` : "In the command box. Enter to send, Esc to clear.");
 }
 // mapHint shows a line under the map, or hides it with none.
 function mapHint(text) {
@@ -1426,6 +1429,17 @@ function setBigMap(on) {
   localStorage.setItem("slop-big-map", on ? "1" : "");
   centerPlayer();
 }
+// Beside the big map there's room for the terminal or the menu, and these two
+// buttons say which (owner, 26 December 2026: "how do i switch to the menu").
+function setBeside(menu) {
+  document.querySelector("main").classList.toggle("beside-menu", menu);
+  el("beside-menu").setAttribute("aria-pressed", String(menu));
+  el("beside-terminal").setAttribute("aria-pressed", String(!menu));
+  localStorage.setItem("slop-beside-menu", menu ? "1" : "");
+  if (!menu) el("scrollback").scrollTop = el("scrollback").scrollHeight;
+}
+el("beside-terminal").onclick = () => { clearFill(); setBeside(false); };
+el("beside-menu").onclick = () => { clearFill(); setBeside(true); };
 el("zoom-out").onclick = () => setZoom(-1);
 el("zoom-in").onclick = () => setZoom(1);
 el("big-map").onclick = () => setBigMap(el("big-map").getAttribute("aria-pressed") !== "true");
@@ -1460,6 +1474,7 @@ el("field").addEventListener("keydown", event => {
 });
 setZoom(0);
 setBigMap(localStorage.getItem("slop-big-map") === "1");
+setBeside(localStorage.getItem("slop-beside-menu") === "1");
 
 const main = document.querySelector("main");
 document.querySelector(".sections").onclick = event => {
@@ -1636,6 +1651,11 @@ function stopBrowsing() { menu = null; menuAt = -1; menuUp = []; }
 function sayChoice(input) {
   input.value = menu[menuAt].label;
   el("menu-say").textContent = `${menu[menuAt].label}, ${menuAt + 1} of ${menu.length}`;
+  if (filledAt === null || menuUp.length) return;
+  // Under the map, what Enter would do now.
+  const others = menu.length - 1;
+  mapHint(`Press Enter to: ${menu[menuAt].label.split(" // ")[0].replace(/…$/, "")}.` +
+    (others ? ` Tab for ${others === 1 ? "the other choice" : others + " more choices"}.` : "") + " Esc to cancel.");
 }
 function openChoice(input) {
   const choice = menu && menu[menuAt];
@@ -1810,7 +1830,7 @@ try {
   drawActions(first);
   busy = false;
   el("act").hidden = !first.terminal || !!first.no_menu;
-  el("all-commands").hidden = el("leave").hidden = !first.terminal;
+  el("all-commands").hidden = el("leave").hidden = el("beside").hidden = !first.terminal;
   saved = !!first.saved;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
   while (!gameEnded) {

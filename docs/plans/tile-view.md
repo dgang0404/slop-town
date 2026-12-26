@@ -257,3 +257,5 @@ The owner asked for the game to be played on the page "pretending to be a nit pi
 - **`help` is a short list of subjects**, each a link: "help walking", "help people" and so on. "help all" has every command. It was one paragraph of about 8,000 letters (`help.go`, `TestHelpBySubject`).
 - **A long walk leaves out** every house door it passes and people already told of shifting about. Shops are still told.
 - The map keeps you away from its edge, the marks on the town map's edge aren't cut off, the map's buttons share the page's font and no longer collide when Your things is open, and what you carry is told once.
+- **Beside the big map, the terminal or the menu** (owner, 26 December 2026: "how do i switch to the menu vs terminal in big map"). Two buttons over the map, Terminal and Menu, say which is there, and the page remembers. With the menu there, a click on the map opens its list of choices.
+- **What a click did is told under the map, not over its tiles,** and says what Enter will do: "Press Enter to: talk to Liesel Campos. Tab for 6 more choices. Esc to cancel."
