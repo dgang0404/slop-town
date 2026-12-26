@@ -164,6 +164,45 @@ func (b *Town) cropDelivery(source, customer string, day int64) (string, bool) {
 	return cropYield(c), true
 }
 
+// supplierOn is who supplies a business on a town day and what they send: a
+// farm or orchard sends what's ripe or still keeping, by the season, and
+// with nothing to send the greenhouse steps in. No goods means nobody has
+// any for them today.
+func (b *Town) supplierOn(bz *Business, day int64) (supplySource, string, bool) {
+	from, goods, ok := b.supplierOf(bz)
+	if !ok || !farmSource(from.kind) {
+		return from, goods, ok
+	}
+	if crop, ripe := b.cropDelivery(from.kind, bz.Kind, day); ripe {
+		return from, crop, true
+	}
+	if glass, crop, grown := b.glassDelivery(bz.Kind, day); grown {
+		return glass, crop, true
+	}
+	return from, "", true
+}
+
+// glassDelivery is what the greenhouse sends a customer when the farm or
+// orchard has nothing for them: one of the town's own crops that would go
+// there, grown under glass out of its season.
+func (b *Town) glassDelivery(customer string, day int64) (supplySource, string, bool) {
+	s := b.ownPlotPlace(true)
+	if s == nil || s.Shut || len(s.Helpers) == 0 {
+		return supplySource{}, "", false
+	}
+	var ready []TownCrop
+	for _, c := range b.plotCrops() {
+		if c.GoesTo == customer {
+			ready = append(ready, c)
+		}
+	}
+	if len(ready) == 0 {
+		return supplySource{}, "", false
+	}
+	c := ready[seededSample(b.Seed, "crops/glass/"+customer, uint64(day))%uint64(len(ready))]
+	return supplySource{s.FloorID, s.Kind, s.Helpers}, cropYield(c), true
+}
+
 // flourOf is what the mill makes of a grain.
 func flourOf(c TownCrop) string {
 	switch c.ID {

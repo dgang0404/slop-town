@@ -182,7 +182,7 @@ Seen in four days in a town of 60: four people took plots, sowed potatoes and le
 
 Tests: [TestABenchUnderGlass](../../internal/simulation/plots_test.go), which sows and picks in winter, and [TestTheAllotments](../../internal/simulation/allotments_test.go).
 
-*Still to come:* the greenhouse sending the greengrocer's something in winter, when the farm has nothing.
+- *Out of season.* When the farm or orchard has nothing ripe or in store for a shop, the greenhouse sends it one of the town's own crops that would go there (`farms.go`, `glassDelivery`), carried by its potting hands by the same rules as any delivery. Test: [TestTheGreenhouseFillsAGap](../../internal/simulation/farms_glass_test.go).
 
 ### The allotment show
 
@@ -199,5 +199,5 @@ Tests: [TestTheAllotmentShow and TestTownsfolkGoToTheShow](../../internal/simula
 
 **Built, 26 December 2026** (`plot_swaps.go`). At the allotments or in the greenhouse, two people who know each other, each with something home-grown the other hasn't got, can swap one for the other: `plot swap bag of leeks for bag of peas with Edgar Vega`. It's offered only when it can be done, nobody swaps with someone they distrust, and both warm to the other. Townsfolk swap among themselves by nature, and never take the player's things unasked. Test: [TestSwapsOverTheFence](../../internal/simulation/plot_swaps_test.go).
 
-*Next:* the greenhouse sending the greengrocer's something in winter.
+Step 4 (allotments, the greenhouse, the show and swaps) is done.
 

@@ -210,7 +210,7 @@ func (b *Town) restock(bz *Business, day int64) {
 		}
 		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1)))
 	}
-	from, _, ok := b.supplierOf(bz)
+	from, _, ok := b.supplierOn(bz, day)
 	if !ok {
 		return
 	}
