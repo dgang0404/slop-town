@@ -48,3 +48,28 @@ INSERT INTO pattern VALUES
  ('words-thank_gift_back','I''m glad you like it.|I saw it and thought of you.|It was nothing, really.|You''re very welcome.|I hoped you''d like it.|My pleasure.'),
  ('words-thank_comfort','Thanks for listening {when}. It helped.|Thank you for {when}. I needed that.|You were kind to me {when}. Thank you.|I felt better after talking to you {when}. Thanks.|Thank you for being there {when}.|That meant a lot, {when}. Thank you.|I won''t forget how kind you were {when}.|Thanks for putting up with me {when}.'),
  ('words-thank_comfort_back','Any time. I mean that.|I''m glad it helped.|You''d do the same for me.|I''m always here.|How are you feeling now?|Don''t mention it. I''m glad you''re brighter.|Of course.');
+
+-- A view of a matter, asked, and agreed with or not (opinions.go): the
+-- matter before the council tonight ({matter}, council.sql), how the town
+-- is doing, and a rumour told ({who}, {them}: who it's about).
+INSERT INTO pattern VALUES
+ ('words-opinion_ask_council','What do you make of the council''s talk of {matter}?|The council meets tonight about {matter}. What do you think?|Have you a view on {matter}? It''s before the council tonight.|Where do you stand on {matter}?|Tonight''s meeting is about {matter}. For it or against?|What''s your feeling about {matter}?|Are you for {matter}, or against?|I hear the council''s taking up {matter} tonight. Your thoughts?'),
+ ('words-opinion_council_for','I''m all for it, myself.|For it, and I''ll say so tonight.|It''s about time, if you ask me.|I''d vote for it with both hands.|I think it''s the right thing.|For it. It''s only fair.|I''m in favour. Somebody has to be.|Yes, I''m for it. It''s long overdue.'),
+ ('words-opinion_council_against','I''m against it, myself.|Dead set against it.|I can''t see the sense in it.|I''d vote it down tomorrow.|It''s a bad idea, and I''ll say so tonight.|Against. It''ll cost us all.|I''m not having it.|No. Leave well alone, I say.'),
+ ('words-opinion_council_unsure','I haven''t made up my mind.|I can see both sides, honestly.|I don''t know enough about it to say.|Ask me after the meeting.|I''m in two minds.|It could go either way, for me.'),
+ ('words-opinion_ask_town','How do you think the town''s doing these days?|What do you make of the town lately?|Do you like it here, honestly?|Is the town better or worse than it was, would you say?|How are things in town, as you see it?|What''s your feeling about the place these days?|Would you say the town''s doing well?|Happy with how things are in town?'),
+ ('words-opinion_town_good','Not bad at all. People look out for each other here.|I like it. It''s a decent place to live.|Better than most, I''d say.|Doing well, I think. There''s work, and folk are friendly.|I''ve no complaints. It''s home.|It''s a good town. I wouldn''t live anywhere else.|Thriving, if you ask me.|Quiet, but I like it that way.'),
+ ('words-opinion_town_bad','Going downhill, if you ask me.|Not what it was.|Hard to say anything good about it lately.|It''s tough here at the moment.|There''s not much for anyone, these days.|I''ve known it better.|It wears you down, this place.|Honestly? I''d leave if I could.'),
+ ('words-agree_council_for','I''m with you. It''s about time.|Same here. I''d vote for it.|You''ll get no argument from me.|Exactly what I think.|I''m for it too.|Couldn''t agree more. It''s only fair.'),
+ ('words-agree_council_against','Same here. I''d vote it down.|I''m against it too.|You''re right. It''s a bad idea.|I''d not have it either.|Exactly. Leave well alone.'),
+ ('words-agree_council_unsure','Nor have I, honestly.|Me neither. I''ll see what''s said tonight.|Same. Both sides have a point.'),
+ ('words-disagree_council_for','I can''t see it, myself. I''d vote against.|I don''t agree. It''ll cost more than it''s worth.|Really? I think it''s a mistake.|I''m against it, I''m afraid.|We''ll have to differ on that one.'),
+ ('words-disagree_council_against','I don''t know. I think it''s a good idea.|I''d vote for it, myself.|Really? I''m all for it.|I think you''re wrong there. It''s needed.|We''ll have to differ on that one.'),
+ ('words-agree_town_good','I think so too. It''s a good place.|Same. I''m glad I''m here.|You''re right. People are decent.|I''d say the same.|I like it too.'),
+ ('words-agree_town_bad','You''re not wrong. It''s not what it was.|Same here. It''s hard going.|I''ve thought the same.|I know. Something''s got to change.|It does wear you down.'),
+ ('words-disagree_town_good','Really? I''ve not found it so.|I don''t know. It''s hard going for some.|Easy for you to say.|I can''t say I agree.|You must be seeing a different town to me.'),
+ ('words-disagree_town_bad','Oh, I don''t know. It''s not so bad.|Really? I like it here.|It has its good side, surely.|I think you''re being hard on it.|Cheer up. It''s better than most.'),
+ ('words-agree_rumour','I''d not put it past {them}.|That sounds like {who}.|I can believe it.|Doesn''t surprise me one bit.|I wondered about that.|That fits, knowing {them}.'),
+ ('words-disagree_rumour','I don''t believe it. Not {who}.|That doesn''t sound like {who} at all.|I''d want to hear it from someone who saw it.|I don''t believe a word of it.|Somebody''s got that wrong.|Not {who}. I won''t have it.'),
+ ('words-disagreed_firm_rumour','Believe what you like.|Well, that''s what I heard.|Suit yourself. I know what I was told.|Time will tell.|Don''t shoot the messenger.'),
+ ('words-disagreed_firm_rumour_saw','I know what I saw.|Believe what you like. I was there.|I saw it with my own eyes.|Suit yourself. I''m not making it up.|Ask anyone who was there.');

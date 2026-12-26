@@ -35,6 +35,8 @@ type Bond struct {
 	FeltSaidDay, FeltAt                                            int64  `json:",omitempty"` // The day of the first, the minute of the second.
 	Kindness                                                       string `json:",omitempty"` // The latest kindness the other did this one, not yet thanked (kindness.go).
 	KindAt                                                         int64  `json:",omitempty"` // And its minute.
+	Opinions                                                       string `json:",omitempty"` // What this one asked the other's view of today, "council,town" (opinions.go).
+	OpinionDay                                                     int64  `json:",omitempty"`
 }
 
 func (b *Town) changeBond(a, z string, change func(*Bond)) {
