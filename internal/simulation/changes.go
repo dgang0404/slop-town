@@ -61,7 +61,7 @@ func (b *Town) townChanges(tick int64) {
 			b.growAtHome(id, e, tick)
 			e = b.Entities[id]
 		}
-		if e.Plot != nil {
+		if e.Plot != nil || e.Bench != nil {
 			b.growOnPlot(id, e, tick) // plots.go
 			e = b.Entities[id]
 		}

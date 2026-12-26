@@ -237,8 +237,8 @@ func cropStage(c TownCrop, season string) string {
 // fieldLine is how a growing place looks on a town day (from 1), by one of
 // its crops and the season; "" for a place with nothing of its kind.
 func (b *Town) fieldLine(bz *Business, day int64) string {
-	if bz != nil && bz.Kind == allotmentsKind {
-		return b.plotBeds(tickAt(day, dayStartMinute)) // What people have in (plots.go).
+	if bz != nil && ownPlotKind(bz.Kind) {
+		return b.plotBeds(tickAt(day, dayStartMinute), bz.Kind == greenhouseKind) // What people have in (plots.go).
 	}
 	if bz == nil || !farmPlace(bz) {
 		return ""

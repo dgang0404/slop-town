@@ -173,5 +173,16 @@ Tests: [TestAPlotThroughItsSeason, TestKeenTownsfolkKeepPlots](../../internal/si
 
 Seen in four days in a town of 60: four people took plots, sowed potatoes and leeks, and two came back to tend them.
 
-*Next:* the greenhouse, then the seeded show day and swaps ([town calendar](town-calendar.md)).
+### The greenhouse
+
+**Built, 26 December 2026** (`greenhouse.sql`, `plots.go`, `allotments.go`).
+- *The place.* Every big town has one on its street besides the allotments, kept by a glasshouse keeper and one or two potting hands, with their own work, moments, mottoes and keepsakes. A colony has a hydroponics bay, with trays and a tank in place of soil, a garden town a winter garden, and a town rebuilt after the floods a salvaged glasshouse. Like the allotments it's no part of the street's draw and never the workplace.
+- *A bench of your own.* The same `plot` commands as at the allotments, and anyone can have a bench as well as a plot. Any of the town's roots, vegetables and soft fruit can be sown at any time of year, and picked as soon as it's grown. No rain gets in, and the soil dries sooner.
+- *Townsfolk.* A seeded quarter to two fifths of those keen on growing take to the greenhouse in place of the allotments.
+
+Tests: [TestABenchUnderGlass](../../internal/simulation/plots_test.go), which sows and picks in winter, and [TestTheAllotments](../../internal/simulation/allotments_test.go).
+
+*Still to come:* the greenhouse sending the greengrocer's something in winter, when the farm has nothing.
+
+*Next:* the seeded show day and swaps ([town calendar](town-calendar.md)).
 

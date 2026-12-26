@@ -205,8 +205,8 @@ func (b *Town) seededBusinesses() int {
 func (b *Town) addBusinesses(chosen int) error {
 	// The sites at the edge of town are on the trail, by a draw of their own (trail_sites.go).
 	all := b.businessList()
-	// The allotments are added on their own (allotments.go).
-	kinds := slices.DeleteFunc(slices.Clone(all), func(k BusinessKind) bool { return slices.Contains(trailSiteKinds, k.ID) || k.ID == allotmentsKind })
+	// The allotments and the greenhouse are added on their own (allotments.go).
+	kinds := slices.DeleteFunc(slices.Clone(all), func(k BusinessKind) bool { return slices.Contains(trailSiteKinds, k.ID) || ownPlotKind(k.ID) })
 	var workers []int // Grown-ups only (family.go).
 	for i := 1; i <= b.townsfolkCount(); i++ {
 		if !b.isChild(b.TownsfolkID(i)) && !slices.Contains(b.lawOfficers, i) && !b.isStaffMember(b.TownsfolkID(i)) { // Not the law's (law.go), nor the workplace's (staff.go).
@@ -248,7 +248,7 @@ func (b *Town) addBusinesses(chosen int) error {
 		bz.Cells, bz.Entry = cells, marks['e']
 		b.Businesses = append(b.Businesses, bz)
 	}
-	return b.addAllotments(chosen, all, workers[min(n, len(workers)):]) // allotments.go
+	return b.addOwnPlots(chosen, all, workers[min(n, len(workers)):]) // allotments.go
 }
 
 // shuffle puts a list in an order the seed picks.

@@ -57,6 +57,8 @@ INSERT INTO pattern VALUES
  ('plot-ripe','Your row of {crop} is ready to pick.'),
  ('plot-over','Your row of {crop} is past its best. The bed wants clearing.'),
  ('plot-fail','That isn''t something you can do on a plot just now.'),
+ ('plot-where','Plots are at the allotments, and benches in the greenhouse. Go there first.'),
+ ('plot-can-sow','That isn''t something to sow here now. You can sow {crops}.'),
  ('plot-bag','bag of {crop}'),
  ('plot-watch','Someone is busy over a row of {crop}.'),
  ('plot-watch-pick','Someone picks a {bag}.'),

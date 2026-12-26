@@ -51,7 +51,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	out = append(out, quick(selfMenu(scene, town, options)))
 	if plot, rest := plotMenu(kinds["your time"]); len(plot) > 0 {
 		kinds["your time"] = rest
-		out = append(out, quick(opens("Your plot", "sow, water, weed and pick at the allotments", plot)))
+		out = append(out, quick(opens("Your plot", "sow, water, weed and pick what you grow here", plot)))
 	}
 	if len(kinds["your time"]) > 0 {
 		out = append(out, opens("Spend some time", "practise a hobby, read, search, wait a moment", kinds["your time"]))
@@ -66,7 +66,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	return append(out, opens("Notes and more", "what you've noted, the calendar, help, and leaving the game", more))
 }
 
-// plotMenu parts what can be done on a plot at the allotments from the other
+// plotMenu parts what can be done on a plot or a greenhouse bench from the other
 // things to spend time on.
 func plotMenu(items []menuChoice) (plot, rest []menuChoice) {
 	for _, c := range items {

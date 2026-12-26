@@ -16,6 +16,11 @@ import (
 // harvest comes round. It works as a garden at home does (gardens.go), but
 // the crops keep to their real seasons: peas sown in spring are picked in
 // summer, and one left past its harvest goes over.
+//
+// The greenhouse has benches, taken and tended the same way, one a person
+// besides a plot. Under glass any of those crops can be sown at any time of
+// year and is picked as soon as it's grown. No rain gets in, and the warm
+// soil dries sooner. In a colony it's the hydroponics bay.
 
 const (
 	ActionPlot ActionKind = "plot"
@@ -26,12 +31,16 @@ const (
 type AllotmentPlot struct {
 	Number int
 	HomeGarden
-	Left int `json:",omitempty"` // Bags still to pick, once picking has begun.
+	Glass bool `json:",omitempty"` // A bench in the greenhouse.
+	Left  int  `json:",omitempty"` // Bags still to pick, once picking has begun.
 }
 
 // Seeded: each draws its own (seeded_number.go).
 var (
 	plotCount     = seededNumber{"plots", 10, 18}                                    // How many plots the allotments have.
+	benchCount    = seededNumber{"greenhouse benches", 6, 12}                        // And how many benches the greenhouse has.
+	benchDries    = seededNumber{"bench dries", 14 * 60, 28 * 60}                    // Under glass the soil wants water sooner.
+	glassKeen     = seededNumber{"glass keen", 25, 40}                               // In a hundred keen on growing: those who take to the greenhouse.
 	plotReady     = seededNumber{"plot ready", 2 * minutesPerDay, 4 * minutesPerDay} // Minutes of growing, watered and weeded, before a crop can be picked.
 	plotDries     = seededNumber{"plot dries", 24 * 60, 48 * 60}                     // Minutes until open ground wants water again.
 	plotBags      = seededNumber{"plot bags", 2, 4}                                  // Bags from one sowing.
@@ -44,22 +53,54 @@ var (
 	plotShareOnes = seededNumber{"plot share", 7, 14}                                // To give a bag away.
 )
 
-var plotPhraseIDs = []string{"plot-take", "plot-give-up", "plot-sow", "plot-water", "plot-weed", "plot-pick", "plot-pick-last", "plot-clear", "plot-slow", "plot-rest", "plot-wet", "plot-dry", "plot-weedy", "plot-seeds", "plot-small", "plot-grown", "plot-ripe", "plot-over", "plot-fail", "plot-bag", "plot-watch", "plot-watch-pick", "plot-beds"}
+var plotPhraseIDs = []string{"plot-take", "plot-give-up", "plot-sow", "plot-water", "plot-weed", "plot-pick", "plot-pick-last", "plot-clear", "plot-slow", "plot-rest", "plot-wet", "plot-dry", "plot-weedy", "plot-seeds", "plot-small", "plot-grown", "plot-ripe", "plot-over", "plot-fail", "plot-where", "plot-can-sow", "plot-bag", "plot-watch", "plot-watch-pick", "plot-beds", "bench-take", "bench-give-up", "bench-rest", "bench-beds", "bench-pick-last", "bench-watch", "hydro-sow", "hydro-water", "hydro-dry", "hydro-seeds"}
 
-// atAllotments is whether someone is at the allotments.
-func (b *Town) atAllotments(id string) bool {
+// ownPlotAt is whether someone is at the allotments or in the greenhouse,
+// and whether it's the greenhouse.
+func (b *Town) ownPlotAt(id string) (glass, ok bool) {
 	bz := b.businessAt(b.Entities[id].Placement.Cell)
-	return bz != nil && bz.Kind == allotmentsKind
+	if bz == nil {
+		return false, false
+	}
+	return bz.Kind == greenhouseKind, ownPlotKind(bz.Kind)
 }
 
-// allotments is the town's allotments, or nil.
-func (b *Town) allotments() *Business {
+// ownPlotPlace is the town's allotments or greenhouse, or nil.
+func (b *Town) ownPlotPlace(glass bool) *Business {
+	kind := allotmentsKind
+	if glass {
+		kind = greenhouseKind
+	}
 	for i := range b.Businesses {
-		if b.Businesses[i].Kind == allotmentsKind {
+		if b.Businesses[i].Kind == kind {
 			return &b.Businesses[i]
 		}
 	}
 	return nil
+}
+
+// ownPlot is someone's plot, or their bench under glass; nil without one.
+func (e SpatialEntity) ownPlot(glass bool) *AllotmentPlot {
+	if glass {
+		return e.Bench
+	}
+	return e.Plot
+}
+
+func (e *SpatialEntity) keepPlot(glass bool, p *AllotmentPlot) {
+	if glass {
+		e.Bench = p
+	} else {
+		e.Plot = p
+	}
+}
+
+// plotsIn is how many plots, or benches, the town has.
+func (b *Town) plotsIn(glass bool) int {
+	if glass {
+		return b.number(benchCount)
+	}
+	return b.number(plotCount)
 }
 
 // plotCrops are the town's crops people grow on a plot: roots, vegetables
@@ -104,6 +145,15 @@ func (b *Town) harvestOf(c TownCrop, sown int64) (first, last int64) {
 // plotStage is how a plot's crop stands: growing, grown (but before its
 // harvest), ripe, or over.
 func (b *Town) plotStage(p AllotmentPlot, tick int64) string {
+	if p.Glass { // No seasons under glass, but nothing stands for ever.
+		switch {
+		case b.plotSeason(tick) > b.plotSeason(p.Sown)+2:
+			return "over"
+		case p.Growth < p.Ready:
+			return "growing"
+		}
+		return "ripe"
+	}
 	c, _ := b.plotCrop(p.Crop)
 	first, last := b.harvestOf(c, p.Sown)
 	switch now := b.plotSeason(tick); {
@@ -118,40 +168,50 @@ func (b *Town) plotStage(p AllotmentPlot, tick int64) string {
 }
 
 func (b *Town) plotDry(id string, p AllotmentPlot, tick int64) bool {
+	if p.Glass {
+		return tick-p.Watered >= b.minutesOf(id, benchDries)
+	}
 	return tick-p.Watered >= b.minutesOf(id, plotDries)
 }
 
-// growOnPlot is a minute on someone's plot. Growth stops while the ground
-// is dry or weeds crowd it, and rain waters it.
+// growOnPlot is a minute on someone's plot and bench. Growth stops while the
+// ground is dry or weeds crowd it, and rain waters a plot.
 func (b *Town) growOnPlot(id string, e SpatialEntity, tick int64) {
-	if e.Plot == nil || e.Plot.Crop == "" || e.Plot.Growth >= e.Plot.Ready {
-		return
+	changed := false
+	for _, glass := range []bool{false, true} {
+		own := e.ownPlot(glass)
+		if own == nil || own.Crop == "" || own.Growth >= own.Ready {
+			continue
+		}
+		p := *own
+		if !glass && b.plotDry(id, p, tick) && b.weatherAt(tick) == "rain" {
+			p.Watered, p.Rain = tick, true
+		}
+		if !p.Weeded && p.Growth >= p.Ready/2 {
+			p.Weeds = true
+		}
+		if !p.Weeds && !b.plotDry(id, p, tick) {
+			p.Growth++
+		}
+		if p != *own {
+			e.keepPlot(glass, &p)
+			changed = true
+		}
 	}
-	p := *e.Plot
-	if b.plotDry(id, p, tick) && b.weatherAt(tick) == "rain" {
-		p.Watered, p.Rain = tick, true
-	}
-	if !p.Weeded && p.Growth >= p.Ready/2 {
-		p.Weeds = true
-	}
-	if !p.Weeds && !b.plotDry(id, p, tick) {
-		p.Growth++
-	}
-	if p != *e.Plot {
-		e.Plot = &p
+	if changed {
 		b.Entities[id] = e
 	}
 }
 
 // freePlot is the lowest-numbered plot nobody has, or 0.
-func (b *Town) freePlot() int {
+func (b *Town) freePlot(glass bool) int {
 	taken := map[int]bool{}
 	for _, e := range b.Entities {
-		if e.Plot != nil && !e.Dead {
-			taken[e.Plot.Number] = true
+		if p := e.ownPlot(glass); p != nil && !e.Dead {
+			taken[p.Number] = true
 		}
 	}
-	for n := 1; n <= b.number(plotCount); n++ {
+	for n := 1; n <= b.plotsIn(glass); n++ {
 		if !taken[n] {
 			return n
 		}
@@ -162,21 +222,22 @@ func (b *Town) freePlot() int {
 // plotOptions are what someone can do on a plot now, the most pressing job
 // first after a look.
 func (b *Town) plotOptions(id string) []string {
-	if !b.atAllotments(id) || b.isChild(id) || len(b.plotCrops()) == 0 {
+	glass, there := b.ownPlotAt(id)
+	if !there || b.isChild(id) || len(b.plotCrops()) == 0 {
 		return nil
 	}
 	e := b.Entities[id]
-	if e.Plot == nil {
-		if b.freePlot() == 0 {
+	if e.ownPlot(glass) == nil {
+		if b.freePlot(glass) == 0 {
 			return nil
 		}
 		return []string{"take"}
 	}
-	p, moves := *e.Plot, []string{"check"}
+	p, moves := *e.ownPlot(glass), []string{"check"}
 	if p.Crop == "" {
 		season := calendarDay(townDay(b.now) - 1).Season
 		for _, c := range b.plotCrops() {
-			if c.Sown == season {
+			if glass || c.Sown == season {
 				moves = append(moves, "sow "+c.Name)
 			}
 		}
@@ -202,12 +263,19 @@ func (b *Town) plotOptions(id string) []string {
 }
 
 func (b *Town) plotLine(id, key string, p AllotmentPlot, c TownCrop) string {
+	if own, line := "bench-"+key, "plot-"+key; p.Glass && slices.Contains(plotPhraseIDs, own) {
+		key = own
+	} else if own = "hydro-" + key; p.Glass && b.Setting == "colony" && slices.Contains(plotPhraseIDs, own) {
+		key = own // Trays and pipes, not soil.
+	} else {
+		key = line
+	}
 	rest := ""
-	if c.ID != "" && key == "grown" {
+	if c.ID != "" && key == "plot-grown" {
 		first, _ := b.harvestOf(c, p.Sown)
 		rest = calendarDay(first * daysPerSeason).Season
 	}
-	return b.lineAt("plot-"+key, "", map[string]string{"number": fmt.Sprint(p.Number), "crop": c.cropName(), "bag": b.plotBag(c), "season": rest}, wordMoment{person: id, key: c.ID, tick: b.now})
+	return b.lineAt(key, "", map[string]string{"number": fmt.Sprint(p.Number), "crop": c.cropName(), "bag": b.plotBag(c), "season": rest}, wordMoment{person: id, key: c.ID, tick: b.now})
 }
 
 // plotBag is a picking as it's carried: a bag of Nantes carrots.
@@ -215,15 +283,36 @@ func (b *Town) plotBag(c TownCrop) string {
 	return b.fillPhrase("plot-bag", "bag of {crop}", map[string]string{"crop": c.cropName()})
 }
 
+// plotRefusal says why something can't be done on a plot: the wrong place,
+// or not what can be sown there now.
+func (b *Town) plotRefusal(id, move string, options []string) string {
+	if _, there := b.ownPlotAt(id); !there && b.ownPlotPlace(false) != nil {
+		return b.phrase("plot-where", plotFail)
+	}
+	if strings.HasPrefix(move, "sow") {
+		var crops []string
+		for _, o := range options {
+			if crop, ok := strings.CutPrefix(o, "sow "); ok {
+				crops = append(crops, crop)
+			}
+		}
+		if len(crops) > 0 {
+			return b.fillPhrase("plot-can-sow", plotFail, map[string]string{"crops": listWords(crops)})
+		}
+	}
+	return b.phrase("plot-fail", plotFail)
+}
+
 func (b *Town) plotAction(id, move string) (spatialEffect, *actionFailure) {
 	options := b.plotOptions(id)
 	if !slices.Contains(options, move) {
-		return spatialEffect{}, b.actionUnavailable("plot-fail", plotFail)
+		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.plotRefusal(id, move, options)}
 	}
 	e := b.Entities[id]
-	var p AllotmentPlot
-	if e.Plot != nil {
-		p = *e.Plot
+	glass, _ := b.ownPlotAt(id)
+	p := AllotmentPlot{Glass: glass}
+	if own := e.ownPlot(glass); own != nil {
+		p = *own
 	}
 	if move == "tend" {
 		move = options[1]
@@ -236,7 +325,7 @@ func (b *Town) plotAction(id, move string) (spatialEffect, *actionFailure) {
 	payload := EventPayload{}
 	switch {
 	case move == "take":
-		p, kind = AllotmentPlot{Number: b.freePlot()}, "plot_taken"
+		p, kind = AllotmentPlot{Number: b.freePlot(glass), Glass: glass}, "plot_taken"
 	case move == "give up":
 		key, kind = "give-up", "plot_given_up"
 	case strings.HasPrefix(move, "sow "):
@@ -282,7 +371,7 @@ func (b *Town) plotAction(id, move string) (spatialEffect, *actionFailure) {
 		}
 		kind = "plot_picked"
 		e.Shopping = id != b.playerID() // A townsperson's goes in the larder once home (shop_needs.go).
-		payload.ItemID = fmt.Sprintf("%s/plot-%s-%d-%d", url.PathEscape(b.WorldID), url.PathEscape(id), p.Sown, p.Left)
+		payload.ItemID = fmt.Sprintf("%s/%s-%s-%d-%d", url.PathEscape(b.WorldID), map[bool]string{false: "plot", true: "bench"}[glass], url.PathEscape(id), p.Sown, p.Left)
 		p.Picked = payload.ItemID
 		if p.Left--; p.Left == 0 {
 			key, p.HomeGarden = "pick-last", HomeGarden{Picked: p.Picked}
@@ -294,9 +383,9 @@ func (b *Town) plotAction(id, move string) (spatialEffect, *actionFailure) {
 	if kind == "plot_tended" || kind == "plot_picked" {
 		e.HandsDirty = b.now + 1 // washing.go
 	}
-	e.Plot = &p
+	e.keepPlot(glass, &p)
 	if move == "give up" {
-		e.Plot = nil
+		e.keepPlot(glass, nil)
 	}
 	return spatialEffect{kind: kind, entityID: id, entity: e, payload: payload, message: message}, nil
 }
@@ -308,7 +397,13 @@ func (b *Town) keepsPlot(id string) bool {
 	return b.isTownsfolk(id) && !b.isChild(id) && b.check("plot/keen/"+id, 0, b.numberOf(id, plotKeen), modifier(e.Careful), modifier(e.Curious))
 }
 
-// plotTurn takes a keen townsperson to the allotments for a while on a free
+// underGlass is whether someone who'd keep a plot takes to the greenhouse
+// instead of the allotments.
+func (b *Town) underGlass(id string) bool {
+	return b.ownPlotPlace(true) != nil && seededSample(b.Seed, "plot/glass/"+id, 0)%100 < uint64(b.number(glassKeen))
+}
+
+// plotTurn takes a keen townsperson to the allotments, or the greenhouse, for a while on a free
 // day, to do what their plot needs.
 func (b *Town) plotTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
@@ -316,17 +411,20 @@ func (b *Town) plotTurn(id string, e SpatialEntity, tick int64, act func(Proposa
 		if minute != int64(b.numberOf(fmt.Sprintf("%s/%d", id, day), plotSetOff)) || b.worksShifts(id) && !b.offWork(id, day) {
 			return spatialEffect{}, false
 		}
-		bz := b.allotments()
+		glass := b.underGlass(id)
+		bz := b.ownPlotPlace(glass)
 		if bz == nil || !b.shopOpen(bz, tick) || b.homeAt(e.Placement.Cell) != b.homeOf(id) || b.onShift(id) || b.residentBusy(id, tick) || b.gameOf(id) != "" ||
-			b.grieving(id) || b.exhausted(e) || e.needsToilet(tick) || e.Hungry || !b.keepsPlot(id) || e.Plot == nil && b.freePlot() == 0 ||
+			b.grieving(id) || b.exhausted(e) || e.needsToilet(tick) || e.Hungry || !b.keepsPlot(id) || e.ownPlot(glass) == nil && b.freePlot(glass) == 0 ||
 			!b.check("plot/goes/"+id, uint64(day), b.numberOf(id, plotGoes), modifier(e.Careful), b.BodyModifier(id, tick)) {
 			return spatialEffect{}, false
 		}
 		e.PlotUntil = tick + b.minutesOf(fmt.Sprintf("%s/%d", id, day), plotStay)
 		b.Entities[id] = e
 	}
-	bz := b.allotments()
-	there := b.atAllotments(id)
+	glass := b.underGlass(id)
+	bz := b.ownPlotPlace(glass)
+	at, there := b.ownPlotAt(id)
+	there = there && at == glass
 	if bz == nil || tick >= e.PlotUntil || !b.shopOpen(bz, tick) || b.exhausted(e) || e.needsToilet(tick) {
 		e.PlotUntil = 0 // Done for the day.
 		b.Entities[id] = e
@@ -344,7 +442,7 @@ func (b *Town) plotTurn(id string, e SpatialEntity, tick int64, act func(Proposa
 	if seededSample(b.Seed, "plot/job/"+id, uint64(tick))%uint64(b.numberOf(id, plotJobEvery)) != 0 {
 		return spatialEffect{}, true // A breather, or a word over the fence.
 	}
-	if effect, ok := b.sharePicking(id, e, tick); ok {
+	if effect, ok := b.sharePicking(id, e, e.ownPlot(glass), tick); ok {
 		return effect, true
 	}
 	moves := b.plotOptions(id)
@@ -368,8 +466,8 @@ func (b *Town) plotTurn(id string, e SpatialEntity, tick int64, act func(Proposa
 }
 
 // sharePicking gives someone there a bag of what was just picked, by nature.
-func (b *Town) sharePicking(id string, e SpatialEntity, tick int64) (spatialEffect, bool) {
-	if e.Plot == nil || e.Plot.Picked == "" || b.Entities[e.Plot.Picked].Placement.HolderID != id ||
+func (b *Town) sharePicking(id string, e SpatialEntity, p *AllotmentPlot, tick int64) (spatialEffect, bool) {
+	if p == nil || p.Picked == "" || b.Entities[p.Picked].Placement.HolderID != id ||
 		!b.check("plot/share/"+id, uint64(townDay(tick)), b.numberOf(id, plotShareOnes), modifier(e.Warm)) {
 		return spatialEffect{}, false
 	}
@@ -377,17 +475,17 @@ func (b *Town) sharePicking(id string, e SpatialEntity, tick int64) (spatialEffe
 	if other == "" {
 		return spatialEffect{}, false
 	}
-	effect, failure := b.give(id, e, e.Plot.Picked, other)
+	effect, failure := b.give(id, e, p.Picked, other)
 	return effect, failure == nil
 }
 
 // plotBeds is what's growing on the plots as anyone there sees it: up to
 // three of the crops, the seed picking which each day. "" with nothing in.
-func (b *Town) plotBeds(tick int64) string {
+func (b *Town) plotBeds(tick int64, glass bool) string {
 	seen := map[string]bool{}
 	for _, e := range b.Entities {
-		if e.Plot != nil && !e.Dead && e.Plot.Crop != "" {
-			seen[e.Plot.Crop] = true
+		if p := e.ownPlot(glass); p != nil && !e.Dead && p.Crop != "" {
+			seen[p.Crop] = true
 		}
 	}
 	var names []string
@@ -401,7 +499,11 @@ func (b *Town) plotBeds(tick int64) string {
 	}
 	at := int(seededSample(b.Seed, "plot/beds", uint64(townDay(tick))) % uint64(len(names)))
 	names = append(slices.Clone(names[at:]), names[:at]...)
-	return b.fillPhrase("plot-beds", "", map[string]string{"crops": listWords(names[:min(3, len(names))])})
+	line := "plot-beds"
+	if glass {
+		line = "bench-beds"
+	}
+	return b.fillPhrase(line, "", map[string]string{"crops": listWords(names[:min(3, len(names))])})
 }
 
 func (b *Town) plotWitness(id string, e Event) string {
@@ -420,21 +522,25 @@ func (b *Town) plotWitness(id string, e Event) string {
 	if !ok {
 		return ""
 	}
-	return b.plotLine(e.ActorID, key, AllotmentPlot{}, c)
+	glass, _ := b.ownPlotAt(e.ActorID)
+	return b.plotLine(e.ActorID, key, AllotmentPlot{Glass: glass}, c)
 }
 
 func (b *Town) validPlot(id string, e SpatialEntity) error {
 	if e.PlotUntil < 0 || e.PlotUntil > 0 && !b.isTownsfolk(id) {
 		return fmt.Errorf("invalid allotment visit for %s", id)
 	}
-	if e.Plot == nil {
-		return nil
-	}
-	p := *e.Plot
-	_, ok := b.plotCrop(p.Crop)
-	if e.Kind != Actor || p.Number < 1 || p.Number > b.number(plotCount) || p.Left < 0 || p.Left > 0 && p.Crop == "" ||
-		p.Crop != "" && (!ok || p.Ready <= 0) || p.Sown < 0 || p.Watered < p.Sown || p.Growth < 0 || p.Growth > p.Ready {
-		return fmt.Errorf("invalid plot for %s", id)
+	for _, glass := range []bool{false, true} {
+		own := e.ownPlot(glass)
+		if own == nil {
+			continue
+		}
+		p := *own
+		_, ok := b.plotCrop(p.Crop)
+		if e.Kind != Actor || p.Glass != glass || p.Number < 1 || p.Number > b.plotsIn(glass) || p.Left < 0 || p.Left > 0 && p.Crop == "" ||
+			p.Crop != "" && (!ok || p.Ready <= 0) || p.Sown < 0 || p.Watered < p.Sown || p.Growth < 0 || p.Growth > p.Ready {
+			return fmt.Errorf("invalid plot for %s", id)
+		}
 	}
 	return nil
 }
