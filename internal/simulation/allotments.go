@@ -7,16 +7,15 @@ import "slices"
 // 25 December 2026, by the question tool: "farms on the trail, plots in
 // town"). Shared plots on the street, with an allotment secretary and plot
 // stewards, their shifts, work, moments, mottoes and keepsakes
-// (allotments.sql). They have a draw of their own among the street's
-// places, like the herb shop, so they come in a town only where the seed
-// puts them, and they're never the player's workplace. A big town the draw
-// left without them has them all the same, as one more place on its street,
-// kept by a grown-up with no other work: they're where its people garden.
+// (allotments.sql). They're no part of the street's draw, so no town loses
+// another place to them, and they're never the player's workplace: every
+// big town has them as one more place on its street, kept by a grown-up
+// with no other work. They're where its people garden.
 
 const allotmentsKind = "allotments"
 
-// addAllotments opens the allotments in a big town the draw left without
-// them, with the first of those still free as the secretary. A town whose
+// addAllotments opens the allotments in a big town, with the first grown-up
+// still free as the secretary. A town whose
 // places the player chose keeps to its number.
 func (b *Town) addAllotments(chosen int, kinds []BusinessKind, free []int) error {
 	if chosen >= 0 || !b.sized() || !b.bigTown() || len(free) == 0 ||

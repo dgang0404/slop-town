@@ -149,7 +149,8 @@ func TestGiftsBoughtAndGiven(t *testing.T) {
 	b.Entities[item] = it
 	before := b.Entities[z].Affection[a]
 	b.receivedGift(Event{Kind: "item_given", ActorID: a, Tick: tickAt(day, 12*60), Payload: EventPayload{Target: item, HolderID: z, Body: "gift"}})
-	if b.Entities[z].Affection[a] <= before || b.Entities[a].Bonds[z].GiftDay != day || b.Entities[item].GiftFor != "" {
+	warmed := b.Entities[z].Affection[a] > before || b.Entities[z].HalfWarm[a] // One who clashes with them warms by half a step (kinship.go).
+	if !warmed || b.Entities[a].Bonds[z].GiftDay != day || b.Entities[item].GiftFor != "" {
 		t.Fatal("a gift taken changed nothing")
 	}
 	if b.giftFor(a, day+1) == z {
