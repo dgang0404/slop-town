@@ -31,7 +31,7 @@ func TestTownsfolkMakeSmallTalk(t *testing.T) {
 		t.Fatal("near neighbours or coworkers don't know each other", neighbours, coworkers)
 	}
 	talks, meetings := 0, 0
-	last := map[string]int64{}
+	last, walked := map[string]int64{}, map[string]int64{}
 	for minute := range 24 * 60 {
 		if r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("t-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(minute, r)
@@ -44,11 +44,17 @@ func TestTownsfolkMakeSmallTalk(t *testing.T) {
 		}
 		switch e.Kind {
 		case "actors_conversed":
+			pair := min(e.ActorID, e.Payload.Target) + "|" + max(e.ActorID, e.Payload.Target)
+			if asksToWalk(e.Payload.Dialogue.Statement.Topic) {
+				walked[pair] = e.Tick
+			}
 			if slices.Contains([]string{"bond", walkOutIntent, "personal", "remark"}, e.Payload.Dialogue.Statement.Intent) {
 				continue
 			} // Invitations, asking how something is done and a remark in passing have their own timing.
+			if at, ok := walked[pair]; ok && e.Tick-at <= 70 {
+				continue // Out walking together, they talk along the way (walk_together.go: a walk is 25 to 70 minutes).
+			}
 			talks++
-			pair := min(e.ActorID, e.Payload.Target) + "|" + max(e.ActorID, e.Payload.Target)
 			// Sooner only for “Did you see that?”: still together, and at least a quarter of an hour on.
 			if at, ok := last[pair]; ok && e.Tick-at < smallTalkGapMin && (e.Tick-at < togetherMin || e.Tick-at > int64(togetherFor.most)) {
 				t.Fatal("the same two chatted again too soon", pair, at, e.Tick)
