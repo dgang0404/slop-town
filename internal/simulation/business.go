@@ -281,6 +281,9 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
 	case !b.openAt(bz, b.now) && !b.employedAt(bz, actorID) && !b.keyHolder(bz, actorID):
+		if bz.Kind == allotmentsKind {
+			name = "the gate to " + name // “The allotments is closed.”
+		}
 		return spatialEffect{}, b.namedActionFail("locked", "fail-shop-closed", capitalize(name)+" is closed.", map[string]string{"name": capitalize(name)})
 	}
 	if at != bz.Outside {

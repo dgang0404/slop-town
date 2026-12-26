@@ -160,5 +160,18 @@ Test: [TestFlourAndJuiceGoOn](../../internal/simulation/crops_test.go). The mill
 
 Test: [TestTheAllotments](../../internal/simulation/allotments_test.go). Four big towns each have one allotments on the street, kept, not on the trail, and not the workplace, and the save is valid.
 
-*Next:* a plot of your own there, growing the town's real crops, for the player and for keen townsfolk on their free days.
+**Built, 26 December 2026: part 2, a plot of your own** (`plots.go`, `allotments.sql`).
+- *Taking one.* Inside the allotments, `plot take` gives anyone grown up the lowest free plot, for nothing. Each town has a seeded 10 to 18, and `plot give up` hands one back.
+- *What grows.* The town's own roots, vegetables and soft fruit (`crops.go`), each sown only in its own season. Grain wants a field, and trees and vines take years.
+- *Looking after it.* Rain or a can waters it, and weeds come up halfway. It grows only while it's watered and weeded, for two to four days. `plot tend` does the next job by a check, as in a garden at home.
+- *Picking.* Only in the crop's real harvest season: peas sown in spring are picked in summer. One sowing gives two to four bags of food, to eat, take home or give away. Left past its season it goes over, and the bed wants clearing.
+- *Townsfolk.* A minority, careful or curious by nature, keep plots under the same rules. On a free day they walk over for a seeded hour or two, do what the plot needs, sometimes give a bag to whoever's there, and put the rest in the larder.
+- *Seen there.* The place's line names what people really have in, and someone at work on their row is told.
+- *In the menu.* "Your plot" is an entry of its own while you're at the allotments. A shut allotments says "The gate to the allotments is closed."
+
+Tests: [TestAPlotThroughItsSeason, TestKeenTownsfolkKeepPlots](../../internal/simulation/plots_test.go) and [TestAPlotInPlay](../../cmd/sloptown/plot_test.go).
+
+Seen in four days in a town of 60: four people took plots, sowed potatoes and leeks, and two came back to tend them.
+
+*Next:* the greenhouse, then the seeded show day and swaps ([town calendar](town-calendar.md)).
 

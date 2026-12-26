@@ -232,6 +232,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, choice := range b.gardenOptions(actorID) {
 		offer(ActionGarden, ActionArgs{Body: choice})
 	}
+	for _, choice := range b.plotOptions(actorID) {
+		offer(ActionPlot, ActionArgs{Body: choice}) // plots.go
+	}
 	for _, choice := range b.petOptions(actorID) {
 		add(ActionPet, ActionArgs{Body: choice.command()})
 	}

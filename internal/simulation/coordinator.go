@@ -707,6 +707,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.gardenWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line
 			}
+			if line := nextTown.plotWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
+			}
 			if line := nextTown.petWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line
 			}

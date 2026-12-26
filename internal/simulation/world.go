@@ -86,6 +86,8 @@ type SpatialEntity struct {
 	BugSkill            int               `json:",omitempty"` // Private skill at finding bugs, from looking (bugs.go).
 	BugSearches         int               `json:",omitempty"`
 	Garden              *HomeGarden       `json:",omitempty"`
+	Plot                *AllotmentPlot    `json:",omitempty"` // Their plot at the allotments (plots.go).
+	PlotUntil           int64             `json:",omitempty"` // Out at the allotments until this tick.
 	Collecting          *BugCatch         `json:",omitempty"`
 	Cabinet             *CabinetGo        `json:",omitempty"` // A go on the arcade's job cabinet, until its score is in (job_cabinet.go).
 	BugsFound           []string          `json:",omitempty"` // The town's bugs this person has found, by ID, first find first.
@@ -1298,6 +1300,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validGarden(id, e); err != nil {
+			return err
+		}
+		if err := b.validPlot(id, e); err != nil {
 			return err
 		}
 		if err := b.validFood(id, e); err != nil { // eating.go

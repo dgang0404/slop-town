@@ -953,6 +953,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "flowers " + option.Args.Body
 	case simulation.ActionGarden:
 		return "garden " + option.Args.Body
+	case simulation.ActionPlot:
+		return "plot " + option.Args.Body
 	case simulation.ActionRename:
 		return strings.TrimSpace("change my name to " + option.Args.Body)
 	case simulation.ActionPet:
@@ -1479,6 +1481,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionHerbs, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "flowers":
 		return simulation.ActionFlowers, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "plot":
+		return simulation.ActionPlot, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "garden":
 		return simulation.ActionGarden, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "pet":

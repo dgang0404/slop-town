@@ -59,6 +59,11 @@ func (b *Town) townChanges(tick int64) {
 		}
 		if e.Garden != nil {
 			b.growAtHome(id, e, tick)
+			e = b.Entities[id]
+		}
+		if e.Plot != nil {
+			b.growOnPlot(id, e, tick) // plots.go
+			e = b.Entities[id]
 		}
 		if !e.Gone && e.FadeAt > 0 && tick >= e.FadeAt {
 			b.makeGone(id)

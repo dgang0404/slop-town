@@ -250,7 +250,7 @@ func MoveByMove(action ActionKind) bool {
 
 // quickHobby is a moment's hobby, a minute at a time.
 func quickHobby(action ActionKind) bool {
-	return action == ActionBugs || action == ActionPet || action == ActionGarden || action == ActionWildlife
+	return action == ActionBugs || action == ActionPet || action == ActionGarden || action == ActionPlot || action == ActionWildlife
 }
 
 // A resident keeps to a long action the same way. They let their turns pass

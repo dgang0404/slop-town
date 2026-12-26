@@ -226,6 +226,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.actionUnavailable("garden-fail", gardenFail)
 		}
 		return b.gardenAction(view.ObserverID, args.Body)
+	case ActionPlot:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.actionUnavailable("plot-fail", plotFail)
+		}
+		return b.plotAction(view.ObserverID, args.Body)
 	case ActionPet:
 		if p.ByName || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.actionUnavailable("pet-failed", petFail)
