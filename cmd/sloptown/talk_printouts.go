@@ -212,6 +212,7 @@ type scriptReader struct {
 	waited   int                                // Waits an "until" step has taken.
 	walks    int                                // Times the player walked over to them, there and then out of reach.
 	ended    bool                               // A goodbye has been said.
+	lastSaid string                             // The topic of the player's last line.
 	keeper   string                             // The night place's keeper, by name, if the scene has one.
 	them     string                             // The scene's townsperson, by name, for going back to them.
 	talkTo   func(keeper bool)                  // Who the player's lines are read for from here on.
@@ -299,6 +300,7 @@ func (r *scriptReader) reach(c simulation.DialogueChoice) string {
 		r.used = map[string]int{}
 	}
 	r.used["said/"+c.Words]++
+	r.lastSaid = c.Line.Topic
 	if simulation.EndsTalk(c.Line) {
 		r.ended = true
 	}
@@ -425,6 +427,7 @@ func (r *scriptReader) nextLine() string {
 			if step == "with keeper" {
 				r.name = r.keeper
 			}
+			return "walk to " + r.name // Over to them, wherever they are on the floor.
 		} else if step == "with keeper" {
 			fmt.Fprintf(r.shown, "\n[Nobody keeps this place tonight, so there's nobody at the door to ask.]\n")
 			for len(r.steps) > 0 && r.steps[0] != "with them" {
@@ -433,7 +436,7 @@ func (r *scriptReader) nextLine() string {
 		}
 		return r.nextLine()
 	case step == "end":
-		if !r.ended {
+		if !r.ended && r.lastSaid != "loop/bye/open" { // A first goodbye answered with theirs ends it too.
 			r.steps = append([]string{"talk", "say? ~personal/end-talk"}, r.steps...)
 		}
 		return r.nextLine()
