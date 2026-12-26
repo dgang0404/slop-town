@@ -207,9 +207,13 @@ func TestArguingAndMakingUp(t *testing.T) {
 			if len(answers) != 2 || answers[0].Line != MakeUpYesLine {
 				t.Fatal("no answer to the sorry:", answers)
 			}
-			for _, c := range answers {
-				if act := b.actLabel(b.actOf(c.Line)); act != b.phrase("talk-act-answer", "Answer…") {
-					t.Fatal("an answer to a sorry isn't under Answer:", act)
+			for i, c := range answers { // The yes is an answer; the no, a refusal (talk_acts.go).
+				want := b.phrase("talk-act-answer", "Answer…")
+				if i > 0 {
+					want = b.phrase("talk-act-refuse", "Refuse…")
+				}
+				if act := b.actLabel(b.actOf(c.Line)); act != want {
+					t.Fatal("an answer to a sorry isn't under its act:", act)
 				}
 			}
 			b.loopTalk(me, id, answers[0])
