@@ -50,6 +50,13 @@ func TestParseTownAction(t *testing.T) {
 	if action, args, err := parseTownAction(strings.Fields("go into the crate")); err != nil || action != simulation.ActionGoInto || args.Target != "town/crate" {
 		t.Errorf("go into the crate produced %q %+v, %v", action, args, err)
 	}
+	for line, want := range map[string]string{"play chess": "chess", "play a game of darts": "darts", "play poker": "poker"} {
+		action, args, err := parseTownAction(strings.Fields(line))
+		same, sameArgs, sameErr := parseTownAction(strings.Fields(want))
+		if err != nil || sameErr != nil || action != same || args != sameArgs {
+			t.Errorf("%q produced %q %+v, %v", line, action, args, err)
+		}
+	}
 	if action, args, err := parseTownAction(strings.Fields("enter the crate")); err != nil || action != simulation.ActionGoInto || args.Target != "town/crate" {
 		t.Errorf("enter the crate produced %q %+v, %v", action, args, err)
 	}

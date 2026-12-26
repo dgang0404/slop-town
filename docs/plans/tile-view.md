@@ -251,6 +251,7 @@ The owner asked for the game to be played on the page "pretending to be a nit pi
 - "You see the Ada Reed here." on the page, and "you and Kiri get talking about a dog they both know".
 
 **Easier:**
+- "play chess", "play a game of darts" and the like start the game; "play cards" and "how to play poker" say how to find one. They got "I don't understand that command" or a list of subjects.
 - **The numbered lines in a conversation are links.** Only the ones the game would take now.
 - **`help` is a short list of subjects**, each a link: "help walking", "help people" and so on. "help all" has every command. It was one paragraph of about 8,000 letters (`help.go`, `TestHelpBySubject`).
 - **A long walk leaves out** every house door it passes and people already told of shifting about. Shops are still told.

@@ -47,3 +47,13 @@ func TestEnterAPlaceByName(t *testing.T) {
 		t.Error(action, err)
 	}
 }
+
+// People ask how to play a game by its own name.
+func TestHowToPlayAGameByName(t *testing.T) {
+	want, _ := howToAnswer("how to play games")
+	for _, line := range []string{"how to play cards", "how to play poker", "how to play a game of chess", "play cards"} {
+		if got, ok := howToAnswer(line); !ok || got != want {
+			t.Error(line, got)
+		}
+	}
+}

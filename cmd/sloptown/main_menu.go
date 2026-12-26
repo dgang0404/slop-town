@@ -272,13 +272,24 @@ func howToMenu() []menuChoice {
 	return items
 }
 
+// gameNames are the games people ask how to play by name.
+var gameNames = map[string]bool{"game": true, "a game": true, "cards": true, "euchre": true, "bridge": true, "poker": true, "chess": true, "draughts": true, "checkers": true,
+	"dominoes": true, "darts": true, "skittles": true, "bingo": true, "football": true, "soccer": true, "cricket": true, "ball": true, "sport": true, "sports": true, "baseball": true}
+
 // howToAnswer is what to print for “how to play games” and the like.
 func howToAnswer(line string) (string, bool) {
+	switch line {
+	case "play", "play cards", "play a game", "play games", "play a game of cards", "play sport", "play sports":
+		line = "how to play games" // Which one? A game named, such as “play chess”, starts (play.go).
+	}
 	rest, ok := strings.CutPrefix(line, "how to play")
 	if !ok {
 		return "", false
 	}
 	rest = strings.TrimSpace(rest)
+	if gameNames[strings.TrimPrefix(rest, "a game of ")] {
+		rest = "games" // “how to play cards”
+	}
 	var subjects []string
 	for _, h := range howToSubjects {
 		if h.key == rest {

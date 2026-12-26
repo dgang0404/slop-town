@@ -50,7 +50,7 @@ func TestTheDrawnTown(t *testing.T) {
 // The map is drawn above its list, and can be read in words alone.
 func TestTheTownMapInWords(t *testing.T) {
 	out := playSave(t, filepath.Join(t.TempDir(), "map.sqlite"), "job seed\ntown map\ntown map in words\nquit\n", "-seed", "42", "-town", "village", "-difficulty", "easy")
-	_, drawn, _ := strings.Cut(out, "to leave.\n") // After the opening.
+	_, drawn, _ := strings.Cut(out, "as you go.\n") // After the opening.
 	drawn, words, _ := strings.Cut(drawn, "to go there.")
 	if !strings.Contains(drawn, "★ you") || !strings.Contains(drawn, "The town\n") || strings.Contains(words, "★") || !strings.Contains(words, "The town\n") || !strings.Contains(words, "The sports field is at the far end") {
 		t.Fatal(out)

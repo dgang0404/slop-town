@@ -1116,6 +1116,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	if len(words) == 0 {
 		return "", args, errors.New("Enter a command or type help.")
 	}
+	if words[0] == "play" { // “play chess”, “play a game of darts”: the game's own command.
+		game := strings.Fields(strings.TrimPrefix(strings.Join(words[1:], " "), "a game of "))
+		if len(game) > 0 && gameNames[game[0]] {
+			return parseTownAction(game)
+		}
+	}
 	if action, body, ok := washCommand(words); ok {
 		return action, simulation.ActionArgs{Body: body}, nil // washing.go. Before work: a bare “wash” is hands, and “work” does a job that has washing in it.
 	}
