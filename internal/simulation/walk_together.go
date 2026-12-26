@@ -271,7 +271,7 @@ func (b *Town) walkChoices(id, other string) []DialogueChoice {
 	switch {
 	case slices.Contains(b.walkCompany(id), other):
 		return []DialogueChoice{line("part", "part", "I'll leave you here.")}
-	case b.mayAskToWalk(id, other):
+	case b.mayAskToWalk(id, other) && b.walkFree(other): // Not asked of someone who couldn't come now (owner, 26 December 2026).
 		choices := []DialogueChoice{b.walkAskChoice(id, other, false)}
 		if b.mayAskToRun(id) {
 			choices = append(choices, b.walkAskChoice(id, other, true))

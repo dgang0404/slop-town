@@ -235,3 +235,28 @@ func TestATownspersonLeadsAGroup(t *testing.T) {
 		t.Fatal("never got anywhere, with at most", most)
 	}
 }
+
+// Asking someone along is offered only when they could come now (owner, 26
+// December 2026: Invite is there only if you can really invite them).
+func TestNoWalkAskedOfSomeoneWhoCantCome(t *testing.T) {
+	c, me, friends := walkingFriends(t, 1)
+	b, id := c.town, friends[0]
+	for !b.walkFree(id) {
+		if c.clock.tick += 30; c.clock.tick > tickAt(1, 21*60) {
+			t.Skip("never free today")
+		}
+		b.now = c.clock.tick
+	}
+	asks := func() bool {
+		return slices.ContainsFunc(b.walkChoices(me, id), func(c DialogueChoice) bool { return asksToWalk(c.Line.Topic) })
+	}
+	if !asks() {
+		t.Fatal("free, and not asked along")
+	}
+	e := b.Entities[id]
+	e.Fatigue = fatigueLimit // Worn out: they couldn't come.
+	b.Entities[id] = e
+	if asks() {
+		t.Fatal("asked along when they can't come")
+	}
+}
