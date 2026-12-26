@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"fmt"
 	"io"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -64,6 +65,15 @@ func (s townSession) flushNotices() {
 	}
 }
 
+// houseDoor is someone's front door. A walk of many steps passes a street of
+// them, which nobody would list (owner's playtest, 26 December 2026); shops and
+// other places are still told, being somewhere to go.
+var houseDoor = regexp.MustCompile(`^You see (?:the|an?) (?:closed |open )?\p{Lu}[^.]*? door(?: at number \d+)? (?:to the \w+|here|outside on the street)\.$`)
+
+// shifting is someone already told of, nearer or on another side now. On a
+// walk that's only the walker moving, told again at every step.
+var shifting = regexp.MustCompile(`^\p{Lu}[^.]*? (?:is now (?:to the \w+|here)|draws closer|moves farther away)\.$`)
+
 // walk tells one step of a walk. Everyone noticed on the way is kept for one
 // summary when the walk ends, each with their face if it showed; faces says
 // which lines are faces, and whether they're calm. Anything else is told as it
@@ -90,6 +100,8 @@ func (f *walkNotices) walk(out io.Writer, lines []string, noticed map[string]boo
 		case doings[line].kind != "":
 			f.doings = append(f.doings, doings[line])
 		case f.heardAlready(line):
+		case !(first && last) && houseDoor.MatchString(ansi.ReplaceAllString(line, "")):
+		case !last && shifting.MatchString(ansi.ReplaceAllString(line, "")):
 		default:
 			rest = append(rest, line)
 		}
