@@ -731,6 +731,7 @@ func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) E
 			x.Reply = b.confirmYesPrefix() + b.overheardAccount(fact, fact.Subject == speaker, fact.Target == speaker, false)
 		}
 	case "greet":
+		x.Statement = line // So the hello is kept (talk_acts.go).
 		x.Reply = b.greetReply()
 		if b.knowsGreeting(listener, speaker) {
 			x.Reply = b.greetKnownReply()

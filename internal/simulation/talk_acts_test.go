@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Refuse…, Change the subject… and End the talk… are acts of their own: the
 // noes sit under Refuse, a loop's subject can be changed and is taken by how
@@ -146,5 +149,29 @@ func TestHelloAgainOnlyOnceApart(t *testing.T) {
 	}
 	if b.greetedNow(me, other) || b.greetedNow(other, me) {
 		t.Fatal("apart a while, and still no hello")
+	}
+}
+
+// A hello said in play is kept: Greet goes from the menu and the actions
+// offered, and a second typed greet is refused plainly.
+func TestAHelloSaidHidesGreet(t *testing.T) {
+	c, me, other := walkers(t)
+	if !inReach(c.town.Entities[me].Placement.Cell, c.town.Entities[other].Placement.Cell) {
+		moveTo(c.town, other, Placement{Cell: c.town.Entities[me].Placement.Cell})
+	}
+	if r := walkTurnOf(t, c, me, 1, ActionGreet, ActionArgs{Target: other}); r.Status != "accepted" {
+		t.Fatal(r.Message)
+	}
+	choices, err := c.DialogueChoices(me, other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, x := range choices {
+		if c.town.actOf(x.Line).key == "greet" {
+			t.Fatal("greeted, and Greet… still offers", x.Words)
+		}
+	}
+	if r := walkTurnOf(t, c, me, 2, ActionGreet, ActionArgs{Target: other}); r.Status == "accepted" || !strings.Contains(r.Message, "already said hello") {
+		t.Fatal("a second hello:", r.Status, r.Message)
 	}
 }
