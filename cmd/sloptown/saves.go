@@ -136,6 +136,9 @@ func listWords(names []string) string {
 		if strings.ContainsRune("aeiou", rune(n[0])) {
 			article = "an "
 		}
+		if n == "allotments" {
+			article = "" // The one place that's always several.
+		}
 		words = append(words, article+n)
 	}
 	if len(words) == 1 {

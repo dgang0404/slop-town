@@ -519,7 +519,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			fmt.Fprintln(out, "Animations are "+strings.TrimPrefix(line, "animations ")+".")
 			continue
-		case "town map", "map of the town", mapInWords:
+		case "town map", "map of the town", "map", "the map", "see the map", "see the town map", "show the map", mapInWords:
 			scene, err := s.observe()
 			if err != nil {
 				return err
@@ -1397,6 +1397,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 				return simulation.ActionGoInto, simulation.ActionArgs{Target: "town/work"}, nil
 			case "field", "sports field", "the sports field":
 				return simulation.ActionGoField, args, nil
+			}
+			if place := noun(rest[1:]); place != "" && place != "bed" && place != "sleep" {
+				return enterPlace(place) // “go to the toy store”: in by its door.
 			}
 		}
 		if verb != "move" && len(rest) > 1 && (rest[0] == "into" || (rest[0] == "out" && rest[1] == "to")) {

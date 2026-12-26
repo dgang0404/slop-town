@@ -57,3 +57,18 @@ func TestHowToPlayAGameByName(t *testing.T) {
 		}
 	}
 }
+
+// “Go to” a place by name goes in, as entering it does.
+func TestGoToAPlaceByName(t *testing.T) {
+	action, args, err := parseTownAction(strings.Fields("go to the toy store"))
+	same, sameArgs, _ := enterPlace("toy store")
+	if err != nil || action != simulation.ActionGoInto || action != same || args != sameArgs {
+		t.Errorf("%q %+v, %v", action, args, err)
+	}
+	if _, _, err := parseTownAction(strings.Fields("go sideways")); err == nil {
+		t.Error("went sideways")
+	}
+	if got := listWords([]string{"mill", "allotments"}); got != "a mill and allotments" {
+		t.Error(got)
+	}
+}

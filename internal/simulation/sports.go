@@ -242,7 +242,7 @@ func (b *Town) sportPartner(id, name string, t int64) string {
 	return others[seededSample(b.Seed, name+"/partner/"+id, uint64(t))%uint64(len(others))]
 }
 func sportError() *actionFailure {
-	return &actionFailure{code: "action_unavailable", message: "That play isn't available here."}
+	return &actionFailure{code: "action_unavailable", message: "You can't play that here just now. Each game has its own place, and most take someone to play with."}
 }
 
 // autoMove leaves the turn to the character, by roll, as in the card games.

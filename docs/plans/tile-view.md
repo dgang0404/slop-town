@@ -252,6 +252,7 @@ The owner asked for the game to be played on the page "pretending to be a nit pi
 
 **Easier:**
 - "play chess", "play a game of darts" and the like start the game; "play cards" and "how to play poker" say how to find one. They got "I don't understand that command" or a list of subjects.
+- "go to the toy store" goes in, like "enter the toy store"; "map" and "see the map" show the town map. They got "Choose north, south, east…" and "I don't understand". A game that can't be started says why. "An allotments" is "allotments".
 - **The numbered lines in a conversation are links.** Only the ones the game would take now.
 - **`help` is a short list of subjects**, each a link: "help walking", "help people" and so on. "help all" has every command. It was one paragraph of about 8,000 letters (`help.go`, `TestHelpBySubject`).
 - **A long walk leaves out** every house door it passes and people already told of shifting about. Shops are still told.
