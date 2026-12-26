@@ -1,28 +1,39 @@
 {
-  "themes": ["stage-show"],
+  "themes": [
+    "stage-show"
+  ],
   "rules": {
     "Activities": {
-      "show": {"Label": "the show", "Minutes": 20}
+      "show": {
+        "Label": "the show",
+        "Minutes": 20
+      }
     }
   },
   "businesses": {
     "mode": "add",
     "entries": [
-      {"id": "music-hall", "name": "music hall", "job": "host", "opens": 17, "closes": 22}
+      {
+        "id": "music-hall",
+        "name": "music hall",
+        "job": "host",
+        "opens": 17,
+        "closes": 22
+      }
     ]
   },
   "lines": {
-    "words-bq_entrance": "in a cloud of feathers|to a slow drumroll|in long satin gloves|under a single spotlight|with a fan in each hand|to a burst of brass|in a sequinned gown|with a wink to the front row",
-    "words-bq_act": "The fans open and close like wings, never quite showing what they hide|A glove comes off one finger at a time, to whoops from the back|A feather boa goes out round the room and back to the stage|A torch song, sung low, with one stocking peeled down by the last verse|The act is half comedy and half tease, and the timing is perfect|A slow dance behind a lit screen throws a shadow everyone leans toward|A string of pearls comes undone and falls, bead by bead|The music quickens, and so does the tease|A chair, a hat and a great deal of nerve make the whole act|A parasol twirls, dips and hides the moment that matters",
-    "words-bq_crowd_well": "The room roars its approval.|Whistles and stamping feet follow the last bow.|Someone at the back calls for more.|The applause runs on after the lights come down.|Hats go up in the air.|The front row is on its feet.|Laughter and cheers fill the hall.|The crowd won't let the curtain fall.",
-    "words-bq_crowd_badly": "A heel catches in the hem, and the laughter isn't kind.|The music starts late, and the room never quite warms.|A few polite claps, and the curtain falls.|A heckler gets a bigger laugh than the act.|The fans tangle, and the moment is lost.|Half the room is talking by the end.",
+    "words-bq_entrance": "in a cloud of feathers|to a slow drumroll|in long satin gloves|under a single spotlight|with a fan in each hand|to a burst of brass|in a sequinned gown|with a wink to the front row|in a silk robe that doesn't stay shut|with pearls at the throat and nothing hurried",
+    "words-bq_act": "The fans open and close like wings, never quite showing what they hide|A glove comes off one finger at a time, to whoops from the back|A feather boa goes out round the room and back to the stage|A torch song, sung low, with one stocking peeled down by the last verse|The act is half comedy and half tease, and the timing is perfect|A slow dance behind a lit screen throws a shadow everyone leans toward|A string of pearls comes undone and falls, bead by bead|The music quickens, and so does the tease|A chair, a hat and a great deal of nerve make the whole act|A parasol twirls, dips and hides the moment that matters|A stocking is rolled down and stopped just short of the knee|The robe slips one shoulder, then is caught, to a groan from the room",
+    "words-bq_crowd_well": "The room roars its approval.|Whistles and stamping feet follow the last bow.|Someone at the back calls for more.|The applause runs on after the lights come down.|Hats go up in the air.|The front row is on its feet.|Laughter and cheers fill the hall.|The crowd won't let the curtain fall.|The room stamps for another look.|A cheer goes up at the last beat.",
+    "words-bq_crowd_badly": "A heel catches in the hem, and the laughter isn't kind.|The music starts late, and the room never quite warms.|A few polite claps, and the curtain falls.|A heckler gets a bigger laugh than the act.|The fans tangle, and the moment is lost.|Half the room is talking by the end.|The tease never lands, and the bow is hurried.|Someone coughs, and the spell is gone.",
     "show-watch": "{name} takes the stage {~bq_entrance}.",
     "show-well": "{~bq_act}. {~bq_crowd_well}",
     "show-badly": "{~bq_act}. {~bq_crowd_badly}",
-    "words-bq_act_full": "The gown comes off a hook at a time, then the gloves, finger by finger, and by the last bow there's nothing left on but a pair of tasselled pasties and a grin|The stockings go first, rolled down slow and flicked into the front row, then the corset, laced and unlaced, until only the fans are left between the act and the room|Behind the fans the last of the costume falls away, and the fans keep the room guessing right up to the final beat, when they don't|The tassels start turning, one way and then the other, to a roar that drowns out the band|Bare but for feathers and a string of pearls, the act takes a slow turn of the stage, and makes a point of meeting every eye|A champagne glass, a silk robe, and a very long stretch on the chaise: by the time the robe slips, nobody in the room is breathing",
+    "words-bq_act_full": "The gown comes off a hook at a time, then the gloves, finger by finger, and by the last bow there's nothing left on but a pair of tasselled pasties and a grin|The stockings go first, rolled down slow and flicked into the front row, then the corset, laced and unlaced, until only the fans are left between the act and the room|Behind the fans the last of the costume falls away, and the fans keep the room guessing right up to the final beat, when they don't|The tassels start turning, one way and then the other, to a roar that drowns out the band|Bare but for feathers and a string of pearls, the act takes a slow turn of the stage, and makes a point of meeting every eye|A champagne glass, a silk robe, and a very long stretch on the chaise: by the time the robe slips, nobody in the room is breathing|The last hook goes, the robe drops, and the act stands bare to the lights for one held beat before the bow|Gloves, stockings, corset, then nothing: the tease is slow, and the reveal is complete|The fans close, open, and finally fall, and the act is bare and grinning|A slow peel down to bare skin, timed to the last bar, and the room loses its breath",
     "show-well-full": "{~bq_act_full}. {~bq_crowd_well}",
     "show-badly-full": "{~bq_act_full}. {~bq_crowd_badly}",
-    "words-show_talk_best_well_pack": "The very end. I don't think anyone breathed.|When {name} looked straight at our table and took the last thing off.|The tease. {name} made us wait for every bit of it.|The roar when it all came off. I've never heard the room like that.|The slow bit near the end. Nobody in the room was breathing.|Every time {name} caught someone's eye. Wicked.",
-    "words-show_talk_best_badly_pack": "Honestly? When the lights came down.|{name} never stopped smiling, I'll give them that.|The costume. The rest didn't come off.|The first glove. After that the room lost interest.|There wasn't one. The tease never got going.|The bit where {name} winked at the front row. Then it fell flat."
+    "words-show_talk_best_well_pack": "The very end. I don't think anyone breathed.|When {name} looked straight at our table and took the last thing off.|The tease. {name} made us wait for every bit of it.|The roar when it all came off. I've never heard the room like that.|The slow bit near the end. Nobody in the room was breathing.|Every time {name} caught someone's eye. Wicked.|The last bow, bare and grinning.|When the fans finally dropped.|The stockings, flicked into the front row.|The held beat before the bow.",
+    "words-show_talk_best_badly_pack": "Honestly? When the lights came down.|{name} never stopped smiling, I'll give them that.|The costume. The rest didn't come off.|The first glove. After that the room lost interest.|There wasn't one. The tease never got going.|The bit where {name} winked at the front row. Then it fell flat.|The music. The rest didn't land.|The bow. At least that was tidy.|The lights. They hid the worst of it.|There wasn't a best bit. It never caught."
   }
 }
