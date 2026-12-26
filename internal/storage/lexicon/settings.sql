@@ -477,6 +477,7 @@ INSERT INTO pattern VALUES
  ('trail-name','{~trail_names}'),
  ('words-trail_names','the path out of town|the track out of town|the old path out of town'),
  ('trail-here','You are on {trail}.'),
+ ('trail-go-out','You go out onto {trail}.'),
  ('trail-start','Behind you, the path {~trail_back}.'),
  ('words-trail_back','comes out on {street}|leads back to {street}|joins {street}'),
  ('trail-along-island','{~ta_island}'),

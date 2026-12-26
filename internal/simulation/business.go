@@ -203,7 +203,8 @@ func (b *Town) seededBusinesses() int {
 // addBusinesses opens the town's businesses: chosen is how many the player
 // asked for, or -1 to let the seed pick.
 func (b *Town) addBusinesses(chosen int) error {
-	kinds := b.businessList()
+	// The sites at the edge of town are on the trail, by a draw of their own (trail_sites.go).
+	kinds := slices.DeleteFunc(slices.Clone(b.businessList()), func(k BusinessKind) bool { return slices.Contains(trailSiteKinds, k.ID) })
 	var workers []int // Grown-ups only (family.go).
 	for i := 1; i <= b.townsfolkCount(); i++ {
 		if !b.isChild(b.TownsfolkID(i)) && !slices.Contains(b.lawOfficers, i) && !b.isStaffMember(b.TownsfolkID(i)) { // Not the law's (law.go), nor the workplace's (staff.go).

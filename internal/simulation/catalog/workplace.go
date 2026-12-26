@@ -155,6 +155,7 @@ type Flavour struct {
 type ClosedIn struct {
 	ID, Name, Edge string
 	Large          bool
+	Sites          []string `json:",omitempty"` // The kinds of place at its edge it allows: a wood, a quarry (trail_sites.go).
 }
 
 type SettingPlace struct {

@@ -701,8 +701,11 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err != nil {
 			return nil, err
 		}
-		b.addLaw(office)      // Its station after the shops.
-		b.addWorkplaceEntry() // Last on the list, with a plot like theirs (workplace_floor.go).
+		b.addLaw(office)                          // Its station after the shops.
+		b.addWorkplaceEntry()                     // Last on the list, with a plot like theirs (workplace_floor.go).
+		if err := b.addTrailSites(); err != nil { // After them, on the trail (trail_sites.go).
+			return nil, err
+		}
 		if b.homeKind = homeFor(difficulty); b.asked().Home != "" {
 			b.homeKind = b.Self.Home
 		}

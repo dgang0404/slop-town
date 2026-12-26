@@ -168,7 +168,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 					map[string]string{"place": n.mark("the " + n.town.Workplace() + " doorway")}))
 			}
 		case simulation.OnStreet:
-			if !strings.Contains(message, "onto the street") { // “You go out onto the street.” says it already.
+			if !strings.Contains(message, " onto ") { // “You go out onto the street.”, or onto the trail, says it already.
 				lines = append(lines, n.narrLine("narr-step-onto", "You step onto {place}.",
 					map[string]string{"place": n.mark("the street")}))
 			}

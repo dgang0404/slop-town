@@ -120,6 +120,9 @@ func (b *Town) frontDoorway(at CellPosition) bool {
 
 // streetNameOn is the name of the street a square is on.
 func (b *Town) streetNameOn(at CellPosition) string {
+	if b.Trail != nil && at.FloorID == b.Trail.FloorID {
+		return b.trailName() // trail.go
+	}
 	if s := b.sideStreetOn(at.FloorID); s != nil {
 		return b.sideStreetName(s.Name)
 	}

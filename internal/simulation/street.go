@@ -55,7 +55,7 @@ func (b *Town) streetRows() int {
 	if len(b.SideStreets) > 0 {
 		return mainStreetRows // The rest stand on side streets (side_streets.go).
 	}
-	return (len(b.Homes) + len(b.Businesses) + b.playerPlots() - b.endPlaces() - b.publicRows() + 1) / 2 // The public places have a row each, and the graveyard and the hall share the far row (town_services.go, council.go).
+	return (len(b.Homes) + len(b.Businesses) - b.trailSiteCount() + b.playerPlots() - b.endPlaces() - b.publicRows() + 1) / 2 // The public places have a row each, and the graveyard and the hall share the far row (town_services.go, council.go).
 }
 
 // playerPlots is 1 when the player's home stands on a plot of its own: a
@@ -112,7 +112,7 @@ func (b *Town) addStreet() {
 	b.Street = names[seededSample(b.Seed, "street/name", 0)%uint64(len(names))].ID
 	// The street's shape, by the seed (street_plan.go). A town with side
 	// streets needs enough plots facing east or west for their junctions.
-	need := len(b.Homes) + len(b.Businesses) + len(b.castIDs()) + b.playerPlots()
+	need := len(b.Homes) + len(b.Businesses) - b.trailSiteCount() + len(b.castIDs()) + b.playerPlots() // The sites stand on the trail (trail_sites.go).
 	b.StreetShape, b.planCache = b.drawStreetShape(), nil
 	if needsSideStreets(need) > 0 && len(b.junctionPlots()) < min(sideStreetCount(needsSideStreets(need)), mostJunctions) {
 		b.StreetShape, b.planCache = StreetShape{Kind: straightStreet, Width: b.StreetShape.Width}, nil
@@ -142,9 +142,14 @@ func (b *Town) addStreet() {
 		b.Entities[home.Door] = SpatialEntity{Name: "door of number " + strconv.Itoa(p.number), Kind: Door, Placement: Placement{Cell: p.door}}
 	}
 	// The businesses take the next plots in the seed's order (business.go).
+	k := 0
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		p := plots[len(b.Homes)+i]
+		if b.trailSite(bz) {
+			continue // Its gate is on the trail (trail_sites.go).
+		}
+		p := plots[len(b.Homes)+k]
+		k++
 		b.openDoorway(p)
 		bz.Door, bz.Number = bz.FloorID+"-door", p.number
 		bz.Outside = b.outsideOf(p)
@@ -155,7 +160,7 @@ func (b *Town) addStreet() {
 	}
 	// The player's home takes the next (home.go).
 	if b.playerPlots() == 1 {
-		p := plots[len(b.Homes)+len(b.Businesses)]
+		p := plots[len(b.Homes)+k]
 		b.homePlot = &p
 	}
 }
@@ -167,6 +172,9 @@ func (b *Town) businessDoorName(bz *Business) string {
 	}
 	if b.isHall(bz) {
 		return "door of the " + b.hallKind().Name // council.go
+	}
+	if b.trailSite(bz) {
+		return "gate into the " + b.shopName(bz) // trail_sites.go
 	}
 	return "door of the " + b.shopName(bz)
 }
@@ -255,6 +263,9 @@ func (b *Town) validStreet() error {
 	}
 	for j := range b.Businesses {
 		bz := &b.Businesses[j]
+		if b.trailSite(bz) {
+			continue // Checked with the trail (trail_sites.go).
+		}
 		i := plotAt(plots, bz.Outside.FloorID, bz.Number)
 		door := b.Entities[bz.Door]
 		if i < 0 || numbers[plots[i]] || bz.Door != bz.FloorID+"-door" || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) ||
