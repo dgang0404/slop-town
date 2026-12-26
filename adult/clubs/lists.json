@@ -10,7 +10,21 @@
     "room-yes": "Yes. I'd like that.",
     "room-no": "No. I'll stay down here.",
     "room-taken": "You take a room upstairs for {price}. It's yours until the morning.",
-    "room-guests-only": "The rooms upstairs are for tonight's guests."
+    "room-guests-only": "The rooms upstairs are for tonight's guests.",
+    "words-night_dance_ask": "Dance with me?|Shall we dance?|Will you dance with me?|Come and dance.|Fancy a dance?|May I have this dance?|Come on, one dance.|Dance with me. Just one.",
+    "words-night_dance_yes": "I'd love to.|Go on, then.|Yes. Lead the way.|I thought you'd never ask.|Just the one, mind.|Try and keep up.",
+    "words-night_dance_no": "Not tonight, thanks.|I'll sit this one out.|My feet won't have it. Sorry.|No, but thank you for asking.|I don't dance, sorry.|Not with this crowd.",
+    "words-night_dance_told": "You dance with {who} through two songs, close, and neither of you minds the crowd.|{who} turns out to be a good dancer, and you're both out of breath by the end.|You and {who} dance slow, close enough to talk without shouting.|The floor's crowded, so you dance close, and {who} laughs every time someone bumps you.|You dance with {who} until the band stops for a drink.|{who} keeps a hand on your back long after the song ends.",
+    "words-night_music": "The band's in good form tonight.|I love this one.|Listen to that piano.|They can play, can't they?|This band's better than last time.|It's loud tonight.|I could listen to this all night.|That singer's got some voice.",
+    "words-night_music_like": "Isn't it? I love it.|Turn it up, I say.|Best band in town.|I could dance all night to this.|I've had this one in my head all week.|They're wonderful.",
+    "words-night_music_not": "Bit loud for me.|Not my sort of thing, really.|I can hardly hear myself think.|I've heard better.|It all sounds the same to me.|I came for the company, not the music.",
+    "words-night_door_busy": "Busy tonight?|Many in tonight?|Is it lively tonight?|Got much of a crowd in?|How's the night going?",
+    "words-night_door_who": "Who's in tonight?|Anyone I know in?|Who's about tonight?|Seen any familiar faces tonight?",
+    "words-night_door_packed": "Packed. You'll be lucky to find a seat.|Run off my feet. Every table's taken.|Busiest night in weeks.|Full to the door. Squeeze in where you can.",
+    "words-night_door_some": "A fair few. Plenty of room yet.|Steady. The regulars are in.|Getting there. It'll fill up later.|Not bad. A good crowd for this early.",
+    "words-night_door_quiet": "Quiet so far. Take any table.|Dead tonight. You'll have the place to yourself.|Just a few. It'll pick up, or it won't.|Hardly a soul. Make yourself at home.",
+    "words-night_door_in": "{who} came in a while ago.|You'll find {who} in there somewhere.|{who}, and a few more besides.|I've seen {who} tonight.|{who}, last I looked.",
+    "words-night_door_nobody": "Nobody you'd know, I shouldn't think.|Strangers, mostly.|No one I'd call a regular.|Just the usual crowd. Nobody you'd know."
   },
   "businesses": {
     "mode": "add",

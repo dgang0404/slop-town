@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"strings"
+	"testing"
+)
+
+// A pack with the night places and the words for a night out: dancing asked
+// once a night and answered by a check, the band remarked on, and the
+// keeper asked whether it's busy and who's in. The base town has none of it.
+func TestTalkOnANightOut(t *testing.T) {
+	words := map[string]string{}
+	for _, id := range nightTalkIDs {
+		words[id] = "a " + strings.TrimPrefix(id, "words-") + " {who}|another " + strings.TrimPrefix(id, "words-")
+	}
+	c, err := ComposeContent([]Pack{{
+		Ref:    PackRef{"night-pack", 1},
+		Themes: []string{ThemeCloseCompany, ThemeNightPlaces},
+		Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{
+			{ID: "club", Name: "club", Job: "steward", Opens: 17, Closes: 22},
+		}},
+		Lines: words,
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for seed := int64(1); seed <= 30; seed++ {
+		b := townWith(t, seed, TownLarge, 0, -1, c).town
+		var bz *Business
+		for i := range b.Businesses {
+			if nightKind(b.Businesses[i].Kind) {
+				bz = &b.Businesses[i]
+			}
+		}
+		if bz == nil {
+			continue
+		}
+		player := b.playerID()
+		var other string
+		for _, id := range b.closeGrown() {
+			if id != player && b.workplaceOf(id) != bz {
+				other = id
+				break
+			}
+		}
+		b.now = tickAt(1, 20*60)
+		for _, id := range []string{player, other} {
+			e := b.Entities[id]
+			e.Asleep, e.Placement = false, Placement{Cell: bz.Entry}
+			b.Entities[id] = e
+		}
+		for _, pair := range [][2]string{{player, other}, {other, player}} {
+			e := b.Entities[pair[0]]
+			e.Affection = setTo(e.Affection, pair[1], 8)
+			b.Entities[pair[0]] = e
+		}
+		got := map[string]DialogueChoice{}
+		for _, ch := range b.nightTalkChoices(player, other) {
+			got[ch.Line.Topic] = ch
+		}
+		dance, ok := got[danceTopic]
+		if !ok || b.actOf(dance.Line).key != "invite" {
+			t.Fatalf("seed %d: no dance asked on a night out: %v", seed, got)
+		}
+		if _, band := got[musicTopic]; band != b.bandPlaying(bz) {
+			t.Fatalf("seed %d: the band remarked on when it isn't playing, or not when it is", seed)
+		}
+		effect := b.nightTalk(player, other, dance)
+		x := effect.payload.Dialogue
+		if x.Reply == "" || x.Delivery != "yes" && x.Delivery != "no" {
+			t.Fatalf("asked to dance: %q (%q)", x.Reply, x.Delivery)
+		}
+		b.noteNightTalk(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: other, Dialogue: x}})
+		for _, ch := range b.nightTalkChoices(player, other) {
+			if ch.Line.Topic == danceTopic {
+				t.Fatal("asked to dance twice in a night")
+			}
+		}
+		for _, ch := range b.nightTalkChoices(other, player) {
+			if ch.Line.Topic == danceTopic {
+				t.Fatal("a townsperson asked the player to dance, who can't answer")
+			}
+		}
+		x = b.nightTalk(player, other, DialogueChoice{Line: SpeechLine{Topic: doorTopic + "busy", Intent: "personal"}}).payload.Dialogue
+		if x.Reply == "" {
+			t.Fatal("asked if it's busy, no answer")
+		}
+		base := townWith(t, seed, TownLarge, 0, -1, nil).town
+		if len(base.nightTalkChoices(player, other)) != 0 {
+			t.Fatal("the base town talks of a night out")
+		}
+		return
+	}
+	t.Fatal("no town with a night place")
+}
