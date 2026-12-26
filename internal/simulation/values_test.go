@@ -146,6 +146,10 @@ func TestValuesGuideWhatPeopleDo(t *testing.T) {
 	if !b.keepsToThemselves(w, player) {
 		t.Fatal("told someone they distrust")
 	}
+	withTraits(b, w, func(e *SpatialEntity) { e.KnownBefore, e.Trust = nil, map[string]int{player: trustedLevel} })
+	if b.keepsToThemselves(w, player) {
+		t.Fatal("kept it from someone they trust")
+	}
 }
 
 // Broken values are rejected.

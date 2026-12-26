@@ -160,12 +160,13 @@ func (b *Town) isFamily(id, other string) bool {
 }
 
 // keepsToThemselves reports whether a private person won't tell this asker
-// what they've seen or heard: someone they don't know, or distrust.
+// what they've seen or heard: someone they don't know, or distrust. A friend
+// they like or trust counts as known, however they came to know them.
 func (b *Town) keepsToThemselves(id, asker string) bool {
 	if !b.holds(id, valuePrivacy) {
 		return false
 	}
-	known := b.recognizes(id, asker) || (b.isTownsfolk(id) && b.isTownsfolk(asker))
+	known := b.recognizes(id, asker) || (b.isTownsfolk(id) && b.isTownsfolk(asker)) || b.likes(id, asker) || b.trusts(id, asker)
 	return !known || b.distrusts(id, asker)
 }
 
