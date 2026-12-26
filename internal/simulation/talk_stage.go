@@ -330,18 +330,22 @@ func (b *Town) comfortable(ids ...string) {
 }
 
 // metBefore makes two people regulars to each other if they weren't known
-// already: seen about for days, so each knows the other to talk to.
+// already: seen about for days, so each greets the other as someone known.
 func (b *Town) metBefore(a, z string) {
-	if b.knowsForTalk(a, z) {
+	if b.knowsGreeting(a, z) && b.knowsGreeting(z, a) {
 		return
 	}
 	for _, pair := range [][2]string{{a, z}, {z, a}} {
 		e := b.Entities[pair[0]]
-		e.SeenDays = maps.Clone(e.SeenDays)
+		e.SeenDays, e.SeenLast = maps.Clone(e.SeenDays), maps.Clone(e.SeenLast) // Kept together (regulars.go).
 		if e.SeenDays == nil {
 			e.SeenDays = map[string]int{}
 		}
+		if e.SeenLast == nil {
+			e.SeenLast = map[string]int64{}
+		}
 		e.SeenDays[pair[1]] = max(e.SeenDays[pair[1]], regularAfterMax)
+		e.SeenLast[pair[1]] = max(e.SeenLast[pair[1]], max(townDay(b.now)-1, 1))
 		b.Entities[pair[0]] = e
 	}
 }
