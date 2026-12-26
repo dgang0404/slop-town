@@ -2,6 +2,7 @@
 package main
 
 import (
+	"github.com/dgang0404/slop-town/internal/simulation"
 	"testing"
 )
 
@@ -163,9 +164,18 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"text",
 		"noticed",
 		"sights 1",
+		"change my name to Ada",
 	} {
 		if noted(command, "") == command {
 			t.Errorf("%q has no note on easy", command)
 		}
+	}
+}
+
+// A new name is taken as typed, capitals and all (rename.go).
+func TestANewNameKeepsItsCapitals(t *testing.T) {
+	action, args, err := parsePlayAction("change my name to  Rowan O’Brien", "change my name to rowan o’brien")
+	if err != nil || action != simulation.ActionRename || args.Body != "Rowan O’Brien" {
+		t.Fatal(action, args, err)
 	}
 }

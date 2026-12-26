@@ -328,6 +328,8 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 		name := option.Args.Target
 		add := func(kind string, c menuChoice) { kinds[kind] = append(kinds[kind], c) }
 		switch {
+		case option.Action == simulation.ActionRename: // The new name typed the rest of the way (rename.go).
+			add("other", menuChoice{label: noted("change my name to", scene.WorkBench) + "…", value: "change my name to ", ask: "Your new name"})
 		case option.Action == simulation.ActionJobs || option.Action == simulation.ActionWork || option.Action == simulation.ActionApply || option.Action == simulation.ActionDrill || option.Action == simulation.ActionYard:
 			add("work", choice)
 		case game(option.Action):

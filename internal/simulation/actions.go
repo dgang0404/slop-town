@@ -226,6 +226,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, cmd := range b.flowerCommands(actorID) {
 		offer(ActionFlowers, ActionArgs{Body: cmd})
 	}
+	if b.AtNameDesk(actorID) && b.Entities[actorID].Money >= b.NameFee() {
+		add(ActionRename, ActionArgs{}) // The new name is typed (rename.go).
+	}
 	for _, choice := range b.gardenOptions(actorID) {
 		offer(ActionGarden, ActionArgs{Body: choice})
 	}

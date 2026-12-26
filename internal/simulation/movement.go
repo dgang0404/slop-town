@@ -216,6 +216,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.actionUnavailable("flower-busy", "This is a bad moment for flowers.")
 		}
 		return b.arrangeFlowers(view.ObserverID, args.Body)
+	case ActionRename:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.actionUnavailable("rename-bad", "A name is letters, with spaces, hyphens or apostrophes between, up to 40 of them.")
+		}
+		return b.renameTo(view.ObserverID, args.Body)
 	case ActionGarden:
 		if p.ByName || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.actionUnavailable("garden-fail", gardenFail)

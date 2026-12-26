@@ -948,6 +948,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "flowers " + option.Args.Body
 	case simulation.ActionGarden:
 		return "garden " + option.Args.Body
+	case simulation.ActionRename:
+		return strings.TrimSpace("change my name to " + option.Args.Body)
 	case simulation.ActionPet:
 		return "pet " + option.Args.Body
 	case simulation.ActionBugs:
@@ -1070,6 +1072,11 @@ func parsePlayAction(input, line string) (simulation.ActionKind, simulation.Acti
 	}
 	if strings.HasPrefix(line, "say ") && strings.Contains(input, ":") {
 		return parseFreeLine(input) // free_lines.go
+	}
+	if rest, ok := strings.CutPrefix(line, "change my name to "); ok && rest != "" {
+		// The new name as typed, capitals and all (rename.go).
+		words := strings.Fields(input)
+		return simulation.ActionRename, simulation.ActionArgs{Body: strings.Join(words[min(4, len(words)):], " ")}, nil
 	}
 	return parseTownAction(strings.Fields(line))
 }

@@ -1492,6 +1492,7 @@ CREATE TABLE command_hint (
 ) WITHOUT ROWID;
 INSERT INTO command_hint(prefix, hint) VALUES
  ('noticed','list everyone you noticed on your last walk or wait'),
+ ('change my name to','have the council change your name, for a small fee'),
  ('sights','list everyone you noticed on your last walk or wait'),
  ('go north','walk one square north'),
  ('go south','walk one square south'),
@@ -2345,6 +2346,13 @@ INSERT INTO pattern VALUES
 -- The job cabinet at the arcade (job_cabinet.go).
 INSERT INTO pattern VALUES
  ('cabinet-play','You put {price} in the cabinet and choose {game}.'),
+ ('rename-done','You pay {fee}, and the clerk writes your new name in the book: {name}.'),
+ ('rename-not-here','Names are changed at the town hall, while it''s open.'),
+ ('rename-short','A new name costs {fee}, and you haven''t enough.'),
+ ('rename-same','That''s your name already.'),
+ ('rename-taken','Someone in town already goes by {name}.'),
+ ('rename-bad','A name is letters, with spaces, hyphens or apostrophes between, up to 40 of them.'),
+ ('rename-fee-note','change your name at the town hall, for {fee}'),
  ('cabinet-play-free','You press the button on the cabinet and choose {game}.'),
  ('fail-cabinet-where','There''s no cabinet here to play.'),
  ('fail-cabinet-game','The cabinet hasn''t a game by that name.'),

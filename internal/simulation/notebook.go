@@ -144,6 +144,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.applyPet(*event)
 	case "item_eaten":
 		b.ate(*event, &effect.entity) // eating.go
+	case "name_changed":
+		b.renamed(*event, &effect.entity) // rename.go
 	case "money_saved", "money_taken_out":
 		b.banked(*event, &effect.entity) // bank.go
 	case "kitchen_meal":
