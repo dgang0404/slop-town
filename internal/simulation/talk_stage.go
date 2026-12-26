@@ -291,6 +291,9 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 				e := b.Entities[with] // Waiting while the player has a word at the door.
 				e.PausedUntil = max(e.PausedUntil, b.now+b.minutes(talkPause))
 				b.Entities[with] = e
+				if at, ok := b.besideSquare(b.Entities[player].Placement.Cell, []CellPosition{e.Placement.Cell}); ok {
+					b.putForTalk(id, at) // Come over to greet the player, so the word at the door is had beside the one they came to see.
+				}
 				break
 			}
 		}

@@ -176,6 +176,9 @@ func TestTheyWaitWhileYouAskAtTheDoor(t *testing.T) {
 		if b.Entities[staged.With].PausedUntil < b.now+b.minutes(talkPause) {
 			t.Fatal("they didn't wait while the keeper was asked")
 		}
+		if near(b.Entities[staged.Keeper].Placement.Cell, b.Entities[b.playerID()].Placement.Cell) != 1 {
+			t.Fatal("the keeper isn't beside the player")
+		}
 		return
 	}
 	t.Skip("no club with its keeper in on these seeds")
