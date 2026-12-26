@@ -386,13 +386,30 @@ func (s townSession) nextExchange(last townCommand) (townCommand, error) {
 			for _, c := range short {
 				next.speech.options = append(next.speech.options, talkOption(c))
 			}
-			// “the clerk”, or a townsperson's own name once properNames has it.
-			next.speech.more = "Type “talk to the " + town.Entities[last.target.ref].Name + "” for everything you could say."
+			// Under the follow-ups, the acts again, Ask…, Promise…, Joke or
+			// tease…, each opening as at the start, and the other chat in
+			// one more: the way back up, in the menu and by number (owner,
+			// 26 December 2026).
+			var rest []simulation.DialogueChoice
+			for _, c := range choices {
+				if !slices.ContainsFunc(short, func(k simulation.DialogueChoice) bool { return k.Line == c.Line && k.Words == c.Words }) {
+					rest = append(rest, c)
+				}
+			}
+			for _, c := range town.OpeningChoices(rest) {
+				if c.Group == "" {
+					c.Group = moreChat
+				}
+				next.speech.options = append(next.speech.options, talkOption(c))
+			}
 		}
 	}
 	s.addCareful(&next)
 	return next, nil
 }
+
+// moreChat holds the chat lines a follow-up leaves out.
+const moreChat = "Something else to chat about…"
 
 // usesWhatYouCarry reports whether an action works on something in hand.
 func usesWhatYouCarry(action simulation.ActionKind) bool {
