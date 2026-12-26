@@ -179,3 +179,29 @@ func TestFieldsThroughTheYear(t *testing.T) {
 		t.Fatal("the growing places hardly change through the year:", seen)
 	}
 }
+
+// TestFlourAndJuiceGoOn (farms and the mill, part 5): the mill sends flour
+// of the grain it has in, the press what it makes of its fruit by the era,
+// and the press has nothing to send out of season.
+func TestFlourAndJuiceGoOn(t *testing.T) {
+	t.Parallel()
+	b := &Town{Seed: 3, Era: eraHistorical}
+	b.Crops = []TownCrop{
+		{Crop: catalog.Crop{ID: "oats", Kind: "grain", Name: "oats", GoesTo: millKind, Sown: "spring", Harvest: "summer", Keeps: 365}},
+		{Crop: catalog.Crop{ID: "apple", Kind: "orchard", Name: "apples", GoesTo: pressKind, Sown: "winter", Harvest: "autumn", Keeps: 90}},
+	}
+	autumn := int64(2*daysPerSeason + 3)
+	if got, ok := b.cropDelivery(millKind, "cookhouse", 3); !ok || got != "sack of oatmeal" {
+		t.Fatal("the mill sent", got, ok)
+	}
+	if got, ok := b.cropDelivery(pressKind, "restaurant", autumn); !ok || got != "cask of cider" {
+		t.Fatal("a historical press sent", got, ok)
+	}
+	b.Era = eraFuture
+	if got, _ := b.cropDelivery(pressKind, "restaurant", autumn); got != "jug of apple juice" {
+		t.Fatal("a future press sent", got)
+	}
+	if _, ok := b.cropDelivery(pressKind, "restaurant", 3); ok {
+		t.Fatal("the press sent juice in spring")
+	}
+}

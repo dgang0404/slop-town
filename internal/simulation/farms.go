@@ -108,8 +108,9 @@ func (b *Town) staffFarms(spare []int) []int {
 // Bramley apples. With nothing ripe and nothing in store, nothing comes, and
 // the place it would go to goes without, as on any short day.
 
-// farmSource reports whether a supplier is a farm or an orchard.
-func farmSource(kind string) bool { return kind == farmKind || kind == orchardKind }
+// farmSource reports whether a supplier is one of the growing places,
+// whose deliveries follow the season.
+func farmSource(kind string) bool { return farmPlace(&Business{Kind: kind}) }
 
 // grownAt is which growing place a crop is grown at.
 func grownAt(c TownCrop) string {
@@ -139,15 +140,62 @@ func (b *Town) cropDelivery(source, customer string, day int64) (string, bool) {
 	season := calendarDay(day - 1).Season // Town days count from 1, the calendar from 0.
 	var ready []TownCrop
 	for _, c := range b.Crops {
-		if grownAt(c) == source && c.GoesTo == customer && cropInStore(c, season) {
-			ready = append(ready, c)
+		switch source {
+		case millKind, pressKind: // What it makes, from what it has in.
+			if c.GoesTo == source && cropInStore(c, season) {
+				ready = append(ready, c)
+			}
+		default:
+			if grownAt(c) == source && c.GoesTo == customer && cropInStore(c, season) {
+				ready = append(ready, c)
+			}
 		}
 	}
 	if len(ready) == 0 {
 		return "", false
 	}
 	c := ready[seededSample(b.Seed, "crops/delivery/"+source+"/"+customer, uint64(day))%uint64(len(ready))]
+	switch source {
+	case millKind:
+		return "sack of " + flourOf(c), true
+	case pressKind:
+		return b.pressedFrom(c), true
+	}
 	return cropYield(c), true
+}
+
+// flourOf is what the mill makes of a grain.
+func flourOf(c TownCrop) string {
+	switch c.ID {
+	case "oats":
+		return "oatmeal"
+	case "maize":
+		return "cornmeal"
+	}
+	return c.Name + " flour"
+}
+
+// pressFruit is a pressed fruit's name as a word before another: apple, pear, grape.
+var pressFruit = map[string]string{"apple": "apple", "pear": "pear", "grape": "grape"}
+
+// pressedFrom is what the press makes of a fruit: cider, perry or wine in
+// a town of the past, juice in one of today or the future.
+func (b *Town) pressedFrom(c TownCrop) string {
+	if b.Era == eraHistorical {
+		switch c.ID {
+		case "apple":
+			return "cask of cider"
+		case "pear":
+			return "cask of perry"
+		case "grape":
+			return "cask of wine"
+		}
+	}
+	fruit := pressFruit[c.ID]
+	if fruit == "" {
+		fruit = "fruit"
+	}
+	return "jug of " + fruit + " juice"
 }
 
 // cropYield is a harvest as it's carried: a sack of wheat, a basket of

@@ -141,6 +141,12 @@ var supplyLinks = []SupplyLink{
 	{"greengrocer-from-orchard", "greengrocer", orchardKind, "basket of fruit"},
 	{"mill-from-farm", millKind, farmKind, "sack of grain"},
 	{"press-from-orchard", pressKind, orchardKind, "basket of fruit for pressing"},
+	// What the mill and the press make goes on, to food places nothing
+	// supplied before (farms.go).
+	{"bakeshop-from-mill", "bakeshop", millKind, "sack of flour"},
+	{"cookhouse-from-mill", "cookhouse", millKind, "sack of flour"},
+	{"confectionery-from-press", "confectionery", pressKind, "jug of fruit juice"},
+	{"restaurant-from-press", "restaurant", pressKind, "jug of fruit juice"},
 }
 
 // workplaceSource stands for the town's own workplace,

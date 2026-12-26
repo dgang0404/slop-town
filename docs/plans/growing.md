@@ -140,5 +140,12 @@ Test: [TestFarmDeliveriesFollowTheSeasons](../../internal/simulation/crops_test.
 
 Test: [TestFieldsThroughTheYear](../../internal/simulation/crops_test.go). Wheat is sown in autumn, grows through winter and spring, and is ripe in summer, while potatoes rest in winter. Every growing place in a big town reads by the season, with no empty slot, and the lines change through the year.
 
-*Next:* the mill's flour and the press's juice going on to the kitchens and the pub. Those places already have suppliers, so this needs its own draw, so their other chains don't change.
+**Built, 26 December 2026: part 5, flour and juice go on** (`farms.go`, `supply_chains.go`).
+- *The chains.* The mill sends flour to the bakeshop and the cookhouse, and the press sends what it makes to the confectionery and the restaurant. All four took from no one before, so no other chain changes.
+- *What comes.* The mill sends flour of a grain it has in: wheat flour, millet flour, oatmeal, cornmeal. The press, in a town of the past, sends cider, perry or wine from its apples, pears or grapes, and juice in a town of today or the future.
+- *Short days.* The press has nothing to send outside the fruit's season, and that day the place goes without.
+- *Seen in eight big towns:* millet flour, then cornmeal, to the bakeshop, and the restaurant short of juice in spring but getting grape juice in the autumn.
+- *Still to come:* the pub and the café already take from others. Bringing them cider and flour needs a second delivery a day, or a draw of their own, so their chains don't change.
+
+Test: [TestFlourAndJuiceGoOn](../../internal/simulation/crops_test.go). The mill sends oatmeal, and the press sends cider in a past town and apple juice in a future one, but nothing in spring.
 
