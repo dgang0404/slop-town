@@ -54,6 +54,15 @@ func TestTellTopics(t *testing.T) {
 	if !strings.Contains(worth[0].Label, "worth") {
 		t.Fatal(worth[0].Label)
 	}
+	// A check-in between the player and the listener isn't news to tell
+	// them; the same check-in is news to someone else.
+	checked := []NotebookEntry{{Tick: 7, SourceSequence: 7, Subject: listener, Condition: needsSeat}}
+	if got := b.tellTopics(checked, player, listener, map[string]bool{}); len(got) != 0 {
+		t.Fatal("told them of their own check-in:", got)
+	}
+	if got := b.tellTopics(checked, player, kai, map[string]bool{}); len(got) != 1 {
+		t.Fatal("a check-in on the player isn't news to anyone else:", got)
+	}
 }
 
 // Asking about someone (rich talk part 2, step 1): one line for each person
