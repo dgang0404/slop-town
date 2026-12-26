@@ -298,3 +298,7 @@ The clock was built on 20 December 2026 (`clock.go`); temperature waits for a nu
 ## Era and climate in the new-game menu (owner, 21 December 2026, by the question tool)
 
 Today the seed picks the era (present, historical or future, and a setting within it), and climate isn't built. The new-game menu gains two choices, **Era** and **Climate**, each with Surprise me so the seed can still pick. Climate is built with it (cold, temperate, hot, dry, wet; a seeded pick fitting the town's reason nobody leaves and its region) and feeds the weather's words, gardens and growing, birds and wildlife, and gathering. Planned for the slang and era-words step, right after follow-ups ([roadmap](roadmap.md)).
+
+### Whose game it is, in the list of saved games (owner, 26 December 2026)
+
+The owner: "when loading a save the character's name needs to be there." The list of games now names each one's character: "Go on with Town 3: Bob Mandowny, last played 26 December, 10:17". The name is read from the save without opening the game (`storage.PlayerName`, read-only), and a save it can't read is listed as before. Checked on the owner's four saves, which all gave names. Test: `TestLaunch` looks for the character's name in the list.

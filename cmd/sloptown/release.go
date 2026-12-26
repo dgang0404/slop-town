@@ -14,6 +14,7 @@ import (
 
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/storage"
 	"github.com/dgang0404/slop-town/internal/view"
 	"github.com/mattn/go-isatty"
 )
@@ -161,7 +162,11 @@ func chooseGame(dir string, in *lineInput, stdout io.Writer) (string, bool, erro
 		if info, err := os.Stat(path); err == nil {
 			when = ", last played " + info.ModTime().Format("2 January, 15:04")
 		}
-		labels = append(labels, fmt.Sprintf("Town %d%s", gameNumber(path), when))
+		who := ""
+		if name := storage.PlayerName(path); name != "" {
+			who = ": " + name // Whose game it is (owner, 26 December 2026).
+		}
+		labels = append(labels, fmt.Sprintf("Town %d%s%s", gameNumber(path), who, when))
 	}
 	form := func() *view.StartForm {
 		f := &view.StartForm{Page: "games", Title: "Your games"}

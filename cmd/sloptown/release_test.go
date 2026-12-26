@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/dgang0404/slop-town/internal/content"
+	"github.com/dgang0404/slop-town/internal/storage"
 )
 
 // The download offers the last game first, the others by number, and a new
@@ -70,7 +71,11 @@ func TestLaunch(t *testing.T) {
 	if len(saves) != 1 {
 		t.Fatal("no save beside the game", saves)
 	}
-	if again := play("\ntime\nquit\n"); !strings.Contains(again, "Town 1, last played") || strings.Contains(again, "A new game") {
+	name := storage.PlayerName(saves[0]) // Whose game it is, in the list (owner, 26 December 2026).
+	if name == "" {
+		t.Fatal("no character's name in the save")
+	}
+	if again := play("\ntime\nquit\n"); !strings.Contains(again, "Town 1: "+name+", last played") || strings.Contains(again, "A new game") {
 		t.Fatal("it didn't go on with the saved game:", again)
 	}
 	if len(savedGames(filepath.Join(home, "saves"))) != 1 {
