@@ -67,6 +67,14 @@ func (b *Town) stepFrom(at CellPosition, dir Direction) (CellPosition, bool) {
 	if !ok {
 		return next, false
 	}
+	if t := b.Trail; t != nil { // Off the street's far end, onto the trail (trail.go).
+		switch {
+		case at == t.Corner && dir == t.Way:
+			return t.mouth(), true
+		case at == t.mouth() && dir == t.back():
+			return t.Corner, true
+		}
+	}
 	for i := range b.SideStreets {
 		s := &b.SideStreets[i]
 		switch {
@@ -90,9 +98,9 @@ func (b *Town) sideStreetOn(floor string) *SideStreet {
 }
 
 // outdoors reports whether a square is out in the town: the corner, the main
-// street or a side street.
+// street, a side street or the trail out of town.
 func (b *Town) outdoors(at CellPosition) bool {
-	return at.FloorID == b.FloorID || b.sideStreetOn(at.FloorID) != nil
+	return at.FloorID == b.FloorID || b.sideStreetOn(at.FloorID) != nil || b.onTrail(at)
 }
 
 // frontDoorway reports whether a square is a plot's doorway on a street,

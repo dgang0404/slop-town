@@ -293,5 +293,8 @@ func (b *Town) validStreet() error {
 			}
 		}
 	}
+	if err := b.validTrail(); err != nil { // trail.go
+		return err
+	}
 	return b.validSideStreets(doors)
 }

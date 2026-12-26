@@ -452,6 +452,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines[0] = hill
 		}
 	}
+	if first, more := b.trailLines(at); self.Place == OnStreet { // The path out of town (trail.go).
+		if first != "" {
+			lines[0] = first
+		}
+		lines = append(lines, more...)
+	}
 	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) {
 		if members := home.household(); len(members) > 0 {
 			who, address := b.theName(members[0]), b.Address(members[0])

@@ -471,3 +471,31 @@ INSERT INTO pattern VALUES
  ('words-ci_crater','The town lies in the bottom of a crater, with sheer sides all round and the old stair to the rim long since fallen.|Sheer rock rings the town: it sits in a crater, and nobody climbs out.|The crater''s walls stand all round the town, too steep for anyone to climb.'),
  ('closed-in-end-of-the-line','{~ci_line}'),
  ('words-ci_line','The town is the end of the line: the trains stopped running years ago, and the next town is too far to walk.|The railway that made the town stopped running long ago, and nobody walks the old track to its end.|The last train left years ago. The rails run on out of town, further than anyone has followed them.');
+
+-- The trail out of town (trail.go; travel.md, hiking).
+INSERT INTO pattern VALUES
+ ('trail-name','{~trail_names}'),
+ ('words-trail_names','the path out of town|the track out of town|the old path out of town'),
+ ('trail-here','You are on {trail}.'),
+ ('trail-start','Behind you, the path {~trail_back}.'),
+ ('words-trail_back','comes out on {street}|leads back to {street}|joins {street}'),
+ ('trail-along-island','{~ta_island}'),
+ ('words-ta_island','Gorse grows close along the path, and somewhere ahead you can hear the sea.|The path runs between tufts of sea grass, and the air tastes of salt.|Gulls cry overhead. The path dips and rises towards the shore.'),
+ ('trail-along-walled-city','{~ta_walled}'),
+ ('words-ta_walled','Allotments and rough grass lie either side of the path, and ahead the wall stands over everything.|The path runs on between old hedges, the top of the wall always in sight.|Here the town thins out to sheds and fields, and the wall grows taller ahead.'),
+ ('trail-along-valley','{~ta_valley}'),
+ ('words-ta_valley','The path climbs gently through rough pasture, the mountains closer with every step.|A stream runs beside the path for a while, then turns away downhill.|Bracken lines the path, and the mountains fill the sky ahead.'),
+ ('trail-along-oasis','{~ta_oasis}'),
+ ('words-ta_oasis','Palms thin out along the path, and sand blows across it in little drifts.|The ground turns from green to dust as the path goes on.|The path is packed earth here, and the light off the sand ahead is bright.'),
+ ('trail-along-forest','{~ta_forest}'),
+ ('words-ta_forest','Trees close in over the path, and the light comes down green.|Roots cross the path, and the air smells of moss and leaf litter.|The path winds between trunks, older and thicker the further it goes.'),
+ ('trail-along-lake','{~ta_lake}'),
+ ('words-ta_lake','The path runs out along a causeway, with reeds whispering either side.|Water lies close on both sides, still and brown, and a heron stands in it.|The boards of the path are damp, and the reed beds go on and on.'),
+ ('trail-along-crater','{~ta_crater}'),
+ ('words-ta_crater','The path crosses loose stony ground, and the crater wall rises ahead.|Scrub grows between the stones here, and the path picks its way through.|The rock walls close in as the path goes on, and the sky above seems smaller.'),
+ ('trail-along-end-of-the-line','{~ta_line}'),
+ ('words-ta_line','The path follows the old railway, its sleepers half sunk in grass.|Rusted rails run beside the path, going nowhere anyone has been.|An old signal stands by the path, its arm stuck at stop.'),
+ ('trail-end','{~trail_ends}'),
+ ('words-trail_ends','The path ends here, at {edge}.|This is as far as the path goes: {edge}.|The path gives out at {edge}, and goes no further.'),
+ ('trail-from-street','{~trail_from_street}'),
+ ('words-trail_from_street','A path leads off {way} from here, out of town towards {edge}.|From here a path runs off {way}, out of town and on towards {edge}.|The street ends here, and a path goes on {way} towards {edge}.');

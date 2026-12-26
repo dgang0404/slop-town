@@ -484,6 +484,7 @@ type Town struct {
 	Cricket              *CricketMatch               `json:",omitempty"` // A game of cricket on the sports field (cricket.go).
 	Poker                *HoldemTable                `json:",omitempty"` // A hand of poker at a table (holdem.go).
 	SideStreets          []SideStreet                `json:",omitempty"` // Streets branching off the main street, in a big town (side_streets.go).
+	Trail                *Trail                      `json:",omitempty"` // The path out of town, off the street's far end (trail.go).
 	StreetShape          StreetShape                 `json:",omitzero"`  // How the main street runs (street_plan.go).
 	Stairs               []Stair                     `json:",omitempty"` // Ways between floors (stairs.go).
 	ErrandsDay           int64                       `json:",omitempty"` // The last town day requests came and went (changes.go).
@@ -784,6 +785,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		}
 		setup.formCouncil(b)
 		b.addHall(len(setup.Given)) // On the far row beside the graveyard, past the public places, or on a far row of its own (council.go).
+		b.layTrail()                // Off the street's far end, once the street has its full length (trail.go).
 		b.seatCouncil()             // Once everyone is known to their families.
 		b.nameDoors()               // Once every home is there: a family name the street shares changes its doors' names (readable.go).
 		if err := b.addHomeFurnishings(setup, clock); err != nil {

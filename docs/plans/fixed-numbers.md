@@ -46,6 +46,8 @@ A game's own rules, how many people a story needs, and how the narrator weighs a
 
 The jobs' mini-games (job_games.go) have fixed shapes, so a board reads the same each time and the five games are fair against the roll: `jobLine` (20, the line to fill to in making, and the scale tending moves on), `jobPourLeast` and `jobPourMost` (2 and 4, what one go adds), `jobNudge` (3, how far a tending move sets it), `jobGridWide` and `jobGridHigh` (7 by 5, the carrying map). What's on each board comes from the seed.
 
+The trail out of town (trail.go): `trailStretch` (6) is how many squares of the path share one line of what's beside it, so a walk out reads as going somewhere without a new line every step.
+
 The cabinet's high scores (job_cabinet.go): `cabinetPip` (5) is the points each pip of die and modifiers is worth, so a perfect game by a practised hand comes to about a hundred; it only sets the scale, since the player and townsfolk score by the same sum.
 
 Harder work (work_check.go): `harderBy` (2) is how much the boss's harder jobs raise the check's target once someone is skilled; small, so a skilled worker still mostly does it well, and the extra practice is worth it.

@@ -218,6 +218,8 @@ func (b *Town) grid(floor string) [][]TownCell {
 		return b.Cells
 	case b.sideStreetOn(floor) != nil:
 		return b.sideStreetOn(floor).Cells
+	case b.Trail != nil && floor == b.Trail.FloorID:
+		return b.Trail.Cells // trail.go
 	case b.Home != nil && b.Home.onFloor(floor):
 		return b.Home.floorCells(floor)
 	}
