@@ -562,21 +562,11 @@ function draw(view) {
   mouseOverMap(rows, view.mouse ? view.looks || [] : []);
   view.squares.forEach((squares, y) => squares.forEach((observed, x) => {
     const cell = cellAt(x, y), here = x === view.you.X && y === view.you.Y;
-    if (here && chosen?.walking && chosen.x === x && chosen.y === y) chosen = null; // Arrived.
+    if (here && chosen?.walking && chosen.x === x && chosen.y === y) { chosen = null; mapHint(""); } // Arrived.
     if (observed.in_sight && observed.ground === "floor" && !here) {
-      // A click on an empty square in sight walks there (owner, 26 December
-      // 2026: "if there is nothing there to act on I should walk there").
-      // A square with someone or something on it is picked, and Enter, with
-      // the map in focus, walks there (owner, 23 December 2026).
-      if ((observed.things || []).length === 0 && !observed.way_out) {
-        cell.classList.add("closer");
-        cell.title = "Click to walk here";
-        cell.onclick = () => {
-          if (blocked() || actDialog.open) return;
-          walkToSquare(x, y, "walk over there", true); // Marked until they stand on it.
-        };
-        return;
-      }
+      // A click picks the square, shaded with a note to press Enter; Enter
+      // walks there, so a stray click never moves anyone (owner, 26
+      // December 2026, keeping 23 December's click then Enter).
       cell.addEventListener("pointerdown", () => pickSquare(x, y));
       if (chosen && chosen.x === x && chosen.y === y && chosen.floor === view.you.FloorID) cell.classList.add("chosen");
     }
@@ -1001,10 +991,19 @@ function pickSquare(x, y) {
   chosen = {x, y, floor: lastView?.you?.FloorID};
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   cellAt(x, y)?.classList.add("chosen");
+  mapHint("Square picked. Press Enter to walk to it.");
   el("field").focus({preventScroll: true});
+}
+// mapHint shows a line under the map, or hides it with none.
+function mapHint(text) {
+  const hint = el("map-hint");
+  if (!hint) return;
+  hint.textContent = text || "";
+  hint.hidden = !text;
 }
 function walkToSquare(x, y, label = "walk over there", mark = false) {
   chosen = null;
+  mapHint(mark ? "Walking to the picked square." : "");
   if (mark) {
     // The square walked to stays outlined until they get there (owner, 26
     // December 2026).
