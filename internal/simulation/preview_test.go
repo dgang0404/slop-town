@@ -7,7 +7,8 @@ import (
 )
 
 // The preview tells the world first, then the town and its own story, some
-// of its people and the player's own pull, in the narrator's words and with
+// of its people and the player's own pull, with why nobody leaves after
+// the town's beginnings (closed_in.go), in the narrator's words and with
 // no numbers but the town's size and addresses. Small personal events stay
 // in the town's past (owner request, 2 December 2026). Regenerating draws a
 // fixed next seed.
@@ -22,8 +23,8 @@ func TestThePreview(t *testing.T) {
 	if !strings.HasPrefix(lines[1], "A village of 10 people on ") || !strings.Contains(lines[1], "a police station") || !strings.Contains(lines[1], b.serviceName("hospital")) || !strings.Contains(lines[1], b.serviceName("job-centre")) || !strings.Contains(lines[1], b.Council.Hall) {
 		t.Fatal(lines[1])
 	}
-	if !strings.HasPrefix(lines[2], b.StreetName()+" ") || !strings.HasPrefix(lines[3], "The "+b.Workplace()+" has stood here for ") {
-		t.Fatal("the town's own story:", lines[2:4])
+	if !strings.HasPrefix(lines[2], b.StreetName()+" ") || lines[3] != b.closedInLine() || !strings.HasPrefix(lines[4], "The "+b.Workplace()+" has stood here for ") {
+		t.Fatal("the town's own story, and why nobody leaves:", lines[2:5])
 	}
 	all := strings.Join(lines, "\n")
 	for _, trivia := range []string{"isn't true", " helps ", "before the story"} {
@@ -31,7 +32,7 @@ func TestThePreview(t *testing.T) {
 			t.Fatal("small personal events in the opening:", trivia)
 		}
 	}
-	if len(lines) < 4+previewPeople+2 || len(lines) > 5+previewPeople+2 {
+	if len(lines) < 5+previewPeople+2 || len(lines) > 6+previewPeople+2 {
 		t.Fatal(len(lines), lines)
 	}
 	if !strings.HasPrefix(lines[len(lines)-2], "You are ") {

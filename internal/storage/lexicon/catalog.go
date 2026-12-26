@@ -728,6 +728,27 @@ func (c *wordIndex) readSettings(ctx context.Context, conn *sql.Conn) error {
 	if err := flavours.Err(); err != nil {
 		return err
 	}
+	closed, err := conn.QueryContext(ctx, `SELECT s.setting,c.id,c.name,c.edge,c.large_only FROM closed_in_setting s
+		JOIN closed_in c ON c.id=s.closed_in ORDER BY s.setting,c.id`)
+	if err != nil {
+		return err
+	}
+	defer closed.Close()
+	for closed.Next() {
+		var id string
+		var r catalog.ClosedIn
+		if err := closed.Scan(&id, &r.ID, &r.Name, &r.Edge, &r.Large); err != nil {
+			return err
+		}
+		i, ok := index[id]
+		if !ok {
+			return fmt.Errorf("why nobody leaves, in unknown setting %q", id)
+		}
+		c.settings[i].ClosedIn = append(c.settings[i].ClosedIn, r)
+	}
+	if err := closed.Err(); err != nil {
+		return err
+	}
 	roles, err := conn.QueryContext(ctx, `SELECT setting,kind,role,name FROM role_in_setting ORDER BY setting,kind,role`)
 	if err != nil {
 		return err

@@ -401,6 +401,7 @@ type Town struct {
 	SettingYears         [2]int                         `json:",omitzero"`  // How long its oldest place has stood: least and most years (setting_era.go).
 	Flavour              string                         `json:",omitempty"` // What kind of town it is in its setting, such as a harbour (setting_era.go).
 	FlavourPlaces        []string                       `json:",omitempty"` // The flavour's places, sure to be among the town's.
+	ClosedIn             *catalog.ClosedIn              `json:",omitempty"` // Why nobody leaves: an island, a walled city (closed_in.go).
 	Arrival              *Arrival                       `json:",omitempty"` // Why the player is in town (player_identity.go).
 	PackPlaces           []string                       `json:",omitempty"` // The places packs add, put early on the street (street_business.go).
 	PlaceRoles           map[string][]catalog.PlaceRole `json:",omitempty"` // Who works at each kind of place besides its keeper (roles.go).

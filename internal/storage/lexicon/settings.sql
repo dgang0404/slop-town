@@ -418,3 +418,56 @@ INSERT INTO place_in_setting(setting, kind, name, job_name) VALUES
  ('colony', 'arcade', 'games room', 'games attendant'),
  ('after-the-floods', 'arcade', 'games hall', NULL),
  ('garden-town', 'arcade', NULL, NULL);
+
+-- Why nobody leaves (docs/plans/procedural-towns.md, owner, 14 December
+-- 2026): a town is a whole world, closed in by one reason the seed picks from
+-- those its setting has. In the base game it's gentle, a fact of life. edge is
+-- where the town's land stops (travel.md: the trail out of town ends there);
+-- large_only is for a reason that fits only a big town, such as a walled city.
+-- Its look lines are the patterns closed-in-ID.
+CREATE TABLE closed_in (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    edge TEXT NOT NULL,
+    large_only INTEGER NOT NULL DEFAULT 0 CHECK (large_only IN (0, 1))
+) WITHOUT ROWID;
+CREATE TABLE closed_in_setting (
+    closed_in TEXT NOT NULL REFERENCES closed_in(id),
+    setting TEXT NOT NULL REFERENCES setting(id),
+    PRIMARY KEY (closed_in, setting)
+) WITHOUT ROWID;
+INSERT INTO closed_in(id, name, edge, large_only) VALUES
+ ('island', 'an island', 'the shore', 0),
+ ('walled-city', 'a walled town', 'the wall', 1),
+ ('valley', 'a valley ringed by mountains', 'the foot of the mountains', 0),
+ ('oasis', 'an oasis', 'the edge of the sands', 0),
+ ('forest', 'a clearing in a deep forest', 'the edge of the forest', 0),
+ ('lake', 'a town on a lake', 'the marsh', 0),
+ ('crater', 'a crater town', 'the crater wall', 0),
+ ('end-of-the-line', 'the end of the line', 'the end of the old track', 0);
+INSERT INTO closed_in_setting(closed_in, setting) VALUES
+ ('island', 'present-day'), ('island', 'twenties'), ('island', 'fifties'), ('island', 'colony'), ('island', 'after-the-floods'), ('island', 'garden-town'),
+ ('walled-city', 'present-day'), ('walled-city', 'twenties'), ('walled-city', 'fifties'), ('walled-city', 'garden-town'),
+ ('valley', 'present-day'), ('valley', 'twenties'), ('valley', 'fifties'), ('valley', 'colony'), ('valley', 'after-the-floods'), ('valley', 'garden-town'),
+ ('oasis', 'present-day'), ('oasis', 'twenties'), ('oasis', 'fifties'), ('oasis', 'colony'),
+ ('forest', 'present-day'), ('forest', 'twenties'), ('forest', 'fifties'), ('forest', 'colony'), ('forest', 'garden-town'),
+ ('lake', 'present-day'), ('lake', 'twenties'), ('lake', 'fifties'), ('lake', 'colony'), ('lake', 'after-the-floods'), ('lake', 'garden-town'),
+ ('crater', 'present-day'), ('crater', 'fifties'), ('crater', 'colony'), ('crater', 'after-the-floods'),
+ ('end-of-the-line', 'present-day'), ('end-of-the-line', 'twenties'), ('end-of-the-line', 'fifties'), ('end-of-the-line', 'after-the-floods');
+INSERT INTO pattern VALUES
+ ('closed-in-island','{~ci_island}'),
+ ('words-ci_island','The sea lies all round the town, and the boat comes only on rare days.|It''s an island town: the sea on every side, and a boat nobody has seen in years.|Nobody leaves the island. The boat that used to come stopped coming long ago, and people have got used to it.'),
+ ('closed-in-walled-city','{~ci_walled}'),
+ ('words-ci_walled','A great wall rings the town, and its one gate has been shut longer than anyone remembers.|The town lies inside a high wall. Its gate stays shut, and the gatehouse keeps it that way.|Everything the town has lies inside its wall; the gate was shut before anyone now living was born.'),
+ ('closed-in-valley','{~ci_valley}'),
+ ('words-ci_valley','Mountains ring the valley, and the one pass out has been snowed in for as long as anyone can say.|The only pass out of the valley fell in long ago, and the mountains stand all round.|The valley is a world of its own: mountains on every side, and the pass long since given up on.'),
+ ('closed-in-oasis','{~ci_oasis}'),
+ ('words-ci_oasis','The town is an oasis: the desert runs out from its edge as far as anyone can see.|Beyond the last of the trees the desert goes on for days, and nobody tries to cross it.|All round the oasis lies the desert, and the town keeps to its water.'),
+ ('closed-in-forest','{~ci_forest}'),
+ ('words-ci_forest','The town sits in a clearing in a deep forest, and nobody crosses the trees.|Deep forest closes the town in on every side, and no path through it has ever been found.|The forest starts where the town stops, and goes on further than anyone has walked.'),
+ ('closed-in-lake','{~ci_lake}'),
+ ('words-ci_lake','The town stands on a lake, on causeways and stilts, with marsh beyond it on every side.|Water and reed beds lie all round the town; the causeways go only as far as the marsh.|It''s a lake town: the causeways link its streets, and past them the marsh goes on for miles.'),
+ ('closed-in-crater','{~ci_crater}'),
+ ('words-ci_crater','The town lies in the bottom of a crater, with sheer sides all round and the old stair to the rim long since fallen.|Sheer rock rings the town: it sits in a crater, and nobody climbs out.|The crater''s walls stand all round the town, too steep for anyone to climb.'),
+ ('closed-in-end-of-the-line','{~ci_line}'),
+ ('words-ci_line','The town is the end of the line: the trains stopped running years ago, and the next town is too far to walk.|The railway that made the town stopped running long ago, and nobody walks the old track to its end.|The last train left years ago. The rails run on out of town, further than anyone has followed them.');

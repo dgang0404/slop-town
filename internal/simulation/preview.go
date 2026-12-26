@@ -98,7 +98,7 @@ func (b *Town) preview() []string {
 	// have stood, and one thing from its past that still holds. Small
 	// personal events stay in the town's past, not here (owner request,
 	// 2 December 2026).
-	for _, line := range []string{b.settingLine(settingOrigin), b.townAges(), b.lastingTie()} {
+	for _, line := range []string{b.settingLine(settingOrigin), b.closedInLine(), b.townAges(), b.lastingTie()} {
 		if line != "" {
 			lines = append(lines, line)
 		}

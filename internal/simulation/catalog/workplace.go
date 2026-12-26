@@ -135,7 +135,8 @@ type Setting struct {
 	// How long the town's oldest place has stood, in years: a seeded pick.
 	OldestLeast, OldestMost int
 	Places                  []SettingPlace
-	Flavours                []Flavour // What kind of town it can be within the setting.
+	Flavours                []Flavour  // What kind of town it can be within the setting.
+	ClosedIn                []ClosedIn // Why nobody leaves: the reasons that fit the setting.
 	// What a place's roles are called in the setting, by kind of place and
 	// role, where it differs: a colony's nurses are med techs.
 	Roles map[string]map[string]string
@@ -146,6 +147,14 @@ type Setting struct {
 type Flavour struct {
 	ID, Name string
 	Places   []string
+}
+
+// ClosedIn is why nobody leaves a town (docs/plans/procedural-towns.md):
+// an island, a walled city. Edge is where its land stops: the shore, the
+// wall. Large is for a reason that fits only a big town.
+type ClosedIn struct {
+	ID, Name, Edge string
+	Large          bool
 }
 
 type SettingPlace struct {

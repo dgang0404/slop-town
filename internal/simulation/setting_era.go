@@ -113,6 +113,7 @@ func (b *Town) inSetting(setup TownSetup, kinds []BusinessKind) ([]BusinessKind,
 			}
 		}
 	}
+	b.pickClosedIn(setup, s) // closed_in.go
 	return kept, nil
 }
 
