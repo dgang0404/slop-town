@@ -16,9 +16,10 @@ const (
 	kindComfort = "comfort" // Comfort when they were low or grieving (ways.go, loops.go, feelings_told.go).
 
 	thankKindTopic = "thank-kind/" // And the kindness.
+	kindJustNow    = 15            // Minutes within which a kindness was "just now", in the same talk.
 )
 
-var kindnessIDs = []string{"words-thank_hand", "words-thank_gift", "words-thank_comfort", "words-thank_hand_back", "words-thank_gift_back", "words-thank_comfort_back", "kind-earlier", "kind-yesterday"}
+var kindnessIDs = []string{"words-thank_hand", "words-thank_gift", "words-thank_comfort", "words-thank_hand_back", "words-thank_gift_back", "words-thank_comfort_back", "kind-earlier", "kind-yesterday", "kind-now"}
 
 // kindnessDone keeps, on the one helped, the kindness the other did them.
 func (b *Town) kindnessDone(helped, by, kind string, tick int64) {
@@ -45,6 +46,9 @@ func (b *Town) thankKindChoice(id, other string) (DialogueChoice, bool) {
 		return DialogueChoice{}, false
 	}
 	when := b.phrase("kind-earlier", "earlier")
+	if b.now-at <= kindJustNow {
+		when = b.phrase("kind-now", "just now") // In the same talk.
+	}
 	if townDay(at) < townDay(b.now) {
 		when = b.phrase("kind-yesterday", "yesterday")
 	}

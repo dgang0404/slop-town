@@ -38,9 +38,10 @@ INSERT INTO pattern VALUES
  ('words-feel_tell_fine_cool','Right.|Good.|Mm.|Same here.');
 
 -- Thanks for a kindness (kindness.go): a hand at work, a gift, comfort.
--- {when} is earlier or yesterday.
+-- {when} is just now, earlier or yesterday.
 INSERT INTO pattern VALUES
  ('kind-earlier','earlier'),
+ ('kind-now','just now'),
  ('kind-yesterday','yesterday'),
  ('words-thank_hand','Thanks for the hand {when}.|Thank you for helping out {when}. It made a difference.|I never properly thanked you for {when}. Thanks for the help.|You were a great help {when}. Thank you.|Thanks for pitching in {when}.|I''d have been stuck without you {when}. Thanks.|Thanks again for the help {when}.|I owe you for {when}. Thank you.'),
  ('words-thank_hand_back','Any time.|Happy to help.|It was nothing.|Glad to be of use.|You''d do the same for me.|My pleasure. Call on me again.|No trouble at all.|I enjoyed it, honestly.'),

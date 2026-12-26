@@ -90,6 +90,7 @@ type StagedTalk struct {
 	With, Second string // The townsperson, and for a pair the second.
 	Where        string // The kind of place they're in.
 	Coworker     bool   // At work with the player, not only at their own work.
+	Keeper       string // At a night place, its keeper on shift there, if any (night_talk.go).
 }
 
 // crossSteps is how cross a scene that wants it makes the player.
@@ -280,6 +281,14 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 	b.stageFeelings(with, player, st)
 	if st.Strangers {
 		b.unmeet(with, player)
+	}
+	if bz := b.businessAt(b.Entities[with].Placement.Cell); bz != nil && nightKind(bz.Kind) {
+		for _, id := range b.sortedActors() {
+			if id != with && b.keeperOf(id, bz) && b.Entities[id].Placement.Cell.FloorID == bz.FloorID {
+				staged.Keeper = id
+				break
+			}
+		}
 	}
 	if brought != "" {
 		e := b.Entities[brought] // In for the evening, and stopped for a word.

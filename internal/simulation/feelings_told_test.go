@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Unasked, you can tell someone how you truly feel. A warm friend comforts
 // a low day, which you can thank them for, and later asks after you; told
@@ -52,6 +55,9 @@ func TestTellingHowYouFeelAndThanksForAKindness(t *testing.T) {
 		t.Fatal("told of a low day, the friend never asks after them")
 	}
 
+	if now, ok := b.thankKindChoice(player, friend); !ok || !strings.Contains(now.Words, b.phrase("kind-earlier", "earlier")) {
+		t.Fatalf("comforted an hour ago, not thanked for earlier: %q", now.Words)
+	}
 	thanks, ok := b.thankKindChoice(player, friend)
 	if !ok || thanks.Line.Topic != thankKindTopic+kindComfort || b.actOf(thanks.Line).key != "thank" {
 		t.Fatalf("comforted, no thanks for it: %+v", thanks)
