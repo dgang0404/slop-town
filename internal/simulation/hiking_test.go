@@ -291,3 +291,100 @@ func TestTownsfolkHikeOnDaysOff(t *testing.T) {
 		t.Fatal("never reached the end, or never rested:", b.Entities[hiker].Placement.Cell, rested)
 	}
 }
+
+// Hiking together: "hike with NAME" asks, a friend who's keen says yes, and
+// they keep beside the player out along the trail to its end, talking on the
+// way; a townsperson can ask the player too, and lead (hiking.go).
+func TestHikingTogether(t *testing.T) {
+	t.Parallel()
+	c, err := fullTown(TownSetup{Town: TownLarge}).NewCoordinator(Scope{"town", "main"}, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := c.town
+	c.clock.tick = tickAt(1, 10*60)
+	b.now = c.clock.tick
+	me, other := b.playerID(), ""
+	for n := 1; n <= b.townsfolkCount() && other == ""; n++ {
+		if id := b.TownsfolkID(n); !b.isChild(id) && !b.worksShifts(id) && !b.isStaffMember(id) && !b.onShift(id) {
+			other = id
+		}
+	}
+	if other == "" {
+		t.Fatal("nobody free")
+	}
+	start := b.Trail.mouth()
+	for id, with := range map[string]string{me: other, other: me} {
+		moveTo(b, id, Placement{Cell: start})
+		withTraits(b, id, func(e *SpatialEntity) {
+			e.Asleep, e.WakeAt, e.Seated, e.Fatigue, e.Strides, e.Exhausted, e.Hungry = false, 0, false, 0, 0, false, false
+			e.Strength, e.EnduranceBouts, e.SocialWear = 10, trainedBouts, 0
+		})
+		for range 2 * maxAffection {
+			b.warmTo(id, with)
+			b.trustMore(id, with)
+		}
+	}
+	for b.hikeAnswer(other, me) != "yes" { // Their answer holds for an hour or more.
+		if c.clock.tick += 60; c.clock.tick > tickAt(1, 18*60) {
+			t.Fatal("a keen close friend never says yes to a hike")
+		}
+		b.now = c.clock.tick
+	}
+	r := walkTurnOf(t, c, me, 0, ActionWalkWith, ActionArgs{Target: other, Body: "hike"})
+	w := c.town.Entities[other].WalkWith
+	if r.Status != "accepted" || w == nil || w.Other != me || !w.Hike || !strings.Contains(r.Message, "beside you") {
+		t.Fatal("not hiking together:", r.Message)
+	}
+	beside := 0
+	for i := 1; i <= 120 && c.town.Entities[me].Placement.Cell != c.town.Trail.far(); i++ {
+		walkTurnOf(t, c, me, i, ActionHike, ActionArgs{})
+		withTraits(c.town, me, func(e *SpatialEntity) { e.Fatigue, e.Strides = 0, 0 })
+		if manhattanDistance(c.town.Entities[me].Placement.Cell, c.town.Entities[other].Placement.Cell) <= 2 {
+			beside++
+		}
+	}
+	if c.town.Entities[me].Placement.Cell != c.town.Trail.far() || beside < 10 || !c.town.onTrail(c.town.Entities[other].Placement.Cell) {
+		t.Fatal("didn't hike together to the end:", beside, c.town.Entities[other].Placement.Cell)
+	}
+	if strings.Contains(r.Message, "walk-") || strings.Contains(b.hikeAskChoice(me, other).Words, "walk-") {
+		t.Fatal("a line not filled:", r.Message, b.hikeAskChoice(me, other).Words)
+	}
+
+	// A townsperson asks, and leads.
+	b = c.town
+	b.now = c.clock.Tick()
+	b.endWalk(other, me, b.now, true)
+	moveTo(b, me, Placement{Cell: start})
+	moveTo(b, other, Placement{Cell: start})
+	ask := b.hikeAskChoice(other, me)
+	effect := b.walkTalk(other, me, ask)
+	event := Event{Kind: effect.kind, ActorID: other, Tick: b.now, Scope: c.scope, Payload: effect.payload}
+	b.applySpatial(&event, effect, c.clock)
+	if a := b.Entities[me].WalkAsked; a == nil || !a.Hike {
+		t.Fatal("the player wasn't asked on a hike")
+	}
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	yes := b.walkChoices(me, other)
+	if len(yes) == 0 || yes[0].Line.Topic != walkTopic+"yes" {
+		t.Fatal("no yes to a hike:", yes)
+	}
+	r = walkTurnOf(t, c, me, 200, ActionWalkWith, ActionArgs{Target: other, Body: "hike"})
+	if w := c.town.Entities[other].WalkWith; r.Status != "accepted" || w == nil || !w.Leads || !w.Hike {
+		t.Fatal("the townsperson isn't leading a hike:", r.Message)
+	}
+	b = c.town
+	act := func(p Proposal) spatialEffect {
+		effect, fail := b.resolveSpatial(other, Proposal{Scope: c.scope, Action: p.Action, Args: p.Args})
+		if fail != nil {
+			return spatialEffect{}
+		}
+		return effect
+	}
+	lead, ok := b.hikeLead(other, b.Entities[other], act)
+	if !ok || lead.kind != "actor_moved" || !b.onTrail(lead.entity.Placement.Cell) {
+		t.Fatal("the leader doesn't go on along the trail:", lead.kind)
+	}
+}

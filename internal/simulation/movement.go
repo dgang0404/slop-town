@@ -238,8 +238,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !p.ByName && args == (ActionArgs{Body: "part"}) {
 			return b.walkAlone(view.ObserverID, actor)
 		}
-		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Body != "" && args.Body != "run" {
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Body != "" && args.Body != "run" && args.Body != "hike" {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		if args.Body == "hike" && actor.WalkWith != nil && slices.Contains(b.walkCompany(view.ObserverID), args.Target) {
+			return b.planHikeWith(view, actor, args.Target) // hiking.go
 		}
 		if w := actor.WalkWith; w != nil && slices.Contains(b.walkCompany(view.ObserverID), args.Target) {
 			return b.planWalkWith(view, actor, args.Target, args.Body == "run") // Even round a corner from them.
@@ -490,6 +493,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionArrest {
 		return b.arrestBy(view, actor, args.Target) // join_law.go
+	}
+	if action == ActionWalkWith && args.Body == "hike" {
+		return b.planHikeWith(view, actor, args.Target) // hiking.go
 	}
 	if action == ActionWalkWith {
 		return b.planWalkWith(view, actor, args.Target, args.Body == "run")

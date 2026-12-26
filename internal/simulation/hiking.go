@@ -17,7 +17,7 @@ import (
 const ActionHike ActionKind = "hike"
 
 var hikePhraseIDs = []string{"hike-head", "hike-on", "hike-arrive", "hike-spent", "fail-hike-none", "fail-hike-there", "fail-hike-tired",
-	"hike-lost", "hike-searching", "hike-found",
+	"hike-lost", "hike-searching", "hike-found", "walk-hike-ask", "walk-hike-yes", "walk-hike-no", "walk-hike-off",
 	"trail-weather-clear", "trail-weather-cloud", "trail-weather-rain", "trail-weather-wind", "trail-weather-fog", "trail-weather-snow", "trail-weather-frost"}
 
 // hikeOffered reports whether someone could set out on a hike now.
@@ -202,4 +202,107 @@ func (b *Town) hikeStep(id string, e SpatialEntity, act func(Proposal) spatialEf
 	}
 	effect := act(Proposal{Action: ActionHike})
 	return effect, effect.kind != ""
+}
+
+// Hiking together (owner, 24 December 2026): "hike with NAME" keeps a
+// conversation going as a walk does, out along the trail. It's a walk whose
+// way is the hike's: whoever leads hikes, and the rest keep beside them. The
+// answer is the walking one, with how keen and fresh they are for a hike and
+// what the going's like added. Keen hikers ask too, on their free days.
+
+// mayAskToHike reports whether someone could ask for a hike: the town has a
+// trail, they're up to one, and they aren't on a walk already.
+func (b *Town) mayAskToHike(id string) bool {
+	return b.Trail != nil && b.hikeOffered(id) && b.Entities[id].WalkWith == nil
+}
+
+func (b *Town) hikeAskChoice(id, other string) DialogueChoice {
+	return DialogueChoice{Line: SpeechLine{Intent: "personal", Topic: walkTopic + "ask-hike", Tone: "plain"},
+		Words: b.walkLine(id, other, "hike-ask", "Will you come for a hike with me, out of town?")}
+}
+
+// hikeAnswer is someone's answer to being asked on a hike: "yes", "no", or
+// "busy".
+func (b *Town) hikeAnswer(id, asker string) string {
+	if !b.walkFree(id) {
+		return "busy"
+	}
+	if !b.hikeOffered(id) {
+		return "no"
+	}
+	return b.walkWelcomeAt(id, asker, b.walkCompany(asker), "hike/answer/", b.hikeWelcome(id))
+}
+
+// hikeWelcome is how someone feels about a hike now, on top of the company:
+// the keen and the fresh say yes more easily, and mud or fog puts them off.
+func (b *Town) hikeWelcome(id string) int {
+	pace := b.hikeKeenness(id) - hikerAt + 2 - b.Entities[id].Fatigue
+	if b.heavyGoing(b.now) || b.hasSky() && b.weatherAt(b.now) == "fog" {
+		pace -= b.rangeFor("hike/weather/"+id, 1, 3)
+	}
+	return pace
+}
+
+// startHike makes a walk just agreed to a hike, and a longer one.
+func (b *Town) startHike(leader, other string, tick int64) {
+	a, z := min(leader, other), max(leader, other)
+	until := tick + int64(b.rangeFor("hike/length/"+a+"/"+z, 90, 180))
+	for _, id := range []string{leader, other} {
+		e := b.Entities[id]
+		if e.WalkWith == nil {
+			continue
+		}
+		w := *e.WalkWith
+		w.Hike, w.Until = true, max(w.Until, until)
+		e.WalkWith = &w
+		b.Entities[id] = e
+	}
+}
+
+// hikeLead is a townsperson leading a hike: on along the trail, a rest when
+// their legs are done, and a while at the end.
+func (b *Town) hikeLead(id string, e SpatialEntity, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+	if b.Trail == nil || e.Placement.Cell == b.Trail.far() {
+		return spatialEffect{}, true
+	}
+	return b.hikeStep(id, e, act)
+}
+
+// asksForAHike reports whether a keen hiker asks for a hike today instead
+// of a walk.
+func (b *Town) asksForAHike(id string, tick int64) bool {
+	day := townDay(tick)
+	return b.mayAskToHike(id) && b.hiker(id) && b.dayOff(id, day) && b.chance("hike/ask/"+id, uint64(day), 100, int64(b.numberOf(id, hikeOften)))
+}
+
+// planHikeWith is "hike with NAME": asking them, saying yes to their asking,
+// or, already out together, going on along the trail.
+func (b *Town) planHikeWith(view Observation, actor SpatialEntity, other string) (spatialEffect, *actionFailure) {
+	id := view.ObserverID
+	none := func() (spatialEffect, *actionFailure) {
+		return spatialEffect{}, b.actionUnavailable("fail-walk-with", "There's nobody here to walk with.")
+	}
+	switch w := actor.WalkWith; {
+	case b.Trail == nil:
+		return spatialEffect{}, b.invalidRequest("fail-hike-none", "There's no path out of town to walk.")
+	case b.Entities[other].Kind != Actor || other == id:
+		return none()
+	case w != nil && slices.Contains(b.walkCompany(id), other) && w.Leads:
+		return b.planHike(id, actor) // On along the trail, and they keep beside you.
+	case w != nil && slices.Contains(b.walkCompany(id), other):
+		return b.walkAlong(id, actor), nil
+	case w != nil && !b.askedToWalk(id, other):
+		return spatialEffect{}, b.actionUnavailable("fail-walk-taken", "You're already walking with someone.")
+	case !b.askedToWalk(id, other) && !b.mayAskToHike(id):
+		return spatialEffect{}, b.actionUnavailable("fail-hike-tired", "You haven't a hike in you. Rest first.")
+	}
+	if !b.canTalk(view, other) {
+		return spatialEffect{}, b.walkOverFirst(view, other)
+	}
+	for _, c := range b.walkChoices(id, other) {
+		if c.Line.Topic == walkTopic+"ask-hike" || b.askedToWalk(id, other) && c.Line.Topic == walkTopic+"yes" {
+			return b.walkTalk(id, other, c), nil
+		}
+	}
+	return none()
 }

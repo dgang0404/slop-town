@@ -36,3 +36,23 @@ INSERT INTO pattern VALUES
  ('words-hike_lost','Somewhere back there you''ve wandered off the path. You stop and look about you.|The path isn''t under your feet any more. You stop, and can''t see where it went.|You''ve lost the path. Everything round you looks the same.'),
  ('words-hike_searching','You still can''t see the path. You pick your way about, looking for it.|You cast about for the path, going a few steps one way and then the other.|You stop and listen, and look for a worn patch of ground.'),
  ('words-hike_found','There it is: you find the path again, and go on.|Your foot finds the worn ground of the path. You go on.|You come back onto the path, a little further on than you thought.');
+-- Hiking together (hiking.go): asking, the answers, and setting off.
+INSERT INTO pattern VALUES
+ ('walk-hike-ask','{phrase:walk-hike-ask}'),
+ ('walk-hike-yes','{phrase:walk-hike-yes}'),
+ ('walk-hike-no','{phrase:walk-hike-no}'),
+ ('walk-hike-off','You {~hike_set_off} together along {trail}. Walk with {who} to keep up.');
+INSERT INTO slot_word VALUES
+ ('phrase','walk-hike-ask','Will you come for a hike with me, out of town?','{}'),
+ ('phrase','walk-hike-ask','I''m going out along the path out of town. Will you come?','{}'),
+ ('phrase','walk-hike-ask','Fancy a proper walk? Out of town, to the end of the path.','{"nature":"outgoing"}'),
+ ('phrase','walk-hike-ask','I''m walking out of town for a bit. You could come, if you like.','{"nature":"introverted"}'),
+ ('phrase','walk-hike-yes','Yes, let''s go for a hike.','{}'),
+ ('phrase','walk-hike-yes','Go on, then. I''ll get my boots muddy.','{}'),
+ ('phrase','walk-hike-yes','I''d like that. It''s quiet out there.','{"nature":"introverted"}'),
+ ('phrase','walk-hike-yes','Yes! I haven''t been out that way for ages.','{"nature":"outgoing"}'),
+ ('phrase','walk-hike-no','Not a hike, not today.','{}'),
+ ('phrase','walk-hike-no','That''s too far for me just now.','{}'),
+ ('phrase','walk-hike-no','My legs wouldn''t thank me. Another time.','{}');
+INSERT INTO pattern VALUES ('hike-with-command-note','ask someone along on a hike out of town; they answer for themselves');
+INSERT INTO command_hint(prefix,hint) SELECT 'hike with',body FROM pattern WHERE id='hike-with-command-note';

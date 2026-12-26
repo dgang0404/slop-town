@@ -198,7 +198,7 @@ Test: [TestTheSitesAtTheEdgeOfTown](../../internal/simulation/trail_sites_test.g
 - *Tiredness.* The trail's squares now tire and train a walker as the street's do. Mud after rain, snow and frost each take an extra stride out of the legs. Worn out short of the end, the hiker stops: "You're puffed. You stop where you are and catch your breath." Rest, then hike on or go home.
 - *Weather.* On the trail, the weather is told as it is out there, the same for an hour: "The path is churned to mud, and every step sucks at your boots."
 - *Who can hike.* It's offered to anyone free and not worn out while the town has a trail, by the same rules as the player.
-- *Still to come.* `hike with NAME`.
+- *Since built:* getting lost, wildlife and finds, townsfolk hiking and `hike with NAME` (below).
 
 Test: [TestHiking](../../internal/simulation/hiking_test.go). It checks the hike reaches the end tired, and won't go on from there. A worn-out hiker stops short and is told so. A wet hour costs more strides than a dry one. The trail's weather is told on the trail and not on the street. `hike` joins [TestEveryTypedCommandHasANote](../../cmd/sloptown/typed_command_notes_test.go).
 
@@ -225,3 +225,13 @@ Test: [TestWildlifeOnTheTrail](../../internal/simulation/hiking_test.go), over s
 - *In a real run.* Fifteen hours on seed 2's large town: one townsperson set off on a hike and reached the end.
 
 Test: [TestTownsfolkHikeOnDaysOff](../../internal/simulation/hiking_test.go). Some townsfolk are hikers and some aren't. Nobody who isn't keen goes. A hiker goes on a free day within sixty days and never on a working one. Tired quickly on purpose, they rest on the way and still reach the end.
+
+**Built, 26 December 2026: hiking, part 5: `hike with NAME`** (`hiking.go`, `walk_together.go`).
+- *How it works.* A hike together is a walk whose way is the hike's. Whoever leads hikes, and the rest keep beside them, talking on the way as on any walk.
+- *Asking.* "Will you come for a hike with me, out of town?", or "I'm walking out of town for a bit. You could come, if you like." from an introvert.
+- *The answer.* It's the walking one, plus how keen and fresh they are for a hike, less something for mud or fog: "Go on, then. I'll get my boots muddy." or "That's too far for me just now."
+- *The walk.* A hike together lasts a seeded 90 to 180 minutes, against a walk's 25 to 70.
+- *Townsfolk.* Keen hikers ask too, on their free days, and lead: on along the trail by the same hike, resting when their legs give out. The player says yes with `hike with NAME`, or from the talk menu, and keeps up with `walk with NAME`.
+- *Menus.* The talk menu offers the hike after the walk and the run, and only while a hike is possible.
+
+Test: [TestHikingTogether](../../internal/simulation/hiking_test.go). A keen close friend says yes and keeps beside the player along the trail to its end, with every line filled. A townsperson asks the player, the save stays valid, the player's yes starts a hike they lead, and the leader goes on along the trail. `hike with NAME` joins [TestEveryTypedCommandHasANote](../../cmd/sloptown/typed_command_notes_test.go).
