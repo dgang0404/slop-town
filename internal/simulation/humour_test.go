@@ -63,7 +63,7 @@ func TestTeasingAndInJokes(t *testing.T) {
 		t.Skip("nobody the player knows with work elsewhere")
 	}
 	teases := b.teaseChoices(player, other)
-	if len(teases) == 0 || teases[0].Line.Topic != "tease-work" || b.actOf(teases[0].Line).key != "tease" || strings.Contains(teases[0].Words, "{") {
+	if len(teases) == 0 || teases[0].Line.Topic != "tease-work" || b.actOf(teases[0].Line).key != "joke" || strings.Contains(teases[0].Words, "{") {
 		t.Fatalf("%+v", teases)
 	}
 	b.now = 20 * 60

@@ -88,7 +88,7 @@ func (b *Town) betweenUs(speaker, listener string, line SpeechLine) bool {
 // joke or a tease, what comes next is more of the same, the act's whole
 // submenu, until something else is chosen from the full menu (owner, 25
 // December 2026: "once you are chatting you should stay chatting").
-var stayActs = []string{"chat", "joke", "tease"}
+var stayActs = []string{"chat", "joke"}
 
 // sameAct is the rest of the act the last line was from, if it's light
 // talk and there's more of it: a story or a flirt under way goes on there.

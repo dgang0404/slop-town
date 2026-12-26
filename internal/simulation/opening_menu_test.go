@@ -18,16 +18,15 @@ func TestTheActMenu(t *testing.T) {
 		return DialogueChoice{Line: SpeechLine{Topic: topic, Intent: intent}, Words: intent + " " + topic}
 	}
 	want := map[string][]DialogueChoice{
-		"Greet…":    {line(condoleIntent, "loss"), line("greet", "greeting"), line("personal", "shake")},
-		"Ask…":      {{Line: checkInQuestion, Words: "How are you?"}, {Line: NewsLine, Words: "What's new?"}, line("ask_witness", "town/guest"), line(eggIntent, "eggs")},
-		"Tell…":     {line("share", "town/guest"), line("offer_number", "phone")},
-		"Answer…":   {line("answer_bond", "date")},
-		"Chat…":     {line("personal", "review"), line("bond", "flirt"), line("remark", "mess")},
-		"Offer…":    {line(helpIntent, "help")},
-		"Joke…":     {line("joke", "pun")},
-		"Tease…":    {line("joke", "tease"), line(teaseIntent, "tease-work")},
-		"Invite…":   {line(closeIntent, "ask")},
-		"Disagree…": {line(confrontIntent, "lie")},
+		"Greet…":         {line(condoleIntent, "loss"), line("greet", "greeting"), line("personal", "shake")},
+		"Ask…":           {{Line: checkInQuestion, Words: "How are you?"}, {Line: NewsLine, Words: "What's new?"}, line("ask_witness", "town/guest"), line(eggIntent, "eggs")},
+		"Tell…":          {line("share", "town/guest"), line("offer_number", "phone")},
+		"Answer…":        {line("answer_bond", "date")},
+		"":               {line("personal", "review"), line("bond", "flirt"), line("remark", "mess")}, // Chat, said as it is.
+		"Offer…":         {line(helpIntent, "help")},
+		"Joke or tease…": {line("joke", "pun"), line("joke", "tease"), line(teaseIntent, "tease-work")},
+		"Invite…":        {line(closeIntent, "ask")},
+		"Disagree…":      {line(confrontIntent, "lie")},
 	}
 	var all []DialogueChoice
 	for _, lines := range want {
@@ -55,7 +54,7 @@ func TestTheActMenu(t *testing.T) {
 	if len(got) != len(all) {
 		t.Fatal("lines were lost or added", len(got), len(all))
 	}
-	fixed := []string{"Greet…", "Ask…", "Tell…", "Answer…", "Chat…", "Offer…", "Joke…", "Tease…", "Invite…", "Disagree…"} // Promise, Apologise, Confide, Lie and Warn have nothing here.
+	fixed := []string{"Greet…", "Ask…", "Tell…", "Answer…", "Offer…", "Joke or tease…", "Invite…", "Disagree…", ""} // Promise, Apologise, Confide, Lie and Warn have nothing here.
 	for i := range fixed {
 		fixed[i] = b.spelled(fixed[i], b.region()) // A Midwest town's spelling (region.go).
 	}
