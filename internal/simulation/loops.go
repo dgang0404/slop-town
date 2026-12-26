@@ -60,6 +60,8 @@ var loopKinds = map[string]loopKind{
 	"bye":     {words: "bye_", moves: []string{"onemore", "promise", "joke", "end"}, good: "linger", bad: "hurry"},
 	"plan":    {words: "plan_", moves: []string{"idea", "where", "agree", "end"}, good: "keen", bad: "unsure"},
 	"debate":  {words: "debate_", moves: []string{"point", "grant", "press", "end"}, good: "swayed", bad: "unmoved"},
+	// Lying close after a private evening, for a pack that brings its words (close_talk.go).
+	"pillow": {words: "pillow_", moves: []string{"fond", "best", "next", "end"}, good: "warm", bad: "drowsy"},
 }
 
 // gossipFacts are what gossip can say about someone, each true of them: a
@@ -99,7 +101,7 @@ type Haggled struct {
 }
 
 // loopOrder is the order loops are offered in.
-var loopOrder = []string{"comfort", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "plan", "debate", "row", "bye"}
+var loopOrder = []string{"pillow", "comfort", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "plan", "debate", "row", "bye"}
 
 var loopIDs = []string{"words-tale_open_yes_low", "words-tale_goon_rapt_low", "words-tale_twist_rapt_low", "words-tale_best_rapt_low", "words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no", "words-h2h_open_no_bright", "words-banter_open_no_bright",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
@@ -179,6 +181,8 @@ func (b *Town) mayOpen(kind, id, other string) bool {
 	switch kind {
 	case "heart":
 		return b.closeEnough(id, other)
+	case "pillow":
+		return b.pillowTime(id, other) // close_talk.go
 	case "row":
 		_, fallenOut := b.Entities[id].Rows[other]
 		return b.Entities[id].Irritated > 0 && !fallenOut && b.knowsForTalk(id, other) && b.isChild(id) == b.isChild(other)
@@ -403,6 +407,8 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 	switch l.Kind {
 	case "heart":
 		bonus += l.Good // Easier the deeper it goes.
+	case "pillow":
+		bonus += 2 + modifier(o.Warm) - modifier(o.Careful) // Lying close, the warm talk easily; the careful hold back.
 	case "row":
 		bonus -= l.Bad + rowEdge // Harder the hotter it gets, and being told off gets anyone's back up.
 		if o.Irritated > 0 {
@@ -603,6 +609,10 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		if _, owed := b.owedTo(other, id); !owed {
 			b.owe(other, id, owedPlan, l.Key, l.Keep) // They said they'd think it over (owed.go).
 		}
+	case l.Kind == "pillow" && l.Good >= loopDeep:
+		b.warmTo(id, other) // Closer for the talk afterwards.
+		b.warmTo(other, id)
+		b.growClose(other, id, townDay(b.now))
 	case l.Kind == "bye" && l.Good >= loopDeep:
 		b.warmTo(id, other)
 		b.warmTo(other, id)

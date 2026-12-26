@@ -12,6 +12,8 @@ type Bond struct {
 	OpenOut                                                        string `json:",omitempty"` // Someone the agreement ruled out.
 	PlayKind, PlayOut                                              string `json:",omitempty"` // What agreed play settled, and a kind ruled out (agreed_play.go).
 	CloseDay                                                       int64  `json:",omitempty"` // The day of their last private evening: one a day, and none after a stop.
+	CloseAt                                                        int64  `json:",omitempty"` // When their last private evening ended, for the talk afterwards (close_talk.go).
+	CloseWent                                                      string `json:",omitempty"` // How it went: close, awkward, flat or stopped.
 	PlayNo                                                         int64  `json:",omitempty"` // The day they said no to agreed play.
 	AtOdds, Separated, Estranged, Former, Jealous                  bool
 	Offer                                                          string

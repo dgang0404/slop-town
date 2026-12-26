@@ -100,6 +100,18 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 	case thankKindLine(line):
 		return find("thank") // For a kindness (kindness.go).
 	}
+	if line.Intent == closeIntent {
+		switch line.Topic {
+		case "check", closeLikeAsk:
+			return find("ask") // In a private evening (close_talk.go).
+		case closeLikeTell, closePraise:
+			return find("tell")
+		case closeLaugh:
+			return find("joke")
+		case "stop":
+			return find("refuse")
+		}
+	}
 	switch line.Intent {
 	case "greet", condoleIntent, gravesideIntent:
 		return find("greet")

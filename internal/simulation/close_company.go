@@ -22,10 +22,12 @@ const closeFrom = 17 * 60 // A private evening is asked for from here to the mor
 // is shown. Townsfolk keep theirs off screen. Each pair has their own: one
 // couple's evening doesn't keep the rest of the town from theirs.
 type CloseScene struct {
-	A, Z string
-	Tick int64
-	Step int
-	Full bool
+	A, Z  string
+	Tick  int64
+	Step  int
+	Full  bool
+	Said  []string `json:",omitempty"` // What each has said in it, "id/topic" (close_talk.go).
+	Known []string `json:",omitempty"` // Whose like the other knows, and from which step, "id@step".
 }
 
 // steps is how many choices an evening has before it ends by itself.
@@ -140,7 +142,11 @@ func (b *Town) closeTold(speaker, listener string) string {
 	}
 	for _, try := range b.closeStepIDs("close-told", speaker, listener, s.Step) {
 		if b.Content.Lines[try] != "" {
-			return fillVars(b.closeLine(try, ""), map[string]string{"name": b.theName(other)})
+			told := fillVars(b.closeLine(try, ""), map[string]string{"name": b.theName(other)})
+			if like := b.closeLikeTold(s, other); like != "" {
+				told += " " + like // As asked (close_talk.go).
+			}
+			return told
 		}
 	}
 	return ""
@@ -278,14 +284,16 @@ func (b *Town) closeSceneLines(speaker, listener string) []DialogueChoice {
 		{Line: SpeechLine{Topic: "check", Intent: closeIntent, Tone: "plain"}, Words: b.closeCheckLine("close-check", speaker, listener, "Are you all right?")},
 		{Line: SpeechLine{Topic: "stop", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stop", "Let's stop.")},
 	}
-	if s := b.closeOf(speaker, listener); s != nil && s.Full && b.outgoingNow(speaker) >= outgoingLevel {
+	if s := b.closeOf(speaker, listener); s != nil && s.Full && (b.outgoingNow(speaker) >= outgoingLevel || b.closeLikeOf(speaker) == "lead") {
 		if words := b.closeStepLine("close-full-ask", speaker, listener, ""); words != "" {
 			choices = append(choices[:3], append([]DialogueChoice{{
 				Line: SpeechLine{Topic: "full", Intent: closeIntent, Tone: "plain"}, Words: words,
 			}}, choices[3:]...)...)
 		}
 	}
-	return choices
+	choices = b.closeTalkFirst(speaker, choices) // What they like best, first (close_talk.go).
+	talk := b.closeTalkLines(speaker, listener)
+	return append(choices[:len(choices)-1:len(choices)-1], append(talk, choices[len(choices)-1])...) // Talk before the stop.
 }
 
 func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spatialEffect {
@@ -309,6 +317,8 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 		} else {
 			x.Reply = b.closeLine("close-no", "Not tonight.")
 		}
+	case closeLikeAsk, closeLikeTell, closePraise, closeLaugh:
+		x.Delivery, x.Reply = line.Topic, b.closeTalkReply(listener, speaker, line.Topic) // close_talk.go
 	case "stop":
 		x.Delivery, x.Reply = "stop", b.closeLine("close-stopped", "They stop. That's the end of it.")
 	case "check":
@@ -361,6 +371,9 @@ func (b *Town) closeWantsStop(id, other string) bool {
 }
 
 func (b *Town) closeBeat(listener, speaker, topic string) string {
+	if keen := b.closeKeenBack(listener, speaker, topic); keen != "" {
+		return keen // What they like best (close_talk.go).
+	}
 	if topic == "slow" {
 		return b.closeStepLine("close-slow-back", speaker, listener, "Slow is fine.")
 	}
@@ -399,6 +412,8 @@ func (b *Town) applyClose(e Event) {
 	case "answer":
 		b.changeBond(a, z, func(r *Bond) { r.Offer = ""; r.OfferTick = 0 })
 		b.finishCloseAsk(z, a, x.Delivery == "yes", e.Tick)
+	case closeLikeAsk, closeLikeTell, closePraise, closeLaugh:
+		b.noteCloseTalk(a, z, x.Statement.Topic) // close_talk.go
 	case "stop":
 		b.endClose(a, z, "stopped")
 	case "check":
@@ -455,7 +470,7 @@ func (b *Town) endClose(a, z, how string) {
 		b.Closes = nil
 	}
 	for _, p := range [][2]string{{a, z}, {z, a}} {
-		b.changeBond(p[0], p[1], func(r *Bond) { r.CloseDay = townDay(b.now) })
+		b.changeBond(p[0], p[1], func(r *Bond) { r.CloseDay, r.CloseAt, r.CloseWent = townDay(b.now), b.now, how })
 	}
 	b.playCare(a, z) // Care follows a stop as well (agreed_play.go).
 	if how == "stopped" {
@@ -508,9 +523,11 @@ func (b *Town) closeResident(speaker, listener string) (spatialEffect, bool) {
 			choice = DialogueChoice{Line: SpeechLine{Topic: "stop", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("close-stop", "Let's stop.")}
 		} else if b.closeOf(speaker, listener).Step == 0 {
 			choice = b.closeSceneLines(speaker, listener)[1] // Take it slow first, sometimes.
-			if b.outgoingNow(speaker) >= outgoingLevel {
-				choice = b.closeSceneLines(speaker, listener)[0]
+			if b.outgoingNow(speaker) >= outgoingLevel || b.closeLikeOf(speaker) != "" {
+				choice = b.closeSceneLines(speaker, listener)[0] // Or what they like best (close_talk.go).
 			}
+		} else if talk := b.closeTalkLines(speaker, listener); len(talk) > 0 && b.check("close/talk/"+speaker+"/"+listener, uint64(max(b.now, 1)), closeTalkTarget, modifier(b.outgoingNow(speaker))) {
+			choice = talk[0] // A word between steps, now and then.
 		}
 		effect := b.closeSpeak(speaker, listener, choice)
 		if s := b.closeOf(speaker, listener); s != nil && s.Step+1 >= 2 && choice.Line.Topic != "stop" && choice.Line.Topic != "check" {
