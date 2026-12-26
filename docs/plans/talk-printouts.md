@@ -176,3 +176,15 @@ Step 10 doesn't end with the first read. It runs as a loop: the owner reads the 
 The owner, reading play: once a line was said there was no way back to Ask, Promise, Lie, Talk or Joke without ending the talk and starting again. The follow-ups have to change as the talk goes on, but the acts still need to be reachable. Now, after each line, the few follow-ups come first, then the acts again (Ask…, Tell…, Offer…, Promise…, Joke or tease…, Confide…, Lie…, End the talk…), each opening its full list as at the start of the talk, and "Something else to chat about…" for the chat lines left out (`nextExchange`, `targets.go`). It works the same by number in the terminal and in the page's menu. As everywhere, only the acts that can be done now are shown, so with a stranger it's Ask…, Offer…, Lie… and End the talk…. Checked on seed 101's old friends scene and seed 42's strangers. Test: `TestTheActsComeBackAfterALine`. The terminal's short tests passed.
 
 The owner also saw greetings back to back. That was in the game built from main, which didn't have round 7 yet. Round 7 keeps each hello in both people's memory (`Bond.Greeted`), and Greet comes back only after they've been apart for a while.
+
+### Adult round 1 (26 December 2026)
+
+The owner, reading the XXX setting: "definitely adding more to the adult scenes. They should be more explicit, it's only words. I would say the 'XXX' is more like 'PG'. This is 18+." Fade to black stays the gentle setting. Hard limits stay: adults only, consent throughout, nothing adult outside the 18+ packs.
+
+- **Adult round 1 printed, 26 December 2026.** The five adult scenes on seeds 42, 7 and 101, 15 files in `outputs/talk-printouts/adult-round-1/` with a README. Made from `adult-words`.
+  - Grown-up and kink evenings now tell eight steps in full: at the door, undressing, hands and mouths, sex, harder, coming, afterglow, settling (`11e26037`, `4960d8c6`).
+  - Most adult lines have 8 to 12 wordings. Tellings are built from more slotted parts. Free asks follow the step, so "Turn over" is no longer offered at the door.
+  - Burlesque and clubs have more wordings (`9184ba34`, `28be1592`). The printout scripts stay through the longer evenings (`73923d2b`).
+  - The words still don't name genitals, because the game doesn't know anyone's body.
+  - **Left as they are:** night out on 42 and 7 still ends early when the other has gone; seed 101's inn has no keeper; a mood line after an evening can read flatly; a friendship offer can break into a private evening; shadow sides still colour only quiet or bold replies.
+  - **Tests, 26 December 2026:** `go build ./...` and `go vet ./...` were clean. `packcheck` accepted all five adult packs, and `packcheck -release` refused the grown-up pack. The full short run (`go test -short -count=1 -timeout 120m ./internal/simulation ./cmd/sloptown ./internal/storage/... ./internal/content/...`) passed: simulation in 3119 s, then cmd/sloptown, storage, lexicon and content. No failures needed a rerun.
