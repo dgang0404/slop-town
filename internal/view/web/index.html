@@ -26,6 +26,7 @@
       <div id="map" role="table" aria-label="Observed squares"></div>
       <p id="map-look" aria-hidden="true" hidden></p>
       <p id="map-hint" role="status" hidden></p>
+      <div id="walk-bar"></div>
     </div>
     <details><summary>Map key</summary><div id="legend"></div></details>
   </section>
@@ -63,7 +64,7 @@
       <button id="retry" hidden>Retry turn</button>
       <button id="reconnect" hidden>Reconnect</button>
     </section>
-    <section class="panel scene">
+    <section id="do" class="panel scene">
       <div class="talk-head"><h2 id="do-title" tabindex="-1">Go, talk, do</h2><button id="end-talk" hidden></button></div>
       <div id="actions"></div>
       <button id="stop" hidden>Stop walking</button>

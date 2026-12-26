@@ -275,9 +275,10 @@ function drawPlan(plan, location) {
   el("minimap-field").hidden = false;
   map.setAttribute("aria-label", ["Town map.", location].filter(Boolean).join(" "));
   const cell = Math.max(3, Math.min(14, Math.floor(300 / Math.max(plan.width, plan.height))));
-  map.setAttribute("viewBox", `0 0 ${plan.width * cell} ${plan.height * cell}`);
-  map.setAttribute("width", plan.width * cell);
-  map.setAttribute("height", plan.height * cell);
+  const edge = Math.max(plan.width, plan.height) * cell / 24; // Room for a mark on the town's very edge.
+  map.setAttribute("viewBox", `${-edge} ${-edge} ${plan.width * cell + 2 * edge} ${plan.height * cell + 2 * edge}`);
+  map.setAttribute("width", plan.width * cell + 2 * edge);
+  map.setAttribute("height", plan.height * cell + 2 * edge);
   const nodes = [];
   plan.rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
@@ -353,8 +354,9 @@ function centerPlayer() {
   const player = field.querySelector(".player");
   if (player) {
     const outer = field.getBoundingClientRect(), inner = player.getBoundingClientRect();
-    if (inner.top < outer.top || inner.bottom > outer.bottom) field.scrollTop += inner.top - outer.top - (field.clientHeight - inner.height) / 2;
-    if (inner.left < outer.left || inner.right > outer.right) field.scrollLeft += inner.left - outer.left - (field.clientWidth - inner.width) / 2;
+    const near = Math.min(2 * inner.width, field.clientWidth / 4, field.clientHeight / 4); // Never right at the edge: what's ahead shows.
+    if (inner.top < outer.top + near || inner.bottom > outer.bottom - near) field.scrollTop += inner.top - outer.top - (field.clientHeight - inner.height) / 2;
+    if (inner.left < outer.left + near || inner.right > outer.right - near) field.scrollLeft += inner.left - outer.left - (field.clientWidth - inner.width) / 2;
   }
 }
 
@@ -567,12 +569,14 @@ function draw(view) {
       // A click picks the square, shaded with a note to press Enter; Enter
       // walks there, so a stray click never moves anyone (owner, 26
       // December 2026, keeping 23 December's click then Enter).
-      cell.addEventListener("pointerdown", () => pickSquare(x, y));
+      cell.addEventListener("pointerdown", () => { if (!cell.onclick) pickSquare(x, y); }); // With something on it, the click is for that.
       if (chosen && chosen.x === x && chosen.y === y && chosen.floor === view.you.FloorID) cell.classList.add("chosen");
     }
     const stairs = (observed.things || []).find(t => t.kind === "stairs");
     if (stairs && hasTerminal && !here) {
       // From further off, the stairs offer both: walk up (or down), or walk
+  if (filledAt !== null && filledAt !== view.turns) clearFill(); // Things have moved on since that click.
+  document.querySelector("main").classList.toggle("no-menu", !!view.no_menu && !!view.terminal);
       // over to them (owner, 23 December 2026).
       cell.classList.add("closer");
       cell.title = stairs.name + ": click to walk " + stairs.detail + " or over";
@@ -586,15 +590,20 @@ function draw(view) {
       cell.onclick = () => { if (!blocked() && !actDialog.open) run(stairs.detail); };
       return;
     }
-    if (!observed.way_out || !hasTerminal) return;
-    cell.classList.add("closer");
-    cell.title = "Way out: click to go out";
-    cell.onclick = () => { if (!blocked() && !actDialog.open) run("go out"); };
+    if (!hasTerminal) return;
+    if (observed.way_out) {
+      // Picked with a click and done with Enter, like everything on the map
+      // (owner, 26 December 2026), so a stray click never leaves the house.
+      cell.classList.add("closer");
+      cell.title = "Way out: click, then Enter, to go out";
+      const look = (view.looks || []).find(l => l.x === x && l.y === y) || {things: []};
+      cell.onclick = () => { if (!blocked() && !actDialog.open) fillCommand(look, [{label: "go out // step outside", value: "go out"}]); };
+    } else if (observed.building) buildingClick(view, cell, observed.building);
   }));
   centerPlayer();
   drawYou(view);
   const paragraphs = [];
-  const lines = groupEggs((view.marked || view.text).split("\n").filter(Boolean));
+  const lines = groupEggs((view.marked || view.text).split("\n").filter(line => line && !/^You carry (?:the|an?) /.test(line))); // What's carried is told above.
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
     let end = i + 1;
@@ -624,6 +633,10 @@ function mouseOverMap(rows, looks) {
       if (event.pointerType !== "mouse") return;
       clearTimeout(resting);
       resting = setTimeout(() => { line.textContent = look.text; line.hidden = false; }, 500);
+  for (const b of view.beyond || []) { // Fronts and roofs past the street's own squares.
+    const cell = cellAt(b.x, b.y);
+    if (cell && hasTerminal) buildingClick(view, cell, b);
+  }
     };
     cell.onpointerleave = () => { clearTimeout(resting); line.hidden = true; };
     if (hasTerminal && look.things?.length) {
@@ -641,6 +654,17 @@ function mouseOverMap(rows, looks) {
       // Several things share the square, so ask which. Asking costs nothing.
       actReply.textContent = "";
       actLevel("Look closer at", []);
+// A house or shop is clicked as its front door is.
+function buildingClick(view, cell, building) {
+  let look;
+  view.squares.forEach((row, y) => row.forEach((s, x) => {
+    if ((s.things || []).some(t => t.ref === building.door)) look = (view.looks || []).find(l => l.x === x && l.y === y);
+  }));
+  if (!look) return;
+  cell.classList.add("closer");
+  cell.onclick = () => { if (!blocked() && !actDialog.open) fillCommand(look); };
+}
+
       for (const c of closer) {
         const button = document.createElement("button");
         button.textContent = [c.tag, c.label].filter(Boolean).join(" ");
@@ -901,7 +925,7 @@ function tell(line, reply) {
   if (line.startsWith("how to play")) {
     el("talk-reply").textContent = reply;
     el("talk-reply").scrollIntoView({block: "nearest"});
-  } else el("status").textContent = reply.length <= 300 ? reply : "The terminal has the answer.";
+  } else if (!el("terminal").offsetParent) el("status").textContent = reply.length <= 300 ? reply : "The terminal has the answer."; // In sight, it needs no second telling.
 }
 
 async function run(line, stay) {
@@ -983,6 +1007,10 @@ async function submit(turn) {
     el("stop").hidden = true;
   }
   if (paused) { // Stopped for something on the way: go on, or stay (owner, 23 December 2026).
+  // Where they can be reached: on the map when the panel beside it is away.
+  const away = lastView?.no_menu || document.querySelector("main").classList.contains("big-map") && !el("play").offsetParent;
+  if (away) el("walk-bar").append(el("stop"), el("keep-going"));
+  else el("talk-reply").before(el("stop"), el("keep-going"));
     el("keep-going").hidden = false;
     el("keep-going").onclick = () => { el("keep-going").hidden = true; startTurn(turn.key, turn.target, undefined, turn.label); };
   }
@@ -1002,7 +1030,9 @@ function pickSquare(x, y) {
 // command box, unsent (owner, 26 December 2026): Tab goes to the next choice,
 // Shift+Tab back, Enter sends it, and Escape or another click clears it, so
 // nothing has to be deleted by hand. Typing replaces it. Every level alike.
-async function fillCommand(look) {
+let filledAt = null; // The turn a click filled the box on, while it's still there.
+function clearFill() {
+  filledAt = null;
   const input = el("command");
   let tree = [];
   try {
@@ -1010,10 +1040,24 @@ async function fillCommand(look) {
   } catch (err) {
     tree = [];
   }
-  const choices = aboutThings(tree, look.things).flatMap(about => about.items);
-  for (const name of look.things) {
-    if (!choices.some(c => c.value === "walk to " + name)) choices.push({label: "walk to " + name, value: "walk to " + name});
+  if (mine !== fills) return;
+  // Others on the square before oneself, and only what can be done now.
+  const others = look.things.filter(name => name !== "you");
+  const choices = [];
+  const add = more => {
+    for (const c of more) if (!choices.some(have => c.value && bareWords(have.value) === bareWords(c.value))) choices.push(c);
+  };
+  for (const name of others) {
+    const about = aboutThings(tree, [name]).flatMap(a => a.items);
+    const near = lastView?.squares[lastView.you.Y]?.[lastView.you.X]?.things?.some(t => t.name === name);
+    if (!near && !about.some(c => bareWords(c.value) === bareWords("walk to " + name))) about.push({label: "walk to " + name, value: "walk to " + name});
+    add(about.map((c, i) => [likely(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(c => c[2]));
   }
+  // The way out, after a word with whoever is standing in it.
+  let at = 0;
+  while (/^talk to /.test(choices[at]?.value || "")) at++;
+  choices.splice(at, 0, ...first);
+  if (look.things.includes("you")) add(aboutThings(tree, ["you"]).flatMap(a => a.items));
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   chosen = null;
   menu = choices, menuAt = 0, menuUp = [];
@@ -1025,6 +1069,8 @@ async function fillCommand(look) {
 }
 // mapHint shows a line under the map, or hides it with none.
 function mapHint(text) {
+  fills++;
+  clearFill(); // Whatever was clicked before is let go.
   const hint = el("map-hint");
   if (!hint) return;
   hint.textContent = text || "";
@@ -1037,6 +1083,26 @@ function walkToSquare(x, y, label = "walk over there", mark = false) {
     // The square walked to stays outlined until they get there (owner, 26
     // December 2026).
     chosen = {x, y, floor: lastView?.you?.FloorID, walking: true};
+  if (menu && menu[menuAt] && input.value === menu[menuAt].label) {
+    input.value = "";
+    stopBrowsing();
+  }
+  if (!chosen) mapHint("");
+}
+// What someone clicking most likely wants comes first: a word with a person,
+// the way into a place, then the rest as the menu has it. A closer look, and a
+// fight, are never the first thing Enter does if there's anything else.
+function likely(choice) {
+  const order = [/^talk to /, /^(go into|enter|go home|go out)\b/, /^introduce yourself/, /^(open|take|pick up) /, /^(go to the|wash)\b/i];
+  const at = order.findIndex(o => o.test(choice.value || choice.label));
+  if (at >= 0) return at;
+  return /^attack /.test(choice.value || choice.label) ? 9 : /^examine /.test(choice.value || "") ? 7 : /^discreetly /.test(choice.value || "") ? 8 : 6;
+}
+const bareWords = words => (words || "").toLowerCase().replace(/\bthe /g, "");
+let fills = 0; // Of clicks close together, only the last fills the box.
+async function fillCommand(look, first = []) {
+  const input = el("command"), mine = ++fills;
+  clearFill();
     for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
     cellAt(x, y)?.classList.add("chosen");
   }
@@ -1049,8 +1115,14 @@ function stairsChoice(x, y, stairs) {
   for (const [label, press] of [[way, async () => {
     await walkToSquare(x, y, "walk to the " + stairs.name);
     const you = lastView?.you;
+  if (!choices.length) {
+    clearFill();
+    mapHint("There's nothing to do with that just now.");
+    return;
+  }
     if (you && you.X === x && you.Y === y) run(stairs.detail);
   }], ["Walk over", () => walkToSquare(x, y, "walk to the " + stairs.name)]]) {
+  filledAt = turns;
     const button = document.createElement("button");
     button.textContent = label;
     button.onclick = () => { actDialog.close(); press(); };
@@ -1381,6 +1453,7 @@ el("scrollback").onscroll = event => {
 };
 new ResizeObserver(followEnd).observe(el("scrollback"));
 
+  if (event.target.closest("button")) return;
 // The font, text size and tips chosen in Settings (cmd/sloptown/font.go, tips.go).
 const tipped = [...document.querySelectorAll("[title]")].map(button => [button, button.title]);
 async function applyStyle() {
@@ -1412,7 +1485,7 @@ function coloured(text) {
     const name = i && colourNames[parts[i - 1]];
     if (!parts[i]) continue;
     if (!name) { out.append(parts[i]); continue; }
-    const typed = name === "type" && /^“([^”]+)”$/.exec(parts[i]);
+    const typed = name === "type" && /^\s*“([^”]+)”$/.exec(parts[i]);
     if (typed) { // Something the game says to type, such as “sights 1”: a click types it (owner, 23 December 2026).
       const link = Object.assign(document.createElement("a"), {className: "t-type t-run", href: "#", textContent: parts[i], title: "Do this"});
       link.onclick = event => { event.preventDefault(); run(typed[1]); };
@@ -1486,6 +1559,54 @@ function openChoice(input) {
   if (!choice || input.value !== choice.label) return false;
   if (choice.ask) { // Typed the rest of the way.
     stopBrowsing();
+// The numbered lines of the question open now can be clicked, not only typed
+// (owner, 26 December 2026: "I like the links in the terminal"). Only a number
+// the game would take this moment is a link, and an older list's stop being.
+async function linkChoices(log) {
+  for (const old of log.querySelectorAll(".t-pick")) old.replaceWith(...old.childNodes);
+  let tree;
+  try { tree = await (await request("/menu")).json(); } catch { return; }
+  if (!tree.some(item => item.ends)) return;
+  const open = new Set(), visit = items => { for (const i of items) i.items ? visit(i.items) : open.add(i.value); };
+  visit(tree);
+  const numbers = [...log.querySelectorAll(".t-type")].slice(-60).filter(n => /^ +\d+\. $/.test(n.textContent));
+  const linked = new Set();
+  for (const number of numbers.reverse()) { // The latest line with a number is the one it means.
+    const n = number.textContent.trim().replace(".", "");
+    if (linked.has(n)) break;
+    linked.add(n);
+    const heading = tree.some(i => i.items) && /…\s*$/.test(lineOf(number));
+    if (!open.has(n) && !heading) continue;
+    const pick = Object.assign(document.createElement("span"), {className: "t-pick", tabIndex: 0, title: "Choose this"});
+    pick.setAttribute("role", "button");
+    const line = restOf(number);
+    number.before(pick);
+    pick.append(number, ...line);
+    pick.onclick = () => run(n);
+    pick.onkeydown = event => { if (event.key === "Enter") { event.preventDefault(); run(n); } };
+  }
+}
+// restOf is what follows a number on its line, cut from the text after it.
+function restOf(number) {
+  const out = [];
+  for (let node = number.nextSibling; node; node = node.nextSibling) {
+    const text = node.textContent, at = text.indexOf("\n");
+    if (at < 0) { out.push(node); continue; }
+    if (node.nodeType === Node.TEXT_NODE && at > 0) { node.splitText(at); out.push(node); }
+    break;
+  }
+  return out;
+}
+const lineOf = number => {
+  let text = "";
+  for (let node = number.nextSibling; node; node = node.nextSibling) {
+    const at = node.textContent.indexOf("\n");
+    if (at >= 0) return text + node.textContent.slice(0, at);
+    text += node.textContent;
+  }
+  return text;
+};
+
     input.value = choice.value;
     el("menu-say").textContent = choice.ask + ", then Enter.";
     return true;
@@ -1561,11 +1682,6 @@ el("command-form").onsubmit = async event => {
     history.push(line);
     historyAt = history.length;
     input.value = draft = "";
-    if (/^(quit|exit)\.?$/i.test(line.trim())) {
-      el("scrollback").append(document.createTextNode("\n> " + line + "\nGame ended.\n"));
-      el("scrollback").scrollTop = el("scrollback").scrollHeight;
-      endGame("You left the game. Start a new one in the terminal, then reload this page.");
-    }
     el("command-error").textContent = "";
   } catch (err) {
     el("command-error").textContent = err.message;

@@ -73,14 +73,14 @@ main.with-terminal { grid-template-columns: minmax(0, 1fr) minmax(210px, .7fr) m
 #field { flex: 1; min-height: 0 }
 .panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
 .heading, .controls, .scene { padding: 10px 14px }
-.map-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px }
-.map-bar button { padding: 4px 12px }
+.map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 6px 10px }
+.map-bar button { padding: 4px 12px; white-space: nowrap }
 button:disabled { opacity: .5; cursor: default }
-.heading span, .map-bar span { font: 14px monospace; color: var(--muted) }
+.heading span, .map-bar > span[aria-hidden] { font: 14px monospace; color: var(--muted) }
 #field { overflow: auto; background: var(--deep); padding: 10px; scrollbar-color: var(--button-line) var(--bg) }
 #field:focus-visible { outline-offset: -3px }
 #map { width: max-content; margin: auto; background: var(--map); --cell: calc(var(--fit, clamp(32px, 3.6vw, 46px)) * var(--zoom, 1)) }
-.map-bar .zoom { display: flex; gap: 4px }
+.map-bar .zoom { display: flex; flex-wrap: wrap; gap: 4px }
 .map-bar .zoom button { padding: 4px 10px }
 main.big-map { grid-template-columns: minmax(0, 5fr) minmax(200px, 1fr) }
 main.big-map.with-terminal { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr) }
@@ -171,6 +171,11 @@ dialog::backdrop { background: var(--veil) }
 .plan-place.field circle { stroke: var(--said) }
 .plan-place text { fill: var(--fg); font-family: sans-serif }
 .plan-place.goes { cursor: pointer }
+#walk-bar { position: sticky; bottom: 0; left: 0; display: flex; justify-content: center }
+#walk-bar > button { margin: 4px }
+main.no-menu #do { display: none } /* From hard up the terminal is the menu, so there's no empty box here. */
+.t-pick { cursor: pointer }
+.t-pick:hover, .t-pick:focus-visible { text-decoration: underline dotted; background: var(--button) }
 #minimap-list { list-style: none; margin: 0; padding: 0 12px 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; max-height: 7rem; overflow-y: auto }
 #minimap-list button { font: inherit; padding: 3px 8px }
 .plan-you { fill: var(--amber); stroke: #fff; stroke-width: 1; animation: plan-pulse 1.6s ease-in-out infinite }
