@@ -7,8 +7,10 @@ import (
 )
 
 // Two who were on the floor for tonight's show may talk it over, and the
-// answer follows how it went, once; the one who took the stage isn't asked,
-// and nobody is asked anywhere else.
+// answer follows how it went: what they made of it, then the best of it, then
+// whether they'd come again, each asked once, and the verdict can be agreed
+// with or not; the one who took the stage isn't asked, and nobody is asked
+// anywhere else.
 func TestTonightsShowIsTalkedOver(t *testing.T) {
 	b := showTown(t, 5)
 	grown := b.closeGrown()
@@ -45,6 +47,20 @@ func TestTonightsShowIsTalkedOver(t *testing.T) {
 		t.Fatalf("an answer not of %s: %q", list, x.Reply)
 	}
 	b.noteShowTalk(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: other, Dialogue: x}})
+	if views := b.viewLines(player, other); len(views) != 2 {
+		t.Fatalf("the verdict, nothing to agree with or not: %+v", views)
+	}
+	for _, step := range []string{"show_talk_best", "show_talk_again"} {
+		c, ok := b.showTalkChoice(player, other)
+		if !ok || !slices.ContainsFunc(b.wordList(step+"_ask"), func(w string) bool { return fillVars(w, map[string]string{"name": name}) == c.Words }) {
+			t.Fatalf("not asked %s next: %q", step, c.Words)
+		}
+		x := b.showTalk(player, other, c).payload.Dialogue
+		if x.Reply == "" {
+			t.Fatalf("%s: no answer", step)
+		}
+		b.noteShowTalk(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: other, Dialogue: x}})
+	}
 	if _, ok := b.showTalkChoice(player, other); ok {
 		t.Fatal("tonight's show talked over, and asked about again")
 	}

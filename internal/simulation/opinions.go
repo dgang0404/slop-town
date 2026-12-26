@@ -148,6 +148,9 @@ func (b *Town) noteOpinion(event Event) {
 // opinionLines are Agree… and Disagree… with a view of a matter or a rumour.
 func (b *Town) opinionLines(speaker, listener string, r Bond) []DialogueChoice {
 	vars := map[string]string{"key": speaker + "/" + listener}
+	if r.ViewOf == viewShow && b.StageBy != "" {
+		vars["name"] = b.shortName(b.StageBy) // Tonight's act (show_talk.go).
+	}
 	if rumourView(r) {
 		vars["who"], vars["them"] = b.theName(r.ViewOf), b.pronounObject(r.ViewOf)
 	}
@@ -175,7 +178,7 @@ func (b *Town) opinionLines(speaker, listener string, r Bond) []DialogueChoice {
 
 // opinionView reports whether a view is of a matter or a rumour, not a person.
 func opinionView(r Bond) bool {
-	return rumourView(r) || strings.HasPrefix(r.ViewOf, viewCouncil) || r.ViewOf == viewTown
+	return rumourView(r) || r.ViewOf == viewShow || strings.HasPrefix(r.ViewOf, viewCouncil) || r.ViewOf == viewTown
 }
 
 func rumourView(r Bond) bool { return r.ViewKind == viewRumour || r.ViewKind == viewRumourSaw }

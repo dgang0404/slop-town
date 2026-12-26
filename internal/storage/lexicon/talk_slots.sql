@@ -369,4 +369,14 @@ INSERT INTO pattern VALUES
 INSERT INTO pattern VALUES
  ('words-show_talk_ask','What did you make of the show?|Wasn''t that something, the show?|What did you think of {name} up there?|Did you enjoy the act?|How did you find tonight''s show?|What did you make of {name}?|Well? The show?|Did {name} win you over?'),
  ('words-show_talk_well','Wonderful. I haven''t laughed like that in ages.|{name} had the whole room.|I''d come back tomorrow for that.|The timing was perfect.|Best night out in a long while.|I didn''t want it to end.|{name} was on form tonight.|I''m still smiling.'),
+ ('words-show_talk_best_ask','What was the best of it, for you?|Which bit did you like best?|What will you remember of it?|What did you think was the high point?|Was there a moment that got you?|What stuck with you?'),
+ ('words-show_talk_best_well','The ending. The whole room held its breath.|When {name} looked out at us. You could hear a pin drop.|The timing. Every beat landed.|The bit near the end. I''ll be thinking about it all week.|The way {name} worked the room.|The music, and {name} right on it.'),
+ ('words-show_talk_best_badly','Honestly? When it was over.|The start was all right, before it went wrong.|{name} kept going, I''ll give them that.|The band, at least, knew what they were doing.|There wasn''t one, really.|The bit before it fell apart.'),
+ ('words-show_talk_again_ask','Would you come again?|Will you be back next time?|Would you see {name} again?|Worth coming back for, do you think?|Would you come to the next one?'),
+ ('words-show_talk_again_well','Like a shot.|Every night, if I could.|I wouldn''t miss it.|Oh, yes. Next time I''m bringing friends.|Try and stop me.|Yes. I''m already looking forward to it.'),
+ ('words-show_talk_again_badly','Maybe. If they sort it out.|Not for a while.|I''d give {name} another chance.|Probably not, to be honest.|Only if there''s nothing else on.|Ask me again in a month.'),
+ ('words-agree_show_well','It was something, wasn''t it?|I loved it too.|Same. Best night in ages.|I thought so too. {name} was on form.|You''re right. I''m still smiling.'),
+ ('words-agree_show_badly','No, it didn''t quite come off.|I thought the same.|Not their night, no.|You''re right. It dragged.|Same. I felt for {name}.'),
+ ('words-disagree_show_well','Really? I found it a bit much.|I don''t know. It didn''t do much for me.|I''ve seen better, honestly.|Each to their own. Not for me.'),
+ ('words-disagree_show_badly','Really? I enjoyed it.|Oh, I thought it was fine.|You''re hard on {name}. I liked it.|I don''t know. It had its moments.'),
  ('words-show_talk_badly','It didn''t quite come off, did it?|Poor {name}. Some nights it doesn''t go.|I''ve seen {name} do better.|Not their night, was it?|The room never warmed up.|I felt for {name}, honestly.|It dragged a bit.|Well, they tried.');

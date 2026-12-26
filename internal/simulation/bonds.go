@@ -30,6 +30,7 @@ type Bond struct {
 	ViewOf, ViewKind                                               string `json:",omitempty"` // A view of someone this one was given today, to agree with or not (views.go).
 	ViewDay                                                        int64  `json:",omitempty"`
 	ShowTalked                                                     int64  `json:",omitempty"` // The day of the show they last talked over (show_talk.go).
+	ShowTalkStep                                                   int    `json:",omitempty"` // And how far: the questions asked of it.
 	ThankedFor                                                     uint64 `json:",omitempty"` // The last thing this one told the other that was thanked for (thanks.go).
 	FeltSaid, FeltTold                                             string `json:",omitempty"` // The feeling this one last told the other, and the hard one the other last told this one (feelings_told.go).
 	FeltSaidDay, FeltAt                                            int64  `json:",omitempty"` // The day of the first, the minute of the second.
