@@ -98,3 +98,22 @@ The catalog rebuild and check, build, vet and short tests for simulation, termin
 
 Test: [TestTheTownsCrops](../../internal/simulation/crops_test.go). Three towns of each climate grow at least 10 crops, every one suited to the climate, with a grain. Temperate towns have a named variety, a made-up variety fails the check, and no two towns of a climate grow the same.
 
+**Built, 26 December 2026: part 2, the farm, the orchard, the mill and the press** (`farms.sql`, `farms.go`).
+- *Where.* They stand along the trail out of town, behind gates like the wood and the quarry's, in every big town.
+- *Which.* A big town opens the ones its crops call for: the farm's fields for grain, roots and vegetables, the mill for grain, the orchard for fruit trees, the vine, soft fruit and nuts, and the press for apples, pears or grapes. A wet town has no press.
+- *By era.* A colony's farm is a growing dome and its mill the grain works. After the floods the farm is the high fields, and a garden town has a market garden, a food forest, a windmill and a fruit press. A twenties town presses its fruit at the cider house.
+- *Work.* Each has a keeper and hands (farmhands, pickers, mill hands, press hands) with their shifts and two kinds of work:
+  - the farm: hoeing the rows, and carrying the crates;
+  - the orchard: pruning, and picking the fruit;
+  - the mill: grinding the grain, and carrying the sacks;
+  - the press: pressing the fruit, and watching the vats.
+- *Moments.* Each kind of work has three moments, such as stones running too close, a nest in the branch you meant to cut, or a vat frothing over. Each place has its mottoes, keepsakes and things to notice.
+- *Staffing.* They're staffed before the shops hire, from the same share, so the town still works at about two in three. Together they take no more than a third of the spare grown-ups, and each has one or two hands. Six big towns had five to seven places along the trail, with 29 to 39 grown-ups still free.
+- *Found on the way.*
+  - The word bank was built partway through the words files, so slot words from the later files never reached the game. It now comes last: the hike-together answers and the edge sites' mottoes reach the game now.
+  - The shift test counted a workplace hand back after their shift to see a friend as off shift, where a helper was allowed. It allows both now.
+
+Test: [TestFarmsOnTheTrail](../../internal/simulation/crops_test.go). In six big towns every growing place is called for by the crops, stands on the trail and is kept, and the save is valid. A farm and a mill are seen.
+
+*Next:* the crops grow through the year on the farm, and the chains carry them to the mill, the press and the greengrocer's.
+

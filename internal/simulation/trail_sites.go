@@ -17,7 +17,7 @@ import (
 // player's workplace. Felling, quarrying and what they give wait for step
 // 13's shared systems (gathering.md).
 
-var trailSiteKinds = []string{"wood", "quarry", "mine", "clay-pit"}
+var trailSiteKinds = []string{"wood", "quarry", "mine", "clay-pit", farmKind, orchardKind, millKind, pressKind} // The last four from the town's crops (farms.go).
 
 // trailSite reports whether a place stands on the trail.
 func (b *Town) trailSite(bz *Business) bool {
@@ -57,6 +57,18 @@ func (b *Town) addTrailSites() error {
 			kinds = append(kinds, b.businessList()[i])
 		}
 	}
+	workers := b.freeAdults()
+	if len(kinds) == 0 || len(workers) < 2 {
+		return nil
+	}
+	shuffle(b.Seed, "trail/site-kinds", kinds)
+	shuffle(b.Seed, "trail/site-workers", workers)
+	n := min(b.rangeFor("trail/sites", 1, len(kinds)), len(workers)/2) // At least half of those free stay free, for a walk or a game.
+	return b.openTrailSites(kinds[:n], workers)
+}
+
+// freeAdults are the grown townsfolk with no work, in town order.
+func (b *Town) freeAdults() []string {
 	working := map[string]bool{}
 	for i := range b.Businesses {
 		working[b.Businesses[i].Worker] = true
@@ -67,18 +79,17 @@ func (b *Town) addTrailSites() error {
 	var workers []string
 	for i := 1; i <= b.townsfolkCount(); i++ {
 		id := b.TownsfolkID(i)
-		if !b.isChild(id) && !slices.Contains(b.lawOfficers, i) && !b.isStaffMember(id) && !working[id] {
+		if !b.isChild(id) && !slices.Contains(b.lawOfficers, i) && !b.isStaffMember(id) && !working[id] && id != "" {
 			workers = append(workers, id)
 		}
 	}
-	if len(kinds) == 0 || len(workers) < 2 {
-		return nil
-	}
-	shuffle(b.Seed, "trail/site-kinds", kinds)
-	shuffle(b.Seed, "trail/site-workers", workers)
-	n := min(b.rangeFor("trail/sites", 1, len(kinds)), len(workers)/2) // At least half of those free stay free, for a walk or a game.
-	for i := range n {
-		bz := Business{Kind: kinds[i].ID, FloorID: b.shopFloorID(len(b.Businesses), kinds[i].ID), Worker: workers[i]}
+	return workers
+}
+
+// openTrailSites opens each kind with the next of the workers as its keeper.
+func (b *Town) openTrailSites(kinds []BusinessKind, workers []string) error {
+	for i, kind := range kinds {
+		bz := Business{Kind: kind.ID, FloorID: b.shopFloorID(len(b.Businesses), kind.ID), Worker: workers[i]}
 		cells, marks, err := b.shopFloor(bz.FloorID)
 		if err != nil {
 			return err

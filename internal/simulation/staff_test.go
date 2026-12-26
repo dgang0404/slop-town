@@ -129,6 +129,8 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 			switch {
 			case in && clock >= start+60 && clock < end:
 				onShift[h.ID]++
+			case in && strings.HasPrefix(now.Entities[h.ID].Outing, seekPrefix):
+				// Back after their shift, to see a friend there (seek.go), as a helper may.
 			case in && (clock > end+5 || clock < start-60):
 				offShift[h.ID]++
 			}

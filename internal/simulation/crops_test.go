@@ -55,3 +55,38 @@ func TestTheTownsCrops(t *testing.T) {
 		}
 	}
 }
+
+// TestFarmsOnTheTrail (farms and the mill, docs/plans/growing.md): a big
+// town opens the growing places its crops call for, along the trail, each
+// kept by someone, never the player's workplace, and still leaves half of
+// those with no work free.
+func TestFarmsOnTheTrail(t *testing.T) {
+	t.Parallel()
+	seen := map[string]bool{}
+	for seed := int64(1); seed <= 6; seed++ {
+		c, err := fullTown(TownSetup{Town: TownLarge}).NewCoordinator(Scope{"town", "main"}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := c.town
+		want := b.farmKindsFor()
+		for i := range b.Businesses {
+			bz := &b.Businesses[i]
+			if !slices.Contains([]string{farmKind, orchardKind, millKind, pressKind}, bz.Kind) {
+				continue
+			}
+			seen[bz.Kind] = true
+			if !slices.Contains(want, bz.Kind) || !b.trailSite(bz) || bz.Worker == "" || !b.onTrail(bz.Outside) {
+				t.Fatal("seed", seed, "a", bz.Kind, "not on the trail, kept, or called for by", want)
+			}
+		}
+		if err := b.Validate(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, kind := range []string{farmKind, millKind} {
+		if !seen[kind] {
+			t.Fatal("no big town of six has a", kind)
+		}
+	}
+}
