@@ -63,6 +63,7 @@ func (b *Town) TownPlan(actorID string) (TownPlan, error) {
 	// Side streets are floors of their own, and two can open a row apart, so
 	// the plan stretches the main street to give each its own three rows: a
 	// sketch of how the streets join, not a survey.
+	// Towns laid on one sheet need none of that: every street is where it is.
 	rowOf := make([]int, len(b.Cells))
 	bottom, y := -1, -1
 	for mainY := range b.Cells {
@@ -86,6 +87,26 @@ func (b *Town) TownPlan(actorID string) (TownPlan, error) {
 			return PlanPosition{X: west + x, Y: rowOf[s.Corner.Y] - 1 + cell.Y}, true
 		}
 		return PlanPosition{}, false
+	}
+	if len(b.SideStreets) > 0 && b.SideStreets[0].Way != "" {
+		least, most := [2]int{0, 0}, [2]int{len(b.Cells[0]) - 1, len(b.Cells) - 1}
+		for i := range b.SideStreets {
+			s := &b.SideStreets[i]
+			for _, end := range []CellPosition{{FloorID: s.FloorID}, {FloorID: s.FloorID, X: len(s.Cells[0]) - 1, Y: len(s.Cells) - 1}} {
+				if p, ok := b.sheetOf(end); ok {
+					least = [2]int{min(least[0], p[0]), min(least[1], p[1])}
+					most = [2]int{max(most[0], p[0]), max(most[1], p[1])}
+				}
+			}
+		}
+		plan.Width, plan.Height = most[0]-least[0]+1, most[1]-least[1]+1
+		for y := range rowOf {
+			rowOf[y] = y - least[1]
+		}
+		at = func(cell CellPosition) (PlanPosition, bool) {
+			p, ok := b.sheetOf(cell)
+			return PlanPosition{X: p[0] - least[0], Y: p[1] - least[1]}, ok
+		}
 	}
 	rows := make([][]byte, plan.Height)
 	for y := range rows {

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"fmt"
+	"slices"
+)
 
 // Street plans (varied layouts, piece 4, 17 December 2026). The main street
 // is drawn from a plan, not fixed columns: the head of the street, an open
@@ -43,12 +46,16 @@ const headWidth = roomWidth
 
 // StreetShape is how the main street runs, drawn by the seed and saved:
 // straight down from the head of the street; bent, running south, then
-// east for a stretch, then south again; with a crossroads, a cross street
+// east or west for a stretch, then south again; winding, bent so two or three
+// times; with a crossroads, a cross street
 // running out both ways before the street goes on south; or round a square
-// or a green, open ground east of the street that the walk goes round, with
+// or a green, open ground to one side of the street that the walk goes round, with
 // homes and shops facing it from outside, before the street goes on south.
 type StreetShape struct {
 	Kind  string `json:",omitempty"` // One of streetShapes; "" is straight.
+	Flip  bool   `json:",omitempty"` // It bends west, or its square lies west of it, not east.
+	Leave int    `json:",omitempty"` // Squares east of its usual place that the walk leaves the head of the street.
+	Bends []int  `json:",omitempty"` // A winding street's stretches in turn: so many squares south, then so many east, or west below 0, and so on.
 	Turn  int    `json:",omitempty"` // Squares south of the head before it bends, crosses or meets the square.
 	Reach int    `json:",omitempty"` // How far it runs east, each arm of the crossing runs, or the square's walk runs east.
 	Depth int    `json:",omitempty"` // How far the square's walk runs south, for a square or green.
@@ -86,19 +93,24 @@ func (s StreetShape) round() (int, int) {
 const (
 	straightStreet = "straight"
 	bentStreet     = "bent"
+	windingStreet  = "winding" // Bent two or three times, either way.
 	crossStreet    = "crossroads"
 	squareStreet   = "square" // Paved.
 	greenStreet    = "green"  // Grass.
 )
 
 // streetShapes are the shapes a main street can take.
-var streetShapes = []string{straightStreet, bentStreet, crossStreet, squareStreet, greenStreet}
+var streetShapes = []string{straightStreet, bentStreet, windingStreet, crossStreet, squareStreet, greenStreet}
 
 // Each shape's lengths are a seeded pick within these ranges, in squares.
 const (
 	leastTurn, mostTurn   = 1, 4
 	leastReach, mostReach = 3, 6
 	leastDepth, mostDepth = 3, 5
+	leastBends, mostBends = 2, 3
+	leastDown, mostDown   = 2, 6 // South between two bends; one more at least where there are pavements.
+	leastSide, mostSide   = 3, 9 // East or west between two bends.
+	mostLeave             = 2
 )
 
 // roundOpen reports whether the street goes round open ground.
@@ -108,10 +120,25 @@ func (s StreetShape) roundOpen() bool { return s.Kind == squareStreet || s.Kind 
 func (b *Town) drawStreetShape() StreetShape {
 	kind := streetShapes[seededSample(b.Seed, "street/shape", 0)%uint64(len(streetShapes))]
 	width := streetWidths[seededSample(b.Seed, "street/width", 0)%uint64(len(streetWidths))]
-	if kind == straightStreet {
-		return StreetShape{Kind: kind, Width: width}.withRiver(b.Seed).withHill(b.Seed)
+	draw := func(what string, least, most int) int {
+		return least + int(seededSample(b.Seed, "street/shape/"+what, 0)%uint64(most-least+1))
 	}
-	s := StreetShape{Kind: kind, Width: width,
+	leave := draw("leave", 0, mostLeave)
+	switch kind {
+	case straightStreet:
+		return StreetShape{Kind: kind, Width: width, Leave: leave}.withRiver(b.Seed).withHill(b.Seed)
+	case windingStreet:
+		s := StreetShape{Kind: kind, Width: width, Leave: leave}
+		for i := range draw("bends", leastBends, mostBends) {
+			side := draw(fmt.Sprint("side/", i), leastSide, mostSide)
+			if draw(fmt.Sprint("west/", i), 0, 1) == 1 {
+				side = -side
+			}
+			s.Bends = append(s.Bends, draw(fmt.Sprint("down/", i), leastDown+s.side()-1, mostDown), side)
+		}
+		return s.withRiver(b.Seed).withHill(b.Seed)
+	}
+	s := StreetShape{Kind: kind, Width: width, Leave: leave, Flip: kind != crossStreet && draw("flip", 0, 1) == 1,
 		Turn:  leastTurn + int(seededSample(b.Seed, "street/shape/turn", 0)%uint64(mostTurn-leastTurn+1)),
 		Reach: leastReach + int(seededSample(b.Seed, "street/shape/reach", 0)%uint64(mostReach-leastReach+1))}
 	if s.roundOpen() {
@@ -187,7 +214,20 @@ func (s StreetShape) valid() bool {
 			return false
 		}
 	}
+	if s.Leave < 0 || s.Leave > mostLeave || s.Flip && s.Kind != bentStreet && !s.roundOpen() || len(s.Bends) > 0 != (s.Kind == windingStreet) {
+		return false
+	}
 	switch s.Kind {
+	case windingStreet:
+		if s.Turn != 0 || s.Reach != 0 || s.Depth != 0 || len(s.Bends)%2 != 0 || len(s.Bends) < 2*leastBends || len(s.Bends) > 2*mostBends {
+			return false
+		}
+		for i := 0; i < len(s.Bends); i += 2 {
+			if down, side := s.Bends[i], max(s.Bends[i+1], -s.Bends[i+1]); down < leastDown || down > mostDown || side < leastSide || side > mostSide {
+				return false
+			}
+		}
+		return true
 	case "", straightStreet:
 		return s.Turn == 0 && s.Reach == 0 && s.Depth == 0
 	case bentStreet, crossStreet:
@@ -198,27 +238,55 @@ func (s StreetShape) valid() bool {
 	return false
 }
 
-// headOffset is how far east the head of the street stands: room for a
-// crossing's west arm, and for the west pavement's doors.
+// headOffset is how far east the head of the street stands: room for
+// whatever of the street runs west of it, and for the west pavement's doors.
 func (s StreetShape) headOffset() int {
-	if s.Kind == crossStreet {
-		return s.Reach + s.side() - 1
+	west := 0 // How far west of where it leaves the head the walk ever goes.
+	switch {
+	case s.Kind == windingStreet:
+		for x, i := 0, 1; i < len(s.Bends); i += 2 {
+			x += s.Bends[i]
+			west = max(west, -x)
+		}
+	case s.Kind == crossStreet, s.Kind == bentStreet && s.Flip:
+		west = s.Reach
+	case s.roundOpen() && s.Flip:
+		west, _ = s.round()
 	}
-	return s.side() - 1
+	if west > 0 && s.Kind != crossStreet {
+		west = max(0, west-s.Leave)
+	}
+	return west + s.side() - 1
 }
 
 // streetRuns are the runs of the town's street, in order. The last runs on.
 func (b *Town) streetRuns() []streetRun {
 	s := b.StreetShape
-	x := s.headOffset() + 1
+	x := s.headOffset() + 1 + s.Leave
 	at := func(x, y int) CellPosition { return CellPosition{FloorID: b.FloorID, X: x, Y: y} }
+	out, home, sign := East, West, 1 // Out to the far side of a bend or square, and home again.
+	if s.Flip {
+		out, home, sign = West, East, -1
+	}
 	switch s.Kind {
 	case bentStreet:
 		turnY := roomHeight + s.Turn
 		return []streetRun{
 			{from: at(x, roomHeight), way: South, long: s.Turn},
-			{from: at(x, turnY), way: East, long: s.Reach},
-			{from: at(x+s.Reach, turnY), way: South}}
+			{from: at(x, turnY), way: out, long: s.Reach},
+			{from: at(x+sign*s.Reach, turnY), way: South}}
+	case windingStreet:
+		var runs []streetRun
+		y := roomHeight
+		for i := 0; i < len(s.Bends); i += 2 {
+			down, side, way := s.Bends[i], s.Bends[i+1], East
+			if side < 0 {
+				way = West
+			}
+			runs = append(runs, streetRun{from: at(x, y), way: South, long: down}, streetRun{from: at(x, y+down), way: way, long: max(side, -side)})
+			x, y = x+side, y+down
+		}
+		return append(runs, streetRun{from: at(x, y), way: South})
 	case crossStreet:
 		crossY := roomHeight + s.Turn
 		return []streetRun{
@@ -227,15 +295,16 @@ func (b *Town) streetRuns() []streetRun {
 			{from: at(x-1, crossY), way: West, long: s.Reach},
 			{from: at(x, crossY), way: South}}
 	case squareStreet, greenStreet:
-		// Along the square's north side, down its east side and back along
-		// its south side; the street itself runs on down its west side.
-		east, south := s.round()
+		// Along the square's north side, down its far side and back along
+		// its south side; the street itself runs on down its near side.
+		reach, south := s.round()
 		top, bottom := roomHeight+s.Turn, roomHeight+s.Turn+south
+		far := x + sign*reach
 		return []streetRun{
 			{from: at(x, roomHeight), way: South, long: s.Turn},
-			{from: at(x+1, top), way: East, long: east},
-			{from: at(x+east, top+1), way: South, long: south - 1},
-			{from: at(x+east, bottom), way: West, long: east},
+			{from: at(x+sign, top), way: out, long: reach},
+			{from: at(far, top+1), way: South, long: south - 1},
+			{from: at(far, bottom), way: home, long: reach},
 			{from: at(x, top), way: South}}
 	}
 	return []streetRun{{from: at(x, roomHeight), way: South}}
@@ -272,10 +341,13 @@ func (b *Town) openGround() map[[2]int]bool {
 	if !s.roundOpen() {
 		return nil
 	}
-	x, top := s.headOffset()+1, roomHeight+s.Turn
-	east, south := s.round()
+	x, top := s.headOffset()+1+s.Leave, roomHeight+s.Turn
+	reach, south := s.round()
+	if s.Flip {
+		x -= reach
+	}
 	ground := map[[2]int]bool{}
-	for gx := x + s.side(); gx <= x+east-s.side(); gx++ {
+	for gx := x + s.side(); gx <= x+reach-s.side(); gx++ {
 		for gy := top + s.side(); gy <= top+south-s.side(); gy++ {
 			ground[[2]int{gx, gy}] = true
 		}
@@ -573,20 +645,6 @@ func (b *Town) shiftGround(by int) {
 			}
 		}
 	}
-}
-
-// junctionPlots are the main street's plots a side street can open from,
-// last first: those on a stretch running north or south, whose doors face
-// east or west.
-func (b *Town) junctionPlots() []plot {
-	var corners []plot
-	plots := b.streetPlan(mainStreetRows).plots
-	for i := len(plots) - 1; i >= 0; i-- {
-		if p := plots[i]; p.door.Y == p.front.Y {
-			corners = append(corners, p)
-		}
-	}
-	return corners
 }
 
 // streetStations is how many stations the main street has: one for each

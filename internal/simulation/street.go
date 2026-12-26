@@ -85,12 +85,16 @@ func (b *Town) plots() []plot { return b.streetPlan(b.streetStations()).plots } 
 func (b *Town) allPlots() []plot {
 	var plots []plot
 	for _, p := range b.plots() {
-		if !slices.ContainsFunc(b.SideStreets, func(s SideStreet) bool { return s.Corner == p.door }) {
+		if !b.junctionAt(p.door) {
 			plots = append(plots, p)
 		}
 	}
 	for i := range b.SideStreets {
-		plots = append(plots, sidePlots(&b.SideStreets[i])...)
+		for _, p := range sidePlots(&b.SideStreets[i]) {
+			if !b.junctionAt(p.door) {
+				plots = append(plots, p)
+			}
+		}
 	}
 	return plots
 }
@@ -110,13 +114,9 @@ func (b *Town) openDoorway(p plot) { b.grid(p.door.FloorID)[p.door.Y][p.door.X].
 func (b *Town) addStreet() {
 	names := b.streetNameList()
 	b.Street = names[seededSample(b.Seed, "street/name", 0)%uint64(len(names))].ID
-	// The street's shape, by the seed (street_plan.go). A town with side
-	// streets needs enough plots facing east or west for their junctions.
+	// The street's shape, by the seed (street_plan.go).
 	need := len(b.Homes) + len(b.Businesses) - b.trailSiteCount() + len(b.castIDs()) + b.playerPlots() // The sites stand on the trail (trail_sites.go).
 	b.StreetShape, b.planCache = b.drawStreetShape(), nil
-	if needsSideStreets(need) > 0 && len(b.junctionPlots()) < min(sideStreetCount(needsSideStreets(need)), mostJunctions) {
-		b.StreetShape, b.planCache = StreetShape{Kind: straightStreet, Width: b.StreetShape.Width}, nil
-	}
 	b.shiftGround(b.StreetShape.headOffset())
 	// A town too big for one street has side streets (side_streets.go).
 	var plots []plot

@@ -8,54 +8,83 @@ import (
 )
 
 // Several streets (docs/plans/big-town.md, step 1). A town too big for one
-// street has side streets: the main street runs south from the corner as
-// before, up to mainStreetRows rows, and side streets branch off it, each
-// running west or east from a junction on the main street. The seed decides
-// which way each runs, what it's called and who lives where. Each side street
-// is a floor of its own: three rows, the walk between a row of plots on each
-// side, numbered from the junction, odd on the north side and even on the
-// south. People on different streets don't see each other.
+// street has side streets: the main street is laid as before, up to
+// mainStreetRows rows, and side streets branch off it, and off each other.
+// The seed decides where each opens, which of the four ways it runs, how long
+// it is, what it's called and who lives where (owner, 26 December 2026: the
+// town map "needs to be more random"). They're laid on one sheet with the
+// main street, so no two streets cross. Each is a floor of its own, three
+// squares across: the walk between a row of plots on each side, numbered
+// from the junction. People on different streets don't see each other.
 //
-// A town that fits on one street keeps it exactly as before.
+// A town that fits on one street has none.
 const (
-	mainStreetRows  = 12 // The most rows the main street runs before side streets branch off.
-	sideStreetPlots = 12 // The most plots on each side of a side street, until junctions run short.
-	mostJunctions   = 16 // The most side streets off the main street; past it they grow longer.
+	mainStreetRows    = 12 // The most rows the main street runs before side streets branch off.
+	leastSidePlots    = 3  // The fewest plots on each side of a side street, unless that's all the town still needs.
+	mostSidePlots     = 14 // The most, in a town that doesn't need longer ones to fit.
+	mostSideStreets   = 24 // Past about this many they grow longer instead.
+	mostDeep          = 3  // How many side streets one can be from the main street, itself counted.
+	mostOffSideStreet = 2  // How many side streets open off one side street.
 )
 
 // SideStreet is one street branching off the main street.
 type SideStreet struct {
 	Name    string // The ID of its name, from the street names list.
 	FloorID string
-	Cells   [][]TownCell // Three rows: plots on the north side, the walk, plots on the south side.
-	Corner  CellPosition // The square on the main street it opens from: a plot left open.
-	West    bool         // It runs west from the main street, or east.
+	Cells   [][]TownCell // Three squares across: plots on one side, the walk, plots on the other.
+	Corner  CellPosition // The square it opens from, on the main street or another side street: a plot left open.
+	West    bool         // For a street with no Way: it runs west from the main street, or east.
+	Way     Direction    `json:",omitempty"` // The way it runs from its corner. Towns made before 26 December 2026 have none.
+}
+
+// upAndDown reports whether the street runs north or south.
+func (s *SideStreet) upAndDown() bool { return s.Way == North || s.Way == South }
+
+// long is how many squares of walk it has, its mouth included.
+func (s *SideStreet) long() int {
+	if s.upAndDown() {
+		return len(s.Cells)
+	}
+	return len(s.Cells[1])
+}
+
+// walkAt is the walk's square so many along from the mouth.
+func (s *SideStreet) walkAt(k int) CellPosition {
+	switch s.away() {
+	case South:
+		return CellPosition{FloorID: s.FloorID, X: 1, Y: k}
+	case North:
+		return CellPosition{FloorID: s.FloorID, X: 1, Y: s.long() - 1 - k}
+	case West:
+		return CellPosition{FloorID: s.FloorID, X: s.long() - 1 - k, Y: 1}
+	}
+	return CellPosition{FloorID: s.FloorID, X: k, Y: 1}
+}
+
+// isWalk reports whether a square of its floor is its walk.
+func (s *SideStreet) isWalk(at CellPosition) bool {
+	if s.upAndDown() {
+		return at.X == 1
+	}
+	return at.Y == 1
 }
 
 // mouth is the side street's square at the junction.
-func (s *SideStreet) mouth() CellPosition {
-	x := 0
-	if s.West {
-		x = len(s.Cells[1]) - 1
-	}
-	return CellPosition{FloorID: s.FloorID, X: x, Y: 1}
-}
+func (s *SideStreet) mouth() CellPosition { return s.walkAt(0) }
 
-// away is the direction that leads from the main street into it.
+// away is the direction that leads from its corner into it.
 func (s *SideStreet) away() Direction {
-	if s.West {
+	switch {
+	case s.Way != "":
+		return s.Way
+	case s.West:
 		return West
 	}
 	return East
 }
 
-// back is the direction that leads from its mouth onto the main street.
-func (s *SideStreet) back() Direction {
-	if s.West {
-		return East
-	}
-	return West
-}
+// back is the direction that leads from its mouth onto the street it opens off.
+func (s *SideStreet) back() Direction { return turnRound(s.away()) }
 
 // stepFrom is the square one step away in a direction: a neighbouring
 // square, or across a junction between streets.
@@ -110,12 +139,18 @@ func (b *Town) frontDoorway(at CellPosition) bool {
 		return false // A single street's routes never pass a doorway.
 	}
 	if s := b.sideStreetOn(at.FloorID); s != nil {
-		return at.Y != 1
-	}
-	if at.FloorID != b.FloorID || b.streetPlan(b.streetStations()).isWalk(at) {
+		if s.isWalk(at) {
+			return false
+		}
+	} else if at.FloorID != b.FloorID || b.streetPlan(b.streetStations()).isWalk(at) {
 		return false
 	}
-	return !slices.ContainsFunc(b.SideStreets, func(s SideStreet) bool { return s.Corner == at })
+	return !b.junctionAt(at)
+}
+
+// junctionAt reports whether a side street opens from this square.
+func (b *Town) junctionAt(at CellPosition) bool {
+	return slices.ContainsFunc(b.SideStreets, func(s SideStreet) bool { return s.Corner == at })
 }
 
 // streetNameOn is the name of the street a square is on.
@@ -178,44 +213,35 @@ func (b *Town) sideStreetName(id string) string {
 // needsSideStreets reports how many plots don't fit on the main street.
 func needsSideStreets(plots int) int { return max(0, plots-2*mainStreetRows) }
 
-// sideStreetCount is how many side streets take this many extra plots:
-// each junction uses up a plot on the main street, which then has to go
-// somewhere else. Past mostJunctions they grow longer instead (addSideStreets).
-func sideStreetCount(extra int) int {
-	count := 0
-	for left := extra; left > 0; left -= 2 * sideStreetPlots {
-		count++
-	}
-	for extra+count > count*2*sideStreetPlots {
-		count++
-	}
-	return count
-}
-
-// sidePlots are the plots on a side street, numbered from the junction.
+// sidePlots are the plots on a side street, numbered from the junction: odd
+// on the north or west side, even on the south or east. A plot another side
+// street opens from is among them, as on the main street.
 func sidePlots(s *SideStreet) []plot {
 	var plots []plot
-	width := len(s.Cells[1])
-	for k := range width - 1 {
-		x := k + 1
-		if s.West {
-			x = width - 2 - k
+	sides := [2]Direction{North, South}
+	if s.upAndDown() {
+		sides = [2]Direction{West, East}
+	}
+	for k := range s.long() - 1 {
+		front := s.walkAt(k + 1)
+		for i, side := range sides {
+			door, _ := front.neighbor(side)
+			plots = append(plots, plot{door: door, front: front, along: front, number: 2*k + 1 + i})
 		}
-		front := CellPosition{FloorID: s.FloorID, X: x, Y: 1}
-		plots = append(plots,
-			plot{door: CellPosition{FloorID: s.FloorID, X: x, Y: 0}, front: front, along: front, number: 2*k + 1},
-			plot{door: CellPosition{FloorID: s.FloorID, X: x, Y: 2}, front: front, along: front, number: 2*k + 2})
 	}
 	return plots
 }
 
-// newSideStreet lays out a side street with room for this many plots.
-func (b *Town) newSideStreet(n int, plots int, corner CellPosition, west bool, name string) SideStreet {
-	width := 1 + (plots+1)/2
-	s := SideStreet{Name: name, FloorID: fmt.Sprintf("%s-%d", b.StreetID, n+1), Corner: corner, West: west, Cells: newCellsWide(3, width)}
-	for y := range 3 {
+// newSideStreet lays out a side street with this many plots on each side.
+func (b *Town) newSideStreet(n, plots int, corner CellPosition, way Direction, name string) SideStreet {
+	height, width := 3, 1+plots
+	if way == North || way == South {
+		height, width = width, height
+	}
+	s := SideStreet{Name: name, FloorID: fmt.Sprintf("%s-%d", b.StreetID, n+1), Corner: corner, West: way == West, Way: way, Cells: newCellsWide(height, width)}
+	for y := range height {
 		for x := range width {
-			s.Cells[y][x] = TownCell{SpaceID: b.StreetID, Wall: y != 1}
+			s.Cells[y][x] = TownCell{SpaceID: b.StreetID, Wall: !s.isWalk(CellPosition{FloorID: s.FloorID, X: x, Y: y})}
 		}
 	}
 	return s
@@ -230,38 +256,123 @@ func newCellsWide(height, width int) [][]TownCell {
 	return cells
 }
 
+// along is the square so many on from another, one way.
+func along(at [2]int, way Direction, by int) [2]int {
+	d := map[Direction][2]int{North: {0, -1}, South: {0, 1}, East: {1, 0}, West: {-1, 0}}[way]
+	return [2]int{at[0] + d[0]*by, at[1] + d[1]*by}
+}
+
+// wayOf is the way a plot's door lies from the square in front of it.
+func wayOf(p plot) Direction {
+	for _, way := range []Direction{North, East, South, West} {
+		if n, ok := p.front.neighbor(way); ok && n == p.door {
+			return way
+		}
+	}
+	return ""
+}
+
+// sheetOf is where a square of a street lies on the one sheet the streets are
+// laid on: the main street's own squares, and north or west of them below 0.
+// It's false for a square of another floor.
+func (b *Town) sheetOf(at CellPosition) ([2]int, bool) {
+	if at.FloorID == b.FloorID {
+		return [2]int{at.X, at.Y}, true
+	}
+	s := b.sideStreetOn(at.FloorID)
+	if s == nil {
+		return [2]int{}, false
+	}
+	corner, ok := b.sheetOf(s.Corner) // An earlier street: it was there to open off.
+	mouth, m := along(corner, s.away(), 1), s.mouth()
+	return [2]int{mouth[0] + at.X - m.X, mouth[1] + at.Y - m.Y}, ok
+}
+
 // addSideStreets lays out the side streets a new town needs, and returns
-// every plot in town in house-number order, the main street's first. The
-// junctions take the main street's lowest plots, from the far end up; the
-// seed decides each side street's name and which way it runs.
+// every plot in town where someone can live or trade, the main street's
+// first. Each opens from a plot the seed picks, on the main street or a side
+// street already laid, and runs away from the door there for a seeded length,
+// as far as there's open ground.
 func (b *Town) addSideStreets(need int) []plot {
 	main := b.streetPlan(mainStreetRows).plots
 	extra := needsSideStreets(need)
 	if extra == 0 {
 		return main
 	}
-	count := sideStreetCount(extra)
-	long := sideStreetPlots
-	if count > mostJunctions {
-		// More side streets than the main street has room for: fewer,
-		// longer ones instead. Smaller towns are laid out as before.
-		count = mostJunctions
-		long = (extra + count + 2*count - 1) / (2 * count)
+	// What's taken: the main street and its doors, with room for it to grow at
+	// its far end, and the river, right across the town.
+	grown := b.streetPlan(mainStreetRows + 8)
+	taken := map[[2]int]bool{}
+	for y := range roomHeight {
+		for x := range grown.head[1] {
+			taken[[2]int{grown.head[0] + x, y}] = true
+		}
 	}
-	extra += count
+	for at := range grown.open {
+		taken[at] = true
+	}
+	for _, p := range grown.plots {
+		taken[[2]int{p.door.X, p.door.Y}] = true
+	}
+	clear := func(corner [2]int, way Direction, long int) bool {
+		across := East
+		if way == East || way == West {
+			across = South
+		}
+		for k := 1; k <= long+1; k++ { // A square to spare at its end, and beside its doors.
+			for side := -2; side <= 2; side++ {
+				if at := along(along(corner, way, k), across, side); (k > 1 || side == 0) && (taken[at] || grown.inRiver(at[1])) {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	draw := func(what string, n, try int) int {
+		return int(seededSample(b.Seed, "street/side/"+what, uint64(try)) % uint64(n))
+	}
+	// Longer streets in a town that would need too many.
+	stretch := max(1, (2*extra+mostSideStreets*(leastSidePlots+mostSidePlots)-1)/(mostSideStreets*(leastSidePlots+mostSidePlots)))
 	all := b.sideStreetNameList()
 	names := all[:len(all)-len(sideNamePrefixes)*len(b.streetNameList())] // “Back Puddle Lane” only once the rest are taken.
 	used := map[string]bool{b.Street: true}
-	var free []plot
-	junctions := map[int]bool{}
-	corners := b.junctionPlots()
-	for k := range count {
-		corner := corners[k]
-		junctions[corner.number] = true
-		b.Cells[corner.door.Y][corner.door.X].Wall = false
+	deep := map[string]int{b.FloorID: 0}
+	off := map[string]int{}
+	junctions := map[CellPosition]bool{}
+	for try := 0; extra > 0; try++ {
+		// A sheet too crowded for the usual rules lets streets open anywhere and
+		// run as far as they can, so everyone has somewhere to live.
+		crowded := try > 1000
+		// Off the main street about half the time, or off a side street.
+		from, floor := main, b.FloorID
+		if n := len(b.SideStreets); n > 0 && draw("off", 2, try) == 0 {
+			s := &b.SideStreets[draw("street", n, try)]
+			from, floor = sidePlots(s), s.FloorID
+			if !crowded && (deep[floor] >= mostDeep-1 || off[floor] >= mostOffSideStreet) {
+				continue
+			}
+		}
+		corner := from[draw("corner", len(from), try)]
+		way := wayOf(corner)
+		at, _ := b.sheetOf(corner.door)
+		if junctions[corner.door] || way == "" {
+			continue
+		}
+		long := (leastSidePlots + draw("long", mostSidePlots-leastSidePlots+1, try)) * stretch
+		if crowded {
+			long *= 4
+		}
+		long = min(long, (extra+2)/2)                                                            // The corner takes a plot too.
+		for try < 20000 && long >= min(leastSidePlots, (extra+2)/2) && !clear(at, way, long+1) { // Past that, not even open ground is asked for: it never comes to it.
+			long--
+		}
+		if long < min(leastSidePlots, (extra+2)/2) {
+			continue
+		}
+		k := len(b.SideStreets)
 		name := ""
-		for try := uint64(0); try < uint64(len(names))*4; try++ {
-			if n := names[seededSample(b.Seed, fmt.Sprintf("street/side-name/%d", k), try)%uint64(len(names))]; !used[n.ID] {
+		for t := uint64(0); t < uint64(len(names))*4; t++ {
+			if n := names[seededSample(b.Seed, fmt.Sprintf("street/side-name/%d", k), t)%uint64(len(names))]; !used[n.ID] {
 				name = n.ID
 				break
 			}
@@ -271,19 +382,39 @@ func (b *Town) addSideStreets(need int) []plot {
 				name = all[i].ID // The seed's draws all taken: the first free one.
 			}
 		}
+		if name == "" {
+			break // More streets than there are names.
+		}
 		used[name] = true
-		plots := min(extra, 2*long)
-		extra -= plots
-		s := b.newSideStreet(k, plots, corner.door, corner.door.X < corner.front.X, name)
+		b.grid(floor)[corner.door.Y][corner.door.X].Wall = false
+		junctions[corner.door] = true
+		off[floor]++
+		s := b.newSideStreet(k, long, corner.door, way, name)
+		deep[s.FloorID] = deep[floor] + 1
 		b.SideStreets = append(b.SideStreets, s)
+		for i := 1; i <= long+1; i++ {
+			for side := -1; side <= 1; side++ {
+				across := East
+				if way == East || way == West {
+					across = South
+				}
+				taken[along(along(at, way, i), across, side)] = true
+			}
+		}
+		extra -= 2*long - 1
 	}
+	var free []plot
 	for _, p := range main {
-		if !junctions[p.number] {
+		if !junctions[p.door] {
 			free = append(free, p)
 		}
 	}
 	for i := range b.SideStreets {
-		free = append(free, sidePlots(&b.SideStreets[i])...)
+		for _, p := range sidePlots(&b.SideStreets[i]) {
+			if !junctions[p.door] {
+				free = append(free, p)
+			}
+		}
 	}
 	return free
 }
@@ -299,30 +430,38 @@ func (b *Town) validSideStreets(doors map[CellPosition]bool) error {
 		return fmt.Errorf("side streets in a town that doesn't need them")
 	}
 	names := map[string]bool{b.Street: true}
+	corners := map[CellPosition]bool{}
+	from := b.plots() // Every plot laid so far: the main street's, then each side street's in turn.
 	for i := range b.SideStreets {
 		s := &b.SideStreets[i]
-		if s.FloorID != fmt.Sprintf("%s-%d", b.StreetID, i+1) || names[s.Name] || b.streetNameOn(CellPosition{FloorID: s.FloorID}) == "" ||
-			len(s.Cells) != 3 || len(s.Cells[1]) < 2 || s.Corner.FloorID != b.FloorID || !b.isFloorCell(s.Corner) ||
-			!slices.ContainsFunc(b.plots(), func(p plot) bool { // A plot on the main street, the street running away from it.
-				return p.door == s.Corner && (p.front.Y == p.door.Y && s.West == (p.door.X < p.front.X))
-			}) {
-			return fmt.Errorf("invalid side street %q", s.FloorID)
+		bad := fmt.Errorf("invalid side street %q", s.FloorID)
+		if s.Way != "" && (along([2]int{}, s.Way, 1) == [2]int{} || s.West != (s.Way == West)) || len(s.Cells) < 2 {
+			return bad
 		}
-		names[s.Name] = true
+		height, width := len(s.Cells), len(s.Cells[0])
+		if s.upAndDown() && width != 3 || !s.upAndDown() && (height != 3 || width < 2) {
+			return bad
+		}
+		if s.FloorID != fmt.Sprintf("%s-%d", b.StreetID, i+1) || names[s.Name] || b.streetNameOn(CellPosition{FloorID: s.FloorID}) == "" || !b.isFloorCell(s.Corner) ||
+			!slices.ContainsFunc(from, func(p plot) bool { return p.door == s.Corner && wayOf(p) == s.away() }) { // A plot, the street running away from it.
+			return bad
+		}
+		if corners[s.Corner] {
+			return fmt.Errorf("two side streets share a junction")
+		}
+		names[s.Name], corners[s.Corner] = true, true
 		for y, row := range s.Cells {
-			if len(row) != len(s.Cells[1]) {
-				return fmt.Errorf("invalid side street %q", s.FloorID)
+			if len(row) != width {
+				return bad
 			}
 			for x, cell := range row {
 				at := CellPosition{FloorID: s.FloorID, X: x, Y: y}
-				if cell.SpaceID != b.StreetID || cell.Wall != (y != 1 && !doors[at]) {
-					return fmt.Errorf("invalid side street %q", s.FloorID)
+				if cell.SpaceID != b.StreetID || cell.Wall != (!s.isWalk(at) && !doors[at]) {
+					return bad
 				}
 			}
 		}
-	}
-	if slices.ContainsFunc(b.SideStreets[1:], func(s SideStreet) bool { return s.Corner == b.SideStreets[0].Corner }) {
-		return fmt.Errorf("two side streets share a junction")
+		from = append(from, sidePlots(s)...)
 	}
 	return nil
 }

@@ -308,6 +308,20 @@ The owner asked whether towns could have thousands of people, or a city of 150,0
 
 Order: the speed work and thousands first; districts, level of detail and transport after; a city last. Small towns stay for tests.
 
+### Every town its own map (owner, 26 December 2026)
+
+The owner asked whether the town map is "pretty much the same thing just the businis get moved": "if so that needs to change it needs to be more random." It was. Drawn side by side, every big town was the head of the street at the top, a street running south, and four or five straight side streets, all twelve doors long, running east or west and bunched at the far end.
+
+**Built** (`side_streets.go`, `street_plan.go`, `town_plan.go`):
+- **Side streets run all four ways,** three to fourteen doors long, off the main street or off each other, wherever the seed finds open ground. They're laid on one sheet with the main street, so no two cross, and the town map draws every street where it really is.
+- **The main street has more shapes:** a winding one, bent two or three times either way; bends and squares that go west as well as east; and it leaves the head of the street at a different place.
+- A town already being played keeps the streets it was made with.
+- `TestBigTownsAreLaidOutDifferently`: over four large towns, streets run all four ways, no two lie on the same ground, and every front door can be walked to.
+
+**Still the same in every town:** the open head of the street, five squares by four, stands at the north end, and the main street runs on south from it. Villages have only the one street. Rivers and hills cross only the main street.
+
+**For the cities** (step 21, after transport, which the owner will test them on): water with bridges on more than one street, and tall buildings. The owner, the same day: "for big maps some building might have 5 floors or more right?" Yes: apartment blocks with a shop on the ground floor and homes stacked above are planned below, and five floors or more goes with them. Today a building has two floors at most.
+
 ### Town shapes: hills, bridges and layered streets (owner, 15 December 2026)
 
 The owner asked whether the map will have changes in height: underpasses, apartment buildings and overpasses, as in a dense city like Osaka, and whether a seed could make one. Not built.
