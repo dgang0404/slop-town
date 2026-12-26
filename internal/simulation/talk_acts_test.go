@@ -100,3 +100,28 @@ func TestAGoodbyeCutShortEndsTheTalk(t *testing.T) {
 		t.Fatal("ending the talk, or asking for news")
 	}
 }
+
+// Once greeted, Greet… waits until the talk is over: a goodbye, or half an
+// hour without a word (talk_acts.go).
+func TestGreetingOnceATalk(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	me, other := b.playerID(), b.townsfolkIDs()[0]
+	b.now = 10 * 60
+	hello := Event{ActorID: me, Tick: b.now, Payload: EventPayload{Target: other, Dialogue: Exchange{Statement: SpeechLine{Topic: "hello", Intent: "greet"}}}}
+	b.noteGreeted(hello)
+	if !b.greetedNow(me, other) {
+		t.Fatal("greeted, and Greet… still offered")
+	}
+	bye := hello
+	bye.Payload.Dialogue = Exchange{Statement: SpeechLine{Topic: endTalkTopic, Intent: "personal"}}
+	b.noteGreeted(bye)
+	if b.greetedNow(me, other) {
+		t.Fatal("after goodbye, no greeting")
+	}
+	b.noteGreeted(hello)
+	b.now += endTalkRecent + 1
+	if b.greetedNow(me, other) {
+		t.Fatal("half an hour on, still greeted")
+	}
+}

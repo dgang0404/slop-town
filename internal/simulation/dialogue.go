@@ -276,6 +276,9 @@ func (b *Town) dialogueChoices(view Observation, listener string, includeWitness
 
 	choices = b.toneChoices(view.ObserverID, listener, choices)
 	choices = append(choices, b.socialChoices(view.ObserverID, listener)...)
+	if b.greetedNow(view.ObserverID, listener) {
+		choices = slices.DeleteFunc(choices, func(c DialogueChoice) bool { return b.actOf(c.Line).key == "greet" }) // Greeted already, this talk (talk_acts.go).
+	}
 	if c := b.asideFor(view.ObserverID, listener); c.Words != "" {
 		choices = append(choices, c.DialogueChoice)
 	}

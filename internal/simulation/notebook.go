@@ -312,6 +312,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.noteWarning(*event)      // warnings.go
 		b.noteFreeLine(*event)     // free_lines.go
 		b.noteThanks(*event)       // thanks.go
+		b.noteGreeted(*event)      // talk_acts.go
 		b.noteThankKind(*event)    // kindness.go
 		b.noteFeelTell(*event)     // feelings_told.go
 		b.noteOpinion(*event)      // opinions.go

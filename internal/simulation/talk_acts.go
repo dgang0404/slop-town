@@ -149,3 +149,30 @@ func (b *Town) changeSubject(id, other string, c DialogueChoice) spatialEffect {
 	effect.entity = b.Entities[id]
 	return effect
 }
+
+// greetedNow reports whether id greeted other in a talk still going: no
+// goodbye since, and spoken to within the half hour. Their greeting lines
+// wait until the next time (owner, 25 December 2026).
+func (b *Town) greetedNow(id, other string) bool {
+	r := b.Entities[id].Bonds[other]
+	return r.Greeted > 0 && b.now-max(r.Greeted, r.LastTalk) <= endTalkRecent
+}
+
+// noteGreeted keeps a greeting until the talk ends, by either's goodbye.
+func (b *Town) noteGreeted(event Event) {
+	x := event.Payload.Dialogue
+	id, other := event.ActorID, event.Payload.Target
+	if other == "" || b.Entities[other].Kind != Actor {
+		return
+	}
+	switch {
+	case x.Statement.Intent == "greet":
+		b.changeBond(id, other, func(r *Bond) { r.Greeted = event.Tick })
+	case EndsTalk(x.Statement) || strings.HasPrefix(x.Statement.Topic, loopTopic+"bye/"):
+		for _, p := range [][2]string{{id, other}, {other, id}} {
+			if b.Entities[p[0]].Bonds[p[1]].Greeted > 0 {
+				b.changeBond(p[0], p[1], func(r *Bond) { r.Greeted = 0 })
+			}
+		}
+	}
+}
