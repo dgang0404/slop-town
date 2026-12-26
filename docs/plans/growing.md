@@ -195,5 +195,9 @@ Tests: [TestTheAllotmentShow and TestTownsfolkGoToTheShow](../../internal/simula
 
 *Still to come:* the paper and people's talk bringing the show up before and after ([town calendar](town-calendar.md)).
 
-*Next:* swaps at the allotments.
+### Swaps
+
+**Built, 26 December 2026** (`plot_swaps.go`). At the allotments or in the greenhouse, two people who know each other, each with something home-grown the other hasn't got, can swap one for the other: `plot swap bag of leeks for bag of peas with Edgar Vega`. It's offered only when it can be done, nobody swaps with someone they distrust, and both warm to the other. Townsfolk swap among themselves by nature, and never take the player's things unasked. Test: [TestSwapsOverTheFence](../../internal/simulation/plot_swaps_test.go).
+
+*Next:* the greenhouse sending the greengrocer's something in winter.
 

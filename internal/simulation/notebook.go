@@ -136,6 +136,11 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		if err := b.installEntry(*event); err != nil { // allotment_show.go
 			return err
 		}
+	case "plot_swapped":
+		if err := b.installSwap(*event); err != nil { // plot_swaps.go
+			return err
+		}
+		effect.entity = b.Entities[event.ActorID]
 	case "plot_picked":
 		c, ok := b.plotCrop(event.Payload.Body)
 		if _, exists := b.Entities[event.Payload.ItemID]; exists || !ok {

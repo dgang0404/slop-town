@@ -222,7 +222,7 @@ func (b *Town) freePlot(glass bool) int {
 // plotOptions are what someone can do on a plot now, and what they could
 // enter in the allotment show while it's on (allotment_show.go).
 func (b *Town) plotOptions(id string) []string {
-	return append(b.plotJobs(id), b.showOptions(id)...)
+	return slices.Concat(b.plotJobs(id), b.showOptions(id), b.swapOptions(id)) // plot_swaps.go
 }
 
 // plotJobs are what someone can do on a plot now, the most pressing job
@@ -314,11 +314,17 @@ func (b *Town) plotRefusal(id, move string, options []string) string {
 
 func (b *Town) plotAction(id, move string) (spatialEffect, *actionFailure) {
 	options := b.plotOptions(id)
+	if i := slices.IndexFunc(options, func(o string) bool { return strings.EqualFold(o, move) }); i >= 0 {
+		move = options[i] // Typed in small letters, names and all.
+	}
 	if !slices.Contains(options, move) {
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.plotRefusal(id, move, options)}
 	}
 	if name, ok := strings.CutPrefix(move, "enter "); ok {
 		return b.enterShow(id, name), nil
+	}
+	if strings.HasPrefix(move, "swap ") {
+		return b.swapAction(id, move), nil
 	}
 	e := b.Entities[id]
 	glass, _ := b.ownPlotAt(id)
@@ -455,6 +461,9 @@ func (b *Town) plotTurn(id string, e SpatialEntity, tick int64, act func(Proposa
 		return spatialEffect{}, true // A breather, or a word over the fence.
 	}
 	if effect, ok := b.sharePicking(id, e, e.ownPlot(glass), tick); ok {
+		return effect, true
+	}
+	if effect, ok := b.suggestSwap(id, e, tick, act); ok {
 		return effect, true
 	}
 	moves := b.plotOptions(id)

@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -35,7 +36,7 @@ func TestTheAllotmentShow(t *testing.T) {
 		b.now = tickAt(days[0], opens)
 		crop := b.plotCrops()[0]
 		hold := func(who string, n int) {
-			b.Entities[fmt.Sprintf("%splot-%s-1-%d", b.worldPrefix(), strings.ReplaceAll(who, "/", "-"), n)] = SpatialEntity{Kind: Item, Portable: true, Food: true, Name: b.plotBag(crop), Placement: Placement{HolderID: who}}
+			b.Entities[fmt.Sprintf("%splot-%s-1-%d", b.worldPrefix(), url.PathEscape(who), n)] = SpatialEntity{Kind: Item, Portable: true, Food: true, Name: b.plotBag(crop), Placement: Placement{HolderID: who}}
 		}
 		who := []string{id}
 		for _, w := range b.townsfolkIDs() {
@@ -97,12 +98,12 @@ func TestTownsfolkGoToTheShow(t *testing.T) {
 		day++
 	}
 	c.clock.tick = tickAt(day, b.showOpensAt()-30)
-	for i, id := range b.townsfolkIDs() {
+	for _, id := range b.townsfolkIDs() {
 		home := b.homeOf(id)
 		if b.isChild(id) || home == nil || b.larderOn(home.FloorID) == "" || b.worksShifts(id) && !b.offWork(id, day) {
 			continue
 		}
-		b.Entities[fmt.Sprintf("%splot-%d-1-1", b.worldPrefix(), i)] = SpatialEntity{Kind: Item, Portable: true, Food: true, Name: b.plotBag(crop), Placement: Placement{HolderID: b.larderOn(home.FloorID)}}
+		b.Entities[fmt.Sprintf("%splot-%s-1-1", b.worldPrefix(), url.PathEscape(id))] = SpatialEntity{Kind: Item, Portable: true, Food: true, Name: b.plotBag(crop), Placement: Placement{HolderID: b.larderOn(home.FloorID)}}
 		given++
 	}
 	for i := 0; i < 30+b.number(showLasts)+2; i++ {

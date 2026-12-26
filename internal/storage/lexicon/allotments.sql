@@ -92,3 +92,9 @@ INSERT INTO pattern VALUES
  ('show-fail','Only something you grew yourself can go in the show, one each, while the table is out.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('plot enter','put something you grew in the allotment show');
+-- Swaps over the fence (plot_swaps.go).
+INSERT INTO pattern VALUES
+ ('plot-swap','You hold out your {item}, and {who} hands you a {other} for it. A fair swap.'),
+ ('plot-swap-watch','{who} swaps a {item} for a {back} with {other}.');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('plot swap','trade something you grew for something they did');

@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
 	"strings"
 )
@@ -75,19 +76,24 @@ func (b *Town) hasEntered(id string, tick int64) bool {
 	return s != nil && slices.ContainsFunc(s.Entries, func(e ShowEntry) bool { return e.Who == id })
 }
 
-// homeGrown is whether an item was grown by someone on a plot, a bench or
+// grownBy is whether someone grew an item themselves on a plot, a bench or
 // at home, by how it was made (plots.go, gardens.go).
-func (b *Town) homeGrown(item string) bool {
+func (b *Town) grownBy(id, item string) bool {
 	name := strings.TrimPrefix(item, b.worldPrefix())
-	return strings.HasPrefix(name, "plot-") || strings.HasPrefix(name, "bench-") || strings.HasPrefix(name, "garden-")
+	for _, from := range []string{"plot-", "bench-", "garden-"} {
+		if strings.HasPrefix(name, from+url.PathEscape(id)+"-") {
+			return true
+		}
+	}
+	return false
 }
 
-// showable is what someone has in their hands that they could enter, by
+// showable is what someone has in their hands that they grew themselves, by
 // name, the lowest ID first for each.
 func (b *Town) showable(id string) map[string]string {
 	out := map[string]string{}
 	for item, e := range b.Entities {
-		if e.Placement.HolderID == id && !e.Gone && b.homeGrown(item) && (out[e.Name] == "" || item < out[e.Name]) {
+		if e.Placement.HolderID == id && !e.Gone && b.grownBy(id, item) && (out[e.Name] == "" || item < out[e.Name]) {
 			out[e.Name] = item
 		}
 	}
@@ -239,7 +245,7 @@ func (b *Town) showCard(day int64) string {
 	return ""
 }
 
-// fromLarder is something home-grown in someone's larder, or "".
+// fromLarder is something someone grew themselves in their larder, or "".
 func (b *Town) fromLarder(id string) string {
 	home := b.homeOf(id)
 	if home == nil {
@@ -247,7 +253,7 @@ func (b *Town) fromLarder(id string) string {
 	}
 	larder, best := b.larderOn(home.FloorID), ""
 	for item, e := range b.Entities {
-		if larder != "" && e.Placement.HolderID == larder && !e.Gone && b.homeGrown(item) && (best == "" || item < best) {
+		if larder != "" && e.Placement.HolderID == larder && !e.Gone && b.grownBy(id, item) && (best == "" || item < best) {
 			best = item
 		}
 	}
