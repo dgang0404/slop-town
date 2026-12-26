@@ -20,13 +20,21 @@ const lunchOutTarget = 10 // A worker goes out for lunch on a d20 check against 
 
 var lunchOutLength = seededNumber{"lunch out", 30, 50} // Minutes a lunch out takes, there and back.
 
+var lunchSit = seededNumber{"lunch sit", 8, 14} // Of those, the least they leave for eating.
+
 // lunchPlace is the nearest open place, other than their own work, with a
 // table to eat a packed lunch at, or food someone can afford: where someone
 // they like is working first, then one with a table.
 func (b *Town) lunchPlace(id string, tick int64) string {
 	e := b.Entities[id]
 	own, _, _, _, _ := b.workShiftOf(id)
+	from := e.Placement.Cell
+	if bz := b.businessAt(from); bz != nil {
+		from = bz.Outside
+	}
 	packed := b.carriedFood(id) != ""
+	// Near enough to get there and back with time left to eat.
+	furthest := (b.numberOf(id, lunchOutLength) - b.number(lunchSit)) / 2
 	best, bestScore := "", 0
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
@@ -36,7 +44,11 @@ func (b *Town) lunchPlace(id string, tick int64) string {
 		if !(packed && b.hasTable(bz.FloorID)) && b.lunchFood(id, bz.FloorID, tick) == "" {
 			continue // Somewhere to eat what they brought, or to buy something.
 		}
-		score := 1000 - manhattanDistance(e.Placement.Cell, bz.Outside)
+		steps := b.streetSteps(from, bz.Outside)
+		if steps > furthest {
+			continue
+		}
+		score := 1000 - steps
 		if b.hasTable(bz.FloorID) {
 			score += 500
 		}

@@ -321,6 +321,7 @@ The owner asked whether the town map is "pretty much the same thing just the bus
 **What it showed up, and fixed:**
 - **People set off by how far it really is by street** (`streetSteps`), not by the straight line between two squares that may be on different streets. Workers and council members in the furthest streets came late.
 - **Nobody's way leads through a doorway.** On a bend two front doors can stand side by side, and in a town of one street the way could be reckoned through both. Four council members paced up and down in front of a locked shop all evening and never reached the meeting. `TestACouncilMeeting` covers it.
+- People had lunch out half an hour's walk away and came back to work an hour late. They choose somewhere near enough to eat and be back.
 - A shopkeeper noticed that a delivery hadn't come only in one minute of the day, and never asked for help if they were on their way back from a break just then. They notice when they're back.
 - On a bend, a shop's front was hidden behind the side of the house next to it on the map.
 - Someone up already as the town starts isn't hungry from the day before.
