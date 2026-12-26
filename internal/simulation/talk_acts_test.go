@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Refuse…, Change the subject… and End the talk… are acts of their own: the
 // noes sit under Refuse, a loop's subject can be changed and is taken by how
@@ -103,25 +106,72 @@ func TestAGoodbyeCutShortEndsTheTalk(t *testing.T) {
 
 // Once greeted, Greet… waits until the talk is over: a goodbye, or half an
 // hour without a word (talk_acts.go).
-func TestGreetingOnceATalk(t *testing.T) {
+func TestHelloAgainOnlyOnceApart(t *testing.T) {
 	t.Parallel()
 	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	me, other := b.playerID(), b.townsfolkIDs()[0]
 	b.now = 10 * 60
-	hello := Event{ActorID: me, Tick: b.now, Payload: EventPayload{Target: other, Dialogue: Exchange{Statement: SpeechLine{Topic: "hello", Intent: "greet"}}}}
+	hello := Event{Kind: "actors_conversed", ActorID: me, Tick: b.now, Payload: EventPayload{Target: other, Dialogue: Exchange{Statement: greetingLine}}}
 	b.noteGreeted(hello)
-	if !b.greetedNow(me, other) {
-		t.Fatal("greeted, and Greet… still offered")
+	if !b.greetedNow(me, other) || !b.greetedNow(other, me) {
+		t.Fatal("a hello answered, and either may still greet the other")
 	}
 	bye := hello
 	bye.Payload.Dialogue = Exchange{Statement: SpeechLine{Topic: endTalkTopic, Intent: "personal"}}
 	b.noteGreeted(bye)
-	if b.greetedNow(me, other) {
-		t.Fatal("after goodbye, no greeting")
+	if !b.greetedNow(me, other) {
+		t.Fatal("a goodbye brought hello back without their being apart")
 	}
-	b.noteGreeted(hello)
-	b.now += endTalkRecent + 1
-	if b.greetedNow(me, other) {
-		t.Fatal("half an hour on, still greeted")
+	// Still in each other's sight: still greeted, however long.
+	o := b.Entities[other]
+	o.Placement = b.Entities[me].Placement
+	b.Entities[other] = o
+	apart := max(b.minutesOf(me, greetApart), b.minutesOf(other, greetApart))
+	for b.now += greetLook - b.now%greetLook; b.now <= 10*60+apart+greetLook; b.now += greetLook {
+		b.keepGreetings(b.now)
+	}
+	if !b.greetedNow(me, other) {
+		t.Fatal("together the whole while, and hello came back")
+	}
+	view, err := b.Observe(Scope{b.WorldID, "watch"}, me)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, failure := b.greet(view, other); failure == nil || failure.code != "greeted" {
+		t.Fatalf("a typed greet said hello again: %+v", failure)
+	}
+	// Apart: out of sight, and after their own while, hello again.
+	o.Placement.Cell.X += greetSight + 1
+	b.Entities[other] = o
+	until := b.now + apart
+	for ; b.now <= until; b.now += greetLook {
+		b.keepGreetings(b.now)
+	}
+	if b.greetedNow(me, other) || b.greetedNow(other, me) {
+		t.Fatal("apart a while, and still no hello")
+	}
+}
+
+// A hello said in play is kept: Greet goes from the menu and the actions
+// offered, and a second typed greet is refused plainly.
+func TestAHelloSaidHidesGreet(t *testing.T) {
+	c, me, other := walkers(t)
+	if !inReach(c.town.Entities[me].Placement.Cell, c.town.Entities[other].Placement.Cell) {
+		moveTo(c.town, other, Placement{Cell: c.town.Entities[me].Placement.Cell})
+	}
+	if r := walkTurnOf(t, c, me, 1, ActionGreet, ActionArgs{Target: other}); r.Status != "accepted" {
+		t.Fatal(r.Message)
+	}
+	choices, err := c.DialogueChoices(me, other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, x := range choices {
+		if c.town.actOf(x.Line).key == "greet" {
+			t.Fatal("greeted, and Greet… still offers", x.Words)
+		}
+	}
+	if r := walkTurnOf(t, c, me, 2, ActionGreet, ActionArgs{Target: other}); r.Status == "accepted" || !strings.Contains(r.Message, "already said hello") {
+		t.Fatal("a second hello:", r.Status, r.Message)
 	}
 }

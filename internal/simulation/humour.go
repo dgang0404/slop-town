@@ -200,7 +200,7 @@ func (b *Town) comicWitnesses(e Event) {
 }
 
 // Teasing as an act (docs/plans/rich-talk.md, step 5: joke and tease as acts
-// about a topic). Under Tease…, anyone can tease someone they know about
+// about a topic). Under Joke or tease…, anyone can tease someone they know about
 // what they know of them: their work ("Still at the Corner Shop? They'll be
 // putting your name over the door."), or the rain, when it rains. The
 // general tease from a teasing sense of humour sits here too. A tease lands

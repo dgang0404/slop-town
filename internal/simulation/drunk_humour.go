@@ -12,7 +12,7 @@ import "strconv"
 // and those they barely know. A drinker's tease lands better with another
 // drinker and worse with the sober; one that stings a sober listener starts
 // a falling-out (Rows, loops.go). The pack's own drunken joke, if it brings
-// one ("drink-joke"), is offered under Joke…. The same for the player and the
+// one ("drink-joke"), is offered under Joke or tease…. The same for the player and the
 // townsfolk; children are left out, as with all drink.
 
 const (

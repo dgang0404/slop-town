@@ -5,14 +5,19 @@ import "strings"
 
 // The act menu (docs/plans/rich-talk.md, part 2; owner, 22 December 2026).
 // Opening a talk lists what you can do, every built act, always in one fixed
-// order so each is always in the same place: Greet, Ask, Tell, Answer, Chat,
-// Offer, Promise, Refuse, Apologise, Thank, Joke, Tease, Confide, Lie, Warn,
-// Invite, Agree, Disagree, Change the subject, End the talk. Each line goes
+// order so each is always in the same place: Greet, Ask, Tell, Answer,
+// Offer, Promise, Refuse, Apologise, Thank, Joke or tease, Confide, Lie, Warn,
+// Invite, Agree, Disagree, Change the subject, End the talk; then chat. Each line goes
 // under its act; a submenu it already had (a topic, a tone) opens inside its
 // act. An act joins the list once it's built. An act with nothing to do just
 // now isn't shown at all (owner, 24 December 2026: "the menu is for doing
 // things", not for trying something and being told no); the acts that are
 // shown keep their order.
+
+// Chat is talk itself (owner, 26 December 2026): its lines stand in the
+// talk menu as they are, after the acts so the acts keep their places,
+// with no Chat… to open first. Joking and teasing are one act, Joke or
+// tease….
 
 // talkAct is an act in the menu: its key and the phrase for its name.
 type talkAct struct{ key, label string }
@@ -28,8 +33,7 @@ var talkActs = []talkAct{
 	{"refuse", "Refuse…"},
 	{"apologise", "Apologise…"},
 	{"thank", "Thank…"},
-	{"joke", "Joke…"},
-	{"tease", "Tease…"},
+	{"joke", "Joke or tease…"},
 	{"confide", "Confide…"},
 	{"lie", "Lie…"},
 	{"warn", "Warn…"},
@@ -50,6 +54,12 @@ func (b *Town) OpeningChoices(choices []DialogueChoice) []DialogueChoice {
 		act := b.actOf(c.Line)
 		label := b.actLabel(act)
 		switch {
+		case act.key == "chat" && c.Group == "":
+			// Said as it is, in the talk menu itself.
+		case act.key == "chat":
+			if rest, ok := strings.CutPrefix(c.Group, "Ask "); ok && rest != "" {
+				c.Group = strings.ToUpper(rest[:1]) + rest[1:] // A tone of its own, “Gently…”.
+			}
 		case c.Group == "":
 			c.Group = label
 		case strings.HasPrefix(c.Group, b.phrase("talk-tell-about", "Tell them about…")):
@@ -65,9 +75,11 @@ func (b *Town) OpeningChoices(choices []DialogueChoice) []DialogueChoice {
 	}
 	var out []DialogueChoice
 	for _, act := range talkActs {
-		out = append(out, under[act.key]...)
+		if act.key != "chat" {
+			out = append(out, under[act.key]...)
+		}
 	}
-	return out
+	return append(out, under["chat"]...) // After the acts, which keep their places.
 }
 
 func (b *Town) actLabel(act talkAct) string { return b.phrase("talk-act-"+act.key, act.label) }
@@ -80,7 +92,7 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 				return a
 			}
 		}
-		return talkActs[4] // Chat.
+		return talkActs[4] // Chat, said as it is.
 	}
 	switch { // Refuse, Change the subject and End the talk (talk_acts.go).
 	case refuses(line):
@@ -134,12 +146,9 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 	case thankIntent:
 		return find("thank")
 	case "joke":
-		if line.Topic == "tease" {
-			return find("tease") // A teasing sense of humour's own line.
-		}
-		return find("joke")
+		return find("joke") // A teasing sense of humour's own line too.
 	case teaseIntent:
-		return find("tease")
+		return find("joke") // Joke or tease….
 	case confideIntent, SecretIntent:
 		return find("confide")
 	case walkOutIntent, closeIntent, openIntent, hobbyInviteIntent:

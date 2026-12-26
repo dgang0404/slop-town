@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"maps"
 	"strings"
 	"testing"
 )
@@ -144,5 +145,26 @@ func TestNoEveningTalkWithoutItsWords(t *testing.T) {
 	b.endClose(a, z, "close")
 	if b.mayOpen("pillow", a, z) && b.hasWordList("pillow_open") {
 		t.Fatal("pillow talk without words")
+	}
+}
+
+// A pack that tells more steps gets a longer evening: as many as it writes,
+// up to closeMostSteps (owner, 26 December 2026: "we could go deeper").
+func TestAPackTellsALongerEvening(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, closeTalkPack(t)).town
+	if got := b.closeSteps(CloseScene{Full: true}); got != 4 {
+		t.Fatal("four steps told, and the evening has", got)
+	}
+	if got := b.closeSteps(CloseScene{}); got != 2 {
+		t.Fatal("cut away, and the evening has", got)
+	}
+	lines := maps.Clone(b.Content.Lines)
+	lines["close-told-5"], lines["close-told-6"], lines["close-told-8"] = "Told five.", "Told six.", "Told eight."
+	c := *b.Content
+	c.Lines = lines
+	b.Content = &c
+	if got := b.closeSteps(CloseScene{Full: true}); got != 6 {
+		t.Fatal("six steps told, one missing after, and the evening has", got)
 	}
 }
