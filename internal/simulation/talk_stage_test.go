@@ -29,6 +29,9 @@ func TestStagingATalk(t *testing.T) {
 	if _, ok := them.Rows[me]; !ok {
 		t.Fatal("no row")
 	}
+	if !b.knowsForTalk(staged.With, me) || !b.knowsForTalk(me, staged.With) {
+		t.Fatal("staged with feelings for each other, but strangers")
+	}
 	// Strangers have never met: neither greets the other as someone known (dialogue.go), so never "good to see you".
 	met, err := c.StageTalk(TalkStage{Where: PlaceStreet, Strangers: true})
 	if err != nil {

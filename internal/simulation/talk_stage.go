@@ -281,6 +281,8 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 	b.stageFeelings(with, player, st)
 	if st.Strangers {
 		b.unmeet(with, player)
+	} else if st.Liking > 0 {
+		b.metBefore(with, player) // Feelings for each other: they've met.
 	}
 	if bz := b.businessAt(b.Entities[with].Placement.Cell); bz != nil && nightKind(bz.Kind) {
 		for _, id := range b.sortedActors() {
@@ -321,6 +323,23 @@ func (b *Town) comfortable(ids ...string) {
 		beenToToilet(&e, b.now)            // toilet.go
 		e.AteBy, e.Hungry = b.now+1, false // eating.go
 		b.Entities[id] = e
+	}
+}
+
+// metBefore makes two people regulars to each other if they weren't known
+// already: seen about for days, so each knows the other to talk to.
+func (b *Town) metBefore(a, z string) {
+	if b.knowsForTalk(a, z) {
+		return
+	}
+	for _, pair := range [][2]string{{a, z}, {z, a}} {
+		e := b.Entities[pair[0]]
+		e.SeenDays = maps.Clone(e.SeenDays)
+		if e.SeenDays == nil {
+			e.SeenDays = map[string]int{}
+		}
+		e.SeenDays[pair[1]] = max(e.SeenDays[pair[1]], regularAfterMax)
+		b.Entities[pair[0]] = e
 	}
 }
 
