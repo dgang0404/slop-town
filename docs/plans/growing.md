@@ -115,5 +115,16 @@ Test: [TestTheTownsCrops](../../internal/simulation/crops_test.go). Three towns 
 
 Test: [TestFarmsOnTheTrail](../../internal/simulation/crops_test.go). In six big towns every growing place is called for by the crops, stands on the trail and is kept, and the save is valid. A farm and a mill are seen.
 
-*Next:* the crops grow through the year on the farm, and the chains carry them to the mill, the press and the greengrocer's.
+**Built, 26 December 2026: part 3, the chains and the seasons** (`farms.go`, `supply_chains.go`).
+- *The chains.* The farm and the orchard supply the greengrocer's, the farm sends grain to the mill, and the orchard sends fruit to the press. These links go only to places nothing supplied before, so no other chain changes. Where a customer could take from both, the seed picks one.
+- *By the season.* What comes is one of the town's own crops of that place's kind, either ripe now or still keeping from its harvest. Anything that keeps four months or more (grain, potatoes, onions, nuts) counts as in store all year. Which one comes on a day is the seed's, and it comes named by its variety.
+- *Short days.* With nothing ripe and nothing in store, nothing comes, and the place goes without, as on any short day.
+- *Seen in four big towns through a year:*
+  - The mill had oats, then maize, then rice.
+  - Another town's press went short in spring and had Pinot Noir grapes in the autumn.
+  - Its greengrocer's had greengage plums in summer and went short of fruit in winter.
+
+Test: [TestFarmDeliveriesFollowTheSeasons](../../internal/simulation/crops_test.go). The mill has grain in every season, and the press has nothing in spring but Bramley apples or grapes in the autumn. The greengrocer's has strawberries in summer and none in winter, and the four links are listed.
+
+*Next:* the mill's flour and the press's juice going on to the kitchens and the pub, and the fields and orchards looking different through the year.
 

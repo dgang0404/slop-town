@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 // Farms and the mill, the second piece: the places (docs/plans/growing.md;
 // owner, 25 December 2026, by the question tool: "farms on the trail, plots
@@ -94,4 +97,64 @@ func (b *Town) staffFarms(spare []int) []int {
 	}
 	b.Businesses = kept
 	return spare
+}
+
+// Farms and the mill, the third piece: growing through the year
+// (docs/plans/growing.md). What a farm or orchard sends follows the
+// calendar: one of the town's crops of its kind for that customer, either
+// ripe now or still keeping from its harvest (grain, potatoes, onions, apples
+// and the like keep for months; soft fruit and greens don't). Which one, on
+// a day, is the seed's; it comes named by its variety, as a basket of
+// Bramley apples. With nothing ripe and nothing in store, nothing comes, and
+// the place it would go to goes without, as on any short day.
+
+// farmSource reports whether a supplier is a farm or an orchard.
+func farmSource(kind string) bool { return kind == farmKind || kind == orchardKind }
+
+// grownAt is which growing place a crop is grown at.
+func grownAt(c TownCrop) string {
+	switch c.Kind {
+	case "grain", "root", "vegetable":
+		return farmKind
+	}
+	return orchardKind
+}
+
+// cropKeepsThrough is how long, in days, a crop keeps that it's counted as
+// in store all year: picked once and sold from the store till the next.
+const cropKeepsThrough = 120
+
+// cropInStore reports whether a crop can be sent this season: ripe now, or
+// keeping from its harvest.
+func cropInStore(c TownCrop, season string) bool {
+	return slices.Contains(strings.Fields(c.Harvest), season) || c.Keeps >= cropKeepsThrough
+}
+
+// cropDelivery is what a farm or orchard sends a customer today, by the
+// season, or false with nothing ripe or in store.
+func (b *Town) cropDelivery(source, customer string, day int64) (string, bool) {
+	if !farmSource(source) {
+		return "", false
+	}
+	season := calendarDay(day).Season
+	var ready []TownCrop
+	for _, c := range b.Crops {
+		if grownAt(c) == source && c.GoesTo == customer && cropInStore(c, season) {
+			ready = append(ready, c)
+		}
+	}
+	if len(ready) == 0 {
+		return "", false
+	}
+	c := ready[seededSample(b.Seed, "crops/delivery/"+source+"/"+customer, uint64(day))%uint64(len(ready))]
+	return cropYield(c), true
+}
+
+// cropYield is a harvest as it's carried: a sack of wheat, a basket of
+// Bramley apples.
+func cropYield(c TownCrop) string {
+	if c.Variety != "" && strings.Contains(c.Yield, c.Name) {
+		return strings.Replace(c.Yield, c.Name, c.Variety+" "+c.Name, 1)
+	}
+	return c.Yield
 }

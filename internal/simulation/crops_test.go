@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
 // TestTheTownsCrops (farms and the mill, docs/plans/growing.md): each
@@ -87,6 +89,53 @@ func TestFarmsOnTheTrail(t *testing.T) {
 	for _, kind := range []string{farmKind, millKind} {
 		if !seen[kind] {
 			t.Fatal("no big town of six has a", kind)
+		}
+	}
+}
+
+// TestFarmDeliveriesFollowTheSeasons (farms and the mill, part 3): what a
+// farm or orchard sends follows the calendar. Grain keeps, so the mill has
+// some all year; apples and grapes are ripe only in the autumn and don't keep
+// long, so the press goes short in spring; a named variety is carried by its
+// name; and the farm chains reach the mill, the press and the greengrocer's.
+func TestFarmDeliveriesFollowTheSeasons(t *testing.T) {
+	t.Parallel()
+	list, err := lexicon.Crops()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := &Town{Seed: 7}
+	for _, c := range list {
+		if slices.Contains([]string{"wheat", "apple", "grape", "potato", "strawberry"}, c.ID) {
+			crop := TownCrop{Crop: c}
+			if c.ID == "apple" {
+				crop.Variety = "Bramley"
+			}
+			b.Crops = append(b.Crops, crop)
+		}
+	}
+	day := func(season int) int64 { return int64(season*daysPerSeason + 3) }
+	for season := range 4 {
+		if _, ok := b.cropDelivery(farmKind, millKind, day(season)); !ok {
+			t.Fatal("no grain for the mill in season", season)
+		}
+	}
+	if _, ok := b.cropDelivery(orchardKind, pressKind, day(0)); ok {
+		t.Fatal("the press got fruit in spring")
+	}
+	pressed, ok := b.cropDelivery(orchardKind, pressKind, day(2))
+	if !ok || !strings.Contains(pressed, "Bramley apples") && !strings.Contains(pressed, "grapes") {
+		t.Fatal("autumn's pressing:", pressed, ok)
+	}
+	if got, ok := b.cropDelivery(orchardKind, "greengrocer", day(1)); !ok || got != "tray of strawberries" {
+		t.Fatal("summer's soft fruit for the greengrocer:", got, ok)
+	}
+	if _, ok := b.cropDelivery(orchardKind, "greengrocer", day(3)); ok {
+		t.Fatal("strawberries in winter")
+	}
+	for _, id := range []string{"greengrocer-from-farm", "greengrocer-from-orchard", "mill-from-farm", "press-from-orchard"} {
+		if !slices.ContainsFunc(supplyLinks, func(l SupplyLink) bool { return l.ID == id }) {
+			t.Fatal("no link", id)
 		}
 	}
 }
