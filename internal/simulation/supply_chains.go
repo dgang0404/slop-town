@@ -135,6 +135,18 @@ var supplyLinks = []SupplyLink{
 	{"undertaker-from-florist", "undertaker", "florist", "funeral wreath"},
 	{hallKindID + "-from-greengrocer", hallKindID, "greengrocer", "sack of vegetables"},
 	{hallKindID + "-from-butcher", hallKindID, "butcher", "parcel of meat"},
+	// Farms and the mill (owner, 25 December 2026: "mill and press"; farms.go).
+	// Only places nothing supplied before, so no other chain changes.
+	{"greengrocer-from-farm", "greengrocer", farmKind, "crate of vegetables"},
+	{"greengrocer-from-orchard", "greengrocer", orchardKind, "basket of fruit"},
+	{"mill-from-farm", millKind, farmKind, "sack of grain"},
+	{"press-from-orchard", pressKind, orchardKind, "basket of fruit for pressing"},
+	// What the mill and the press make goes on, to food places nothing
+	// supplied before (farms.go).
+	{"bakeshop-from-mill", "bakeshop", millKind, "sack of flour"},
+	{"cookhouse-from-mill", "cookhouse", millKind, "sack of flour"},
+	{"confectionery-from-press", "confectionery", pressKind, "jug of fruit juice"},
+	{"restaurant-from-press", "restaurant", pressKind, "jug of fruit juice"},
 }
 
 // workplaceSource stands for the town's own workplace,
@@ -408,6 +420,13 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 		}
 		first := b.firstCarrier(bz.FloorID, from.carriers, day)
 		broken, hands := b.breakOn(bz, day), b.extraHands(bz, day)
+		if crop, ok := b.cropDelivery(from.kind, bz.Kind, day); farmSource(from.kind) {
+			if ok {
+				goods = crop // What's ripe or still keeping, by the season (farms.go).
+			} else {
+				broken = breakShort // Nothing ripe, and nothing left in store.
+			}
+		}
 		if from.kind == workplaceSource && day > 1 && b.WorkplaceWentWithout == day-1 {
 			broken = breakShort // Its own delivery didn't come yesterday: nothing to make it with.
 		}

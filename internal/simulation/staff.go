@@ -31,6 +31,7 @@ func (b *Town) addHelpers() {
 		return
 	}
 	spare := b.spareGrownUps("town/helpers")
+	spare = b.staffFarms(spare) // The growing places first, from the same share (farms.go).
 	b.hireToBalance(spare)
 }
 
@@ -351,9 +352,11 @@ func (b *Town) hireToBalance(spare []int) {
 		need -= 2 // The exchange clerk and an assistant.
 		need -= 3 + b.rangeFor("ward/nurses", 1, 3)
 	}
-	order := make([]int, len(b.Businesses))
-	for i := range order {
-		order[i] = i
+	var order []int
+	for i := range b.Businesses {
+		if !farmPlace(&b.Businesses[i]) {
+			order = append(order, i) // The growing places come last, and hire after (farms.go).
+		}
 	}
 	shuffle(b.Seed, "town/hiring", order)
 	for round := uint64(0); need > 0 && len(spare) > 0; round++ {

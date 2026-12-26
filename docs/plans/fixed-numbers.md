@@ -55,6 +55,8 @@ Getting lost on a hike (hiking.go). These numbers set how hard it is to keep the
 - `lostLevelStep` (2) is added for each level harder than hard.
 - `hikerAt` (9) is how keen someone must be to hike on their days off, on a scale of a 1 to 10 draw plus strength, curiosity and fitness.
 - `hikeDiehard` (12) is how keen they must be to go in mud, snow, frost or fog.
+- The growing places (`farms.go`) take no more than a third of the spare grown-ups before the shops hire, and each has one or two hands (no more than its role allows), so the town still works at about two in three.
+- `cropKeepsThrough` (120 days): a crop that keeps this long once picked counts as in store all year, so the farm can send it out of season (`farms.go`).
 
 The cabinet's high scores (job_cabinet.go): `cabinetPip` (5) is the points each pip of die and modifiers is worth, so a perfect game by a practised hand comes to about a hundred; it only sets the scale, since the player and townsfolk score by the same sum.
 

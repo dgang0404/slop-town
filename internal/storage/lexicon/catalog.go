@@ -22,6 +22,7 @@ var database []byte
 type wordIndex struct {
 	bugs             []catalog.Bug
 	bugDetails       []string
+	crops            []catalog.Crop
 	businessEntrance catalog.Duty
 	words            map[string][]string
 	patterns         map[string]string
@@ -279,6 +280,9 @@ var load = sync.OnceValues(func() (*wordIndex, error) {
 		return nil, err
 	}
 	if err := c.readSettings(ctx, conn); err != nil {
+		return nil, err
+	}
+	if err := c.readCrops(ctx, conn); err != nil {
 		return nil, err
 	}
 	if err := c.readBugs(ctx, conn); err != nil {
@@ -567,6 +571,40 @@ func (c *wordIndex) readWares(ctx context.Context, conn *sql.Conn) error {
 		c.wares = append(c.wares, row)
 	}
 	return rows.Err()
+}
+
+func (c *wordIndex) readCrops(ctx context.Context, conn *sql.Conn) error {
+	rows, err := conn.QueryContext(ctx, `SELECT id,kind,name,yield,climates,sown,harvest,keeps,goes_to,rarity,
+		COALESCE((SELECT group_concat(name,'|') FROM (SELECT name FROM crop_variety v WHERE v.crop=crop.id ORDER BY name)),'') FROM crop ORDER BY id`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var row catalog.Crop
+		var varieties string
+		if err := rows.Scan(&row.ID, &row.Kind, &row.Name, &row.Yield, &row.Climates, &row.Sown, &row.Harvest, &row.Keeps, &row.GoesTo, &row.Rarity, &varieties); err != nil {
+			return err
+		}
+		if varieties != "" {
+			row.Varieties = strings.Split(varieties, "|")
+		}
+		c.crops = append(c.crops, row)
+	}
+	return rows.Err()
+}
+
+// Crops are the real crops a town's farms may grow (crops.sql).
+func Crops() ([]catalog.Crop, error) {
+	c, err := load()
+	if err != nil {
+		return nil, err
+	}
+	out := slices.Clone(c.crops)
+	for i := range out {
+		out[i].Varieties = slices.Clone(out[i].Varieties)
+	}
+	return out, nil
 }
 
 func (c *wordIndex) readBugs(ctx context.Context, conn *sql.Conn) error {

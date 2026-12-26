@@ -4,6 +4,12 @@ Owner request, 15 December 2026: "Do we need to go over gardening? Do we have al
 
 **Status, 24 December 2026:** home gardens and window boxes are built (step 11, below). Farms, orchards, allotments, greenhouses and the produce data come with the farms in roadmap step 12 (owner, 24 December 2026: moved from step 18); trampling, seeds that spread and animals in gardens stay at step 18. It came after the job step (owner, 15 December 2026): cooks, farmhands, pickers and the greengrocer need [jobs at any place](workplaces-and-economy.md) first.
 
+## The owner's answers for roadmap step 12 (25 December 2026, by the question tool)
+
+- **Where:** farms, orchards and the mill stand along the trail out of town, like the wood and the quarry ([travel](travel.md)). Allotments and the greenhouse are on the street, so townsfolk drop in on a normal day.
+- **How many crops:** about 40 to start, hand-checked: grain, roots, greens, fruit, orchard trees, vines, soft fruit and nuts, with a few named varieties each. Every line is read by hand, and more can come later.
+- **What they feed:** the mill and a press. Grain goes to the mill for flour, and apples and grapes to the press for cider, juice or wine by era. The greengrocer and the kitchens get the rest, and a break in a chain shows downstream.
+
 ## Where things stand
 
 - The food catalog is tiny: the street basket's apple, pear or carrot, and the coop's make-believe food eggs ([food and sleep](food-and-sleep.md)).
@@ -82,3 +88,76 @@ Houses have garden patches and other homes have window boxes. Each grower has on
 In seed 42, village and large, I sowed cress in the terminal and reopened both saves in Chrome at 375 and 1300 pixels to check the soil through the buttons. In both terminal games I weeded and watered, failed to pick early, then reopened, harvested and ate the cress. I sowed parsley in the village afterwards. No real screen reader tried. Four unattended days produced 88 acts of garden care, nine harvests across all four crops and one gift. I saw the gift in the event log and did not give a crop away by hand.
 
 The catalog rebuild and check, build, vet and short tests for simulation, terminal and lexicon passed. A misleading line about growth out of season was corrected and the lexicon checked again. No blocker for the small plots.
+
+## Roadmap step 12: farms and the mill
+
+**Built, 26 December 2026: part 1, the town's crops** (`crops.sql`, `crops.go`).
+- *The data.* 52 real crops, each read by hand: 8 grains, 10 roots, 13 vegetables, 12 orchard trees, the vine, 5 soft fruits and 3 nuts. Each has the climates it grows in, when it's sown or planted, the seasons it's picked, how many days it keeps, and where it goes: the mill, the press or the greengrocer's. 32 named varieties are old and well known enough for any era, from Bramley and Cox's Orange Pippin to King Edward and Scarlet Emperor. The facts come from Wikidata (CC0) and common growing knowledge, in our own words.
+- *A town's share.* Each sized town grows a seeded 10 to 16 of the crops that suit its climate, commoner crops coming up sooner than a speciality. A town that can grow a grain always grows one, for the mill, and each crop has one of its named varieties, by the seed.
+- *How many suit each climate:* cold 25, temperate 36, hot 22, dry 17, wet 15. A wet town has no apples, pears or grapes, so it has no press.
+
+Test: [TestTheTownsCrops](../../internal/simulation/crops_test.go). Three towns of each climate grow at least 10 crops, every one suited to the climate, with a grain. Temperate towns have a named variety, a made-up variety fails the check, and no two towns of a climate grow the same.
+
+**Built, 26 December 2026: part 2, the farm, the orchard, the mill and the press** (`farms.sql`, `farms.go`).
+- *Where.* They stand along the trail out of town, behind gates like the wood and the quarry's, in every big town.
+- *Which.* A big town opens the ones its crops call for: the farm's fields for grain, roots and vegetables, the mill for grain, the orchard for fruit trees, the vine, soft fruit and nuts, and the press for apples, pears or grapes. A wet town has no press.
+- *By era.* A colony's farm is a growing dome and its mill the grain works. After the floods the farm is the high fields, and a garden town has a market garden, a food forest, a windmill and a fruit press. A twenties town presses its fruit at the cider house.
+- *Work.* Each has a keeper and hands (farmhands, pickers, mill hands, press hands) with their shifts and two kinds of work:
+  - the farm: hoeing the rows, and carrying the crates;
+  - the orchard: pruning, and picking the fruit;
+  - the mill: grinding the grain, and carrying the sacks;
+  - the press: pressing the fruit, and watching the vats.
+- *Moments.* Each kind of work has three moments, such as stones running too close, a nest in the branch you meant to cut, or a vat frothing over. Each place has its mottoes, keepsakes and things to notice.
+- *Staffing.* They're staffed before the shops hire, from the same share, so the town still works at about two in three. Together they take no more than a third of the spare grown-ups, and each has one or two hands. Six big towns had five to seven places along the trail, with 29 to 39 grown-ups still free.
+- *Found on the way.*
+  - The word bank was built partway through the words files, so slot words from the later files never reached the game. It now comes last: the hike-together answers and the edge sites' mottoes reach the game now.
+  - The shift test counted a workplace hand back after their shift to see a friend as off shift, where a helper was allowed. It allows both now.
+
+Test: [TestFarmsOnTheTrail](../../internal/simulation/crops_test.go). In six big towns every growing place is called for by the crops, stands on the trail and is kept, and the save is valid. A farm and a mill are seen.
+
+**Built, 26 December 2026: part 3, the chains and the seasons** (`farms.go`, `supply_chains.go`).
+- *The chains.* The farm and the orchard supply the greengrocer's, the farm sends grain to the mill, and the orchard sends fruit to the press. These links go only to places nothing supplied before, so no other chain changes. Where a customer could take from both, the seed picks one.
+- *By the season.* What comes is one of the town's own crops of that place's kind, either ripe now or still keeping from its harvest. Anything that keeps four months or more (grain, potatoes, onions, nuts) counts as in store all year. Which one comes on a day is the seed's, and it comes named by its variety.
+- *Short days.* With nothing ripe and nothing in store, nothing comes, and the place goes without, as on any short day.
+- *Seen in four big towns through a year:*
+  - The mill had oats, then maize, then rice.
+  - Another town's press went short in spring and had Pinot Noir grapes in the autumn.
+  - Its greengrocer's had greengage plums in summer and went short of fruit in winter.
+
+Test: [TestFarmDeliveriesFollowTheSeasons](../../internal/simulation/crops_test.go). The mill has grain in every season, and the press has nothing in spring but Bramley apples or grapes in the autumn. The greengrocer's has strawberries in summer and none in winter, and the four links are listed.
+
+**Built, 26 December 2026: part 4, the fields through the year** (`farms.go`, `farms.sql`).
+- *How they look.* Inside, each growing place shows one of its crops by the season, the seed picking which one each day:
+  - the farm's rows are just sown, coming on, ripe, or resting until sowing time;
+  - the orchard's trees and bushes flower in spring, swell until they're ripe, and stand bare from the picking to the spring;
+  - the mill has sacks of its grain waiting by the hopper;
+  - the press smells of its fruit while there is some, and stands idle the rest of the year.
+- *Seen in two big towns:*
+  - "The rows of King Edward potatoes are ripe and ready to bring in." in summer;
+  - "Blossom is out on the greengage plums." in spring;
+  - "The air smells sweetly of Pinot Noir grapes." in autumn, the press idle the rest of the year.
+- *Fixed on reading:* an orchard blossoming in winter, its planting season, and "the field where the potatoes grows".
+
+Test: [TestFieldsThroughTheYear](../../internal/simulation/crops_test.go). Wheat is sown in autumn, grows through winter and spring, and is ripe in summer, while potatoes rest in winter. Every growing place in a big town reads by the season, with no empty slot, and the lines change through the year.
+
+**Built, 26 December 2026: part 5, flour and juice go on** (`farms.go`, `supply_chains.go`).
+- *The chains.* The mill sends flour to the bakeshop and the cookhouse, and the press sends what it makes to the confectionery and the restaurant. All four took from no one before, so no other chain changes.
+- *What comes.* The mill sends flour of a grain it has in: wheat flour, millet flour, oatmeal, cornmeal. The press, in a town of the past, sends cider, perry or wine from its apples, pears or grapes, and juice in a town of today or the future.
+- *Short days.* The press has nothing to send outside the fruit's season, and that day the place goes without.
+- *Seen in eight big towns:* millet flour, then cornmeal, to the bakeshop, and the restaurant short of juice in spring but getting grape juice in the autumn.
+- *Still to come:* the pub and the café already take from others. Bringing them cider and flour needs a second delivery a day, or a draw of their own, so their chains don't change.
+
+Test: [TestFlourAndJuiceGoOn](../../internal/simulation/crops_test.go). The mill sends oatmeal, and the press sends cider in a past town and apple juice in a future one, but nothing in spring.
+
+### The allotments
+
+**Built, 26 December 2026: part 1, the place** (`allotments.sql`, `allotments.go`).
+- *Where.* Allotments are a place on the street, kept by the allotment secretary and one or two plot stewards. Their work is digging the empty beds and carrying the watering cans round, each with three moments (a spade hitting an old bottle, a neighbour leaning on the fence to chat), plus mottoes, keepsakes and things to notice.
+- *By era.* A colony has grow plots, a town rebuilt after the floods raised beds, and a garden town a community garden.
+- *Which towns.* They have a draw of their own among the street's places, like the herb shop, and are never the player's workplace. A big town the draw left without them has them all the same, as one more place on its street, so every big town has them.
+- *Found on the way:* the shift test wanted a front hand at their post all but half an hour. Meeting people at the workplace door takes a little more, so it allows three quarters of an hour.
+
+Test: [TestTheAllotments](../../internal/simulation/allotments_test.go). Four big towns each have one allotments on the street, kept, not on the trail, and not the workplace, and the save is valid.
+
+*Next:* a plot of your own there, growing the town's real crops, for the player and for keen townsfolk on their free days.
+

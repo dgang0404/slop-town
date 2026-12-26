@@ -17,7 +17,7 @@ func TestStreetJobsComeFromCatalogPlaces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 53 || rows[48].ID != "arcade" || rows[49].ID != "wood" || rows[52].ID != "clay-pit" || rows[46].ID != "fire-station" || rows[47].ID != "builders-yard" || rows[45].ID != "herb-shop" { // Any town picks from its setting's (step 4), the herb shop follows the five food places.
+	if len(rows) != 58 || rows[53].ID != "farm" || rows[56].ID != "press" || rows[57].ID != "allotments" || rows[48].ID != "arcade" || rows[49].ID != "wood" || rows[52].ID != "clay-pit" || rows[46].ID != "fire-station" || rows[47].ID != "builders-yard" || rows[45].ID != "herb-shop" { // Any town picks from its setting's (step 4), the herb shop follows the five food places.
 		t.Fatal(len(rows), len(businessKinds))
 	}
 	for i, k := range businessKinds {

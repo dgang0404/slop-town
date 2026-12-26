@@ -22,8 +22,8 @@ func TestTheSitesAtTheEdgeOfTown(t *testing.T) {
 		n := 0
 		for i := range b.Businesses {
 			bz := &b.Businesses[i]
-			if !b.trailSite(bz) {
-				continue
+			if !b.trailSite(bz) || slices.Contains(b.farmKindsFor(), bz.Kind) {
+				continue // The farms come from the crops (TestFarmsOnTheTrail).
 			}
 			n++
 			kinds[bz.Kind] = true

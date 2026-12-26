@@ -399,6 +399,7 @@ type Town struct {
 	Pets                 []Pet                          `json:",omitempty"`
 	PetKinds             map[string]PetKind             `json:",omitempty"`
 	Bugs                 []TownBug                      `json:",omitempty"` // The town's own creatures (bugs.go).
+	Crops                []TownCrop                     `json:",omitempty"` // The town's own crops (crops.go).
 	Setting              string                         `json:",omitempty"` // The era the seed picked, from the catalog (setting_era.go).
 	SettingYears         [2]int                         `json:",omitzero"`  // How long its oldest place has stood: least and most years (setting_era.go).
 	Flavour              string                         `json:",omitempty"` // What kind of town it is in its setting, such as a harbour (setting_era.go).
@@ -555,6 +556,7 @@ type TownSetup struct {
 	StreetBusinesses    func() ([]catalog.StreetBusiness, error)                         `json:"-"`
 	Wares               func() ([]catalog.Ware, error)                                   `json:"-"`
 	Bugs                func() ([]catalog.Bug, []string, error)                          `json:"-"`
+	Crops               func() ([]catalog.Crop, error)                                   `json:"-"`
 	Settings            func() ([]catalog.Setting, error)                                `json:"-"`
 	PlaceRoles          func() (map[string][]catalog.PlaceRole, error)                   `json:"-"`
 	LawOffices          func() ([]catalog.LawOffice, error)                              `json:"-"`
@@ -706,6 +708,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.addLaw(office)                          // Its station after the shops.
 		b.addWorkplaceEntry()                     // Last on the list, with a plot like theirs (workplace_floor.go).
 		if err := b.addTrailSites(); err != nil { // After them, on the trail (trail_sites.go).
+			return nil, err
+		}
+		if err := b.addFarms(); err != nil { // After the sites, by the town's crops (farms.go).
 			return nil, err
 		}
 		if b.homeKind = homeFor(difficulty); b.asked().Home != "" {
@@ -952,6 +957,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validBugs(); err != nil { // bugs.go
+		return err
+	}
+	if err := b.validCrops(); err != nil { // crops.go
 		return err
 	}
 	if !b.validTrouble() { // trouble.go

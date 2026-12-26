@@ -57,5 +57,8 @@ func init() {
 		if setup.Bugs == nil {
 			setup.Bugs = lexicon.Bugs
 		}
+		if setup.Crops == nil {
+			setup.Crops = lexicon.Crops
+		}
 	}
 }
