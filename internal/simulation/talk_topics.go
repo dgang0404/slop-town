@@ -32,9 +32,6 @@ func (b *Town) tellTopics(entries []NotebookEntry, speaker, listener string, see
 		if !b.worthTelling(e) {
 			continue // Only news is offered unasked (worth_telling.go).
 		}
-		if e.Condition != "" && e.Reported == 0 && e.Subject == listener {
-			continue // A check-in between the two of them is no news to the other.
-		}
 		line, words := b.memoryLine(e, speaker, listener)
 		if words == "" || seen[words] {
 			continue

@@ -56,11 +56,11 @@ func TestTellTopics(t *testing.T) {
 	}
 	// A check-in between the player and the listener isn't news to tell
 	// them; the same check-in is news to someone else.
-	checked := []NotebookEntry{{Tick: 7, SourceSequence: 7, Subject: listener, Condition: needsSeat}}
+	checked := []NotebookEntry{{Tick: 7, SourceSequence: 7, Subject: listener, Condition: needsSeat}, {Tick: 8, SourceSequence: 8, Subject: listener, Condition: shaken, Asked: true}}
 	if got := b.tellTopics(checked, player, listener, map[string]bool{}); len(got) != 0 {
 		t.Fatal("told them of their own check-in:", got)
 	}
-	if got := b.tellTopics(checked, player, kai, map[string]bool{}); len(got) != 1 {
+	if got := b.tellTopics(checked, player, kai, map[string]bool{}); len(got) != 3 { // Two, and "whatever seems worth saying" first.
 		t.Fatal("a check-in on the player isn't news to anyone else:", got)
 	}
 }

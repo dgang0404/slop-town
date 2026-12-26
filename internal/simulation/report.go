@@ -215,6 +215,9 @@ func (b *Town) memoryLine(e NotebookEntry, speaker, listener string) (SpeechLine
 		if e.Overheard || e.Open || e.Answered || e.Heard || e.Aside || e.Joined || e.Bridged || e.Fragment || e.Murmur {
 			return SpeechLine{}, "" // Asked about conversations, not offered ahead of older memories.
 		}
+		if e.Condition != "" && e.Subject == listener {
+			return SpeechLine{}, "" // A check-in between the two of them is no news to the other, whichever asked.
+		}
 		return e.speechLine("share", "plain"), b.plainly(speaker, b.sightingWordsBy(e, speaker, listener, false))
 	}
 	if e.Subject == listener {
