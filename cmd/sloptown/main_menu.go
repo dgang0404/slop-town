@@ -62,27 +62,30 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	return append(out, opens("Notes and more", "what you've noted, the calendar, help, and leaving the game", more))
 }
 
-// selfMenu is looking after yourself. The toilet and sleep are always in it:
-// they were only listed where they could be done, so someone who needed one
-// and was somewhere else saw nothing of it (owner's playtest, 19 December 2026).
+// selfMenu is looking after yourself: only what can be done here and now, as
+// everywhere in the menu (owner, 24 December 2026: "the menu is for doing
+// things"). Someone who needs a toilet or their bed and is somewhere else
+// still sees what to do about it (owner's playtest, 19 December 2026): Go
+// home, which says why.
 func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) menuChoice {
-	about := "the toilet, washing, food, rest and sleep"
-	word, note := "toilet", "at home, at work, or where you can sit down to eat or drink"
+	about := "washing, food, rest and sleep"
+	home := "for your own bed, a wash and the toilet"
+	var items []menuChoice
 	if town != nil {
-		w, need, here := town.ToiletNow(scene)
-		word = w
+		word, need, here := town.ToiletNow(scene)
+		home = "for your own bed, a wash and the " + word
 		switch {
 		case need && here:
-			about, note = "you need the "+word+", and there's one here", "you need to, and there's one here"
+			about = "you need the " + word + ", and there's one here"
+			toilet := explained("Go to the "+word, "go to the toilet", "you need to, and there's one here")
+			toilet.of = word // Clicked on the map, it opens this.
+			items = append(items, toilet)
 		case need:
-			about, note = "you need the "+word, "you need to, but there isn't one here: try home, work, a pub or a café"
-		default:
-			note = "you don't need to just now"
+			about = "you need the " + word
+			home = "you need the " + word + ", and there's one there; a pub, a café or work has one too"
 		}
 	}
-	toilet := explained("Go to the "+word, "go to the toilet", note)
-	toilet.of = word // Clicked on the map, it opens this.
-	items := append([]menuChoice{toilet}, washMenu(scene, town)...)
+	items = append(items, washMenu(scene, town)...)
 	for _, o := range options {
 		if o.Action == simulation.ActionEat {
 			c := sceneCommand(o, scene)
@@ -94,8 +97,8 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	}
 	if offers(options, simulation.ActionSleep) {
 		items = append(items, explained("Sleep", "sleep", "eight hours, in your own bed"), hoursOf("sleep", 5, 14))
-	} else {
-		items = append(items, explained("Sleep", "sleep", "only in your own bed: go home first"))
+	} else if offers(options, simulation.ActionGoHome) {
+		items = append(items, explained("Go home", "go home", home))
 	}
 	if offers(options, simulation.ActionNap) {
 		items = append(items, explained("Nap", "nap", "a short sleep"), hoursOf("nap", 1, 4))
@@ -119,6 +122,10 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 		// One way out (owner, 22 December 2026): from a shop or home, out to the street is going out.
 		places = slices.DeleteFunc(places, func(c menuChoice) bool { return c.value == "go out to the street" })
 	}
+	places = slices.DeleteFunc(places, func(c menuChoice) bool { // Entering a place and going into it are one walk.
+		into, enters := strings.CutPrefix(c.value, "enter ")
+		return enters && slices.ContainsFunc(places, func(o menuChoice) bool { return o.value == "go into "+into })
+	})
 	if c, ok := toWork(scene, town, options); ok && c.value != "go out" {
 		places = append([]menuChoice{c}, places...)
 	}
@@ -277,7 +284,7 @@ func howToAnswer(line string) (string, bool) {
 		if h.key == rest {
 			return h.ask + "\n" + h.answer, true
 		}
-		subjects = append(subjects, "  how to play "+h.key+noteMark+h.note)
+		subjects = append(subjects, "  “how to play "+h.key+"”"+noteMark+h.note)
 	}
 	return "Choose one:\n" + strings.Join(subjects, "\n"), true
 }
