@@ -563,8 +563,16 @@ function draw(view) {
   view.squares.forEach((squares, y) => squares.forEach((observed, x) => {
     const cell = cellAt(x, y), here = x === view.you.X && y === view.you.Y;
     if (observed.in_sight && observed.ground === "floor" && !here) {
-      // A square in sight is picked by a click; Enter, with the map in focus,
-      // walks there (owner, 23 December 2026).
+      // A click on an empty square in sight walks there (owner, 26 December
+      // 2026: "if there is nothing there to act on I should walk there").
+      // A square with someone or something on it is picked, and Enter, with
+      // the map in focus, walks there (owner, 23 December 2026).
+      if ((observed.things || []).length === 0 && !observed.way_out) {
+        cell.classList.add("closer");
+        cell.title = "Click to walk here";
+        cell.onclick = () => { if (!blocked() && !actDialog.open) walkToSquare(x, y); };
+        return;
+      }
       cell.addEventListener("pointerdown", () => pickSquare(x, y));
       if (chosen && chosen.x === x && chosen.y === y && chosen.floor === view.you.FloorID) cell.classList.add("chosen");
     }
