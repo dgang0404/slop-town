@@ -157,3 +157,4 @@ Step 10 doesn't end with the first read. It runs as a loop: the owner reads the 
     - **Private evening:** a townsperson's offer of friendship can break into it.
     - **Seed 7, of one mind:** still no opinion asks.
     - **Seed 101:** nobody keeps the inn.
+  - **Tests, 26 December 2026:** `go build ./...` and `go vet ./...` were clean. The full short tests (`go test -short -count=1 ./internal/simulation ./cmd/sloptown ./internal/storage/... ./internal/content/... ./cmd/packcheck`) all passed at `350dbcde`, simulation in 1187 s. No failures needed a rerun.
