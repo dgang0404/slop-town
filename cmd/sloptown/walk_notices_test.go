@@ -59,7 +59,7 @@ func TestAWalkIsOneSummary(t *testing.T) {
 	}
 	if f.open(&out, "talk to Wei") || !f.open(&out, "sights 0") {
 		t.Fatal("command handling")
-	}	// “noticed” alone opens the latest list, with no number to puzzle over.
+	} // “noticed” alone opens the latest list, with no number to puzzle over.
 	out.Reset()
 	if !f.open(&out, "noticed") || out.String() != lines[1]+" The baker's jaw is set.\n" {
 		t.Fatal(out.String())

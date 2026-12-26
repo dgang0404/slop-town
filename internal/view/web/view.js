@@ -750,6 +750,10 @@ function drawWalks(view) {
 // conversations (the owner's playtest, 19 December 2026).
 async function refreshMenu(turned, path) {
   if (!hasTerminal || gameEnded || starting) return;
+  if (lastView?.no_menu) { // From hard up the terminal is the menu; clicks on the map still fill it (owner, 26 December 2026).
+    el("actions").replaceChildren();
+    return;
+  }
   const reading = ++menuRead;
   let tree;
   try {
@@ -1647,7 +1651,7 @@ try {
   draw(first);
   drawActions(first);
   busy = false;
-  el("act").hidden = !first.terminal;
+  el("act").hidden = !first.terminal || !!first.no_menu;
   el("all-commands").hidden = !first.terminal;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
   while (!gameEnded) {

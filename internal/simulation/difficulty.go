@@ -49,8 +49,10 @@ func LevelName(level string) string {
 // Kinda reports whether a level was chosen with the kinda prefix.
 func Kinda(level string) bool { return strings.HasPrefix(level, kindaPrefix) }
 
-// QuickCommands reports whether the player may use one-letter directions and
-// l for look: on easy and medium, and on a kinda level. The arrow-key menu
+// QuickCommands reports whether a level keeps the action menu beside the
+// map: on easy and medium, and on a kinda level. From hard up the terminal
+// alone is the menu (owner, 26 December 2026). Once it also decided the
+// one-letter directions, which now work on every level. The arrow-key menu
 // is at every level, for screen readers (13 December 2026).
 func QuickCommands(level string) bool {
 	switch LevelName(level) {

@@ -187,3 +187,27 @@ func TestTheTerminalMenuForThePage(t *testing.T) {
 		t.Fatal("a finished game still answers:", w.Code, w.Body.String())
 	}
 }
+
+// From hard up the page has no action menu beside the map, and a kinda
+// level keeps it (owner, 26 December 2026).
+func TestNoMenuFromHardUp(t *testing.T) {
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	for level, want := range map[string]bool{simulation.Easy: false, simulation.Medium: false, simulation.Hard: true, "kinda-hard": false} {
+		setup := simulation.TownSetup{
+			Town: simulation.TownVillage, Difficulty: level,
+			Workplace: lexicon.Workplace, FoodCatalog: lexicon.Food, RoomFixtures: lexicon.RoomFixtures,
+			Phrases: lexicon.Pattern, Pronouns: lexicon.Pronouns, PlayerProfile: lexicon.PlayerProfile,
+			PlayerRoleAbilities: lexicon.PlayerRoleAbilities, CastIdentity: lexicon.CastIdentity,
+		}
+		c, err := setup.NewCoordinator(scope, 42)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := httptest.NewRecorder()
+		Handler(&Coordinator{C: c, Player: player}, scope, &sync.Mutex{}).ServeHTTP(w, httptest.NewRequest("GET", "/view", nil))
+		var got page
+		if err := json.NewDecoder(w.Body).Decode(&got); err != nil || got.NoMenu != want {
+			t.Fatal(level, err, got.NoMenu)
+		}
+	}
+}

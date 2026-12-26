@@ -39,7 +39,7 @@ type Scene struct {
 	FastTravel    bool             // Whether this level allows fast travel.
 	Tasks         []string         // Requests the observer has heard and not yet done.
 	DoneTasks     []string         // Requests the observer brought what was asked for (everyday.go).
-	QuickCommands bool             // Whether this level lets the player use one-letter directions and the menu.
+	QuickCommands bool             // Whether this level keeps the action menu beside the map (difficulty.go).
 	Mods          []PackRef        // The content packs this town was made with.
 	Town          string           // The size of town the player chose, or "" when none was chosen.
 	Population    int              // How many residents live in town.
