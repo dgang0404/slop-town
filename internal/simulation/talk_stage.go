@@ -286,6 +286,9 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		for _, id := range b.sortedActors() {
 			if id != with && b.keeperOf(id, bz) && b.Entities[id].Placement.Cell.FloorID == bz.FloorID {
 				staged.Keeper = id
+				e := b.Entities[with] // Waiting while the player has a word at the door.
+				e.PausedUntil = max(e.PausedUntil, b.now+b.minutes(talkPause))
+				b.Entities[with] = e
 				break
 			}
 		}

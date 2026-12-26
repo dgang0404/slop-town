@@ -145,3 +145,38 @@ func TestTheKeeperIsAskedAboutTheNight(t *testing.T) {
 	}
 	t.Fatal("no night place with a keeper")
 }
+
+// Staged at a night place with its keeper in, the one the player came to see
+// waits while the player has a word at the door.
+func TestTheyWaitWhileYouAskAtTheDoor(t *testing.T) {
+	t.Parallel()
+	words := map[string]string{}
+	for _, id := range nightTalkIDs {
+		words[id] = "a " + strings.TrimPrefix(id, "words-") + " {who}"
+	}
+	c, err := ComposeContent([]Pack{{
+		Ref:    PackRef{"night-pack", 1},
+		Themes: []string{ThemeCloseCompany, ThemeNightPlaces},
+		Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{
+			{ID: "club", Name: "club", Job: "steward", Opens: 17, Closes: 22},
+		}},
+		Lines: words,
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for seed := int64(1); seed <= 20; seed++ {
+		tl := townWith(t, seed, TownLarge, 0, -1, c)
+		waitUntilTick(t, tl, tickAt(1, 20*60))
+		staged, err := tl.StageTalk(TalkStage{Where: "club", Free: true})
+		if err != nil || staged.Keeper == "" {
+			continue
+		}
+		b := tl.town
+		if b.Entities[staged.With].PausedUntil < b.now+b.minutes(talkPause) {
+			t.Fatal("they didn't wait while the keeper was asked")
+		}
+		return
+	}
+	t.Skip("no club with its keeper in on these seeds")
+}
