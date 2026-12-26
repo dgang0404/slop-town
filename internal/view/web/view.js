@@ -628,7 +628,7 @@ function mouseOverMap(rows, looks) {
     cell.onpointerleave = () => { clearTimeout(resting); line.hidden = true; };
     if (hasTerminal && look.things?.length) {
       cell.classList.add("closer");
-      cell.onclick = () => { if (!actDialog.open) openAct(undefined, look); };
+      cell.onclick = () => { if (!actDialog.open) fillCommand(look); };
       continue;
     }
     const closer = look.examine || []; // Without a terminal there's only looking closer.
@@ -993,6 +993,31 @@ function pickSquare(x, y) {
   cellAt(x, y)?.classList.add("chosen");
   mapHint("Square picked. Press Enter to walk to it.");
   el("field").focus({preventScroll: true});
+}
+// fillCommand puts what can be done with a clicked person or thing into the
+// command box, unsent (owner, 26 December 2026): Tab goes to the next choice,
+// Shift+Tab back, Enter sends it, and Escape or another click clears it, so
+// nothing has to be deleted by hand. Typing replaces it. Every level alike.
+async function fillCommand(look) {
+  const input = el("command");
+  let tree = [];
+  try {
+    tree = await (await request("/menu")).json();
+  } catch (err) {
+    tree = [];
+  }
+  const choices = aboutThings(tree, look.things).flatMap(about => about.items);
+  for (const name of look.things) {
+    if (!choices.some(c => c.value === "walk to " + name)) choices.push({label: "walk to " + name, value: "walk to " + name});
+  }
+  for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
+  chosen = null;
+  menu = choices, menuAt = 0, menuUp = [];
+  draft = "";
+  sayChoice(input);
+  input.focus({preventScroll: true});
+  input.select();
+  mapHint(choices.length > 1 ? `In the command box: ${choices.length} choices. Tab for the next, Enter to send, Esc to clear.` : "In the command box. Enter to send, Esc to clear.");
 }
 // mapHint shows a line under the map, or hides it with none.
 function mapHint(text) {
@@ -1464,9 +1489,17 @@ function openChoice(input) {
   sayChoice(input);
   return true;
 }
-el("command").oninput = stopBrowsing;
+el("command").oninput = () => { stopBrowsing(); mapHint(""); };
 el("command").onkeydown = async event => {
   const input = event.target;
+  if (event.key === "Tab" && menu && menu.length) { // The choices of a click on the map, or the menu.
+    event.preventDefault();
+    menuAt = (menuAt + (event.shiftKey ? menu.length - 1 : 1)) % menu.length;
+    sayChoice(input);
+    input.select();
+    return;
+  }
+  if (event.key === "Escape" && menu && !menuUp.length) mapHint("");
   if (event.key === "Escape" && menu) {
     event.preventDefault();
     if (menuUp.length) {
@@ -1508,6 +1541,7 @@ el("command-form").onsubmit = async event => {
   if (openChoice(input)) return; // Opened a kind, or went back up.
   const line = menu && menuAt >= 0 && input.value === menu[menuAt].label ? menu[menuAt].value : input.value; // A browsed choice sends its command.
   stopBrowsing();
+  mapHint("");
   el("menu-say").textContent = ""; // The reply comes in the transcript, which is read out as it arrives.
   if (input.readOnly || !line.trim()) return;
   input.readOnly = true;
