@@ -126,5 +126,19 @@ Test: [TestFarmsOnTheTrail](../../internal/simulation/crops_test.go). In six big
 
 Test: [TestFarmDeliveriesFollowTheSeasons](../../internal/simulation/crops_test.go). The mill has grain in every season, and the press has nothing in spring but Bramley apples or grapes in the autumn. The greengrocer's has strawberries in summer and none in winter, and the four links are listed.
 
-*Next:* the mill's flour and the press's juice going on to the kitchens and the pub, and the fields and orchards looking different through the year.
+**Built, 26 December 2026: part 4, the fields through the year** (`farms.go`, `farms.sql`).
+- *How they look.* Inside, each growing place shows one of its crops by the season, the seed picking which one each day:
+  - the farm's rows are just sown, coming on, ripe, or resting until sowing time;
+  - the orchard's trees and bushes flower in spring, swell until they're ripe, and stand bare from the picking to the spring;
+  - the mill has sacks of its grain waiting by the hopper;
+  - the press smells of its fruit while there is some, and stands idle the rest of the year.
+- *Seen in two big towns:*
+  - "The rows of King Edward potatoes are ripe and ready to bring in." in summer;
+  - "Blossom is out on the greengage plums." in spring;
+  - "The air smells sweetly of Pinot Noir grapes." in autumn, the press idle the rest of the year.
+- *Fixed on reading:* an orchard blossoming in winter, its planting season, and "the field where the potatoes grows".
+
+Test: [TestFieldsThroughTheYear](../../internal/simulation/crops_test.go). Wheat is sown in autumn, grows through winter and spring, and is ripe in summer, while potatoes rest in winter. Every growing place in a big town reads by the season, with no empty slot, and the lines change through the year.
+
+*Next:* the mill's flour and the press's juice going on to the kitchens and the pub. Those places already have suppliers, so this needs its own draw, so their other chains don't change.
 

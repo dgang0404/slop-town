@@ -458,6 +458,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		}
 		lines = append(lines, more...)
 	}
+	if line := b.fieldLine(b.businessAt(at), townDay(b.now)); line != "" {
+		lines = append(lines, line) // The fields, orchard, mill or press through the year (farms.go).
+	}
 	if home := b.homeAt(at); home != nil && home != b.homeOf(actorID) {
 		if members := home.household(); len(members) > 0 {
 			who, address := b.theName(members[0]), b.Address(members[0])

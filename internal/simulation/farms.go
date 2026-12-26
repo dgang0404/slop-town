@@ -130,13 +130,13 @@ func cropInStore(c TownCrop, season string) bool {
 	return slices.Contains(strings.Fields(c.Harvest), season) || c.Keeps >= cropKeepsThrough
 }
 
-// cropDelivery is what a farm or orchard sends a customer today, by the
-// season, or false with nothing ripe or in store.
+// cropDelivery is what a farm or orchard sends a customer on a town day
+// (from 1), by the season, or false with nothing ripe or in store.
 func (b *Town) cropDelivery(source, customer string, day int64) (string, bool) {
 	if !farmSource(source) {
 		return "", false
 	}
-	season := calendarDay(day).Season
+	season := calendarDay(day - 1).Season // Town days count from 1, the calendar from 0.
 	var ready []TownCrop
 	for _, c := range b.Crops {
 		if grownAt(c) == source && c.GoesTo == customer && cropInStore(c, season) {
@@ -157,4 +157,79 @@ func cropYield(c TownCrop) string {
 		return strings.Replace(c.Yield, c.Name, c.Variety+" "+c.Name, 1)
 	}
 	return c.Yield
+}
+
+var farmPhraseIDs = []string{"field-sown", "field-growing", "field-ripe", "field-bare", "orchard-blossom", "orchard-growing", "orchard-ripe", "orchard-bare", "mill-store", "press-store", "press-idle"}
+
+// cropStage is where a crop is in its year this season: sown, growing,
+// ripe or bare (resting after its harvest, until it's sown again).
+func cropStage(c TownCrop, season string) string {
+	seasons := []string{"spring", "summer", "autumn", "winter"}
+	if slices.Contains(strings.Fields(c.Harvest), season) {
+		return "ripe"
+	}
+	if season == c.Sown {
+		return "sown"
+	}
+	// Walk on from the sowing: before the first harvest it's growing, after
+	// the last, bare.
+	at := slices.Index(seasons, c.Sown)
+	for n := 1; n < 4; n++ {
+		s := seasons[(at+n)%4]
+		if slices.Contains(strings.Fields(c.Harvest), s) {
+			break
+		}
+		if s == season {
+			return "growing"
+		}
+	}
+	return "bare"
+}
+
+// fieldLine is how a growing place looks on a town day (from 1), by one of
+// its crops and the season; "" for a place with nothing of its kind.
+func (b *Town) fieldLine(bz *Business, day int64) string {
+	if bz == nil || !farmPlace(bz) {
+		return ""
+	}
+	season := calendarDay(day - 1).Season
+	var mine []TownCrop
+	for _, c := range b.Crops {
+		switch bz.Kind {
+		case farmKind, orchardKind:
+			if grownAt(c) == bz.Kind {
+				mine = append(mine, c)
+			}
+		case millKind, pressKind:
+			if c.GoesTo == bz.Kind && cropInStore(c, season) {
+				mine = append(mine, c)
+			}
+		}
+	}
+	if len(mine) == 0 {
+		if bz.Kind == pressKind {
+			return b.phrase("press-idle", "The press stands idle until the fruit comes in.")
+		}
+		return ""
+	}
+	c := mine[seededSample(b.Seed, "crops/look/"+bz.FloorID, uint64(day))%uint64(len(mine))]
+	id := bz.Kind + "-store"
+	switch bz.Kind {
+	case farmKind:
+		id = "field-" + cropStage(c, season)
+	case orchardKind:
+		// Trees and bushes stand all year: they flower in spring, swell
+		// until they're ripe, and stand bare from the picking to the spring.
+		switch stage := cropStage(c, season); {
+		case stage == "ripe":
+			id = "orchard-ripe"
+		case season == "spring":
+			id = "orchard-blossom"
+		case stage == "growing":
+			id = "orchard-growing"
+		default:
+			id = "orchard-bare"
+		}
+	}
+	return b.fillPhrase(id, "", map[string]string{"crop": c.cropName()})
 }

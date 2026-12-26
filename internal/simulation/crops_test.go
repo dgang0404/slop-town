@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
@@ -137,5 +138,44 @@ func TestFarmDeliveriesFollowTheSeasons(t *testing.T) {
 		if !slices.ContainsFunc(supplyLinks, func(l SupplyLink) bool { return l.ID == id }) {
 			t.Fatal("no link", id)
 		}
+	}
+}
+
+// TestFieldsThroughTheYear (farms and the mill, part 3): a crop is sown,
+// grows, ripens and rests through its year, and each growing place in a big
+// town reads by the season, with every slot filled.
+func TestFieldsThroughTheYear(t *testing.T) {
+	t.Parallel()
+	wheat := TownCrop{Crop: catalog.Crop{ID: "wheat", Name: "wheat", Sown: "autumn", Harvest: "summer"}}
+	for season, want := range map[string]string{"autumn": "sown", "winter": "growing", "spring": "growing", "summer": "ripe"} {
+		if got := cropStage(wheat, season); got != want {
+			t.Fatal("wheat in", season, "is", got, "not", want)
+		}
+	}
+	potato := TownCrop{Crop: catalog.Crop{ID: "potato", Name: "potatoes", Sown: "spring", Harvest: "summer autumn"}}
+	if got := cropStage(potato, "winter"); got != "bare" {
+		t.Fatal("potatoes in winter:", got)
+	}
+	c, err := fullTown(TownSetup{Town: TownLarge}).NewCoordinator(Scope{"town", "main"}, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := c.town
+	seen := map[string]bool{}
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		if !farmPlace(bz) {
+			continue
+		}
+		for season := range 4 {
+			line := b.fieldLine(bz, int64(season*daysPerSeason+2))
+			if strings.ContainsAny(line, "{}") || line == "" && bz.Kind != millKind {
+				t.Fatalf("the %s in season %d: %q", bz.Kind, season, line)
+			}
+			seen[line] = true
+		}
+	}
+	if len(seen) < 6 {
+		t.Fatal("the growing places hardly change through the year:", seen)
 	}
 }

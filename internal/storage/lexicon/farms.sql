@@ -118,3 +118,18 @@ INSERT INTO slot_word VALUES
  ('phrase','motto','Slow down the screw.','{"place":"press"}'),
  ('phrase','keepsake','a wooden tap worn smooth','{"place":"press"}'),
  ('phrase','keepsake','a stone jar with a cork stopper','{"place":"press"}');
+
+-- Through the year (farms.go): what the fields, the orchard, the mill and
+-- the press look like, by the season and the town's own crops.
+INSERT INTO pattern VALUES
+ ('field-sown','The rows of {crop} have just gone in, and the soil is raked fine.'),
+ ('field-growing','The rows of {crop} are coming on well.'),
+ ('field-ripe','The rows of {crop} are ripe and ready to bring in.'),
+ ('field-bare','The field for the {crop} lies resting until sowing time.'),
+ ('orchard-blossom','Blossom is out on the {crop}.'),
+ ('orchard-growing','The {crop} are swelling on the branches.'),
+ ('orchard-ripe','The {crop} are ripe for picking.'),
+ ('orchard-bare','The {crop} stand bare, waiting for their season.'),
+ ('mill-store','Sacks of {crop} stand waiting by the hopper.'),
+ ('press-store','The air smells sweetly of {crop}.'),
+ ('press-idle','The press stands idle until the fruit comes in.');
