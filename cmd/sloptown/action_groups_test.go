@@ -68,7 +68,7 @@ func TestLongActionListsFold(t *testing.T) {
 		t.Fatalf("opening the eggs:\n%s", eggs)
 	}
 	people := s[strings.Index(s, "> actions people"):strings.Index(s, "> examine")]
-	if !strings.Contains(people, "  walk to") || !strings.Contains(people, "examine") { // Folded or not (TestFoldAfterAHandful), the people open, each with their commands.
+	if !strings.Contains(people, "\nPeople\n") || !strings.Contains(people, "examine") { // Folded or not (TestFoldAfterAHandful), the people open, each with their commands.
 		t.Fatalf("the people list doesn't open:\n%s", people)
 	}
 	examined := s[strings.Index(s, "> examine the bacon egg"):]
