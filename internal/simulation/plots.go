@@ -296,7 +296,7 @@ func (b *Town) plotRefusal(id, move string, options []string) string {
 		return b.phrase("plot-where", plotFail)
 	}
 	if strings.HasPrefix(move, "enter") {
-		return b.phrase("show-fail", plotFail)
+		return b.phrase("plot-show-fail", plotFail)
 	}
 	if strings.HasPrefix(move, "sow") {
 		var crops []string

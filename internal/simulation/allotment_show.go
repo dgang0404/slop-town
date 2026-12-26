@@ -39,7 +39,7 @@ var (
 	showLingers = seededNumber{"allotment show lingers", 5, 25}           // Minutes they stay after the judging.
 )
 
-var showPhraseIDs = []string{"show-enter", "show-watch", "show-first", "show-second", "show-third", "show-you", "show-none", "show-today", "show-tomorrow", "show-days", "show-rosette", "show-rosette-waits", "show-table", "show-fail"}
+var showPhraseIDs = []string{"plot-show-enter", "plot-show-watch", "plot-show-first", "plot-show-second", "plot-show-third", "plot-show-you", "plot-show-none", "plot-show-today", "plot-show-tomorrow", "plot-show-days", "plot-show-rosette", "plot-show-rosette-waits", "plot-show-table", "plot-show-fail"}
 
 // showDay is whether the allotment show is on this town day (from 1).
 func (b *Town) showDay(day int64) bool {
@@ -116,7 +116,7 @@ func (b *Town) showOptions(id string) []string {
 // enterShow puts something on the table.
 func (b *Town) enterShow(id, name string) spatialEffect {
 	return spatialEffect{kind: "show_entered", entityID: id, entity: b.Entities[id], payload: EventPayload{Body: name, ItemID: b.showable(id)[name]},
-		message: b.fillPhrase("show-enter", "", map[string]string{"item": name})}
+		message: b.fillPhrase("plot-show-enter", "", map[string]string{"item": name})}
 }
 
 // installEntry keeps an entry, and takes the thing onto the table.
@@ -168,7 +168,7 @@ func (b *Town) judgeShow(tick int64) {
 // giveRosette hands the winner their rosette, or leaves it at the
 // allotments for them if they've gone or their hands are full.
 func (b *Town) giveRosette(id string, day int64) {
-	item := SpatialEntity{Kind: Item, Portable: true, Name: b.phrase("show-rosette", "red rosette"), Placement: Placement{HolderID: id}}
+	item := SpatialEntity{Kind: Item, Portable: true, Name: b.phrase("plot-show-rosette", "red rosette"), Placement: Placement{HolderID: id}}
 	if !b.rosetteInHand(id) {
 		item.Placement = Placement{Cell: b.ownPlotPlace(false).Entry}
 	}
@@ -187,7 +187,7 @@ func (b *Town) showWitness(viewer string, e Event) string {
 	}
 	switch {
 	case e.Kind == "show_entered" && e.ActorID != viewer:
-		return b.fillPhrase("show-watch", "", map[string]string{"who": capitalize(b.theName(e.ActorID)), "item": e.Payload.Body})
+		return b.fillPhrase("plot-show-watch", "", map[string]string{"who": capitalize(b.theName(e.ActorID)), "item": e.Payload.Body})
 	case e.Kind == "show_judged" && b.PlotShow != nil && b.PlotShow.Judged:
 		return b.showResults(viewer)
 	}
@@ -207,15 +207,15 @@ func (b *Town) showResults(viewer string) string {
 		}
 		who := b.theName(entry.Who)
 		if entry.Who == viewer {
-			who = b.phrase("show-you", "you")
+			who = b.phrase("plot-show-you", "you")
 		}
-		lines = append(lines, b.fillPhrase([]string{"show-first", "show-second", "show-third"}[i], "", map[string]string{"who": who, "item": entry.Name}))
+		lines = append(lines, b.fillPhrase([]string{"plot-show-first", "plot-show-second", "plot-show-third"}[i], "", map[string]string{"who": who, "item": entry.Name}))
 	}
 	if mine > 2 {
-		lines = append(lines, b.fillPhrase("show-none", "", map[string]string{"item": b.PlotShow.Entries[mine].Name}))
+		lines = append(lines, b.fillPhrase("plot-show-none", "", map[string]string{"item": b.PlotShow.Entries[mine].Name}))
 	}
 	if mine == 0 && b.Entities[fmt.Sprintf("%srosette-%d", b.worldPrefix(), b.PlotShow.Day)].Placement.HolderID != viewer {
-		lines = append(lines, b.phrase("show-rosette-waits", ""))
+		lines = append(lines, b.phrase("plot-show-rosette-waits", ""))
 	}
 	return strings.Join(lines, " ")
 }
@@ -231,16 +231,16 @@ func (b *Town) showCard(day int64) string {
 		switch n {
 		case 0:
 			if b.showOpen(b.now) {
-				return b.phrase("show-table", "")
+				return b.phrase("plot-show-table", "")
 			}
 			if b.ClockMinute(b.now) >= b.showOpensAt() {
 				return ""
 			}
-			return b.fillPhrase("show-today", "", map[string]string{"hour": hour})
+			return b.fillPhrase("plot-show-today", "", map[string]string{"hour": hour})
 		case 1:
-			return b.fillPhrase("show-tomorrow", "", map[string]string{"hour": hour})
+			return b.fillPhrase("plot-show-tomorrow", "", map[string]string{"hour": hour})
 		}
-		return b.fillPhrase("show-days", "", map[string]string{"days": numberWord(int(n)), "hour": hour})
+		return b.fillPhrase("plot-show-days", "", map[string]string{"days": numberWord(int(n)), "hour": hour})
 	}
 	return ""
 }

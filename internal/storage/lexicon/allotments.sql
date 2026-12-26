@@ -76,20 +76,20 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('plot give up','hand it back for someone else');
 -- The allotment show (allotment_show.go).
 INSERT INTO pattern VALUES
- ('show-enter','You set your {item} on the show table and write your name on the card.'),
- ('show-watch','{who} sets a {item} on the show table and stands back to look.'),
- ('show-first','The secretary taps the table for quiet and goes along the cards. The red rosette goes to {who}, for the {item}.'),
- ('show-second','Second is {who}, with the {item}.'),
- ('show-third','Third is {who}, with the {item}.'),
- ('show-you','you'),
- ('show-none','There''s no card on your {item} this time.'),
- ('show-today','A card on the shed says the allotment show is today. Entries open at {hour}: one each, and it must be your own growing.'),
- ('show-tomorrow','A card on the shed says the allotment show is tomorrow. Entries open at {hour}: one each, and it must be your own growing.'),
- ('show-days','A card on the shed says the allotment show is in {days} days. Entries open at {hour}: one each, and it must be your own growing.'),
- ('show-table','There''s a long table out for the allotment show, with a card for each entry.'),
- ('show-rosette','red rosette'),
- ('show-rosette-waits','Your rosette is by the gate for when you have a hand free.'),
- ('show-fail','Only something you grew yourself can go in the show, one each, while the table is out.');
+ ('plot-show-enter','You set your {item} on the show table and write your name on the card.'),
+ ('plot-show-watch','{who} sets a {item} on the show table and stands back to look.'),
+ ('plot-show-first','The secretary taps the table for quiet and goes along the cards. The red rosette goes to {who}, for the {item}.'),
+ ('plot-show-second','Second is {who}, with the {item}.'),
+ ('plot-show-third','Third is {who}, with the {item}.'),
+ ('plot-show-you','you'),
+ ('plot-show-none','There''s no card on your {item} this time.'),
+ ('plot-show-today','A card on the shed says the allotment show is today. Entries open at {hour}: one each, and it must be your own growing.'),
+ ('plot-show-tomorrow','A card on the shed says the allotment show is tomorrow. Entries open at {hour}: one each, and it must be your own growing.'),
+ ('plot-show-days','A card on the shed says the allotment show is in {days} days. Entries open at {hour}: one each, and it must be your own growing.'),
+ ('plot-show-table','There''s a long table out for the allotment show, with a card for each entry.'),
+ ('plot-show-rosette','red rosette'),
+ ('plot-show-rosette-waits','Your rosette is by the gate for when you have a hand free.'),
+ ('plot-show-fail','Only something you grew yourself can go in the show, one each, while the table is out.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('plot enter','put something you grew in the allotment show');
 -- Swaps over the fence (plot_swaps.go).
