@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -168,5 +169,50 @@ func TestGettingLostOnAHike(t *testing.T) {
 	}
 	if !lostOnce {
 		t.Fatal("nobody lost the path in fog on super hard")
+	}
+}
+
+// Out along the trail there are creatures of its own in the long grass, more
+// kinds of animal than in town, and the rare ones turn up more often; the
+// town's own are as they were (hiking.go, bugs.go, wildlife.go).
+func TestWildlifeOnTheTrail(t *testing.T) {
+	t.Parallel()
+	rareTown, rareTrail := 0, 0
+	for seed := int64(1); seed <= 6; seed++ {
+		c, err := fullTown(TownSetup{Town: TownLarge}).NewCoordinator(Scope{"town", "main"}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := c.town
+		at := b.Trail.square(3)
+		moveTo(b, player, Placement{Cell: at})
+		if place := b.bugPlace(player, Observation{ObserverID: player}); place != bugsWild {
+			t.Fatal("not the long grass on the trail:", place)
+		}
+		found := false
+		for day := int64(150); day < 240 && !found; day += 3 {
+			found = len(b.bugsAbout(bugsWild, tickAt(day, 12*60))) > 0
+		}
+		if !found {
+			t.Fatal("nothing in the long grass all summer, seed", seed)
+		}
+		town, trail := b.wildResidentsAt(b.FloorID), b.wildResidentsAt(b.Trail.FloorID)
+		if len(trail) <= len(town) {
+			t.Fatal("no more kinds on the trail than in town", len(trail), len(town))
+		}
+		rarity := b.phraseBody("wild-rarity", "")
+		for _, list := range []struct {
+			animals []wildRoutine
+			n       *int
+		}{{town, &rareTown}, {trail, &rareTrail}} {
+			for _, a := range list.animals {
+				if strings.Contains(rarity, a.kind+":rare") {
+					*list.n++
+				}
+			}
+		}
+	}
+	if rareTrail <= rareTown {
+		t.Fatal("the rare ones no commoner on the trail", rareTrail, rareTown)
 	}
 }

@@ -2,14 +2,15 @@
 -- Bug collecting (docs/plans/bug-collecting.md). Ordinary creatures a town
 -- may have, from which the seed picks each town's own. where: planter
 -- (planters and gardens), field (the sports field and open grass), wall
--- (walls, stones and corners of the street). time: day, dusk or night.
+-- (walls, stones and corners of the street), wild (the long grass and
+-- scrub beside the trail out of town, trail.go). time: day, dusk or night.
 -- seasons: the ones it's about in, by name. rarity: 1 common, 2 uncommon,
 -- 3 rare. wet: 1 if it's about in the rain.
 CREATE TABLE bug (
     id TEXT PRIMARY KEY,
     kind TEXT NOT NULL,
     name TEXT NOT NULL,
-    place TEXT NOT NULL CHECK (place IN ('planter', 'field', 'wall')),
+    place TEXT NOT NULL CHECK (place IN ('planter', 'field', 'wall', 'wild')),
     time TEXT NOT NULL CHECK (time IN ('day', 'dusk', 'night')),
     seasons TEXT NOT NULL,
     rarity INTEGER NOT NULL CHECK (rarity BETWEEN 1 AND 3),
@@ -58,7 +59,23 @@ INSERT INTO bug(id, kind, name, place, time, seasons, rarity, wet) VALUES
  ('angle-shades', 'moth', 'angle shades moth', 'wall', 'night', 'spring summer autumn', 2, 0),
  ('large-yellow-underwing', 'moth', 'large yellow underwing', 'planter', 'night', 'summer autumn', 1, 0),
  ('winter-moth', 'moth', 'winter moth', 'wall', 'night', 'winter', 2, 0),
- ('ladybird-huddle', 'ladybird', 'huddle of ladybirds', 'wall', 'day', 'winter', 3, 0);
+ ('ladybird-huddle', 'ladybird', 'huddle of ladybirds', 'wall', 'day', 'winter', 3, 0),
+ -- Out along the trail (hiking.go): more of them, and rarer.
+ ('dor-beetle', 'beetle', 'dor beetle', 'wild', 'dusk', 'spring summer autumn', 1, 0),
+ ('wood-ant', 'ant', 'wood ant', 'wild', 'day', 'spring summer', 1, 0),
+ ('wolf-spider', 'spider', 'wolf spider', 'wild', 'day', 'spring summer', 1, 0),
+ ('speckled-wood', 'butterfly', 'speckled wood butterfly', 'wild', 'day', 'spring summer autumn', 1, 0),
+ ('small-heath', 'butterfly', 'small heath butterfly', 'wild', 'day', 'spring summer', 1, 0),
+ ('common-green-grasshopper', 'grasshopper', 'common green grasshopper', 'wild', 'day', 'summer autumn', 1, 0),
+ ('ringlet', 'butterfly', 'ringlet butterfly', 'wild', 'day', 'summer', 1, 1),
+ ('green-tiger-beetle', 'beetle', 'green tiger beetle', 'wild', 'day', 'spring summer', 2, 0),
+ ('small-copper', 'butterfly', 'small copper butterfly', 'wild', 'day', 'spring summer autumn', 2, 0),
+ ('bloody-nosed-beetle', 'beetle', 'bloody-nosed beetle', 'wild', 'day', 'spring summer', 2, 1),
+ ('fox-moth', 'moth', 'fox moth', 'wild', 'night', 'spring summer', 2, 0),
+ ('devils-coach-horse', 'beetle', 'devil''s coach horse beetle', 'wild', 'night', 'spring summer autumn', 2, 0),
+ ('dark-green-fritillary', 'butterfly', 'dark green fritillary', 'wild', 'day', 'summer', 3, 0),
+ ('emperor-moth', 'moth', 'emperor moth', 'wild', 'day', 'spring', 3, 0),
+ ('minotaur-beetle', 'beetle', 'minotaur beetle', 'wild', 'dusk', 'autumn winter spring', 3, 0);
 -- A seeded detail for each of a town's bugs: how this town's look.
 CREATE TABLE bug_detail (
     list_order INTEGER PRIMARY KEY CHECK (list_order > 0),

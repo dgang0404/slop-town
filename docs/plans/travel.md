@@ -198,7 +198,7 @@ Test: [TestTheSitesAtTheEdgeOfTown](../../internal/simulation/trail_sites_test.g
 - *Tiredness.* The trail's squares now tire and train a walker as the street's do. Mud after rain, snow and frost each take an extra stride out of the legs. Worn out short of the end, the hiker stops: "You're puffed. You stop where you are and catch your breath." Rest, then hike on or go home.
 - *Weather.* On the trail, the weather is told as it is out there, the same for an hour: "The path is churned to mud, and every step sucks at your boots."
 - *Who can hike.* It's offered to anyone free and not worn out while the town has a trail, by the same rules as the player.
-- *Still to come.* Wildlife and finds, `hike with NAME`, and townsfolk hiking on their days off.
+- *Still to come.* `hike with NAME`, and townsfolk hiking on their days off.
 
 Test: [TestHiking](../../internal/simulation/hiking_test.go). It checks the hike reaches the end tired, and won't go on from there. A worn-out hiker stops short and is told so. A wet hour costs more strides than a dry one. The trail's weather is told on the trail and not on the street. `hike` joins [TestEveryTypedCommandHasANote](../../cmd/sloptown/typed_command_notes_test.go).
 
@@ -209,3 +209,11 @@ Test: [TestHiking](../../internal/simulation/hiking_test.go). It checks the hike
 - *Who it applies to.* Everyone, by the same rules.
 
 Test: [TestGettingLostOnAHike](../../internal/simulation/hiking_test.go). On easy in clear weather, nobody gets lost over four towns. In fog on super hard someone does, and every lost hiker finds the path and reaches the end. Seeds with no foggy hour in their first 200 days are skipped. [TestHiking](../../internal/simulation/hiking_test.go) checks that a finished hike counts toward knowing the way.
+
+**Built, 25 December 2026: hiking, part 3: wildlife and finds on the trail** (`hiking.go`, `bugs.go`, `wildlife.go`, `bugs.sql`).
+- *Bugs.* The long grass beside the path is a place of its own for bugs: "You look in the long grass beside the path for a while." Fifteen real creatures live there and nowhere in town, from the wood ant and the speckled wood butterfly to the rare dark green fritillary, emperor moth and minotaur beetle. A town has a seeded 9 to 13 of them, by a draw of their own, so no town's street bugs change.
+- *Animals.* The trail has more kinds of animal than the street, a seeded 10 to 16 against the town's 4 to 9. Each animal counts one step commoner there, so the rare ones turn up more often. The town's own animals are drawn as before.
+- *Follow-ups.* Catching, watching, following a sound and telling others work out there as they do in town.
+- *What waits.* The little gathering waits for step 13 ([gathering](gathering.md)).
+
+Test: [TestWildlifeOnTheTrail](../../internal/simulation/hiking_test.go), over six towns. On the trail, bugs are looked for in the long grass, and something lives there in summer. The trail has more kinds of animal than the town, and more of the rare ones. [TestLookingForBugs](../../internal/simulation/bugs_test.go) counts the town's bugs and the trail's apart.
