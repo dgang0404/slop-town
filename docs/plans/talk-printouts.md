@@ -158,5 +158,13 @@ Step 10 doesn't end with the first read. It runs as a loop: the owner reads the 
     - **Seed 7, of one mind:** still no opinion asks.
     - **Seed 101:** nobody keeps the inn.
   - **Tests, 26 December 2026:** `go build ./...` and `go vet ./...` were clean. The full short tests (`go test -short -count=1 ./internal/simulation ./cmd/sloptown ./internal/storage/... ./internal/content/... ./cmd/packcheck`) all passed at `350dbcde`, simulation in 1187 s. No failures needed a rerun.
+- **Round 7 printed, 26 December 2026.** A short round: the seven scenes the owner's read of round 6 touched (old-friends, teasing, strangers, good-spirits, a-spark, xxx-a-private-evening, xxx-agreed-play) on seeds 42, 7 and 101, 21 files in `outputs/talk-printouts/round-7/` with a README. Made from `talk-loop` at `2b94597b`.
+  - **The owner's read (26 December 2026):** Greet should go once someone has been greeted, from the menu and the typed commands, until the two have been apart a while; Chat should be one with Talk, and Joke with Tease; Invite should be there only when there's really somewhere to invite them; the adult scenes should be explicit and well slotted. Done:
+    - hello again only once apart a while, seeded at one to two hours, for townsfolk too (`060b04a5`). The hello was never noted in play, which is why round 6's Greet stayed (`2b94597b`);
+    - chat said straight from the talk menu, and Joke or tease… as one act (`c450e3f7`);
+    - Invite… asks along only someone who could come now (`8edbc4e8`);
+    - a pack can tell a longer evening (`971c03d9`), and the grown-up and kink packs now tell six explicit steps, each built from slotted parts (`6db503eb`).
+  - **Other acts checked for the same fault:** Offer… and Ask… lines can be answered no, but that's the other person's answer, not a line with nothing behind it. None was found offering what couldn't be done.
+  - **Left as they are:** seed 42's teasing still ends after three lines; a pack's free asks in an evening ("Turn over.") aren't tied to a step.
 
 **Saves fix, 26 December 2026.** The owner's saves from before 25 December stopped opening, each with "missing phrase". Six lines the talk rounds added had gone into lists every save must hold: `help-ask-errand-cool`, `help-ask-chain-cool`, `rough-week`, `rough-sick`, `rough-weave` and `overheard-no-answer`. They now sit with the later lines, which a save may lack and which then read as written in the code. All four of the owner's saves open and play again. A line added from now on goes with the later lines (`laterPhraseIDs`).
