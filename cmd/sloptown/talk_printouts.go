@@ -58,7 +58,8 @@ type talkScene struct {
 //   - "loop KIND N": up to N moves of that talk loop as they're offered,
 //     each time the kind least used, then its close if offered;
 //   - "if-promised A;B": these steps, only if the player holds a promise
-//     to meet them;
+//     to meet them; "if-upstairs A;B", only if they said yes to coming up
+//     to the player's room;
 //   - "begin A|B N": open the first of these loops on offer and make N
 //     moves, leaving it under way (for changing the subject);
 //   - "with keeper" and "with them": talk to the night place's keeper from
@@ -130,7 +131,7 @@ var talkScenes = []talkScene{
 		[]string{"scenes full", "talk", "say ~greet/", "talk", "open flirt|tale|plan 3", "talk", "say ~close/play-ask", "talk", "say ~close/ask", "talk", "say ~close/stay", "talk", "say ~close/check", "talk", "say ~close/stay", "talk", "say? ~close/full", "talk", "say? ~close/stay", "talk", "say? ~close/stay", "talk", "say? ~close/stay", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "end", "bye"}, []string{"kink"}, 0},
 	{"xxx-a-night-out", "A night out", 21,
 		simulation.TalkStage{Where: "inn", Free: true, Fancy: true, FancyIfAny: true, Liking: 7, Trust: 6, Drawn: 8, Mood: 2, Player: simulation.Nature{Outgoing: 8}, Them: simulation.Nature{Outgoing: 8}, Past: []string{simulation.PastComic}},
-		[]string{"scenes full", "listen", "with keeper", "talk", "say ~greet/", "talk", "say? ~personal/night-door/busy", "talk", "say? ~personal/night-door/who", "end", "with them", "talk", "say ~greet/", "talk", "say? ~personal/thread/", "talk", "say? ~personal/night-music", "talk", "say? ~joke/", "talk", "open tale|catch|plan 3", "talk", "say? ~personal/night-dance", "talk", "say? ~ask/news/", "talk", "open flirt|tease|plan 3", "activity room", "talk", "say? ~close/room-ask", "talk", "say? ~close/ask", "talk", "say? ~close/stay", "talk", "say? ~close/stay", "talk", "say? ~close/stay", "talk", "say? ~close/stay", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "end", "bye"}, []string{"clubs"}, 0},
+		[]string{"scenes full", "listen", "with keeper", "talk", "say ~greet/", "talk", "say? ~personal/night-door/busy", "talk", "say? ~personal/night-door/who", "end", "with them", "talk", "say ~greet/", "talk", "say? ~personal/thread/", "talk", "say? ~personal/night-music", "talk", "say? ~joke/", "talk", "open tale|catch|plan 3", "talk", "say? ~personal/night-dance", "talk", "say? ~ask/news/", "talk", "open flirt|tease|plan 3", "activity room", "talk", "say? ~close/room-ask", "if-upstairs wait 5;walk to {them};go up;walk to {them}", "talk", "say? ~close/ask", "talk", "say? ~close/stay", "talk", "say? ~close/stay", "talk", "say? ~close/stay", "talk", "say? ~close/stay", "talk", "say? ~personal/loop/bye/open", "loop bye 2", "end", "bye"}, []string{"clubs"}, 0},
 	// From six, before the act: it goes on between half six and half seven.
 	{"xxx-the-show", "A night at the show", 18,
 		simulation.TalkStage{Where: "stage", Free: true, Liking: 6, Mood: 1, Them: simulation.Nature{Outgoing: 7}},
@@ -206,6 +207,7 @@ type scriptReader struct {
 	line     *strings.Reader
 	choices  func() []simulation.DialogueChoice // What the player could say to them now, from the simulation.
 	promised func() bool                        // Whether the player holds a promise to meet them, as the player knows.
+	upstairs func() bool                        // Whether they said yes to coming up to the player's room.
 	retry    *simulation.DialogueChoice         // The line being reached, to look for in the whole menu if it isn't shown.
 	waited   int                                // Waits an "until" step has taken.
 	walks    int                                // Times the player walked over to them, there and then out of reach.
@@ -466,6 +468,11 @@ func (r *scriptReader) nextLine() string {
 			r.choices()
 		}
 		return "talk to " + r.name
+	case strings.HasPrefix(step, "if-upstairs "): // These steps, ";" between them, only if they said yes to coming up.
+		if r.upstairs != nil && r.upstairs() {
+			r.steps = append(strings.Split(strings.TrimPrefix(step, "if-upstairs "), ";"), r.steps...)
+		}
+		return r.nextLine()
 	case strings.HasPrefix(step, "if-promised "): // These steps, ";" between them, only if a meeting was promised.
 		if r.promised != nil && r.promised() {
 			r.steps = append(strings.Split(strings.TrimPrefix(step, "if-promised "), ";"), r.steps...)
@@ -715,6 +722,7 @@ func playTalkScene(sc talkScene, seed int64, adultDir string) (string, error) {
 				in.keeper = town.Entities[staged.Keeper].Name
 			}
 		}
+		in.upstairs = func() bool { return c.Town().RoomWith(player) == staged.With }
 		target := staged.With
 		in.talkTo = func(keeper bool) {
 			target = staged.With
