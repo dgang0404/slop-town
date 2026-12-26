@@ -50,10 +50,11 @@ func (b *Town) nightFloor(id, other string) (*Business, bool) {
 	return bz, true
 }
 
-// keeperOf reports whether id keeps this night place and is on shift.
+// keeperOf reports whether id keeps this night place and is there, awake,
+// while it's open.
 func (b *Town) keeperOf(id string, bz *Business) bool {
-	w := b.workplaceOf(id)
-	return w != nil && w.FloorID == bz.FloorID && b.onShift(id)
+	w, e := b.workplaceOf(id), b.Entities[id]
+	return w != nil && w.FloorID == bz.FloorID && e.aware() && e.Placement.Cell.FloorID == bz.FloorID && b.openAt(bz, b.now)
 }
 
 // bandPlaying is whether a band plays at this place tonight, now: most

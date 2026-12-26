@@ -94,3 +94,54 @@ func TestTalkOnANightOut(t *testing.T) {
 	}
 	t.Fatal("no town with a night place")
 }
+
+// The keeper of a night place, there while it's open, is asked about the
+// night, not to dance.
+func TestTheKeeperIsAskedAboutTheNight(t *testing.T) {
+	words := map[string]string{}
+	for _, id := range nightTalkIDs {
+		words[id] = "a " + strings.TrimPrefix(id, "words-") + " {who}"
+	}
+	c, err := ComposeContent([]Pack{{
+		Ref:    PackRef{"night-pack", 1},
+		Themes: []string{ThemeCloseCompany, ThemeNightPlaces},
+		Businesses: &ListEdit[BusinessKind]{Entries: []BusinessKind{
+			{ID: "club", Name: "club", Job: "steward", Opens: 17, Closes: 22},
+		}},
+		Lines: words,
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for seed := int64(1); seed <= 30; seed++ {
+		b := townWith(t, seed, TownLarge, 0, -1, c).town
+		b.now = tickAt(1, 20*60)
+		for i := range b.Businesses {
+			bz := &b.Businesses[i]
+			if !nightKind(bz.Kind) {
+				continue
+			}
+			for _, keeper := range b.sortedActors() {
+				if w := b.workplaceOf(keeper); w == nil || w.FloorID != bz.FloorID {
+					continue
+				}
+				player := b.playerID()
+				for _, id := range []string{player, keeper} {
+					e := b.Entities[id]
+					e.Asleep, e.Placement = false, Placement{Cell: bz.Entry}
+					b.Entities[id] = e
+				}
+				got := b.nightTalkChoices(player, keeper)
+				if len(got) != 2 || !strings.HasPrefix(got[0].Line.Topic, doorTopic) || b.actOf(got[0].Line).key != "ask" {
+					t.Fatalf("the keeper, asked: %+v", got)
+				}
+				x := b.nightTalk(player, keeper, got[1]).payload.Dialogue
+				if x.Reply == "" {
+					t.Fatal("asked who's in, no answer")
+				}
+				return
+			}
+		}
+	}
+	t.Fatal("no night place with a keeper")
+}
