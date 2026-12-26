@@ -143,13 +143,17 @@ func TestASlowHourAndADropIn(t *testing.T) {
 	if !b.slowHour(bz) {
 		t.Fatal("a shop with only its workers in isn't slow")
 	}
-	a, z := groups[floor][0], b.TownsfolkID(1)
-	if z == a {
-		z = b.TownsfolkID(2)
+	a, z, warmed := groups[floor][0], "", false
+	withTraits(b, a, func(e *SpatialEntity) { e.SocialWear = 0 }) // Fresh: a worn-out worker warms to nobody (emotional_endurance.go).
+	for n := 1; n <= 8 && !warmed; n++ { // Some pairs clash, and warm by half steps (kinship.go).
+		if z = b.TownsfolkID(n); z == a {
+			continue
+		}
+		before := b.Entities[a].Affection[z]
+		b.applyShiftMoment(ShiftMoment{Kind: "chat", A: a, B: z, Floor: floor}, b.now)
+		warmed = b.Entities[a].Affection[z] > before
 	}
-	before := b.Entities[a].Affection[z]
-	b.applyShiftMoment(ShiftMoment{Kind: "chat", A: a, B: z, Floor: floor}, b.now)
-	if b.Entities[a].Affection[z] <= before {
+	if !warmed {
 		t.Fatal("a chat warms nobody")
 	}
 	if line := b.shiftLine(ShiftMoment{Kind: "chat", A: a, B: z, Floor: floor}, ""); strings.Contains(line, "{") || !strings.Contains(line, "get talking about") {

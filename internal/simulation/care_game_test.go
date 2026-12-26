@@ -56,14 +56,16 @@ func TestTreatingIsAGame(t *testing.T) {
 		for i := 0; i < 20 && r.kind == "actor_waited"; i++ {
 			q := b.Entities[nurse].Choice
 			move := "up"
-			if play == "well" {
-				g, key := q.Game, jobGameKey(nurse, q)
-				d, best := b.jobDrift(key, g.Step), 99
-				for _, m := range []string{"up", "down", "hold"} {
-					v := map[string]int{"up": jobNudge, "down": -jobNudge, "hold": 0}[m]
-					if off := abs(g.Level + v + d - jobLine/2); off < best {
-						best, move = off, m
-					}
+			g, key := q.Game, jobGameKey(nurse, q)
+			d, best := b.jobDrift(key, g.Step), 99
+			if play == "badly" {
+				best = -1
+			}
+			for _, m := range []string{"up", "down", "hold"} {
+				v := map[string]int{"up": jobNudge, "down": -jobNudge, "hold": 0}[m]
+				off := abs(g.Level + v + d - jobLine/2)
+				if play == "well" && off < best || play == "badly" && off > best { // The best move each time, or the worst.
+					best, move = off, m
 				}
 			}
 			r, f = b.careAction(nurse, move)

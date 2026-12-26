@@ -48,8 +48,8 @@ func (b *Town) trailSiteCount() int {
 // more of them, each kept by a grown townsperson with no other work. They
 // leave at least half of those with no work free.
 func (b *Town) addTrailSites() error {
-	if b.ClosedIn == nil || !b.sized() || b.Town == "" {
-		return nil
+	if b.ClosedIn == nil || !b.sized() || !b.bigTown() {
+		return nil // A big town's: a smaller one needs its few free hands.
 	}
 	var kinds []BusinessKind
 	for _, id := range b.ClosedIn.Sites {
