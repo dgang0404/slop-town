@@ -1491,6 +1491,8 @@ CREATE TABLE command_hint (
  hint TEXT NOT NULL
 ) WITHOUT ROWID;
 INSERT INTO command_hint(prefix, hint) VALUES
+ ('noticed','list everyone you noticed on your last walk or wait'),
+ ('sights','list everyone you noticed on your last walk or wait'),
  ('go north','walk one square north'),
  ('go south','walk one square south'),
  ('go east','walk one square east'),
@@ -1826,7 +1828,7 @@ INSERT INTO pattern VALUES
  ('terminal-carry-others','You see {names} carrying something.'),
  ('terminal-practising','{names} practising {hobby}'),
  ('terminal-hobbies','You see {list}.'),
- ('terminal-open-notices','Type “sights {number}” for the full list.'),
+ ('terminal-open-notices','Type “noticed” for everyone you noticed.'),
  ('terminal-no-notices','There is no sightings list with that number here.');
 
 INSERT INTO pattern VALUES

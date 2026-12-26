@@ -32,7 +32,7 @@ func TestAWalkIsOneSummary(t *testing.T) {
 	f.walk(&out, []string{lines[2], "The wind gets up.", "Ana Shah is red in the face.", "Omar Shah frowns."}, noticed, names, faces, nil, false, false, plain)
 	f.walk(&out, []string{lines[3], "You reach the café."}, noticed, names, faces, nil, false, true, plain)
 	want := "You walk toward the café.\nThe wind gets up.\n" +
-		"On the way you notice 4 people, Wei Novak, the baker, and Kenji Wong among them. Type “sights 1” for the full list.\n" +
+		"On the way you notice 4 people, Wei Novak, the baker, and Kenji Wong among them. Type “noticed” for everyone you noticed.\n" +
 		"The baker's jaw is set. Ana Shah is red in the face.\nYou reach the café.\n"
 	if got := out.String(); got != want {
 		t.Fatal(got)
@@ -46,7 +46,7 @@ func TestAWalkIsOneSummary(t *testing.T) {
 	f.walk(&out, lines[:2], noticed, names, faces, nil, true, false, plain)
 	f.walk(&out, nil, noticed, names, faces, nil, false, true, plain)
 	f.walk(&out, []string{lines[1], "The baker's jaw is set."}, noticed, names, faces, nil, true, true, plain)
-	want = "On the way you notice Wei Novak and the baker. Type “sights 2” for the full list.\n" + lines[1] + " The baker's jaw is set.\n"
+	want = "On the way you notice Wei Novak and the baker. Type “noticed” for everyone you noticed.\n" + lines[1] + " The baker's jaw is set.\n"
 	if got := out.String(); got != want {
 		t.Fatal(got)
 	}
@@ -59,6 +59,10 @@ func TestAWalkIsOneSummary(t *testing.T) {
 	}
 	if f.open(&out, "talk to Wei") || !f.open(&out, "sights 0") {
 		t.Fatal("command handling")
+	}	// “noticed” alone opens the latest list, with no number to puzzle over.
+	out.Reset()
+	if !f.open(&out, "noticed") || out.String() != lines[1]+" The baker's jaw is set.\n" {
+		t.Fatal(out.String())
 	}
 }
 
@@ -101,7 +105,7 @@ func TestABusyWaitIsOneSummary(t *testing.T) {
 	wait(back, "\x1b[1mBen passes close by.\x1b[0m", "Cai goes by within arm’s reach.", "Familiar face: Ben (the cobbler).")
 	wait("Cai's jaw is set.", "Dev frowns.", "Eli frowns.", "The kettle boils over.")
 	f.flush()
-	want := "While you wait, you notice 9 people, Ana, Ben, and Cai among them. Type “sights 1” for the full list.\n" +
+	want := "While you wait, you notice 9 people, Ana, Ben, and Cai among them. Type “noticed” for everyone you noticed.\n" +
 		"Cai's jaw is set. Dev frowns.\nThe kettle boils over.\n"
 	if got := out.String(); got != want {
 		t.Fatal(got)
@@ -130,7 +134,7 @@ func TestAWaitIndoorsTellsEachFaceOnce(t *testing.T) {
 	}
 	wait("It is one now.")
 	f.flush()
-	if want := "While you wait, you notice 4 people, Cai, Dev, and Eli among them. Type “sights 1” for the full list.\nIt is one now.\n"; out.String() != want {
+	if want := "While you wait, you notice 4 people, Cai, Dev, and Eli among them. Type “noticed” for everyone you noticed.\nIt is one now.\n"; out.String() != want {
 		t.Fatal(out.String())
 	}
 }
@@ -179,7 +183,7 @@ func TestASoundThatGoesOnIsToldOnce(t *testing.T) {
 	}
 }
 
-// A bare number typed straight after a walk that offered “sights N” opens
+// A bare number typed straight after a walk that offered “noticed” opens
 // that list; typed later, after something else, it's left for the commands
 // (owner, 23 December 2026: typed 1 and got "I don't understand").
 func TestABareNumberOpensTheSightsJustOffered(t *testing.T) {
@@ -193,7 +197,7 @@ func TestABareNumberOpensTheSightsJustOffered(t *testing.T) {
 		noticed[line], names[line] = true, who
 	}
 	f.walk(&out, lines, noticed, names, nil, nil, true, true, plain)
-	if !strings.Contains(out.String(), "“sights 1”") {
+	if !strings.Contains(out.String(), "“noticed”") {
 		t.Fatal(out.String())
 	}
 	out.Reset()

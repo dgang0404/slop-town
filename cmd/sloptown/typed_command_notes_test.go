@@ -161,6 +161,8 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"tips",
 		"slots",
 		"text",
+		"noticed",
+		"sights 1",
 	} {
 		if noted(command, "") == command {
 			t.Errorf("%q has no note on easy", command)

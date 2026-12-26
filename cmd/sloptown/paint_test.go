@@ -17,11 +17,11 @@ func TestPaintKeepsTheWords(t *testing.T) {
 	on := &paints{on: true}
 	w := withProperNames(withPaint(&out, on, []string{"Ana Kim", "Ben-Li Osei"}), []string{"Ana Kim", "Ben-Li Osei"})
 	for line, want := range map[string]string{
-		"Hello Ana Kim's friend, the Ben-Li Osei.":    "Hello " + paint(paintWho, "Ana Kim") + "'s friend, " + paint(paintWho, "Ben-Li Osei") + ".",
-		"\x1b[1mAna Kim comes back.\x1b[0m":           "\x1b[1m" + paint(paintWho, "Ana Kim") + " comes back.\x1b[0m",
-		"  • \x1b[2mTo the north:\x1b[22m Ana Kim.":   "  • " + paint(paintWhere, "To the north:") + " " + paint(paintWho, "Ana Kim") + ".",
-		"Ana Kim says, “Is Ana Kim here?”":            paint(paintWho, "Ana Kim") + " says, " + paint(paintSaid, "“Is Ana Kim here?”"),
-		"Type “sights 1” for the full list.":          "Type " + paint(paintType, "“sights 1”") + " for the full list.",
+		"Hello Ana Kim's friend, the Ben-Li Osei.":  "Hello " + paint(paintWho, "Ana Kim") + "'s friend, " + paint(paintWho, "Ben-Li Osei") + ".",
+		"\x1b[1mAna Kim comes back.\x1b[0m":         "\x1b[1m" + paint(paintWho, "Ana Kim") + " comes back.\x1b[0m",
+		"  • \x1b[2mTo the north:\x1b[22m Ana Kim.": "  • " + paint(paintWhere, "To the north:") + " " + paint(paintWho, "Ana Kim") + ".",
+		"Ana Kim says, “Is Ana Kim here?”":          paint(paintWho, "Ana Kim") + " says, " + paint(paintSaid, "“Is Ana Kim here?”"),
+		"Type “noticed” for everyone you noticed.":  "Type " + paint(paintType, "“noticed”") + " for everyone you noticed.",
 		"  2. Hello.":                                 paint(paintType, "  2. ") + "Hello.",
 		"> go home":                                   paint(paintType, "> go home"),
 		"You stop waiting. It rains.":                 paint(paintStop, "You stop waiting.") + " It rains.",

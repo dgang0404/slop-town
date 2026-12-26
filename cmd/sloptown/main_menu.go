@@ -3,7 +3,6 @@ package main
 
 import (
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -44,8 +43,8 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		quick(opens("How to play", "new here? start with this", howToMenu())))
 	look := []menuChoice{explained("look", "look", "describe where you are and who is here")}
 	if s.narrator != nil && s.narrator.notices != nil {
-		if n := len(s.narrator.notices.lists); n > 0 {
-			look = append(look, explained("Who you noticed last", "sights "+strconv.Itoa(n), "everyone from your last walk or wait, by name"))
+		if len(s.narrator.notices.lists) > 0 {
+			look = append(look, explained("Who you noticed last", "noticed", "everyone from your last walk or wait, by name"))
 		}
 	}
 	out = append(out, opens("Look around", "where you are, and the town map", append(look, withoutNear(observationMenu(scene, options), out)...)))

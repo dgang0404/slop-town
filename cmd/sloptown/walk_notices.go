@@ -17,7 +17,7 @@ import (
 // list stays available while the player scrolls back through this session.
 type walkNotices struct {
 	interactive bool
-	offered     bool // The last line printed offered “sights N”, so a bare number opens it.
+	offered     bool // The last line printed offered “noticed”, so a bare number opens it.
 	out         io.Writer
 	pending     []string
 	names       []string // Who each pending notice is about.
@@ -389,7 +389,16 @@ func (f *walkNotices) open(out io.Writer, line string) bool {
 	}
 	offered := f.offered
 	f.offered = false
+	// “noticed” opens the latest list, and “noticed N”, or “sights N” as
+	// before, an earlier one (owner, 26 December 2026: “sights 1” left them
+	// wondering what the number was for).
 	value, ok := strings.CutPrefix(line, "sights ")
+	if !ok {
+		value, ok = strings.CutPrefix(line, "noticed ")
+	}
+	if line == "noticed" {
+		value, ok = strconv.Itoa(len(f.lists)), true
+	}
 	if !ok {
 		if _, err := strconv.Atoi(line); err != nil || !offered {
 			return false

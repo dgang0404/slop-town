@@ -31,7 +31,7 @@ func TestHobbiesOnAWalkAreToldTogether(t *testing.T) {
 	b, carve := seenDoing(doingHobby, "whittling", "Gus")
 	f.walk(&out, append([]string{"You set off."}, a...), nil, nil, nil, dance, true, false, plain)
 	f.walk(&out, append(b, "You reach the café."), nil, nil, nil, carve, false, true, plain)
-	want := "You set off.\nYou see Ana, Ben, Cai, and three others practising dancing; Gus practising whittling. Type “sights 1” for the full list.\nYou reach the café.\n"
+	want := "You set off.\nYou see Ana, Ben, Cai, and three others practising dancing; Gus practising whittling. Type “noticed” for everyone you noticed.\nYou reach the café.\n"
 	if out.String() != want {
 		t.Fatal(out.String())
 	}
@@ -76,7 +76,7 @@ func TestDoingsOnAWaitAreToldTogether(t *testing.T) {
 		wait(carries, carrying)
 		wait([]string{"It is noon now."}, nil)
 		f.flush()
-		names, hint := "Ana, Ben, Cai, and three others", " Type “sights 1” for the full list."
+		names, hint := "Ana, Ben, Cai, and three others", " Type “noticed” for everyone you noticed."
 		if !interactive {
 			names, hint = "Ana, Ben, Cai, Dev, Eli, and Fay", ""
 		}
