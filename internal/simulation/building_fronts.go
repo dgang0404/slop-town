@@ -53,6 +53,22 @@ func (v *SquareView) addBuildings(b *Town, actorID string, at CellPosition) {
 	inGrid := func(c CellPosition) bool {
 		return c.Y >= 0 && c.X >= 0 && c.Y < len(v.Squares) && c.X < len(v.Squares[c.Y])
 	}
+	put := func(c CellPosition, seen ObservedBuilding) {
+		if !inGrid(c) {
+			if !slices.ContainsFunc(v.Beyond, func(o BeyondBuilding) bool { return o.X == c.X && o.Y == c.Y }) {
+				v.Beyond = append(v.Beyond, BeyondBuilding{X: c.X, Y: c.Y, ObservedBuilding: seen})
+			}
+		} else if !b.isFloorCell(c) && v.Squares[c.Y][c.X].Building == nil {
+			v.Squares[c.Y][c.X].Building = &seen
+		}
+	}
+	// Every front first: on a bend, a neighbour's side would cover it.
+	type sight struct {
+		door CellPosition
+		back Direction
+		seen ObservedBuilding
+	}
+	var sights []sight
 	for _, id := range b.frontDoors() {
 		e, ok := b.Entities[id]
 		door := e.Placement.Cell
@@ -64,22 +80,18 @@ func (v *SquareView) addBuildings(b *Town, actorID string, at CellPosition) {
 			continue
 		}
 		kind, name := b.buildingOf(actorID, id)
-		across := map[Direction][2]Direction{North: {East, West}, South: {East, West}, East: {North, South}, West: {North, South}}[back]
-		row := door
-		for depth := 1; depth <= buildingDepth; depth++ {
-			row, _ = row.neighbor(back)
-			for i, c := range []CellPosition{row, step(row, across[0]), step(row, across[1])} {
-				seen := ObservedBuilding{Door: id, Kind: kind, Name: name, Front: depth == 1 && i == 0}
-				if !inGrid(c) {
-					if !slices.ContainsFunc(v.Beyond, func(o BeyondBuilding) bool { return o.X == c.X && o.Y == c.Y }) {
-						v.Beyond = append(v.Beyond, BeyondBuilding{X: c.X, Y: c.Y, ObservedBuilding: seen})
-					}
-					continue
-				}
-				if b.isFloorCell(c) || v.Squares[c.Y][c.X].Building != nil {
-					continue
-				}
-				v.Squares[c.Y][c.X].Building = &seen
+		seen := ObservedBuilding{Door: id, Kind: kind, Name: name}
+		sights = append(sights, sight{door, back, seen})
+		seen.Front = true
+		put(step(door, back), seen)
+	}
+	for _, s := range sights {
+		across := map[Direction][2]Direction{North: {East, West}, South: {East, West}, East: {North, South}, West: {North, South}}[s.back]
+		row := s.door
+		for range buildingDepth {
+			row = step(row, s.back)
+			for _, c := range []CellPosition{row, step(row, across[0]), step(row, across[1])} {
+				put(c, s.seen) // Its front is taken already.
 			}
 		}
 	}
