@@ -1134,7 +1134,14 @@ actDialog.onclose = () => {
 function showMenu() {
   if (!actDialog.open) actDialog.showModal();
   const terminal = el("terminal");
+  el("act-close").textContent = "Close";
+  el("act-close").title = "Close the menu (Esc)";
   if (!matchMedia("(min-width: 901px)").matches || terminal.hidden || !terminal.offsetWidth) return;
+  // In the terminal's box, the way back says where it goes (owner, 26
+  // December 2026: no way to flip back was plain). Commands or E bring the
+  // menu again.
+  el("act-close").textContent = "Back to the terminal";
+  el("act-close").title = "Back to the terminal (Esc). Commands or E opens the menu again.";
   const r = terminal.getBoundingClientRect();
   Object.assign(actDialog.style, {position: "fixed", margin: "0", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", maxWidth: "none", maxHeight: r.height + "px", boxSizing: "border-box"});
   document.querySelector("main").classList.add("menu-in-terminal");
