@@ -9,34 +9,17 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-// From hard up every command is typed in full; a kinda level keeps the quick
-// commands and otherwise plays as its plain level. Easy and medium keep them.
-func TestKindaKeepsTheQuickCommands(t *testing.T) {
-	for level, quick := range map[string]bool{
-		"easy": true, "medium": true, "hard": false, "kinda-hard": true,
-		"super-duper-hard": false, "kinda-super-duper-hard": true,
-	} {
+// The quick commands, n, s, e, w and l, work on every level (owner,
+// 26 December 2026: easy to do things even on hard). A kinda level is still
+// named as one.
+func TestQuickCommandsOnEveryLevel(t *testing.T) {
+	for _, level := range []string{"easy", "medium", "hard", "kinda-hard", "super-duper-hard", "kinda-super-duper-hard"} {
 		out := playSave(t, filepath.Join(t.TempDir(), level+".sqlite"), "s\nl\ndifficulty\n", "-seed", "1", "-difficulty", level)
-		// On a timed level a refused shortcut is spent as a wait.
-		blocked := strings.Contains(out, curled(typeInFullMessage)) || strings.Contains(out, "That isn’t something you can do, so you wait.")
-		if blocked == quick {
-			t.Fatal(level, out)
-		}
-		if strings.Contains(out, "Type every command in full") == quick {
+		if strings.Contains(out, "type commands in full") || strings.Contains(out, "That isn’t something you can do, so you wait.") || strings.Contains(out, "Type every command in full") {
 			t.Fatal(level, out)
 		}
 		if strings.HasPrefix(level, "kinda-") && !strings.Contains(out, "Difficulty: kinda "+strings.ReplaceAll(strings.TrimPrefix(level, "kinda-"), "-", " ")+".") {
 			t.Fatal(level, out)
-		}
-	}
-	// Full words always work.
-	out := playSave(t, filepath.Join(t.TempDir(), "words.sqlite"), "south\nlook\n", "-seed", "1", "-difficulty", "hard")
-	if strings.Contains(out, curled(typeInFullMessage)) {
-		t.Fatal(out)
-	}
-	for line, want := range map[string]bool{"n": true, "go w": true, "l": true, "north": false, "look": false, "take spoon": false, "walk to s": false} {
-		if shortcut(line) != want {
-			t.Fatal(line)
 		}
 	}
 }

@@ -49,11 +49,6 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 		} else {
 			fmt.Fprintf(out, "Difficulty: %s. You can keep copies of this save with save as NAME and go back to one later.\n", name)
 		}
-		if !scene.QuickCommands {
-			fmt.Fprintln(out, "Type every command in full: there are no one-letter directions. The arrow-key menu of choices is still there.")
-		} else if noTakeBacks {
-			fmt.Fprintln(out, "On a kinda level you keep the quick commands.")
-		}
 		if len(scene.Mods) > 0 {
 			var mods []string
 			for _, m := range scene.Mods {

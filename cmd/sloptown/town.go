@@ -55,7 +55,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		style = value
 		return nil
 	})
-	difficulty := flags.String("difficulty", simulation.Medium, "easy, medium, hard, super-hard, super-duper-hard, super-duper-duper-hard or super-duper-duper-duper-hard, when creating a new timeline; from hard there are no take-backs and every command is typed in full, unless you put kinda- in front (kinda-hard) to keep the quick commands, and from super-hard each prompt has a real-time limit")
+	difficulty := flags.String("difficulty", simulation.Medium, "easy, medium, hard, super-hard, super-duper-hard, super-duper-duper-hard or super-duper-duper-duper-hard, when creating a new timeline; from hard there are no take-backs, and from super-hard each prompt has a real-time limit")
 	background := flags.String("background", "", "who you are when making a new timeline: drifter, local, newcomer, traveler or visitor; the seed picks if not given")
 	reason := flags.String("reason", "", "why you're in town when making a new timeline: family, fresh-start, letter, passing-through, quiet or work, or for a local born-here or back-home; the seed picks if not given")
 	var mods, you []string
@@ -417,7 +417,6 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	session.words = wordsFor(scene.WordDraw)
 	session.words.QuickGreetings = scene.QuickGreetings
 	session.responseLimit = responseLimit(scene.Difficulty)
-	session.typeInFull = !scene.QuickCommands
 	session.oneFree = simulation.NoTakeBacks(scene.Difficulty)
 	if session.responseLimit > 0 {
 		session.clear = clearScreen(stdout)

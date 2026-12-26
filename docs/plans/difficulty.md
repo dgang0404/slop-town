@@ -317,6 +317,8 @@ Results:
 
 The `go test ./...` suite and the seed-42 smoke command passed for this step. The smoke hash repeated unchanged.
 
+**Changed on 26 December 2026: the quick commands on every level.** The owner, by the question tool: "Drop it: short forms on all", with the rule that doing things should be super easy on every difficulty, hard included, and that players should never be annoyed. So `n`, `s`, `e`, `w` and `l` now work on every level, and nothing is refused as a shortcut. `difficulty` no longer says to type in full. Kinda levels are still named and saved as before. Test: [TestQuickCommandsOnEveryLevel](../../cmd/sloptown/kinda_test.go), where `s` and `l` work on easy, medium, hard, kinda hard, super duper hard and kinda super duper hard.
+
 ## The owner's answers (14 December 2026)
 
 Question 3, the timer and free commands: there's no journal hack, and looks can't be stacked.
