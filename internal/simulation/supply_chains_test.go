@@ -351,20 +351,29 @@ func TestSupplyLinksAsData(t *testing.T) {
 	if len(chains) == 0 {
 		t.Fatal("no chains to start from")
 	}
-	// Turn the first chain round: its customer now supplies its supplier.
-	from, to := chains[0].customer, base.businessOn(chains[0].supplier.floor)
-	if to == nil || len(from.Helpers) == 0 {
-		t.Skip("the first chain isn't between two businesses with helpers")
+	// Turn a chain round: its customer now supplies its supplier. The first
+	// few are tried, since some pairs turned round share no open hours, as a
+	// pub supplying a fishmonger that has shut before it opens.
+	var from, to *Business
+	var c *Coordinator
+	var got []supplyChain
+	for _, ch := range chains[:min(6, len(chains))] {
+		from, to = ch.customer, base.businessOn(ch.supplier.floor)
+		if to == nil || len(from.Helpers) == 0 {
+			continue
+		}
+		link := SupplyLink{ID: "turned-round", Customer: to.Kind, Supplier: from.Kind, Goods: "crate of oddments"}
+		lists, err := ComposeContent([]Pack{{Ref: PackRef{"links", 1}, SupplyLinks: &ListEdit[SupplyLink]{Mode: ListReplace, Entries: []SupplyLink{link}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		c = townWith(t, 42, TownLarge, 0, -1, lists)
+		if got = c.town.supplyChainsOn(1); len(got) > 0 {
+			break
+		}
 	}
-	link := SupplyLink{ID: "turned-round", Customer: to.Kind, Supplier: from.Kind, Goods: "crate of oddments"}
-	lists, err := ComposeContent([]Pack{{Ref: PackRef{"links", 1}, SupplyLinks: &ListEdit[SupplyLink]{Mode: ListReplace, Entries: []SupplyLink{link}}}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	c := townWith(t, 42, TownLarge, 0, -1, lists)
-	got := c.town.supplyChainsOn(1)
 	if len(got) == 0 {
-		t.Fatal("the pack's link made no chain")
+		t.Fatal("no pack's link made a chain")
 	}
 	for _, ch := range got {
 		if ch.customer.Kind != to.Kind || ch.supplier.kind != from.Kind || ch.goods != "crate of oddments" {
