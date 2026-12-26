@@ -99,7 +99,7 @@ func (b *Town) hobbyWhen(now, meet int64) string {
 	if m < 0 {
 		return "later"
 	}
-	when := fmt.Sprintf("%d:%02d", m/60, m%60)
+	when := b.spokenClock(m) // As people say it: "half past two" (spoken_time.go).
 	if townDay(meet) != townDay(now) {
 		return "tomorrow at " + when
 	}

@@ -132,3 +132,29 @@ Step 10 doesn't end with the first read. It runs as a loop: the owner reads the 
   - **Left as they are:** on seed 101 agreed play stops at the check-in ("Let's stop."), as it should; seed 7's pair talk once and then one walks off; seed 7's quieter townsfolk keep its warning, promise and show scenes short; on seeds 42 and 101 nobody at the inn could be fancied, so the night out asks nobody up.
   - **Still to say from the menu:** how you feel unasked; Refuse, Change the subject and End the talk as acts; agreeing or disagreeing about anything but a person; thanks for a hand, a gift or comfort. Also: the show is talked over in one exchange, and the clubs pack has no dancing, music or door talk.
   - **Tests:** the full short tests (`./internal/simulation ./cmd/sloptown ./internal/storage/... ./internal/content/... ./cmd/packcheck`) pass at `09fe606e`. No failures needed a rerun.
+- **Round 5 printed, 25 December 2026.** 27 scenes × seeds 42, 7 and 101 (81 files: round 4's 21 and six new ones for the new acts, the six xxx- scenes included), in `outputs/talk-printouts/round-5/` with a README of what changed since round 4. Made from `talk-loop` at `a74cb69b`.
+  - **Still to say from round 4, now on the menu:** **Refuse…**, **Change the subject…** and **End the talk…** as acts of their own, for townsfolk too (`915e3e9d`); how you feel, said unasked, and thanks for a hand, a gift or comfort (`e8ae2d09`); **Agree…** and **Disagree…** about the council's matter, the town and a rumour (`608afa80`, `08d8d745`), which townsfolk use as the player does (`4befb68c`); the show talked over in turns (`3b8be73f`); the clubs pack's dancing, band and talk at the door (`5f002467`). Staging can set the player's mood, an ask waiting for an answer and a kindness done, and brings someone to fancy into the inn when nobody there could be (`53340baa`); the printouts have scenes for the new acts (`4a97fe5a`).
+  - **Read line by line, and fixed:** "crying my eyes out" (`be1debf5`); a kindness thanked as "earlier" moments after it (`d52e65db`); news asked for with verbs that don't ask for news, "What have you met?" (`8edaf34a`, `6a8f8fe0`); a private person keeping their news from a trusted friend, much of why seed 7 was quiet (`0f4b3bf3`); the inn's keeper never counted as its keeper (`deb6f226`); "Really good to see you" from someone cool (`bf09b9c6`); a show's best bit naming a moment the act didn't have (`2f9b7363`).
+  - **Left as they are:** on seed 42 a refused tease and a joke that fell flat end the teasing scene after three lines; on seed 101 nobody keeps the inn, so there's no word at the door and no room upstairs.
+  - **Found in the printed files, fixed for round 6:** a goodbye answered with theirs left the talk going (`5bcdec2c`, `15a10e7c`); someone told, as news, of their own check-in with the player (`98dce36b`); someone at mood −3 answering a tale "I'm hooked!" (`15616a28`); seed 7's staged friend didn't know the player to talk to (`136eb7c9`); "Sounds right. Right, the pub it is." (`92037951`); "I can't." to "Can we have a word?" (`22c95ef9`). Also printed: "shy" left what people say (`a74cb69b`), and staging keeps the one you came to see waiting while you ask at the door (`ef710633`), though on seeds 42 and 7 they were still out of sight afterwards and the night out ends after four lines.
+  - **Tests:** the short tests of each package touched passed after each change. The full short tests are recorded under round 6. No failures needed a rerun.
+- **Round 6 printed, 26 December 2026.** The same 27 scenes × seeds 42, 7 and 101 (81 files), in `outputs/talk-printouts/round-6/` with a README of what changed since round 5. Made from `talk-loop` at `63a58995`.
+  - **The owner's read of round 5:** a private evening should talk, not fade to black, and adult talk should loop; every conversation should reach at least 6 on the scale from hard-coded (1) to fully procedural (10). Done:
+    - talk between the steps of a private evening: what each likes, asked and told, with the next step following it; praise; a laugh at a clumsy moment (`4a910978`, `32423968`);
+    - pillow talk as a loop of its own (`4a910978`);
+    - four to six wordings for every grown-up line (`69f0b082`, `a971c431`);
+    - the scene that shows them (`acbb4824`).
+  - **The menus (owner, 26 December 2026):** after Chat, Joke or Tease you stay in that act (`a4c4036a`). Greet hides once you've greeted, until the talk is over (`bcfae140`), and a handshake can still follow (`2a12d2e7`). Empty acts were already hidden. Folding Joke and Tease into Chat is for the owner to decide.
+  - **Read line by line, and fixed:**
+    - a staged old friend greeted as a stranger (`136eb7c9`, `63a58995`);
+    - the night out's keeper now stands beside you (`c4ec8034`);
+    - news of a check-in told to either one of the pair, whoever asked (`a15d8057`);
+    - "I'll be back here at 14:40." now says the time in words (`b9bbf1c6`).
+    - A small-talk test now leaves out pairs out walking together. `08d8d745` exposed a check-in made while walking (`b6280780`).
+  - **Left as they are:**
+    - **Seed 42 teasing:** the pawnshop worker walks back to her post while still stopped to talk. Once she's out of reach, the talk ends. It isn't an ordinary step or event, and the cause isn't found yet.
+    - **Night out on 42 and 7:** the one you came to see has gone, or goes out of sight when the room is taken.
+    - **Private evening:** a townsperson's offer of friendship can break into it.
+    - **Seed 7, of one mind:** still no opinion asks.
+    - **Seed 101:** nobody keeps the inn.
+  - **Tests, 26 December 2026:** `go build ./...` and `go vet ./...` were clean. The full short tests (`go test -short -count=1 ./internal/simulation ./cmd/sloptown ./internal/storage/... ./internal/content/... ./cmd/packcheck`) all passed at `350dbcde`, simulation in 1187 s. No failures needed a rerun.

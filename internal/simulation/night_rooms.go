@@ -135,6 +135,15 @@ func (b *Town) nightRoom(id string) (*Business, NightRoom, bool) {
 	return nil, NightRoom{}, false
 }
 
+// RoomWith is who said yes to coming up to this person's room tonight, if
+// anyone: for the talk printouts, to follow them up (cmd/sloptown).
+func (b *Town) RoomWith(id string) string {
+	if _, r, ok := b.nightRoom(id); ok && r.Who == id {
+		return r.With
+	}
+	return ""
+}
+
 // setNightRoom changes a let room, in a copy of the list.
 func (b *Town) setNightRoom(bz *Business, r NightRoom) {
 	rooms := slices.Clone(bz.Rooms)

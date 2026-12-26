@@ -70,7 +70,28 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		choices = append(choices, c) // A townsperson may say sorry to the player.
 	}
 	choices = append(choices, b.bondChoices(id, other)...)
-	return append(choices, b.jokeChoices(id, other)...)
+	choices = append(choices, b.jokeChoices(id, other)...)
+	if c, ok := b.thankKindChoice(id, other); ok {
+		choices = append(choices, c) // Thanks for a kindness (kindness.go).
+	}
+	if id != b.playerID() { // The player has these in their full menu (dialogue.go); townsfolk say them as social lines.
+		choices = append(choices, b.viewLines(id, other)...)  // Agreeing with a view, or not (views.go).
+		choices = append(choices, b.thankLines(id, other)...) // Thanks for something told (thanks.go).
+	}
+	choices = append(choices, b.nightTalkChoices(id, other)...) // A night out (night_talk.go).
+	choices = append(choices, b.opinionAsks(id, other)...)      // What they make of a matter (opinions.go).
+	feelings := b.feelTellChoices(id, other)                    // How they feel (feelings_told.go).
+	if id != b.playerID() && len(feelings) > 0 {
+		feelings = feelings[:1] // Townsfolk tell the feeling uppermost, and never only that they're all right.
+		if feelings[0].Line.Topic == feelTellTopic+"fine" {
+			feelings = nil
+		}
+	}
+	choices = append(choices, feelings...)
+	if c, ok := b.endTalkChoice(id, other); ok {
+		choices = append(choices, c) // A goodbye (talk_acts.go).
+	}
+	return choices
 }
 
 func (b *Town) residentSocial(id, other string) (DialogueChoice, bool) {
@@ -94,6 +115,12 @@ func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
 }
 
 func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	switch c.Line.Intent { // A townsperson's agreeing or thanks, answered as the player's are (dialogue.go).
+	case agreeViewIntent, disagreeViewIntent:
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.viewReply(other, id, c.Line)})
+	case thankIntent:
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.thankReply(other)})
+	}
 	if strings.HasPrefix(c.Line.Topic, "teach/") || strings.HasPrefix(c.Line.Topic, "decline-lesson/") {
 		return b.answerPupil(id, other, c)
 	}
@@ -117,6 +144,21 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if c.Line.Topic == dishTopic {
 		return b.dishBack(id, other, c) // dish_back.go
+	}
+	if nightTalkLine(c.Line) {
+		return b.nightTalk(id, other, c) // night_talk.go
+	}
+	if opinionAskLine(c.Line) {
+		return b.opinionAsked(id, other, c) // opinions.go
+	}
+	if feelTellLine(c.Line) {
+		return b.feelTell(id, other, c) // feelings_told.go
+	}
+	if thankKindLine(c.Line) {
+		return b.thankKind(id, other, c) // kindness.go
+	}
+	if c.Line.Topic == endTalkTopic {
+		return b.endTalk(id, other, c) // talk_acts.go
 	}
 	if c.Line.Topic == showTalkTopic {
 		return b.showTalk(id, other, c) // show_talk.go

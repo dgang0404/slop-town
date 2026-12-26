@@ -12,6 +12,9 @@ type Bond struct {
 	OpenOut                                                        string `json:",omitempty"` // Someone the agreement ruled out.
 	PlayKind, PlayOut                                              string `json:",omitempty"` // What agreed play settled, and a kind ruled out (agreed_play.go).
 	CloseDay                                                       int64  `json:",omitempty"` // The day of their last private evening: one a day, and none after a stop.
+	Greeted                                                        int64  `json:",omitempty"` // When they last greeted the other in a talk not yet over (talk_acts.go).
+	CloseAt                                                        int64  `json:",omitempty"` // When their last private evening ended, for the talk afterwards (close_talk.go).
+	CloseWent                                                      string `json:",omitempty"` // How it went: close, awkward, flat or stopped.
 	PlayNo                                                         int64  `json:",omitempty"` // The day they said no to agreed play.
 	AtOdds, Separated, Estranged, Former, Jealous                  bool
 	Offer                                                          string
@@ -30,7 +33,15 @@ type Bond struct {
 	ViewOf, ViewKind                                               string `json:",omitempty"` // A view of someone this one was given today, to agree with or not (views.go).
 	ViewDay                                                        int64  `json:",omitempty"`
 	ShowTalked                                                     int64  `json:",omitempty"` // The day of the show they last talked over (show_talk.go).
+	ShowTalkStep                                                   int    `json:",omitempty"` // And how far: the questions asked of it.
 	ThankedFor                                                     uint64 `json:",omitempty"` // The last thing this one told the other that was thanked for (thanks.go).
+	FeltSaid, FeltTold                                             string `json:",omitempty"` // The feeling this one last told the other, and the hard one the other last told this one (feelings_told.go).
+	FeltSaidDay, FeltAt                                            int64  `json:",omitempty"` // The day of the first, the minute of the second.
+	Kindness                                                       string `json:",omitempty"` // The latest kindness the other did this one, not yet thanked (kindness.go).
+	KindAt                                                         int64  `json:",omitempty"` // And its minute.
+	Opinions                                                       string `json:",omitempty"` // What this one asked the other's view of today, "council,town" (opinions.go).
+	OpinionDay                                                     int64  `json:",omitempty"`
+	DanceDay                                                       int64  `json:",omitempty"` // The night this one last asked the other to dance (night_talk.go).
 }
 
 func (b *Town) changeBond(a, z string, change func(*Bond)) {

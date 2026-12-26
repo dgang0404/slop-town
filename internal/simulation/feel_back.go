@@ -28,6 +28,32 @@ var feelBackIDs = []string{"words-feel_back_shaken", "words-feel_back_worn", "wo
 // feelBackTold is the last time someone told this person they were low or
 // worn out, today or yesterday, at least an hour ago and not yet asked after.
 func (b *Town) feelBackTold(id, other string) (NotebookEntry, bool) {
+	told, ok := b.feelBackNoted(id, other)
+	if said, saidOk := b.feelBackSaid(id, other); saidOk && (!ok || said.Tick > told.Tick) {
+		return said, true // Told unasked (feelings_told.go).
+	}
+	return told, ok
+}
+
+// feelBackSaid is a hard feeling the other told this one unasked, today or
+// yesterday, at least an hour ago and not yet asked after.
+func (b *Town) feelBackSaid(id, other string) (NotebookEntry, bool) {
+	r := b.Entities[id].Bonds[other]
+	if r.FeltTold == "" || townDay(r.FeltAt) < townDay(b.now)-1 || b.now-r.FeltAt < feelBackAfter {
+		return NotebookEntry{}, false
+	}
+	if at, asked := b.Entities[id].AskedAfter[other]; asked && at >= r.FeltAt {
+		return NotebookEntry{}, false
+	}
+	cond := shaken
+	if r.FeltTold == "worn" {
+		cond = needsSeat
+	}
+	return NotebookEntry{Tick: r.FeltAt, Subject: other, Action: ActionSpeak, Condition: cond}, true
+}
+
+// feelBackNoted is the same, from what was said when asked.
+func (b *Town) feelBackNoted(id, other string) (NotebookEntry, bool) {
 	entries := b.Notebooks[id]
 	for i := len(entries) - 1; i >= 0; i-- {
 		e := entries[i]

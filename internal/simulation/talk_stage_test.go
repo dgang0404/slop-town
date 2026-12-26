@@ -29,6 +29,9 @@ func TestStagingATalk(t *testing.T) {
 	if _, ok := them.Rows[me]; !ok {
 		t.Fatal("no row")
 	}
+	if !b.knowsGreeting(staged.With, me) || !b.knowsGreeting(me, staged.With) {
+		t.Fatal("staged with feelings for each other, but strangers")
+	}
 	// Strangers have never met: neither greets the other as someone known (dialogue.go), so never "good to see you".
 	met, err := c.StageTalk(TalkStage{Where: PlaceStreet, Strangers: true})
 	if err != nil {
@@ -128,5 +131,33 @@ func TestNamesAreSwapped(t *testing.T) {
 	}
 	if !back || !c.town.introducedTo(me, met.With) {
 		t.Fatal("told the player's name, they didn't give theirs:", r.Message)
+	}
+}
+
+// A scene can set the player's own mood, something they were asked earlier
+// and haven't answered, and a kindness done them earlier; the one staged
+// carries no passing temper from before the scene.
+func TestStagingWhatWasAskedAndDone(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	waitUntilTick(t, c, 360)
+	b := c.town
+	me := b.playerID()
+	staged, err := c.StageTalk(TalkStage{Liking: 7, PlayerMood: -3, Asked: "friend", Kindness: kindGift})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.now = c.clock.Tick()
+	if b.Entities[me].Mood != -3 {
+		t.Fatal("the player's mood", b.Entities[me].Mood)
+	}
+	if them := b.Entities[staged.With]; them.Irritated != 0 || them.Embarrassed != 0 {
+		t.Fatal("staged with a temper from before the scene")
+	}
+	if len(b.answerOffers(me, staged.With)) == 0 {
+		t.Fatal("asked earlier, nothing to answer")
+	}
+	if kind, _, ok := b.kindToThank(me, staged.With); !ok || kind != kindGift {
+		t.Fatal("a gift earlier, nothing to thank them for")
 	}
 }

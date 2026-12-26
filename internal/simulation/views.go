@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import "strings"
+
 // Agree… and Disagree… with someone's view of a person (docs/plans/rich-talk.md,
 // the acts). Asked “What's Oskar Novak like?”, they give their own view:
 // wary of him, fond of him, trusting him, or not knowing him well. The same
@@ -58,6 +60,12 @@ func (b *Town) noteView(event Event) {
 // viewLines are Agree… and Disagree…, when the listener gave a view today.
 func (b *Town) viewLines(speaker, listener string) []DialogueChoice {
 	r := b.Entities[speaker].Bonds[listener]
+	if opinionView(r) {
+		if r.ViewDay != townDay(b.now) || rumourView(r) && (b.Entities[r.ViewOf].Kind != Actor || b.pastTense(r.ViewOf)) {
+			return nil
+		}
+		return b.opinionLines(speaker, listener, r) // A matter, or a rumour (opinions.go).
+	}
 	if r.ViewOf == "" || r.ViewDay != townDay(b.now) || b.Entities[r.ViewOf].Kind != Actor || b.pastTense(r.ViewOf) {
 		return nil
 	}
@@ -89,6 +97,11 @@ func (b *Town) viewReply(listener, speaker string, line SpeechLine) string {
 		return b.fillPhrase("view-agreed-back", "Glad it's not just me.", key)
 	case b.trusts(listener, speaker):
 		return b.fillPhrase("view-disagreed-soft", "Maybe you're right. I hadn't seen it like that.", key)
+	case rumourView(b.Entities[speaker].Bonds[listener]):
+		list := "disagreed_" + strings.ReplaceAll("firm_"+b.Entities[speaker].Bonds[listener].ViewKind, "-", "_")
+		if b.hasWordList(list) {
+			return b.pickWord(list, key["key"]) // A rumour stood by: what they heard, or saw.
+		}
 	}
 	return b.fillPhrase("view-disagreed-firm", "Well, that's how I see it.", key)
 }

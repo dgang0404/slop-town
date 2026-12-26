@@ -82,6 +82,36 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		}
 		return talkActs[4] // Chat.
 	}
+	switch { // Refuse, Change the subject and End the talk (talk_acts.go).
+	case refuses(line):
+		return find("refuse")
+	case changesSubject(line):
+		return find("change")
+	case endsTalk(line):
+		return find("end")
+	case line.Topic == danceTopic:
+		return find("invite") // night_talk.go
+	case strings.HasPrefix(line.Topic, doorTopic):
+		return find("ask")
+	case opinionAskLine(line):
+		return find("ask") // What they make of a matter (opinions.go).
+	case feelTellLine(line):
+		return find("tell") // How they feel (feelings_told.go).
+	case thankKindLine(line):
+		return find("thank") // For a kindness (kindness.go).
+	}
+	if line.Intent == closeIntent {
+		switch line.Topic {
+		case "check", closeLikeAsk:
+			return find("ask") // In a private evening (close_talk.go).
+		case closeLikeTell, closePraise:
+			return find("tell")
+		case closeLaugh:
+			return find("joke")
+		case "stop":
+			return find("refuse")
+		}
+	}
 	switch line.Intent {
 	case "greet", condoleIntent, gravesideIntent:
 		return find("greet")

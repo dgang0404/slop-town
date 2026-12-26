@@ -21,6 +21,8 @@
     "show-badly": "{~bq_act}. {~bq_crowd_badly}",
     "words-bq_act_full": "The gown comes off a hook at a time, then the gloves, finger by finger, and by the last bow there's nothing left on but a pair of tasselled pasties and a grin|The stockings go first, rolled down slow and flicked into the front row, then the corset, laced and unlaced, until only the fans are left between the act and the room|Behind the fans the last of the costume falls away, and the fans keep the room guessing right up to the final beat, when they don't|The tassels start turning, one way and then the other, to a roar that drowns out the band|Bare but for feathers and a string of pearls, the act takes a slow turn of the stage, and makes a point of meeting every eye|A champagne glass, a silk robe, and a very long stretch on the chaise: by the time the robe slips, nobody in the room is breathing",
     "show-well-full": "{~bq_act_full}. {~bq_crowd_well}",
-    "show-badly-full": "{~bq_act_full}. {~bq_crowd_badly}"
+    "show-badly-full": "{~bq_act_full}. {~bq_crowd_badly}",
+    "words-show_talk_best_well_pack": "The very end. I don't think anyone breathed.|When {name} looked straight at our table and took the last thing off.|The tease. {name} made us wait for every bit of it.|The roar when it all came off. I've never heard the room like that.|The slow bit near the end. Nobody in the room was breathing.|Every time {name} caught someone's eye. Wicked.",
+    "words-show_talk_best_badly_pack": "Honestly? When the lights came down.|{name} never stopped smiling, I'll give them that.|The costume. The rest didn't come off.|The first glove. After that the room lost interest.|There wasn't one. The tease never got going.|The bit where {name} winked at the front row. Then it fell flat."
   }
 }

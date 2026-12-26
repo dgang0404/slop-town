@@ -223,7 +223,7 @@ func (b *Town) voiceReply(x *Exchange, line SpeechLine, speaker, listener string
 		}
 	}
 	switch {
-	case line.Intent == "greet" && b.recognizes(listener, speaker):
+	case line.Intent == "greet" && b.knowsGreeting(listener, speaker): // As the answer itself (dialogue.go).
 		swap("reply-greet-known", b.greetKnownReply())
 	case line.Intent == "ask" && (line.Topic == "news" || line.Topic == "sounds") && x.Reply == b.noMemoryReply(line.Topic):
 		swap("reply-no-news", x.Reply)

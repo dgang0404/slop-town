@@ -38,5 +38,17 @@ func TestShortMenuAfterSmallTalk(t *testing.T) {
 	if want := []string{"How are you holding up?", "What's Lina like?"}; !slices.Equal(got, want) {
 		t.Fatal("said lines came back, or the greeting or number was offered", got)
 	}
+	// After a line of chat, a joke or a tease, the rest of that act's lines,
+	// whatever their number: you stay chatting until you choose otherwise.
+	tale := SpeechLine{Topic: loopTopic + "tale/goon", Intent: "personal", Tone: "plain"}
+	chat := append(slices.Clone(choices),
+		DialogueChoice{Line: tale, Words: "And then?"},
+		DialogueChoice{Line: SpeechLine{Topic: loopTopic + "tale/twist", Intent: "personal", Tone: "plain"}, Words: "But then..."},
+		DialogueChoice{Line: SpeechLine{Topic: loopTopic + "tale/end", Intent: "personal", Tone: "plain"}, Words: "The end."},
+		DialogueChoice{Line: SpeechLine{Topic: loopTopic + "flirt/open", Intent: "personal", Tone: "plain"}, Words: "Hello, you."})
+	got = words(b.ShortChoices(player, porter, chat, []SpeechLine{NewsLine, tale}))
+	if want := []string{"What's Lina like?", "But then...", "The end.", "Hello, you."}; !slices.Equal(got, want) {
+		t.Fatal("after chat, not the rest of chat:", got)
+	}
 
 }

@@ -38,7 +38,11 @@ type TalkStage struct {
 	// the same kind of agreed play as the player (agreed_play.go). Only
 	// where a pack switched those themes on.
 	Fancy, FancyPlay bool
-	FancyIfAny       bool     // Fancy when anyone there fits, and anyone at all when nobody does: a night out may or may not have someone to ask up.
+	FancyIfAny       bool     // Fancy when anyone there fits; when nobody does, someone who fits comes in for the evening, and failing that anyone there will do.
+	Keeper           bool     // Someone keeping a night place, on shift there (night_talk.go).
+	PlayerMood       int      // The player's own mood, -3 to 3; 0 leaves it.
+	Asked            string   // Earlier today they asked the player this (an offer, offers.go: "casual", "friend"), still to answer.
+	Kindness         string   // Earlier today they did the player this kindness: kindHand, kindGift or kindComfort (kindness.go).
 	Free             bool     // Not at work, or busy at their post: a guest, not the staff.
 	Past             []string // What happened before the scene: PastFond, PastWary, PastSeen, PastComic, PastDated, PastLied.
 	// The natures the scene needs, for the player and for the townsperson:
@@ -86,6 +90,7 @@ type StagedTalk struct {
 	With, Second string // The townsperson, and for a pair the second.
 	Where        string // The kind of place they're in.
 	Coworker     bool   // At work with the player, not only at their own work.
+	Keeper       string // At a night place, its keeper on shift there, if any (night_talk.go).
 }
 
 // crossSteps is how cross a scene that wants it makes the player.
@@ -154,6 +159,12 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		if st.FancyPlay && b.sharedPlay(id, player) == "" {
 			return false
 		}
+		if st.Keeper {
+			bz := b.businessAt(e.Placement.Cell)
+			if bz == nil || !nightKind(bz.Kind) || !b.keeperOf(id, bz) {
+				return false
+			}
+		}
 		if _, door := b.doorAt(e.Placement.Cell); door {
 			return false // In a doorway, where a closed door would stop the talk's sound.
 		}
@@ -182,12 +193,34 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 			found = append(found, id)
 		}
 	}
+	brought := ""
 	if len(found) == 0 && st.Fancy && st.FancyIfAny {
 		st.Fancy = false
+		var anchors []string // Anyone there, for someone who fits to come in beside.
 		for _, id := range b.sortedActors() {
 			if fits(id) {
-				found = append(found, id)
+				anchors = append(anchors, id)
 			}
+		}
+		st.Fancy, st.Where = true, "any"
+		for _, id := range b.sortedActors() {
+			if len(anchors) > 0 && fits(id) && b.drinkGrown(id) {
+				brought = id // Out for the evening: they come in.
+				break
+			}
+		}
+		if brought != "" {
+			at, ok := b.besideSquare(b.Entities[anchors[0]].Placement.Cell, nil)
+			if !ok {
+				brought = ""
+			} else {
+				b.putForTalk(brought, at)
+				found = []string{brought}
+				st.Pick = 0
+			}
+		}
+		if brought == "" {
+			found = anchors
 		}
 	}
 	if len(found) == 0 {
@@ -248,6 +281,38 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 	b.stageFeelings(with, player, st)
 	if st.Strangers {
 		b.unmeet(with, player)
+	} else if st.Liking > 0 {
+		b.metBefore(with, player) // Feelings for each other: they've met.
+	}
+	if bz := b.businessAt(b.Entities[with].Placement.Cell); bz != nil && nightKind(bz.Kind) {
+		for _, id := range b.sortedActors() {
+			if id != with && b.keeperOf(id, bz) && b.Entities[id].Placement.Cell.FloorID == bz.FloorID {
+				staged.Keeper = id
+				e := b.Entities[with] // Waiting while the player has a word at the door.
+				e.PausedUntil = max(e.PausedUntil, b.now+b.minutes(talkPause))
+				b.Entities[with] = e
+				if at, ok := b.besideSquare(b.Entities[player].Placement.Cell, []CellPosition{e.Placement.Cell}); ok {
+					b.putForTalk(id, at) // Come over to greet the player, so the word at the door is had beside the one they came to see.
+				}
+				break
+			}
+		}
+	}
+	if brought != "" {
+		e := b.Entities[brought] // In for the evening, and stopped for a word.
+		e.PausedUntil = b.now + b.minutes(talkPause)
+		b.Entities[brought] = e
+	}
+	if st.PlayerMood != 0 {
+		p := b.Entities[player]
+		p.Mood, p.MoodFade = max(-3, min(3, st.PlayerMood)), b.moodStepFor(player, st.PlayerMood)
+		b.Entities[player] = p
+	}
+	if st.Asked != "" {
+		b.changeBond(player, with, func(r *Bond) { r.Offer, r.OfferTick, r.RefusedUntil = st.Asked, b.now-5, 0 })
+	}
+	if st.Kindness != "" {
+		b.kindnessDone(player, with, st.Kindness, max(1, b.now-40))
 	}
 	return staged, nil
 }
@@ -261,6 +326,27 @@ func (b *Town) comfortable(ids ...string) {
 		beenToToilet(&e, b.now)            // toilet.go
 		e.AteBy, e.Hungry = b.now+1, false // eating.go
 		b.Entities[id] = e
+	}
+}
+
+// metBefore makes two people regulars to each other if they weren't known
+// already: seen about for days, so each greets the other as someone known.
+func (b *Town) metBefore(a, z string) {
+	if b.knowsGreeting(a, z) && b.knowsGreeting(z, a) {
+		return
+	}
+	for _, pair := range [][2]string{{a, z}, {z, a}} {
+		e := b.Entities[pair[0]]
+		e.SeenDays, e.SeenLast = maps.Clone(e.SeenDays), maps.Clone(e.SeenLast) // Kept together (regulars.go).
+		if e.SeenDays == nil {
+			e.SeenDays = map[string]int{}
+		}
+		if e.SeenLast == nil {
+			e.SeenLast = map[string]int64{}
+		}
+		e.SeenDays[pair[1]] = max(e.SeenDays[pair[1]], regularAfterMax)
+		e.SeenLast[pair[1]] = max(e.SeenLast[pair[1]], max(townDay(b.now)-1, 1))
+		b.Entities[pair[0]] = e
 	}
 }
 
@@ -332,6 +418,7 @@ func (b *Town) stageFeelings(a, z string, st TalkStage) {
 			e.Rows = setDay(e.Rows, pair[1], max(1, townDay(b.now)-1)) // Yesterday, or the first day.
 		}
 		if pair[0] == a {
+			e.Irritated, e.IrritatedFade, e.Embarrassed, e.EmbarrassedFade = 0, 0, 0, 0 // Only the mood the scene sets: no set jaw left from before it.
 			e.Mood, e.MoodFade = max(-3, min(3, st.Mood)), 0
 			if e.Mood != 0 {
 				e.MoodFade = b.moodStepFor(pair[0], e.Mood) // Its own while before it eases (mood.go).

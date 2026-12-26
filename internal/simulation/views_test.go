@@ -129,3 +129,30 @@ func TestAskedAboutFamily(t *testing.T) {
 		t.Fatalf("asked about their %s, said %q", want, words)
 	}
 }
+
+// Townsfolk agree with a view, or not, and thank for news, as the player
+// does: the same lines among their social ones, answered the same way.
+func TestTownsfolkAgreeAndThankToo(t *testing.T) {
+	t.Parallel()
+	b := fullFeelingsTown(t, 42).town
+	a, z := workerID(t, b, 0), workerID(t, b, 1)
+	b.now = tickAt(1, 600)
+	b.changeBond(a, z, func(r *Bond) { r.ViewOf, r.ViewKind, r.ViewDay = viewTown, "town-good", townDay(b.now) })
+	var agree DialogueChoice
+	for _, c := range b.socialChoices(a, z) {
+		if c.Line.Intent == agreeViewIntent {
+			agree = c
+		}
+	}
+	if agree.Words == "" {
+		t.Fatal("a townsperson given a view has nothing to agree with")
+	}
+	if x := b.personalExchange(a, z, agree).payload.Dialogue; x.Reply == "" || x.Statement.Intent != agreeViewIntent {
+		t.Fatalf("a townsperson agreeing: %+v", x)
+	}
+	for _, c := range b.socialChoices(b.playerID(), z) {
+		if c.Line.Intent == agreeViewIntent || c.Line.Intent == thankIntent {
+			t.Fatal("the player's agreeing or thanks doubled among social lines")
+		}
+	}
+}

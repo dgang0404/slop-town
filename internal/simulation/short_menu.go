@@ -24,6 +24,9 @@ func (b *Town) ShortChoices(speaker, listener string, choices []DialogueChoice, 
 	if b == nil || len(said) == 0 {
 		return choices
 	}
+	if same := b.sameAct(choices, said); len(same) > 0 {
+		return same
+	}
 	type ranked struct {
 		at, rank int
 	}
@@ -79,4 +82,26 @@ func (b *Town) betweenUs(speaker, listener string, line SpeechLine) bool {
 	}
 	fact, ok := b.entryAt(speaker, line.Source)
 	return ok && !fact.Overheard && (fact.Subject == listener || fact.Target == listener)
+}
+
+// stayActs are the light talk that keeps going: after a line of chat, a
+// joke or a tease, what comes next is more of the same, the act's whole
+// submenu, until something else is chosen from the full menu (owner, 25
+// December 2026: "once you are chatting you should stay chatting").
+var stayActs = []string{"chat", "joke", "tease"}
+
+// sameAct is the rest of the act the last line was from, if it's light
+// talk and there's more of it: a story or a flirt under way goes on there.
+func (b *Town) sameAct(choices []DialogueChoice, said []SpeechLine) []DialogueChoice {
+	act := b.actOf(said[len(said)-1]).key
+	if !slices.Contains(stayActs, act) {
+		return nil
+	}
+	var same []DialogueChoice
+	for _, c := range choices {
+		if c.Group == "" && b.actOf(c.Line).key == act && !slices.Contains(said, c.Line) {
+			same = append(same, c)
+		}
+	}
+	return same
 }

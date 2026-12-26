@@ -38,7 +38,7 @@ func TestPromisesToMeet(t *testing.T) {
 		k.Affection = map[string]int{other: 8}
 		b.Entities[player] = k
 		lines := b.promiseLines(player, other)
-		if len(lines) < 2 || b.actOf(lines[0].Line).key != "promise" || lines[0].Line.Topic != promiseMeet || !strings.Contains(lines[0].Words, ":") || lines[1].Line.Topic != promiseBring {
+		if len(lines) < 2 || b.actOf(lines[0].Line).key != "promise" || lines[0].Line.Topic != promiseMeet || strings.Contains(lines[0].Words, ":") || !strings.Contains(lines[0].Words, " past ") && !strings.Contains(lines[0].Words, " to ") && !strings.Contains(lines[0].Words, "o'clock") || lines[1].Line.Topic != promiseBring {
 			t.Fatalf("%+v", lines)
 		}
 		b.notePromise(Event{Kind: "actors_conversed", ActorID: player, Tick: b.now, Payload: EventPayload{Target: other,

@@ -60,6 +60,8 @@ var loopKinds = map[string]loopKind{
 	"bye":     {words: "bye_", moves: []string{"onemore", "promise", "joke", "end"}, good: "linger", bad: "hurry"},
 	"plan":    {words: "plan_", moves: []string{"idea", "where", "agree", "end"}, good: "keen", bad: "unsure"},
 	"debate":  {words: "debate_", moves: []string{"point", "grant", "press", "end"}, good: "swayed", bad: "unmoved"},
+	// Lying close after a private evening, for a pack that brings its words (close_talk.go).
+	"pillow": {words: "pillow_", moves: []string{"fond", "best", "next", "end"}, good: "warm", bad: "drowsy"},
 }
 
 // gossipFacts are what gossip can say about someone, each true of them: a
@@ -99,9 +101,9 @@ type Haggled struct {
 }
 
 // loopOrder is the order loops are offered in.
-var loopOrder = []string{"comfort", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "plan", "debate", "row", "bye"}
+var loopOrder = []string{"pillow", "comfort", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "plan", "debate", "row", "bye"}
 
-var loopIDs = []string{"words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no", "words-h2h_open_no_bright", "words-banter_open_no_bright",
+var loopIDs = []string{"words-tale_open_yes_low", "words-tale_goon_rapt_low", "words-tale_twist_rapt_low", "words-tale_best_rapt_low", "words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no", "words-h2h_open_no_bright", "words-banter_open_no_bright",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
 	"words-h2h_reassure", "words-h2h_reassure_open", "words-h2h_reassure_guarded", "words-h2h_end", "words-h2h_end_back", "words-h2h_closes",
 	"words-row_fault", "words-row_their_fault", "words-row_open", "words-row_open_yes", "words-row_open_no",
@@ -179,6 +181,8 @@ func (b *Town) mayOpen(kind, id, other string) bool {
 	switch kind {
 	case "heart":
 		return b.closeEnough(id, other)
+	case "pillow":
+		return b.pillowTime(id, other) // close_talk.go
 	case "row":
 		_, fallenOut := b.Entities[id].Rows[other]
 		return b.Entities[id].Irritated > 0 && !fallenOut && b.knowsForTalk(id, other) && b.isChild(id) == b.isChild(other)
@@ -371,6 +375,9 @@ func (b *Town) loopChoices(id, other string) []DialogueChoice {
 			}
 			choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: loopTopic + l.Kind + "/" + move, Intent: "personal", Tone: "plain"}, Words: b.loopWords(moveList(l, move), l.Key, l.Turn, maps.Clone(l.Keep))})
 		}
+		if c, ok := b.changeChoice(id, l); ok {
+			choices = append(choices, c) // Changing the subject (talk_acts.go).
+		}
 		return choices
 	}
 	var choices []DialogueChoice
@@ -400,6 +407,8 @@ func (b *Town) goesWell(l *TalkLoop, id, other, move string) bool {
 	switch l.Kind {
 	case "heart":
 		bonus += l.Good // Easier the deeper it goes.
+	case "pillow":
+		bonus += 2 + modifier(o.Warm) - modifier(o.Careful) // Lying close, the warm talk easily; the careful hold back.
 	case "row":
 		bonus -= l.Bad + rowEdge // Harder the hotter it gets, and being told off gets anyone's back up.
 		if o.Irritated > 0 {
@@ -528,7 +537,7 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		case l.Kind == "bye" && move == "promise":
 			b.owe(id, other, owedVisit, l.Key, l.Keep) // A visit promised, and welcomed.
 		}
-		reply = b.loopWords(answer, l.Key, l.Turn, l.Keep)
+		reply = b.loopWords(b.lowList(answer, other), l.Key, l.Turn, l.Keep)
 		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
 			done = true
@@ -600,6 +609,10 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		if _, owed := b.owedTo(other, id); !owed {
 			b.owe(other, id, owedPlan, l.Key, l.Keep) // They said they'd think it over (owed.go).
 		}
+	case l.Kind == "pillow" && l.Good >= loopDeep:
+		b.warmTo(id, other) // Closer for the talk afterwards.
+		b.warmTo(other, id)
+		b.growClose(other, id, townDay(b.now))
 	case l.Kind == "bye" && l.Good >= loopDeep:
 		b.warmTo(id, other)
 		b.warmTo(other, id)
@@ -607,6 +620,7 @@ func (b *Town) loopEnded(id, other string, l *TalkLoop) {
 		b.warmTo(other, id) // Held by a good tale.
 	case l.Kind == "comfort" && l.Good >= loopDeep:
 		b.warmTo(other, id) // Comfort that reached them lifts their mood a step.
+		b.kindnessDone(other, id, kindComfort, b.now)
 		o := b.Entities[other]
 		o.Mood = min(maxMood, o.Mood+1)
 		o.MoodFade = 0
@@ -672,7 +686,7 @@ func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
 			effect.entity = e
 			return effect
 		}
-		x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(k.words+"open_yes", key, 0, l.Keep)}
+		x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(b.lowList(k.words+"open_yes", other), key, 0, l.Keep)}
 		if id == b.playerID() {
 			e.Loop = l
 			b.Entities[id] = e
@@ -684,6 +698,9 @@ func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
 		return effect
 	}
 	l := e.Loop
+	if move == changeMove && l != nil && l.With == other && l.Kind == kind {
+		return b.changeSubject(id, other, c) // talk_acts.go
+	}
 	if l == nil || l.With != other || l.Kind != kind || !slices.Contains(k.moves, move) {
 		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words})
 	}
@@ -775,6 +792,12 @@ func (b *Town) loopThrough(id, other string, l *TalkLoop, x *Exchange) {
 		words, reply, done := b.loopRound(id, other, l, move)
 		x.Loop[2*i], x.Loop[2*i+1] = words, reply
 		if done {
+			b.loopEnded(id, other, l)
+			return
+		}
+		if c, ok := b.changeChoice(id, l); ok && l.Bad > l.Good && i+1 < turns && b.changesTack(id, l, i) {
+			i++ // Going badly: they change the subject (talk_acts.go).
+			x.Loop[2*i], x.Loop[2*i+1] = c.Words, b.changeReply(other, l)
 			b.loopEnded(id, other, l)
 			return
 		}
@@ -1002,4 +1025,13 @@ func validRows(b *Town, id string, rows map[string]int64) error {
 		}
 	}
 	return nil
+}
+
+// lowList is a loop's list in a low mood's words, if it has one: a yes to a
+// story from someone at mood −3 is "Go on, then.", never "I'm hooked!".
+func (b *Town) lowList(list, id string) string {
+	if b.Entities[id].Mood <= -2 && b.hasWordList(list+"_low") {
+		return list + "_low"
+	}
+	return list
 }

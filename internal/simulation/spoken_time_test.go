@@ -25,4 +25,11 @@ func TestTimesAreSaidAsPeopleSayThem(t *testing.T) {
 			t.Errorf("%d minutes ago is said %q, not %q", b.now-tick, got, want)
 		}
 	}
+	// A meeting promised: "I'll be back here at twenty to three.", not "at 14:40."
+	if got := b.hobbyWhen(b.now, tickAt(3, 14*60+40)); got != "twenty to three" {
+		t.Error("a meeting's time is said", got)
+	}
+	if got := b.hobbyWhen(b.now, tickAt(4, 9*60+30)); got != "tomorrow at half past nine" {
+		t.Error("tomorrow's meeting is said", got)
+	}
 }
