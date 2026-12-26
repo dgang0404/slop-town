@@ -45,6 +45,14 @@ This plan says, for each place where people go to enjoy themselves, what happens
   - a short command works anywhere, `autoplay on` / `autoplay off`, and says which way it's now set.
 - **It's a setting as well as a choice:** `play games: by hand / let my character play / ask each time`, set at a new game ([new-game menu](roadmap.md), G1) and changeable any time. On hard, the setting is allowed too. It's about how to play, not how hard the game is.
 
+## Every game in the arcade, and every arcade game a command (owner rule, 26 December 2026)
+
+"We should keep adding to the arcade every game we get just like the jobs arcade. This will give the player the option to live in the homeless shelters, eat free food and play the arcade and not walk in the town much if they want. Add in the docs any game added to the arcade business it needs to be in the commands and vice versa."
+
+- **Every game goes in the arcade.** Each game the game gets, now and later (the job games, card and table games, sports played in the game window, the open-source arcade games, a pack's games), also has a machine or table at the arcade place in town, playable by the same rules as anywhere else.
+- **The arcade and the commands match, both ways.** A game at the arcade can also be started by its typed command, with its easy-mode note. A game with a command has its place at the arcade. A test checks that the two lists match, so a new game can't join one and miss the other.
+- **A whole way to live.** A player, or a townsperson by nature, can sleep at the council's shelter, eat the free kitchen's meals and spend the day at the arcade, hardly walking the town at all. That's a real way to play, and nothing nudges them out of it.
+
 ## The arcade in the base game, and music in the game window (owner, 14 December 2026)
 
 "For the arcade games in the Slop Town game window, let's use any game that is open source, and have this in the base, foundational game. The music the arcade plays when the game window is open will come from a seed: it should play a MIDI file of a classical work that is open source."
