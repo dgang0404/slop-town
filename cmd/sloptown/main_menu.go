@@ -87,7 +87,7 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	for _, o := range options {
 		if o.Action == simulation.ActionEat {
 			c := sceneCommand(o, scene)
-			items = append(items, menuChoice{label: noted(c, scene.Difficulty, scene.WorkBench), value: c})
+			items = append(items, menuChoice{label: noted(c, scene.WorkBench), value: c})
 		}
 	}
 	if offers(options, simulation.ActionRest) {

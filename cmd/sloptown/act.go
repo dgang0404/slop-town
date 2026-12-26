@@ -42,7 +42,7 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 				accusations = append(accusations, menuChoice{label: line, value: line})
 				continue
 			}
-			choice := menuChoice{label: noted(line, scene.Difficulty, scene.WorkBench), value: line}
+			choice := menuChoice{label: noted(line, scene.WorkBench), value: line}
 			if o.Action == simulation.ActionAttack && (town == nil || !town.Fighting(scene.ObserverID, t.Ref)) {
 				choice = sureToAttack(choice, t.Name)
 			}
@@ -56,7 +56,7 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 		}
 		if town != nil && slices.ContainsFunc(t.Options, func(o simulation.ActionOption) bool { return o.Action == simulation.ActionSpeak }) {
 			if left := town.FreeLinesLeft(scene.ObserverID); left > 0 {
-				actions = append(actions, freeLineMenu(t.Name, left, scene.Difficulty)) // free_lines.go
+				actions = append(actions, freeLineMenu(t.Name, left)) // free_lines.go
 			}
 		}
 		if c, ok := throughDoor(t.Name, scene, options); ok {
@@ -139,7 +139,7 @@ func throughDoor(door string, scene simulation.Scene, options []simulation.Actio
 			o.Action == simulation.ActionGoInto && strings.TrimSuffix(place, "'s") == strings.TrimSuffix(o.Args.Target, "'s") ||
 			o.Action == simulation.ActionEnter && place == scene.Workplace {
 			line := sceneCommand(o, scene)
-			return menuChoice{label: noted(line, scene.Difficulty, scene.WorkBench), value: line}, true
+			return menuChoice{label: noted(line, scene.WorkBench), value: line}, true
 		}
 	}
 	return menuChoice{}, false
@@ -276,7 +276,7 @@ func sightingChoices(scene simulation.Scene, options []simulation.ActionOption) 
 			if s.Kind == simulation.SightAnimal && o.Action == simulation.ActionWildlife ||
 				s.Kind == simulation.SightBug && o.Action == simulation.ActionBugs && (o.Args.Body == "catch" || o.Args.Body == "") {
 				line := sceneCommand(o, scene)
-				actions = append(actions, menuChoice{label: noted(line, scene.Difficulty, scene.WorkBench), value: line, of: s.Name})
+				actions = append(actions, menuChoice{label: noted(line, scene.WorkBench), value: line, of: s.Name})
 			}
 		}
 		if len(actions) > 0 {
@@ -292,7 +292,7 @@ func sightingChoices(scene simulation.Scene, options []simulation.ActionOption) 
 			name = simulation.StairsDown
 		}
 		line := sceneCommand(o, scene)
-		out = append(out, menuChoice{label: name + "…", items: []menuChoice{{label: noted(line, scene.Difficulty, scene.WorkBench), value: line, of: name}}, of: name})
+		out = append(out, menuChoice{label: name + "…", items: []menuChoice{{label: noted(line, scene.WorkBench), value: line, of: name}}, of: name})
 	}
 	return out
 }

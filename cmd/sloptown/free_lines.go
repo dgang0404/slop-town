@@ -52,7 +52,7 @@ func parseFreeLine(input string) (simulation.ActionKind, simulation.ActionArgs, 
 }
 
 // freeLineMenu offers a free line to this person, if the player has one left.
-func freeLineMenu(name string, left int, difficulty string) menuChoice {
+func freeLineMenu(name string, left int) menuChoice {
 	var items []menuChoice
 	for _, a := range freeActLabels {
 		value := "say to the " + name + ": "
@@ -65,5 +65,5 @@ func freeLineMenu(name string, left int, difficulty string) menuChoice {
 	if left == 1 {
 		label = "say something in your own words (1 left today)"
 	}
-	return submenu(noted(label, difficulty, ""), items)
+	return submenu(noted(label, ""), items)
 }

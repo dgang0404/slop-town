@@ -8,9 +8,9 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-// On easy every command carries a note, the longest matching start wins, and
-// harder levels show the bare command.
-func TestEasyCommandNotes(t *testing.T) {
+// Every command carries a note, on every level, and the longest matching
+// start wins.
+func TestCommandNotes(t *testing.T) {
 	for command, want := range map[string]string{
 		"look":                         "look // get a description of what you see",
 		"talk to the table":            "talk to the table // say something to everyone sitting there",
@@ -21,10 +21,7 @@ func TestEasyCommandNotes(t *testing.T) {
 		"leads":                        "leads // see which witnesses you could ask",
 		"give my number to the porter": "give my number to the porter // let them phone you",
 	} {
-		if got := noted(command, simulation.Easy, "prep bench"); got != want {
-			t.Fatal(got)
-		}
-		if got := noted(command, simulation.Hard, "prep bench"); got != command {
+		if got := noted(command, "prep bench"); got != want {
 			t.Fatal(got)
 		}
 	}
@@ -54,7 +51,7 @@ func TestEasyCommandNotes(t *testing.T) {
 		{Action: simulation.ActionWater, Args: simulation.ActionArgs{Target: "mint"}},
 		{Action: simulation.ActionHarvest, Args: simulation.ActionArgs{Target: "mint"}},
 	} {
-		if command := actionCommand(option); !strings.Contains(noted(command, simulation.Easy, "prep bench"), noteMark) {
+		if command := actionCommand(option); !strings.Contains(noted(command, "prep bench"), noteMark) {
 			t.Fatal("no note for", command)
 		}
 	}

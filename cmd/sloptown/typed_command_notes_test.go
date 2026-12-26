@@ -3,8 +3,6 @@ package main
 
 import (
 	"testing"
-
-	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
 // On easy every command a player can type carries a note, settings and
@@ -164,7 +162,7 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"slots",
 		"text",
 	} {
-		if noted(command, simulation.Easy, "") == command {
+		if noted(command, "") == command {
 			t.Errorf("%q has no note on easy", command)
 		}
 	}

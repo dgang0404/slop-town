@@ -65,7 +65,7 @@ In a real terminal this was already in place: the key reader in `keyboard.go` le
 
 `actions` and "What can I do here?" now give a line for each group (`action_groups.go`): Going, People, Things, Your time and Other.
 - Under People and Things, everything that takes the same commands shares a line, such as "walk to, examine: the hamburger egg, the meatball egg, â€¦".
-- `actions all` lists every command in full, in the game's own order, with the easy level's notes, as `actions` did before.
+- `actions all` lists every command in full, in the game's own order, with their notes, as `actions` did before.
 - `actions people`, `actions things`, `actions going`, `actions your time` and `actions other` open one group.
 - The Up and Down menu still offers every command.
 
@@ -274,7 +274,7 @@ The simulation samples posture at the turn of the examination. A nearby personâ€
 **Built 20 December 2026.**
 - A choice in Settings is marked to stay (`tips.go`, `staying`). The page, its pop-up and the terminal's own menu open the same list again after it, scrolled to the same place.
 - Back stays at the top of the panel while the list scrolls. In the pop-up it was already at the top.
-- Settings, waiting and saved games have tips now. "Hide the tips" in Settings, or `tips off`, hides them all: the words beside choices, the notes after commands on easy, and the notes on the page's buttons. It's kept with the player's settings, like the font.
+- Settings, waiting and saved games have tips now. "Hide the tips" in Settings, or `tips off`, hides them all: the words beside choices, the notes after commands, and the notes on the page's buttons. It's kept with the player's settings, like the font.
 - Checked: build, vet and short tests for cmd/sloptown and internal/view, and the real page in Chrome, changing the narration, text size, colours and tips one after another.
 
 **Settings in groups (owner, 24 December 2026: "the setting page needs some sub menus, it has gotten kind of big").** Settings opens to four lists, each with its note, and a list with nothing in it isn't shown:

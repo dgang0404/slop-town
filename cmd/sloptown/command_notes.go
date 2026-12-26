@@ -5,13 +5,14 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
-// On easy, each command in the menu and the actions list carries a short note
-// saying what it does (owner request, 30 November 2026), such as
-// “look // get a description of what you see”. Harder levels show the bare command.
+// Each command in the menu and the actions list carries a short note saying
+// what it does (owner request, 30 November 2026), such as “look // get a
+// description of what you see”: on easy at first, and on every level since
+// 26 December 2026 (owner: "the comments on for every difficulty no matter
+// what").
 const noteMark = " // "
 
 var (
@@ -30,11 +31,8 @@ func loadCommandNotes() map[string]string {
 	return commandNotesMap
 }
 
-// noted adds the note to a command on easy.
-func noted(command, difficulty, workBench string) string {
-	if difficulty != simulation.Easy {
-		return command
-	}
+// noted adds the note to a command.
+func noted(command, workBench string) string {
 	if workBench == "" {
 		workBench = "prep bench"
 	}

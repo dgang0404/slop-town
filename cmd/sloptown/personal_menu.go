@@ -37,7 +37,7 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 			var actions []menuChoice
 			for _, o := range t.Options {
 				cmd := sceneCommand(o, scene)
-				actions = append(actions, menuChoice{label: noted(cmd, scene.Difficulty, scene.WorkBench), value: cmd})
+				actions = append(actions, menuChoice{label: noted(cmd, scene.WorkBench), value: cmd})
 			}
 			items = append(items, menuChoice{label: t.Name + "…", items: actions})
 		}

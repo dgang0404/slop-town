@@ -95,7 +95,7 @@ func (s townSession) menuNow(cmd townCommand) ([]menuChoice, *simulation.Scene, 
 	for _, c := range []menuChoice{{label: "calendar", value: "calendar"}, {label: peopleCommand, value: peopleCommand},
 		{label: "accounts", value: "accounts"}, leads, {label: firstSightingsCommand, value: firstSightingsCommand}, {label: lastSightingsCommand, value: lastSightingsCommand},
 		{label: "help", value: "help"}, {label: "quit", value: "quit"}} {
-		c.label = noted(c.label, scene.Difficulty, scene.WorkBench) // Only the label: choosing sends the bare command.
+		c.label = noted(c.label, scene.WorkBench) // Only the label: choosing sends the bare command.
 		more = append(more, c)
 	}
 	menu := s.mainMenu(scene, options, more)

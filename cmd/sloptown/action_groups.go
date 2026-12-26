@@ -49,7 +49,7 @@ func groupActions(options []simulation.ActionOption, scene simulation.Scene) ([]
 	var order []string
 	for _, option := range options {
 		command := sceneCommand(option, scene)
-		full := noted(command, scene.Difficulty, scene.WorkBench)
+		full := noted(command, scene.WorkBench)
 		every = append(every, full)
 		name := option.Args.Target
 		switch {
@@ -324,7 +324,7 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 			continue
 		}
 		command := sceneCommand(option, scene)
-		choice := menuChoice{label: noted(command, scene.Difficulty, scene.WorkBench), value: command}
+		choice := menuChoice{label: noted(command, scene.WorkBench), value: command}
 		name := option.Args.Target
 		add := func(kind string, c menuChoice) { kinds[kind] = append(kinds[kind], c) }
 		switch {
