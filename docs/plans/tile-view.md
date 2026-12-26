@@ -233,3 +233,25 @@ Chosen by the question tool, "Buildings and memory": draw the houses and shops l
 - **The map remembers the street.** On the page, street squares seen once stay drawn, dimmed, once they're out of sight, with the fixed things on them (doors, planters, trees) but no people, animals or loose things, and the buildings seen behind doors. It's kept in the browser, by town and street, so it's the page's memory, not the character's: the simulation still tells only what's in sight now. A remembered square says "Remembered" to a screen reader.
 - Checked live, seed 42's village at dawn: 29 building squares drawn round the start, the player's own flats among them, nothing on the street itself.
 - Short tests passed for `internal/storage`, `internal/storage/lexicon`, `internal/simulation`, `internal/view` and `cmd/sloptown`, after `buildingDepth` was listed in [fixed numbers](fixed-numbers.md) (the first run failed on that check alone).
+
+## A picky player's playtest (26 December 2026)
+
+The owner asked for the game to be played on the page "pretending to be a nit picky lazy user". Played in a real browser on easy, medium and hard, in a village, a town and a large town: every kind of thing on the map clicked, and about 400 menu choices tried one after another, each answer read.
+
+**Broken, and fixed:**
+- **The action menu was missing on easy and medium.** "Go, talk, do" was an empty box and What's near me was gone. The page is told to hide them from hard up, but the game's own page source never passed on which level it was, so every level lost them. "Your things" was always empty for the same reason. Test: `TestThePageKeepsItsMenuAndThings`.
+- **"enter the tailor shop"**, which the game itself offered, answered "Use enter the workplace." Entering any place by name is now the same walk as going into it (`enterPlace`; `TestEnterAPlaceByName`), and a menu that has both shows one.
+- **A click offered things that can't be done:** the toilet when it isn't needed, a bath away from home, sleep away from bed, "walk to you". Look after yourself has only what can be done now. Away from home, Go home is there and says why, so someone who needs the toilet or their bed still sees what to do.
+- **A click on a square shared with someone** put your own choices first and them last. Now talking to them is first; for a place it's going in, and a fight is last. No choice comes twice.
+- **A click on your own front door from inside threw you out at once.** It now fills the command box, like every other click.
+- **Buildings didn't answer a click.** A house or shop is now clicked as its front door is.
+- **Old choices stayed in the command box** after moving on, and quick clicks overtook each other.
+- **No Stop walking on the big map.** Stop walking and Keep going stand on the map when the panel beside it is away.
+- **Gossip said "the player"** ("told me the player saw you…"). It uses your name (`TestGossipNamesThePlayer`).
+- "You see the Ada Reed here." on the page, and "you and Kiri get talking about a dog they both know".
+
+**Easier:**
+- **The numbered lines in a conversation are links.** Only the ones the game would take now.
+- **`help` is a short list of subjects**, each a link: "help walking", "help people" and so on. "help all" has every command. It was one paragraph of about 8,000 letters (`help.go`, `TestHelpBySubject`).
+- **A long walk leaves out** every house door it passes and people already told of shifting about. Shops are still told.
+- The map keeps you away from its edge, the marks on the town map's edge aren't cut off, the map's buttons share the page's font and no longer collide when Your things is open, and what you carry is told once.
