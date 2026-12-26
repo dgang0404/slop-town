@@ -118,6 +118,15 @@ func TestALikeSaidIsInTheNextStep(t *testing.T) {
 		if got := b.closeTold(player, z); got != "Told two." {
 			t.Fatal("the like told again:", got)
 		}
+		b.noteCloseTalk(player, z, closeLikeTell) // Theirs was told at the first step: only yours now.
+		name := capitalize(b.theName(z))
+		if got, want := b.closeTold(player, z), "Told two. "+name+" gives you "+b.closeLikeOf(player)+"."; got != want {
+			t.Fatal("the step after yours was said:", got, "not", want)
+		}
+		b.Closes[0].Known = []string{player + "@1", z + "@1"} // Both at once, liking the same: told once.
+		if got := b.closeTold(player, z); b.closeLikeOf(player) == b.closeLikeOf(z) && strings.Count(got, name) != 1 || b.closeLikeOf(player) != b.closeLikeOf(z) && strings.Count(got, name) != 2 {
+			t.Fatal("both likes told:", got)
+		}
 		return
 	}
 	t.Fatal("no grown-up the player can fancy")

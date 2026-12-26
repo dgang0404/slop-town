@@ -160,6 +160,9 @@ func (b *Town) closeLikeTold(s *CloseScene, other string) string {
 		if s.closeKnownAt(id) != s.Step || !b.hasWordList(list) {
 			continue
 		}
+		if len(told) > 0 && b.closeLikeOf(s.A) == b.closeLikeOf(s.Z) {
+			break // Liking the same, it's told once.
+		}
 		told = append(told, fillVars(b.pickWord(list, b.closeTalkKey(s, id, "told")), map[string]string{"name": b.theName(other)}))
 	}
 	if len(told) == 0 {
