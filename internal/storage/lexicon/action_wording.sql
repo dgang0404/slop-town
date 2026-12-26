@@ -2022,7 +2022,7 @@ INSERT INTO pattern VALUES
  ('words-m_remembering','remembering|remembering again|remembering all over again|it comes back|it hits again|remembering once more|it all comes back'),
  ('words-m_a_lot','a lot|anything|a great deal|a good deal|the world|a fortune|plenty|everything|a pretty penny'),
  ('words-m_talk_to','talk to|sit with|share a pot of tea with|laugh with|walk with|have a chat with|go for a stroll with|share a meal with|sit beside|listen to'),
- ('words-m_tears','tears|crying|weeping|sobbing|a good cry|welling up|tears again|sniffling|blubbing|crying my eyes out'),
+ ('words-m_tears','tears|crying|weeping|sobbing|a good cry|welling up|tears again|sniffling|blubbing|breaking down'),
  ('words-m_nearby','nearby|in town|on the street|close by|around|about|at hand|round about|about the place|all around'),
  ('words-m_more_out','a little more|a bit more|twice as much|a lot more|more than usual|that much more|a fair bit more'),
  ('words-m_sleep_mend','sleep|a nap|an early night|a lie-in|rest|a long sleep|a sit-down|a quiet day|a good night|a holiday'),
