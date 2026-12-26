@@ -80,3 +80,23 @@ func inList(b *Town, list, words string) bool {
 	}
 	return false
 }
+
+// A long goodbye cut short by the other's goodbye ends the talk; one still
+// going doesn't (talk_acts.go, TalkOver).
+func TestAGoodbyeCutShortEndsTheTalk(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	open := SpeechLine{Topic: loopTopic + "bye/open", Intent: "personal"}
+	if !b.TalkOver(open) {
+		t.Fatal("a goodbye answered with theirs left the talk going")
+	}
+	p := b.Entities[b.playerID()]
+	p.Loop = &TalkLoop{Kind: "bye"}
+	b.Entities[b.playerID()] = p
+	if b.TalkOver(open) {
+		t.Fatal("a long goodbye still going ended the talk")
+	}
+	if !b.TalkOver(SpeechLine{Topic: endTalkTopic}) || b.TalkOver(SpeechLine{Topic: "news", Intent: "ask"}) {
+		t.Fatal("ending the talk, or asking for news")
+	}
+}

@@ -348,7 +348,7 @@ func (s townSession) openTalk(cmd *townCommand) error {
 // Continue with the same person, even when a namesake has moved closer.
 // A batch retry asks for the recorded number without redisplaying an old scene.
 func (s townSession) nextExchange(last townCommand) (townCommand, error) {
-	if simulation.EndsTalk(last.Args.Speech) {
+	if sessionTown(s).TalkOver(last.Args.Speech) {
 		return townCommand{}, nil // Goodbye said: the talk is over (talk_acts.go).
 	}
 	args := simulation.ActionArgs{Target: last.target.phrase}

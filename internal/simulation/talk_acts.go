@@ -58,6 +58,16 @@ func EndsTalk(line SpeechLine) bool {
 	return line.Topic == endTalkTopic || line.Topic == loopTopic+"bye/end"
 }
 
+// TalkOver reports whether the player's talk is over after this line of
+// theirs: a goodbye said, or a long goodbye begun and cut short by the
+// other's ("Ta-ra.").
+func (b *Town) TalkOver(line SpeechLine) bool {
+	if EndsTalk(line) {
+		return true
+	}
+	return strings.HasPrefix(line.Topic, loopTopic+"bye/") && b.Entities[b.playerID()].Loop == nil
+}
+
 // changesSubject reports whether a line changes the subject of a loop.
 func changesSubject(line SpeechLine) bool {
 	return loopLine(line) && strings.HasSuffix(line.Topic, "/"+changeMove)
