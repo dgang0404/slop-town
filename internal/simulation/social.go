@@ -74,6 +74,10 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	if c, ok := b.thankKindChoice(id, other); ok {
 		choices = append(choices, c) // Thanks for a kindness (kindness.go).
 	}
+	if id != b.playerID() { // The player has these in their full menu (dialogue.go); townsfolk say them as social lines.
+		choices = append(choices, b.viewLines(id, other)...)  // Agreeing with a view, or not (views.go).
+		choices = append(choices, b.thankLines(id, other)...) // Thanks for something told (thanks.go).
+	}
 	choices = append(choices, b.nightTalkChoices(id, other)...) // A night out (night_talk.go).
 	choices = append(choices, b.opinionAsks(id, other)...)      // What they make of a matter (opinions.go).
 	feelings := b.feelTellChoices(id, other)                    // How they feel (feelings_told.go).
@@ -111,6 +115,12 @@ func (b *Town) socialEffect(id, other string, x Exchange) spatialEffect {
 }
 
 func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffect {
+	switch c.Line.Intent { // A townsperson's agreeing or thanks, answered as the player's are (dialogue.go).
+	case agreeViewIntent, disagreeViewIntent:
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.viewReply(other, id, c.Line)})
+	case thankIntent:
+		return b.socialEffect(id, other, Exchange{Statement: c.Line, Words: c.Words, Reply: b.thankReply(other)})
+	}
 	if strings.HasPrefix(c.Line.Topic, "teach/") || strings.HasPrefix(c.Line.Topic, "decline-lesson/") {
 		return b.answerPupil(id, other, c)
 	}
