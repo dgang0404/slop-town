@@ -158,3 +158,5 @@ Step 10 doesn't end with the first read. It runs as a loop: the owner reads the 
     - **Seed 7, of one mind:** still no opinion asks.
     - **Seed 101:** nobody keeps the inn.
   - **Tests, 26 December 2026:** `go build ./...` and `go vet ./...` were clean. The full short tests (`go test -short -count=1 ./internal/simulation ./cmd/sloptown ./internal/storage/... ./internal/content/... ./cmd/packcheck`) all passed at `350dbcde`, simulation in 1187 s. No failures needed a rerun.
+
+**Saves fix, 26 December 2026.** The owner's saves from before 25 December stopped opening, each with "missing phrase". Six lines the talk rounds added had gone into lists every save must hold: `help-ask-errand-cool`, `help-ask-chain-cool`, `rough-week`, `rough-sick`, `rough-weave` and `overheard-no-answer`. They now sit with the later lines, which a save may lack and which then read as written in the code. All four of the owner's saves open and play again. A line added from now on goes with the later lines (`laterPhraseIDs`).
