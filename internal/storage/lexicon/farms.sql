@@ -66,7 +66,7 @@ INSERT INTO task_words VALUES
  ('farm','hoe-rows','hoe','hoeing','hoed','the rows','You hoe the rows, but take out a few seedlings with the weeds.','You hoe the rows clean, every weed out and every seedling standing.',6,10,40,60),
  ('farm','carry','carry','carrying','carried','the crates','You carry the crates, but one splits and spills across the yard.','You carry the crates to the cart and stack them so nothing bruises.',4,7,40,60),
  ('orchard','prune-trees','prune','pruning','pruned','the trees','You prune the trees, but cut off a branch that would have fruited.','You prune the trees open to the light, each cut just above a bud.',6,10,40,60),
- ('orchard','pick-fruit','pick','picking','picked','the fruit','You pick the fruit, but bruise half of it dropping it in the basket.','You pick the fruit with a twist, never a pull, and lay it in the basket.',5,9,40,60),
+ ('orchard','pick-fruit','gather','gathering','gathered','the fruit','You gather the fruit, but bruise half of it dropping it in the basket.','You gather the fruit with a twist, never a pull, and lay it in the basket.',5,9,40,60),
  ('mill','grind-grain','grind','grinding','ground','the grain','You grind the grain, but the flour comes out gritty.','You grind the grain fine and even, soft as dust between your fingers.',5,9,40,60),
  ('mill','carry','carry','carrying','carried','the sacks','You carry the sacks, but one catches on a nail and leaks a white trail.','You carry the sacks up to the loft and stack them dry.',4,7,40,60),
  ('press','press-fruit','press','pressing','pressed','the fruit','You press the fruit, but the cloth slips and pulp gets in the juice.','You press the fruit slowly, and the juice runs clear.',5,9,40,60),
