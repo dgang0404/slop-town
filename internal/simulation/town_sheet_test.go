@@ -50,6 +50,24 @@ func TestBigTownsAreLaidOutDifferently(t *testing.T) {
 				t.Fatal(seed, "no way to the door at", p.door)
 			}
 		}
+		// People reckon how long a walk takes, near enough to be on time.
+		for i, h := range b.Homes {
+			to := b.Businesses[i%len(b.Businesses)].Outside
+			at, steps := h.Outside, 0
+			for ; at != to && steps < 400; steps++ {
+				next, _, ok := b.routeStep(at, func(c CellPosition) bool { return c == to })
+				if !ok {
+					t.Fatal(seed, "no way from", h.Outside, "to", to)
+				}
+				at = next
+			}
+			if told := b.streetSteps(h.Outside, to); told < steps-2 || told > steps+4 {
+				t.Error(seed, b.StreetShape.Kind, "from", h.Outside, "to", to, "is", steps, "steps, not", told)
+			}
+			if i >= 40 {
+				break
+			}
+		}
 		plan, err := b.TownPlan(player)
 		if err != nil {
 			t.Fatal(err)

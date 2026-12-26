@@ -318,6 +318,12 @@ The owner asked whether the town map is "pretty much the same thing just the bus
 - A town already being played keeps the streets it was made with.
 - `TestBigTownsAreLaidOutDifferently`: over four large towns, streets run all four ways, no two lie on the same ground, and every front door can be walked to.
 
+**What it showed up, and fixed:**
+- **People set off by how far it really is by street** (`streetSteps`), not by the straight line between two squares that may be on different streets. Workers and council members in the furthest streets came late.
+- **Nobody's way leads through a doorway.** On a bend two front doors can stand side by side, and in a town of one street the way could be reckoned through both. Four council members paced up and down in front of a locked shop all evening and never reached the meeting. `TestACouncilMeeting` covers it.
+- On a bend, a shop's front was hidden behind the side of the house next to it on the map.
+- Someone up already as the town starts isn't hungry from the day before.
+
 **Still the same in every town:** the open head of the street, five squares by four, stands at the north end, and the main street runs on south from it. Villages have only the one street. Rivers and hills cross only the main street.
 
 **For the cities** (step 21, after transport, which the owner will test them on): water with bridges on more than one street, and tall buildings. The owner, the same day: "for big maps some building might have 5 floors or more right?" Yes: apartment blocks with a shop on the ground floor and homes stacked above are planned below, and five floors or more goes with them. Today a building has two floors at most.

@@ -133,11 +133,9 @@ func (b *Town) outdoors(at CellPosition) bool {
 }
 
 // frontDoorway reports whether a square is a plot's doorway on a street,
-// as opposed to the walk or a junction, in a town with side streets.
+// as opposed to the walk or a junction. On a bend two doorways can stand side
+// by side, and nobody's way leads through them.
 func (b *Town) frontDoorway(at CellPosition) bool {
-	if len(b.SideStreets) == 0 {
-		return false // A single street's routes never pass a doorway.
-	}
 	if s := b.sideStreetOn(at.FloorID); s != nil {
 		if s.isWalk(at) {
 			return false
@@ -286,6 +284,69 @@ func (b *Town) sheetOf(at CellPosition) ([2]int, bool) {
 	corner, ok := b.sheetOf(s.Corner) // An earlier street: it was there to open off.
 	mouth, m := along(corner, s.away(), 1), s.mouth()
 	return [2]int{mouth[0] + at.X - m.X, mouth[1] + at.Y - m.Y}, ok
+}
+
+// opensOff is the square a side street, or the trail, opens from, and how
+// many steps it is there from a square on it; false on the main street.
+func (b *Town) opensOff(at CellPosition) (CellPosition, int, bool) {
+	if s := b.sideStreetOn(at.FloorID); s != nil {
+		return s.Corner, manhattanDistance(at, s.mouth()) + 1, true
+	}
+	if t := b.Trail; t != nil && at.FloorID == t.FloorID {
+		return t.Corner, manhattanDistance(at, t.mouth()) + 1, true
+	}
+	return at, 0, false
+}
+
+// streetSteps is about how many steps it is by street between two squares out
+// of doors: along each side street to the one it opens off, until they meet.
+// People set off for work and meetings by it.
+func (b *Town) streetSteps(from, to CellPosition) int {
+	type stop struct {
+		at    CellPosition
+		steps int
+	}
+	passed := map[string]stop{from.FloorID: {from, 0}}
+	for at, steps := from, 0; ; {
+		next, more, ok := b.opensOff(at)
+		if !ok {
+			break
+		}
+		at, steps = next, steps+more
+		passed[at.FloorID] = stop{at, steps}
+	}
+	for at, steps := to, 0; ; {
+		if met, ok := passed[at.FloorID]; ok {
+			return met.steps + steps + b.alongStreet(met.at, at)
+		}
+		next, more, ok := b.opensOff(at)
+		if !ok {
+			return steps // Not a street.
+		}
+		at, steps = next, steps+more
+	}
+}
+
+// alongStreet is about how many steps it is between two squares of one
+// street. A winding main street is further than it looks.
+func (b *Town) alongStreet(from, to CellPosition) int {
+	straight := manhattanDistance(from, to)
+	if from.FloorID != b.FloorID || b.StreetShape.Kind != windingStreet {
+		return straight
+	}
+	walk := b.streetPlan(b.streetStations()).walk
+	nearest := func(at CellPosition) (int, int) {
+		best, far := 0, -1
+		for i, w := range walk {
+			if d := manhattanDistance(at, w); far < 0 || d < far {
+				best, far = i, d
+			}
+		}
+		return best, far
+	}
+	i, a := nearest(from)
+	j, z := nearest(to)
+	return max(straight, max(i, j)-min(i, j)+a+z)
 }
 
 // addSideStreets lays out the side streets a new town needs, and returns

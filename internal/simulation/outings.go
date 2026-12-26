@@ -266,7 +266,7 @@ func (b *Town) workDone(id string, tick int64) bool {
 func (b *Town) outingPlan(id string, day int64) (place string, start, until int64) {
 	if place, door, opens, closes, ok := b.workShiftOf(id); ok { // A helper's or a hand's shift is half the day (staff.go).
 		// Long enough before opening to walk there, and a few minutes more the seed picks.
-		walk := int64(manhattanDistance(b.homeOf(id).Outside, door) + 2)
+		walk := int64(b.streetSteps(b.homeOf(id).Outside, door) + 2)
 		start = opens - walk - 5 - int64(seededSample(b.Seed, "work/start/"+id, uint64(day))%uint64(workLead-10))
 		closing := (day-1)*minutesPerDay + closes - dayStartMinute // The tick of closing time today.
 		return place, start, closing

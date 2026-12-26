@@ -130,7 +130,7 @@ func (b *Town) workShift(id string) (start, end, walk int64, ok bool) {
 	job := b.WorkJobs[b.role(id)]
 	start, end = job.Start, job.End
 	door := b.workplaceDoorstep()
-	walk = int64(manhattanDistance(home.Outside, door) + 2)
+	walk = int64(b.streetSteps(home.Outside, door) + 2)
 	return start, end, walk, true
 }
 
