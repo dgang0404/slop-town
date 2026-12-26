@@ -4,6 +4,12 @@ Owner request, 15 December 2026: "Do we need to go over gardening? Do we have al
 
 **Status, 24 December 2026:** home gardens and window boxes are built (step 11, below). Farms, orchards, allotments, greenhouses and the produce data come with the farms in roadmap step 12 (owner, 24 December 2026: moved from step 18); trampling, seeds that spread and animals in gardens stay at step 18. It came after the job step (owner, 15 December 2026): cooks, farmhands, pickers and the greengrocer need [jobs at any place](workplaces-and-economy.md) first.
 
+## The owner's answers for roadmap step 12 (25 December 2026, by the question tool)
+
+- **Where:** farms, orchards and the mill stand along the trail out of town, like the wood and the quarry ([travel](travel.md)). Allotments and the greenhouse are on the street, so townsfolk drop in on a normal day.
+- **How many crops:** about 40 to start, hand-checked: grain, roots, greens, fruit, orchard trees, vines, soft fruit and nuts, with a few named varieties each. Every line is read by hand, and more can come later.
+- **What they feed:** the mill and a press. Grain goes to the mill for flour, and apples and grapes to the press for cider, juice or wine by era. The greengrocer and the kitchens get the rest, and a break in a chain shows downstream.
+
 ## Where things stand
 
 - The food catalog is tiny: the street basket's apple, pear or carrot, and the coop's make-believe food eggs ([food and sleep](food-and-sleep.md)).
