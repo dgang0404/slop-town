@@ -30,13 +30,22 @@ type CloseScene struct {
 	Known []string `json:",omitempty"` // Whose like the other knows, and from which step, "id@step".
 }
 
-// steps is how many choices an evening has before it ends by itself.
-func (s CloseScene) steps() int {
-	if s.Full {
-		return 4
+// closeSteps is how many choices an evening has before it ends by itself:
+// two when it cuts away, four told in full, and more where a pack tells
+// more steps ("close-told-5" and on, up to closeMostSteps), so a longer
+// evening is the pack's to write (owner, 26 December 2026).
+func (b *Town) closeSteps(s CloseScene) int {
+	if !s.Full {
+		return 2
 	}
-	return 2
+	n := 4
+	for b.Content != nil && n < closeMostSteps && b.Content.Lines[fmt.Sprintf("close-told-%d", n+1)] != "" {
+		n++
+	}
+	return n
 }
+
+const closeMostSteps = 8 // The most steps a pack can give an evening told in full.
 
 func (b *Town) closeCompany() bool { return b.allows(ThemeCloseCompany) }
 
@@ -335,7 +344,7 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 			if told := b.closeTold(speaker, listener); told != "" {
 				effect.message += "\n" + told
 			}
-			if s.Step+1 < s.steps() {
+			if s.Step+1 < b.closeSteps(*s) {
 				return effect
 			}
 			cut := b.closeLine("close-cut", "The evening goes on, and the telling cuts away.") + " " // The last of it: how it ended, told to the player.
@@ -444,7 +453,7 @@ func (b *Town) advanceClose(a, z string) {
 	b.Closes = slices.Clone(b.Closes) // A staged town shares the list (coordinator.go).
 	s := b.closeOf(a, z)
 	s.Step++
-	if s.Step >= s.steps() {
+	if s.Step >= b.closeSteps(*s) {
 		b.endClose(a, z, b.closeWent(a, z))
 	}
 }
