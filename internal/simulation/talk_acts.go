@@ -170,14 +170,19 @@ func (b *Town) greetedNow(id, other string) bool {
 	return r.Greeted > 0 && b.now-max(r.Greeted, r.GreetNear) < b.minutesOf(id, greetApart)
 }
 
-// noteGreeted keeps a hello answered, on both sides.
+// noteGreeted keeps a hello answered, on both sides: a townsperson's answer
+// comes with it, the player's in their own turn.
 func (b *Town) noteGreeted(event Event) {
 	id, other := event.ActorID, event.Payload.Target
 	if other == "" || b.Entities[other].Kind != Actor {
 		return
 	}
 	if event.Kind == "actor_introduced" || event.Payload.Dialogue.Statement.Intent == "greet" {
-		for _, p := range [][2]string{{id, other}, {other, id}} {
+		pairs := [][2]string{{id, other}, {other, id}}
+		if other == b.playerID() {
+			pairs = pairs[:1] // The player answers a hello in their own turn, and that keeps theirs.
+		}
+		for _, p := range pairs {
 			b.changeBond(p[0], p[1], func(r *Bond) { r.Greeted, r.GreetNear = event.Tick, event.Tick })
 		}
 	}

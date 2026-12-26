@@ -1789,6 +1789,7 @@ INSERT INTO pattern VALUES
  ('journal-saw-reading','I saw {who} reading.'),
  ('observed-reading','{who} reading'),
  ('fail-read-where','There''s nowhere to read here.'),
+ ('greeted-already','You’ve already said hello.'),
  ('fail-read-now','You can''t settle to read just now.'),
  ('long-keep-reading','You {~l_keep_on} reading.'),
  ('long-finish-reading','You {~l_finish} reading.'),
