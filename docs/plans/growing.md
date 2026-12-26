@@ -88,3 +88,13 @@ Houses have garden patches and other homes have window boxes. Each grower has on
 In seed 42, village and large, I sowed cress in the terminal and reopened both saves in Chrome at 375 and 1300 pixels to check the soil through the buttons. In both terminal games I weeded and watered, failed to pick early, then reopened, harvested and ate the cress. I sowed parsley in the village afterwards. No real screen reader tried. Four unattended days produced 88 acts of garden care, nine harvests across all four crops and one gift. I saw the gift in the event log and did not give a crop away by hand.
 
 The catalog rebuild and check, build, vet and short tests for simulation, terminal and lexicon passed. A misleading line about growth out of season was corrected and the lexicon checked again. No blocker for the small plots.
+
+## Roadmap step 12: farms and the mill
+
+**Built, 26 December 2026: part 1, the town's crops** (`crops.sql`, `crops.go`).
+- *The data.* 52 real crops, each read by hand: 8 grains, 10 roots, 13 vegetables, 12 orchard trees, the vine, 5 soft fruits and 3 nuts. Each has the climates it grows in, when it's sown or planted, the seasons it's picked, how many days it keeps, and where it goes: the mill, the press or the greengrocer's. 32 named varieties are old and well known enough for any era, from Bramley and Cox's Orange Pippin to King Edward and Scarlet Emperor. The facts come from Wikidata (CC0) and common growing knowledge, in our own words.
+- *A town's share.* Each sized town grows a seeded 10 to 16 of the crops that suit its climate, commoner crops coming up sooner than a speciality. A town that can grow a grain always grows one, for the mill, and each crop has one of its named varieties, by the seed.
+- *How many suit each climate:* cold 25, temperate 36, hot 22, dry 17, wet 15. A wet town has no apples, pears or grapes, so it has no press.
+
+Test: [TestTheTownsCrops](../../internal/simulation/crops_test.go). Three towns of each climate grow at least 10 crops, every one suited to the climate, with a grain. Temperate towns have a named variety, a made-up variety fails the check, and no two towns of a climate grow the same.
+

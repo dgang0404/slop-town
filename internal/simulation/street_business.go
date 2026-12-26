@@ -144,6 +144,13 @@ func (b *Town) applyStreetBusinesses(setup TownSetup) error {
 		}
 		b.chooseBugs(list, details) // bugs.go
 	}
+	if setup.Crops != nil {
+		list, err := setup.Crops()
+		if err != nil {
+			return err
+		}
+		b.chooseCrops(list) // crops.go
+	}
 	b.addLocalSpecies()
 	if err := b.takePlaceWork(setup, kinds); err != nil { // place_work.go
 		return err
