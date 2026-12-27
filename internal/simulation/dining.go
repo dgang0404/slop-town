@@ -39,6 +39,8 @@ const (
 
 var diningPhraseIDs = []string{"dining-hosted", "dining-wet", "dining-dry", "dining-short"}
 
+const diningStaff = 3 // The fewest who can keep a workplace and its dining room.
+
 var menuDishes = seededNumber{"menu dishes", 2, 4} // On a dining room's board in a day, besides its standing ones.
 
 // diningRoomKind is whether a kind of place is a dining room on its own door.
@@ -81,8 +83,16 @@ func (b *Town) hostDining() {
 			best = i
 		}
 	}
-	if best >= 0 {
-		b.DiningHost = b.Businesses[best].FloorID
+	if best < 0 {
+		return
+	}
+	host := &b.Businesses[best]
+	b.DiningHost = host.FloorID
+	for _, i := range b.spareGrownUps("town/dining-staff") {
+		if len(staffOf(host)) >= diningStaff {
+			break
+		}
+		host.Helpers = append(host.Helpers, b.TownsfolkID(i)) // Too few there to keep a kitchen as well.
 	}
 }
 
