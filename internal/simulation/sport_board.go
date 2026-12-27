@@ -17,7 +17,7 @@ var sportTitles = map[string]string{
 	"darts": "The dartboard", "skittles": "The skittle alley", "marbles": "The marble ring", "hopscotch": "The hopscotch squares",
 	"skipping": "The skipping rope", "tag": "The game of tag", "hide-and-seek": "The game of hide-and-seek", "athletics": "The running track",
 	"archery": "The archery target", "hockey": "The hockey goal", "rounders": "The rounders posts", "rugby": "The rugby pitch",
-	"tennis": "The tennis court", "badminton": "The badminton court", "basketball": "The basketball hoop", "baseball": "The baseball diamond", gridironName: "The American football field",
+	"tennis": "The tennis court", "badminton": "The badminton court", "basketball": "The basketball hoop", "volleyball": "The volleyball net", "squash": "The squash wall", "netball": "The netball ring", "baseball": "The baseball diamond", gridironName: "The American football field",
 }
 
 const (
@@ -56,7 +56,7 @@ func (b *Town) sportWindow(viewer string) *GameBoard {
 	plain := strconv.Itoa
 	side := g.Round % 2 // Whose go it is, where the sides swap.
 	switch g.Name {
-	case "tennis", "badminton", "basketball":
+	case "tennis", "badminton", "basketball", "volleyball", "squash", "netball":
 		board.Rows = g.courtRows(marks)
 		score(plain)
 		board.Rows = append(board.Rows, fmt.Sprintf("First to %d", g.Goal))

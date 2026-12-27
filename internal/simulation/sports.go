@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"hide-and-seek", "marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag", "athletics", "rugby", "archery", "rounders", "hockey", "tennis", "badminton", "basketball", "baseball", gridironName}
+var sportNames = []string{"hide-and-seek", "marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag", "athletics", "rugby", "archery", "rounders", "hockey", "tennis", "badminton", "basketball", "baseball", gridironName, "volleyball", "squash", "netball"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -318,17 +318,26 @@ func (g Contest) ownChoices() []string {
 	}
 	return nil
 }
+
+// spokenSport is a sport's name in a sentence.
+func spokenSport(name string) string {
+	if name == gridironName {
+		return "American football"
+	}
+	return name
+}
+
 func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 	g := Contest{Name: name, Started: t, Players: [2]string{id, other}}
-	line := "You practise " + name + " alone."
+	line := "You practise " + spokenSport(name) + " alone."
 	if id != b.playerID() {
-		line = capitalized(b.theName(id)) + " practises " + name + " alone."
+		line = capitalized(b.theName(id)) + " practises " + spokenSport(name) + " alone."
 	}
 	if other != "" {
-		line = capitalized(b.theName(other)) + " joins the game of " + name + "."
+		line = capitalized(b.theName(other)) + " joins the game of " + spokenSport(name) + "."
 	}
 	switch name {
-	case "tennis", "badminton", "basketball":
+	case "tennis", "badminton", "basketball", "volleyball", "squash", "netball":
 		g.Goal = b.fieldLength(name)
 		g.Court.Side = int(seededSample(b.Seed, name+"/first/"+id, uint64(t)) % 2)
 		line += " " + b.phrase("sport-"+name, "")
@@ -388,7 +397,7 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, sportError()
 	}
 	if move == "watch" && b.canWatchSport(id, name) {
-		return spatialEffect{kind: "sport_watched", payload: EventPayload{Body: name}, message: "You watch the game of " + name + ".", entityID: id, entity: b.Entities[id]}, nil
+		return spatialEffect{kind: "sport_watched", payload: EventPayload{Body: name}, message: "You watch the game of " + spokenSport(name) + ".", entityID: id, entity: b.Entities[id]}, nil
 	}
 	var line string
 	if !active {
@@ -397,7 +406,7 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 		}
 		other := b.sportPartner(id, name, b.now)
 		if !soloSport(name) && other == "" {
-			return spatialEffect{kind: "sport_declined", message: "Nobody takes up the offer of " + name + ".", entityID: id, entity: b.Entities[id]}, nil
+			return spatialEffect{kind: "sport_declined", message: "Nobody takes up the offer of " + spokenSport(name) + ".", entityID: id, entity: b.Entities[id]}, nil
 		}
 		g, line = b.startContest(id, other, name, b.now)
 	} else {
@@ -442,7 +451,7 @@ func (b *Town) playContest(g *Contest, move string) string {
 	switch g.Name {
 	case "athletics":
 		return b.athleticsTurn(g, move, salt)
-	case "tennis", "badminton", "basketball":
+	case "tennis", "badminton", "basketball", "volleyball", "squash", "netball":
 		return b.courtTurn(g, move, salt)
 	case "baseball":
 		return b.baseballTurn(g, move, salt)

@@ -15,7 +15,7 @@ func TestAmericanFootball(t *testing.T) {
 	me, other := b.playerID(), b.GivenID("partner")
 	b.Contests = nil
 	g, line := b.startContest(me, other, gridironName, b.now)
-	if strings.ContainsAny(line, "{}") || !strings.Contains(line, "Four downs") {
+	if strings.ContainsAny(line, "{}") || !strings.Contains(line, "Four downs") || !strings.Contains(line, "game of American football") {
 		t.Error("no rules told", line)
 	}
 	plays := 0
