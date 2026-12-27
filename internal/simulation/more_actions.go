@@ -71,6 +71,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		if b.canJoin(id, t.Ref) {
 			offer(ActionJoinGang, args) // brawl_join.go
 		}
+		if b.canPick(id, t.Ref) {
+			offer(ActionPickPocket, args) // brawl_pockets.go
+		}
 		if b.canRob(id, t.Ref) {
 			offer(ActionRob, args) // brawl_town.go
 		}

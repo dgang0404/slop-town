@@ -7,12 +7,12 @@ import (
 	"testing"
 )
 
-// The gang's commands reach the game, and joining the law still does.
+// The gang's commands and the pickpocket's reach the game, and joining the law still does.
 func TestGangCommands(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	out := playSave(t, filepath.Join(t.TempDir(), "w.sqlite"), "yes\nleave the gang\njoin up with\njoin up with nobody\njoin the law\nleave\n",
+	out := playSave(t, filepath.Join(t.TempDir(), "w.sqlite"), "yes\nleave the gang\njoin up with\njoin up with nobody\npickpocket\npickpocket nobody\njoin the law\nleave\n",
 		"-seed", "42", "-town", "village", "-mod", "../../adult/brawler")
-	for _, want := range []string{"run with anybody.", "Use join up with NAME."} {
+	for _, want := range []string{"run with anybody.", "Use join up with NAME.", "Use pickpocket NAME."} {
 		if !strings.Contains(out, want) {
 			t.Errorf("no %q in:\n%s", want, out)
 		}

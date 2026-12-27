@@ -290,6 +290,15 @@ type SpatialEntity struct {
 	CharmTick            int64               `json:",omitempty"` // Last session of charm practice, on town time.
 	Coordination         int                 `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
 	CoordinationPractice int                 `json:",omitempty"` // Sessions of fine work toward the next level.
+	Crook                string              `json:",omitempty"` // What a crook does, never shown (brawl_pockets.go).
+	Fingers              int                 `json:",omitempty"` // Hidden: how practised their hands are at it, 1 to 10.
+	FingersPractice      int                 `json:",omitempty"`
+	FingersTick          int64               `json:",omitempty"`
+	PickedDay            int64               `json:",omitempty"` // The town day of their last try at a pocket.
+	Missed               int64               `json:",omitempty"` // Money gone from their pocket that they haven't found out about,
+	MissedAt             int64               `json:",omitempty"` // and when they will.
+	FoundMissing         int64               `json:",omitempty"` // What they last found gone,
+	FoundAt              int64               `json:",omitempty"` // and when.
 	LashedDay            int64               `json:",omitempty"` // The town day of their last bad-day punch (brawl_town.go).
 	Fighter              *Fighter            `json:",omitempty"` // How they stand in the brawler's fights (brawl.go).
 	Magic                int                 `json:",omitempty"` // Hidden stat, 1 to 10, with the brawler's pack and the magical mod (brawl_magic.go).
@@ -857,7 +866,8 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if len(setup.Given) > 0 {
 			err = b.addGiven(setup.Given) // given.go
 		}
-		b.formGangs() // brawl_gangs.go
+		b.formGangs()  // brawl_gangs.go
+		b.seedCrooks() // brawl_pockets.go
 	}
 	return b, err
 }

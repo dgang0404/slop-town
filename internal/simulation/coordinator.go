@@ -595,6 +595,13 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					stopped(StoppedByDanger, line)
 				}
 			}
+			if line := nextTown.pickedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
+				result.Message += "\n" + line // brawl_pockets.go
+				if e.Payload.Target == actorID {
+					interrupted = true
+					stopped(StoppedByDanger, line)
+				}
+			}
 			if line := nextTown.brawlWitness(actorID, scene.hasTarget(e.ActorID), e); line != "" {
 				result.Message += "\n" + line // A guard, a power or a mending spell (brawl_magic.go).
 			}
@@ -843,6 +850,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "actor_grabbed", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
 			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
+		}
+		if line := nextTown.missedTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_pockets.go
+			stopped(StoppedByDanger, line)
 		}
 		if news := nextTown.funeralNews(town, actorID); news != "" {
 			result.Message += "\n" + news // After what was seen (funeral.go).

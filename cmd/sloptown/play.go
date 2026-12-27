@@ -857,6 +857,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join up with " + option.Args.Target
 	case simulation.ActionLeaveGang:
 		return "leave the gang"
+	case simulation.ActionPickPocket:
+		return "pickpocket " + option.Args.Target
 	case simulation.ActionRob:
 		return "rob " + option.Args.Target
 	case simulation.ActionCast:
@@ -1296,6 +1298,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use arrest NAME.")
 		}
 		return simulation.ActionArrest, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "pickpocket":
+		// pickpocket NAME (brawl_pockets.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use pickpocket NAME.")
+		}
+		return simulation.ActionPickPocket, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "rob":
 		// rob NAME (brawl_town.go).
 		if noun(rest) == "" {
