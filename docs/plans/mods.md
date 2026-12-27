@@ -389,7 +389,7 @@ Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate do
     - **A weapon helps one kind of attack.** A wand or a staff adds only to magic. A sword, a knife or a broken bottle adds only to blows.
     - **A bow or a crossbow** is a blow from a distance: it uses fighting and does a blow's harm, not a spell's.
     - **No guns** in a present-day town or any earlier one. **A town of the future has blasters**, which work as the bow does: a blow's harm, from a distance.
-  - **Not built yet, dying from hard:** for now nobody dies of a fight on any difficulty. Grief, the funeral, the undertaker and the law's part all follow the one death a mystery has, so they first have to work for any death.
+  - **Not built yet, dying from hard:** when the player dies, they carry on as someone else: the town goes on, with a funeral and people grieving, and they pick another person in the same town to play (owner, 27 December 2026, by the question tool). For now nobody dies of a fight on any difficulty. Grief, the funeral, the undertaker and the law's part all follow the one death a mystery has, so they first have to work for any death.
   - **Not built yet:** potions, foci and armour (they need slop material, so they come with Slop Waves), aiming for a turn, combined spells, and the paths of the six shots.
   - **Waits for the building pack:** breaking doors, walls and things. The fights don't need it, so the pack doesn't depend on it yet.
 
