@@ -17,7 +17,7 @@ var sportTitles = map[string]string{
 	"darts": "The dartboard", "skittles": "The skittle alley", "marbles": "The marble ring", "hopscotch": "The hopscotch squares",
 	"skipping": "The skipping rope", "tag": "The game of tag", "hide-and-seek": "The game of hide-and-seek", "athletics": "The running track",
 	"archery": "The archery target", "hockey": "The hockey goal", "rounders": "The rounders posts", "rugby": "The rugby pitch",
-	"tennis": "The tennis court", "badminton": "The badminton court", "basketball": "The basketball hoop",
+	"tennis": "The tennis court", "badminton": "The badminton court", "basketball": "The basketball hoop", "baseball": "The baseball diamond",
 }
 
 const (
@@ -60,6 +60,9 @@ func (b *Town) sportWindow(viewer string) *GameBoard {
 		board.Rows = g.courtRows(marks)
 		score(plain)
 		board.Rows = append(board.Rows, fmt.Sprintf("First to %d", g.Goal))
+	case "baseball":
+		board.Rows = g.baseballRows(marks)
+		score(plain)
 	case "darts":
 		board.Rows = []string{". . 5 20 1 . .", ". 12 . . . 18 .", "9 . . o . . 4", ". 14 . . . 13 .", ". . 7 3 2 . ."}
 		left := "Left to score: " + plain(g.Score[me])
