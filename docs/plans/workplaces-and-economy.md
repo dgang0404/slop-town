@@ -575,7 +575,7 @@ These add to "Places a town is still missing" and the florist and apothecary abo
   - street food carts and a night market in big towns;
   - soup kitchen run by the council: built as the council's free kitchen ([council and care](council-and-care.md#part-4-the-free-kitchen-and-rations-built-21-december-2026)).
 - **Looking after people and animals:**
-  - hairdresser's and beauty parlour, besides the barber: haircuts noticed;
+  - hairdresser's and beauty parlour, besides the barber: haircuts noticed (not step 12's: these are the [hair and nails pack](mods.md#a-hair-and-nails-pack-owner-20-december-2026)'s, owner 20 December 2026);
   - bathhouse and sauna;
   - massage and physiotherapy: lifts mood and tiredness;
   - optician's eye tests (built 27 December 2026; spectacles.go, glasses.go). Some grown-ups have weak eyes. **The owner's answers (27 December 2026, by the question tool):**
