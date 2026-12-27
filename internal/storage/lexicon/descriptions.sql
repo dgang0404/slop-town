@@ -156,6 +156,7 @@ WITH local(kind,first,second) AS (VALUES
  ('sports-club','a rail of drying shirts','a chalkboard covered in arrows'),
  ('baths','a row of wet footprints from the showers to the water','light from the water moving on the ceiling'),
  ('observatory','a round roof with a slot in it','a card by the telescope, much corrected in pencil'),
+ ('ice-cream-parlour','a tin of wafers with the lid off','a drip down the front of the counter, no two days the same'),
  ('village-hall','stacks of chairs along one wall','a noticeboard three deep in notices'),
  ('goods-yard','a row of handcarts with their handles in the air','a board of slips on little hooks'),
  ('dining-room','a long table under a painted ceiling','a row of bells above the kitchen door'),

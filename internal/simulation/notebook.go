@@ -267,6 +267,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.completeQuest(*event)
 		b.receivedFlowers(*event)
 		b.receivedGift(*event) // shop_needs.go
+		b.iceGiven(*event)     // ice_cream.go
 	case "money_lent":
 		b.lend(event.Payload.Target, event.ActorID, event.Payload.Delta, event.Tick) // loans.go
 		effect.entity = b.Entities[event.ActorID]

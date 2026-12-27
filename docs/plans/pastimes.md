@@ -311,6 +311,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
 ### Ice-cream parlour (a place to be)
 - **Seasonal:** busy in summer and shut in winter.
 - **Flavours** are seeded per person, and buying someone their favourite is a gift that fits.
+- **Built (27 December 2026)** (ice_cream.go, ice_cream.sql): a big town has one, open from spring to autumn, and all year where it's always hot. Five flavours. Townsfolk go for one now and then, much more often on a fine summer's day, and have the one they like best if there's any left. Give somebody their favourite and they warm to you, once a day. Nobody's favourite is told: you find out by watching or by trying.
 
 ## Order
 
