@@ -458,6 +458,10 @@ Both views have two melee attacks, ordinary and heavy. Keep `hit NAME` and `figh
 
 **The talk window** (owner, 22 December 2026, by the question tool): in the deep road's tunnels, the talk control opens a small terminal window on the first-person screen, with the town's own conversation, the same lines and rules as in town, numbered so the number keys say them. It's for talking with the party mid-fight, which can help in a fight, and for good talk in the safe rooms, which need it anyway. **The fight never stops while it's open:** time keeps going, so talking mid-fight is a risk you choose, the same for every player. Players can hide it. **Not in the arcade:** the arcade's magic shooter has no talk window.
 
+**A line in a fight** (owner, 27 December 2026, by the question tool; not built yet):
+- **In town, with the brawler's pack:** each fighter, player or townsperson, may say one short line a turn, free, beside their blow or guard. The player picks it from a list; townsfolk speak by their nature. It's for flavour only: people answer in words, and it never changes the fight.
+- **In first person, in the tunnels and the arcade both:** one key says a short fight line, every few seconds at most, while the fight goes on. The tunnels keep the talk window above for proper conversation. The arcade has quick lines and no talk window.
+
 **Party play.** Try requests to follow, spread out, guard someone, focus on a target, retreat or help someone reach safety. Use the talk window in first person and commands or menu choices in turns. An ally must notice the request and can refuse. Never reveal an unseen target through a command. A rescue moves someone towards safety or calls help under the existing zero-health and hospital rules.
 
 #### One fight seen from two angles
@@ -1505,7 +1509,7 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
 
 With the [magical mod](#a-magical-mod), the arcade's first-person underslop ("The long corridors", [pastimes](pastimes.md)) gains a shooting game played with spells, not guns. It runs on the same logic as the deep road ([above](#beyond-the-walls-two-monster-packs-owner-21-december-2026)), but with no brawler's fight: everything happens in the underslop. Without the magical mod the base game's underslop stays a walk with no shooting.
 
-The arcade starts everyone with 10 health and 10 shield. Use the shared [controls](#combat-controls), [powers and switch timings](#powers-and-supplies), [spell combinations](#combining-spells-before-impact) and [movement rules](#movement-and-melee-in-both-views). The arcade has no tunnel talk window.
+The arcade starts everyone with 10 health and 10 shield. Use the shared [controls](#combat-controls), [powers and switch timings](#powers-and-supplies), [spell combinations](#combining-spells-before-impact) and [movement rules](#movement-and-melee-in-both-views). The arcade has quick fight lines, but no tunnel talk window.
 
 - **Music and sound in first person** (owner, 22 December 2026), in the deep road, slop zones and the arcade's magic shooter:
   - **Six classical pieces as MIDI, one for each kind of the ring and slop,** playing while you're that kind. Openly licensed MIDI or made by us from public-domain scores, as the [sound plan](sound.md) requires. Chosen by the owner (22 December 2026, the last three by the question tool): **ice**, Vivaldi's "Winter" from *The Four Seasons*; **water**, Johann Strauss II's "On the Beautiful Blue Danube"; **fire**, Chopin's *Fantaisie-Impromptu* (Op. 66); **gas**, Saint-Saëns' *Danse macabre*; **electric**, Rimsky-Korsakov's "Flight of the Bumblebee"; **slop**, Mussorgsky's *Night on Bald Mountain*. All six composers died long ago, so the works are public domain everywhere (Chopin in for Falla, whose 1915 piece wasn't clear in every country).
