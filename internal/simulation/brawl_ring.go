@@ -194,7 +194,9 @@ func (b *Town) watchRing(tick int64) {
 			b.settleBout(i, "", tick)
 		}
 	case x.Began == 0 && (!a || !z):
-		b.settleBout(i, "", tick)
+		if tick >= x.Called+int64(b.number(ringWaits)) { // Gone, and not for a minute.
+			b.settleBout(i, "", tick)
+		}
 	case x.Began == 0:
 		if tick >= x.Called+int64(b.number(ringCalled)) {
 			b.crowdBets(i, tick)
