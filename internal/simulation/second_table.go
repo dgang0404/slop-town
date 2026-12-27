@@ -19,6 +19,9 @@ const (
 	middleOutgoing   = 5  // Where the player starts, in the middle of the scale.
 )
 
+// Seeded: each draws its own (seeded_number.go).
+var tableAsksEvery = seededNumber{"table asks every", 40, 90} // Minutes, or so, between one stock question at the street's table and the next.
+
 var tableRoles = []string{"guest", "clerk"}
 
 func seededOutgoing(draw uint64) int { return 1 + int(draw%maxOutgoing) }
@@ -98,6 +101,9 @@ func (b *Town) tableTalk(primary Event, t table) spatialEffect {
 		x.Words, x.Reply, x.RumorWitness = b.rumorWords(witness, listener), b.rumorReplyFor(witness), witness
 	} else if effect, ok := b.tableFollowUp(primary, speaker, listener); ok {
 		return effect // What's on their mind, and the thread from it (resident_follow_up.go).
+	} else if b.MinuteClock && !(b.isTownsfolk(speaker) && b.isTownsfolk(listener)) &&
+		!b.chance("table/question", b.tableKey(t, primary.Tick), uint64(b.number(tableAsksEvery)), 1) {
+		return spatialEffect{} // The two who keep the table don't ask it every minute.
 	}
 	if b.isTownsfolk(speaker) && b.isTownsfolk(listener) {
 		b.markChat(speaker, listener, primary.Tick) // They've talked: no small talk straight after.

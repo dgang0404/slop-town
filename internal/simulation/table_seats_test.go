@@ -230,7 +230,10 @@ func TestAnyoneAtTheTableTalks(t *testing.T) {
 	if !ok || first != prefix+"clerk" || second != neighbour || !b.atTheTable(b.Entities[neighbour]) || b.atTheTable(b.Entities[prefix+"guest"]) {
 		t.Fatal(first, second, ok)
 	}
-	talk := b.tableTalk(Event{Scope: Scope{"town", "main"}, ActorID: b.playerID(), Tick: 5}, b.tables()[0])
+	var talk spatialEffect
+	for tick := int64(5); talk.kind == "" && tick < 5+10*60; tick++ { // They don't talk every minute (second_table.go).
+		talk = b.tableTalk(Event{Scope: Scope{"town", "main"}, ActorID: b.playerID(), Tick: tick}, b.tables()[0])
+	}
 	if talk.kind != "actors_conversed" || (talk.entityID != first && talk.entityID != second) {
 		t.Fatal(talk.kind, talk.entityID)
 	}
