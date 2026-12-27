@@ -25,7 +25,8 @@ INSERT INTO place_role VALUES
  ('dining-room',2,'waiter',1,2),
  ('dining-room',3,'dishwasher',0,1),
  ('park-pavilion',1,'waiter',1,2),
- ('park-pavilion',2,'dishwasher',0,1);
+ ('park-pavilion',2,'dishwasher',0,1),
+ ('park-pavilion',3,'server',1,1);
 INSERT INTO street_station VALUES
  ('dining-room','bench'),
  ('park-pavilion','bench');
@@ -66,7 +67,8 @@ INSERT INTO role_work(kind,role,action,front_action,starting_skill) VALUES
  ('dining-room','server','restock',NULL,''),
  ('park-pavilion','','make','serve',''),
  ('park-pavilion','waiter','serve',NULL,''),
- ('park-pavilion','dishwasher','wash-up',NULL,'');
+ ('park-pavilion','dishwasher','wash-up',NULL,''),
+ ('park-pavilion','server','restock',NULL,'');
 INSERT INTO task_moment VALUES
  ('dining-room','make',1,'The soup is ready, and half the table is still talking in the hall.','hold it back on a low heat','send it out now','It goes out hot, to a full table.','It cools in front of six empty chairs.'),
  ('dining-room','make',2,'There are eleven guests and ten of the good plates.','give yourself the plain one to carry last','put the odd plate in the middle of the table','Nobody notices but the cook.','Everybody asks about it.'),
