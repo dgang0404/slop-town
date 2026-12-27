@@ -178,7 +178,13 @@ func (b *Town) carriesGift(id string) bool {
 // how warm they are. "" for nobody.
 func (b *Town) giftFor(id string, day int64) string {
 	e := b.Entities[id]
-	if id == b.playerID() || b.isChild(id) || !b.check("gift/mind/"+id, uint64(day), b.rangeFor("gift/thought/"+id, 12, 17), modifier(e.Warm)) {
+	if id == b.playerID() || b.isChild(id) {
+		return ""
+	}
+	if who := b.birthdayToMind(id, tickAt(day, 12*60)); who != "" {
+		return who // presents.go
+	}
+	if !b.check("gift/mind/"+id, uint64(day), b.rangeFor("gift/thought/"+id, 12, 17), modifier(e.Warm)) {
 		return ""
 	}
 	best, fond := "", likedLevel-1
@@ -269,6 +275,7 @@ func (b *Town) receivedGift(event Event) {
 	}
 	day := townDay(event.Tick)
 	b.changeBond(a, z, func(r *Bond) { r.GiftDay = day })
+	b.birthdayPresent(a, z, event.Tick)        // presents.go
 	b.kindnessDone(z, a, kindGift, event.Tick) // To thank them for (kindness.go).
 	b.warmTo(z, a)
 	them := b.Entities[z]

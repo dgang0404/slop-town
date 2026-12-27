@@ -1555,6 +1555,8 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('give my number to the','let them phone you'),
  ('ask the','ask for their phone number'),
  ('give the','hand it over'),
+ ('gift the','“I have something for you”: give it as a present'),
+ ('i have something for','give them what you''re carrying as a present'),
  ('use the','use something you carry'),
  ('read the','read a few pages'),
  ('eat the','eat it'),

@@ -48,6 +48,7 @@ var helpSubjects = []helpSubject{
 		"ask NAME about SOMEONE: what they know of a person",
 		"tell NAME about SOMEONE: what you know",
 		"give ITEM to NAME: hand over something you carry",
+		"gift ITEM to NAME, or i have something for NAME: give it as a present; it means more on their birthday",
 		"tasks: what people have asked you for",
 		"walk out with NAME: after a date, ask to be a couple; ask for the date itself by talking",
 		"people, or people NAME: who you've met",

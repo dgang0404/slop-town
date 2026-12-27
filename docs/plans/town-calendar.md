@@ -21,6 +21,7 @@ Two gaps:
   - **Spring, summer and autumn,** in the same pass: planting days and spring cleaning; swimming and outdoor water, picnics and long evenings out ([pastimes](pastimes.md), all water is base game); harvest, apple picking, conkers and kite flying.
   - **Fire follows the same rules as everything:** warmth from the [materials](materials.md) plan, wood and coal from [gathering](gathering.md), and someone has to lay and tend it. A fire left alone can go out, or spread in the harsh weather pack.
 - **Birthdays.** Everyone has one, player included. Friends remember, or forget, by their nature and how close they are. A card in the post, a cake from the workplace, a small gathering.
+  - **Presents** (owner, 27 December 2026; built the same day, presents.go): "I have something for you" gives somebody you know a thing as a present, by `gift ITEM to NAME` or `i have something for NAME`. It pleases them, once a day. On their birthday it pleases them more, and whoever gave it has a little more charm for a week. Townsfolk who like someone, and know their birthday, may remember it and buy something, for the player too.
 - **Everyone knows it:** the paper prints what's coming up ([town news](town-news.md)), people talk about it beforehand, and remember it after.
 
 ## Lives that move on

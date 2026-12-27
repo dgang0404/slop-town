@@ -87,8 +87,7 @@ func (b *Town) aboutYou(id string, tick int64) AboutYou {
 	}
 	if d, ok := b.Birthday(id); ok {
 		you.Birthday = birthdayWords(d)
-		today := b.dateAt(tick)
-		you.Today = today.Day == d.Day && today.Season == d.Season
+		you.Today = b.birthdayToday(id, tick)
 	}
 	return you
 }

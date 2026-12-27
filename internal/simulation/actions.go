@@ -184,6 +184,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 				// The same handover is possible with or without a request.
 				if b.Entities[dest.Ref].Kind == Actor && b.Entities[target.Ref].Placement.HolderID == actorID {
 					offer(ActionGive, ActionArgs{Target: target.Ref, Container: dest.Ref})
+					if b.canGift(actorID, target.Ref, dest.Ref) {
+						offer(ActionGift, ActionArgs{Target: target.Ref, Container: dest.Ref}) // presents.go
+					}
 					if b.canSell(actorID, target.Ref, dest.Ref) {
 						offer(ActionSell, ActionArgs{Target: target.Ref, Container: dest.Ref}) // brawl_burglars.go
 					}

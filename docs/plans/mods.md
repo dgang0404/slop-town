@@ -703,7 +703,9 @@ The boss total includes its core. A fire boss yielding 9 gives 8 superior fire p
 - **It's all counted.** The game keeps track of the money, the slop material and everything fortified with it: how much there is, where it is and who has it. Prices follow from how much there really is, as far as that works.
 - **Every job matters.** The good gear needs the carter, the smith, the tailor and whoever supplies them. When a [supply chain](supply-chains.md) breaks, really good armour is hard to make until the town mends it together.
 
-Still to settle: what the barracks stocks and how far above a town's price, where its money comes from, and whether friends can hand each other things directly.
+- **Friends hand each other things face to face** (owner, 27 December 2026): gear, slop material, anything carried. They can give it, or put it down for the other to pick up, and nobody minds. The game counts these swaps like everything else.
+
+Still to settle: what the barracks stocks and how far above a town's price, and where its money comes from.
 
 **How much comes home?** Here is the range if the party recovers everything from one [medium group](#how-many-slops-turn-up-together).
 
