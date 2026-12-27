@@ -35,19 +35,39 @@ func timedTick(t *testing.T, path string) int64 {
 	return cp.Tick
 }
 
+// saidWatch is what's been written, and closes said once the text has been.
+type saidWatch struct {
+	all  bytes.Buffer // Not embedded: its other ways of writing would go unwatched.
+	text string
+	said chan struct{}
+	done bool
+}
+
+func (w *saidWatch) Write(p []byte) (int, error) {
+	n, err := w.all.Write(p)
+	if !w.done && strings.Contains(w.String(), w.text) {
+		w.done = true
+		close(w.said)
+	}
+	return n, err
+}
+
+func (w *saidWatch) String() string { return w.all.String() }
+
 // When the time to respond runs out, a wait is entered for the player and saved.
 func TestTimeRunsOutOnSuperHard(t *testing.T) {
 	shortLimits(t, 20*time.Millisecond)
 	path := filepath.Join(t.TempDir(), "timed.sqlite")
 	in, typing := io.Pipe()
+	out, diag := saidWatch{text: "Time’s up.", said: make(chan struct{})}, bytes.Buffer{}
 	go func() {
-		// Long enough that the town is made and a prompt times out first, even
-		// with the rest of the suite running (it failed at 150 ms under load).
-		time.Sleep(time.Second)
+		select { // However long the town takes to make.
+		case <-out.said:
+		case <-time.After(time.Minute):
+		}
 		io.WriteString(typing, "quit\n")
 		typing.Close()
 	}()
-	var out, diag bytes.Buffer
 	if code := runTown([]string{"-play", "-seed", "42", "-difficulty", "super-hard", "-db", path}, in, &out, &diag); code != 0 {
 		t.Fatal(code, &diag)
 	}
