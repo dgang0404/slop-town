@@ -33,8 +33,9 @@ func (b *Town) addGraveyard() {
 }
 
 func (b *Town) addPublicDoor(bz Business, row int) {
-	bz.Cells = newCells(roomHeight)
-	for y, line := range splitPlan(shopFloorPlan) {
+	lines := splitPlan(publicPlan(bz.Kind)) // The shelter's has beds (shelter.go).
+	bz.Cells = newCellsWide(len(lines), len(lines[0]))
+	for y, line := range lines {
 		for x, tile := range line {
 			bz.Cells[y][x] = TownCell{SpaceID: bz.FloorID, Wall: tile == '#'}
 			if tile == 'e' {

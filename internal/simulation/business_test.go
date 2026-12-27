@@ -46,8 +46,9 @@ func TestBusinessesOnTheStreet(t *testing.T) {
 		if b.trailSite(bz) {
 			way = "gate into the " // On the trail (trail_sites.go).
 		}
-		if kinds[k.ID] || workers[bz.Worker] || numbers[address] || door.Name != way+k.Name || door.Kind != Door ||
-			b.Career(bz.Worker) != k.Job+" at the "+k.Name || !inReach(bz.Outside, door.Placement.Cell) {
+		staffed := bz.Worker != "" // In a town this small the hall and the shelter can have nobody free to keep them.
+		if kinds[k.ID] || staffed && workers[bz.Worker] || numbers[address] || door.Name != way+k.Name || door.Kind != Door ||
+			staffed && b.Career(bz.Worker) != k.Job+" at the "+k.Name || !inReach(bz.Outside, door.Placement.Cell) {
 			t.Fatal(bz.Kind, address, door.Name, b.Career(bz.Worker), bz.Outside, door.Placement.Cell)
 		}
 		kinds[k.ID], workers[bz.Worker], numbers[address] = true, true, true

@@ -117,6 +117,7 @@ WITH local(kind,first,second) AS (VALUES
  ('pharmacy','a line of brown bottles','a white mortar and pestle'),
  ('herb-shop','bunches of drying herbs hung upside down from a beam','a row of stoppered jars with handwritten labels'),
  ('undertaker','a strip of dark cloth folded over a chair','a little stack of cream envelopes'),
+ ('shelter','a row of beds with the blankets turned down','a shelf of odd mugs by the door'),
  ('job-centre','a cork board crowded with little slips','a pencil on a length of string'),
  ('hospital','a folded blanket at the foot of a bed','a little jug of water beside a bell'),
  ('fire-station','a row of buckets with their handles turned the same way','the polished lip of a brass bell'),

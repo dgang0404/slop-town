@@ -124,6 +124,11 @@ func (b *Town) addServices(setup TownSetup) error {
 			b.addExchange(row, len(setup.Given))
 		}
 	}
+	for _, row := range rows {
+		if row.ID == "library" {
+			b.addShelter(row, len(setup.Given)) // shelter.go
+		}
+	}
 	// The sexton was hired first, but the gate still belongs at the far end.
 	if g := b.graveyard(); g != nil && b.publicRows() > 0 {
 		last := &b.Businesses[len(b.Businesses)-1]

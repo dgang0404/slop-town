@@ -113,7 +113,7 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 		items = append(items, explained("Rest", "rest", "sit down for a while"))
 	}
 	if offers(options, simulation.ActionSleep) {
-		items = append(items, explained("Sleep", "sleep", "eight hours, in your own bed"), hoursOf("sleep", 5, 14))
+		items = append(items, explained("Sleep", "sleep", sleepNote(options)), hoursOf("sleep", 5, 14))
 	} else if offers(options, simulation.ActionGoHome) {
 		items = append(items, explained("Go home", "go home", home))
 	}
@@ -123,6 +123,14 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	self := opens("Look after yourself", about, items)
 	self.of = "you"
 	return self
+}
+
+// sleepNote says whose bed it is: at home there's no "go home" to offer.
+func sleepNote(options []simulation.ActionOption) string {
+	if offers(options, simulation.ActionGoHome) {
+		return "eight hours, in a bed here"
+	}
+	return "eight hours, in your own bed"
 }
 
 // goMenu is where to go: work, home and places first, single steps folded away.

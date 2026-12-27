@@ -6,7 +6,7 @@ import "maps"
 // Only the keeper's own experience counts. A worker may still attend
 // their shift. Refusing a sale never costs anyone their job.
 func (b *Town) barred(id string, z *Business, tick int64) bool {
-	return z != nil && b.Entities[z.Worker].RefuseUntil[id] > tick
+	return z != nil && z.Kind != shelterKind && b.Entities[z.Worker].RefuseUntil[id] > tick
 }
 func (b *Town) refuseService(event Event) {
 	if event.Kind != "actor_attacked" && event.Kind != "item_taken_discreetly" {

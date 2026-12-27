@@ -66,16 +66,16 @@ func (b *Town) rationDay(day int64) bool {
 }
 
 // kitchenOffered reports whether someone can sit down to a meal: at the hall
-// while it's served, grown, and not fed since it began.
+// or the shelter (shelter.go) while it's served, grown, and not fed since it began.
 func (b *Town) kitchenOffered(id string) bool {
 	e := b.Entities[id]
-	return b.kitchenServing(b.now) && b.atHall(id) && !b.isChild(id) && e.AteBy <= b.now-int64(b.number(kitchenOpenFor))
+	return b.kitchenServing(b.now) && b.atKitchen(id) && !b.isChild(id) && e.AteBy <= b.now-int64(b.number(kitchenOpenFor))
 }
 
 // planKitchen is sitting down to the kitchen's meal, or a ration.
 func (b *Town) planKitchen(id string) (spatialEffect, *actionFailure) {
 	if !b.kitchenOffered(id) {
-		if b.kitchenServing(b.now) && b.atHall(id) {
+		if b.kitchenServing(b.now) && b.atKitchen(id) {
 			return spatialEffect{}, &actionFailure{code: "already_in_state", message: b.phrase("fail-kitchen-fed", "You've eaten here already.")}
 		}
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-kitchen", "The kitchen at the hall isn't serving just now.")}
@@ -147,7 +147,7 @@ func (b *Town) kitchenTurn(scope Scope, id string, tick int64, planned spatialEf
 		return planned
 	}
 	h := b.hall()
-	if b.atHall(id) {
+	if b.atKitchen(id) {
 		if !b.kitchenServing(tick) {
 			return spatialEffect{} // Waiting for it to open.
 		}
@@ -177,7 +177,7 @@ func (b *Town) walkToHall(scope Scope, id string, h *Business) spatialEffect {
 
 // kitchenSeen is someone else eating at the kitchen, as one there sees it.
 func (b *Town) kitchenSeen(viewer string, e Event) string {
-	if e.Kind != "kitchen_meal" || e.ActorID == viewer || !b.atHall(viewer) {
+	if e.Kind != "kitchen_meal" || e.ActorID == viewer || !b.atKitchen(viewer) {
 		return ""
 	}
 	return b.fillPhrase("kitchen-seen", "{name} sits down to a plate at the long table.", map[string]string{"name": capitalize(b.theName(e.ActorID))})

@@ -177,7 +177,7 @@ func (b *Town) openAt(bz *Business, tick int64) bool {
 	if b.isWorkplace(bz) {
 		return b.workplaceOpen(tick) // Its staff's hours (town_time.go).
 	}
-	if bz.Service != nil && bz.Kind == "hospital" {
+	if bz.Service != nil && (bz.Kind == "hospital" || bz.Kind == shelterKind) {
 		return true
 	}
 	if b.isGraveyard(bz) && b.funeralOn(tick) {
@@ -423,7 +423,7 @@ func validBusinessKind(k BusinessKind) bool {
 // fixedFloor reports whether a business's floor is the fixed room the law's
 // station and the graveyard still have.
 func fixedFloor(bz *Business) bool {
-	plan := splitPlan(shopFloorPlan)
+	plan := splitPlan(publicPlan(bz.Kind))
 	if len(bz.Cells) != len(plan) {
 		return false
 	}

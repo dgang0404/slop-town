@@ -507,10 +507,21 @@ const (
 )
 
 func (b *Town) sleep(actorID string, actor SpatialEntity, nap bool) (spatialEffect, *actionFailure) {
-	bed := b.Entities[url.PathEscape(b.WorldID)+"/bed"]
+	bed, mat := b.Entities[url.PathEscape(b.WorldID)+"/bed"], false
 	if bz, r, ok := b.nightRoom(actorID); ok && b.businessAt(actor.Placement.Cell) == bz {
 		bed = b.Entities[roomBedID(bz, r.Room)] // The room they've taken for the night (night_rooms.go).
+	} else if b.atShelter(actorID) && !b.isChild(actorID) {
+		spot, ok := b.shelterSpot(actorID) // shelter.go
+		bed.Placement.Cell, mat = spot, !ok
+		if next, dir, ok := b.routeStep(actor.Placement.Cell, func(c CellPosition) bool { return c == spot }); ok && actor.Placement.Cell != spot {
+			bedWalk := b.headToBedMessage()
+			return b.walkTowards(actorID, actor, next, dir, bedWalk, bedWalk, false)
+		}
 	} else if b.Home == nil || b.Home.Owner != actorID || !b.atHome(actor.Placement.Cell) {
+		if z := b.publicPlace(shelterKind); z != nil {
+			name := b.kindOf(z).Name
+			return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-sleep-or-shelter", "You can sleep in your own bed at home, or in a free one at the "+name+".", map[string]string{"place": name})
+		}
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-sleep-only-home", "You can only sleep in your own bed, at home.")
 	}
 	if !inReach(actor.Placement.Cell, bed.Placement.Cell) {
@@ -539,7 +550,11 @@ func (b *Town) sleep(actorID string, actor SpatialEntity, nap bool) (spatialEffe
 		return spatialEffect{kind: "actor_napped", payload: recovery, message: b.napBeginMessage(), entityID: actorID, entity: actor}, nil
 	}
 	actor.restSocially() // A night's sleep clears the strain of people.
-	return spatialEffect{kind: "actor_slept", payload: recovery, message: b.sleepBeginMessage(), entityID: actorID, entity: actor}, nil
+	message := b.sleepBeginMessage()
+	if mat {
+		message = b.phrase("shelter-mat", "Every bed is taken, so a mat is unrolled for you by the wall.") + " " + message
+	}
+	return spatialEffect{kind: "actor_slept", payload: recovery, message: message, entityID: actorID, entity: actor}, nil
 }
 
 func (b *Town) validBed() error {

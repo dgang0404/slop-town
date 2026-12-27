@@ -481,6 +481,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines = append(lines, b.phrase("ward-stay", "You are on the ward."))
 		}
 	}
+	if b.atShelter(actorID) {
+		lines = append(lines, b.shelterLine()) // shelter.go
+	}
 	if m := b.Mystery; m != nil && m.Certifier != "" && m.PreparedBy == "" && m.Buried == 0 && b.serviceKind(b.businessAt(at)) == "undertaker" {
 		lines = append(lines, b.phrase("undertaker-quiet", "The ward has sent word."))
 	}
