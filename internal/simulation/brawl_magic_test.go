@@ -80,6 +80,15 @@ func TestCasting(t *testing.T) {
 		t.Fatal(r.Status, r.Message)
 	}
 	t.Log(r.Message)
+	b := c.town
+	if told := b.shieldTold(Blow{Kind: kindFire, Shield: 1}, "you", 1, Fighter{Kind: kindFire}); !strings.Contains(told, "through. Against") {
+		t.Error("two sentences run together:", told)
+	}
+	withTraits(b, player, func(e *SpatialEntity) { // Whatever that turn cost them, enough mana for the next.
+		f := *e.Fighter
+		f.Shield, f.ShieldAt = 10, c.clock.Tick()
+		e.Fighter = &f
+	})
 	r = submit(ActionCast, ActionArgs{Target: other, Body: kindWater})
 	if c.town.Entities[player].Fighter.Kind != kindWater {
 		t.Fatal("no change of kind with a spell", r.Status, r.Message)

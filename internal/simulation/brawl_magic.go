@@ -595,16 +595,16 @@ func (b *Town) shieldTold(blow Blow, whom string, through int, f Fighter) string
 	}
 	switch {
 	case blow.Shield > 0 && through == 0:
-		line = b.packLine("shield-held", " {Whose} shield takes it.")
+		line = b.packLine("shield-held", "{Whose} shield takes it.")
 	case blow.Shield > 0:
-		line = b.packLine("shield-broke", " The last of {whose} shield goes, and the rest gets through.")
+		line = b.packLine("shield-broke", "The last of {whose} shield goes, and the rest gets through.")
 	}
 	if through > 0 {
 		switch {
 		case beatenBy(f.Kind) == blow.Kind && blow.Kind != "":
-			line += b.packLine("ring-"+blow.Kind, " It's just what {kind} can't stand.")
+			line += " " + b.packLine("ring-"+blow.Kind, "It's just what {kind} can't stand.")
 		case blow.Kind != "" && (blow.Kind == f.Kind || beatenBy(blow.Kind) == f.Kind):
-			line += b.packLine("ring-weak", " Against {kind} it hardly bites.")
+			line += " " + b.packLine("ring-weak", "Against {kind} it hardly bites.")
 		}
 	}
 	if line = strings.TrimSpace(line); line == "" {
