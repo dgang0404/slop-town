@@ -145,35 +145,71 @@ func atTerminal(in io.Reader, out io.Writer) bool {
 	return ok && okOut && isatty.IsTerminal(input.Fd()) && isatty.IsTerminal(output.Fd())
 }
 
-// chooseGame asks which game to play when there are any, and gives its path.
-// It reports false when the player leaves instead.
-func chooseGame(dir string, in *lineInput, stdout io.Writer) (string, bool, error) {
-	games, next := savedGames(dir), 1
-	for _, path := range games {
-		next = max(next, gameNumber(path)+1)
+// gameLabel is a game as the list has it: its number, whose it is and when it
+// was last played.
+func gameLabel(path string) string {
+	label := fmt.Sprintf("Town %d", gameNumber(path))
+	if name := storage.PlayerName(path); name != "" {
+		label += ": " + name // Whose game it is (owner, 26 December 2026).
 	}
-	fresh := filepath.Join(dir, fmt.Sprintf("town-%d.sqlite", next))
-	if len(games) == 0 {
+	if info, err := os.Stat(path); err == nil {
+		label += ", last played " + info.ModTime().Format("2 January, 15:04")
+	}
+	return label
+}
+
+// chooseGame asks which game to play when there are any, and gives its path.
+// Games are deleted here too (delete_saves.go). It reports false when the
+// player leaves instead.
+func chooseGame(dir string, in *lineInput, stdout io.Writer) (string, bool, error) {
+	var games, labels []string
+	var fresh, deleted, deletedLabel, note string
+	read := func() {
+		games, labels = savedGames(dir), nil
+		deleted, deletedLabel = lastDeleted(dir), ""
+		next := 1
+		for _, path := range games {
+			next = max(next, gameNumber(path)+1)
+			labels = append(labels, gameLabel(path))
+		}
+		if deleted != "" {
+			next = max(next, gameNumber(deleted)+1) // Its number stays its own, in case it comes back.
+			deletedLabel = gameLabel(deleted)
+		}
+		fresh = filepath.Join(dir, fmt.Sprintf("town-%d.sqlite", next))
+	}
+	read()
+	if len(games) == 0 && deleted == "" {
 		return fresh, true, nil
 	}
-	var labels []string
-	for _, path := range games {
-		when := ""
-		if info, err := os.Stat(path); err == nil {
-			when = ", last played " + info.ModTime().Format("2 January, 15:04")
-		}
-		who := ""
-		if name := storage.PlayerName(path); name != "" {
-			who = ": " + name // Whose game it is (owner, 26 December 2026).
-		}
-		labels = append(labels, fmt.Sprintf("Town %d%s%s", gameNumber(path), who, when))
-	}
+	const listing, deleting = -1, -2
+	at := listing // Or the place in the list of the game being asked about.
 	form := func() *view.StartForm {
-		f := &view.StartForm{Page: "games", Title: "Your games"}
-		for i, label := range labels {
-			f.Buttons = append(f.Buttons, view.StartOption{Label: "Go on with " + label, Value: strconv.Itoa(i + 1), Main: i == 0})
+		f := &view.StartForm{Page: "games", Title: "Your games", Note: note}
+		switch at {
+		case listing:
+			for i, label := range labels {
+				f.Buttons = append(f.Buttons, view.StartOption{Label: "Go on with " + label, Value: strconv.Itoa(i + 1), Main: i == 0})
+			}
+			f.Buttons = append(f.Buttons, view.StartOption{Label: "A new town", Value: "new", Main: len(games) == 0})
+			if len(games) > 0 {
+				f.Buttons = append(f.Buttons, view.StartOption{Label: "Delete a game…", Value: "delete"})
+			}
+			if deleted != "" {
+				f.Buttons = append(f.Buttons, view.StartOption{Label: "Bring back " + deletedLabel, Value: "bring back"})
+			}
+			f.Buttons = append(f.Buttons, view.StartOption{Label: "Leave the game", Value: "quit"})
+		case deleting:
+			f.Page, f.Title = "delete", "Which game do you want to delete?"
+			for i, label := range labels {
+				f.Buttons = append(f.Buttons, view.StartOption{Label: "Delete " + label + "…", Value: "delete " + strconv.Itoa(i+1)})
+			}
+			f.Buttons = append(f.Buttons, view.StartOption{Label: "Back to your games", Value: "back", Main: true})
+		default:
+			f.Page, f.Title = "sure", "Delete this game?"
+			f.Lines = []string{deleteWarning(labels[at], copiesOf(games[at]))}
+			f.Buttons = []view.StartOption{{Label: "No, keep it", Value: "no", Main: true}, {Label: "Yes, delete it", Value: "yes"}}
 		}
-		f.Buttons = append(f.Buttons, view.StartOption{Label: "A new town", Value: "new"}, view.StartOption{Label: "Leave the game", Value: "quit"})
 		return f
 	}
 	menu := func() ([]menuChoice, *simulation.Scene, error) {
@@ -184,6 +220,10 @@ func chooseGame(dir string, in *lineInput, stdout io.Writer) (string, bool, erro
 		return out, nil, nil
 	}
 	list := func() {
+		if len(labels) == 0 {
+			fmt.Fprintln(stdout, "You have no games just now.")
+			return
+		}
 		fmt.Fprintln(stdout, "Your games:")
 		for i, label := range labels {
 			fmt.Fprintf(stdout, "  %d. %s\n", i+1, label)
@@ -194,7 +234,19 @@ func chooseGame(dir string, in *lineInput, stdout io.Writer) (string, bool, erro
 	}
 	for {
 		if in.form == nil || in.typing {
-			fmt.Fprintln(stdout, "Press Enter to go on with the first, or type another's number, new for a new game, or quit.")
+			switch {
+			case at == deleting:
+				fmt.Fprintln(stdout, "Type the number of the game to delete, or back.")
+			case at >= 0:
+				fmt.Fprintln(stdout, deleteWarning(labels[at], copiesOf(games[at]))+" Type yes or no.")
+			case len(games) == 0:
+				fmt.Fprintln(stdout, "Press Enter for a new game, or type quit.")
+			default:
+				fmt.Fprintln(stdout, "Press Enter to go on with the first, or type another's number, new for a new game, delete to delete one, or quit.")
+			}
+			if at == listing && deleted != "" {
+				fmt.Fprintln(stdout, "Type bring back for the last one you deleted, "+deletedLabel+".")
+			}
 		}
 		line, err := in.ask(form, menu, "")
 		if errors.Is(err, errTyping) {
@@ -207,15 +259,57 @@ func chooseGame(dir string, in *lineInput, stdout io.Writer) (string, bool, erro
 		if err != nil {
 			return "", false, err
 		}
+		say := func(words string) {
+			note = words
+			if in.form == nil || in.typing {
+				fmt.Fprintln(stdout, words)
+			}
+		}
 		line = strings.ToLower(strings.TrimSpace(line))
-		switch n, bad := strconv.Atoi(line); {
-		case line == "quit":
+		note = ""
+		if line == "quit" {
 			return "", false, nil
-		case line == "":
+		}
+		if at >= 0 { // Asked if they're sure: only a yes deletes it.
+			if line != "yes" {
+				at = listing
+				say("Nothing was deleted.")
+				continue
+			}
+			label, err := labels[at], deleteGame(games[at])
+			at = listing
+			read()
+			if err != nil {
+				say("That game couldn't be deleted. " + err.Error())
+			} else {
+				say("Deleted " + label + ".")
+			}
+			continue
+		}
+		which, asked := strings.CutPrefix(line, "delete ")
+		n, bad := strconv.Atoi(strings.TrimSpace(which))
+		found := bad == nil && n >= 1 && n <= len(games)
+		switch {
+		case found && (asked || at == deleting):
+			at = n - 1
+		case at == deleting && line == "back":
+			at = listing
+		case at == deleting:
+		case line == "delete" && len(games) > 0:
+			at = deleting
+		case line == "bring back" && deleted != "":
+			label, err := deletedLabel, bringBack(dir)
+			read()
+			if err != nil {
+				say("That game couldn't be brought back: " + err.Error() + ".")
+			} else {
+				say(label + " is back.")
+			}
+		case line == "" && len(games) > 0:
 			return games[0], true, nil
-		case line == "new":
+		case line == "new" || line == "":
 			return fresh, true, nil
-		case bad == nil && n >= 1 && n <= len(games):
+		case found:
 			return games[n-1], true, nil
 		}
 	}

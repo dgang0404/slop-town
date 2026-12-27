@@ -319,6 +319,8 @@ To undo something, on easy and medium, choose Saved games:
 Going back to a morning never loses what you were playing: it's kept as a saved copy first, called before-going-back-1 and so on, and the last three of those stay.
 A copy you load moves on as you play it. To keep that moment too, save another copy first. "load original" returns to your main game.
 To see everything you can go back to, type "saves".
+To delete a saved copy, choose "Delete a saved copy". It asks if you're sure, and then the copy is gone for good.
+To delete a whole game, leave it and start again. Under Your games choose "Delete a game". It asks first, and you can bring back the last game you deleted until you delete another.
 From hard up there are no take-backs: one save, and no going back.`},
 }
 

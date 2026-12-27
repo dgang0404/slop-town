@@ -148,6 +148,7 @@ var helpSubjects = []helpSubject{
 		"save as NAME: keep a copy of this moment to go back to, on easy and medium",
 		"saves: what you can go back to",
 		"load slot NAME: play on from a copy; load original goes back to the main game",
+		"delete copy NAME: delete a saved copy, once it has asked if you're sure",
 		"creep sheet, creep sheet here, creep sheet NAME: everything about everyone, on easy and medium",
 		"narration brief, narration story: how turns read",
 		"tips off, tips on: the few words beside each choice",

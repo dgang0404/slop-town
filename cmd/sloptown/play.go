@@ -369,6 +369,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			fmt.Fprintln(out, answer)
 			continue
 		}
+		if line == "delete copy" || strings.HasPrefix(line, "delete copy ") {
+			if err := s.deleteCopy(out, line); err != nil {
+				return err
+			}
+			continue
+		}
 		if handled, err := s.saveCommand(out, line); handled || err != nil {
 			if err != nil {
 				return err

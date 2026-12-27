@@ -1598,6 +1598,7 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('difficulty','see your story and how saving works'),
  ('save as','keep a copy of this save to go back to'),
  ('saves','list your saved copies'),
+ ('delete copy','delete a saved copy; it asks if you''re sure first'),
  ('go back to','put the game back to a morning it kept'),
  ('autoplay on','your character plays games for you, by their own skill'),
  ('autoplay off','you play games yourself'),

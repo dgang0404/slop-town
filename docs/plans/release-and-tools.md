@@ -66,6 +66,12 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
 
 **Test:** every choice reached by Up/Down + Enter; each pick gives the same town as the matching flags.
 
+### Deleting saves (owner, 27 December 2026)
+
+"We need a safe way to delete saves in the game and ui." Built (cmd/sloptown/delete_saves.go), the same on the page and in the terminal:
+- **A whole game,** on any level: under Your games, "Delete a game…", or `delete 2`. It asks first, naming the town, whose it is and how many copies go with it, and only a yes does it. The game and its copies are set aside in `saves/deleted`, and "Bring back" undoes it until another game is deleted.
+- **A saved copy,** while playing on easy and medium: Saved games, then "Delete a saved copy…", or `delete copy NAME`. It asks first, and a copy goes for good. The one being played can't be deleted.
+
 ### The owner's first playthrough (19 December 2026)
 
 Fixed:

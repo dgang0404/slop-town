@@ -209,7 +209,7 @@ func (s townSession) slotMenu(scene simulation.Scene) []menuChoice {
 			out = append(out, menuChoice{label: "Continue " + name, value: "load slot " + name})
 		}
 	}
-	return out
+	return append(out, s.deleteCopyMenu(names)...)
 }
 
 func (s townSession) loadSlot(out io.Writer, line string) bool {

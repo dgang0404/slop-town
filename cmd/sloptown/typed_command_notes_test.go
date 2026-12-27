@@ -113,6 +113,7 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"difficulty",
 		"save as mine",
 		"saves",
+		"delete copy mine",
 		"euchre",
 		"bridge",
 		"perform",
