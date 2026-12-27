@@ -30,7 +30,8 @@ func TestPlaceRoles(t *testing.T) {
 			if !slices.ContainsFunc(list, func(p catalog.PlaceRole) bool { return p.Role == r }) {
 				t.Fatal(bz.Kind, "has a", r)
 			}
-			if career := b.Career(id); !strings.HasPrefix(career, r+" at the ") {
+			// In the town's own word: a carter is a driver in some.
+			if career := b.Career(id); !strings.HasPrefix(career, b.roleName(bz.Kind, r)+" at the ") {
 				t.Fatal(career)
 			}
 			roles[r]++
