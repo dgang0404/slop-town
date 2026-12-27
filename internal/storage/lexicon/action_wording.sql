@@ -1660,7 +1660,7 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('defend','guard yourself until your next turn: you are harder to hit'),
  ('grab something','snatch up whatever is near, and hit harder with it until it breaks'),
  ('join up with','ask to be one of their gang'),
- ('leave the gang','stop being one of them: some will mind'),
+ ('leave the gang','stop being one of them: they will think a good bit less of you'),
  ('break into','force the door: others may see, or be in'),
  ('turn the place over','look for money and things to sell'),
  ('sell the','offer it on the quiet: not everyone will like being asked'),

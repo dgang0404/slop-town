@@ -128,6 +128,8 @@ Each is the least, the most or the spread of something the seed draws.
 | letsIn | 11 | 16 | `brawl_join.go` |
 | takesUp | 15 | 40 | `brawl_join.go` |
 | hasEnough | 60 | 150 | `brawl_join.go` |
+| gangStarts | 20 | 50 | `brawl_join.go` |
+| walkedOut | 3 | 5 | `brawl_join.go` |
 | feudOutOf | 200 | 500 | `brawl_gangs.go` |
 | leansFor | 10 | 20 | `brawl_beside.go` |
 | snatches | 10 | 30 | `brawl_hand.go` |

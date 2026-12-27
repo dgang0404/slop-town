@@ -42,12 +42,10 @@ type Gang struct {
 	AskedDay int64          `json:",omitempty"` // The last day the player asked to join (brawl_join.go).
 }
 
-// formGangs makes the town's gangs, once everyone is there.
-func (b *Town) formGangs() {
-	if !b.brawls() {
-		return
-	}
-	var turfs, corners, rough []string
+// gangTurfs is every place a gang could think of as theirs, the likeliest
+// first.
+func (b *Town) gangTurfs() []string {
+	var turfs, corners []string
 	for i := range b.Businesses {
 		if bz := &b.Businesses[i]; !bz.Shut && !b.notShop(bz) && b.outdoors(bz.Outside) {
 			if b.turfIndoors(bz.FloorID) {
@@ -57,14 +55,23 @@ func (b *Town) formGangs() {
 			}
 		}
 	}
+	shuffle(b.Seed, "gangs/turf", turfs)
+	shuffle(b.Seed, "gangs/corners", corners)
+	return append(turfs, corners...) // A pub before a corner.
+}
+
+// formGangs makes the town's gangs, once everyone is there.
+func (b *Town) formGangs() {
+	if !b.brawls() {
+		return
+	}
+	var rough []string
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		if id := b.TownsfolkID(n); !b.isChild(id) && !b.isOfficer(id) && id != b.Guide && !b.Entities[id].Dead {
 			rough = append(rough, id)
 		}
 	}
-	shuffle(b.Seed, "gangs/turf", turfs)
-	shuffle(b.Seed, "gangs/corners", corners)
-	turfs = append(turfs, corners...) // A pub before a corner.
+	turfs := b.gangTurfs()
 	shuffle(b.Seed, "gangs/people", rough)
 	slices.SortStableFunc(rough, func(x, y string) int { return cmp.Compare(b.temper(y), b.temper(x)) }) // The quickest to flare first.
 	for n := range min(len(turfs), b.townsfolkCount()/b.number(peoplePerGang)) {

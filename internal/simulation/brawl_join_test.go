@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"maps"
 	"slices"
 	"testing"
 )
@@ -66,6 +67,17 @@ func TestJoiningAGang(t *testing.T) {
 			t.Fatal("one of them in name only")
 		}
 		b.now = 0
+		left := slices.DeleteFunc(slices.Clone(c.town.Gangs[c.town.gangOf(player)].Members), func(m string) bool { return m == player })
+		for _, m := range left {
+			withTraits(c.town, m, func(e *SpatialEntity) { e.Affection, e.Trust = map[string]int{player: 8}, map[string]int{player: 4} })
+		}
+		defer func() { // A good bit less of the player, all of them.
+			for _, m := range left {
+				if e := c.town.Entities[m]; e.Affection[player] > 5 || e.Affection[player] < 3 || e.Trust[player] != 2 {
+					t.Error("after leaving", m, e.Affection[player], e.Trust[player])
+				}
+			}
+		}()
 		if r := submit(ActionLeaveGang, ActionArgs{}); r.Status != "accepted" || c.town.gangOf(player) >= 0 {
 			t.Fatal("couldn't leave", r.Message)
 		}
@@ -90,10 +102,26 @@ func TestGangsComeAndGo(t *testing.T) {
 			was[id] = true
 		}
 	}
-	joined, left := 0, 0
+	for n := 1; n <= b.townsfolkCount(); n++ { // Circles of four friends, as living together makes them.
+		withTraits(b, b.TownsfolkID(n), func(e *SpatialEntity) {
+			fond := maps.Clone(e.Affection)
+			if fond == nil {
+				fond = map[string]int{}
+			}
+			for k := range 4 {
+				if m := (n-1)/4*4 + k + 1; m != n && m <= b.townsfolkCount() {
+					fond[b.TownsfolkID(m)] = 5
+				}
+			}
+			e.Affection = fond
+		})
+	}
+	joined, left, started := 0, 0, 0
 	for day := int64(2); day < 120; day++ {
+		had := len(b.Gangs)
 		b.now = tickAt(day, 0)
 		b.gangDay(day)
+		started += max(0, len(b.Gangs)-had)
 		if err := b.validGangs(); err != nil {
 			t.Fatal(day, err)
 		}
@@ -111,9 +139,12 @@ func TestGangsComeAndGo(t *testing.T) {
 			left++
 		}
 	}
-	t.Log("gangs", len(b.Gangs), "of", len(was), "left", left, "and joined", joined, "in four months")
+	t.Log("gangs", len(b.Gangs), "of", len(was), "left", left, "and joined", joined, "started", started, "in four months")
 	if left == 0 {
 		t.Fatal("nobody ever leaves")
+	}
+	if started == 0 || len(b.Gangs) == 0 {
+		t.Fatal("no new gang where there was room for one")
 	}
 	for len(b.Gangs) > 0 {
 		b.leaveGang(b.Gangs[0].Members[0])

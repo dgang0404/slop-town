@@ -21,9 +21,11 @@ const (
 
 // Seeded: each draws its own (seeded_number.go).
 var (
-	letsIn    = seededNumber{"lets in", 11, 16}     // What asking to join has to beat.
-	takesUp   = seededNumber{"takes up", 15, 40}    // Days, on average, for a friend with the temper for it to join.
-	hasEnough = seededNumber{"has enough", 60, 150} // Days, on average, before someone has had enough of it.
+	letsIn     = seededNumber{"lets in", 11, 16}     // What asking to join has to beat.
+	takesUp    = seededNumber{"takes up", 15, 40}    // Days, on average, for a friend with the temper for it to join.
+	hasEnough  = seededNumber{"has enough", 60, 150} // Days, on average, before someone has had enough of it.
+	gangStarts = seededNumber{"starts up", 20, 50}   // Days, on average, before a new gang starts where the town has room for one.
+	walkedOut  = seededNumber{"walked out", 3, 5}    // How far each of them cools to someone who walks out.
 )
 
 // canJoin reports whether someone could ask another to let them in: that
@@ -106,12 +108,7 @@ func (b *Town) gangChanged(event Event) {
 			b.joinGang(event.ActorID, g)
 		}
 	case "gang_left":
-		if g := b.gangOf(event.ActorID); g >= 0 {
-			for _, id := range b.Gangs[g].Members {
-				b.coolTo(id, event.ActorID)
-			}
-			b.leaveGang(event.ActorID)
-		}
+		b.walkOutOn(event.ActorID)
 	}
 }
 
@@ -143,11 +140,32 @@ func (b *Town) leaveGang(id string) {
 	b.Gangs = next
 }
 
-// gangDay is who joins and leaves on a new day, among the townsfolk.
-func (b *Town) gangDay(day int64) {
-	if !b.brawls() || len(b.Gangs) == 0 {
+// walkOutOn is someone leaving their gang by choice. It costs them a good bit
+// with each of those they leave (owner, 26 December 2026), the player and
+// townsfolk alike: about a step of friendship, and some trust.
+func (b *Town) walkOutOn(id string) {
+	g := b.gangOf(id)
+	if g < 0 {
 		return
 	}
+	for _, m := range b.Gangs[g].Members {
+		if m == id {
+			continue
+		}
+		for range b.numberOf(m, walkedOut) {
+			b.coolTo(m, id)
+		}
+		b.trustLess(m, id, 2)
+	}
+	b.leaveGang(id)
+}
+
+// gangDay is who joins and leaves on a new day, among the townsfolk.
+func (b *Town) gangDay(day int64) {
+	if !b.brawls() {
+		return
+	}
+	b.startsUp(day)
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		g := b.gangOf(id)
@@ -158,9 +176,61 @@ func (b *Town) gangDay(day int64) {
 			continue
 		}
 		apart := !slices.ContainsFunc(b.Gangs[g].Members, func(m string) bool { return b.likes(id, m) })
-		if apart || b.Entities[id].Dead || b.isOfficer(id) || b.chance("gang/enough/"+id, uint64(day), uint64(b.numberOf(id, hasEnough)), 1) {
+		switch {
+		case b.Entities[id].Dead:
 			b.leaveGang(id)
+		case apart || b.isOfficer(id) || b.chance("gang/enough/"+id, uint64(day), uint64(b.numberOf(id, hasEnough)), 1):
+			b.walkOutOn(id)
 		}
+	}
+}
+
+// startsUp is a new gang, where a town has fewer than its size would have:
+// someone with the temper for it, the friends who'd go along, and somewhere
+// nobody else thinks of as theirs.
+func (b *Town) startsUp(day int64) {
+	if len(b.Gangs) >= b.townsfolkCount()/b.number(peoplePerGang) || !b.chance("gang/starts", uint64(day), uint64(b.number(gangStarts)), 1) {
+		return
+	}
+	turfs := slices.DeleteFunc(b.gangTurfs(), func(turf string) bool {
+		return slices.ContainsFunc(b.Gangs, func(g Gang) bool { return g.Turf == turf })
+	})
+	if len(turfs) == 0 {
+		return
+	}
+	free := func(id string) bool {
+		return !b.isChild(id) && !b.isOfficer(id) && id != b.Guide && !b.Entities[id].Dead && b.gangOf(id) < 0
+	}
+	var people []string
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if id := b.TownsfolkID(n); free(id) {
+			people = append(people, id)
+		}
+	}
+	size := b.numberOf(turfs[0], gangSize)
+	var members []string
+	best := middlingTemper - 1
+	for _, id := range people {
+		if b.temper(id) <= best {
+			continue
+		}
+		with := []string{id}
+		for _, other := range people {
+			if len(with) < size && b.likes(id, other) && b.likes(other, id) {
+				with = append(with, other)
+			}
+		}
+		if len(with) > 2 {
+			best, members = b.temper(id), with
+		}
+	}
+	if members == nil {
+		return
+	}
+	next := append(slices.Clone(b.Gangs), Gang{Turf: turfs[0], Members: members, BloodDay: day})
+	b.Gangs = next
+	for i := range len(next) - 1 {
+		b.setBlood(len(next)-1, i, b.rangeFor("gang/blood/"+next[i].Turf+"/"+turfs[0], 1, mostBlood/2), day)
 	}
 }
 
