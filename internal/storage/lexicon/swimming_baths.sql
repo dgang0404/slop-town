@@ -17,10 +17,14 @@ INSERT INTO room_fixture(location,fixture_order,fixture_id,entity_kind,noun_role
  ('*shop/baths',3,'tool','item','tool-baths','utensil-detail','fixture-name','shop-tool');
 INSERT INTO workplace_stock VALUES ('baths','bundle of clean towels',1,2,3,6);
 INSERT INTO task_words VALUES
+ ('baths','watch','keep an eye on','keeping an eye on','kept an eye on','the deep end','You keep an eye on the deep end, and most of the other one on the clock.','You keep an eye on the deep end, and nobody goes in it who shouldn''t.',5,10,40,60),
  ('baths','make','sweep','sweeping','swept','the side of the pool','You sweep the side of the pool, and push most of the water back where people walk.','You sweep the side of the pool dry from one end to the other.',4,7,40,60);
-INSERT INTO role_work(kind,role,action) VALUES ('baths','','make'),('baths','swimming teacher','make');
+INSERT INTO role_work(kind,role,action) VALUES ('baths','','make'),('baths','swimming teacher','watch');
 INSERT INTO task_sort VALUES ('baths','make');
 INSERT INTO task_moment VALUES
+ ('baths','watch',1,'Somebody''s been under for a good while.','lean over and look','start counting','They come up grinning, with a coin in their hand.','You get to eleven, and they come up behind you.'),
+ ('baths','watch',2,'A beginner has drifted out past the rope.','walk along beside them, talking','blow the whistle','They kick back to the side without noticing they were ever out of their depth.','They stop dead, and go under, and you have to fish them out.'),
+ ('baths','watch',3,'The steam''s so thick you can''t see the far side.','walk round to it','listen for splashing','There''s nobody there, and now you know.','It''s all splashing.'),
  ('baths','make',1,'Two children are running along the wet side.','ask them to walk','let them find out','They walk, very fast.','One of them sits down hard, and then they both walk.'),
  ('baths','make',2,'The water''s colder than it was this morning.','turn the heat up a little','say it''s bracing','People stop gasping when they get in.','You hear every one of them get in.'),
  ('baths','make',3,'Somebody has left a ring by the showers.','keep it at the desk','leave it where it is','Its owner comes back pink in the face and very glad.','It''s gone by the time anyone asks.');

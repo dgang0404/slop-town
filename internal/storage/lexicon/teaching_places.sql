@@ -67,4 +67,20 @@ INSERT INTO pattern VALUES
  ('fail-lesson-full','You''ve three hobbies already, and no time for {subject} as well.');
 -- Who else works there, so a helper has a job title (roles.go).
 INSERT INTO place_role VALUES ('music-room',1,'accompanist',1,2),('dance-studio',1,'dance partner',1,2),('sports-club',1,'coach',1,2);
-INSERT INTO role_work(kind,role,action) VALUES ('music-room','accompanist','make'),('dance-studio','dance partner','make'),('sports-club','coach','make');
+-- Their work is another kind from the teacher's, with its own mini-game
+-- (docs/plans/workplaces-and-economy.md, "Step 12, item 1").
+INSERT INTO task_words VALUES
+ ('music-room','carry','take','taking','taken','the concert bills round','You take the concert bills round, and come back with half of them still under your arm.','You take the concert bills round, one in every window that would have it.',4,7,40,60),
+ ('dance-studio','carry','carry','carrying','carried','the chairs back','You carry the chairs back, and leave the floor with a new scratch.','You carry the chairs back to the wall, and the floor is one clear sweep again.',4,7,40,60),
+ ('sports-club','carry','carry','carrying','carried','the kit bags','You carry the kit bags out, and find the balls are in the one you left.','You carry the kit bags out in one go, with everything that was meant to be in them.',4,7,40,60);
+INSERT INTO role_work(kind,role,action) VALUES ('music-room','accompanist','carry'),('dance-studio','dance partner','carry'),('sports-club','coach','carry');
+INSERT INTO task_moment VALUES
+ ('music-room','carry',1,'A shopkeeper has no room in the window.','ask if it could go by the till','leave it on the step','It goes by the till, where everyone waits.','It blows off down the street.'),
+ ('music-room','carry',2,'The date on the bills is wrong.','put it right with a pencil as you go','hope people work it out','It takes an age, and everyone comes on the right night.','Three people come a day early.'),
+ ('music-room','carry',3,'Somebody asks what sort of music it is.','hum them a bit','tell them to come and see','They say they''ll bring a friend.','They say they might, in the way that means they won''t.'),
+ ('dance-studio','carry',1,'Somebody''s still sitting on one of them.','fetch it last','ask them to get up','They''re done with their shoes by then.','They get up with one shoe on, and hop.'),
+ ('dance-studio','carry',2,'Two of the chairs have hooked their legs together.','turn one and lift it out','carry them as they are','They come apart in your hands.','They come apart halfway across the floor.'),
+ ('dance-studio','carry',3,'There''s a glove under the last one.','put it on the piano','kick it to the side','Its owner comes in for it, very relieved.','Nobody can find it, and you say nothing.'),
+ ('sports-club','carry',1,'One of the straps is going.','carry it from underneath','sling it over your shoulder','It holds all the way there.','It goes, and there are balls all down the path.'),
+ ('sports-club','carry',2,'Last week''s shirts are still in the bottom.','take them out and hang them up','zip it up again','Nobody ever knows.','Everybody knows.'),
+ ('sports-club','carry',3,'Somebody small offers to help.','give them the whistle to look after','say you can manage','They guard it all afternoon.','They trail after you, looking at their feet.');

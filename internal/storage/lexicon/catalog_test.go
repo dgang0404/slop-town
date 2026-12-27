@@ -162,6 +162,39 @@ func TestEveryPlaceAndRoleHasWork(t *testing.T) {
 	}
 }
 
+// The places added since step 12 began have two kinds of work between their
+// people, so a helper's shift isn't the keeper's over again, each with its own
+// three moments (owner, 24 December 2026: "two or three tasks a place").
+func TestNewPlacesHaveTwoKindsOfWork(t *testing.T) {
+	kinds, err := StreetBusinesses()
+	if err != nil {
+		t.Fatal(err)
+	}
+	places := []string{"music-room", "dance-studio", "sports-club", "village-hall", "baths", "observatory"}
+	for _, k := range kinds {
+		if !slices.Contains(places, k.ID) {
+			continue
+		}
+		sorts := map[string]bool{}
+		for _, task := range k.Work {
+			if len(task.Roles) == 0 {
+				continue
+			}
+			sorts[task.Duty.Kind] = true
+			if len(task.Words.Moments) != 3 {
+				t.Error(k.ID, task.Duty.Kind, "has", len(task.Words.Moments), "moments")
+			}
+		}
+		if len(sorts) < 2 {
+			t.Error(k.ID, "has only", sorts)
+		}
+		places = slices.DeleteFunc(places, func(p string) bool { return p == k.ID })
+	}
+	if len(places) > 0 {
+		t.Error("not in the catalog:", places)
+	}
+}
+
 // Every kind of place can be the player's workplace: it has its posts, jobs,
 // stock and its four things (piece 6).
 func TestEveryKindCanBeTheWorkplace(t *testing.T) {

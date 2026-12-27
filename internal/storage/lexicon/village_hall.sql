@@ -17,10 +17,14 @@ INSERT INTO room_fixture(location,fixture_order,fixture_id,entity_kind,noun_role
  ('*shop/village-hall',3,'tool','item','tool-village-hall','utensil-detail','fixture-name','shop-tool');
 INSERT INTO workplace_stock VALUES ('village-hall','tin of floor polish',1,2,3,6);
 INSERT INTO task_words VALUES
+ ('village-hall','carry','carry','carrying','carried','the trestle tables','You carry the trestle tables in, and trap a finger in the last one.','You carry the trestle tables in, and every one of them stands level.',4,7,40,60),
  ('village-hall','make','set out','setting out','set out','the chairs for tonight','You set out the chairs for tonight, and find you''re a row short.','You set out the chairs for tonight in straight rows, with room to get by.',4,7,40,60);
-INSERT INTO role_work(kind,role,action) VALUES ('village-hall','','make'),('village-hall','steward','make');
+INSERT INTO role_work(kind,role,action) VALUES ('village-hall','','make'),('village-hall','steward','carry');
 INSERT INTO task_sort VALUES ('village-hall','make');
 INSERT INTO task_moment VALUES
+ ('village-hall','carry',1,'One of the tables won''t stay folded.','tie it round with string','hold it shut as you go','It goes through the door like a tray.','It opens in the doorway, and there you are.'),
+ ('village-hall','carry',2,'Somebody''s left a cake tin on the one you want.','put it in the kitchen first','carry the table with the tin on it','There''s a slice kept for you later.','The tin gets there before the table does.'),
+ ('village-hall','carry',3,'There''s one table too few.','use the door that''s kept behind the stage','leave a gap at the end','Nobody knows till somebody tries the handle.','People keep putting plates down on nothing.'),
  ('village-hall','make',1,'Two lots of people have booked the same evening.','give one the small room','let them sort it out','They end up having their tea together.','You can hear them sorting it out from the street.'),
  ('village-hall','make',2,'The floor''s been polished, and it''s like ice.','put the mats down by the door','leave it to shine','Everyone stays on their feet.','The first one in goes the length of the hall.'),
  ('village-hall','make',3,'One of the chairs has a leg going.','put it at the back with a ribbon on it','hope nobody big sits there','Nobody sits on it all night.','Somebody big sits there.');

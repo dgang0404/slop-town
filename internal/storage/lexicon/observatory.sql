@@ -18,10 +18,14 @@ INSERT INTO room_fixture(location,fixture_order,fixture_id,entity_kind,noun_role
  ('*shop/observatory',3,'tool','item','tool-observatory','utensil-detail','fixture-name','shop-tool');
 INSERT INTO workplace_stock VALUES ('observatory','box of soft cloths',1,2,3,6);
 INSERT INTO task_words VALUES
+ ('observatory','watch','watch','watching','watched','the sky for cloud','You watch the sky for cloud, and don''t see the one that''s overhead.','You watch the sky for cloud, and call the gaps before they come.',5,10,40,60),
  ('observatory','make','clean','cleaning','cleaned','the big lens','You clean the big lens, and leave a thumbprint on the moon.','You clean the big lens until it isn''t there.',4,7,40,60);
-INSERT INTO role_work(kind,role,action) VALUES ('observatory','','make'),('observatory','assistant','make');
+INSERT INTO role_work(kind,role,action) VALUES ('observatory','','make'),('observatory','assistant','watch');
 INSERT INTO task_sort VALUES ('observatory','make');
 INSERT INTO task_moment VALUES
+ ('observatory','watch',1,'A bank of cloud is coming up in the west.','tell them to look in the east first','say nothing yet','They get a good half hour out of it.','It''s over the lot of them before anyone has had a turn.'),
+ ('observatory','watch',2,'There''s one gap in the cloud, and it''s moving.','call out where it''s going','wait for a bigger one','They swing the telescope round and catch it.','There isn''t a bigger one.'),
+ ('observatory','watch',3,'Somebody at the door wants to know if it''s worth the climb.','tell them what''s up tonight','say it might clear','They take the stairs two at a time.','They go home, and it clears.'),
  ('observatory','make',1,'Somebody''s left the lamp on by the telescope.','turn it down and wait','carry on, it''s only a lamp','Your eyes get used to the dark, and there they all are.','All anyone can see is the lamp.'),
  ('observatory','make',2,'The roof sticks halfway open.','ease it back and try again','give it a good shove','It slides the rest of the way without a sound.','It opens. It won''t shut.'),
  ('observatory','make',3,'A visitor has found a new star, and it''s moving.','ask them to follow it','tell them it''s nothing','It''s a moth on the glass, and you both laugh.','It was a moth. They go home thinking you''re keeping something from them.');
