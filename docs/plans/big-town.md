@@ -294,6 +294,13 @@ The owner asked whether towns could have thousands of people, or a city of 150,0
   - drivers and conductors are jobs; fares are money ([money](money.md)); the law rides too;
   - deliveries between districts go by it, so a late tram is a broken link in a supply chain ([supply chains](supply-chains.md));
   - the harsh weather pack can stop it ([mods](mods.md)).
+  - **A lot more ways to get about** (owner, 27 December 2026), each where the era and the setting fit: a subway, trams, buses, trains, taxis, carts and carriages, ferries and boat taxis, and lorries for deliveries.
+  - **Riding with people is like walking with them** (owner, the same day): you can ask someone along, sit with them, and talk all the way, by the same rules as walking together ([travel](travel.md)). Strangers sit near you too, and any two people on board can get talking or be overheard.
+  - **In future towns people fly** (owner, the same day): small flying craft in place of cars, for taxis, deliveries and getting about.
+  - **Use as many of the pack's pictures as possible** (owner). The sprite pack we already use (1-Bit Pack, CC0) has, by column and row in its sheet, looked at 27 December 2026 and mostly unused:
+    - *flying:* two saucers (14,19 and 14,20), two winged craft (12,21 and 13,21), a stubby one (14,21), two rockets (33,21 and 34,21), a tall rocket in pieces (15,20 and 15,21) and a satellite (15,19);
+    - *on the water:* three small boats (9,19, 10,19 and 11,19);
+    - *on rails and roads:* two train fronts (9,20 and 10,20), a van or carriage (8,19), a flatbed and a box lorry (two pictures each, from 12,19 and 12,20), and carts (9,21 to 11,21).
 - **The server.** A city is what the multiplayer server is for ([end goal](end-goal.md)): several players in different districts at once. Level of detail and several players fit together like this (the owner asked, 14 December 2026):
   - **The detail follows every player.** Each player brings a bubble where the streets around them run minute by minute; players on the same street share one. Districts with nobody in them run coarse. The server's cost grows with the number of bubbles, not the city's size, which sets how many players a server can take.
   - **Arriving.** A district a player walks into first catches up to the shared clock, then runs in full. Catching up depends only on the seed and what has happened, never on who arrives or when, so two players arriving an hour apart find the same district.

@@ -73,7 +73,7 @@ The rest, grouped by what each would give the town. Each would fit some settings
   - Undertaker's, for the funerals the town already has.
 - **Getting about.**
   - Garage, with mechanics: carts, cars or hover-skiffs, by era.
-  - Taxi or carriage stand, with drivers.
+  - Taxi or carriage stand, with drivers. In the future settings, a stand for small flying craft (owner, 27 December 2026; [big town](big-town.md)).
   - Bus or tram depot, with drivers and conductors ([big town](big-town.md): transport).
   - Station, with porters and a stationmaster, which fits the railway junction flavour.
 - **Food from the source.**
