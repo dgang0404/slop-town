@@ -113,6 +113,7 @@ func (b *Town) stockArms() {
 		}
 	}
 	b.CatalogWares = wares
+	b.stockLockpicks()
 }
 
 // Arrows and blasters do the same harm, and each is better against some of

@@ -1689,6 +1689,8 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('pay up','hand it over from the till'),
  ('smash the place up','break some stock: the law may come'),
  ('break into','force the door: others may see, or be in'),
+ ('pick the lock of','the quiet way in: it takes a lockpick, and can snap it'),
+ ('buy lockpicks from','ask on the quiet'),
  ('turn the place over','look for money and things to sell'),
  ('go in with','ask to be part of their quiet trade: they will want to trust you'),
  ('get on with it','your part of the quiet trade, at home, once a day'),

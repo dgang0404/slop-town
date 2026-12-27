@@ -943,6 +943,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "smash the place up"
 	case simulation.ActionBreakIn:
 		return "break into the " + option.Args.Target
+	case simulation.ActionPickLock:
+		return "pick the lock of the " + option.Args.Target
+	case simulation.ActionAskPicks:
+		return "buy lockpicks from " + option.Args.Target
 	case simulation.ActionRansack:
 		return "turn the place over"
 	case simulation.ActionSell:
@@ -1897,6 +1901,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			}
 			return simulation.ActionBuyQuiet, simulation.ActionArgs{Target: noun(rest[4:])}, nil
 		}
+		if len(rest) > 0 && (rest[0] == "lockpick" || rest[0] == "lockpicks") && slices.Contains(rest, "from") { // brawl_locks.go
+			if rest[1] != "from" || noun(rest[2:]) == "" {
+				return "", args, errors.New("Use buy lockpicks from NAME.")
+			}
+			return simulation.ActionAskPicks, simulation.ActionArgs{Target: noun(rest[2:])}, nil
+		}
 		if noun(rest) == "" {
 			return "", args, errors.New("What do you want to buy?")
 		}
@@ -1979,6 +1989,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionPut, args, nil
 	case "pick":
+		if len(rest) > 1 && (rest[0] == "the" || rest[0] == "a") && rest[1] == "lock" { // brawl_locks.go
+			if len(rest) < 4 || rest[2] != "of" && rest[2] != "on" || noun(rest[3:]) == "" {
+				return "", args, errors.New("Use pick the lock of DOOR, beside it.")
+			}
+			return simulation.ActionPickLock, simulation.ActionArgs{Target: noun(rest[3:])}, nil
+		}
 		if len(rest) == 0 || rest[0] != "up" {
 			return "", args, errors.New("Use pick up NAME.")
 		}

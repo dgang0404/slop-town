@@ -90,6 +90,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	for _, t := range view.Targets {
 		if b.Entities[t.Ref].Kind == Door && b.canBreakIn(id, t.Ref) {
 			offer(ActionBreakIn, ActionArgs{Target: t.Ref}) // brawl_burglars.go
+			if b.lockpickOf(id) != "" {
+				offer(ActionPickLock, ActionArgs{Target: t.Ref}) // brawl_locks.go
+			}
 		}
 		if b.Entities[t.Ref].Kind != Actor {
 			continue
@@ -136,6 +139,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		b.offerTrade(id, args, offer) // brawl_trade.go
 		if b.canPick(id, t.Ref) {
 			offer(ActionPickPocket, args) // brawl_pockets.go
+		}
+		if b.knowsFence(id) && b.fence() == t.Ref && b.canAskPicks(id, t.Ref) {
+			offer(ActionAskPicks, args) // brawl_locks.go
 		}
 		if b.canRob(id, t.Ref) {
 			offer(ActionRob, args) // brawl_town.go
