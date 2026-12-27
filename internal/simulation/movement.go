@@ -370,6 +370,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-cabinet-game", "The cabinet hasn't a game by that name.")
 		}
 		return b.planCabinet(view.ObserverID, strings.TrimSpace(strings.ToLower(args.Body))) // job_cabinet.go
+	case ActionSwim:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-swim", "There's nowhere to swim here just now.")
+		}
+		return b.planSwim(view.ObserverID, actor, args.Body) // swimming.go
 	case ActionKitchen:
 		if args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-kitchen", "The kitchen at the hall isn't serving just now.")
@@ -532,7 +537,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planGrab(view.ObserverID, actor) // brawl_hand.go
-	case ActionDance, ActionDonate, ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionLean, ActionGoIn, ActionFetch, ActionHandOver, ActionBuyQuiet, ActionBreakIn, ActionPickPocket, ActionJoinGang, ActionReady, ActionPutAway, ActionFaceOne, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
+	case ActionDance, ActionRace, ActionDonate, ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionLean, ActionGoIn, ActionFetch, ActionHandOver, ActionBuyQuiet, ActionBreakIn, ActionPickPocket, ActionJoinGang, ActionReady, ActionPutAway, ActionFaceOne, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -598,6 +603,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionDonate {
 		return b.planDonate(view.ObserverID, args.Target) // hall_jumble.go
+	}
+	if action == ActionRace {
+		return b.planRace(view.ObserverID, actor, args.Target) // swimming.go
 	}
 	if action == ActionDance {
 		return b.planDance(view.ObserverID, actor, args.Target) // hall_dance.go

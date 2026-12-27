@@ -59,6 +59,10 @@ The weekly dance (hall_dance.go). These weigh the same for everyone; the people 
 - `danceGoesAt` (11) is the number to beat to dance it without a stumble.
 - `danceHobbyAdds` (4) is what loving to dance adds to either.
 
+The swimming baths (swimming.go). These weigh the same for everyone; the people bring the rest:
+- `diveGoesAt` (11) is the number to beat to go in cleanly.
+- `raceAgreeAt` (8) is the number to beat for somebody to say yes to a race.
+
 The jumble sale (hall_jumble.go): `jumbleTill` (one o'clock) is when it packs up, and `jumbleShare` (3) makes something handed in a third of its price new.
 
 Getting lost on a hike (hiking.go). These numbers set how hard it is to keep the path, and weigh the same for everyone:

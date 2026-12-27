@@ -910,6 +910,13 @@ func actionCommand(option simulation.ActionOption) string {
 		return "buy on the quiet from " + option.Args.Target
 	case simulation.ActionDonate:
 		return "donate the " + option.Args.Target
+	case simulation.ActionRace:
+		return "race " + option.Args.Target
+	case simulation.ActionSwim:
+		if option.Args.Body != "" {
+			return option.Args.Body
+		}
+		return "swim"
 	case simulation.ActionDance:
 		return "dance with " + option.Args.Target
 	case simulation.ActionLesson:
@@ -1392,6 +1399,19 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use donate ITEM, at the village hall's jumble sale.")
 		}
 		return simulation.ActionDonate, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "swim", "dive": // At the baths (swimming.go).
+		if len(rest) > 0 && strings.Join(rest, " ") != "lengths" && strings.Join(rest, " ") != "in" {
+			return "", args, errors.New("Use swim, or dive, at the swimming baths.")
+		}
+		if verb == "dive" {
+			return simulation.ActionSwim, simulation.ActionArgs{Body: "dive"}, nil
+		}
+		return simulation.ActionSwim, args, nil
+	case "race":
+		if noun(rest) == "" {
+			return "", args, errors.New("Use race NAME, at the swimming baths.")
+		}
+		return simulation.ActionRace, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "dance":
 		// dance with NAME (hall_dance.go).
 		if len(rest) < 2 || rest[0] != "with" || noun(rest[1:]) == "" {

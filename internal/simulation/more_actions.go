@@ -40,6 +40,10 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			add(ActionCabinet, ActionArgs{Body: g.Key}) // job_cabinet.go
 		}
 	}
+	if b.maySwim(id) { // swimming.go
+		add(ActionSwim, ActionArgs{})
+		add(ActionSwim, ActionArgs{Body: diveBody})
+	}
 	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
 	if b.brawls() {
 		offer(ActionDefend, ActionArgs{}) // brawl.go
@@ -107,6 +111,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		b.offerCoaching(id, t.Ref, offer) // coaching.go
 		if b.canDance(id, t.Ref) {
 			offer(ActionDance, args) // hall_dance.go
+		}
+		if b.canRace(id, t.Ref) {
+			offer(ActionRace, args) // swimming.go
 		}
 		if b.canTip(id, t.Ref) {
 			offer(ActionTip, args) // hobby_earnings.go

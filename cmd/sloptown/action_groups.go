@@ -245,7 +245,7 @@ func going(action simulation.ActionKind) bool {
 // personal reports whether an action is only ever done to a person.
 func personal(action simulation.ActionKind) bool {
 	switch action {
-	case simulation.ActionSpeak, simulation.ActionGreet, simulation.ActionIntroduce, simulation.ActionAttack, simulation.ActionCast, simulation.ActionRob, simulation.ActionTip, simulation.ActionDance, simulation.ActionLesson, simulation.ActionCoach, simulation.ActionGoIn, simulation.ActionFetch, simulation.ActionHandOver, simulation.ActionBuyQuiet, simulation.ActionInform, simulation.ActionPickPocket, simulation.ActionJoinGang, simulation.ActionTail, simulation.ActionFaceOne, simulation.ActionArrest, simulation.ActionTrain, simulation.ActionWalkWith, simulation.ActionCarryOn:
+	case simulation.ActionSpeak, simulation.ActionGreet, simulation.ActionIntroduce, simulation.ActionAttack, simulation.ActionCast, simulation.ActionRob, simulation.ActionTip, simulation.ActionDance, simulation.ActionRace, simulation.ActionLesson, simulation.ActionCoach, simulation.ActionGoIn, simulation.ActionFetch, simulation.ActionHandOver, simulation.ActionBuyQuiet, simulation.ActionInform, simulation.ActionPickPocket, simulation.ActionJoinGang, simulation.ActionTail, simulation.ActionFaceOne, simulation.ActionArrest, simulation.ActionTrain, simulation.ActionWalkWith, simulation.ActionCarryOn:
 		return true
 	}
 	return false
@@ -378,7 +378,7 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 // game reports whether an action is a game or a match.
 func game(action simulation.ActionKind) bool {
 	switch action {
-	case simulation.ActionCards, simulation.ActionBridge, simulation.ActionPoker, simulation.ActionFootball, simulation.ActionCricket, simulation.ActionSport, simulation.ActionDominoes, simulation.ActionBingo, simulation.ActionCabinet:
+	case simulation.ActionCards, simulation.ActionBridge, simulation.ActionPoker, simulation.ActionFootball, simulation.ActionCricket, simulation.ActionSport, simulation.ActionDominoes, simulation.ActionBingo, simulation.ActionCabinet, simulation.ActionSwim:
 		return true
 	}
 	return false

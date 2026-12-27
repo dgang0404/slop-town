@@ -287,6 +287,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
 - **A race:** strength, endurance and skill.
 - **Diving:** bold or careful.
 - **Era:** open-air lidos in the twenties and fifties, an indoor pool now, a recycling-water pool in the colony.
+- **Built (27 December 2026), indoors** (swimming.go, swimming_baths.sql): a big town has baths with an attendant, free to go in, called what the era calls them. `swim` for lengths, which practise swimming and grow the same fitness walking does; `dive`, which goes well or badly; `race NAME`, two lengths, once a day with each person, and they can say no. About a quarter of townsfolk are swimmers: they make a day's outing of it now and then, swim, dive and race each other. Still to come: open-air lidos, which need the seasons; water outside; and hot tubs, saunas and spas.
 - **All water is base game** (owner, 22 December 2026, by the question tool: "swimming should be in the base game"). Wherever the town has water: swimming baths and lidos, wild swimming in the sea, a lake or a river where the town's seeded setting has one, paddling, boating and rowing, surfing where it fits the coast, and hot tubs, saunas and spas fitting the era. Cold water and weather follow the [calendar](town-calendar.md)'s words. The fishing pack and the harsh weather pack use the same rivers, lakes and coast through shared places, never directly. Townsfolk swim and soak by the same rules as the player, by their nature and the seed. Not designed in detail or built.
 
 ### Observatory (short play, at night)

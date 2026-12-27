@@ -480,6 +480,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			}
 			effect = b.readingTurn(id, clock.Tick(), effect)                        // reading.go
 			effect = b.cabinetTurn(id, clock.Tick(), effect)                        // job_cabinet.go
+			effect = b.swimTurn(id, clock.Tick(), effect)                           // swimming.go
 			effect = b.smallTalk(primary.Scope, id, listener, clock.Tick(), effect) // small_talk.go
 			effect = b.walkAskTurn(id, listener, clock.Tick(), effect)              // walk_together.go
 			effect = b.tellingTurn(id, clock.Tick(), effect)                        // telling.go
@@ -749,6 +750,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if place := b.cabinetErrand(id, tick); place != "" {
 		return place // A go on the arcade's cabinet (job_cabinet.go).
+	}
+	if place := b.swimErrandFor(id, tick); place != "" {
+		return place // To the baths (swimming.go).
 	}
 	if b.hikeOuting(id, tick) {
 		return outingHike // Out along the trail on a day off (hiking.go).
