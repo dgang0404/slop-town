@@ -97,7 +97,7 @@ func TestBrokenIntellectIsRejected(t *testing.T) {
 		"reading a person": func(b *Town) { withTraits(b, "town/guest", func(e *SpatialEntity) { e.ReadingLevel = 3 }) },
 		"clever spoon":     func(b *Town) { withTraits(b, "town/workplace-1/tool", func(e *SpatialEntity) { e.Intellect = 3 }) },
 		"study full": func(b *Town) {
-			withTraits(b, "town/player", func(e *SpatialEntity) { e.IntellectPractice = b.sessionsFor(e.Intellect) })
+			withTraits(b, "town/player", func(e *SpatialEntity) { e.IntellectPractice = b.abilitySessions(e.Intellect) })
 		},
 		"unreadable volume": func(b *Town) { withTraits(b, "town/book", func(e *SpatialEntity) { e.ReadingLevel = 11 }) },
 	} {

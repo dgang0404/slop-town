@@ -65,7 +65,7 @@ func (e SpatialEntity) fitness() int {
 func (b *Town) restLegs(e *SpatialEntity) bool {
 	walked := e.recoverEndurance()
 	if walked && e.Walking > 0 {
-		b.practice(&e.Walking, &e.WalkingPractice, &e.WalkingTick, maxWalking, b.now)
+		b.practiseAbility(&e.Walking, &e.WalkingPractice, &e.WalkingTick, maxWalking, b.now)
 	}
 	return walked
 }
@@ -77,7 +77,7 @@ func (b *Town) validWalking(id string, e SpatialEntity) error {
 	if e.Walking == 0 && e.WalkingPractice == 0 && e.WalkingTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Walking < 1 || e.Walking > maxWalking || e.WalkingPractice < 0 || e.WalkingPractice >= b.sessionsFor(e.Walking) ||
+	if e.Kind != Actor || e.Walking < 1 || e.Walking > maxWalking || e.WalkingPractice < 0 || e.WalkingPractice >= b.abilitySessions(e.Walking) ||
 		e.WalkingTick < 0 || e.WalkingTick != 0 && !b.MinuteClock || e.EnduranceBouts != 0 {
 		return fmt.Errorf("invalid walking level for %q", id)
 	}

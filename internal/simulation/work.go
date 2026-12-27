@@ -275,7 +275,7 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 			continue
 		}
 		level, sessions, last := actor.statPractice(stat)
-		b.practice(level, sessions, last, maxStat, b.now)
+		b.practiseAbility(level, sessions, last, maxStat, b.now)
 	}
 	if said != "" {
 		message = said + " " + message // How the last choice went.

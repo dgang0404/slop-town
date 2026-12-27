@@ -28,7 +28,7 @@ func TestBrokenCharmIsRejected(t *testing.T) {
 		"too charming":   func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Charm = 11 }) },
 		"charming spoon": func(b *Town) { withTraits(b, "town/workplace-1/tool", func(e *SpatialEntity) { e.Charm = 3 }) },
 		"practice full": func(b *Town) {
-			withTraits(b, "town/player", func(e *SpatialEntity) { e.CharmPractice = b.sessionsFor(e.Charm) })
+			withTraits(b, "town/player", func(e *SpatialEntity) { e.CharmPractice = b.abilitySessions(e.Charm) })
 		},
 		"negative tick": func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.CharmTick = -1 }) },
 	} {

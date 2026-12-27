@@ -121,7 +121,7 @@ func (b *Town) read(actorID string, actor SpatialEntity, itemID string) (spatial
 		return spatialEffect{kind: "reading_lost", payload: EventPayload{Target: itemID}, entityID: actorID, entity: actor,
 			message: b.readFailedMessage(item.Name)}, nil
 	}
-	b.practice(&actor.Intellect, &actor.IntellectPractice, &actor.IntellectTick, maxIntellect, b.now)
+	b.practiseAbility(&actor.Intellect, &actor.IntellectPractice, &actor.IntellectTick, maxIntellect, b.now)
 	message := b.readPagesMessage(item.Name)
 	if itemID == b.rewindNoteID() {
 		message = b.noteText() // rewind.go
@@ -141,7 +141,7 @@ func (b *Town) validIntellect(id string, e SpatialEntity) error {
 	if e.Intellect == 0 && e.IntellectPractice == 0 && e.IntellectTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Intellect < 1 || e.Intellect > maxIntellect || e.IntellectPractice < 0 || e.IntellectPractice >= b.sessionsFor(e.Intellect) ||
+	if e.Kind != Actor || e.Intellect < 1 || e.Intellect > maxIntellect || e.IntellectPractice < 0 || e.IntellectPractice >= b.abilitySessions(e.Intellect) ||
 		e.IntellectTick < 0 || (e.IntellectTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid intellect for %q", id)
 	}
