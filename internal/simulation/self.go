@@ -24,6 +24,9 @@ type Self struct {
 	Nature     map[string]string `json:",omitempty"` // A trait or an ability: SelfLow, SelfMiddle or SelfHigh.
 	Look       map[string]string `json:",omitempty"` // A part of their look, as it's told (looks.go).
 	Genitals   string            `json:",omitempty"` // penis, vulva or both. Empty is the seed's (body.go).
+	CloseLike  string            `json:",omitempty"` // What they like in bed, where a pack allows it. Empty is the seed's.
+	ClosePace  string            `json:",omitempty"` // How hard they like it: gentle, even or hard. Empty is the seed's.
+	ClosePlay  string            `json:",omitempty"` // Agreed play they want: held, led or watched. Empty is the seed's.
 	// ReasonWords are the words picked in why they're in town, by list name
 	// (reason_words.go).
 	ReasonWords map[string]string `json:",omitempty"`
@@ -109,7 +112,7 @@ func SelfName(typed string) (string, error) {
 }
 
 func (s *Self) empty() bool {
-	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && s.Genitals == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
+	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && s.Genitals == "" && s.CloseLike == "" && s.ClosePace == "" && s.ClosePlay == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
 		len(s.Hobbies) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Known == "" && len(s.ReasonWords) == 0
 }
 
@@ -139,6 +142,9 @@ func (s *Self) validate(goals []Goal) error {
 	}
 	if s.Genitals != "" && !validGenitals(s.Genitals) {
 		return fmt.Errorf("unknown genitals %q", s.Genitals)
+	}
+	if err := validSelfClose(s); err != nil {
+		return err
 	}
 	only := func(what string, picked, all []string, most int) error {
 		for i, p := range picked {

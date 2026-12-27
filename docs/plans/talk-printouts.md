@@ -228,3 +228,16 @@ The owner: sex toys and a sex shop; townsfolk want toys and use them by their na
   - **Read and fixed on the printouts:** a toy taking over a mouth or a taste; a toy coming back while settling; a plug said to buzz, and coming "around" a toy that need not go in.
   - **Left as they are:** seed 101 agreed play stopped at the check-in; night out, the show and rough talk were reprinted without the toys pack; a toy line is still one sentence for any of the four toys.
   - **Tests, 27 December 2026:** `go build ./...` and `go vet` of the touched packages were clean. `packcheck` accepted all six adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 3191 s then 2090 s after the telling fix, cmd/sloptown in 222 s, content. The first simulation run failed `TestEveryConstantHasAReason` until `toyWantLevel` was listed; that was the change, not a stray bit. No unrelated failure needed a rerun.
+
+### Adult round 5 (27 December 2026)
+
+The owner: after someone finishes, a few tries to get it up again, each a little easier; refractory differs by endurance and strength; use more than one modifier so sex does not favour one person; likes are compatibility; some want a hold, some like the try; stats are earned; kink, how hard, and top or bottom can be picked. Hard limits stay. Public sex and slotted sex-verb vocabulary were not started.
+
+- **Adult round 5 printed, 27 December 2026.** Adult scenes on seeds 42, 7 and 101, in `outputs/talk-printouts/adult-round-5/` with a README. Made from `adult-words`.
+  - Holding and going again use strength, walking endurance, deft hands and tiredness together. Each try is a little easier. A failed hold means they come then.
+  - What someone likes can be holding, or trying to hold. Matching likes and pace warms the evening; a miss is a different want.
+  - After coming, each can try to be ready again. If both are, Again is offered once, and the evening goes back to the harder step.
+  - On the new-game screen you can pick what you like in bed, how hard, and, with the kink pack, agreed play. How quickly you come and stamina stay earned.
+  - **Read and fixed on the printouts:** a toy saying someone came after a successful hold; a missed hold still using “You both go over”; afterglow starting a second round before the refractory roll.
+  - **Left as they are:** the printout script does not take Again when both are ready; seed 101 agreed play stops at a check-in that is a stop; night out on 42 and 7 still ends early; seed 101's inn has no keeper.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation` and `cmd/sloptown` were clean. `packcheck` accepted all six adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2320 s, cmd/sloptown in 200 s. No failures needed a rerun.

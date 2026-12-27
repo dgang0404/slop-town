@@ -15,6 +15,9 @@ var selfExplained = map[string]string{
 	"nerves":   "Calm people get over low spirits quickly. Focused people feel pressure more: low spirits linger, and their moods can swing further. It stays as you set it; your mood is what changes day to day.",
 	"shadow":   "Everyone has seven shadow sides, from barely there to strong: needing to be admired, feeling hard done by, liking control, finding fault, all or nothing, flaring up, and denying things. They show now and then in what someone says and does, most on a bad day, and others notice and talk. They make friction, never cruelty, and never change whether a no is heard. Tick the ones you want strong in you; the seed decides the rest. What you pick is where you start: a loss or an embarrassment can make a shadow side a little stronger, and someone you trust gently calling you on it can ease it.",
 	"genitals": "Your body is yours to pick, the same as your face. It doesn't follow your name, your pronouns or how you identify. What you leave is the seed's, as everyone else's is. Ordinary talk never names it.",
+	"bed":      "What you like in bed is a want, not a score. Holding off, trying to hold, going slow, leading, being led, kissing, talk, or the lamp on: none of these is better. An evening goes better when what you like and what they like fit. What you leave is the seed's. How long you last and whether you can go again follow strength, walking, deft hands and how tired you are, which you earn in play.",
+	"pace":     "How hard you like it is gentle, as it comes, or hard. It is a want, not a skill. What you leave is the seed's.",
+	"play":     "Agreed play is what you want to bargain for: being held, being led, or watching. Limits, a safeword and a no still hold. What you leave is the seed's.",
 }
 
 var foldExplained = map[string]string{

@@ -6,7 +6,7 @@
 
 | Pack | What it adds | Needs |
 | --- | --- | --- |
-| `grown-up` | a private evening between grown-ups: intimacy, faded to black or explicit by its own setting; drunkenness | nothing |
+| `grown-up` | a private evening between grown-ups: intimacy, faded to black or explicit by its own setting; what each likes, holding, and going again; drunkenness | nothing |
 | `expletives` | rough talk: swearing that follows each person's nature and mood | nothing |
 | `burlesque` | burlesque and cabaret shows, as a job or an evening out | `grown-up` |
 | `clubs` | grown-up clubs and inns that fit the town's era | `grown-up` |

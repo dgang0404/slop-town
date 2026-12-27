@@ -55,8 +55,9 @@ type TalkStage struct {
 // (world.go); 0 leaves one as it is.
 type Nature struct {
 	Outgoing, Warm, Curious, Careful, Nerves, Charm int
-	Rough                                           int // How readily they swear (rough_talk.go).
-	Toys                                            int // How readily they want and use a grown-up's toy (sex_toys.go).
+	Rough                                           int    // How readily they swear (rough_talk.go).
+	Toys                                            int    // How readily they want and use a grown-up's toy (sex_toys.go).
+	Like, Pace, Play                                string // What they like in bed, how hard, and agreed play (close_bed.go).
 }
 
 // setNature gives someone the traits a scene needs.
@@ -69,6 +70,15 @@ func (b *Town) setNature(id string, n Nature) {
 		if t.want != 0 {
 			*t.to = max(1, min(10, t.want))
 		}
+	}
+	if closeLikeOK(n.Like) {
+		e.CloseLike = n.Like
+	}
+	if closePaceOK(n.Pace) {
+		e.ClosePace = n.Pace
+	}
+	if closePlayOK(n.Play) {
+		e.ClosePlay = n.Play
 	}
 	b.Entities[id] = e
 }

@@ -22,12 +22,18 @@ const closeFrom = 17 * 60 // A private evening is asked for from here to the mor
 // is shown. Townsfolk keep theirs off screen. Each pair has their own: one
 // couple's evening doesn't keep the rest of the town from theirs.
 type CloseScene struct {
-	A, Z  string
-	Tick  int64
-	Step  int
-	Full  bool
-	Said  []string `json:",omitempty"` // What each has said in it, "id/topic" (close_talk.go).
-	Known []string `json:",omitempty"` // Whose like the other knows, and from which step, "id@step".
+	A, Z   string
+	Tick   int64
+	Step   int
+	Full   bool
+	Said   []string `json:",omitempty"` // What each has said in it, "id/topic" (close_talk.go).
+	Known  []string `json:",omitempty"` // Whose like the other knows, and from which step, "id@step".
+	Held   []string `json:",omitempty"` // Who held at coming (close_bed.go).
+	Tried  []string `json:",omitempty"` // Who tried to hold.
+	Came   []string `json:",omitempty"` // Who came then, including a failed hold.
+	Ready  []string `json:",omitempty"` // Who could go again after coming.
+	Again  bool     `json:",omitempty"` // Both can go again, once.
+	Rounds int      `json:",omitempty"` // Extra rounds already taken.
 }
 
 // closeSteps is how many choices an evening has before it ends by itself:
@@ -172,6 +178,11 @@ func (b *Town) closeToldAsked(speaker, listener, asked, reply string) string {
 	if told == "" {
 		return ""
 	}
+	if s.Step == 5 && (len(s.Held) > 0 || len(s.Tried) > 0) {
+		if held := b.closeBedTold(speaker, listener, 5); held != "" {
+			told = held // Who held, who tried, and who came is in that telling.
+		}
+	}
 	if like := b.closeLikeTold(s, speaker, listener); like != "" {
 		told += " " + like // As asked (close_talk.go).
 	}
@@ -180,6 +191,9 @@ func (b *Town) closeToldAsked(speaker, listener, asked, reply string) string {
 	}
 	if toy := b.closeToyTold(speaker, listener, s.Step, asked, told); toy != "" {
 		told += " " + toy
+	}
+	if bed := b.closeBedTold(speaker, listener, s.Step); bed != "" && !(s.Step == 5 && (len(s.Held) > 0 || len(s.Tried) > 0)) {
+		told += " " + bed
 	}
 	return told
 }
@@ -451,6 +465,9 @@ func (b *Town) closeSceneLines(speaker, listener string) []DialogueChoice {
 		}
 	}
 	choices = b.closeTalkFirst(speaker, choices) // What they like best, first (close_talk.go).
+	if again := b.closeAgainLines(speaker, listener); len(again) > 0 {
+		choices = append(again, choices...)
+	}
 	talk := b.closeTalkLines(speaker, listener)
 	return append(choices[:len(choices)-1:len(choices)-1], append(talk, choices[len(choices)-1])...) // Talk before the stop.
 }
@@ -486,6 +503,8 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 		} else {
 			x.Delivery, x.Reply = "check", b.closeCheckLine("close-check-ok", speaker, listener, "Yes. Keep going.")
 		}
+	case "again":
+		x.Delivery, x.Reply = "again", b.closeBeat(listener, speaker, "again")
 	default:
 		x.Delivery = line.Topic
 		x.Reply = b.closeBeat(listener, speaker, line.Topic)
@@ -548,6 +567,9 @@ func (b *Town) closeBeat(listener, speaker, topic string) string {
 			return words
 		}
 	}
+	if topic == "again" {
+		return b.closeStepLine("close-again-back", listener, speaker, "Again.")
+	}
 	return b.closeStepLine("close-stay-back", listener, speaker, "Yes. Stay.")
 }
 
@@ -586,6 +608,8 @@ func (b *Town) applyClose(e Event) {
 		if x.Delivery == "stop" {
 			b.endClose(a, z, "stopped")
 		}
+	case "again":
+		b.closeTakeAgain(a, z)
 	default:
 		b.advanceClose(a, z)
 	}
@@ -610,7 +634,12 @@ func (b *Town) advanceClose(a, z string) {
 	b.Closes = slices.Clone(b.Closes) // A staged town shares the list (coordinator.go).
 	s := b.closeOf(a, z)
 	s.Step++
+	b.closeBedEnter(s)
 	if s.Step >= b.closeSteps(*s) {
+		if !s.Full && b.closeBed() {
+			b.closeResolveHold(s)
+			b.closeResolveAgain(s)
+		}
 		b.endClose(a, z, b.closeWent(a, z))
 	}
 }
@@ -620,7 +649,7 @@ func (b *Town) closeWent(a, z string) string {
 		e := b.Entities[id]
 		return e.Mood + modifier(e.Warm) + e.DrawnTo[other]/3 + e.Trust[other]/3 + b.loveShift(id, other, "date") + b.BodyModifier(id, b.now)
 	}
-	ok := b.check("close/went/"+a+"/"+z, uint64(max(b.now, 1)), b.rangeFor("close/went/"+a, 10, 14), score(a, z), score(z, a))
+	ok := b.check("close/went/"+a+"/"+z, uint64(max(b.now, 1)), b.rangeFor("close/went/"+a, 10, 14), score(a, z), score(z, a), b.closeFit(a, z))
 	if ok && b.check("close/tender/"+a+"/"+z, uint64(max(b.now, 1)), 12, b.Entities[a].Warm, b.Entities[z].Warm) {
 		return "close"
 	}
@@ -692,6 +721,8 @@ func (b *Town) closeResident(speaker, listener string) (spatialEffect, bool) {
 			if b.outgoingNow(speaker) >= outgoingLevel || b.closeLikeOf(speaker) != "" {
 				choice = b.closeSceneLines(speaker, listener)[0] // Or what they like best (close_talk.go).
 			}
+		} else if again := b.closeAgainLines(speaker, listener); len(again) > 0 && b.check("close/again-ask/"+speaker+"/"+listener, uint64(max(b.now, 1)), closeTalkTarget, modifier(b.outgoingNow(speaker)), b.closeFit(speaker, listener)) {
+			choice = again[0]
 		} else if talk := b.closeTalkLines(speaker, listener); len(talk) > 0 && b.check("close/talk/"+speaker+"/"+listener, uint64(max(b.now, 1)), closeTalkTarget, modifier(b.outgoingNow(speaker))) {
 			choice = talk[0] // A word between steps, now and then.
 		}

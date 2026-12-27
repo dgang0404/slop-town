@@ -146,6 +146,9 @@ func (b *Town) closeToyTold(speaker, listener string, step int, asked, told stri
 	if !b.usesToys(speaker) && !b.usesToys(listener) {
 		return ""
 	}
+	if s := b.closeOf(speaker, listener); s != nil && step == 5 && len(s.Held) > 0 {
+		return "" // A hold is not a coming, and the toy line at coming says someone comes.
+	}
 	id := fmt.Sprintf("toy-told-%d", step)
 	line := b.Content.Lines[id]
 	if line == "" {

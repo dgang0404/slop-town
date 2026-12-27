@@ -20,7 +20,13 @@ var playKinds = []string{"held", "led", "watched"}
 func (b *Town) agreedPlay() bool { return b.allows(ThemeAgreedPlay) && b.closeCompany() }
 
 func (b *Town) drawnToPlay(id, kind string) bool {
-	return b.drinkGrown(id) && b.rangeFor("play/want/"+kind+"/"+id, 0, 10) >= 6
+	if !b.drinkGrown(id) {
+		return false
+	}
+	if play := b.closePlayOf(id); play != "" {
+		return play == kind
+	}
+	return b.rangeFor("play/want/"+kind+"/"+id, 0, 10) >= 6
 }
 
 // sharedPlay is a kind both are drawn to and neither has ruled out.

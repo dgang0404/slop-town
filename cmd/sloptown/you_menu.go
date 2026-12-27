@@ -123,6 +123,14 @@ func selfChoices(packs []string) []newGameChoice {
 
 	out = append(out, lookChoices()...)
 	one(foldLooks, "genitals", "Body", func(s *simulation.Self) *string { return &s.Genitals }, []newGameOption{{"a penis", simulation.GenitalsPenis}, {"a vulva", simulation.GenitalsVulva}, {"both", simulation.GenitalsBoth}})
+	if closePackOn(packs) {
+		likes := []newGameOption{{"it slow", "slow"}, {"kissing", "kiss"}, {"leading", "lead"}, {"being led", "led"}, {"being talked to", "words"}, {"the lamp on", "look"}, {"holding off", "hold"}, {"trying to hold", "try"}}
+		one(foldLooks, "bed", "What you like in bed", func(s *simulation.Self) *string { return &s.CloseLike }, likes)
+		one(foldLooks, "pace", "How hard you like it", func(s *simulation.Self) *string { return &s.ClosePace }, []newGameOption{{"gentle", "gentle"}, {"as it comes", "even"}, {"hard", "hard"}})
+	}
+	if playPackOn(packs) {
+		one(foldLooks, "play", "Agreed play", func(s *simulation.Self) *string { return &s.ClosePlay }, []newGameOption{{"being held", "held"}, {"being led", "led"}, {"watching", "watched"}})
+	}
 
 	level(foldNature, "outgoing", "With people", "introverted", "in between", "outgoing")
 	level(foldNature, "curious", "With new things", "set in your ways", "in between", "curious")
@@ -330,6 +338,16 @@ func manyLookChoice(book simulation.LookBook, part, title string) newGameChoice 
 			p.self.Look = look
 			return nil
 		}}
+}
+
+func closePackOn(packs []string) bool {
+	lists, err := composePacks(packs)
+	return err == nil && lists != nil && slices.Contains(lists.Themes, simulation.ThemeCloseCompany)
+}
+
+func playPackOn(packs []string) bool {
+	lists, err := composePacks(packs)
+	return err == nil && lists != nil && slices.Contains(lists.Themes, simulation.ThemeAgreedPlay)
 }
 
 func hopesWith(packs []string) []simulation.Goal {

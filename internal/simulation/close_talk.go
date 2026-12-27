@@ -31,15 +31,6 @@ func closeTalkTopic(topic string) bool {
 	return slices.Contains([]string{closeLikeAsk, closeLikeTell, closePraise, closeLaugh}, topic)
 }
 
-// closeLikeOf is what someone likes best in bed, from the pack's kinds, or
-// nothing without them.
-func (b *Town) closeLikeOf(id string) string {
-	if !b.hasWordList("cl_likes") {
-		return ""
-	}
-	return b.pickWord("cl_likes", "close/like/"+id)
-}
-
 // closeSaid reports whether id has said this in the evening.
 func (s *CloseScene) closeSaid(id, topic string) bool {
 	return slices.Contains(s.Said, id+"/"+topic)
@@ -169,6 +160,9 @@ func (b *Town) closeLikeTold(s *CloseScene, speaker, listener string) string {
 		}
 		if s.closeKnownAt(id) != s.Step || !b.hasWordList(list) {
 			continue
+		}
+		if like := b.closeLikeOf(id); (like == "hold" || like == "try") && s.Step < 4 {
+			continue // Holding belongs at the harder step and at coming, not while undressing.
 		}
 		if len(told) > 0 && b.closeLikeOf(s.A) == b.closeLikeOf(s.Z) {
 			break // Liking the same, it's told once.

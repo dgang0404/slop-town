@@ -161,3 +161,45 @@ func TestToysComeIntoAFullEvening(t *testing.T) {
 		t.Fatal("toys came into an evening neither wanted")
 	}
 }
+
+func TestAToyDoesNotSaySomeoneCameAfterAHold(t *testing.T) {
+	c, err := ComposeContent([]Pack{{
+		Ref:    PackRef{"grown-up", 1},
+		Themes: []string{ThemeCloseCompany},
+		Adult:  true,
+	}, {
+		Ref:    PackRef{"toys", 1},
+		Themes: []string{ThemeSexToys},
+		Adult:  true,
+		Wares: &ListEdit[PackWare]{Entries: []PackWare{
+			{ID: "plug", Kind: "sex-shop", Name: "plug", Least: 8, Most: 16, Use: wareToy},
+		}},
+		Lines: map[string]string{
+			"toy-told-5": "{name} comes with the {toy} still there.",
+		},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := townWith(t, 5, TownLarge, 0, -1, c).town
+	var a, z string
+	for _, id := range b.closeGrown() {
+		if a == "" {
+			a = id
+			continue
+		}
+		z = id
+		break
+	}
+	b.setNature(a, Nature{Toys: 9})
+	b.setNature(z, Nature{Toys: 9})
+	b.giveToy(a, "plug")
+	b.Closes = []CloseScene{{A: a, Z: z, Full: true, Step: 5}}
+	if told := b.closeToyTold(a, z, 5, "", ""); told == "" {
+		t.Fatal("coming without a hold told nothing of the toy")
+	}
+	b.Closes[0].Held = []string{a, z}
+	if b.closeToyTold(a, z, 5, "", "You both hold.") != "" {
+		t.Fatal("a toy said someone came after a hold")
+	}
+}

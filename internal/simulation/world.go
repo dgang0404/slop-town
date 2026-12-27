@@ -144,6 +144,9 @@ type SpatialEntity struct {
 	Nerves              int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
 	RoughHabit          int         `json:",omitempty"`           // How readily they swear, 1 to 10, where a pack allows it; 0 leaves it to the seed (rough_talk.go).
 	ToyHabit            int         `json:",omitempty"`           // How readily they want and use a grown-up's toy, 1 to 10; 0 leaves it to nature and the seed (sex_toys.go).
+	CloseLike           string      `json:",omitempty"`           // What they like best in bed, where a pack allows it; empty leaves it to the seed (close_bed.go).
+	ClosePace           string      `json:",omitempty"`           // How hard they like it: gentle, even or hard; empty leaves it to the seed.
+	ClosePlay           string      `json:",omitempty"`           // The agreed play they want: held, led or watched; empty leaves it to the seed.
 	EmotionalEndurance  int         `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
 	SocialWear          int         `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
 	SocialWearFade      int         `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
@@ -631,7 +634,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 281 // 281: sex toys and a sex shop, where a pack allows them.
+	latestContentVersion = 282 // 282: holding, going again, and what each likes in bed, where a pack allows it.
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.
@@ -1438,6 +1441,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validTraits(id, e); err != nil {
+			return err
+		}
+		if err := b.validCloseBed(id, e); err != nil {
 			return err
 		}
 		if err := b.validPlaces(id, e); err != nil {
