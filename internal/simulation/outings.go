@@ -90,6 +90,10 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // brawl_rackets.go
 	}
 	e = b.Entities[id]
+	if effect, ok := b.tradeTurn(id, e, act); ok {
+		return effect // brawl_trade.go
+	}
+	e = b.Entities[id]
 	if effect, ok := b.pocketTurn(id, e, act); ok {
 		return effect // brawl_pockets.go
 	}

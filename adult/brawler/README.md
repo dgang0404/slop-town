@@ -20,6 +20,7 @@ An adults-only pack. It switches on the brawler's fights, for the player and the
 - `rob NAME` goes through the pockets of someone who's down. It can happen to you too.
 - From hard up, a fight can kill. Someone badly hurt needs the hospital within the hour or so: `care help to hospital` beside them, or `shout for help`. If you die, there's a funeral, and you carry on as somebody else who lives there: `carry on as NAME`.
 - A boxing gym in any town bigger than a village: `train` there for a small fee, and fight nights once a week.
+- With the grown-up pack on too, there's a quiet trade: somebody hidden makes it, one of a gang carries it, and somebody sells it, in packets. A dose then comes out of a packet. `buy on the quiet from NAME`, `fetch the packets from NAME` and `hand the packets to NAME` for your gang, `go in with NAME` who trusts you, or `inform on NAME` beside one of the law. A runner who's down can be robbed of it.
 - The law can be shaken off, run from or beaten.
 
 Check it with `go run ./cmd/packcheck` from the game folder, after the pack is linked into `mods/`.

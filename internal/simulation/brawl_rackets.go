@@ -464,5 +464,5 @@ func (b *Town) validRackets() error {
 			return fmt.Errorf("invalid demand on %q", id)
 		}
 	}
-	return nil
+	return b.validTrade()
 }

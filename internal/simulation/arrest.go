@@ -180,6 +180,7 @@ func (b *Town) takenAway(event Event) {
 	lockUp := func() {
 		o := b.Entities[offender]
 		o.Placement = Placement{Cell: event.Payload.Destination}
+		o.Packets = 0 // The law has them (brawl_trade.go).
 		o.HeldUntil = event.Tick + event.Payload.Delta
 		if o.BusyWith == ActionStudy && o.ReadingFrom != 0 {
 			b.finishStudy(offender, &o, event.Tick) // Count the sitting cut short (reading.go).

@@ -313,6 +313,10 @@ type SpatialEntity struct {
 	BrokeDay             int64               `json:",omitempty"` // The town day they last forced a door.
 	Casing               string              `json:",omitempty"` // The front door a burglar has their eye on,
 	CasedDay             int64               `json:",omitempty"` // and the day they last looked for one.
+	Packets              int                 `json:",omitempty"` // Of the quiet trade's, on them (brawl_trade.go),
+	MadeDay              int64               `json:",omitempty"` // the last day they were busy at it,
+	AskedQuiet           string              `json:",omitempty"` // and who they last asked for some.
+	KnowsInTrade         []string            `json:",omitempty"` // Who they know for certain is in the quiet trade.
 	OfferedTo            string              `json:",omitempty"` // Who they last offered something stolen.
 	Hot                  string              `json:",omitempty"` // Where a stolen thing came from,
 	Worth                int64               `json:",omitempty"` // and what it's worth.
@@ -549,6 +553,7 @@ type Town struct {
 	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
 	Ring                 *Ring                       `json:",omitempty"` // This week's fight night (brawl_ring.go).
 	Gangs                []Gang                      `json:",omitempty"` // With the brawler's pack (brawl_gangs.go).
+	Trade                *Trade                      `json:",omitempty"` // With the brawler's and the grown-up pack (brawl_trade.go).
 	Burglaries           []Burglary                  `json:",omitempty"` // With the brawler's pack (brawl_burglars.go).
 	Rowdiness            string                      `json:",omitempty"` // How rough the town is, with the brawler's pack; none is rowdy (brawl_town.go).
 	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
@@ -891,6 +896,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.stockArms() // brawl_arms.go
 		b.armGangs()
 		b.seedCrooks() // brawl_pockets.go
+		b.seedTrade()  // brawl_trade.go
 	}
 	return b, err
 }

@@ -520,6 +520,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
+	case ActionInform: // They needn't be there (brawl_trade.go).
+		return b.planTrade(view.ObserverID, actor, action, b.knownInTrade(view.ObserverID, args.Target))
 	case ActionLeaveGang:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
@@ -530,7 +532,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planGrab(view.ObserverID, actor) // brawl_hand.go
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionLean, ActionBreakIn, ActionPickPocket, ActionJoinGang, ActionReady, ActionPutAway, ActionFaceOne, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionLean, ActionGoIn, ActionFetch, ActionHandOver, ActionBuyQuiet, ActionBreakIn, ActionPickPocket, ActionJoinGang, ActionReady, ActionPutAway, ActionFaceOne, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -596,6 +598,10 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionBet {
 		return b.planBet(view, actor, args.Target, args.Body) // brawl_ring.go
+	}
+	switch action {
+	case ActionGoIn, ActionGetOn, ActionFetch, ActionHandOver, ActionBuyQuiet:
+		return b.planTrade(view.ObserverID, actor, action, args.Target) // brawl_trade.go
 	}
 	if action == ActionLean {
 		return b.planLean(view, actor, args.Target) // brawl_rackets.go

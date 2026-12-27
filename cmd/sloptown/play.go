@@ -873,6 +873,18 @@ func actionCommand(option simulation.ActionOption) string {
 		return "give in"
 	case simulation.ActionBet:
 		return "bet " + option.Args.Body + " on " + option.Args.Target
+	case simulation.ActionGoIn:
+		return "go in with " + option.Args.Target
+	case simulation.ActionGetOn:
+		return "get on with it"
+	case simulation.ActionFetch:
+		return "fetch the packets from " + option.Args.Target
+	case simulation.ActionHandOver:
+		return "hand the packets to " + option.Args.Target
+	case simulation.ActionInform:
+		return "inform on " + option.Args.Target
+	case simulation.ActionBuyQuiet:
+		return "buy on the quiet from " + option.Args.Target
 	case simulation.ActionLean:
 		return "lean on " + option.Args.Target
 	case simulation.ActionPayUp:
@@ -1344,6 +1356,19 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use lean on NAME.")
 		}
 		return simulation.ActionLean, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "fetch":
+		// fetch the packets from NAME (brawl_trade.go).
+		i := slices.Index(rest, "from")
+		if i < 1 || noun(rest[:i]) != "packets" || noun(rest[i+1:]) == "" {
+			return "", args, errors.New("Use fetch the packets from NAME.")
+		}
+		return simulation.ActionFetch, simulation.ActionArgs{Target: noun(rest[i+1:])}, nil
+	case "inform":
+		// inform on NAME (brawl_trade.go).
+		if len(rest) < 2 || rest[0] != "on" || noun(rest[1:]) == "" {
+			return "", args, errors.New("Use inform on NAME, beside one of the law.")
+		}
+		return simulation.ActionInform, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "smash":
 		return simulation.ActionSmash, args, nil
 	case "tail", "confront":
@@ -1568,6 +1593,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
 	case "go", "walk", "move":
+		if verb == "go" && len(rest) >= 2 && rest[0] == "in" && rest[1] == "with" { // brawl_trade.go
+			if noun(rest[2:]) == "" {
+				return "", args, errors.New("Use go in with NAME.")
+			}
+			return simulation.ActionGoIn, simulation.ActionArgs{Target: noun(rest[2:])}, nil
+		}
 		if verb == "walk" && len(rest) >= 3 && rest[0] == "out" && rest[1] == "with" {
 			if noun(rest[2:]) == "" {
 				return "", args, errors.New("Walk out with whom?")
@@ -1649,6 +1680,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		if len(rest) == 1 && (rest[0] == "in" || rest[0] == "up") {
 			return simulation.ActionGiveIn, args, nil // brawl_ring.go
 		}
+		if i := slices.Index(rest, "to"); verb == "hand" && (noun(rest) == "packets" || i > 0 && noun(rest[:i]) == "packets") { // brawl_trade.go
+			if i < 1 || noun(rest[i+1:]) == "" {
+				return "", args, errors.New("Use hand the packets to NAME.")
+			}
+			return simulation.ActionHandOver, simulation.ActionArgs{Target: noun(rest[i+1:])}, nil
+		}
 		if len(rest) >= 3 && strings.Join(rest[:3], " ") == "my number to" {
 			if noun(rest[3:]) == "" {
 				return "", args, errors.New("Use give my number to NAME.")
@@ -1723,6 +1760,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionRepay, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "buy":
+		if len(rest) >= 3 && rest[0] == "on" && rest[1] == "the" && rest[2] == "quiet" { // brawl_trade.go
+			if len(rest) < 5 || rest[3] != "from" || noun(rest[4:]) == "" {
+				return "", args, errors.New("Use buy on the quiet from NAME.")
+			}
+			return simulation.ActionBuyQuiet, simulation.ActionArgs{Target: noun(rest[4:])}, nil
+		}
 		if noun(rest) == "" {
 			return "", args, errors.New("What do you want to buy?")
 		}

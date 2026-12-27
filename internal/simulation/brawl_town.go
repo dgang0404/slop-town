@@ -110,7 +110,7 @@ func (b *Town) robs(id, down string) bool {
 func (b *Town) canRob(id, target string) bool {
 	e, them := b.Entities[id], b.Entities[target]
 	return b.brawls() && id != target && them.Kind == Actor && them.down() && !them.Dead && them.WardUntil == 0 && inReach(e.Placement.Cell, them.Placement.Cell) &&
-		(them.Fighter == nil || !them.Fighter.Robbed) && b.inPockets(target) > 0
+		(them.Fighter == nil || !them.Fighter.Robbed) && (b.inPockets(target) > 0 || them.Packets > 0)
 }
 
 // inPockets is what someone has on them, out of all they have.
@@ -157,7 +157,8 @@ func (b *Town) robbed(event Event) {
 	f.Robbed = true
 	v.Money, v.Fighter = v.Money-took, &f
 	r.Money += took
-	r.WrongAt = event.Tick // Weighs on their night (sleep_quality.go).
+	r.Packets, v.Packets = r.Packets+v.Packets, 0 // brawl_trade.go
+	r.WrongAt = event.Tick                        // Weighs on their night (sleep_quality.go).
 	b.Entities[robber], b.Entities[victim] = r, v
 	b.trustLess(victim, robber, 2)
 	b.coolTo(victim, robber)

@@ -56,6 +56,14 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		if b.inBout(id) {
 			offer(ActionGiveIn, ActionArgs{})
 		}
+		if b.trades() && b.officerBeside(id) != "" {
+			for _, who := range b.Entities[id].KnowsInTrade {
+				offer(ActionInform, ActionArgs{Target: b.Entities[who].Name}) // brawl_trade.go
+			}
+		}
+		if b.makes(id) {
+			offer(ActionGetOn, ActionArgs{}) // brawl_trade.go
+		}
 		if b.canSmash(id) {
 			offer(ActionSmash, ActionArgs{}) // brawl_rackets.go
 		}
@@ -102,6 +110,7 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		if b.canLean(id, t.Ref) {
 			offer(ActionLean, args) // brawl_rackets.go
 		}
+		b.offerTrade(id, args, offer) // brawl_trade.go
 		if b.canPick(id, t.Ref) {
 			offer(ActionPickPocket, args) // brawl_pockets.go
 		}
