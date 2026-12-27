@@ -20,7 +20,7 @@ So the arcade's first-person machine is the Underslop itself, for everyone, in t
 
 This is the first piece of everything first-person in Slop Town (owner, 27 December 2026). Two things come after it, on the same engine:
 
-- **Slop zones, with Slop Waves:** the part of town that becomes a slop zone is shown in first person, its own streets, shops and homes, inside and out. **A zone can be almost the whole town.**
+- **Slop zones, with Slop Waves:** the part of town that becomes a slop zone is shown in first person, its own streets, shops and homes, inside and out. **A zone can be almost the whole town.** Whatever people have built with the [building pack](mods.md#a-building-and-construction-pack) is there too, as they built it (owner, 27 December 2026).
 - **The Underslop pack:** the same Underslop, with its safe rooms, barracks and jobs.
 
 So the engine must take **a map given from outside** as readily as one it makes itself: floors at any height, walls, doorways, stairs, streets with buildings on them, and the rooms inside. The Underslop's own map maker is one giver of maps; a town's streets and buildings will be another. It also has to stay quick on a map as big as a whole town, drawing only what's near and in sight. Turning a town into such a map isn't part of this work.
