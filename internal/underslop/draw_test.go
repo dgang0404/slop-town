@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package underslop
+
+import (
+	"image"
+	"image/png"
+	"math/rand/v2"
+	"os"
+	"testing"
+)
+
+func lit(f *Frame, x, y int) bool {
+	d := f.Dots[(y*f.Width+x)*4:]
+	return d[0] != ground.R || d[1] != ground.G || d[2] != ground.B
+}
+
+func TestSolidsHideWhatIsBehind(t *testing.T) {
+	look := func(more ...Solid) int {
+		f := NewFrame(320, 200)
+		new(Renderer).Draw(world(t, flat(Vec{Y: -50}, more...)), nil, Camera{Eye: Vec{0, 0, 5}}, f)
+		n := 0
+		for y := range f.Height {
+			for x := range f.Width {
+				if lit(f, x, y) {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	screen, behind := Box(-10, 10, 10, 11, 0, 8, grey), Box(-3, 20, 3, 24, 0, 6, grey)
+	alone := look(screen)
+	if with := look(screen, behind); with != alone {
+		t.Errorf("a box behind a wall shows: %d dots, %d without it", with, alone)
+	}
+	if over := look(screen, Box(-3, 20, 3, 24, 0, 15, grey)); over <= alone {
+		t.Error("a tower taller than the wall doesn't show")
+	}
+	// A wall in two pieces looks like a wall in one.
+	if halves := look(Box(-10, 10, 0, 11, 0, 8, grey), Box(0, 10, 10, 11, 0, 8, grey)); halves != alone {
+		t.Errorf("the join between two pieces shows: %d dots, %d for one piece", halves, alone)
+	}
+}
+
+func TestEveryPillarKeepsItsCorners(t *testing.T) {
+	for sides := 3; sides <= maxCorners; sides++ {
+		w := world(t, Map{Solids: []Solid{Pillar(0, 0, 2, sides, 0, 9, grey)}})
+		if got := len(w.shapes[0].edges); got != sides*3 {
+			t.Errorf("a pillar with %d sides has %d edges, not %d", sides, got, sides*3)
+		}
+	}
+}
+
+// town is a made-up spread of blocks, to time the drawing on something big.
+func town(side int) Map {
+	n := float64(side) * 40
+	m := Map{Name: "blocks", Solids: []Solid{Box(-40, -40, n, n, -1, 0, grey)}, Starts: []Start{{}}}
+	r := rand.New(rand.NewPCG(1, 1))
+	for i := range side {
+		for j := range side {
+			x, y := float64(i)*40+8, float64(j)*40+8
+			m.Solids = append(m.Solids, Box(x, y, x+24, y+24, 0, 10+20*r.Float64(), grey),
+				Box(x+10, y-1, x+14, y, 0, 7, grey), Box(x+3, y-.5, x+7, y, 3, 6, grey), Box(x+17, y-.5, x+21, y, 3, 6, grey))
+		}
+	}
+	return m
+}
+
+func benchmarkDraw(b *testing.B, m Map, eye Vec, width, height int) {
+	w := world(b, m)
+	f, r := NewFrame(width, height), new(Renderer)
+	n := 0
+	for b.Loop() {
+		n++
+		r.Draw(w, nil, Camera{Eye: eye, Face: Turn(n) * 257}, f)
+	}
+}
+
+func BenchmarkRoom720(b *testing.B)  { benchmarkDraw(b, TestRoom(), Vec{30, 38, 5.5}, 1280, 720) }
+func BenchmarkRoom1080(b *testing.B) { benchmarkDraw(b, TestRoom(), Vec{30, 38, 5.5}, 1920, 1080) }
+func BenchmarkPerch1080(b *testing.B) {
+	benchmarkDraw(b, TestRoom(), Vec{90, 46, 35.5}, 1920, 1080)
+}
+func BenchmarkTown1080(b *testing.B) { benchmarkDraw(b, town(50), Vec{1000, 1000, 5.5}, 1920, 1080) }
+func BenchmarkTownRoof1080(b *testing.B) {
+	benchmarkDraw(b, town(50), Vec{1000, 1000, 40}, 1920, 1080)
+}
+
+// TestPictures writes a few pictures to look at, when asked for a folder.
+func TestPictures(t *testing.T) {
+	dir := os.Getenv("UNDERSLOP_PICTURES")
+	if dir == "" {
+		t.Skip("set UNDERSLOP_PICTURES to a folder to write them")
+	}
+	w := world(t, TestRoom())
+	for name, c := range map[string]Camera{
+		"start": {Vec{30, 38, 5.5}, Degrees(80), 0}, "perch": {Vec{90, 46, 35.5}, Degrees(262), Degrees(-20)},
+		"corner": {Vec{30, 24, 5.5}, Degrees(240), 0}, "pillars": {Vec{36, 60, 5.5}, Degrees(80), Degrees(5)},
+		"stairs": {Vec{20, 40, 5.5}, Degrees(310), Degrees(5)},
+	} {
+		f := NewFrame(1280, 720)
+		new(Renderer).Draw(w, Figure(Vec{44, 47, 0}, standHeight, playerColours[1]), c, f)
+		out, err := os.Create(dir + "/" + name + ".png")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := png.Encode(out, &image.NRGBA{Pix: f.Dots, Stride: f.Width * 4, Rect: image.Rect(0, 0, f.Width, f.Height)}); err != nil {
+			t.Fatal(err)
+		}
+		out.Close()
+	}
+}

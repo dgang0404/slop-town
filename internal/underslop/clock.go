@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package underslop
+
+import "math"
+
+// mostCatchUp is the most steps taken for one picture. A computer too slow to
+// keep up plays slower, not in jumps. Ours, not the plan's.
+const mostCatchUp = StepsPerSecond / 4
+
+// Clock fits a game's fixed steps to pictures drawn at any rate, for one
+// player at one screen.
+type Clock struct {
+	Game *Game
+	Me   int
+
+	owed   float64 // Seconds not yet played.
+	asked  Input   // Asked for since the last step.
+	before []Player
+}
+
+// NewClock starts a clock on a game for one of its players.
+func NewClock(g *Game, me int) *Clock {
+	return &Clock{Game: g, Me: me, before: append([]Player(nil), g.Players...)}
+}
+
+// Advance plays the steps that fit in the seconds since the last picture. The
+// keys are as they are now; the look and tilt are how far the mouse has moved
+// since the last call. Nothing is lost between steps, however quick the tap.
+func (c *Clock) Advance(seconds float64, in Input) {
+	held := in.Jump
+	in.Look += c.asked.Look
+	in.Tilt += c.asked.Tilt
+	in.Jump = in.Jump || c.asked.Jump
+	c.asked = in
+	if !(seconds > 0) {
+		return
+	}
+	c.owed = min(c.owed+seconds, mostCatchUp*dt)
+	for c.owed >= dt {
+		c.owed -= dt
+		copy(c.before, c.Game.Players)
+		var inputs [MaxPlayers]Input
+		inputs[c.Me] = c.asked
+		c.Game.Step(inputs[:len(c.Game.Players)])
+		c.asked.Look, c.asked.Tilt = 0, 0
+		c.asked.Jump = held
+	}
+}
+
+// Camera is what the player sees now, part way between the last two steps. The
+// mouse is answered at once, without waiting for a step.
+func (c *Clock) Camera() Camera {
+	p := &c.Game.Players[c.Me]
+	face, tilt := turned(p, c.asked.Look, c.asked.Tilt)
+	return Camera{Eye: c.eye(c.Me), Face: face, Tilt: tilt}
+}
+
+func (c *Clock) between(i int) Vec {
+	a, b := c.before[i].Feet, c.Game.Players[i].Feet
+	if b.sub(a).length() > 5 {
+		return b // Put back at the start: don't slide there.
+	}
+	return a.toward(b, c.owed*StepsPerSecond)
+}
+
+func (c *Clock) eye(i int) Vec {
+	at := c.between(i)
+	a, b := c.before[i].Eye, c.Game.Players[i].Eye
+	at.Z += a + (b-a)*c.owed*StepsPerSecond
+	return at
+}
+
+// Others is the shape of every other player, for the picture.
+func (c *Clock) Others() []Solid {
+	var out []Solid
+	for i := range c.Game.Players {
+		if i != c.Me {
+			out = append(out, Figure(c.between(i), c.Game.Players[i].Height, playerColours[i])...)
+		}
+	}
+	return out
+}
+
+// playerColours tell players apart until magic gives each their own.
+var playerColours = [MaxPlayers]Colour{{255, 207, 128}, {127, 214, 220}, {169, 219, 162}, {224, 176, 230}}
+
+// Figure is a plain standing shape for a player: a body and a head.
+func Figure(feet Vec, height float64, c Colour) []Solid {
+	neck := feet.Z + math.Max(height-1.4, height/2)
+	return []Solid{
+		Pillar(feet.X, feet.Y, bodyRadius, 6, feet.Z, neck, c),
+		Pillar(feet.X, feet.Y, 0.5, 6, neck, feet.Z+height, c),
+	}
+}
