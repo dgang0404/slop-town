@@ -10,7 +10,7 @@ var fieldIDs = []string{"sport-archery", "sport-rounders", "sport-hockey", "arro
 
 func shortFieldGame(name string) bool {
 	_, court := courtSportOf(name) // court_sports.go
-	return court || name == "baseball" || name == "rounders" || name == "hockey" || name == "archery"
+	return court || name == "baseball" || name == gridironName || name == "rounders" || name == "hockey" || name == "archery"
 }
 
 // hasFieldGames reports whether the town was made with these games. An
@@ -81,6 +81,8 @@ func (b *Town) fieldLength(name string) int {
 		return 3 * b.number(seededNumber{"archery/ends", 1, 2})
 	case "baseball":
 		return 2 // Innings: a short game, a pitch a turn.
+	case gridironName:
+		return b.number(seededNumber{"gridiron/drives", 2, 3}) // Turns with the ball each.
 	case "hockey":
 		return 5 // Five attempts per side in a shoot-out.
 	default:
