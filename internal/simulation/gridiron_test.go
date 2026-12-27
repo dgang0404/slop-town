@@ -45,6 +45,9 @@ func TestAmericanFootball(t *testing.T) {
 			for !g.Done && turns < 80*300 {
 				before := g.Score[0] + g.Score[1]
 				b.playContest(&g, "")
+				if !g.Done && !g.validGridiron() {
+					t.Fatal("wouldn't load from a save", g)
+				}
 				if g.Score[0]+g.Score[1] == before+fieldGoal {
 					threes++
 				}

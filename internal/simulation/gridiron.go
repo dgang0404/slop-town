@@ -160,7 +160,7 @@ func (b *Town) gridironTurn(g *Contest, move string, salt uint64) string {
 		case play.thrown:
 			text = append(text, say("grid_dropped"))
 		default:
-			yards := draw("short", -2, play.short)
+			yards := min(draw("short", -2, play.short), d.toLine()-1) // Stopped short of the line.
 			d.Gained, d.Made = d.Gained+yards, d.Made+yards
 			vars["yards"] = fmt.Sprint(max(yards, -yards))
 			text = append(text, say([]string{"grid_loss", "grid_none", "grid_gain"}[1+min(1, max(-1, yards))]))
