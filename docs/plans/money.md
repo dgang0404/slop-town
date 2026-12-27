@@ -117,3 +117,10 @@ Following the hand-over in [hobbies and play](hobbies-and-play.md), step 10. In 
 - **Counting money** says what you owe and what you're owed.
 - `TestLoans` (seed 42, village): not short, no asking; a friend lends; part payment, then full, trusted a step more; a stranger says no; a late loan costs trust once; a townsperson borrows and pays back; the town's money never changes; the save restores. Passed.
 - Checks: the full suite passed (simulation 2535s), every printout replayed the same, and the smoke hash was unchanged.
+
+### Step 6, first part: paid for a performance (27 December 2026)
+
+- **A performance pays** (`hobby_earnings.go`). Those who saw it may leave a coin or two, from what they can spare: more likely the better it was and the more they like whoever did it. A café, tea room or pub it happens in pays a seeded fee as well, unless they work there. It's shared when two did it together, and taxed like any income. The same for the player as for the townsfolk.
+- **`tip NAME`, `tip 2 to NAME`:** the player tips when they choose to, within a seeded 8 to 15 minutes, once for each performance. The game never tips for them.
+- `TestAPerformanceIsPaidFor` (seed 42, town): the town's money never changes, a better performer earns more, and nobody tips twice.
+- **Selling what you make** waits for things to be made from materials (roadmap step 13).

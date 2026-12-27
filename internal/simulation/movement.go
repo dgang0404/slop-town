@@ -509,7 +509,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return b.planGiveIn(view.ObserverID, actor)
 		}
 		return b.planEnterRing(view.ObserverID, actor)
-	case ActionBet:
+	case ActionBet, ActionTip:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
@@ -595,6 +595,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionPutAway {
 		return b.planPutAway(view.ObserverID, actor, args.Target)
+	}
+	if action == ActionTip {
+		return b.planTip(view.ObserverID, actor, args.Target, args.Body) // hobby_earnings.go
 	}
 	if action == ActionBet {
 		return b.planBet(view, actor, args.Target, args.Body) // brawl_ring.go

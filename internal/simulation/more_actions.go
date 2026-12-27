@@ -104,6 +104,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 				offer(ActionFaceOne, args)
 			}
 		}
+		if b.canTip(id, t.Ref) {
+			offer(ActionTip, args) // hobby_earnings.go
+		}
 		if b.canBet(id, t.Ref) {
 			offer(ActionBet, ActionArgs{Target: t.Ref, Body: "1"}) // brawl_ring.go
 		}

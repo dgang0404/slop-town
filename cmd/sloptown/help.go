@@ -95,6 +95,7 @@ var helpSubjects = []helpSubject{
 		"poker: at a table; each bet is a set amount, and you always keep some money back",
 		"dominoes: at a table; bingo: on the weekly evening",
 		"football, cricket: when people nearby are free; football no turns one down",
+		"tip NAME, tip 2 to NAME: give something to whoever's just performed",
 		"perform: when there's a chance to play music, dance or show an interest",
 		"autoplay on, autoplay off: whether your character plays every hand for you",
 		"Choose a numbered line to play. The last, Let my character play, plays this hand for you.",

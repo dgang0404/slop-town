@@ -697,6 +697,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if (e.Kind == "hobby_shown" || e.Kind == "hobby_missed") && e.Payload.Body != "" && (e.ActorID == actorID || e.Payload.Target == actorID) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // A performance kept, or missed (hobby_show.go).
+				if line := nextTown.showPaidLine(actorID, e); line != "" {
+					result.Message += "\n" + line // hobby_earnings.go
+				}
 			}
 			if e.Kind == "hobby_shown" && e.ActorID != actorID && e.Payload.Target != actorID {
 				if line := nextTown.showSeenLine(actorID, e); line != "" {

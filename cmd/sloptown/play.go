@@ -885,6 +885,11 @@ func actionCommand(option simulation.ActionOption) string {
 		return "inform on " + option.Args.Target
 	case simulation.ActionBuyQuiet:
 		return "buy on the quiet from " + option.Args.Target
+	case simulation.ActionTip:
+		if option.Args.Body != "" {
+			return "tip " + option.Args.Body + " to " + option.Args.Target
+		}
+		return "tip " + option.Args.Target
 	case simulation.ActionLean:
 		return "lean on " + option.Args.Target
 	case simulation.ActionPayUp:
@@ -1347,6 +1352,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use break into DOOR, beside it.")
 		}
 		return simulation.ActionBreakIn, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "tip":
+		// tip NAME, tip 2 to NAME (hobby_earnings.go).
+		if len(rest) > 2 && rest[1] == "to" {
+			return simulation.ActionTip, simulation.ActionArgs{Target: noun(rest[2:]), Body: rest[0]}, nil
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use tip NAME, or tip 2 to NAME.")
+		}
+		return simulation.ActionTip, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "lean":
 		// lean on NAME (brawl_rackets.go).
 		if len(rest) > 0 && rest[0] == "on" {
