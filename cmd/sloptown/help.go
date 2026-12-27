@@ -143,7 +143,11 @@ var helpSubjects = []helpSubject{
 	}},
 	{"settings", "saving, and how the game looks and reads", []string{
 		"difficulty: your level, and how saving works",
-		"save as NAME, saves: keep a copy to go back to, and list them, on easy and medium",
+		"how to play going back: undoing something, saved copies and loading a game, in full",
+		"go back to this morning, go back to yesterday morning: the copies the game keeps itself, on easy and medium",
+		"save as NAME: keep a copy of this moment to go back to, on easy and medium",
+		"saves: what you can go back to",
+		"load slot NAME: play on from a copy; load original goes back to the main game",
 		"creep sheet, creep sheet here, creep sheet NAME: everything about everyone, on easy and medium",
 		"narration brief, narration story: how turns read",
 		"tips off, tips on: the few words beside each choice",

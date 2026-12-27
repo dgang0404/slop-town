@@ -311,6 +311,15 @@ Chess, draughts and dominoes: a free table, with someone sitting there for domin
 Bingo: one evening a week, at the pub if the town has one, otherwise at the street table.
 Football, cricket and other ball games: the sports field, with people there who are free.
 Try in the daytime for cards and boards: most people have gone home by evening. Three people free at one table is a lucky find, so poker is the easiest to start. Bingo is in the evening.`},
+	{"going back", "How do I save, load, or undo something?", "saved copies, mornings to go back to, and opening your game again", `Your game saves itself as you play. You can leave at any time and lose nothing.
+To open it again: start the game and pick it under Your games. "Go on with" carries on where you left off.
+To undo something, on easy and medium, choose Saved games:
+  1. The game keeps a copy each morning once you're up, and holds on to the last three. Choose "Go back to this morning", or type "go back to this morning" or "go back to yesterday morning".
+  2. To choose the moment yourself, save a copy before you try something: "Save a new copy", or type "save as before-the-fight". Later choose "Continue before-the-fight", or type "load slot before-the-fight".
+Going back to a morning never loses what you were playing: it's kept as a saved copy first, called before-going-back-1 and so on, and the last three of those stay.
+A copy you load moves on as you play it. To keep that moment too, save another copy first. "load original" returns to your main game.
+To see everything you can go back to, type "saves".
+From hard up there are no take-backs: one save, and no going back.`},
 }
 
 func howTo(key string) menuChoice {
@@ -339,6 +348,10 @@ func howToAnswer(line string) (string, bool) {
 	switch line {
 	case "play", "play cards", "play a game", "play games", "play a game of cards", "play sport", "play sports":
 		line = "how to play games" // Which one? A game named, such as “play chess”, starts (play.go).
+	}
+	switch line {
+	case "undo", "load", "load game", "load a game", "load save", "save", "save game", "how do i save", "how do i load":
+		line = "how to play going back"
 	}
 	rest, ok := strings.CutPrefix(line, "how to play")
 	if !ok {

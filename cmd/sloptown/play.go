@@ -63,9 +63,10 @@ type townSession struct {
 	observe    func() (simulation.Scene, error)
 	available  func() ([]simulation.ActionOption, error)
 	recall     func() (*simulation.Receipt, error)
-	savePath   string  // The original save, or empty for an in-memory visit.
-	figurePick string  // The new game's figure, until the save is there to keep it (figure.go).
-	activeSave *string // The slot being played. The storage callbacks use this same path.
+	savePath   string       // The original save, or empty for an in-memory visit.
+	figurePick string       // The new game's figure, until the save is there to keep it (figure.go).
+	mornings   *morningSeen // The last morning copied (mornings.go).
+	activeSave *string      // The slot being played. The storage callbacks use this same path.
 	openSlot   func(string) (simulation.Scene, error)
 	refreshMap func()
 	player     string // The player's character.
@@ -333,6 +334,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			if err != nil {
 				return err
+			}
+			continue
+		}
+		if strings.HasPrefix(line, "go back to ") {
+			if s.goBack(out, line) {
+				cmd, last = townCommand{}, ""
 			}
 			continue
 		}

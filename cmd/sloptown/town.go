@@ -395,7 +395,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		stdout = withReleased(stdout)
 	}
 	if *path != "" {
-		session.activeSave = path
+		session.activeSave, session.mornings = path, &morningSeen{}
 		session.openSlot = func(dest string) (simulation.Scene, error) {
 			// Check the saved timeline before opening. A missing slot must never
 			// create a new timeline, even if a similarly named file exists.
@@ -404,7 +404,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 				return simulation.Scene{}, err
 			}
 			here := session.liveTown()
-			if saved == nil || here == nil || saved.Seed != here.Seed || saved.Difficulty != here.Difficulty || saved.Town != here.Town || saved.Population != here.Population {
+			if !sameGame(saved, here) {
 				return simulation.Scene{}, errors.New("that copy belongs to another game")
 			}
 			next, err := storage.OpenTownSceneWithSetup(dest, scope, *seed, player, setup)
@@ -468,6 +468,9 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		if turn.StoryPull != "" {
 			session.flushNotices()
 			fmt.Fprintln(stdout, turn.StoryPull) // The town's story pulling the player (pull.go).
+		}
+		if !turn.Repeated && !turn.ContinueWalk {
+			session.keepMorning(stdout, turn.Scene, cmd.Action == simulation.ActionSleep) // mornings.go
 		}
 		return turn.Result, nil
 	}
