@@ -665,6 +665,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if known := b.bornKnown(view.ObserverID, args.Target); known != "" {
 			finding += " " + known // What they've said of themselves (born_talk.go).
 		}
+		if known := b.gangKnown(view.ObserverID, args.Target); known != "" {
+			finding += " " + known // gang_talk.go
+		}
 		if b.Entities[args.Target].Kind == Actor {
 			payload.PersonDetail = detail
 		}

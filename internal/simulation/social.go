@@ -79,6 +79,7 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 		choices = append(choices, b.thankLines(id, other)...) // Thanks for something told (thanks.go).
 	}
 	choices = append(choices, b.nightTalkChoices(id, other)...) // A night out (night_talk.go).
+	choices = append(choices, b.gangAsks(id, other)...)         // gang_talk.go
 	choices = append(choices, b.bornAsks(id, other)...)         // Their age and birthday (born_talk.go).
 	choices = append(choices, b.opinionAsks(id, other)...)      // What they make of a matter (opinions.go).
 	feelings := b.feelTellChoices(id, other)                    // How they feel (feelings_told.go).
@@ -148,6 +149,9 @@ func (b *Town) personalExchange(id, other string, c DialogueChoice) spatialEffec
 	}
 	if nightTalkLine(c.Line) {
 		return b.nightTalk(id, other, c) // night_talk.go
+	}
+	if gangAskLine(c.Line) {
+		return b.gangAsked(id, other, c) // gang_talk.go
 	}
 	if bornAskLine(c.Line) {
 		return b.bornAsked(id, other, c) // born_talk.go

@@ -498,6 +498,9 @@ func (b *Town) shakenOffLine(e Event, viewer string) string {
 }
 
 func (b *Town) validFighter(id string, e SpatialEntity) error {
+	if err := b.validGangsHeard(id, e); err != nil {
+		return err // gang_talk.go
+	}
 	if !b.validCrook(e) {
 		return fmt.Errorf("invalid crook %q", id) // brawl_pockets.go
 	}

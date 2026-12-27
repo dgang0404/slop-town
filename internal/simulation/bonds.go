@@ -44,6 +44,7 @@ type Bond struct {
 	OpinionDay                                                     int64  `json:",omitempty"`
 	KnowsAge, KnowsBirthday                                        bool   `json:",omitempty"` // What the other has told this one of themselves (born_talk.go),
 	BornAsked                                                      int64  `json:",omitempty"` // and the day they wouldn't say.
+	GangAsked                                                      int64  `json:",omitempty"` // The day the other wouldn't say, or didn't know, about the gangs (gang_talk.go).
 	DanceDay                                                       int64  `json:",omitempty"` // The night this one last asked the other to dance (night_talk.go).
 }
 

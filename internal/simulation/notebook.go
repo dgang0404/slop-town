@@ -338,6 +338,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.noteGreeted(*event)      // talk_acts.go
 		b.noteThankKind(*event)    // kindness.go
 		b.noteFeelTell(*event)     // feelings_told.go
+		b.noteGangTalk(*event)     // gang_talk.go
 		b.noteBorn(*event)         // born_talk.go
 		b.noteOpinion(*event)      // opinions.go
 		b.noteNightTalk(*event)    // night_talk.go
