@@ -121,3 +121,49 @@ func TestRobbing(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Townsfolk rob by the same rule: the cold ones go through the pockets of
+// whoever they were fighting once they're down, some days, and the warm never.
+func TestTownsfolkRob(t *testing.T) {
+	t.Parallel()
+	c, _, robber := brawlTown(t)
+	b := c.town
+	victim := ""
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if id := b.TownsfolkID(n); id != robber && !b.isFamily(robber, id) && !b.isOfficer(id) && !b.isChild(id) {
+			victim = id
+			break
+		}
+	}
+	days := func(warm, careful, nerves int) (robbed int) {
+		for day := range int64(60) {
+			b.now = tickAt(day+2, 12*60)
+			street := b.homeOf(robber).Outside
+			for _, id := range []string{robber, victim} {
+				o := b.Entities[id]
+				o.Placement, o.Asleep, o.Hurt, o.Fighter, o.Affection, o.Money = Placement{Cell: street}, false, 0, nil, nil, 1000
+				if id == victim {
+					o.Hurt = downAt
+				} else {
+					o.Warm, o.Careful, o.Nerves = warm, careful, nerves
+				}
+				b.Entities[id] = o
+			}
+			b.Reactions = []Reaction{{Who: robber, Attacker: victim, Victim: robber, How: stepIn, Since: b.now}}
+			effect, _ := b.reactTurn(robber, b.Entities[robber], b.now, func(p Proposal) spatialEffect {
+				p.Scope = Scope{"town", "main"}
+				effect, _ := b.resolveSpatial(robber, p)
+				return effect
+			})
+			if effect.kind == "actor_robbed" && effect.payload.Target == victim && effect.payload.Value > 0 {
+				robbed++
+			}
+		}
+		return robbed
+	}
+	cold, kind := days(1, 1, 9), days(9, 9, 2)
+	t.Log("days in 60: cold", cold, "warm", kind)
+	if cold == 0 || cold == 60 || kind != 0 {
+		t.Fatal("robbed on", cold, "days when cold and", kind, "when warm")
+	}
+}
