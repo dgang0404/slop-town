@@ -9,7 +9,7 @@ import (
 )
 
 var animalFood = regexp.MustCompile(`(?i)\b(sausages?|bacon|ham|pork|beef|steak|lamb|duck|turkey|chicken|nuggets?|hamburger|meat\w*|fish|kippers|crab|eggs?|wings?|stew|soup|pasty)\b`)
-var plantFood = regexp.MustCompile(`(?i)(bean|mushroom|plant|lentil|chickpea|cauliflower|vegetable|aubergine|barley|jackfruit|tofu|squash|chestnut|nut loaf)`)
+var plantFood = regexp.MustCompile(`(?i)(bean|mushroom|plant|lentil|chickpea|cauliflower|vegetable|aubergine|barley|jackfruit|tofu|squash|chestnut|nut loaf|onion|carrot|leek|pumpkin|okra|\bpea\b)`)
 
 // In a vegan-only town nothing to eat comes from an animal: not the coop's
 // eggs, the larders', the shops' wares, or what their chains bring.

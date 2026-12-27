@@ -30,7 +30,7 @@ func TestFuneralPapers(t *testing.T) {
 		b.findBody(tickAt(2, 9*60))
 		b.findBody(tickAt(3, 9*60))
 		b.Mystery.LaidOut = tickAt(3, 10*60)
-		b.Mystery.FuneralTick = b.funeralTickFor(b.Mystery.LaidOut)
+		b.Mystery.FuneralTick = b.funeralTickFor(b.Mystery.Passing, b.Mystery.LaidOut)
 		b.Mystery.Certifier = b.publicPlace("hospital").Worker
 		scheduled := b.Mystery.FuneralTick
 		id := z.Worker
@@ -100,9 +100,9 @@ func TestPapersBeforeTheFuneralIsSet(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := c.town
-	b.Mystery.Found = true
+	b.Mystery.Done, b.Mystery.Found = true, true
 	b.Mystery.FuneralTick = 0
-	b.Entities[b.publicPlace("undertaker").Worker] = b.finishFuneralRequest(Event{Kind: "funeral_prepare", ActorID: b.publicPlace("undertaker").Worker, Payload: EventPayload{Verdict: "late"}})
+	b.Entities[b.publicPlace("undertaker").Worker] = b.finishFuneralRequest(Event{Kind: "funeral_prepare", ActorID: b.publicPlace("undertaker").Worker, Payload: EventPayload{Target: b.Mystery.Victim, Verdict: "late"}})
 	if b.Mystery.PutBack < 60 || b.Mystery.FuneralTick != 0 {
 		t.Fatal("not held over:", b.Mystery.PutBack)
 	}

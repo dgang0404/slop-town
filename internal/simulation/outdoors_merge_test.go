@@ -28,7 +28,7 @@ func TestPetsOfTheDeadFindSomeone(t *testing.T) {
 		p := b.newPet("left/"+owner, "dog", owner)
 		p.Walking = 5
 		b.Pets = []Pet{p}
-		b.Mystery = &Mystery{Victim: owner}
+		b.Mystery = &Mystery{Passing: Passing{Victim: owner, Done: true}}
 		withTraits(b, owner, func(e *SpatialEntity) { e.Dead = true })
 		b.rehomePets()
 		if b.Pets[0].Owner != owner {

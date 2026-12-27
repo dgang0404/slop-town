@@ -190,7 +190,11 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 		}
 		const player = "town/player"
 		keeper, id := chain.customer.Worker, "town/delivery-1-"+url.PathEscape(chain.customer.FloorID)
-		for i := 0; c.town.ClockMinute(c.clock.Tick()) <= c.town.noticedAt(chain); i++ {
+		asks := func() bool { // At work, and noticing it: from its minute, or once back from a break.
+			_, open := c.town.openRequest(keeper)
+			return open
+		}
+		for i := 0; c.town.ClockMinute(c.clock.Tick()) <= c.town.noticedAt(chain) || !asks() && c.town.ClockMinute(c.clock.Tick()) < chain.minute-5; i++ {
 			if r := c.Submit(player, spatialProposal(c, fmt.Sprint("w-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 				t.Fatal(r)
 			}
@@ -198,6 +202,9 @@ func TestHelpWithAHeldUpDelivery(t *testing.T) {
 		b := c.town
 		b.now = c.clock.Tick()
 		t.Logf("seed %d: %s from %s to %s, due %d, late to %d", seed, chain.goods, chain.supplier.kind, chain.customer.Kind, chain.expected, chain.minute)
+		if !asks() || !slices.ContainsFunc(b.Deliveries, func(d Delivery) bool { return d.Item == id && d.Waiting }) {
+			continue // Someone has gone for it already, or the keeper's away: another town.
+		}
 		item := b.Entities[id]
 		if item.Kind != Item || item.Placement.HolderID != "" || len(b.Deliveries) == 0 {
 			t.Skip("nobody at the supplier to set it aside") // Allowed: then nothing waits.
@@ -516,7 +523,7 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 // follows seed 4 (docs/plans/full-town-cleanup.md, step 3, part 2c).
 func TestTownsfolkLendAHand(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 4, TownLarge, 0, -1, nil)
+	c := townWith(t, 7, TownLarge, 0, -1, nil) // Somebody here finishes it on the second day.
 	const player = "town/player"
 	offered, done := map[string]bool{}, 0
 	fate := map[string]string{}

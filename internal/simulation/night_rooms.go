@@ -53,7 +53,19 @@ func roomBedID(bz *Business, room int) string {
 }
 
 func (b *Town) roomsPlan(bz *Business) ([][]TownCell, map[byte]CellPosition, error) {
-	return b.drawFloor(roomsFloor(bz), "inn/rooms/"+bz.FloorID, roomsSpec)
+	spec := roomsSpec
+	if bz.Kind == townInnKind {
+		spec = innRoomsSpec // inn.go
+	}
+	return b.drawFloor(roomsFloor(bz), "inn/rooms/"+bz.FloorID, spec)
+}
+
+// bedsIn are the marks of an inn's beds, one a room.
+func bedsIn(bz *Business) []byte {
+	if bz.Kind == townInnKind {
+		return innRoomBeds
+	}
+	return roomBeds
 }
 
 // spareSpot is the free square of a shop's floor furthest from its door.
@@ -81,14 +93,12 @@ func (b *Town) spareSpot(bz *Business, taken ...CellPosition) (CellPosition, boo
 	return best, found
 }
 
-// addNightRooms gives each inn its upstairs.
+// addNightRooms gives each inn its upstairs: the town's own (inn.go), and a
+// pack's.
 func (b *Town) addNightRooms() error {
-	if !b.nightPlaces() {
-		return nil
-	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if bz.Kind != "inn" || b.isWorkplace(bz) {
+		if bz.Kind != townInnKind && (bz.Kind != "inn" || !b.nightPlaces()) || b.isWorkplace(bz) {
 			continue
 		}
 		cells, marks, err := b.roomsPlan(bz)
@@ -103,11 +113,20 @@ func (b *Town) addNightRooms() error {
 		if err := b.addStair(foot, marks['e']); err != nil {
 			return err
 		}
-		for n, mark := range roomBeds {
+		for n, mark := range bedsIn(bz) {
 			b.Entities[roomBedID(bz, n+1)] = SpatialEntity{Name: "bed", Kind: Bed, Placement: Placement{Cell: marks[mark]}}
 		}
 	}
 	return nil
+}
+
+// roomGrown reports whether someone may have a room there: any grown-up at the
+// town's own inn, even one who has died since taking it.
+func (b *Town) roomGrown(bz *Business, id string) bool {
+	if bz.Kind == townInnKind {
+		return b.Entities[id].Kind == Actor && !b.isChild(id)
+	}
+	return b.drinkGrown(id)
 }
 
 func (b *Town) validNightRooms(bz *Business) error {
@@ -125,7 +144,7 @@ func (b *Town) validNightRooms(bz *Business) error {
 		return fmt.Errorf("no stair to the rooms in %s", bz.FloorID)
 	}
 	for _, r := range bz.Rooms {
-		if r.Room < 1 || r.Room > len(roomBeds) || !b.drinkGrown(r.Who) || r.With != "" && (r.With == r.Who || !b.drinkGrown(r.With)) {
+		if r.Room < 1 || r.Room > len(bedsIn(bz)) || !b.roomGrown(bz, r.Who) || r.With != "" && (r.With == r.Who || !b.roomGrown(bz, r.With)) {
 			return fmt.Errorf("invalid room let in %s", bz.FloorID)
 		}
 	}
@@ -206,7 +225,7 @@ func (b *Town) roomOffer(id string, e SpatialEntity) (*Business, int, *actionFai
 		return nil, 0, &actionFailure{"action_unavailable", fillVars(b.packLine(line, fallback), vars)}
 	}
 	bz := b.businessOn(e.Placement.Cell.FloorID)
-	if bz == nil || bz.Upstairs == nil || e.Placement.Cell.FloorID != bz.FloorID || !b.drinkGrown(id) {
+	if bz == nil || bz.Upstairs == nil || bz.Kind == townInnKind || e.Placement.Cell.FloorID != bz.FloorID || !b.drinkGrown(id) {
 		return no("room-none-here", "There are no rooms to take here.", nil)
 	}
 	if _, _, ok := b.nightRoom(id); ok {
@@ -267,7 +286,7 @@ func roomTopic(topic string) bool {
 // evening but for the company around them.
 func (b *Town) roomAskReady(a, z string) bool {
 	bz, r, ok := b.nightRoom(a)
-	if !ok || r.Who != a || r.With != "" || !b.closeWilling(a, z) {
+	if !ok || bz.Kind == townInnKind || r.Who != a || r.With != "" || !b.closeWilling(a, z) {
 		return false
 	}
 	if _, _, has := b.nightRoom(z); has {
@@ -350,7 +369,7 @@ func (b *Town) nightRoomTurn(id string, e SpatialEntity, tick int64, act func(Pr
 		return spatialEffect{}, false
 	}
 	bz, r, ok := b.nightRoom(id)
-	if !ok {
+	if !ok || bz.Kind == townInnKind {
 		return spatialEffect{}, false
 	}
 	at := e.Placement.Cell

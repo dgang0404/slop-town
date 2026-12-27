@@ -45,6 +45,8 @@ Each part is its own commit, with the same rules for the player and townsfolk, n
 
 With step 12's new places ([roadmap](roadmap.md), step 12, item 7): on evenings and days off, each townsperson picks where to go by nature and liking. The outgoing go to the pub, inn or village hall, the active hike ([travel](travel.md#hiking-owner-24-december-2026)), and the introverted go to the library, park or allotment. They sometimes ask a friend along, and seeded habits give each person favourite spots. The player's own outings follow the same places and rules.
 
+**Built, 27 December 2026** (`favourite_places.go`). Everyone grown has a favourite place, by nature and the seed, never where they work: the outgoing lean to where people sit together, the introverted to somewhere quiet, the curious to somewhere with something to look at. On a free day it's one more place to go and a likelier one; of an evening they go there if it's open, sit down, and buy something now and then, or walk to the street as before. Somebody they live with may come along, and two who agree to meet often meet where one of them likes best. `Where do you like to go?` is asked and told like a birthday, and comes back on a close look. Hiking on a day off was built with the trail. An inn and a village hall join when those places are built (roadmap 12.6). `TestFavouritePlacesFollowNature`, `TestAnEveningAtAFavouritePlace`, `TestAskingWhereTheyLikeToGo` (seed 42).
+
 ## Part 3: wildlife follow-ups, first piece (built 21 December 2026)
 
 - `wildlife_watch.go`. A sighting starts a short watch, the same for the player and the townsfolk who stop to look:

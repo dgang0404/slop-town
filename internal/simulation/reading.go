@@ -56,7 +56,7 @@ func (b *Town) readingSpot(id string, e SpatialEntity) bool {
 			return true
 		}
 	}
-	if e.TripKind != "" && e.TripKind != nightTripKind {
+	if e.TripKind != "" && e.TripKind != nightTripKind && e.TripKind != turfTripKind && e.TripKind != ringTripKind && e.TripKind != gymTripKind && e.TripKind != coachingTripKind {
 		spot := b.hobbySpot(e.TripKind)
 		if spot.FloorID != "" && (at == spot || inReach(at, spot)) {
 			return true
@@ -168,7 +168,8 @@ func (b *Town) finishStudy(id string, e *SpatialEntity, tick int64) {
 	salt := uint64(e.ReadingFrom)
 	e.ReadingFrom = 0
 	b.bankStudy(id, e, spent, salt)
-	b.readUp(e) // The books (learning_chain.go).
+	b.readUp(e)                                                           // The books (learning_chain.go).
+	b.practice(&e.Magic, &e.MagicPractice, &e.MagicTick, mostMagic, tick) // Books teach magic too, where there is any (brawl_magic.go).
 }
 
 // planStudy settles the actor down to read, if this is a place for it.

@@ -73,7 +73,7 @@ func (b *Town) spotsHidden(observer string, at, hidden CellPosition) bool {
 
 // lookClosely counts listening or examining as practice.
 func (b *Town) lookClosely(e *SpatialEntity, tick int64) {
-	b.practice(&e.Perception, &e.PerceptionPractice, &e.PerceptionTick, maxPerception, tick)
+	b.practiseAbility(&e.Perception, &e.PerceptionPractice, &e.PerceptionTick, maxPerception, tick)
 }
 
 // PerceptionOf is a character's perception, for developer tools.
@@ -83,7 +83,7 @@ func (b *Town) validPerception(id string, e SpatialEntity) error {
 	if e.Perception == 0 && e.PerceptionPractice == 0 && e.PerceptionTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Perception < 1 || e.Perception > maxPerception || e.PerceptionPractice < 0 || e.PerceptionPractice >= b.sessionsFor(e.Perception) ||
+	if e.Kind != Actor || e.Perception < 1 || e.Perception > maxPerception || e.PerceptionPractice < 0 || e.PerceptionPractice >= b.abilitySessions(e.Perception) ||
 		e.PerceptionTick < 0 || (e.PerceptionTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid perception for %q", id)
 	}

@@ -58,7 +58,7 @@ func TestTeaRoomHasATable(t *testing.T) {
 	if !b.atTheTable(b.Entities[first]) || len(b.circleOf(first)) != 2 || !slices.Equal(b.tableCircle(), street) {
 		t.Fatal(b.circleOf(first), b.tableCircle())
 	}
-	if label, _, _ := b.catalogEntityAppearance(b.Entities[first], true); label != b.Entities[first].Name+" sitting at the table" {
+	if label, _, _ := b.catalogEntityAppearance(first, b.Entities[first], true); label != b.Entities[first].Name+" sitting at the table" {
 		t.Fatal(label)
 	}
 	tea := b.tables()[1]

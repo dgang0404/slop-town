@@ -47,6 +47,8 @@ This plan says, for each place where people go to enjoy themselves, what happens
 
 ## Every game in the arcade, and every arcade game a command (owner rule, 26 December 2026)
 
+Built in roadmap step 20 (owner, 27 December 2026).
+
 "We should keep adding to the arcade every game we get just like the jobs arcade. This will give the player the option to live in the homeless shelters, eat free food and play the arcade and not walk in the town much if they want. Add in the docs any game added to the arcade business it needs to be in the commands and vice versa."
 
 - **Every game goes in the arcade.** Each game the game gets, now and later (the job games, card and table games, sports played in the game window, the open-source arcade games, a pack's games), also has a machine or table at the arcade place in town, playable by the same rules as anywhere else.
@@ -94,7 +96,7 @@ This replaces the arcade pack below. The real-time arcade is in the base game.
     - **In the base game, "The long corridors":**
       - a first-person walk through a seeded maze of rooms, with a seeded look fitting the era: brick cellars, a ship's decks, the colony's corridors. **Drawn as a coloured hidden-line wireframe, full screen in the browser** (owner, 24 December 2026, by the question tool: "fps is all in the browers it needs to be full screen … this is diffrent game play"), in the local web page the town viewer already uses, not the terminal's game window; the shaded-walls ray-cast look first planned here is dropped. The terminal keeps the by-ear version below. How the first-person play works is in [mods](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026);
       - **a new maze every play** (owner, 14 December 2026): each go builds its maze from the town's seed and how many times that machine has been played, so it's different every time. The same town replayed or turned back in time gets the same mazes in the same order, so it stays fair and repeatable. Size, twistiness, keys and dead ends grow with the player's high score on that machine;
-      - **full screen** (owner, 21 December 2026): the first-person view can take up the whole window, with the terminal a switch away; the deep road pack's tunnels use this same simple drawing;
+      - **full screen** (owner, 21 December 2026): the first-person view can take up the whole window, with the terminal a switch away; the deep road pack's tunnels use this same simple drawing. **The browser's own address bar and tabs go too** (owner, 26 December 2026), so it's the whole screen, not only the page, **with a nice easy way to quit always there**: the way out stays in sight on the screen and says the game is saved, and Esc, which the browser itself uses to leave full screen, pauses the game rather than dropping the player back unprotected;
       - **jump and duck, cover and height** (owner, 21 December 2026): the player can jump and duck to avoid being hit, and the map has bunkers to shelter behind, pillars, inclines and perches to climb to, so it's interesting to move through. This needs floors and ledges at different heights, so the drawing shows heights (still simple shaded walls, with steps, slopes and ledges, our own code); monsters' shots can pass over someone ducking or under someone jumping;
       - **the drawing** (owner, 21 December 2026): coloured hidden-line wireframe over real 3D geometry, only the visible edges drawn, no textures, lighting or shadows; CPU-drawn in Go for low-end computers, with a frame-rate setting that never changes the fixed-step play (movement, combat, collisions, seeded outcomes, multiplayer sync), and shared with the deep road pack's tunnels ([mods](mods.md), "How it's drawn").
       - **not just tight corridors** (owner, 21 December 2026): the maze mixes corridors with bigger rooms, halls with pillars to duck behind, open crossings and the odd wide chamber, so first-person play has room to move, hide and round on things; the same holds for the tunnels of the deep road pack ([mods](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026)); With the magical mod's shooter, even the maze's hallways are wide, with cover and different floors, and there's height for flyers ([mods](mods.md), "Room to fight everywhere", owner, 22 December 2026).
@@ -242,6 +244,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
   - they say yes or no, by affection, nature and how they feel;
   - dancing together counts as time together, so a courtship can start here ([inner life](inner-life.md));
   - stepping on toes is a seeded, comic line.
+- **Built (27 December 2026), at the village hall** (hall_dance.go): one evening a week, never bingo's, `dance with NAME`. Yes or no, a good dance or a stumble, by both people; one asking each an evening; townsfolk come and ask each other. The caller's dance is still to come.
 - **Dances by era:** waltz, foxtrot, swing, rock and roll, disco, and the colony's own.
 - **A caller's dance** (barn dance, ceilidh-style) is the one full game:
   - the caller calls a figure, and you choose the right move from three;
@@ -284,12 +287,14 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
 - **A race:** strength, endurance and skill.
 - **Diving:** bold or careful.
 - **Era:** open-air lidos in the twenties and fifties, an indoor pool now, a recycling-water pool in the colony.
+- **Built (27 December 2026), indoors** (swimming.go, swimming_baths.sql): a big town has baths with an attendant, free to go in, called what the era calls them. `swim` for lengths, which practise swimming and grow the same fitness walking does; `dive`, which goes well or badly; `race NAME`, two lengths, once a day with each person, and they can say no. About a quarter of townsfolk are swimmers: they make a day's outing of it now and then, swim, dive and race each other. Still to come: open-air lidos, which need the seasons; water outside; and hot tubs, saunas and spas.
 - **All water is base game** (owner, 22 December 2026, by the question tool: "swimming should be in the base game"). Wherever the town has water: swimming baths and lidos, wild swimming in the sea, a lake or a river where the town's seeded setting has one, paddling, boating and rowing, surfing where it fits the coast, and hot tubs, saunas and spas fitting the era. Cold water and weather follow the [calendar](town-calendar.md)'s words. The fishing pack and the harsh weather pack use the same rivers, lakes and coast through shared places, never directly. Townsfolk swim and soak by the same rules as the player, by their nature and the seed. Not designed in detail or built.
 
 ### Observatory (short play, at night)
 - **On a clear night** ([town calendar](town-calendar.md) weather words), look for something.
 - **What can be seen** is real constellations and planets, named from open sky data (CC0 or public domain, under decision 0004), by season.
 - **Finding a rare sight** (a comet, a meteor shower) is remembered and talked about. Star-gazing is a hobby with its own collection, like bugs.
+- **Built (27 December 2026)** (night_sky.go, observatory.sql): a big town has one, open from five till ten in the evening and free, in every setting but the colony, whose sky isn't ours. `stargaze` on a clear evening once it's dark, `stargaze with NAME`, and `stars` for what you've seen. There are 26 things to find, by season, the rare ones rare. Knowing the sky is a skill. Some townsfolk are star-gazers and come by themselves. A rare sight is talked about in town, as are races and dives at the baths and who danced with whom (outing_news.go): whoever saw it may tell somebody who wasn't there. Still to come: the collection window's own page.
 
 ### Art gallery (a place to be; showing is a hobby)
 - **The pictures:**
@@ -299,12 +304,14 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
 - **Opening night:** people dress up, praise or criticise, and say whether the painter is in the room.
 
 ### Evening classes (short plays that teach)
+- **Built (27 December 2026)** (hall_class.go): one evening a week, never bingo's or the dance's, from seven till half past eight, and free. `join the class`. Each week it's another of the town's hobbies. It starts a beginner off, brings on anyone who has the hobby faster than practice does, and puts people in pairs. Townsfolk come by their nature. The notice by the hall's door says when it is and what it is. Still to come: woodwork, a language, cooking and first aid, which need skills of their own first.
 - **At the village hall or college,** on a set weekday: woodwork, a language, cooking, first aid, dancing.
 - **Each class** teaches a skill faster than practising alone ([mentors](mentors.md)), and the classmates become familiar faces.
 
 ### Ice-cream parlour (a place to be)
 - **Seasonal:** busy in summer and shut in winter.
 - **Flavours** are seeded per person, and buying someone their favourite is a gift that fits.
+- **Built (27 December 2026)** (ice_cream.go, ice_cream.sql): a big town has one, open from spring to autumn, and all year where it's always hot. Five flavours. Townsfolk go for one now and then, much more often on a fine summer's day, and have the one they like best if there's any left. Give somebody their favourite and they warm to you, once a day. Nobody's favourite is told: you find out by watching or by trying.
 
 ## Order
 
@@ -338,6 +345,13 @@ Each is one branch with its own tests. The rules are tested like the card games:
   - when the window opens, a screen reader hears one line ("The card table opens.");
   - the animation can be turned off (`animations off`), and is off by default when the terminal says motion should be reduced;
   - Up/Down + Enter work the same with it open or closed.
+- **Drawn to be pressed, on the page** (owner, 27 December 2026: "there needs to be some visuals to help"; built the same day, `internal/view/web/games.js`). A press is the same command the terminal takes, found in the terminal's own menu.
+  - **Chess and draughts** are a board: press a piece and the squares it can go to light up. The last move is marked. Every legal move can be pressed or typed, not only the five on the menu's page (`Contest.boardMove`).
+  - **Cards, dominoes and bingo:** the cards and tiles that can be played have a gold edge and are played by pressing them; a tile that fits both ends asks which. Called numbers are marked on the bingo card.
+  - **The jobs' games** have pieces (`JobBoard`, `internal/simulation/job_board.go`): a rack of pigeonholes, a street map with the way walked so far, a gauge with the right part marked, pictures of the places to look. Each says in a sentence or two how it's played. On easy, the gauge's buttons say where each would leave it.
+  - A job's game used to stop the page drawing at all, since it has no seats; it doesn't now.
+  - Checked in headless Chrome: all nine job games played to the end by pressing the drawings, in a real town; chess, draughts, euchre, dominoes and bingo drawn, and a chess move and a card sent, from boards made up for the check.
+  - **Sports** are drawn on their own ground, grass, boards, clay or paving, with the players, the ball, the net or the goals where the game has them; darts and archery have a proper board and target. Every sport's board was drawn on one sheet and looked at.
 - **The simulation stays out of it.** The game's state is already an observation (hands, board, scores) that the character can see. The window only draws that observation, as the map draws the street (`cmd/sloptown` and the client, not `internal/simulation`).
 
 ## Talking while you play (owner, 15 December 2026)

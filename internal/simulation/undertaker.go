@@ -34,19 +34,20 @@ func (b *Town) addUndertaker(row catalog.StreetBusiness, reserved int) {
 }
 
 func (b *Town) funeralOptions(id string) []string {
-	m := b.Mystery
 	e := b.Entities[id]
-	if m == nil || !m.Found || !e.aware() || e.HeldUntil != 0 || e.WardUntil != 0 {
+	if !slices.ContainsFunc(b.passings(), func(p Passing) bool { return p.Found }) || !e.aware() || e.HeldUntil != 0 || e.WardUntil != 0 {
 		return nil
 	}
 	z := b.businessAt(e.Placement.Cell)
-	if m.PreparedBy == id && m.Buried == 0 && m.FuneralTick > 0 && b.graveyard() != nil && b.atGraveyard() && z == b.graveyard() && b.now >= m.FuneralTick+b.minutes(funeralLength) {
+	if _, ok := b.funeralFor(id, "lead"); ok && z == b.graveyard() {
 		return []string{"lead"}
 	}
 	if z == nil || z.Service == nil {
 		return nil
 	}
-	if z.Kind == "hospital" && m.Certifier == "" && m.Buried == 0 && b.serviceShift(id) == z && b.freeForService(id) {
+	_, toCertify := b.funeralFor(id, "certify")
+	_, toPrepare := b.funeralFor(id, "prepare")
+	if z.Kind == "hospital" && toCertify && b.serviceShift(id) == z && b.freeForService(id) {
 		if t, ok := b.roleTask(z, id); ok && t.Duty.Action == "tend" {
 			return []string{"certify"}
 		}
@@ -55,7 +56,7 @@ func (b *Town) funeralOptions(id string) []string {
 		return nil
 	}
 	opts := []string{"details"}
-	if m.Certifier != "" && m.PreparedBy == "" && m.Buried == 0 && b.serviceShift(id) == z && b.freeForService(id) {
+	if toPrepare && b.serviceShift(id) == z && b.freeForService(id) {
 		opts = append(opts, "prepare")
 		if q := e.Choice; q.Game != nil && q.Task == papersTask {
 			for i := 1; i <= q.Game.Spots; i++ {
@@ -74,8 +75,43 @@ func (b *Town) funeralOptions(id string) []string {
 	return opts
 }
 
-func (b *Town) funeralDetails() string {
-	m := b.Mystery
+// funeralFor is the death that seeing to the arrangements is about: the
+// earliest still waiting for it, or for the details, the latest.
+func (b *Town) funeralFor(id, cmd string) (Passing, bool) {
+	all := b.passings()
+	if cmd == "details" || cmd == "sign" {
+		i := slices.IndexFunc(all, func(p Passing) bool { return p.Found && p.Buried == 0 })
+		if i < 0 {
+			i = slices.IndexFunc(all, func(p Passing) bool { return p.Found })
+		}
+		if i < 0 {
+			return Passing{}, false
+		}
+		return all[i], true
+	}
+	for _, p := range slices.Backward(all) {
+		if !p.Found || p.Buried != 0 {
+			continue
+		}
+		switch cmd {
+		case "certify":
+			if p.Certifier == "" {
+				return p, true
+			}
+		case "lead":
+			if p.PreparedBy == id && p.FuneralTick > 0 && b.atGraveyard(p) && b.now >= p.FuneralTick+b.minutes(funeralLength) {
+				return p, true
+			}
+		default: // Preparing, by the roll or as a game.
+			if p.Certifier != "" && p.PreparedBy == "" {
+				return p, true
+			}
+		}
+	}
+	return Passing{}, false
+}
+
+func (b *Town) funeralDetails(m Passing) string {
 	name := b.Entities[m.Victim].Name
 	if m.Buried != 0 {
 		return b.fillPhrase("funeral-news-buried", "The burial has taken place.", map[string]string{"name": name})
@@ -83,7 +119,7 @@ func (b *Town) funeralDetails() string {
 	if m.FuneralTick == 0 {
 		return b.phrase("undertaker-pending", "The time has yet to be settled.")
 	}
-	if b.funeralOn(b.now) {
+	if b.funeralUnderWay(m, b.now) {
 		return b.phrase("undertaker-notice", "The mourners are gathering.")
 	}
 	day := townDay(m.FuneralTick)
@@ -111,20 +147,24 @@ func (b *Town) funeralAction(id, cmd string) (spatialEffect, *actionFailure) {
 		b.Entities[id] = e
 		return b.papersDone(id, e, 0, ""), nil
 	}
+	p, _ := b.funeralFor(id, cmd)
 	if cmd == "lead" {
-		r := b.bury(id, b.Entities[id], b.funeralPlace())
+		r := b.bury(p, id, b.Entities[id])
 		r.message = b.phrase("undertaker-led", "You say a few words.")
 		return r, nil
 	}
-	line := b.funeralDetails()
+	line := b.funeralDetails(p)
 	if cmd != "details" {
 		line = b.phrase("undertaker-"+cmd, "You see to the arrangements.")
 	}
-	return spatialEffect{entityID: id, entity: b.Entities[id], kind: "funeral_" + cmd, payload: EventPayload{Target: b.Mystery.Victim}, message: line}, nil
+	return spatialEffect{entityID: id, entity: b.Entities[id], kind: "funeral_" + cmd, payload: EventPayload{Target: p.Victim}, message: line}, nil
 }
 func (b *Town) finishFuneralRequest(ev Event) SpatialEntity {
 	e := b.Entities[ev.ActorID]
-	m := *b.Mystery
+	m, ok := b.deathOf(ev.Payload.Target)
+	if !ok {
+		return e
+	}
 	switch ev.Kind {
 	case "funeral_certify":
 		m.Certifier = ev.ActorID
@@ -141,15 +181,16 @@ func (b *Town) finishFuneralRequest(ev Event) SpatialEntity {
 	case "funeral_sign":
 		e.SignedCondolences = true
 	}
-	b.Mystery = &m
+	b.setPassing(m)
 	return e
 }
 func (b *Town) undertakingTurn(id string) (spatialEffect, bool) {
-	if b.Mystery == nil || !b.Mystery.Found {
+	about, ok := b.funeralFor(id, "details")
+	if !ok {
 		return spatialEffect{}, false
 	}
 	for _, cmd := range b.funeralOptions(id) {
-		if cmd == "lead" || cmd == "details" || cmd == "sign" && (!b.closeToDead(id) || !b.check("condolences/"+id, uint64(b.Mystery.FoundTick), b.rangeFor("condolences/"+id, 6, 13), modifier(b.Entities[id].Warm))) {
+		if cmd == "lead" || cmd == "details" || cmd == "sign" && (!b.closeToDead(id, about.Victim) || !b.check("condolences/"+id, uint64(about.FoundTick), b.rangeFor("condolences/"+id, 6, 13), modifier(b.Entities[id].Warm))) {
 			continue
 		}
 		r, f := b.funeralAction(id, cmd)
@@ -159,8 +200,8 @@ func (b *Town) undertakingTurn(id string) (spatialEffect, bool) {
 }
 
 func (b *Town) respectsTrip(id string, tick int64) string {
-	m := b.Mystery
-	if m == nil || !m.Found || b.funeralOn(tick) || b.Entities[id].SignedCondolences || !b.closeToDead(id) {
+	m, ok := b.funeralFor(id, "details")
+	if !ok || b.funeralOn(tick) || b.Entities[id].SignedCondolences || !b.closeToDead(id, m.Victim) {
 		return ""
 	}
 	z := b.publicPlace("undertaker")
@@ -202,7 +243,8 @@ func (b *Town) papersGame(id, cmd string) spatialEffect {
 // papersDone prepares the funeral. Without a game the papers are a roll,
 // for townsfolk and player alike; sloppy ones put the funeral back.
 func (b *Town) papersDone(id string, e SpatialEntity, die int, said string) spatialEffect {
-	target, mods := b.rangeFor("funeral/papers/"+b.Mystery.Victim, 6, 12), modifier(e.Careful)+modifier(e.Intellect)
+	p, _ := b.funeralFor(id, "prepare")
+	target, mods := b.rangeFor("funeral/papers/"+p.Victim, 6, 12), modifier(e.Careful)+modifier(e.Intellect)
 	neat := die == 20 || die != 1 && die+mods >= target
 	if die == 0 {
 		neat = b.check("funeral/papers/"+id, uint64(b.now), target, mods)
@@ -213,5 +255,5 @@ func (b *Town) papersDone(id string, e SpatialEntity, die int, said string) spat
 		verdict = "late"
 		line += " " + b.phrase("papers-late", "But the papers are a muddle and have to be done again, so the funeral is put back.")
 	}
-	return spatialEffect{entityID: id, entity: e, kind: "funeral_prepare", payload: EventPayload{Target: b.Mystery.Victim, Die: die, Verdict: verdict}, message: strings.TrimSpace(said + " " + line)}
+	return spatialEffect{entityID: id, entity: e, kind: "funeral_prepare", payload: EventPayload{Target: p.Victim, Die: die, Verdict: verdict}, message: strings.TrimSpace(said + " " + line)}
 }

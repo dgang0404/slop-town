@@ -26,7 +26,7 @@ func TestTheCrime(t *testing.T) {
 		awayFromIt(c)
 		m := *c.town.Mystery
 		var news string
-		for minute := range 3 * minutesPerDay {
+		for minute := 0; minute < 3*minutesPerDay || c.town.Mystery.Done && minute < 4*minutesPerDay; minute++ { // Watched, they try again another evening; and it takes a morning to be found.
 			r := c.Submit("town/player", spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
 			if r.Status != "accepted" {
 				t.Fatal(seed, minute, r)

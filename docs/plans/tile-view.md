@@ -233,3 +233,43 @@ Chosen by the question tool, "Buildings and memory": draw the houses and shops l
 - **The map remembers the street.** On the page, street squares seen once stay drawn, dimmed, once they're out of sight, with the fixed things on them (doors, planters, trees) but no people, animals or loose things, and the buildings seen behind doors. It's kept in the browser, by town and street, so it's the page's memory, not the character's: the simulation still tells only what's in sight now. A remembered square says "Remembered" to a screen reader.
 - Checked live, seed 42's village at dawn: 29 building squares drawn round the start, the player's own flats among them, nothing on the street itself.
 - Short tests passed for `internal/storage`, `internal/storage/lexicon`, `internal/simulation`, `internal/view` and `cmd/sloptown`, after `buildingDepth` was listed in [fixed numbers](fixed-numbers.md) (the first run failed on that check alone).
+
+## A picky player's playtest (26 December 2026)
+
+The owner asked for the game to be played on the page "pretending to be a nit picky lazy user". Played in a real browser on easy, medium and hard, in a village, a town and a large town: every kind of thing on the map clicked, and about 400 menu choices tried one after another, each answer read.
+
+**Broken, and fixed:**
+- **The action menu was missing on easy and medium.** "Go, talk, do" was an empty box and What's near me was gone. The page is told to hide them from hard up, but the game's own page source never passed on which level it was, so every level lost them. "Your things" was always empty for the same reason. Test: `TestThePageKeepsItsMenuAndThings`.
+- **"enter the tailor shop"**, which the game itself offered, answered "Use enter the workplace." Entering any place by name is now the same walk as going into it (`enterPlace`; `TestEnterAPlaceByName`), and a menu that has both shows one.
+- **A click offered things that can't be done:** the toilet when it isn't needed, a bath away from home, sleep away from bed, "walk to you". Look after yourself has only what can be done now. Away from home, Go home is there and says why, so someone who needs the toilet or their bed still sees what to do.
+- **A click on a square shared with someone** put your own choices first and them last. Now talking to them is first; for a place it's going in, and a fight is last. No choice comes twice.
+- **A click on your own front door from inside threw you out at once.** It now fills the command box, like every other click.
+- **Buildings didn't answer a click.** A house or shop is now clicked as its front door is.
+- **Old choices stayed in the command box** after moving on, and quick clicks overtook each other.
+- **No Stop walking on the big map.** Stop walking and Keep going stand on the map when the panel beside it is away.
+- **Gossip said "the player"** ("told me the player saw you…"). It uses your name (`TestGossipNamesThePlayer`).
+- "You see the Ada Reed here." on the page, and "you and Kiri get talking about a dog they both know".
+
+**Easier:**
+- "play chess", "play a game of darts" and the like start the game; "play cards" and "how to play poker" say how to find one. They got "I don't understand that command" or a list of subjects.
+- "go to the toy store" goes in, like "enter the toy store"; "map" and "see the map" show the town map. They got "Choose north, south, east…" and "I don't understand". A game that can't be started says why. "An allotments" is "allotments".
+- **The numbered lines in a conversation are links.** Only the ones the game would take now.
+- **`help` is a short list of subjects**, each a link: "help walking", "help people" and so on. "help all" has every command. It was one paragraph of about 8,000 letters (`help.go`, `TestHelpBySubject`).
+- **A long walk leaves out** every house door it passes and people already told of shifting about. Shops are still told.
+- The map keeps you away from its edge, the marks on the town map's edge aren't cut off, the map's buttons share the page's font and no longer collide when Your things is open, and what you carry is told once.
+- **Beside the big map, the terminal or the menu** (owner, 26 December 2026: "how do i switch to the menu vs terminal in big map"). Two buttons over the map, Terminal and Menu, say which is there, and the page remembers. With the menu there, a click on the map opens its list of choices.
+- **What a click did is told under the map, not over its tiles,** and says what Enter will do: "Press Enter to: talk to Liesel Campos. Tab for 6 more choices. Esc to cancel."
+- **One of three beside the big map:** Terminal, Menu or Commands (owner, 26 December 2026: "it needs to switch between all 3"). The commands stand in the page there, in the terminal's place and never over the menu, and what a command answers is told above them. Off the big map, Commands opens as before.
+- **A house stays a house.** Walking on, a neighbour's side was remembered over the fronts just passed, leaving doors with only bricks behind them. A front seen once is kept (`known` in view.js).
+- **Towns look like their era and climate** (owner, 26 December 2026: "having diffrent ears diffent climats look diffrent on the map"). From the same open tile set (`lands` in tileset.json): each of the six settings has its own houses, flats, shops, public buildings and paving, and each of the five climates its own paint and yards (pines and frost, palms, cactus, reeds, orchards and flower beds), with leaves turning in autumn. The yards replace the bricks beside and behind a building. The view tells the page the town's setting, climate and season, out of doors only (`SquareView`). Test: `TestEveryTownHasItsLook`.
+
+## Pictures by name (owner, 27 December 2026)
+
+"We should use as many as we can, it will add variety, like different plants should get different sprites", with rules: "these things get these sprites and these things get those". Every tree, bush and bed of flowers had one picture each, and most tools, goods and work stations shared one.
+
+- **The rules** are in `internal/view/assets/tileset.json`, under `named`, by kind of tile: words in a thing's name give its picture, its colour, or both. The first rule that fits wins, and where a rule has several pictures each thing keeps one of its own. `view.js` (`named`) reads them. A new thing with a fitting name needs nothing more.
+- **Plants:** palms, cacti, firs, pines, willows, birches, broad and round trees each look their own way, and flowers and flowering bushes have their own colours. In towns with winters, trees that aren't evergreen turn in autumn and stand bare in winter.
+- **Things:** seats, bedside tables, pictures, counters, 40 work stations, tools and shop goods. Five pictures were wrong and are put right: an egg was a ring, a bowl a hat, bread was cheese, jewellery a crown and herbs a wand.
+- **In use:** 229 of the pack's 1,056 pictures, up from 170. Much of the rest is letters, card faces, arrows, weapons and pieces of walls and pipes.
+- **Not done:** the pack has only two birds, both much alike, so birds still differ by colour. Bugs, floors and walls could vary more.
+- **Checked:** `internal/view/named_test.go` draws every plant name of every climate: 7 to 12 looks for trees, 9 to 13 for bushes and 10 to 19 for flowers. The rest of the page's tests pass.

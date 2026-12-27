@@ -45,11 +45,13 @@ Asked with the question tool after word batch 15:
 
 ### Your own words, now and then (owner, 22 December 2026, by the question tool)
 
+**Only among several players** (owner, 27 December 2026: "no free text in single player"). The single-player game offers no typed words to people and takes none, letters included: a letter goes in the words the town offers (`cmd/sloptown/typed_off.go`). What follows is for multiplayer. Two guardrails were added the same day: **slurs are always refused**, even with the expletives pack (`typed_words.go`), and **the typing box says townsfolk only catch some of it**.
+
 Asked whether a player, or an AI agent playing one, can really express themselves only by choosing lines: the answer was no, so typing your own words is added, held back so the lists stay the main way to talk.
 
 - **Earned, not always there.** Now and then a player gets a **free line**: a chance to say something in their own words. When it comes depends on their mood and nature and what's happening around them, seeded like everything else, so it's never on a timer.
 - **0 to 3 a town day**, by the same seed, and each free line holds at most **280 characters**.
-- **Swearing in a free line** (owner, 24 December 2026): without the expletives pack, swear words in a typed line are refused before it's said; with the pack, it's judged like any rough line ([mods](mods.md#an-expletives-pack-18)).
+- **Swearing in a free line** (owner, 24 December 2026): without the expletives pack, swear words in a typed line are refused before it's said; with the pack, it's judged like any rough line ([mods](mods.md#an-expletives-pack-18)). **Built, 27 December 2026** (`typed_words.go`): caught when it's spelt out, drawn out, spaced out, starred or typed with figures, in typed greetings too. A refused line doesn't use up a free line. `TestSwears`, `TestATypedSwearWord`.
 - **Who reads it.** Other players and agent players see the exact words. Townsfolk run offline, with nothing inside that can read anything at all, so (proposed, to settle when it's built) they take what they can from it: the act (ask, tell, promise, confide, lie), a topic from what they know, and the tone. What they can't make out, they meet as words they didn't quite follow, by their nature: a polite nod, a puzzled look, a "Sorry?".
 - **How townsfolk make sense of it** (owner, 22 December 2026, settling the proposal above): two things, and nothing that pretends to read.
   - **Markers.** The speaker tags a free line with what it is (ask, tell, promise, confide, lie, joke, warn, invite…) and, if they like, a tone (warm, cross, teasing…) and a topic from their own notes. A marker is a choice, like picking a line, so it's checked as any act is: a lie marked as a lie is a lie to the listener only if they can catch it.

@@ -167,7 +167,7 @@ func (b *Town) payCabinet(event Event) {
 
 // takesToCabinet reports whether this townsperson is one for the cabinet.
 func (b *Town) takesToCabinet(id string) bool {
-	return b.chance("cabinet/regular/"+id, 0, 100, int64(b.number(cabinetRegular)))
+	return b.shelterRegularOf(id) || b.chance("cabinet/regular/"+id, 0, 100, int64(b.number(cabinetRegular)))
 }
 
 // cabinetTurn is a townsperson with time on their hands at the arcade

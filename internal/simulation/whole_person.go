@@ -34,6 +34,9 @@ func (b *Town) PersonName(id string) string { return b.theName(id) }
 
 // WholePerson is everything the town keeps about someone that nobody in it
 // could see all of: for developer tools and the Creep Sheet. It only reads.
+// It never tells how someone looks or anything of their body: a look tells
+// the first, and only they, or someone they've agreed to, sees the second
+// (owner, 27 December 2026).
 // A mystery's answer isn't in it, and a child has no love life to list.
 func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 	e := b.Entities[id]
@@ -76,6 +79,9 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 			home += " at " + a
 		}
 	}
+	if born, ok := b.Birthday(id); ok {
+		add("Age", fmt.Sprint(b.Age(id, tick)), "birthday "+birthdayWords(born)) // birthdays.go
+	}
 	add("Home", home)
 	if b.isTownsfolk(id) {
 		add("Work", b.Career(id))
@@ -99,7 +105,7 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 		}
 	}
 	add("Shadow sides, out of 10", shadow...)
-	add("Abilities, out of 10", level("strength", e.Strength), level("intellect", e.Intellect), level("charm", e.Charm), level("coordination", e.Coordination), level("perception", e.Perception), level("fighting", e.Fighting))
+	add("Abilities, out of 10", level("strength", e.Strength), level("walking", e.Walking), level("intellect", e.Intellect), level("charm", e.Charm), level("coordination", e.Coordination), level("perception", e.Perception), level("fighting", e.Fighting))
 	add("Feelings", fmt.Sprintf("mood %+d, from -3 to +3", e.Mood), fmt.Sprintf("tired %d of %d", e.Fatigue, fatigueLimit),
 		when(e.EmotionalEndurance > 0, fmt.Sprintf("strain from people %d of %d", e.SocialWear, e.EmotionalEndurance)),
 		when(e.SleepQuality > 0, fmt.Sprintf("slept %d of 5", e.SleepQuality)), when(e.Hurt > 0, fmt.Sprintf("hurt %d of 8", e.Hurt)), b.LossProfile(id))
@@ -155,6 +161,7 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 		return out
 	}
 	kindred, odds := b.Kin(id)
+	add("Friends", b.friendsOf(id)...) // friendship.go
 	add("Would get on with", named(kindred)...)
 	add("Would clash with", named(odds)...)
 	add("Keeps in mind", b.MemoriesOf(id)...)

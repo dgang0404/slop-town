@@ -48,6 +48,23 @@ func TestFreeLines(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Known, with an address to write to, and still no friend: no typed words.
+	if b.bonded(player, other) {
+		t.Fatal("friends before the story began")
+	}
+	b.Contacts = append(b.Contacts, sharedContact{Owner: player, Person: other, Address: "1 High Street", Number: "20"})
+	if _, fail := b.freeLine(view, other, SpeechLine{Intent: FreeIntent}, "Hello there."); fail == nil || b.FreeLinesFor(player, other) != 0 {
+		t.Fatal("typed words for somebody who's no friend")
+	}
+	for range 3 { // Well past liking, so a cross word later doesn't end it.
+		b.warmTo(player, other)
+		b.warmTo(other, player)
+	}
+	befriend(b, player, other)
+	befriend(b, other, player)
+	if b.FreeLinesFor(player, other) == 0 {
+		t.Fatal("no typed words for a friend")
+	}
 	say := func(act, tone, words string) Exchange {
 		t.Helper()
 		effect, fail := b.freeLine(view, other, SpeechLine{Intent: FreeIntent, Topic: act, Tone: tone}, words)

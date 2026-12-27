@@ -18,8 +18,8 @@ func TestPlaceRoles(t *testing.T) {
 	roles, helpers := map[string]int{}, 0
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if b.isStation(bz) || b.isWorkplace(bz) || b.isHall(bz) {
-			continue // The law's own (law.go), the workplace's staff (staff.go) and the hall's clerk (council.go).
+		if b.isStation(bz) || b.isWorkplace(bz) || b.isHall(bz) || bz.Kind == shelterKind {
+			continue // The law's own (law.go), the workplace's staff (staff.go), the hall's clerk (council.go) and the shelter's warden (shelter.go).
 		}
 		list := b.PlaceRoles[bz.Kind]
 		if len(list) == 0 || len(bz.Roles) != len(bz.Helpers) {
@@ -30,7 +30,8 @@ func TestPlaceRoles(t *testing.T) {
 			if !slices.ContainsFunc(list, func(p catalog.PlaceRole) bool { return p.Role == r }) {
 				t.Fatal(bz.Kind, "has a", r)
 			}
-			if career := b.Career(id); !strings.HasPrefix(career, r+" at the ") {
+			// In the town's own word: a carter is a driver in some.
+			if career := b.Career(id); !strings.HasPrefix(career, b.roleName(bz.Kind, r)+" at the ") {
 				t.Fatal(career)
 			}
 			roles[r]++

@@ -27,6 +27,7 @@ type Scene struct {
 	Purse         string // The observer's money, counted, or "" without money (money.go).
 	Date          TownDate
 	TimeOfDay     string           // A rough time of day on the minute clock, such as “early morning”.
+	You           AboutYou         // Who the observer is: name, age, birthday and address (birthdays.go).
 	Clock         string           // The time on the minute clock, as “3:40”, or "".
 	Difficulty    string           // The difficulty this timeline was started on.
 	KnownBefore   []ObservedTarget // People the observer knew before the story began.
@@ -187,6 +188,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	view, err := s.Town.observe(scope, actorID, &scene)
 	scene.Observation = view
 	scene.HomeStory = s.Town.HomeStory(actorID)
+	scene.You = s.Town.aboutYou(actorID, s.Clock.Tick())
 	scene.Places, scene.FastTravel = s.Town.PlaceNames(actorID), s.Town.FastTravel()
 	scene.TownMap = s.Town.townMap(actorID)   // town_map.go
 	scene.Game = s.Town.gameBoard(actorID)    // game_board.go
@@ -458,6 +460,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		}
 		lines = append(lines, more...)
 	}
+	if line := b.gangGround(actorID); line != "" {
+		lines = append(lines, line) // gang_talk.go
+	}
+	if line := b.ringNotice(actorID); line != "" {
+		lines = append(lines, line) // brawl_ring.go
+	}
 	if line := b.fieldLine(b.businessAt(at), townDay(b.now)); line != "" {
 		lines = append(lines, line) // The fields, orchard, mill or press through the year (farms.go).
 	}
@@ -481,7 +489,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines = append(lines, b.phrase("ward-stay", "You are on the ward."))
 		}
 	}
-	if m := b.Mystery; m != nil && m.Certifier != "" && m.PreparedBy == "" && m.Buried == 0 && b.serviceKind(b.businessAt(at)) == "undertaker" {
+	lines = append(lines, b.sinkingLines(actorID, view)...)              // brawl_dying.go
+	lines = append(lines, b.innLines(actorID, b.businessAt(at), now)...) // inn.go
+	if b.atShelter(actorID) {
+		lines = append(lines, b.shelterLine()) // shelter.go
+	}
+	if _, ok := b.funeralFor(actorID, "prepare"); ok && b.serviceKind(b.businessAt(at)) == "undertaker" {
 		lines = append(lines, b.phrase("undertaker-quiet", "The ward has sent word."))
 	}
 	if d := b.Drill; d != nil && d.Left > 0 && now < d.Until {
@@ -497,6 +510,15 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	if self.Sky != "" {
 		lines = append(lines, self.Sky)
+	}
+	if line := b.diningLine(b.businessAt(at), now); line != "" {
+		lines = append(lines, line) // dining.go
+	}
+	if line := b.iceLine(b.businessAt(at), now); line != "" {
+		lines = append(lines, line) // ice_cream.go
+	}
+	if line := b.hallNotice(b.businessAt(at)); line != "" {
+		lines = append(lines, line) // hall_jumble.go
 	}
 	if self.ForSale = b.forSaleWords(at, now); self.ForSale != "" {
 		lines = append(lines, self.ForSale) // shops.go
@@ -599,7 +621,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines = append(lines, b.sceneCarryLine(e.Name))
 			continue
 		}
-		label, glyph, state := b.spatialEntityAppearance(e, true)
+		label, glyph, state := b.spatialEntityAppearance(id, e, true)
 		location := b.relativeLocationPhrase(at, pos)
 		if holder := e.Placement.HolderID; holder != "" {
 			location = b.sceneHolderIn(b.Entities[holder].Name)
@@ -829,7 +851,7 @@ func (b *Town) workRole(id string) string {
 func (b *Town) tieRole(id string) string {
 	e := b.Entities[id]
 	switch {
-	case e.Married && b.Entities[e.Partner].Dead && b.Mystery != nil && b.Mystery.Found: // Once word has spread.
+	case e.Married && b.deathKnown(e.Partner): // Once word has spread.
 		return "married to the late " + b.theName(e.Partner)
 	case e.Married:
 		return "married to " + b.theName(e.Partner)

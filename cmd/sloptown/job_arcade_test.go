@@ -10,7 +10,7 @@ import (
 // difficulty starts one with its window and moves; back returns to the list
 // and leave closes it, with the town where it was (job_arcade.go).
 func TestTheJobArcadeCommand(t *testing.T) {
-	input := "look\njob arcade\n9 hard\nnonsense\nback\n1 easy\n1\n2\nback\nleave\nlook\nquit\n"
+	input := "look\njob arcade\n9 hard\nnonsense\nback\n1 easy\n1\n2\nback\nquit\nlook\nquit\n"
 	var out, diag strings.Builder
 	if code := runTown([]string{"-play", "-echo", "-difficulty", "easy", "-town", "large", "-seed", "42"}, strings.NewReader(input), &out, &diag); code != 0 {
 		t.Fatal(code, diag.String())

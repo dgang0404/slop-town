@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {drawStart, waitStart} from "./start.js";
+import {gameParts, gameSaid} from "./games.js";
+
 const el = id => document.getElementById(id);
 const controls = document.querySelector(".pad");
 const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", w:"north", s:"south", a:"west", d:"east", " ":"wait"};
@@ -16,7 +18,7 @@ async function request(path, options) {
   if (!response.ok) {
     const err = new Error((await response.text()).trim() || "Could not read your view.");
     err.status = response.status;
-    if (response.status === 410) endGame("The game has ended. Start a new game in the terminal, then reload this page.");
+    if (response.status === 410) leftGame();
     throw err;
   }
   return response;
@@ -34,6 +36,39 @@ function endGame(message) {
   wake();
   for (const item of document.querySelectorAll("#command-form input, #command-form button, .pad button, #go-home, #end-talk, #actions :is(button, select), #conversation button")) item.disabled = true;
 }
+
+// Leaving, by the button, by typing quit here or in the terminal: a page
+// that says plainly whether the game is kept (owner, 26 December 2026).
+let saved = false;
+function leftGame() {
+  if (gameEnded) return;
+  endGame("");
+  for (const box of document.querySelectorAll("dialog[open]")) box.close();
+  el("left-title").textContent = saved ? "Your game is saved" : "You've left the game";
+  el("left-text").textContent = (saved ? "Everything is kept, right up to now. " : "") +
+    "You can close this page. To play again, start Slop Town again" + (saved ? " and carry on from here." : ".");
+  el("left").hidden = false;
+  el("left-title").focus();
+}
+el("leave").onclick = () => {
+  el("leave-text").textContent = saved
+    ? "Your game is already saved, right up to now. You can carry on from here next time."
+    : "This town has no save file, so leaving is the end of it.";
+  el("leave-error").textContent = "";
+  el("leave-dialog").showModal();
+};
+el("leave-no").onclick = () => el("leave-dialog").close();
+el("leave-yes").onclick = async () => {
+  el("leave-yes").disabled = true;
+  try {
+    await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify("quit game")});
+    leftGame();
+  } catch (err) {
+    if (!gameEnded) el("leave-error").textContent = "That didn't go through, so you're still playing. " + err.message;
+  } finally {
+    el("leave-yes").disabled = false;
+  }
+};
 
 function sprite(key) {
   const tile = tileset.tiles[key];
@@ -65,38 +100,91 @@ function tileKey(thing) {
   if (thing.detail === "gate") return "gate." + thing.state;
   if (thing.detail === "grave") return "grave";
   for (const key of [thing.kind + "." + thing.look, thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
-    if (Object.hasOwn(tileset.tiles, key)) return key;
+    if (Object.hasOwn(tileset.tiles, key)) return named(key, thing);
   }
-  return "item";
+  return named("item", thing);
+}
+
+// Which picture and colour a thing gets by its name (owner, 27 December 2026:
+// "these things get these sprites and these things get those"): the rules in
+// tileset.json, "named", for its kind of tile. The first rule whose words are
+// in the name gives the picture, the first with a colour the colour, and
+// where a rule has several, each thing keeps one of its own. A rule without
+// words fits anything. In a town with winters, a tree that isn't evergreen
+// turns in autumn and stands bare in winter.
+const ruleWords = new Map();
+function ruleFits(rule, name) {
+  if (!rule.is) return true;
+  if (!ruleWords.has(rule.is)) ruleWords.set(rule.is, new RegExp("(^|[^a-z])(" + rule.is + ")(s|es)?(?![a-z])"));
+  return ruleWords.get(rule.is).test(name);
+}
+function named(key, thing) {
+  const rules = tileset.named?.[key] || tileset.named?.[thing.kind];
+  if (!rules?.length) return key;
+  const name = String(thing.name || "").toLowerCase().replaceAll("_", " "), n = spread(thing.ref || name);
+  let image, color, evergreen = false;
+  for (const rule of rules) {
+    if ((image || !rule.image) && (color || !rule.color) || !ruleFits(rule, name)) continue;
+    if (!image && rule.image) { image = rule.image[n % rule.image.length]; evergreen = !!rule.evergreen; }
+    if (!color && rule.color) color = rule.color[(n >>> 8) % rule.color.length];
+  }
+  const bare = tileset.bare;
+  if (key === "plant.tree" && !evergreen && bare?.climates.includes(land.climate || "temperate")) {
+    if (land.season === "winter") { image = bare.image; color = bare.color; }
+    else color = tileset.lands?.seasons?.[land.season] || color;
+  }
+  if (!image && !color) return key;
+  return landTile(key, image || tileset.tiles[key].image, color || tileset.tiles[key].color);
 }
 
 // The ground under a square, by the kind of place: drawn beneath whatever
 // stands on it, so a floor doesn't vanish under a chair.
 function groundOf(place) {
-  return place === "graveyard" ? "graveyard.floor" : place === "street" ? "street.floor" : "floor";
+  if (place !== "street") return place === "graveyard" ? "graveyard.floor" : "floor";
+  const paved = tileset.lands?.streets?.[land.setting];
+  return paved ? landTile("street.floor", ...paved) : "street.floor";
+}
+
+// How the town looks from the street (tileset.json, "lands"): its houses,
+// shops and paving by its setting, and its trees, plants and paint by its
+// climate and the season. A town with neither gets the usual ones.
+let land = {setting: "", climate: "", season: ""};
+const spread = words => {
+  let n = 0;
+  for (const ch of words) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  n = Math.imul(n ^ (n >>> 15), 0x45d9f3b) >>> 0; // Neighbours' refs differ by one letter: mixed, so their looks don't follow in order.
+  return (n ^ (n >>> 13)) >>> 0;
+};
+function landTile(like, image, color) {
+  const key = "land." + like + "." + image + "." + color;
+  if (!Object.hasOwn(tileset.tiles, key)) tileset.tiles[key] = {label: tileset.tiles[like]?.label || "", image, color, figure: true};
+  return key;
 }
 
 // A house or shop seen from the street, behind its front door (owner, 23
-// December 2026): its picture on the square behind the door, roof on the
-// rest. Houses and shops each have a few looks, picked by the door.
-function buildingTile(building) {
-  if (!building.front) return "building.roof";
-  const looks = tileset.buildings?.[building.kind];
-  if (looks?.length) {
-    let n = 0;
-    for (const ch of building.door) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-    return "building." + building.kind + "." + (n % looks.length);
+// December 2026): its picture on the square behind the door, and its yard
+// beside and behind it, with what grows in this climate.
+function buildingTile(building, at) {
+  const kind = "building." + building.kind, usual = tileset.tiles[kind];
+  if (!building.front) {
+    const yard = tileset.lands?.yards?.[land.climate] || tileset.lands?.yards?.temperate;
+    if (!yard) return "building.roof";
+    const [image, color, evergreen] = yard[spread(building.door + "/" + at) % yard.length];
+    return landTile("building.roof", image, !evergreen && tileset.lands.seasons?.[land.season] || color);
   }
-  return tileset.tiles["building." + building.kind] ? "building." + building.kind : "building.roof";
+  const looks = tileset.lands?.buildings?.[land.setting]?.[building.kind] || tileset.buildings?.[building.kind];
+  if (!looks?.length) return usual ? kind : "building.roof";
+  const n = spread(building.door), paints = tileset.lands?.paint?.[land.climate]?.[building.kind];
+  return landTile(kind, looks[n % looks.length], paints?.length ? paints[(n >>> 8) % paints.length] : usual.color);
 }
 
-function square(observed, ground) {
+function square(observed, ground, at = "") {
   const cell = document.createElement("div");
   cell.className = "cell";
   cell.setAttribute("role", "cell");
   if (observed.void) { cell.className = "cell void"; cell.setAttribute("aria-hidden", "true"); return cell; } // Past the street, with nothing seen there.
   if (observed.building && !(observed.in_sight && observed.ground === "floor")) {
-    const key = buildingTile(observed.building);
+    const key = buildingTile(observed.building, at);
     const chip = document.createElement("span");
     chip.className = "chip";
     chip.setAttribute("aria-hidden", "true");
@@ -164,19 +252,24 @@ function remembered(view) {
   const key = "slop-seen:" + town + ":" + view.floor;
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem(key) || "{}"); } catch { seen = {}; }
+  // A house front seen once stays: from further along, with its door out of
+  // sight, the square is only told of as its neighbour's yard.
+  const known = (at, now) => now && !now.front && (seen[at]?.building || seen[at])?.front ? seen[at].building || seen[at] : now;
   view.squares.forEach((row, y) => row.forEach((s, x) => {
-    if (s.in_sight) seen[x + "," + y] = {ground: s.ground, things: (s.things || []).filter(t => !moving.has(t.kind) && t.detail !== "you"), your_door: s.your_door, building: s.building};
-    else if (s.building) seen[x + "," + y] = {...seen[x + "," + y], building: s.building};
+    if (s.in_sight) seen[x + "," + y] = {ground: s.ground, things: (s.things || []).filter(t => !moving.has(t.kind) && t.detail !== "you"), your_door: s.your_door, building: known(x + "," + y, s.building)};
+    else if (s.building) seen[x + "," + y] = {...seen[x + "," + y], building: known(x + "," + y, s.building)};
   }));
   const beyond = new Map();
   for (const [at, old] of Object.entries(seen)) if (at.startsWith("b")) beyond.set(at.slice(1), {building: old, remembered: true});
   for (const b of view.beyond || []) {
-    seen["b" + b.x + "," + b.y] = b;
-    beyond.set(b.x + "," + b.y, {building: b});
+    const at = "b" + b.x + "," + b.y, shown = known(at, b);
+    seen[at] = shown;
+    beyond.set(b.x + "," + b.y, {building: shown, remembered: shown !== b});
   }
   try { localStorage.setItem(key, JSON.stringify(seen)); } catch { /* A full store only forgets. */ }
   const squares = view.squares.map((row, y) => row.map((s, x) => {
     const old = seen[x + "," + y];
+    if (s.building && !s.building.front && old?.building?.front) return {...s, building: old.building, remembered: !s.in_sight};
     if (s.in_sight || s.building || !old || old.x !== undefined) return s;
     return {...old, in_sight: !!old.ground, remembered: true};
   }));
@@ -275,9 +368,10 @@ function drawPlan(plan, location) {
   el("minimap-field").hidden = false;
   map.setAttribute("aria-label", ["Town map.", location].filter(Boolean).join(" "));
   const cell = Math.max(3, Math.min(14, Math.floor(300 / Math.max(plan.width, plan.height))));
-  map.setAttribute("viewBox", `0 0 ${plan.width * cell} ${plan.height * cell}`);
-  map.setAttribute("width", plan.width * cell);
-  map.setAttribute("height", plan.height * cell);
+  const edge = Math.max(plan.width, plan.height) * cell / 24; // Room for a mark on the town's very edge.
+  map.setAttribute("viewBox", `${-edge} ${-edge} ${plan.width * cell + 2 * edge} ${plan.height * cell + 2 * edge}`);
+  map.setAttribute("width", plan.width * cell + 2 * edge);
+  map.setAttribute("height", plan.height * cell + 2 * edge);
   const nodes = [];
   plan.rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
@@ -326,7 +420,7 @@ function drawPlan(plan, location) {
 
 // A stray click can't spend the player's time: it asks before setting off.
 function askTravel(place) {
-  if (busy || actDialog.open) return;
+  if (busy || menuUpFront()) return;
   el("act-ask").hidden = true;
   actReply.textContent = "";
   actLevel(`Travel to ${place.name.replace(/^home: /, "")}?`, [{label: "Travel there", value: "travel to " + place.tag}]);
@@ -353,37 +447,20 @@ function centerPlayer() {
   const player = field.querySelector(".player");
   if (player) {
     const outer = field.getBoundingClientRect(), inner = player.getBoundingClientRect();
-    if (inner.top < outer.top || inner.bottom > outer.bottom) field.scrollTop += inner.top - outer.top - (field.clientHeight - inner.height) / 2;
-    if (inner.left < outer.left || inner.right > outer.right) field.scrollLeft += inner.left - outer.left - (field.clientWidth - inner.width) / 2;
+    const near = Math.min(2 * inner.width, field.clientWidth / 4, field.clientHeight / 4); // Never right at the edge: what's ahead shows.
+    if (inner.top < outer.top + near || inner.bottom > outer.bottom - near) field.scrollTop += inner.top - outer.top - (field.clientHeight - inner.height) / 2;
+    if (inner.left < outer.left + near || inner.right > outer.right - near) field.scrollLeft += inner.left - outer.left - (field.clientWidth - inner.width) / 2;
   }
 }
 
 // The game window: opens when the character sits at a card game, closes
 // after. The page's columns make room for it. The words in "Around you"
 // still tell every move; the window only shows the table.
-const suits = {C: "♣", D: "♦", H: "♥", S: "♠"};
-const suitNames = {C: "clubs", D: "diamonds", H: "hearts", S: "spades"};
-const rankNames = {A: "ace", K: "king", Q: "queen", J: "jack", T: "ten"};
-function cardEl(code) {
-  const card = document.createElement("span");
-  const rank = code[0] === "T" ? "10" : code[0];
-  card.className = "card" + ("DH".includes(code[1]) ? " red" : "");
-  card.textContent = rank + (suits[code[1]] || code[1]);
-  card.setAttribute("role", "img");
-  card.setAttribute("aria-label", (rankNames[code[0]] || code[0]) + " of " + (suitNames[code[1]] || code[1]));
-  return card;
-}
-function cardRow(title, cards) {
-  const block = document.createElement("div");
-  const h = document.createElement("h3");
-  h.textContent = title;
-  const row = document.createElement("div");
-  row.className = "cards";
-  row.append(...cards.map(cardEl));
-  block.append(h, row);
-  return block;
-}
 const gameNames = {poker: "Poker table", euchre: "Euchre table", bridge: "Bridge table", chess: "Chess board", draughts: "Draughts board", dominoes: "Dominoes table", bingo: "Bingo card"};
+// A sport or a job's mini-game brings its own name.
+function gameName(game) {
+  return gameNames[game.game] || (game.title || "Game").replace(/^The (.)/, (_, c) => c.toUpperCase());
+}
 // The small window (docs/plans/pastimes.md): the game the character sits
 // at, and their things (owner, 24 December 2026: "the window will be used
 // for the mini games like chess and cards"). One window, a tab for each when
@@ -403,7 +480,7 @@ function drawWindow(view) {
     return;
   }
   if (panel.hidden || panel.classList.contains("closing")) {
-    el("menu-say").textContent = windowTab === "game" ? "The " + (gameNames[game.game] || "game").toLowerCase() + " opens." : "Your things open.";
+    el("menu-say").textContent = windowTab === "game" ? "The " + gameName(game).toLowerCase() + " opens." : "Your things open.";
     panel.classList.remove("closing");
     panel.hidden = false;
     main.classList.add("with-game");
@@ -415,7 +492,7 @@ function drawWindow(view) {
   }
   el("close-things").hidden = !thingsOpen;
   el("things").setAttribute("aria-expanded", thingsOpen);
-  el("game-title").textContent = windowTab === "things" ? "Your things" : gameNames[game.game] || "Game";
+  el("game-title").textContent = windowTab === "things" ? "Your things" : gameName(game);
   if (game) drawGame(game);
   if (windowTab === "things") drawThings(view.things || []);
 }
@@ -483,77 +560,55 @@ function drawThings(things) {
   board.replaceChildren(figure, list);
 }
 
+// drawGame draws the game window's game (games.js), keeping the reader's
+// place on the board. What the last press came to is said under it.
+let gameTree = [], gameReply = "", gameAnswered = false;
 function drawGame(game) {
-  const parts = [];
-  const seats = document.createElement("div");
-  seats.className = "seats";
-  for (const seat of game.seats) {
-    const s = document.createElement("span");
-    s.className = "seat" + (seat.turn ? " turn" : "") + (seat.out ? " out" : "");
-    s.textContent = seat.you ? "You" : seat.name;
-    if (seat.turn) s.title = "Their turn";
-    seats.append(s);
-  }
-  parts.push(seats);
-  if (game.hand?.length) {
-    if (game.game === "dominoes") {
-      const p = document.createElement("p");
-      p.textContent = "Your hand: " + game.hand.join(", ");
-      parts.push(p);
-    } else {
-      parts.push(cardRow("Your hand", game.hand));
-    }
-  }
-  if (game.dummy?.length) parts.push(cardRow("Dummy", game.dummy));
-  if (game.table?.length) {
-    if (game.game === "dominoes") {
-      const p = document.createElement("p");
-      p.textContent = "On the table: " + game.table.join(" · ");
-      parts.push(p);
-    } else {
-      parts.push(cardRow("On the table", game.table));
-    }
-  }
-  if (game.rows?.length) {
-    const pre = document.createElement("pre");
-    pre.setAttribute("aria-label", game.game === "bingo" ? "Your bingo card" : "The board");
-    pre.textContent = game.rows.join("\n");
-    parts.push(pre);
-  }
-  if (game.called?.length) {
+  const board = el("game-board"), at = board.contains(document.activeElement) ? document.activeElement.dataset.at || "" : null;
+  const parts = gameParts(game, gameTree, line => { if (!blocked()) run(line); }, () => drawGame(game));
+  const said = gameSaid(gameReply, game);
+  if (said) {
     const p = document.createElement("p");
-    p.textContent = "Called: " + game.called.join(", ");
-    parts.push(p);
+    p.className = "game-said";
+    p.setAttribute("role", "status");
+    p.textContent = said;
+    parts.splice(game.job ? 1 : 0, 0, p);
   }
-  const notes = [];
-  if (game.trumps) notes.push("Trumps: " + (suitNames[game.trumps] || "no trumps"));
-  if (game.pot) notes.push("Pot: " + game.pot);
-  if (game.score?.length === 2) notes.push("Score: " + game.score[0] + " to " + game.score[1]);
-  if (notes.length) {
-    const p = document.createElement("p");
-    p.className = "game-note";
-    p.textContent = notes.join(" · ");
-    parts.push(p);
-  }
-  el("game-board").replaceChildren(...parts);
+  board.replaceChildren(...parts);
+  if (at !== null) ([...board.querySelectorAll("button")].find(b => b.dataset.at === at) || board.querySelector("button"))?.focus({preventScroll: true});
 }
 
+let listedAt = -1, replied = false; // The turn the docked commands were listed on, and whether one of them has just answered.
 function draw(view) {
+  if (!gameAnswered) gameReply = ""; // Moved on by something typed, and answered there.
+  gameAnswered = false;
   drawWindow(view);
+  if (filledAt !== null && filledAt !== view.turns) clearFill(); // Things have moved on since that click.
+  document.querySelector("main").classList.toggle("no-menu", !!view.no_menu && !!view.terminal);
+  applyBeside();
+  if (docked && view.turns !== listedAt) { // What can be done has changed; a reply just given stays.
+    listedAt = view.turns;
+    if (!replied && el("act-ask").hidden) showCommands(true);
+    replied = false;
+  }
   const location = view.text.split("\n", 1)[0];
   // A village observation may just say "the street". Its plan names that one street.
   const street = view.place === "street" && view.plan?.streets?.length === 1 ? view.plan.streets[0].name : "";
   drawPlan(view.plan, street ? "You are on " + street + "." : location);
   const clock = el("clock");
-  clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
+  clock.textContent = [view.clock, view.time_of_day, view.weather].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
+  const you = view.about_you || {};
+  el("about-you").textContent = [[you.name, you.age].filter(Boolean).join(", "), you.today ? "your birthday today" : you.birthday && "birthday " + you.birthday, you.address].filter(Boolean).join(" · ");
+  el("about-you").hidden = !el("about-you").textContent;
+  land = {setting: view.setting || "", climate: view.climate || "", season: view.season || ""};
   const ground = groundOf(view.place);
   ownFigure = view.figure || 0;
-  const rows = remembered(view).map(squares => {
+  const rows = remembered(view).map((squares, y) => {
     const row = document.createElement("div");
     row.className = "row";
     row.setAttribute("role", "row");
-    for (const observed of squares) row.append(square(observed, ground));
+    squares.forEach((observed, x) => row.append(square(observed, ground, (x - pad.x) + "," + (y - pad.y))));
     return row;
   });
   el("map").replaceChildren(...rows); // Squares are found by cellAt, past any margin.
@@ -567,7 +622,7 @@ function draw(view) {
       // A click picks the square, shaded with a note to press Enter; Enter
       // walks there, so a stray click never moves anyone (owner, 26
       // December 2026, keeping 23 December's click then Enter).
-      cell.addEventListener("pointerdown", () => pickSquare(x, y));
+      cell.addEventListener("pointerdown", () => { if (!cell.onclick) pickSquare(x, y); }); // With something on it, the click is for that.
       if (chosen && chosen.x === x && chosen.y === y && chosen.floor === view.you.FloorID) cell.classList.add("chosen");
     }
     const stairs = (observed.things || []).find(t => t.kind === "stairs");
@@ -576,25 +631,34 @@ function draw(view) {
       // over to them (owner, 23 December 2026).
       cell.classList.add("closer");
       cell.title = stairs.name + ": click to walk " + stairs.detail + " or over";
-      cell.onclick = () => { if (!blocked() && !actDialog.open) stairsChoice(x, y, stairs); };
+      cell.onclick = () => { if (!blocked() && !menuUpFront()) stairsChoice(x, y, stairs); };
       return;
     }
     if (stairs && hasTerminal && (observed.things || []).some(t => t.detail === "you")) {
       // Standing on the stairs, one click takes them: walk there, then click (owner, 22 December 2026).
       cell.classList.add("closer");
       cell.title = stairs.name + ": click to take them";
-      cell.onclick = () => { if (!blocked() && !actDialog.open) run(stairs.detail); };
+      cell.onclick = () => { if (!blocked() && !menuUpFront()) run(stairs.detail); };
       return;
     }
-    if (!observed.way_out || !hasTerminal) return;
-    cell.classList.add("closer");
-    cell.title = "Way out: click to go out";
-    cell.onclick = () => { if (!blocked() && !actDialog.open) run("go out"); };
+    if (!hasTerminal) return;
+    if (observed.way_out) {
+      // Picked with a click and done with Enter, like everything on the map
+      // (owner, 26 December 2026), so a stray click never leaves the house.
+      cell.classList.add("closer");
+      cell.title = "Way out: click, then Enter, to go out";
+      const look = (view.looks || []).find(l => l.x === x && l.y === y) || {things: []};
+      cell.onclick = () => { if (!blocked() && !menuUpFront()) fillCommand(look, [{label: "go out // step outside", value: "go out"}]); };
+    } else if (observed.building) buildingClick(view, cell, observed.building);
   }));
+  for (const b of view.beyond || []) { // Fronts and roofs past the street's own squares.
+    const cell = cellAt(b.x, b.y);
+    if (cell && hasTerminal) buildingClick(view, cell, b);
+  }
   centerPlayer();
   drawYou(view);
   const paragraphs = [];
-  const lines = groupEggs((view.marked || view.text).split("\n").filter(Boolean));
+  const lines = groupEggs((view.marked || view.text).split("\n").filter(line => line && !/^You carry (?:the|an?) /.test(line))); // What's carried is told above.
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
     let end = i + 1;
@@ -606,6 +670,17 @@ function draw(view) {
   }
   el("observation").replaceChildren(...paragraphs);
   el("observation").scrollTop = 0;
+}
+
+// A house or shop is clicked as its front door is.
+function buildingClick(view, cell, building) {
+  let look;
+  view.squares.forEach((row, y) => row.forEach((s, x) => {
+    if ((s.things || []).some(t => t.ref === building.door)) look = (view.looks || []).find(l => l.x === x && l.y === y);
+  }));
+  if (!look) return;
+  cell.classList.add("closer");
+  cell.onclick = () => { if (!blocked() && !menuUpFront()) fillCommand(look); };
 }
 
 // The mouse: resting on a square says what's plainly there, in one line that's
@@ -628,7 +703,7 @@ function mouseOverMap(rows, looks) {
     cell.onpointerleave = () => { clearTimeout(resting); line.hidden = true; };
     if (hasTerminal && look.things?.length) {
       cell.classList.add("closer");
-      cell.onclick = () => { if (!actDialog.open) fillCommand(look); };
+      cell.onclick = () => { if (!menuUpFront()) fillCommand(look); };
       continue;
     }
     const closer = look.examine || []; // Without a terminal there's only looking closer.
@@ -636,7 +711,7 @@ function mouseOverMap(rows, looks) {
     cell.classList.add("closer");
     const examine = c => startTurn("examine", c.target, undefined, "examine " + c.label);
     cell.onclick = () => {
-      if (busy || pending || actDialog.open) return;
+      if (busy || pending || menuUpFront()) return;
       if (closer.length === 1) return examine(closer[0]);
       // Several things share the square, so ask which. Asking costs nothing.
       actReply.textContent = "";
@@ -752,7 +827,7 @@ async function refreshMenu(turned, path) {
   if (!hasTerminal || gameEnded || starting) return;
   if (lastView?.no_menu) { // From hard up the terminal is the menu; clicks on the map still fill it (owner, 26 December 2026).
     el("actions").replaceChildren();
-    return;
+    if (!windowView?.game) return; // A game's window needs its moves even so.
   }
   const reading = ++menuRead;
   let tree;
@@ -762,6 +837,9 @@ async function refreshMenu(turned, path) {
     return; // The main loop says when the game has stopped answering.
   }
   if (reading !== menuRead) return; // A later look draws its own.
+  gameTree = tree;
+  if (windowView?.game && windowTab === "game") drawGame(windowView.game);
+  if (lastView?.no_menu) return;
   const shown = JSON.stringify([tree, turned ? (lastView.options || []).map(o => [o.key, o.target]) : JSON.parse(menuShown || "[0,0]")[1]]);
   if (shown === menuShown) return;
   menuShown = shown;
@@ -901,7 +979,7 @@ function tell(line, reply) {
   if (line.startsWith("how to play")) {
     el("talk-reply").textContent = reply;
     el("talk-reply").scrollIntoView({block: "nearest"});
-  } else el("status").textContent = reply.length <= 300 ? reply : "The terminal has the answer.";
+  } else if (!el("terminal").offsetParent) el("status").textContent = reply.length <= 300 ? reply : "The terminal has the answer."; // In sight, it needs no second telling.
 }
 
 async function run(line, stay) {
@@ -916,6 +994,8 @@ async function run(line, stay) {
     const {tree, reply} = await command(line);
     const asked = tree.some(item => item.ends);
     if (asked) lastReply = reply;
+    gameReply = reply; // For the game window, if one is open or this opens it.
+    gameAnswered = true;
     menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
     const at = el("play").scrollTop;
     await refreshMenu(true, stay || undefined);
@@ -943,6 +1023,7 @@ function startTurn(key, target, line, label) {
 }
 
 async function submit(turn) {
+  replied = false; // A walk moves on from what a command said.
   if (busy) return;
   busy = true;
   stopWalking = false;
@@ -950,6 +1031,10 @@ async function submit(turn) {
   const journey = ["approach","go_into","go_home"].includes(turn.key);
   el("retry").hidden = true;
   el("keep-going").hidden = true;
+  // Where they can be reached: on the map when the panel beside it is away.
+  const away = lastView?.no_menu || document.querySelector("main").classList.contains("big-map") && !el("play").offsetParent;
+  if (away) el("walk-bar").append(el("stop"), el("keep-going"));
+  else el("talk-reply").before(el("stop"), el("keep-going"));
   el("stop").hidden = !journey;
   try {
     while (true) {
@@ -986,12 +1071,14 @@ async function submit(turn) {
     el("keep-going").hidden = false;
     el("keep-going").onclick = () => { el("keep-going").hidden = true; startTurn(turn.key, turn.target, undefined, turn.label); };
   }
-  if (met && !actDialog.open) openAct(undefined, undefined, met.trim());
+  if (met && !menuUpFront()) openAct(undefined, undefined, met.trim());
 }
 
 // The square picked on the map, to walk to with Enter.
 let chosen = null;
 function pickSquare(x, y) {
+  fills++;
+  clearFill(); // Whatever was clicked before is let go.
   chosen = {x, y, floor: lastView?.you?.FloorID};
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   cellAt(x, y)?.classList.add("chosen");
@@ -1002,26 +1089,71 @@ function pickSquare(x, y) {
 // command box, unsent (owner, 26 December 2026): Tab goes to the next choice,
 // Shift+Tab back, Enter sends it, and Escape or another click clears it, so
 // nothing has to be deleted by hand. Typing replaces it. Every level alike.
-async function fillCommand(look) {
+let filledAt = null; // The turn a click filled the box on, while it's still there.
+function clearFill() {
+  filledAt = null;
   const input = el("command");
+  if (menu && menu[menuAt] && input.value === menu[menuAt].label) {
+    input.value = "";
+    stopBrowsing();
+  }
+  if (!chosen) mapHint("");
+}
+// What someone clicking most likely wants comes first: a word with a person,
+// the way into a place, then the rest as the menu has it. A closer look, and a
+// fight, are never the first thing Enter does if there's anything else.
+function likely(choice) {
+  const order = [/^talk to /, /^(go into|enter|go home|go out)\b/, /^introduce yourself/, /^(open|take|pick up) /, /^(go to the|wash)\b/i];
+  const at = order.findIndex(o => o.test(choice.value || choice.label));
+  if (at >= 0) return at;
+  return /^attack /.test(choice.value || choice.label) ? 9 : /^examine /.test(choice.value || "") ? 7 : /^discreetly /.test(choice.value || "") ? 8 : 6;
+}
+const bareWords = words => (words || "").toLowerCase().replace(/\bthe /g, "");
+let fills = 0; // Of clicks close together, only the last fills the box.
+async function fillCommand(look, first = []) {
+  if (!el("command").offsetParent && besideMap !== "terminal") {
+    openAct(undefined, look); // The command box is away, so what can be done is listed instead.
+    return;
+  }
+  const input = el("command"), mine = ++fills;
+  clearFill();
   let tree = [];
   try {
     tree = await (await request("/menu")).json();
   } catch (err) {
     tree = [];
   }
-  const choices = aboutThings(tree, look.things).flatMap(about => about.items);
-  for (const name of look.things) {
-    if (!choices.some(c => c.value === "walk to " + name)) choices.push({label: "walk to " + name, value: "walk to " + name});
+  if (mine !== fills) return;
+  // Others on the square before oneself, and only what can be done now.
+  const others = look.things.filter(name => name !== "you");
+  const choices = [];
+  const add = more => {
+    for (const c of more) if (!choices.some(have => c.value && bareWords(have.value) === bareWords(c.value))) choices.push(c);
+  };
+  for (const name of others) {
+    const about = aboutThings(tree, [name]).flatMap(a => a.items);
+    const near = lastView?.squares[lastView.you.Y]?.[lastView.you.X]?.things?.some(t => t.name === name);
+    if (!near && !about.some(c => bareWords(c.value) === bareWords("walk to " + name))) about.push({label: "walk to " + name, value: "walk to " + name});
+    add(about.map((c, i) => [likely(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(c => c[2]));
   }
+  // The way out, after a word with whoever is standing in it.
+  let at = 0;
+  while (/^talk to /.test(choices[at]?.value || "")) at++;
+  choices.splice(at, 0, ...first);
+  if (look.things.includes("you")) add(aboutThings(tree, ["you"]).flatMap(a => a.items));
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   chosen = null;
+  if (!choices.length) {
+    clearFill();
+    mapHint("There's nothing to do with that just now.");
+    return;
+  }
   menu = choices, menuAt = 0, menuUp = [];
   draft = "";
+  filledAt = turns;
   sayChoice(input);
   input.focus({preventScroll: true});
   input.select();
-  mapHint(choices.length > 1 ? `In the command box: ${choices.length} choices. Tab for the next, Enter to send, Esc to clear.` : "In the command box. Enter to send, Esc to clear.");
 }
 // mapHint shows a line under the map, or hides it with none.
 function mapHint(text) {
@@ -1053,7 +1185,7 @@ function stairsChoice(x, y, stairs) {
   }], ["Walk over", () => walkToSquare(x, y, "walk to the " + stairs.name)]]) {
     const button = document.createElement("button");
     button.textContent = label;
-    button.onclick = () => { actDialog.close(); press(); };
+    button.onclick = () => { closeMenu(); press(); };
     actList.append(button);
   }
   showMenu();
@@ -1111,18 +1243,26 @@ el("retry").onclick = () => { if (pending) submit(pending); };
 // Act reads the terminal menu on opening and after each choice. The next
 // prompt can be a reply, a clarification, or a fresh set of actions.
 const actDialog = el("act-dialog");
+// Beside the big map the commands stand in the page, docked: always there,
+// and never in the way of the map, so closing one goes back to the whole list.
+let docked = false;
+const menuUpFront = () => actDialog.open && !docked;
+function closeMenu() {
+  if (docked) showCommands();
+  else actDialog.close();
+}
 const actList = el("act-list");
 const actReply = el("act-reply");
 let actRevision = 0;
 el("act").onclick = () => openAct();
 const titleOf = item => plain(item.label).replace(/…$/, ""); // Without its hint.
 const actBack = back => { el("act-back").hidden = !back; el("act-back").onclick = back; };
-el("act-close").onclick = () => actDialog.close();
+el("act-close").onclick = () => closeMenu();
 // A click on the map, or anywhere outside the menu, closes it (owner, 22 December 2026).
 actDialog.addEventListener("click", event => {
-  if (event.target !== actDialog) return;
+  if (docked || event.target !== actDialog) return;
   const r = actDialog.getBoundingClientRect();
-  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) actDialog.close();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeMenu();
 });
 actDialog.onclose = () => {
   if (!actDialog.open) ++actRevision;
@@ -1147,6 +1287,12 @@ function showMenu() {
   document.querySelector("main").classList.add("menu-in-terminal");
 }
 actDialog.onkeydown = event => {
+  if (docked && event.key === "Escape") { // A dialog in the page doesn't do this by itself.
+    event.preventDefault();
+    if (el("act-back").hidden) closeMenu();
+    else el("act-back").click();
+    return;
+  }
   if (!["ArrowUp","ArrowDown"].includes(event.key) || event.target.closest("textarea")) return;
   event.preventDefault();
   const buttons = [...actDialog.querySelectorAll("button:enabled")];
@@ -1155,7 +1301,7 @@ actDialog.onkeydown = event => {
   buttons[(at + delta + buttons.length) % buttons.length].focus();
 };
 
-function actLevel(title, choices, back, path = []) {
+function actLevel(title, choices, back, path = [], quiet = false) {
   el("act-title").textContent = title;
   actList.replaceChildren();
   const add = (label, select) => actList.append(noteButton(label, select));
@@ -1166,13 +1312,13 @@ function actLevel(title, choices, back, path = []) {
       if (item.ask) askWords(item, here);
       else if (item.items) actLevel(item.sure || titleOf(item), item.items, here, [...path, titleOf(item)]);
       else if (item.value === "back" && back) back();
-      else if (walkFor(item.value)) { actDialog.close(); choose(item.value); } // To be watched on the map.
+      else if (walkFor(item.value)) { closeMenu(); choose(item.value); } // To be watched on the map.
       else openAct(item.value, actLook, "", item.stay ? path : []);
     });
   }
   actBack(back);
   actDialog.scrollTop = 0;
-  actList.firstElementChild?.focus({preventScroll:true});
+  if (!quiet) actList.firstElementChild?.focus({preventScroll:true}); // Quietly, the keys stay with the map.
 }
 
 // Only the player's own words are typed, such as a letter: a box opens for them.
@@ -1216,6 +1362,7 @@ async function openAct(line, look, said = "", path = []) {
     let tree;
     if (typeof line === "string") {
       busy = true;
+      replied = true;
       const done = await command(line).finally(() => { busy = false; });
       wake();
       lastReply = done.reply; // The panel beside the map keeps up.
@@ -1223,7 +1370,7 @@ async function openAct(line, look, said = "", path = []) {
       refreshMenu(true);
       if (revision !== actRevision) return;
       if (line === actEnds && !done.tree.some(item => item.ends)) {
-        actDialog.close();
+        closeMenu();
         el("status").textContent = done.reply;
         return;
       }
@@ -1264,6 +1411,7 @@ function showAct(tree, unasked, path = []) {
     }
     return;
   }
+  if (docked && !path.length) { actLevel("Commands", tree.filter(item => !item.act)); return; }
   const choices = local ? [...local.items, {label: "All commands…", items: tree.filter(item => !item.act)}] : tree;
   reopen(choices, path, actLevel, local ? "What's near me" : "Choose");
 }
@@ -1285,7 +1433,7 @@ function aboutThings(tree, things) {
 }
 
 document.addEventListener("keydown", event => {
-  if (el("act-dialog").open) return;
+  if (menuUpFront() || event.target.closest?.("#act-dialog")) return;
   if (event.target.closest("select,input,textarea,#scrollback") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key.toLowerCase() === "e" && !event.repeat && !el("act").hidden) { event.preventDefault(); openAct(); return; }
   if (event.key.toLowerCase() === "i" && !event.repeat) { event.preventDefault(); openThings(); return; }
@@ -1319,41 +1467,79 @@ function setBigMap(on) {
   el("big-map").textContent = on ? "Small map" : "Big map"; // Says which it would give (owner, 23 December 2026).
   el("big-map").title = on ? "Give the terminal its half of the page back" : "Give the map most of the page";
   localStorage.setItem("slop-big-map", on ? "1" : "");
+  applyBeside();
   centerPlayer();
 }
+// Beside the big map there's room for one of three: the terminal, the menu or
+// every command. These buttons say which (owner, 26 December 2026: "it needs
+// to switch between all 3").
+const besides = ["terminal", "menu", "commands"];
+let besideMap = besides.includes(localStorage.getItem("slop-beside")) ? localStorage.getItem("slop-beside") : localStorage.getItem("slop-beside-menu") === "1" ? "menu" : "terminal";
+function setBeside(which) {
+  besideMap = which;
+  localStorage.setItem("slop-beside", which);
+  applyBeside();
+  if (which === "terminal") el("scrollback").scrollTop = el("scrollback").scrollHeight;
+}
+function applyBeside() {
+  const main = document.querySelector("main");
+  for (const which of besides) {
+    main.classList.toggle("beside-" + which, besideMap === which);
+    el("beside-" + which).setAttribute("aria-pressed", String(besideMap === which));
+  }
+  // The commands stand in the page only where the buttons can be seen.
+  const dock = besideMap === "commands" && hasTerminal && main.classList.contains("big-map") && !main.classList.contains("no-menu") && matchMedia("(min-width: 901px)").matches;
+  if (dock === docked) return;
+  if (actDialog.open) actDialog.close();
+  docked = dock;
+  el("commands").hidden = !dock;
+  if (dock) {
+    el("commands").append(actDialog);
+    actDialog.show();
+    showCommands(true);
+  } else {
+    document.body.append(actDialog);
+  }
+}
+for (const which of besides) el("beside-" + which).onclick = () => { clearFill(); setBeside(which); };
+matchMedia("(min-width: 901px)").addEventListener("change", applyBeside);
 el("zoom-out").onclick = () => setZoom(-1);
 el("zoom-in").onclick = () => setZoom(1);
 el("big-map").onclick = () => setBigMap(el("big-map").getAttribute("aria-pressed") !== "true");
 // Every command from the map: the terminal's whole menu, as "All commands…"
 // in What's near me, opened in one press.
-el("all-commands").onclick = async () => {
-  if (blocked()) return;
+el("all-commands").onclick = () => { if (!blocked()) showCommands(); };
+async function showCommands(quiet = false) {
   const revision = ++actRevision;
   actLook = null;
-  actList.replaceChildren();
-  actBack(null);
-  el("act-ask").hidden = true;
-  el("act-title").textContent = "Commands";
-  actReply.textContent = "One moment…";
+  if (!quiet || !actList.childElementCount) {
+    actList.replaceChildren();
+    actBack(null);
+    el("act-ask").hidden = true;
+    el("act-title").textContent = "Commands";
+    actReply.textContent = "One moment…";
+  }
   if (!actDialog.open) showMenu();
   try {
     const tree = await (await request("/menu")).json();
     if (revision !== actRevision) return;
     actReply.textContent = "";
     if (tree.some(item => item.ends)) { showAct(tree, false); return; } // A question waiting comes first.
-    actLevel("Commands", tree.filter(item => !item.act));
+    actLevel("Commands", tree.filter(item => !item.act), undefined, [], quiet);
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }
-};
+}
 el("field").addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key === "Enter" && chosen && !blocked() && !actDialog.open) { event.preventDefault(); walkToSquare(chosen.x, chosen.y, "walk over there", true); return; }
+  if (event.target.closest("button")) return;
+  if (event.key === "Enter" && chosen && !blocked() && !menuUpFront()) { event.preventDefault(); walkToSquare(chosen.x, chosen.y, "walk over there", true); return; }
   if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(-1); }
   if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(1); }
 });
 setZoom(0);
 setBigMap(localStorage.getItem("slop-big-map") === "1");
+applyBeside();
 
 const main = document.querySelector("main");
 document.querySelector(".sections").onclick = event => {
@@ -1412,7 +1598,7 @@ function coloured(text) {
     const name = i && colourNames[parts[i - 1]];
     if (!parts[i]) continue;
     if (!name) { out.append(parts[i]); continue; }
-    const typed = name === "type" && /^“([^”]+)”$/.exec(parts[i]);
+    const typed = name === "type" && /^\s*“([^”]+)”$/.exec(parts[i]);
     if (typed) { // Something the game says to type, such as “sights 1”: a click types it (owner, 23 December 2026).
       const link = Object.assign(document.createElement("a"), {className: "t-type t-run", href: "#", textContent: parts[i], title: "Do this"});
       link.onclick = event => { event.preventDefault(); run(typed[1]); };
@@ -1453,6 +1639,54 @@ function appendTranscript(log, text) {
   log.append(unfinished);
 }
 
+// The numbered lines of the question open now can be clicked, not only typed
+// (owner, 26 December 2026: "I like the links in the terminal"). Only a number
+// the game would take this moment is a link, and an older list's stop being.
+async function linkChoices(log) {
+  for (const old of log.querySelectorAll(".t-pick")) old.replaceWith(...old.childNodes);
+  let tree;
+  try { tree = await (await request("/menu")).json(); } catch { return; }
+  if (!tree.some(item => item.ends)) return;
+  const open = new Set(), visit = items => { for (const i of items) i.items ? visit(i.items) : open.add(i.value); };
+  visit(tree);
+  const numbers = [...log.querySelectorAll(".t-type")].slice(-60).filter(n => /^ +\d+\. $/.test(n.textContent));
+  const linked = new Set();
+  for (const number of numbers.reverse()) { // The latest line with a number is the one it means.
+    const n = number.textContent.trim().replace(".", "");
+    if (linked.has(n)) break;
+    linked.add(n);
+    const heading = tree.some(i => i.items) && /…\s*$/.test(lineOf(number));
+    if (!open.has(n) && !heading) continue;
+    const pick = Object.assign(document.createElement("span"), {className: "t-pick", tabIndex: 0, title: "Choose this"});
+    pick.setAttribute("role", "button");
+    const line = restOf(number);
+    number.before(pick);
+    pick.append(number, ...line);
+    pick.onclick = () => run(n);
+    pick.onkeydown = event => { if (event.key === "Enter") { event.preventDefault(); run(n); } };
+  }
+}
+// restOf is what follows a number on its line, cut from the text after it.
+function restOf(number) {
+  const out = [];
+  for (let node = number.nextSibling; node; node = node.nextSibling) {
+    const text = node.textContent, at = text.indexOf("\n");
+    if (at < 0) { out.push(node); continue; }
+    if (node.nodeType === Node.TEXT_NODE && at > 0) { node.splitText(at); out.push(node); }
+    break;
+  }
+  return out;
+}
+const lineOf = number => {
+  let text = "";
+  for (let node = number.nextSibling; node; node = node.nextSibling) {
+    const at = node.textContent.indexOf("\n");
+    if (at >= 0) return text + node.textContent.slice(0, at);
+    text += node.textContent;
+  }
+  return text;
+};
+
 let transcriptEnd = 0;
 async function readTerminal() {
   const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
@@ -1462,6 +1696,8 @@ async function readTerminal() {
   if (!transcriptEnd) following = true;
   if (chunk.text) followEnd();
   transcriptEnd = chunk.end;
+  if (chunk.text && !starting) linkChoices(log);
+  if (chunk.over) leftGame(); // Quit there, or typed here.
   return chunk.text !== "";
 }
 
@@ -1480,6 +1716,11 @@ function stopBrowsing() { menu = null; menuAt = -1; menuUp = []; }
 function sayChoice(input) {
   input.value = menu[menuAt].label;
   el("menu-say").textContent = `${menu[menuAt].label}, ${menuAt + 1} of ${menu.length}`;
+  if (filledAt === null || menuUp.length) return;
+  // Under the map, what Enter would do now.
+  const others = menu.length - 1;
+  mapHint(`Press Enter to: ${menu[menuAt].label.split(" // ")[0].replace(/…$/, "")}.` +
+    (others ? ` Tab for ${others === 1 ? "the other choice" : others + " more choices"}.` : "") + " Esc to cancel.");
 }
 function openChoice(input) {
   const choice = menu && menu[menuAt];
@@ -1561,11 +1802,6 @@ el("command-form").onsubmit = async event => {
     history.push(line);
     historyAt = history.length;
     input.value = draft = "";
-    if (/^(quit|exit)\.?$/i.test(line.trim())) {
-      el("scrollback").append(document.createTextNode("\n> " + line + "\nGame ended.\n"));
-      el("scrollback").scrollTop = el("scrollback").scrollHeight;
-      endGame("You left the game. Start a new one in the terminal, then reload this page.");
-    }
     el("command-error").textContent = "";
   } catch (err) {
     el("command-error").textContent = err.message;
@@ -1659,7 +1895,8 @@ try {
   drawActions(first);
   busy = false;
   el("act").hidden = !first.terminal || !!first.no_menu;
-  el("all-commands").hidden = !first.terminal;
+  el("all-commands").hidden = el("leave").hidden = el("beside").hidden = !first.terminal;
+  saved = !!first.saved;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
   while (!gameEnded) {
     await new Promise(resolve => { wake = resolve; setTimeout(resolve, pause()); });

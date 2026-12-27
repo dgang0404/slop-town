@@ -11,6 +11,7 @@ func (b *Town) seedsPlayerStats() bool {
 func (b *Town) seedPlayerStats(e *SpatialEntity) {
 	id := b.playerID()
 	e.Strength = 2 + int(seededSample(b.Seed, "strength/"+id, 0)%6)
+	e.Walking = b.startingWalking(id, e.Strength)
 	e.Intellect = 2 + int(seededSample(b.Seed, "intellect/"+id, 0)%7)
 	e.Charm = 2 + int(seededSample(b.Seed, "charm/"+id, 0)%7)
 	e.Coordination = 2 + int(seededSample(b.Seed, "coordination/"+id, 0)%7)

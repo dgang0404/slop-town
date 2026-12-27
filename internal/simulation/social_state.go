@@ -4,12 +4,12 @@ package simulation
 import "fmt"
 
 func (b *Town) validSocial(id string, e SpatialEntity) error {
-	if e.StrollUntil == 0 && e.ListeningThrough == 0 && len(e.Bonds) == 0 && e.Comic == nil && e.OutTogether == nil && e.DateEvidence == nil && e.WitnessedWedding == nil {
+	if e.StrollUntil == 0 && e.EveningAt == "" && e.ListeningThrough == 0 && len(e.Bonds) == 0 && e.Comic == nil && e.OutTogether == nil && e.DateEvidence == nil && e.WitnessedWedding == nil {
 		return nil
 	}
 	person := func(z string) bool { return z != id && b.Entities[z].Kind == Actor }
 	bad := func() error { return fmt.Errorf("invalid relationship record for %q", id) }
-	if e.Kind != Actor || e.ListeningThrough < 0 || e.StrollUntil < 0 {
+	if e.Kind != Actor || e.ListeningThrough < 0 || e.StrollUntil < 0 || !b.validEvening(e) {
 		return bad()
 	}
 	if m := e.Comic; m != nil && (m.Sequence == 0 || m.Tick <= 0 || m.Kind != "spilled" && m.Kind != "shutout" || m.Reaction != "" && m.Reaction != "escape" && m.Reaction != "contain") {

@@ -43,6 +43,7 @@ func (b *Town) townChanges(tick int64) {
 		return
 	}
 	b.wardRound(tick)
+	b.judgeShow(tick) // allotment_show.go
 	var leaving []string
 	for _, id := range slices.Sorted(maps.Keys(b.Entities)) {
 		e := b.Entities[id]
@@ -59,6 +60,11 @@ func (b *Town) townChanges(tick int64) {
 		}
 		if e.Garden != nil {
 			b.growAtHome(id, e, tick)
+			e = b.Entities[id]
+		}
+		if e.Plot != nil || e.Bench != nil {
+			b.growOnPlot(id, e, tick) // plots.go
+			e = b.Entities[id]
 		}
 		if !e.Gone && e.FadeAt > 0 && tick >= e.FadeAt {
 			b.makeGone(id)

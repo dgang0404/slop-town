@@ -58,6 +58,9 @@ func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actio
 
 func (b *Town) resolveStep(actorID string, p Proposal) (spatialEffect, *actionFailure) {
 	if b.Entities[actorID].Dead {
+		if ask := b.CarryOnAsk(); ask != "" && actorID == b.playerID() {
+			return spatialEffect{}, &actionFailure{"actor_unavailable", ask} // carry_on.go
+		}
 		return spatialEffect{}, b.actionFail("actor_unavailable", "fail-actor-dead", "You can't do anything now.")
 	}
 	if selfOnly(p.Action) { // Same checks as Observe, without building the scene (test-speed.md).
@@ -159,6 +162,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-refuse-args", "Refuse takes no arguments.")
 		}
+		if actor.Demand != nil {
+			return b.planAnswer(view.ObserverID, actor, false) // brawl_rackets.go
+		}
 		return b.refuse(view, actor) // rewind.go
 	case ActionListen:
 		if p.ByName || args != (ActionArgs{}) {
@@ -226,6 +232,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.actionUnavailable("garden-fail", gardenFail)
 		}
 		return b.gardenAction(view.ObserverID, args.Body)
+	case ActionPlot:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.actionUnavailable("plot-fail", plotFail)
+		}
+		return b.plotAction(view.ObserverID, args.Body)
 	case ActionPet:
 		if p.ByName || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.actionUnavailable("pet-failed", petFail)
@@ -281,7 +292,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 
 		recovery := EventPayload{
 			ReliefStarted:     actor.Fatigue == fatigueLimit,
-			EndurancePractice: actor.recoverEndurance(),
+			EndurancePractice: b.restLegs(&actor),
 		}
 		actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot = 0, 0, true, false
 		actor.HiddenBehind = ""
@@ -354,11 +365,61 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-bank-how", "Say how much: bank save 10, or bank take out 10.")
 		}
 		return b.planBank(view.ObserverID, args.Body) // bank.go
+	case ActionInnRoom:
+		if args != (ActionArgs{Target: args.Target}) {
+			return spatialEffect{}, b.invalidRequest("fail-inn-args", "Use take a room, or take a room with NAME.")
+		}
+		return b.planInnRoom(view.ObserverID, args.Target) // inn.go
+	case ActionEyeTest:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-eyes-args", "Use eye test, or have glasses made.")
+		}
+		return b.planEyeTest(view.ObserverID, args.Body) // spectacles.go
+	case ActionWearGlasses:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-glasses-args", "Use take off my glasses, or put on my glasses.")
+		}
+		return b.planWearGlasses(view.ObserverID, args.Body) // glasses.go
 	case ActionCabinet:
 		if args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-cabinet-game", "The cabinet hasn't a game by that name.")
 		}
 		return b.planCabinet(view.ObserverID, strings.TrimSpace(strings.ToLower(args.Body))) // job_cabinet.go
+	case ActionClass:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-class", "There's no class on here just now.")
+		}
+		return b.planClass(view.ObserverID, actor) // hall_class.go
+	case ActionGift:
+		if !validID(args.Container) || args.Target != "" && !validID(args.Target) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
+			return spatialEffect{}, b.invalidRequest("fail-give-args", "Choose an item and someone to give it to.")
+		}
+		var failure *actionFailure
+		if args.Container, failure = b.selectTarget(view, args.Container, p.ByName, p.Observed.Container); failure != nil {
+			return spatialEffect{}, failure
+		}
+		if args.Target != "" {
+			if args.Target, failure = b.selectTarget(view, args.Target, p.ByName, p.Observed.Target); failure != nil {
+				return spatialEffect{}, failure
+			}
+		}
+		return b.planGift(view.ObserverID, actor, args.Target, args.Container) // presents.go
+	case ActionStargaze:
+		if args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Target != "" && !validID(args.Target) {
+			return spatialEffect{}, b.invalidRequest("fail-stars", "There's no telescope to look through here just now.")
+		}
+		if args.Target != "" {
+			var failure *actionFailure
+			if args.Target, failure = b.selectTarget(view, args.Target, p.ByName, p.Observed.Target); failure != nil {
+				return spatialEffect{}, failure
+			}
+		}
+		return b.planStargaze(view.ObserverID, actor, args.Target, args.Body) // night_sky.go
+	case ActionSwim:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-swim", "There's nowhere to swim here just now.")
+		}
+		return b.planSwim(view.ObserverID, actor, args.Body) // swimming.go
 	case ActionKitchen:
 		if args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-kitchen", "The kitchen at the hall isn't serving just now.")
@@ -427,7 +488,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || !validID(args.Container) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
 			return spatialEffect{}, b.invalidRequest("fail-put-args", "Choose an item and a destination container.")
 		}
-	case ActionGive:
+	case ActionGive, ActionSell:
 		if !validID(args.Target) || !validID(args.Container) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
 			return spatialEffect{}, b.invalidRequest("fail-give-args", "Choose an item and someone to give it to.")
 		}
@@ -447,7 +508,86 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-use-args", "Choose one thing to use.")
 		}
 
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionAttack, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
+	case ActionAttack:
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Body != "" && (args.Body != heavyBlow || !b.brawls()) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+	case ActionCast:
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+	case ActionSwitch:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planSwitch(view.ObserverID, actor, args.Body) // brawl_magic.go
+	case ActionPower:
+		if args != (ActionArgs{Target: args.Target}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planPower(view, actor, args.Target, p.ByName) // brawl_magic.go
+	case ActionLand:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planLand(view.ObserverID, actor) // brawl_magic.go
+	case ActionDefend:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planDefend(view.ObserverID, actor) // brawl.go
+	case ActionPayUp:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planAnswer(view.ObserverID, actor, true) // brawl_rackets.go
+	case ActionSmash:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planSmash(view.ObserverID, actor) // brawl_rackets.go
+	case ActionRansack:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planRansack(view.ObserverID, actor) // brawl_burglars.go
+	case ActionOpenChest:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planChest(view.ObserverID, actor, args.Body) // brawl_chests.go
+	case ActionEnterRing, ActionGiveIn: // brawl_ring.go
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		if action == ActionGiveIn {
+			return b.planGiveIn(view.ObserverID, actor)
+		}
+		return b.planEnterRing(view.ObserverID, actor)
+	case ActionBet, ActionTip, ActionLesson, ActionCoach:
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+	case ActionTail: // brawl_tails.go
+		if whom := b.tailing(view.ObserverID, args.Target); whom != "" {
+			return b.planTail(view.ObserverID, actor, whom) // In sight or not.
+		}
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+	case ActionInform: // They needn't be there (brawl_trade.go).
+		return b.planTrade(view.ObserverID, actor, action, b.knownInTrade(view.ObserverID, args.Target))
+	case ActionLeaveGang:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planLeaveGang(view.ObserverID, actor) // brawl_join.go
+	case ActionGrab:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planGrab(view.ObserverID, actor) // brawl_hand.go
+	case ActionDance, ActionRace, ActionDonate, ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionLean, ActionGoIn, ActionFetch, ActionHandOver, ActionBuyQuiet, ActionBreakIn, ActionPickLock, ActionAskPicks, ActionPickPocket, ActionJoinGang, ActionReady, ActionPutAway, ActionFaceOne, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -472,7 +612,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		return spatialEffect{}, failure
 	}
-	if action == ActionPut || action == ActionGive {
+	if action == ActionPut || action == ActionGive || action == ActionSell {
 		args.Container, failure = b.selectTarget(view, args.Container, p.ByName, p.Observed.Container)
 		if failure != nil {
 			return spatialEffect{}, failure
@@ -494,7 +634,68 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-take-for-sale", "That's for sale. Buy it instead.")
 	}
 	if action == ActionAttack {
-		return b.attack(view, actor, args.Target) // fight.go
+		return b.attack(view, actor, args.Target, args.Body == heavyBlow) // fight.go
+	}
+	if action == ActionJoinGang {
+		return b.planJoinGang(view, actor, args.Target) // brawl_join.go
+	}
+	if action == ActionTail {
+		return b.planTail(view.ObserverID, actor, args.Target) // brawl_tails.go
+	}
+	if action == ActionFaceOne {
+		return b.planFace(view.ObserverID, actor, args.Target)
+	}
+	if action == ActionReady {
+		return b.planReady(view.ObserverID, actor, args.Target) // brawl_arms.go
+	}
+	if action == ActionPutAway {
+		return b.planPutAway(view.ObserverID, actor, args.Target)
+	}
+	if action == ActionDonate {
+		return b.planDonate(view.ObserverID, args.Target) // hall_jumble.go
+	}
+	if action == ActionRace {
+		return b.planRace(view.ObserverID, actor, args.Target) // swimming.go
+	}
+	if action == ActionDance {
+		return b.planDance(view.ObserverID, actor, args.Target) // hall_dance.go
+	}
+	if action == ActionLesson || action == ActionCoach {
+		return b.planCoaching(view.ObserverID, actor, action, args.Target, args.Body) // coaching.go
+	}
+	if action == ActionTip {
+		return b.planTip(view.ObserverID, actor, args.Target, args.Body) // hobby_earnings.go
+	}
+	if action == ActionBet {
+		return b.planBet(view, actor, args.Target, args.Body) // brawl_ring.go
+	}
+	switch action {
+	case ActionGoIn, ActionGetOn, ActionFetch, ActionHandOver, ActionBuyQuiet:
+		return b.planTrade(view.ObserverID, actor, action, args.Target) // brawl_trade.go
+	}
+	if action == ActionLean {
+		return b.planLean(view, actor, args.Target) // brawl_rackets.go
+	}
+	if action == ActionBreakIn {
+		return b.planBreakIn(view, actor, args.Target) // brawl_burglars.go
+	}
+	if action == ActionPickLock {
+		return b.planDoor(view, actor, args.Target, true) // brawl_locks.go
+	}
+	if action == ActionAskPicks {
+		return b.planAskPicks(view, actor, args.Target) // brawl_locks.go
+	}
+	if action == ActionSell {
+		return b.planSell(view, actor, args.Target, args.Container) // brawl_burglars.go
+	}
+	if action == ActionPickPocket {
+		return b.planPickPocket(view, actor, args.Target) // brawl_pockets.go
+	}
+	if action == ActionRob {
+		return b.planRob(view, actor, args.Target) // brawl_town.go
+	}
+	if action == ActionCast {
+		return b.planCast(view, actor, args.Target, args.Body) // brawl_magic.go
 	}
 	if action == ActionArrest {
 		return b.arrestBy(view, actor, args.Target) // join_law.go
@@ -559,6 +760,18 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			}
 		}
 		payload := EventPayload{Target: args.Target}
+		if known := b.bornKnown(view.ObserverID, args.Target); known != "" {
+			finding += " " + known // What they've said of themselves (born_talk.go).
+		}
+		if known := b.favouriteKnown(view.ObserverID, args.Target); known != "" {
+			finding += " " + known
+		}
+		if known := b.seenKnown(view.ObserverID, args.Target); known != "" {
+			finding += " " + known // seen_where.go
+		}
+		if known := b.gangKnown(view.ObserverID, args.Target); known != "" {
+			finding += " " + known // gang_talk.go
+		}
 		if b.Entities[args.Target].Kind == Actor {
 			payload.PersonDetail = detail
 		}
@@ -655,22 +868,22 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 	actor.HiddenBehind = ""
 
 	if dest.FloorID == b.FloorID || b.onTrail(dest) { // Only the town's own floor and the trail out of it count: not a home or a shop.
-		actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
+		actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // A few steps around your own room don't train or tire you.
 		if b.onTrail(dest) && b.heavyGoing(b.now) {
-			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Mud, snow or frost underfoot (hiking.go).
+			actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // Mud, snow or frost underfoot (hiking.go).
 		}
 		if from.FloorID == b.FloorID && b.cellAt(dest).Level > b.cellAt(from).Level {
-			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Uphill, tiring sooner (street_plan.go).
+			actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // Uphill, tiring sooner (street_plan.go).
 		}
 		if actor.Hungry && b.hungerOn() {
-			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Hungry, tiring sooner (hunger.go).
+			actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // Hungry, tiring sooner (hunger.go).
 		}
 		if b.exhausted(actor) {
-			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Exhausted, tiring sooner (sleep_length.go).
+			actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // Exhausted, tiring sooner (sleep_length.go).
 		}
 		if b.runs(actorID) {
 			for range b.runCost(actorID) {
-				actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // running.go
+				actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // running.go
 			}
 		}
 	}

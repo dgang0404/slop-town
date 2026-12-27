@@ -1,15 +1,14 @@
 package main
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-// The toilet and sleep are in the menu wherever the player is, saying where to
-// go when they can't be done here, and choosing one that can't says so too.
-func TestLookingAfterYourselfIsAlwaysThere(t *testing.T) {
+// Looking after yourself offers only what can be done here (owner, 24
+// December 2026). Away from their own bed, Go home is there and says why.
+func TestLookingAfterYourselfOffersWhatCanBeDone(t *testing.T) {
 	const player = "town/player"
 	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
 	c, err := measureSetup(7).NewCoordinator(scope, 7)
@@ -34,17 +33,23 @@ func TestLookingAfterYourselfIsAlwaysThere(t *testing.T) {
 		for _, item := range selfMenu(scene, c.Town(), options).items {
 			have[item.value] = item.label
 		}
-		for _, want := range []string{"go to the toilet", "sleep"} {
-			if have[want] == "" {
-				t.Fatalf("turn %d: no %q in %v", turn, want, have)
-			}
+		_, need, here := c.Town().ToiletNow(scene)
+		if (have["go to the toilet"] != "") != (need && here) {
+			t.Fatalf("turn %d: needed %v, here %v: %v", turn, need, here, have)
 		}
-		if offers(options, simulation.ActionToilet) && !strings.Contains(have["go to the toilet"], "there's one here") {
-			t.Fatal("it can be done, and the menu doesn't say so:", have["go to the toilet"])
+		if (have["sleep"] != "") != offers(options, simulation.ActionSleep) {
+			t.Fatalf("turn %d: sleep: %v", turn, have)
 		}
-		if !offers(options, simulation.ActionSleep) && !strings.Contains(have["sleep"], "go home first") {
-			t.Fatal(have["sleep"])
+		if (have["go home"] != "") != (!offers(options, simulation.ActionSleep) && offers(options, simulation.ActionGoHome)) {
+			t.Fatalf("turn %d: go home: %v", turn, have)
 		}
+		stand, bath, _ := c.Town().WashingNow(scene)
+		if (have["wash"] != "") != (stand != "") || (have["have a bath"] != "") != (bath != "") {
+			t.Fatalf("turn %d: washing at %q, %q: %v", turn, stand, bath, have)
+		}
+	}
+	if !seen[string(simulation.ActionSleep)] || !seen[string(simulation.ActionGoHome)] {
+		t.Fatal("never both at home and out:", seen)
 	}
 	if a, _, err := parseTownAction([]string{"go", "to", "the", "toilet"}); err != nil || a != simulation.ActionToilet {
 		t.Fatal(a, err)

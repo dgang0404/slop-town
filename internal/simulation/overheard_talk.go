@@ -47,7 +47,7 @@ func (b *Town) loopHeard(x Exchange, who, other string) string {
 	}
 	kind, _, _ := strings.Cut(strings.TrimPrefix(x.Statement.Topic, loopTopic), "/")
 	vars := map[string]string{"who": who, "other": other}
-	if kind == "heart" || kind == "comfort" {
+	if kind == "heart" || kind == "comfort" || deepTalks[kind] > 0 {
 		return " " + b.fillPhrase("talk-overheard-quiet", who+" and "+other+" talk quietly a while.", vars)
 	}
 	heard := ""

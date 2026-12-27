@@ -13,6 +13,7 @@
 | `kink` | agreed limits, safewords, check-ins and aftercare | `grown-up` |
 | `toys` | a sex shop, and toys that grown-ups want and use by their nature | `grown-up` |
 | `public` | evenings that need not be private: children kept far; a grown-up who catches them may look away, tell people, or call the law | `grown-up` |
+| `brawler` | street fights by their own rules, for you and the townsfolk alike; a weaker law that can be shaken off | nothing |
 
 Consent holds throughout, in every pack: adults only, and anyone can stop.
 

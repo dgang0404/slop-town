@@ -40,7 +40,7 @@ Each job declares what it touches in data, as seeded ranges.
    - **Fire station:** answers fires and the damage the shared systems bring ([mods work together](mods.md)).
    - **Council or town hall:** the socialist council ([council and care](council-and-care.md)).
    - **Casino or gaming house:** where the setting allows ([casino](casino.md)).
-   - **A goods yard or market hall:** a dispatcher who keeps the supply chains coordinated. They send another carrier when one is held up, and redirect goods when a shop runs short ([supply chains](supply-chains.md)). Two pieces exist already: townsfolk lending a hand ([streamlining](supply-chains.md#streamlining-14-december-2026)) and the council voting another carrier ([council](council-and-care.md#part-2-meetings-and-decisions-built-20-december-2026)). The dispatcher adds the day-to-day: seeing a held-up round at once and sending someone, and moving goods between shops.
+   - **A goods yard or market hall:** a dispatcher who keeps the supply chains coordinated. They send another carrier when one is held up, and redirect goods when a shop runs short ([supply chains](supply-chains.md)). Two pieces exist already: townsfolk lending a hand ([streamlining](supply-chains.md#streamlining-14-december-2026)) and the council voting another carrier ([council](council-and-care.md#part-2-meetings-and-decisions-built-20-december-2026)). The dispatcher adds the day-to-day: seeing a held-up round at once and sending someone, and moving goods between shops. **Built, 26 December 2026** ([supply chains](supply-chains.md#the-goods-yard-26-december-2026)).
    - **Farms and a mill:** farming.
    - **A depot:** transport, in the big towns and cities ([big town](big-town.md)).
 4. **Any workplace for the player.** The player starts in any job the town has, by the seed or by choice, not only at a workplace. Each job's tasks come from the job tables, which already exist for the workplace (`work_task`, `task_practice`, `business_task`), filled in for every kind of place. Kneading becomes one task among many.
@@ -83,9 +83,15 @@ The rest, grouped by what each would give the town. Each would fit some settings
   - Allotments.
 - **Places to stay and gather.**
   - Inn or hotel, with a landlady or landlord, chambermaids and a porter.
+    **The owner's answers (27 December 2026, by the question tool):**
+    - Who stays: townsfolk with a reason (a row at home, no home but some money, a night away from everyone); couples, for a treat, fading to black; and one or two long-term lodgers who live there and everyone knows. No travellers from outside.
+    - A night there: good sleep, better than in a poor home, with breakfast included. A good house is just as good, so it's never a must.
+    - Evenings: supper and mild drinks by the fire, card and pub games at the tables, and stories and songs, the player's too, liked more or less.
+    - With the clubs pack on, its grown-up inn is a second, separate one.
+    - **Built, 27 December 2026** (`inn.go`): five rooms, let until the next morning; lodgers, people at odds at home, people wanting quiet, and couples; a lodger keeps their own home, empty. Stories and songs are still to build. Checked: build, vet, the words, and the inn's and nearby short tests, 100 passed.
   - Laundry or launderette.
-  - Village hall, for dances, meetings and jumble sales.
-  - Swimming baths.
+   - Village hall, for dances, meetings and jumble sales. (Built 27 December 2026: the hall and its keeper, the weekly bingo, the weekly dance, the weekly jumble sale and the weekly evening class, with a notice by the door saying when each is next; village_hall.go, hall_dance.go, hall_jumble.go. Meetings of its own are still to come.)
+  - Swimming baths. (Built 27 December 2026: swimming.go; see [pastimes](pastimes.md).)
 - **The harbour and the river,** for those flavours: dock workers, a harbourmaster, a boatbuilder, a ferryman and a lighthouse keeper.
 - **Work and the law.**
   - Job centre or labour exchange, or a notice board in older settings, for applying for work (step 4).
@@ -322,6 +328,8 @@ With six kinds, the base game can cover hundreds of jobs, and a pack adds a job 
 - **The fire station:** the chief fits the buckets (making); the firefighters keep the fire watch at the door (watching).
 - **The builder's yard:** the builder planes the frame and the electrician works the same bench (making); the roofer carries the slates (carrying); the glazier cuts the pane and the plumber solders the joint (making, each a new task with its own words and moments).
 - **The florist:** the florist arranges; the assistant delivers the orders (carrying).
+
+**Built, 27 December 2026: a second kind of task at the six newest places.** The hall's steward carries the tables, the accompanist takes the concert bills round, the dance partner carries the chairs back and the sports club's coach the kit bags (all carrying); the swimming teacher watches the deep end and the observatory's assistant watches the sky for cloud (watching). Before, everyone there did the keeper's own task. The apprentices at the tailor's, cobbler's, smithy, carpenter's, milliner's, photographer's, locksmith's, upholsterer's and bindery carry (deliveries, coal, boards), and the watchmaker's checks the clocks (watching). A library's and a vet's two tasks are still of one kind each.
 
 Each new task has three seeded moments. Keeping (the kit book) and tending (a mend) need a desk or a chair, which these places don't have yet; they come with the places' own rooms. Drills, too, wait for that.
 
@@ -566,29 +574,34 @@ These add to "Places a town is still missing" and the florist and apothecary abo
 - **Food and drink:**
   - cheesemonger: cheese from the dairy;
   - deli and grocer's, chip shop or fried-food stall, by era;
-  - ice-cream parlour: busy in summer, shut in winter ([town calendar](town-calendar.md));
+  - ice-cream parlour: busy in summer, shut in winter ([town calendar](town-calendar.md)) (built 27 December 2026; ice_cream.go);
   - tea and coffee merchant;
   - cider press and orchard;
   - honey from a beekeeper: bees from the bug-collecting hobby;
   - street food carts and a night market in big towns;
   - soup kitchen run by the council: built as the council's free kitchen ([council and care](council-and-care.md#part-4-the-free-kitchen-and-rations-built-21-december-2026)).
 - **Looking after people and animals:**
-  - hairdresser's and beauty parlour, besides the barber: haircuts noticed;
+  - hairdresser's and beauty parlour, besides the barber: haircuts noticed (not step 12's: these are the [hair and nails pack](mods.md#a-hair-and-nails-pack-owner-20-december-2026)'s, owner 20 December 2026);
   - bathhouse and sauna;
   - massage and physiotherapy: lifts mood and tiredness;
-  - optician's eye tests: someone who needed glasses sees further;
+  - optician's eye tests (built 27 December 2026; spectacles.go, glasses.go). Some grown-ups have weak eyes. **The owner's answers (27 December 2026, by the question tool):**
+    - with no glasses on, weak eyes are one perception down; with a pair on, perception is normal and intellect is one up;
+    - the trade that keeps it fair: weak eyes start without a pair and have to pay for one (`eye test`, then `have glasses made`), and a hard blow or a rough game can knock a pair off or break it;
+    - the player can choose good or weak eyes on a new game. With good eyes, glasses are a plain pair, for show, with no bonus and no penalty, for the player and townsfolk alike. Any pair can break.
+
+    `take off my glasses` and `put on my glasses` do what they say. Townsfolk go by the same rules, but those seeded with glasses in their look have weak eyes and bought theirs before the game starts;
   - animal shelter: pets for anyone (pets planned);
   - stables and a farrier, in older settings;
   - kennels and a dog walker;
   - midwife, for births when lives move on.
 - **Learning and culture:**
   - secondary school and college, beside the school;
-  - evening classes at the village hall: anyone learns a skill;
+  - evening classes at the village hall: anyone learns a skill (built 27 December 2026, for the hobbies; hall_class.go);
   - art gallery: the player's own pictures (arts pack);
   - bandstand and brass band;
   - record or music shop;
   - bookbinder: already a kind;
-  - observatory, for the star-gazers;
+  - observatory, for the star-gazers (built 27 December 2026; night_sky.go);
   - archive or records office: the town's history and families, for the mystery.
 - **Play and pastimes:**
   - arcade or amusement hall, by era;
@@ -707,7 +720,7 @@ The owner's order: step 6's leftovers straight after step 5 closed, then step 9'
 
 "We need a job mini game arcade game where u can play all the jobs mini games that are in the mini game window … so they can play them all and i can test them all." Asked where it lives, the owner chose both: a practice command, and a cabinet in a real arcade built as a place in town.
 
-- **Built: the practice command** (`job_arcade.go` in the simulation and the terminal). `job arcade` lists every job game with a game window: the pigeonholes, the round, the line, keeping it steady, the watch, the post round on letters, the ward round, the funeral papers and looking after a patient. A number, or a number and easy, medium or hard, starts one with its window and moves; `back` returns to the list, `leave` closes it. It plays on a copy of the town in which only the player's game moves, so no time passes and nothing is paid, learnt or saved. Tests: [TestTheJobArcadePlaysEveryGame](../../internal/simulation/job_arcade_test.go) plays all nine through on easy and hard and checks the town is untouched; [TestTheJobArcadeCommand](../../cmd/sloptown/job_arcade_test.go) types into it.
+- **Built: the practice command** (`job_arcade.go` in the simulation and the terminal). `job arcade` lists every job game with a game window: the pigeonholes, the round, the line, keeping it steady, the watch, the post round on letters, the ward round, the funeral papers and looking after a patient. A number, or a number and easy, medium or hard, starts one with its window and moves; `back` returns to the list, `leave` or `quit` closes it (`quit`: owner, 27 December 2026). On the page the game window lists the games and draws each to be pressed ([the game window](pastimes.md#the-game-window-owner-14-december-2026)). It plays on a copy of the town in which only the player's game moves, so no time passes and nothing is paid, learnt or saved. Tests: [TestTheJobArcadePlaysEveryGame](../../internal/simulation/job_arcade_test.go) plays all nine through on easy and hard and checks the town is untouched; [TestTheJobArcadeCommand](../../cmd/sloptown/job_arcade_test.go) types into it.
 - **Built, 25 December 2026: the arcade, and its job cabinet** (`job_cabinet.go`). The arcade is a kind of place on the street (`street_business` 49), named by era: an amusement hall in the twenties, an amusement arcade in the fifties, a games room in a colony, a games hall after the floods, an arcade today and in a garden town. Its keeper empties the coin boxes, a change giver serves and a mechanic watches the machines. It joined the kinds after the rest with a workplace draw of its own, so no other town's workplace changed.
   - **The job cabinet** is its first machine. At the open arcade, `cabinet steady` (or any game's key, all listed under games) puts a coin in: a seeded 10 to 50 pence or cents, one coin in whole money, nothing in a town without money. The coin goes in the arcade's till, less the tax. The go takes five to ten minutes, and the game window opens for one game of the job games above; leave steps back.
   - **Townsfolk play it by the same rules.** A seeded 15 to 30 in a hundred take to it; one with time on their hands at the arcade has a go now and then, paying the same coin and taking the same minutes, the game picked by the seed.

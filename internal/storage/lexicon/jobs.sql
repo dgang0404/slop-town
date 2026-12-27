@@ -447,7 +447,7 @@ INSERT INTO slot_word VALUES
  ('phrase','job-watch','Watch my hands, then you try.','{}'),
  ('phrase','job-watch','Let me go first. You can have the next turn.','{}'),
  ('phrase','job-watch','Take your time. I’ll go through it with you.','{"nature":"warm"}');
-INSERT INTO pattern VALUES ('job-hello','{who} says, {phrase:job-hello} Type mentor for a reminder.');
+INSERT INTO pattern VALUES ('job-hello','{who} says, {phrase:job-hello} Type “mentor” to be reminded who to ask.');
 INSERT INTO slot_word VALUES
  ('phrase','job-hello','“Hello! If you want a hand, just ask.”','{}'),
  ('phrase','job-hello','“Good morning. I’m happy to show you round if you like.”','{}'),

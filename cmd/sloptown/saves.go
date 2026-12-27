@@ -47,7 +47,7 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 		} else if noTakeBacks {
 			fmt.Fprintf(out, "Difficulty: %s. There are no take-backs: this save is the only one, and every visit carries it on.\n", name)
 		} else {
-			fmt.Fprintf(out, "Difficulty: %s. You can keep copies of this save with save as NAME and go back to one later.\n", name)
+			fmt.Fprintf(out, "Difficulty: %s. You can keep copies of this save with save as NAME and go back to one later. A copy is kept each morning too: type “how to play going back”.\n", name)
 		}
 		if !scene.QuickCommands {
 			fmt.Fprintln(out, "On the page there's no action menu beside the map: the terminal is the menu. A click on the map still puts what you can do into the command box.")
@@ -86,13 +86,16 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 		if err != nil {
 			return true, err
 		}
+		for _, m := range s.morningMenu(scene) {
+			fmt.Fprintln(out, "  “"+m.value+"”")
+		}
 		if len(copies) == 0 {
 			fmt.Fprintln(out, "You have no saved copies.")
 			return true, nil
 		}
 		fmt.Fprintln(out, "Your saved copies")
 		for _, c := range copies {
-			fmt.Fprintln(out, "  "+slotPath(s.savePath, c))
+			fmt.Fprintln(out, "  “load slot "+c+"”"+noteMark+slotPath(s.savePath, c))
 		}
 		return true, nil
 	}
@@ -108,7 +111,7 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 	case err != nil:
 		fmt.Fprintln(out, "Could not save a copy.", err)
 	default:
-		fmt.Fprintf(out, "Saved a copy as %s. To go back to this moment later, start with -db %s.\n", dest, dest)
+		fmt.Fprintf(out, "Saved a copy as %s. To go back to this moment later, type “load slot %s”, or start with -db %s.\n", dest, name, dest)
 	}
 	return true, nil
 }
@@ -135,6 +138,9 @@ func listWords(names []string) string {
 		article := "a "
 		if strings.ContainsRune("aeiou", rune(n[0])) {
 			article = "an "
+		}
+		if n == "allotments" {
+			article = "" // The one place that's always several.
 		}
 		words = append(words, article+n)
 	}
@@ -174,7 +180,7 @@ func (s townSession) slots() ([]string, error) {
 		if ext == "" && (name == "wal" || name == "journal" || name == "shm") {
 			continue
 		}
-		if ok && slotName.MatchString(name) && strings.ToLower(name) == name {
+		if ok && !isMorning(name) && slotName.MatchString(name) && strings.ToLower(name) == name {
 			names = append(names, name)
 		}
 	}
@@ -194,7 +200,7 @@ func (s townSession) slotMenu(scene simulation.Scene) []menuChoice {
 		next++
 	}
 	name := "slot-" + strconv.Itoa(next)
-	out := []menuChoice{explained("Save a new copy as "+name, "save as "+name, "to come back to this moment later"), {label: "Save a copy under a name…" + noteMark + "you type the name", value: "save as ", ask: "A name for the copy"}, explained("List saved copies", "saves", "what you've kept, and when")}
+	out := append(s.morningMenu(scene), []menuChoice{explained("Save a new copy as "+name, "save as "+name, "to come back to this moment later"), {label: "Save a copy under a name…" + noteMark + "you type the name", value: "save as ", ask: "A name for the copy"}, explained("List saved copies", "saves", "what you've kept"), explained("How do I go back?", "how to play going back", "copies, mornings, and loading a game")}...)
 	if s.currentSave() != s.savePath {
 		out = append(out, explained("Continue the original save", "load original", "leave this copy and go back to the main game"))
 	}
@@ -203,7 +209,7 @@ func (s townSession) slotMenu(scene simulation.Scene) []menuChoice {
 			out = append(out, menuChoice{label: "Continue " + name, value: "load slot " + name})
 		}
 	}
-	return out
+	return append(out, s.deleteCopyMenu(names)...)
 }
 
 func (s townSession) loadSlot(out io.Writer, line string) bool {
@@ -231,6 +237,12 @@ func (s townSession) loadSlot(out io.Writer, line string) bool {
 		}
 		dest = slotPath(s.savePath, name)
 	}
+	return s.continueFrom(out, dest, name)
+}
+
+// continueFrom plays on from a save: a copy, the original, or this one gone
+// back to an earlier morning (mornings.go).
+func (s townSession) continueFrom(out io.Writer, dest, name string) bool {
 	scene, err := s.openSlot(dest)
 	if err != nil {
 		fmt.Fprintln(out, "Could not open that save.", err)

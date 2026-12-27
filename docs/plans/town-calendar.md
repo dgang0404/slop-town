@@ -21,6 +21,7 @@ Two gaps:
   - **Spring, summer and autumn,** in the same pass: planting days and spring cleaning; swimming and outdoor water, picnics and long evenings out ([pastimes](pastimes.md), all water is base game); harvest, apple picking, conkers and kite flying.
   - **Fire follows the same rules as everything:** warmth from the [materials](materials.md) plan, wood and coal from [gathering](gathering.md), and someone has to lay and tend it. A fire left alone can go out, or spread in the harsh weather pack.
 - **Birthdays.** Everyone has one, player included. Friends remember, or forget, by their nature and how close they are. A card in the post, a cake from the workplace, a small gathering.
+  - **Presents** (owner, 27 December 2026; built the same day, presents.go): "I have something for you" gives somebody you know a thing as a present, by `gift ITEM to NAME` or `i have something for NAME`. It pleases them, once a day. On their birthday it pleases them more, and whoever gave it has a little more charm for a week. Townsfolk who like someone, and know their birthday, may remember it and buy something, for the player too.
 - **Everyone knows it:** the paper prints what's coming up ([town news](town-news.md)), people talk about it beforehand, and remember it after.
 
 ## Lives that move on
@@ -98,7 +99,8 @@ Everything that names or counts days comes from the catalog, so a pack can chang
   - on the day, the setting changes for everyone the same way: stalls, bunting and music are in the words; people's outings go to it, by nature (outgoing people stay longer, introverted ones look in and leave); shops near it do more trade;
   - there are things to join: contests like the sports, a fair's stalls ([pastimes](pastimes.md)), a supper with seats and talk;
   - people talk about it for days before and after, by what they heard and saw.
-- **Birthdays** (`birthdays.go`, new):
+- **Birthdays** (`birthdays.go`, begun):
+  - **built first, 27 December 2026** (owner: the page should say your name, age, birthday and street address): every grown-up has a seeded birthday and an age from 18 to 70 that goes up on the day, and the page shows the player their own by the clock and the weather, with their address. The player can choose their age, season and day in the new game (owner, the same day: there should always be a choice), and the seed fills in what's left blank. Nobody else's shows: a townsperson tells you theirs when asked, or would rather not (`born_talk.go`), a close look then says what you know, and the Creep Sheet has everyone's. The rest below, and children's ages, wait for this step;
   - everyone has a seeded birthday on a day of the year, the player included;
   - on the day, people who know it can remember it or not, by closeness and nature: a card in the post, a cake from the worker's, a gathering at home, or nothing;
   - being forgotten by a close friend stings a little, and being remembered warms;

@@ -7,6 +7,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -131,6 +132,34 @@ func selfChoices(packs []string) []newGameChoice {
 		return nil
 	}
 	one(foldIdentity, "attraction", "Drawn to", func(s *simulation.Self) *string { return &s.Attraction }, attractions)
+	out = append(out, newGameChoice{word: "age", title: "Age", fold: foldIdentity, ask: fmt.Sprintf("Your age, from %d to %d", simulation.YoungestAge, simulation.OldestAge), askLabel: "An age of your own…", own: true,
+		now: func(p *newGamePicks) string {
+			if p.self.Age == 0 {
+				return ""
+			}
+			return strconv.Itoa(p.self.Age)
+		},
+		set: func(p *newGamePicks, v string) error {
+			if v == "" {
+				p.self.Age = 0
+				return nil
+			}
+			n, err := strconv.Atoi(strings.TrimSpace(v))
+			if err != nil || n < simulation.YoungestAge || n > simulation.OldestAge {
+				return fmt.Errorf("Type a number from %d to %d.", simulation.YoungestAge, simulation.OldestAge)
+			}
+			p.self.Age = n
+			return nil
+		}})
+	var bornIn, bornOn []newGameOption
+	for _, s := range simulation.Seasons() {
+		bornIn = append(bornIn, newGameOption{s, s})
+	}
+	for _, d := range simulation.BirthDays() {
+		bornOn = append(bornOn, newGameOption{"day " + d, d})
+	}
+	one(foldIdentity, "season", "Birthday: the season", func(s *simulation.Self) *string { return &s.BornSeason }, bornIn)
+	one(foldIdentity, "birthday", "Birthday: the day of it", func(s *simulation.Self) *string { return &s.BornDay }, bornOn)
 
 	out = append(out, lookChoices()...)
 	bodyOpts := []newGameOption{{"a penis", simulation.GenitalsPenis}, {"a vulva", simulation.GenitalsVulva}, {"both", simulation.GenitalsBoth}}
@@ -154,6 +183,9 @@ func selfChoices(packs []string) []newGameChoice {
 	if playPackOn(packs) {
 		one(foldLooks, "play", "Agreed play", func(s *simulation.Self) *string { return &s.ClosePlay }, []newGameOption{{"being held", "held"}, {"being led", "led"}, {"watching", "watched"}})
 	}
+	one(foldLooks, "eyesight", "Eyesight", func(s *simulation.Self) *string { return &s.Eyesight }, []newGameOption{
+		{"good eyes", simulation.EyesightGood},
+		{"weak eyes: you notice less till you buy glasses, and a bit brighter with them on", simulation.EyesightWeak}})
 
 	level(foldNature, "outgoing", "With people", "introverted", "in between", "outgoing")
 	level(foldNature, "curious", "With new things", "set in your ways", "in between", "curious")
@@ -166,7 +198,7 @@ func selfChoices(packs []string) []newGameChoice {
 	}
 	several(foldNature, "shadow", "Shadow sides", len(shadows), func(s *simulation.Self) *[]string { return &s.Shadow }, shadows)
 
-	for _, a := range [][2]string{{"strength", "Strength"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Eyes and ears"}, {"endurance", "Time with people"}} {
+	for _, a := range [][2]string{{"strength", "Strength"}, {"walking", "Walking"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Eyes and ears"}, {"endurance", "Time with people"}} {
 		level(foldSkills, a[0], a[1], "not a strong point", "about average", "a strong point")
 	}
 
@@ -422,7 +454,14 @@ func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 	if n == 0 {
 		return "the seed's choice"
 	}
-	return fmt.Sprintf("%d chosen, the rest by the seed", n)
+	says := fmt.Sprintf("%d chosen, the rest by the seed", n)
+	if strong, weak := p.self.SkillsPicked(); fold == foldSkills && strong > 0 {
+		says = fmt.Sprintf("strong points %d, not strong %d", strong, weak)
+		if strong > weak {
+			says += fmt.Sprintf(": pick %d more that you're not strong at", strong-weak) // simulation/fair_start.go
+		}
+	}
+	return says
 }
 
 func foldField(p *newGamePicks, choices []newGameChoice, fold string) view.StartField {

@@ -34,7 +34,11 @@ type Self struct {
 	Hobbies     []string          `json:",omitempty"` // One to three kinds.
 	Hope        string            `json:",omitempty"` // A goal's ID. One that has already come true is left to the seed.
 	Home        string            `json:",omitempty"` // A kind of home, whatever the difficulty.
+	Eyesight    string            `json:",omitempty"` // EyesightGood or EyesightWeak (spectacles.go).
 	Purse       string            `json:",omitempty"` // SelfLow, SelfMiddle or SelfHigh of what a purse here can hold.
+	Age         int               `json:",omitempty"` // From YoungestAge to OldestAge (birthdays.go).
+	BornSeason  string            `json:",omitempty"` // One of Seasons, and
+	BornDay     string            `json:",omitempty"` // the day of it, from "1".
 	Known       string            `json:",omitempty"` // Who knows them: KnownByAll, KnownAtWork or KnownByNone.
 }
 
@@ -61,7 +65,7 @@ var (
 // SelfTraits and SelfAbilities are what Self.Nature takes, in order.
 func SelfTraits() []string { return append([]string{"outgoing"}, traitNames...) }
 func SelfAbilities() []string {
-	return []string{"strength", "intellect", "charm", "coordination", "perception", "endurance"}
+	return []string{"strength", "walking", "intellect", "charm", "coordination", "perception", "endurance"}
 }
 
 // ShadowSide is a shadow side's key, and how it's said in ordinary words.
@@ -113,7 +117,7 @@ func SelfName(typed string) (string, error) {
 
 func (s *Self) empty() bool {
 	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && s.Genitals == "" && s.CloseLike == "" && s.ClosePace == "" && s.ClosePlay == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
-		len(s.Hobbies) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Known == "" && len(s.ReasonWords) == 0
+		len(s.Hobbies) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Eyesight == "" && s.Known == "" && len(s.ReasonWords) == 0 && s.Age == 0 && s.BornSeason == "" && s.BornDay == ""
 }
 
 // validate checks everything but the identity, which the catalog holds.
@@ -171,6 +175,12 @@ func (s *Self) validate(goals []Goal) error {
 	if s.Home != "" && !slices.Contains(HomeKinds(), s.Home) {
 		return fmt.Errorf("unknown home %q", s.Home)
 	}
+	if s.Age != 0 && (s.Age < YoungestAge || s.Age > OldestAge) || s.BornSeason != "" && !slices.Contains(Seasons(), s.BornSeason) || s.BornDay != "" && !slices.Contains(BirthDays(), s.BornDay) {
+		return fmt.Errorf("invalid age or birthday: %d, %q %q", s.Age, s.BornDay, s.BornSeason)
+	}
+	if s.Eyesight != "" && s.Eyesight != EyesightGood && s.Eyesight != EyesightWeak {
+		return fmt.Errorf("unknown eyesight %q", s.Eyesight)
+	}
 	if _, ok := selfTraits[s.Purse]; s.Purse != "" && !ok {
 		return fmt.Errorf("unknown purse %q", s.Purse)
 	}
@@ -205,7 +215,7 @@ func (b *Town) askedLevel(name string) int {
 // askNature gives the player the nature and abilities they asked for.
 func (b *Town) askNature(player *SpatialEntity) {
 	for name, level := range map[string]*int{"outgoing": &player.Outgoing, "curious": &player.Curious, "careful": &player.Careful, "warm": &player.Warm, "nerves": &player.Nerves,
-		"strength": &player.Strength, "intellect": &player.Intellect, "charm": &player.Charm, "coordination": &player.Coordination, "perception": &player.Perception, "endurance": &player.EmotionalEndurance} {
+		"strength": &player.Strength, "walking": &player.Walking, "intellect": &player.Intellect, "charm": &player.Charm, "coordination": &player.Coordination, "perception": &player.Perception, "endurance": &player.EmotionalEndurance} {
 		if asked := b.askedLevel(name); asked != 0 {
 			*level = asked
 		}

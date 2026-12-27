@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
+import (
+	"slices"
+	"strconv"
+)
+
 // TownDate is the date shared by characters on the same workplace timeline.
 // Day counts from one within each season. Year counts from one at world creation.
 type TownDate struct {
@@ -19,9 +24,20 @@ func townDateAt(tick int64) TownDate {
 // calendarDay names the zero-based day count.
 const daysPerSeason = 7
 
-func calendarDay(day int64) TownDate {
+var seasons = [...]string{"spring", "summer", "autumn", "winter"}
 
-	seasons := [...]string{"spring", "summer", "autumn", "winter"}
+// Seasons are the year's, in order, and BirthDays the days of one, as a new
+// game offers them (birthdays.go).
+func Seasons() []string { return slices.Clone(seasons[:]) }
+
+func BirthDays() (days []string) {
+	for d := range daysPerSeason {
+		days = append(days, strconv.Itoa(d+1))
+	}
+	return days
+}
+
+func calendarDay(day int64) TownDate {
 	season := day / daysPerSeason
 	const seasonsPerYear = int64(len(seasons))
 	return TownDate{

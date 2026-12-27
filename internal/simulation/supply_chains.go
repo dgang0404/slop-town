@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"net/url"
 	"slices"
@@ -147,6 +148,13 @@ var supplyLinks = []SupplyLink{
 	{"cookhouse-from-mill", "cookhouse", millKind, "sack of flour"},
 	{"confectionery-from-press", "confectionery", pressKind, "jug of fruit juice"},
 	{"restaurant-from-press", "restaurant", pressKind, "jug of fruit juice"},
+	// A town's dining room (dining.go).
+	{"dining-room-from-greengrocer", manorKind, "greengrocer", "crate of vegetables"},
+	{"dining-room-from-butcher", manorKind, "butcher", "parcel of meat"},
+	{"dining-room-from-fishmonger", manorKind, "fishmonger", "basket of fish"},
+	{"park-pavilion-from-greengrocer", pavilionKind, "greengrocer", "basket of salad"},
+	{"park-pavilion-from-cafe", pavilionKind, "cafe", "box of sandwiches"},
+	{"park-pavilion-from-press", pavilionKind, pressKind, "jug of fruit juice"},
 }
 
 // workplaceSource stands for the town's own workplace,
@@ -188,6 +196,7 @@ type Delivery struct {
 	Waiting bool     `json:",omitempty"` // Set aside at the supplier for a carrier who's late or off: anyone may take it.
 	Asked   []string `json:",omitempty"` // Asked by the supplier's keeper to carry it (trusted_carrier.go).
 	Helper  string   `json:",omitempty"` // A townsperson who offered to fetch it (chain_helpers.go).
+	From    string   `json:",omitempty"` // The place the goods yard moved it from, when the supplier ran short (goods_yard.go).
 	Stopped bool     `json:",omitempty"` // Whether its carrier stops for a word there has been decided (shift_moments.go).
 }
 
@@ -237,11 +246,23 @@ func (b *Town) hasSupplyChains() bool {
 // supplierOf is the business in town that supplies this one, picked by the
 // seed among those that could, and what it brings.
 func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
-	type option struct {
-		from  supplySource
-		goods string
+	options := b.supplierOptions(bz)
+	if len(options) == 0 {
+		return supplySource{}, "", false
 	}
-	var options []option
+	o := options[seededSample(b.Seed, "chain/supplier/"+bz.FloorID, 0)%uint64(len(options))]
+	return o.from, o.goods, true
+}
+
+// supplyOption is a place in town that could supply a business, and with what.
+type supplyOption struct {
+	from  supplySource
+	goods string
+}
+
+// supplierOptions are all the places in town that could supply a business.
+func (b *Town) supplierOptions(bz *Business) []supplyOption {
+	var options []supplyOption
 	links := b.supplyLinkList()
 	// A local round uses the existing carriers, shortages, delays and pay.
 	// A pack replacing the routes owns the whole list.
@@ -269,21 +290,17 @@ func (b *Town) supplierOf(bz *Business) (supplySource, string, bool) {
 				if made == "" {
 					continue
 				}
-				options = append(options, option{supplySource{b.InteriorID, workplaceSource, hands}, "basket of " + made})
+				options = append(options, supplyOption{supplySource{b.InteriorID, workplaceSource, hands}, "basket of " + made})
 			}
 			continue
 		}
 		for i := range b.Businesses {
 			if s := &b.Businesses[i]; s.Kind == l.Supplier && s != bz && !b.notShop(s) && len(s.Helpers) > 0 {
-				options = append(options, option{supplySource{s.FloorID, s.Kind, s.Helpers}, l.Goods})
+				options = append(options, supplyOption{supplySource{s.FloorID, s.Kind, s.Helpers}, l.Goods})
 			}
 		}
 	}
-	if len(options) == 0 {
-		return supplySource{}, "", false
-	}
-	o := options[seededSample(b.Seed, "chain/supplier/"+bz.FloorID, 0)%uint64(len(options))]
-	return o.from, o.goods, true
+	return options
 }
 
 // workplaceCustomer is the town's own workplace as a business supplied,
@@ -408,7 +425,7 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 		customers = append(customers, w)
 	}
 	for _, bz := range customers {
-		from, goods, ok := b.supplierOf(bz)
+		from, goods, ok := b.supplierOn(bz, day)
 		if !ok {
 			continue
 		}
@@ -420,12 +437,9 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 		}
 		first := b.firstCarrier(bz.FloorID, from.carriers, day)
 		broken, hands := b.breakOn(bz, day), b.extraHands(bz, day)
-		if crop, ok := b.cropDelivery(from.kind, bz.Kind, day); farmSource(from.kind) {
-			if ok {
-				goods = crop // What's ripe or still keeping, by the season (farms.go).
-			} else {
-				broken = breakShort // Nothing ripe, and nothing left in store.
-			}
+		if goods == "" {
+			_, goods, _ = b.supplierOf(bz)
+			broken = breakShort // Nothing ripe, and nothing left in store.
 		}
 		if from.kind == workplaceSource && day > 1 && b.WorkplaceWentWithout == day-1 {
 			broken = breakShort // Its own delivery didn't come yesterday: nothing to make it with.
@@ -513,7 +527,7 @@ func (b *Town) supplyRounds(tick int64) {
 			b.broughtIn(holder, d.Carrier) // Counted on (job_chain.go).
 			b.makeGone(d.Item)             // Taken in by whoever works there, and into the day's work.
 			if bz := b.businessOn(d.To); bz != nil {
-				b.restock(bz, day) // And onto the counter, paid for (shops.go).
+				b.restock(bz, day, d) // And onto the counter, paid for (shops.go).
 			}
 			b.dropDeliveryRequest(d.To, day)
 		case tick <= d.Until:
@@ -536,16 +550,20 @@ func (b *Town) supplyRounds(tick int64) {
 	for _, c := range b.supplyChainsOn(day) {
 		id := fmt.Sprintf("%s/delivery-%d-%s", url.PathEscape(b.WorldID), day, url.PathEscape(c.customer.FloorID))
 		_, sent := b.Entities[id]
-		if minute == b.noticedAt(c) {
+		if noticed := b.noticedAt(c); minute >= noticed && minute < noticed+60 { // Out on a break just then, they notice when they're back.
 			b.askForDelivery(c, id, day)
 		}
 		if !sent && c.broken != breakShort && minute == c.expected && minute < c.until-b.minutes(deliveryBeforeEnd) && !b.carrierFree(c, day) {
 			sent = b.setAside(c, id, tick, minute) // The carrier is late or off: it waits to go.
 		}
 		waiting := slices.IndexFunc(b.Deliveries, func(d Delivery) bool { return d.Item == id && d.Waiting })
+		if waiting < 0 && !sent && c.broken == breakShort && minute >= c.minute && minute < c.until-b.minutes(deliveryBeforeEnd) {
+			sent = b.redirect(c, id, tick, minute, day) // From another place with some to spare (goods_yard.go).
+		}
 		if waiting >= 0 {
-			b.lendHands(&b.Deliveries[waiting], day)  // chain_helpers.go
-			b.askTrusted(&b.Deliveries[waiting], day) // trusted_carrier.go
+			b.sendCarter(&b.Deliveries[waiting], c, tick, minute, day) // goods_yard.go
+			b.lendHands(&b.Deliveries[waiting], day)                   // chain_helpers.go
+			b.askTrusted(&b.Deliveries[waiting], day)                  // trusted_carrier.go
 		}
 		if c.broken == breakShort && minute == c.minute {
 			// The source ran short: its people know from when it would have gone.
@@ -804,7 +822,7 @@ func (b *Town) unload(carrier, item string) {
 func (b *Town) wentWithout(floor, goods string, day int64) {
 	from := ""
 	if bz := b.chainCustomer(floor); bz != nil {
-		if s, _, ok := b.supplierOf(bz); ok {
+		if s, _, ok := b.supplierOn(bz, day); ok {
 			from = s.floor
 		}
 	}
@@ -812,6 +830,9 @@ func (b *Town) wentWithout(floor, goods string, day int64) {
 		return
 	}
 	b.Shortages = append(b.Shortages, Shortage{Floor: floor, Day: day, Goods: goods, Other: from})
+	if bz := b.businessOn(floor); bz != nil {
+		b.wipeMenu(bz, day) // dining.go
+	}
 	if floor == b.InteriorID {
 		b.WorkplaceWentWithout = day // Tomorrow it has nothing to send on.
 	}
@@ -823,6 +844,9 @@ func (b *Town) wentWithout(floor, goods string, day int64) {
 // have come on a good day.
 func (b *Town) shortageWords(id string) (string, bool) {
 	if words, ok := b.postRoundWords(id); ok { // post_round.go
+		return words, true
+	}
+	if words, ok := b.yardWords(id); ok { // goods_yard.go
 		return words, true
 	}
 	day := townDay(b.now)
@@ -841,9 +865,10 @@ func (b *Town) shortageWords(id string) (string, bool) {
 			continue
 		}
 		for _, c := range b.supplyChainsOn(day) {
-			if c.customer.FloorID == d.To && b.worksOn(id, c.supplier.floor) {
-				vars := map[string]string{"goods": c.goods, "place": b.placeName(d.To)}
-				return b.fillPhrase("chain-waiting", "The "+c.goods+" for "+vars["place"]+" is waiting to go.", vars), true
+			if c.customer.FloorID == d.To && b.worksOn(id, cmp.Or(d.From, c.supplier.floor)) {
+				goods := b.Entities[d.Item].Name
+				vars := map[string]string{"goods": goods, "place": b.placeName(d.To)}
+				return b.fillPhrase("chain-waiting", "The "+goods+" for "+vars["place"]+" is waiting to go.", vars), true
 			}
 		}
 	}

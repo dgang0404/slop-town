@@ -331,7 +331,7 @@ func (b *Town) validTown() error {
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		e := b.Entities[id]
-		if e.Kind != Actor || !plainText(e.Name, 81) || names[e.Name] || (e.Outgoing != seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))+e.Grown && !b.isGiven(id)) {
+		if e.Kind != Actor || !plainText(e.Name, 81) || names[e.Name] || (e.Outgoing != seededOutgoing(seededSample(b.Seed, "confidence/"+id, 0))+e.Grown && !b.isGiven(id) && !b.livedBefore(id)) {
 			return fmt.Errorf("invalid resident %q", id)
 		}
 		names[e.Name] = true
@@ -361,7 +361,7 @@ func (b *Town) validTown() error {
 				if len(h.Members) != 0 {
 					return fmt.Errorf("occupied vacant home")
 				}
-			} else if len(h.Members) == 1 || !slices.IsSortedFunc(members, b.byTownsfolkNumber) || members[0] != id {
+			} else if len(h.Members) == 1 || !b.livedIn(&h) && (!slices.IsSortedFunc(members, b.byTownsfolkNumber) || members[0] != id) {
 				return fmt.Errorf("invalid household for %q", id)
 			}
 			if err := b.validHousehold(members); !h.Vacant && err != nil {
@@ -380,7 +380,7 @@ func (b *Town) validTown() error {
 		for _, m := range h.household() {
 			lives[m]++
 		}
-		if h.Kind != kind || !(b.isTownsfolk(id) || cast) || h.FloorID != id+"-home" || h.Host != "" || h.Reason != "" || len(h.Cells) != roomHeight {
+		if h.Kind != kind || !(b.townsperson(id) || cast) || h.FloorID != id+"-home" && !b.livedIn(&h) || h.Host != "" || h.Reason != "" || len(h.Cells) != roomHeight {
 			return fmt.Errorf("invalid home for %q", id)
 		}
 		for y, line := range homeStyles[kind].plan {
@@ -401,7 +401,7 @@ func (b *Town) validTown() error {
 		}
 	}
 	for n := 1; n <= b.townsfolkCount(); n++ {
-		if lives[b.TownsfolkID(n)] != 1 {
+		if id := b.TownsfolkID(n); lives[id] != 1 && !b.livedBefore(id) {
 			return fmt.Errorf("%q needs exactly one home", b.TownsfolkID(n))
 		}
 	}

@@ -98,6 +98,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		climatePick = choice
 		return nil
 	})
+	rowdy := flags.String("rowdiness", "", "how rough a new town is, with the brawler's pack: calm, rowdy or wild; rowdy if not given")
 	var regionPick string
 	flags.Func("region", "a new town's region: "+strings.Join(simulation.Regions(), " or ")+"; the seed picks if not given", func(choice string) error {
 		if !slices.Contains(simulation.Regions(), choice) {
@@ -166,6 +167,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	setup.Era, setup.Setting = splitEra(eraPick) // era_climate.go
 	setup.Region, setup.RegionPlaces = regionPick, lexicon.RegionPlaces
+	setup.Rowdiness = *rowdy
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)
 		if err != nil {
@@ -281,7 +283,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	}
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
-		picks := newGamePicks{seed: *seed, era: eraPick, climate: climatePick, region: regionPick, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
+		picks := newGamePicks{seed: *seed, era: eraPick, climate: climatePick, region: regionPick, rowdy: *rowdy, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
 		*seed, session.firstLine, err = picks.newGame(scope, session.input, stdout, *echo) // The new-game menu (new_game.go), then the preview.
 		session.figurePick = picks.figure                                                  // Kept in the save once it's there (figure.go).
 		if errors.Is(err, errLeft) {
@@ -393,7 +395,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		stdout = withReleased(stdout)
 	}
 	if *path != "" {
-		session.activeSave = path
+		session.activeSave, session.mornings = path, &morningSeen{}
 		session.openSlot = func(dest string) (simulation.Scene, error) {
 			// Check the saved timeline before opening. A missing slot must never
 			// create a new timeline, even if a similarly named file exists.
@@ -402,7 +404,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 				return simulation.Scene{}, err
 			}
 			here := session.liveTown()
-			if saved == nil || here == nil || saved.Seed != here.Seed || saved.Difficulty != here.Difficulty || saved.Town != here.Town || saved.Population != here.Population {
+			if !sameGame(saved, here) {
 				return simulation.Scene{}, errors.New("that copy belongs to another game")
 			}
 			next, err := storage.OpenTownSceneWithSetup(dest, scope, *seed, player, setup)
@@ -467,6 +469,9 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 			session.flushNotices()
 			fmt.Fprintln(stdout, turn.StoryPull) // The town's story pulling the player (pull.go).
 		}
+		if !turn.Repeated && !turn.ContinueWalk {
+			session.keepMorning(stdout, turn.Scene, cmd.Action == simulation.ActionSleep) // mornings.go
+		}
 		return turn.Result, nil
 	}
 	if page != nil {
@@ -489,7 +494,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		switch action {
 		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch, simulation.ActionBugs, simulation.ActionToilet, simulation.ActionWork, simulation.ActionEmerge, simulation.ActionShout, simulation.ActionJoinLaw, simulation.ActionTurnBack, simulation.ActionRefuse, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionSleep, simulation.ActionNap:
 			count = 1
-		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive:
+		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive, simulation.ActionGift, simulation.ActionSell:
 			count = 3
 		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionGreet, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto, simulation.ActionTravel, simulation.ActionUse, simulation.ActionRead, simulation.ActionEat, simulation.ActionAttack, simulation.ActionArrest, simulation.ActionTrain, simulation.ActionBuy, simulation.ActionBorrow, simulation.ActionRepay:
 		default:
@@ -505,10 +510,14 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 			args.Direction = simulation.Direction(words[1])
 		} else if count > 1 {
 			args.Target = words[1]
-			if action == simulation.ActionPut || action == simulation.ActionGive {
+			if action == simulation.ActionPut || action == simulation.ActionGive || action == simulation.ActionGift {
 				args.Container = words[2]
 			} else if action == simulation.ActionPost {
 				args.Body = words[2]
+				if !typedWords && ownTyped(action, args) {
+					fmt.Fprintln(stderr, errTypedWords)
+					return 2
+				}
 			}
 		}
 		result, err := session.execute(townCommand{Proposal: simulation.Proposal{Action: action, Args: args, ByName: args.Target != ""}})

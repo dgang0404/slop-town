@@ -125,7 +125,7 @@ func (b *Town) admit(id string, tick int64) {
 	if e.WardUntil != 0 {
 		return
 	}
-	e.WardUntil = tick + b.minutesOf(id, seededNumber{"ward rest", 55, 85})
+	e.WardUntil, e.Sinking = tick+b.minutesOf(id, seededNumber{"ward rest", 55, 85}), nil // In time (brawl_dying.go).
 	b.Entities[id] = e
 	b.Ward = append(slices.Clip(b.Ward), id)
 }
@@ -331,12 +331,16 @@ func (b *Town) wardHelp(id string, e SpatialEntity, tick int64) {
 		if b.escort(id) != "" {
 			return
 		}
+		hurry := 0
+		if e.Sinking != nil {
+			hurry = urgent
+		}
 		for _, who := range b.idsOfKind(Actor) {
 			w := b.Entities[who]
 			if who == b.playerID() || !inReach(w.Placement.Cell, e.Placement.Cell) || !w.aware() || w.HelpingToWard != "" || !b.freeForService(who) || w.WardUntil != 0 {
 				continue
 			}
-			if !b.isOfficer(who) && (b.strengthNow(w) < focusedLevel || b.serviceShift(who) != nil || !b.check("ward/help/"+who+"/"+id, uint64(e.HurtTick), b.rangeFor("ward/help/"+who, 7, 13), modifier(w.Warm), modifier(w.Strength))) {
+			if !b.isOfficer(who) && (b.strengthNow(w) < focusedLevel || b.serviceShift(who) != nil || !b.check("ward/help/"+who+"/"+id, uint64(e.HurtTick), b.rangeFor("ward/help/"+who, 7, 13), modifier(w.Warm), modifier(w.Strength), hurry)) {
 				continue
 			}
 			w.HelpingToWard = id

@@ -263,3 +263,17 @@ INSERT INTO task_moment VALUES
  ('arcade','watch',1,'A child is shaking a cabinet that has kept their coin.','go over and free it','tell them to stop','The coin drops, and the game starts with a cheer.','They kick it instead.'),
  ('arcade','watch',2,'One machine has gone quiet, its lights still on.','open the back and look','put an out-of-order card on it','A loose wire, pushed home. It hums again.','Nobody plays the card''s side of the room all afternoon.'),
  ('arcade','watch',3,'Two regulars are getting loud over whose go it is.','offer them a game each, one after the other','leave them to it','They take turns, grumbling and grinning.','One storms out, and doesn''t come back for a week.');
+
+-- One of their own for each apprentice's work (roles.sql); the rest are any
+-- carrier's or watcher's.
+INSERT INTO task_moment VALUES
+ ('tailor','carry',1,'A gust gets under the paper.','turn your back to the wind','hold on tighter','Not a crease in any of it.','A shirt gets as far as the lamp post.'),
+ ('cobbler','carry',1,'Two pairs are the same but for the size.','chalk the names on the soles','tell them apart by eye','Everyone gets their own.','Somebody rings the bell an hour later, walking oddly.'),
+ ('watchmaker','watch',1,'One clock is a minute ahead of the rest.','wait and see if it gains again','put them all forward','It was only nudged, and now it''s right.','Now they''re all a minute ahead.'),
+ ('smithy','carry',1,'The fire''s dropping, and the heap is across the yard.','bring small pieces first','bring the biggest lumps','It catches at once.','They sit there and smoke.'),
+ ('carpenter','carry',1,'The long one won''t go round the corner.','stand it on its end','push','It goes round like a dancer.','It goes round. The lamp doesn''t.'),
+ ('milliner','carry',1,'You can''t see over the top box.','make two trips of it','count your steps','It takes twice as long, and nothing falls.','You''d counted the kerb wrong.'),
+ ('photographer','carry',1,'One of them is still damp.','carry it on top, by the edges','slide it in with the rest','It''s dry by the time you''re there.','It arrives with another one stuck to it.'),
+ ('locksmith','carry',1,'There are two keys on one ring, and they don''t match.','try them both before you go','hand over the ring as it is','One was for next door, and now both work.','They''re locked out by teatime.'),
+ ('upholsterer','carry',1,'It''s starting to spit with rain.','wait under the awning','make a run for it','It passes in five minutes.','It doesn''t pass, and the seat''s soaked.'),
+ ('bindery','carry',1,'One of them falls open at a letter somebody''s left in.','shut it and hand it over with the book','read a bit','They go pink, and thank you very much.','They can tell.');

@@ -172,7 +172,7 @@ func (b *Town) hiker(id string) bool {
 
 func (b *Town) hikeKeenness(id string) int {
 	e := b.Entities[id]
-	return b.rangeFor("hike/keen/"+id, 1, 10) + modifier(e.Strength) + modifier(e.Curious) + e.EnduranceBouts
+	return b.rangeFor("hike/keen/"+id, 1, 10) + modifier(e.Strength) + modifier(e.Curious) + e.fitness()
 }
 
 const (

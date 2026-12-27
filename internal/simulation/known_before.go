@@ -77,12 +77,12 @@ func (b *Town) validKnownBefore(id string, e SpatialEntity) error {
 		return nil
 	}
 	player := url.PathEscape(b.WorldID) + "/player"
-	if e.Kind != Actor || len(e.KnownBefore) == 0 || !slices.IsSorted(e.KnownBefore) || (id != player && !b.knownOnStart(id)) {
+	if e.Kind != Actor || len(e.KnownBefore) == 0 || !slices.IsSorted(e.KnownBefore) || (id != player && !b.knownOnStart(id) && len(b.Lives) == 0) {
 		return fmt.Errorf("invalid history in town for %q", id)
 	}
 	for i, other := range e.KnownBefore {
 		if other == id || b.Entities[other].Kind != Actor || (i > 0 && e.KnownBefore[i-1] == other) ||
-			(id == player && !b.knownOnStart(other)) || (id != player && other != player) {
+			(id == player && !b.knownOnStart(other) && len(b.Lives) == 0) || (id != player && other != player) {
 			return fmt.Errorf("invalid history in town for %q", id)
 		}
 	}

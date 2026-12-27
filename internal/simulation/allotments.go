@@ -12,21 +12,47 @@ import "slices"
 // big town has them as one more place on its street, kept by a grown-up
 // with no other work. They're where its people garden.
 
-const allotmentsKind = "allotments"
+const (
+	allotmentsKind = "allotments"
+	greenhouseKind = "greenhouse" // Benches under glass, where crops grow out of their season (greenhouse.sql).
+)
 
-// addAllotments opens the allotments in a big town, with the first grown-up
-// still free as the secretary. A town whose
-// places the player chose keeps to its number.
-func (b *Town) addAllotments(chosen int, kinds []BusinessKind, free []int) error {
+// ownPlotKind is whether a kind of place is one where people grow their own.
+func ownPlotKind(kind string) bool { return kind == allotmentsKind || kind == greenhouseKind }
+
+// addOwnPlots opens the allotments, the greenhouse and then the goods yard
+// (goods_yard.go) in a big town, and a dining room if it has one (dining.go),
+// each kept by the next grown-up still free. A town whose places the player
+// chose keeps to its number.
+func (b *Town) addOwnPlots(chosen int, kinds []BusinessKind, free []int) error {
+	added := []string{allotmentsKind, greenhouseKind, goodsYardKind, villageHallKind, bathsKind, observatoryKind, iceParlourKind, townInnKind}
+	if chosen < 0 { // dining.go
+		if room := b.diningChoice(kinds); diningRoomKind(room) {
+			added = append(added, room)
+		}
+	}
+	for i, kind := range added {
+		if err := b.addOwnPlot(kind, chosen, kinds, free[min(i, len(free)):]); err != nil {
+			return err
+		}
+	}
+	if last := max(len(added), len(free)-1); last <= len(free) { // The last is left for the gym.
+		if err := b.addTeachers(chosen, kinds, free[min(len(added), len(free)):last]); err != nil { // teaching_places.go
+			return err
+		}
+	}
+	return b.addGym(chosen, kinds, free[min(len(added), len(free)):]) // brawl_gym.go
+}
+
+func (b *Town) addOwnPlot(kind string, chosen int, kinds []BusinessKind, free []int) error {
 	if chosen >= 0 || !b.sized() || !b.bigTown() || len(free) == 0 ||
-		slices.ContainsFunc(b.Businesses, func(z Business) bool { return z.Kind == allotmentsKind }) {
+		slices.ContainsFunc(b.Businesses, func(z Business) bool { return z.Kind == kind }) {
 		return nil
 	}
-	i := slices.IndexFunc(kinds, func(k BusinessKind) bool { return k.ID == allotmentsKind })
-	if i < 0 {
+	if !slices.ContainsFunc(kinds, func(k BusinessKind) bool { return k.ID == kind }) {
 		return nil // Not in this setting.
 	}
-	bz := Business{Kind: allotmentsKind, FloorID: b.shopFloorID(len(b.Businesses), allotmentsKind), Worker: b.TownsfolkID(free[0])}
+	bz := Business{Kind: kind, FloorID: b.shopFloorID(len(b.Businesses), kind), Worker: b.TownsfolkID(free[0])}
 	cells, marks, err := b.shopFloor(bz.FloorID)
 	if err != nil {
 		return err

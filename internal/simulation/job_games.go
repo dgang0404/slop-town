@@ -631,7 +631,7 @@ func (b *Town) jobGameBoard(viewer string) *GameBoard {
 		return nil
 	}
 	key := jobGameKey(viewer, q)
-	board := &GameBoard{Game: "job-" + g.Kind, Title: b.lineAt("job-game-title-"+g.Kind, jobGameTitles[g.Kind], nil, wordMoment{person: viewer, key: "title"})}
+	board := &GameBoard{Game: "job-" + g.Kind, Job: b.jobBoard(viewer), Title: b.lineAt("job-game-title-"+g.Kind, jobGameTitles[g.Kind], nil, wordMoment{person: viewer, key: "title"})}
 	switch g.Kind {
 	case "keeping":
 		low, high, order := b.jobHoles(key, *g)

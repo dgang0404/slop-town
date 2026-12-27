@@ -132,7 +132,11 @@ func (b *Town) councilTurn(scope Scope, id string, tick int64, planned spatialEf
 	if h == nil || b.isChild(id) || !b.meetingDay(townDay(tick)) || !b.meetingGoer(id, townDay(tick)) {
 		return planned
 	}
-	if m < -20 || !on && m >= 0 || b.Meeting != nil && b.Meeting.Over && b.Meeting.Day == townDay(tick) {
+	lead := int64(20)
+	if home := b.homeOf(id); home != nil {
+		lead = max(lead, int64(b.streetSteps(home.Outside, h.Outside)+10)) // From the far end of town, sooner.
+	}
+	if m < -lead || !on && m >= 0 || b.Meeting != nil && b.Meeting.Over && b.Meeting.Day == townDay(tick) {
 		return planned // Not yet time to set off, or it's over.
 	}
 	if b.Entities[id].WalkWith != nil || !b.footballFree(id, tick) {

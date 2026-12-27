@@ -61,7 +61,7 @@ func TestSlotsOnAndOff(t *testing.T) {
 	if strings.Count(after, "{") < 5 || strings.Count(after, "{") != strings.Count(after, "}") {
 		t.Fatalf("hardly any slots:\n%s", after)
 	}
-	_, want, _ := strings.Cut(plain, "leave.\n")
+	_, want, _ := strings.Cut(plain, "as you go.\n")
 	if bare := strings.NewReplacer("{", "", "}", "").Replace(after); !strings.HasSuffix(strings.TrimSpace(want), strings.TrimSpace(bare)) && !strings.Contains(strings.TrimSpace(want), strings.TrimSpace(bare)) {
 		t.Fatalf("the words changed:\n%s\nwithout:\n%s", bare, want)
 	}

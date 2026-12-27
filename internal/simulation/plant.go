@@ -198,6 +198,6 @@ func (b *Town) plantConditionAppearance(condition PlantCondition, name string) (
 	}
 }
 
-func (b *Town) spatialEntityAppearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
-	return b.catalogEntityAppearance(e, regrowth)
+func (b *Town) spatialEntityAppearance(id string, e SpatialEntity, regrowth bool) (label, glyph, state string) {
+	return b.catalogEntityAppearance(id, e, regrowth)
 }

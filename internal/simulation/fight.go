@@ -82,7 +82,7 @@ func woundWord(hurt int) string {
 func atLeastOne(n int) int { return max(n, 1) }
 
 // attack is one blow at someone within reach.
-func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spatialEffect, *actionFailure) {
+func (b *Town) attack(view Observation, actor SpatialEntity, target string, heavy bool) (spatialEffect, *actionFailure) {
 	them := b.Entities[target]
 	if target == view.ObserverID || them.Kind != Actor {
 		return spatialEffect{}, b.invalidRequest("fail-attack-who", "You can only attack a person.")
@@ -92,8 +92,17 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spa
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-attack-down", capitalize(name)+" is down already.")
 	}
 	at, there := actor.Placement.Cell, them.Placement.Cell
-	if !view.hasTarget(target) || at.FloorID != there.FloorID || !inReach(at, there) {
+	if !view.hasTarget(target) || at.FloorID != there.FloorID || !inReach(at, there) && !b.shoots(view.ObserverID, target) {
 		return spatialEffect{}, b.walkOverFirst(view, target)
+	}
+	if b.flying(target) != b.flying(view.ObserverID) && !b.shoots(view.ObserverID, target) { // brawl_magic.go
+		if b.flying(target) {
+			return spatialEffect{}, &actionFailure{"target_unavailable", fillVars(b.packLine("fail-attack-flying", "{Name} is up in the air, out of your reach. Cast at them, or wait for them to come down."), map[string]string{"Name": capitalize(name)})}
+		}
+		return spatialEffect{}, &actionFailure{"target_unavailable", b.packLine("fail-attack-from-air", "You're up in the air. Cast from here, or land first.")}
+	}
+	if b.brawls() {
+		return b.brawlAttack(view.ObserverID, actor, target, heavy), nil // brawl.go
 	}
 	roll := 1 + int(seededSample(b.Seed, "attack/"+view.ObserverID+"/"+target, uint64(b.now))%20)
 	defence := 8 + (atLeastOne(them.Coordination)+atLeastOne(them.Perception))/4
@@ -152,6 +161,9 @@ func (b *Town) officerSeenMessage(e Event) string {
 // struckMessage is a blow at the player, as they feel it.
 func (b *Town) struckMessage(e Event) string {
 	name := capitalize(b.theName(e.ActorID))
+	if e.Payload.Blow != nil {
+		return b.blowTold(*e.Payload.Blow, e.ActorID, "you", int(e.Payload.Delta), b.before(e))
+	}
 	if e.Payload.Delta == 0 {
 		return b.fillPhrase("fight-missed-you", name+" swings at you and misses.", map[string]string{"Name": name})
 	}
@@ -162,6 +174,9 @@ func (b *Town) struckMessage(e Event) string {
 func (b *Town) seenFightMessage(e Event) string {
 	who, whom := capitalize(b.theName(e.ActorID)), b.theName(e.Payload.Target)
 	vars := map[string]string{"Name": who, "name": whom}
+	if e.Payload.Blow != nil {
+		return b.blowTold(*e.Payload.Blow, e.ActorID, e.Payload.Target, int(e.Payload.Delta), b.before(e))
+	}
 	if e.Payload.Delta == 0 {
 		return b.fillPhrase("fight-seen-miss", who+" swings at "+whom+" and misses.", vars)
 	}
@@ -176,8 +191,14 @@ func (b *Town) struck(event Event) {
 	}
 	victim, attacker := event.Payload.Target, event.ActorID
 	e := b.Entities[victim]
-	if event.Payload.Delta > 0 {
-		e.Hurt, e.HurtTick = min(e.Hurt+int(event.Payload.Delta), mostHurt), event.Tick
+	wasDown := e.down()
+	if event.Payload.Delta > 0 || event.Payload.Blow != nil && event.Payload.Blow.Shield+event.Payload.Blow.Beside > 0 {
+		if event.Payload.Blow != nil {
+			b.takeBlow(victim, &e, int(event.Payload.Delta), *event.Payload.Blow, event.Tick) // brawl.go
+		} else {
+			e.Hurt = min(e.Hurt+int(event.Payload.Delta), mostHurt)
+		}
+		e.HurtTick = event.Tick
 	}
 	b.irritate(&e, victim, 2)
 	b.Entities[victim] = e
@@ -193,11 +214,17 @@ func (b *Town) struck(event Event) {
 	b.reactToFight(victim, attacker, victim, event.Tick)
 	if e.down() {
 		b.Reactions = slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == victim })
+		if !wasDown {
+			b.sink(victim, attacker, event.Tick) // brawl_dying.go
+		}
 	}
 }
 
 // harmRecorded is the wounds a blow did, kept in a sized town.
 func (b *Town) harmRecorded(event Event) int {
+	if event.Payload.Blow != nil && event.Payload.Delta > 0 { // The brawler's health, as the town's wounds.
+		return max(1, int(event.Payload.Delta)*downAt/b.mostHealth())
+	}
 	return int(event.Payload.Delta)
 }
 
@@ -229,8 +256,10 @@ func (b *Town) witnessFight(event Event) {
 		if event.Payload.Delta > 0 {
 			b.appendSighting(id, entry) // A swing that missed isn't worth telling.
 		}
-		b.trustLess(id, attacker, 1)
-		b.coolTo(id, attacker)
+		if !b.standsUpFor(id, attacker, victim) { // Nobody thinks less of the one they're defending for hitting back.
+			b.trustLess(id, attacker, 1)
+			b.coolTo(id, attacker)
+		}
 		b.reactToFight(id, attacker, victim, event.Tick)
 	}
 }
@@ -280,6 +309,9 @@ func (b *Town) reactToFight(id, attacker, victim string, tick int64) {
 		}
 		return
 	}
+	if b.standsUpFor(id, attacker, victim) {
+		return // They're already standing up for this one, who has only hit back.
+	}
 	e := b.Entities[id]
 	nudge := int(seededSample(b.Seed, "react/"+id+"/"+attacker, uint64(tick))%4) - 1 // -1 to 2: no two alike.
 	strong := b.strengthNow(e)+nudge >= b.strengthNow(b.Entities[attacker])
@@ -287,6 +319,8 @@ func (b *Town) reactToFight(id, attacker, victim string, tick int64) {
 	switch {
 	case id == victim && (strong || e.Warm+nudge <= 3):
 		how = stepIn // Hit back.
+	case id != victim && b.sameGang(id, victim) && !b.sameGang(id, attacker):
+		how = stepIn // Their own (brawl_gangs.go).
 	case id != victim && (b.isFamily(id, victim) || b.likes(id, victim)) && strong:
 		how = stepIn
 	case id != victim && e.Strength+nudge >= 8 && e.Warm >= 6:
@@ -296,6 +330,13 @@ func (b *Town) reactToFight(id, attacker, victim string, tick int64) {
 	}
 	b.Reactions = append(slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == id }),
 		Reaction{Who: id, Attacker: attacker, Victim: victim, How: how, Since: tick})
+}
+
+// standsUpFor reports whether someone has stepped in on one side of a fight.
+func (b *Town) standsUpFor(id, whom, against string) bool {
+	return slices.ContainsFunc(b.Reactions, func(r Reaction) bool {
+		return r.Who == id && r.How == stepIn && r.Attacker == against && r.Victim == whom
+	})
 }
 
 // endReaction takes someone's reaction off.
@@ -328,10 +369,19 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		case b.homeAt(at) != nil || b.businessAt(at) != nil:
 			return act(Proposal{Action: ActionGoOut}), true
 		}
+		if power, ok := b.escapeMove(id, home.Outside); ok {
+			if effect := act(power); effect.kind != "" {
+				return effect, true // brawl_magic.go
+			}
+		}
 		return act(Proposal{Action: ActionGoHome}), true
 	}
 	foe := r.Attacker
 	them := b.Entities[foe]
+	if them.down() && b.robs(id, foe) {
+		b.endReaction(id)
+		return act(Proposal{Action: ActionRob, Args: ActionArgs{Target: foe}}), true // brawl_town.go
+	}
 	if them.down() || !them.aware() && foe != b.playerID() || them.Placement.Cell.FloorID != at.FloorID {
 		b.endReaction(id)
 		return spatialEffect{}, false
@@ -340,7 +390,27 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		b.endReaction(id) // They've stopped: so does this one.
 		return spatialEffect{}, false
 	}
+	if cast, ok := b.castMove(id, foe, false); ok && !inReach(at, them.Placement.Cell) {
+		if effect := act(cast); effect.kind != "" {
+			return effect, true // From where they stand, if they can see them (brawl_magic.go).
+		}
+	}
+	if !inReach(at, them.Placement.Cell) { // brawl_arms.go
+		if a, ok := armOf(b.Entities[b.carriesArm(id)].wareName()); ok && a.far && b.brawls() {
+			if ready, ok := b.armsMove(id); ok {
+				return act(ready), true
+			}
+		}
+		if b.shoots(id, foe) {
+			if effect := act(Proposal{Action: ActionAttack, Args: ActionArgs{Target: foe}}); effect.kind != "" {
+				return effect, true
+			}
+		}
+	}
 	if inReach(at, them.Placement.Cell) {
+		if b.brawls() {
+			return act(b.brawlMove(id, foe)), true // brawl.go
+		}
 		return act(Proposal{Action: ActionAttack, Args: ActionArgs{Target: foe}}), true
 	}
 	goal := them.Placement.Cell
@@ -363,10 +433,13 @@ func (b *Town) stillFighting(id string, tick int64) bool {
 
 // heal takes a step off wounds about two hours old.
 func (b *Town) heal(tick int64) {
-	b.letDeedGo(tick)  // rewind.go
-	b.mysteryLaw(tick) // mystery_law.go
+	b.letDeedGo(tick)     // rewind.go
+	b.sinkAway(tick)      // brawl_dying.go
+	b.sendBearers(tick)   // For the dead (laying_out.go).
+	b.answerKilling(tick) // brawl_dying.go
+	b.mysteryLaw(tick)    // mystery_law.go
 	for id, e := range b.Entities {
-		if e.Hurt > 0 && tick-e.HurtTick >= b.minutesOf(id, healEvery) {
+		if e.Hurt > 0 && e.Sinking == nil && tick-e.HurtTick >= b.minutesOf(id, healEvery) {
 			e.Hurt, e.HurtTick = e.Hurt-1, tick
 			b.Entities[id] = e
 		}
@@ -418,6 +491,12 @@ func (b *Town) validFightSighting(owner string, e NotebookEntry) error {
 // validFights checks wounds, the fights remembered and the reactions to them.
 func (b *Town) validFights() error {
 	for id, e := range b.Entities {
+		if err := b.validSinking(id, e); err != nil { // brawl_dying.go
+			return err
+		}
+		if err := b.validFighter(id, e); err != nil {
+			return err
+		}
 		if e.Hurt != 0 && (e.Kind != Actor || e.Hurt < 0 || e.Hurt > mostHurt) || e.HurtTick < 0 {
 			return fmt.Errorf("invalid wounds for %q", id)
 		}

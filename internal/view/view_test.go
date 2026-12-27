@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
@@ -57,7 +58,7 @@ func TestVillageViewAndTurns(t *testing.T) {
 			t.Fatal(err)
 		}
 		scene, err := reference.Scene(player)
-		if err != nil || got.Clock != scene.Clock || got.TimeOfDay != scene.TimeOfDay {
+		if err != nil || got.Clock != scene.Clock || got.TimeOfDay != scene.TimeOfDay || got.AboutYou != scene.You || got.Weather != scene.Self.Weather {
 			t.Fatalf("page clock %q %q, scene %q %q (%v)", got.Clock, got.TimeOfDay, scene.Clock, scene.TimeOfDay, err)
 		}
 		if !reflect.DeepEqual(got.SquareView, squares) || got.Text != ShortText(scene, true) {
@@ -210,4 +211,33 @@ func TestNoMenuFromHardUp(t *testing.T) {
 			t.Fatal(level, err, got.NoMenu)
 		}
 	}
+}
+
+// An open page hears that the game is over before the server stops, and a
+// game with no page open doesn't wait.
+func TestAnOpenPageHearsTheEnd(t *testing.T) {
+	t.Parallel()
+	term := NewTerminal()
+	start := time.Now()
+	term.End()
+	if time.Since(start) > time.Second {
+		t.Fatal("waited for nobody")
+	}
+	term = NewTerminal()
+	page := term.handler(http.NotFoundHandler())
+	look := func() string {
+		w := httptest.NewRecorder()
+		page.ServeHTTP(w, httptest.NewRequest("GET", "/terminal?after=0", nil))
+		return w.Body.String()
+	}
+	if strings.Contains(look(), "over") {
+		t.Fatal("over already")
+	}
+	ended := make(chan struct{})
+	go func() { term.End(); close(ended) }()
+	<-term.Done
+	if !strings.Contains(look(), `"over":true`) {
+		t.Fatal("the page wasn't told")
+	}
+	<-ended
 }

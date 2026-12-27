@@ -13,7 +13,7 @@ import (
 // The ways are the ones the work menu offers (main_menu.go's workNotes).
 
 // statWords are the stats as the new-game menu names them (you_menu.go).
-var statWords = map[string]string{"strength": "Strength", "intellect": "Learning", "charm": "Charm",
+var statWords = map[string]string{"strength": "Strength", "walking": "Walking", "intellect": "Learning", "charm": "Charm",
 	"coordination": "Deft hands", "perception": "Eyes and ears", "endurance": "Time with people"}
 
 // jobExplanation is a job's work and how a shift of it plays, in a few lines.

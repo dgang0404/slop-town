@@ -22,8 +22,25 @@ func TestWaitsPassPeopleYouKnow(t *testing.T) {
 			at := b.streetEnd()
 			moveTo(b, player, Placement{Cell: at})
 			far, beside := at, at
-			far.Y -= 6
-			beside.Y--
+			for y := range at.Y { // Squares of the street, however it bends: one next to them, and one some way off.
+				for x := range 2 * (at.X + 1) {
+					switch c := (CellPosition{FloorID: at.FloorID, X: x, Y: y}); {
+					case !b.isFloorCell(c) || b.building(c) != "":
+					case manhattanDistance(c, at) == 1:
+						beside = c
+					case manhattanDistance(c, at) == 6:
+						far = c
+					}
+				}
+			}
+			for _, dir := range []Direction{North, East, South, West} {
+				if c, ok := at.neighbor(dir); beside == at && ok && b.isFloorCell(c) {
+					beside = c
+				}
+			}
+			if beside == at || far == at {
+				t.Fatal("nowhere to stand", at, beside, far)
+			}
 			moveTo(b, someone, Placement{Cell: beside})
 			before := *b
 			before.Entities = maps.Clone(b.Entities)

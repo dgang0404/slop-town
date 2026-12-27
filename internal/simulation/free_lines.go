@@ -69,6 +69,26 @@ func (b *Town) FreeLinesLeft(id string) int {
 	return max(b.freeLinesToday(id)-used, 0)
 }
 
+// bonded reports whether two people have a bond: friends or closer, each for
+// the other, a couple, or family who haven't fallen out for good. Knowing a
+// face, or having someone's address or number, isn't one (owner, 27 December
+// 2026: "u have to have a bond").
+func (b *Town) bonded(id, other string) bool {
+	if b.bondAdds(id, other) > 0 { // brawl_beside.go
+		return true
+	}
+	return b.isFamily(id, other) && !b.Entities[id].Bonds[other].Estranged && !b.Entities[other].Bonds[id].Estranged
+}
+
+// FreeLinesFor is how many free lines someone has left today for this
+// person: none without a bond.
+func (b *Town) FreeLinesFor(id, listener string) int {
+	if !b.bonded(id, listener) {
+		return 0
+	}
+	return b.FreeLinesLeft(id)
+}
+
 // freeLinesToday is a seeded 0 or 1, and one more each for a strong mood,
 // an outgoing nature (as they are now) and something that has stirred them.
 func (b *Town) freeLinesToday(id string) int {
@@ -158,6 +178,12 @@ func (b *Town) freeLine(view Observation, listener string, line SpeechLine, said
 	}
 	if b.FreeLinesLeft(speaker) <= 0 {
 		return spatialEffect{}, b.actionFail("line_unavailable", "fail-no-free-line", "You've no words of your own left in you today; choose a line instead.")
+	}
+	if why := b.mayNotType(said); why != "" { // typed_words.go; before it's said, and it doesn't use the line up.
+		return spatialEffect{}, &actionFailure{code: "line_unavailable", message: why}
+	}
+	if b.ContentVersion >= typedWordsVersion && !b.bonded(speaker, listener) {
+		return spatialEffect{}, b.actionFail("line_unavailable", "fail-free-line-bond", "You don't know each other well enough for that yet. Choose a line instead.")
 	}
 	if !b.canTalk(view, listener) || b.famished(speaker) {
 		return spatialEffect{}, b.lineUnavailable()

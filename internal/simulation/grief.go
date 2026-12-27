@@ -123,15 +123,14 @@ func (b *Town) shortName(dead string) string {
 }
 
 // callingDay is the town day the bereaved are called on: the day after the death.
-func (b *Town) callingDay() int64 {
-	return townDay(b.Mystery.CrimeTick) + 1
+func (b *Town) callingDay(p Passing) int64 {
+	return townDay(p.CrimeTick) + 1
 }
 
 // callingStart is the minute this townsperson means to call on the
 // bereaved, or -1 if they won't.
-func (b *Town) callingStart(id string) int64 {
-	m := b.Mystery
-	if !b.hasGrief() || m == nil || !m.Done || !b.isTownsfolk(id) || id == m.Victim || b.mourns(id) != "" || b.Entities[id].Dead {
+func (b *Town) callingStart(id string, m Passing) int64 {
+	if !b.hasGrief() || !m.Done || !b.isTownsfolk(id) || id == m.Victim || !b.ofMystery(m) && id == m.By || b.mournsFor(id, m.Victim) || b.Entities[id].Dead {
 		return -1
 	}
 	chance := uint64(10) // In a hundred.
@@ -142,10 +141,10 @@ func (b *Town) callingStart(id string) int64 {
 		chance = 40
 	}
 	chance += uint64(8 * b.Entities[id].Loss.level(softened))
-	if !b.chance("grief/call/"+id, 0, uint64(100), int64(chance)) {
+	if !b.chance(b.passingKey(m, "grief/call/"+id), 0, uint64(100), int64(chance)) {
 		return -1
 	}
-	return 10*60 + int64(seededSample(b.Seed, "grief/call-time/"+id, 0)%(6*60)) // Between 10:00 and 16:00.
+	return 10*60 + int64(seededSample(b.Seed, b.passingKey(m, "grief/call-time/"+id), 0)%(6*60)) // Between 10:00 and 16:00.
 }
 
 // callOn is the grieving person this townsperson would offer sympathy to
@@ -155,13 +154,19 @@ func (b *Town) callingStart(id string) int64 {
 // them, nobody in the family has had it from them, and they haven't given up
 // looking today.
 func (b *Town) callOn(id string, tick int64) string {
-	if b.Mystery == nil {
-		return ""
+	for _, p := range b.passings() {
+		if to := b.callOnFor(p, id, tick); to != "" {
+			return to
+		}
 	}
-	start := b.callingStart(id)
-	if townDay(tick) != b.callingDay() && b.nextCaller(townDay(tick)) == id { // Their day to look in (funeral_chain.go).
+	return ""
+}
+
+func (b *Town) callOnFor(m Passing, id string, tick int64) string {
+	start := b.callingStart(id, m)
+	if townDay(tick) != b.callingDay(m) && b.nextCaller(m, townDay(tick)) == id { // Their day to look in (funeral_chain.go).
 		start = 10*60 + int64(seededSample(b.Seed, "grief/next-time/"+id, uint64(townDay(tick)))%(6*60))
-	} else if townDay(tick) != b.callingDay() {
+	} else if townDay(tick) != b.callingDay(m) {
 		return ""
 	}
 	if start < 0 || b.ClockMinute(tick) < start || b.ClockMinute(tick) >= 18*60 {
@@ -170,7 +175,6 @@ func (b *Town) callOn(id string, tick int64) string {
 	if b.Entities[id].SoughtDay == townDay(tick) {
 		return "" // Looked, and didn't find them (seek.go).
 	}
-	m := b.Mystery
 	home := b.homeOf(m.Victim)
 	if home == nil {
 		return ""
@@ -181,7 +185,7 @@ func (b *Town) callOn(id string, tick int64) string {
 		if slices.Contains(e.Condoled, id) {
 			return "" // Said.
 		}
-		if b.mourns(other) == "" || e.Dead {
+		if !b.mournsFor(other, m.Victim) || e.Dead {
 			continue
 		}
 		if choice == "" || other == b.Entities[m.Victim].Partner {

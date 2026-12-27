@@ -424,6 +424,8 @@ func (b *Town) noteShowWitnesses(event Event) {
 	lead := event.ActorID
 	leadCell := b.Entities[lead].Placement.Cell
 	rival := event.Payload.Target
+	var saw []string
+	defer func() { b.paidForShow(event, saw) }() // hobby_earnings.go
 	for id, e := range b.Entities {
 		if !e.aware() || id == lead || e.Placement.Cell.FloorID != leadCell.FloorID {
 			continue
@@ -441,6 +443,7 @@ func (b *Town) noteShowWitnesses(event Event) {
 			entry.Target = rival
 		}
 		b.appendSighting(id, entry)
+		saw = append(saw, id)
 	}
 }
 
@@ -465,6 +468,9 @@ func (b *Town) showSeenLine(viewer string, event Event) string {
 }
 
 func (b *Town) validOccasion() error {
+	if err := b.validShown(); err != nil {
+		return err
+	}
 	if b.ShowDay < 0 || b.ShowUntil < 0 {
 		return fmt.Errorf("invalid performance")
 	}

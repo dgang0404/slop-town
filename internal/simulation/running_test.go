@@ -62,20 +62,20 @@ func TestRunningGoesFurtherAndTiresSooner(t *testing.T) {
 // A run ends by itself: worn out, or indoors. The fit last longer.
 func TestARunEnds(t *testing.T) {
 	last := map[int]int{}
-	for _, bouts := range []int{0, trainedBouts} {
+	for _, level := range []int{middleWalking, maxWalking} {
 		c, me, _ := walkers(t)
-		withTraits(c.town, me, func(e *SpatialEntity) { e.EnduranceBouts, e.WalkedCells = bouts, 0 })
+		withTraits(c.town, me, func(e *SpatialEntity) { e.Walking, e.WalkingPractice, e.WalkedCells = level, 0, 0 })
 		walkTurnOf(t, c, me, 500, ActionRun, ActionArgs{})
-		_, last[bouts] = paces(t, c, me, 60, func() bool { return !c.town.Entities[me].Running })
-		if c.town.Entities[me].Running || last[bouts] < 4 {
-			t.Fatal("ran for", last[bouts])
+		_, last[level] = paces(t, c, me, 60, func() bool { return !c.town.Entities[me].Running })
+		if c.town.Entities[me].Running || last[level] < 4 {
+			t.Fatal("ran for", last[level])
 		}
 		if r := walkTurnOf(t, c, me, 501, ActionRun, ActionArgs{}); r.Status == "accepted" {
 			t.Fatal("ran on, worn out")
 		}
 	}
 	t.Log("minutes run, by fitness:", last)
-	if last[trainedBouts] <= last[0] {
+	if last[maxWalking] <= last[middleWalking] {
 		t.Fatal("being fit made no difference", last)
 	}
 

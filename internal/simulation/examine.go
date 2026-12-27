@@ -13,7 +13,7 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	target := b.Entities[ref]
 	observer := b.Entities[view.ObserverID].Placement.Cell
 	at, _ := b.PositionOf(ref) // Observe already resolved the visible target's position.
-	_, _, state := b.spatialEntityAppearance(target, true)
+	_, _, state := b.spatialEntityAppearance(ref, target, true)
 	switch target.Kind {
 	case Container:
 		if target.Open {
@@ -110,6 +110,18 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 			if line := b.appearanceToday(ref); line != "" {
 				finding += " " + line
 			}
+			if line := b.glassesLook(ref); line != "" {
+				finding += " " + line // spectacles.go
+			}
+			if line := b.armsLook(ref); line != "" {
+				finding += " " + strings.TrimSpace(line) // brawl_arms.go
+			}
+			if line := b.ringLook(ref); line != "" {
+				finding += " " + line // brawl_ring.go
+			}
+			if line := b.gangLook(ref); line != "" {
+				finding += " " + line // brawl_gangs.go
+			}
 			if line := b.fidgetLine(view.ObserverID, ref); line != "" {
 				finding += " " + line // toilet.go
 			}
@@ -117,6 +129,9 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 		if target.Kind == Door {
 			if plaque := b.doorText(ref); plaque != "" {
 				finding += " " + plaque
+			}
+			if line := b.lockLook(view.ObserverID, ref); line != "" {
+				finding += " " + line // brawl_locks.go
 			}
 		}
 		if history := b.objectHistory(ref); history != "" {

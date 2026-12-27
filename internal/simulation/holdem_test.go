@@ -51,6 +51,9 @@ func TestCareerLeanIsSeededAndWorkersStay(t *testing.T) {
 					want = 8
 				}
 			}
+			if e.WeakEyes > 0 && !e.squints() {
+				want = min(maxIntellect, want+glassesBonus) // Glasses on (spectacles.go).
+			}
 			if e.Intellect != want {
 				t.Fatal(seed, id, e.Intellect, want)
 			}
@@ -70,6 +73,9 @@ func TestCareerLeanIsSeededAndWorkersStay(t *testing.T) {
 			continue
 		}
 		band := 4 + int(seededSample(b.Seed, "intellect/"+id, 0)%4)
+		if e.WeakEyes > 0 && !e.squints() {
+			band = min(maxIntellect, band+glassesBonus)
+		}
 		if e.Intellect != band {
 			t.Fatal("catalog band moved", id, e.Intellect, band)
 		}

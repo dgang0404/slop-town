@@ -9,8 +9,8 @@
 </head>
 <body>
 <header>
-  <p id="clock" hidden></p>
-  <button id="show-credits">Credits</button>
+  <div class="now"><p id="clock" hidden></p><p id="about-you" aria-label="You" hidden></p></div>
+  <span class="corner"><button id="show-credits">Credits</button><button id="leave" aria-haspopup="dialog" hidden>Save and quit</button></span>
 </header>
 <nav class="sections" aria-label="Game panels">
   <button aria-controls="maps" aria-pressed="true">Maps</button>
@@ -21,12 +21,12 @@
 <main data-panel="maps">
   <div id="maps">
   <section class="panel tiles" aria-label="Town map">
-    <div class="map-bar"><button id="go-home" title="Walk home, wherever you are">Go home</button><span class="zoom"><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button id="big-map" aria-pressed="false" title="Give the map most of the page">Big map</button><button id="all-commands" aria-haspopup="dialog" hidden title="Every command in the game, the same as the terminal's, each with a note on what it does">Commands</button></span><span aria-hidden="true">↑ N</span></div>
+    <div class="map-bar"><button id="go-home" title="Walk home, wherever you are">Go home</button><span class="zoom"><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button id="big-map" aria-pressed="false" title="Give the map most of the page">Big map</button><button id="all-commands" aria-haspopup="dialog" hidden title="Every command in the game, the same as the terminal's, each with a note on what it does">Commands</button><span id="beside" role="group" aria-label="Beside the big map" hidden><button id="beside-terminal" aria-pressed="true" title="The terminal beside the map">Terminal</button><button id="beside-menu" aria-pressed="false" title="The menu beside the map, instead of the terminal">Menu</button><button id="beside-commands" aria-pressed="false" title="Every command beside the map, each with a note on what it does">Commands</button></span></span><span aria-hidden="true">↑ N</span></div>
     <div id="field" tabindex="0" aria-label="Town map. Use the arrow keys or W, A, S and D to walk, and Space to wait. E opens what you can do here.">
       <div id="map" role="table" aria-label="Observed squares"></div>
-      <p id="map-look" aria-hidden="true" hidden></p>
-      <p id="map-hint" role="status" hidden></p>
+      <div id="walk-bar"></div>
     </div>
+    <div id="map-lines"><p id="map-hint" role="status" hidden></p><p id="map-look" aria-hidden="true" hidden></p></div>
     <details><summary>Map key</summary><div id="legend"></div></details>
   </section>
     <section class="panel minimap" aria-label="The whole town">
@@ -46,6 +46,7 @@
     <div id="game-board" role="tabpanel" aria-labelledby="tab-game"></div>
     <div id="things-board" role="tabpanel" aria-labelledby="tab-things" hidden></div>
   </section>
+  <section id="commands" class="panel" aria-label="Commands" hidden></section>
   <aside id="play">
     <section class="panel controls">
       <h2>Walk or wait</h2>
@@ -63,7 +64,7 @@
       <button id="retry" hidden>Retry turn</button>
       <button id="reconnect" hidden>Reconnect</button>
     </section>
-    <section class="panel scene">
+    <section id="do" class="panel scene">
       <div class="talk-head"><h2 id="do-title" tabindex="-1">Go, talk, do</h2><button id="end-talk" hidden></button></div>
       <div id="actions"></div>
       <button id="stop" hidden>Stop walking</button>
@@ -98,6 +99,16 @@
     <button>Send</button>
   </form>
 </dialog>
+<dialog id="leave-dialog" aria-labelledby="leave-title">
+  <h2 id="leave-title">Leave the game?</h2>
+  <p id="leave-text"></p>
+  <div class="leave-choices"><button id="leave-yes">Quit</button><button id="leave-no">Keep playing</button></div>
+  <p id="leave-error" role="status"></p>
+</dialog>
+<section id="left" aria-labelledby="left-title" hidden>
+  <h1 id="left-title" tabindex="-1"></h1>
+  <p id="left-text"></p>
+</section>
 <dialog id="credits">
   <form method="dialog" class="dialog-top"><h2>Credits</h2><button>Close</button></form>
   <p id="credit-text"></p>

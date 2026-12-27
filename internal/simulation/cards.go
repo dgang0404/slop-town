@@ -1081,7 +1081,7 @@ func (b *Town) validCardsSkill(id string, e SpatialEntity) error {
 // rested, so the walk still adds up (endurance.go).
 func (b *Town) toTable(e *SpatialEntity, at CellPosition) {
 	if e.Placement.Cell != at && e.Placement.Cell.FloorID == at.FloorID && e.WalkedCells != 0 {
-		e.walkStep(b.ContentVersion, at, b.stridesPerLevel())
+		e.walkStep(b.ContentVersion, at, b.stridesOf(*e))
 	}
 	e.Placement.Cell = at
 }

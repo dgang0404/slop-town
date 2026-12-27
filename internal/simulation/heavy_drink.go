@@ -133,6 +133,9 @@ func (b *Town) tookDose(id string, e *SpatialEntity, action ActionKind, tick int
 	}
 	dose, habit := "dose-"+key, "habit-"+key
 	if _, ok := b.Rules.Needs[dose]; ok {
+		if b.trades() {
+			e.Packets = max(0, e.Packets-1) // brawl_trade.go
+		}
 		b.startNeed(e, dose, tick)
 	}
 	if _, ok := b.Rules.Needs[habit]; ok {
@@ -155,7 +158,8 @@ func (b *Town) doseTurn(id string, e SpatialEntity, act func(Proposal) spatialEf
 		if _, ok := b.Rules.Needs[habit]; !ok || !b.wantsDose(id, key) {
 			continue
 		}
-		if b.needStage(e, habit, b.now).After == 0 {
+		first := b.trades() && e.Packets > 0 && e.ReliefAt[habit] == 0 // Bought to try (brawl_trade.go).
+		if !first && b.needStage(e, habit, b.now).After == 0 {
 			continue
 		}
 		if effect := act(Proposal{Action: ActionKind("activity-" + key)}); effect.kind != "" {

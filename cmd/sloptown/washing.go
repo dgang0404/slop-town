@@ -22,29 +22,31 @@ func washCommand(words []string) (simulation.ActionKind, string, bool) {
 	return "", "", false
 }
 
-// washMenu is washing and the mirror, under “Look after yourself”. Like the
-// toilet, they're always listed, and say where there's somewhere to do them.
+// washMenu is washing and the mirror, under “Look after yourself”, where
+// there's somewhere to do them.
 func washMenu(scene simulation.Scene, town *simulation.Town) []menuChoice {
 	if town == nil {
 		return nil
 	}
 	stand, bath, hands := town.WashingNow(scene)
-	washing, label, bathing, mirror := "at home, at work, or where you can sit down to eat or drink", "Have a bath", "at home", "there's one over the washstand, at home and at work"
+	var items []menuChoice
 	if stand != "" {
-		washing, mirror = "before a meal, or after messy work", "there's one here, over the "+stand
+		washing := "before a meal, or after messy work"
 		if hands {
 			washing = "they could do with it"
 		}
+		items = append(items, explained("Wash your hands", "wash", washing))
 	}
 	if bath != "" {
-		bathing = "takes a while, and does you good"
+		label := "Have a bath"
 		if strings.Contains(bath, "shower") {
 			label = "Take a shower"
 		}
+		items = append(items, explained(label, "have a bath", "takes a while, and does you good"))
 	}
-	items := []menuChoice{explained("Wash your hands", "wash", washing), explained(label, "have a bath", bathing), explained("Look in the mirror", "look at myself", mirror)}
 	if stand != "" {
-		items = append(items, explained("Tidy your hair", "tidy my hair", "at the mirror"))
+		items = append(items, explained("Look in the mirror", "look at myself", "there's one here, over the "+stand),
+			explained("Tidy your hair", "tidy my hair", "at the mirror"))
 		for i := range items {
 			items[i].of = stand // Clicked on the map, it opens these.
 		}

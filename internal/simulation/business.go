@@ -83,8 +83,9 @@ type Business struct {
 	Money    int64        `json:",omitempty"` // Its money, for wages and supplies (money.go).
 	// In trouble for money (trouble.go): short time, the council asked, or
 	// closed for a while; and the day that began, or, closed, it opens again.
-	Trouble    int   `json:",omitempty"`
-	TroubleDay int64 `json:",omitempty"`
+	Trouble    int    `json:",omitempty"`
+	TroubleDay int64  `json:",omitempty"`
+	Racket     Racket `json:",omitzero"` // With the brawler's pack (brawl_rackets.go).
 }
 
 func (b *Town) businessList() []BusinessKind {
@@ -177,7 +178,7 @@ func (b *Town) openAt(bz *Business, tick int64) bool {
 	if b.isWorkplace(bz) {
 		return b.workplaceOpen(tick) // Its staff's hours (town_time.go).
 	}
-	if bz.Service != nil && bz.Kind == "hospital" {
+	if bz.Service != nil && (bz.Kind == "hospital" || bz.Kind == shelterKind) {
 		return true
 	}
 	if b.isGraveyard(bz) && b.funeralOn(tick) {
@@ -188,6 +189,9 @@ func (b *Town) openAt(bz *Business, tick int64) bool {
 	}
 	if !slices.ContainsFunc(staffOf(bz), func(id string) bool { return !b.Entities[id].Dead }) {
 		return false // Nobody to open it (death.go).
+	}
+	if bz.Kind == townInnKind {
+		return true // The door's on the latch all night, for the rooms (inn.go).
 	}
 	k := b.kindOf(bz)
 	minute := b.ClockMinute(tick)
@@ -205,8 +209,8 @@ func (b *Town) seededBusinesses() int {
 func (b *Town) addBusinesses(chosen int) error {
 	// The sites at the edge of town are on the trail, by a draw of their own (trail_sites.go).
 	all := b.businessList()
-	// The allotments are added on their own (allotments.go).
-	kinds := slices.DeleteFunc(slices.Clone(all), func(k BusinessKind) bool { return slices.Contains(trailSiteKinds, k.ID) || k.ID == allotmentsKind })
+	// The allotments, the greenhouse and the goods yard are added on their own (allotments.go).
+	kinds := slices.DeleteFunc(slices.Clone(all), func(k BusinessKind) bool { return slices.Contains(trailSiteKinds, k.ID) || addedApart(k.ID) })
 	var workers []int // Grown-ups only (family.go).
 	for i := 1; i <= b.townsfolkCount(); i++ {
 		if !b.isChild(b.TownsfolkID(i)) && !slices.Contains(b.lawOfficers, i) && !b.isStaffMember(b.TownsfolkID(i)) { // Not the law's (law.go), nor the workplace's (staff.go).
@@ -248,7 +252,7 @@ func (b *Town) addBusinesses(chosen int) error {
 		bz.Cells, bz.Entry = cells, marks['e']
 		b.Businesses = append(b.Businesses, bz)
 	}
-	return b.addAllotments(chosen, all, workers[min(n, len(workers)):]) // allotments.go
+	return b.addOwnPlots(chosen, all, workers[min(n, len(workers)):]) // allotments.go
 }
 
 // shuffle puts a list in an order the seed picks.
@@ -281,6 +285,9 @@ func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) 
 	case !b.outdoors(at): // A side street is outdoors too (side_streets.go).
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-go-out-first", "Go out first.")
 	case !b.openAt(bz, b.now) && !b.employedAt(bz, actorID) && !b.keyHolder(bz, actorID):
+		if bz.Kind == allotmentsKind {
+			name = "the gate to " + name // “The allotments is closed.”
+		}
 		return spatialEffect{}, b.namedActionFail("locked", "fail-shop-closed", capitalize(name)+" is closed.", map[string]string{"name": capitalize(name)})
 	}
 	if at != bz.Outside {
@@ -375,7 +382,7 @@ func (b *Town) validBusinesses() error {
 		}
 		k := b.kindOf(bz)
 		clerkless := b.isHall(bz) && bz.Worker == "" // Kept by the council itself (council.go).
-		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !clerkless && (bz.Service == nil || bz.Worker != "") && (!b.isTownsfolk(bz.Worker) || workers[bz.Worker]) || bz.Service != nil && (k.ID != bz.Kind || !validBusinessKind(k) || kinds[k.ID]) {
+		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !clerkless && (bz.Service == nil || bz.Worker != "") && (!b.townsperson(bz.Worker) || workers[bz.Worker]) || bz.Service != nil && (k.ID != bz.Kind || !validBusinessKind(k) || kinds[k.ID]) {
 			return fmt.Errorf("invalid business %q", bz.Kind)
 		}
 		kinds[k.ID] = true
@@ -423,7 +430,7 @@ func validBusinessKind(k BusinessKind) bool {
 // fixedFloor reports whether a business's floor is the fixed room the law's
 // station and the graveyard still have.
 func fixedFloor(bz *Business) bool {
-	plan := splitPlan(shopFloorPlan)
+	plan := splitPlan(publicPlan(bz.Kind))
 	if len(bz.Cells) != len(plan) {
 		return false
 	}

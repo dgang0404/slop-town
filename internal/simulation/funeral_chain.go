@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"slices"
+	"strconv"
+)
 
 // Funerals as a chain (supply chains, "chains beyond goods", funerals third;
 // owner, 24 December 2026): a death, the undertaker's and the graveyard, and
@@ -19,12 +22,12 @@ var callingWeek = seededNumber{"calling week", 5, 8} // Days after the first tha
 // nextCaller is who looks in on the bereaved on a day after the first, or ""
 // for nobody: picked once a day from those who might, and going by their
 // nature.
-func (b *Town) nextCaller(day int64) string {
-	m := b.Mystery
-	if m == nil || !m.Done || day <= b.callingDay() || day > b.callingDay()+int64(b.number(callingWeek)) {
+func (b *Town) nextCaller(m Passing, day int64) string {
+	if !m.Done || day <= b.callingDay(m) || day > b.callingDay(m)+int64(b.number(callingWeek)) {
 		return ""
 	}
-	if who, ok := b.nextCalled[day]; ok {
+	key := m.Victim + "/" + strconv.FormatInt(day, 10)
+	if who, ok := b.nextCalled[key]; ok {
 		return who
 	}
 	home := b.homeOf(m.Victim)
@@ -35,7 +38,7 @@ func (b *Town) nextCaller(day int64) string {
 	var might []string
 	for _, id := range b.sortedActors() {
 		e := b.Entities[id]
-		if !b.isTownsfolk(id) || id == m.Victim || e.Dead || b.isChild(id) || b.mourns(id) != "" || slices.Contains(family, id) {
+		if !b.isTownsfolk(id) || id == m.Victim || e.Dead || b.isChild(id) || b.mournsFor(id, m.Victim) || !b.ofMystery(m) && id == m.By || slices.Contains(family, id) {
 			continue
 		}
 		called := slices.ContainsFunc(family, func(f string) bool { return slices.Contains(b.Entities[f].Condoled, id) })
@@ -46,14 +49,14 @@ func (b *Town) nextCaller(day int64) string {
 	}
 	who := ""
 	if len(might) > 0 {
-		pick := might[seededSample(b.Seed, "grief/next-caller", uint64(day))%uint64(len(might))]
-		if b.check("grief/goes/"+pick, uint64(day), b.rangeFor("grief/goes/"+pick, 8, 13), modifier(b.Entities[pick].Warm)) {
+		pick := might[seededSample(b.Seed, b.passingKey(m, "grief/next-caller"), uint64(day))%uint64(len(might))]
+		if b.check(b.passingKey(m, "grief/goes/"+pick), uint64(day), b.rangeFor("grief/goes/"+pick, 8, 13), modifier(b.Entities[pick].Warm)) {
 			who = pick
 		}
 	}
 	if b.nextCalled == nil {
-		b.nextCalled = map[int64]string{}
+		b.nextCalled = map[string]string{}
 	}
-	b.nextCalled[day] = who
+	b.nextCalled[key] = who
 	return who
 }

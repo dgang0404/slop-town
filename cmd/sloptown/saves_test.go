@@ -31,10 +31,10 @@ func TestSaveSlotsOnMedium(t *testing.T) {
 	out := playSave(t, town, "difficulty\nwait\nsave as before-walk\nsave as before-walk\nsaves\n"+walk+"journal\n", "-seed", "42")
 	slot := filepath.Join(dir, "town-before-walk.sqlite")
 	for _, want := range []string{
-		"Difficulty: medium. You can keep copies of this save with save as NAME and go back to one later.",
-		"Saved a copy as " + slot + ". To go back to this moment later, start with -db " + slot + ".",
+		"Difficulty: medium. You can keep copies of this save with save as NAME and go back to one later. A copy is kept each morning too: type “how to play going back”.",
+		"Saved a copy as " + slot + ". To go back to this moment later, type “load slot before-walk”, or start with -db " + slot + ".",
 		"There is already a saved copy called before-walk.",
-		"Your saved copies\n  " + slot,
+		"Your saved copies\n  “load slot before-walk”" + noteMark + slot,
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatal(want, out)
@@ -121,7 +121,7 @@ func TestSwitchSavedCopies(t *testing.T) {
 		}
 	}
 	s := townSession{savePath: root}
-	if got := s.slotMenu(simulation.Scene{}); len(got) != 5 || got[0].value != "save as slot-3" || got[1].ask == "" || got[3].value != "load slot slot-1" {
+	if got := s.slotMenu(simulation.Scene{}); len(got) != 8 || got[0].value != "go back to this morning" || got[1].value != "save as slot-3" || got[2].ask == "" || got[5].value != "load slot slot-1" {
 		t.Fatal(got)
 	}
 	if got := s.slotMenu(simulation.Scene{Difficulty: simulation.Hard}); len(got) != 0 {

@@ -31,6 +31,9 @@ func (b *Town) AvailableActionsAt(scope Scope, actorID string, tick int64) ([]Ac
 // AvailableActions lists executable commands in stable order. The caller must
 // submit its choice against the scene that exists when the actor acts.
 func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, error) {
+	if b.Entities[actorID].Dead {
+		return b.carryOnOptions(), nil // carry_on.go
+	}
 	view, err := b.Observe(scope, actorID)
 	if err != nil {
 		return nil, err
@@ -163,10 +166,17 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			if b.Entities[target.Ref].Placement.HolderID == actorID {
 				offer(ActionUse, args)
 				offer(ActionRead, args)
+				if b.brawls() {
+					offer(ActionReady, args) // brawl_arms.go
+					offer(ActionPutAway, args)
+				}
 			}
 			offer(ActionTake, args)
 			offer(ActionDiscreetTake, args)
 			offer(ActionDrop, args)
+			if b.canDonate(actorID, target.Ref) {
+				offer(ActionDonate, args) // hall_jumble.go
+			}
 			for _, dest := range view.Targets {
 				if b.Entities[dest.Ref].Kind == Container {
 					offer(ActionPut, ActionArgs{Target: target.Ref, Container: dest.Ref})
@@ -174,6 +184,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 				// The same handover is possible with or without a request.
 				if b.Entities[dest.Ref].Kind == Actor && b.Entities[target.Ref].Placement.HolderID == actorID {
 					offer(ActionGive, ActionArgs{Target: target.Ref, Container: dest.Ref})
+					if b.canGift(actorID, target.Ref, dest.Ref) {
+						offer(ActionGift, ActionArgs{Target: target.Ref, Container: dest.Ref}) // presents.go
+					}
+					if b.canSell(actorID, target.Ref, dest.Ref) {
+						offer(ActionSell, ActionArgs{Target: target.Ref, Container: dest.Ref}) // brawl_burglars.go
+					}
 				}
 			}
 		}
@@ -182,7 +198,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		add(ActionAskTable, ActionArgs{})
 	}
 	for _, person := range b.contactBook(actorID, ActionPost).People {
-		add(ActionPost, ActionArgs{Target: person.Ref, Body: invitation})
+		add(ActionPost, ActionArgs{Target: person.Ref, Body: LetterWords})
 	}
 	for _, person := range b.contactBook(actorID, ActionCall).People {
 		_, destination := b.phoneLine(person.Ref)
@@ -231,6 +247,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	for _, choice := range b.gardenOptions(actorID) {
 		offer(ActionGarden, ActionArgs{Body: choice})
+	}
+	for _, choice := range b.plotOptions(actorID) {
+		offer(ActionPlot, ActionArgs{Body: choice}) // plots.go
 	}
 	for _, choice := range b.petOptions(actorID) {
 		add(ActionPet, ActionArgs{Body: choice.command()})
@@ -294,6 +313,15 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	for _, a := range b.bankOptions(actorID) {
 		add(ActionBank, a) // bank.go
+	}
+	for _, with := range b.innRoomOptions(actorID) {
+		add(ActionInnRoom, ActionArgs{Target: with}) // inn.go
+	}
+	for _, a := range b.eyeTestOptions(actorID) {
+		add(ActionEyeTest, a) // spectacles.go
+	}
+	if how := b.wearOption(actorID); how != "" {
+		add(ActionWearGlasses, ActionArgs{Body: how}) // glasses.go
 	}
 	if b.Entities[actorID].HandAsk != "" {
 		add(ActionPitchIn, ActionArgs{}) // shift_moments.go

@@ -181,6 +181,7 @@ type EventPayload struct {
 	ReliefStarted     bool            `json:",omitempty"`
 	Felt              FeltChange      `json:",omitempty"` // How the speaker's feelings changed because of how this line was received.
 	Expression        string          `json:",omitempty"` // The change in Target's face an onlooker saw.
+	Blow              *Blow           `json:",omitempty"` // An attack by the brawler's rules (brawl.go).
 	Shadow            *ShadowEvidence `json:",omitempty"` // Developer evidence only.
 	Dialogue          Exchange        `json:",omitzero"`
 	Sound             PerceptionKind  `json:",omitempty"`
@@ -346,7 +347,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		return reject("invalid_request", "Invalid request context."), nil
 	}
 	if p.Observed != (NameBindings{}) && (!p.ByName || p.Observed.Target == "" || p.Args.Target == "" ||
-		(p.Observed.Container != "" && p.Action != ActionPut && p.Action != ActionGive)) { // Giving names the recipient as the container.
+		(p.Observed.Container != "" && p.Action != ActionPut && p.Action != ActionGive && p.Action != ActionGift && p.Action != ActionSell)) { // Giving names the recipient as the container.
 		return reject("invalid_request", "Invalid observed targets."), nil
 	}
 	if saved != nil {
@@ -361,6 +362,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 	}
 	if town == nil && (p.Action != "fixture_step" || p.ByName || !validID(p.Args.Stream) || p.Args != (ActionArgs{Stream: p.Args.Stream})) {
 		return reject("invalid_request", "Expected a fixture step with a named stream."), nil
+	}
+	if town != nil && p.Action == ActionCarryOn {
+		return s.carryOn(scope, lastSequence, actorID, p, result) // carry_on.go
 	}
 	if town != nil && p.Action == ActionTurnBack {
 		return s.turnBack(scope, lastSequence, actorID, p, result) // rewind.go
@@ -553,10 +557,15 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			result.Message += "\n" + line // Days without food, in everything (famished.go).
 		}
 		for _, e := range events {
-			if e.Kind == BodyComeAcross && e.ActorID == actorID {
-				result.Message += "\n" + nextTown.comeAcrossMessage() // body_found.go
+			if d, _ := nextTown.deathOf(e.Payload.Target); e.Kind == BodyComeAcross && e.ActorID == actorID && d.CrimeTick != next.Tick() { // Not if they watched it happen.
+				result.Message += "\n" + nextTown.comeAcrossMessage(e.Payload.Target) // body_found.go
 			}
-			if e.Kind == "body_found" && nextTown.FoundLine() != "" {
+			if e.Kind != "body_found" {
+				continue
+			}
+			if line := nextTown.passingNews(actorID, e.ActorID); line != "" {
+				result.Message += "\n" + line // passing.go
+			} else if m := nextTown.Mystery; m != nil && m.Victim == e.ActorID && nextTown.FoundLine() != "" {
 				result.Message += "\n" + nextTown.foundLineFor(actorID) // News the whole town hears (crime.go).
 			}
 		}
@@ -571,11 +580,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\nA letter arrives for you."
 			}
 		}
-		interrupted := false
+		interrupted, fought := false, false
 		stopped := func(by, line string) { scene.Interrupted = append(scene.Interrupted, Interruption{by, line}) } // interruption.go
 		overheard := 0
 		for _, e := range events {
 			if e.Kind == "actor_attacked" { // fight.go
+				fought = fought || e.ActorID == actorID || e.Payload.Target == actorID
 				switch {
 				case e.Payload.Target == actorID:
 					interrupted = true
@@ -584,6 +594,54 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					stopped(StoppedByDanger, line)
 				case e.ActorID != actorID && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target):
 					result.Message += "\n" + nextTown.seenFightMessage(e)
+				}
+			}
+			if e.Kind == "bout_blow" { // brawl_ring.go
+				switch {
+				case e.Payload.Target == actorID:
+					fought = true
+					result.Message += "\n" + nextTown.struckMessage(e)
+				case e.ActorID == actorID:
+					fought = true
+				case scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target):
+					result.Message += "\n" + nextTown.seenFightMessage(e)
+				}
+			}
+			if line := nextTown.robbedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
+				result.Message += "\n" + line // brawl_town.go
+				if e.Payload.Target == actorID {
+					interrupted = true
+					stopped(StoppedByDanger, line)
+				}
+			}
+			if line := nextTown.pickedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
+				result.Message += "\n" + line // brawl_pockets.go
+				if e.Payload.Target == actorID {
+					interrupted = true
+					stopped(StoppedByDanger, line)
+				}
+			}
+			if line := nextTown.glassesTold(actorID, e); line != "" {
+				result.Message += "\n" + line // glasses.go
+			}
+			if line := nextTown.leanedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
+				result.Message += "\n" + line // brawl_rackets.go
+			}
+			if line := nextTown.forcedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
+				result.Message += "\n" + line // brawl_burglars.go
+			}
+			if line := nextTown.chestTold(actorID, e); line != "" {
+				result.Message += "\n" + line // brawl_chests.go
+			}
+			if line := nextTown.brawlWitness(actorID, scene.hasTarget(e.ActorID), e); line != "" {
+				result.Message += "\n" + line // A guard, a power or a mending spell (brawl_magic.go).
+			}
+			if e.Kind == "officer_shaken_off" && (e.Payload.Target == actorID || scene.hasTarget(e.ActorID)) { // brawl.go
+				line := nextTown.shakenOffLine(e, actorID)
+				result.Message += "\n" + line
+				if e.Payload.Target == actorID {
+					interrupted = true
+					stopped(StoppedByDanger, line)
 				}
 			}
 			if e.Kind == "actor_arrested" { // arrest.go
@@ -645,6 +703,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if (e.Kind == "hobby_shown" || e.Kind == "hobby_missed") && e.Payload.Body != "" && (e.ActorID == actorID || e.Payload.Target == actorID) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // A performance kept, or missed (hobby_show.go).
+				if line := nextTown.showPaidLine(actorID, e); line != "" {
+					result.Message += "\n" + line // hobby_earnings.go
+				}
 			}
 			if e.Kind == "hobby_shown" && e.ActorID != actorID && e.Payload.Target != actorID {
 				if line := nextTown.showSeenLine(actorID, e); line != "" {
@@ -697,7 +758,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + nextTown.fillPhrase("flower-fade", "Your {item} has faded.", map[string]string{"item": nextTown.Entities[e.Payload.Target].Name})
 			}
 			if e.Kind == "item_given" && e.Payload.HolderID == actorID && e.Payload.Body == "gift" {
-				result.Message += "\n" + nextTown.fillPhrase("gift-received", "{who} gives you a {item}. “I saw it and thought of you.”", map[string]string{"who": capitalize(nextTown.theName(e.ActorID)), "item": nextTown.Entities[e.Payload.Target].Name})
+				id, line := "gift-received", "{who} gives you a {item}. “I saw it and thought of you.”"
+				if nextTown.birthdayToday(actorID, e.Tick) {
+					id, line = "present-birthday-received", "{who} gives you a {item}. “Happy birthday!”" // presents.go
+				}
+				result.Message += "\n" + nextTown.fillPhrase(id, line, map[string]string{"who": capitalize(nextTown.theName(e.ActorID)), "item": nextTown.Entities[e.Payload.Target].Name})
 				interrupted = true
 			}
 			if e.Kind == "item_given" && e.Payload.HolderID == actorID && strings.HasPrefix(e.Payload.Body, "flower/") {
@@ -705,6 +770,15 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				interrupted = true
 			}
 			if line := nextTown.gardenWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
+			}
+			if line := nextTown.plotWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
+			}
+			if line := nextTown.swapWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line
+			}
+			if line := nextTown.showWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line
 			}
 			if line := nextTown.petWitness(actorID, e); line != "" && !strings.Contains(result.Message, line) {
@@ -749,6 +823,18 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			if line := nextTown.councilHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line // council_meeting.go
+			}
+			if line := nextTown.lessonSeen(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line // coaching.go
+			}
+			if line := nextTown.danceSeen(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line // hall_dance.go
+			}
+			if line := nextTown.starsSeen(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line // night_sky.go
+			}
+			if line := nextTown.swimSeen(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line // swimming.go
 			}
 			if line := nextTown.kitchenSeen(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line // council_kitchen.go
@@ -811,6 +897,50 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		if d := nextTown.Entities[actorID].DateEvidence; d != nil && d.Tick == next.Tick() && d.Saw {
 			result.Message += "\n" + nextTown.dateWords(actorID, "noticed-date", d)
+		}
+		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "actor_grabbed", "arm_readied", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
+			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
+		}
+		if d, ok := nextTown.deathOf(actorID); ok && d.CrimeTick == next.Tick() {
+			interrupted = true
+			result.Message += "\n" + nextTown.CarryOnAsk() // carry_on.go
+			stopped(StoppedByDanger, nextTown.CarryOnAsk())
+		} else if view, err := nextTown.sightOf(p.Scope, actorID); err == nil {
+			if line := nextTown.sinkingTold(actorID, view, next.Tick()); line != "" {
+				interrupted = true
+				result.Message += "\n" + line // brawl_dying.go
+				stopped(StoppedByDanger, line)
+			}
+		}
+		if line := nextTown.tailTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_tails.go
+			stopped(StoppedByPerson, line)
+		}
+		if line := nextTown.armsTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_arms.go
+			stopped(StoppedByPerson, line)
+		}
+		if line := nextTown.ringTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_ring.go
+			stopped(StoppedByPerson, line)
+		}
+		if line := nextTown.racketTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_rackets.go
+			stopped(StoppedByDanger, line)
+		}
+		if line := nextTown.burgledTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_burglars.go
+			stopped(StoppedByDanger, line)
+		}
+		if line := nextTown.missedTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_pockets.go
+			stopped(StoppedByDanger, line)
 		}
 		if news := nextTown.funeralNews(town, actorID); news != "" {
 			result.Message += "\n" + news // After what was seen (funeral.go).
@@ -932,6 +1062,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + spent // Worn out short of the end (hiking.go).
 				}
 			}
+		}
+		if p.Action == ActionTail { // brawl_tails.go
+			result.ContinueWalk = !interrupted && nextTown.Entities[actorID].Tailing != nil && !nextTown.addressed(actorID, events)
 		}
 		if w := nextTown.Entities[actorID].WalkWith; p.Action == ActionWalkWith && w != nil && !w.Leads && town.Entities[actorID].WalkWith != nil {
 			result.ContinueWalk = !interrupted && !nextTown.addressed(actorID, events) // Along with whoever leads.

@@ -9,7 +9,8 @@ import (
 var fieldIDs = []string{"sport-archery", "sport-rounders", "sport-hockey", "arrow-hit", "arrow-miss", "run-full", "run-half", "run-out", "run-caught", "shot-wide", "shot-saved", "shot-goal", "run-empty", "field-solo", "field-winner", "field-level"}
 
 func shortFieldGame(name string) bool {
-	return name == "rounders" || name == "hockey" || name == "archery"
+	_, court := courtSportOf(name) // court_sports.go
+	return court || name == "baseball" || name == gridironName || name == "rounders" || name == "hockey" || name == "archery"
 }
 
 // hasFieldGames reports whether the town was made with these games. An
@@ -72,9 +73,16 @@ func (g Contest) validField() bool {
 }
 
 func (b *Town) fieldLength(name string) int {
+	if s, ok := courtSportOf(name); ok {
+		return s.to
+	}
 	switch name {
 	case "archery":
 		return 3 * b.number(seededNumber{"archery/ends", 1, 2})
+	case "baseball":
+		return 2 // Innings: a short game, a pitch a turn.
+	case gridironName:
+		return b.number(seededNumber{"gridiron/drives", 2, 3}) // Turns with the ball each.
 	case "hockey":
 		return 5 // Five attempts per side in a shoot-out.
 	default:

@@ -66,6 +66,12 @@ The gaps found when the roadmap was written (14 December 2026, [roadmap](roadmap
 
 **Test:** every choice reached by Up/Down + Enter; each pick gives the same town as the matching flags.
 
+### Deleting saves (owner, 27 December 2026)
+
+"We need a safe way to delete saves in the game and ui." Built (cmd/sloptown/delete_saves.go), the same on the page and in the terminal:
+- **A whole game,** on any level: under Your games, "Delete a game…", or `delete 2`. It asks first, naming the town, whose it is and how many copies go with it, and only a yes does it. The game and its copies are set aside in `saves/deleted`, and "Bring back" undoes it until another game is deleted.
+- **A saved copy,** while playing on easy and medium: Saved games, then "Delete a saved copy…", or `delete copy NAME`. It asks first, and a copy goes for good. The one being played can't be deleted.
+
 ### The owner's first playthrough (19 December 2026)
 
 Fixed:
@@ -155,6 +161,8 @@ Found, and not changed:
 **Colours, and what stops the player (owner, 19 December 2026).** The terminal and the page's terminal box colour people's names, speech, the headings that say where things are, what can be typed, and what stops the player (`paint.go`; the page turns the same codes into its own colours). They go on as the text is written out, so nothing that reads the words sees them, and no colour says anything the words don't. `colours off` (also under Settings, and `NO_COLOR` for a terminal) gives plain text and is kept for next time; `colours` says what each one means. What stops the player and leaves the next move to them (`interruption.go`) is now told last, on a line of its own with a label: "Someone wants a word:", "Watch out:", "You're needed:" or "On the stage:". What they only notice in passing has none. A sound that goes on through a walk or a wait, such as music from a pub, is told once.
 
 **The Creep Sheet (owner, 19 December 2026).** `creep sheet` writes everything the town keeps about everyone in it to a page beside the save and opens it: where they are, home, work, family, nature, shadow sides in plain words, abilities, feelings, what they care about, who they like, trust, love and have fallen out with, what they keep in mind, and their notebook. The page has a box to search by name, place or anything else. `creep sheet here` prints the people in sight, and `creep sheet NAME` one person, with long lists cut short. It takes no time in town, and the character learns nothing from it. Easy and medium have it (also under Settings); from hard up it says no. For developers, `sloptown creep -db PATH` reads any save. The whole town is already in memory in play, so no large query is needed. A mystery's culprit isn't named, and a child has no love life listed. The facts come from `whole_person.go` in the simulation; the words on the page are the terminal's. When there is multiplayer, each server chooses whether to allow it.
+
+**No looks on the Creep Sheet (owner, 27 December 2026).** It's for feelings and what goes on inside people, to help with debugging and for players who are stuck. How someone looks is for `look`, and what a look can't show, such as a body under clothes, isn't on the sheet either ([mods](mods.md), "Seeing someone undressed"). A new heading on the sheet has to be added to the list in `whole_person_test.go`, so that nobody adds one without thinking of this. Age and birthday are on it.
 
 **What changed on the Creep Sheet (owner, 20 December 2026).** "yes add the what changed part after groups." Each reading is compared with the last one of the same person and marked in brackets: "mood +2 (was +0)", "Likes: Ada 2 (was 1)", "(new)" for a page in their notebook, "(no longer)" for what has stopped being true. It says which day and time it compares with. Opening the sheet twice in the same minute still compares with the earlier time. On the page, each name says how many things changed, and searching for "changed" leaves only those people. In the terminal a long line keeps its first five and whatever changed in the rest. The last reading is kept in a file beside the save (`town-1-creep-sheet-last.json`), not in the save; another town's, or one from later than now, is ignored (`creep_changes.go`). The sheet also named side streets by their ID, and now says their name.
 

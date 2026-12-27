@@ -53,8 +53,9 @@ func (b *Town) notePlace(actorID string) {
 	at := actor.Placement.Cell
 	place := ""
 	switch {
-	case b.atHome(at):
+	case b.homeAt(at) != nil && b.homeAt(at) == b.ownHome():
 		place = homePlace
+	case b.atHome(at): // Somebody else's.
 	case b.inPlace(at, b.InteriorID):
 		place = b.InteriorID
 	case b.businessOn(at.FloorID) != nil:
@@ -73,13 +74,14 @@ func (b *Town) notePlace(actorID string) {
 func (b *Town) placeFront(place string) (CellPosition, string, bool) {
 	switch place {
 	case homePlace:
-		if b.Home == nil {
+		h := b.ownHome()
+		if h == nil {
 			return CellPosition{}, "", false
 		}
-		if b.homeStyle().underWorkplace {
-			return b.Home.Outside, b.arriveBasementStairsMessage(), true
+		if b.styleOf(h).underWorkplace {
+			return h.Outside, b.arriveBasementStairsMessage(), true
 		}
-		return b.Home.Outside, b.arriveOutsideHomeMessage(b.Home.Kind), true
+		return h.Outside, b.arriveOutsideHomeMessage(h.Kind), true
 	case b.InteriorID:
 		return b.workplaceDoorstep(), b.arriveOutsideWorkplaceMessage(), true // workplace_floor.go
 	}
@@ -95,10 +97,10 @@ func (b *Town) PlaceNames(actorID string) []string {
 	for _, place := range b.Entities[actorID].Places {
 		switch place {
 		case homePlace:
-			if b.homeStyle().hosted {
-				names = append(names, "home: "+b.theName(b.Home.Host)+"'s basement")
-			} else {
-				names = append(names, "home: your "+b.Home.Kind)
+			if h := b.ownHome(); h != nil && b.styleOf(h).hosted {
+				names = append(names, "home: "+b.theName(h.Host)+"'s basement")
+			} else if h != nil {
+				names = append(names, "home: your "+h.Kind)
 			}
 		default:
 			names = append(names, b.placeName(place))

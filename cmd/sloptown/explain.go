@@ -8,6 +8,9 @@ package main
 // words, no numbers: what a choice leans toward, never a promise.
 
 var selfExplained = map[string]string{
+	"age":      "How old you are when the game starts. It goes up on your birthday.",
+	"season":   "The time of year you were born.",
+	"birthday": "Which day of that season. It's shown by the clock on the page.",
 	"outgoing": "Outgoing people start conversations and get games up more readily. Introverted people are happier with quiet and keep more to themselves. Both are good. This one moves with what you do: speaking up in company slowly makes you more outgoing, and quiet time on your own, such as gardening, more introverted.",
 	"curious":  "Curious people notice more and go looking: they catch talk from farther off, want fresh air and wander. Set in your ways means happier with what you know. It stays as you set it; your mood is what changes day to day.",
 	"careful":  "Careful people think first: they choose their words for the listener, and play safe in games. Easygoing people act first and think after. It stays as you set it; your mood is what changes day to day.",
@@ -22,5 +25,6 @@ var selfExplained = map[string]string{
 
 var foldExplained = map[string]string{
 	foldNature: "Your nature is how you lean, not how you feel today. Your mood moves all the time: up with good company and good news, down with slights, a bad night or too many people. With nothing new it drifts back toward even on its own, and your nature sets how fast. What you pick here is where you start, and each choice below says whether it can change. Everyone in town works the same way.",
-	foldSkills: "What you're good at counts in every check that uses it: a strong point makes it go well more often, never always. Time with people is how long company stays easy before you need a rest from it.",
+	foldSkills: "What you're good at counts in every check that uses it: a strong point makes it go well more often, never always. Time with people is how long company stays easy before you need a rest from it. Each strong point needs a skill that's not a strong point to go with it, and those are the ones you learn fastest, until they're about average.",
+	foldLife:   "On easy and medium, start with whatever you like. On hard and up you can have one of these, not two: plenty of money, a house, or everyone in town knowing you.",
 }

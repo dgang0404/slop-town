@@ -208,7 +208,7 @@ func (b *Town) validHistory() error {
 	last := mostYears*seasonsPerYear + 1
 	for _, e := range b.History {
 		if e.Season < 1 || e.Season > mostYears*seasonsPerYear || e.Season > last || !slices.Contains(pastKinds, e.Kind) ||
-			!b.isTownsfolk(e.Actor) || e.Kind != pastMoved && (!b.isTownsfolk(e.Other) || e.Other == e.Actor) ||
+			!b.townsperson(e.Actor) || e.Kind != pastMoved && (!b.townsperson(e.Other) || e.Other == e.Actor) ||
 			e.Kind == pastMoved && b.homeOn(e.Other) == nil {
 			return fmt.Errorf("invalid past event %v", e)
 		}

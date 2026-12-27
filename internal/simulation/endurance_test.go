@@ -17,7 +17,8 @@ func TestWalkingPractice(t *testing.T) {
 		t.Fatal(err)
 	}
 	player := c.town.playerID()
-	line := walkLine(t, c) // Three open squares from the workplace's doorstep, and back.
+	withTraits(c.town, player, func(e *SpatialEntity) { e.Walking = 0 }) // A save from before the walking level.
+	line := walkLine(t, c)                                               // Three open squares from the workplace's doorstep, and back.
 	submit := func(action ActionKind, dir Direction) Result {
 		t.Helper()
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint(c.clock.Tick()+1), action, ActionArgs{Direction: dir}))
@@ -78,7 +79,7 @@ func TestInvalidWalkingPractice(t *testing.T) {
 	here := walkingCell(c.town.Entities[id].Placement.Cell)
 	restore := func(bouts, fatigue int, cells uint32) error {
 		actor := c.town.Entities[id]
-		actor.EnduranceBouts, actor.Fatigue, actor.WalkedCells = bouts, fatigue, cells
+		actor.Walking, actor.EnduranceBouts, actor.Fatigue, actor.WalkedCells = 0, bouts, fatigue, cells
 		c.town.Entities[id] = actor
 		data, err := c.town.Snapshot()
 		if err != nil {

@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"net/url"
@@ -57,16 +58,16 @@ var shopPhraseIDs = []string{"shop-for-sale", "shop-bought", "fail-not-for-sale"
 
 // waresOf is what this business sells.
 func (b *Town) waresOf(bz *Business) []catalog.Ware {
-	if bz == nil || !b.hasMoney() {
-		return nil
+	if bz == nil || !b.hasMoney() || bz.Kind == villageHallKind && !b.jumbleOn(bz, b.now) {
+		return nil // The hall only sells at its jumble sale (hall_jumble.go).
 	}
 	var wares []catalog.Ware
 	for _, w := range b.CatalogWares {
-		if w.Kind == bz.Kind || (b.isWorkplace(bz) && b.InteriorKind == w.Kind && (b.plantTrade(bz) != "" || b.InteriorKind == "builders-yard")) {
+		if w.Kind == bz.Kind || w.Kind == manorKind && b.hostsDining(bz) || (b.isWorkplace(bz) && b.InteriorKind == w.Kind && (b.plantTrade(bz) != "" || b.InteriorKind == "builders-yard")) {
 			wares = append(wares, w)
 		}
 	}
-	return wares
+	return append(wares, b.dishesAt(bz)...) // What a dining room makes of the town's crops (dining.go).
 }
 
 // sundries are things the base game's hobbies need. Every town can buy them.
@@ -79,7 +80,7 @@ func (b *Town) stockSundries() {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		wares := b.waresOf(bz)
-		if b.notShop(bz) || len(wares) == 0 {
+		if b.notShop(bz) || bz.Kind == villageHallKind || len(wares) == 0 {
 			continue
 		}
 		shops = append(shops, bz.Kind)
@@ -116,6 +117,9 @@ func (b *Town) priceOf(bz *Business, name string, day int64) int64 {
 		}
 		return price
 	}
+	if bz.Kind == villageHallKind {
+		return b.jumblePrice(name) // Something handed in (hall_jumble.go).
+	}
 	return 0
 }
 
@@ -132,7 +136,7 @@ func (b *Town) priceFor(id string, bz *Business, name string, day int64) int64 {
 // shopOpen reports whether a business is open at this tick.
 func (b *Town) shopOpen(bz *Business, tick int64) bool {
 	k, minute := b.kindOf(bz), b.ClockMinute(tick)
-	return !bz.Shut && !b.closedForAWhile(bz) && minute >= int64(k.Opens*60) && minute < int64(b.troubleCloses(bz, k.Closes)*60) // trouble.go
+	return !bz.Shut && !b.closedForAWhile(bz) && !b.rainedOff(bz, tick) && !b.iceShut(bz, tick) && minute >= int64(k.Opens*60) && minute < int64(b.troubleCloses(bz, k.Closes)*60) // trouble.go
 }
 
 // counterOf is where a shop's wares are put out.
@@ -175,6 +179,7 @@ func (b *Town) shopRounds(tick int64) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
+		b.clearJumble(bz, minute) // hall_jumble.go
 		if b.isWorkplace(bz) && b.plantTrade(bz) == "" && b.InteriorKind != "builders-yard" || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
 			continue
 		}
@@ -185,8 +190,9 @@ func (b *Town) shopRounds(tick int64) {
 		if local {
 			b.openBuckets(bz, day)
 		}
+		b.wipeMenu(bz, day) // dining.go
 		for _, w := range b.waresOf(bz) {
-			if local && b.planted(w.Name) {
+			if !b.onMenu(bz, w, day) || local && b.planted(w.Name) {
 				continue
 			}
 			b.putOut(bz, w, stockLeast+int(seededSample(b.Seed, "shop/stock/"+bz.FloorID+"/"+w.Name, uint64(day))%(stockMost-stockLeast+1)))
@@ -195,8 +201,9 @@ func (b *Town) shopRounds(tick int64) {
 	b.shoppersBuy(tick)
 }
 
-// restock adds a delivery's worth to a shop, and the shop pays its supplier.
-func (b *Town) restock(bz *Business, day int64) {
+// restock adds a delivery's worth to a shop, and the shop pays whoever sent
+// it, and the goods yard if its carter brought it.
+func (b *Town) restock(bz *Business, day int64, d Delivery) {
 	if !b.hasMoney() {
 		return
 	}
@@ -205,23 +212,24 @@ func (b *Town) restock(bz *Business, day int64) {
 		b.fillBuckets(bz, day)
 	}
 	for _, w := range b.waresOf(bz) {
-		if local && b.planted(w.Name) {
+		if !b.onMenu(bz, w, day) || local && b.planted(w.Name) {
 			continue
 		}
 		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1)))
 	}
-	from, _, ok := b.supplierOf(bz)
+	from, _, ok := b.supplierOn(bz, day)
 	if !ok {
 		return
 	}
 	fund := &b.WorkplaceMoney
-	if s := b.businessOn(from.floor); s != nil {
+	if s := b.businessOn(cmp.Or(d.From, from.floor)); s != nil {
 		fund = &s.Money
 	}
 	payer := b.wageFund(bz) // A place the town keeps pays from the council's budget (public_pay.go).
 	price := min(*payer, b.coinsBetween("shop/delivery-price/"+bz.FloorID, 0, deliveryLeast, deliveryMost))
 	*payer -= price
 	*fund += price
+	b.payCarriage(d, payer, price) // goods_yard.go
 }
 
 // shoppersBuy lets townsfolk who are in an open shop, off work, buy
@@ -268,6 +276,9 @@ func (b *Town) shoppersBuy(tick int64) {
 			if e.Hungry && b.feed(id, &e, bz, stock, names, tick) {
 				continue // A free meal, eaten there.
 			}
+			if b.buyIce(id, &e, bz, stock, tick) {
+				continue // Eaten there (ice_cream.go).
+			}
 			collector := b.bugFeeling(id) == bugsLoved
 			needPet := b.hasPet(id) && len(stock[petFood]) > 0 && b.petSupply(id) == ""
 			flowers := ""
@@ -305,6 +316,9 @@ func (b *Town) shoppersBuy(tick int64) {
 			}
 			if b.toyWare(name) && !b.wantsToys(id) {
 				continue // A toy is bought only by someone whose nature wants one.
+			}
+			if _, weapon := armOf(name); (weapon || name == lockpick) && name != needed {
+				continue // Not bought on a whim (brawl_arms.go).
 			}
 			if !needPet && name == petFood {
 				continue
@@ -482,6 +496,13 @@ func (b *Town) forSaleWords(at CellPosition, tick int64) string {
 	for _, w := range b.waresOf(bz) {
 		if len(stock[w.Name]) > 0 {
 			parts = append(parts, indefinite(w.Name)+" "+w.Name+", "+b.amount(b.priceOf(bz, w.Name, day)))
+		}
+	}
+	if bz.Kind == villageHallKind { // And whatever else was handed in (hall_jumble.go).
+		for _, name := range slices.Sorted(maps.Keys(stock)) {
+			if _, listed := b.wareNamed(bz, name); !listed {
+				parts = append(parts, indefinite(name)+" "+name+", "+b.amount(b.priceOf(bz, name, day)))
+			}
 		}
 	}
 	if len(parts) == 0 {

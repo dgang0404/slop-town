@@ -31,6 +31,9 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	kinds := actionKinds(options, scene)
 	quick := func(c menuChoice) menuChoice { c.quick = true; return c }
 	var out []menuChoice
+	if fight := fightMenu(scene, town, options); len(fight) > 0 {
+		out = append(out, quick(opens("Fight", "your blows and your guard: one a turn", fight))) // First, while one's on.
+	}
 	if items := actMenu(scene, town, options, ""); len(items) > 0 {
 		near := opens("What's near me", "everything you can do with the people and things around you", items)
 		near.act = true
@@ -49,6 +52,10 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}
 	out = append(out, opens("Look around", "where you are, and the town map", append(look, withoutNear(observationMenu(scene, options), out)...)))
 	out = append(out, quick(selfMenu(scene, town, options)))
+	if plot, rest := plotMenu(kinds["your time"]); len(plot) > 0 {
+		kinds["your time"] = rest
+		out = append(out, quick(opens("Your plot", "sow, water, weed and pick what you grow here", plot)))
+	}
 	if len(kinds["your time"]) > 0 {
 		out = append(out, opens("Spend some time", "practise a hobby, read, search, wait a moment", kinds["your time"]))
 	}
@@ -59,30 +66,81 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if saves := s.slotMenu(scene); len(saves) > 0 {
 		out = append(out, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
 	}
+	if town != nil {
+		if who := switchMenu(town.SwitchNames()); len(who) > 0 {
+			out = append(out, opens("Play as somebody else", "be another person in this town; the one you were lives on", who))
+		}
+	}
 	return append(out, opens("Notes and more", "what you've noted, the calendar, help, and leaving the game", more))
 }
 
-// selfMenu is looking after yourself. The toilet and sleep are always in it:
-// they were only listed where they could be done, so someone who needed one
-// and was somewhere else saw nothing of it (owner's playtest, 19 December 2026).
-func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) menuChoice {
-	about := "the toilet, washing, food, rest and sleep"
-	word, note := "toilet", "at home, at work, or where you can sit down to eat or drink"
-	if town != nil {
-		w, need, here := town.ToiletNow(scene)
-		word = w
-		switch {
-		case need && here:
-			about, note = "you need the "+word+", and there's one here", "you need to, and there's one here"
-		case need:
-			about, note = "you need the "+word, "you need to, but there isn't one here: try home, work, a pub or a café"
-		default:
-			note = "you don't need to just now"
+// fightMenu is everything that can be done in a fight, in one place, while the
+// player is in one: blows at whoever they're fighting first, then the rest.
+func fightMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) []menuChoice {
+	if town == nil || !scene.InABrawl(town) {
+		return nil
+	}
+	var theirs, others, rest []menuChoice
+	for _, o := range options {
+		line := sceneCommand(o, scene)
+		c := menuChoice{label: noted(line, scene.WorkBench), value: line}
+		switch o.Action {
+		case simulation.ActionAttack, simulation.ActionCast:
+			targets := scene.MatchingTargets(o.Args.Target)
+			if len(targets) == 0 {
+				continue
+			}
+			if town.Fighting(scene.ObserverID, targets[0].Ref) {
+				theirs = append(theirs, c)
+			} else {
+				others = append(others, sureToAttack(c, targets[0].Name))
+			}
+		case simulation.ActionDefend, simulation.ActionReady, simulation.ActionGrab, simulation.ActionPower, simulation.ActionLand, simulation.ActionSwitch:
+			theirs = append(theirs, c)
+		case simulation.ActionShout, simulation.ActionGoOut, simulation.ActionGoHome:
+			rest = append(rest, c)
 		}
 	}
-	toilet := explained("Go to the "+word, "go to the toilet", note)
-	toilet.of = word // Clicked on the map, it opens this.
-	items := append([]menuChoice{toilet}, washMenu(scene, town)...)
+	return slices.Concat(theirs, others, rest)
+}
+
+// plotMenu parts what can be done on a plot or a greenhouse bench from the other
+// things to spend time on.
+func plotMenu(items []menuChoice) (plot, rest []menuChoice) {
+	for _, c := range items {
+		if strings.HasPrefix(c.value, "plot ") {
+			plot = append(plot, c)
+		} else {
+			rest = append(rest, c)
+		}
+	}
+	return plot, rest
+}
+
+// selfMenu is looking after yourself: only what can be done here and now, as
+// everywhere in the menu (owner, 24 December 2026: "the menu is for doing
+// things"). Someone who needs a toilet or their bed and is somewhere else
+// still sees what to do about it (owner's playtest, 19 December 2026): Go
+// home, which says why.
+func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) menuChoice {
+	about := "washing, food, rest and sleep"
+	home := "for your own bed, a wash and the toilet"
+	var items []menuChoice
+	if town != nil {
+		word, need, here := town.ToiletNow(scene)
+		home = "for your own bed, a wash and the " + word
+		switch {
+		case need && here:
+			about = "you need the " + word + ", and there's one here"
+			toilet := explained("Go to the "+word, "go to the toilet", "you need to, and there's one here")
+			toilet.of = word // Clicked on the map, it opens this.
+			items = append(items, toilet)
+		case need:
+			about = "you need the " + word
+			home = "you need the " + word + ", and there's one there; a pub, a café or work has one too"
+		}
+	}
+	items = append(items, washMenu(scene, town)...)
 	for _, o := range options {
 		if o.Action == simulation.ActionEat {
 			c := sceneCommand(o, scene)
@@ -93,9 +151,9 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 		items = append(items, explained("Rest", "rest", "sit down for a while"))
 	}
 	if offers(options, simulation.ActionSleep) {
-		items = append(items, explained("Sleep", "sleep", "eight hours, in your own bed"), hoursOf("sleep", 5, 14))
-	} else {
-		items = append(items, explained("Sleep", "sleep", "only in your own bed: go home first"))
+		items = append(items, explained("Sleep", "sleep", sleepNote(options)), hoursOf("sleep", 5, 14))
+	} else if offers(options, simulation.ActionGoHome) {
+		items = append(items, explained("Go home", "go home", home))
 	}
 	if offers(options, simulation.ActionNap) {
 		items = append(items, explained("Nap", "nap", "a short sleep"), hoursOf("nap", 1, 4))
@@ -109,6 +167,14 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	self := opens("Look after yourself", about, items)
 	self.of = "you"
 	return self
+}
+
+// sleepNote says whose bed it is: at home there's no "go home" to offer.
+func sleepNote(options []simulation.ActionOption) string {
+	if offers(options, simulation.ActionGoHome) {
+		return "eight hours, in a bed here"
+	}
+	return "eight hours, in your own bed"
 }
 
 // goMenu is where to go: work, home and places first, single steps folded away.
@@ -125,6 +191,10 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 		// One way out (owner, 22 December 2026): from a shop or home, out to the street is going out.
 		places = slices.DeleteFunc(places, func(c menuChoice) bool { return c.value == "go out to the street" })
 	}
+	places = slices.DeleteFunc(places, func(c menuChoice) bool { // Entering a place and going into it are one walk.
+		into, enters := strings.CutPrefix(c.value, "enter ")
+		return enters && slices.ContainsFunc(places, func(o menuChoice) bool { return o.value == "go into "+into })
+	})
 	if c, ok := toWork(scene, town, options); ok && c.value != "go out" {
 		places = append([]menuChoice{c}, places...)
 	}
@@ -252,6 +322,17 @@ Chess, draughts and dominoes: a free table, with someone sitting there for domin
 Bingo: one evening a week, at the pub if the town has one, otherwise at the street table.
 Football, cricket and other ball games: the sports field, with people there who are free.
 Try in the daytime for cards and boards: most people have gone home by evening. Three people free at one table is a lucky find, so poker is the easiest to start. Bingo is in the evening.`},
+	{"going back", "How do I save, load, or undo something?", "saved copies, mornings to go back to, and opening your game again", `Your game saves itself as you play. You can leave at any time and lose nothing.
+To open it again: start the game and pick it under Your games. "Go on with" carries on where you left off.
+To undo something, on easy and medium, choose Saved games:
+  1. The game keeps a copy each morning once you're up, and holds on to the last three. Choose "Go back to this morning", or type "go back to this morning" or "go back to yesterday morning".
+  2. To choose the moment yourself, save a copy before you try something: "Save a new copy", or type "save as before-the-fight". Later choose "Continue before-the-fight", or type "load slot before-the-fight".
+Going back to a morning never loses what you were playing: it's kept as a saved copy first, called before-going-back-1 and so on, and the last three of those stay.
+A copy you load moves on as you play it. To keep that moment too, save another copy first. "load original" returns to your main game.
+To see everything you can go back to, type "saves".
+To delete a saved copy, choose "Delete a saved copy". It asks if you're sure, and then the copy is gone for good.
+To delete a whole game, leave it and start again. Under Your games choose "Delete a game". It asks first, and you can bring back the last game you deleted until you delete another.
+From hard up there are no take-backs: one save, and no going back.`},
 }
 
 func howTo(key string) menuChoice {
@@ -271,19 +352,50 @@ func howToMenu() []menuChoice {
 	return items
 }
 
+// gameNames are the games people ask how to play by name.
+var gameNames = map[string]bool{"game": true, "a game": true, "cards": true, "euchre": true, "bridge": true, "poker": true, "chess": true, "draughts": true, "checkers": true,
+	"dominoes": true, "darts": true, "skittles": true, "bingo": true, "football": true, "soccer": true, "cricket": true, "ball": true, "sport": true, "sports": true, "baseball": true}
+
 // howToAnswer is what to print for “how to play games” and the like.
 func howToAnswer(line string) (string, bool) {
+	switch line {
+	case "play", "play cards", "play a game", "play games", "play a game of cards", "play sport", "play sports":
+		line = "how to play games" // Which one? A game named, such as “play chess”, starts (play.go).
+	}
+	switch line {
+	case "undo", "load", "load game", "load a game", "load save", "save", "save game", "how do i save", "how do i load":
+		line = "how to play going back"
+	}
 	rest, ok := strings.CutPrefix(line, "how to play")
 	if !ok {
 		return "", false
 	}
 	rest = strings.TrimSpace(rest)
+	if gameNames[strings.TrimPrefix(rest, "a game of ")] {
+		rest = "games" // “how to play cards”
+	}
 	var subjects []string
 	for _, h := range howToSubjects {
 		if h.key == rest {
 			return h.ask + "\n" + h.answer, true
 		}
-		subjects = append(subjects, "  how to play "+h.key+noteMark+h.note)
+		subjects = append(subjects, "  “how to play "+h.key+"”"+noteMark+h.note)
 	}
 	return "Choose one:\n" + strings.Join(subjects, "\n"), true
+}
+
+// switchMenu is the people the player could be instead, each asked about
+// first (carry_on.go).
+func switchMenu(names []string) []menuChoice {
+	var out []menuChoice
+	for _, name := range names {
+		out = append(out, menuChoice{label: name + "…", sure: "Are you sure you want to be " + name + " from now on?", items: []menuChoice{
+			explained("Yes, be "+name, "play as "+name, "their home, job, friends and memories; the one you were lives on"),
+			explained("No, stay who I am", "about me", "nothing changes"),
+		}})
+	}
+	if len(out) > 0 {
+		out = append(out, menuChoice{label: "Somebody else…" + noteMark + "you type their name", value: "play as ", ask: "Their name"})
+	}
+	return out
 }

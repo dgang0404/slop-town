@@ -53,13 +53,13 @@ func TestStaffRolesDontClashWithTheTable(t *testing.T) {
 	}
 }
 
-// A town draws from forty-five kinds of business, the five food places last
+// A town draws from these kinds of business, the five food places last
 // (piece 6), and
 // a big town's hands work at the workplace in its posts' roles and its
 // other roles, each with its task (hands are drawn from both, staff.go).
 func TestBigTownCareers(t *testing.T) {
 	kinds, err := StreetBusinesses()
-	if err != nil || len(kinds) != 58 || kinds[53].ID != "farm" || kinds[56].ID != "press" || kinds[57].ID != "allotments" || kinds[46].ID != "fire-station" || kinds[47].ID != "builders-yard" || kinds[45].ID != "herb-shop" || kinds[48].ID != "arcade" || kinds[49].ID != "wood" || kinds[52].ID != "clay-pit" || kinds[9].ID != "library" || kinds[40].ID == "" {
+	if err != nil || len(kinds) != 70 || kinds[69].ID != "town-inn" || kinds[68].ID != "ice-cream-parlour" || kinds[67].ID != "observatory" || kinds[66].ID != "baths" || kinds[65].ID != "village-hall" || kinds[62].ID != "music-room" || kinds[64].ID != "sports-club" || kinds[59].ID != "goods-yard" || kinds[58].ID != "greenhouse" || kinds[53].ID != "farm" || kinds[56].ID != "press" || kinds[57].ID != "allotments" || kinds[46].ID != "fire-station" || kinds[47].ID != "builders-yard" || kinds[45].ID != "herb-shop" || kinds[48].ID != "arcade" || kinds[49].ID != "wood" || kinds[52].ID != "clay-pit" || kinds[9].ID != "library" || kinds[40].ID == "" {
 		t.Fatal(len(kinds), err)
 	}
 	workplaces, err := WorkplaceKinds()
@@ -159,6 +159,40 @@ func TestEveryPlaceAndRoleHasWork(t *testing.T) {
 	}
 	if len(kindsOfWork) != 6 {
 		t.Fatal("not all six kinds of work on the street:", kindsOfWork)
+	}
+}
+
+// The places added since step 12 began, and the crafts, have two kinds of work between their
+// people, so a helper's shift isn't the keeper's over again, each with its own
+// three moments (owner, 24 December 2026: "two or three tasks a place").
+func TestNewPlacesHaveTwoKindsOfWork(t *testing.T) {
+	kinds, err := StreetBusinesses()
+	if err != nil {
+		t.Fatal(err)
+	}
+	places := []string{"music-room", "dance-studio", "sports-club", "village-hall", "baths", "observatory",
+		"tailor", "cobbler", "watchmaker", "smithy", "carpenter", "milliner", "photographer", "locksmith", "upholsterer", "bindery"}
+	for _, k := range kinds {
+		if !slices.Contains(places, k.ID) {
+			continue
+		}
+		sorts := map[string]bool{}
+		for _, task := range k.Work {
+			if len(task.Roles) == 0 {
+				continue
+			}
+			sorts[task.Duty.Kind] = true
+			if len(task.Words.Moments) < 3 {
+				t.Error(k.ID, task.Duty.Kind, "has", len(task.Words.Moments), "moments")
+			}
+		}
+		if len(sorts) < 2 {
+			t.Error(k.ID, "has only", sorts)
+		}
+		places = slices.DeleteFunc(places, func(p string) bool { return p == k.ID })
+	}
+	if len(places) > 0 {
+		t.Error("not in the catalog:", places)
 	}
 }
 

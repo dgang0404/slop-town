@@ -43,7 +43,7 @@ func (b *Town) addComforts() {
 		if b.isWorkplace(bz) {
 			kind = b.workplaceKind()
 		}
-		b.comfort(bz.FloorID, bz.Cells, bz.Entry, slices.Contains(tableKinds, kind) || b.nightTable(bz), kind, taken)
+		b.comfort(bz.FloorID, bz.Cells, bz.Entry, slices.Contains(tableKinds, kind) || b.diningTable(bz), kind, taken)
 	}
 }
 

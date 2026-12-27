@@ -23,6 +23,11 @@ type SquareView struct {
 	Squares [][]ObservedSquare `json:"squares"` // Rows, north to south; squares west to east.
 	Carried []ObservedThing    `json:"carried,omitempty"`
 	Beyond  []BeyondBuilding   `json:"beyond,omitempty"` // Out of doors, buildings past the edge of these squares (building_fronts.go).
+	// Out of doors, what the town plainly is to anyone standing in it, for a
+	// client that draws its houses and its trees to suit.
+	Setting string `json:"setting,omitempty"`
+	Climate string `json:"climate,omitempty"`
+	Season  string `json:"season,omitempty"`
 }
 
 // ObservedSquare is one square of the character's floor.
@@ -96,11 +101,14 @@ func (b *Town) Squares(scope Scope, actorID string) (SquareView, error) {
 	}
 	me := b.Entities[actorID] // The character, on their own square.
 	here := &seen.Squares[seen.You.Y][seen.You.X]
-	here.Things = append([]ObservedThing{{Ref: actorID, Name: me.Name, Kind: string(Actor), Detail: DetailYou, State: b.seenState(me)}}, here.Things...)
+	here.Things = append([]ObservedThing{{Ref: actorID, Name: me.Name, Kind: string(Actor), Detail: DetailYou, State: b.seenState(actorID, me)}}, here.Things...)
 	if held, ok := b.heldBug(actorID, me); ok {
 		here.Things = append([]ObservedThing{here.Things[0], held}, here.Things[1:]...)
 	}
 	seen.Place = b.placeKind(me.Placement.Cell)
+	if seen.Place == PlaceStreet && b.MinuteClock {
+		seen.Setting, seen.Climate, seen.Season = b.Setting, b.climate(), calendarDay(townDay(b.now)-1).Season
+	}
 	return seen, nil
 }
 
@@ -169,7 +177,7 @@ func (v *SquareView) add(b *Town, actorID, id string, e SpatialEntity, at CellPo
 	if v == nil {
 		return
 	}
-	thing := ObservedThing{Ref: id, Name: e.Name, Kind: string(e.Kind), State: b.seenState(e), In: e.Placement.HolderID}
+	thing := ObservedThing{Ref: id, Name: e.Name, Kind: string(e.Kind), State: b.seenState(id, e), In: e.Placement.HolderID}
 	if !e.Portable && e.Kind != Actor {
 		thing.Look = fixedLook(id)
 	}
@@ -184,7 +192,7 @@ func (v *SquareView) add(b *Town, actorID, id string, e SpatialEntity, at CellPo
 		thing.Detail = DetailEgg
 	case e.Food:
 		thing.Detail = DetailFood
-	case id == b.graveID():
+	case b.isGrave(id):
 		thing.Detail = DetailGrave
 	case e.Kind == Door:
 		if g := b.graveyard(); g != nil && g.Door == id {
@@ -221,7 +229,7 @@ func (b *Town) heldBug(id string, e SpatialEntity) (ObservedThing, bool) {
 }
 
 // seenState is the state a thing is seen in, as a stable word.
-func (b *Town) seenState(e SpatialEntity) string {
+func (b *Town) seenState(id string, e SpatialEntity) string {
 	switch e.Kind {
 	case Door, Container:
 		if e.Open {
@@ -237,7 +245,7 @@ func (b *Town) seenState(e SpatialEntity) string {
 		return StateWorking
 	case Actor:
 		switch {
-		case e.Dead && b.deadLaidOut():
+		case e.Dead && b.deadLaidOut(id):
 			return StateLaidOut // laying_out.go
 		case e.Dead:
 			return StateLyingStill

@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"hide-and-seek", "marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag", "athletics", "rugby", "archery", "rounders", "hockey"}
+var sportNames = []string{"hide-and-seek", "marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag", "athletics", "rugby", "archery", "rounders", "hockey", "tennis", "badminton", "basketball", "baseball", gridironName, "volleyball", "squash", "netball"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -23,8 +23,11 @@ type Contest struct {
 	Turn, Round int
 	Goal        int `json:",omitempty"`
 	Score       [2]int
-	Rugby       RugbySet `json:",omitzero"`
-	Best        [2]int   `json:",omitzero"`
+	Rugby       RugbySet  `json:",omitzero"`
+	Best        [2]int    `json:",omitzero"`
+	Court       CourtPlay `json:",omitzero"` // court_sports.go
+	Diamond     Diamond   `json:",omitzero"` // baseball.go
+	Drive       Drive     `json:",omitzero"` // gridiron.go
 	Done, Quit  bool
 	Moves       []string `json:",omitempty"`
 	Page        int      `json:",omitempty"`
@@ -115,6 +118,24 @@ func (g Contest) validPosition() bool {
 	if g.Name != "rugby" && g.Rugby != (RugbySet{}) {
 		return false
 	}
+	if _, court := courtSportOf(g.Name); court {
+		return g.Best == [2]int{} && g.Page == 0 && len(g.Moves) == 0 && g.validCourt()
+	}
+	if g.Court != (CourtPlay{}) {
+		return false
+	}
+	if g.Name == "baseball" {
+		return g.Best == [2]int{} && g.Page == 0 && len(g.Moves) == 0 && g.validBaseball()
+	}
+	if g.Diamond != (Diamond{}) {
+		return false
+	}
+	if g.Name == gridironName {
+		return g.Best == [2]int{} && g.Page == 0 && len(g.Moves) == 0 && g.validGridiron()
+	}
+	if g.Drive != (Drive{}) {
+		return false
+	}
 	if g.Name != "athletics" && g.Best != [2]int{} {
 		return false
 	}
@@ -184,7 +205,7 @@ func (b *Town) sportPlace(id, name string) bool {
 		return ok
 	case "darts", "skittles":
 		bz := b.businessAt(at)
-		return bz != nil && bz.Kind == "pub" || b.atWork(at) && b.workplaceKind() == "pub"
+		return bz != nil && (bz.Kind == "pub" || bz.Kind == townInnKind) || b.atWork(at) && b.workplaceKind() == "pub"
 	}
 	return false
 }
@@ -242,7 +263,7 @@ func (b *Town) sportPartner(id, name string, t int64) string {
 	return others[seededSample(b.Seed, name+"/partner/"+id, uint64(t))%uint64(len(others))]
 }
 func sportError() *actionFailure {
-	return &actionFailure{code: "action_unavailable", message: "That play isn't available here."}
+	return &actionFailure{code: "action_unavailable", message: "You can't play that here just now. Each game has its own place, and most take someone to play with."}
 }
 
 // autoMove leaves the turn to the character, by roll, as in the card games.
@@ -260,7 +281,14 @@ func (g Contest) ownChoices() []string {
 	if boardGame(g.Name) {
 		return g.boardChoices()
 	}
+	if _, court := courtSportOf(g.Name); court {
+		return g.courtChoices(0)
+	}
 	switch g.Name {
+	case "baseball":
+		return g.baseballChoices(0)
+	case gridironName:
+		return g.gridironChoices(0)
 	case "athletics":
 		return g.athleticsChoices()
 	case "archery", "hockey", "rounders":
@@ -290,16 +318,35 @@ func (g Contest) ownChoices() []string {
 	}
 	return nil
 }
+
+// spokenSport is a sport's name in a sentence.
+func spokenSport(name string) string {
+	if name == gridironName {
+		return "American football"
+	}
+	return name
+}
+
 func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 	g := Contest{Name: name, Started: t, Players: [2]string{id, other}}
-	line := "You practise " + name + " alone."
+	line := "You practise " + spokenSport(name) + " alone."
 	if id != b.playerID() {
-		line = capitalized(b.theName(id)) + " practises " + name + " alone."
+		line = capitalized(b.theName(id)) + " practises " + spokenSport(name) + " alone."
 	}
 	if other != "" {
-		line = capitalized(b.theName(other)) + " joins the game of " + name + "."
+		line = capitalized(b.theName(other)) + " joins the game of " + spokenSport(name) + "."
 	}
 	switch name {
+	case "tennis", "badminton", "basketball", "volleyball", "squash", "netball":
+		g.Goal = b.fieldLength(name)
+		g.Court.Side = int(seededSample(b.Seed, name+"/first/"+id, uint64(t)) % 2)
+		line += " " + b.phrase("sport-"+name, "")
+	case "baseball":
+		g.Goal = b.fieldLength(name)
+		line += " " + b.fillPhrase("sport-baseball", "", map[string]string{"count": numberWord(g.Goal)})
+	case gridironName:
+		g.Goal = b.fieldLength(name)
+		line += " " + b.fillPhrase("sport-american-football", "", map[string]string{"count": numberWord(g.Goal)})
 	case "archery", "hockey", "rounders":
 		g.Goal = b.fieldLength(name)
 		line += " " + b.fillPhrase("sport-"+name, "", map[string]string{"count": fmt.Sprint(g.Goal)})
@@ -350,7 +397,7 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, sportError()
 	}
 	if move == "watch" && b.canWatchSport(id, name) {
-		return spatialEffect{kind: "sport_watched", payload: EventPayload{Body: name}, message: "You watch the game of " + name + ".", entityID: id, entity: b.Entities[id]}, nil
+		return spatialEffect{kind: "sport_watched", payload: EventPayload{Body: name}, message: "You watch the game of " + spokenSport(name) + ".", entityID: id, entity: b.Entities[id]}, nil
 	}
 	var line string
 	if !active {
@@ -359,11 +406,11 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 		}
 		other := b.sportPartner(id, name, b.now)
 		if !soloSport(name) && other == "" {
-			return spatialEffect{kind: "sport_declined", message: "Nobody takes up the offer of " + name + ".", entityID: id, entity: b.Entities[id]}, nil
+			return spatialEffect{kind: "sport_declined", message: "Nobody takes up the offer of " + spokenSport(name) + ".", entityID: id, entity: b.Entities[id]}, nil
 		}
 		g, line = b.startContest(id, other, name, b.now)
 	} else {
-		if g.Players[0] != id || g.Turn != 0 || !slices.Contains(g.choices(), move) {
+		if g.Players[0] != id || g.Turn != 0 || !slices.Contains(g.choices(), move) && !g.boardMove(move) {
 			return spatialEffect{}, sportError()
 		}
 		if move == "leave game" {
@@ -404,6 +451,12 @@ func (b *Town) playContest(g *Contest, move string) string {
 	switch g.Name {
 	case "athletics":
 		return b.athleticsTurn(g, move, salt)
+	case "tennis", "badminton", "basketball", "volleyball", "squash", "netball":
+		return b.courtTurn(g, move, salt)
+	case "baseball":
+		return b.baseballTurn(g, move, salt)
+	case gridironName:
+		return b.gridironTurn(g, move, salt)
 	case "archery", "hockey", "rounders":
 		return b.fieldTurn(g, move, salt)
 	case "rugby":

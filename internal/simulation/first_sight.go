@@ -74,6 +74,9 @@ func (b *Town) noteSeen(observer string, targets []ObservedTarget, tick int64) {
 
 // indefinite is “a” or “an” before a name.
 func indefinite(name string) string {
+	if name == allotmentsKind {
+		return "some" // The one place that's always several.
+	}
 	if name != "" && strings.ContainsRune("aeiou", rune(name[0])) {
 		return "an"
 	}

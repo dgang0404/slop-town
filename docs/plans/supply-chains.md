@@ -266,8 +266,19 @@ Not yet: the round walked in the street, with the post bag carried, and helping 
 
 `TestBreadChain` and `TestPostRound` pass. Checks for the bread and letters chains together: the full suite passed (simulation 3770s), and the smoke hash was unchanged. The base-game printout changed, as it should: a blacksmith from the smithy carries a box of baking tins to the workplace on both days. Read through and recorded again; every other printout replayed the same.
 
+### The goods yard (26 December 2026)
+
+Every big town has a goods yard on its street, with a dispatcher and carters (`goods_yard.go`, `goods_yard.sql`). It's added apart from the street's draw, like the allotments, so no town loses another place to it. It's a freight yard in the Midwest, a cargo bay in a colony, a barge landing after the floods and a cargo bike shed in a garden town.
+- **A held-up round.** When a delivery is set aside because its carrier is late or off, the dispatcher sees it at once and sends a free carter for it. The carter fetches it and takes it to the shop.
+- **A shop that would go short.** When a supplier has nothing to send, the dispatcher looks for another place in town with the same goods, or else another that could supply the shop. A carter takes it round, and the shop pays the place it came from.
+- **When the yard can't.** With no carter free, nothing to spare, or the yard shut, things go as before: neighbours lend a hand, or the shop goes without.
+- **Carriage.** A shop pays the yard a seeded 15 to 35 in a hundred of what each delivery its carters bring is worth.
+- **What a player finds out.** The board by the yard's door shows what's late and who has gone for it, and the yard's people say the same, asked what's up. Asked if they can be helped, the dispatcher gives a late round to someone they trust or who works there. With the player on shift, a late round is kept for them a seeded 15 to 30 minutes.
+
+`goods_yard_test.go` checks the yard in six towns, plays towns until it has done both jobs, and checks the round the dispatcher gives away.
+
 ## The owner's answers (14 December 2026)
 
-- **When a food chain breaks,** the base game has the council's food rations: they aren't tasty, and mood goes down. By difficulty (owner, 15 December 2026, under "How hard a break bites"): on easy and medium nobody goes hungry; from hard up some people go a day short ([still to build](council-and-care.md#still-to-build-24-december-2026)). In mods and other packs, people can go hungry.
+- **When a food chain breaks,** the base game has the council's food rations: they aren't tasty, and mood goes down. By difficulty (owner, 15 December 2026, under "How hard a break bites"): on easy and medium nobody goes hungry; from hard up some people go a day short ([built 27 December 2026](council-and-care.md#still-to-build-24-december-2026)). In mods and other packs, people can go hungry.
 - **Animals:** not the shopkeepers' job. Every townsperson and player can have pets and a small garden, as hobbies ([hobbies and play](hobbies-and-play.md)).
 - **The three-hands rule everywhere:** shopkeepers get their stock through the same three-part chain as the eggs. It needs to be used all over the place, for every kind of goods.

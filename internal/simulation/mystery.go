@@ -123,16 +123,13 @@ const (
 // Mystery is what the seed decided, saved so it replays and so developer
 // tools can check a game. Nothing in it is shown to players.
 type Mystery struct {
-	Victim    string
-	Culprit   string
-	Weapon    string // The murder weapon's entity ID.
-	Motive    string // A motive ID.
-	Place     string // PlaceStreet or PlaceHome.
-	Evening   int64  // The tick the culprit sets out.
-	Done      bool   `json:",omitempty"` // The crime has happened (crime.go).
-	CrimeTick int64  `json:",omitempty"`
-	Found     bool   `json:",omitempty"` // The body has been found.
-	Draw      int    `json:",omitempty"` // How many times the seed drew again to make it solvable (solvable.go).
+	Passing // The victim, and all that follows their death (passing.go).
+	Culprit string
+	Weapon  string // The murder weapon's entity ID.
+	Motive  string // A motive ID.
+	Place   string // PlaceStreet or PlaceHome.
+	Evening int64  // The tick the culprit sets out.
+	Draw    int    `json:",omitempty"` // How many times the seed drew again to make it solvable (solvable.go).
 	// Accusing (accuse.go).
 	Wrong   map[string]int `json:",omitempty"` // Wrong accusations, by accuser.
 	Solved  string         `json:",omitempty"` // Who named the culprit, place and weapon.
@@ -143,21 +140,8 @@ type Mystery struct {
 	Confided string   `json:",omitempty"` // Who the culprit told (confide.go).
 	FearTick int64    `json:",omitempty"` // The first feared encounter, in a sized town.
 	// With the law (mystery_law.go).
-	Certifier  string `json:",omitempty"`
-	PreparedBy string `json:",omitempty"`
-	PutBack    int64  `json:",omitempty"` // Minutes the funeral is put back by sloppy papers, if it isn't yet set (undertaker.go).
-	FoundTick  int64  `json:",omitempty"` // When the town heard of it.
-	FoundBy    string `json:",omitempty"` // Who came across the body (body_found.go).
-	SeenTick   int64  `json:",omitempty"` // When they did.
-	Outcome    string `json:",omitempty"` // taken, owned_up or got_away.
-	OwningUp   bool   `json:",omitempty"` // The culprit is on their way to own up.
-	// Laying out (laying_out.go).
-	Bearer  string       `json:",omitempty"` // The officer on their way for the body.
-	LaidOut int64        `json:",omitempty"` // When the body was laid out at home.
-	FellAt  CellPosition `json:",omitzero"`  // Where a body carried home off the street had lain.
-	// The funeral (funeral.go).
-	FuneralTick int64 `json:",omitempty"` // When it starts, settled at the laying-out.
-	Buried      int64 `json:",omitempty"` // When the dead were laid to rest.
+	Outcome  string `json:",omitempty"` // taken, owned_up or got_away.
+	OwningUp bool   `json:",omitempty"` // The culprit is on their way to own up.
 }
 
 // addMystery makes the seed's decisions and puts the weapons in town.
@@ -194,7 +178,7 @@ func (b *Town) addMystery() error {
 		culprit = adults[0]
 		murder = weapons[seededSample(b.Seed, stream("mystery/weapon"), 0)%uint64(len(weapons))]
 		m = &Mystery{
-			Victim: victim, Culprit: culprit,
+			Passing: Passing{Victim: victim}, Culprit: culprit,
 			Weapon:  url.PathEscape(b.WorldID) + "/" + weaponPrefix + murder.ID,
 			Motive:  b.drawMotive(culprit, victim, stream("mystery/motive")),
 			Place:   []string{PlaceStreet, PlaceHome}[seededSample(b.Seed, stream("mystery/place"), 0)%2],

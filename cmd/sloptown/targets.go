@@ -414,7 +414,7 @@ const moreChat = "Something else to chat about…"
 // usesWhatYouCarry reports whether an action works on something in hand.
 func usesWhatYouCarry(action simulation.ActionKind) bool {
 	switch action {
-	case simulation.ActionEat, simulation.ActionDrop, simulation.ActionGive, simulation.ActionPut, simulation.ActionUse, simulation.ActionRead:
+	case simulation.ActionEat, simulation.ActionDrop, simulation.ActionDonate, simulation.ActionGive, simulation.ActionGift, simulation.ActionSell, simulation.ActionPut, simulation.ActionUse, simulation.ActionRead:
 		return true
 	}
 	return false

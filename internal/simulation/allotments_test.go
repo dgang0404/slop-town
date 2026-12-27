@@ -4,7 +4,7 @@ package simulation
 import "testing"
 
 // TestTheAllotments (allotments, docs/plans/growing.md): every big town
-// has allotments on its street, kept by someone, never the player's
+// has allotments and a greenhouse on its street, each kept by someone, never the player's
 // workplace nor on the trail, and the save stays valid.
 func TestTheAllotments(t *testing.T) {
 	t.Parallel()
@@ -14,19 +14,19 @@ func TestTheAllotments(t *testing.T) {
 			t.Fatal(err)
 		}
 		b := c.town
-		found := 0
+		found := map[string]int{}
 		for i := range b.Businesses {
 			bz := &b.Businesses[i]
-			if bz.Kind != allotmentsKind {
+			if !ownPlotKind(bz.Kind) {
 				continue
 			}
-			found++
+			found[bz.Kind]++
 			if bz.Worker == "" || b.isWorkplace(bz) || b.trailSite(bz) || b.onTrail(bz.Outside) || b.Entities[bz.Door].Name == "" {
-				t.Fatal("seed", seed, "allotments not kept on the street:", bz.Worker, bz.Outside, b.Entities[bz.Door].Name)
+				t.Fatal("seed", seed, bz.Kind, "not kept on the street:", bz.Worker, bz.Outside, b.Entities[bz.Door].Name)
 			}
 		}
-		if found != 1 {
-			t.Fatal("seed", seed, "has", found, "allotments")
+		if found[allotmentsKind] != 1 || found[greenhouseKind] != 1 {
+			t.Fatal("seed", seed, "has", found)
 		}
 		if err := b.Validate(); err != nil {
 			t.Fatal(err)

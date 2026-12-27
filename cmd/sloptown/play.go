@@ -17,8 +17,6 @@ import (
 // toiletWords are the names for it the player can type, whatever the town's is.
 var toiletWords = map[string]bool{"toilet": true, "loo": true, "lavatory": true, "wc": true, "privy": true, "washroom": true, "conveniences": true, "public conveniences": true}
 
-const townHelp = "Type a direction to walk, wait to spend a turn here, wait 30 or wait an hour to wait longer, wait until noon or wait until 7pm on the minute clock, keep waiting to go on with a wait that stopped early, or rest to sit down when available. Use walk to NAME to approach a visible destination, or enter once its door is open. Use go into the workplace or go out to the street to walk there in one command, opening the door on the way. Go home to walk back to your house, apartment, van or basement, and go out to come back. Type places to list where you've been, or town map to see the town's streets with the places you've been into numbered on them, and on easy and medium use travel to PLACE, or travel to a number from the map, to fast travel to its entrance from anywhere. At home, sleep beside your bed for eight hours, or sleep 10 to choose from 5 to 14 hours, and nap or nap 2 for a short sleep of 1 to 4 hours. Use act to choose a person or thing, or act 2 for a map number. Use examine NAME to spend a turn looking closely. Use open NAME, close NAME, take NAME, drop NAME, or put ITEM in CONTAINER. Try discreetly take NAME for a careful pickup or listen to spend a turn listening. Use water NAME at a planter and harvest NAME once it grows new leaves. Use knock on NAME at a door. Use hide behind NAME beside cover and come out to stand up again. The people on the map carry numbers, named under it; a number works for a name, as in examine 2 or talk to 1. Use introduce yourself to NAME or talk to NAME when someone is nearby, or talk to the table beside a table of people. Use ask NAME about SOMEONE to ask what they know of a person, and tell NAME about SOMEONE to tell what you know. Ask someone if you can help them, give ITEM to NAME to hand over something you carry, and type tasks to list what people have asked you for. Type count money to count what you have, and in an open shop, buy NAME to buy something on its counter; look says what's for sale and the prices. Out of doors, look for bugs by a planter, on the field or along a wall. When you're short, borrow from NAME asks someone face to face for a loan, and pay back NAME pays it back. Use ITEM to use something you carry, such as a compass, or look in a mirror. Use read NAME to read something you carry, such as a book, and eat NAME to eat food you carry. Go to the toilet when you need to, at home, at work, or as a customer where you can sit down to eat or drink. In a mystery, once the body is found, accuse NAME on the street or at home with WEAPON, face to face. Short names work. Use it for the last object you acted on. n, s, e and w walk and l looks, on every level. Type actions for choices here, look for the current scene, calendar or time for today's date and, on the minute clock, the time of day, key to explain the map's symbols, or quit to leave. Now and then you get a free line: say to NAME: YOUR WORDS says something in your own words, up to 280 characters, and say ask to NAME: or say warm thank to NAME: marks what it is; a person's menu says how many you have left today. Use write to NAME: MESSAGE to post a letter to a shared address, or choose a ready-written note with the arrows. Use read letter to open your oldest unread envelope. At a working phone, use call NAME or call NUMBER after someone shares their number, or call 999 for the police station. Type shout for help, or raise the alarm, to bring an officer who hears it. Type attack NAME to start a fight. Use train with NAME to ask someone for a lesson in fighting, or practise forms in the street. At the police station, join the police to ask to join the law; on shift, arrest NAME takes in whoever started a fight, and train with an officer to drill. Use people to recall the people you have met. Add a name to read one entry. Use accounts to recall who told you about a sight or sound, or leads to see which witnesses you could ask. Use discoveries for first sightings or last seen for the latest. Add a name to search either list. Choose narration brief or narration story to change how turns read. Type difficulty to see how saving works. On easy and medium, save as NAME keeps a copy of this save to go back to later, and saves lists your copies. At a table with three people free nearby, type euchre to offer a game, or bridge for a game of bridge, then a numbered line to play or to say something. When a chance comes to play music, dance, or show another interest, type perform. When people nearby are free, type football to kick a ball about, or football no to turn one down. Type go to the field for the sports field at the end of the street, and cricket there to play a little cricket, or cricket no to turn one down. At a table, type poker for a hand: each bet is a set amount, and you always keep some money back. Type dominoes at a table for a game of dominoes, and bingo on the weekly evening. The choices are check, bet, call and fold, by number or from the menu. In any card game, the last numbered line, Let my character play, has your character play the hand by their own skill; type autoplay on to have them play every game, and autoplay off to play yourself. While you play by hand, a window shows the table; type animations off to stop it drawing in. Type tips off to hide the few words beside each choice, and tips on to see them again. Type colours off for plain text, or colours to see what each one means. Type emojis off to leave out the emojis beside a line that say how it landed, and emojis on to show them. Type slots on to put {} round the words the game filled into each line, for developers, and slots off to stop. On easy and medium, creep sheet shows everything about everyone in town, creep sheet here about everyone you can see, and creep sheet NAME about one person; it takes no time. At home, at a library or a bookshop, or out where a hobby takes people, type read or study to settle down with a book. Use walk with NAME to ask someone along: if they say yes, go where you like and they keep beside you, or walk with NAME again to keep up when they lead. Ask up to four people, one at a time, or ask to join people already walking. Type job arcade to play any job's game in the game window as practice, taking no time and changing nothing. Type about me for who you are. Type wash to wash your hands, have a bath at home, and look at myself for the mirror. Type walk alone to part. Type run to go twice as far in a minute and tire sooner, stop running to slow down, or run with NAME to ask someone along. Type hike to walk out along the path out of town to its end, or hike with NAME to ask someone along. Use talk to NAME to ask for a casual date. After a date, walk out with NAME asks to be an exclusive couple."
-
 const peopleCommand = "people"
 const leadsCommand = "leads"
 const firstSightingsCommand = "discoveries"
@@ -65,9 +63,10 @@ type townSession struct {
 	observe    func() (simulation.Scene, error)
 	available  func() ([]simulation.ActionOption, error)
 	recall     func() (*simulation.Receipt, error)
-	savePath   string  // The original save, or empty for an in-memory visit.
-	figurePick string  // The new game's figure, until the save is there to keep it (figure.go).
-	activeSave *string // The slot being played. The storage callbacks use this same path.
+	savePath   string       // The original save, or empty for an in-memory visit.
+	figurePick string       // The new game's figure, until the save is there to keep it (figure.go).
+	mornings   *morningSeen // The last morning copied (mornings.go).
+	activeSave *string      // The slot being played. The storage callbacks use this same path.
 	openSlot   func(string) (simulation.Scene, error)
 	refreshMap func()
 	player     string // The player's character.
@@ -94,7 +93,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	if scene, err := s.observe(); err == nil && scene.HomeStory != "" {
 		fmt.Fprintln(out, scene.HomeStory) // Where the story finds you, on the hardest levels.
 	}
-	fmt.Fprintln(out, "Enter one command per line. Ask “What can I do here?” for choices, type help for commands or quit to leave.")
+	fmt.Fprintln(out, "Enter one command per line. Ask “What can I do here?” for choices, type “help” for commands or type “quit” to leave. Your game saves itself as you go.")
 	var cmd townCommand
 	var last string
 	var picker actPicker
@@ -134,6 +133,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		defer input.close()
 	}
 	for {
+		if s.web != nil {
+			if arcade != nil || s.web.arcade != nil {
+				s.web.drawn++ // The page draws the arcade's game after every move.
+			}
+			s.web.arcade = arcade
+		}
 		if s.marked != nil {
 			s.marked.flush() // What the last command printed, marked (marked.go).
 		}
@@ -168,6 +173,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			cmd, typed, selectedScene = townCommand{}, "wait", nil
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(typed)), " "), ".")
+		if quits(line, arcade != nil) {
+			s.farewell(out)
+			return nil
+		}
 		if arcade != nil {
 			closed := arcade.handle(line, out)
 			if moves, ok := arcade.cabinetMoves(); ok { // The cabinet's game is over: hand in its moves for the score.
@@ -334,6 +343,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			continue
 		}
+		if strings.HasPrefix(line, "go back to ") {
+			if s.goBack(out, line) {
+				cmd, last = townCommand{}, ""
+			}
+			continue
+		}
 		if line == "load original" || strings.HasPrefix(line, "load slot ") {
 			if s.loadSlot(out, line) {
 				cmd, last = townCommand{}, ""
@@ -346,8 +361,18 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			continue
 		}
+		if answer, ok := helpAnswer(line); ok && cmd.question() == nil {
+			fmt.Fprintln(out, answer)
+			continue
+		}
 		if answer, ok := howToAnswer(line); ok {
 			fmt.Fprintln(out, answer)
+			continue
+		}
+		if line == "delete copy" || strings.HasPrefix(line, "delete copy ") {
+			if err := s.deleteCopy(out, line); err != nil {
+				return err
+			}
 			continue
 		}
 		if handled, err := s.saveCommand(out, line); handled || err != nil {
@@ -384,8 +409,6 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			cmd = townCommand{}
 			fmt.Fprintln(out, "Cancelled.")
 			continue
-		case "quit", "exit":
-			return nil
 		case "scenes", "scenes cut", "scenes full":
 			fmt.Fprintln(out, s.setScenes(line))
 			continue
@@ -410,7 +433,8 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		case "mentor":
 			if s.liveTown != nil {
 				if b := s.liveTown(); b != nil {
-					fmt.Fprintln(out, b.MentorReminder())
+					said, _, _ := strings.Cut(b.MentorReminder(), " Type “mentor”") // They've just typed it.
+					fmt.Fprintln(out, said)
 				}
 			}
 			continue
@@ -419,7 +443,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				cmd.fullPrompt(out, n) // How to answer the open question, which stays open.
 				continue
 			}
-			fmt.Fprintln(out, townHelp)
+			fmt.Fprintln(out, helpTopics())
 			if s.words != (gameWords{}) {
 				fmt.Fprintln(out, s.words.help()) // This game's everyday words (words.go).
 			}
@@ -514,7 +538,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			fmt.Fprintln(out, "Animations are "+strings.TrimPrefix(line, "animations ")+".")
 			continue
-		case "town map", "map of the town", mapInWords:
+		case "town map", "map of the town", "map", "the map", "see the map", "see the town map", "show the map", mapInWords:
 			scene, err := s.observe()
 			if err != nil {
 				return err
@@ -616,6 +640,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				}
 			}
 			action, args, err := parsePlayAction(typed, line)
+			if !typedWords && (errors.Is(err, errFreeLine) || err == nil && ownTyped(action, args)) { // typed_off.go
+				fmt.Fprintln(out, errTypedWords)
+				continue
+			}
 			if ref, ok := s.travelOnMap(line); ok { // "travel to 3", "travel to the post office" (town_map.go)
 				action, args, err = simulation.ActionTravel, simulation.ActionArgs{Target: ref}, nil
 			}
@@ -837,10 +865,112 @@ func actionCommand(option simulation.ActionOption) string {
 		return "shout for help"
 	case simulation.ActionTurnBack:
 		return "turn back time"
+	case simulation.ActionCarryOn:
+		return "carry on as " + option.Args.Target
 	case simulation.ActionRefuse:
 		return "refuse"
 	case simulation.ActionAttack:
+		if option.Args.Body != "" {
+			return option.Args.Body + " attack " + option.Args.Target
+		}
 		return "attack " + option.Args.Target
+	case simulation.ActionDefend:
+		return "defend"
+	case simulation.ActionGrab:
+		return "grab something"
+	case simulation.ActionJoinGang:
+		return "join up with " + option.Args.Target
+	case simulation.ActionLeaveGang:
+		return "leave the gang"
+	case simulation.ActionTail:
+		return "tail " + option.Args.Target
+	case simulation.ActionFaceOne:
+		return "confront " + option.Args.Target
+	case simulation.ActionReady:
+		return "ready " + option.Args.Target
+	case simulation.ActionPutAway:
+		return "put away " + option.Args.Target
+	case simulation.ActionEnterRing:
+		return "put my name down"
+	case simulation.ActionGiveIn:
+		return "give in"
+	case simulation.ActionBet:
+		return "bet " + option.Args.Body + " on " + option.Args.Target
+	case simulation.ActionGoIn:
+		return "go in with " + option.Args.Target
+	case simulation.ActionGetOn:
+		return "get on with it"
+	case simulation.ActionFetch:
+		return "fetch the packets from " + option.Args.Target
+	case simulation.ActionHandOver:
+		return "hand the packets to " + option.Args.Target
+	case simulation.ActionInform:
+		return "inform on " + option.Args.Target
+	case simulation.ActionBuyQuiet:
+		return "buy on the quiet from " + option.Args.Target
+	case simulation.ActionDonate:
+		return "donate the " + option.Args.Target
+	case simulation.ActionRace:
+		return "race " + option.Args.Target
+	case simulation.ActionClass:
+		return "join the class"
+	case simulation.ActionStargaze:
+		if option.Args.Target != "" {
+			return "stargaze with " + option.Args.Target
+		}
+		return "stargaze"
+	case simulation.ActionSwim:
+		if option.Args.Body != "" {
+			return option.Args.Body
+		}
+		return "swim"
+	case simulation.ActionDance:
+		return "dance with " + option.Args.Target
+	case simulation.ActionLesson:
+		return "lesson in " + option.Args.Body + " from " + option.Args.Target
+	case simulation.ActionCoach:
+		return "coach " + option.Args.Target + " in " + option.Args.Body
+	case simulation.ActionTip:
+		if option.Args.Body != "" {
+			return "tip " + option.Args.Body + " to " + option.Args.Target
+		}
+		return "tip " + option.Args.Target
+	case simulation.ActionLean:
+		return "lean on " + option.Args.Target
+	case simulation.ActionPayUp:
+		return "pay up"
+	case simulation.ActionSmash:
+		return "smash the place up"
+	case simulation.ActionBreakIn:
+		return "break into the " + option.Args.Target
+	case simulation.ActionPickLock:
+		return "pick the lock of the " + option.Args.Target
+	case simulation.ActionAskPicks:
+		return "buy lockpicks from " + option.Args.Target
+	case simulation.ActionRansack:
+		return "turn the place over"
+	case simulation.ActionOpenChest:
+		return option.Args.Body + " the chest"
+	case simulation.ActionSell:
+		return "sell the " + option.Args.Target + " to " + option.Args.Container
+	case simulation.ActionPickPocket:
+		return "pickpocket " + option.Args.Target
+	case simulation.ActionRob:
+		return "rob " + option.Args.Target
+	case simulation.ActionCast:
+		if option.Args.Body != "" {
+			return "cast " + option.Args.Body + " at " + option.Args.Target
+		}
+		return "cast at " + option.Args.Target
+	case simulation.ActionSwitch:
+		return "switch to " + option.Args.Body
+	case simulation.ActionPower:
+		if option.Args.Target != "" {
+			return "teleport to " + option.Args.Target
+		}
+		return "power"
+	case simulation.ActionLand:
+		return "land"
 	case simulation.ActionArrest:
 		return "arrest " + option.Args.Target
 	case simulation.ActionJoinLaw:
@@ -893,6 +1023,21 @@ func actionCommand(option simulation.ActionOption) string {
 			return "bingo " + option.Args.Body
 		}
 		return "bingo"
+	case simulation.ActionInnRoom:
+		if option.Args.Target != "" {
+			return "take a room with " + option.Args.Target
+		}
+		return "take a room"
+	case simulation.ActionEyeTest:
+		if option.Args.Body != "" {
+			return "have glasses made"
+		}
+		return "eye test"
+	case simulation.ActionWearGlasses:
+		if option.Args.Body == "off" {
+			return "take off my glasses"
+		}
+		return "put on my glasses"
 	case simulation.ActionBank:
 		return "bank " + option.Args.Body
 	case simulation.ActionCabinet:
@@ -948,6 +1093,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "flowers " + option.Args.Body
 	case simulation.ActionGarden:
 		return "garden " + option.Args.Body
+	case simulation.ActionPlot:
+		return "plot " + option.Args.Body
 	case simulation.ActionRename:
 		return strings.TrimSpace("change my name to " + option.Args.Body)
 	case simulation.ActionPet:
@@ -1014,6 +1161,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "introduce yourself to the " + option.Args.Target
 	case simulation.ActionPut:
 		return "put the " + option.Args.Target + " in the " + option.Args.Container
+	case simulation.ActionGift:
+		return "gift the " + option.Args.Target + " to the " + option.Args.Container
 	case simulation.ActionGive:
 		return "give the " + option.Args.Target + " to the " + option.Args.Container
 	default:
@@ -1065,8 +1214,11 @@ func parsePlayAction(input, line string) (simulation.ActionKind, simulation.Acti
 		head, body, ok := strings.Cut(input, ":")
 		words := strings.Fields(strings.ToLower(head))
 		body = strings.TrimSpace(body)
+		if !ok { // Just “write to NAME”: the letter the town offers.
+			body, ok = simulation.LetterWords, true
+		}
 		if !ok || len(words) < 3 || words[1] != "to" || noun(words[2:]) == "" || body == "" {
-			return "", simulation.ActionArgs{}, errors.New("Use write to NAME: MESSAGE.")
+			return "", simulation.ActionArgs{}, errors.New("Use write to NAME.")
 		}
 		return simulation.ActionPost, simulation.ActionArgs{Target: noun(words[2:]), Body: body}, nil
 	}
@@ -1111,6 +1263,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	if len(words) == 0 {
 		return "", args, errors.New("Enter a command or type help.")
 	}
+	if len(words) > 2 && (words[0] == "play" || words[0] == "live") && words[1] == "as" { // play as NAME: somebody else in town, from here on (carry_on.go).
+		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(words[2:], " ")}, nil
+	}
+	if words[0] == "play" { // “play chess”, “play a game of darts”: the game's own command.
+		game := strings.Fields(strings.TrimPrefix(strings.Join(words[1:], " "), "a game of "))
+		if len(game) > 0 && gameNames[game[0]] {
+			return parseTownAction(game)
+		}
+	}
 	if action, body, ok := washCommand(words); ok {
 		return action, simulation.ActionArgs{Body: body}, nil // washing.go. Before work: a bare “wash” is hands, and “work” does a job that has washing in it.
 	}
@@ -1154,6 +1315,19 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionDominoes, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "bingo":
 		return simulation.ActionBingo, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "eye", "eyes": // spectacles.go
+		if strings.Join(rest, " ") != "test" && strings.Join(rest, " ") != "tested" {
+			return "", args, errors.New("Use eye test, at the optician's.")
+		}
+		return simulation.ActionEyeTest, args, nil
+	case "have":
+		switch strings.Join(rest, " ") {
+		case "my eyes tested", "an eye test":
+			return simulation.ActionEyeTest, args, nil
+		case "glasses made", "some glasses made", "a pair made":
+			return simulation.ActionEyeTest, simulation.ActionArgs{Body: "glasses"}, nil
+		}
+		return "", args, errUnknownCommand
 	case "bank":
 		return simulation.ActionBank, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "cabinet":
@@ -1232,10 +1406,25 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use train with NAME, or practise forms.")
 		}
 		return simulation.ActionTrain, simulation.ActionArgs{Target: noun(rest[1:])}, nil
+	case "leave":
+		// leave the gang (brawl_join.go).
+		if phrase := strings.Join(rest, " "); phrase != "gang" && phrase != "the gang" && phrase != "my gang" {
+			return "", args, errors.New("Type leave the gang, go out or quit.")
+		}
+		return simulation.ActionLeaveGang, args, nil
 	case "join":
+		if what := strings.Join(rest, " "); what == "the class" || what == "class" || what == "the evening class" {
+			return simulation.ActionClass, args, nil // hall_class.go
+		}
 		// join the law, join the police, or the law's own name (join_law.go).
 		if len(rest) == 0 {
 			return "", args, errors.New("Type join the law.")
+		}
+		if with := slices.Index(rest, "with"); with == 0 || with == 1 && rest[0] == "up" { // join up with NAME (brawl_join.go).
+			if noun(rest[with+1:]) == "" {
+				return "", args, errors.New("Use join up with NAME.")
+			}
+			return simulation.ActionJoinGang, simulation.ActionArgs{Target: noun(rest[with+1:])}, nil
 		}
 		return simulation.ActionJoinLaw, args, nil
 	case "arrest":
@@ -1244,13 +1433,232 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use arrest NAME.")
 		}
 		return simulation.ActionArrest, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "break", "force":
+		if phrase := strings.Join(rest, " "); phrase == "the chest" || phrase == "chest" || phrase == "open the chest" { // brawl_chests.go
+			return simulation.ActionOpenChest, simulation.ActionArgs{Body: "force"}, nil
+		}
+		// break into DOOR (brawl_burglars.go).
+		if len(rest) > 0 && (rest[0] == "into" || rest[0] == "in" || rest[0] == "open") {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use break into DOOR, beside it.")
+		}
+		return simulation.ActionBreakIn, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "donate":
+		// donate ITEM, at the jumble sale (hall_jumble.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use donate ITEM, at the village hall's jumble sale.")
+		}
+		return simulation.ActionDonate, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "i": // “I have something for you” (presents.go).
+		if len(rest) < 4 || strings.Join(rest[:3], " ") != "have something for" || noun(rest[3:]) == "" {
+			return "", args, errUnknownCommand
+		}
+		return simulation.ActionGift, simulation.ActionArgs{Container: noun(rest[3:])}, nil
+	case "gift": // presents.go
+		i := slices.Index(rest, "to")
+		if i < 1 || noun(rest[:i]) == "" || noun(rest[i+1:]) == "" {
+			return "", args, errors.New("Use gift ITEM to NAME, or i have something for NAME.")
+		}
+		return simulation.ActionGift, simulation.ActionArgs{Target: noun(rest[:i]), Container: noun(rest[i+1:])}, nil
+	case "stars": // night_sky.go
+		if len(rest) > 0 {
+			return "", args, errUnknownCommand
+		}
+		return simulation.ActionStargaze, simulation.ActionArgs{Body: "seen"}, nil
+	case "stargaze": // At the observatory (night_sky.go).
+		if len(rest) > 0 && rest[0] == "with" {
+			args.Target = noun(rest[1:])
+		}
+		if len(rest) > 0 && args.Target == "" {
+			return "", args, errors.New("Use stargaze, or stargaze with NAME, at the observatory.")
+		}
+		return simulation.ActionStargaze, args, nil
+	case "swim", "dive": // At the baths (swimming.go).
+		if len(rest) > 0 && strings.Join(rest, " ") != "lengths" && strings.Join(rest, " ") != "in" {
+			return "", args, errors.New("Use swim, or dive, at the swimming baths.")
+		}
+		if verb == "dive" {
+			return simulation.ActionSwim, simulation.ActionArgs{Body: "dive"}, nil
+		}
+		return simulation.ActionSwim, args, nil
+	case "race":
+		if noun(rest) == "" {
+			return "", args, errors.New("Use race NAME, at the swimming baths.")
+		}
+		return simulation.ActionRace, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "dance":
+		// dance with NAME (hall_dance.go).
+		if len(rest) < 2 || rest[0] != "with" || noun(rest[1:]) == "" {
+			return "", args, errors.New("Use dance with NAME, at the village hall's dance night.")
+		}
+		return simulation.ActionDance, simulation.ActionArgs{Target: noun(rest[1:])}, nil
+	case "lesson":
+		// lesson in SUBJECT from NAME (coaching.go).
+		if len(rest) < 4 || rest[0] != "in" || rest[2] != "from" {
+			return "", args, errors.New("Use lesson in SUBJECT from NAME, such as lesson in music from NAME.")
+		}
+		return simulation.ActionLesson, simulation.ActionArgs{Target: noun(rest[3:]), Body: rest[1]}, nil
+	case "coach":
+		// coach NAME in SUBJECT.
+		if len(rest) < 3 || rest[len(rest)-2] != "in" {
+			return "", args, errors.New("Use coach NAME in SUBJECT, such as coach NAME in music.")
+		}
+		return simulation.ActionCoach, simulation.ActionArgs{Target: noun(rest[:len(rest)-2]), Body: rest[len(rest)-1]}, nil
+	case "tip":
+		// tip NAME, tip 2 to NAME (hobby_earnings.go).
+		if len(rest) > 2 && rest[1] == "to" {
+			return simulation.ActionTip, simulation.ActionArgs{Target: noun(rest[2:]), Body: rest[0]}, nil
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use tip NAME, or tip 2 to NAME.")
+		}
+		return simulation.ActionTip, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "lean":
+		// lean on NAME (brawl_rackets.go).
+		if len(rest) > 0 && rest[0] == "on" {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use lean on NAME.")
+		}
+		return simulation.ActionLean, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "fetch":
+		// fetch the packets from NAME (brawl_trade.go).
+		i := slices.Index(rest, "from")
+		if i < 1 || noun(rest[:i]) != "packets" || noun(rest[i+1:]) == "" {
+			return "", args, errors.New("Use fetch the packets from NAME.")
+		}
+		return simulation.ActionFetch, simulation.ActionArgs{Target: noun(rest[i+1:])}, nil
+	case "inform":
+		// inform on NAME (brawl_trade.go).
+		if len(rest) < 2 || rest[0] != "on" || noun(rest[1:]) == "" {
+			return "", args, errors.New("Use inform on NAME, beside one of the law.")
+		}
+		return simulation.ActionInform, simulation.ActionArgs{Target: noun(rest[1:])}, nil
+	case "smash":
+		return simulation.ActionSmash, args, nil
+	case "tail", "confront":
+		// tail NAME, confront NAME (brawl_tails.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use " + verb + " NAME.")
+		}
+		if verb == "confront" {
+			return simulation.ActionFaceOne, simulation.ActionArgs{Target: noun(rest)}, nil
+		}
+		return simulation.ActionTail, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "ready":
+		// ready ITEM (brawl_arms.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use ready ITEM.")
+		}
+		return simulation.ActionReady, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "bet":
+		// bet SUM on NAME (brawl_ring.go).
+		if len(rest) < 3 || rest[1] != "on" || noun(rest[2:]) == "" {
+			return "", args, errors.New("Use bet 2 on NAME.")
+		}
+		return simulation.ActionBet, simulation.ActionArgs{Target: noun(rest[2:]), Body: rest[0]}, nil
+	case "ransack":
+		return simulation.ActionRansack, args, nil
+	case "sell":
+		// sell ITEM to NAME (brawl_burglars.go).
+		if i := slices.Index(rest, "to"); i > 0 {
+			args.Target, args.Container = noun(rest[:i]), noun(rest[i+1:])
+		}
+		if args.Target == "" || args.Container == "" {
+			return "", simulation.ActionArgs{}, errors.New("Use sell ITEM to NAME.")
+		}
+		return simulation.ActionSell, args, nil
+	case "pickpocket":
+		// pickpocket NAME (brawl_pockets.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use pickpocket NAME.")
+		}
+		return simulation.ActionPickPocket, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "rob":
+		// rob NAME (brawl_town.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use rob NAME, for someone who's down.")
+		}
+		return simulation.ActionRob, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "cast":
+		// cast NAME, cast at NAME, cast fire at NAME (brawl_magic.go).
+		kind := ""
+		if len(rest) > 1 && magicKind(rest[0]) {
+			kind, rest = rest[0], rest[1:]
+		}
+		if len(rest) > 0 && rest[0] == "at" {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use cast at NAME, or cast fire at NAME.")
+		}
+		return simulation.ActionCast, simulation.ActionArgs{Target: noun(rest), Body: kind}, nil
+	case "switch":
+		// switch fire, switch to fire (brawl_magic.go).
+		if len(rest) > 0 && rest[0] == "to" {
+			rest = rest[1:]
+		}
+		if len(rest) != 1 || !magicKind(rest[0]) {
+			return "", args, errors.New("Type switch to fire, water, ice, electric, gas or slop.")
+		}
+		return simulation.ActionSwitch, simulation.ActionArgs{Body: rest[0]}, nil
+	case "power", "fly":
+		// power (brawl_magic.go).
+		if len(rest) > 0 {
+			return "", args, errors.New("Type power. To be somewhere else at once, type teleport to and where.")
+		}
+		return simulation.ActionPower, args, nil
+	case "teleport":
+		// teleport to NAME (brawl_magic.go).
+		if len(rest) > 0 && rest[0] == "to" {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use teleport to, and someone or something you can see.")
+		}
+		return simulation.ActionPower, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "land":
+		if len(rest) > 0 {
+			return "", args, errors.New("Type land.")
+		}
+		return simulation.ActionLand, args, nil
+	case "grab", "snatch":
+		// grab something (brawl_hand.go).
+		return simulation.ActionGrab, args, nil
+	case "defend", "block", "guard":
+		// defend (brawl.go).
+		if len(rest) > 0 {
+			return "", args, errors.New("Type defend.")
+		}
+		return simulation.ActionDefend, args, nil
+	case "heavy":
+		// heavy attack NAME, heavy NAME (brawl.go).
+		if len(rest) > 0 && slices.Contains([]string{"attack", "hit", "blow"}, rest[0]) {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use heavy attack NAME.")
+		}
+		return simulation.ActionAttack, simulation.ActionArgs{Target: noun(rest), Body: "heavy"}, nil
 	case "attack", "hit", "fight":
 		// attack NAME, hit NAME, fight NAME (fight.go).
 		if noun(rest) == "" {
 			return "", args, errors.New("Use attack NAME.")
 		}
 		return simulation.ActionAttack, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "carry":
+		// carry on as NAME, once you've died (carry_on.go).
+		if len(rest) < 3 || rest[0] != "on" || rest[1] != "as" {
+			return "", args, errors.New("Use carry on as NAME.")
+		}
+		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(rest[2:], " ")}, nil
 	case "turn", "accept":
+		if phrase := strings.Join(rest, " "); verb == "turn" && (phrase == "the place over" || phrase == "place over" || phrase == "it over") {
+			return simulation.ActionRansack, args, nil // brawl_burglars.go
+		}
 		// turn back time, turn time back, accept (rewind.go).
 		if phrase := strings.Join(rest, " "); verb == "turn" && phrase != "back time" && phrase != "time back" || verb == "accept" && phrase != "" && phrase != "the offer" {
 			if verb == "turn" {
@@ -1325,10 +1733,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionKind(verb), args, nil
 	case "enter":
-		if t := noun(rest); t != "" && !slices.Contains(workplaceKinds, t) {
-			return "", args, errors.New("Use enter the workplace.")
-		}
-		return simulation.ActionEnter, args, nil
+		return enterPlace(noun(rest))
 	case "travel", "fast":
 		// travel to the workplace, fast travel to the bookshop, travel home.
 		words := rest
@@ -1356,6 +1761,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
 	case "go", "walk", "move":
+		if verb == "go" && len(rest) >= 2 && rest[0] == "in" && rest[1] == "with" { // brawl_trade.go
+			if noun(rest[2:]) == "" {
+				return "", args, errors.New("Use go in with NAME.")
+			}
+			return simulation.ActionGoIn, simulation.ActionArgs{Target: noun(rest[2:])}, nil
+		}
 		if verb == "walk" && len(rest) >= 3 && rest[0] == "out" && rest[1] == "with" {
 			if noun(rest[2:]) == "" {
 				return "", args, errors.New("Walk out with whom?")
@@ -1390,6 +1801,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			case "field", "sports field", "the sports field":
 				return simulation.ActionGoField, args, nil
 			}
+			if place := noun(rest[1:]); place != "" && place != "bed" && place != "sleep" {
+				return enterPlace(place) // “go to the toy store”: in by its door.
+			}
 		}
 		if verb != "move" && len(rest) > 1 && (rest[0] == "into" || (rest[0] == "out" && rest[1] == "to")) {
 			// go into the workplace, go out to the street: a walk through the way in, in one command.
@@ -1417,10 +1831,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionGoOut, args, nil
 		}
 		if len(rest) > 0 && (rest[0] == "in" || rest[0] == "inside" || rest[0] == "into") {
-			if t := noun(rest[1:]); t != "" && !slices.Contains(workplaceKinds, t) {
-				return "", args, errors.New("Use enter the workplace.")
-			}
-			return simulation.ActionEnter, args, nil
+			return enterPlace(noun(rest[1:]))
 		}
 		if verb == "walk" && len(rest) > 0 && rest[0] == "to" {
 			target := noun(rest[1:])
@@ -1434,6 +1845,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionMove, simulation.ActionArgs{Direction: direction(rest[0])}, nil
 	case "give", "hand":
+		if len(rest) == 1 && (rest[0] == "in" || rest[0] == "up") {
+			return simulation.ActionGiveIn, args, nil // brawl_ring.go
+		}
+		if i := slices.Index(rest, "to"); verb == "hand" && (noun(rest) == "packets" || i > 0 && noun(rest[:i]) == "packets") { // brawl_trade.go
+			if i < 1 || noun(rest[i+1:]) == "" {
+				return "", args, errors.New("Use hand the packets to NAME.")
+			}
+			return simulation.ActionHandOver, simulation.ActionArgs{Target: noun(rest[i+1:])}, nil
+		}
 		if len(rest) >= 3 && strings.Join(rest[:3], " ") == "my number to" {
 			if noun(rest[3:]) == "" {
 				return "", args, errors.New("Use give my number to NAME.")
@@ -1471,6 +1891,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionHerbs, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "flowers":
 		return simulation.ActionFlowers, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "plot":
+		return simulation.ActionPlot, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "garden":
 		return simulation.ActionGarden, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "pet":
@@ -1492,6 +1914,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionBorrow, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "repay", "pay":
+		if phrase := strings.Join(rest, " "); verb == "pay" && (phrase == "" || phrase == "up") {
+			return simulation.ActionPayUp, args, nil // brawl_rackets.go
+		}
 		if verb == "pay" {
 			if len(rest) == 0 || rest[0] != "back" {
 				return "", args, errUnknownCommand
@@ -1503,6 +1928,18 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionRepay, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "buy":
+		if len(rest) >= 3 && rest[0] == "on" && rest[1] == "the" && rest[2] == "quiet" { // brawl_trade.go
+			if len(rest) < 5 || rest[3] != "from" || noun(rest[4:]) == "" {
+				return "", args, errors.New("Use buy on the quiet from NAME.")
+			}
+			return simulation.ActionBuyQuiet, simulation.ActionArgs{Target: noun(rest[4:])}, nil
+		}
+		if len(rest) > 0 && (rest[0] == "lockpick" || rest[0] == "lockpicks") && slices.Contains(rest, "from") { // brawl_locks.go
+			if rest[1] != "from" || noun(rest[2:]) == "" {
+				return "", args, errors.New("Use buy lockpicks from NAME.")
+			}
+			return simulation.ActionAskPicks, simulation.ActionArgs{Target: noun(rest[2:])}, nil
+		}
 		if noun(rest) == "" {
 			return "", args, errors.New("What do you want to buy?")
 		}
@@ -1570,6 +2007,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionIntroduce, simulation.ActionArgs{Target: noun(rest[2:])}, nil
 	case "put":
+		if phrase := strings.Join(rest, " "); phrase == "on my glasses" || phrase == "my glasses on" || phrase == "on glasses" { // glasses.go
+			return simulation.ActionWearGlasses, simulation.ActionArgs{Body: "on"}, nil
+		}
+		if name := strings.Join(rest, " "); name == "my name down" || name == "your name down" {
+			return simulation.ActionEnterRing, args, nil // brawl_ring.go
+		}
+		if len(rest) > 1 && rest[0] == "away" {
+			return simulation.ActionPutAway, simulation.ActionArgs{Target: noun(rest[1:])}, nil // brawl_arms.go
+		}
 		i := slices.IndexFunc(rest, func(w string) bool { return w == "in" || w == "into" })
 		if i >= 0 {
 			args.Target, args.Container = noun(rest[:i]), noun(rest[i+1:])
@@ -1579,6 +2025,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionPut, args, nil
 	case "pick":
+		if phrase := strings.Join(rest, " "); phrase == "the chest" || phrase == "chest" || phrase == "the lock of the chest" || phrase == "the chest's lock" { // brawl_chests.go
+			return simulation.ActionOpenChest, simulation.ActionArgs{Body: "pick"}, nil
+		}
+		if len(rest) > 1 && (rest[0] == "the" || rest[0] == "a") && rest[1] == "lock" { // brawl_locks.go
+			if len(rest) < 4 || rest[2] != "of" && rest[2] != "on" || noun(rest[3:]) == "" {
+				return "", args, errors.New("Use pick the lock of DOOR, beside it.")
+			}
+			return simulation.ActionPickLock, simulation.ActionArgs{Target: noun(rest[3:])}, nil
+		}
 		if len(rest) == 0 || rest[0] != "up" {
 			return "", args, errors.New("Use pick up NAME.")
 		}
@@ -1591,6 +2046,17 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionDiscreetTake, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "open", "close", "take", "drop", "examine", "water", "harvest", "call":
+		if verb == "take" && len(rest) > 1 && (rest[0] == "a" || rest[0] == "the") && rest[1] == "room" { // inn.go
+			if len(rest) == 2 {
+				return simulation.ActionInnRoom, args, nil
+			}
+			if rest[2] == "with" && len(rest) > 3 {
+				return simulation.ActionInnRoom, simulation.ActionArgs{Target: noun(rest[3:])}, nil
+			}
+		}
+		if phrase := strings.Join(rest, " "); verb == "take" && (phrase == "off my glasses" || phrase == "my glasses off" || phrase == "off glasses") {
+			return simulation.ActionWearGlasses, simulation.ActionArgs{Body: "off"}, nil // glasses.go
+		}
 	default:
 		return "", args, errUnknownCommand
 	}
@@ -1712,7 +2178,7 @@ func (s townSession) byMapTag(line string) (string, bool) {
 		return "", false
 	}
 	switch words[len(words)-2] {
-	case "examine", "to", "at", "with", "attack", "arrest", "accuse", "from", "befriend", "follow", "hug":
+	case "examine", "to", "at", "with", "attack", "arrest", "accuse", "from", "befriend", "follow", "hug", "tail", "confront":
 	default:
 		return "", false
 	}
@@ -1789,4 +2255,19 @@ func (s townSession) travelOnMap(line string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+// enterPlace is entering somewhere by name: the same walk there as go into.
+// With no name, it's the doorway the player stands at.
+func enterPlace(place string) (simulation.ActionKind, simulation.ActionArgs, error) {
+	switch place {
+	case "", "workplace", "shop":
+		return simulation.ActionEnter, simulation.ActionArgs{}, nil
+	}
+	return parseTownAction(append([]string{"go", "into"}, strings.Fields(place)...))
+}
+
+// magicKind reports a kind of magic by its name (brawl_magic.go).
+func magicKind(word string) bool {
+	return slices.Contains([]string{"fire", "water", "ice", "electric", "gas", "slop"}, word)
 }

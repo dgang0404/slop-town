@@ -32,13 +32,14 @@ func (b *Town) woke(id string, e *SpatialEntity, tick int64) {
 	if !b.hungerOn() {
 		return
 	}
-	e.Hungry = e.Hungry || e.AteBy <= e.WokeAt
-	countUnfed(e) // Days without food (famished.go).
+	e.Hungry = e.Hungry || e.AteBy <= e.WokeAt && tick > 0 // Someone up already as the town starts had supper like anyone.
+	countUnfed(e)                                          // Days without food (famished.go).
 	from := awakeFrom(*e)
 	e.WokeAt = tick
 	b.wokeFromNight(e, from, tick) // sleep_length.go
 	b.sleptOff(id, e)              // sleep_quality.go
 	b.markDay(e)                   // practice_counts.go
+	b.innMorning(id, e, tick)      // inn.go
 	b.toiletAfterWaking(id, e, tick)
 }
 

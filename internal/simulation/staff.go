@@ -62,7 +62,7 @@ func (b *Town) validHelpers(workers map[string]bool) error {
 			return fmt.Errorf("helpers at the %s", bz.Kind)
 		}
 		for _, id := range bz.Helpers {
-			if !b.isTownsfolk(id) || workers[id] || b.isChild(id) {
+			if !b.townsperson(id) || workers[id] || b.isChild(id) {
 				return fmt.Errorf("invalid helper %q at the %s", id, bz.Kind)
 			}
 			workers[id] = true
@@ -202,7 +202,7 @@ func (b *Town) validHands() error {
 		if h.Station != "prep" && h.Station != "front" {
 			return fmt.Errorf("invalid station for hand %q", h.ID)
 		}
-		if !b.isTownsfolk(h.ID) || b.isChild(h.ID) || seen[h.ID] || b.workplaceOf(h.ID) != nil ||
+		if !b.townsperson(h.ID) || b.isChild(h.ID) || seen[h.ID] || b.workplaceOf(h.ID) != nil ||
 			!staffRole && (!plainText(h.Role, 40)) {
 			return fmt.Errorf("invalid hand %q", h.ID)
 		}

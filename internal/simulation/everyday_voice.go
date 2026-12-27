@@ -70,7 +70,7 @@ func (b *Town) saidAllowed(args ActionArgs) string {
 	if args.Speech.Intent == FreeIntent {
 		return FreeWords(args.Said) // A free line's own words (free_lines.go).
 	}
-	if ownWords(args.Said, false) == "" {
+	if ownWords(args.Said, false) == "" || b.mayNotType(args.Said) != "" {
 		return ""
 	}
 	if args.Speech == NewsLine || args.Speech == (SpeechLine{}) {

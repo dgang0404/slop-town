@@ -59,7 +59,7 @@ func freeLineMenu(name string, left int) menuChoice {
 		if a.act != "" {
 			value = "say " + a.act + " to the " + name + ": "
 		}
-		items = append(items, menuChoice{label: a.label + "…", value: value, ask: "Your words, at most 280 characters"})
+		items = append(items, menuChoice{label: a.label + "…", value: value, ask: "Your words, at most 280 characters. Townsfolk only catch some of it: names, thanks, and whether it's kind or cross"})
 	}
 	label := fmt.Sprintf("say something in your own words (%d left today)", left)
 	if left == 1 {

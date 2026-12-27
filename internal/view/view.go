@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
@@ -41,6 +42,8 @@ type page struct {
 	Terminal  bool                        `json:"terminal,omitempty"`
 	Clock     string                      `json:"clock,omitempty"`
 	TimeOfDay string                      `json:"time_of_day,omitempty"`
+	Weather   string                      `json:"weather,omitempty"` // Out of doors, what it's doing.
+	AboutYou  simulation.AboutYou         `json:"about_you"`         // The character's name, age, birthday and address.
 	Text      string                      `json:"text"`
 	Marked    string                      `json:"marked,omitempty"` // Text with {} round its slotted words, while a developer has them shown.
 	Options   []control                   `json:"options"`
@@ -55,7 +58,20 @@ type page struct {
 	Game      *simulation.GameBoard       `json:"game,omitempty"`    // The card game the character sits at, for the game window.
 	Things    []simulation.CollectedThing `json:"things,omitempty"`  // What the character has, for the collection viewer in the same window.
 	Figure    int                         `json:"figure,omitempty"`  // The player's own figure on the map, from 1; 0 is the seed's (tile-view.md).
+	Saved     bool                        `json:"saved,omitempty"`   // The game is kept in a save file.
 	NoMenu    bool                        `json:"no_menu,omitempty"` // From hard up, unless kinda: no action menu beside the map, only the terminal.
+}
+
+// bareNames drops the “the” a scene puts before everything it lists where it's
+// a person's own name: “You see the Ada Reed here.” The terminal does the same.
+func bareNames(people []simulation.MapTag) *strings.Replacer {
+	var pairs []string
+	for _, p := range people {
+		if first, _ := utf8.DecodeRuneInString(p.Name); unicode.IsUpper(first) {
+			pairs = append(pairs, "see the "+p.Name, "see "+p.Name, "see the {"+p.Name, "see {"+p.Name)
+		}
+	}
+	return strings.NewReplacer(pairs...)
 }
 
 func writeView(w http.ResponseWriter, src Source, result simulation.Result, listener string) {
@@ -111,17 +127,18 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 		looks = Looks(squares, scene.People, actions)
 	}
 	text, marked := ShortText(scene, true), ""
+	bare := bareNames(scene.People)
 	if m, ok := src.(interface{ Mark(string) string }); ok {
 		if marked = m.Mark(text); marked == text {
 			marked = ""
 		}
 	}
 	w.Header().Set("Content-Type", "application/json")
-	_, terminal := src.(interface{ Terminal() *Terminal })
+	joined, terminal := src.(interface{ Terminal() *Terminal })
 	json.NewEncoder(w).Encode(page{
-		SquareView: squares, Text: text, Marked: marked, Clock: scene.Clock, TimeOfDay: scene.TimeOfDay,
+		SquareView: squares, Text: bare.Replace(text), Marked: bare.Replace(marked), Clock: scene.Clock, TimeOfDay: scene.TimeOfDay, Weather: scene.Self.Weather, AboutYou: scene.You,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk, Paused: result.WalkPaused,
-		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Mouse: mouse, Looks: looks, Figure: figure, NoMenu: !scene.QuickCommands,
+		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Mouse: mouse, Looks: looks, Figure: figure, NoMenu: !scene.QuickCommands, Saved: terminal && joined.Terminal() != nil && joined.Terminal().Saved,
 	})
 }
 

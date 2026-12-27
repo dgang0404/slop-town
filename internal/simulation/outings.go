@@ -82,6 +82,35 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.reactTurn(id, e, tick, act); ok {
 		return effect // To a fight (fight.go).
 	}
+	if effect, ok := b.glassesBack(id, e, act); ok {
+		return effect // glasses.go
+	}
+	if effect, ok := b.burglarTurn(id, e, act); ok {
+		return effect // brawl_burglars.go
+	}
+	e = b.Entities[id]
+	if effect, ok := b.racketTurn(id, e, act); ok {
+		return effect // brawl_rackets.go
+	}
+	e = b.Entities[id]
+	if effect, ok := b.tradeTurn(id, e, act); ok {
+		return effect // brawl_trade.go
+	}
+	e = b.Entities[id]
+	if effect, ok := b.pocketTurn(id, e, act); ok {
+		return effect // brawl_pockets.go
+	}
+	if effect, ok := b.roughTurn(id, e, act); ok {
+		return effect // On a bad day (brawl_town.go).
+	}
+	e = b.Entities[id]
+	if effect, ok := b.ringTurn(id, e, tick, act); ok {
+		return effect // At the fights (brawl_ring.go).
+	}
+	e = b.Entities[id]
+	if effect, ok := b.tailTurn(id, e); ok {
+		return effect // Behind someone (brawl_tails.go).
+	}
 	if effect, ok := b.heldAnswerTurn(scope, id); ok {
 		return effect // An answer held back a moment ago (held_answer.go).
 	}
@@ -140,6 +169,14 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // To see someone they're drawn to (heart_call.go).
 	}
 	e = b.Entities[id]
+	if effect, ok := b.gymTurn(id, e, tick, act); ok {
+		return effect // At the gym (brawl_gym.go).
+	}
+	e = b.Entities[id]
+	if effect, ok := b.turfTurn(id, e, tick, act); ok {
+		return effect // With their gang (brawl_gangs.go).
+	}
+	e = b.Entities[id]
 	if effect, ok := b.nightTrip(id, e, tick, act); ok {
 		return effect // An evening out (night_places.go).
 	}
@@ -161,6 +198,14 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.gardenTurn(id, e, tick, act); ok {
 		return effect
 	}
+	if effect, ok := b.plotShowTurn(id, e, tick, act); ok {
+		return effect // At the allotment show (allotment_show.go).
+	}
+	e = b.Entities[id]
+	if effect, ok := b.plotTurn(id, e, tick, act); ok {
+		return effect // At their plot on a free day (plots.go).
+	}
+	e = b.Entities[id]
 	if effect, ok := b.petTurn(id, e, tick, act); ok {
 		return effect
 	}
@@ -269,7 +314,7 @@ func (b *Town) workDone(id string, tick int64) bool {
 func (b *Town) outingPlan(id string, day int64) (place string, start, until int64) {
 	if place, door, opens, closes, ok := b.workShiftOf(id); ok { // A helper's or a hand's shift is half the day (staff.go).
 		// Long enough before opening to walk there, and a few minutes more the seed picks.
-		walk := int64(manhattanDistance(b.homeOf(id).Outside, door) + 2)
+		walk := int64(b.streetSteps(b.homeOf(id).Outside, door) + 2)
 		start = opens - walk - 5 - int64(seededSample(b.Seed, "work/start/"+id, uint64(day))%uint64(workLead-10))
 		closing := (day-1)*minutesPerDay + closes - dayStartMinute // The tick of closing time today.
 		return place, start, closing
@@ -310,14 +355,22 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	saved := b.now
 	b.now = clock.Tick()
 	defer func() { b.now = saved }()
+	b.watchTails(clock.Tick())                             // brawl_tails.go
+	b.watchArms(clock.Tick())                              // brawl_arms.go
+	b.watchRing(clock.Tick())                              // brawl_ring.go
+	b.missMoney(clock.Tick())                              // brawl_pockets.go
+	b.watchHouses(clock.Tick())                            // brawl_burglars.go
+	b.shareOut(clock.Tick())                               // brawl_rackets.go
 	b.wakeUp(clock.Tick())                                 // Those whose night is over wake (night.go).
 	events = b.advanceWalks(primary, events, clock.Tick()) // walk_together.go
 	events = b.advanceRuns(primary, events, clock.Tick())  // running.go
 	b.stopToTalk(primary, clock.Tick())                    // Someone spoken to stops a while (talk_pause.go).
 	b.keepGreetings(clock.Tick())                          // Hello again only once apart a while (talk_acts.go).
 	faces := b.noticeRegulars(primary.Scope, clock.Tick()) // Faces seen at the same place (regulars.go).
+	b.noteWhoIsWhere(primary.Scope, clock.Tick())          // seen_where.go
 	if clock.Tick() == 1 || townDay(clock.Tick()) != townDay(clock.Tick()-1) {
 		b.fadeDrawn(clock.Tick())
+		b.gangDay(townDay(clock.Tick())) // brawl_join.go
 	}
 	b.spendTimeTogether(clock.Tick())                          // trust_earned.go
 	events, err := b.applyFaces(primary, events, clock, faces) // faces_met.go
@@ -412,6 +465,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 		if !handled && b.isStaffMember(id) && !b.castAway(id, clock.Tick()) {
 			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), spatialEffect{}) // bingo.go. After work, staff can still go.
+			effect = b.danceTurn(primary.Scope, id, effect)                        // hall_dance.go
+			effect = b.classTurn(primary.Scope, id, effect)                        // hall_class.go
+			effect = b.starTurn(primary.Scope, id, effect)                         // night_sky.go
 			effect = b.councilTurn(primary.Scope, id, clock.Tick(), effect)        // And to the council's meeting (council_meeting.go).
 			effect = b.kitchenTurn(primary.Scope, id, clock.Tick(), effect)        // And to the free kitchen, hungry (council_kitchen.go).
 			if effect.kind == "" && !b.inBingo(id) && !b.atMeeting(id) {
@@ -441,6 +497,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			}
 			effect = b.readingTurn(id, clock.Tick(), effect)                        // reading.go
 			effect = b.cabinetTurn(id, clock.Tick(), effect)                        // job_cabinet.go
+			effect = b.swimTurn(id, clock.Tick(), effect)                           // swimming.go
 			effect = b.smallTalk(primary.Scope, id, listener, clock.Tick(), effect) // small_talk.go
 			effect = b.walkAskTurn(id, listener, clock.Tick(), effect)              // walk_together.go
 			effect = b.tellingTurn(id, clock.Tick(), effect)                        // telling.go
@@ -459,6 +516,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.euchreTurn(id, clock.Tick(), effect)                 // cards_gather.go
 			effect = b.pokerTurn(id, clock.Tick(), effect)                  // holdem.go
 			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect)   // bingo.go
+			effect = b.danceTurn(primary.Scope, id, effect)                 // hall_dance.go
+			effect = b.classTurn(primary.Scope, id, effect)                 // hall_class.go
+			effect = b.starTurn(primary.Scope, id, effect)                  // night_sky.go
 			effect = b.councilTurn(primary.Scope, id, clock.Tick(), effect) // council_meeting.go
 			effect = b.kitchenTurn(primary.Scope, id, clock.Tick(), effect) // council_kitchen.go
 			effect = b.footballTurn(id, clock.Tick(), effect)               // football.go
@@ -507,6 +567,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.euchreTurn(id, clock.Tick(), effect)               // At the table, they play their hand (cards_gather.go).
 			effect = b.pokerTurn(id, clock.Tick(), effect)                // holdem.go
 			effect = b.bingoTurn(primary.Scope, id, clock.Tick(), effect) // bingo.go
+			effect = b.danceTurn(primary.Scope, id, effect)               // hall_dance.go
+			effect = b.classTurn(primary.Scope, id, effect)               // hall_class.go
+			effect = b.starTurn(primary.Scope, id, effect)                // night_sky.go
 			effect = b.footballTurn(id, clock.Tick(), effect)             // football.go
 			effect = b.cricketTurn(id, clock.Tick(), effect)              // cricket.go
 			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
@@ -565,7 +628,7 @@ func (b *Town) validOuting(id string, e SpatialEntity) error {
 	if e.VisitedDay == 0 && e.VisitUntil == 0 {
 		return nil
 	}
-	if !b.isTownsfolk(id) && !b.goesOutAfter(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
+	if !b.townsperson(id) && !b.goesOutAfter(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
 		return fmt.Errorf("invalid outing for %q", id)
 	}
 	return nil
@@ -648,6 +711,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		if effect, ok := b.bankTurn(id, e, place, tick, act); ok {
 			return effect // At the teller's counter (bank.go).
 		}
+		if effect, ok := b.eyesTurn(id, place, act); ok {
+			return effect // At the optician's (spectacles.go).
+		}
 		if effect, ok := b.errandBuy(id, e, place, tick, act); ok {
 			return effect // Something bought while they're there (lunch_out.go).
 		}
@@ -702,6 +768,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if place := b.bankErrand(id, tick); place != "" {
 		return place // To save, or take some out (bank.go).
 	}
+	if place := b.eyesErrand(id, tick); place != "" {
+		return place // For glasses (spectacles.go).
+	}
 	if place := b.petErrand(id, tick); place != "" {
 		return place
 	}
@@ -713,6 +782,12 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if place := b.cabinetErrand(id, tick); place != "" {
 		return place // A go on the arcade's cabinet (job_cabinet.go).
+	}
+	if place := b.iceErrand(id, tick); place != "" {
+		return place // For an ice (ice_cream.go).
+	}
+	if place := b.swimErrandFor(id, tick); place != "" {
+		return place // To the baths (swimming.go).
 	}
 	if b.hikeOuting(id, tick) {
 		return outingHike // Out along the trail on a day off (hiking.go).
@@ -751,6 +826,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 			}
 			options = append(options, option{bz.FloorID, b.tableMeets(id, bz.FloorID)})
 		}
+	}
+	if place, meets := b.favouriteToday(id, tick); place != "" {
+		options = append(options, option{place, meets}) // Where they like best (favourite_places.go).
 	}
 	if p := b.Entities[id].Partner; p != "" && b.homeOf(p) != nil && b.homeOf(p) != b.homeOf(id) {
 		options = append(options, option{seekPrefix + p, []string{needFamily, needCompany}}) // Wherever they are (seek.go).

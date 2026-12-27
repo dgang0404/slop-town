@@ -78,10 +78,14 @@ func (b *Town) toiletAfterMeal(id string, e *SpatialEntity, drink bool, tick int
 // charmNow is how charming someone can be at this minute: a point less while
 // they're putting it off. What they can lift goes the same way (hunger.go).
 func (b *Town) charmNow(e SpatialEntity) int {
-	if e.holdingOn(b.now) && e.Charm > 1 {
-		return e.Charm - 1
+	charm := e.Charm
+	if charm > 0 {
+		charm = min(charm+b.glow(e), maxCharm) // presents.go
 	}
-	return e.Charm
+	if e.holdingOn(b.now) && charm > 1 {
+		return charm - 1
+	}
+	return charm
 }
 
 // fitStrength is strengthNow for a lasting judgement, such as whether someone

@@ -15,7 +15,7 @@ import (
 func TestAskedSelf(t *testing.T) {
 	self := func() *Self {
 		return &Self{Name: "Ana Kim-Osei", Pronouns: "she", Identity: "trans woman", Attraction: "women", Shadow: []string{"control", "flare"},
-			Nature:  map[string]string{"outgoing": SelfLow, "curious": SelfHigh, "careful": SelfMiddle, "warm": SelfHigh, "nerves": SelfLow, "strength": SelfHigh, "intellect": SelfLow, "charm": SelfMiddle, "coordination": SelfHigh, "perception": SelfHigh, "endurance": SelfLow},
+			Nature:  map[string]string{"outgoing": SelfLow, "curious": SelfHigh, "careful": SelfMiddle, "warm": SelfHigh, "nerves": SelfLow, "strength": SelfHigh, "intellect": SelfLow, "charm": SelfLow, "coordination": SelfHigh, "perception": SelfHigh, "endurance": SelfLow},
 			Hobbies: []string{"music", "painting"}, Hope: goalLearned, Purse: SelfHigh, Known: KnownByNone}
 	}
 	for i, level := range []string{Easy, Medium, Hard, SuperHard} {
@@ -23,6 +23,9 @@ func TestAskedSelf(t *testing.T) {
 		asked.Home = HomeKinds()[len(HomeKinds())-1-i] // Never the one this level gives.
 		if i == 0 {
 			asked.Known = KnownAtWork
+		}
+		if asked.Home == houseHome && !easyGoing(level) {
+			asked.Purse = SelfMiddle // One or the other, from hard up (fair_start.go).
 		}
 		setup := fullTown(TownSetup{Town: TownCustom, Population: 30, Difficulty: level, Self: asked})
 		setup.Identities = lexicon.Identities
@@ -58,7 +61,7 @@ func TestAskedSelf(t *testing.T) {
 		if len(e.Hobbies) != 2 || e.Hobbies[0].Kind == e.Hobbies[1].Kind || !slices.Contains(asked.Hobbies, e.Hobbies[0].Kind) {
 			t.Error(level, e.Hobbies)
 		}
-		if e.Money < b.coins(purseMost-(purseMost-purseLeast)/3) || e.Money > b.coins(purseMost) {
+		if asked.Purse == SelfHigh && (e.Money < b.coins(purseMost-(purseMost-purseLeast)/3) || e.Money > b.coins(purseMost)) {
 			t.Error(level, "money", e.Money)
 		}
 		for id, other := range b.Entities {

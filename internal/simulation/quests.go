@@ -166,6 +166,9 @@ func (b *Town) helpReply(speaker, listener string) (reply, quest string) {
 	if reply, quest := b.carryAsk(speaker, listener); reply != "" {
 		return reply, quest // A supplier short of a carrier (trusted_carrier.go).
 	}
+	if reply, quest := b.yardAsk(speaker, listener); reply != "" {
+		return reply, quest // A late round (goods_yard.go).
+	}
 	i, ok := b.questBy(listener)
 	if !ok {
 		return b.phrase("help-no", "Not right now, thanks."), ""
@@ -238,7 +241,7 @@ func (b *Town) give(actorID string, actor SpatialEntity, itemID, recipient strin
 	recipientName := b.theName(recipient)
 	message := b.fillPhrase("give-base", "You give the {item} to {recipient}.", map[string]string{
 		"item": item.Name, "recipient": recipientName,
-	})
+	}) + b.giveIceLine(actorID, recipient, item) // ice_cream.go
 	if i, ok := b.questBy(recipient); ok {
 		q := b.Quests[i]
 		want, _ := b.wantFor(q.Want)
@@ -326,6 +329,7 @@ func (b *Town) OpenTasks(actor string) []string {
 // the same numbers as the developer profile.
 type MirrorReading struct {
 	Strength           int     `json:",omitempty"`
+	Walking            int     `json:",omitempty"`
 	Intellect          int     `json:",omitempty"`
 	Charm              int     `json:",omitempty"`
 	Coordination       int     `json:",omitempty"`
@@ -341,7 +345,7 @@ type MirrorReading struct {
 
 func (b *Town) mirrorReading(id string) MirrorReading {
 	e := b.Entities[id]
-	return MirrorReading{Strength: e.Strength, Intellect: e.Intellect, Charm: e.Charm, Coordination: e.Coordination, Perception: e.Perception, Traits: b.Traits(id), EmotionalEndurance: e.EmotionalEndurance, Strain: e.SocialWear,
+	return MirrorReading{Strength: e.Strength, Walking: e.Walking, Intellect: e.Intellect, Charm: e.Charm, Coordination: e.Coordination, Perception: e.Perception, Traits: b.Traits(id), EmotionalEndurance: e.EmotionalEndurance, Strain: e.SocialWear,
 		Embarrassed: e.Embarrassed, Irritated: e.Irritated, Pleased: e.Pleased, Mood: e.Mood}
 }
 
@@ -350,6 +354,9 @@ func (r MirrorReading) Lines() []string {
 	var lines []string
 	if r.Strength > 0 {
 		lines = append(lines, fmt.Sprintf("Strength: %d of 10.", r.Strength))
+	}
+	if r.Walking > 0 {
+		lines = append(lines, fmt.Sprintf("Walking: %d of 10.", r.Walking))
 	}
 	if r.Intellect > 0 {
 		lines = append(lines, fmt.Sprintf("Intellect: %d of 10.", r.Intellect))

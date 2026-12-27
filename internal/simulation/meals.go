@@ -104,7 +104,7 @@ func (b *Town) stockLarders(day int64) {
 	}
 	for _, h := range homes {
 		larder := b.larderOn(h.FloorID)
-		if larder == "" {
+		if larder == "" || b.larderMissed(h.FloorID, day) { // From hard up, on a day a food chain breaks (council_kitchen.go).
 			continue
 		}
 		held := 0

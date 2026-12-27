@@ -13,7 +13,7 @@ import (
 // about the player is noted for the marked printouts (trace.go), with its odds
 // and what came up, which tells bad luck apart from a bug.
 func (b *Town) chance(stream string, index, outOf uint64, under int64) bool {
-	rolled := seededSample(b.Seed, stream, index) % outOf
+	rolled := seededSample(b.Seed, b.selfKey(stream), index) % outOf
 	hit := int64(rolled) < under
 	if Note != nil && strings.Contains(stream, b.playerID()) {
 		Note(TraceNote{Kind: "roll", Text: b.rollText(stream, outOf, under, rolled, hit)})
@@ -30,10 +30,10 @@ func (b *Town) check(stream string, index uint64, target int, modifiers ...int) 
 	for _, m := range modifiers {
 		total += m
 	}
-	die := 1 + int(seededSample(b.Seed, stream, index)%20)
+	die := 1 + int(seededSample(b.Seed, b.selfKey(stream), index)%20)
 	hit := die == 20 || die != 1 && die+total >= target
 	if Note != nil && strings.Contains(stream, b.playerID()) {
-		rolled := seededSample(b.Seed, stream, index) % 20
+		rolled := seededSample(b.Seed, b.selfKey(stream), index) % 20
 		Note(TraceNote{Kind: "roll", Text: b.rollText(stream, 20, int64(min(19, max(1, 21+total-target))), rolled, hit)})
 	}
 	return hit

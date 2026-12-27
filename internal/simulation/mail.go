@@ -20,7 +20,8 @@ func (b *Town) mailDelay() int64 {
 	return mailTurns
 }
 
-const invitation = "Please write back when you have a moment."
+// LetterWords is a letter in the words the town offers.
+const LetterWords = "Please write back when you have a moment."
 
 type letter struct {
 	Post                    uint64 // Sequence of the posting event, unique on this timeline.

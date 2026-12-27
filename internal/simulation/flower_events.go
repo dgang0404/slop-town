@@ -73,7 +73,7 @@ func (b *Town) arrangements(id string, item SpatialEntity) []string {
 		}
 		moves = append(moves, "dry")
 	}
-	if b.funeralOn(b.now) && b.Entities[id].Placement.Cell.FloorID == b.funeralPlace() {
+	if _, on := b.funeralHere(id); on {
 		moves = append(moves, "wreath")
 	}
 	if item.Arrangement == "" {

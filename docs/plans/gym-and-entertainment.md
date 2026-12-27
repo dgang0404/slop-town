@@ -85,6 +85,16 @@ Each step works in small towns for tests and is played in a large town with a pr
 - **Let my character play** applies: "watch it through" tells the whole show in three lines, for a quick evening ([pastimes](pastimes.md)).
 - **In the web view and the terminal:** no game window. It's the story's words, scene by scene, as anything else is.
 
+### Opera (owner, 27 December 2026)
+
+The owner asked for opera as entertainment. It's a kind of showing at the theatre or the music hall, by the same rules as a play:
+
+- **Where and when:** in a town with a theatre or music hall, in the settings it fits, on some of the evenings its programme has.
+- **Told as it's sung:** scene by scene from the same story shapes, with an interval. What's told is who sings, how it sounds and what's happening between them, never a real opera's words or title.
+- **The singers are from the town:** people who sing as a job or a hobby. How each song goes is a check on their practice at it, so a night can be a triumph or a trial.
+- **The house:** some love it, some are there for whoever they came with, and some nod off, by their nature. It's talked about afterwards as any show is.
+- **Music:** none until the arts pack, whose public-domain sheet music can then play under it ([mods](mods.md)).
+
 ### The people of the place
 
 - The cinema has an usher, someone in the booth or at the projector, and someone selling sweets.
@@ -102,9 +112,10 @@ Townsfolk go to shows by nature, by having someone to go with, by what's on (gen
    - Test: every setting gets showings that fit its era, titles never repeat within a season, and no title matches a list of real ones kept in the test.
 3. **Watching:** scenes over time, reactions, whispering, leaving.
    - Test: a showing takes its running time; each scene is told once; reactions differ by nature; the same seed gives the same show.
-4. **Afterwards:** the talk, the memory, the mood, the time together.
+4. **Opera,** once plays can be watched: singers from the town, and how the night goes by their singing.
+5. **Afterwards:** the talk, the memory, the mood, the time together.
    - Test: those who went can talk about it and those who didn't can't, except by hearsay.
-5. **Townsfolk audiences, and the players on stage.**
+6. **Townsfolk audiences, and the players on stage.**
 
 ### The gym, briefly (unchanged)
 

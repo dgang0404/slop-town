@@ -38,7 +38,7 @@ func TestHelpersAndHandsWorkShifts(t *testing.T) {
 		}
 		helpers += len(bz.Helpers)
 		for _, id := range bz.Helpers { // Each with their own role at the place (roles.go).
-			if b.workplaceOf(id) != bz || b.Career(id) != cmp.Or(roleOf(bz, id), b.kindOf(bz).Job)+" at the "+b.kindOf(bz).Name || b.homeOf(id) == nil {
+			if b.workplaceOf(id) != bz || b.Career(id) != cmp.Or(b.roleName(bz.Kind, roleOf(bz, id)), b.kindOf(bz).Job)+" at the "+b.kindOf(bz).Name || b.homeOf(id) == nil {
 				t.Fatal(id, b.Career(id))
 			}
 		}

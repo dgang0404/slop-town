@@ -26,7 +26,7 @@ import (
 const ThemeDeath = "death"
 
 // knownThemes are the mod-only themes a pack can switch on.
-var knownThemes = []string{ThemeDeath, ThemeMystery, ThemeRoughTalk, ThemeCloseCompany, ThemeAgreedPlay, ThemeStageShow, ThemeNightPlaces, ThemeSexToys, ThemeOpenCompany}
+var knownThemes = []string{ThemeDeath, ThemeMystery, ThemeRoughTalk, ThemeCloseCompany, ThemeAgreedPlay, ThemeStageShow, ThemeNightPlaces, ThemeBrawl, ThemeMagic, ThemeSexToys, ThemeOpenCompany}
 
 // aware reports whether an entity is someone who can act and perceive.
 func (e SpatialEntity) aware() bool { return e.Kind == Actor && !e.Dead && !e.Asleep && !e.down() } // Not while down (fight.go). // Asleep, too, in a sized town (night.go).
@@ -48,7 +48,7 @@ func (b *Town) isTownsperson(id string) bool {
 }
 
 func (b *Town) validDeath(id string, e SpatialEntity) error {
-	if e.Dead && (e.Kind != Actor || !b.allows(ThemeDeath) || b.isTownsperson(id) || e.Seated || e.HiddenBehind != "" || e.BusyWith != "") {
+	if e.Dead && (e.Kind != Actor || !b.allows(ThemeDeath) || b.isTownsperson(id) && !slices.ContainsFunc(b.Deaths, func(p Passing) bool { return p.Victim == id }) || e.Seated || e.HiddenBehind != "" || e.BusyWith != "") {
 		return fmt.Errorf("invalid death for %q", id)
 	}
 	return nil

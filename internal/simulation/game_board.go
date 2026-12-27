@@ -14,8 +14,9 @@ import (
 // hands stay hidden, except a bridge dummy once it's laid down. Someone
 // watching, not playing, gets no board; the story tells them what they see.
 type GameBoard struct {
-	Game    string     `json:"game"`               // "poker", "euchre", "bridge", "chess", "draughts", "dominoes" or "bingo"; "job-keeping" and the like for a job's mini-game.
-	Title   string     `json:"title,omitempty"`    // A job's mini-game: its window's name, in the job's words.
+	Game    string     `json:"game"`               // "poker", "euchre", "bridge", "chess", "draughts", "dominoes" or "bingo"; "sport" for a sport (sport_board.go); "job-keeping" and the like for a job's mini-game.
+	Title   string     `json:"title,omitempty"`    // A sport's or a job's mini-game's window's name.
+	Sport   string     `json:"sport,omitempty"`    // Which sport, for its ground.
 	Seats   []GameSeat `json:"seats"`              // In seating order.
 	Hand    []string   `json:"hand,omitempty"`     // The character's cards, as two-letter codes: "AS", "TD". Dominoes: the character's tiles.
 	Table   []string   `json:"table,omitempty"`    // Face up for everyone: poker's shared cards, the trick being played, the domino chain.
@@ -26,6 +27,9 @@ type GameBoard struct {
 	Score   []int      `json:"score,omitempty"` // Euchre and bridge: each partnership's points.
 	Rows    []string   `json:"rows,omitempty"`  // Chess, draughts or a bingo card, row by row.
 	Called  []int      `json:"called,omitempty"`
+	Moves   []string   `json:"moves,omitempty"` // Chess and draughts, on the character's turn: every move they can make, to press on the board.
+	Last    string     `json:"last,omitempty"`  // Chess and draughts: the last move made.
+	Job     *JobBoard  `json:"job,omitempty"`   // A job's mini-game, as pieces to draw (job_board.go).
 	Over    bool       `json:"over,omitempty"`
 }
 
@@ -114,12 +118,26 @@ func (b *Town) gameBoard(viewer string) *GameBoard {
 	if g, ok := b.Contests["draughts"]; ok && !g.Done && (g.Players[0] == viewer || g.Players[1] == viewer) {
 		return b.boardWindow(g, viewer, "draughts")
 	}
+	if board := b.sportWindow(viewer); board != nil {
+		return board // sport_board.go
+	}
+	if board := b.teamWindow(viewer); board != nil {
+		return board // team_board.go
+	}
 	return b.jobGameBoard(viewer) // job_games.go
 }
 
 func (b *Town) boardWindow(g Contest, viewer, name string) *GameBoard {
-	p, _, end := g.position()
+	p, moves, end := g.position()
 	board := &GameBoard{Game: name, Over: end != ""}
+	if n := len(g.Moves); n > 0 {
+		board.Last = g.Moves[n-1]
+	}
+	if end == "" && g.Players[g.Turn] == viewer {
+		for _, m := range moves {
+			board.Moves = append(board.Moves, m.words)
+		}
+	}
 	for i, id := range g.Players {
 		board.Seats = append(board.Seats, GameSeat{Name: b.theName(id), You: id == viewer, Turn: i == g.Turn && end == ""})
 	}

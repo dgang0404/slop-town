@@ -83,7 +83,8 @@ func (b *Town) griefWeighs(id string, tick int64) bool {
 	if !b.hasGrief() || b.mourns(id) == "" {
 		return false
 	}
-	days := townDay(tick) - townDay(b.Mystery.CrimeTick)
+	p, _ := b.deathOf(b.mourns(id))
+	days := townDay(tick) - townDay(p.CrimeTick)
 	if days <= 1 {
 		return true // The day it comes to light, nothing lifts it.
 	}

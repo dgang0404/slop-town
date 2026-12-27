@@ -213,7 +213,7 @@ func (b *Town) wordsAt(body, id string, vars map[string]string, m wordMoment) st
 	}
 	if m.person != "" {
 		e := b.Entities[m.person]
-		key += fmt.Sprintf("/%s/%d/%d/%d/%d/%d", m.person, e.Outgoing, e.Careful, e.Warm, e.Nerves, e.Curious)
+		key += fmt.Sprintf("/%s/%d/%d/%d/%d/%d", b.selfOf(m.person), e.Outgoing, e.Careful, e.Warm, e.Nerves, e.Curious)
 		if !m.stable {
 			key += "/" + b.moodState(m.person)
 		}

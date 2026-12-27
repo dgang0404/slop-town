@@ -58,6 +58,7 @@ type NotebookEntry struct {
 	Container    string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound        PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
 	Confessed    string         `json:"confessed,omitempty"` // Heard a culprit confess to killing this person (confide.go).
+	Sky          string         `json:"sky,omitempty"`       // What was found through the telescope (outing_news.go).
 	Sympathy     string         `json:"sympathy,omitempty"`  // Heard sympathy offered for this person's death (grief.go).
 }
 
@@ -132,6 +133,21 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.eveningSighting(*event) // A mystery's evening (clues.go).
 	}
 	switch event.Kind {
+	case "show_entered":
+		if err := b.installEntry(*event); err != nil { // allotment_show.go
+			return err
+		}
+	case "plot_swapped":
+		if err := b.installSwap(*event); err != nil { // plot_swaps.go
+			return err
+		}
+		effect.entity = b.Entities[event.ActorID]
+	case "plot_picked":
+		c, ok := b.plotCrop(event.Payload.Body)
+		if _, exists := b.Entities[event.Payload.ItemID]; exists || !ok {
+			return fmt.Errorf("bad picking %q", event.Payload.ItemID)
+		}
+		b.Entities[event.Payload.ItemID] = SpatialEntity{Kind: Item, Portable: true, Food: true, Name: b.plotBag(c), Placement: Placement{HolderID: event.ActorID}}
 	case "garden_picked":
 		key := event.Payload.ItemID
 		if _, exists := b.Entities[key]; exists {
@@ -148,6 +164,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.renamed(*event, &effect.entity) // rename.go
 	case "money_saved", "money_taken_out":
 		b.banked(*event, &effect.entity) // bank.go
+	case innRoomLet:
+		b.innLet(*event, &effect.entity) // inn.go
+	case eyesTested:
+		b.sawBetter(*event, &effect.entity) // spectacles.go
 	case "kitchen_meal":
 		b.ateAtKitchen(*event, &effect.entity) // council_kitchen.go
 	case "shift_moment":
@@ -251,12 +271,16 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.completeQuest(*event)
 		b.receivedFlowers(*event)
 		b.receivedGift(*event) // shop_needs.go
+		b.iceGiven(*event)     // ice_cream.go
 	case "money_lent":
 		b.lend(event.Payload.Target, event.ActorID, event.Payload.Delta, event.Tick) // loans.go
 		effect.entity = b.Entities[event.ActorID]
 	case "money_repaid":
 		b.paidBack(event.ActorID, event.Payload.Target, event.Payload.Delta, event.Tick) // loans.go
 		effect.entity = b.Entities[event.ActorID]
+	case donatedKind:
+		b.Entities[effect.entityID] = effect.entity
+		b.donated(*event) // hall_jumble.go
 	case "item_bought":
 		b.Entities[effect.entityID] = effect.entity
 		b.settleSale(*event) // shops.go
@@ -297,6 +321,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.askedThing(*event)   // follow_up_thing.go
 		b.hearGoodTurn(*event) // reputation.go
 		b.hearFight(*event)    // fight.go
+		b.hearCrime(*event)    // crime_talk.go
 		b.hearArrest(*event)   // arrest.go
 		if event.Payload.Dialogue.Statement.Intent == walkOutIntent {
 			b.declined(event.ActorID, event.Payload.Target, townDay(event.Tick))
@@ -322,6 +347,9 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.noteGreeted(*event)      // talk_acts.go
 		b.noteThankKind(*event)    // kindness.go
 		b.noteFeelTell(*event)     // feelings_told.go
+		b.noteGangTalk(*event)     // gang_talk.go
+		b.noteBorn(*event)         // born_talk.go
+		b.noteSeenTold(*event)     // seen_where.go
 		b.noteOpinion(*event)      // opinions.go
 		b.noteNightTalk(*event)    // night_talk.go
 		b.noteView(*event)         // views.go
@@ -337,6 +365,26 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.witnessGoodTurn(*event) // reputation.go
 	b.trustHelper(*event)     // trust_earned.go
 	b.struck(*event)          // fight.go
+	b.mendedBySlop(*event)    // brawl_magic.go
+	b.blasted(*event)         // brawl_magic.go
+	b.robbed(*event)          // brawl_town.go
+	b.stirred(*event)         // brawl_gangs.go
+	b.glassesKnocked(*event)  // glasses.go
+	b.gangChanged(*event)     // brawl_join.go
+	b.picked(*event)          // brawl_pockets.go
+	b.burgled(*event)         // brawl_burglars.go
+	b.askedPicks(*event)      // brawl_locks.go
+	b.ringed(*event)          // brawl_ring.go
+	b.noteTails(*event)       // brawl_tails.go
+	b.leaned(*event)          // brawl_rackets.go
+	b.sold(*event)            // brawl_burglars.go
+	b.traded(*event)          // brawl_trade.go
+	b.tipped(*event)          // hobby_earnings.go
+	b.coached(*event)         // coaching.go
+	b.danced(*event)          // hall_dance.go
+	b.swam(*event)            // swimming.go
+	b.stargazed(*event)       // night_sky.go
+	b.classTaken(*event)      // hall_class.go
 	b.takenAway(*event)       // arrest.go
 	b.carried(*event)         // laying_out.go
 	b.toGraveyard(*event)     // funeral.go
@@ -344,11 +392,13 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.refused(*event)         // rewind.go
 	b.endMystery(*event)      // mystery_law.go
 	b.taught(*event)          // master.go
+	b.gymPaid(*event)         // brawl_gym.go
 	b.sworn(*event)           // join_law.go
 	if event.Kind == "station_answered" && event.Payload.Verdict == "fight" {
 		b.fetchLaw(b.Entities[event.ActorID].Placement.Cell, event.ActorID, event.Tick)
 	}
 	b.witnessFight(*event)
+	defer b.noticeArms(*event) // Last, after anything else noted of it (brawl_arms.go).
 	b.refuseService(*event)
 	if event.Kind == "actor_went_home" {
 		b.eveningSighting(*event) // Seen arriving.
@@ -661,6 +711,9 @@ func (b *Town) recordWitnesses(event Event) {
 			return // Only topping the board is worth a look.
 		}
 		entry.Action = SightCabinetBest // job_cabinet.go
+	case racedKind, dancedKind, swamKind, stargazedKind:
+		b.noteOuting(event) // outing_news.go
+		return
 	case "actor_hid":
 		entry.Action = ActionHide // The witness sees the actor duck before cover blocks the view.
 	case "plant_harvested":
@@ -802,6 +855,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if err := b.validKindnessSighting(owner, e); err != nil {
 					return err
 				}
+			case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash, SightArmed, SightBout:
+				if err := b.validCrimeSighting(owner, e); err != nil {
+					return err
+				}
 			case SightAttack:
 				if err := b.validFightSighting(owner, e); err != nil {
 					return err
@@ -846,7 +903,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 					return fmt.Errorf("invalid game sighting for %q at sequence %d", owner, e.SourceSequence) // shared_events.go
 				}
 			case SightFall:
-				if b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {
+				if p, ok := b.deathOf(e.Subject); !ok || e.Target != "" && e.Target != b.killerOf(p) {
 					return fmt.Errorf("invalid fall sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightHandMovement:
@@ -966,6 +1023,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				introduced[e.Subject] = true
 			case ActionGoOut, ActionGoHome, ActionMove:
 				// Checked by validClueNote.
+			case SightRace, SightDive, SightFlop, SightDancing, SightRareSky:
+				if err := b.validOutingSeen(e); err != nil {
+					return err
+				}
 			case ActionRest, SightBugCatch, SightCabinetBest:
 				if e.Target != "" {
 					return fmt.Errorf("unexpected target in a rest or bug-catch sighting")

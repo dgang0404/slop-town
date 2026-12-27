@@ -40,10 +40,66 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			add(ActionCabinet, ActionArgs{Body: g.Key}) // job_cabinet.go
 		}
 	}
+	if b.canTakeClass(id) {
+		add(ActionClass, ActionArgs{}) // hall_class.go
+	}
+	if b.canStargaze(id) {
+		add(ActionStargaze, ActionArgs{}) // night_sky.go
+	}
+	if b.maySwim(id) { // swimming.go
+		add(ActionSwim, ActionArgs{})
+		add(ActionSwim, ActionArgs{Body: diveBody})
+	}
 	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
-	offer(ActionRun, ActionArgs{})                  // running.go
+	if b.brawls() {
+		offer(ActionDefend, ActionArgs{}) // brawl.go
+		if e := b.Entities[id]; e.BrokeIn != "" && e.Finds < mostFinds {
+			offer(ActionRansack, ActionArgs{}) // brawl_burglars.go
+		}
+		if b.canOpenChest(id) { // brawl_chests.go
+			offer(ActionOpenChest, ActionArgs{Body: chestForce})
+			if b.lockpickOf(id) != "" {
+				offer(ActionOpenChest, ActionArgs{Body: chestPick})
+			}
+		}
+		if b.Entities[id].Demand != nil { // brawl_rackets.go
+			offer(ActionPayUp, ActionArgs{})
+			offer(ActionRefuse, ActionArgs{})
+		}
+		if b.canEnterRing(id) {
+			offer(ActionEnterRing, ActionArgs{}) // brawl_ring.go
+		}
+		if b.inBout(id) {
+			offer(ActionGiveIn, ActionArgs{})
+		}
+		if b.trades() && b.officerBeside(id) != "" {
+			for _, who := range b.Entities[id].KnowsInTrade {
+				offer(ActionInform, ActionArgs{Target: b.Entities[who].Name}) // brawl_trade.go
+			}
+		}
+		if b.makes(id) {
+			offer(ActionGetOn, ActionArgs{}) // brawl_trade.go
+		}
+		if b.canSmash(id) {
+			offer(ActionSmash, ActionArgs{}) // brawl_rackets.go
+		}
+		if b.gangOf(id) >= 0 {
+			offer(ActionLeaveGang, ActionArgs{}) // brawl_join.go
+		}
+		if b.canGrab(id) {
+			offer(ActionGrab, ActionArgs{}) // brawl_hand.go
+		}
+		b.magicOptions(view, b.underAttack(id), offer)
+	}
+	offer(ActionRun, ActionArgs{}) // running.go
 	offer(ActionRun, ActionArgs{Body: "stop"})
 	for _, t := range view.Targets {
+		if b.Entities[t.Ref].Kind == Door && b.canBreakIn(id, t.Ref) {
+			offer(ActionBreakIn, ActionArgs{Target: t.Ref}) // brawl_burglars.go
+			if b.lockpickOf(id) != "" {
+				offer(ActionPickLock, ActionArgs{Target: t.Ref}) // brawl_locks.go
+			}
+		}
 		if b.Entities[t.Ref].Kind != Actor {
 			continue
 		}
@@ -58,6 +114,53 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			}
 		}
 		offer(ActionAttack, args)
+		if b.canJoin(id, t.Ref) {
+			offer(ActionJoinGang, args) // brawl_join.go
+		}
+		if b.brawls() && b.Entities[t.Ref].Kind == Actor {
+			offer(ActionTail, args) // brawl_tails.go
+			if b.canFace(id, t.Ref) {
+				offer(ActionFaceOne, args)
+			}
+		}
+		b.offerCoaching(id, t.Ref, offer) // coaching.go
+		if b.canDance(id, t.Ref) {
+			offer(ActionDance, args) // hall_dance.go
+		}
+		if b.canStargazeWith(id, t.Ref) {
+			offer(ActionStargaze, args) // night_sky.go
+		}
+		if b.canRace(id, t.Ref) {
+			offer(ActionRace, args) // swimming.go
+		}
+		if b.canTip(id, t.Ref) {
+			offer(ActionTip, args) // hobby_earnings.go
+		}
+		if b.canBet(id, t.Ref) {
+			offer(ActionBet, ActionArgs{Target: t.Ref, Body: "1"}) // brawl_ring.go
+		}
+		if b.canLean(id, t.Ref) {
+			offer(ActionLean, args) // brawl_rackets.go
+		}
+		b.offerTrade(id, args, offer) // brawl_trade.go
+		if b.canPick(id, t.Ref) {
+			offer(ActionPickPocket, args) // brawl_pockets.go
+		}
+		if b.knowsFence(id) && b.fence() == t.Ref && b.canAskPicks(id, t.Ref) {
+			offer(ActionAskPicks, args) // brawl_locks.go
+		}
+		if b.canRob(id, t.Ref) {
+			offer(ActionRob, args) // brawl_town.go
+		}
+		if b.spells() {
+			offer(ActionCast, args) // brawl_magic.go
+			if b.underAttack(id) {
+				offer(ActionPower, args) // Beside them at once, for electric.
+			}
+		}
+		if b.brawls() && (b.underAttack(id) || b.boxing(id, t.Ref)) {
+			offer(ActionAttack, ActionArgs{Target: t.Ref, Body: heavyBlow}) // Once there's a fight on (brawl.go).
+		}
 	}
 }
 

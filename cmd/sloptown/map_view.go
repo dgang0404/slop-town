@@ -36,6 +36,8 @@ type mapOutput struct {
 	pending  bytes.Buffer
 	turning  func()                  // Before a turn on the page, while the terminal waits for a line (play.go).
 	turned   func(simulation.Result) // After one.
+	arcade   *jobArcade              // The job arcade, while it's open: the page draws its game (job_arcade.go).
+	drawn    int64                   // Moves made in it. They take no turn, but the page has to draw them.
 }
 
 func (o *mapOutput) Write(p []byte) (int, error) {
@@ -114,7 +116,13 @@ func (m mapSource) Scene() (simulation.Scene, error) {
 	if m.scene.Text != "" {
 		obs.Text = m.clock.words(m.scene.Text) // As the terminal tells it, with the details that go with it.
 	}
-	return simulation.Scene{Observation: obs, Details: m.scene.Details, Clock: m.clock.words(m.scene.Clock), TimeOfDay: m.scene.TimeOfDay, Game: b.SeatedGame(m.player)}, err
+	game := b.SeatedGame(m.player)
+	if m.web != nil && m.web.arcade != nil {
+		game = m.web.arcade.board()
+	}
+	return simulation.Scene{Observation: obs, Details: m.scene.Details, Clock: m.clock.words(m.scene.Clock), TimeOfDay: m.scene.TimeOfDay, Game: game,
+		Self: simulation.ObserverDetail{Weather: m.scene.Self.Weather}, You: m.scene.You, // The top line of the page.
+		Things: b.Collection(m.player), QuickCommands: simulation.QuickCommands(b.Difficulty)}, err
 }
 
 func (m mapSource) Squares() (simulation.SquareView, error) {
@@ -196,7 +204,12 @@ func (m mapSource) Figure() int {
 
 func (m mapSource) Mouse() bool { return m.mouse == nil || m.mouse.page }
 
-func (m mapSource) Turns() int64 { return *m.turns }
+func (m mapSource) Turns() int64 {
+	if m.web != nil {
+		return *m.turns + m.web.drawn
+	}
+	return *m.turns
+}
 
 // mapServer is the page's server. It's up before the town is made, showing
 // the new-game screen, and takes the game once it begins.
@@ -232,7 +245,7 @@ func (m *mapServer) show(page http.Handler) {
 }
 
 func (m *mapServer) stop() {
-	close(m.terminal.Done)
+	m.terminal.End()
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	if err := m.server.Shutdown(ctx); err != nil {
@@ -254,6 +267,7 @@ func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, 
 		}
 		return result, err
 	}
+	s.web.Terminal.Saved = s.kept()
 	src := mapSource{dialogue: s.dialogue, scope: scope, player: s.player, scene: scene, terminal: s.web.Terminal, web: s.web, town: s.liveTown, act: s.act, out: out, mouse: s.mouse, slots: s.braces, clock: s.clock, figure: s.figure, turns: count, read: &mapRead{}}
 	m.show(view.Handler(src, scope, &turns))
 }

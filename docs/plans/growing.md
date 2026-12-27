@@ -160,5 +160,44 @@ Test: [TestFlourAndJuiceGoOn](../../internal/simulation/crops_test.go). The mill
 
 Test: [TestTheAllotments](../../internal/simulation/allotments_test.go). Four big towns each have one allotments on the street, kept, not on the trail, and not the workplace, and the save is valid.
 
-*Next:* a plot of your own there, growing the town's real crops, for the player and for keen townsfolk on their free days.
+**Built, 26 December 2026: part 2, a plot of your own** (`plots.go`, `allotments.sql`).
+- *Taking one.* Inside the allotments, `plot take` gives anyone grown up the lowest free plot, for nothing. Each town has a seeded 10 to 18, and `plot give up` hands one back.
+- *What grows.* The town's own roots, vegetables and soft fruit (`crops.go`), each sown only in its own season. Grain wants a field, and trees and vines take years.
+- *Looking after it.* Rain or a can waters it, and weeds come up halfway. It grows only while it's watered and weeded, for two to four days. `plot tend` does the next job by a check, as in a garden at home.
+- *Picking.* Only in the crop's real harvest season: peas sown in spring are picked in summer. One sowing gives two to four bags of food, to eat, take home or give away. Left past its season it goes over, and the bed wants clearing.
+- *Townsfolk.* A minority, careful or curious by nature, keep plots under the same rules. On a free day they walk over for a seeded hour or two, do what the plot needs, sometimes give a bag to whoever's there, and put the rest in the larder.
+- *Seen there.* The place's line names what people really have in, and someone at work on their row is told.
+- *In the menu.* "Your plot" is an entry of its own while you're at the allotments. A shut allotments says "The gate to the allotments is closed."
+
+Tests: [TestAPlotThroughItsSeason, TestKeenTownsfolkKeepPlots](../../internal/simulation/plots_test.go) and [TestAPlotInPlay](../../cmd/sloptown/plot_test.go).
+
+Seen in four days in a town of 60: four people took plots, sowed potatoes and leeks, and two came back to tend them.
+
+### The greenhouse
+
+**Built, 26 December 2026** (`greenhouse.sql`, `plots.go`, `allotments.go`).
+- *The place.* Every big town has one on its street besides the allotments, kept by a glasshouse keeper and one or two potting hands, with their own work, moments, mottoes and keepsakes. A colony has a hydroponics bay, with trays and a tank in place of soil, a garden town a winter garden, and a town rebuilt after the floods a salvaged glasshouse. Like the allotments it's no part of the street's draw and never the workplace.
+- *A bench of your own.* The same `plot` commands as at the allotments, and anyone can have a bench as well as a plot. Any of the town's roots, vegetables and soft fruit can be sown at any time of year, and picked as soon as it's grown. No rain gets in, and the soil dries sooner.
+- *Townsfolk.* A seeded quarter to two fifths of those keen on growing take to the greenhouse in place of the allotments.
+
+Tests: [TestABenchUnderGlass](../../internal/simulation/plots_test.go), which sows and picks in winter, and [TestTheAllotments](../../internal/simulation/allotments_test.go).
+
+- *Out of season.* When the farm or orchard has nothing ripe or in store for a shop, the greenhouse sends it one of the town's own crops that would go there (`farms.go`, `glassDelivery`), carried by its potting hands by the same rules as any delivery. Test: [TestTheGreenhouseFillsAGap](../../internal/simulation/farms_glass_test.go).
+
+### The allotment show
+
+**Built, 26 December 2026** (`allotment_show.go`).
+- *When.* Once in summer and once in autumn, on a day the seed picks. A card on the allotments' shed gives notice some days before, then a table is out for a couple of hours.
+- *Entering.* `plot enter bag of carrots`: one thing each, grown by whoever enters it, on a plot, a greenhouse bench or at home. The player and townsfolk enter alike. Townsfolk who are free and have something in the larder, or ripe on their plot, may walk over with it and stay for the judging.
+- *Judging.* A roll with the grower's care and coordination. The secretary reads out the first three, who are pleased, and the best has a red rosette to keep.
+
+Tests: [TestTheAllotmentShow and TestTownsfolkGoToTheShow](../../internal/simulation/allotment_show_test.go).
+
+*Still to come:* the paper and people's talk bringing the show up before and after ([town calendar](town-calendar.md)).
+
+### Swaps
+
+**Built, 26 December 2026** (`plot_swaps.go`). At the allotments or in the greenhouse, two people who know each other, each with something home-grown the other hasn't got, can swap one for the other: `plot swap bag of leeks for bag of peas with Edgar Vega`. It's offered only when it can be done, nobody swaps with someone they distrust, and both warm to the other. Townsfolk swap among themselves by nature, and never take the player's things unasked. Test: [TestSwapsOverTheFence](../../internal/simulation/plot_swaps_test.go).
+
+Step 4 (allotments, the greenhouse, the show and swaps) is done.
 

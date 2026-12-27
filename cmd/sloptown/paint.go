@@ -70,6 +70,7 @@ var (
 	drawing  = regexp.MustCompile("\r|\x1b\\[[0-9;?]*[A-Za-ln-z]")                       // The line editor at work: it counts its own columns.
 	painting = regexp.MustCompile(`^  • (?:\x1b\[2m)?[^:“”.\x1b]{1,45}:(?:\x1b\[22m)?` + // 0: a heading, such as “To the north:”.
 		`|^ +\d+\. ` + // A numbered choice.
+		`|^  “(?:help|how to play) [^”]+”` + // A subject to open, one to a line.
 		`|\b(?:[Tt]ype|[Aa]sk) “[^”]+”` + // Something to type.
 		`|“[^”]*”?` + // Speech.
 		`|You stop waiting\.|You [a-z]+(?: [a-z]+)? your walk\.`) // Pausing a walk, in whichever words.

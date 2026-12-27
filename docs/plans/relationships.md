@@ -38,6 +38,40 @@ Every bond follows the same pattern as love: it grows, it can be offered and ref
 - **Family bonds.** The seed gives each family tie its own warmth: a close sister, a father someone never got on with, a cousin they barely know. In play the same rules warm or cool them: time together, help, quarrels, making up. Family can fall out and stop speaking, and can be reconciled. The tie itself (sister, father) never changes. How close it feels does.
 - **The same for everyone.** Townsfolk make friends, fall out and make up with each other, with no plot pushing them, just as the player does.
 
+## Five levels of friendship (owner, 27 December 2026; built the same day)
+
+Friendship gets five levels, so there's more to being friends and talk can go much deeper. Liking and trust each already run from 0 to 10 out of sight; the levels are worked out from those and from what the two have been through.
+
+| Level | What it takes | Adds in a fight together |
+|---|---|---|
+| 1. Friend | they like each other | 1 |
+| 2. Good friend | they like each other more, with some trust | 2 |
+| 3. Close friend | real trust, and time spent together | 3 |
+| 4. Super close friend | deep talks, and being there when it mattered | 4 |
+| 5. Closest friend | all of that, kept up over a long time | 5 |
+
+- **Deeper talk at each level:** secrets, fears, the past, asking for real help. Those talks are part of what reaches the next level, so nobody gets to the top on small talk. A menu still offers only what can be said now.
+- **Both have to feel it.** The level is the lower of how the two feel, and it slips back when they drift apart, quarrel or break a trust.
+- **Love and family go the same way.** The closest of either is worth the same as the closest friendship, and a couple at odds or apart counts for less.
+- **The same for townsfolk** with one another. A familiar face is not yet a friend.
+- **Never shown as a number or a meter.** It's felt in what people say and do; only the Creep Sheet names it, on easy and medium.
+- **In fights** it takes the place of the three steps in `brawl_beside.go` (see [the brawler's pack](mods.md#a-brawlers-pack-18)): with five to a side, four others at the top add 20 at most, where today it's 12. How that sits with street fights is still to measure.
+
+**As built** (`internal/simulation/friendship.go`, words in `friendship.sql`). The level is worked out each time and never stored:
+
+| Level | Liking, of 10 | Trust, of 10 | And |
+|---|---|---|---|
+| Friend | 3 | | |
+| Good friend | 5 | 1 | |
+| Close friend | 6 | 3 | seen each other on 3 days |
+| Super close | 8 | 5 | 2 days of deep talk, and one was there for the other |
+| Closest | 9 | 7 | 5 days of deep talk, 14 days since the first, and two times being there |
+
+- **Deep talks** go round like the heart-to-heart, which close friends and family already had. Close friends can also talk about the past, super close friends about what they're most afraid of, and the closest about what they mean to one another. One that goes well adds a little liking and trust on both sides, and counts once a day. They're between grown-ups. Anyone near hears only that the two talk quietly.
+- **Being there** is a good turn, comfort that reached someone grieving, or support given.
+- **Family and couples** have their years behind them, so theirs goes by liking and trust alone.
+- **Still to come:** asking for real help as a talk of its own.
+
 ## Cheating, and how hard a loss hits (owner, 15 December 2026)
 
 - **Cheating is base game.** Someone in a couple can grow drawn to someone else, by the same rules as anyone, and walk out with them in secret: dates kept quiet, excuses, being seen somewhere they shouldn't be. Nothing explicit: the base game shows it as dates, secrets and talk, and intimacy stays in the 18+ pack. It can be found out the ways the town already finds things out: being seen, a rumour passed on, a lie that doesn't hold up, a confession. Or it never is. Whether someone strays, and whether they confess, comes from their nature, how happy the couple is and seeded rolls. The player can cheat, be cheated on, or find out about someone else's affair, as can anyone.

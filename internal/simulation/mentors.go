@@ -20,7 +20,7 @@ func (b *Town) chooseGuide() {
 		if h == nil {
 			continue
 		}
-		distance := manhattanDistance(b.Home.Outside, h.Outside) + b.rangeFor("neighbour/"+id, 0, 4)
+		distance := b.streetSteps(b.Home.Outside, h.Outside) + b.rangeFor("neighbour/"+id, 0, 4)
 		if best < 0 || distance < best {
 			b.Guide = id
 			best = distance

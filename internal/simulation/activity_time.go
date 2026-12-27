@@ -30,6 +30,9 @@ func (b *Town) planActivity(id string, e SpatialEntity, p Proposal, a Activity) 
 	if way := b.touchWay(p.Action); way != "" {
 		return b.planTouch(id, e, way) // self_touch.go
 	}
+	if b.trades() && b.isDose(p.Action) && e.Packets == 0 && e.BusyWith != p.Action {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.packLine("fail-trade-dry", "You haven't got any.")}
+	}
 	message := b.jobLine(id, "start", map[string]string{"activity": a.Label})
 	return spatialEffect{kind: "actor_waited", activity: p.Action, entityID: id, entity: e, message: message}, nil
 }

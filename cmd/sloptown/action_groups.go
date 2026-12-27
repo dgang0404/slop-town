@@ -47,8 +47,17 @@ func groupActions(options []simulation.ActionOption, scene simulation.Scene) ([]
 	}
 	targets := map[string]*listedTarget{}
 	var order []string
+	into := map[string]bool{}
+	for _, option := range options {
+		if place, ok := strings.CutPrefix(sceneCommand(option, scene), "go into "); ok {
+			into[place] = true
+		}
+	}
 	for _, option := range options {
 		command := sceneCommand(option, scene)
+		if place, ok := strings.CutPrefix(command, "enter "); ok && into[place] {
+			continue // The same walk, told once.
+		}
 		full := noted(command, scene.WorkBench)
 		every = append(every, full)
 		name := option.Args.Target
@@ -236,7 +245,7 @@ func going(action simulation.ActionKind) bool {
 // personal reports whether an action is only ever done to a person.
 func personal(action simulation.ActionKind) bool {
 	switch action {
-	case simulation.ActionSpeak, simulation.ActionGreet, simulation.ActionIntroduce, simulation.ActionAttack, simulation.ActionArrest, simulation.ActionTrain, simulation.ActionWalkWith:
+	case simulation.ActionSpeak, simulation.ActionGreet, simulation.ActionIntroduce, simulation.ActionAttack, simulation.ActionCast, simulation.ActionRob, simulation.ActionTip, simulation.ActionDance, simulation.ActionRace, simulation.ActionLesson, simulation.ActionCoach, simulation.ActionGoIn, simulation.ActionFetch, simulation.ActionHandOver, simulation.ActionBuyQuiet, simulation.ActionInform, simulation.ActionPickPocket, simulation.ActionAskPicks, simulation.ActionJoinGang, simulation.ActionTail, simulation.ActionFaceOne, simulation.ActionArrest, simulation.ActionTrain, simulation.ActionWalkWith, simulation.ActionCarryOn:
 		return true
 	}
 	return false
@@ -352,7 +361,9 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 				accusations = append(accusations, choice)
 			case option.Action == simulation.ActionPost:
 				add("other", choice)
-				add("other", ownLetter(name))
+				if typedWords {
+					add("other", ownLetter(name))
+				}
 			case !ok || option.Args.Container != "" || option.Action == simulation.ActionCall:
 				add("other", choice)
 			}
@@ -367,7 +378,7 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 // game reports whether an action is a game or a match.
 func game(action simulation.ActionKind) bool {
 	switch action {
-	case simulation.ActionCards, simulation.ActionBridge, simulation.ActionPoker, simulation.ActionFootball, simulation.ActionCricket, simulation.ActionSport, simulation.ActionDominoes, simulation.ActionBingo, simulation.ActionCabinet:
+	case simulation.ActionCards, simulation.ActionBridge, simulation.ActionPoker, simulation.ActionFootball, simulation.ActionCricket, simulation.ActionSport, simulation.ActionDominoes, simulation.ActionBingo, simulation.ActionCabinet, simulation.ActionSwim, simulation.ActionClass, simulation.ActionStargaze:
 		return true
 	}
 	return false

@@ -180,6 +180,20 @@ CREATE TABLE role_work (
 -- The florist's assistant takes the orders out.
 INSERT INTO task_words VALUES
  ('florist','carry','deliver','delivering','delivered','the orders','You deliver the orders, but a bunch gets crushed on the way.','You deliver the orders, every bunch fresh at the door.',4,7,40,60);
+-- An apprentice's work is another kind from their keeper's, so a shift there
+-- isn't the same one over again (docs/plans/workplaces-and-economy.md, "Step
+-- 12, item 1").
+INSERT INTO task_words VALUES
+ ('tailor','carry','carry','carrying','carried','the finished clothes','You carry the finished clothes round, and let a sleeve trail in the wet.','You carry the finished clothes round, pressed as they left the shop.',4,7,40,60),
+ ('cobbler','carry','carry','carrying','carried','the mended boots','You carry the mended boots round, and hand two people one of each others.','You carry the mended boots round, every pair tied by the laces.',4,7,40,60),
+ ('watchmaker','watch','check','checking','checked','the clocks','You check the clocks by the door, and set three of them by the one thats wrong.','You check the clocks by the door until they all strike together.',4,7,40,60),
+ ('smithy','carry','carry','carrying','carried','the coal','You carry the coal in, and most of a bucket goes on the floor.','You carry the coal in, a bucket in each hand so neither pulls.',4,7,40,60),
+ ('carpenter','carry','carry','carrying','carried','the boards','You carry the boards in, and take a bit out of the door frame.','You carry the boards in level, and stack them flat to stay that way.',4,7,40,60),
+ ('milliner','carry','carry','carrying','carried','the hatboxes','You carry the hatboxes round, and sit on one waiting for the door.','You carry the hatboxes round, stacked to your chin, and not one is dented.',4,7,40,60),
+ ('photographer','carry','carry','carrying','carried','the prints','You carry the prints round, and leave a thumb on somebodys wedding.','You carry the prints round, flat and dry, and stay to see them opened.',4,7,40,60),
+ ('locksmith','carry','carry','carrying','carried','the new locks','You carry the new locks round, and leave one screw behind on the bench.','You carry the new locks round, each with its keys and its screws.',4,7,40,60),
+ ('upholsterer','carry','carry','carrying','carried','the chairs','You carry the chairs round, and leave a black mark on a pale one.','You carry the chairs round with a sheet over each, and set them down softly.',4,7,40,60),
+ ('bindery','carry','carry','carrying','carried','the books','You carry the books back to their owners, and drop one on its corner.','You carry the books back to their owners, spines up and dry.',4,7,40,60);
 INSERT INTO role_work(kind, role, action) VALUES
  ('bank','','keep'),
  ('bank','teller','serve'),
@@ -189,7 +203,7 @@ INSERT INTO role_work(kind, role, action) VALUES
  ('barber','apprentice','tend'),
  ('bindery','','bind'),
  ('bindery','bookbinder','bind'),
- ('bindery','apprentice','bind'),
+ ('bindery','apprentice','carry'),
  ('bookshop','','keep'),
  ('bookshop','shop assistant','serve'),
  ('brewery','','mash'),
@@ -205,12 +219,12 @@ INSERT INTO role_work(kind, role, action) VALUES
  ('cafe','pot washer','wash-up'),
  ('carpenter','','plane'),
  ('carpenter','joiner','plane'),
- ('carpenter','apprentice','plane'),
+ ('carpenter','apprentice','carry'),
  ('chandler','','dip'),
  ('chandler','shop assistant','serve'),
  ('chandler','porter','restock'),
  ('cobbler','','resole'),
- ('cobbler','apprentice','resole'),
+ ('cobbler','apprentice','carry'),
  ('fishmonger','','prepare'),
  ('fishmonger','counter hand','serve'),
  ('florist','','arrange'),
@@ -229,9 +243,9 @@ INSERT INTO role_work(kind, role, action) VALUES
  ('library','','keep'),
  ('library','library assistant','shelve'),
  ('locksmith','','cut-key'),
- ('locksmith','apprentice','cut-key'),
+ ('locksmith','apprentice','carry'),
  ('milliner','','trim'),
- ('milliner','apprentice','trim'),
+ ('milliner','apprentice','carry'),
  ('museum','','keep'),
  ('museum','attendant','watch'),
  ('museum','guide','serve'),
@@ -247,7 +261,7 @@ INSERT INTO role_work(kind, role, action) VALUES
  ('pharmacy','counter assistant','serve'),
  ('pharmacy','dispensing assistant','compound'),
  ('photographer','','develop'),
- ('photographer','photographer''s assistant','develop'),
+ ('photographer','photographer''s assistant','carry'),
  ('post-office','','keep'),
  ('post-office','counter clerk','serve'),
  ('post-office','postal worker','carry'),
@@ -268,7 +282,7 @@ INSERT INTO role_work(kind, role, action) VALUES
  ('school','school cook','carry'),
  ('smithy','','forge'),
  ('smithy','striker','forge'),
- ('smithy','apprentice','forge'),
+ ('smithy','apprentice','carry'),
  ('stationer','','keep'),
  ('stationer','shop assistant','serve'),
  ('surgery','','tend'),
@@ -278,18 +292,18 @@ INSERT INTO role_work(kind, role, action) VALUES
  ('sweet-shop','shop assistant','serve'),
  ('tailor','','stitch'),
  ('tailor','seamster','stitch'),
- ('tailor','apprentice','stitch'),
+ ('tailor','apprentice','carry'),
  ('tea-room','','brew-tea'),
  ('tea-room','server','serve'),
  ('tea-room','cook','prepare'),
  ('toyshop','','carve'),
  ('toyshop','shop assistant','serve'),
  ('upholsterer','','upholster'),
- ('upholsterer','apprentice','upholster'),
+ ('upholsterer','apprentice','carry'),
  ('vet','','tend'),
  ('vet','veterinary nurse','nurse'),
  ('watchmaker','','regulate'),
- ('watchmaker','apprentice','regulate');
+ ('watchmaker','apprentice','watch');
 
 -- The food places join the street (full-town-cleanup.md, step 3, part 4,
 -- piece 6): bakeshop, confectionery, cookhouse and restaurant are

@@ -24,58 +24,75 @@ const (
 )
 
 // bearerDue is when the law first sends someone for the body.
-func (b *Town) bearerDue() int64 {
-	m := b.Mystery
-	return m.FoundTick + bearerSoonest + int64(seededSample(b.Seed, "laying-out/due", uint64(m.FoundTick))%uint64(bearerLatest-bearerSoonest+1))
+func (b *Town) bearerDue(m Passing) int64 {
+	return m.FoundTick + bearerSoonest + int64(seededSample(b.Seed, b.passingKey(m, "laying-out/due"), uint64(m.FoundTick))%uint64(bearerLatest-bearerSoonest+1))
 }
 
 // layingOutOn reports whether the dead are carried home and laid out here.
-func (b *Town) layingOutOn() bool { return b.mysteryLawOn() }
+func (b *Town) layingOutOn() bool { return b.station() != nil && b.passings() != nil }
 
-// deadLaidOut reports whether the town's dead have been laid out. Only the
-// mystery's victim can be dead (death.go).
-func (b *Town) deadLaidOut() bool { return b.Mystery != nil && b.Mystery.LaidOut != 0 }
+// deadLaidOut reports whether someone dead has been laid out.
+func (b *Town) deadLaidOut(id string) bool {
+	p, ok := b.deathOf(id)
+	return ok && p.LaidOut != 0
+}
 
-// sendBearer picks an officer, once the time comes, to fetch the body.
-func (b *Town) sendBearer(tick int64) {
-	m := b.Mystery
-	if b.layingOutOn() && m.LaidOut != 0 && m.Buried == 0 && m.Bearer == "" && b.graveyard() != nil && !b.atGraveyard() && tick >= m.FuneralTick-b.minutes(fetchBefore) {
-		if id := b.fetchBearer(); id != "" {
-			next := *m
-			next.Bearer = id // To bring the body to the graveyard (funeral.go).
-			b.Mystery = &next
-		}
+// sendBearers picks an officer, once the time comes, to fetch each body.
+func (b *Town) sendBearers(tick int64) {
+	if !b.layingOutOn() {
 		return
 	}
-	if !b.layingOutOn() || !b.Mystery.Found || b.Mystery.LaidOut != 0 || b.Mystery.Bearer != "" || tick < b.bearerDue() || b.homeOf(b.Mystery.Victim) == nil {
-		return
-	}
-	for _, id := range staffOf(b.station()) {
-		e := b.Entities[id]
-		if id == b.Mystery.Culprit || !e.aware() || e.HeldUntil > 0 || slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Officer == id }) {
+	for _, p := range b.passings() {
+		if !p.Found || p.Bearer != "" || p.Buried != 0 {
 			continue
 		}
-		next := *b.Mystery
-		next.Bearer = id
-		b.Mystery = &next
-		return
+		who := ""
+		if p.LaidOut != 0 {
+			if b.graveyard() != nil && !b.atGraveyard(p) && tick >= p.FuneralTick-b.minutes(fetchBefore) {
+				who = b.fetchBearer(p) // To bring the body to the graveyard (funeral.go).
+			}
+		} else if tick >= b.bearerDue(p) && b.homeOf(p.Victim) != nil {
+			who = b.freeOfficer(p)
+		}
+		if who != "" {
+			p.Bearer = who
+			b.setPassing(p)
+		}
 	}
+}
+
+// freeOfficer is an officer who could go for a body now, or "".
+func (b *Town) freeOfficer(p Passing) string {
+	for _, id := range staffOf(b.station()) {
+		e := b.Entities[id]
+		if id != b.killerOf(p) && e.aware() && e.HeldUntil == 0 && !b.bearing(id) && !slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Officer == id }) {
+			return id
+		}
+	}
+	return ""
+}
+
+// bearing reports whether someone is already on their way for a body.
+func (b *Town) bearing(id string) bool {
+	return slices.ContainsFunc(b.passings(), func(p Passing) bool { return p.Bearer == id })
 }
 
 // bearTurn is the officer's walk to the body, and carrying it home.
 func (b *Town) bearTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
-	m := b.Mystery
-	if m == nil || m.Bearer != id {
+	all := b.passings()
+	i := slices.IndexFunc(all, func(p Passing) bool { return p.Bearer == id })
+	if i < 0 {
 		return spatialEffect{}, false
 	}
+	m := all[i]
 	home := b.homeOf(m.Victim)
 	at, there := e.Placement.Cell, b.Entities[m.Victim].Placement.Cell
 	atHome := b.homeAt(there) == home
 	switch {
 	case m.LaidOut != 0 && at == home.Outside:
-		return b.carryToGraveyard(id, e), true // For the funeral (funeral.go).
+		return b.carryToGraveyard(m, id, e), true // For the funeral (funeral.go).
 	case atHome && at == home.Outside, !atHome && at.FloorID == there.FloorID && inReach(at, there):
-		return b.carryHome(id, e, home, atHome), true
+		return b.carryHome(m, id, e, home, atHome), true
 	case b.businessAt(at) != nil || b.atHome(at):
 		return act(Proposal{Action: ActionGoOut}), true
 	}
@@ -98,12 +115,11 @@ func (b *Town) bearTurn(id string, e SpatialEntity, tick int64, act func(Proposa
 
 // carryHome is the officer bringing the body home, or laying it out where
 // it lies at home; one of the family who is at home and up helps.
-func (b *Town) carryHome(id string, e SpatialEntity, home *Home, atHome bool) spatialEffect {
-	m := b.Mystery
+func (b *Town) carryHome(m Passing, id string, e SpatialEntity, home *Home, atHome bool) spatialEffect {
 	var helper string
 	for _, other := range home.Members {
 		o := b.Entities[other]
-		if other != m.Victim && other != m.Culprit && o.aware() && o.HeldUntil == 0 && !b.isChild(other) && b.homeAt(o.Placement.Cell) == home {
+		if other != m.Victim && other != b.killerOf(m) && o.aware() && o.HeldUntil == 0 && !b.isChild(other) && b.homeAt(o.Placement.Cell) == home {
 			helper = other
 			break
 		}
@@ -135,18 +151,18 @@ func (b *Town) layingOutPlace(h *Home) CellPosition {
 // carried applies a body carried home: it's laid out, and those who see
 // it remember.
 func (b *Town) carried(event Event) {
-	if event.Kind != BodyCarried || b.Mystery == nil {
+	next, ok := b.deathOf(event.Payload.Target)
+	if event.Kind != BodyCarried || !ok {
 		return
 	}
 	victim := event.Payload.Target
 	from := b.Entities[victim].Placement.Cell
-	next := *b.Mystery
 	next.Bearer, next.LaidOut = "", event.Tick
-	next.FuneralTick = b.funeralTickFor(event.Tick) + next.PutBack // funeral.go; later for sloppy papers (undertaker.go)
+	next.FuneralTick = b.funeralTickFor(next, event.Tick) + next.PutBack // funeral.go; later for sloppy papers (undertaker.go)
 	if event.Payload.Verdict != carriedFromHome {
 		next.FellAt = from // Where it happened, for the telling (crime.go).
 	}
-	b.Mystery = &next
+	b.setPassing(next)
 	entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: victim, Action: SightCarried}
 	for _, id := range slices.Sorted(func(yield func(string) bool) {
 		for id := range b.Entities {
@@ -194,18 +210,14 @@ func (b *Town) carriedPhrase(fact NotebookEntry, me, you string) string {
 }
 
 func (b *Town) validCarriedSighting(owner string, e NotebookEntry) error {
-	if b.Mystery == nil || e.Target != b.Mystery.Victim || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target == owner {
+	if _, ok := b.deathOf(e.Target); !ok || b.Entities[e.Subject].Kind != Actor || e.Subject == owner || e.Target == owner {
 		return fmt.Errorf("invalid carried sighting for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil
 }
 
 // validLayingOut checks the officer on the way and the laying-out.
-func (b *Town) validLayingOut() bool {
-	m := b.Mystery
-	if m == nil {
-		return true
-	}
+func (b *Town) validLayingOut(m Passing) bool {
 	if m.Bearer != "" && (!m.Found || m.Buried != 0 || b.Entities[m.Bearer].Kind != Actor ||
 		!(m.Bearer == m.PreparedBy && m.LaidOut != 0 || b.station() != nil && slices.Contains(staffOf(b.station()), m.Bearer) || b.graveyard() != nil && b.graveyard().Worker == m.Bearer)) {
 		return false
@@ -216,7 +228,7 @@ func (b *Town) validLayingOut() bool {
 	if at := b.Entities[m.Victim].Placement.Cell; m.LaidOut != 0 && b.homeAt(at) != b.homeOf(m.Victim) && (b.graveyard() == nil || at.FloorID != b.graveyard().FloorID) {
 		return false // At home, or brought to the graveyard (funeral.go).
 	}
-	return m.FellAt == (CellPosition{}) || m.LaidOut != 0 && m.Place == PlaceStreet
+	return m.FellAt == (CellPosition{}) || m.LaidOut != 0 && (!b.ofMystery(m) || b.Mystery.Place == PlaceStreet)
 }
 
 var layingOutPhraseIDs = []string{"dead-laid-out-seen", "dead-carried-helped-seen", "dead-carried-seen", "observed-carried-home",

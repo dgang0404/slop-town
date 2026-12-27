@@ -12,7 +12,15 @@ INSERT INTO vegan_name VALUES
  ('plate of fish','plate of stuffed peppers'),
  ('bowl of soup','bowl of lentil soup'),
  ('pasty','vegetable pasty'),
- ('tray of eggs','tray of plant eggs');
+ ('tray of eggs','tray of plant eggs'),
+ ('cheese sandwich','nut cheese sandwich'),
+ ('baked potato with butter','baked potato with chives'),
+ ('plate of cauliflower cheese','plate of roast cauliflower'),
+ ('plate of grapes and cheese','plate of grapes and nut cheese'),
+ ('bowl of strawberries and cream','bowl of strawberries and mint'),
+ ('gooseberry fool','bowl of stewed gooseberries'),
+ ('bowl of oat and honey pudding','bowl of oat and syrup pudding'),
+ ('slice of rye bread and butter','slice of rye bread and jam');
 CREATE TABLE vegan_no_place (kind TEXT PRIMARY KEY REFERENCES street_business(kind)) WITHOUT ROWID;
 INSERT INTO vegan_no_place VALUES ('butcher'),('fishmonger');
 -- Only what differs; the rest of the task stays as it is in task_words.

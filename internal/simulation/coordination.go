@@ -76,7 +76,7 @@ func (b *Town) setsDownQuietly(e SpatialEntity, item SpatialEntity) bool {
 // for both (lend_a_hand.go), so kneading alone can build up to either.
 func (b *Town) fineWork(actorID string, tick int64) {
 	e := b.Entities[actorID]
-	b.practice(&e.Coordination, &e.CoordinationPractice, &e.CoordinationTick, maxCoordination, tick)
+	b.practiseAbility(&e.Coordination, &e.CoordinationPractice, &e.CoordinationTick, maxCoordination, tick)
 	b.Entities[actorID] = e
 }
 
@@ -87,7 +87,7 @@ func (b *Town) validCoordination(id string, e SpatialEntity) error {
 	if e.Coordination == 0 && e.CoordinationPractice == 0 && e.CoordinationTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Coordination < 1 || e.Coordination > maxCoordination || e.CoordinationPractice < 0 || e.CoordinationPractice >= b.sessionsFor(e.Coordination) ||
+	if e.Kind != Actor || e.Coordination < 1 || e.Coordination > maxCoordination || e.CoordinationPractice < 0 || e.CoordinationPractice >= b.abilitySessions(e.Coordination) ||
 		e.CoordinationTick < 0 || (e.CoordinationTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid coordination for %q", id)
 	}

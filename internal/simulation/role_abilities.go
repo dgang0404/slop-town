@@ -46,6 +46,8 @@ func (b *Town) nudgePlayerAbility(player *SpatialEntity, name string, delta int)
 	switch name {
 	case "strength":
 		player.Strength = clampAbility(player.Strength+delta, maxStrength)
+	case "walking":
+		player.Walking = clampAbility(player.Walking+delta, maxWalking)
 	case "intellect":
 		player.Intellect = clampAbility(player.Intellect+delta, maxIntellect)
 	case "charm":

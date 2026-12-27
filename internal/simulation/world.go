@@ -65,6 +65,7 @@ type SpatialEntity struct {
 	YardLesson          int64             `json:",omitempty"`
 	Joinery             int               `json:",omitempty"`
 	SignedCondolences   bool              `json:",omitempty"`
+	Sinking             *Sinking          `json:",omitempty"` // Badly hurt, and dying unless they're got to the hospital (brawl_dying.go).
 	Leaving             *JobNotice        `json:",omitempty"`
 	WardUntil           int64             `json:",omitempty"`
 	WardTended          bool              `json:",omitempty"`
@@ -86,6 +87,10 @@ type SpatialEntity struct {
 	BugSkill            int               `json:",omitempty"` // Private skill at finding bugs, from looking (bugs.go).
 	BugSearches         int               `json:",omitempty"`
 	Garden              *HomeGarden       `json:",omitempty"`
+	Plot                *AllotmentPlot    `json:",omitempty"` // Their plot at the allotments (plots.go).
+	Bench               *AllotmentPlot    `json:",omitempty"` // And their bench in the greenhouse.
+	ShowUntil           int64             `json:",omitempty"` // At the allotment show until this tick (allotment_show.go).
+	PlotUntil           int64             `json:",omitempty"` // Out at the allotments or the greenhouse until this tick.
 	Collecting          *BugCatch         `json:",omitempty"`
 	Cabinet             *CabinetGo        `json:",omitempty"` // A go on the arcade's job cabinet, until its score is in (job_cabinet.go).
 	BugsFound           []string          `json:",omitempty"` // The town's bugs this person has found, by ID, first find first.
@@ -170,7 +175,10 @@ type SpatialEntity struct {
 	BusyUntil           int64            `json:",omitempty"` // The last tick of that action.
 	SeekingRestSpot     bool             `json:",omitempty"`
 	WalkedCells         uint32           `json:",omitempty"`
-	EnduranceBouts      int              `json:",omitempty"`
+	EnduranceBouts      int              `json:",omitempty"` // In a save from before the walking level.
+	Walking             int              `json:",omitempty"` // How far they walk before tiring, 1 to 10 (walking_level.go). Hidden.
+	WalkingPractice     int              `json:",omitempty"`
+	WalkingTick         int64            `json:",omitempty"`
 	MakingBouts         int              `json:",omitempty"`
 	MakingSessions      int              `json:",omitempty"`
 	WorkTask            string           `json:",omitempty"` // The task last worked at the workplace, by action (work.go).
@@ -191,6 +199,7 @@ type SpatialEntity struct {
 	WitnessedWedding    *WeddingNotice   `json:",omitempty"`
 	DateEvidence        *DateEvidence    `json:",omitempty"`
 	StrollUntil         int64            `json:",omitempty"`
+	EveningAt           string           `json:",omitempty"` // The favourite place this evening out is at, or "" for the street (favourite_places.go).
 	ListeningThrough    int64            `json:",omitempty"`
 	Attention           string           `json:",omitempty"` // The actor this listener is following.
 	Embarrassed         int              `json:",omitempty"` // Intensity 1 to 3.
@@ -291,10 +300,55 @@ type SpatialEntity struct {
 	CharmTick            int64               `json:",omitempty"` // Last session of charm practice, on town time.
 	Coordination         int                 `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
 	CoordinationPractice int                 `json:",omitempty"` // Sessions of fine work toward the next level.
+	Crook                string              `json:",omitempty"` // What a crook does, never shown (brawl_pockets.go).
+	Fingers              int                 `json:",omitempty"` // Hidden: how practised their hands are at it, 1 to 10.
+	FingersPractice      int                 `json:",omitempty"`
+	FingersTick          int64               `json:",omitempty"`
+	PickedDay            int64               `json:",omitempty"` // The town day of their last try at a pocket.
+	Missed               int64               `json:",omitempty"` // Money gone from their pocket that they haven't found out about,
+	MissedAt             int64               `json:",omitempty"` // and when they will.
+	FoundMissing         int64               `json:",omitempty"` // What they last found gone,
+	FoundAt              int64               `json:",omitempty"` // and when.
+	Demand               *Demand             `json:",omitempty"` // Money they've been asked for, serving in a shop (brawl_rackets.go).
+	BrokeIn              string              `json:",omitempty"` // The floor they broke into and are still on (brawl_burglars.go),
+	Finds                int                 `json:",omitempty"` // what they've found there,
+	GangsHeard           map[string][]string `json:",omitempty"` // The gangs' places they've been told of, and who of each (gang_talk.go).
+	Tailing              *Tail               `json:",omitempty"` // Who they're following (brawl_tails.go).
+	TailDay              int64               `json:",omitempty"` // The last day they took to it.
+	TailTold             *TailWord           `json:",omitempty"`
+	RingWins             int                 `json:",omitempty"` // Bouts won (brawl_ring.go).
+	LawTold              uint64              `json:",omitempty"` // The last crime of theirs the law was told of (crime_talk.go).
+	FoundOut             bool                `json:",omitempty"` // and whether they've been found at it.
+	BrokeDay             int64               `json:",omitempty"` // The town day they last forced a door.
+	Casing               string              `json:",omitempty"` // The front door a burglar has their eye on,
+	CasedDay             int64               `json:",omitempty"` // and the day they last looked for one.
+	Packets              int                 `json:",omitempty"` // Of the quiet trade's, on them (brawl_trade.go),
+	MadeDay              int64               `json:",omitempty"` // the last day they were busy at it,
+	AskedQuiet           string              `json:",omitempty"` // and who they last asked for some.
+	KnowsInTrade         []string            `json:",omitempty"` // Who they know for certain is in the quiet trade.
+	OfferedTo            string              `json:",omitempty"` // Who they last offered something stolen.
+	Hot                  string              `json:",omitempty"` // Where a stolen thing came from,
+	Worth                int64               `json:",omitempty"` // and what it's worth.
+	LashedDay            int64               `json:",omitempty"` // The town day of their last bad-day punch (brawl_town.go).
+	Fighter              *Fighter            `json:",omitempty"` // How they stand in the brawler's fights (brawl.go).
+	Magic                int                 `json:",omitempty"` // Hidden stat, 1 to 10, with the brawler's pack and the magical mod (brawl_magic.go).
+	MagicPractice        int                 `json:",omitempty"`
+	MagicTick            int64               `json:",omitempty"`
 	Fighting             int                 `json:",omitempty"` // Hidden stat, 1 to 10, in a sized town (master.go).
 	FightingPractice     int                 `json:",omitempty"` // Lessons toward the next level.
 	FightingTick         int64               `json:",omitempty"`
 	LessonDay            int64               `json:",omitempty"` // The town day of their last lesson.
+	DanceDay             int64               `json:",omitempty"` // The town day of the last dance they were at (hall_dance.go).
+	DancedWith           []string            `json:",omitempty"` // Who they've danced with, or asked, that evening.
+	ClassDay             int64               `json:",omitempty"` // The town day of the last evening class they took (hall_class.go).
+	Skies                []string            `json:",omitempty"` // What they've seen through the telescope (night_sky.go).
+	Glow                 int                 `json:",omitempty"` // More charm, from giving a birthday present,
+	GlowUntil            int64               `json:",omitempty"` // and when that ends (presents.go).
+	IceDay               int64               `json:",omitempty"` // The town day somebody last gave them the ice they like best (ice_cream.go).
+	SkyDay               int64               `json:",omitempty"` // The town day they last looked, and
+	SkySharedDay         int64               `json:",omitempty"` // last looked with somebody.
+	RaceDay              int64               `json:",omitempty"` // The town day of their last swimming race (swimming.go).
+	RacedWith            []string            `json:",omitempty"` // Who they raced, or asked to, that day.
 	FormsDay             int64               `json:",omitempty"` // The town day they last practised forms.
 	DrillDay             int64               `json:",omitempty"` // The town day of a recruit's last drill (join_law.go).
 	CoordinationTick     int64               `json:",omitempty"` // Last session of fine work, on town time.
@@ -307,6 +361,11 @@ type SpatialEntity struct {
 	PublicHeard          []string            `json:",omitempty"` // Open evenings they were told of, "a+z" (public_company.go).
 	PerceptionPractice   int                 `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
 	PerceptionTick       int64               `json:",omitempty"` // Last session of looking and listening closely, on town time.
+	WeakEyes             int                 `json:",omitempty"` // How much less they notice with no glasses on (spectacles.go).
+	EyesTested           bool                `json:",omitempty"`
+	Glasses              bool                `json:",omitempty"` // They have a pair,
+	GlassesOff           bool                `json:",omitempty"` // and it's off for now (glasses.go).
+	GlassesHit           uint64              `json:",omitempty"` // The event that last knocked it off.
 	BakedDay             int64               `json:",omitempty"` // The town day this baker last baked a batch.
 	Batch                int                 `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
 	RestockedDay         int64               `json:",omitempty"` // The town day this porter last fetched in the workplace's stock.
@@ -358,6 +417,7 @@ type SpatialEntity struct {
 	SmallTalked          map[string]int64    `json:",omitempty"` // The tick of this townsperson's last small talk with each other (small_talk.go).
 	SeenDays             map[string]int      `json:",omitempty"` // Days they've shared a place with each townsperson (regulars.go).
 	SeenLast             map[string]int64    `json:",omitempty"` // The last such day.
+	Seen                 []SeenNote          `json:",omitempty"` // Whom they saw at which place, the last few days (seen_where.go).
 	Together             map[string]int      `json:",omitempty"` // Minutes near each person today, or -1 once today's trust is taken (trust_earned.go).
 	TogetherOn           int64               `json:",omitempty"` // The day those minutes are for.
 	SecondOutDay         int64               `json:",omitempty"` // The day they last went out a second time (days_off.go).
@@ -415,6 +475,7 @@ type Town struct {
 	ClosedIn             *catalog.ClosedIn              `json:",omitempty"` // Why nobody leaves: an island, a walled city (closed_in.go).
 	Arrival              *Arrival                       `json:",omitempty"` // Why the player is in town (player_identity.go).
 	PackPlaces           []string                       `json:",omitempty"` // The places packs add, put early on the street (street_business.go).
+	DiningHost           string                         `json:",omitempty"` // The workplace with the town's dining room in it, by its floor (dining.go).
 	PlaceRoles           map[string][]catalog.PlaceRole `json:",omitempty"` // Who works at each kind of place besides its keeper (roles.go).
 	RoleNames            map[string]map[string]string   `json:",omitempty"` // What those roles are called in the town's setting, where it differs (roles.go).
 	InteriorID           string
@@ -458,10 +519,10 @@ type Town struct {
 	kindCacheKey         kindCacheKey
 	floorCache           map[EntityKind]map[string][]string // Doors and containers on each floor (observation.go); not saved.
 	floorCacheKey        kindCacheKey
-	tableCache           []string         // Things named as a table (cards.go); not saved.
-	practiceTier         int              // The job arcade's chosen difficulty plus one, on its copy of the town (job_arcade.go); not saved.
-	nextCalled           map[int64]string // Who looks in on the bereaved each day after the first (funeral_chain.go); not saved.
-	prefix, prefixFor    string           // The town's ID made safe for a path (fast_travel.go); not saved.
+	tableCache           []string          // Things named as a table (cards.go); not saved.
+	practiceTier         int               // The job arcade's chosen difficulty plus one, on its copy of the town (job_arcade.go); not saved.
+	nextCalled           map[string]string // Who looks in on the bereaved each day after the first (funeral_chain.go); not saved.
+	prefix, prefixFor    string            // The town's ID made safe for a path (fast_travel.go); not saved.
 	tableCacheKey        kindCacheKey
 	homeIndex            map[string]int              // Where each townsperson's home is in Homes, by floor (home.go); not saved.
 	homesIndexed         int                         // How many homes the index was made from.
@@ -506,6 +567,8 @@ type Town struct {
 	Deliveries           []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
 	Shortages            []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
 	FirstSeen            map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
+	Lives                []string                    `json:",omitempty"` // The names that those the player used to be have now, oldest first (carry_on.go).
+	Deaths               []Passing                   `json:",omitempty"` // Everyone who has died, but for a mystery's victim (passing.go).
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	Closes               []CloseScene                `json:",omitempty"` // The private evenings under way, a pair each (close_company.go).
 	ScenesFull           bool                        `json:",omitempty"` // How a private evening is told; off means it cuts away.
@@ -519,6 +582,14 @@ type Town struct {
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
 	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
+	Ring                 *Ring                       `json:",omitempty"` // This week's fight night (brawl_ring.go).
+	Gangs                []Gang                      `json:",omitempty"` // With the brawler's pack (brawl_gangs.go).
+	Shown                *Shown                      `json:",omitempty"` // The last performance, for tips (hobby_earnings.go).
+	RationsDay           int64                       `json:",omitempty"` // The last day rations were handed out (council_kitchen.go),
+	RationsGiven         int                         `json:",omitempty"` // and how many were.
+	Trade                *Trade                      `json:",omitempty"` // With the brawler's and the grown-up pack (brawl_trade.go).
+	Burglaries           []Burglary                  `json:",omitempty"` // With the brawler's pack (brawl_burglars.go).
+	Rowdiness            string                      `json:",omitempty"` // How rough the town is, with the brawler's pack; none is rowdy (brawl_town.go).
 	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
 	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
@@ -540,6 +611,7 @@ type Town struct {
 	Dominoes             *DominoGame                `json:",omitempty"` // A game of dominoes (dominoes.go).
 	Bingo                *BingoNight                `json:",omitempty"` // The weekly bingo evening (bingo.go).
 	Council              *Council                   `json:",omitempty"` // The town council and its hall (council.go).
+	PlotShow             *AllotmentShow             `json:",omitempty"` // The last allotment show, or the one on today (allotment_show.go).
 	Meeting              *CouncilMeeting            `json:",omitempty"` // The council's meeting this evening (council_meeting.go).
 	BingoHeld            int                        `json:",omitempty"` // Evenings finished.
 
@@ -592,7 +664,10 @@ type TownSetup struct {
 	// TalkMix is talkLocal or talkMixed, and GrewUp the region the player
 	// grew up in, or empty for the town's (region.go).
 	TalkMix, GrewUp string
-	noPlaces        []string // The kinds of place it doesn't have.
+	// Rowdiness is calm, rowdy or wild with the brawler's pack, or empty for
+	// rowdy (brawl_town.go).
+	Rowdiness string
+	noPlaces  []string // The kinds of place it doesn't have.
 	// Content is the lists from content packs, made by ComposeContent. Nil
 	// keeps the base game's.
 	Content *TownContent
@@ -638,7 +713,10 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 285 // 285: a woman's body is a vulva, a man's a penis, a trans man's a vulva, a trans woman's a penis, and a gender fluid person has both.
+	latestContentVersion = 285 // 283 to 285: evenings with others about, and bodies that go with who someone is (body.go). 282: the walking level. 281: what may not be typed. 280: dominoes and the weekly bingo evening.
+	// typedWordsVersion is from when typed words are checked: a save keeps the
+	// lines it has, since loading one goes through them again (typed_words.go).
+	typedWordsVersion = 281
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.
@@ -681,6 +759,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	}
 	if err == nil && b != nil && !setup.Self.empty() {
 		if err := setup.Self.validate(b.goalList()); err != nil {
+			return nil, err
+		}
+		if err := setup.Self.Fair(setup.Difficulty); err != nil { // fair_start.go
 			return nil, err
 		}
 		b.Self = setup.Self // Before the families, the goals and the home, which draw from it (self.go).
@@ -733,6 +814,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.ContentVersion = latestContentVersion
 		b.addHands() // staff.go
 		b.addHelpers()
+		if chosen < 0 && b.diningChoice(b.businessList()) == hostedDining {
+			b.hostDining() // dining.go
+		}
 		b.assignRoles()   // roles.go
 		b.hirePerformer() // stage_show.go
 		if err := b.addBusinessRoomFixtures(setup, clock); err != nil {
@@ -787,16 +871,24 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.Difficulty = difficulty
 		b.giveEmotionalEndurance() // The player's level depends on the difficulty.
 		b.giveStrength()
+		b.giveWalking() // walking_level.go
 		b.giveIntellect()
 		b.giveCharm()
 		b.giveCoordination()
 		b.givePerception()
-		b.giveSpare()    // holdem.go
-		b.giveMoney()    // money.go
+		b.giveSpare() // holdem.go
+		b.giveMoney() // money.go
+		if err := validRowdiness(setup.Rowdiness); err != nil {
+			return nil, err
+		}
+		if b.brawls() {
+			b.Rowdiness = setup.Rowdiness // brawl_town.go
+		}
 		b.giveFighting() // master.go
 		if err := setup.applyPlayerRoleAbilities(b); err != nil {
 			return nil, err
 		}
+		b.giveWeakEyes() // spectacles.go
 		b.addHome()      // Before the history: a basement's host knows the player.
 		b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
 		b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
@@ -833,6 +925,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	if err == nil && b != nil {
 		b.seedMoodThresholds()
 		b.seedHobbies()
+		b.seedTeachers() // teaching_places.go
 		b.seedTrades()
 		b.chooseGuide()
 		b.stockSundries() // shops.go
@@ -845,6 +938,11 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err == nil {
 			b.seedGenitals() // After families and given people, so children are known (body.go).
 		}
+		b.formGangs() // brawl_gangs.go
+		b.stockArms() // brawl_arms.go
+		b.armGangs()
+		b.seedCrooks() // brawl_pockets.go
+		b.seedTrade()  // brawl_trade.go
 	}
 	return b, err
 }
@@ -972,6 +1070,9 @@ func (b *Town) Validate() error {
 	if err := b.validBugs(); err != nil { // bugs.go
 		return err
 	}
+	if err := b.validShow(); err != nil { // allotment_show.go
+		return err
+	}
 	if err := b.validCrops(); err != nil { // crops.go
 		return err
 	}
@@ -1054,6 +1155,9 @@ func (b *Town) Validate() error {
 	if err := b.validRewind(); err != nil { // rewind.go
 		return err
 	}
+	if !b.validPassings() { // passing.go
+		return fmt.Errorf("invalid death or funeral")
+	}
 	if !b.validMysteryLaw() { // mystery_law.go
 		return fmt.Errorf("invalid mystery outcome")
 	}
@@ -1116,6 +1220,12 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid prep bench cell")
 	}
 
+	if err := b.validRing(); err != nil {
+		return err
+	}
+	if err := b.validGangs(); err != nil {
+		return err
+	}
 	for id, e := range b.Entities {
 		if e.RequestedItem != "" {
 			return fmt.Errorf("unexpected supply order on %q", id)
@@ -1126,6 +1236,9 @@ func (b *Town) Validate() error {
 		}
 		if id == b.FloorID || id == b.StreetID || id == b.InteriorID {
 			return fmt.Errorf("entity ID %q is already used by a space", id)
+		}
+		if err := b.validBurglary(id, e); err != nil {
+			return err
 		}
 		if err := b.validDeath(id, e); err != nil {
 			return err
@@ -1211,6 +1324,24 @@ func (b *Town) Validate() error {
 		if err := validFreeLines(id, e); err != nil {
 			return err
 		}
+		if !b.validDance(e) {
+			return fmt.Errorf("invalid dances for %q", id)
+		}
+		if e.ClassDay < 0 || e.ClassDay > 0 && e.Kind != Actor {
+			return fmt.Errorf("invalid class day for %q", id)
+		}
+		if e.IceDay < 0 || e.IceDay > 0 && e.Kind != Actor {
+			return fmt.Errorf("invalid ice day for %q", id)
+		}
+		if err := b.validGlow(id, e); err != nil {
+			return err
+		}
+		if !b.validSkies(e) {
+			return fmt.Errorf("invalid star-gazing for %q", id)
+		}
+		if !b.validRaces(e) {
+			return fmt.Errorf("invalid races for %q", id)
+		}
 		if err := validActedOn(b, id, e); err != nil {
 			return err
 		}
@@ -1295,6 +1426,9 @@ func (b *Town) Validate() error {
 		if err := b.validRegulars(id, e); err != nil { // regulars.go
 			return err
 		}
+		if err := b.validSeen(id, e); err != nil { // seen_where.go
+			return err
+		}
 		if err := b.validTogether(id, e); err != nil { // trust_earned.go
 			return err
 		}
@@ -1314,6 +1448,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validGarden(id, e); err != nil {
+			return err
+		}
+		if err := b.validPlot(id, e); err != nil {
 			return err
 		}
 		if err := b.validFood(id, e); err != nil { // eating.go
@@ -1435,6 +1572,9 @@ func (b *Town) Validate() error {
 		if err := b.validCoordination(id, e); err != nil {
 			return err
 		}
+		if err := b.validEyes(id, e); err != nil {
+			return err // spectacles.go
+		}
 		if err := b.validPerception(id, e); err != nil {
 			return err
 		}
@@ -1442,6 +1582,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validEmotionalEndurance(id, e); err != nil {
+			return err
+		}
+		if err := b.validWalking(id, e); err != nil {
 			return err
 		}
 		if err := b.validTraits(id, e); err != nil {
@@ -1489,7 +1632,7 @@ func (b *Town) Validate() error {
 			return fmt.Errorf("unexpected rest state for %q", id)
 		}
 		if e.Fatigue < 0 || e.Fatigue > fatigueLimit || (e.Seated && (e.Fatigue != 0 || e.Strides != 0)) ||
-			e.Strides < 0 || e.Strides >= b.stridesPerLevel() || (e.Strides != 0 && (e.Kind != Actor || e.Fatigue == fatigueLimit)) {
+			e.Strides < 0 || e.Strides >= b.stridesOf(e) || (e.Strides != 0 && (e.Kind != Actor || e.Fatigue == fatigueLimit)) {
 			return fmt.Errorf("invalid fatigue for %q", id)
 		}
 	}

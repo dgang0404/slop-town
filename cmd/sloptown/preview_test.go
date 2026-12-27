@@ -50,7 +50,7 @@ func TestJobsFirstMorning(t *testing.T) {
 		t.Run(answer, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "job.sqlite")
 			out := playSave(t, path, "job 0\n"+answer+"\nshift\nmentor\nwait\nquit\n", "-seed", "42", "-town", "village", "-difficulty", "easy")
-			if !strings.Contains(out, "Choose a job from the list.") || strings.Count(out, "Type mentor for a reminder.") < 2 || timedTick(t, path) != 1 {
+			if !strings.Contains(out, "Choose a job from the list.") || strings.Count(out, "Type “mentor” to be reminded who to ask.") != 1 || timedTick(t, path) != 1 {
 				t.Fatal("missing job retry, reminder or first turn", out)
 			}
 			if again := playSave(t, path, "quit\n", "-seed", "42", "-town", "village", "-difficulty", "easy"); strings.Contains(again, "job NUMBER") {

@@ -17,6 +17,15 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 11. **Order.** The owner has no preference for what comes first.
 12. **A way to see yourself (owner request, 30 November 2026).** Every town generates an item that shows the player their own current hidden numbers. See “The mirror item”.
 
+## A fair start (owner, 27 December 2026, by the question tool)
+
+Nothing on the new-game screen should be free and better than the rest, or everyone would pick it; and nothing should make a player feel bad about who they are. It began with weak eyes and glasses ([workplaces](workplaces-and-economy.md#more-places-and-jobs-owner-14-december-2026-as-many-as-we-can-think-of)). The owner's answers, built the same day (`fair_start.go`, `strength.go`):
+
+- **Skills balance.** Each skill picked as a strong point needs one picked as not a strong point. The rest are average.
+- **A low skill is learned faster.** One someone starts low in grows faster with practice until it's about average. This is for everyone, townsfolk too; their starting skills still come from the seed. As built: below 5, a level takes half the practice, so 2 to 5 is five sessions, not nine; time with people grows two levels at a time until it's there. It's for the seven abilities on the new-game screen, not for hobbies, sports or fighting.
+- **An easy start costs something on hard.** On easy and medium the player picks freely. On hard and up they can have one of plenty of money, a house, and being known by everyone.
+- Personality stays as it is: both ends of every trait already have an upside.
+
 ## What the master design already says
 
 - **Practice, not points.** “Character development is primarily practice-based.” Attributes and skills grow through relevant actions, not an experience-point pool, for residents and the player alike.
@@ -29,7 +38,7 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 | Stat | What it opens or improves | Grows by |
 | --- | --- | --- |
 | Strength | Lifting, carrying and moving heavier things; pushing a stuck door; holding your own in a scuffle | Hauling, kneading, moving furniture |
-| Endurance | How long before tiring; long shifts and long walks | Walking, working (already built) |
+| Endurance | How long before tiring; long shifts and long walks | Walking until tired, then resting ([the walking level](#the-walking-level-owner-27-december-2026-built-the-same-day)) |
 | Coordination | Careful handling, discreet moves, avoiding a blow | Fine work, practice |
 | Perception | Noticing details, hearing farther, seeing who's hiding | Looking and listening closely |
 | Intellect | More conversation lines, reading, working things out, learning skills faster | Reading, studying, puzzling things out |
@@ -92,6 +101,18 @@ Each end of a trait opens its own options, as introverted and outgoing already d
 | Nerves | Calm: unshaken in a crisis, a slight passes quickly | Focused: sensing trouble early, reading other people's feelings, quick to flee danger |
 
 Traits shift slowly with what a character does, so a player who spends weeks being prickly drifts that way, and can drift back.
+
+## The walking level (owner, 27 December 2026; built the same day)
+
+"Should it go off the strength so people can walk farther, since people can increase their emotional endurance?" Before it, everyone tired after about 60 steps, however much they walk.
+
+- **One hidden level, 1 to 10,** for every character, the player and townsfolk alike, like emotional endurance.
+- **Where it starts:** a seeded level, with stronger people a bit higher. Strength only sets the start, so someone who lifts all day but never walks doesn't out-walk someone who walks for a living.
+- **How far:** about 60 steps at a middling level, as now; about 40 at a low one and 100 at the top. First guesses, to tune in play.
+- **Yours to pick:** the player's can be chosen on the new-game screen with the other stats, and shows in the mirror.
+- **Growing:** walking until tired and then resting properly raises it slowly, the same "wear out, recover, get stronger" rule as emotional endurance. Hiking, sport and jobs on foot count. Nothing announces it.
+- **Built** in `internal/simulation/walking_level.go`. It replaces the two trained bouts of `endurance.go`, whose only gain was a free first step after a rest; a save from before it keeps those.
+- **Later:** how long someone lasts in a fight, as the table above says.
 
 ## Emotional endurance
 

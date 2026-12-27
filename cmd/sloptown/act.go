@@ -43,19 +43,19 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 				continue
 			}
 			choice := menuChoice{label: noted(line, scene.WorkBench), value: line}
-			if o.Action == simulation.ActionAttack && (town == nil || !town.Fighting(scene.ObserverID, t.Ref)) {
+			if (o.Action == simulation.ActionAttack || o.Action == simulation.ActionCast) && (town == nil || !town.Fighting(scene.ObserverID, t.Ref)) {
 				choice = sureToAttack(choice, t.Name)
 			}
 			actions = append(actions, choice)
-			if o.Action == simulation.ActionPost {
+			if typedWords && o.Action == simulation.ActionPost {
 				actions = append(actions, ownLetter(o.Args.Target))
 			}
 		}
 		if len(accusations) > 0 {
 			actions = append(actions, submenu("accuse them", accusations))
 		}
-		if town != nil && slices.ContainsFunc(t.Options, func(o simulation.ActionOption) bool { return o.Action == simulation.ActionSpeak }) {
-			if left := town.FreeLinesLeft(scene.ObserverID); left > 0 {
+		if typedWords && town != nil && slices.ContainsFunc(t.Options, func(o simulation.ActionOption) bool { return o.Action == simulation.ActionSpeak }) {
+			if left := town.FreeLinesFor(scene.ObserverID, t.Ref); left > 0 {
 				actions = append(actions, freeLineMenu(t.Name, left)) // free_lines.go
 			}
 		}

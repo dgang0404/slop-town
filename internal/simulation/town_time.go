@@ -147,7 +147,7 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 		}
 		switch action {
 		case ActionSleep:
-			message = b.groggyWakeWords(actor, b.now, b.wakeWords(actor)) // How the night went (sleep_quality.go, sleep_length.go).
+			message = b.groggyWakeWords(actor, b.now, b.wakeWords(actor)+b.innWaking(actor)) // How the night went (sleep_quality.go, sleep_length.go).
 		case ActionNap:
 			message = b.napWakeWords() // sleep_length.go
 		case ActionBathe:
@@ -267,7 +267,7 @@ func MoveByMove(action ActionKind) bool {
 
 // quickHobby is a moment's hobby, a minute at a time.
 func quickHobby(action ActionKind) bool {
-	return action == ActionBugs || action == ActionPet || action == ActionGarden || action == ActionWildlife
+	return action == ActionBugs || action == ActionPet || action == ActionGarden || action == ActionPlot || action == ActionWildlife
 }
 
 // A resident keeps to a long action the same way. They let their turns pass
@@ -320,7 +320,7 @@ func (b *Town) stridesPerLevel() int {
 // stepsSinceRest is how many fatigue-building steps the actor has taken
 // since they last sat down, short of being tired.
 func (b *Town) stepsSinceRest(actor SpatialEntity) int {
-	return actor.Fatigue*b.stridesPerLevel() + actor.Strides
+	return actor.Fatigue*b.stridesOf(actor) + actor.Strides
 }
 
 // How long relief and a heavy answer last. On the 24-turn day they count

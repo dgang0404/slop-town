@@ -207,6 +207,7 @@ func (b *Town) breakRounds(tick int64) {
 				continue
 			}
 			e.RestedAt = tick
+			b.restLegs(&e) // walking_level.go
 			e.Fatigue, e.Strides, e.WalkedCells = 0, 0, 0
 			e.SeekingRestSpot = false
 			b.relieve(&e, ActionRest, tick)
