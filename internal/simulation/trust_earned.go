@@ -99,7 +99,7 @@ func (b *Town) spendTimeTogether(tick int64) {
 func (b *Town) trustHelper(event Event) {
 	if doer, helped := b.goodTurn(event); doer != "" && helped != "" {
 		b.trustMore(helped, doer)
-		if helped != doer && (b.Entities[helped].Bonds[doer].Rank > 0 || b.isFamily(helped, doer) || b.related(helped, doer)) {
+		if helped != doer && (b.Entities[helped].Bonds[doer].Rank > 0 || b.isFamily(helped, doer) || b.related(helped, doer) || b.friendship(helped, doer) > notFriends) {
 			b.changeBond(helped, doer, func(r *Bond) { r.Support++ })
 		}
 	}

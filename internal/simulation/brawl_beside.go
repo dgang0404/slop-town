@@ -12,38 +12,21 @@ import (
 // and every one of them adds up. It comes off before the shield and the
 // health, so losing it is never a wound. The same for townsfolk.
 const (
-	friendAdds, closeAdds, dearAdds = 1, 2, 3 // Friends, close friends and the closest; a couple are the last.
-
-	closeFriend = 6 // Of 10, each for the other. It fades when they drift apart, so the closest slip back to close.
-	dearFriend  = 9
+	coupleAdds  = 2 // A couple at least, by how they stand: at odds, apart, or not yet close.
 	besideReach = 3 // Squares off that still counts as beside someone.
 	partyMost   = 5 // People on one side who count, themselves included.
 )
 
 var leansFor = seededNumber{"leans for", 10, 20} // Minutes before what the others take is whole again.
 
-// bondAdds is what two people fighting side by side add for each other.
+// bondAdds is what two people fighting side by side add for each other: one
+// for each level of their friendship (friendship.go).
 func (b *Town) bondAdds(id, other string) int {
-	r, back := b.Entities[id].Bonds[other], b.Entities[other].Bonds[id]
-	if r.Estranged || back.Estranged {
-		return 0
+	adds := b.friendship(id, other)
+	if b.Entities[id].Partner == other && !b.Entities[id].Bonds[other].Estranged && !b.Entities[other].Bonds[id].Estranged {
+		adds = max(adds, coupleAdds)
 	}
-	fond := min(b.Entities[id].Affection[other], b.Entities[other].Affection[id])
-	apart := r.AtOdds || back.AtOdds || r.Separated || back.Separated
-	switch {
-	case b.Entities[id].Partner == other:
-		if apart || fond < closeFriend { // By how they stand just now.
-			return closeAdds
-		}
-		return dearAdds
-	case apart || fond < likedLevel || b.distrusts(id, other) || b.distrusts(other, id):
-		return 0
-	case fond >= dearFriend:
-		return dearAdds
-	case fond >= closeFriend:
-		return closeAdds
-	}
-	return friendAdds
+	return adds
 }
 
 // beside is who's in the fight on someone's side and what they add, the most

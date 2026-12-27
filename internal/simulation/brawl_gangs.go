@@ -86,7 +86,7 @@ func (b *Town) formGangs() {
 		rough = rough[size:]
 		for _, id := range g.Members {
 			for _, other := range g.Members {
-				want := b.rangeFor("gang/fond/"+id+"/"+other, likedLevel, closeFriend)
+				want := b.rangeFor("gang/fond/"+id+"/"+other, likedLevel, friendNeeds[closeFriend].fond)
 				for range 2 * maxAffection { // By the usual rules, so it fades by them too.
 					if id != other && b.Entities[id].Affection[other] < want {
 						b.warmTo(id, other)

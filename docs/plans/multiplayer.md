@@ -52,6 +52,10 @@ This computer's memory is faulty (see `AGENTS.md`). The owner has an EliteDesk w
 - **When the way is shut.** If the other server has a problem, or the town is 18+ and the player isn't allowed in (a child's account, or no age check), the game says the transport there isn't safe right now, in the game's own words, and the character stays where they are. The age gate is the real reason; the story is only how it's told.
 - **The tunnels are separate.** Safe transport isn't the deep road: the deep road pack's tunnels are an 18+ pack's escorts and repairs through the slop. Its wireframe maze looks the same in every era and climate, so it can join any two towns.
 
+## No Creep Sheet (owner, 27 December 2026)
+
+There's no Creep Sheet in multiplayer, on any difficulty: nobody reads what goes on inside other players or their friends. It stays in single player, on easy and medium. `creepAllowed` (`cmd/sloptown/creep_sheet.go`) is the one place that allows it, so a server turns it off there, and its command, menu entry and page go with it. Not built: it comes with multiplayer.
+
 ## Friends (owner, 22 December 2026)
 
 - **Friend requests and invitations** between players: a request to be friends, and an invitation (to a town, a party, a plan) once you are.

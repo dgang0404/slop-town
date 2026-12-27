@@ -200,7 +200,7 @@ func TestAGangBacksItsOwn(t *testing.T) {
 	b.Gangs = []Gang{{Turf: turf, Members: []string{one, two}, BloodDay: 1}}
 	for _, p := range [][2]string{{one, two}, {two, one}} {
 		withTraits(b, p[0], func(e *SpatialEntity) {
-			e.Affection, e.Trust, e.Bonds, e.Strength = map[string]int{p[1]: closeFriend}, nil, nil, 5
+			e.Affection, e.Trust, e.Bonds, e.Strength = map[string]int{p[1]: friendNeeds[closeFriend].fond}, nil, nil, 5
 		})
 	}
 	withTraits(b, two, func(e *SpatialEntity) {

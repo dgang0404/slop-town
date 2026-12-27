@@ -158,6 +158,7 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 		return out
 	}
 	kindred, odds := b.Kin(id)
+	add("Friends", b.friendsOf(id)...) // friendship.go
 	add("Would get on with", named(kindred)...)
 	add("Would clash with", named(odds)...)
 	add("Keeps in mind", b.MemoriesOf(id)...)

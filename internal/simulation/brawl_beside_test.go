@@ -22,11 +22,14 @@ func TestStrongerBesideFriends(t *testing.T) {
 	}
 	at := b.Entities[player].Placement.Cell
 	b.Fights = []Fight{{Attacker: foe, Victim: player, At: at, Tick: b.now}}
+	// What each fondness has gone with: trust, days together, deep talks and help.
 	bond := func(id string, fond int) {
 		for _, p := range [][2]string{{player, id}, {id, player}} {
 			withTraits(b, p[0], func(e *SpatialEntity) {
 				e.Affection = map[string]int{p[1]: fond}
-				e.Trust, e.Bonds = nil, nil
+				e.Trust = map[string]int{p[1]: fond}
+				e.SeenDays = map[string]int{p[1]: 4}
+				e.Bonds = map[string]Bond{p[1]: {Deep: max(0, fond-5), DeepSince: townDay(b.now) - 20, Support: 1}}
 			})
 		}
 		withTraits(b, id, func(e *SpatialEntity) {
@@ -40,7 +43,7 @@ func TestStrongerBesideFriends(t *testing.T) {
 		t.Fatal("a friend who isn't in the fight counted", adds())
 	}
 	b.Fights = append(b.Fights, Fight{Attacker: one, Victim: foe, At: at, Tick: b.now})
-	for fond, want := range map[int]int{2: 0, 3: 1, 5: 1, 6: 2, 8: 2, 9: 3, 10: 3} {
+	for fond, want := range map[int]int{2: 0, 3: 1, 4: 1, 5: 2, 6: 3, 7: 3, 8: 4, 9: 4, 10: 5} {
 		if bond(one, fond); adds() != want {
 			t.Fatal("fondness", fond, "adds", adds(), "not", want)
 		}
@@ -54,8 +57,8 @@ func TestStrongerBesideFriends(t *testing.T) {
 	if couple(true); adds() != 2 {
 		t.Fatal("a new couple", adds())
 	}
-	bond(one, 9)
-	if couple(true); adds() != 3 {
+	bond(one, 10)
+	if couple(true); adds() != 5 {
 		t.Fatal("a couple", adds())
 	}
 	if b.changeBond(player, one, func(r *Bond) { r.AtOdds = true }); adds() != 2 {
@@ -64,29 +67,29 @@ func TestStrongerBesideFriends(t *testing.T) {
 	bond(one, 9)
 	couple(false)
 	// Every friend adds up, to a side of five.
-	fonds := map[string]int{}
+	fonds, seen, bonds := map[string]int{}, map[string]int{}, map[string]Bond{}
 	for _, id := range friends {
 		if id != one {
 			b.Fights = append(b.Fights, Fight{Attacker: id, Victim: foe, At: at, Tick: b.now})
 		}
-		bond(id, 9)
-		fonds[id] = 9
+		bond(id, 10)
+		fonds[id], seen[id], bonds[id] = 10, 4, b.Entities[player].Bonds[id]
 	}
-	withTraits(b, player, func(e *SpatialEntity) { e.Affection = fonds })
-	if adds() != 12 {
+	withTraits(b, player, func(e *SpatialEntity) { e.Affection, e.Trust, e.SeenDays, e.Bonds = fonds, fonds, seen, bonds })
+	if adds() != 20 {
 		t.Fatal("five friends", adds())
 	}
 
 	// It comes off the blow, is used up, and is told.
 	e := b.Entities[player]
 	blow := Blow{How: blowClean}
-	if through := b.shielded(&blow, 14, player, b.fighter(player, e)); through != 2 || blow.Beside != 12 {
+	if through := b.shielded(&blow, 22, player, b.fighter(player, e)); through != 2 || blow.Beside != 20 {
 		t.Fatal("through", through, "beside", blow.Beside)
 	}
 	if told := b.blowTold(blow, foe, "you", 2, b.fighter(player, e)); !strings.Contains(told, "beside you") {
 		t.Fatal(told)
 	}
-	if !strings.Contains(b.StandingInFight(player), "12 more") {
+	if !strings.Contains(b.StandingInFight(player), "20 more") {
 		t.Fatal(b.StandingInFight(player))
 	}
 	b.takeBlow(player, &e, 2, blow, b.now)

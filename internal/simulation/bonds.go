@@ -47,6 +47,8 @@ type Bond struct {
 	SeenTold                                                       int64  `json:",omitempty"` // The day they last told them whom they saw where (seen_where.go),
 	BornAsked                                                      int64  `json:",omitempty"` // and the day they wouldn't say.
 	GangAsked                                                      int64  `json:",omitempty"` // The day the other wouldn't say, or didn't know, about the gangs (gang_talk.go).
+	Deep                                                           int    `json:",omitempty"` // Days they talked deeply (friendship.go),
+	DeepSince, DeepDay                                             int64  `json:",omitempty"` // the first of them, and the last.
 	DanceDay                                                       int64  `json:",omitempty"` // The night this one last asked the other to dance (night_talk.go).
 }
 

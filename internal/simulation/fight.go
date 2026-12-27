@@ -256,8 +256,10 @@ func (b *Town) witnessFight(event Event) {
 		if event.Payload.Delta > 0 {
 			b.appendSighting(id, entry) // A swing that missed isn't worth telling.
 		}
-		b.trustLess(id, attacker, 1)
-		b.coolTo(id, attacker)
+		if !b.standsUpFor(id, attacker, victim) { // Nobody thinks less of the one they're defending for hitting back.
+			b.trustLess(id, attacker, 1)
+			b.coolTo(id, attacker)
+		}
 		b.reactToFight(id, attacker, victim, event.Tick)
 	}
 }
@@ -307,6 +309,9 @@ func (b *Town) reactToFight(id, attacker, victim string, tick int64) {
 		}
 		return
 	}
+	if b.standsUpFor(id, attacker, victim) {
+		return // They're already standing up for this one, who has only hit back.
+	}
 	e := b.Entities[id]
 	nudge := int(seededSample(b.Seed, "react/"+id+"/"+attacker, uint64(tick))%4) - 1 // -1 to 2: no two alike.
 	strong := b.strengthNow(e)+nudge >= b.strengthNow(b.Entities[attacker])
@@ -325,6 +330,13 @@ func (b *Town) reactToFight(id, attacker, victim string, tick int64) {
 	}
 	b.Reactions = append(slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == id }),
 		Reaction{Who: id, Attacker: attacker, Victim: victim, How: how, Since: tick})
+}
+
+// standsUpFor reports whether someone has stepped in on one side of a fight.
+func (b *Town) standsUpFor(id, whom, against string) bool {
+	return slices.ContainsFunc(b.Reactions, func(r Reaction) bool {
+		return r.Who == id && r.How == stepIn && r.Attacker == against && r.Victim == whom
+	})
 }
 
 // endReaction takes someone's reaction off.

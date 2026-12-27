@@ -15,7 +15,7 @@ func TestTheCreepSheetTellsNoLooks(t *testing.T) {
 	b := villageAt(t, Easy, 42).town
 	allowed := []string{"Now", "Age", "Home", "Work", "Family", "Identity", "Nature, out of 10", "Shadow sides, out of 10", "Abilities, out of 10",
 		"Feelings", "Cares about, from -3 to +3", "Hopes for", "Interests, with skill", "Money", "Likes, out of 10", "Trusts, from -10 to 10",
-		"Drawn to, out of 10", "Love", "Has told they're trans", "Trouble", "Would get on with", "Would clash with", "Keeps in mind", "Notebook"}
+		"Drawn to, out of 10", "Love", "Has told they're trans", "Trouble", "Friends", "Would get on with", "Would clash with", "Keeps in mind", "Notebook"}
 	looked := 0
 	for _, id := range b.Residents() {
 		sheet := ""
