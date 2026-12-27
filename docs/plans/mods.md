@@ -14,6 +14,8 @@ Mods should be able to manipulate the base game's procedural lists. The first su
 
 ### A grown-up mod
 
+**No prostitution, in the base game or any pack** (owner, 27 December 2026: "lets not do prostitution in the town because the consensualness is gray so lets not give it as an option"). Nobody in town sells or buys sex, player or townsperson, and it's never a job, a place, a crime, a racket or a line of talk. Intimacy is only ever between adults who both want it. A room at the [inn](workplaces-and-economy.md) is let for the room alone.
+
 A town where drugs are part of how it's built. It is not the base game's whimsical, wholesome version.
 
 - **Drinking.** Drinking brings social benefits and good, funny lines, but a character can develop alcoholism. The owner added detail on 30 November 2026:
