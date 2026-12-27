@@ -225,12 +225,12 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 	actor.Fighter, actor.Seated, actor.HiddenBehind = &f, false, ""
 	other := b.fighter(target, them)
 	die := 1 + int(seededSample(b.Seed, "cast/"+id+"/"+target, uint64(b.now))%20)
-	blow := Blow{Kind: f.Kind, Flanked: b.flanked(target, id)}
+	blow := Blow{Kind: f.Kind, Flanked: b.flanked(target, id), Unseen: b.unseenBy(id, target)}
 	bonus := b.rollBonus(id, actor, actor.Magic)
-	if blow.Flanked {
+	if blow.Flanked || blow.Unseen {
 		bonus += flankAdds
 	}
-	defence := b.brawlDefence(target, them.Magic) + b.covered(target, true, blow.Flanked) // brawl_arms.go
+	defence := b.brawlDefence(target, them.Magic) + b.covered(target, true, blow.Flanked || blow.Unseen) // brawl_arms.go
 	if them.HiddenBehind != "" {
 		defence += flankAdds // Some of them is behind something.
 	}
@@ -244,7 +244,7 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 		return spatialEffect{kind: "slop_mended", payload: EventPayload{Target: target, Value: uint64(max(0, healed))}, entityID: id, entity: actor,
 			message: fillVars(b.packLine("brawl-mend", "The slop runs over {name} and closes what's open."), map[string]string{"name": name})}, nil
 	}
-	through := b.shielded(&blow, harm, target, other)
+	through := b.shielded(&blow, caughtOut(harm, blow), target, other)
 	return spatialEffect{kind: "actor_attacked", payload: EventPayload{Target: target, Delta: int64(through), Destination: them.Placement.Cell, Blow: &blow},
 		message: b.blowTold(blow, "you", target, through, other), entityID: id, entity: actor}, nil
 }

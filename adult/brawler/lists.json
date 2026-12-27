@@ -43,6 +43,8 @@
     "brawl-face-dislike": "You turn round and ask {name} what they want. “I don't trust you. I wanted to see what you get up to.” Said out loud, it seems to embarrass them, and they go.",
     "brawl-face-house": "You turn round and ask {name} what they want. “Nothing. I was only wondering where you lived.” They go off in a hurry.",
     "brawl-flank": "They're busy with someone else.",
+    "brawl-unseen": "They never see you coming.",
+    "brawl-unseen-you": "You never see it coming.",
     "brawl-forced-held": "{Name} is working at the {door}. It holds.",
     "brawl-forced-in": "{Name} puts a shoulder to the {door}, looks round, and slips inside.",
     "brawl-gang-left": "You're done with them. They'll hear soon enough, and won't all take it well.",

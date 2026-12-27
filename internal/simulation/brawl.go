@@ -84,6 +84,7 @@ type Blow struct {
 	How     string // miss, glance, clean or double.
 	Heavy   bool   `json:",omitempty"`
 	Flanked bool   `json:",omitempty"`
+	Unseen  bool   `json:",omitempty"` // Struck from hiding (brawl_unseen.go).
 	Kind    string `json:",omitempty"` // A spell's kind, or empty for a blow.
 	Shield  int    `json:",omitempty"` // How much of it the shield took.
 	Beside  int    `json:",omitempty"` // How much those beside them took (brawl_beside.go).
@@ -232,12 +233,12 @@ func blowHarm(clean int, how string, heavy bool) int {
 func (b *Town) brawlAttack(id string, actor SpatialEntity, target string, heavy bool) spatialEffect {
 	them := b.Entities[target]
 	die := 1 + int(seededSample(b.Seed, "attack/"+id+"/"+target, uint64(b.now))%20)
-	blow := Blow{Heavy: heavy, Flanked: b.flanked(target, id)}
+	blow := Blow{Heavy: heavy, Flanked: b.flanked(target, id), Unseen: b.unseenBy(id, target)}
 	bonus := b.rollBonus(id, actor, actor.Fighting)
 	if heavy {
 		bonus -= heavyHarder
 	}
-	if blow.Flanked {
+	if blow.Flanked || blow.Unseen {
 		bonus += flankAdds
 	}
 	f, other := b.fighter(id, actor), b.fighter(target, them)
@@ -252,11 +253,12 @@ func (b *Town) brawlAttack(id string, actor SpatialEntity, target string, heavy 
 			blow.Heavy, heavy = false, false // The bow does the work, not the arm.
 		}
 	}
-	defence := b.brawlDefence(target, them.Fighting) + b.covered(target, blow.Shot, blow.Flanked)
+	defence := b.brawlDefence(target, them.Fighting) + b.covered(target, blow.Shot, blow.Flanked || blow.Unseen)
 	blow.How = blowHow(die, bonus+thing.roll, defence)
 	b.swung(id, &f, &blow)
-	harm := blowHarm(2+thing.harm+(atLeastOne(b.strengthNow(actor))-1)/2+practiceHarm(actor.Fighting), blow.How, heavy)
-	f.Guard = 0 // Striking drops the guard.
+	harm := caughtOut(blowHarm(2+thing.harm+(atLeastOne(b.strengthNow(actor))-1)/2+practiceHarm(actor.Fighting), blow.How, heavy), blow)
+	f.Guard = 0             // Striking drops the guard,
+	actor.HiddenBehind = "" // and gives a hiding place away (brawl_unseen.go).
 	actor.Fighter = &f
 	kind := "actor_attacked"
 	if b.boxing(id, target) { // Agreed, so it's no crime (brawl_ring.go).
@@ -285,6 +287,7 @@ func (b *Town) blowTold(blow Blow, who, whom string, through int, f Fighter) str
 	} else {
 		line = b.blowLine(blow, who, whom) + b.handTold(blow, who)
 	}
+	line = b.unseenTold(blow, who, whom) + line
 	line += b.besideTold(blow, whom) + b.shieldTold(blow, whom, through, f)
 	if through > 0 {
 		hurt := woundsFor(f.Health-through, b.mostHealth())
