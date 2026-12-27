@@ -54,7 +54,7 @@ func (b *Town) lockOf(door string) int {
 
 // lockLevel is how good a door's lock is, from 1 to 5.
 func (b *Town) lockLevel(door string) int {
-	return min(lockLevels, 1+(b.lockOf(door)-flimsyLock)/lockStep)
+	return levelOf(b.lockOf(door))
 }
 
 // lockLook is what a close look at a door says of its lock, to anyone who
@@ -64,15 +64,7 @@ func (b *Town) lockLook(id, door string) string {
 	if !b.brawls() || floor == "" || slices.Contains(belong, id) {
 		return ""
 	}
-	words := []string{
-		"The lock is a flimsy thing. A good shove might do it.",
-		"The lock is a plain one, and not new.",
-		"The lock is a decent one.",
-		"The lock is a strong one, and somebody keeps it oiled.",
-		"The lock is as good as they come.",
-	}
-	level := b.lockLevel(door)
-	return b.packLine(fmt.Sprintf("brawl-lock-%d", level), words[level-1])
+	return b.lockWords(b.lockLevel(door)) // brawl_chests.go
 }
 
 // lockpickOf is a lockpick somebody's carrying, or "".

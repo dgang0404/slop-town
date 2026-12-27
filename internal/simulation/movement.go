@@ -536,6 +536,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planRansack(view.ObserverID, actor) // brawl_burglars.go
+	case ActionOpenChest:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planChest(view.ObserverID, actor, args.Body) // brawl_chests.go
 	case ActionEnterRing, ActionGiveIn: // brawl_ring.go
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
