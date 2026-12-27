@@ -125,6 +125,8 @@ var helpSubjects = []helpSubject{
 		"lean on NAME, smash the place up: with the brawler's pack, take a shop's money for your gang",
 		"pay up, refuse: with the brawler's pack, answer a gang asking for the till's money",
 		"break into DOOR, turn the place over: with the brawler's pack, burgle a home, or a shop that's shut",
+		"pick the lock of DOOR: with the brawler's pack, the quiet way in, with a lockpick; examine DOOR says how good the lock is",
+		"buy lockpicks from NAME: with the brawler's pack, from whoever sells them on the quiet; a locksmith's has them too",
 		"buy on the quiet from NAME: with the brawler's and grown-up packs, ask somebody for what the shops don't sell",
 		"go in with NAME, get on with it: with both packs, join whoever's behind that, or do your part of it",
 		"fetch the packets from NAME, hand the packets to NAME: with both packs, carry it for your gang",

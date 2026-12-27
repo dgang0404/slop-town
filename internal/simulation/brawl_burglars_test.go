@@ -31,17 +31,17 @@ func TestBreakingIn(t *testing.T) {
 		}
 	}
 	out(func(int64) int64 { return 5000 }) // With money put by.
-	ready := func(b *Town, fingers int) {
+	ready := func(b *Town, strength int) {
 		withTraits(b, player, func(e *SpatialEntity) {
-			e.Placement, e.Fingers, e.BrokeDay, e.Strength = Placement{Cell: home.Outside}, fingers, 0, 10
+			e.Placement, e.Fingers, e.BrokeDay, e.Strength = Placement{Cell: home.Outside}, 1, 0, strength
 		})
 	}
 	b := c.town
 	b.now = c.clock.Tick()
-	in := func(fingers int) (n int) {
+	in := func(strength int) (n int) {
 		for range 300 {
 			b.now++
-			ready(b, fingers)
+			ready(b, strength)
 			effect, failure := b.planBreakIn(Observation{ObserverID: player}, b.Entities[player], home.Door)
 			if failure != nil {
 				t.Fatal(failure)
@@ -52,10 +52,10 @@ func TestBreakingIn(t *testing.T) {
 		}
 		return n
 	}
-	deft, clumsy := in(10), in(1)
-	t.Log("in, of 300: deft", deft, "clumsy", clumsy)
-	if deft <= clumsy || clumsy == 0 || deft == 300 {
-		t.Fatal(deft, clumsy)
+	strong, weak := in(10), in(1)
+	t.Log("in, of 300: strong", strong, "weak", weak)
+	if strong <= weak || weak == 0 || strong == 300 {
+		t.Fatal(strong, weak)
 	}
 	b.now = 0
 	for range 40 {
@@ -245,10 +245,11 @@ func TestABurglarsDay(t *testing.T) {
 		}
 		event := Event{Kind: effect.kind, ActorID: id, Tick: b.now, Payload: effect.payload}
 		b.burgled(event)
+		b.askedPicks(event)
 		b.sold(event)
 	}
 	t.Log(kinds, b.Burglaries, "money", b.Entities[id].Money)
-	if kinds["door_forced"] == 0 || kinds["place_ransacked"] < 2 || kinds["hot_sold"] != 1 || len(b.Burglaries) == 0 || b.Entities[id].Money <= b.Burglaries[0].Money {
+	if kinds["door_forced"] == 0 || kinds["place_ransacked"] < 2 || kinds["hot_sold"] != 1 || kinds["picks_bought"] > 1 || len(b.Burglaries) == 0 || b.Entities[id].Money <= b.Burglaries[0].Money {
 		t.Fatal("no job done", b.Entities[id].Casing, b.Entities[id].BrokeIn, b.carriesHot(id), b.freeForTrip(id), b.openAt(shop, b.now))
 	}
 }

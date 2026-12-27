@@ -12,9 +12,9 @@ import (
 // docs/plans/mods.md, "A brawler's pack"). A seeded few, from their nature,
 // and nothing shown says who. Anyone can do either, the player too.
 //
-//   - Breaking in. At a home's front door, or a shop's when it's shut: deft
-//     and practised hands against the lock, once a day. Whoever's looking may
-//     see it, and the careful fetch the law.
+//   - Breaking in. At a home's front door, or a shop's when it's shut: a
+//     shoulder against the lock, or a pick in it (brawl_locks.go), once a day.
+//     Whoever's looking may see it, and the careful fetch the law.
 //   - Turning the place over, a minute at a time: first money, then something
 //     that can be sold. A place done over lately has nothing left worth it.
 //     Anyone in there awake finds them at it, as they would a blow.
@@ -43,7 +43,7 @@ const (
 var (
 	peoplePerBurglar = seededNumber{"people per burglar", 60, 100}
 	peoplePerFence   = seededNumber{"people per fence", 120, 200}
-	lockHolds        = seededNumber{"lock holds", 9, 15}      // What forcing a door has to beat.
+	lockHolds        = seededNumber{"lock holds", 9, 15}      // What getting through a door has to beat (brawl_locks.go).
 	doneOver         = seededNumber{"done over", 8, 16}       // Days before a place is worth it again.
 	burglesEvery     = seededNumber{"burgles every", 4, 10}   // Days, on average, between a burglar's jobs.
 	burglesFrom      = seededNumber{"burgles from", 600, 840} // The minute of the day they set out.
@@ -105,6 +105,12 @@ func (b *Town) canBreakIn(id, door string) bool {
 }
 
 func (b *Town) planBreakIn(view Observation, actor SpatialEntity, door string) (spatialEffect, *actionFailure) {
+	return b.planDoor(view, actor, door, false)
+}
+
+// planDoor is getting through a locked door: forced by strength, or picked by
+// deft and practised hands with a lockpick.
+func (b *Town) planDoor(view Observation, actor SpatialEntity, door string, picking bool) (spatialEffect, *actionFailure) {
 	id := view.ObserverID
 	if !b.brawls() {
 		return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
@@ -125,17 +131,31 @@ func (b *Town) planBreakIn(view Observation, actor SpatialEntity, door string) (
 		return no("fail-break-far", "Go up to the door first.")
 	case actor.BrokeDay == townDay(b.now):
 		return no("fail-break-again", "You've tried your luck with one door today.")
+	case picking && b.lockpickOf(id) == "":
+		return no("fail-pick-none", "You'd need a lockpick.")
 	}
 	from := actor.Placement.Cell
 	die := 1 + int(seededSample(b.Seed, "break/"+id+"/"+door, uint64(b.now))%20)
-	how, message := breakHeld, b.packLine("brawl-break-held", "You lean on it, and work at it, and it holds.")
-	b.practice(&actor.Fingers, &actor.FingersPractice, &actor.FingersTick, mostFingers, b.now)
-	actor.BrokeDay, actor.Seated, actor.HiddenBehind = townDay(b.now), false, ""
-	if die == 20 || die != 1 && die+modifier(actor.Coordination)+actor.Fingers/2 >= b.numberOf(door, lockHolds) {
-		how, message = breakIn, b.packLine("brawl-break-in", "Something gives, and you're in. Turn the place over, or go out while you can.")
-		actor.Placement.Cell, actor.BrokeIn, actor.Finds, actor.GoingOut = entry, floor, 0, false
+	payload := EventPayload{Target: door, Body: breakHeld, HolderID: floor, Destination: from}
+	message, mods := b.packLine("brawl-break-held", "You put your shoulder to it, twice, and it holds."), modifier(actor.Strength)
+	if picking {
+		payload.Verdict = lockPicked
+		message, mods = b.packLine("brawl-pick-held", "You feel about in the lock for a good while, and it doesn't turn."), modifier(actor.Coordination)+actor.Fingers/2
+		b.practice(&actor.Fingers, &actor.FingersPractice, &actor.FingersTick, mostFingers, b.now)
 	}
-	return spatialEffect{kind: "door_forced", payload: EventPayload{Target: door, Body: how, HolderID: floor, Destination: from}, message: message, entityID: id, entity: actor}, nil
+	actor.BrokeDay, actor.Seated, actor.HiddenBehind = townDay(b.now), false, ""
+	switch {
+	case die == 20 || die != 1 && die+mods >= b.lockOf(door):
+		payload.Body, message = breakIn, b.packLine("brawl-break-in", "Something gives, and you're in. Turn the place over, or go out while you can.")
+		if picking {
+			message = b.packLine("brawl-pick-in", "It turns, with hardly a sound, and you're in. Turn the place over, or go out while you can.")
+		}
+		actor.Placement.Cell, actor.BrokeIn, actor.Finds, actor.GoingOut = entry, floor, 0, false
+	case picking && die <= pickSnaps:
+		payload.ItemID = b.lockpickOf(id)
+		message = b.packLine("brawl-pick-snapped", "It turns a little, and then the pick snaps off in your hand.")
+	}
+	return spatialEffect{kind: "door_forced", payload: payload, message: message, entityID: id, entity: actor}, nil
 }
 
 // lately is the last break-in at a place, if it was too lately for another to
@@ -239,6 +259,9 @@ func (b *Town) burgled(event Event) {
 	thief, floor := event.ActorID, event.Payload.HolderID
 	switch event.Kind {
 	case "door_forced":
+		if event.Payload.ItemID != "" {
+			b.makeGone(event.Payload.ItemID) // The pick snapped.
+		}
 		belong := b.belongOn(floor)
 		if len(belong) == 0 {
 			return
@@ -325,10 +348,13 @@ func (b *Town) lootName(id string) string {
 
 // seesBreak is an onlooker's roll to see a door forced.
 func (b *Town) seesBreak(id string, event Event) bool {
-	e, at := b.Entities[id], event.Payload.Destination
+	e, at, from := b.Entities[id], event.Payload.Destination, seesBreakFrom
+	if event.Payload.Verdict == lockPicked {
+		from += pickQuiet
+	}
 	return e.aware() && e.Placement.Cell.FloorID == at.FloorID && chebyshev(e.Placement.Cell, at) <= 2*pickSight &&
 		b.opaqueCells(at.FloorID).canSee(e.Placement.Cell.X, e.Placement.Cell.Y, at.X, at.Y) &&
-		b.check("sees-break/"+id+"/"+event.ActorID, uint64(event.Tick), seesBreakFrom+b.cover(event.ActorID, event.ActorID), modifier(e.Perception))
+		b.check("sees-break/"+id+"/"+event.ActorID, uint64(event.Tick), from+b.cover(event.ActorID, event.ActorID), modifier(e.Perception))
 }
 
 // watchHouses is each minute's look round the places broken into: those who
@@ -417,6 +443,12 @@ func (b *Town) forcedTold(viewer string, sees bool, e Event) string {
 		return ""
 	}
 	vars := map[string]string{"Name": capitalize(b.theName(e.ActorID)), "door": b.Entities[e.Payload.Target].Name}
+	if e.Payload.Verdict == lockPicked {
+		if e.Payload.Body == breakIn {
+			return fillVars(b.packLine("brawl-picked-in", "{Name} bends to the lock of the {door} as if they'd dropped something, and is gone inside."), vars)
+		}
+		return fillVars(b.packLine("brawl-picked-held", "{Name} is bent over the lock of the {door}, and it isn't a key they're using."), vars)
+	}
 	if e.Payload.Body == breakIn {
 		return fillVars(b.packLine("brawl-forced-in", "{Name} puts a shoulder to the {door}, looks round, and slips inside."), vars)
 	}
@@ -526,6 +558,7 @@ func (b *Town) seedBurglars(could []string) {
 			fences--
 		case burglars > 0:
 			e.Crook, e.Fingers = crookBurglar, b.numberOf(id, thiefFingers)
+			b.makeLockpick(id)
 			burglars--
 		}
 		b.Entities[id] = e
@@ -553,6 +586,11 @@ func (b *Town) burglarTurn(id string, e SpatialEntity, act func(Proposal) spatia
 	day, minute := townDay(b.now), b.ClockMinute(b.now)
 	if e.HeldUntil != 0 || b.grieving(id) || !b.freeForTrip(id) || b.underAttack(id) {
 		return spatialEffect{}, false
+	}
+	if b.canAskPicks(id, b.fence()) && b.lockpickOf(id) == "" { // While they're there (brawl_locks.go).
+		if effect, ok := done(Proposal{Action: ActionAskPicks, Args: ActionArgs{Target: b.fence()}}); ok {
+			return effect, true
+		}
 	}
 	if hot := b.carriesHot(id); hot != "" {
 		return b.toTheFence(id, e, hot, done)
@@ -601,6 +639,9 @@ func (b *Town) burglarTurn(id string, e SpatialEntity, act func(Proposal) spatia
 	}
 	if slices.ContainsFunc(h.household(), func(m string) bool { return h.onFloor(b.Entities[m].Placement.Cell.FloorID) }) {
 		return giveUp() // Somebody's in: it shows, from the step.
+	}
+	if b.lockpickOf(id) != "" {
+		return done(Proposal{Action: ActionPickLock, Args: ActionArgs{Target: e.Casing}})
 	}
 	return done(Proposal{Action: ActionBreakIn, Args: ActionArgs{Target: e.Casing}})
 }

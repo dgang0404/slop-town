@@ -127,6 +127,9 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 			if plaque := b.doorText(ref); plaque != "" {
 				finding += " " + plaque
 			}
+			if line := b.lockLook(view.ObserverID, ref); line != "" {
+				finding += " " + line // brawl_locks.go
+			}
 		}
 		if history := b.objectHistory(ref); history != "" {
 			finding += " " + history
