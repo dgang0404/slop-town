@@ -514,6 +514,10 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 				args.Container = words[2]
 			} else if action == simulation.ActionPost {
 				args.Body = words[2]
+				if !typedWords && ownTyped(action, args) {
+					fmt.Fprintln(stderr, errTypedWords)
+					return 2
+				}
 			}
 		}
 		result, err := session.execute(townCommand{Proposal: simulation.Proposal{Action: action, Args: args, ByName: args.Target != ""}})

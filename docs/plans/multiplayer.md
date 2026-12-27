@@ -57,6 +57,11 @@ This computer's memory is faulty (see `AGENTS.md`). The owner has an EliteDesk w
 - **Friend requests and invitations** between players: a request to be friends, and an invitation (to a town, a party, a plan) once you are.
 - **Earned first.** A request can only be sent after a few interactions together in the game (talks, plans kept, time spent), so friendships are built in play, by the same rules as townsfolk's bonds ([relationships](relationships.md)), never handed out. How many, and which count, is settled when it's built.
 - Typed words between players come as free lines, now and then, 0 to 3 a town day ([rich talk](rich-talk.md), "Your own words, now and then").
+- **Typed words are for multiplayer only** (owner, 27 December 2026). They're switched off in single player (`typedWords` in `cmd/sloptown/typed_off.go`); a server switches them on. Slurs are always refused, swear words unless the server has the expletives pack, and the typing box says townsfolk only catch some of it.
+- **Only between real Slop Town friends** (owner, 27 December 2026). Two steps, in this order:
+  1. **Friends in the game first:** friends or closer, each for the other, a couple, or family (`bonded` in `internal/simulation/free_lines.go`, built). Knowing someone's face isn't friendship, and neither is having their address or number.
+  2. **Then a server friend request,** which either may send once they're friends in the game. Accepted, they're real Slop Town friends, and typed words open between the two of them. Not built: it comes with multiplayer.
+- **Nobody ever has to accept one** (owner, 27 December 2026). Without it the two are friends in the game all the same: they talk in the game's own lines, go into the Underslop together, and get every bonus their closeness gives. A player can keep to the game's own lines for good and lose nothing by it, and the game doesn't press them.
 - **No free lines for players under 18** (owner, 23 December 2026). In multiplayer, a player under 18 never gets free lines: they talk only through the game's own lines (acts, topics and tones), and nobody's typed words reach them as typed words either; a free line said near them reaches them only as the townsfolk would retell it. The same age check that guards the grown-up packs decides it.
 
 ## Later: payloads between servers (owner, 21 December 2026)

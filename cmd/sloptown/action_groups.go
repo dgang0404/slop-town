@@ -361,7 +361,9 @@ func actionKinds(options []simulation.ActionOption, scene simulation.Scene) map[
 				accusations = append(accusations, choice)
 			case option.Action == simulation.ActionPost:
 				add("other", choice)
-				add("other", ownLetter(name))
+				if typedWords {
+					add("other", ownLetter(name))
+				}
 			case !ok || option.Args.Container != "" || option.Action == simulation.ActionCall:
 				add("other", choice)
 			}

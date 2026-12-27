@@ -49,8 +49,6 @@ var helpSubjects = []helpSubject{
 		"tell NAME about SOMEONE: what you know",
 		"give ITEM to NAME: hand over something you carry",
 		"tasks: what people have asked you for",
-		"say to NAME: YOUR WORDS: your own words, up to 280 characters, when you have a free line",
-		"say ask to NAME: YOUR WORDS, or say warm thank to NAME: YOUR WORDS: the same, marked as what it is",
 		"walk out with NAME: after a date, ask to be a couple; ask for the date itself by talking",
 		"people, or people NAME: who you've met",
 		"mentor: who can show you how things are done",
@@ -102,7 +100,7 @@ var helpSubjects = []helpSubject{
 		"Choose a numbered line to play. The last, Let my character play, plays this hand for you.",
 	}},
 	{"post", "letters and the phone", []string{
-		"write to NAME: MESSAGE: post a letter to an address you've been given",
+		"write to NAME: post a letter to an address you've been given, asking them to write back",
 		"read letter: open your oldest unread one",
 		"call NAME, or call NUMBER: at a working phone, once someone has shared their number",
 		"call 999: the police station",

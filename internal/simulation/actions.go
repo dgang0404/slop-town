@@ -192,7 +192,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		add(ActionAskTable, ActionArgs{})
 	}
 	for _, person := range b.contactBook(actorID, ActionPost).People {
-		add(ActionPost, ActionArgs{Target: person.Ref, Body: invitation})
+		add(ActionPost, ActionArgs{Target: person.Ref, Body: LetterWords})
 	}
 	for _, person := range b.contactBook(actorID, ActionCall).People {
 		_, destination := b.phoneLine(person.Ref)

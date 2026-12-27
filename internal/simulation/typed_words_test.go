@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Swear words are caught however they're typed, and ordinary words and names
 // that look a little like them aren't.
@@ -38,6 +41,19 @@ func TestATypedSwearWord(t *testing.T) {
 		t.Fatal("not refused before it's said", fail, b.FreeLinesLeft(player), left)
 	}
 	t.Log(fail.message)
+	if b.mayNotType(slurStems[0]+" off") == "" || !slurs("you "+strings.ToUpper(slurStems[2])+"s") {
+		t.Error("a slur let through")
+	}
+	for _, said := range []string{"a spicy stew", "Niger's in Africa", "I'm retarding the clock", "a chink in the armour", "a pack of cards", "I keep a dyke mended"} {
+		if slurs(said) {
+			t.Error("refused", said)
+		}
+	}
+	rough := *b
+	rough.Content = &TownContent{Themes: []string{ThemeRoughTalk}}
+	if rough.mayNotType("Well, shit.") != "" || rough.mayNotType(slurStems[0]) == "" {
+		t.Error("a pack for rough talk lets swearing be, and slurs never")
+	}
 	hello := ActionArgs{Speech: SpeechLine{}, Said: "hi shithead"}
 	if b.saidAllowed(hello) != "" {
 		t.Error("greeting let through")

@@ -628,6 +628,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				}
 			}
 			action, args, err := parsePlayAction(typed, line)
+			if !typedWords && (errors.Is(err, errFreeLine) || err == nil && ownTyped(action, args)) { // typed_off.go
+				fmt.Fprintln(out, errTypedWords)
+				continue
+			}
 			if ref, ok := s.travelOnMap(line); ok { // "travel to 3", "travel to the post office" (town_map.go)
 				action, args, err = simulation.ActionTravel, simulation.ActionArgs{Target: ref}, nil
 			}
@@ -1157,8 +1161,11 @@ func parsePlayAction(input, line string) (simulation.ActionKind, simulation.Acti
 		head, body, ok := strings.Cut(input, ":")
 		words := strings.Fields(strings.ToLower(head))
 		body = strings.TrimSpace(body)
+		if !ok { // Just “write to NAME”: the letter the town offers.
+			body, ok = simulation.LetterWords, true
+		}
 		if !ok || len(words) < 3 || words[1] != "to" || noun(words[2:]) == "" || body == "" {
-			return "", simulation.ActionArgs{}, errors.New("Use write to NAME: MESSAGE.")
+			return "", simulation.ActionArgs{}, errors.New("Use write to NAME.")
 		}
 		return simulation.ActionPost, simulation.ActionArgs{Target: noun(words[2:]), Body: body}, nil
 	}

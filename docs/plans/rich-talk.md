@@ -45,6 +45,8 @@ Asked with the question tool after word batch 15:
 
 ### Your own words, now and then (owner, 22 December 2026, by the question tool)
 
+**Only among several players** (owner, 27 December 2026: "no free text in single player"). The single-player game offers no typed words to people and takes none, letters included: a letter goes in the words the town offers (`cmd/sloptown/typed_off.go`). What follows is for multiplayer. Two guardrails were added the same day: **slurs are always refused**, even with the expletives pack (`typed_words.go`), and **the typing box says townsfolk only catch some of it**.
+
 Asked whether a player, or an AI agent playing one, can really express themselves only by choosing lines: the answer was no, so typing your own words is added, held back so the lists stay the main way to talk.
 
 - **Earned, not always there.** Now and then a player gets a **free line**: a chance to say something in their own words. When it comes depends on their mood and nature and what's happening around them, seeded like everything else, so it's never on a timer.
