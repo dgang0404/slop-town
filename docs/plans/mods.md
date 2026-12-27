@@ -1702,6 +1702,22 @@ The `go test ./...` suite (internal/simulation 380 s), the phase 0 check script 
 
 The `go test ./...` suite (internal/simulation 133 s), the phase 0 check script and the seed-42 smoke command passed for this change. The smoke hash repeated unchanged.
 
+## The ghosts and ghouls pack, and the lore of slop (owner, 27 December 2026)
+
+**When:** roadmap step 13.
+
+**The pack is names, and nothing else.** With it on, townsfolk call the 30 kinds of slop creature by the names of old monsters. It adds no creatures, places or rules.
+- Every name comes from an open source: public-domain folklore and myth ([decision 0004](../decisions/0004-free-and-open-content.md)). Each of the 30 gets names that fit how it looks, moves and what kind of magic it is.
+- **More than one pack can name the same creature.** Then who says what goes by the seed, person by person, the way people hold different conspiracy theories. One neighbour swears it's one thing, the next says it's another, and each keeps to their own word for it. Two people with different names for it can argue it out, or work out that they mean the same thing.
+- The names are data that any pack can bring, so step 13 lays down the shared list: a creature, a pack's name for it, and who uses which.
+- The creatures themselves still come with Slop Waves and the Underslop. Without those, the names are only talk.
+
+**The lore is built round the word "slop".** It has a lot of honest meanings already, and the town uses them all: slop spilled from a bucket, pig slops, thin soup, mud, sloppy work, a slop bowl on a tea table, slops as a sailor's working clothes, the slop chest they were sold from, and rubbish that's been churned out without care. When somebody says it, nobody can be quite sure which they mean, or whether they know more than they're letting on. The town's own name is part of it.
+- It comes close to talking about the game itself, and never quite does: nobody in town ever says they're in a game. It should add to the mystery and leave it unsolved.
+- The same word in an ordinary line and in a line about the Underslop is what ties the two together, so the ordinary uses go into everyday talk, work, signs and sayings, more than now, but not so often that it wears out.
+- People differ over where the word comes from, by the seed, as they do over the monsters' names.
+- It builds on the Underslop talk that's in the base game already (`threads.go`) and on the lore below.
+
 ## Every pack's lore in the base game (owner, 22 December 2026)
 
 Whatever packs are on, the base game's townsfolk know of the worlds every pack brings, as lore, rumour, history and wishes, never as fact they've seen. The Underslop and the deep road are talked of already (`threads.go`). The same holds for all the others: ghosts in a town with no ghosts and ghouls pack, magic in a town with no magic, and the everyday packs too: someone wishing they could do something about their nails ("I wish I could make my nails look cute"), or that there were a builder's yard to fix the roof. It's also how the eras and differences between towns are explained: different histories, different tellings. With the pack on, the lore turns out to have something in it; without it, it stays talk. Each pack's lore is a thread kind or word lists of its own, opened by those with a reason by nature and their past, as the Underslop's is. **When:** much later, around roadmap step 18 (owner, 22 December 2026), not straight after the word batches.

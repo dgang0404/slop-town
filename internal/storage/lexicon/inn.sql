@@ -23,7 +23,7 @@ INSERT INTO task_words VALUES
  ('town-inn','serve','serve','serving','served','the supper tables','You serve the supper tables, and two of them get each other''s.','You serve the supper tables, and nobody waits long enough to notice.',4,7,40,60),
  ('town-inn','make','make up','making up','made up','the rooms','You make up the rooms, but one bed has two pillows and one has none.','You make up the rooms, with the sheets turned down and a clean glass by each bed.',4,7,40,60),
  ('town-inn','carry','carry','carrying','carried','the coal up','You carry the coal up, and leave a trail of it on the stairs.','You carry the coal up to every room, and there isn''t a crumb on the stairs.',5,8,40,60),
- ('town-inn','cook','stir','stirring','stirred','the stew','You stir the stew, but it catches at the bottom.','You stir the stew until the whole house can smell it.',4,7,40,60);
+ ('town-inn','cook','stir','stirring','stirred','the bean stew','You stir the bean stew, but it catches at the bottom.','You stir the bean stew until the whole house can smell it.',4,7,40,60);
 INSERT INTO role_work(kind,role,action) VALUES ('town-inn','','serve'),('town-inn','chambermaid','make'),('town-inn','porter','carry'),('town-inn','cook','cook');
 INSERT INTO task_moment VALUES
  ('town-inn','serve',1,'Two tables both say they were first.','send bread to both while they wait','serve whoever''s loudest','They''re friends by the time the stew comes.','The quiet table remembers.'),
