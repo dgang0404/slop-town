@@ -30,6 +30,7 @@ type Self struct {
 	Hobbies     []string          `json:",omitempty"` // One to three kinds.
 	Hope        string            `json:",omitempty"` // A goal's ID. One that has already come true is left to the seed.
 	Home        string            `json:",omitempty"` // A kind of home, whatever the difficulty.
+	Eyesight    string            `json:",omitempty"` // EyesightGood or EyesightWeak (spectacles.go).
 	Purse       string            `json:",omitempty"` // SelfLow, SelfMiddle or SelfHigh of what a purse here can hold.
 	Age         int               `json:",omitempty"` // From YoungestAge to OldestAge (birthdays.go).
 	BornSeason  string            `json:",omitempty"` // One of Seasons, and
@@ -112,7 +113,7 @@ func SelfName(typed string) (string, error) {
 
 func (s *Self) empty() bool {
 	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
-		len(s.Hobbies) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Known == "" && len(s.ReasonWords) == 0 && s.Age == 0 && s.BornSeason == "" && s.BornDay == ""
+		len(s.Hobbies) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Eyesight == "" && s.Known == "" && len(s.ReasonWords) == 0 && s.Age == 0 && s.BornSeason == "" && s.BornDay == ""
 }
 
 // validate checks everything but the identity, which the catalog holds.
@@ -163,6 +164,9 @@ func (s *Self) validate(goals []Goal) error {
 	}
 	if s.Age != 0 && (s.Age < YoungestAge || s.Age > OldestAge) || s.BornSeason != "" && !slices.Contains(Seasons(), s.BornSeason) || s.BornDay != "" && !slices.Contains(BirthDays(), s.BornDay) {
 		return fmt.Errorf("invalid age or birthday: %d, %q %q", s.Age, s.BornDay, s.BornSeason)
+	}
+	if s.Eyesight != "" && s.Eyesight != EyesightGood && s.Eyesight != EyesightWeak {
+		return fmt.Errorf("unknown eyesight %q", s.Eyesight)
 	}
 	if _, ok := selfTraits[s.Purse]; s.Purse != "" && !ok {
 		return fmt.Errorf("unknown purse %q", s.Purse)

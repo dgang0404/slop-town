@@ -578,7 +578,12 @@ These add to "Places a town is still missing" and the florist and apothecary abo
   - hairdresser's and beauty parlour, besides the barber: haircuts noticed;
   - bathhouse and sauna;
   - massage and physiotherapy: lifts mood and tiredness;
-  - optician's eye tests: someone who needed glasses sees further;
+  - optician's eye tests (built 27 December 2026; spectacles.go, glasses.go). Some grown-ups have weak eyes. **The owner's answers (27 December 2026, by the question tool):**
+    - with no glasses on, weak eyes are one perception down; with a pair on, perception is normal and intellect is one up;
+    - the trade that keeps it fair: weak eyes start without a pair and have to pay for one (`eye test`, then `have glasses made`), and a hard blow or a rough game can knock a pair off or break it;
+    - the player can choose good or weak eyes on a new game. With good eyes, glasses are a plain pair, for show, with no bonus and no penalty, for the player and townsfolk alike. Any pair can break.
+
+    `take off my glasses` and `put on my glasses` do what they say. Townsfolk go by the same rules, but those seeded with glasses in their look have weak eyes and bought theirs before the game starts;
   - animal shelter: pets for anyone (pets planned);
   - stables and a farrier, in older settings;
   - kennels and a dog walker;

@@ -164,6 +164,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.renamed(*event, &effect.entity) // rename.go
 	case "money_saved", "money_taken_out":
 		b.banked(*event, &effect.entity) // bank.go
+	case eyesTested:
+		b.sawBetter(*event, &effect.entity) // spectacles.go
 	case "kitchen_meal":
 		b.ateAtKitchen(*event, &effect.entity) // council_kitchen.go
 	case "shift_moment":
@@ -365,6 +367,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.blasted(*event)         // brawl_magic.go
 	b.robbed(*event)          // brawl_town.go
 	b.stirred(*event)         // brawl_gangs.go
+	b.glassesKnocked(*event)  // glasses.go
 	b.gangChanged(*event)     // brawl_join.go
 	b.picked(*event)          // brawl_pockets.go
 	b.burgled(*event)         // brawl_burglars.go

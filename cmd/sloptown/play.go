@@ -1023,6 +1023,16 @@ func actionCommand(option simulation.ActionOption) string {
 			return "bingo " + option.Args.Body
 		}
 		return "bingo"
+	case simulation.ActionEyeTest:
+		if option.Args.Body != "" {
+			return "have glasses made"
+		}
+		return "eye test"
+	case simulation.ActionWearGlasses:
+		if option.Args.Body == "off" {
+			return "take off my glasses"
+		}
+		return "put on my glasses"
 	case simulation.ActionBank:
 		return "bank " + option.Args.Body
 	case simulation.ActionCabinet:
@@ -1300,6 +1310,19 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionDominoes, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "bingo":
 		return simulation.ActionBingo, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
+	case "eye", "eyes": // spectacles.go
+		if strings.Join(rest, " ") != "test" && strings.Join(rest, " ") != "tested" {
+			return "", args, errors.New("Use eye test, at the optician's.")
+		}
+		return simulation.ActionEyeTest, args, nil
+	case "have":
+		switch strings.Join(rest, " ") {
+		case "my eyes tested", "an eye test":
+			return simulation.ActionEyeTest, args, nil
+		case "glasses made", "some glasses made", "a pair made":
+			return simulation.ActionEyeTest, simulation.ActionArgs{Body: "glasses"}, nil
+		}
+		return "", args, errUnknownCommand
 	case "bank":
 		return simulation.ActionBank, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "cabinet":
@@ -1979,6 +2002,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionIntroduce, simulation.ActionArgs{Target: noun(rest[2:])}, nil
 	case "put":
+		if phrase := strings.Join(rest, " "); phrase == "on my glasses" || phrase == "my glasses on" || phrase == "on glasses" { // glasses.go
+			return simulation.ActionWearGlasses, simulation.ActionArgs{Body: "on"}, nil
+		}
 		if name := strings.Join(rest, " "); name == "my name down" || name == "your name down" {
 			return simulation.ActionEnterRing, args, nil // brawl_ring.go
 		}
@@ -2015,6 +2041,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionDiscreetTake, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "open", "close", "take", "drop", "examine", "water", "harvest", "call":
+		if phrase := strings.Join(rest, " "); verb == "take" && (phrase == "off my glasses" || phrase == "my glasses off" || phrase == "off glasses") {
+			return simulation.ActionWearGlasses, simulation.ActionArgs{Body: "off"}, nil // glasses.go
+		}
 	default:
 		return "", args, errUnknownCommand
 	}
