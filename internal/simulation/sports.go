@@ -410,7 +410,7 @@ func (b *Town) planSport(id, body string) (spatialEffect, *actionFailure) {
 		}
 		g, line = b.startContest(id, other, name, b.now)
 	} else {
-		if g.Players[0] != id || g.Turn != 0 || !slices.Contains(g.choices(), move) {
+		if g.Players[0] != id || g.Turn != 0 || !slices.Contains(g.choices(), move) && !g.boardMove(move) {
 			return spatialEffect{}, sportError()
 		}
 		if move == "leave game" {

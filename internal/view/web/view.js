@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {drawStart, waitStart} from "./start.js";
+import {gameParts, gameSaid} from "./games.js";
+
 const el = id => document.getElementById(id);
 const controls = document.querySelector(".pad");
 const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", w:"north", s:"south", a:"west", d:"east", " ":"wait"};
@@ -454,28 +456,6 @@ function centerPlayer() {
 // The game window: opens when the character sits at a card game, closes
 // after. The page's columns make room for it. The words in "Around you"
 // still tell every move; the window only shows the table.
-const suits = {C: "♣", D: "♦", H: "♥", S: "♠"};
-const suitNames = {C: "clubs", D: "diamonds", H: "hearts", S: "spades"};
-const rankNames = {A: "ace", K: "king", Q: "queen", J: "jack", T: "ten"};
-function cardEl(code) {
-  const card = document.createElement("span");
-  const rank = code[0] === "T" ? "10" : code[0];
-  card.className = "card" + ("DH".includes(code[1]) ? " red" : "");
-  card.textContent = rank + (suits[code[1]] || code[1]);
-  card.setAttribute("role", "img");
-  card.setAttribute("aria-label", (rankNames[code[0]] || code[0]) + " of " + (suitNames[code[1]] || code[1]));
-  return card;
-}
-function cardRow(title, cards) {
-  const block = document.createElement("div");
-  const h = document.createElement("h3");
-  h.textContent = title;
-  const row = document.createElement("div");
-  row.className = "cards";
-  row.append(...cards.map(cardEl));
-  block.append(h, row);
-  return block;
-}
 const gameNames = {poker: "Poker table", euchre: "Euchre table", bridge: "Bridge table", chess: "Chess board", draughts: "Draughts board", dominoes: "Dominoes table", bingo: "Bingo card"};
 // A sport or a job's mini-game brings its own name.
 function gameName(game) {
@@ -580,63 +560,28 @@ function drawThings(things) {
   board.replaceChildren(figure, list);
 }
 
+// drawGame draws the game window's game (games.js), keeping the reader's
+// place on the board. What the last press came to is said under it.
+let gameTree = [], gameReply = "", gameAnswered = false;
 function drawGame(game) {
-  const parts = [];
-  const seats = document.createElement("div");
-  seats.className = "seats";
-  for (const seat of game.seats) {
-    const s = document.createElement("span");
-    s.className = "seat" + (seat.turn ? " turn" : "") + (seat.out ? " out" : "");
-    s.textContent = seat.you ? "You" : seat.name;
-    if (seat.turn) s.title = "Their turn";
-    seats.append(s);
-  }
-  parts.push(seats);
-  if (game.hand?.length) {
-    if (game.game === "dominoes") {
-      const p = document.createElement("p");
-      p.textContent = "Your hand: " + game.hand.join(", ");
-      parts.push(p);
-    } else {
-      parts.push(cardRow("Your hand", game.hand));
-    }
-  }
-  if (game.dummy?.length) parts.push(cardRow("Dummy", game.dummy));
-  if (game.table?.length) {
-    if (game.game === "dominoes") {
-      const p = document.createElement("p");
-      p.textContent = "On the table: " + game.table.join(" · ");
-      parts.push(p);
-    } else {
-      parts.push(cardRow("On the table", game.table));
-    }
-  }
-  if (game.rows?.length) {
-    const pre = document.createElement("pre");
-    pre.setAttribute("aria-label", game.game === "bingo" ? "Your bingo card" : "The board");
-    pre.textContent = game.rows.join("\n");
-    parts.push(pre);
-  }
-  if (game.called?.length) {
+  const board = el("game-board"), at = board.contains(document.activeElement) ? document.activeElement.dataset.at || "" : null;
+  const parts = gameParts(game, gameTree, line => { if (!blocked()) run(line); }, () => drawGame(game));
+  const said = gameSaid(gameReply, game);
+  if (said) {
     const p = document.createElement("p");
-    p.textContent = "Called: " + game.called.join(", ");
-    parts.push(p);
+    p.className = "game-said";
+    p.setAttribute("role", "status");
+    p.textContent = said;
+    parts.splice(game.job ? 1 : 0, 0, p);
   }
-  const notes = [];
-  if (game.trumps) notes.push("Trumps: " + (suitNames[game.trumps] || "no trumps"));
-  if (game.pot) notes.push("Pot: " + game.pot);
-  if (game.score?.length === 2) notes.push("Score: " + game.score[0] + " to " + game.score[1]);
-  if (notes.length) {
-    const p = document.createElement("p");
-    p.className = "game-note";
-    p.textContent = notes.join(" · ");
-    parts.push(p);
-  }
-  el("game-board").replaceChildren(...parts);
+  board.replaceChildren(...parts);
+  if (at !== null) ([...board.querySelectorAll("button")].find(b => b.dataset.at === at) || board.querySelector("button"))?.focus({preventScroll: true});
 }
 
 let listedAt = -1, replied = false; // The turn the docked commands were listed on, and whether one of them has just answered.
 function draw(view) {
+  if (!gameAnswered) gameReply = ""; // Moved on by something typed, and answered there.
+  gameAnswered = false;
   drawWindow(view);
   if (filledAt !== null && filledAt !== view.turns) clearFill(); // Things have moved on since that click.
   document.querySelector("main").classList.toggle("no-menu", !!view.no_menu && !!view.terminal);
@@ -882,7 +827,7 @@ async function refreshMenu(turned, path) {
   if (!hasTerminal || gameEnded || starting) return;
   if (lastView?.no_menu) { // From hard up the terminal is the menu; clicks on the map still fill it (owner, 26 December 2026).
     el("actions").replaceChildren();
-    return;
+    if (!windowView?.game) return; // A game's window needs its moves even so.
   }
   const reading = ++menuRead;
   let tree;
@@ -892,6 +837,9 @@ async function refreshMenu(turned, path) {
     return; // The main loop says when the game has stopped answering.
   }
   if (reading !== menuRead) return; // A later look draws its own.
+  gameTree = tree;
+  if (windowView?.game && windowTab === "game") drawGame(windowView.game);
+  if (lastView?.no_menu) return;
   const shown = JSON.stringify([tree, turned ? (lastView.options || []).map(o => [o.key, o.target]) : JSON.parse(menuShown || "[0,0]")[1]]);
   if (shown === menuShown) return;
   menuShown = shown;
@@ -1046,6 +994,8 @@ async function run(line, stay) {
     const {tree, reply} = await command(line);
     const asked = tree.some(item => item.ends);
     if (asked) lastReply = reply;
+    gameReply = reply; // For the game window, if one is open or this opens it.
+    gameAnswered = true;
     menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
     const at = el("play").scrollTop;
     await refreshMenu(true, stay || undefined);

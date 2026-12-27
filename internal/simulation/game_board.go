@@ -26,6 +26,9 @@ type GameBoard struct {
 	Score   []int      `json:"score,omitempty"` // Euchre and bridge: each partnership's points.
 	Rows    []string   `json:"rows,omitempty"`  // Chess, draughts or a bingo card, row by row.
 	Called  []int      `json:"called,omitempty"`
+	Moves   []string   `json:"moves,omitempty"` // Chess and draughts, on the character's turn: every move they can make, to press on the board.
+	Last    string     `json:"last,omitempty"`  // Chess and draughts: the last move made.
+	Job     *JobBoard  `json:"job,omitempty"`   // A job's mini-game, as pieces to draw (job_board.go).
 	Over    bool       `json:"over,omitempty"`
 }
 
@@ -124,8 +127,16 @@ func (b *Town) gameBoard(viewer string) *GameBoard {
 }
 
 func (b *Town) boardWindow(g Contest, viewer, name string) *GameBoard {
-	p, _, end := g.position()
+	p, moves, end := g.position()
 	board := &GameBoard{Game: name, Over: end != ""}
+	if n := len(g.Moves); n > 0 {
+		board.Last = g.Moves[n-1]
+	}
+	if end == "" && g.Players[g.Turn] == viewer {
+		for _, m := range moves {
+			board.Moves = append(board.Moves, m.words)
+		}
+	}
 	for i, id := range g.Players {
 		board.Seats = append(board.Seats, GameSeat{Name: b.theName(id), You: id == viewer, Turn: i == g.Turn && end == ""})
 	}

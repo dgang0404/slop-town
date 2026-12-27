@@ -133,6 +133,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		defer input.close()
 	}
 	for {
+		if s.web != nil {
+			if arcade != nil || s.web.arcade != nil {
+				s.web.drawn++ // The page draws the arcade's game after every move.
+			}
+			s.web.arcade = arcade
+		}
 		if s.marked != nil {
 			s.marked.flush() // What the last command printed, marked (marked.go).
 		}

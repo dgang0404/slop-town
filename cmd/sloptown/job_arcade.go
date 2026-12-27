@@ -23,6 +23,7 @@ type jobArcade struct {
 	town     *simulation.Town
 	practice *simulation.JobPractice
 	tier     int
+	key      string // The game last started, to play again.
 	round    int
 	cabinet  bool // A go on the cabinet at the arcade: one game, then it closes.
 	scored   bool // The cabinet's game is over and its moves were handed in.
@@ -66,18 +67,18 @@ func (a *jobArcade) list(out io.Writer) {
 	for i, g := range a.town.JobArcadeGames() {
 		fmt.Fprintf(out, "  %d. %s\n", i+1, g.Title)
 	}
-	fmt.Fprintln(out, "Type a number to play, or a number and easy, medium or hard (such as 3 hard). Type leave to close the arcade.")
+	fmt.Fprintln(out, "Type a number to play, or a number and easy, medium or hard (such as 3 hard). Type leave or quit to close the arcade.")
 }
 
 // handle takes a line typed in the arcade, and reports whether it closed.
 func (a *jobArcade) handle(line string, out io.Writer) bool {
 	switch {
-	case a.cabinet && (line == "leave" || line == "back" || line == "stop"):
+	case a.cabinet && (line == "leave" || line == "back" || line == "stop" || line == "quit" || line == "exit"):
 		fmt.Fprintln(out, "You step back from the cabinet.")
 		return true
 	}
 	switch line {
-	case "leave", "quit arcade", "leave arcade", "close arcade":
+	case "leave", "quit", "exit", "quit arcade", "leave arcade", "close arcade": // "quit" too (owner, 27 December 2026).
 		fmt.Fprintln(out, "You leave the job arcade.")
 		return true
 	case "back", "list", "games":
@@ -128,7 +129,7 @@ func (a *jobArcade) start(line string, out io.Writer) {
 		fmt.Fprintln(out, err)
 		return
 	}
-	a.practice = p
+	a.practice, a.key = p, strconv.Itoa(n)
 	fmt.Fprintf(out, "%s, on %s.\n", games[n-1].Title, []string{"easy", "medium", "hard"}[a.tier])
 	fmt.Fprintln(out, opening)
 	a.show(out)
@@ -144,11 +145,23 @@ func (a *jobArcade) show(out io.Writer) {
 	}
 	if labels := a.practice.MoveLabels(); len(labels) > 0 {
 		if a.cabinet {
-			fmt.Fprintln(out, "Moves: "+strings.Join(labels, " · ")+" (leave to step back)")
+			fmt.Fprintln(out, "Moves: "+strings.Join(labels, " · ")+" (leave or quit to step back)")
 		} else {
-			fmt.Fprintln(out, "Moves: "+strings.Join(labels, " · ")+" (back for the list)")
+			fmt.Fprintln(out, "Moves: "+strings.Join(labels, " · ")+" (back for the list, quit to leave the arcade)")
 		}
 	}
+}
+
+// board is what the page's game window shows while the arcade's open: the
+// game being played, or, between games, the arcade itself, with its games
+// beside it in the menu.
+func (a *jobArcade) board() *simulation.GameBoard {
+	if a.practice != nil {
+		if board := a.practice.Board(); board != nil {
+			return board
+		}
+	}
+	return &simulation.GameBoard{Game: "job-arcade", Title: "The job arcade", Over: a.practice != nil}
 }
 
 // menu is the arcade's choices for the arrow-key menu.
@@ -163,6 +176,10 @@ func (a *jobArcade) menu() []menuChoice {
 			return append(out, menuChoice{label: "Step back from the cabinet", value: "leave"})
 		}
 		return append(out, menuChoice{label: "Back to the list of games", value: "back"}, menuChoice{label: "Leave the job arcade", value: "leave"})
+	}
+	if a.practice != nil && !a.cabinet {
+		tier := []string{"easy", "medium", "hard"}[a.tier]
+		out = append(out, menuChoice{label: "Play it again", value: a.key + " " + tier})
 	}
 	for i, g := range a.town.JobArcadeGames() {
 		value := strconv.Itoa(i + 1)

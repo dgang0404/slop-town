@@ -103,6 +103,16 @@ func (g Contest) boardChoices() []string {
 	}
 	return append(options, "position", "leave game")
 }
+
+// boardMove reports whether words are a legal move on the board now, on the
+// page of moves being shown or not: a piece can be pressed, or its move typed.
+func (g Contest) boardMove(words string) bool {
+	if !boardGame(g.Name) {
+		return false
+	}
+	_, moves, end := g.position()
+	return end == "" && slices.ContainsFunc(moves, func(m boardMove) bool { return m.words == words })
+}
 func (g *Contest) browse(move string) string {
 	if move == "position" {
 		p, _, _ := g.position()
