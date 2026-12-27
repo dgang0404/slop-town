@@ -22,7 +22,7 @@ Every stat, trait and feeling runs on one scale, and its named steps (introverte
 
 The rules of a fight, agreed in the plan ([mods](mods.md), "Shared battle rules") and the same for everyone in every town, as the squares of a board are. What varies by the seed is the people: their hands, eyes, strength and practice, and the roll.
 
-`brawlHealth`, `heavyHarder`, `guardAdds`, `flankAdds`, `glanceWithin`, `doubleFrom`, `spellHealth`, `fullShield`, `steadyShield`, `shieldRests`, `shieldEvery`, `powerLasts`, `powerWaits`, `effectLasts`, `chillHarder`, `blastReach`, `teleportReach`, `mostMagic`, `untrainedMagic`. How rough a town is, by the player's own choice at the start: `badDayCalm`, `badDayRowdy`, `badDayWild`, `middlingTemper`. The owner's notches for fighting beside someone: `friendAdds`, `closeAdds`, `dearAdds`, `closeFriend`, `dearFriend`, `besideReach`, `partyMost`. The scale of bad blood between gangs: `mostBlood`, `bloodPerBlow`; `turfReach`, their corner's size; and `mostInGang`, five and the player. The rolls for a hand in a pocket: `pickTarget`, `feltBy`, `coverHelps`, `crowdOf`, `pickSight`, `seesPickFrom`, `mostFingers`.
+`brawlHealth`, `heavyHarder`, `guardAdds`, `flankAdds`, `glanceWithin`, `doubleFrom`, `spellHealth`, `fullShield`, `steadyShield`, `shieldRests`, `shieldEvery`, `powerLasts`, `powerWaits`, `effectLasts`, `chillHarder`, `blastReach`, `teleportReach`, `mostMagic`, `untrainedMagic`. How rough a town is, by the player's own choice at the start: `badDayCalm`, `badDayRowdy`, `badDayWild`, `middlingTemper`. The owner's notches for fighting beside someone: `friendAdds`, `closeAdds`, `dearAdds`, `closeFriend`, `dearFriend`, `besideReach`, `partyMost`. The scale of bad blood between gangs: `mostBlood`, `bloodPerBlow`; `turfReach`, their corner's size; and `mostInGang`, five and the player. The rolls for a hand in a pocket: `pickTarget`, `feltBy`, `coverHelps`, `crowdOf`, `pickSight`, `seesPickFrom`, `mostFingers`. And for a burglary: `seesBreakFrom`, `findsFrom`, `mostFinds`, `lootWeight`, `keptBurglary`.
 
 ## Structural: the size of one step
 
@@ -112,6 +112,14 @@ Each is the least, the most or the spread of something the seed draws.
 | holdsOn | 10 | 20 | `brawl_hand.go` |
 | peoplePerGang | 45 | 75 | `brawl_gangs.go` |
 | gangSize | 3 | 5 | `brawl_gangs.go` |
+| peoplePerBurglar | 60 | 100 | `brawl_burglars.go` |
+| peoplePerFence | 120 | 200 | `brawl_burglars.go` |
+| lockHolds | 9 | 15 | `brawl_burglars.go` |
+| doneOver | 8 | 16 | `brawl_burglars.go` |
+| burglesEvery | 4 | 10 | `brawl_burglars.go` |
+| burglesFrom | 600 | 840 | `brawl_burglars.go` |
+| tinShare | 10 | 35 | `brawl_burglars.go` |
+| fencePays | 30 | 55 | `brawl_burglars.go` |
 | peoplePerThief | 40 | 70 | `brawl_pockets.go` |
 | thiefFingers | 3 | 6 | `brawl_pockets.go` |
 | pickOutOf | 60 | 150 | `brawl_pockets.go` |

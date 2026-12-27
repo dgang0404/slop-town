@@ -70,6 +70,7 @@ func (b *Town) seedCrooks() {
 		e.Crook, e.Fingers = crookPockets, b.numberOf(id, thiefFingers)
 		b.Entities[id] = e
 	}
+	b.seedBurglars(could) // brawl_burglars.go
 }
 
 // canPick reports whether there's a pocket in reach to try.
@@ -267,6 +268,6 @@ func (b *Town) pocketTurn(id string, e SpatialEntity, act func(Proposal) spatial
 }
 
 func (b *Town) validCrook(e SpatialEntity) bool {
-	return (e.Crook == "" || e.Crook == crookPockets && b.brawls() && e.Kind == Actor) && e.Fingers >= 0 && e.Fingers <= mostFingers &&
+	return (e.Crook == "" || slices.Contains([]string{crookPockets, crookBurglar, crookFence}, e.Crook) && b.brawls() && e.Kind == Actor) && e.Fingers >= 0 && e.Fingers <= mostFingers &&
 		(e.Fingers == 0 || b.brawls()) && e.Missed >= 0 && (e.Missed == 0) == (e.MissedAt == 0)
 }

@@ -432,7 +432,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || !validID(args.Container) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
 			return spatialEffect{}, b.invalidRequest("fail-put-args", "Choose an item and a destination container.")
 		}
-	case ActionGive:
+	case ActionGive, ActionSell:
 		if !validID(args.Target) || !validID(args.Container) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
 			return spatialEffect{}, b.invalidRequest("fail-give-args", "Choose an item and someone to give it to.")
 		}
@@ -480,6 +480,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planDefend(view.ObserverID, actor) // brawl.go
+	case ActionRansack:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planRansack(view.ObserverID, actor) // brawl_burglars.go
 	case ActionLeaveGang:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
@@ -490,7 +495,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planGrab(view.ObserverID, actor) // brawl_hand.go
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionPickPocket, ActionJoinGang, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionBreakIn, ActionPickPocket, ActionJoinGang, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -515,7 +520,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		return spatialEffect{}, failure
 	}
-	if action == ActionPut || action == ActionGive {
+	if action == ActionPut || action == ActionGive || action == ActionSell {
 		args.Container, failure = b.selectTarget(view, args.Container, p.ByName, p.Observed.Container)
 		if failure != nil {
 			return spatialEffect{}, failure
@@ -541,6 +546,12 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionJoinGang {
 		return b.planJoinGang(view, actor, args.Target) // brawl_join.go
+	}
+	if action == ActionBreakIn {
+		return b.planBreakIn(view, actor, args.Target) // brawl_burglars.go
+	}
+	if action == ActionSell {
+		return b.planSell(view, actor, args.Target, args.Container) // brawl_burglars.go
 	}
 	if action == ActionPickPocket {
 		return b.planPickPocket(view, actor, args.Target) // brawl_pockets.go

@@ -43,6 +43,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
 	if b.brawls() {
 		offer(ActionDefend, ActionArgs{}) // brawl.go
+		if e := b.Entities[id]; e.BrokeIn != "" && e.Finds < mostFinds {
+			offer(ActionRansack, ActionArgs{}) // brawl_burglars.go
+		}
 		if b.gangOf(id) >= 0 {
 			offer(ActionLeaveGang, ActionArgs{}) // brawl_join.go
 		}
@@ -54,6 +57,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	offer(ActionRun, ActionArgs{}) // running.go
 	offer(ActionRun, ActionArgs{Body: "stop"})
 	for _, t := range view.Targets {
+		if b.Entities[t.Ref].Kind == Door && b.canBreakIn(id, t.Ref) {
+			offer(ActionBreakIn, ActionArgs{Target: t.Ref}) // brawl_burglars.go
+		}
 		if b.Entities[t.Ref].Kind != Actor {
 			continue
 		}

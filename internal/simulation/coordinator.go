@@ -347,7 +347,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		return reject("invalid_request", "Invalid request context."), nil
 	}
 	if p.Observed != (NameBindings{}) && (!p.ByName || p.Observed.Target == "" || p.Args.Target == "" ||
-		(p.Observed.Container != "" && p.Action != ActionPut && p.Action != ActionGive)) { // Giving names the recipient as the container.
+		(p.Observed.Container != "" && p.Action != ActionPut && p.Action != ActionGive && p.Action != ActionSell)) { // Giving names the recipient as the container.
 		return reject("invalid_request", "Invalid observed targets."), nil
 	}
 	if saved != nil {
@@ -602,6 +602,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					stopped(StoppedByDanger, line)
 				}
 			}
+			if line := nextTown.forcedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
+				result.Message += "\n" + line // brawl_burglars.go
+			}
 			if line := nextTown.brawlWitness(actorID, scene.hasTarget(e.ActorID), e); line != "" {
 				result.Message += "\n" + line // A guard, a power or a mending spell (brawl_magic.go).
 			}
@@ -850,6 +853,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "actor_grabbed", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
 			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
+		}
+		if line := nextTown.burgledTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_burglars.go
+			stopped(StoppedByDanger, line)
 		}
 		if line := nextTown.missedTold(actorID, next.Tick()); line != "" {
 			interrupted = true

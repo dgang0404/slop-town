@@ -299,6 +299,15 @@ type SpatialEntity struct {
 	MissedAt             int64               `json:",omitempty"` // and when they will.
 	FoundMissing         int64               `json:",omitempty"` // What they last found gone,
 	FoundAt              int64               `json:",omitempty"` // and when.
+	BrokeIn              string              `json:",omitempty"` // The floor they broke into and are still on (brawl_burglars.go),
+	Finds                int                 `json:",omitempty"` // what they've found there,
+	FoundOut             bool                `json:",omitempty"` // and whether they've been found at it.
+	BrokeDay             int64               `json:",omitempty"` // The town day they last forced a door.
+	Casing               string              `json:",omitempty"` // The front door a burglar has their eye on,
+	CasedDay             int64               `json:",omitempty"` // and the day they last looked for one.
+	OfferedTo            string              `json:",omitempty"` // Who they last offered something stolen.
+	Hot                  string              `json:",omitempty"` // Where a stolen thing came from,
+	Worth                int64               `json:",omitempty"` // and what it's worth.
 	LashedDay            int64               `json:",omitempty"` // The town day of their last bad-day punch (brawl_town.go).
 	Fighter              *Fighter            `json:",omitempty"` // How they stand in the brawler's fights (brawl.go).
 	Magic                int                 `json:",omitempty"` // Hidden stat, 1 to 10, with the brawler's pack and the magical mod (brawl_magic.go).
@@ -529,6 +538,7 @@ type Town struct {
 	Era                  string                      `json:",omitempty"`
 	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
 	Gangs                []Gang                      `json:",omitempty"` // With the brawler's pack (brawl_gangs.go).
+	Burglaries           []Burglary                  `json:",omitempty"` // With the brawler's pack (brawl_burglars.go).
 	Rowdiness            string                      `json:",omitempty"` // How rough the town is, with the brawler's pack; none is rowdy (brawl_town.go).
 	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
@@ -1152,6 +1162,9 @@ func (b *Town) Validate() error {
 		}
 		if id == b.FloorID || id == b.StreetID || id == b.InteriorID {
 			return fmt.Errorf("entity ID %q is already used by a space", id)
+		}
+		if err := b.validBurglary(id, e); err != nil {
+			return err
 		}
 		if err := b.validDeath(id, e); err != nil {
 			return err

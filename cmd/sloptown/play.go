@@ -857,6 +857,12 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join up with " + option.Args.Target
 	case simulation.ActionLeaveGang:
 		return "leave the gang"
+	case simulation.ActionBreakIn:
+		return "break into the " + option.Args.Target
+	case simulation.ActionRansack:
+		return "turn the place over"
+	case simulation.ActionSell:
+		return "sell the " + option.Args.Target + " to " + option.Args.Container
 	case simulation.ActionPickPocket:
 		return "pickpocket " + option.Args.Target
 	case simulation.ActionRob:
@@ -1298,6 +1304,26 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use arrest NAME.")
 		}
 		return simulation.ActionArrest, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "break", "force":
+		// break into DOOR (brawl_burglars.go).
+		if len(rest) > 0 && (rest[0] == "into" || rest[0] == "in" || rest[0] == "open") {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use break into DOOR, beside it.")
+		}
+		return simulation.ActionBreakIn, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "ransack":
+		return simulation.ActionRansack, args, nil
+	case "sell":
+		// sell ITEM to NAME (brawl_burglars.go).
+		if i := slices.Index(rest, "to"); i > 0 {
+			args.Target, args.Container = noun(rest[:i]), noun(rest[i+1:])
+		}
+		if args.Target == "" || args.Container == "" {
+			return "", simulation.ActionArgs{}, errors.New("Use sell ITEM to NAME.")
+		}
+		return simulation.ActionSell, args, nil
 	case "pickpocket":
 		// pickpocket NAME (brawl_pockets.go).
 		if noun(rest) == "" {
@@ -1377,6 +1403,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionAttack, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "turn", "accept":
+		if phrase := strings.Join(rest, " "); verb == "turn" && (phrase == "the place over" || phrase == "place over" || phrase == "it over") {
+			return simulation.ActionRansack, args, nil // brawl_burglars.go
+		}
 		// turn back time, turn time back, accept (rewind.go).
 		if phrase := strings.Join(rest, " "); verb == "turn" && phrase != "back time" && phrase != "time back" || verb == "accept" && phrase != "" && phrase != "the offer" {
 			if verb == "turn" {

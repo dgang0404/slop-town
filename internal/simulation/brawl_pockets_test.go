@@ -100,7 +100,7 @@ func TestTownsfolkPickPockets(t *testing.T) {
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
 		switch {
-		case b.Entities[id].Crook != "":
+		case b.Entities[id].Crook == crookPockets:
 			thieves = append(thieves, id)
 			if b.isOfficer(id) || b.isChild(id) {
 				t.Fatal("a thief", id)
