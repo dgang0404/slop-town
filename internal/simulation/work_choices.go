@@ -198,7 +198,7 @@ func validTaskMode(mode string) bool { return slices.Contains(taskModes, mode) }
 // servingTalk is where serving someone isn't selling them something, and whose
 // lines they use there.
 var servingTalk = map[string]string{"school": "school", "surgery": "surgery", "vet": "surgery", "optician": "optician", "museum": "museum",
-	"cafe": "table", "tea-room": "table", "restaurant": "table", "cookhouse": "table", "pub": "pub"}
+	"cafe": "table", "tea-room": "table", "restaurant": "table", "cookhouse": "table", "pub": "pub", townInnKind: "table"}
 
 // servingLine is what's said when someone's served, to fit the place.
 func (b *Town) servingLine(id, key string) string {

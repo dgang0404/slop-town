@@ -190,6 +190,9 @@ func (b *Town) openAt(bz *Business, tick int64) bool {
 	if !slices.ContainsFunc(staffOf(bz), func(id string) bool { return !b.Entities[id].Dead }) {
 		return false // Nobody to open it (death.go).
 	}
+	if bz.Kind == townInnKind {
+		return true // The door's on the latch all night, for the rooms (inn.go).
+	}
 	k := b.kindOf(bz)
 	minute := b.ClockMinute(tick)
 	return minute >= int64(k.Opens*60) && minute < int64(k.Closes*60)

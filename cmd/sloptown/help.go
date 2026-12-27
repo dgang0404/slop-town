@@ -94,6 +94,7 @@ var helpSubjects = []helpSubject{
 		"euchre, bridge: at a table, with three people free nearby",
 		"poker: at a table; each bet is a set amount, and you always keep some money back",
 		"dominoes: at a table; bingo: on the weekly evening",
+		"take a room, take a room with NAME: at the inn, for the night, with breakfast; then go up, and sleep",
 		"eye test, have glasses made: at the optician's, while it's open",
 		"take off my glasses, put on my glasses: weak eyes notice less with them off",
 		"stargaze, stargaze with NAME: at the observatory, on a clear evening; stars is what you've seen",

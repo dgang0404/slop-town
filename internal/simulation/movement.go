@@ -365,6 +365,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-bank-how", "Say how much: bank save 10, or bank take out 10.")
 		}
 		return b.planBank(view.ObserverID, args.Body) // bank.go
+	case ActionInnRoom:
+		if args != (ActionArgs{Target: args.Target}) {
+			return spatialEffect{}, b.invalidRequest("fail-inn-args", "Use take a room, or take a room with NAME.")
+		}
+		return b.planInnRoom(view.ObserverID, args.Target) // inn.go
 	case ActionEyeTest:
 		if args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-eyes-args", "Use eye test, or have glasses made.")

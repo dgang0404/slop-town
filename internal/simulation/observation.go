@@ -489,7 +489,8 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines = append(lines, b.phrase("ward-stay", "You are on the ward."))
 		}
 	}
-	lines = append(lines, b.sinkingLines(actorID, view)...) // brawl_dying.go
+	lines = append(lines, b.sinkingLines(actorID, view)...)              // brawl_dying.go
+	lines = append(lines, b.innLines(actorID, b.businessAt(at), now)...) // inn.go
 	if b.atShelter(actorID) {
 		lines = append(lines, b.shelterLine()) // shelter.go
 	}

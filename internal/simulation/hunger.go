@@ -39,6 +39,7 @@ func (b *Town) woke(id string, e *SpatialEntity, tick int64) {
 	b.wokeFromNight(e, from, tick) // sleep_length.go
 	b.sleptOff(id, e)              // sleep_quality.go
 	b.markDay(e)                   // practice_counts.go
+	b.innMorning(id, e, tick)      // inn.go
 	b.toiletAfterWaking(id, e, tick)
 }
 

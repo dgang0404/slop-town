@@ -314,6 +314,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, a := range b.bankOptions(actorID) {
 		add(ActionBank, a) // bank.go
 	}
+	for _, with := range b.innRoomOptions(actorID) {
+		add(ActionInnRoom, ActionArgs{Target: with}) // inn.go
+	}
 	for _, a := range b.eyeTestOptions(actorID) {
 		add(ActionEyeTest, a) // spectacles.go
 	}
