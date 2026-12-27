@@ -17,6 +17,15 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 11. **Order.** The owner has no preference for what comes first.
 12. **A way to see yourself (owner request, 30 November 2026).** Every town generates an item that shows the player their own current hidden numbers. See “The mirror item”.
 
+## A fair start (owner, 27 December 2026, by the question tool)
+
+Nothing on the new-game screen should be free and better than the rest, or everyone would pick it; and nothing should make a player feel bad about who they are. It began with weak eyes and glasses ([workplaces](workplaces-and-economy.md#more-places-and-jobs-owner-14-december-2026-as-many-as-we-can-think-of)). The owner's answers, not built yet:
+
+- **Skills balance.** Each skill picked as a strong point needs one picked as not a strong point. The rest are average.
+- **A low skill is learned faster.** One someone starts low in grows faster with practice until it's about average. This is for everyone, townsfolk too; their starting skills still come from the seed.
+- **An easy start costs something on hard.** On easy and medium the player picks freely. On hard and up they can have one of plenty of money, a house, and being known by everyone.
+- Personality stays as it is: both ends of every trait already have an upside.
+
 ## What the master design already says
 
 - **Practice, not points.** “Character development is primarily practice-based.” Attributes and skills grow through relevant actions, not an experience-point pool, for residents and the player alike.
