@@ -6,6 +6,7 @@ INSERT INTO street_business(list_order,kind,place,job,name,job_name,opens,closes
 INSERT INTO place_in_setting VALUES
  ('present-day','village-hall',NULL,NULL),('twenties','village-hall','parish rooms','caretaker'),('fifties','village-hall',NULL,'caretaker'),
  ('colony','village-hall','common deck',NULL),('after-the-floods','village-hall','raised hall',NULL),('garden-town','village-hall','long barn',NULL);
+INSERT INTO place_role VALUES ('village-hall',1,'steward',1,2);
 INSERT INTO street_station VALUES ('village-hall','bench');
 INSERT INTO choice VALUES
  ('station-village-hall','noun','trestle_table'),('station-village-hall','noun','stage'),
@@ -17,7 +18,7 @@ INSERT INTO room_fixture(location,fixture_order,fixture_id,entity_kind,noun_role
 INSERT INTO workplace_stock VALUES ('village-hall','tin of floor polish',1,2,3,6);
 INSERT INTO task_words VALUES
  ('village-hall','make','set out','setting out','set out','the chairs for tonight','You set out the chairs for tonight, and find you''re a row short.','You set out the chairs for tonight in straight rows, with room to get by.',4,7,40,60);
-INSERT INTO role_work(kind,role,action) VALUES ('village-hall','','make');
+INSERT INTO role_work(kind,role,action) VALUES ('village-hall','','make'),('village-hall','steward','make');
 INSERT INTO task_sort VALUES ('village-hall','make');
 INSERT INTO task_moment VALUES
  ('village-hall','make',1,'Two lots of people have booked the same evening.','give one the small room','let them sort it out','They end up having their tea together.','You can hear them sorting it out from the street.'),
@@ -48,6 +49,7 @@ INSERT INTO pattern VALUES
  ('words-dance_badly','{Name} says yes to {dance}. You step on a toe, then on the other one, so they match.|It''s {dance}. You go left and {name} goes left, which facing each other is two different ways.|{Name} says yes, and you both try to lead. You end up at the tea table, and pretend that was the plan.|You''re doing {dance}. {Name} seems to be doing another one. You meet in the middle, laughing.'),
  ('words-dance_no','{Name} smiles and says not this one, thank you.|“I''m sitting this one out,” says {name}.|“Not tonight,” says {name}, kindly enough.|“My feet have gone home without me,” says {name}. “Ask somebody with feet.”'),
  ('words-dance_seen','{One} and {other} take the floor for {dance}.|{One} is dancing with {other}. It''s {dance}, more or less.|{One} and {other} go past in {dance}, talking all the way round.'),
+ ('dance-name','{phrase:dance-kind}'),
  ('fail-dance','There''s no dance on here just now.'),
  ('fail-dance-again','You''ve asked {name} once tonight. Leave it till next week.'),
  ('fail-dance-far','{Name} can''t dance with you just now.');

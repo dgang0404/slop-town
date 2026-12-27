@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -83,4 +84,54 @@ func TestTheWeeklyDance(t *testing.T) {
 		t.Error(err)
 	}
 	t.Log("nights", nights, "goers", goers, "answers", count)
+}
+
+// On a real dance night the ones who go walk there by themselves, and the
+// floor fills.
+func TestTownsfolkComeToTheDance(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	day := int64(2)
+	for ; day < 9 && b.danceHall(tickAt(day, danceFrom)) == nil; day++ {
+	}
+	b.now = tickAt(day, danceFrom-15)
+	c.clock.tick = b.now
+	hall := b.danceHall(tickAt(day, danceFrom))
+	if hall == nil {
+		t.Fatal("no dance all week")
+	}
+	goers := map[string]bool{}
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		id := b.TownsfolkID(n)
+		if b.danceGoer(id) && !b.isOfficer(id) && b.workplaceOf(id) == nil {
+			goers[id] = true
+			withTraits(b, id, func(e *SpatialEntity) {
+				e.Asleep, e.WakeAt = false, 0
+				e.WokeAt, e.AteBy, e.Hungry, e.Fatigue = b.now-6*60, b.now, false, 0
+			})
+		}
+	}
+	came, danced := map[string]bool{}, map[string]bool{}
+	for n := range 75 {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", n), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(n, r)
+		}
+		for id := range goers {
+			e := c.town.Entities[id]
+			if e.Placement.Cell.FloorID == hall.FloorID {
+				came[id] = true
+			}
+			if e.DanceDay == day && len(e.DancedWith) > 0 {
+				danced[id] = true
+			}
+		}
+	}
+	t.Log("goers", len(goers), "came", len(came), "danced or asked", len(danced))
+	if len(goers) < 4 || 2*len(came) < len(goers) || len(danced) < 2 {
+		t.Error("an empty floor")
+	}
+	if err := c.town.Validate(); err != nil {
+		t.Fatal(err)
+	}
 }

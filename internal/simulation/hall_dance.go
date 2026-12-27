@@ -32,7 +32,7 @@ var (
 	danceMinutes = seededNumber{"dance minutes", 3, 6} // How long one dance is.
 )
 
-var danceIDs = []string{"words-dance_well", "words-dance_badly", "words-dance_no", "words-dance_seen", "fail-dance", "fail-dance-again", "fail-dance-far"}
+var danceIDs = []string{"dance-name", "words-dance_well", "words-dance_badly", "words-dance_no", "words-dance_seen", "fail-dance", "fail-dance-again", "fail-dance-far"}
 
 func init() {
 	longActionMinutes[ActionDance] = int64(danceMinutes.most)
@@ -55,7 +55,7 @@ func (b *Town) danceHall(tick int64) *Business {
 // danceKind is the dance they're on now, by the era, and a new one each time
 // somebody takes the floor.
 func (b *Town) danceKind() string {
-	return b.wordsAt("{phrase:dance-kind}", "dance", nil, wordMoment{tick: b.now, key: strconv.FormatInt(b.now, 10)})
+	return b.wordsAt(b.phraseBody("dance-name", "a waltz"), "dance", nil, wordMoment{tick: b.now, key: strconv.FormatInt(b.now, 10)})
 }
 
 // mayDance reports whether someone's at the dance and free to.
@@ -177,7 +177,7 @@ func (b *Town) danceTurn(scope Scope, id string, planned spatialEffect) spatialE
 		return effect, failure == nil && effect.kind != ""
 	}
 	if here := b.Entities[id].Placement.Cell; here.FloorID != hall.FloorID {
-		if here.FloorID != b.StreetID {
+		if here.FloorID != b.FloorID {
 			if effect, ok := try(Proposal{Action: ActionGoOut}); ok {
 				return effect
 			}
