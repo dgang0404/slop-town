@@ -47,6 +47,8 @@ This plan says, for each place where people go to enjoy themselves, what happens
 
 ## Every game in the arcade, and every arcade game a command (owner rule, 26 December 2026)
 
+Built in roadmap step 20 (owner, 27 December 2026).
+
 "We should keep adding to the arcade every game we get just like the jobs arcade. This will give the player the option to live in the homeless shelters, eat free food and play the arcade and not walk in the town much if they want. Add in the docs any game added to the arcade business it needs to be in the commands and vice versa."
 
 - **Every game goes in the arcade.** Each game the game gets, now and later (the job games, card and table games, sports played in the game window, the open-source arcade games, a pack's games), also has a machine or table at the arcade place in town, playable by the same rules as anywhere else.
