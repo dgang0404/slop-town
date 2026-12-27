@@ -47,7 +47,7 @@ func (b *Town) lendHands(d *Delivery, day int64) {
 	}
 	for _, id := range append(b.peopleOn(d.To), near...) {
 		e := b.Entities[id]
-		if id == b.playerID() || !b.isTownsfolk(id) && !b.isTownsperson(id) || !e.aware() || e.Carrying != "" || e.HeldUntil > 0 || b.isChild(id) ||
+		if id == b.playerID() || id == d.Carrier || !b.isTownsfolk(id) && !b.isTownsperson(id) || !e.aware() || e.Carrying != "" || e.HeldUntil > 0 || b.isChild(id) ||
 			worksAt(bz, id) || b.onShift(id) && !b.offWork(id, day) {
 			continue
 		}
