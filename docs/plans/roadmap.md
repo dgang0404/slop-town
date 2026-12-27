@@ -81,7 +81,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 21 | The big town's later steps | ⬜ Not started |  |
 | 22 | The newspaper | ⬜ Not started |  |
 | 23 | Lives that move on and towns that last | ⬜ Not started |  |
-| 24 | Sound and the arcade | ⬜ Not started |  |
+| 24 | Sound and the arcade | 🟡 Pending | the first-person [arcade Underslop](arcade-underslop.md) goes to another agent, starting now (owner, 27 December 2026) |
 | 25 | Beyond the walls: the underground and two monster packs | ⬜ Not started |  |
 | 26 | The printouts, at the end | ⬜ Not started |  |
 | 27 | Servers with their own mods, and multiplayer | ⬜ Not started |  |
@@ -222,7 +222,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
     **Done when:** the long-run test runs a town for a game year and records save size, turn speed, population and the economy each season.
 
 
-24. **[⬜ Not started]** **Sound and the arcade** ([sound](sound.md)): generated ambience and MIDI, then the arcade in the game window (C5c, [pastimes](pastimes.md)).
+24. **[🟡 Pending]** **Sound and the arcade** ([sound](sound.md)): generated ambience and MIDI, then the arcade in the game window (C5c, [pastimes](pastimes.md)).
     **Done when:** both plans' steps are marked built, and the game still runs with no sound device.
 
 25. **[⬜ Not started]** **Beyond the walls: the underground and two monster packs** (owner, 21 December 2026; [mods](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026)). Whatever closes a town in (a wall, the sea, a seaside with the rest walled), outside it there can be monsters and horrors, and the towns are linked by something underground that fits the era: a subway, catacombs, old tunnels. Two packs side by side: **waves**, in town with the brawler's pack only, where monsters come into town in waves and the town fends them off and patches the barriers; and **the deep road**, in the first-person maze from step 24 as a shooter with spells, not guns (it needs the magical mod too, with the arcade's [magic shooter](mods.md#the-magic-shooter-owner-21-december-2026): five kinds of magic, ten health and ten shield, potions), escorting goods from town to town and repairing breaches underground. In the maze, monsters take a few shots to wear down, some shoot back, and some are heavily armoured and come to get you; meeting one starts a brawler's fight, entered one of four ways, from caught out (a big disadvantage) to a perfect entry (a huge advantage). Not built yet. The base game's reason for staying stays gentle. Both packs also get **a harder version, like a small raid**, for a party of five who are really close, with a bigger haul of slop material (owner, 27 December 2026; [mods](mods.md), "Stronger beside people you're close to"). Slops leave only slop material, the barracks pays for missions and sells basic things dear, and there's no trading board, so the money and the material all pass through the towns and the barracks (owner, 27 December 2026; [mods](mods.md#the-barracks-the-town-and-the-money)).

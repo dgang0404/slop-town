@@ -1517,6 +1517,8 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
 
 ### The magic shooter (owner, 21 December 2026)
 
+**Changed 27 December 2026 (owner):** the arcade's game is the whole Underslop, magic and slops included, in the base game whether or not the magical mod is on, with two shield potions, one health potion and nothing to find. See [the arcade's Underslop](arcade-underslop.md), which wins wherever this section differs.
+
 With the [magical mod](#a-magical-mod), the arcade's first-person underslop ("The long corridors", [pastimes](pastimes.md)) gains a shooting game played with spells, not guns. It runs on the same logic as the deep road ([above](#beyond-the-walls-two-monster-packs-owner-21-december-2026)), but with no brawler's fight: everything happens in the underslop. Without the magical mod the base game's underslop stays a walk with no shooting.
 
 The arcade starts everyone with 10 health and 10 shield. Use the shared [controls](#combat-controls), [powers and switch timings](#powers-and-supplies), [spell combinations](#combining-spells-before-impact) and [movement rules](#movement-and-melee-in-both-views). The arcade has quick fight lines, but no tunnel talk window.
