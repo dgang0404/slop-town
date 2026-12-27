@@ -93,6 +93,7 @@ var helpSubjects = []helpSubject{
 		"euchre, bridge: at a table, with three people free nearby",
 		"poker: at a table; each bet is a set amount, and you always keep some money back",
 		"dominoes: at a table; bingo: on the weekly evening",
+		"stargaze, stargaze with NAME: at the observatory, on a clear evening; stars is what you've seen",
 		"swim, dive, race NAME: at the swimming baths; it's free to go in",
 		"join the class: the weekly evening class at the village hall, a different hobby each week, free",
 		"dance with NAME: at the village hall, on the weekly dance night",

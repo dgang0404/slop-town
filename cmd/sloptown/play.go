@@ -914,6 +914,11 @@ func actionCommand(option simulation.ActionOption) string {
 		return "race " + option.Args.Target
 	case simulation.ActionClass:
 		return "join the class"
+	case simulation.ActionStargaze:
+		if option.Args.Target != "" {
+			return "stargaze with " + option.Args.Target
+		}
+		return "stargaze"
 	case simulation.ActionSwim:
 		if option.Args.Body != "" {
 			return option.Args.Body
@@ -1407,6 +1412,19 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use donate ITEM, at the village hall's jumble sale.")
 		}
 		return simulation.ActionDonate, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "stars": // night_sky.go
+		if len(rest) > 0 {
+			return "", args, errUnknownCommand
+		}
+		return simulation.ActionStargaze, simulation.ActionArgs{Body: "seen"}, nil
+	case "stargaze": // At the observatory (night_sky.go).
+		if len(rest) > 0 && rest[0] == "with" {
+			args.Target = noun(rest[1:])
+		}
+		if len(rest) > 0 && args.Target == "" {
+			return "", args, errors.New("Use stargaze, or stargaze with NAME, at the observatory.")
+		}
+		return simulation.ActionStargaze, args, nil
 	case "swim", "dive": // At the baths (swimming.go).
 		if len(rest) > 0 && strings.Join(rest, " ") != "lengths" && strings.Join(rest, " ") != "in" {
 			return "", args, errors.New("Use swim, or dive, at the swimming baths.")

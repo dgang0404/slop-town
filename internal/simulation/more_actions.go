@@ -43,6 +43,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	if b.canTakeClass(id) {
 		add(ActionClass, ActionArgs{}) // hall_class.go
 	}
+	if b.canStargaze(id) {
+		add(ActionStargaze, ActionArgs{}) // night_sky.go
+	}
 	if b.maySwim(id) { // swimming.go
 		add(ActionSwim, ActionArgs{})
 		add(ActionSwim, ActionArgs{Body: diveBody})
@@ -114,6 +117,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		b.offerCoaching(id, t.Ref, offer) // coaching.go
 		if b.canDance(id, t.Ref) {
 			offer(ActionDance, args) // hall_dance.go
+		}
+		if b.canStargazeWith(id, t.Ref) {
+			offer(ActionStargaze, args) // night_sky.go
 		}
 		if b.canRace(id, t.Ref) {
 			offer(ActionRace, args) // swimming.go

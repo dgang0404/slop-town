@@ -156,20 +156,7 @@ func (b *Town) classTurn(scope Scope, id string, planned spatialEffect) spatialE
 	if hall == nil || e.ClassDay == townDay(b.now) || b.ClockMinute(b.now) >= classJoinTill || !b.classGoer(id) || e.WalkWith != nil || !b.footballFree(id, b.now) {
 		return planned
 	}
-	tries := []Proposal{{Action: ActionClass}}
-	if here := e.Placement.Cell.FloorID; here != hall.FloorID {
-		tries = []Proposal{{Action: ActionGoInto, Args: ActionArgs{Target: hall.FloorID}}}
-		if here != b.FloorID {
-			tries = slices.Insert(tries, 0, Proposal{Action: ActionGoOut})
-		}
-	}
-	for _, p := range tries {
-		p.Scope = scope
-		if effect, failure := b.resolveSpatial(id, p); failure == nil && effect.kind != "" {
-			return effect
-		}
-	}
-	return planned
+	return b.headInto(scope, id, hall, Proposal{Action: ActionClass}, planned)
 }
 
 // nextClassDay is the town day of the next class anyone could still join.

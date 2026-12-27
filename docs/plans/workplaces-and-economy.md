@@ -588,7 +588,7 @@ These add to "Places a town is still missing" and the florist and apothecary abo
   - bandstand and brass band;
   - record or music shop;
   - bookbinder: already a kind;
-  - observatory, for the star-gazers;
+  - observatory, for the star-gazers (built 27 December 2026; night_sky.go);
   - archive or records office: the town's history and families, for the mystery.
 - **Play and pastimes:**
   - arcade or amusement hall, by era;

@@ -155,6 +155,7 @@ WITH local(kind,first,second) AS (VALUES
  ('dance-studio','a long bare floor scuffed pale in the middle','a row of odd shoes under a bench'),
  ('sports-club','a rail of drying shirts','a chalkboard covered in arrows'),
  ('baths','a row of wet footprints from the showers to the water','light from the water moving on the ceiling'),
+ ('observatory','a round roof with a slot in it','a card by the telescope, much corrected in pencil'),
  ('village-hall','stacks of chairs along one wall','a noticeboard three deep in notices'),
  ('goods-yard','a row of handcarts with their handles in the air','a board of slips on little hooks'),
  ('dining-room','a long table under a painted ceiling','a row of bells above the kitchen door'),
