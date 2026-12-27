@@ -399,12 +399,23 @@ func (b *Town) collects(id string, day int64) string {
 				could = append(could, m)
 			}
 		}
+		// Somebody with the day to themselves, if any of them has: one at their
+		// own work all day would never get round to it.
+		if off := slices.DeleteFunc(slices.Clone(could), func(m string) bool { return b.shiftThatDay(m, day) }); len(off) > 0 {
+			could = off
+		}
 		slices.Sort(could)
 		if len(could) > 0 && could[seededSample(b.Seed, "racket/who/"+floor, uint64(day))%uint64(len(could))] == id {
 			return floor
 		}
 	}
 	return ""
+}
+
+// shiftThatDay reports whether someone has a shift that day.
+func (b *Town) shiftThatDay(id string, day int64) bool {
+	_, _, _, _, ok := b.workShiftOf(id)
+	return ok && !b.offWork(id, day)
 }
 
 // racketTurn is one of a gang going for the week's money.
