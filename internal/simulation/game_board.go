@@ -14,8 +14,8 @@ import (
 // hands stay hidden, except a bridge dummy once it's laid down. Someone
 // watching, not playing, gets no board; the story tells them what they see.
 type GameBoard struct {
-	Game    string     `json:"game"`               // "poker", "euchre", "bridge", "chess", "draughts", "dominoes" or "bingo"; "job-keeping" and the like for a job's mini-game.
-	Title   string     `json:"title,omitempty"`    // A job's mini-game: its window's name, in the job's words.
+	Game    string     `json:"game"`               // "poker", "euchre", "bridge", "chess", "draughts", "dominoes" or "bingo"; "sport" for a sport (sport_board.go); "job-keeping" and the like for a job's mini-game.
+	Title   string     `json:"title,omitempty"`    // A sport's or a job's mini-game's window's name.
 	Seats   []GameSeat `json:"seats"`              // In seating order.
 	Hand    []string   `json:"hand,omitempty"`     // The character's cards, as two-letter codes: "AS", "TD". Dominoes: the character's tiles.
 	Table   []string   `json:"table,omitempty"`    // Face up for everyone: poker's shared cards, the trick being played, the domino chain.
@@ -113,6 +113,9 @@ func (b *Town) gameBoard(viewer string) *GameBoard {
 	}
 	if g, ok := b.Contests["draughts"]; ok && !g.Done && (g.Players[0] == viewer || g.Players[1] == viewer) {
 		return b.boardWindow(g, viewer, "draughts")
+	}
+	if board := b.sportWindow(viewer); board != nil {
+		return board // sport_board.go
 	}
 	return b.jobGameBoard(viewer) // job_games.go
 }

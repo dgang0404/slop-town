@@ -445,6 +445,10 @@ function cardRow(title, cards) {
   return block;
 }
 const gameNames = {poker: "Poker table", euchre: "Euchre table", bridge: "Bridge table", chess: "Chess board", draughts: "Draughts board", dominoes: "Dominoes table", bingo: "Bingo card"};
+// A sport or a job's mini-game brings its own name.
+function gameName(game) {
+  return gameNames[game.game] || (game.title || "Game").replace(/^The (.)/, (_, c) => c.toUpperCase());
+}
 // The small window (docs/plans/pastimes.md): the game the character sits
 // at, and their things (owner, 24 December 2026: "the window will be used
 // for the mini games like chess and cards"). One window, a tab for each when
@@ -464,7 +468,7 @@ function drawWindow(view) {
     return;
   }
   if (panel.hidden || panel.classList.contains("closing")) {
-    el("menu-say").textContent = windowTab === "game" ? "The " + (gameNames[game.game] || "game").toLowerCase() + " opens." : "Your things open.";
+    el("menu-say").textContent = windowTab === "game" ? "The " + gameName(game).toLowerCase() + " opens." : "Your things open.";
     panel.classList.remove("closing");
     panel.hidden = false;
     main.classList.add("with-game");
@@ -476,7 +480,7 @@ function drawWindow(view) {
   }
   el("close-things").hidden = !thingsOpen;
   el("things").setAttribute("aria-expanded", thingsOpen);
-  el("game-title").textContent = windowTab === "things" ? "Your things" : gameNames[game.game] || "Game";
+  el("game-title").textContent = windowTab === "things" ? "Your things" : gameName(game);
   if (game) drawGame(game);
   if (windowTab === "things") drawThings(view.things || []);
 }
