@@ -114,7 +114,7 @@ func (b *Town) practiseStrength(e *SpatialEntity, tick int64) bool {
 	if b.hungryLabour(*e) {
 		return false // Hungry labour trains nothing (practice_counts.go).
 	}
-	return b.practice(&e.Strength, &e.StrengthPractice, &e.StrengthTick, maxStrength, tick)
+	return b.practiseAbility(&e.Strength, &e.StrengthPractice, &e.StrengthTick, maxStrength, tick)
 }
 
 // tuningVersion (72): the first tuning pass (docs/plans/stats.md). Each level
@@ -128,10 +128,32 @@ func (b *Town) sessionsFor(level int) int {
 	return max(level, 2)
 }
 
+// averageAbility is about the middle of an ability. Anyone below it learns it
+// twice as fast, until they're there (docs/plans/stats.md, "A fair start";
+// owner, 27 December 2026), so a low one is somewhere to grow.
+const averageAbility = 5
+
+// abilitySessions is sessionsFor one of the abilities everyone has.
+func (b *Town) abilitySessions(level int) int {
+	if level < averageAbility {
+		return (level + 1) / 2
+	}
+	return b.sessionsFor(level)
+}
+
+// practiseAbility is practice for one of the abilities everyone has.
+func (b *Town) practiseAbility(level, sessions *int, last *int64, top int, tick int64) bool {
+	return b.practiseFor(b.abilitySessions(*level), level, sessions, last, top, tick)
+}
+
 // practice counts a session toward a stat's next level and reports whether it
 // rose. Every stat grows this way. On town time, sessions less than an hour
 // apart count once. Someone without the stat doesn't practise it.
 func (b *Town) practice(level, sessions *int, last *int64, top int, tick int64) bool {
+	return b.practiseFor(b.sessionsFor(*level), level, sessions, last, top, tick)
+}
+
+func (b *Town) practiseFor(needed int, level, sessions *int, last *int64, top int, tick int64) bool {
 	if *level == 0 || *level >= top {
 		return false
 	}
@@ -141,7 +163,7 @@ func (b *Town) practice(level, sessions *int, last *int64, top int, tick int64) 
 		}
 		*last = max(tick, 1)
 	}
-	if *sessions++; *sessions < b.sessionsFor(*level) {
+	if *sessions++; *sessions < needed {
 		return false
 	}
 	*level++
@@ -170,7 +192,7 @@ func (b *Town) validStrength(id string, e SpatialEntity) error {
 	if e.Strength == 0 && e.StrengthPractice == 0 && e.StrengthTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Strength < 1 || e.Strength > maxStrength || e.StrengthPractice < 0 || e.StrengthPractice >= b.sessionsFor(e.Strength) ||
+	if e.Kind != Actor || e.Strength < 1 || e.Strength > maxStrength || e.StrengthPractice < 0 || e.StrengthPractice >= b.abilitySessions(e.Strength) ||
 		e.StrengthTick < 0 || (e.StrengthTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid strength for %q", id)
 	}

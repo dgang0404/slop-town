@@ -28,7 +28,7 @@ The rules of a fight, agreed in the plan ([mods](mods.md), "Shared battle rules"
 
 One step of trust, liking or practice, and what counts as a bigger one. How often a step comes, and how long it lasts, is seeded.
 
-`overheardWrong`, `lieCost`, `passCost`, `kinStep`, `answeredUp`, `admittedUp`, `aloneInGarden`, `trainedBouts`, `trainedSessions`, `strengthPracticeGap`, `heavyForYouWithin`, `lightestTrainingLift`, `napWorth`, `reliefDuration`, `weightDuration`, `socialStepMinutes`, `mailTurns`, `searchHarder`
+`overheardWrong`, `lieCost`, `passCost`, `kinStep`, `answeredUp`, `admittedUp`, `aloneInGarden`, `trainedBouts`, `trainedSessions`, `strengthPracticeGap`, `averageAbility`, `heavyForYouWithin`, `lightestTrainingLift`, `napWorth`, `reliefDuration`, `weightDuration`, `socialStepMinutes`, `mailTurns`, `searchHarder`
 
 ## Structural: distance
 

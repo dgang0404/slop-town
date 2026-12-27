@@ -37,3 +37,39 @@ func TestAFairStart(t *testing.T) {
 		}
 	}
 }
+
+// Below average, every ability is learned in half the practice, by anyone, and
+// from there at the usual rate.
+func TestALowAbilityIsLearnedFaster(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 7, TownVillage, 0, -1, nil)
+	b := c.town
+	for level := 1; level < maxStat; level++ {
+		low, usual := b.abilitySessions(level), b.sessionsFor(level)
+		if level < averageAbility && low >= usual || level >= averageAbility && low != usual || low < 1 {
+			t.Error(level, low, usual)
+		}
+	}
+	for _, id := range []string{b.playerID(), b.TownsfolkID(1)} {
+		withTraits(b, id, func(e *SpatialEntity) { e.Coordination, e.CoordinationPractice, e.CoordinationTick = 2, 0, 0 })
+		tick, sessions := b.now, 0
+		for b.Entities[id].Coordination < averageAbility {
+			tick += strengthPracticeGap
+			e := b.Entities[id]
+			_ = b.practiseAbility(&e.Coordination, &e.CoordinationPractice, &e.CoordinationTick, maxCoordination, tick)
+			b.Entities[id] = e
+			if sessions++; b.validCoordination(id, e) != nil || sessions > 20 {
+				t.Fatal(id, e.Coordination, e.CoordinationPractice, sessions)
+			}
+		}
+		if t.Log(id, "from 2 to", averageAbility, "in", sessions); sessions != 5 {
+			t.Error("took", sessions)
+		}
+	}
+	for start, want := range map[int]int{2: 4, 4: 5, 5: 6} {
+		e := SpatialEntity{EmotionalEndurance: start, SocialWear: 1, SocialWornOut: true}
+		if e.restSocially(); e.EmotionalEndurance != want {
+			t.Error("time with people", start, e.EmotionalEndurance)
+		}
+	}
+}

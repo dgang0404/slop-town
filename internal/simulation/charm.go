@@ -100,7 +100,7 @@ func (b *Town) firstImpression(event Event, firstMeeting bool) {
 // practiseCharm counts a friendly line as practice.
 func (b *Town) practiseCharm(e *SpatialEntity, line SpeechLine) {
 	if friendlyIntents[line.Intent] {
-		b.practice(&e.Charm, &e.CharmPractice, &e.CharmTick, maxCharm, b.now)
+		b.practiseAbility(&e.Charm, &e.CharmPractice, &e.CharmTick, maxCharm, b.now)
 	}
 }
 
@@ -111,7 +111,7 @@ func (b *Town) validCharm(id string, e SpatialEntity) error {
 	if e.Charm == 0 && e.CharmPractice == 0 && e.CharmTick == 0 {
 		return nil
 	}
-	if e.Kind != Actor || e.Charm < 1 || e.Charm > maxCharm || e.CharmPractice < 0 || e.CharmPractice >= b.sessionsFor(e.Charm) ||
+	if e.Kind != Actor || e.Charm < 1 || e.Charm > maxCharm || e.CharmPractice < 0 || e.CharmPractice >= b.abilitySessions(e.Charm) ||
 		e.CharmTick < 0 || (e.CharmTick != 0 && !b.MinuteClock) {
 		return fmt.Errorf("invalid charm for %q", id)
 	}

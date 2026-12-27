@@ -128,7 +128,7 @@ func (b *Town) planRace(id string, actor SpatialEntity, other string) (spatialEf
 func (b *Town) swimPractice(id string, tick int64) {
 	b.practiseSkill(id, swimmingSkill, tick, maxStat, false)
 	if e := b.Entities[id]; e.Walking > 0 {
-		b.practice(&e.Walking, &e.WalkingPractice, &e.WalkingTick, maxWalking, tick) // walking_level.go
+		b.practiseAbility(&e.Walking, &e.WalkingPractice, &e.WalkingTick, maxWalking, tick) // walking_level.go
 		b.Entities[id] = e
 	}
 }

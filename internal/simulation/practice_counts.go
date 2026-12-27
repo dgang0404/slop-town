@@ -93,7 +93,11 @@ func (b *Town) settleDay(e *SpatialEntity) {
 			lose = gained / 2
 		}
 		*sessions = max(*sessions-lose, 0)
-		if e.SleepQuality == sleepBest && lose == 0 && *level < maxStat && *sessions+1 < b.sessionsFor(*level) {
+		needed := b.abilitySessions(*level)
+		if stat == "fighting" {
+			needed = b.sessionsFor(*level) // Not one of the abilities everyone has.
+		}
+		if e.SleepQuality == sleepBest && lose == 0 && *level < maxStat && *sessions+1 < needed {
 			*sessions++ // A little more, never a level.
 		}
 	}

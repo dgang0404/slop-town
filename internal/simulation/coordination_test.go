@@ -100,7 +100,7 @@ func TestBrokenCoordinationIsRejected(t *testing.T) {
 		"too deft":   func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Coordination = 11 }) },
 		"deft spoon": func(b *Town) { withTraits(b, "town/workplace-1/tool", func(e *SpatialEntity) { e.Coordination = 3 }) },
 		"practice full": func(b *Town) {
-			withTraits(b, "town/player", func(e *SpatialEntity) { e.CoordinationPractice = b.sessionsFor(e.Coordination) })
+			withTraits(b, "town/player", func(e *SpatialEntity) { e.CoordinationPractice = b.abilitySessions(e.Coordination) })
 		},
 		"negative tick": func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.CoordinationTick = -1 }) },
 	} {

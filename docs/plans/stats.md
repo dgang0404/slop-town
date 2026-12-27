@@ -19,10 +19,10 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 
 ## A fair start (owner, 27 December 2026, by the question tool)
 
-Nothing on the new-game screen should be free and better than the rest, or everyone would pick it; and nothing should make a player feel bad about who they are. It began with weak eyes and glasses ([workplaces](workplaces-and-economy.md#more-places-and-jobs-owner-14-december-2026-as-many-as-we-can-think-of)). The owner's answers, not built yet:
+Nothing on the new-game screen should be free and better than the rest, or everyone would pick it; and nothing should make a player feel bad about who they are. It began with weak eyes and glasses ([workplaces](workplaces-and-economy.md#more-places-and-jobs-owner-14-december-2026-as-many-as-we-can-think-of)). The owner's answers, built the same day (`fair_start.go`, `strength.go`):
 
 - **Skills balance.** Each skill picked as a strong point needs one picked as not a strong point. The rest are average.
-- **A low skill is learned faster.** One someone starts low in grows faster with practice until it's about average. This is for everyone, townsfolk too; their starting skills still come from the seed.
+- **A low skill is learned faster.** One someone starts low in grows faster with practice until it's about average. This is for everyone, townsfolk too; their starting skills still come from the seed. As built: below 5, a level takes half the practice, so 2 to 5 is five sessions, not nine; time with people grows two levels at a time until it's there. It's for the seven abilities on the new-game screen, not for hobbies, sports or fighting.
 - **An easy start costs something on hard.** On easy and medium the player picks freely. On hard and up they can have one of plenty of money, a house, and being known by everyone.
 - Personality stays as it is: both ends of every trait already have an upside.
 

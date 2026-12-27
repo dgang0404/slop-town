@@ -63,10 +63,10 @@ func (b *Town) session(event Event, pupil, teacher, key string, shown bool, fres
 		b.practiseSkill(pupil, key, event.Tick, level, true)
 	}
 	if b.warm(teacher) || t.Warm >= b.rangeFor("kind-explanation/"+teacher, 1, traitMiddle) {
-		b.practice(&t.Charm, &t.CharmPractice, &t.CharmTick, maxStat, event.Tick)
+		b.practiseAbility(&t.Charm, &t.CharmPractice, &t.CharmTick, maxStat, event.Tick)
 	}
 	if fresh > 0 || shown {
-		b.practice(&t.Intellect, &t.IntellectPractice, &t.IntellectTick, maxStat, event.Tick)
+		b.practiseAbility(&t.Intellect, &t.IntellectPractice, &t.IntellectTick, maxStat, event.Tick)
 	}
 	b.Entities[teacher] = t
 	if key == "controls" {

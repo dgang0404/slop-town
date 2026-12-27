@@ -138,7 +138,7 @@ func TestBrokenStrengthIsRejected(t *testing.T) {
 		"strong spoon":     func(b *Town) { withTraits(b, "town/workplace-1/tool", func(e *SpatialEntity) { e.Strength = 3 }) },
 		"overloaded":       func(b *Town) { moveTo(b, "town/stock", Placement{HolderID: "town/player"}) },
 		"practice full": func(b *Town) {
-			withTraits(b, "town/player", func(e *SpatialEntity) { e.StrengthPractice = b.sessionsFor(e.Strength) })
+			withTraits(b, "town/player", func(e *SpatialEntity) { e.StrengthPractice = b.abilitySessions(e.Strength) })
 		},
 	} {
 		b := fullFeelingsTown(t, 42).town

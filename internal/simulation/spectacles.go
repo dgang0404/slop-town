@@ -106,14 +106,14 @@ func (b *Town) refocus(e *SpatialEntity, squinted bool) {
 		e.Perception = min(maxPerception, e.Perception+e.WeakEyes)
 		if e.Intellect > 0 {
 			e.Intellect = min(maxIntellect, e.Intellect+glassesBonus)
-			e.IntellectPractice = min(e.IntellectPractice, b.sessionsFor(e.Intellect)-1)
+			e.IntellectPractice = min(e.IntellectPractice, b.abilitySessions(e.Intellect)-1)
 		}
 	default:
 		e.Perception = max(1, e.Perception-e.WeakEyes)
-		e.PerceptionPractice = min(e.PerceptionPractice, b.sessionsFor(e.Perception)-1)
+		e.PerceptionPractice = min(e.PerceptionPractice, b.abilitySessions(e.Perception)-1)
 		if e.Intellect > 1 {
 			e.Intellect -= glassesBonus
-			e.IntellectPractice = min(e.IntellectPractice, b.sessionsFor(e.Intellect)-1)
+			e.IntellectPractice = min(e.IntellectPractice, b.abilitySessions(e.Intellect)-1)
 		}
 	}
 }

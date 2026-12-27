@@ -107,6 +107,9 @@ func (e *SpatialEntity) recoverSocially(points, step int) {
 	e.SocialWearFade = 0
 	if e.SocialWornOut {
 		e.SocialWornOut = false
+		if e.EmotionalEndurance+1 < averageAbility {
+			e.EmotionalEndurance++ // Low, it grows twice as fast (strength.go).
+		}
 		e.EmotionalEndurance = min(e.EmotionalEndurance+1, maxEmotionalEndurance)
 	}
 }

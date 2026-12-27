@@ -150,7 +150,7 @@ func TestBrokenPerceptionIsRejected(t *testing.T) {
 		"too sharp":    func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.Perception = 11 }) },
 		"seeing spoon": func(b *Town) { withTraits(b, "town/workplace-1/tool", func(e *SpatialEntity) { e.Perception = 3 }) },
 		"practice full": func(b *Town) {
-			withTraits(b, "town/player", func(e *SpatialEntity) { e.PerceptionPractice = b.sessionsFor(e.Perception) })
+			withTraits(b, "town/player", func(e *SpatialEntity) { e.PerceptionPractice = b.abilitySessions(e.Perception) })
 		},
 		"negative tick": func(b *Town) { withTraits(b, "town/player", func(e *SpatialEntity) { e.PerceptionTick = -1 }) },
 	} {

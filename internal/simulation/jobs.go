@@ -99,7 +99,7 @@ func (b *Town) trainAtWork(id string, trains []string, tick int64) {
 		if *level == 0 || (*last != 0 && tick-*last < jobGap) || (stat == "strength" && b.hungryLabour(e)) {
 			continue // Hungry labour trains nothing toward strength (practice_counts.go).
 		}
-		b.practice(level, sessions, last, maxStat, tick)
+		b.practiseAbility(level, sessions, last, maxStat, tick)
 	}
 	b.Entities[id] = e
 }
