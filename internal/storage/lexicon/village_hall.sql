@@ -28,3 +28,26 @@ INSERT INTO slot_word VALUES
  ('phrase','motto','There''s always room for one more.','{"place":"village-hall"}'),
  ('phrase','keepsake','a string of faded paper flags','{"place":"village-hall"}'),
  ('phrase','keepsake','a photograph of a very long table and everyone at it','{"place":"village-hall"}');
+
+-- The weekly dance (hall_dance.go; docs/plans/pastimes.md, "Dance hall"), in
+-- our own words. Each era has its own dances. No pronouns, so they fit anyone.
+INSERT INTO slot_word(role,list,word,tags) VALUES
+ ('phrase','dance-kind','a waltz','{}'),
+ ('phrase','dance-kind','a barn dance','{}'),
+ ('phrase','dance-kind','a foxtrot','{"era":"historical"}'),
+ ('phrase','dance-kind','a polka','{"era":"historical"}'),
+ ('phrase','dance-kind','a two-step','{"era":"historical"}'),
+ ('phrase','dance-kind','a jive','{"era":"present"}'),
+ ('phrase','dance-kind','a disco number','{"era":"present"}'),
+ ('phrase','dance-kind','a slow one','{"era":"present"}'),
+ ('phrase','dance-kind','a lamp dance','{"era":"future"}'),
+ ('phrase','dance-kind','a low-gravity reel','{"era":"future","setting":"colony"}'),
+ ('phrase','dance-kind','a long circle dance','{"era":"future"}');
+INSERT INTO pattern VALUES
+ ('words-dance_well','{Name} says yes, and you take the floor for {dance}. You move off together on the same beat, and stay on it.|“Go on, then,” says {name}. It''s {dance}, and by the second time round neither of you is counting.|{Name} takes your hand for {dance}. People make room, and you use all of it.|{Name} has been hoping somebody would ask. It''s {dance}, and it''s over too soon.'),
+ ('words-dance_badly','{Name} says yes to {dance}. You step on a toe, then on the other one, so they match.|It''s {dance}. You go left and {name} goes left, which facing each other is two different ways.|{Name} says yes, and you both try to lead. You end up at the tea table, and pretend that was the plan.|You''re doing {dance}. {Name} seems to be doing another one. You meet in the middle, laughing.'),
+ ('words-dance_no','{Name} smiles and says not this one, thank you.|“I''m sitting this one out,” says {name}.|“Not tonight,” says {name}, kindly enough.|“My feet have gone home without me,” says {name}. “Ask somebody with feet.”'),
+ ('words-dance_seen','{One} and {other} take the floor for {dance}.|{One} is dancing with {other}. It''s {dance}, more or less.|{One} and {other} go past in {dance}, talking all the way round.'),
+ ('fail-dance','There''s no dance on here just now.'),
+ ('fail-dance-again','You''ve asked {name} once tonight. Leave it till next week.'),
+ ('fail-dance-far','{Name} can''t dance with you just now.');

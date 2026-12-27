@@ -244,6 +244,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
   - they say yes or no, by affection, nature and how they feel;
   - dancing together counts as time together, so a courtship can start here ([inner life](inner-life.md));
   - stepping on toes is a seeded, comic line.
+- **Built (27 December 2026), at the village hall** (hall_dance.go): one evening a week, never bingo's, `dance with NAME`. Yes or no, a good dance or a stumble, by both people; one asking each an evening; townsfolk come and ask each other. The caller's dance is still to come.
 - **Dances by era:** waltz, foxtrot, swing, rock and roll, disco, and the colony's own.
 - **A caller's dance** (barn dance, ceilidh-style) is the one full game:
   - the caller calls a figure, and you choose the right move from three;

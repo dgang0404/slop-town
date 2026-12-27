@@ -92,6 +92,7 @@ var helpSubjects = []helpSubject{
 		"euchre, bridge: at a table, with three people free nearby",
 		"poker: at a table; each bet is a set amount, and you always keep some money back",
 		"dominoes: at a table; bingo: on the weekly evening",
+		"dance with NAME: at the village hall, on the weekly dance night",
 		"football, cricket: when people nearby are free; football no turns one down",
 		"lesson in music from NAME, coach NAME in music: pay for a lesson, or be paid for one",
 		"tip NAME, tip 2 to NAME: give something to whoever's just performed",

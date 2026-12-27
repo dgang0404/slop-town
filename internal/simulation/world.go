@@ -330,6 +330,8 @@ type SpatialEntity struct {
 	FightingPractice     int                 `json:",omitempty"` // Lessons toward the next level.
 	FightingTick         int64               `json:",omitempty"`
 	LessonDay            int64               `json:",omitempty"` // The town day of their last lesson.
+	DanceDay             int64               `json:",omitempty"` // The town day of the last dance they were at (hall_dance.go).
+	DancedWith           []string            `json:",omitempty"` // Who they've danced with, or asked, that evening.
 	FormsDay             int64               `json:",omitempty"` // The town day they last practised forms.
 	DrillDay             int64               `json:",omitempty"` // The town day of a recruit's last drill (join_law.go).
 	CoordinationTick     int64               `json:",omitempty"` // Last session of fine work, on town time.
@@ -1283,6 +1285,9 @@ func (b *Town) Validate() error {
 		}
 		if err := validFreeLines(id, e); err != nil {
 			return err
+		}
+		if !b.validDance(e) {
+			return fmt.Errorf("invalid dances for %q", id)
 		}
 		if err := validActedOn(b, id, e); err != nil {
 			return err
