@@ -192,12 +192,8 @@ func (b *Town) commitCrime(event Event) {
 	m := *b.Mystery
 	weapon := b.Entities[m.Weapon]
 	kind, _ := b.weaponKind(weapon)
+	b.stopLiving(m.Victim, event.Tick) // passing.go
 	v := b.Entities[m.Victim]
-	if v.BusyWith == ActionStudy && v.ReadingFrom != 0 {
-		b.finishStudy(m.Victim, &v, event.Tick) // Count the sitting cut short (reading.go).
-	}
-	v.Dead, v.Seated, v.HiddenBehind, v.BusyWith, v.BusyUntil, v.ReadingFrom = true, false, "", "", 0, 0
-	v.Asleep, v.WakeAt, v.SleptNight, v.Pause = false, 0, 0, Pause{} // Their nights and breaks are over (validNight).
 	v.CloseDetail = b.weaponHarmText(kind)
 	b.Entities[m.Victim] = v
 	weapon.CloseDetail = b.weaponTraceText(kind)
@@ -269,7 +265,7 @@ func (b *Town) validCrime() error {
 		return nil
 	}
 	victim := b.Entities[m.Victim]
-	if victim.Dead != m.Done || (m.Found && !m.Done) || (m.Done && (m.CrimeTick < m.Evening || victim.CloseDetail == "")) || (!m.Done && m.CrimeTick != 0) || !b.validFinder() {
+	if victim.Dead != m.Done || (m.Found && !m.Done) || (m.Done && (m.CrimeTick < m.Evening || victim.CloseDetail == "")) || (!m.Done && m.CrimeTick != 0) || !b.validFinder(m.Passing) {
 		return fmt.Errorf("invalid crime")
 	}
 	if (len(m.Feared) > 0 || m.Disposed) && (!m.Found) || m.Disposed && len(m.Feared) == 0 {

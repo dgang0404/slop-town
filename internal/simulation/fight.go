@@ -417,8 +417,9 @@ func (b *Town) stillFighting(id string, tick int64) bool {
 
 // heal takes a step off wounds about two hours old.
 func (b *Town) heal(tick int64) {
-	b.letDeedGo(tick)  // rewind.go
-	b.mysteryLaw(tick) // mystery_law.go
+	b.letDeedGo(tick)   // rewind.go
+	b.sendBearers(tick) // For the dead (laying_out.go).
+	b.mysteryLaw(tick)  // mystery_law.go
 	for id, e := range b.Entities {
 		if e.Hurt > 0 && tick-e.HurtTick >= b.minutesOf(id, healEvery) {
 			e.Hurt, e.HurtTick = e.Hurt-1, tick

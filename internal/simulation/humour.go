@@ -27,7 +27,8 @@ func (b *Town) taste(id, style string) int {
 	return n
 }
 func (b *Town) solemn(id string) bool {
-	return b.funeralOn(b.now) && b.Entities[id].Placement.Cell.FloorID == b.funeralPlace()
+	_, on := b.funeralHere(id)
+	return on
 }
 func (b *Town) jokeChoices(id, other string) []DialogueChoice {
 	if b.solemn(id) || b.solemn(other) {

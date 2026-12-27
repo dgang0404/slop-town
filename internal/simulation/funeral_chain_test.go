@@ -28,11 +28,11 @@ func TestWhosNextToCall(t *testing.T) {
 		if mourners == 0 {
 			continue
 		}
-		if b.nextCaller(b.callingDay()) != "" {
+		if b.nextCaller(b.Mystery.Passing, b.callingDay(b.Mystery.Passing)) != "" {
 			t.Fatal(seed, "a next caller on the first day")
 		}
-		for day := b.callingDay() + 1; day <= b.callingDay()+int64(b.number(callingWeek)); day++ {
-			who := b.nextCaller(day)
+		for day := b.callingDay(b.Mystery.Passing) + 1; day <= b.callingDay(b.Mystery.Passing)+int64(b.number(callingWeek)); day++ {
+			who := b.nextCaller(b.Mystery.Passing, day)
 			if who == "" {
 				broke++
 				continue
@@ -48,7 +48,7 @@ func TestWhosNextToCall(t *testing.T) {
 			}
 			looked++
 		}
-		if b.nextCaller(b.callingDay()+int64(b.number(callingWeek))+1) != "" {
+		if b.nextCaller(b.Mystery.Passing, b.callingDay(b.Mystery.Passing)+int64(b.number(callingWeek))+1) != "" {
 			t.Fatal(seed, "a caller after the week")
 		}
 	}

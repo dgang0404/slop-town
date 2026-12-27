@@ -10,7 +10,7 @@ var sceneAppearancePhraseIDs = []string{
 	"visible-label-carrying", "visible-state-carrying",
 }
 
-func (b *Town) catalogEntityAppearance(e SpatialEntity, regrowth bool) (label, glyph, state string) {
+func (b *Town) catalogEntityAppearance(id string, e SpatialEntity, regrowth bool) (label, glyph, state string) {
 	switch e.Kind {
 	case Telephone:
 		if e.Disconnected {
@@ -37,7 +37,7 @@ func (b *Town) catalogEntityAppearance(e SpatialEntity, regrowth bool) (label, g
 		return label, "C", b.phrase("visible-state-closed", "closed")
 	case Actor:
 		name := e.Name
-		if e.Dead && b.deadLaidOut() {
+		if e.Dead && b.deadLaidOut(id) {
 			label = b.fillPhrase("visible-label-laid-out", name+", laid out", map[string]string{"name": name})
 			return label, "a", b.phrase("visible-state-laid-out", "laid out") // laying_out.go
 		}

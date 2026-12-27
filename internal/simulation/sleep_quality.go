@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // Sleep quality (docs/plans/food-and-sleep.md, step 8; the owner's decisions
 // of 9 December 2026). In a sized town, how well someone sleeps, 1 to 5, is
@@ -90,8 +93,9 @@ func (b *Town) upsetSince(id string, e SpatialEntity, since int64) bool {
 			return true
 		}
 	}
-	mys := b.Mystery // Word of the death since waking, to all but the one who did it.
-	return mys != nil && mys.Found && mys.FoundTick > since && id != mys.Culprit
+	return slices.ContainsFunc(b.passings(), func(p Passing) bool { // Word of a death since waking, to all but the one who did it.
+		return p.Found && p.FoundTick > since && id != b.killerOf(p)
+	})
 }
 
 // guilt is how much a wrong done since waking costs this person's night.

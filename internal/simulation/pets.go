@@ -168,11 +168,8 @@ func (b *Town) petRounds(tick int64) {
 // rehomePets finds somebody for the pets of a person who has died, once it's
 // known: someone who lived with them, or else whoever befriends a stray.
 func (b *Town) rehomePets() {
-	if b.Mystery == nil || !b.Mystery.Found {
-		return
-	}
 	for i, p := range b.Pets {
-		if p.Owner == "" || !b.Entities[p.Owner].Dead {
+		if p.Owner == "" || !b.deathKnown(p.Owner) {
 			continue
 		}
 		home, heir := b.homeOf(p.Owner), ""

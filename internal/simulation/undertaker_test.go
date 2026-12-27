@@ -43,7 +43,7 @@ func TestFuneralOffice(t *testing.T) {
 		t.Fatal("no discovery")
 	}
 	b.Mystery.LaidOut = tickAt(3, 10*60)
-	b.Mystery.FuneralTick = b.funeralTickFor(b.Mystery.LaidOut)
+	b.Mystery.FuneralTick = b.funeralTickFor(b.Mystery.Passing, b.Mystery.LaidOut)
 	scheduled := b.Mystery.FuneralTick
 	for _, worker := range []*Business{h, z} {
 		id := worker.Worker
@@ -65,7 +65,7 @@ func TestFuneralOffice(t *testing.T) {
 		if f != nil {
 			t.Fatal(id, cmd, f)
 		}
-		b.Entities[id] = b.finishFuneralRequest(Event{Kind: r.kind, ActorID: id})
+		b.Entities[id] = b.finishFuneralRequest(Event{Kind: r.kind, ActorID: id, Payload: r.payload})
 	}
 	b.now = b.Mystery.LaidOut
 	r, f := b.funeralAction(p, "details")
@@ -76,7 +76,7 @@ func TestFuneralOffice(t *testing.T) {
 	if f != nil {
 		t.Fatal(f)
 	}
-	b.Entities[p] = b.finishFuneralRequest(Event{Kind: r.kind, ActorID: p})
+	b.Entities[p] = b.finishFuneralRequest(Event{Kind: r.kind, ActorID: p, Payload: r.payload})
 	if slices.Contains(b.funeralOptions(p), "sign") {
 		t.Fatal("signed twice")
 	}

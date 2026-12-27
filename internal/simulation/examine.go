@@ -13,7 +13,7 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	target := b.Entities[ref]
 	observer := b.Entities[view.ObserverID].Placement.Cell
 	at, _ := b.PositionOf(ref) // Observe already resolved the visible target's position.
-	_, _, state := b.spatialEntityAppearance(target, true)
+	_, _, state := b.spatialEntityAppearance(ref, target, true)
 	switch target.Kind {
 	case Container:
 		if target.Open {

@@ -244,7 +244,7 @@ func (b *Town) seeking(id string, tick int64) string {
 	if who, ok := strings.CutPrefix(e.Outing, seekPrefix); ok && e.OutingDay == day && e.VisitedDay < day {
 		return who
 	}
-	if b.hasGrief() && b.Mystery != nil {
+	if b.hasGrief() {
 		return b.callOn(id, tick)
 	}
 	return ""

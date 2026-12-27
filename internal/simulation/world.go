@@ -483,10 +483,10 @@ type Town struct {
 	kindCacheKey         kindCacheKey
 	floorCache           map[EntityKind]map[string][]string // Doors and containers on each floor (observation.go); not saved.
 	floorCacheKey        kindCacheKey
-	tableCache           []string         // Things named as a table (cards.go); not saved.
-	practiceTier         int              // The job arcade's chosen difficulty plus one, on its copy of the town (job_arcade.go); not saved.
-	nextCalled           map[int64]string // Who looks in on the bereaved each day after the first (funeral_chain.go); not saved.
-	prefix, prefixFor    string           // The town's ID made safe for a path (fast_travel.go); not saved.
+	tableCache           []string          // Things named as a table (cards.go); not saved.
+	practiceTier         int               // The job arcade's chosen difficulty plus one, on its copy of the town (job_arcade.go); not saved.
+	nextCalled           map[string]string // Who looks in on the bereaved each day after the first (funeral_chain.go); not saved.
+	prefix, prefixFor    string            // The town's ID made safe for a path (fast_travel.go); not saved.
 	tableCacheKey        kindCacheKey
 	homeIndex            map[string]int              // Where each townsperson's home is in Homes, by floor (home.go); not saved.
 	homesIndexed         int                         // How many homes the index was made from.
@@ -531,6 +531,7 @@ type Town struct {
 	Deliveries           []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
 	Shortages            []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
 	FirstSeen            map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
+	Deaths               []Passing                   `json:",omitempty"` // Everyone who has died, but for a mystery's victim (passing.go).
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	Closes               []CloseScene                `json:",omitempty"` // The private evenings under way, a pair each (close_company.go).
 	ScenesFull           bool                        `json:",omitempty"` // How a private evening is told; off means it cuts away.
@@ -1099,6 +1100,9 @@ func (b *Town) Validate() error {
 	}
 	if err := b.validRewind(); err != nil { // rewind.go
 		return err
+	}
+	if !b.validPassings() { // passing.go
+		return fmt.Errorf("invalid death or funeral")
 	}
 	if !b.validMysteryLaw() { // mystery_law.go
 		return fmt.Errorf("invalid mystery outcome")

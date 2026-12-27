@@ -880,7 +880,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 					return fmt.Errorf("invalid game sighting for %q at sequence %d", owner, e.SourceSequence) // shared_events.go
 				}
 			case SightFall:
-				if b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" && e.Target != b.Mystery.Culprit {
+				if p, ok := b.deathOf(e.Subject); !ok || e.Target != "" && e.Target != b.killerOf(p) {
 					return fmt.Errorf("invalid fall sighting for %q at sequence %d", owner, e.SourceSequence)
 				}
 			case SightHandMovement:

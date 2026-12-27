@@ -492,7 +492,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if b.atShelter(actorID) {
 		lines = append(lines, b.shelterLine()) // shelter.go
 	}
-	if m := b.Mystery; m != nil && m.Certifier != "" && m.PreparedBy == "" && m.Buried == 0 && b.serviceKind(b.businessAt(at)) == "undertaker" {
+	if _, ok := b.funeralFor(actorID, "prepare"); ok && b.serviceKind(b.businessAt(at)) == "undertaker" {
 		lines = append(lines, b.phrase("undertaker-quiet", "The ward has sent word."))
 	}
 	if d := b.Drill; d != nil && d.Left > 0 && now < d.Until {
@@ -611,7 +611,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			lines = append(lines, b.sceneCarryLine(e.Name))
 			continue
 		}
-		label, glyph, state := b.spatialEntityAppearance(e, true)
+		label, glyph, state := b.spatialEntityAppearance(id, e, true)
 		location := b.relativeLocationPhrase(at, pos)
 		if holder := e.Placement.HolderID; holder != "" {
 			location = b.sceneHolderIn(b.Entities[holder].Name)
@@ -841,7 +841,7 @@ func (b *Town) workRole(id string) string {
 func (b *Town) tieRole(id string) string {
 	e := b.Entities[id]
 	switch {
-	case e.Married && b.Entities[e.Partner].Dead && b.Mystery != nil && b.Mystery.Found: // Once word has spread.
+	case e.Married && b.deathKnown(e.Partner): // Once word has spread.
 		return "married to the late " + b.theName(e.Partner)
 	case e.Married:
 		return "married to " + b.theName(e.Partner)

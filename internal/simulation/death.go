@@ -48,7 +48,7 @@ func (b *Town) isTownsperson(id string) bool {
 }
 
 func (b *Town) validDeath(id string, e SpatialEntity) error {
-	if e.Dead && (e.Kind != Actor || !b.allows(ThemeDeath) || b.isTownsperson(id) || e.Seated || e.HiddenBehind != "" || e.BusyWith != "") {
+	if e.Dead && (e.Kind != Actor || !b.allows(ThemeDeath) || b.isTownsperson(id) && !slices.ContainsFunc(b.Deaths, func(p Passing) bool { return p.Victim == id }) || e.Seated || e.HiddenBehind != "" || e.BusyWith != "") {
 		return fmt.Errorf("invalid death for %q", id)
 	}
 	return nil

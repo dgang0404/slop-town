@@ -111,10 +111,11 @@ func (b *Town) reactionsTo(e Event) []reaction {
 		out = append(out, reaction{who: e.ActorID, feeling: feelLow, steps: steps, about: victim, kind: memoryDeath})
 	case "body_found":
 		victim := e.ActorID
+		passed, _ := b.deathOf(victim)
 		home := b.homeOf(victim)
 		for _, id := range b.sortedActors() {
 			p := b.Entities[id]
-			if id == victim || p.Dead || b.Mystery != nil && id == b.Mystery.FoundBy { // Asleep, they wake to the news.
+			if id == victim || p.Dead || id == passed.FoundBy { // Asleep, they wake to the news.
 				continue
 			}
 			steps := b.deathSteps(id, victim, home != nil && home.livesIn(id))

@@ -46,19 +46,25 @@ func (b *Town) condoleReply(listener, dead string) string {
 
 func (b *Town) hasManners() bool { return true }
 
-// mourns is whose death this person grieves, or "".
+// mourns is whose death this person grieves, the latest if there's more than
+// one, or "".
 func (b *Town) mourns(id string) string {
-	m := b.Mystery
-	if !b.hasManners() || m == nil || !m.Done || id == m.Victim {
-		return ""
+	for _, p := range b.passings() {
+		if b.mournsFor(id, p.Victim) {
+			return p.Victim
+		}
 	}
-	v := b.Entities[m.Victim]
-	close := b.related(id, m.Victim) || b.Entities[id].Partner == m.Victim || v.Partner == id
-	knows := m.Found || m.FoundBy == id || slices.ContainsFunc(b.Notebooks[id], func(n NotebookEntry) bool { return n.Action == SightFall })
-	if !close || !knows {
-		return ""
+	return ""
+}
+
+// mournsFor reports whether someone grieves this death, and knows of it.
+func (b *Town) mournsFor(id, victim string) bool {
+	p, ok := b.deathOf(victim)
+	if !b.hasManners() || !ok || id == victim {
+		return false
 	}
-	return m.Victim
+	return (b.related(id, victim) || b.Entities[id].Partner == victim || b.Entities[victim].Partner == id) &&
+		(p.Found || p.FoundBy == id || slices.ContainsFunc(b.Notebooks[id], func(n NotebookEntry) bool { return n.Action == SightFall && n.Subject == victim }))
 }
 
 // condoleLine is the word of sympathy for a grieving listener, if not yet said.

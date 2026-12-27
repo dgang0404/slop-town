@@ -26,34 +26,34 @@ const (
 	toldLatest    = 30      // …at most.
 )
 
-// findBody runs each minute after the deed until the town knows of it.
+// findBody runs each minute after a death until the town knows of it.
 func (b *Town) findBody(tick int64) {
-	m := b.Mystery
-	if m == nil || !m.Done || m.Found {
-		return
-	}
-	next := *m
-	if m.FoundBy == "" {
-		next.FoundBy = b.comesAcross(m.Victim)
-		if next.FoundBy != "" {
-			next.SeenTick = tick
-			b.note(next.FoundBy, BodyComeAcross, EventPayload{Target: m.Victim})
+	for _, p := range b.passings() {
+		if p.Found {
+			continue
+		}
+		if p.FoundBy == "" {
+			if who := b.comesAcross(p.Victim); who != "" {
+				p.FoundBy, p.SeenTick = who, tick
+				b.setPassing(p)
+				b.note(who, BodyComeAcross, EventPayload{Target: p.Victim})
+			}
+		}
+		if tick >= b.wordDue(p) {
+			b.heard(p, tick)
 		}
 	}
-	if tick >= b.wordDue(next) {
-		next.Found, next.FoundTick = true, tick // FoundTick starts the law's part (mystery_law.go).
-		b.note(m.Victim, "body_found", EventPayload{Target: m.Victim})
-	}
-	b.Mystery = &next
 }
 
 // comesAcross is who sees the body where it lies now, or "".
 func (b *Town) comesAcross(victim string) string {
 	there := b.Entities[victim].Placement.Cell
+	p, _ := b.deathOf(victim)
+	killer := b.killerOf(p)
 	for _, id := range b.sortedActors() {
 		e := b.Entities[id]
 		at := e.Placement.Cell
-		if id == victim || id == b.Mystery.Culprit || !e.aware() || e.HeldUntil > 0 || b.isChild(id) ||
+		if id == victim || killer != "" && id == killer || !e.aware() || e.HeldUntil > 0 || b.isChild(id) ||
 			at.FloorID != there.FloorID || chebyshev(at, there) > closeWatch {
 			continue
 		}
@@ -66,10 +66,13 @@ func (b *Town) comesAcross(victim string) string {
 }
 
 // wordDue is when the town hears.
-func (b *Town) wordDue(m Mystery) int64 {
+func (b *Town) wordDue(m Passing) int64 {
+	if !b.ofMystery(m) && m.FoundBy != "" { // Nobody kept it quiet: the word goes round as soon as they've told someone.
+		return m.SeenTick + int64(b.rangeFor(b.passingKey(m, "found/told"), toldSoonest, toldLatest))
+	}
 	morning := townDay(m.CrimeTick) + 1
 	if m.FoundBy == "" {
-		return tickAt(morning, int64(b.rangeFor("found/missed", missedSoonest, missedLatest)))
+		return tickAt(morning, int64(b.rangeFor(b.passingKey(m, "found/missed"), missedSoonest, missedLatest)))
 	}
 	return max(m.SeenTick+int64(b.rangeFor("found/told", toldSoonest, toldLatest)),
 		tickAt(morning, int64(b.rangeFor("found/morning", wordEarliest, wordMorning))))
@@ -105,8 +108,8 @@ func (b *Town) foundWhen(tick int64) string {
 }
 
 // comeAcrossMessage is finding them, told to whoever did.
-func (b *Town) comeAcrossMessage() string {
-	name := b.Entities[b.Mystery.Victim].Name
+func (b *Town) comeAcrossMessage(victim string) string {
+	name := b.Entities[victim].Name
 	return b.fillPhrase("found-you-see", name+" is lying here, quite still. Somebody will have to be told.", map[string]string{"name": name})
 }
 
@@ -117,20 +120,19 @@ func (b *Town) foundPhrase(fact NotebookEntry) string {
 }
 
 func (b *Town) validBodySighting(owner string, e NotebookEntry) error {
-	if b.Mystery == nil || e.Subject != b.Mystery.Victim || e.Target != "" || owner != b.Mystery.FoundBy {
+	if p, ok := b.deathOf(e.Subject); !ok || e.Target != "" || owner != p.FoundBy {
 		return fmt.Errorf("invalid finding for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil
 }
 
-func (b *Town) validFinder() bool {
-	m := b.Mystery
+func (b *Town) validFinder(m Passing) bool {
 	if m.FoundBy == "" {
 		return m.SeenTick == 0
 	}
 	return m.Done && m.SeenTick >= m.CrimeTick &&
-		b.Entities[m.FoundBy].Kind == Actor && m.FoundBy != m.Victim && m.FoundBy != m.Culprit
+		b.Entities[m.FoundBy].Kind == Actor && m.FoundBy != m.Victim && m.FoundBy != b.killerOf(m)
 }
 
-var bodyFoundPhraseIDs = []string{"found-missed", "found-by", "found-by-you", "found-when-night", "found-when-small-hours",
+var bodyFoundPhraseIDs = []string{"death-news", "found-missed", "found-by", "found-by-you", "found-when-night", "found-when-small-hours",
 	"found-when-early", "found-when-morning", "found-you-see", "observed-lying-still", "journal-saw-lying-still"}

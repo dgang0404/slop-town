@@ -17,49 +17,45 @@ const (
 )
 
 // closeToDead reports whether someone has lost family or a housemate.
-func (b *Town) closeToDead(id string) bool {
-	victim := b.Mystery.Victim
-	return b.mourns(id) != "" || b.isFamily(id, victim)
+func (b *Town) closeToDead(id, victim string) bool {
+	return b.mournsFor(id, victim) || b.isFamily(id, victim)
 }
 
 // gravesideLine is something to say to someone beside you at the funeral.
 func (b *Town) gravesideLine(speaker, listener string) (SpeechLine, string) {
-	if !b.funeralOn(b.now) {
-		return SpeechLine{}, ""
-	}
-	place := b.funeralPlace()
-	if b.Entities[speaker].Placement.Cell.FloorID != place || b.Entities[listener].Placement.Cell.FloorID != place {
+	p, ok := b.funeralHere(speaker)
+	if !ok || b.Entities[listener].Placement.Cell.FloorID != b.funeralPlace(p) {
 		return SpeechLine{}, ""
 	}
 	key := "graveside-fond"
 	switch g := b.graveyard(); {
-	case b.closeToDead(speaker):
+	case b.closeToDead(speaker, p.Victim):
 		key = "graveside-" + b.griefWay(speaker)
 	case g != nil && g.Worker == speaker:
 		key = "graveside-sexton"
 	}
-	return SpeechLine{Topic: b.Mystery.Victim, Intent: gravesideIntent, Tone: "warm"}, b.gravesideWords(key, speaker, listener)
+	return SpeechLine{Topic: p.Victim, Intent: gravesideIntent, Tone: "warm"}, b.gravesideWords(p, key, speaker, listener)
 }
 
 func (b *Town) gravesideReply(listener, speaker string) string {
-	if b.closeToDead(listener) {
-		return b.gravesideWords("graveside-reply-"+b.griefWay(listener), listener, speaker)
+	p, _ := b.funeralHere(speaker)
+	if b.closeToDead(listener, p.Victim) {
+		return b.gravesideWords(p, "graveside-reply-"+b.griefWay(listener), listener, speaker)
 	}
-	return b.gravesideWords("graveside-reply-fond", listener, speaker)
+	return b.gravesideWords(p, "graveside-reply-fond", listener, speaker)
 }
 
-func (b *Town) gravesideWords(key, id, other string) string {
-	return b.lineAt(key, "", map[string]string{"name": b.shortName(b.Mystery.Victim)}, wordMoment{person: id, key: other, tick: b.now})
+func (b *Town) gravesideWords(p Passing, key, id, other string) string {
+	return b.lineAt(key, "", map[string]string{"name": b.shortName(p.Victim)}, wordMoment{person: id, key: other, tick: b.now})
 }
 
 // gravesideTurn is a mourner's word to someone near them, at their moment.
-func (b *Town) gravesideTurn(scope Scope, id string, tick int64) (spatialEffect, bool) {
-	m := b.Mystery
-	if tick != m.FuneralTick+int64(b.rangeFor("graveside/when/"+id, 1, b.number(funeralLength)-1)) {
+func (b *Town) gravesideTurn(scope Scope, id string, m Passing, tick int64) (spatialEffect, bool) {
+	if tick != m.FuneralTick+int64(b.rangeFor(b.passingKey(m, "graveside/when/"+id), 1, b.number(funeralLength)-1)) {
 		return spatialEffect{}, false
 	}
 	e := b.Entities[id]
-	if !b.chance("graveside/speaks/"+id, 0, noticeOutOf, int64(traitMiddle+e.Outgoing+e.Warm)) {
+	if !b.chance(b.passingKey(m, "graveside/speaks/"+id), 0, noticeOutOf, int64(traitMiddle+e.Outgoing+e.Warm)) {
 		return spatialEffect{}, false // Some stand and say nothing.
 	}
 	view, err := b.sightOf(scope, id)
@@ -88,46 +84,61 @@ func (b *Town) gravesideTurn(scope Scope, id string, tick int64) (spatialEffect,
 		message: b.dialogueMessage(x, b.Entities[other].Name), entityID: id, entity: e}, true
 }
 
-// visitsGrave reports whether someone means to go to the grave today.
+// visitsGrave reports whether someone means to go to the graveyard today, to
+// see the grave of someone they were close to.
 func (b *Town) visitsGrave(id string, tick int64) bool {
-	m, g := b.Mystery, b.graveyard()
-	if m == nil || m.Buried == 0 || g == nil || b.isChild(id) || townDay(tick) <= townDay(m.Buried) || !b.openAt(g, tick) {
-		return false
+	return b.graveToVisit(id, tick) != ""
+}
+
+// graveToVisit is whose grave someone means to visit today, or "".
+func (b *Town) graveToVisit(id string, tick int64) string {
+	g := b.graveyard()
+	if g == nil || b.isChild(id) || !b.openAt(g, tick) {
+		return ""
 	}
-	out := 0 // Of a hundred.
-	switch {
-	case b.closeToDead(id):
-		out = b.rangeFor("grave/visits/"+id, 25, 50)
-	case b.likes(id, m.Victim):
-		out = b.rangeFor("grave/visits/"+id, 5, 15)
+	for _, p := range b.passings() {
+		if p.Buried == 0 || p.Victim == id || townDay(tick) <= townDay(p.Buried) {
+			continue
+		}
+		out := 0 // Of a hundred.
+		switch {
+		case b.closeToDead(id, p.Victim):
+			out = b.rangeFor("grave/visits/"+id, 25, 50)
+		case b.likes(id, p.Victim):
+			out = b.rangeFor("grave/visits/"+id, 5, 15)
+		}
+		weeks := int(townDay(tick)-townDay(p.Buried)) / 7
+		if out > 0 && b.chance(b.passingKey(p, "grave/today/"+id), uint64(townDay(tick)), 100, int64(max(1, out/(1+weeks)))) {
+			return p.Victim
+		}
 	}
-	weeks := int(townDay(tick)-townDay(m.Buried)) / 7
-	return out > 0 && b.chance("grave/today/"+id, uint64(townDay(tick)), 100, int64(max(1, out/(1+weeks))))
+	return ""
 }
 
 // graveTurn is a visitor's walk from the gate to the grave.
 func (b *Town) graveTurn(id string, e SpatialEntity) (spatialEffect, bool) {
-	grave, ok := b.Entities[b.graveID()]
-	if !ok || e.Placement.Cell.FloorID != grave.Placement.Cell.FloorID || inReach(e.Placement.Cell, grave.Placement.Cell) {
+	victim := b.graveToVisit(id, b.now)
+	grave, ok := b.Entities[b.graveOf(victim)]
+	if victim == "" || !ok || e.Placement.Cell.FloorID != grave.Placement.Cell.FloorID || inReach(e.Placement.Cell, grave.Placement.Cell) {
 		return spatialEffect{}, false
 	}
 	return b.walkUpTo(id, e, grave.Placement.Cell)
 }
 
-// settleGrave lets the earth on the grave settle.
+// settleGrave lets the earth on each grave settle.
 func (b *Town) settleGrave(tick int64) {
-	m := b.Mystery
-	if m == nil || m.Buried == 0 || b.ClockMinute(tick) != 0 ||
-		townDay(tick) != townDay(m.Buried)+int64(b.rangeFor("grave/settles", settlesSoonest, settlesLatest)) {
+	if b.ClockMinute(tick) != 0 {
 		return
 	}
-	grave, ok := b.Entities[b.graveID()]
-	if !ok {
-		return
+	for _, p := range b.passings() {
+		grave, ok := b.Entities[b.graveOf(p.Victim)]
+		if p.Buried == 0 || !ok || townDay(tick) != townDay(p.Buried)+int64(b.rangeFor(b.passingKey(p, "grave/settles"), settlesSoonest, settlesLatest)) {
+			continue
+		}
+		name := b.Entities[p.Victim].Name
+		grave.CloseDetail = b.fillPhrase("funeral-grave-settled", "settled earth with the first grass on it, and a headstone that reads “"+name+"”", map[string]string{"name": name})
+		b.Entities[b.graveOf(p.Victim)] = grave
 	}
-	name := b.Entities[m.Victim].Name
-	grave.CloseDetail = b.fillPhrase("funeral-grave-settled", "settled earth with the first grass on it, and a headstone that reads “"+name+"”", map[string]string{"name": name})
-	b.Entities[b.graveID()] = grave
 }
 
 var gravesidePhraseIDs = []string{"graveside-open", "graveside-quiet", "graveside-brisk", "graveside-raw", "graveside-fond", "graveside-sexton",

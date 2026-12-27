@@ -1,6 +1,7 @@
 {
   "themes": [
-    "brawl"
+    "brawl",
+    "death"
   ],
   "lines": {
     "brawl-answer-no": "You say no, and that they know where the door is. {Name} takes a good look round before moving.",

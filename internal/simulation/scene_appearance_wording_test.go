@@ -10,7 +10,7 @@ func TestSceneAppearancePhrasesLoadFromCatalog(t *testing.T) {
 		t.Fatal("missing scene appearance phrases", b.ContentVersion)
 	}
 	door := SpatialEntity{Kind: Door, Name: "pantry", Open: false}
-	label, glyph, state := b.catalogEntityAppearance(door, false)
+	label, glyph, state := b.catalogEntityAppearance("", door, false)
 	if label != "closed pantry" || glyph != "+" || state != "closed" {
 		t.Fatal("door appearance", label, glyph, state)
 	}

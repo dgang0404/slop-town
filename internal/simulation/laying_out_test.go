@@ -21,7 +21,7 @@ func TestTheDeadAreLaidOut(t *testing.T) {
 		b := c.town
 		m := *b.Mystery
 		place := b.crimePlace()
-		due := b.bearerDue()
+		due := b.bearerDue(b.Mystery.Passing)
 		if due < m.FoundTick+bearerSoonest || due > m.FoundTick+bearerLatest {
 			t.Fatal("the officer is due outside the range", due-m.FoundTick)
 		}
@@ -34,7 +34,7 @@ func TestTheDeadAreLaidOut(t *testing.T) {
 			t.Fatal("laid out before an officer was sent", b.Mystery.LaidOut, due)
 		}
 		home := b.homeOf(m.Victim)
-		if b.homeAt(b.Entities[m.Victim].Placement.Cell) != home || !b.deadLaidOut() {
+		if b.homeAt(b.Entities[m.Victim].Placement.Cell) != home || !b.deadLaidOut(m.Victim) {
 			t.Fatal("seed", seed, "not laid out at home")
 		}
 		if got := b.crimePlace(); got != place {
@@ -44,7 +44,7 @@ func TestTheDeadAreLaidOut(t *testing.T) {
 			t.Fatal("where it fell is kept wrongly", m.Place, b.Mystery.FellAt)
 		}
 		kinds[m.Place]++
-		label, _, state := b.catalogEntityAppearance(b.Entities[m.Victim], true)
+		label, _, state := b.catalogEntityAppearance(m.Victim, b.Entities[m.Victim], true)
 		if state != "laid out" || label != b.Entities[m.Victim].Name+", laid out" {
 			t.Fatal(label, state)
 		}

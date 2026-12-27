@@ -296,7 +296,7 @@ func (b *Town) castAway(id string, tick int64) bool {
 	if m := b.Mystery; m != nil && id == m.Culprit && (m.OwningUp || e.HeldUntil > 0) {
 		return true // Off to own up, or in the cell: the post waits (mystery_law.go).
 	}
-	if b.Mystery != nil && b.isStaffMember(id) && b.callOn(id, tick) != "" {
+	if b.isStaffMember(id) && b.callOn(id, tick) != "" {
 		return true // Calling on the bereaved, as any worker may (grief.go).
 	}
 	home := b.homeOf(id)

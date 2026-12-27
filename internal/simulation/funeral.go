@@ -3,8 +3,8 @@ package simulation
 
 import (
 	"fmt"
-	"net/url"
 	"slices"
+	"strings"
 )
 
 // The funeral (docs/plans/food-and-sleep.md, step 13, third part; the
@@ -41,78 +41,91 @@ var (
 )
 
 // funeralTickFor is when the funeral starts, settled at the laying-out.
-func (b *Town) funeralTickFor(laidOut int64) int64 {
-	day := townDay(laidOut) + funeralSoonest + int64(seededSample(b.Seed, "funeral/day", uint64(laidOut))%(funeralLatest-funeralSoonest+1))
-	hour := funeralEarliest + int64(seededSample(b.Seed, "funeral/hour", uint64(laidOut))%(funeralLatestAt-funeralEarliest+1))
+func (b *Town) funeralTickFor(p Passing, laidOut int64) int64 {
+	day := townDay(laidOut) + funeralSoonest + int64(seededSample(b.Seed, b.passingKey(p, "funeral/day"), uint64(laidOut))%(funeralLatest-funeralSoonest+1))
+	hour := funeralEarliest + int64(seededSample(b.Seed, b.passingKey(p, "funeral/hour"), uint64(laidOut))%(funeralLatestAt-funeralEarliest+1))
 	return tickAt(day, hour*60)
 }
 
-// funeralOn reports whether the funeral is under way, mourners gathering
+// funeralUnderWay reports whether a funeral is under way, mourners gathering
 // included, and the dead not yet buried.
-func (b *Town) funeralOn(tick int64) bool {
-	m := b.Mystery
-	return m != nil && m.FuneralTick != 0 && m.Buried == 0 && tick >= m.FuneralTick-b.minutes(gatherBefore)
+func (b *Town) funeralUnderWay(m Passing, tick int64) bool {
+	return m.FuneralTick != 0 && m.Buried == 0 && tick >= m.FuneralTick-b.minutes(gatherBefore)
 }
 
-// funeralPlace is the floor the funeral is held on: the graveyard, or the
+// funeralOn reports whether anyone's is.
+func (b *Town) funeralOn(tick int64) bool {
+	return slices.ContainsFunc(b.passings(), func(p Passing) bool { return b.funeralUnderWay(p, tick) })
+}
+
+// funeralHere is the funeral under way where someone is, if there's one.
+func (b *Town) funeralHere(id string) (Passing, bool) {
+	at := b.Entities[id].Placement.Cell.FloorID
+	for _, p := range b.passings() {
+		if b.funeralUnderWay(p, b.now) && at == b.funeralPlace(p) {
+			return p, true
+		}
+	}
+	return Passing{}, false
+}
+
+// funeralPlace is the floor a funeral is held on: the graveyard, or the
 // home of the dead.
-func (b *Town) funeralPlace() string {
+func (b *Town) funeralPlace(p Passing) string {
 	if g := b.graveyard(); g != nil {
 		return g.FloorID
 	}
-	return b.homeOf(b.Mystery.Victim).FloorID
+	return b.homeOf(p.Victim).FloorID
 }
 
-// buried reports whether the town's dead have been buried. Only the
-// mystery's victim can be dead (death.go).
+// buriedBody reports whether someone has been buried.
 func (b *Town) buriedBody(id string) bool {
-	return b.Mystery != nil && b.Mystery.Buried != 0 && b.Mystery.Victim == id
+	p, ok := b.deathOf(id)
+	return ok && p.Buried != 0
 }
 
-// graveID is the grave of the dead, once they're buried.
-func (b *Town) graveID() string { return url.PathEscape(b.WorldID) + "/grave" }
-
-// fetchBearer is who carries the body to the graveyard: the sexton, if
+// fetchBearer is who carries a body to the graveyard: the sexton, if
 // they're alive and up, else an officer who is.
-func (b *Town) fetchBearer() string {
-	m := b.Mystery
-	if id := m.PreparedBy; id != "" && id != b.playerID() && id != m.Culprit && b.freeForService(id) && b.Entities[id].WardUntil == 0 {
+func (b *Town) fetchBearer(m Passing) string {
+	killer := b.killerOf(m)
+	if id := m.PreparedBy; id != "" && id != b.playerID() && id != killer && b.freeForService(id) && b.Entities[id].WardUntil == 0 && !b.bearing(id) {
 		return id
 	}
-	if g := b.graveyard(); g != nil && g.Worker != m.Culprit && b.Entities[g.Worker].aware() && b.Entities[g.Worker].HeldUntil == 0 {
+	if g := b.graveyard(); g != nil && g.Worker != killer && b.Entities[g.Worker].aware() && b.Entities[g.Worker].HeldUntil == 0 && !b.bearing(g.Worker) {
 		return g.Worker
 	}
-	for _, id := range staffOf(b.station()) {
-		if e := b.Entities[id]; id != m.Culprit && e.aware() && e.HeldUntil == 0 && !slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Officer == id }) {
-			return id
-		}
-	}
-	return ""
+	return b.freeOfficer(m)
 }
 
-// atGraveyard reports whether the body has been brought to the graveyard.
-func (b *Town) atGraveyard() bool {
+// atGraveyard reports whether a body has been brought to the graveyard.
+func (b *Town) atGraveyard(p Passing) bool {
 	g := b.graveyard()
-	return g != nil && b.Entities[b.Mystery.Victim].Placement.Cell.FloorID == g.FloorID
+	return g != nil && b.Entities[p.Victim].Placement.Cell.FloorID == g.FloorID
 }
 
 // carryToGraveyard is the bearer bringing the body from the home to the
 // graveyard, where it lies for the funeral.
-func (b *Town) carryToGraveyard(id string, e SpatialEntity) spatialEffect {
+func (b *Town) carryToGraveyard(p Passing, id string, e SpatialEntity) spatialEffect {
 	g := b.graveyard()
 	e.Placement, e.Seated = Placement{Cell: g.Entry}, false
-	return spatialEffect{kind: BodyToGraveyard, payload: EventPayload{Target: b.Mystery.Victim, Destination: b.graveSpot()}, entityID: id, entity: e}
+	return spatialEffect{kind: BodyToGraveyard, payload: EventPayload{Target: p.Victim, Destination: b.graveSpot()}, entityID: id, entity: e}
 }
 
 // graveSpot is where the grave is dug: the graveyard's square farthest from
-// its gate.
+// its gate that nobody lies in yet.
 func (b *Town) graveSpot() CellPosition {
 	g := b.graveyard()
+	taken := map[CellPosition]bool{g.Entry: true}
+	for id, e := range b.Entities {
+		if b.isGrave(id) || e.Dead && e.Placement.Cell.FloorID == g.FloorID {
+			taken[e.Placement.Cell] = true
+		}
+	}
 	best, far := g.Entry, -1
 	for y, row := range g.Cells {
 		for x, cell := range row {
 			c := CellPosition{FloorID: g.FloorID, X: x, Y: y}
-			if !cell.Wall && chebyshev(c, g.Entry) > far {
+			if !cell.Wall && !taken[c] && chebyshev(c, g.Entry) > far {
 				best, far = c, chebyshev(c, g.Entry)
 			}
 		}
@@ -123,12 +136,12 @@ func (b *Town) graveSpot() CellPosition {
 // toGraveyard applies the body brought to the graveyard; those who see it
 // go are told it.
 func (b *Town) toGraveyard(event Event) {
-	if event.Kind != BodyToGraveyard || b.Mystery == nil {
+	next, ok := b.deathOf(event.Payload.Target)
+	if event.Kind != BodyToGraveyard || !ok {
 		return
 	}
-	next := *b.Mystery
 	next.Bearer = ""
-	b.Mystery = &next
+	b.setPassing(next)
 	v := b.Entities[event.Payload.Target]
 	v.Placement = Placement{Cell: event.Payload.Destination}
 	b.Entities[event.Payload.Target] = v
@@ -136,8 +149,7 @@ func (b *Town) toGraveyard(event Event) {
 
 // mourner reports whether someone goes to the funeral: the family, anyone
 // fond of the dead, and the sexton, whose graveyard it is.
-func (b *Town) mourner(id string) bool {
-	m := b.Mystery
+func (b *Town) mourner(id string, m Passing) bool {
 	e := b.Entities[id]
 	if id == m.Victim || !b.isTownsfolk(id) || !e.aware() || e.HeldUntil > 0 {
 		return false
@@ -148,20 +160,23 @@ func (b *Town) mourner(id string) bool {
 	if g := b.graveyard(); g != nil && g.Worker == id {
 		return true
 	}
+	if id == b.killerOf(m) && !b.ofMystery(m) {
+		return false // Everyone knows whose doing it was.
+	}
 	return b.isFamily(id, m.Victim) || b.homeOf(id) == b.homeOf(m.Victim) || b.likes(id, m.Victim)
 }
 
 // funeralLead is who says the words: the sexton, at a graveyard, or else
 // the first of the family who is there.
-func (b *Town) funeralLead(place string) string {
-	if id := b.Mystery.PreparedBy; id != "" && id != b.playerID() && b.graveyard() != nil && b.atGraveyard() && b.mourner(id) && b.Entities[id].Placement.Cell.FloorID == place {
+func (b *Town) funeralLead(p Passing, place string) string {
+	if id := p.PreparedBy; id != "" && id != b.playerID() && b.graveyard() != nil && b.atGraveyard(p) && b.mourner(id, p) && b.Entities[id].Placement.Cell.FloorID == place {
 		return id
 	}
-	if g := b.graveyard(); g != nil && b.Entities[g.Worker].aware() && b.Entities[g.Worker].Placement.Cell.FloorID == place && g.Worker != b.Mystery.Victim {
+	if g := b.graveyard(); g != nil && b.Entities[g.Worker].aware() && b.Entities[g.Worker].Placement.Cell.FloorID == place && g.Worker != p.Victim {
 		return g.Worker
 	}
 	for _, id := range b.sortedActors() {
-		if b.mourner(id) && b.Entities[id].Placement.Cell.FloorID == place && (b.isFamily(id, b.Mystery.Victim) || b.homeOf(id) == b.homeOf(b.Mystery.Victim)) {
+		if b.mourner(id, p) && b.Entities[id].Placement.Cell.FloorID == place && (b.isFamily(id, p.Victim) || b.homeOf(id) == b.homeOf(p.Victim)) {
 			return id
 		}
 	}
@@ -171,11 +186,22 @@ func (b *Town) funeralLead(place string) string {
 // funeralTurn is a mourner's move during the funeral: there, and staying,
 // and the one who leads it laying the dead to rest when it's time.
 func (b *Town) funeralTurn(scope Scope, id string, tick int64) (spatialEffect, bool) {
-	if !b.layingOutOn() || !b.funeralOn(tick) || !b.mourner(id) || b.Mystery.Bearer == id {
-		return spatialEffect{}, false // The bearer brings the body first (laying_out.go).
+	if !b.layingOutOn() {
+		return spatialEffect{}, false
 	}
-	m := b.Mystery
-	if b.graveyard() != nil && !b.atGraveyard() && tick < m.FuneralTick {
+	for _, p := range b.passings() {
+		if !b.funeralUnderWay(p, tick) || !b.mourner(id, p) || p.Bearer == id { // The bearer brings the body first (laying_out.go).
+			continue
+		}
+		if effect, ok := b.mournTurn(scope, id, p, tick); ok {
+			return effect, true
+		}
+	}
+	return spatialEffect{}, false
+}
+
+func (b *Town) mournTurn(scope Scope, id string, m Passing, tick int64) (spatialEffect, bool) {
+	if b.graveyard() != nil && !b.atGraveyard(m) && tick < m.FuneralTick {
 		return spatialEffect{}, false // Not yet: the body isn't there.
 	}
 	e := b.Entities[id]
@@ -187,18 +213,18 @@ func (b *Town) funeralTurn(scope Scope, id string, tick int64) (spatialEffect, b
 		}
 		return effect
 	}
-	place := b.funeralPlace()
+	place := b.funeralPlace(m)
 	at := e.Placement.Cell
 	if at.FloorID == place {
-		if tick >= m.FuneralTick+b.minutes(funeralLength) && b.funeralLead(place) == id {
-			return b.bury(id, e, place), true
+		if tick >= m.FuneralTick+b.minutes(funeralLength) && b.funeralLead(m, place) == id {
+			return b.bury(m, id, e), true
 		}
 		if key := b.heldFlower(id); key != "" && b.check("wreath/"+id, uint64(m.FuneralTick), b.rangeFor("wreath decision/"+id, 7, 14), modifier(e.Warm), e.Affection[m.Victim]) {
 			if effect, fail := b.arrangeFlowers(id, "wreath "+b.Entities[key].Name); fail == nil {
 				return effect, true
 			}
 		}
-		if effect, ok := b.gravesideTurn(scope, id, tick); ok {
+		if effect, ok := b.gravesideTurn(scope, id, m, tick); ok {
 			return effect, true // A few words to someone there (graveside.go).
 		}
 		return spatialEffect{}, true // Standing with the others.
@@ -236,20 +262,20 @@ func (b *Town) walkOn(id string, e SpatialEntity, goal CellPosition) spatialEffe
 }
 
 // bury is the dead laid to rest by the one who leads the funeral.
-func (b *Town) bury(id string, e SpatialEntity, place string) spatialEffect {
-	return spatialEffect{kind: BodyBuried, payload: EventPayload{Target: b.Mystery.Victim, Destination: b.Entities[b.Mystery.Victim].Placement.Cell}, entityID: id, entity: e}
+func (b *Town) bury(p Passing, id string, e SpatialEntity) spatialEffect {
+	return spatialEffect{kind: BodyBuried, payload: EventPayload{Target: p.Victim, Destination: b.Entities[p.Victim].Placement.Cell}, entityID: id, entity: e}
 }
 
 // buriedApply applies a burial: the grave, at a graveyard; and whoever is
 // there remembers it.
 func (b *Town) buriedApply(event Event) {
-	if event.Kind != BodyBuried || b.Mystery == nil {
+	next, ok := b.deathOf(event.Payload.Target)
+	if event.Kind != BodyBuried || !ok {
 		return
 	}
 	victim := event.Payload.Target
-	next := *b.Mystery
 	next.Buried = event.Tick
-	b.Mystery = &next
+	b.setPassing(next)
 	b.payFuneral() // public_pay.go
 	place := event.Payload.Destination.FloorID
 	entry := NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: victim, Action: SightBurial}
@@ -260,7 +286,7 @@ func (b *Town) buriedApply(event Event) {
 	}
 	if b.graveyard() != nil {
 		name := b.Entities[victim].Name
-		b.Entities[b.graveID()] = SpatialEntity{Name: "grave of " + name, Kind: Item, Placement: Placement{Cell: event.Payload.Destination},
+		b.Entities[b.graveOf(victim)] = SpatialEntity{Name: "grave of " + name, Kind: Item, Placement: Placement{Cell: event.Payload.Destination},
 			CloseDetail: b.fillPhrase("funeral-grave-detail", "fresh earth, and a new headstone that reads “"+name+"”", map[string]string{"name": name})}
 	}
 }
@@ -291,13 +317,23 @@ func (b *Town) burialPhrase(fact NotebookEntry) string {
 // before a turn with after it: when it's to be, once the dead are laid
 // out; and, for anyone who wasn't there, that they've been buried.
 func (b *Town) funeralNews(before *Town, who string) string {
-	if !b.layingOutOn() || before.Mystery == nil {
+	if !b.layingOutOn() {
 		return ""
 	}
-	m := b.Mystery
+	var news []string
+	for _, p := range b.passings() {
+		if line := b.funeralNewsOf(before, who, p); line != "" {
+			news = append(news, line)
+		}
+	}
+	return strings.Join(news, "\n")
+}
+
+func (b *Town) funeralNewsOf(before *Town, who string, m Passing) string {
+	was, _ := before.deathOf(m.Victim)
 	name := b.Entities[m.Victim].Name
 	switch {
-	case before.Mystery.FuneralTick == 0 && m.FuneralTick != 0:
+	case was.FuneralTick == 0 && m.FuneralTick != 0:
 		where := "at the graveyard"
 		if b.graveyard() == nil {
 			where = "at home"
@@ -305,7 +341,7 @@ func (b *Town) funeralNews(before *Town, who string) string {
 		when, hour := b.daysOff(townDay(m.LaidOut), townDay(m.FuneralTick)), hourWords(b.ClockMinute(m.FuneralTick)/60)
 		return b.fillPhrase("funeral-news-when", "Word goes round: "+name+"'s funeral is to be "+where+" "+when+", at "+hour+".",
 			map[string]string{"name": name, "where": where, "when": when, "hour": hour})
-	case before.Mystery.Buried == 0 && m.Buried != 0 && !slices.ContainsFunc(b.Notebooks[who], func(n NotebookEntry) bool { return n.Action == SightBurial }):
+	case was.Buried == 0 && m.Buried != 0 && !slices.ContainsFunc(b.Notebooks[who], func(n NotebookEntry) bool { return n.Action == SightBurial && n.Target == m.Victim }):
 		return b.fillPhrase("funeral-news-buried", "Word goes round: "+name+" has been laid to rest.", map[string]string{"name": name})
 	}
 	return ""
@@ -347,26 +383,21 @@ func (b *Town) reckoningTick() int64 {
 }
 
 func (b *Town) validBurialSighting(owner string, e NotebookEntry) error {
-	if b.Mystery == nil || e.Target != b.Mystery.Victim || b.Entities[e.Subject].Kind != Actor || e.Target == owner {
+	if _, ok := b.deathOf(e.Target); !ok || b.Entities[e.Subject].Kind != Actor || e.Target == owner {
 		return fmt.Errorf("invalid burial sighting for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil
 }
 
 // validFuneral checks the funeral's day and the grave.
-func (b *Town) validFuneral() bool {
-	m := b.Mystery
-	if m == nil {
-		_, grave := b.Entities[b.graveID()]
-		return !grave
-	}
+func (b *Town) validFuneral(m Passing) bool {
 	if m.Certifier != "" && (!m.Found || b.Entities[m.Certifier].Kind != Actor || b.publicPlace("hospital") == nil) || m.PreparedBy != "" && (m.Certifier == "" || b.Entities[m.PreparedBy].Kind != Actor || b.publicPlace("undertaker") == nil) {
 		return false
 	}
 	if m.FuneralTick != 0 && (m.LaidOut == 0 || m.FuneralTick < m.LaidOut) || m.Buried != 0 && (m.FuneralTick == 0 || m.Buried < m.FuneralTick) {
 		return false
 	}
-	grave, ok := b.Entities[b.graveID()]
+	grave, ok := b.Entities[b.graveOf(m.Victim)]
 	if ok != (m.Buried != 0 && b.graveyard() != nil) {
 		return false
 	}

@@ -555,9 +555,14 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		for _, e := range events {
 			if e.Kind == BodyComeAcross && e.ActorID == actorID {
-				result.Message += "\n" + nextTown.comeAcrossMessage() // body_found.go
+				result.Message += "\n" + nextTown.comeAcrossMessage(e.Payload.Target) // body_found.go
 			}
-			if e.Kind == "body_found" && nextTown.FoundLine() != "" {
+			if e.Kind != "body_found" {
+				continue
+			}
+			if line := nextTown.passingNews(actorID, e.ActorID); line != "" {
+				result.Message += "\n" + line // passing.go
+			} else if m := nextTown.Mystery; m != nil && m.Victim == e.ActorID && nextTown.FoundLine() != "" {
 				result.Message += "\n" + nextTown.foundLineFor(actorID) // News the whole town hears (crime.go).
 			}
 		}
