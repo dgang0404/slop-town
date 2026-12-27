@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -107,6 +108,26 @@ func TestAFightNight(t *testing.T) {
 	}
 	if !entered || !bet || fought < 2 || bets < 3 {
 		t.Fatal("entered", entered, "bet", bet, "fought", fought, "bets", bets, "\n"+said)
+	}
+	knew := 0
+	for _, id := range b.sortedActors() {
+		for _, n := range b.Notebooks[id] {
+			if n.Action != SightBout || n.Reported != 0 {
+				continue
+			}
+			knew++
+			if !slices.ContainsFunc(b.Ring.Bouts, func(x Bout) bool { return x.Winner == n.Subject && x.other(n.Subject) == n.Target && x.Over == n.Tick }) || id == n.Subject || id == n.Target {
+				t.Error("a win nobody had", id, n)
+			}
+			if words := b.observedAct(n, id, player); strings.ContainsAny(words, "{}") || !strings.HasSuffix(words, "at the fights") || !b.worthTelling(n) {
+				t.Error("told as", words)
+			} else if knew == 1 {
+				t.Log("I saw", words)
+			}
+		}
+	}
+	if knew == 0 {
+		t.Error("nobody remembers who won")
 	}
 	for _, f := range b.Fights[min(wanted, len(b.Fights)):] {
 		for _, x := range b.Ring.Bouts {

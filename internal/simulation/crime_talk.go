@@ -25,11 +25,11 @@ const (
 // lawMinds is how many days after a crime telling the law of it still sends them.
 var lawMinds = seededNumber{"law minds a crime", 1, 3}
 
-var crimeTalkIDs = []string{"words-crime_saw_who", "observed-robbery", "observed-pick", "observed-break-in", "observed-demand", "observed-smash", "observed-armed"}
+var crimeTalkIDs = []string{"words-crime_saw_who", "observed-robbery", "observed-pick", "observed-break-in", "observed-demand", "observed-smash", "observed-armed", "observed-bout"}
 
 func crimeSight(a ActionKind) bool {
 	switch a {
-	case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash, SightArmed:
+	case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash, SightArmed, SightBout:
 		return true
 	}
 	return false
@@ -65,6 +65,8 @@ func (b *Town) crimePhrase(fact NotebookEntry, who, me, you, teller string) stri
 		id, line = "observed-demand", "{who} {verb:demand_money} {whom} for money"
 	case SightSmash:
 		id, line = "observed-smash", "{who} {verb:smash_shop} the shop with {whom} at the counter"
+	case SightBout: // brawl_ring.go
+		id, line = "observed-bout", "{who} {verb:win_bout} {whom} at the fights"
 	case SightBreakIn:
 		id, line = "observed-break-in", "{who} {verb:force_door} {whose}"
 	}
@@ -108,7 +110,7 @@ func (b *Town) hearCrime(event Event) {
 	x := event.Payload.Dialogue
 	told := func(teller, hearer string, source uint64) {
 		fact, ok := b.firsthandAt(teller, source)
-		if source == 0 || !ok || !crimeSight(fact.Action) || fact.Action == SightArmed || hearer == fact.Subject || b.distrusts(hearer, teller) ||
+		if source == 0 || !ok || !crimeSight(fact.Action) || fact.Action == SightArmed || fact.Action == SightBout || hearer == fact.Subject || b.distrusts(hearer, teller) ||
 			b.sameGang(hearer, fact.Subject) || b.isFamily(hearer, fact.Subject) {
 			return
 		}

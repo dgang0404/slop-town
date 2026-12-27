@@ -49,6 +49,9 @@ func (b *Town) recordChanges(events []Event) []Event {
 		if n.kind == ActorDied {
 			b.sawDie(event) // brawl_dying.go
 		}
+		if n.kind == boutWon {
+			b.sawBout(event) // brawl_ring.go
+		}
 	}
 	b.notes = nil
 	return events

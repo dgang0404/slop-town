@@ -832,7 +832,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if err := b.validKindnessSighting(owner, e); err != nil {
 					return err
 				}
-			case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash, SightArmed:
+			case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash, SightArmed, SightBout:
 				if err := b.validCrimeSighting(owner, e); err != nil {
 					return err
 				}

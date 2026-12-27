@@ -24,11 +24,12 @@ const (
 	ActionBet       ActionKind = "bet" // Target is who on, Body the sum as typed.
 
 	ringTripKind = "ring"
-	ringPurse    = 10 // The winner has one part in this many of what the losing side bet.
-	ringStops    = 3  // A bout stops at one part in this many of someone's health.
-	ringSoft     = 2  // A blow in a bout does one part in this many of its harm: gloves on, or fists wrapped.
-	ringMost     = 4  // Bouts in a night.
-	ringNamed    = 3  // Wins it takes to have a name for it.
+	boutWon      = "bout_won" // By whoever has it, its Target the one they beat.
+	ringPurse    = 10         // The winner has one part in this many of what the losing side bet.
+	ringStops    = 3          // A bout stops at one part in this many of someone's health.
+	ringSoft     = 2          // A blow in a bout does one part in this many of its harm: gloves on, or fists wrapped.
+	ringMost     = 4          // Bouts in a night.
+	ringNamed    = 3          // Wins it takes to have a name for it.
 )
 
 // Seeded: each draws its own (seeded_number.go).
@@ -300,6 +301,7 @@ func (b *Town) settleBout(i int, winner string, tick int64) {
 		b.Entities[who] = e
 	}
 	if winner != "" {
+		b.note(winner, boutWon, EventPayload{Target: x.other(winner)})
 		if backed > 0 {
 			x.Purse += left // The odd coins too.
 		}
@@ -323,6 +325,20 @@ func (b *Town) settleBout(i int, winner string, tick int64) {
 		if next := b.Ring.Bouts[j]; next.From < tick+2 {
 			next.From = tick + 2
 			b.setBout(j, next)
+		}
+	}
+}
+
+// SightBout is having seen someone win a bout, its Target the one they beat.
+// It's news like any other: told unasked, passed on, and what's said when
+// asked about the winner or the evening (crime_talk.go has its words).
+const SightBout ActionKind = "win_bout"
+
+// sawBout gives those round the ring a memory of who won.
+func (b *Town) sawBout(event Event) {
+	for _, id := range b.sortedActors() {
+		if e := b.Entities[id]; id != event.ActorID && id != event.Payload.Target && e.aware() && b.onRing(e.Placement.Cell) {
+			b.appendSighting(id, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: event.ActorID, Target: event.Payload.Target, Action: SightBout})
 		}
 	}
 }
