@@ -1656,6 +1656,8 @@ INSERT INTO command_hint(prefix, hint) VALUES
     ('help','every command you can type'),
  ('apply for work','ask whoever is in charge here for a job'),
  ('attack','start a fight: people will see, and the law may come'),
+ ('heavy attack','harder to land than an ordinary blow, and does more'),
+ ('defend','guard yourself until your next turn: you are harder to hit'),
  ('shout for help','call out to anyone in earshot'),
  ('go to the toilet','find one and use it'),
  ('activity','take part in what is going on around you'),

@@ -181,6 +181,7 @@ type EventPayload struct {
 	ReliefStarted     bool            `json:",omitempty"`
 	Felt              FeltChange      `json:",omitempty"` // How the speaker's feelings changed because of how this line was received.
 	Expression        string          `json:",omitempty"` // The change in Target's face an onlooker saw.
+	Blow              *Blow           `json:",omitempty"` // An attack by the brawler's rules (brawl.go).
 	Shadow            *ShadowEvidence `json:",omitempty"` // Developer evidence only.
 	Dialogue          Exchange        `json:",omitzero"`
 	Sound             PerceptionKind  `json:",omitempty"`
@@ -571,11 +572,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\nA letter arrives for you."
 			}
 		}
-		interrupted := false
+		interrupted, fought := false, false
 		stopped := func(by, line string) { scene.Interrupted = append(scene.Interrupted, Interruption{by, line}) } // interruption.go
 		overheard := 0
 		for _, e := range events {
 			if e.Kind == "actor_attacked" { // fight.go
+				fought = fought || e.ActorID == actorID || e.Payload.Target == actorID
 				switch {
 				case e.Payload.Target == actorID:
 					interrupted = true
@@ -584,6 +586,14 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					stopped(StoppedByDanger, line)
 				case e.ActorID != actorID && scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target):
 					result.Message += "\n" + nextTown.seenFightMessage(e)
+				}
+			}
+			if e.Kind == "officer_shaken_off" && (e.Payload.Target == actorID || scene.hasTarget(e.ActorID)) { // brawl.go
+				line := nextTown.shakenOffLine(e, actorID)
+				result.Message += "\n" + line
+				if e.Payload.Target == actorID {
+					interrupted = true
+					stopped(StoppedByDanger, line)
 				}
 			}
 			if e.Kind == "actor_arrested" { // arrest.go
@@ -820,6 +830,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		if d := nextTown.Entities[actorID].DateEvidence; d != nil && d.Tick == next.Tick() && d.Saw {
 			result.Message += "\n" + nextTown.dateWords(actorID, "noticed-date", d)
+		}
+		if line := nextTown.StandingInFight(actorID); fought && line != "" {
+			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
 		}
 		if news := nextTown.funeralNews(town, actorID); news != "" {
 			result.Message += "\n" + news // After what was seen (funeral.go).

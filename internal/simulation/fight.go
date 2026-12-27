@@ -82,7 +82,7 @@ func woundWord(hurt int) string {
 func atLeastOne(n int) int { return max(n, 1) }
 
 // attack is one blow at someone within reach.
-func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spatialEffect, *actionFailure) {
+func (b *Town) attack(view Observation, actor SpatialEntity, target string, heavy bool) (spatialEffect, *actionFailure) {
 	them := b.Entities[target]
 	if target == view.ObserverID || them.Kind != Actor {
 		return spatialEffect{}, b.invalidRequest("fail-attack-who", "You can only attack a person.")
@@ -94,6 +94,9 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string) (spa
 	at, there := actor.Placement.Cell, them.Placement.Cell
 	if !view.hasTarget(target) || at.FloorID != there.FloorID || !inReach(at, there) {
 		return spatialEffect{}, b.walkOverFirst(view, target)
+	}
+	if b.brawls() {
+		return b.brawlAttack(view.ObserverID, actor, target, heavy), nil // brawl.go
 	}
 	roll := 1 + int(seededSample(b.Seed, "attack/"+view.ObserverID+"/"+target, uint64(b.now))%20)
 	defence := 8 + (atLeastOne(them.Coordination)+atLeastOne(them.Perception))/4
@@ -152,6 +155,13 @@ func (b *Town) officerSeenMessage(e Event) string {
 // struckMessage is a blow at the player, as they feel it.
 func (b *Town) struckMessage(e Event) string {
 	name := capitalize(b.theName(e.ActorID))
+	if e.Payload.Blow != nil {
+		line := b.blowLine(*e.Payload.Blow, e.ActorID, "you")
+		if e.Payload.Delta > 0 {
+			line += " " + b.yourWound(b.Entities[e.Payload.Target].Hurt)
+		}
+		return line
+	}
 	if e.Payload.Delta == 0 {
 		return b.fillPhrase("fight-missed-you", name+" swings at you and misses.", map[string]string{"Name": name})
 	}
@@ -162,6 +172,13 @@ func (b *Town) struckMessage(e Event) string {
 func (b *Town) seenFightMessage(e Event) string {
 	who, whom := capitalize(b.theName(e.ActorID)), b.theName(e.Payload.Target)
 	vars := map[string]string{"Name": who, "name": whom}
+	if e.Payload.Blow != nil {
+		line := b.blowLine(*e.Payload.Blow, e.ActorID, e.Payload.Target)
+		if e.Payload.Delta > 0 {
+			line += " " + b.woundLine(e.Payload.Target, b.Entities[e.Payload.Target].Hurt)
+		}
+		return line
+	}
 	if e.Payload.Delta == 0 {
 		return b.fillPhrase("fight-seen-miss", who+" swings at "+whom+" and misses.", vars)
 	}
@@ -177,7 +194,12 @@ func (b *Town) struck(event Event) {
 	victim, attacker := event.Payload.Target, event.ActorID
 	e := b.Entities[victim]
 	if event.Payload.Delta > 0 {
-		e.Hurt, e.HurtTick = min(e.Hurt+int(event.Payload.Delta), mostHurt), event.Tick
+		if event.Payload.Blow != nil {
+			b.takeBlow(&e, int(event.Payload.Delta)) // brawl.go
+		} else {
+			e.Hurt = min(e.Hurt+int(event.Payload.Delta), mostHurt)
+		}
+		e.HurtTick = event.Tick
 	}
 	b.irritate(&e, victim, 2)
 	b.Entities[victim] = e
@@ -198,6 +220,9 @@ func (b *Town) struck(event Event) {
 
 // harmRecorded is the wounds a blow did, kept in a sized town.
 func (b *Town) harmRecorded(event Event) int {
+	if event.Payload.Blow != nil && event.Payload.Delta > 0 { // The brawler's health, as the town's wounds.
+		return max(1, int(event.Payload.Delta)*downAt/b.mostHealth())
+	}
 	return int(event.Payload.Delta)
 }
 
@@ -341,6 +366,9 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		return spatialEffect{}, false
 	}
 	if inReach(at, them.Placement.Cell) {
+		if b.brawls() {
+			return act(b.brawlMove(id, foe)), true // brawl.go
+		}
 		return act(Proposal{Action: ActionAttack, Args: ActionArgs{Target: foe}}), true
 	}
 	goal := them.Placement.Cell
@@ -418,6 +446,9 @@ func (b *Town) validFightSighting(owner string, e NotebookEntry) error {
 // validFights checks wounds, the fights remembered and the reactions to them.
 func (b *Town) validFights() error {
 	for id, e := range b.Entities {
+		if err := b.validFighter(id, e); err != nil {
+			return err
+		}
 		if e.Hurt != 0 && (e.Kind != Actor || e.Hurt < 0 || e.Hurt > mostHurt) || e.HurtTick < 0 {
 			return fmt.Errorf("invalid wounds for %q", id)
 		}

@@ -290,6 +290,7 @@ type SpatialEntity struct {
 	CharmTick            int64               `json:",omitempty"` // Last session of charm practice, on town time.
 	Coordination         int                 `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
 	CoordinationPractice int                 `json:",omitempty"` // Sessions of fine work toward the next level.
+	Fighter              *Fighter            `json:",omitempty"` // How they stand in the brawler's fights (brawl.go).
 	Fighting             int                 `json:",omitempty"` // Hidden stat, 1 to 10, in a sized town (master.go).
 	FightingPractice     int                 `json:",omitempty"` // Lessons toward the next level.
 	FightingTick         int64               `json:",omitempty"`

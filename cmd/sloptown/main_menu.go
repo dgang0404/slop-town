@@ -31,6 +31,9 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	kinds := actionKinds(options, scene)
 	quick := func(c menuChoice) menuChoice { c.quick = true; return c }
 	var out []menuChoice
+	if fight := fightMenu(scene, town, options); len(fight) > 0 {
+		out = append(out, quick(opens("Fight", "your blows and your guard: one a turn", fight))) // First, while one's on.
+	}
 	if items := actMenu(scene, town, options, ""); len(items) > 0 {
 		near := opens("What's near me", "everything you can do with the people and things around you", items)
 		near.act = true
@@ -64,6 +67,36 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		out = append(out, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
 	}
 	return append(out, opens("Notes and more", "what you've noted, the calendar, help, and leaving the game", more))
+}
+
+// fightMenu is everything that can be done in a fight, in one place, while the
+// player is in one: blows at whoever they're fighting first, then the rest.
+func fightMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) []menuChoice {
+	if town == nil || !scene.InABrawl(town) {
+		return nil
+	}
+	var theirs, others, rest []menuChoice
+	for _, o := range options {
+		line := sceneCommand(o, scene)
+		c := menuChoice{label: noted(line, scene.WorkBench), value: line}
+		switch o.Action {
+		case simulation.ActionAttack:
+			targets := scene.MatchingTargets(o.Args.Target)
+			if len(targets) == 0 {
+				continue
+			}
+			if town.Fighting(scene.ObserverID, targets[0].Ref) {
+				theirs = append(theirs, c)
+			} else {
+				others = append(others, sureToAttack(c, targets[0].Name))
+			}
+		case simulation.ActionDefend:
+			theirs = append(theirs, c)
+		case simulation.ActionShout, simulation.ActionGoOut, simulation.ActionGoHome:
+			rest = append(rest, c)
+		}
+	}
+	return slices.Concat(theirs, others, rest)
 }
 
 // plotMenu parts what can be done on a plot or a greenhouse bench from the other

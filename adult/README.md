@@ -11,6 +11,7 @@
 | `burlesque` | burlesque and cabaret shows, as a job or an evening out | `grown-up` |
 | `clubs` | grown-up clubs and inns that fit the town's era | `grown-up` |
 | `kink` | agreed limits, safewords, check-ins and aftercare | `grown-up` |
+| `brawler` | street fights by their own rules, for you and the townsfolk alike; a weaker law that can be shaken off | nothing |
 
 Consent holds throughout, in every pack: adults only, and anyone can stop.
 

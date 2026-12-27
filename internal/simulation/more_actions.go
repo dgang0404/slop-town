@@ -41,7 +41,10 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		}
 	}
 	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
-	offer(ActionRun, ActionArgs{})                  // running.go
+	if b.brawls() {
+		offer(ActionDefend, ActionArgs{}) // brawl.go
+	}
+	offer(ActionRun, ActionArgs{}) // running.go
 	offer(ActionRun, ActionArgs{Body: "stop"})
 	for _, t := range view.Targets {
 		if b.Entities[t.Ref].Kind != Actor {
@@ -58,6 +61,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			}
 		}
 		offer(ActionAttack, args)
+		if b.brawls() && b.underAttack(id) {
+			offer(ActionAttack, ActionArgs{Target: t.Ref, Body: heavyBlow}) // Once there's a fight on (brawl.go).
+		}
 	}
 }
 

@@ -845,7 +845,12 @@ func actionCommand(option simulation.ActionOption) string {
 	case simulation.ActionRefuse:
 		return "refuse"
 	case simulation.ActionAttack:
+		if option.Args.Body != "" {
+			return option.Args.Body + " attack " + option.Args.Target
+		}
 		return "attack " + option.Args.Target
+	case simulation.ActionDefend:
+		return "defend"
 	case simulation.ActionArrest:
 		return "arrest " + option.Args.Target
 	case simulation.ActionJoinLaw:
@@ -1257,6 +1262,21 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use arrest NAME.")
 		}
 		return simulation.ActionArrest, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "defend", "block", "guard":
+		// defend (brawl.go).
+		if len(rest) > 0 {
+			return "", args, errors.New("Type defend.")
+		}
+		return simulation.ActionDefend, args, nil
+	case "heavy":
+		// heavy attack NAME, heavy NAME (brawl.go).
+		if len(rest) > 0 && slices.Contains([]string{"attack", "hit", "blow"}, rest[0]) {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use heavy attack NAME.")
+		}
+		return simulation.ActionAttack, simulation.ActionArgs{Target: noun(rest), Body: "heavy"}, nil
 	case "attack", "hit", "fight":
 		// attack NAME, hit NAME, fight NAME (fight.go).
 		if noun(rest) == "" {

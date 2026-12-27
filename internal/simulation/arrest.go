@@ -94,6 +94,9 @@ func (b *Town) pursue(id string, e SpatialEntity, c Callout, tick int64, act fun
 	at, there := e.Placement.Cell, them.Placement.Cell
 	home := b.homeAt(there)
 	if at.FloorID == there.FloorID && inReach(at, there) {
+		if effect, ok := b.lawsMove(id, e, c, act); ok {
+			return effect, true // Not come quietly (brawl.go).
+		}
 		return b.arrest(id, e, c), true
 	}
 	if home != nil && at == home.Outside {

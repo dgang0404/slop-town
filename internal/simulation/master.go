@@ -71,6 +71,9 @@ func (b *Town) giveFighting() {
 			if LevelName(b.Difficulty) == Easy {
 				e.Fighting = 2
 			}
+			if b.brawls() {
+				e.Fighting = b.number(brawlerStarts) // brawl.go
+			}
 		case slices.Contains(law, id):
 			e.Fighting = 5 + int(seededSample(b.Seed, "fighting/"+id, 0)%2) // Their training: 5 or 6.
 		default:

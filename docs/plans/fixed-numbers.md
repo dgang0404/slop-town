@@ -18,6 +18,12 @@ Every stat, trait and feeling runs on one scale, and its named steps (introverte
 
 `maxAffection`, `roughBackLevel`, `roughFoulLevel`, `likedLevel`, `trustedLevel`, `maxCharm`, `smoothingLevel`, `firstImpressionLvl`, `charmBold`, `charmTimid`, `maxCoordination`, `middleCoordination`, `deftLevel`, `stealthPerLevel`, `maxEmotionalEndurance`, `maxIntellect`, `thoughtfulLevel`, `quickLearnerLevel`, `recipeBookLevel`, `maxPerception`, `keenEarsLevel`, `sharpEyesLevel`, `maxOutgoing`, `introvertedLevel`, `outgoingLevel`, `middleOutgoing`, `maxStrength`, `maxStat`, `maxFighting`, `teachFrom`, `fitForLaw`, `handNeed`, `showSkill`, `learnedLevel`, `traitMiddle`, `focusedLevel`, `calmLevel`, `maxMood`, `moodShown`, `moodBluntBelow`, `moodSoftFrom`, `moodAnxiousAt`, `maxFeeling`, `maxFelt`, `keptFrom`, `maxValue`, `heldValue`, `strongNeed`, `maxDrawn`, `drawnAskFloor`, `drawnAskCeil`, `talkOverLevel`, `bugSkillMost`, `bugLoveAt`, `bugCreepAt`, `bugQuickEye`, `sleepWorst`, `sleepBest`, `fatigueLimit`, `downAt`, `mostHurt`, `admiration`, `hardship`, `control`, `fault`, `extremes`, `flare`, `denial`, `shadowCount`, `Unsatisfactory`, `Satisfactory`, `BeyondSatisfactory`, `mishap`, `poor`, `partial`, `sound`, `fine`, `denseBatch`, `plainBatch`, `goodBatch`, `excellentBatch`
 
+## Structural: the brawler's battle rules
+
+The rules of a fight, agreed in the plan ([mods](mods.md), "Shared battle rules") and the same for everyone in every town, as the squares of a board are. What varies by the seed is the people: their hands, eyes, strength and practice, and the roll.
+
+`brawlHealth`, `heavyHarder`, `guardAdds`, `flankAdds`, `glanceWithin`, `doubleFrom`.
+
 ## Structural: the size of one step
 
 One step of trust, liking or practice, and what counts as a bigger one. How often a step comes, and how long it lasts, is seeded.
