@@ -355,6 +355,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	b.stopToTalk(primary, clock.Tick())                    // Someone spoken to stops a while (talk_pause.go).
 	b.keepGreetings(clock.Tick())                          // Hello again only once apart a while (talk_acts.go).
 	faces := b.noticeRegulars(primary.Scope, clock.Tick()) // Faces seen at the same place (regulars.go).
+	b.noteWhoIsWhere(primary.Scope, clock.Tick())          // seen_where.go
 	if clock.Tick() == 1 || townDay(clock.Tick()) != townDay(clock.Tick()-1) {
 		b.fadeDrawn(clock.Tick())
 		b.gangDay(townDay(clock.Tick())) // brawl_join.go

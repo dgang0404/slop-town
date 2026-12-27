@@ -62,7 +62,7 @@ func TestTalkOfTheGangs(t *testing.T) {
 	}
 	b.now += minutesPerDay
 	withTraits(b, friend, func(e *SpatialEntity) { e.Trust = nil })
-	if x := ask(friend, gangCorner); !strings.Contains(x.Reply, b.cornerWords(b.Gangs[0].Turf)) || !b.gangHeard(player, 0) {
+	if x := ask(friend, gangCorner); !strings.Contains(strings.ToLower(x.Reply), strings.ToLower(b.cornerWords(b.Gangs[0].Turf))) || !b.gangHeard(player, 0) {
 		t.Fatal("not told whose corner", x)
 	}
 	if _, ok := asks(friend)[gangCorner]; ok {

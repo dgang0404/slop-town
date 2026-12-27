@@ -64,7 +64,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 12.6 | The rest of the missing places | 🟡 Pending | the arcade, allotments and a few more are built; most of the two lists isn't |
 | 12.6a | Supply chains and money | ✅ Completed | selling what you make waits for materials (step 13) |
 | 12.7 | Townsfolk going out in their free time | ✅ Completed | the inn and village hall join when they are built (12.6) |
-| 12.8 | Base-game gaps: more sports, waiting, who was seen where, secrets | 🟡 Pending | the sports as turn-based games, and light notes of who was seen where; waiting and secrets are built |
+| 12.8 | Base-game gaps: more sports, waiting, who was seen where, secrets | 🟡 Pending | the sports as turn-based games; waiting, secrets and notes of who was seen where are built |
 | 13 | Shared systems for mods | ⬜ Not started |  |
 | 13a | Packs that fit together, on the new-game screen | ⬜ Not started | what a pack needs, what two packs open up, clashes, bundles |
 | 14 | Hobbies, second part: in the new places | ⬜ Not started |  |

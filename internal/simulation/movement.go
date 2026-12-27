@@ -696,6 +696,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if known := b.favouriteKnown(view.ObserverID, args.Target); known != "" {
 			finding += " " + known
 		}
+		if known := b.seenKnown(view.ObserverID, args.Target); known != "" {
+			finding += " " + known // seen_where.go
+		}
 		if known := b.gangKnown(view.ObserverID, args.Target); known != "" {
 			finding += " " + known // gang_talk.go
 		}

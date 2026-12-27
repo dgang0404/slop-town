@@ -862,6 +862,15 @@ Three weeks on seed 7:
 
 **Answered (owner, 24 December 2026, by the question tool): yes, light notes.** Each person keeps a short note of who they saw at each place that day, forgotten after a few days; when friends compare, matching accounts build trust and a mismatch raises doubt. The same for the player, in what they've seen. Next: what people see of each other where they meet, such as who was at the café this morning. That's needed before trust can grow between friends. It's for the owner to decide, because it adds a note for each person seen, each day.
 
+**Built, 27 December 2026** (`seen_where.go`).
+- **The notes.** Every 15 minutes, anyone in a shop, café or other place of business notes the people they know whom they see there, and from when until when. At most twelve notes each, forgotten after a seeded two to four days. Someone at their own work isn't noted, nor anyone on the street. The player keeps them too, and a close look at somebody says where they were last seen.
+- **Comparing.** Under Tell, or between townsfolk on their own: "I saw Kai at the library this morning." If the other saw them there at that time, each trusts the other a step more. Once a day for each pair.
+- **A false place.** The player can name another place, under Lie; a townsperson does on a day their denying side shows. Whoever saw that person elsewhere at the time says so and trusts the teller less. Anyone else believes it, and can find it out later like any lie. A true note never contradicts another.
+- **Asked about someone**, people now say where they last saw them.
+- **Not built:** a townsperson telling the player a note unasked, and doubt between two things only heard.
+
+`TestWhoWasSeenWhere` (seed 42).
+
 Printouts: town-28-talking was recorded again: one of the family chats again sooner, so Noah Kim is already beside the player when the script asks to talk to him. All the others replay unchanged, and the smoke hash is unchanged.
 
 Checks: the full suite found 17 tests failing. In 16 of them, a save with a game in it wouldn't restore, because the save checker didn't know the new notes; it now checks that a game note names other people and not the owner. The other, `TestTownsfolkMakeSmallTalk`, now allows a second chat within the gap when it's “Did you see that?”. All 17 pass when rerun on their own, and every other package passed. The next full run comes with the next step.

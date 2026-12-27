@@ -390,6 +390,7 @@ type SpatialEntity struct {
 	SmallTalked          map[string]int64    `json:",omitempty"` // The tick of this townsperson's last small talk with each other (small_talk.go).
 	SeenDays             map[string]int      `json:",omitempty"` // Days they've shared a place with each townsperson (regulars.go).
 	SeenLast             map[string]int64    `json:",omitempty"` // The last such day.
+	Seen                 []SeenNote          `json:",omitempty"` // Whom they saw at which place, the last few days (seen_where.go).
 	Together             map[string]int      `json:",omitempty"` // Minutes near each person today, or -1 once today's trust is taken (trust_earned.go).
 	TogetherOn           int64               `json:",omitempty"` // The day those minutes are for.
 	SecondOutDay         int64               `json:",omitempty"` // The day they last went out a second time (days_off.go).
@@ -1362,6 +1363,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validRegulars(id, e); err != nil { // regulars.go
+			return err
+		}
+		if err := b.validSeen(id, e); err != nil { // seen_where.go
 			return err
 		}
 		if err := b.validTogether(id, e); err != nil { // trust_earned.go

@@ -162,6 +162,9 @@ func (b *Town) answerAboutOrDeny(listener, asker, about string) (string, uint64,
 	if !worth {
 		// Only seen about: someone sitting down is nothing to tell of them.
 		words, source = b.fillPhrase("reply-ask-about-seen", "Not much. I've seen "+b.pronounObject(about)+" about.", map[string]string{"them": b.pronounObject(about), "key": listener + "/" + about}), 0
+		if said := b.seenAbout(listener, about); said != "" {
+			words = said // And where (seen_where.go).
+		}
 	}
 	if b.tellsAbout(listener, asker, about) {
 		return words, source, false
