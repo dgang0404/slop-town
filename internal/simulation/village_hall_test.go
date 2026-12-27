@@ -20,6 +20,9 @@ func TestTheVillageHall(t *testing.T) {
 	if hall == nil {
 		t.Fatal("no village hall")
 	}
+	if !addedApart(villageHallKind) {
+		t.Error("the street's draw could put a second hall up, or start the player there")
+	}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
