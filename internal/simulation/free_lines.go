@@ -159,6 +159,9 @@ func (b *Town) freeLine(view Observation, listener string, line SpeechLine, said
 	if b.FreeLinesLeft(speaker) <= 0 {
 		return spatialEffect{}, b.actionFail("line_unavailable", "fail-no-free-line", "You've no words of your own left in you today; choose a line instead.")
 	}
+	if !b.mayType(said) { // typed_words.go; before it's said, and it doesn't use the line up.
+		return spatialEffect{}, b.actionFail("line_unavailable", "fail-typed-swear", "This town keeps its talk clean, so that can't be said. Try it another way; you still have your line.")
+	}
 	if !b.canTalk(view, listener) || b.famished(speaker) {
 		return spatialEffect{}, b.lineUnavailable()
 	}
