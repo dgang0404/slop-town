@@ -51,6 +51,8 @@
     "brawl-gang-yes": "{Name} looks you over, and makes room. You're one of them now.",
     "brawl-grab": "You snatch up {thing}.",
     "brawl-grab-seen": "{Name} snatches up {thing}.",
+    "brawl-gym-bag": "You pay {name} {amount}. There's nothing left they can show you, but the bag's as heavy as ever.",
+    "brawl-gym-session": "You pay {name} {amount}. “Hands up. Higher. Again.” By the end of it the bag's swinging, and so are you.",
     "brawl-hand-broke": "What was {thing} comes apart in {whose} hand.",
     "brawl-hand-swung": "There's {thing} in {whose} hand.",
     "brawl-land": "You come down, and your heels find the ground.",
@@ -185,6 +187,10 @@
     "fail-gang-who": "Ask a person.",
     "fail-grab-had": "There's nothing else within reach.",
     "fail-grab-peace": "You're not in a fight, so there's nothing to snatch up.",
+    "fail-gym-again": "“That's enough for one day,” says {name}. “Let it settle.”",
+    "fail-gym-child": "{Name} shakes their head. “Come back when you're grown.”",
+    "fail-gym-hurt": "“Not like that,” says {name}. “Come back when you've healed.”",
+    "fail-gym-poor": "A session is {amount}, and you haven't that much on you.",
     "fail-land": "You're on the ground already.",
     "fail-lean-alone": "You'd need a few people behind you for that to mean anything.",
     "fail-lean-empty": "There's nothing in the till worth asking for.",
@@ -324,5 +330,17 @@
     "words-spell_you_ice": "You throw a spear of ice at {whom}.|The air snaps cold, and a splinter of ice goes at {whom}.|Frost runs to your fingertips and leaves them for {whom}.",
     "words-spell_you_slop": "You fling a wobbling fistful of slop at {whom}.|Slop slides off your arm and flies at {whom}.|You wind up and let go of a long rope of slop at {whom}.",
     "words-spell_you_water": "You pull the wet out of the air and hurl it at {whom}.|A fist of water arcs from you to {whom}.|You swing an arm, and a wave goes at {whom}."
+  },
+  "businesses": {
+    "mode": "add",
+    "entries": [
+      {
+        "id": "boxing-gym",
+        "name": "boxing gym",
+        "job": "boxing trainer",
+        "opens": 13,
+        "closes": 22
+      }
+    ]
   }
 }

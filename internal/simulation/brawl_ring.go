@@ -8,8 +8,9 @@ import (
 )
 
 // Fight nights, with the brawler's pack (docs/plans/mods.md, "Fight clubs and
-// boxing"). One evening a week there are bouts at a gang's place, or a corner
-// where there's no gang: two between townsfolk, and more for anyone who puts
+// boxing"). One evening a week there are bouts at the
+// boxing gym (brawl_gym.go), or with none at a gang's place, or a corner
+// where there's no gang either: two between townsfolk, and more for anyone who puts
 // their name down, the player included. A bout is agreed, so it's fought with
 // the same blows as any fight and nobody thinks the worse of anyone, and the
 // law isn't called. It stops when one of them is badly hurt, gives in or
@@ -140,7 +141,9 @@ func (b *Town) setBout(i int, x Bout) {
 // someone near their own strength.
 func (b *Town) drawUpRing(day, tick int64) {
 	turf := ""
-	if len(b.Gangs) > 0 {
+	if z := b.gym(); z != nil {
+		turf = z.FloorID // brawl_gym.go
+	} else if len(b.Gangs) > 0 {
 		turf = b.Gangs[seededSample(b.Seed, "ring/gang", uint64(day))%uint64(len(b.Gangs))].Turf
 	} else if turfs := b.gangTurfs(); len(turfs) > 0 {
 		turf = turfs[0]
@@ -465,7 +468,7 @@ func (b *Town) goesToRing(id string, day int64) bool {
 	if slices.ContainsFunc(b.Ring.Bouts, func(x Bout) bool { return x.has(id) && x.Over == 0 }) {
 		return true
 	}
-	return !b.isOfficer(id) && (b.gangOf(id) >= 0 && b.Gangs[b.gangOf(id)].Turf == b.Ring.Turf ||
+	return !b.isOfficer(id) && (b.gangOf(id) >= 0 && b.Gangs[b.gangOf(id)].Turf == b.Ring.Turf || b.gymRegular(id) ||
 		b.chance("ring/watches/"+id, uint64(day), 100, int64(b.numberOf(id, ringDraws))))
 }
 

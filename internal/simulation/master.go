@@ -75,6 +75,8 @@ func (b *Town) giveFighting() {
 			if b.brawls() {
 				e.Fighting = b.number(brawlerStarts) // brawl.go
 			}
+		case b.gym() != nil && b.gym().Worker == id:
+			e.Fighting = b.number(gymTrainer) // brawl_gym.go
 		case slices.Contains(law, id):
 			e.Fighting = 5 + int(seededSample(b.Seed, "fighting/"+id, 0)%2) // Their training: 5 or 6.
 		default:
@@ -139,6 +141,9 @@ func (b *Town) planTrain(view Observation, p Proposal, actor SpatialEntity) (spa
 	}
 	day := townDay(b.now)
 	if p.Args.Target == "" {
+		if b.atGym(view.ObserverID) {
+			return b.planSession(view.ObserverID, actor) // brawl_gym.go
+		}
 		if b.atHome(actor.Placement.Cell) || b.businessAt(actor.Placement.Cell) != nil {
 			return spatialEffect{}, b.actionUnavailable("fail-forms-room", "There isn't room here. Forms want the street.")
 		}
@@ -161,6 +166,9 @@ func (b *Town) planTrain(view Observation, p Proposal, actor SpatialEntity) (spa
 	}
 	if !b.canTalk(view, target) {
 		return spatialEffect{}, b.walkOverFirst(view, target)
+	}
+	if z := b.gym(); z != nil && target == z.Worker && b.atGym(view.ObserverID) {
+		return b.planSession(view.ObserverID, actor)
 	}
 	if b.joinLawOn() && slices.Contains(b.Sworn, view.ObserverID) && slices.Contains(staffOf(b.station()), target) {
 		return b.drill(view, actor, target) // join_law.go

@@ -15,6 +15,7 @@ func TestAFightNight(t *testing.T) {
 	c, submit, _ := brawlTown(t)
 	b := c.town
 	day := townDay(c.clock.Tick())
+	c.clock.tick = tickAt(day, 14*60) // The gym's open by then (brawl_gym.go).
 	b.now = c.clock.Tick()
 	b.drawUpRing(day, c.clock.Tick()-c.town.ClockMinute(c.clock.Tick())+int64(b.number(ringStarts))-100)
 	if b.Ring == nil || b.validRing() != nil {
@@ -44,24 +45,8 @@ func TestAFightNight(t *testing.T) {
 		})
 		moveTo(b, id, Placement{Cell: spot})
 	}
-	purse := func() (all int64) {
-		for _, id := range come {
-			all += c.town.Entities[id].Money
-		}
-		return all
-	}
-	before, wanted := purse(), len(b.Fights)
+	wanted := len(b.Fights)
 	said, bet, entered := "", false, false
-	staked := func() (all int64) {
-		for _, x := range c.town.Ring.Bouts {
-			if x.Over == 0 {
-				for _, s := range x.Stakes {
-					all += s.Sum
-				}
-			}
-		}
-		return all
-	}
 	for turn := 0; turn < 260 && c.town.ringOn(c.clock.Tick()); turn++ {
 		b := c.town
 		var r Result
@@ -91,8 +76,14 @@ func TestAFightNight(t *testing.T) {
 		if err := c.town.validRing(); err != nil {
 			t.Fatal(err)
 		}
-		if got := purse() + staked(); turn < 100 && got > before {
-			t.Fatal("money from nowhere", before, got, c.town.Ring)
+		for _, x := range c.town.Ring.Bouts { // Every coin staked is paid out, and no more.
+			put, paid := int64(0), x.Purse
+			for _, s := range x.Stakes {
+				put, paid = put+s.Sum, paid+s.Won
+			}
+			if x.Over > 0 && put != paid {
+				t.Fatal("money from nowhere", put, paid, x)
+			}
 		}
 	}
 	b = c.town

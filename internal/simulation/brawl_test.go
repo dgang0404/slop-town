@@ -18,13 +18,14 @@ func brawlPack(t *testing.T) *TownContent {
 		t.Fatal(err)
 	}
 	var lists struct {
-		Themes []string
-		Lines  map[string]string
+		Themes     []string
+		Lines      map[string]string
+		Businesses *ListEdit[BusinessKind]
 	}
 	if err := json.Unmarshal(data, &lists); err != nil {
 		t.Fatal(err)
 	}
-	c, err := ComposeContent([]Pack{{Ref: PackRef{"brawler", 1}, Themes: lists.Themes, Lines: lists.Lines}})
+	c, err := ComposeContent([]Pack{{Ref: PackRef{"brawler", 1}, Themes: lists.Themes, Lines: lists.Lines, Businesses: lists.Businesses}})
 	if err != nil {
 		t.Fatal(err)
 	}

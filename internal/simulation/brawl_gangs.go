@@ -50,7 +50,7 @@ type Gang struct {
 func (b *Town) gangTurfs() []string {
 	var turfs, corners []string
 	for i := range b.Businesses {
-		if bz := &b.Businesses[i]; !bz.Shut && !b.notShop(bz) && b.outdoors(bz.Outside) {
+		if bz := &b.Businesses[i]; !bz.Shut && bz.Kind != gymKind && !b.notShop(bz) && b.outdoors(bz.Outside) {
 			if b.turfIndoors(bz.FloorID) {
 				turfs = append(turfs, bz.FloorID)
 			} else {
@@ -107,7 +107,7 @@ func (b *Town) formGangs() {
 // evening, rather than a corner.
 func (b *Town) turfIndoors(turf string) bool {
 	bz := b.businessOn(turf)
-	return bz != nil && slices.Contains(tableKinds, bz.Kind) && b.kindOf(bz).Closes*60 >= tripFrom+tripSpread
+	return bz != nil && (slices.Contains(tableKinds, bz.Kind) || bz.Kind == gymKind) && b.kindOf(bz).Closes*60 >= tripFrom+tripSpread
 }
 
 // onTurf reports whether a square is a gang's ground: in their place, or by

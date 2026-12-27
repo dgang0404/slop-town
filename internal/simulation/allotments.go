@@ -36,7 +36,7 @@ func (b *Town) addOwnPlots(chosen int, kinds []BusinessKind, free []int) error {
 			return err
 		}
 	}
-	return nil
+	return b.addGym(chosen, kinds, free[min(len(added), len(free)):]) // brawl_gym.go
 }
 
 func (b *Town) addOwnPlot(kind string, chosen int, kinds []BusinessKind, free []int) error {

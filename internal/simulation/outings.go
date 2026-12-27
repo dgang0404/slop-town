@@ -162,6 +162,10 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // To see someone they're drawn to (heart_call.go).
 	}
 	e = b.Entities[id]
+	if effect, ok := b.gymTurn(id, e, tick, act); ok {
+		return effect // At the gym (brawl_gym.go).
+	}
+	e = b.Entities[id]
 	if effect, ok := b.turfTurn(id, e, tick, act); ok {
 		return effect // With their gang (brawl_gangs.go).
 	}

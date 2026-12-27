@@ -19,6 +19,7 @@ An adults-only pack. It switches on the brawler's fights, for the player and the
 - Mind your pockets: a few people in town are after them. `pickpocket NAME` tries somebody else's.
 - `rob NAME` goes through the pockets of someone who's down. It can happen to you too.
 - From hard up, a fight can kill. Someone badly hurt needs the hospital within the hour or so: `care help to hospital` beside them, or `shout for help`. If you die, there's a funeral, and you carry on as somebody else who lives there: `carry on as NAME`.
+- A boxing gym in any town bigger than a village: `train` there for a small fee, and fight nights once a week.
 - The law can be shaken off, run from or beaten.
 
 Check it with `go run ./cmd/packcheck` from the game folder, after the pack is linked into `mods/`.
