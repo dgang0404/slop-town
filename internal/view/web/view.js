@@ -618,8 +618,8 @@ function draw(view) {
   clock.textContent = [view.clock, view.time_of_day, view.weather].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
   const you = view.about_you || {};
-  el("you").textContent = [[you.name, you.age].filter(Boolean).join(", "), you.today ? "your birthday today" : you.birthday && "birthday " + you.birthday, you.address].filter(Boolean).join(" · ");
-  el("you").hidden = !el("you").textContent;
+  el("about-you").textContent = [[you.name, you.age].filter(Boolean).join(", "), you.today ? "your birthday today" : you.birthday && "birthday " + you.birthday, you.address].filter(Boolean).join(" · ");
+  el("about-you").hidden = !el("about-you").textContent;
   land = {setting: view.setting || "", climate: view.climate || "", season: view.season || ""};
   const ground = groundOf(view.place);
   ownFigure = view.figure || 0;

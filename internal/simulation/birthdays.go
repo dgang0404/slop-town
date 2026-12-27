@@ -81,7 +81,7 @@ type AboutYou struct {
 }
 
 func (b *Town) aboutYou(id string, tick int64) AboutYou {
-	you := AboutYou{Name: b.Entities[id].Name, Age: b.Age(id, tick), Address: b.homeAddress(id)}
+	you := AboutYou{Name: b.calledName(id), Age: b.Age(id, tick), Address: b.homeAddress(id)}
 	if you.Name == "player" { // Nobody's given them a name.
 		you.Name = ""
 	}

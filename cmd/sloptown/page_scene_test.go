@@ -26,6 +26,9 @@ func TestThePageKeepsItsMenuAndThings(t *testing.T) {
 		}
 		src := mapSource{scope: scope, player: player, scene: &scene, town: c.Town, turns: new(int64), read: &mapRead{}}
 		got, err := src.Scene()
+		if got.You != scene.You || got.You.Name == "" || got.You.Age == 0 || got.You.Birthday == "" || got.Self.Weather != scene.Self.Weather {
+			t.Errorf("%s: the page's top line: %+v, not %+v", level, got.You, scene.You)
+		}
 		if err != nil || got.QuickCommands != menu || len(got.Things) != len(scene.Things) || len(got.People) != len(scene.People) {
 			t.Error(level, err, got.QuickCommands, len(got.Things), len(scene.Things))
 		}

@@ -115,6 +115,7 @@ func (m mapSource) Scene() (simulation.Scene, error) {
 		obs.Text = m.clock.words(m.scene.Text) // As the terminal tells it, with the details that go with it.
 	}
 	return simulation.Scene{Observation: obs, Details: m.scene.Details, Clock: m.clock.words(m.scene.Clock), TimeOfDay: m.scene.TimeOfDay, Game: b.SeatedGame(m.player),
+		Self: simulation.ObserverDetail{Weather: m.scene.Self.Weather}, You: m.scene.You, // The top line of the page.
 		Things: b.Collection(m.player), QuickCommands: simulation.QuickCommands(b.Difficulty)}, err
 }
 
