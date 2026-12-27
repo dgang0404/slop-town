@@ -384,6 +384,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.danced(*event)          // hall_dance.go
 	b.swam(*event)            // swimming.go
 	b.stargazed(*event)       // night_sky.go
+	b.firesideTurned(*event)  // fireside.go
 	b.classTaken(*event)      // hall_class.go
 	b.takenAway(*event)       // arrest.go
 	b.carried(*event)         // laying_out.go
@@ -711,7 +712,7 @@ func (b *Town) recordWitnesses(event Event) {
 			return // Only topping the board is worth a look.
 		}
 		entry.Action = SightCabinetBest // job_cabinet.go
-	case racedKind, dancedKind, swamKind, stargazedKind:
+	case racedKind, dancedKind, swamKind, stargazedKind, firesideKind:
 		b.noteOuting(event) // outing_news.go
 		return
 	case "actor_hid":
@@ -1023,7 +1024,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				introduced[e.Subject] = true
 			case ActionGoOut, ActionGoHome, ActionMove:
 				// Checked by validClueNote.
-			case SightRace, SightDive, SightFlop, SightDancing, SightRareSky:
+			case SightRace, SightDive, SightFlop, SightDancing, SightRareSky, SightStory, SightSong:
 				if err := b.validOutingSeen(e); err != nil {
 					return err
 				}

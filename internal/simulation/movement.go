@@ -404,6 +404,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			}
 		}
 		return b.planGift(view.ObserverID, actor, args.Target, args.Container) // presents.go
+	case ActionStory, ActionSong:
+		if args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-fire", "Stories and songs are for the inn, by the fire, of an evening.")
+		}
+		return b.planFireside(view.ObserverID, actor, p.Action) // fireside.go
 	case ActionStargaze:
 		if args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Target != "" && !validID(args.Target) {
 			return spatialEffect{}, b.invalidRequest("fail-stars", "There's no telescope to look through here just now.")

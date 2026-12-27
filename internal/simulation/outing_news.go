@@ -7,8 +7,8 @@ import (
 )
 
 // News from a day or an evening out (docs/plans/pastimes.md). A race at the
-// baths, a dive that went well or didn't, a dance, and something rare through
-// the telescope are seen by whoever's there, and worth telling to somebody who
+// baths, a dive that went well or didn't, a dance, something rare through
+// the telescope, and a good story or song at the inn are seen by whoever's there, and worth telling to somebody who
 // wasn't, by the rules for all news (worth_telling.go). It's written down once
 // an evening for the same two people, so two who dance all night are one piece
 // of news. Nobody's own doings are their news about themselves.
@@ -18,6 +18,8 @@ const (
 	SightFlop    ActionKind = "dived_badly"  // Subject didn't.
 	SightDancing ActionKind = "danced_with"  // Subject and Target.
 	SightRareSky ActionKind = "saw_rare_sky" // Subject found Sky through the telescope.
+	SightStory   ActionKind = "told_story"   // Subject told a good one by the inn's fire (fireside.go),
+	SightSong    ActionKind = "sang_song"    // or sang one.
 )
 
 var outingNewsIDs = []string{"observed-race", "observed-dive", "observed-flop", "observed-dancing", "observed-rare-sky"}
@@ -29,6 +31,8 @@ var outingLines = map[ActionKind][2]string{
 	SightFlop:    {"observed-flop", "{who} dive in stomach first"},
 	SightDancing: {"observed-dancing", "{who} dancing with {other}"},
 	SightRareSky: {"observed-rare-sky", "{who} find {thing} through the telescope"},
+	SightStory:   {"observed-fireside-story", "{who} hold the whole inn still with a story"},
+	SightSong:    {"observed-fireside-song", "{who} sing at the inn, and sing well"},
 }
 
 func outingSight(a ActionKind) bool { return outingLines[a][0] != "" }
@@ -59,6 +63,14 @@ func outingSeen(event Event) (NotebookEntry, bool) {
 			return entry, false
 		}
 		entry.Action, entry.Sky = SightRareSky, s.key
+	case firesideKind:
+		if p.Verdict != fireWell {
+			return entry, false // One that fell flat is nobody's news.
+		}
+		entry.Action = SightStory
+		if ActionKind(p.Body) == ActionSong {
+			entry.Action = SightSong
+		}
 	default:
 		return entry, false
 	}
