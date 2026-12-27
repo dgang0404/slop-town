@@ -20,7 +20,7 @@ const (
 func (b *Town) teamWindow(viewer string) *GameBoard {
 	if g := teamOf(viewer, b.Football, b.OtherFootball); g != nil && g.Phase == "play" {
 		side := g.sideOf(viewer)
-		board := b.teamSeats("The football pitch", viewer, g.Sides, g.Ball)
+		board := b.teamSeats("football", "The football pitch", viewer, g.Sides, g.Ball)
 		board.Rows = append(board.Rows, ". . . [ ] . . .")
 		board.Rows = append(board.Rows, teamRows(g.Sides[1-side], viewer, g.Ball, markThem)...)
 		board.Rows = append(board.Rows, "- - - - - - - -")
@@ -47,7 +47,7 @@ func (b *Town) teamWindow(viewer string) *GameBoard {
 				at++
 			}
 		}
-		board := b.teamSeats("The cricket pitch", viewer, g.Sides, g.Striker)
+		board := b.teamSeats("cricket", "The cricket pitch", viewer, g.Sides, g.Striker)
 		board.Rows = []string{
 			". . . ! . . .",
 			". " + field[0] + " . " + mark(g.Striker) + " . " + field[1] + " .",
@@ -64,8 +64,8 @@ func (b *Town) teamWindow(viewer string) *GameBoard {
 
 var teamKey = markYou + " you · " + markMate + " your side · " + markThem + " theirs · " + markBall + " the ball"
 
-func (b *Town) teamSeats(title, viewer string, sides [2][]string, has string) *GameBoard {
-	board := &GameBoard{Game: "sport", Title: title}
+func (b *Town) teamSeats(sport, title, viewer string, sides [2][]string, has string) *GameBoard {
+	board := &GameBoard{Game: "sport", Sport: sport, Title: title}
 	for _, id := range slices.Concat(sides[0], sides[1]) {
 		board.Seats = append(board.Seats, GameSeat{Name: b.theName(id), You: id == viewer, Turn: id == has})
 	}

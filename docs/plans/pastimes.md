@@ -347,7 +347,7 @@ Each is one branch with its own tests. The rules are tested like the card games:
   - **The jobs' games** have pieces (`JobBoard`, `internal/simulation/job_board.go`): a rack of pigeonholes, a street map with the way walked so far, a gauge with the right part marked, pictures of the places to look. Each says in a sentence or two how it's played. On easy, the gauge's buttons say where each would leave it.
   - A job's game used to stop the page drawing at all, since it has no seats; it doesn't now.
   - Checked in headless Chrome: all nine job games played to the end by pressing the drawings, in a real town; chess, draughts, euchre, dominoes and bingo drawn, and a chess move and a card sent, from boards made up for the check.
-  - **Next:** the sports' pitches and courts are still drawn in letters.
+  - **Sports** are drawn on their own ground, grass, boards, clay or paving, with the players, the ball, the net or the goals where the game has them; darts and archery have a proper board and target. Every sport's board was drawn on one sheet and looked at.
 - **The simulation stays out of it.** The game's state is already an observation (hands, board, scores) that the character can see. The window only draws that observation, as the map draws the street (`cmd/sloptown` and the client, not `internal/simulation`).
 
 ## Talking while you play (owner, 15 December 2026)

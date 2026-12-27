@@ -36,7 +36,7 @@ func (b *Town) sportWindow(viewer string) *GameBoard {
 	if g.Players[1] == viewer {
 		me = 1
 	}
-	board := &GameBoard{Game: "sport", Title: sportTitles[g.Name]}
+	board := &GameBoard{Game: "sport", Sport: g.Name, Title: sportTitles[g.Name]}
 	for i, id := range g.Players {
 		if id != "" {
 			board.Seats = append(board.Seats, GameSeat{Name: b.theName(id), You: id == viewer, Turn: i == g.Turn})

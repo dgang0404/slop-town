@@ -51,6 +51,7 @@ export function gameParts(game, tree, play, again) {
     if (game.hand?.length) parts.push(cards("Your hand", game.hand, items, play, used));
   }
   if (game.game === "bingo") parts.push(bingo(game));
+  else if (game.game === "sport" && game.rows?.length) parts.push(sport(game));
   else if (game.rows?.length && !["chess", "draughts"].includes(game.game)) {
     const pre = make("pre", "", game.rows.join("\n"));
     pre.setAttribute("aria-label", "How the game stands");
@@ -201,6 +202,76 @@ function board(game, play, again) {
   if (moves.length) parts.push(make("p", "game-note", chosen ? "Now press where it goes." : "Your turn: press one of your pieces, then where it goes."));
   if (game.last) parts.push(make("p", "game-note", "Last move: " + game.last + "."));
   return parts;
+}
+
+// ---- Sports ----
+
+// The simulation lays a sport out as the terminal shows it: a square a mark,
+// with the score and the rest in words below. Here each mark is drawn where it
+// stands, on that sport's own ground.
+const grounds = {basketball: "boards", badminton: "boards", volleyball: "boards", squash: "boards", netball: "boards", skittles: "boards", tennis: "clay",
+  hopscotch: "paving", marbles: "paving", skipping: "paving", tag: "paving", "hide-and-seek": "paving"};
+const marks = {".": "", "@": "you", "&": "them", "+": "mate", "o": "ball", "=": "net", "-": "chalk", "|": "post", "!": "pin", "(": "hoop left", ")": "hoop right", "[": "goal left", "]": "goal right", "?": "hidden"};
+const markOf = token => token in marks || /^([@&+]o|\d+|\[\w+\])$/.test(token);
+
+function sport(game) {
+  const block = make("div", "sport"), drawn = [], words = [];
+  for (const row of game.rows) {
+    const cells = row.trim().split(/\s+/), known = cells.filter(markOf).length;
+    if (markOf(cells[0]) && known >= 3 && known >= cells.length - 1) drawn.push(row); else words.push(row);
+  }
+  if (game.sport === "darts" || game.sport === "archery") block.append(target(game.sport));
+  else if (drawn.length) block.append(ground(game.sport, drawn));
+  const names = {"@": "You", "&": (game.seats || []).length === 2 ? game.seats.find(s => !s.you)?.name : "The other side", "+": "Your side", "?": "Where they might be"};
+  const key = make("div", "sport-key"), all = drawn.join(" ");
+  if (!["darts", "archery"].includes(game.sport)) for (const [mark, name] of Object.entries(names)) {
+    if (!all.includes(mark) || !name) continue;
+    const one = make("span");
+    one.append(make("i", "mark-" + marks[mark]), name);
+    key.append(one);
+  }
+  if (key.childElementCount) block.append(key);
+  for (const line of words) if (!/^@ you · /.test(line)) block.append(make("p", /^Score|^Left to score/.test(line) ? "sport-score" : "game-note", line.replace("In brackets:", "In gold:")));
+  return block;
+}
+
+function ground(name, rows) {
+  const field = make("div", "field-of " + (grounds[name] || "grass"));
+  // The terminal's rows have two characters to a square, a row's first at the left edge.
+  const lines = rows.map(row => row.trim().split(/\s+/)), wide = Math.max(...lines.map(l => l.length));
+  field.style.setProperty("--wide", wide);
+  field.setAttribute("role", "img");
+  field.setAttribute("aria-label", "How it stands: " + rows.join("; "));
+  for (const line of lines) for (let x = 0; x < wide; x++) {
+    const token = line[x] || ".", cell = make("span");
+    if (/^\[\d+\]$/.test(token)) cell.append(make("i", "mark-number aim", token.slice(1, -1)));
+    else if (/^\d+$/.test(token)) cell.append(make("i", "mark-number", token));
+    else if (marks[token]) cell.append(make("i", marks[token].split(" ").map(m => "mark-" + m).join(" ")));
+    else if (/^[@&+]o$/.test(token)) cell.append(make("i", "mark-" + marks[token[0]]), make("i", "mark-ball held"));
+    else if (token !== ".") cell.append(make("small", "", token.replace(/[[\]]/g, "")));
+    field.append(cell);
+  }
+  return field;
+}
+
+function target(name) {
+  const face = svgMake("svg", {viewBox: "-50 -50 100 100", class: "target", role: "img", "aria-label": name === "darts" ? "A dartboard" : "An archery target"});
+  if (name === "archery") {
+    for (const [r, fill] of [[48, "#f4f0e4"], [36, "#26211d"], [24, "#4f86c6"], [15, "#c4372b"], [7, "#ffd34d"]]) face.append(svgMake("circle", {r, fill, stroke: "#0006", "stroke-width": .5}));
+    return face;
+  }
+  const order = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], at = (r, turn) => (r * Math.sin(turn)).toFixed(2) + " " + (-r * Math.cos(turn)).toFixed(2);
+  face.append(svgMake("circle", {r: 49, fill: "#161616"}));
+  order.forEach((n, i) => {
+    const from = (i - .5) * Math.PI / 10, to = (i + .5) * Math.PI / 10;
+    for (const [outer, colours] of [[40, ["#c4372b", "#2f7d46"]], [37, ["#26211d", "#f4f0e4"]], [25, ["#c4372b", "#2f7d46"]], [22, ["#26211d", "#f4f0e4"]]])
+      face.append(svgMake("path", {d: `M0 0L${at(outer, from)}A${outer} ${outer} 0 0 1 ${at(outer, to)}Z`, fill: colours[i % 2]}));
+    const [x, y] = at(44.5, i * Math.PI / 10).split(" "), label = svgMake("text", {x, y, "text-anchor": "middle", "dominant-baseline": "central"});
+    label.textContent = n;
+    face.append(label);
+  });
+  face.append(svgMake("circle", {r: 4, fill: "#2f7d46"}), svgMake("circle", {r: 1.8, fill: "#c4372b"}));
+  return face;
 }
 
 // ---- The jobs' mini-games ----
