@@ -241,7 +241,7 @@ func (b *Town) give(actorID string, actor SpatialEntity, itemID, recipient strin
 	recipientName := b.theName(recipient)
 	message := b.fillPhrase("give-base", "You give the {item} to {recipient}.", map[string]string{
 		"item": item.Name, "recipient": recipientName,
-	})
+	}) + b.giveIceLine(actorID, recipient, item) // ice_cream.go
 	if i, ok := b.questBy(recipient); ok {
 		q := b.Quests[i]
 		want, _ := b.wantFor(q.Want)

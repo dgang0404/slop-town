@@ -568,7 +568,7 @@ These add to "Places a town is still missing" and the florist and apothecary abo
 - **Food and drink:**
   - cheesemonger: cheese from the dairy;
   - deli and grocer's, chip shop or fried-food stall, by era;
-  - ice-cream parlour: busy in summer, shut in winter ([town calendar](town-calendar.md));
+  - ice-cream parlour: busy in summer, shut in winter ([town calendar](town-calendar.md)) (built 27 December 2026; ice_cream.go);
   - tea and coffee merchant;
   - cider press and orchard;
   - honey from a beekeeper: bees from the bug-collecting hobby;

@@ -136,7 +136,7 @@ func (b *Town) priceFor(id string, bz *Business, name string, day int64) int64 {
 // shopOpen reports whether a business is open at this tick.
 func (b *Town) shopOpen(bz *Business, tick int64) bool {
 	k, minute := b.kindOf(bz), b.ClockMinute(tick)
-	return !bz.Shut && !b.closedForAWhile(bz) && !b.rainedOff(bz, tick) && minute >= int64(k.Opens*60) && minute < int64(b.troubleCloses(bz, k.Closes)*60) // trouble.go
+	return !bz.Shut && !b.closedForAWhile(bz) && !b.rainedOff(bz, tick) && !b.iceShut(bz, tick) && minute >= int64(k.Opens*60) && minute < int64(b.troubleCloses(bz, k.Closes)*60) // trouble.go
 }
 
 // counterOf is where a shop's wares are put out.
@@ -272,6 +272,9 @@ func (b *Town) shoppersBuy(tick int64) {
 			}
 			if e.Hungry && b.feed(id, &e, bz, stock, names, tick) {
 				continue // A free meal, eaten there.
+			}
+			if b.buyIce(id, &e, bz, stock, tick) {
+				continue // Eaten there (ice_cream.go).
 			}
 			collector := b.bugFeeling(id) == bugsLoved
 			needPet := b.hasPet(id) && len(stock[petFood]) > 0 && b.petSupply(id) == ""

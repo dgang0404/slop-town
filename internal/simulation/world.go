@@ -337,6 +337,7 @@ type SpatialEntity struct {
 	DancedWith           []string            `json:",omitempty"` // Who they've danced with, or asked, that evening.
 	ClassDay             int64               `json:",omitempty"` // The town day of the last evening class they took (hall_class.go).
 	Skies                []string            `json:",omitempty"` // What they've seen through the telescope (night_sky.go).
+	IceDay               int64               `json:",omitempty"` // The town day somebody last gave them the ice they like best (ice_cream.go).
 	SkyDay               int64               `json:",omitempty"` // The town day they last looked, and
 	SkySharedDay         int64               `json:",omitempty"` // last looked with somebody.
 	RaceDay              int64               `json:",omitempty"` // The town day of their last swimming race (swimming.go).
@@ -1301,6 +1302,9 @@ func (b *Town) Validate() error {
 		}
 		if e.ClassDay < 0 || e.ClassDay > 0 && e.Kind != Actor {
 			return fmt.Errorf("invalid class day for %q", id)
+		}
+		if e.IceDay < 0 || e.IceDay > 0 && e.Kind != Actor {
+			return fmt.Errorf("invalid ice day for %q", id)
 		}
 		if !b.validSkies(e) {
 			return fmt.Errorf("invalid star-gazing for %q", id)
