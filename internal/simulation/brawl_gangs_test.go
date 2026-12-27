@@ -165,3 +165,57 @@ func TestAGangsEvening(t *testing.T) {
 		t.Fatal("never left", ok, effect.kind)
 	}
 }
+
+// Hit one of a gang with another beside them: the other joins in within a few
+// turns, and being in it together takes some of the harm out of the player's
+// blows.
+func TestAGangBacksItsOwn(t *testing.T) {
+	t.Parallel()
+	const player = "town/player"
+	c, submit, one := brawlTown(t)
+	b := c.town
+	two := ""
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		if id := b.TownsfolkID(n); id != one && !b.isOfficer(id) && !b.isChild(id) {
+			two = id
+			break
+		}
+	}
+	turf := ""
+	for i := range b.Businesses {
+		if !b.notShop(&b.Businesses[i]) {
+			turf = b.Businesses[i].FloorID
+		}
+	}
+	b.Gangs = []Gang{{Turf: turf, Members: []string{one, two}, BloodDay: 1}}
+	for _, p := range [][2]string{{one, two}, {two, one}} {
+		withTraits(b, p[0], func(e *SpatialEntity) {
+			e.Affection, e.Trust, e.Bonds, e.Strength = map[string]int{p[1]: closeFriend}, nil, nil, 5
+		})
+	}
+	withTraits(b, two, func(e *SpatialEntity) {
+		e.Placement, e.Asleep, e.Hurt = b.Entities[one].Placement, false, 0
+	})
+	joined, beside := 0, 0
+	for turn := range 25 {
+		told := len(c.events)
+		c.town.Fights = append(c.town.Fights[:0:0], c.town.Fights...)
+		submit(ActionAttack, ActionArgs{Target: one})
+		for _, e := range c.events[told:] {
+			if e.Kind != "actor_attacked" {
+				continue
+			}
+			if e.ActorID == two && joined == 0 {
+				joined = turn + 1
+			}
+			if e.ActorID == player {
+				beside += e.Payload.Blow.Beside
+			}
+		}
+		withTraits(c.town, player, func(e *SpatialEntity) { e.Hurt, e.Fighter = 0, nil }) // On their feet throughout.
+	}
+	t.Log("joined on turn", joined, "taken out of the player's blows", beside)
+	if joined == 0 || joined > 5 || beside == 0 {
+		t.Fatal("joined on turn", joined, "taken", beside)
+	}
+}
