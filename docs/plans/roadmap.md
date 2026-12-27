@@ -169,6 +169,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
       - packs say what they go well with and what they don't work with, and the screen warns before the town is made ([bundles](mods.md#bundles-owner-request-14-december-2026));
       - bundles: one name for a set that packcheck has checked together, offered on the same screen, and `newbundle` for making your own;
       - packs whose needs come from here: Slop Waves (the brawler's pack and the magic mod), and later the building pack for those that want it.
+    13b. **[⬜ Not started]** **The ghosts and ghouls pack, and the lore of slop** (owner, 27 December 2026; [mods](mods.md#the-ghosts-and-ghouls-pack-and-the-lore-of-slop-owner-27-december-2026)): townsfolk's names for the 30 slop creatures, from public-domain folklore; where several packs name the same one, each person has their own word for it by the seed; and the many meanings of "slop" worked through the town's everyday talk.
     The [house fire](mods.md#a-house-fire-pack) and [building and materials](mods.md#a-building-and-construction-pack) packs are worked out here, together with the clothes and furniture packs, so they share one system (owner, 20 December 2026).
     **Done when:** each is a pack list that a test pack adds to, without code that knows the pack.
     
