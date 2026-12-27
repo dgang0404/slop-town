@@ -751,6 +751,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := setup.Self.validate(b.goalList()); err != nil {
 			return nil, err
 		}
+		if err := setup.Self.Fair(setup.Difficulty); err != nil { // fair_start.go
+			return nil, err
+		}
 		b.Self = setup.Self // Before the families, the goals and the home, which draw from it (self.go).
 	}
 	if err == nil && b != nil {

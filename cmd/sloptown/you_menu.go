@@ -412,7 +412,14 @@ func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 	if n == 0 {
 		return "the seed's choice"
 	}
-	return fmt.Sprintf("%d chosen, the rest by the seed", n)
+	says := fmt.Sprintf("%d chosen, the rest by the seed", n)
+	if strong, weak := p.self.SkillsPicked(); fold == foldSkills && strong > 0 {
+		says = fmt.Sprintf("strong points %d, not strong %d", strong, weak)
+		if strong > weak {
+			says += fmt.Sprintf(": pick %d more that you're not strong at", strong-weak) // simulation/fair_start.go
+		}
+	}
+	return says
 }
 
 func foldField(p *newGamePicks, choices []newGameChoice, fold string) view.StartField {

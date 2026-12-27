@@ -478,6 +478,10 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 				p.asks(choices, out)
 			}
 		case said == makeTownWord, said == "" && p.step < 0:
+			if err := p.self.Fair(p.difficulty); err != nil {
+				say(err.Error()) // Before the town's made (fair_start.go).
+				continue
+			}
 			return nil
 		case word == "pack" && value != "":
 			had := len(p.packs)
