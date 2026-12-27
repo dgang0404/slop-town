@@ -244,14 +244,16 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 		return spatialEffect{kind: "slop_mended", payload: EventPayload{Target: target, Value: uint64(max(0, healed))}, entityID: id, entity: actor,
 			message: fillVars(b.packLine("brawl-mend", "The slop runs over {name} and closes what's open."), map[string]string{"name": name})}, nil
 	}
-	through := b.shielded(&blow, harm, other)
+	through := b.shielded(&blow, harm, target, other)
 	return spatialEffect{kind: "actor_attacked", payload: EventPayload{Target: target, Delta: int64(through), Destination: them.Placement.Cell, Blow: &blow},
 		message: b.blowTold(blow, "you", target, through, other), entityID: id, entity: actor}, nil
 }
 
 // shielded takes a blow's harm off the shield first, notes how much, and is
 // what reaches the health by the ring.
-func (b *Town) shielded(blow *Blow, harm int, f Fighter) int {
+func (b *Town) shielded(blow *Blow, harm int, id string, f Fighter) int {
+	blow.Beside = min(max(0, harm), b.besideLeft(id, f)) // brawl_beside.go
+	harm -= blow.Beside
 	if !b.spells() || harm <= 0 {
 		return harm
 	}
@@ -447,7 +449,7 @@ func (b *Town) blasted(event Event) {
 			continue
 		}
 		blow := Blow{How: blowClean, Kind: kindSlop}
-		through := b.shielded(&blow, 1, f)
+		through := b.shielded(&blow, 1, id, f)
 		hit := Event{Kind: "actor_attacked", Scope: event.Scope, ActorID: event.ActorID, Tick: event.Tick, Sequence: event.Sequence,
 			Payload: EventPayload{Target: id, Delta: int64(through), Destination: at, Blow: &blow}}
 		b.struck(hit)

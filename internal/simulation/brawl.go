@@ -54,6 +54,8 @@ type Fighter struct {
 
 	Thing      string `json:",omitempty"` // What they've snatched up (brawl_hand.go), and
 	ThingUntil int64  `json:",omitempty"` // how long until they'd look for another.
+	Leant      int    `json:",omitempty"` // What those beside them have taken (brawl_beside.go),
+	LeantUntil int64  `json:",omitempty"` // and until when it counts.
 	Robbed     bool   `json:",omitempty"` // Pockets gone through since they went down (brawl_town.go).
 
 	// With magic (brawl_magic.go).
@@ -75,6 +77,7 @@ type Blow struct {
 	Flanked bool   `json:",omitempty"`
 	Kind    string `json:",omitempty"` // A spell's kind, or empty for a blow.
 	Shield  int    `json:",omitempty"` // How much of it the shield took.
+	Beside  int    `json:",omitempty"` // How much those beside them took (brawl_beside.go).
 	Thing   string `json:",omitempty"` // What was in the hand (brawl_hand.go),
 	Broke   bool   `json:",omitempty"` // and whether it broke.
 }
@@ -128,6 +131,9 @@ func (b *Town) fighter(id string, e SpatialEntity) Fighter {
 	}
 	if f.ThingUntil > 0 && f.ThingUntil <= b.now || e.down() {
 		f.Thing, f.ThingUntil = "", 0
+	}
+	if f.LeantUntil > 0 && f.LeantUntil <= b.now {
+		f.Leant, f.LeantUntil = 0, 0
 	}
 	if f.Hurt != e.Hurt {
 		f.Health, f.Hurt = healthFor(e.Hurt, most), e.Hurt
@@ -230,7 +236,7 @@ func (b *Town) brawlAttack(id string, actor SpatialEntity, target string, heavy 
 	harm := blowHarm(2+thing.harm+(atLeastOne(b.strengthNow(actor))-1)/2+practiceHarm(actor.Fighting), blow.How, heavy)
 	f.Guard = 0 // Striking drops the guard.
 	actor.Fighter = &f
-	harm = b.shielded(&blow, harm, other) // brawl_magic.go
+	harm = b.shielded(&blow, harm, target, other) // brawl_magic.go
 	return spatialEffect{kind: "actor_attacked", payload: EventPayload{Target: target, Delta: int64(harm), Destination: them.Placement.Cell, Blow: &blow},
 		message: b.blowTold(blow, "you", target, harm, other), entityID: id, entity: actor}
 }
@@ -253,7 +259,7 @@ func (b *Town) blowTold(blow Blow, who, whom string, through int, f Fighter) str
 	} else {
 		line = b.blowLine(blow, who, whom) + b.handTold(blow, who)
 	}
-	line += b.shieldTold(blow, whom, through, f)
+	line += b.besideTold(blow, whom) + b.shieldTold(blow, whom, through, f)
 	if through > 0 {
 		hurt := woundsFor(f.Health-through, b.mostHealth())
 		if whom == "you" {
@@ -268,6 +274,9 @@ func (b *Town) blowTold(blow Blow, who, whom string, through int, f Fighter) str
 func (b *Town) takeBlow(id string, e *SpatialEntity, harm int, blow Blow, tick int64) {
 	f := b.fighter(id, *e)
 	f.Health = max(0, f.Health-harm)
+	if blow.Beside > 0 {
+		f.Leant, f.LeantUntil = f.Leant+blow.Beside, tick+b.minutesOf(id, leansFor)
+	}
 	if b.spells() && harm+blow.Shield > 0 {
 		f.Shield, f.ShieldAt, f.HitAt = max(0, f.Shield-blow.Shield), tick, tick
 		if blow.Kind == kindWater || blow.Kind == kindIce { // It has to get through to the skin or the shield alike.
@@ -380,7 +389,7 @@ func (b *Town) StandingInFight(id string) string {
 	} else if b.spells() {
 		line += " " + b.packLine("brawl-standing-slop", "Slop, no shield.")
 	}
-	return line
+	return line + b.besideStanding(id, f)
 }
 
 // brawlMove is what a townsperson does in a fight with a foe in reach, by
@@ -450,7 +459,7 @@ func (b *Town) shakenOffLine(e Event, viewer string) string {
 }
 
 func (b *Town) validFighter(id string, e SpatialEntity) error {
-	if f := e.Fighter; f != nil && (!b.brawls() || e.Kind != Actor || f.Health < 0 || f.Health > b.mostHealth() || f.Hurt < 0 || f.Hurt > mostHurt || f.Guard < 0) {
+	if f := e.Fighter; f != nil && (!b.brawls() || e.Kind != Actor || f.Health < 0 || f.Health > b.mostHealth() || f.Hurt < 0 || f.Hurt > mostHurt || f.Guard < 0 || f.Leant < 0 || f.LeantUntil < 0) {
 		return fmt.Errorf("invalid fighter %q", id)
 	}
 	if f := e.Fighter; f != nil && (f.ThingUntil < 0 || f.Thing != "" && (f.ThingUntil == 0 || !slices.ContainsFunc(handies, func(h handy) bool { return h.id == f.Thing }))) {

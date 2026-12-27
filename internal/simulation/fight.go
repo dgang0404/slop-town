@@ -191,7 +191,7 @@ func (b *Town) struck(event Event) {
 	}
 	victim, attacker := event.Payload.Target, event.ActorID
 	e := b.Entities[victim]
-	if event.Payload.Delta > 0 || event.Payload.Blow != nil && event.Payload.Blow.Shield > 0 {
+	if event.Payload.Delta > 0 || event.Payload.Blow != nil && event.Payload.Blow.Shield+event.Payload.Blow.Beside > 0 {
 		if event.Payload.Blow != nil {
 			b.takeBlow(victim, &e, int(event.Payload.Delta), *event.Payload.Blow, event.Tick) // brawl.go
 		} else {
