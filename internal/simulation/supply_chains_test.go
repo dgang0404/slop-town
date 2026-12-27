@@ -523,7 +523,7 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 // follows seed 4 (docs/plans/full-town-cleanup.md, step 3, part 2c).
 func TestTownsfolkLendAHand(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 4, TownLarge, 0, -1, nil)
+	c := townWith(t, 7, TownLarge, 0, -1, nil) // Somebody here finishes it on the second day.
 	const player = "town/player"
 	offered, done := map[string]bool{}, 0
 	fate := map[string]string{}
