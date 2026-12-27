@@ -92,11 +92,15 @@ func (b *Town) closeTalkReply(listener, speaker, topic string) string {
 	}
 	e := b.Entities[listener]
 	voiced := func(list string) string {
-		switch {
-		case e.Outgoing <= introvertedLevel && b.hasWordList(list+"_quiet"):
-			list += "_quiet"
-		case e.Outgoing >= outgoingLevel && b.hasWordList(list+"_bold"):
-			list += "_bold"
+		if side := b.closeShadowSide(listener, speaker); side != "" && b.hasWordList(list+"_"+side) {
+			list += "_" + side // A showing shadow side, beyond quiet and bold (close_shadow.go).
+		} else {
+			switch {
+			case e.Outgoing <= introvertedLevel && b.hasWordList(list+"_quiet"):
+				list += "_quiet"
+			case e.Outgoing >= outgoingLevel && b.hasWordList(list+"_bold"):
+				list += "_bold"
+			}
 		}
 		return b.closeSpeechWords(listener, speaker, b.pickWord(list, b.closeTalkKey(s, listener, topic)))
 	}

@@ -145,3 +145,55 @@ func TestAnEveningNamesBothBodies(t *testing.T) {
 		t.Fatal("player spoken ready", back)
 	}
 }
+
+// A showing shadow side gets its own bed-talk, and a no is still a no.
+func TestShadowSidesHaveTheirOwnBedTalk(t *testing.T) {
+	var b *Town
+	var player, other string
+	for seed := int64(1); seed <= 40; seed++ {
+		b = townWith(t, seed, TownVillage, 0, -1, closeBodyPack(t)).town
+		player, other = b.playerID(), closePairSecond(b, b.playerID())
+		if other != "" {
+			break
+		}
+	}
+	if other == "" {
+		t.Fatal("no partner")
+	}
+	b.ScenesFull = true
+	b.Closes = []CloseScene{{A: player, Z: other, Tick: b.now, Full: true}}
+	force := func(id string) {
+		withTraits(b, id, func(e *SpatialEntity) {
+			e.Mood, e.Fatigue, e.Partner = -3, 4, player
+			if id == player {
+				e.Partner = other
+			}
+			var d shadowMix
+			d[control] = 10
+			e.ShadowDrift = &d
+		})
+	}
+	force(player)
+	force(other)
+	shown := false
+	for tick := b.now; tick < b.now+400; tick++ {
+		b.now = tick
+		if b.closeShadowSide(player, other) != "control" || b.closeShadowSide(other, player) != "control" {
+			continue
+		}
+		shown = true
+		if got := b.closeStepLine("close-stay", player, other, "Stay."); got != "Do it my way." {
+			t.Fatal("shadow stay", got)
+		}
+		if told := b.closeTold(player, other); !strings.Contains(told, "their way") {
+			t.Fatal("shadow telling", told)
+		}
+		break
+	}
+	if !shown {
+		t.Fatal("control never showed")
+	}
+	if b.closeLine("close-no", "Not tonight.") != "Not tonight." || b.closeLine("close-stop", "Let's stop.") != "Let's stop." {
+		t.Fatal("consent lines changed")
+	}
+}

@@ -122,11 +122,11 @@ func (b *Town) closeStepLine(id, a, z, fallback string) string {
 	if s := b.closeOf(a, z); s != nil && s.Full && b.Content != nil {
 		for _, try := range b.closeStepIDs(id, a, z, s.Step) {
 			if b.Content.Lines[try] != "" {
-				return b.closeSpeechWords(a, z, b.closeLine(try, fallback))
+				return b.closeSpeechWords(a, z, b.closeShadowTold(id, a, z, b.closeLine(try, fallback)))
 			}
 		}
 	}
-	return b.closeSpeechWords(a, z, b.closeLine(id, fallback))
+	return b.closeSpeechWords(a, z, b.closeShadowTold(id, a, z, b.closeLine(id, fallback)))
 }
 
 func (b *Town) closeStepIDs(id, a, z string, step int) []string {
@@ -154,6 +154,9 @@ func (b *Town) closeTold(speaker, listener string) string {
 			told := b.closeWords(speaker, listener, b.closeLine(try, ""))
 			if like := b.closeLikeTold(s, other); like != "" {
 				told += " " + like // As asked (close_talk.go).
+			}
+			if shadow := b.closeShadowToldLine(speaker, listener); shadow != "" {
+				told += " " + shadow
 			}
 			return told
 		}
