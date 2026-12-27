@@ -44,7 +44,9 @@ Town generation would choose the place from the buildings the town has and how b
 
 Each has a table and its own meals to buy, so people lunch there, meet there and take someone there by the rules they already had. The manor and the pavilion have staff, shifts, work, moments and deliveries; a dining room in a workplace is kept by the people who work there. Over forty towns: 16 restaurants, 13 in workplaces, 8 manors, 3 pavilions. A village has none unless its street does. Tests: `TestEveryBigTownHasSomewhereToDine`, `TestAMealInTheDiningRoom`.
 
-Not built yet, from the [planned scenario](phase-6.md#planned-scenario--a-restaurant-supplied-by-the-town): a menu that follows what came in and what's in season, and a server mishearing an order.
+**The menu, built 26 December 2026.** Besides its standing dishes, each place cooks what the town's farms have for it. Every crop has a dish of its own, written by hand (`crop_dish`), and each morning the seed puts two to four of those in season or in store on the board: spinach pie in a wet town's summer, leek and potato soup in its winter, date cake and olive bread in a dry one. Yesterday's dishes are cleared away at opening. When the day's delivery never comes, the fresh dishes are rubbed out, the place says what's missing, and only what keeps is served. A vegan town's dishes have no dairy or honey. Tests: `TestTheMenuFollowsTheTown`, `TestAVeganTown`.
+
+Not built yet, from the [planned scenario](phase-6.md#planned-scenario--a-restaurant-supplied-by-the-town): a server mishearing an order.
 
 ## Open questions for the owner
 

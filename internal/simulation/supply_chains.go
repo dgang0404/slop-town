@@ -830,6 +830,9 @@ func (b *Town) wentWithout(floor, goods string, day int64) {
 		return
 	}
 	b.Shortages = append(b.Shortages, Shortage{Floor: floor, Day: day, Goods: goods, Other: from})
+	if bz := b.businessOn(floor); bz != nil {
+		b.wipeMenu(bz, day) // dining.go
+	}
 	if floor == b.InteriorID {
 		b.WorkplaceWentWithout = day // Tomorrow it has nothing to send on.
 	}

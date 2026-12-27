@@ -47,6 +47,16 @@ func (setup *TownSetup) useVeganFood() error {
 			return list, err
 		}
 	}
+	if crops := setup.Crops; crops != nil {
+		setup.Crops = func() ([]catalog.Crop, error) {
+			list, err := crops()
+			list = slices.Clone(list)
+			for i := range list {
+				list[i].Dish.Name = named(list[i].Dish.Name) // dining.go
+			}
+			return list, err
+		}
+	}
 	if places := setup.StreetBusinesses; places != nil {
 		setup.StreetBusinesses = func() ([]catalog.StreetBusiness, error) {
 			rows, err := places()

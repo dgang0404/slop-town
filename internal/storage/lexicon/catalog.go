@@ -574,8 +574,9 @@ func (c *wordIndex) readWares(ctx context.Context, conn *sql.Conn) error {
 }
 
 func (c *wordIndex) readCrops(ctx context.Context, conn *sql.Conn) error {
-	rows, err := conn.QueryContext(ctx, `SELECT id,kind,name,yield,climates,sown,harvest,keeps,goes_to,rarity,
-		COALESCE((SELECT group_concat(name,'|') FROM (SELECT name FROM crop_variety v WHERE v.crop=crop.id ORDER BY name)),'') FROM crop ORDER BY id`)
+	rows, err := conn.QueryContext(ctx, `SELECT id,kind,crop.name,yield,climates,sown,harvest,keeps,goes_to,rarity,
+		COALESCE((SELECT group_concat(name,'|') FROM (SELECT name FROM crop_variety v WHERE v.crop=crop.id ORDER BY name)),''),
+		COALESCE(d.name,''),COALESCE(d.least,0),COALESCE(d.most,0) FROM crop LEFT JOIN crop_dish d ON d.crop=crop.id ORDER BY id`)
 	if err != nil {
 		return err
 	}
@@ -583,7 +584,7 @@ func (c *wordIndex) readCrops(ctx context.Context, conn *sql.Conn) error {
 	for rows.Next() {
 		var row catalog.Crop
 		var varieties string
-		if err := rows.Scan(&row.ID, &row.Kind, &row.Name, &row.Yield, &row.Climates, &row.Sown, &row.Harvest, &row.Keeps, &row.GoesTo, &row.Rarity, &varieties); err != nil {
+		if err := rows.Scan(&row.ID, &row.Kind, &row.Name, &row.Yield, &row.Climates, &row.Sown, &row.Harvest, &row.Keeps, &row.GoesTo, &row.Rarity, &varieties, &row.Dish.Name, &row.Dish.Least, &row.Dish.Most); err != nil {
 			return err
 		}
 		if varieties != "" {

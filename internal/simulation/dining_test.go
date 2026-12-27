@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
 
 // diningPlace is where a town eats out: its restaurant's kind, or the kind of
@@ -136,7 +138,8 @@ func TestAMealInTheDiningRoom(t *testing.T) {
 			}
 			name := b.waresOf(bz)[0].Name
 			if want == hostedDining {
-				name = b.waresOf(bz)[len(b.waresOf(bz))-1].Name
+				wares := b.waresOf(bz) // The place's own come first.
+				name = wares[slices.IndexFunc(wares, func(w catalog.Ware) bool { return w.Kind == manorKind })].Name
 			}
 			if !strings.Contains(words, name) || len(b.stockOf(bz)[name]) == 0 {
 				t.Fatal("no", name, "in", words)
@@ -158,5 +161,93 @@ func TestAMealInTheDiningRoom(t *testing.T) {
 				t.Fatal("served in the rain", wet)
 			}
 		})
+	}
+}
+
+// TestTheMenuFollowsTheTown: a dining room's board has only what's in season
+// or keeps, changes through the year, clears yesterday's dishes, and loses
+// the fresh ones when the delivery never comes. A vegan town's has no dairy.
+func TestTheMenuFollowsTheTown(t *testing.T) {
+	t.Parallel()
+	boards, freshCut := 0, false
+	for seed := int64(1); seed <= 8; seed++ {
+		c, err := fullTown(TownSetup{Town: TownLarge, Vegan: seed == 2}).NewCoordinator(Scope{"town", "main"}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := c.town
+		_, bz := diningPlace(b)
+		if bz == nil {
+			continue
+		}
+		seen := map[string]bool{}
+		for season := range int64(4) {
+			day := season*daysPerSeason + 2
+			var names []string
+			for _, crop := range b.menuOf(bz, day) {
+				names = append(names, crop.Dish.Name)
+				if !cropInStore(crop, calendarDay(day-1).Season) {
+					t.Fatal(seed, crop.Name, "out of season")
+				}
+			}
+			if len(names) == 0 {
+				t.Fatal("seed", seed, "nothing in", calendarDay(day-1).Season)
+			}
+			seen[strings.Join(names, ", ")] = true
+			t.Log(seed, b.Setting, b.climate(), calendarDay(day-1).Season, b.shopName(bz), names)
+		}
+		if len(seen) > 1 {
+			boards++
+		}
+		if seed == 2 {
+			for _, w := range b.waresOf(bz) {
+				for _, no := range []string{"cream", "butter", "honey"} {
+					if strings.Contains(w.Name, no) {
+						t.Fatal("a vegan town serves", w.Name)
+					}
+				}
+				if strings.Contains(w.Name, "cheese") && !strings.Contains(w.Name, "nut cheese") {
+					t.Fatal("a vegan town serves", w.Name)
+				}
+			}
+		}
+		// Today's board put out, then the same with nothing delivered.
+		day := int64(2)
+		for b.rainedOff(bz, tickAt(day, 12*60)) {
+			day++
+		}
+		b.now = tickAt(day, 12*60)
+		b.wipeMenu(bz, day)
+		for _, w := range b.waresOf(bz) {
+			if b.onMenu(bz, w, day) {
+				b.putOut(bz, w, 1)
+			}
+		}
+		fresh := 0
+		for _, crop := range b.menuOf(bz, day) {
+			if len(b.stockOf(bz)[crop.Dish.Name]) == 0 {
+				t.Fatal("not put out:", crop.Dish.Name)
+			}
+			if crop.Keeps < cropKeepsThrough {
+				fresh++
+			}
+		}
+		b.Shortages = append(b.Shortages, Shortage{Floor: bz.FloorID, Day: day, Goods: "crate of vegetables", Other: "x"})
+		b.wipeMenu(bz, day)
+		for _, crop := range b.Crops {
+			if crop.Keeps < cropKeepsThrough && len(b.stockOf(bz)[crop.Dish.Name]) > 0 {
+				t.Fatal("still serving", crop.Dish.Name)
+			}
+		}
+		freshCut = freshCut || fresh > 0
+		if line := b.diningLine(bz, b.now); !strings.Contains(line, "crate of vegetables") {
+			t.Fatal(line)
+		}
+		if err := b.Validate(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if boards == 0 || !freshCut {
+		t.Fatal("the board never changes:", boards, freshCut)
 	}
 }

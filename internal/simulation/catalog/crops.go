@@ -13,4 +13,12 @@ type Crop struct {
 	GoesTo         string   // mill, press or greengrocer.
 	Rarity         int      // 1 common where it suits, 2 less often grown, 3 a speciality.
 	Varieties      []string `json:",omitempty"` // Named ones, for the seed to pick from.
+	Dish           CropDish `json:",omitzero"`  // What a dining room makes of it.
+}
+
+// CropDish is what a dining room cooks from a crop, and the least and most
+// it costs.
+type CropDish struct {
+	Name        string `json:",omitempty"`
+	Least, Most int64  `json:",omitempty"`
 }

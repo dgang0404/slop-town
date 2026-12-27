@@ -67,7 +67,7 @@ func (b *Town) waresOf(bz *Business) []catalog.Ware {
 			wares = append(wares, w)
 		}
 	}
-	return wares
+	return append(wares, b.dishesAt(bz)...) // What a dining room makes of the town's crops (dining.go).
 }
 
 // sundries are things the base game's hobbies need. Every town can buy them.
@@ -186,8 +186,9 @@ func (b *Town) shopRounds(tick int64) {
 		if local {
 			b.openBuckets(bz, day)
 		}
+		b.wipeMenu(bz, day) // dining.go
 		for _, w := range b.waresOf(bz) {
-			if local && b.planted(w.Name) {
+			if !b.onMenu(bz, w, day) || local && b.planted(w.Name) {
 				continue
 			}
 			b.putOut(bz, w, stockLeast+int(seededSample(b.Seed, "shop/stock/"+bz.FloorID+"/"+w.Name, uint64(day))%(stockMost-stockLeast+1)))
@@ -207,7 +208,7 @@ func (b *Town) restock(bz *Business, day int64, d Delivery) {
 		b.fillBuckets(bz, day)
 	}
 	for _, w := range b.waresOf(bz) {
-		if local && b.planted(w.Name) {
+		if !b.onMenu(bz, w, day) || local && b.planted(w.Name) {
 			continue
 		}
 		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1)))
