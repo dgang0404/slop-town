@@ -39,6 +39,9 @@ type Gang struct {
 	Members  []string
 	Blood    map[string]int `json:",omitempty"` // Bad blood with another gang, by its turf,
 	BloodDay int64          `json:",omitempty"` // as it stood on this day.
+	Pot      int64          `json:",omitempty"` // Takings not yet shared (brawl_rackets.go),
+	Shared   int64          `json:",omitempty"` // when some last were,
+	Each     int64          `json:",omitempty"` // and how much each had.
 	AskedDay int64          `json:",omitempty"` // The last day the player asked to join (brawl_join.go).
 }
 
@@ -256,7 +259,7 @@ func (b *Town) gangLook(id string) string {
 func (b *Town) validGangs() error {
 	seen := map[string]bool{}
 	for i, g := range b.Gangs {
-		if !b.brawls() || b.businessOn(g.Turf) == nil || seen[g.Turf] || len(g.Members) < 2 || len(g.Members) > mostInGang || g.BloodDay < 1 || g.AskedDay < 0 {
+		if !b.brawls() || b.businessOn(g.Turf) == nil || seen[g.Turf] || len(g.Members) < 2 || len(g.Members) > mostInGang || g.BloodDay < 1 || g.AskedDay < 0 || g.Pot < 0 || g.Shared < 0 || g.Each < 0 {
 			return fmt.Errorf("invalid gang %d", i)
 		}
 		seen[g.Turf] = true
@@ -273,5 +276,5 @@ func (b *Town) validGangs() error {
 			}
 		}
 	}
-	return nil
+	return b.validRackets()
 }

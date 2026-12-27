@@ -602,6 +602,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					stopped(StoppedByDanger, line)
 				}
 			}
+			if line := nextTown.leanedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
+				result.Message += "\n" + line // brawl_rackets.go
+			}
 			if line := nextTown.forcedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
 				result.Message += "\n" + line // brawl_burglars.go
 			}
@@ -853,6 +856,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "actor_grabbed", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
 			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
+		}
+		if line := nextTown.racketTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_rackets.go
+			stopped(StoppedByDanger, line)
 		}
 		if line := nextTown.burgledTold(actorID, next.Tick()); line != "" {
 			interrupted = true

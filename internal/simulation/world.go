@@ -299,6 +299,7 @@ type SpatialEntity struct {
 	MissedAt             int64               `json:",omitempty"` // and when they will.
 	FoundMissing         int64               `json:",omitempty"` // What they last found gone,
 	FoundAt              int64               `json:",omitempty"` // and when.
+	Demand               *Demand             `json:",omitempty"` // Money they've been asked for, serving in a shop (brawl_rackets.go).
 	BrokeIn              string              `json:",omitempty"` // The floor they broke into and are still on (brawl_burglars.go),
 	Finds                int                 `json:",omitempty"` // what they've found there,
 	FoundOut             bool                `json:",omitempty"` // and whether they've been found at it.

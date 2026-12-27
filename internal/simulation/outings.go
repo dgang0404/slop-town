@@ -86,6 +86,10 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // brawl_burglars.go
 	}
 	e = b.Entities[id]
+	if effect, ok := b.racketTurn(id, e, act); ok {
+		return effect // brawl_rackets.go
+	}
+	e = b.Entities[id]
 	if effect, ok := b.pocketTurn(id, e, act); ok {
 		return effect // brawl_pockets.go
 	}
@@ -325,6 +329,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	defer func() { b.now = saved }()
 	b.missMoney(clock.Tick())                              // brawl_pockets.go
 	b.watchHouses(clock.Tick())                            // brawl_burglars.go
+	b.shareOut(clock.Tick())                               // brawl_rackets.go
 	b.wakeUp(clock.Tick())                                 // Those whose night is over wake (night.go).
 	events = b.advanceWalks(primary, events, clock.Tick()) // walk_together.go
 	events = b.advanceRuns(primary, events, clock.Tick())  // running.go

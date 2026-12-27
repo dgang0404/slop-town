@@ -857,6 +857,12 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join up with " + option.Args.Target
 	case simulation.ActionLeaveGang:
 		return "leave the gang"
+	case simulation.ActionLean:
+		return "lean on " + option.Args.Target
+	case simulation.ActionPayUp:
+		return "pay up"
+	case simulation.ActionSmash:
+		return "smash the place up"
 	case simulation.ActionBreakIn:
 		return "break into the " + option.Args.Target
 	case simulation.ActionRansack:
@@ -1313,6 +1319,17 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use break into DOOR, beside it.")
 		}
 		return simulation.ActionBreakIn, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "lean":
+		// lean on NAME (brawl_rackets.go).
+		if len(rest) > 0 && rest[0] == "on" {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use lean on NAME.")
+		}
+		return simulation.ActionLean, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "smash":
+		return simulation.ActionSmash, args, nil
 	case "ransack":
 		return simulation.ActionRansack, args, nil
 	case "sell":
@@ -1646,6 +1663,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionBorrow, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "repay", "pay":
+		if phrase := strings.Join(rest, " "); verb == "pay" && (phrase == "" || phrase == "up") {
+			return simulation.ActionPayUp, args, nil // brawl_rackets.go
+		}
 		if verb == "pay" {
 			if len(rest) == 0 || rest[0] != "back" {
 				return "", args, errUnknownCommand

@@ -83,8 +83,9 @@ type Business struct {
 	Money    int64        `json:",omitempty"` // Its money, for wages and supplies (money.go).
 	// In trouble for money (trouble.go): short time, the council asked, or
 	// closed for a while; and the day that began, or, closed, it opens again.
-	Trouble    int   `json:",omitempty"`
-	TroubleDay int64 `json:",omitempty"`
+	Trouble    int    `json:",omitempty"`
+	TroubleDay int64  `json:",omitempty"`
+	Racket     Racket `json:",omitzero"` // With the brawler's pack (brawl_rackets.go).
 }
 
 func (b *Town) businessList() []BusinessKind {

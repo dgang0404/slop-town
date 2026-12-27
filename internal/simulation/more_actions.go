@@ -46,6 +46,13 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		if e := b.Entities[id]; e.BrokeIn != "" && e.Finds < mostFinds {
 			offer(ActionRansack, ActionArgs{}) // brawl_burglars.go
 		}
+		if b.Entities[id].Demand != nil { // brawl_rackets.go
+			offer(ActionPayUp, ActionArgs{})
+			offer(ActionRefuse, ActionArgs{})
+		}
+		if b.canSmash(id) {
+			offer(ActionSmash, ActionArgs{}) // brawl_rackets.go
+		}
 		if b.gangOf(id) >= 0 {
 			offer(ActionLeaveGang, ActionArgs{}) // brawl_join.go
 		}
@@ -76,6 +83,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		offer(ActionAttack, args)
 		if b.canJoin(id, t.Ref) {
 			offer(ActionJoinGang, args) // brawl_join.go
+		}
+		if b.canLean(id, t.Ref) {
+			offer(ActionLean, args) // brawl_rackets.go
 		}
 		if b.canPick(id, t.Ref) {
 			offer(ActionPickPocket, args) // brawl_pockets.go
