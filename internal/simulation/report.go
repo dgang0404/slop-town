@@ -7,7 +7,7 @@ import (
 )
 
 func (e NotebookEntry) isObservation() bool {
-	if performKind(e.Action) != "" || sharedGame(e.Action) || crimeSight(e.Action) || e.Action == SightFace || e.Action.Hobby() != "" {
+	if performKind(e.Action) != "" || sharedGame(e.Action) || crimeSight(e.Action) || outingSight(e.Action) || e.Action == SightFace || e.Action.Hobby() != "" {
 		return true // Shows and games, which those who were there share (shared_events.go).
 	}
 	switch e.Action {
@@ -59,6 +59,9 @@ func (b *Town) observedActBy(fact NotebookEntry, me, you, teller string) string 
 	}
 	if crimeSight(fact.Action) {
 		return b.crimePhrase(fact, who, me, you, teller) // crime_talk.go
+	}
+	if outingSight(fact.Action) {
+		return b.outingPhrase(fact, who, me, you, teller)
 	}
 	if fact.Action == SightAttack {
 		return b.attackPhrase(fact, me, you) // fight.go

@@ -294,7 +294,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
 - **On a clear night** ([town calendar](town-calendar.md) weather words), look for something.
 - **What can be seen** is real constellations and planets, named from open sky data (CC0 or public domain, under decision 0004), by season.
 - **Finding a rare sight** (a comet, a meteor shower) is remembered and talked about. Star-gazing is a hobby with its own collection, like bugs.
-- **Built (27 December 2026)** (night_sky.go, observatory.sql): a big town has one, open from five till ten in the evening and free, in every setting but the colony, whose sky isn't ours. `stargaze` on a clear evening once it's dark, `stargaze with NAME`, and `stars` for what you've seen. There are 26 things to find, by season, the rare ones rare. Knowing the sky is a skill. Some townsfolk are star-gazers and come by themselves. Still to come: a rare sight talked about in town, and the collection window's own page.
+- **Built (27 December 2026)** (night_sky.go, observatory.sql): a big town has one, open from five till ten in the evening and free, in every setting but the colony, whose sky isn't ours. `stargaze` on a clear evening once it's dark, `stargaze with NAME`, and `stars` for what you've seen. There are 26 things to find, by season, the rare ones rare. Knowing the sky is a skill. Some townsfolk are star-gazers and come by themselves. A rare sight is talked about in town, as are races and dives at the baths and who danced with whom (outing_news.go): whoever saw it may tell somebody who wasn't there. Still to come: the collection window's own page.
 
 ### Art gallery (a place to be; showing is a hobby)
 - **The pictures:**

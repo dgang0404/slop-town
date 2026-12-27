@@ -30,6 +30,9 @@ func (b *Town) worthTelling(e NotebookEntry) bool {
 	if performKind(e.Action) != "" || sharedGame(e.Action) || e.Action.Hobby() != "" {
 		return true
 	}
+	if outingSight(e.Action) {
+		return true // outing_news.go
+	}
 	if crimeSight(e.Action) {
 		return true // crime_talk.go
 	}

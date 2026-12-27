@@ -75,3 +75,17 @@ INSERT INTO pattern VALUES
  ('fail-stars-light','It''s too light yet. Come back when it''s dark.'),
  ('fail-stars-cloud','There''s nothing up there tonight but weather.'),
  ('fail-stars-with','{Name} can''t look with you just now.');
+
+-- News from an outing, told to somebody who wasn't there (outing_news.go):
+-- each follows "I saw".
+INSERT INTO pattern VALUES
+ ('observed-race','{who} {~outing_race}'),
+ ('observed-dive','{who} {~outing_dive}'),
+ ('observed-flop','{who} {~outing_flop}'),
+ ('observed-dancing','{who} {~outing_dancing}'),
+ ('observed-rare-sky','{who} {~outing_rare}'),
+ ('words-outing_race','beat {other} in a race at the baths|race {other} two lengths and win|get to the wall just ahead of {other} at the baths'),
+ ('words-outing_dive','dive in at the baths with hardly a splash|go in head first at the baths, as neat as you like|do a dive at the baths that made people look up'),
+ ('words-outing_flop','dive in stomach first at the baths|slip off the edge at the baths and go in sideways|make a splash at the baths that soaked the benches'),
+ ('words-outing_dancing','dancing with {other} at the hall|on the floor with {other} at the dance|taking the floor with {other} at the dance'),
+ ('words-outing_rare','find {thing} through the telescope|get {thing} in the telescope, first go or near it|looking through the telescope at {thing}');

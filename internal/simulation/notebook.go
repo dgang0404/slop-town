@@ -58,6 +58,7 @@ type NotebookEntry struct {
 	Container    string         `json:"container,omitempty"` // Visible destination of a put or landmark for a hand movement.
 	Sound        PerceptionKind `json:"sound,omitempty"`     // The listener recalls the sound alone.
 	Confessed    string         `json:"confessed,omitempty"` // Heard a culprit confess to killing this person (confide.go).
+	Sky          string         `json:"sky,omitempty"`       // What was found through the telescope (outing_news.go).
 	Sympathy     string         `json:"sympathy,omitempty"`  // Heard sympathy offered for this person's death (grief.go).
 }
 
@@ -703,6 +704,9 @@ func (b *Town) recordWitnesses(event Event) {
 			return // Only topping the board is worth a look.
 		}
 		entry.Action = SightCabinetBest // job_cabinet.go
+	case racedKind, dancedKind, swamKind, stargazedKind:
+		b.noteOuting(event) // outing_news.go
+		return
 	case "actor_hid":
 		entry.Action = ActionHide // The witness sees the actor duck before cover blocks the view.
 	case "plant_harvested":
@@ -1012,6 +1016,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				introduced[e.Subject] = true
 			case ActionGoOut, ActionGoHome, ActionMove:
 				// Checked by validClueNote.
+			case SightRace, SightDive, SightFlop, SightDancing, SightRareSky:
+				if err := b.validOutingSeen(e); err != nil {
+					return err
+				}
 			case ActionRest, SightBugCatch, SightCabinetBest:
 				if e.Target != "" {
 					return fmt.Errorf("unexpected target in a rest or bug-catch sighting")
