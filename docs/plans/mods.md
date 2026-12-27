@@ -1381,7 +1381,7 @@ Played in a village on seed 42 with the pack: the age question came first, the t
 
 ### A hair and nails pack (owner, 20 December 2026)
 
-The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nails are a pack: the [barber's or hair salon](town-places.md#a-barber-shop-or-hair-salon) (cuts, styling, colour, talk in the chair, a fresh cut noticed) and nail care, with townsfolk going by the same rules as the player. It builds on the base game's looks ([flipping a look's words](body-needs.md)): a cut or a colour changes the hair line everyone sees, and it grows out again in time. Nothing is built yet; its place in the order is still to agree. Until then the base game's looks stay as the seed and the new game set them.
+The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nails are a pack: the [barber's or hair salon](town-places.md#a-barber-shop-or-hair-salon) (cuts, styling, colour, talk in the chair, a fresh cut noticed) and nail care, with townsfolk going by the same rules as the player. It builds on the base game's looks ([flipping a look's words](body-needs.md)): a cut or a colour changes the hair line everyone sees, and it grows out again in time. Nothing is built yet; it comes in roadmap step 20, with the other packs (owner, 27 December 2026). Until then the base game's looks stay as the seed and the new game set them.
 
 ### Beyond the walls: two monster packs (owner, 21 December 2026)
 
