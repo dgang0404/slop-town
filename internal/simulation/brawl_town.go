@@ -68,7 +68,8 @@ func (b *Town) badDay(id string) bool {
 
 // roughTurn is a punch thrown on a bad day at someone standing too near.
 func (b *Town) roughTurn(id string, e SpatialEntity, act func(Proposal) spatialEffect) (spatialEffect, bool) {
-	if !b.badDay(id) || b.isOfficer(id) || e.Hurt > 0 || e.LashedDay == townDay(b.now) || b.atHome(e.Placement.Cell) || b.underAttack(id) {
+	bad := b.badDay(id)
+	if !bad && b.gangOf(id) < 0 || b.isOfficer(id) || e.Hurt > 0 || e.LashedDay == townDay(b.now) || b.atHome(e.Placement.Cell) || b.underAttack(id) {
 		return spatialEffect{}, false
 	}
 	for _, other := range b.sortedActors() {
@@ -77,11 +78,16 @@ func (b *Town) roughTurn(id string, e SpatialEntity, act func(Proposal) spatialE
 			b.isFamily(id, other) || b.likes(id, other) || o.HeldUntil > 0 {
 			continue
 		}
-		in := int64(1)
-		if b.distrusts(id, other) || e.Irritated > 0 {
-			in = 3
+		in, of := int64(1), b.numberOf(id, punchOutOf)
+		if feud := b.badBlood(id, other); feud > 0 {
+			in, of = int64(feud), b.numberOf(id, feudOutOf) // brawl_gangs.go
+		} else if !bad {
+			continue
 		}
-		if !b.chance("punch/"+id+"/"+other, uint64(b.now), uint64(b.numberOf(id, punchOutOf)), in) {
+		if b.distrusts(id, other) || e.Irritated > 0 {
+			in *= 3
+		}
+		if !b.chance("punch/"+id+"/"+other, uint64(b.now), uint64(of), in) {
 			continue
 		}
 		effect := act(b.brawlMove(id, other))

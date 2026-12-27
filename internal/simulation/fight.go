@@ -310,6 +310,8 @@ func (b *Town) reactToFight(id, attacker, victim string, tick int64) {
 	switch {
 	case id == victim && (strong || e.Warm+nudge <= 3):
 		how = stepIn // Hit back.
+	case id != victim && b.sameGang(id, victim) && !b.sameGang(id, attacker):
+		how = stepIn // Their own (brawl_gangs.go).
 	case id != victim && (b.isFamily(id, victim) || b.likes(id, victim)) && strong:
 		how = stepIn
 	case id != victim && e.Strength+nudge >= 8 && e.Warm >= 6:

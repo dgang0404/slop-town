@@ -519,6 +519,7 @@ type Town struct {
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
 	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
+	Gangs                []Gang                      `json:",omitempty"` // With the brawler's pack (brawl_gangs.go).
 	Rowdiness            string                      `json:",omitempty"` // How rough the town is, with the brawler's pack; none is rowdy (brawl_town.go).
 	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
@@ -856,6 +857,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if len(setup.Given) > 0 {
 			err = b.addGiven(setup.Given) // given.go
 		}
+		b.formGangs() // brawl_gangs.go
 	}
 	return b, err
 }
@@ -1127,6 +1129,9 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid prep bench cell")
 	}
 
+	if err := b.validGangs(); err != nil {
+		return err
+	}
 	for id, e := range b.Entities {
 		if e.RequestedItem != "" {
 			return fmt.Errorf("unexpected supply order on %q", id)

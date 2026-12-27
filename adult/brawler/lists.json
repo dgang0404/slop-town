@@ -18,6 +18,7 @@
     "brawl-defend": "{~brawl_guard}",
     "brawl-defend-seen": "{Name} covers up.",
     "brawl-flank": "They're busy with someone else.",
+    "brawl-gang-look": "{Name} and a few others here have the air of owning the place.",
     "brawl-grab": "You snatch up {thing}.",
     "brawl-grab-seen": "{Name} snatches up {thing}.",
     "brawl-hand-broke": "What was {thing} comes apart in {whose} hand.",
