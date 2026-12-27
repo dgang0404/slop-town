@@ -28,20 +28,28 @@ func (b *Town) closeShadowSide(id, other string) string {
 
 // closeShadowTold prefers a pack line for the speaker's showing shadow side,
 // such as close-stay-control or close-stay-control-2, over the plain step.
+// Told in full, only a line for this step is used, so the stay still fits
+// what is happening.
 func (b *Town) closeShadowTold(id, speaker, listener, words string) string {
 	side := b.closeShadowSide(speaker, listener)
 	if side == "" || b.Content == nil {
 		return words
 	}
 	s := b.closeOf(speaker, listener)
-	try := []string{id + "-" + side}
 	if s != nil && s.Full {
-		try = append([]string{fmt.Sprintf("%s-%s-%d", id, side, s.Step+1)}, try...)
-	}
-	for _, line := range try {
+		line := fmt.Sprintf("%s-%s-%d", id, side, s.Step+1)
 		if b.Content.Lines[line] != "" {
 			return b.closeLine(line, words)
 		}
+		kind := strings.ReplaceAll(strings.TrimPrefix(id, "close-"), "-", "_")
+		list := fmt.Sprintf("cl_%s_%s_%d", kind, side, s.Step+1)
+		if b.hasWordList(list) {
+			return b.pickWord(list, fmt.Sprintf("close/shadow/%s/%s/%s/%d/%d", id, speaker, listener, s.Step, b.now))
+		}
+		return words
+	}
+	if b.Content.Lines[id+"-"+side] != "" {
+		return b.closeLine(id+"-"+side, words)
 	}
 	kind := strings.ReplaceAll(strings.TrimPrefix(id, "close-"), "-", "_")
 	list := "cl_" + kind + "_" + side // close-stay -> cl_stay_control, if the pack wrote it that way.
@@ -67,5 +75,34 @@ func (b *Town) closeShadowToldLine(speaker, listener string) string {
 	if !b.hasWordList(list) {
 		return ""
 	}
-	return b.closeWords(speaker, listener, b.pickWord(list, fmt.Sprintf("close/shadow/told/%s/%s/%d", speaker, listener, b.now)))
+	told := b.closeWords(speaker, listener, b.pickWord(list, fmt.Sprintf("close/shadow/told/%s/%s/%d", speaker, listener, b.now)))
+	return told
+}
+
+// closeShadowToldFits reports whether a shadow clause still belongs after
+// this telling: the same pace, named twice, reads as a stuck record, and a
+// clause from the middle of the evening doesn't belong once they have come
+// or are settling.
+func closeShadowToldFits(told, shadow string, step int) bool {
+	if shadow == "" {
+		return false
+	}
+	told, shadow = strings.ToLower(told), strings.ToLower(strings.TrimSuffix(shadow, "."))
+	if strings.Contains(told, shadow) {
+		return false
+	}
+	if strings.Contains(told, "pace") && strings.Contains(shadow, "pace") {
+		return false
+	}
+	if step >= 5 && strings.Contains(shadow, "not close") {
+		return false
+	}
+	if step >= 5 {
+		for _, word := range []string{"pace", "angle", "hand where", "lead", "next move", "shifts you", "once more", "fusses", "moves your hand", "just so", "more, then more", "all of it at once"} {
+			if strings.Contains(shadow, word) {
+				return false
+			}
+		}
+	}
+	return true
 }

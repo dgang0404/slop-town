@@ -141,6 +141,12 @@ func (b *Town) closeStepIDs(id, a, z string, step int) []string {
 // to the player in the second person, with the other named. Nothing when
 // it cuts away, or when the pack tells nothing for the step.
 func (b *Town) closeTold(speaker, listener string) string {
+	return b.closeToldAsked(speaker, listener, "", "")
+}
+
+// closeToldAsked is closeTold, following what was just asked when the pack
+// has a telling for that ask: a mouth, a hand, from behind, on top.
+func (b *Town) closeToldAsked(speaker, listener, asked, reply string) string {
 	s := b.closeOf(speaker, listener)
 	if s == nil || !s.Full || b.Content == nil {
 		return ""
@@ -149,19 +155,157 @@ func (b *Town) closeTold(speaker, listener string) string {
 	if other == b.playerID() {
 		other = listener
 	}
-	for _, try := range b.closeStepIDs("close-told", speaker, listener, s.Step) {
-		if b.Content.Lines[try] != "" {
-			told := b.closeWords(speaker, listener, b.closeLine(try, ""))
-			if like := b.closeLikeTold(s, other); like != "" {
-				told += " " + like // As asked (close_talk.go).
+	told := ""
+	if !b.playAgreed(speaker, listener) {
+		told = b.closeToldFit(s.Step, asked, speaker, listener)
+	} else {
+		told = b.closeToldPlayFit(s.Step, asked, reply, speaker, listener)
+	}
+	if told == "" {
+		for _, try := range b.closeStepIDs("close-told", speaker, listener, s.Step) {
+			if b.Content.Lines[try] != "" {
+				told = b.closeWords(speaker, listener, b.closeLine(try, ""))
+				break
 			}
-			if shadow := b.closeShadowToldLine(speaker, listener); shadow != "" {
-				told += " " + shadow
-			}
-			return told
 		}
 	}
-	return ""
+	if told == "" {
+		return ""
+	}
+	if like := b.closeLikeTold(s, speaker, listener); like != "" {
+		told += " " + like // As asked (close_talk.go).
+	}
+	if shadow := b.closeShadowToldLine(speaker, listener); closeShadowToldFits(told, shadow, s.Step) && b.closeShadowToldFitsPlay(speaker, listener, s.Step, shadow) {
+		told += " " + shadow
+	}
+	return told
+}
+
+// closeShadowToldFitsPlay keeps a shadow clause from putting hands on
+// someone during watched play, while the bargain is still only looking.
+func (b *Town) closeShadowToldFitsPlay(speaker, listener string, step int, shadow string) bool {
+	if shadow == "" || !b.playAgreed(speaker, listener) || b.Entities[speaker].Bonds[listener].PlayKind != "watched" || step >= 4 {
+		return true
+	}
+	low := strings.ToLower(shadow)
+	for _, word := range []string{"pace", "hand", "lead", "angle", "pressed", "cling", "hold on", "holds on", "touch"} {
+		if strings.Contains(low, word) {
+			return false
+		}
+	}
+	return true
+}
+
+// closeToldFit is a telling that matches the ask, or "" to use the step's own.
+func (b *Town) closeToldFit(step int, asked, speaker, listener string) string {
+	asked = strings.ToLower(asked)
+	list := ""
+	switch step {
+	case 2: // Hands and mouths: the third step, counted from 0.
+		switch {
+		case closeAskYouMouth(asked):
+			list = "cl_t3_mouth_you"
+		case closeAskThemMouth(asked):
+			list = "cl_t3_mouth_them"
+		case strings.Contains(asked, "mouth") || strings.Contains(asked, "tongue") || strings.Contains(asked, "lick") || strings.Contains(asked, "taste") || strings.Contains(asked, "face") || strings.Contains(asked, "suck") || strings.Contains(asked, "go down"):
+			list = "cl_t3_mouth"
+		case closeAskYouHand(asked):
+			list = "cl_t3_hand_you"
+		case closeAskThemHand(asked):
+			list = "cl_t3_hand_them"
+		case strings.Contains(asked, "finger") || strings.Contains(asked, "hand"):
+			list = "cl_t3_hand"
+		}
+	case 3:
+		switch {
+		case strings.Contains(asked, "behind"):
+			list = "cl_t4_behind"
+		case strings.Contains(asked, "on top") || strings.Contains(asked, "get on top") || strings.Contains(asked, "come on top"):
+			list = "cl_t4_top"
+		case strings.Contains(asked, "knees"):
+			list = "cl_t4_knees"
+		}
+	case 4:
+		switch {
+		case strings.Contains(asked, "behind"):
+			list = "cl_t5_behind"
+		case strings.Contains(asked, "pin"):
+			list = "cl_t5_pin"
+		case strings.Contains(asked, "on top"):
+			list = "cl_t5_top"
+		}
+	case 5: // Coming.
+		switch {
+		case closeAskYouMouth(asked) || strings.Contains(asked, "my mouth"):
+			list = "cl_t6_mouth_you"
+		case closeAskThemMouth(asked) || strings.Contains(asked, "mouth") || strings.Contains(asked, "tongue"):
+			list = "cl_t6_mouth_them"
+		case closeAskYouHand(asked) || strings.Contains(asked, "my hand"):
+			list = "cl_t6_hand_you"
+		case strings.Contains(asked, "hand") || strings.Contains(asked, "finger"):
+			list = "cl_t6_hand"
+		}
+	case 6: // Afterglow.
+		switch {
+		case closeAskYouMouth(asked) || strings.Contains(asked, "kiss down"):
+			list = "cl_t7_mouth_you"
+		case closeAskThemMouth(asked) || strings.Contains(asked, "mouth") || strings.Contains(asked, "lick"):
+			list = "cl_t7_mouth_them"
+		case closeAskYouHand(asked):
+			list = "cl_t7_hand_you"
+		case closeAskThemHand(asked):
+			list = "cl_t7_hand_them"
+		case strings.Contains(asked, "hand") || strings.Contains(asked, "finger"):
+			list = "cl_t7_hand"
+		}
+	}
+	if list != "" && !b.hasWordList(list) {
+		list = strings.TrimSuffix(strings.TrimSuffix(list, "_you"), "_them")
+	}
+	if list == "" || !b.hasWordList(list) {
+		return ""
+	}
+	return b.closeWords(speaker, listener, b.pickWord(list, fmt.Sprintf("close/fit/%s/%s/%d/%d", speaker, listener, step, b.now)))
+}
+
+// closeToldPlayFit follows a led answer of hands or mouth, so the telling
+// doesn't taste when the order was hands.
+func (b *Town) closeToldPlayFit(step int, asked, reply, speaker, listener string) string {
+	if b.Entities[speaker].Bonds[listener].PlayKind != "led" || step != 2 {
+		return ""
+	}
+	asked, reply = strings.ToLower(asked), strings.ToLower(reply)
+	list := ""
+	switch {
+	case strings.Contains(reply, "hand") || strings.Contains(asked, "hand") && !strings.Contains(asked, "mouth"):
+		list = "pl_led_3_hand"
+	case strings.Contains(reply, "mouth") || strings.Contains(asked, "mouth") || strings.Contains(asked, "taste"):
+		list = "pl_led_3_mouth"
+	}
+	if list == "" || !b.hasWordList(list) {
+		return ""
+	}
+	return b.closeWords(speaker, listener, b.pickWord(list, fmt.Sprintf("close/playfit/%s/%s/%d/%d", speaker, listener, step, b.now)))
+}
+
+// closeAskYouMouth is an ask for the speaker's mouth on the other.
+func closeAskYouMouth(asked string) bool {
+	return strings.Contains(asked, "let me taste") || strings.Contains(asked, "let me use my mouth") || strings.Contains(asked, "sit on my face") || strings.Contains(asked, "kiss down")
+}
+
+// closeAskThemMouth is an ask for the other's mouth on the speaker.
+func closeAskThemMouth(asked string) bool {
+	return strings.Contains(asked, "taste me") || strings.Contains(asked, "lick me") || strings.Contains(asked, "use your tongue") || strings.Contains(asked, "put your mouth") || strings.Contains(asked, "go down on me") || strings.Contains(asked, "your mouth")
+}
+
+// closeAskYouHand is an ask for the speaker's hand on the other.
+func closeAskYouHand(asked string) bool {
+	return strings.Contains(asked, "my hand") || strings.Contains(asked, "my finger")
+}
+
+// closeAskThemHand is an ask for the other's hand on the speaker.
+func closeAskThemHand(asked string) bool {
+	return strings.Contains(asked, "your hand") || strings.Contains(asked, "your finger") || strings.Contains(asked, "use your hands")
 }
 
 // impairingNeed is a pack need whose last stage leaves someone unable to choose.
@@ -344,7 +488,7 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 		x.Reply = b.closeBeat(listener, speaker, line.Topic)
 		if s := b.closeOf(speaker, listener); s != nil && (speaker == b.playerID() || listener == b.playerID()) {
 			effect := b.socialEffect(speaker, listener, x)
-			if told := b.closeTold(speaker, listener); told != "" {
+			if told := b.closeToldAsked(speaker, listener, x.Words, x.Reply); told != "" {
 				effect.message += "\n" + told
 			}
 			if s.Step+1 < b.closeSteps(*s) {
@@ -366,8 +510,15 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 
 // closeAgrees is whether the one asked wants to stay. A no is a no: the
 // check decides only whether they say yes, and a leaning never turns a no.
+// Play already agreed for tonight is a yes to starting it.
 func (b *Town) closeAgrees(asked, asker string) bool {
-	return (b.closeReady(asker, asked) || b.closeReady(asked, asker)) && b.closeSaysYes(asked, asker)
+	if !(b.closeReady(asker, asked) || b.closeReady(asked, asker)) {
+		return false
+	}
+	if b.playAgreed(asked, asker) {
+		return true
+	}
+	return b.closeSaysYes(asked, asker)
 }
 
 func (b *Town) closeSaysYes(asked, asker string) bool {

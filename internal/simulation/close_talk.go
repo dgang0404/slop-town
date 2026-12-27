@@ -91,22 +91,24 @@ func (b *Town) closeTalkReply(listener, speaker, topic string) string {
 		return ""
 	}
 	e := b.Entities[listener]
-	voiced := func(list string) string {
-		if side := b.closeShadowSide(listener, speaker); side != "" && b.hasWordList(list+"_"+side) {
-			list += "_" + side // A showing shadow side, beyond quiet and bold (close_shadow.go).
-		} else {
-			switch {
-			case e.Outgoing <= introvertedLevel && b.hasWordList(list+"_quiet"):
-				list += "_quiet"
-			case e.Outgoing >= outgoingLevel && b.hasWordList(list+"_bold"):
-				list += "_bold"
+	voiced := func(list string, shadow bool) string {
+		if shadow {
+			if side := b.closeShadowSide(listener, speaker); side != "" && b.hasWordList(list+"_"+side) {
+				list += "_" + side // A showing shadow side, beyond quiet and bold (close_shadow.go).
+				return b.closeSpeechWords(listener, speaker, b.pickWord(list, b.closeTalkKey(s, listener, topic)))
 			}
+		}
+		switch {
+		case e.Outgoing <= introvertedLevel && b.hasWordList(list+"_quiet"):
+			list += "_quiet"
+		case e.Outgoing >= outgoingLevel && b.hasWordList(list+"_bold"):
+			list += "_bold"
 		}
 		return b.closeSpeechWords(listener, speaker, b.pickWord(list, b.closeTalkKey(s, listener, topic)))
 	}
 	switch topic {
 	case closeLikeAsk:
-		reply := voiced("cl_like_say_" + b.closeLikeOf(listener))
+		reply := voiced("cl_like_say_"+b.closeLikeOf(listener), false) // What they like, not a shadow line in its place.
 		if s.closeKnownAt(speaker) < 0 && !s.closeSaid(listener, closeLikeAsk) && b.hasWordList("cl_and_you") {
 			reply += " " + b.pickWord("cl_and_you", b.closeTalkKey(s, listener, "and-you"))
 		}
@@ -115,11 +117,11 @@ func (b *Town) closeTalkReply(listener, speaker, topic string) string {
 		if b.closeLikeOf(listener) == b.closeLikeOf(speaker) && b.hasWordList("cl_tell_same") {
 			return b.pickWord("cl_tell_same", b.closeTalkKey(s, listener, topic))
 		}
-		return voiced("cl_tell_back")
+		return voiced("cl_tell_back", false)
 	case closePraise:
-		return voiced("cl_praise_back")
+		return voiced("cl_praise_back", true)
 	case closeLaugh:
-		return voiced("cl_laugh_back")
+		return voiced("cl_laugh_back", true)
 	}
 	return ""
 }
@@ -142,6 +144,9 @@ func (b *Town) closeTalkFirst(speaker string, choices []DialogueChoice) []Dialog
 // the pack has one: slow to one who likes slow, being led to one who likes
 // to be led.
 func (b *Town) closeKeenBack(listener, speaker, topic string) string {
+	if b.playAgreed(speaker, listener) {
+		return "" // Agreed play has its own answers, fitted to the kind of play.
+	}
 	like := b.closeLikeOf(listener)
 	if like == "" || map[string]string{"slow": "slow", "led": "full"}[like] != topic {
 		return ""
@@ -153,8 +158,9 @@ func (b *Town) closeKeenBack(listener, speaker, topic string) string {
 }
 
 // closeLikeTold is what the step tells of a like said at this step, so the
-// evening goes the way the other asked.
-func (b *Town) closeLikeTold(s *CloseScene, other string) string {
+// evening goes the way the other asked. Body slots are filled, so a line
+// can say how ready they are without guessing the body.
+func (b *Town) closeLikeTold(s *CloseScene, speaker, listener string) string {
 	var told []string
 	for _, id := range []string{s.A, s.Z} {
 		list := "cl_told_like_" + b.closeLikeOf(id) // Theirs, told of them.
@@ -167,7 +173,7 @@ func (b *Town) closeLikeTold(s *CloseScene, other string) string {
 		if len(told) > 0 && b.closeLikeOf(s.A) == b.closeLikeOf(s.Z) {
 			break // Liking the same, it's told once.
 		}
-		told = append(told, fillVars(b.pickWord(list, b.closeTalkKey(s, id, "told")), map[string]string{"name": b.theName(other)}))
+		told = append(told, b.closeWords(speaker, listener, b.pickWord(list, b.closeTalkKey(s, id, "told"))))
 	}
 	if len(told) == 0 {
 		return ""
