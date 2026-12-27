@@ -69,6 +69,8 @@ h2, p { margin: 0 }
 h2 { font-family: var(--headings); font-weight: normal }
 h2 { font-size: 22px }
 #clock { color: var(--amber); font-variant-numeric: tabular-nums }
+.now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0 }
+#you { font-size: 14px; color: var(--muted) }
 button, summary { cursor: pointer }
 button { font: inherit; color: inherit; background: var(--button); border: 1px solid var(--button-line); border-radius: 5px; padding: 8px 14px }
 button:hover { background: var(--button-hover) }
@@ -240,7 +242,7 @@ main.no-menu #do { display: none } /* From hard up the terminal is the menu, so 
   main:not([data-panel="terminal"]) #terminal { display: none }
   #maps { grid-template-rows: minmax(0, 1fr) minmax(100px, 32%) }
   header { padding: 2px 0 }
-  #clock { font-size: 13px }
+  #clock, #you { font-size: 13px }
 }
 .for-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap } /* Said to a screen reader, not shown. */
 

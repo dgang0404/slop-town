@@ -7,6 +7,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -120,6 +121,34 @@ func selfChoices(packs []string) []newGameChoice {
 	}
 	one(foldIdentity, "identity", "Identity", func(s *simulation.Self) *string { return &s.Identity }, identities)
 	one(foldIdentity, "attraction", "Drawn to", func(s *simulation.Self) *string { return &s.Attraction }, attractions)
+	out = append(out, newGameChoice{word: "age", title: "Age", fold: foldIdentity, ask: fmt.Sprintf("Your age, from %d to %d", simulation.YoungestAge, simulation.OldestAge), askLabel: "An age of your own…", own: true,
+		now: func(p *newGamePicks) string {
+			if p.self.Age == 0 {
+				return ""
+			}
+			return strconv.Itoa(p.self.Age)
+		},
+		set: func(p *newGamePicks, v string) error {
+			if v == "" {
+				p.self.Age = 0
+				return nil
+			}
+			n, err := strconv.Atoi(strings.TrimSpace(v))
+			if err != nil || n < simulation.YoungestAge || n > simulation.OldestAge {
+				return fmt.Errorf("Type a number from %d to %d.", simulation.YoungestAge, simulation.OldestAge)
+			}
+			p.self.Age = n
+			return nil
+		}})
+	var bornIn, bornOn []newGameOption
+	for _, s := range simulation.Seasons() {
+		bornIn = append(bornIn, newGameOption{s, s})
+	}
+	for _, d := range simulation.BirthDays() {
+		bornOn = append(bornOn, newGameOption{"day " + d, d})
+	}
+	one(foldIdentity, "season", "Birthday: the season", func(s *simulation.Self) *string { return &s.BornSeason }, bornIn)
+	one(foldIdentity, "birthday", "Birthday: the day of it", func(s *simulation.Self) *string { return &s.BornDay }, bornOn)
 
 	out = append(out, lookChoices()...)
 

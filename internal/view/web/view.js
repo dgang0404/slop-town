@@ -615,8 +615,11 @@ function draw(view) {
   const street = view.place === "street" && view.plan?.streets?.length === 1 ? view.plan.streets[0].name : "";
   drawPlan(view.plan, street ? "You are on " + street + "." : location);
   const clock = el("clock");
-  clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
+  clock.textContent = [view.clock, view.time_of_day, view.weather].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
+  const you = view.about_you || {};
+  el("you").textContent = [[you.name, you.age].filter(Boolean).join(", "), you.today ? "your birthday today" : you.birthday && "birthday " + you.birthday, you.address].filter(Boolean).join(" · ");
+  el("you").hidden = !el("you").textContent;
   land = {setting: view.setting || "", climate: view.climate || "", season: view.season || ""};
   const ground = groundOf(view.place);
   ownFigure = view.figure || 0;

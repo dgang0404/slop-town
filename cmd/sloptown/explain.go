@@ -8,6 +8,9 @@ package main
 // words, no numbers: what a choice leans toward, never a promise.
 
 var selfExplained = map[string]string{
+	"age":      "How old you are when the game starts. It goes up on your birthday.",
+	"season":   "The time of year you were born.",
+	"birthday": "Which day of that season. It's shown by the clock on the page.",
 	"outgoing": "Outgoing people start conversations and get games up more readily. Introverted people are happier with quiet and keep more to themselves. Both are good. This one moves with what you do: speaking up in company slowly makes you more outgoing, and quiet time on your own, such as gardening, more introverted.",
 	"curious":  "Curious people notice more and go looking: they catch talk from farther off, want fresh air and wander. Set in your ways means happier with what you know. It stays as you set it; your mood is what changes day to day.",
 	"careful":  "Careful people think first: they choose their words for the listener, and play safe in games. Easygoing people act first and think after. It stays as you set it; your mood is what changes day to day.",

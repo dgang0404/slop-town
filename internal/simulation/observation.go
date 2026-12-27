@@ -27,6 +27,7 @@ type Scene struct {
 	Purse         string // The observer's money, counted, or "" without money (money.go).
 	Date          TownDate
 	TimeOfDay     string           // A rough time of day on the minute clock, such as “early morning”.
+	You           AboutYou         // Who the observer is: name, age, birthday and address (birthdays.go).
 	Clock         string           // The time on the minute clock, as “3:40”, or "".
 	Difficulty    string           // The difficulty this timeline was started on.
 	KnownBefore   []ObservedTarget // People the observer knew before the story began.
@@ -187,6 +188,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	view, err := s.Town.observe(scope, actorID, &scene)
 	scene.Observation = view
 	scene.HomeStory = s.Town.HomeStory(actorID)
+	scene.You = s.Town.aboutYou(actorID, s.Clock.Tick())
 	scene.Places, scene.FastTravel = s.Town.PlaceNames(actorID), s.Town.FastTravel()
 	scene.TownMap = s.Town.townMap(actorID)   // town_map.go
 	scene.Game = s.Town.gameBoard(actorID)    // game_board.go

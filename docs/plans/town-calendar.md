@@ -98,7 +98,8 @@ Everything that names or counts days comes from the catalog, so a pack can chang
   - on the day, the setting changes for everyone the same way: stalls, bunting and music are in the words; people's outings go to it, by nature (outgoing people stay longer, introverted ones look in and leave); shops near it do more trade;
   - there are things to join: contests like the sports, a fair's stalls ([pastimes](pastimes.md)), a supper with seats and talk;
   - people talk about it for days before and after, by what they heard and saw.
-- **Birthdays** (`birthdays.go`, new):
+- **Birthdays** (`birthdays.go`, begun):
+  - **built first, 27 December 2026** (owner: the page should say your name, age, birthday and street address): every grown-up has a seeded birthday and an age from 18 to 70 that goes up on the day, and the page shows the player their own by the clock and the weather, with their address. The player can choose their age, season and day in the new game (owner, the same day: there should always be a choice), and the seed fills in what's left blank. The rest below, and children's ages, wait for this step;
   - everyone has a seeded birthday on a day of the year, the player included;
   - on the day, people who know it can remember it or not, by closeness and nature: a card in the post, a cake from the worker's, a gathering at home, or nothing;
   - being forgotten by a close friend stings a little, and being remembered warms;

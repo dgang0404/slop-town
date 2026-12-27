@@ -58,7 +58,7 @@ func TestVillageViewAndTurns(t *testing.T) {
 			t.Fatal(err)
 		}
 		scene, err := reference.Scene(player)
-		if err != nil || got.Clock != scene.Clock || got.TimeOfDay != scene.TimeOfDay {
+		if err != nil || got.Clock != scene.Clock || got.TimeOfDay != scene.TimeOfDay || got.AboutYou != scene.You || got.Weather != scene.Self.Weather {
 			t.Fatalf("page clock %q %q, scene %q %q (%v)", got.Clock, got.TimeOfDay, scene.Clock, scene.TimeOfDay, err)
 		}
 		if !reflect.DeepEqual(got.SquareView, squares) || got.Text != ShortText(scene, true) {
