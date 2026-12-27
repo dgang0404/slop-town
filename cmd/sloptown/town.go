@@ -494,7 +494,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		switch action {
 		case simulation.ActionWait, simulation.ActionRest, simulation.ActionListen, simulation.ActionSearch, simulation.ActionBugs, simulation.ActionToilet, simulation.ActionWork, simulation.ActionEmerge, simulation.ActionShout, simulation.ActionJoinLaw, simulation.ActionTurnBack, simulation.ActionRefuse, simulation.ActionReadLetter, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionSleep, simulation.ActionNap:
 			count = 1
-		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive, simulation.ActionSell:
+		case simulation.ActionPut, simulation.ActionPost, simulation.ActionGive, simulation.ActionGift, simulation.ActionSell:
 			count = 3
 		case simulation.ActionCall, simulation.ActionMove, simulation.ActionOpen, simulation.ActionClose, simulation.ActionKnock, simulation.ActionExamine, simulation.ActionWater, simulation.ActionHarvest, simulation.ActionTake, simulation.ActionDiscreetTake, simulation.ActionDrop, simulation.ActionIntroduce, simulation.ActionGreet, simulation.ActionApproach, simulation.ActionHide, simulation.ActionGoInto, simulation.ActionTravel, simulation.ActionUse, simulation.ActionRead, simulation.ActionEat, simulation.ActionAttack, simulation.ActionArrest, simulation.ActionTrain, simulation.ActionBuy, simulation.ActionBorrow, simulation.ActionRepay:
 		default:
@@ -510,7 +510,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 			args.Direction = simulation.Direction(words[1])
 		} else if count > 1 {
 			args.Target = words[1]
-			if action == simulation.ActionPut || action == simulation.ActionGive {
+			if action == simulation.ActionPut || action == simulation.ActionGive || action == simulation.ActionGift {
 				args.Container = words[2]
 			} else if action == simulation.ActionPost {
 				args.Body = words[2]

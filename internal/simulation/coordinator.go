@@ -347,7 +347,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		return reject("invalid_request", "Invalid request context."), nil
 	}
 	if p.Observed != (NameBindings{}) && (!p.ByName || p.Observed.Target == "" || p.Args.Target == "" ||
-		(p.Observed.Container != "" && p.Action != ActionPut && p.Action != ActionGive && p.Action != ActionSell)) { // Giving names the recipient as the container.
+		(p.Observed.Container != "" && p.Action != ActionPut && p.Action != ActionGive && p.Action != ActionGift && p.Action != ActionSell)) { // Giving names the recipient as the container.
 		return reject("invalid_request", "Invalid observed targets."), nil
 	}
 	if saved != nil {
@@ -752,7 +752,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + nextTown.fillPhrase("flower-fade", "Your {item} has faded.", map[string]string{"item": nextTown.Entities[e.Payload.Target].Name})
 			}
 			if e.Kind == "item_given" && e.Payload.HolderID == actorID && e.Payload.Body == "gift" {
-				result.Message += "\n" + nextTown.fillPhrase("gift-received", "{who} gives you a {item}. “I saw it and thought of you.”", map[string]string{"who": capitalize(nextTown.theName(e.ActorID)), "item": nextTown.Entities[e.Payload.Target].Name})
+				id, line := "gift-received", "{who} gives you a {item}. “I saw it and thought of you.”"
+				if nextTown.birthdayToday(actorID, e.Tick) {
+					id, line = "present-birthday-received", "{who} gives you a {item}. “Happy birthday!”" // presents.go
+				}
+				result.Message += "\n" + nextTown.fillPhrase(id, line, map[string]string{"who": capitalize(nextTown.theName(e.ActorID)), "item": nextTown.Entities[e.Payload.Target].Name})
 				interrupted = true
 			}
 			if e.Kind == "item_given" && e.Payload.HolderID == actorID && strings.HasPrefix(e.Payload.Body, "flower/") {

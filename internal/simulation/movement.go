@@ -375,6 +375,20 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-class", "There's no class on here just now.")
 		}
 		return b.planClass(view.ObserverID, actor) // hall_class.go
+	case ActionGift:
+		if !validID(args.Container) || args.Target != "" && !validID(args.Target) || args != (ActionArgs{Target: args.Target, Container: args.Container}) {
+			return spatialEffect{}, b.invalidRequest("fail-give-args", "Choose an item and someone to give it to.")
+		}
+		var failure *actionFailure
+		if args.Container, failure = b.selectTarget(view, args.Container, p.ByName, p.Observed.Container); failure != nil {
+			return spatialEffect{}, failure
+		}
+		if args.Target != "" {
+			if args.Target, failure = b.selectTarget(view, args.Target, p.ByName, p.Observed.Target); failure != nil {
+				return spatialEffect{}, failure
+			}
+		}
+		return b.planGift(view.ObserverID, actor, args.Target, args.Container) // presents.go
 	case ActionStargaze:
 		if args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Target != "" && !validID(args.Target) {
 			return spatialEffect{}, b.invalidRequest("fail-stars", "There's no telescope to look through here just now.")

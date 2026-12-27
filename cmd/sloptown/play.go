@@ -1140,6 +1140,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "introduce yourself to the " + option.Args.Target
 	case simulation.ActionPut:
 		return "put the " + option.Args.Target + " in the " + option.Args.Container
+	case simulation.ActionGift:
+		return "gift the " + option.Args.Target + " to the " + option.Args.Container
 	case simulation.ActionGive:
 		return "give the " + option.Args.Target + " to the " + option.Args.Container
 	default:
@@ -1412,6 +1414,17 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use donate ITEM, at the village hall's jumble sale.")
 		}
 		return simulation.ActionDonate, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "i": // “I have something for you” (presents.go).
+		if len(rest) < 4 || strings.Join(rest[:3], " ") != "have something for" || noun(rest[3:]) == "" {
+			return "", args, errUnknownCommand
+		}
+		return simulation.ActionGift, simulation.ActionArgs{Container: noun(rest[3:])}, nil
+	case "gift": // presents.go
+		i := slices.Index(rest, "to")
+		if i < 1 || noun(rest[:i]) == "" || noun(rest[i+1:]) == "" {
+			return "", args, errors.New("Use gift ITEM to NAME, or i have something for NAME.")
+		}
+		return simulation.ActionGift, simulation.ActionArgs{Target: noun(rest[:i]), Container: noun(rest[i+1:])}, nil
 	case "stars": // night_sky.go
 		if len(rest) > 0 {
 			return "", args, errUnknownCommand
