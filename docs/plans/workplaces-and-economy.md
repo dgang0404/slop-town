@@ -80,6 +80,13 @@ The rest, grouped by what each would give the town. Each would fit some settings
   - Dairy.
   - General store or grocer's.
   - Market hall, with stallholders, which fits the market town flavour.
+    **The owner's answers (27 December 2026, by the question tool):**
+    - A few stalls every day, and one market day a week when it fills up and a lot of the town comes.
+    - Rent a stall: the player and townsfolk alike sell what they've grown, made or own, for a stall rent.
+    - Haggle: offer less, and they counter, until there's a deal or somebody walks away; a roll with charm, and a bad one costs only the chance.
+    - Fresh local food in season, cheaper than the shops, and gone when it runs out.
+    - Hear the news: it's the busiest place for gossip.
+    - Go there on a date, or out with friends.
   - Allotments.
 - **Places to stay and gather.**
   - Inn or hotel, with a landlady or landlord, chambermaids and a porter.

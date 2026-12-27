@@ -517,6 +517,13 @@ Distances are feet per second in first person and feet per full turn in combat. 
 
 **Teleport.** Look at a visible landing or choose its number. Check space, range and a clear path through the scenery at release. Electric can cross gaps, pass occupied positions and reach ledges. It cannot go through a solid wall or finish inside another fighter. An invalid destination leaves the fighter in place and starts no cooldown.
 
+**Roofs in town** (owner, 27 December 2026, by the question tool; not built yet). With the magical mod on, a fighter can land on a roof: gas by flying up and landing, electric by teleporting to one in sight.
+- **What it gives:** fists can't reach someone up there, and spells and arrows aimed down hit a little more easily.
+- **What it costs:** there's no cover on a roof, so someone up there is easier to hit from below.
+- **Getting down:** fly, teleport or climb.
+- Townsfolk use roofs by the same rules.
+- Today gas only hangs above the street, out of reach of fists, and electric only lands on clear ground in sight.
+
 **Occupying space.** Fighters can block a passage. Two fighters of the same magic type may swap places under the existing rule. Gas can fly over even large creatures where the ceiling allows. A dodge only avoids a blow if it takes the target clear.
 
 **Melee.** Reach is 3 feet unarmed, 5 feet with an ordinary weapon and 8 feet with a long weapon. An ordinary swing uses normal accuracy and damage. Heavy takes half a second to ready, costs 2 points of accuracy and deals 150% damage. Holding longer adds nothing. Include the weapon, then apply the heavy multiplier and the glance or critical. Round down once before shield. Both swings use the same attack allowance.
@@ -554,6 +561,7 @@ On an ordinary attack a roll of 13 totals 17. A 7-damage sword blow lands cleanl
 
 Each landing uses the actual drop since the last peak. A low ceiling can shorten the next bounce. Keep the short-drop rule so a normal jump lands cleanly. Try settling after a drop of 4 feet or less. With that cutoff a 32-foot drop gives bounces of 16, 8 and 4 feet, then the traveller settles.
 
+- **Walls, at fire's speed** (owner, 27 December 2026, by the question tool). Everything in the Underslop is slop, and slop is bouncy. Someone running with fire's speed who hits a wall pings off it at half the speed they hit it with, and is never hurt. They can steer between bounces to aim the next one, so a quick run can ping round a room, half as fast each time, until it's no more than a walk. Without fire's speed a wall is only a wall. Players, townsfolk and slops all follow this rule. In turns, show the path and where it ends before it's chosen.
 - **Height.** Try allowing aim, attacks and steering during a jump or bounce. A low ceiling stops the rise. Measure the next bounce from the height actually reached. Ending flight over a drop never causes fall damage.
 
 ##### Aiming above and below
