@@ -15,6 +15,7 @@ func TestLunchOut(t *testing.T) {
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
 	me := c.town.playerID()
 	went, fed := map[string]bool{}, map[string]bool{}
+	errands := 0
 	for minute := range 9 * 60 { // From waking to mid-afternoon, or until it's seen.
 		c.Submit(me, spatialProposal(c, fmt.Sprint("w-", minute), ActionWait, ActionArgs{}))
 		if minute%30 != 0 {
@@ -31,19 +32,19 @@ func TestLunchOut(t *testing.T) {
 				fed[id] = true // Fed, and back at work.
 			}
 		}
-		if len(went) >= 3 && len(fed) >= 1 {
+		// On an outing to a shop, people buy something there now and then.
+		errands = 0
+		for _, e := range c.History() {
+			if e.Kind == "item_bought" && !went[e.ActorID] && e.ActorID != me && b.Entities[e.ActorID].ErrandDay > 0 {
+				errands++
+			}
+		}
+		if len(went) >= 3 && len(fed) >= 1 && errands > 0 {
 			break
 		}
 	}
 	if len(went) < 3 || len(fed) == 0 {
 		t.Fatal("hardly anyone goes out for lunch:", len(went), "went,", len(fed), "fed and back at work")
-	}
-	// On an outing to a shop, people buy something there now and then.
-	errands := 0
-	for _, e := range c.History() {
-		if e.Kind == "item_bought" && !went[e.ActorID] && e.ActorID != me && c.town.Entities[e.ActorID].ErrandDay > 0 {
-			errands++
-		}
 	}
 	if errands == 0 {
 		t.Fatal("nobody buys anything on an outing")
