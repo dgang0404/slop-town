@@ -781,6 +781,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 			options = append(options, option{bz.FloorID, b.tableMeets(id, bz.FloorID)})
 		}
 	}
+	if place, meets := b.favouriteToday(id, tick); place != "" {
+		options = append(options, option{place, meets}) // Where they like best (favourite_places.go).
+	}
 	if p := b.Entities[id].Partner; p != "" && b.homeOf(p) != nil && b.homeOf(p) != b.homeOf(id) {
 		options = append(options, option{seekPrefix + p, []string{needFamily, needCompany}}) // Wherever they are (seek.go).
 	}

@@ -191,6 +191,7 @@ type SpatialEntity struct {
 	WitnessedWedding    *WeddingNotice   `json:",omitempty"`
 	DateEvidence        *DateEvidence    `json:",omitempty"`
 	StrollUntil         int64            `json:",omitempty"`
+	EveningAt           string           `json:",omitempty"` // The favourite place this evening out is at, or "" for the street (favourite_places.go).
 	ListeningThrough    int64            `json:",omitempty"`
 	Attention           string           `json:",omitempty"` // The actor this listener is following.
 	Embarrassed         int              `json:",omitempty"` // Intensity 1 to 3.

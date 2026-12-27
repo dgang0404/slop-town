@@ -30,10 +30,17 @@ func (b *Town) eveningCompany(id string, e SpatialEntity, tick int64, act func(P
 			return spatialEffect{}, false
 		}
 		e.StrollUntil = tick + int64(b.rangeFor("stroll/stay/"+id, tripStayMin, tripStayMax))
+		e.EveningAt = b.eveningPlace(id, tick) // favourite_places.go
 		b.Entities[id] = e
+		b.comeAlong(id, e.StrollUntil, e.EveningAt, tick)
 	}
 	if b.dueAtWork(id, tick) || b.residentBusy(id, tick) {
 		return spatialEffect{}, false
+	}
+	if e.EveningAt != "" {
+		if effect, ok := b.eveningThere(id, e, tick, act); ok {
+			return effect, true
+		}
 	}
 	if b.homeAt(at) != nil || b.businessAt(at) != nil {
 		return act(Proposal{Action: ActionGoOut}), true

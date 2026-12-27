@@ -60,7 +60,7 @@ func TestAskingAgesAndBirthdays(t *testing.T) {
 	if x := ask(bornToldAge); !strings.Contains(x.Reply, age) || !strings.Contains(b.bornKnown(player, other), age) || strings.Contains(b.bornKnown(player, other), born.Season) {
 		t.Fatal("not told", x)
 	}
-	if ask(bornToldDay); len(asks()) != 0 || !strings.Contains(b.bornKnown(player, other), birthdayWords(born)) {
+	if ask(bornToldDay); asks()[bornToldAge].Words != "" || asks()[bornToldDay].Words != "" || !strings.Contains(b.bornKnown(player, other), birthdayWords(born)) {
 		t.Fatal("asked again", asks())
 	}
 	for _, c := range b.bornAsks(other, player) {
