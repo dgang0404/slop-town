@@ -8,7 +8,7 @@ import (
 	"github.com/dgang0404/slop-town/internal/storage/lexicon"
 )
 
-// Every grown-up has a body, children have none, and identity doesn't pick it.
+// Every grown-up has a body that fits their identity, and children have none.
 func TestEveryoneGrownHasABody(t *testing.T) {
 	t.Parallel()
 	b := townWith(t, 42, TownTown, 0, -1, nil).town
@@ -22,13 +22,23 @@ func TestEveryoneGrownHasABody(t *testing.T) {
 			}
 			continue
 		}
-		g := b.Entities[id].Genitals
-		if !validGenitals(g) {
-			t.Fatal("missing body", id, g)
+		e := b.Entities[id]
+		g := e.Genitals
+		if !validGenitals(g) || !genitalsFit(e.Identity, g) {
+			t.Fatal("missing or unfit body", id, e.Identity, g)
+		}
+		if e.Identity == "woman" && g == GenitalsPenis || e.Identity == "man" && g == GenitalsVulva {
+			t.Fatal("a cis body", id, e.Identity, g)
+		}
+		if e.Identity == "trans man" && g != GenitalsVulva || e.Identity == "trans woman" && g != GenitalsPenis {
+			t.Fatal("a trans body", id, e.Identity, g)
+		}
+		if e.Identity == "gender fluid person" && g != GenitalsBoth {
+			t.Fatal("a gender fluid body", id, g)
 		}
 		seen[g]++
 	}
-	if children == 0 || seen[GenitalsPenis] == 0 || seen[GenitalsVulva] == 0 {
+	if children == 0 || seen[GenitalsPenis] == 0 || seen[GenitalsVulva] == 0 || seen[GenitalsBoth] == 0 {
 		t.Fatal("bodies", seen, "children", children)
 	}
 	if err := b.Validate(); err != nil {
@@ -59,6 +69,22 @@ func TestThePlayerPicksABody(t *testing.T) {
 	setup.Self = &Self{Genitals: "tail"}
 	if _, err := setup.NewCoordinator(Scope{"town", "main"}, 11); err == nil {
 		t.Fatal("took an unknown body")
+	}
+	setup.Self = &Self{Identity: "trans woman", Attraction: "women", Genitals: GenitalsVulva}
+	if _, err := setup.NewCoordinator(Scope{"town", "main"}, 11); err == nil {
+		t.Fatal("took a vulva for a trans woman")
+	}
+	setup.Self = &Self{Identity: "woman", Attraction: "men", Genitals: GenitalsPenis}
+	if _, err := setup.NewCoordinator(Scope{"town", "main"}, 11); err == nil {
+		t.Fatal("took a penis for a woman")
+	}
+	setup.Self = &Self{Identity: "gender fluid person", Attraction: "people of any gender", Genitals: GenitalsBoth}
+	fluid, err := setup.NewCoordinator(Scope{"town", "main"}, 11)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fluid.town.Entities[fluid.town.playerID()].Genitals != GenitalsBoth {
+		t.Fatal("gender fluid body", fluid.town.Entities[fluid.town.playerID()].Genitals)
 	}
 }
 

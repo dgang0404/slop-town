@@ -241,3 +241,26 @@ The owner: after someone finishes, a few tries to get it up again, each a little
   - **Read and fixed on the printouts:** a toy saying someone came after a successful hold; a missed hold still using “You both go over”; afterglow starting a second round before the refractory roll.
   - **Left as they are:** the printout script does not take Again when both are ready; seed 101 agreed play stops at a check-in that is a stop; night out on 42 and 7 still ends early; seed 101's inn has no keeper.
   - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation` and `cmd/sloptown` were clean. `packcheck` accepted all six adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2320 s, cmd/sloptown in 200 s. No failures needed a rerun.
+
+### Adult round 6 (27 December 2026)
+
+The owner: children far away; if a child comes even close to being on the screen, both don't feel comfortable and it ends, nobody told why; a child within earshot stops the scene even if they were trying to be quiet, and the same for enjoying the show; when an adult catches them, nature decides among looking away, telling people, and calling the law; a first offence a small fine, later ones a medium fine, and after several community service as well; after 18:00 both an officer on the beat and a night desk can take the call. Hard limits stay. Slotted sex-verb vocabulary was not started.
+
+- **Adult round 6 printed, 27 December 2026.** `xxx-an-open-evening`, `xxx-the-show` and `xxx-a-private-evening` on seeds 42, 7 and 101, in `outputs/talk-printouts/adult-round-6/` with a README. Made from `adult-words`.
+  - The `public` pack lets two grown-ups stay together when other grown-ups are nearby. A child within shout reach stops the evening, with nothing shown, and the same stops the show.
+  - A grown-up who catches them looks away, tells someone, or calls the law, by nature. First a small fine, then a medium fine, and after several community service as well. After 18:00 the night desk or the beat can take the call.
+  - **Read on the printouts:** the open evenings on 42, 7 and 101 start and go on; the show still takes the stage; the private evenings still start. The open evenings were at home, so they did not show a witness or a child.
+  - **Left as they are:** the show printouts load burlesque, not public; slotted sex-verb vocabulary was not started.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation`, `cmd/sloptown`, `cmd/packcheck` and `internal/content` were clean. `packcheck` accepted all seven adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2192 s, cmd/sloptown in 133 s, content. No failures needed a rerun.
+
+### Adult round 7 (27 December 2026)
+
+The owner: several ways to masturbate, alone and with others, and not in public. Hard limits stay. Slotted sex-verb vocabulary was not started.
+
+- **Adult round 7 printed, 27 December 2026.** `xxx-alone-at-home` and `xxx-a-private-evening` on seeds 42, 7 and 101, in `outputs/talk-printouts/adult-round-7/` with a README. Made from `adult-words`.
+  - Alone, a grown-up at home or in a room may use a hand, fingers, a thigh, or a toy if they have one. Nobody else is on the floor, and no child is near.
+  - In a private evening the two may touch themselves, watch, both, or use their hands on each other. Other grown-ups nearby keep this out, even with the public pack.
+  - Townsfolk do the same alone at home of an evening, by nature. A child cannot.
+  - **Read and fixed on the printouts:** barred lines showing as raw bars; `{name}` left unfilled in a telling; the alone scene showing only the start line; toilet and hunger prompts in the alone scene.
+  - **Left as they are:** the script does not take watching, or hands on each other, though both are offered; the alone printouts were at home, so they did not show a street refusal or someone walking in; seed 7's private evening still takes several goodbyes to end.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation`, `cmd/sloptown`, `cmd/packcheck` and `internal/content` were clean. `packcheck` accepted all seven adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2403 s, cmd/sloptown in 216 s, content, packcheck. No failures needed a rerun.

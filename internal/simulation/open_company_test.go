@@ -80,19 +80,21 @@ func TestAHouseholdOfThreeNeedsEveryYes(t *testing.T) {
 	if !hasClosePair(b) {
 		t.Skip("no pair")
 	}
-	a, z := openPair(t, b)
-	// Put the pair in one home, alone.
-	if b.homeOf(a) == nil || b.homeOf(z) == nil {
-		t.Skip("no homes")
+	a, z := "", ""
+	grown := b.closeGrown()
+	for i, id := range grown {
+		for _, other := range grown[i+1:] {
+			if a == "" && b.closeFancy(id, other) && b.closeFancy(other, id) && b.canShareHome(id, other) {
+				a, z = id, other
+			}
+		}
+	}
+	if a == "" {
+		t.Skip("no two living alone who can fancy each other")
 	}
 	b.moveTogether(a, z)
 	if b.homeOf(a) != b.homeOf(z) {
-		// moveTogether needs both to live alone. Force a shared home.
-		h := b.homeOf(a)
-		if h == nil {
-			t.Skip("no home")
-		}
-		h.Members = []string{a, z}
+		t.Fatal("the pair did not share a home")
 	}
 	guest := ""
 	for _, id := range b.closeGrown() {

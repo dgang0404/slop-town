@@ -224,9 +224,6 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 	e := b.Entities[id]
 	home := b.homeOf(id)
 	post := b.tablePost(id)
-	if !b.nightOn() || home == nil || post == (CellPosition{}) || !e.aware() {
-		return spatialEffect{} // The staff have the townsfolk's day (outings.go).
-	}
 	act := func(p Proposal) spatialEffect {
 		p.Scope = scope
 		effect, failure := b.resolveSpatial(id, p)
@@ -234,6 +231,14 @@ func (b *Town) castTurn(scope Scope, id string, tick int64) spatialEffect {
 			return spatialEffect{}
 		}
 		return effect
+	}
+	if e.aware() {
+		if effect, ok := b.nightRoomTurn(id, e, tick, act); ok {
+			return effect // A room at the inn, as the townsfolk do (night_rooms.go).
+		}
+	}
+	if !b.nightOn() || home == nil || post == (CellPosition{}) || !e.aware() {
+		return spatialEffect{} // The staff have the townsfolk's day (outings.go).
 	}
 	if effect, ok := b.settleAtHome(id, e, tick, act); ok {
 		return effect // Down from the bedroom, or up to the flat (upstairs.go).

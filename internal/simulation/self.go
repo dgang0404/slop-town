@@ -143,6 +143,9 @@ func (s *Self) validate(goals []Goal) error {
 	if s.Genitals != "" && !validGenitals(s.Genitals) {
 		return fmt.Errorf("unknown genitals %q", s.Genitals)
 	}
+	if s.Identity != "" && s.Genitals != "" && !genitalsFit(s.Identity, s.Genitals) {
+		return fmt.Errorf("that body does not fit %q", s.Identity)
+	}
 	if err := validSelfClose(s); err != nil {
 		return err
 	}

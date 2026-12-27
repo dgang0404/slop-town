@@ -28,7 +28,7 @@ const (
 
 // closeTalkTopic reports whether a close line is talk, not a step.
 func closeTalkTopic(topic string) bool {
-	return slices.Contains([]string{closeLikeAsk, closeLikeTell, closePraise, closeLaugh}, topic)
+	return slices.Contains([]string{closeLikeAsk, closeLikeTell, closePraise, closeLaugh, touchSelf, touchWatch, touchBoth, touchHelp}, topic)
 }
 
 // closeSaid reports whether id has said this in the evening.

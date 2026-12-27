@@ -27,6 +27,9 @@ func (b *Town) planActivity(id string, e SpatialEntity, p Proposal, a Activity) 
 	case roomActivity:
 		return b.planRoom(id, e) // night_rooms.go
 	}
+	if way := b.touchWay(p.Action); way != "" {
+		return b.planTouch(id, e, way) // self_touch.go
+	}
 	message := b.jobLine(id, "start", map[string]string{"activity": a.Label})
 	return spatialEffect{kind: "actor_waited", activity: p.Action, entityID: id, entity: e, message: message}, nil
 }

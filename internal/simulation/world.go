@@ -124,7 +124,7 @@ type SpatialEntity struct {
 	Identity            string `json:",omitempty"` // Grown person's saved identity, such as "trans woman". Not derived from name, personality or pronouns.
 	IdentityPhrase      string `json:",omitempty"` // How a sentence says it: "a trans woman".
 	Attraction          string `json:",omitempty"` // Who they are drawn to, drawn separately from identity.
-	Genitals            string `json:",omitempty"` // Grown-up's body: penis, vulva or both. Independent of identity (body.go). Children have none.
+	Genitals            string `json:",omitempty"` // Grown-up's body: penis, vulva or both. Follows identity (body.go). Children have none.
 	LowAt               int    `json:",omitempty"` // Mood at or below -LowAt is low spirits. Empty keeps the shared line of 2.
 	GoodAt              int    `json:",omitempty"` // Mood at or above GoodAt is good spirits. Empty keeps the shared line of 2.
 	OutgoingStart       int    `json:",omitempty"` // Outgoing at creation, for growth checks when the role set it.
@@ -302,6 +302,9 @@ type SpatialEntity struct {
 	Hurt                 int                 `json:",omitempty"` // Wounds, 0 to 8: bruised from 1, hurt from 3, down from 6 (fight.go). Hidden.
 	HurtTick             int64               `json:",omitempty"` // The last blow or healing step, on town time.
 	HeldUntil            int64               `json:",omitempty"` // In the cell at the station until this tick (arrest.go).
+	PublicOffences       int                 `json:",omitempty"` // Times the law fined them for open company (public_company.go).
+	ServiceUntil         int64               `json:",omitempty"` // Community service until this tick (public_company.go).
+	PublicHeard          []string            `json:",omitempty"` // Open evenings they were told of, "a+z" (public_company.go).
 	PerceptionPractice   int                 `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
 	PerceptionTick       int64               `json:",omitempty"` // Last session of looking and listening closely, on town time.
 	BakedDay             int64               `json:",omitempty"` // The town day this baker last baked a batch.
@@ -445,6 +448,7 @@ type Town struct {
 	WaresMade            int64                     `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
 	ShoppedDay           map[string]int64          `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
 	ToyUsedDay           map[string]int64          `json:",omitempty"` // The day after the last a grown-up used a toy alone (sex_toys.go).
+	SelfUsedDay          map[string]int64          `json:",omitempty"` // The day after the last a grown-up touched themselves alone (self_touch.go).
 	FedDay               map[string]int64          `json:",omitempty"` // The day after someone's last free meal (shops.go).
 	Debts                []Debt                    `json:",omitempty"` // Money lent and not yet paid back (loans.go).
 	CabinetScores        map[string][]CabinetScore `json:",omitempty"` // Each arcade's board of best scores, by floor and game (job_cabinet.go).
@@ -634,7 +638,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 282 // 282: holding, going again, and what each likes in bed, where a pack allows it.
+	latestContentVersion = 285 // 285: a woman's body is a vulva, a man's a penis, a trans man's a vulva, a trans woman's a penis, and a gender fluid person has both.
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.

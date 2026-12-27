@@ -39,11 +39,14 @@ type TalkStage struct {
 	// where a pack switched those themes on.
 	Fancy, FancyPlay bool
 	FancyIfAny       bool     // Fancy when anyone there fits; when nobody does, someone who fits comes in for the evening, and failing that anyone there will do.
+	Trans            bool     // A trans grown-up, for a printout that needs one.
+	Identity         string   // The townsperson's identity a scene needs, such as "trans woman"; empty leaves whoever fits.
 	Keeper           bool     // Someone keeping a night place, on shift there (night_talk.go).
 	PlayerMood       int      // The player's own mood, -3 to 3; 0 leaves it.
 	Asked            string   // Earlier today they asked the player this (an offer, offers.go: "casual", "friend"), still to answer.
 	Kindness         string   // Earlier today they did the player this kindness: kindHand, kindGift or kindComfort (kindness.go).
 	Free             bool     // Not at work, or busy at their post: a guest, not the staff.
+	Alone            bool     // The player at their own home, with nobody else on that floor: for a scene by themselves.
 	Past             []string // What happened before the scene: PastFond, PastWary, PastSeen, PastComic, PastDated, PastLied.
 	// The natures the scene needs, for the player and for the townsperson:
 	// a teasing scene wants someone outgoing, a lie someone who isn't
@@ -58,6 +61,7 @@ type Nature struct {
 	Rough                                           int    // How readily they swear (rough_talk.go).
 	Toys                                            int    // How readily they want and use a grown-up's toy (sex_toys.go).
 	Like, Pace, Play                                string // What they like in bed, how hard, and agreed play (close_bed.go).
+	Genitals                                        string // The body a scene needs (body.go); empty leaves the seed's.
 }
 
 // setNature gives someone the traits a scene needs.
@@ -79,6 +83,9 @@ func (b *Town) setNature(id string, n Nature) {
 	}
 	if closePlayOK(n.Play) {
 		e.ClosePlay = n.Play
+	}
+	if validGenitals(n.Genitals) && !b.isChild(id) && (e.Identity == "" || genitalsFit(e.Identity, n.Genitals)) {
+		e.Genitals = n.Genitals
 	}
 	b.Entities[id] = e
 }
@@ -127,12 +134,16 @@ func (c *Coordinator) StageTalk(st TalkStage) (StagedTalk, error) {
 		c.town.irritate(&p, c.town.playerID(), crossSteps)
 		c.town.Entities[c.town.playerID()] = p
 	}
-	c.town.setNature(staged.With, st.Them)
+	if staged.With != "" {
+		c.town.setNature(staged.With, st.Them)
+	}
 	if staged.Second != "" {
 		c.town.setNature(staged.Second, st.Them) // Two of a kind, in a scene of two townsfolk.
 	}
 	c.town.stageToys(c.town.playerID(), st.Player)
-	c.town.stageToys(staged.With, st.Them)
+	if staged.With != "" {
+		c.town.stageToys(staged.With, st.Them)
+	}
 	if staged.Second != "" {
 		c.town.stageToys(staged.Second, st.Them)
 	}
@@ -148,6 +159,9 @@ func (c *Coordinator) StageTalk(st TalkStage) (StagedTalk, error) {
 
 func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 	player := b.playerID()
+	if st.Alone {
+		return b.stageAlone()
+	}
 	work := b.workplaceOf(player)
 	fits := func(id string) bool {
 		e := b.Entities[id]
@@ -166,13 +180,22 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		if st.Private && (b.onShift(id) || b.residentBusy(id, b.now) || !b.outOfEarshot(id, player)) { // Off work, so no coworkers come by.
 			return false
 		}
-		if st.Free && (b.onShift(id) || b.residentBusy(id, b.now) || b.isStaffMember(id) && b.workplaceOf(id) != nil && b.workplaceOf(id).FloorID == e.Placement.Cell.FloorID) {
-			return false
+		if st.Free && (b.onShift(id) || b.residentBusy(id, b.now) || b.workplaceOf(id) != nil && b.workplaceOf(id).FloorID == e.Placement.Cell.FloorID) {
+			return false // A guest, not the staff of this place.
 		}
-		if (st.Fancy || st.FancyPlay) && (!b.closeFancy(id, player) || !b.closeFancy(player, id) || e.Partner != "" && e.Partner != player || b.Entities[player].Partner != "" && b.Entities[player].Partner != id) { // Never behind someone's back.
+		if (st.Fancy || st.FancyPlay) && (!b.closeAdults(id, player) || e.Partner != "" && e.Partner != player || b.Entities[player].Partner != "" && b.Entities[player].Partner != id) { // Never behind someone's back. Attraction is set for the scene.
 			return false
 		}
 		if st.FancyPlay && b.sharedPlay(id, player) == "" {
+			return false
+		}
+		if st.Trans && !b.hasThisToTell(id) {
+			return false
+		}
+		if st.Identity != "" && e.Identity != st.Identity {
+			return false
+		}
+		if st.Them.Genitals != "" && e.Identity != "" && !genitalsFit(e.Identity, st.Them.Genitals) {
 			return false
 		}
 		if st.Keeper {
@@ -194,9 +217,9 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 			return b.onField(id)
 		case "night": // A cabaret, a club or an inn (night_places.go).
 			return nightKind(kind)
-		case "stage": // Where the stage is (stage_show.go).
+		case "stage": // Where the stage is, and not the one who will take it (stage_show.go).
 			z := b.stagePlace()
-			return z != nil && e.Placement.Cell.FloorID == z.FloorID
+			return z != nil && e.Placement.Cell.FloorID == z.FloorID && !b.performs(id)
 		case "work": // A coworker on shift, or with no work of their own, someone at theirs.
 			theirs := b.workplaceOf(id)
 			return theirs != nil && (work == nil || theirs == work) && b.placeKind(e.Placement.Cell) == theirs.Kind && kind != PlaceStreet
@@ -301,22 +324,44 @@ func (b *Town) stageTalk(st TalkStage) (StagedTalk, error) {
 		b.metBefore(with, player) // Feelings for each other: they've met.
 	}
 	if bz := b.businessAt(b.Entities[with].Placement.Cell); bz != nil && nightKind(bz.Kind) {
+		e := b.Entities[with] // They stay for the evening out, keeper or not.
+		e.PausedUntil = max(e.PausedUntil, b.now+90)
+		b.Entities[with] = e
 		for _, id := range b.sortedActors() {
 			if id != with && b.keeperOf(id, bz) && b.Entities[id].Placement.Cell.FloorID == bz.FloorID {
 				staged.Keeper = id
-				e := b.Entities[with] // Waiting while the player has a word at the door.
-				e.PausedUntil = max(e.PausedUntil, b.now+b.minutes(talkPause))
-				b.Entities[with] = e
-				if at, ok := b.besideSquare(b.Entities[player].Placement.Cell, []CellPosition{e.Placement.Cell}); ok {
-					b.putForTalk(id, at) // Come over to greet the player, so the word at the door is had beside the one they came to see.
-				}
 				break
 			}
+		}
+		if staged.Keeper == "" && bz.Worker != "" && bz.Worker != with && !b.Entities[bz.Worker].Dead {
+			staged.Keeper = bz.Worker // The printout needs someone at the door, even if they had gone home.
+		}
+		if staged.Keeper == "" {
+			for _, id := range staffOf(bz) {
+				if id != with && !b.Entities[id].Dead {
+					staged.Keeper = id
+					break
+				}
+			}
+		}
+		if staged.Keeper != "" {
+			e := b.Entities[with] // Waiting while the player has a word at the door.
+			e.PausedUntil = max(e.PausedUntil, b.now+90)
+			b.Entities[with] = e
+			k := b.Entities[staged.Keeper]
+			k.Asleep, k.Gone = false, false
+			b.Entities[staged.Keeper] = k
+			if at, ok := b.besideSquare(b.Entities[player].Placement.Cell, []CellPosition{e.Placement.Cell}); ok {
+				b.putForTalk(staged.Keeper, at) // Come over to greet the player, so the word at the door is had beside the one they came to see.
+			}
+			k = b.Entities[staged.Keeper]
+			k.PausedUntil = max(k.PausedUntil, b.now+90)
+			b.Entities[staged.Keeper] = k
 		}
 	}
 	if brought != "" {
 		e := b.Entities[brought] // In for the evening, and stopped for a word.
-		e.PausedUntil = b.now + b.minutes(talkPause)
+		e.PausedUntil = max(e.PausedUntil, b.now+b.minutes(talkPause))
 		b.Entities[brought] = e
 	}
 	if st.PlayerMood != 0 {
@@ -430,6 +475,9 @@ func (b *Town) stageFeelings(a, z string, st TalkStage) {
 		if st.Drawn > 0 {
 			e.DrawnTo = setTo(maps.Clone(e.DrawnTo), pair[1], st.Drawn)
 		}
+		if st.Fancy || st.FancyPlay { // A printout evening needs two who can fancy each other.
+			e.Attraction = attractionDrawnTo(b.Entities[pair[1]].Identity)
+		}
 		if st.Row {
 			e.Rows = setDay(e.Rows, pair[1], max(1, townDay(b.now)-1)) // Yesterday, or the first day.
 		}
@@ -534,6 +582,34 @@ func (b *Town) stagePast(past []string, with string, last uint64) error {
 	}
 	b.Notebooks[player] = mine
 	return nil
+}
+
+// stageAlone puts the player at home, awake, with nobody else on that floor
+// and no child near. It is for a printout of a scene by themselves.
+func (b *Town) stageAlone() (StagedTalk, error) {
+	player := b.playerID()
+	h := b.homeOf(player)
+	if h == nil {
+		return StagedTalk{}, ErrNobodyToStage
+	}
+	e := b.Entities[player]
+	e.Placement, e.Asleep, e.WakeAt = Placement{Cell: h.Entry}, false, 0
+	b.Entities[player] = e
+	for id, o := range b.Entities {
+		if id == player || o.Kind != Actor || o.Dead || o.Gone {
+			continue
+		}
+		onFloor := o.Placement.HolderID == "" && o.Placement.Cell.FloorID == h.FloorID
+		childNear := b.isChild(id) && b.withinEarshot(id, h.Entry, childFar)
+		if onFloor || childNear {
+			o.Placement.Cell.X += 40
+			o.Placement.Cell.Y += 40
+			o.Asleep = false
+			b.Entities[id] = o
+		}
+	}
+	b.comfortable(player)
+	return StagedTalk{Where: PlaceHome}, nil
 }
 
 // stageOthers are townsfolk awake in town who are neither the player's family

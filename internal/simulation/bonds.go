@@ -88,7 +88,7 @@ func (b *Town) matchesAttraction(a, z string) bool {
 	case "men":
 		return who == "man" || who == "trans man" || who == "trans-man"
 	case "nonbinary", "nonbinary people":
-		return who == "nonbinary person" || who == "nonbinary"
+		return who == "nonbinary person" || who == "nonbinary" || who == "trans nonbinary person" || who == "trans-nonbinary" || who == "gender fluid person" || who == "gender-fluid"
 	case "any", "people of any gender":
 		return true
 	}

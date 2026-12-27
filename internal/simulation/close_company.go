@@ -34,6 +34,7 @@ type CloseScene struct {
 	Ready  []string `json:",omitempty"` // Who could go again after coming.
 	Again  bool     `json:",omitempty"` // Both can go again, once.
 	Rounds int      `json:",omitempty"` // Extra rounds already taken.
+	Seen   []string `json:",omitempty"` // Grown-ups who already caught this evening (public_company.go).
 }
 
 // closeSteps is how many choices an evening has before it ends by itself:
@@ -156,6 +157,9 @@ func (b *Town) closeToldAsked(speaker, listener, asked, reply string) string {
 	s := b.closeOf(speaker, listener)
 	if s == nil || !s.Full || b.Content == nil {
 		return ""
+	}
+	if b.closeChildNear(speaker, listener) {
+		return "" // Nothing of it is shown when a child is near.
 	}
 	other := speaker
 	if other == b.playerID() {
@@ -350,8 +354,11 @@ func (b *Town) canChoose(id string) bool {
 }
 
 // closePrivate reports whether the two are alone: nobody else within earshot,
-// and no child within earshot.
+// and no child near enough to hear or to be on the screen.
 func (b *Town) closePrivate(a, z string) bool {
+	if b.closeChildNear(a, z) {
+		return false
+	}
 	here, there := b.Entities[a].Placement.Cell, b.Entities[z].Placement.Cell
 	for id, e := range b.Entities {
 		if id == a || id == z || e.Kind != Actor || e.Dead || !e.aware() {
@@ -376,7 +383,7 @@ func (b *Town) closeTied(a, z string) bool {
 }
 
 func (b *Town) closeReady(a, z string) bool {
-	return b.closeHour() && b.closeWilling(a, z) && b.closePrivate(a, z) && !b.inAnyClose(a) && !b.inAnyClose(z)
+	return b.closeHour() && b.closeWilling(a, z) && b.closeClear(a, z) && !b.inAnyClose(a) && !b.inAnyClose(z)
 }
 
 // closeHour is the evening and the night: nobody asks anyone to stay the
@@ -425,6 +432,9 @@ func (b *Town) closeLines(speaker, listener string) []DialogueChoice {
 		return pending // night_rooms.go
 	}
 	if b.inClose(speaker, listener) {
+		if words := b.publicWatchPair(speaker, listener); words != "" || b.closeOf(speaker, listener) == nil {
+			return nil
+		}
 		return b.closeSceneLines(speaker, listener)
 	}
 	if b.nightPlaces() && b.roomAskReady(speaker, listener) && !b.closePrivate(speaker, listener) {
@@ -468,11 +478,19 @@ func (b *Town) closeSceneLines(speaker, listener string) []DialogueChoice {
 	if again := b.closeAgainLines(speaker, listener); len(again) > 0 {
 		choices = append(again, choices...)
 	}
-	talk := b.closeTalkLines(speaker, listener)
+	talk := append(b.closeTalkLines(speaker, listener), b.touchLines(speaker, listener)...)
 	return append(choices[:len(choices)-1:len(choices)-1], append(talk, choices[len(choices)-1])...) // Talk before the stop.
 }
 
 func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spatialEffect {
+	if b.inClose(speaker, listener) {
+		if words := b.publicWatchPair(speaker, listener); words != "" || !b.inClose(speaker, listener) {
+			if words == "" {
+				words = b.publicUneasy()
+			}
+			return spatialEffect{kind: "close_uneasy", entityID: speaker, entity: b.Entities[speaker], message: words}
+		}
+	}
 	line := choice.Line
 	x := Exchange{Statement: line, Words: choice.Words}
 	switch line.Topic {
@@ -495,6 +513,15 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 		}
 	case closeLikeAsk, closeLikeTell, closePraise, closeLaugh:
 		x.Delivery, x.Reply = line.Topic, b.closeTalkReply(listener, speaker, line.Topic) // close_talk.go
+	case touchSelf, touchWatch, touchBoth, touchHelp:
+		x.Delivery, x.Reply = line.Topic, b.touchReply(listener, speaker, line.Topic) // self_touch.go
+		if speaker == b.playerID() || listener == b.playerID() {
+			effect := b.socialEffect(speaker, listener, x)
+			if told := b.touchTold(speaker, listener, line.Topic); told != "" {
+				effect.message += "\n" + told
+			}
+			return effect
+		}
 	case "stop":
 		x.Delivery, x.Reply = "stop", b.closeLine("close-stopped", "They stop. That's the end of it.")
 	case "check":
@@ -602,6 +629,8 @@ func (b *Town) applyClose(e Event) {
 		b.finishCloseAsk(z, a, x.Delivery == "yes", e.Tick)
 	case closeLikeAsk, closeLikeTell, closePraise, closeLaugh:
 		b.noteCloseTalk(a, z, x.Statement.Topic) // close_talk.go
+	case touchSelf, touchWatch, touchBoth, touchHelp:
+		b.noteCloseTalk(a, z, x.Statement.Topic) // self_touch.go
 	case "stop":
 		b.endClose(a, z, "stopped")
 	case "check":
@@ -668,7 +697,7 @@ func (b *Town) endClose(a, z, how string) {
 		b.changeBond(p[0], p[1], func(r *Bond) { r.CloseDay, r.CloseAt, r.CloseWent = townDay(b.now), b.now, how })
 	}
 	b.playCare(a, z) // Care follows a stop as well (agreed_play.go).
-	if how == "stopped" {
+	if how == "stopped" || how == "uneasy" {
 		return
 	}
 	for _, p := range [][2]string{{a, z}, {z, a}} {
@@ -699,6 +728,8 @@ func (b *Town) closeAfterWords(how string) string {
 		return b.closeLine("close-after-flat", "Afterwards it feels as if it fell flat.")
 	case "stopped":
 		return b.closeLine("close-stopped", "They stop. That's the end of it.")
+	case "uneasy":
+		return b.publicUneasy()
 	}
 	return b.closeLine("close-cut", "The evening goes on, and the telling cuts away.")
 }
@@ -710,6 +741,12 @@ func (b *Town) closeResident(speaker, listener string) (spatialEffect, bool) {
 		return spatialEffect{}, false
 	}
 	if b.inClose(speaker, listener) {
+		if words := b.publicWatchPair(speaker, listener); words != "" || !b.inClose(speaker, listener) {
+			if words == "" {
+				return spatialEffect{}, true
+			}
+			return spatialEffect{kind: "close_uneasy", entityID: speaker, entity: b.Entities[speaker], message: words}, true
+		}
 		if listener == b.playerID() {
 			return spatialEffect{}, false
 		}
@@ -725,6 +762,8 @@ func (b *Town) closeResident(speaker, listener string) (spatialEffect, bool) {
 			choice = again[0]
 		} else if talk := b.closeTalkLines(speaker, listener); len(talk) > 0 && b.check("close/talk/"+speaker+"/"+listener, uint64(max(b.now, 1)), closeTalkTarget, modifier(b.outgoingNow(speaker))) {
 			choice = talk[0] // A word between steps, now and then.
+		} else if touch := b.touchLines(speaker, listener); len(touch) > 0 && b.check("close/touch/"+speaker+"/"+listener, uint64(max(b.now, 1)), closeTalkTarget, modifier(b.outgoingNow(speaker)), modifier(b.Entities[speaker].Curious)) {
+			choice = touch[int(seededSample(b.Seed, "close/touch-way/"+speaker+"/"+listener, uint64(max(b.now, 1)))%uint64(len(touch)))]
 		}
 		effect := b.closeSpeak(speaker, listener, choice)
 		if s := b.closeOf(speaker, listener); s != nil && s.Step+1 >= 2 && choice.Line.Topic != "stop" && choice.Line.Topic != "check" {

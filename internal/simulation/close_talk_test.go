@@ -168,3 +168,23 @@ func TestAPackTellsALongerEvening(t *testing.T) {
 		t.Fatal("six steps told, one missing after, and the evening has", got)
 	}
 }
+
+// A private evening is not the moment to ask to walk out.
+func TestNoWalkOutAskDuringAPrivateEvening(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, closeTalkPack(t)).town
+	a, z := closePair(t, b)
+	if a == b.playerID() {
+		a, z = z, a
+	}
+	b.finishCloseAsk(a, z, true, b.now)
+	if b.closeOf(a, z) == nil {
+		t.Fatal("no evening")
+	}
+	if got := b.courtshipTurn(a, b.now, spatialEffect{}); got.kind != "" {
+		t.Fatal("asked to walk out during the evening", got.kind, got.payload.Dialogue.Words)
+	}
+	if len(b.walkOutLines(a, z)) != 0 {
+		t.Fatal("walk-out offered during the evening")
+	}
+}

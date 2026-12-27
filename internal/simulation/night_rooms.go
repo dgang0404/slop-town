@@ -39,6 +39,15 @@ var roomsOpenUntil = seededNumber{"rooms open until", 9 * 60, 11 * 60} // The ne
 
 func roomsFloor(bz *Business) string { return bz.FloorID + "-rooms" }
 
+func (b *Town) roomsStairHead(bz *Business) (CellPosition, bool) {
+	for _, s := range b.Stairs {
+		if s.Head.FloorID == roomsFloor(bz) {
+			return s.Head, true
+		}
+	}
+	return CellPosition{}, false
+}
+
 func roomBedID(bz *Business, room int) string {
 	return roomsFloor(bz) + "/bed-" + strconv.Itoa(room)
 }
@@ -327,6 +336,11 @@ func (b *Town) finishRoomAsk(asker, asked string, yes bool, tick int64) {
 	}
 	r.With, r.Leave = asked, tick+int64(b.rangeFor("night/stay/"+asker, 90, 180))
 	b.setNightRoom(bz, r)
+	for _, id := range []string{asker, asked} { // They go up now, not after the talk's pause.
+		e := b.Entities[id]
+		e.PausedUntil = 0
+		b.Entities[id] = e
+	}
 }
 
 // nightRoomTurn is a townsperson's move while they've a room: to whoever
@@ -347,6 +361,17 @@ func (b *Town) nightRoomTurn(id string, e SpatialEntity, tick int64, act func(Pr
 		return act(Proposal{Action: ActionGoHome}), true
 	}
 	goal := b.Entities[roomBedID(bz, r.Room)].Placement.Cell
+	if r.With != "" {
+		other := r.Who
+		if id == r.Who {
+			other = r.With
+		}
+		if !inReach(at, b.Entities[other].Placement.Cell) {
+			if head, ok := b.roomsStairHead(bz); ok {
+				goal = head // Wait at the stair until the other is here.
+			}
+		}
+	}
 	if r.With == "" {
 		other := b.nightTie(id)
 		if other == "" {

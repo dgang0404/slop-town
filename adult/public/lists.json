@@ -1,0 +1,19 @@
+{
+  "themes": [
+    "open-company"
+  ],
+  "lines": {
+    "words-pb_uneasy": "don't feel comfortable|want to stop there|leave it at that|can't go on with it",
+    "words-pb_look": "looks away|turns aside|finds something else to watch|lets it pass",
+    "words-pb_tell": "tells someone what they saw|passes it on|says what they caught|mentions it to someone nearby",
+    "words-pb_call": "calls the law|rings the station|sends for an officer|asks the law to come",
+    "words-pb_show": "A child is near|Someone young is close by|A child has come too near|There's a child about",
+    "public-uneasy": "You both {~pb_uneasy}. That's the end of it.",
+    "public-look": "{name} {~pb_look}.",
+    "public-tell": "{name} {~pb_tell}.",
+    "public-call": "{name} {~pb_call}.",
+    "public-fine": "The law comes. A fine of {fine}.",
+    "public-service": "The law comes. After several times, it's a fine of {fine} and community service.",
+    "show-child": "{~pb_show}. You don't feel comfortable. The show stops."
+  }
+}

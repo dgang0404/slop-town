@@ -116,11 +116,28 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 		return spatialEffect{}, false
 	}
 	if a, ok := b.extraActivity(action); ok {
+		if way := b.touchWay(action); way != "" && !b.touchAlone(actorID) {
+			actor.BusyWith, actor.BusyUntil = "", 0
+			b.Entities[actorID] = actor
+			message := ""
+			if actorID == b.playerID() {
+				message = b.packLine("touch-stop", "Someone's about. You stop.")
+			}
+			return spatialEffect{kind: "actor_waited", message: message, entityID: actorID, entity: actor}, true
+		}
 		key := "carry"
 		if actor.BusyUntil == b.now {
 			key = "finish"
 		}
-		return spatialEffect{kind: "actor_waited", message: b.jobLine(actorID, key, map[string]string{"activity": a.Label}), entityID: actorID, entity: actor}, true
+		message := b.jobLine(actorID, key, map[string]string{"activity": a.Label})
+		if key == "finish" {
+			if told := b.touchFinishMessage(actorID, action); told != "" {
+				message = told
+			}
+		} else if told := b.touchCarry(actorID, b.touchWay(action)); told != "" && b.touchWay(action) != "" {
+			message = told
+		}
+		return spatialEffect{kind: "actor_waited", message: message, entityID: actorID, entity: actor}, true
 	}
 	message := b.longKeepMessage(actorID, action)
 	if actor.BusyUntil == b.now {

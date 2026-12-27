@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+)
 
 // A sized town saves an identity and an attraction for every grown
 // person. The draws do not use their name, personality or pronouns.
@@ -33,8 +37,20 @@ func (setup TownSetup) seedCastIdentity(b *Town) error {
 			return err
 		}
 		if id == b.playerID() {
+			if asked := b.asked().Genitals; asked != "" && b.asked().Identity == "" && setup.Identities != nil {
+				if fitted, err := setup.identityFitting(identity, asked, func(part string) uint64 {
+					return seededSample(b.Seed, part+"/"+id, 0)
+				}); err != nil {
+					return err
+				} else {
+					identity = fitted
+				}
+			}
 			if identity, err = setup.askIdentity(b, identity); err != nil { // self.go
 				return err
+			}
+			if asked := b.asked().Genitals; asked != "" && !genitalsFit(identity.Label, asked) {
+				return fmt.Errorf("that body does not fit %q", identity.Label)
 			}
 		}
 		actor.Identity = identity.Label
@@ -43,6 +59,30 @@ func (setup TownSetup) seedCastIdentity(b *Town) error {
 		b.Entities[id] = actor
 	}
 	return nil
+}
+
+// identityFitting keeps a drawn identity when it can have the body the
+// player asked for, and otherwise picks one that can.
+func (setup TownSetup) identityFitting(drawn catalog.CastIdentity, body string, draw func(string) uint64) (catalog.CastIdentity, error) {
+	if genitalsFit(drawn.Label, body) {
+		return drawn, nil
+	}
+	identities, _, err := setup.Identities()
+	if err != nil {
+		return drawn, err
+	}
+	var fit []catalog.CastIdentity
+	for _, who := range identities {
+		if genitalsFit(who.Label, body) {
+			fit = append(fit, who)
+		}
+	}
+	if len(fit) == 0 {
+		return drawn, fmt.Errorf("no identity fits that body")
+	}
+	picked := fit[draw("identity-body")%uint64(len(fit))]
+	picked.Attraction = drawn.Attraction
+	return picked, nil
 }
 
 func (b *Town) validateCastIdentity() error {

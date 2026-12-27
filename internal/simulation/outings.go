@@ -196,6 +196,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.lunchOutTurn(scope, id, e, tick, act); ok {
 		return effect // Out for lunch, and back (lunch_out.go).
 	}
+	if effect, ok := b.publicServiceTurn(id, e, tick, act); ok {
+		return effect // Community service (public_company.go).
+	}
 	e = b.Entities[id]
 	if b.hasNeeds() && (!b.worksShifts(id) || b.offWork(id, day) || b.workDone(id, tick)) { // Or a day off (days_off.go), or after work.
 		return b.neededOuting(scope, id, e, tick, act) // Chosen by need (needs.go).
@@ -391,9 +394,12 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 				held, ok = b.introBackTurn(primary.Scope, id, clock.Tick()) // Their own name, in turn (intro_back.go).
 			}
 			if !ok {
-				continue // Stopped to talk.
+				if _, r, has := b.nightRoom(id); !has || r.With == "" {
+					continue // Stopped to talk.
+				}
+			} else {
+				effect, handled = held, true // Talking, and the answer they held comes now (held_answer.go).
 			}
-			effect, handled = held, true // Talking, and the answer they held comes now (held_answer.go).
 		}
 		if !handled && b.waitsForAct(id, clock.Tick()) {
 			continue // Waiting for tonight's act (stage_show.go).
@@ -480,8 +486,13 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		}
 	}
 	for _, id := range b.turnOrder(b.castIDs(), clock.Tick()) { // The street cast's own day (cast_homes.go).
-		if id == primary.ActorID || b.Entities[id].away(clock.Tick()) || b.isStaffMember(id) || b.Entities[id].PausedUntil > clock.Tick() || b.playingSport(id) != "" || b.inDominoes(id) { // The staff have the townsfolk's day; a game is played out.
+		if id == primary.ActorID || b.Entities[id].away(clock.Tick()) || b.isStaffMember(id) || b.playingSport(id) != "" || b.inDominoes(id) { // The staff have the townsfolk's day; a game is played out.
 			continue
+		}
+		if b.Entities[id].PausedUntil > clock.Tick() {
+			if _, r, has := b.nightRoom(id); !has || r.With == "" {
+				continue
+			}
 		}
 		effect := b.castTurn(primary.Scope, id, clock.Tick())
 		if b.Entities[id].WalkWith == nil {

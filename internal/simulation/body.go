@@ -8,10 +8,17 @@ import (
 
 // A grown-up's body (owner, 26 December 2026): everyone grown has genitals,
 // seeded like a look, and the player can pick theirs when the town is made.
-// The body is independent of name, pronouns and identity: a trans woman may
-// have a penis, a nonbinary person picks as anyone else does. Children have
-// none. Play never says a body in ordinary talk or in how someone looks;
-// the Creep Sheet may, and an adult pack's XXX evening names it.
+// Name and pronouns do not pick a body. Identity does, where the owner said
+// so (27 December 2026): a woman has a vulva, a man a penis, a trans man a
+// vulva, a trans woman a penis, a nonbinary person a penis, a vulva or both,
+// a trans nonbinary person a penis or a vulva, and a gender fluid person
+// both. A cis grown-up usually has one, not both at once. Townsfolk may
+// still have both, so someone can live a fantasy; the player can pick both
+// for that too, unless their identity rules it out.
+// Children have none. Play never says a body in ordinary talk or in how
+// someone looks; the Creep Sheet may, and an adult pack's XXX evening names it.
+
+const bodyFitVersion = 285 // Bodies follow identity: cis people usually have one; townsfolk may have both.
 
 const (
 	GenitalsPenis = "penis"
@@ -24,17 +31,74 @@ func GenitalsKinds() []string { return []string{GenitalsPenis, GenitalsVulva, Ge
 
 func validGenitals(g string) bool { return slices.Contains(GenitalsKinds(), g) }
 
-// seededGenitals is the body the seed gives this person: most have a penis
-// or a vulva, and some have both. The draw uses neither name nor identity.
-func (b *Town) seededGenitals(id string) string {
-	switch seededSample(b.Seed, "genitals/"+id, 0) % 20 {
-	case 18, 19:
-		return GenitalsBoth
-	case 0, 1, 2, 3, 4, 5, 6, 7, 8:
-		return GenitalsPenis
+// GenitalsAllowed is the bodies this identity may have. Empty identity
+// leaves every grown-up body, for a town that has not saved one yet.
+func GenitalsAllowed(identity string) []string {
+	switch identity {
+	case "woman":
+		return []string{GenitalsVulva, GenitalsBoth}
+	case "man":
+		return []string{GenitalsPenis, GenitalsBoth}
+	case "trans man", "trans-man":
+		return []string{GenitalsVulva}
+	case "trans woman", "trans-woman":
+		return []string{GenitalsPenis}
+	case "nonbinary person", "nonbinary":
+		return []string{GenitalsPenis, GenitalsVulva, GenitalsBoth}
+	case "trans nonbinary person", "trans-nonbinary", "trans nonbinary":
+		return []string{GenitalsPenis, GenitalsVulva}
+	case "gender fluid person", "gender-fluid", "gender fluid":
+		return []string{GenitalsBoth}
 	default:
+		return GenitalsKinds()
+	}
+}
+
+func genitalsAllowed(identity string) []string { return GenitalsAllowed(identity) }
+
+func genitalsFit(identity, g string) bool {
+	return validGenitals(g) && slices.Contains(genitalsAllowed(identity), g)
+}
+
+// attractionDrawnTo is who someone must be drawn to, to fancy this identity.
+func attractionDrawnTo(identity string) string {
+	switch identity {
+	case "woman", "trans woman", "trans-woman":
+		return "women"
+	case "man", "trans man", "trans-man":
+		return "men"
+	case "nonbinary person", "nonbinary", "trans nonbinary person", "trans-nonbinary", "gender fluid person", "gender-fluid":
+		return "nonbinary people"
+	}
+	return "people of any gender"
+}
+
+// seededGenitals is the body the seed gives this person. A woman has a
+// vulva, a man a penis, and a gender fluid person both. Some townsfolk
+// have both, for a fantasy. The draw uses neither name nor pronouns.
+func (b *Town) seededGenitals(id string) string {
+	identity := b.Entities[id].Identity
+	allowed := genitalsAllowed(identity)
+	if len(allowed) == 1 {
+		return allowed[0]
+	}
+	n := seededSample(b.Seed, "genitals/"+id, 0) % 20
+	if slices.Contains(allowed, GenitalsBoth) && n >= 18 {
+		return GenitalsBoth
+	}
+	switch identity {
+	case "woman":
+		return GenitalsVulva
+	case "man":
+		return GenitalsPenis
+	}
+	if slices.Contains(allowed, GenitalsPenis) && (n < 9 || !slices.Contains(allowed, GenitalsVulva)) {
+		return GenitalsPenis
+	}
+	if slices.Contains(allowed, GenitalsVulva) {
 		return GenitalsVulva
 	}
+	return allowed[0]
 }
 
 // seedGenitals gives every grown-up a body. The player keeps what they asked
@@ -51,12 +115,12 @@ func (b *Town) seedGenitals() {
 			}
 			continue
 		}
-		if validGenitals(actor.Genitals) {
+		if validGenitals(actor.Genitals) && (b.ContentVersion < bodyFitVersion || genitalsFit(actor.Identity, actor.Genitals) || actor.Identity == "") {
 			continue
 		}
 		actor.Genitals = b.seededGenitals(id)
 		if id == b.playerID() {
-			if asked := b.asked().Genitals; validGenitals(asked) {
+			if asked := b.asked().Genitals; genitalsFit(actor.Identity, asked) {
 				actor.Genitals = asked
 			}
 		}
@@ -84,6 +148,9 @@ func (b *Town) validateGenitals() error {
 		if actor.Genitals != "" && !validGenitals(actor.Genitals) {
 			return fmt.Errorf("invalid genitals for %q", id)
 		}
+		if b.ContentVersion >= bodyFitVersion && actor.Identity != "" && actor.Genitals != "" && !genitalsFit(actor.Identity, actor.Genitals) {
+			return fmt.Errorf("invalid genitals for %q", id)
+		}
 	}
 	return nil
 }
@@ -99,7 +166,7 @@ func (b *Town) genitalsOf(id string) string {
 	}
 	g := b.seededGenitals(id)
 	if id == b.playerID() {
-		if asked := b.asked().Genitals; validGenitals(asked) {
+		if asked := b.asked().Genitals; genitalsFit(e.Identity, asked) {
 			g = asked
 		}
 	}

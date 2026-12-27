@@ -119,10 +119,33 @@ func selfChoices(packs []string) []newGameChoice {
 		}
 	}
 	one(foldIdentity, "identity", "Identity", func(s *simulation.Self) *string { return &s.Identity }, identities)
+	idChoice := &out[len(out)-1]
+	idSet := idChoice.set
+	idChoice.set = func(p *newGamePicks, v string) error {
+		if err := idSet(p, v); err != nil {
+			return err
+		}
+		if p.self.Genitals != "" && p.self.Identity != "" && !slices.Contains(simulation.GenitalsAllowed(p.self.Identity), p.self.Genitals) {
+			p.self.Genitals = ""
+		}
+		return nil
+	}
 	one(foldIdentity, "attraction", "Drawn to", func(s *simulation.Self) *string { return &s.Attraction }, attractions)
 
 	out = append(out, lookChoices()...)
-	one(foldLooks, "genitals", "Body", func(s *simulation.Self) *string { return &s.Genitals }, []newGameOption{{"a penis", simulation.GenitalsPenis}, {"a vulva", simulation.GenitalsVulva}, {"both", simulation.GenitalsBoth}})
+	bodyOpts := []newGameOption{{"a penis", simulation.GenitalsPenis}, {"a vulva", simulation.GenitalsVulva}, {"both", simulation.GenitalsBoth}}
+	out = append(out, newGameChoice{word: "genitals", title: "Body", fold: foldLooks, options: bodyOpts,
+		now: func(p *newGamePicks) string { return p.self.Genitals },
+		set: func(p *newGamePicks, v string) error {
+			if v != "" && !slices.ContainsFunc(bodyOpts, func(o newGameOption) bool { return o.value == v }) {
+				return errors.New("Choose one from the list.")
+			}
+			if v != "" && p.self.Identity != "" && !slices.Contains(simulation.GenitalsAllowed(p.self.Identity), v) {
+				return errors.New("That body does not fit how you identify.")
+			}
+			p.self.Genitals = v
+			return nil
+		}})
 	if closePackOn(packs) {
 		likes := []newGameOption{{"it slow", "slow"}, {"kissing", "kiss"}, {"leading", "lead"}, {"being led", "led"}, {"being talked to", "words"}, {"the lamp on", "look"}, {"holding off", "hold"}, {"trying to hold", "try"}}
 		one(foldLooks, "bed", "What you like in bed", func(s *simulation.Self) *string { return &s.CloseLike }, likes)

@@ -281,6 +281,9 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 	if other == "" || other == id {
 		return spatialEffect{}, b.actionUnavailable("fail-walk-out", "There's nobody here to walk out with.")
 	}
+	if b.inAnyClose(id) || b.inAnyClose(other) {
+		return spatialEffect{}, b.actionUnavailable("fail-walk-out", "There's nobody here to walk out with.")
+	}
 	if !view.hasTarget(other) || !inReach(actor.Placement.Cell, b.Entities[other].Placement.Cell) {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-walk-out", "There's nobody here to walk out with.")
 	}
@@ -308,8 +311,8 @@ func (b *Town) planWalkOut(view Observation, actor SpatialEntity, p Proposal) (s
 }
 
 func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spatialEffect {
-	if planned.kind != "" || id == b.playerID() || !b.courtshipFree(id) {
-		return planned
+	if planned.kind != "" || id == b.playerID() || !b.courtshipFree(id) || b.inAnyClose(id) {
+		return planned // A private evening is not the moment to ask to walk out.
 	}
 	e := b.Entities[id]
 	if !e.aware() || b.residentBusy(id, tick) || e.HeldUntil > 0 || e.PausedUntil > tick {
@@ -364,7 +367,7 @@ func (b *Town) courtshipTurn(id string, tick int64, planned spatialEffect) spati
 func (b *Town) walkOutLines(speaker, listener string) []DialogueChoice {
 	// Only once someone is drawn enough. The typed command is always there;
 	// this line must not renumber everyday talk.
-	if speaker == listener || !b.readyToWalkOut(speaker, listener) {
+	if speaker == listener || !b.readyToWalkOut(speaker, listener) || b.inAnyClose(speaker) || b.inAnyClose(listener) {
 		return nil
 	}
 	return []DialogueChoice{{

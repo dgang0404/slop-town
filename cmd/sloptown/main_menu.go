@@ -100,6 +100,12 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	if offers(options, simulation.ActionNap) {
 		items = append(items, explained("Nap", "nap", "a short sleep"), hoursOf("nap", 1, 4))
 	}
+	for _, o := range options {
+		if kind, ok := strings.CutPrefix(string(o.Action), "activity-"); ok && (kind == "hand" || kind == "fingers" || kind == "thigh" || kind == "toy") {
+			c := sceneCommand(o, scene)
+			items = append(items, menuChoice{label: noted(c, scene.WorkBench), value: c})
+		}
+	}
 	self := opens("Look after yourself", about, items)
 	self.of = "you"
 	return self

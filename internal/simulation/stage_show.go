@@ -125,6 +125,8 @@ func (b *Town) planShow(id string, e SpatialEntity) (spatialEffect, *actionFailu
 		return no("show-too-early", "It's too early for the show. It starts from six.")
 	case b.StageDay == townDay(b.now):
 		return no("show-had", "Tonight's show has been and gone.")
+	case b.showChildNear():
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.showChildStop()}
 	}
 	message := b.jobLine(id, "start", map[string]string{"activity": b.Rules.Activities["show"].Label})
 	if id == b.playerID() {
@@ -141,6 +143,10 @@ func (b *Town) tookShow(id string, e *SpatialEntity, action ActionKind) {
 	}
 	day := townDay(b.now)
 	if b.StageDay == day {
+		return
+	}
+	if b.showChildNear() {
+		b.StageDay, b.StageBy, b.StageWell = day, id, false
 		return
 	}
 	b.StageWell = b.showGoes(id)
@@ -186,6 +192,9 @@ func (b *Town) showWatched(before *Town, viewer string) string {
 	if bz == nil || !e.aware() || !b.drinkGrown(viewer) || e.Placement.Cell.FloorID != bz.FloorID {
 		return ""
 	}
+	if b.showChildNear() {
+		return b.showChildStop()
+	}
 	return fillVars(b.packLine("show-watch", "{name} takes the stage."), map[string]string{"name": capitalize(b.theName(b.StageBy))}) + " " + b.showLine(b.StageWell)
 }
 
@@ -206,7 +215,7 @@ func (b *Town) showTurn(id string, e SpatialEntity, act func(Proposal) spatialEf
 	if !job && slices.Contains(bz.Roles, performerRole) {
 		start += 90
 	}
-	if minute < start || b.gameOf(id) != "" {
+	if minute < start || b.gameOf(id) != "" || b.showChildNear() {
 		return spatialEffect{}, false
 	}
 	if !b.onStage(e) {
