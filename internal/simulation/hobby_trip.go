@@ -64,6 +64,9 @@ func (b *Town) hobbyTrip(id string, e SpatialEntity, tick int64, act func(Propos
 		if b.chance("trip/go/"+id, uint64(day), uint64(100), int64(b.tripChance(id))) {
 			e.TripKind = e.Hobbies[seededSample(b.Seed, "trip/which/"+id, uint64(day))%uint64(len(e.Hobbies))].Kind
 		}
+		if e.TripKind == "" && !b.isChild(id) && b.lessonPlace(taughtAt(sportsClubKind)[0]) != nil && b.chance("trip/sports/"+id, uint64(day), 100, int64(b.numberOf(id, sportsKeen))) {
+			e.TripKind = coachingTripKind // teaching_places.go
+		}
 		b.Entities[id] = e
 		if e.TripKind == "" {
 			return spatialEffect{}, false
@@ -82,6 +85,17 @@ func (b *Town) hobbyTrip(id string, e SpatialEntity, tick int64, act func(Propos
 	}
 	if b.residentBusy(id, tick) {
 		return spatialEffect{}, true // Practising.
+	}
+	if effect, ok := b.lessonCall(id, e.TripKind, act); ok {
+		return effect, true // A lesson first (teaching_places.go).
+	}
+	if e.TripKind == coachingTripKind {
+		e.TripKind, e.TripUntil = "", 0 // That's all they came out for.
+		b.Entities[id] = e
+		if b.homeAt(at) == b.homeOf(id) {
+			return spatialEffect{}, false
+		}
+		return act(Proposal{Action: ActionGoHome}), true
 	}
 	if b.homeAt(at) != nil || b.businessAt(at) != nil {
 		return act(Proposal{Action: ActionGoOut}), true
@@ -117,7 +131,7 @@ func (b *Town) validHobbyTrip(id string, e SpatialEntity) error {
 		return nil
 	}
 	if !b.townsperson(id) || e.TripDay < 1 || e.TripUntil < 0 || e.TripKind == "" && e.TripUntil != 0 ||
-		e.TripKind != "" && !b.hasHobby(id, e.TripKind) && !(e.TripKind == nightTripKind && b.wantsNight(id)) && !((e.TripKind == turfTripKind || e.TripKind == ringTripKind || e.TripKind == gymTripKind) && b.brawls()) {
+		e.TripKind != "" && !b.hasHobby(id, e.TripKind) && e.TripKind != coachingTripKind && !(e.TripKind == nightTripKind && b.wantsNight(id)) && !((e.TripKind == turfTripKind || e.TripKind == ringTripKind || e.TripKind == gymTripKind) && b.brawls()) {
 		return fmt.Errorf("invalid hobby trip for %q", id)
 	}
 	return nil

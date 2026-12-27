@@ -130,3 +130,10 @@ Following the hand-over in [hobbies and play](hobbies-and-play.md), step 10. In 
 - **Coaching** (`coaching.go`). Someone as good at a hobby or a sport as a performer is can be paid to teach it, for a seeded 2 to 5, to anyone who's less good: `lesson in music from NAME`, or `coach NAME in music` for somebody who wants one. One lesson a day, a session's practice, and never past the teacher. A sport wants its pitch. A friend still explains for nothing.
 - **Townsfolk** who meet of an evening over a hobby buy lessons from each other, never from the player unasked.
 - `TestPaidCoaching` (seed 42, town): the town's money never changes; bought, given and bought between townsfolk.
+
+### Step 6, third part: teachers for a living (27 December 2026)
+
+- **Three places in every big town** (`teaching_places.go`, `teaching_places.sql`): a music room, a dance studio and a sports club, open from 13:00 to 21:00, each kept by someone good at what they teach. They're added like the allotments, so no town loses another place to them.
+- **Lessons there** follow the same rules as any paid lesson, but the money goes in the till and the teacher has a wage; a sport needs no pitch; and somebody who has never tried it can start, with room for three hobbies.
+- **Townsfolk** on their way out for an evening of music or dancing call in first when they want a lesson, and some go to the sports coach.
+- `TestTeachersForALiving` and `TestTownsfolkGoForLessons` (seed 42, large town).

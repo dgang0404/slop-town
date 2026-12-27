@@ -36,6 +36,11 @@ func (b *Town) addOwnPlots(chosen int, kinds []BusinessKind, free []int) error {
 			return err
 		}
 	}
+	if last := max(len(added), len(free)-1); last <= len(free) { // The last is left for the gym.
+		if err := b.addTeachers(chosen, kinds, free[min(len(added), len(free)):last]); err != nil { // teaching_places.go
+			return err
+		}
+	}
 	return b.addGym(chosen, kinds, free[min(len(added), len(free)):]) // brawl_gym.go
 }
 

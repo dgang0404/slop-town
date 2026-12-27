@@ -53,13 +53,13 @@ func TestStaffRolesDontClashWithTheTable(t *testing.T) {
 	}
 }
 
-// A town draws from forty-five kinds of business, the five food places last
+// A town draws from these kinds of business, the five food places last
 // (piece 6), and
 // a big town's hands work at the workplace in its posts' roles and its
 // other roles, each with its task (hands are drawn from both, staff.go).
 func TestBigTownCareers(t *testing.T) {
 	kinds, err := StreetBusinesses()
-	if err != nil || len(kinds) != 62 || kinds[59].ID != "goods-yard" || kinds[58].ID != "greenhouse" || kinds[53].ID != "farm" || kinds[56].ID != "press" || kinds[57].ID != "allotments" || kinds[46].ID != "fire-station" || kinds[47].ID != "builders-yard" || kinds[45].ID != "herb-shop" || kinds[48].ID != "arcade" || kinds[49].ID != "wood" || kinds[52].ID != "clay-pit" || kinds[9].ID != "library" || kinds[40].ID == "" {
+	if err != nil || len(kinds) != 65 || kinds[62].ID != "music-room" || kinds[64].ID != "sports-club" || kinds[59].ID != "goods-yard" || kinds[58].ID != "greenhouse" || kinds[53].ID != "farm" || kinds[56].ID != "press" || kinds[57].ID != "allotments" || kinds[46].ID != "fire-station" || kinds[47].ID != "builders-yard" || kinds[45].ID != "herb-shop" || kinds[48].ID != "arcade" || kinds[49].ID != "wood" || kinds[52].ID != "clay-pit" || kinds[9].ID != "library" || kinds[40].ID == "" {
 		t.Fatal(len(kinds), err)
 	}
 	workplaces, err := WorkplaceKinds()

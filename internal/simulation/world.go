@@ -886,6 +886,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	if err == nil && b != nil {
 		b.seedMoodThresholds()
 		b.seedHobbies()
+		b.seedTeachers() // teaching_places.go
 		b.seedTrades()
 		b.chooseGuide()
 		b.stockSundries() // shops.go

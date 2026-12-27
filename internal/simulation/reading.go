@@ -56,7 +56,7 @@ func (b *Town) readingSpot(id string, e SpatialEntity) bool {
 			return true
 		}
 	}
-	if e.TripKind != "" && e.TripKind != nightTripKind && e.TripKind != turfTripKind && e.TripKind != ringTripKind && e.TripKind != gymTripKind {
+	if e.TripKind != "" && e.TripKind != nightTripKind && e.TripKind != turfTripKind && e.TripKind != ringTripKind && e.TripKind != gymTripKind && e.TripKind != coachingTripKind {
 		spot := b.hobbySpot(e.TripKind)
 		if spot.FloorID != "" && (at == spot || inReach(at, spot)) {
 			return true

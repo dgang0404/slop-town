@@ -28,7 +28,7 @@ var (
 	wantsLesson = seededNumber{"wants lesson", 15, 50} // Out of a hundred, each day: how likely someone is to want one, before their nature.
 )
 
-var coachingIDs = []string{"lesson-bought", "lesson-given", "lesson-seen", "fail-lesson-subject", "fail-lesson-none", "fail-lesson-today", "fail-lesson-poor", "fail-coach-none"}
+var coachingIDs = []string{"lesson-bought", "lesson-given", "lesson-seen", "fail-lesson-subject", "fail-lesson-none", "fail-lesson-today", "fail-lesson-poor", "fail-coach-none", "lesson-first", "fail-lesson-full"}
 
 // coachSubjects are what can be taught for money.
 func coachSubjects() []string {
@@ -47,13 +47,16 @@ func (b *Town) coaches(teacher, pupil, key string) bool {
 		return false
 	}
 	if slices.Contains(hobbyKinds[:], key) {
-		return b.hasHobby(pupil, key)
+		return b.hasHobby(pupil, key) || b.canStart(pupil, key) && b.teachesHere(teacher, key) != nil
 	}
-	return b.canShow(teacher, key) && b.canShow(pupil, key)
+	return b.teachesHere(teacher, key) != nil || b.canShow(teacher, key) && b.canShow(pupil, key)
 }
 
 // coachFree reports whether someone isn't at work or in the middle of something.
-func (b *Town) coachFree(id string) bool { return !b.onShift(id) && !b.residentBusy(id, b.now) }
+// Teaching for a living (teaching_places.go) is their work.
+func (b *Town) coachFree(id, key string) bool {
+	return !b.residentBusy(id, b.now) && (!b.onShift(id) || b.teachesHere(id, key) != nil)
+}
 
 func (b *Town) lessonCosts(teacher string) int64 {
 	return b.coins(int64(b.numberOf(teacher, lessonFee)))
@@ -69,11 +72,11 @@ func (b *Town) wouldPay(pupil, teacher, key string) bool {
 
 // offerCoaching puts lessons on the menu, both ways round.
 func (b *Town) offerCoaching(id, whom string, offer func(ActionKind, ActionArgs)) {
-	if !b.coachFree(id) || !b.coachFree(whom) {
-		return
-	}
 	me := b.Entities[id]
 	for _, key := range coachSubjects() {
+		if !b.coachFree(id, key) || !b.coachFree(whom, key) {
+			continue
+		}
 		args := ActionArgs{Target: whom, Body: key}
 		if b.coaches(whom, id, key) && me.LessonDay != townDay(b.now) && me.Money >= b.lessonCosts(whom) {
 			offer(ActionLesson, args)
@@ -97,16 +100,21 @@ func (b *Town) planCoaching(id string, actor SpatialEntity, action ActionKind, w
 	switch {
 	case !slices.Contains(coachSubjects(), key):
 		return no("fail-lesson-subject", "Say what in: lesson in music from a name, or coach a name in music.")
-	case action == ActionLesson && (!b.coaches(teacher, pupil, key) || !b.coachFree(id) || !b.coachFree(whom)):
+	case action == ActionLesson && b.teachesHere(teacher, key) != nil && slices.Contains(hobbyKinds[:], key) && !b.hasHobby(pupil, key) && !b.canStart(pupil, key):
+		return no("fail-lesson-full", "You've three hobbies already, and no time for {subject} as well.")
+	case action == ActionLesson && (!b.coaches(teacher, pupil, key) || !b.coachFree(id, key) || !b.coachFree(whom, key)):
 		return no("fail-lesson-none", "{Name} can't give you a lesson in {subject} here and now.")
 	case action == ActionLesson && actor.LessonDay == townDay(b.now):
 		return no("fail-lesson-today", "You've had a lesson today. Let it settle.")
 	case action == ActionLesson && actor.Money < fee:
 		return no("fail-lesson-poor", "A lesson is {amount}, and you haven't that much on you.")
-	case action == ActionCoach && (!b.coaches(teacher, pupil, key) || !b.coachFree(id) || !b.coachFree(whom) || !b.wouldPay(pupil, teacher, key)):
+	case action == ActionCoach && (!b.coaches(teacher, pupil, key) || !b.coachFree(id, key) || !b.coachFree(whom, key) || !b.wouldPay(pupil, teacher, key)):
 		return no("fail-coach-none", "{Name} isn't after a lesson in {subject} from you just now.")
 	}
 	line := b.fillPhrase("lesson-bought", "You pay {name} {amount} for a lesson in {subject}. They have you go over the same small part until it comes right.", vars)
+	if action == ActionLesson && b.skillOf(pupil, key) == 0 {
+		line = b.fillPhrase("lesson-first", "You pay {name} {amount} and say you've never done it before. “Good,” they say. “Nothing to unlearn.” By the end you've made a start on {subject}.", vars)
+	}
 	if action == ActionCoach {
 		line = b.fillPhrase("lesson-given", "{Name} pays you {amount} for a lesson in {subject}, less the tax. You find the one thing that's holding them back, and go over it together.", vars)
 	}
@@ -129,8 +137,16 @@ func (b *Town) coached(event Event) {
 	p.Money -= fee
 	p.LessonDay = townDay(event.Tick)
 	b.Entities[pupil] = p
-	b.pay(teacher, &fee, fee)
-	b.practiseSkill(pupil, key, event.Tick, b.skillOf(teacher, key), false)
+	if bz := b.teachesHere(teacher, key); bz != nil {
+		b.takeSale(bz, fee) // Their wage comes out of it.
+	} else {
+		b.pay(teacher, &fee, fee)
+	}
+	if b.canStart(pupil, key) {
+		b.takeUp(pupil, key)
+	} else {
+		b.practiseSkill(pupil, key, event.Tick, b.skillOf(teacher, key), false)
+	}
 	other := b.Entities[event.Payload.Target]
 	b.finishStudy(event.Payload.Target, &other, event.Tick)
 	other.BusyWith, other.BusyUntil = ActionTrain, b.Entities[event.ActorID].BusyUntil
@@ -141,11 +157,11 @@ func (b *Town) coached(event Event) {
 // lessonTurn is someone out for their hobby buying a lesson from somebody
 // good who's there too. Nobody buys one from the player unasked.
 func (b *Town) lessonTurn(id, key string) (ActionArgs, bool) {
-	if !b.coachFree(id) {
+	if !b.coachFree(id, key) {
 		return ActionArgs{}, false
 	}
 	for _, teacher := range b.peopleOn(b.Entities[id].Placement.Cell.FloorID) {
-		if teacher != b.playerID() && b.coaches(teacher, id, key) && b.coachFree(teacher) && b.wouldPay(id, teacher, key) {
+		if teacher != b.playerID() && b.coaches(teacher, id, key) && b.coachFree(teacher, key) && b.wouldPay(id, teacher, key) {
 			return ActionArgs{Target: teacher, Body: key}, true
 		}
 	}
