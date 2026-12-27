@@ -122,11 +122,11 @@ func (b *Town) closeStepLine(id, a, z, fallback string) string {
 	if s := b.closeOf(a, z); s != nil && s.Full && b.Content != nil {
 		for _, try := range b.closeStepIDs(id, a, z, s.Step) {
 			if b.Content.Lines[try] != "" {
-				return b.closeLine(try, fallback)
+				return b.closeSpeechWords(a, z, b.closeLine(try, fallback))
 			}
 		}
 	}
-	return b.closeLine(id, fallback)
+	return b.closeSpeechWords(a, z, b.closeLine(id, fallback))
 }
 
 func (b *Town) closeStepIDs(id, a, z string, step int) []string {
@@ -151,7 +151,7 @@ func (b *Town) closeTold(speaker, listener string) string {
 	}
 	for _, try := range b.closeStepIDs("close-told", speaker, listener, s.Step) {
 		if b.Content.Lines[try] != "" {
-			told := fillVars(b.closeLine(try, ""), map[string]string{"name": b.theName(other)})
+			told := b.closeWords(speaker, listener, b.closeLine(try, ""))
 			if like := b.closeLikeTold(s, other); like != "" {
 				told += " " + like // As asked (close_talk.go).
 			}
@@ -381,17 +381,17 @@ func (b *Town) closeWantsStop(id, other string) bool {
 
 func (b *Town) closeBeat(listener, speaker, topic string) string {
 	if keen := b.closeKeenBack(listener, speaker, topic); keen != "" {
-		return keen // What they like best (close_talk.go).
+		return b.closeSpeechWords(listener, speaker, keen) // What they like best (close_talk.go).
 	}
 	if topic == "slow" {
-		return b.closeStepLine("close-slow-back", speaker, listener, "Slow is fine.")
+		return b.closeStepLine("close-slow-back", listener, speaker, "Slow is fine.")
 	}
 	if topic == "full" {
-		if words := b.closeStepLine("close-full-back", speaker, listener, ""); words != "" {
+		if words := b.closeStepLine("close-full-back", listener, speaker, ""); words != "" {
 			return words
 		}
 	}
-	return b.closeStepLine("close-stay-back", speaker, listener, "Yes. Stay.")
+	return b.closeStepLine("close-stay-back", listener, speaker, "Yes. Stay.")
 }
 
 func (b *Town) applyClose(e Event) {

@@ -72,7 +72,7 @@ func (b *Town) closeTalkLines(speaker, listener string) []DialogueChoice {
 		if s.closeSaid(speaker, topic) || !b.hasWordList(list) {
 			return
 		}
-		out = append(out, DialogueChoice{Line: SpeechLine{Topic: topic, Intent: closeIntent, Tone: "plain"}, Words: b.pickWord(list, b.closeTalkKey(s, speaker, topic))})
+		out = append(out, DialogueChoice{Line: SpeechLine{Topic: topic, Intent: closeIntent, Tone: "plain"}, Words: b.closeSpeechWords(speaker, listener, b.pickWord(list, b.closeTalkKey(s, speaker, topic)))})
 	}
 	add(closeLikeAsk, "cl_like_ask")
 	add(closeLikeTell, "cl_tell_"+b.closeLikeOf(speaker))
@@ -98,7 +98,7 @@ func (b *Town) closeTalkReply(listener, speaker, topic string) string {
 		case e.Outgoing >= outgoingLevel && b.hasWordList(list+"_bold"):
 			list += "_bold"
 		}
-		return b.pickWord(list, b.closeTalkKey(s, listener, topic))
+		return b.closeSpeechWords(listener, speaker, b.pickWord(list, b.closeTalkKey(s, listener, topic)))
 	}
 	switch topic {
 	case closeLikeAsk:
@@ -143,7 +143,7 @@ func (b *Town) closeKeenBack(listener, speaker, topic string) string {
 		return ""
 	}
 	if s := b.closeOf(speaker, listener); s != nil && b.hasWordList("cl_keen_"+like) {
-		return b.pickWord("cl_keen_"+like, b.closeTalkKey(s, listener, "keen"))
+		return b.closeSpeechWords(listener, speaker, b.pickWord("cl_keen_"+like, b.closeTalkKey(s, listener, "keen")))
 	}
 	return ""
 }

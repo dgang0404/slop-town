@@ -84,6 +84,9 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 	if identity, drawn, ok := b.CastIdentityOf(id); ok && !child {
 		add("Identity", identity, "drawn to "+drawn)
 	}
+	if g := b.genitalsOf(id); g != "" {
+		add("Body", g)
+	}
 	var nature []string
 	for _, t := range b.Traits(id) {
 		nature = append(nature, level(t.Name, t.Level))

@@ -124,6 +124,7 @@ type SpatialEntity struct {
 	Identity            string `json:",omitempty"` // Grown person's saved identity, such as "trans woman". Not derived from name, personality or pronouns.
 	IdentityPhrase      string `json:",omitempty"` // How a sentence says it: "a trans woman".
 	Attraction          string `json:",omitempty"` // Who they are drawn to, drawn separately from identity.
+	Genitals            string `json:",omitempty"` // Grown-up's body: penis, vulva or both. Independent of identity (body.go). Children have none.
 	LowAt               int    `json:",omitempty"` // Mood at or below -LowAt is low spirits. Empty keeps the shared line of 2.
 	GoodAt              int    `json:",omitempty"` // Mood at or above GoodAt is good spirits. Empty keeps the shared line of 2.
 	OutgoingStart       int    `json:",omitempty"` // Outgoing at creation, for growth checks when the role set it.
@@ -832,6 +833,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if len(setup.Given) > 0 {
 			err = b.addGiven(setup.Given) // given.go
 		}
+		if err == nil {
+			b.seedGenitals() // After families and given people, so children are known (body.go).
+		}
 	}
 	return b, err
 }
@@ -1087,6 +1091,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validateCastIdentity(); err != nil {
+		return err
+	}
+	if err := b.validateGenitals(); err != nil {
 		return err
 	}
 	if err := b.validateMoodLines(); err != nil {

@@ -122,6 +122,7 @@ func selfChoices(packs []string) []newGameChoice {
 	one(foldIdentity, "attraction", "Drawn to", func(s *simulation.Self) *string { return &s.Attraction }, attractions)
 
 	out = append(out, lookChoices()...)
+	one(foldLooks, "genitals", "Body", func(s *simulation.Self) *string { return &s.Genitals }, []newGameOption{{"a penis", simulation.GenitalsPenis}, {"a vulva", simulation.GenitalsVulva}, {"both", simulation.GenitalsBoth}})
 
 	level(foldNature, "outgoing", "With people", "introverted", "in between", "outgoing")
 	level(foldNature, "curious", "With new things", "set in your ways", "in between", "curious")

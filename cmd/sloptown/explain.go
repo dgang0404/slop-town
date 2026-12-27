@@ -14,6 +14,7 @@ var selfExplained = map[string]string{
 	"warm":     "Warm people take to others readily, and good spirits stay with them longer. Prickly people are slower to warm and lose good spirits sooner, but blunt words bother them less. It stays as you set it; your mood is what changes day to day.",
 	"nerves":   "Calm people get over low spirits quickly. Focused people feel pressure more: low spirits linger, and their moods can swing further. It stays as you set it; your mood is what changes day to day.",
 	"shadow":   "Everyone has seven shadow sides, from barely there to strong: needing to be admired, feeling hard done by, liking control, finding fault, all or nothing, flaring up, and denying things. They show now and then in what someone says and does, most on a bad day, and others notice and talk. They make friction, never cruelty, and never change whether a no is heard. Tick the ones you want strong in you; the seed decides the rest. What you pick is where you start: a loss or an embarrassment can make a shadow side a little stronger, and someone you trust gently calling you on it can ease it.",
+	"genitals": "Your body is yours to pick, the same as your face. It doesn't follow your name, your pronouns or how you identify. What you leave is the seed's, as everyone else's is. Ordinary talk never names it.",
 }
 
 var foldExplained = map[string]string{
