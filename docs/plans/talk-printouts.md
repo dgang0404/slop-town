@@ -188,3 +188,16 @@ The owner, reading the XXX setting: "definitely adding more to the adult scenes.
   - The words still don't name genitals, because the game doesn't know anyone's body.
   - **Left as they are:** night out on 42 and 7 still ends early when the other has gone; seed 101's inn has no keeper; a mood line after an evening can read flatly; a friendship offer can break into a private evening; shadow sides still colour only quiet or bold replies.
   - **Tests, 26 December 2026:** `go build ./...` and `go vet ./...` were clean. `packcheck` accepted all five adult packs, and `packcheck -release` refused the grown-up pack. The full short run (`go test -short -count=1 -timeout 120m ./internal/simulation ./cmd/sloptown ./internal/storage/... ./internal/content/...`) passed: simulation in 3119 s, then cmd/sloptown, storage, lexicon and content. No failures needed a rerun.
+
+### Adult round 2 (26 December 2026)
+
+The owner, answering the round 1 questions: XXX should name genitals; nonbinary people pick a body at character creation, as they pick a face, so everyone grown has one, seeded or picked; shadow sides get their own bed-talk; the after-evening mood line should be replaced in the adult packs; expand the expletives pack. Hard limits stay.
+
+- **Adult round 2 printed, 26 December 2026.** The five adult scenes on seeds 42, 7 and 101, 15 files in `outputs/talk-printouts/adult-round-2/` with a README. Made from `adult-words`.
+  - Every grown-up has a body, independent of name, pronouns and identity. Children have none. The player can pick theirs under How you look, or leave it to the seed. An evening told in full names both bodies. Ordinary talk and looks still don't.
+  - When a shadow side shows, that person has their own bed-talk, beyond quiet and bold. A no is still a no.
+  - After a private evening that left the player in good spirits, the pack's mood line replaces "You're glad of the people about the place."
+  - The expletives pack went from 558 words to 655, and funny or cold replies now vary.
+  - **Read and fixed on the printouts:** a telling that assumed who had which part ("You push your cunt into Yasmin Jovanovic"); two bodies named without saying whose ("shaft and cock"); a kink line "cunt in you" for someone with a vulva.
+  - **Left as they are:** night out on 42 and 7 still ends early when the other has gone; seed 101's inn has no keeper; a friendship offer can break into a private evening; seed 101's private evening and seed 7's show stop when the printout script runs out; the glad-of-the-people line still shows after ordinary talk and after the show.
+  - **Tests, 26 December 2026:** `go build` and `go vet` of the touched packages were clean. `packcheck` accepted all five adult packs, and `packcheck -release` refused the grown-up pack. The short tests passed: simulation in 4526 s, cmd/sloptown, storage, lexicon and content. No failures needed a rerun.
