@@ -65,3 +65,6 @@ INSERT INTO slot_word VALUES
 INSERT INTO pattern VALUES
  ('lesson-first','You pay {name} {amount} and say you''ve never done it before. “Good,” they say. “Nothing to unlearn.” By the end you''ve made a start on {subject}.'),
  ('fail-lesson-full','You''ve three hobbies already, and no time for {subject} as well.');
+-- Who else works there, so a helper has a job title (roles.go).
+INSERT INTO place_role VALUES ('music-room',1,'accompanist',1,2),('dance-studio',1,'dance partner',1,2),('sports-club',1,'coach',1,2);
+INSERT INTO role_work(kind,role,action) VALUES ('music-room','accompanist','make'),('dance-studio','dance partner','make'),('sports-club','coach','make');
