@@ -520,6 +520,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if line := b.marketLine(b.businessAt(at), now); line != "" {
 		lines = append(lines, line) // market.go
 	}
+	lines = append(lines, b.stallLines(actorID, now)...) // market_stall.go
 	if line := b.hallNotice(b.businessAt(at)); line != "" {
 		lines = append(lines, line) // hall_jumble.go
 	}
@@ -714,7 +715,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		if strings.Count(*tile, glyph) >= mostOnATile {
 			continue // A big town's coop holds a hundred eggs: the map shows a pile, not each one (staff.go).
 		}
-		if b.Entities[id].ForSale != "" && strings.Count(*tile, glyph) >= waresOnATile {
+		if (b.Entities[id].ForSale != "" || b.Entities[id].OnStall != "") && strings.Count(*tile, glyph) >= waresOnATile {
 			continue // A shop's counter: a small pile on the map (shops.go).
 		}
 		*tile = strings.TrimPrefix(*tile, ".") + glyph

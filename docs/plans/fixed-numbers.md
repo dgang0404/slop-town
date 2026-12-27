@@ -75,6 +75,12 @@ The market hall (market.go):
 - `marketCropLeast` and `marketCropMost` (1 and 2) are what a bag of the town's own crop costs there, so it's never dearer than the greengrocer's.
 - `marketNewsOutgoing` (one above introverted) is how outgoing somebody is before they share their news there: all but the quietest.
 
+A stall of your own (market_stall.go). These weigh the same for everyone; the people bring the rest:
+- `stallCheapShare` (70) and `stallDearShare` (140) are what cheap and dear mean, in a hundred of a fair price.
+- `stallCheapAt` (9), `stallFairAt` (12) and `stallDearAt` (15) are the numbers to beat for somebody to buy, with `stallMinded` (3) more while only the keeper minds it.
+- `stallHolds` (8) is how many things one stall has room for.
+- `stallPlain` (2) is a fair price for something no shop sells.
+
 The evening class (hall_class.go): `classFrom` (seven o'clock), `classJoinTill` (a quarter to eight, the latest anyone's let in) and `classTill` (half past eight) are its hours.
 
 The jumble sale (hall_jumble.go): `jumbleTill` (one o'clock) is when it packs up, and `jumbleShare` (3) makes something handed in a third of its price new.

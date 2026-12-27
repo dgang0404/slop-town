@@ -915,6 +915,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				stopped(StoppedByDanger, line)
 			}
 		}
+		if line := nextTown.stallSold(town, actorID); line != "" {
+			result.Message += "\n" + line // market_stall.go
+		}
 		if line := nextTown.tailTold(actorID, next.Tick()); line != "" {
 			interrupted = true
 			result.Message += "\n" + line // brawl_tails.go

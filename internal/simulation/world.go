@@ -342,6 +342,10 @@ type SpatialEntity struct {
 	IceDay               int64               `json:",omitempty"` // The town day somebody last gave them the ice they like best (ice_cream.go).
 	SkyDay               int64               `json:",omitempty"` // The town day they last looked, and
 	SkySharedDay         int64               `json:",omitempty"` // last looked with somebody.
+	StallDay             int64               `json:",omitempty"` // The town day they last looked over people's stalls at the market (market_stall.go).
+	StallUntil           int64               `json:",omitempty"` // Until when a townsperson minds a stall of their own there.
+	OnStall              string              `json:",omitempty"` // Whose stall it's out on, and for how much.
+	Asking               int64               `json:",omitempty"`
 	FiresideDay          int64               `json:",omitempty"` // The town day they last told or sang something at the inn (fireside.go).
 	RaceDay              int64               `json:",omitempty"` // The town day of their last swimming race (swimming.go).
 	RacedWith            []string            `json:",omitempty"` // Who they raced, or asked to, that day.
@@ -602,6 +606,7 @@ type Town struct {
 	Dominoes             *DominoGame                `json:",omitempty"` // A game of dominoes (dominoes.go).
 	Bingo                *BingoNight                `json:",omitempty"` // The weekly bingo evening (bingo.go).
 	Council              *Council                   `json:",omitempty"` // The town council and its hall (council.go).
+	Stalls               map[string]MarketStall     `json:",omitempty"` // Who last rented each stall at the market, by person (market_stall.go).
 	PlotShow             *AllotmentShow             `json:",omitempty"` // The last allotment show, or the one on today (allotment_show.go).
 	Meeting              *CouncilMeeting            `json:",omitempty"` // The council's meeting this evening (council_meeting.go).
 	BingoHeld            int                        `json:",omitempty"` // Evenings finished.
@@ -1056,6 +1061,9 @@ func (b *Town) Validate() error {
 		return err
 	}
 	if err := b.validBugs(); err != nil { // bugs.go
+		return err
+	}
+	if err := b.validStalls(); err != nil { // market_stall.go
 		return err
 	}
 	if err := b.validShow(); err != nil { // allotment_show.go

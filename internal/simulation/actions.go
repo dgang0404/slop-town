@@ -156,6 +156,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 				offer(ActionHide, args)
 			}
 		case Item:
+			if owner := b.Entities[target.Ref].OnStall; owner != "" && owner != actorID {
+				if b.hasStall(owner, b.now) {
+					offer(ActionBuy, args) // market_stall.go
+				}
+				continue
+			}
 			if b.Entities[target.Ref].ForSale != "" {
 				offer(ActionBuy, args) // shops.go
 				continue
@@ -176,6 +182,11 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			offer(ActionDrop, args)
 			if b.canDonate(actorID, target.Ref) {
 				offer(ActionDonate, args) // hall_jumble.go
+			}
+			if b.canStall(actorID, target.Ref) { // market_stall.go
+				for _, how := range []string{"", stallCheap, stallDear} {
+					offer(ActionStallPut, ActionArgs{Target: target.Ref, Body: how})
+				}
 			}
 			for _, dest := range view.Targets {
 				if b.Entities[dest.Ref].Kind == Container {

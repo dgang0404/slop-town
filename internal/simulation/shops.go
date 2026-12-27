@@ -201,6 +201,7 @@ func (b *Town) shopRounds(tick int64) {
 		}
 	}
 	b.shoppersBuy(tick)
+	b.stallRounds(tick) // market_stall.go
 }
 
 // restock adds a delivery's worth to a shop, and the shop pays whoever sent

@@ -46,6 +46,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	if b.canStargaze(id) {
 		add(ActionStargaze, ActionArgs{}) // night_sky.go
 	}
+	if b.canRentStall(id) { // market_stall.go
+		add(ActionStall, ActionArgs{})
+	}
 	if b.mayTakeTurn(id) { // fireside.go
 		add(ActionStory, ActionArgs{})
 		add(ActionSong, ActionArgs{})

@@ -914,6 +914,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "race " + option.Args.Target
 	case simulation.ActionClass:
 		return "join the class"
+	case simulation.ActionStall:
+		return "rent a stall"
+	case simulation.ActionStallPut:
+		return strings.TrimSpace("sell the " + option.Args.Target + " " + option.Args.Body)
 	case simulation.ActionStory:
 		return "tell a story"
 	case simulation.ActionSong:
@@ -1449,6 +1453,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use break into DOOR, beside it.")
 		}
 		return simulation.ActionBreakIn, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "rent": // market_stall.go
+		if words := strings.Join(rest, " "); words != "a stall" && words != "stall" {
+			return "", args, errors.New("Use rent a stall, at the market hall.")
+		}
+		return simulation.ActionStall, args, nil
 	case "donate":
 		// donate ITEM, at the jumble sale (hall_jumble.go).
 		if noun(rest) == "" {
@@ -1567,12 +1576,21 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	case "ransack":
 		return simulation.ActionRansack, args, nil
 	case "sell":
+		// sell ITEM, cheap or dear, on your own stall (market_stall.go), or
 		// sell ITEM to NAME (brawl_burglars.go).
+		if len(rest) > 0 && !slices.Contains(rest, "to") {
+			if last := rest[len(rest)-1]; last == "cheap" || last == "dear" {
+				args.Body, rest = last, rest[:len(rest)-1]
+			}
+			if args.Target = noun(rest); args.Target != "" {
+				return simulation.ActionStallPut, args, nil
+			}
+		}
 		if i := slices.Index(rest, "to"); i > 0 {
 			args.Target, args.Container = noun(rest[:i]), noun(rest[i+1:])
 		}
 		if args.Target == "" || args.Container == "" {
-			return "", simulation.ActionArgs{}, errors.New("Use sell ITEM to NAME.")
+			return "", simulation.ActionArgs{}, errors.New("Use sell ITEM to NAME. At the market, sell ITEM puts it on your stall.")
 		}
 		return simulation.ActionSell, args, nil
 	case "pickpocket":

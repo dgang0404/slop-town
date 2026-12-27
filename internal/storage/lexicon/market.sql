@@ -40,3 +40,29 @@ INSERT INTO pattern(id, body) VALUES
  ('market-today','It''s market day, and there isn''t an empty stall in the place.'),
  ('market-soon','A few stalls are open. Market day is {day}, says the board.'),
  ('market-crops','What''s just been picked is at the front, and it won''t last.');
+
+-- A stall of your own (market_stall.go).
+INSERT INTO pattern(id, body) VALUES
+ ('words-stall_rented','You count out {price}, and the keeper chalks your name on the end of a stall. It''s yours for the day.|“That''ll be {price},” and there''s a stall with your name on it till closing.|You pay {price}, and get a stall, a cloth to put on it, and the wobbly end to yourself.'),
+ ('words-stall_put','You put the {item} out, and write {price} on a ticket.|You find the {item} a good spot near the front. The ticket says {price}.|The {item} goes on the stall, at {price}.'),
+ ('words-stall_sold','{Name} picks up the {thing}, turns it round, and buys it. That''s {price} to you.|“I''ll have the {thing},” says {name}, and you''re {price} better off.|{Name} walks past the {thing}, stops, comes back, and buys it. {price}.'),
+ ('stall-mine','On your stall: {wares}.'),
+ ('stall-mine-empty','Your stall''s bare.'),
+ ('stall-mine-took','Sold today: {n}, for {price} after tax.'),
+ ('stall-sold-several','{n} things go from your stall, for {price}.'),
+ ('stall-kept','Kept behind the counter for you: {things}.'),
+ ('stall-of','On {name}''s stall: {wares}.'),
+ ('stall-free','There''s a stall going, {price} for the day.'),
+ ('fail-stall','You can rent a stall at the market hall, while it''s open.'),
+ ('fail-stall-had','You''ve a stall for today already.'),
+ ('fail-stall-none','Every stall''s taken today.'),
+ ('fail-stall-nobody','There''s nobody here to rent one from.'),
+ ('fail-stall-dear','A stall is {price} for the day, and you have only {money}.'),
+ ('fail-stall-first','Rent a stall at the market hall first.'),
+ ('fail-stall-yours','That isn''t yours to sell.'),
+ ('fail-stall-full','There''s no room left on your stall.'),
+ ('fail-stall-own','That''s yours already. Take it back if you want it.'),
+ ('fail-stall-take','That''s on somebody''s stall. Buy it instead.');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('rent a stall','at the market hall, for the day, to sell things of your own');
+UPDATE command_hint SET hint='offer it for sale: on your stall at the market, cheap or dear if you like, or to somebody' WHERE prefix='sell the';

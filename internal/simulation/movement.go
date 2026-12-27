@@ -404,6 +404,15 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			}
 		}
 		return b.planGift(view.ObserverID, actor, args.Target, args.Container) // presents.go
+	case ActionStall:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-stall", "You can rent a stall at the market hall, while it's open.")
+		}
+		return b.planStall(view.ObserverID, actor) // market_stall.go
+	case ActionStallPut:
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
 	case ActionStory, ActionSong:
 		if args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-fire", "Stories and songs are for the inn, by the fire, of an evening.")
@@ -626,6 +635,12 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	if action == ActionAccuse {
 		return b.accuse(view, actor, args) // A mystery's ending (accuse.go).
 	}
+	if action == ActionStallPut {
+		return b.planStallPut(view.ObserverID, args.Target, args.Body) // market_stall.go
+	}
+	if action == ActionBuy && b.Entities[args.Target].OnStall != "" {
+		return b.planStallBuy(view.ObserverID, actor, args.Target)
+	}
 	if action == ActionBuy {
 		return b.buy(view.ObserverID, actor, args.Target) // shops.go
 	}
@@ -634,6 +649,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionRepay {
 		return b.repay(view.ObserverID, actor, args.Target) // loans.go
+	}
+	if owner := b.Entities[args.Target].OnStall; (action == ActionTake || action == ActionDiscreetTake) && owner != "" && owner != view.ObserverID {
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-stall-take", "That's on somebody's stall. Buy it instead.")
 	}
 	if (action == ActionTake || action == ActionDiscreetTake) && b.Entities[args.Target].ForSale != "" {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-take-for-sale", "That's for sale. Buy it instead.")

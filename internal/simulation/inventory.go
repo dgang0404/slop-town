@@ -32,6 +32,7 @@ func (b *Town) transferItem(actorID string, actorCell CellPosition, action Actio
 			return spatialEffect{}, failure
 		}
 		item.Placement = Placement{HolderID: actorID}
+		item.OnStall, item.Asking = "", 0 // Back off their own stall (market_stall.go).
 		kind = "item_taken"
 		message = b.takeItemMessage(item.Name, false)
 		if action == ActionDiscreetTake {

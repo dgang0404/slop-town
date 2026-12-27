@@ -62,6 +62,7 @@ var helpSubjects = []helpSubject{
 		"knock on NAME: at a door",
 		"water NAME, harvest NAME: a planter, once it has new leaves",
 		"buy NAME: in an open shop; look says what's for sale and the prices",
+		"rent a stall, sell ITEM, sell ITEM cheap, sell ITEM dear: at the market hall, for the day; take ITEM to have it back",
 		"donate ITEM: hand something in at the village hall's jumble sale; the notice by its door says when",
 		"count money: what you have on you",
 		"borrow from NAME, pay back NAME: a loan, face to face",

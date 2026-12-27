@@ -202,6 +202,10 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 		return effect // At the allotment show (allotment_show.go).
 	}
 	e = b.Entities[id]
+	if effect, ok := b.stallTurn(id, e, tick, act); ok {
+		return effect // Selling what they've grown at the market (market_stall.go).
+	}
+	e = b.Entities[id]
 	if effect, ok := b.plotTurn(id, e, tick, act); ok {
 		return effect // At their plot on a free day (plots.go).
 	}
