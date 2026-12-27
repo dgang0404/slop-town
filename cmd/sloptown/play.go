@@ -1023,6 +1023,11 @@ func actionCommand(option simulation.ActionOption) string {
 			return "bingo " + option.Args.Body
 		}
 		return "bingo"
+	case simulation.ActionInnRoom:
+		if option.Args.Target != "" {
+			return "take a room with " + option.Args.Target
+		}
+		return "take a room"
 	case simulation.ActionEyeTest:
 		if option.Args.Body != "" {
 			return "have glasses made"
@@ -2041,6 +2046,14 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionDiscreetTake, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "open", "close", "take", "drop", "examine", "water", "harvest", "call":
+		if verb == "take" && len(rest) > 1 && (rest[0] == "a" || rest[0] == "the") && rest[1] == "room" { // inn.go
+			if len(rest) == 2 {
+				return simulation.ActionInnRoom, args, nil
+			}
+			if rest[2] == "with" && len(rest) > 3 {
+				return simulation.ActionInnRoom, simulation.ActionArgs{Target: noun(rest[3:])}, nil
+			}
+		}
 		if phrase := strings.Join(rest, " "); verb == "take" && (phrase == "off my glasses" || phrase == "my glasses off" || phrase == "off glasses") {
 			return simulation.ActionWearGlasses, simulation.ActionArgs{Body: "off"}, nil // glasses.go
 		}

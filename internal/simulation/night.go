@@ -88,6 +88,10 @@ func (b *Town) bedtime(id string, e SpatialEntity, tick int64, act func(Proposal
 	if effect, ok := b.shelterBedtime(id, e, tick, act); ok {
 		return effect, true // At the shelter tonight (shelter.go).
 	}
+	if effect, ok := b.innBedtime(id, e, tick, act); ok {
+		return effect, true // At the inn (inn.go).
+	}
+	e = b.Entities[id]
 	day := b.eveningOf(tick)
 	at, home := e.Placement.Cell, b.homeOf(id)
 	switch {

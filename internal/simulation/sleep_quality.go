@@ -79,6 +79,9 @@ func (b *Town) sleepTally(id string, e SpatialEntity, tick int64) (better, worse
 	if b.feelsGood(e) {
 		better++
 	}
+	if b.innBed(id, e) {
+		better++ // A proper bed, for once (inn.go).
+	}
 	return better, worse
 }
 

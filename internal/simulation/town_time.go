@@ -130,7 +130,7 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 		}
 		switch action {
 		case ActionSleep:
-			message = b.groggyWakeWords(actor, b.now, b.wakeWords(actor)) // How the night went (sleep_quality.go, sleep_length.go).
+			message = b.groggyWakeWords(actor, b.now, b.wakeWords(actor)+b.innWaking(actor)) // How the night went (sleep_quality.go, sleep_length.go).
 		case ActionNap:
 			message = b.napWakeWords() // sleep_length.go
 		case ActionBathe:

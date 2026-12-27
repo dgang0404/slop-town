@@ -205,7 +205,7 @@ func (b *Town) sportPlace(id, name string) bool {
 		return ok
 	case "darts", "skittles":
 		bz := b.businessAt(at)
-		return bz != nil && bz.Kind == "pub" || b.atWork(at) && b.workplaceKind() == "pub"
+		return bz != nil && (bz.Kind == "pub" || bz.Kind == townInnKind) || b.atWork(at) && b.workplaceKind() == "pub"
 	}
 	return false
 }
