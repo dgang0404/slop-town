@@ -54,6 +54,15 @@ INSERT INTO pattern VALUES
 -- matter before the council's next meeting ({matter}, council.sql), how the town
 -- is doing, and a rumour told ({who}, {them}: who it's about).
 INSERT INTO pattern VALUES
+ ('words-born_ask_age','How old are you, if you don''t mind my asking?|How old are you?|Can I ask your age?|What age are you, then?'),
+ ('words-born_ask_birthday','When''s your birthday?|When is it, your birthday?|What day''s your birthday?|I don''t know when your birthday is. When is it?'),
+ ('words-born_age','I''m {age}.|{age}.|{age}, and I feel every one of them.|{age}. How did that happen?|I''m {age}, since you ask.|{age}, last time I counted.'),
+ ('words-born_birthday','It''s {birthday}.|{birthday}, the same as every year.|{birthday}. Don''t go making a fuss.|It''s {birthday}. You''ll have to remember it now.'),
+ ('words-born_birthday_today','It''s today, as it happens.|Today! I wasn''t going to say anything.|You''re not going to believe it. It''s today.'),
+ ('words-born_wont','I''d rather not say.|That''s for me to know.|Old enough not to answer that sort of question.|Why do you want to know?|Maybe when I know you better.'),
+ ('born-known-age','You know their age: {age}.'),
+ ('born-known-birthday','You know their birthday: {birthday}.'),
+ ('born-known-both','You know their age, {age}, and their birthday, {birthday}.'),
  ('words-opinion_ask_council','What do you make of the council''s talk of {matter}?|The council''s to take up {matter}. What do you think?|Have you a view on {matter}?|Where do you stand on {matter}?|The next meeting is about {matter}. For it or against?|What''s your feeling about {matter}?|Are you for or against {matter}?|I hear the council''s taking up {matter}. Your thoughts?|What do you think about {matter}?'),
  ('words-opinion_council_for','I''m all for it, myself.|For it, and I''ll say so at the meeting.|It''s about time, if you ask me.|I''d vote for it with both hands.|I think it''s the right thing.|For it. It''s only fair.|I''m in favour. Somebody has to be.|Yes, I''m for it. It''s long overdue.'),
  ('words-opinion_council_against','I''m against it, myself.|Dead set against it.|I can''t see the sense in it.|I''d vote it down tomorrow.|It''s a bad idea, and I''ll say so at the meeting.|Against. It''ll cost us all.|I''m not having it.|No. Leave well alone, I say.'),

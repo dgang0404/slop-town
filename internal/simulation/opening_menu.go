@@ -105,6 +105,8 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("invite") // night_talk.go
 	case strings.HasPrefix(line.Topic, doorTopic):
 		return find("ask")
+	case bornAskLine(line):
+		return find("ask") // Their age or birthday (born_talk.go).
 	case opinionAskLine(line):
 		return find("ask") // What they make of a matter (opinions.go).
 	case feelTellLine(line):

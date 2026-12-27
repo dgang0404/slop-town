@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"fmt"
 	"slices"
 	"strconv"
 )
@@ -87,7 +86,7 @@ func (b *Town) aboutYou(id string, tick int64) AboutYou {
 		you.Name = ""
 	}
 	if d, ok := b.Birthday(id); ok {
-		you.Birthday = fmt.Sprintf("day %d of %s", d.Day, d.Season)
+		you.Birthday = birthdayWords(d)
 		today := b.dateAt(tick)
 		you.Today = today.Day == d.Day && today.Season == d.Season
 	}

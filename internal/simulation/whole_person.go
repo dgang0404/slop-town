@@ -34,6 +34,9 @@ func (b *Town) PersonName(id string) string { return b.theName(id) }
 
 // WholePerson is everything the town keeps about someone that nobody in it
 // could see all of: for developer tools and the Creep Sheet. It only reads.
+// It never tells how someone looks or anything of their body: a look tells
+// the first, and only they, or someone they've agreed to, sees the second
+// (owner, 27 December 2026).
 // A mystery's answer isn't in it, and a child has no love life to list.
 func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 	e := b.Entities[id]
@@ -75,6 +78,9 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 		if a := b.Address(id); a != "" {
 			home += " at " + a
 		}
+	}
+	if born, ok := b.Birthday(id); ok {
+		add("Age", fmt.Sprint(b.Age(id, tick)), "birthday "+birthdayWords(born)) // birthdays.go
 	}
 	add("Home", home)
 	if b.isTownsfolk(id) {
