@@ -59,6 +59,8 @@ The weekly dance (hall_dance.go). These weigh the same for everyone; the people 
 - `danceGoesAt` (11) is the number to beat to dance it without a stumble.
 - `danceHobbyAdds` (4) is what loving to dance adds to either.
 
+The jumble sale (hall_jumble.go): `jumbleTill` (one o'clock) is when it packs up, and `jumbleShare` (3) makes something handed in a third of its price new.
+
 Getting lost on a hike (hiking.go). These numbers set how hard it is to keep the path, and weigh the same for everyone:
 - `hikesKnown` (5) is how many finished hikes count toward knowing the way, worth up to +2.
 - `lostFog` (9) is the number to beat in fog on easy and medium.

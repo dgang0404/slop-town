@@ -159,6 +159,9 @@ func (b *Town) menuOf(bz *Business, day int64) []TownCrop {
 // onMenu is whether a ware is put out today: a dish made from a crop only
 // when it's on the board.
 func (b *Town) onMenu(bz *Business, w catalog.Ware, day int64) bool {
+	if bz.Kind == villageHallKind {
+		return b.jumbleHas(w, day) // hall_jumble.go
+	}
 	if !b.servesMeals(bz) || !slices.ContainsFunc(b.Crops, func(c TownCrop) bool { return c.Dish.Name == w.Name }) {
 		return true
 	}

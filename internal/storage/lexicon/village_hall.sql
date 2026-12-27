@@ -51,3 +51,29 @@ INSERT INTO pattern VALUES
  ('fail-dance','There''s no dance on here just now.'),
  ('fail-dance-again','You''ve asked {name} once tonight. Leave it till next week.'),
  ('fail-dance-far','{Name} can''t dance with you just now.');
+
+-- The weekly jumble sale (hall_jumble.go): what townsfolk have cleared out, a
+-- different lot each time, and cheap.
+INSERT INTO shop_ware(kind,list_order,name,least,most,use) VALUES
+ ('village-hall',1,'box of odd buttons',1,2,'useful'),
+ ('village-hall',2,'chipped jug',1,3,'useful'),
+ ('village-hall',3,'hand-knitted hat',1,3,'gift'),
+ ('village-hall',4,'jigsaw with a piece missing',1,2,'useful'),
+ ('village-hall',5,'framed picture of a boat',2,5,'gift'),
+ ('village-hall',6,'well-read novel',1,2,'gift'),
+ ('village-hall',7,'lampshade with a fringe',1,4,'useful'),
+ ('village-hall',8,'bundle of old postcards',1,3,'gift'),
+ ('village-hall',9,'set of mismatched spoons',1,2,'useful'),
+ ('village-hall',10,'patchwork cushion',2,4,'gift'),
+ ('village-hall',11,'china dog',1,4,'gift'),
+ ('village-hall',12,'basket with a new handle',2,4,'useful'),
+ ('village-hall',13,'tea tray with roses on it',1,3,'useful'),
+ ('village-hall',14,'pair of bookends',2,5,'gift');
+INSERT INTO pattern VALUES
+ ('words-jumble_given','{Name} takes the {item}, turns it over, and pencils {price} on a ticket. “Somebody''ll be glad of that.”|{Name} finds a space on the tables for the {item} and marks it {price}. “Every little helps the hall.”|“For us? Lovely.” {Name} puts the {item} at the front, at {price}.'),
+ ('hall-notice','Pinned up by the door: bingo, {bingo}; dancing, {dance}, from half past seven.'),
+ ('hall-notice-sale','Jumble sale, {sale}, till one o''clock. Things for the tables gladly taken.'),
+ ('fail-jumble','There''s no jumble sale here to give it to.'),
+ ('fail-jumble-yours','That isn''t yours to give.'),
+ ('fail-jumble-food','They can''t take food or drink for the tables.'),
+ ('fail-jumble-full','They''ve enough of those on the tables already.');

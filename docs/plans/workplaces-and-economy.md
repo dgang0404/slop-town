@@ -84,7 +84,7 @@ The rest, grouped by what each would give the town. Each would fit some settings
 - **Places to stay and gather.**
   - Inn or hotel, with a landlady or landlord, chambermaids and a porter.
   - Laundry or launderette.
-   - Village hall, for dances, meetings and jumble sales. (Built 27 December 2026: the hall and its keeper, the weekly bingo and the weekly dance; village_hall.go, hall_dance.go.)
+   - Village hall, for dances, meetings and jumble sales. (Built 27 December 2026: the hall and its keeper, the weekly bingo, the weekly dance and the weekly jumble sale, with a notice by the door saying when each is next; village_hall.go, hall_dance.go, hall_jumble.go. Meetings of its own are still to come.)
   - Swimming baths.
 - **The harbour and the river,** for those flavours: dock workers, a harbourmaster, a boatbuilder, a ferryman and a lighthouse keeper.
 - **Work and the law.**

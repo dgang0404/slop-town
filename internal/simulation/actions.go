@@ -174,6 +174,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			offer(ActionTake, args)
 			offer(ActionDiscreetTake, args)
 			offer(ActionDrop, args)
+			if b.canDonate(actorID, target.Ref) {
+				offer(ActionDonate, args) // hall_jumble.go
+			}
 			for _, dest := range view.Targets {
 				if b.Entities[dest.Ref].Kind == Container {
 					offer(ActionPut, ActionArgs{Target: target.Ref, Container: dest.Ref})

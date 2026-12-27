@@ -896,6 +896,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "inform on " + option.Args.Target
 	case simulation.ActionBuyQuiet:
 		return "buy on the quiet from " + option.Args.Target
+	case simulation.ActionDonate:
+		return "donate the " + option.Args.Target
 	case simulation.ActionDance:
 		return "dance with " + option.Args.Target
 	case simulation.ActionLesson:
@@ -1372,6 +1374,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use break into DOOR, beside it.")
 		}
 		return simulation.ActionBreakIn, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "donate":
+		// donate ITEM, at the jumble sale (hall_jumble.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use donate ITEM, at the village hall's jumble sale.")
+		}
+		return simulation.ActionDonate, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "dance":
 		// dance with NAME (hall_dance.go).
 		if len(rest) < 2 || rest[0] != "with" || noun(rest[1:]) == "" {

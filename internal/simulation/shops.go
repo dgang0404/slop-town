@@ -58,8 +58,8 @@ var shopPhraseIDs = []string{"shop-for-sale", "shop-bought", "fail-not-for-sale"
 
 // waresOf is what this business sells.
 func (b *Town) waresOf(bz *Business) []catalog.Ware {
-	if bz == nil || !b.hasMoney() {
-		return nil
+	if bz == nil || !b.hasMoney() || bz.Kind == villageHallKind && !b.jumbleOn(bz, b.now) {
+		return nil // The hall only sells at its jumble sale (hall_jumble.go).
 	}
 	var wares []catalog.Ware
 	for _, w := range b.CatalogWares {
@@ -80,7 +80,7 @@ func (b *Town) stockSundries() {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		wares := b.waresOf(bz)
-		if b.notShop(bz) || len(wares) == 0 {
+		if b.notShop(bz) || bz.Kind == villageHallKind || len(wares) == 0 {
 			continue
 		}
 		shops = append(shops, bz.Kind)
@@ -116,6 +116,9 @@ func (b *Town) priceOf(bz *Business, name string, day int64) int64 {
 			price += max(1, price*up/100)
 		}
 		return price
+	}
+	if bz.Kind == villageHallKind {
+		return b.jumblePrice(name) // Something handed in (hall_jumble.go).
 	}
 	return 0
 }
@@ -176,6 +179,7 @@ func (b *Town) shopRounds(tick int64) {
 	day, minute := townDay(tick), b.ClockMinute(tick)
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
+		b.clearJumble(bz, minute) // hall_jumble.go
 		if b.isWorkplace(bz) && b.plantTrade(bz) == "" && b.InteriorKind != "builders-yard" || bz.Shut || minute != int64(b.kindOf(bz).Opens*60) {
 			continue
 		}
@@ -480,6 +484,13 @@ func (b *Town) forSaleWords(at CellPosition, tick int64) string {
 	for _, w := range b.waresOf(bz) {
 		if len(stock[w.Name]) > 0 {
 			parts = append(parts, indefinite(w.Name)+" "+w.Name+", "+b.amount(b.priceOf(bz, w.Name, day)))
+		}
+	}
+	if bz.Kind == villageHallKind { // And whatever else was handed in (hall_jumble.go).
+		for _, name := range slices.Sorted(maps.Keys(stock)) {
+			if _, listed := b.wareNamed(bz, name); !listed {
+				parts = append(parts, indefinite(name)+" "+name+", "+b.amount(b.priceOf(bz, name, day)))
+			}
 		}
 	}
 	if len(parts) == 0 {

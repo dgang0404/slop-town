@@ -272,6 +272,9 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	case "money_repaid":
 		b.paidBack(event.ActorID, event.Payload.Target, event.Payload.Delta, event.Tick) // loans.go
 		effect.entity = b.Entities[event.ActorID]
+	case donatedKind:
+		b.Entities[effect.entityID] = effect.entity
+		b.donated(*event) // hall_jumble.go
 	case "item_bought":
 		b.Entities[effect.entityID] = effect.entity
 		b.settleSale(*event) // shops.go
