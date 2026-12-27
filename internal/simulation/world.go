@@ -411,6 +411,7 @@ type Town struct {
 	ClosedIn             *catalog.ClosedIn              `json:",omitempty"` // Why nobody leaves: an island, a walled city (closed_in.go).
 	Arrival              *Arrival                       `json:",omitempty"` // Why the player is in town (player_identity.go).
 	PackPlaces           []string                       `json:",omitempty"` // The places packs add, put early on the street (street_business.go).
+	DiningHost           string                         `json:",omitempty"` // The workplace with the town's dining room in it, by its floor (dining.go).
 	PlaceRoles           map[string][]catalog.PlaceRole `json:",omitempty"` // Who works at each kind of place besides its keeper (roles.go).
 	RoleNames            map[string]map[string]string   `json:",omitempty"` // What those roles are called in the town's setting, where it differs (roles.go).
 	InteriorID           string
@@ -728,6 +729,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.ContentVersion = latestContentVersion
 		b.addHands() // staff.go
 		b.addHelpers()
+		if chosen < 0 && b.diningChoice(b.businessList()) == hostedDining {
+			b.hostDining() // dining.go
+		}
 		b.assignRoles()   // roles.go
 		b.hirePerformer() // stage_show.go
 		if err := b.addBusinessRoomFixtures(setup, clock); err != nil {

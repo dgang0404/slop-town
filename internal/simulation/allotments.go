@@ -21,11 +21,17 @@ const (
 func ownPlotKind(kind string) bool { return kind == allotmentsKind || kind == greenhouseKind }
 
 // addOwnPlots opens the allotments, the greenhouse and then the goods yard
-// (goods_yard.go) in a big town,
+// (goods_yard.go) in a big town, and a dining room if it has one (dining.go),
 // each kept by the next grown-up still free. A town whose places the player
 // chose keeps to its number.
 func (b *Town) addOwnPlots(chosen int, kinds []BusinessKind, free []int) error {
-	for i, kind := range []string{allotmentsKind, greenhouseKind, goodsYardKind} {
+	added := []string{allotmentsKind, greenhouseKind, goodsYardKind}
+	if chosen < 0 { // dining.go
+		if room := b.diningChoice(kinds); diningRoomKind(room) {
+			added = append(added, room)
+		}
+	}
+	for i, kind := range added {
 		if err := b.addOwnPlot(kind, chosen, kinds, free[min(i, len(free)):]); err != nil {
 			return err
 		}

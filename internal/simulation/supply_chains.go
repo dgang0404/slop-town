@@ -148,6 +148,13 @@ var supplyLinks = []SupplyLink{
 	{"cookhouse-from-mill", "cookhouse", millKind, "sack of flour"},
 	{"confectionery-from-press", "confectionery", pressKind, "jug of fruit juice"},
 	{"restaurant-from-press", "restaurant", pressKind, "jug of fruit juice"},
+	// A town's dining room (dining.go).
+	{"dining-room-from-greengrocer", manorKind, "greengrocer", "crate of vegetables"},
+	{"dining-room-from-butcher", manorKind, "butcher", "parcel of meat"},
+	{"dining-room-from-fishmonger", manorKind, "fishmonger", "basket of fish"},
+	{"park-pavilion-from-greengrocer", pavilionKind, "greengrocer", "basket of salad"},
+	{"park-pavilion-from-cafe", pavilionKind, "cafe", "box of sandwiches"},
+	{"park-pavilion-from-press", pavilionKind, pressKind, "jug of fruit juice"},
 }
 
 // workplaceSource stands for the town's own workplace,

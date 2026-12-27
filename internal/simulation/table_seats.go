@@ -3,7 +3,6 @@ package simulation
 
 import (
 	"net/url"
-	"slices"
 )
 
 // At the table (docs/plans/depth.md, later play notes). In a sized town
@@ -16,7 +15,7 @@ var tableSeatPhraseIDs = []string{"visible-label-at-table", "visible-state-at-ta
 // tableKinds are the places with a table inside: anyone sitting down in one
 // is at its table (docs/plans/full-town-cleanup.md, step 3, part 2c). Part 5
 // moves fixtures like this into each place kind's data.
-var tableKinds = []string{"cafe", "tea-room", "pub", "restaurant", "cookhouse"}
+var tableKinds = []string{"cafe", "tea-room", "pub", restaurantKind, "cookhouse", manorKind, pavilionKind}
 
 // table is one table in town: the street's, at a seat in the open, or a
 // café's or a pub's, the room itself.
@@ -47,7 +46,7 @@ func (b *Town) tables() []table {
 		all = append(all, table{street: true, spot: spot})
 	}
 	for i := range b.Businesses {
-		if bz := &b.Businesses[i]; slices.Contains(tableKinds, bz.Kind) || b.nightTable(bz) {
+		if bz := &b.Businesses[i]; b.diningTable(bz) {
 			all = append(all, table{floor: bz.FloorID})
 		}
 	}
@@ -118,5 +117,5 @@ func (b *Town) circleOf(id string) []string {
 // hasTable reports whether this place has a table inside.
 func (b *Town) hasTable(place string) bool {
 	bz := b.businessOn(place)
-	return bz != nil && place == bz.FloorID && (slices.Contains(tableKinds, bz.Kind) || b.nightTable(bz))
+	return bz != nil && place == bz.FloorID && b.diningTable(bz)
 }

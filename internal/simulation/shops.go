@@ -63,7 +63,7 @@ func (b *Town) waresOf(bz *Business) []catalog.Ware {
 	}
 	var wares []catalog.Ware
 	for _, w := range b.CatalogWares {
-		if w.Kind == bz.Kind || (b.isWorkplace(bz) && b.InteriorKind == w.Kind && (b.plantTrade(bz) != "" || b.InteriorKind == "builders-yard")) {
+		if w.Kind == bz.Kind || w.Kind == manorKind && b.hostsDining(bz) || (b.isWorkplace(bz) && b.InteriorKind == w.Kind && (b.plantTrade(bz) != "" || b.InteriorKind == "builders-yard")) {
 			wares = append(wares, w)
 		}
 	}
@@ -133,7 +133,7 @@ func (b *Town) priceFor(id string, bz *Business, name string, day int64) int64 {
 // shopOpen reports whether a business is open at this tick.
 func (b *Town) shopOpen(bz *Business, tick int64) bool {
 	k, minute := b.kindOf(bz), b.ClockMinute(tick)
-	return !bz.Shut && !b.closedForAWhile(bz) && minute >= int64(k.Opens*60) && minute < int64(b.troubleCloses(bz, k.Closes)*60) // trouble.go
+	return !bz.Shut && !b.closedForAWhile(bz) && !b.rainedOff(bz, tick) && minute >= int64(k.Opens*60) && minute < int64(b.troubleCloses(bz, k.Closes)*60) // trouble.go
 }
 
 // counterOf is where a shop's wares are put out.

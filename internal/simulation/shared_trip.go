@@ -19,7 +19,7 @@ func (b *Town) meetingPlace(a, z string, tick int64) (string, bool) {
 	var rooms []string
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
-		if (slices.Contains(tableKinds, bz.Kind) || bz.Kind == "card-room") && b.placeOpen(bz.FloorID, tick) && !worksAt(bz, a) && !worksAt(bz, z) {
+		if (slices.Contains(tableKinds, bz.Kind) || b.hostsDining(bz) || bz.Kind == "card-room") && b.placeOpen(bz.FloorID, tick) && !worksAt(bz, a) && !worksAt(bz, z) {
 			rooms = append(rooms, bz.FloorID)
 		}
 	}

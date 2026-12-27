@@ -151,6 +151,8 @@ WITH local(kind,first,second) AS (VALUES
  ('allotments','rows of plots with canes and string','a rain butt by the shed'),
  ('greenhouse','a row of seed trays under misted glass','a line of clay pots stacked by size'),
  ('goods-yard','a row of handcarts with their handles in the air','a board of slips on little hooks'),
+ ('dining-room','a long table under a painted ceiling','a row of bells above the kitchen door'),
+ ('park-pavilion','a stack of folding chairs by the steps','a row of small tables facing the grass'),
  ('locksmith','a ring of keys too big for any pocket','a board of brass handles'),
  ('print-shop','a stack of proofs','a tray of metal letters'),
  ('brewery','a barrel with a fresh hoop','a sack of grain split at one seam'),

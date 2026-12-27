@@ -498,6 +498,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if self.Sky != "" {
 		lines = append(lines, self.Sky)
 	}
+	if line := b.diningLine(b.businessAt(at), now); line != "" {
+		lines = append(lines, line) // dining.go
+	}
 	if self.ForSale = b.forSaleWords(at, now); self.ForSale != "" {
 		lines = append(lines, self.ForSale) // shops.go
 	}
