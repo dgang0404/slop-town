@@ -158,6 +158,44 @@ func TestWeaponsInAFight(t *testing.T) {
 	}
 }
 
+// Arrows and blasters do the same harm, and are better against different
+// kinds; a hand's the same against them all.
+func TestArrowsAndBlastersAgainstTheKinds(t *testing.T) {
+	t.Parallel()
+	bow, _ := armOf("bow")
+	blaster, _ := armOf(blasterName)
+	if bow.harm != blaster.harm || bow.roll != blaster.roll {
+		t.Error("one's better than the other", bow, blaster)
+	}
+	c, _, _ := magicTown(t, Fighter{Health: 10, Kind: kindFire}, Fighter{Health: 10, Kind: kindFire})
+	b := c.town
+	arrows, bolts := 0, 0
+	for _, kind := range append(slices.Clone(magicKinds), kindSlop) {
+		f := Fighter{Health: 10, Kind: kind}
+		hit := func(blow Blow) (int, string) {
+			through := b.shielded(&blow, 4, "town/player", f)
+			return through, b.blowTold(blow, "you", b.TownsfolkID(1), through, f)
+		}
+		arrow, one := hit(Blow{How: blowClean, Shot: true, Thing: "bow"})
+		bolt, two := hit(Blow{How: blowClean, Shot: true, Thing: blasterName})
+		fist, _ := hit(Blow{How: blowClean})
+		arrows, bolts = arrows+arrow, bolts+bolt
+		if fist != 4 {
+			t.Error("a hand isn't even against", kind, fist)
+		}
+		if (arrow > 4) != (bolt < 4) || (arrow < 4) != (bolt > 4) {
+			t.Error("not mirrored against", kind, arrow, bolt)
+		}
+		if strings.ContainsAny(one+two, "{}") || strings.Contains(one+two, "  ") {
+			t.Error(one, two)
+		}
+		t.Log(kind, arrow, bolt, one, "/", two)
+	}
+	if arrows != bolts {
+		t.Error("one does more overall", arrows, bolts)
+	}
+}
+
 // One in the hand is noticed and told of, and the law asks once and then
 // takes it, except in the past.
 func TestAWeaponOutIsNoticed(t *testing.T) {

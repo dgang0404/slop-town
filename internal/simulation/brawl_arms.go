@@ -52,9 +52,9 @@ var arms = []arm{
 	{name: "cudgel", harm: 3, least: 6, most: 12, eras: []string{eraHistorical, eraPresent}},
 	{name: "hunting knife", harm: 2, roll: 1, least: 10, most: 20, eras: []string{eraHistorical, eraPresent, eraFuture}},
 	{name: "sword", harm: 4, guard: swordGuard, least: 60, most: 120, eras: []string{eraHistorical}},
-	{name: "bow", harm: 2, roll: 1, far: true, least: 40, most: 80, eras: []string{eraHistorical, eraPresent}},
+	{name: "bow", harm: 3, far: true, least: 40, most: 80, eras: []string{eraHistorical, eraPresent}},
 	{name: "crossbow", harm: 4, roll: -1, far: true, least: 60, most: 120, eras: []string{eraHistorical, eraPresent}},
-	{name: "blaster", harm: 3, far: true, least: 90, most: 160, eras: []string{eraFuture}},
+	{name: blasterName, harm: 3, far: true, least: 90, most: 160, eras: []string{eraFuture}},
 	{name: "wooden shield", shield: true, guard: shieldGuard, least: 20, most: 40, eras: []string{eraHistorical, eraPresent}},
 	{name: "light shield", shield: true, guard: shieldGuard, least: 30, most: 60, eras: []string{eraFuture}},
 }
@@ -113,6 +113,44 @@ func (b *Town) stockArms() {
 		}
 	}
 	b.CatalogWares = wares
+}
+
+// Arrows and blasters do the same harm, and each is better against some of
+// the kinds (owner, 27 December 2026): half as much again through the two it's
+// strong against, half through the two it's weak against, and as it is
+// through the fifth and through slop. The two are mirrored, so neither is
+// better overall. Hand to hand is even against every kind.
+var (
+	arrowBeats   = []string{kindWater, kindElectric} // A blaster's weak against these,
+	blasterBeats = []string{kindGas, kindIce}        // and an arrow against these.
+)
+
+const blasterName = "blaster"
+
+// shotAgainst is whether a shot is strong (1), weak (-1) or neither against a kind.
+func shotAgainst(thing, kind string) int {
+	strong, weak := arrowBeats, blasterBeats
+	if thing == blasterName {
+		strong, weak = weak, strong
+	}
+	switch {
+	case slices.Contains(strong, kind):
+		return 1
+	case slices.Contains(weak, kind):
+		return -1
+	}
+	return 0
+}
+
+// shotThrough is the harm of a shot that reaches the health of someone of a kind.
+func shotThrough(harm int, thing, kind string) int {
+	switch shotAgainst(thing, kind) {
+	case 1:
+		return harm * 3 / 2
+	case -1:
+		return max(1, harm/2)
+	}
+	return harm
 }
 
 // likesArm is the weapon someone would go for, of what the era has.

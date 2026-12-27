@@ -258,7 +258,10 @@ func (b *Town) shielded(blow *Blow, harm int, id string, f Fighter) int {
 		return harm
 	}
 	blow.Shield = min(harm, f.Shield)
-	if harm -= blow.Shield; harm <= 0 || blow.Kind == "" {
+	if harm -= blow.Shield; harm > 0 && blow.Shot {
+		return shotThrough(harm, blow.Thing, f.Kind) // brawl_arms.go
+	}
+	if harm <= 0 || blow.Kind == "" {
 		return harm // All of it stopped, or a fist, which the ring has no say in.
 	}
 	return ringed(harm, blow.Kind, f.Kind)
@@ -607,10 +610,22 @@ func (b *Town) shieldTold(blow Blow, whom string, through int, f Fighter) string
 			line += " " + b.packLine("ring-weak", "Against {kind} it hardly bites.")
 		}
 	}
+	if blow.Shot && through > 0 {
+		with := "arrow"
+		if blow.Thing == blasterName {
+			with = blasterName
+		}
+		switch shotAgainst(blow.Thing, f.Kind) {
+		case 1:
+			line += " " + b.packLine("shot-strong-"+with, "There's nothing in {kind} to stop it.")
+		case -1:
+			line += " " + b.packLine("shot-weak-"+with, "{Kind} takes the worst out of it.")
+		}
+	}
 	if line = strings.TrimSpace(line); line == "" {
 		return ""
 	}
-	return " " + fillVars(line, map[string]string{"whose": whose, "Whose": capitalize(whose), "kind": f.Kind})
+	return " " + fillVars(line, map[string]string{"whose": whose, "Whose": capitalize(whose), "kind": f.Kind, "Kind": capitalize(f.Kind)})
 }
 
 // brawlWitness is what the player sees of others' guards, changes and powers.
