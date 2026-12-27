@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Telling someone you trust that you're trans (internal/simulation/telling.go;
+-- Telling someone you trust that you're trans, or gender fluid (internal/simulation/telling.go;
 -- docs/plans/relationships.md). Nobody guesses, hints or remarks on how anyone
 -- looks or sounds, here or anywhere, and nobody takes it badly.
 INSERT INTO pattern VALUES

@@ -159,7 +159,7 @@ func quietClose(x Exchange) bool {
 	if line.Intent != closeIntent {
 		return false
 	}
-	return line.Tone == "no" || x.Delivery == "stop" || x.Delivery == "no" || slices.Contains([]string{"check", "stop", "safeword"}, line.Topic)
+	return line.Tone == "no" || x.Delivery == "stop" || x.Delivery == "no" || slices.Contains([]string{"check", "stop", "safeword", safeEase, safeAskAll, safeAskOwn}, line.Topic)
 }
 
 func warmClose(x Exchange) bool {

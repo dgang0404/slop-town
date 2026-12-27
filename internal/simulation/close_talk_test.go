@@ -112,7 +112,7 @@ func TestALikeSaidIsInTheNextStep(t *testing.T) {
 		b.ScenesFull = true
 		b.Closes = []CloseScene{{A: player, Z: z, Tick: b.now, Full: true}}
 		b.noteCloseTalk(player, z, closeLikeAsk)
-		if got := b.closeTold(player, z); got != "Told one. "+capitalize(b.theName(z))+" gets "+b.closeLikeOf(z)+"." {
+		if got := b.closeTold(player, z); got != "Told one. "+b.shortName(z)+" gets "+b.closeLikeOf(z)+"." {
 			t.Fatal("the step after a like was said:", got)
 		}
 		b.advanceClose(player, z)
@@ -120,7 +120,7 @@ func TestALikeSaidIsInTheNextStep(t *testing.T) {
 			t.Fatal("the like told again:", got)
 		}
 		b.noteCloseTalk(player, z, closeLikeTell) // Theirs was told at the first step: only yours now.
-		name := capitalize(b.theName(z))
+		name := b.shortName(z)
 		if got, want := b.closeTold(player, z), "Told two. "+name+" gives you "+b.closeLikeOf(player)+"."; got != want {
 			t.Fatal("the step after yours was said:", got, "not", want)
 		}

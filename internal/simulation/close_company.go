@@ -171,6 +171,9 @@ func (b *Town) closeToldAsked(speaker, listener, asked, reply string) string {
 	} else {
 		told = b.closeToldPlayFit(s.Step, asked, reply, speaker, listener)
 	}
+	if list := fmt.Sprintf("cl_t%d", s.Step+1); told == "" && !b.playAgreed(speaker, listener) && b.closeFitted(list, speaker, listener) != list {
+		told = b.closeWords(speaker, listener, b.pickWord(b.closeFitted(list, speaker, listener), b.closeTalkKey(s, speaker, "told")))
+	}
 	if told == "" {
 		for _, try := range b.closeStepIDs("close-told", speaker, listener, s.Step) {
 			if b.Content.Lines[try] != "" {
@@ -182,22 +185,36 @@ func (b *Town) closeToldAsked(speaker, listener, asked, reply string) string {
 	if told == "" {
 		return ""
 	}
-	if s.Step == 5 && (len(s.Held) > 0 || len(s.Tried) > 0) {
-		if held := b.closeBedTold(speaker, listener, 5); held != "" {
-			told = held // Who held, who tried, and who came is in that telling.
+	bed := b.closeBedTold(speaker, listener, s.Step)
+	switch s.Step {
+	case 5: // Coming: one telling, and nothing after it.
+		if bed != "" && (len(s.Held) > 0 || len(s.Tried) > 0) {
+			return bed // Who held, who tried, and who came is in that telling.
 		}
+		return told
+	case 6: // What they held off for comes first, and whether they could go again last.
+		if finish := b.closeHeldFinish(s, speaker, listener); finish != "" {
+			told = finish
+		}
+		if again := b.closeAgainTold(s, speaker, listener); again != "" {
+			told += " " + again
+		}
+		return told
+	}
+	// At most one more thing, so it reads as one moment and not a list: that
+	// somebody has just found something out, a like as asked, a toy, or a
+	// shadow side.
+	if found := b.closeFoundTold(speaker, listener); found != "" {
+		return told + "\n" + found
 	}
 	if like := b.closeLikeTold(s, speaker, listener); like != "" {
-		told += " " + like // As asked (close_talk.go).
-	}
-	if shadow := b.closeShadowToldLine(speaker, listener); closeShadowToldFits(told, shadow, s.Step) && b.closeShadowToldFitsPlay(speaker, listener, s.Step, shadow) {
-		told += " " + shadow
+		return told + " " + like // As asked (close_talk.go).
 	}
 	if toy := b.closeToyTold(speaker, listener, s.Step, asked, told); toy != "" {
-		told += " " + toy
+		return told + " " + toy
 	}
-	if bed := b.closeBedTold(speaker, listener, s.Step); bed != "" && !(s.Step == 5 && (len(s.Held) > 0 || len(s.Tried) > 0)) {
-		told += " " + bed
+	if shadow := b.closeShadowToldLine(speaker, listener); closeShadowToldFits(told, shadow, s.Step) && b.closeShadowToldFitsPlay(speaker, listener, s.Step, shadow) {
+		return told + " " + shadow
 	}
 	return told
 }
@@ -286,6 +303,7 @@ func (b *Town) closeToldFit(step int, asked, speaker, listener string) string {
 	if list == "" || !b.hasWordList(list) {
 		return ""
 	}
+	list = b.closeFitted(list, speaker, listener)
 	return b.closeWords(speaker, listener, b.pickWord(list, fmt.Sprintf("close/fit/%s/%s/%d/%d", speaker, listener, step, b.now)))
 }
 
@@ -511,7 +529,7 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 		} else {
 			x.Reply = b.closeLine("close-no", "Not tonight.")
 		}
-	case closeLikeAsk, closeLikeTell, closePraise, closeLaugh:
+	case closeLikeAsk, closeLikeTell, closePraise, closeLaugh, closeFoundEasy, closeFoundKeen:
 		x.Delivery, x.Reply = line.Topic, b.closeTalkReply(listener, speaker, line.Topic) // close_talk.go
 	case touchSelf, touchWatch, touchBoth, touchHelp:
 		x.Delivery, x.Reply = line.Topic, b.touchReply(listener, speaker, line.Topic) // self_touch.go
@@ -528,7 +546,7 @@ func (b *Town) closeSpeak(speaker, listener string, choice DialogueChoice) spati
 		if b.closeWantsStop(listener, speaker) {
 			x.Delivery, x.Reply = "stop", b.closeLine("close-stop", "Let's stop.")
 		} else {
-			x.Delivery, x.Reply = "check", b.closeCheckLine("close-check-ok", speaker, listener, "Yes. Keep going.")
+			x.Delivery, x.Reply = "check", b.closeCheckReply(listener, speaker)
 		}
 	case "again":
 		x.Delivery, x.Reply = "again", b.closeBeat(listener, speaker, "again")
@@ -627,7 +645,7 @@ func (b *Town) applyClose(e Event) {
 	case "answer":
 		b.changeBond(a, z, func(r *Bond) { r.Offer = ""; r.OfferTick = 0 })
 		b.finishCloseAsk(z, a, x.Delivery == "yes", e.Tick)
-	case closeLikeAsk, closeLikeTell, closePraise, closeLaugh:
+	case closeLikeAsk, closeLikeTell, closePraise, closeLaugh, closeFoundEasy, closeFoundKeen:
 		b.noteCloseTalk(a, z, x.Statement.Topic) // close_talk.go
 	case touchSelf, touchWatch, touchBoth, touchHelp:
 		b.noteCloseTalk(a, z, x.Statement.Topic) // self_touch.go
@@ -662,6 +680,9 @@ func (b *Town) advanceClose(a, z string) {
 	}
 	b.Closes = slices.Clone(b.Closes) // A staged town shares the list (coordinator.go).
 	s := b.closeOf(a, z)
+	if s.Step == 1 {
+		b.closeFindOut(a, z) // Their clothes are off (close_found.go).
+	}
 	s.Step++
 	b.closeBedEnter(s)
 	if s.Step >= b.closeSteps(*s) {

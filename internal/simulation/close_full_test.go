@@ -56,7 +56,7 @@ func TestAnEveningToldInFull(t *testing.T) {
 			told = append(told, effect.message)
 			b.applyClose(Event{ActorID: player, Tick: b.now, Payload: effect.payload})
 		}
-		name := b.theName(z)
+		name := b.shortName(z) // First names, in an evening.
 		if full {
 			if len(said) != 4 || said[0] != "Step 1." || said[3] != "Step 4." {
 				t.Fatalf("told in full, the steps were said as %q", said)
@@ -77,9 +77,9 @@ func TestAnEveningToldInFull(t *testing.T) {
 	}
 }
 
-// With play agreed, the kind is named, a check-in is the traffic light, and
-// the telling is the kind's own.
-func TestAgreedPlayIsNamedAndCheckedByColour(t *testing.T) {
+// With play agreed, the kind is named and the telling is the kind's own. A
+// check-in is the traffic light only once the two have agreed on the colours.
+func TestAgreedPlayIsNamedAndCheckedByColourOnlyIfAgreed(t *testing.T) {
 	b, player, z := fullPair(t)
 	if got := b.playLine("play-ask", "held", "Could we agree what we're up for?"); got != "Hold me down?" {
 		t.Fatalf("the ask for being held is %q", got)
@@ -90,16 +90,22 @@ func TestAgreedPlayIsNamedAndCheckedByColour(t *testing.T) {
 	b.changeBond(player, z, func(r *Bond) { r.PlayKind = "held" })
 	b.changeBond(z, player, func(r *Bond) { r.PlayKind = "held" })
 	b.Closes = []CloseScene{{A: player, Z: z, Tick: b.now, Full: true}}
-	var check DialogueChoice
-	for _, ch := range b.closeSceneLines(player, z) {
-		if ch.Line.Topic == "check" {
-			check = ch
+	checked := func() (check DialogueChoice) {
+		for _, ch := range b.closeSceneLines(player, z) {
+			if ch.Line.Topic == "check" {
+				check = ch
+			}
 		}
+		return check
 	}
-	if check.Words != "Colour?" && check.Words != "Color?" { // Spelt as the town spells.
+	if check := checked(); check.Words == "" || strings.HasPrefix(check.Words, "Colo") {
+		t.Fatalf("with no word agreed, the check-in is %q", check.Words)
+	}
+	b.agreeWord(player, z, safeColours)
+	if check := checked(); check.Words != "Colour?" && check.Words != "Color?" { // Spelt as the town spells.
 		t.Fatalf("with play agreed, the check-in is %q", check.Words)
 	}
-	if got := b.closeTold(player, z); got != b.theName(z)+" holds you by the wrists." {
+	if got := b.closeTold(player, z); got != b.shortName(z)+" holds you by the wrists." {
 		t.Fatalf("the first step of play held is told as %q", got)
 	}
 }

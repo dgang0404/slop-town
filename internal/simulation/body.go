@@ -4,21 +4,21 @@ package simulation
 import (
 	"fmt"
 	"slices"
+	"strings"
+	"unicode"
 )
 
 // A grown-up's body (owner, 26 December 2026): everyone grown has genitals,
 // seeded like a look, and the player can pick theirs when the town is made.
 // Name and pronouns do not pick a body. Identity does, where the owner said
-// so (27 December 2026): a woman has a vulva, a man a penis, a trans man a
-// vulva, a trans woman a penis, a nonbinary person a penis, a vulva or both,
-// a trans nonbinary person a penis or a vulva, and a gender fluid person
-// both. A cis grown-up usually has one, not both at once. Townsfolk may
-// still have both, so someone can live a fantasy; the player can pick both
-// for that too, unless their identity rules it out.
+// so (27 December 2026): with a vulva someone can be a woman or a trans man,
+// with a penis a man or a trans woman, and with both, any of them. A
+// nonbinary or gender fluid person can have any body. Most people have one,
+// not both; the player can pick whichever goes with who they are.
 // Children have none. Play never says a body in ordinary talk or in how
 // someone looks; the Creep Sheet may, and an adult pack's XXX evening names it.
 
-const bodyFitVersion = 285 // Bodies follow identity: cis people usually have one; townsfolk may have both.
+const bodyFitVersion = 285 // From when a body goes with who someone is.
 
 const (
 	GenitalsPenis = "penis"
@@ -35,23 +35,12 @@ func validGenitals(g string) bool { return slices.Contains(GenitalsKinds(), g) }
 // leaves every grown-up body, for a town that has not saved one yet.
 func GenitalsAllowed(identity string) []string {
 	switch identity {
-	case "woman":
+	case "woman", "trans man", "trans-man":
 		return []string{GenitalsVulva, GenitalsBoth}
-	case "man":
+	case "man", "trans woman", "trans-woman":
 		return []string{GenitalsPenis, GenitalsBoth}
-	case "trans man", "trans-man":
-		return []string{GenitalsVulva}
-	case "trans woman", "trans-woman":
-		return []string{GenitalsPenis}
-	case "nonbinary person", "nonbinary":
-		return []string{GenitalsPenis, GenitalsVulva, GenitalsBoth}
-	case "trans nonbinary person", "trans-nonbinary", "trans nonbinary":
-		return []string{GenitalsPenis, GenitalsVulva}
-	case "gender fluid person", "gender-fluid", "gender fluid":
-		return []string{GenitalsBoth}
-	default:
-		return GenitalsKinds()
 	}
+	return GenitalsKinds() // Nonbinary and gender fluid people can have any.
 }
 
 func genitalsAllowed(identity string) []string { return GenitalsAllowed(identity) }
@@ -73,9 +62,8 @@ func attractionDrawnTo(identity string) string {
 	return "people of any gender"
 }
 
-// seededGenitals is the body the seed gives this person. A woman has a
-// vulva, a man a penis, and a gender fluid person both. Some townsfolk
-// have both, for a fantasy. The draw uses neither name nor pronouns.
+// seededGenitals is the body the seed gives this person: one that goes with
+// who they are, and for a few, both. The draw uses neither name nor pronouns.
 func (b *Town) seededGenitals(id string) string {
 	identity := b.Entities[id].Identity
 	allowed := genitalsAllowed(identity)
@@ -85,12 +73,6 @@ func (b *Town) seededGenitals(id string) string {
 	n := seededSample(b.Seed, "genitals/"+id, 0) % 20
 	if slices.Contains(allowed, GenitalsBoth) && n >= 18 {
 		return GenitalsBoth
-	}
-	switch identity {
-	case "woman":
-		return GenitalsVulva
-	case "man":
-		return GenitalsPenis
 	}
 	if slices.Contains(allowed, GenitalsPenis) && (n < 9 || !slices.Contains(allowed, GenitalsVulva)) {
 		return GenitalsPenis
@@ -221,14 +203,84 @@ func (b *Town) closeBodyVars(speaker, listener string) map[string]string {
 		other = listener
 	}
 	key := fmt.Sprintf("close/body/%s/%s/%d", speaker, listener, b.now)
-	return map[string]string{
-		"name":        b.theName(other),
+	vars := map[string]string{
+		"name":        b.shortName(other), // First names, as two people this close would.
+		"them":        b.pronounObject(them),
+		"their":       b.pronounPossessive(them),
+		"theirs":      possessiveAlone(b.pronounPossessive(them)),
+		"them_self":   b.pronounReflexive(them),
 		"your_parts":  b.closeBodyWord(you, "parts", key),
 		"their_parts": b.closeBodyWord(them, "parts", key),
 		"your_ready":  b.closeBodyWord(you, "ready", key),
 		"their_ready": b.closeBodyWord(them, "ready", key),
 		"toy":         b.toyName(you, them),
+
+		"your_identity":  b.Entities[you].IdentityPhrase,
+		"their_identity": b.Entities[them].IdentityPhrase,
 	}
+	for _, g := range []struct{ slot, kind string }{{"cock", GenitalsPenis}, {"cunt", GenitalsVulva}} { // For a telling fitted to two bodies (closeFitted).
+		word := g.kind
+		if list := "cl_parts_" + g.kind; b.hasWordList(list) {
+			word = b.pickWord(list, key+"/"+g.kind)
+		}
+		vars["your_"+g.slot], vars["their_"+g.slot] = word, word
+	}
+	return vars
+}
+
+// possessiveAlone is a possessive standing by itself: "against hers".
+func possessiveAlone(p string) string {
+	if strings.HasSuffix(p, "s") {
+		return p // His, its.
+	}
+	return p + "s"
+}
+
+// closeBodies is how two bodies go together, yours first: "pv" is a penis and
+// a vulva. Someone with both is one or the other for the evening, by the seed.
+func (b *Town) closeBodies(speaker, listener string) string {
+	you, them := b.closeYouThem(speaker, listener)
+	began := int64(0)
+	if s := b.closeOf(speaker, listener); s != nil {
+		began = s.Tick
+	}
+	one := func(id string) string {
+		g := b.genitalsOf(id)
+		if g == GenitalsBoth {
+			g = GenitalsKinds()[seededSample(b.Seed, "close/both/"+id, uint64(began))%2]
+		}
+		if g == GenitalsPenis {
+			return "p"
+		}
+		return "v"
+	}
+	return one(you) + one(them)
+}
+
+// closeFitted is the list a pack wrote for these two bodies ("cl_t4_pv"), or
+// the plain one.
+func (b *Town) closeFitted(list, speaker, listener string) string {
+	if fitted := list + "_" + b.closeBodies(speaker, listener); b.hasWordList(fitted) {
+		return fitted
+	}
+	return list
+}
+
+// closeSentences starts each sentence with a capital, whatever its slot was
+// filled with.
+func closeSentences(text string) string {
+	out, start := []rune(text), true
+	for i, r := range out {
+		switch {
+		case start && unicode.IsLetter(r):
+			out[i], start = unicode.ToUpper(r), false
+		case (r == '.' || r == '!' || r == '?') && i+1 < len(out) && out[i+1] == ' ':
+			start = true
+		case !unicode.IsSpace(r) && r != '"' && r != '“':
+			start = false
+		}
+	}
+	return string(out)
 }
 
 // closeWords fills an evening telling: "you" is the player, "they" the other.
@@ -236,7 +288,7 @@ func (b *Town) closeWords(speaker, listener, text string) string {
 	if text == "" {
 		return ""
 	}
-	return fillVars(text, b.closeBodyVars(speaker, listener))
+	return closeSentences(fillVars(text, b.closeBodyVars(speaker, listener)))
 }
 
 // closeSpeechVars fills a spoken evening line: "you" is the person spoken to.

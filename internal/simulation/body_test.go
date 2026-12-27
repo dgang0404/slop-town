@@ -14,6 +14,11 @@ func TestEveryoneGrownHasABody(t *testing.T) {
 	b := townWith(t, 42, TownTown, 0, -1, nil).town
 	seen := map[string]int{}
 	children := 0
+	for seed := int64(1); seed <= 12; seed++ { // Both is rare enough to be missing from one town.
+		for _, e := range townWith(t, seed, TownVillage, 0, -1, nil).town.Entities {
+			seen[e.Genitals]++
+		}
+	}
 	for _, id := range b.Residents() {
 		if b.isChild(id) {
 			children++
@@ -30,11 +35,8 @@ func TestEveryoneGrownHasABody(t *testing.T) {
 		if e.Identity == "woman" && g == GenitalsPenis || e.Identity == "man" && g == GenitalsVulva {
 			t.Fatal("a cis body", id, e.Identity, g)
 		}
-		if e.Identity == "trans man" && g != GenitalsVulva || e.Identity == "trans woman" && g != GenitalsPenis {
+		if e.Identity == "trans man" && g == GenitalsPenis || e.Identity == "trans woman" && g == GenitalsVulva {
 			t.Fatal("a trans body", id, e.Identity, g)
-		}
-		if e.Identity == "gender fluid person" && g != GenitalsBoth {
-			t.Fatal("a gender fluid body", id, g)
 		}
 		seen[g]++
 	}
@@ -78,13 +80,20 @@ func TestThePlayerPicksABody(t *testing.T) {
 	if _, err := setup.NewCoordinator(Scope{"town", "main"}, 11); err == nil {
 		t.Fatal("took a penis for a woman")
 	}
-	setup.Self = &Self{Identity: "gender fluid person", Attraction: "people of any gender", Genitals: GenitalsBoth}
-	fluid, err := setup.NewCoordinator(Scope{"town", "main"}, 11)
-	if err != nil {
-		t.Fatal(err)
+	for _, who := range []string{"gender fluid person", "nonbinary person", "trans nonbinary person"} { // Any body.
+		for _, body := range GenitalsKinds() {
+			setup.Self = &Self{Identity: who, Attraction: "people of any gender", Genitals: body}
+			got, err := setup.NewCoordinator(Scope{"town", "main"}, 11)
+			if err != nil || got.town.Entities[me].Genitals != body {
+				t.Fatal(who, body, err)
+			}
+		}
 	}
-	if fluid.town.Entities[fluid.town.playerID()].Genitals != GenitalsBoth {
-		t.Fatal("gender fluid body", fluid.town.Entities[fluid.town.playerID()].Genitals)
+	for _, who := range []string{"woman", "man", "trans woman", "trans man"} { // With both, anyone.
+		setup.Self = &Self{Identity: who, Attraction: "women", Genitals: GenitalsBoth}
+		if _, err := setup.NewCoordinator(Scope{"town", "main"}, 11); err != nil {
+			t.Fatal(who, err)
+		}
 	}
 }
 

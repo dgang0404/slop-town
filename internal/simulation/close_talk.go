@@ -28,7 +28,7 @@ const (
 
 // closeTalkTopic reports whether a close line is talk, not a step.
 func closeTalkTopic(topic string) bool {
-	return slices.Contains([]string{closeLikeAsk, closeLikeTell, closePraise, closeLaugh, touchSelf, touchWatch, touchBoth, touchHelp}, topic)
+	return slices.Contains([]string{closeLikeAsk, closeLikeTell, closePraise, closeLaugh, closeFoundEasy, closeFoundKeen, touchSelf, touchWatch, touchBoth, touchHelp}, topic)
 }
 
 // closeSaid reports whether id has said this in the evening.
@@ -55,10 +55,13 @@ func (b *Town) closeTalkKey(s *CloseScene, id, topic string) string {
 // closeTalkLines are the evening's talk on offer to the speaker now.
 func (b *Town) closeTalkLines(speaker, listener string) []DialogueChoice {
 	s := b.closeOf(speaker, listener)
-	if s == nil || b.closeLikeOf(speaker) == "" {
+	if s == nil {
 		return nil
 	}
-	var out []DialogueChoice
+	out := b.closeFoundLines(speaker, listener) // close_found.go
+	if b.closeLikeOf(speaker) == "" {
+		return out
+	}
 	add := func(topic, list string) {
 		if s.closeSaid(speaker, topic) || !b.hasWordList(list) {
 			return
@@ -113,6 +116,8 @@ func (b *Town) closeTalkReply(listener, speaker, topic string) string {
 		return voiced("cl_praise_back", true)
 	case closeLaugh:
 		return voiced("cl_laugh_back", true)
+	case closeFoundEasy, closeFoundKeen:
+		return voiced("cl_found_back", false)
 	}
 	return ""
 }
@@ -194,7 +199,7 @@ func (b *Town) noteCloseTalk(a, z, topic string) {
 		knew(z) // They said what they like.
 	case closeLikeTell:
 		knew(a)
-	case closePraise:
+	case closePraise, closeFoundEasy, closeFoundKeen:
 		e := b.Entities[z]
 		b.gladden(z, &e)
 		b.Entities[z] = e

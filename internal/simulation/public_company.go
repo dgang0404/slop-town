@@ -327,7 +327,7 @@ func (b *Town) showChildNear() bool {
 }
 
 func (b *Town) showChildStop() string {
-	return b.packLine("show-child", "A child is near. You don't feel comfortable. The show stops.")
+	return b.packLine("show-child", "You don't feel comfortable any more, and the show stops.")
 }
 
 // publicServiceTurn takes someone serving community hours to the hall.

@@ -264,3 +264,14 @@ The owner: several ways to masturbate, alone and with others, and not in public.
   - **Read and fixed on the printouts:** barred lines showing as raw bars; `{name}` left unfilled in a telling; the alone scene showing only the start line; toilet and hunger prompts in the alone scene.
   - **Left as they are:** the script does not take watching, or hands on each other, though both are offered; the alone printouts were at home, so they did not show a street refusal or someone walking in; seed 7's private evening still takes several goodbyes to end.
   - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation`, `cmd/sloptown`, `cmd/packcheck` and `internal/content` were clean. `packcheck` accepted all seven adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2403 s, cmd/sloptown in 216 s, content, packcheck. No failures needed a rerun.
+
+### Adult round 9 (27 December 2026)
+
+The owner: gender fluid as something to be and to tell; which bodies go with which identity; real templates with slotted words; no safe words unless the two agreed them; finding out is met with indifference or excitement, never disappointment.
+
+- **Bodies and identities** (`body.go`, `telling.go`): a woman or trans man has a vulva or both, a man or trans woman a penis or both, and nonbinary and gender-fluid people any. A gender-fluid person can tell someone, as a trans person can.
+- **Finding out** (`close_found.go`): seeing someone undressed can tell what they hadn't said. It's kept as told. A townsperson is easy about it or keen, by nature, and the player picks what to say, if anything.
+- **Safe words** (`agreed_play.go`): the colours or a word of their own, only once the two agree on one. Otherwise check-ins are plain questions, answered by the pace each likes.
+- **Tellings** (`close_company.go`): one whole template a step, fitted to both bodies, with first names and at most one more sentence, and none at the finish.
+- **Not done:** no new printouts were made, so the new lines haven't been read through in play.
+- **Checked:** build and vet clean; the 69 evening, body, telling and emoji tests passed; `packcheck` accepted all eight adult packs, and `packcheck -release` refused each.

@@ -22,8 +22,10 @@ type Bond struct {
 	OfferTick                                                      int64
 	SpaceBy                                                        string
 	Engaged                                                        bool
-	ToldSelf                                                       int64 `json:",omitempty"` // When they told this person they're trans (telling.go).
-	ToldHeard                                                      bool  `json:",omitempty"` // And were answered.
+	ToldSelf                                                       int64  `json:",omitempty"` // When they told this person they're trans (telling.go).
+	ToldHeard                                                      bool   `json:",omitempty"` // And were answered.
+	FoundOut                                                       int64  `json:",omitempty"` // When the other found it out for themselves (close_found.go).
+	SafeWord                                                       string `json:",omitempty"` // The word these two agreed means stop, or safeColours (agreed_play.go).
 	Outings, Support                                               int
 	LastOuting                                                     string
 	Rank                                                           int
