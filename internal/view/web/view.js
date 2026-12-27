@@ -98,9 +98,41 @@ function tileKey(thing) {
   if (thing.detail === "gate") return "gate." + thing.state;
   if (thing.detail === "grave") return "grave";
   for (const key of [thing.kind + "." + thing.look, thing.kind + "." + thing.detail, thing.kind + "." + thing.state, thing.kind]) {
-    if (Object.hasOwn(tileset.tiles, key)) return key;
+    if (Object.hasOwn(tileset.tiles, key)) return named(key, thing);
   }
-  return "item";
+  return named("item", thing);
+}
+
+// Which picture and colour a thing gets by its name (owner, 27 December 2026:
+// "these things get these sprites and these things get those"): the rules in
+// tileset.json, "named", for its kind of tile. The first rule whose words are
+// in the name gives the picture, the first with a colour the colour, and
+// where a rule has several, each thing keeps one of its own. A rule without
+// words fits anything. In a town with winters, a tree that isn't evergreen
+// turns in autumn and stands bare in winter.
+const ruleWords = new Map();
+function ruleFits(rule, name) {
+  if (!rule.is) return true;
+  if (!ruleWords.has(rule.is)) ruleWords.set(rule.is, new RegExp("(^|[^a-z])(" + rule.is + ")(s|es)?(?![a-z])"));
+  return ruleWords.get(rule.is).test(name);
+}
+function named(key, thing) {
+  const rules = tileset.named?.[key] || tileset.named?.[thing.kind];
+  if (!rules?.length) return key;
+  const name = String(thing.name || "").toLowerCase().replaceAll("_", " "), n = spread(thing.ref || name);
+  let image, color, evergreen = false;
+  for (const rule of rules) {
+    if ((image || !rule.image) && (color || !rule.color) || !ruleFits(rule, name)) continue;
+    if (!image && rule.image) { image = rule.image[n % rule.image.length]; evergreen = !!rule.evergreen; }
+    if (!color && rule.color) color = rule.color[(n >>> 8) % rule.color.length];
+  }
+  const bare = tileset.bare;
+  if (key === "plant.tree" && !evergreen && bare?.climates.includes(land.climate || "temperate")) {
+    if (land.season === "winter") { image = bare.image; color = bare.color; }
+    else color = tileset.lands?.seasons?.[land.season] || color;
+  }
+  if (!image && !color) return key;
+  return landTile(key, image || tileset.tiles[key].image, color || tileset.tiles[key].color);
 }
 
 // The ground under a square, by the kind of place: drawn beneath whatever

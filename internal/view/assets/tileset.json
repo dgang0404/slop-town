@@ -68,7 +68,7 @@
     },
     "item.egg": {
       "label": "Egg",
-      "image": "43-6.png",
+      "image": "34-17.png",
       "color": "#f5e8bd"
     },
     "item.food": {
@@ -388,17 +388,17 @@
     },
     "item.baked": {
       "label": "Bread and cakes",
-      "image": "34-16.png",
+      "image": "46-4.png",
       "color": "#e0c070"
     },
     "item.bowl": {
       "label": "Bowl of something hot",
-      "image": "46-2.png",
+      "image": "5-14.png",
       "color": "#d0a070"
     },
     "item.herbs": {
       "label": "Herbs",
-      "image": "43-3.png",
+      "image": "0-2.png",
       "color": "#80c070"
     },
     "item.flowers": {
@@ -423,7 +423,7 @@
     },
     "item.jewellery": {
       "label": "Jewellery",
-      "image": "44-2.png",
+      "image": "43-6.png",
       "color": "#f0d060"
     },
     "item.hat": {
@@ -958,5 +958,1032 @@
         ]
       }
     }
+  },
+  "named": {
+    "plant.tree": [
+      {
+        "is": "palm|papaya tree|tree fern",
+        "image": [
+          "7-2.png"
+        ],
+        "color": [
+          "#8fb85a"
+        ],
+        "evergreen": true
+      },
+      {
+        "is": "joshua tree",
+        "image": [
+          "7-1.png"
+        ],
+        "color": [
+          "#8aa564"
+        ],
+        "evergreen": true
+      },
+      {
+        "is": "swamp cypress|pond cypress|dawn redwood|larch|tamarack",
+        "image": [
+          "0-1.png"
+        ],
+        "color": [
+          "#8fae5c"
+        ]
+      },
+      {
+        "is": "fir|spruce|hemlock|redwood|red cedar",
+        "image": [
+          "1-1.png"
+        ],
+        "color": [
+          "#55826c"
+        ],
+        "evergreen": true
+      },
+      {
+        "is": "pine|cedar|monkey puzzle tree",
+        "image": [
+          "0-1.png"
+        ],
+        "color": [
+          "#5f8f5a"
+        ],
+        "evergreen": true
+      },
+      {
+        "is": "cypress|juniper|juniper tree|yew|holly tree|bay tree|sweet bay",
+        "image": [
+          "2-1.png"
+        ],
+        "color": [
+          "#4f7f5c"
+        ],
+        "evergreen": true
+      },
+      {
+        "is": "desert willow|mesquite|palo verde|ghaf tree|smoke tree|tamarisk|pepper tree|olive tree|argan tree",
+        "image": [
+          "2-2.png"
+        ],
+        "color": [
+          "#94a86c"
+        ],
+        "evergreen": true
+      },
+      {
+        "is": "acacia|baobab|rain tree|flame tree|banyan|kapok tree|jacaranda|poinciana|african tulip tree|neem tree|teak|carob tree",
+        "image": [
+          "5-1.png"
+        ],
+        "color": [
+          "#7fae50"
+        ],
+        "evergreen": true
+      },
+      {
+        "is": "eucalyptus|river red gum|paperbark|mango tree|avocado tree|breadfruit tree|guava tree|lychee tree|starfruit tree|tamarind|holm oak|cork oak",
+        "image": [
+          "4-2.png"
+        ],
+        "color": [
+          "#6fa04c"
+        ],
+        "evergreen": true
+      },
+      {
+        "is": "lemon tree|orange tree|lime-fruit tree|fig tree|date palm",
+        "image": [
+          "4-1.png"
+        ],
+        "color": [
+          "#8fb84a"
+        ],
+        "evergreen": true
+      },
+      {
+        "is": "willow|osier",
+        "image": [
+          "2-2.png"
+        ],
+        "color": [
+          "#9cb86c"
+        ]
+      },
+      {
+        "is": "birch|aspen|alder|rowan|mountain ash|hazel tree|elder|whitebeam|service tree",
+        "image": [
+          "3-1.png"
+        ],
+        "color": [
+          "#a2b878"
+        ]
+      },
+      {
+        "is": "poplar|hornbeam|ginkgo|tulip tree|sweet gum|tupelo",
+        "image": [
+          "2-1.png"
+        ],
+        "color": [
+          "#8fb068"
+        ]
+      },
+      {
+        "is": "cherry|cherry tree|almond tree|magnolia|crab apple|frangipani tree|catalpa",
+        "image": [
+          "4-1.png"
+        ],
+        "color": [
+          "#d8a0b4"
+        ]
+      },
+      {
+        "is": "apple tree|pear tree|plum tree|damson tree|quince tree|medlar tree|mulberry tree|pomegranate tree|pistachio tree|hawthorn",
+        "image": [
+          "4-1.png"
+        ],
+        "color": [
+          "#8fb85c"
+        ]
+      },
+      {
+        "is": "laburnum|cassia|honey locust",
+        "image": [
+          "4-1.png"
+        ],
+        "color": [
+          "#d8c050"
+        ]
+      },
+      {
+        "is": "copper beech|red maple|red oak",
+        "image": [
+          "4-2.png"
+        ],
+        "color": [
+          "#b0705c"
+        ]
+      },
+      {
+        "is": "oak|beech|sycamore|chestnut|elm|maple|walnut tree|plane tree|lime tree|ash|ash tree",
+        "image": [
+          "4-2.png"
+        ],
+        "color": [
+          "#7fae68"
+        ]
+      },
+      {
+        "image": [
+          "4-1.png",
+          "4-2.png",
+          "2-1.png"
+        ],
+        "color": [
+          "#7fae68",
+          "#86b56c",
+          "#78a562"
+        ]
+      }
+    ],
+    "plant.bush": [
+      {
+        "is": "prickly pear",
+        "image": [
+          "6-1.png"
+        ],
+        "color": [
+          "#8aa85c"
+        ]
+      },
+      {
+        "is": "cholla|ocotillo",
+        "image": [
+          "7-1.png"
+        ],
+        "color": [
+          "#94a860"
+        ]
+      },
+      {
+        "is": "banana plant",
+        "image": [
+          "7-2.png"
+        ],
+        "color": [
+          "#8fb85a"
+        ]
+      },
+      {
+        "is": "agave|yucca|ti plant|ginger plant|bird of paradise|heliconia|croton",
+        "image": [
+          "0-2.png"
+        ],
+        "color": [
+          "#84b070"
+        ]
+      },
+      {
+        "is": "lavender|lavender bush|lavender hedge|desert lavender|heather|sage bush|thyme bush|rosemary bush",
+        "image": [
+          "0-2.png"
+        ]
+      },
+      {
+        "is": "hedge",
+        "image": [
+          "12-6.png"
+        ],
+        "color": [
+          "#6f9f5c"
+        ]
+      },
+      {
+        "is": "tumbleweed|creosote bush|brittlebush|saltbush|bitterbrush|blackthorn|bramble patch|canes|scrub|thicket|broom|buckthorn|firebush|dogwood|crown of thorns|wild raspberry|dwarf willow|marsh willow|button willow|dwarf birch",
+        "image": [
+          "1-2.png"
+        ]
+      },
+      {
+        "is": "dwarf pine|juniper bush|mountain juniper",
+        "image": [
+          "3-2.png"
+        ],
+        "color": [
+          "#5f8f5a"
+        ]
+      },
+      {
+        "is": "lavender|heather|lilac bush|buddleia|desert lavender|sage bush|rhododendron",
+        "color": [
+          "#a88cd0"
+        ]
+      },
+      {
+        "is": "hydrangea|plumbago|bilberry bush|blueberry bush",
+        "color": [
+          "#88a8dc"
+        ]
+      },
+      {
+        "is": "rose|rose bush|dog rose|azalea|camellia|hibiscus|bougainvillea|oleander|fuchsia|weigela|frangipani shrub|sweet briar|alpine rose|rockrose|cistus|bog laurel|flowering currant|deutzia|pentas",
+        "color": [
+          "#e08ab0"
+        ]
+      },
+      {
+        "is": "forsythia|gorse bush|winter jasmine|broom|brittlebush|allamanda|mahonia|potentilla|santolina|jojoba",
+        "color": [
+          "#e0c850"
+        ]
+      },
+      {
+        "is": "gardenia|jasmine|mock orange|guelder rose|viburnum|spiraea|snowberry|elder|myrtle|serviceberry",
+        "color": [
+          "#d8dcc4"
+        ]
+      },
+      {
+        "is": "holly bush|pyracantha|cotoneaster|barberry|winterberry|currant bush|cranberry bush|firebush|ixora|raspberry",
+        "color": [
+          "#d07a60"
+        ]
+      },
+      {
+        "is": "tumbleweed|creosote bush|saltbush|bitterbrush|sagebrush|wormwood",
+        "color": [
+          "#a89a70"
+        ]
+      },
+      {
+        "image": [
+          "5-2.png",
+          "5-2.png",
+          "1-2.png"
+        ],
+        "color": [
+          "#8fbf73",
+          "#7fae68",
+          "#86b56c"
+        ]
+      }
+    ],
+    "plant.flowers": [
+      {
+        "is": "fern|hosta|succulent|aloe|sedum",
+        "image": [
+          "0-2.png"
+        ],
+        "color": [
+          "#84b878"
+        ]
+      },
+      {
+        "is": "sunflower|hollyhock|foxglove|delphinium|larkspur|gladioli|lupin|red hot poker|loosestrife|fireweed|snapdragon|cardinal flower|salvia|verbena|torch ginger|ginger lilies|meadowsweet|agastache|astilbe",
+        "image": [
+          "17-6.png"
+        ]
+      },
+      {
+        "is": "tulip|lily|lilies|iris|irises|crocus|crocuses|daffodil|orchid|canna lilies|birds of paradise|bird of paradise flowers|heliconia|agapanthus|gentian|snowdrop",
+        "image": [
+          "16-6.png"
+        ]
+      },
+      {
+        "is": "violet|viola|forget-me-not|saxifrage|campion|clover|lobelia|catmint|creeping jenny|heather|lavender|harebell|bluebell|periwinkle|bog bean|mountain avens|edelweiss|lantana",
+        "image": [
+          "14-6.png"
+        ]
+      },
+      {
+        "is": "sunflower|marigold|daffodil|primrose|primula|cowslip|globeflower|buttercup|creeping jenny|gazania|calendula|wallflower|evening primrose|yarrow",
+        "color": [
+          "#ecc84c"
+        ]
+      },
+      {
+        "is": "california poppies|red hot poker|nasturtium|zinnia|blanket flower|globe mallow|monkey flower|bird of paradise flowers|birds of paradise|torch ginger|canna lilies|crocosmia",
+        "color": [
+          "#e88a4a"
+        ]
+      },
+      {
+        "is": "poppy|poppies|cardinal flower|geranium|salvia|hibiscus|gladioli|snapdragon",
+        "color": [
+          "#e0604a"
+        ]
+      },
+      {
+        "is": "bluebell|forget-me-not|cornflower|delphinium|larkspur|gentian|harebell|campanula|lobelia|agapanthus|morning glory|periwinkle|columbine",
+        "color": [
+          "#7c9cec"
+        ]
+      },
+      {
+        "is": "lavender|violet|viola|iris|irises|crocus|crocuses|catmint|lupin|loosestrife|heather|allium|purple saxifrage|verbena|aster|salvias|pasque flower|agastache|penstemon",
+        "color": [
+          "#ac8ae0"
+        ]
+      },
+      {
+        "is": "daisy|daisies|snowdrop|edelweiss|water lilies|meadowsweet|jasmine|moss campion|bog bean|mountain avens|hellebore|crinum lilies|clover",
+        "color": [
+          "#e8e8dc"
+        ]
+      },
+      {
+        "image": [
+          "15-6.png",
+          "16-6.png",
+          "14-6.png"
+        ],
+        "color": [
+          "#e6a0b8",
+          "#e08ab8",
+          "#d890c8"
+        ]
+      }
+    ],
+    "bench.seat": [
+      {
+        "is": "sofa|settee|couch",
+        "image": [
+          "14-9.png",
+          "15-9.png"
+        ]
+      },
+      {
+        "is": "armchair",
+        "image": [
+          "9-8.png",
+          "10-8.png"
+        ]
+      },
+      {
+        "is": "footstool|stool",
+        "image": [
+          "1-8.png"
+        ]
+      },
+      {
+        "is": "chair",
+        "image": [
+          "12-9.png"
+        ]
+      },
+      {
+        "color": [
+          "#c79a7a",
+          "#a8b08a",
+          "#9aa8c0",
+          "#c0988c"
+        ]
+      }
+    ],
+    "bench.bedside": [
+      {
+        "is": "lamp",
+        "image": [
+          "31-11.png"
+        ],
+        "color": [
+          "#f0e0a0"
+        ]
+      },
+      {
+        "is": "dresser",
+        "image": [
+          "11-8.png",
+          "12-8.png"
+        ]
+      }
+    ],
+    "bench.picture": [
+      {
+        "is": "photograph",
+        "image": [
+          "2-10.png"
+        ]
+      },
+      {
+        "image": [
+          "1-10.png",
+          "2-10.png",
+          "20-10.png"
+        ],
+        "color": [
+          "#d6c08a",
+          "#a8c0b0",
+          "#c8a098"
+        ]
+      }
+    ],
+    "bench.table": [
+      {
+        "image": [
+          "2-8.png",
+          "15-9.png"
+        ]
+      }
+    ],
+    "bench.counter": [
+      {
+        "is": "shelf",
+        "image": [
+          "3-7.png"
+        ]
+      },
+      {
+        "is": "table",
+        "image": [
+          "2-8.png"
+        ]
+      }
+    ],
+    "bench.station": [
+      {
+        "is": "oven|stove|range|kiln|forge",
+        "image": [
+          "8-8.png"
+        ],
+        "color": [
+          "#e09a6a"
+        ]
+      },
+      {
+        "is": "piano",
+        "image": [
+          "12-14.png"
+        ],
+        "color": [
+          "#d8d0c0"
+        ]
+      },
+      {
+        "is": "bed",
+        "image": [
+          "5-8.png"
+        ]
+      },
+      {
+        "is": "blackboard|easel|music stand",
+        "image": [
+          "16-7.png"
+        ]
+      },
+      {
+        "is": "bar|counter",
+        "image": [
+          "9-7.png"
+        ]
+      },
+      {
+        "is": "rack|display case|shelf",
+        "image": [
+          "3-7.png"
+        ]
+      },
+      {
+        "is": "tap|tun|vat|hopper",
+        "image": [
+          "13-13.png"
+        ]
+      },
+      {
+        "is": "mirror",
+        "image": [
+          "0-8.png"
+        ],
+        "color": [
+          "#a9c4c8"
+        ]
+      },
+      {
+        "is": "ladder",
+        "image": [
+          "21-1.png"
+        ]
+      },
+      {
+        "is": "barrow",
+        "image": [
+          "15-13.png"
+        ]
+      },
+      {
+        "is": "desk|lectern|reading desk|writing desk",
+        "image": [
+          "23-10.png"
+        ]
+      },
+      {
+        "is": "couch",
+        "image": [
+          "14-9.png"
+        ]
+      },
+      {
+        "is": "chair|barber chair",
+        "image": [
+          "12-9.png"
+        ]
+      },
+      {
+        "is": "lathe|millstone|potter's wheel|press|printing press|sewing machine",
+        "image": [
+          "15-11.png"
+        ]
+      },
+      {
+        "is": "trestle table|table|slab|operating table|trestle",
+        "image": [
+          "2-8.png"
+        ]
+      },
+      {
+        "is": "workbench|bench|vise|sawhorse|anvil|block|chopping block|butcher block",
+        "image": [
+          "2-7.png"
+        ]
+      }
+    ],
+    "container.supplies": [
+      {
+        "is": "chest",
+        "image": [
+          "11-6.png",
+          "9-6.png"
+        ]
+      },
+      {
+        "is": "cabinet",
+        "image": [
+          "5-7.png",
+          "13-7.png"
+        ]
+      },
+      {
+        "is": "cupboard",
+        "image": [
+          "12-7.png"
+        ]
+      }
+    ],
+    "container.cupboard": [
+      {
+        "image": [
+          "12-7.png",
+          "13-7.png"
+        ]
+      }
+    ],
+    "item.egg": [
+      {
+        "image": [
+          "34-17.png"
+        ]
+      }
+    ],
+    "item.jar": [],
+    "item.jar-full": [],
+    "item.stage": [],
+    "bug": [
+      {
+        "is": "spider|harvestman",
+        "image": [
+          "28-5.png",
+          "29-5.png",
+          "30-5.png"
+        ]
+      },
+      {
+        "is": "ant|earwig|woodlouse|centipede|glow-worm|froghopper",
+        "image": [
+          "31-5.png"
+        ]
+      },
+      {
+        "is": "beetle|ladybird|ladybirds|chafer|cockchafer|bug",
+        "image": [
+          "27-5.png"
+        ]
+      }
+    ],
+    "item": [
+      {
+        "is": "cheese",
+        "image": [
+          "34-16.png"
+        ]
+      },
+      {
+        "is": "pear",
+        "image": [
+          "34-18.png"
+        ],
+        "color": [
+          "#c8d060"
+        ]
+      },
+      {
+        "is": "carrot",
+        "image": [
+          "34-20.png"
+        ],
+        "color": [
+          "#e8904a"
+        ]
+      },
+      {
+        "is": "dog biscuits",
+        "image": [
+          "32-12.png"
+        ],
+        "color": [
+          "#e8dcc0"
+        ]
+      },
+      {
+        "is": "sack|bag",
+        "image": [
+          "45-4.png"
+        ],
+        "color": [
+          "#c8a878"
+        ]
+      },
+      {
+        "is": "barrel",
+        "image": [
+          "13-13.png"
+        ],
+        "color": [
+          "#b98d68"
+        ]
+      },
+      {
+        "is": "crate|stack of boards|stack of timber|length of timber|bundle of firewood",
+        "image": [
+          "3-14.png"
+        ],
+        "color": [
+          "#c89a6e"
+        ]
+      },
+      {
+        "is": "punnet|basket",
+        "image": [
+          "7-6.png"
+        ],
+        "color": [
+          "#c8a070"
+        ]
+      },
+      {
+        "is": "pot of tea|calming tea|teapot|coffeepot|kettle|watering can",
+        "image": [
+          "46-3.png"
+        ],
+        "color": [
+          "#b0c0c8"
+        ]
+      },
+      {
+        "is": "coffee|mug|jug|pint|glass|tankard|bucket|pitcher|dipper|lemonade",
+        "image": [
+          "47-3.png"
+        ],
+        "color": [
+          "#c0b0a0"
+        ]
+      },
+      {
+        "is": "bottle|tonic|draught|lamp oil",
+        "image": [
+          "33-19.png"
+        ]
+      },
+      {
+        "is": "tin",
+        "image": [
+          "47-9.png"
+        ],
+        "color": [
+          "#c0c8d0"
+        ]
+      },
+      {
+        "is": "bowl|soup|stew",
+        "image": [
+          "5-14.png"
+        ],
+        "color": [
+          "#d0a070"
+        ]
+      },
+      {
+        "is": "bun|pasty|scone|cake|pie|tart|bread|loaf|sandwich",
+        "image": [
+          "46-4.png"
+        ],
+        "color": [
+          "#e0c070"
+        ]
+      },
+      {
+        "is": "rope|string|laces|thread|ribbon|wire",
+        "image": [
+          "11-14.png"
+        ],
+        "color": [
+          "#d0b8a0"
+        ]
+      },
+      {
+        "is": "fern|herb|sprig|bundle",
+        "image": [
+          "0-2.png"
+        ],
+        "color": [
+          "#80c070"
+        ]
+      },
+      {
+        "is": "poster|newspaper|magazine|sheaf|ream",
+        "image": [
+          "33-15.png"
+        ],
+        "color": [
+          "#e8e8e0"
+        ]
+      },
+      {
+        "is": "novel|notebook|guidebook",
+        "image": [
+          "46-5.png"
+        ]
+      },
+      {
+        "is": "photograph|picture|framed picture",
+        "image": [
+          "1-10.png"
+        ]
+      },
+      {
+        "is": "cushion",
+        "image": [
+          "47-6.png"
+        ],
+        "color": [
+          "#c090b0"
+        ]
+      },
+      {
+        "is": "china dog",
+        "image": [
+          "31-7.png"
+        ],
+        "color": [
+          "#e8e8e8"
+        ]
+      },
+      {
+        "is": "collar|stethoscope",
+        "image": [
+          "14-12.png"
+        ],
+        "color": [
+          "#d0b070"
+        ]
+      },
+      {
+        "is": "padlock",
+        "image": [
+          "0-10.png"
+        ],
+        "color": [
+          "#c0c0c8"
+        ]
+      },
+      {
+        "is": "gloves",
+        "image": [
+          "41-0.png"
+        ],
+        "color": [
+          "#b098c8"
+        ]
+      },
+      {
+        "is": "straw hat|felt hat",
+        "image": [
+          "46-2.png"
+        ],
+        "color": [
+          "#d8c080"
+        ]
+      },
+      {
+        "is": "ring|earrings",
+        "image": [
+          "43-6.png"
+        ],
+        "color": [
+          "#f0d060"
+        ]
+      },
+      {
+        "is": "axe",
+        "image": [
+          "44-5.png"
+        ],
+        "color": [
+          "#c0c8d0"
+        ]
+      },
+      {
+        "is": "pick|pickaxe",
+        "image": [
+          "43-5.png"
+        ],
+        "color": [
+          "#c0c8d0"
+        ]
+      },
+      {
+        "is": "spade|shovel|trowel|scoop",
+        "image": [
+          "42-5.png"
+        ],
+        "color": [
+          "#c0c8d0"
+        ]
+      },
+      {
+        "is": "hammer|mallet|sledgehammer|tack hammer",
+        "image": [
+          "37-8.png"
+        ],
+        "color": [
+          "#c0c8d0"
+        ]
+      },
+      {
+        "is": "knife|cleaver|chisel|razor|gouge|palette knife|scraper",
+        "image": [
+          "34-6.png"
+        ],
+        "color": [
+          "#c8d0d8"
+        ]
+      },
+      {
+        "is": "hoe|rake|crowbar",
+        "image": [
+          "36-2.png"
+        ],
+        "color": [
+          "#c0b098"
+        ]
+      },
+      {
+        "is": "wrench|spanner|screwdriver",
+        "image": [
+          "41-5.png"
+        ],
+        "color": [
+          "#c0c8d0"
+        ]
+      },
+      {
+        "is": "broom|brush|paintbrush|duster|whisk",
+        "image": [
+          "44-3.png"
+        ],
+        "color": [
+          "#d8b880"
+        ]
+      },
+      {
+        "is": "needle|bodkin|awl|hatpin",
+        "image": [
+          "40-5.png"
+        ],
+        "color": [
+          "#d0d0d8"
+        ]
+      },
+      {
+        "is": "camera",
+        "image": [
+          "45-3.png"
+        ],
+        "color": [
+          "#b0b8c0"
+        ]
+      },
+      {
+        "is": "magnifier|lens|loupe|glasses",
+        "image": [
+          "34-4.png"
+        ],
+        "color": [
+          "#c0d8e0"
+        ]
+      },
+      {
+        "is": "gramophone",
+        "image": [
+          "38-16.png"
+        ],
+        "color": [
+          "#e0a0d0"
+        ]
+      },
+      {
+        "is": "ball",
+        "image": [
+          "40-2.png"
+        ],
+        "color": [
+          "#e0a070"
+        ]
+      },
+      {
+        "is": "ledger|catalog|book",
+        "image": [
+          "45-5.png"
+        ]
+      },
+      {
+        "is": "ladder",
+        "image": [
+          "21-1.png"
+        ]
+      },
+      {
+        "is": "lamp|candles",
+        "image": [
+          "31-11.png"
+        ]
+      },
+      {
+        "is": "spoon|ladle|spatula",
+        "image": [
+          "43-3.png"
+        ],
+        "color": [
+          "#c8b098"
+        ]
+      }
+    ]
+  },
+  "bare": {
+    "climates": [
+      "temperate",
+      "cold"
+    ],
+    "image": "6-2.png",
+    "color": "#8a7f72"
   }
 }

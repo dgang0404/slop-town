@@ -262,3 +262,14 @@ The owner asked for the game to be played on the page "pretending to be a nit pi
 - **One of three beside the big map:** Terminal, Menu or Commands (owner, 26 December 2026: "it needs to switch between all 3"). The commands stand in the page there, in the terminal's place and never over the menu, and what a command answers is told above them. Off the big map, Commands opens as before.
 - **A house stays a house.** Walking on, a neighbour's side was remembered over the fronts just passed, leaving doors with only bricks behind them. A front seen once is kept (`known` in view.js).
 - **Towns look like their era and climate** (owner, 26 December 2026: "having diffrent ears diffent climats look diffrent on the map"). From the same open tile set (`lands` in tileset.json): each of the six settings has its own houses, flats, shops, public buildings and paving, and each of the five climates its own paint and yards (pines and frost, palms, cactus, reeds, orchards and flower beds), with leaves turning in autumn. The yards replace the bricks beside and behind a building. The view tells the page the town's setting, climate and season, out of doors only (`SquareView`). Test: `TestEveryTownHasItsLook`.
+
+## Pictures by name (owner, 27 December 2026)
+
+"We should use as many as we can, it will add variety, like different plants should get different sprites", with rules: "these things get these sprites and these things get those". Every tree, bush and bed of flowers had one picture each, and most tools, goods and work stations shared one.
+
+- **The rules** are in `internal/view/assets/tileset.json`, under `named`, by kind of tile: words in a thing's name give its picture, its colour, or both. The first rule that fits wins, and where a rule has several pictures each thing keeps one of its own. `view.js` (`named`) reads them. A new thing with a fitting name needs nothing more.
+- **Plants:** palms, cacti, firs, pines, willows, birches, broad and round trees each look their own way, and flowers and flowering bushes have their own colours. In towns with winters, trees that aren't evergreen turn in autumn and stand bare in winter.
+- **Things:** seats, bedside tables, pictures, counters, 40 work stations, tools and shop goods. Five pictures were wrong and are put right: an egg was a ring, a bowl a hat, bread was cheese, jewellery a crown and herbs a wand.
+- **In use:** 229 of the pack's 1,056 pictures, up from 170. Much of the rest is letters, card faces, arrows, weapons and pieces of walls and pipes.
+- **Not done:** the pack has only two birds, both much alike, so birds still differ by colour. Bugs, floors and walls could vary more.
+- **Checked:** `internal/view/named_test.go` draws every plant name of every climate: 7 to 12 looks for trees, 9 to 13 for bushes and 10 to 19 for flowers. The rest of the page's tests pass.
