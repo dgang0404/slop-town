@@ -1572,7 +1572,7 @@ Every 18+ pack (the grown-up pack, and any other marked adult) never ships with 
 
 ## Bundles (owner request, 14 December 2026)
 
-With many packs, some stack better than others. Named bundles say which go together, so a player can pick one and a modder can make their own. Not designed in detail or built.
+With many packs, some stack better than others. Named bundles say which go together, so a player can pick one and a modder can make their own. Not designed in detail or built. It comes with roadmap step 13a (owner, 27 December 2026), with the new-game screen showing what each pack needs, goes with and clashes with.
 - **A bundle is a small file:** a name, a line about what kind of town it makes, and its packs in order. It holds no content of its own. `-mod` takes a bundle's ID like a pack's, and `mods` lists bundles with their packs.
 - **Packs say how they get on.** Beside "depends on", a pack can say what it **goes well with** and what it **doesn't work with** (two governments, two harsh climates). Bundles are built from these.
 - **packcheck checks a bundle:** every pack is there and loads, the order respects dependencies, nothing it holds clashes, and a town made from it on a few seeds validates and saves. A bundle that passes can be shared.
