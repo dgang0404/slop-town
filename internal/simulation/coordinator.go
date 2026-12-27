@@ -814,6 +814,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.councilHeard(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line // council_meeting.go
 			}
+			if line := nextTown.lessonSeen(actorID, e); line != "" && !strings.Contains(result.Message, line) {
+				result.Message += "\n" + line // coaching.go
+			}
 			if line := nextTown.kitchenSeen(actorID, e); line != "" && !strings.Contains(result.Message, line) {
 				result.Message += "\n" + line // council_kitchen.go
 			}

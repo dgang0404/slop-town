@@ -885,6 +885,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "inform on " + option.Args.Target
 	case simulation.ActionBuyQuiet:
 		return "buy on the quiet from " + option.Args.Target
+	case simulation.ActionLesson:
+		return "lesson in " + option.Args.Body + " from " + option.Args.Target
+	case simulation.ActionCoach:
+		return "coach " + option.Args.Target + " in " + option.Args.Body
 	case simulation.ActionTip:
 		if option.Args.Body != "" {
 			return "tip " + option.Args.Body + " to " + option.Args.Target
@@ -1352,6 +1356,18 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use break into DOOR, beside it.")
 		}
 		return simulation.ActionBreakIn, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "lesson":
+		// lesson in SUBJECT from NAME (coaching.go).
+		if len(rest) < 4 || rest[0] != "in" || rest[2] != "from" {
+			return "", args, errors.New("Use lesson in SUBJECT from NAME, such as lesson in music from NAME.")
+		}
+		return simulation.ActionLesson, simulation.ActionArgs{Target: noun(rest[3:]), Body: rest[1]}, nil
+	case "coach":
+		// coach NAME in SUBJECT.
+		if len(rest) < 3 || rest[len(rest)-2] != "in" {
+			return "", args, errors.New("Use coach NAME in SUBJECT, such as coach NAME in music.")
+		}
+		return simulation.ActionCoach, simulation.ActionArgs{Target: noun(rest[:len(rest)-2]), Body: rest[len(rest)-1]}, nil
 	case "tip":
 		// tip NAME, tip 2 to NAME (hobby_earnings.go).
 		if len(rest) > 2 && rest[1] == "to" {

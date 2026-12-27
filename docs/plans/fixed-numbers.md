@@ -236,6 +236,8 @@ Each is the least, the most or the spread of something the seed draws.
 | tipsAnyway | 5 | 30 | `hobby_earnings.go` |
 | houseFee | 2 | 5 | `hobby_earnings.go` |
 | tipsWithin | 8 | 15 | `hobby_earnings.go` |
+| lessonFee | 2 | 5 | `coaching.go` |
+| wantsLesson | 15 | 50 | `coaching.go` |
 
 ## Short field games
 

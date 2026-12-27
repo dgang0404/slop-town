@@ -124,3 +124,9 @@ Following the hand-over in [hobbies and play](hobbies-and-play.md), step 10. In 
 - **`tip NAME`, `tip 2 to NAME`:** the player tips when they choose to, within a seeded 8 to 15 minutes, once for each performance. The game never tips for them.
 - `TestAPerformanceIsPaidFor` (seed 42, town): the town's money never changes, a better performer earns more, and nobody tips twice.
 - **Selling what you make** waits for things to be made from materials (roadmap step 13).
+
+### Step 6, second part: paid lessons (27 December 2026)
+
+- **Coaching** (`coaching.go`). Someone as good at a hobby or a sport as a performer is can be paid to teach it, for a seeded 2 to 5, to anyone who's less good: `lesson in music from NAME`, or `coach NAME in music` for somebody who wants one. One lesson a day, a session's practice, and never past the teacher. A sport wants its pitch. A friend still explains for nothing.
+- **Townsfolk** who meet of an evening over a hobby buy lessons from each other, never from the player unasked.
+- `TestPaidCoaching` (seed 42, town): the town's money never changes; bought, given and bought between townsfolk.

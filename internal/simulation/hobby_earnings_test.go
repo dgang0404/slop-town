@@ -7,7 +7,7 @@ import "testing"
 // from somewhere, and a better one more often. The player tips by choice.
 func TestAPerformanceIsPaidFor(t *testing.T) {
 	t.Parallel()
-	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	b := townWith(t, 42, TownLarge, 0, -1, nil).town
 	b.now = tickAt(3, 16*60)
 	var pub *Business
 	for i := range b.Businesses {
@@ -26,7 +26,7 @@ func TestAPerformanceIsPaidFor(t *testing.T) {
 		if b.isChild(id) || worksAt(pub, id) {
 			continue
 		}
-		withTraits(b, id, func(e *SpatialEntity) { e.Asleep, e.Money = false, b.coins(500) })
+		withTraits(b, id, func(e *SpatialEntity) { e.Asleep, e.WakeAt, e.Money = false, 0, b.coins(500) })
 		if lead == "" {
 			lead = id
 		} else if len(saw) < 30 {
@@ -36,7 +36,7 @@ func TestAPerformanceIsPaidFor(t *testing.T) {
 	for _, id := range append([]string{lead, me}, saw...) {
 		moveTo(b, id, Placement{Cell: pub.Entry})
 	}
-	withTraits(b, me, func(e *SpatialEntity) { e.Asleep, e.Money = false, b.coins(20) })
+	withTraits(b, me, func(e *SpatialEntity) { e.Asleep, e.WakeAt, e.Money = false, 0, b.coins(20) })
 	earned := map[int]int64{}
 	for _, skill := range []int{showSkill, 10} {
 		for n := range int64(8) {

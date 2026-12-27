@@ -101,6 +101,9 @@ func (b *Town) hobbyTrip(id string, e SpatialEntity, tick int64, act func(Propos
 		e.TripUntil = tick + int64(tripStayMin) + int64(seededSample(b.Seed, "trip/stay/"+id, uint64(day))%(tripStayMax-tripStayMin+1))
 		b.Entities[id] = e
 	}
+	if args, ok := b.lessonTurn(id, e.TripKind); ok {
+		return act(Proposal{Action: ActionLesson, Args: args}), true // coaching.go
+	}
 	if seededSample(b.Seed, "trip/practise/"+id, uint64(tick))%uint64(b.numberOf(id, tripPractiseOneIn)) == 0 {
 		return act(Proposal{Action: hobbyAction(e.TripKind)}), true
 	}
